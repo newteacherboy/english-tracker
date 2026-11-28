@@ -33,6 +33,12 @@ const fs=require('node:fs');
    assert.equal(await page.locator('#dmTeacherParkurSwitch').count(),1);
    await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),true);
    await dialog.getByRole('button',{name:'Daha sonra'}).click();assert.equal(await dialog.count(),0);
+   assert.equal(statusCalls,1);
+   // A temporarily deferred warning must reappear whenever the app returns to foreground.
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await dialog.waitFor({state:'visible'});await assertCentered();
+   await dialog.getByRole('button',{name:'Daha sonra'}).click();assert.equal(await dialog.count(),0);
+   assert.equal(statusCalls,2);
    await page.locator('#dmTeacherParkurSwitch').click();await dialog.waitFor();
    await dialog.getByRole('button',{name:'Farklı bir branştayım'}).click();
    await assertCentered();
@@ -46,7 +52,7 @@ const fs=require('node:fs');
    assert.equal(await page.locator('#dmTeacherParkurSwitch').count(),0);
    assert.equal(await page.evaluate(()=>window.dmTeacherSwitch.available()),false);
    assert.equal(await page.evaluate(()=>localStorage.getItem('ing_token')),'synthetic-personal-token');
-   assert.equal(statusCalls,1);
+   assert.equal(statusCalls,2);
    // Another device loads the persisted server declaration, not localStorage.
    await page.reload();await page.evaluate(()=>localStorage.setItem('ing_token','synthetic-personal-token'));
    await page.addScriptTag({content:fs.readFileSync('ingilizce/teacher-portal-boot.js','utf8')});await page.addScriptTag({content:fs.readFileSync('ingilizce/teacher-portal.js','utf8')});
@@ -58,6 +64,8 @@ const fs=require('node:fs');
    branch='pending';state='pending';await page.evaluate(()=>{localStorage.setItem('ing_token','another-synthetic-teacher-token');document.dispatchEvent(new Event('dm:login'));});
    await dialog.waitFor();await dialog.getByRole('button',{name:'İngilizce öğretmeniyim'}).click();
    await dialog.waitFor({state:'detached'});assert.equal(branch,'english');assert.equal(await page.evaluate(()=>window.dmTeacherSwitch.available()),true);assert.equal(await page.locator('#dmTeacherParkurSwitch').count(),1);
+   await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await page.waitForTimeout(2600);assert.equal(await dialog.count(),0);
    await page.close();console.log('PASS branch dialog, lossless personal switch, offline and profile availability',width,height);
   }
  }finally{await browser.close();}

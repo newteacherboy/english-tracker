@@ -963,7 +963,7 @@
   if(teacherStatusLoading||!force&&teacherAccountToken===token)return;
   if(teacherAccountToken!==token){teacherAccount=null;clearBranchDialog();branchDeferredToken='';}
   teacherAccountToken=token;teacherStatusLoading=true;
-  try{const r=await api('teacherPortalStatus',{offerOnly:true},token);if(token!==teacherToken())return;teacherAccount=r;publishTeacherAccount();if(r.branchStatus==='pending')showBranchDialog(token);else if(r.teacherAccount)scheduleTeacherEmailReminder(token);}
+  try{const r=await api('teacherPortalStatus',{offerOnly:true},token);if(token!==teacherToken())return;teacherAccount=r;publishTeacherAccount();if(r.branchStatus==='pending')showBranchDialog(token);else{clearBranchDialog();if(r.teacherAccount)scheduleTeacherEmailReminder(token);}}
   catch{if(token===teacherToken()){teacherAccount=null;publishTeacherAccount();}}
   finally{teacherStatusLoading=false;}
  }
@@ -1044,9 +1044,17 @@
    }
    return result;
   };
-  document.addEventListener('dm:login',()=>{teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;refreshTeacherAccount(true);});
+  document.addEventListener('dm:login',()=>{branchDeferredToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;refreshTeacherAccount(true);});
   document.addEventListener('dm:logout',()=>{teacherAccount=null;teacherAccountToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;branchDeferredToken='';clearBranchDialog();publishTeacherAccount();});
   setInterval(()=>{refreshTeacherAccount();renderTeacherSwitch();if(teacherAccount?.branchStatus==='pending')showBranchDialog(teacherToken());},2500);
+  // Deferring is temporary only: repeat on a fresh login or foregrounded app until the server records a branch.
+  const resumeBranchWarning=()=>{
+   if(document.visibilityState!=='visible'||teacherAccountToken!==teacherToken()||teacherAccount?.branchStatus!=='pending')return;
+   branchDeferredToken='';
+   void refreshTeacherAccount(true);
+  };
+  document.addEventListener('visibilitychange',resumeBranchWarning);
+  window.addEventListener('pageshow',event=>{if(event.persisted)resumeBranchWarning();});
   window.addEventListener('online',()=>refreshTeacherAccount(true));
  }
  if(mode){
