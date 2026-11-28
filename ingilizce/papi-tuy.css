@@ -28,3 +28,19 @@ html body .dm-unified-wallet.dm-has-center>button.dm-center-bell .dm-center-coun
 .dm-dg-claim{display:block;width:100%;border:1px solid #f76971;border-radius:20px;background:linear-gradient(#ff7e84,#e73447);box-shadow:0 4px 0 #bd283b;color:#fff;font:900 18px/1.2 Nunito,system-ui;padding:15px 8px;cursor:pointer}
 .dm-dg-claim:disabled{opacity:.6;cursor:default}.dm-dg-error{font:700 13px Nunito,system-ui;color:#b83c4a}
 @media(prefers-reduced-motion:reduce){.dm-dg-box i{animation:none}}
+
+/* Daily gift sheet: keep the action above the app dock on every viewport. */
+body:has(.dm-dg-layer) #bottomNavMobile#bottomNavMobile{visibility:hidden!important;pointer-events:none!important}
+body .dm-dg-layer{z-index:2147483600!important;overscroll-behavior:contain}
+body .dm-dg-sheet{display:flex;flex-direction:column;max-height:88vh;max-height:88dvh;overflow:hidden;padding:13px 18px max(18px,env(safe-area-inset-bottom))}
+.dm-dg-sheet .dm-dg-content{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.dm-dg-sheet .dm-dg-grip,.dm-dg-sheet .dm-dg-actions{flex:none}
+.dm-dg-sheet .dm-dg-actions{position:relative;z-index:2;padding:9px 0 5px;background:#fff;border-top:1px solid #f0f1f5}
+.dm-dg-sheet .dm-dg-claim{position:relative;isolation:isolate;overflow:hidden;min-height:52px;touch-action:manipulation}
+.dm-dg-sheet .dm-dg-claim.is-ready{background:linear-gradient(135deg,#ffa1a0 0%,#ff626d 38%,#e83a51 100%);border:1px solid #ff8c97;box-shadow:0 4px 0 #bd283b,0 6px 18px #ef596642,inset 0 2px 3px #ffffff66}
+.dm-dg-sheet .dm-dg-claim.is-ready::after{content:"";position:absolute;inset:-50% auto -50% -45%;width:28%;background:linear-gradient(90deg,transparent,#ffffff80,transparent);transform:skewX(-20deg);pointer-events:none;animation:dm-dg-claim-sheen .9s ease-out 1 both}
+@keyframes dm-dg-claim-sheen{to{left:125%}}
+.dm-dg-sheet .dm-dg-claim:focus-visible,.dm-dg-sheet .dm-dg-close:focus-visible{outline:3px solid #a93950;outline-offset:2px}
+.dm-dg-sheet .dm-dg-error{margin:0 0 7px}
+@media(max-height:700px){.dm-dg-sheet .dm-dg-hero{width:82px;height:80px}.dm-dg-sheet .dm-dg-amount{font-size:30px}.dm-dg-sheet .dm-dg-next{margin-bottom:8px}}
+@media(prefers-reduced-motion:reduce){.dm-dg-sheet .dm-dg-claim.is-ready::after{animation:none;display:none}}
