@@ -41,3 +41,21 @@ html,body{height:100%;overflow:hidden;background:#719e58}.app{position:relative;
 #coach-tip{bottom:calc(max(12px,env(safe-area-inset-bottom)) + 125px)}
 body:has(.modal:not([hidden])) #coach-tip{top:10px;bottom:auto}
 @media(max-height:550px) and (min-width:600px){.view-controls{top:calc(var(--head-y,76px) + 4px)!important;bottom:auto;right:12px}.game-head{right:245px}.mission{left:10px;width:340px;right:auto}.dock{max-width:600px}}
+
+/* First-farm instructions. One tap hand follows the visible target, never intercepting input. */
+.farm-guide-hand{position:fixed;z-index:60;pointer-events:none!important;width:0;height:0;isolation:isolate}
+.farm-guide-hand[hidden]{display:none!important}
+.farm-guide-hand svg{position:absolute;left:-20px;top:-10px;width:48px;height:48px;filter:drop-shadow(0 3px 3px #39241455);transform-origin:45% 20%;animation:farm-guide-tap 1.25s ease-in-out infinite;overflow:visible}
+.farm-guide-ring{position:absolute;left:-15px;top:-15px;width:30px;height:30px;border:3px solid #ffcd54;border-radius:50%;background:#fff5b115;box-shadow:0 0 0 3px #fff9;animation:farm-guide-ring 1.25s ease-out infinite}
+@keyframes farm-guide-tap{0%,100%{transform:translate(3px,8px) rotate(-8deg)}45%,65%{transform:translate(0,0) rotate(0deg)}}
+@keyframes farm-guide-ring{0%,35%{opacity:.95;transform:scale(.65)}80%,100%{opacity:0;transform:scale(1.6)}}
+.farm-intro{display:grid;gap:10px;text-align:left;color:var(--ink)}
+.farm-intro-hero{display:flex;align-items:center;gap:12px;padding:12px 14px;background:#edf5e2;border-radius:17px;color:#315f46}
+.farm-intro-hero>span{font-size:32px;flex:none}.farm-intro-hero>strong{font-size:clamp(16px,4.5vw,21px);line-height:1.2}
+.farm-intro-copy{margin:0;font-size:14px;font-weight:700;line-height:1.4}
+.farm-intro-row{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid #e6eadc}
+.farm-intro-row>span{flex:0 0 34px;text-align:center;font-size:23px}.farm-intro-row>div{min-width:0;display:grid;gap:2px}
+.farm-intro-row strong{font-size:14px}.farm-intro-row small{color:#526e59;font-size:12.5px;line-height:1.4}
+.farm-intro-note{font-size:12px;line-height:1.45;margin:0;color:#5c745f}
+.farm-intro .farm-intro-start{width:100%;min-height:46px;position:sticky;bottom:0;background:linear-gradient(145deg,#70b86f,#37795a);border:0;border-radius:13px;color:white;font-weight:900;box-shadow:0 3px 0 #2d6146;padding:12px}
+@media(prefers-reduced-motion:reduce){.farm-guide-hand svg,.farm-guide-ring{animation:none}}
