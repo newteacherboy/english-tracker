@@ -8,6 +8,11 @@ const norm=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N
 
 /* Shared, on-demand teaching image pool. Never guess from English alone or stop order. */
 const dmWordImageBase='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/word-images/';
+const dmStylizedWordImageBase='assets/word-images/stylized-v1/';
+const dmStylizedWordImageIds=new Set([
+ '0107','0147','0149','0151','0152','0154','0155',
+ '0156','0157','0158','1461','1508','2148','3028',
+]);
 const dmWordImageText=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase().normalize('NFC'):'';
 function dmWordImageKey(en,tr){
  const e=dmWordImageText(en),t=dmWordImageText(tr);
@@ -50,7 +55,9 @@ async function dmWordImageResolve(en,tr,size=512){
  const key=dmWordImageKey(en,tr);if(!key)return null;
  const index=await dmWordImageLoad();
  const code=index.exactCase?.get(dmWordImageCaseKey(en,tr))||index.get(key)||index.relaxed?.get(dmWordImageRelaxedKey(en,tr))||index.aliases?.get(dmWordImageRelaxedKey(en,tr));
- return code?dmWordImageBase+(size===256?'256':'512')+'/'+code+'.webp':null;
+ if(!code)return null;
+ const base=dmStylizedWordImageIds.has(code)?dmStylizedWordImageBase:dmWordImageBase;
+ return base+(size===256?'256':'512')+'/'+code+'.webp';
 }
 async function dmWordImageDecorate(button,en,tr,mode){
  // Matching is an audio/word exercise: never request or attach vocabulary art.
