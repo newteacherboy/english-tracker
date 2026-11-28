@@ -9,7 +9,7 @@ function fixture(extra={}) {
   vm.runInNewContext(source, {
     URL,
     fetch: async (request,options)=>{extra.requests?.push({request,options});return "fresh parent shell";},
-    self: { addEventListener: (name, fn) => { listeners[name] = fn; }, clients: { claim: async () => {} } },
+    self: { location: new URL('https://app.dijimedu.com/ingilizce/sw.js'), addEventListener: (name, fn) => { listeners[name] = fn; }, clients: { claim: async () => {} } },
     caches: { keys: async () => ['sayfa-diji-v11', 'kaynak-diji-v11', 'sayfa-diji-v12', 'sayfa-diji-v13', 'kaynak-diji-v13', 'sayfa-'+currentVersion, 'kaynak-'+currentVersion, 'kocluk-cache'], delete: async key => { removed.push(key); } }
   });
   return { listeners, removed };
