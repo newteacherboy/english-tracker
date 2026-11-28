@@ -39,7 +39,7 @@
   ];
 
   const FREE_DAILY_LIMIT = 2;
-  let rewardSession=null,rewardAccess=null,startBusy=false;
+  let rewardSession=null,rewardAccess=null,startBusy=false,rewardDrain=Promise.resolve();
   const BASE_SPEED = 0.27;
   const MAX_SPEED = 0.43;
   const ROUND_SECONDS = 14;
@@ -630,40 +630,67 @@
   }
   function finishRewardSession(){
     const ses=rewardSession;rewardSession=null;
-    if(!ses)return;
+    if(!ses)return null;
     ses.closed=true;
-    if(!ses.pending)void rewardCall('finish',ses.token,{runId:ses.runId}).catch(()=>{});
+    rewardDrain=(ses.settled||Promise.resolve()).then(()=>rewardCall('finish',ses.token,{runId:ses.runId})).catch(()=>{});
+    return ses;
   }
-  async function verifyCatch(obj){
-    const ses=rewardSession;if(!ses||ses.pending||!ses.question)return;
-    ses.pending=true;obj.hit=true;
-    // Keep uncollected choices visible while the server checks the caught answer.
-    root.querySelector('#dsWordSub').textContent='CEVAP KONTROL EDİLİYOR…';
-    const questionId=ses.question.id;
-    try{
-      const d=await rewardCall('answer',ses.token,{runId:ses.runId,questionId,pick:obj.pick},2);
-      const same=surfToken()===ses.token&&who()===ses.owner;
-      if(same&&d.ok&&d.yo){try{window.dmApplyRewardState?.(d.yo,ses.owner)}catch{}}
-      if(!same||ses.closed||rewardSession!==ses||!state.running)return;
-      if(!d.ok){endGame(d.message||'Cevap doğrulanamadı.');return;}
-      state.xp=Number(d.runXp)||0;state.wordsCaught=Number(d.words)||0;
-      root.querySelector('#dsXp').textContent=state.xp;
-      if(d.correct===true){
-        state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);
-        root.querySelector('#dsStreak').textContent=state.streak;
-        const rect=canvas.getBoundingClientRect(),p=project(state.laneX,.12,rect.width,rect.height);
-        sfx.good();spawnBurst(p.x,p.y-35,'#ffe066',18);emitBoardSpray(p.x,p.y,p.scale,2.2,0);
-        showToast('Doğru!','good');
-        for(const pending of state.objects)if(pending.type==='buoy'&&!pending.hit)pending.retiring=.45;
-        if(!d.question?.id||!Array.isArray(d.question.options)){endGame('Kelime turu tamamlandı.');return;}
-        ses.question=d.question;nextWord(true);
-      }else{sfx.wrong();endGame('Yanlış kelime! Doğrusu: '+(d.answer||''));}
-    }catch{
-      if(rewardSession===ses&&state.running&&!ses.closed)endGame('Bağlantı kesildi. XP hesabın yeniden eşitlenecek.');
-    }finally{
-      ses.pending=false;
-      if(ses.closed)void rewardCall('finish',ses.token,{runId:ses.runId}).catch(()=>{});
+  function receiveQuestions(ses,data){
+    for(const question of [data.question,...(data.questions||[])]){
+      if(!question?.id||!Number.isInteger(question.correctPick)||!Array.isArray(question.options))continue;
+      if(ses.answered.has(question.id)||ses.question?.id===question.id||ses.questions.some(q=>q.id===question.id))continue;
+      ses.questions.push(question);
     }
+    if(ses.waiting&&ses.questions.length&&rewardSession===ses&&state.running){
+      ses.question=ses.questions.shift();ses.waiting=false;nextWord(true);
+    }
+  }
+  function showCorrectCatch(){
+    state.wordsCaught++;state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);
+    root.querySelector('#dsStreak').textContent=state.streak;
+    const rect=canvas.getBoundingClientRect(),p=project(state.laneX,.12,rect.width,rect.height);
+    sfx.good();spawnBurst(p.x,p.y-35,'#ffe066',18);emitBoardSpray(p.x,p.y,p.scale,2.2,0);
+    showToast('Doğru!','good');
+  }
+  function verifyCatch(obj){
+    const ses=rewardSession,question=ses?.question;
+    if(!ses||ses.waiting||!question||ses.answered.has(question.id))return;
+    obj.hit=true;ses.answered.add(question.id);
+    const correct=obj.pick===question.correctPick;
+    // Presentation is immediate. XP is updated only from the ordered server replies.
+    if(correct){
+      showCorrectCatch();
+      for(const choice of state.objects)if(choice.type==='buoy'&&!choice.hit)choice.retiring=.45;
+      ses.question=ses.questions.shift()||null;
+      if(ses.question)nextWord(true);
+      else{
+        ses.waiting=true;root.querySelector('#dsWordSub').textContent='DOĞRU! YENİ KELİME HAZIRLANIYOR…';
+      }
+    }else sfx.wrong();
+    ses.pending=true;ses.pendingCount++;
+    const previous=ses.settled;
+    ses.settled=(async()=>{
+      try{
+        await previous;
+        if(ses.failed)return;
+        const data=await rewardCall('answer',ses.token,{runId:ses.runId,questionId:question.id,pick:obj.pick},2);
+        if(surfToken()!==ses.token||who()!==ses.owner)return;
+        if(!data.ok||data.correct!==correct)throw Error(data.message||'Cevap kaydedilemedi.');
+        ses.confirmedXp=Number(data.runXp)||0;
+        if(data.yo)window.dmApplyRewardState?.(data.yo,ses.owner);
+        if(rewardSession===ses&&state.running){
+          state.xp=ses.confirmedXp;root.querySelector('#dsXp').textContent=state.xp;
+          receiveQuestions(ses,data);
+        }
+      }catch{
+        ses.failed=true;
+        if(rewardSession===ses&&state.running)endGame('Bağlantı kesildi. Onaylanan XP hesabında korundu.');
+      }finally{
+        ses.pendingCount--;ses.pending=ses.pendingCount>0;
+      }
+    })();
+    if(!correct)endGame('Yanlış kelime! Doğrusu: '+question.options[question.correctPick]);
+    return ses.settled;
   }
   function adStatus(message='') {
     root?.querySelectorAll('.ds-ad-status').forEach(el => { el.textContent=message; el.hidden=!message; });
@@ -1320,7 +1347,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     if (!state.paused && !document.hidden) {
-      const verifying=!!rewardSession?.pending;
+      const waiting=!!rewardSession?.waiting;
       state.elapsed += dt;
       state.slope = 0;
       const dropBoost = 0;
@@ -1329,9 +1356,9 @@
       root.querySelector('#dsSpeed').textContent = (state.speed / BASE_SPEED).toFixed(1) + '×';
 
       state.distance += state.speed * dt;
-      if(!verifying)state.timeLeft -= dt;
+      if(!waiting)state.timeLeft -= dt;
 
-      if (!verifying && state.shieldTime > 0) {
+      if (state.shieldTime > 0) {
         state.shieldTime = Math.max(0, state.shieldTime - dt);
         root.querySelector('#dsShieldPill').classList.toggle('active', state.shieldTime > 0);
         root.querySelector('#dsShieldTime').textContent = Math.ceil(state.shieldTime) + 's';
@@ -1345,7 +1372,7 @@
       arc.style.strokeDashoffset = String(119.38 * (1 - clampedT / ROUND_SECONDS));
       arc.style.stroke = clampedT <= 4 ? '#ff5668' : '#ffe066';
 
-      if (!verifying && state.timeLeft <= 0) { endGame('Süre doldu!'); return; }
+      if (!waiting && state.timeLeft <= 0) { endGame('Süre doldu!'); return; }
 
       const diff = state.lane - state.laneX;
       state.laneX += diff * Math.min(1, dt * 13);
@@ -1367,8 +1394,8 @@
 
       for (const pm of state.palms) { pm.z -= state.speed * dt; if (pm.z < -0.05) pm.z += 1.05; }
 
-      if(!verifying)state.spawnTimer -= dt;
-      if (!verifying && state.spawnTimer <= 0) { spawnNextSingle(); state.spawnTimer = Math.max(0.85, 0.34 / state.speed); }
+      if(!waiting)state.spawnTimer -= dt;
+      if (!waiting && state.spawnTimer <= 0) { spawnNextSingle(); state.spawnTimer = Math.max(0.85, 0.34 / state.speed); }
 
       for (let i = state.objects.length - 1; i >= 0; i--) {
         const obj = state.objects[i], previousZ=obj.z; obj.z -= state.speed * dt;
@@ -1377,7 +1404,7 @@
           if(obj.retiring<=0){state.objects.splice(i,1);continue;}
         }
         if (obj.z < -0.15) { state.objects.splice(i, 1); continue; }
-        if (!verifying && !obj.hit && obj.retiring===undefined && previousZ > .12 && obj.z <= .12 && Math.abs(obj.lane - state.laneX) < 0.48) {
+        if (!obj.hit && obj.retiring===undefined && previousZ > .12 && obj.z <= .12 && Math.abs(obj.lane - state.laneX) < 0.48) {
           if (obj.type === 'ramp') {
             obj.hit = true; state.jumpVy = 580; state.rampSoar = true; state.spinAngle = 0;
             sfx.ramp(); emitBoardSpray(playerP.x, playerP.y, playerP.scale, 3.2, 0);
@@ -1468,16 +1495,19 @@
     adStatus('Kelime turu hazırlanıyor…');
     let runId;
     try{
+      await rewardDrain;
+      if(surfToken()!==token||who()!==owner||viewEpoch!==epoch||root.hidden)return;
       runId=crypto.randomUUID();
       const d=await rewardCall('start',token,{runId},2);
       if(surfToken()!==token||who()!==owner||viewEpoch!==epoch||root.hidden){
         if(d.ok)void rewardCall('finish',token,{runId}).catch(()=>{});return;
       }
-      if(!d.ok||!d.question?.id||!Array.isArray(d.question.options)){
+      if(!d.ok||!d.question?.id||!Array.isArray(d.question.options)||!Number.isInteger(d.question.correctPick)){
         updateRewardAccess(d,token,owner);adStatus(d.message||'Kelime turu başlatılamadı.');syncButtons();return;
       }
       finishRewardSession();
-      rewardSession={token,owner,runId,question:d.question,pending:false,closed:false};
+      rewardSession={token,owner,runId,question:d.question,questions:[],answered:new Set(),pending:false,pendingCount:0,closed:false,waiting:false,failed:false,confirmedXp:Number(d.runXp)||0,settled:Promise.resolve()};
+      receiveQuestions(rewardSession,d);
       if(!d.premium){const q=readQuota();q.used=Math.max(q.used+1,Number(d.used)||0);q.adGrants=Math.max(q.adGrants,Number(d.adGrants)||0);writeQuota(q);}
       updateRewardAccess(d,token,owner,false);
       adStatus();beginLocalGame(true);
@@ -1543,7 +1573,16 @@
 
     root.querySelector('#dsGameScreen').classList.add('ds-hidden');
     root.querySelector('#dsEndScreen').classList.remove('ds-hidden');
-    if(completedRun)window.dmRewardFx?.result({xp:state.xp},'surf:'+completedRun.runId);
+    if(completedRun){
+      const resultScreen=root,runEpoch=viewEpoch;
+      root.querySelector('#dsEndScore').textContent='XP kaydediliyor…';
+      void completedRun.settled.then(()=>{
+        if(root!==resultScreen||viewEpoch!==runEpoch||state.running||root.hidden)return;
+        const xp=completedRun.confirmedXp;
+        root.querySelector('#dsEndScore').textContent='+'+xp+' XP · '+state.wordsCaught+' KELİME';
+        window.dmRewardFx?.result({xp},'surf:'+completedRun.runId);
+      });
+    }
     window.dmGamesUI?.refresh?.();
   }
 

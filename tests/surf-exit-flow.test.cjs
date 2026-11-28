@@ -1,6 +1,6 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{test}=require('node:test');
 const src=fs.readFileSync('ingilizce/papi-dalga-sorfu.js','utf8');
-test('Surf keeps movement and controls responsive during reward verification without consuming next question time',()=>{
+test('Surf keeps movement and controls responsive during reward verification while the next question remains playable',()=>{
  const step=src.slice(src.indexOf('  function step(ts)'),src.indexOf('  function onKeyDown(e)'));
  const close=src.slice(src.indexOf('  function requestExit()'),src.indexOf('  function close()'));
  const state={running:true,paused:false,elapsed:0,lastFrame:0,lane:0,laneX:0,tilt:0,speed:.5,distance:0,timeLeft:20,shieldTime:5,shakeTime:0,landSquash:0,jumpY:0,jumpVy:0,wordsCaught:0,palms:[{z:.5}],objects:[{type:'log',lane:0,z:.14,hit:false}],spawnTimer:.01,ripples:[],spawnsSinceShield:0};
@@ -9,30 +9,83 @@ test('Surf keeps movement and controls responsive during reward verification wit
  const ctx={state,root:{querySelector:()=>dom},document:{hidden:false},window:{devicePixelRatio:1,dmConfirmGameExit:c=>confirm=c},canvas:{width:300,height:500,getBoundingClientRect:()=>({width:300,height:500})},ctx:{setTransform(){}},rewardSession:{pending:true},BASE_SPEED:.5,MAX_SPEED:1,ROUND_SECONDS:20,requestAnimationFrame:()=>++frames,rafId:0,renderScene:(c,w,h,dt)=>renderDt=dt,project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{carve(){},jump(){},land(){},hit(){collisions++}},spawnNextSingle:()=>spawns++,endGame:()=>ended++,showToast(){},spawnBurst(){},isPremium:()=>false,togglePause:()=>state.paused=!state.paused,close:()=>closed++};
  vm.createContext(ctx);vm.runInContext(step+'\n'+close,ctx);
  vm.runInContext('step(16);moveLane(1);triggerJump()',ctx);
- assert(state.distance>0);assert(renderDt>0);assert.equal(state.timeLeft,20);assert.equal(state.shieldTime,5);assert.equal(spawns,0);assert.equal(collisions,0);assert.equal(ended,0);assert.equal(state.lane,1);assert(state.jumpVy>0);
+ assert(state.distance>0);assert(renderDt>0);assert(state.timeLeft<20);assert(state.shieldTime<5);assert.equal(spawns,1);assert.equal(collisions,0);assert.equal(ended,0);assert.equal(state.lane,1);assert(state.jumpVy>0);
  state.objects=[];ctx.rewardSession.pending=false;vm.runInContext('step(32)',ctx);assert(state.timeLeft<20);assert(spawns>0);assert(renderDt>0);
  vm.runInContext('requestExit()',ctx);assert(state.paused);assert(confirm.message.includes('XP korunur'));confirm.onStay();assert(!state.paused);assert.equal(closed,0);vm.runInContext('requestExit()',ctx);confirm.onExit();assert.equal(closed,1);
 });
 
-test('server verification preserves approaching choices and retires them only after a confirmed new question',async()=>{
- const verify=src.slice(src.indexOf('  async function verifyCatch(obj)'),src.indexOf('  function adStatus('));
- let resolve,advanced=0;
- const response=new Promise(r=>resolve=r);
- const chosen={type:'buoy',pick:0,hit:false},approaching={type:'buoy',pick:1,hit:false,z:.6};
- const session={token:'token',owner:'learner',runId:'surf-run',question:{id:'question-1'},pending:false};
- const dom={textContent:''};
- const state={running:true,objects:[chosen,approaching],streak:0,bestStreak:0,laneX:0,floats:[]};
- const ctx={rewardSession:session,state,root:{querySelector:()=>dom},rewardCall:()=>response,surfToken:()=>'token',who:()=>'learner',
- window:{dmApplyRewardState(){}},canvas:{getBoundingClientRect:()=>({width:390,height:844})},project:()=>({x:0,y:0,scale:1}),
- sfx:{good(){}},spawnBurst(){},emitBoardSpray(){},showToast(){},nextWord:()=>advanced++,endGame:reason=>assert.fail(reason)};
- vm.createContext(ctx);vm.runInContext(verify,ctx);
- const pending=ctx.verifyCatch(chosen);
- assert(session.pending);assert(chosen.hit);
- assert.equal(approaching.hit,false,'the approaching answer stays visible while waiting');
- assert.equal(approaching.retiring,undefined);
- resolve({ok:true,correct:true,runXp:5,words:1,question:{id:'question-2',options:['new','other']}});
+
+function instantFixture(){
+ const calls=[],resolvers=[],effects=[],node={textContent:''};
+ const q=n=>({id:'question-'+n,en:'word'+n,correctPick:0,options:['right'+n,'wrong'+n]});
+ const session={token:'token',owner:'learner',runId:'surf-run',question:q(1),questions:[q(2),q(3)],
+  answered:new Set(),pending:false,pendingCount:0,closed:false,waiting:false,confirmedXp:0,settled:Promise.resolve()};
+ const state={running:true,objects:[],wordsCaught:0,streak:0,bestStreak:0,laneX:0,xp:0};
+ const ctx={rewardSession:session,state,root:{querySelector:()=>node},rewardCall:(op,t,p)=>new Promise(resolve=>{calls.push(p);resolvers.push(resolve)}),
+  surfToken:()=>'token',who:()=>'learner',window:{dmApplyRewardState:()=>effects.push('wallet')},
+  canvas:{getBoundingClientRect:()=>({width:390,height:844})},project:()=>({x:0,y:0,scale:1}),
+  sfx:{good:()=>effects.push('good'),wrong:()=>effects.push('wrong')},spawnBurst(){},emitBoardSpray(){},
+  showToast:()=>effects.push('toast'),nextWord:()=>effects.push('next'),
+  endGame:reason=>{effects.push(reason);state.running=false;}};
+ vm.createContext(ctx);
+ vm.runInContext(src.slice(src.indexOf('  function receiveQuestions('),src.indexOf('  function adStatus(')),ctx);
+ return {ctx,session,state,calls,resolvers,effects,q};
+}
+test('correct response and next word are immediate even before the network request starts',async()=>{
+ const f=instantFixture();
+ const pending=f.ctx.verifyCatch({type:'buoy',pick:0});
+ assert.deepEqual(f.effects,['good','toast','next']);
+ assert.equal(f.session.question.id,'question-2');
+ assert.equal(f.state.wordsCaught,1);
+ assert.equal(f.state.xp,0,'XP stays authoritative until acknowledgment');
+ await new Promise(setImmediate);
+ assert.equal(f.calls.length,1);
+ f.resolvers[0]({ok:true,correct:true,runXp:5,question:f.q(2),questions:[f.q(3),f.q(4)],yo:{}});
  await pending;
- assert.equal(advanced,1);assert.equal(approaching.hit,false);
- assert.equal(approaching.retiring,.45,'old answer fades after confirmed transition');
- assert.equal(session.pending,false);
+ assert.equal(f.state.xp,5);
+ assert.equal(f.session.question.id,'question-2','ack never rewinds the displayed question');
+ assert.deepEqual(Array.from(f.session.questions,q=>q.id),['question-3','question-4']);
+ assert.equal(f.effects.filter(x=>x==='good').length,1);
+});
+test('wrong next choice fails immediately while the previous correct answer is still saving',async()=>{
+ const f=instantFixture();
+ const first=f.ctx.verifyCatch({type:'buoy',pick:0});
+ const second=f.ctx.verifyCatch({type:'buoy',pick:1});
+ assert.equal(f.state.running,false);
+ assert(f.effects.includes('wrong'));
+ assert(f.effects.some(x=>x.includes('Yanlış kelime!')));
+ await new Promise(setImmediate);
+ assert.equal(f.calls.length,1,'requests are sent in question order');
+ f.resolvers[0]({ok:true,correct:true,runXp:5,question:f.q(2),questions:[f.q(3)]});
+ await first;await new Promise(setImmediate);
+ assert.equal(f.calls[1].questionId,'question-2');
+ f.resolvers[1]({ok:true,correct:false,runXp:5,question:null});
+ await second;
+ assert.equal(f.session.confirmedXp,5);
+ assert.equal(f.session.pending,false);
+});
+test('depleted lookahead gives immediate feedback and resumes when the buffer is replenished',async()=>{
+ const f=instantFixture();f.session.questions=[];
+ const pending=f.ctx.verifyCatch({type:'buoy',pick:0});
+ assert(f.effects.includes('good'));assert(f.session.waiting);
+ await new Promise(setImmediate);
+ f.resolvers[0]({ok:true,correct:true,runXp:5,question:f.q(2),questions:[f.q(3)]});
+ await pending;
+ assert.equal(f.session.waiting,false);assert.equal(f.session.question.id,'question-2');
+ assert.equal(f.effects.filter(x=>x==='next').length,1);
+});
+test('obstacles still collide during pending saves',()=>{
+ const step=src.slice(src.indexOf('  function step(ts)'),src.indexOf('  function moveLane('));
+ let collisions=0;
+ const node={textContent:'',style:{},classList:{toggle(){}}};
+ const state={running:true,paused:false,lastFrame:0,lane:0,laneX:0,tilt:0,speed:.5,distance:0,
+  elapsed:0,wordsCaught:0,timeLeft:20,shieldTime:0,shakeTime:0,landSquash:0,jumpY:0,jumpVy:0,
+  palms:[],objects:[{type:'log',lane:0,z:.125,hit:false}],spawnTimer:1};
+ const ctx={state,rewardSession:{pending:true,waiting:false},root:{querySelector:()=>node},document:{hidden:false},
+  window:{devicePixelRatio:1},canvas:{width:300,height:500,getBoundingClientRect:()=>({width:300,height:500})},
+  ctx:{setTransform(){}},BASE_SPEED:.5,MAX_SPEED:1,ROUND_SECONDS:20,requestAnimationFrame(){},rafId:0,
+  project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{hit:()=>collisions++},endGame(){},
+  spawnNextSingle(){},renderScene(){}};
+ vm.createContext(ctx);vm.runInContext(step+';step(16)',ctx);
+ assert.equal(collisions,1);
 });
