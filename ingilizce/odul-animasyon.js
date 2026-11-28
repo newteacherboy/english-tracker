@@ -2,8 +2,8 @@
    - fly(): kazanılan enerji/altın/XP ikonları kaynaktan saçılıp göstergeye uçar,
      gösterge hafifçe büyür ve sayı eski değerden yenisine tek tek artar ("Ödül A").
    - combo(): kompakt kombo şeridi + ilerleme çizgisinde tek bir parıltı ("Kombo B").
-   - Ders ekranlarında (Macera Parkuru, Öğrenme Yolu) enerji arttığında ikonlar
-     ekrandaki enerji göstergesine otomatik uçar. Ana sayfa şeridini papi-wallet.js yönetir. */
+   - result(): tamamlanan oyun/durak ödülünü bir kez sunar.
+   - capture(): günlük hediye alımını sunar; bakiye değişimlerini sessizce izler. */
 (()=>{'use strict';
 if(window.dmRewardFx)return;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -84,28 +84,6 @@ function combo(root,{streak=3,gain=0,text}={}){
  return el;
 }
 
-/* Ders ekranları: enerji arttığında ekrandaki enerji göstergesine uçur. */
-const lessonTargets=[
- {root:'#bzPerde',chip:'.rq-wallet[aria-label="Enerji"]',value:'[data-rq-energy]',source:'.dm-combo-strip,.bz-geri-bildirim'},
- {root:'#dmStoryLesson',chip:'.ml-wallet-chip[aria-label="Enerji"]',value:'[data-ml-energy]',source:'.dm-combo-strip,.ml-feedback:not(:empty)'}
-];
-let lastEnergy=null,lastOwner='';
-setInterval(()=>{
- const owner=typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||''),now=Number(window.genelEnerjiKalan);
- if(owner!==lastOwner){lastOwner=owner;lastEnergy=Number.isFinite(now)?now:null;return;}
- if(!Number.isFinite(now))return;
- const before=lastEnergy;lastEnergy=now;
- if(before===null||now<=before)return;
- for(const t of lessonTargets){
-  const root=document.querySelector(t.root);if(!visible(root))continue;
-  const chip=[...root.querySelectorAll(t.chip)].find(visible);if(!chip)continue;
-  const counter=chip.querySelector(t.value);
-  const source=[...root.querySelectorAll(t.source)].find(visible);
-  fly({kind:'energy',amount:now-before,from:source,target:chip,counter,fromValue:before,toValue:now});
-  break;
- }
-},150);
-
 /* Central gain presentation. Balance snapshots are read-only and account-bound.
    The existing wallet remains responsible for its own delayed flight/count-up. */
 const names={energy:'Enerji',gold:'Altın',xp:'XP'};
@@ -114,7 +92,7 @@ const balance=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.max(0,
 function snapshot(){const y=typeof yo==='undefined'||(typeof yoIsim!=='undefined'&&yoIsim!==ownerNow())?null:yo;return {energy:balance(window.genelEnerjiKalan),gold:balance(y?.altin),xp:balance(y?.totalXp)};}
 let account='',previous={},center=null,centerTimer=0,centerFrame=0,shown={},lastCue=0,centerOpened=0;
 function dismiss(){clearTimeout(centerTimer);cancelAnimationFrame(centerFrame);center?.remove();center=null;shown={};centerOpened=0;}
-function baseline(){dismiss();account=ownerNow();previous=snapshot();}
+function baseline(){dismiss();const owner=ownerNow();if(account!==owner)results.clear();account=owner;previous=snapshot();}
 // Hydration is not a reward: remote/cached account loading only resets these baselines.
 function sync(...keys){if(account!==ownerNow()){baseline();return;}const now=snapshot();for(const key of keys)previous[key]=now[key];}
 function present(gains,{daily=false}={}){
@@ -137,17 +115,33 @@ function present(gains,{daily=false}={}){
  if(daily||performance.now()-lastCue>420||!lastCue){window.dmAnswerAudio?.cue?.(daily?'daily':Object.keys(gains).at(-1));lastCue=performance.now();}
  clearTimeout(centerTimer);centerTimer=setTimeout(dismiss,reduced()?1000:1150);
 }
+const results=new Set();
+function result(gains,key){
+ const owner=ownerNow();
+ if(owner!==account||!owner){baseline();return;}
+ if(!key||results.has(key))return;
+ const earned={};
+ for(const kind of Object.keys(names)){
+  const amount=balance(gains?.[kind]);
+  if(amount>0)earned[kind]=amount;
+ }
+ if(!Object.keys(earned).length)return;
+ results.add(key);
+ if(results.size>256)results.delete(results.values().next().value);
+ sync(...Object.keys(names));
+ present(earned);
+}
 function capture(options={}){
- const owner=ownerNow(),now=snapshot();
+ const owner=ownerNow();
  if(owner!==account||!owner||document.hidden){baseline();return;}
- const gains={};
- for(const k of Object.keys(names)){const old=previous[k],next=now[k];if(next===null)continue;if(old!==null&&old!==undefined&&next>old)gains[k]=next-old;previous[k]=next;}
- if(options.daily){if(Number(options.amount)>0)gains.energy=Math.floor(Number(options.amount));else delete gains.energy;}
- present(gains,options);
+ previous=snapshot();
+ // Wallet changes include individual answers, combo energy and background refreshes.
+ // Only an explicit completed result or a claimed daily gift opens the reward panel.
+ if(options.daily&&Number(options.amount)>0)present({energy:Math.floor(Number(options.amount))},{daily:true});
 }
 document.addEventListener('dm:login',baseline);document.addEventListener('dm:logout',baseline);
 document.addEventListener('visibilitychange',baseline);
 document.addEventListener('dm:state',()=>capture());
 baseline();setInterval(capture,200);
-window.dmRewardFx={fly,countUp,combo,pulse,capture,sync};
+window.dmRewardFx={fly,countUp,combo,pulse,capture,sync,result};
 })();

@@ -13,3 +13,26 @@ test('Surf keeps movement and controls responsive during reward verification wit
  state.objects=[];ctx.rewardSession.pending=false;vm.runInContext('step(32)',ctx);assert(state.timeLeft<20);assert(spawns>0);assert(renderDt>0);
  vm.runInContext('requestExit()',ctx);assert(state.paused);assert(confirm.message.includes('XP korunur'));confirm.onStay();assert(!state.paused);assert.equal(closed,0);vm.runInContext('requestExit()',ctx);confirm.onExit();assert.equal(closed,1);
 });
+
+test('server verification preserves approaching choices and retires them only after a confirmed new question',async()=>{
+ const verify=src.slice(src.indexOf('  async function verifyCatch(obj)'),src.indexOf('  function adStatus('));
+ let resolve,advanced=0;
+ const response=new Promise(r=>resolve=r);
+ const chosen={type:'buoy',pick:0,hit:false},approaching={type:'buoy',pick:1,hit:false,z:.6};
+ const session={token:'token',owner:'learner',runId:'surf-run',question:{id:'question-1'},pending:false};
+ const dom={textContent:''};
+ const state={running:true,objects:[chosen,approaching],streak:0,bestStreak:0,laneX:0,floats:[]};
+ const ctx={rewardSession:session,state,root:{querySelector:()=>dom},rewardCall:()=>response,surfToken:()=>'token',who:()=>'learner',
+ window:{dmApplyRewardState(){}},canvas:{getBoundingClientRect:()=>({width:390,height:844})},project:()=>({x:0,y:0,scale:1}),
+ sfx:{good(){}},spawnBurst(){},emitBoardSpray(){},showToast(){},nextWord:()=>advanced++,endGame:reason=>assert.fail(reason)};
+ vm.createContext(ctx);vm.runInContext(verify,ctx);
+ const pending=ctx.verifyCatch(chosen);
+ assert(session.pending);assert(chosen.hit);
+ assert.equal(approaching.hit,false,'the approaching answer stays visible while waiting');
+ assert.equal(approaching.retiring,undefined);
+ resolve({ok:true,correct:true,runXp:5,words:1,question:{id:'question-2',options:['new','other']}});
+ await pending;
+ assert.equal(advanced,1);assert.equal(approaching.hit,false);
+ assert.equal(approaching.retiring,.45,'old answer fades after confirmed transition');
+ assert.equal(session.pending,false);
+});
