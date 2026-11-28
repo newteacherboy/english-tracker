@@ -10,8 +10,10 @@ const norm=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N
 const dmWordImageBase='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/word-images/';
 const dmStylizedWordImageBase='assets/word-images/stylized-v1/';
 const dmStylizedWordImageIds=new Set([
- '0107','0147','0149','0151','0152','0154','0155',
- '0156','0157','0158','1461','1508','2148','3028',
+ '0018','0045','0056','0084','0086','0095','0096','0097',
+ '0100','0101','0107','0112','0114','0116','0117','0118',
+ '0132','0147','0149','0151','0152','0154','0155','0156',
+ '0157','0158','1461','1508','2148','2963','3028',
 ]);
 const dmWordImageText=value=>typeof value==='string'?value.normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase().normalize('NFC'):'';
 function dmWordImageKey(en,tr){
