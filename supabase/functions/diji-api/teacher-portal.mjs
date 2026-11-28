@@ -203,6 +203,9 @@ export function teacherPortalAPI(d){
    const id=a.student_id;
    const r=await byStudent(id);
    const state=r?.state||'none';
+   // A rejected/withdrawn application without a linked teacher is not a teacher membership.
+   // Keep the application history intact and do not offer branch verification or panel shortcuts.
+   if(r&&!r.teacher_id&&['rejected','revoked'].includes(state))return json({ok:true,state,teacherAccount:false,offer:false,codeSent:false});
    if(r?.branch_status==='other')return op==='teacherPortalStatus'?json({ok:true,state,teacherAccount:false,offer:false,...branchInfo(r)}):fail('Branş beyanını yalnızca yönetici değiştirebilir.',403);
    if(r&&op==='teacherPortalStatus'&&!branchAllowed(r))return json({ok:true,state,teacherAccount:true,offer:false,codeReady:!!r.code_digest,...branchInfo(r)});
    if(state==='approved'){

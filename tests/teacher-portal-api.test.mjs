@@ -185,3 +185,20 @@ test('saved teacher session resumes the exact linked personal identity without i
  const r=await f.run('teacherPortalBranchResume',{t:'saved-teacher-session'});
  assert.equal(r.data.personal,true);assert.equal(r.data.branchStatus,'pending');assert.deepEqual(f.calls.at(-1).session,['student','personal']);
 });
+
+test('rejected applicants without a teacher record never receive branch verification; existing teachers and pending applications still do',async()=>{
+ const f=await fixture(),g=f.tables.teacher_portal_access[0],actor={role:'student',student_id:'personal'};
+ const existingTeacher=g.teacher_id;
+ g.branch_status='pending';g.state='rejected';g.teacher_id=null;
+ const refused=await f.run('teacherPortalStatus',{offerOnly:true},actor);
+ assert.equal(refused.data.teacherAccount,false);
+ assert.equal(refused.data.offer,false);
+ assert.equal(refused.data.branchStatus,undefined);
+ assert.equal(g.state,'rejected');assert.equal(g.branch_status,'pending');
+ g.state='pending';
+ const awaiting=await f.run('teacherPortalStatus',{offerOnly:true},actor);
+ assert.equal(awaiting.data.teacherAccount,true);assert.equal(awaiting.data.branchStatus,'pending');
+ g.state='revoked';g.teacher_id=existingTeacher;
+ const formerTeacher=await f.run('teacherPortalStatus',{offerOnly:true},actor);
+ assert.equal(formerTeacher.data.teacherAccount,true);assert.equal(formerTeacher.data.branchStatus,'pending');
+});
