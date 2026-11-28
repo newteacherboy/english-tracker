@@ -23,7 +23,7 @@
       <img src="satis-assets/papi-enerji-molasi.webp" alt="" style="width:120px;height:120px;object-fit:contain">
       <h2 style="margin:6px 0 6px;font:900 23px/1.2 system-ui;color:#2b23a6">${force ? 'Güncelleme gerekli' : 'Yeni sürüm hazır'}</h2>
       <p style="margin:0 0 16px;font:600 14px/1.45 system-ui;color:#4b4180">${esc(cfg.mesaj || 'Diji Medu’nun yeni sürümü hazır.')}${version ? `<br><small style="color:#7b6aa8">Sürümün: ${esc(version)}</small>` : ''}</p>
-      <a href="${esc(cfg[platform].url)}" data-go style="display:block;padding:15px;border-radius:99px;background:linear-gradient(180deg,#ffe763,#ffbf14);box-shadow:0 5px 0 #f2a10d;color:#3a1f6b;font:900 17px system-ui;text-decoration:none">${platform === 'ios' ? 'App Store’da güncelle' : 'Google Play’de güncelle'}</a>
+      <a href="${esc(cfg[platform].url)}" data-go style="display:block!important;padding:15px;border-radius:99px;background:linear-gradient(180deg,#ffe763,#ffbf14);box-shadow:0 5px 0 #f2a10d;color:#3a1f6b;font:900 17px system-ui;text-decoration:none">${platform === 'ios' ? 'App Store’da güncelle' : 'Google Play’de güncelle'}</a>
       ${force ? '' : '<button type="button" data-later style="margin-top:10px;width:100%;border:0;background:none;padding:10px;color:#6d5ea6;font:700 14px system-ui">Daha sonra</button>'}</div>`;
     box.querySelector('[data-later]')?.addEventListener('click', () => { st.set('dm_guncelle_sonra', String(Date.now())); box.remove(); });
     D.body.append(box);

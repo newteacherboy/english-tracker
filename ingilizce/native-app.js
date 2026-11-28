@@ -106,6 +106,7 @@
   style.textContent =
     '.dm-native-app a[href*="play.google.com"],.dm-native-app a[href*="apps.apple.com"],' +
     '.dm-native-app [data-store-link]{display:none!important}' +
+    '#dmGuncelle a[data-go]{display:block!important}' +
     '#dmNetBand{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 8px);z-index:2147483000;' +
     'padding:10px 14px;border-radius:12px;background:#2b2f33;color:#fff;font:600 14px/1.35 -apple-system,system-ui,sans-serif;' +
     'text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.25);transform:translateY(-140%);transition:transform .25s ease}' +
