@@ -6,6 +6,7 @@
    - capture(): günlük hediye alımını sunar; bakiye değişimlerini sessizce izler. */
 (()=>{'use strict';
 if(window.dmRewardFx)return;
+let flightUntil=0;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const visible=e=>!!e&&e.isConnected&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'&&getComputedStyle(e).display!=='none';
 const ICONS={
@@ -40,7 +41,7 @@ function countUp(el,from,to,{duration=600,format=n=>String(n)}={}){
 }
 /* kind: energy | gold | xp. target: gösterge (düğme/çip). counter: sayının yazıldığı eleman. */
 function fly({kind='gold',amount=1,from,target,counter,fromValue,toValue,format}={}){
- if(!target||!visible(target))return Promise.resolve();
+ if(performance.now()>flightUntil||!target||!visible(target))return Promise.resolve();
  const end=point(target),start=point(from),n=Math.max(1,Math.min(kind==='energy'?5:6,Math.ceil(Number(amount)||1)));
  const arrive=reduced()?0:780+n*55;
  if(!reduced()){
@@ -92,11 +93,12 @@ const balance=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.max(0,
 function snapshot(){const y=typeof yo==='undefined'||(typeof yoIsim!=='undefined'&&yoIsim!==ownerNow())?null:yo;return {energy:balance(window.genelEnerjiKalan),gold:balance(y?.altin),xp:balance(y?.totalXp)};}
 let account='',previous={},center=null,centerTimer=0,centerFrame=0,shown={},lastCue=0,centerOpened=0;
 function dismiss(){clearTimeout(centerTimer);cancelAnimationFrame(centerFrame);center?.remove();center=null;shown={};centerOpened=0;}
-function baseline(){dismiss();const owner=ownerNow();if(account!==owner)results.clear();account=owner;previous=snapshot();}
+function baseline(){flightUntil=0;dismiss();const owner=ownerNow();if(account!==owner)results.clear();account=owner;previous=snapshot();}
 // Hydration is not a reward: remote/cached account loading only resets these baselines.
 function sync(...keys){if(account!==ownerNow()){baseline();return;}const now=snapshot();for(const key of keys)previous[key]=now[key];}
 function present(gains,{daily=false}={}){
  if(!ownerNow()||document.hidden||!Object.keys(gains).length)return;
+ flightUntil=performance.now()+1500;
  if(!center||performance.now()-centerOpened>1600){
   dismiss();center=document.createElement('div');center.className='dm-reward-center';
   center.setAttribute('role','status');center.setAttribute('aria-live','polite');
