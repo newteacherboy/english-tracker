@@ -516,7 +516,7 @@
     canvas = root.querySelector('#dsCanvas');
     ctx = canvas.getContext('2d');
 
-    root.querySelectorAll('[data-ds-close]').forEach(b => b.onclick = close);
+    root.querySelectorAll('[data-ds-close]').forEach(b => b.onclick = requestExit);
     root.querySelector('#dsStartBtn').onclick = handlePlayClick;
     root.querySelector('#dsReplayBtn').onclick = handlePlayClick;
     for (const id of ['dsStartBtn','dsReplayBtn']) {
@@ -534,7 +534,7 @@
     root.querySelector('#dsEndPremBtn').onclick = openPlans;
     root.querySelector('#dsPauseBtn').onclick = togglePause;
     root.querySelector('#dsResumeBtn').onclick = togglePause;
-    root.querySelector('#dsQuitBtn').onclick = close;
+    root.querySelector('#dsQuitBtn').onclick = requestExit;
     root.querySelector('#dsSpeakBtn').onclick = () => speakWord(state.currentWord.en);
     root.querySelector('#dsMuteBtn').onclick = () => {
       muted = !muted;
@@ -637,6 +637,9 @@
   async function verifyCatch(obj){
     const ses=rewardSession;if(!ses||ses.pending||!ses.question)return;
     ses.pending=true;obj.hit=true;
+    // Keep the river moving while the server verifies. Retire old-question choices immediately.
+    for(const buoy of state.objects)if(buoy.type==='buoy')buoy.hit=true;
+    root.querySelector('#dsWordSub').textContent='CEVAP KONTROL EDİLİYOR…';
     const questionId=ses.question.id;
     try{
       const d=await rewardCall('answer',ses.token,{runId:ses.runId,questionId,pick:obj.pick},2);
@@ -1307,7 +1310,8 @@
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (!state.paused && !document.hidden && !rewardSession?.pending) {
+    if (!state.paused && !document.hidden) {
+      const verifying=!!rewardSession?.pending;
       state.elapsed += dt;
       state.slope = 0;
       const dropBoost = 0;
@@ -1316,9 +1320,9 @@
       root.querySelector('#dsSpeed').textContent = (state.speed / BASE_SPEED).toFixed(1) + '×';
 
       state.distance += state.speed * dt;
-      state.timeLeft -= dt;
+      if(!verifying)state.timeLeft -= dt;
 
-      if (state.shieldTime > 0) {
+      if (!verifying && state.shieldTime > 0) {
         state.shieldTime = Math.max(0, state.shieldTime - dt);
         root.querySelector('#dsShieldPill').classList.toggle('active', state.shieldTime > 0);
         root.querySelector('#dsShieldTime').textContent = Math.ceil(state.shieldTime) + 's';
@@ -1332,7 +1336,7 @@
       arc.style.strokeDashoffset = String(119.38 * (1 - clampedT / ROUND_SECONDS));
       arc.style.stroke = clampedT <= 4 ? '#ff5668' : '#ffe066';
 
-      if (state.timeLeft <= 0) { endGame('Süre doldu!'); return; }
+      if (!verifying && state.timeLeft <= 0) { endGame('Süre doldu!'); return; }
 
       const diff = state.lane - state.laneX;
       state.laneX += diff * Math.min(1, dt * 13);
@@ -1354,13 +1358,13 @@
 
       for (const pm of state.palms) { pm.z -= state.speed * dt; if (pm.z < -0.05) pm.z += 1.05; }
 
-      state.spawnTimer -= dt;
-      if (state.spawnTimer <= 0) { spawnNextSingle(); state.spawnTimer = Math.max(0.85, 0.34 / state.speed); }
+      if(!verifying)state.spawnTimer -= dt;
+      if (!verifying && state.spawnTimer <= 0) { spawnNextSingle(); state.spawnTimer = Math.max(0.85, 0.34 / state.speed); }
 
       for (let i = state.objects.length - 1; i >= 0; i--) {
         const obj = state.objects[i]; obj.z -= state.speed * dt;
         if (obj.z < -0.15) { state.objects.splice(i, 1); continue; }
-        if (!obj.hit && obj.z <= 0.17 && obj.z >= 0.06 && Math.abs(obj.lane - state.laneX) < 0.48) {
+        if (!verifying && !obj.hit && obj.z <= 0.17 && obj.z >= 0.06 && Math.abs(obj.lane - state.laneX) < 0.48) {
           if (obj.type === 'ramp') {
             obj.hit = true; state.jumpVy = 580; state.rampSoar = true; state.spinAngle = 0;
             sfx.ramp(); emitBoardSpray(playerP.x, playerP.y, playerP.scale, 3.2, 0);
@@ -1402,11 +1406,11 @@
         }
       }
     }
-    renderScene(ctx, rect.width, rect.height, state.paused||rewardSession?.pending?0:dt);
+    renderScene(ctx, rect.width, rect.height, state.paused||document.hidden?0:dt);
   }
 
   function moveLane(dir) {
-    if (!state.running || state.paused || rewardSession?.pending) return;
+    if (!state.running || state.paused) return;
     const next = Math.max(-1, Math.min(1, state.lane + dir));
     if (next !== state.lane) {
       state.lane = next; sfx.carve();
@@ -1417,7 +1421,7 @@
     }
   }
   function triggerJump() {
-    if (!state.running || state.paused || rewardSession?.pending) return;
+    if (!state.running || state.paused) return;
     if (state.jumpY <= 1) {
       state.jumpVy = 435; sfx.jump();
       root?.querySelector('#dsHint')?.classList.add('fade');
@@ -1540,6 +1544,16 @@
     root.hidden = false;
     document.body.classList.add('dm-play-session');
     void refreshRewardAccess();
+  }
+
+  function requestExit() {
+    if(!state.running)return close();
+    const wasPaused=state.paused;if(!wasPaused)togglePause();
+    const message=(isPremium()?'Bu sörf turu sona erecek.':'Başlatılan oyun hakkı kullanılmıştır; çıkarsan geri verilmez.')+
+      (rewardSession?' Sunucuda onaylanan XP korunur.':' Bu tur tamamlanmadan kapanır.');
+    const stay=()=>{if(state.running&&!wasPaused&&state.paused)togglePause();};
+    if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:close,onStay:stay});
+    if(window.confirm(message))close();else stay();
   }
 
   function close() {

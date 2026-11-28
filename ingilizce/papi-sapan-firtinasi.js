@@ -540,7 +540,7 @@
     canvas = root.querySelector('#sfCanvas');
     ctx = canvas.getContext('2d');
 
-    root.querySelectorAll('[data-sf-close]').forEach(b => { b.onclick = close; });
+    root.querySelectorAll('[data-sf-close]').forEach(b => { b.onclick = requestExit; });
     root.querySelector('#sfStartBtn').onclick = handlePlayClick;
     root.querySelector('#sfReplayBtn').onclick = handlePlayClick;
     const openPlans = () => {
@@ -553,7 +553,7 @@
     root.querySelector('#sfEndPremBtn').onclick = openPlans;
     root.querySelector('#sfPauseBtn').onclick = togglePause;
     root.querySelector('#sfResumeBtn').onclick = togglePause;
-    root.querySelector('#sfQuitBtn').onclick = close;
+    root.querySelector('#sfQuitBtn').onclick = requestExit;
     root.querySelector('#sfSpeakBtn').onclick = () => speakWord(state.currentWord.en);
     root.querySelector('#sfCamBtn').onclick = () => { targetCamX = baseCamX; };
     root.querySelector('#sfMuteBtn').onclick = () => {
@@ -1564,6 +1564,15 @@
     }
     syncButtons();
     showScreen('sfIntroScreen');
+  }
+
+  function requestExit() {
+    if(!state.active)return close();
+    const wasPaused=state.paused;if(!wasPaused)togglePause();
+    const message=isPremium()?'Bu sapan turu sona erecek.':'Başlatılan oyun hakkı kullanılmıştır; çıkarsan geri verilmez. Bu tur sona erecek.';
+    const stay=()=>{if(state.active&&!wasPaused&&state.paused)togglePause();};
+    if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:close,onStay:stay});
+    if(window.confirm(message))close();else stay();
   }
 
   function close() {

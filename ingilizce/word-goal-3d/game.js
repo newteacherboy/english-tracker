@@ -18,7 +18,14 @@ async function reloadStatus(){if(statusBusy||requestBusy||running)return;statusB
 window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.channel!=='dm-word-goal-3d')return;let d=e.data;if(d.type==='capabilities'){adAvailable=d.ads===true;offerVisibility()}if(d.type==='ad-state'){adBusy=!!d.busy;adMessage=String(d.message||'');offerVisibility();if(d.ready&&!running)reloadStatus()}})
 $('ad-play').onclick=()=>{if(!adBusy&&adAvailable){adBusy=true;adMessage='Reklam hakkı kontrol ediliyor…';offerVisibility();tellParent('ad')}};
 $('plan-info').onclick=()=>tellParent('plans');
-$('exit-game').onclick=()=>tellParent('close');$('back-games').onclick=()=>tellParent('close');
+function requestExit(){
+ if(!running&&!requestBusy)return tellParent('close');
+ const message=(premium?'':'Başlatılan oyun hakkı kullanılmıştır. ')+'Kayıtlı turundan daha sonra devam edebilirsin; onaylanan XP korunur.';
+ const exit=()=>tellParent('close');
+ try{if(parent!==window&&typeof parent.dmConfirmGameExit==='function')return parent.dmConfirmGameExit({message,onExit:exit});}catch{}
+ if(window.confirm(message))exit();
+}
+$('exit-game').onclick=requestExit;$('back-games').onclick=requestExit;
 function showQuestion(q){q=normalizeQuestion(q);question=q;positions=q.positions;$('word').textContent=q.en;$('hint').textContent='Kaledeki doğru anlamı seç';$('caption').textContent='5 gol = 1 seviye • Bir yanlışta tur biter';$('feedback').className='';$('targets').hidden=false;$('targets').replaceChildren();targets=q.options.map((value,i)=>{const b=document.createElement('button');b.className='target';b.type='button';b.setAttribute('aria-label',(i+1)+'. '+value);const text=document.createElement('span');text.className='target-label';text.textContent=value;const rim=document.createElement('i');rim.className='crest-rim';rim.setAttribute('aria-hidden','true');const letter=document.createElement('span');letter.className='crest-letter';letter.textContent=i===0?'A':'B';letter.setAttribute('aria-hidden','true');const ballIcon=document.createElement('span');ballIcon.className='crest-ball';ballIcon.textContent='⚽';ballIcon.setAttribute('aria-hidden','true');b.dataset.word=value;b.append(rim,letter,text,ballIcon);b.addEventListener('click',()=>shoot(i));$('targets').append(b);return b});updateProjection();update();mode='ready';resetPose();speak();}
 async function start(){if(!loaded||running||requestBusy||statusBusy)return;requestBusy=true;$('start').disabled=true;if(sound)primeCrowd();try{if(!serverSession)apply(await request('status'));if(!session&&remaining<=0&&!premium){apply(await request('status'));if(!session&&remaining<=0&&!premium){menu('limit');return}}apply(await request('start'));if(!session||!session.question)throw Error('Tur hazırlanamadı.');running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle')}catch(e){$('desc').textContent=e.message||'Tekrar dene.';$('start').textContent='TEKRAR DENE';$('start').hidden=false;$('start').disabled=false}finally{requestBusy=false}}
 function menu(kind='menu',q=null){

@@ -198,13 +198,14 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(!farmOverlay)return;const el=farmOverlay;farmOverlay=null;el.remove();document.body.style.overflow=el.dataset.previousOverflow||'';document.removeEventListener('keydown',farmEscape);
   document.querySelector('[data-papi-farm-launch]')?.focus();
  }
- function farmEscape(e){if(e.key==='Escape')closeFarm()}
+ function requestFarmExit(){if(!farmOverlay)return;const message='Çiftlikten çıkabilirsin. Sunucuya kaydedilmiş işlemler ve ilerlemen korunur.';if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:closeFarm});if(window.confirm(message))closeFarm();}
+ function farmEscape(e){if(e.key==='Escape'&&!document.querySelector('.dm-game-exit-confirm[open]'))requestFarmExit()}
  function openFarm(){
   if((Date.now()+farmClockOffset<farmLaunchAt&&!(farmEarly&&farmCheckedToken===(localStorage.getItem('ing_token')||'')))||farmOverlay||window.dmTeacherPortalMode)return;
   farmToken=localStorage.getItem('ing_token')||'';if(!farmToken)return;
   const el=document.createElement('section');el.className='papi-farm-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Papi Farm');
   el.dataset.previousOverflow=document.body.style.overflow;
-  const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=closeFarm;
+  const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=requestFarmExit;
   const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261127-guide3&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
  }
  function checkFarmLaunch(token){

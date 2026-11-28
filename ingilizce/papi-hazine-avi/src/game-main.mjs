@@ -858,9 +858,17 @@ class PapiTreasureGame {
       if (e.pointerId === this.orbitDrag.pointerId) this.orbitDrag.active = false;
     });
 
+    const confirmLevelExit=(exit)=>{
+      if(!['playing','paused'].includes(this.mode))return exit();
+      const wasPlaying=this.mode==='playing';if(wasPlaying)this._setScreen('paused');
+      const message='Bu bölümde tamamlanmamış görevler yeniden başlar. Kaydedilen tamamlanmış bölümler korunur.';
+      const stay=()=>{if(wasPlaying&&this.mode==='paused')this._setScreen('playing');};
+      try{if(parent!==window&&typeof parent.dmConfirmGameExit==='function')return parent.dmConfirmGameExit({message,onExit:exit,onStay:stay});}catch{}
+      if(window.confirm(message))exit();else stay();
+    };
     // Exit buttons back to Diji-Medu Oyunlar Hub
     document.querySelectorAll('[data-exit-hub]').forEach((btn) => {
-      btn.addEventListener('click', () => this.bridge.requestExitToHub());
+      btn.addEventListener('click', () => confirmLevelExit(()=>this.bridge.requestExitToHub()));
     });
 
     document.getElementById('btn-start-adventure')?.addEventListener('click', () => {
@@ -896,7 +904,7 @@ class PapiTreasureGame {
     document.getElementById('btn-restart')?.addEventListener('click', () => {
       if (this.currentLevel) this.startLevel(this.currentLevel.id);
     });
-    document.getElementById('btn-exit-levels')?.addEventListener('click', () => this._setScreen('levels'));
+    document.getElementById('btn-exit-levels')?.addEventListener('click', () => confirmLevelExit(()=>this._setScreen('levels')));
     document.getElementById('btn-backpack')?.addEventListener('click', () => {
       this._renderBackpack();
       document.getElementById('backpack-modal')?.classList.add('active');
