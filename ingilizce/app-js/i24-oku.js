@@ -33,7 +33,6 @@
   ];
   /* 4 kapı × 2 sınıf; her ünite bir durak. Durak numarası = 1000 + sınıf×100 + ünite (ör. 1203 = 2. sınıf 3. ünite) */
   const KAPI_SINIF = [[1, 2], [3, 4], [5, 6], [7, 8]];
-  const VARSAYILAN_UNITE = { 1: 8, 2: 8, 3: 10, 4: 10, 5: 8, 6: 8, 7: 8, 8: 8 };
   const PARKUR_KELIME_ADEDI=4;
   let DURAK = [[], [], [], []], durakImza = -1;
   const havuzTum = () => (window.masterKelimeHavuzu || []).filter(k => EN(k) && TR(k));
@@ -44,37 +43,51 @@
     if (DURAK[0].length && ham === durakHam && ham.length === durakHamUzunluk) return;
     let tum = havuzTum();
     durakHam = ham; durakHamUzunluk = ham.length;
-    if (DURAK[0].length && tum.length === durakImza) return;
     durakImza = tum.length;
     DURAK = KAPI_SINIF.map(siniflar => {
       let l = [];
       siniflar.forEach(sn => {
-        let u = [...new Set(tum.filter(k => Number(k.sinif) === sn).map(k => Number(k.unite) || 0))].filter(x => x > 0).sort((a, c) => a - c);
-        if (!u.length) u = Array.from({ length: VARSAYILAN_UNITE[sn] }, (_, i) => i + 1);
-        u.forEach(un => {
-          const words=[...new Map(tum.filter(k=>Number(k.sinif)===sn&&Number(k.unite)===un).map(k=>[EN(k).trim().toLocaleLowerCase('en'),k])).values()].sort((a,b)=>EN(a).localeCompare(EN(b),'en'));
-          const groups=Math.max(1,Math.ceil(words.length/PARKUR_KELIME_ADEDI));
-          for(let part=0;part<groups;part++)l.push({sinif:sn,unite:un,parca:part+1,parcaToplam:groups,kelimeler:words.slice(part*PARKUR_KELIME_ADEDI,(part+1)*PARKUR_KELIME_ADEDI),legacyNo:200000+sn*10000+un*100+Math.floor(part/3)+1,no:200000+sn*10000+un*100+50+part+1});
+        const u = [...new Set(tum.filter(k => Number(k.sinif) === sn).map(k => Number(k.unite) || 0))].filter(x => x > 0).sort((a, c) => a - c);
+        const banks = u.map(un => [...new Map(tum
+          .filter(k => Number(k.sinif) === sn && Number(k.unite) === un)
+          .map(k => [EN(k).toLocaleLowerCase('en'), k])).values()]
+          .sort((a, b) => EN(a).localeCompare(EN(b), 'en')));
+        const completeWords = (target, fallback) => {
+          const selected = new Map();
+          for (const word of [...target, ...fallback]) {
+            const key = EN(word).toLocaleLowerCase('en');
+            if (!selected.has(key)) selected.set(key, word);
+            if (selected.size === PARKUR_KELIME_ADEDI) break;
+          }
+          return [...selected.values()];
+        };
+        const gradeWords = banks.flat();
+        u.forEach((un, index) => {
+          const words = banks[index], groups = Math.ceil(words.length / PARKUR_KELIME_ADEDI);
+          for (let part = 0; part < groups; part++) {
+            const start = part * PARKUR_KELIME_ADEDI;
+            const target = words.slice(start, start + PARKUR_KELIME_ADEDI);
+            const kelimeler = target.length === PARKUR_KELIME_ADEDI ? target :
+              completeWords(target, [...words.slice(0, start).reverse(), ...gradeWords]);
+            l.push({sinif:sn,unite:un,parca:part+1,parcaToplam:groups,kelimeler,legacyNo:200000+sn*10000+un*100+Math.floor(part/3)+1,no:200000+sn*10000+un*100+51+part});
+          }
         });
         if ([1,3,7,8].includes(sn)) {
-          const base=l.filter(d=>d.sinif===sn);
-          const banks=u.map(un=>[...new Map(tum.filter(k=>Number(k.sinif)===sn&&Number(k.unite)===un).map(k=>[EN(k).trim().toLocaleLowerCase('en'),k])).values()].sort((a,b)=>EN(a).localeCompare(EN(b),'en')));
-          base.forEach((D,i)=>{
-            const selected=[],seen=new Set();
-            for(let round=0;selected.length<4&&round<100;round++)for(let j=0;j<banks.length&&selected.length<4;j++){
-              const bank=banks[(i+j)%banks.length],k=bank[(Math.floor(i/banks.length)+round)%bank.length];
-              if(k&&!seen.has(EN(k).toLowerCase())){selected.push(k);seen.add(EN(k).toLowerCase());}
+          const base = l.filter(d => d.sinif === sn);
+          base.forEach((D, i) => {
+            const selected = [], seen = new Set();
+            for (let round = 0; selected.length < 4 && round < 100; round++) {
+              for (let j = 0; j < banks.length && selected.length < 4; j++) {
+                const bank = banks[(i + j) % banks.length], word = bank[(Math.floor(i / banks.length) + round) % bank.length];
+                const key = EN(word).toLocaleLowerCase('en');
+                if (key && !seen.has(key)) { selected.push(word); seen.add(key); }
+              }
             }
             l.push({...D,no:D.no+D.parcaToplam,legacyNo:null,karisik:true,kelimeler:selected,parca:i+1,parcaToplam:base.length});
           });
         }
       });
-      // Retain original IDs, including mixed stops. Merge only the trailing singleton.
-      return l.filter((D,i)=>{
-        if(D.karisik||D.kelimeler.length!==1||D.parca<=1)return true;
-        const prev=l[i-1];if(!prev||prev.karisik||prev.sinif!==D.sinif||prev.unite!==D.unite)return true;
-        prev.kelimeler=prev.kelimeler.concat(D.kelimeler);return false;
-      });
+      return l;
     });
   }
   const durakSayisi = b => { duraklariKur(); return DURAK[b].length; };

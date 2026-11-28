@@ -11,21 +11,41 @@
  const seedFor=(text,number)=>{let s=(number+1)>>>0;for(const ch of text)s=(Math.imul(s,31)+ch.charCodeAt(0))>>>0;return s;};
  const letterPuzzle=(word,number)=>{const positions=[...word].map((ch,i)=>/[a-z]/i.test(ch)?i:-1).filter(i=>i>=0);const count=Math.min(positions.length,positions.length>=13?4:positions.length>=5?3:Math.max(1,positions.length-1));const seed=seedFor(word,number);const missing=shuffled(positions,seed).slice(0,count).sort((a,b)=>a-b);const answer=missing.map(i=>word[i]);const extras=[...'aeiostrn'].filter(ch=>!answer.some(a=>a.toLowerCase()===ch)).slice(0,2);let tokens=shuffled([...answer,...extras],seed^0x9e3779b9);if(tokens.slice(0,answer.length).every((ch,i)=>ch===answer[i]))tokens=[...tokens.slice(answer.length),...tokens.slice(0,answer.length)];return {missing,tokens};};
  const unique=(a,field)=>a.filter((x,i)=>a.findIndex(y=>norm(y[field])===norm(x[field]))===i);
+ // Preserve the original four-word boundaries and pad a short tail with review words.
+ function stopWords(words,part,gradeWords=[]){
+  const start=part*4,target=words.slice(start,start+4);
+  if(!target.length||target.length===4)return target;
+  const selected=new Map();
+  for(const word of [...target,...words.slice(0,start).reverse(),...gradeWords]){
+   const key=String(word.en??word.english).trim().toLocaleLowerCase('en');
+   if(!selected.has(key))selected.set(key,word);
+   if(selected.size===4)break;
+  }
+  return [...selected.values()];
+ }
  function build(words,pool=words,number=0,visualQuestions=false){
   const cards=unique(words.filter(w=>w.en&&w.tr),'en');if(!cards.length)throw Error('Bu durakta kelime bulunamadı.');
   const bank=unique([...cards,...pool.filter(w=>w.en&&w.tr)],'en'),at=i=>cards[i%cards.length];
   const options=(word,field)=>{const other=unique([word,...bank.filter(w=>norm(w[field])!==norm(word[field]))],field).slice(0,3).map(w=>w[field]);return other.map((_,i)=>other[(i+number)%other.length]);};
   const choice=(label,word,field,prompt,extra={})=>({kind:'choice',label,prompt,answer:word[field],options:options(word,field),explanation:word.en+' — '+word.tr,...extra});
-  // Use real bank phrases where available; never invent a sentence around an arbitrary word.
-  const phrase=cards.find(w=>w.en.trim().includes(' '))||at(2),pieces=phrase.en.trim().split(/\s+/),multi=pieces.length>1;
-  const {missing,tokens}=letterPuzzle(phrase.en,number);
-  const last=pieces.at(-1),stem=pieces.slice(0,-1).join(' ');
-  let fill=multi?{kind:'choice',label:'Cümleyi tamamla',prompt:stem+' ____',support:phrase.tr,answer:last,options:[last,...unique(bank,'en').map(w=>w.en.split(/\s+/).at(-1)).filter(w=>w!==last)].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3),explanation:phrase.en+' — '+phrase.tr}
-   :choice('İfadeyi tamamla',at(1),'en',at(1).tr,{promptAudio:at(1).tr});
+  let previous;
+  const next=(preferred)=> {
+   const word=[...preferred,...cards].find(w=>w!==previous)||cards[0];
+   previous=word;return word;
+  };
+  const first=next([at(0)]),listen=next([at(1)]),translate=next([at(2)]);
+  const use=visualQuestions?null:next([at(3)]);
+  const phrases=cards.filter(w=>w.en.trim().includes(' '));
+  const target=next([...(visualQuestions?cards.filter(hasImage):[]),...phrases,at(0)]);
+  const order=next([...phrases,at(1)]);
+  const recall=next([at(2)]);
+  const letters=next(cards.filter(w=>/[a-z]/i.test(w.en)));
+  const pieces=order.en.trim().split(/\s+/),multi=pieces.length>1;
+  const {missing,tokens}=letterPuzzle(letters.en,number);
+  const fillBits=target.en.trim().split(/\s+/),targetMulti=fillBits.length>1,last=fillBits.at(-1);
+  let fill=targetMulti?{kind:'choice',label:'Cümleyi tamamla',prompt:fillBits.slice(0,-1).join(' ')+' ____',support:target.tr,answer:last,options:[last,...new Set(bank.map(w=>w.en.trim().split(/\s+/).at(-1)).filter(w=>w!==last))].slice(0,3),explanation:target.en+' — '+target.tr}
+   :choice('İfadeyi tamamla',target,'en',target.tr,{promptAudio:target.tr});
   if(visualQuestions){
-   const original=multi?phrase:at(1),target=hasImage(original)?original:cards.find(hasImage)||bank.find(hasImage)||original;
-   const targetBits=target.en.trim().split(/\s+/),targetMulti=targetBits.length>1;
-   if(target!==original)fill=targetMulti?{kind:'choice',label:'Cümleyi tamamla',prompt:targetBits.slice(0,-1).join(' ')+' ____',support:target.tr,answer:targetBits.at(-1),options:[targetBits.at(-1)],explanation:target.en+' — '+target.tr}:choice('İfadeyi tamamla',target,'en',target.tr);
    const extra=targetMulti?bank.map(w=>w.en.trim().split(/\s+/).at(-1)):bank.map(w=>w.en);
    const fallback=['apple','book','school','water','friend','home'];
    fill.options=[fill.answer,...fill.options,...extra,...fallback].filter((x,i,a)=>x&&a.findIndex(y=>norm(y)===norm(x))===i).slice(0,4);
@@ -37,15 +57,15 @@
   const tasks=[
    {kind:'teach',label:'Dinle ve Öğren',cards},
    {kind:'teach',label:'Dinle ve Öğren',cards},
-   choice('Anlamı keşfet',at(0),'tr',at(0).en,{audio:at(0).en,language:'en'}),
-   choice('Dinle ve bul',at(1),'en','Dinle, duyduğun ifadeyi seç.',{audio:at(1).en}),
-   choice('İngilizcesini bul',at(2),'en',at(2).tr,{promptAudio:at(2).tr}),
+   choice('Anlamı keşfet',first,'tr',first.en,{audio:first.en,language:'en'}),
+   choice('Dinle ve bul',listen,'en','Dinle, duyduğun ifadeyi seç.',{audio:listen.en}),
+   choice('İngilizcesini bul',translate,'en',translate.tr,{promptAudio:translate.tr}),
    {kind:'match',label:'Eşleştir',prompt:'Önce kelimeye, sonra karşılığına dokun.',pairs:pairBank,explanation:'İfadeleri eşleştirdin.'},
-   visualQuestions?{kind:'match',label:'Görselleri eşleştir',prompt:'Görselleri İngilizce karşılıklarıyla eşleştir.',pairs:visualPairs,visualMatch:true,explanation:'Görselleri doğru ifadelerle eşleştirdin.'}:choice('Günlük hayatta kullan',at(0),'en','“'+at(0).tr+'” demek için hangisini seçersin?',{promptAudio:at(0).tr}),
+   visualQuestions?{kind:'match',label:'Görselleri eşleştir',prompt:'Görselleri İngilizce karşılıklarıyla eşleştir.',pairs:visualPairs,visualMatch:true,explanation:'Görselleri doğru ifadelerle eşleştirdin.'}:choice('Günlük hayatta kullan',use,'en','“'+use.tr+'” demek için hangisini seçersin?',{promptAudio:use.tr}),
    fill,
-   {kind:'order',label:multi?'Cümleyi kur':'Kelimeyi kur',prompt:phrase.tr,promptAudio:phrase.tr,tokens:multi?pieces:[...phrase.en],join:multi?' ':'',answer:phrase.en,explanation:phrase.en+' — '+phrase.tr},
-   choice('Bu dersten hatırla',at(3),'tr',at(3).en,{audio:at(3).en,language:'en'}),
-   {kind:'letters',label:'Harfleri tamamla',prompt:'Eksik harfleri tamamla.',support:phrase.tr,en:phrase.en,tr:phrase.tr,missing,tokens,answer:phrase.en,explanation:phrase.en+' — '+phrase.tr},
+   {kind:'order',label:multi?'Cümleyi kur':'Kelimeyi kur',prompt:order.tr,promptAudio:order.tr,tokens:multi?pieces:[...order.en],join:multi?' ':'',answer:order.en,explanation:order.en+' — '+order.tr},
+   choice('Bu dersten hatırla',recall,'tr',recall.en,{audio:recall.en,language:'en'}),
+   {kind:'letters',label:'Harfleri tamamla',prompt:'Eksik harfleri tamamla.',support:letters.tr,en:letters.en,tr:letters.tr,missing,tokens,answer:letters.en,explanation:letters.en+' — '+letters.tr},
    {kind:'review',label:'Son tekrar',prompt:'Bu bölümde öğrendiklerin',cards:review,explanation:'Bölümün kelimelerini tekrar ettin.'}
   ];
   // Sixth graded question; teaching cards do not count as a question.
@@ -60,5 +80,5 @@
   if(task.kind==='match'){const valid=Array.isArray(answer)&&answer.every(p=>p&&typeof p.en==='string'&&typeof p.tr==='string');const correct=valid&&answer.length===task.pairs.length&&new Set(answer.map(p=>norm(p.en))).size===task.pairs.length&&task.pairs.every(p=>answer.some(a=>norm(a.en)===norm(p.en)&&norm(a.tr)===norm(p.tr)));return {valid,correct,complete:correct};}
   const valid=typeof answer==='string'&&answer.length>0&&answer.length<=1000&&(task.kind!=='choice'||task.options.includes(answer));const correct=valid&&norm(answer)===norm(task.answer);return {valid,correct,complete:correct};
  }
- return Object.freeze({build,grade,norm});
+ return Object.freeze({build,grade,norm,stopWords});
 });

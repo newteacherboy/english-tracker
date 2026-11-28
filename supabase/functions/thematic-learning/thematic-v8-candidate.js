@@ -14,19 +14,27 @@
 
  function build(chapter,previous,visualQuestions=false,catalog=[]){
   if(!chapter||!Array.isArray(chapter.cards)||chapter.cards.length!==3||!Array.isArray(chapter.examples)||chapter.examples.length!==3)throw Error('Eksik ders içeriği');
-  const source=core.deck(chapter,previous,7);
+  const distinctTargets=visualQuestions===3, exactImages=visualQuestions===2||distinctTargets;
+  const cards=[...chapter.cards];
+  if(distinctTargets){
+   const unique=w=>cards.every(c=>core.norm(c.en)!==core.norm(w.en));
+   const related=c=>c&&c.id!==chapter.id&&c.cefr===chapter.cefr&&c.theme===chapter.theme;
+   const fourth=chapter.examples.find(unique)||(related(previous)?previous.cards.find(unique):null)||
+    catalog.filter(related).flatMap(c=>c.cards).find(unique);
+   if(fourth)cards.push(fourth);
+  }
+  const source=core.deck(distinctTargets?{...chapter,cards}:chapter,previous,7,distinctTargets);
   const questions=source.filter(t=>t.kind!=='teach'&&t.label!=='Son kontrol');
   if(questions.length!==10)throw Error('Tam on soru gerekiyor: '+chapter.id+' / '+questions.length);
-  const cards=chapter.cards;
   if(visualQuestions){
    const all=[...cards,...chapter.examples];
    const distinct=(list,field)=>{const seen=new Set();return list.filter(x=>{if(!x?.[field])return false;const k=core.norm(x[field]);if(seen.has(k))return false;seen.add(k);return true;});};
    const pairCandidates=[...all,...(previous?.cards||[]),...(previous?.examples||[])];
    const legacyDistinct=(list,field)=>[...new Map(list.filter(x=>x?.[field]).map(x=>[core.norm(x[field]),x])).values()];
-   const uniq=visualQuestions===2?distinct:legacyDistinct;
+   const uniq=exactImages?distinct:legacyDistinct;
    const select=list=>uniq(uniq(list,'en'),'tr').slice(0,4);
    let pairs=select(pairCandidates);
-   if(visualQuestions===2){
+   if(exactImages){
     let available=pairCandidates.filter(hasImage);pairs=select(available);
     if(pairs.length<4){available.push(...catalog.filter(c=>c.id!==chapter.id&&c.cefr===chapter.cefr&&c.theme===chapter.theme).flatMap(c=>[...c.cards,...c.examples]).filter(hasImage));pairs=select(available);}
     if(pairs.length<4){available.push(...catalog.filter(c=>c.id!==chapter.id&&c.cefr===chapter.cefr).flatMap(c=>[...c.cards,...c.examples]).filter(hasImage));pairs=select(available);}
@@ -34,8 +42,14 @@
    }
    if(pairs.length>=2)questions[3]={kind:'match',label:'Görselleri eşleştir',prompt:'Görselleri İngilizce karşılıklarıyla eşleştir.',pairs,visualMatch:true,explanation:'Görselleri doğru ifadelerle eşleştirdin.'};
    let fill=questions[4],target=chapter.examples[1];
-   if(visualQuestions===2){
-    target=hasImage(target)?target:all.find(hasImage)||target;
+   if(exactImages){
+    if(distinctTargets){
+     const usage=source[4],order=questions[6];
+     const used=usage.language==='en'?usage.audio:usage.answer;
+     const excluded=[used,questions[2].answer,order.answer].map(core.norm);
+     const candidates=[target,...all].filter(w=>!excluded.includes(core.norm(w.en)));
+     target=candidates.find(hasImage)||candidates[0]||target;
+    }else target=hasImage(target)?target:all.find(hasImage)||target;
     const bits=target.en.trim().split(/\s+/),multi=bits.length>1;
     fill={kind:'choice',label:multi?'Cümleyi tamamla':'İfadeyi tamamla',prompt:multi?bits.slice(0,-1).join(' ')+' ____':'Görsele uygun İngilizce ifadeyi seç.',support:target.tr,answer:multi?bits.at(-1):target.en,options:[multi?bits.at(-1):target.en],explanation:target.en+' — '+target.tr};
    }
@@ -52,7 +66,7 @@
    {kind:'teach',label:'Dinle ve Öğren 3/4',cards:[cards[2]],objective:chapter.objective},
    {kind:'teach',label:'Dinle ve Öğren 4/4',cards:chapter.examples,objective:'Öğrendiğin ifadeleri günlük cümlelerde keşfet.'}
   ];
-  return Object.freeze([...lessons,...questions]);
+  return Object.freeze([...(distinctTargets?lessons.map(task=>({...task,lessonCards:cards})):lessons),...questions]);
  }
- return Object.freeze({build,visualQuestions:true,visualRevision:2});
+ return Object.freeze({build,visualQuestions:true,visualRevision:3});
 });

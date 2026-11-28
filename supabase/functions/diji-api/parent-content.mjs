@@ -1,3 +1,4 @@
+import './school-curriculum.js';
 import ids from './parent-voice-ids.json' with {type:'json'};
 const known=new Set(ids);
 export function normalizeStop(row){
@@ -17,18 +18,17 @@ export function voiceURL(text){
 export function schoolWords(bank,stops,grade){
  const units=[...new Set(bank.map(w=>Number(w.unit_no)))].filter(n=>n>0).sort((a,b)=>a-b);
  const banks=units.map(unit=>[...new Map(bank.filter(w=>Number(w.unit_no)===unit&&w.english?.trim()&&w.turkish?.trim()).map(w=>[w.english.trim().toLocaleLowerCase('en'),w])).values()].sort((a,b)=>a.english.localeCompare(b.english,'en')));
- const route=[];
+ const route=[],gradeWords=banks.flat();
  for(let ui=0;ui<units.length;ui++){
-  const words=banks[ui],groups=Math.max(1,Math.ceil(words.length/4)),unit=units[ui];
-  for(let part=0;part<groups;part++)route.push({unit,part:part+1,groups,no:200000+grade*10000+unit*100+51+part,legacy:200000+grade*10000+unit*100+Math.floor(part/3)+1,words:words.slice(part*4,part*4+4)});
+  const words=banks[ui],groups=Math.ceil(words.length/4),unit=units[ui];
+  for(let part=0;part<groups;part++)route.push({unit,part:part+1,groups,no:200000+grade*10000+unit*100+51+part,legacy:200000+grade*10000+unit*100+Math.floor(part/3)+1,words:globalThis.DMSchoolCurriculum.stopWords(words,part,gradeWords)});
  }
  if([1,3,7,8].includes(grade)){
   const base=[...route];
   base.forEach((stop,i)=>{const chosen=[],seen=new Set();for(let round=0;chosen.length<4&&round<100;round++)for(let j=0;j<banks.length&&chosen.length<4;j++){const b=banks[(i+j)%banks.length],w=b[(Math.floor(i/banks.length)+round)%b.length];if(w&&!seen.has(w.english.toLowerCase())){chosen.push(w);seen.add(w.english.toLowerCase());}}route.push({...stop,no:stop.no+stop.groups,legacy:null,mixed:true,words:chosen});});
  }
- const filtered=route.filter((stop,i)=>{if(stop.mixed||stop.words.length!==1||stop.part<=1)return true;const prev=route[i-1];if(!prev||prev.mixed||prev.unit!==stop.unit)return true;prev.words=prev.words.concat(stop.words);return false;});
  const done=new Set(stops.filter(s=>Number(s.class_no)===grade).map(s=>Number(s.level_no)));
- return filtered.filter(s=>done.has(s.no)||(s.legacy&&done.has(s.legacy))).flatMap(s=>s.words.map(w=>({en:w.english.trim(),tr:w.turkish.trim(),unit:'school:'+grade+':'+s.unit,grade})));
+ return route.filter(s=>done.has(s.no)||(s.legacy&&done.has(s.legacy))).flatMap(s=>s.words.map(w=>({en:w.english.trim(),tr:w.turkish.trim(),unit:'school:'+grade+':'+s.unit,grade})));
 }
 
 export function studyWordScope(words,keys){
