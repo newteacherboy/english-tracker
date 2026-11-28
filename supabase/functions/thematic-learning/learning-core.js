@@ -19,20 +19,24 @@
   };
  }
  const rotate=(a,n)=>a.map((_,i)=>a[(i+n)%a.length]);
- function deck(chapter,previous,deckVersion=7){
+ function deck(chapter,previous,deckVersion=7,distinctTargets=false){
   const cards=chapter.cards,a=cards[0],b=cards[1],c=cards[2],u=chapter.examples;
   const choose=(label,prompt,answer,options,extra={})=>({kind:'choice',label,prompt,answer,options:rotate([...new Set(options)],chapter.number%options.length),...extra});
   const imageCards=cards.filter(x=>x.image),visual=imageCards.length>=2;
-  const hear=visual?imageCards[chapter.number%imageCards.length]:b;
-  const usage=u[1],parts=usage.en.split(/\s+/),last=parts.at(-1),word=last.replace(/[.!?]$/,''),stem=parts.slice(0,-1).join(' ')+' ____'+(/[.!?]$/.test(last)?last.slice(-1):'');
+  const different=(w,...others)=>others.every(x=>norm(x?.en)!==norm(w.en));
+  const hear=visual?(distinctTargets?imageCards.find(w=>different(w,a))||b:imageCards[chapter.number%imageCards.length]):b;
+  const picture=visual?(distinctTargets?imageCards.find(w=>different(w,hear)):imageCards[0]):null;
+  const translated=distinctTargets&&!picture?cards.find(w=>different(w,hear)&&w===c)||cards.find(w=>different(w,hear))||c:c;
+  const usage=(distinctTargets&&[u[1],...u].find(w=>different(w,u[0],u[2])))||u[1],parts=usage.en.split(/\s+/),last=parts.at(-1),word=last.replace(/[.!?]$/,''),stem=parts.slice(0,-1).join(' ')+' ____'+(/[.!?]$/.test(last)?last.slice(-1):'');
   const blanks=[...new Set([word,...u.map(x=>x.en.split(/\s+/).at(-1).replace(/[.!?]$/,''))])];
   const review=chapter.themeFinal?{cards:[...(previous?.cards||[a,b,c]).slice(0,2),a]}:previous||chapter;
-  const r=review.cards[chapter.number%review.cards.length];
+  const preferredReview=review.cards[chapter.number%review.cards.length];
+  const r=distinctTargets&&!different(preferredReview,u[2])?review.cards.find(w=>different(w,u[2]))||preferredReview:preferredReview;
   const tasks=[
    {kind:'teach',label:'Önce öğren',cards,objective:chapter.objective},
    choose('Anlamı keşfet',a.en,a.tr,cards.map(x=>x.tr),{audio:a.en,language:'en',explanation:a.en+' = '+a.tr}),
    choose(visual?'Dinle ve görseli seç':'Dinle ve bul','Dinle, duyduğun ifadeyi seç.',hear.en,(visual?imageCards:cards).map(x=>x.en),{audio:hear.en,images:visual?imageCards:null,explanation:hear.en+' = '+hear.tr}),
-   visual?choose('Görselden hatırla','Görselin İngilizcesi hangisi?',imageCards[0].en,cards.map(x=>x.en),{picture:imageCards[0],explanation:imageCards[0].en+' = '+imageCards[0].tr}):choose('İngilizcesini bul',c.tr,c.en,cards.map(x=>x.en),{promptAudio:c.tr,explanation:c.en+' = '+c.tr}),
+   picture?choose('Görselden hatırla','Görselin İngilizcesi hangisi?',picture.en,cards.map(x=>x.en),{picture,explanation:picture.en+' = '+picture.tr}):choose('İngilizcesini bul',translated.tr,translated.en,cards.map(x=>x.en),{promptAudio:translated.tr,explanation:translated.en+' = '+translated.tr}),
    {kind:'match',label:'Eşleştir',prompt:'Önce kelimeye, sonra karşılığına dokun.',pairs:cards,explanation:'Üç ifadeyi de eşleştirdin.'},
    choose('Günlük hayatta kullan','“'+u[0].tr+'” demek için hangisini seçersin?',u[0].en,u.map(x=>x.en),{promptAudio:u[0].tr,explanation:u[0].en+' — '+u[0].tr}),
    blanks.length>=2?choose('Cümleyi tamamla',stem,word,blanks,{support:usage.tr,promptAudio:usage.tr,explanation:usage.en+' — '+usage.tr}):choose('Duruma uygun söyle',usage.tr,usage.en,u.map(x=>x.en),{promptAudio:usage.tr,explanation:usage.en+' — '+usage.tr}),
@@ -45,11 +49,14 @@
    tasks[4]={kind:'match',label:'Eşleştir',prompt:'Bu durakta öğrendiğin ifadeleri eşleştir.',pairs:cards,explanation:'Bu durağın ifadelerini eşleştirdin.'};
    tasks[5]=choose('Temadan hatırla',r[1].en,r[1].tr,opts(1,'tr'),{audio:r[1].en,language:'en',explanation:r[1].en+' = '+r[1].tr});
    tasks[6]=choose('Temada İngilizcesini bul',r[3].tr,r[3].en,opts(3,'en'),{promptAudio:r[3].tr,explanation:r[3].en+' = '+r[3].tr});
-   tasks[8]=choose('Tema finali · Son konuyu hatırla',r[5].en,r[5].tr,opts(5,'tr'),{audio:r[5].en,language:'en',explanation:r[5].en+' = '+r[5].tr});
+   const lastReview=distinctTargets&&!different(r[5],u[2])?r.findIndex(w=>different(w,u[2])):5;
+   const target=r[lastReview<0?5:lastReview];
+   tasks[8]=choose('Tema finali · Son konuyu hatırla',target.en,target.tr,opts(lastReview<0?5:lastReview,'tr'),{audio:target.en,language:'en',explanation:target.en+' = '+target.tr});
   }
   if(deckVersion>=7){
    const eligible=[...cards,...u].filter(x=>(x.en.match(/[a-z]/gi)||[]).length>=6);
-   const target=eligible[chapter.number%eligible.length];
+   const targets=distinctTargets?eligible.filter(w=>norm(w.en)!==norm(tasks[8].audio)):eligible;
+   const pool=targets.length?targets:eligible,target=pool[chapter.number%pool.length];
    if(!target)throw Error('Harf sorusu için yeterince uzun ifade bulunamadı.');
    const {missing,tokens}=letterPuzzle(target.en,chapter.number);
    tasks.push({kind:'letters',label:'Harfleri tamamla',prompt:'Eksik harfleri tamamla.',support:target.tr,en:target.en,tr:target.tr,missing,tokens,answer:target.en,explanation:target.en+' — '+target.tr});

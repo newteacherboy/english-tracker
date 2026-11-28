@@ -8,10 +8,12 @@ test('school codes recover the actual class and unit from zero-valued historical
  assert.equal(normalizeStop({class_no:5,unit_no:2,level_no:250251}).unit_no,2);
  assert.equal(normalizeStop({class_no:0,unit_no:0,level_no:1101}).class_no,1);
 });
-test('completed school stops include only their words and merge trailing singleton identically to Parkur',()=>{
+test('completed school stops use the same four words as Parkur, including the padded tail',()=>{
  const bank=['apple','bag','book','cat','dog'].map((english,i)=>({english,turkish:'anlam'+i,unit_no:1}));
  const words=schoolWords(bank,[normalizeStop({class_no:0,unit_no:0,level_no:250151})],5);
- assert.equal(words.length,5);assert(words.every(w=>w.grade===5));
+ assert.deepEqual(words.map(w=>w.en),['apple','bag','book','cat']);
+ const tail=schoolWords(bank,[normalizeStop({class_no:0,unit_no:0,level_no:250152})],5);
+ assert.deepEqual(tail.map(w=>w.en),['dog','cat','book','bag']);
  assert.equal(schoolWords(bank,[],5).length,0);
 });
 test('mixed stops resolve to actual learned words rather than an empty slice',()=>{

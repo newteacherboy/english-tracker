@@ -117,12 +117,20 @@ export function verifiedGamesAPI(db,json){
     if(door<0||classNo!==Math.floor((stop-200000)/10000)||units.length!==1||units[0]!==unit||part<0||part>48)return fail('Geçersiz parkur durağı.',403);
     const problem=schoolStopProblem(await loadStartPath(db,a.student_id,ctx.data),ctx.data,stop);if(problem)return fail(problem,403);
     const baseWords=[...new Map(available.map(w=>[key(w.en),w])).values()].sort((a,b)=>a.en.localeCompare(b.en,'en')),baseCount=Math.ceil(baseWords.length/4);
-    if(part<baseCount)words=baseWords.slice(part*4,part*4+4+(baseWords.length%4===1&&part===baseCount-2?1:0));
-    else if([1,3,7,8].includes(classNo)&&part<baseCount*2){
+    const schoolV9=body.schoolVersion===9;
+    const mixed=part>=baseCount&&[1,3,7,8].includes(classNo)&&part<baseCount*2;
+    let ids=[],banks=[];
+    if(mixed||(schoolV9&&part<baseCount&&baseWords.length<4)){
       const all=await db.from('word_bank').select('english,turkish,unit_no').eq('active',true).eq('class_no',classNo).order('unit_no').limit(5000);
-      if(all.error)return fail('Karışık kelimeler yüklenemedi.',503);
-      const rows=(all.data||[]).filter(w=>w.english?.trim()&&w.turkish?.trim()&&w.unit_no>0),ids=[...new Set(rows.map(w=>Number(w.unit_no)))].sort((a,b)=>a-b);
-      const banks=ids.map(id=>[...new Map(rows.filter(w=>Number(w.unit_no)===id).map(w=>[key(w.english),{en:w.english.trim(),tr:w.turkish.trim()}])).values()].sort((a,b)=>a.en.localeCompare(b.en,'en')));
+      if(all.error)return fail('Sınıf kelimeleri yüklenemedi.',503);
+      const rows=(all.data||[]).filter(w=>w.english?.trim()&&w.turkish?.trim()&&w.unit_no>0);
+      ids=[...new Set(rows.map(w=>Number(w.unit_no)))].sort((a,b)=>a-b);
+      banks=ids.map(id=>[...new Map(rows.filter(w=>Number(w.unit_no)===id).map(w=>[key(w.english),{en:w.english.trim(),tr:w.turkish.trim()}])).values()].sort((a,b)=>a.en.localeCompare(b.en,'en')));
+    }
+    if(part<baseCount){
+      words=schoolV9?globalThis.DMSchoolCurriculum.stopWords(baseWords,part,banks.flat()):
+        baseWords.slice(part*4,part*4+4+(baseWords.length%4===1&&part===baseCount-2?1:0));
+    }else if(mixed){
       const i=ids.filter(id=>id<unit).reduce((sum,id)=>sum+Math.ceil(banks[ids.indexOf(id)].length/4),0)+part-baseCount,seen=new Set();
       for(let round=0;words.length<4&&round<100;round++)for(let j=0;j<banks.length&&words.length<4;j++){
         const list=banks[(i+j)%banks.length],w=list[(Math.floor(i/banks.length)+round)%list.length];

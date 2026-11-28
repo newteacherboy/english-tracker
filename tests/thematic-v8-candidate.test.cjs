@@ -34,3 +34,19 @@ test('v8 content is isolated from the legacy progression and economy code',()=>{
  const candidate=fs.readFileSync('ingilizce/thematic-v8-candidate.js','utf8');
  assert.doesNotMatch(candidate,/dm_story_apply|dm_thematic_fair_step|papi_story_progress|localStorage|fetch\(/);
 });
+
+test('every current learning stop introduces four distinct expressions and varies question targets',()=>{
+ const chapters=curriculum.chapters;
+ for(const chapter of chapters){
+  const tasks=candidate.build(chapter,chapters.find(c=>c.id===chapter.previousId),3,chapters);
+  assert.equal(new Set(tasks[0].lessonCards.map(w=>core.norm(w.en))).size,4,'chapter '+chapter.id);
+  const singles=tasks.filter(t=>['choice','order','letters'].includes(t.kind));
+  const targets=singles.map(t=>core.norm(t.explanation.split(/ — | = /)[0]));
+  targets.slice(1).forEach((target,i)=>assert.notEqual(target,targets[i],'chapter '+chapter.id));
+  assert.equal(tasks[9].kind,'match');
+  for(const task of tasks.slice(4)){
+   const answer=task.kind==='match'?task.pairs:task.kind==='review'?task.cards.map(w=>w.tr):task.answer;
+   assert.equal(core.grade(task,answer).correct,true,'chapter '+chapter.id+' / '+task.label);
+  }
+ }
+});
