@@ -93,7 +93,33 @@ const balance=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.max(0,
 function snapshot(){const y=typeof yo==='undefined'||(typeof yoIsim!=='undefined'&&yoIsim!==ownerNow())?null:yo;return {energy:balance(window.genelEnerjiKalan),gold:balance(y?.altin),xp:balance(y?.totalXp)};}
 let account='',previous={},center=null,centerTimer=0,centerFrame=0,shown={},lastCue=0,centerOpened=0;
 function dismiss(){clearTimeout(centerTimer);cancelAnimationFrame(centerFrame);center?.remove();center=null;shown={};centerOpened=0;}
-function baseline(){flightUntil=0;dismiss();const owner=ownerNow();if(account!==owner)results.clear();account=owner;previous=snapshot();}
+const pending=[];
+const panels='dialog[open],[role="dialog"],[aria-modal="true"],.rubric-modal,.game-modal-overlay,[class$="-overlay"],[class*="-overlay "],#rtProfileBackdrop';
+const primaryTabs=new Set(['tab-dunya','tab-aktiviteler','tab-derscalis','tab-meduakis','tab-magaza']);
+let presentationFrame=0;
+function baseline(reset=false){
+ flightUntil=0;dismiss();
+ const owner=ownerNow();
+ if(reset===true||account!==owner){results.clear();pending.length=0;}
+ account=owner;previous=snapshot();
+}
+function panelOpen(){
+ return window.dmViewHistory?.hasOpenPanel?.()||
+  [...document.querySelectorAll(panels)].some(el=>!primaryTabs.has(el.id)&&
+   !el.closest('[hidden],[inert],[data-dm-nav-suspended],[aria-hidden="true"]')&&visible(el));
+}
+function schedulePresentation(){
+ if(presentationFrame||(!pending.length&&!center))return;
+ presentationFrame=requestAnimationFrame(()=>{
+  presentationFrame=0;
+  if(account!==ownerNow()){baseline();return;}
+  if(document.hidden)return;
+  if(panelOpen()){if(center){flightUntil=0;dismiss();}return;}
+  if(center||!pending.length)return;
+  const {gains,daily}=pending.shift();
+  present(gains,{daily});
+ });
+}
 // Hydration is not a reward: remote/cached account loading only resets these baselines.
 function sync(...keys){if(account!==ownerNow()){baseline();return;}const now=snapshot();for(const key of keys)previous[key]=now[key];}
 function present(gains,{daily=false}={}){
@@ -131,19 +157,25 @@ function result(gains,key){
  results.add(key);
  if(results.size>256)results.delete(results.values().next().value);
  sync(...Object.keys(names));
- present(earned);
+ pending.push({gains:earned});
+ schedulePresentation();
 }
 function capture(options={}){
  const owner=ownerNow();
- if(owner!==account||!owner||document.hidden){baseline();return;}
+ if(owner!==account||!owner){baseline();return;}
  previous=snapshot();
  // Wallet changes include individual answers, combo energy and background refreshes.
  // Only an explicit completed result or a claimed daily gift opens the reward panel.
- if(options.daily&&Number(options.amount)>0)present({energy:Math.floor(Number(options.amount))},{daily:true});
+ const energy=balance(options.amount);
+ if(options.daily&&energy>0)pending.push({gains:{energy},daily:true});
+ schedulePresentation();
 }
-document.addEventListener('dm:login',baseline);document.addEventListener('dm:logout',baseline);
-document.addEventListener('visibilitychange',baseline);
+document.addEventListener('dm:login',baseline);document.addEventListener('dm:logout',()=>baseline(true));
+document.addEventListener('visibilitychange',()=>{baseline();schedulePresentation();});
 document.addEventListener('dm:state',()=>capture());
+new MutationObserver(schedulePresentation).observe(document.body,{
+ subtree:true,childList:true,attributes:true,attributeFilter:['class','style','hidden','inert','aria-hidden','open']
+});
 baseline();setInterval(capture,200);
 window.dmRewardFx={fly,countUp,combo,pulse,capture,sync,result};
 })();

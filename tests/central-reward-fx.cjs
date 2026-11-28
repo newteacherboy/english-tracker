@@ -23,7 +23,16 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.evaluate(()=>{yo.totalXp+=5;yo.altin+=3;dmRewardFx.capture();});
  await page.waitForTimeout(450);
  assert.equal(await page.locator('.dm-reward-center').count(),0,'individual answer gains stay silent');
- await page.evaluate(()=>dmRewardFx.result({xp:5,gold:3},'game:finished-run'));
+ await page.evaluate(()=>{
+  document.body.insertAdjacentHTML('beforeend','<div id="underlay" class="parkur-overlay">Parkur</div><div id="result" role="dialog">Sonuç</div>');
+  dmRewardFx.result({xp:5,gold:3},'game:finished-run');
+ });
+ await page.waitForTimeout(300);
+ assert.equal(await page.locator('.dm-reward-center').count(),0,'result panel blocks the reward');
+ await page.locator('#result').evaluate(el=>el.remove());
+ await page.waitForTimeout(300);
+ assert.equal(await page.locator('.dm-reward-center').count(),0,'underlying panel still blocks the reward');
+ await page.locator('#underlay').evaluate(el=>el.hidden=true);
  await page.waitForFunction(()=>document.querySelector('[data-gain=xp]')?.textContent==='+5');
  assert.equal(await page.locator('[data-gain=gold]').textContent(),'+3');
  const box=await page.locator('.dm-reward-center-panel').boundingBox();
@@ -40,14 +49,27 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
   assert.equal(await page.locator('.dm-reward-center').count(),0,game+' stays silent during play');
  }
 
- await page.evaluate(()=>{genelEnerjiKalan+=24;dmRewardFx.capture({daily:true,amount:24});});
+ await page.evaluate(()=>{
+  document.body.insertAdjacentHTML('beforeend','<dialog id="gift">Hediye</dialog>');
+  document.getElementById('gift').showModal();
+  genelEnerjiKalan+=24;dmRewardFx.capture({daily:true,amount:24});
+ });
+ await page.waitForTimeout(300);
+ assert.equal(await page.locator('.dm-reward-center').count(),0,'daily gift waits for its dialog to close');
+ await page.locator('#gift').evaluate(el=>el.close());
  await page.waitForFunction(()=>document.querySelector('[data-gain=energy]')?.textContent==='+24');
  assert.match(await page.locator('.dm-reward-center-title').textContent(),/GÜNLÜK/);
  await page.evaluate(()=>dmRewardFx.capture());
  assert.equal(await page.locator('[data-gain=energy]').textContent(),'+24');
  await page.waitForFunction(()=>!document.querySelector('.dm-reward-center'));
  await page.evaluate(()=>{genelEnerjiKalan-=10;dmRewardFx.capture()});assert.equal(await page.locator('.dm-reward-center').count(),0);
- await page.evaluate(()=>{aktifOgrenciAdi='Second';yo={altin:900,totalXp:5000};dmRewardFx.capture();});
+ await page.evaluate(()=>{
+  document.getElementById('underlay').hidden=false;
+  dmRewardFx.result({xp:99},'game:old-account');
+  aktifOgrenciAdi='Second';yo={altin:900,totalXp:5000};dmRewardFx.capture();
+  document.getElementById('underlay').remove();
+ });
+ await page.waitForTimeout(300);
  assert.equal(await page.locator('.dm-reward-center').count(),0,'account switch never rewards old balance');
  await page.evaluate(()=>{yo.totalXp=6000;yo.altin=950;dmRewardFx.sync('xp','gold');dmRewardFx.capture();});
  assert.equal(await page.locator('.dm-reward-center').count(),0,'profile hydration never rewards existing balances');
