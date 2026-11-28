@@ -81,3 +81,28 @@ test('Matching cards remain audio-only and do not request artwork',async()=>{
  pool.decoratePanel(panel,{tip:'es',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
  assert.equal(calls,0);
 });
+
+test('The 14 refreshed illustrations resolve to existing versioned assets in both sizes',async()=>{
+ const dir=path.join(__dirname,'../ingilizce');
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'parkur-word-pool-v1.json'),'utf8'));
+ const learning=fs.readFileSync(path.join(dir,'thematic-learning.js'),'utf8');
+ const p=setup(async()=>({ok:true,json:async()=>manifest}));
+ const ids=["0107","0147","0149","0151","0152","0154","0155","0156","0157","0158","1461","1508","2148","3028"];
+ const pilotIds=["0107","0147","0149","0151","0152","0154","0155","0156","0157","0158"];
+ for(const id of ids){
+  const {en,tr}=manifest[id];
+  for(const size of [256,512]){
+   const url=await p.resolve(en,tr,size);
+   assert.equal(url,'assets/word-images/stylized-v1/'+size+'/'+id+'.webp');
+   assert.equal(fs.readFileSync(path.join(dir,url)).toString('ascii',8,12),'WEBP');
+  }
+ }
+ for(const id of pilotIds){
+  assert.ok(learning.includes('assets/word-images/stylized-v1/512/'+id+'.webp'));
+  assert.ok(!learning.includes('assets/word-images/pilot/numbered/'+id+'.png'));
+ }
+ for(const id of ['0045','2191']){
+  const {en,tr}=manifest[id];
+  assert.match(await p.resolve(en,tr),/^https:\/\//);
+ }
+});
