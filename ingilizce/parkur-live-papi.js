@@ -38,6 +38,7 @@
   const [p1,p2]=svg.querySelectorAll('path');p1.setAttribute('d',all);p2.setAttribute('d',done);
  }
  function shortcut(route){
+  if(!route)return;
   route.querySelectorAll('.dm-lp-lane').forEach(el=>el.remove());
   const header=route.querySelector('.rt-medal-header');
   if(!header)return;
@@ -78,9 +79,17 @@
  }
  function start(){
   const tab=document.getElementById('tab-dunya');
-  if(tab)new MutationObserver(muts=>{for(const m of muts){if(m.type==='childList'&&[...m.addedNodes].some(n=>n.nodeType===1&&!n.closest?.('.dm-lp-lane,.dm-v4-road')&&!(n.classList&&(n.classList.contains('dm-lp-lane')||n.classList.contains('dm-v4-road'))))){schedule();return;}}}).observe(tab,{childList:true,subtree:true});
+  if(tab)new MutationObserver(records=>{
+   for(const record of records)for(const node of record.addedNodes){
+    if(node.nodeType!==1)continue;
+    // Prepare a newly mounted route before the browser paints its header.
+    if(node.matches('.rt-medal-route'))shortcut(node);
+    else if(node.matches('.rt-medal-header'))shortcut(node.closest('.rt-medal-route'));
+    node.querySelectorAll('.rt-medal-header').forEach(header=>shortcut(header.closest('.rt-medal-route')));
+   }
+  }).observe(tab,{childList:true,subtree:true});
   addEventListener('resize',schedule,{passive:true});
-  schedule();setTimeout(schedule,1500);
+  refresh();
  }
  window.dmLivePapi={refresh:schedule,markup:papi};
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

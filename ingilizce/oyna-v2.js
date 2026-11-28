@@ -240,7 +240,17 @@ function mountScrollable(root){
   scroll.scrollTo({top:destination(),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   currentTile?.closest('button')?.focus({preventScroll:true});
  };
- window.dmRouteBadges?.resume();requestAnimationFrame(focus);mapResize?.disconnect();if(typeof ResizeObserver==='function'){mapResize=new ResizeObserver(schedule);mapResize.observe(scroll);}
+ window.dmRouteBadges?.resume();
+ let positioned=scroll.clientHeight>0;
+ if(positioned)focus();
+ mapResize?.disconnect();
+ if(typeof ResizeObserver==='function'){
+  mapResize=new ResizeObserver(()=>{
+   if(!scroll.clientHeight)return;
+   if(!positioned){positioned=true;focus();}else schedule();
+  });
+  mapResize.observe(scroll);
+ }else if(!positioned)requestAnimationFrame(focus);
 }
 function icon(name){const paths={play:'M8 4l12 8-12 8z',lock:'M6 11h12v10H6zM8 11V7a4 4 0 0 1 8 0v4',chat:'M3 4h18v13H9l-6 4zM7 8h10M7 12h6',bulb:'M9 18h6M9 21h6M8 14a7 7 0 1 1 8 0l-1 4H9z',atom:'M12 10v4M10 12h4M3 7c4-7 22 4 18 10S-1 13 3 7M3 17C-1 11 17 0 21 7S7 24 3 17',leaf:'M4 20C1 7 10 2 21 3c0 11-5 19-17 17zM4 20L17 7',book:'M3 4h6l3 2 3-2h6v15h-6l-3 2-3-2H3zM12 6v15',map:'M3 5l6-2 6 3 6-2v15l-6 2-6-3-6 2zM9 3v15M15 6v15',route:'M5 18c-3-4-3-7 0-7s3 3 0 7zm14-8c-3-4-3-7 0-7s3 3 0 7zM5 18h3a4 4 0 0 0 4-4 4 4 0 0 1 4-4h3',switch:'M4 7h16l-4-4M20 17H4l4 4',calendar:'M5 5h14v16H5zM8 3v4M16 3v4M5 10h14M9 14h2M14 14h2M9 17h2',tasks:'M9 5H5v16h14V5h-4M9 3h6v5H9zM8 14l2 2 5-5'};return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+paths[name]+'"/></svg>';}
 function missionsDialog(period='daily'){
@@ -251,7 +261,7 @@ function missionsDialog(period='daily'){
 }
 function runTask(ev){if(ev==='review')window.dmWrongWords?.review?.();else if(['game','oyun','yildiz3'].includes(ev))window.aktivitelerTamEkranAc?.();else if(ev==='ders')window.dersCalisTamEkranAc?.();else window.dmLearningRoute.continue();}
 let lastRenderedSchoolGrade=0;
-document.addEventListener('dm:progression-status',e=>{const grade=Number(e.detail?.startPath?.startGrade);if(!who()||e.detail?.owner&&e.detail.owner!==who()||!Number.isInteger(grade)||grade<1||grade>8||lastRenderedSchoolGrade===grade||purpose()!=='school'||!document.querySelector('#dmParkurScroll .rt-root'))return;lastRenderedSchoolGrade=grade;window.dunyaAc?.();});
+document.addEventListener('dm:progression-status',e=>{const grade=Number(e.detail?.startPath?.startGrade);if(!who()||e.detail?.owner&&e.detail.owner!==who()||!Number.isInteger(grade)||grade<1||grade>8||lastRenderedSchoolGrade===grade||purpose()!=='school'||!document.querySelector('#tab-dunya.active #dmParkurScroll .rt-root'))return;lastRenderedSchoolGrade=grade;window.dunyaAc?.();});
 function scene(o={}){
  latest=o;sceneOwner=who();const learn=purpose()==='independent',grade=chosenSchoolGrade();if(!learn)lastRenderedSchoolGrade=grade;
  const steps=learn?(o.steps||[]):(o.allSteps?.length?o.allSteps:o.steps||[]);
@@ -274,6 +284,9 @@ async function paintLearning(root,force=false){
   if(!root.isConnected||owner!==who()||turn!==epoch||purpose()!=='independent')return;
   if(!info?.chapters?.length)throw Error('Parkur içeriği henüz hazır değil.');
   const current=Math.max(0,info.chapters.findIndex(c=>c.current));
+  const signature=JSON.stringify(info.chapters);
+  if(root.dataset.routeOverview===signature&&root.querySelector('.rt-medal-route'))return;
+  root.dataset.routeOverview=signature;
   root.querySelectorAll('.rt-route-area,.rt-medal-route').forEach(el=>el.remove());
   root.insertAdjacentHTML('beforeend',medalRouteMarkup(info.chapters,current,true));
   paintToolBadges();

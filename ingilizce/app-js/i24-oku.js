@@ -142,8 +142,16 @@
   /* [28 Eki 2026] Sekme görünmezken okuma istekleri bekletilir (request-budget); süre sınırı ancak sayfa görünürken başlasın. */
   function gorununceDevam() { return document.hidden ? new Promise(r => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve(); }
   let schoolProgressOwner=null;
-  async function ilerlemeYukle() {
+  let progressRequest;
+  function ilerlemeYukle() {
     const owner=isim();
+    if(progressRequest?.owner===owner)return progressRequest.promise;
+    const request={owner};
+    progressRequest=request;
+    request.promise=ilerlemeYukleHesap(owner).finally(()=>{if(progressRequest===request)progressRequest=null;});
+    return request.promise;
+  }
+  async function ilerlemeYukleHesap(owner) {
     await gorununceDevam();
     if(owner!==isim())return;
     const statusReady=Promise.resolve().then(()=>window.dmProgression?.refresh(true));
@@ -240,7 +248,7 @@
     const y = baslangicYolu(), imza = y ? [y.startGrade, y.maxGrade, y.startCefr, y.maxCefr].join('|') : '';
     if (imza === yolImza) return; yolImza = imza;
     const k = $('bzParkur'), tab = $('tab-dunya');
-    if (!k || !k.querySelector('#dmParkurScroll') || !tab?.classList.contains('active') || (perde && perde.isConnected) || document.querySelector('.bz-alt')) return;
+    if (schoolProgressOwner!==isim() || !k || !k.querySelector('#dmParkurScroll') || !tab?.classList.contains('active') || (perde && perde.isConnected) || document.querySelector('.bz-alt')) return;
     harita(aktifBolum());
   });
   function aktifBolum() { aktarGerekirse(); duraklariKur(); for (const sn of sinifSirasi()) { const b = KAPI_SINIF.findIndex(k => k.includes(sn)); if (sinifSiradaki(b, sn) >= 0) return b; } for (let b = 3; b >= 0; b--) if (bolumAcik(b)) return b; return 0; }
@@ -276,9 +284,13 @@
     const start=Math.max(0,focus-8),steps=all.slice(start,Math.min(all.length,start+24));
     const current=Math.max(0,focus-start);
     gorunum={ad:'harita',b};
+    const signature=JSON.stringify([isim(),window.dmLearningRoute?.purpose(),yolImza,b,page,current,all]);
+    if(p.dataset.routeSignature===signature&&p.querySelector('.rt-root'))return;
+    p.dataset.routeSignature=signature;
     p.innerHTML='<div class="bz-ic">'+window.dmParkurBaslik({energy:window.genelEnerjiKalan??'–',max:window.genelEnerjiMax||30,gold:yoVar()?yo.altin||0:0})+'<div class="dm-parkur-scroll" id="dmParkurScroll">'+window.dmParkurSahne({steps,allSteps:all,current,chapter:b,page})+'</div></div>';
     p.querySelectorAll('.dm-adventure-node,.dm-map-continue').forEach(t=>t.onclick=()=>durakKarti(+t.dataset.b,+t.dataset.d));
-    requestAnimationFrame(()=>{window.dmParkurMapMount?.($('dmParkurScroll'));window.dmStoryPath?.mount($('dmParkurScroll'));});
+    const host=p.querySelector('#dmParkurScroll');
+    window.dmParkurMapMount?.(host);window.dmStoryPath?.mount(host);
   }
 
   function schoolBadgeRows(progress) {
@@ -837,21 +849,21 @@
       try { Promise.resolve(orgDunya.apply(this, arguments)).catch(e=>console.warn('Eski parkur verisi yenilenemedi',e)); } catch(e) { console.warn('Parkur sekmesi hazırlanamadı',e); }
     }   /* sekmeyi açar, alt menüyü günceller */
     parkurAcikTut = false;
-    if (!yuklendi) {
-      const parkurYuklemeZamani = null;
-      if(!parkurAlani().querySelector('.bz-harita'))harita(gorunum.b === null ? aktifBolum() : gorunum.b);
-      try { try { await ilerlemeYukle(); } catch (ilk) { await new Promise(r => setTimeout(r, 1500)); await ilerlemeYukle(); } clearTimeout(parkurYuklemeZamani); } catch (e) {   /* [28 Eki 2026] bir kez sessizce yeniden dene */
-        clearTimeout(parkurYuklemeZamani);
-        if (!parkurAlani().querySelector('.dm-papi-loading')) parkurAlani().innerHTML = '<div class="bz-ic dm-parkur-loading"><div class="dm-papi-loading"><strong>Parkur yüklenemedi</strong><p></p><button type="button" class="dm-parkur-retry">Tekrar dene</button></div></div>';
-        const host=$('bzParkur'), message=host?.querySelector('.dm-papi-loading p'), retry=host?.querySelector('.dm-parkur-retry');
-        if(message)message.textContent='Parkur bilgileri alınamadı. Bağlantını kontrol edip tekrar dene.';
-        if(retry){retry.hidden=false;retry.onclick=()=>window.dunyaAc();}
-        host?.querySelector('.dm-papi-dots')?.remove();
-        return;
-      }
+    const owner=isim(),host=parkurAlani();
+    const sameAccount=yuklendi&&schoolProgressOwner===owner;
+    const draw=()=>{if(gorunum.ad==='koridor')koridor();else harita(gorunum.b===null?aktifBolum():gorunum.b);};
+    if(sameAccount)draw();
+    else host.innerHTML='<div class="bz-ic dm-parkur-loading"><p role="status">Parkurun hazırlanıyor…</p></div>';
+    const stillOpen=()=>owner===isim()&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
+    try {
+      try { await ilerlemeYukle(); }
+      catch(error){if(sameAccount||!stillOpen())return;await new Promise(resolve=>setTimeout(resolve,1500));if(!stillOpen())return;await ilerlemeYukle();}
+      if(stillOpen()&&schoolProgressOwner===owner)draw();
+    } catch(error) {
+      if(!stillOpen()||schoolProgressOwner===owner)return;
+      host.innerHTML='<div class="bz-ic dm-parkur-loading"><div class="dm-papi-loading"><strong>Parkur yüklenemedi</strong><p>Parkur bilgileri alınamadı. Bağlantını kontrol edip tekrar dene.</p><button type="button" class="dm-parkur-retry">Tekrar dene</button></div></div>';
+      host.querySelector('.dm-parkur-retry').onclick=()=>window.dunyaAc();
     }
-    else ilerlemeYukle().then(() => { if (gorunum.ad === 'harita' && $('bzParkur') && !perde) harita(gorunum.b === null ? aktifBolum() : gorunum.b); }).catch(() => {});
-    if (gorunum.ad === 'koridor') koridor(); else harita(gorunum.b === null ? aktifBolum() : gorunum.b);
   };
   /* Oyunlar'deki Büyü Akademisi kartı ve eski çağrılar: Parkur'u kapılarla açar */
   let eskiAc = window.baModuAc;

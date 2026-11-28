@@ -4,8 +4,9 @@ async function meduAkisAc() {
     document.getElementById('tab-meduakis').classList.add('active');
     dcBottomNavSenkronize();
     maSekmeSec(maSekme || 'akis');
-    maOlaylariYukle().then(() => {
-        if (maProfilId) return;
+    const owner = aktifOgrenciAdi;
+    maOlaylariYukle().then(changed => {
+        if (!changed || owner !== aktifOgrenciAdi || maProfilId || !document.getElementById('tab-meduakis').classList.contains('active')) return;
         if (maSekme === 'kesfet') maCiz();
         let l = document.getElementById('maAkisListe');
         if (l && maSekme === 'akis') l.innerHTML = maAkisListeHtml();
@@ -24,13 +25,18 @@ let maTakip = new Set(), maBegeni = new Set(), maTebrik = new Set();
 let maOlayYuklemeZamani = 0, maOlayYuklemeSahibi = '';
 async function maOlaylariYukle(zorla) {
     if (!zorla && maOlayYuklemeSahibi === aktifOgrenciAdi && Date.now() - maOlayYuklemeZamani < 300000) return;
+    const owner = aktifOgrenciAdi;
     try {
-        let r = await fetch(`${apiURL}?islem=akisOlaylariGetir&ogrenci=${encodeURIComponent(aktifOgrenciAdi)}`);
+        let r = await fetch(`${apiURL}?islem=akisOlaylariGetir&ogrenci=${encodeURIComponent(owner)}`);
         let d = await r.json();
-        if (r.ok && d && d.ok !== false) { maOlayYuklemeSahibi = aktifOgrenciAdi; maOlayYuklemeZamani = Date.now(); }
-        maTakip = new Set(d.takip || []);
-        maBegeni = new Set(d.begeni || []);
-        maTebrik = new Set(d.tebrik || []);
+        if (owner !== aktifOgrenciAdi || !r.ok || !d || d.ok === false) return;
+        maOlayYuklemeSahibi = owner; maOlayYuklemeZamani = Date.now();
+        const next = [new Set(d.takip || []), new Set(d.begeni || []), new Set(d.tebrik || [])];
+        const changed = [maTakip, maBegeni, maTebrik].some((set, index) =>
+            set.size !== next[index].size || [...set].some(id => !next[index].has(id)));
+        [maTakip, maBegeni, maTebrik] = next;
+        return changed;
+
     } catch (e) {}
 }
 async function maOlayGonder(hedef, tur) {

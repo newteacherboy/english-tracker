@@ -512,7 +512,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   exhaustedCard,
   refresh:()=>{key='';install(true);},
   enter:()=>{
-   party=window.dmTeacherPortalMode?'premium':'all';skill='Tümü';key='';install(true);
+   party=window.dmTeacherPortalMode?'premium':'all';skill='Tümü';install(true);
    const tab=document.getElementById('tab-aktiviteler');if(tab)tab.scrollTop=0;
   }
  };

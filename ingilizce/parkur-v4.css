@@ -358,7 +358,7 @@ html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-agenda summary::
 
 /* 26 Kasım · Parkurda üç eşit, çerçevesiz hızlı işlem. Normal akış, harita üzerine binmez. */
 body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions{
- --rt-quick-ink:#7c879d;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);align-items:start;
+ --rt-quick-ink:#7c879d;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
  gap:6px;width:100%;box-sizing:border-box;padding:8px 0 5px;margin:0;position:relative;
 }
 html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions{--rt-quick-ink:#a6b4cc}
@@ -375,6 +375,10 @@ body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{
  width:100%;min-height:64px;box-sizing:border-box;padding:4px 1px!important;
  font:900 11px/1.15 Nunito,system-ui,sans-serif!important;white-space:nowrap;cursor:pointer;
 }
+/* Keep the side shortcuts in place when the campaign becomes available. */
+.rt-quick-actions>.rt-agenda{grid-column:1;grid-row:1}
+.rt-quick-actions>.zk-parkur{grid-column:2;grid-row:1}
+.rt-quick-actions>.dm-papi-chat-shortcut{grid-column:3;grid-row:1}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{width:100%!important}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary>svg{width:36px;height:36px;padding:3px;box-sizing:border-box}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::after{top:5px;left:calc(50% + 11px)}

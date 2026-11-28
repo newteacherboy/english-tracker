@@ -12,7 +12,11 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
   await page.addStyleTag({content:'body{margin:0}.rt-medal-route{display:flex;flex-direction:column;align-items:center;height:700px}.rt-medal-header,.rt-medal-scroll{width:min(100%,620px)}.rt-medal-header{flex:none}.rt-medal-unit{height:72px}.rt-medal-scroll{flex:1;overflow:auto}.rt-medal-world{min-height:600px}'+css});
   await page.addScriptTag({content:js});await page.locator('.rt-quick-actions .dm-papi-chat-shortcut').waitFor();
   await page.addScriptTag({content:"window.D=document;let layerRole='';window.dmPapiChat={open:()=>window.papiClicked=true};window.phase='live';const studentToken=()=> 'test-classroom-token';const status=async()=>({role:'student',guest:false,campaign:{phase:window.phase}});const isOn=()=>true;const openStudentHub=()=>window.contestClicked=true;"+badge+";window.mountParkurBadge=mountParkurBadge;"});
+  const shortcutPositions=()=>page.locator('.rt-quick-actions').evaluate(row=>
+   ['.rt-agenda','.dm-papi-chat-shortcut'].map(selector=>row.querySelector(selector).getBoundingClientRect().x));
+  const initialPositions=await shortcutPositions();
   await page.evaluate(()=>window.mountParkurBadge());
+  assert.deepEqual(await shortcutPositions(),initialPositions,'campaign insertion keeps the existing shortcuts in place');
   await page.emulateMedia({reducedMotion:'no-preference'});
   const appearance=await page.locator('.rt-quick-actions').evaluate(row=>{const header=row.parentElement,avatar=row.querySelector('.dm-papi-chat-avatar'),img=avatar.querySelector('img'),spark=row.querySelector('.rt-quick-spark'),s=getComputedStyle(spark),a=getComputedStyle(avatar),r=img.getBoundingClientRect();return {backgrounds:[header,row,...row.children].map(x=>getComputedStyle(x).backgroundColor),borders:[header,row].map(x=>getComputedStyle(x).borderTopWidth),shadows:[header,row].map(x=>getComputedStyle(x).boxShadow),overflow:a.overflow,bg:a.backgroundColor,artWidth:r.width*400/1024,artHeight:r.height*306/1024,animation:s.animationName,star:getComputedStyle(spark,'::before').content};});
   assert(appearance.backgrounds.every(x=>x==='rgba(0, 0, 0, 0)'),JSON.stringify(appearance));assert(appearance.borders.every(x=>x==='0px'));assert(appearance.shadows.every(x=>x==='none'));assert.equal(appearance.overflow,'visible');assert.equal(appearance.bg,'rgba(0, 0, 0, 0)');assert(appearance.artWidth>=48&&appearance.artHeight>=37);assert.equal(appearance.animation,'rtQuickTwinkle');assert(appearance.star.includes('✦'));
@@ -23,7 +27,7 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
   assert.equal(await page.locator('.rt-medal-route > .dm-papi-chat-shortcut,.rt-medal-route > .zk-parkur').count(),0);
   await page.locator('.rt-agenda summary').click();assert(await page.locator('.rt-agenda-actions').isVisible());await page.locator('.rt-agenda summary').click();
   await page.locator('.zk-parkur').click();await page.locator('.dm-papi-chat-shortcut').click();assert(await page.evaluate(()=>window.contestClicked&&window.papiClicked));
-  await page.evaluate(()=>{window.phase='ended';document.querySelector('.zk-parkur').zkCheckedAt=0;return window.mountParkurBadge();});assert.equal(await page.locator('.zk-parkur').count(),0);
+  await page.evaluate(()=>{window.phase='ended';document.querySelector('.zk-parkur').zkCheckedAt=0;return window.mountParkurBadge();});assert.equal(await page.locator('.zk-parkur').count(),0);assert.deepEqual(await shortcutPositions(),initialPositions);
   const pair=await page.locator('.rt-quick-actions').evaluate(el=>[...el.children].map(x=>x.getBoundingClientRect().width));assert.equal(pair.length,2);assert(Math.abs(pair[0]-pair[1])<2);
   await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.rt-quick-spark').first().evaluate(x=>getComputedStyle(x).animationName),'none');
   await page.close();console.log('Quick actions OK:',width);

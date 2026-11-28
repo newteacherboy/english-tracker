@@ -25,7 +25,8 @@ html.dm-papi-intro #dmBootSplash #dmBootRetry,.pi-enter{position:static;margin:0
 .pi-ground{position:absolute;left:0;right:0;bottom:9px;height:1.5px;background:currentColor}
 .pi-score{position:absolute;right:5px;top:5px;font:500 15px/1 monospace;letter-spacing:2px}
 .pi-playing .pi-papi{position:absolute;left:16px;bottom:-10px;width:100px;aspect-ratio:400/440;pointer-events:none;will-change:transform}
-.pi-playing .pi-glow{display:none}
+.pi-playing .pi-glow,.pi-playing .pi-svg .p-sparkles{display:none}
+.pi-playing .pi-word i,.pi-playing .pi-word .pi-tag{animation:none;opacity:1;transform:none}
 .pi-playing .pi-svg *{animation:none!important}
 .pi-playing .pi-svg .p-root,.pi-playing .pi-svg .p-shadow,.pi-playing .pi-svg .p-body,.pi-playing .pi-svg .p-crest,.pi-playing .pi-svg .p-crestIn{transform:none!important}
 .pi-playing .pi-svg .p-eyeOpen{opacity:1!important}
@@ -76,7 +77,7 @@ html.dm-papi-intro:not(.dm-papi-booted) #dmBootSplash{z-index:2147483646!importa
 .pi-word .pi-plain{text-shadow:0 .09em 0 #063B43}
 @keyframes piTag{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
 .pi-static *{animation-delay:-3.4s!important}
-.pi-static .pi-svg .p-crest,.pi-static .pi-svg .p-body{animation-delay:0s!important}
+.pi-static .pi-svg .p-crest,.pi-static .pi-svg .p-body{animation:none!important}
 .pi-word i{font-style:normal;display:inline-block;opacity:0;animation:piLtr .55s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes piPop{0%{transform:scale(0) rotate(-25deg)}14%{transform:scale(1.14,1.08) rotate(6deg)}20%{transform:scale(.96) rotate(-2deg)}25%{transform:scale(1) rotate(0)}64%{transform:translateY(0)}70%{transform:translateY(-34px) scale(.96,1.05)}76%{transform:translateY(0) scale(1.06,.94)}81%{transform:translateY(-14px)}86%,100%{transform:translateY(0) scale(1)}}
 @keyframes piShadow{0%{transform:scale(0);opacity:0}14%,64%{transform:scale(1);opacity:.25}70%{transform:scale(.7)}76%{transform:scale(1.05)}81%{transform:scale(.85)}86%,100%{transform:scale(1);opacity:.25}}
@@ -146,7 +147,14 @@ html.dm-papi-intro:not(.dm-papi-booted) #dmBootSplash{z-index:2147483646!importa
   try{best=Number(localStorage.getItem('dm_papi_wait_best'))||0;}catch(_){}
   function message(){if(!playing){status.textContent=navigator.onLine===false?'İnternet bağlantısı bekleniyor…':'';if(navigator.onLine===false&&retry){retry.hidden=false;hint.hidden=false;}return;}status.textContent=ready?'Hazırız! Uygulamaya geçebilirsin.':navigator.onLine===false?'İnternet bağlantısı bekleniyor…':'Uygulama hazırlanıyor…';}
   function measure(){width=runway.clientWidth||Math.min(innerWidth*.88,420);}
-  function paint(){papi.style.transform='translateY('+(-y).toFixed(2)+'px)';obstacle.style.transform='translateX('+x.toFixed(2)+'px)';obstacle.style.height=obstacleHeight+'px';scoreEl.textContent=String(Math.floor(distance/12)).padStart(5,'0');}
+  let paintedY,paintedHeight,paintedScore;
+  function paint(){
+   if(y!==paintedY){papi.style.transform='translateY('+(-y).toFixed(2)+'px)';paintedY=y;}
+   obstacle.style.transform='translateX('+x.toFixed(2)+'px)';
+   if(obstacleHeight!==paintedHeight){obstacle.style.height=obstacleHeight+'px';paintedHeight=obstacleHeight;}
+   const score=Math.floor(distance/12);
+   if(score!==paintedScore){scoreEl.textContent=String(score).padStart(5,'0');paintedScore=score;}
+  }
   function saveBest(){const score=Math.floor(distance/12);if(score>best){best=score;try{localStorage.setItem('dm_papi_wait_best',String(best));}catch(_){}}scoreEl.title='En iyi: '+best;}
   function tick(now){
    frame=0;if(destroyed)return;if(!el.isConnected){destroy();return;}
@@ -179,7 +187,8 @@ html.dm-papi-intro:not(.dm-papi-booted) #dmBootSplash{z-index:2147483646!importa
  function mountInto(el){
   if(!el||el.querySelector('.pi-wrap'))return;
   el.insertAdjacentHTML('beforeend',MARKUP);
-  if(STATIC_IDS.includes(el.id)){el.querySelector('.pi-wrap').classList.add('pi-static');return;}
+  if(STATIC_IDS.includes(el.id)||!fullOpen)el.querySelector('.pi-wrap').classList.add('pi-static');
+  if(STATIC_IDS.includes(el.id))return;
   mountWaitGame(el);
   if(!startedAt){startedAt=performance.now();if(fullOpen)trySound();}
  }
