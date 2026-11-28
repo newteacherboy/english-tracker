@@ -4,10 +4,10 @@ const fs=require('node:fs');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.RALLY_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
  try{
-  for(const [width,height] of [[390,844],[768,1024],[1440,900]]){
+  for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]){
    const page=await browser.newPage({viewport:{width,height}});
    let branch='pending',state='approved',err=false,statusCalls=0;
-   await page.route('https://branch.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><body><div class="rt-medal-route">Parkur</div><div id="tab-dunya"><div class="rt-medal-unit"></div></div></body>'}));
+   await page.route('https://branch.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><style>*{margin:0;padding:0;box-sizing:border-box}</style><body><div class="rt-medal-route">Parkur</div><div id="tab-dunya"><div class="rt-medal-unit"></div></div></body>'}));
    await page.route('https://*.supabase.co/**',async r=>{
     const b=r.request().postDataJSON();let data={ok:true};let status=200;
     if(b.islem==='teacherPortalStatus'){statusCalls++;data=b.t==='normal-student-token'?{ok:true,teacherAccount:false,state:'none'}:{ok:true,teacherAccount:branch!=='other',branchStatus:branch,state,codeReady:true};}
@@ -21,12 +21,23 @@ const fs=require('node:fs');
    await page.addScriptTag({content:fs.readFileSync('ingilizce/teacher-portal.js','utf8')});
    const dialog=page.locator('#dmTeacherBranchDialog');
    await dialog.waitFor({state:'visible',timeout:8000});
+   const assertCentered=async()=>{
+    const box=await dialog.boundingBox();
+    assert(box && Math.abs(box.x+box.width/2-width/2)<=1,'horizontal centering despite global margin reset');
+    assert(Math.abs(box.y+box.height/2-height/2)<=1,'vertical centering despite global margin reset');
+    assert(box.x>=12&&box.y>=16&&box.y+box.height<=height-15,'dialog fits inside viewport');
+    const heading=await dialog.locator('h2').boundingBox();
+    assert(heading&&heading.y>=box.y&&heading.y+heading.height<=box.y+box.height,'heading inside dialog');
+   };
+   await assertCentered();
    assert.equal(await page.locator('#dmTeacherParkurSwitch').count(),1);
    await page.keyboard.press('Escape');assert.equal(await dialog.isVisible(),true);
    await dialog.getByRole('button',{name:'Daha sonra'}).click();assert.equal(await dialog.count(),0);
    await page.locator('#dmTeacherParkurSwitch').click();await dialog.waitFor();
    await dialog.getByRole('button',{name:'Farklı bir branştayım'}).click();
+   await assertCentered();
    await dialog.getByRole('button',{name:'Geri dön'}).click();
+   await assertCentered();
    await dialog.getByRole('button',{name:'Farklı bir branştayım'}).click();
    err=true;await dialog.getByRole('button',{name:'Kişisel hesabımla devam et'}).click();
    await dialog.getByText('Bağlantı kesildi').waitFor();assert.equal(branch,'pending');

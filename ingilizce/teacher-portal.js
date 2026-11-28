@@ -874,7 +874,8 @@
   if(!token||token!==teacherToken()||!teacherAvailable()||teacherAccount.branchStatus!=='pending'||branchDialog||(!explicit&&branchDeferredToken===token))return;
   if(!explicit&&[...document.querySelectorAll('#dmDiscovery,.tp-shade,[role="dialog"][aria-modal="true"]')].some(x=>x.getClientRects().length))return;
   const dialog=document.createElement('dialog');dialog.id='dmTeacherBranchDialog';dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','dmTeacherBranchTitle');
-  dialog.style.cssText='border:0;border-radius:24px;padding:26px;width:min(90vw,420px);max-height:85dvh;overflow:auto;color:#233248;background:#fff;box-shadow:0 16px 64px #1a244551;text-align:center;box-sizing:border-box';
+  // The app-wide margin reset also affects native dialogs; explicitly center in the viewport.
+  dialog.style.cssText='position:fixed;inset:0;margin:auto;border:0;border-radius:24px;padding:clamp(16px,6vw,26px);width:min(90vw,420px);max-width:calc(100vw - 24px);height:fit-content;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;overscroll-behavior:contain;color:#233248;background:#fff;box-shadow:0 16px 64px #1a244551;text-align:center;box-sizing:border-box';
   document.body.append(dialog);branchDialog=dialog;
   dialog.addEventListener('cancel',e=>e.preventDefault());
   const render=confirmOther=>{
