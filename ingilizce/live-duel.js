@@ -774,6 +774,7 @@ function result(d, opp, r) {
     <p class="ld-sub" data-team-credit hidden></p>
     <button type="button" class="ld-primary" data-again>${d.kind === 'papi' ? 'Papi ile Rövanş' : 'Rövanş yap'}</button>
     <button type="button" class="ld-ghost" data-close>Kapat</button>`, () => done());
+  window.dmRewardFx?.result({xp:me.xp,gold:me.gold},'duel:'+d.id);
   if(window.dmTeam)void rpc('dm_team_duel_credit',{p_duel:d.id}).then(credit=>{
     enrolled=credit.enrolled===true;
     if(!credit.points||!el.isConnected)return;
