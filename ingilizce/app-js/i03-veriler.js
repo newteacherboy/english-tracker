@@ -94,6 +94,7 @@ const YO_SOHBET = window.DMPapiDialogueCatalog;
           catch (e) { yo = yoVarsayilan(); }
           DijiProgressRules.migrate(yo);
           yoGunKontrol();
+          window.dmRewardFx?.sync('gold','xp');
           return true;
         }
         function yoHazirMi() {
@@ -146,6 +147,7 @@ const YO_SOHBET = window.DMPapiDialogueCatalog;
               let server = typeof d.deger === 'string' ? JSON.parse(d.deger) : d.deger;
               if ((server.guncelleme || 0) > (yo.guncelleme || 0)) {
                 yo = Object.assign(yoVarsayilan(), server); DijiProgressRules.migrate(yo); yoGunKontrol();
+                window.dmRewardFx?.sync('gold','xp');
                 try { localStorage.setItem('ing_yo_' + owner, JSON.stringify(yo)); } catch (e) {}
                 yoArayuzTazele();
               } else if (yoSahipBirlestir(yo, server)) {

@@ -3,6 +3,14 @@
 const F=window.PapiFarm,$=id=>document.getElementById(id);
 const API='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-farm';
 document.documentElement.classList.toggle('farm-embedded',new URLSearchParams(location.search).get('embedded')==='1');
+// iOS long-press should never show Copy / Look Up / Translate over the farm.
+function guardFarmSelection(e){
+ const target=e.target instanceof Element?e.target:e.target?.parentElement;
+ if(target?.closest('textarea,[contenteditable=true],input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range])'))return;
+ if(e.cancelable)e.preventDefault();
+}
+for(const event of ['contextmenu','selectstart','dragstart'])document.addEventListener(event,guardFarmSelection,{capture:true});
+
 const token=localStorage.getItem('ing_token')||'';
 let revision=0,premium=false,state,busy=false;
 const settingsKey='diji-papi-farm-settings';

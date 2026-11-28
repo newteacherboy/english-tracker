@@ -16,7 +16,7 @@ const ICONS={
 const point=src=>{
  if(src&&typeof src.getBoundingClientRect==='function'&&visible(src)){const r=src.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};}
  if(src&&Number.isFinite(src.x)&&Number.isFinite(src.y))return src;
- return {x:innerWidth/2,y:innerHeight*.66};
+ return {x:innerWidth/2,y:innerHeight/2};
 };
 function layer(){let l=document.getElementById('dmRewardLayer');if(!l){l=document.createElement('div');l.id='dmRewardLayer';l.setAttribute('aria-hidden','true');document.body.append(l);}return l;}
 function pulse(target){
@@ -106,5 +106,48 @@ setInterval(()=>{
  }
 },150);
 
-window.dmRewardFx={fly,countUp,combo,pulse};
+/* Central gain presentation. Balance snapshots are read-only and account-bound.
+   The existing wallet remains responsible for its own delayed flight/count-up. */
+const names={energy:'Enerji',gold:'Altın',xp:'XP'};
+const ownerNow=()=>{try{const n=typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');return !n||['teacher','dijimedu_demo'].includes(n.toLowerCase())||window.dmGuestMode||window.dmTeacherPortalMode||(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)?'':n;}catch{return '';}};
+const balance=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Math.max(0,Math.floor(Number(n))):null;
+function snapshot(){const y=typeof yo==='undefined'||(typeof yoIsim!=='undefined'&&yoIsim!==ownerNow())?null:yo;return {energy:balance(window.genelEnerjiKalan),gold:balance(y?.altin),xp:balance(y?.totalXp)};}
+let account='',previous={},center=null,centerTimer=0,centerFrame=0,shown={},lastCue=0,centerOpened=0;
+function dismiss(){clearTimeout(centerTimer);cancelAnimationFrame(centerFrame);center?.remove();center=null;shown={};centerOpened=0;}
+function baseline(){dismiss();account=ownerNow();previous=snapshot();}
+// Hydration is not a reward: remote/cached account loading only resets these baselines.
+function sync(...keys){if(account!==ownerNow()){baseline();return;}const now=snapshot();for(const key of keys)previous[key]=now[key];}
+function present(gains,{daily=false}={}){
+ if(!ownerNow()||document.hidden||!Object.keys(gains).length)return;
+ if(!center||performance.now()-centerOpened>1600){
+  dismiss();center=document.createElement('div');center.className='dm-reward-center';
+  center.setAttribute('role','status');center.setAttribute('aria-live','polite');
+  centerOpened=performance.now();document.body.append(center);
+ }
+ for(const [kind,amount] of Object.entries(gains)){if(names[kind]&&amount>0)shown[kind]=(shown[kind]||0)+amount;}
+ if(!Object.keys(shown).length)return;
+ const keys=Object.keys(shown),label=keys.map(k=>'+'+shown[k]+' '+names[k]).join(', ');
+ center.setAttribute('aria-label',label+' kazandın');
+ center.innerHTML='<div class="dm-reward-center-panel" aria-hidden="true"><span class="dm-reward-center-title">'+(daily?'GÜNLÜK ENERJİ HEDİYESİ':'ÖDÜL KAZANDIN')+'</span><div class="dm-reward-center-items" data-count="'+keys.length+'">'+keys.map(k=>'<div class="dm-reward-center-item dm-center-'+k+'"><div class="dm-reward-center-medal"><i class="dm-reward-center-rays"></i><div class="dm-reward-center-symbol"><div class="dm-reward-symbol-base">'+ICONS[k]+'</div><div class="dm-reward-symbol-fill">'+ICONS[k]+'</div></div><span class="dm-reward-spark spark-a">✦</span><span class="dm-reward-spark spark-b">✧</span></div><b data-gain="'+k+'">+0</b><span>'+names[k]+'</span><div class="dm-reward-center-meter"><i></i></div></div>').join('')+'</div></div>';
+ cancelAnimationFrame(centerFrame);
+ const start=performance.now(),items=[...center.querySelectorAll('[data-gain]')];
+ const amounts={...shown};
+ const tick=now=>{if(!center)return;const t=reduced()?1:Math.min(1,(now-start)/380);for(const el of items)el.textContent='+'+Math.round(amounts[el.dataset.gain]*(1-Math.pow(1-t,3))).toLocaleString('tr-TR');if(t<1)centerFrame=requestAnimationFrame(tick);};
+ centerFrame=requestAnimationFrame(tick);
+ if(daily||performance.now()-lastCue>420||!lastCue){window.dmAnswerAudio?.cue?.(daily?'daily':Object.keys(gains).at(-1));lastCue=performance.now();}
+ clearTimeout(centerTimer);centerTimer=setTimeout(dismiss,reduced()?1000:1150);
+}
+function capture(options={}){
+ const owner=ownerNow(),now=snapshot();
+ if(owner!==account||!owner||document.hidden){baseline();return;}
+ const gains={};
+ for(const k of Object.keys(names)){const old=previous[k],next=now[k];if(next===null)continue;if(old!==null&&old!==undefined&&next>old)gains[k]=next-old;previous[k]=next;}
+ if(options.daily){if(Number(options.amount)>0)gains.energy=Math.floor(Number(options.amount));else delete gains.energy;}
+ present(gains,options);
+}
+document.addEventListener('dm:login',baseline);document.addEventListener('dm:logout',baseline);
+document.addEventListener('visibilitychange',baseline);
+document.addEventListener('dm:state',()=>capture());
+baseline();setInterval(capture,200);
+window.dmRewardFx={fly,countUp,combo,pulse,capture,sync};
 })();

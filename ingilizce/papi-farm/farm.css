@@ -59,3 +59,9 @@ body:has(.modal:not([hidden])) #coach-tip{top:10px;bottom:auto}
 .farm-intro-note{font-size:12px;line-height:1.45;margin:0;color:#5c745f}
 .farm-intro .farm-intro-start{width:100%;min-height:46px;position:sticky;bottom:0;background:linear-gradient(145deg,#70b86f,#37795a);border:0;border-radius:13px;color:white;font-weight:900;box-shadow:0 3px 0 #2d6146;padding:12px}
 @media(prefers-reduced-motion:reduce){.farm-guide-hand svg,.farm-guide-ring{animation:none}}
+
+/* The farm is a game, not a selectable document. WebKit needs both prefixes.
+   Do not cancel touch events: dragging and two-finger camera zoom stay intact. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,[contenteditable=true],[contenteditable=true] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body img{-webkit-user-drag:none}

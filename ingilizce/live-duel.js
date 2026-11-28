@@ -60,6 +60,13 @@ async function status(force = false) {
 
 /* ---------- Ses ---------- */
 const sfx = k => { try { window.genelSesEfektiCal?.(k); } catch {} };
+let cueOwner='',duelCues=new Set();
+function duelCue(kind,id){
+ if(!id)return;const owner=token();if(owner!==cueOwner){cueOwner=owner;duelCues.clear();}
+ const key=kind+':'+id;if(duelCues.has(key))return;
+ if(duelCues.size>=100)duelCues.delete(duelCues.values().next().value);
+ duelCues.add(key);window.dmAnswerAudio?.cue?.(kind);
+}
 
 /* ---------- Tam ekran katman ---------- */
 let layer = null, layerClose = null;
@@ -200,7 +207,7 @@ function paywall(kind, message, retry, hold) {
       if(!active())return;
       clearInterval(holdTick);
       if(match?.ok&&match.status==='matched'){
-        held=null;void lobbySend('matched',{id:match.id});sfx('kombo');return startMatch(match);
+        held=null;void lobbySend('matched',{id:match.id});return startMatch(match);
       }
       held=null;closeLayer();
       if(invited){toast('Davet artık açık değil. Kazandığın düello hakkı korundu.');return;}
@@ -324,7 +331,7 @@ function showBanner(p) {
       const d = await rpc('dm_duel_live_accept', {p_duel: p.id});
       hideBanner();
       // Hakkı yoksa düello ona ayrılır: reklam izlerken rakip bekler, bitince "Şimdi Başla".
-      if (d.paywall) { if(d.hold)void lobbySend('hold',{id:d.duel||p.id,name:who(),ad:false,leftMs:d.holdLeftMs});return paywall('live', d.message, null, d.hold ? {duel: d.duel || p.id, host: d.host || p.name, leftMs: d.holdLeftMs} : null); }
+      if (d.paywall) { if(d.hold)duelCue('duelAccept',d.duel||p.id);if(d.hold)void lobbySend('hold',{id:d.duel||p.id,name:who(),ad:false,leftMs:d.holdLeftMs});return paywall('live', d.message, null, d.hold ? {duel: d.duel || p.id, host: d.host || p.name, leftMs: d.holdLeftMs} : null); }
       if (!d.ok) return toast(d.message || 'Bu düelloyu başkası kaptı.');
       rights = null;
       void lobbySend('matched',{id:d.id});startMatch(d);
@@ -365,7 +372,7 @@ function hostHoldView(el, count, getClock, setClock) {
     const h2 = el.querySelector('h2'); if (h2) h2.textContent = h.ad ? name + ' reklam izliyor…' : name + ' kabul etti!';
     const sub = el.querySelector('.ld-search-sub'); if (sub) sub.textContent = 'Bekle, düello birazdan başlıyor.';
     const steps = el.querySelector('.ld-steps'); if (steps) steps.hidden = true;
-    if (h.ad && !warned) { warned = true; sfx('kombo'); }
+    if (!warned) { warned = true; duelCue('duelAccept',h.id); }
     const until = Date.now() + Math.max(0, Number(h.leftMs) || 0);
     const adUntil=h.ad&&h.adLeftMs!=null?Date.now()+Math.max(0,Number(h.adLeftMs)||0):until;
     clearInterval(getClock());
@@ -426,7 +433,7 @@ async function startLive(options) {
   let stop = false, duel = null, t0 = Date.now(), clock = null;
   const hv = hostHoldView(el, count, () => clock, c => { clock = c; });
   let holdTaken = false;
-  const onHold = h => { if (stop) return; if (!h.end && !holdTaken && duel?.id) { holdTaken = true; lobbySend('taken', {id: duel.id}); } hv.show(h); };
+  const onHold = h => { if (stop) return; if (!h.end && !holdTaken && duel?.id) { holdTaken = true; lobbySend('taken', {id: duel.id}); } hv.show({...h,id:h.id||duel?.id}); };
   async function cancel() {
     if (stop) return; stop = true; clearInterval(clock); holdListener = null;
     if (duel?.id) {
@@ -494,7 +501,7 @@ async function invite(target, options) {
   const count = el.querySelector('.ld-count');
   let stop = false, duel = null, t0 = Date.now(), clock = null, expired = false;
   const hv = hostHoldView(el, count, () => clock, c => { clock = c; });
-  const onHold = h => { if (!stop && !expired) hv.show(h); };
+  const onHold = h => { if (!stop && !expired) hv.show({...h,id:h.id||duel?.id}); };
   async function cancel() {
     if (stop) return; stop = true; clearInterval(clock); holdListener = null;
     if (duel?.id) {
@@ -593,6 +600,7 @@ function avatarHtml(name, cls) {
 function startMatch(d) {
   inDuel = true;
   if (!Array.isArray(d.questions) || ![6, 10].includes(d.questions.length)) { inDuel = false; closeLayer(); return toast('Düello soruları alınamadı. Tekrar dene.'); }
+  if(!d.vsPapi)duelCue('duelAccept',d.id);
   const opp = d.vsPapi ? 'Papi' : (d.opponent || 'Rakip');
   const owner=token();
   const el = openLayer('ld-vs', `
@@ -623,6 +631,7 @@ function startMatch(d) {
 // Sunucudaki dm_private.duel_score ile aynı: 10 soruda 8 + hız bonusu (en fazla 5), 6 soruda 12 + 8; son soru 2 kat.
 const hitFor = (q, i, ms, n) => { const lim = q.lim * 1000, t = Math.min(lim, Math.max(0, ms)); let h = n <= 6 ? 12 + Math.round(8 * (lim - t) / lim) : 8 + Math.round(5 * (lim - t) / lim); if (i === n - 1) h *= 2; return h; };
 function battle(d, opp) {
+  duelCue('duelStart',d.id);
   const owner = token(), me = who();
   const qs = d.questions, answers = [];
   let myHp = 100, oppHp = 100, idx = 0, qStart = 0, timer = null, locked = false, oppChannel = null, quit = false, papiTimers = [];

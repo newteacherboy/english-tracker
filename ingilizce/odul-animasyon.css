@@ -34,3 +34,34 @@
 /* Seri noktaları yalnızca sade Okul Yolum üst çubuğunda görünür. */
 .rq-streak{display:none}
 @media(prefers-reduced-motion:reduce){#dmRewardLayer *,.dm-combo-strip,.dm-reward-pulse,#bzPerde.dm-combo-glow *,#dmStoryLesson.dm-combo-glow *{animation:none!important}}
+
+/* A large but non-blocking reward reveal. Always above games and dialogs. */
+.dm-reward-center{position:fixed;inset:0;z-index:2147483600;display:grid;place-items:center;pointer-events:none;padding:16px;box-sizing:border-box;isolation:isolate}
+.dm-reward-center-panel{display:flex;flex-direction:column;align-items:center;gap:15px;max-width:min(94vw,460px);padding:23px 22px 25px;border-radius:28px;background:rgba(255,255,255,.97);box-shadow:0 12px 62px rgba(46,31,57,.20),0 0 0 1px rgba(255,255,255,.85);font-family:Nunito,system-ui,sans-serif;animation:dmRewardCenterIn .32s cubic-bezier(.2,.7,.3,1.2) both}
+.dm-reward-center-title{color:#d94d52;font-size:clamp(11px,3.5vw,15px);font-weight:900;letter-spacing:.12em;text-align:center}
+.dm-reward-center-items{display:flex;justify-content:center;gap:14px;width:100%}
+.dm-reward-center-item{--reward:#ee9c12;--light:#fff1b7;--deep:#a45d06;display:flex;flex-direction:column;align-items:center;min-width:0;color:var(--deep)}
+.dm-center-xp{--reward:#8a66e9;--light:#ebe0ff;--deep:#6337b8}
+.dm-center-gold{--reward:#e9a62e;--light:#ffedb2;--deep:#99620a}
+.dm-reward-center-medal{position:relative;display:grid;place-items:center;width:clamp(100px,38vw,156px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#fff 0,var(--light) 54%,transparent 72%);isolation:isolate}
+.dm-reward-center-items:not([data-count="1"]) .dm-reward-center-medal{width:clamp(52px,21vw,96px)}
+.dm-reward-center-symbol{position:relative;width:65%;height:65%;display:grid;place-items:center;filter:drop-shadow(0 8px 5px color-mix(in srgb,var(--reward),transparent 68%));animation:dmRewardSymbolPop .4s cubic-bezier(.2,.75,.25,1.25) both}
+.dm-reward-center-symbol svg{width:100%;height:100%}
+.dm-reward-center-rays{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 5deg,transparent 0 12deg,var(--light) 12deg 22deg,transparent 22deg 45deg,var(--light) 45deg 55deg,transparent 55deg 80deg,var(--light) 80deg 90deg,transparent 90deg 125deg,var(--light) 125deg 135deg,transparent 135deg 170deg,var(--light) 170deg 180deg,transparent 180deg 215deg,var(--light) 215deg 225deg,transparent 225deg 260deg,var(--light) 260deg 270deg,transparent 270deg 305deg,var(--light) 305deg 315deg,transparent 315deg);opacity:.75;animation:dmRewardRaySpin 7s linear infinite}
+.dm-reward-spark{position:absolute;color:var(--reward);font-size:25px;line-height:1;animation:dmRewardSymbolPop .6s ease both}
+.dm-reward-spark.spark-a{top:6%;right:5%}.dm-reward-spark.spark-b{bottom:12%;left:0;font-size:20px}
+.dm-reward-center-item>b{font-size:clamp(28px,9vw,54px);line-height:1.08;font-weight:900;font-variant-numeric:tabular-nums}
+.dm-reward-center-items:not([data-count="1"]) .dm-reward-center-item>b{font-size:clamp(18px,6vw,32px)}
+.dm-reward-center-item>span{font-weight:800;font-size:15px}
+.dm-reward-center-meter{margin-top:11px;width:100%;height:7px;background:var(--light);border-radius:20px;overflow:hidden}
+.dm-reward-center-meter i{display:block;width:100%;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--reward),var(--deep));transform-origin:left;animation:dmRewardFill .55s ease-out both}
+@keyframes dmRewardCenterIn{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+@keyframes dmRewardSymbolPop{from{opacity:0;transform:scale(.55)}to{opacity:1;transform:scale(1)}}
+@keyframes dmRewardRaySpin{to{transform:rotate(360deg)}}
+@keyframes dmRewardFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.dm-reward-center *{animation:none!important}}
+
+.dm-reward-symbol-base,.dm-reward-symbol-fill{position:absolute;inset:0}
+.dm-reward-symbol-base{opacity:.23;filter:grayscale(.65)}
+.dm-reward-symbol-fill{animation:dmRewardSymbolFill .48s ease-out both}
+@keyframes dmRewardSymbolFill{from{clip-path:inset(100% 0 0)}to{clip-path:inset(0)}}

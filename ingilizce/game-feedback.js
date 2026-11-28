@@ -71,9 +71,10 @@ function applyRewardState(server,owner=name()){
  if(owner!==name()||typeof yo==='undefined'||!server)return false;
  const incoming=Number(server.dmRewardVersion||0),current=Number(yo.dmRewardVersion||0);
  if(incoming<current)return false;
+ window.dmRewardFx?.capture();
  for(const k of ['altin','totalXp','guncelleme','dmRewardVersion','xpGun','log','lig'])if(server[k]!==undefined)yo[k]=server[k];
  DijiProgressRules.migrate(yo);localStorage.setItem('ing_yo_'+owner,JSON.stringify(yo));
- window.yoArayuzTazele?.();window.dmProgressPanel?.paint?.();return true;
+ window.yoArayuzTazele?.();window.dmProgressPanel?.paint?.();window.dmRewardFx?.capture();return true;
 }
 window.dmApplyRewardState=applyRewardState;
 /* [Kota 27 Eki 2026] Başarısız ödül istekleri her 15 sn'de sonsuza dek tekrar gönderilmesin:

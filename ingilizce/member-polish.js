@@ -2,11 +2,14 @@
 (()=>{'use strict';
 let context,lastSound='',soundTurn=0;const played=new Set();
 const effectEnabled=()=>{if(window.dmSoundEnabled===false||window.dmSesAcik===false||window.dmSound?.enabled===false||document.hidden)return false;try{return localStorage.getItem('dm_sound_muted')!=='1';}catch{return true;}};
-function prepareAnswerAudio(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;context=context&&context.state!=='closed'?context:new Audio();context.resume?.()?.catch?.(()=>{});return context;}catch{return null;}}
+function prepareAnswerAudio(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;context=context&&context.state!=='closed'?context:new Audio();if(context.state!=='running')context.resume?.()?.catch?.(()=>{});return context;}catch{return null;}}
 window.dmPrepareAnswerAudio=prepareAnswerAudio;
 // Unlock in a real gesture before an asynchronous answer arrives (iOS/WebView).
 document.addEventListener('pointerdown',prepareAnswerAudio,{capture:true,passive:true});
 document.addEventListener('keydown',prepareAnswerAudio,{capture:true});
+// Safari/WebView can require touchend or click rather than pointerdown to unlock.
+document.addEventListener('touchend',prepareAnswerAudio,{capture:true,passive:true});
+document.addEventListener('click',prepareAnswerAudio,{capture:true});
 function playAnswer(correct,kind,options={}){
  if(typeof correct!=='boolean'||options.muted||options.silent||!effectEnabled())return false;
  const key=options.eventId?String(options.eventId):correct+':'+(kind||'answer');
@@ -16,7 +19,28 @@ function playAnswer(correct,kind,options={}){
  else {lastSound=key;const turn=++soundTurn;queueMicrotask(()=>{if(turn===soundTurn)lastSound='';});}
  try{const now=ctx.currentTime,frequencies=!correct?[220,155]:kind==='word'?[523,659,784,1047]:kind==='letter'?[880]:[523,659,784];frequencies.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=correct?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.08);g.gain.exponentialRampToValueAtTime(.06,now+i*.08+.015);g.gain.exponentialRampToValueAtTime(.0001,now+i*.08+.17);o.connect(g).connect(ctx.destination);o.start(now+i*.08);o.stop(now+i*.08+.2);o.onended=()=>{o.disconnect();g.disconnect();};});return true;}catch{return false;}
 }
-window.dmAnswerAudio={enabled:effectEnabled,play:playAnswer};
+// Small, original synthesized cues, using the same gesture-unlocked audio context.
+const cues={
+ energy:[[440,0,.12,'triangle'],[660,.09,.13,'sine'],[990,.18,.19,'sine']],
+ daily:[[523,0,.13,'sine'],[659,.09,.14,'sine'],[784,.18,.14,'sine'],[1047,.27,.23,'triangle']],
+ xp:[[523,0,.12,'sine'],[784,.08,.14,'sine'],[1047,.16,.20,'sine']],
+ gold:[[1397,0,.12,'triangle'],[2093,.07,.11,'sine'],[1568,.13,.20,'triangle']],
+ duelAccept:[[593,0,.10,'triangle'],[1379,0,.18,'triangle'],[2111,0,.21,'sine'],[946,.13,.17,'triangle']],
+ duelStart:[[196,0,.18,'triangle'],[294,.14,.17,'triangle'],[392,.28,.34,'triangle'],[587,.28,.29,'sine']]
+};
+function playCue(kind){
+ if(!effectEnabled()||!cues[kind])return false;
+ const ctx=prepareAnswerAudio();if(!ctx)return false;
+ try{const begin=ctx.currentTime;for(const [freq,delay,length,type] of cues[kind]){
+  const o=ctx.createOscillator(),g=ctx.createGain(),at=begin+delay;
+  o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);
+  g.gain.exponentialRampToValueAtTime(kind==='duelAccept'?.035:.05,at+.012);
+  g.gain.exponentialRampToValueAtTime(.0001,at+length);
+  o.connect(g).connect(ctx.destination);o.start(at);o.stop(at+length+.02);
+  o.onended=()=>{o.disconnect();g.disconnect();};
+ }return true;}catch{return false;}
+}
+window.dmAnswerAudio={enabled:effectEnabled,play:playAnswer,cue:playCue};
 window.dmAnswerFeedback=function(correct,kind,options={}){if(typeof correct!=='boolean')return;window.dmLastAnswerCorrect=correct;try{navigator.vibrate?.(correct?[90,40,100]:[150,65,180]);}catch{}const el=document.createElement('div');el.className='dm-answer-flash'+(correct?'':' wrong');el.setAttribute('aria-hidden','true');document.body.append(el);setTimeout(()=>el.remove(),600);playAnswer(correct,kind,options);};
 window.dmLetterFeedback=kind=>window.dmAnswerFeedback(kind!=='wrong',kind);
 if(window.dmParentWorkspace)return;
