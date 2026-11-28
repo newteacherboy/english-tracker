@@ -21,6 +21,9 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert(await page.evaluate(()=>resumes>0),'touch/click unlock');
  assert.equal(await page.locator('.dm-reward-center').count(),0,'initial balances do not celebrate');
  await page.evaluate(()=>{yo.totalXp+=5;yo.altin+=3;dmRewardFx.capture();});
+ await page.waitForTimeout(450);
+ assert.equal(await page.locator('.dm-reward-center').count(),0,'individual answer gains stay silent');
+ await page.evaluate(()=>dmRewardFx.result({xp:5,gold:3},'game:finished-run'));
  await page.waitForFunction(()=>document.querySelector('[data-gain=xp]')?.textContent==='+5');
  assert.equal(await page.locator('[data-gain=gold]').textContent(),'+3');
  const box=await page.locator('.dm-reward-center-panel').boundingBox();
@@ -29,6 +32,14 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  const cueCount=await page.evaluate(()=>notes.length);assert(cueCount>0);
  await page.evaluate(()=>dmRewardFx.capture());assert.equal(await page.evaluate(()=>notes.length),cueCount);
  await page.waitForFunction(()=>!document.querySelector('.dm-reward-center'));
+ await page.evaluate(()=>dmRewardFx.result({xp:5,gold:3},'game:finished-run'));
+ assert.equal(await page.locator('.dm-reward-center').count(),0,'repeated result does not celebrate twice');
+ for(const game of ['parkur','duel','surf']){
+  await page.evaluate(game=>{document.body.dataset.game=game;yo.totalXp+=5;genelEnerjiKalan++;document.dispatchEvent(new Event('dm:state'));},game);
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('.dm-reward-center').count(),0,game+' stays silent during play');
+ }
+
  await page.evaluate(()=>{genelEnerjiKalan+=24;dmRewardFx.capture({daily:true,amount:24});});
  await page.waitForFunction(()=>document.querySelector('[data-gain=energy]')?.textContent==='+24');
  assert.match(await page.locator('.dm-reward-center-title').textContent(),/GÜNLÜK/);
@@ -41,7 +52,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  await page.evaluate(()=>{yo.totalXp=6000;yo.altin=950;dmRewardFx.sync('xp','gold');dmRewardFx.capture();});
  assert.equal(await page.locator('.dm-reward-center').count(),0,'profile hydration never rewards existing balances');
  await page.emulateMedia({reducedMotion:'reduce'});
- await page.evaluate(()=>{localStorage.setItem('dm_sound_muted','1');window.beforeMute=notes.length;yo.totalXp+=12;dmRewardFx.capture();dmAnswerFeedback(true);dmAnswerAudio.cue('duelAccept');dmAnswerAudio.cue('duelStart');});
+ await page.evaluate(()=>{localStorage.setItem('dm_sound_muted','1');window.beforeMute=notes.length;yo.totalXp+=12;dmRewardFx.capture();dmRewardFx.result({xp:12},'surf:finished-run');dmAnswerFeedback(true);dmAnswerAudio.cue('duelAccept');dmAnswerAudio.cue('duelStart');});
  await page.waitForFunction(()=>document.querySelector('[data-gain=xp]')?.textContent==='+12');
  assert.equal(await page.evaluate(()=>notes.length),await page.evaluate(()=>beforeMute),'mute applies to all sounds');
  await page.evaluate(()=>{localStorage.removeItem('dm_sound_muted');notes.length=0;dmAnswerFeedback(true);dmAnswerFeedback(false);dmAnswerAudio.cue('duelAccept');dmAnswerAudio.cue('duelStart');});

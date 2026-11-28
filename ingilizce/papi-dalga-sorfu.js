@@ -637,8 +637,7 @@
   async function verifyCatch(obj){
     const ses=rewardSession;if(!ses||ses.pending||!ses.question)return;
     ses.pending=true;obj.hit=true;
-    // Keep the river moving while the server verifies. Retire old-question choices immediately.
-    for(const buoy of state.objects)if(buoy.type==='buoy')buoy.hit=true;
+    // Keep uncollected choices visible while the server checks the caught answer.
     root.querySelector('#dsWordSub').textContent='CEVAP KONTROL EDİLİYOR…';
     const questionId=ses.question.id;
     try{
@@ -654,8 +653,8 @@
         root.querySelector('#dsStreak').textContent=state.streak;
         const rect=canvas.getBoundingClientRect(),p=project(state.laneX,.12,rect.width,rect.height);
         sfx.good();spawnBurst(p.x,p.y-35,'#ffe066',18);emitBoardSpray(p.x,p.y,p.scale,2.2,0);
-        state.floats.push({x:p.x,y:p.y-72,text:'+5 XP',life:.95});showToast('+5 XP · Hesabına eklendi!','good');
-        for(const pending of state.objects)if(pending.type==='buoy')pending.hit=true;
+        showToast('Doğru!','good');
+        for(const pending of state.objects)if(pending.type==='buoy'&&!pending.hit)pending.retiring=.45;
         if(!d.question?.id||!Array.isArray(d.question.options)){endGame('Kelime turu tamamlandı.');return;}
         ses.question=d.question;nextWord(true);
       }else{sfx.wrong();endGame('Yanlış kelime! Doğrusu: '+(d.answer||''));}
@@ -787,8 +786,8 @@
     state.spawnsSinceShield++;
     if(rewardSession?.question){
       const ses=rewardSession, n=ses.spawnCount++;
-      // Words arrive individually. Interleave only non-word obstacles; all server choices appear promptly.
-      if(n%2===0||ses.nextOption>=ses.options.length&&n%3===0){
+      // Show every choice before interleaving obstacles and repeating choices.
+      if(ses.nextOption<ses.options.length||n%2===0){
         const o=ses.options[ses.nextOption++%ses.options.length];
         state.objects.push({type:'buoy',lane,z:1.05,text:o.text,pick:o.pick,hit:false});return;
       }
@@ -1248,7 +1247,12 @@
     for (const obj of visible) {
       if (obj.z > 0.14) {
         const p = project(obj.lane, obj.z, w, h);
-        if (obj.type === 'buoy') drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
+        if (obj.type === 'buoy') {
+          c.save();
+          c.globalAlpha = obj.retiring === undefined ? 1 : Math.max(0, obj.retiring / .45);
+          drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
+          c.restore();
+        }
         else if (obj.type === 'ramp') drawWaterRamp(c, p.x, p.y, p.scale);
         else if (obj.type === 'log') drawRiverLog(c, p.x, p.y, p.scale);
         else if (obj.type === 'shield') drawBubblePickup(c, p.x, p.y, p.scale);
@@ -1269,7 +1273,12 @@
     for (const obj of visible) {
       if (obj.z <= 0.14) {
         const p = project(obj.lane, obj.z, w, h);
-        if (obj.type === 'buoy') drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
+        if (obj.type === 'buoy') {
+          c.save();
+          c.globalAlpha = obj.retiring === undefined ? 1 : Math.max(0, obj.retiring / .45);
+          drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
+          c.restore();
+        }
         else if (obj.type === 'ramp') drawWaterRamp(c, p.x, p.y, p.scale);
         else if (obj.type === 'log') drawRiverLog(c, p.x, p.y, p.scale);
         else if (obj.type === 'shield') drawBubblePickup(c, p.x, p.y, p.scale);
@@ -1362,9 +1371,13 @@
       if (!verifying && state.spawnTimer <= 0) { spawnNextSingle(); state.spawnTimer = Math.max(0.85, 0.34 / state.speed); }
 
       for (let i = state.objects.length - 1; i >= 0; i--) {
-        const obj = state.objects[i]; obj.z -= state.speed * dt;
+        const obj = state.objects[i], previousZ=obj.z; obj.z -= state.speed * dt;
+        if(obj.retiring!==undefined){
+          obj.retiring-=dt;
+          if(obj.retiring<=0){state.objects.splice(i,1);continue;}
+        }
         if (obj.z < -0.15) { state.objects.splice(i, 1); continue; }
-        if (!verifying && !obj.hit && obj.z <= 0.17 && obj.z >= 0.06 && Math.abs(obj.lane - state.laneX) < 0.48) {
+        if (!verifying && !obj.hit && obj.retiring===undefined && previousZ > .12 && obj.z <= .12 && Math.abs(obj.lane - state.laneX) < 0.48) {
           if (obj.type === 'ramp') {
             obj.hit = true; state.jumpVy = 580; state.rampSoar = true; state.spinAngle = 0;
             sfx.ramp(); emitBoardSpray(playerP.x, playerP.y, playerP.scale, 3.2, 0);
@@ -1394,10 +1407,9 @@
               root.querySelector('#dsStreak').textContent = state.streak;
               sfx.good(); spawnBurst(playerP.x, playerP.y - 35, '#ffe066', 18);
               emitBoardSpray(playerP.x, playerP.y, playerP.scale, 2.2, 0);
-              state.floats.push({ x: playerP.x, y: playerP.y - 72, text: '+5 XP', life: 0.95 });
-              showToast('+5 XP · Harika sörf!', 'good');
-              // Remove prior-question buoys so no old translation can cause a false collision.
-              for (const pending of state.objects) if (pending.type === 'buoy') pending.hit = true;
+              showToast('Doğru!', 'good');
+              // Fade previous choices after the confirmed question transition.
+              for (const pending of state.objects) if (pending.type === 'buoy' && !pending.hit) pending.retiring = .45;
               nextWord(true);
             } else {
               sfx.wrong(); endGame('Yanlış kelime! Doğrusu: ' + state.currentWord.tr); return;
@@ -1515,6 +1527,7 @@
 
   function endGame(reason) {
     state.running = false;
+    const completedRun=rewardSession;
     finishRewardSession();
     cancelAnimationFrame(rafId);
     stopMusic(); clearTimeout(voiceTimer); ++voiceSerial;
@@ -1530,6 +1543,7 @@
 
     root.querySelector('#dsGameScreen').classList.add('ds-hidden');
     root.querySelector('#dsEndScreen').classList.remove('ds-hidden');
+    if(completedRun)window.dmRewardFx?.result({xp:state.xp},'surf:'+completedRun.runId);
     window.dmGamesUI?.refresh?.();
   }
 
