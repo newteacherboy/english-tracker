@@ -1,0 +1,340 @@
+/* Kelime Yarışı: main application UI, shared duel lobby, and authenticated race RPC. */
+(() => {
+'use strict';
+if (window.dmWordRace) return;
+const origin = location.origin;
+const gameURL = new URL('kelime-yarisi/index.html?v=20261129-live',document.currentScript.src).href;
+const duel = window.dmLiveDuel.raceBridge;
+const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
+const token = duel.token;
+const active = session => current === session && session.owner === token();
+const call = (op,id,data,owner = token()) => duel.rpc('dm_word_race',{p_op:op,p_race:id || null,p_data:data || {}},owner,8000);
+const isId = id => /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+let current;
+let invitation;
+const seen = new Map();
+const adOffers = new Map();
+
+function close(session = current) {
+  if (!session || session !== current) return;
+  current = null;
+  window.dmViewHistory?.leave?.(session.el);
+  session.el.remove();
+  if (!document.querySelector('.ld-layer')) document.documentElement.classList.remove('ld-open');
+}
+
+function stop(session) {
+  if (!active(session)) return close(session);
+  if (session.frame && !session.finished && !window.confirm('Yarıştan çıkmak istiyor musun?')) return;
+  if (session.finished && !session.result && session.lanes) duel.toast('Sonucun arka planda doğrulanıyor.');
+  close(session);
+  if (session.seeking && session.id) void call('cancel',session.id,null,session.owner).catch(() => {});
+}
+
+function layer() {
+  dismissInvite();
+  const el = document.createElement('section');
+  el.className = 'ld-layer dm-race-layer';
+  el.setAttribute('role','dialog');
+  el.setAttribute('aria-modal','true');
+  el.setAttribute('aria-label','Canlı Kelime Yarışı');
+  const session = {owner:token(),el};
+  current = session;
+  document.body.append(el);
+  document.documentElement.classList.add('ld-open');
+  window.dmViewHistory?.track?.(el,{close:() => stop(session)});
+  return session;
+}
+
+function panel(session,title,message) {
+  session.el.innerHTML = '<div class="dm-race-panel"><span class="dm-race-label">KELİME YARIŞI</span><h2></h2><strong data-timer hidden></strong><p role="status" data-status></p><div data-actions></div></div>';
+  session.el.querySelector('h2').textContent = title;
+  session.el.querySelector('[data-status]').textContent = message;
+  return session.el.querySelector('[data-actions]');
+}
+function button(container,label,handler,style = '') {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.textContent = label;
+  b.className = 'dm-race-action '+style;
+  b.onclick = handler;
+  container.append(b);
+  return b;
+}
+function note(session,text) {
+  const status = session.el.querySelector('[data-status]');
+  if (status) status.textContent = text;
+}
+function sendFrame(session,type,data) {
+  session.frame?.contentWindow?.postMessage({type:'dm-race:'+type,...data},origin);
+}
+
+function advertsAvailable() {
+  return duel.adAvailable();
+}
+function paywall(session,mode,retry) {
+  const name = mode === 'papi' ? 'Papi ile yarış' : 'Canlı Yarış';
+  const actions = panel(session,'Bir yarış daha?',name+' için bugünkü ücretsiz hakkını kullandın.');
+  const key = session.owner+'|'+mode;
+  const ad = button(actions,'Ücretsiz Reklam İzle ve Oyna',async () => {
+    if (!active(session)) return;
+    ad.disabled = true;
+    try {
+      let offer = adOffers.get(key);
+      if (!offer) {
+        note(session,'Reklam hazırlanıyor…');
+        const p = await call('ad-prepare',null,{mode},session.owner);
+        if (!p.ok) throw Error(p.message || 'Reklam hazırlanamadı.');
+        if (!active(session)) return;
+        if (p.claimed) return retry();
+        const result = await window.dmAndroidAds.show('energy').catch(() => null);
+        if (result?.test || result?.completed === false) throw Error('Bu reklam yeni yarış hakkı kazandırmadı.');
+        if (typeof result?.energy === 'number') {
+          window.genelEnerjiKalan = result.energy;
+          window.headerEnerjiGoster?.(result.energy,window.genelEnerjiMax || 25);
+        }
+        offer = p.offerId;
+        adOffers.set(key,offer);
+      }
+      note(session,'Reklam ödülü doğrulanıyor…');
+      const until = Date.now()+16000;
+      do {
+        const proof = await call('ad-redeem',offer,{mode},session.owner);
+        if (!proof.ok) {
+          adOffers.delete(key);
+          throw Error(proof.message || 'Reklam ödülü doğrulanamadı.');
+        }
+        if (proof.claimed) {
+          adOffers.delete(key);
+          if (active(session)) retry();
+          return;
+        }
+        if (!active(session)) return;
+        await sleep(1600);
+      } while (Date.now()<until);
+      note(session,'Reklam ödülü henüz doğrulanmadı. Birazdan tekrar kontrol edebilirsin.');
+      ad.textContent = 'Reklam Hakkımı Kontrol Et';
+      button(actions,'Yeni Reklam İzle',() => {
+        adOffers.delete(key);
+        paywall(session,mode,retry);
+      },'secondary');
+    } catch (error) {
+      if (active(session)) note(session,error.message);
+    } finally { if (active(session)) ad.disabled = false; }
+  });
+  if (!advertsAvailable() && !adOffers.has(key)) {
+    ad.disabled = true;
+    note(session,name+' hakkın bitti. Ödüllü reklam desteklenen mobil uygulamalarda kullanılabilir.');
+  } else if (adOffers.has(key)) ad.textContent = 'Reklam Hakkımı Kontrol Et';
+  button(actions,'Premium Pro ile Sınırsız Oyna',() => {
+    close(session);
+    if (window.DMSatis?.planlar) window.DMSatis.planlar('kelime-yarisi','premium_pro');
+    else window.dmAndroidBilling?.open?.('kelime-yarisi');
+  },'premium');
+  if (mode === 'live') button(actions,'Papi ile Yarış',() => { close(session); void start('papi'); },'secondary');
+  button(actions,'Kapat',() => close(session),'secondary');
+}
+
+function scheduleFrame(session,match) {
+  session.match = match;
+  session.id = match.id;
+  session.seeking = false;
+  const owner = session.owner;
+  if (match.mode === 'live') {
+    void duel.send('race-matched',{id:match.id});
+  }
+  session.el.classList.add('dm-race-playing');
+  session.el.replaceChildren();
+  const frame = document.createElement('iframe');
+  frame.title = '3D Kelime Yarışı';
+  frame.allow = 'autoplay';
+  frame.src = gameURL;
+  session.frame = frame;
+  session.el.append(frame);
+  setTimeout(() => {
+    if (!active(session) || session.ready) return;
+    session.frame.remove();
+    session.frame = null;
+    session.el.classList.remove('dm-race-playing');
+    const actions = panel(session,'Pist yüklenemedi','Bağlantını kontrol edip tekrar deneyebilirsin.');
+    button(actions,'Tekrar yükle',() => scheduleFrame(session,match));
+    button(actions,'Kapat',() => close(session),'secondary');
+  },12000);
+  session.ready = false;
+  frame.onload = () => {
+    if (!active(session) || owner !== token() || session.frame !== frame) return;
+    sendFrame(session,'start',{match});
+  };
+}
+
+async function poll(session) {
+  while (active(session) && session.seeking) {
+    const left = Math.max(0,Math.ceil((session.deadline-Date.now())/1000));
+    const timer = session.el.querySelector('[data-timer]');
+    if (timer) timer.textContent = '00:'+String(left).padStart(2,'0');
+    if (left > 0 && Date.now()<session.pollAt) { await sleep(180); continue; }
+    try {
+      session.pollAt = Date.now()+2500;
+      const next = await call('poll',session.id,null,session.owner);
+      if (!active(session)) return;
+      if (next.state === 'running') return scheduleFrame(session,next);
+      if (next.state === 'cancelled') return close(session);
+      if (left === 0) {
+        note(session,'Rakip bulunamadı. Papi piste çıkıyor…');
+        session.seeking = false;
+        return start('papi',session.id,session);
+      }
+    } catch (error) {
+      if (!active(session)) return;
+      note(session,error.message);
+      if (session.deadline+17000<Date.now()) {
+        session.seeking = false;
+        const actions = panel(session,'Bağlantı kesildi','Yarış hakkın duruyor. Yeniden rakip arayabilirsin.');
+        button(actions,'Yeniden ara',() => start('search',null,session));
+        button(actions,'Kapat',() => close(session),'secondary');
+        return;
+      }
+      await sleep(1600);
+    }
+  }
+}
+
+async function start(op = 'search',id = null,session = null) {
+  if (!session) {
+    if (current || duel.busy()) return;
+    if (!token()) return duel.toast('Kelime Yarışı için öğrenci hesabına giriş yap.');
+    session = layer();
+  }
+  if (!active(session) || session.requesting) return;
+  const actions = panel(session,op === 'papi' ? 'Papi piste çıkıyor' : 'Rakip aranıyor','Bağlantı kuruluyor…');
+  if (op === 'search') {
+    const timer = session.el.querySelector('[data-timer]');
+    timer.hidden = false;
+    timer.textContent = '00:30';
+  }
+  button(actions,'Vazgeç',() => stop(session),'secondary');
+  session.requesting = true;
+  try {
+    const response = await call(op,id,null,session.owner);
+    if (!active(session)) {
+      if (response.state === 'seeking') void call('cancel',response.id,null,session.owner).catch(() => {});
+      return;
+    }
+    if (response.paywall) {
+      return paywall(session,response.mode,() => start(op === 'accept' ? 'search' : op,id,session));
+    }
+    if (response.papiAvailable) {
+      const options = panel(session,'Canlı Yarış kapalı',response.message);
+      button(options,'Papi ile Yarış',() => start('papi',null,session));
+      button(options,'Kapat',() => close(session),'secondary');
+      return;
+    }
+    if (!response.ok) throw Error(response.message || 'Yarış başlatılamadı.');
+    if (response.state === 'running') return scheduleFrame(session,response);
+    if (response.state !== 'seeking') throw Error('Yarış başlatılamadı.');
+    session.id = response.id;
+    session.seeking = true;
+    session.deadline = Date.now()+Math.max(0,Date.parse(response.deadline)-Date.parse(response.serverNow));
+    session.pollAt = Date.now()+2100;
+    note(session,'Davet açık. Rakip çıkmazsa otomatik olarak Papi ile yarışacaksın.');
+    void duel.send('race-seek',{id:response.id});
+    void poll(session);
+  } catch (error) {
+    if (!active(session)) return;
+    const options = panel(session,'Yarış hazır değil',error.message);
+    button(options,'Tekrar dene',() => start(op,id,session));
+    button(options,'Kapat',() => close(session),'secondary');
+  } finally { session.requesting = false; }
+}
+
+function dismissInvite() {
+  if (!invitation) return;
+  clearTimeout(invitation.timeout);
+  invitation.el.remove();
+  invitation = null;
+}
+async function receiveInvite(id) {
+  if (!isId(id) || current || invitation || document.hidden || duel.busy() ||
+      document.body.classList.contains('dm-play-session') || window.dmAndroidFullscreenBusy ||
+      [...document.querySelectorAll('[role="dialog"][aria-modal="true"]:not([hidden])')].some(el => el.getClientRects().length) || !token()) return;
+  const now = Date.now();
+  for (const [key,expiry] of seen) if (expiry<now) seen.delete(key);
+  if (seen.has(id)) return;
+  seen.set(id,now+35000);
+  const owner = token();
+  const r = await call('invite',id,null,owner).catch(() => null);
+  if (!r?.offer || token()!==owner || current || invitation || document.hidden || duel.busy()) return;
+  const el = document.createElement('aside');
+  el.className = 'dm-race-invite';
+  el.setAttribute('aria-label','Canlı yarış daveti');
+  const heading = document.createElement('p');
+  heading.textContent = r.offer.name+' seni Canlı Yarış’a davet ediyor!';
+  el.append(heading);
+  button(el,'Kabul et',() => { dismissInvite(); void start('accept',id); });
+  button(el,'Kapat',dismissInvite,'secondary');
+  document.body.append(el);
+  invitation = {id,el,timeout:setTimeout(dismissInvite,Math.max(1,r.offer.remainingMs))};
+}
+
+async function finish(session,lanes) {
+  if (session.finished) return;
+  session.finished = true;
+  session.lanes = lanes;
+  const stopAt = Date.now()+125000;
+  let submitted = false;
+  while (token() === session.owner && Date.now() < stopAt) {
+    const d = await call(submitted?'result':'finish',session.id,submitted?null:{lanes},session.owner).catch(() => null);
+    if (d?.ok) {
+      submitted = !!d.me?.played;
+      if (d.state === 'finished') {
+        session.result = d;
+        if (d.yo) {
+          window.dmApplyRewardState?.(d.yo,duel.who());
+          window.dmProgression?.refresh?.(true);
+          document.dispatchEvent(new Event('dm:state'));
+        }
+        if (active(session)) sendFrame(session,'result',{result:d});
+        else if (d.xp) duel.toast('Kelime Yarışı: +'+d.xp+' XP ve +'+d.gold+' altın!');
+        return;
+      }
+    } else if (d && !d.early) {
+      if (active(session)) sendFrame(session,'notice',{message:d.message || 'Sonuç doğrulanamadı.'});
+      return;
+    }
+    await sleep(1800);
+  }
+  if (active(session)) sendFrame(session,'notice',{message:'Sonuç doğrulanamadı. Bağlantını kontrol et.'});
+}
+
+window.addEventListener('message',event => {
+  const session = current;
+  if (!session?.frame || event.source !== session.frame.contentWindow || event.origin !== origin || !active(session)) return;
+  const d = event.data;
+  if (d?.type==='dm-race:ready') {
+    session.ready = true;
+    sendFrame(session,'start',{match:session.match});
+  } else if (d?.type==='dm-race:exit') stop(session);
+  else if (d?.type==='dm-race:unavailable') session.ready = true;
+  else if (d?.id !== session.id) return;
+  else if (d.type==='dm-race:finish' && Array.isArray(d.lanes)) void finish(session,d.lanes);
+  else if (d.type==='dm-race:progress' && session.match.mode==='live') {
+    void duel.send('race-progress',{id:d.id,side:session.match.side,correct:d.correct,distance:d.distance});
+  }
+});
+function receive(event,p) {
+  if (event==='race-seek') return void receiveInvite(p?.id);
+  const session = current;
+  if (event==='race-matched' && invitation?.id===p?.id) dismissInvite();
+  if (!session || p?.id!==session.id || !active(session)) return;
+  if (event==='race-matched' && session.seeking) session.pollAt = 0;
+  if (event==='race-progress' && session.match?.side!==p.side && session.match?.mode==='live' && !session.finished) {
+    sendFrame(session,'opponent',{id:p.id,correct:p.correct,distance:p.distance});
+  }
+}
+document.addEventListener('visibilitychange',() => { if (document.hidden) dismissInvite(); });
+document.addEventListener('dm:login',() => {
+  dismissInvite();
+  if (current && !active(current)) close(current);
+});
+window.dmWordRace = {start:() => start(),receive,busy:() => !!current};
+})();

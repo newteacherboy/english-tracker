@@ -202,6 +202,9 @@ window.dmDuelHomeAc=function(){
      <img class="dm-duel-hero-papi" src="friends-assets/duel-b-papi.webp" width="400" height="430" alt="">
     </div>
     <button type="button" class="dm-duel-quick" data-duel="live"><span>${duelArtIcon('bolt')} Canlı Düello</span></button>
+    <button type="button" class="dm-duel-quick dm-duel-race" data-duel="race">
+      <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M3 15l2.6-6a2 2 0 0 1 1.8-1.2h9.2a2 2 0 0 1 1.8 1.2l2.6 6v4h-3v-2H6v2H3zM4.5 13h15m-13 2h1.5m8 0h1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Canlı Yarış</span>
+    </button>
    </div>
    <div class="dm-duel-options">
     <button type="button" data-duel="friend"><span class="dm-duel-option-icon" aria-hidden="true">${duelArtIcon('people')}</span><span class="dm-duel-option-copy"><b>Arkadaşına<br>Meydan Oku</b><small>Davet gönder</small></span></button>
@@ -221,6 +224,7 @@ window.dmDuelHomeAc=function(){
     playDuelEntry();
     window.dmLiveDuel?.startLive?.();
    }
+   if(action==='race')window.dmWordRace?.start?.();
    if(action==='papi')window.dmLiveDuel?.startPapi?.();
    if(action==='friend')window.dmFriends?.chooseDuelFriend?.(e.target.closest('button'));
    if(action==='history')window.dmNotificationCenter?.openDuelHistory?.(e.target.closest('button'));
