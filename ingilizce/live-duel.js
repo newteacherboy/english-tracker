@@ -13,7 +13,6 @@ const SEARCH_MS = 15000;
 const OFFER_MS = 30000;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
-const PAPI_INVITE = base + 'friends-assets/papi-invite.webp';
 const MATCHMAKING_ART = base + 'friends-assets/duel-matchmaking.webp';
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token = () => { try { return localStorage.getItem('ing_token') || ''; } catch { return ''; } };
@@ -334,8 +333,7 @@ function showBanner(p, playSound = true) {
   el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
   el.setAttribute('role','region');
   el.setAttribute('aria-label','Canlı düello daveti');
-  el.innerHTML = `<img class="dm-invite-art" src="${PAPI_INVITE}" alt="">
-    <div class="ld-invite-copy" role="status"><b>Canlı düello daveti</b><span>${esc(p.name)} seni düelloya çağırıyor.</span></div>
+  el.innerHTML = `<div class="ld-invite-copy" role="status"><b>Canlı düello daveti</b><span>${esc(p.name)} seni düelloya çağırıyor.</span></div>
     <svg class="dm-invite-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h8l-1-3V9a3 3 0 0 0-6 0v5l-1 3zm3 3h2M5 8a7 7 0 0 0 0 5m14-5a7 7 0 0 1 0 5"/></svg>
     <div class="ld-invite-actions"><button type="button" class="ld-invite-yes">Katıl</button><button type="button" class="ld-invite-no">Geç</button></div>
     <div class="ld-invite-bar" aria-hidden="true"><i></i></div>`;

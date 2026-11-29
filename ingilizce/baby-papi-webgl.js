@@ -4,7 +4,7 @@
 if(window.DMBabyPapi3D)return;
 const VERT='attribute vec3 p;attribute vec3 n;uniform mat4 m;uniform vec3 tint;varying vec3 shade;void main(){vec3 normal=normalize(mat3(m)*n);float l=.58+.42*max(dot(normal,normalize(vec3(-.4,.7,1.))),0.);shade=tint*l;gl_Position=m*vec4(p,1.);}';
 /* Simple per-object orthographic transform in vertex shader; no network access. */
-const VS='attribute vec3 p;attribute vec3 n;uniform vec3 pos;uniform vec3 rad;uniform float yaw;uniform float roll;uniform float pitch;uniform float aspect;uniform vec3 tint;varying vec3 v;void main(){vec3 q=p*rad;float a=cos(yaw),b=sin(yaw);q=vec3(a*q.x+b*q.y,-b*q.x+a*q.y,q.z);float c=cos(roll),d=sin(roll);q=vec3(c*q.x-d*q.z,q.y,d*q.x+c*q.z);float e=cos(pitch),f=sin(pitch);q=vec3(q.x,e*q.y-f*q.z,f*q.y+e*q.z);q+=pos;float depth=1.+q.y*.12;gl_Position=vec4(q.x/(1.62*aspect*depth),q.z/(1.85*depth)-.13,0.,1.);vec3 normal=normalize(n);v=tint*(.67+.33*max(dot(normal,normalize(vec3(-.4,-.6,.9))),0.));}';
+const VS='attribute vec3 p;attribute vec3 n;uniform vec3 pos;uniform vec3 rad;uniform float yaw;uniform float roll;uniform float pitch;uniform float aspect;uniform float useDepth;uniform vec3 tint;varying vec3 v;void main(){vec3 q=p*rad;float a=cos(yaw),b=sin(yaw);q=vec3(a*q.x+b*q.y,-b*q.x+a*q.y,q.z);float c=cos(roll),d=sin(roll);q=vec3(c*q.x-d*q.z,q.y,d*q.x+c*q.z);float e=cos(pitch),f=sin(pitch);q=vec3(q.x,e*q.y-f*q.z,f*q.y+e*q.z);q+=pos;float depth=1.+q.y*.12;gl_Position=vec4(q.x/(1.62*aspect*depth),q.z/(1.85*depth)-.13,q.y*.5*useDepth,1.);vec3 normal=normalize(n);v=tint*(.67+.33*max(dot(normal,normalize(vec3(-.4,-.6,.9))),0.));}';
 const FS='precision mediump float;varying vec3 v;void main(){gl_FragColor=vec4(v,1.);}';
 const parts=[];
 function add(id,p,r,c,kind,side){parts.push({id,p,r,c:c.map(v=>v/255),kind:kind||'body',side:side||0});}
@@ -36,7 +36,7 @@ function mount(canvas){
  let gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:false});
  if(!gl)return null;
  let program=gl.createProgram();gl.attachShader(program,compile(gl,gl.VERTEX_SHADER,VS));gl.attachShader(program,compile(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;gl.useProgram(program);
- const loc={};for(const name of ['pos','rad','yaw','roll','pitch','aspect','tint'])loc[name]=gl.getUniformLocation(program,name);
+ const loc={};for(const name of ['pos','rad','yaw','roll','pitch','aspect','useDepth','tint'])loc[name]=gl.getUniformLocation(program,name);
  const P=gl.getAttribLocation(program,'p'),N=gl.getAttribLocation(program,'n');
  let verts=[],norms=[],indices=[],rows=12,cols=16;
  for(let y=0;y<=rows;y++){let a=Math.PI*y/rows;for(let x=0;x<=cols;x++){let b=2*Math.PI*x/cols;let v=[Math.sin(a)*Math.cos(b),Math.sin(a)*Math.sin(b),Math.cos(a)];verts.push(...v);norms.push(...v);}}
@@ -54,6 +54,18 @@ function mount(canvas){
   gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.vertexAttribPointer(N,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.uniform1f(loc.aspect,Math.max(.7,w/h));
   const t=time;
+  const notice=mood.startsWith('notice-');
+  if(notice){gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);}
+  else{gl.disable(gl.DEPTH_TEST);gl.disable(gl.CULL_FACE);}
+  gl.uniform1f(loc.useDepth,Number(notice));
+  const blink=notice ? Math.min(1,8*Math.abs((t+.7)%3.5-2.5)) : 1;
+  const curious=mood==='notice-curious';
+  const concerned=mood==='notice-concerned';
+  const celebratory=mood==='notice-celebrate'||mood==='notice-excited';
+  const excited=mood==='notice-excited';
+  const bounce=Math.abs(Math.sin(t*(excited?5:3.2)));
+  const bow=(1-Math.cos(t*2.4))*.5;
+  const tilt=curious?.17*(1-Math.cos(t*2.3))*.5:concerned?-.09*bow:.04*Math.sin(t*2);
   for(const part of parts){
    let [x,y,z]=part.p;let yaw=0,roll=0,pitch=0;
    if(mood==='walk'){if(part.kind==='foot')z+=Math.max(0,Math.sin(t*11*part.side))*.18;else z+=Math.abs(Math.sin(t*11))*.042;if(part.kind==='tail')roll=.12*Math.sin(t*11);if(part.kind==='wing')roll=part.side*.09*Math.sin(t*11);}
@@ -62,7 +74,32 @@ function mount(canvas){
    if(mood==='comfort'){if(part.kind==='head'||part.kind==='eye'||part.kind==='beak')roll=.05*Math.sin(t*3);if(part.kind==='wing')roll=part.side*.11*Math.sin(t*3);}
    if(mood==='talk'&&part.kind==='beak'&&part.id!=='beak')z-=.06*(.5+.5*Math.sin(t*14));
    if(mood==='idle'&&part.kind!=='foot')z+=.02*Math.sin(t*2.5);
-   gl.uniform3f(loc.pos,x,y,z);gl.uniform3f(loc.rad,part.r[0],part.r[1],part.r[2]);gl.uniform3f(loc.tint,part.c[0],part.c[1],part.c[2]);gl.uniform1f(loc.yaw,yaw);gl.uniform1f(loc.roll,roll);gl.uniform1f(loc.pitch,pitch);
+   let height=part.r[2];
+   if(notice){
+    if(part.kind!=='foot')z+=celebratory?bounce*(excited?.15:.11):.018*Math.sin(t*2.5);
+    if(['head','eye','beak','crest'].includes(part.kind)){
+     x+=(z-.49)*tilt;
+     z-=part.p[0]*tilt+(concerned?.10*bow:0);
+     roll=-tilt;
+    }
+    if(part.kind==='eye'){
+     const openness=(concerned?.8:celebratory?.86:1)*Math.max(.055,blink);
+     z+=((concerned?.57:.61)-part.p[2])*(1-openness);
+     height*=openness;
+    }
+    if(part.kind==='wing'&&(celebratory||mood==='notice-greet')&&(!excited||part.side===-1)){
+     const wave=celebratory?bounce:(1-Math.cos(t*2.4))*.32;
+     x+=part.side*.10*wave;
+     z+=.12*wave;
+     roll=part.side*.48*wave;
+    }
+    if(part.kind==='beak'&&part.id!=='beak'){
+     const opening=celebratory?bounce:curious?bow*.5:0;
+     z-=opening*.065;
+     if(part.id==='mouth')height+=opening*.045;
+    }
+   }
+   gl.uniform3f(loc.pos,x,y,z);gl.uniform3f(loc.rad,part.r[0],part.r[1],height);gl.uniform3f(loc.tint,part.c[0],part.c[1],part.c[2]);gl.uniform1f(loc.yaw,yaw);gl.uniform1f(loc.roll,roll);gl.uniform1f(loc.pitch,pitch);
    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
   }
   raf=requestAnimationFrame(draw);

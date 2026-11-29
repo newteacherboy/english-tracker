@@ -4,7 +4,6 @@
 if (window.dmWordRace) return;
 const origin = location.origin;
 const searchArt = new URL('kelime-yarisi/assets/matchmaking-race.webp',document.currentScript.src).href;
-const raceArt = new URL('kelime-yarisi/starting-grid.svg',document.currentScript.src).href;
 const gameURL = new URL('kelime-yarisi/index.html?v=20261129-team-race-art',document.currentScript.src).href;
 const SEARCH_SECONDS = 15;
 const INVITE_SECONDS = 30;
@@ -321,8 +320,7 @@ function showOffer(offer, playSound = true) {
   el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
   el.setAttribute('role','region');
   el.setAttribute('aria-label','Canlı yarış daveti');
-  el.innerHTML = '<img class="dm-invite-art" alt=""><div class="ld-invite-copy" role="status"><b>Canlı yarış daveti</b><span></span></div><svg class="dm-invite-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h8l-1-3V9a3 3 0 0 0-6 0v5l-1 3zm3 3h2M5 8a7 7 0 0 0 0 5m14-5a7 7 0 0 1 0 5"/></svg><div class="ld-invite-actions"></div><div class="ld-invite-bar" aria-hidden="true"><i></i></div>';
-  el.querySelector('img').src = raceArt;
+  el.innerHTML = '<div class="ld-invite-copy" role="status"><b>Canlı yarış daveti</b><span></span></div><svg class="dm-invite-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h8l-1-3V9a3 3 0 0 0-6 0v5l-1 3zm3 3h2M5 8a7 7 0 0 0 0 5m14-5a7 7 0 0 1 0 5"/></svg><div class="ld-invite-actions"></div><div class="ld-invite-bar" aria-hidden="true"><i></i></div>';
   el.querySelector('.ld-invite-copy span').textContent = (offer.name || 'Bir oyuncu')+' seni yarışa çağırıyor.';
   const actions = el.querySelector('.ld-invite-actions');
   button(actions,'Katıl',() => { dismissInvite(); void start('accept',id); },'ld-invite-yes');
