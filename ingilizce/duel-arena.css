@@ -808,7 +808,7 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   max-width:420px;
   margin:0 auto;
   display:grid;
-  grid-template-columns:48px minmax(0,1fr) 18px;
+  grid-template-columns:minmax(0,1fr) 18px;
   gap:3px 9px;
   align-items:center;
   padding:8px 10px 7px;
@@ -832,15 +832,6 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 }
 .dm-invite-ios { --invite-native-top:62px; }
 @media (orientation:landscape) { .dm-invite-ios { --invite-native-top:0px; } }
-.dm-compact-invite .dm-invite-art {
-  display:block;
-  width:48px;
-  height:48px;
-  grid-row:1 / 3;
-  object-fit:cover;
-  border-radius:10px;
-  background:#213347;
-}
 .dm-compact-invite .ld-invite-copy { display:grid; min-width:0; }
 .dm-compact-invite .ld-invite-copy b { font-size:14px; line-height:1.2; }
 .dm-compact-invite .ld-invite-copy span {
@@ -852,7 +843,7 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 }
 .dm-race-invite .ld-invite-copy span { color:#c2cce3; }
 .dm-compact-invite .dm-invite-bell { width:18px; height:18px; color:var(--invite-accent); }
-.dm-compact-invite .ld-invite-actions { grid-column:2 / 4; display:flex; gap:6px; }
+.dm-compact-invite .ld-invite-actions { grid-column:1 / -1; display:flex; gap:6px; }
 .dm-compact-invite .ld-invite-actions button {
   flex:0 1 auto!important;
   min-width:65px;
