@@ -9,7 +9,7 @@ if (window.dmLiveDuel) return;
 const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 const LOBBY = 'dm-duel-lobby';
-const SEARCH_MS = 15000;
+const SEARCH_MS = 15000, INVITE_MS = 30000;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
 const PAPI_INVITE = base + 'friends-assets/papi-invite.webp';
@@ -253,6 +253,14 @@ function ensureLobby() {
        // [18 Kas 2026] Kabul eden oyuncu reklam izliyor / vazgeçti — yalnız o düellonun sahibi dinler.
        .on('broadcast', {event: 'hold'}, ({payload}) => { try { holdListener?.(payload); if(waitSignal?.id===payload?.id)waitSignal.pulse(payload); } catch {} })
        .on('broadcast', {event: 'matched'}, ({payload}) => { if(waitSignal?.id===payload?.id)waitSignal.pulse({matched:true}); })
+       .on('broadcast', {event: 'result-ready'}, ({payload}) => {
+         const pending = pendingResults.get(payload?.id);
+         if (pending && !pending.result && Date.now() - pending.lastHint >= 1000) {
+           pending.lastHint = Date.now();
+           pending.nextCheck = 0;
+           void checkPendingResults();
+         }
+       })
        // [18 Kas 2026] Yönetici "Çevrimiçi" yoklaması: önde açıksa bir kez cevap ver (yoklama sunucuda doğrulanır).
        .on('broadcast', {event: 'who'}, ({payload}) => answerRoll(payload))
        .subscribe(s => {
@@ -304,8 +312,10 @@ async function onSeek(p) {
   await checkInbox();
 }
 function showBanner(p) {
-  const until = Math.min(Date.now() + 13000, p.deadline || ((Number(p.at) || Date.now()) + 14000));
-  if (until <= Date.now() || seenOffers.has(p.id)) return;
+  const duration = p.to ? INVITE_MS : SEARCH_MS;
+  const now = Date.now();
+  const until = Math.min(now + duration, p.deadline || ((Number(p.at) || now) + duration));
+  if (until <= now || seenOffers.has(p.id)) return;
   for (const [id, expiry] of seenOffers) if (expiry < Date.now()) seenOffers.delete(id);
   seenOffers.set(p.id, Date.now()+60000);
   const el = document.createElement('aside');
@@ -313,7 +323,7 @@ function showBanner(p) {
   el.innerHTML = `<div class="ld-invite-top"><span class="ld-avatar ld-av-guest">${esc(p.name.slice(0,1).toLocaleUpperCase('tr-TR'))}<img src="${PAPI_INVITE}" alt=""></span>
     <span class="ld-invite-copy"><small>${p.to ? 'DÜELLO DAVETİ' : 'CANLI DÜELLO'}</small><b>${esc(p.name)} ${p.to ? 'seni düelloya davet ediyor!' : 'seninle kapışmak istiyor!'}</b><span>Sv. ${esc(p.level || 1)} · 10 soruluk savaş</span></span></div>
     <div class="ld-invite-bar"><i></i></div>
-    <div class="ld-invite-actions"><button type="button" class="ld-invite-no">Şimdi değil</button><button type="button" class="ld-invite-yes">Kabul et · <span data-left>13</span> sn</button></div>`;
+    <div class="ld-invite-actions"><button type="button" class="ld-invite-no">Şimdi değil</button><button type="button" class="ld-invite-yes">Kabul et · <span data-left>${Math.ceil((until - now) / 1000)}</span> sn</button></div>`;
   document.body.append(el);
   requestAnimationFrame(() => el.classList.add('ld-in'));
   sfx('kombo');
@@ -321,7 +331,7 @@ function showBanner(p) {
   const tick = setInterval(() => {
     const ms = until - Date.now();
     if (ms <= 0 || busyScreen()) { hideBanner(); return; }
-    left.textContent = Math.ceil(ms / 1000); bar.style.width = (ms / 130) + '%';
+    left.textContent = Math.ceil(ms / 1000); bar.style.width = (100 * ms / (until - now)) + '%';
   }, 250);
   banner = {id: p.id, el, tick};
   el.querySelector('.ld-invite-no').onclick = hideBanner;
@@ -384,7 +394,7 @@ function hostHoldView(el, count, getClock, setClock) {
 }
 // Sunucuyu planlı aralıklarla sorar; rakip reklam izliyorsa 4 sn'de bir (en fazla ~45 sn) sormaya devam eder.
 async function waitMatch(id, owner, schedule, isStop, onHold) {
-  const t0=Date.now(),hardEnd=t0+SEARCH_MS+20000+(HOLD_WAIT_S+VERIFY_GRACE_S)*1000+12000;
+  const t0=Date.now(),hardEnd=t0+schedule[schedule.length-1]+20000+(HOLD_WAIT_S+VERIFY_GRACE_S)*1000+12000;
   let i=0,holding=false,pending=false,wake=null,lastPoll=0;
   const signal={id,pulse(h){if(h&&!h.end&&!h.matched)holding=true;pending=true;wake?.();}};
   waitSignal=signal;
@@ -478,7 +488,7 @@ async function startLive(options) {
 }
 
 /* ---------- Profil kartı: belirli bir oyuncuya canlı düello daveti [18 Kas 2026] ----------
-   Davet yalnız o oyuncuya gider. 15 sn içinde kabul edilmezse oyuncu isterse Papi ile oynar. */
+   Davet yalnız o oyuncuya gider. 30 sn içinde kabul edilmezse oyuncu isterse Papi ile oynar. */
 async function invite(target, options) {
   target = String(target || '').trim();
   if (inDuel || !target) return;
@@ -491,8 +501,8 @@ async function invite(target, options) {
     <div class="ld-radar" aria-hidden="true"><span></span><span></span><span></span><img src="${PAPI}" alt=""></div>
     <h2 data-title>${esc(target)} bekleniyor…</h2>
     <p class="ld-search-sub" data-sub>${esc(target)} adlı oyuncuya davet gönderiliyor…</p>
-    <div class="ld-count" aria-live="off">0:15</div>
-    <ul class="ld-steps"><li class="ld-done">10 soruluk canlı kelime savaşı</li><li>15 sn içinde yanıt gelmezse istersen Papi ile oynarsın</li></ul>
+    <div class="ld-count" aria-live="off">0:${INVITE_MS / 1000}</div>
+    <ul class="ld-steps"><li class="ld-done">10 soruluk canlı kelime savaşı</li><li>${INVITE_MS / 1000} sn içinde yanıt gelmezse istersen Papi ile oynarsın</li></ul>
     <div class="ld-invite-choices" data-choices hidden>
       <button type="button" class="ld-primary" data-papi>Papi ile Oyna</button>
     </div>
@@ -557,9 +567,9 @@ async function invite(target, options) {
       }
     };
     void announce();
-    for (const delay of [5000]) setTimeout(() => { if (!stop && !expired && searching && el.isConnected) void announce(); }, delay);
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((SEARCH_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
-    const p = await waitMatch(d.id, owner, [4000, 8000, 12000, SEARCH_MS + 600, SEARCH_MS + 3000], () => stop, onHold);
+    for (const delay of [5000, 15000, 24000]) setTimeout(() => { if (!stop && !expired && searching && el.isConnected) void announce(); }, delay);
+    clock = setInterval(() => { const s = Math.max(0, Math.ceil((INVITE_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
+    const p = await waitMatch(d.id, owner, [4000, 8000, 12000, 18000, 24000, INVITE_MS + 600, INVITE_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;
     if (p?.ok && p.status === 'matched') {
@@ -730,31 +740,91 @@ function battle(d, opp) {
   }
   $('[data-quit]').onclick = askQuit;
   async function finish() {
-    quit = true; clearInterval(timer); papiTimers.forEach(clearTimeout);
+    if (quit) return;
+    quit = true; clearInterval(timer); clearTimeout(flag.t); papiTimers.forEach(clearTimeout);
     for (let i = 0; i < qs.length; i++) if (!answers[i]) answers[i] = {c: -1, ms: qs[i].lim * 1000};
-    const wait = openLayer('ld-wait', `<img src="${PAPI}" alt="" class="ld-wait-papi"><h2>Sonuçlar hesaplanıyor…</h2><p data-w>${d.vsPapi ? '' : esc(opp) + ' bitirmeyi bekliyoruz.'}</p>`, () => {});
-    let r = null;
-    try {
-      for (let i = 0; i < 4 && !r; i++) { r = await rpc('dm_duel_finish', {p_duel: d.id, p_answers: answers}, owner).catch(() => null); if (!r) await sleep(1500); }
-      if (!r?.ok) throw Error(r?.message || 'Sonuç kaydedilemedi.');
-      const until = Date.now() + 20000;
-      while (r.status !== 'finished' && Date.now() < until) {
-        await sleep(4000);
-        if (!wait.isConnected) break;
-        r = await rpc('dm_duel_result', {p_duel: d.id}, owner).catch(() => r);
-      }
-    } catch (e) { toast(e.message); }
+    const wait = openLayer('ld-wait', `<img src="${PAPI}" alt="" class="ld-wait-papi"><h2>Cevapların kaydediliyor…</h2>`, () => {});
     try { if (oppChannel) window.supabaseClient?.removeChannel(oppChannel); } catch {}
-    if (!r || r.status !== 'finished') { inDuel = false; closeLayer(); return toast('Sonuç birazdan Düellolarım bölümüne yansır.'); }
-    if (r.yo) { window.dmApplyRewardState?.(r.yo, me); window.dmProgression?.refresh?.(true); document.dispatchEvent(new Event('dm:state')); }
-    rights = null;
-    result(d, opp, r);
+    let r = null;
+    for (let i = 0; i < 4 && !r && token() === owner && layer === wait; i++) {
+      r = await rpc('dm_duel_finish', {p_duel: d.id, p_answers: answers}, owner).catch(() => null);
+      if (!r && i < 3) await sleep(1500);
+    }
+    if (layer !== wait) return;
+    if (token() !== owner || !r?.ok) {
+      inDuel = false;
+      closeLayer();
+      if (token() === owner) toast(r?.message || 'Düello sonucu kaydedilemedi.');
+      return;
+    }
+    if (r.status === 'finished') {
+      if (!d.vsPapi) void lobbySend('result-ready', {id: d.id});
+      applyResultState(r, me);
+      return result(d, opp, r);
+    }
+    pendingResults.set(d.id, {
+      owner, duel: d, opponent: opp, lastHint: 0, nextCheck: 0, expiresAt: Date.now() + 300000
+    });
+    inDuel = false;
+    closeLayer();
+    toast('Cevapların kaydedildi. Rakibin bitirdiğinde sonuç ekranı açılacak.');
+    void checkPendingResults();
   }
   paintHp(); show();
 }
 
 /* ---------- Sonuç ---------- */
+const pendingResults = new Map();
+
+function applyResultState(r, name) {
+  if (r.yo) {
+    window.dmApplyRewardState?.(r.yo, name);
+    window.dmProgression?.refresh?.(true);
+    document.dispatchEvent(new Event('dm:state'));
+  }
+  rights = null;
+}
+
+function showPendingResult() {
+  if (busyScreen()) return;
+  for (const [id, pending] of pendingResults) {
+    if (pending.owner !== token() || !pending.result) continue;
+    pendingResults.delete(id);
+    hideBanner();
+    result(pending.duel, pending.opponent, pending.result);
+    return;
+  }
+}
+
+async function checkPendingResults() {
+  const owner = token();
+  for (const [id, pending] of pendingResults) {
+    if (pending.owner !== owner) {
+      pendingResults.delete(id);
+      continue;
+    }
+    const now = Date.now();
+    if (document.hidden || pending.result || pending.checking || now < pending.nextCheck) continue;
+    pending.checking = true;
+    pending.nextCheck = now + 5000;
+    // Realtime only prompts a check. The authenticated RPC provides the result and rewards.
+    const r = await rpc('dm_duel_result', {p_duel: id}, owner, 4500).catch(() => null);
+    pending.checking = false;
+    if (pendingResults.get(id) !== pending || token() !== owner) continue;
+    if (r?.ok && r.status === 'finished') {
+      pending.result = r;
+      applyResultState(r, who());
+    } else if (r?.status === 'cancelled' || Date.now() >= pending.expiresAt) {
+      pendingResults.delete(id);
+    } else if (pending.nextCheck === 0) {
+      void checkPendingResults();
+    }
+  }
+  showPendingResult();
+}
+
 function result(d, opp, r) {
+  inDuel = true;
   let enrolled = false;
   const win = r.outcome === 'win', draw = r.outcome === 'draw';
   const me = r.me || {}, them = r.them || {};
@@ -790,14 +860,31 @@ function result(d, opp, r) {
 
 /* ---------- Başlatma ---------- */
 function boot() {
+  void checkPendingResults();
   if (token()) { ensureLobby(); void checkInbox(); }
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { dropLobby(); hideBanner(); } else boot(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { dropLobby(); hideBanner(); } else {
+  for (const pending of pendingResults.values()) pending.nextCheck = 0;
+  boot();
+} });
 document.addEventListener('dm:login', () => { rights = null; dropLobby(); setTimeout(boot, 1500); });
 setInterval(() => { if (lobbyOwner && lobbyOwner !== token()) { dropLobby(); rights = null; } boot(); }, 3000);
 setTimeout(boot, 4000);
 
-async function openResult(id){if(inDuel)return;try{const r=await rpc('dm_duel_result',{p_duel:id});if(!r.ok||r.status!=='finished')return toast(r.message||'Sonuç henüz hazır değil.');result(r,r.opponent||'Rakibin',r);}catch(e){toast(e.message);}}
+async function openResult(id) {
+  if (inDuel) return;
+  const pending = pendingResults.get(id);
+  if (pending?.owner === token()) {
+    pending.nextCheck = 0;
+    return checkPendingResults();
+  }
+  try {
+    const r = await rpc('dm_duel_result', {p_duel: id});
+    if (busyScreen()) return;
+    if (!r.ok || r.status !== 'finished') return toast(r.message || 'Sonuç henüz hazır değil.');
+    result(r, r.opponent || 'Rakibin', r);
+  } catch (e) { toast(e.message); }
+}
 async function openInvite(id,opponent){if(inDuel)return;try{const r=await rpc('dm_duel_inbox');if(r?.ok&&r.offer?.id===id&&r.offer.leftMs>500){seenOffers.delete(id);hideBanner();showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs});}else toast('Bu davetin süresi dolmuş. İstersen yeniden düello daveti gönderebilirsin.');}catch(e){toast(e.message);}}
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
 Object.assign(window.dmLiveDuel,{openResult,openInvite});
