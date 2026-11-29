@@ -27,7 +27,7 @@ export function createTestAds(admob, win, events, options = {}) {
     ensureInitialized,
     get busy() { return busy; },
     async show(kind = 'energy') {
-      if (!['energy', 'gold'].includes(kind)) throw new Error('Geçersiz reklam ödülü.');
+      if (!['energy', 'gold', 'shield'].includes(kind)) throw new Error('Geçersiz reklam ödülü.');
       if (teacherMode(win)) throw new Error('Öğretmen modunda reklam gösterilmez.');
       if (busy || win.dmAndroidFullscreenBusy) throw new Error('Reklam zaten hazırlanıyor.');
       if (win.dmAndroidPlacements?.rewardAllowed(kind) === false) throw new Error('Bugünkü reklam hakkın tamamlandı.');
@@ -44,7 +44,7 @@ export function createTestAds(admob, win, events, options = {}) {
         listeners.push(await admob.addListener(events.Dismissed, () => finish.resolve()));
         listeners.push(await admob.addListener(events.FailedToShow, () => finish.reject(new Error('Reklam gösterilemedi.'))));
         if(production)intent=await rewardClient.create(kind);
-        await admob.prepareRewardVideoAd({ adId: production ? options.units[kind] : (options.testUnits?.reward || 'ca-app-pub-3940256099942544/5224354917'), isTesting: !production, npa:true, ...(intent ? {ssv:{customData:intent.id}} : {}) });
+        await admob.prepareRewardVideoAd({ adId: production ? options.units[kind === 'shield' ? 'energy' : kind] : (options.testUnits?.reward || 'ca-app-pub-3940256099942544/5224354917'), isTesting: !production, npa:true, ...(intent ? {ssv:{customData:intent.id}} : {}) });
         if (teacherMode(win)) throw new Error('Öğretmen modunda reklam gösterilmez.');
         timer = setTimeout(() => finish.reject(new Error('Reklam yanıt vermedi. Yeniden deneyebilirsin.')), 180000);
         await Promise.race([admob.showRewardVideoAd(), closed]);

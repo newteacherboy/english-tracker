@@ -10,22 +10,27 @@ function db({role='student',expires=Date.now()+60000,teacherAccess=null,username
  return {calls,reads,from:row,rpc:async(name,args)=>{calls.push([name,args]);return {data:rpcData,error:null};}};
 }
 const req=(body,token='tok')=>new Request('https://x.test/papi-rewards',{method:'POST',headers:{'x-diji-token':token,'content-type':'application/json'},body:JSON.stringify(body)});
-test('feather action calls only its server function with the session student',async()=>{
+test('daily gift and shield actions use the session student, while feathers are retired',async()=>{
  const d=db(),h=papiRewardsHandler(d);
- assert.equal((await h(req({action:'tuy',actor:'someone-else'}))).status,200);
- assert.deepEqual(d.calls,[['dm_papi_feather',{actor:'s1'}]]);
+ const retired=await h(req({action:'tuy'}));
+ assert.equal((await retired.json()).retired,true);
+ assert.deepEqual(d.calls,[]);
+ for(const action of ['daily_status','daily_claim','shield_use']){
+  assert.equal((await h(req({action,actor:'someone-else'}))).status,200);
+  assert.deepEqual(d.calls.at(-1),['dm_daily_energy_shield',{actor:'s1',action}]);
+ }
 });
 test('removed egg actions are refused without touching the database',async()=>{
- assert.deepEqual([...ACTIONS],['tuy']);
+ assert.deepEqual([...ACTIONS],['tuy','daily_status','daily_claim','shield_use']);
  const d=db(),h=papiRewardsHandler(d);
  for(const action of ['yumurta','yumurta_cat'])assert.equal((await h(req({action}))).status,400);
  assert.equal(d.calls.length,0);assert.equal(d.reads.length,0);
 });
 test('unknown actions, missing or expired tokens, teacher portal sessions and demo accounts are refused',async()=>{
  assert.equal((await papiRewardsHandler(db())(req({action:'gold'}))).status,400);
- assert.equal((await papiRewardsHandler(db())(req({action:'tuy'},''))).status,401);
- assert.equal((await papiRewardsHandler(db({expires:Date.now()-1}))(req({action:'tuy'}))).status,401);
- assert.equal((await papiRewardsHandler(db({teacherAccess:'g1'}))(req({action:'tuy'}))).status,401);
- assert.equal((await papiRewardsHandler(db({role:'teacher'}))(req({action:'tuy'}))).status,401);
- const demo=db({username:'dijimedu_demo'});assert.equal((await papiRewardsHandler(demo)(req({action:'tuy'}))).status,403);assert.equal(demo.calls.length,0);
+ assert.equal((await papiRewardsHandler(db())(req({action:'daily_status'},''))).status,401);
+ assert.equal((await papiRewardsHandler(db({expires:Date.now()-1}))(req({action:'daily_status'}))).status,401);
+ assert.equal((await papiRewardsHandler(db({teacherAccess:'g1'}))(req({action:'daily_status'}))).status,401);
+ assert.equal((await papiRewardsHandler(db({role:'teacher'}))(req({action:'daily_status'}))).status,401);
+ const demo=db({username:'dijimedu_demo'});assert.equal((await papiRewardsHandler(demo)(req({action:'daily_status'}))).status,403);assert.equal(demo.calls.length,0);
 });

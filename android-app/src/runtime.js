@@ -108,6 +108,7 @@ if (!(Capacitor.isNativePlatform() && (platform === 'android' || (ios && Capacit
       return { ok: true, message: '+' + result.added + ' ' + noun + ' hesabına eklendi!' };
     }
     window.dmAndroidWatchReward = watchReward;
+    window.dmWatchShieldAd = () => ads.show('shield');
     function rewardButton(kind, compact) {
       const button = document.createElement('button');
       button.type = 'button'; button.dataset.dmTestAd = kind;
