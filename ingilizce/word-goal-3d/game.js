@@ -37,6 +37,7 @@ function saveTeam(runId){
  try{localStorage.setItem(teamStorage,JSON.stringify({runId,team:selectedTeam.id}));}catch{}
 }
 const W=8.1,H=3.6,GZ=-8.8,BZ=4.2,STARTZ=7.2;
+let exitXp=0,exiting=false;
 let runXp=0,remaining=0,limit=2,premium=false,serverSession=null,requestBusy=false,statusBusy=false,adAvailable=false,adBusy=false,adMessage='';
 let sound=true,audio,renderer,scene,camera,papi,keeper,ball,net,goalLights,targets=[],words=[],question=null,shot=null,mode='menu',running=false,level=1,goals=0,progressGoals=0,used=0,best=0,session=null,loaded=false;
 let positions=[[-1.8,2.1],[1.9,1.2]],crowdMeshes=[],flags=[],crowdMood=0,crowdUntil=0;
@@ -58,12 +59,13 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 $('ad-play').onclick=()=>{if(!adBusy&&adAvailable){adBusy=true;adMessage='Reklam hakkı kontrol ediliyor…';offerVisibility();tellParent('ad')}};
 $('plan-info').onclick=()=>tellParent('plans');
 function requestExit(){
- if(!running&&!requestBusy)return tellParent('close');
+ if(exiting)return;if(!running&&!requestBusy)return tellParent('close');
  const message=(premium?'':'Başlatılan oyun hakkı kullanılmıştır. ')+'Kayıtlı turundan daha sonra devam edebilirsin; onaylanan XP korunur.';
- const exit=()=>tellParent('close');
+ const exit=async()=>{if(exiting)return;exiting=true;while(requestBusy)await new Promise(resolve=>setTimeout(resolve,50));if(shot?.result?.yo)tellParent('reward-state',{yo:shot.result.yo});tellParent('close',{xp:exitXp});};
  try{if(parent!==window&&typeof parent.dmConfirmGameExit==='function')return parent.dmConfirmGameExit({message,onExit:exit});}catch{}
  if(window.confirm(message))exit();
 }
+window.dmGoalExitRequest=requestExit;
 $('exit-game').onclick=requestExit;$('back-games').onclick=requestExit;
 function showQuestion(q){q=normalizeQuestion(q);question=q;positions=q.positions;$('word').textContent=q.en;$('hint').textContent='Kaledeki doğru anlamı seç';$('caption').textContent='5 gol = 1 seviye • Bir yanlışta tur biter';$('feedback').className='';$('targets').hidden=false;$('targets').replaceChildren();targets=q.options.map((value,i)=>{const b=document.createElement('button');b.className='target';b.type='button';b.setAttribute('aria-label',(i+1)+'. '+value);const text=document.createElement('span');text.className='target-label';text.textContent=value;const rim=document.createElement('i');rim.className='crest-rim';rim.setAttribute('aria-hidden','true');const letter=document.createElement('span');letter.className='crest-letter';letter.textContent=i===0?'A':'B';letter.setAttribute('aria-hidden','true');const ballIcon=document.createElement('span');ballIcon.className='crest-ball';ballIcon.textContent='⚽';ballIcon.setAttribute('aria-hidden','true');b.dataset.word=value;b.append(rim,letter,text,ballIcon);b.addEventListener('click',()=>shoot(i));$('targets').append(b);return b});updateProjection();update();mode='ready';resetPose();speak();}
 async function start(){
@@ -80,7 +82,7 @@ async function start(){
   apply(await request('start'));
   if(!session?.question)throw Error('Tur hazırlanamadı.');
   saveTeam(session.runId);
-  running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle');
+  exitXp=0;running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle');
  }catch(e){
   $('desc').textContent=e.message||'Tekrar dene.';$('start').textContent='TEKRAR DENE';$('start').hidden=false;$('start').disabled=false;
  }finally{requestBusy=false;teamPicker.lock(false);}
@@ -102,7 +104,7 @@ function stopCrowd(){try{activeCrowd?.stop()}catch{}activeCrowd=null;for(const x
 function cheer(good){crowdMood=good?1:-1;crowdUntil=performance.now()+2200;if(!sound)return;stopCrowd();for(const x of Object.values(crowdAudio))x.volume=.68;primeCrowd();const name=good?'goal':'save';Promise.resolve(crowdBuffers[name]).then(buffer=>{if(!sound)return;if(buffer&&audio?.state==='running'){const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=buffer;gain.gain.value=.58;src.connect(gain).connect(audio.destination);src.start();activeCrowd=src;crowdGain=gain}else crowdAudio[name].play().catch(()=>{})})}
 function speak(){if(!question||!sound||!window.speechSynthesis)return;try{if(crowdGain&&audio){crowdGain.gain.setTargetAtTime(.22,audio.currentTime,.10)}for(const x of Object.values(crowdAudio))x.volume=.35;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(question.en);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}}
 $('listen').onclick=speak;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'◖))':'×';if(!sound){if(window.speechSynthesis)speechSynthesis.cancel();stopCrowd()}};$('start').onclick=start;document.addEventListener('keydown',e=>{if(mode==='ready'&&['1','2'].includes(e.key))shoot(Number(e.key)-1)});
-async function shoot(i){if(mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const result=await request('answer',{questionId:q.id,pick:i});const correct=result.correct===true;mode='shot';$('hint').textContent='Papi şut için koşuyor…';shot={time:performance.now(),i,correct,q:{...q,tr:result.answer},result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]}}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
+async function shoot(i){if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const result=await request('answer',{questionId:q.id,pick:i});const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);mode='shot';$('hint').textContent='Papi şut için koşuyor…';shot={time:performance.now(),i,correct,q:{...q,tr:result.answer},result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]}}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
 function feedback(text,good){$('feedback').textContent=text;$('feedback').className='show '+(good?'good':'bad')}
 function resolve(){const s=shot;if(!s||s.done)return;s.done=true;apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);cue('goal');$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
 function finishShot(){const s=shot;if(!s)return;shot=null;if(s.correct&&session){showQuestion(session.question)}else{menu('wrong',s.q);resetPose()}}
