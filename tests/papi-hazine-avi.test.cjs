@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
 
-test('all 6 islands, 100 levels, and 33 GLB models are valid and complete', async () => {
+test('all 6 islands, 100 levels, 39 GLB models, and connected story saga are valid and complete', async () => {
   const data = await import('../ingilizce/papi-hazine-avi/src/levels-data.mjs');
   assert.equal(data.ISLANDS.length, 6);
   assert.equal(data.ALL_LEVELS.length, 100);
@@ -18,22 +18,31 @@ test('all 6 islands, 100 levels, and 33 GLB models are valid and complete', asyn
     [false, false, false, true, true, true]
   );
 
+  // Every island has connected saga metadata (storyGenre, compassPiece, finale)
+  for (const isl of data.ISLANDS) {
+    assert(isl.storyGenre && isl.storyGenre.length > 4, 'Missing storyGenre for ' + isl.id);
+    assert(isl.compassPiece?.id, 'Missing compassPiece for ' + isl.id);
+    assert(isl.finale?.nextTeaserEn && isl.finale?.nextTeaserTr, 'Missing finale teaser for ' + isl.id);
+  }
+
   // Verify level counts: 10, 15, 15, 20, 20, 20
   assert.deepEqual(
     data.ISLANDS.map((i) => data.getLevelsForIsland(i.id).length),
     [10, 15, 15, 20, 20, 20]
   );
 
-  // Verify every referenced prop model exists as a real .glb file
+  // Verify every referenced prop model exists as a real .glb file (33 core + 6 story mystery GLBs = 39)
   const modelDir = path.join(__dirname, '../ingilizce/papi-hazine-avi/assets/models');
   const glbs = fs.readdirSync(modelDir).filter((f) => f.endsWith('.glb'));
-  assert.equal(glbs.length, 33);
+  assert.equal(glbs.length, 39);
 
   const seenIds = new Set();
   for (const lvl of data.ALL_LEVELS) {
     assert(!seenIds.has(lvl.id), 'Duplicate level id: ' + lvl.id);
     seenIds.add(lvl.id);
     assert(lvl.missions.length >= 5 && lvl.missions.length <= 8, 'Mission count out of range for ' + lvl.id);
+    assert(lvl.storyIntro?.en && lvl.storyIntro?.tr, 'Missing storyIntro for ' + lvl.id);
+    assert(lvl.storyCliffhanger?.en && lvl.storyCliffhanger?.tr, 'Missing storyCliffhanger for ' + lvl.id);
     for (const p of lvl.props) {
       assert(fs.existsSync(path.join(modelDir, `${p.model}.glb`)), `Missing GLB: ${p.model}.glb`);
     }

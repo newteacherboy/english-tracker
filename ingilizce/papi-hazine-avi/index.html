@@ -114,13 +114,22 @@
 
       <!-- English Voice Mission Banner -->
       <div class="mission-banner">
-        <button id="btn-hint" class="mission-btn" title="Türkçe İpucu" aria-label="Türkçe İpucu">💡</button>
+        <button id="btn-hint" class="mission-btn" title="Sıcak/Soğuk İpucu" aria-label="Türkçe İpucu">💡</button>
         <div class="mission-copy">
           <div id="hud-mission-step">GÖREV 1 / 6</div>
           <div id="hud-mission-text">Read the wooden signpost.</div>
         </div>
         <button id="btn-replay-audio" class="mission-btn" title="İngilizce Tekrar Dinle" aria-label="Tekrar Dinle">🔊</button>
       </div>
+
+      <!-- Non-blocking Papi Story Hook Pill -->
+      <button id="story-intro-pill" type="button" class="story-intro-pill" hidden>
+        <span class="story-intro-avatar">🦜</span>
+        <span class="story-intro-copy">
+          <strong id="story-intro-en"></strong>
+          <small id="story-intro-tr"></small>
+        </span>
+      </button>
     </div>
 
     <div id="hud-toast" class="hud-toast" role="status" aria-live="polite"></div>
@@ -143,12 +152,17 @@
 
   <!-- 6. TREASURE CHEST OPENING CINEMATIC OVERLAY -->
   <section class="overlay-screen dim" data-screen="chest">
-    <div class="panel-card chest-card">
-      <div class="title-badge" style="margin:0 auto 8px">✨ HAZİNE SANDIĞI AÇILDI!</div>
+    <div class="panel-card chest-card" id="chest-card-box">
+      <div id="chest-badge" class="title-badge" style="margin:0 auto 8px">✨ HAZİNE SANDIĞI AÇILDI!</div>
       <div id="chest-item-icon" class="chest-glow-icon">🧭</div>
-      <h2 id="chest-item-name" style="margin:4px 0 2px;font-size:24px;font-weight:900">Altın Pusula</h2>
+      <h2 id="chest-item-name" style="margin:4px 0 2px;font-size:23px;font-weight:900">Altın Pusula</h2>
       <div id="chest-item-en" style="font-size:13px;font-weight:800;color:#46329e;margin-bottom:8px">Golden Compass</div>
-      <p id="chest-item-desc" style="font-size:14px;color:#5a6a85;font-weight:700;margin:0 0 18px"></p>
+      <p id="chest-item-desc" style="font-size:13.5px;color:#5a6a85;font-weight:700;margin:0 0 12px"></p>
+      <div id="chest-cliffhanger" class="cliffhanger-box" hidden>
+        <div class="cliffhanger-tag">🔍 SIRADAKİ GİZEM</div>
+        <strong id="cliffhanger-en"></strong>
+        <small id="cliffhanger-tr"></small>
+      </div>
       <button id="btn-chest-continue" class="btn-primary" style="width:100%">Çantaya Ekle ve Devam Et →</button>
     </div>
   </section>

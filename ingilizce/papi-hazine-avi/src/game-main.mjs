@@ -16,6 +16,8 @@ const MODEL_BASE = './assets/models/';
 const STARTUP_MODELS = [
   'papi.glb', 'key.glb', 'apple.glb', 'flower.glb', 'book.glb',
   'lantern.glb', 'crystal.glb', 'seashell.glb',
+  'clue_scroll.glb', 'footprint_trail.glb', 'bottle_message.glb',
+  'rune_pillar.glb', 'camp_tent.glb', 'compass_piece.glb',
   ...BIOME_CONFIGS['papagan-adasi'].models
 ].map((f) => MODEL_BASE + f);
 
@@ -34,6 +36,8 @@ class PapiTreasureGame {
     this.starsEarned = 0;
     this.activeProps = [];
     this.nearestTarget = null;
+    this.levelClues = [];
+    this.hintPulseUntil = 0;
 
     this.keys = new Set();
     this.joyVec = { x: 0, y: 0 };
@@ -268,8 +272,9 @@ class PapiTreasureGame {
               <strong>${isl.index}. ${isl.name}</strong>
               ${badgeHtml}
             </div>
+            <span class="isl-genre">📖 ${isl.storyGenre || isl.enName}</span>
             <p>${isl.subtitle}</p>
-            <div class="isl-meta">${isl.enName} · Rozet: ${isl.badgeName} ${this.bridge.state.badges.includes(isl.badgeId) ? '✅' : ''}</div>
+            <div class="isl-meta">${isl.compassPiece ? `${isl.compassPiece.icon} ${isl.compassPiece.name}` : isl.enName} · Rozet: ${isl.badgeName} ${this.bridge.state.badges.includes(isl.badgeId) ? '✅' : ''}</div>
           </div>
         </button>
       `;
@@ -348,8 +353,25 @@ class PapiTreasureGame {
     const ownedSet = new Set(this.bridge.state.collectibles);
     const ownedItems = ALL_LEVELS.map((l) => l.rewardCollectible).filter((r) => ownedSet.has(r.id));
     const islandBadges = ISLANDS.filter((i) => this.bridge.state.badges.includes(i.badgeId));
+    const shardCount = ISLANDS.slice(0, 5).filter((i) => ownedSet.has(i.compassPiece?.id)).length;
 
-    let html = '';
+    let html = `
+      <div class="saga-compass-bar">
+        <div>🧭 Altın Pusula Parçaları</div>
+        <span>${shardCount} / 5 Parça</span>
+      </div>
+    `;
+    if (this.levelClues.length > 0) {
+      html += this.levelClues.map((c, idx) => `
+        <button type="button" class="clue-card" data-clue-speak="${idx}">
+          <div class="pack-icon" style="font-size:22px;width:32px">🔍</div>
+          <div>
+            <strong>🔊 ${c.en}</strong>
+            <small>${c.tr}</small>
+          </div>
+        </button>
+      `).join('');
+    }
     if (islandBadges.length > 0) {
       html += islandBadges.map((b) => `
         <div class="pack-item owned">
@@ -371,18 +393,24 @@ class PapiTreasureGame {
           </div>
         </div>
       `).join('');
-    } else {
+    } else if (this.levelClues.length === 0) {
       html += `
         <div class="pack-item locked">
-          <div class="pack-icon">🧭</div>
+          <div class="pack-icon">🔍</div>
           <div>
-            <strong>Çantan Henüz Boş</strong>
-            <small>Bölüm sonundaki hazine sandıklarını açarak özel kaşif yadigârlarını topla!</small>
+            <strong>İpucu Defteri ve Çanta Hazır</strong>
+            <small>Adalarda bulduğun ipuçları, Altın Pusula parçaları ve hazine yadigârları burada toplanır!</small>
           </div>
         </div>
       `;
     }
     list.innerHTML = html;
+    list.querySelectorAll('[data-clue-speak]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const clue = this.levelClues[Number(btn.dataset.clueSpeak)];
+        if (clue?.en) this.audio.speakEnglish(clue.en);
+      });
+    });
   }
 
   // ─── Level & Mission Lifecycle ─────────────────────────────────────────────
@@ -412,6 +440,8 @@ class PapiTreasureGame {
     this.mistakes = 0;
     this.starsEarned = 0;
     this.nearestTarget = null;
+    this.levelClues = [];
+    this.hintPulseUntil = 0;
 
     this.world.setAtmosphere(def.mood || 'default');
 
@@ -460,6 +490,20 @@ class PapiTreasureGame {
 
     this._setScreen('playing');
     this._updateHudMission(true);
+    this._showStoryIntro(def.storyIntro);
+  }
+
+  _showStoryIntro(intro) {
+    const pill = document.getElementById('story-intro-pill');
+    if (!pill) return;
+    clearTimeout(this._storyIntroTimer);
+    if (!intro) { pill.hidden = true; return; }
+    const enEl = document.getElementById('story-intro-en');
+    const trEl = document.getElementById('story-intro-tr');
+    if (enEl) enEl.textContent = intro.en;
+    if (trEl) trEl.textContent = intro.tr;
+    pill.hidden = false;
+    this._storyIntroTimer = setTimeout(() => { pill.hidden = true; }, 6800);
   }
 
   _getCurrentMission() {
@@ -485,13 +529,12 @@ class PapiTreasureGame {
     if (starEl) starEl.textContent = `${this.starsEarned}`;
     if (lvlBadge) lvlBadge.textContent = `Bölüm ${this.currentLevel.number}`;
 
+    // Keep beacon hidden by default for genuine exploration (reveals when close or on 💡 Hint pulse!)
     if (m.pos) {
       const by = this.world.getWalkableHeight(m.pos.x, m.pos.z);
       this.beacon.position.set(m.pos.x, Math.max(by, 0.05), m.pos.z);
-      this.beacon.visible = true;
-    } else {
-      this.beacon.visible = false;
     }
+    this.beacon.visible = false;
 
     if (speak) {
       this.audio.speakEnglish(m.prompt);
@@ -528,12 +571,43 @@ class PapiTreasureGame {
     if (tx === null) return;
     const dx = tx - this.papi.position.x;
     const dz = tz - this.papi.position.z;
-    const dist = Math.round(Math.hypot(dx, dz));
+    const dist = Math.hypot(dx, dz);
+    const hintActive = Date.now() < this.hintPulseUntil;
 
-    const worldAngle = Math.atan2(dx, -dz);
-    const relAngle = worldAngle + this.camYaw;
-    arrowEl.style.transform = `rotate(${relAngle}rad)`;
-    distEl.textContent = `${dist}m`;
+    // Show ground beacon only when player gets close OR explicitly activates 💡 Hint!
+    if (m.pos) {
+      this.beacon.visible = hintActive || dist < 6.5;
+    } else if (hintActive && !m.isDeduction) {
+      const by = this.world.getWalkableHeight(tx, tz);
+      this.beacon.position.set(tx, Math.max(by, 0.05), tz);
+      this.beacon.visible = true;
+    } else {
+      this.beacon.visible = false;
+    }
+
+    // True Exploration Hot/Cold Radar (no GPS arrow spoiler unless 💡 Hint is active!)
+    if (hintActive && !m.isDeduction) {
+      const worldAngle = Math.atan2(dx, -dz);
+      const relAngle = worldAngle + this.camYaw;
+      arrowEl.textContent = '⬆';
+      arrowEl.style.transform = `rotate(${relAngle}rad)`;
+      distEl.textContent = `${Math.round(dist)}m`;
+    } else {
+      arrowEl.style.transform = 'none';
+      if (dist < 6.5) {
+        arrowEl.textContent = '🔥';
+        distEl.textContent = 'Çok Sıcak';
+      } else if (dist < 13.5) {
+        arrowEl.textContent = '☀️';
+        distEl.textContent = 'Sıcak';
+      } else if (dist < 22) {
+        arrowEl.textContent = '🌤️';
+        distEl.textContent = 'Ilık';
+      } else {
+        arrowEl.textContent = '🔍';
+        distEl.textContent = 'Keşfet';
+      }
+    }
   }
 
   _showToast(message, type = 'good') {
@@ -546,24 +620,35 @@ class PapiTreasureGame {
   }
 
   _advanceMission() {
+    const completed = this._getCurrentMission();
+    if (completed?.clueEn) {
+      this.levelClues.push({ en: completed.clueEn, tr: completed.clueTr || '' });
+      this._showToast(`🔍 YENİ İPUCU: ${completed.clueTr || completed.clueEn}`, 'info');
+    }
+
     this.starsEarned++;
     this.missionIdx++;
     this.missionProgress = 0;
+    this.hintPulseUntil = 0;
 
     if (this.missionIdx >= this.currentLevel.missions.length) {
       this._finishLevelWithChest();
     } else {
-      this._updateHudMission(true);
+      const speakNext = !completed?.clueEn;
+      this._updateHudMission(speakNext);
+      if (completed?.clueEn) {
+        this.audio.speakEnglish(completed.clueEn);
+      }
     }
   }
 
   async _finishLevelWithChest() {
     this.beacon.visible = false;
     this.world.setChestOpen(true);
-    this.papi.triggerAction('celebrate', 4.0);
+    this.papi.triggerAction('celebrate', 4.5);
     this.audio.playChestFanfare();
     if (this.world.landmarks.chest) {
-      this.world.spawnBurst(this.world.landmarks.chest.position, 22);
+      this.world.spawnBurst(this.world.landmarks.chest.position, this.currentLevel.isIslandFinale ? 36 : 22);
     }
 
     const reward = this.currentLevel.rewardCollectible;
@@ -575,10 +660,32 @@ class PapiTreasureGame {
     });
 
     this._setScreen('chest');
+    const cardBox = document.getElementById('chest-card-box');
+    const badgeEl = document.getElementById('chest-badge');
+    const isFin = !!this.currentLevel.isIslandFinale;
+    if (cardBox) cardBox.classList.toggle('finale-celebrate', isFin);
+    if (badgeEl) {
+      badgeEl.textContent = isFin
+        ? '🏆 ADA FİNALİ · ALTIN PUSULA PARÇASI!'
+        : '✨ HAZİNE SANDIĞI AÇILDI!';
+    }
     document.getElementById('chest-item-icon').textContent = reward.icon;
     document.getElementById('chest-item-name').textContent = reward.name;
     document.getElementById('chest-item-en').textContent = reward.enName;
     document.getElementById('chest-item-desc').textContent = reward.description;
+
+    const cliffBox = document.getElementById('chest-cliffhanger');
+    const cliff = this.currentLevel.storyCliffhanger;
+    if (cliffBox && cliff) {
+      cliffBox.hidden = false;
+      const enEl = document.getElementById('cliffhanger-en');
+      const trEl = document.getElementById('cliffhanger-tr');
+      if (enEl) enEl.textContent = `${cliff.icon || '🔍'} ${cliff.en}`;
+      if (trEl) trEl.textContent = cliff.tr;
+      if (isFin) this.audio.speakEnglish(cliff.en);
+    } else if (cliffBox) {
+      cliffBox.hidden = true;
+    }
 
     this._pendingSummary = summary;
   }
@@ -888,7 +995,13 @@ class PapiTreasureGame {
     });
     document.getElementById('btn-hint')?.addEventListener('click', () => {
       const m = this._getCurrentMission();
-      if (m) this._showToast(`💡 ${m.hintTr}`, 'info');
+      if (!m) return;
+      this.hintPulseUntil = Date.now() + 6500;
+      this._showToast(`💡 ${m.hintTr}`, 'info');
+      this.audio.speakEnglish(m.prompt);
+    });
+    document.getElementById('story-intro-pill')?.addEventListener('click', (e) => {
+      e.currentTarget.hidden = true;
     });
     document.getElementById('btn-jump')?.addEventListener('pointerdown', (e) => {
       e.preventDefault();
@@ -1074,9 +1187,12 @@ class PapiTreasureGame {
 
       for (const p of this.activeProps) {
         if (p.collected || p.mesh.userData.placedStatic) continue;
-        p.mesh.position.y = p.mesh.userData.baseY + Math.sin(this.cinematicTime * 2.6 + p.mesh.userData.phase) * 0.14;
-        if (p.def.model !== 'flower' && p.def.model !== 'seashell') {
-          p.mesh.rotation.y += dt * 1.15;
+        const grounded = p.def.model === 'footprint_trail' || p.def.model === 'camp_tent' || p.def.model === 'rune_pillar';
+        if (!grounded) {
+          p.mesh.position.y = p.mesh.userData.baseY + Math.sin(this.cinematicTime * 2.6 + p.mesh.userData.phase) * 0.14;
+          if (p.def.model !== 'flower' && p.def.model !== 'seashell') {
+            p.mesh.rotation.y += dt * 1.15;
+          }
         }
       }
 
