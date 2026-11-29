@@ -18,7 +18,16 @@ const seenKey='diji-farm-coach-v2:'+ (localStorage.getItem('ing_aktifOgrenci')||
 let seen={};try{seen=JSON.parse(localStorage.getItem(seenKey)||'{}')||{}}catch{}
 let prefs={};try{prefs=JSON.parse(localStorage.getItem(settingsKey)||'{}')}catch{}
 async function request(body){if(localStorage.getItem('ing_token')!==token)throw Error('Account changed. Reopen the farm.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{let r=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,t:token}),signal:controller.signal});return await r.json()}finally{clearTimeout(timer)}}
-function accept(data){if(data.state){state=F.validate(data.state);state.settings={...state.settings,...prefs};revision=data.revision;premium=data.premium===true}}
+function accept(data){
+ if(localStorage.getItem('ing_token')!==token)return;
+ const host=window.parent;
+ if(host!==window&&data.yo){
+  try{
+   host.dmApplyRewardState?.(data.yo);
+   if(data.ok&&data.profileXpAdded>0)host.dmRewardFx?.result({xp:data.profileXpAdded},'farm:'+data.revision+':'+token);
+  }catch{}
+ }
+ if(data.state){state=F.validate(data.state);state.settings={...state.settings,...prefs};revision=data.revision;premium=data.premium===true}}
 try{const data=await request({op:'load'});if(!data.ok)throw Error(data.message);accept(data)}catch(e){document.querySelector('.app').innerHTML='';let error=document.createElement('section');error.style.cssText='padding:32px;text-align:center;font:16px system-ui';error.textContent=e.message||'Farm unavailable. Please reopen it.';document.querySelector('.app').append(error);return}
 let displayCoins=state.coins,displayXp=state.xp,walletAnimation=0,coachTimer=0;
 let mode='plant',selected=-1,swapFrom=-1,sheetType='',lastFocus=null,toastTimeout=0,saveFailed=false,toolBusy=false;
@@ -140,7 +149,7 @@ function welcomeFarm(){
  body.append(elem('p','farm-intro-copy','İngilizce görevleri yerine getir, ürün yetiştir ve çiftliğini adım adım geliştir.'));
  const rows=[['🏡','Çiftliğini kur','Ev, tarla ve ahır inşa et.'],['🌾','Üret ve hasat et','Tohum ek, sula; olgunlaşan ürünleri ve hayvanlardan yumurta veya sütü topla.'],['🪙','Kazan ve geliştir','Ürünlerini pazarda sat; çiftlik altını ve satılan her ürün için +1 Farm XP kazan.'],['⭐','Yeni seviyeler aç','Çiftlik XP’siyle seviyeni yükselt, yeni ürünlere ve alanlara eriş.']];
  for(const [icon,title,copy] of rows){const row=elem('div','farm-intro-row'),text=elem('div');text.append(elem('strong','',title),elem('small','',copy));row.append(elem('span','',icon),text);body.append(row);}
- body.append(elem('p','farm-intro-note','Çiftlik altını ve Farm XP, ana uygulamadaki altın ve XP’den ayrıdır. İlerlemen hesabında kaydedilir. Rehberdeki parmağı takip edebilirsin.'));
+ body.append(elem('p','farm-intro-note','Kazandığın her 1 Farm XP, profilindeki toplam XP’ye de eklenir. Çiftlik altını çiftliğinde kullanılır. İlerlemen hesabında kaydedilir. Rehberdeki parmağı takip edebilirsin.'));
  const start=actionButton('Rehberliğe başla →',closeSheet);start.dataset.farmIntroStart='1';start.classList.add('farm-intro-start');body.append(start);
  openSheet('PAPI FARM','Çiftlik macerasına hoş geldin!',body,'intro');
 }
