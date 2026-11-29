@@ -1577,10 +1577,11 @@
       const resultScreen=root,runEpoch=viewEpoch;
       root.querySelector('#dsEndScore').textContent='XP kaydediliyor…';
       void completedRun.settled.then(()=>{
-        if(root!==resultScreen||viewEpoch!==runEpoch||state.running||root.hidden)return;
+        if(surfToken()!==completedRun.token||who()!==completedRun.owner)return;
         const xp=completedRun.confirmedXp;
-        root.querySelector('#dsEndScore').textContent='+'+xp+' XP · '+state.wordsCaught+' KELİME';
         window.dmRewardFx?.result({xp},'surf:'+completedRun.runId);
+        if(root!==resultScreen||viewEpoch!==runEpoch||state.running||root.hidden)return;
+        root.querySelector('#dsEndScore').textContent='+'+xp+' XP · '+state.wordsCaught+' KELİME';
       });
     }
     window.dmGamesUI?.refresh?.();
