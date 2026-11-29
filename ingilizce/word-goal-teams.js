@@ -27,6 +27,22 @@
   const baseSprite = new URL('word-goal-3d/assets/papi-4.webp', document.currentScript?.src || document.baseURI).href;
   const sprites = new Map();
 
+  function preferenceKey(account, player) {
+    return 'dm.wordGoal.team:' + encodeURIComponent(account.toLocaleLowerCase('tr')) + ':' + player;
+  }
+
+  function savedTeam(account, player = 0) {
+    if (!account) return null;
+    try { return byId.get(localStorage.getItem(preferenceKey(account, player))) || null; }
+    catch { return null; }
+  }
+
+  function rememberTeam(account, team, player = 0) {
+    if (!account || !byId.has(team?.id)) return;
+    try { localStorage.setItem(preferenceKey(account, player), team.id); }
+    catch {}
+  }
+
   function flag(team) {
     const design = team.id === 'turkiye'
       ? '<path fill="white" fill-rule="evenodd" d="M18 8a12 12 0 1 0 0 24 12 12 0 1 0 0-24m4 2a10 10 0 1 1 0 20 10 10 0 1 1 0-20"/><path fill="white" d="m37 12 2 5.6h6l-4.8 3.5 1.8 5.7-5-3.5-5 3.5 1.8-5.7-4.8-3.5h6z"/>'
@@ -138,5 +154,5 @@
     pitch.append(papi);
   }
 
-  window.dmWordGoalTeams = {byId, flag, picker, tintSprite, decoratePitch};
+  window.dmWordGoalTeams = {byId, savedTeam, rememberTeam, flag, picker, tintSprite, decoratePitch};
 })();

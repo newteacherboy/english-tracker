@@ -15,7 +15,7 @@
   close();const owner=token(),account=who(),origin=document.activeElement,root=document.createElement('section'),frame=document.createElement('iframe');
   root.id='dmWordGoal3D';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Kelime Golü 3D');
   root.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#102b36;display:flex;flex-direction:column;overflow:hidden';
-  frame.title='Kelime Golü 3D';frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0';frame.src='word-goal-3d/index.html?v=20261129-team-kit';root.append(frame);document.body.append(root);
+  frame.title='Kelime Golü 3D';frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0';frame.src='word-goal-3d/index.html?v=20261129-team-preference';root.append(frame);document.body.append(root);
   const g=goal3d={root,frame,owner,account,origin,overflow:document.body.style.overflow,busy:false};document.body.style.overflow='hidden';
   const same=()=>goal3d===g&&token()===owner&&who()===account&&!window.dmTeacherPortalMode;
   const send=(type,extra={})=>{if(same())frame.contentWindow?.postMessage({channel:'dm-word-goal-3d',type,...extra},location.origin)};
@@ -41,7 +41,14 @@
    }catch(e){send('ad-state',{busy:false,message:e?.message||'Reklam şu anda kullanılamıyor.'})}finally{g.busy=false;send('capabilities',{ads:eligible()||!!pending()})}
   }
   g.listener=e=>{if(e.origin!==location.origin||e.source!==frame.contentWindow||!same()||e.data?.channel!=='dm-word-goal-3d')return;
-   if(e.data.type==='ready')send('capabilities',{ads:eligible()||!!pending()});
+   if(e.data.type==='ready'){
+    send('capabilities',{ads:eligible()||!!pending()});
+    send('team-preference',{teamId:window.dmWordGoalTeams.savedTeam(account)?.id});
+   }
+   else if(e.data.type==='team-selected'||e.data.type==='team-restored'){
+    const teams=window.dmWordGoalTeams;
+    if(e.data.type==='team-selected'||!teams.savedTeam(account))teams.rememberTeam(account,teams.byId.get(e.data.teamId));
+   }
    else if(e.data.type==='reward-state'&&e.data.yo&&typeof e.data.yo==='object'){window.dmApplyRewardState?.(e.data.yo,account);}
    else if(e.data.type==='close'&&!g.busy)closeGoal3d();
    else if(e.data.type==='ad')ad();
@@ -97,7 +104,8 @@
   const s=state,d=s.info,g=games[s.key];s.phase='setup';
   const pending=saved(s),canResume=!!pending?.runId;
   const teams=window.dmWordGoalTeams;
-  s.selectedTeam ||= teams.byId.get(pending?.teamId);
+  s.selectedTeam ||= teams.savedTeam(s.owner) || teams.byId.get(pending?.teamId);
+  if(s.selectedTeam)teams.rememberTeam(s.owner,s.selectedTeam);
   const actions=d.completed?[['Oyunlara dön',close]]:d.remaining>0||canResume?[[canResume?'Kaldığın oyuna devam et':`Seviye ${d.level} · Başla · ⚡ 5`,start]]:[['Başla',()=>s.selectedTeam?window.dmPremiumPlayOffer?.open({game:s.key,onReady:async()=>{if(!alive(s))return;await loadStatus(s);if(alive(s))start();},onPlans:close}):status('Önce takımını seç.')],['Oyunlara dön',close]];
   panel(g.title,`Seviye ${d.level} / 160 · Kolaydan zora ilerle. ${g.hint} ${d.premium?'Sınırsız oyun hakkı.':d.remaining+' günlük oyun hakkın kaldı.'}`,actions);
   root.dataset.gamePhase='intro';
@@ -120,7 +128,7 @@
   if(!d.completed){
    const host=document.createElement('div');
    actionsNode.before(host);
-   s.teamPicker=teams.picker(host,'Takımını seç',s.selectedTeam,team=>{s.selectedTeam=team;status('');});
+   s.teamPicker=teams.picker(host,'Takımını seç',s.selectedTeam,team=>{s.selectedTeam=team;teams.rememberTeam(s.owner,team);status('');});
   }
  }
  async function start(){

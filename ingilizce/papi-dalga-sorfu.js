@@ -155,6 +155,9 @@
   }
 
   /* ===== SURF-POP AUDIO ENGINE + VOICE DUCKING ===== */
+  const MUSIC_LEVEL = 0.095;
+  const MUSIC_VOICE_LEVEL = 0.022;
+  const MUSIC_EIGHTH_MS = 180;
   let audioCtx = null, muted = false, musicGain = null, musicTimer = null, beatStep = 0, voiceTimer = null, voiceSerial = 0;
 
   function ensureAudio() {
@@ -163,7 +166,7 @@
       if (!Ctx) return null;
       audioCtx = new Ctx();
       musicGain = audioCtx.createGain();
-      musicGain.gain.value = muted ? 0 : 0.24;
+      musicGain.gain.value = 0;
       musicGain.connect(audioCtx.destination);
     }
     if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
@@ -212,12 +215,13 @@
     src.start();
   }
 
-  const SURF_CHORDS = [
-    { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88] },
-    { bass: 110.00, notes: [220.00, 261.63, 329.63, 392.00] },
-    { bass: 174.61, notes: [261.63, 329.63, 349.23, 440.00] },
-    { bass: 196.00, notes: [246.94, 293.66, 329.63, 392.00] }
+  const SURF_RIFFS = [
+    { bass: 110, notes: [329.63, 392, 440, 523.25] },
+    { bass: 98, notes: [293.66, 392, 440, 493.88] },
+    { bass: 87.31, notes: [261.63, 349.23, 440, 523.25] },
+    { bass: 82.41, notes: [246.94, 329.63, 415.30, 493.88] }
   ];
+  const SURF_MELODY = [0, 2, -1, 1, 3, -1, 2, 1];
   function playSoftShaker(vol = 0.05) {
     if (muted || !audioCtx || !musicGain) return;
     const len = Math.floor(audioCtx.sampleRate * 0.045);
@@ -253,20 +257,19 @@
     stopMusic();
     ensureAudio();
     beatStep = 0;
-    if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setTargetAtTime(muted ? 0 : .24,audioCtx.currentTime,.04); }
+    duckMusic(false);
     const tick = () => {
       if (muted || !state.running || state.paused || document.hidden || !audioCtx || !musicGain) return;
-      const bar = Math.floor(beatStep / 8) % SURF_CHORDS.length;
-      const stepInBar = beatStep % 8;
-      const ch = SURF_CHORDS[bar];
-      if (stepInBar === 0 || stepInBar === 3 || stepInBar === 5) playWarmPluck(ch.bass, 0.28, 0.42);
-      if (stepInBar === 2 || stepInBar === 6) ch.notes.forEach((f, idx) => playWarmPluck(f, 0.26, 0.17, idx * 0.018));
-      if (stepInBar === 0) playWarmPluck(ch.notes[2] * 2, 0.24, 0.11);
-      if (stepInBar === 4) playWarmPluck(ch.notes[3] * 2, 0.20, 0.09);
-      playSoftShaker(stepInBar % 2 === 1 ? 0.14 : 0.06);
+      const riff = SURF_RIFFS[Math.floor(beatStep / 8) % SURF_RIFFS.length];
+      const beat = beatStep % 8;
+      if (beat === 0 || beat === 4) playTone(66, 0.12, 'sine', 0.23, musicGain);
+      if (beat === 0 || beat === 3 || beat === 5 || beat === 7) playWarmPluck(riff.bass, 0.19, 0.32);
+      const note = SURF_MELODY[beat];
+      if (note >= 0) playWarmPluck(riff.notes[note], 0.13, beat === 4 ? 0.24 : 0.17);
+      playSoftShaker(beat === 2 || beat === 6 ? 0.17 : beat % 2 ? 0.085 : 0.045);
       beatStep++;
     };
-    tick(); musicTimer = setInterval(tick, 205);
+    tick(); musicTimer = setInterval(tick, MUSIC_EIGHTH_MS);
   }
   function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
@@ -275,7 +278,7 @@
   function duckMusic(ducked) {
     if (!audioCtx || !musicGain || muted) return;
     musicGain.gain.cancelScheduledValues(audioCtx.currentTime);
-    musicGain.gain.setTargetAtTime(ducked ? 0.055 : (state.paused ? 0 : 0.24), audioCtx.currentTime, 0.08);
+    musicGain.gain.setTargetAtTime(!state.running || state.paused ? 0 : ducked ? MUSIC_VOICE_LEVEL : MUSIC_LEVEL, audioCtx.currentTime, 0.08);
   }
 
   const sfx = {
@@ -654,13 +657,12 @@
   }
   function verifyCatch(obj){
     const ses=rewardSession,question=ses?.question;
-    if(!ses||ses.waiting||!question||ses.answered.has(question.id))return;
+    if(!ses||ses.waiting||!question||obj.question!==question||ses.answered.has(question.id))return;
     obj.hit=true;ses.answered.add(question.id);
     const correct=obj.pick===question.correctPick;
     // Presentation is immediate. XP is updated only from the ordered server replies.
     if(correct){
       showCorrectCatch();
-      for(const choice of state.objects)if(choice.type==='buoy'&&!choice.hit)choice.retiring=.45;
       ses.question=ses.questions.shift()||null;
       if(ses.question)nextWord(true);
       else{
@@ -816,7 +818,7 @@
       // Show every choice before interleaving obstacles and repeating choices.
       if(ses.nextOption<ses.options.length||n%2===0){
         const o=ses.options[ses.nextOption++%ses.options.length];
-        state.objects.push({type:'buoy',lane,z:1.05,text:o.text,pick:o.pick,hit:false});return;
+        state.objects.push({type:'buoy',lane,z:1.05,text:o.text,pick:o.pick,question:ses.question,hit:false});return;
       }
       if(state.shieldTime<=0&&state.spawnsSinceShield>=4){state.spawnsSinceShield=0;state.objects.push({type:'shield',lane,z:1.04,hit:false});}
       else state.objects.push({type:Math.random()<.55?'ramp':'log',lane,z:1.04,hit:false});
@@ -826,7 +828,7 @@
 
     if (!targetActive && (state.wrongSinceTarget >= 2 || (state.wrongSinceTarget >= 1 && Math.random() < 0.52))) {
       state.wrongSinceTarget = 0;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: state.currentWord.tr, correct: true, hit: false });
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: state.currentWord.tr, question: state.currentWord, correct: true, hit: false });
       return;
     }
 
@@ -840,7 +842,7 @@
     const roll = Math.random();
     if (roll < 0.48) {
       state.wrongSinceTarget++;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: pickDistractor(state.currentWord.tr), correct: false, hit: false });
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: pickDistractor(state.currentWord.tr), question: state.currentWord, correct: false, hit: false });
     } else if (roll < 0.68) {
       state.objects.push({ type: 'ramp', lane, z: 1.04, hit: false });
     } else if (roll < 0.88) {
@@ -850,7 +852,7 @@
       state.objects.push({ type: 'shield', lane, z: 1.04, hit: false });
     } else {
       state.wrongSinceTarget++;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: pickDistractor(state.currentWord.tr), correct: false, hit: false });
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: pickDistractor(state.currentWord.tr), question: state.currentWord, correct: false, hit: false });
     }
   }
 
@@ -1152,6 +1154,10 @@
     c.restore();
   }
 
+  function isCurrentBuoy(obj) {
+    return obj.question === (rewardSession ? rewardSession.question : state.currentWord);
+  }
+
   function renderScene(c, w, h, dt) {
     c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
     c.save();
@@ -1276,7 +1282,7 @@
         const p = project(obj.lane, obj.z, w, h);
         if (obj.type === 'buoy') {
           c.save();
-          c.globalAlpha = obj.retiring === undefined ? 1 : Math.max(0, obj.retiring / .45);
+          c.globalAlpha = isCurrentBuoy(obj) ? 1 : 0.64;
           drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
           c.restore();
         }
@@ -1302,7 +1308,7 @@
         const p = project(obj.lane, obj.z, w, h);
         if (obj.type === 'buoy') {
           c.save();
-          c.globalAlpha = obj.retiring === undefined ? 1 : Math.max(0, obj.retiring / .45);
+          c.globalAlpha = isCurrentBuoy(obj) ? 1 : 0.64;
           drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
           c.restore();
         }
@@ -1399,12 +1405,8 @@
 
       for (let i = state.objects.length - 1; i >= 0; i--) {
         const obj = state.objects[i], previousZ=obj.z; obj.z -= state.speed * dt;
-        if(obj.retiring!==undefined){
-          obj.retiring-=dt;
-          if(obj.retiring<=0){state.objects.splice(i,1);continue;}
-        }
         if (obj.z < -0.15) { state.objects.splice(i, 1); continue; }
-        if (!obj.hit && obj.retiring===undefined && previousZ > .12 && obj.z <= .12 && Math.abs(obj.lane - state.laneX) < 0.48) {
+        if (!obj.hit && previousZ > .12 && obj.z <= .12 && Math.abs(obj.lane - state.laneX) < 0.48) {
           if (obj.type === 'ramp') {
             obj.hit = true; state.jumpVy = 580; state.rampSoar = true; state.spinAngle = 0;
             sfx.ramp(); emitBoardSpray(playerP.x, playerP.y, playerP.scale, 3.2, 0);
@@ -1425,9 +1427,14 @@
               showToast('Baloncuk kalkanı seni korudu!', 'shield');
             } else { state.shakeTime = 0.28; sfx.hit(); endGame('Kütüğe çarptın!'); return; }
           } else if (obj.type === 'buoy') {
-            if (state.jumpY > 42) continue;
+            // Earlier choices keep floating until they leave the camera, but belong to their original question.
+            if (state.jumpY > 42 || !isCurrentBuoy(obj)) continue;
+            if (rewardSession) {
+              void verifyCatch(obj);
+              if (!state.running) return;
+              continue;
+            }
             obj.hit = true;
-            if(rewardSession){void verifyCatch(obj);break;}
             if (obj.correct) {
               state.wordsCaught++; state.xp += 5; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak);
               root.querySelector('#dsXp').textContent = state.xp;
@@ -1435,8 +1442,6 @@
               sfx.good(); spawnBurst(playerP.x, playerP.y - 35, '#ffe066', 18);
               emitBoardSpray(playerP.x, playerP.y, playerP.scale, 2.2, 0);
               showToast('Doğru!', 'good');
-              // Fade previous choices after the confirmed question transition.
-              for (const pending of state.objects) if (pending.type === 'buoy' && !pending.hit) pending.retiring = .45;
               nextWord(true);
             } else {
               sfx.wrong(); endGame('Yanlış kelime! Doğrusu: ' + state.currentWord.tr); return;
