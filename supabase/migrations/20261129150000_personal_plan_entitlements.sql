@@ -522,6 +522,7 @@ create table if not exists dm_private.sapan_plays (
 );
 alter table dm_private.sapan_plays enable row level security;
 revoke all on dm_private.sapan_plays from public,anon,authenticated;
+grant select,insert on dm_private.sapan_plays to service_role;
 
 create or replace function public.dm_sapan_access(p_actor uuid, p_run uuid default null)
 returns jsonb language plpgsql set search_path='' as $$
