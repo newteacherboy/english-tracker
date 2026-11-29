@@ -1615,8 +1615,9 @@
     const message=(isPremium()?'Bu sörf turu sona erecek.':'Başlatılan oyun hakkı kullanılmıştır; çıkarsan geri verilmez.')+
       (rewardSession?' Sunucuda onaylanan XP korunur.':' Bu tur tamamlanmadan kapanır.');
     const stay=()=>{if(state.running&&!wasPaused&&state.paused)togglePause();};
-    if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:close,onStay:stay});
-    if(window.confirm(message))close();else stay();
+    const exit=async()=>{const ses=rewardSession;close();if(!ses)return;await rewardDrain;if(surfToken()!==ses.token||who()!==ses.owner)return;const xp=ses.confirmedXp;window.dmNoticeSurface?.gameReward({game:'Dalga Sörfü',xp});};
+    if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:exit,onStay:stay});
+    if(window.confirm(message))void exit();else stay();
   }
 
   function close() {
