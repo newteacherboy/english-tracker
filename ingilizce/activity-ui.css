@@ -980,3 +980,42 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
   background: linear-gradient(90deg, var(--launch-color) 39%, transparent 92%) !important;
 }
 .gg-unified .papi-farm-launch:focus-visible { outline: 3px solid #3459da; outline-offset: 2px; }
+
+/* Launch countdowns use the Treasure Hunt's purple and gold time units. */
+.launch-countdown {
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;
+ width:min(100%,280px);margin:3px 0 5px;font-family:inherit;
+}
+.launch-countdown[hidden], .papi-sapan-launch .farm-launch-time[hidden] {display:none!important}
+.launch-counter {
+ display:grid;place-items:center;gap:2px;min-width:0;padding:6px 3px;
+ border:1px solid #bda0ff60;border-radius:10px;
+ background:linear-gradient(180deg,#3e2b94,#281a69);box-shadow:inset 0 1px 0 #ffffff20,0 2px 5px #09072138;
+}
+.launch-counter b {font-size:21px;font-weight:900;line-height:1.1;color:#ffd84d;font-variant-numeric:tabular-nums}
+.launch-countdown .launch-counter small {font-size:8px;font-weight:850;line-height:1.1;letter-spacing:.04em;color:#fff;opacity:.92}
+.launch-exclusive {cursor:default}
+.launch-cta-row {display:flex;align-items:center;flex-wrap:wrap;gap:9px;width:100%;margin:2px 0}
+.farm-launch-play {
+ position:relative;appearance:none;min-height:42px;padding:8px 18px;border:1px solid #ff9f91;border-radius:12px;
+ background:linear-gradient(#ee655d,#cc4148);color:#fff;font-family:inherit;font-size:16px;font-weight:900;line-height:1.15;
+ box-shadow:inset 0 1px 0 #ffffff40,0 3px 0 #912b35;cursor:pointer;
+}
+.launch-premium-pro {
+ position:relative;appearance:none;overflow:hidden;isolation:isolate;
+ min-height:34px;padding:7px 11px;border:1px solid #ffe69b;border-radius:11px;
+ background:linear-gradient(135deg,#fff2ae,#e7b642 55%,#f8d572);color:#40265c;
+ font-family:inherit;font-size:11px;font-weight:900;line-height:1.15;white-space:nowrap;
+ box-shadow:inset 0 1px 0 #fff9dc,0 2px 0 #957033,0 0 12px #ffe28d55;cursor:pointer;
+}
+.launch-premium-pro span {font-size:15px;vertical-align:-1px;margin-right:3px}
+.launch-premium-pro::after {
+ content:"";position:absolute;inset:-20% auto -20% -60%;width:43%;
+ background:linear-gradient(105deg,transparent,#ffffffbb,transparent);transform:skewX(-20deg);
+ pointer-events:none;animation:launch-premium-shine 3.2s ease-in-out infinite;
+}
+.launch-exclusive button:focus-visible {outline:3px solid #fff;outline-offset:3px}
+.gg-dortnala-countdown .launch-countdown {width:100%;margin:0 0 16px}
+@keyframes launch-premium-shine {0%,20%{left:-60%}70%,100%{left:140%}}
+@media(prefers-reduced-motion:reduce){.launch-premium-pro::after{animation:none}}
+@media(max-width:360px){.launch-cta-row{gap:7px}.farm-launch-play{padding-inline:14px}.launch-premium-pro{font-size:10px;padding-inline:8px}}

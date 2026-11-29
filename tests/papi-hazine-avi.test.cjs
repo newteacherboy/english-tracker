@@ -12,10 +12,10 @@ test('all 6 islands, 100 levels, 39 GLB models, and connected story saga are val
   assert.equal(data.LAUNCH_AT_ISO, '2026-12-10T19:00:00+03:00');
   assert.equal(data.LAUNCH_AT_MS, Date.parse('2026-12-10T19:00:00+03:00'));
 
-  // Maps 1-3 must be FREE, Maps 4-6 must require Premium Pro!
+  // Every island requires Premium Pro.
   assert.deepEqual(
     data.ISLANDS.map((i) => i.requiresPro),
-    [false, false, false, true, true, true]
+    [true, true, true, true, true, true]
   );
 
   // Every island has connected saga metadata (storyGenre, compassPiece, finale)
