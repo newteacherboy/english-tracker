@@ -6,6 +6,8 @@ const origin = location.origin;
 const searchArt = new URL('kelime-yarisi/assets/matchmaking-race.webp',document.currentScript.src).href;
 const raceArt = new URL('kelime-yarisi/starting-grid.svg',document.currentScript.src).href;
 const gameURL = new URL('kelime-yarisi/index.html?v=20261129-team-race-art',document.currentScript.src).href;
+const SEARCH_SECONDS = 15;
+const INVITE_SECONDS = 30;
 const duel = window.dmLiveDuel.raceBridge;
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 const token = duel.token;
@@ -49,14 +51,15 @@ function layer() {
   return session;
 }
 
-function panel(session,title,message,searching = false) {
+function panel(session,title,message,searchSeconds = 0) {
+  const searching = searchSeconds > 0;
   session.el.classList.toggle('dm-race-searching',searching);
   if (searching) {
     session.el.innerHTML = '<div class="dm-race-matchmaking">' +
       '<img class="dm-race-matchmaking-art" alt="" aria-hidden="true" width="853" height="1844">' +
       '<h2 class="dm-race-sr"></h2>' +
       '<span class="dm-race-sr">Kelime Yarışı. Kazanana 300 XP ve 50 altın. Rakip bulunamazsa Papi ile yarış başlayacak.</span>' +
-      '<strong class="dm-race-matchmaking-clock" data-timer role="timer" aria-label="Rakip arama süresi">00:30</strong>' +
+      '<strong class="dm-race-matchmaking-clock" data-timer role="timer" aria-label="Rakip arama süresi">00:'+searchSeconds+'</strong>' +
       '<p class="dm-race-matchmaking-status" data-status role="status"></p>' +
       '<div class="dm-race-matchmaking-scan" aria-hidden="true"></div>' +
       '<button type="button" class="dm-race-matchmaking-close" aria-label="Rakip aramayı iptal et"></button>' +
@@ -247,15 +250,10 @@ async function start(op = 'search',id = null,session = null,target = null,option
     session.team = options.team === true;
   }
   if (!active(session) || session.requesting) return;
-  const searching = op === 'search' || op === 'challenge';
-  const actions = panel(session,op === 'papi' ? 'Papi piste çıkıyor' : target ? target+' bekleniyor' : 'Rakip aranıyor','Bağlantı kuruluyor…',searching);
-  if (searching) {
-    const timer = session.el.querySelector('[data-timer]');
-    timer.hidden = false;
-    timer.textContent = '00:30';
-  }
+  const searchSeconds = op === 'challenge' ? INVITE_SECONDS : op === 'search' ? SEARCH_SECONDS : 0;
+  const actions = panel(session,op === 'papi' ? 'Papi piste çıkıyor' : target ? target+' bekleniyor' : 'Rakip aranıyor','Bağlantı kuruluyor…',searchSeconds);
   const cancel = button(actions,'Vazgeç',() => stop(session),'secondary');
-  if (searching) {
+  if (searchSeconds) {
     cancel.setAttribute('aria-label','Vazgeç');
     cancel.classList.add('dm-race-matchmaking-cancel');
   }
@@ -316,7 +314,7 @@ function showOffer(offer, playSound = true) {
   const now = Date.now();
   for (const [key,expiry] of seen) if (expiry<now) seen.delete(key);
   if (seen.has(id)) return false;
-  const until = now+Math.min(30000,offer.remainingMs);
+  const until = now+Math.min(INVITE_SECONDS*1000,offer.remainingMs);
   seen.set(id,until+3000);
   const el = document.createElement('aside');
   el.className = 'ld-invite dm-compact-invite dm-race-invite';

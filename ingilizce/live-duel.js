@@ -9,6 +9,7 @@ if (window.dmLiveDuel) return;
 const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 const LOBBY = 'dm-duel-lobby';
+const SEARCH_MS = 15000;
 const OFFER_MS = 30000;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
@@ -448,9 +449,9 @@ function searchArena() {
     <div class="dm-duel-search-player dm-duel-search-opponent"><svg viewBox="0 0 40 40" fill="currentColor"><circle cx="20" cy="13" r="7"/><path d="M6 37v-3a14 14 0 0 1 28 0v3z"/></svg></div>
   </div>`;
 }
-function paintSearchClock(count, seconds) {
+function paintSearchClock(count, seconds, duration = OFFER_MS) {
   count.textContent = '00:'+String(seconds).padStart(2,'0');
-  count.style.setProperty('--duel-clock',Math.min(100,seconds/(OFFER_MS/1000)*100)+'%');
+  count.style.setProperty('--duel-clock',Math.min(100,seconds/(duration/1000)*100)+'%');
 }
 
 /* ---------- Canlı Düello: rakip arama ---------- */
@@ -465,7 +466,7 @@ async function startLive(options) {
       <img class="dm-duel-matchmaking-art" src="${MATCHMAKING_ART}" alt="" aria-hidden="true" width="853" height="1844">
       <h2 class="dm-duel-matchmaking-title">Rakip aranıyor</h2>
       <p class="dm-race-sr">Canlı Düello. Kazanana 300 XP ve 50 altın.</p>
-      <div class="ld-count" role="timer" aria-label="Rakip arama süresi" aria-live="off">00:30</div>
+      <div class="ld-count" role="timer" aria-label="Rakip arama süresi" aria-live="off">00:${SEARCH_MS/1000}</div>
       <span class="dm-duel-matchmaking-status" data-matchmaking-status>Davet gönderildi</span>
       <p class="ld-search-sub ld-steps">Rakip bulunamazsa Papi ile düello başlayacak.</p>
       <div class="dm-duel-matchmaking-glow" aria-hidden="true"></div>
@@ -503,8 +504,8 @@ async function startLive(options) {
     t0 = Date.now();
     holdListener = h => { if (h?.id === d.id) onHold(h); };
     if (d.broadcast) lobbySend('seek', {id: d.id, name: who(), level: d.level || 1, at: Date.now()});
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); paintSearchClock(count,s); }, 250);
-    const p = await waitMatch(d.id, owner, [3000, 6000, 12000, 18000, 24000, OFFER_MS + 600, OFFER_MS + 3000], () => stop, onHold);
+    clock = setInterval(() => { const s = Math.max(0, Math.ceil((SEARCH_MS - (Date.now() - t0)) / 1000)); paintSearchClock(count,s,SEARCH_MS); }, 250);
+    const p = await waitMatch(d.id, owner, [3000, 6000, 12000, SEARCH_MS + 600, SEARCH_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;
     if (p?.ok && p.status === 'matched') {
