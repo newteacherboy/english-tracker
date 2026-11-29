@@ -32,7 +32,19 @@ export function releaseAPI(db:any,json:any){
    const settled=await db.rpc('dm_settle_weeks');if(settled.error)throw settled.error;
    const {data,error}=await db.rpc('dm_weekly_claim',{actor:a.student_id});if(error)throw error;
    let winners:any[]=[];
-   if(data?.week_start){const result=await db.from('dm_weekly_results').select('rank_no,league,gold,energy,students(username)').eq('week_start',data.week_start).eq('league',data.league).order('rank_no').limit(3);if(!result.error)winners=(result.data||[]).map((r:any)=>({rank:r.rank_no,name:r.students?.username||'Oyuncu',gold:r.gold,energy:r.energy}));}
+   if(data?.week_start){
+    const result=await db.from('dm_weekly_results').select('student_id,rank_no,league,gold,energy,students(username)').eq('week_start',data.week_start).eq('league',data.league).order('rank_no').limit(3);
+    if(!result.error){
+     const rows=result.data||[];
+     const ids=rows.map((r:any)=>r.student_id).filter(Boolean);
+     const avatars=new Map<string,any>();
+     if(ids.length){
+      const extra=await db.from('extra_data').select('student_id,karakter:value->karakter').in('student_id',ids).eq('key_name','yo');
+      if(!extra.error)for(const row of extra.data||[])if(row.karakter)avatars.set(row.student_id,row.karakter);
+     }
+     winners=rows.map((r:any)=>({rank:r.rank_no,name:r.students?.username||'Oyuncu',gold:r.gold,energy:r.energy,karakter:avatars.get(r.student_id)||null}));
+    }
+   }
    return json({ok:true,rapor:data?{...data,winners}:data});
   }
   return null;

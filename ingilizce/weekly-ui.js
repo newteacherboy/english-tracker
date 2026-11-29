@@ -76,8 +76,22 @@ async function weekly(){
  const seenKey='dm.league.final:'+owner+':'+r.week_start;
  if(localStorage.getItem(seenKey)){api('haftalikPerformansGoruldu',{hafta:r.week_start}).catch(()=>{});return;}
  const winners=Array.isArray(r.winners)?r.winners.slice(0,3):[];
- const rewards=[n(r.gold)>0?'<span>🪙<b>+'+n(r.gold)+'</b> Altın</span>':'',n(r.energy)>0?'<span>⚡<b>+'+n(r.energy)+'</b> Enerji</span>':''].join('');
- panel.innerHTML=`<div class="dm-weekly-card dm-league-celebration"><button type="button" class="dm-final-close" aria-label="Duyuruyu kapat">×</button><div class="dm-final-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>'<i style="--i:'+i+'"></i>').join('')}</div><div class="dm-final-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><span aria-hidden="true">🏆</span></div><h2 id="dmWeeklyTitle">Haftanın yıldızları!</h2><p>${date(r.week_start)} haftası · ${esc(league||'Lig')}<br><b>Ligi ${n(r.rank_no)}. sırada bitirdin!</b></p>${winners.length?'<div class="dm-final-podium">'+winners.map(w=>'<div><strong>'+n(w.rank)+'.</strong><span>'+esc(w.name)+'</span></div>').join('')+'</div>':''}<h3>Kazandığın ödüller</h3>${rewards?'<div class="dm-final-rewards">'+rewards+'</div><small>Ödüllerin hesabına eklendi.</small>':'<p>Bu hafta lig ödülü kazanmadın. Yeni hafta, yeni bir fırsat!</p>'}<p class="dm-final-motivation">${esc(motivation)}</p><button type="button" class="dm-final-ready">Yeni haftaya hazırım! ✨</button></div>`;
+ const medal=rank=>rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'🏅';
+ const winnerAvatar=w=>{
+  const name=String(w?.name||'Oyuncu').trim();
+  const profile=w?.karakter&&typeof w.karakter==='object'?{karakter:w.karakter}:undefined;
+  const svg=typeof window.karakterSvg==='function'?window.karakterSvg(name,56,profile):'';
+  if(svg)return '<span class="dm-final-avatar is-svg" aria-hidden="true">'+svg+'</span>';
+  const mascot=typeof window.ogrenciMaskotSec==='function'?window.ogrenciMaskotSec(name):'';
+  if(mascot)return '<span class="dm-final-avatar is-mascot" aria-hidden="true">'+esc(mascot)+'</span>';
+  return '<span class="dm-final-avatar is-initial" aria-hidden="true">'+esc((name[0]||'?').toLocaleUpperCase('tr-TR'))+'</span>';
+ };
+ const podiumHtml=winners.length?'<div class="dm-final-podium">'+winners.map(w=>{const rk=n(w.rank);return '<div class="dm-final-step" data-rank="'+rk+'"><strong class="dm-final-rank-badge"><span aria-hidden="true">'+medal(rk)+'</span> '+rk+'.</strong>'+winnerAvatar(w)+'<span class="dm-final-name">'+esc(w.name)+'</span></div>';}).join('')+'</div>':'';
+ const rewards=[
+  n(r.gold)>0?'<span class="dm-final-reward-pill"><span class="dm-final-reward-icon" aria-hidden="true">🪙</span><b>+'+n(r.gold)+'</b><em>Altın</em></span>':'',
+  n(r.energy)>0?'<span class="dm-final-reward-pill"><span class="dm-final-reward-icon" aria-hidden="true">⚡</span><b>+'+n(r.energy)+'</b><em>Enerji</em></span>':''
+ ].join('');
+ panel.innerHTML=`<div class="dm-weekly-card dm-league-celebration"><button type="button" class="dm-final-close" aria-label="Duyuruyu kapat">×</button><div class="dm-final-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>'<i style="--i:'+i+'"></i>').join('')}</div><div class="dm-final-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><span aria-hidden="true">🏆</span></div><h2 id="dmWeeklyTitle">Haftanın yıldızları!</h2><p class="dm-final-meta">${date(r.week_start)} haftası · ${esc(league||'Lig')}</p><div class="dm-final-rank">Ligi ${n(r.rank_no)}. sırada bitirdin!</div>${podiumHtml}<h3 class="dm-final-rewards-title">Kazandığın ödüller</h3>${rewards?'<div class="dm-final-rewards">'+rewards+'</div><small class="dm-final-credited">Ödüllerin hesabına eklendi.</small>':'<p class="dm-final-meta">Bu hafta lig ödülü kazanmadın. Yeni hafta, yeni bir fırsat!</p>'}<p class="dm-final-motivation">${esc(motivation)}</p><button type="button" class="dm-final-ready">Yeni haftaya hazırım! ✨</button></div>`;
  const prev=document.activeElement;
  const dismiss=()=>{localStorage.setItem(seenKey,'1');panel.remove();prev?.focus?.();api('haftalikPerformansGoruldu',{hafta:r.week_start}).catch(()=>{});};
  panel.querySelectorAll('button').forEach(b=>b.onclick=dismiss);

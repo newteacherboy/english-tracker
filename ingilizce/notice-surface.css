@@ -37,15 +37,15 @@
 }
 .dm-notice-sheet .dm-notice-hero {
   display:grid!important;place-items:center!important;justify-self:center!important;
-  width:min(100%,180px)!important;height:clamp(80px,15dvh,120px)!important;
-  border-radius:18px!important;background:#eff9f6!important;
+  width:min(100%,150px)!important;height:clamp(80px,14dvh,116px)!important;
+  border-radius:0!important;background:transparent!important;
 }
 .dm-notice-sheet[data-notice-size="compact"] .dm-notice-hero {
   align-self:center!important;width:54px!important;height:62px!important;background:transparent!important;
 }
-.dm-notice-sheet[data-notice-mood="concerned"] .dm-notice-hero {background:#fff1e8!important}
+.dm-notice-sheet[data-notice-mood="concerned"] .dm-notice-hero,
 .dm-notice-sheet[data-notice-mood="happy"] .dm-notice-hero,
-.dm-notice-sheet[data-notice-mood="excited"] .dm-notice-hero {background:#fff1f0!important}
+.dm-notice-sheet[data-notice-mood="excited"] .dm-notice-hero {background:transparent!important}
 .dm-notice-hero > :is(img,svg) {display:block!important;width:auto!important;height:100%!important;max-width:100%!important;object-fit:contain!important}
 .dm-notice-hero svg {animation:dmPapiFloat 3.4s ease-in-out infinite}
 .dm-notice-hero :is(.p-eyeClosed,.p-eyeHappy,.p-lid,.p-fx,.p-glasses) {opacity:0}
@@ -136,5 +136,112 @@
 }
 @media(prefers-reduced-motion:reduce){
   .dm-notice-sheet *,.dm-notice-sheet .dm-notice-primary::after {animation:none!important;transition:none!important}
+}
+/* Weekly league summary sheet: centered hierarchy, podium avatars and balanced reward chips. */
+#dmWeeklyPanel.dm-notice-sheet .dm-notice-panel {text-align:center!important}
+#dmWeeklyPanel.dm-notice-sheet .dm-notice-copy {
+  text-align:center!important;padding:2px 2px 6px!important;
+}
+#dmWeeklyPanel.dm-notice-sheet #dmWeeklyTitle {
+  margin:0 0 4px!important;text-align:center!important;color:#142442!important;
+  font:900 clamp(22px,5.8vw,27px)/1.18 Nunito,system-ui,sans-serif!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-meta {
+  margin:0 0 8px!important;text-align:center!important;color:#5a6b84!important;
+  font:700 13.5px/1.4 Nunito,system-ui,sans-serif!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rank {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  margin:0 auto 12px!important;padding:5px 14px!important;border-radius:999px!important;
+  background:#f1f5ff!important;border:1px solid #dbe4ff!important;
+  color:#273b69!important;font:850 13.5px/1.25 Nunito,system-ui,sans-serif!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium {
+  display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  align-items:end!important;gap:8px!important;margin:6px 0 14px!important;padding:0!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium > .dm-final-step,
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium > div {
+  display:flex!important;flex-direction:column!important;align-items:center!important;
+  justify-content:flex-end!important;gap:6px!important;min-width:0!important;
+  padding:11px 6px 10px!important;border-radius:18px!important;text-align:center!important;
+  box-sizing:border-box!important;border:1px solid transparent!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium > :is([data-rank="1"],:first-child) {
+  order:1!important;min-height:134px!important;
+  background:linear-gradient(180deg,#fff8db,#ffe07d)!important;
+  border-color:#f4ca5c!important;box-shadow:0 6px 16px #eab30824!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium > :is([data-rank="2"],:nth-child(2)) {
+  order:0!important;min-height:116px!important;
+  background:linear-gradient(180deg,#f5f3ff,#e7e2fb)!important;
+  border-color:#d8cff7!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium > :is([data-rank="3"],:nth-child(3)) {
+  order:2!important;min-height:108px!important;
+  background:linear-gradient(180deg,#fff4ec,#fddfc8)!important;
+  border-color:#f3c8a7!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rank-badge {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:3px!important;
+  font:900 13px/1 Nunito,system-ui,sans-serif!important;color:#1d2b49!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-avatar {
+  width:46px!important;height:46px!important;border-radius:50%!important;
+  display:grid!important;place-items:center!important;overflow:hidden!important;flex:none!important;
+  background:#fff!important;border:2.5px solid #fff!important;
+  box-shadow:0 3px 9px #1424421f!important;color:#3b2c66!important;
+  font:900 22px/1 Nunito,system-ui,sans-serif!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-podium > :is([data-rank="1"],:first-child) .dm-final-avatar {
+  width:54px!important;height:54px!important;font-size:26px!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-avatar svg {
+  width:100%!important;height:100%!important;display:block!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-avatar.is-initial {
+  background:linear-gradient(135deg,#eef2ff,#e0e7ff)!important;color:#3730a3!important;
+  font-size:19px!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-name {
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;
+  font:800 12.5px/1.25 Nunito,system-ui,sans-serif!important;color:#182441!important;
+  overflow-wrap:anywhere!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rewards-title {
+  margin:2px 0 8px!important;text-align:center!important;
+  font:850 14px/1.25 Nunito,system-ui,sans-serif!important;color:#475569!important;
+  letter-spacing:.2px!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rewards {
+  display:flex!important;flex-wrap:wrap!important;align-items:center!important;
+  justify-content:center!important;gap:10px!important;margin:0 0 6px!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rewards > .dm-final-reward-pill,
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rewards > span {
+  display:inline-flex!important;align-items:center!important;justify-content:center!important;
+  gap:8px!important;flex:0 1 auto!important;min-width:144px!important;
+  padding:11px 18px!important;border-radius:16px!important;
+  border:1.5px solid #e7d9ff!important;background:linear-gradient(180deg,#ffffff,#faf7ff)!important;
+  box-shadow:0 3px 10px #5224a214!important;text-align:center!important;
+  font:700 14px/1.2 Nunito,system-ui,sans-serif!important;color:#42516b!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-reward-icon {
+  font-size:21px!important;line-height:1!important;flex:none!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rewards b {
+  font:900 22px/1 Nunito,system-ui,sans-serif!important;color:#6621bc!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-rewards em {
+  font-style:normal!important;font:800 14px/1 Nunito,system-ui,sans-serif!important;color:#42516b!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-credited {
+  display:block!important;margin:4px 0 8px!important;text-align:center!important;
+  font:600 12.5px/1.35 Nunito,system-ui,sans-serif!important;color:#64748b!important;
+}
+#dmWeeklyPanel.dm-notice-sheet .dm-final-motivation {
+  margin:4px 0 2px!important;text-align:center!important;
+  font:700 14px/1.45 Nunito,system-ui,sans-serif!important;color:#334155!important;
 }
 }
