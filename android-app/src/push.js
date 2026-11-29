@@ -1,7 +1,7 @@
 import { createPushPolicy } from './push-policy.js';
 
 // Anlık bildirimler: izin (Papi'nin kibar sorusuyla), cihaz jetonunun sunucuya kaydı, bildirime dokununca ilgili sekme.
-const TAB_TO_SCREEN = { parkur: 'tab-dunya', arkadaslar: 'tab-meduakis', oyunlar: 'tab-aktiviteler', derscalis: 'tab-derscalis', magaza: 'tab-magaza', profil: 'tab-profile-menu' };
+const TAB_TO_SCREEN = { duello: 'tab-duel-home', parkur: 'tab-dunya', arkadaslar: 'tab-meduakis', oyunlar: 'tab-aktiviteler', derscalis: 'tab-derscalis', magaza: 'tab-magaza', profil: 'tab-profile-menu' };
 
 export function createPush({ plugin, platform = 'android', win, endpoint, isTeacher }) {
   const doc = win.document;
@@ -32,9 +32,15 @@ export function createPush({ plugin, platform = 'android', win, endpoint, isTeac
       if (text) win.DijiMeduPapiFeedback?.notice?.(text);
     });
     await plugin.addListener('pushNotificationActionPerformed', a => {
-      const screen = TAB_TO_SCREEN[a?.notification?.data?.tab];
+      const data = a?.notification?.data;
+      const screen = TAB_TO_SCREEN[data?.tab];
       if (!screen) return;
-      const go = () => doc.querySelector(`#bottomNavMobile [data-ekran="${screen}"]`)?.click();
+      const go = () => {
+        doc.querySelector(`#bottomNavMobile [data-ekran="${screen}"]`)?.click();
+        if (data.tab === 'duello' && /^[0-9a-f-]{36}$/i.test(data.duelId || '')) {
+          void win.dmLiveDuel?.openInvite?.(data.duelId);
+        }
+      };
       if (doc.readyState === 'complete') setTimeout(go, 800); else win.addEventListener('load', () => setTimeout(go, 1500), { once: true });
     });
   }
@@ -67,7 +73,7 @@ export function createPush({ plugin, platform = 'android', win, endpoint, isTeac
       || [...doc.querySelectorAll('.dm-session-surface,[role="dialog"],.dmu-veil,.dmb-veil,#genelSonucOverlay.acik')].some(visible);
   }
   async function maybeAsk() {
-    if (!signedIn() || busy()) return;
+    if (win.dmNotificationPermissionManaged || !signedIn() || busy()) return;
     let p; try { p = await plugin.checkPermissions(); } catch { return; }
     if (p.receive === 'granted') { void sync(); return; }
     const pol = current();

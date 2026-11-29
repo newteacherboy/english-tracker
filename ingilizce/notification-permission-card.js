@@ -1,4 +1,4 @@
-/* Parkurda kalıcı, ödülsüz bildirim daveti. Yalnız cihazdaki gerçek izin kartı kaldırır. */
+/* Cihaz başına bir izin paneli ve Parkurdan elle erişim. */
 (function () {
   'use strict';
   var C = window.Capacitor, service = null, kind = '', permission = '', busy = false, checking = false, queued = false;
@@ -12,7 +12,63 @@
     }
   } catch (_) { return; }
   if (!service) return;
-  var platform = C.getPlatform(), help = false;
+  window.dmNotificationPermissionManaged = true;
+  var platform = C.getPlatform(), help = false, sheet = null, seen = false, offerTimer = 0;
+  var offerKey = 'dm_notification_sheet_seen_v1';
+  try { seen = localStorage.getItem(offerKey) === '1'; } catch (_) {}
+  function eligible() {
+    try {
+      return !!localStorage.getItem('ing_token') && typeof aktifOgrenciAdi !== 'undefined' &&
+        !!aktifOgrenciAdi && !['teacher','dijimedu_demo'].includes(String(aktifOgrenciAdi).toLowerCase()) &&
+        !window.dmGuestMode && !window.dmTeacherPortalMode && !window.dmAndroidIsTeacher?.();
+    } catch (_) { return false; }
+  }
+  function closeSheet() {
+    if (!sheet) return;
+    sheet.close();
+    sheet.remove();
+    sheet = null;
+  }
+  function offer() {
+    if (seen || !permission || permission === 'granted' || !eligible() || document.hidden ||
+      document.getElementById('dmBootSplash')) return;
+    if (document.body.classList.contains('dm-play-session') || window.dmAndroidAds?.busy || [...document.querySelectorAll('dialog[open],[role="dialog"],.dm-session-surface,#genelSonucOverlay.acik,#dmRemindHost')]
+      .some(function (el) { return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; })) {
+      planOffer();
+      return;
+    }
+    var dialog = document.createElement('dialog');
+    dialog.className = 'dm-notification-sheet';
+    dialog.setAttribute('aria-labelledby', 'dmNotificationSheetTitle');
+    dialog.innerHTML = '<img src="discovery-assets/papi-mektup.webp" alt="" width="72" height="72">' +
+      '<h2 id="dmNotificationSheetTitle">Bildirimlere izin ver</h2>' +
+      '<p>'+ (kind === 'PushNotifications' ? 'Düello davetlerini ve yeni takipçilerini telefonunda gör.' :
+        'Papi günlük çalışma serin için sana hatırlatma göndersin.') + '</p>' +
+      '<p class="dm-notification-sheet-help" role="status" hidden></p>' +
+      '<button type="button" class="dm-npc-allow" autofocus>İzin ver</button>' +
+      '<button type="button" class="dm-npc-later">Şimdi değil</button>';
+    dialog.querySelector('.dm-npc-allow').onclick = allow;
+    dialog.querySelector('.dm-npc-later').onclick = closeSheet;
+    dialog.addEventListener('cancel', function (event) { event.preventDefault(); closeSheet(); });
+    document.body.append(dialog);
+    try { dialog.showModal(); } catch (_) { dialog.remove(); return; }
+    sheet = dialog;
+    seen = true;
+    try { localStorage.setItem(offerKey, '1'); } catch (_) {}
+  }
+  function planOffer() {
+    if (seen || offerTimer || !permission || permission === 'granted' || !eligible()) return;
+    offerTimer = setTimeout(function () { offerTimer = 0; offer(); }, 1400);
+  }
+  function paintSheet() {
+    if (!sheet) return;
+    if (permission === 'granted') { closeSheet(); return; }
+    var button = sheet.querySelector('.dm-npc-allow'), note = sheet.querySelector('.dm-notification-sheet-help');
+    button.disabled = busy || (help && permission === 'denied');
+    button.textContent = busy ? 'Bekle…' : 'İzin ver';
+    note.hidden = !help;
+    if (help) note.textContent = helpText();
+  }
   function state(p) { return String(p && (kind === 'PushNotifications' ? p.receive : p.display) || ''); }
   function helpText() {
     return platform === 'ios'
@@ -42,13 +98,14 @@
       note.hidden = !help;
       if (help) note.textContent = helpText();
     });
+    paintSheet();
   }
   async function refresh() {
     if (checking || busy || document.hidden) return;
     checking = true;
     try { permission = state(await service.checkPermissions()); }
     catch (_) { /* Geçici köprü hatası mevcut kartı veya izin durumunu değiştirmez. */ }
-    finally { checking = false; paint(); }
+    finally { checking = false; paint(); planOffer(); }
   }
   async function enabled() {
     // Var olan push katmanı cihaz jetonunu ve hesap bağını yönetir; yeni bir ödül/API yok.
@@ -81,6 +138,8 @@
     }).observe(document.body, { childList: true, subtree: true });
     document.addEventListener('visibilitychange', function () { if (!document.hidden) void refresh(); });
     document.addEventListener('dm:login', function () { void refresh(); });
+    document.addEventListener('dm:boot-ready', function () { void refresh(); });
+    document.addEventListener('dm:logout', closeSheet);
     window.addEventListener('focus', function () { void refresh(); });
     try {
       var app = C.Plugins && C.Plugins.App || C.registerPlugin('App');

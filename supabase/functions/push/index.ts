@@ -64,7 +64,7 @@ async function isAdmin(s: any) {
 }
 
 type Device = { token: string; platform: string };
-async function sendAll(devices: Device[], msg: { title: string; body: string; tab?: string }) {
+async function sendAll(devices: Device[], msg: { title: string; body: string; tab?: string; expiresAt?: number; duelId?: string }) {
   let sent = 0, failed = 0, missing = 0; const dead: string[] = [];
   const android = devices.filter(d => d.platform !== 'ios').map(d => d.token), ios = devices.filter(d => d.platform === 'ios').map(d => d.token);
   // Bir platformun anahtarı eksikse diğeri yine gönderilir.
@@ -77,7 +77,10 @@ async function sendAll(devices: Device[], msg: { title: string; body: string; ta
   for (let i = 0; apns && i < ios.length; i += 20) {
     await Promise.all(ios.slice(i, i + 20).map(async t => {
       try {
-        const r = await fetch('https://api.push.apple.com/3/device/' + t, { method: 'POST', headers: { authorization: 'bearer ' + apns, 'apns-topic': IOS_TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10' }, body: iosBody, signal: AbortSignal.timeout(10000) });
+        if (msg.expiresAt && Date.now() >= msg.expiresAt) return;
+        const headers = new Headers({ authorization: 'bearer ' + apns, 'apns-topic': IOS_TOPIC, 'apns-push-type': 'alert', 'apns-priority': '10' });
+        if (msg.expiresAt) headers.set('apns-expiration', String(Math.floor(msg.expiresAt / 1000)));
+        const r = await fetch('https://api.push.apple.com/3/device/' + t, { method: 'POST', headers, body: iosBody, signal: AbortSignal.timeout(10000) });
         if (r.ok) { sent++; return; }
         const j = await r.json().catch(() => ({}));
         failed++; if (apnsDead(r.status, j)) dead.push(t);
@@ -89,7 +92,9 @@ async function sendAll(devices: Device[], msg: { title: string; body: string; ta
   for (let i = 0; i < tokens.length; i += 20) {
     await Promise.all(tokens.slice(i, i + 20).map(async t => {
       try {
-        const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + auth!.value, 'Content-Type': 'application/json' }, body: JSON.stringify(fcmMessage(t, msg)), signal: AbortSignal.timeout(10000) });
+        const ttl = msg.expiresAt ? Math.floor((msg.expiresAt - Date.now()) / 1000) : undefined;
+        if (ttl !== undefined && ttl < 1) return;
+        const r = await fetch(url, { method: 'POST', headers: { Authorization: 'Bearer ' + auth!.value, 'Content-Type': 'application/json' }, body: JSON.stringify(fcmMessage(t, { ...msg, ttl })), signal: AbortSignal.timeout(10000) });
         if (r.ok) { sent++; return; }
         const j = await r.json().catch(() => ({}));
         failed++; if (deadToken(r.status, j)) dead.push(t);
@@ -106,6 +111,28 @@ Deno.serve(async req => {
   let body: any;
   try { const raw = await req.text(); if (raw.length > 8192) return reply({ error: 'Request too large' }, 413); body = JSON.parse(raw); } catch { return reply({ error: 'Invalid request' }, 400); }
   if (!body || typeof body !== 'object') return reply({ error: 'Invalid request' }, 400);
+  if (body.action === 'socialEvent') {
+    const event = body.event;
+    if (typeof event !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event)) {
+      return reply({ ok: false }, 400);
+    }
+    // Only a fresh, unconsumed event created by a trusted trigger can select a recipient.
+    const { data: social, error } = await db.rpc('dm_take_social_push', { p_event: event });
+    if (error) return reply({ ok: false }, 503);
+    if (!social || !['follow', 'duel'].includes(social.kind)) return reply({ ok: false }, 403);
+
+    const { data: rows, error: devicesError } = await db.from('dm_push_tokens').select('token,platform')
+      .eq('student_id', social.recipient).order('updated_at', { ascending: false }).limit(20);
+    if (devicesError) return reply({ ok: false }, 503);
+    if (!rows?.length) return reply({ ok: true });
+    const message = social.kind === 'duel'
+      ? { title: 'Canlı düello daveti', body: 'Bir oyuncu seni düelloya davet etti.', tab: 'duello', duelId: social.duelId, expiresAt: Date.parse(social.expiresAt) }
+      : { title: 'Yeni takipçi', body: 'DijiMedu’da yeni bir takipçin var.' };
+    try { await sendAll(rows as Device[], message); }
+    catch { return reply({ ok: false }, 503); }
+    return reply({ ok: true });
+  }
+
   const s = await session(req);
   if (!s) return reply({ ok: false, mesaj: 'Oturum gerekli.' }, 401);
 

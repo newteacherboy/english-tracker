@@ -367,3 +367,30 @@ html[data-dm-theme="night"] body.dm-study-design:has(#tab-derscalis.su-active) #
 html[data-dm-theme="night"] body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen] #dcAnlatimIcerik .dc-word{
   color:#321e50!important;background:#ffdf85!important;
 }
+
+/* The approved Team and Ranking layouts use a continuous white surface. */
+html[data-dm-theme="night"] body #tab-meduakis.fr-home-view:is(.fr-team-view,.fr-ranking-view) .akis-baslik {
+  background:#fff!important;
+}
+html[data-dm-theme="night"] body #tab-meduakis.fr-home-view:is(.fr-team-view,.fr-ranking-view) .akis-baslik>h2,
+html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-tasks h3 {
+  color:#142746!important;
+  -webkit-text-fill-color:#142746!important;
+}
+html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-team-rank-points small {
+  color:#526780!important;
+  -webkit-text-fill-color:#526780!important;
+}
+html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-open-ranking :is(.dm-lig-row,.dm-lig-more) {
+  background:#fff!important;
+  border-color:#dce2f0!important;
+  color:#142746!important;
+  -webkit-text-fill-color:currentColor!important;
+}
+html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-lig-self {
+  background:#eef2ff!important;
+}
+html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-lig-rank {
+  background:#eaf0ff!important;
+  color:#2940b8!important;
+}

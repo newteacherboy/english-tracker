@@ -292,6 +292,22 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(!hazineLaunchTimer)hazineLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-hazine-launch]')){clearInterval(hazineLaunchTimer);hazineLaunchTimer=null;return}updateHazineLaunch()},1000);
   return card;
  }
+ function featuredGame(card){
+  const {ggId:id,ggTitle:title,ggGate:gate}=card.dataset;
+  const surf=card.id.startsWith('papiDalgaSorfu');
+  const open=allowed(gate);
+  const action=open?'Oyna':(window.DijiProgressionCatalog?.gates[gate]||30)+'. seviyede açılır';
+  const description=surf?'Dalgaları aş ve doğru kelimeyi yakala.':'Doğru kelimeyi seç ve golünü at.';
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='papi-farm-launch gg-featured-game '+(surf?'gg-featured-surf':'gg-featured-goal');
+  button.dataset.ggSource=id;
+  button.innerHTML='<img alt="" src="'+esc(gameCovers[card.id])+'" loading="lazy" decoding="async"><span class="farm-launch-shade"></span>'+
+   '<span class="farm-launch-copy"><strong>'+esc(title)+'</strong><span class="farm-launch-caption">'+description+
+   '</span><b class="farm-launch-time">'+esc(action)+'</b></span>';
+  button.onclick=()=>premiumEntry(card);
+  return button;
+ }
  function renderList(host,all){
   const list=host.querySelector('.gg-overview');
   const surfFreeOk=window.dmDalgaSorfu?.hasFreeQuota?.()!==false;
@@ -318,8 +334,12 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const signature=[account(),!!window.dmTeacherPortalMode,party,skill,surfFreeOk,sapanFreeOk,sapanLaunch,dortnalaFreeOk,dortnalaLaunch,typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,...cards.map(card=>card.dataset.ggId+':'+allowed(card.dataset.ggGate))].join('|');
   if(list.dataset.signature===signature)return;
   list.dataset.signature=signature;
-  const focused=document.activeElement?.closest('.gg-shelf-card')?.dataset.ggSource;
-  list.replaceChildren(...cards.map(card=>{
+  const focused=document.activeElement?.closest('[data-gg-source]')?.dataset.ggSource;
+  const featured=window.dmTeacherPortalMode?[]:[
+   cards.find(card=>card.id==='papiDalgaSorfuPremium')||cards.find(card=>card.id==='papiDalgaSorfuFree'),
+   cards.find(card=>card.id==='kelimeGoluSolo')||cards.find(card=>card.id==='kelimeGoluDuo')
+  ].filter(Boolean);
+  list.replaceChildren(...featured.map(featuredGame),...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle:title,ggCategory:category,ggGate:gate}=card.dataset;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';
    const isDortnala=card.id==='papiDortnalaPremium'||card.id==='papiDortnalaFree';
@@ -340,10 +360,13 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   }));
   const showFarm=!window.dmTeacherPortalMode&&['solo','premium','all'].includes(party);
   const showHazineBanner=!window.dmTeacherPortalMode&&typeof window.papiHazineAviAc==='function'&&['solo','premium','all'].includes(party);
-  if(showHazineBanner)list.prepend(hazineLaunchCard());
-  if(showDortnalaBanner)list.prepend(dortnalaLaunchCard());
-  if(showSapanBanner)list.prepend(sapanLaunchCard());
-  if(showFarm)list.prepend(farmLaunchCard());
+  const launches=[
+   [showFarm,farmLaunchAt,farmLaunchCard],
+   [showDortnalaBanner,window.dmDortnala?.launchAt||0,dortnalaLaunchCard],
+   [showSapanBanner,sapanLaunchAt,sapanLaunchCard],
+   [showHazineBanner,hazineLaunchAt,hazineLaunchCard]
+  ];
+  launches.filter(([show])=>show).sort((a,b)=>a[1]-b[1]).forEach(([, ,make])=>list.append(make()));
   if(!cards.length&&!showFarm&&!showSapanBanner&&!showDortnalaBanner&&!showHazineBanner){
    const empty=document.createElement('p');empty.className='gg-list-empty';empty.setAttribute('role','status');
    empty.textContent='Bu filtrede oyun bulunamadı.';list.append(empty);
