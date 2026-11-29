@@ -7,6 +7,7 @@ export function validToken(t) {
 }
 // FCM HTTP v1 mesajı. Uygulama içi yönlendirme için yalnız izinli sekme adları.
 const TABS = ['duello', 'parkur', 'oyunlar', 'magaza', 'derscalis', 'arkadaslar', 'profil'];
+/** @param {string} token @param {{title: string, body: string, tab?: string, ttl?: number, duelId?: string}} options */
 export function fcmMessage(token, { title, body, tab, ttl, duelId }) {
   const data = { kaynak: 'dm' };
   if (TABS.includes(tab)) data.tab = tab;
@@ -21,6 +22,7 @@ export function deadToken(status, json) {
 
 // iPhone (APNs, doğrudan Apple). Jeton cihazın 64 haneli onaltılık APNs jetonudur.
 export const IOS_TOPIC = 'com.dijimedu.ingilizce';
+/** @param {{title: string, body: string, tab?: string, duelId?: string}} options */
 export function apnsMessage({ title, body, tab, duelId }) {
   const m = { aps: { alert: { title, body }, sound: 'default' }, kaynak: 'dm' };
   if (TABS.includes(tab)) m.tab = tab;
