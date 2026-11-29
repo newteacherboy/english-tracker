@@ -979,3 +979,133 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 @media (prefers-reduced-motion:reduce) {
   #dmDuelHome.dm-duel-page .dm-duel-quick.dm-duel-race::after { animation:none; }
 }
+
+/* Approved race matchmaking artwork with a live clock and interactive controls. */
+.dm-race-layer.ld-layer.dm-race-searching {
+  --race-safe-top: max(env(safe-area-inset-top, 0px), var(--race-wait-top, 0px));
+  padding: var(--race-safe-top) max(0px, env(safe-area-inset-right, 0px))
+    max(0px, env(safe-area-inset-bottom, 0px)) max(0px, env(safe-area-inset-left, 0px));
+  justify-content: safe center;
+  align-items: center;
+  background: #031223;
+  overflow-y: auto;
+}
+.dm-race-searching.dm-race-ios { --race-wait-top: 62px; }
+.dm-race-matchmaking {
+  position: relative;
+  flex: none;
+  width: min(100%, calc((100dvh - var(--race-safe-top) - env(safe-area-inset-bottom, 0px)) * 853 / 1844));
+  aspect-ratio: 853 / 1844;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.dm-race-matchmaking-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.dm-race-matchmaking .dm-race-matchmaking-clock {
+  position: absolute;
+  left: 35%;
+  top: 29.13%;
+  width: 30%;
+  height: 5.36%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 24%;
+  background: radial-gradient(ellipse, #002b39 5%, #001d2d 68%, #00222e);
+  color: #bdffff;
+  font: italic 900 9.05cqw / 1 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 9px #00ecffb3, 0 0 19px #00ecff66;
+  box-shadow: 0 0 7px 3px #002532;
+}
+.dm-race-matchmaking-close,
+.dm-race-matchmaking .dm-race-matchmaking-cancel {
+  position: absolute;
+  appearance: none;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: transparent;
+  text-shadow: none;
+  cursor: pointer;
+  box-shadow: none;
+  -webkit-tap-highlight-color: #70f7ff35;
+}
+.dm-race-matchmaking-close { top: 1.5%; right: 3%; width: 10.5%; height: 4.8%; min-width: 40px; min-height: 40px; border-radius: 50%; }
+.dm-race-matchmaking-actions { position: absolute; inset: 0; pointer-events: none; }
+.dm-race-matchmaking .dm-race-matchmaking-cancel {
+  pointer-events: auto;
+  left: 5%;
+  right: 5%;
+  top: 87.9%;
+  height: 6.4%;
+  min-height: 42px;
+  width: 90%;
+  border-radius: 18px;
+}
+.dm-race-matchmaking button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.dm-race-matchmaking .dm-race-matchmaking-notice {
+  position: absolute;
+  margin: 0;
+  top: 70.1%;
+  left: 10%;
+  width: 80%;
+  min-height: 5.1%;
+  display: grid;
+  place-items: center;
+  padding: .2em .5em;
+  box-sizing: border-box;
+  background: #061b31f7;
+  border-radius: 10px;
+  color: #f2faff;
+  font: 650 3.5cqw / 1.25 system-ui, sans-serif;
+  text-align: center;
+  text-wrap: balance;
+}
+.dm-race-matchmaking-scan {
+  position: absolute;
+  top: 24.8%;
+  left: 32%;
+  width: 36%;
+  aspect-ratio: 1;
+  pointer-events: none;
+  border-radius: 50%;
+  box-shadow: 0 0 15px #00e9f433, inset 0 0 10px #00e9f433;
+  animation: dm-race-search-pulse 2.2s ease-in-out infinite;
+}
+.dm-race-sr {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  white-space: nowrap !important;
+  clip-path: inset(50%) !important;
+}
+@keyframes dm-race-search-pulse {
+  0%,100% { opacity: .35; }
+  50% { opacity: 1; box-shadow: 0 0 19px #00e9f46b, inset 0 0 15px #00e9f433; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .dm-race-layer.ld-layer.dm-race-searching { justify-content: flex-start; }
+  .dm-race-matchmaking { width: min(100%, 340px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-race-matchmaking-scan { animation: none; }
+}
+.dm-race-searching .dm-race-matchmaking-actions { width: auto; margin: 0; }
+.dm-race-searching .dm-race-matchmaking-actions .dm-race-matchmaking-cancel {
+  background: transparent;
+  color: transparent;
+}

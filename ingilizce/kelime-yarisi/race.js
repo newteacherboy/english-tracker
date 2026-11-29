@@ -211,6 +211,7 @@ function showResult(result) {
   hud.botResult.textContent = (match.opponent || 'Rakip')+' · '+result.them.correct+' doğru';
   hud.resultReason.textContent = result.xp ? '+'+result.xp+' XP ve +'+result.gold+' altın kazandın!' :
     result.me.correct === result.them.correct ? 'Doğru sayıları eşit. Pistteki mesafeler karşılaştırıldı.' : 'En çok doğru kelimeyi toplayan kazandı.';
+  if (result.teamPoints) hud.resultReason.textContent += ' Takımına +'+result.teamPoints+' puan!';
   hud.again.hidden = false;
   hud.again.focus({preventScroll:true});
   audio.cue(result.outcome === 'win' ? 510 : 300,result.outcome === 'win' ? 990 : 200,.3);

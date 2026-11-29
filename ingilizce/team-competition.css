@@ -830,3 +830,13 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 #tab-meduakis .dm-team-ranking-row.is-leader.is-own-team{outline:2px solid #ffb6a3;outline-offset:2px}
 #tab-meduakis .dm-team-ranking-state{padding:16px 12px;margin:8px 0;border:1px solid #d5e0ed;border-radius:14px;background:#fff;color:#607790;text-align:center;font:800 14px/1.4 Nunito,system-ui,sans-serif}
 @media(max-width:355px){#tab-meduakis .dm-team-ranking-row{grid-template-columns:22px 36px minmax(0,1fr) minmax(49px,auto);gap:6px;padding:8px}#tab-meduakis .dm-team-ranking-row.is-leader{grid-template-columns:25px 48px minmax(0,1fr) minmax(54px,auto);gap:7px;padding:10px 7px;min-height:90px}}
+
+dialog.dm-team-sheet button.dm-team-duel-card.is-race {
+  border-color: #4ce5e1;
+  background: linear-gradient(135deg, #074760, #096b82 60%, #125b8d);
+  color: #f2feff;
+  box-shadow: inset 0 1px 0 #a5fffa66, 0 5px 0 #063c5a, 0 0 19px #25d9e333;
+}
+.dm-team-duel-card.is-race .dm-team-duel-tag { color: #a7ffef; }
+.dm-team-duel-art.is-race-art { background: #003d57; color: #9ffff0; border: 1px solid #5bece6; }
+.dm-team-duel-art.is-race-art svg { display: block; width: 78%; height: auto; }
