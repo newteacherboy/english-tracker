@@ -939,11 +939,11 @@ function ekonomiAl(y: any) {
 /* Öğrencinin gönderdiği kayıtta ekonomi alanlarını sunucudaki değerlere göre düzelt */
 function ekonomiKoru(value: any, e: any) {
   const s = ekonomiAl(e), c = ekonomiAl(value);
-  /* Cihaz yeni sürümü kullanıyorsa (ekoV 2) ve son sunucu işlemini görmüşse harcamalarını (dondurucu kullanımı) kabul et.
+  /* Cihaz yeni sürümü kullanıyorsa (ekoV 2) ve son sunucu işlemini görmüşse altın harcamalarını kabul et.
      Eski sürümdeki cihazların ekonomi alanları tamamen yok sayılır: ne harcayabilir ne kazanabilir, sunucudaki değer korunur. */
   const guncel = !!e && value.ekoV === 2 && c.ekoSurum >= s.ekoSurum;
   value.altin = guncel ? Math.min(c.altin, s.altin) : s.altin;
-  value.dondurucu = guncel ? Math.min(c.dondurucu, s.dondurucu) : s.dondurucu;
+  value.dondurucu = s.dondurucu;
   delete value.jokerEnv; delete value.jokerStok; delete value.dmExtraJoker;
   value.krkSatin = s.krkSatin;
   value.ekoSurum = s.ekoSurum;
@@ -1530,7 +1530,7 @@ async function handle(req: Request, proxy: any = null) {
   }
   const chat=teacherChatAPI({db:supabase,json,memberStudents,clean:temizMetin,queue:kuyrugaEkle,mailShell:mailKabugu,html:metniHtmlYap,escape:hk});
   const adminMailResponse=await adminEmailAPI({db:supabase,json,welcome:onboarding.welcome,publicParticipant,queue:kuyrugaEkle,brevoKey:Deno.env.get('BREVO_API_KEY')}).handle(op,body,a,req.method);if(adminMailResponse)return adminMailResponse;
-  const memberResponse=await memberToolsAPI({db:supabase,json,chat,welcome:onboarding.welcome,hash:sha256,teacherScope:kapsamda,useStreakShield:(sid:string)=>ekonomiGuncelle(sid,(y:any)=>{const d=Math.max(0,Math.floor(num(y.dondurucu)));if(d<1)return {hata:'Seri kalkanı yok.'};y.dondurucu=d-1;return {kalan:d-1};})}).handle(op,body,q,a,req.method);if(memberResponse)return memberResponse;
+  const memberResponse=await memberToolsAPI({db:supabase,json,chat,welcome:onboarding.welcome,hash:sha256,teacherScope:kapsamda}).handle(op,body,q,a,req.method);if(memberResponse)return memberResponse;
   if(op==='iletisimDurumu' && !a)return json({ok:false,hata:'oturum',mesaj:'Öğrenci oturumu gerekli.'},401);
   if(op==='iletisimDurumu' && a.role!=='student')return json({ok:true,uygulanmaz:true,eksik:false,donuk:false,uyari:false});
   const contactDeny=isDemo(a)||a?.teacher_portal_access_id?null:await contacts.guard(op,a);if(contactDeny)return contactDeny;

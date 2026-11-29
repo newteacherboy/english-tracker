@@ -133,7 +133,7 @@
     }finally{clearTimeout(timer);await Promise.allSettled(handles.map(h=>h.remove()));}
   }
   // Explicit game-play intent, separate from the energy wallet and its full-energy check.
-  async function oyunReklamiIzle(offerId) {
+  async function verifiedReward(kind, offerId) {
     if(busy||!reklamGosterilsinMi())throw Error('Ödüllü reklam şu anda kullanılamıyor.');
     const owner=who(), token=read('ing_token');
     const active=()=>owner===who()&&token===read('ing_token')&&reklamGosterilsinMi();
@@ -155,11 +155,15 @@
       await setBanner(false);
       await initialize();
       if(!active())throw Error('Öğrenci oturumu değişti.');
-      intent=await request({action:'create',kind:'play',offerId,requestKey:crypto.randomUUID()});
+      intent=await request({action:'create',kind,offerId,requestKey:crypto.randomUUID()});
       if(!intent?.id)throw Error('Reklam isteği oluşturulamadı.');
       await A.prepareRewardVideoAd({...options(IDS.odullu),ssv:{customData:intent.id}});
       if(!active())throw Error('Öğrenci oturumu değişti.');
       await fullscreen('reward',()=>{earned=true;});
+      if (kind === 'shield' && earned) {
+        const status = await request({action:'status',id:intent.id});
+        return {...status,completed:true,test:false,pending:!status.claimed};
+      }
       return {completed:earned,test:false};
     }catch(e){
       if(earned&&active())return {completed:true,test:false,pending:true};
@@ -251,6 +255,8 @@
       if(!poor)h.querySelectorAll('[data-ios-ad="altin"]').forEach(e=>e.remove());
     }
   }
+  window.dmWatchShieldAd=()=>verifiedReward('shield');
+  const oyunReklamiIzle=offerId=>verifiedReward('play',offerId);
   window.DijiReklam={odulluIzle,oyunReklamiIzle,reklamGosterilsinMi,teklif,altinEksik,sonucHazir,sonucKapandi,rakipliBasladi(){rival=true;}};
   const style=document.createElement('style');
   style.textContent=`.dm-ios-ad-offer{padding:12px;margin:10px 0;border-radius:14px;background:#eefafa;color:#07535b}.dm-ios-ad-offer button{width:100%;min-height:44px;border:1px solid #09858c;border-radius:10px;padding:10px;font-weight:700}.dm-ios-ad-offer small{display:block;text-align:center;margin-top:5px}.dm-ios-gold-dialog{position:fixed;inset:0;background:#0006;z-index:2147483000;display:grid;place-items:center}.dm-ios-gold-dialog section{background:white;border-radius:20px;padding:24px;max-width:340px}@layer dmNoticeSurface{html.dm-ios-banner #bottomNavMobile{bottom:calc(var(--dm-ios-ad-height) + 16px + env(safe-area-inset-bottom,0px))!important}html.dm-ios-banner #tab-magaza,html.dm-ios-banner #tab-aktiviteler{padding-bottom:calc(var(--dm-ios-ad-height) + 150px)!important;max-height:calc(100dvh - var(--dm-ios-ad-height) - 16px)!important;bottom:calc(var(--dm-ios-ad-height) + 110px)!important;height:auto!important;box-sizing:border-box;overflow-y:auto!important}}`;

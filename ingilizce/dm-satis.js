@@ -111,35 +111,8 @@
             <span class="a"><img src="${IMG.bolt}" alt="">${n} enerji</span><span class="g"><img src="${IMG.coin}" alt="">${price} altın</span></button>`).join('')}</div>
           <span class="dms-cap">Enerjin: ${now}/${cap}</span>
         </div>
-        <div class="dms-shield">
-          <span aria-hidden="true">🛡️</span>
-          <div><b>Seri kalkanı</b><small>Çantanda ${Number(wallet()?.dondurucu) || 0} kalkan var</small></div>
-          <button type="button" data-shield>${Number(wallet()?.dondurucu) > 0 ? 'Kullan' : 'Satın Al · 150 altın'}</button>
-        </div>
         <p class="dms-msg" role="status" aria-live="polite"></p>
       </div></div>`);
-    const shieldButton = sheet.querySelector('[data-shield]');
-    shieldButton?.addEventListener('click', async () => {
-      const panel = sheet;
-      const count = Number(wallet()?.dondurucu) || 0;
-      shieldButton.disabled = true;
-      try {
-        if (count > 0) {
-          if (!W.dmMemberExperience?.check) throw Error('Seri bilgisi yükleniyor. Tekrar dene.');
-          await W.dmMemberExperience.check(true, true);
-          if (sheet !== panel) return;
-          msg.textContent = 'Kalkanın, uygun bir günü kaçırdığında serini otomatik korur.';
-        } else {
-          const purchase = await W.dmEkonomi?.islem('dondurucuAl');
-          if (!purchase?.ok) throw Error(purchase?.mesaj || 'Seri kalkanı alınamadı.');
-          if (sheet !== panel) return;
-          enerji(source);
-          sheet.querySelector('.dms-msg').textContent = 'Seri kalkanın çantana eklendi.';
-        }
-      } catch (error) {
-        if (sheet === panel) msg.textContent = error.message;
-      } finally { shieldButton.disabled = false; }
-    });
     const msg = sheet.querySelector('.dms-msg');
     const later = () => { policy().sheetDismissed(); closeSheet(); };
     sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close],[data-later]')) later(); });
