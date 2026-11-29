@@ -37,3 +37,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .modal.is-result .badge{background:transparent;border:none;font-size:58px;width:76px;height:76px;box-shadow:none;filter:drop-shadow(0 0 9px #ebbd46);animation:trophyGlow 2s ease-in-out 2}.modal.is-result #eyebrow{display:none}.modal.is-result h1{font-size:clamp(23px,6.7vw,32px)}.modal.is-result #desc{margin-bottom:8px;color:#315447}.modal.is-result .minor{font-size:11px;margin:8px 0 0}
 @keyframes trophyGlow{50%{filter:drop-shadow(0 0 17px #ffd64c);transform:scale(1.055)}}@media(prefers-reduced-motion:reduce){.modal.is-result .badge{animation:none}}
 @media(max-height:650px){.modal{padding:12px 15px 15px}.badge{width:47px;height:47px;font-size:26px;margin:0 auto 5px}.modal.is-result .badge{width:50px;height:50px;font-size:40px}.modal h1{margin:5px 0;font-size:27px}.result-stats{margin:8px 0;gap:5px}.result-stats>div{padding:4px 8px;min-height:36px}.result-stats b{font-size:19px;padding:4px 7px}.modal .secondary{min-height:39px;margin-top:9px}.modal .primary{min-height:44px}}
+
+#team-picker { margin: 10px 0; color: #204d3b; }
