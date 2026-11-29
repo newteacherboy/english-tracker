@@ -283,6 +283,21 @@ function showOffer(offer) {
   return true;
 }
 
+async function openInvite(id) {
+  if (!isId(id) || !token()) return false;
+  const owner = token();
+  const r = await call('invite',id,null,owner);
+  if (token() !== owner || r.offer?.id !== id || !r.offer.targeted) return false;
+  if (invitation?.id === id) return true;
+  if (current || duel.busy()) {
+    duel.toast('Yarış davetini görmek için açık oyunu kapat.');
+    return true;
+  }
+  dismissInvite();
+  seen.delete(id);
+  return showOffer(r.offer);
+}
+
 function choose(kind,anchor) {
   if (current || duel.busy()) return;
   const session = layer();
@@ -361,5 +376,5 @@ document.addEventListener('dm:login',() => {
   dismissInvite();
   if (current && !active(current)) close(current);
 });
-window.dmWordRace = {start:() => start(),choose,receive,showOffer,busy:() => !!current};
+window.dmWordRace = {start:() => start(),choose,receive,showOffer,openInvite,busy:() => !!current};
 })();

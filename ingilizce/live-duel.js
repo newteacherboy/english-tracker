@@ -894,7 +894,21 @@ async function openResult(id) {
     result(r, r.opponent || 'Rakibin', r);
   } catch (e) { toast(e.message); }
 }
-async function openInvite(id,opponent){if(inDuel)return;try{const r=await rpc('dm_duel_inbox');if(r?.ok&&r.offer?.id===id&&r.offer.leftMs>500){seenOffers.delete(id);hideBanner();showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs});}else toast('Bu davetin süresi dolmuş. İstersen yeniden düello daveti gönderebilirsin.');}catch(e){toast(e.message);}}
+async function openInvite(id) {
+  if (inDuel) return;
+  try {
+    const r = await rpc('dm_duel_inbox');
+    if (r?.ok && r.offer?.id === id && r.offer.leftMs > 500) {
+      seenOffers.delete(id);
+      hideBanner();
+      showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs});
+      return;
+    }
+    if (r?.raceOffer?.id === id) hideBanner();
+    if (await window.dmWordRace?.openInvite?.(id)) return;
+    toast('Bu davetin süresi dolmuş. İstersen yeniden davet gönderebilirsin.');
+  } catch (e) { toast(e.message); }
+}
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
 Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,send:lobbySend,busy:() => !!layer || inDuel}});
 })();
