@@ -81,7 +81,7 @@ export function createPush({ plugin, platform = 'android', win, endpoint, isTeac
     style();
     const t = doc.createElement('template');
     t.innerHTML = `<div class="dmp-veil" role="dialog" aria-modal="true" aria-label="Bildirimler"><div class="dmp-sheet">
-      <img src="papi-welcome-v2.png" alt="" aria-hidden="true"><h3>Papi sana haber versin mi?</h3>
+      <img src="holiday-splashes/papi-panel.svg" alt="" aria-hidden="true"><h3>Papi sana haber versin mi?</h3>
       <p>Serin bozulmak üzereyken, enerjin dolunca ve öğretmeninden yeni bir şey gelince kısa bir bildirim gönderelim.</p>
       <button class="dmp-yes" data-yes>🔔 Evet, haber ver</button><button class="dmp-no" data-no>Şimdi değil</button></div></div>`;
     open = t.content.firstElementChild; doc.body.append(open); pol.asked();

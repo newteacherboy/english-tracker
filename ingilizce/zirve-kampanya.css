@@ -29,7 +29,7 @@ html.zk-open{overflow:hidden}
 .zk-hero p{margin:6px 0 8px;font-size:13.5px;color:var(--zk-soft)}
 .zk-confetti{position:absolute;inset:0;pointer-events:none}
 .zk-confetti i{position:absolute;width:8px;height:14px;border-radius:3px;opacity:.85;animation:zkFall 3.8s linear infinite}
-.zk-papi{display:block}
+.zk-papi{display:block;object-fit:contain}
 
 /* Yol kartları */
 .zk-way{display:flex;align-items:center;gap:12px;width:100%;border:2px solid #fff;border-radius:22px;padding:8px 12px 8px 8px;min-height:84px;text-align:left;font:inherit;color:inherit;cursor:pointer;box-shadow:0 6px 14px rgba(91,63,208,.16);position:relative}

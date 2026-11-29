@@ -20,7 +20,7 @@
     const box = D.createElement('div'); box.id = 'dmGuncelle'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     box.style.cssText = 'position:fixed;inset:0;z-index:2147483647;display:flex;align-items:' + (force ? 'center' : 'flex-end') + ';justify-content:center;background:rgba(43,26,92,.5);font-family:Nunito,system-ui,sans-serif';
     box.innerHTML = `<div style="width:min(100%,420px);margin:${force ? '16px' : '0'};padding:22px 20px calc(18px + env(safe-area-inset-bottom,0px));border-radius:${force ? '28px' : '30px 30px 0 0'};background:linear-gradient(180deg,#f5efff,#efe8fd);color:#2c2470;text-align:center;box-shadow:0 20px 50px rgba(40,20,100,.35)">
-      <img src="satis-assets/papi-enerji-molasi.webp" alt="" style="width:120px;height:120px;object-fit:contain">
+      <img src="holiday-splashes/papi-panel.svg" alt="" style="width:120px;height:120px;object-fit:contain">
       <h2 style="margin:6px 0 6px;font:900 23px/1.2 system-ui;color:#2b23a6">${force ? 'Güncelleme gerekli' : 'Yeni sürüm hazır'}</h2>
       <p style="margin:0 0 16px;font:600 14px/1.45 system-ui;color:#4b4180">${esc(cfg.mesaj || 'Diji Medu’nun yeni sürümü hazır.')}${version ? `<br><small style="color:#7b6aa8">Sürümün: ${esc(version)}</small>` : ''}</p>
       <a href="${esc(cfg[platform].url)}" data-go style="display:block!important;padding:15px;border-radius:99px;background:linear-gradient(180deg,#ffe763,#ffbf14);box-shadow:0 5px 0 #f2a10d;color:#3a1f6b;font:900 17px system-ui;text-decoration:none">${platform === 'ios' ? 'App Store’da güncelle' : 'Google Play’de güncelle'}</a>

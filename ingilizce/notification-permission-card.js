@@ -40,7 +40,7 @@
     var dialog = document.createElement('dialog');
     dialog.className = 'dm-notification-sheet';
     dialog.setAttribute('aria-labelledby', 'dmNotificationSheetTitle');
-    dialog.innerHTML = '<img src="discovery-assets/papi-mektup.webp" alt="" width="72" height="72">' +
+    dialog.innerHTML = '<img src="holiday-splashes/papi-panel.svg" alt="" width="72" height="72">' +
       '<h2 id="dmNotificationSheetTitle">Bildirimlere izin ver</h2>' +
       '<p>'+ (kind === 'PushNotifications' ? 'Düello davetlerini ve yeni takipçilerini telefonunda gör.' :
         'Papi günlük çalışma serin için sana hatırlatma göndersin.') + '</p>' +
@@ -84,7 +84,7 @@
         card = document.createElement('aside');
         card.className = 'dm-notification-card';
         card.setAttribute('aria-label', 'Bildirimleri aç');
-        card.innerHTML = '<div class="dm-npc-art" aria-hidden="true"><img src="discovery-assets/papi-mektup.webp" alt=""><span>🔔</span></div>' +
+        card.innerHTML = '<div class="dm-npc-art" aria-hidden="true"><img src="holiday-splashes/papi-panel.svg" alt=""><span>🔔</span></div>' +
           '<div class="dm-npc-copy"><strong>Papi sana haber versin!</strong><p>Görevlerini ve duyuruları kaçırma.</p></div>' +
           '<button type="button" class="dm-npc-allow">İzin ver</button><p class="dm-npc-help" role="status" hidden></p>';
         var unit = header.querySelector('.rt-medal-unit');

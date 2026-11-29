@@ -34,7 +34,7 @@ function mount(kind,title,detail){
  remove();root=document.createElement('div');root.className='dm-papi-feedback '+(kind==='energy'?'is-energy':kind==='wrong'?'is-wrong':'is-success');root.setAttribute('role',kind==='energy'?'dialog':'status');if(kind==='energy')root.setAttribute('aria-modal','true');
  const card=document.createElement('div');card.className='dm-papi-feedback-card';
  if(kind!=='energy'){root.style.cssText='position:fixed!important;left:50%!important;top:auto!important;bottom:calc(env(safe-area-inset-bottom, 0px) + 76px)!important;transform:translateX(-50%)!important;max-width:min(92vw,340px)!important;width:max-content!important;pointer-events:none!important;z-index:2147483000!important';card.style.cssText='max-width:min(92vw,340px)!important;padding:8px 14px!important;min-height:0!important';}
- const mascot=document.createElement('img');mascot.className='dm-papi-feedback-mascot';mascot.src=PAPI;mascot.alt='Papi papağanı';mascot.onerror=()=>{mascot.style.display='none'};
+ const mascot=document.createElement('img');mascot.className='dm-papi-feedback-mascot';mascot.src=kind==='energy'?'holiday-splashes/papi-panel.svg':PAPI;mascot.alt='Papi papağanı';mascot.onerror=()=>{mascot.style.display='none'};
  const mark=document.createElement('span');mark.className='dm-papi-feedback-mark';mark.textContent=kind==='energy'?'⚡':kind==='wrong'?'↻':'✓';mark.setAttribute('aria-hidden','true');
  const heading=document.createElement('strong');heading.textContent=title;
  const copy=document.createElement('p');copy.textContent=detail;

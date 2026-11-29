@@ -43,7 +43,7 @@
     doc.body.append(veil);
     return { veil, close };
   }
-  const hero = '<div class="dmt-hero"><img src="discovery-assets/ogretmen.webp" alt="" onerror="this.src=\'papi-welcome-v2.png\'"><button class="dmt-x" data-close aria-label="Kapat">✕</button></div>';
+  const hero = '<div class="dmt-hero"><img src="discovery-assets/ogretmen.webp" alt="" onerror="this.src=\'holiday-splashes/papi-panel.svg\'"><button class="dmt-x" data-close aria-label="Kapat">✕</button></div>';
 
   function giftSheet(until) {
     const date = until ? new Date(until).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }) : '';

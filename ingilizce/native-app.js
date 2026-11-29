@@ -248,7 +248,7 @@
     var asset = function (path) { try { return new URL(path, document.baseURI).href; } catch (_) { return path; } };
     shadow.innerHTML = '<style>' + CARD_CSS + '</style>' +
       '<div class="bg"><div class="card" role="dialog" aria-modal="true" aria-labelledby="t">' +
-      '<img class="papi" alt="" src="' + asset('discovery-assets/papi-mektup.webp') + '">' +
+      '<img class="papi" alt="" src="' + asset('holiday-splashes/papi-panel.svg') + '">' +
       '<h2 id="t">Papi sana hatırlatsın mı?</h2>' +
       '<p class="sub">Serini kaybetmemen için her akşam kısa bir not gönderir.</p>' +
       '<div class="note" aria-hidden="true"><img alt="" src="' + asset('papagan-app-icon-512.png') + '">' +

@@ -69,7 +69,7 @@ const CSS = `
 
 export function createUpsell({ win, billing, watch, isTeacher }) {
   const doc = win.document;
-  const papi = 'papi-welcome-v2.png';
+  const papi = 'holiday-splashes/papi-panel.svg';
   let policy, owner = '', startedAt = Date.now(), open = null, drop = null, lastEnergy;
   const plan = () => win.dmAndroidPlan?.plan || 'free';
   const energy = () => Number(win.genelEnerjiKalan);

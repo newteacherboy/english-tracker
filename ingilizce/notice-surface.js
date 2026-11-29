@@ -31,7 +31,7 @@ function decorate(el){
  panel.classList.add('dm-notice-panel');
  const content=document.createElement('div');content.className='dm-notice-copy';while(panel.firstChild)content.append(panel.firstChild);panel.append(content);
  const hero=document.createElement('div');hero.className='dm-notice-hero';hero.setAttribute('aria-hidden','true');
- const img=document.createElement('img');img.src='papi-welcome-v2.png';img.alt='';img.width=192;img.height=192;hero.append(img);panel.prepend(hero);
+ const img=document.createElement('img');img.src='holiday-splashes/papi-panel.svg';img.alt='';img.width=281;img.height=366;hero.append(img);panel.prepend(hero);
  let close=content.querySelector(CLOSE);
  if(!close){close=document.createElement('button');close.type='button';close.textContent='×';close.dataset.noticeClose='';close.onclick=event=>{event.stopPropagation();if(el.id==='duyuruOverlay')window.duyuruKapat?.();else el.remove();};}
  close.classList.add('dm-notice-close');close.setAttribute('aria-label','Duyuruyu kapat');panel.append(close);

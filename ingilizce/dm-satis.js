@@ -12,8 +12,8 @@
   const VER = '20261129-personal-plans';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
-  const IMG = { papi: A('papi-energy-3d.webp'), bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
-    gift: A('papi-premium-gift.webp'), party: BASE + 'discovery-assets/papi-kutlama.webp', teacher: BASE + 'discovery-assets/ogretmen.webp', welcome: BASE + 'papi-welcome-v2.png' };
+  const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
+    teacher: BASE + 'discovery-assets/ogretmen.webp' };
   const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
   const PACKS = [[5, 350], [10, 600], [15, 850]];
   const REWARD_ENERGY = 7, REWARD_GOLD = 100;
@@ -97,7 +97,7 @@
             <h2>Papi ile<br>enerji molası!</h2></div>
           ${spark('dms-spark-b')}
           <p class="dms-text">${text}</p>
-          <img class="dms-hero-img" src="${IMG.papi}" alt="Kulaklıklı Papi, +${REWARD_ENERGY} enerji">
+          <img class="dms-hero-img" src="${IMG.papi}" alt="Papi, +${REWARD_ENERGY} enerji">
         </div>
         <div class="dms-actions">
           ${v === 'ok' ? `<button type="button" class="dms-video" data-video>${ICON_PLAY}<span>Video izle, ${REWARD_ENERGY} enerji al</span></button>` : ''}
@@ -211,7 +211,7 @@
     style(); closeSheet();
     sheet = html(`<div class="dms-veil" role="dialog" aria-modal="true" aria-label="Harika gidiyorsun"><div class="dms-mini">
       <button type="button" class="dms-x" data-close aria-label="Kapat">${ICON_X}</button>
-      <img class="h" src="${IMG.party}" alt="">
+      <img class="h" src="${IMG.papi}" alt="">
       <h3>Harika gidiyorsun!</h3>
       <p>Bugünkü dersini bitirdin. Pro ile daha uzun oyna, reklamsız öğren.</p>
       <div class="dms-perks"><span><i>⚡</i>Günde 40 enerji</span><span><i>🚫</i>Reklamsız</span><span><i><img src="${IMG.coin}" alt="" style="width:22px;vertical-align:middle"></i>Her gün +30 altın</span><span><i>🛡️</i>Ayda 2 seri kalkanı</span></div>
@@ -230,8 +230,8 @@
     if (old?.dataset.plan === p && old.parentNode === host && host.firstElementChild === old) return;
     old?.remove(); style();
     const card = html(p === 'pro'
-      ? `<div id="dmsPlanCard" class="dms-profile" data-plan="pro"><img src="${IMG.party}" alt=""><div><small>Pro planındasın</small><b>Premium Pro'ya geç</b><span>Sınırsız enerji, sınırsız Premium Oyunlar, her gün +75 altın</span></div><button type="button">Planlar</button></div>`
-      : `<div id="dmsPlanCard" class="dms-profile" data-plan="free"><img src="${IMG.party}" alt=""><div><small>Free plan</small><b>Diji Medu Pro</b><span>Reklamsız, günde 40 enerji, her gün hediye altın</span></div><button type="button">Planlar</button></div>`);
+      ? `<div id="dmsPlanCard" class="dms-profile" data-plan="pro"><img src="${IMG.papi}" alt=""><div><small>Pro planındasın</small><b>Premium Pro'ya geç</b><span>Sınırsız enerji, sınırsız Premium Oyunlar, her gün +75 altın</span></div><button type="button">Planlar</button></div>`
+      : `<div id="dmsPlanCard" class="dms-profile" data-plan="free"><img src="${IMG.papi}" alt=""><div><small>Free plan</small><b>Diji Medu Pro</b><span>Reklamsız, günde 40 enerji, her gün hediye altın</span></div><button type="button">Planlar</button></div>`);
     card.querySelector('button').onclick = () => planlar('profil', p === 'pro' ? 'premium_pro' : 'pro');
     host.prepend(card);
   }
@@ -301,7 +301,7 @@
       const card = html(`<aside id="${id}" class="dms-trial-float" aria-label="Premium Pro ücretsiz deneme teklifi">
         <button type="button" class="dms-trial-open" aria-label="7 gün ücretsiz Premium Pro teklifini gör">
           <span class="dms-trial-pill"><b>7 gün ücretsiz</b><span>Premium Pro’yu dene →</span></span>
-          <img src="${IMG.gift}" alt="Hediyeli Papi" width="88" height="100">
+          <img src="${IMG.papi}" alt="Papi" width="88" height="100">
         </button><button type="button" class="dms-trial-dismiss" aria-label="Teklif duyurusunu kapat">×</button></aside>`);
       card.querySelector('.dms-trial-open').onclick = () => planlar(source, 'premium_pro');
       card.querySelector('.dms-trial-dismiss').onclick = () => { trialDismissed = trialOwner(); card.remove(); };
@@ -484,9 +484,9 @@
     const storeName = iosApp ? 'App Store' : 'Google Play';
     root.innerHTML = `<div class="dmp-in">
       <div class="dmp-bar"><span>${role === 'teacher' ? 'ÖĞRETMEN PAKETLERİ' : 'DİJİ MEDU PAKETLERİ'}</span><button type="button" class="dmp-x" data-close aria-label="Kapat">${ICON_X}</button></div>
-      <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.party}" alt="" onerror="this.src='${IMG.welcome}'"><div><h1>${esc(C.hero.title)}</h1>
+      <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.papi}" alt="" onerror="this.src='${IMG.papi}'"><div><h1>${esc(C.hero.title)}</h1>
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
-      ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.gift}" alt=""></button>` : ''}
+      ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
       ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${saving(C.plans[0].list)}'e varan indirim</em></button></div>` : ''}
       <div class="dmp-plans" role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>

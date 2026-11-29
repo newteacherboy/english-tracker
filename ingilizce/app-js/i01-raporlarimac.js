@@ -7863,7 +7863,7 @@ function ozellikSecDoldur() {
                     document.getElementById('duyuruBaslik').innerText = duyuru.baslik;
                     document.getElementById('duyuruMesaj').innerText = duyuru.mesaj;
                     document.getElementById('duyuruMedal').style.background = t.medal;
-                    document.getElementById('duyuruMedal').innerHTML = '<img src="papi-loading.webp" class="dm-panel-mascot" width="1145" height="1374" alt="Diji-Medu papağanı seni karşılıyor">';
+                    document.getElementById('duyuruMedal').innerHTML = '<img src="holiday-splashes/papi-panel.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi">';
                     document.getElementById('duyuruTag').style.background = t.tagBg;
                     document.getElementById('duyuruTag').style.border = '1px solid ' + t.tagBorder;
                     document.getElementById('duyuruTag').style.color = t.tagColor;

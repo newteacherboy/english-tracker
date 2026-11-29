@@ -4,7 +4,7 @@
    - Öğrenci sıralaması bireysel (sınıfı olan/olmayan aynı liste); öğretmen sıralaması ≥10 öğrenci, öğrenci başı ortalama.
    - Davet: e-posta doğrulama + ilk 3 durak + bir günde 300 XP. 5 davet = bireysel ödül sıralaması şartı.
    - Önce yalnız yönetici görür; yönetici panelinden herkese açılır. Final ödüllerini yönetici onaylar.
-   Sunucu yükü: durum 60 sn önbellekte; sıralama 15 dk'da bir toplu hesaplanır. Maskot: canlı 3D Papi (DMPapi). */
+   Sunucu yükü: durum 60 sn önbellekte; sıralama 15 dk'da bir toplu hesaplanır. Maskot: 3D giriş maskotu. */
 (() => {
 'use strict';
 if (window.dmZirve) return;
@@ -45,13 +45,8 @@ const I = {
   star: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l7.6 15.4 17 2.5-12.3 12 2.9 16.9L32 44.8 16.8 52.8l2.9-16.9-12.3-12 17-2.5z" fill="#FFC52E" stroke="#E0A800" stroke-width="2" stroke-linejoin="round"/><rect x="20" y="54" width="24" height="6" rx="2" fill="#8C5A2B"/></svg>'
 };
 const IMG_KIDS = 'friends-assets/friends-kids.webp';
-const IMG_GIFT = 'daily-gift-assets/papi-gift-3d.webp';
-
-function papi(mood = 'cosku', cls = '') {
-  let svg = '';
-  try { svg = window.DMPapi?.html ? window.DMPapi.html(mood, 'Papi') : ''; } catch {}
-  if (!svg) svg = '<img src="' + IMG_GIFT + '" alt="" style="width:100%;height:100%;object-fit:contain">';
-  return '<span class="zk-papi dm-papi-host ' + cls + '" aria-hidden="true">' + svg + '</span>';
+function papi() {
+  return '<img class="zk-papi" src="holiday-splashes/papi-panel.svg" alt="" width="281" height="366">';
 }
 function confetti() {
   const colors = ['#FFD23F', '#9A5CFF', '#FF9BB0', '#2DD4BF', '#FFB52E'];
@@ -202,7 +197,7 @@ async function openStudentHub() {
     : me.rank ? (me.rank <= 20 ? 'Ödül bölgesindesin! Yerini koru.' : 'Ödül bölgesine ' + fmt(me.toPrize) + ' XP kaldı. Birkaç oyun yeter!')
     : 'İlk XP\'ni kazan, sıralamaya gir!';
   openLayer(top(s) +
-    '<div class="zk-card zk-hero">' + confetti() + papi('cosku') +
+    '<div class="zk-card zk-hero">' + confetti() + papi() +
       '<div><h2>Öğrenciler için<br><em>3 AY PREMİUM PRO!</em></h2><p>5 doğrulanmış davet + XP ile ilk 20\'ye gir.</p><span class="zk-chip gold">' + esc(range(c)) + '</span></div></div>' +
     '<div class="zk-me"><div class="zk-me-row"><span class="r">' + (me.rank ? me.rank + '.' : '—') + '</span><span class="n">Sen</span><span class="x">' + fmt(me.xp) + ' XP</span></div><small>' + esc(rankLine) + '</small></div>' +
     (!s.guest ? studentGoals(s) : '') +
@@ -414,7 +409,7 @@ async function acceptInvite() {
 function studentPopup(s) {
   const c = s.campaign;
   const v = veil('<button type="button" class="zk-x" data-zk-close aria-label="Kapat">' + I.close + '</button>' +
-    '<div class="zk-pop-hero">' + confetti() + papi('cosku') + '<span class="zk-cup">' + I.cup + '</span></div>' +
+    '<div class="zk-pop-hero">' + confetti() + papi() + '<span class="zk-cup">' + I.cup + '</span></div>' +
     '<h3 class="zk-ribbon">ÖĞRETMENİMLE ZİRVEYE!</h3>' +
     '<div style="text-align:center"><span class="zk-chip">' + esc(range(c)) + '</span></div>' +
     '<h2>Hadi zirveye çık! 5 arkadaşını getir, XP topla ve <em>ilk 20\'ye</em> gir!</h2>' +
@@ -431,7 +426,7 @@ function studentPopup(s) {
 /* ---------- Günlük sınır uyarısı ---------- */
 function capSheet(s) {
   const v = veil('<span class="zk-grab"></span>' +
-    '<div class="zk-pop-hero" style="height:150px">' + papi('alkis') + '</div>' +
+    '<div class="zk-pop-hero" style="height:150px">' + papi() + '</div>' +
     '<h3 class="zk-ribbon">BUGÜNLÜK ZİRVEDESİN!</h3>' +
     '<p style="margin:0;text-align:center;font-weight:800;color:#5B4B9A">Günlük ' + fmt(s.cap) + ' XP sınırını doldurdun. Hepsi sıralamana eklendi. <b style="color:#6B2FE0">Yarın yeniden başla, zirveye bir adım daha yaklaş!</b></p>' +
     '<div><div class="zk-split"><span>Bugünkü XP</span><span>' + fmt(s.cap) + ' / ' + fmt(s.cap) + '</span></div><div class="zk-bar gold"><i style="width:100%"></i></div></div>' +
@@ -482,7 +477,7 @@ function bannerHtml(s) {
   const me = s.me || {};
   const sub = s.campaign.phase === 'soon' ? day(s.campaign.startsOn) + '\'da başlıyor · İlk 20\'ye ödül'
     : me.rank ? 'Sıran: ' + me.rank + ' · ' + fmt(me.xp) + ' XP' : 'İlk 20 öğrenciye Premium Pro';
-  return '<button type="button" class="zk-banner" data-zk-banner>' + papi('merhaba') +
+  return '<button type="button" class="zk-banner" data-zk-banner>' + papi() +
     '<span><b>Öğretmenimle Zirveye!</b><small>' + esc(sub) + '</small><span class="zk-chip gold">' + esc(phaseText(s.campaign)) + '</span></span><span class="zk-go">' + I.go + '</span></button>';
 }
 let bannerBusy = false;
@@ -516,7 +511,7 @@ async function openTeacherHub() {
     : c.phase === 'soon' ? 'Hazırsın! Yarışma ' + day(c.startsOn) + ' günü başlıyor.'
     : t.rank ? (t.rank <= 2 ? 'Ödül bölgesindesin: ' + t.rank + '. sıra!' : t.rank + '. sıradasın. 2. sıraya ' + fmt(t.toPrize) + ' ort. XP kaldı.') : 'Öğrencilerin XP kazandıkça sıralamaya gireceksin.';
   const el = openLayer(top(s) +
-    '<div class="zk-card zk-hero" style="background:linear-gradient(135deg,#DDEFFF,#E9DDFF)">' + confetti() + papi('alkis') +
+    '<div class="zk-card zk-hero" style="background:linear-gradient(135deg,#DDEFFF,#E9DDFF)">' + confetti() + papi() +
       '<div><h2>Sınıfın zirveye çıksın!<br><em>1 YIL PREMİUM PRO</em></h2><p>En az 10 öğrenciyle yarış, ilk 2 öğretmen arasına gir.</p><span class="zk-chip gold">' + esc(range(c)) + '</span></div></div>' +
     '<div class="zk-card zk-teacher-stats"><div class="zk-split"><span>Öğrenci sayısı</span><span style="font-size:22px;color:#6B2FE0">' + fmt(t.students) + ' <span style="font-size:15px;color:#8C7BD0">/ 20 hedef</span></span></div>' +
       '<div class="zk-bar" style="position:relative;height:14px"><i style="width:' + pct + '%"></i></div>' +
@@ -548,7 +543,7 @@ function addStudents(t) {
 }
 function teacherPopup(s) {
   const v = veil('<button type="button" class="zk-x" data-zk-close aria-label="Kapat">' + I.close + '</button>' +
-    '<div class="zk-pop-hero">' + confetti() + papi('alkis') + '<span class="zk-cup">' + I.cup + '</span></div>' +
+    '<div class="zk-pop-hero">' + confetti() + papi() + '<span class="zk-cup">' + I.cup + '</span></div>' +
     '<h3 class="zk-ribbon">ÖĞRETMENLER GÜNÜ SÜRPRİZİ</h3>' +
     '<div style="text-align:center"><span class="zk-chip">' + esc(range(s.campaign)) + '</span></div>' +
     '<h2>Sınıfını kur, öğrencilerinle <em>zirveye çık!</em></h2>' +
