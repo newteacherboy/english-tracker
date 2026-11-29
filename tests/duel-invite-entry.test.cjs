@@ -1,11 +1,14 @@
 'use strict';
-// [18 Kas 2026] Profil kartındaki "Düelloya Davet Et" canlı düello davetidir; eski düello ve iki kişilik oyunlar kaldırıldı.
+// The profile card opens a mode chooser before sending a targeted invitation.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const read=p=>fs.readFileSync(p,'utf8');
 const card=read('ingilizce/user-card.js'),live=read('ingilizce/live-duel.js'),friends=read('ingilizce/friends-ui.js'),league=read('ingilizce/league-ui.js'),medupro=read('ingilizce/medupro.js');
 const sql=read('supabase/migrations/20261118060000_duel_targeted_invite.sql');
-test('profile card duel button sends a targeted live invite',()=>{
- assert.match(card,/action==='duel'\)\{close\(false\);return window\.dmLiveDuel\?\.invite\?\.\(id\);\}/);
+test('profile card offers both targeted live invitation types',()=>{
+ const race=read('ingilizce/live-word-race.js');
+ assert.match(card,/action==='duel'\)\{close\(false\);return window\.dmWordRace\?\.chooseTarget\?\.\(id\);\}/);
+ assert.match(race,/button\(actions,'Canlı Düello',\(\) => select\(\(\) => window\.dmLiveDuel\.invite\(target\)\)\)/);
+ assert.match(race,/button\(actions,'Canlı Yarış',\(\) => select\(\(\) => start\('challenge',null,null,target\)\)\)/);
  assert.match(live,/window\.dmLiveDuel = \{startLive, startPapi, invite, status, paywall\}/);
  assert.match(live,/rpc\('dm_duel_live_invite', \{p_target: target\}/);
  assert.match(live,/to: d\.target \|\| target/);

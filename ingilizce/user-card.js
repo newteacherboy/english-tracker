@@ -96,7 +96,7 @@
   if(!alive(v))return;const reason=unavailable(v,b);if(reason){const feature={message:'hazir_mesaj',gift:'enerji_hediye',duel:'duello',follow:'takip'}[b.dataset.userAction];if(feature&&window.dmProgression?.allowed?.(feature)===false&&norm(v.id)!==norm(who())&&!v.blocked)window.dmProgression.require(feature);notice(v,reason);return;}
   const action=b.dataset.userAction,id=v.id,feature=actionFeatures[action];
   if(feature&&window.dmProgression?.require&&!window.dmProgression.require(feature)){notice(v,'Bu işlem şu an hesabın için açık değil.');return;}
-  if(action==='duel'){close(false);return window.dmLiveDuel?.invite?.(id);}
+  if(action==='duel'){close(false);return window.dmWordRace?.chooseTarget?.(id);}
   if(action==='report'){close(false);return window.dmSocialSafety?.report('user',id);}
   b.dataset.busy='true';b.setAttribute('aria-busy','true');paintActions(v);
   try{

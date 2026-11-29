@@ -25,12 +25,15 @@ const cues={
  daily:[[523,0,.13,'sine'],[659,.09,.14,'sine'],[784,.18,.14,'sine'],[1047,.27,.23,'triangle']],
  xp:[[523,0,.12,'sine'],[784,.08,.14,'sine'],[1047,.16,.20,'sine']],
  gold:[[1397,0,.12,'triangle'],[2093,.07,.11,'sine'],[1568,.13,.20,'triangle']],
+ raceInvite:[[392,0,.11,'triangle'],[587,.11,.10,'triangle'],[880,.22,.19,'sine']],
+ duelInvite:[[659,0,.14,'sine'],[988,.10,.18,'triangle']],
  duelAccept:[[593,0,.10,'triangle'],[1379,0,.18,'triangle'],[2111,0,.21,'sine'],[946,.13,.17,'triangle']],
  duelStart:[[196,0,.18,'triangle'],[294,.14,.17,'triangle'],[392,.28,.34,'triangle'],[587,.28,.29,'sine']]
 };
 function playCue(kind){
  if(!effectEnabled()||!cues[kind])return false;
- const ctx=prepareAnswerAudio();if(!ctx)return false;
+ const ctx=prepareAnswerAudio();
+ if(!ctx||((kind==='raceInvite'||kind==='duelInvite')&&ctx.state!=='running'))return false;
  try{const begin=ctx.currentTime;for(const [freq,delay,length,type] of cues[kind]){
   const o=ctx.createOscillator(),g=ctx.createGain(),at=begin+delay;
   o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);

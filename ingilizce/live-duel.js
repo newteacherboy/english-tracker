@@ -321,26 +321,30 @@ async function onSeek(p) {
   inboxAfter = 0;
   await checkInbox();
 }
-function showBanner(p) {
+function showBanner(p, playSound = true) {
   const now = Date.now();
   const until = Math.min(now + OFFER_MS, p.deadline || ((Number(p.at) || now) + OFFER_MS));
-  if (until <= now || seenOffers.has(p.id)) return;
+  if (until <= now || seenOffers.has(p.id) || document.querySelector('.dm-race-invite')) return;
   for (const [id, expiry] of seenOffers) if (expiry < Date.now()) seenOffers.delete(id);
   seenOffers.set(p.id, Date.now()+60000);
   const el = document.createElement('aside');
-  el.className = 'ld-invite'; el.style.zIndex = '2147483647'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-label', 'Canlı düello daveti');
-  el.innerHTML = `<div class="ld-invite-top"><span class="ld-avatar ld-av-guest">${esc(p.name.slice(0,1).toLocaleUpperCase('tr-TR'))}<img src="${PAPI_INVITE}" alt=""></span>
-    <span class="ld-invite-copy"><small>${p.to ? 'DÜELLO DAVETİ' : 'CANLI DÜELLO'}</small><b>${esc(p.name)} ${p.to ? 'seni düelloya davet ediyor!' : 'seninle kapışmak istiyor!'}</b><span>Sv. ${esc(p.level || 1)} · 10 soruluk savaş</span></span></div>
-    <div class="ld-invite-bar"><i></i></div>
-    <div class="ld-invite-actions"><button type="button" class="ld-invite-no">Şimdi değil</button><button type="button" class="ld-invite-yes">Kabul et · <span data-left>${Math.ceil((until - now) / 1000)}</span> sn</button></div>`;
+  el.className = 'ld-invite dm-compact-invite dm-duel-invite';
+  el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
+  el.setAttribute('role','region');
+  el.setAttribute('aria-label','Canlı düello daveti');
+  el.innerHTML = `<img class="dm-invite-art" src="${PAPI_INVITE}" alt="">
+    <div class="ld-invite-copy" role="status"><b>Canlı düello daveti</b><span>${esc(p.name)} seni düelloya çağırıyor.</span></div>
+    <svg class="dm-invite-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h8l-1-3V9a3 3 0 0 0-6 0v5l-1 3zm3 3h2M5 8a7 7 0 0 0 0 5m14-5a7 7 0 0 1 0 5"/></svg>
+    <div class="ld-invite-actions"><button type="button" class="ld-invite-yes">Katıl</button><button type="button" class="ld-invite-no">Geç</button></div>
+    <div class="ld-invite-bar" aria-hidden="true"><i></i></div>`;
   document.body.append(el);
   requestAnimationFrame(() => el.classList.add('ld-in'));
-  sfx('kombo');
-  const bar = el.querySelector('.ld-invite-bar i'), left = el.querySelector('[data-left]');
+  if (playSound) window.dmAnswerAudio?.cue?.('duelInvite');
+  const bar = el.querySelector('.ld-invite-bar i');
   const tick = setInterval(() => {
     const ms = until - Date.now();
     if (ms <= 0 || busyScreen()) { hideBanner(); return; }
-    left.textContent = Math.ceil(ms / 1000); bar.style.width = (100 * ms / (until - now)) + '%';
+    bar.style.width = (100 * ms / (until - now)) + '%';
   }, 250);
   banner = {id: p.id, el, tick};
   el.querySelector('.ld-invite-no').onclick = hideBanner;
@@ -396,7 +400,7 @@ function hostHoldView(el, count, getClock, setClock) {
     const adUntil=h.ad&&h.adLeftMs!=null?Date.now()+Math.max(0,Number(h.adLeftMs)||0):until;
     clearInterval(getClock());
     count.hidden = false;
-    const paint = () => { const adLeft=Math.max(0,Math.ceil((adUntil-Date.now())/1000));const sec=adLeft||Math.max(0,Math.ceil((until-Date.now())/1000));count.textContent='0:'+String(sec).padStart(2,'0');if(h.ad&&adLeft===0&&sec>0){if(h2)h2.textContent='Reklam sonucu bekleniyor…';if(sub)sub.textContent='Kısa doğrulama süresi; düello otomatik başlayacak.';} };
+    const paint = () => { const adLeft=Math.max(0,Math.ceil((adUntil-Date.now())/1000));const sec=adLeft||Math.max(0,Math.ceil((until-Date.now())/1000));paintSearchClock(count,sec);if(h.ad&&adLeft===0&&sec>0){if(h2)h2.textContent='Reklam sonucu bekleniyor…';if(sub)sub.textContent='Kısa doğrulama süresi; düello otomatik başlayacak.';} };
     paint(); setClock(setInterval(paint, 250));
   }
   return {show, ended: () => ({name: endedName, reason: endedReason})};
@@ -432,6 +436,18 @@ async function waitMatch(id, owner, schedule, isStop, onHold) {
   }finally{if(waitSignal===signal)waitSignal=null;}
 }
 
+function searchArena() {
+  const player = esc(who().trim().slice(0,1).toLocaleUpperCase('tr-TR') || 'S');
+  return `<div class="dm-duel-search-stage" aria-hidden="true">
+    <div class="dm-duel-search-player">${player}</div><strong>VS</strong>
+    <div class="dm-duel-search-player dm-duel-search-opponent"><svg viewBox="0 0 40 40" fill="currentColor"><circle cx="20" cy="13" r="7"/><path d="M6 37v-3a14 14 0 0 1 28 0v3z"/></svg></div>
+  </div>`;
+}
+function paintSearchClock(count, seconds) {
+  count.textContent = '00:'+String(seconds).padStart(2,'0');
+  count.style.setProperty('--duel-clock',Math.min(100,seconds/(OFFER_MS/1000)*100)+'%');
+}
+
 /* ---------- Canlı Düello: rakip arama ---------- */
 let searching = null;
 async function startLive(options) {
@@ -439,15 +455,14 @@ async function startLive(options) {
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   inDuel = true;
   const owner = token();
-  const el = openLayer('ld-search', `
-    <div class="ld-search-top"><span class="ld-kicker">CANLI DÜELLO</span></div>
-    <div class="ld-radar" aria-hidden="true"><span></span><span></span><span></span><img src="${PAPI}" alt=""></div>
-    <h2>Rakip aranıyor…</h2>
-    <p class="ld-search-sub">Düello isteğin çevrimiçi oyunculara gitti.</p>
-    <div class="ld-count" aria-live="off">0:${OFFER_MS / 1000}</div>
-    <ul class="ld-steps"><li class="ld-done">Sorular Word Bank'ten, seviyene göre</li><li>${OFFER_MS / 1000} sn içinde rakip yoksa Papi seninle kapışır</li></ul>
-    <button type="button" class="ld-ghost" data-cancel>Aramayı İptal Et</button>
-    <small class="ld-foot">İptal edersen düello hakkın geri gelir.</small>`, () => cancel());
+  const el = openLayer('ld-search dm-duel-arena-wait', `
+    <div class="dm-duel-wait-label">Canlı Düello</div>
+    <h2>Rakip aranıyor</h2>
+    <div class="ld-count" aria-live="off">00:30</div>
+    ${searchArena()}
+    <p class="ld-search-sub ld-steps">Süre dolarsa Papi ile oynayacaksın.</p>
+    <button type="button" class="ld-ghost" data-cancel>Vazgeç</button>`, () => cancel());
+  el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
   const count = el.querySelector('.ld-count');
   let stop = false, duel = null, t0 = Date.now(), clock = null;
   const hv = hostHoldView(el, count, () => clock, c => { clock = c; });
@@ -476,7 +491,7 @@ async function startLive(options) {
     t0 = Date.now();
     holdListener = h => { if (h?.id === d.id) onHold(h); };
     if (d.broadcast) lobbySend('seek', {id: d.id, name: who(), level: d.level || 1, at: Date.now()});
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
+    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); paintSearchClock(count,s); }, 250);
     const p = await waitMatch(d.id, owner, [3000, 6000, 12000, 18000, 24000, OFFER_MS + 600, OFFER_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;
@@ -505,18 +520,19 @@ async function invite(target, options) {
   if (norm(target) === norm(who())) return toast('Kendinle düello yapamazsın.');
   inDuel = true;
   const owner = token();
-  const el = openLayer('ld-search ld-invite-wait', `
-    <div class="ld-search-top"><span class="ld-kicker">DÜELLO DAVETİ</span></div>
-    <div class="ld-radar" aria-hidden="true"><span></span><span></span><span></span><img src="${PAPI}" alt=""></div>
-    <h2 data-title>${esc(target)} bekleniyor…</h2>
-    <p class="ld-search-sub" data-sub>${esc(target)} adlı oyuncuya davet gönderiliyor…</p>
-    <div class="ld-count" aria-live="off">0:${OFFER_MS / 1000}</div>
-    <ul class="ld-steps"><li class="ld-done">10 soruluk canlı kelime savaşı</li><li>${OFFER_MS / 1000} sn içinde yanıt gelmezse istersen Papi ile oynarsın</li></ul>
+  const el = openLayer('ld-search ld-invite-wait dm-duel-arena-wait', `
+    <div class="dm-duel-wait-label">Canlı Düello</div>
+    <h2 data-title>${esc(target)} bekleniyor</h2>
+    <div class="ld-count" aria-live="off">00:30</div>
+    ${searchArena()}
+    <p class="ld-steps">Süre dolarsa Papi ile oynayabilirsin.</p>
+    <p class="ld-search-sub" data-sub role="status">Davet gönderiliyor…</p>
     <div class="ld-invite-choices" data-choices hidden>
       <button type="button" class="ld-primary" data-papi>Papi ile Oyna</button>
     </div>
     <button type="button" class="ld-ghost" data-cancel>Daveti İptal Et</button>
     <small class="ld-foot" data-foot>İptal edersen düello hakkın geri gelir.</small>`, () => cancel());
+  el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
   const count = el.querySelector('.ld-count');
   let stop = false, duel = null, t0 = Date.now(), clock = null, expired = false;
   const hv = hostHoldView(el, count, () => clock, c => { clock = c; });
@@ -536,7 +552,7 @@ async function invite(target, options) {
     if (stop || expired) return; expired = true; clearInterval(clock); holdListener = null;
     lobbySend('taken', {id: duel.id});
     el.querySelector('[data-hold]')?.remove(); el.classList.remove('ld-holding');
-    el.querySelector('.ld-radar')?.classList.add('ld-radar-idle');
+    el.querySelector('.dm-duel-search-stage')?.setAttribute('hidden','');
     const gone = hv.ended();
     el.querySelector('[data-title]').textContent = gone.name
       ? (gone.reason === 'ad' ? gone.name + ' reklamı tamamlamadı' : gone.name + ' gelemedi')
@@ -577,7 +593,7 @@ async function invite(target, options) {
     };
     void announce();
     for (const delay of [5000, 15000, 24000]) setTimeout(() => { if (!stop && !expired && searching && el.isConnected) void announce(); }, delay);
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
+    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); paintSearchClock(count,s); }, 250);
     const p = await waitMatch(d.id, owner, [4000, 8000, 12000, 18000, 24000, OFFER_MS + 600, OFFER_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;
@@ -901,7 +917,7 @@ async function openInvite(id) {
     if (r?.ok && r.offer?.id === id && r.offer.leftMs > 500) {
       seenOffers.delete(id);
       hideBanner();
-      showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs});
+      showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs},false);
       return;
     }
     if (r?.raceOffer?.id === id) hideBanner();

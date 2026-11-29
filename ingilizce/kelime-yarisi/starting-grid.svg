@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 500">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#201c43"/><stop offset=".38" stop-color="#a6446d"/><stop offset=".65" stop-color="#ff876d"/><stop offset="1" stop-color="#4c244e"/>
+    </linearGradient>
+    <linearGradient id="road" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#45324b"/><stop offset="1" stop-color="#161a30"/>
+    </linearGradient>
+    <linearGradient id="car" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop stop-color="#edff9a"/><stop offset=".5" stop-color="#cbf045"/><stop offset="1" stop-color="#679921"/>
+    </linearGradient>
+    <radialGradient id="sunlight"><stop stop-color="#ffb46b" stop-opacity=".85"/><stop offset="1" stop-color="#ff9d69" stop-opacity="0"/></radialGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h600v500H0z"/>
+  <ellipse cx="427" cy="156" rx="173" ry="145" fill="url(#sunlight)"/>
+  <circle cx="428" cy="166" r="47" fill="#ffcf90"/>
+  <path fill="#7b4569" d="M0 218l68-72 49 51 65-69 48 51 24-26 71 62 47-35 44 39 63-53 54 30 67-56v147H0z"/>
+  <path fill="#522d53" d="M0 201l41 13 40-30 89 58 50-2 41 28-68 96L0 312zm600-22l-53 13-56 59-57-16-60 25 78 103 148-31z"/>
+  <path fill="#713858" d="M0 286l267-35h67l266 35v214H0z"/>
+  <path fill="#f48685" d="M263 250h7L16 500H0zm67 0h7l263 250h-17z"/>
+  <path fill="url(#road)" d="M269 250h62l252 250H16z"/>
+  <path d="M299 253v5m0 5v7m0 8v13m0 15v22m0 26v37m0 38v63" fill="none" stroke="#aeb3ca" stroke-opacity=".56" stroke-width="2"/>
+  <path fill="none" stroke="#d8d3eb" stroke-opacity=".74" stroke-width="3" d="M166 331h105l-25 101H61zm160 0h105l105 101H351z"/>
+  <path d="M61 443h487" stroke="#d5cce3" stroke-width="10" stroke-dasharray="24 22" opacity=".8"/>
+  <path d="M83 452h487" stroke="#d5cce3" stroke-width="9" stroke-dasharray="22 24" opacity=".64"/>
+  <g transform="translate(216 364) scale(1.18)">
+    <ellipse cy="34" rx="82" ry="19" fill="#0d1123" opacity=".66"/>
+    <path fill="#17172b" d="M-68-11h18v49h-18zm118 0h18v49H50z"/>
+    <path fill="url(#car)" stroke="#567017" stroke-width="2" d="M-76 25l6-34 16-12 15-31 16-6h46l16 6 15 31L70-9l6 34-14 8H-62z"/>
+    <path fill="#273044" d="M-48-21l14-28h68l14 28z"/>
+    <path fill="#59607c" d="M-32-47h64l7 6h-72z"/>
+    <path fill="#c4ed44" d="M-53-17l15 7h76l15-7 12 18H-65z"/>
+    <path fill="#202638" d="M-66 7h132l-5 19h-122z"/>
+    <path d="M-62 12h36m52 0h36" fill="none" stroke="#ff5d66" stroke-width="6"/>
+    <path d="M-12 16h24" stroke="#dfe7f2" stroke-width="5"/>
+  </g>
+</svg>
