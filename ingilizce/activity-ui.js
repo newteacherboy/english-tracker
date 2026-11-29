@@ -362,11 +362,11 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const showHazineBanner=!window.dmTeacherPortalMode&&typeof window.papiHazineAviAc==='function'&&['solo','premium','all'].includes(party);
   const launches=[
    [showFarm,farmLaunchAt,farmLaunchCard],
-   [showDortnalaBanner,window.dmDortnala?.launchAt||0,dortnalaLaunchCard],
    [showSapanBanner,sapanLaunchAt,sapanLaunchCard],
    [showHazineBanner,hazineLaunchAt,hazineLaunchCard]
   ];
   launches.filter(([show])=>show).sort((a,b)=>a[1]-b[1]).forEach(([, ,make])=>list.append(make()));
+  if(showDortnalaBanner)list.append(dortnalaLaunchCard());
   if(!cards.length&&!showFarm&&!showSapanBanner&&!showDortnalaBanner&&!showHazineBanner){
    const empty=document.createElement('p');empty.className='gg-list-empty';empty.setAttribute('role','status');
    empty.textContent='Bu filtrede oyun bulunamadı.';list.append(empty);
