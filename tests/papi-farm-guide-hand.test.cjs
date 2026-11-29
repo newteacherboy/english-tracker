@@ -33,6 +33,6 @@ test('finger moves into modal, ignores unavailable targets, disappears while bus
 });
 test('intro explains farm rewards and does not modify game state',()=>{
  assert.match(source,/function welcomeFarm\(\)/);assert.match(source,/satılan her ürün için \+1 Farm XP/);
- assert.match(source,/ana uygulamadaki altın ve XP’den ayrıdır/);assert.match(source,/seen\.farmIntro=true/);
+ assert.match(source,/profilindeki toplam XP’ye de eklenir/);assert.match(source,/seen\.farmIntro=true/);
  const css=fs.readFileSync('ingilizce/papi-farm/farm.css','utf8');assert.match(css,/\.farm-guide-hand\{[^}]*pointer-events:none!important/);assert.match(css,/prefers-reduced-motion:reduce\)\{\.farm-guide-hand/);
 });
