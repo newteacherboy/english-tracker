@@ -24,7 +24,6 @@ function accept(data){
  if(host!==window&&data.yo){
   try{
    host.dmApplyRewardState?.(data.yo);
-   if(data.ok&&data.profileXpAdded>0)host.dmRewardFx?.result({xp:data.profileXpAdded},'farm:'+data.revision+':'+token);
   }catch{}
  }
  if(data.state){state=F.validate(data.state);state.settings={...state.settings,...prefs};revision=data.revision;premium=data.premium===true}}

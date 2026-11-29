@@ -36,8 +36,7 @@ Deno.serve(async(req)=>{
   const row=(await db('dm_papi_farms?student_id=eq.'+actor+'&select=state,revision,last_action&limit=1'))?.[0];
   const state=row?F.validate(row.state,now):F.fresh(now), revision=row?.revision||0;
   if(!premium&&advanced(state.region))state.region='spring';
-  const yo=(await db('extra_data?student_id=eq.'+actor+'&key_name=eq.yo&select=value&limit=1'))?.[0]?.value;
-  const snapshot={state,revision,premium,now,yo};
+  const snapshot={state,revision,premium,now};
   if(b.op==='load')return out({ok:true,...snapshot});
   if(b.op!=='action'||!actions.has(b.action)||!uuid.test(String(b.id||''))||!Number.isSafeInteger(b.revision)||!Number.isInteger(b.index)||b.index<0||b.index>17||!Number.isInteger(b.qty)||b.qty<1||b.qty>1000000||!(b.key===null||typeof b.key==='string'&&b.key.length<=32||Number.isInteger(b.key)))return out({ok:false,message:'Invalid action.'},400);
   const keysets:Record<string,string[]>={buildStructure:['home','barn'],plant:['wheat','carrot','tomato','corn','strawberry'],sell:['wheat','carrot','tomato','corn','strawberry','stone','copper','crystal','egg','milk'],expand:['extension','summer','autumn','winter'],buyAnimal:['chick','hen','cow'],travel:['spring','summer','autumn','winter']};
@@ -51,7 +50,7 @@ Deno.serve(async(req)=>{
   if(!result.ok)return out({ok:false,...snapshot,message:result.message},400);
   const saved=await db('rpc/dm_papi_farm_write',{p_actor:actor,p_revision:revision,p_action:b.id,p_state:state});
   if(saved!==true)return out({ok:false,message:'Farm updated on another device. Reopen the farm.'},409);
-  const wallet=(await db('extra_data?student_id=eq.'+actor+'&key_name=eq.yo&select=value&limit=1'))?.[0]?.value;
-  return out({...result,state,revision:revision+1,premium,now,yo:wallet,profileXpAdded:Math.max(0,state.xp-previousXp)});
+  const wallet=state.xp>previousXp?(await db('extra_data?student_id=eq.'+actor+'&key_name=eq.yo&select=value&limit=1'))?.[0]?.value:undefined;
+  return out({...result,state,revision:revision+1,premium,now,yo:wallet});
  }catch(e){console.error('Papi Farm request failed',e instanceof Error?e.message:'unknown');return out({ok:false,message:'Farm service temporarily unavailable. Please retry.'},503);}
 });
