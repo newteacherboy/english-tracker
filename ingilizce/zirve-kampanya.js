@@ -420,6 +420,7 @@ function studentPopup(s) {
     '<div class="zk-goldbar">5 davet + XP ile ilk 5 öğrenciye 3 AY PREMİUM PRO!</div>' +
     '<button type="button" class="zk-btn" data-join>' + (c.phase === 'soon' ? 'Yarışmayı Keşfet' : 'Yarışmaya Katıl') + ' ' + I.go + '</button>' +
     '<button type="button" class="zk-link" data-zk-close>Daha Sonra</button>', false, undefined, 'zk-announcement');
+  v.el.dmNoticeDiscard=v.close;v.el.dataset.papiNotice='';v.el.dataset.noticeMood='excited';
   v.el.querySelector('[data-join]').onclick = () => { v.close(); layerRole = 'student'; openStudentHub(); };
 }
 
@@ -431,7 +432,8 @@ function capSheet(s) {
     '<p style="margin:0;text-align:center;font-weight:800;color:#5B4B9A">Günlük ' + fmt(s.cap) + ' XP sınırını doldurdun. Hepsi sıralamana eklendi. <b style="color:#6B2FE0">Yarın yeniden başla, zirveye bir adım daha yaklaş!</b></p>' +
     '<div><div class="zk-split"><span>Bugünkü XP</span><span>' + fmt(s.cap) + ' / ' + fmt(s.cap) + '</span></div><div class="zk-bar gold"><i style="width:100%"></i></div></div>' +
     '<p class="zk-note">Bugün kazandığın ek XP seviyene eklenir ama yarışmada sayılmaz. Sınır her gece yarısı sıfırlanır.</p>' +
-    '<button type="button" class="zk-btn" data-zk-close>Tamam, Yarın Devam!</button>', true);
+    '<button type="button" class="zk-btn" data-zk-close data-notice-close data-notice-keep-close>Tamam, Yarın Devam!</button>', true);
+  v.el.dmNoticeDiscard=v.close;v.el.dataset.papiNotice='';v.el.dataset.noticeMood='happy';v.el.dataset.noticeSize='balanced';
   return v;
 }
 let lastCapCheck = 0;
@@ -554,6 +556,7 @@ function teacherPopup(s) {
     '<div class="zk-goldbar">İlk 2 öğretmene 1 YIL PREMİUM PRO!</div>' +
     '<button type="button" class="zk-btn" data-join>Sınıfımı Kur ' + I.go + '</button>' +
     '<button type="button" class="zk-link" data-zk-close>Daha Sonra</button>');
+  v.el.dmNoticeDiscard=v.close;v.el.dataset.papiNotice='';v.el.dataset.noticeMood='excited';
   v.el.querySelector('[data-join]').onclick = () => { v.close(); openTeacherHub(); };
 }
 let teacherBusy = false;

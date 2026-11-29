@@ -200,6 +200,7 @@
     return result;
   }
   async function teklif(host,tur,urun) {
+    host=host?.querySelector('.dm-notice-copy')||host;
     if(!host||!reklamGosterilsinMi()||host.querySelector('[data-ios-ad="'+tur+'"]'))return;
     const owner=who();host.dataset.adPending=tur;
     try {
@@ -247,7 +248,7 @@
     const want=bannerAllowed();if(want!==bannerWanted||(want&&!banner&&!bannerLoading&&Date.now()>=bannerRetry))void setBanner(want);
     if(want)void preload();
     if(!reklamGosterilsinMi()||busy)return;
-    for(const h of document.querySelectorAll('.dm-papi-feedback.is-energy .dm-papi-feedback-card,#ybPerde.acik[data-tur="enerji"] .yb-en-kart'))if(visible(h)&&!h.dataset.adPending)void teklif(h,'enerji');
+    for(const h of document.querySelectorAll('.dm-papi-feedback.is-energy .dm-papi-feedback-card,#ybPerde.acik[data-tur="enerji"] .yb-en-kart'))if(visible(h)&&!(h.querySelector('.dm-notice-copy')||h).dataset.adPending)void teklif(h,'enerji');
     const poor=Number(wallet()?.altin)<100;
     for(const h of document.querySelectorAll('#dmStoreFront .ds-home,#dmBagPage')) {
       if(!visible(h))continue;

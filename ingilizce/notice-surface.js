@@ -1,9 +1,9 @@
-/* Shared Papi notice surfaces: one visible item across both screen edges.
+/* Shared Papi notice surfaces: one visible bottom sheet.
    Existing nodes/handlers are retained; account state and read receipts stay with their owner. */
 (()=>{'use strict';
-const SELECTOR='#duyuruOverlay,#dmWeeklyPanel,#dmNudge,#dmPlacementInvite,#dmEmailVerification,#dmEmailGuide,#dmLeagueMomentum,#dmHabitGreet,#dmHabitBreak,#dmWeekDone,.dm-notification,.cb-kart,.tv-kart,.bk-kart,.yo-davet,#dmInlineNotice,.yo-toast,.uy-serit,.dm-leader-bonus,#medu-offline-notice,#cpBanner,#dm-app-update,.dm-papi-feedback.is-energy,.dm-friends-welcome,[data-papi-notice]';
-const PANEL='.duy3-card,.dm-weekly-card,.dm-nudge-card,.dm-member-sheet,.dm-momentum-panel,.wd-card,.dm-papi-feedback-card,.dm-safety-card,.deg-dialog,.dv-kart';
-const CLOSE='.duy3-close,.dm-member-close,.dm-final-close,.dm-momentum-close,.dm-habit-x,.dm-notif-close,.dm-nudge-x,.dm-safety-close,.deg-close,.cb-x,.tv-x,[data-notice-close],button[aria-label="Kapat"],button[aria-label="Duyuruyu kapat"],button[aria-label*="kapat"]';
+const SELECTOR='#duyuruOverlay,#dmWeeklyPanel,#dmNudge,#dmPlacementInvite,#dmEmailVerification,#dmEmailGuide,#dmLeagueMomentum,#dmHabitGreet,#dmHabitBreak,#dmWeekDone,.dm-notification,.cb-kart,.tv-kart,.bk-kart,.yo-davet,#dmInlineNotice,.yo-toast,.uy-serit,.dm-leader-bonus,#medu-offline-notice,#cpBanner,#dm-app-update,.dm-papi-feedback.is-energy,.dm-friends-welcome,[data-papi-notice],#dmLevelAccess,#dmTeacherMessageNotice,.dm-compact-invite';
+const PANEL='.duy3-card,.dm-weekly-card,.dm-nudge-card,.dm-member-sheet,.dm-momentum-panel,.wd-card,.dm-papi-feedback-card,.dm-safety-card,.deg-dialog,.dv-kart,.dm-level-access,.zk-pop,.dm-teacher-message-card';
+const CLOSE='.duy3-close,.dm-member-close,.dm-final-close,.dm-momentum-close,.dm-habit-x,.dm-notif-close,.dm-nudge-x,.dm-safety-close,.deg-close,.cb-x,.tv-x,.dm-papi-feedback-close,.ld-invite-no,[data-notice-close],button[aria-label="Kapat"],button[aria-label="Duyuruyu kapat"],button[aria-label*="kapat"]';
 const actor=()=>window.dmTeacherPortalSession?.teacherToken||localStorage.getItem('ing_token')||sessionStorage.getItem('ing_ogr_token')||'';
 const records=new Map();let disposed=false;let active=null,owner=actor(),sequence=0,nextAt=0,scheduled=false,audio=null,unlocked=false,lastSound=0;
 const visible=e=>!!e?.isConnected&&!e.hidden&&e.getClientRects().length>0&&getComputedStyle(e).display!=='none'&&getComputedStyle(e).visibility!=='hidden';
@@ -12,10 +12,10 @@ const requested=e=>e.isConnected&&!e.hidden&&e.style.display!=='none'&&(!e.match
 function muted(){return window.dmSoundEnabled===false||window.dmSesAcik===false||localStorage.getItem('dm_sound_muted')==='1';}
 function unlock(){unlocked=true;if(muted())return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio)audio=audio||new Audio();if(audio?.state==='suspended')void audio.resume().catch(()=>{});}catch{}}
 function sound(kind){
- if(!unlocked||muted()||Date.now()-lastSound<100)return;
+ if(!unlocked||muted()||kind==='open'&&Date.now()-lastSound<100)return;
  try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio=audio||new Audio();if(audio.state!=='running'){void audio.resume().catch(()=>{});if(audio.state!=='running')return;}
  lastSound=Date.now();const now=audio.currentTime;
- (kind==='open'?[660,880]:[660,520]).forEach((frequency,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.075;osc.type='sine';osc.frequency.setValueAtTime(frequency,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.025,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+.105);osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.12);osc.onended=()=>{osc.disconnect();gain.disconnect();};});
+ (kind==='open'?[660,880]:kind==='action'?[784,1047]:[660,520]).forEach((frequency,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.075;osc.type='sine';osc.frequency.setValueAtTime(frequency,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.025,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+.105);osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.12);osc.onended=()=>{osc.disconnect();gain.disconnect();};});
  }catch{/* Audio availability never blocks the notice. */}
 }
 function edge(el){return el.dataset.noticeEdge|| (el.matches('.dm-notification,.cb-kart,.tv-kart,.bk-kart,.yo-davet,#dmInlineNotice,.yo-toast,.uy-serit,.dm-leader-bonus,#medu-offline-notice,#cpBanner,#dm-app-update,#dmHabitGreet')?'top':'bottom');}
@@ -24,39 +24,61 @@ function systemRibbon(el){
  return el.matches('#dm-app-update,#medu-offline-notice,#cpBanner')||
   el.dataset.noticeKind==='system'||el.matches('#dmInlineNotice,.yo-toast')&&systemFeedback(el.textContent||'');
 }
-function decorate(el){
- if(el.dataset.noticeSurface==='papi-v2'){const panel=el.querySelector('.dm-notice-panel');if(panel)return {panel,close:panel.querySelector('.dm-notice-close'),progress:panel.querySelector('.dm-notice-progress')};}
+function decorate(el) {
+ const existing=el.querySelector('.dm-notice-panel');
+ if(el.dataset.noticeSurface==='papi-v3'&&existing)return {
+  panel:existing,close:existing.querySelector('.dm-notice-close'),progress:existing.querySelector('.dm-notice-progress')
+ };
  let panel=el.querySelector(PANEL);
  if(!panel){panel=document.createElement('section');while(el.firstChild)panel.append(el.firstChild);el.append(panel);}
+ const invite=el.matches('.dm-compact-invite');
+ const size=el.dataset.noticeSize||(invite||el.matches('#dmLevelAccess,.dm-papi-feedback.is-energy')?'balanced':edge(el)==='top'?'compact':'detailed');
+ const mood=el.dataset.noticeMood||(invite?'excited':el.id==='dmLevelAccess'?'curious':el.matches('.dm-papi-feedback.is-energy')?'concerned':
+  /hata|yetersiz|çevrimdışı|bulunamadı|enerji.{0,24}(bitti|gerekli|yok)/i.test(el.textContent)?'concerned':
+  /tebrik|ödül|kazandın|bağlantı.{0,20}kuruldu/i.test(el.textContent)?'happy':'calm');
+ el.dataset.noticeSize=size;el.dataset.noticeMood=mood;
  panel.classList.add('dm-notice-panel');
- const content=document.createElement('div');content.className='dm-notice-copy';while(panel.firstChild)content.append(panel.firstChild);panel.append(content);
+ const content=document.createElement('div');content.className='dm-notice-copy';
+ while(panel.firstChild)content.append(panel.firstChild);
  const hero=document.createElement('div');hero.className='dm-notice-hero';hero.setAttribute('aria-hidden','true');
- const img=document.createElement('img');img.src='holiday-splashes/papi-panel.svg';img.alt='';img.width=281;img.height=366;hero.append(img);panel.prepend(hero);
+ hero.innerHTML=window.dmPapiSplash?.characterMarkup?.()||
+  '<img src="holiday-splashes/papi-panel.svg" alt="" width="281" height="366">';
  let close=content.querySelector(CLOSE);
- if(!close){close=document.createElement('button');close.type='button';close.textContent='×';close.dataset.noticeClose='';close.onclick=event=>{event.stopPropagation();if(el.id==='duyuruOverlay')window.duyuruKapat?.();else el.remove();};}
- close.classList.add('dm-notice-close');close.setAttribute('aria-label','Duyuruyu kapat');panel.append(close);
- const top=edge(el)==='top';
- // Keep the original heading node and its event handlers when the source provides one.
- let title=content.querySelector(top?':scope > :is(h1,h2,h3,strong,b)':'h2,h3,strong,b');
- if(!title){title=document.createElement('h2');title.textContent=el.dataset.noticeTitle||'Papi’den bildirim';content.prepend(title);}
- if(!content.querySelector('button')){const done=document.createElement('button');done.type='button';done.className='dm-notice-done';done.textContent='Tamam';done.onclick=event=>{event.stopPropagation();close.click();};content.append(done);}
- const progress=document.createElement('div');progress.className='dm-notice-progress';progress.setAttribute('aria-hidden','true');progress.append(document.createElement('i'));panel.append(progress);
- if(top){
-  const mascotIcon=document.createElement('span');mascotIcon.className='dm-notice-emblem';mascotIcon.setAttribute('aria-hidden','true');
-  mascotIcon.textContent=/parkur|seviye|başar|ödül|altın|xp|görev|tebrik/i.test((el.textContent||'').slice(0,350))?'🏆':'🔔';
-  const heading=document.createElement('div');heading.className='dm-notice-heading';
-  title.before(heading);heading.append(mascotIcon,title);
-  const controls=document.createElement('div');controls.className='dm-notice-controls';
-  const timer=document.createElement('span');timer.className='dm-notice-timer';timer.textContent='5 sn';timer.setAttribute('aria-label','5 saniye sonra kapanır');
-  controls.append(timer,close,progress);panel.append(controls);
+ if(!close){
+  close=document.createElement('button');close.type='button';close.textContent='×';
+  close.onclick=event=>{event.stopPropagation();if(el.id==='duyuruOverlay')window.duyuruKapat?.();else el.remove();};
+ }else if(close.matches('.ld-invite-no,.dm-papi-feedback-close,[data-notice-keep-close]')){
+  const secondary=close;
+  close=document.createElement('button');close.type='button';close.textContent='×';
+  close.onclick=()=>secondary.click();
  }
- if(el.id==='dm-app-update'){
-  close.disabled=true;close.hidden=true;
-  panel.querySelector('.dm-notice-controls')?.remove();
+ close.classList.add('dm-notice-close');close.setAttribute('aria-label','Duyuruyu kapat');
+ close.remove();
+ if(!content.querySelector('h2,h3,strong,b')){
+  const title=document.createElement('h2');title.textContent=el.dataset.noticeTitle||'Papi’den bildirim';content.prepend(title);
  }
- el.classList.add('dm-notice-managed','dm-notice-edge-'+edge(el));
- el.dataset.noticeSurface='papi-v2';
- el.addEventListener('click',event=>{const b=event.target.closest?.('button');if(active===el&&b&&!b.disabled&&(b===close||b.matches('.dm-final-ready,.dm-nudge-skip,.dm-momentum-later,.dm-habit-x,.cp-dismiss,.dv-vaz,#yoDavetHayir')||/^(tamam|anladım|okudum|şimdilik kapat|kapat|[×✕x])/i.test((b.textContent||'').trim())))sound('close');},true);
+ const footer=document.createElement('div');footer.className='dm-notice-actions';
+ for(const action of [...content.children]){
+  if(action.matches('button,a[data-notice-action],.ld-invite-actions,.dm-energy-options'))footer.append(action);
+ }
+ if(!footer.childElementCount&&!content.querySelector('button,a[href]')&&el.id!=='dm-app-update'){
+  const done=document.createElement('button');done.type='button';done.textContent='Tamam';done.onclick=()=>close.click();footer.append(done);
+ }
+ const primary=footer.querySelector('[data-early-plan],.ld-invite-yes,.zk-btn,.duy3-btn,.dm-final-ready,.dm-energy-premium,[data-notice-primary]')||footer.querySelector('button,a');
+ primary?.classList.add('dm-notice-primary');
+ const progress=document.createElement('div');progress.className='dm-notice-progress';
+ progress.setAttribute('aria-hidden','true');progress.hidden=!invite&&edge(el)!=='top'&&el.id!=='duyuruOverlay';
+ const existingBar=content.querySelector('.ld-invite-bar');
+ if(existingBar){progress.append(existingBar.firstElementChild);existingBar.remove();}
+ else progress.append(document.createElement('i'));
+ if(el.id==='dm-app-update'){close.disabled=true;close.hidden=true;progress.hidden=true;}
+ panel.append(hero,content,footer,progress,close);
+ el.classList.add('dm-notice-managed','dm-notice-sheet');
+ el.dataset.noticeSurface='papi-v3';
+ el.addEventListener('click',event=>{
+  const b=event.target.closest?.('button,a[data-notice-action]');
+  if(active===el&&b&&!b.disabled&&event.isTrusted)sound(b===close?'close':'action');
+ },true);
  return {panel,close,progress};
 }
 function adopt(el){
@@ -87,7 +109,7 @@ function blocked(el){
  return false;
 }
 function hide(el){el.classList.remove('dm-notice-visible');el.classList.add('dm-notice-waiting');el.setAttribute('aria-hidden','true');}
-function reset(){for(const [el]of records){if(el.id==='duyuruOverlay'){el.style.display='none';hide(el);}else el.remove();}records.clear();active=null;nextAt=0;owner=actor();}
+function reset(){for(const [el]of records){if(el.id==='duyuruOverlay'){el.style.display='none';hide(el);}else if(el.dmNoticeDiscard)el.dmNoticeDiscard();else el.remove();}records.clear();active=null;nextAt=0;owner=actor();}
 function pump(){
  if(disposed)return;scheduled=false;if(owner!==actor()){reset();return;}
  for(const [el]of records)if(!requested(el)){if(active===el){active=null;nextAt=Date.now()+600;}el.classList.remove('dm-notice-visible','dm-notice-waiting');el.removeAttribute('aria-hidden');records.delete(el);}
@@ -96,9 +118,15 @@ function pump(){
  if(Date.now()<nextAt)return;
  const candidate=[...records.values()].filter(r=>r.owner===owner&&!blocked(r.el)&&!r.el.classList.contains('dm-papi-held')).sort((a,b)=>a.priority-b.priority||a.order-b.order)[0];
  if(!candidate)return;active=candidate.el;active.classList.remove('dm-notice-waiting');active.classList.add('dm-notice-visible');active.removeAttribute('aria-hidden');
- if(!candidate.started){candidate.started=true;sound('open');}
+ if(!candidate.started){candidate.started=true;if(!active.matches('.dm-compact-invite'))sound('open');}
  // Do not take focus from typing or gameplay; bottom panels behave as dialogs.
- if(edge(active)==='bottom'){active.setAttribute('role','dialog');active.setAttribute('aria-modal','true');if(!active.contains(document.activeElement))candidate.close.focus({preventScroll:true});}
+ if(active.dataset.noticeSize!=='compact'){
+  const dialog=candidate.panel.matches('[role="dialog"]')?candidate.panel:active;
+  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');
+  const title=candidate.panel.querySelector('.dm-notice-copy :is(h1,h2,h3,b)');
+  if(title){title.id ||= 'dmNoticeTitle-'+candidate.order;dialog.setAttribute('aria-labelledby',title.id);}
+  if(!active.contains(document.activeElement)&&!candidate.close.disabled)candidate.close.focus({preventScroll:true});
+ }
 }
 function schedule(){if(disposed||scheduled||!records.size&&!active)return;scheduled=true;requestAnimationFrame(pump);}
 function isVisible(el){return active===el&&requested(el)&&!document.hidden&&!blocked(el)&&!el.classList.contains('dm-papi-held')&&visible(el);}
@@ -116,7 +144,18 @@ const observer=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childLi
 function destroy(){disposed=true;observer.disconnect();clearInterval(pulse);records.clear();active=null;}
 window.dmNoticeSurface={adopt,notify,isVisible,later,progress,reset,destroy,busy:()=>!!active};
 function install(){if(disposed)return;for(const name of ['maToast','dcToastGoster'])if(typeof window[name]==='function'&&!window[name].dmNoticeWrapped){const fn=message=>notify(message,{kind:'feedback'});fn.dmNoticeWrapped=true;window[name]=fn;}scan(document.body);}
-document.addEventListener('pointerdown',unlock,{capture:true,passive:true});document.addEventListener('keydown',unlock,true);
-document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!active)return;const r=records.get(active);if(r?.close&&!r.close.disabled){e.preventDefault();e.stopImmediatePropagation();r.close.click();}},true);
+for(const event of ['pointerdown','touchend','click'])document.addEventListener(event,unlock,{capture:true,passive:true});document.addEventListener('keydown',unlock,true);
+document.addEventListener('keydown',e=>{
+ if(!active)return;
+ const r=records.get(active);
+ if(e.key==='Escape'&&r?.close&&!r.close.disabled){e.preventDefault();e.stopImmediatePropagation();sound('close');r.close.click();}
+ if(e.key!=='Tab'||active.dataset.noticeSize==='compact')return;
+ const controls=[...r.panel.querySelectorAll('button:not(:disabled),a[href],input,select,textarea')].filter(visible);
+ if(!controls.length)return;
+ const index=controls.indexOf(document.activeElement);
+ if(index<0||e.shiftKey&&index===0||!e.shiftKey&&index===controls.length-1){
+  e.preventDefault();controls[e.shiftKey?controls.length-1:0].focus();
+ }
+},true);
 document.addEventListener('dm:login',()=>{if(owner!==actor())reset();install();});document.addEventListener('DOMContentLoaded',install,{once:true});document.addEventListener('visibilitychange',schedule);install();const pulse=setInterval(pump,250);window.addEventListener('pagehide',e=>{if(!e.persisted)destroy();});
 })();

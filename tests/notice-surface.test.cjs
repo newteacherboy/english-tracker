@@ -16,7 +16,7 @@ test('top and bottom notices share one queue, actions retain their native handle
  const f=fixture();try{const {w}=f;let clicked=0;
  const bottom=w.document.createElement('div');bottom.id='dmWeeklyPanel';bottom.innerHTML='<section class="dm-weekly-card"><h2>Özet</h2><button>Okudum</button></section>';bottom.querySelector('button').onclick=()=>{clicked++;bottom.remove();};w.document.body.append(bottom);await f.flush();
  const top=w.dmNoticeSurface.notify('Arkadaşından mesaj var');await f.flush();assert.equal(w.document.querySelectorAll('.dm-notice-visible').length,1);assert(bottom.classList.contains('dm-notice-visible'));assert(top.classList.contains('dm-notice-waiting'));
- bottom.querySelector('.dm-notice-copy button').click();await f.flush();await f.step(700);assert.equal(clicked,1);assert(top.classList.contains('dm-notice-visible'));assert(top.classList.contains('dm-notice-edge-top'));
+ bottom.querySelector('.dm-notice-actions button').click();await f.flush();await f.step(700);assert.equal(clicked,1);assert(top.classList.contains('dm-notice-visible'));assert(top.dataset.noticeSize==='compact');
  }finally{f.close();}
 });
 test('queued lifetime starts only on screen; activity and background pause it',async()=>{
@@ -32,7 +32,7 @@ test('persistent announcement can reopen without duplicate hero or close handler
 });
 test('sound waits for interaction, plays once when presented, respects mute and plays on dismiss',async()=>{
  const f=fixture();try{const {w}=f;const first=w.dmNoticeSurface.notify('Sessiz ilk yükleme');await f.flush();assert.equal(f.sounds.length,0);first.remove();await f.flush();await f.step(700);w.document.dispatchEvent(new w.Event('pointerdown',{bubbles:true}));
- const a=w.dmNoticeSurface.notify('Sesli');await f.flush();assert.equal(f.sounds.length,2);await f.step();assert.equal(f.sounds.length,2);a.querySelector('.dm-notice-close').click();assert.equal(f.sounds.length,4);await f.flush();await f.step(700);
+ const a=w.dmNoticeSurface.notify('Sesli');await f.flush();assert.equal(f.sounds.length,2);await f.step();assert.equal(f.sounds.length,2);w.document.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape'}));assert.equal(f.sounds.length,4);await f.flush();await f.step(700);
  w.localStorage.setItem('dm_sound_muted','1');w.dmNoticeSurface.notify('Sessiz ayar');await f.flush();assert.equal(f.sounds.length,4);
  }finally{f.close();}
 });
@@ -59,17 +59,15 @@ test('typing an appeal inside the active notice does not hide it',async()=>{
 });
 
 
-test('compact top ribbon wraps text, hides during play and closes after five visible seconds',async()=>{
+test('compact bottom sheet wraps text, hides during play and closes after five visible seconds',async()=>{
  const f=fixture();try{
   const {w}=f;
   const el=w.dmNoticeSurface.notify('Ali parkurda yeni bir durak geçti. Bu metin küçük cihazlarda alt satıra sarılmalı.',{title:'Yeni başarı'});
   await f.flush();
-  assert(el.classList.contains('dm-notice-edge-top'));
+  assert(el.dataset.noticeSize==='compact');
   assert(el.classList.contains('dm-notice-visible'));
   assert.equal(el.querySelectorAll('.dm-notice-hero').length,1);
-  assert.equal(el.querySelectorAll('.dm-notice-controls').length,1);
-  assert.equal(el.querySelector('.dm-notice-timer').textContent,'5 sn');
-  assert.equal(el.querySelector('.dm-notice-emblem').textContent,'🏆');
+  assert.equal(el.querySelectorAll('.dm-notice-actions .dm-notice-primary').length,1);
   f.setActivity(true);await f.step();
   assert(!w.dmNoticeSurface.isVisible(el),'no banner while playing');
   for(let i=0;i<14;i++)await f.step(500);
@@ -86,6 +84,6 @@ test('new-version banner survives its old timeout and Escape until refresh',asyn
  for(let i=0;i<40;i++)await f.step(250);
  assert(el.isConnected);assert(f.w.dmNoticeSurface.isVisible(el));assert.equal(el.querySelector('.dm-notice-controls'),null);
  f.w.document.dispatchEvent(new f.w.KeyboardEvent('keydown',{key:'Escape'}));assert(el.isConnected);
- el.querySelector('.dm-notice-copy button').click();assert.equal(refresh,1);
+ el.querySelector('.dm-notice-actions button').click();assert.equal(refresh,1);
  }finally{f.close();}
 });
