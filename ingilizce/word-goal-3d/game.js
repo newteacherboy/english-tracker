@@ -59,7 +59,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==
 $('ad-play').onclick=()=>{if(!adBusy&&adAvailable){adBusy=true;adMessage='Reklam hakkı kontrol ediliyor…';offerVisibility();tellParent('ad')}};
 $('plan-info').onclick=()=>tellParent('plans');
 function requestExit(){
- if(exiting)return;if(!running&&!requestBusy)return tellParent('close');
+ if(exiting)return;if(!running&&!requestBusy)return tellParent('close',{xp:exitXp});
  const message=(premium?'':'Başlatılan oyun hakkı kullanılmıştır. ')+'Kayıtlı turundan daha sonra devam edebilirsin; onaylanan XP korunur.';
  const exit=async()=>{if(exiting)return;exiting=true;while(requestBusy)await new Promise(resolve=>setTimeout(resolve,50));if(shot?.result?.yo)tellParent('reward-state',{yo:shot.result.yo});tellParent('close',{xp:exitXp});};
  try{if(parent!==window&&typeof parent.dmConfirmGameExit==='function')return parent.dmConfirmGameExit({message,onExit:exit});}catch{}
@@ -82,7 +82,7 @@ async function start(){
   apply(await request('start'));
   if(!session?.question)throw Error('Tur hazırlanamadı.');
   saveTeam(session.runId);
-  exitXp=0;running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle');
+  running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle');
  }catch(e){
   $('desc').textContent=e.message||'Tekrar dene.';$('start').textContent='TEKRAR DENE';$('start').hidden=false;$('start').disabled=false;
  }finally{requestBusy=false;teamPicker.lock(false);}
@@ -104,7 +104,7 @@ function stopCrowd(){try{activeCrowd?.stop()}catch{}activeCrowd=null;for(const x
 function cheer(good){crowdMood=good?1:-1;crowdUntil=performance.now()+2200;if(!sound)return;stopCrowd();for(const x of Object.values(crowdAudio))x.volume=.68;primeCrowd();const name=good?'goal':'save';Promise.resolve(crowdBuffers[name]).then(buffer=>{if(!sound)return;if(buffer&&audio?.state==='running'){const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=buffer;gain.gain.value=.58;src.connect(gain).connect(audio.destination);src.start();activeCrowd=src;crowdGain=gain}else crowdAudio[name].play().catch(()=>{})})}
 function speak(){if(!question||!sound||!window.speechSynthesis)return;try{if(crowdGain&&audio){crowdGain.gain.setTargetAtTime(.22,audio.currentTime,.10)}for(const x of Object.values(crowdAudio))x.volume=.35;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(question.en);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}}
 $('listen').onclick=speak;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'◖))':'×';if(!sound){if(window.speechSynthesis)speechSynthesis.cancel();stopCrowd()}};$('start').onclick=start;document.addEventListener('keydown',e=>{if(mode==='ready'&&['1','2'].includes(e.key))shoot(Number(e.key)-1)});
-async function shoot(i){if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const result=await request('answer',{questionId:q.id,pick:i});const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);mode='shot';$('hint').textContent='Papi şut için koşuyor…';shot={time:performance.now(),i,correct,q:{...q,tr:result.answer},result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]}}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
+async function shoot(i){if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);mode='shot';$('hint').textContent='Papi şut için koşuyor…';shot={time:performance.now(),i,correct,q:{...q,tr:result.answer},result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]}}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
 function feedback(text,good){$('feedback').textContent=text;$('feedback').className='show '+(good?'good':'bad')}
 function resolve(){const s=shot;if(!s||s.done)return;s.done=true;apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);cue('goal');$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
 function finishShot(){const s=shot;if(!s)return;shot=null;if(s.correct&&session){showQuestion(session.question)}else{menu('wrong',s.q);resetPose()}}
