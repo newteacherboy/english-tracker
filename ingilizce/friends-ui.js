@@ -208,7 +208,7 @@
     const ranking = arenaView === 'ranking';
     return `<div class="fr-home dm-arena-home">
       ${ranking ? `<nav class="dm-arena-tabs dm-arena-ranks" aria-label="Sıralama türü">
-        <button type="button" data-rank-view="individual" aria-pressed="${rankView==='individual'}"><svg class="fr-icon" aria-hidden="true"><use href="friends-assets/ranking-emblems.svg#trophy"/></svg> <span>Ligler</span></button>
+        <button type="button" data-rank-view="individual" aria-pressed="${rankView==='individual'}">${window.dmLeagueUI?.rankingIcon?.('trophy','fr-icon')||''} <span>Ligler</span></button>
         <button type="button" data-rank-view="duel" aria-pressed="${rankView==='duel'}">${icon('swords')} <span>Düello</span></button>
         <button type="button" data-rank-view="teams" aria-pressed="${rankView==='teams'}">${icon('people')} <span>Takımlar</span></button>
       </nav>${rankView==='individual'?'<div data-embedded-league>'+ (window.dmLeagueUI?.embedded()||'')+'</div>':rankView==='duel'?duelLeagueHtml(): (window.dmTeam?.rankingHtml()||'<p role="status">Takımlar yükleniyor…</p>')}` : (window.dmTeam?.html() || '')}
@@ -260,10 +260,10 @@
     const back = root.querySelector('.fr-back'); if(back) back.hidden=home;
     const header=root.querySelector('.akis-baslik');
     let findRank=header?.querySelector('[data-lig-find]');
-    if(header&&!findRank){
+    if(header&&!findRank&&window.dmLeagueUI?.rankingIcon){
       findRank=document.createElement('button');
       findRank.type='button';findRank.className='dm-rank-find';findRank.dataset.ligFind='';
-      findRank.innerHTML='<svg aria-hidden="true"><use href="friends-assets/ranking-emblems.svg#target"/></svg><span>Sıramı Bul</span>';
+      findRank.innerHTML=window.dmLeagueUI.rankingIcon('target')+'<span>Sıramı Bul</span>';
       header.append(findRank);
     }
     if(findRank)findRank.hidden=!(home&&arenaView==='ranking'&&rankView==='individual');

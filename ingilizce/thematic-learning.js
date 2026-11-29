@@ -17,7 +17,7 @@ const taskDeck=(c,previous,version)=>c.schoolTasks|| (version===8?window.DMThema
 let v8Loading=null;
 function preloadV8(){if(!v8Enabled()||window.DMThematicV8Candidate)return Promise.resolve();if(v8Loading)return v8Loading;v8Loading=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='thematic-v8-candidate.js?v=20261128-parkur-words';script.onload=resolve;script.onerror=()=>reject(Error('Yeni öğrenme kartları yüklenemedi.'));document.head.appendChild(script);}).finally(()=>{v8Loading=null;});return v8Loading;}
 
-let reviewSnapshots=new Map(),reviewScope='';
+let reviewSnapshots=new Map(),reviewScope='',lessonOwner='';
 function saveAnsweredSnapshot(index){
  if(!modal||!Number.isInteger(index)||reviewSnapshots.has(index))return;
  const source=modal.querySelector('.ml-task');if(!source)return;
@@ -48,7 +48,7 @@ if(!document.getElementById('dm-parkur-history-ui-css')){
 let economy={energy:null,energyMax:25,gold:null,combo:0},progressRevision=0,fitFrame=0,layoutObserver=null,lastComboReward='';
 async function curriculum(){if(data)return data;if(loading)return loading;loading=fetch('thematic-curriculum.json?v=20261020-b1b2-50',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('İçerikler yüklenemedi.');return r.json();}).then(d=>{if(d.version!==5||d.chapters.length!==412||d.themes.length!==46||new Set(d.chapters.map(c=>c.id)).size!==412||d.chapters.some(c=>!['A1','A2','B1','B2'].includes(c.cefr)))throw Error('Öğrenme içeriği doğrulanamadı.');data=d;return d;}).finally(()=>loading=null);return loading;}
 async function api(action,payload={}){if(schoolBridge)return schoolBridge.request(action,payload);const revision=action==='open'?(window.DMThematicV8Candidate?.visualRevision||window.DMThematicV8Candidate?.visualQuestions===true):visualDeck;const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{/* [18 Kas 2026] düz metin: tarayıcı ayrı ön kontrol (OPTIONS) isteği atmaz; sunucu gövdeyi türüne bakmadan JSON okur. */const r=await fetch(String(apiURL).replace(/\/diji-api(?:\?.*)?$/,'/thematic-learning'),{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,t:token(),routeVisualQuestions:revision===3?2:revision,routeDistinctTargets:revision===3,deckVersion:(session?.deckVersion===8||session?.deckVersion===7||session?.deckVersion===5||session?.deckVersion===6?session.deckVersion:v8Enabled()?8:7),...payload}),signal:controller.signal}),d=await r.json();if(!r.ok||!d.ok)throw Object.assign(Error(d.mesaj||'İşlem tamamlanamadı.'),{energyEmpty:d.energyEmpty,enerjiKalan:d.enerjiKalan,enerjiMax:d.enerjiMax});return d;}catch(e){if(e.name==='AbortError')throw Error('Bağlantı gecikti. İlerlemen kayıtlı; tekrar deneyebilirsin.');throw e;}finally{clearTimeout(timer);}}
-async function status(force=false){const at=identity();if(owner!==at){owner=at;progress=[];access=null;selectedStart=null;loadedAt=0;statusPromise=null;}if(!force&&loadedAt&&Date.now()-loadedAt<30000)return;if(statusPromise)return statusPromise;statusPromise=(async()=>{await curriculum();const revision=progressRevision,r=await api('status');if(identity()!==at||revision!==progressRevision)return;progress=r.progress;inherited=r.inherited;access=r.access||null;selectedStart=data.chapters.some(c=>c.id===Number(r.startChapter))?Number(r.startChapter):null;loadedAt=Date.now();})().finally(()=>{if(owner===at)statusPromise=null;});return statusPromise;}
+async function status(force=false){const at=identity();if(owner!==at){owner=at;progress=[];access=null;selectedStart=null;loadedAt=0;statusPromise=null;}if(!force&&loadedAt&&Date.now()-loadedAt<30000)return;if(statusPromise)return statusPromise;statusPromise=(async()=>{const revision=progressRevision,[,r]=await Promise.all([curriculum(),api('status')]);if(identity()!==at||revision!==progressRevision)return;progress=r.progress;inherited=r.inherited;access=r.access||null;selectedStart=data.chapters.some(c=>c.id===Number(r.startChapter))?Number(r.startChapter):null;loadedAt=Date.now();})().finally(()=>{if(owner===at)statusPromise=null;});return statusPromise;}
 const LEVELS=['A1','A2','B1','B2'];
 let doneCache={ref:null,size:-1,set:new Set()};
 // Sets instead of scanning progress per chapter: the theme list checks all 412 chapters on every paint.
@@ -92,7 +92,8 @@ function dmPilotImage(card,exact=false){
 }
 function art(card,hidden=false,exact=false){const pilot=dmPilotImage(card,exact);if(pilot){const imageUrl='/ingilizce/'+(pilot.startsWith('/')?pilot.slice(1):pilot);return '<span class="ml-art ml-art-pilot" '+(hidden?'aria-hidden="true"':'role="img" aria-label="'+esc(card.tr||card.en)+'"')+'><img src="'+esc(imageUrl)+'" alt="'+esc(card.en||'')+'" loading="eager" decoding="async" style="display:block;width:100%;height:100%;object-fit:contain" onerror="this.style.display=&#39;none&#39;;this.parentElement.classList.add(&#39;ml-art-load-failed&#39;);this.parentElement.textContent=&#39;Görsel yüklenemedi&#39;"></span>';} const im=card?.image;if(!im)return '';let style='',inner='';if(im.type==='sprite')style='background-image:url(learning-assets/objects-0'+im.sheet+'.webp);background-size:600% 600%;background-position:'+(im.index%6*20)+'% '+(Math.floor(im.index/6)*20)+'%';if(im.type==='color')style='--ml-color:'+({red:'#ed4040',blue:'#3288df',yellow:'#f9cb31',green:'#36ad68',black:'#253041',white:'#fff'}[im.value]||'#888');if(im.type==='school-soft')return '<span class="ml-art ml-art-soft ml-art-soft-'+esc(im.value)+'" role="img" aria-label="'+esc(card.tr||card.en)+'"></span>';if(im.type==='number')inner=esc(im.value);if(im.type==='shape')inner='<span class="ml-shape-'+esc(im.value)+'"></span>';return '<span class="ml-art ml-art-'+esc(im.type)+'" style="'+style+'" '+(hidden?'aria-hidden="true"':'role="img" aria-label="'+esc(card.tr||card.en)+'"')+'>'+inner+'</span>';}
 function dialogKeys(el,close){el.addEventListener('keydown',e=>{if(e.defaultPrevented)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close();}if(e.key==='Tab'){const all=[...el.querySelectorAll('button:not(:disabled),summary')].filter(x=>x.getClientRects().length),i=all.indexOf(document.activeElement);if(all.length){e.preventDefault();all[(i+(e.shiftKey?-1:1)+all.length)%all.length].focus();}}});}
-async function overview(options={}){await status(!!options.force);const c=next();return {completedCount:data.chapters.filter(c=>done(c.id)).length,total:data.chapters.length,themeCount:data.themes.length,topicCount:data.themes.reduce((n,t)=>n+t.topics.length,0),title:c.topicTitle,cefr:c.cefr,theme:c.theme,thematic:true,inherited,chapters:data.chapters.map(x=>({id:x.id,title:x.routeNumber+'. Durak · '+x.title,cefr:x.cefr,theme:x.theme,topic:x.topic,topicTitle:x.topicTitle,part:x.part,current:x.id===c.id,done:done(x.id),available:x.id===c.id||unlockedChapter(x)}))};}
+function currentOverview(){if(!data||owner!==identity()||!loadedAt)return null;const c=next();return {completedCount:data.chapters.filter(c=>done(c.id)).length,total:data.chapters.length,themeCount:data.themes.length,topicCount:data.themes.reduce((n,t)=>n+t.topics.length,0),title:c.topicTitle,cefr:c.cefr,theme:c.theme,thematic:true,inherited,chapters:data.chapters.map(x=>({id:x.id,title:x.routeNumber+'. Durak · '+x.title,cefr:x.cefr,theme:x.theme,topic:x.topic,topicTitle:x.topicTitle,part:x.part,current:x.id===c.id,done:done(x.id),available:x.id===c.id||unlockedChapter(x)}))};}
+async function overview(options={}){void preloadV8().catch(()=>{});await status(!!options.force);return currentOverview();}
 async function openAll(){
  const navTicket=window.dmViewHistory?.ticket();
  if(window.dmViewHistory&&!window.dmViewHistory.valid(navTicket))return;document.getElementById('mlThemeList')?.remove();
@@ -123,30 +124,111 @@ async function openAll(){
 }
 function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.();origin=null;}
 // School Route supplies its bank-backed tasks and verified session; the view is shared.
-async function openSchool(bridge){
- close(true);schoolBridge=bridge;chapter=bridge.chapter;session=bridge.session;owner=identity();origin=document.activeElement;reviewSnapshots.clear();reviewScope=owner+'|school|'+chapter.id;
- const parent=window.dmViewHistory?.capture();modal=document.createElement('div');modal.id='dmStoryLesson';modal.className='ml-lesson ml-overlay';modal.dataset.route='school';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label','Okul Yolum');document.body.append(modal);window.dmViewHistory?.track(modal,{parent,close:()=>close(true),back});watchLessonLayout();document.body.classList.add('dm-story-open');wallet(session);entry();return true;
+async function openSchool(bridge,prepare){
+ return showEntry(bridge.chapter,{bridge,prepare,force:true,parent:window.dmViewHistory?.capture()});
 }
 function breakCombo(localOnly=false){
  if(!modal||!session)return;economy.combo=0;paintHud();if(localOnly)return;const ticket=epoch,at=identity(),cursor=session.cursor,version=session.version;
  comboBreakPromise=comboBreakPromise.catch(()=>{}).then(async()=>{if(ticket!==epoch||!modal||identity()!==at||cursor!==session.cursor)return;try{const r=await api('comboReset',{chapter:chapter.id,cursor,version});if(ticket===epoch&&modal&&identity()===at){if(!r.stale&&r.cursor===session?.cursor&&Number(r.version)>Number(session?.version)){session={...session,version:r.version};}wallet(r);}}catch(e){if(ticket===epoch&&modal){feedback('Kombo kaydedilemedi. Bağlantı gelince tekrar dene.');throw e;}}});comboBreakPromise.catch(()=>{});
 }
-async function open(id,options={}){const navTicket=window.dmViewHistory?.ticket();const returnView=window.dmViewHistory?.parent(modal);if(busy)return false;await curriculum();await preloadV8();if(!options.intro)await status();if(window.dmViewHistory&&!window.dmViewHistory.valid(navTicket))return false;id=Number(id);if(id>=0&&id<80)id=1000+id;const C=data.chapters.find(c=>c.id===id);if(!C)return false;if(modal&&window.dmPapiFirstPractice?.locked('independent')&&!options.intro)return false;close(!!options.intro);origin=document.activeElement;chapter=C;session=null;owner=identity();const scope=owner+'|'+C.id;if(reviewScope!==scope){reviewScope=scope;reviewSnapshots.clear();}const at=owner,ticket=++epoch;modal=document.createElement('div');modal.id='dmStoryLesson';modal.className='ml-lesson ml-overlay';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');modal.setAttribute('aria-label',C.title);document.body.append(modal);window.dmViewHistory?.track(modal,{parent:returnView,close:()=>close(true),back});watchLessonLayout();document.body.classList.add('dm-story-open');modal.innerHTML='<section class="ml-loading">Bölüm hazırlanıyor…<button type="button">Geri dön</button></section>';modal.querySelector('button').onclick=()=>close();busy=true;try{const r=await api('open',{chapter:id});if(ticket!==epoch||identity()!==at)return false;session=r;visualDeck=r.routeVisualQuestions===3?3:r.routeVisualQuestions===2?2:r.routeVisualQuestions===true;busy=false;wallet(r);entry();return true;}catch(e){if(ticket===epoch&&modal){busy=false;modal.querySelector('.ml-loading').firstChild.textContent=e.message;const retry=document.createElement('button');retry.textContent='Yeniden dene';retry.onclick=()=>open(id,options);modal.querySelector('section').append(retry);}return false;}}
-function back(){if(busy||!modal)return;if(!modal.classList.contains('ml-entry')){if(!modal.querySelector('.ml-complete')&&typeof window.dmSoruPanel?.confirmExit==='function'){const ticket=epoch;window.dmSoruPanel.confirmExit(()=>{if(ticket===epoch&&modal)close();});return;}try{speechSynthesis.cancel();}catch{}entry();scheduleLessonFit();return;}close();}
+async function open(id,options={}){
+ const navTicket=window.dmViewHistory?.ticket(),at=identity();
+ const parent=window.dmViewHistory?.parent(modal);
+ if(!data)await curriculum();
+ if(identity()!==at||(window.dmViewHistory&&!window.dmViewHistory.valid(navTicket)))return false;
+ id=Number(id);if(id>=0&&id<80)id=1000+id;
+ const C=data.chapters.find(c=>c.id===id);
+ if(!C||busy||(modal&&window.dmPapiFirstPractice?.locked('independent')&&!options.intro))return false;
+ return showEntry(C,{force:!!options.intro,parent,prepare:async()=>{
+  await preloadV8();
+  return api('open',{chapter:id});
+ }});
+}
+function showEntry(C,{bridge=null,prepare,force,parent}){
+ close(force);origin=document.activeElement;chapter=C;schoolBridge=bridge;session=bridge?.session||null;
+ const at=lessonOwner=identity(),scope=at+(bridge?'|school|':'|')+C.id,ticket=epoch;
+ if(reviewScope!==scope||bridge){reviewScope=scope;reviewSnapshots.clear();}
+ modal=document.createElement('div');modal.id='dmStoryLesson';modal.className='ml-lesson ml-overlay';
+ if(bridge)modal.dataset.route='school';
+ modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
+ modal.setAttribute('aria-label',bridge?'Okul Yolum':C.title);
+ document.body.append(modal);window.dmViewHistory?.track(modal,{parent,close:()=>close(true),back});
+ watchLessonLayout();document.body.classList.add('dm-story-open');
+ if(session)wallet(session);
+ entry();
+ if(!prepare)return true;
+ const current=()=>ticket===epoch&&identity()===at&&!!modal;
+ const load=async()=>{
+  const start=modal.querySelector('.ml-entry-start'),notice=modal.querySelector('.ml-entry-notice');
+  let requested=false;
+  notice.hidden=true;
+  start.onclick=()=>{
+   requested=true;start.setAttribute('aria-busy','true');
+   start.querySelector('.ml-entry-start-label').textContent='Bağlanıyor…';
+   start.setAttribute('aria-label','Durağa bağlanıyor');
+  };
+  try{
+   const prepared=await prepare();
+   if(!current()||!prepared)return false;
+   if(bridge){schoolBridge=prepared;chapter=prepared.chapter;session=prepared.session;}
+   else{session=prepared;visualDeck=prepared.routeVisualQuestions===3?3:prepared.routeVisualQuestions===2?2:prepared.routeVisualQuestions===true;}
+   wallet(session);
+   syncEntry();
+   start.removeAttribute('aria-busy');
+   start.onclick=startEntry;
+   if(requested)startEntry();
+   else window.dmDurakBaslat?.place(modal);
+   return true;
+  }catch(error){
+   if(current()){
+    notice.textContent=error.message||'Bağlantı kurulamadı.';
+    notice.hidden=false;
+    window.dmDurakBaslat?.place(modal);
+    start.removeAttribute('aria-busy');
+    start.querySelector('.ml-entry-start-label').textContent='Yeniden dene';
+    start.setAttribute('aria-label','Durağı yeniden yükle');
+    start.onclick=load;
+   }
+   return false;
+  }
+ };
+ return load();
+}
+function back(){if(!modal)return;if(modal.classList.contains('ml-entry')){close();return;}if(busy)return;if(!modal.querySelector('.ml-complete')&&typeof window.dmSoruPanel?.confirmExit==='function'){const ticket=epoch;window.dmSoruPanel.confirmExit(()=>{if(ticket===epoch&&modal)close();});return;}try{speechSynthesis.cancel();}catch{}entry();scheduleLessonFit();}
 function teachingCards(task){if(task.lessonCards)return task.lessonCards;const cards=[...(session.deckVersion===8||schoolBridge?chapter.cards:task.cards)];if(session.deckVersion===8&&cards.length<4&&!schoolBridge){for(const c of chapter.examples||[])if(cards.length<4&&!cards.some(x=>core.norm(x.en)===core.norm(c.en)))cards.push(c);}return cards;}
 function entry(){
- if(!modal||!session||!chapter)return;
- const count=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion).filter(t=>t.kind!=='teach').length,resume=session.cursor>0&&!session.finished,replay=!!session.replay||!!schoolBridge?.entryMeta?.completed,mascot=pickEntryMascot(),meta=schoolBridge?.entryMeta,firstTask=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion).find(t=>t.kind==='teach'),expressions=firstTask?teachingCards(firstTask).length:chapter.cards.length;
- const label=schoolBridge?(resume?'Okul Yolunda Devam Et':'Okul Yoluna Başla'):session.needsRecovery?'Pekiştirmeye Devam Et':resume?'Öğrenme Yolunda Devam Et':replay?'Yolu Yeniden Keşfet':'Öğrenme Yoluna Başla';
- const short=session.needsRecovery?'Pekiştir':resume?'Devam et':replay?'Tekrar et':'Başla';
+ if(!modal||!chapter)return;
+ const mascot=pickEntryMascot(),meta=schoolBridge?.entryMeta;
  modal.classList.add('ml-entry');
- modal.innerHTML='<section class="ml-entry-card"><div class="ml-entry-journey" aria-hidden="true">✦ · ✧ · ✦</div>'+(window.dmLivePapi?.markup?'<span class="ml-entry-papi ml-pop-papi dm-lp" aria-hidden="true">'+window.dmLivePapi.markup()+'</span>':window.DMPapi?'<span class="ml-entry-papi dm-papi-host" aria-hidden="true">'+window.DMPapi.html('merhaba','Papi',{tap:true})+'</span>':'<img class="ml-entry-papi" data-ml-character="'+mascot+'" src="learning-assets/characters/'+mascot+'.webp" alt="'+esc(mascot)+' maskotu" width="200" height="200" decoding="async">')+'<button type="button" class="ml-entry-close" data-back aria-label="Öğrenme yoluna dön">×</button><small class="ml-entry-badge">ÖĞRENME YOLU · '+chapter.cefr+' · '+chapter.routeNumber+'. DURAK</small><h2>'+esc(meta?.title||chapter.topicTitle)+'</h2><p class="ml-entry-theme">'+esc(chapter.theme)+(meta?.part&&meta?.total?' · Parça '+esc(meta.part)+' / '+esc(meta.total):'')+'</p><div class="ml-entry-prize"><div class="ml-prize-art" aria-hidden="true">⭐<span>🪙</span></div><div class="ml-prize-copy"><b>'+(replay?'Tekrar turu':'Olası ödül')+'</b><strong>'+(replay?'Bilgilerini pekiştir':'XP ve altın')+'</strong><span>'+(replay?'Bu bölüm daha önce tamamlandı. Tekrarında ek ödül verilmez.':'İlk tamamlamada, başarına göre hesabına eklenir.')+'</span></div></div><div class="ml-entry-stats" aria-label="Bölüm içeriği"><div><span aria-hidden="true">📖</span><b>'+expressions+' ifade</b></div><div><span aria-hidden="true">❔</span><b>'+count+' soru</b></div><div><span aria-hidden="true">📗</span><b>Öğrenme kartları</b></div></div>'+(resume?'<p class="ml-entry-resume">✓ İlerlemen kayıtlı. Kaldığın sorudan devam edeceksin.</p>':'')+'<button type="button" class="ml-entry-start" aria-label="'+label+'"><span class="ml-entry-start-icon" aria-hidden="true">⚑</span><span class="ml-entry-start-label">'+short+'</span>'+(replay?'':'<span class="ml-entry-pill" aria-hidden="true">XP + altın</span>')+'<span class="ml-entry-start-arrow" aria-hidden="true">→</span></button></section>';
+ modal.innerHTML='<section class="ml-entry-card"><div class="ml-entry-journey" aria-hidden="true">✦ · ✧ · ✦</div>'+(window.dmLivePapi?.markup?'<span class="ml-entry-papi ml-pop-papi dm-lp" aria-hidden="true">'+window.dmLivePapi.markup()+'</span>':window.DMPapi?'<span class="ml-entry-papi dm-papi-host" aria-hidden="true">'+window.DMPapi.html('merhaba','Papi',{tap:true})+'</span>':'<img class="ml-entry-papi" data-ml-character="'+mascot+'" src="learning-assets/characters/'+mascot+'.webp" alt="'+esc(mascot)+' maskotu" width="200" height="200" decoding="async">')+'<button type="button" class="ml-entry-close" data-back aria-label="Öğrenme yoluna dön">×</button><small class="ml-entry-badge">ÖĞRENME YOLU · '+chapter.cefr+' · '+chapter.routeNumber+'. DURAK</small><h2>'+esc(meta?.title||chapter.topicTitle)+'</h2><p class="ml-entry-theme">'+esc(chapter.theme)+(meta?.part&&meta?.total?' · Parça '+esc(meta.part)+' / '+esc(meta.total):'')+'</p><div class="ml-entry-prize"><div class="ml-prize-art" aria-hidden="true">⭐<span>🪙</span></div><div class="ml-prize-copy"><b></b><strong></strong><span></span></div></div><div class="ml-entry-stats" aria-label="Bölüm içeriği"><div><span aria-hidden="true">📖</span><b data-entry-expressions></b></div><div><span aria-hidden="true">❔</span><b data-entry-count></b></div><div><span aria-hidden="true">📗</span><b>Öğrenme kartları</b></div></div><p class="ml-entry-resume" hidden>✓ İlerlemen kayıtlı. Kaldığın sorudan devam edeceksin.</p><p class="ml-entry-notice" role="alert" hidden></p><button type="button" class="ml-entry-start"><span class="ml-entry-start-icon" aria-hidden="true">⚑</span><span class="ml-entry-start-label"></span><span class="ml-entry-pill" aria-hidden="true">XP + altın</span><span class="ml-entry-start-arrow" aria-hidden="true">→</span></button></section>';
  if(schoolBridge){modal.querySelector('.ml-entry-badge').textContent='OKUL YOLUM · '+chapter.cefr+' · '+chapter.routeNumber+'. DURAK';modal.querySelector('[data-back]').setAttribute('aria-label','Okul yoluna dön');}
  bindMascotFallback(modal);
  modal.querySelector('[data-back]').onclick=back;dialogKeys(modal,back);
- const ticket=epoch,at=identity();modal.querySelector('.ml-entry-start').onclick=()=>{if(ticket!==epoch||identity()!==at||!modal||!modal.classList.contains('ml-entry'))return;if(typeof window.genelEnerjiKalan==='number'&&window.genelEnerjiKalan<=0&&!window.dmTeacherPortalMode&&who().toLowerCase()!=='teacher'&&!(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)&&!window.dmOdevEnerjiMuaf?.()){window.DijiMeduPapiFeedback?.energy();return;}modal.classList.remove('ml-entry');render();modal.querySelector('[data-back]')?.focus();};
+ syncEntry();
+ modal.querySelector('.ml-entry-start').onclick=startEntry;
  window.dmDurakBaslat?.place(modal);
  modal.querySelector('.ml-entry-start').focus({preventScroll:true});
+}
+function syncEntry(){
+ const tasks=session?taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion):null;
+ const first=tasks?.find(t=>t.kind==='teach'),count=tasks?.filter(t=>t.kind!=='teach').length??10;
+ const resume=session?.cursor>0&&!session.finished,replay=!!session?.replay||!!schoolBridge?.entryMeta?.completed;
+ const label=schoolBridge?(resume?'Okul Yolunda Devam Et':'Okul Yoluna Başla'):session?.needsRecovery?'Pekiştirmeye Devam Et':resume?'Öğrenme Yolunda Devam Et':replay?'Yolu Yeniden Keşfet':'Öğrenme Yoluna Başla';
+ const prize=modal.querySelector('.ml-prize-copy'),start=modal.querySelector('.ml-entry-start');
+ prize.querySelector('b').textContent=replay?'Tekrar turu':'Olası ödül';
+ prize.querySelector('strong').textContent=replay?'Bilgilerini pekiştir':'XP ve altın';
+ prize.querySelector('span').textContent=replay?'Bu bölüm daha önce tamamlandı. Tekrarında ek ödül verilmez.':'İlk tamamlamada, başarına göre hesabına eklenir.';
+ modal.querySelector('[data-entry-expressions]').textContent=(first?teachingCards(first).length:chapter.cards.length)+' ifade';
+ modal.querySelector('[data-entry-count]').textContent=count+' soru';
+ modal.querySelector('.ml-entry-resume').hidden=!resume;
+ start.setAttribute('aria-label',label);
+ start.querySelector('.ml-entry-start-label').textContent=session?.needsRecovery?'Pekiştir':resume?'Devam et':replay?'Tekrar et':'Başla';
+ start.querySelector('.ml-entry-pill').hidden=replay;
+}
+function startEntry(){
+ if(!session||identity()!==lessonOwner||!modal?.classList.contains('ml-entry'))return;
+ if(typeof window.genelEnerjiKalan==='number'&&window.genelEnerjiKalan<=0&&!window.dmTeacherPortalMode&&who().toLowerCase()!=='teacher'&&!(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)&&!window.dmOdevEnerjiMuaf?.()){window.DijiMeduPapiFeedback?.energy();return;}
+ modal.classList.remove('ml-entry');render();modal.querySelector('[data-back]')?.focus();
 }
 // Approved DijiMedu discovery crew: one character per question, stable for retries.
 const LEARNING_MASCOTS=['lumo','tiko','mimo','pofin','ziri','kori','fora','bumbi','nori','vela'];
@@ -458,7 +540,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   modal.dataset.taskKind='choice';modal.dataset.schoolShort='false';
   area.querySelector('.ml-eyebrow').textContent="Papi'nin Hatası";
   const pairs=task.pairs,ticket=epoch,cursor=session.cursor;
-  const current=()=>ticket===epoch&&!!modal&&identity()===owner&&session.cursor===cursor&&area.isConnected&&!busy&&!accepted;
+  const current=()=>ticket===epoch&&!!modal&&identity()===lessonOwner&&session.cursor===cursor&&area.isConnected&&!busy&&!accepted;
   const words=[...(chapter.cards||[]),...(chapter.examples||[])].filter(w=>w?.en&&w?.tr);
   const inStop=pair=>words.some(w=>core.norm(w.en)===core.norm(pair.en)&&core.norm(w.tr)===core.norm(pair.tr));
   const localPairs=pairs.filter(inStop),clues=localPairs.length?localPairs:pairs;
@@ -471,12 +553,12 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   }).map(w=>w.en);
   const alternatives=optionOrder('papi-error-distractors',distractors).map(i=>distractors[i]);
   const repeatedScreen=lastPapiQuestion?.attempt===answerOrder&&lastPapiQuestion.chapter===chapter.id&&lastPapiQuestion.cursor===cursor;
-  const previousGuess=repeatedScreen?lastPapiQuestion.previousGuess:lastPapiQuestion?.owner===owner?lastPapiQuestion.guess:null;
+  const previousGuess=repeatedScreen?lastPapiQuestion.previousGuess:lastPapiQuestion?.owner===lessonOwner?lastPapiQuestion.guess:null;
   const wrongGuess=alternatives.find(en=>core.norm(en)!==previousGuess)||alternatives[0];
   const correctGuessIsFresh=localPairs.length>0&&core.norm(target.en)!==previousGuess;
   const truth=!wrongGuess||(correctGuessIsFresh&&(core.norm(wrongGuess)===previousGuess||optionOrder('papi-error-vote',[true,false])[0]===0));
   const guess=truth?target.en:wrongGuess;
-  lastPapiQuestion={attempt:answerOrder,chapter:chapter.id,cursor,owner,guess:core.norm(guess),previousGuess};
+  lastPapiQuestion={attempt:answerOrder,chapter:chapter.id,cursor,owner:lessonOwner,guess:core.norm(guess),previousGuess};
   const stage=document.createElement('section');stage.className='ml-papi-error';area.append(stage);
   function draw(){
    if(!current())return;
@@ -658,8 +740,8 @@ async function startHere(id){
  document.dispatchEvent(new CustomEvent('dm:learning-start-changed',{detail:{chapter:id}}));
  return open(id);
 }
-const API={overview,open,openSchool,close,openAll,startHere,continueRoute:async()=>{await status();return open(next().id);},mount:()=>{},gender:()=> 'neutral',curriculum,mascotAt};window.dmThematicLearning=API;
-document.addEventListener('dm:login',()=>{close(true);owner='';progress=[];loadedAt=0;economy={energy:null,energyMax:25,gold:null,combo:0};progressRevision++;lastComboReward='';document.getElementById('mlThemeList')?.remove();});
+const API={overview,currentOverview,open,openSchool,close,openAll,startHere,continueRoute:async()=>{await status();return open(next().id);},mount:()=>{},gender:()=> 'neutral',curriculum,mascotAt};window.dmThematicLearning=API;
+document.addEventListener('dm:login',()=>{close(true);if(owner!==identity()){owner='';progress=[];loadedAt=0;}economy={energy:null,energyMax:25,gold:null,combo:0};progressRevision++;lastComboReward='';document.getElementById('mlThemeList')?.remove();});
 window.addEventListener('resize',scheduleLessonFit);window.visualViewport?.addEventListener('resize',scheduleLessonFit);document.fonts?.ready?.then(scheduleLessonFit);
-setInterval(()=>{if(modal&&identity()!==owner)close(true);},1000);
+setInterval(()=>{if(modal&&identity()!==lessonOwner)close(true);},1000);
 })();

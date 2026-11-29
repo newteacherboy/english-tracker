@@ -271,26 +271,29 @@
   }
   const ADIM = 96;
   function yerHesapla(n) { let H = 260 + n * ADIM; return { H, l: Array.from({ length: n }, (_, i) => [50 + Math.sin(i * 1.15) * 24, H - 62 - i * ADIM]) }; }
+  let mapReady;
   function harita(b, page) {
-    aktarGerekirse();duraklariKur();
-    if(!Number.isInteger(b)||b<0||b>3)b=aktifBolum();
+    const purpose=window.dmLearningRoute?.purpose(),learning=purpose==='independent';
+    if(!learning){aktarGerekirse();duraklariKur();}
+    if(!Number.isInteger(b)||b<0||b>3)b=learning?0:aktifBolum();
     const p=parkurAlani();
     // Performans: tüm 1–8. sınıf mikro duraklarını aynı anda çizme.
     // Yalnızca etkin durağın yakın çevresi oluşturulur; ilerleme/ödül kayıtları değişmez.
-    const progress=DURAK.map((list,section)=>({open:bolumAcik(section),next:siradakiDurak(section)}));
-    const all=schoolBadgeRows(progress);
+    const progress=learning?[]:DURAK.map((list,section)=>({open:bolumAcik(section),next:siradakiDurak(section)}));
+    const all=learning?[]:schoolBadgeRows(progress);
     const focus=Math.max(0,all.findIndex(st=>st.b===b&&st.d===progress[b].next));
     if(all[focus])all[focus].current=true; // Sınıflarım listesi başlangıç sınıfının sıradaki durağını açsın.
     const start=Math.max(0,focus-8),steps=all.slice(start,Math.min(all.length,start+24));
     const current=Math.max(0,focus-start);
-    gorunum={ad:'harita',b};
-    const signature=JSON.stringify([isim(),window.dmLearningRoute?.purpose(),yolImza,b,page,current,all]);
-    if(p.dataset.routeSignature===signature&&p.querySelector('.rt-root'))return;
+    if(!learning)gorunum={ad:'harita',b};
+    const signature=JSON.stringify([isim(),purpose,learning?null:yolImza,b,page,current,all]);
+    if(p.dataset.routeSignature===signature&&p.querySelector('.rt-root'))return mapReady;
     p.dataset.routeSignature=signature;
     p.innerHTML='<div class="bz-ic">'+window.dmParkurBaslik({energy:window.genelEnerjiKalan??'–',max:window.genelEnerjiMax||30,gold:yoVar()?yo.altin||0:0})+'<div class="dm-parkur-scroll" id="dmParkurScroll">'+window.dmParkurSahne({steps,allSteps:all,current,chapter:b,page})+'</div></div>';
     p.querySelectorAll('.dm-adventure-node,.dm-map-continue').forEach(t=>t.onclick=()=>durakKarti(+t.dataset.b,+t.dataset.d));
     const host=p.querySelector('#dmParkurScroll');
-    window.dmParkurMapMount?.(host);window.dmStoryPath?.mount(host);
+    mapReady=window.dmParkurMapMount?.(host);window.dmStoryPath?.mount(host);
+    return mapReady;
   }
 
   function schoolBadgeRows(progress) {
@@ -850,11 +853,12 @@
     }   /* sekmeyi açar, alt menüyü günceller */
     parkurAcikTut = false;
     const owner=isim(),host=parkurAlani();
+    if(window.dmLearningRoute?.purpose()==='independent')return harita(0);
     const sameAccount=yuklendi&&schoolProgressOwner===owner;
-    const draw=()=>{if(gorunum.ad==='koridor')koridor();else harita(gorunum.b===null?aktifBolum():gorunum.b);};
+    const draw=()=>harita(gorunum.ad==='koridor'||gorunum.b===null?aktifBolum():gorunum.b);
     if(sameAccount)draw();
-    else host.innerHTML='<div class="bz-ic dm-parkur-loading"><p role="status">Parkurun hazırlanıyor…</p></div>';
-    const stillOpen=()=>owner===isim()&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
+    else {host.replaceChildren();delete host.dataset.routeSignature;}
+    const stillOpen=()=>owner===isim()&&window.dmLearningRoute?.purpose()!=='independent'&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
     try {
       try { await ilerlemeYukle(); }
       catch(error){if(sameAccount||!stillOpen())return;await new Promise(resolve=>setTimeout(resolve,1500));if(!stillOpen())return;await ilerlemeYukle();}

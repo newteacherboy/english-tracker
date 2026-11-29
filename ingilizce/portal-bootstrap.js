@@ -63,6 +63,7 @@ window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,prof
    // Every student session starts on the selected learning path.
    const openRoute=owner.toLowerCase()==='teacher'?window.meduAkisAc:window.dunyaAc;
    if(typeof openRoute!=='function')throw Error('Başlangıç ekranı hazır değil.');
+   window.dmLateCss?.();
    try{await openRoute.call(window);}catch(first){
     if(turn!==epoch||name()!==owner)return false;
     console.warn('Başlangıç ekranı yeniden açılıyor',first);

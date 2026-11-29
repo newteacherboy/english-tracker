@@ -86,7 +86,18 @@ function podium(rows,large){const top=rows.slice(0,3);return '<div class="dm-lig
 const leagueRules = '<details class="dm-lig-rules"><summary>Lig kuralları ve haftalık ödüller</summary><p>Yerel Lig 5. seviyede açılır. Süper Lig için 10. seviye ve haftalık 750 yarışma XP’si; Şampiyonlar Ligi için 15. seviye ve haftalık 1800 yarışma XP’si gerekir. Joker ve günlük çarpanlar yarışma XP’sine eklenmez. Katılım her hafta yeniden değerlendirilir.</p><p>Şampiyonlar Ligi birincisine pazartesi 08.00’den salı 08.00’e kadar 24 saat Premium Pro erişimi verilir. İlk 10 altın ödülleri: 500, 350, 250, 180, 140, 110, 90, 75, 60, 50. Süper Lig ilk iki: 30 ve 20 altın. Yerel Lig: katılım rozeti. Sonuçlar pazartesi 00.05’te kesinleşir; ödül ilk girişte bir kez eklenir.</p></details>';
 let showRankingAll = false;
 
-const rankingIcon=(name,cls='dm-open-icon')=>'<svg class="'+cls+'" aria-hidden="true"><use href="friends-assets/ranking-emblems.svg#'+name+'"/></svg>';
+// Inline artwork keeps the entire emblem visible in WebKit on its first paint.
+const rankingArt={
+ yerel:'<path d="M12 2 21 6v7c0 4-3 7-9 10-6-3-9-6-9-10V6Z" fill="#e4953d" stroke="#b75219"/><path d="m12 5 7 3v5c0 3-2 5-7 8" fill="none" stroke="#ffbd60"/><path d="m12 7 1.6 3.3 3.7.5-2.7 2.6.7 3.6-3.3-1.7-3.3 1.7.7-3.6-2.7-2.6 3.7-.5Z" fill="#fff0a9"/>',
+ super:'<path d="M12 2 21 6v7c0 4-3 7-9 10-6-3-9-6-9-10V6Z" fill="#a6b5ce" stroke="#7484a3"/><path d="m12 5 7 3v5c0 3-2 5-7 8" fill="none" stroke="#e2ecff"/><path d="m12 7 1.6 3.3 3.7.5-2.7 2.6.7 3.6-3.3-1.7-3.3 1.7.7-3.6-2.7-2.6 3.7-.5Z" fill="#fff"/>',
+ sampiyon:'<path d="m2 7 6 4 4-8 4 8 6-4-3 13H5Z" fill="#efba27" stroke="#e0a122" stroke-linejoin="round"/><path d="M6 17h12" stroke="#fff3a3"/><path d="m12 12 2 2-2 2-2-2Z" fill="#9353db"/><g fill="#ffd747"><circle cx="2" cy="7" r="1.6"/><circle cx="12" cy="3" r="1.6"/><circle cx="22" cy="7" r="1.6"/></g>',
+ trophy:'<path d="M7 5H2v3q0 6 6 6m9-9h5v3q0 6-6 6" fill="none" stroke="#ed9b15" stroke-width="2"/><path d="M6 3h12v8a6 6 0 0 1-5 6v3h4v2H7v-2h4v-3a6 6 0 0 1-5-6Z" fill="#efba27"/><path d="m12 7 1.6 3.3 3.7.5-2.7 2.6.7 3.6-3.3-1.7-3.3 1.7.7-3.6-2.7-2.6 3.7-.5Z" fill="#fff0a1" transform="translate(3.6 1.4) scale(.7)"/>',
+ target:'<circle cx="11" cy="13" r="9" fill="#803de8"/><circle cx="11" cy="13" r="6" fill="#fff"/><circle cx="11" cy="13" r="3.5" fill="#ab71ff"/><path d="m11 13 8-8" stroke="#bc6431" stroke-width="2.2" stroke-linecap="round"/><path d="m16 5 4-4v3h3l-4 4h-3Z" fill="#ffbd21"/>',
+ medal:'<path d="M4 1h5l7 11-4 3Z" fill="#397add"/><path d="M15 1h5l-7 14-4-3Z" fill="#f75658"/><circle cx="12" cy="16.5" r="6.5" fill="#e4953d" stroke="#b96724"/><path d="m12 7 1.6 3.3 3.7.5-2.7 2.6.7 3.6-3.3-1.7-3.3 1.7.7-3.6-2.7-2.6 3.7-.5Z" fill="#fff0af" transform="translate(3.6 8.2) scale(.7)"/>',
+ laurel:'<path d="M22 22C12 22 6 15 5 3" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M6 8C2 7 2 3 3 1c3 1 4 4 3 7Zm2 6c-4 0-6-3-6-6 3 0 6 2 6 6Zm4 5c-4 1-7-2-8-5 4-1 7 1 8 5Zm7 3c-3 2-7 1-9-1 3-2 7-3 9 1ZM8 12c-1-4 0-6 2-8 2 3 1 7-2 8Zm5 6c-3-3-2-6 0-8 3 3 2 6 0 8Zm6 3c-3-2-4-5-2-8 3 2 4 5 2 8Z" fill="currentColor"/>',
+ calendar:'<rect x="4" y="5" width="16" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4m8-4v4M4 10h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
+};
+const rankingIcon=(name,cls='dm-open-icon')=>'<svg class="'+cls+'" viewBox="0 0 24 24" aria-hidden="true">'+rankingArt[name]+'</svg>';
 const openStep=rank=>'<span class="dm-open-step" aria-hidden="true">'+rankingIcon('laurel','dm-open-laurel')+'<b>'+rank+'</b>'+rankingIcon('laurel','dm-open-laurel')+'</span>';
 
 function openPodium(rows) {
@@ -600,5 +611,5 @@ async function activeStudents(max=30){
  return real.slice(0,max).map(p=>({name:p.name,xp:Number(p.xp)||0,league:leagues[p.league]?.short||leagues.yerel.short,tier:p.membership_tier||'free'}));
 }
 async function openVirtualById(id){const find=()=>states.weekly.visualRows.find(p=>p.is_virtual&&String(p.bot_id??p.id).replace(/^(?:bot|virtual)[-_:]/,'')===String(id));let bot=find();if(!bot){await load(true,'weekly');bot=find();}if(bot)return openVirtualDirect(bot);return openDuelChooser();}
-window.dmLeagueUI={embedded:()=>window.maLigHtml(true),setPeriod:period=>{reset();mode=period;selected=null;showRankingAll=false;limit=30;},activeStudents,openVirtualById,refresh:()=>load(true),render,weeklyPreview,openVirtualDirect,openVirtualSelection,openDuelChooser,virtualAvatar,virtualTier,virtualMemberAvatar,refreshWeekly:()=>load(false,'weekly'),openWeekly:()=>{mode='weekly';selected=null;limit=30;window.maSekmeSec?.('lig');}};
+window.dmLeagueUI={rankingIcon,embedded:()=>window.maLigHtml(true),setPeriod:period=>{reset();mode=period;selected=null;showRankingAll=false;limit=30;},activeStudents,openVirtualById,refresh:()=>load(true),render,weeklyPreview,openVirtualDirect,openVirtualSelection,openDuelChooser,virtualAvatar,virtualTier,virtualMemberAvatar,refreshWeekly:()=>load(false,'weekly'),openWeekly:()=>{mode='weekly';selected=null;limit=30;window.maSekmeSec?.('lig');}};
 })();

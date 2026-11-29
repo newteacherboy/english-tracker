@@ -671,8 +671,11 @@ body #tab-meduakis.fr-ranking-view .akis-baslik > h2 {
   font-size: clamp(5px,1.55vw,8px);
 }
 #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-lig-avatar > .dm-virtual-papi-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
+  border-radius: inherit;
 }
 #tab-meduakis.fr-ranking-view .dm-open-my-place {
   position: static;

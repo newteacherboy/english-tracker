@@ -940,3 +940,5 @@
 #dmStoryLesson .ml-spelling-choices{grid-template-columns:minmax(0,1fr);width:100%}
 #dmStoryLesson .ml-spelling-choices>button{min-height:clamp(54px,9dvh,86px);font-size:clamp(20px,5.5vw,30px);overflow-wrap:anywhere}
 #dmStoryLesson .ml-spelling-choices>button.is-selected{border-color:#2687e8;background:#e1f1ff;color:#145ca8}
+
+#dmStoryLesson.ml-entry :is(.ml-entry-resume,.ml-entry-notice,.ml-entry-pill)[hidden]{display:none!important}
