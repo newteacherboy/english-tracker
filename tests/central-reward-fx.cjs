@@ -17,6 +17,10 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  });
  for(const file of ['member-polish.js','odul-animasyon.js'])await page.addScriptTag({path:path.resolve('ingilizce',file)});
  await page.addStyleTag({path:path.resolve('ingilizce/odul-animasyon.css')});
+ await page.addStyleTag({path:path.resolve('ingilizce/portal-base-extracted.css')});
+ await page.evaluate(()=>{
+  document.body.insertAdjacentHTML('beforeend','<div id="pbToastOverlay" class="pb-toast-overlay">Bildirim</div>');
+ });
  await page.locator('#answer').click();
  assert(await page.evaluate(()=>resumes>0),'touch/click unlock');
  assert.equal(await page.locator('.dm-reward-center').count(),0,'initial balances do not celebrate');
@@ -73,6 +77,15 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),path
  assert.equal(await page.locator('.dm-reward-center').count(),0,'account switch never rewards old balance');
  await page.evaluate(()=>{yo.totalXp=6000;yo.altin=950;dmRewardFx.sync('xp','gold');dmRewardFx.capture();});
  assert.equal(await page.locator('.dm-reward-center').count(),0,'profile hydration never rewards existing balances');
+ await page.evaluate(()=>{
+  document.body.insertAdjacentHTML('beforeend','<div id="dmDalgaSorfuOverlay">Sörf sonucu</div>');
+  dmRewardFx.result({xp:8},'surf:waiting-for-close');
+ });
+ await page.waitForTimeout(300);
+ assert.equal(await page.locator('.dm-reward-center').count(),0,'Surf result waits until the overlay closes');
+ await page.locator('#dmDalgaSorfuOverlay').evaluate(el=>el.hidden=true);
+ await page.waitForFunction(()=>document.querySelector('[data-gain=xp]')?.textContent==='+8');
+ await page.waitForFunction(()=>!document.querySelector('.dm-reward-center'));
  await page.emulateMedia({reducedMotion:'reduce'});
  await page.evaluate(()=>{localStorage.setItem('dm_sound_muted','1');window.beforeMute=notes.length;yo.totalXp+=12;dmRewardFx.capture();dmRewardFx.result({xp:12},'surf:finished-run');dmAnswerFeedback(true);dmAnswerAudio.cue('duelAccept');dmAnswerAudio.cue('duelStart');});
  await page.waitForFunction(()=>document.querySelector('[data-gain=xp]')?.textContent==='+12');
