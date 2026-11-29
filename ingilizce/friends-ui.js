@@ -436,7 +436,7 @@
     }).join('')||'<p class="fr-people-empty" role="status">'+(query?'Bu isimde bir arkadaş bulunamadı.':v.add?'Ekleyebileceğin bir öğrenci bulunamadı.':'Henüz takip ettiğin bir arkadaş yok. Arkadaş ekle ile başlayabilirsin.')+'</p>';
     positionPeople();
   }
-  function openPeople(duelAnchor=null){
+  function openPeople(duelAnchor=null,onInvite=null){
     if(peopleView){closePeople();return;}
     mountPeopleButton();
     const anchor=duelAnchor||root.querySelector('.fr-people-toggle');if(!anchor)return;
@@ -451,7 +451,7 @@
     host.querySelector('.fr-people-add').onclick=()=>{const v=peopleView;v.add=!v.add;v.input.value='';drawPeople();v.input.focus({preventScroll:true});};
     panel.addEventListener('click',e=>{
       const row=e.target.closest('[data-person]');if(!row)return;
-      const id=row.dataset.person,rect=row.getBoundingClientRect();closePeople(false);if(duelAnchor)void window.dmLiveDuel?.invite?.(id);else window.maAkisKisiAc?.(id,rect);
+      const id=row.dataset.person,rect=row.getBoundingClientRect();closePeople(false);if(onInvite)void onInvite(id);else if(duelAnchor)void window.dmLiveDuel?.invite?.(id);else window.maAkisKisiAc?.(id,rect);
     });
     drawPeople();panel.querySelector('.fr-people-close').focus({preventScroll:true});
   }
@@ -532,7 +532,7 @@
   // Only observe structure. Badge text/attribute updates must not cause a render loop.
   observer.observe($('maEkran'),{childList:true,subtree:true});
   setInterval(()=>{if(root.classList.contains('active')&&!document.hidden){resetAccount();paintLocks();if(maSekme==='hub'&&!maProfilId)void loadHome();}},180000);
-  window.dmFriends={showArena,redrawArena:()=>{if(arenaView==='team')renderHome();},open:()=>window.meduAkisAc(),home:()=>window.maSekmeSec('hub'),detail:s=>window.maSekmeSec(s),chooseDuelFriend:anchor=>{if(anchor&&requireFeature('duello')){openPeople(anchor);void loadHome().then(()=>{if(peopleView?.duel)drawPeople();});}},refresh:()=>loadHome(true)};
+  window.dmFriends={showArena,redrawArena:()=>{if(arenaView==='team')renderHome();},open:()=>window.meduAkisAc(),home:()=>window.maSekmeSec('hub'),detail:s=>window.maSekmeSec(s),chooseDuelFriend:(anchor,onInvite)=>{if(anchor&&requireFeature('duello')){openPeople(anchor,onInvite);void loadHome().then(()=>{if(peopleView?.duel)drawPeople();});}},refresh:()=>loadHome(true)};
   function dockSpace(){
     const dock=$('bottomNavMobile');
     if(!dock)return;

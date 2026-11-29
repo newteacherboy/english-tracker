@@ -225,8 +225,15 @@ window.dmDuelHomeAc=function(){
     window.dmLiveDuel?.startLive?.();
    }
    if(action==='race')window.dmWordRace?.start?.();
-   if(action==='papi')window.dmLiveDuel?.startPapi?.();
-   if(action==='friend')window.dmFriends?.chooseDuelFriend?.(e.target.closest('button'));
+   const anchor=e.target.closest('button');
+   if(action==='papi'){
+    if(window.dmWordRace)window.dmWordRace.choose('papi',anchor);
+    else window.dmLiveDuel?.startPapi?.();
+   }
+   if(action==='friend'){
+    if(window.dmWordRace)window.dmWordRace.choose('friend',anchor);
+    else window.dmFriends?.chooseDuelFriend?.(anchor);
+   }
    if(action==='history')window.dmNotificationCenter?.openDuelHistory?.(e.target.closest('button'));
   });
   document.body.append(el);
