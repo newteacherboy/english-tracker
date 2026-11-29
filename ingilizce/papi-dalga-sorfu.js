@@ -39,7 +39,7 @@
   ];
 
   const FREE_DAILY_LIMIT = 2;
-  let rewardSession=null,rewardAccess=null,startBusy=false,rewardDrain=Promise.resolve();
+  let rewardSession=null,rewardAccess=null,startBusy=false,rewardDrain=Promise.resolve(),exitRuns=[],exitPending=false;
   const BASE_SPEED = 0.27;
   const MAX_SPEED = 0.43;
   const ROUND_SECONDS = 14;
@@ -639,7 +639,7 @@
     const ses=rewardSession;rewardSession=null;
     if(!ses)return null;
     ses.closed=true;
-    rewardDrain=(ses.settled||Promise.resolve()).then(()=>rewardCall('finish',ses.token,{runId:ses.runId})).catch(()=>{});
+    rewardDrain=(ses.settled||Promise.resolve()).then(()=>rewardCall('finish',ses.token,{runId:ses.runId})).then(d=>{if(d?.ok&&d.runId===ses.runId)ses.confirmedXp=Math.max(ses.confirmedXp,Number(d.runXp)||0);}).catch(()=>{});
     return ses;
   }
   function receiveQuestions(ses,data){
@@ -1516,6 +1516,7 @@
       }
       finishRewardSession();
       rewardSession={token,owner,runId,question:d.question,questions:[],answered:new Set(),pending:false,pendingCount:0,closed:false,waiting:false,failed:false,confirmedXp:Number(d.runXp)||0,settled:Promise.resolve()};
+      exitRuns.push(rewardSession);
       receiveQuestions(rewardSession,d);
       if(!d.premium){const q=readQuota();q.used=Math.max(q.used+1,Number(d.used)||0);q.adGrants=Math.max(q.adGrants,Number(d.adGrants)||0);writeQuota(q);}
       updateRewardAccess(d,token,owner,false);
@@ -1597,7 +1598,7 @@
   }
 
   function open() {
-    viewEpoch++; ensureOverlay(); adStatus();
+    viewEpoch++; exitRuns=[];exitPending=false;ensureOverlay(); adStatus();
     state.running = false; state.paused = false;
     stopMusic();
     syncButtons();
@@ -1610,16 +1611,26 @@
   }
 
   function requestExit() {
-    if(!state.running)return close();
+    if(exitPending)return;
+    if(!state.running)return void exitWithRewards();
     const wasPaused=state.paused;if(!wasPaused)togglePause();
     const message=(isPremium()?'Bu sörf turu sona erecek.':'Başlatılan oyun hakkı kullanılmıştır; çıkarsan geri verilmez.')+
       (rewardSession?' Sunucuda onaylanan XP korunur.':' Bu tur tamamlanmadan kapanır.');
     const stay=()=>{if(state.running&&!wasPaused&&state.paused)togglePause();};
-    const exit=async()=>{const ses=rewardSession;close();if(!ses)return;await rewardDrain;if(surfToken()!==ses.token||who()!==ses.owner)return;const xp=ses.confirmedXp;window.dmNoticeSurface?.gameReward({game:'Dalga Sörfü',xp});};
+    const exit=exitWithRewards;
     if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:exit,onStay:stay});
     if(window.confirm(message))void exit();else stay();
   }
 
+  async function exitWithRewards(){
+    if(exitPending)return;exitPending=true;
+    const runs=exitRuns.slice(),token=surfToken(),owner=who();exitRuns=[];
+    close();await rewardDrain;
+    await Promise.all(runs.map(s=>s.settled||Promise.resolve()));
+    if(surfToken()!==token||who()!==owner)return;
+    const xp=runs.filter(s=>s.token===token&&s.owner===owner).reduce((sum,s)=>sum+Math.max(0,s.confirmedXp||0),0);
+    window.dmNoticeSurface?.gameReward?.({game:'Dalga Sörfü',xp});
+  }
   function close() {
     viewEpoch++;
     finishRewardSession();
