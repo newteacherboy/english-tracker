@@ -199,7 +199,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(!farmOverlay)return;const el=farmOverlay;farmOverlay=null;el.remove();document.body.style.overflow=el.dataset.previousOverflow||'';document.removeEventListener('keydown',farmEscape);
   document.querySelector('[data-papi-farm-launch]')?.focus();
  }
- function requestFarmExit(){if(!farmOverlay)return;const message='Çiftlikten çıkabilirsin. Sunucuya kaydedilmiş işlemler ve ilerlemen korunur.';if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:closeFarm});if(window.confirm(message))closeFarm();}
+ function requestFarmExit(){if(!farmOverlay||farmOverlay.dataset.exiting)return;const message='Çiftlikten çıkabilirsin. Sunucuya kaydedilmiş işlemler ve ilerlemen korunur.';const exit=async()=>{const el=farmOverlay,owner=farmToken;if(!el||el.dataset.exiting)return;el.dataset.exiting='1';let rewards=null;try{rewards=await el.querySelector('iframe')?.contentWindow?.dmFarmExitRewards?.();}catch{}if(farmOverlay!==el)return;closeFarm();if(owner===localStorage.getItem('ing_token')&&rewards)window.dmNoticeSurface?.gameReward(rewards);};if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:exit});if(window.confirm(message))void exit();}
  function farmEscape(e){if(e.key==='Escape'&&!document.querySelector('.dm-game-exit-confirm[open]'))requestFarmExit()}
  function openFarm(){
   if((Date.now()+farmClockOffset<farmLaunchAt&&!(farmEarly&&farmCheckedToken===(localStorage.getItem('ing_token')||'')))||farmOverlay||window.dmTeacherPortalMode)return;
@@ -207,7 +207,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const el=document.createElement('section');el.className='papi-farm-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Papi Farm');
   el.dataset.previousOverflow=document.body.style.overflow;
   const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=requestFarmExit;
-  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261128-no-selection&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
+  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261130-exit-rewards&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
  }
  function checkFarmLaunch(token){
   if(farmCheckedToken===token&&farmLaunchChecked)return;
