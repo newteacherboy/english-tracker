@@ -32,18 +32,21 @@ Deno.serve(async(req)=>{
   const early=now<LAUNCH&&((await db('dm_papi_farm_early_access?student_id=eq.'+actor+'&expires_at=gt.'+encodeURIComponent(new Date(now).toISOString())+'&select=student_id&limit=1'))?.length===1);
   if(launch)return out({ok:true,launchAt:LAUNCH,now,open:now>=LAUNCH||early,early});
   if(now<LAUNCH&&!early)return out({ok:false,message:'The farm is opening soon.',launchAt:LAUNCH,now},423);
-  const premium=(await db('rpc/dm_plan',{actor,account_role:'student'}))==='premium_pro';
+  const plan=await db('rpc/dm_plan',{actor,account_role:'student'});
+  const premium=plan==='premium_pro';
+  const maps=premium?['spring','summer','autumn','winter']:plan==='pro'?['spring','summer']:['spring'];
   const row=(await db('dm_papi_farms?student_id=eq.'+actor+'&select=state,revision,last_action&limit=1'))?.[0];
   const state=row?F.validate(row.state,now):F.fresh(now), revision=row?.revision||0;
-  if(!premium&&advanced(state.region))state.region='spring';
-  const snapshot={state,revision,premium,now};
+  if(!maps.includes(state.region))state.region='spring';
+  for(const map of maps)if(advanced(map))state.land[map]=true;
+  const snapshot={state,revision,premium,maps,now};
   if(b.op==='load')return out({ok:true,...snapshot});
   if(b.op!=='action'||!actions.has(b.action)||!uuid.test(String(b.id||''))||!Number.isSafeInteger(b.revision)||!Number.isInteger(b.index)||b.index<0||b.index>17||!Number.isInteger(b.qty)||b.qty<1||b.qty>1000000||!(b.key===null||typeof b.key==='string'&&b.key.length<=32||Number.isInteger(b.key)))return out({ok:false,message:'Invalid action.'},400);
   const keysets:Record<string,string[]>={buildStructure:['home','barn'],plant:['wheat','carrot','tomato','corn','strawberry'],sell:['wheat','carrot','tomato','corn','strawberry','stone','copper','crystal','egg','milk'],expand:['extension','summer','autumn','winter'],buyAnimal:['chick','hen','cow'],travel:['spring','summer','autumn','winter']};
   if(keysets[b.action]&&!keysets[b.action].includes(b.key)||b.action==='swap'&&(!Number.isInteger(b.key)||b.key<0||b.key>17)||b.action==='mine'&&b.index>2||b.action==='collectAnimal'&&b.index>5)return out({ok:false,message:'Invalid selection.'},400);
   if(row?.last_action===b.id)return out({ok:true,...snapshot,message:'Progress saved.'});
   if(b.revision!==revision)return out({ok:false,...snapshot,message:'Farm updated on another device. Try again.'},409);
-  if(!premium&&(['expand','travel'].includes(b.action)&&advanced(b.key)))return out({ok:false,...snapshot,message:'This area is part of Premium Pro.'},403);
+  if(['expand','travel'].includes(b.action)&&advanced(b.key)&&!maps.includes(b.key))return out({ok:false,...snapshot,message:'Bu haritayı açmak için paketini yükselt.'},403);
   // Fixed action vocabulary; the client may not submit state, time, coins, entitlement or XP.
   const previousXp=state.xp;
   const result=F.act(state,b.action,b.index,b.key,now,b.qty);
@@ -51,6 +54,6 @@ Deno.serve(async(req)=>{
   const saved=await db('rpc/dm_papi_farm_write',{p_actor:actor,p_revision:revision,p_action:b.id,p_state:state});
   if(saved!==true)return out({ok:false,message:'Farm updated on another device. Reopen the farm.'},409);
   const wallet=state.xp>previousXp?(await db('extra_data?student_id=eq.'+actor+'&key_name=eq.yo&select=value&limit=1'))?.[0]?.value:undefined;
-  return out({...result,state,revision:revision+1,premium,now,yo:wallet});
+  return out({...result,state,revision:revision+1,premium,maps,now,yo:wallet});
  }catch(e){console.error('Papi Farm request failed',e instanceof Error?e.message:'unknown');return out({ok:false,message:'Farm service temporarily unavailable. Please retry.'},503);}
 });

@@ -69,7 +69,7 @@
     if (rewardAccess && rewardAccess.token===surfToken() && rewardAccess.owner===who()) return rewardAccess.premium===true;
     try {
       const tier = String(window.dmAndroidPlan?.plan || window.dmSubscription?.plan || window.dmMembership?.plan || window.dmProgression?.status?.()?.membership_tier || window.dmMembershipTier || '').trim().toLowerCase();
-      if (tier) return ['pro','premium_pro','premium','diji_premium_pro','diji_pro'].includes(tier);
+      if (tier) return ['premium_pro','premium','diji_premium_pro'].includes(tier);
       if (typeof yo !== 'undefined' && yo?.premium === true) return true;
     } catch {}
     return false;
@@ -91,9 +91,13 @@
     try { localStorage.setItem(quotaKey(), JSON.stringify(q)); } catch {}
     window.dmGamesUI?.refresh?.();
   }
+  function dailyLimit() {
+    const current = rewardAccess && rewardAccess.token===surfToken() && rewardAccess.owner===who() ? rewardAccess.plan : null;
+    return ['pro','diji_pro'].includes(current || window.dmAndroidPlan?.plan || window.dmSubscription?.plan) ? 5 : FREE_DAILY_LIMIT;
+  }
   function freeRemaining() {
     const q = readQuota();
-    const totalAllowed = FREE_DAILY_LIMIT + (q.adGrants || 0);
+    const totalAllowed = dailyLimit() + (q.adGrants || 0);
     const local=Math.max(0,totalAllowed-q.used);
     return rewardAccess&&rewardAccess.token===surfToken()&&rewardAccess.owner===who()&&!rewardAccess.premium?Math.min(local,Math.max(0,rewardAccess.remaining)):local;
   }
@@ -592,13 +596,13 @@
       sBtn.classList.remove('ds-ad-mode'); sTxt.textContent = 'Sörfe Başla';
       rBtn.classList.remove('ds-ad-mode'); rTxt.textContent = 'Tekrar Sörf Yap';
     } else if (rem > 0) {
-      qLbl.textContent = 'Bugünkü ücretsiz hak';
-      qVal.textContent = `${rem} / ${FREE_DAILY_LIMIT}`;
+      qLbl.textContent = dailyLimit() === 5 ? 'Bugünkü Pro hakkın' : 'Bugünkü ücretsiz hak';
+      qVal.textContent = `${rem} / ${dailyLimit()}`;
       sBtn.classList.remove('ds-ad-mode'); sTxt.textContent = 'Sörfe Başla';
       rBtn.classList.remove('ds-ad-mode'); rTxt.textContent = 'Tekrar Sörf Yap';
     } else {
-      qLbl.textContent = 'Bugünkü ücretsiz hak';
-      qVal.textContent = `0 / ${FREE_DAILY_LIMIT}`;
+      qLbl.textContent = dailyLimit() === 5 ? 'Bugünkü Pro hakkın' : 'Bugünkü ücretsiz hak';
+      qVal.textContent = `0 / ${dailyLimit()}`;
       sBtn.classList.add('ds-ad-mode'); sTxt.textContent = pending ? 'Oyun hakkını kontrol et' : 'Reklam İzle · +1 Hak';
       rBtn.classList.add('ds-ad-mode'); rTxt.textContent = pending ? 'Oyun hakkını kontrol et' : 'Reklam İzle · +1 Hak';
     }
@@ -623,7 +627,7 @@
   }
   function updateRewardAccess(d,token,owner,syncLocal=true){
     if(surfToken()!==token||who()!==owner||!d||typeof d.premium!=='boolean')return;
-    rewardAccess={token,owner,premium:d.premium,remaining:Number(d.remaining)||0};
+    rewardAccess={token,owner,premium:d.premium,plan:d.plan,remaining:Number(d.remaining)||0};
     if(syncLocal&&!d.premium){const q=readQuota();q.used=Math.max(q.used,Number(d.used)||0);q.adGrants=Math.max(q.adGrants,Number(d.adGrants)||0);writeQuota(q);}
   }
   async function refreshRewardAccess(){

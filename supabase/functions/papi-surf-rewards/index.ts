@@ -13,9 +13,11 @@ Deno.serve(async(req)=>{
   let b;try{b=JSON.parse(raw)}catch{return out({ok:false,message:'Geçersiz istek.'},400)}
   if(!URL||!KEY)return out({ok:false,message:'Servis hazırlanıyor.'},503);
   if(!b||typeof b.t!=='string'||b.t.length<20||b.t.length>400)return out({ok:false,message:'Öğrenci hesabına giriş yap.'},401);
-  if(!['status','start','answer','finish'].includes(b.op)||b.op!=='status'&&!uuid.test(String(b.runId||''))||b.op==='answer'&&(!uuid.test(String(b.questionId||''))||!Number.isInteger(b.pick)||b.pick<0||b.pick>2))return out({ok:false,message:'Geçersiz işlem.'},400);
+  const statusRequest=b.op==='status'||b.op==='sapan-status';
+  if(!['status','start','answer','finish','sapan-status','sapan-start'].includes(b.op)||!statusRequest&&!uuid.test(String(b.runId||''))||b.op==='answer'&&(!uuid.test(String(b.questionId||''))||!Number.isInteger(b.pick)||b.pick<0||b.pick>2))return out({ok:false,message:'Geçersiz işlem.'},400);
   const s=(await db('portal_sessions?token_hash=eq.'+await hash(b.t)+'&select=student_id,role,expires_at,teacher_portal_access_id&limit=1'))?.[0];
   if(!s||s.role!=='student'||s.teacher_portal_access_id||!uuid.test(s.student_id)||Date.parse(s.expires_at)<=Date.now())return out({ok:false,message:'Kişisel öğrenci hesabına giriş yap.'},401);
+  if(b.op==='sapan-status'||b.op==='sapan-start')return out(await db('rpc/dm_sapan_access',{p_actor:s.student_id,p_run:statusRequest?null:b.runId}));
   return out(await db('rpc/dm_surf_play',{p_actor:s.student_id,p_op:b.op,p_run:b.op==='status'?null:b.runId,p_question:b.op==='answer'?b.questionId:null,p_pick:b.op==='answer'?b.pick:null}));
  }catch(e){console.error('Papi Surf request failed',e instanceof Error?e.message:'unknown');return out({ok:false,message:'Bağlantı sorunu. Tekrar dene.'},503)}
 });

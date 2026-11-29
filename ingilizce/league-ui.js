@@ -209,7 +209,7 @@ async function openVirtualInfo(bot){
  const m=duelModal('<div class="dm-lig-duel-hero">'+papiImg+'<h2>'+esc(bot.name)+'</h2><span class="dm-lig-duel-tag">Sanal Rakip</span></div>'+
  '<p><b>Merhaba! Ben Papi takımından bir antrenman rakibiyim.</b> Gerçek öğrenci değilim. Buradaki XP puanım gerçek lig dereceni, haftalık ödüllerini veya yükselmeni etkilemez.</p>'+
  '<p>İlk denemende kolay, ikinci denemende daha güçlü bir Papi ile yarışacaksın. Sonucu senin cevapların belirler; kimsenin kazanması önceden ayarlanmaz.</p>'+
- '<p class="dm-lig-duel-free">🎁 İlk 2 sanal düello ücretsiz. Kazanırsan en fazla 120 XP ve 50 altın!</p>'+
+ '<p class="dm-lig-duel-free">🎁 Papi ile günlük düello hakkın paketine göre yenilenir. Kazanırsan en fazla 120 XP ve 50 altın!</p>'+
  duelButton('Sanal Rakiple Düello','primary')+duelButton('Canlı Düello','secondary')+'<p class="dm-lig-duel-message" aria-live="polite">Hakların kontrol ediliyor…</p>');
  m.querySelector('.dm-lig-duel-primary').onclick=()=>openVirtualGames(bot);
  m.querySelector('.dm-lig-duel-secondary').onclick=openRealDuel;

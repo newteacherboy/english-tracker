@@ -183,7 +183,7 @@
     const el=document.createElement('aside');el.setAttribute('role','status');
     el.style.cssText='position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top, 0px) + 10px);left:50%;width:min(92vw,450px);box-sizing:border-box;background:#302344;color:#fff;border:1px solid #e9b94f;border-radius:18px;padding:14px 36px 14px 16px;box-shadow:0 6px 24px #0004;font:inherit;transform:translate(-50%,-150%);transition:transform .25s ease;line-height:1.4';
     const title=document.createElement('strong');title.textContent='🏆 Günlük XP sınırına ulaştın! 🎉';
-    const msg=document.createElement('div');msg.style.cssText='font-size:13px;margin-top:5px';msg.textContent="Bugün haftalık ligde 3.500 XP'ye ulaştın. Kazandığın XP'ler genel sıralamana eklenmeye devam edecek. Yarın haftalık lig için yeniden XP toplamaya başlayabilirsin!";
+    const msg=document.createElement('div');msg.style.cssText='font-size:13px;margin-top:5px';msg.textContent="Bugün haftalık ligde "+Number(d.cap || 3500).toLocaleString('tr-TR')+" XP'ye ulaştın. Kazandığın XP'ler genel sıralamana eklenmeye devam edecek. Yarın haftalık lig için yeniden XP toplamaya başlayabilirsin!";
     const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Bildirimi kapat');close.style.cssText='position:absolute;right:8px;top:8px;background:transparent;border:0;color:inherit;font-size:24px;cursor:pointer';
     close.onclick=()=>el.remove();el.append(title,msg,close);document.body.append(el);
     requestAnimationFrame(()=>{el.style.transform='translate(-50%,0)';});setTimeout(()=>el.remove(),6000);

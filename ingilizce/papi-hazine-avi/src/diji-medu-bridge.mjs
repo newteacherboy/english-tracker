@@ -174,20 +174,18 @@ export class DijiMeduBridge {
   async initSession() {
     const host = getHostWindow();
     try {
-      // Verify server-side billing membership tier once on startup if token exists (zero per-step requests!)
-      const token = localStorage.getItem('ing_token') || '';
-      if (token.length >= 16 && !this.isPremiumPro()) {
-        fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-billing', {
+      const token = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
+      this.verifiedProTier = '';
+      if (token) {
+        const response = await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'x-diji-token': token },
           body: JSON.stringify({ action: 'status' })
-        }).then((r) => (r && r.ok ? r.json() : null)).then((d) => {
-          const t = String(d?.plan || '').trim().toLowerCase();
-          if (['premium_pro', 'diji_premium_pro', 'teacher_premium_pro', 'premium', 'premium_plus', 'premium_max', 'diji_premium', 'diji_premium_plus', 'diji_premium_max'].includes(t)) {
-            this.verifiedProTier = 'premium_pro';
-          }
-        }).catch(() => {});
+        });
+        const status = await response.json();
+        if (response.ok && status.role === 'student' && status.plan === 'premium_pro') this.verifiedProTier = status.plan;
       }
+      if (!this.verifiedProTier) return;
 
       const client = window.supabaseClient || host.supabaseClient || null;
       if (client && typeof client.auth?.getSession === 'function') {
@@ -225,16 +223,8 @@ export class DijiMeduBridge {
     this._saveLocal();
   }
 
-  /**
-   * Island Access Logic:
-   * - Islands 1–3: Free! Island 1 is open immediately; Island 2 & 3 are ALSO browsable/playable (Level 1 of each free island is unlocked or unlocked sequentially — let's unlock Level 1 of each accessible island OR sequential so students can try Islands 1–3 freely!).
-   *   Wait: let's unlock Island 1 immediately, and allow Islands 2 & 3 for free (either after finishing prior island OR let's make Level 1 of Islands 1, 2, 3 immediately playable so students can experience all 3 free maps right away, while levels 2..N within each island unlock sequentially!).
-   * - Islands 4–6: Strictly requires `isPremiumPro()`!
-   */
   canAccessIsland(island) {
-    if (!island) return false;
-    if (island.requiresPro && !this.isPremiumPro()) return false;
-    return true;
+    return !!island && this.verifiedProTier === 'premium_pro';
   }
 
   isLevelUnlocked(levelDef) {
