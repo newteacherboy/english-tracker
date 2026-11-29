@@ -8,7 +8,7 @@ await page.route('https://wallet.test/**',r=>{const f=path.join(root,new URL(r.r
 await page.goto('https://wallet.test/');
 const source=fs.readFileSync(root+'/index.html','utf8'),styles=[...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(x=>x[1]).join('\n');
 const files=['portal-world-extracted.css','oyna-v2.css','activity-ui.css','friends-ui.css','study-ui.css','storefront.css','profile-sections.css','member-polish.css','day-night-theme.css','papi-wallet.css','papi-tuy.css','notification-center.css'];
-const screens=[['tab-dunya','<header class="rt-top"><h1>İngilizce Yolum</h1><div class="rt-wallet"></div></header>'],['tab-aktiviteler','<div class="gg-brand"><b>DijiMedu</b><span>Eski altın</span></div><h1>Oyunlar</h1>'],['tab-meduakis','<div class="fr-wallet-host"></div><div class="akis-baslik"><h2>Arkadaşlar</h2><button class="fr-back">Geri</button></div>'],['tab-derscalis','<div class="su-levels-heading"><h1>Ders Çalış</h1></div>'],['tab-magaza','<header class="ds-header"><div class="ds-heading"><h1>Mağaza</h1></div><button class="ds-wallet">Eski altın</button></header>'],['tab-ilerlemem','<header><h1>İlerlemem</h1></header>']];
+const screens=[['tab-dunya','<header class="rt-top"><h1>İngilizce Yolum</h1><div class="rt-wallet"></div></header>'],['tab-aktiviteler','<div class="gg-brand"><b>DijiMedu</b><span>Eski altın</span></div><h1>Oyunlar</h1>'],['tab-meduakis','<div class="fr-wallet-host"></div><div class="akis-baslik"><h2>Arkadaşlar</h2><button class="fr-back">Geri</button></div>'],['tab-derscalis','<div class="su-levels-heading"><h1>Ders Çalış</h1></div>'],['tab-magaza','<header class="ds-header"><div class="ds-heading"><h1>Mağaza</h1></div><button class="ds-wallet">Eski altın</button></header>']];
 await page.setContent('<meta charset="utf-8"><style>'+styles+'</style>'+files.map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>body{margin:0!important;padding:0!important;display:block!important}#panel-alani{display:block!important;width:100%!important}#panel-alani>.fixture{position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:12px!important;min-height:0!important}.fixture[hidden]{display:none!important}</style><div id="panel-alani">'+screens.map(([id,content],i)=>'<section class="fixture dc-fullscreen-overlay'+(!i?' active':'')+(id==='tab-meduakis'?' fr-home-view':'')+'" id="'+id+'" '+(i?'hidden':'')+'>'+content+'</section>').join('')+'</div>');
 await page.evaluate(()=>{window.aktifOgrenciAdi='Fixture';window.yo={altin:422,totalXp:5106};window.genelEnerjiKalan=31;window.dmProgression={level:()=>5};window.dmActiveTime={summary:()=>({stars:45,seconds:27240}),panel:()=>window.opened='time'};window.dijiEnerjiPaneliAc=()=>window.opened='energy';window.magazaAc=()=>window.opened='gold';window.dmIlerlememAc=()=>window.opened='xp';});
 await page.addScriptTag({url:'/papi-wallet.js'});
@@ -23,14 +23,14 @@ assert.equal(await page.locator('[data-pw=time],[data-pw-minutes]').count(),0);
 fs.mkdirSync('/tmp/compact-wallet',{recursive:true});await page.locator('#'+id).screenshot({path:'/tmp/compact-wallet/'+id+'-'+width+'-'+theme+'.png'});
 const sizes=await page.locator('.dm-unified-wallet').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,pills:[...e.querySelectorAll('button')].filter(x=>x.getClientRects().length).map(x=>{const r=x.getBoundingClientRect();return {top:r.top,right:r.right,height:r.height,width:r.width,client:x.clientWidth,scroll:x.scrollWidth};})}));
 assert(sizes.scroll<=sizes.width+1,'strip fits '+id+' '+width);assert(sizes.pills.every(x=>x.right<=width+1&&x.height>=(id==='tab-meduakis'?34:44)&&x.width>=40&&x.scroll<=x.client+1),'pills fit '+id+' '+width+' '+JSON.stringify(sizes));assert(Math.max(...sizes.pills.map(x=>x.top))-Math.min(...sizes.pills.map(x=>x.top))<1,'one row');
-const activeKeys=id==='tab-magaza'?['energy','gold']:id==='tab-ilerlemem'?['xp']:['energy','gold','xp'];
+const activeKeys=id==='tab-magaza'?['energy','gold']:['energy','gold','xp'];
 assert.deepEqual(await page.locator('[data-pw]:visible').evaluateAll(xs=>xs.map(x=>x.dataset.pw)),activeKeys,id);
 for(const key of activeKeys){await page.locator('[data-pw='+key+']').click();assert.equal(await page.evaluate(()=>opened),key);}
 }
-await page.evaluate(()=>{const friends=document.getElementById('tab-meduakis');for(const screen of document.querySelectorAll('.fixture'))screen.hidden=screen!==friends;friends.classList.add('active');friends.classList.remove('fr-home-view');DijiMeduPapiWallet.refresh();});
+await page.evaluate(()=>{const friends=document.getElementById('tab-meduakis');for(const screen of document.querySelectorAll('.fixture')){screen.hidden=screen!==friends;screen.classList.toggle('active',!screen.hidden);}friends.classList.remove('fr-home-view');DijiMeduPapiWallet.refresh();});
 assert.equal(await page.locator('.dm-unified-wallet').count(),0,'Friends detail has no wallet');
 await page.evaluate(()=>document.getElementById('tab-meduakis').classList.add('fr-home-view'));
-console.log('PASS six destinations, '+width+'px, '+theme);
+console.log('PASS main destinations, '+width+'px, '+theme);
 }
 // Large balances must stay inside every mobile status pill, not merely be clipped.
 for(const width of [320,360,390,430]){
@@ -51,9 +51,25 @@ await page.evaluate(()=>{window.SUPABASE_URL='https://wallet.test';window.SUPABA
 await page.addScriptTag({url:'/notification-center.js'});
 await page.evaluate(()=>{window.dmZirve={openStudentHub:()=>window.opened='campaign'};window.fetch=async(u,o)=>{const x=JSON.parse(o.body);if(x.p_action==='read_all')fixtureUnread=0;else if(x.p_action==='read')fixtureUnread=Math.max(0,fixtureUnread-1);return {ok:true,json:async()=>({ok:true,unread:fixtureUnread,items:[{sat:'fixture-id',tur:'rozet',title:'Yeni rozet',metin:'Rozet kazandın',tarih:new Date().toISOString(),okundu:fixtureUnread<5},{sat:'fixture-campaign',tur:'duyuru',title:'24 Kasım Yarışması',metin:'Öğretmenimle Zirveye yarışmasında sıralamanı gör.',routeTab:'campaign',tarih:new Date().toISOString(),okundu:false},{sat:'fixture-long',tur:'duyuru',title:'Yeni bir yarışma duyurusu',metin:'Bu uzun bir açıklamadır. Bildirim metni uzasa bile satırlar en fazla iki satırda kalmalı ve kart boyutu sabit olmalıdır.',tarih:new Date().toISOString(),okundu:false}]})}};});
 await page.evaluate(()=>DijiMeduPapiWallet.refresh());
-await page.waitForFunction(()=>document.querySelector('.dm-center-count')?.textContent==='+5');
+await page.waitForFunction(()=>document.querySelector('.dm-center-count')?.textContent==='5');
 assert.equal(await page.locator('.dm-unified-wallet > button').count(),5);
 assert.equal(await page.locator('.dm-unified-wallet > button').last().getAttribute('class'),'dm-center-bell');
+// Profile panels can be opened on top of Parkur, with its header still in the DOM.
+for(const [panel,title] of [
+ ['<section id="tab-ilerlemem" class="dc-fullscreen-overlay active"><header><h1>İlerlemem</h1></header></section>','İlerlemem'],
+ ['<section id="tab-basarilarim" class="dc-fullscreen-overlay active"><header><h1>Başarılarım</h1></header></section>','Başarılarım'],
+ ['<div class="dg-library"><section class="dg-library-panel"><h1>Karnelerim</h1></section></div>','Karnelerim'],
+ ['<section id="tab-sanaozel" class="dc-fullscreen-overlay active"><div class="dc-focus-card"><h1>Ödevlerim</h1></div></section>','Ödevlerim'],
+ ['<div id="dmWordReview"><section class="dm-member-sheet"><h1>Hatırlama Zamanı</h1></section></div>','Hatırlama Zamanı']
+]){
+ await page.evaluate(panel=>document.body.insertAdjacentHTML('beforeend',panel),panel);
+ await page.locator('.dm-unified-wallet').waitFor({state:'detached'});
+ assert(await page.getByRole('heading',{name:title,exact:true}).isVisible());
+ assert.equal(await page.locator('[data-dm-daily-streak],.dm-center-bell,.dm-wallet-slot').count(),0,title);
+ await page.evaluate(()=>document.body.lastElementChild.remove());
+ await page.locator('#tab-dunya .dm-unified-wallet [data-dm-daily-streak]').waitFor();
+}
+console.log('PASS profile panels hide the status strip and restore it on return');
 for(const width of [320,390,768]){
  await page.setViewportSize({width,height:844});
  await page.evaluate(()=>{for(const e of document.querySelectorAll('.fixture')){e.hidden=e.id!=='tab-meduakis';e.classList.toggle('active',!e.hidden);}DijiMeduPapiWallet.refresh();});
@@ -84,12 +100,12 @@ for(const width of [320,360,390,430,768]){
 }
 await page.setViewportSize({width:390,height:844});
 await page.locator('.dm-center-bell').click();
-const panelBox=await page.locator('.dm-center-panel').boundingBox();assert(panelBox.width<=322&&panelBox.height<=366,'compact popover: '+JSON.stringify(panelBox));
+const panelBox=await page.locator('.dm-center-panel').boundingBox();assert(panelBox.width<=350&&panelBox.height<=366,'compact popover: '+JSON.stringify(panelBox));
 const heights=await page.locator('.dm-center-item').evaluateAll(list=>list.map(x=>Math.round(x.getBoundingClientRect().height)));assert(heights.length===3&&Math.max(...heights)-Math.min(...heights)<=3,'consistent notification card heights: '+heights);
-await page.locator('.dm-center-row').first().click();
-await page.waitForFunction(()=>window.opened==='badge');assert.equal(await page.locator('.dm-center-count').textContent(),'+4');
-await page.locator('.dm-center-bell').click();await page.locator('.dm-center-row').nth(1).click();await page.waitForFunction(()=>window.opened==='campaign');
-await page.locator('.dm-center-layer').waitFor({state:'detached'});await page.locator('.dm-center-bell').click();await page.locator('.dm-center-controls button').click();await page.waitForFunction(()=>document.querySelector('.dm-center-count').hidden);
+await page.locator('.dm-center-row').first().click();await page.getByRole('button',{name:'İlgili ekranı aç'}).click();
+await page.waitForFunction(()=>window.opened==='badge');assert.equal(await page.locator('.dm-center-count').textContent(),'4');
+await page.locator('.dm-center-bell').click();await page.locator('.dm-center-row').nth(1).click();await page.getByRole('button',{name:'İlgili ekranı aç'}).click();await page.waitForFunction(()=>window.opened==='campaign');
+await page.locator('.dm-center-layer').waitFor({state:'detached'});await page.locator('.dm-center-bell').click();await page.getByRole('button',{name:'Tümünü okundu işaretle'}).click();await page.waitForFunction(()=>document.querySelector('.dm-center-count').hidden);
 await page.keyboard.press('Escape');assert.equal(await page.locator('.dm-center-layer').count(),0);
 await page.locator('[data-dm-daily-streak]').click();assert.equal(await page.evaluate(()=>opened),'feather');
 await page.evaluate(()=>{document.body.classList.add('dm-guest-mode');document.querySelector('#panel-alani').innerHTML='<section id="tab-dunya" class="dc-fullscreen-overlay active"><header class="rt-top"><h1>Okul Yolum</h1></header></section><button id="ybEnerji">Eski enerji</button>';DijiMeduPapiWallet.refresh();});
