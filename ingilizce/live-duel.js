@@ -13,6 +13,7 @@ const OFFER_MS = 30000;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
 const PAPI_INVITE = base + 'friends-assets/papi-invite.webp';
+const MATCHMAKING_ART = base + 'friends-assets/duel-matchmaking.webp';
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token = () => { try { return localStorage.getItem('ing_token') || ''; } catch { return ''; } };
 const who = () => String(typeof aktifOgrenciAdi === 'undefined' ? '' : aktifOgrenciAdi || '');
@@ -378,6 +379,8 @@ function hostHoldView(el, count, getClock, setClock) {
     if (h.end) {
       el.querySelector('[data-hold]')?.remove();
       el.classList.remove('ld-holding');
+      const status = el.querySelector('[data-matchmaking-status]');
+      if (status) status.textContent = 'Davet gönderildi';
       endedName = name; endedReason = h.reason || '';
       if (!h.silent) toast(h.reason === 'ad' ? name + ' reklamı tamamlamadı.' : name + ' düellodan vazgeçti.');
       return;
@@ -389,6 +392,8 @@ function hostHoldView(el, count, getClock, setClock) {
       (el.querySelector('.ld-steps') || count).before(box);
     }
     el.classList.add('ld-holding');
+    const status = el.querySelector('[data-matchmaking-status]');
+    if (status) status.textContent = h.ad ? 'Reklam izleniyor' : 'Rakip hazırlanıyor';
     box.innerHTML = `<span class="ld-hold-ic">${ICON.play}</span><span><b>${esc(name)} kabul etti!</b><small>${h.ad
       ? 'Hakkı bitmişti, şimdi reklam izliyor. Bitince düello hemen başlayacak, lütfen bekle.'
       : 'Hazırlanıyor, birazdan başlıyor…'}</small></span>`;
@@ -455,13 +460,19 @@ async function startLive(options) {
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   inDuel = true;
   const owner = token();
-  const el = openLayer('ld-search dm-duel-arena-wait', `
-    <div class="dm-duel-wait-label">Canlı Düello</div>
-    <h2>Rakip aranıyor</h2>
-    <div class="ld-count" aria-live="off">00:30</div>
-    ${searchArena()}
-    <p class="ld-search-sub ld-steps">Süre dolarsa Papi ile oynayacaksın.</p>
-    <button type="button" class="ld-ghost" data-cancel>Vazgeç</button>`, () => cancel());
+  const el = openLayer('ld-search dm-duel-arena-wait dm-duel-artwork', `
+    <div class="dm-duel-matchmaking">
+      <img class="dm-duel-matchmaking-art" src="${MATCHMAKING_ART}" alt="" aria-hidden="true" width="853" height="1844">
+      <h2 class="dm-duel-matchmaking-title">Rakip aranıyor</h2>
+      <p class="dm-race-sr">Canlı Düello. Kazanana 300 XP ve 50 altın.</p>
+      <div class="ld-count" role="timer" aria-label="Rakip arama süresi" aria-live="off">00:30</div>
+      <span class="dm-duel-matchmaking-status" data-matchmaking-status>Davet gönderildi</span>
+      <p class="ld-search-sub ld-steps">Rakip bulunamazsa Papi ile düello başlayacak.</p>
+      <div class="dm-duel-matchmaking-glow" aria-hidden="true"></div>
+      <button type="button" class="dm-duel-matchmaking-close" aria-label="Rakip aramayı iptal et" data-art-close></button>
+      <button type="button" class="ld-ghost" data-cancel>Vazgeç</button>
+    </div>`, () => cancel());
+  el.querySelector('.dm-duel-matchmaking-art').onerror = () => el.classList.remove('dm-duel-artwork');
   el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
   const count = el.querySelector('.ld-count');
   let stop = false, duel = null, t0 = Date.now(), clock = null;
@@ -480,6 +491,7 @@ async function startLive(options) {
     searching = null; inDuel = false; rights = null; closeLayer();
   }
   el.querySelector('[data-cancel]').onclick = cancel;
+  el.querySelector('[data-art-close]').onclick = cancel;
   searching = {cancel};
   try {
     const d = options?.team ? await startRpc('live',owner) : await rpc('dm_duel_live_search', {}, owner);
