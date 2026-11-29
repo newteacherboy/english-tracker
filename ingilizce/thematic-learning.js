@@ -424,6 +424,18 @@ function renderRecovery(){
  actions.querySelector('button').onclick=()=>openReference(chapter.cards,'Pekiştirme için öğrenme kartları');
  scheduleLessonFit();
 }
+function spellingOptions(word){
+ const letters=Array.from(word);
+ for(let i=1;i<letters.length;i++){
+  if(/[a-z]/i.test(letters[i-1])&&/[a-z]/i.test(letters[i])&&letters[i-1].toLowerCase()!==letters[i].toLowerCase()){
+   const wrong=letters.slice();[wrong[i-1],wrong[i]]=[wrong[i],wrong[i-1]];
+   return [word,wrong.join('')];
+  }
+ }
+ const index=letters.findIndex(ch=>/[a-z]/i.test(ch));
+ if(index>=0)letters[index]=letters[index].toLowerCase()==='e'?'a':'e';
+ return [word,letters.join('')];
+}
 function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!session.finished){renderRecovery();return;}shell();if(session.finished||session.cursor>=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion).length){finish();return;}const tasks=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion),task=tasks[session.cursor],area=modal.querySelector('.ml-task'),actions=modal.querySelector('.ml-actions');modal.dataset.taskKind=task.kind;modal.dataset.schoolShort=String((task.prompt||'').length<=16);area.innerHTML='<p class="ml-eyebrow">'+esc(task.label)+'</p>';
  const speaker=(text,lang='en-US',label='Dinle')=>{const b=document.createElement('button');b.type='button';b.className='ml-speaker';b.setAttribute('aria-label',label);b.innerHTML='<span class="ml-wave-play" aria-hidden="true">▶</span><span class="ml-live-wave" aria-hidden="true">'+[8,15,25,12,36,44,23,34,16,27,12,8].map((h,i)=>'<i style="--wave-h:'+h+'px;--wave-delay:'+i*45+'ms"></i>').join('')+'</span>';b.playVoice=()=>{speech(text,lang,()=>b.classList.remove('is-playing'));if(voice&&activeLessonSpeech)b.classList.add('is-playing');};b.onclick=b.playVoice;return b;};
  if(task.kind==='teach'){
@@ -447,7 +459,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   area.querySelector('.ml-eyebrow').textContent="Papi'nin Hatası";
   const pairs=task.pairs,ticket=epoch,cursor=session.cursor,matched=[];
   const current=()=>ticket===epoch&&!!modal&&identity()===owner&&session.cursor===cursor&&area.isConnected&&!busy&&!accepted;
-  const order=optionOrder('papi-error-clues',pairs);
+  const order=optionOrder('papi-error-clues',pairs).slice(0,1);
   const firstTrue=optionOrder('papi-error-first',[true,false])[0]===0;
   const bank=[...pairs,...(chapter.cards||[]),...(chapter.examples||[]),...(chapter.reference||[])];
   const fallback=[{en:'apple',tr:'elma'},{en:'book',tr:'kitap'},{en:'water',tr:'su'},{en:'school',tr:'okul'},{en:'friend',tr:'arkadaş'},{en:'bird',tr:'kuş'}];
@@ -463,7 +475,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
    const alternatives=optionOrder('papi-error-distractors:'+index,distractors).map(i=>distractors[i]);
    const truth=alternatives.length===0||(index%2===0?firstTrue:!firstTrue);
    const guess=truth?target.en:alternatives[0];
-   stage.innerHTML='<p class="ml-review-count">İpucu '+(index+1)+' / '+pairs.length+'</p>'+
+   stage.innerHTML=
     '<div class="ml-papi-error-picture" data-papi-picture role="img" aria-label="'+esc(target.tr)+'"></div>'+
     arenaHero('<p class="ml-papi-error-intro">Papi diyor ki…</p><h2 lang="en" data-papi-guess>'+esc(guess)+'</h2>','ml-papi-error-hero',index)+
     '<div class="ml-choices ml-papi-error-vote"><button type="button" data-papi-vote="true">✓ Doğru söylüyor!</button><button type="button" data-papi-vote="false">✕ Papi yanılıyor!</button></div>'+
@@ -492,8 +504,8 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
    const solved=()=>{
     if(phase==='solved')return;phase='solved';matched.push({en:target.en,tr:target.tr});
     window.dmAnswerFeedback?.(true);note.textContent='✓ Harika! Papi öğrendi.';
-    next.disabled=false;next.textContent=index+1===pairs.length?'Kontrol et →':'Sonraki ipucu →';
-    next.onclick=()=>{if(!current()||phase!=='solved'||next.disabled)return;next.disabled=true;if(index+1===pairs.length){void submit(matched);return;}index++;draw();};
+    next.disabled=false;next.textContent=index+1===order.length?'Kontrol et →':'Sonraki ipucu →';
+    next.onclick=()=>{if(!current()||phase!=='solved'||next.disabled)return;next.disabled=true;if(index+1===order.length){void submit(matched);return;}index++;draw();};
     scheduleLessonFit();
    };
    votes.forEach(b=>b.onclick=()=>{
@@ -518,6 +530,26 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
    speech(guess,'en-US');scheduleLessonFit();
   }
   draw();return;
+ }
+ if(task.kind==='letters'){
+  modal.dataset.taskKind='choice';
+  area.querySelector('.ml-eyebrow').textContent='Doğru Yazımı Bul';
+  area.innerHTML+=arenaHero('<h2>'+esc(task.tr||task.support)+'</h2><p class="ml-support">İngilizce doğru yazımı hangisi?</p>');
+  bindMascotFallback(area);
+  const values=spellingOptions(task.en),choices=document.createElement('div');
+  choices.className='ml-choices ml-spelling-choices';
+  choices.innerHTML=optionOrder('spelling',values).map(i=>'<button type="button" data-spelling-choice="'+i+'" lang="en" aria-pressed="false">'+esc(values[i])+'</button>').join('');
+  area.append(choices);
+  actions.innerHTML='<button type="button" class="ml-primary" data-spelling-check disabled>Kontrol et</button>';
+  const check=actions.querySelector('[data-spelling-check]');let selected=null;
+  choices.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+   if(busy||accepted)return;
+   selected=Number(button.dataset.spellingChoice);
+   choices.querySelectorAll('button').forEach(b=>{const active=b===button;b.classList.toggle('is-selected',active);b.setAttribute('aria-pressed',String(active));});
+   check.disabled=false;
+  });
+  check.onclick=()=>{if(selected===null||busy||accepted)return;void submit(values[selected]);};
+  scheduleLessonFit();return;
  }
  const visualTranslation=task.label==='Görselden hatırla'&&task.picture?.tr;
  const fillVisual=task.visualFill===true||['İfadeyi tamamla','Cümleyi tamamla','Duruma uygun söyle'].includes(task.label);

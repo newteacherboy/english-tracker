@@ -77,6 +77,11 @@
   if(answer&&answer.mistake===true)return {valid:true,correct:false,complete:false};
   if(task.kind==='teach')return {valid:answer===true,correct:answer===true,complete:answer===true};
   if(task.kind==='review'){const valid=Array.isArray(answer)&&answer.length===task.cards.length&&task.cards.every((c,i)=>c.options.includes(answer[i]));return {valid,complete:valid,correct:valid&&task.cards.every((c,i)=>answer[i]===c.tr)};}
+  if(task.kind==='match'&&task.visualMatch&&Array.isArray(answer)&&answer.length===1){
+   const pair=answer[0],valid=!!pair&&typeof pair.en==='string'&&typeof pair.tr==='string';
+   const correct=valid&&task.pairs.some(p=>norm(p.en)===norm(pair.en)&&norm(p.tr)===norm(pair.tr));
+   return {valid,correct,complete:correct};
+  }
   if(task.kind==='match'){const valid=Array.isArray(answer)&&answer.every(p=>p&&typeof p.en==='string'&&typeof p.tr==='string');const correct=valid&&answer.length===task.pairs.length&&new Set(answer.map(p=>norm(p.en))).size===task.pairs.length&&task.pairs.every(p=>answer.some(a=>norm(a.en)===norm(p.en)&&norm(a.tr)===norm(p.tr)));return {valid,correct,complete:correct};}
   const valid=typeof answer==='string'&&answer.length>0&&answer.length<=1000&&(task.kind!=='choice'||task.options.includes(answer));const correct=valid&&norm(answer)===norm(task.answer);return {valid,correct,complete:correct};
  }
