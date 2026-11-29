@@ -15,7 +15,7 @@
   close();const owner=token(),account=who(),origin=document.activeElement,root=document.createElement('section'),frame=document.createElement('iframe');
   root.id='dmWordGoal3D';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Kelime Golü 3D');
   root.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#102b36;display:flex;flex-direction:column;overflow:hidden';
-  frame.title='Kelime Golü 3D';frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0';frame.src='word-goal-3d/index.html?v=20261128-crest-xp';root.append(frame);document.body.append(root);
+  frame.title='Kelime Golü 3D';frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0';frame.src='word-goal-3d/index.html?v=20261129-team-kit';root.append(frame);document.body.append(root);
   const g=goal3d={root,frame,owner,account,origin,overflow:document.body.style.overflow,busy:false};document.body.style.overflow='hidden';
   const same=()=>goal3d===g&&token()===owner&&who()===account&&!window.dmTeacherPortalMode;
   const send=(type,extra={})=>{if(same())frame.contentWindow?.postMessage({channel:'dm-word-goal-3d',type,...extra},location.origin)};
@@ -53,7 +53,7 @@
  (window.dmNativeAnswerScopes||=[]).push(()=>!!root?.isConnected||!!goal3d?.root?.isConnected);
  function alive(s){return s===state&&s.owner===who()&&s.token===token()&&!!root?.isConnected;}
  const savedKey=s=>'dm-premium-skill:'+s.key+':'+s.owner;
- function save(){try{localStorage.setItem(savedKey(state),JSON.stringify({runId:state.runId,picks:state.picks}));}catch{}}
+ function save(){try{localStorage.setItem(savedKey(state),JSON.stringify({runId:state.runId,picks:state.picks,teamId:state.selectedTeam?.id}));}catch{}}
  function saved(s){try{return JSON.parse(localStorage.getItem(savedKey(s))||'null');}catch{return null;}}
  function close(){closeGoal3d();epoch++;clearInterval(ticker);clearTimeout(transition);const old=root;root=null;state=null;old?.remove();window.speechSynthesis?.cancel();window.dmViewHistory?.leave?.(old);window.dmGameViewport?.sync?.();origin?.focus?.();}
  function plans(){window.dmPremiumIntro?.plans('premium-oyunlar')?.();}
@@ -79,12 +79,12 @@
   if(key==='tower'){window.yoToast?.('Bu oyun yayından kaldırıldı.');return;}
   if(!games[key])return;close();origin=document.activeElement;
   if(!who()||!token()){window.yoToast?.('Önce hesabına giriş yap.');return;}
-  const s=state={key,owner:who(),token:token(),picks:[],phase:'loading',busy:false,sound:true,team:options?.team===true};
+  const s=state={key,owner:who(),token:token(),picks:[],phase:'loading',busy:false,sound:true,team:options?.team===true,selectedTeam:window.dmWordGoalTeams.byId.get(options?.teamId)};
   root=document.createElement('section');root.id='premiumSkillGame';root.className='psg-overlay game-modal-overlay psg-'+key;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','psgTitle');
   root.innerHTML='<div class="psg-shell"><header class="psg-header"><button type="button" data-back aria-label="Geri dön">‹</button><h2 id="psgTitle">'+games[key].title+'</h2><button type="button" data-sound aria-label="Sesi kapat" aria-pressed="true">♫</button><button type="button" data-pause aria-label="Duraklat" hidden>Ⅱ</button><button type="button" data-close aria-label="Kapat">×</button></header><main class="psg-body"></main></div>';
-  root.querySelector('[data-back]').onclick=()=>s.phase==='setup'||s.phase==='loading'?close():open(s.key);root.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);root.querySelector('[data-pause]').onclick=togglePause;
+  root.querySelector('[data-back]').onclick=()=>s.phase==='setup'||s.phase==='loading'?close():open(s.key,{team:s.team,teamId:s.selectedTeam?.id});root.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);root.querySelector('[data-pause]').onclick=togglePause;
   root.querySelector('[data-sound]').onclick=e=>{s.sound=!s.sound;e.currentTarget.textContent=s.sound?'♫':'♪';e.currentTarget.setAttribute('aria-pressed',String(s.sound));e.currentTarget.setAttribute('aria-label',s.sound?'Sesi kapat':'Sesi aç');root.dataset.musicPaused=String(!s.sound||s.phase!=='play'||s.paused);const music=root.querySelector('.dm-game-music');if(s.sound&&music?.getAttribute('aria-pressed')==='false')music.click();};
-  root.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const buttons=[...root.querySelectorAll('button:not(:disabled)')].filter(b=>b.getClientRects().length);const i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus();}};
+  root.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const buttons=[...root.querySelectorAll('button:not(:disabled),summary')].filter(b=>b.getClientRects().length&&!b.closest('[inert]'));const i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus();}};
   document.body.append(root);window.dmViewHistory?.track?.(root,{close});window.dmGameViewport?.sync?.();root.querySelector('[data-close]').focus();
   await loadStatus(s);
  }
@@ -96,7 +96,9 @@
  function intro(){
   const s=state,d=s.info,g=games[s.key];s.phase='setup';
   const pending=saved(s),canResume=!!pending?.runId;
-  const actions=d.completed?[['Oyunlara dön',close]]:d.remaining>0||canResume?[[canResume?'Kaldığın oyuna devam et':`Seviye ${d.level} · Başla · ⚡ 5`,start]]:[['Başla',()=>window.dmPremiumPlayOffer?.open({game:s.key,onReady:async()=>{if(!alive(s))return;await loadStatus(s);if(alive(s))start();},onPlans:close})],['Oyunlara dön',close]];
+  const teams=window.dmWordGoalTeams;
+  s.selectedTeam ||= teams.byId.get(pending?.teamId);
+  const actions=d.completed?[['Oyunlara dön',close]]:d.remaining>0||canResume?[[canResume?'Kaldığın oyuna devam et':`Seviye ${d.level} · Başla · ⚡ 5`,start]]:[['Başla',()=>s.selectedTeam?window.dmPremiumPlayOffer?.open({game:s.key,onReady:async()=>{if(!alive(s))return;await loadStatus(s);if(alive(s))start();},onPlans:close}):status('Önce takımını seç.')],['Oyunlara dön',close]];
   panel(g.title,`Seviye ${d.level} / 160 · Kolaydan zora ilerle. ${g.hint} ${d.premium?'Sınırsız oyun hakkı.':d.remaining+' günlük oyun hakkın kaldı.'}`,actions);
   root.dataset.gamePhase='intro';
   const level=Math.max(1,Math.min(160,Number(d.level)||1)),done=d.completed?160:level-1;
@@ -113,10 +115,16 @@
   progress.innerHTML='<div class="psg-course-heading"><strong>Seviye '+level+' <small>/ 160</small></strong><span>'+esc(course)+'</span></div><progress value="'+done+'" max="160" aria-label="Tamamlanan seviyeler"></progress><small>'+done+' seviye tamamlandı'+(d.completed?' · Tüm yolculuk bitti!':' · 12 soruda en az 9 doğru')+'</small><ol class="psg-course-route">'+Array.from({length:5},(_,i)=>{const n=from+i;return '<li class="'+(d.completed||n<level?'is-done':n===level?'is-current':'is-locked')+'"'+(n===level?' aria-current="step"':'')+'><b>'+n+'</b><span>'+(d.completed||n<level?'✓':n===level?'Şimdi':'Sonraki')+'</span></li>';}).join('')+'</ol>';
   card.querySelector('.psg-actions').before(progress);
   const rights=document.createElement('p');rights.className='psg-rights';rights.textContent=canResume?'Yarım kalan seviyen hazır · Yeniden enerji harcanmaz':d.completed?'160 seviyenin tamamını bitirdin!':d.premium?'Sınırsız oyun hakkın var · Giriş 5 enerji':d.remaining>0?'Bugün '+d.remaining+' oyun hakkın var · Giriş 5 enerji':'Bugünkü oyun hakkın bitti';
-  card.querySelector('.psg-actions').before(rights);
+  const actionsNode=card.querySelector('.psg-actions');
+  actionsNode.before(rights);
+  if(!d.completed){
+   const host=document.createElement('div');
+   actionsNode.before(host);
+   s.teamPicker=teams.picker(host,'Takımını seç',s.selectedTeam,team=>{s.selectedTeam=team;status('');});
+  }
  }
  async function start(){
-  const s=state;if(s.busy)return;s.busy=true;root.querySelectorAll('.psg-actions button').forEach(b=>b.disabled=true);status('Bölüm hazırlanıyor…');
+  const s=state;if(s.busy)return;if(!s.selectedTeam)return status('Önce takımını seç.');s.busy=true;s.teamPicker.lock(true);root.querySelectorAll('.psg-actions button').forEach(b=>b.disabled=true);status('Bölüm hazırlanıyor…');
   const pending=saved(s);s.runId=s.runId||pending?.runId||crypto.randomUUID();s.picks=pending?.runId===s.runId&&Array.isArray(pending.picks)?pending.picks:[];save();
   try{
    const d=await api('start',{runId:s.runId});if(!alive(s))return;
@@ -127,7 +135,7 @@
    root.dataset.gamePhase='play';root.dataset.musicPaused=String(!s.sound);root.querySelector('[data-pause]').hidden=false;
    renderQuestion();ticker=setInterval(tick,100);
   }catch(e){if(alive(s)){if(e.code==='hak'){s.runId=null;localStorage.removeItem(savedKey(s));s.info.remaining=0;intro();root.querySelector('.psg-actions button')?.click();}else{status(e.message);window.DijiMeduPapiFeedback?.energyDenied(e);root.querySelectorAll('.psg-actions button').forEach(b=>b.disabled=false);}}}
-  finally{if(alive(s))s.busy=false;}
+  finally{if(alive(s)){s.busy=false;s.teamPicker?.lock(false);}}
  }
  const block=(i,falling=false)=>'<i class="psg-block'+(falling?' psg-falling':'')+'" style="--i:'+i+';--hue:'+(i*57%360)+'deg"></i>';
  function renderQuestion(){
@@ -138,6 +146,7 @@
   (tower?'<div class="psg-tower-scene"><img class="psg-papi" src="papi-welcome-v2.png" alt="Papi"><div class="psg-platform"></div><div class="psg-stack">'+Array.from({length:Math.min(correct,6)},(_,i)=>block(i)).join('')+block(Math.min(correct,6),true)+'</div></div><div class="psg-question"><button type="button" data-speak aria-label="Kelimeyi dinle">♫</button><h3>“'+esc(q.en)+'” ne demek?</h3></div><div class="psg-answers">'+q.options.map((v,n)=>'<button type="button" data-answer="'+n+'">'+esc(v)+'</button>').join('')+'</div>':
   '<div class="psg-pitch"><div class="psg-stands"></div><div class="psg-net"></div><div class="psg-keeper">'+''+'</div>'+q.options.map((v,n)=>'<button type="button" class="psg-target psg-target-'+n+'" data-answer="'+n+'">'+esc(v)+'</button>').join('')+'<div class="psg-ball">'+''+'<b lang="en">'+esc(q.en)+'</b></div></div>')+
   '<div class="psg-feedback" role="status">'+games[s.key].hint+'</div><div class="psg-pause" hidden><h3>Oyun duraklatıldı</h3><button type="button" data-resume>Devam et</button></div>';
+  if(!tower)window.dmWordGoalTeams.decoratePitch(root.querySelector('.psg-pitch'),s.selectedTeam);
   root.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>answer(Number(b.dataset.answer)));
   root.querySelector('[data-resume]').onclick=togglePause;
   const speak=root.querySelector('[data-speak]');if(speak)speak.onclick=()=>{if(!s.sound)return;const u=new SpeechSynthesisUtterance(q.en);u.lang='en-US';u.rate=.85;window.speechSynthesis?.cancel();window.speechSynthesis?.speak(u);};
@@ -178,7 +187,7 @@
    dogru:d.correct,yanlis:d.wrong,puan:d.score,sureSaniye:s.started?Math.max(1,Math.round((Date.now()-s.started)/1000)):undefined,
    siralamaYok:true,parkurGecti:!!d.passed,parkurYildiz:Number(d.stars)||0,savedReward:{xp:d.xp,gold:d.gold},resultNote:note,
    devamEtiketi:d.completed?'OYUNLARA DÖN':d.passed?'SONRAKİ SEVİYE':'TEKRAR DENE',tekrarEtiketi:'OYUNLARA DÖN',
-   devamFn:d.completed?close:()=>open(key),tekrarFn:d.completed?null:close};
+   devamFn:d.completed?close:()=>open(key,{team:s.team,teamId:s.selectedTeam?.id}),tekrarFn:d.completed?null:close};
   const show=window.dmSonucA?.showSaved?o=>window.dmSonucA.showSaved(o):window.dmShowSavedResult;
   if(typeof show==='function'){
    close();show(result);
