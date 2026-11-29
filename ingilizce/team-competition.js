@@ -492,10 +492,15 @@
 
   function duelSheetHtml() {
     return '<div class="dm-team-duel-panel">' +
-      '<div class="dm-team-duel-badge"><span aria-hidden="true">⚔️</span> Tamamlanan her düello takımına <strong>+10 puan</strong> kazandırır!</div>' +
+      '<div class="dm-team-duel-badge"><span aria-hidden="true">⚔️</span> En az %60 doğruyla tamamla, takımına <strong>+10 puan</strong> kazandır!</div>' +
       '<button type="button" class="dm-team-duel-card is-live" data-team-action="live">' +
         '<span class="dm-team-duel-art" aria-hidden="true">⚡</span>' +
         '<span class="dm-team-duel-copy"><span class="dm-team-duel-tag">Anlık Eşleşme</span><b>Canlı Düello</b><small>Gerçek bir rakibe karşı yarış, takımını zirveye taşı</small></span>' +
+        '<em class="dm-team-duel-go" aria-hidden="true">›</em>' +
+      '</button>' +
+      '<button type="button" class="dm-team-duel-card is-race" data-team-action="race">' +
+        '<span class="dm-team-duel-art is-race-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 15l2.6-6A2 2 0 0 1 7.4 8h9.2a2 2 0 0 1 1.8 1l2.6 6v4h-3v-2H6v2H3zM5 13h14m-12 2h1m8 0h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+        '<span class="dm-team-duel-copy"><span class="dm-team-duel-tag">45 Saniyelik Canlı Yarış</span><b>Canlı Kelime Yarışı</b><small>Doğru kelimeleri topla, takımına katkı kazandır</small></span>' +
         '<em class="dm-team-duel-go" aria-hidden="true">›</em>' +
       '</button>' +
       '<button type="button" class="dm-team-duel-card is-papi" data-team-action="papi">' +
@@ -567,6 +572,7 @@
         }
         case 'game': dialog?.close(); return await games[id]?.[1]();
         case 'duel': return sheet('Takım için Düello Başlat', duelSheetHtml());
+        case 'race': dialog?.close();return window.dmWordRace?.start?.({team:true});
         case 'live': case 'papi': dialog?.close();return window.dmLiveDuel?.[action==='live'?'startLive':'startPapi']({team:true});
         case 'delete': case 'leave': case 'remove':
           return sheet(control.textContent,'<p>Bu işlemi onaylıyor musun?</p><div class="dm-team-buttons">'+
