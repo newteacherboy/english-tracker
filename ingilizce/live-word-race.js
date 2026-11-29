@@ -3,7 +3,7 @@
 'use strict';
 if (window.dmWordRace) return;
 const origin = location.origin;
-const gameURL = new URL('kelime-yarisi/index.html?v=20261129-mobile-race',document.currentScript.src).href;
+const gameURL = new URL('kelime-yarisi/index.html?v=20261129-race-layout',document.currentScript.src).href;
 const duel = window.dmLiveDuel.raceBridge;
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 const token = duel.token;
