@@ -77,6 +77,11 @@
    const valid=Array.isArray(answer)&&answer.length===task.cards.length&&task.cards.every((c,i)=>typeof answer[i]==='string'&&c.options.includes(answer[i]));
    return {valid,correct:valid,allCorrect:valid&&task.cards.every((c,i)=>answer[i]===c.tr)}; // Review advances after either choice; no per-card rewards.
   }
+  if(task.kind==='match'&&task.visualMatch&&Array.isArray(answer)&&answer.length===1){
+   const pair=answer[0],valid=!!pair&&typeof pair.en==='string'&&typeof pair.tr==='string';
+   const correct=valid&&task.pairs.some(p=>norm(p.en)===norm(pair.en)&&norm(p.tr)===norm(pair.tr));
+   return {valid,correct,complete:correct};
+  }
   if(task.kind==='match'){
    if(!Array.isArray(answer)||answer.length!==task.pairs.length)return {valid:false,correct:false};
    const valid=answer.every(x=>x&&typeof x.en==='string'&&typeof x.tr==='string');
