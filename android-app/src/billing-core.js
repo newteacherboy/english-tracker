@@ -2,9 +2,9 @@
 // Plan kartlarında yalnızca bu sürümde gerçekten çalışan özellikler yazılır.
 export const PLAN_FEATURES = Object.freeze({
   student: {
-    free: ['Tüm parkurlar, Ders Çalış ve oyunlar', 'Günde 25 enerji', 'Premium Oyunlarda 3 deneme', 'Reklamlı'],
-    diji_pro: ['Reklamsız (banner ve geçiş reklamı yok)', 'Günde 40 enerji', 'Her gün +30 altın', 'Ayda 2 seri kalkanı', 'Premium Oyunlar: günde 5 bölüm'],
-    diji_premium_pro: ['Pro\'daki her şey', 'Sınırsız enerji', 'Sınırsız Premium Oyunlar', 'Her gün +75 altın', 'Ayda 5 seri kalkanı', 'Mola Vakti: her oyun günde 5 kez'],
+    free: ['Tüm parkurlar, Ders Çalış ve oyunlar', 'Günde 25 enerji', 'Dalga Sörfü ve Kelime Golü: her biri günde 2 hak', 'Papi Farm: 1 ücretsiz harita', 'Diğer Premium Oyunlarda ilk 3 gün günde 1 hak', 'Reklamlı'],
+    diji_pro: ['Reklamsız (banner ve geçiş reklamı yok)', 'Günde 40 enerji', 'Her gün +30 altın', 'Ayda 2 seri kalkanı', 'Premium Oyunlar: her biri günde 5 hak', 'Papi Farm: 2 ücretsiz harita', 'Canlı Düello: 3/gün · Papi ile Düello: 5/gün', 'Takımına 5 oyuncu ekle'],
+    diji_premium_pro: ['Pro\'daki her şey', 'Sınırsız enerji', 'Sınırsız Premium Oyunlar', 'Her gün +75 altın', 'Ayda 5 seri kalkanı', 'Tüm Farm haritaları ücretsiz', 'Papi Hazine Avı ve yakında Papi Dörtnala', 'Sınırsız düello ve takım üyesi', 'Günlük 7.000 lig XP’si'],
   },
   teacher: {
     free: ['1 sınıf, 40 öğrenci', 'Öğrenci takibi ve ödev', 'Reklamsız'],

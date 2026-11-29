@@ -6,8 +6,8 @@
   // Launch date: 30 Kasım 2026, akşam 17:00 (Europe/Istanbul, UTC+3)
   const LAUNCH_AT_MS = Date.parse('2026-11-30T17:00:00+03:00');
   const FREE_DAILY_LIMIT = 2;
-  const PRO_DAILY_LIMIT = 4;
-  const BILLING_API = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-billing';
+  const PRO_DAILY_LIMIT = 5;
+  const BILLING_API = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
 
   const FALLBACK_WORDS = [
     { en: 'cat', tr: 'kedi', diff: 1 },
@@ -79,7 +79,7 @@
   }
 
   let verifiedPlan = { token: '', plan: '', pending: null };
-  const sapanToken = () => { try { return localStorage.getItem('ing_token') || ''; } catch { return ''; } };
+  const sapanToken = () => { try { return sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || ''; } catch { return ''; } };
 
   function normalizeTier(raw) {
     const t = String(raw || '').trim().toLowerCase();
@@ -1507,12 +1507,37 @@
     root.querySelector('#sfPauseModal')?.classList.toggle('open', state.paused);
   }
 
-  function startGame() {
+  async function quotaRequest(op, token, runId) {
+    const response = await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-surf-rewards', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t: token, op, runId })
+    });
+    return response.json();
+  }
+
+  function applyQuota(token, access) {
+    if (!access.plan) return;
+    verifiedPlan = { token, plan: access.plan, pending: null };
+    writeQuota({ ...readQuota(), used: access.used, adGrants: access.adGrants });
+    syncButtons();
+  }
+
+  let quotaStarting = false;
+  async function startGame() {
+    if (quotaStarting || state.active) return;
     ensureAudio();
-    if (!isPremium()) {
-      const q = readQuota();
-      q.used += 1;
-      writeQuota(q);
+    if (!window.dmTeacherPortalMode) {
+      const token = sapanToken(), epoch = viewEpoch;
+      quotaStarting = true;
+      try {
+        const access = await quotaRequest('sapan-start', token, crypto.randomUUID());
+        if (sapanToken() !== token || viewEpoch !== epoch || !root || root.hidden) return;
+        applyQuota(token, access);
+        if (!access.ok) throw Error(access.message || 'Oyun hakkın kontrol edilemedi.');
+      } catch (error) {
+        if (sapanToken() === token && viewEpoch === epoch) adStatus(error.message);
+        return;
+      } finally { quotaStarting = false; }
     }
     state.active = true;
     state.paused = false;
@@ -1564,6 +1589,14 @@
     }
     syncButtons();
     showScreen('sfIntroScreen');
+    const token = sapanToken(), epoch = viewEpoch;
+    if (token && !window.dmTeacherPortalMode) {
+      try {
+        const access = await quotaRequest('sapan-status', token);
+        if (sapanToken() === token && viewEpoch === epoch) applyQuota(token, access);
+      } catch {}
+    }
+
   }
 
   function requestExit() {

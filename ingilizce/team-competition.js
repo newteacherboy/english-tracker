@@ -228,7 +228,8 @@
       button('create','<i class="dm-team-entry-art" aria-hidden="true"></i><span><b>Takım Oluştur</b></span><em aria-hidden="true">›</em>')+
       button('search','<i class="dm-team-entry-art" aria-hidden="true"></i><span><b>Takıma Katıl</b><small>Var olan bir takıma katılarak hemen yarışa başla.</small></span><em aria-hidden="true">›</em>')+'</div>'+
       requestSection('invite','Davetler')+requestRows(pendingRequests('transfer'))+reward;
-    const emptySlots = Math.max(0, 3 - snapshot.members.length);
+    const capacity = snapshot.capacity === null ? null : Number(snapshot.capacity) || 3;
+    const emptySlots = capacity === null ? 0 : Math.max(0, capacity - snapshot.members.length);
     const isCaptain = team.captain === snapshot.me;
     const emptySlotHtml = Array.from({ length: emptySlots }, () =>
       isCaptain
@@ -244,14 +245,14 @@
         '<h2>' + escaped(team.name) + '</h2>' +
         '<div class="dm-team-members-row">' +
           '<div class="dm-team-portraits">' + portraits + emptySlotHtml + '</div>' +
-          '<span class="dm-team-member-count">' + snapshot.members.length + '/3 üye</span>' +
+          '<span class="dm-team-member-count">' + snapshot.members.length + (capacity === null ? ' üye · Sınırsız' : '/' + capacity + ' üye') + '</span>' +
         '</div>' +
         '<div class="dm-team-score-bar">' +
           '<div class="dm-team-score-progress">' +
             '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + ' puan</strong><small>/ 150 eşik</small></div>' +
             '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
           '</div>' +
-          (isCaptain ? '<div class="dm-team-invite-cta">' + button('invite', '+ Üye Davet Et') + '</div>' : '') +
+          (isCaptain && (capacity === null || emptySlots > 0) ? '<div class="dm-team-invite-cta">' + button('invite', '+ Üye Davet Et') + '</div>' : '') +
         '</div>' +
       '</section></div>' +
       '<div class="dm-team-buttons">'+button('premium','<img class="dm-team-action-icon" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt=""><span>Premium Oyna</span>')+button('duel','<span class="dm-team-action-icon" aria-hidden="true">⚔</span><span>Düello Başlat</span>')+'</div>'+

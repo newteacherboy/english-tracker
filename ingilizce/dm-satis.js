@@ -9,7 +9,7 @@
   'use strict';
   if (window.DMSatis) return;
   const W = window, D = document;
-  const VER = '20261114-papi-up-4';
+  const VER = '20261129-personal-plans';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
   const IMG = { papi: A('papi-energy-3d.webp'), bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
@@ -111,8 +111,35 @@
             <span class="a"><img src="${IMG.bolt}" alt="">${n} enerji</span><span class="g"><img src="${IMG.coin}" alt="">${price} altın</span></button>`).join('')}</div>
           <span class="dms-cap">Enerjin: ${now}/${cap}</span>
         </div>
+        <div class="dms-shield">
+          <span aria-hidden="true">🛡️</span>
+          <div><b>Seri kalkanı</b><small>Çantanda ${Number(wallet()?.dondurucu) || 0} kalkan var</small></div>
+          <button type="button" data-shield>${Number(wallet()?.dondurucu) > 0 ? 'Kullan' : 'Satın Al · 150 altın'}</button>
+        </div>
         <p class="dms-msg" role="status" aria-live="polite"></p>
       </div></div>`);
+    const shieldButton = sheet.querySelector('[data-shield]');
+    shieldButton?.addEventListener('click', async () => {
+      const panel = sheet;
+      const count = Number(wallet()?.dondurucu) || 0;
+      shieldButton.disabled = true;
+      try {
+        if (count > 0) {
+          if (!W.dmMemberExperience?.check) throw Error('Seri bilgisi yükleniyor. Tekrar dene.');
+          await W.dmMemberExperience.check(true, true);
+          if (sheet !== panel) return;
+          msg.textContent = 'Kalkanın, uygun bir günü kaçırdığında serini otomatik korur.';
+        } else {
+          const purchase = await W.dmEkonomi?.islem('dondurucuAl');
+          if (!purchase?.ok) throw Error(purchase?.mesaj || 'Seri kalkanı alınamadı.');
+          if (sheet !== panel) return;
+          enerji(source);
+          sheet.querySelector('.dms-msg').textContent = 'Seri kalkanın çantana eklendi.';
+        }
+      } catch (error) {
+        if (sheet === panel) msg.textContent = error.message;
+      } finally { shieldButton.disabled = false; }
+    });
     const msg = sheet.querySelector('.dms-msg');
     const later = () => { policy().sheetDismissed(); closeSheet(); };
     sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close],[data-later]')) later(); });
@@ -305,10 +332,27 @@
       { id: 'diji_pro', plan: 'pro', name: 'Pro', list: { aylik: 45, yillik: 380 }, pitch: 'Reklamsız öğren, günde 40 enerjiyle daha uzun oyna.',
         chips: ['⚡ Günde 40 enerji', '🚫 Reklamsız', '🪙 Her gün +30 altın', '🎮 Premium oyun 5 bölüm/gün'] },
       { id: 'diji_premium_pro', plan: 'premium_pro', name: 'Premium Pro', ribbon: 'En avantajlı', list: { aylik: 79, yillik: 700 }, pitch: 'Seviye kilitleri beklemeden açılır; enerji ve Premium Oyunlar sınırsız. Diji Medu\'nun tamamı.',
-        chips: ['⚡ Sınırsız enerji', '🚫 Reklamsız', '🪙 Her gün +75 altın', '🎮 Sınırsız Premium oyun', '🔓 Seviye kilitlerine erken erişim', '💬 Papi ile canlı sohbet'] },
+        chips: ['⚡ Sınırsız enerji', '🚫 Reklamsız', '🪙 Her gün +75 altın', '🎮 Sınırsız Premium oyun', '🏝️ Papi Hazine Avı', '🏆 Günlük 7.000 lig XP’si', '👥 Sınırsız takım üyesi', '💬 Papi ile canlı sohbet'] },
     ],
-    table: [['⚡ Enerji', '25', '40', 'Sınırsız'], ['🚫 Reklam', 'Var', 'Yok', 'Yok'], ['🪙 Altın/gün', '—', '+30', '+75'], ['🎮 Premium oyun', 'İlk 3 gün, her oyunda 1/gün', 'Her oyunda 5/gün', 'Sınırsız'],
-      ['🔓 Seviyeyle açılan özellikler', 'Seviyene göre', 'Seviyene göre', 'Hemen açık'], ['💬 Papi ile canlı sohbet', '1 ücretsiz sohbet', '1 ücretsiz sohbet', 'Sınırsız'], ['🛡️ Seri kalkanı', '—', '2/ay', '5/ay']],
+    table: [
+      ['⚡ Enerji kapasitesi', '25', '40', 'Sınırsız'],
+      ['🚫 Reklam', 'Var', 'Yok', 'Yok'],
+      ['🪙 Günlük hediye altın', '—', '+30', '+75'],
+      ['🌊 Dalga Sörfü', '2/gün', '5/gün', 'Sınırsız'],
+      ['⚽ Kelime Golü', '2/gün', '5/gün', 'Sınırsız'],
+      ['🚜 Papi Farm', '1 ücretsiz harita', '2 ücretsiz harita', 'Tüm haritalar ücretsiz'],
+      ['🎯 Papi Sapan Fırtınası · açıldığında', '2/gün', '5/gün', 'Sınırsız'],
+      ['🏝️ Papi Hazine Avı', '—', '—', 'Premium Pro’ya özel'],
+      ['🐎 Papi Dörtnala · yakında', '—', '—', 'Premium Pro’ya özel'],
+      ['🎮 Diğer Premium Oyunlar', 'İlk 3 gün 1/gün', 'Her oyunda 5/gün', 'Sınırsız'],
+      ['⚔️ Canlı Düello', '1/gün', '3/gün', 'Sınırsız'],
+      ['🦜 Papi ile Düello', '2/gün', '5/gün', 'Sınırsız'],
+      ['🏆 Günlük lig XP sınırı', '3.500 XP', '3.500 XP', '7.000 XP'],
+      ['👥 Takımına ekleyebileceğin oyuncu', '2', '5', 'Sınırsız'],
+      ['🔓 Seviyeyle açılan özellikler', 'Seviyene göre', 'Seviyene göre', 'Erken erişim'],
+      ['💬 Papi ile canlı sohbet', '2 ücretsiz oturum', '2 ücretsiz oturum', 'Sınırsız'],
+      ['🛡️ Aylık hediye seri kalkanı', '—', '2', '5'],
+    ],
   };
   const TEACHER = {
     hero: { title: 'Öğretmen paketleri', text: 'Daha çok sınıf, sınırsız ödev ve detaylı raporlarla öğrencilerinin İngilizcesini adım adım takip et.' },
@@ -434,8 +478,8 @@
       ctaNote = `Ardından ${pr.text} / ay · İptal edilmezse otomatik yenilenir`;
     }
     root.classList.toggle('dmp-compact', role === 'student');
-    const summaryRows = role === 'student' ? C.table.filter((_, i) => [0, 3, 5].includes(i)) : C.table;
-    const extraRows = role === 'student' ? C.table.filter((_, i) => ![0, 3, 5].includes(i)) : [];
+    const summaryRows = role === 'student' ? C.table.filter((_, i) => [0, 5, 7, 10, 12, 13].includes(i)) : C.table;
+    const extraRows = role === 'student' ? C.table.filter((_, i) => ![0, 5, 7, 10, 12, 13].includes(i)) : [];
     const rowHtml = rows => rows.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map((x, k) => `<td class="${k === 2 ? 'pre' : ''}">${esc(x)}</td>`).join('')}</tr>`).join('');
     const storeName = iosApp ? 'App Store' : 'Google Play';
     root.innerHTML = `<div class="dmp-in">

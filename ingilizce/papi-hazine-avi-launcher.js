@@ -158,7 +158,39 @@
     document.removeEventListener('keydown', onEscapeKey);
   }
 
-  function open() {
+  function showPremiumInvitation() {
+    const modal = document.createElement('dialog');
+    modal.className = 'pha-launch-modal';
+    modal.innerHTML = `<div class="pha-launch-hero"><img src="premium-assets/hazine-avi/cover.webp?v=2" alt=""></div>
+      <div class="pha-launch-body"><span class="pha-launch-pill">PREMIUM PRO</span>
+      <h2>Papi’yle hazineye doğru!</h2><p>Altı adayı keşfet, İngilizce görevleri çöz ve gizli hazineleri bul.</p>
+      <button type="button" class="pha-launch-cta">Premium Pro’yu İncele</button>
+      <form method="dialog"><button type="submit">Şimdi değil</button></form></div>`;
+    modal.querySelector('.pha-launch-cta').onclick = () => { modal.close(); closeForUpgrade(); };
+    modal.addEventListener('close', () => modal.remove(), { once: true });
+    document.body.append(modal);
+    modal.showModal();
+  }
+
+  async function open() {
+    const token = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
+    try {
+      const response = await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-diji-token': token },
+        body: JSON.stringify({ action: 'status' })
+      });
+      const status = await response.json();
+      if (token !== (sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '')) return;
+      if (!response.ok || status.role !== 'student' || status.plan !== 'premium_pro') {
+        showPremiumInvitation();
+        return;
+      }
+    } catch {
+      window.DijiMeduPapiFeedback?.notice?.('Üyelik kontrol edilemedi. Tekrar dene.');
+      return;
+    }
+
     if (!isLaunchOpen()) {
       showLaunchModal();
       return;

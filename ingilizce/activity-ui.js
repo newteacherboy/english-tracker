@@ -252,7 +252,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const label=ready?String(api.launchLabel()||''):'';
   document.querySelectorAll('[data-papi-dortnala-launch]').forEach(card=>{
    card.querySelector('.farm-launch-tag').textContent=!ready||label?'YAKINDA':'YENİ OYUN';
-   card.querySelector('.farm-launch-caption').textContent=!ready?'Lansman bilgisi hazırlanıyor':label?'Açılışa kalan süre':'Papi ile dörtnala maceraya';
+   card.querySelector('.farm-launch-caption').textContent=!ready?'Lansman bilgisi hazırlanıyor':label?'Açılışa kalan süre':'Premium Pro’ya özel';
    const time=card.querySelector('.farm-launch-time');
    time.textContent=!ready?'Çok yakında':label?label.replace(/^Lansman:\s*/i,''):'Oyna';
    time.style.fontSize=label.length>18?'clamp(13px, 4vw, 19px)':'';
@@ -261,8 +261,13 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  function dortnalaLaunchCard(){
   const card=document.createElement('button');card.type='button';card.className='papi-farm-launch papi-sapan-launch papi-dortnala-launch';card.dataset.papiDortnalaLaunch='1';card.dataset.ggSource='papi-dortnala';card.disabled=true;
-  card.innerHTML='<img alt="" src="premium-assets/dortnala/cover.svg" loading="lazy" decoding="async"><span class="farm-launch-shade" style="background:linear-gradient(90deg,rgba(62,34,18,.97),rgba(87,48,23,.73) 45%,rgba(87,48,23,.03) 80%)"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Dörtnala</strong><span class="farm-launch-caption">Lansman bilgisi hazırlanıyor</span><b class="farm-launch-time">Çok yakında</b><small>Papi ile yeni bir kelime macerası</small></span>';
-  card.onclick=()=>{if(!card.disabled)window.papiDortnalaAc?.();};
+  card.innerHTML='<img alt="" src="premium-assets/dortnala/cover.svg" loading="lazy" decoding="async"><span class="farm-launch-shade" style="background:linear-gradient(90deg,rgba(62,34,18,.97),rgba(87,48,23,.73) 45%,rgba(87,48,23,.03) 80%)"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Dörtnala</strong><span class="farm-launch-caption">Lansman bilgisi hazırlanıyor</span><b class="farm-launch-time">Çok yakında</b><small>Premium Pro’ya özel</small></span>';
+  card.onclick=()=>{
+   if(card.disabled)return;
+   const plan=window.dmAndroidPlan?.plan||window.dmProgression?.status?.()?.membership_tier;
+   if(plan==='premium_pro')window.papiDortnalaAc?.();
+   else window.DMSatis?.planlar('papi-dortnala','premium_pro');
+  };
   queueMicrotask(updateDortnalaLaunch);
   if(!dortnalaLaunchTimer)dortnalaLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-dortnala-launch]')){clearInterval(dortnalaLaunchTimer);dortnalaLaunchTimer=null;return}updateDortnalaLaunch()},1000);
   return card;
@@ -279,15 +284,15 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const time=days>0?days+'g '+hms:hms;
   document.querySelectorAll('[data-papi-hazine-launch]').forEach(card=>{
    card.querySelector('.farm-launch-time').textContent=remaining?time:'Oyna';
-   card.querySelector('.farm-launch-tag').textContent=remaining?'YAKINDA':early?'ERKEN ERİŞİM':'YENİ 3D OYUN';
+   card.querySelector('.farm-launch-tag').textContent='PREMIUM PRO';
    card.querySelector('.farm-launch-caption').textContent=remaining?'Açılışa kalan süre · 10 Aralık 19:00':'6 3D Ada · 100 Bölüm İngilizce Macera';
-   card.disabled=remaining>0;
+   card.disabled=false;
   });
  }
  function hazineLaunchCard(){
   const card=document.createElement('button');card.type='button';card.className='papi-farm-launch papi-hazine-launch';card.dataset.papiHazineLaunch='1';card.dataset.ggSource='papi-hazine-avi';
   card.innerHTML='<img alt="" src="premium-assets/hazine-avi/cover.webp?v=2" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span><b class="farm-launch-time">00:00:00</b><small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
-  card.onclick=()=>{if(!card.disabled)window.papiHazineAviAc?.();};
+  card.onclick=()=>{window.papiHazineAviAc?.();};
   queueMicrotask(updateHazineLaunch);
   if(!hazineLaunchTimer)hazineLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-hazine-launch]')){clearInterval(hazineLaunchTimer);hazineLaunchTimer=null;return}updateHazineLaunch()},1000);
   return card;
@@ -322,7 +327,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(card.id==='papiDalgaSorfuFree'&&!surfFreeOk)return false;
    if(card.id==='papiSapanFirtinasiFree'&&(!sapanFreeOk||showSapanBanner))return false;
    if(card.id==='papiSapanFirtinasiPremium'&&showSapanBanner)return false;
-   if(card.id==='papiDortnalaFree'&&(!dortnalaFreeOk||showDortnalaBanner))return false;
+   if(card.id==='papiDortnalaFree')return false;
    if(card.id==='papiDortnalaPremium'&&showDortnalaBanner)return false;
    // Launch banners already provide entry; do not repeat their games in the student shelf.
    if(unified)return !duplicateStudentCards.has(card.id)&&['solo','premium'].includes(card.dataset.ggCategory);
