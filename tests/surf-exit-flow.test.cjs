@@ -33,7 +33,7 @@ function instantFixture(){
 }
 test('correct response and next word are immediate even before the network request starts',async()=>{
  const f=instantFixture();
- const pending=f.ctx.verifyCatch({type:'buoy',pick:0});
+ const pending=f.ctx.verifyCatch({type:'buoy',pick:0,question:f.session.question});
  assert.deepEqual(f.effects,['good','toast','next']);
  assert.equal(f.session.question.id,'question-2');
  assert.equal(f.state.wordsCaught,1);
@@ -49,8 +49,11 @@ test('correct response and next word are immediate even before the network reque
 });
 test('wrong next choice fails immediately while the previous correct answer is still saving',async()=>{
  const f=instantFixture();
- const first=f.ctx.verifyCatch({type:'buoy',pick:0});
- const second=f.ctx.verifyCatch({type:'buoy',pick:1});
+ const priorQuestion=f.session.question;
+ const first=f.ctx.verifyCatch({type:'buoy',pick:0,question:priorQuestion});
+ f.ctx.verifyCatch({type:'buoy',pick:1,question:priorQuestion});
+ assert.equal(f.state.running,true,'buoy from the previous question never counts as an answer');
+ const second=f.ctx.verifyCatch({type:'buoy',pick:1,question:f.session.question});
  assert.equal(f.state.running,false);
  assert(f.effects.includes('wrong'));
  assert(f.effects.some(x=>x.includes('Yanlış kelime!')));
@@ -66,7 +69,7 @@ test('wrong next choice fails immediately while the previous correct answer is s
 });
 test('depleted lookahead gives immediate feedback and resumes when the buffer is replenished',async()=>{
  const f=instantFixture();f.session.questions=[];
- const pending=f.ctx.verifyCatch({type:'buoy',pick:0});
+ const pending=f.ctx.verifyCatch({type:'buoy',pick:0,question:f.session.question});
  assert(f.effects.includes('good'));assert(f.session.waiting);
  await new Promise(setImmediate);
  f.resolvers[0]({ok:true,correct:true,runXp:5,question:f.q(2),questions:[f.q(3)]});
@@ -74,18 +77,28 @@ test('depleted lookahead gives immediate feedback and resumes when the buffer is
  assert.equal(f.session.waiting,false);assert.equal(f.session.question.id,'question-2');
  assert.equal(f.effects.filter(x=>x==='next').length,1);
 });
-test('obstacles still collide during pending saves',()=>{
+test('obstacles and current answers still collide while old buoys drift off-screen',()=>{
  const step=src.slice(src.indexOf('  function step(ts)'),src.indexOf('  function moveLane('));
- let collisions=0;
- const node={textContent:'',style:{},classList:{toggle(){}}};
+ const isCurrent=src.slice(src.indexOf('  function isCurrentBuoy('),src.indexOf('  function renderScene('));
+ let collisions=0, answers=0;
+ const oldQuestion={id:'previous'},question={id:'current'};
+ const oldBuoy={type:'buoy',lane:0,z:.125,question:oldQuestion,hit:false};
+ const newBuoy={type:'buoy',lane:0,z:.125,question,hit:false};
+ const node={textContent:'',style:{},classList:{toggle(){},remove(){}}};
  const state={running:true,paused:false,lastFrame:0,lane:0,laneX:0,tilt:0,speed:.5,distance:0,
-  elapsed:0,wordsCaught:0,timeLeft:20,shieldTime:0,shakeTime:0,landSquash:0,jumpY:0,jumpVy:0,
-  palms:[],objects:[{type:'log',lane:0,z:.125,hit:false}],spawnTimer:1};
- const ctx={state,rewardSession:{pending:true,waiting:false},root:{querySelector:()=>node},document:{hidden:false},
+  elapsed:0,wordsCaught:0,timeLeft:20,shieldTime:5,shakeTime:0,landSquash:0,jumpY:0,jumpVy:0,
+  palms:[],objects:[oldBuoy,newBuoy,{type:'log',lane:0,z:.125,hit:false}],spawnTimer:1};
+ const ctx={state,rewardSession:{pending:true,waiting:false,question},root:{querySelector:()=>node},document:{hidden:false},
   window:{devicePixelRatio:1},canvas:{width:300,height:500,getBoundingClientRect:()=>({width:300,height:500})},
   ctx:{setTransform(){}},BASE_SPEED:.5,MAX_SPEED:1,ROUND_SECONDS:20,requestAnimationFrame(){},rafId:0,
-  project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{hit:()=>collisions++},endGame(){},
+  project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{shieldSave:()=>collisions++},endGame(){},verifyCatch:()=>answers++,spawnBurst(){},showToast(){},
   spawnNextSingle(){},renderScene(){}};
- vm.createContext(ctx);vm.runInContext(step+';step(16)',ctx);
+ vm.createContext(ctx);vm.runInContext(isCurrent+step+';step(16)',ctx);
  assert.equal(collisions,1);
+ assert.equal(answers,1);
+ assert(state.objects.includes(oldBuoy));
+ assert(oldBuoy.z<.12,'the old buoy keeps moving past Papi without counting as an answer');
+ assert.equal(oldBuoy.hit,false);
+ for(let ts=32;ts<=700;ts+=16)vm.runInContext(`step(${ts})`,ctx);
+ assert(!state.objects.includes(oldBuoy),'the old buoy leaves using the normal off-screen cleanup');
 });

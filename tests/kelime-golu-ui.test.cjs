@@ -28,7 +28,9 @@ test('classroom simultaneous shots never touch energy, verified sessions, OC or 
  assert.deepEqual([...w.document.querySelectorAll('.wg-team-papi')].map(papi=>papi.alt),['Papi · Türkiye A Millî Takımı','Papi · Trabzonspor']);
  assert.deepEqual([...w.document.querySelectorAll('.wg-team-stands')].map(stands=>stands.style.getPropertyValue('--team-primary')),['#d71920','#781c41']);
  assert.equal(w.document.querySelectorAll('[data-player]').length,2);assert.notEqual(w.document.querySelector('[data-player="0"] [data-word]').textContent,w.document.querySelector('[data-player="1"] [data-word]').textContent);
- f.answer(0).click();f.answer(1).click();f.flush();assert.equal(w.document.querySelector('[data-player="0"] [data-score]').textContent,'10 PUAN');assert.equal(w.document.querySelector('[data-player="1"] [data-score]').textContent,'10 PUAN');assert.deepEqual(events,[]);w.close();
+ f.answer(0).click();f.answer(1).click();f.flush();assert.equal(w.document.querySelector('[data-player="0"] [data-score]').textContent,'10 PUAN');assert.equal(w.document.querySelector('[data-player="1"] [data-score]').textContent,'10 PUAN');assert.deepEqual(events,[]);
+ w.dmKelimeGolu.close();w.kelimeGoluKapismaAc();
+ assert.deepEqual([...w.document.querySelectorAll('.wg-team-picker summary')].map(el=>el.textContent),['Türkiye A Millî Takımı','Trabzonspor']);w.close();
 });
 test('insufficient energy leaves solo at setup without starting or charging a run',async()=>{
  const f=fixture(),{w,events}=f;w.genelEnerjiKalan=2;w.kelimeGoluAc();f.choose(0,'fenerbahce');w.document.querySelector('[data-start]').click();await f.settle();assert.match(w.document.querySelector('[data-status]').textContent,/3 enerji/);assert.equal(w.document.querySelector('[data-start]').disabled,false);assert.deepEqual(events,[]);w.close();

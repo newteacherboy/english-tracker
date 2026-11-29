@@ -22,7 +22,17 @@ test('wrong goal shot moves keeper toward selected corner and pause blocks answe
  assert.equal(f.d.querySelector('.wg-team-papi').alt,'Papi · Göztepe');
  f.d.querySelector('[data-pause]').click();f.d.querySelector('[data-answer="1"]').click();assert(!f.d.querySelector('.psg-save'));
  f.d.querySelector('[data-resume]').click();f.d.querySelector('[data-answer="1"]').click();assert(f.d.querySelector('.psg-save'));assert(f.d.querySelector('.psg-shot'));
- const entry=JSON.parse(f.w.localStorage.getItem('dm-premium-skill:word-goal:Ada'));assert.deepEqual(entry.picks,[1]);assert.equal(entry.teamId,'goztepe');f.close();
+ const entry=JSON.parse(f.w.localStorage.getItem('dm-premium-skill:word-goal:Ada'));assert.deepEqual(entry.picks,[1]);assert.equal(entry.teamId,'goztepe');
+ f.w.dmPremiumSkillGames.close();
+ f.w.localStorage.removeItem('dm-premium-skill:word-goal:Ada');
+ await f.w.dmPremiumSkillGames.open('word-goal',{team:true});
+ assert.match(f.d.querySelector('.wg-team-picker summary').textContent,/Göztepe/);
+ f.d.querySelector('[data-team="turkiye"]').click();
+ await f.w.dmPremiumSkillGames.open('word-goal',{team:true});
+ assert.match(f.d.querySelector('.wg-team-picker summary').textContent,/Türkiye A Millî Takımı/);
+ f.w.aktifOgrenciAdi='Other';
+ await f.w.dmPremiumSkillGames.open('word-goal',{team:true});
+ assert.equal(f.d.querySelector('.wg-team-picker summary').textContent,'Takım seç');f.close();
 });
 test('uncertain start preserves ID and account change cannot reveal a stale response',async()=>{
  let starts=0,release;const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:1}:++starts===1?{ok:false,mesaj:'Try again'}:new Promise(r=>release=()=>r({ok:true,runId:b.runId,playedLevel:1,rounds})));
@@ -46,4 +56,28 @@ test('saved success and failure use the common Papi result without claiming rewa
   assert.match(presented.resultNote,passed ? /Seviye 4 açıldı/ : /en az 9 doğru/);assert.equal(f.d.getElementById('gsoDevamBtn').textContent,passed?'SONRAKİ SEVİYE':'TEKRAR DENE');
   presented.devamFn();await turn();assert(f.d.querySelector('.psg-intro'));assert.equal(f.calls.at(-1).op,'status');f.close();
  }
+});
+
+test('3D team preference is saved on selection and supplied to a newly opened game',async()=>{
+ const f=fixture(()=>({ok:true,remaining:1}));
+ try{
+  await f.w.dmPremiumSkillGames.open('word-goal');
+  let frame=f.d.querySelector('#dmWordGoal3D iframe');
+  const emit=(type,teamId)=>f.w.dispatchEvent(new f.w.MessageEvent('message',{
+   origin:f.w.location.origin,source:frame.contentWindow,data:{channel:'dm-word-goal-3d',type,teamId}
+  }));
+  emit('team-selected','fenerbahce');
+  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'fenerbahce');
+  f.w.dmPremiumSkillGames.close();
+  await f.w.dmPremiumSkillGames.open('word-goal');
+  frame=f.d.querySelector('#dmWordGoal3D iframe');
+  const messages=[];
+  frame.contentWindow.postMessage=data=>messages.push(data);
+  emit('ready');
+  assert.equal(messages.find(data=>data.type==='team-preference').teamId,'fenerbahce');
+  emit('team-restored','besiktas');
+  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'fenerbahce');
+  emit('team-selected','besiktas');
+  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'besiktas');
+ }finally{f.close();}
 });

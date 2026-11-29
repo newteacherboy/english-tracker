@@ -74,11 +74,15 @@ function setup(){const s=session,solo=s.mode==='solo';const bank=window.masterKe
   }
  }
  s.scope=null;
- s.teamPickers=[...root.querySelectorAll('[data-team-picker]')].map((host,i)=>
-  window.dmWordGoalTeams.picker(host,solo?'Takımını seç':`${i+1}. oyuncunun takımı`,s.teams[i],team=>{
+ const teams=window.dmWordGoalTeams;
+ s.teamPickers=[...root.querySelectorAll('[data-team-picker]')].map((host,i)=>{
+  s.teams[i] ||= teams.savedTeam(s.owner,i);
+  return teams.picker(host,solo?'Takımını seç':`${i+1}. oyuncunun takımı`,s.teams[i],team=>{
    s.teams[i]=team;
+   teams.rememberTeam(s.owner,team,i);
    status('');
-  }));
+  });
+ });
  root.querySelectorAll('[data-kg-mode]').forEach(button=>button.onclick=()=>{
   if(!s.starting&&s.mode!==button.dataset.kgMode)open(button.dataset.kgMode,{classNo:s.classNo,units:s.units.slice()});
  });

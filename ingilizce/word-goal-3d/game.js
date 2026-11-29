@@ -2,9 +2,13 @@ import * as T from './vendor/three.module.min.js';
 const $=id=>document.getElementById(id),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=T.MathUtils.lerp,ease=x=>1-Math.pow(1-clamp(x),3),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const teams=window.dmWordGoalTeams;
 const teamStorage='dm-word-goal-3d-kit';
-let selectedTeam=null;
+let selectedTeam=null, manuallySelected=false;
 let crowdBodies=[],clothMaterial;
-const teamPicker=teams.picker($('team-picker'),'Takımını seç',null,setTeam);
+const teamPicker=teams.picker($('team-picker'),'Takımını seç',null,team=>{
+ manuallySelected=true;
+ setTeam(team);
+ tellParent('team-selected',{teamId:team.id});
+});
 function setTeam(team){
  selectedTeam=team;
  teamPicker.select(team);
@@ -20,13 +24,13 @@ function setTeam(team){
   clothMaterial.map.colorSpace=T.SRGBColorSpace;
   previous?.dispose();
  }
- $('start').disabled=!loaded;
+ $('start').disabled=!loaded||statusBusy||requestBusy;
 }
 function restoreTeam(runId){
  try{
   const saved=JSON.parse(localStorage.getItem(teamStorage)||'null');
   const team=saved?.runId===runId&&teams.byId.get(saved.team);
-  if(team&&team!==selectedTeam) setTeam(team);
+  if(team&&team!==selectedTeam){setTeam(team);tellParent('team-restored',{teamId:team.id});}
  }catch{}
 }
 function saveTeam(runId){
@@ -47,7 +51,10 @@ function normalizeQuestion(q){return {...q,positions:randomTargets()}}
 function tellParent(type,extra={}){if(parent!==window)parent.postMessage({channel:'dm-word-goal-3d',type,...extra},location.origin)}
 function offerVisibility(){const exhausted=!!serverSession&&!premium&&!session&&remaining<=0;const offers=$('offers');offers.hidden=!exhausted;$('ad-play').hidden=false;$('ad-play').disabled=adBusy||!adAvailable;$('ad-status').textContent=adMessage||(!adAvailable?'Bu cihazda ödüllü reklam kullanılamıyor.':'')}
 async function reloadStatus(){if(statusBusy||requestBusy||running)return;statusBusy=true;$('start').disabled=true;try{apply(await request('status'));menu(remaining<=0&&!session&&!premium?'limit':'menu')}catch(e){serverSession=null;$('rights').textContent='—';$('modal-rights').textContent='—';$('desc').textContent=e.message||'Bağlantı sorunu.';$('start').textContent='TEKRAR DENE';$('start').hidden=false;$('start').disabled=false;offerVisibility()}finally{statusBusy=false}}
-window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.channel!=='dm-word-goal-3d')return;let d=e.data;if(d.type==='capabilities'){adAvailable=d.ads===true;offerVisibility()}if(d.type==='ad-state'){adBusy=!!d.busy;adMessage=String(d.message||'');offerVisibility();if(d.ready&&!running)reloadStatus()}})
+window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent||e.data?.channel!=='dm-word-goal-3d')return;let d=e.data;if(d.type==='team-preference'&&!manuallySelected){
+ const team=teams.byId.get(d.teamId);
+ if(team&&team!==selectedTeam)setTeam(team);
+}if(d.type==='capabilities'){adAvailable=d.ads===true;offerVisibility()}if(d.type==='ad-state'){adBusy=!!d.busy;adMessage=String(d.message||'');offerVisibility();if(d.ready&&!running)reloadStatus()}})
 $('ad-play').onclick=()=>{if(!adBusy&&adAvailable){adBusy=true;adMessage='Reklam hakkı kontrol ediliyor…';offerVisibility();tellParent('ad')}};
 $('plan-info').onclick=()=>tellParent('plans');
 function requestExit(){
