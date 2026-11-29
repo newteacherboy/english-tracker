@@ -16,7 +16,11 @@
 * {
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  -moz-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
 }
 
 html, body {
@@ -29,6 +33,7 @@ html, body {
   background: #144e85;
   color: var(--ink);
   touch-action: none;
+  overscroll-behavior: none;
 }
 
 #game-canvas {
@@ -492,26 +497,104 @@ html, body {
 .mission-btn:active { transform: scale(0.92); background: rgba(255, 255, 255, 0.3); }
 
 .hud-toast {
-  position: absolute;
-  top: 126px;
-  left: 50%;
-  transform: translateX(-50%) translateY(-10px);
-  opacity: 0;
-  padding: 8px 15px;
+  display: none;
+  padding: 9px 15px;
   border-radius: 16px;
   font-size: 12.5px;
   font-weight: 800;
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26);
-  transition: opacity 0.22s ease, transform 0.22s ease;
-  width: max-content;
-  max-width: 90vw;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+  width: min(440px, 94vw);
   text-align: center;
+  line-height: 1.3;
+  animation: storySlideIn 0.22s ease;
 }
-.hud-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.hud-toast.show { display: block; }
 .hud-toast.good { background: linear-gradient(135deg, #1ea857, #2bd470); }
 .hud-toast.warn { background: linear-gradient(135deg, #d9532f, #f27c22); }
 .hud-toast.info { background: linear-gradient(135deg, #1f74c9, #25a3d9); }
+
+/* ─── Animated Item Collected & Mission Complete Celebration Pop-in ───────── */
+.discovery-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  pointer-events: auto;
+  background: rgba(10, 22, 46, 0.28);
+  animation: flashFadeIn 0.18s ease;
+}
+.discovery-flash[hidden] { display: none !important; }
+.discovery-card {
+  width: min(300px, 84vw);
+  background: rgba(255, 255, 255, 0.97);
+  border: 3px solid #ffd23b;
+  border-radius: 26px;
+  padding: 18px 20px 16px;
+  text-align: center;
+  box-shadow: 0 0 0 6px rgba(255, 210, 59, 0.28), 0 18px 42px rgba(10, 22, 46, 0.42);
+  animation: discoveryPop 0.34s cubic-bezier(0.22, 1.35, 0.36, 1);
+}
+.discovery-card.mission-clear {
+  background: linear-gradient(160deg, #321f82 0%, #5233b8 100%);
+  color: #ffffff;
+  border-color: #ffd74a;
+}
+.discovery-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ffd74a, #f59e0b);
+  color: #3d2100;
+  margin-bottom: 10px;
+}
+.discovery-visual {
+  width: 78px;
+  height: 78px;
+  margin: 0 auto 10px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 44px;
+  background: radial-gradient(circle at 35% 30%, #fffdf2, var(--item-glow, #ffe078));
+  box-shadow: 0 0 24px var(--item-glow, rgba(255, 210, 59, 0.65));
+  animation: iconBounce 0.55s ease;
+}
+.discovery-en {
+  font-size: 21px;
+  font-weight: 900;
+  color: var(--purple-dark);
+  line-height: 1.15;
+}
+.discovery-card.mission-clear .discovery-en { color: #ffe27a; }
+.discovery-tr {
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-top: 4px;
+  line-height: 1.25;
+}
+.discovery-card.mission-clear .discovery-tr { color: #e8e2ff; }
+
+@keyframes flashFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes discoveryPop {
+  from { opacity: 0; transform: scale(0.72) translateY(16px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+@keyframes iconBounce {
+  0% { transform: scale(0.6) rotate(-10deg); }
+  55% { transform: scale(1.16) rotate(5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
 
 /* ─── Ergonomic Mobile Thumb Controls (Safe-Area + Diagonal Arc!) ─────────── */
 #joystick-zone {
