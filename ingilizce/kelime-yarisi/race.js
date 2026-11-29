@@ -44,15 +44,24 @@ byId('left').onclick = () => goLane(-1);
 byId('right').onclick = () => goLane(1);
 let swipeStart = null;
 game.addEventListener('pointerdown', event => {
-  if (event.pointerType === 'touch' && !event.target.closest('button')) swipeStart = {id:event.pointerId,x:event.clientX};
+  if (event.pointerType !== 'touch' || !event.isPrimary || event.target.closest('button')) return;
+  swipeStart = {id:event.pointerId,x:event.clientX,y:event.clientY};
+  game.setPointerCapture(event.pointerId);
 });
 game.addEventListener('pointerup', event => {
   if (event.pointerId !== swipeStart?.id) return;
-  const travel = event.clientX - swipeStart.x;
-  if (Math.abs(travel) > 24) goLane(Math.sign(travel));
+  const travelX = event.clientX - swipeStart.x;
+  const travelY = event.clientY - swipeStart.y;
   swipeStart = null;
+  if (Math.abs(travelX) > 24 && Math.abs(travelX) > Math.abs(travelY)) goLane(Math.sign(travelX));
 });
-game.addEventListener('pointercancel', () => {swipeStart = null;});
+game.addEventListener('lostpointercapture', event => {
+  if (event.pointerId === swipeStart?.id) swipeStart = null;
+});
+// Prevent page bounce in iOS WebViews that still pan with touch-action disabled.
+document.addEventListener('touchmove', event => {
+  if (event.cancelable) event.preventDefault();
+}, {passive:false});
 
 function send(type, payload = {}) {
   parent.postMessage({type:'dm-race:'+type,...payload},location.origin);
@@ -597,22 +606,14 @@ function drawScene(distance, renderer, hardware) {
   const lobby = dash.phase === 'lobby';
   focalX = Math.min(1.76,1.68/aspect);
   focalY = focalX*aspect;
-  camera.x = lobby && aspect > 1 ? -4.7 : dash.x*.36;
+  camera.x = lobby && aspect > 1 ? -4.7 : 0;
   camera.y = aspect < .86 ? 5.3 : 5.0;
   camera.z = aspect < .86 ? -10.8 : -12.8;
   road.distance = distance;
   road.x = roadBend(distance);
   road.tangent = (roadBend(distance+1)-roadBend(distance-1))*.5;
-  camera.slope = (lobby ? -.018 : 0) + dash.steering*.002;
+  camera.slope = lobby ? -.018 : 0;
   cursor = 0;
-  let bump = 0;
-  if (impact && !impact.protectedHit && !prefersReducedMotion.matches) {
-    const age = dash.elapsed-impact.at;
-    bump = Math.exp(-age*8)*Math.sin(age*48);
-    camera.x += impact.direction*bump*.7;
-    camera.y += bump*.24;
-    camera.slope += bump*.012;
-  }
   background(distance);
   track(distance);
   drawObjects(distance);

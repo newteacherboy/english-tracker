@@ -3,7 +3,7 @@
 'use strict';
 if (window.dmWordRace) return;
 const origin = location.origin;
-const gameURL = new URL('kelime-yarisi/index.html?v=20261129-live',document.currentScript.src).href;
+const gameURL = new URL('kelime-yarisi/index.html?v=20261129-mobile-race',document.currentScript.src).href;
 const duel = window.dmLiveDuel.raceBridge;
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
 const token = duel.token;
@@ -144,6 +144,8 @@ function scheduleFrame(session,match) {
     void duel.send('race-matched',{id:match.id});
   }
   session.el.classList.add('dm-race-playing');
+  session.el.classList.toggle('dm-race-ios', window.dmIosUygulama === true ||
+    window.Capacitor?.getPlatform?.() === 'ios');
   session.el.replaceChildren();
   const frame = document.createElement('iframe');
   frame.title = '3D Kelime Yarışı';
