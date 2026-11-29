@@ -1109,3 +1109,179 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   background: transparent;
   color: transparent;
 }
+
+/* Approved classic duel matchmaking scene. The clock and actions stay interactive. */
+.dm-duel-matchmaking { display: grid; gap: 14px; width: min(100%, 430px); }
+.dm-duel-matchmaking-art,
+.dm-duel-matchmaking-glow,
+.dm-duel-matchmaking-close { display: none; }
+.ld-layer.ld-search.dm-duel-arena-wait.dm-duel-artwork {
+  --duel-safe-top: max(env(safe-area-inset-top, 0px), var(--invite-native-top, 0px));
+  justify-content: safe center;
+  align-items: center;
+  gap: 0;
+  padding: var(--duel-safe-top) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: #180e2c;
+  overflow-y: auto;
+}
+.dm-duel-artwork .dm-duel-matchmaking {
+  display: block;
+  position: relative;
+  flex: none;
+  width: min(100%, calc((100dvh - var(--duel-safe-top) - env(safe-area-inset-bottom, 0px)) * 853 / 1844));
+  aspect-ratio: 853 / 1844;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.dm-duel-artwork .dm-duel-matchmaking-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.dm-duel-artwork .dm-duel-matchmaking-title,
+.dm-duel-artwork .ld-steps {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+.dm-duel-artwork .dm-duel-matchmaking .ld-count {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 36%;
+  top: 25.7%;
+  width: 28%;
+  height: 4.5%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 19%;
+  aspect-ratio: auto;
+  color: #ffe38a;
+  background: radial-gradient(ellipse, #29103c 20%, #270e39 78%, #2c0e40);
+  font: 900 9cqw / 1 system-ui, sans-serif;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 0 #9d4818, 0 0 10px #ffb83670;
+  box-shadow: 0 0 7px 3px #290f3b;
+}
+.dm-duel-artwork .dm-duel-matchmaking-status {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  left: 35.5%;
+  top: 31.3%;
+  width: 29%;
+  height: 2%;
+  box-sizing: border-box;
+  margin: 0;
+  border-radius: 10px;
+  background: #2a0f3c;
+  color: #fff3dd;
+  font: 800 3.2cqw / 1 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.dm-duel-artwork .dm-duel-matchmaking-close,
+.dm-duel-artwork .dm-duel-matchmaking .ld-ghost[data-cancel] {
+  position: absolute;
+  display: block;
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  text-shadow: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: #eab96430;
+}
+.dm-duel-artwork .dm-duel-matchmaking-close {
+  top: 1.5%;
+  right: 2.7%;
+  width: 10.5%;
+  height: 4.8%;
+  min-width: 40px;
+  min-height: 40px;
+  border-radius: 50%;
+}
+.dm-duel-artwork .dm-duel-matchmaking .ld-ghost[data-cancel] {
+  left: 20%;
+  top: 90.1%;
+  width: 60%;
+  height: 6.5%;
+  min-height: 42px;
+  border-radius: 16px;
+}
+.dm-duel-artwork .dm-duel-matchmaking button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.dm-duel-artwork .dm-duel-matchmaking-glow {
+  display: block;
+  position: absolute;
+  left: 31.8%;
+  top: 22%;
+  width: 36.4%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: 0 0 20px #ce56ff33, inset 0 0 13px #ffe29926;
+  animation: dm-duel-search-glow 2.3s ease-in-out infinite;
+}
+.dm-duel-artwork.ld-holding .dm-duel-matchmaking-title {
+  position: absolute;
+  left: 7%;
+  top: 15.1%;
+  width: 86%;
+  height: 5.2%;
+  display: grid;
+  place-items: center;
+  clip-path: none;
+  margin: 0;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border-radius: 14px;
+  background: #2b103c;
+  color: #ffe1a0;
+  font: 850 6.1cqw / 1.08 system-ui, sans-serif;
+  white-space: normal;
+  text-wrap: balance;
+}
+.dm-duel-artwork .dm-duel-matchmaking .ld-hold-card {
+  position: absolute;
+  top: 71%;
+  left: 8%;
+  width: 84%;
+  min-height: 5.6%;
+  box-sizing: border-box;
+  padding: .6em .8em;
+  margin: 0;
+  gap: 6px;
+  border: 1px solid #f4c06799;
+  border-radius: 12px;
+  background: #2a103c;
+  box-shadow: 0 3px 14px #120a26a3;
+  animation: none;
+}
+.dm-duel-artwork .ld-hold-card .ld-hold-ic { display: none; }
+.dm-duel-artwork .ld-hold-card b { font-size: 3.5cqw; line-height: 1.15; overflow-wrap: anywhere; }
+.dm-duel-artwork .ld-hold-card small { font-size: 2.9cqw; line-height: 1.15; margin-top: 2px; }
+@keyframes dm-duel-search-glow {
+  0%,100% { opacity: .3; }
+  50% { opacity: 1; box-shadow: 0 0 25px #e185ff73, inset 0 0 15px #ffe29933; }
+}
+@media (orientation: landscape) and (max-height: 540px) {
+  .ld-layer.ld-search.dm-duel-arena-wait.dm-duel-artwork { justify-content: flex-start; }
+  .dm-duel-artwork .dm-duel-matchmaking { width: min(100%, 340px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-duel-artwork .dm-duel-matchmaking-glow { animation: none; }
+}
