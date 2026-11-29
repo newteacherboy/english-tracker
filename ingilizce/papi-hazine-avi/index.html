@@ -130,9 +130,20 @@
           <small id="story-intro-tr"></small>
         </span>
       </button>
+
+      <!-- Hint / Status Toast: sits cleanly BELOW the English mission banner -->
+      <div id="hud-toast" class="hud-toast" role="status" aria-live="polite"></div>
     </div>
 
-    <div id="hud-toast" class="hud-toast" role="status" aria-live="polite"></div>
+    <!-- Animated Item Collected & Mission Complete Celebration Pop-in -->
+    <div id="discovery-flash" class="discovery-flash" hidden>
+      <div class="discovery-card" id="discovery-card">
+        <div class="discovery-badge" id="discovery-badge">✨ KEŞFEDİLDİ!</div>
+        <div class="discovery-visual" id="discovery-visual">🗝️</div>
+        <div class="discovery-en" id="discovery-en">Blue Key</div>
+        <div class="discovery-tr" id="discovery-tr">Mavi Anahtar</div>
+      </div>
+    </div>
 
     <!-- Ergonomic Safe-Area Touch Controls -->
     <div id="joystick-zone" aria-label="Hareket Joystick">

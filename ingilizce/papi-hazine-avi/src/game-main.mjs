@@ -12,6 +12,12 @@ import {
 } from './diji-medu-bridge.mjs';
 
 const MODEL_BASE = './assets/models/';
+const PROP_ICONS = {
+  key: '🗝️', apple: '🍎', flower: '🌸', book: '📘',
+  lantern: '🏮', crystal: '💎', seashell: '🐚',
+  clue_scroll: '📜', footprint_trail: '🐾', bottle_message: '🍾',
+  rune_pillar: '🗿', camp_tent: '⛺', compass_piece: '🧭'
+};
 // Startup only preloads core character, shared props & Island 1; Islands 2–6 lazy-load on demand!
 const STARTUP_MODELS = [
   'papi.glb', 'key.glb', 'apple.glb', 'flower.glb', 'book.glb',
@@ -613,10 +619,38 @@ class PapiTreasureGame {
   _showToast(message, type = 'good') {
     const toast = document.getElementById('hud-toast');
     if (!toast) return;
+    // Hide story intro pill when a toast appears so it always sits cleanly right under the mission banner
+    const storyPill = document.getElementById('story-intro-pill');
+    if (storyPill) storyPill.hidden = true;
     toast.textContent = message;
     toast.className = `hud-toast show ${type}`;
     clearTimeout(this._toastTimer);
-    this._toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    this._toastTimer = setTimeout(() => toast.classList.remove('show'), 3600);
+  }
+
+  _showDiscoveryFlash({ icon = '⭐', glow = '#ffd23b', badge = '✨ KEŞFEDİLDİ!', en = '', tr = '', isMissionClear = false, duration = 1850 }) {
+    const wrap = document.getElementById('discovery-flash');
+    const card = document.getElementById('discovery-card');
+    const badgeEl = document.getElementById('discovery-badge');
+    const visEl = document.getElementById('discovery-visual');
+    const enEl = document.getElementById('discovery-en');
+    const trEl = document.getElementById('discovery-tr');
+    if (!wrap || !card) return;
+    card.classList.toggle('mission-clear', !!isMissionClear);
+    if (badgeEl) badgeEl.textContent = badge;
+    if (visEl) {
+      visEl.textContent = icon;
+      visEl.style.setProperty('--item-glow', glow || '#ffd23b');
+    }
+    if (enEl) enEl.textContent = en;
+    if (trEl) trEl.textContent = tr;
+    wrap.hidden = false;
+    // Retrigger pop animation cleanly on rapid successive finds
+    card.style.animation = 'none';
+    void card.offsetWidth;
+    card.style.animation = '';
+    clearTimeout(this._flashTimer);
+    this._flashTimer = setTimeout(() => { wrap.hidden = true; }, duration);
   }
 
   _advanceMission() {
@@ -737,10 +771,14 @@ class PapiTreasureGame {
     if (m.type === 'reach_zone' && m.pos) {
       const d = Math.hypot(px - m.pos.x, pz - m.pos.z);
       if (d <= (m.radius || 3.0)) {
-        this.audio.playCollect();
+        this.audio.playMissionComplete();
         this.world.spawnBurst(this.papi.position, 14);
         this.papi.triggerAction('collect', 0.7);
-        this._showToast('⭐ Harika! Doğru bölgeye ulaştın! (+1 Keşif Yıldızı)', 'good');
+        this._showDiscoveryFlash({
+          icon: '⭐', glow: '#ffd74a', badge: '⭐ GÖREV TAMAMLANDI!',
+          en: m.prompt, tr: 'Harika! Doğru bölgeye ulaştın (+1 Keşif Yıldızı)',
+          isMissionClear: true, duration: 1850
+        });
         this._advanceMission();
         return;
       }
@@ -804,22 +842,43 @@ class PapiTreasureGame {
       if (isTarget) {
         prop.collected = true;
         prop.mesh.visible = false;
-        this.audio.playCollect();
         this.world.spawnBurst(prop.mesh.position, 14);
         this.papi.triggerAction(m.actionAnim || 'collect', 0.75);
         if (m.carryOnCollect) this.papi.carryItem(prop.mesh, id);
 
+        const itemIcon = PROP_ICONS[prop.def.model] || '✨';
+        const trCap = prop.def.tr ? (prop.def.tr[0].toLocaleUpperCase('tr-TR') + prop.def.tr.slice(1)) : '';
+
         if (m.type === 'collect_count') {
           this.missionProgress++;
           if (this.missionProgress >= m.count) {
-            this._showToast(`⭐ Süper! ${m.count}/${m.count} toplandı! (+1 Yıldız)`, 'good');
+            this.audio.playMissionComplete();
+            this._showDiscoveryFlash({
+              icon: itemIcon, glow: prop.def.color || '#ffd74a',
+              badge: `⭐ GÖREV TAMAMLANDI! (${m.count}/${m.count})`,
+              en: prop.def.label, tr: trCap,
+              isMissionClear: true, duration: 1900
+            });
             this._advanceMission();
           } else {
-            this._showToast(`Harika! ${this.missionProgress}/${m.count} — Devam et!`, 'good');
+            this.audio.playCollect();
+            this.audio.speakEnglish(prop.def.label);
+            this._showDiscoveryFlash({
+              icon: itemIcon, glow: prop.def.color || '#ffd74a',
+              badge: `✨ BULUNDU · ${this.missionProgress}/${m.count}`,
+              en: prop.def.label, tr: trCap,
+              isMissionClear: false, duration: 1450
+            });
             this._updateHudMission(false);
           }
         } else {
-          this._showToast(`⭐ Doğru! ${prop.def.label} (${prop.def.tr}) (+1 Yıldız)`, 'good');
+          this.audio.playMissionComplete();
+          this._showDiscoveryFlash({
+            icon: itemIcon, glow: prop.def.color || '#ffd74a',
+            badge: prop.def.isClue ? '🔍 İPUCU BULUNDU!' : '⭐ GÖREV TAMAMLANDI!',
+            en: prop.def.label, tr: trCap,
+            isMissionClear: false, duration: 1900
+          });
           this._advanceMission();
         }
       } else {
@@ -833,10 +892,10 @@ class PapiTreasureGame {
 
     if (this.nearestTarget.kind === 'landmark') {
       if (m.landmark === 'signpost') {
-        this.audio.playCollect();
+        this.audio.playMissionComplete();
         this.papi.triggerAction('collect', 0.8);
         this.world.spawnBurst(this.world.landmarks.signpost.position, 14);
-        this._showToast('🪧 Signpost: House → East · Bridge ← West · Waterfall & Ruins ↑ North!', 'good');
+        this._showDiscoveryFlash({ icon: '🪧', glow: '#f5b832', badge: '⭐ GÖREV TAMAMLANDI!', en: 'Wooden Signpost', tr: 'Ahşap Yol Tabelası', isMissionClear: true, duration: 1850 });
         this._advanceMission();
       } else if (m.landmark === 'door') {
         this.world.setDoorOpen(true);
@@ -844,7 +903,7 @@ class PapiTreasureGame {
         this.papi.clearCarriedItem();
         this.papi.triggerAction('openDoor', 0.85);
         this.world.spawnBurst(this.papi.position, 14);
-        this._showToast('⭐ Ahşap kapı açıldı! (+1 Keşif Yıldızı)', 'good');
+        this._showDiscoveryFlash({ icon: '🚪', glow: '#f5b832', badge: '⭐ GÖREV TAMAMLANDI!', en: 'Wooden Door', tr: 'Ahşap Kapı Açıldı!', isMissionClear: true, duration: 1850 });
         this._advanceMission();
       } else if (m.landmark === 'magic_gate') {
         this.world.setMagicGateOpen(true);
@@ -852,7 +911,7 @@ class PapiTreasureGame {
         this.papi.clearCarriedItem();
         this.papi.triggerAction('openDoor', 0.9);
         this.world.spawnBurst(this.world.landmarks.arch.position, 20);
-        this._showToast('✨ Sihirli Antik Geçit açıldı! (+1 Keşif Yıldızı)', 'good');
+        this._showDiscoveryFlash({ icon: '🏛️', glow: '#38e8ff', badge: '✨ GEÇİT AÇILDI!', en: 'Ancient Magic Gate', tr: 'Sihirli Antik Geçit Açıldı!', isMissionClear: true, duration: 1950 });
         this._advanceMission();
       } else if (m.landmark === 'table') {
         if (m.placePropOnTable && this.world.landmarks.table) {
@@ -863,25 +922,25 @@ class PapiTreasureGame {
           placedBook.userData = { baseY: tPos.y + 0.98, phase: 0, placedStatic: true };
           this.world.missionPropsGroup.add(placedBook);
         }
-        this.audio.playCollect();
+        this.audio.playMissionComplete();
         this.papi.clearCarriedItem();
         this.papi.triggerAction('collect', 0.8);
         this.world.spawnBurst(this.world.landmarks.table.position, 14);
-        this._showToast('⭐ Eşya masanın üzerine konuldu! (+1 Keşif Yıldızı)', 'good');
+        this._showDiscoveryFlash({ icon: '🪵', glow: '#ffd23b', badge: '⭐ GÖREV TAMAMLANDI!', en: 'On the Table', tr: 'Masanın Üzerine Konuldu!', isMissionClear: true, duration: 1850 });
         this._advanceMission();
       } else if (m.landmark === 'cottage') {
         this.world.setDoorOpen(true);
-        this.audio.playCollect();
+        this.audio.playMissionComplete();
         this.papi.clearCarriedItem();
         this.papi.triggerAction('openDoor', 0.8);
         this.world.spawnBurst(this.papi.position, 14);
-        this._showToast('⭐ Teslimat tamamlandı! (+1 Keşif Yıldızı)', 'good');
+        this._showDiscoveryFlash({ icon: '🏡', glow: '#2bd470', badge: '⭐ GÖREV TAMAMLANDI!', en: 'Cottage Delivery', tr: 'Kulübeye Teslim Edildi!', isMissionClear: true, duration: 1850 });
         this._advanceMission();
       } else if (m.landmark === 'rabbit') {
-        this.audio.playCollect();
+        this.audio.playMissionComplete();
         this.papi.triggerAction('collect', 0.8);
         this.world.spawnBurst(this.world.landmarks.rabbit.position, 14);
-        this._showToast('⭐ Beyaz tavşanı buldun! (White Rabbit) (+1 Yıldız)', 'good');
+        this._showDiscoveryFlash({ icon: '🐇', glow: '#ffffff', badge: '⭐ GÖREV TAMAMLANDI!', en: 'White Rabbit', tr: 'Beyaz Tavşan Bulundu!', isMissionClear: true, duration: 1850 });
         this._advanceMission();
       } else if (m.type === 'open_chest') {
         this.papi.triggerAction('openChest', 1.1);
@@ -993,14 +1052,29 @@ class PapiTreasureGame {
       const m = this._getCurrentMission();
       if (m) this.audio.speakEnglish(m.prompt);
     });
+    // Prevent mobile long-press text selection & copy/paste context menu everywhere
+    window.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('selectstart', (e) => e.preventDefault());
+
+    // Reliable mobile AudioContext unlock on ANY user gesture so BGM & SFX always play!
+    const ensureAudio = () => this.audio.unlock();
+    window.addEventListener('pointerdown', ensureAudio, { passive: true });
+    window.addEventListener('touchstart', ensureAudio, { passive: true });
+    window.addEventListener('keydown', ensureAudio, { passive: true });
+
     document.getElementById('btn-hint')?.addEventListener('click', () => {
+      this.audio.unlock();
       const m = this._getCurrentMission();
       if (!m) return;
       this.hintPulseUntil = Date.now() + 6500;
       this._showToast(`💡 ${m.hintTr}`, 'info');
-      this.audio.speakEnglish(m.prompt);
+      this.audio.speakTurkish(m.hintTr);
     });
     document.getElementById('story-intro-pill')?.addEventListener('click', (e) => {
+      e.currentTarget.hidden = true;
+    });
+    document.getElementById('discovery-flash')?.addEventListener('click', (e) => {
+      clearTimeout(this._flashTimer);
       e.currentTarget.hidden = true;
     });
     document.getElementById('btn-jump')?.addEventListener('pointerdown', (e) => {

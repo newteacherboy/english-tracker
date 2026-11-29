@@ -203,8 +203,12 @@ export class PapiController {
     const swimSurfaceY = this.world.WATER_LEVEL - 0.18;
     const floorY = Math.max(groundY, swimSurfaceY);
 
+    const wasGrounded = this.grounded;
     this.position.y += this.velocity.y * clampedDt;
     if (this.position.y <= floorY) {
+      if (!wasGrounded && this.velocity.y < -3.2) {
+        this.audio?.playLand?.();
+      }
       this.position.y = floorY;
       this.velocity.y = 0;
       this.grounded = true;
@@ -248,9 +252,11 @@ export class PapiController {
 
     if ((this.state === 'walk' || this.state === 'run') && this.grounded) {
       this.stepAccum += horizSpeed * clampedDt;
-      if (this.stepAccum > 1.95) {
+      if (this.stepAccum > 1.75) {
         this.stepAccum = 0;
-        this.audio?.playFootstep(groundY < 0.85 ? 'sand' : 'grass');
+        const onWood = (this.position.z > 21.5 && Math.abs(this.position.x - 2.0) < 2.6) ||
+          (this.position.x < -9.5 && this.position.x > -15.5 && Math.abs(this.position.z - 2.2) < 4.6);
+        this.audio?.playFootstep(onWood ? 'wood' : (groundY < 0.85 ? 'sand' : 'grass'));
       }
     } else if (this.state === 'swim' && horizSpeed > 0.6) {
       this.stepAccum += horizSpeed * clampedDt;
