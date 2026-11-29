@@ -42,6 +42,27 @@
   font-family: inherit;
   color: #1a243b;
 }
+dialog.pha-premium-dialog {
+  --pha-top: max(16px, env(safe-area-inset-top));
+  --pha-right: max(16px, env(safe-area-inset-right));
+  --pha-bottom: max(16px, env(safe-area-inset-bottom));
+  --pha-left: max(16px, env(safe-area-inset-left));
+  position: fixed;
+  inset: var(--pha-top) var(--pha-right) var(--pha-bottom) var(--pha-left);
+  margin: auto;
+  box-sizing: border-box;
+  width: min(420px, calc(100% - var(--pha-left) - var(--pha-right)));
+  max-width: none;
+  height: fit-content;
+  max-height: calc(100% - var(--pha-top) - var(--pha-bottom));
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+dialog.pha-premium-dialog::backdrop {
+  background: rgba(9, 22, 46, 0.60);
+}
 .pha-launch-hero {
   position: relative;
   height: 168px;
@@ -138,4 +159,28 @@
 .pha-launch-cta:active {
   transform: translateY(2px);
   box-shadow: 0 2px 0 #b86f00;
+}
+.pha-premium-dialog form {
+  margin: 14px 0 0;
+}
+.pha-premium-dialog .pha-launch-dismiss {
+  appearance: none;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid #ddd7ef;
+  border-radius: 999px;
+  background: #f5f2fc;
+  color: #44366e;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 750;
+  cursor: pointer;
+}
+.pha-premium-dialog .pha-launch-dismiss:active {
+  background: #ebe5f8;
+}
+.pha-premium-dialog .pha-launch-dismiss:focus-visible {
+  outline: 2px solid #6a51a5;
+  outline-offset: 2px;
 }

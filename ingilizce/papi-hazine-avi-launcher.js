@@ -160,12 +160,13 @@
 
   function showPremiumInvitation() {
     const modal = document.createElement('dialog');
-    modal.className = 'pha-launch-modal';
+    modal.className = 'pha-launch-modal pha-premium-dialog';
+    modal.setAttribute('aria-labelledby', 'pha-premium-title');
     modal.innerHTML = `<div class="pha-launch-hero"><img src="premium-assets/hazine-avi/cover.webp?v=2" alt=""></div>
       <div class="pha-launch-body"><span class="pha-launch-pill">PREMIUM PRO</span>
-      <h2>Papi’yle hazineye doğru!</h2><p>Altı adayı keşfet, İngilizce görevleri çöz ve gizli hazineleri bul.</p>
+      <h2 id="pha-premium-title">Papi’yle hazineye doğru!</h2><p>Altı adayı keşfet, İngilizce görevleri çöz ve gizli hazineleri bul.</p>
       <button type="button" class="pha-launch-cta">Premium Pro’yu İncele</button>
-      <form method="dialog"><button type="submit">Şimdi değil</button></form></div>`;
+      <form method="dialog"><button type="submit" class="pha-launch-dismiss">Şimdi değil</button></form></div>`;
     modal.querySelector('.pha-launch-cta').onclick = () => { modal.close(); closeForUpgrade(); };
     modal.addEventListener('close', () => modal.remove(), { once: true });
     document.body.append(modal);
