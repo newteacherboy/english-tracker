@@ -1284,6 +1284,7 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 }
 @media (prefers-reduced-motion: reduce) {
   .dm-duel-artwork .dm-duel-matchmaking-glow { animation: none; }
+}
 /* Live duel and race: the two illuminated actions lead the arena. */
 #dmDuelHome.dm-duel-page { --duel-ink: #0e1a3a; }
 #dmDuelHome.dm-duel-page .dm-duel-page-inner {
@@ -1318,13 +1319,25 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   letter-spacing: -.035em;
 }
 #dmDuelHome.dm-duel-page .dm-duel-hero-copy::after { display: none; }
+#dmDuelHome.dm-duel-page .dm-duel-arena {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
 #dmDuelHome.dm-duel-page .dm-duel-live-actions {
   display: grid;
-  margin-inline: -10px;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  margin-inline: 0;
 }
 #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art {
   display: block;
-  width: 100%;
+  width: min(100%, 340px);
+  min-width: 0;
+  max-width: 100%;
   min-height: 44px;
   padding: 0;
   margin: 0;
@@ -1340,7 +1353,12 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 #dmDuelHome.dm-duel-page .dm-duel-quick-art img {
   display: block;
   width: 100%;
+  min-width: 0;
+  max-width: 100%;
   height: auto;
+  max-height: 96px;
+  object-fit: contain;
+  margin-inline: auto;
   color: var(--duel-ink);
   font: 850 19px/1.25 Nunito, system-ui, sans-serif;
 }
