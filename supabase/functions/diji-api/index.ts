@@ -211,10 +211,11 @@ async function bugunOgrendiMi(sid: string): Promise<boolean> {
 // ---------------------------------------------------------------------
 // Deneme sınırı (kaba kuvvet koruması): audit_logs üzerinden sayılır
 // ---------------------------------------------------------------------
-async function denemeSay(operation: string, target: string, dakika: number) {
-  const { count } = await supabase.from("audit_logs").select("id", { count: "exact", head: true })
+async function denemeSay(operation: string, target: string, dakika: number, forLogin = false) {
+  const { count, error } = await supabase.from("audit_logs").select("id", { count: "exact", head: true })
     .eq("operation", operation).eq("target", target)
     .gte("created_at", new Date(Date.now() - dakika * 60000).toISOString());
+  if (forLogin && error) throw new LoginDatabaseError();
   return count || 0;
 }
 /* [v5.0] Takma ad kuralı: herkese görünen kullanıcı adı gerçek ad olmasın */
@@ -254,6 +255,17 @@ async function registrationQuota(req: Request, username: string, email: string, 
 }
 
 
+class LoginDatabaseError extends Error {
+  constructor() {
+    super("Giriş hizmetine şu anda ulaşılamıyor. Biraz sonra tekrar dene.");
+  }
+}
+
+function loginData<T>(result: { data: T; error: unknown }): T {
+  if (result.error) throw new LoginDatabaseError();
+  return result.data;
+}
+
 async function auth(req: Request, body: any, q: URLSearchParams) {
   const token = body?.t || q.get("t") || req.headers.get("x-diji-token") || "";
   if (!token) return null;
@@ -261,10 +273,13 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
   /* [Kota 27 Eki 2026] Oturum, öğrenci ve öğretmen satırı tek sorguda gelir (eskiden her istekte 2-3 ayrı sorgu).
      Gömülü okuma başarısız olursa eski tek tablo sorgusuna dönülür; kontroller aynen sürer. */
   const OTURUM_ALAN = "id,role,student_id,teacher_id,expires_at,last_seen_at,teacher_portal_access_id,teacher_portal_version";
-  let { data: ham, error: oturumHata } = await supabase.from("portal_sessions")
+  let session = await supabase.from("portal_sessions")
     .select(OTURUM_ALAN + ",ogr:students!portal_sessions_student_id_fkey(id,status,role,frozen_at,profile,username,email,phone,teacher_id),ogrt:teachers!portal_sessions_teacher_id_fkey(username,full_name,email,is_admin,active,frozen_at)")
     .eq("token_hash", th).maybeSingle();
-  if (oturumHata) ({ data: ham } = await supabase.from("portal_sessions").select(OTURUM_ALAN).eq("token_hash", th).maybeSingle());
+  if (session.error && ['PGRST200', 'PGRST201'].includes(session.error.code)) {
+    session = await supabase.from("portal_sessions").select(OTURUM_ALAN).eq("token_hash", th).maybeSingle();
+  }
+  const ham = loginData(session);
   if (!ham) return null;
   const ogrGeldi = Object.prototype.hasOwnProperty.call(ham, "ogr"), ogrtGeldi = Object.prototype.hasOwnProperty.call(ham, "ogrt");
   const { ogr: onOgr, ogrt: onOgrt, ...data } = ham as any;
@@ -274,16 +289,20 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
   }
   if(data.teacher_portal_access_id){
     const grant=await supabase.from('teacher_portal_access').select('id,teacher_id,state,version,student_id,branch_status').eq('id',data.teacher_portal_access_id).maybeSingle();
-    if(grant.error||grant.data?.state!=='approved'||grant.data.version!==data.teacher_portal_version||(grant.data.student_id&&grant.data.branch_status!=='english'&&!isDemoTeacherGrant(grant.data)))return null;
+    loginData(grant);
+    if(grant.data?.state!=='approved'||grant.data.version!==data.teacher_portal_version||(grant.data.student_id&&grant.data.branch_status!=='english'&&!isDemoTeacherGrant(grant.data)))return null;
     const teacher=await supabase.from('teachers').select('active,frozen_at,username,is_admin').eq('id',grant.data.teacher_id).maybeSingle();
+    loginData(teacher);
     if(!teacher.data?.active||teacher.data.frozen_at)return null;
     if(grant.data.student_id){
       const own=await supabase.from('students').select('email_verified_at,status,frozen_at').eq('id',grant.data.student_id).maybeSingle();
+      loginData(own);
       if((!own.data?.email_verified_at&&!isDemoTeacherGrant(grant.data))||own.data?.status!=='approved'||own.data.frozen_at)return null;
     }else if(teacher.data.username!=='teacher'||teacher.data.is_admin!==true)return null;
     if(data.role==='teacher'&&data.teacher_id!==grant.data.teacher_id)return null;
     if(data.role==='student'){
-      const pupil=ogrGeldi?{data:onOgr}:await supabase.from('students').select('teacher_id').eq('id',data.student_id).maybeSingle();
+      const pupil=ogrGeldi?{data:onOgr,error:null}:await supabase.from('students').select('teacher_id').eq('id',data.student_id).maybeSingle();
+      loginData(pupil);
       if(pupil.data?.teacher_id!==grant.data.teacher_id&&!(teacher.data.username==='teacher'&&teacher.data.is_admin===true))return null;
     }
   }
@@ -296,13 +315,14 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
     if (!data.student_id) return null;
     const {data:student,error:studentError}=ogrGeldi?{data:onOgr,error:null}:await supabase.from("students")
       .select("id,status,role,frozen_at,profile,username,email,phone,teacher_id").eq("id",data.student_id).maybeSingle();
-    if(studentError||!student||student.frozen_at||student.status!=="approved"||student.role!=="student"||isClassroomGuest(student)&&!data.teacher_portal_access_id){
-      if(!studentError)await supabase.from("portal_sessions").delete().eq("id",data.id);
+    if (studentError) throw new LoginDatabaseError();
+    if(!student||student.frozen_at||student.status!=="approved"||student.role!=="student"||isClassroomGuest(student)&&!data.teacher_portal_access_id){
+      await supabase.from("portal_sessions").delete().eq("id",data.id);
       return null;
     }
   }
   if (data.role === "teacher" && data.teacher_id) {
-    const { data: t } = ogrtGeldi ? { data: onOgrt } : await supabase.from("teachers").select("username,full_name,email,is_admin,active,frozen_at").eq("id", data.teacher_id).maybeSingle();
+    const t = ogrtGeldi ? onOgrt : loginData(await supabase.from("teachers").select("username,full_name,email,is_admin,active,frozen_at").eq("id", data.teacher_id).maybeSingle());
     if (!t || t.frozen_at || t.active === false) return null;
     if(t.username!=="teacher"&&!data.teacher_portal_access_id)return null;
     return { ...data, token, yonetici: !!t.is_admin, ogretmenAdi: t.full_name || t.username, ogretmenKullanici: t.username };
@@ -341,7 +361,7 @@ async function issueSession(role: "student" | "teacher", studentId?: string, tea
     token_hash: th, role, student_id: studentId || null, teacher_id: teacherId || null, ...portalContext,
     expires_at: new Date(Date.now() + ms).toISOString()
   });
-  if(error)throw error;
+  if(error)throw new LoginDatabaseError();
   if(role==="student" && studentId){contacts.invalidate(studentId);await contacts.state(studentId);}
   return token;
 }
@@ -359,10 +379,11 @@ async function requireTeacher(a: any) {
   if (!a || a.role !== "teacher") return json({ hata: "yetki", mesaj: "Öğretmen yetkisi gerekli." }, 403);
   return null;
 }
-async function studentByName(name: string) {
+async function studentByName(name: string, forLogin = false) {
   const n = String(name || "").trim();
   if (!n) return null;
-  const { data } = await supabase.from("students").select("*").ilike("username", likeKacir(n)).limit(2);
+  const result = await supabase.from("students").select("*").ilike("username", likeKacir(n)).limit(2);
+  const data = forLogin ? loginData(result) : result.data;
   return (data && data.length === 1) ? data[0] : null;
 }
 // [YAMA 4] İşlemin hedef öğrencisi: öğrenci oturumunda HER ZAMAN kendisi,
@@ -1565,7 +1586,7 @@ async function handle(req: Request, proxy: any = null) {
   const releaseResult=await release.handle(op,body,q,a);if(releaseResult)return releaseResult;
   const releaseDeny=await release.guard(op,body,q,a);if(releaseDeny)return releaseDeny;
   /* [v4.0] Bu istekte öğrenci aramaları öğretmenin kapsamıyla sınırlı (yönetici herkesi görür) */
-  const studentByName = async (n: string) => { const s = await studentByNameGenel(n); const demoOwner=s?.id===DEMO_ID&&(op==='giris'||a?.student_id===DEMO_ID);return (publicParticipant(s)||demoOwner)&&(!isClassroomGuest(s)||a?.teacher_portal_access_id&&a?.student_id===s?.id)&&kapsamda(a,s)?s:null; };
+  const studentByName = async (n: string) => { const s = await studentByNameGenel(n, op === "giris"); const demoOwner=s?.id===DEMO_ID&&(op==='giris'||a?.student_id===DEMO_ID);return (publicParticipant(s)||demoOwner)&&(!isClassroomGuest(s)||a?.teacher_portal_access_id&&a?.student_id===s?.id)&&kapsamda(a,s)?s:null; };
   const ogrFiltre = (sorgu: any) => yoneticiOlmayan(a) ? sorgu.eq("teacher_id", a.teacher_id) : sorgu;
   if (!op) return rootData(a,String(val(body,q,"profileDelta"))==="1",String(val(body,q,"version")));
 
@@ -1639,7 +1660,7 @@ async function handle(req: Request, proxy: any = null) {
     /* Telefon ve e-posta şifre sıfırlamada kullanılıyor; değiştirmek için şifre şart */
     if ((telDegisti && Boolean(String(s.phone || "").trim())) || (mailDegisti && Boolean(String(s.email || "").trim()))) {
       const hedef = encName(s.username);
-      if (await denemeSay("giris_hata", hedef, 15) >= 5) return json({ ok: false, mesaj: "Çok fazla hatalı şifre denemesi. 15 dakika sonra tekrar dene." }, 429);
+      if (await denemeSay("giris_hata", hedef, 15, true) >= 5) return json({ ok: false, mesaj: "Çok fazla hatalı şifre denemesi. 15 dakika sonra tekrar dene." }, 429);
       if (!(await verifyPassword(String(body.mevcutSifre || ""), s.password_hash))) {
         await denemeYaz("giris_hata", hedef);
         return json({ ok: false, sifreGerekli: true, mesaj: googleBagli
@@ -2188,19 +2209,20 @@ async function handle(req: Request, proxy: any = null) {
     // [YAMA 8] 15 dakikada 5 hatalı denemeden sonra kilit.
     // [v5.0] Aynı ağdan 15 dakikada 200 hatalı deneme sınırı (okullar tek IP paylaştığı için yüksek tutuldu)
     if (await denemeSay("giris_hata", hedef, 15) >= 5) return json({ ok: false, mesaj: "Çok fazla hatalı deneme. 15 dakika sonra tekrar dene." });
-    if (ipBilinir && await denemeSay("giris_hata_ip", ip, 15) >= 200) return json({ ok: false, mesaj: "Bu bağlantıdan çok fazla hatalı deneme yapıldı. 15 dakika sonra tekrar dene." });
+    if (ipBilinir && await denemeSay("giris_hata_ip", ip, 15, true) >= 200) return json({ ok: false, mesaj: "Bu bağlantıdan çok fazla hatalı deneme yapıldı. 15 dakika sonra tekrar dene." });
     const hataYaz = async () => { await denemeYaz("giris_hata", hedef); if (ipBilinir) await denemeYaz("giris_hata_ip", ip); };
     // Hesap silindikten sonra giriş isteğiyle yeniden oluşturulmaz.
     /* [v4.0] Kullanıcı adı bir öğretmene aitse öğretmen oturumu (yönetici "teacher" dahil) */
-    const { data: ogrt } = await supabase.from("teachers").select("*").ilike("username", likeKacir(username)).limit(2);
+    const ogrt = loginData(await supabase.from("teachers").select("*").ilike("username", likeKacir(username)).limit(2));
     if (ogrt && ogrt.length === 1) {
       const t = ogrt[0];
       if(t.username!=="teacher"){
         const grant=await supabase.from('teacher_portal_access').select('student_id').eq('teacher_id',t.id).maybeSingle();
-        let learner=grant.data?(await supabase.from('students').select('*').eq('id',grant.data.student_id).maybeSingle()).data:null;
+        const linkedAccount = loginData(grant);
+        let learner = linkedAccount ? loginData(await supabase.from('students').select('*').eq('id',linkedAccount.student_id).maybeSingle()) : null;
         if(!learner){
           if(!await verifyPassword(password,t.password_hash)){await hataYaz();return json({ok:false,mesaj:'Hatalı kullanıcı adı veya şifre.'},401);}
-          if(await studentByNameGenel(t.username))return json({ok:false,mesaj:'Kişisel hesap eşleştirmesi için destek gerekiyor.'},409);
+          if(await studentByNameGenel(t.username, true))return json({ok:false,mesaj:'Kişisel hesap eşleştirmesi için destek gerekiyor.'},409);
           const inserted=await supabase.from('students').insert({username:t.username,password_hash:t.password_hash,full_name:t.full_name,email:t.email,phone:t.phone,school:t.school,status:'approved',email_verification_required:true}).select('*').single();
           if(inserted.error)throw inserted.error;learner=inserted.data;await teacherPortal.apply(learner.id,t.id);await onboarding.welcome(learner);
         }
@@ -3157,7 +3179,14 @@ Deno.serve(async (req) => {
     }
     return res;
   }
-  catch (e) { if(e instanceof PasswordPolicyError)return json({ok:false,status:"error",mesaj:e.message,message:e.message},e.status);console.error(e); return json({ status: "error", ok: false, mesaj: "Sunucu hatası, tekrar dene.", message: "Sunucu hatası" }, 500); }
+  catch (e) {
+    if (e instanceof LoginDatabaseError) {
+      return json({ok:false,status:"error",hata:"giris_hizmeti",mesaj:e.message,message:e.message},503);
+    }
+    if (e instanceof PasswordPolicyError) return json({ok:false,status:"error",mesaj:e.message,message:e.message},e.status);
+    console.error(e);
+    return json({ status: "error", ok: false, mesaj: "Sunucu hatası, tekrar dene.", message: "Sunucu hatası" }, 500);
+}
 });
 
 // ---- papi-cards-api.ts (tek dosya deploy için içe alındı)
