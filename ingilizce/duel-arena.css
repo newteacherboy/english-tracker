@@ -1249,7 +1249,7 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   box-sizing: border-box;
   padding: 0 6px;
   border-radius: 14px;
-  background: #2b103cf5;
+  background: #2b103c;
   color: #ffe1a0;
   font: 850 6.1cqw / 1.08 system-ui, sans-serif;
   white-space: normal;
@@ -1267,7 +1267,7 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   gap: 6px;
   border: 1px solid #f4c06799;
   border-radius: 12px;
-  background: #2a103cf7;
+  background: #2a103c;
   box-shadow: 0 3px 14px #120a26a3;
   animation: none;
 }
