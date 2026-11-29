@@ -50,7 +50,7 @@
     if(e.data.type==='team-selected'||!teams.savedTeam(account))teams.rememberTeam(account,teams.byId.get(e.data.teamId));
    }
    else if(e.data.type==='reward-state'&&e.data.yo&&typeof e.data.yo==='object'){window.dmApplyRewardState?.(e.data.yo,account);}
-   else if(e.data.type==='close'&&!g.busy){const xp=Number(e.data.xp)||0;closeGoal3d();window.dmNoticeSurface?.gameReward({game:'Kelime Golü',xp});}
+   else if(e.data.type==='close'&&!g.busy){const xp=Number(e.data.xp)||0;closeGoal3d();window.dmNoticeSurface?.gameReward?.({game:'Kelime Golü',xp});}
    else if(e.data.type==='ad')ad();
    else if(e.data.type==='plans'&&!g.busy){closeGoal3d();if(window.DMSatis?.planlar)window.DMSatis.planlar('premium-oyunlar','premium_pro');else window.yoToast?.('Üyelik bilgilerini Mağaza bölümünden inceleyebilirsin.');}
   };
