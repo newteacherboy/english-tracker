@@ -188,10 +188,15 @@ function avatarSVG(s, stil, px, cins) {
     if (a && a === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '')) return (yoVar() && yo.karakter && yo.karakter.cins) ? yo.karakter : null;
     return kaHarita[a] || null;
   }
-  window.karakterSvg = function (isim, px) {
-    let k = kaKarakter(isim);
-    if (!k || !k.cins || !k.s || !VARSAYILAN[k.cins]) return '';
-    try { return avatarSVG(Object.assign({}, VARSAYILAN[k.cins], k.s), KA_STIL, px, k.cins); } catch (e) { return ''; }
+  window.karakterSvg = function (isim, px, profile) {
+    const k = profile ? profile.karakter : kaKarakter(isim);
+    if (!k || !['k', 'e'].includes(k.cins) || !k.s) return '';
+    const settings = { ...VARSAYILAN[k.cins] };
+    for (const key of Object.keys(settings)) {
+      const value = k.s[key];
+      if (typeof value === 'string' && /^[a-z0-9#-]{1,40}$/i.test(value)) settings[key] = value;
+    }
+    try { return avatarSVG(settings, KA_STIL, px, k.cins); } catch (e) { return ''; }
   };
 
   /* ---- Portaldaki avatarlar ---- */

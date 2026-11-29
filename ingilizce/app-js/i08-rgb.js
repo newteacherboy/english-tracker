@@ -283,11 +283,11 @@ function odulUret(k, o) {
   /* ================= PROFİL KARAKTERİ ================= */
   let profilHarita = {};
   let orgKsvg = window.karakterSvg;
-  window.karakterSvg = function (isim, px) {
-    let ad = kucuk(isim), secim = ad === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '') ? (yoVar() ? yo.profilKrk : '') : profilHarita[ad];
+  window.karakterSvg = function (isim, px, profile) {
+    let ad = kucuk(isim), secim = profile ? profile.profilKrk : ad === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '') ? (yoVar() ? yo.profilKrk : '') : profilHarita[ad];
     let k = secim && KRK.find(x => x.ad === secim);
     if (k) return krkSVG(k, px).replace('<svg ', `<svg style="background:radial-gradient(circle at 50% 35%,#fff,${OYUNLAR[k.oyun][2]})" `);
-    return typeof orgKsvg === 'function' ? orgKsvg(isim, px) : '';
+    return typeof orgKsvg === 'function' ? orgKsvg(isim, px, profile) : '';
   };
   let orgHar = window.maTumVeriHaritasi;
   if (typeof orgHar === 'function') window.maTumVeriHaritasi = async function () {
