@@ -3,11 +3,11 @@ const CORE=require('../ingilizce/learning-core.js'),SCHOOL=require('../ingilizce
 const words=[{en:'book',tr:'kitap'},{en:'good morning',tr:'günaydın'},{en:'classroom',tr:'derslik'},{en:'Friday',tr:'Cuma'}],tasks=SCHOOL.build(words,words,220151),source=fs.readFileSync('ingilizce/thematic-learning.js','utf8');
 const settle=async()=>{for(let i=0;i<6;i++)await new Promise(r=>setTimeout(r,2));};
 function random(){let n=271828;return ()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296;};}
-async function fixture(slot,rng=random(),recovery=false,deck=tasks){
+async function fixture(slot,rng=random(),recovery=false,deck=tasks,stopWords=words){
  const dom=new JSDOM('<button>Parkur</button>',{url:'https://route.test/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,calls=[];let cursor=slot,version=0;
  w.requestAnimationFrame=()=>1;w.cancelAnimationFrame=()=>{};w.matchMedia=()=>({matches:false});w.aktifOgrenciAdi='Ada';w.localStorage.setItem('ing_token','fixture');w.DMLearningCore={...CORE,presentation:()=>CORE.presentation(rng)};w.apiURL='/api';w.speechSynthesis={cancel(){},speak(){}};const timeout=w.setTimeout.bind(w);w.setTimeout=(fn,ms,...args)=>timeout(fn,ms===650?0:ms,...args);
  const view=extra=>({ok:true,cursor,version,deckVersion:9,finished:cursor>=12,wallet:{energy:25,energyMax:25,gold:0,combo:0},...(recovery?{needsRecovery:true,recovery:{step:0,prompt:'kitap',options:['book','classroom','Friday']}}:{}),...extra});
- const bridge={chapter:{id:220151,number:220151,routeNumber:1,cefr:'2. Sınıf',theme:'1. Ünite',cards:words,examples:[],schoolTasks:deck},session:view(),entryMeta:{title:'Okul Yolum'},async request(action,payload){if(action==='advance'){calls.push(payload.answer);const g=SCHOOL.grade(deck[cursor],payload.answer);assert(g.valid);if(g.correct){cursor++;version++;}return view({accepted:g.correct,correct:g.correct});}return view();},finish(){}};
+ const bridge={chapter:{id:220151,number:220151,routeNumber:1,cefr:'2. Sınıf',theme:'1. Ünite',cards:stopWords,examples:[],schoolTasks:deck},session:view(),entryMeta:{title:'Okul Yolum'},async request(action,payload){if(action==='advance'){calls.push(payload.answer);const g=SCHOOL.grade(deck[cursor],payload.answer);assert(g.valid);if(g.correct){cursor++;version++;}return view({accepted:g.correct,correct:g.correct});}return view();},finish(){}};
  w.eval(source);await w.dmThematicLearning.openSchool(bridge);w.document.querySelector('.ml-entry-start').click();await settle();return {w,calls,close:()=>w.close()};
 }
 test('real choice buttons vary across attempts and still submit canonical answer values',async()=>{const rng=random(),orders=new Set();for(let i=0;i<12;i++){const f=await fixture(2,rng);try{const buttons=[...f.w.document.querySelectorAll('[data-answer]')];assert.equal(buttons.length,tasks[2].options.length);orders.add(buttons.map(b=>b.textContent).join('|'));f.w.document.querySelector('[data-answer="'+tasks[2].options.indexOf(tasks[2].answer)+'"]').click();f.w.document.querySelector('.ml-actions button').click();await settle();assert.equal(f.calls[0],tasks[2].answer);}finally{f.close();}}assert(orders.size>=3);});
@@ -47,4 +47,31 @@ test("Papi's mistake uses one illustrated clue, both vote types and canonical sc
   }
   assert.equal(d.querySelector('.ml-review-count')?.textContent?.includes('4'),undefined);assert.equal(f.calls[0].length,1);assert.equal(f.calls.length,1);assert(SCHOOL.grade(task,f.calls[0]).correct);
  }finally{f.close();}
+});
+
+test("Papi's mistake draws its clue and corrections from each stop's vocabulary",async()=>{
+ const otherWords=[{en:'pencil',tr:'kalem'},{en:'door',tr:'kapı'}];
+ const guesses=[];
+ for(const stopWords of [words.slice(0,2),otherWords]){
+  const related=[{en:'water',tr:'su'},...stopWords];
+  const deck=SCHOOL.build(stopWords,related,220151,true),slot=deck.findIndex(t=>t.visualMatch);
+  deck[slot].pairs=related;
+  const f=await fixture(slot,()=>0,false,deck,stopWords);
+  try{
+   const d=f.w.document;
+   const clue=stopWords.find(w=>w.tr===d.querySelector('[data-papi-picture]').getAttribute('aria-label'));
+   assert(clue);
+   const guess=d.querySelector('[data-papi-guess]').textContent;
+   assert(stopWords.some(w=>w.en===guess));
+   assert.notEqual(guess,clue.en);
+   guesses.push(guess);
+   d.querySelector('[data-papi-vote="false"]').click();
+   const options=[...d.querySelectorAll('[data-papi-correct]')];
+   assert.deepEqual(options.map(button=>button.textContent).sort(),stopWords.map(w=>w.en).sort());
+   options.find(button=>button.textContent===clue.en).click();
+   d.querySelector('.ml-actions button').click();await settle();
+   assert(SCHOOL.grade(deck[slot],f.calls[0]).correct);
+  }finally{f.close();}
+ }
+ assert.notEqual(guesses[0],guesses[1]);
 });

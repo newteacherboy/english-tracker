@@ -6,7 +6,7 @@ const token=()=>who().toLowerCase()==='teacher'?(sessionStorage.getItem('ing_ogr
 const identity=()=>who()+'|'+token();
 let data=null,loading=null,progress=[],inherited=0,access=null,selectedStart=null,owner='',statusPromise=null,loadedAt=0,modal=null,session=null,chapter=null,epoch=0,busy=false,accepted=false,voice=true,origin=null;
 const core=window.DMLearningCore;
-let answerOrder=core.presentation(),visualDeck=false;
+let answerOrder=core.presentation(),visualDeck=false,lastPapiQuestion=null;
 const optionOrder=(key,values)=>answerOrder(chapter.id+'|'+session.cursor+'|'+key,values);
 const v8Enabled=()=>window.DM_THEMATIC_V8_ENABLED!==false;
 let teachingHeard=new Set(),teachingSpeech=0,flightShown=false;
@@ -453,31 +453,36 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   return;
  }
 
- // Papi's mistake: one illustrated clue at a time, preserving the graded match slot.
+ // Papi's mistake uses one clue from the graded match slot.
  if(task.kind==='match'&&task.visualMatch===true&&task.pairs?.length){
   modal.dataset.taskKind='choice';modal.dataset.schoolShort='false';
   area.querySelector('.ml-eyebrow').textContent="Papi'nin Hatası";
-  const pairs=task.pairs,ticket=epoch,cursor=session.cursor,matched=[];
+  const pairs=task.pairs,ticket=epoch,cursor=session.cursor;
   const current=()=>ticket===epoch&&!!modal&&identity()===owner&&session.cursor===cursor&&area.isConnected&&!busy&&!accepted;
-  const order=optionOrder('papi-error-clues',pairs).slice(0,1);
-  const firstTrue=optionOrder('papi-error-first',[true,false])[0]===0;
-  const bank=[...pairs,...(chapter.cards||[]),...(chapter.examples||[]),...(chapter.reference||[])];
-  const fallback=[{en:'apple',tr:'elma'},{en:'book',tr:'kitap'},{en:'water',tr:'su'},{en:'school',tr:'okul'},{en:'friend',tr:'arkadaş'},{en:'bird',tr:'kuş'}];
+  const words=[...(chapter.cards||[]),...(chapter.examples||[])].filter(w=>w?.en&&w?.tr);
+  const inStop=pair=>words.some(w=>core.norm(w.en)===core.norm(pair.en)&&core.norm(w.tr)===core.norm(pair.tr));
+  const localPairs=pairs.filter(inStop),clues=localPairs.length?localPairs:pairs;
+  const target=clues[optionOrder('papi-error-clue',clues)[0]];
+  const seen=new Set([core.norm(target.en)]);
+  const distractors=words.filter(w=>{
+   const en=core.norm(w.en);
+   if(core.norm(w.tr)===core.norm(target.tr)||seen.has(en))return false;
+   seen.add(en);return true;
+  }).map(w=>w.en);
+  const alternatives=optionOrder('papi-error-distractors',distractors).map(i=>distractors[i]);
+  const repeatedScreen=lastPapiQuestion?.attempt===answerOrder&&lastPapiQuestion.chapter===chapter.id&&lastPapiQuestion.cursor===cursor;
+  const previousGuess=repeatedScreen?lastPapiQuestion.previousGuess:lastPapiQuestion?.owner===owner?lastPapiQuestion.guess:null;
+  const wrongGuess=alternatives.find(en=>core.norm(en)!==previousGuess)||alternatives[0];
+  const correctGuessIsFresh=localPairs.length>0&&core.norm(target.en)!==previousGuess;
+  const truth=!wrongGuess||(correctGuessIsFresh&&(core.norm(wrongGuess)===previousGuess||optionOrder('papi-error-vote',[true,false])[0]===0));
+  const guess=truth?target.en:wrongGuess;
+  lastPapiQuestion={attempt:answerOrder,chapter:chapter.id,cursor,owner,guess:core.norm(guess),previousGuess};
   const stage=document.createElement('section');stage.className='ml-papi-error';area.append(stage);
-  let index=0;
   function draw(){
    if(!current())return;
-   const target=pairs[order[index]],seen=new Set([core.norm(target.en)]);
-   const distractors=[...bank,...fallback].filter(w=>{
-    if(!w?.en||!w?.tr||core.norm(w.tr)===core.norm(target.tr)||seen.has(core.norm(w.en)))return false;
-    seen.add(core.norm(w.en));return true;
-   }).map(w=>w.en);
-   const alternatives=optionOrder('papi-error-distractors:'+index,distractors).map(i=>distractors[i]);
-   const truth=alternatives.length===0||(index%2===0?firstTrue:!firstTrue);
-   const guess=truth?target.en:alternatives[0];
    stage.innerHTML=
     '<div class="ml-papi-error-picture" data-papi-picture role="img" aria-label="'+esc(target.tr)+'"></div>'+
-    arenaHero('<p class="ml-papi-error-intro">Papi diyor ki…</p><h2 lang="en" data-papi-guess>'+esc(guess)+'</h2>','ml-papi-error-hero',index)+
+    arenaHero('<p class="ml-papi-error-intro">Papi diyor ki…</p><h2 lang="en" data-papi-guess>'+esc(guess)+'</h2>','ml-papi-error-hero')+
     '<div class="ml-choices ml-papi-error-vote"><button type="button" data-papi-vote="true">✓ Doğru söylüyor!</button><button type="button" data-papi-vote="false">✕ Papi yanılıyor!</button></div>'+
     '<p class="ml-review-note" role="status" aria-live="polite"></p>';
    bindMascotFallback(stage);
@@ -502,10 +507,10 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
    const next=actions.querySelector('button');let phase='vote';
    const miss=(b,message)=>{b.disabled=true;b.classList.add('is-wrong');breakCombo();window.dmAnswerFeedback?.(false);note.textContent=message;};
    const solved=()=>{
-    if(phase==='solved')return;phase='solved';matched.push({en:target.en,tr:target.tr});
+    if(phase==='solved')return;phase='solved';
     window.dmAnswerFeedback?.(true);note.textContent='✓ Harika! Papi öğrendi.';
-    next.disabled=false;next.textContent=index+1===order.length?'Kontrol et →':'Sonraki ipucu →';
-    next.onclick=()=>{if(!current()||phase!=='solved'||next.disabled)return;next.disabled=true;if(index+1===order.length){void submit(matched);return;}index++;draw();};
+    next.disabled=false;next.textContent='Kontrol et →';
+    next.onclick=()=>{if(!current()||phase!=='solved'||next.disabled)return;next.disabled=true;void submit([{en:target.en,tr:target.tr}]);};
     scheduleLessonFit();
    };
    votes.forEach(b=>b.onclick=()=>{
@@ -517,7 +522,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
     note.textContent='Papi yanıldı! Doğru İngilizce karşılığı seç.';
     const values=[target.en,...alternatives.slice(0,3)],choices=stage.querySelector('.ml-papi-error-vote');
     choices.classList.add('ml-papi-error-corrections');
-    choices.innerHTML=optionOrder('papi-error-correct:'+index,values).map(i=>'<button type="button" data-papi-correct="'+i+'" lang="en">'+esc(values[i])+'</button>').join('');
+    choices.innerHTML=optionOrder('papi-error-correct',values).map(i=>'<button type="button" data-papi-correct="'+i+'" lang="en">'+esc(values[i])+'</button>').join('');
     const buttons=[...choices.querySelectorAll('button')];
     buttons.forEach(x=>x.onclick=()=>{
      if(!current()||phase!=='correct'||x.disabled)return;
