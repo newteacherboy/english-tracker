@@ -4,7 +4,7 @@ const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.
 (async()=>{
 const browser=await chromium.launch({executablePath:process.env.DIJI_CHROMIUM,args:['--no-sandbox']}),page=await browser.newPage(),root=path.resolve('ingilizce'),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
-await page.route('https://wallet.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname.slice(1));return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({path:f}):r.fulfill({body:''});});
+await page.route('https://wallet.test/**',r=>{const f=path.join(root,new URL(r.request().url()).pathname.slice(1));return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({path:f, ...(f.endsWith('.js')?{contentType:'application/javascript; charset=utf-8'}:{})}):r.fulfill({body:''});});
 await page.goto('https://wallet.test/');
 const source=fs.readFileSync(root+'/index.html','utf8'),styles=[...source.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(x=>x[1]).join('\n');
 const files=['portal-world-extracted.css','oyna-v2.css','activity-ui.css','friends-ui.css','study-ui.css','storefront.css','profile-sections.css','member-polish.css','day-night-theme.css','papi-wallet.css','papi-tuy.css','notification-center.css'];
