@@ -904,3 +904,8 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
 html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified.gg-selected-cards:not(.gg-teacher-list) .gg-overview>:is(.papi-farm-launch,.gg-list-empty){grid-column:1/-1!important}
 html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified .gg-approved-card .gg-row-copy strong{overflow-wrap:anywhere!important;white-space:normal!important}
 }
+
+.gg-featured-surf .farm-launch-shade{background:linear-gradient(90deg,#053649f5,#053649a8 52%,#05364918)}
+.gg-featured-goal .farm-launch-shade{background:linear-gradient(90deg,#112b25f7,#112b25b0 52%,#112b251a)}
+.gg-featured-game .farm-launch-copy{gap:9px}
+.gg-featured-game:focus-visible{outline:3px solid #3459da;outline-offset:3px}

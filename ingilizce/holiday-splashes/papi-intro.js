@@ -78,6 +78,12 @@ html.dm-papi-intro:not(.dm-papi-booted) #dmBootSplash{z-index:2147483646!importa
 @keyframes piTag{0%{transform:scale(0);opacity:0}100%{transform:scale(1);opacity:1}}
 .pi-static *{animation-delay:-3.4s!important}
 .pi-static .pi-svg .p-crest,.pi-static .pi-svg .p-body{animation:none!important}
+.pi-quick:not(.pi-playing) .pi-papi{animation:piQuick .52s cubic-bezier(.2,.7,.3,1) both;animation-delay:0s!important}
+@keyframes piQuick{
+  from{transform:translateY(14px) rotate(-7deg) scale(.93)}
+  55%{transform:translateY(-9px) rotate(3deg) scale(1.04)}
+  to{transform:none}
+}
 .pi-word i{font-style:normal;display:inline-block;opacity:0;animation:piLtr .55s cubic-bezier(.34,1.56,.64,1) both}
 @keyframes piPop{0%{transform:scale(0) rotate(-25deg)}14%{transform:scale(1.14,1.08) rotate(6deg)}20%{transform:scale(.96) rotate(-2deg)}25%{transform:scale(1) rotate(0)}64%{transform:translateY(0)}70%{transform:translateY(-34px) scale(.96,1.05)}76%{transform:translateY(0) scale(1.06,.94)}81%{transform:translateY(-14px)}86%,100%{transform:translateY(0) scale(1)}}
 @keyframes piShadow{0%{transform:scale(0);opacity:0}14%,64%{transform:scale(1);opacity:.25}70%{transform:scale(.7)}76%{transform:scale(1.05)}81%{transform:scale(.85)}86%,100%{transform:scale(1);opacity:.25}}
@@ -189,6 +195,7 @@ html.dm-papi-intro:not(.dm-papi-booted) #dmBootSplash{z-index:2147483646!importa
   el.insertAdjacentHTML('beforeend',MARKUP);
   if(STATIC_IDS.includes(el.id)||!fullOpen)el.querySelector('.pi-wrap').classList.add('pi-static');
   if(STATIC_IDS.includes(el.id))return;
+  if(!fullOpen)el.querySelector('.pi-wrap').classList.add('pi-quick');
   mountWaitGame(el);
   if(!startedAt){startedAt=performance.now();if(fullOpen)trySound();}
  }

@@ -537,7 +537,7 @@
           dialog?.close();
           window.dmOpenGamesHome?.();
           window.dmGamesUI?.enter?.();
-          window.yoToast?.('Takım katkısı aktif! Buradan oynadığın Premium oyunlar takımına +10 puan kazandırır.');
+          window.yoToast?.('Kelime Golü’nü en az %60 doğrulukla bitirdiğinde takıma +10 puan kazandırırsın.');
           return;
         }
         case 'game': dialog?.close(); return await games[id]?.[1]();

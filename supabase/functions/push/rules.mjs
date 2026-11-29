@@ -6,11 +6,13 @@ export function validToken(t) {
   return typeof t === 'string' && t.length >= 20 && t.length <= 4096 && /^[A-Za-z0-9_:\-.]+$/.test(t);
 }
 // FCM HTTP v1 mesajı. Uygulama içi yönlendirme için yalnız izinli sekme adları.
-const TABS = ['parkur', 'oyunlar', 'magaza', 'derscalis', 'arkadaslar', 'profil'];
-export function fcmMessage(token, { title, body, tab }) {
+const TABS = ['duello', 'parkur', 'oyunlar', 'magaza', 'derscalis', 'arkadaslar', 'profil'];
+/** @param {string} token @param {{title: string, body: string, tab?: string, ttl?: number, duelId?: string}} options */
+export function fcmMessage(token, { title, body, tab, ttl, duelId }) {
   const data = { kaynak: 'dm' };
   if (TABS.includes(tab)) data.tab = tab;
-  return { message: { token, notification: { title, body }, data, android: { priority: 'normal', notification: { channel_id: 'genel', icon: 'ic_stat_dm', color: '#0F8B7D' } } } };
+  if (tab === 'duello' && duelId) data.duelId = duelId;
+  return { message: { token, notification: { title, body }, data, android: { priority: ttl ? 'high' : 'normal', ...(ttl ? { ttl: ttl + 's' } : {}), notification: { channel_id: 'genel', icon: 'ic_stat_dm', color: '#0F8B7D' } } } };
 }
 // Jeton artık geçersizse (uygulama silinmiş vb.) kayıttan çıkarılmalı.
 export function deadToken(status, json) {
@@ -20,9 +22,11 @@ export function deadToken(status, json) {
 
 // iPhone (APNs, doğrudan Apple). Jeton cihazın 64 haneli onaltılık APNs jetonudur.
 export const IOS_TOPIC = 'com.dijimedu.ingilizce';
-export function apnsMessage({ title, body, tab }) {
+/** @param {{title: string, body: string, tab?: string, duelId?: string}} options */
+export function apnsMessage({ title, body, tab, duelId }) {
   const m = { aps: { alert: { title, body }, sound: 'default' }, kaynak: 'dm' };
   if (TABS.includes(tab)) m.tab = tab;
+  if (tab === 'duello' && duelId) m.duelId = duelId;
   return m;
 }
 export function apnsDead(status, json) {

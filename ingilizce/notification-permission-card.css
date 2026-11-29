@@ -16,3 +16,23 @@ html[data-dm-theme="night"] body #tab-dunya .dm-notification-card{background:#23
 html[data-dm-theme="night"] body #tab-dunya .dm-npc-copy p{color:#bed0e6!important}
 html[data-dm-theme="night"] body #tab-dunya .dm-notification-card .dm-npc-help{background:#162945;color:#c3dcfa!important}
 @media(max-width:350px){body #tab-dunya .dm-notification-card{grid-template-columns:36px minmax(0,1fr) auto;gap:7px;padding:9px 8px;border-radius:17px}body #tab-dunya .dm-npc-art{width:36px;height:45px}body #tab-dunya .dm-npc-art img{width:34px;height:45px}body #tab-dunya .dm-npc-art span{font-size:20px}body #tab-dunya .dm-npc-copy strong{font-size:13px}body #tab-dunya .dm-notification-card .dm-npc-allow{min-width:67px;padding:8px!important;font-size:13px}}
+
+.dm-notification-sheet {
+  position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,480px);max-width:100%;
+  box-sizing:border-box;border:0;border-radius:26px 26px 0 0;padding:18px 20px max(16px,env(safe-area-inset-bottom));
+  background:#fff;color:#142746;text-align:center;font:700 15px/1.45 Nunito,system-ui,sans-serif;
+  box-shadow:0 -10px 40px #15264629;animation:dm-notification-rise 240ms ease-out both;
+}
+.dm-notification-sheet::backdrop{background:#17223580}
+.dm-notification-sheet img{object-fit:contain}
+.dm-notification-sheet h2{font:900 23px/1.2 Nunito,system-ui,sans-serif;color:inherit;margin:4px 0 6px}
+.dm-notification-sheet p{font-size:14px;color:inherit;margin:0 0 14px}
+.dm-notification-sheet .dm-notification-sheet-help{padding:8px;border-radius:12px;background:#eef3ff;color:#29406a}
+.dm-notification-sheet button{display:block;width:100%;min-height:44px;border:0;border-radius:14px;font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.dm-notification-sheet .dm-npc-allow{background:#284bd0;color:#fff}
+.dm-notification-sheet .dm-npc-allow:disabled{opacity:.65}
+.dm-notification-sheet .dm-npc-later{margin-top:4px;background:transparent;color:inherit}
+.dm-notification-sheet button:focus-visible{outline:2px solid #4b7cef;outline-offset:2px}
+html[data-dm-theme="night"] .dm-notification-sheet{background:#202942;color:#f3f6ff}
+@keyframes dm-notification-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.dm-notification-sheet{animation:none}}

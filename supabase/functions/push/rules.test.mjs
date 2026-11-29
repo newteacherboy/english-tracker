@@ -30,3 +30,13 @@ test('iPhone message keeps the tab next to aps; dead APNs tokens detected', () =
   assert.equal(apnsDead(410, {}), true); assert.equal(apnsDead(400, { reason: 'BadDeviceToken' }), true); assert.equal(apnsDead(429, {}), false);
   assert.equal(validToken('a'.repeat(64)), true);
 });
+
+test('targeted live duels carry a short lifetime and the invite identifier', () => {
+  const push = { title: 'Düello', body: 'Davet', tab: 'duello', duelId: 'invite-123', ttl: 12 };
+  const { message } = fcmMessage('token', push);
+  assert.equal(message.android.priority, 'high');
+  assert.equal(message.android.ttl, '12s');
+  assert.equal(message.data.duelId, 'invite-123');
+  assert.equal(apnsMessage(push).duelId, 'invite-123');
+  assert.equal(fcmMessage('token', { ...push, tab: 'parkur' }).message.data.duelId, undefined);
+});

@@ -566,9 +566,9 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page .dm-duel-hero-copy {
   padding: 0;
   background: var(--stat-image) center / contain no-repeat;
 }
-.dm-duel-stat-win { --stat-image: url("friends-assets/duel-b-win.webp"); }
-.dm-duel-stat-loss { --stat-image: url("friends-assets/duel-b-loss.webp"); }
-.dm-duel-stat-xp { --stat-image: url("friends-assets/duel-b-xp.webp"); }
+.dm-duel-stat-win { --stat-image: url("friends-assets/duel-b-win.webp?v=20261129-alpha"); }
+.dm-duel-stat-loss { --stat-image: url("friends-assets/duel-b-loss.webp?v=20261129-alpha"); }
+.dm-duel-stat-xp { --stat-image: url("friends-assets/duel-b-xp.webp?v=20261129-alpha"); }
 
 html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   --duel-ink: #fff4ff;

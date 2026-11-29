@@ -279,7 +279,7 @@
   }
 
   function offerReminder() {
-    if (!Notes || store(PREF) || document.getElementById('dmRemindHost')) return;
+    if (window.dmNotificationPermissionManaged || !Notes || store(PREF) || document.getElementById('dmRemindHost')) return;
     var root = document.documentElement.classList;
     if (root.contains('dm-teacher-portal') || root.contains('dm-teacher-child')) return;
     if (loginVisible() || document.hidden) return;
