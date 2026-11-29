@@ -1284,4 +1284,135 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 }
 @media (prefers-reduced-motion: reduce) {
   .dm-duel-artwork .dm-duel-matchmaking-glow { animation: none; }
+/* Live duel and race: the two illuminated actions lead the arena. */
+#dmDuelHome.dm-duel-page { --duel-ink: #0e1a3a; }
+#dmDuelHome.dm-duel-page .dm-duel-page-inner {
+  gap: clamp(8px,1.8dvh,18px);
+  justify-content: flex-start;
+  padding-inline: clamp(12px,4vw,20px);
+}
+#dmDuelHome.dm-duel-page .dm-duel-hero-stage {
+  grid-template-columns: 51% 49%;
+  height: clamp(115px, min(52vw,25dvh),230px);
+  background: radial-gradient(ellipse at 74% 64%, #ffe1b7b8, transparent 70%);
+}
+#dmDuelHome.dm-duel-page .dm-duel-hero-copy h2 {
+  font-size: clamp(34px,min(13vw,7.4dvh),60px);
+  letter-spacing: -.075em;
+  line-height: .98;
+  font-weight: 950;
+}
+#dmDuelHome.dm-duel-page .dm-duel-hero-copy h2::after {
+  content:"";
+  display:block;
+  width: 83%;
+  height: 6px;
+  margin: 6px 0 9px;
+  background: #f43743;
+  border-radius: 90% 10% 95% 20%;
+  transform: rotate(-1.8deg);
+}
+#dmDuelHome.dm-duel-page .dm-duel-hero-copy p {
+  margin: 0;
+  font: italic 900 clamp(16px,min(6.1vw,4dvh),30px)/1.06 Nunito,system-ui,sans-serif;
+  letter-spacing: -.035em;
+}
+#dmDuelHome.dm-duel-page .dm-duel-hero-copy::after { display: none; }
+#dmDuelHome.dm-duel-page .dm-duel-live-actions {
+  display: grid;
+  gap: clamp(10px,1.8dvh,18px);
+  padding-block: 3px;
+}
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick {
+  --live-edge: #fff16c;
+  --live-glow: #ffae18b5;
+  --live-icon: #ffdf51;
+  --live-deep: #9d1747;
+  display: grid;
+  grid-template-columns: clamp(41px,17vw,70px) minmax(0,1fr) 22px;
+  justify-items: stretch;
+  text-align: start;
+  gap: clamp(7px,3vw,16px);
+  padding: 5px clamp(9px,4vw,21px);
+  margin: 0;
+  min-height: clamp(56px,10.9dvh,92px);
+  border: 2px solid var(--live-edge);
+  border-radius: clamp(21px,7vw,36px);
+  background: radial-gradient(ellipse at 0 12%, #fa5538, transparent 65%), linear-gradient(171deg,#d40a49,#a7103b 64%,#b50a35);
+  box-shadow: inset 0 0 0 1px #fff8, inset 0 0 14px var(--live-glow), 0 0 0 2px var(--live-glow), 0 3px 15px var(--live-glow);
+  text-shadow: 0 1px 2px var(--live-deep);
+  isolation: isolate;
+}
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick.dm-duel-race {
+  --live-edge: #a9ffff;
+  --live-glow: #10caf5a8;
+  --live-icon: #a4ffff;
+  --live-deep: #043480;
+  background: radial-gradient(ellipse at 0 12%, #087de0, transparent 67%), linear-gradient(170deg,#035dc5,#092a91 57%,#0346a7);
+}
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick::before {
+  position: absolute;
+  content: "";
+  pointer-events: none;
+  width: 47%;
+  right: 3%;
+  bottom: 8%;
+  height: 34%;
+  border-bottom: 2px solid var(--live-glow);
+  border-radius: 50%;
+  transform: skewX(-27deg) rotate(-7deg);
+}
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick > .dm-duel-primary-icon {
+  display: grid;
+  place-items: center;
+  color: var(--live-icon);
+  border-right: 1px solid var(--live-edge);
+  padding-right: 7px;
+}
+#dmDuelHome.dm-duel-page .dm-duel-primary-icon svg {
+  color: inherit;
+  width: clamp(31px,11vw,54px);
+  height: clamp(31px,11vw,54px);
+  filter: drop-shadow(0 0 6px var(--live-glow));
+}
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick > .dm-duel-primary-copy {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 2px;
+  min-width: 0;
+  line-height: 1.06;
+}
+#dmDuelHome.dm-duel-page .dm-duel-primary-copy b { font-size: clamp(16px,6vw,29px); font-weight: 950; }
+#dmDuelHome.dm-duel-page .dm-duel-primary-copy small { font-size: clamp(11px,3.3vw,15px); color: #fffde6; }
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-chevron { width: 22px; height: 22px; color: #fff; }
+#dmDuelHome.dm-duel-page .dm-duel-options button {
+  justify-content: start;
+  flex-direction: row;
+  text-align: start;
+  min-height: clamp(51px,8dvh,73px);
+  gap: clamp(5px,2vw,10px);
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  padding: 4px 0;
+  box-shadow: none;
+}
+#dmDuelHome.dm-duel-page .dm-duel-option-icon {
+  flex-shrink: 0;
+  width: clamp(34px,11.5vw,53px);
+  height: clamp(34px,11.5vw,53px);
+  border-radius: 13px;
+}
+#dmDuelHome.dm-duel-page .dm-duel-option-copy { justify-items: start; }
+#dmDuelHome.dm-duel-page .dm-duel-option-copy b { font-size: clamp(11px,3.65vw,17px); }
+#dmDuelHome.dm-duel-page .dm-duel-stats-title { font-weight: 900; }
+#dmDuelHome.dm-duel-page .dm-duel-history {
+  padding-inline: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick::after { animation: none; }
 }

@@ -196,23 +196,29 @@ window.dmDuelHomeAc=function(){
    <div class="dm-duel-arena">
     <div class="dm-duel-hero-stage">
      <div class="dm-duel-hero-copy">
-      <span class="dm-duel-live-pill"><span class="dm-duel-live-dot" aria-hidden="true"></span>Anlık Eşleşme</span>
-      <h2>Rakibini Bul,<br><span class="dm-duel-xp-accent">XP Kazan!</span></h2>
+      <h2>Düello</h2>
+      <p>Rakibini Bul,<br>XP Kazan!</p>
      </div>
      <img class="dm-duel-hero-papi" src="friends-assets/duel-b-papi.webp" width="400" height="430" alt="">
     </div>
-    <button type="button" class="dm-duel-quick" data-duel="live"><span>${duelArtIcon('bolt')} Canlı Düello</span></button>
-    <button type="button" class="dm-duel-quick dm-duel-race" data-duel="race">
-      <span><svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true"><path d="M3 15l2.6-6a2 2 0 0 1 1.8-1.2h9.2a2 2 0 0 1 1.8 1.2l2.6 6v4h-3v-2H6v2H3zM4.5 13h15m-13 2h1.5m8 0h1.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Canlı Yarış</span>
-    </button>
+    <div class="dm-duel-live-actions">
+     <button type="button" class="dm-duel-quick" data-duel="live">
+      <span class="dm-duel-primary-icon">${duelArtIcon('swords')}</span>
+      <span class="dm-duel-primary-copy"><b>Canlı Düello</b><small>Rakip bul</small></span>${duelChevron}
+     </button>
+     <button type="button" class="dm-duel-quick dm-duel-race" data-duel="race">
+      <span class="dm-duel-primary-icon"><svg class="dm-duel-icon" viewBox="0 0 40 36" aria-hidden="true"><path d="m12 22 7-18m-1 2c6-3 9 4 16 1l-4 12c-6 3-10-4-16-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="m18 6 5-.5-1.6 4.6-4.7.2Zm8 1 4 1-1.5 4.5-4.3-1.3Zm-9.3 3.3 4.7-.2-1.6 4.8-4.6.3Zm7.5.9 4.3 1.3-1.7 5-4.3-1.4Z" fill="currentColor"/><path d="M7 26l5-5h10l5 5 5 1.8v4H7z" fill="currentColor"/><circle cx="13" cy="31" r="3.5" fill="#095aaf" stroke="currentColor"/><circle cx="26" cy="31" r="3.5" fill="#095aaf" stroke="currentColor"/><path d="M3 21H8m-7 4h4m-3 4h2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></span>
+      <span class="dm-duel-primary-copy"><b>Canlı Yarış</b><small>Rakip bul</small></span>${duelChevron}
+     </button>
+    </div>
    </div>
    <div class="dm-duel-options">
-    <button type="button" data-duel="friend"><span class="dm-duel-option-icon" aria-hidden="true">${duelArtIcon('people')}</span><span class="dm-duel-option-copy"><b>Arkadaşına<br>Meydan Oku</b><small>Davet gönder</small></span></button>
-    <button type="button" data-duel="papi"><span class="dm-duel-option-icon dm-duel-face" aria-hidden="true"></span><span class="dm-duel-option-copy"><b>Papi’ye<br>Karşı Oyna</b><small>Hızlı antrenman</small></span></button>
+    <button type="button" data-duel="friend"><span class="dm-duel-option-icon" aria-hidden="true">${duelArtIcon('people')}</span><span class="dm-duel-option-copy"><b>Arkadaşına<br>Meydan Oku</b></span></button>
+    <button type="button" data-duel="papi"><span class="dm-duel-option-icon dm-duel-face" aria-hidden="true"></span><span class="dm-duel-option-copy"><b>Papi’ye<br>Karşı Oyna</b></span></button>
    </div>
    <div class="dm-duel-stats-card">
     <div class="dm-duel-stats-head">
-     <span class="dm-duel-stats-title">Senin İstatistiklerin</span>
+     <span class="dm-duel-stats-title">İstatistiklerin</span>
      <button type="button" class="dm-duel-history" data-duel="history">Geçmiş Düellolar ${duelChevron}</button>
     </div>
     <div class="dm-duel-personal" role="status">Düello istatistikleri yükleniyor…</div>
