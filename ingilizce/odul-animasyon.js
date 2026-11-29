@@ -94,7 +94,7 @@ function snapshot(){const y=typeof yo==='undefined'||(typeof yoIsim!=='undefined
 let account='',previous={},center=null,centerTimer=0,centerFrame=0,shown={},lastCue=0,centerOpened=0;
 function dismiss(){clearTimeout(centerTimer);cancelAnimationFrame(centerFrame);center?.remove();center=null;shown={};centerOpened=0;}
 const pending=[];
-const panels='dialog[open],[role="dialog"],[aria-modal="true"],.rubric-modal,.game-modal-overlay,[class$="-overlay"],[class*="-overlay "],#rtProfileBackdrop';
+const panels='dialog[open],[role="dialog"],[role="alertdialog"],[aria-modal="true"],.rubric-modal,.dm-session-surface,[class$="-overlay"],[class*="-overlay "],#rtProfileBackdrop,#dmDalgaSorfuOverlay,#bzPerde,#dmStoryLesson';
 const primaryTabs=new Set(['tab-dunya','tab-aktiviteler','tab-derscalis','tab-meduakis','tab-magaza']);
 let presentationFrame=0;
 function baseline(reset=false){
@@ -106,7 +106,10 @@ function baseline(reset=false){
 function panelOpen(){
  return window.dmViewHistory?.hasOpenPanel?.()||
   [...document.querySelectorAll(panels)].some(el=>!primaryTabs.has(el.id)&&
-   !el.closest('[hidden],[inert],[data-dm-nav-suspended],[aria-hidden="true"]')&&visible(el));
+   el.id!=='pbToastOverlay'&&
+   !el.closest('[hidden],[inert],[data-dm-nav-suspended],[aria-hidden="true"]')&&
+   visible(el)&&Number(getComputedStyle(el).opacity)>0&&
+   (!el.checkVisibility||el.checkVisibility({opacityProperty:true,visibilityProperty:true})));
 }
 function schedulePresentation(){
  if(presentationFrame||(!pending.length&&!center))return;
