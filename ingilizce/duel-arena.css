@@ -1320,72 +1320,40 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 #dmDuelHome.dm-duel-page .dm-duel-hero-copy::after { display: none; }
 #dmDuelHome.dm-duel-page .dm-duel-live-actions {
   display: grid;
-  gap: clamp(10px,1.8dvh,18px);
-  padding-block: 3px;
+  margin-inline: -10px;
 }
-#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick {
-  --live-edge: #fff16c;
-  --live-glow: #ffae18b5;
-  --live-icon: #ffdf51;
-  --live-deep: #9d1747;
-  display: grid;
-  grid-template-columns: clamp(41px,17vw,70px) minmax(0,1fr) 22px;
-  justify-items: stretch;
-  text-align: start;
-  gap: clamp(7px,3vw,16px);
-  padding: 5px clamp(9px,4vw,21px);
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
   margin: 0;
-  min-height: clamp(56px,10.9dvh,92px);
-  border: 2px solid var(--live-edge);
-  border-radius: clamp(21px,7vw,36px);
-  background: radial-gradient(ellipse at 0 12%, #fa5538, transparent 65%), linear-gradient(171deg,#d40a49,#a7103b 64%,#b50a35);
-  box-shadow: inset 0 0 0 1px #fff8, inset 0 0 14px var(--live-glow), 0 0 0 2px var(--live-glow), 0 3px 15px var(--live-glow);
-  text-shadow: 0 1px 2px var(--live-deep);
-  isolation: isolate;
+  border: 0;
+  border-radius: 28px;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+  text-shadow: none;
 }
-#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick.dm-duel-race {
-  --live-edge: #a9ffff;
-  --live-glow: #10caf5a8;
-  --live-icon: #a4ffff;
-  --live-deep: #043480;
-  background: radial-gradient(ellipse at 0 12%, #087de0, transparent 67%), linear-gradient(170deg,#035dc5,#092a91 57%,#0346a7);
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art::before,
+#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art::after { display: none; }
+#dmDuelHome.dm-duel-page .dm-duel-quick-art img {
+  display: block;
+  width: 100%;
+  height: auto;
+  color: var(--duel-ink);
+  font: 850 19px/1.25 Nunito, system-ui, sans-serif;
 }
-#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick::before {
-  position: absolute;
-  content: "";
-  pointer-events: none;
-  width: 47%;
-  right: 3%;
-  bottom: 8%;
-  height: 34%;
-  border-bottom: 2px solid var(--live-glow);
-  border-radius: 50%;
-  transform: skewX(-27deg) rotate(-7deg);
+@media (prefers-reduced-motion: no-preference) {
+  #dmDuelHome:not([hidden]) .dm-duel-quick-art img {
+    animation: dm-duel-approved-glow 3.2s ease-in-out infinite alternate;
+  }
+  #dmDuelHome:not([hidden]) .dm-duel-race.dm-duel-quick-art img { animation-delay: -.9s; }
 }
-#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick > .dm-duel-primary-icon {
-  display: grid;
-  place-items: center;
-  color: var(--live-icon);
-  border-right: 1px solid var(--live-edge);
-  padding-right: 7px;
+@keyframes dm-duel-approved-glow {
+  from { filter: brightness(1); }
+  to { filter: brightness(1.07); }
 }
-#dmDuelHome.dm-duel-page .dm-duel-primary-icon svg {
-  color: inherit;
-  width: clamp(31px,11vw,54px);
-  height: clamp(31px,11vw,54px);
-  filter: drop-shadow(0 0 6px var(--live-glow));
-}
-#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick > .dm-duel-primary-copy {
-  display: grid;
-  justify-items: start;
-  align-content: center;
-  gap: 2px;
-  min-width: 0;
-  line-height: 1.06;
-}
-#dmDuelHome.dm-duel-page .dm-duel-primary-copy b { font-size: clamp(16px,6vw,29px); font-weight: 950; }
-#dmDuelHome.dm-duel-page .dm-duel-primary-copy small { font-size: clamp(11px,3.3vw,15px); color: #fffde6; }
-#dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-chevron { width: 22px; height: 22px; color: #fff; }
 #dmDuelHome.dm-duel-page .dm-duel-options button {
   justify-content: start;
   flex-direction: row;
@@ -1412,7 +1380,4 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   border: 0;
   background: transparent;
   box-shadow: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick::after { animation: none; }
 }

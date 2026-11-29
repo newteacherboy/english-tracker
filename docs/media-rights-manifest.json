@@ -3,6 +3,8 @@
   "date": "2026-10-04",
   "notice": "Source records do not establish exclusivity or eliminate infringement risk.",
   "assets": [
+    {"path":"ingilizce/friends-assets/duel-action-live.webp","sha256":"69cbf5b0478ea3d6233eaa29fe2ab99828b63ce2b8d7049b6de77a80c4000169","bytes":48690,"status":"ai-generated","source":"OpenAI ImageGen, 2026-11-29. Button artwork from the approved Diji-Medu duel and race screen."},
+    {"path":"ingilizce/friends-assets/duel-action-race.webp","sha256":"077d89047b4566d33977f0ddc77b652b9e3f8c7bc0329264caaeac9ab6cc5e62","bytes":51580,"status":"ai-generated","source":"OpenAI ImageGen, 2026-11-29. Button artwork from the approved Diji-Medu duel and race screen."},
     {"path":"ingilizce/friends-assets/ranking-emblems.svg","sha256":"8e0697bad64ecf4ed9fcdf4abe114b73aa5eb311498d46c513d3d8b858f18620","bytes":3008,"status":"original","source":"Original vector icons drawn for the Diji-Medu English rankings from the approved design."},
     {"path":"ingilizce/games-assets/launch-dortnala.webp","sha256":"929b1f07c962e944e0de7c6f181137aa0aa1c01cb5530ae5448263e9f3baf7ba","bytes":17024,"status":"ai-generated","source":"OpenAI ImageGen, 2026-11-29. Game artwork cropped from the approved Diji-Medu English Games design."},
     {"path":"ingilizce/games-assets/launch-farm.webp","sha256":"bd23c80e0279cb32e4dfa69be871e8d33c8cdc660265f59f62811b9ad24006e4","bytes":19960,"status":"ai-generated","source":"OpenAI ImageGen, 2026-11-29. Game artwork cropped from the approved Diji-Medu English Games design."},
