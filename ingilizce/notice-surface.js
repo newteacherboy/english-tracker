@@ -142,7 +142,19 @@ function notify(message,{title='Papi’den bildirim',edge='top',duration=5000,ki
 function scan(node){if(node.nodeType!==1)return;adopt(node);for(const el of node.querySelectorAll(SELECTOR))adopt(el);}
 const observer=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')for(const node of m.addedNodes)scan(node);else if(m.target.matches?.(SELECTOR))adopt(m.target);}schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
 function destroy(){disposed=true;observer.disconnect();clearInterval(pulse);records.clear();active=null;}
-window.dmNoticeSurface={adopt,notify,isVisible,later,progress,reset,destroy,busy:()=>!!active};
+function gameReward({game,xp=0,gold=0,energy=0,farmCoins=0}={}){
+  const rows=[[xp,'XP','💎'],[gold,'Altın','🪙'],[energy,'Enerji','⚡'],[farmCoins,'Çiftlik parası','🌾']].filter(([v])=>Number.isFinite(Number(v))&&Number(v)>0);
+  if(!rows.length)return null;
+  const el=document.createElement('aside');el.dataset.papiNotice='';el.dataset.noticeEdge='bottom';el.dataset.noticeMood='happy';el.dataset.noticeSize='detailed';el.dataset.noticePriority='0';
+  const h=document.createElement('h2');h.textContent='Harika iş çıkardın!';
+  const p=document.createElement('p');p.textContent=String(game||'Oyun')+' · Kazandığın ödüller';
+  const list=document.createElement('div');list.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:10px 0';
+  for(const [value,label,icon] of rows){const item=document.createElement('strong');item.style.cssText='border:1px solid #cbb8ed;border-radius:14px;padding:10px 14px;font-size:18px';item.textContent=icon+' +'+Number(value).toLocaleString('tr-TR')+' '+label;list.append(item);}
+  const status=document.createElement('p');status.textContent='Ödüllerin ve kaydedilen ilerlemen hesabında korunuyor.';
+  const done=document.createElement('button');done.type='button';done.dataset.noticePrimary='';done.textContent='Devam Et';done.onclick=()=>el.remove();
+  el.append(h,p,list,status,done);document.body.append(el);adopt(el);return el;
+ }
+ window.dmNoticeSurface={adopt,notify,gameReward,isVisible,later,progress,reset,destroy,busy:()=>!!active};
 function install(){if(disposed)return;for(const name of ['maToast','dcToastGoster'])if(typeof window[name]==='function'&&!window[name].dmNoticeWrapped){const fn=message=>notify(message,{kind:'feedback'});fn.dmNoticeWrapped=true;window[name]=fn;}scan(document.body);}
 for(const event of ['pointerdown','touchend','click'])document.addEventListener(event,unlock,{capture:true,passive:true});document.addEventListener('keydown',unlock,true);
 document.addEventListener('keydown',e=>{
