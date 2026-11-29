@@ -9,7 +9,7 @@ if (window.dmLiveDuel) return;
 const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
 const KEY = 'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 const LOBBY = 'dm-duel-lobby';
-const SEARCH_MS = 15000, INVITE_MS = 30000;
+const OFFER_MS = 30000;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
 const PAPI_INVITE = base + 'friends-assets/papi-invite.webp';
@@ -312,9 +312,8 @@ async function onSeek(p) {
   await checkInbox();
 }
 function showBanner(p) {
-  const duration = p.to ? INVITE_MS : SEARCH_MS;
   const now = Date.now();
-  const until = Math.min(now + duration, p.deadline || ((Number(p.at) || now) + duration));
+  const until = Math.min(now + OFFER_MS, p.deadline || ((Number(p.at) || now) + OFFER_MS));
   if (until <= now || seenOffers.has(p.id)) return;
   for (const [id, expiry] of seenOffers) if (expiry < Date.now()) seenOffers.delete(id);
   seenOffers.set(p.id, Date.now()+60000);
@@ -435,8 +434,8 @@ async function startLive(options) {
     <div class="ld-radar" aria-hidden="true"><span></span><span></span><span></span><img src="${PAPI}" alt=""></div>
     <h2>Rakip aranıyor…</h2>
     <p class="ld-search-sub">Düello isteğin çevrimiçi oyunculara gitti.</p>
-    <div class="ld-count" aria-live="off">0:15</div>
-    <ul class="ld-steps"><li class="ld-done">Sorular Word Bank'ten, seviyene göre</li><li>15 sn içinde rakip yoksa Papi seninle kapışır</li></ul>
+    <div class="ld-count" aria-live="off">0:${OFFER_MS / 1000}</div>
+    <ul class="ld-steps"><li class="ld-done">Sorular Word Bank'ten, seviyene göre</li><li>${OFFER_MS / 1000} sn içinde rakip yoksa Papi seninle kapışır</li></ul>
     <button type="button" class="ld-ghost" data-cancel>Aramayı İptal Et</button>
     <small class="ld-foot">İptal edersen düello hakkın geri gelir.</small>`, () => cancel());
   const count = el.querySelector('.ld-count');
@@ -467,8 +466,8 @@ async function startLive(options) {
     t0 = Date.now();
     holdListener = h => { if (h?.id === d.id) onHold(h); };
     if (d.broadcast) lobbySend('seek', {id: d.id, name: who(), level: d.level || 1, at: Date.now()});
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((SEARCH_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
-    const p = await waitMatch(d.id, owner, [3000, 6000, 9000, 12000, SEARCH_MS + 600, SEARCH_MS + 3000], () => stop, onHold);
+    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
+    const p = await waitMatch(d.id, owner, [3000, 6000, 12000, 18000, 24000, OFFER_MS + 600, OFFER_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;
     if (p?.ok && p.status === 'matched') {
@@ -501,8 +500,8 @@ async function invite(target, options) {
     <div class="ld-radar" aria-hidden="true"><span></span><span></span><span></span><img src="${PAPI}" alt=""></div>
     <h2 data-title>${esc(target)} bekleniyor…</h2>
     <p class="ld-search-sub" data-sub>${esc(target)} adlı oyuncuya davet gönderiliyor…</p>
-    <div class="ld-count" aria-live="off">0:${INVITE_MS / 1000}</div>
-    <ul class="ld-steps"><li class="ld-done">10 soruluk canlı kelime savaşı</li><li>${INVITE_MS / 1000} sn içinde yanıt gelmezse istersen Papi ile oynarsın</li></ul>
+    <div class="ld-count" aria-live="off">0:${OFFER_MS / 1000}</div>
+    <ul class="ld-steps"><li class="ld-done">10 soruluk canlı kelime savaşı</li><li>${OFFER_MS / 1000} sn içinde yanıt gelmezse istersen Papi ile oynarsın</li></ul>
     <div class="ld-invite-choices" data-choices hidden>
       <button type="button" class="ld-primary" data-papi>Papi ile Oyna</button>
     </div>
@@ -568,8 +567,8 @@ async function invite(target, options) {
     };
     void announce();
     for (const delay of [5000, 15000, 24000]) setTimeout(() => { if (!stop && !expired && searching && el.isConnected) void announce(); }, delay);
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((INVITE_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
-    const p = await waitMatch(d.id, owner, [4000, 8000, 12000, 18000, 24000, INVITE_MS + 600, INVITE_MS + 3000], () => stop, onHold);
+    clock = setInterval(() => { const s = Math.max(0, Math.ceil((OFFER_MS - (Date.now() - t0)) / 1000)); count.textContent = '0:' + String(s).padStart(2, '0'); }, 250);
+    const p = await waitMatch(d.id, owner, [4000, 8000, 12000, 18000, 24000, OFFER_MS + 600, OFFER_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;
     if (p?.ok && p.status === 'matched') {
