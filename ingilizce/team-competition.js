@@ -422,55 +422,72 @@
     }
   }
 
-  async function openInviteSheet() {
+  function inviteStudentRow(student, invited) {
+    const {name, state} = student;
+    const label = invited.has(name) || state === 'pending' ? 'Davet edildi ✓' :
+      {self:'Sen', member:'Takımında', 'other-team':'Takımı var'}[state];
+    const face = window.karakterSvg?.(name, 34) || '<span>' + escaped(name.slice(0, 1)) + '</span>';
+    return '<div class="dm-team-invite-row"><span class="dm-team-invite-avatar">' + face + '</span>' +
+      '<div class="dm-team-invite-meta"><b>' + escaped(name) + '</b></div>' +
+      (label
+        ? '<span class="dm-team-invite-sent">' + label + '</span>'
+        : '<button type="button" class="dm-team-invite-btn" data-team-action="invite-direct" data-team-id="' + escaped(name) + '">Davet Et</button>') +
+      '</div>';
+  }
+
+  function openInviteSheet() {
     sheet('Üye Davet Et',
-      '<form data-form="invite"><label>Arkadaşının kullanıcı adı<input name="name" required maxlength="80" placeholder="Kullanıcı adı yaz…"></label><button type="submit">Davet Gönder</button></form>' +
-      '<div class="dm-team-invite-section"><div class="dm-team-invite-head"><strong>Ligde Aktif Öğrenciler</strong><small>Son 30</small></div>' +
-      '<div class="dm-team-invite-list" data-team-active-list role="status"><p class="dm-team-invite-empty">Aktif öğrenciler yükleniyor…</p></div></div>');
-    const host = dialog?.querySelector('[data-team-active-list]');
-    if (!host) return;
-    try {
-      let students = [];
-      if (typeof window.dmLeagueUI?.activeStudents === 'function') {
-        students = await window.dmLeagueUI.activeStudents(30);
-      } else if (typeof apiURL === 'string' && apiURL) {
-        const res = await fetch(apiURL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ islem: 'seviyeLigListesi', t: token() }),
-          signal: AbortSignal.timeout(10000)
-        });
-        const data = res.ok ? await res.json() : null;
-        students = (Array.isArray(data?.liste) ? data.liste : [])
-          .filter(p => !p.is_virtual && p.name && Number(p.xp) > 0)
-          .slice(0, 30)
-          .map(p => ({ name: p.name, xp: Number(p.xp) || 0, league: p.league === 'sampiyon' ? 'Şampiyonlar' : p.league === 'super' ? 'Süper Lig' : 'Yerel Lig' }));
+      '<label>Kullanıcı adı<input type="search" name="name" maxlength="80" autocomplete="off" placeholder="Kullanıcı adı yaz…"></label>' +
+      '<div class="dm-team-invite-section"><div class="dm-team-invite-head"><strong>Tüm Öğrenciler</strong></div>' +
+      '<p class="dm-team-invite-empty" data-team-invite-status role="status"></p>' +
+      '<div class="dm-team-invite-list" data-team-invite-list></div>' +
+      '<button type="button" data-team-invite-more hidden>Daha Fazla Göster</button></div>');
+    const panel = dialog;
+    const input = panel.querySelector('input[name="name"]');
+    const host = panel.querySelector('[data-team-invite-list]');
+    const status = panel.querySelector('[data-team-invite-status]');
+    const more = panel.querySelector('[data-team-invite-more]');
+    const identity = token();
+    let cursor = null;
+    let revision = 0;
+    let debounce;
+
+    async function loadPage(version) {
+      if (version !== revision || panel !== dialog || identity !== token()) return;
+      more.disabled = true;
+      status.textContent = 'Öğrenciler yükleniyor…';
+      try {
+        const result = await rpc('dm_team_invite_students', {p_query:input.value.trim(), p_after:cursor});
+        if (version !== revision || panel !== dialog || identity !== token()) return;
+
+        const invited = new Set((snapshot?.outgoing || []).filter(item => item.kind === 'invite').map(item => item.person));
+        host.insertAdjacentHTML('beforeend', result.rows.map(student => inviteStudentRow(student, invited)).join(''));
+        cursor = result.next;
+        more.hidden = !cursor;
+        more.textContent = 'Daha Fazla Göster';
+        status.textContent = host.childElementCount ? '' : 'Kullanıcı bulunamadı.';
+      } catch (failure) {
+        if (version !== revision || panel !== dialog || identity !== token()) return;
+        status.textContent = failure.message;
+        more.hidden = false;
+        more.textContent = 'Tekrar Dene';
+      } finally {
+        if (version === revision) more.disabled = false;
       }
-      if (!host.isConnected) return;
-      const myName = norm(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '');
-      const memberSet = new Set((snapshot?.members || []).map(m => norm(m.name)));
-      const invitedSet = new Set((snapshot?.outgoing || []).filter(o => o.kind === 'invite').map(o => norm(o.person)));
-      const list = students.filter(s => {
-        const key = norm(s.name);
-        return key && key !== myName && !memberSet.has(key);
-      }).slice(0, 30);
-      if (!list.length) {
-        host.innerHTML = '<p class="dm-team-invite-empty">Şu an davet edilebilecek aktif öğrenci bulunamadı.</p>';
-        return;
-      }
-      host.innerHTML = list.map(student => {
-        const already = invitedSet.has(norm(student.name));
-        const face = window.karakterSvg?.(student.name, 34) || '<span>' + escaped(student.name.slice(0, 1)) + '</span>';
-        return '<div class="dm-team-invite-row"><span class="dm-team-invite-avatar">' + face + '</span>' +
-          '<div class="dm-team-invite-meta"><b>' + escaped(student.name) + '</b><small>' + escaped(student.league) + ' · ' + number(student.xp) + ' XP</small></div>' +
-          (already
-            ? '<span class="dm-team-invite-sent">Davet edildi ✓</span>'
-            : '<button type="button" class="dm-team-invite-btn" data-team-action="invite-direct" data-team-id="' + escaped(student.name) + '">Davet Et</button>') +
-          '</div>';
-      }).join('');
-    } catch {
-      if (host.isConnected) host.innerHTML = '<p class="dm-team-invite-empty">Aktif öğrenci listesi şu anda yüklenemedi.</p>';
     }
+
+    input.addEventListener('input', () => {
+      const version = ++revision;
+      clearTimeout(debounce);
+      cursor = null;
+      host.replaceChildren();
+      more.hidden = true;
+      status.textContent = 'Öğrenciler aranıyor…';
+      debounce = setTimeout(() => void loadPage(version), 250);
+    });
+    more.onclick = () => void loadPage(revision);
+    panel.addEventListener('close', () => clearTimeout(debounce), {once:true});
+    void loadPage(revision);
   }
 
   function duelSheetHtml() {
@@ -501,19 +518,26 @@
         case 'invite': return void openInviteSheet();
         case 'invite-direct': {
           if (working || !id) return;
+          const panel = dialog;
+          const status = panel?.querySelector('.dm-team-error');
+          if (status) status.textContent = '';
           working = true;
           control.disabled = true;
           control.textContent = 'Gönderiliyor…';
           try {
             snapshot = await manage('invite', { name: id });
             refreshHome();
-            control.outerHTML = '<span class="dm-team-invite-sent">Davet edildi ✓</span>';
+            if (panel === dialog) {
+              for (const rowButton of panel.querySelectorAll('[data-team-action="invite-direct"]')) {
+                if (rowButton.dataset.teamId === id)
+                  rowButton.outerHTML = '<span class="dm-team-invite-sent">Davet edildi ✓</span>';
+              }
+            }
             window.yoToast?.(id + ' için takım daveti gönderildi.');
           } catch (failure) {
             control.disabled = false;
             control.textContent = 'Davet Et';
-            const status = dialog?.querySelector('.dm-team-error');
-            if (status) status.textContent = failure.message;
+            if (panel === dialog && status) status.textContent = failure.message;
             else window.yoToast?.(failure.message);
           } finally { working = false; }
           return;
