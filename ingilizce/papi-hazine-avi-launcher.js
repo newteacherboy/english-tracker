@@ -1,7 +1,7 @@
 /* Papi Hazine Avı — Diji-Medu Mobile & Web Integration Launcher
  * - Launch Date: 10 Aralık 2026 saat 19:00 (Europe/Istanbul, UTC+3)
  * - Bypassed ONLY for "Irmak" account (`isIrmakAccount()`)
- * - Maps 1–3 Free (40 Levels), Maps 4–6 Require Premium Pro (`premium_pro`)
+ * - All maps require a verified Premium Pro membership.
  */
 (() => {
   'use strict';
@@ -110,7 +110,7 @@
           <div class="pha-launch-body">
             <span class="pha-launch-pill">BÜYÜK LANSMAN · 10 ARALIK 19:00</span>
             <h2>Papi Hazine Avı Başlıyor!</h2>
-            <p>6 farklı 3D ada ve 100 bölümlük İngilizce hazine macerası <strong>10 Aralık saat 19:00'da</strong> yayına açılıyor. İlk 3 harita tamamen ücretsiz!</p>
+            <p>6 farklı 3D ada ve 100 bölümlük İngilizce hazine macerası <strong>10 Aralık saat 19:00'da</strong> yayına açılıyor. Tüm haritalar Premium Pro üyelerine özel!</p>
             <div class="pha-cd-grid">
               <div class="pha-cd-unit"><b id="phaCdD">00</b><small>GÜN</small></div>
               <div class="pha-cd-unit"><b id="phaCdH">00</b><small>SAAT</small></div>
@@ -158,20 +158,6 @@
     document.removeEventListener('keydown', onEscapeKey);
   }
 
-  function showPremiumInvitation() {
-    const modal = document.createElement('dialog');
-    modal.className = 'pha-launch-modal pha-premium-dialog';
-    modal.setAttribute('aria-labelledby', 'pha-premium-title');
-    modal.innerHTML = `<div class="pha-launch-hero"><img src="premium-assets/hazine-avi/cover.webp?v=2" alt=""></div>
-      <div class="pha-launch-body"><span class="pha-launch-pill">PREMIUM PRO</span>
-      <h2 id="pha-premium-title">Papi’yle hazineye doğru!</h2><p>Altı adayı keşfet, İngilizce görevleri çöz ve gizli hazineleri bul.</p>
-      <button type="button" class="pha-launch-cta">Premium Pro’yu İncele</button>
-      <form method="dialog"><button type="submit" class="pha-launch-dismiss">Şimdi değil</button></form></div>`;
-    modal.querySelector('.pha-launch-cta').onclick = () => { modal.close(); closeForUpgrade(); };
-    modal.addEventListener('close', () => modal.remove(), { once: true });
-    document.body.append(modal);
-    modal.showModal();
-  }
 
   async function open() {
     const token = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
@@ -184,7 +170,7 @@
       const status = await response.json();
       if (token !== (sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '')) return;
       if (!response.ok || status.role !== 'student' || status.plan !== 'premium_pro') {
-        showPremiumInvitation();
+        closeForUpgrade();
         return;
       }
     } catch {
