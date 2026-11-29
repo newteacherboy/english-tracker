@@ -223,7 +223,7 @@ function paywall(kind, message, retry, hold) {
 let lobby = null, lobbyOwner = '', lobbyReady = false, inDuel = false, banner = null, holdListener = null, waitSignal = null;
 function busyScreen() {
   // Main tabs and learning overlays must not swallow invitations.
-  return inDuel || document.hidden || !!layer;
+  return inDuel || document.hidden || !!layer || !!window.dmWordRace?.busy?.();
 }
 let rollAt = 0;
 function answerRoll(p) {
@@ -263,6 +263,9 @@ function ensureLobby() {
        })
        // [18 Kas 2026] Yönetici "Çevrimiçi" yoklaması: önde açıksa bir kez cevap ver (yoklama sunucuda doğrulanır).
        .on('broadcast', {event: 'who'}, ({payload}) => answerRoll(payload))
+       .on('broadcast', {event: 'race-seek'}, ({payload}) => window.dmWordRace?.receive('race-seek',payload))
+       .on('broadcast', {event: 'race-matched'}, ({payload}) => window.dmWordRace?.receive('race-matched',payload))
+       .on('broadcast', {event: 'race-progress'}, ({payload}) => window.dmWordRace?.receive('race-progress',payload))
        .subscribe(s => {
          if (lobby !== channel) return;
          lobbyReady = s === 'SUBSCRIBED';
@@ -886,5 +889,5 @@ async function openResult(id) {
 }
 async function openInvite(id,opponent){if(inDuel)return;try{const r=await rpc('dm_duel_inbox');if(r?.ok&&r.offer?.id===id&&r.offer.leftMs>500){seenOffers.delete(id);hideBanner();showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs});}else toast('Bu davetin süresi dolmuş. İstersen yeniden düello daveti gönderebilirsin.');}catch(e){toast(e.message);}}
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
-Object.assign(window.dmLiveDuel,{openResult,openInvite});
+Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,send:lobbySend,busy:() => !!layer || inDuel}});
 })();
