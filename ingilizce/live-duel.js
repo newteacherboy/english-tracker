@@ -263,7 +263,12 @@ function ensureLobby() {
        })
        // [18 Kas 2026] Yönetici "Çevrimiçi" yoklaması: önde açıksa bir kez cevap ver (yoklama sunucuda doğrulanır).
        .on('broadcast', {event: 'who'}, ({payload}) => answerRoll(payload))
-       .on('broadcast', {event: 'race-seek'}, ({payload}) => window.dmWordRace?.receive('race-seek',payload))
+       .on('broadcast', {event: 'race-seek'}, () => {
+         if (Date.now()-raceHintAt<1200) return;
+         raceHintAt = Date.now();
+         inboxAfter = 0;
+         void checkInbox();
+       })
        .on('broadcast', {event: 'race-matched'}, ({payload}) => window.dmWordRace?.receive('race-matched',payload))
        .on('broadcast', {event: 'race-progress'}, ({payload}) => window.dmWordRace?.receive('race-progress',payload))
        .subscribe(s => {
@@ -290,7 +295,7 @@ async function lobbySend(event, payload) {
   } while (Date.now() < until);
   return false;
 }
-let inboxBusy = false, inboxAfter = 0;
+let inboxBusy = false, inboxAfter = 0, raceHintAt = 0;
 const seenOffers = new Map();
 async function checkInbox() {
   const owner = token();
@@ -299,6 +304,8 @@ async function checkInbox() {
   inboxAfter = Date.now() + 6000;
   try {
     const r = await rpc('dm_duel_inbox', {}, owner);
+    if (r?.ok && r.raceOffer && token() === owner && !busyScreen() && !banner &&
+        window.dmWordRace?.showOffer(r.raceOffer)) return;
     if (r?.ok && r.offer && token() === owner && !busyScreen() && !banner) {
       const p = r.offer;
       if (!seenOffers.has(p.id) && p.leftMs > 500) showBanner({...p, at:Date.now(), deadline:Date.now()+p.leftMs});
