@@ -614,6 +614,20 @@
       "source": "OpenAI ImageGen, 2026-11-21; petrol-blue Papi arena artwork adapted from the user-approved Diji-Medu Duel mockup"
     },
     {
+      "path": "ingilizce/friends-assets/match-scoreboard-duel.webp",
+      "sha256": "39277126c5295d5dc8cdfa0854eb26709c95c70be58b99a9dd3e3c95adad669c",
+      "bytes": 152222,
+      "status": "ai-generated",
+      "source": "OpenAI imagegen; approved Dijimedu-Rakip-Araniyor Skor Panosu Papi artwork, converted to WebP"
+    },
+    {
+      "path": "ingilizce/friends-assets/match-scoreboard-race.webp",
+      "sha256": "3919b0f4d96de8e502009e31a00c0b1b46f15c55c1d46a3da56649b3a6427101",
+      "bytes": 138994,
+      "status": "ai-generated",
+      "source": "OpenAI imagegen; approved Dijimedu-Rakip-Araniyor Skor Panosu Papi artwork, converted to WebP"
+    },
+    {
       "path": "ingilizce/friends-assets/papi-fencer.webp",
       "sha256": "33f07ef895603906ea94a5b80bd178da43bfe36fcf7a5a14a9c17eca8e1343b5",
       "bytes": 20222,
