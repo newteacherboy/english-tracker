@@ -39,19 +39,29 @@
  let sheet=null,classes=[],current=null;
  function modal(title,description){
   sheet?.remove();sheet=document.createElement('div');sheet.className='dm-owned-veil';
-  sheet.innerHTML='<section class="dm-owned-panel" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="dm-owned-top"><h2>'+esc(title)+'</h2><button type="button" class="dm-owned-close" aria-label="Kapat">×</button></div><p>'+esc(description||'')+'</p><div data-owned-body>Yükleniyor…</div><p class="dm-owned-status" role="status" aria-live="polite"></p></section>';
-  document.body.append(sheet);sheet.querySelector('.dm-owned-close').onclick=()=>{sheet.remove();sheet=null;};
-  sheet.onclick=e=>{if(e.target===sheet){sheet.remove();sheet=null;}};
-  return sheet;
+  sheet.innerHTML='<section class="dm-owned-panel" role="dialog" aria-modal="true" aria-label="'+esc(title)+'"><div class="dm-owned-top"><h2>'+esc(title)+'</h2><button type="button" class="dm-owned-close" aria-label="Kapat">×</button></div><p>'+esc(description||'')+'</p><div data-owned-body aria-live="polite">Sınıflar yükleniyor…</div><p class="dm-owned-status" role="status" aria-live="polite"></p></section>';
+  const veil=sheet,previous=document.activeElement;
+  const dismiss=()=>{if(sheet!==veil)return;veil.remove();sheet=null;previous?.focus({preventScroll:true});};
+  document.body.append(veil);
+  const close=veil.querySelector('.dm-owned-close');
+  close.onclick=dismiss;
+  veil.onclick=e=>{if(e.target===veil)dismiss();};
+  veil.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();}});
+  close.focus({preventScroll:true});
+  return veil;
  }
  const status=text=>{if(sheet)sheet.querySelector('.dm-owned-status').textContent=String(text||'');};
  const body=()=>sheet?.querySelector('[data-owned-body]');
  const heading=c=>[c.name||c.classNo+'. Sınıf',c.classNo+'. sınıf / '+c.branch+' şubesi'].join(' · ');
  const selectedClass=()=>classes.find(c=>c.id===$('[data-owned-class]')?.value)||null;
  const classOptions=()=>classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(heading(c))+' ('+(c.students||[]).length+' öğrenci)</option>').join('');
- async function bootstrap(title,desc,render){
-  modal(title,desc);
-  try{classes=await ownClasses();if(!sheet)return;
+ async function bootstrap(title,desc,render,loadedClasses){
+  const currentSheet=modal(title,desc),teacherToken=token();
+  try{
+   const found=loadedClasses??await ownClasses();
+   if(sheet!==currentSheet)return;
+   if(token()!==teacherToken){currentSheet.remove();sheet=null;return;}
+   classes=found;
    if(!classes.length){
     // Ödev, duyuru ve artı-eksi yalnız öğretmenin kendi oluşturduğu sınıflara gider.
     // Eski sistemden kalan öğrenciler varsa da önce sınıf açılmalı (öğrenciler sonra o sınıfa taşınır).
@@ -61,7 +71,7 @@
    body().innerHTML='<label>Benim sınıfım<select data-owned-class>'+classOptions()+'</select></label><div data-owned-extra></div>';
    const draw=()=>{current=selectedClass();if(current)render(current,$('[data-owned-extra]'));};
    $('[data-owned-class]').onchange=()=>{status('');draw();};draw();
-  }catch(e){if(body())body().textContent=e.message;}
+  }catch(e){if(sheet===currentSheet)body().textContent=e.message;}
  }
  const roster=c=>(c.students||[]).filter(p=>p&&p.id);
  async function openPerformance(){
@@ -111,7 +121,7 @@
    sync();
   });
  }
- async function openAnnouncement(){
+ async function openAnnouncement(loadedClasses){
   await bootstrap('📢 Sınıfına Duyuru Yap','Duyurular yalnızca seçtiğin kendi sınıfına veya içindeki bir öğrenciye gönderilir.',(c,host)=>{
    host.innerHTML='<form data-owned-form><label>Alıcı<select name="studentId"><option value="">Tüm '+esc(c.classNo+'-'+c.branch)+' sınıfı</option>'+roster(c).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.fullName||p.username)+'</option>').join('')+'</select></label>'+
     '<label>Başlık<input name="title" maxlength="120" minlength="3" required></label><label>Duyuru<textarea name="message" maxlength="2000" minlength="3" rows="5" required></textarea></label>'+
@@ -123,9 +133,9 @@
      status('Duyuru '+d.studentCount+' öğrenciye gönderildi.');form.reset();
     }catch(error){status(error.message);}finally{b.disabled=false;}
    };
-  });
+  },loadedClasses);
  }
- async function openHomework(){
+ async function openHomework(loadedClasses){
   await bootstrap('📝 Ödev Ver','Yalnızca öğretmenin oluşturduğu sınıf/şubelere ödev verilebilir.',(c,host)=>{
    host.innerHTML='<p><b>'+esc(c.classNo+'-'+c.branch)+'</b> · '+roster(c).length+' öğrenci</p><form data-owned-form>'+
     '<label>Ödev türü<select name="kind"><option value="oyun">Tek kişilik oyun</option><option value="ders">Ders Çalış konusu</option></select></label>'+
@@ -140,7 +150,7 @@
      stars:Number(f.elements.stars.value),level:f.elements.level.value,category:f.elements.category.value,topic:f.elements.topic.value,dueDate:f.elements.dueDate.value,note:f.elements.note.value};
     const d=await call('teacherPortalAssignment',data);status('Ödev '+d.studentCount+' öğrenciye verildi.');f.reset();sync();
    }catch(error){status(error.message);}finally{b.disabled=false;}};
-  });
+  },loadedClasses);
  }
  async function openReports(){
   await bootstrap('📊 Raporlar','Dört raporu da ayrı ayrı oluşturabilirsin. Önce kendi sınıfını seç.',(c,host)=>{
@@ -190,7 +200,7 @@
  // Preserve the full original Ödev Ver layout (tabs, topic browser, game choices,
  // units, stars and deadline). Only the teacher-owned class selector and sending
  // operation are replaced; do not show the simplified form above.
- let legacyHomeworkSaveInstalled=false,legacyClassList=[];
+ let legacyHomeworkSaveInstalled=false,legacyClassList=[],legacyGradeChange,legacyNativeGradeChange;
  function legacyClassFromForm(){
   const grade=Number(document.getElementById('odSinif')?.value);
   const branch=String(document.getElementById('odSube')?.value||'');
@@ -210,42 +220,47 @@
    const label=document.getElementById('odHedefSayi');if(label)label.textContent='👥 Bu ödev '+count+' öğrenciye gidecek';
   };
   // Avoid legacy handler reintroducing non-owned branches from globalDataCache.
-  const originalGradeChange=gradeSelect.onchange;
-  gradeSelect.onchange=()=>{originalGradeChange?.call(gradeSelect);fillBranch();};
+  const originalGradeChange=gradeSelect.onchange===legacyGradeChange?legacyNativeGradeChange:gradeSelect.onchange;
+  legacyNativeGradeChange=originalGradeChange;
+  legacyGradeChange=()=>{originalGradeChange?.call(gradeSelect);fillBranch();};
+  gradeSelect.onchange=legacyGradeChange;
   branchSelect.onchange=()=>{const current=legacyClassFromForm();document.getElementById('odHedefSayi').textContent='👥 Bu ödev '+(current?.students?.length||0)+' öğrenciye gidecek';};
-  fillBranch();
+  legacyGradeChange();
  }
- async function legacyHomework(){
-  const teacherToken=token();
-  if(!teacherToken){window.yoToast?.('Öğretmen hesabınla giriş yapmalısın.');return;}
-  // Load authoritative classes before the original modal so no global class
-  // data is ever displayed as a selector.
-  legacyClassList=await ownClasses();
-  // Sınıf yoksa sessiz bildirim yerine açıklayan pencere açılır (öğretmen panelinde bildirim görünmeyebiliyor).
-  if(!legacyClassList.length)return openHomework();
-  sessionStorage.setItem('ing_ogr_token',teacherToken);
-  if(typeof window.odevEkraniAc!=='function'||!document.getElementById('odModal')){
-   // The standalone teacher portal does not ship the classic coach modal.
-   // Always open a functional owned-class homework form on the first click.
-   return openHomework();
+ async function openLegacy(title,nativeModal,fallback,show){
+  if(!nativeModal)return fallback();
+  const teacherToken=token(),loading=modal(title,'');
+  try{
+   const owned=await ownClasses();
+   if(sheet!==loading)return;
+   if(token()!==teacherToken){loading.remove();sheet=null;return;}
+   if(!owned.length)return fallback(owned);
+   if(nativeModal.parentElement!==document.body)document.body.append(nativeModal);
+   nativeModal.style.position='fixed';
+   nativeModal.style.inset='0';
+   nativeModal.style.setProperty('z-index','2147483646','important');
+   nativeModal.style.visibility='visible';
+   nativeModal.removeAttribute('hidden');
+   sessionStorage.setItem('ing_ogr_token',teacherToken);
+   await show(owned);
+   nativeModal.style.display='flex';
+   loading.remove();
+   if(sheet===loading)sheet=null;
+   nativeModal.querySelector('button:not([disabled]),[tabindex="0"]')?.focus({preventScroll:true});
+  }catch(e){
+   if(sheet!==loading)return;
+   nativeModal.style.display='none';
+   body().textContent=e.message||'Sınıf aracı açılamadı.';
   }
-  await window.odevEkraniAc();
-  const nativeModal=document.getElementById('odModal');
-  if(!nativeModal)throw Error('Önceki Ödev Ver ekranı bulunamadı.');
-  // The legacy homework overlay may be nested inside a transformed/stacked
-  // teacher dashboard. Portal it to body so it cannot sit behind that dashboard.
-  if(nativeModal.parentElement!==document.body)document.body.appendChild(nativeModal);
-  nativeModal.style.position='fixed';
-  nativeModal.style.inset='0';
-  nativeModal.style.zIndex='2147483646';
-  nativeModal.style.visibility='visible';
-  nativeModal.style.display='flex';
-  nativeModal.removeAttribute('hidden');
+ }
+ function legacyHomework(){
+  const nativeModal=typeof window.odevEkraniAc==='function'?document.getElementById('odModal'):null;
+  return openLegacy('📝 Ödev Ver',nativeModal,openHomework,showLegacyHomework);
+ }
+ async function showLegacyHomework(owned){
+  legacyClassList=owned;
+  await window.odevEkraniAc({ownedClasses:true});
   setLegacyHomeworkClasses();
-  // Keep the original modal at the front even when another dashboard redraw
-  // happens during the async class lookup.
-  nativeModal.style.zIndex='2147483646';
-  nativeModal.querySelector('button:not([disabled]),[tabindex="0"]')?.focus({preventScroll:true});
   const button=document.getElementById('odVer');
   if(!button)throw Error('Ödev Ver butonu bulunamadı.');
   if(legacyHomeworkSaveInstalled)return;
@@ -290,18 +305,14 @@
  // Original announcement management dialog; keep theme, image, frequency and list.
  // Only the audience choices come from the current teacher's real classrooms.
  let announced=null;
- async function legacyAnnouncement(){
-  const classes=await ownClasses();
-  if(!classes.length)return openAnnouncement();
-  const modal=document.getElementById('duyuruYonetimModal');
-  if(!modal)return openAnnouncement();
-  const currentToken=token();sessionStorage.setItem('ing_ogr_token',currentToken);
+ function legacyAnnouncement(){
+  const nativeModal=document.getElementById('duyuruYonetimModal');
+  return openLegacy('📢 Sınıfına Duyuru Yap',nativeModal,openAnnouncement,owned=>showLegacyAnnouncement(nativeModal,owned));
+ }
+ function showLegacyAnnouncement(modal,classes){
   if(typeof window.ogretmenMenuDuyuruAc==='function')window.ogretmenMenuDuyuruAc();
   else{document.getElementById('ogretmenMenuModal')?.style.setProperty('display','none');modal.style.display='flex';}
   modal.classList.add('dm-own-class-announcements');
-  if(modal.parentElement!==document.body)document.body.append(modal);
-  modal.style.position='fixed';modal.style.inset='0';modal.style.zIndex='2147483646';
-  modal.style.visibility='visible';modal.style.display='flex';
   const targetArea=document.getElementById('duyuruHedefSecimAlani');
   const originalEvery=document.getElementById('duyuruHerkesCb')?.closest('label');
   if(originalEvery)originalEvery.style.display='none';

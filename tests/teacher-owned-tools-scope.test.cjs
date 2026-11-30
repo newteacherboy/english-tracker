@@ -68,7 +68,7 @@ test('Artı-Eksi, Ödev and Duyuru use exact owned 5/A roster and class ID',asyn
 });
 
 test('Sınıflarım and Sınıf Raporları live in Quick Actions, not All Tools',()=>{
- const a=workspace.indexOf("const actions=board.querySelector('.dm-midnight-actions')"),b=workspace.indexOf("const extra=board.querySelector('.dm-midnight-extra')",a);
+ const a=workspace.indexOf("const actions=board.querySelector('.dm-midnight-actions')"),b=workspace.indexOf("board.dmSyncAdminTools=verified=>",a);
  assert(a>=0&&b>a);
  const quick=workspace.slice(a,b);
  assert.match(quick,/add\(actions,'Sınıflarım'/);
@@ -95,7 +95,7 @@ test('teacher home and teacher panel retain the classic Ödev and Duyuru layouts
  assert.match(tools,/duyuruEkleGonder/);
  assert.match(tools,/classId:chosen.id/);
  assert.match(tools,/studentId:stu.value/);
- assert.match(tools,/window\.odevEkraniAc\(\)/);
+ assert.match(tools,/window\.odevEkraniAc\(\{ownedClasses:true\}\)/);
  assert.match(tools,/document\.getElementById\('odSinif'\)/);
  assert.match(tools,/document\.getElementById\('odSube'\)/);
  assert.match(tools,/document\.querySelectorAll\('#odKonular input\[data-k\]:checked'\)/);
@@ -125,4 +125,30 @@ test('the original announcement management retains image theme and display count
  assert.match(tools,/duyuruGosterimSelect/);
  assert.match(tools,/stopImmediatePropagation/);
  assert.match(server,/image_link:imageLink\|\|null,theme,display_limit:limit/);
+});
+
+test('the first homework or announcement click shows feedback while owned classes load',async()=>{
+ const {JSDOM}=require('jsdom');
+ const dom=new JSDOM('<!doctype html><body><div id="odModal" style="display:none"></div><div id="duyuruYonetimModal" style="display:none"></div></body>',{url:'https://example.test',runScripts:'outside-only'});
+ const w=dom.window;
+ try{
+  w.sessionStorage.setItem('ing_ogr_token','teacher-token');
+  let respond,reads=0;
+  w.fetch=()=>{reads++;return new Promise(resolve=>{respond=classes=>resolve({ok:true,json:async()=>({ok:true,classes})});});};
+  w.odevEkraniAc=()=>assert.fail('Closing the loading panel must cancel the pending tool');
+  w.eval(tools);
+  for(const tool of ['legacyHomework','legacyAnnouncement']){
+   const opening=w.dmTeacherOwnedTools[tool]();
+   assert.match(w.document.querySelector('.dm-owned-veil').textContent,/Sınıflar yükleniyor/);
+   w.document.querySelector('.dm-owned-close').click();
+   respond([{id:'owned-a',classNo:5,branch:'A'}]);
+   await opening;
+   assert.equal(w.document.querySelector('.dm-owned-veil'),null);
+  }
+  const empty=w.dmTeacherOwnedTools.legacyHomework();
+  respond([]);
+  await empty;
+  assert.equal(reads,3,'the empty state uses the class response already received');
+  assert.match(w.document.querySelector('.dm-owned-veil').textContent,/henüz sınıfın yok/);
+ }finally{w.close();}
 });

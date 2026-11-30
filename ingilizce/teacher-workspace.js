@@ -4,13 +4,15 @@ const style=document.createElement('link');style.rel='stylesheet';style.href='te
 const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-admin';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
- const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261112-sinif-yok';
+ const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261130-first-action';
  script.onload=()=>resolve(true);script.onerror=()=>resolve(false);document.head.append(script);
 });
 async function openOwnedTool(key){
- if(!token()){window.yoToast?.('Öğretmen hesabınla giriş yapmalısın.');return;}
- const loaded=await ownedToolReady;
- if(!loaded||typeof window.dmTeacherOwnedTools?.[key]!=='function'){window.yoToast?.('Sınıf araçları yüklenemedi. Sayfayı yenile.');return;}
+ const teacherToken=token();
+ if(!teacherToken){window.yoToast?.('Öğretmen hesabınla giriş yapmalısın.');return;}
+ if(!window.dmTeacherOwnedTools)await ownedToolReady;
+ if(teacherToken!==token())return;
+ if(typeof window.dmTeacherOwnedTools?.[key]!=='function'){window.yoToast?.('Sınıf araçları yüklenemedi. Sayfayı yenile.');return;}
  try{await window.dmTeacherOwnedTools[key]();}catch(e){window.yoToast?.(e.message||'Sınıf aracı açılamadı.');}
 }
 
@@ -525,7 +527,7 @@ function installCatalog(){
  $('dmStudyPracticeCatalog')?.remove();
  const help=$('yardimIcerikAlani');if(visible($('yardimModal'))&&help){const sig=items.map(x=>x.code+'|'+x.name+'|'+x.description).join(';');let box=$('dmFeatureHelp');if(!box){box=document.createElement('section');box.id='dmFeatureHelp';box.className='dm-catalog-help';help.prepend(box);helpSignature='';}if(sig!==helpSignature){helpSignature=sig;box.replaceChildren();for(const f of items){const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=f.name;p.textContent=f.description||f.howTo||guide[f.code]||(f.group==='Oyunlar'?'Oyunlar sekmesinden '+f.name+' oyununu aç; varsa sınıf ve ünite seçip başlat.':f.group+' bölümündeki '+f.name+' özelliğini kullan.');a.append(h,p);box.append(a);}}const q=String($('yardimAramaInput')?.value||'').toLocaleLowerCase('tr');for(const a of box.children)a.hidden=!!q&&!a.textContent.toLocaleLowerCase('tr').includes(q);}
 }
-window.dmTeacherWorkspace={paintBadge,refresh,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
+window.dmTeacherWorkspace={paintBadge,refresh,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
 const report=$('yoModal');if(report)watcher.observe(report,{attributes:true,attributeFilter:['class','style']});

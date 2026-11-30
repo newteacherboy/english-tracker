@@ -61,9 +61,9 @@
     sayac();
   }
   function sayac() { $('odKonuSay').innerText = secKonu.size ? `${secKonu.size} konu seçili` : ''; $('odOyunSay').innerText = secOyun.size ? `${secOyun.size} oyun seçili` : ''; }
-  async function odevEkraniAc() {
+  async function odevEkraniAc({ownedClasses=false}={}) {
     if (!OGRT()) { if (typeof ogretmenPaneliAc === 'function') ogretmenPaneliAc(); return; }
-    if (!Array.isArray(globalDataCache) || globalDataCache.length <= 1) { if (typeof listeYenile === 'function') await listeYenile(); }
+    if (!ownedClasses && (!Array.isArray(globalDataCache) || globalDataCache.length <= 1)) { if (typeof listeYenile === 'function') await listeYenile(); }
     konuCache = null; secKonu = new Set(); secOyun = new Set(); secUnite = new Set(); hedefYildiz = 2;
     $('odSinif').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(s => `<option value="${s}">${s}. sınıf</option>`).join('');
     let sk = ogrenciler().map(u => Number(u.Sinif || u.sinif)).filter(Boolean); if (sk.length) $('odSinif').value = String(sk.sort((a, b) => sk.filter(x => x === b).length - sk.filter(x => x === a).length)[0]);

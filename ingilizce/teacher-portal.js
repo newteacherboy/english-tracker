@@ -789,11 +789,12 @@
   if(action==='individual'){individualReport();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}
   if(action==='oral'){void openTeacherOral();return;}
-  if(action==='announcements'){void window.dmTeacherOwnedTools?.legacyAnnouncement?.();return;}
-  if(['performance','homework','reports','weak','parent','exams'].includes(action)){
-   const tool=action==='performance'?'performance':action==='homework'?'legacyHomework':'reports';
-   const launch=async()=>{if(typeof window.dmTeacherOwnedTools?.[tool]!=='function')throw Error('Sınıf araçları henüz yüklenmedi. Sayfayı yenile.');await window.dmTeacherOwnedTools[tool]();};
-   void launch().catch(e=>window.yoToast?.(e.message));return;
+  if(['performance','homework','announcements','reports','weak','parent','exams'].includes(action)){
+   const tool={performance:'performance',homework:'legacyHomework',announcements:'legacyAnnouncement'}[action]||'reports';
+   const launch=window.dmTeacherWorkspace?.openOwnedTool;
+   if(launch)void launch(tool);
+   else void Promise.resolve().then(()=>window.dmTeacherOwnedTools[tool]()).catch(()=>window.yoToast?.('Sınıf aracı açılamadı.'));
+   return;
   }
   const map={
    performance:/ders içi performans/i,
