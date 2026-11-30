@@ -253,4 +253,59 @@
   margin:4px 0 2px!important;text-align:center!important;
   font:700 14px/1.45 Nunito,system-ui,sans-serif!important;color:#334155!important;
 }
+/* Pro & Premium Pro discovery bottom sheet */
+#dmProPromoSheet.dm-notice-sheet .dm-notice-panel {text-align:center!important}
+#dmProPromoSheet.dm-notice-sheet .dm-notice-copy {
+  text-align:center!important;padding:2px 2px 6px!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-preview-tag {
+  display:inline-block!important;margin:0 auto 6px!important;padding:3px 10px!important;
+  border-radius:999px!important;background:#fef3c7!important;border:1px solid #f59e0b55!important;
+  color:#92400e!important;font:800 11.5px/1.2 Nunito,system-ui,sans-serif!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-eyebrow {
+  display:inline-block!important;margin:0 auto 6px!important;padding:4px 12px!important;
+  border-radius:999px!important;background:#fff1f2!important;border:1px solid #fecdd3!important;
+  color:#be123c!important;font:900 11px/1.2 Nunito,system-ui,sans-serif!important;letter-spacing:.5px!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-title {
+  margin:2px 0 6px!important;text-align:center!important;color:#142442!important;
+  font:900 clamp(21px,5.6vw,26px)/1.2 Nunito,system-ui,sans-serif!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-lead {
+  margin:0 0 12px!important;text-align:center!important;color:#52627a!important;
+  font:650 14.5px/1.45 Nunito,system-ui,sans-serif!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-perks {
+  list-style:none!important;margin:0 0 6px!important;padding:0!important;
+  display:grid!important;gap:8px!important;text-align:left!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-perks li {
+  display:flex!important;align-items:center!important;gap:11px!important;
+  padding:10px 12px!important;border-radius:14px!important;
+  background:#f8fafc!important;border:1px solid #e2e8f0!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-ico {
+  width:34px!important;height:34px!important;border-radius:11px!important;flex:none!important;
+  display:grid!important;place-items:center!important;background:#fff!important;
+  box-shadow:0 2px 6px #14244212!important;font-size:18px!important;line-height:1!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-perks li > span:last-child {
+  display:grid!important;gap:1px!important;min-width:0!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-perks b {
+  font:850 14px/1.25 Nunito,system-ui,sans-serif!important;color:#142442!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-promo-perks small {
+  font:600 12.5px/1.35 Nunito,system-ui,sans-serif!important;color:#5b6b84!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-notice-actions .dm-promo-next {
+  border-color:#cbd5e1!important;background:#f8fafc!important;color:#1e293b!important;
+  font:800 14px/1.25 Nunito,system-ui,sans-serif!important;
+}
+#dmProPromoSheet.dm-notice-sheet .dm-notice-actions .dm-promo-skip {
+  border:0!important;background:transparent!important;color:#64748b!important;
+  min-height:36px!important;padding:6px 10px!important;
+  font:700 13.5px/1.2 Nunito,system-ui,sans-serif!important;
+}
 }
