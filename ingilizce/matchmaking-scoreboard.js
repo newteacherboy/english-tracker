@@ -1,7 +1,6 @@
 (() => {
   'use strict';
 
-  const base = new URL('.', document.currentScript.src);
   const escape = text => String(text ?? '').replace(/[&<>"']/g, ch =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
   const keyed = new WeakMap();
@@ -11,7 +10,6 @@
     const name = race ? 'Canlı Kelime Yarışı' : 'Canlı Düello';
     return '<section class="dm-matchboard dm-matchboard-'+game+'" aria-label="'+name+'">'+
       '<header><strong>'+name+'</strong><button type="button" data-match-close aria-label="Beklemeyi kapat">×</button></header>'+
-      '<div class="dm-matchboard-scene"><img class="dm-matchboard-art" src="'+new URL('friends-assets/match-scoreboard-'+game+'.webp',base)+'" alt="" width="1024" height="683"></div>'+
       '<div class="dm-matchboard-players">'+
       '<div class="dm-matchboard-player"><span data-match-self class="dm-matchboard-avatar"></span><span><b>Sen</b><small>Oyuncu</small></span></div>'+
       '<div class="dm-matchboard-clock" role="timer" aria-label="Arena Saati"><strong data-timer>'+String(seconds).padStart(2,'0')+'</strong><small>Saniye</small></div>'+

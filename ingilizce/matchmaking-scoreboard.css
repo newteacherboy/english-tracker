@@ -28,7 +28,7 @@ body .ld-layer.dm-match-wait {
   gap: clamp(8px, 1.5dvh, 16px);
   padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
     max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
-  background: var(--dm-match-night);
+  background: radial-gradient(ellipse at 50% 38%, var(--dm-match-back), var(--dm-match-night) 72%);
   color: #fff;
   font: 750 15px/1.24 Nunito, system-ui, sans-serif;
 }
@@ -49,13 +49,19 @@ body .ld-layer.dm-match-wait {
   pointer-events: none;
 }
 .dm-matchboard::before {
-  inset: -16px;
-  background: var(--dm-arena-art) center 42% / cover no-repeat;
-  filter: blur(12px);
-  opacity: .72;
+  /* Draw the original scene as one viewport backdrop. Keep both characters visible. */
+  inset: auto;
+  left: 50%;
+  top: 37%;
+  width: clamp(100%, 60dvh, 119%);
+  aspect-ratio: 3 / 2;
+  transform: translate(-50%, -50%);
+  background: var(--dm-arena-art) center / 100% 100% no-repeat;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 82%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 82%, transparent);
 }
 .dm-matchboard::after {
-  background: linear-gradient(180deg, var(--dm-match-night), transparent 29%, transparent 58%, var(--dm-match-night) 83%);
+  background: linear-gradient(180deg, var(--dm-match-night), transparent 22%, transparent 51%, var(--dm-match-night) 75%);
 }
 .dm-matchboard > header {
   grid-row: 1;
@@ -90,24 +96,6 @@ body .ld-layer.dm-match-wait {
 .dm-matchboard button:disabled {
   opacity: .55;
   cursor: default;
-}
-.dm-matchboard-scene {
-  grid-row: 2;
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 0;
-  margin-inline: calc(-1 * max(14px, env(safe-area-inset-left))) calc(-1 * max(14px, env(safe-area-inset-right)));
-}
-.dm-matchboard-art {
-  position: absolute;
-  display: block;
-  width: min(100%, 1180px);
-  height: auto;
-  max-height: 100%;
-  object-fit: contain;
-  object-position: center;
-  mask-image: linear-gradient(180deg, transparent, #000 8%, #000 91%, transparent);
 }
 .dm-matchboard-players {
   grid-row: 3;
@@ -241,7 +229,14 @@ body .ld-layer.dm-match-wait {
     column-gap: clamp(16px, 3vw, 42px);
   }
   .dm-matchboard > header { grid-column: 1 / -1; }
-  .dm-matchboard-scene { grid-row: 2 / -1; grid-column: 1; margin-inline: 0; }
   .dm-matchboard-players, .dm-matchboard-copy, .dm-matchboard-actions { grid-column: 2; }
-  .dm-matchboard::after { background: linear-gradient(90deg, transparent 20%, var(--dm-match-night) 95%); }
+  .dm-matchboard::before {
+    left: 31%;
+    top: 54%;
+    width: min(74%, 156dvh);
+  }
+  .dm-matchboard::after {
+    background: linear-gradient(90deg, var(--dm-match-night), transparent 14%,
+      transparent 46%, var(--dm-match-night) 73%);
+  }
 }
