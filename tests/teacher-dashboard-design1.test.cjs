@@ -43,9 +43,9 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
   assert.equal(record.sha256,createHash('sha256').update(svg).digest('hex'));
 
  }
- assert.match(source,/teacher-dashboard-selected\.css\?v=20261115-design1/);
- assert.ok(index.includes('teacher-workspace.js?v=20261128-retire-papizzle-candy'));
- assert.match(css,/\.dm-midnight-actions\s*\{\s*display:grid!important;\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
+ assert.match(source,/teacher-dashboard-selected\.css\?v=20261130-coral-home/);
+ assert.ok(index.includes('teacher-workspace.js?v=20261130-teacher-coral'));
+ assert.match(css,/\.dm-midnight-actions\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
  assert.match(css,/teacher-dashboard-assets\/trophy\.svg/);
 });
 test('design 1 preserves 4 quick-access cards, 8 two-column actions, Papi, stats and personal Parkur',()=>{

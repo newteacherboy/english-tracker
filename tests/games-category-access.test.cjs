@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {JSDOM}=require(process.env.JSDOM_MODULE||'jsdom');
-test('two-level categories, topic replacement, and exhausted-game purchase entry',async()=>{
+test('teacher topic category replaces the game list and student quota still controls premium entry',async()=>{
  const fixture=fs.readFileSync('tests/games-hub-ui.cjs','utf8').match(/body:`([\s\S]*?)`\}\);/)[1];
  const dom=new JSDOM(fixture,{url:'https://games.test/',runScripts:'dangerously',pretendToBeVisual:true});
  const w=dom.window;let remaining=0,opened=0,offers=[];
@@ -10,18 +10,18 @@ test('two-level categories, topic replacement, and exhausted-game purchase entry
  w.eval(fs.readFileSync('ingilizce/konu-oyunlari.js','utf8'));
  w.eval(fs.readFileSync('ingilizce/activity-ui.js','utf8'));w.dmGamesUI.enter();
  const d=w.document,click=s=>d.querySelector(s).click(),tick=()=>new Promise(r=>setTimeout(r,10));
- assert.equal(d.querySelectorAll('[data-gg-main]').length,2);
+ d.querySelector('.az-grid2x2').insertAdjacentHTML('beforeend','<button id="premiumWordMatchActivity" class="az-gcard" onclick="premiumKelimeEslestirmeAc()">Candy Papiş</button>');
+ w.dmTeacherPortalMode=true;w.dmGamesUI.enter();
+ assert.deepEqual([...d.querySelectorAll('[data-gg-main]')].map(b=>b.textContent),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
  assert.equal(d.querySelector('.gg-tabs').hidden,true);
- click('[data-gg-main=free]');assert.equal(d.querySelector('.gg-tabs').hidden,false);
- assert.equal([...d.querySelectorAll('.gg-tabs [data-gg-party]')].filter(b=>!b.hidden).length,5);
- for(const category of ['solo','duo','free','break']){
-  click('[data-gg-party='+category+']');click('#ggKonuTab');await tick();
+ for(const category of ['all','free']){
+  click('[data-gg-main='+category+']');click('[data-gg-main=konu]');
   const hub=d.querySelector('.kg-hub'),list=d.querySelector('.gg-overview');
   assert.equal(list.style.display,'none');assert.equal(hub.hidden,false);
   assert(hub.compareDocumentPosition(list)&w.Node.DOCUMENT_POSITION_FOLLOWING);
-  click('[data-gg-party=solo]');assert.equal(hub.hidden,true);assert.equal(hub.style.display,'none');
+  click('[data-gg-main='+category+']');assert.equal(hub.hidden,true);assert.equal(hub.style.display,'none');
  }
- click('[data-gg-main=premium]');
+ w.dmTeacherPortalMode=false;w.dmGamesUI.enter();
  click('[data-gg-source=premiumWordMatchActivity]');await tick();
  assert.equal(opened,0);assert.deepEqual(offers,[]);
  assert.match(d.querySelector('#ggExhausted').textContent,/Bugünlük ücretsiz hakkın bitti/);

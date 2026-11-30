@@ -55,15 +55,19 @@ const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES?process.
  const page=await browser.newPage();
  await page.route('https://games.test/**',r=>{
   const pathname=new URL(r.request().url()).pathname;
-  if(pathname!=='/')return r.fulfill({path:path.resolve('ingilizce','.'+pathname)});
-  return r.fulfill({contentType:'text/html',body:`<!doctype html><section id="tab-aktiviteler" class="active"><div class="dc-focus-card"><div class="az-grid2x2">${[['rallyActivity','Kelime Rallisi'],['towerActivity','Dengesiz Kule'],['kelimeGoluSolo','Kelime Golü']].map(([id,title])=>'<button id="'+id+'" class="az-gcard"><span class="az-gcard-title">'+title+'</span></button>').join('')}</div></div></section><script>window.yo={altin:0};window.dmProgression={allowed:()=>true};</script><script src="activity-ui.js"></script>`});
+  if(pathname!=='/'){
+   const asset=path.resolve('ingilizce','.'+pathname);
+   return /\.(svg|webp|png|woff2)$/.test(pathname)&&!fs.existsSync(asset)?r.fulfill({status:404,body:''}):r.fulfill({path:asset});
+  }
+  return r.fulfill({contentType:'text/html',body:`<!doctype html><section id="tab-aktiviteler" class="active"><div class="dc-focus-card"><div class="az-grid2x2">${[['rallyActivity','Kelime Rallisi'],['towerActivity','Dengesiz Kule'],['kelimeGoluSolo','Kelime Golü']].map(([id,title])=>'<button id="'+id+'" class="az-gcard"><span class="az-gcard-title">'+title+'</span></button>').join('')}</div></div></section><script>window.yo={altin:0};window.dmMeduPro={};window.dmProgression={allowed:()=>true};</script><script src="activity-ui.js"></script>`});
  });
  await page.goto('https://games.test/');
  for(const teacher of [false,true]){
   await page.evaluate(t=>{window.dmTeacherPortalMode=t;dmGamesUI.enter();},teacher);
   const ids=await page.locator('.gg-shelf-card').evaluateAll(cards=>cards.map(c=>c.dataset.ggSource));
-  assert.deepEqual(ids.slice(0,2),['kelimeGoluSolo','papizzleActivity']);assert.equal(ids.at(-1),'rallyActivity');
+  assert(!ids.includes('rallyActivity'));
+  assert(!ids.includes('towerActivity'));
  }
- console.log('PASS premium order for student and teacher');await page.close();
+ console.log('PASS retired games stay out of both catalogs');await page.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

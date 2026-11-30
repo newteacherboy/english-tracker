@@ -266,11 +266,52 @@ body.dm-discovery-login #login-container :is(h2, label, .dm-logo-row *) { color:
 body.dm-discovery-login #login-container :is(.subtitle, .dm-login-label, small) { color: var(--fd-copy) !important; }
 body.dm-discovery-login #login-container :is(a, .fd-login-back) { color: #005a58 !important; }
 body.dm-discovery-login #login-container .fd-login-back { background: var(--fd-glass); }
-.tp-shade.tp-glass-login { background: rgba(31, 70, 89, .34); backdrop-filter: blur(12px); }
-.tp-glass-login .tp-card { background: #e8f5f8; color: var(--fd-ink); border: 1px solid #fff; box-shadow: none; }
-.tp-glass-login .tp-card :is(h1,p,label,small) { color: var(--fd-ink); }
-.tp-glass-login .tp-card input { background: #f8fcfe; border-color: #798fa2; color: var(--fd-ink); font-size: 16px; }
-.tp-glass-login .tp-card .tp-primary { background: var(--fd-teal); color: #fff; }
+.tp-shade.tp-glass-login {
+  background:#14203978;
+  backdrop-filter:blur(6px);
+}
+.tp-shade.tp-glass-login .tp-card {
+  box-sizing:border-box;
+  width:min(100%,420px);
+  padding:clamp(17px,5vw,28px);
+  background:#fff;
+  color:#171e38;
+  border:0;
+  box-shadow:0 18px 42px #16234139;
+  font:600 15px/1.4 Nunito,system-ui,sans-serif;
+}
+.tp-glass-login .tp-code-cap {display:block;margin:0 auto 6px}
+.tp-glass-login .tp-card h1 {
+  margin:5px 36px 10px 0;
+  color:#171e38;
+  font:950 clamp(22px,6vw,28px)/1.12 Nunito,system-ui,sans-serif;
+}
+.tp-glass-login .tp-card :is(p,label,small) {color:#232b44}
+.tp-glass-login .tp-card p:empty {display:none}
+.tp-glass-login .tp-card input {
+  box-sizing:border-box;
+  background:#fff;
+  border-color:#8a90a2;
+  color:#171e38;
+  font-size:16px;
+}
+.tp-glass-login .tp-card input:focus {outline:2px solid #ba243b;outline-offset:2px}
+.tp-glass-login .tp-card .tp-primary {
+  min-height:46px;
+  background:linear-gradient(#f84c61,#c9203c);
+  color:#fff;
+  border:1px solid #c22b42;
+  box-shadow:0 3px 0 #9e1a31;
+}
+.tp-glass-login .tp-card [data-reset] {
+  min-height:44px;
+  justify-self:center;
+  color:#9f2039;
+  background:#fff;
+  border-color:#f3c5cc;
+}
+.tp-glass-login .tp-card .tp-close {color:#171e38;border-color:#eee6eb}
+.tp-glass-login .tp-card .tp-error {color:#a51b35}
 
 @media (max-width: 480px) {
   #dmDiscovery .fd-screen {

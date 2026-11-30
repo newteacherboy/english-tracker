@@ -1019,3 +1019,73 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
 @keyframes launch-premium-shine {0%,20%{left:-60%}70%,100%{left:140%}}
 @media(prefers-reduced-motion:reduce){.launch-premium-pro::after{animation:none}}
 @media(max-width:360px){.launch-cta-row{gap:7px}.farm-launch-play{padding-inline:14px}.launch-premium-pro{font-size:10px;padding-inline:8px}}
+
+@layer bilgiIslands {
+  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories[hidden] {display:none!important}
+  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories {
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:6px;
+    margin:4px 0 12px;
+  }
+  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories button {
+    box-sizing:border-box;
+    min-width:0;
+    min-height:44px;
+    padding:5px 3px;
+    border:1px solid #ead4dd;
+    border-radius:13px;
+    background:#fff;
+    color:#25253f;
+    box-shadow:0 2px 0 #eadde6;
+    font:950 clamp(10px,3.1vw,15px)/1.12 Nunito,system-ui,sans-serif;
+    cursor:pointer;
+  }
+  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories button[aria-pressed="true"] {
+    color:#fff;
+    border-color:#e95b6b;
+    background:linear-gradient(#f84d63,#c9213e);
+    box-shadow:0 3px 0 #a51c36,inset 0 1px 0 #ffa0aa;
+  }
+  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories button:focus-visible {
+    outline:2px solid #a72643;
+    outline-offset:3px;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-page[data-gg-party="free"] .gg-overview {
+    grid-template-columns:1fr!important;
+    gap:7px!important;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card.gg-list-row {
+    display:grid!important;
+    grid-template-columns:clamp(55px,16vw,82px) minmax(0,1fr) 42px!important;
+    align-items:center;
+    min-height:58px!important;
+    padding:5px 6px!important;
+    border:1px solid #ebe5eb!important;
+    border-radius:13px!important;
+    background:#fff!important;
+    box-shadow:0 1px 0 #eee7ed!important;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-cover {
+    width:100%!important;height:clamp(45px,14vw,66px)!important;
+    margin:0!important;aspect-ratio:auto!important;border-radius:8px!important;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-copy {
+    min-width:0;padding:2px 7px!important;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-copy strong {
+    color:#22253d!important;
+    font:950 clamp(13px,4vw,18px)/1.13 Nunito,system-ui,sans-serif!important;
+    overflow-wrap:anywhere;white-space:normal!important;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-copy small[hidden] {display:none!important}
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-action {
+    display:grid!important;place-items:center!important;
+    justify-self:end;width:38px!important;height:32px!important;margin:0!important;
+    border:0!important;border-radius:12px!important;
+    background:linear-gradient(#f84d63,#c9213e)!important;
+    color:#fff!important;box-shadow:0 2px 0 #a51c36!important;animation:none!important;
+  }
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-action::after {display:none!important}
+  html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-action svg {width:17px;height:17px}
+}

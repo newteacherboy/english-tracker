@@ -88,17 +88,19 @@ test('multiple units toggle independently, skip exhausted units and preserve fai
  }finally{w.dmTeacherOral.close();w.close();}
 });
 
-test('premium order starts with Kelime Golü and Papizzle and ends with rally for both roles',()=>{
+test('teacher and student game catalogs both hide retired games',async()=>{
  const fixture=fs.readFileSync('tests/games-hub-ui.cjs','utf8').match(/body:`([\s\S]*?)`\}\);/)[1];
  const dom=new JSDOM(fixture,{url:'https://games.test/',runScripts:'dangerously',pretendToBeVisual:true}),w=dom.window;
  try{
+ w.fetch=async()=>({ok:true,json:async()=>({ok:true})});
  const grid=w.document.querySelector('.az-grid2x2');
  for(const id of ['rallyActivity','towerActivity','kelimeGoluSolo']){const b=w.document.createElement('button');b.id=id;b.className='az-gcard';b.textContent=id;grid.append(b);}
  w.eval(fs.readFileSync('ingilizce/activity-ui.js','utf8'));
  for(const teacher of [false,true]){
   w.dmTeacherPortalMode=teacher;w.dmGamesUI.enter();
   const ids=[...w.document.querySelectorAll('.gg-shelf-card')].map(c=>c.dataset.ggSource);
-  assert.deepEqual(ids.slice(0,2),['kelimeGoluSolo','papizzleActivity']);assert.equal(ids.at(-1),'rallyActivity');
+  assert(!ids.includes('rallyActivity'));
+  assert(!ids.includes('towerActivity'));
  }
- }finally{w.close();}
+ }finally{await new Promise(setImmediate);w.close();}
 });
