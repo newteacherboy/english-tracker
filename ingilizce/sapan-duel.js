@@ -132,7 +132,19 @@
         dialog.prepend(s.inviteClock);
       } else if (match.state === 'finished') {
         const title = match.myXP > match.theirXP ? 'Kazandın!' : match.myXP === match.theirXP ? 'Berabere!' : match.opponent + ' kazandı!';
-        showPanel(title, 'Sen ' + match.myXP + ' XP · ' + match.opponent + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
+        const dialog = showPanel(title, 'Sen ' + match.myXP + ' XP · ' + match.opponent + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
+        if (match.reward) {
+          const prize = document.createElement('p');
+          const amount = document.createElement('strong');
+          amount.textContent = '+' + match.reward.xp + ' XP · +' + match.reward.gold + ' altın';
+          prize.append(amount);
+          dialog.querySelector('button').before(prize);
+          if (match.reward.yo) {
+            window.dmApplyRewardState?.(match.reward.yo, lobby.who());
+            window.dmProgression?.refresh?.(true);
+            document.dispatchEvent(new Event('dm:state'));
+          }
+        }
       } else {
         showPanel(name, s.waitView ? 'Davet kapandı veya bekleme süresi doldu.' : 'Düello sona erdi.', [['Kapat', close]]);
       }
