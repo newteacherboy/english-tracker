@@ -31,9 +31,10 @@ for(let i=0;i<5;i++){
  add('crest'+i,[(i-2)*.115,.07,1.11+(i===2?.12:0)],[.105,.21,.33],i%2?purple:pink,'crest');
  add('tail'+i,[(i-2)*.115,.56,-.74],[.105,.47,.13],i%2?purple:blue,'tail');
 }
+const clappingParts=parts.filter(part=>part.kind!=='wing').concat(parts.filter(part=>part.kind==='wing'));
 function compile(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
-function mount(canvas){
- let gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:false});
+function mount(canvas,{holdFrame=false}={}){
+ let gl=canvas.getContext('webgl',{alpha:true,antialias:true,preserveDrawingBuffer:holdFrame});
  if(!gl)return null;
  let program=gl.createProgram();gl.attachShader(program,compile(gl,gl.VERTEX_SHADER,VS));gl.attachShader(program,compile(gl,gl.FRAGMENT_SHADER,FS));gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))return null;gl.useProgram(program);
  const loc={};for(const name of ['pos','rad','yaw','roll','pitch','aspect','tint'])loc[name]=gl.getUniformLocation(program,name);
@@ -46,29 +47,44 @@ function mount(canvas){
  gl.enableVertexAttribArray(P);gl.enableVertexAttribArray(N);gl.disable(gl.DEPTH_TEST);
  let running=true,mood='idle',time=0,previous=0,raf=0;
  function draw(ms){
-  if(!running)return;let dt=previous?Math.min((ms-previous)/1000,.08):0;previous=ms;time+=dt;
+  raf=0;if(!running)return;let dt=previous?Math.min((ms-previous)/1000,.08):0;previous=ms;time+=dt;
   let w=Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,1.5)),h=Math.round(canvas.clientHeight*Math.min(devicePixelRatio||1,1.5));
   if(w&&h&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.vertexAttribPointer(P,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.vertexAttribPointer(N,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.uniform1f(loc.aspect,Math.max(.7,w/h));
-  const t=time;
-  for(const part of parts){
-   let [x,y,z]=part.p;let yaw=0,roll=0,pitch=0;
+  const t=time,clapping=mood==='clap';
+  const beat=clapping?Math.min(4,Math.max(0,(t-.16)/.48)):0;
+  const clap=Math.sin(Math.PI*(beat%1))**2;
+  for(const part of clapping?clappingParts:parts){
+   let [x,y,z]=part.p;let yaw=0,roll=0,pitch=0,eyeScale=1;
+   if(clapping){
+    if(part.kind!=='foot')z+=.075*clap;
+    if(part.kind==='wing'){
+     x-=part.side*.44*clap;
+     y-=.55*clap;
+     z+=.17*clap;
+     roll=-part.side*.91*clap;
+    }
+    if(part.kind==='eye')eyeScale=1-.83*clap;
+    if(part.kind==='head'&&part.id.startsWith('cheek'))z+=.05*clap;
+    if(part.kind==='beak'&&part.id!=='beak')z-=.075*clap;
+    if(part.kind==='crest')roll=.12*Math.sin(beat*2*Math.PI);
+   }
    if(mood==='walk'){if(part.kind==='foot')z+=Math.max(0,Math.sin(t*11*part.side))*.18;else z+=Math.abs(Math.sin(t*11))*.042;if(part.kind==='tail')roll=.12*Math.sin(t*11);if(part.kind==='wing')roll=part.side*.09*Math.sin(t*11);}
    if(mood==='happy'||mood==='celebrate'){if(part.kind!=='foot')z+=Math.abs(Math.sin(t*6))*(mood==='celebrate'?.18:.10);if(part.kind==='wing'){x+=part.side*.12*Math.abs(Math.sin(t*7));roll=part.side*.4*Math.abs(Math.sin(t*7));}if(part.kind==='crest')roll=.08*Math.sin(t*7);}
    if(mood==='sad'){if(['head','eye','beak','crest'].includes(part.kind))z-=.09;if(part.kind==='wing')z-=.13;}
    if(mood==='comfort'){if(part.kind==='head'||part.kind==='eye'||part.kind==='beak')roll=.05*Math.sin(t*3);if(part.kind==='wing')roll=part.side*.11*Math.sin(t*3);}
    if(mood==='talk'&&part.kind==='beak'&&part.id!=='beak')z-=.06*(.5+.5*Math.sin(t*14));
    if(mood==='idle'&&part.kind!=='foot')z+=.02*Math.sin(t*2.5);
-   gl.uniform3f(loc.pos,x,y,z);gl.uniform3f(loc.rad,part.r[0],part.r[1],part.r[2]);gl.uniform3f(loc.tint,part.c[0],part.c[1],part.c[2]);gl.uniform1f(loc.yaw,yaw);gl.uniform1f(loc.roll,roll);gl.uniform1f(loc.pitch,pitch);
+   gl.uniform3f(loc.pos,x,y,z);gl.uniform3f(loc.rad,part.r[0],part.r[1],part.r[2]*eyeScale);gl.uniform3f(loc.tint,part.c[0],part.c[1],part.c[2]);gl.uniform1f(loc.yaw,yaw);gl.uniform1f(loc.roll,roll);gl.uniform1f(loc.pitch,pitch);
    gl.drawElements(gl.TRIANGLES,indices.length,gl.UNSIGNED_SHORT,0);
   }
-  raf=requestAnimationFrame(draw);
+  if(!clapping||beat<4)raf=requestAnimationFrame(draw);
  }
  raf=requestAnimationFrame(draw);
- return {setMood(m){mood=m||'idle';time=0;},destroy(){running=false;cancelAnimationFrame(raf);const lose=gl.getExtension('WEBGL_lose_context');lose?.loseContext();}};
+ return {setMood(m){mood=m||'idle';time=0;previous=0;if(running&&!raf)raf=requestAnimationFrame(draw);},destroy(){running=false;cancelAnimationFrame(raf);const lose=gl.getExtension('WEBGL_lose_context');lose?.loseContext();}};
 }
 window.DMBabyPapi3D={mount};
 })();

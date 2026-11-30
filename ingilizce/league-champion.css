@@ -6,8 +6,8 @@
 .dm-champion-stage{position:relative;width:100%;height:clamp(160px,36vh,310px);background:radial-gradient(ellipse at center,#ffe0bd 0,#fff3e9 40%,#fff0 72%);display:grid;grid-template-columns:1fr 1fr;align-items:center;justify-items:center;overflow:hidden;isolation:isolate}
 .dm-champion-papi{width:min(100%,260px);animation:dm-champion-papi-in .8s cubic-bezier(.19,.87,.32,1.24) both}
 .dm-champion-papi svg{width:100%;height:100%;max-height:clamp(160px,36vh,300px);display:block}
-.dm-champion-papi :is(.p-lid,.p-fx,.p-glasses,.p-eyeClosed,.p-eyeOpen){display:none}
-.dm-champion-papi :is(.p-wingL,.p-wingR){transform-box:fill-box;transform-origin:top center;animation:dm-champion-flap .48s .14s ease-in-out 4 alternate}
+.dm-champion-papi :is(.p-lid,.p-fx,.p-glasses,.p-eyeClosed){display:none}
+.dm-champion-papi:not(.dm-league-clapping) .p-eyeOpen{display:none}
 .dm-champion-cup{position:absolute;left:47%;top:28%;z-index:1;width:clamp(43px,10vw,74px);filter:drop-shadow(0 4px 3px #863b3038);animation:dm-champion-lift .75s .27s both}
 .dm-champion-cup svg{display:block;width:100%;height:auto}
 .dm-champion-podium{position:relative;display:grid;justify-items:center;gap:3px;isolation:isolate;width:min(100%,225px);animation:dm-champion-podium-in .7s .27s both}
@@ -15,9 +15,6 @@
 .dm-champion-avatar > *{width:100%;height:100%}
 .dm-champion-podium b{width:94%;overflow-wrap:anywhere;font-weight:850;border-top:8px solid #f9bead;padding-top:4px}
 .dm-champion-podium span{position:absolute;left:68%;top:55%;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid #fff1a4;color:#663619;background:linear-gradient(145deg,#fff1a4,#edaa35);font-size:20px;font-weight:900}
-.dm-champion-confetti{position:absolute;inset:0;pointer-events:none;z-index:3}
-.dm-champion-confetti i{position:absolute;left:50%;top:70%;width:7px;height:12px;border-radius:2px;background:#e76054;animation:dm-champion-confetti 1.7s cubic-bezier(.16,.65,.35,1) both;animation-delay:calc(.5s + var(--delay))}
-.dm-champion-confetti i:nth-child(3n){background:#7254d4}.dm-champion-confetti i:nth-child(4n){background:#22ad9d}.dm-champion-confetti i:nth-child(5n){background:#f4b938}
 .dm-champion-reward{position:relative;overflow:hidden;display:grid;gap:4px;width:100%;padding:12px 5px;border:2px solid #ffc875;border-radius:21px;background:linear-gradient(155deg,#92243b,#ba343b 55%,#d04736);box-shadow:0 4px #f7c6bd;color:#fff6da;animation:dm-champion-podium-in .6s .38s both}
 .dm-champion-reward::after{content:"";position:absolute;inset:0;width:35%;background:linear-gradient(90deg,transparent,#fff6c16b,transparent);transform:translateX(-130%) skewX(-16deg);animation:dm-champion-shine .9s .8s both}
 .dm-champion-reward small{text-transform:uppercase;letter-spacing:.16em;color:#fff0ad;font-weight:850}
@@ -26,12 +23,9 @@
 .dm-champion-celebration h2{margin:4px 0 0;font-size:clamp(20px,5vw,32px);line-height:1.1;overflow-wrap:anywhere;max-width:100%;color:#20233b}
 .dm-champion-caption{margin:0;font-size:14px;color:#535770}
 .dm-champion-action{border:0;border-radius:12px;background:#b83937;color:#fff;padding:10px 18px;min-height:44px;font:750 14px system-ui;cursor:pointer}
-.dm-champion-celebration[data-winner="false"] .dm-champion-confetti i{animation-duration:1.2s}
 @keyframes dm-champion-papi-in{from{opacity:0;transform:translateY(110px) rotate(-12deg) scale(.65)}to{opacity:1;transform:none}}
-@keyframes dm-champion-flap{to{transform:rotate(-18deg)}}
 @keyframes dm-champion-podium-in{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
 @keyframes dm-champion-lift{0%{opacity:0;transform:translate(-34%,80%) rotate(-25deg) scale(.62)}100%{opacity:1;transform:translate(-30%,-5%) rotate(-12deg)}}
 @keyframes dm-champion-shine{to{transform:translateX(419%) skewX(-16deg)}}
-@keyframes dm-champion-confetti{0%{opacity:0;transform:none}12%{opacity:1}64%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--turn))}100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 100px)) rotate(var(--turn))}}
-@media(prefers-reduced-motion:reduce){.dm-champion-celebration *,.dm-champion-reward::after{animation:none!important}.dm-champion-confetti{display:none}}
+@media(prefers-reduced-motion:reduce){.dm-champion-celebration *,.dm-champion-reward::after{animation:none!important}}
 @media(max-height:540px){.dm-champion-screen{justify-content:flex-start}}

@@ -10,10 +10,21 @@ const visible=e=>!!e?.isConnected&&!e.hidden&&e.getClientRects().length>0&&getCo
 const operational=e=>e.matches('#medu-offline-notice,#cpBanner,.dm-papi-feedback.is-energy')||/hata|başarısız|yetersiz|bulunamadı|bağlantı|enerji.{0,24}(bitti|gerekli|yok)/i.test((e.textContent||'').slice(0,700));
 const requested=e=>e.isConnected&&!e.hidden&&e.style.display!=='none'&&(!e.matches('#duyuruOverlay')||e.style.display==='flex');
 function muted(){return window.dmSoundEnabled===false||window.dmSesAcik===false||localStorage.getItem('dm_sound_muted')==='1';}
-function unlock(){unlocked=true;if(muted())return;try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio)audio=audio||new Audio();if(audio?.state==='suspended')void audio.resume().catch(()=>{});}catch{}}
+function audioContext(){
+ if(muted())return null;
+ try{const Audio=window.AudioContext||window.webkitAudioContext;return Audio?(audio ||= new Audio()):null;}catch{return null;}
+}
+function unlock(){
+ unlocked=true;
+ const context=audioContext();
+ if(!context)return;
+ const play=()=>window.dmLeagueCelebration?.playWhenVisible();
+ if(context.state==='running')play();
+ else void context.resume().then(play).catch(()=>{});
+}
 function sound(kind){
  if(!unlocked||muted()||kind==='open'&&Date.now()-lastSound<100)return;
- try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;audio=audio||new Audio();if(audio.state!=='running'){void audio.resume().catch(()=>{});if(audio.state!=='running')return;}
+ try{if(!audioContext())return;if(audio.state!=='running'){void audio.resume().catch(()=>{});if(audio.state!=='running')return;}
  lastSound=Date.now();const now=audio.currentTime;
  (kind==='open'?[660,880]:kind==='action'?[784,1047]:[660,520]).forEach((frequency,i)=>{const osc=audio.createOscillator(),gain=audio.createGain(),at=now+i*.075;osc.type='sine';osc.frequency.setValueAtTime(frequency,at);gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(.025,at+.012);gain.gain.exponentialRampToValueAtTime(.0001,at+.105);osc.connect(gain);gain.connect(audio.destination);osc.start(at);osc.stop(at+.12);osc.onended=()=>{osc.disconnect();gain.disconnect();};});
  }catch{/* Audio availability never blocks the notice. */}
@@ -108,17 +119,22 @@ function blocked(el){
  if(!el.matches('.dm-papi-feedback.is-energy')&&!(urgent&&window.dmPapiNotices?.inActivity?.())&&externalDialog(el))return true;
  return false;
 }
-function hide(el){el.classList.remove('dm-notice-visible');el.classList.add('dm-notice-waiting');el.setAttribute('aria-hidden','true');}
-function reset(){for(const [el]of records){if(el.id==='duyuruOverlay'){el.style.display='none';hide(el);}else if(el.dmNoticeDiscard)el.dmNoticeDiscard();else el.remove();}records.clear();active=null;nextAt=0;owner=actor();}
+function hide(el){window.dmLeagueCelebration?.stop(el);el.classList.remove('dm-notice-visible');el.classList.add('dm-notice-waiting');el.setAttribute('aria-hidden','true');}
+function reset(){for(const [el]of records){window.dmLeagueCelebration?.stop(el);if(el.id==='duyuruOverlay'){el.style.display='none';hide(el);}else if(el.dmNoticeDiscard)el.dmNoticeDiscard();else el.remove();}records.clear();active=null;nextAt=0;owner=actor();}
 function pump(){
  if(disposed)return;scheduled=false;if(owner!==actor()){reset();return;}
- for(const [el]of records)if(!requested(el)){if(active===el){active=null;nextAt=Date.now()+600;}el.classList.remove('dm-notice-visible','dm-notice-waiting');el.removeAttribute('aria-hidden');records.delete(el);}
+ for(const [el]of records)if(!requested(el)){window.dmLeagueCelebration?.stop(el);if(active===el){active=null;nextAt=Date.now()+600;}el.classList.remove('dm-notice-visible','dm-notice-waiting');el.removeAttribute('aria-hidden');records.delete(el);}
  if(active&&!active.matches('.dm-papi-feedback.is-energy')&&[...records.keys()].some(e=>e.matches('.dm-papi-feedback.is-energy')&&requested(e)&&!blocked(e))){hide(active);active=null;}
  if(active){if(blocked(active)||active.classList.contains('dm-papi-held')){hide(active);active=null;}else return;}
  if(Date.now()<nextAt)return;
  const candidate=[...records.values()].filter(r=>r.owner===owner&&!blocked(r.el)&&!r.el.classList.contains('dm-papi-held')).sort((a,b)=>a.priority-b.priority||a.order-b.order)[0];
  if(!candidate)return;active=candidate.el;active.classList.remove('dm-notice-waiting');active.classList.add('dm-notice-visible');active.removeAttribute('aria-hidden');
- if(!candidate.started){candidate.started=true;if(!active.matches('.dm-compact-invite'))sound('open');}
+ if(!candidate.started){
+  candidate.started=true;
+  if(active.dataset.noticeCelebration==='league'&&window.dmLeagueCelebration){
+   window.dmLeagueCelebration.start(active,candidate.panel.querySelector('.dm-notice-hero'),candidate.panel);
+  }else if(!active.matches('.dm-compact-invite'))sound('open');
+ }
  // Do not take focus from typing or gameplay; bottom panels behave as dialogs.
  if(active.dataset.noticeSize!=='compact'){
   const dialog=candidate.panel.matches('[role="dialog"]')?candidate.panel:active;
@@ -141,7 +157,7 @@ function notify(message,{title='Papi’den bildirim',edge='top',duration=5000,ki
 }
 function scan(node){if(node.nodeType!==1)return;adopt(node);for(const el of node.querySelectorAll(SELECTOR))adopt(el);}
 const observer=new MutationObserver(ms=>{for(const m of ms){if(m.type==='childList')for(const node of m.addedNodes)scan(node);else if(m.target.matches?.(SELECTOR))adopt(m.target);}schedule();});observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
-function destroy(){disposed=true;observer.disconnect();clearInterval(pulse);records.clear();active=null;}
+function destroy(){for(const [el]of records)window.dmLeagueCelebration?.stop(el);disposed=true;observer.disconnect();clearInterval(pulse);records.clear();active=null;}
 function gameReward({game,xp=0,gold=0,energy=0,farmCoins=0}={}){
   const rows=[[xp,'XP','💎'],[gold,'Altın','🪙'],[energy,'Enerji','⚡'],[farmCoins,'Çiftlik parası','🌾']].filter(([v])=>Number.isFinite(Number(v))&&Number(v)>0);
   if(!rows.length)return null;
@@ -154,7 +170,7 @@ function gameReward({game,xp=0,gold=0,energy=0,farmCoins=0}={}){
   const done=document.createElement('button');done.type='button';done.dataset.noticePrimary='';done.textContent='Devam Et';done.onclick=()=>el.remove();
   el.append(h,p,list,status,done);document.body.append(el);adopt(el);return el;
  }
- window.dmNoticeSurface={adopt,notify,gameReward,isVisible,later,progress,reset,destroy,busy:()=>!!active};
+ window.dmNoticeSurface={adopt,audioContext,notify,gameReward,isVisible,later,progress,reset,destroy,busy:()=>!!active};
 function install(){if(disposed)return;for(const name of ['maToast','dcToastGoster'])if(typeof window[name]==='function'&&!window[name].dmNoticeWrapped){const fn=message=>notify(message,{kind:'feedback'});fn.dmNoticeWrapped=true;window[name]=fn;}scan(document.body);}
 for(const event of ['pointerdown','touchend','click'])document.addEventListener(event,unlock,{capture:true,passive:true});document.addEventListener('keydown',unlock,true);
 document.addEventListener('keydown',e=>{

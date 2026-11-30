@@ -76,6 +76,7 @@ async function weekly(){
  const seenKey='dm.league.final:'+owner+':'+r.week_start;
  if(localStorage.getItem(seenKey)){api('haftalikPerformansGoruldu',{hafta:r.week_start}).catch(()=>{});return;}
  const winners=Array.isArray(r.winners)?r.winners.slice(0,3):[];
+ if(winners.some(w=>n(w.rank)===1))panel.dataset.noticeCelebration='league';
  const medal=rank=>rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'🏅';
  const winnerAvatar=w=>{
   const name=String(w?.name||'Oyuncu').trim();

@@ -37,7 +37,6 @@
         <div class="dm-champion-papi" aria-hidden="true"></div>
         <span class="dm-champion-cup" aria-hidden="true"><svg viewBox="0 0 100 110" aria-hidden="true"><defs><linearGradient id="dm-champion-cup-gold"><stop stop-color="#b86b12"/><stop offset=".45" stop-color="#fff2a6"/><stop offset="1" stop-color="#ed961b"/></linearGradient></defs><path fill="none" stroke="#de951f" stroke-width="6" d="M26 19H9v10c0 16 12 23 26 23m39-33h17v10c0 16-12 23-26 23"/><path fill="url(#dm-champion-cup-gold)" d="M23 9h54v20c0 16-10 26-23 30v21h15l5 10H26l5-10h15V59C32 55 23 45 23 29z"/><path fill="#a65219" d="M24 89h52v9H24z"/><path fill="#ae661d" d="m50 21 4 9 10 1-8 6 3 10-9-5-9 5 3-10-8-6 10-1z"/></svg></span>
         <div class="dm-champion-podium"><div class="dm-champion-avatar"></div><span aria-label="Birinci">1</span><b></b></div>
-        <div class="dm-champion-confetti" aria-hidden="true"></div>
       </div>
       <div class="dm-champion-reward"><small>24 saatlik ödül</small><strong>PREMIUM PRO</strong><time>${through}</time></div>
       <h2 id="dm-champion-title"></h2>
@@ -65,23 +64,16 @@
       else { window.meduAkisAc?.(); window.dmLeagueUI?.openWeekly(); }
     };
     get('.dm-champion-close').onclick = () => dialog.close();
-    const confetti = get('.dm-champion-confetti');
-    for (let i = 0; i < 32; i++) {
-      const piece = document.createElement('i');
-      piece.style.setProperty('--x', (i % 2 ? 1 : -1) * (45 + i * 71 % 190) + 'px');
-      piece.style.setProperty('--y', (i * 37 % 170 - 170) + 'px');
-      piece.style.setProperty('--turn', (i * 103 % 600) + 'deg');
-      piece.style.setProperty('--delay', (i % 8) * 27 + 'ms');
-      confetti.append(piece);
-    }
     dialog.dataset.winner = String(notice.winner);
     dialog.addEventListener('close', () => {
+      window.dmLeagueCelebration?.stop(dialog);
       dialog.remove();
       if (modal === dialog) modal = null;
     }, { once: true });
     document.body.append(dialog);
     dialog.showModal();
     modal = dialog;
+    window.dmLeagueCelebration?.start(dialog, get('.dm-champion-papi'), get('.dm-champion-stage'));
   }
 
   function refreshPlan() {

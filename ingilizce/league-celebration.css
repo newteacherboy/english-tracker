@@ -1,0 +1,66 @@
+.dm-league-clapping {
+  position:relative;
+}
+.dm-league-papi-3d {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+}
+.dm-league-papi-rendered > :is(svg,img) {
+  visibility:hidden;
+}
+.dm-league-clapping > svg .p-eyeOpen {
+  display:inline;
+  animation:dmLeagueOpenEyes 2.25s steps(1,end) both;
+}
+.dm-league-clapping > svg .p-eyeHappy {
+  animation:dmLeagueSmileEyes 2.25s steps(1,end) both;
+}
+.dm-league-clapping :is(.p-wingL,.p-wingR) {
+  transform-box:view-box;
+  animation:dmLeagueWing .48s ease-in-out .16s 4;
+}
+.dm-league-clapping .p-wingL {transform-origin:122px 210px;--clap-angle:-83deg}
+.dm-league-clapping .p-wingR {transform-origin:278px 210px;--clap-angle:83deg}
+.dm-league-clapping .p-tilt {
+  transform-box:fill-box;
+  transform-origin:center bottom;
+  animation:dmLeagueBounce .48s ease-in-out .16s 4;
+}
+.dm-league-confetti {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  z-index:3;
+  pointer-events:none;
+}
+.dm-league-confetti i {
+  position:absolute;
+  left:50%;
+  top:53%;
+  width:7px;
+  height:12px;
+  border-radius:2px;
+  background:#e5516c;
+  animation:dmLeagueBurst 1.75s cubic-bezier(.15,.61,.32,1) var(--delay) both;
+}
+.dm-league-confetti i:nth-child(3n) {background:#7254d4;border-radius:50%}
+.dm-league-confetti i:nth-child(4n) {background:#12a99b}
+.dm-league-confetti i:nth-child(5n) {background:#edaa24}
+.dm-league-confetti i:nth-child(7n) {background:#386acf;width:5px;height:8px}
+@keyframes dmLeagueOpenEyes {0%,81%,89%,100%{opacity:1}15%,84%{opacity:0}}
+@keyframes dmLeagueSmileEyes {0%,81%,89%,100%{opacity:0}15%,84%{opacity:1}}
+@keyframes dmLeagueWing {48%{transform:rotate(var(--clap-angle))}}
+@keyframes dmLeagueBounce {45%{transform:translateY(-7px) scale(1.025,1.035)}}
+@keyframes dmLeagueBurst {
+  from {opacity:0;transform:scale(.4)}
+  8% {opacity:1}
+  52% {opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--turn))}
+  to {opacity:0;transform:translate(var(--x),calc(var(--y) + var(--fall))) rotate(calc(var(--turn) + 100deg))}
+}
+@media(prefers-reduced-motion:reduce) {
+  .dm-league-confetti {display:none}
+  .dm-league-clapping svg * {animation:none!important}
+}
