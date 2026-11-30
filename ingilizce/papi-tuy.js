@@ -50,7 +50,7 @@ async function call(action){
  if(!r.ok||!d?.ok||!Number.isInteger(d.cycleDay)||d.cycleDay<1||d.cycleDay>15)throw Error(d?.mesaj||'Hediye yüklenemedi. Tekrar dene.');return d;}
  finally{clearTimeout(timeout);}
 }
-function showReminder(){if(!eligible()||!state||state.day!==date()||state.claimed||layer||document.hidden||!document.getElementById('tab-dunya')?.classList.contains('active')||document.querySelector('[role="dialog"][aria-modal="true"],#dmStoryLesson'))return;
+function showReminder(){if(window.dmPapiNotices?.quietAnnouncements?.()||!eligible()||!state||state.day!==date()||state.claimed||layer||document.hidden||!document.getElementById('tab-dunya')?.classList.contains('active')||document.querySelector('[role="dialog"][aria-modal="true"],#dmStoryLesson'))return;
  const mark=key()+':notice:'+date();if(reminded===mark)return;try{if(localStorage.getItem(mark))return;}catch{}const b=document.querySelector('#tab-dunya [data-dm-daily-streak]');if(!b||!b.getClientRects().length)return;
  reminded=mark;try{localStorage.setItem(mark,'1');}catch{}closeBubble();bubble=document.createElement('div');bubble.className='dm-dg-reminder';bubble.setAttribute('role','status');bubble.innerHTML='<span>Günlük enerji hediyen hazır.</span><button type="button" aria-label="Hatırlatmayı kapat">×</button>';document.body.append(bubble);const r=b.getBoundingClientRect();bubble.style.top=Math.min(innerHeight-95,r.bottom+8)+'px';bubble.style.right=Math.max(8,innerWidth-r.right-8)+'px';bubble.querySelector('button').onclick=closeBubble;setTimeout(closeBubble,7500);
 }

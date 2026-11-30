@@ -1,7 +1,7 @@
 /* Shared Papi notice surfaces: one visible bottom sheet.
    Existing nodes/handlers are retained; account state and read receipts stay with their owner. */
 (()=>{'use strict';
-const SELECTOR='#duyuruOverlay,#dmWeeklyPanel,#dmNudge,#dmPlacementInvite,#dmEmailVerification,#dmEmailGuide,#dmLeagueMomentum,#dmHabitGreet,#dmHabitBreak,#dmWeekDone,.dm-notification,.cb-kart,.tv-kart,.bk-kart,.yo-davet,#dmInlineNotice,.yo-toast,.uy-serit,.dm-leader-bonus,#medu-offline-notice,#cpBanner,#dm-app-update,.dm-papi-feedback.is-energy,.dm-friends-welcome,[data-papi-notice],#dmLevelAccess,#dmTeacherMessageNotice,.dm-compact-invite';
+const SELECTOR='#duyuruOverlay,#dmWeeklyPanel,#dmNudge,#dmPlacementInvite,#dmStudyPlacementInvite,#dmEmailVerification,#dmEmailGuide,#dmLeagueMomentum,#dmHabitGreet,#dmHabitBreak,#dmWeekDone,.dm-notification,.cb-kart,.tv-kart,.bk-kart,.yo-davet,#dmInlineNotice,.yo-toast,.uy-serit,.dm-leader-bonus,#medu-offline-notice,#cpBanner,#dm-app-update,.dm-papi-feedback.is-energy,.dm-friends-welcome,[data-papi-notice],#dmLevelAccess,#dmTeacherMessageNotice,.dm-compact-invite';
 const PANEL='.duy3-card,.dm-weekly-card,.dm-nudge-card,.dm-member-sheet,.dm-momentum-panel,.wd-card,.dm-papi-feedback-card,.dm-safety-card,.deg-dialog,.dv-kart,.dm-level-access,.zk-pop,.dm-teacher-message-card';
 const CLOSE='.duy3-close,.dm-member-close,.dm-final-close,.dm-momentum-close,.dm-habit-x,.dm-notif-close,.dm-nudge-x,.dm-safety-close,.deg-close,.cb-x,.tv-x,.dm-papi-feedback-close,.ld-invite-no,[data-notice-close],button[aria-label="Kapat"],button[aria-label="Duyuruyu kapat"],button[aria-label*="kapat"]';
 const actor=()=>window.dmTeacherPortalSession?.teacherToken||localStorage.getItem('ing_token')||sessionStorage.getItem('ing_ogr_token')||'';
@@ -92,8 +92,16 @@ function decorate(el) {
  },true);
  return {panel,close,progress};
 }
+const essential=el=>el.matches('#dm-app-update,#medu-offline-notice,#cpBanner,#dmLevelAccess,.dm-papi-feedback.is-energy')||
+ edge(el)==='top'&&operational(el);
+function discardForFirstLogin(el){
+ if(!window.dmPapiNotices?.firstLogin?.()||essential(el))return false;
+ if(el.id==='duyuruOverlay'){el.style.display='none';return true;}
+ if(el.dmNoticeDiscard)el.dmNoticeDiscard();else{el.remove();window.dmViewHistory?.leave?.(el);}
+ return true;
+}
 function adopt(el){
- if(!el?.matches?.(SELECTOR)||records.has(el)||!requested(el))return;
+ if(!el?.matches?.(SELECTOR)||records.has(el)||!requested(el)||discardForFirstLogin(el))return;
  if(edge(el)==='top'&&!systemRibbon(el)){
   if(el.matches('.cb-kart'))el.querySelector('.cb-x')?.click();
   el.remove();return;
@@ -114,6 +122,7 @@ function blocked(el){
  if(document.hidden||window.dmPapiTour?.active?.()||window.dmRoutePracticeFlight?.active?.()||window.dmContactFrozen)return true;
  // No top banners during any live game, route or parkur exercise, even urgent ones.
  if(edge(el)==='top'&&(window.dmPapiNotices?.inActivity?.()||document.body.classList.contains('dm-game-viewport')||document.body.classList.contains('fg-game-locked')||document.body.classList.contains('dm-play-session')))return true;
+ if(!essential(el)&&window.dmPapiNotices?.quietAnnouncements?.())return true;
  const urgent=operational(el);
  if(!urgent&&(window.dmPapiNotices?.inActivity?.()||[...document.querySelectorAll('input:focus,textarea:focus,select:focus')].some(input=>!el.contains(input))))return true;
  if(!el.matches('.dm-papi-feedback.is-energy')&&!(urgent&&window.dmPapiNotices?.inActivity?.())&&externalDialog(el))return true;
@@ -125,7 +134,7 @@ function pump(){
  if(disposed)return;scheduled=false;if(owner!==actor()){reset();return;}
  for(const [el]of records)if(!requested(el)){window.dmLeagueCelebration?.stop(el);if(active===el){active=null;nextAt=Date.now()+600;}el.classList.remove('dm-notice-visible','dm-notice-waiting');el.removeAttribute('aria-hidden');records.delete(el);}
  if(active&&!active.matches('.dm-papi-feedback.is-energy')&&[...records.keys()].some(e=>e.matches('.dm-papi-feedback.is-energy')&&requested(e)&&!blocked(e))){hide(active);active=null;}
- if(active){if(blocked(active)||active.classList.contains('dm-papi-held')){hide(active);active=null;}else return;}
+ if(active){if(discardForFirstLogin(active)||blocked(active)||active.classList.contains('dm-papi-held')){hide(active);active=null;}else return;}
  if(Date.now()<nextAt)return;
  const candidate=[...records.values()].filter(r=>r.owner===owner&&!blocked(r.el)&&!r.el.classList.contains('dm-papi-held')).sort((a,b)=>a.priority-b.priority||a.order-b.order)[0];
  if(!candidate)return;active=candidate.el;active.classList.remove('dm-notice-waiting');active.classList.add('dm-notice-visible');active.removeAttribute('aria-hidden');

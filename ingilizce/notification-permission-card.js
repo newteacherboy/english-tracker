@@ -31,7 +31,7 @@
   }
   function offer() {
     if (seen || !permission || permission === 'granted' || !eligible() || document.hidden ||
-      document.getElementById('dmBootSplash')) return;
+      document.getElementById('dmBootSplash') || window.dmPapiNotices?.quietAnnouncements?.()) return;
     if (document.body.classList.contains('dm-play-session') || window.dmAndroidAds?.busy || [...document.querySelectorAll('dialog[open],[role="dialog"],.dm-session-surface,#genelSonucOverlay.acik,#dmRemindHost')]
       .some(function (el) { return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; })) {
       planOffer();

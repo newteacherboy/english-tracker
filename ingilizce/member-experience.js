@@ -79,9 +79,9 @@ async function check(force=false,quiet=false){
  try{
   if(force||!status||Date.now()-lastRead>1800000){const d=await api('memberStatus');   /* [28 Eki 2026] düzenli yenileme 2 dk → 30 dk */if(owner!==who())return;status=d;if(Number.isInteger(d.loginStreak)){localStorage.setItem('ing_girisSerisiSayisi',String(d.loginStreak));localStorage.setItem('dm_login_streak:'+owner.toLowerCase(),String(d.loginStreak));const streak=$('headerStreakNum');if(streak)streak.textContent='🔥 '+d.loginStreak;}streakNotice(d,owner);window.dmMemberBadgeStatus={...d,owner};if(d.welcomeEligible&&!d.welcomeEarned&&welcomeOwner!==owner){clearTimeout(welcomeTimer);welcomeOwner=owner;const delay=Math.max(1000,120000-(Date.parse(d.serverNow)-Date.parse(d.memberFirstSeenAt)));welcomeTimer=setTimeout(()=>{if(who()===owner)check(true,true);},delay);}document.dispatchEvent(new Event('dm:member-status'));lastRead=Date.now();banner();}if(quiet)return;
   if(!chosen())autoRoute(); // never force the route sheet at login; class students get Macera Haritası silently
-  if(window.dmPapiNotices?.blocked()||document.querySelector('#dmRouteChoice,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmEmailVerification,#dmPlacementInvite'))return;
+  if(window.dmPapiNotices?.quietAnnouncements?.()||window.dmPapiNotices?.blocked()||document.querySelector('#dmRouteChoice,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmEmailVerification,#dmPlacementInvite'))return;
   // Email verification is triggered by the Games tab; repeats only on safe screens after 1 hour.
-  if(!status.hasPlacement&&Date.now()>=examAt&&window.dmAutoNotices?.can()){const d=await api('memberReminderClaim',{kind:'placement'});if(owner!==who())return;examAt=Date.now()+600000+Math.random()*600000;if(d.show&&window.dmAutoNotices?.take()){const v=sheet('İngilizce seviyeni keşfet','<div class="dm-exam-invite-art"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><span>SEVİYENİ KEŞFET</span></div><p>Okuma, dinleme ve dil kullanımı sorularıyla sana uygun başlangıcı belirleyelim. Bu sınav enerji harcamaz.</p><button type="button" class="dm-member-primary" data-exam>Seviye sınavını aç</button><button type="button" data-later>Sonra</button>','dmPlacementInvite');v.el.querySelector('[data-exam]').onclick=()=>{v.close();placement();};v.el.querySelector('[data-later]').onclick=v.close;}}
+  if(!status.hasPlacement&&Date.now()>=examAt&&window.dmAutoNotices?.can()){const d=await api('memberReminderClaim',{kind:'placement'});if(owner!==who())return;examAt=Date.now()+600000+Math.random()*600000;if(d.show&&!window.dmPapiNotices?.quietAnnouncements?.()&&!window.dmPapiNotices?.blocked()&&window.dmAutoNotices?.take()){const v=sheet('İngilizce seviyeni keşfet','<p>Okuma, dinleme ve dil kullanımı sorularıyla sana uygun başlangıcı belirleyelim. Bu sınav enerji harcamaz.</p><button type="button" class="dm-member-primary" data-exam>Seviye sınavını aç</button><button type="button" data-later>Sonra</button>','dmPlacementInvite');v.el.querySelector('[data-exam]').onclick=()=>{v.close();placement();};v.el.querySelector('[data-later]').onclick=v.close;}}
  }catch(e){console.warn('[Üye araçları]',e.message);}finally{busy=false;if(refreshPending){refreshPending=false;check(true,true);}}
 }
 let pendingOwner='',pending=new Map(),flushTimer=null,flushing=false;
@@ -176,7 +176,7 @@ window.addEventListener('focus',()=>{if(!status?.emailVerified)check(true,true);
 window.addEventListener('pageshow',()=>{check(true,true);void loadNoticePolicies();});
 window.addEventListener('storage',e=>{if(e.key==='dm_email_verified'){try{const mark=JSON.parse(e.newValue||'null');if(mark?.student===who())check(true,true);}catch{}}});
 function emailSafe(){
- if(document.hidden||window.dmPapiNotices?.blocked())return false;
+ if(document.hidden||window.dmPapiNotices?.quietAnnouncements?.()||window.dmPapiNotices?.blocked())return false;
  const blockers='#dmRouteChoice,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmEmailVerification,#dmPlacementInvite,#dmEmailGuide,.game-modal-overlay,.dc-fullscreen-overlay.active,.yo-modal.acik,#bzPerde,#mlThemeList,#genelSonucOverlay,#dmLeagueMomentum,.dm-teacher-child';
  return ![...document.querySelectorAll(blockers)].some(el=>{
    if(!el.isConnected||!el.getClientRects().length)return false;
@@ -192,7 +192,7 @@ async function tryEmail(fromGames=false){
  if(!emailSafe())return;
  emailPromptBusy=true;const owner=who();
  try{if(!status||Date.now()-lastRead>120000)await check(true,true);if(owner!==who()||!status||status.emailVerified||!emailSafe())return;
-   if(gamesEmailShown){const claim=await api('memberReminderClaim',{kind:'email'});if(owner!==who()||!claim.show)return;}
+   if(gamesEmailShown){const claim=await api('memberReminderClaim',{kind:'email'});if(owner!==who()||!claim.show||!emailSafe())return;}
    emailPrompt();
  }catch(e){console.warn('[E-posta hatırlatması]',e.message);}finally{emailPromptBusy=false;}
 }

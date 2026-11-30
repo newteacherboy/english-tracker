@@ -1,6 +1,6 @@
 /* Papi tanıtımları.
    1) İlk tanıtım: yeni hesaplarda yol ve karakter (cinsiyet) seçiminden sonra bir kez;
-      alttaki menüde her sayfayı ışıkla gösterip tek cümleyle anlatır.
+      altı ana sekmeyi üç adımda tanıtır.
    2) Ortak tur motoru (window.dmPapiIntro.run): papi-sayfa-turlari.js sayfa turlarını
       bununla çalıştırır. Adım, hedefi ışıkla gösterir; hedef yoksa ortada kart açar.
    Ekonomiye ve sunucuya dokunmaz. Tetikleyici: index.html karakter seçimi
@@ -47,19 +47,21 @@ function cue(kind){
 }
 function stepCue(step,i){return step.sound|| (i===0?'welcome':i===list.length-1?'finish':/Parkur|Oyunlar|Mağaza/.test(step.title||'')?'discovery':'next');}
 const BLOCKERS='#dmRouteChoice,#dmCharacterBuilder,.ka-perde,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmPlacementInvite,#dmEmailVerification,#dmEmailGuide,#bzPerde,#dmStoryLesson,#mlThemeList,.game-modal-overlay,.dc-fullscreen-overlay.active,#yoModal.acik,#genelSonucOverlay.acik,.sa-perde,.rt-profile-backdrop,#dmBagPage,#yardimModal[style*="flex"]';
-const tab=id=>'#bottomNavMobile [data-ekran="'+id+'"]';
-
 function introSteps(){
  const school=Y()?.dmLearningPurpose==='school';
  return [
-  {center:true,img:'papi-merhaba',title:'Merhaba, ben Papi!',text:'Uygulamayı 1 dakikada birlikte gezelim. Her sayfanın ne işe yaradığını kısaca göstereceğim.',next:'Hadi gezelim',secondary:'Şimdi değil',noDots:true},
-  {target:tab('tab-dunya'),title:'Parkur',text:school?'Macera Haritan burada. Sınıfına göre üniteler ve duraklar seni bekliyor; her gün bir durak çöz.':'Öğrenme Yolun burada. Seviyene göre konular ve dersler seni bekliyor; her gün bir ders çöz.',tip:'Her durak yeni kelimeler öğretir.'},
-  {target:'.dm-unified-wallet',title:'Enerji, altın ve XP',text:'Enerjiyle soru çözersin, altınla Mağaza’dan alışveriş yaparsın, XP ile seviye atlarsın.',tip:'Üst üste doğru cevaplar bonus kazandırır.'},
-  {target:tab('tab-aktiviteler'),title:'Oyna',text:'Öğrendiklerinle oyna, XP ve altın kazan.',tip:'Çalıştıkça yeni oyunlar açılır.'},
-  {target:tab('tab-meduakis'),title:'Arkadaşlar',text:'Arkadaşlarını ekle, başarılarını gör ve sıralamada yarış.'},
-  {target:tab('tab-magaza'),title:'Mağaza',text:'Kazandığın altınlarla karakterine kıyafet ve enerji alabilirsin.'},
-  {target:tab('tab-profile-menu'),title:'Profil',text:'Seviyeni, rozetlerini ve hesap ayarlarını buradan görürsün.'},
-  {center:true,img:'papi-kutlama',title:'Hazırsın!',text:'İlk durağın seni bekliyor. Birlikte başlayalım.',next:'İlk durağa başla',secondary:'Kapat',noDots:true,finishAction:'start'}
+  {center:true,img:'papi-merhaba',title:'Papi ile Dijimedu’yu keşfet',sections:[
+   ['Parkur',school?'Sınıfına ve ünitene göre durakları tamamla.':'İngilizce seviyene uygun temalarda ilerle.','Yeni kelimeleri dinle, soruları çöz, kaldığın yerden devam et.'],
+   ['Oyunlar','Kelime Golü, Dalga Sörfü ve Sapan Fırtınası gibi oyunlarla İngilizceni pekiştir.','Oynadıkça uygun oyunlarda XP ve altın kazan.']
+  ]},
+  {center:true,img:'papi-merhaba',title:'Arkadaşlarınla yarış',sections:[
+   ['Düello','Canlı Düello, Canlı Kelime Yarışı ve Sapan Düellosu’nda rakip bul.','Arkadaşına meydan oku veya Papi’ye karşı oyna.'],
+   ['Takımım','Takım kur ya da bir takıma katıl.','Takım arkadaşlarınla görevleri tamamla ve takım yarışlarına katıl.']
+  ]},
+  {center:true,img:'papi-kutlama',title:'İlerlemeni takip et',sections:[
+   ['Sıralamam','Ligler, Düello ve Takımlar sıralamalarına bak.','Liglerde haftalık ve açıldığında tüm zamanlar sıralamasını incele.'],
+   ['Profil','Seviyeni, rozetlerini ve ilerlemeni gör, hesabını yönet.','İngilizce başlangıç seviyeni ölçmek istediğinde Seviye Testi’ni aç.']
+  ],next:'Parkura dön',finishAction:'parkur'}
  ];
 }
 
@@ -81,16 +83,16 @@ function idle(){
 function run(steps,opts={}){
  if(isOpen()||!who())return false;
  owner=who();list=steps;index=0;options=opts;before=document.activeElement;serial++;
- root=document.createElement('div');root.id=ROOT_ID;root.className='dm-intro';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',opts.label||'Papi ile tanıtım');
+ root=document.createElement('div');root.id=ROOT_ID;root.className='dm-intro';root.classList.toggle('dm-intro-overview',!!steps[0]?.sections);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',opts.label||'Papi ile tanıtım');
  root.innerHTML='<div class="dm-intro-dim" data-intro-dim></div><div class="dm-intro-ring" data-intro-ring hidden></div><section class="dm-intro-card" data-intro-card aria-live="polite"></section>';
  document.body.append(root);
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close('skip');}if(e.key==='Tab'){const f=[...root.querySelectorAll('button')];const i=f.indexOf(document.activeElement);e.preventDefault();f[(i+(e.shiftKey?-1:1)+f.length)%f.length]?.focus();}});
- addEventListener('resize',place);visualViewport?.addEventListener('resize',place);
+ addEventListener('resize',place);window.visualViewport?.addEventListener('resize',place);
  show(0);
  return true;
 }
 function close(reason){
- if(!root)return;removeEventListener('resize',place);visualViewport?.removeEventListener('resize',place);
+ if(!root)return;removeEventListener('resize',place);window.visualViewport?.removeEventListener('resize',place);
  activeVoices.forEach(v=>{try{v.stop();}catch{}});activeVoices=[];root.remove();root=null;serial++;
  const done=options.onClose;options={};
  try{done?.(reason);}catch(e){console.warn('[Papi tanıtım]',e);}
@@ -121,6 +123,7 @@ function next(i){
 }
 function finish(step){
  const action=step?.finishAction;close('done');cue('finish');
+ if(action==='parkur')window.dunyaAc?.();
  if(action==='start'){const go=[...document.querySelectorAll('.rt-start')].find(visible);if(go)go.click();else window.dunyaAc?.();}
 }
 function paint(){
@@ -132,7 +135,11 @@ function paint(){
  const counter=pos>=0?(pos+1)+' / '+shown.length:'';
  const last=index===list.length-1;
  const nextLabel=step.next||(last?'Tamam':'İleri');
- if(center){
+ if(step.sections){
+  card.innerHTML='<div class="dm-intro-overview-head"><img src="discovery-assets/'+step.img+'.webp" alt="" decoding="async"><div><small>Adım '+counter+'</small><h2>'+esc(step.title)+'</h2></div></div>'+
+   '<div class="dm-intro-sections">'+step.sections.map(([label,...features])=>'<section><h3>'+esc(label)+'</h3><ul>'+features.map(feature=>'<li>'+esc(feature)+'</li>').join('')+'</ul></section>').join('')+'</div>'+
+   '<div class="dm-intro-dots" aria-hidden="true">'+dots+'</div><button type="button" class="dm-intro-primary" data-intro-next>'+esc(nextLabel)+'</button><button type="button" class="dm-intro-link" data-intro-skip>Turu geç</button>';
+ }else if(center){
   card.innerHTML=(step.img?'<img class="dm-intro-hero" src="discovery-assets/'+step.img+'.webp" alt="" decoding="async">':'')+
    '<h2>'+esc(step.title)+'</h2><p>'+esc(step.text)+'</p>'+(step.tip?'<span class="dm-intro-tip">'+esc(step.tip)+'</span>':'')+
    '<button type="button" class="dm-intro-primary" data-intro-next>'+esc(nextLabel)+'</button>'+
@@ -168,7 +175,7 @@ function place(){
    Yeni üye karakter cinsiyetini seçip kaydettiği (ya da "Sonra seçerim" dediği) anda açılır.
    Parkur seçimine bağlı değildir: yol üyelikte belirlenir. Bekleyen tanıtım cihaza kalıcı
    yazılır; uygulama kapanıp açılsa da kaçmaz. Tanıtım açıkken papi-flow.js diğer tüm
-   bildirimleri bekletir, bitince sırayla gösterir. */
+   bildirimlerin ilk oturumda açılmasını önler. */
 const pendingKey=o=>'dm_papi_tanitim_bekliyor:'+o.toLowerCase();
 const pending=o=>store.get(pendingKey(o))==='1'||store.get(candidateKey(o),sessionStorage)==='1';
 const ONLY_FIRST='.ka-perde,#dmCharacterBuilder';

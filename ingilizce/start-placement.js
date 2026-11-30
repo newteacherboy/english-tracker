@@ -2,12 +2,12 @@
 (()=>{'use strict';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),bank=window.DMStartPlacementBank;
 const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||''),Y=()=>typeof yo==='undefined'?null:yo;
-let openedFor='',followupBusy=false,followupDone='';
+let followupBusy=false,followupDone='';
 async function api(islem,data={}){const c=new AbortController(),timeout=setTimeout(()=>c.abort(),12000);try{const r=await fetch(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({islem,t:localStorage.getItem('ing_token')||'',...data}),signal:c.signal}),d=await r.json();if(!r.ok||d.ok===false)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');return d;}finally{clearTimeout(timeout);}}
 const art='<img class="sp-banner" src="discovery-assets/her-yasta-ogren.webp" alt="Her yaşta İngilizce öğrenenler ve Papi">';
 const oldPlacement=window.seviyeTestAc;
 function open(options={}){
- const signup=options.registration===true,upperRequired=options.source==='upper-required';
+ const signup=options.registration===true,upperRequired=!signup&&(options.source==='upper-required'||pendingHigherLevel());
  if((!signup&&(!who()||who().toLowerCase()==='teacher'||!Y()))||!bank||!window.dmMemberUI||signup&&(!options.owner||!options.request))return;
  document.getElementById('dmStartPlacement')?.querySelector('.dm-member-close')?.click();
  const owner=signup?options.owner:who(),pref=options.profile||window.dmLearnerProfile||{},audience=pref.ageBand==='under13'?'child':'general',request=options.request||api;
@@ -43,22 +43,21 @@ function open(options={}){
  view.body.querySelector('[data-start]').onclick=render;view.body.querySelector('[data-skip]').onclick=()=>leave('skip');const detail=view.body.querySelector('[data-detail]');if(detail)detail.onclick=()=>{leave();(window.dmDetailedPlacement||oldPlacement)?.();};return view;
 }
 async function followup(){const status=window.dmMemberBadgeStatus,owner=who(),key=owner+'|'+(status?.startingPoint?.completedAt||'');if(!status?.startingPoint||followupDone===key||followupBusy)return;followupBusy=true;try{const d=await api('startPlacementFollowup');if(owner!==who()||d.pending)return;followupDone=key;window.dmStartingPointCheck=d;document.dispatchEvent(new CustomEvent('dm:starting-point-check',{detail:d}));}catch{}finally{followupBusy=false;}}
-let upperPendingOpened='',upperCharacterEvent=false;
-function afterCharacterPlacement(){
- let pending;try{pending=JSON.parse(localStorage.getItem('dm_independent_upper_after_character')||'null');}catch{}
- if(!pending||!who()||pending.owner?.toLowerCase()!==who().toLowerCase()||!Y()||!window.dmMemberUI)return;
- if(!upperCharacterEvent&&!Y().karakter)return;
- if(Date.now()-Number(pending.at)>30*24*3600000){localStorage.removeItem('dm_independent_upper_after_character');return;}
- if(upperPendingOpened===who()||document.getElementById('dmStartPlacement')||document.getElementById('dmCharacterBuilder')||document.getElementById('dmRouteChoice'))return;
- if(window.dmMemberBadgeStatus?.startingPoint?.completedAt){localStorage.removeItem('dm_independent_upper_after_character');return;}
- upperPendingOpened=who();open({source:'upper-required'});
+function pendingHigherLevel(){
+ try{
+  const pending=JSON.parse(localStorage.getItem('dm_independent_upper_after_character')||'null');
+  return !!pending&&pending.owner?.toLowerCase()===who().toLowerCase()&&Date.now()-Number(pending.at)<30*24*3600000;
+ }catch{return false;}
 }
-for(const event of ['dm:first-character-chosen','dm:first-character-skipped'])document.addEventListener(event,()=>{upperCharacterEvent=true;setTimeout(afterCharacterPlacement,100);});
-function initialize(){const s=window.dmMemberBadgeStatus;if(s?.learnerProfile){window.dmLearnerProfile=s.learnerProfile;}let pending;try{pending=JSON.parse(localStorage.getItem('dm_start_placement_pending')||'null');}catch{}if(pending?.owner===who()&&openedFor!==who()&&!document.getElementById('dmRouteChoice')&&Y()){openedFor=who();if(pending.choice==='test')open();else{const v=window.dmMemberUI.sheet('İngilizce yolculuğun hazır',art+'<p>İstersen kısa testle başlangıç önerisi alabilir, istersen doğrudan başlayabilirsin.</p><button class="dm-member-primary" type="button" data-test>Başlangıç seviyemi bul</button><button class="sp-skip" type="button" data-skip>Şimdilik geç · Doğrudan başla</button>','dmStartingChoice');v.el.querySelector('[data-test]').onclick=()=>{v.close();open();};v.el.querySelector('[data-skip]').onclick=()=>{localStorage.removeItem('dm_start_placement_pending');v.close();};}}afterCharacterPlacement();followup();}
+function initialize(){
+ const s=window.dmMemberBadgeStatus;
+ if(s?.learnerProfile)window.dmLearnerProfile=s.learnerProfile;
+ followup();
+}
 // Claim this invitation once per authenticated account, across devices.
 let studyInviteBusy=false,studyInviteOwner='',studyInvitePending='',studyWatchReady=false;
 const studyActive=()=>window.document?.getElementById('tab-derscalis')?.classList.contains('active');
-function inviteBlocked(){return [...document.querySelectorAll('.dm-member-overlay,.dm-safety-overlay,#dmDiscovery:not([hidden])')].some(el=>el.getClientRects().length&&getComputedStyle(el).display!=='none');}
+function inviteBlocked(){return window.dmPapiNotices?.quietAnnouncements?.()||[...document.querySelectorAll('.dm-member-overlay,.dm-safety-overlay,#dmDiscovery:not([hidden])')].some(el=>el.getClientRects().length&&getComputedStyle(el).display!=='none');}
 function showStudyInvite(){
  if(!studyActive()||studyInvitePending!==who()||!Y()||inviteBlocked()||!window.dmMemberUI)return;
  const owner=who();studyInvitePending='';
@@ -78,6 +77,6 @@ document.addEventListener('dm:login',()=>{studyInviteOwner='';studyInvitePending
 document.addEventListener('dm:member-status',requestStudyInvite);
 window.dmStartPlacement={open,followup};window.seviyeTestAc=open;
 document.addEventListener('dm:member-status',initialize);document.addEventListener('dm:lesson-completed',followup);
-document.addEventListener('dm:login',()=>{openedFor='';followupDone='';for(const id of ['dmStartPlacement','dmStartingChoice'])document.getElementById(id)?.remove();});
+document.addEventListener('dm:login',()=>{followupDone='';for(const id of ['dmStartPlacement','dmStartingChoice'])document.getElementById(id)?.remove();});
 document.addEventListener('dm:starting-point-check',e=>{const area=document.querySelector('#mlThemeList .ml-summary-info,.ml-complete');if(!area||area.querySelector('.sp-followup'))return;const p=document.createElement('p');p.className='sp-followup';p.textContent=e.detail.recommendation==='reinforce'?'Başlangıç kontrolü: Temel konuları kısa tekrarlarla pekiştirmen yararlı olabilir.':e.detail.recommendation==='challenge'?'İlk bölümlerde çok rahat ilerledin. İstersen başlangıç testini yeniden çözebilir veya Ders Çalış’taki üst düzey konulara bakabilirsin.':'İlk bölümlerindeki ilerleyişin dengeli. Öğrenmeye aynı hızda devam edebilirsin.';area.append(p);});
 })();

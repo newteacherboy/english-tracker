@@ -282,10 +282,11 @@
     if (window.dmNotificationPermissionManaged || !Notes || store(PREF) || document.getElementById('dmRemindHost')) return;
     var root = document.documentElement.classList;
     if (root.contains('dm-teacher-portal') || root.contains('dm-teacher-child')) return;
-    if (loginVisible() || document.hidden) return;
+    if (loginVisible() || document.hidden || window.dmPapiNotices?.quietAnnouncements?.()) return;
     Notes.checkPermissions().then(function (p) {
       if (p && p.display === 'granted') { store(PREF, 'acik'); reschedule(); return; }
       if (p && p.display === 'denied') { store(PREF, 'kapali'); return; }
+      if (window.dmPapiNotices?.quietAnnouncements?.()) return;
       openReminderCard(function (accepted) {
         if (!accepted) { store(PREF, 'kapali'); return; }
         Notes.requestPermissions().then(function (r) {

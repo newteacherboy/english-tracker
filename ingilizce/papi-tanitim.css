@@ -71,3 +71,20 @@
 #dmPapiPageOffer .dm-intro-primary{min-height:44px;padding:0 20px;border:0;border-radius:14px;background:#f2a65a;box-shadow:0 3px 0 #c97d35;color:#3a1f06;font-size:16px;font-weight:900}
 #dmPapiPageOffer .dm-intro-link{min-height:44px;padding:0 12px;border:0;background:transparent;color:#5e5868;font-size:15px;font-weight:800}
 #dmPapiPageOffer button:focus-visible{outline:3px solid #5b34c9;outline-offset:2px}
+
+#dmPapiTour.dm-intro-overview .dm-intro-card{
+ align-items:stretch;text-align:left;gap:9px;padding:18px;
+ max-height:calc(100dvh - 30px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow-y:auto
+}
+#dmPapiTour .dm-intro-overview-head{display:flex;align-items:center;gap:12px}
+#dmPapiTour .dm-intro-overview-head img{width:66px;height:66px;object-fit:contain;flex:none}
+#dmPapiTour .dm-intro-overview-head small{display:block;color:#99454c;font-size:12px;font-weight:900}
+#dmPapiTour .dm-intro-overview-head h2{font-size:clamp(19px,5.7vw,26px);color:#142247}
+#dmPapiTour .dm-intro-sections{display:grid;gap:10px}
+#dmPapiTour .dm-intro-sections section{padding:10px 0 0;border-top:1px solid #f0e4e5}
+#dmPapiTour .dm-intro-sections h3{margin:0;color:#aa293b;font-size:17px;font-weight:1000}
+#dmPapiTour .dm-intro-sections ul{margin:4px 0 0;padding-left:18px;color:#3f4054;font-size:14px;font-weight:700;line-height:1.38}
+#dmPapiTour .dm-intro-sections li+li{margin-top:3px}
+#dmPapiTour.dm-intro-overview .dm-intro-primary{margin:0;min-height:46px;color:#fff;background:#cb3546;box-shadow:0 3px 0 #9c2032}
+#dmPapiTour.dm-intro-overview .dm-intro-dots i.is-current{background:#d74957}
+#dmPapiTour.dm-intro-overview .dm-intro-link{min-height:36px}

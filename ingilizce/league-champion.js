@@ -9,7 +9,7 @@
   const token = () => sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
   const visible = element => !!element?.getClientRects().length && getComputedStyle(element).visibility !== 'hidden';
   const busy = () => document.hidden || !visible(document.getElementById('panel-alani'))
-    || window.dmPapiNotices?.blocked() || window.dmNoticeSurface?.busy()
+    || window.dmPapiNotices?.quietAnnouncements?.() || window.dmPapiNotices?.blocked() || window.dmNoticeSurface?.busy()
     || document.body.matches('.dm-game-viewport,.fg-game-locked,.dm-play-session')
     || [...document.querySelectorAll('#dmBootSplash,#splashEkrani,#oturumYuklemeOverlay,dialog[open],#genelSonucOverlay.acik')].some(visible);
   const through = 'Pazartesi 08.00 → Salı 08.00';
