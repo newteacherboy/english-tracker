@@ -323,11 +323,13 @@
   }
 
   function settings() {
-    const {team, me}=snapshot;
+    const {team, me, members}=snapshot;
     const captain=team.captain===me;
+    const contributions=members.map(member=>'<div class="dm-team-info"><strong>'+escaped(member.name)+
+      (member.id===team.captain?' · Kaptan':'')+'</strong><p>'+number(member.points)+' haftalık katkı</p></div>').join('');
     const pending=(snapshot.outgoing||[]).map(item=>'<div class="dm-team-info"><strong>'+escaped(item.person)+'</strong><p>'+
       (item.kind==='transfer'?'Kaptanlık teklifi bekliyor':'Takım daveti bekliyor')+'</p>'+button('withdraw','Geri Çek',item.id)+'</div>').join('');
-    sheet('Takım Ayarları',pending+(captain ?
+    sheet('Takım Ayarları',contributions+pending+(captain ?
       button('edit','Takım Adı veya Logosunu Değiştir')+button('invite','Üye Davet Et')+button('leave','Takımdan Ayrıl')+button('delete','Takımı Sil') :
       button('leave','Takımdan Ayrıl')));
   }
