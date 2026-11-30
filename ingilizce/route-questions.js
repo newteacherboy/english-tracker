@@ -46,6 +46,59 @@ function dmWordImageIndex(manifest){
  }
  return index;
 }
+// Additional artwork uses the entire bilingual card as its identity.
+const dmLearningCardArt=new Map([
+ ["What is your name?","Senin adın ne?","2916"],
+ ["Nice to meet you.","Tanıştığıma memnun oldum.","2182"],
+ ["Nice to meet you, Ada.","Tanıştığıma memnun oldum, Ada.","2182"],
+ ["How are you today?","Bugün nasılsın?","0005"],
+ ["I am from Turkey.","Türkiye'denim.","0313"],
+ ["She is my aunt.","O benim teyzem.","2511"],
+ ["She has curly hair.","Onun kıvırcık saçları var.","2493"],
+ ["your","senin","3023"],
+ ["tidy","toplamak","2740"],
+ ["We wash the dishes.","Bulaşıkları yıkarız.","2837"],
+ ["flat","apartman dairesi","1660"],
+ ["The elephant is big.","Fil büyük.","1029"],
+ ["It is rainy outside.","Dışarıda hava yağmurlu.","2002"],
+ ["This leaf is green.","Bu yaprak yeşil.","0981"],
+ ["near","yakında","0382"],
+ ["sit down","otur","2541"],
+ ["listen","dinle","0023"],
+ ["Open the window, please.","Pencereyi aç, lütfen.","2232"],
+ ["run","koş","0024"],
+ ["jump","zıpla","0539"],
+ ["play","oyna","2307"],
+ ["shop","dükkân","2522"],
+ ["share","paylaş","0739"],
+ ["I am tired now.","Şimdi yorgunum.","1007"],
+ ["come in","içeri gel","1486"],
+ ["Can you help me, please?","Bana yardım edebilir misin, lütfen?","0262"],
+ ["I can play the guitar.","Gitar çalabilirim.","1883"],
+ ["singing","şarkı söyleme","0406"],
+ ["stomach ache","karın ağrısı","2620"],
+ ["Can you help me?","Bana yardım edebilir misiniz?","1009"],
+ ["online","çevrim içi","2230"],
+ ["never","hiçbir zaman","0507"],
+ ["bill","hesap","0237"],
+ ["realise","farkına varmak","0702"],
+ ["reusable","yeniden kullanılabilir","2416"],
+ ["take part in","katılmak","2263"],
+ ["recommend","tavsiye etmek","0563"],
+ ["cut down on","azaltmak","0785"],
+ ["apologise","özür dilemek","0922"],
+ ["get along","iyi geçinmek","1715"],
+ ["privacy","mahremiyet","2355"],
+ ["Help me, please.","Bana yardım et, lütfen.","1009"],
+ ["Sit down, please.","Otur, lütfen.","2541"],
+ ["Jump, please.","Zıpla, lütfen.","0539"],
+ ["Come in, please.","İçeri gel, lütfen.","1486"],
+ ["My stomach hurts.","Karnım ağrıyor.","2620"],
+ ["ask for help","yardım istemek","1009"],
+ ["Ask for help.","Yardım iste.","1009"],
+ ["There are two sheep.","İki koyun var.","assets/word-images/learning-v1/there-are-two-sheep-119229f6.webp"],
+ ["The chicken is on the farm.","Tavuk çiftlikte.","assets/word-images/learning-v1/the-chicken-is-on-the-farm-9f22b6c8.webp"],
+].map(([en,tr,asset])=>[dmWordImageKey(en,tr),asset]));
 let dmWordImageRequest;
 function dmWordImageLoad(){
  if(!dmWordImageRequest){
@@ -55,6 +108,11 @@ function dmWordImageLoad(){
 }
 async function dmWordImageResolve(en,tr,size=512){
  const key=dmWordImageKey(en,tr);if(!key)return null;
+ const asset=dmLearningCardArt.get(key);
+ if(asset){
+  if(!/^\d{4}$/.test(asset))return asset;
+  return dmWordImageBase+(size===256?'256':'512')+'/'+asset+'.webp';
+ }
  const index=await dmWordImageLoad();
  const code=index.exactCase?.get(dmWordImageCaseKey(en,tr))||index.get(key)||index.relaxed?.get(dmWordImageRelaxedKey(en,tr))||index.aliases?.get(dmWordImageRelaxedKey(en,tr));
  if(!code)return null;
