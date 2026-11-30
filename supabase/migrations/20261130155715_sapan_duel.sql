@@ -23,7 +23,7 @@ create index sapan_matches_guest on dm_private.sapan_matches (guest_id, expires_
 alter table dm_private.sapan_matches enable row level security;
 revoke all on dm_private.sapan_matches from public, anon, authenticated;
 
-do $
+do $sapan_constraint$
 declare previous_check text;
 begin
   select pg_get_expr(conbin, conrelid) into strict previous_check
@@ -31,17 +31,17 @@ begin
       and conname='premium_offers_game_check';
   alter table dm_ad_rewards.premium_offers drop constraint premium_offers_game_check;
   execute format('alter table dm_ad_rewards.premium_offers add constraint premium_offers_game_check check ((%s) or game = %L)', previous_check, 'sapan-duel');
-end $;
+end $sapan_constraint$;
 
 create function dm_private.sapan_remaining(actor_id uuid) returns integer
-language sql stable set search_path = '' as $
+language sql stable set search_path = '' as $sapan_remaining$
   select case when public.dm_plan(actor_id,'student') = 'premium_pro' then 999 else greatest(0, 1
     + (select count(*) from dm_ad_rewards.premium_offers
         where student_id = actor_id and game = 'sapan-duel' and redeemed_at is not null
           and reward_day = (now() at time zone 'Europe/Istanbul')::date)
     - (select count(*) from dm_private.sapan_matches
         where started_at >= dm_private.duel_day_start() and actor_id in (host_id, guest_id)))::integer end
-$;
+$sapan_remaining$;
 revoke all on function dm_private.sapan_remaining(uuid) from public, anon, authenticated;
 
 create function public.dm_sapan_duel(p_token text, p_op text, p_id uuid default null, p_data jsonb default '{}')
