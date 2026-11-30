@@ -46,7 +46,8 @@
  ['pomodoroAc',2,'Odaklanma','pomodoro'],['kelimeYarismasiAc',0,'Kelime','oyun_kelime'],['hafizaOyunAc',1,'Hafıza','oyun_hafiza'],['okumaStudyosunuAc',2,'Okuma','okuma_hizi'],['boslukOyunAc',3,'Kelime','oyun_bosluk'],['asmacaOyunAc',4,'Kelime','oyun_asmaca'],['jpOyunAc',5,'Kelime','oyun_jeopardy'],['yagmurOyunAc',6,'Kelime','oyun_yagmur'],['kelimebulOyunAc',7,'Kelime','oyun_kelimebul'],['esOyunAc',8,'Kelime','oyun_eslestirme'],['trenOyunAc',9,'Cümle','oyun_tren'],['dikteAc',10,'Dinleme','oyun_dikte'],['cumleAc',11,'Cümle','oyun_cumle'],['harfBahcesiAc',15,'Kelime','oyun_harfbahcesi'],['ralliOyunAc',16,'Kelime','oyun_ralli'],['kelimeGoluAc',18,'Kelime','oyun_kelime']];
  const free={kelimeGoluDuo:[19,'İki kale, dört köşe; doğru anlamı seç ve golünü at. Enerji harcanmaz.','Maçı Başlat'],papiCardsActivity:[12,'Kelime kartlarını dinle ve öğren.','Kartları Aç'],meteorActivity:[13,'Aynı cihazda kelimeleri yakala, rakibini geç.','Oyunu Aç'],wordWheelActivity:[14,'Çarkı çevir, doğru kelimeyi bul.','Çarkı Aç'],sentenceRaceActivity:[17,'İki takım · farklı sorular · 12 tur · süre bonusu.','Yarışı Başlat']};
  const icon=name=>'<svg class="gg-icon" aria-hidden="true"><use href="games-assets/ui-icons.svg#'+name+'"></use></svg>';
- let party='all',skill='Tümü',lastAccount='',friendsLoaded=false,knownGrid=null,key='';
+ const defaultCategory=()=>window.dmTeacherPortalMode?'free':'all';
+ let party=defaultCategory(),skill='Tümü',lastAccount='',friendsLoaded=false,knownGrid=null,key='';
  const retiredGates=new Set(['oyun_jeopardy','oyun_kelimebul','oyun_dikte','oyun_canavar','oyun_harfbahcesi','oyun_tren','oyun_cumle','oyun_bosluk','oyun_yagmur','oyun_eslestirme','oyun_ralli','oyun_fener','oyun_hafiza']);
  const retiredStudentCard=b=>['premiumCloudFlightActivity','rallyActivity'].includes(b.id)||['kelimeYarismasiAc','papiFeneriAc','hafizaOyunAc'].includes(game(b)[0])||/\b(premiumBulutUcusuAc|ralliOyunAc|kelimeYarismasiAc|papiFeneriAc|hafizaOyunAc)\s*\(/.test(b.getAttribute('onclick')||'');
  const retiredPremiumCard=b=>['towerActivity','premiumWordBlocksActivity'].includes(b.id)||/\b(dengesizKuleAc|premiumKelimeBloklariAc)\s*\(/.test(b.getAttribute('onclick')||'');
@@ -575,10 +576,10 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    grid.before(top);const bottom=document.createElement('div');bottom.className='gg-bottom';bottom.innerHTML='<section class="gg-next" hidden></section>';grid.after(bottom);
    top.querySelectorAll('[data-gg-party]').forEach(b=>b.onclick=()=>changeCategory(host,grid,b.dataset.ggParty));
    top.querySelectorAll('[data-gg-skill]').forEach(b=>b.onclick=()=>{skill=b.dataset.ggSkill;render(host,grid);});top.querySelector('.gg-friends-all').onclick=()=>window.meduAkisAc?.();grid.id='dmActivityGames';grid.setAttribute('role','tabpanel');
-   installRedesign(host,grid,top,bottom);grid.removeAttribute('role');party='all';
+   installRedesign(host,grid,top,bottom);grid.removeAttribute('role');party=defaultCategory();
    new MutationObserver(()=>{key='';install();}).observe(grid,{childList:true});
   }
-  if(lastAccount!==account()){lastAccount=account();friendsLoaded=false;party='all';skill='Tümü';key='';}
+  if(lastAccount!==account()){lastAccount=account();friendsLoaded=false;party=defaultCategory();skill='Tümü';key='';}
   const nextKey=[!!window.dmTeacherPortalMode,party,skill,level(),!!window.dmProgression?.earlyAccess?.(),window.dmDalgaSorfu?.hasFreeQuota?.()!==false,window.dmSapanFirtinasi?.hasFreeQuota?.()!==false,window.dmSapanFirtinasi?.launchLabel?.()||'',window.dmDortnala?.hasFreeQuota?.()!==false,window.dmDortnala?.launchLabel?.()||'',typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,host.querySelectorAll('.az-gcard').length,lastGame(),typeof yo!=='undefined'?yo?.altin:0,typeof genelEnerjiKalan==='number'?genelEnerjiKalan:typeof genelEnerjiKalan==='function'?genelEnerjiKalan():0].join('|');if(knownGrid!==grid||key!==nextKey){knownGrid=grid;key=nextKey;render(host,grid);}
  }
  // Page tabs must never inherit the viewport lock used by a playing overlay.
@@ -590,7 +591,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   exhaustedCard,
   refresh:()=>{key='';install(true);},
   enter:()=>{
-   party='all';skill='Tümü';install(true);
+   party=defaultCategory();skill='Tümü';key='';install(true);
    const tab=document.getElementById('tab-aktiviteler');if(tab)tab.scrollTop=0;
   }
  };

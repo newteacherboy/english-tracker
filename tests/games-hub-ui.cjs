@@ -30,14 +30,15 @@ for(const [width,height] of [[320,640],[390,844],[768,844],[1180,844]]){
   dmGamesUI.enter();
  },classroom.map((id,i)=>[id,classroomNames[i]]));
  assert.deepEqual(await page.locator('[data-gg-main]:visible').allTextContents(),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
- assert.deepEqual(await ids(),student);
- await page.locator('[data-gg-main=free]').click();
+ assert.equal(await page.locator('[data-gg-main][aria-pressed=true]').textContent(),'Sınıf Oyunları');
  assert.deepEqual(await ids(),classroom);
  assert.deepEqual(await visibleCards().locator('strong').allTextContents(),classroomNames);
  await page.locator('[data-gg-source=meteorActivity]').click();
  assert(await page.evaluate(()=>calls.includes('meteorActivity')));
  await page.locator('[data-gg-main=all]').click();
  assert.deepEqual(await ids(),student);
+ await page.evaluate(()=>dmGamesUI.enter());
+ assert.deepEqual(await ids(),classroom);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS '+width+'×'+height+' teacher categories, classroom actions and student catalog parity');
 }

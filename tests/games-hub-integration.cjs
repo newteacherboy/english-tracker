@@ -27,6 +27,8 @@ for(const width of [320,390,768,1180]){
  assert(learnerCards.includes('kelimeGoluSolo')&&learnerCards.includes('papi-sapan'));
  assert.equal(new Set(learnerCards).size,learnerCards.length);
  await page.goto('https://games.test/?teacher');
+ assert.equal(await page.locator('[data-gg-main][aria-pressed=true]').textContent(),'Sınıf Oyunları');
+ await page.locator('[data-gg-main=all]').click();
  await page.waitForSelector('.gg-overview .gg-featured-goal');
  assert.deepEqual(await page.locator('[data-gg-main]:visible').allTextContents(),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
  assert.equal(await page.locator('.gg-tabs button:visible').count(),0);

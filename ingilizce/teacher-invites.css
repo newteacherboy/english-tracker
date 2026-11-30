@@ -1,0 +1,49 @@
+#dmTeacherInviteShare {
+  --qr-preview:clamp(90px,27dvh,166px);
+  position:fixed;
+  inset:0;
+  box-sizing:border-box;
+  width:min(calc(100% - 24px),380px);
+  max-height:calc(100dvh - max(12px,env(safe-area-inset-top)) - max(12px,env(safe-area-inset-bottom)));
+  margin:auto;
+  padding:12px 14px;
+  overflow:auto;
+  border:0;
+  border-radius:20px;
+  background:#fff;
+  color:#17233c;
+  font:700 15px/1.25 Nunito,system-ui,sans-serif;
+  box-shadow:0 12px 35px #17233c40;
+}
+#dmTeacherInviteShare[open] {display:grid;gap:7px}
+#dmTeacherInviteShare::backdrop {background:#17233c80}
+.dm-invite-share-heading {display:flex;align-items:center;justify-content:space-between;gap:6px}
+#dmTeacherInviteShare h2 {margin:0;color:#17233c;font:950 clamp(18px,5vw,23px)/1.12 Nunito,system-ui,sans-serif}
+#dmTeacherInviteShare p {margin:0}
+.dm-invite-share-qr {display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
+.dm-invite-share-qr strong {margin-inline-start:5px;color:#a6223d;letter-spacing:.065em}
+.dm-invite-share-image {width:min(100%,var(--qr-preview));aspect-ratio:1}
+.dm-invite-share-image img {width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
+.dm-invite-share-image img[hidden] {display:none}
+.dm-invite-share-actions {display:grid;align-content:center;gap:5px;min-width:0}
+#dmTeacherInviteShare button {
+  box-sizing:border-box;
+  min-height:44px;
+  padding:5px 8px;
+  border:1px solid #efc3cb;
+  border-radius:11px;
+  background:#fff;
+  color:#a1223b;
+  font:850 14px/1.12 Nunito,system-ui,sans-serif;
+  cursor:pointer;
+}
+#dmTeacherInviteShare [data-close] {flex:none;width:44px;font-size:23px;color:#17233c;border-color:transparent}
+#dmTeacherInviteShare [data-download] {background:linear-gradient(#ee435d,#be203d);border-color:#c42b45;color:#fff}
+#dmTeacherInviteShare button:disabled {opacity:.55;cursor:default}
+#dmTeacherInviteShare button:focus-visible {outline:2px solid #a1223b;outline-offset:1px}
+#dmTeacherInviteShare [role="status"] {font-size:12px;color:#51485d;text-align:center}
+#dmTeacherInviteShare [role="status"]:empty {display:none}
+@media(max-height:480px) and (min-width:460px) {
+  #dmTeacherInviteShare {width:min(calc(100% - 24px),500px);grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .dm-invite-share-heading {grid-column:1/-1}
+}

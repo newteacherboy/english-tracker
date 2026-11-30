@@ -843,6 +843,7 @@
   const recover=error=>{console.error('[Teacher navigation]',error);teacherHomeShow();window.yoToast?.('Bu ekran açılamadı. Öğretmen ana sayfasına döndün.');};
   try{
    if(typeof launch!=='function'&&!target)throw Error('Hedef ekran henüz yüklenmedi.');
+   if(action==='games')window.dmGamesUI?.enter?.();
    const result=typeof launch==='function'?launch():target.click();
    if(result&&typeof result.then==='function')result.catch(recover);
   }catch(error){recover(error);}

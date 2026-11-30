@@ -14,6 +14,7 @@ test('teacher topic category replaces the game list and student quota still cont
  w.dmTeacherPortalMode=true;w.dmGamesUI.enter();
  assert.deepEqual([...d.querySelectorAll('[data-gg-main]')].map(b=>b.textContent),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
  assert.equal(d.querySelector('.gg-tabs').hidden,true);
+ assert.equal(d.querySelector('[data-gg-main][aria-pressed=true]').dataset.ggMain,'free');
  for(const category of ['all','free']){
   click('[data-gg-main='+category+']');click('[data-gg-main=konu]');
   const hub=d.querySelector('.kg-hub'),list=d.querySelector('.gg-overview');
