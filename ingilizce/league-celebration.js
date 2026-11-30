@@ -1,10 +1,8 @@
 /* Presentation shared by the weekly results sheet and the champion announcement. */
 (() => {
   'use strict';
-  const rendererUrl = new URL('baby-papi-webgl.js?v=20261130-league-applause', document.currentScript.src);
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const active = new Map();
-  let rendererLoad;
 
   function playWhenVisible() {
     if (!active.size || document.hidden) return;
@@ -54,22 +52,6 @@
     }
   }
 
-  function loadRenderer() {
-    if (window.DMBabyPapi3D) return Promise.resolve(window.DMBabyPapi3D);
-    rendererLoad ??= new Promise(resolve => {
-      const script = document.createElement('script');
-      script.src = rendererUrl.href;
-      script.onload = () => resolve(window.DMBabyPapi3D);
-      script.onerror = () => {
-        rendererLoad = null;
-        script.remove();
-        resolve(null);
-      };
-      document.head.append(script);
-    });
-    return rendererLoad;
-  }
-
   function scatter(stage) {
     const confetti = document.createElement('div');
     confetti.className = 'dm-league-confetti';
@@ -100,40 +82,14 @@
 
     mascot.classList.add('dm-league-clapping');
     effect.confetti = scatter(stage);
-    void loadRenderer().then(engine => {
-      if (!engine || active.get(root) !== effect || !root.isConnected) return;
-      const canvas = document.createElement('canvas');
-      canvas.className = 'dm-league-papi-3d';
-      mascot.append(canvas);
-      try {
-        const renderer = engine.mount(canvas, { holdFrame: true });
-        if (renderer) {
-          effect.renderer = renderer;
-          effect.canvas = canvas;
-          canvas.addEventListener('webglcontextlost', () => {
-            if (active.get(root) !== effect) return;
-            renderer.destroy();
-            effect.renderer = null;
-            mascot.classList.remove('dm-league-papi-rendered');
-            canvas.hidden = true;
-          }, { once: true });
-          renderer.setMood('clap');
-          mascot.classList.add('dm-league-papi-rendered');
-          return;
-        }
-      } catch { /* The animated mascot remains available without WebGL. */ }
-      canvas.remove();
-    });
   }
 
   function stop(root) {
     const effect = active.get(root);
     if (!effect) return;
     active.delete(root);
-    effect.renderer?.destroy();
-    effect.canvas?.remove();
     effect.confetti?.remove();
-    effect.mascot.classList.remove('dm-league-clapping', 'dm-league-papi-rendered');
+    effect.mascot.classList.remove('dm-league-clapping');
   }
 
   document.addEventListener('visibilitychange', playWhenVisible);

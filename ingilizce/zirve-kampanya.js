@@ -611,7 +611,7 @@ async function mountTeacher() {
       if(s.admin){const a=D.createElement('button');a.type='button';a.className='zk-teacher-shortcut';a.textContent='Yarışma Yönetimi';a.onclick=openAdmin;host.append(a);}
       placeTeacherShortcut(content,target,host);
     }else placeTeacherShortcut(content,target,previous);
-    if(!blocked()&&claimAnnouncement(s,'teacher',tok))teacherPopup(s);
+    if(!blocked())await presentAnnouncement(s,'teacher',tok);
     teacherRetryAt=Date.now()+2000;
   } finally { teacherBusy=false; }
 }
@@ -669,17 +669,7 @@ function blocked() {
     if (el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none') return true;
   return false;
 }
-const popupSeen = new Set();
-// The first two distinct app/login sessions are eligible. Then only one display
-// per Istanbul calendar day in the final three days (8–10 December for 2026).
-function announcementWindow(c,record,now){
-  if(!c||!['soon','live'].includes(c.phase)||!/^\d{4}-\d{2}-\d{2}$/.test(c.endsOn||''))return false;
-  const end=Date.parse(c.endsOn+'T00:00:00Z'),current=Date.parse(now+'T00:00:00Z');
-  if(!Number.isFinite(end)||!Number.isFinite(current)||current>end)return false;
-  const finalThree=current>=end-2*86400000;
-  if(finalThree)return record.last!==now;
-  return (Number(record.count)||0)<2;
-}
+const noticeSessions = new Map();
 function announcementAccount(s,role){
   if(role==='teacher'){
     let name='';try{name=JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.name||window.dmTeacherPortalSession?.name||'';}catch{}
@@ -687,15 +677,50 @@ function announcementAccount(s,role){
   }
   return who()||store.get('ing_aktifOgrenci')||s.invite?.code||'';
 }
-function claimAnnouncement(s,role,tok){
-  const id=announcementAccount(s,role);if(!id||s.guest)return false;
-  const session=role+':'+tok;if(popupSeen.has(session))return false;
-  const key='zk_announcement_v2:'+String(s.campaign.key||'ogretmenimle-zirveye-2026')+':'+role+':'+encodeURIComponent(id);
-  let record={count:0,last:''};try{record=JSON.parse(store.get(key)||'null')||record;}catch{}
-  const now=today();if(!announcementWindow(s.campaign,record,now))return false;
-  popupSeen.add(session);
-  store.set(key,JSON.stringify({count:Math.min(2,(Number(record.count)||0)+1),last:now}));
-  return true;
+function legacyAnnouncementSeen(raw) {
+  try {
+    const record = JSON.parse(raw || 'null');
+    return Number(record?.count) > 0 || !!record?.last;
+  } catch { return false; }
+}
+async function presentAnnouncement(s,role,tok){
+  if(s.guest||!['soon','live'].includes(s.campaign?.phase))return false;
+  const current=()=>role==='teacher'?teacherToken()===tok&&!!teacherHost():studentToken()===tok&&!window.dmTeacherPortalMode&&store.get('ing_oturumAcik')==='true';
+  const session=role+':'+tok;
+  let state=noticeSessions.get(session);
+  if(!state){state={};noticeSessions.set(session,state);}
+  if(state.loading||state.finished||!current())return false;
+  if(!state.ready){
+    if(Date.now()<state.retryAt)return true;
+    const id=announcementAccount(s,role);
+    const stableId=role==='teacher'?s.teacher?.code:id;
+    const prefix='zk_announcement_v2:'+String(s.campaign.key||'ogretmenimle-zirveye-2026')+':'+role+':';
+    const legacyKey=prefix+encodeURIComponent(id);
+    const receiptKey=stableId?prefix+encodeURIComponent(stableId)+':once':'';
+    // The teacher portal uses temporary classroom storage. Campaign receipts use the device store.
+    const durable=window.dmTeacherDevice?.storage||localStorage;
+    let previouslySeen=!!id&&legacyAnnouncementSeen(store.get(legacyKey));
+    try{
+      if(receiptKey&&durable.getItem(receiptKey)==='1'){state.finished=true;return false;}
+      previouslySeen ||= !!id&&legacyAnnouncementSeen(durable.getItem(legacyKey));
+    }catch{}
+    state.loading=true;
+    try{
+      const receipt=await rpc('dm_campaign_announcement_once',{p_token:tok,p_already_seen:previouslySeen});
+      if(receipt.seen!==true){state.finished=true;return false;}
+      if(receiptKey)try{durable.setItem(receiptKey,'1');}catch{}
+      if(receipt.show!==true){state.finished=true;return false;}
+      state.ready=true;
+    }catch{
+      state.retryAt=Date.now()+30000;
+      return true;
+    }finally{state.loading=false;}
+  }
+  if(!current())return false;
+  if(blocked())return true;
+  state.finished=true;
+  if(role==='teacher')teacherPopup(s);else studentPopup(s);
+  return false;
 }
 let popupTimer = 0;
 function schedulePopup() {
@@ -704,14 +729,13 @@ function schedulePopup() {
   const tick = async () => {
     const tok = studentToken();
     if (!tok || window.dmTeacherPortalMode || store.get('ing_oturumAcik')!=='true') return;
-    const key = 'student:' + tok;
-    if (popupSeen.has(key)) return;
+    if (noticeSessions.get('student:'+tok)?.finished) return;
     if (blocked()) { if (++tries < 40) popupTimer = setTimeout(tick, 3000); return; }
     const s = await status(tok);
     if (!isOn(s) || s.role !== 'student' || s.campaign.phase === 'results' || s.campaign.phase === 'ended') return;
     if (blocked()) { if (++tries < 40) popupTimer = setTimeout(tick, 3000); return; }
-    if (tok !== studentToken() || popupSeen.has(key)) return;
-    if(claimAnnouncement(s,'student',tok)) studentPopup(s);
+    if (tok !== studentToken()) return;
+    if (await presentAnnouncement(s,'student',tok) && ++tries < 40) popupTimer = setTimeout(tick, 3000);
   };
   popupTimer = setTimeout(tick, 6000);
 }

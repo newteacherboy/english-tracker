@@ -1,16 +1,6 @@
 .dm-league-clapping {
   position:relative;
 }
-.dm-league-papi-3d {
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  pointer-events:none;
-}
-.dm-league-papi-rendered > :is(svg,img) {
-  visibility:hidden;
-}
 .dm-league-clapping > svg .p-eyeOpen {
   display:inline;
   animation:dmLeagueOpenEyes 2.25s steps(1,end) both;
@@ -20,14 +10,19 @@
 }
 .dm-league-clapping :is(.p-wingL,.p-wingR) {
   transform-box:view-box;
-  animation:dmLeagueWing .48s ease-in-out .16s 4;
+  animation:dmLeagueWing .52s ease-in-out .18s 4;
 }
-.dm-league-clapping .p-wingL {transform-origin:122px 210px;--clap-angle:-83deg}
-.dm-league-clapping .p-wingR {transform-origin:278px 210px;--clap-angle:83deg}
+.dm-league-clapping .p-wingL {transform-origin:122px 210px;--clap-angle:-70deg;--wind-up:8deg}
+.dm-league-clapping .p-wingR {transform-origin:278px 210px;--clap-angle:70deg;--wind-up:-8deg}
 .dm-league-clapping .p-tilt {
   transform-box:fill-box;
   transform-origin:center bottom;
-  animation:dmLeagueBounce .48s ease-in-out .16s 4;
+  animation:dmLeagueBounce .52s ease-in-out .18s 4;
+}
+.dm-league-clapping .p-jaw {
+  transform-box:fill-box;
+  transform-origin:center top;
+  animation:dmLeagueSmile .52s ease-in-out .18s 4;
 }
 .dm-league-confetti {
   position:absolute;
@@ -52,8 +47,9 @@
 .dm-league-confetti i:nth-child(7n) {background:#386acf;width:5px;height:8px}
 @keyframes dmLeagueOpenEyes {0%,81%,89%,100%{opacity:1}15%,84%{opacity:0}}
 @keyframes dmLeagueSmileEyes {0%,81%,89%,100%{opacity:0}15%,84%{opacity:1}}
-@keyframes dmLeagueWing {48%{transform:rotate(var(--clap-angle))}}
-@keyframes dmLeagueBounce {45%{transform:translateY(-7px) scale(1.025,1.035)}}
+@keyframes dmLeagueWing {20%{transform:rotate(var(--wind-up))}50%,58%{transform:rotate(var(--clap-angle))}}
+@keyframes dmLeagueBounce {46%{transform:translateY(-7px) scale(1.02,1.04)}66%{transform:translateY(-2px) scale(1.012,.99)}}
+@keyframes dmLeagueSmile {50%{transform:translateY(3px) scaleY(1.14)}}
 @keyframes dmLeagueBurst {
   from {opacity:0;transform:scale(.4)}
   8% {opacity:1}
