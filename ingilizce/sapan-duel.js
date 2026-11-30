@@ -149,6 +149,7 @@
           dialog.querySelector('button').before(prize);
           if (match.reward.yo) {
             window.dmApplyRewardState?.(match.reward.yo, lobby.who());
+            window.dmRewardFx?.result(match.reward,'sapan-duel:'+match.id);
             window.dmProgression?.refresh?.(true);
             document.dispatchEvent(new Event('dm:state'));
           }

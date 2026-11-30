@@ -1,4 +1,4 @@
-/* Shared counter and combo feedback. Resource popups are disabled. */
+/* Shared reward flights and combo feedback. */
 (()=>{'use strict';
 if(window.dmRewardFx)return;
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,9 +42,83 @@ function combo(root,{streak=3,gain=0,text}={}){
 }
 
 
-function fly(){return Promise.resolve();}
+const symbols={xp:'💎',gold:'🪙',energy:'⚡'};
+const account=()=>typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi;
+const pending=new Map(),seen=new Set(),flying=new Set();
+const targetFor=kind=>document.querySelector('.dm-papi-wallet [data-pw="'+kind+'"]:not([hidden])');
+const blocked=()=>document.hidden||window.dmPapiNotices?.blocked?.()||window.dmNoticeSurface?.busy?.()||
+ document.body.matches('.dm-solo-fullstage,.dm-play-session,.dm-game-viewport,.fg-game-locked');
+let timer=0,anonymous=0;
+async function fly(target,kind,value){
+ if(!visible(target))return false;
+ if(!reduced()){
+  const box=target.getBoundingClientRect(),x=innerWidth/2,y=innerHeight*.54;
+  const icon=document.createElement('span');icon.className='dm-reward-flight dm-reward-flight-'+kind;
+  icon.textContent=symbols[kind]+' +'+value.toLocaleString('tr-TR')+(kind==='xp'?' XP':'');
+  icon.setAttribute('role','status');
+  document.body.append(icon);
+  try{
+   await icon.animate?.([
+    {transform:'translate(-50%,-50%) scale(.65)',opacity:0},
+    {transform:'translate(-50%,-55%) scale(1.1)',opacity:1,offset:.24},
+    {transform:'translate(calc(-50% + '+(box.left+box.width/2-x)+'px), calc(-50% + '+(box.top+box.height/2-y)+'px)) scale(.2)',opacity:.7}
+   ],{duration:740,easing:'ease-in-out',fill:'forwards'}).finished;
+  }catch{}finally{icon.remove();}
+ }
+ return visible(target)&&!blocked();
+}
+function held(kind){
+ const owner=account();
+ let total=0;
+ for(const reward of pending.values())if(reward.owner===owner)total+=reward[kind]||0;
+ for(const flight of flying)if(flight.owner===owner&&flight.kind===kind)total+=flight.value;
+ return total;
+}
+async function deliver(flight,delay){
+ const {owner,kind,value}=flight;
+ if(delay)await new Promise(resolve=>setTimeout(resolve,delay));
+ if(!flying.has(flight)||owner!==account())return;
+ const target=targetFor(kind);
+ const landed=!blocked()&&await fly(target,kind,value);
+ if(!flying.delete(flight)||owner!==account())return;
+ if(!landed){result({[kind]:value});return;}
+ window.DijiMeduPapiWallet?.refresh?.();
+ pulse(target);
+ window.dmNoticeSurface?.rewardSound?.();
+}
+function check(){
+ timer=0;
+ if(!pending.size)return;
+ if(blocked()){schedule();return;}
+ const amounts={};
+ for(const [id,reward] of pending){
+  if(reward.owner!==account()){pending.delete(id);continue;}
+  for(const kind of Object.keys(symbols)){
+   if(!reward[kind]||!visible(targetFor(kind)))continue;
+   amounts[kind]=(amounts[kind]||0)+reward[kind];delete reward[kind];
+  }
+  if(!Object.keys(symbols).some(kind=>reward[kind]))pending.delete(id);
+ }
+ Object.entries(amounts).forEach(([kind,value],i)=>{
+  const flight={kind,value,owner:account()};
+  flying.add(flight);void deliver(flight,i*145);
+ });
+ schedule();
+}
+function schedule(){if(pending.size&&!timer)timer=setTimeout(check,180);}
+function result(reward,key){
+ const owner=account();
+ if(!owner||!reward)return;
+ const id=owner+'|'+(key||'notice:'+ ++anonymous);
+ if(seen.has(id))return;
+ const amounts=Object.fromEntries(Object.keys(symbols).map(kind=>[kind,Math.max(0,Math.floor(Number(reward[kind])||0))]));
+ if(!Object.values(amounts).some(Boolean))return;
+ seen.add(id);
+ if(seen.size>256)seen.delete(seen.values().next().value);
+ pending.set(id,{...amounts,owner});schedule();
+}
+for(const event of ['dm:login','dm:logout'])document.addEventListener(event,()=>{pending.clear();seen.clear();flying.clear();});
 function capture(){}
 function sync(){}
-function result(){}
-window.dmRewardFx={fly,countUp,combo,pulse,capture,sync,result};
+window.dmRewardFx={fly,countUp,combo,pulse,capture,sync,result,held};
 })();

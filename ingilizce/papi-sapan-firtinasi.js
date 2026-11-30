@@ -308,6 +308,8 @@
   let viewW = 800, viewH = 600, dpr = 1, scale = 1, camX = 0, baseCamX = 0, targetCamX = 0, camOffsetY = 0;
   let portraitBlocked = false;
   let duelTurn = null;
+  let soloRun = null;
+  const pendingSolo = new Map();
   const DUEL_STEP = 1 / 60;
   const DUEL_SHOT_STEPS = 300;
 
@@ -334,7 +336,7 @@
 
   const state = {
     active: false, paused: false, stage: 0, xp: 0, wordsCorrect: 0, blocksSmashed: 0,
-    streak: 0, bestStreak: 0, shotsLeft: 3, stageCleared: false, stageTimer: 0,
+    streak: 0, bestStreak: 0, shotsLeft: 2, stageCleared: false, stageTimer: 0,
     hitstop: 0, shake: 0, time: 0, usedWords: new Set(),
     currentWord: FALLBACK_WORDS[0], diffLabel: 'TEMEL SEVİYE',
     bird: { x: SLING_X, y: SLING_Y, vx: 0, vy: 0, r: 28, angle: 0, phase: 'ready', turboUsed: false, settleTimer: 0, trail: [], squash: 0 },
@@ -438,7 +440,7 @@
               <div class="sf-rule-ico" style="background:#dcfce7;color:#15803d">
                 <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z"/></svg>
               </div>
-              <div><b>Her Doğru Kelime +5 XP</b><small>TNT kutularını patlat (+3 XP), yükselen kuleleri devir!</small></div>
+              <div><b>Her Doğru Kelime +5 XP</b><small>TNT kutularını patlat ve yükselen kuleleri devir!</small></div>
             </div>
           </div>
           <div class="sf-foot">
@@ -489,7 +491,7 @@
           </div>
           <div class="sf-word-banner">
             <div class="sf-shots-badge" id="sfShotsBadge">
-              <span class="sf-shot-dot"></span><span class="sf-shot-dot"></span><span class="sf-shot-dot"></span>
+              <span class="sf-shot-dot"></span><span class="sf-shot-dot"></span>
             </div>
             <div class="sf-word-center">
               <div class="sf-word-sub" id="sfWordSub">TEMEL SEVİYE · DOĞRU KELİMEYİ VUR</div>
@@ -771,9 +773,10 @@
     state.targets = [];
     state.stageCleared = false;
     state.stageTimer = 0;
-    state.shotsLeft = duelTurn ? 1 : 3;
+    state.shotsLeft = duelTurn ? 1 : 2;
 
-    const { correct, options, diffLabel } = duelTurn ? duelWords(duelTurn) : pickProgressiveWordSet(stageIdx, state.usedWords);
+    const { correct, options, diffLabel } = duelTurn ? duelWords(duelTurn)
+      : soloRun ? soloWords(soloRun.question, stageIdx) : pickProgressiveWordSet(stageIdx, state.usedWords);
     state.currentWord = correct;
     state.diffLabel = diffLabel;
 
@@ -906,14 +909,14 @@
   function triggerTNT(blk) {
     blk.alive = false;
     state.blocksSmashed++;
-    state.xp += 3;
+    if (!soloRun || duelTurn) state.xp += 3;
     updateHud();
     sfxBoom();
     state.shake = Math.max(state.shake, 14);
     state.hitstop = 0.04;
     spawnBurst(blk.x, blk.y, '#ff6b35', 22, 420, 'circle');
     spawnBurst(blk.x, blk.y, '#ffe066', 18, 360, 'rect');
-    addFloat(blk.x, blk.y - 24, 'BOOM! +3 XP', '#ffe066');
+    addFloat(blk.x, blk.y - 24, soloRun && !duelTurn ? 'BOOM!' : 'BOOM! +3 XP', '#ffe066');
 
     const radius = 205;
     for (const o of state.blocks) {
@@ -957,7 +960,8 @@
       state.wordsCorrect++;
       state.streak++;
       state.bestStreak = Math.max(state.bestStreak, state.streak);
-      state.xp += 5;
+      if (soloRun && !duelTurn) queueSoloAnswer(soloRun, t.word.pick);
+      else state.xp += 5;
       state.shake = Math.max(state.shake, 9);
       state.hitstop = 0.035;
       sfxWin();
@@ -965,7 +969,7 @@
       spawnBurst(t.x, t.y, '#34d399', 18, 320, 'rect');
       spawnBurst(t.x, t.y, '#38bdf8', 14, 290, 'circle');
       addFloat(t.x, t.y - 36, '+5 XP · DOĞRU!', '#34d399');
-      showToast(`+5 XP · "${t.word.tr}" Tam İsabet!`, 'good');
+      showToast(`"${t.word.tr}" · Tam İsabet!`, 'good');
       updateHud();
     } else if (impact > 18) {
       t.dizzy = 1.2;
@@ -1241,7 +1245,7 @@
 
     if (state.stageCleared && !duelTurn) {
       state.stageTimer -= dt;
-      if (state.stageTimer <= 0) {
+      if (state.stageTimer <= 0 && (!soloRun || !soloRun.waiting)) {
         state.stage++;
         buildStage(state.stage);
       }
@@ -1556,11 +1560,85 @@
     root.querySelector('#sfPauseModal')?.classList.toggle('open', state.paused);
   }
 
-  async function quotaRequest(op, token, runId) {
+  function soloWords(question, stage) {
+    const options = question.options.map((tr, pick) => ({ en: pick === question.correctPick ? question.en : '', tr, pick }));
+    const diffLabel = stage < 2 ? 'TEMEL SEVİYE' : stage < 4 ? 'ORTA SEVİYE' : stage < 6 ? 'İLERİ SEVİYE' : 'USTA SEVİYE';
+    return { correct: options[question.correctPick], options, diffLabel };
+  }
+
+  function soloQueueKey(owner) { return 'dm_sapan_pending:'+owner; }
+  function queueSoloAnswer(run, pick) {
+    run.waiting = true;
+    const answer = { runId: run.id, questionId: run.question.id, pick };
+    const key = soloQueueKey(run.owner);
+    try {
+      const queue = JSON.parse(localStorage.getItem(key) || '[]');
+      localStorage.setItem(key, JSON.stringify([...queue.filter(a=>a.runId!==run.id),answer]));
+    } catch {}
+    void saveSoloAnswer(answer, run.owner, run.token, run);
+  }
+
+  async function saveSoloAnswer(answer, owner, token, run, attempt = 0) {
+    const id = answer.questionId;
+    if (!token || sapanToken() !== token || who() !== owner || pendingSolo.has(id)) return;
+    pendingSolo.set(id, true);
+    let settled = false;
+    try {
+      const result = await quotaRequest('sapan-answer', token, answer.runId, answer);
+      if (sapanToken() !== token || who() !== owner) return;
+      if (!result.ok) {
+        if (result.retry) throw Error(result.message);
+        settled = true;
+        if (run && run === soloRun && run.waiting && !root.hidden) {
+          showEndScreen();
+          root.querySelector('#sfEndSub').textContent = result.message;
+        }
+        return;
+      }
+      settled = true;
+      window.dmApplyRewardState?.(result.yo, owner);
+      window.dmRewardFx?.result({ xp: result.xp }, 'sapan-solo:'+id);
+      if (run && run === soloRun && !root.hidden && !duelTurn) {
+        run.question = result.question;
+        run.waiting = false;
+        state.xp += Number(result.xp) || 0;
+        updateHud();
+      }
+    } catch {
+      if (run && run === soloRun && !root.hidden && !duelTurn) showToast('XP kaydı bekliyor…', 'info');
+    } finally {
+      pendingSolo.delete(id);
+      if (settled) {
+        const key = soloQueueKey(owner);
+        try {
+          const queue = JSON.parse(localStorage.getItem(key) || '[]');
+          const rest = queue.filter(a=>a.questionId!==id);
+          if (rest.length) localStorage.setItem(key, JSON.stringify(rest));
+          else localStorage.removeItem(key);
+        } catch {}
+      } else if (sapanToken() === token && who() === owner && navigator.onLine !== false) {
+        setTimeout(()=>void saveSoloAnswer(answer, owner, token, run, attempt+1), Math.min(60000, 3000*2**attempt));
+      }
+    }
+  }
+
+  function retrySoloAnswers() {
+    const owner = who(), token = sapanToken();
+    try {
+      const queue = JSON.parse(localStorage.getItem(soloQueueKey(owner)) || '[]');
+      queue.forEach(answer=>void saveSoloAnswer(answer, owner, token, answer.runId===soloRun?.id?soloRun:null));
+    } catch {}
+  }
+  window.addEventListener('online', retrySoloAnswers);
+
+  async function quotaRequest(op, token, runId, answer = {}) {
     const response = await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-surf-rewards', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ t: token, op, runId })
+      body: JSON.stringify({ t: token, op, runId, questionId:answer.questionId, pick:answer.pick }),
+      keepalive: op === 'sapan-answer',
+      signal: AbortSignal.timeout?.(12000)
     });
+    if (response.status >= 500) throw Error('XP kaydı için bağlantı bekleniyor.');
     return response.json();
   }
 
@@ -1575,14 +1653,16 @@
   async function startGame() {
     if (quotaStarting || state.active) return;
     ensureAudio();
+    soloRun = null;
     if (!window.dmTeacherPortalMode) {
-      const token = sapanToken(), epoch = viewEpoch;
+      const token = sapanToken(), epoch = viewEpoch, owner = who(), id = crypto.randomUUID();
       quotaStarting = true;
       try {
-        const access = await quotaRequest('sapan-start', token, crypto.randomUUID());
+        const access = await quotaRequest('sapan-play', token, id);
         if (sapanToken() !== token || viewEpoch !== epoch || !root || root.hidden) return;
         applyQuota(token, access);
-        if (!access.ok) throw Error(access.message || 'Oyun hakkın kontrol edilemedi.');
+        if (!access.ok || !access.question) throw Error(access.message || 'Oyun hakkın kontrol edilemedi.');
+        soloRun = { id, owner, token, question: access.question, waiting: false };
       } catch (error) {
         if (sapanToken() === token && viewEpoch === epoch) adStatus(error.message);
         return;
@@ -1625,6 +1705,7 @@
   async function open() {
     if (duelTurn) return;
     ensureOverlay();
+    retrySoloAnswers();
     viewEpoch++;
     adStatus('');
     ensureVerifiedPlan();
@@ -1653,7 +1734,7 @@
     if (duelTurn) return duelTurn.onExit();
     if(!state.active)return close();
     const wasPaused=state.paused;if(!wasPaused)togglePause();
-    const message=isPremium()?'Bu sapan turu sona erecek.':'Başlatılan oyun hakkı kullanılmıştır; çıkarsan geri verilmez. Bu tur sona erecek.';
+    const message=isPremium()?'Bu sapan turu sona erecek. Kazandığın XP hesabına yazılır.':'Başlatılan oyun hakkı kullanılmıştır. Bu tur sona erecek, kazandığın XP hesabına yazılır.';
     const stay=()=>{if(state.active&&!wasPaused&&state.paused)togglePause();};
     if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:close,onStay:stay});
     if(window.confirm(message))close();else stay();
@@ -1668,6 +1749,7 @@
       root.querySelector('#sfPauseBtn').ariaLabel = 'Duraklat';
     }
     viewEpoch++;
+    soloRun = null;
     state.active = false;
     state.paused = false;
     portraitBlocked = false;
@@ -1683,7 +1765,7 @@
     window.dmGamesUI?.refresh?.();
   }
 
-  document.addEventListener('dm:login', () => { verifiedPlan = { token: '', plan: '', pending: null }; ensureVerifiedPlan(); });
+  document.addEventListener('dm:login', () => { verifiedPlan = { token: '', plan: '', pending: null }; ensureVerifiedPlan(); retrySoloAnswers(); });
   document.addEventListener('dm:state', () => { ensureVerifiedPlan(); if (root && !root.hidden) syncButtons(); });
   ensureVerifiedPlan();
 
@@ -1694,6 +1776,7 @@
     clearTimeout(toastTimer);
     clearInterval(cdInterval);
     dragging = false;
+    soloRun = null;
     duelTurn = { ...options, random: (options.seed ^ options.turn) >>> 0, steps: 0 };
     Object.assign(state, {
       active: true, paused: false, stage: Math.floor(options.turn / 2), xp: 0,

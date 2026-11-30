@@ -27,10 +27,10 @@ function run(){
  const host=shopOpen?shop.querySelector('.ds-header'):duelOpen?duel.querySelector('.dm-duel-wallet-host'):friendsOpen?friends.querySelector('.fr-wallet-host'):selectors.flatMap(s=>[...document.querySelectorAll(s)]).find(eligibleHost);
  if(!host||(!shopOpen&&!duelOpen&&friendsOpen&&!friends.classList.contains('fr-home-view'))){detach();return;}
  const mode=shopOpen?'shop':duelOpen||(friendsOpen&&friends.classList.contains('fr-team-view'))?'compact':'full';
- const compactHud=mode==='compact';
+ const compactHud=mode==='compact'&&!duelOpen;
  hud.dataset.walletMode=mode;
  hud.classList.toggle('dm-wallet-energy-xp',compactHud);
- hud.setAttribute('aria-label',({shop:'Altın ve enerji',compact:'Enerji ve XP',full:'Enerji, altın, XP, günlük enerji hediyesi ve bildirimler'})[mode]);
+ hud.setAttribute('aria-label',({shop:'Altın ve enerji',compact:duelOpen?'Enerji, altın ve XP':'Enerji ve XP',full:'Enerji, altın, XP, günlük enerji hediyesi ve bildirimler'})[mode]);
  buttons.gold.hidden=compactHud;
  buttons.xp.hidden=mode==='shop';
  if(hud.parentElement!==host){detach();host.prepend(hud);host.classList.add('dm-has-wallet');window.dispatchEvent(new Event('resize'));}
@@ -40,7 +40,8 @@ function run(){
  if(bellVisible)window.dmNotificationCenter.mount(hud);else window.dmNotificationCenter?.detach();
  hud.classList.toggle('dm-has-daily-streak',dailyVisible);hud.classList.toggle('dm-has-center',bellVisible);window.DijiDailyGift?.decorateButton(daily);if(dailyVisible)window.DijiDailyGift?.onParkurVisible();
  const y=typeof yo==='undefined'?{}:yo||{},level=window.dmProgression?.level?.()||1;
- const energy=window.genelEnerjiKalan,values={energy:energy==null?'—':format(energy),gold:compact(y.altin),xp:compact(y.totalXp),};
+ const energy=window.genelEnerjiKalan,held=key=>window.dmRewardFx?.held?.(key)||0;
+ const values={energy:energy==null?'—':format(energy-held('energy')),gold:compact(finite(y.altin)-held('gold')),xp:compact(finite(y.totalXp)-held('xp'))};
  const labels={energy:'Enerji paketleri · '+values.energy,gold:'Altınlarım ve mağaza · '+format(y.altin)+' altın',xp:'XP ve ilerlemem · '+format(y.totalXp)+' XP · Seviye '+level};
  for(const [key,value] of Object.entries(values)){
   const button=buttons[key],text=button.querySelector('[data-pw-value]');

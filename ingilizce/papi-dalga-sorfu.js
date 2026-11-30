@@ -1589,7 +1589,6 @@
       void completedRun.settled.then(()=>{
         if(surfToken()!==completedRun.token||who()!==completedRun.owner)return;
         const xp=completedRun.confirmedXp;
-        window.dmRewardFx?.result({xp},'surf:'+completedRun.runId);
         if(root!==resultScreen||viewEpoch!==runEpoch||state.running||root.hidden)return;
         root.querySelector('#dsEndScore').textContent='+'+xp+' XP · '+state.wordsCaught+' KELİME';
       });

@@ -1,15 +1,15 @@
 /* [11 Kas 2026] Durak başlatma · tasarım A ("mavi baloncuk").
    Parkurdaki bir durağa basınca başlatma kartı tam ekran açılmaz; basılan durağın hemen altında,
    ona okla bağlı mavi bir baloncuk olarak çıkar. Parkur arkada görünmeye devam eder.
-   Durak ekranda değilse (ör. "Devam et" ile açıldıysa) kart eskisi gibi altta durur.
-   Yalnızca görünüm/konum: içerik, başlatma, enerji ve ödül kuralları thematic-learning.js'te aynen kalır. */
+   Başlatma işlemi hangi duraktan geldiyse o durağın kimliği haritada yeniden bulunur. */
 (()=>{
  'use strict';
- let anchor=null;
- document.addEventListener('click',e=>{
-  const stop=e.target?.closest?.('.rt-medal-stop');
-  if(stop)anchor={el:stop,t:Date.now()};
- },true);
+ function stopFor({b,d,chapter}={}){
+  const stops=document.querySelectorAll('#tab-dunya .rt-medal-stop,#tab-dunya .dm-adventure-node');
+  return [...stops].find(s=>s.getClientRects().length&&(
+   chapter!=null?s.dataset.chapter===String(chapter):b!=null&&s.dataset.b===String(b)&&s.dataset.d===String(d)
+  ));
+ }
 
  function scroller(el){
   for(let n=el.parentElement;n&&n!==document.body;n=n.parentElement){
@@ -30,8 +30,7 @@
 
  function position(modal){
   const card=modal.querySelector('.ml-entry-card');if(!card)return;
-  if(!modal._popAnchor&&anchor&&Date.now()-anchor.t<15000){modal._popAnchor=anchor.el;anchor=null;}
-  const a=modal._popAnchor?.isConnected?modal._popAnchor:null;
+  const a=stopFor(modal._popStop);
   const disc=a?(a.querySelector('.rt-medal-disc')||a):null;
   modal.classList.remove('ml-pop-anchored','ml-pop-left');card.style.removeProperty('top');card.style.removeProperty('--pop-caret');
   const gap=18,limit=reserveDockSpace(modal);
@@ -46,16 +45,17 @@
    try{sc.scrollTo({top:sc.scrollTop+(r.top-want),behavior:'instant'});}catch{sc.scrollTop+=r.top-want;}
    r=box();
   }
-  if(r.bottom+gap+ch>limit+1||r.bottom<0){modal.classList.remove('ml-pop-anchored');return;}
-  card.style.top=Math.round(r.bottom+gap)+'px';
-  const c=card.getBoundingClientRect();
-  const x=Math.max(28,Math.min(c.width-28,r.left+r.width/2-c.left));
+  const frame=modal.getBoundingClientRect();
+  if(r.bottom+gap+ch>limit+1||r.bottom<frame.top){modal.classList.remove('ml-pop-anchored');return;}
+  card.style.top=Math.round(r.bottom+gap-frame.top)+'px';
+  const x=Math.max(28,Math.min(card.offsetWidth-28,r.left+r.width/2-(frame.left+(frame.width-card.offsetWidth)/2)));
   card.style.setProperty('--pop-caret',Math.round(x)+'px');
-  modal.classList.toggle('ml-pop-left',x>c.width*.6);
+  modal.classList.toggle('ml-pop-left',x>card.offsetWidth*.6);
  }
 
- function place(modal){
+ function place(modal,stop){
   if(!modal||!modal.classList.contains('ml-entry'))return;
+  if(stop)modal._popStop=stop;
   modal.classList.add('ml-pop');
   // Oturum geri oku (play-navigation) bu karta ait değil: kapatmak için kart dışına dokunmak yeter.
   modal.querySelectorAll('.ml-entry-card [data-back],.ml-entry-card .dm-session-back').forEach(b=>b.style.setProperty('display','none','important'));
