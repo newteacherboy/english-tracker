@@ -873,8 +873,8 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.g
 .papi-hazine-launch .farm-launch-tag{background:#ffd74a;color:#2e1a00}
 .papi-hazine-launch .farm-launch-copy>strong{font-size:25px}
 .papi-farm-launch:disabled{opacity:1!important;cursor:default}
-.papi-farm-launch>img,.farm-launch-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}.farm-launch-shade{background:linear-gradient(90deg,rgba(17,48,35,.96),rgba(17,48,35,.69) 44%,rgba(17,48,35,.05))}
-.farm-launch-copy{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:16px 20px;font-family:inherit}.farm-launch-tag{border-radius:100px;background:#d5ef91;color:#254323;padding:4px 10px;font-size:10px;font-weight:900;letter-spacing:.12em}.farm-launch-copy>strong{font-size:28px;font-weight:900;line-height:1.08;color:#fff}.farm-launch-caption{font-size:12px;font-weight:700;color:#e6f5e5}.farm-launch-time{font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.04em}.farm-launch-copy small{font-size:11px;font-weight:600;color:#e8f6db}
+.papi-farm-launch>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0}.farm-launch-shade{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:linear-gradient(90deg,rgba(17,48,35,.96),rgba(17,48,35,.69) 44%,rgba(17,48,35,.05))}
+.farm-launch-copy{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:16px 20px;font-family:inherit}.farm-launch-tag{border-radius:100px;background:#d5ef91;color:#254323;padding:4px 10px;font-size:10px;font-weight:900;letter-spacing:.12em}.farm-launch-copy>strong{font-size:28px;font-weight:900;line-height:1.08;color:#fff}.farm-launch-caption{font-size:12px;font-weight:700;color:#e6f5e5}.farm-launch-time{font-size:25px;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff;letter-spacing:.04em}.farm-launch-copy small{font-size:11px;font-weight:600;color:#e8f6db}
 /* Playable launch cards only: keep the countdown plain, and make Oyna a clear coral CTA. */
 .papi-farm-launch:not(:disabled) .farm-launch-time{
   position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;
@@ -1089,3 +1089,8 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
   html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-action::after {display:none!important}
   html.dm-teacher-portal #tab-aktiviteler#tab-aktiviteler .gg-classroom-card .gg-row-action svg {width:17px;height:17px}
 }
+
+/* Prevent iOS Safari / WKWebView white top-half blanking during vertical scroll in Games tab. */
+#tab-aktiviteler.dc-fullscreen-overlay::before {display:none!important;content:none!important}
+#tab-aktiviteler.dc-fullscreen-overlay.active {-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+#tab-aktiviteler.dc-fullscreen-overlay .gg-page {min-height:100%}

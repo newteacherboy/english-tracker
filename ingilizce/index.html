@@ -6091,21 +6091,10 @@ window.ocEnerjiHarca = async function (n) {
         linear-gradient(145deg,#eef4ff 0%,#f8f5ff 48%,#eefaff 100%)
         !important;
 }
-/* Hafif ışık katmanı */
+/* Hafif ışık katmanı — iOS kaydırmada üst yarının beyazlaşmasını önlemek için devre dışı */
 #tab-aktiviteler.dc-fullscreen-overlay::before {
-    content:"";
-    position:fixed;
-    inset:0;
-    pointer-events:none;
-    z-index:0;
-    background:
-        radial-gradient(circle at 20% 20%,
-            rgba(255,255,255,.85),
-            transparent 22%),
-        radial-gradient(circle at 80% 70%,
-            rgba(255,255,255,.65),
-            transparent 25%);
-    opacity:.8;
+    display:none !important;
+    content:none !important;
 }
 /* İçerik ışığın üstünde */
 #tab-aktiviteler > * {
@@ -7162,7 +7151,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="medupro.js?v=20261129-duel-30s"></script>
 <link rel="stylesheet" href="konu-oyunlari.css?v=20261021-konu-a2-1" media="print" data-dm-later>
 <script defer src="konu-oyunlari.js?v=20261130-exit-rewards"></script>
-<link rel="stylesheet" href="activity-ui.css?v=20261130-teacher-coral" media="print" data-dm-later>
+<link rel="stylesheet" href="activity-ui.css?v=20261130-games-scroll-fix" media="print" data-dm-later>
 <link rel="stylesheet" href="premium-play-offer.css?v=20261115-1"><script defer src="premium-play-offer.js?v=20261129-papi-panels"></script>
 <script defer src="activity-ui.js?v=20261130-teacher-qr"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3" media="print" data-dm-later>
