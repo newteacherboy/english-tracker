@@ -220,8 +220,10 @@ html.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visible:has(#dmTeac
   background:#c02340;color:#fff;border:1px solid #fff;
 }
 #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-tools {
+  position:relative;
   flex:1 1 0;
   min-height:0;
+  overflow:visible!important;
 }
 #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-tools summary {
   min-height:26px!important;margin:0!important;padding:3px 8px!important;
@@ -230,7 +232,7 @@ html.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visible:has(#dmTeac
 }
 #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-tools[open] .dm-midnight-extra {
   position:absolute;
-  inset:auto 12px 50px;
+  inset:auto 0 calc(100% + 4px);
   z-index:3;
   display:grid;
   grid-template-columns:repeat(2,minmax(0,1fr));
