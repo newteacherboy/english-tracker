@@ -562,36 +562,24 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
   #tab-meduakis.fr-team-view .dm-arena-home [data-team-action]::after { animation: none; }
 }
 
-/* Top Overlapping Crest + Centered Team Summary Card (Approved Design 1) */
-.dm-team-hero-wrap {
-  position: relative;
-  padding-top: clamp(46px, 8dvh, 58px);
-}
+/* Member team overview */
 .dm-team-crest-stage {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 2;
-  width: clamp(94px, 16dvh, 118px);
-  height: clamp(94px, 16dvh, 118px);
   display: grid;
   place-items: center;
-  pointer-events: none;
-}
-.dm-team-crest-halo {
-  position: absolute;
-  inset: -10px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 212, 82, .45) 0%, rgba(255, 212, 82, 0) 70%);
+  flex: none;
+  box-sizing: border-box;
+  width: min(58%, 258px);
+  aspect-ratio: 1;
+  border: 1px solid #fffcf4;
+  border-radius: clamp(26px, 10vw, 43px);
+  background: radial-gradient(ellipse at 48% 36%, #fffaf1 8%, #ffead0 61%, #ffc8b2 100%);
+  box-shadow: 0 9px 18px #eb875931;
 }
 .dm-team-crest-stage .dm-team-crest {
-  position: relative;
   width: 100%;
   height: 100%;
   object-fit: contain;
-  border-radius: 0;
-  filter: drop-shadow(0 8px 14px rgba(45, 20, 60, .22));
+  filter: drop-shadow(0 4px 6px #a4513440);
 }
 #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
   position: relative;
@@ -599,13 +587,14 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  padding: clamp(54px, 8.6dvh, 66px) 14px 13px;
+  padding: 3px 3px 1px;
   text-align: center;
+  color: var(--team-ink);
 }
 .dm-team-settings-pin {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 0;
+  right: 2px;
 }
 #tab-meduakis.fr-team-view .dm-team-settings-pin button {
   min-height: 36px;
@@ -618,7 +607,7 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
 }
 #tab-meduakis.fr-team-view .dm-team-summary-v2 h2 {
   margin: 0;
-  font-size: clamp(18px, 5vw, 23px);
+  font-size: clamp(22px, 6.3vw, 29px);
   font-weight: 1000;
   line-height: 1.15;
 }
@@ -645,22 +634,6 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
   background: #ece8ff;
   border: 1.5px solid #c9c2f0;
 }
-#tab-meduakis.fr-team-view .dm-team-slot-empty {
-  width: 30px;
-  height: 30px;
-  min-height: 30px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px dashed #cbc6dc;
-  background: #faf9fd;
-  color: #8b85a3;
-  box-shadow: none;
-  display: grid;
-  place-items: center;
-  font-size: 15px;
-  font-weight: 900;
-  line-height: 1;
-}
 .dm-team-member-count {
   font-size: 12.5px;
   font-weight: 800;
@@ -671,10 +644,7 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  padding-top: 10px;
-  margin-top: 2px;
-  border-top: 1px solid #eceaf3;
+  margin-top: 5px;
   text-align: left;
 }
 .dm-team-score-progress {
@@ -717,15 +687,147 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
   background: linear-gradient(90deg, #ffcc33, #f04856);
   transition: width .35s ease;
 }
-#tab-meduakis.fr-team-view .dm-team-invite-cta button {
-  min-height: 36px;
-  padding: 6px 12px;
-  border-radius: 12px;
-  font-size: 12.5px;
-  font-weight: 900;
-  white-space: nowrap;
+.dm-team-member-actions {
+  width: 100%;
+  display: flex;
+  gap: 9px;
+  margin-top: 3px;
 }
+#tab-meduakis.fr-team-view .dm-arena-home .dm-team-member-actions button {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 5px;
+  border-radius: 13px;
+  font-size: clamp(11px, 3.6vw, 15px);
+  font-weight: 900;
+}
+#tab-meduakis.fr-team-view .dm-arena-home .dm-team-member-actions [data-team-action="members"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  background: #ffe4e4;
+  border-color: #ffe4e4;
+  box-shadow: none;
+  color: #b91938;
+}
+.dm-team-member-actions svg {width: 21px; height: 21px; flex: none;}
 
+body > dialog.dm-team-sheet.dm-team-members-sheet[open] {
+  inset: auto 0 0 !important;
+  margin: 0 auto !important;
+  width: min(100%, 540px);
+  max-width: 100%;
+  max-height: 82dvh;
+  min-height: min(46dvh, 360px);
+  border: 0;
+  border-radius: 27px 27px 0 0;
+  padding: 11px 17px max(20px, env(safe-area-inset-bottom));
+  color: #211a35;
+  box-shadow: 0 -4px 26px #211a3524;
+}
+.dm-team-members-sheet::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 5px;
+  margin: 0 auto 9px;
+  border-radius: 999px;
+  background: #aaa7b9;
+}
+.dm-team-members-sheet::backdrop {background: #211a3566;}
+body > dialog.dm-team-members-sheet h2 {
+  color: #211a35 !important;
+  -webkit-text-fill-color: #211a35 !important;
+  font-size: clamp(22px, 6.4vw, 29px);
+  font-weight: 950;
+}
+.dm-team-members-sheet button[data-team-action="close"] {
+  width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: #57536a;
+  font: 650 29px/1 system-ui, sans-serif;
+}
+.dm-team-members-sheet .dm-team-error {margin: 4px 0;}
+.dm-team-members-sheet .dm-team-error:empty {display: none;}
+.dm-team-roster-count {margin: 0; color: #716984; font-size: 16px; font-weight: 850;}
+.dm-team-roster {list-style: none; margin: 0; padding: 0;}
+.dm-team-roster:has(details[open]) {padding-bottom: 120px;}
+.dm-team-roster-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 13px;
+  min-height: 64px;
+  border-bottom: 1px solid #eae8f0;
+}
+.dm-team-roster-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid #cfc4fa;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eee7ff;
+}
+.dm-team-roster-person {display: grid; gap: 2px; overflow-wrap: anywhere;}
+.dm-team-roster-person b {font-size: 17px; font-weight: 950;}
+.dm-team-roster-person small {color: #716984; font-size: 14px; font-weight: 800;}
+.dm-team-roster-actions {position: relative;}
+.dm-team-roster-actions summary {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 44px;
+  height: 44px;
+  list-style: none;
+  border: 1px solid #dcd8e5;
+  border-radius: 19px;
+  background: #fff;
+  box-shadow: 0 2px 0 #eeecf3;
+  color: #49455c;
+  font: 900 24px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+.dm-team-roster-actions summary::-webkit-details-marker {display: none;}
+.dm-team-roster-actions[open] summary {background: #f3eef9;}
+.dm-team-roster-actions summary:focus-visible {outline: 2px solid #8244ca; outline-offset: 2px;}
+.dm-team-roster-menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: min(240px, 75vw);
+  padding: 4px 10px;
+  border: 1px solid #e7e4ec;
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 7px 18px #211a3533;
+}
+.dm-team-members-sheet .dm-team-roster-menu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 44px;
+  border: 0;
+  border-radius: 0;
+  color: #211a35;
+  font-size: 16px;
+  text-align: start;
+}
+.dm-team-members-sheet .dm-team-roster-menu [data-team-action="remove"] {
+  border-top: 1px solid #eae8f0;
+  color: #c11f38;
+}
+.dm-team-roster-menu button span {display: grid; place-items: center; width: 24px;}
+.dm-team-roster-menu svg {width: 24px; height: 22px;}
+.dm-team-members-sheet [data-team-action="confirm-remove"] {color: #c11f38;}
 
 /* Team invitation and application cards */
 .dm-team-request-card {

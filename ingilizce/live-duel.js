@@ -504,7 +504,16 @@ async function startLive(options) {
     t0 = Date.now();
     holdListener = h => { if (h?.id === d.id) onHold(h); };
     if (d.broadcast) lobbySend('seek', {id: d.id, name: who(), level: d.level || 1, at: Date.now()});
-    clock = setInterval(() => { const s = Math.max(0, Math.ceil((SEARCH_MS - (Date.now() - t0)) / 1000)); paintSearchClock(count,s,SEARCH_MS); }, 250);
+    let lastSecond = SEARCH_MS / 1000;
+    clock = setInterval(() => {
+      if (stop || token()!==owner || !el.isConnected) { clearInterval(clock); return; }
+      const seconds = Math.max(0, Math.ceil((SEARCH_MS - (Date.now() - t0)) / 1000));
+      if (seconds===lastSecond) return;
+      lastSecond = seconds;
+      paintSearchClock(count,seconds,SEARCH_MS);
+      if (seconds>0) window.dmAnswerAudio?.cue?.('matchmakingTick');
+      else clearInterval(clock);
+    }, 180);
     const p = await waitMatch(d.id, owner, [3000, 6000, 12000, SEARCH_MS + 600, SEARCH_MS + 3000], () => stop, onHold);
     if (stop) return;
     holdListener = null;

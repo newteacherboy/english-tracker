@@ -25,6 +25,7 @@ const cues={
  daily:[[523,0,.13,'sine'],[659,.09,.14,'sine'],[784,.18,.14,'sine'],[1047,.27,.23,'triangle']],
  xp:[[523,0,.12,'sine'],[784,.08,.14,'sine'],[1047,.16,.20,'sine']],
  gold:[[1397,0,.12,'triangle'],[2093,.07,.11,'sine'],[1568,.13,.20,'triangle']],
+ matchmakingTick:[[740,0,.065,'sine']],
  raceInvite:[[392,0,.11,'triangle'],[587,.11,.10,'triangle'],[880,.22,.19,'sine']],
  duelInvite:[[659,0,.14,'sine'],[988,.10,.18,'triangle']],
  duelAccept:[[593,0,.10,'triangle'],[1379,0,.18,'triangle'],[2111,0,.21,'sine'],[946,.13,.17,'triangle']],
@@ -33,17 +34,41 @@ const cues={
 function playCue(kind){
  if(!effectEnabled()||!cues[kind])return false;
  const ctx=prepareAnswerAudio();
- if(!ctx||((kind==='raceInvite'||kind==='duelInvite')&&ctx.state!=='running'))return false;
+ if(!ctx||((kind==='raceInvite'||kind==='duelInvite'||kind==='matchmakingTick')&&ctx.state!=='running'))return false;
  try{const begin=ctx.currentTime;for(const [freq,delay,length,type] of cues[kind]){
   const o=ctx.createOscillator(),g=ctx.createGain(),at=begin+delay;
   o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);
-  g.gain.exponentialRampToValueAtTime(kind==='duelAccept'?.035:.05,at+.012);
+  g.gain.exponentialRampToValueAtTime(kind==='matchmakingTick'?.023:kind==='duelAccept'?.035:.05,at+.012);
   g.gain.exponentialRampToValueAtTime(.0001,at+length);
   o.connect(g).connect(ctx.destination);o.start(at);o.stop(at+length+.02);
   o.onended=()=>{o.disconnect();g.disconnect();};
  }return true;}catch{return false;}
 }
-window.dmAnswerAudio={enabled:effectEnabled,play:playAnswer,cue:playCue};
+function playRaceRev(){
+ if(!effectEnabled())return false;
+ const ctx=prepareAnswerAudio();
+ if(!ctx)return false;
+ try{
+  const at=ctx.currentTime,engine=ctx.createOscillator(),filter=ctx.createBiquadFilter(),volume=ctx.createGain();
+  engine.type='sawtooth';
+  engine.frequency.setValueAtTime(48,at);
+  engine.frequency.exponentialRampToValueAtTime(135,at+.32);
+  engine.frequency.exponentialRampToValueAtTime(71,at+.57);
+  filter.type='lowpass';
+  filter.frequency.setValueAtTime(190,at);
+  filter.frequency.exponentialRampToValueAtTime(640,at+.32);
+  filter.frequency.exponentialRampToValueAtTime(230,at+.57);
+  volume.gain.setValueAtTime(.0001,at);
+  volume.gain.exponentialRampToValueAtTime(.10,at+.06);
+  volume.gain.exponentialRampToValueAtTime(.065,at+.33);
+  volume.gain.exponentialRampToValueAtTime(.0001,at+.58);
+  engine.connect(filter).connect(volume).connect(ctx.destination);
+  engine.onended=()=>{engine.disconnect();filter.disconnect();volume.disconnect();};
+  engine.start(at);engine.stop(at+.59);
+  return true;
+ }catch{return false;}
+}
+window.dmAnswerAudio={enabled:effectEnabled,play:playAnswer,cue:playCue,raceRev:playRaceRev};
 window.dmAnswerFeedback=function(correct,kind,options={}){if(typeof correct!=='boolean')return;window.dmLastAnswerCorrect=correct;try{navigator.vibrate?.(correct?[90,40,100]:[150,65,180]);}catch{}const el=document.createElement('div');el.className='dm-answer-flash'+(correct?'':' wrong');el.setAttribute('aria-hidden','true');document.body.append(el);setTimeout(()=>el.remove(),600);playAnswer(correct,kind,options);};
 window.dmLetterFeedback=kind=>window.dmAnswerFeedback(kind!=='wrong',kind);
 if(window.dmParentWorkspace)return;

@@ -9,6 +9,8 @@
     Math.min(20, Math.max(1, Number(emblem) || 1)) + '.webp?v=2">';
   const button = (action, label, data = '') => '<button type="button" data-team-action="' + action + '"' +
     (data ? ' data-team-id="' + escaped(data) + '"' : '') + '>' + label + '</button>';
+  const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
+  const portrait = (name, size) => window.karakterSvg?.(name, size) || escaped(name.slice(0, 1));
   const games = {
     'word-goal': ['Kelime Golü', () => window.dmPremiumSkillGames.open('word-goal', {team:true})],
     'cloud-flight': ['Kaptan Pilot Papi', () => window.premiumBulutUcusuAc({team:true})],
@@ -141,7 +143,7 @@
       ['Düello Günü',snapshot.tasks.duel,3],
       ['Birlikte Oyna',snapshot.tasks.people,2]
     ];
-    const icons=['<img src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">','<span aria-hidden="true">⚔</span>','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>'];
+    const icons=['<img src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">','<span aria-hidden="true">⚔</span>',peopleIcon];
     return '<section class="dm-team-card dm-team-tasks"><h3>Günlük Görevler</h3>' + items.map(([label, done, goal],index) =>
       '<div class="dm-team-task"><i class="dm-team-task-art">'+icons[index]+'</i><span>'+label+'</span><b>'+Math.min(done,goal)+'/'+goal+
       '</b><progress max="'+goal+'" value="'+Math.min(done,goal)+'" aria-label="'+label+'"></progress></div>').join('') +
@@ -219,8 +221,8 @@
     if (owner!==token() || !snapshot) return '<section class="dm-team-card" role="status">'+
       (error?escaped(error)+button('refresh','Tekrar Dene'):'Takım yükleniyor…')+'</section>';
     const team=snapshot.team;
-    const portraits=snapshot.members.map(person=>'<span title="'+escaped(person.name)+'">'+
-      (window.karakterSvg?.(person.name,24)||escaped(person.name.slice(0,1)))+'</span>').join('');
+    const portraits=snapshot.members.slice(0,3).map(person=>'<span title="'+escaped(person.name)+'">'+
+      portrait(person.name,24)+'</span>').join('');
     const reward = rewardRows();
     if (!team) return '<section class="dm-team-intro">'+image(1)+
       '<div><h2>Takımını Kur</h2><p>Arkadaşlarınla birlikte yarış.</p></div></section>'+
@@ -231,41 +233,40 @@
     const capacity = snapshot.capacity === null ? null : Number(snapshot.capacity) || 3;
     const emptySlots = capacity === null ? 0 : Math.max(0, capacity - snapshot.members.length);
     const isCaptain = team.captain === snapshot.me;
-    const emptySlotHtml = Array.from({ length: emptySlots }, () =>
-      isCaptain
-        ? '<button type="button" class="dm-team-slot-empty" data-team-action="invite" aria-label="Boş üye yuvası, üye davet et">+</button>'
-        : '<span class="dm-team-slot-empty" aria-hidden="true">+</span>'
-    ).join('');
     const pointsVal = Number(snapshot.points) || 0;
     const thresholdPct = Math.min(100, Math.round((pointsVal / 150) * 100));
-    return '<div class="dm-team-hero-wrap">' +
-      '<div class="dm-team-crest-stage" aria-hidden="true"><span class="dm-team-crest-halo"></span>' + image(team.crest) + '</div>' +
-      '<section class="dm-team-card dm-team-summary dm-team-summary-v2">' +
-        '<div class="dm-team-settings-pin">' + button('settings', '<span aria-hidden="true">⚙</span><span class="dm-arena-visually-hidden">Takım ayarları</span>') + '</div>' +
-        '<h2>' + escaped(team.name) + '</h2>' +
-        '<div class="dm-team-members-row">' +
-          '<div class="dm-team-portraits">' + portraits + emptySlotHtml + '</div>' +
-          '<span class="dm-team-member-count">' + snapshot.members.length + (capacity === null ? ' üye · Sınırsız' : '/' + capacity + ' üye') + '</span>' +
+    return '<section class="dm-team-summary dm-team-summary-v2">' +
+      '<div class="dm-team-settings-pin">' + button('settings', '<span aria-hidden="true">⚙</span><span class="dm-arena-visually-hidden">Takım ayarları</span>') + '</div>' +
+      '<div class="dm-team-crest-stage" aria-hidden="true">' + image(team.crest) + '</div>' +
+      '<h2>' + escaped(team.name) + '</h2>' +
+      '<div class="dm-team-members-row">' +
+        '<div class="dm-team-portraits">' + portraits + '</div>' +
+        '<span class="dm-team-member-count">' + snapshot.members.length + (capacity === null ? ' üye · Sınırsız' : '/' + capacity + ' üye') + '</span>' +
+      '</div>' +
+      '<div class="dm-team-member-actions">' +
+        button('members', peopleIcon + '<span>Üyeleri Gör</span>') +
+        (isCaptain && (capacity === null || emptySlots > 0) ? button('invite', '+ Üye Davet Et') : '') +
+      '</div>' +
+      '<div class="dm-team-score-bar">' +
+        '<div class="dm-team-score-progress">' +
+          '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + ' puan</strong><small>/ 150 eşik</small></div>' +
+          '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
         '</div>' +
-        '<div class="dm-team-score-bar">' +
-          '<div class="dm-team-score-progress">' +
-            '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + ' puan</strong><small>/ 150 eşik</small></div>' +
-            '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
-          '</div>' +
-          (isCaptain && (capacity === null || emptySlots > 0) ? '<div class="dm-team-invite-cta">' + button('invite', '+ Üye Davet Et') + '</div>' : '') +
-        '</div>' +
-      '</section></div>' +
+      '</div></section>' +
       '<div class="dm-team-buttons">'+button('premium','<img class="dm-team-action-icon" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt=""><span>Premium Oyna</span>')+button('duel','<span class="dm-team-action-icon" aria-hidden="true">⚔</span><span>Düello Başlat</span>')+'</div>'+
       tasks()+(snapshot.latest?'<p class="dm-team-info">'+escaped(snapshot.latest.name)+' takıma +10 puan kazandırdı.</p>':'')+(isCaptain?requestSection('join','Başvurular'):'')+requestRows(pendingRequests('transfer'))+reward+
       (bonus?'<p class="dm-team-info">Takım ödülünden kullanılabilir +'+number(bonus)+' enerji</p>':'');
   }
 
-  function sheet(title, content) {
+  function sheet(title, content, membersSheet = false) {
     dialog?.close();
     const panel = document.createElement('dialog');
-    panel.className='dm-team-sheet';
+    panel.className=membersSheet?'dm-team-sheet dm-team-members-sheet':'dm-team-sheet';
     panel.setAttribute('aria-labelledby','dmTeamSheetTitle');
-    panel.innerHTML='<header><h2 id="dmTeamSheetTitle">'+escaped(title)+'</h2>'+button('close','Kapat')+
+    const close = membersSheet
+      ? '<button type="button" data-team-action="close" aria-label="Kapat">×</button>'
+      : button('close','Kapat');
+    panel.innerHTML='<header><h2 id="dmTeamSheetTitle">'+escaped(title)+'</h2>'+close+
       '</header><p class="dm-team-error" role="status"></p><div class="dm-team-sheet-body">'+content+'</div>';
     panel.addEventListener('click', event => {
       const control=event.target.closest('[data-team-action]');
@@ -278,6 +279,7 @@
     });
     panel.addEventListener('close',()=>{panel.remove();if(dialog===panel)dialog=null;});
     document.body.append(panel); dialog=panel; panel.showModal();
+    return panel;
   }
 
   function teamForm(team) {
@@ -288,16 +290,44 @@
       '</div></fieldset><button type="submit">'+(team?'Değişiklikleri Kaydet':'Takım Oluştur')+'</button></form>';
   }
 
+  function openMembers() {
+    if (!snapshot?.team || owner!==token()) return;
+    const {team, me, members} = snapshot;
+    const ordered = [...members].sort((a,b) => Number(b.id===team.captain) - Number(a.id===team.captain));
+    const rows = ordered.map(member => {
+      const captain = member.id===team.captain;
+      const canManage = team.captain===me && !captain;
+      return '<li class="dm-team-roster-row"><span class="dm-team-roster-avatar" aria-hidden="true">'+portrait(member.name,40)+'</span>'+
+        '<span class="dm-team-roster-person"><b>'+escaped(member.name)+'</b><small>'+
+        (captain?'👑 Kaptan':'Üye')+'</small></span>'+
+        (canManage?'<details class="dm-team-roster-actions"><summary aria-label="'+escaped(member.name)+' için üye işlemleri">⋯</summary>'+
+          '<div class="dm-team-roster-menu">'+
+            button('transfer','<span aria-hidden="true">👑</span> Kaptan Yap',member.id)+
+            button('remove','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm15-7h7v2h-7z"/></svg> Takımdan Kov',member.id)+
+          '</div></details>':'')+'</li>';
+    }).join('');
+    const panel = sheet('Takım Üyeleri','<p class="dm-team-roster-count">'+members.length+' üye</p>'+
+      '<ul class="dm-team-roster">'+rows+'</ul>',true);
+    const menus = [...panel.querySelectorAll('.dm-team-roster-actions')];
+    panel.addEventListener('click', event => {
+      if (working && event.target.closest('summary')) event.preventDefault();
+      for (const menu of menus) if (!menu.contains(event.target)) menu.open=false;
+    });
+    panel.addEventListener('keydown', event => {
+      const menu = panel.querySelector('details[open]');
+      if (!menu || event.key!=='Escape') return;
+      event.preventDefault();
+      menu.open=false;
+      menu.querySelector('summary').focus();
+    });
+  }
+
   function settings() {
-    const {team, me, members}=snapshot;
+    const {team, me}=snapshot;
     const captain=team.captain===me;
-    const roster=members.map(member=>'<div class="dm-team-info"><strong>'+escaped(member.name)+
-      (member.id===team.captain?' · Kaptan':'')+'</strong><p>'+number(member.points)+' haftalık katkı</p>'+
-      (captain&&member.id!==me?'<div class="dm-team-buttons">'+button('remove','Üye Çıkar',member.id)+
-      button('transfer','Kaptanlığı Devret',member.id)+'</div>':'')+'</div>').join('');
     const pending=(snapshot.outgoing||[]).map(item=>'<div class="dm-team-info"><strong>'+escaped(item.person)+'</strong><p>'+
       (item.kind==='transfer'?'Kaptanlık teklifi bekliyor':'Takım daveti bekliyor')+'</p>'+button('withdraw','Geri Çek',item.id)+'</div>').join('');
-    sheet('Takım Ayarları',roster+pending+(captain ?
+    sheet('Takım Ayarları',pending+(captain ?
       button('edit','Takım Adı veya Logosunu Değiştir')+button('invite','Üye Davet Et')+button('leave','Takımdan Ayrıl')+button('delete','Takımı Sil') :
       button('leave','Takımdan Ayrıl')));
   }
@@ -342,6 +372,7 @@
     working=true;
     try {
       snapshot=await manage(action,data);
+      if (action==='remove' || action==='transfer') teamSwrWrite(token(), snapshot, awards, bonus);
       if (action==='join') {
         
         if (panel===dialog && panel?.querySelector('[data-team-results]')) {
@@ -362,11 +393,14 @@
             window.dmFriends?.showArena?.('team');
           } else openRequests(panel.dataset.requestKind);
           window.yoToast?.(action==='accept'?'İstek kabul edildi.':'İstek reddedildi.');
+        } else if (action==='remove' || action==='transfer') {
+          openMembers();
         } else dialog?.close();
       }
       refreshHome();
       if (action==='invite') window.yoToast?.('Takım daveti gönderildi.');
       if (action==='transfer') window.yoToast?.('Kaptanlık teklifi gönderildi.');
+      if (action==='remove') window.yoToast?.('Üye takımdan çıkarıldı.');
     } catch (failure) {
       const status=dialog?.querySelector('.dm-team-error');
       if (status) status.textContent=failure.message;
@@ -520,6 +554,7 @@
         case 'create': return sheet('Takım Oluştur',teamForm(null));
         case 'edit': return sheet('Takım Adı ve Logosu',teamForm(snapshot.team));
         case 'settings': return settings();
+        case 'members': return openMembers();
         case 'invite': return void openInviteSheet();
         case 'invite-direct': {
           if (working || !id) return;
@@ -574,7 +609,13 @@
         case 'duel': return sheet('Takım için Düello Başlat', duelSheetHtml());
         case 'race': dialog?.close();return window.dmWordRace?.start?.({team:true});
         case 'live': case 'papi': dialog?.close();return window.dmLiveDuel?.[action==='live'?'startLive':'startPapi']({team:true});
-        case 'delete': case 'leave': case 'remove':
+        case 'remove': {
+          const member = snapshot?.members.find(person => person.id===id);
+          if (!member || snapshot.team?.captain!==snapshot.me || id===snapshot.me || working) return;
+          return sheet('Takımdan Kov','<p>'+escaped(member.name)+' takımdan çıkarılsın mı?</p><div class="dm-team-buttons">'+
+            button('members','Vazgeç')+button('confirm-remove','Takımdan Kov',id)+'</div>',true);
+        }
+        case 'delete': case 'leave':
           return sheet(control.textContent,'<p>Bu işlemi onaylıyor musun?</p><div class="dm-team-buttons">'+
             button('close','Vazgeç')+button('confirm-'+action,'Onayla',id)+'</div>');
         case 'confirm-delete': case 'confirm-leave': case 'confirm-remove':

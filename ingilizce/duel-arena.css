@@ -1363,14 +1363,49 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
   font: 850 19px/1.25 Nunito, system-ui, sans-serif;
 }
 @media (prefers-reduced-motion: no-preference) {
-  #dmDuelHome:not([hidden]) .dm-duel-quick-art img {
-    animation: dm-duel-approved-glow 3.2s ease-in-out infinite alternate;
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art {
+    position: relative;
+    isolation: isolate;
+    --duel-sparkle: #fff29b;
   }
-  #dmDuelHome:not([hidden]) .dm-duel-race.dm-duel-quick-art img { animation-delay: -.9s; }
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-race {
+    --duel-sparkle: #a7ffff;
+  }
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art::before,
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art::after {
+    display: block;
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art::before {
+    inset: 13% 7%;
+    border-radius: 999px;
+    background: linear-gradient(111deg, transparent 37%, #fff2 47%, #fff9 50%, transparent 61%);
+    background-size: 250% 100%;
+    animation: dm-duel-art-sweep 3.8s ease-in-out infinite;
+  }
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-quick-art::after {
+    top: 18%;
+    left: 15%;
+    width: 14px;
+    aspect-ratio: 1;
+    color: var(--duel-sparkle);
+    background: currentColor;
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    animation: dm-duel-art-twinkle 2.3s ease-in-out infinite;
+  }
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-race::before {animation-delay: -1.6s;}
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-race::after {left: 80%; animation-delay: -.9s;}
 }
-@keyframes dm-duel-approved-glow {
-  from { filter: brightness(1); }
-  to { filter: brightness(1.07); }
+@keyframes dm-duel-art-sweep {
+  0%, 17% {background-position: 100% 0; opacity: 0;}
+  31%, 50% {opacity: .78;}
+  63%, 100% {background-position: 0 0; opacity: 0;}
+}
+@keyframes dm-duel-art-twinkle {
+  0%, 60%, 100% {transform: scale(.45); opacity: 0;}
+  77% {transform: scale(1.35); opacity: .95;}
 }
 #dmDuelHome.dm-duel-page .dm-duel-options button {
   justify-content: start;

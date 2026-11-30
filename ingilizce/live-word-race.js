@@ -22,6 +22,7 @@ const adOffers = new Map();
 function close(session = current) {
   if (!session || session !== current) return;
   current = null;
+  clearInterval(session.clock);
   window.dmViewHistory?.leave?.(session.el);
   session.el.remove();
   if (!document.querySelector('.ld-layer')) document.documentElement.classList.remove('ld-open');
@@ -174,6 +175,7 @@ function paywall(session,mode,retry) {
 }
 
 function scheduleFrame(session,match) {
+  clearInterval(session.clock);
   session.match = match;
   session.id = match.id;
   session.seeking = false;
@@ -207,14 +209,27 @@ function scheduleFrame(session,match) {
   };
 }
 
+function startSearchClock(session,playSound) {
+  clearInterval(session.clock);
+  let lastSecond = null;
+  const paint = () => {
+    if (!active(session) || !session.seeking) { clearInterval(session.clock); return; }
+    const left = Math.max(0,Math.ceil((session.deadline-Date.now())/1000));
+    const timer = session.el.querySelector('[data-timer]');
+    if (timer && left!==lastSecond) {
+      timer.textContent = '00:'+String(left).padStart(2,'0');
+      if (playSound && left>0 && lastSecond!==null) window.dmAnswerAudio?.cue?.('matchmakingTick');
+      lastSecond = left;
+    }
+    if (!left) clearInterval(session.clock);
+  };
+  session.clock = setInterval(paint,180);
+  paint();
+}
+
 async function poll(session) {
   while (active(session) && session.seeking) {
     const left = Math.max(0,Math.ceil((session.deadline-Date.now())/1000));
-    const timer = session.el.querySelector('[data-timer]');
-    if (timer) {
-      const clock = '00:'+String(left).padStart(2,'0');
-      if (timer.textContent !== clock) timer.textContent = clock;
-    }
     if (left > 0 && Date.now()<session.pollAt) { await sleep(180); continue; }
     try {
       session.pollAt = Date.now()+2500;
@@ -246,6 +261,7 @@ async function start(op = 'search',id = null,session = null,target = null,option
   if (!session) {
     if (current || duel.busy()) return;
     if (!token()) return duel.toast('Kelime Yarışı için öğrenci hesabına giriş yap.');
+    if (op === 'search') window.dmAnswerAudio?.raceRev?.();
     session = layer();
     session.team = options.team === true;
   }
@@ -290,6 +306,7 @@ async function start(op = 'search',id = null,session = null,target = null,option
     session.seeking = true;
     session.deadline = Date.now()+Math.max(0,Date.parse(response.deadline)-Date.parse(response.serverNow));
     session.pollAt = Date.now()+2100;
+    startSearchClock(session,op === 'search');
     note(session,'Süre dolarsa Papi ile yarışacaksın.');
     void duel.send('race-seek',{id:response.id});
     void poll(session);
