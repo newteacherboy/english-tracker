@@ -307,6 +307,26 @@
   let root = null, canvas = null, ctx = null, rafId = 0, toastTimer = 0, cdInterval = 0;
   let viewW = 800, viewH = 600, dpr = 1, scale = 1, camX = 0, baseCamX = 0, targetCamX = 0, camOffsetY = 0;
   let portraitBlocked = false;
+  let duelTurn = null;
+  const DUEL_STEP = 1 / 60;
+  const DUEL_SHOT_STEPS = 300;
+
+  function duelRandom() {
+    if (!duelTurn) return Math.random();
+    duelTurn.random = (Math.imul(duelTurn.random, 1664525) + 1013904223) >>> 0;
+    return duelTurn.random / 4294967296;
+  }
+
+  function duelWords({ seed, turn }) {
+    const round = Math.floor(turn / 2);
+    const player = turn % 2;
+    const first = (seed >>> round) & 1;
+    const correct = FALLBACK_WORDS[round * 2 + (player ^ first)];
+    const position = (seed + round + player) % 3;
+    const options = [FALLBACK_WORDS[(round * 2 + 2) % 10], FALLBACK_WORDS[(round * 2 + 5) % 10]];
+    options.splice(position, 0, correct);
+    return { correct, options, diffLabel: 'SAPAN DÜELLOSU' };
+  }
 
   const state = {
     active: false, paused: false, stage: 0, xp: 0, wordsCorrect: 0, blocksSmashed: 0,
@@ -322,7 +342,7 @@
   function checkOrientation() {
     if (!root) return;
     const isPortrait = window.innerHeight > window.innerWidth;
-    portraitBlocked = state.active && isPortrait;
+    portraitBlocked = state.active && isPortrait && !duelTurn;
     root.querySelector('#sfRotateOverlay')?.classList.toggle('show', portraitBlocked);
   }
 
@@ -338,7 +358,9 @@
     baseCamX = -(viewW / scale - WORLD_W) / 2;
     camX = baseCamX;
     targetCamX = baseCamX;
-    camOffsetY = viewH - GROUND_Y * scale - Math.max(14, viewH * 0.035);
+    camOffsetY = duelTurn && viewH > viewW
+      ? (viewH - WORLD_H * scale) / 2
+      : viewH - GROUND_Y * scale - Math.max(14, viewH * 0.035);
     checkOrientation();
   }
 
@@ -475,6 +497,7 @@
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
             </button>
           </div>
+          <div class="sf-duel-status" id="sfDuelStatus" role="status" hidden></div>
           <div class="sf-toast" id="sfToast">+5 XP · Tam İsabet!</div>
         </div>
         <div class="sf-hint" id="sfHint">Papi'yi geriye çekip bırak · Havada dokun: Süper Turbo!</div>
@@ -719,7 +742,7 @@
     if (!root) return;
     root.querySelector('#sfXp').textContent = state.xp;
     root.querySelector('#sfStreak').textContent = state.streak;
-    root.querySelector('#sfStage').textContent = `Kule ${state.stage + 1}`;
+    root.querySelector('#sfStage').textContent = duelTurn ? `${state.stage + 1}/5` : `Kule ${state.stage + 1}`;
     root.querySelector('#sfWordSub').textContent = `${state.diffLabel} · DOĞRU KELİMEYİ VUR`;
     root.querySelector('#sfTargetWord').textContent = state.currentWord.en;
     const dots = root.querySelectorAll('#sfShotsBadge .sf-shot-dot');
@@ -746,9 +769,9 @@
     state.targets = [];
     state.stageCleared = false;
     state.stageTimer = 0;
-    state.shotsLeft = 3;
+    state.shotsLeft = duelTurn ? 1 : 3;
 
-    const { correct, options, diffLabel } = pickProgressiveWordSet(stageIdx, state.usedWords);
+    const { correct, options, diffLabel } = duelTurn ? duelWords(duelTurn) : pickProgressiveWordSet(stageIdx, state.usedWords);
     state.currentWord = correct;
     state.diffLabel = diffLabel;
 
@@ -847,7 +870,10 @@
 
     resetBird();
     updateHud();
-    setTimeout(() => speakWord(correct.en), 240);
+    if (!duelTurn || duelTurn.mine) {
+      const epoch = viewEpoch;
+      setTimeout(() => { if (epoch === viewEpoch && state.active && state.currentWord === correct) speakWord(correct.en); }, 240);
+    }
   }
 
   function resetBird() {
@@ -896,7 +922,7 @@
         const f = 1 - d / radius;
         o.vx += (dx / d) * 470 * f;
         o.vy += (dy / d) * 470 * f - 165 * f;
-        o.omega += (Math.random() - 0.5) * 12 * f;
+        o.omega += (duelRandom() - 0.5) * 12 * f;
         damageBlock(o, 68 * f);
       }
     }
@@ -942,7 +968,7 @@
     } else if (impact > 18) {
       t.dizzy = 1.2;
       t.vy = -130;
-      t.vx += (Math.random() - 0.5) * 90;
+      t.vx += (duelRandom() - 0.5) * 90;
       state.streak = 0;
       sfxWrong();
       spawnBurst(t.x, t.y, '#fda4af', 10, 180, 'circle');
@@ -957,6 +983,7 @@
   function bindCanvasInput() {
     canvas.addEventListener('pointerdown', e => {
       if (!state.active || state.paused || state.stageCleared) return;
+      if (duelTurn && (!duelTurn.mine || duelTurn.sent || duelTurn.fired)) return;
       ensureAudio();
       const b = state.bird;
       if (b.phase === 'flying' && !b.turboUsed) {
@@ -1006,6 +1033,12 @@
       const dx = SLING_X - b.x, dy = SLING_Y - b.y;
       const dist = Math.hypot(dx, dy);
       if (dist < 22) { b.x = SLING_X; b.y = SLING_Y; b.phase = 'ready'; b.angle = 0; return; }
+      if (duelTurn) {
+        duelTurn.sent = true;
+        b.phase = 'ready';
+        duelTurn.onShot({ dx: Math.round(dx), dy: Math.round(dy) });
+        return;
+      }
       b.vx = dx * LAUNCH_POWER;
       b.vy = dy * LAUNCH_POWER;
       b.phase = 'flying';
@@ -1016,7 +1049,10 @@
       spawnBurst(SLING_X, SLING_Y, '#ffffff', 8, 120, 'circle');
     };
     canvas.addEventListener('pointerup', releasePull);
-    canvas.addEventListener('pointercancel', releasePull);
+    canvas.addEventListener('pointercancel', () => {
+      if (!duelTurn) return releasePull();
+      if (dragging) { dragging = false; resetBird(); }
+    });
   }
 
   /* ===== PHYSICS LOOP ===== */
@@ -1054,12 +1090,13 @@
         b.settleTimer += dt;
         if (b.settleTimer > 0.72 || b.x > WORLD_W + 80) {
           b.phase = 'settled';
-          setTimeout(() => {
-            if (!state.active || state.stageCleared) return;
+          const epoch = viewEpoch;
+          if (!duelTurn) setTimeout(() => {
+            if (epoch !== viewEpoch || !state.active || state.stageCleared) return;
             if (state.shotsLeft > 0) resetBird();
             else {
               showToast(`Doğru cevap: "${state.currentWord.tr}"`, 'info');
-              setTimeout(() => { if (state.active) showEndScreen(); }, 1100);
+              setTimeout(() => { if (epoch === viewEpoch && state.active) showEndScreen(); }, 1100);
             }
           }, 480);
         }
@@ -1199,7 +1236,7 @@
 
     camX += (targetCamX - camX) * Math.min(1, dt * 6.5);
 
-    if (state.stageCleared) {
+    if (state.stageCleared && !duelTurn) {
       state.stageTimer -= dt;
       if (state.stageTimer <= 0) {
         state.stage++;
@@ -1462,7 +1499,15 @@
     if (state.paused || portraitBlocked) { lastTs = ts; return; }
     const dt = Math.min(0.032, (ts - (lastTs || ts)) / 1000);
     lastTs = ts;
-    stepPhysics(dt);
+    if (!duelTurn) stepPhysics(dt);
+    else if (duelTurn.fired && duelTurn.steps < DUEL_SHOT_STEPS) {
+      const deadline = Math.min(DUEL_SHOT_STEPS, Math.floor((ts - duelTurn.firedAt) / (DUEL_STEP * 1000)));
+      while (duelTurn.steps < deadline) {
+        stepPhysics(DUEL_STEP);
+        duelTurn.steps++;
+      }
+      if (duelTurn.steps === DUEL_SHOT_STEPS) duelTurn.onScore(state.xp);
+    }
     ctx.save();
     ctx.scale(dpr, dpr);
     drawSkyAndHills();
@@ -1502,6 +1547,7 @@
   }
 
   function togglePause() {
+    if (duelTurn) return requestExit();
     if (!state.active) return;
     state.paused = !state.paused;
     root.querySelector('#sfPauseModal')?.classList.toggle('open', state.paused);
@@ -1574,6 +1620,7 @@
   }
 
   async function open() {
+    if (duelTurn) return;
     ensureOverlay();
     viewEpoch++;
     adStatus('');
@@ -1600,6 +1647,7 @@
   }
 
   function requestExit() {
+    if (duelTurn) return duelTurn.onExit();
     if(!state.active)return close();
     const wasPaused=state.paused;if(!wasPaused)togglePause();
     const message=isPremium()?'Bu sapan turu sona erecek.':'Başlatılan oyun hakkı kullanılmıştır; çıkarsan geri verilmez. Bu tur sona erecek.';
@@ -1609,6 +1657,13 @@
   }
 
   function close() {
+    if (duelTurn) {
+      duelTurn = null;
+      dragging = false;
+      root.querySelector('#sfDuelStatus').hidden = true;
+      root.classList.remove('sf-online');
+      root.querySelector('#sfPauseBtn').ariaLabel = 'Duraklat';
+    }
     viewEpoch++;
     state.active = false;
     state.paused = false;
@@ -1629,6 +1684,70 @@
   document.addEventListener('dm:state', () => { ensureVerifiedPlan(); if (root && !root.hidden) syncButtons(); });
   ensureVerifiedPlan();
 
-  window.dmSapanFirtinasi = { open, close, hasFreeQuota, isPremium, isLaunchOpen, launchLabel, isIrmakAccount };
+  function showDuelTurn(options) {
+    if (state.active && !duelTurn) return false;
+    ensureOverlay();
+    viewEpoch++;
+    clearTimeout(toastTimer);
+    clearInterval(cdInterval);
+    dragging = false;
+    duelTurn = { ...options, random: (options.seed ^ options.turn) >>> 0, steps: 0 };
+    Object.assign(state, {
+      active: true, paused: false, stage: Math.floor(options.turn / 2), xp: 0,
+      streak: 0, bestStreak: 0, wordsCorrect: 0, blocksSmashed: 0,
+      hitstop: 0, shake: 0, time: 0, pullTick: 0, particles: [], floats: []
+    });
+    root.hidden = false;
+    root.classList.add('sf-online');
+    document.body.classList.add('dm-solo-fullstage');
+    root.querySelector('#sfPauseBtn').ariaLabel = 'Düellodan çık';
+    root.querySelector('#sfPauseModal').classList.remove('open');
+    root.querySelector('#sfToast').classList.remove('show');
+    const hint = root.querySelector('#sfHint');
+    hint.classList.add('fade');
+    showScreen('sfGameScreen');
+    resize();
+    buildStage(state.stage);
+    lastTs = 0;
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+    return true;
+  }
+
+  function showDuelStatus(status) {
+    if (!duelTurn) return;
+    const label = root.querySelector('#sfDuelStatus');
+    if (label.textContent !== status) label.textContent = status;
+    label.hidden = false;
+  }
+
+  function playDuelShot({ dx, dy }) {
+    if (!duelTurn || duelTurn.fired) return;
+    duelTurn.fired = true;
+    duelTurn.firedAt = performance.now();
+    const bird = state.bird;
+    bird.x = SLING_X - dx;
+    bird.y = SLING_Y - dy;
+    bird.vx = dx * LAUNCH_POWER;
+    bird.vy = dy * LAUNCH_POWER;
+    bird.phase = 'flying';
+    bird.squash = 0.28;
+    state.shotsLeft = 0;
+    updateHud();
+    sfxLaunch();
+    spawnBurst(SLING_X, SLING_Y, '#ffffff', 8, 120, 'circle');
+  }
+
+  function retryDuelShot() {
+    if (!duelTurn || duelTurn.fired) return;
+    duelTurn.sent = false;
+    resetBird();
+  }
+
+  window.dmSapanFirtinasi = {
+    open, close, hasFreeQuota, isPremium, isLaunchOpen, launchLabel, isIrmakAccount,
+    showDuelTurn, showDuelStatus, playDuelShot, retryDuelShot,
+    closeDuel: () => { if (duelTurn) close(); }
+  };
   window.papiSapanFirtinasiAc = open;
 })();

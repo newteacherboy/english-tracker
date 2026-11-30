@@ -308,7 +308,7 @@ async function poll(session) {
 
 async function start(op = 'search',id = null,session = null,target = null,options = {}) {
   if (!session) {
-    if (current || duel.busy()) return;
+    if (current || duel.busy() || window.dmSapanDuel?.busy()) return;
     if (!token()) return duel.toast('Kelime Yarışı için öğrenci hesabına giriş yap.');
     if (op === 'search') window.dmAnswerAudio?.raceRev?.();
     session = layer();
@@ -414,7 +414,7 @@ async function openInvite(id) {
   const r = await call('invite',id,null,owner);
   if (token() !== owner || r.offer?.id !== id || !r.offer.targeted) return false;
   if (invitation?.id === id) return true;
-  if (current || duel.busy()) {
+  if (current || duel.busy() || window.dmSapanDuel?.busy()) {
     duel.toast('Yarış davetini görmek için açık oyunu kapat.');
     return true;
   }
@@ -424,7 +424,7 @@ async function openInvite(id) {
 }
 
 function chooseTarget(target) {
-  if (!target || current || duel.busy() || !token()) return;
+  if (!target || current || duel.busy() || window.dmSapanDuel?.busy() || !token()) return;
   const session = layer();
   const actions = panel(session,'Davet türünü seç',target+' adlı oyuncuya hangi daveti göndermek istiyorsun?');
   const select = send => {
@@ -434,11 +434,12 @@ function chooseTarget(target) {
   };
   button(actions,'Canlı Düello',() => select(() => window.dmLiveDuel.invite(target)));
   button(actions,'Canlı Yarış',() => select(() => start('challenge',null,null,target)));
+  button(actions,'Sapan Düellosu',() => select(() => window.dmSapanDuel?.invite(target)));
   button(actions,'Vazgeç',() => close(session),'secondary');
 }
 
 function choose(kind,anchor) {
-  if (current || duel.busy()) return;
+  if (current || duel.busy() || window.dmSapanDuel?.busy()) return;
   const session = layer();
   const actions = panel(session,kind === 'papi' ? 'Papi ile ne oynayalım?' : 'Arkadaşına nasıl meydan okuyacaksın?',
     kind === 'papi' ? 'Rakibin Papi olacak.' : 'Oyun türünü seç, ardından arkadaşını seç.');
@@ -448,11 +449,13 @@ function choose(kind,anchor) {
       if (mode === 'race') void start('papi');
       else void window.dmLiveDuel?.startPapi?.();
     } else {
-      window.dmFriends?.chooseDuelFriend?.(anchor,mode === 'race' ? name => start('challenge',null,null,name) : undefined);
+      if (mode === 'sapan') window.dmSapanDuel?.choose(anchor);
+      else window.dmFriends?.chooseDuelFriend?.(anchor,mode === 'race' ? name => start('challenge',null,null,name) : undefined);
     }
   }
   button(actions,'Düello',() => select('duel'),'secondary');
   button(actions,'Kelime Yarışı',() => select('race'));
+  if (kind === 'friend') button(actions,'Sapan Düellosu',() => select('sapan'));
   button(actions,'Vazgeç',() => { close(session); anchor?.focus(); },'secondary');
 }
 

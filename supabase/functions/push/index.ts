@@ -119,7 +119,7 @@ Deno.serve(async req => {
     // Only a fresh, unconsumed event created by a trusted trigger can select a recipient.
     const { data: social, error } = await db.rpc('dm_take_social_push', { p_event: event });
     if (error) return reply({ ok: false }, 503);
-    if (!social || !['follow', 'duel', 'race'].includes(social.kind)) return reply({ ok: false }, 403);
+    if (!social || !['follow', 'duel', 'race', 'sapan'].includes(social.kind)) return reply({ ok: false }, 403);
 
     const { data: rows, error: devicesError } = await db.from('dm_push_tokens').select('token,platform')
       .eq('student_id', social.recipient).order('updated_at', { ascending: false }).limit(20);
@@ -129,6 +129,8 @@ Deno.serve(async req => {
       ? { title: 'Canlı düello daveti', body: 'Bir oyuncu seni düelloya davet etti.', tab: 'duello', duelId: social.duelId, expiresAt: Date.parse(social.expiresAt) }
       : social.kind === 'race'
       ? { title: 'Canlı Yarış daveti', body: 'Bir arkadaşın seni Kelime Yarışı’na davet etti.', tab: 'duello', duelId: social.duelId, expiresAt: Date.parse(social.expiresAt) }
+      : social.kind === 'sapan'
+      ? { title: 'Sapan Düellosu daveti', body: 'Bir arkadaşın seni 5 turluk Sapan Düellosu’na çağırıyor.', tab: 'duello', duelId: social.duelId, expiresAt: Date.parse(social.expiresAt) }
       : { title: 'Yeni takipçi', body: 'DijiMedu’da yeni bir takipçin var.' };
     try { await sendAll(rows as Device[], message); }
     catch { return reply({ ok: false }, 503); }

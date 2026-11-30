@@ -224,7 +224,7 @@ function paywall(kind, message, retry, hold) {
 let lobby = null, lobbyOwner = '', lobbyReady = false, inDuel = false, banner = null, holdListener = null, waitSignal = null;
 function busyScreen() {
   // Main tabs and learning overlays must not swallow invitations.
-  return inDuel || document.hidden || !!layer || !!window.dmWordRace?.busy?.();
+  return inDuel || document.hidden || !!layer || !!window.dmWordRace?.busy?.() || !!window.dmSapanDuel?.busy();
 }
 let rollAt = 0;
 function answerRoll(p) {
@@ -272,6 +272,7 @@ function ensureLobby() {
        })
        .on('broadcast', {event: 'race-matched'}, ({payload}) => window.dmWordRace?.receive('race-matched',payload))
        .on('broadcast', {event: 'race-progress'}, ({payload}) => window.dmWordRace?.receive('race-progress',payload))
+       .on('broadcast', {event: 'sapan-hint'}, ({payload}) => window.dmSapanDuel?.receive(payload))
        .subscribe(s => {
          if (lobby !== channel) return;
          lobbyReady = s === 'SUBSCRIBED';
@@ -444,7 +445,7 @@ async function waitMatch(id, owner, schedule, isStop, onHold) {
 /* ---------- Canlı Düello: rakip arama ---------- */
 let searching = null;
 async function startLive(options) {
-  if (inDuel) return;
+  if (inDuel || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   inDuel = true;
   const owner = token();
@@ -507,7 +508,7 @@ async function startLive(options) {
    Davet yalnız o oyuncuya gider. 30 sn içinde kabul edilmezse oyuncu isterse Papi ile oynar. */
 async function invite(target, options) {
   target = String(target || '').trim();
-  if (inDuel || !target) return;
+  if (inDuel || !target || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   if (norm(target) === norm(who())) return toast('Kendinle düello yapamazsın.');
   inDuel = true;
@@ -600,7 +601,7 @@ async function invite(target, options) {
 
 /* ---------- Papi'ye Karşı ---------- */
 async function startPapi(options) {
-  if (inDuel) return;
+  if (inDuel || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   inDuel = true;
   try {
@@ -926,6 +927,7 @@ async function openInvite(id) {
     }
     if (r?.raceOffer?.id === id) hideBanner();
     if (await window.dmWordRace?.openInvite?.(id)) return true;
+    if (await window.dmSapanDuel?.openInvite(id)) return true;
     toast('Bu davetin süresi dolmuş. İstersen yeniden davet gönderebilirsin.');
   } catch (e) { toast(e.message); }
   return false;
