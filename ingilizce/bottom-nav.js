@@ -210,7 +210,7 @@ window.dmDuelHomeAc=function(){
      </button>
      <button type="button" class="dm-duel-quick dm-duel-sapan" data-duel="sapan">
       <span class="dm-sapan-icon" aria-hidden="true"><i></i></span>
-      <span class="dm-sapan-copy"><b>Sapan Düellosu</b><small>Arkadaşına meydan oku</small></span>
+      <span class="dm-sapan-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
       <span class="dm-sapan-arrow" aria-hidden="true">→</span>
      </button>
     </div>
@@ -235,7 +235,7 @@ window.dmDuelHomeAc=function(){
    }
    if(action==='race')window.dmWordRace?.start?.();
    const anchor=e.target.closest('button');
-   if(action==='sapan')window.dmSapanDuel?.choose(anchor);
+   if(action==='sapan')window.dmSapanDuel?.start();
    if(action==='papi'){
     if(window.dmWordRace)window.dmWordRace.choose('papi',anchor);
     else window.dmLiveDuel?.startPapi?.();

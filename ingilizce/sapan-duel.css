@@ -134,3 +134,34 @@
     padding-inline: 5px;
   }
 }
+
+body .ld-layer.dm-sapan-wait { z-index: 100000147; }
+.dm-matchboard.dm-matchboard-sapan {
+  --dm-match-accent: #ffd087;
+  --dm-match-alt: #c3a0ff;
+  --dm-match-back: #58267f;
+  --dm-match-night: #190d32;
+  --dm-match-muted: #f5e8ff;
+  --dm-arena-art: url('friends-assets/match-scoreboard-sapan.png');
+}
+.dm-sapan-offer {
+  inset: max(10px, env(safe-area-inset-top)) 10px auto;
+  display: flex;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  pointer-events: none;
+}
+.dm-sapan-offer section {
+  position: relative;
+  padding: 15px 14px 12px;
+  pointer-events: auto;
+}
+.dm-sapan-offer h2 { max-width: calc(100% - 48px); text-align: left; font-size: 19px; }
+.dm-sapan-invite-clock {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  color: #ffd087;
+  font-size: 15px;
+}

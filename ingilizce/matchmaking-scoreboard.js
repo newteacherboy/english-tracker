@@ -7,7 +7,7 @@
 
   function markup(game, seconds, opponent, title, detail, actions, cancelLabel = 'İptal et') {
     const race = game === 'race';
-    const name = race ? 'Canlı Kelime Yarışı' : 'Canlı Düello';
+    const name = game === 'sapan' ? 'Sapan Düellosu' : race ? 'Canlı Kelime Yarışı' : 'Canlı Düello';
     return '<section class="dm-matchboard dm-matchboard-'+game+'" aria-label="'+name+'">'+
       '<header><strong>'+name+'</strong><button type="button" data-match-close aria-label="Beklemeyi kapat">×</button></header>'+
       '<div class="dm-matchboard-players">'+

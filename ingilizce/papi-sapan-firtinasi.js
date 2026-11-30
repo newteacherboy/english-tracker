@@ -320,10 +320,13 @@
   function duelWords({ seed, turn }) {
     const round = Math.floor(turn / 2);
     const player = turn % 2;
-    const first = (seed >>> round) & 1;
-    const correct = FALLBACK_WORDS[round * 2 + (player ^ first)];
+    const boundaries = [0, 4, 8, 12, 18, FALLBACK_WORDS.length];
+    const start = boundaries[round];
+    const size = boundaries[round + 1] - start;
+    const offset = ((seed >>> (round * 4)) + player) % size;
+    const correct = FALLBACK_WORDS[start + offset];
     const position = (seed + round + player) % 3;
-    const options = [FALLBACK_WORDS[(round * 2 + 2) % 10], FALLBACK_WORDS[(round * 2 + 5) % 10]];
+    const options = [2, 3].map(step => FALLBACK_WORDS[start + (offset + step) % size]);
     options.splice(position, 0, correct);
     return { correct, options, diffLabel: 'SAPAN DÜELLOSU' };
   }
@@ -983,7 +986,7 @@
   function bindCanvasInput() {
     canvas.addEventListener('pointerdown', e => {
       if (!state.active || state.paused || state.stageCleared) return;
-      if (duelTurn && (!duelTurn.mine || duelTurn.sent || duelTurn.fired)) return;
+      if (duelTurn && (!duelTurn.mine || duelTurn.sent || duelTurn.fired || !duelTurn.canShoot())) return;
       ensureAudio();
       const b = state.bird;
       if (b.phase === 'flying' && !b.turboUsed) {
@@ -1034,6 +1037,7 @@
       const dist = Math.hypot(dx, dy);
       if (dist < 22) { b.x = SLING_X; b.y = SLING_Y; b.phase = 'ready'; b.angle = 0; return; }
       if (duelTurn) {
+        if (!duelTurn.canShoot()) return resetBird();
         duelTurn.sent = true;
         b.phase = 'ready';
         duelTurn.onShot({ dx: Math.round(dx), dy: Math.round(dy) });
