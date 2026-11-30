@@ -324,9 +324,10 @@
     const start = boundaries[round];
     const size = boundaries[round + 1] - start;
     const offset = ((seed >>> (round * 4)) + player) % size;
-    const correct = FALLBACK_WORDS[start + offset];
+    const bank = duelTurn.course?.length >= 24 ? duelTurn.course : FALLBACK_WORDS;
+    const correct = bank[start + offset];
     const position = (seed + round + player) % 3;
-    const options = [2, 3].map(step => FALLBACK_WORDS[start + (offset + step) % size]);
+    const options = [2, 3].map(step => bank[start + (offset + step) % size]);
     options.splice(position, 0, correct);
     return { correct, options, diffLabel: 'SAPAN DÜELLOSU' };
   }
@@ -345,7 +346,7 @@
   function checkOrientation() {
     if (!root) return;
     const isPortrait = window.innerHeight > window.innerWidth;
-    portraitBlocked = state.active && isPortrait && !duelTurn;
+    portraitBlocked = state.active && isPortrait;
     root.querySelector('#sfRotateOverlay')?.classList.toggle('show', portraitBlocked);
   }
 
@@ -361,9 +362,7 @@
     baseCamX = -(viewW / scale - WORLD_W) / 2;
     camX = baseCamX;
     targetCamX = baseCamX;
-    camOffsetY = duelTurn && viewH > viewW
-      ? (viewH - WORLD_H * scale) / 2
-      : viewH - GROUND_Y * scale - Math.max(14, viewH * 0.035);
+    camOffsetY = viewH - GROUND_Y * scale - Math.max(14, viewH * 0.035);
     checkOrientation();
   }
 
@@ -1710,6 +1709,7 @@
     const hint = root.querySelector('#sfHint');
     hint.classList.add('fade');
     showScreen('sfGameScreen');
+    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
     resize();
     buildStage(state.stage);
     lastTs = 0;

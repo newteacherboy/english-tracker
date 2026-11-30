@@ -163,7 +163,7 @@
     if (s.turn !== match.turn) {
       const turn = match.turn;
       const ready = game()?.showDuelTurn({
-        seed: match.seed, turn, mine,
+        seed: match.seed, course: match.course, turn, mine,
         canShoot: () => Date.now() < s.turnUntil,
         onShot: shot => {
           if (s.practice) paint(s, { ...s.match, shot });
@@ -194,6 +194,17 @@
     if (match.shot) game()?.playDuelShot(match.shot);
   }
 
+  function practiceWords() {
+    const words = new Map();
+    for (const word of window.masterKelimeHavuzu || []) {
+      const en = String(word.en || word.english || word.ingilizce || '').trim();
+      const tr = String(word.tr || word.turkish || word.turkce || '').trim();
+      if (en && tr && tr.length <= 28) words.set(en.toLowerCase(), { en, tr });
+    }
+    return [...words.values()].map(word => ({ word, order: Math.random() }))
+      .sort((a, b) => a.order - b.order).slice(0, 24).map(item => item.word);
+  }
+
   function startPapi() {
     if (session || inviting || purchase || otherGame()) return;
     const owner = lobby.token();
@@ -202,7 +213,7 @@
     const practice = session = { owner, practice: true };
     paint(practice, {
       state: 'playing', host: true, opponent: 'Papi', turn: 0, turnMs: 10000,
-      seed: Math.floor(Math.random() * 2000000000), myXP: 0, theirXP: 0, shot: null
+      seed: Math.floor(Math.random() * 2000000000), course: practiceWords(), myXP: 0, theirXP: 0, shot: null
     });
   }
 
@@ -220,6 +231,10 @@
 
   function tickPractice(s) {
     const match = s.match;
+    if (window.innerHeight > window.innerWidth && !match.shot) {
+      s.turnUntil = Date.now() + 10000;
+      return;
+    }
     if (match.state !== 'playing' || match.shot || s.turn !== match.turn) return;
     const remaining = s.turnUntil - Date.now();
     if (match.turn % 2 === 0) {
