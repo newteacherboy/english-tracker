@@ -438,26 +438,81 @@ function chooseTarget(target) {
   button(actions,'Vazgeç',() => close(session),'secondary');
 }
 
+let chooser = null;
+function closeChooser(restoreFocus=false) {
+  if (!chooser) return;
+  const {el,anchor,listeners} = chooser;
+  chooser = null;
+  listeners.abort();
+  anchor.setAttribute('aria-expanded','false');
+  anchor.removeAttribute('aria-controls');
+  el.remove();
+  if (restoreFocus && anchor.isConnected) anchor.focus({preventScroll:true});
+}
+
 function choose(kind,anchor) {
-  if (current || duel.busy() || window.dmSapanDuel?.busy()) return;
-  const session = layer();
-  const actions = panel(session,kind === 'papi' ? 'Papi ile ne oynayalım?' : 'Arkadaşına nasıl meydan okuyacaksın?',
-    kind === 'papi' ? 'Rakibin Papi olacak.' : 'Oyun türünü seç, ardından arkadaşını seç.');
+  if (current || duel.busy() || window.dmSapanDuel?.busy() || !anchor?.isConnected) return;
+  const wasOpen = chooser?.anchor === anchor;
+  closeChooser();
+  if (wasOpen) return;
+
+  const title = kind === 'papi' ? 'Papi’ye Karşı Meydan Oku' : 'Arkadaşına Meydan Oku';
+  const el = document.createElement('section');
+  el.className = 'dm-duel-chooser';
+  el.id = 'dmDuelChallengeChooser';
+  el.setAttribute('role','dialog');
+  el.setAttribute('aria-labelledby','dmDuelChallengeTitle');
+  el.innerHTML = '<header><span class="dm-duel-chooser-badge" aria-hidden="true"></span><h2 id="dmDuelChallengeTitle"></h2><i aria-hidden="true"></i></header><div class="dm-duel-chooser-options"></div>';
+  el.querySelector('h2').textContent = title;
+  el.querySelector('.dm-duel-chooser-badge').textContent = kind === 'papi' ? '🦜' : '👥';
+  const choices = el.querySelector('.dm-duel-chooser-options');
+  const listeners = new AbortController();
+  const {signal} = listeners;
+  chooser = {el,anchor,listeners};
+  document.body.append(el);
+  anchor.setAttribute('aria-controls',el.id);
+  anchor.setAttribute('aria-expanded','true');
+
   function select(mode) {
-    close(session);
+    closeChooser();
     if (kind === 'papi') {
       if (mode === 'sapan') window.dmSapanDuel?.startPapi();
       else if (mode === 'race') void start('papi');
       else void window.dmLiveDuel?.startPapi?.();
-    } else {
-      if (mode === 'sapan') window.dmSapanDuel?.choose(anchor);
-      else window.dmFriends?.chooseDuelFriend?.(anchor,mode === 'race' ? name => start('challenge',null,null,name) : undefined);
-    }
+    } else if (mode === 'sapan') window.dmSapanDuel?.choose(anchor);
+    else window.dmFriends?.chooseDuelFriend?.(anchor,mode === 'race' ? name => start('challenge',null,null,name) : undefined);
   }
-  button(actions,'Düello',() => select('duel'),'secondary');
-  button(actions,'Kelime Yarışı',() => select('race'));
-  button(actions,'Sapan Düellosu',() => select('sapan'));
-  button(actions,'Vazgeç',() => { close(session); anchor?.focus(); },'secondary');
+  for (const [mode,label,glyph] of [['duel','Düello','⚔️'],['race','Kelime Yarışı','🔤'],['sapan','Sapan Düellosu','🪃']]) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.dataset.mode = mode;
+    option.innerHTML = '<span aria-hidden="true"></span><b></b>';
+    option.firstElementChild.textContent = glyph;
+    option.lastElementChild.textContent = label;
+    option.onclick = () => select(mode);
+    choices.append(option);
+  }
+
+  function position() {
+    const r = anchor.getBoundingClientRect();
+    if (!r.width || !r.height) { closeChooser(); return; }
+    const width = el.offsetWidth, height = el.offsetHeight, middle = r.left+r.width/2;
+    const left = Math.max(12,Math.min(innerWidth-width-12,middle-width/2));
+    const below = r.top < height+22 && innerHeight-r.bottom>r.top;
+    const top = below ? r.bottom+12 : r.top-height-12;
+    el.classList.toggle('is-below',below);
+    el.style.left = left+'px';
+    el.style.top = Math.max(8,Math.min(innerHeight-height-8,top))+'px';
+    el.style.setProperty('--chooser-arrow',Math.max(19,Math.min(width-19,middle-left))+'px');
+  }
+  position();
+  choices.firstElementChild.focus({preventScroll:true});
+  document.addEventListener('pointerdown',e=>{if(!el.contains(e.target)&&!anchor.contains(e.target))closeChooser();},{capture:true,signal});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeChooser(true);}},{capture:true,signal});
+  window.addEventListener('resize',position,{signal});
+  window.addEventListener('scroll',position,{capture:true,signal});
+  document.addEventListener('dm:duel-home-close',()=>closeChooser(),{signal});
+  document.addEventListener('dm:logout',()=>closeChooser(),{signal});
 }
 
 async function finish(session,lanes) {
@@ -480,11 +535,11 @@ async function finish(session,lanes) {
         }
         if (d.yo) {
           window.dmApplyRewardState?.(d.yo,duel.who());
+          window.dmRewardFx?.result(d,'race:'+session.id);
           window.dmProgression?.refresh?.(true);
           document.dispatchEvent(new Event('dm:state'));
         }
         if (active(session)) sendFrame(session,'result',{result:d});
-        else if (d.xp) duel.toast('Kelime Yarışı: +'+d.xp+' XP ve +'+d.gold+' altın!');
         return;
       }
     } else if (d && !d.early) {

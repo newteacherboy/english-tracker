@@ -190,7 +190,7 @@ window.dmDuelHomeAc=function(){
  if(window.dmTeacherPortalMode)return;
  let el=document.getElementById('dmDuelHome');
  if(!el){
-  el=document.createElement('section');el.id='dmDuelHome';el.className='dm-duel-page';el.setAttribute('aria-label','Düello arenası');
+  el=document.createElement('section');el.id='dmDuelHome';el.className='dm-duel-page dm-duel-layout-b';el.setAttribute('aria-label','Düello arenası');
   el.innerHTML=`<div class="dm-duel-page-inner">
    <div class="dm-duel-wallet-host"></div>
    <div class="dm-duel-arena">
@@ -199,27 +199,29 @@ window.dmDuelHomeAc=function(){
       <h2>Düello</h2>
       <p>Rakibini Bul,<br>XP Kazan!</p>
      </div>
-     <img class="dm-duel-hero-papi" src="friends-assets/duel-b-papi.webp" width="400" height="430" alt="">
+     <img class="dm-duel-hero-papi" src="friends-assets/duel-b-pointing.webp" width="400" height="430" alt="">
     </div>
     <div class="dm-duel-live-actions">
-     <button type="button" class="dm-duel-quick dm-duel-quick-art" data-duel="live">
-      <img src="friends-assets/duel-action-live.webp" width="852" height="240" alt="Canlı Düello · Rakip bul">
+     <button type="button" class="dm-duel-quick dm-duel-b-battle" data-duel="live">
+      <span class="dm-duel-b-ribbon" aria-hidden="true"></span><span class="dm-duel-b-crest" aria-hidden="true"></span>
+      <span class="dm-duel-b-copy"><b>Canlı Düello</b><small>Rakip bul</small></span>
+      <span class="dm-duel-b-arrow" aria-hidden="true">➜</span>
      </button>
-     <button type="button" class="dm-duel-quick dm-duel-race dm-duel-quick-art" data-duel="race">
-      <img src="friends-assets/duel-action-race.webp" width="852" height="255" alt="Canlı Yarış · Rakip bul">
+     <button type="button" class="dm-duel-quick dm-duel-b-race" data-duel="race">
+      <span class="dm-duel-b-game-art" aria-hidden="true"></span>
+      <span class="dm-duel-b-copy"><b>Canlı Yarış</b><small>Rakip bul</small></span>
+      <span class="dm-duel-b-arrow" aria-hidden="true">➜</span>
      </button>
-     <button type="button" class="dm-duel-quick dm-duel-quick-art dm-duel-sapan" data-duel="sapan">
-      <span class="dm-sapan-pill">
-       <span class="dm-sapan-emblem" aria-hidden="true"><span class="dm-sapan-icon"><i></i></span></span>
-       <span class="dm-sapan-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
-       <span class="dm-sapan-arrow" aria-hidden="true"></span>
-      </span>
+     <button type="button" class="dm-duel-quick dm-duel-b-sapan" data-duel="sapan">
+      <span class="dm-duel-b-game-art" aria-hidden="true"></span>
+      <span class="dm-duel-b-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
+      <span class="dm-duel-b-arrow" aria-hidden="true">➜</span>
      </button>
     </div>
    </div>
    <div class="dm-duel-options">
-    <button type="button" data-duel="friend"><span class="dm-duel-option-icon" aria-hidden="true">${duelArtIcon('people')}</span><span class="dm-duel-option-copy"><b>Arkadaşına<br>Meydan Oku</b></span></button>
-    <button type="button" data-duel="papi"><span class="dm-duel-option-icon dm-duel-face" aria-hidden="true"></span><span class="dm-duel-option-copy"><b>Papi’ye<br>Karşı Oyna</b></span></button>
+    <button type="button" data-duel="friend" aria-haspopup="dialog" aria-expanded="false"><span class="dm-duel-option-icon" aria-hidden="true">${duelArtIcon('people')}</span><span class="dm-duel-option-copy"><b>Arkadaşına<br>Meydan Oku</b></span></button>
+    <button type="button" data-duel="papi" aria-haspopup="dialog" aria-expanded="false"><span class="dm-duel-option-icon dm-duel-face" aria-hidden="true"></span><span class="dm-duel-option-copy"><b>Papi’ye<br>Karşı Meydan Oku</b></span></button>
    </div>
    <div class="dm-duel-stats-card">
     <div class="dm-duel-stats-head">

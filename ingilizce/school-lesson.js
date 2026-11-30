@@ -11,7 +11,7 @@
   const current=()=>active===state&&identity()===at;
   const persist=()=>{if(current())try{localStorage.setItem(key,JSON.stringify({runId:state.runId,started:state.started,expires:state.started+20*60*1000}));}catch{}};
   const bridge={
-   entryMeta:{title:entryMeta.title||'Okul Yolum',completed:!!entryMeta.completed,part:D.parca,total:D.parcaToplam},
+   entryMeta:{b,d,title:entryMeta.title||'Okul Yolum',completed:!!entryMeta.completed,part:D.parca,total:D.parcaToplam},
    chapter:{id:D.no,number:D.no,routeNumber:d+1,cefr:D.sinif+'. Sınıf',theme:D.unite+'. Ünite',topicTitle:'Okul Yolum',title:'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
    onClose(){if(active===state)active=null;}
   };
@@ -23,6 +23,9 @@
    const words=verified?.words||D.kelimeler.map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce}));
    const tasks=verified?.tasks||window.DMSchoolCurriculum.build(words,pool.map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce})),D.no,true);
    if(tasks.length!==12||tasks[0].schoolVersion!==9)throw Error('Okul Yolum güncellenemedi. Uygulamayı yenileyip tekrar dene.');
+   const pictureChoices=new Set(tasks[2]?.options?.map(window.DMSchoolCurriculum.norm));
+   const pictureWords=pool.filter(w=>pictureChoices.has(window.DMSchoolCurriculum.norm(w.tr||w.turkce)))
+    .map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce}));
    state.answers=verified?.answers||{};if(window.OC)for(const [i,a] of Object.entries(state.answers)){if(Number(i)<2||!a.complete)continue;if(a.firstCorrect)OC.dogru(1);else OC.yanlis(false);}
    while(state.answers[state.cursor]?.complete&&state.cursor<tasks.length)state.cursor++;
    const combo=()=>{let n=0;for(let i=Math.min(state.cursor,tasks.length-1);i>=2;i--){const a=state.answers[i];if(!a)continue;if(!a.complete||!a.firstCorrect||a.misses>0)break;n++;}return n;};
@@ -36,7 +39,7 @@
     if(energyLeft()<1){try{await window.dmVerifiedGames.flush(state.runId);}catch(e){if(!e.energyEmpty)throw e;}}
     if(energyLeft()<1)throw Object.assign(Error('Enerji yetersiz'),{energyEmpty:true,enerjiKalan:0,enerjiMax:window.genelEnerjiMax||25});};
    return {
-    ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks},session:view(),
+    ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks,pictureWords},session:view(),
     async request(action,payload){
      if(!current())throw Error('Hesap değişti.');if(action==='open'){if(state.justStarted){state.justStarted=false;return view();}/* [28 Eki 2026] oturum az önce başlatıldı: ikinci başlatma/durum isteği gereksiz */if(!practice){const fresh=await window.dmVerifiedGames.start('ba',state.runId,{classNo:D.sinif,units:[D.unite],stopNo:D.no,schoolVersion:9},words);if(!current())throw Error('Hesap değişti.');state.answers=fresh.answers||{};state.cursor=0;while(state.answers[state.cursor]?.complete&&state.cursor<tasks.length)state.cursor++;state.version++;}return view();}
      if(!['advance','comboReset'].includes(action))throw Error('Geçersiz okul işlemi.');

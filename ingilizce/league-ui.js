@@ -128,17 +128,7 @@ function openRankingFilters(period, code, level) {
  return '<nav class="dm-open-filters" aria-label="Haftalık ligler">'+leaguesHtml+'</nav>'+periods;
 }
 
-function openMyPlace(me, players, weekly) {
- const higher=players.filter(p=>p.rank<me.rank&&(!weekly||p.league===me.league)).sort((a,b)=>b.rank-a.rank)[0];
- const gap=higher?fmt(Math.max(1,Math.trunc(higher.xp)-Math.trunc(me.xp)+1))+' XP':'';
- return '<aside class="dm-lig-my-place dm-open-my-place" aria-label="Senin sıralaman"><button type="button" class="dm-lig-row dm-lig-self" data-lig-person="'+esc(me.name)+'">'
-  +avatar(me.name,42,false,me.membership_tier)+rankingIcon('medal','dm-open-own-medal')
-  +'<span class="dm-lig-person"><b><span class="dm-lig-rank">'+fmt(me.rank)+'</span>. sıradasın</b><small>'
-  +(gap?'Bir üst sıra için <strong>'+gap+'</strong>':me.rank===1?'Zirvedesin!':fmt(me.xp)+' XP')
-  +'</small></span>'+rankingIcon('laurel','dm-open-own-laurel')+'</button></aside>';
-}
-
-function openRankingContent(rows, state, me) {
+function openRankingContent(rows, state) {
  const weekly = mode==='weekly';
  const players = weekly?rows.filter(p=>Number(p.xp)>0):rows;
  const idle = weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
@@ -149,7 +139,6 @@ function openRankingContent(rows, state, me) {
  if (!visible.length&&!state.error) list+='<p class="dm-lig-message">'+(!state.loaded?'Sıralama yükleniyor…':weekly?'Bu hafta henüz XP kazanan yok.':'Henüz sıralanmış öğrenci yok.')+'</p>';
  if (!state.loaded&&state.error) list+='<p class="dm-lig-message" role="alert">Sıralama yüklenemedi. <button type="button" data-lig-retry>Yeniden dene</button></p>';
  if (showRankingAll&&idle.length) list+='<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(p=>row(p)).join('')+'</div></div>';
- if (me) list+=openMyPlace(me,state.rows,weekly);
  if (more) list+='<button type="button" class="dm-lig-more dm-open-more" data-lig-more>Tümünü Gör <span aria-hidden="true">›</span></button>';
  if (weekly&&(showRankingAll||!more)) list+=leagueRules;
  return list;
@@ -448,7 +437,7 @@ function render(open=false){reset();if(mode==='alltime'&&accessLevel()<15)mode='
  const title=mode==='alltime'?'Efsaneler Ligi':leagues[code].name;
  if (open) {
   return '<section class="dm-lig dm-open-ranking" aria-label="'+title+'">'
-   +openRankingFilters(mode,code,accessLevel())+openRankingContent(rows,state,me)
+   +openRankingFilters(mode,code,accessLevel())+openRankingContent(rows,state)
    +(state.error&&state.loaded?'<p class="dm-lig-message" role="status">Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+'</section>';
  }
  const tabs='<nav class="dm-lig-period" aria-label="Sıralama dönemi"><button type="button" data-lig-mode="weekly" aria-pressed="'+(mode==='weekly')+'">Haftalık</button><button type="button" data-lig-mode="alltime" aria-pressed="'+(mode==='alltime')+'" aria-disabled="'+(accessLevel()<15)+'" data-dm-league-level="15">'+(accessLevel()<15?'🔒 ':'')+'Tüm Zamanlar'+(accessLevel()<15?'<small>15. seviye</small>':'')+'</button></nav>';
@@ -465,7 +454,7 @@ function render(open=false){reset();if(mode==='alltime'&&accessLevel()<15)mode='
    :'<p class="dm-lig-message">Bu ligde henüz öğrenci yok.</p>');
  }
  else content=(rows.length?podium(rows,true)+'<div class="dm-lig-list">'+rows.slice(3,limit).map(p=>row(p)).join('')+'</div>'+(rows.length>limit?'<button type="button" class="dm-lig-more" data-lig-more>Diğer öğrencileri göster</button>':''):'<p class="dm-lig-message">15. seviyeye ulaşan öğrenciler burada sıralanacak.</p>');
- return '<section class="dm-lig dm-lig-'+mode+'" aria-label="'+title+'"><header class="dm-lig-header"><button type="button" data-lig-back aria-label="Arkadaşlara dön">‹</button><h2>'+title+'</h2><img src="friends-assets/papi-league.png" alt="" width="54" height="54"></header><div class="dm-lig-caption"><span>'+(mode==='alltime'?'Toplam XP · Her zaman güncel':'Haftalık yarışma XP’si')+'</span><small>'+(mode==='alltime'?'ⓘ Haftalık sıfırlanmaz':'ⓘ Her pazartesi yeni hafta')+'</small></div>'+tabs+choices+content+(state.error&&state.loaded?'<p role="status" class="dm-lig-message">Güncelleme alınamadı. Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+(me?'<aside class="dm-lig-my-place" aria-label="Senin sıralaman">'+row(me,true)+'</aside>':'')+(mode==='weekly'?leagueRules:'<p class="dm-lig-footnote">15. seviyeden itibaren · Güncel toplam XP · Haftalık sıfırlanmaz</p>')+'</section>';
+ return '<section class="dm-lig dm-lig-'+mode+'" aria-label="'+title+'"><header class="dm-lig-header"><button type="button" data-lig-back aria-label="Arkadaşlara dön">‹</button><h2>'+title+'</h2><img src="friends-assets/papi-league.png" alt="" width="54" height="54"></header><div class="dm-lig-caption"><span>'+(mode==='alltime'?'Toplam XP · Her zaman güncel':'Haftalık yarışma XP’si')+'</span><small>'+(mode==='alltime'?'ⓘ Haftalık sıfırlanmaz':'ⓘ Her pazartesi yeni hafta')+'</small></div>'+tabs+choices+content+(state.error&&state.loaded?'<p role="status" class="dm-lig-message">Güncelleme alınamadı. Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+(mode==='weekly'?leagueRules:'<p class="dm-lig-footnote">15. seviyeden itibaren · Güncel toplam XP · Haftalık sıfırlanmaz</p>')+'</section>';
 }
 /* Rank rise: a local, week/account-scoped presentation only. No league or XP writes. */
 const rankRiseKey='dm.league.rank-rise.v1:';
@@ -499,7 +488,8 @@ function showRankRise(change){
  if(!onScreen()||mode!=='weekly'||document.hidden||norm(who())!==change.account||weekStamp()!==change.week||!states.weekly.loaded||selected&&selected!==change.league)return false;
  const me=(states.weekly.visualRows.length?states.weekly.visualRows:states.weekly.rows).find(p=>!p.is_virtual&&norm(p.name)===change.account);
  if(!me||me.league!==change.league||Number(me.displayRank??me.rank)!==change.to)return false;
- const source=root.querySelector('.dm-lig-my-place .dm-lig-self');
+ const source=[...root.querySelectorAll('.dm-lig [data-lig-person]')].find(el=>norm(el.dataset.ligPerson)===change.account)
+  ||root.querySelector('.dm-lig .dm-lig-more');
  if(!source)return false;
  clearRise();
  const rect=source.getBoundingClientRect();
@@ -517,7 +507,8 @@ function showRankRise(change){
  badge.setAttribute('role','status');badge.textContent='↗ Yükseldin! '+change.from+'. sıradan '+change.to+'. sıraya';
  document.body.append(badge);
  if(!reduced&&typeof source.animate==='function'){
-  const ghost=source.cloneNode(true);ghost.id='dmLeagueRiseFloat';ghost.classList.add('dm-league-rise-float');
+  const ghostTemplate=document.createElement('template');ghostTemplate.innerHTML=row(me,true);
+  const ghost=ghostTemplate.content.firstElementChild;ghost.id='dmLeagueRiseFloat';ghost.classList.add('dm-league-rise-float');
   ghost.removeAttribute('data-lig-person');ghost.setAttribute('aria-hidden','true');ghost.tabIndex=-1;
   Object.assign(ghost.style,{left:rect.left+'px',top:startTop+'px',width:rect.width+'px',height:rect.height+'px',pointerEvents:'none'});
   const rank=ghost.querySelector('.dm-lig-rank');
@@ -547,8 +538,7 @@ function draw(){
  if(old){
   const active=document.activeElement;
   const control=active?.closest('.dm-open-ranking :is([data-lig-mode],[data-lig-code])');
-  const selector=active?.closest('.dm-open-my-place .dm-lig-self')?'.dm-open-my-place .dm-lig-self'
-   :control?.dataset.ligMode?'[data-lig-mode="'+control.dataset.ligMode+'"]'
+  const selector=control?.dataset.ligMode?'[data-lig-mode="'+control.dataset.ligMode+'"]'
    :control?.dataset.ligCode?'[data-lig-code="'+control.dataset.ligCode+'"]':'';
   old.outerHTML=render(Boolean(old.classList?.contains('dm-open-ranking')));
   if(selector)root.querySelector('.dm-open-ranking '+selector)?.focus({preventScroll:true});
@@ -577,14 +567,9 @@ async function load(force=false,scope=mode){reset();const state=states[scope];if
 }
 window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-states[mode].at>=60000)queueMicrotask(()=>{if(onScreen())load();});if(pendingRise)requestAnimationFrame(animatePendingRise);return render(open===true);};
 root.addEventListener('click',e=>{
- const b=e.target.closest('[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry],[data-lig-find]');if(!b)return;
- if(b.hasAttribute('data-lig-find')){
-  const place=root.querySelector('.dm-open-my-place .dm-lig-self');
-  if(!place){window.yoToast?.('Sıralaman henüz görünmüyor.');return;}
-  place.scrollIntoView({block:'nearest'});place.focus({preventScroll:true});return;
- }
+ const b=e.target.closest('[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry]');if(!b)return;
  if(b.hasAttribute('data-lig-back'))return window.maSekmeSec?.('hub');
- if(b.hasAttribute('data-lig-person')){if(b.closest('.dm-lig-my-place')&&lastRise&&lastRise.account===norm(who())&&lastRise.week===weekStamp()){if(showRankRise(lastRise))return;}if(b.hasAttribute('data-virtual-rival')){const bot=states.weekly.visualRows.find(p=>p.is_virtual&&p.name===b.dataset.ligPerson);if(bot)void openVirtualDirect(bot);return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
+ if(b.hasAttribute('data-lig-person')){if(lastRise&&norm(b.dataset.ligPerson)===lastRise.account&&showRankRise(lastRise))return;if(b.hasAttribute('data-virtual-rival')){const bot=states.weekly.visualRows.find(p=>p.is_virtual&&p.name===b.dataset.ligPerson);if(bot)void openVirtualDirect(bot);return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
  if(b.hasAttribute('data-lig-mode')){if(b.dataset.ligMode==='alltime'&&accessLevel()<15){window.yoToast?.('🔒 Efsaneler Ligi 15. seviyede açılır.');return;}clearRise();showRankingAll=false;mode=b.dataset.ligMode;limit=30;draw();void load();return;}
  if(b.hasAttribute('data-lig-code')){const k=b.dataset.ligCode;if(accessLevel()<leagues[k].level)return;clearRise();showRankingAll=false;const reload=mode!=='weekly';mode='weekly';selected=k;limit=30;draw();if(reload)void load();return;}
  if(b.hasAttribute('data-lig-more')){

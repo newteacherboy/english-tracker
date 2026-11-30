@@ -258,15 +258,6 @@
       if(title&&title.textContent!==label)title.textContent=label;
     }
     const back = root.querySelector('.fr-back'); if(back) back.hidden=home;
-    const header=root.querySelector('.akis-baslik');
-    let findRank=header?.querySelector('[data-lig-find]');
-    if(header&&!findRank&&window.dmLeagueUI?.rankingIcon){
-      findRank=document.createElement('button');
-      findRank.type='button';findRank.className='dm-rank-find';findRank.dataset.ligFind='';
-      findRank.innerHTML=window.dmLeagueUI.rankingIcon('target')+'<span>Sıramı Bul</span>';
-      header.append(findRank);
-    }
-    if(findRank)findRank.hidden=!(home&&arenaView==='ranking'&&rankView==='individual');
     mountPeopleButton();
     if(!home)closePeople(false);
     root.querySelectorAll('#maSegment button').forEach(b=>{b.setAttribute('aria-selected',String(b.dataset.s===maSekme));b.classList.toggle('aktif',b.dataset.s===maSekme);});

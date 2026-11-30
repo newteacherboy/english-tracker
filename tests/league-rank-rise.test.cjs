@@ -3,7 +3,7 @@ const tick=()=>new Promise(setImmediate);
 async function fixture({reduced=false,animation=true,sourceTop=500}={}){
  const dom=new JSDOM('<body><div id="tab-meduakis" class="active"></div></body>',{url:'https://app.test/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,root=w.document.getElementById('tab-meduakis'),moves=[],raf=[],timers=new Map();let timerId=0;
  let rank=8,requests=0;w.aktifOgrenciAdi='Player';w.maSekme='lig';w.maProfilId=null;w.apiURL='https://api.test';w.dmProgression={level:()=>15};w.matchMedia=()=>({matches:reduced});w.setInterval=()=>0;w.requestAnimationFrame=fn=>{raf.push(fn);return raf.length};w.setTimeout=(fn,ms)=>{timers.set(++timerId,{fn,ms});return timerId};w.clearTimeout=id=>timers.delete(id);
- w.HTMLElement.prototype.getBoundingClientRect=function(){const top=this.closest('.dm-lig-my-place')?sourceTop:600;return {top,left:12,width:360,height:60,right:372,bottom:top+60};};
+ w.HTMLElement.prototype.getBoundingClientRect=function(){const top=this.dataset.ligPerson==='Player'?sourceTop:600;return {top,left:12,width:360,height:60,right:372,bottom:top+60};};
  if(animation)w.HTMLElement.prototype.animate=function(frames,options){moves.push({frames,options});return {cancel(){}}};
  w.fetch=async url=>{requests++;return {ok:true,json:async()=>url.includes('/rpc/')?[]:{ok:true,kapsam:'weekly',liste:Array.from({length:8},(_,i)=>({name:i+1===rank?'Player':'P'+(i+1),rank:i+1,xp:1000-i*20,league:'super'}))}};};
  w.eval(fs.readFileSync('ingilizce/league-ui.js','utf8'));root.innerHTML=w.maLigHtml();await tick();
@@ -12,7 +12,7 @@ async function fixture({reduced=false,animation=true,sourceTop=500}={}){
 }
 test('only a genuine rank gain animates the actual self-row upward, with replay and no extra requests',async()=>{
  const f=await fixture();assert.equal(f.moves.length,0);f.setRank(6);await f.refresh();assert.equal(f.moves.length,1);assert.match(f.w.document.getElementById('dmLeagueRiseBadge').textContent,/8.*6/);
- assert.match(f.moves[0].frames.at(-1).transform,/translateY\(-/,'rank rise can never move downward toward a lower rendered list row');const requests=f.requests;f.root.querySelector('.dm-lig-my-place [data-lig-person]').click();assert.equal(f.moves.length,2);assert.equal(f.requests,requests);
+ assert.match(f.moves[0].frames.at(-1).transform,/translateY\(-/,'rank rise can never move downward toward a lower rendered list row');const requests=f.requests;assert.equal(f.root.querySelector('.dm-lig-my-place'),null);f.root.querySelector('[data-lig-person="Player"]').click();assert.equal(f.moves.length,2);assert.equal(f.requests,requests);
  f.setRank(7);await f.refresh();assert.equal(f.moves.length,2,'rank loss does not celebrate');f.close();
 });
 test('a rise fetched on the Friends home is shown on opening the cached league, without waiting for a poll',async()=>{

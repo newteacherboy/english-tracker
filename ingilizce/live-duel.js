@@ -779,7 +779,7 @@ function battle(d, opp) {
     }
     if (r.status === 'finished') {
       if (!d.vsPapi) void lobbySend('result-ready', {id: d.id});
-      applyResultState(r, me);
+      applyResultState(r, me, d.id);
       return result(d, opp, r);
     }
     pendingResults.set(d.id, {
@@ -796,9 +796,10 @@ function battle(d, opp) {
 /* ---------- Sonuç ---------- */
 const pendingResults = new Map();
 
-function applyResultState(r, name) {
+function applyResultState(r, name, rewardId) {
   if (r.yo) {
     window.dmApplyRewardState?.(r.yo, name);
+    if (rewardId) window.dmRewardFx?.result(r.me,'duel:'+rewardId);
     window.dmProgression?.refresh?.(true);
     document.dispatchEvent(new Event('dm:state'));
   }
@@ -833,7 +834,7 @@ async function checkPendingResults() {
     if (pendingResults.get(id) !== pending || token() !== owner) continue;
     if (r?.ok && r.status === 'finished') {
       pending.result = r;
-      applyResultState(r, who());
+      applyResultState(r, who(), id);
     } else if (r?.status === 'cancelled' || Date.now() >= pending.expiresAt) {
       pendingResults.delete(id);
     } else if (pending.nextCheck === 0) {
@@ -864,7 +865,6 @@ function result(d, opp, r) {
     <p class="ld-sub" data-team-credit hidden></p>
     <button type="button" class="ld-primary" data-again>${d.kind === 'papi' ? 'Papi ile Rövanş' : 'Rövanş yap'}</button>
     <button type="button" class="ld-ghost" data-close>Kapat</button>`, () => done());
-  window.dmRewardFx?.result({xp:me.xp,gold:me.gold},'duel:'+d.id);
   if(window.dmTeam)void rpc('dm_team_duel_credit',{p_duel:d.id}).then(credit=>{
     enrolled=credit.enrolled===true;
     if(!credit.points||!el.isConnected)return;
@@ -906,8 +906,8 @@ async function openResult(id) {
     }
     if (pending?.owner === owner) {
       pendingResults.delete(id);
-      if (!pending.result) applyResultState(r, who());
     }
+    if (!pending?.result) applyResultState(r, who(), pending?.owner === owner ? id : undefined);
     hideBanner();
     result(pending?.duel || r, pending?.opponent || r.opponent || 'Rakibin', r);
     return true;
