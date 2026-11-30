@@ -26,6 +26,8 @@ const cues={
  xp:[[523,0,.12,'sine'],[784,.08,.14,'sine'],[1047,.16,.20,'sine']],
  gold:[[1397,0,.12,'triangle'],[2093,.07,.11,'sine'],[1568,.13,.20,'triangle']],
  matchmakingTick:[[740,0,.065,'sine']],
+ matchmakingUrgent:[[940,0,.086,'triangle'],[1190,.09,.08,'sine']],
+ raceAccept:[[330,0,.11,'triangle'],[495,.07,.13,'triangle'],[740,.18,.17,'sine']],
  raceInvite:[[392,0,.11,'triangle'],[587,.11,.10,'triangle'],[880,.22,.19,'sine']],
  duelInvite:[[659,0,.14,'sine'],[988,.10,.18,'triangle']],
  duelAccept:[[593,0,.10,'triangle'],[1379,0,.18,'triangle'],[2111,0,.21,'sine'],[946,.13,.17,'triangle']],

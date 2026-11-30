@@ -1,0 +1,77 @@
+body .ld-layer.dm-match-wait {
+  position:fixed;
+  inset:0;
+  display:flex;
+  align-items:safe center;
+  justify-content:center;
+  overflow:auto;
+  box-sizing:border-box;
+  padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+  background:#17172db0;
+}
+.dm-matchboard {
+  --dm-match-accent:#b51f47;
+  --dm-match-light:#ff6684;
+  --dm-match-tint:#fff0f2;
+  --dm-match-line:#edd4dc;
+  --dm-match-ink:#250e2b;
+  --dm-match-progress:1;
+  box-sizing:border-box;
+  flex:none;
+  width:min(100%,430px);
+  border:1px solid var(--dm-match-line);
+  border-radius:24px;
+  background:#fff;
+  color:var(--dm-match-ink);
+  padding:9px;
+  font:700 15px/1.24 Nunito,system-ui,sans-serif;
+  text-align:left;
+  box-shadow:0 16px 56px #120a2760;
+}
+.dm-matchboard-race {
+  --dm-match-accent:#087096;
+  --dm-match-light:#65dff5;
+  --dm-match-tint:#e8f9ff;
+  --dm-match-line:#d5e9ed;
+  --dm-match-ink:#102838;
+}
+.dm-matchboard header {padding:0 2px 7px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:950}
+.dm-matchboard header button,.dm-matchboard-actions button {
+  background:#fff;
+  color:var(--dm-match-accent);
+  border:1px solid var(--dm-match-line);
+  border-radius:10px;
+  min-height:42px;
+  font:850 13px/1.15 Nunito,system-ui,sans-serif;
+  cursor:pointer;
+}
+.dm-matchboard header button {width:42px;min-height:38px;background:var(--dm-match-tint);color:var(--dm-match-ink);font-size:23px}
+.dm-matchboard button:focus-visible {outline:2px solid var(--dm-match-accent);outline-offset:2px}
+.dm-matchboard-art {display:block;width:100%;height:auto;max-height:35dvh;aspect-ratio:3/2;border-radius:13px;object-fit:cover;background:var(--dm-match-ink)}
+.dm-matchboard-players {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:7px}
+.dm-matchboard-players>div {display:flex;align-items:center;gap:6px;background:var(--dm-match-tint);padding:4px;border-radius:9px;min-width:0}
+.dm-matchboard-players>div:nth-child(2){flex-direction:row-reverse;text-align:right}
+.dm-matchboard-players b,.dm-matchboard-players small {display:block;overflow-wrap:anywhere}
+.dm-matchboard-players b {font-size:13px}
+.dm-matchboard-players small {font-size:11px;color:#565469}
+.dm-matchboard-avatar {width:36px;height:36px;border-radius:8px;background:#fff;border:1px solid var(--dm-match-line);flex:none;display:grid;place-items:center;overflow:hidden;font-weight:950;color:var(--dm-match-accent)}
+.dm-matchboard-avatar :is(svg,img) {width:100%;height:100%;object-fit:cover}
+.dm-matchboard-clock {display:flex;align-items:center;gap:9px;padding:4px 8px;margin-top:7px;border-radius:9px;background:var(--dm-match-tint);color:var(--dm-match-accent);min-height:43px}
+.dm-matchboard-clock[hidden]{display:none}
+.dm-matchboard-clock strong {font-size:27px;line-height:1;font-variant-numeric:tabular-nums;min-width:1.4em}
+.dm-matchboard-clock i {height:6px;flex:1;background:var(--dm-match-line);overflow:hidden;border-radius:8px}
+.dm-matchboard-clock i::before {content:"";display:block;height:100%;width:calc(var(--dm-match-progress) * 100%);border-radius:inherit;background:repeating-linear-gradient(110deg,var(--dm-match-accent) 0 12px,var(--dm-match-light) 13px 16px)}
+.dm-matchboard-copy {padding:9px 3px 7px;display:grid;gap:3px}
+.dm-matchboard-copy span {font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--dm-match-accent);font-weight:950}
+.dm-matchboard-copy h2 {margin:0;color:var(--dm-match-ink);font:950 clamp(18px,5.5vw,23px)/1.12 Nunito,system-ui,sans-serif;overflow-wrap:anywhere}
+.dm-matchboard-copy p {margin:0;color:#59526a;font-size:12px}
+.dm-matchboard-actions {display:grid;gap:5px}
+.dm-matchboard-actions [data-choices]:not([hidden]) {display:grid}
+.dm-matchboard-actions [data-papi] {color:#fff;background:var(--dm-match-accent)}
+.dm-matchboard-actions small {text-align:center;color:#59526a;font-size:11px}
+@media(max-height:510px) and (min-width:620px){
+ .dm-matchboard{width:min(100%,680px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:5px 9px}
+ .dm-matchboard header{grid-column:1/-1}
+ .dm-matchboard-art{grid-row:2/6;max-height:none}
+ .dm-matchboard-players,.dm-matchboard-clock{margin:0}
+}
