@@ -88,33 +88,21 @@ test('new-version banner survives its old timeout and Escape until refresh',asyn
  }finally{f.close();}
 });
 
-test('Sapan launch appears once after gameplay and Oyna opens the game',async()=>{
- const f=fixture();
- try{
-  const {w}=f;
-  let opens=0;
-  w.aktifOgrenciAdi='Mert';
-  w.papiSapanFirtinasiAc=()=>{opens++;};
-  w.dmSapanFirtinasi={isLaunchOpen:()=>true,launchLabel:()=> 'Erken Erişim'};
-  const notice=()=>w.document.getElementById('dmSapanLaunchNotice');
-  await f.step();
-  assert.equal(notice(),null);
-  w.dmSapanFirtinasi.launchLabel=()=>'';
-  f.setActivity(true);
-  await f.step();
-  assert(!w.dmNoticeSurface.isVisible(notice()));
-  assert.equal(w.localStorage.getItem('dm_sapan_launch_seen_v1:mert'),null);
-  f.setActivity(false);
-  await f.step();
-  assert(w.dmNoticeSurface.isVisible(notice()));
-  assert.equal(notice().querySelector('h2').textContent,'Papi Sapan Fırtınası yayında!');
-  notice().querySelector('[data-notice-primary]').click();
-  assert.equal(opens,1);
-  await f.step(1000);
-  assert.equal(notice(),null);
-  w.localStorage.setItem('ing_token','new-token-for-mert');
-  await f.step();
-  await f.step();
-  assert.equal(notice(),null);
- }finally{f.close();}
+test('Sapan launch does not open an announcement for new logins', async () => {
+ const f = fixture();
+ try {
+  const {w} = f;
+  w.dmSapanFirtinasi = {isLaunchOpen: () => true, launchLabel: () => ''};
+  w.papiSapanFirtinasiAc = () => assert.fail('The game should not open on login');
+  for (const name of ['Mert', 'Deniz']) {
+   w.aktifOgrenciAdi = name;
+   w.localStorage.setItem('ing_token', 'token-for-' + name);
+   w.document.dispatchEvent(new w.Event('dm:login'));
+   await f.step();
+   await f.step(2000);
+   assert.equal(w.document.getElementById('dmSapanLaunchNotice'), null);
+  }
+ } finally {
+  f.close();
+ }
 });
