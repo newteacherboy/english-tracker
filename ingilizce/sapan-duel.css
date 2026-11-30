@@ -1,45 +1,86 @@
 #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-sapan {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 852 / 255;
+  max-height: 96px;
+  --duel-sparkle: #fff0cd;
+}
+#dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-pill {
+  position: absolute;
+  inset: 12% 9%;
   display: grid;
-  grid-template-columns: 45px minmax(0, 1fr) 22px;
+  z-index: 0;
+  grid-template-columns: 22% minmax(0, 1fr) 8%;
   align-items: center;
-  gap: 10px;
-  width: min(90%, 300px);
-  min-height: 60px;
-  margin: 4px 0 5px;
-  padding: 5px 14px;
+  gap: 3%;
+  padding: 0 5%;
   overflow: hidden;
-  border: 2px solid #ffd087;
+  border: 2px solid #fff0cb;
   border-radius: 999px;
   color: #fff;
   text-align: left;
   background:
-    radial-gradient(ellipse at 89% 110%, #f48019 0%, transparent 52%),
-    linear-gradient(158deg, #7b32d3 0%, #470f8e 45%, #280a55 73%);
-  box-shadow: 0 0 8px 2px #b784ffb0, inset 0 0 9px #ffb56b;
+    radial-gradient(ellipse at 84% 115%, #ff934a 0%, #b832a000 49%),
+    linear-gradient(174deg, #bb56f0 0%, #7919bc 17%, #40036e 48%, #632092 73%, #dd6bb5 100%);
+  box-shadow: 0 0 2px 2px #ffc879, 0 0 10px 4px #be68f9bc, 0 4px 12px #8837ce5e,
+    inset 0 0 4px 1px #fff6e1, inset 0 0 14px 3px #f679dd;
+}
+#dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-pill::before {
+  content: '';
+  position: absolute;
+  inset: 2px 5px 50%;
+  border-radius: 999px 999px 0 0;
+  background: linear-gradient(#ffffff4a, #fff0);
+  pointer-events: none;
+}
+#dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-emblem {
+  display: grid;
+  place-items: center;
+  height: 58%;
+  border-right: 1px solid #ffc7848c;
 }
 #dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-copy {
+  position: relative;
   display: grid;
-  gap: 1px;
+  gap: 2px;
   color: #fff;
-  font: 900 clamp(15px, 4.3vw, 22px)/1.08 Nunito, system-ui, sans-serif;
+  font: 900 clamp(13px, 6.1cqi, 22px)/1.06 Nunito, system-ui, sans-serif;
+  white-space: nowrap;
   text-shadow: 0 2px 5px #26073e;
 }
 #dmDuelHome.dm-duel-page .dm-duel-sapan small {
-  color: #fff0d8;
-  font: 750 11px/1.2 Nunito, system-ui, sans-serif;
+  color: #ffe6ee;
+  font: 800 clamp(9px, 3.3cqi, 12px)/1.15 Nunito, system-ui, sans-serif;
 }
 #dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-arrow {
-  color: #fff;
-  font: 900 22px/1 Nunito, system-ui, sans-serif;
+  display: block;
+  position: relative;
+  width: clamp(10px, 5cqi, 17px);
+  height: 3px;
+  border-radius: 4px;
+  background: #fff;
+  filter: drop-shadow(0 0 4px #ffbfeb);
+}
+.dm-sapan-arrow::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  border: solid #fff;
+  border-width: 3px 3px 0 0;
+  border-radius: 2px;
+  transform: translateY(-50%) rotate(45deg);
 }
 #dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-icon {
   display: block;
   position: relative;
-  width: 32px;
-  height: 39px;
-  margin-inline: auto;
-  transform: rotate(-22deg);
-  filter: drop-shadow(0 0 4px #ffb858);
+  inline-size: clamp(26px, 12cqi, 40px);
+  block-size: clamp(26px, 12cqi, 40px);
+  transform: rotate(-17deg);
+  filter: drop-shadow(0 0 5px #ff9a63);
 }
 .dm-sapan-icon::before,
 .dm-sapan-icon::after,
@@ -50,35 +91,59 @@
 }
 .dm-sapan-icon::before,
 .dm-sapan-icon::after {
-  top: 4px;
-  width: 7px;
-  height: 19px;
+  top: 4%;
+  width: 21%;
+  height: 57%;
+  z-index: 1;
   border-radius: 9px;
-  background: linear-gradient(90deg, #fff6c7, #ffa848 75%);
+  background: linear-gradient(90deg, #fff9bf, #ffe182 28%, #ff921c 79%, #ca590d);
+  box-shadow: 0 1px 1px #a13719;
 }
-.dm-sapan-icon::before { left: 8px; transform: rotate(-31deg); }
-.dm-sapan-icon::after { right: 8px; transform: rotate(31deg); }
+.dm-sapan-icon::before { left: 22%; transform: rotate(-32deg); }
+.dm-sapan-icon::after { right: 22%; transform: rotate(32deg); }
 .dm-sapan-icon i::before {
-  left: 12px;
-  top: 16px;
-  width: 8px;
-  height: 20px;
+  left: 38%;
+  top: 47%;
+  width: 25%;
+  height: 48%;
   border-radius: 6px;
-  background: linear-gradient(90deg, #ffdd78, #f57016);
+  background: repeating-linear-gradient(0deg, #e86b22 0 4px, #ffb93d 5px 7px);
+  box-shadow: inset 2px 0 2px #fff4b398;
 }
 .dm-sapan-icon i::after {
-  left: 7px;
-  top: 7px;
-  width: 18px;
-  height: 2px;
-  background: #ffefab;
+  left: 17%;
+  top: 13%;
+  width: 64%;
+  height: 8%;
+  border-radius: 50%;
+  background: #fff2c0;
+  box-shadow: 0 1px 2px #d85224;
 }
-#dmDuelHome.dm-duel-page .dm-duel-sapan::after { pointer-events: none; }
 @media (prefers-reduced-motion: no-preference) {
+  #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-sapan::before {
+    z-index: 2;
+    inset: 12% 9%;
+    background: linear-gradient(112deg, transparent 38%, #ffd9ed70 48%, #fff9 50%, transparent 58%);
+    background-size: 240% 100%;
+    animation: dm-duel-art-sweep 3.1s ease-in-out infinite;
+  }
   #dmDuelHome.dm-duel-page .dm-duel-live-actions .dm-duel-sapan::after {
-    background: linear-gradient(108deg, transparent 42%, #fff8 50%, transparent 58%);
-    background-size: 230% 100%;
-    animation: dm-duel-art-sweep 4.8s ease-in-out infinite;
+    z-index: 3;
+    left: 17%;
+    top: 9%;
+    filter: drop-shadow(0 0 4px #fff0cd);
+    animation: dm-duel-art-twinkle 1.85s ease-in-out infinite;
+  }
+  #dmDuelHome.dm-duel-page .dm-duel-sapan .dm-sapan-pill::after {
+    content: '';
+    position: absolute;
+    inset: auto 13% 0 auto;
+    width: 14px;
+    aspect-ratio: 1;
+    background: #fff6d5;
+    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+    pointer-events: none;
+    animation: dm-duel-art-twinkle 1.85s ease-in-out -.9s infinite;
   }
 }
 .dm-sapan-sheet {

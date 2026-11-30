@@ -208,10 +208,12 @@ window.dmDuelHomeAc=function(){
      <button type="button" class="dm-duel-quick dm-duel-race dm-duel-quick-art" data-duel="race">
       <img src="friends-assets/duel-action-race.webp" width="852" height="255" alt="Canlı Yarış · Rakip bul">
      </button>
-     <button type="button" class="dm-duel-quick dm-duel-sapan" data-duel="sapan">
-      <span class="dm-sapan-icon" aria-hidden="true"><i></i></span>
-      <span class="dm-sapan-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
-      <span class="dm-sapan-arrow" aria-hidden="true">→</span>
+     <button type="button" class="dm-duel-quick dm-duel-quick-art dm-duel-sapan" data-duel="sapan">
+      <span class="dm-sapan-pill">
+       <span class="dm-sapan-emblem" aria-hidden="true"><span class="dm-sapan-icon"><i></i></span></span>
+       <span class="dm-sapan-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
+       <span class="dm-sapan-arrow" aria-hidden="true"></span>
+      </span>
      </button>
     </div>
    </div>
