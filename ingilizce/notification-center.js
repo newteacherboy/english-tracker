@@ -139,52 +139,88 @@ function detail(n,onAction=null){
  const title=String(n.title||'Diji-Medu bildirimi'),description=String(n.metin||'Bildirimini görüntüledin.');
  const host=el('div','dm-center-detail-layer'),box=el('section','dm-center-detail');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
  box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(n.tarih)));
- if(onAction)box.append(button(n.tur==='canliDuelloSonuc'?'Sonucu aç':'İlgili ekranı aç',()=>{host.remove();onAction();}));
+ if(onAction){
+  const status=el('p','dm-center-date');status.setAttribute('role','status');status.hidden=true;
+  const go=button(n.tur==='canliDuelloSonuc'?'Sonucu aç':'İlgili ekranı aç',async()=>{
+   go.disabled=true;status.hidden=true;
+   try{if(await onAction()){host.remove();return;}}catch{}
+   if(!host.isConnected)return;
+   status.textContent='İlgili ekran şu anda açılamadı. Tekrar deneyebilirsin.';
+   status.hidden=false;go.disabled=false;go.focus();
+  });
+  box.append(go,status);
+ }
  box.append(button('Kapat',()=>host.remove()));host.append(box);host.onclick=e=>{if(e.target===host)host.remove();};document.body.append(host);box.querySelector('button').focus();return host;
 }
-function campaign(){const fn=window.dmZirve?.openStudentHub;if(typeof fn==='function'){fn();return true;}return false;}
-function navigateTab(tab){
- if(tab==='campaign'||tab==='zirve')return campaign();
- const ids={parkur:'tab-dunya',oyunlar:'tab-aktiviteler',derscalis:'tab-derscalis',magaza:'tab-magaza',arkadaslar:'tab-meduakis',profil:'tab-profile-menu'};
- const dest=ids[tab],button=dest&&document.querySelector('#bottomNavMobile [data-ekran="'+dest+'"]');
- if(button){button.click();return true;}
- const f={parkur:window.dunyaAc,oyunlar:window.aktivitelerTamEkranAc,derscalis:window.dersCalisTamEkranAc,magaza:window.magazaAc,arkadaslar:window.meduAkisAc,profil:window.dmProfileMenuAc}[tab];
- if(typeof f!=='function')return false;f();return true;
+async function call(host,method,...args){
+ if(typeof host?.[method]!=='function')return false;
+ return (await host[method](...args))!==false;
 }
-function friends(tab){window.dmFriends?.open?.();if(tab)window.dmFriends?.detail?.(tab);}
+const tabIds={parkur:'tab-dunya',oyunlar:'tab-aktiviteler',derscalis:'tab-derscalis',magaza:'tab-magaza',arkadaslar:'tab-meduakis',takim:'tab-meduakis',profil:'tab-profile-menu',duello:'tab-duel-home',siralama:'tab-rankings',gorev:'tab-sanaozel'};
+async function navigateTab(tab){
+ if(tab==='campaign'||tab==='zirve')return call(window.dmZirve,'openStudentHub');
+ const id=Object.hasOwn(tabIds,tab)?tabIds[tab]:tab;
+ if(!Object.values(tabIds).includes(id))return false;
+ if(id==='tab-meduakis'&&await call(window.dmFriends,'showArena','team'))return true;
+ if(id==='tab-rankings'&&await call(window.dmFriends,'showArena','ranking'))return true;
+ const control=document.querySelector('#bottomNavMobile [data-ekran="'+id+'"]');
+ if(control&&!control.disabled){control.click();return true;}
+ return call(window,{'tab-dunya':'dunyaAc','tab-aktiviteler':'aktivitelerTamEkranAc','tab-derscalis':'dersCalisTamEkranAc','tab-magaza':'magazaAc','tab-meduakis':'meduAkisAc','tab-profile-menu':'dmProfileMenuAc','tab-duel-home':'dmDuelHomeAc','tab-sanaozel':'sanaOzelTamEkranAc'}[id]);
+}
+const requestKind=item=>{
+ const title=String(item.title||'').toLocaleLowerCase('tr');
+ if(title.includes('katılma isteği'))return 'join';
+ if(title.includes('takım daveti'))return 'invite';
+ if(item.routeTab==='team-requests'||title.includes('kaptanlık teklifi'))return 'transfer';
+ return null;
+};
+const isCampaign=item=>/öğretmenimle zirveye|24 kasım|premium pro hediyeni|ücretsiz yarışma/i.test((item.title||'')+' '+(item.metin||''));
+function hasDestination(item){
+ return !!item.routeTab||!!requestKind(item)||styles[item.tur]&&!['mesaj','ogretmen','duyuru'].includes(item.tur)
+  ||['tebrik','duelloOyun'].includes(item.tur)||item.tur==='duyuru'&&isCampaign(item);
+}
 async function choose(n){
- const at=serial,item={...n},opened=layer,fromHistory=history;
+ const at=serial,item={...n},opened=layer;
  if(!item.okundu)await mark('read',item.sat);
  if(at!==serial||layer!==opened)return;
  close();
- const action=fromHistory
-  ?(item.tur==='canliDuelloSonuc'&&item.duelId&&window.dmLiveDuel?.openResult?()=>navigate(item):null)
-  :()=>navigate(item);
+ const action=hasDestination(item)?()=>navigate(item):null;
  return detail({...item,title:headline(item)},action);
 }
-function navigate(item){
- if(item.routeTab==='team-requests'||(item.tur==='gorev'&&/Takıma katılma isteği|Takım daveti|Kaptanlık teklifi/i.test(item.title||''))){
-  const kind=/katılma isteği/i.test(item.title||'')?'join':/takım daveti/i.test(item.title||'')?'invite':'transfer';
-  return window.dmTeam?.navigateRequests?.(kind);
+async function navigate(item){
+ const kind=requestKind(item);
+ if(kind){
+  if(await call(window.dmTeam,'navigateRequests',kind))return true;
+  return navigateTab('takim');
  }
+ if(item.routeTab&&await navigateTab(item.routeTab))return true;
  switch(item.tur){
- case 'canliDuelloDavet':return typeof window.dmLiveDuel?.openInvite==='function'?window.dmLiveDuel.openInvite(item.duelId,item.opponent):window.dmLeagueUI?.openDuelChooser?.();
- case 'sureSandik':{let chest=Number(item.chestIndex);if(window.dmActiveTime?.unclaimed?.().includes(chest))return window.dmActiveTime.openChest(chest);return window.DijiDailyGift?.open?.();}
- case 'canliDuelloSonuc':if(item.duelId&&window.dmLiveDuel?.openResult)return window.dmLiveDuel.openResult(item.duelId);return window.dmLeagueUI?.openDuelChooser?.();
- case 'sanalDuelloSonuc':if(item.virtualBot&&typeof window.dmLeagueUI?.openVirtualById==='function')return window.dmLeagueUI.openVirtualById(item.virtualBot);return window.dmLeagueUI?.openDuelChooser?.();
- case 'duello':case 'duelloSonuc':case 'duelloYanit':return window.dmLeagueUI?.openDuelChooser?.();
- case 'oyunDavet':return item.matchId?window.dmMatchAc?.(item.matchId):window.dmArenaAc?.();
- case 'mesaj':return detail(item);
- case 'takip':case 'tebrik':case 'hediye':case 'enerji':return item.gonderen?window.maProfilAc?.(item.gonderen):window.dmIlerlememAc?.();
- case 'tuy':return window.DijiDailyGift?.open?.();
- case 'rozet':return typeof window.dmBasarilarimAc==='function'?window.dmBasarilarimAc():window.dmProfileMenuAc?.();
- case 'odul':return window.dmIlerlememAc?.();
- case 'lig':return window.dmLeagueUI?.openWeekly?.()||friends('lig');
- case 'duyuru':if((item.routeTab==='campaign'||/öğretmenimle zirveye|24 kasım|premium pro hediyeni|ücretsiz yarışma/i.test((item.title||'')+' '+(item.metin||'')))&&campaign())return;if(item.routeTab&&navigateTab(item.routeTab))return;return detail(item);
- case 'ogretmen':return detail(item);
- case 'gorev':return typeof window.sanaOzelTamEkranAc==='function'?window.sanaOzelTamEkranAc():detail(item);
- case 'uyelik':return window.magazaAc?.();
- default:return friends('akis');
+ case 'canliDuelloDavet':
+ case 'canliDuelloSonuc':
+  if(item.duelId&&await call(window.dmLiveDuel,item.tur==='canliDuelloDavet'?'openInvite':'openResult',item.duelId))return true;
+  return navigateTab('duello');
+ case 'sanalDuelloSonuc':
+  if(item.virtualBot&&await call(window.dmLeagueUI,'openVirtualById',item.virtualBot))return true;
+  return navigateTab('duello');
+ case 'duello':case 'duelloSonuc':case 'duelloYanit':case 'duelloOyun':
+  return navigateTab('duello');
+ case 'oyunDavet':
+  if(item.matchId&&await call(window,'dmMatchAc',item.matchId))return true;
+  return await call(window,'dmArenaAc')||navigateTab('oyunlar');
+ case 'sureSandik':
+  if(window.dmActiveTime?.unclaimed?.().includes(Number(item.chestIndex))&&await call(window.dmActiveTime,'openChest',Number(item.chestIndex)))return true;
+  return await call(window.dmProgression,'chests')||navigateTab('parkur');
+ case 'takip':case 'tebrik':case 'hediye':case 'enerji':
+  if(item.gonderen&&await call(window,'maProfilAc',item.gonderen))return true;
+  return navigateTab('profil');
+ case 'tuy':return await call(window.DijiDailyGift,'open')||navigateTab('parkur');
+ case 'rozet':return await call(window,'dmBasarilarimAc')||navigateTab('profil');
+ case 'odul':return await call(window,'dmIlerlememAc')||navigateTab('profil');
+ case 'lig':return navigateTab('siralama');
+ case 'duyuru':return isCampaign(item)&&navigateTab('campaign');
+ case 'gorev':return navigateTab('gorev');
+ case 'uyelik':return navigateTab('magaza');
+ default:return false;
  }}
 function open(anchor=bell,duelHistory=false){
  reset();if(!owner)return;

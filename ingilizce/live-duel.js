@@ -919,33 +919,44 @@ setInterval(() => { if (lobbyOwner && lobbyOwner !== token()) { dropLobby(); rig
 setTimeout(boot, 4000);
 
 async function openResult(id) {
-  if (inDuel) return;
+  if (busyScreen()) return false;
+  const owner = token();
   const pending = pendingResults.get(id);
-  if (pending?.owner === token()) {
-    pending.nextCheck = 0;
-    return checkPendingResults();
-  }
   try {
-    const r = await rpc('dm_duel_result', {p_duel: id});
-    if (busyScreen()) return;
-    if (!r.ok || r.status !== 'finished') return toast(r.message || 'Sonuç henüz hazır değil.');
-    result(r, r.opponent || 'Rakibin', r);
-  } catch (e) { toast(e.message); }
+    const r = pending?.owner === owner && pending.result
+      ? pending.result
+      : await rpc('dm_duel_result', {p_duel: id}, owner);
+    if (token() !== owner || busyScreen()) return false;
+    if (!r.ok || r.status !== 'finished') {
+      toast(r.message || 'Sonuç henüz hazır değil.');
+      return false;
+    }
+    if (pending?.owner === owner) {
+      pendingResults.delete(id);
+      if (!pending.result) applyResultState(r, who());
+    }
+    hideBanner();
+    result(pending?.duel || r, pending?.opponent || r.opponent || 'Rakibin', r);
+    return true;
+  } catch (e) { toast(e.message); return false; }
 }
 async function openInvite(id) {
-  if (inDuel) return;
+  if (inDuel) return false;
+  const owner = token();
   try {
     const r = await rpc('dm_duel_inbox');
+    if (token() !== owner || inDuel) return false;
     if (r?.ok && r.offer?.id === id && r.offer.leftMs > 500) {
       seenOffers.delete(id);
       hideBanner();
       showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs},false);
-      return;
+      return !!banner;
     }
     if (r?.raceOffer?.id === id) hideBanner();
-    if (await window.dmWordRace?.openInvite?.(id)) return;
+    if (await window.dmWordRace?.openInvite?.(id)) return true;
     toast('Bu davetin süresi dolmuş. İstersen yeniden davet gönderebilirsin.');
   } catch (e) { toast(e.message); }
+  return false;
 }
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
 Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,send:lobbySend,busy:() => !!layer || inDuel}});
