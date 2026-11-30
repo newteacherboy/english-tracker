@@ -12,6 +12,23 @@ const screens=[['tab-dunya','<header class="rt-top"><h1>İngilizce Yolum</h1><di
 await page.setContent('<meta charset="utf-8"><style>'+styles+'</style>'+files.map(f=>'<link rel="stylesheet" href="/'+f+'">').join('')+'<style>body{margin:0!important;padding:0!important;display:block!important}#panel-alani{display:block!important;width:100%!important}#panel-alani>.fixture{position:relative!important;inset:auto!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:12px!important;min-height:0!important}.fixture[hidden]{display:none!important}</style><div id="panel-alani">'+screens.map(([id,content],i)=>'<section class="fixture dc-fullscreen-overlay'+(!i?' active':'')+(id==='tab-meduakis'?' fr-home-view':'')+'" id="'+id+'" '+(i?'hidden':'')+'>'+content+'</section>').join('')+'</div>');
 await page.evaluate(()=>{window.aktifOgrenciAdi='Fixture';window.yo={altin:422,totalXp:5106};window.genelEnerjiKalan=31;window.dmProgression={level:()=>5};window.dmActiveTime={summary:()=>({stars:45,seconds:27240}),panel:()=>window.opened='time'};window.dijiEnerjiPaneliAc=()=>window.opened='energy';window.magazaAc=()=>window.opened='gold';window.dmIlerlememAc=()=>window.opened='xp';});
 await page.addScriptTag({url:'/papi-wallet.js'});
+await page.evaluate(()=>{
+ window.dmRewardFx={fly:()=>Promise.resolve()};
+ const overlay=document.createElement('div');
+ overlay.id='walletRewardFixture';
+ overlay.style.cssText='position:fixed;inset:0;z-index:2147483647';
+ document.body.append(overlay);
+ Object.assign(yo,{altin:472,totalXp:5406});
+ window.genelEnerjiKalan=33;
+ DijiMeduPapiWallet.refresh();
+});
+assert.deepEqual(await page.locator('[data-pw-value]').allTextContents(),['33','472','5.406'],'reward counters update even with a result panel over the wallet');
+await page.evaluate(()=>{
+ document.getElementById('walletRewardFixture').remove();
+ Object.assign(yo,{altin:422,totalXp:5106});
+ window.genelEnerjiKalan=31;
+ DijiMeduPapiWallet.refresh();
+});
 for(const width of [320,390,768,1280])for(const theme of ['day','night']){
 await page.setViewportSize({width,height:844});await page.evaluate(theme=>document.documentElement.dataset.dmTheme=theme,theme);
 for(const [id] of screens){

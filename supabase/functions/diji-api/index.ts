@@ -1568,7 +1568,10 @@ async function handle(req: Request, proxy: any = null) {
   if(progressionResult&&op==='seviyeOyunOdulu'&&(Number.isInteger(body?.__answersAck)||body?.nextStart)){
    try{
     const d=await progressionResult.clone().json(),extra:any={};
-    if(Number.isInteger(body.__answersAck))extra.answersAck=body.__answersAck;
+    if(Number.isInteger(body.__answersAck)){
+     extra.answersAck=body.__answersAck;
+     if(Number.isFinite(body.__answerEnergy?.energy))extra.answerEnergy=body.__answerEnergy;
+    }
     const n=body.nextStart;
     if(d?.ok&&progressionResult.status===200&&n&&typeof n==='object'&&String(body.game)==='ba'&&n.game==='ba'&&n.schoolVersion===9&&n.runId!==body.runId){
      try{const started=await verifiedGames.handle('verifiedGameStart',{runId:n.runId,game:'ba',classNo:n.classNo,units:n.units,stopNo:n.stopNo,schoolVersion:9},a,'POST');const sd=await started?.json();if(started?.status===200&&sd?.ok)extra.nextStart={...sd,runId:n.runId,stopNo:Number(n.stopNo)};}catch{}

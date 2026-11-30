@@ -6000,10 +6000,14 @@ setTimeout(() => {
         }
 
         function headerEnerjiYukle() {
-            if (!aktifOgrenciAdi) return;
-            fetch(`${apiURL}?islem=enerjiDurumuGetir&ogrenci=${encodeURIComponent(aktifOgrenciAdi)}`)
-            .then(res => res.json())
-            .then(d => { headerEnerjiGoster(d.enerjiKalan, d.enerjiMax); window._kpEnerjiCache = d; })
+            const owner = aktifOgrenciAdi;
+            if (!owner) return;
+            fetch(`${apiURL}?islem=enerjiDurumuGetir&ogrenci=${encodeURIComponent(owner)}`)
+            .then(res => res.ok ? res.json() : null)
+            .then(d => {
+                if (owner !== aktifOgrenciAdi || !headerEnerjiGoster(d?.enerjiKalan, d?.enerjiMax)) return;
+                window._kpEnerjiCache = d;
+            })
             .catch(() => {});
         }
         function genelEnerjiDegisimGoster(fark) {
@@ -6018,6 +6022,7 @@ setTimeout(() => {
             setTimeout(() => el.remove(), 1000);
         }
         function headerEnerjiGoster(kalan, max) {
+            if (kalan == null || kalan === '' || !Number.isFinite(Number(kalan))) return false;
             // Plan kapasitesi sunucudan gelir: Free 25, Pro 40, Premium Pro 60 (sınırsız).
             max = [25,40,60].includes(Number(max)) ? Number(max) : 25; kalan = Math.max(0, Number(kalan) || 0);
             let pct = max > 0 ? Math.min(100, Math.round((kalan / max) * 100)) : 0;
@@ -6038,6 +6043,7 @@ setTimeout(() => {
             window.genelEnerjiMax = max;
             const priorEnergy=window.dmLastEnergyValue??onceki;window.dmLastEnergyValue=kalan;
             if(priorEnergy>0&&kalan===0&&!window.dmTeacherPortalMode&&(typeof aktifOgrenciAdi==='undefined'||String(aktifOgrenciAdi).toLowerCase()!=='teacher')&&!(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)&&!window.dmOdevEnerjiMuaf?.())window.DijiMeduPapiFeedback?.energy();
+            return true;
         }
         function ozellikGorunurlukAyarla(elementId, aciksaGoster) {
             let el = document.getElementById(elementId);

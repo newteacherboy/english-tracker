@@ -71,6 +71,10 @@ export function verifiedGamesAPI(db,json){
  return {required,async handle(op,body,a,method){
   /* [Kota 29 Eki 2026] Cevaplar ödül isteğiyle birlikte gelebilir: önce cevaplar kaydedilir, sonra ödül işlenir
      (ayrı cevap paketi isteği gerekmez). Cevaplardan biri reddedilirse ödül işlenmez, hata döner. */
+  if(op==='seviyeOyunOdulu'){
+   delete body.__answersAck;
+   delete body.__answerEnergy;
+  }
   if(op==='seviyeOyunOdulu'&&Array.isArray(body?.verifiedAnswers)&&body.verifiedAnswers.length){
    if(method!=='POST')return fail('POST gerekli.',405);
    if(a?.role!=='student'||!a.student_id)return fail('Öğrenci oturumu gerekli.',401);
@@ -79,7 +83,10 @@ export function verifiedGamesAPI(db,json){
    if(r.error)return fail('Cevap doğrulanamadı.',503);if(!r.data||Date.parse(r.data.expires_at)<Date.now())return fail('Oyun oturumu sona erdi. Yeniden başlat.');
    const out=await applyAnswers(a,run,r.data,body.verifiedAnswers);
    if(!out.ok){const {status,...rest}=out;return json({...rest,answersInClaim:true},status);}
-   body.__answersAck=out.processed;delete body.verifiedAnswers;return null;
+   body.__answersAck=out.processed;
+   if(r.data.game==='ba')body.__answerEnergy=out.results.at(-1)?.energy;
+   delete body.verifiedAnswers;
+   return null;
   }
   if(!['verifiedGameStart','verifiedGameAnswer','verifiedGameAnswers','verifiedGameStatus'].includes(op))return null;
   if(method!=='POST')return fail('POST gerekli.',405);

@@ -29,7 +29,7 @@ test('frontend flushes exact answer evidence before claims and retains event IDs
  const calls=[],storage=new Map();let fail=true;
  const ctx={console,Response,structuredClone,crypto,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},aktifOgrenciAdi:'learner',apiURL:'/api',masterKelimeHavuzu:words.map(w=>({ingilizce:w.en,turkce:w.tr,sinif:2,unite:1})),
  fetch:async(url,opt)=>{const b=JSON.parse(opt.body);calls.push(b);if(b.islem==='verifiedGameStart')return Response.json({ok:true,slots:words.map((w,slot)=>({en:w.en,slot}))});
- if(b.islem==='verifiedGameAnswers'){if(fail){fail=false;return Response.json({ok:false,mesaj:'retry'},{status:503});}return Response.json({ok:true,results:b.answers.map(()=>({correct:true})),processed:b.answers.length});}return Response.json({ok:true});},
+ if(b.islem==='verifiedGameAnswers'){if(fail){fail=false;return Response.json({ok:false,mesaj:'retry'},{status:423});}return Response.json({ok:true,results:b.answers.map(()=>({correct:true})),processed:b.answers.length});}return Response.json({ok:true});},
  OC:{kelimeSec:(game,pool)=>pool,basla(game){this.aktif={oyun:game,runId:'verified-run-123456',rewardScope:{classNo:2,units:[1]}}},aktif:null}};
  ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync('ingilizce/verified-games.js','utf8'),ctx);
  ctx.OC.kelimeSec('ky',ctx.masterKelimeHavuzu);ctx.OC.basla('ky');ctx.dmVerifiedGames.record(words[0].en,words[0].tr);
@@ -127,7 +127,7 @@ test('answers ride inside the reward claim when the server supports it (no separ
  const calls=[],storage=new Map();let failClaim=true;
  const ctx={console,Response,structuredClone,crypto,localStorage:{getItem:k=>storage.get(k)||null,setItem:(k,v)=>storage.set(k,v),removeItem:k=>storage.delete(k)},aktifOgrenciAdi:'learner',apiURL:'/api',masterKelimeHavuzu:words.map(w=>({ingilizce:w.en,turkce:w.tr,sinif:2,unite:1})),
  fetch:async(url,opt)=>{const b=JSON.parse(opt.body);calls.push(b);if(b.islem==='verifiedGameStart')return Response.json({ok:true,answersInClaim:true,slots:words.map((w,slot)=>({en:w.en,slot}))});
- if(b.islem==='seviyeOyunOdulu'){if(failClaim){failClaim=false;throw TypeError('network');}return Response.json({ok:true,xp:10,answersAck:b.verifiedAnswers?.length||0});}return Response.json({ok:true});},
+ if(b.islem==='seviyeOyunOdulu'){if(failClaim){failClaim=false;throw TypeError('network');}return Response.json({ok:true,xp:10,answersAck:b.verifiedAnswers?.length||0,answerEnergy:{energy:7,max:40}});}return Response.json({ok:true});},
  OC:{kelimeSec:(game,pool)=>pool,basla(game){this.aktif={oyun:game,runId:'claim-run-1234567',rewardScope:{classNo:2,units:[1]}}},aktif:null}};
  ctx.window=ctx;vm.createContext(ctx);vm.runInContext(fs.readFileSync('ingilizce/verified-games.js','utf8'),ctx);
  ctx.OC.kelimeSec('ky',ctx.masterKelimeHavuzu);ctx.OC.basla('ky');
@@ -137,6 +137,7 @@ test('answers ride inside the reward claim when the server supports it (no separ
  assert.equal(first.status,503,'ağ hatasında ödül silinmez, sonra denenir');assert.equal(ctx.dmVerifiedGames.pendingCount('claim-run-1234567'),3);
  const r=await ctx.fetch('/api',{method:'POST',body:JSON.stringify({islem:'seviyeOyunOdulu',runId:'claim-run-1234567'})});
  assert.equal((await r.json()).xp,10);
+ assert.equal(ctx.genelEnerjiKalan,7,'an acknowledged batch updates energy from the server');
  const claims=calls.filter(x=>x.islem==='seviyeOyunOdulu');
  assert.equal(calls.some(x=>/^verifiedGameAnswers?$/.test(x.islem)),false,'ayrı cevap isteği yok');
  assert.equal(claims[1].verifiedAnswers.length,3);assert.equal(claims[0].verifiedAnswers[0].eventId,claims[1].verifiedAnswers[0].eventId,'aynı olay kimlikleri');
@@ -157,18 +158,20 @@ test('a rejected answer inside the claim keeps the rest queued and the reward is
  assert.equal(ctx.dmVerifiedGames.pendingCount('claim-run-7654321'),2);
 });
 test('server records answers sent with the reward claim, then lets the claim continue',async()=>{
- const c=await load(),deck=c.compile('ky',words),calls=[];let failAt=-1;
- const db={rpc:async(name,args)=>{calls.push(args);if(calls.length-1===failAt)return {error:{message:'Enerji yetersiz'}};return {data:{correct:args.is_correct}};},
-  from(){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:{game:'ky',deck,expires_at:new Date(Date.now()+3600e3).toISOString()}})}}};
+ const c=await load(),deck=c.compile('ba',words),calls=[];let failAt=-1;
+ const db={rpc:async(name,args)=>{calls.push(args);if(calls.length-1===failAt)return {error:{message:'Enerji yetersiz'}};return {data:{correct:args.is_correct,energy:{energy:8-args.slot_no,max:25}}};},
+  from(){return {select(){return this},eq(){return this},maybeSingle:async()=>({data:{game:'ba',deck,expires_at:new Date(Date.now()+3600e3).toISOString()}})}}};
  const api=c.verifiedGamesAPI(db,(data,status=200)=>({data,status})),a={role:'student',student_id:'sid'};
- const verifiedAnswers=[0,1].map(slot=>({slot,eventId:'evt-'+slot+'-123456789012',answer:'x'}));
+ const verifiedAnswers=[0,1].map(slot=>({slot,eventId:'evt-'+slot+'-123456789012',answer:slot===0?true:'x'}));
  let body={runId:'claim-run-1234567',verifiedAnswers};
  assert.equal(await api.handle('seviyeOyunOdulu',body,a,'POST'),null,'ödül işlenmeye devam eder');
- assert.equal(body.__answersAck,2);assert.equal(body.verifiedAnswers,undefined);assert.equal(calls.length,2);
+ assert.equal(body.__answersAck,2);assert.deepEqual(body.__answerEnergy,{energy:7,max:25});assert.equal(body.verifiedAnswers,undefined);assert.equal(calls.length,2);
  calls.length=0;failAt=1;body={runId:'claim-run-1234567',verifiedAnswers};
  const r=await api.handle('seviyeOyunOdulu',body,a,'POST');
  assert.equal(r.status,409);assert.equal(r.data.answersInClaim,true);assert.equal(r.data.energyEmpty,true);assert.equal(r.data.processed,1);
- assert.equal(await api.handle('seviyeOyunOdulu',{runId:'claim-run-1234567'},a,'POST'),null,'cevapsız ödül isteğine dokunmaz');
+ const forged={runId:'claim-run-1234567',__answersAck:99,__answerEnergy:{energy:999}};
+ assert.equal(await api.handle('seviyeOyunOdulu',forged,a,'POST'),null);
+ assert.equal(forged.__answersAck,undefined);assert.equal(forged.__answerEnergy,undefined);
 });
 test('the next stop prepared with the reward starts without a separate start request',async()=>{
  const calls=[],storage=new Map();

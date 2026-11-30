@@ -45,12 +45,16 @@ async function start(game,runId,scope,words){
 /* [Kota 28 Eki 2026] Cevaplar tek tek değil, oyun/durak bitince tek pakette gönderilir (ödül/skor isteğinden hemen önce);
    ayrıca enerji bitince ve sayfa gizlenince. Sunucu her cevabı yine kendi cevap anahtarıyla puanlar. */
 const BATCH=Infinity,MAX_PACK=48;let batchUnsupported=false;   // cevaplar oyun/durak bitince tek pakette (enerji bitince, sayfa gizlenince ve çok uzun oyunlarda 48'lik paketler hâlinde)
-function applyEnergy(s){const e=s.last?.energy;if(e&&typeof e.energy==='number'){window.genelEnerjiKalan=e.energy;window.headerEnerjiGoster?.(e.energy,e.max||30);}}
+function applyEnergy(owner,e){
+ if(owner!==who()||!Number.isFinite(e?.energy))return;
+ window.genelEnerjiKalan=e.energy;
+ window.headerEnerjiGoster?.(e.energy,e.max||window.genelEnerjiMax||25);
+}
 async function sendOne(s){
  const event=s.events[s.acked];let slot=event.slot;
  if(slot===undefined)slot=s.slots.findIndex(x=>key(x.en)===key(event.target));
  if(slot<0)throw Object.assign(Error('Cevap bu oyun oturumuna ait değil.'),{status:409});
- s.last=await api('verifiedGameAnswer',{runId:s.runId,slot,eventId:event.eventId,answer:event.answer},s.owner);s.acked++;persist(s);applyEnergy(s);
+ s.last=await api('verifiedGameAnswer',{runId:s.runId,slot,eventId:event.eventId,answer:event.answer},s.owner);s.acked++;persist(s);applyEnergy(s.owner,s.last?.energy);
 }
 async function send(s){
  while(s.acked<s.events.length){
@@ -62,9 +66,9 @@ async function send(s){
   let d=null;try{d=await r.json();}catch{}
   if(!d||!Array.isArray(d.results)){if(r.ok||((r.status===400||r.status===404)&&d)){batchUnsupported=true;continue;}throw Object.assign(Error(d?.mesaj||'Cevap kaydedilemedi. Bağlantını kontrol et.'),{status:r.status});}
   for(const result of d.results){s.last=result;s.acked++;}
-  persist(s);applyEnergy(s);
+  persist(s);applyEnergy(s.owner,s.last?.energy);
   if(!r.ok||d.ok===false){
-   if(d.energyEmpty){window.genelEnerjiKalan=0;window.headerEnerjiGoster?.(0,25);}
+   if(d.energyEmpty)applyEnergy(s.owner,{energy:0});
    throw Object.assign(Error(d.mesaj||'Cevap kaydedilemedi.'),{status:r.status,energyEmpty:!!d.energyEmpty,enerjiKalan:d.energyEmpty?0:window.genelEnerjiKalan,enerjiMax:25});
   }
  }
@@ -107,10 +111,15 @@ async function claimWithAnswers(s,b,opt,self,args){
  if(who()!==s.owner)throw Object.assign(Error('Hesap değişti. Oyunu yeniden başlat.'),{status:409});
  const r=await originalFetch.call(self,args[0],{...opt,body:JSON.stringify({...b,verifiedAnswers:answers})});
  let d=null;try{d=await r.clone().json();}catch{}
- if(d&&Number.isInteger(d.answersAck)){s.acked+=Math.min(d.answersAck,answers.length);persist(s);return r;}
+ if(d&&Number.isInteger(d.answersAck)){
+  s.acked+=Math.min(d.answersAck,answers.length);
+  if(d.answerEnergy){s.last={...s.last,energy:d.answerEnergy};applyEnergy(s.owner,d.answerEnergy);}
+  persist(s);
+  return r;
+ }
  if(d?.answersInClaim){
   s.acked+=Math.min(Number(d.processed)||0,answers.length);persist(s);
-  if(d.energyEmpty){window.genelEnerjiKalan=0;window.headerEnerjiGoster?.(0,25);}
+  if(d.energyEmpty)applyEnergy(s.owner,{energy:0});
   throw Object.assign(Error(d.mesaj||'Cevap kaydedilemedi.'),{status:r.status,energyEmpty:!!d.energyEmpty});
  }
  return r;
@@ -119,7 +128,7 @@ window.fetch=async function(url,opt){
  if(typeof opt?.body==='string')try{const b=JSON.parse(opt.body);if(b.islem==='seviyeOyunOdulu'||/LiderlikKaydet$/.test(b.islem||'')){if(!practice()&&b.runId){
    const s=runs.get(b.runId),left=s?s.events.length-s.acked:0;
    if(b.islem==='seviyeOyunOdulu'&&s&&s.inClaim&&!s.sending&&!batchUnsupported&&left>0&&left<=MAX_PACK)return await claimWithAnswers(s,b,opt,this,arguments);
-   await flush(b.runId);}}}catch(e){/* Ağ/sunucu hatası veya enerji eksiği: ödül kaybolmasın, sonra tekrar denensin (503). */const kesin=!e.energyEmpty&&e.status>=400&&e.status<500&&e.status!==401&&e.status!==429;return new Response(JSON.stringify({ok:false,status:'error',mesaj:e.message}),{status:kesin?409:503,headers:{'Content-Type':'application/json'}});}
+   await flush(b.runId);}}}catch(e){/* Ağ/sunucu hatası veya enerji eksiği: ödül kaybolmasın, sonra tekrar denensin (503). */const kesin=!e.energyEmpty&&[400,403,404,409,410,422].includes(e.status);return new Response(JSON.stringify({ok:false,status:'error',mesaj:e.message}),{status:kesin?409:503,headers:{'Content-Type':'application/json'}});}
  return originalFetch.apply(this,arguments);
 };
 window.dmVerifiedGames={deck,start,record,flush,pendingCount,prefetch,nextRun};
