@@ -87,3 +87,34 @@ test('new-version banner survives its old timeout and Escape until refresh',asyn
  el.querySelector('.dm-notice-actions button').click();assert.equal(refresh,1);
  }finally{f.close();}
 });
+
+test('Sapan launch appears once after gameplay and Oyna opens the game',async()=>{
+ const f=fixture();
+ try{
+  const {w}=f;
+  let opens=0;
+  w.aktifOgrenciAdi='Mert';
+  w.papiSapanFirtinasiAc=()=>{opens++;};
+  w.dmSapanFirtinasi={isLaunchOpen:()=>true,launchLabel:()=> 'Erken Erişim'};
+  const notice=()=>w.document.getElementById('dmSapanLaunchNotice');
+  await f.step();
+  assert.equal(notice(),null);
+  w.dmSapanFirtinasi.launchLabel=()=>'';
+  f.setActivity(true);
+  await f.step();
+  assert(!w.dmNoticeSurface.isVisible(notice()));
+  assert.equal(w.localStorage.getItem('dm_sapan_launch_seen_v1:mert'),null);
+  f.setActivity(false);
+  await f.step();
+  assert(w.dmNoticeSurface.isVisible(notice()));
+  assert.equal(notice().querySelector('h2').textContent,'Papi Sapan Fırtınası yayında!');
+  notice().querySelector('[data-notice-primary]').click();
+  assert.equal(opens,1);
+  await f.step(1000);
+  assert.equal(notice(),null);
+  w.localStorage.setItem('ing_token','new-token-for-mert');
+  await f.step();
+  await f.step();
+  assert.equal(notice(),null);
+ }finally{f.close();}
+});

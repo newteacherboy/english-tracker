@@ -56,7 +56,7 @@
  const classroomOrder=['papiCardsActivity','meteorActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo'];
  const teacherCategories=[['all','Oyunlar'],['free','Sınıf Oyunları'],['konu','Konu Oyunları']];
  const categories={solo:'Tek Kişilik',free:'Sınıfta Oyna',konu:'Konu Oyunları',break:'Mola Vakti',premium:'Premium Oyunlar'};
- const premiumOrder=['papiDortnalaPremium','papiSapanFirtinasiPremium','papiDalgaSorfuPremium','kelimeGoluSolo','papizzleActivity','premiumWordMatchActivity','premiumCloudFlightActivity','rallyActivity'];
+ const premiumOrder=['papiSapanFirtinasiPremium','papiDortnalaPremium','papiDalgaSorfuPremium','kelimeGoluSolo','papizzleActivity','premiumWordMatchActivity','premiumCloudFlightActivity','rallyActivity'];
  // Student shelf: latest additions first; one canonical card per game.
  const unifiedOrder=['papiDortnalaPremium','papiSapanFirtinasiPremium','papiDalgaSorfuPremium','kelimeGoluSolo','papizzleActivity','premiumWordMatchActivity'];
  const unifiedRank=card=>{const i=unifiedOrder.indexOf(card.dataset.ggId);return i<0?unifiedOrder.length:i;};
@@ -405,10 +405,9 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const launches=[
    showFarm&&farmLaunchCard(),
    showHazineBanner&&hazineLaunchCard(),
-   showDortnalaBanner&&dortnalaLaunchCard(),
-   showSapanBanner&&sapanLaunchCard()
+   showDortnalaBanner&&dortnalaLaunchCard()
   ].filter(Boolean);
-  list.replaceChildren(...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
+  list.replaceChildren(...(showSapanBanner?[sapanLaunchCard()]:[]),...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
    const title=classroom&&card.id==='meteorActivity'?'Papi Meteor Düellosu':ggTitle;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';
@@ -428,7 +427,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    row.prepend(coverArt(card,true));row.disabled=!ready;row.onclick=()=>{if(ready)premiumEntry(card);};
    return row;
   }));
-  if(!cards.length&&!launches.length){
+  if(!cards.length&&!launches.length&&!showSapanBanner){
    const empty=document.createElement('p');empty.className='gg-list-empty';empty.setAttribute('role','status');
    empty.textContent='Bu filtrede oyun bulunamadı.';list.append(empty);
   }

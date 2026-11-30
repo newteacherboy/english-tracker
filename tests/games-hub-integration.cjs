@@ -24,7 +24,8 @@ for(const width of [320,390,768,1180]){
  assert.equal(await page.locator('#ggOnlineTab').count(),0);
  assert.equal(await page.locator('.yb-fw:visible').count(),0);
  const learnerCards=await catalog(),learnerLaunches=await launches();
- assert(learnerCards.includes('kelimeGoluSolo')&&learnerCards.includes('papi-sapan'));
+ assert.equal(learnerCards[0],'papi-sapan');
+ assert(learnerCards.includes('kelimeGoluSolo'));
  assert.equal(new Set(learnerCards).size,learnerCards.length);
  await page.goto('https://games.test/?teacher');
  assert.equal(await page.locator('[data-gg-main][aria-pressed=true]').textContent(),'Sınıf Oyunları');

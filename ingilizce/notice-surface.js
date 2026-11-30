@@ -121,8 +121,33 @@ function blocked(el){
 }
 function hide(el){window.dmLeagueCelebration?.stop(el);el.classList.remove('dm-notice-visible');el.classList.add('dm-notice-waiting');el.setAttribute('aria-hidden','true');}
 function reset(){for(const [el]of records){window.dmLeagueCelebration?.stop(el);if(el.id==='duyuruOverlay'){el.style.display='none';hide(el);}else if(el.dmNoticeDiscard)el.dmNoticeDiscard();else el.remove();}records.clear();active=null;nextAt=0;owner=actor();}
+function queueSapanLaunch(){
+ const game=window.dmSapanFirtinasi;
+ if(!owner||document.hidden||!game?.isLaunchOpen?.()||game.launchLabel?.()!==''||
+    typeof window.papiSapanFirtinasiAc!=='function'||document.getElementById('dmSapanLaunchNotice'))return;
+ const home=window.dmTeacherPortalMode
+  ?document.querySelector('#tpTeacherHome.is-visible,#tpDashboard.is-visible')
+  :document.getElementById('panel-alani');
+ if(!visible(home))return;
+ const name=window.dmTeacherPortalMode?window.dmTeacherPortalSession?.name:
+  typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi;
+ const account=String(name||'').trim().toLocaleLowerCase('tr-TR');
+ if(!account)return;
+ const key='dm_sapan_launch_seen_v1:'+(window.dmTeacherPortalMode?'teacher:':'')+encodeURIComponent(account);
+ if(localStorage.getItem(key))return;
+ const el=document.createElement('aside');
+ el.id='dmSapanLaunchNotice';
+ el.dataset.papiNotice='';el.dataset.noticeEdge='bottom';el.dataset.noticeMood='excited';
+ const title=document.createElement('h2');title.textContent='Papi Sapan Fırtınası yayında!';
+ const copy=document.createElement('p');copy.textContent='Sapanı ger, doğru kelimeyi vur ve kuleleri yık!';
+ const play=document.createElement('button');play.type='button';play.dataset.noticePrimary='';play.textContent='Oyna';
+ play.onclick=()=>{el.remove();void window.papiSapanFirtinasiAc();};
+ el.append(title,copy,play);document.body.append(el);adopt(el);
+ records.get(el).onShow=()=>localStorage.setItem(key,'1');
+}
 function pump(){
  if(disposed)return;scheduled=false;if(owner!==actor()){reset();return;}
+ queueSapanLaunch();
  for(const [el]of records)if(!requested(el)){window.dmLeagueCelebration?.stop(el);if(active===el){active=null;nextAt=Date.now()+600;}el.classList.remove('dm-notice-visible','dm-notice-waiting');el.removeAttribute('aria-hidden');records.delete(el);}
  if(active&&!active.matches('.dm-papi-feedback.is-energy')&&[...records.keys()].some(e=>e.matches('.dm-papi-feedback.is-energy')&&requested(e)&&!blocked(e))){hide(active);active=null;}
  if(active){if(blocked(active)||active.classList.contains('dm-papi-held')){hide(active);active=null;}else return;}
@@ -131,6 +156,7 @@ function pump(){
  if(!candidate)return;active=candidate.el;active.classList.remove('dm-notice-waiting');active.classList.add('dm-notice-visible');active.removeAttribute('aria-hidden');
  if(!candidate.started){
   candidate.started=true;
+  candidate.onShow?.();
   if(active.dataset.noticeCelebration==='league'&&window.dmLeagueCelebration){
    window.dmLeagueCelebration.start(active,candidate.panel.querySelector('.dm-notice-hero'),candidate.panel);
   }else if(!active.matches('.dm-compact-invite'))sound('open');
