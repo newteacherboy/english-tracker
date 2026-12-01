@@ -114,10 +114,10 @@
 
 /* Kapışma Oyunları: whitelist only the three Papi cards.
    Selector matches active tab itself, independent of legacy party attributes. */
-#tab-aktiviteler:has(#dmFreeTab[aria-selected="true"]) .az-grid2x2 > :not(#papiCardsActivity):not(#wordWheelActivity):not(#sentenceRaceActivity){
+#tab-aktiviteler:has(#dmFreeTab[aria-selected="true"]) .az-grid2x2 > :not(#papiCardsActivity):not(#wordWheelActivity):not(#sentenceRaceActivity):not(#tugOfWarActivity){
   display:none!important;
 }
-#tab-aktiviteler:has(#dmFreeTab[aria-selected="true"]) .az-grid2x2 > :is(#papiCardsActivity,#wordWheelActivity,#sentenceRaceActivity){
+#tab-aktiviteler:has(#dmFreeTab[aria-selected="true"]) .az-grid2x2 > :is(#papiCardsActivity,#wordWheelActivity,#sentenceRaceActivity,#tugOfWarActivity){
   display:grid!important;
 }
 /* Approved DijiMedu cream game hub. Existing game engines and dock remain intact. */
@@ -151,7 +151,7 @@
 #tab-aktiviteler#tab-aktiviteler .gg-page .az-grid2x2>.gg-game[hidden],
 #tab-aktiviteler#tab-aktiviteler .gg-page .gg-game>:not(.gg-art):not(.gg-copy),
 #tab-aktiviteler#tab-aktiviteler .gg-page .gg-game :is(.ak-acik,.ak-etiket,.dm-game-picture,.dm-play-visual){display:none!important}
-#tab-aktiviteler#tab-aktiviteler .gg-page[data-gg-party=free] .az-grid2x2>:not(#papiCardsActivity):not(#wordWheelActivity):not(#sentenceRaceActivity){display:none!important}
+#tab-aktiviteler#tab-aktiviteler .gg-page[data-gg-party=free] .az-grid2x2>:not(#papiCardsActivity):not(#wordWheelActivity):not(#sentenceRaceActivity):not(#tugOfWarActivity){display:none!important}
 #tab-aktiviteler#tab-aktiviteler .gg-page .az-grid2x2{padding-bottom:0!important}
 #tab-aktiviteler#tab-aktiviteler .gg-friends{flex-wrap:wrap;overflow:visible}
 #tab-aktiviteler#tab-aktiviteler .gg-friends>span{line-height:1.35;color:#80513b}
