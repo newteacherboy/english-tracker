@@ -63,3 +63,18 @@ body.mt-active{overflow:hidden!important}
 .mt-wait{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:15px;color:#143e5b;font-weight:900}
 .mt-wait img{width:min(140px,65%);height:150px;object-fit:contain}
 .mt-wait span{font-size:14px}
+
+/* The insert sits on the rock face, inside the painted flame silhouette. */
+#meteorGame.mt-class-art .mt-meteor .mt-face {
+ position:absolute;left:21%;right:21%;top:46%;height:40%;box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ padding:4% 3% 3%;border:1px solid #ad7743;border-radius:44%;overflow:hidden;
+ background:radial-gradient(ellipse at 45% 38%,#fff8dd,#f8dc9f 75%,#d4a368);
+ box-shadow:inset 0 0 5px #80512780;
+}
+#meteorGame.mt-class-art .mt-meteor .mt-face>span {
+ position:static;display:block;flex:0 1 auto;width:100%;height:auto;min-height:0;
+ max-height:48%;overflow:hidden;overflow-wrap:normal;
+}
+#meteorGame.mt-class-art .mt-meteor .mt-art-slot:not([hidden]) {display:block;min-height:0;flex:1 1 0;width:100%}
+#meteorGame.mt-class-art .mt-art-slot img {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}

@@ -49,3 +49,13 @@ body.pc-active{overflow:hidden!important}
 #papiCards input{width:100%;min-height:48px;border:1px solid #c3d1b8;border-radius:12px;background:#fffefa;font:16px Nunito,system-ui,sans-serif;color:#173e35;padding:10px 12px}
 #papiCards .pc-ranking{text-align:left;margin:16px 0;padding:12px;border-radius:16px;background:#eef3e8}#papiCards .pc-ranking h3{margin:0;font-size:17px}#papiCards .pc-ranking ol{padding-left:24px;max-height:220px;overflow:auto}#papiCards .pc-ranking li{padding:8px 0}#papiCards .pc-ranking li span{display:inline-block;width:68%;overflow-wrap:anywhere}#papiCards .pc-save-status{font-size:13px}#papiCards [hidden]{display:none!important}
 @media(max-height:700px){#papiCards .pc-setup{gap:9px}#papiCards .pc-setup-papi{height:65px;margin:0 auto 5px}#papiCards .pc-sub{font-size:14px;margin:7px 0}}
+
+/* The teacher flashcard reveals the illustration together with the meaning. */
+#papiCards.pc-class-art .pc-art-slot:not([hidden]) {
+ display:block;width:min(100%,315px);height:clamp(88px,20dvh,175px);padding:4px;
+ border:2px solid #a8bf83;border-radius:16px;background:#f3f7e9;overflow:hidden;
+}
+#papiCards.pc-class-art .pc-art-slot img {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#papiCards.pc-class-art .pc-card:has(.pc-art-slot:not([hidden])) {padding-bottom:14px}
+#papiCards.pc-class-art .pc-word:has(.pc-art-slot:not([hidden])) {gap:6px;padding-block:7px}
+#papiCards.pc-class-art .pc-meaning:not(:empty) {background:#f5f1df;text-align:center}

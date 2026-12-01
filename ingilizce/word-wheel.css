@@ -41,3 +41,17 @@ body.ww-active{overflow:hidden!important}
 /* Per-question clock is readable in light/dark themes and both player arenas. */
 #wordWheel .ww-countdown{display:grid;grid-template-columns:1fr auto;gap:5px 12px;align-items:center;padding:9px 12px;margin:0 0 12px;border-radius:13px;background:#e5f4ed;border:1px solid #87b49e;color:#174333!important;font-size:14px;font-weight:800;text-align:left}
 #wordWheel .ww-countdown b,#wordWheel .ww-countdown strong{color:inherit!important;-webkit-text-fill-color:currentColor!important}#wordWheel .ww-countdown strong{font-size:24px;font-variant-numeric:tabular-nums}#wordWheel .ww-countdown i{grid-column:1/-1;height:6px;background:#b8d8c8;border-radius:9px;overflow:hidden}#wordWheel .ww-countdown em{display:block;height:100%;width:100%;background:#368560;transform-origin:left;transition:transform .1s linear}#wordWheel .ww-countdown.ww-urgent{background:#fff0e8;border-color:#e29d7c;color:#9d3420!important}#wordWheel .ww-urgent em{background:#cd5537}@media(max-width:600px){#wordWheel .ww-duel-arena .ww-countdown{padding:6px;gap:3px 5px;font-size:11px}#wordWheel .ww-duel-arena .ww-countdown strong{font-size:20px}}@media(prefers-reduced-motion:reduce){#wordWheel .ww-countdown em{transition:none}}
+
+#wordWheel.ww-class-art .ww-answers,#wordWheel.ww-class-art .ww-duel-arena .ww-answers {
+ grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;
+}
+#wordWheel.ww-class-art .ww-answers button {
+ display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:center;
+ min-width:0;min-height:clamp(56px,11dvh,93px);padding:3px;
+ border:1px solid #bf9149;border-radius:11px;background:#fff2d2;
+ font-size:clamp(10px,2.5vw,17px);line-height:1.08;overflow-wrap:anywhere;
+}
+#wordWheel.ww-class-art .ww-art-slot:not([hidden]) {display:block;width:100%;height:clamp(27px,6dvh,52px);min-height:0}
+#wordWheel.ww-class-art .ww-art-slot img {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+#wordWheel.ww-class-art .ww-art-caption {padding:2px 1px}
+#wordWheel.ww-class-art .ww-art-slot[hidden]+.ww-art-caption {grid-row:1/-1}

@@ -50,7 +50,9 @@ function questionPool(items){
   if(wrongs.length<2)return;
   var prompt='“'+(en?w.en:w.tr)+'”';
   var tip=en?'Türkçesi hangisi?':'İngilizcesi hangisi?';
-  out.push({id:w.cl+'-'+w.unit+'-'+w.en+'-'+kind,prompt:prompt,tip:tip,answer:answer,choices:shuffle([answer].concat(wrongs)),kind:kind});
+  var question={id:w.cl+'-'+w.unit+'-'+w.en+'-'+kind,prompt:prompt,tip:tip,answer:answer,choices:shuffle([answer].concat(wrongs)),kind:kind};
+  if(window.dmTeacherPortalMode)question.artWord=w;
+  out.push(question);
  }
  function contextual(w){
   if(w.en.split(' ').length!==1)return;
@@ -116,7 +118,7 @@ function makeDeck(items){
 function root(html){if(!overlay)return;overlay.innerHTML=html;overlay.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close);});}
 function status(message){var p=overlay&&overlay.querySelector('[data-status]');if(p)p.textContent=message;}
 function close(){clearInterval(ticker);clearTimeout(finalTimer);finalTimer=null;ticker=null;session=null;if(overlay){overlay.remove();overlay=null;}document.body.classList.remove('dm-sr-active');window.dmPapiNotices?.resume?.();if(previousFocus&&document.contains(previousFocus))previousFocus.focus({preventScroll:true});}
-function open(){if(overlay)return;previousFocus=document.activeElement;overlay=document.createElement('div');overlay.className='dm-sr-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Cümle Yarışı');document.body.appendChild(overlay);document.body.classList.add('dm-sr-active');window.dmPapiNotices?.pause?.();overlay.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){var f=[...overlay.querySelectorAll('button:not([disabled]),select:not([disabled])')].filter(function(el){return el.getClientRects().length;});if(!f.length)return;var at=f.indexOf(document.activeElement);if(e.shiftKey&&at===0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&at===f.length-1){e.preventDefault();f[0].focus();}}});overlay.dmGameFrameActions={back:()=>session?setup():close(),exit:close};setup();}
+function open(){if(overlay)return;previousFocus=document.activeElement;overlay=document.createElement('div');overlay.className='dm-sr-overlay';overlay.classList.toggle('dm-sr-class-art',!!window.dmTeacherPortalMode);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Cümle Yarışı');document.body.appendChild(overlay);document.body.classList.add('dm-sr-active');window.dmPapiNotices?.pause?.();overlay.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){var f=[...overlay.querySelectorAll('button:not([disabled]),select:not([disabled])')].filter(function(el){return el.getClientRects().length;});if(!f.length)return;var at=f.indexOf(document.activeElement);if(e.shiftKey&&at===0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&at===f.length-1){e.preventDefault();f[0].focus();}}});overlay.dmGameFrameActions={back:()=>session?setup():close(),exit:close};setup();}
 function setup(){
  clearInterval(ticker);ticker=null;session=null;
  var values=bank(),classes=shuffle([...new Set(values.map(function(w){return w.cl;}).sort(function(a,b){return a-b;}) )]).sort(function(a,b){return a-b;});
@@ -177,6 +179,15 @@ function drawTeam(team){
  if(team.index>=TOTAL){side.innerHTML='<header><h3>'+label+' '+name+'</h3><b>'+team.score+' puan</b></header><div class="dm-sr-done">🏁<h4>12 soru tamamlandı!</h4><p>✅ '+team.correct+' doğru · ❌ '+team.wrong+' yanlış · ⌛ '+team.timeout+' süre doldu</p><p>Sorular tamamlandı.</p></div>';return;}
  var q=team.deck[team.index];
  side.innerHTML='<header><h3>'+name+'</h3><b data-score>'+team.score+' puan</b><div class="dm-sr-side-meta"><span>Soru '+(team.index+1)+' / '+TOTAL+'</span><strong data-clock aria-label="Kalan süre">'+session.duration+' sn</strong></div></header><div class="dm-sr-time-track"><div data-time-bar></div></div><img class="dm-sr-panel-mascot" src="games-assets/arena-v1/'+(team.team?'blue':'red')+'-mascot.webp" alt="Papi" draggable="false"><div class="dm-sr-question"><small>'+safe(q.tip)+'</small><p>'+safe(q.prompt)+'</p></div><div class="dm-sr-choices">'+q.choices.map(function(c,i){return '<button type="button" data-answer="'+i+'">'+safe(c)+'</button>';}).join('')+'</div><p class="dm-sr-feedback" data-feedback role="status" aria-live="polite"></p><div class="dm-sr-counts">✅ '+team.correct+' doğru <span>❌ '+team.wrong+' yanlış</span> <span>⌛ '+team.timeout+' süre</span></div>';
+ if(q.artWord&&overlay.classList.contains('dm-sr-class-art')){
+  const question=side.querySelector('.dm-sr-question');
+  const art=document.createElement('span'),copy=document.createElement('div');
+  art.className='dm-sr-art-slot';art.hidden=true;
+  copy.className='dm-sr-art-copy';
+  copy.append(...question.childNodes);
+  question.append(art,copy);
+  window.DMWordImagePool?.attachGameArt?.(art,q.artWord.tr,q.artWord.en);
+ }
  side.querySelectorAll('[data-answer]').forEach(function(btn){btn.onclick=function(){answer(team,q.choices[Number(btn.dataset.answer)]);};});
 }
 function grade(remaining,correct){return correct?BASE+Math.max(0,Math.ceil(remaining/1000))*10:-WRONG;}

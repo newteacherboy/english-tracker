@@ -866,7 +866,24 @@ function dmWordLocalArtwork(en,tr){
  const asset=dmLearningCardArt.get(dmWordImageKey(en,tr));
  return asset?.startsWith('assets/')?asset:null;
 }
-root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,resolveTranslation:dmWordImageResolveTranslation,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
+// Game artwork is decorative. Keep the playable question or answer visible
+// while loading, and drop late images when the round has already moved on.
+async function dmAttachGameArt(host,tr,en){
+ if(!host)return;
+ try{
+  const src=(en&&await dmWordImageResolve(en,tr,256))||await dmWordImageResolveTranslation(tr,256);
+  if(!src||!host.isConnected)return;
+  const image=new Image();
+  image.alt='';image.draggable=false;image.decoding='async';
+  image.addEventListener('load',()=>{
+   if(!host.isConnected)return;
+   host.replaceChildren(image);
+   host.hidden=false;
+  },{once:true});
+  image.src=src;
+ }catch{}
+}
+root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,resolveTranslation:dmWordImageResolveTranslation,attachGameArt:dmAttachGameArt,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
 
 if(wordArtOnly)return;
 

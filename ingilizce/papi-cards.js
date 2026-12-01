@@ -4,7 +4,7 @@
  const roundSize=12;
  let root,origin,run=0,loading=false,words=[],grade='',unit='',queue=[],revealed=false,displayName='',session=null;
  function close(){run++;loading=false;if('speechSynthesis'in window)window.speechSynthesis.cancel();root?.remove();root=null;document.body.classList.remove('pc-active');origin?.focus();}
- function frame(){if(root)close();origin=document.activeElement;root=document.createElement('section');root.id='papiCards';root.className='pc-overlay';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','pcTitle');root.innerHTML='<div class="pc-shell"><header class="pc-header"><div><span class="pc-brand">Diji-Medu</span><h1 id="pcTitle">Papi Kartları</h1></div><button type="button" class="dm-local-game-pause" data-pause aria-label="Oyunu duraklat" hidden>Ⅱ</button><button class="pc-close" aria-label="Papi Kartlarını kapat">✕</button></header><main class="pc-body"></main></div>';root.querySelector('.pc-close').onclick=close;root.dmGameFrameActions={back:()=>{if(body()?.querySelector('.pc-setup')||loading)close();else{root.querySelector('.dm-game-pause-sheet button')?.click();setup();}}};document.body.append(root);document.body.classList.add('pc-active');root.querySelector('.pc-close').focus();return root.querySelector('.pc-body');}
+ function frame(){if(root)close();origin=document.activeElement;root=document.createElement('section');root.id='papiCards';root.className='pc-overlay';root.classList.toggle('pc-class-art',!!window.dmTeacherPortalMode);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','pcTitle');root.innerHTML='<div class="pc-shell"><header class="pc-header"><div><span class="pc-brand">Diji-Medu</span><h1 id="pcTitle">Papi Kartları</h1></div><button type="button" class="dm-local-game-pause" data-pause aria-label="Oyunu duraklat" hidden>Ⅱ</button><button class="pc-close" aria-label="Papi Kartlarını kapat">✕</button></header><main class="pc-body"></main></div>';root.querySelector('.pc-close').onclick=close;root.dmGameFrameActions={back:()=>{if(body()?.querySelector('.pc-setup')||loading)close();else{root.querySelector('.dm-game-pause-sheet button')?.click();setup();}}};document.body.append(root);document.body.classList.add('pc-active');root.querySelector('.pc-close').focus();return root.querySelector('.pc-body');}
  function pause(){
   if(!session||!queue.length)return;
   window.speechSynthesis?.cancel();
@@ -18,14 +18,14 @@
  function draw(){
   const b=body();if(!b)return;if(!queue.length){finish();return;}
   revealed=false;
-  const word=words[queue[0]];
+  const word=words[queue[0]],classArt=root.classList.contains('pc-class-art');
   b.innerHTML=`<div class="pc-progress"><span>${esc(grade)}. Sınıf · ${esc(unit)}. Ünite</span><b>${session.total-queue.length+1} / ${session.total}</b></div><progress max="${session.total}" value="${session.total-queue.length}" aria-label="Değerlendirilen kartlar"></progress>
    <p class="pc-hint">Önce anlamını düşün, sonra kontrol et.</p>
    <div class="pc-deck"><img class="pc-perched" src="papi-welcome-v2.png" alt="Papi" width="90" height="99"><article class="pc-card">
    <span class="pc-leaf pc-leaf-top" aria-hidden="true">🌿</span>
-   <div class="pc-word"><strong lang="en">${esc(word.en)}</strong><p class="pc-meaning" id="pcMeaning" lang="tr" aria-live="polite"></p></div>
+   <div class="pc-word"><strong lang="en">${esc(word.en)}</strong>${classArt?'<span class="pc-art-slot" hidden></span>':''}<p class="pc-meaning" id="pcMeaning" lang="tr" aria-live="polite"></p></div>
    <button type="button" class="pc-speaker" aria-label="İngilizce kelimeyi dinle">🔊</button>
-   <div class="pc-answer"><button type="button" class="pc-start pc-show" aria-controls="pcMeaning">Göster</button><div class="pc-actions" hidden><button type="button" class="pc-again"><span aria-hidden="true">✕</span>Tekrar çalış</button><button type="button" class="pc-known"><span aria-hidden="true">✓</span>Biliyorum</button></div></div>
+   <div class="pc-answer"><button type="button" class="pc-start pc-show" aria-controls="pcMeaning">Göster</button><div class="pc-actions" hidden><button type="button" class="pc-again"><span aria-hidden="true">✕</span>Tekrar çalış</button><button type="button" class="pc-known"${classArt?' aria-label="Biliyorum, sonraki kart"':''}><span aria-hidden="true">✓</span>${classArt?'Sonraki kart':'Biliyorum'}</button></div></div>
    <span class="pc-leaf pc-leaf-bottom" aria-hidden="true">🌿</span></article></div>
    <p class="pc-note">${queue.length} kart kaldı</p><button class="pc-change" type="button">Sınıf / ünite değiştir</button><p class="pc-notice" role="status"></p>`;
   const show=b.querySelector('.pc-show'),actions=b.querySelector('.pc-actions');
@@ -33,6 +33,7 @@
    if(revealed||b.inert)return;
    revealed=true;
    b.querySelector('.pc-meaning').textContent=word.tr;
+   if(classArt)window.DMWordImagePool?.attachGameArt?.(b.querySelector('.pc-art-slot'),word.tr,word.en);
    show.hidden=true;
    actions.hidden=false;
    actions.querySelector('button').focus({preventScroll:true});

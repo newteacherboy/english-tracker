@@ -30,6 +30,25 @@ test('Göster reveals the translation and ratings, then the next card hides them
  f.dom.window.close();
 });
 
+test('teacher flashcard requests art only when meaning is revealed',async()=>{
+ const f=fixture(),{w}=f,requests=[];
+ try{
+  w.dmTeacherPortalMode=true;
+  w.dmTeacherPortal={beforeGame:async()=>true};
+  w.DMWordImagePool={attachGameArt:(slot,tr,en)=>requests.push({slot,tr,en})};
+  f.click('#papiCardsActivity');await f.flush();f.start();
+  assert.equal(requests.length,0);
+  f.click('.pc-show');
+  assert.equal(requests.length,1);
+  assert.equal(requests[0].tr,'elma');
+  assert.equal(requests[0].en,'apple');
+  assert.equal(requests[0].slot,w.document.querySelector('.pc-art-slot'));
+  f.click('.pc-known');
+  assert.equal(requests[0].slot.isConnected,false);
+  assert.equal(requests.length,1);
+ }finally{f.dom.window.close();}
+});
+
 test('12 distinct cards per round, prioritizing words absent from the previous round',async()=>{
  const f=fixture();
  for(let i=0;i<21;i++)f.w.masterKelimeHavuzu.push({sinif:5,unite:1,ingilizce:'word '+i,turkce:'kelime '+i});
