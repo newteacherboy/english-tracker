@@ -11,6 +11,9 @@ const BROWSE_DELAY_MS = 120000;
 const PREVIEW_DELAY_MS = 4000;
 const PREVIEW_ACCOUNT = 'teachermert';
 const STORAGE_PREFIX = 'dm.proPromo.v1:';
+const BILLING_URL = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
+const PLAN_RECHECK_MS = 60_000;
+let planCheck = null;
 
 /* Glossy multi-color vector illustrations (no OS/device emojis). */
 const ART = {
@@ -117,14 +120,31 @@ const who = () => (typeof aktifOgrenciAdi !== 'undefined' ? String(aktifOgrenciA
 const token = () => localStorage.getItem('ing_token') || '';
 const isPreviewAccount = () => who().toLowerCase() === PREVIEW_ACCOUNT;
 
-function currentPlan() {
-  const p = window.dmAndroidPlan?.plan;
-  if (p) return String(p).toLowerCase();
-  try {
-    const w = window.dmPapiWallet?.state?.();
-    if (w?.premium) return 'premium_pro';
-  } catch {}
-  return 'free';
+function verifiedPlan(ownerToken) {
+  if (planCheck?.token === ownerToken && (planCheck.pending || Date.now() < planCheck.expires)) {
+    return planCheck.pending || Promise.resolve(planCheck.plan);
+  }
+
+  const check = { token: ownerToken, plan: '', pending: null, expires: 0 };
+  planCheck = check;
+  check.pending = Promise.resolve().then(async () => {
+    const response = await fetch(BILLING_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-diji-token': ownerToken },
+      body: JSON.stringify({ action: 'status' }),
+      signal: AbortSignal.timeout(12_000)
+    });
+    if (!response.ok) return '';
+    const status = await response.json();
+    if (status.ok !== true || status.role !== 'student') return '';
+    return ['free', 'pro', 'premium_pro'].includes(status.plan) ? status.plan : '';
+  }).catch(() => '').then(plan => {
+    check.pending = null;
+    check.plan = plan;
+    check.expires = Date.now() + PLAN_RECHECK_MS;
+    return planCheck === check && token() === ownerToken ? plan : '';
+  });
+  return check.pending;
 }
 
 function isTeacherView() {
@@ -178,14 +198,17 @@ let activeOwner = '';
 let sessionStartedAt = Date.now();
 let previewDoneThisSession = false;
 
-function showCard(index, { preview = false } = {}) {
+async function showCard(index, { preview = false } = {}) {
   const owner = who();
-  if (!owner || !token() || isTeacherView()) return null;
-  document.getElementById('dmProPromoSheet')?.remove();
+  const ownerToken = token();
+  if (!owner || !ownerToken || isTeacherView() || window.dmGuestMode) return null;
+  const plan = await verifiedPlan(ownerToken);
+  if (plan !== 'free' && plan !== 'pro') return null;
+  if (planCheck?.token !== ownerToken || planCheck.plan !== plan) return null;
+  if (owner !== who() || ownerToken !== token() || busyOnScreen()) return null;
 
   const safeIndex = ((index % CARDS.length) + CARDS.length) % CARDS.length;
   const card = CARDS[safeIndex];
-  const plan = currentPlan();
   const dismissLabel = typeof card.dismiss === 'function' ? card.dismiss(plan) : card.dismiss;
   const want = card.want(plan);
 
@@ -267,25 +290,29 @@ function tick() {
   if (isPreviewAccount()) {
     if (previewDoneThisSession) return;
     if (Date.now() - sessionStartedAt < PREVIEW_DELAY_MS) return;
-    showCard(0, { preview: true });
+    void showCard(0, { preview: true });
     return;
   }
 
-  // Free and Pro students see it; Premium Pro accounts never see it.
-  if (currentPlan() === 'premium_pro') return;
   if (Date.now() - sessionStartedAt < BROWSE_DELAY_MS) return;
 
   const state = readState(owner);
   if (state.lastShownAt && Date.now() - state.lastShownAt < THREE_DAYS_MS) return;
 
-  showCard(state.nextIndex, { preview: false });
+  void showCard(state.nextIndex);
 }
 
 document.addEventListener('dm:login', () => {
+  planCheck = null;
   activeOwner = '';
   sessionStartedAt = Date.now();
   previewDoneThisSession = false;
   document.getElementById('dmProPromoSheet')?.remove();
+});
+
+window.addEventListener('dm:plan', event => {
+  planCheck = null;
+  if (event.detail?.plan === 'premium_pro') document.getElementById('dmProPromoSheet')?.remove();
 });
 
 setInterval(tick, 5000);
