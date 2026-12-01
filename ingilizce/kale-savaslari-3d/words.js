@@ -1,6 +1,56 @@
 // Built-in MEB-aligned fallback bank organized by grade & unit.
 // When launched inside Diji Medu, live window.parent.masterKelimeHavuzu automatically overrides this!
 const FALLBACK_ROWS = [
+  // 1. Sınıf
+  [1, 1, 'Greetings', 'Hello', 'Merhaba'], [1, 1, 'Greetings', 'Goodbye', 'Hoşça kal'], [1, 1, 'Greetings', 'Good Morning', 'Günaydın'],
+  [1, 1, 'Greetings', 'Good Night', 'İyi Geceler'], [1, 1, 'Greetings', 'Please', 'Lütfen'], [1, 1, 'Greetings', 'Thank You', 'Teşekkürler'],
+  [1, 1, 'Greetings', 'Yes', 'Evet'], [1, 1, 'Greetings', 'No', 'Hayır'],
+  [1, 2, 'Colors & Numbers', 'Red', 'Kırmızı'], [1, 2, 'Colors & Numbers', 'Blue', 'Mavi'], [1, 2, 'Colors & Numbers', 'Green', 'Yeşil'],
+  [1, 2, 'Colors & Numbers', 'Yellow', 'Sarı'], [1, 2, 'Colors & Numbers', 'Orange', 'Turuncu'], [1, 2, 'Colors & Numbers', 'One', 'Bir'],
+  [1, 2, 'Colors & Numbers', 'Five', 'Beş'], [1, 2, 'Colors & Numbers', 'Ten', 'On'],
+  [1, 3, 'Animals', 'Cat', 'Kedi'], [1, 3, 'Animals', 'Dog', 'Köpek'], [1, 3, 'Animals', 'Bird', 'Kuş'],
+  [1, 3, 'Animals', 'Fish', 'Balık'], [1, 3, 'Animals', 'Rabbit', 'Tavşan'], [1, 3, 'Animals', 'Duck', 'Ördek'],
+  [1, 3, 'Animals', 'Cow', 'İnek'], [1, 3, 'Animals', 'Bee', 'Arı'],
+
+  // 2. Sınıf
+  [2, 1, 'Words', 'Balloon', 'Balon'], [2, 1, 'Words', 'Cake', 'Pasta'], [2, 1, 'Words', 'Train', 'Tren'],
+  [2, 1, 'Words', 'Doctor', 'Doktor'], [2, 1, 'Words', 'Lemon', 'Limon'], [2, 1, 'Words', 'Radio', 'Radyo'],
+  [2, 1, 'Words', 'Ambulance', 'Ambulans'], [2, 1, 'Words', 'Wagon', 'Vagon'],
+  [2, 2, 'In the Classroom', 'Book', 'Kitap'], [2, 2, 'In the Classroom', 'Pencil', 'Kalem'], [2, 2, 'In the Classroom', 'Desk', 'Sıra'],
+  [2, 2, 'In the Classroom', 'Chair', 'Sandalye'], [2, 2, 'In the Classroom', 'Board', 'Tahta'], [2, 2, 'In the Classroom', 'Door', 'Kapı'],
+  [2, 2, 'In the Classroom', 'Window', 'Pencere'], [2, 2, 'In the Classroom', 'Table', 'Masa'],
+  [2, 3, 'Fruits', 'Apple', 'Elma'], [2, 3, 'Fruits', 'Banana', 'Muz'], [2, 3, 'Fruits', 'Grape', 'Üzüm'],
+  [2, 3, 'Fruits', 'Peach', 'Şeftali'], [2, 3, 'Fruits', 'Melon', 'Kavun'], [2, 3, 'Fruits', 'Watermelon', 'Karpuz'],
+  [2, 3, 'Fruits', 'Strawberry', 'Çilek'], [2, 3, 'Fruits', 'Cherry', 'Kiraz'],
+
+  // 3. Sınıf
+  [3, 1, 'My Family', 'Mother', 'Anne'], [3, 1, 'My Family', 'Father', 'Baba'], [3, 1, 'My Family', 'Sister', 'Kız Kardeş'],
+  [3, 1, 'My Family', 'Brother', 'Erkek Kardeş'], [3, 1, 'My Family', 'Grandmother', 'Büyükanne'], [3, 1, 'My Family', 'Grandfather', 'Büyükbaba'],
+  [3, 1, 'My Family', 'Aunt', 'Teyze / Hala'], [3, 1, 'My Family', 'Uncle', 'Amca / Dayı'],
+  [3, 2, 'People I Love', 'Tall', 'Uzun'], [3, 2, 'People I Love', 'Short', 'Kısa'], [3, 2, 'People I Love', 'Fast', 'Hızlı'],
+  [3, 2, 'People I Love', 'Slow', 'Yavaş'], [3, 2, 'People I Love', 'Young', 'Genç'], [3, 2, 'People I Love', 'Old', 'Yaşlı'],
+  [3, 2, 'People I Love', 'Strong', 'Güçlü'], [3, 2, 'People I Love', 'Weak', 'Zayıf'],
+  [3, 3, 'Feelings', 'Happy', 'Mutlu'], [3, 3, 'Feelings', 'Sad', 'Üzgün'], [3, 3, 'Feelings', 'Angry', 'Kızgın'],
+  [3, 3, 'Feelings', 'Tired', 'Yorgun'], [3, 3, 'Feelings', 'Hungry', 'Aç'], [3, 3, 'Feelings', 'Thirsty', 'Susamış'],
+  [3, 3, 'Feelings', 'Surprised', 'Şaşkın'], [3, 3, 'Feelings', 'Energetic', 'Enerjik'],
+  [3, 4, 'Toys & Games', 'Ball', 'Top'], [3, 4, 'Toys & Games', 'Kite', 'Uçurtma'], [3, 4, 'Toys & Games', 'Doll', 'Oyuncak Bebek'],
+  [3, 4, 'Toys & Games', 'Teddy Bear', 'Oyuncak Ayı'], [3, 4, 'Toys & Games', 'Blocks', 'Bloklar'], [3, 4, 'Toys & Games', 'Marble', 'Misket'],
+  [3, 4, 'Toys & Games', 'Button', 'Düğme'], [3, 4, 'Toys & Games', 'Toy Car', 'Oyuncak Araba'],
+
+  // 4. Sınıf
+  [4, 1, 'Classroom Rules', 'Ruler', 'Cetvel'], [4, 1, 'Classroom Rules', 'Eraser', 'Silgi'], [4, 1, 'Classroom Rules', 'Sharpener', 'Kalemtıraş'],
+  [4, 1, 'Classroom Rules', 'Notebook', 'Defter'], [4, 1, 'Classroom Rules', 'Map', 'Harita'], [4, 1, 'Classroom Rules', 'Clean', 'Temizlemek'],
+  [4, 1, 'Classroom Rules', 'Open', 'Açmak'], [4, 1, 'Classroom Rules', 'Close', 'Kapatmak'],
+  [4, 2, 'Nationality', 'Turkey', 'Türkiye'], [4, 2, 'Nationality', 'Germany', 'Almanya'], [4, 2, 'Nationality', 'France', 'Fransa'],
+  [4, 2, 'Nationality', 'Italy', 'İtalya'], [4, 2, 'Nationality', 'Japan', 'Japonya'], [4, 2, 'Nationality', 'Spain', 'İspanya'],
+  [4, 2, 'Nationality', 'North', 'Kuzey'], [4, 2, 'Nationality', 'South', 'Güney'],
+  [4, 3, 'Cartoon Characters', 'Swim', 'Yüzmek'], [4, 3, 'Cartoon Characters', 'Climb', 'Tırmanmak'], [4, 3, 'Cartoon Characters', 'Jump', 'Zıplamak'],
+  [4, 3, 'Cartoon Characters', 'Drive', 'Araba Sürmek'], [4, 3, 'Cartoon Characters', 'Ride', 'Binmek'], [4, 3, 'Cartoon Characters', 'Catch', 'Yakalamak'],
+  [4, 3, 'Cartoon Characters', 'Carry', 'Taşımak'], [4, 3, 'Cartoon Characters', 'Dive', 'Dalmak'],
+  [4, 4, 'Jobs', 'Teacher', 'Öğretmen'], [4, 4, 'Jobs', 'Nurse', 'Hemşire'], [4, 4, 'Jobs', 'Chef', 'Aşçı'],
+  [4, 4, 'Jobs', 'Pilot', 'Pilot'], [4, 4, 'Jobs', 'Farmer', 'Çiftçi'], [4, 4, 'Jobs', 'Fireman', 'İtfaiyeci'],
+  [4, 4, 'Jobs', 'Vet', 'Veteriner'], [4, 4, 'Jobs', 'Dancer', 'Dansçı'],
+
   // 5. Sınıf
   [5, 1, 'Hello!', 'Library', 'Kütüphane'], [5, 1, 'Hello!', 'Country', 'Ülke'], [5, 1, 'Hello!', 'Language', 'Dil'],
   [5, 1, 'Hello!', 'Science', 'Fen Bilimleri'], [5, 1, 'Hello!', 'Art', 'Resim'], [5, 1, 'Hello!', 'History', 'Tarih'],
@@ -83,10 +133,10 @@ function normalizeRow(r) {
       tr: String(r[4] || '').trim()
     };
   }
-  const grade = Number(r.sinif ?? r.grade);
-  const unit = Number(r.unite ?? r.unit);
-  const en = String(r.ingilizce ?? r.en ?? '').trim();
-  const tr = String(r.turkce ?? r.tr ?? '').trim();
+  const grade = Number(r.sinif ?? r.class_no ?? r.grade);
+  const unit = Number(r.unite ?? r.unit_no ?? r.unit);
+  const en = String(r.ingilizce ?? r.en ?? r.word ?? '').trim();
+  const tr = String(r.turkce ?? r.tr ?? r.meaning ?? '').trim();
   const unitName = String(r.unit_name ?? r.unitName ?? `Ünite ${unit}`).trim();
   if (!grade || !unit || !en || !tr) return null;
   // Filter out very long full sentences so smartboard word buttons stay crisp and fast to read
