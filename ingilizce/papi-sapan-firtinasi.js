@@ -306,7 +306,7 @@
 
   let root = null, canvas = null, ctx = null, rafId = 0, toastTimer = 0, cdInterval = 0;
   let viewW = 800, viewH = 600, dpr = 1, scale = 1, camX = 0, baseCamX = 0, targetCamX = 0, camOffsetY = 0;
-  let portraitBlocked = false;
+  let sideways = false;
   let duelTurn = null;
   let soloRun = null;
   const pendingSolo = new Map();
@@ -345,17 +345,26 @@
     motes: Array.from({ length: 22 }, () => ({ x: Math.random() * WORLD_W, y: 110 + Math.random() * 420, r: 1.8 + Math.random() * 2.4, ph: Math.random() * Math.PI * 2 }))
   };
 
-  function checkOrientation() {
-    if (!root) return;
-    const isPortrait = window.innerHeight > window.innerWidth;
-    portraitBlocked = state.active && isPortrait;
-    root.querySelector('#sfRotateOverlay')?.classList.toggle('show', portraitBlocked);
+  function layoutPlayfield() {
+    const width = root.clientWidth;
+    const height = root.clientHeight;
+    const next = state.active && height > width;
+    if (next !== sideways && dragging) {
+      dragging = false;
+      resetBird();
+    }
+    sideways = next;
+    root.classList.toggle('sf-sideways', sideways);
+    root.style.setProperty('--sf-viewport-width', width + 'px');
+    root.style.setProperty('--sf-viewport-height', height + 'px');
   }
 
   function resize() {
-    if (!canvas) return;
-    viewW = window.innerWidth;
-    viewH = window.innerHeight;
+    if (!canvas || root.hidden) return;
+    layoutPlayfield();
+    viewW = canvas.clientWidth;
+    viewH = canvas.clientHeight;
+    if (!viewW || !viewH) return;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
@@ -365,11 +374,13 @@
     camX = baseCamX;
     targetCamX = baseCamX;
     camOffsetY = viewH - GROUND_Y * scale - Math.max(14, viewH * 0.035);
-    checkOrientation();
   }
 
   function screenToWorld(sx, sy) {
-    return { x: (sx / scale) + camX, y: (sy - camOffsetY) / scale };
+    const bounds = canvas.getBoundingClientRect();
+    const x = sideways ? sy - bounds.top : sx - bounds.left;
+    const y = sideways ? bounds.right - sx : sy - bounds.top;
+    return { x: x / scale + camX, y: (y - camOffsetY) / scale };
   }
 
   /* ===== DOM OVERLAY ===== */
@@ -514,17 +525,6 @@
               <button type="button" class="sf-btn-secondary" id="sfQuitBtn">Oyundan Çık</button>
             </div>
           </div>
-        </div>
-        <div class="sf-rotate-overlay" id="sfRotateOverlay" role="alert">
-          <div class="sf-rotate-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="6" y="2" width="12" height="20" rx="2.5"/>
-              <line x1="12" y1="18" x2="12.01" y2="18"/>
-            </svg>
-          </div>
-          <h3>Telefonunu Yatay Çevir</h3>
-          <p>Sapanı ve kuledeki Türkçe cevapları tek ekranda net görebilmek için ekranını yatay konuma çevir.</p>
-          <button type="button" class="sf-btn-secondary" style="max-width:210px" data-sf-close>Oyundan Çık</button>
         </div>
       </section>
 
@@ -1057,7 +1057,6 @@
     };
     canvas.addEventListener('pointerup', releasePull);
     canvas.addEventListener('pointercancel', () => {
-      if (!duelTurn) return releasePull();
       if (dragging) { dragging = false; resetBird(); }
     });
   }
@@ -1503,7 +1502,7 @@
   function loop(ts) {
     if (!state.active) return;
     rafId = requestAnimationFrame(loop);
-    if (state.paused || portraitBlocked) { lastTs = ts; return; }
+    if (state.paused) { lastTs = ts; return; }
     const dt = Math.min(0.032, (ts - (lastTs || ts)) / 1000);
     lastTs = ts;
     if (!duelTurn) stepPhysics(dt);
@@ -1680,7 +1679,6 @@
     root.querySelector('#sfPauseModal')?.classList.remove('open');
     root.querySelector('#sfHint')?.classList.remove('fade');
     showScreen('sfGameScreen');
-    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
     resize();
     buildStage(0);
     lastTs = 0;
@@ -1693,6 +1691,7 @@
     cancelAnimationFrame(rafId);
     syncButtons();
     showScreen('sfEndScreen');
+    layoutPlayfield();
     root.querySelector('#sfEndTitle').textContent = state.wordsCorrect >= 5 ? 'Kulelerin Kahramanı!' : state.wordsCorrect >= 2 ? 'Harika Sapan Atışları!' : 'İyi Denemeydi!';
     root.querySelector('#sfEndSub').textContent = `${state.wordsCorrect} doğru kelimeyi tam isabetle vurdun!`;
     root.querySelector('#sfEndScore').textContent = `+${state.xp} XP · ${state.wordsCorrect} KELİME`;
@@ -1752,14 +1751,13 @@
     soloRun = null;
     state.active = false;
     state.paused = false;
-    portraitBlocked = false;
     cancelAnimationFrame(rafId);
     clearInterval(cdInterval);
-    try { screen.orientation?.unlock?.(); } catch {}
     if (root) {
       root.hidden = true;
       root.querySelector('#sfPauseModal')?.classList.remove('open');
-      root.querySelector('#sfRotateOverlay')?.classList.remove('show');
+      root.classList.remove('sf-sideways');
+      sideways = false;
     }
     document.body.classList.remove('dm-solo-fullstage');
     window.dmGamesUI?.refresh?.();
@@ -1792,7 +1790,6 @@
     const hint = root.querySelector('#sfHint');
     hint.classList.add('fade');
     showScreen('sfGameScreen');
-    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch {}
     resize();
     buildStage(state.stage);
     lastTs = 0;
