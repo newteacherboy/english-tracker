@@ -70,3 +70,27 @@ test('timed classroom queue deduplicates questions across units and does not sli
  assert.equal(q.length,60);
  assert.equal(new Set(q.map(x=>x.prompt.toLowerCase().replace(/[!“”]/g,'').trim())).size,q.length);
 });
+
+test('100-second classroom race keeps drawing after a small shared pool is exhausted',()=>{
+ const f=api(),pool=f.classroomQuestions(fixtures.slice(0,3));
+ assert.equal(pool.length,6);
+ const teams=[{deck:[],index:0},{deck:[],index:0}];
+ const race={questions:pool.slice(),questionPool:pool.slice(),teams};
+ const draw=team=>{const q=f.nextClassroomQuestion(race,team);assert.ok(q);assert.notEqual(q,teams.find(t=>t!==team).deck[teams.find(t=>t!==team).index]);team.deck[team.index]=q;return q;};
+ const seen=new Set();
+ for(let i=0;i<40;i++){
+  const team=teams[i%2];if(i>=2)team.index++;
+  const q=draw(team);if(i<6){assert(!seen.has(q));seen.add(q);}
+  if(team.index>0)assert.notEqual(q,team.deck[team.index-1]);
+ }
+ assert.equal(seen.size,pool.length);
+ assert.doesNotMatch(source,/Farklı sorular tamamlandı/);
+});
+test('a slow opponent holding the last queued question cannot stall the other team',()=>{
+ const f=api(),pool=f.classroomQuestions(fixtures.slice(0,3));
+ const slow={deck:[pool[0]],index:0},fast={deck:[pool[1]],index:1};
+ const race={questions:[pool[0]],questionPool:pool.slice(),teams:[slow,fast]};
+ for(let i=0;i<25;i++){const q=f.nextClassroomQuestion(race,fast);assert.ok(q);assert.notEqual(q,pool[0]);assert.notEqual(q,fast.deck[fast.index-1]);fast.deck[fast.index++]=q;}
+ assert.equal(race.questions.length,1);
+ slow.index++;assert.equal(f.nextClassroomQuestion(race,slow),pool[0]);
+});
