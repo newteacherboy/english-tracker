@@ -1,0 +1,34 @@
+name: Kelime Golü classroom tests
+on:
+  push:
+    paths:
+      - 'ingilizce/kelime-golu.*'
+      - 'ingilizce/word-goal-teams.js'
+      - 'ingilizce/game-pause.js'
+      - 'tests/kelime-golu*.test.cjs'
+      - '.github/workflows/kelime-golu-classroom.yml'
+  pull_request:
+    paths:
+      - 'ingilizce/kelime-golu.*'
+      - 'ingilizce/word-goal-teams.js'
+      - 'ingilizce/game-pause.js'
+      - 'tests/kelime-golu*.test.cjs'
+      - '.github/workflows/kelime-golu-classroom.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classroom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --check ingilizce/kelime-golu.js
+      - run: node --test tests/kelime-golu.test.cjs
+      - run: npm install --prefix /tmp/kelime-golu-qa jsdom@26.1.0 --no-audit --no-fund
+      - run: node --test tests/kelime-golu-ui.test.cjs
+        env:
+          NODE_PATH: /tmp/kelime-golu-qa/node_modules
