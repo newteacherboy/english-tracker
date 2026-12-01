@@ -37,6 +37,8 @@
     } catch { return true; }
   }
   const plan = () => W.dmAndroidPlan?.plan || (wallet()?.premium ? 'premium_pro' : 'free');
+  const verifiedOfferPlan = () => W.dmProPromoSheet?.verifiedStudentPlan() || Promise.resolve('');
+  const isPremium = () => plan() === 'premium_pro' || W.dmAndroidPlan?.limits?.unlimitedEnergy === true || wallet()?.premium === true;
   const energy = () => Math.max(0, Number(W.genelEnerjiKalan) | 0);
   const capacity = () => Number(W.dmAndroidPlan?.limits?.energyMax || W.genelEnerjiMax) || 25;
   const gold = () => { const g = Number(W.dmAndroidGoldBalance?.() ?? wallet()?.altin); return Number.isFinite(g) ? g : NaN; };
@@ -83,7 +85,7 @@
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     W.dmStartSpotlight?.stop?.();
     const now = energy(), cap = capacity(), p = plan(), v = videoState('energy');
-    const unlimited = W.dmAndroidPlan?.limits?.unlimitedEnergy === true || p === 'premium_pro';
+    const unlimited = isPremium();
     const proLine = canSell() && !unlimited ? (p === 'pro' ? 'Premium Pro ile sınırsız enerji' : 'Pro ile günde 40 enerji') : '';
     const text = v === 'none' ? 'Altınlarınla <b>enerji al</b>, ya da enerjinin yenilenmesini bekle.'
       : `Kısa bir video izle, hemen <b>+${REWARD_ENERGY} enerji</b> kazan ve oyuna devam et.`;
@@ -180,7 +182,10 @@
   }
 
   // ---------------------------------------------------------------- başarı kartı
-  function successCard() {
+  async function successCard(verifiedPlan) {
+    const owner = store.get('ing_token');
+    const tier = verifiedPlan || await verifiedOfferPlan();
+    if (tier !== 'free' || owner !== store.get('ing_token') || isPremium() || busyScreen()) return;
     style(); closeSheet();
     sheet = html(`<div class="dms-veil" role="dialog" aria-modal="true" aria-label="Harika gidiyorsun"><div class="dms-mini">
       <button type="button" class="dms-x" data-close aria-label="Kapat">${ICON_X}</button>
@@ -591,11 +596,14 @@
   // ---------------------------------------------------------------- zamanlama
   let lastEnergy, resultWasOpen = false;
   function afterResult() {
-    setTimeout(() => {
-      if (!native() || busyScreen() || !canOffer()) return;
-      const e = energy(), p = plan(), pl = policy();
+    const owner = store.get('ing_token');
+    setTimeout(async () => {
+      if (!native() || busyScreen() || !canOffer() || isPremium() || owner !== store.get('ing_token')) return;
+      const p = await verifiedOfferPlan();
+      if ((p !== 'free' && p !== 'pro') || isPremium() || busyScreen() || owner !== store.get('ing_token')) return;
+      const e = energy(), pl = policy();
       if (videoState('energy') === 'ok' && pl.canSheet({ e, p })) { enerji('sonuc'); pl.sheetShown(); }
-      else if (canSell() && e >= 5 && pl.canSuccess({ p })) successCard();
+      else if (canSell() && e >= 5 && pl.canSuccess({ p })) void successCard(p);
     }, 1600);
   }
   // Yeni üyeye ilk gün teklif gösterilmez (Aileler politikası ve reklam kuralları ile aynı).
@@ -617,7 +625,10 @@
     new MutationObserver(() => { if (q) return; q = true; requestAnimationFrame(() => { q = false; patch(); swapLegacy(); adCards(); }); }).observe(D.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     setInterval(tick, 1000);
     D.addEventListener('dm:login', () => { trialCache = { owner: '', until: 0, price: null, pending: null }; trialDismissed = ''; pol = null; lastEnergy = undefined; closeSheet(); closePlans(); });
-    W.addEventListener('dm:plan', () => { profileCard(); adCards(); });
+    W.addEventListener('dm:plan', () => {
+      if (isPremium()) closeSheet();
+      profileCard(); adCards();
+    });
     D.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
     tick();
   }

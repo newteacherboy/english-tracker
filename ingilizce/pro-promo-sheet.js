@@ -13,6 +13,7 @@ const PREVIEW_ACCOUNT = 'teachermert';
 const STORAGE_PREFIX = 'dm.proPromo.v1:';
 const BILLING_URL = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
 const PLAN_RECHECK_MS = 60_000;
+const canPromote = plan => plan === 'free' || plan === 'pro';
 let planCheck = null;
 
 /* Glossy multi-color vector illustrations (no OS/device emojis). */
@@ -121,7 +122,7 @@ const token = () => localStorage.getItem('ing_token') || '';
 const isPreviewAccount = () => who().toLowerCase() === PREVIEW_ACCOUNT;
 
 function verifiedPlan(ownerToken) {
-  if (planCheck?.token === ownerToken && (planCheck.pending || Date.now() < planCheck.expires)) {
+  if (planCheck?.token === ownerToken && (planCheck.pending || (!canPromote(planCheck.plan) && Date.now() < planCheck.expires))) {
     return planCheck.pending || Promise.resolve(planCheck.plan);
   }
 
@@ -130,14 +131,16 @@ function verifiedPlan(ownerToken) {
   check.pending = Promise.resolve().then(async () => {
     const response = await fetch(BILLING_URL, {
       method: 'POST',
+      cache: 'no-store',
       headers: { 'Content-Type': 'application/json', 'x-diji-token': ownerToken },
       body: JSON.stringify({ action: 'status' }),
-      signal: AbortSignal.timeout(12_000)
+      signal: AbortSignal.timeout?.(12_000)
     });
     if (!response.ok) return '';
     const status = await response.json();
     if (status.ok !== true || status.role !== 'student') return '';
-    return ['free', 'pro', 'premium_pro'].includes(status.plan) ? status.plan : '';
+    if (status.plan === 'premium_pro' || status.limits?.unlimitedEnergy === true) return 'premium_pro';
+    return canPromote(status.plan) ? status.plan : '';
   }).catch(() => '').then(plan => {
     check.pending = null;
     check.plan = plan;
@@ -203,7 +206,7 @@ async function showCard(index, { preview = false } = {}) {
   const ownerToken = token();
   if (!owner || !ownerToken || isTeacherView() || window.dmGuestMode) return null;
   const plan = await verifiedPlan(ownerToken);
-  if (plan !== 'free' && plan !== 'pro') return null;
+  if (!canPromote(plan)) return null;
   if (planCheck?.token !== ownerToken || planCheck.plan !== plan) return null;
   if (owner !== who() || ownerToken !== token() || busyOnScreen()) return null;
 
@@ -312,13 +315,19 @@ document.addEventListener('dm:login', () => {
 
 window.addEventListener('dm:plan', event => {
   planCheck = null;
-  if (event.detail?.plan === 'premium_pro') document.getElementById('dmProPromoSheet')?.remove();
+  if (event.detail?.plan === 'premium_pro' || event.detail?.limits?.unlimitedEnergy === true) {
+    document.getElementById('dmProPromoSheet')?.remove();
+  }
 });
 
 setInterval(tick, 5000);
 setTimeout(tick, 4500);
 
 window.dmProPromoSheet = {
+  verifiedStudentPlan: () => {
+    const ownerToken = token();
+    return ownerToken && !isTeacherView() && !window.dmGuestMode ? verifiedPlan(ownerToken) : Promise.resolve('');
+  },
   cards: CARDS,
   preview: (index = 0) => showCard(index, { preview: true })
 };

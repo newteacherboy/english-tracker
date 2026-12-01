@@ -412,5 +412,5 @@ function reconcileVisibleRoute(){
 document.addEventListener('dm:state',()=>{preview=null;refreshCards();reconcileVisibleRoute();});
 document.addEventListener('dm:login',()=>{weeklyClaimOwner='';weeklyError='';preview=null;lastRenderedSchoolGrade=0;if(sceneOwner!==who()){latest=null;routeMap=null;mapResize?.disconnect();epoch++;}reconcileVisibleRoute();});window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
 // School route uses its own theme and expanded grade/unit navigator.
-if(typeof document!=='undefined'&&document.createElement&&document.head&&!document.querySelector('script[data-dm-school-journey]')){const loader=document.createElement('script');loader.src='school-journey.js?v=20261113-profile-theme';loader.defer=true;loader.dataset.dmSchoolJourney='1';document.head.append(loader);}
+if(typeof document!=='undefined'&&document.createElement&&document.head&&!document.querySelector('script[data-dm-school-journey]')){const loader=document.createElement('script');loader.src='school-journey.js?v=20261201-parkur-uyelik';loader.defer=true;loader.dataset.dmSchoolJourney='1';document.head.append(loader);}
 })();

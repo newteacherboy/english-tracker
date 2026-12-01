@@ -410,35 +410,42 @@ body #bzPerde#bzPerde#bzPerde.rq-approved.dm-school-game[data-school-appearance=
 body #bzPerde.dm-school-game #bzAlan .sp-question-board > img[src*="learning-assets/characters/"],
 body #bzPerde.dm-school-game #bzAlan .sp-question-board > .dm-school-mascot-duplicate { display:none!important; }
 
-/* Keep the first question's illustrations in a compact grid under the prompt. */
-html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-choices.ml-stop-visual-options{
- --image-columns:2;--choice-image-size:clamp(64px,18dvh,112px);
+/* First question: reserve room for the complete prompt and check button. */
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-choices.ml-stop-visual-options{
+ --image-columns:2;--choice-image-size:clamp(64px,14dvh,110px);
  display:grid!important;grid-template-columns:repeat(var(--image-columns),minmax(0,1fr))!important;
- grid-auto-rows:auto!important;align-content:start!important;gap:8px!important;margin-top:clamp(6px,1.7dvh,14px)!important;
+ grid-auto-rows:auto!important;align-content:start!important;flex:0 0 auto!important;
+ gap:6px!important;margin:0!important;
 }
 #dmStoryLesson .ml-stop-visual-options[data-image-count="3"]{--image-columns:3!important}
-html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-stop-visual-options>button.ml-stop-picture{
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-stop-visual-options>button{
  grid-column:auto!important;min-height:calc(var(--choice-image-size) + 10px)!important;
  height:auto!important;padding:4px!important;border-radius:14px!important;font-size:clamp(12px,3.5vw,16px)!important;
 }
 #dmStoryLesson .ml-stop-visual-options>button :is(img,.ml-art){
- height:var(--choice-image-size);max-width:min(100%,var(--choice-image-size));object-fit:contain;
+ max-height:var(--choice-image-size);max-width:min(100%,var(--choice-image-size));object-fit:contain;
 }
-@media(max-height:580px){
- html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-choices.ml-stop-visual-options{
-  --choice-image-size:clamp(43px,13dvh,72px);
+@media(max-height:700px){
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-choices.ml-stop-visual-options{
+  --choice-image-size:clamp(44px,11dvh,72px);
  }
- html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-task:has(.ml-stop-visual-options) .ml-speech{
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-task>.ml-arena-hero{
+  min-height:0!important;gap:5px!important;padding:5px 7px!important;
+ }
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-arena-papi{
+  max-height:clamp(38px,10dvh,68px)!important;
+ }
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-speech{
   display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;align-items:center!important;
-  gap:6px!important;margin-top:6px!important;padding:6px 9px!important;border-radius:16px!important;
+  gap:6px!important;margin-top:0!important;padding:6px 9px!important;border-radius:16px!important;
  }
- html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-task:has(.ml-stop-visual-options) .ml-speech h2{
-  grid-column:1;grid-row:1;font-size:clamp(18px,4.5vw,23px)!important;line-height:1.18!important;
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-speech h2{
+  grid-column:1;grid-row:1;font-size:clamp(16px,4.5vw,22px)!important;line-height:1.18!important;
  }
- html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-task:has(.ml-stop-visual-options) .ml-speaker{
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-visual-first] .ml-speaker{
   grid-column:2;grid-row:1;width:44px!important;min-width:44px!important;padding:0!important;
  }
- html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-task:has(.ml-stop-visual-options) .ml-live-wave{display:none!important}
+ #dmStoryLesson[data-visual-first] .ml-speech .ml-live-wave{display:none!important}
 }
 
 #dmStoryLesson .ml-stop-picture{display:grid;place-items:center;min-width:0;overflow:hidden}
@@ -571,9 +578,9 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson
 #dmStoryLesson .ml-speaking-status[data-state="answer"]{background:#e3f6ef;color:#164c3e}
 #dmStoryLesson .ml-speaking-status span:empty{display:none}
 #dmStoryLesson .ml-speaking-controls{
- display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:10px;
+ position:relative;display:grid;justify-items:center;align-items:center;gap:6px;
 }
-#dmStoryLesson .ml-speaking-controls>div{grid-column:2;display:grid;justify-items:center;gap:4px}
+#dmStoryLesson .ml-speaking-controls>div{display:grid;justify-items:center;gap:4px}
 #dmStoryLesson .ml-speaking-controls button,#dmStoryLesson .ml-speaking-form button{
  cursor:pointer;border-radius:15px;font:900 14px/1.15 Nunito,system-ui,sans-serif;
 }
@@ -600,7 +607,7 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson
 #dmStoryLesson[data-appearance="night"] [data-speaking-mic][aria-pressed="true"]+[data-speaking-mic-label]{color:#ffadc0}
 #dmStoryLesson [data-speaking-mic-label]{font-weight:900}
 #dmStoryLesson button[data-speaking-hint]{
- grid-column:3;justify-self:start;align-self:center;padding:8px;border:1px solid #f3b3a3;background:#fff7f3;color:#823422;
+ position:absolute;inset-inline-start:calc(50% + clamp(39px,7dvh,53px));top:0;padding:8px;border:1px solid #f3b3a3;background:#fff7f3;color:#823422;
 }
 #dmStoryLesson .ml-speaking-form:not([hidden]){display:flex;align-items:end;justify-content:center;gap:6px}
 #dmStoryLesson .ml-speaking-form label{display:grid;min-width:0;gap:3px;text-align:start;font-size:13px}
@@ -623,8 +630,9 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson
   display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:7px 16px;
  }
  #dmStoryLesson .ml-stop-speaking header{grid-column:1/-1}
- #dmStoryLesson .ml-speaking-card{grid-row:2/span 2}
- #dmStoryLesson .ml-speaking-status,#dmStoryLesson .ml-speaking-controls{grid-column:2}
+ #dmStoryLesson .ml-speaking-card{grid-row:2}
+ #dmStoryLesson .ml-speaking-status{grid-column:2}
+ #dmStoryLesson .ml-speaking-controls{grid-column:1/-1}
  #dmStoryLesson .ml-speaking-form{grid-column:2}
 }
 /* Center both local illustration wrappers and direct images from the word-image pool. */

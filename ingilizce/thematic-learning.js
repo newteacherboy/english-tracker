@@ -44,8 +44,13 @@ function showAnsweredSnapshot(index){
  overlay.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();leave();}};
  modal.append(overlay);overlay.querySelector('[data-review-exit]')?.focus({preventScroll:true});
 }
-if(!document.getElementById('dm-parkur-history-ui-css')){
- const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-parkur-compact-feedback';document.head.append(link);
+const parityCss=document.getElementById('dm-parkur-history-ui-css')||document.createElement('link');
+parityCss.addEventListener('load',scheduleLessonFit,{once:true});
+if(!parityCss.isConnected){
+ parityCss.id='dm-parkur-history-ui-css';
+ parityCss.rel='stylesheet';
+ parityCss.href='parkur-question-parity.css?v=20261201-parkur-uyelik';
+ document.head.append(parityCss);
 }
 
 let economy={energy:null,energyMax:25,gold:null,combo:0},progressRevision=0,fitFrame=0,layoutObserver=null,lastComboReward='';
@@ -641,7 +646,7 @@ function stopDropQuestion({area,actions,cards,targets,pictures,audioButton,compl
  check.onclick=()=>{if(!check.disabled&&!busy&&!accepted)void submit(complete(),null,{alreadySpoken:true,instantFeedback:true});};
  scheduleLessonFit();
 }
-function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!session.finished){renderRecovery();return;}shell();delete modal.dataset.stopPicture;
+function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!session.finished){renderRecovery();return;}shell();delete modal.dataset.stopPicture;delete modal.dataset.visualFirst;
  const tasks=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion);
  if(session.finished||session.cursor>=tasks.length){if(hasSpeakingPractice())renderSpeakingPractice(tasks);else finish();return;}
  const task=tasks[session.cursor],area=modal.querySelector('.ml-task'),actions=modal.querySelector('.ml-actions');modal.dataset.taskKind=task.kind;modal.dataset.schoolShort=String((task.prompt||'').length<=16);area.innerHTML='<p class="ml-eyebrow">'+esc(task.label)+'</p>';
@@ -880,7 +885,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   wrap.querySelectorAll('[data-letter-slot]').forEach(b=>b.onclick=()=>{if(busy||accepted)return;selected[+b.dataset.letterSlot]=null;sync();});
   actions.querySelector('[data-letter-clear]').onclick=()=>{selected.fill(null);sync();};actions.querySelector('[data-letter-check]').onclick=()=>{if(selected.some(x=>x===null))return;const value=[...task.en];task.missing.forEach((p,i)=>value[p]=task.tokens[selected[i]]);submit(value.join(''));};
  }
- if(task.kind==='choice'){const choices=document.createElement('div');choices.className='ml-choices';choices.innerHTML=optionOrder('choice',task.options).map(i=>'<button type="button" data-answer="'+i+'" aria-pressed="false">'+esc(task.options[i])+'</button>').join('');area.append(choices);let chosen=null;const buttons=[...choices.querySelectorAll('button')];if(question===1){const pictures=pictureChoices(task,[...vocabulary,...(chapter.pictureWords||[])]);if(pictures.every(Boolean)){choices.classList.add('ml-stop-visual-options');choices.dataset.imageCount=String(buttons.length);buttons.forEach(b=>{const card=pictures[Number(b.dataset.answer)];b.setAttribute('aria-label',card.tr);questionPicture(b,card);});}}if(buttons.length===3)choices.classList.add('ml-three-choices');actions.innerHTML='<button type="button" class="ml-primary" disabled>Kontrol et →</button>';const check=actions.querySelector('button');buttons.forEach(b=>b.onclick=()=>{if(busy||accepted)return;chosen=b;buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b));x.style.setProperty('border-color',x===b?'#2687e8':'','important');x.style.setProperty('background',x===b?'#e1f1ff':'','important');x.style.setProperty('color',x===b?'#145ca8':'','important');});check.disabled=false;if(task.language!=='en')speech(task.options[+b.dataset.answer],question===5&&task.options.includes(pictureOnly?.tr)?'tr-TR':'en-US');});check.onclick=()=>{if(chosen){buttons.forEach(x=>['border-color','background','color'].forEach(p=>x.style.removeProperty(p)));submit(task.options[+chosen.dataset.answer],chosen,{alreadySpoken:true});}};}
+ if(task.kind==='choice'){const choices=document.createElement('div');choices.className='ml-choices';choices.innerHTML=optionOrder('choice',task.options).map(i=>'<button type="button" data-answer="'+i+'" aria-pressed="false">'+esc(task.options[i])+'</button>').join('');area.append(choices);let chosen=null;const buttons=[...choices.querySelectorAll('button')];if(question===1){const pictures=pictureChoices(task,[...vocabulary,...(chapter.pictureWords||[])]);if(pictures.every(Boolean)){modal.dataset.visualFirst='true';choices.classList.add('ml-stop-visual-options');choices.dataset.imageCount=String(buttons.length);buttons.forEach(b=>{const card=pictures[Number(b.dataset.answer)];b.setAttribute('aria-label',card.tr);questionPicture(b,card);});}}if(buttons.length===3)choices.classList.add('ml-three-choices');actions.innerHTML='<button type="button" class="ml-primary" disabled>Kontrol et →</button>';const check=actions.querySelector('button');buttons.forEach(b=>b.onclick=()=>{if(busy||accepted)return;chosen=b;buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b));x.style.setProperty('border-color',x===b?'#2687e8':'','important');x.style.setProperty('background',x===b?'#e1f1ff':'','important');x.style.setProperty('color',x===b?'#145ca8':'','important');});check.disabled=false;if(task.language!=='en')speech(task.options[+b.dataset.answer],question===5&&task.options.includes(pictureOnly?.tr)?'tr-TR':'en-US');});check.onclick=()=>{if(chosen){buttons.forEach(x=>['border-color','background','color'].forEach(p=>x.style.removeProperty(p)));submit(task.options[+chosen.dataset.answer],chosen,{alreadySpoken:true});}};}
  if(task.kind==='match'){
   let selected=null,matched=[],wrong=null,wrongTimer;const done=new Set(),pairs=task.pairs,visual=task.visualMatch===true;
   const wrap=document.createElement('div');wrap.className='ml-matches ml-linked-match'+(visual?' ml-visual-match':'');
@@ -1062,7 +1067,7 @@ async function startHere(id){
 const API={overview,currentOverview,open,openSchool,close,openAll,startHere,continueRoute:async()=>{await status();return open(next().id);},mount:()=>{},gender:()=> 'neutral',curriculum,mascotAt};window.dmThematicLearning=API;
 document.addEventListener('click',event=>{
  const option=event.target.closest?.('#dmStoryLesson .ml-task button');
- if(!option||option.disabled||option.dataset.dragFinished||option.closest('.ml-stop-speaking,.ml-reference-controls,.ml-reference-sheet')||option.matches('.ml-speaker'))return;
+ if(!option||option.disabled||option.dataset.dragFinished||option.closest('.ml-reference-controls,.ml-reference-sheet')||option.matches('.ml-speaker'))return;
  window.dmAnswerAudio?.cue('answerTap');
  try{navigator.vibrate?.(12);}catch{}
 },true);

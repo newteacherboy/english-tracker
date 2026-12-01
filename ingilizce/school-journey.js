@@ -240,7 +240,7 @@ if(!document.getElementById('dm-school-adventure-v2-css')){
  const link=document.createElement('link');link.id='dm-school-adventure-v2-css';link.rel='stylesheet';link.href='school-adventure-v2.css?v=20261017-home-restore-3';document.head.append(link);
 }
 if(!document.getElementById('dm-parkur-history-ui-css')){
- const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261017-lesson-2';document.head.append(link);
+ const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-parkur-uyelik';document.head.append(link);
 }
 // Loaded last so the calm single-frame question design wins over older layers.
 if(!document.getElementById('dm-school-question-v4-css')){
