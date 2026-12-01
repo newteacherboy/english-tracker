@@ -12,6 +12,9 @@ const v8Enabled=()=>window.DM_THEMATIC_V8_ENABLED!==false;
 let teachingHeard=new Set(),teachingSpeech=0,flightShown=false;
 let schoolBridge=null,comboBreakPromise=Promise.resolve(),comboRewardPromise=Promise.resolve(),finalReviewDraft=null;
 const questionsFor=()=>schoolBridge?10:session?.deckVersion===8?10:stepsFor()-1;
+const hasSpeakingPractice=()=>!!schoolBridge||session?.deckVersion===8;
+const displayedQuestions=()=>questionsFor()+Number(hasSpeakingPractice());
+let stopSpeakingPractice=null;
 const stepsFor=()=>session?.deckVersion===8?14:session?.deckVersion===6?11:session?.deckVersion===5?10:12;
 const taskDeck=(c,previous,version)=>c.schoolTasks|| (version===8?window.DMThematicV8Candidate?.build(c,previous,visualDeck,data?.chapters||[]):core.deck(c,previous,version));
 let v8Loading=null;
@@ -42,7 +45,7 @@ function showAnsweredSnapshot(index){
  modal.append(overlay);overlay.querySelector('[data-review-exit]')?.focus({preventScroll:true});
 }
 if(!document.getElementById('dm-parkur-history-ui-css')){
- const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-stop-guidance';document.head.append(link);
+ const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-stop-speaking';document.head.append(link);
 }
 
 let economy={energy:null,energyMax:25,gold:null,combo:0},progressRevision=0,fitFrame=0,layoutObserver=null,lastComboReward='';
@@ -127,7 +130,7 @@ async function openAll(){
  }
  paint();
 }
-function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.();origin=null;}
+function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;stopSpeakingPractice?.();stopSpeakingPractice=null;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.();origin=null;}
 // School Route supplies its bank-backed tasks and verified session; the view is shared.
 async function openSchool(bridge,prepare){
  return showEntry(bridge.chapter,{bridge,prepare,force:true,parent:window.dmViewHistory?.capture()});
@@ -199,7 +202,7 @@ function showEntry(C,{bridge=null,prepare,force,parent}){
  };
  return load();
 }
-function back(){if(!modal)return;if(modal.classList.contains('ml-entry')){close();return;}if(busy)return;if(!modal.querySelector('.ml-complete')&&typeof window.dmSoruPanel?.confirmExit==='function'){const ticket=epoch;window.dmSoruPanel.confirmExit(()=>{if(ticket===epoch&&modal)close();});return;}try{speechSynthesis.cancel();}catch{}entry();scheduleLessonFit();}
+function back(){if(!modal)return;stopSpeakingPractice?.();if(modal.classList.contains('ml-entry')){close();return;}if(busy)return;if(!modal.querySelector('.ml-complete')&&typeof window.dmSoruPanel?.confirmExit==='function'){const ticket=epoch;window.dmSoruPanel.confirmExit(()=>{if(ticket===epoch&&modal)close();});return;}try{speechSynthesis.cancel();}catch{}entry();scheduleLessonFit();}
 function teachingCards(task){if(task.lessonCards)return task.lessonCards;const cards=[...(session.deckVersion===8||schoolBridge?chapter.cards:task.cards)];if(session.deckVersion===8&&cards.length<4&&!schoolBridge){for(const c of chapter.examples||[])if(cards.length<4&&!cards.some(x=>core.norm(x.en)===core.norm(c.en)))cards.push(c);}return cards;}
 function entry(){
  if(!modal||!chapter)return;
@@ -216,7 +219,7 @@ function entry(){
 }
 function syncEntry(){
  const tasks=session?taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion):null;
- const first=tasks?.find(t=>t.kind==='teach'),count=tasks?.filter(t=>t.kind!=='teach').length??10;
+ const first=tasks?.find(t=>t.kind==='teach'),count=(tasks?.filter(t=>t.kind!=='teach').length??10)+Number(hasSpeakingPractice());
  const resume=session?.cursor>0&&!session.finished,replay=!!session?.replay||!!schoolBridge?.entryMeta?.completed;
  const label=schoolBridge?(resume?'Okul Yolunda Devam Et':'Okul Yoluna Başla'):session?.needsRecovery?'Pekiştirmeye Devam Et':resume?'Öğrenme Yolunda Devam Et':replay?'Yolu Yeniden Keşfet':'Öğrenme Yoluna Başla';
  const prize=modal.querySelector('.ml-prize-copy'),start=modal.querySelector('.ml-entry-start');
@@ -277,7 +280,7 @@ function dmLearningShowPicture(task,area){
 function lessonTheme(){return window.dmDayNightTheme?.themeFor()||document.documentElement.dataset.dmTheme||'day';}
 function applyLessonTheme(value){if(modal)modal.dataset.appearance=value;}
 document.addEventListener('dm:theme',()=>applyLessonTheme(lessonTheme()));
-function shell(){const q=Math.max(0,Math.min(stepsFor(),session.cursor));modal.innerHTML='<section class="ml-shell"><header class="ml-header"><button type="button" data-back aria-label="Öğrenme yoluna dön">‹</button><div><small>'+esc(chapter.cefr+' · '+chapter.theme)+' · '+chapter.routeNumber+'. durak</small><h1>'+esc(chapter.topicTitle)+'</h1></div><button type="button" data-voice aria-pressed="'+voice+'" aria-label="Sesi aç veya kapat">'+(voice?'🔊':'🔇')+'</button></header>'+hudMarkup()+'<div class="ml-arena-title" aria-hidden="true"><span>✦</span> DijiMedu ile Öğren <span>✦</span></div><div class="ml-progress"><progress max="'+stepsFor()+'" value="'+q+'" aria-label="Bölüm ilerlemesi"></progress><span>'+ ((session.deckVersion===8&&session.cursor<4||schoolBridge&&session.cursor<2)?'Dinle ve Öğren':(schoolBridge?Math.max(1,q-1):session.deckVersion===8?Math.max(1,q-3):q)+' / '+questionsFor()+' soru')+'</span><nav class="ml-question-history" aria-label="Bölüm içinde gezin"><button type="button" data-ml-review-open aria-label="Önceki cevaplanmış soruyu gör" '+(reviewSnapshots.size?'':'disabled')+'>←</button><button type="button" aria-label="Sonraki soruya ilerle" disabled>→</button></nav></div><main class="ml-board"><div class="ml-stage"><div class="ml-task"></div><div class="ml-feedback" role="status" aria-live="polite"></div><div class="ml-actions"></div></div></main><footer>Öğrenme kartları + '+questionsFor()+' soru'+(session.replay?' · Tekrar turu, ek ödül verilmez':'')+'</footer></section>';applyLessonTheme(lessonTheme());modal.scrollTop=0;modal.querySelector('[data-back]').onclick=back;modal.querySelector('[data-voice]').onclick=()=>{voice=!voice;modal.querySelector('[data-voice]').textContent=voice?'🔊':'🔇';modal.querySelector('[data-voice]').setAttribute('aria-pressed',String(voice));if(!voice)window.speechSynthesis?.cancel();};modal.querySelector('[data-ml-review-open]')?.addEventListener('click',()=>showAnsweredSnapshot(Math.max(...reviewSnapshots.keys())));dialogKeys(modal,back);scheduleLessonFit();}
+function shell(){const q=Math.max(0,Math.min(stepsFor(),session.cursor));modal.innerHTML='<section class="ml-shell"><header class="ml-header"><button type="button" data-back aria-label="Öğrenme yoluna dön">‹</button><div><small>'+esc(chapter.cefr+' · '+chapter.theme)+' · '+chapter.routeNumber+'. durak</small><h1>'+esc(chapter.topicTitle)+'</h1></div><button type="button" data-voice aria-pressed="'+voice+'" aria-label="Sesi aç veya kapat">'+(voice?'🔊':'🔇')+'</button></header>'+hudMarkup()+'<div class="ml-arena-title" aria-hidden="true"><span>✦</span> DijiMedu ile Öğren <span>✦</span></div><div class="ml-progress"><progress max="'+(stepsFor()+Number(hasSpeakingPractice()))+'" value="'+q+'" aria-label="Bölüm ilerlemesi"></progress><span>'+ ((session.deckVersion===8&&session.cursor<4||schoolBridge&&session.cursor<2)?'Dinle ve Öğren':(schoolBridge?Math.max(1,q-1):session.deckVersion===8?Math.max(1,q-3):q)+' / '+displayedQuestions()+' soru')+'</span><nav class="ml-question-history" aria-label="Bölüm içinde gezin"><button type="button" data-ml-review-open aria-label="Önceki cevaplanmış soruyu gör" '+(reviewSnapshots.size?'':'disabled')+'>←</button><button type="button" aria-label="Sonraki soruya ilerle" disabled>→</button></nav></div><main class="ml-board"><div class="ml-stage"><div class="ml-task"></div><div class="ml-feedback" role="status" aria-live="polite"></div><div class="ml-actions"></div></div></main><footer>Öğrenme kartları + '+displayedQuestions()+' soru'+(session.replay?' · Tekrar turu, ek ödül verilmez':'')+'</footer></section>';applyLessonTheme(lessonTheme());modal.scrollTop=0;modal.querySelector('[data-back]').onclick=back;modal.querySelector('[data-voice]').onclick=()=>{voice=!voice;modal.querySelector('[data-voice]').textContent=voice?'🔊':'🔇';modal.querySelector('[data-voice]').setAttribute('aria-pressed',String(voice));if(!voice)window.speechSynthesis?.cancel();};modal.querySelector('[data-ml-review-open]')?.addEventListener('click',()=>showAnsweredSnapshot(Math.max(...reviewSnapshots.keys())));dialogKeys(modal,back);scheduleLessonFit();}
 
 function scheduleLessonFit(){if(!modal)return;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=requestAnimationFrame(fitLesson);}
 function fitLesson(){
@@ -556,25 +559,32 @@ function stopDropQuestion({area,actions,cards,targets,pictures,audioButton,compl
  const wrap=document.createElement('section');wrap.className='ml-stop-drop';wrap.dataset.layout=pictures?'pictures':'words';
  const left=optionOrder('drag-cards',cards),right=optionOrder('drop-targets',targets);
  if(!pictures&&left.length===right.length&&right.every((value,i)=>value===left[i]))right.push(right.shift());
- wrap.style.setProperty('--columns',cards.length);
- const instruction=pictures?'İngilizce ifadeye uyan görseli alttaki kutunun üzerine sürükle.':'Üstteki İngilizce kartları alttaki Türkçe karşılıklarının üzerine sürükle.';
- wrap.innerHTML='<header class="ml-stop-guidance"><h2>'+instruction+'</h2><p>İstersen önce karta, sonra kutuya dokun. Bitirince Kontrol et’e dokun.</p></header>'+
-  '<div class="ml-stop-drag-bank" aria-label="Sürüklenebilir kartlar">'+left.map(i=>
-  '<button type="button" data-drag-card="'+i+'" aria-pressed="false" aria-label="'+esc(pictures?cards[i].tr:cards[i].en)+'">'+(pictures?'':esc(cards[i].en))+'</button>'
- ).join('')+'</div><div class="ml-stop-targets" aria-label="Bırakma alanı">'+right.map(i=>
-  '<button type="button" data-drop-target="'+i+'"><b lang="'+(pictures?'en':'tr')+'">'+esc(pictures?targets[i].en:targets[i].tr)+'</b><span></span></button>'
- ).join('')+'</div><p data-drop-status role="status" aria-live="polite"></p>';
+ wrap.style.setProperty(pictures?'--columns':'--rows',cards.length);
+ const dragBank='<div class="ml-stop-drag-bank" aria-label="'+(pictures?'Sürüklenebilir kartlar':'İngilizce kartlar')+'">'+left.map(i=>
+  '<button type="button" data-drag-card="'+i+'" aria-pressed="false" '+(pictures?'aria-label="'+esc(cards[i].tr)+'"':'lang="en"')+'>'+(pictures?'':esc(cards[i].en))+'</button>'
+ ).join('')+'</div>';
+ const dropTargets='<div class="ml-stop-targets" aria-label="'+(pictures?'Bırakma alanı':'Türkçe karşılıklar')+'">'+right.map(i=>
+  '<button type="button" data-drop-target="'+i+'"><b lang="'+(pictures?'en':'tr')+'">'+esc(pictures?targets[i].en:targets[i].tr)+'</b><span lang="en"></span></button>'
+ ).join('')+'</div>';
+ const statusMarkup='<p data-drop-status role="status" aria-live="polite"></p>';
+ wrap.innerHTML=pictures
+  ? '<header class="ml-stop-guidance"><h2>İngilizce ifadeye uyan görseli alttaki kutunun üzerine sürükle.</h2><p>İstersen önce karta, sonra kutuya dokun. Bitirince Kontrol et’e dokun.</p></header>'+dragBank+dropTargets+statusMarkup
+  : '<header class="ml-stop-guidance"><h2>İfadeleri eşleştir</h2><p>İngilizce kartı Türkçe karşılığına sürükle.</p></header>'+
+   '<div class="ml-stop-word-columns"><div class="ml-stop-word-column"><h3>İngilizce</h3>'+dragBank+'</div><div class="ml-stop-word-column"><h3>Türkçe</h3>'+dropTargets+'</div></div>';
  if(audioButton){
   const targetRow=document.createElement('div');targetRow.className='ml-stop-audio-target';
   const dropTargets=wrap.querySelector('.ml-stop-targets');dropTargets.replaceWith(targetRow);targetRow.append(dropTargets,audioButton);
  }
  area.append(wrap);
  audioButton?.playVoice();
- const buttons=[...wrap.querySelectorAll('[data-drag-card]')],spots=[...wrap.querySelectorAll('[data-drop-target]')],status=wrap.querySelector('[data-drop-status]');
+ const buttons=[...wrap.querySelectorAll('[data-drag-card]')],spots=[...wrap.querySelectorAll('[data-drop-target]')];
  if(pictures)buttons.forEach(b=>questionPicture(b,cards[Number(b.dataset.dragCard)]));
  const matches=new Set();
  let selected=null,drag=null;
- actions.innerHTML='<button type="button" class="ml-primary" disabled>Kontrol et →</button>';
+ actions.innerHTML=(pictures?'':statusMarkup)+'<button type="button" class="ml-primary" disabled>Kontrol et →</button>';
+ const status=(pictures?wrap:actions).querySelector('[data-drop-status]');
+ const matchCount=()=>matches.size+' / '+targets.length+' eşleşme';
+ if(!pictures)status.textContent=matchCount();
  const check=actions.querySelector('button');
  const select=b=>{selected=b;buttons.forEach(button=>button.setAttribute('aria-pressed',String(button===b)));};
  function drop(button,spot){
@@ -582,11 +592,11 @@ function stopDropQuestion({area,actions,cards,targets,pictures,audioButton,compl
   const card=cards[Number(button.dataset.dragCard)],target=targets[Number(spot.dataset.dropTarget)];
   const good=core.norm(card.tr)===core.norm(target.tr)&&(!pictures||core.norm(card.en)===core.norm(target.en));
   select(null);window.dmAnswerFeedback?.(good,'match');
-  if(!good){breakCombo();status.textContent='Tekrar dene.';return;}
+  if(!good){breakCombo();status.textContent=pictures?'Tekrar dene.':matchCount()+' · Tekrar dene.';return;}
   matches.add(target);button.disabled=true;button.classList.add('is-placed');spot.disabled=true;spot.classList.add('is-correct');
   if(pictures)questionPicture(spot.querySelector('span'),card);
   else spot.querySelector('span').textContent=card.en;
-  status.textContent='✓ '+matches.size+' / '+targets.length;
+  status.textContent=pictures?'✓ '+matches.size+' / '+targets.length:matchCount();
   check.disabled=matches.size!==targets.length;
  }
  for(const b of buttons){
@@ -617,7 +627,10 @@ function stopDropQuestion({area,actions,cards,targets,pictures,audioButton,compl
  check.onclick=()=>{if(!check.disabled&&!busy&&!accepted)void submit(complete(),null,{alreadySpoken:true,instantFeedback:true});};
  scheduleLessonFit();
 }
-function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!session.finished){renderRecovery();return;}shell();delete modal.dataset.stopPicture;if(session.finished||session.cursor>=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion).length){finish();return;}const tasks=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion),task=tasks[session.cursor],area=modal.querySelector('.ml-task'),actions=modal.querySelector('.ml-actions');modal.dataset.taskKind=task.kind;modal.dataset.schoolShort=String((task.prompt||'').length<=16);area.innerHTML='<p class="ml-eyebrow">'+esc(task.label)+'</p>';
+function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!session.finished){renderRecovery();return;}shell();delete modal.dataset.stopPicture;
+ const tasks=taskDeck(chapter,data?.chapters.find(c=>c.id===chapter.previousId),session.deckVersion);
+ if(session.finished||session.cursor>=tasks.length){if(hasSpeakingPractice())renderSpeakingPractice(tasks);else finish();return;}
+ const task=tasks[session.cursor],area=modal.querySelector('.ml-task'),actions=modal.querySelector('.ml-actions');modal.dataset.taskKind=task.kind;modal.dataset.schoolShort=String((task.prompt||'').length<=16);area.innerHTML='<p class="ml-eyebrow">'+esc(task.label)+'</p>';
  const question=tasks.slice(0,session.cursor+1).filter(t=>t.kind!=='teach').length;
  const setInstruction=text=>area.querySelectorAll('.ml-eyebrow,.ml-school-instruction').forEach(el=>{el.textContent=text;});
  const useTextClue=()=>setInstruction('Türkçe ipucuna uygun İngilizce ifadeyi seç.');
@@ -893,6 +906,121 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
  if(task.kind==='order'){let parts=[];area.insertAdjacentHTML('beforeend','<div class="ml-sentence" aria-live="polite">Cümlen burada oluşacak.</div><div class="ml-tokens">'+optionOrder('tokens',task.tokens).map(i=>({s:task.tokens[i],i})).map(x=>'<button type="button" data-token="'+x.i+'">'+esc(x.s)+'</button>').join('')+'</div>');const sentence=area.querySelector('.ml-sentence');const sync=()=>{actions.querySelector('[data-check]').disabled=parts.length!==task.tokens.length;sentence.innerHTML=parts.length?parts.map((token,slot)=>{const correct=core.norm(task.tokens[token])===core.norm(task.tokens[slot]);return '<button type="button" class="ml-sentence-token '+(correct?'ml-live-correct':'ml-live-wrong')+'" data-placed-token="'+slot+'" aria-label="'+esc((correct?'Doğru yerde: ':'Yanlış yerde: ')+task.tokens[token]+'. Geri almak için dokun')+'">'+esc(task.tokens[token])+'</button>';}).join(' '):'Cümlen burada oluşacak.';area.querySelectorAll('[data-token]').forEach(b=>b.disabled=parts.includes(+b.dataset.token));sentence.querySelectorAll('[data-placed-token]').forEach(b=>b.onclick=()=>{if(busy||accepted)return;if(task.join!=='')speech(task.tokens[parts[+b.dataset.placedToken]]);parts.splice(+b.dataset.placedToken,1);sync();});};area.querySelectorAll('[data-token]').forEach(b=>b.onclick=()=>{if(busy||accepted||parts.includes(+b.dataset.token))return;parts.push(+b.dataset.token);const good=core.norm(task.tokens[parts.at(-1)])===core.norm(task.tokens[parts.length-1]);if(!good)breakCombo();sync();if(task.join!=='')speech(task.tokens[parts.at(-1)]);window.dmAnswerFeedback?.(good,'letter');});actions.innerHTML='<button type="button" data-clear>Yeniden sırala</button><button type="button" class="ml-primary" data-check disabled>Kontrol et</button>';actions.querySelector('[data-clear]').onclick=render;actions.querySelector('[data-check]').onclick=()=>{if(parts.length===task.tokens.length)submit(parts.map(i=>task.tokens[i]).join(task.join??' '));};}
  reference(area,[...chapter.cards,...chapter.examples,...(chapter.reference||[])].filter((c,i,a)=>a.findIndex(x=>x.en===c.en)===i));
 }
+function renderSpeakingPractice(tasks){
+ const first=tasks.find(t=>t.kind==='teach');
+ const cards=(first?teachingCards(first):chapter.cards).filter(c=>c?.en&&c.tr);
+ if(!cards.length){finish();return;}
+ modal.dataset.taskKind='speaking';
+ modal.querySelector('.ml-progress progress').value=stepsFor()+1;
+ modal.querySelector('.ml-progress span').textContent=(questionsFor()+1)+' / '+(questionsFor()+1)+' soru';
+ const area=modal.querySelector('.ml-task');
+ area.innerHTML='<section class="ml-stop-speaking"><header><h2>İngilizcesini söyle</h2><p data-speaking-count></p><div class="ml-speaking-track" aria-hidden="true">'+cards.map(()=>'<i></i>').join('')+'</div></header>'+
+  '<div class="ml-speaking-card"><div data-speaking-picture aria-hidden="true"></div><h3 lang="tr"></h3></div>'+
+  '<div class="ml-speaking-status" role="status" aria-live="polite"><strong></strong><span></span></div>'+
+  '<div class="ml-speaking-controls"><div><button type="button" data-speaking-mic aria-pressed="false" aria-label="Konuş"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-4 0h8"/></svg></button><span data-speaking-mic-label></span></div><button type="button" data-speaking-hint hidden>💡 İpucu</button></div>'+
+  '<form class="ml-speaking-form" hidden><label>İngilizcesini yaz <input lang="en" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button type="submit">Kontrol et</button></form></section>';
+ const panel=area.firstElementChild;
+ const mic=panel.querySelector('[data-speaking-mic]'),micLabel=panel.querySelector('[data-speaking-mic-label]');
+ const hint=panel.querySelector('[data-speaking-hint]'),status=panel.querySelector('.ml-speaking-status');
+ const form=panel.querySelector('form'),input=form.querySelector('input');
+ const Recognition=window.dmPapiSpeechRecognition||window.SpeechRecognition||window.webkitSpeechRecognition;
+ const normalize=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+ let cardIndex=0,misses=0,listening=false,correcting=false,recognition=null,restart=0,listenGeneration=0;
+ function message(title,detail='',state=''){
+  status.dataset.state=state;status.firstElementChild.textContent=title;status.lastElementChild.textContent=detail;
+ }
+ function paintMic(){
+  const label=listening?'Dinliyorum…':misses?'Tekrar konuş':'Konuş';
+  mic.setAttribute('aria-pressed',String(listening));mic.setAttribute('aria-label',listening?'Dinlemeyi durdur':label);micLabel.textContent=label;
+ }
+ function stopListening(){
+  listening=false;listenGeneration++;clearTimeout(restart);
+  const previous=recognition;recognition=null;
+  try{previous?.abort();}catch{}
+  paintMic();
+ }
+ stopSpeakingPractice=stopListening;
+ function fallback(reason){
+  stopListening();form.hidden=false;
+  message(reason,'Cevabını yazarak devam edebilirsin.','retry');
+ }
+ function showCard(){
+  misses=0;hint.hidden=true;input.value='';
+  const card=cards[cardIndex];
+  panel.querySelector('[data-speaking-count]').textContent=(cardIndex+1)+' / '+cards.length+' kart';
+  [...panel.querySelectorAll('.ml-speaking-track i')].forEach((bar,i)=>bar.classList.toggle('is-current',i<=cardIndex));
+  panel.querySelector('h3').textContent=card.tr;
+  const picture=document.createElement('div');picture.dataset.speakingPicture='';picture.setAttribute('aria-hidden','true');
+  panel.querySelector('[data-speaking-picture]').replaceWith(picture);
+  questionPicture(picture,card,()=>{picture.hidden=true;});
+  message(form.hidden?(listening?'Sıra sende':'Mikrofona dokun ve İngilizcesini söyle.'):'İngilizcesini yaz ve kontrol et.');
+  paintMic();scheduleLessonFit();
+ }
+ function advance(){
+  if(!panel.isConnected)return;
+  cardIndex++;
+  if(cardIndex>=cards.length){stopListening();stopSpeakingPractice=null;finish();return;}
+  showCard();
+ }
+ function grade(transcripts){
+  if(correcting||!panel.isConnected)return;
+  const attempts=transcripts.map(normalize).filter(Boolean);
+  if(!attempts.length)return;
+  const answer=cards[cardIndex].en;
+  const correct=attempts.includes(normalize(answer));
+  window.dmAnswerFeedback?.(correct);
+  if(correct){advance();return;}
+  misses++;
+  if(misses===1){hint.hidden=false;message('Tekrar dene','Bir hakkın daha var.','retry');paintMic();return;}
+  const resume=listening;
+  stopListening();hint.hidden=true;correcting=true;mic.disabled=true;form.querySelector('button').disabled=true;
+  message('Doğrusu',answer,'answer');status.lastElementChild.lang='en';
+  const readyAt=Date.now()+1250,resumeGeneration=listenGeneration;
+  speech(answer,'en-US',()=>setTimeout(()=>{
+   if(!panel.isConnected)return;
+   correcting=false;mic.disabled=false;form.querySelector('button').disabled=false;status.lastElementChild.removeAttribute('lang');
+   advance();
+   if(resume&&resumeGeneration===listenGeneration&&panel.isConnected&&!document.hidden)startListening();
+  },Math.max(0,readyAt-Date.now())));
+ }
+ function beginRecognition(){
+  if(!listening||!panel.isConnected)return;
+  try{
+   const run=new Recognition();recognition=run;
+   const current=()=>recognition===run&&listening&&panel.isConnected;
+   run.lang='en-US';run.continuous=true;run.interimResults=false;run.maxAlternatives=3;
+   run.onresult=e=>{
+    if(!current())return;
+    const result=Array.from(e.results||[]).slice(e.resultIndex||0).find(item=>item.isFinal!==false);
+    if(result)grade(Array.from(result,option=>option.transcript));
+   };
+   run.onerror=e=>{
+    if(!current()||['no-speech','aborted'].includes(e.error))return;
+    fallback(['not-allowed','service-not-allowed'].includes(e.error)?'Mikrofon izni verilmedi.':'Mikrofon şu anda kullanılamıyor.');
+   };
+   run.onend=()=>{
+    if(!current())return;
+    recognition=null;restart=setTimeout(beginRecognition,200);
+   };
+   run.start();
+  }catch{fallback('Mikrofon açılamadı.');}
+ }
+ function startListening(){
+  if(!Recognition){fallback('Bu cihazda konuşma tanıma kullanılamıyor.');return;}
+  if(correcting)return;
+  stopLessonSpeech();form.hidden=true;listening=true;paintMic();beginRecognition();
+ }
+ mic.onclick=()=>{if(listening){stopListening();return;}startListening();};
+ hint.onclick=()=>{
+  stopListening();
+  const firstWord=cards[cardIndex].en.trim().split(/\s+/)[0];
+  const firstLetter=[...firstWord][0];
+  message('İpucu','İngilizce ifade “'+firstLetter.toUpperCase()+'” harfiyle başlıyor.','hint');
+ };
+ form.onsubmit=e=>{e.preventDefault();grade([input.value]);input.value='';};
+ showCard();
+ if(!Recognition)fallback('Bu cihazda konuşma tanıma kullanılamıyor.');
+}
 function finish(){
  if(schoolBridge){const bridge=schoolBridge;bridge.finish(session);return;}
  if(!session.replay)document.dispatchEvent(new Event('dm:lesson-completed'));
@@ -916,6 +1044,7 @@ async function startHere(id){
  return open(id);
 }
 const API={overview,currentOverview,open,openSchool,close,openAll,startHere,continueRoute:async()=>{await status();return open(next().id);},mount:()=>{},gender:()=> 'neutral',curriculum,mascotAt};window.dmThematicLearning=API;
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeakingPractice?.();});
 document.addEventListener('dm:login',()=>{close(true);if(owner!==identity()){owner='';progress=[];loadedAt=0;}economy={energy:null,energyMax:25,gold:null,combo:0};progressRevision++;lastComboReward='';document.getElementById('mlThemeList')?.remove();});
 window.addEventListener('resize',scheduleLessonFit);window.visualViewport?.addEventListener('resize',scheduleLessonFit);document.fonts?.ready?.then(scheduleLessonFit);
 setInterval(()=>{if(modal&&identity()!==lessonOwner)close(true);},1000);
