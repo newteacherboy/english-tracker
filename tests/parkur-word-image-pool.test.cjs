@@ -8,6 +8,20 @@ test('Teaching visual pool matches both languages, never English alone, and fetc
  const result=await Promise.all([p.resolve(' Apple ','ELMA'),p.resolve('right','sağ'),p.resolve('right','doğru',256),p.resolve('right','yanlış'),p.resolve('apple','')]);
  assert.ok(result[0].endsWith('/512/0147.webp'));assert.ok(result[1].endsWith('/512/0222.webp'));assert.ok(result[2].endsWith('/256/0223.webp'));assert.equal(result[3],null);assert.equal(result[4],null);assert.equal(calls,1);
 });
+test('Turkish-only choices use unique artwork and Turkish case folding',async()=>{
+ const manifest={
+  '0749':entry('0749','technology','teknoloji'),
+  '0222':entry('0222','right','doğru'),
+  '0223':entry('0223','correct','doğru'),
+  '0024':entry('0024','run','ıslak')
+ };
+ const pool=setup(async()=>({ok:true,json:async()=>manifest}));
+ assert.match(await pool.resolveTranslation(' TEKNOLOJİ ',256),/256\/0749\.webp$/);
+ assert.match(await pool.resolveTranslation('ISLAK',256),/256\/0024\.webp$/);
+ assert.equal(await pool.resolveTranslation('doğru',256),null);
+ assert.equal(await pool.resolveTranslation('bilinmeyen',256),null);
+ assert.match(await pool.resolve('right','doğru',256),/256\/0222\.webp$/);
+});
 test('Reject conflicting pairs and noncanonical paths; distinguish punctuation',()=>{
  const p=setup();const index=p.index({'0001':entry('0001','cat','kedi'),'0002':entry('0002','Cat','kedi'),'0003':{...entry('0003','dog','köpek'),path:'https://other.example/x'},'0004':entry('0004','Can I?','Olur mu?')});
  assert.equal(index.size,1);assert.equal(index.get(p.key('Can I?','Olur mu?')),'0004');assert.equal(index.get(p.key('Can I','Olur mu?')),undefined);

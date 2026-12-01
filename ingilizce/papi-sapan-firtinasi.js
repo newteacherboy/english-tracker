@@ -303,6 +303,7 @@
   const MAX_PULL = 124;
   const GRAVITY = 940;
   const LAUNCH_POWER = 8.4;
+  const TARGET_CARD_WIDTHS = [86, 72, 64];
 
   let root = null, canvas = null, ctx = null, rafId = 0, toastTimer = 0, cdInterval = 0;
   let viewW = 800, viewH = 600, dpr = 1, scale = 1, camX = 0, baseCamX = 0, targetCamX = 0, camOffsetY = 0;
@@ -765,7 +766,18 @@
   }
 
   function makeTarget(x, y, wordObj, isCorrect) {
-    return { x, y, r: 27, vx: 0, vy: 0, angle: 0, omega: 0, word: wordObj, isCorrect, alive: true, bobPhase: Math.random() * Math.PI * 2, dizzy: 0 };
+    const target = { x, y, r: 27, vx: 0, vy: 0, angle: 0, omega: 0, word: wordObj, isCorrect, alive: true, bobPhase: Math.random() * Math.PI * 2, dizzy: 0, artwork: null };
+    const pool = window.DMWordImagePool;
+    // Solo choices all use the same lookup. The server exposes English only for the prompt.
+    const artwork = soloRun ? pool?.resolveTranslation?.(wordObj.tr, 256)
+      : pool?.resolve?.(wordObj.en, wordObj.tr, 256);
+    artwork?.then(path => {
+      if (!path || !target.alive || !state.targets.includes(target)) return;
+      const image = new Image();
+      target.artwork = image;
+      image.src = path;
+    }).catch(() => {});
+    return target;
   }
 
   function buildStage(stageIdx) {
@@ -789,12 +801,15 @@
     };
 
     if (stageIdx === 0) {
-      // Kule 1: Ferah 2 bölmeli ahşap-cam başlangıç kulesi
-      addB(-120, 0, 22, 102, 'wood'); addB(0, 0, 22, 102, 'wood'); addB(120, 0, 22, 102, 'wood');
-      addB(-60, 102, 138, 20, 'wood'); addB(60, 102, 138, 20, 'wood');
-      addB(-55, 122, 20, 84, 'glass'); addB(55, 122, 20, 84, 'glass');
-      addB(0, 206, 136, 18, 'wood');
-      addT(-60, 0, 0); addT(60, 0, 1); addT(0, 122, 2);
+      // Keep the original dimensions for deterministic duel shot replays.
+      const lowerHeight = duelTurn ? 102 : 136;
+      const upperHeight = duelTurn ? 84 : 118;
+      const upperFloor = lowerHeight + 20;
+      addB(-120, 0, 22, lowerHeight, 'wood'); addB(0, 0, 22, lowerHeight, 'wood'); addB(120, 0, 22, lowerHeight, 'wood');
+      addB(-60, lowerHeight, 138, 20, 'wood'); addB(60, lowerHeight, 138, 20, 'wood');
+      addB(-55, upperFloor, 20, upperHeight, 'glass'); addB(55, upperFloor, 20, upperHeight, 'glass');
+      addB(0, upperFloor + upperHeight, 136, 18, 'wood');
+      addT(-60, 0, 0); addT(60, 0, 1); addT(0, upperFloor, 2);
     } else if (stageIdx === 1) {
       // Kule 2: İkiz Kule + Cam Köprü + TNT
       addB(-145, 0, 22, 108, 'wood'); addB(-45, 0, 22, 108, 'wood'); addB(-95, 108, 124, 20, 'wood');
@@ -1459,25 +1474,64 @@
     const bob = Math.sin(state.time * 3.8 + t.bobPhase) * 2.5;
     const wob = t.dizzy > 0 ? Math.sin(state.time * 32) * 0.22 : Math.sin(state.time * 2.1 + t.bobPhase) * 0.04;
     ctx.save();
-    ctx.translate(t.x, t.y + bob); ctx.rotate(wob);
-    const sz = t.r * 2.28;
+    ctx.translate(t.x, t.y + bob + 4); ctx.rotate(wob);
+    const sz = t.r * 1.88;
     if (imgTarget.complete && imgTarget.naturalWidth > 0) ctx.drawImage(imgTarget, -sz / 2, -sz / 2, sz, sz);
-    else { ctx.fillStyle = '#2dd4bf'; ctx.beginPath(); ctx.arc(0, 0, t.r, 0, Math.PI * 2); ctx.fill(); }
+    else { ctx.fillStyle = '#2dd4bf'; ctx.beginPath(); ctx.arc(0, 0, sz / 2, 0, Math.PI * 2); ctx.fill(); }
     ctx.restore();
 
-    ctx.save();
+    drawTargetCard(t, bob);
+  }
+
+  function drawTargetCard(t, bob) {
+    // The first three towers have different clearances between their roof and pillars.
+    const w = TARGET_CARD_WIDTHS[state.stage] ?? 86;
+    const h = state.stage === 0 && !duelTurn ? 80 : state.stage === 2 ? 41 : 50;
+    const x = t.x - w / 2;
+    const y = t.y - h - 6 + bob * 0.45;
+    const inset = 4;
+    const innerW = w - inset * 2;
     const label = t.word.tr;
-    ctx.font = '900 15px Nunito, sans-serif';
-    const tw = ctx.measureText(label).width;
-    const pw = Math.max(76, tw + 22), ph = 28;
-    const bx = t.x - pw / 2, by = t.y - t.r - 40 + bob * 0.6;
-    ctx.fillStyle = 'rgba(8,47,73,0.22)'; ctx.beginPath(); ctx.roundRect(bx, by + 3, pw, ph, 14); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(bx, by, pw, ph, 14); ctx.fill();
-    ctx.strokeStyle = t.dizzy > 0 ? '#ef4444' : '#0284c7'; ctx.lineWidth = 2.4; ctx.stroke();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath(); ctx.moveTo(t.x - 6, by + ph - 1); ctx.lineTo(t.x + 6, by + ph - 1); ctx.lineTo(t.x, by + ph + 7); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#0f172a'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText(label, t.x, by + ph / 2 + 0.5);
+    const art = t.artwork;
+    const hasArt = art?.complete && art.naturalWidth > 0;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(8,47,73,0.25)';
+    ctx.beginPath(); ctx.roundRect(x, y + 2, w, h, 9); ctx.fill();
+    ctx.fillStyle = t.dizzy > 0 ? '#dc4448' : '#0578b2';
+    ctx.beginPath(); ctx.roundRect(x, y, w, h, 9); ctx.fill();
+    ctx.fillStyle = '#87d5f5';
+    ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 8); ctx.fill();
+
+    ctx.beginPath();
+    ctx.roundRect(x + inset, y + inset, innerW, h - inset * 2, 6);
+    ctx.clip();
+    ctx.fillStyle = hasArt ? '#fff' : '#e3f5fd';
+    ctx.fillRect(x + inset, y + inset, innerW, h - inset * 2);
+
+    ctx.font = '900 12px Nunito, sans-serif';
+    let lines = [label];
+    const textW = innerW - 5;
+    if (ctx.measureText(label).width > textW) {
+      const middle = Math.ceil(label.length / 2);
+      const split = label.lastIndexOf(' ', middle);
+      const breakAt = split > 0 ? split : label.indexOf(' ');
+      if (breakAt > 0) lines = [label.slice(0, breakAt).trim(), label.slice(breakAt + 1).trim()];
+    }
+    const captionH = lines.length === 2 ? 23 : 15;
+    const captionY = hasArt ? y + h - inset - captionH : y + (h - captionH) / 2;
+    if (hasArt) {
+      const artH = captionY - y - inset;
+      const fit = Math.min(innerW / art.naturalWidth, artH / art.naturalHeight);
+      const artW = art.naturalWidth * fit;
+      const renderedH = art.naturalHeight * fit;
+      ctx.drawImage(art, t.x - artW / 2, y + inset + (artH - renderedH) / 2, artW, renderedH);
+    }
+    ctx.fillStyle = '#fffdf6';
+    ctx.fillRect(x + inset, captionY, innerW, captionH);
+    ctx.fillStyle = '#112b43';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    lines.forEach((line, i) => ctx.fillText(line, t.x, captionY + captionH / 2 + (i - (lines.length - 1) / 2) * 10, textW));
     ctx.restore();
   }
 

@@ -27,9 +27,11 @@ const dmWordImageCaseKey=(en,tr)=>{
 const dmWordImageRelaxedKey=(en,tr)=>dmWordImageKey(dmWordImageText(en).replace(/[.!?…]+$/u,'').trim(),dmWordImageText(tr).replace(/[.!?…]+$/u,'').trim());
 // Reviewed alternate translations; each is pinned to its original bilingual manifest entry.
 const dmWordImageAliases=[["0041","classroom","sınıf","classroom","derslik; sınıf"],["0196","socks","çoraplar","socks","çorap"],["0001","bye","hoşça kal","bye","güle güle"],["0059","What is this?","Bu nedir?","What is this?","Bu ne?"],["0261","coat","mont","coat","mont, palto"],["0133","has got","sahip olmak","has got","sahip olmak; var"],["0040","eat","yemek","eat","yemek yemek"],["0408","waiter","erkek garson","waiter","garson (erkek)"],["0113","aunt","teyze, hala","aunt","hala / teyze"],["0126","uncle","amca, dayı","uncle","amca / dayı"],["0251","boots","bot","boots","botlar"],["0992","tall","uzun","tall","uzun boylu"],["0212","wash face","yüzü yıkamak","wash face","yüzünü yıkamak"],["1152","What is your job?","Senin mesleğin ne?","What is your job?","İşin ne?"],["0481","pencil case","kalemlik","pencil case","kalem kutusu"],["0240","brush teeth","dişleri fırçalamak","brush teeth","dişlerini fırçalamak"],["0105","shoes","ayakkabı","shoes","ayakkabılar"],["0578","quiet","sakin","quiet","sessiz"],["0313","I am from Türkiye.","Türkiye'denim.","I am from Türkiye.","Ben Türkiyeliyim."],["0830","costume","kostüm","costume","geleneksel kıyafet"],["0707","bright","aydınlık","bright","parlak"],["0947","camping","kamp yapma","camping","kampçılık"],["0373","bowl","kâse","bowl","kase"],["0083","body","vücut","body","vücut / gövde"],["0956","delicious","çok lezzetli","delicious","lezzetli"],["0951","cycling","bisiklet sürme","cycling","bisiklete binme"],["0225","Can I see the menu, please?","Menüyü görebilir miyim, lütfen?","Can I see the menu, please?","Menüyü görebilir miyim?"],["0460","organise","organize etmek","organise","düzenlemek"],["1179","hope","umut etmek","hope","ummak"],["0393","businessman","iş insanı","businessman","iş adamı"],["0451","assistant","asistan","assistant","yardımcı"],["0959","destroy","yok etmek","destroy","yıkmak"],["0512","straight","dümdüz","straight","düz"],["0804","audience","seyirci","audience","seyirci topluluğu"],["1257","misunderstanding","yanlış anlama","misunderstanding","yanlış anlaşılma"],["0397","fire station","itfaiye merkezi","fire station","itfaiye istasyonu"],["1238","custom","âdet","custom","gelenek"],["1139","take a break","ara vermek","take a break","mola vermek"],["1117","turn left","sola dönmek","Turn left.","Sola dön."],["0855","hang out","birlikte vakit geçirmek","hang out","takılmak"],["0723","be keen on","meraklı olmak","be keen on","çok ilgi duymak"],["0387","stir","karıştırmak","stir","karıştırmak (sıvı)"],["0266","dislike","hoşlanmamak","dislike","sevmemek"],["0033","Good night!","İyi geceler!","good night","iyi geceler"],["0415","hat","şapka / bere","hat","şapka"],["0014","desk","çalışma masası","desk","sıra"],["1082","take","almak","take","al"],["0223","any","herhangi","any","hiç, herhangi"],["1244","volunteer","gönüllü olmak","volunteer","gönüllü"]];
+const dmWordImageTranslationKey=tr=>dmWordImageText(typeof tr==='string'?tr.toLocaleLowerCase('tr-TR'):tr);
 function dmWordImageIndex(manifest){
  const index=new Map(),ambiguous=new Set(),relaxed=new Map(),ambiguousRelaxed=new Set(),exactCase=new Map(),ambiguousCase=new Set();
- index.relaxed=relaxed;index.exactCase=exactCase;
+ const translations=new Map(),ambiguousTranslations=new Set();
+ index.relaxed=relaxed;index.exactCase=exactCase;index.translations=translations;
  if(!manifest||typeof manifest!=='object'||Array.isArray(manifest))return index;
  const add=(map,blocked,key,code)=>{if(!key||blocked.has(key))return;if(map.has(key)){map.delete(key);blocked.add(key);return;}map.set(key,code);};
  for(const [code,entry] of Object.entries(manifest)){
@@ -37,6 +39,7 @@ function dmWordImageIndex(manifest){
   add(exactCase,ambiguousCase,dmWordImageCaseKey(entry.en,entry.tr),code);
   add(index,ambiguous,dmWordImageKey(entry.en,entry.tr),code);
   add(relaxed,ambiguousRelaxed,dmWordImageRelaxedKey(entry.en,entry.tr),code);
+  if(dmWordImageKey(entry.en,entry.tr))add(translations,ambiguousTranslations,dmWordImageTranslationKey(entry.tr),code);
  }
  index.aliases=new Map();
  for(const [id,en,tr,sourceEn,sourceTr] of dmWordImageAliases){
@@ -730,9 +733,18 @@ async function dmWordImageResolve(en,tr,size=512){
   if(!/^\d{4}$/.test(asset))return asset;
   return dmWordImageBase+(size===256?'256':'512')+'/'+asset+'.webp';
  }
- if(!code)return null;
+ return code?dmWordImagePath(code,size):null;
+}
+function dmWordImagePath(code,size){
  const base=dmStylizedWordImageIds.has(code)?dmStylizedWordImageBase:dmWordImageBase;
  return base+(size===256?'256':'512')+'/'+code+'.webp';
+}
+// Some games receive only the Turkish captions for their choices.
+async function dmWordImageResolveTranslation(tr,size=512){
+ const key=dmWordImageTranslationKey(tr);if(!key)return null;
+ const index=await dmWordImageLoad();
+ const code=index.translations?.get(key);
+ return code?dmWordImagePath(code,size):null;
 }
 async function dmWordImageDecorate(button,en,tr,mode){
  // Matching is an audio/word exercise: never request or attach vocabulary art.
@@ -844,7 +856,7 @@ function dmWordLocalArtwork(en,tr){
  const asset=dmLearningCardArt.get(dmWordImageKey(en,tr));
  return asset?.startsWith('assets/')?asset:null;
 }
-root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
+root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,resolveTranslation:dmWordImageResolveTranslation,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
 
 const TYPES=['teach','hatirla','soyle','dinleSec','eslestir','eksik','lab','wordOrder','patternOrder','patternComplete','patternListen','patternTranslate'];
 const titles={teach:'Dinle ve öğren',hatirla:'İngilizcesini seç',soyle:'Dinle ve söyle',dinleSec:'Dinle ve seç',eslestir:'Anlamları eşleştir',eksik:'Eksik harfi tamamla',lab:'Türkçesini seç',wordOrder:'Kelimeleri sıraya koy',patternOrder:'İfadeyi sıraya koy',patternComplete:'Eksik kelimeyi tamamla',patternListen:'İfadeyi dinle ve seç',patternTranslate:'Anlamından bul',sesliFinal:'Kelime kartları'};
