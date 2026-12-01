@@ -417,13 +417,15 @@ body #bzPerde.dm-school-game #bzAlan .sp-question-board > .dm-school-mascot-dupl
 #dmStoryLesson .ml-stop-picture:is(button,[data-stop-picture]){min-height:clamp(64px,14vh,136px)}
 #dmStoryLesson [data-stop-picture]{width:min(100%,240px);margin:auto}
 #dmStoryLesson .ml-stop-picture :is(img,.ml-art){width:100%;max-width:156px;height:clamp(58px,12vh,126px);object-fit:contain;pointer-events:none}
-#dmStoryLesson[data-stop-picture="5"] .ml-school-instruction{font-size:0}
-#dmStoryLesson[data-stop-picture="5"] .ml-school-instruction::after{content:"Görsele bak ve cevabı seç.";font-size:14px}
-#dmStoryLesson .ml-stop-drop{--columns:4;display:grid;gap:14px;margin:8px 0}
-#dmStoryLesson .ml-stop-drop[data-layout="pictures"]{--columns:3}
+#dmStoryLesson .ml-stop-drop{display:grid;gap:14px;margin:8px 0}
+#dmStoryLesson .ml-stop-guidance{display:grid;gap:4px;color:#264b77}
+#dmStoryLesson .ml-stop-guidance h2{margin:0;font-size:clamp(16px,4vw,21px);line-height:1.25;color:inherit}
+#dmStoryLesson .ml-stop-guidance p{margin:0;font-size:13px;line-height:1.32}
+#dmStoryLesson .ml-stop-audio-target{display:flex;align-items:center;justify-content:center;gap:10px}
+#dmStoryLesson .ml-stop-audio-target .ml-speaker{flex-shrink:0}
 #dmStoryLesson .ml-stop-drag-bank,#dmStoryLesson .ml-stop-targets{display:grid;grid-template-columns:repeat(var(--columns),minmax(0,1fr));gap:6px}
 #dmStoryLesson [data-layout="pictures"] .ml-stop-targets{grid-template-columns:minmax(0,1fr);width:min(100%,250px);margin:auto}
-#dmStoryLesson .ml-stop-drop button{
+#dmStoryLesson .ml-stop-drop :is([data-drag-card],[data-drop-target]){
  position:relative;min-width:0;min-height:60px;padding:6px;border:2px solid #afc3de;border-radius:12px;
  background:#fff;color:#10284a;font:800 clamp(11px,3.1vw,17px)/1.2 Nunito,system-ui,sans-serif;
  white-space:normal;overflow-wrap:anywhere
