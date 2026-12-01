@@ -13,3 +13,17 @@ test('classroom decks have equal length and different questions at the same shot
 test('empty meanings and duplicate English words cannot create invalid goal questions',()=>{
  const c=load();const selected=c.words([...bank,bank[0],{ingilizce:' WORD0 ',turkce:'başka anlam'},{ingilizce:'missing',turkce:''},{ingilizce:'',turkce:'eksik'}]);assert.equal(selected.length,bank.length);assert.throws(()=>c.options(bank[0],[bank[0],bank[0],bank[0]]),/Dört farklı/);
 });
+
+test('teacher goal questions keep flowing beyond the selected unit and avoid the opponent and previous word',()=>{
+ const c=load(),pool=bank.slice(0,4),players=[{words:[],index:0},{words:[],index:0}];
+ const match={bank:pool,questionQueue:pool.slice(),players};
+ const seen=new Set();
+ for(let i=0;i<40;i++){
+  const p=players[i%2],other=players[1-i%2];if(i>=2)p.index++;
+  const word=c.classroomWord(match,p);
+  assert.ok(word);assert.notEqual(word,other.words[other.index]);
+  if(i<4){assert(!seen.has(word));seen.add(word);}
+  p.words[p.index]=word;
+ }
+ assert.equal(seen.size,4);
+});

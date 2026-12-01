@@ -3,7 +3,7 @@
    ledger, rather than creating a second client-side economy. Classroom mode
    never calls OC, energy, rewards, or account/leaderboard endpoints. */
 (()=>{'use strict';
-const PROTOCOL='ky',TOTAL=12;
+const PROTOCOL='ky',TOTAL=12,CLASS_SECONDS=100,CLASS_GOALS=12;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const en=w=>String(w.ingilizce||w.en||'').trim(),tr=w=>String(w.turkce||w.tr||'').trim();
 const norm=v=>String(v).normalize('NFKC').toLocaleLowerCase('tr').replace(/\s+/g,' ').trim();
@@ -14,6 +14,20 @@ function options(word,bank){return answerWords(word,bank).map(tr);}
 // [12 Kas 2026] İki kişilik: oyunculara farklı kelimeler. Ünitede yeterli kelime varsa iki liste tamamen ayrı;
 // yoksa ikinci oyuncu önce kullanılmayan kelimeleri, sonra birincinin listesini yarım tur kaydırılmış alır (aynı sırada aynı kelime gelmez).
 function decks(bank){const a=shuffle(words(bank)),n=Math.min(TOTAL,a.length),first=a.slice(0,n),second=a.slice(n,2*n),r=second.length;let shift=Math.max(1,Math.floor(n/2));if(n>1&&((shift-r)%n+n)%n===0)shift++;for(let k=r;k<n;k++)second.push(first[(k-r+shift)%n]);return [first,second];}
+// Shared shuffled queue: exhaust unique words before recycling, never show
+// the same word on both active pitches, and avoid consecutive repeats.
+function classroomWord(match,player){
+ const queue=match.questionQueue,pool=match.bank;
+ if(!queue.length)queue.push(...shuffle(pool));
+ const active=match.players.filter(p=>p!==player).map(p=>p.words[p.index]);
+ const previous=player.words[player.index-1];
+ const eligible=w=>!active.includes(w);
+ let at=queue.findIndex(w=>eligible(w)&&w!==previous);
+ if(at<0)at=queue.findIndex(eligible);
+ if(at>=0)return queue.splice(at,1)[0];
+ const alternatives=shuffle(pool.filter(eligible));
+ return alternatives.find(w=>w!==previous)||alternatives[0];
+}
 const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');
 const practice=()=>!!window.dmTeacherPortalMode||who().toLowerCase()==='teacher'||typeof siniftaOynananOgrenci!=='undefined'&&!!siniftaOynananOgrenci;
 const pupil=()=>typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci?String(siniftaOynananOgrenci):who();
@@ -65,7 +79,7 @@ function open(mode='solo',scope=null){
  window.dmViewHistory?.track?.(root,{close});root.querySelector('[data-back]').focus();
 }
 function setup(){const s=session,solo=s.mode==='solo';const bank=window.masterKelimeHavuzu||[];const grades=[...new Set(bank.map(w=>Number(w.sinif)).filter(n=>n>=1&&n<=8))].sort((a,b)=>a-b);const allowed=grades.filter(n=>!locked(n,0)),preferred=s.scope?.classNo||window.dmGameAccess?.rule?.()?.cls;s.classNo=allowed.includes(preferred)?preferred:allowed[0]||1;
- root.querySelector('.kg-main').innerHTML=`<div class="kg-setup"><div class="kg-preview"><div>⚽</div><h3>Köşeni seç, golünü at!</h3><p>Topun üzerindeki İngilizce kelimeyi oku.<br>Doğru Türkçe anlamın olduğu köşeye dokun.</p></div><div class="kg-form">${s.classroom?'':`<div class="dm-game-modes" role="group" aria-label="Oyuncu sayısı"><button type="button" data-kg-mode="solo" aria-pressed="${solo}">Tek Kişilik</button><button type="button" data-kg-mode="duo" aria-pressed="${!solo}">İki Kişilik</button></div>`}<h3>${solo?'Sahaya çıkmaya hazır mısın?':'İki oyuncu, aynı anda iki kale!'}</h3><p class="kg-rules">${solo?(practice()?'Öğretmen etkinliği · enerji ve hesap ödülü yok':'Diğer tek kişilik oyunlarla aynı enerji ve ödül kuralları · giriş 3 ⚡')+'<br>12 kelime · Doğru +100 · Yanlış −40 · Seri ve hız bonusu':'12’şer şut · Her şuta 15 saniye<br>Gol +10 · Yanlış −5 · Enerji ve joker harcanmaz'}</p>${solo?'':`<div class="kg-names"><label>Mavi oyuncu<input data-name="0" maxlength="24" value="1. Oyuncu"></label><label>Turuncu oyuncu<input data-name="1" maxlength="24" value="2. Oyuncu"></label></div>`}<label>Sınıf<select data-grade>${grades.map(n=>`<option value="${n}" ${locked(n,0)?'disabled':''}>${n}. Sınıf</option>`).join('')}</select></label><fieldset><legend>Üniteler</legend><div data-units class="kg-units"></div></fieldset>${s.classroom?'':`<div class="${solo?'':'wg-team-pair'}">${Array.from({length:solo?1:2},(_,i)=>`<div data-team-picker="${i}"></div>`).join('')}</div>`}<p data-status role="status"></p><button class="kg-primary" type="button" data-start>⚽ Maçı başlat</button></div></div>`;
+ root.querySelector('.kg-main').innerHTML=`<div class="kg-setup"><div class="kg-preview"><div>⚽</div><h3>Köşeni seç, golünü at!</h3><p>Topun üzerindeki İngilizce kelimeyi oku.<br>Doğru Türkçe anlamın olduğu köşeye dokun.</p></div><div class="kg-form">${s.classroom?'':`<div class="dm-game-modes" role="group" aria-label="Oyuncu sayısı"><button type="button" data-kg-mode="solo" aria-pressed="${solo}">Tek Kişilik</button><button type="button" data-kg-mode="duo" aria-pressed="${!solo}">İki Kişilik</button></div>`}<h3>${solo?'Sahaya çıkmaya hazır mısın?':'İki oyuncu, aynı anda iki kale!'}</h3><p class="kg-rules">${solo?(practice()?'Öğretmen etkinliği · enerji ve hesap ödülü yok':'Diğer tek kişilik oyunlarla aynı enerji ve ödül kuralları · giriş 3 ⚡')+'<br>12 kelime · Doğru +100 · Yanlış −40 · Seri ve hız bonusu':s.classroom?'100 saniye · İlk 12 golü atan kazanır<br>Gol +10 · Yanlış −5 · Süre dolarsa en çok golü atan kazanır':'12’şer şut · Her şuta 15 saniye<br>Gol +10 · Yanlış −5 · Enerji ve joker harcanmaz'}</p>${solo?'':`<div class="kg-names"><label>Mavi oyuncu<input data-name="0" maxlength="24" value="1. Oyuncu"></label><label>Turuncu oyuncu<input data-name="1" maxlength="24" value="2. Oyuncu"></label></div>`}<label>Sınıf<select data-grade>${grades.map(n=>`<option value="${n}" ${locked(n,0)?'disabled':''}>${n}. Sınıf</option>`).join('')}</select></label><fieldset><legend>Üniteler</legend><div data-units class="kg-units"></div></fieldset>${s.classroom?'':`<div class="${solo?'':'wg-team-pair'}">${Array.from({length:solo?1:2},(_,i)=>`<div data-team-picker="${i}"></div>`).join('')}</div>`}<p data-status role="status"></p><button class="kg-primary" type="button" data-start>⚽ Maçı başlat</button></div></div>`;
  const grade=root.querySelector('[data-grade]');grade.value=String(s.classNo);grade.onchange=()=>{s.classNo=Number(grade.value);fillUnits();};fillUnits();
  if(s.scope?.units?.length){
   const inputs=[...root.querySelectorAll('[data-units] input:not(:disabled)')];
@@ -114,12 +128,13 @@ async function start(){const s=session;if(!s||s.starting||s.phase!=='setup')retu
     const energy=await window.genelEnerjiHarca(-3);
     if(energy&&(energy.ok===false||energy.status==='error'||Number(energy.eklenen)>-3))throw Error(energy.mesaj||'Enerji doğrulanamadı. Tekrar dene.');
    }
-  }else selected=decks(bank);
+  }else selected=s.classroom?[[],[]]:decks(bank);
   if(session!==s||s.owner!==who())return;
   s.bank=bank;s.started=Date.now();s.phase='play';
+  if(s.classroom){s.endsAt=s.started+CLASS_SECONDS*1000;s.questionQueue=shuffle(bank);}
   const lists=s.mode==='solo'?[selected]:selected;
   s.players=lists.map((list,i)=>({name:s.mode==='solo'?pupil():root.querySelector(`[data-name="${i}"]`).value.trim()||`${i+1}. Oyuncu`,words:list,index:0,correct:0,wrong:0,score:0,locked:false,finished:false}));
-  play();tick=setInterval(update,150);
+  play();if(s.phase==='play')tick=setInterval(update,150);
  }catch(e){if(session===s){status(e.message);button.disabled=false;}}
  finally{if(session===s){s.starting=false;s.teamPickers.forEach(picker=>picker.lock(false));}}
 }
@@ -149,18 +164,24 @@ async function showClassroomAnswer(button,word){
  }catch{}
 }
 function question(i){const s=session,p=s.players[i],panel=root.querySelector(`[data-player="${i}"]`);
+ if(s.classroom){
+  if(Date.now()>=s.endsAt){finish('time');return;}
+  p.words[p.index]=classroomWord(s,p);
+  if(!p.words[p.index]){finish('questions');return;}
+ }
  if(p.index>=p.words.length){p.finished=true;panel.querySelectorAll('[data-target]').forEach(b=>b.disabled=true);panel.querySelector('.kg-ball').hidden=true;panel.querySelector('.kg-feedback').textContent='🏁 Şutların tamamlandı!';if(s.players.every(x=>x.finished))finish();return;}
  const choices=answerWords(p.words[p.index],s.bank);
- p.options=choices.map(tr);p.locked=false;p.deadline=Date.now()+15000;
+ p.options=choices.map(tr);p.locked=false;p.deadline=s.classroom?s.endsAt:Date.now()+15000;
  panel.querySelectorAll('[data-target]').forEach((b,n)=>{
   if(s.classroom)void showClassroomAnswer(b,choices[n]);
   else b.textContent=p.options[n];
   b.disabled=false;b.classList.remove('kg-correct','kg-wrong');
  });
  const ball=panel.querySelector('.kg-ball');ball.style.transform='';ball.classList.remove('kg-flying');ball.hidden=false;panel.querySelector('[data-word]').textContent=en(p.words[p.index]);panel.querySelector('.kg-feedback').textContent='';const keeper=panel.querySelector('.kg-goalkeeper');keeper.hidden=true;keeper.classList.remove('kg-diving');keeper.style.removeProperty('--kg-dive-x');keeper.style.removeProperty('--kg-dive-y');panel.querySelector('.kg-pitch').classList.remove('kg-goal');
- panel.querySelector('[data-progress]').textContent=`Şut ${p.index+1}/${p.words.length}`;
+ panel.querySelector('[data-progress]').textContent=s.classroom?`⚽ ${p.correct}/${CLASS_GOALS} gol`:`Şut ${p.index+1}/${p.words.length}`;
 }
 function shoot(i,n){const s=session,p=s?.players[i];if(!s||s.phase!=='play'||s.paused||!p||p.locked||p.finished||s.owner!==who())return;
+ if(s.classroom&&Date.now()>=s.endsAt){finish('time');return;}
  p.locked=true;const word=p.words[p.index],answer=n===null?null:p.options[n],good=answer!==null&&norm(answer)===norm(tr(word));
  const panel=root.querySelector(`[data-player="${i}"]`),pitch=panel.querySelector('.kg-pitch'),ball=panel.querySelector('.kg-ball');
  // Unlock the audio context synchronously in the shot click gesture.
@@ -168,6 +189,7 @@ function shoot(i,n){const s=session,p=s?.players[i];if(!s||s.phase!=='play'||s.p
  panel.querySelectorAll('[data-target]').forEach(b=>b.disabled=true);
  if(s.mode==='solo'){window.dmVerifiedGames.record(word,answer,s.runId);if(good){OC.dogru(1);p.correct++;}else{OC.yanlis(false);p.wrong++;window.dmWrongWords?.add(word);}p.score=OC.puan();}
  else{p.score+=good?10:-5;good?p.correct++:p.wrong++;}
+ if(s.classroom&&p.correct>=CLASS_GOALS){finish('goals',i);return;}
  if(!good&&n!==null){
   const keeper=panel.querySelector('.kg-goalkeeper'),target=panel.querySelector(`[data-target="${n}"]`);
   const pitchRect=pitch.getBoundingClientRect(),t=target.getBoundingClientRect();
@@ -180,36 +202,39 @@ function shoot(i,n){const s=session,p=s?.players[i];if(!s||s.phase!=='play'||s.p
  }
  if(n!==null){const target=panel.querySelector(`[data-target="${n}"]`),a=ball.getBoundingClientRect(),b=target.getBoundingClientRect();ball.classList.add('kg-flying');ball.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.24) rotate(300deg)`;}
  later(()=>{
-  if(session!==s)return;
+  if(session!==s||s.phase!=='play')return;
   if(!good)effect(false);pitch.classList.toggle('kg-goal',good);
   panel.querySelectorAll('[data-target]').forEach((b,j)=>{b.classList.toggle('kg-correct',norm(p.options[j])===norm(tr(word)));b.classList.toggle('kg-wrong',j===n&&!good);});
   
   panel.querySelector('[data-score]').textContent=p.score+' PUAN';
   panel.querySelector('.kg-feedback').textContent=good?(s.mode==='duo'?'GOOOL! +10':'GOOOL! ⚽'):(n===null?'Süre doldu! ':s.mode==='duo'?'Kurtarış! −5 · ':'Kurtarış! ')+en(word)+' = '+tr(word);
-  later(()=>{p.index++;question(i);},good?750:1600);
+  later(()=>{if(session!==s||s.phase!=='play')return;p.index++;question(i);},good?750:1600);
  },550);
 }
-function update(){const s=session;if(!root||!s||s.phase!=='play')return;if(who()!==s.owner){close();return;}root.querySelector('[data-pause]').disabled=s.players.some(p=>p.locked&&!p.finished);if(s.paused)return;s.players.forEach((p,i)=>{if(p.finished)return;const el=root.querySelector(`[data-player="${i}"] [data-clock]`);el.textContent=s.mode==='solo'?`⏱ ${Math.floor((Date.now()-s.started)/1000)} sn`:`⏱ ${Math.max(0,Math.ceil((p.deadline-Date.now())/1000))} sn`;if(s.mode==='duo'&&!p.locked&&Date.now()>=p.deadline)shoot(i,null);});}
+function update(){const s=session;if(!root||!s||s.phase!=='play')return;if(who()!==s.owner){close();return;}root.querySelector('[data-pause]').disabled=s.players.some(p=>p.locked&&!p.finished);if(s.paused)return;if(s.classroom&&Date.now()>=s.endsAt){finish('time');return;}s.players.forEach((p,i)=>{if(p.finished)return;const el=root.querySelector(`[data-player="${i}"] [data-clock]`);el.textContent=s.mode==='solo'?`⏱ ${Math.floor((Date.now()-s.started)/1000)} sn`:`⏱ ${Math.max(0,Math.ceil((p.deadline-Date.now())/1000))} sn`;if(!s.classroom&&s.mode==='duo'&&!p.locked&&Date.now()>=p.deadline)shoot(i,null);});}
 function pause(){
  const s=session;
  if(!window.dmLocalGamePause||s?.phase!=='play'||s.paused||s.players.some(p=>p.locked&&!p.finished))return;
  s.paused=true;
  window.dmLocalGamePause(root,root.querySelector('.kg-main'),elapsed=>{
-  s.paused=false;s.started+=elapsed;
+  s.paused=false;s.started+=elapsed;if(s.classroom)s.endsAt+=elapsed;
   for(const p of s.players)p.deadline+=elapsed;
   if(s.mode==='solo'&&OC.aktif?.oyun===PROTOCOL)OC.aktif.bas+=elapsed;
   update();
  });
 }
-function finish(){const s=session;if(!s||s.phase!=='play')return;s.phase='result';root.querySelector('[data-pause]').hidden=true;clearInterval(tick);tick=null;
+function finish(reason,first){const s=session;if(!s||s.phase!=='play')return;s.phase='result';root.querySelector('[data-pause]').hidden=true;cleanup();
  if(s.mode==='solo'){
   const result=OC.sonlandir(PROTOCOL),p=s.players[0];
   window.genelSonucEkraniGoster({oyunAdi:'⚽ Kelime Golü',isim:p.name,...result,sureSaniye:result.sure,oyunKey:PROTOCOL,rewardScope:s.rewardScope,siralamaYok:practice()&&!window.dmTeacherPortalMode,devamFn:close,tekrarFn:()=>open('solo')});
   // The established word-choice leaderboard validates this same run and score.
   if(!practice()||window.dmTeacherPortalMode)saveScore(s,result).catch(()=>{});
  }else{
-  const [a,b]=s.players,winner=a.score===b.score?'Berabere!':(a.score>b.score?a.name:b.name)+' kazandı!';
-  root.querySelector('.kg-main').innerHTML=`<div class="kg-results">${!s.classroom&&window.DMPapi?window.DMPapi.tag('alkis','kg-trophy'):'<div class="kg-trophy">🏆</div>'}<h3>${esc(winner)}</h3><div class="kg-result-grid">${s.players.map(p=>`<article><h4>${esc(p.name)}</h4><strong>${p.score} puan</strong><p>${p.correct} gol · ${p.wrong} yanlış</p></article>`).join('')}</div><p>Enerji ve joker harcanmadı. Hesaplara XP veya altın yazılmaz.</p><button type="button" class="kg-primary" data-again>Rövanş ⚽</button><button type="button" data-done>Oyunlara dön</button></div>`;
+  const [a,b]=s.players;
+  const aValue=s.classroom?a.correct:a.score,bValue=s.classroom?b.correct:b.score;
+  const winner=reason==='goals'?s.players[first].name+' kazandı!':aValue===bValue?'Berabere!':(aValue>bValue?a.name:b.name)+' kazandı!';
+  const summary=s.classroom?(reason==='goals'?'12 gole ulaşıldı!':reason==='time'?'100 saniye doldu. Sonucu gol sayıları belirledi.':'Soru havuzu kullanılamadı. Sonucu gol sayıları belirledi.'):' ';
+  root.querySelector('.kg-main').innerHTML=`<div class="kg-results">${!s.classroom&&window.DMPapi?window.DMPapi.tag('alkis','kg-trophy'):'<div class="kg-trophy">🏆</div>'}<h3>${esc(winner)}</h3>${s.classroom?`<p>${esc(summary)}</p>`:''}<div class="kg-result-grid">${s.players.map(p=>`<article><h4>${esc(p.name)}</h4><strong>${p.score} puan</strong><p>${p.correct} gol · ${p.wrong} yanlış</p></article>`).join('')}</div><p>Enerji ve joker harcanmadı. Hesaplara XP veya altın yazılmaz.</p><button type="button" class="kg-primary" data-again>Rövanş ⚽</button><button type="button" data-done>Oyunlara dön</button></div>`;
   root.querySelector('[data-again]').onclick=()=>open('duo');root.querySelector('[data-done]').onclick=close;
  }
 }
@@ -225,6 +250,6 @@ function mount(){const grid=document.querySelector('#tab-aktiviteler .az-grid2x2
  window.dmGamesUI?.refresh?.();
 }
 window.kelimeGoluAc=()=>open('solo');window.kelimeGoluKapismaAc=()=>open('duo');
-window.dmKelimeGolu={open,close};window.dmKelimeGoluCore=Object.freeze({words,options,decks,norm});
+window.dmKelimeGolu={open,close};window.dmKelimeGoluCore=Object.freeze({words,options,decks,norm,classroomWord});
 mount();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});
 })();

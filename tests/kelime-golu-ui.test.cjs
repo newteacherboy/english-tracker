@@ -1,9 +1,9 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
 function fixture(){
- const dom=new JSDOM('<section id="tab-aktiviteler"><div class="az-grid2x2"></div></section>',{url:'https://fixture.test/ingilizce/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,events=[],pending=new Map();let id=0;
+ const dom=new JSDOM('<section id="tab-aktiviteler"><div class="az-grid2x2"></div></section>',{url:'https://fixture.test/ingilizce/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,events=[],pending=new Map();let id=0,now=100000,interval;w.Date.now=()=>now;
  w.eval("var aktifOgrenciAdi='student',siniftaOynananOgrenci='',apiURL='/api';");w.genelEnerjiKalan=25;
  w.masterKelimeHavuzu=[1,2].flatMap(sinif=>[1,2].flatMap(unite=>['apple','pear','cat','dog'].map((en,i)=>({sinif,unite,ingilizce:en+sinif+unite,turkce:['elma','armut','kedi','köpek'][i]+sinif+unite}))));
- w.setTimeout=fn=>{pending.set(++id,fn);return id;};w.clearTimeout=i=>pending.delete(i);w.setInterval=()=>1;w.clearInterval=()=>{};
+ w.setTimeout=fn=>{pending.set(++id,fn);return id;};w.clearTimeout=i=>pending.delete(i);w.setInterval=fn=>{interval=fn;return 1;};w.clearInterval=()=>{interval=null;};
  w.dmGameAccess={reason:()=>''};w.dmProgression={allowed:()=>true};
  w.genelEnerjiHarca=async n=>{events.push(['energy',n]);return {ok:true,eklenen:-3};};
  w.dmVerifiedGames={start:async(...a)=>events.push(['verified',...a]),record:(...a)=>events.push(['answer',...a])};
@@ -15,7 +15,7 @@ function fixture(){
  const settle=()=>new Promise(r=>setImmediate(r));
  const answer=player=>{const panel=w.document.querySelector(`[data-player="${player}"]`),word=w.masterKelimeHavuzu.find(x=>x.ingilizce===panel.querySelector('[data-word]').textContent);return [...panel.querySelectorAll('[data-target]')].find(b=>b.textContent===word.turkce);};
  const choose=(player,team)=>w.document.querySelector(`[data-team-picker="${player}"] [data-team="${team}"]`).click();
- return {dom,w,events,flush,settle,answer,choose};
+ return {dom,w,events,flush,settle,answer,choose,advance:ms=>{now+=ms;interval?.();}};
 }
 test('solo uses only chosen class/units, charges one standard entry and records one answer per shot',async()=>{
  const f=fixture(),{w,events}=f;w.kelimeGoluAc();f.choose(0,'fenerbahce');const grade=w.document.querySelector('[data-grade]');grade.value='2';grade.dispatchEvent(new w.Event('change'));const box=w.document.querySelector('[data-units]');box.querySelector('input[value="1"]').checked=false;box.querySelector('input[value="2"]').checked=true;box.dispatchEvent(new w.Event('change'));
@@ -57,10 +57,16 @@ test('teacher classroom uses illustrated answers without team selection or a Pap
   assert.equal(lookups.length,8);
   assert.ok(lookups.every(([en,tr,size])=>size===256&&w.masterKelimeHavuzu.some(word=>word.ingilizce===en&&word.turkce===tr)));
   assert.equal(root.querySelectorAll('.kg-answer-caption').length,8);
-  for(let i=0;i<4;i++){
+  assert.match(root.querySelector('[data-clock]').textContent,/100 sn/);
+  for(let i=0;i<11;i++){
    f.answer(0).click();f.answer(1).click();f.flush();
+   assert.ok(root.querySelector('.kg-pitches'));
+   assert.notEqual(root.querySelector('[data-player="0"] [data-word]').textContent,root.querySelector('[data-player="1"] [data-word]').textContent);
   }
+  assert.match(root.querySelector('[data-player="0"] [data-progress]').textContent,/11\/12 gol/);
+  f.answer(0).click();f.flush();
   assert.ok(root.querySelector('.kg-results .kg-trophy'));
+  assert.match(root.querySelector('.kg-results h3').textContent,/1. Oyuncu kazandı/);
   assert.equal(root.querySelector('[data-test-papi]'),null);
   assert.deepEqual(events,[]);
  }finally{f.dom.window.close();}
@@ -91,4 +97,21 @@ test('pause blocks both players and preserves the time left on their shots',asyn
   target.click();f.flush();
   assert.equal(root.querySelector('[data-player="0"] [data-score]').textContent,'10 PUAN');
  }finally{f.dom.window.close();}
+});
+
+test('teacher goal match ends at a shared 100-second deadline without a timeout penalty',async()=>{
+ const f=fixture(),{w,events}=f;
+ try{
+  w.dmTeacherPortalMode=true;w.kelimeGoluKapismaAc();
+  w.document.querySelector('[data-start]').click();await f.settle();
+  f.answer(1).click();f.flush();
+  f.advance(99000);
+  assert.deepEqual([...w.document.querySelectorAll('[data-clock]')].map(x=>x.textContent),['⏱ 1 sn','⏱ 1 sn']);
+  f.advance(1000);f.flush();
+  const result=w.document.querySelector('.kg-results');
+  assert.match(result.textContent,/2. Oyuncu kazandı/);
+  assert.match(result.textContent,/100 saniye doldu/);
+  assert.match(result.querySelectorAll('article')[0].textContent,/0 gol · 0 yanlış/);
+  assert.deepEqual(events,[]);
+ }finally{w.close();}
 });
