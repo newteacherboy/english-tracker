@@ -20,17 +20,17 @@ function run(){
  if([...document.querySelectorAll(activity)].some(visible)||[...document.querySelectorAll(profileScreens)].some(eligibleHost)){detach();return;}
  const friends=document.getElementById('tab-meduakis');
  const duel=document.getElementById('dmDuelHome');
- const duelOpen=visible(duel);
+ if(visible(duel)){detach();return;}
  const friendsOpen=visible(friends);
  const shop=document.querySelector('#tab-magaza.active');
  const shopOpen=eligibleHost(shop);
- const host=shopOpen?shop.querySelector('.ds-header'):duelOpen?duel.querySelector('.dm-duel-wallet-host'):friendsOpen?friends.querySelector('.fr-wallet-host'):selectors.flatMap(s=>[...document.querySelectorAll(s)]).find(eligibleHost);
- if(!host||(!shopOpen&&!duelOpen&&friendsOpen&&!friends.classList.contains('fr-home-view'))){detach();return;}
- const mode=shopOpen?'shop':duelOpen||(friendsOpen&&friends.classList.contains('fr-team-view'))?'compact':'full';
- const compactHud=mode==='compact'&&!duelOpen;
+ const host=shopOpen?shop.querySelector('.ds-header'):friendsOpen?friends.querySelector('.fr-wallet-host'):selectors.flatMap(s=>[...document.querySelectorAll(s)]).find(eligibleHost);
+ if(!host||(!shopOpen&&friendsOpen&&!friends.classList.contains('fr-home-view'))){detach();return;}
+ const mode=shopOpen?'shop':friendsOpen&&friends.classList.contains('fr-team-view')?'compact':'full';
+ const compactHud=mode==='compact';
  hud.dataset.walletMode=mode;
  hud.classList.toggle('dm-wallet-energy-xp',compactHud);
- hud.setAttribute('aria-label',({shop:'Altın ve enerji',compact:duelOpen?'Enerji, altın ve XP':'Enerji ve XP',full:'Enerji, altın, XP, günlük enerji hediyesi ve bildirimler'})[mode]);
+ hud.setAttribute('aria-label',({shop:'Altın ve enerji',compact:'Enerji ve XP',full:'Enerji, altın, XP, günlük enerji hediyesi ve bildirimler'})[mode]);
  buttons.gold.hidden=compactHud;
  buttons.xp.hidden=mode==='shop';
  if(hud.parentElement!==host){detach();host.prepend(hud);host.classList.add('dm-has-wallet');window.dispatchEvent(new Event('resize'));}

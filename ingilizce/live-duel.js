@@ -13,7 +13,6 @@ const SEARCH_MS = 15000;
 const OFFER_MS = 30000;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
-const PAPI_INVITE = base + 'friends-assets/papi-invite.webp';
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token = () => { try { return localStorage.getItem('ing_token') || ''; } catch { return ''; } };
 const who = () => String(typeof aktifOgrenciAdi === 'undefined' ? '' : aktifOgrenciAdi || '');
@@ -301,7 +300,7 @@ let inboxBusy = false, inboxAfter = 0, raceHintAt = 0;
 const seenOffers = new Map();
 async function checkInbox() {
   const owner = token();
-  if (!owner || busyScreen() || banner || inboxBusy || Date.now() < inboxAfter) return;
+  if (!owner || busyScreen() || inviteBlocked() || banner || inboxBusy || Date.now() < inboxAfter) return;
   inboxBusy = true;
   inboxAfter = Date.now() + 6000;
   try {
@@ -323,30 +322,44 @@ async function onSeek(p) {
   inboxAfter = 0;
   await checkInbox();
 }
-function showBanner(p, playSound = true) {
-  const now = Date.now();
-  const until = Math.min(now + OFFER_MS, p.deadline || ((Number(p.at) || now) + OFFER_MS));
-  if (until <= now || seenOffers.has(p.id) || document.querySelector('.dm-race-invite')) return;
-  for (const [id, expiry] of seenOffers) if (expiry < Date.now()) seenOffers.delete(id);
-  seenOffers.set(p.id, Date.now()+60000);
+function inviteBlocked() {
+  return document.hidden || !!window.dmPapiTour?.active?.() || window.dmPapiNotices?.inActivity?.() ||
+    document.body.matches('.dm-play-session,.dm-solo-fullstage,.dm-game-viewport,.fg-game-locked') ||
+    !!window.dmAndroidFullscreenBusy;
+}
+function makeInvite({title, message, until, accept, decline, cue='duelInvite'}) {
   const el = document.createElement('aside');
-  el.className = 'ld-invite dm-compact-invite dm-duel-invite';
+  el.className = 'ld-invite dm-compact-invite dm-top-game-invite';
   el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
   el.setAttribute('role','region');
-  el.setAttribute('aria-label','Canlı düello daveti');
-  el.innerHTML = `<img class="dm-invite-art" src="${PAPI_INVITE}" alt="">
-    <div class="ld-invite-copy" role="status"><b>Canlı düello daveti</b><span>${esc(p.name)} seni düelloya çağırıyor.</span></div>
-    <svg class="dm-invite-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h8l-1-3V9a3 3 0 0 0-6 0v5l-1 3zm3 3h2M5 8a7 7 0 0 0 0 5m14-5a7 7 0 0 1 0 5"/></svg>
-    <div class="ld-invite-actions"><button type="button" class="ld-invite-yes">Katıl</button><button type="button" class="ld-invite-no">Geç</button></div>
-    <div class="ld-invite-bar" aria-hidden="true"><i></i></div>`;
+  el.setAttribute('aria-label',title);
+  el.innerHTML = '<div class="dm-top-invite-heading"><strong></strong><span></span></div><p role="status"></p><div class="ld-invite-actions"><button type="button" class="ld-invite-yes">Kabul Et</button><button type="button" class="ld-invite-no">Reddet</button></div>';
+  el.querySelector('strong').textContent=title;
+  el.querySelector('p').textContent=message;
+  const clock=el.querySelector('.dm-top-invite-heading span');
+  const update=()=>{clock.textContent=Math.max(0,Math.ceil((until-Date.now())/1000))+' sn';};
+  el.querySelector('.ld-invite-yes').onclick=accept;
+  el.querySelector('.ld-invite-no').onclick=decline;
+  update();
   document.body.append(el);
-  requestAnimationFrame(() => el.classList.add('ld-in'));
-  if (playSound) window.dmAnswerAudio?.cue?.('duelInvite');
-  const bar = el.querySelector('.ld-invite-bar i');
+  requestAnimationFrame(()=>{
+    if(!el.isConnected||inviteBlocked())return;
+    el.classList.add('ld-in');
+    window.dmAnswerAudio?.cue?.(cue);
+  });
+  return {el,clock,update};
+}
+function showBanner(p) {
+  const now = Date.now();
+  const until = Math.min(now + OFFER_MS, p.deadline || ((Number(p.at) || now) + OFFER_MS));
+  if (until <= now || seenOffers.has(p.id) || inviteBlocked() || document.querySelector('.dm-top-game-invite')) return;
+  for (const [id, expiry] of seenOffers) if (expiry < now) seenOffers.delete(id);
+  seenOffers.set(p.id, now+60000);
+  const {el,update} = makeInvite({title:'Canlı Düello daveti',message:p.name+' seni düelloya çağırıyor.',until,decline:hideBanner});
+  el.classList.add('dm-duel-invite');
   const tick = setInterval(() => {
-    const ms = until - Date.now();
-    if (ms <= 0 || busyScreen()) { hideBanner(); return; }
-    bar.style.width = (100 * ms / (until - now)) + '%';
+    if (until <= Date.now() || busyScreen() || inviteBlocked()) { hideBanner(); return; }
+    update();
   }, 250);
   banner = {id: p.id, el, tick};
   el.querySelector('.ld-invite-no').onclick = hideBanner;
@@ -367,7 +380,7 @@ function hideBanner() {
   if (!banner) return;
   clearInterval(banner.tick);
   const el = banner.el; banner = null;
-  el.classList.remove('ld-in'); setTimeout(() => el.remove(), 260);
+  el.remove();
 }
 
 /* ---------- Rakip reklam izliyor: davet edenin ekranı [18 Kas 2026] ---------- */
@@ -914,7 +927,7 @@ async function openResult(id) {
   } catch (e) { toast(e.message); return false; }
 }
 async function openInvite(id) {
-  if (inDuel) return false;
+  if (inDuel || inviteBlocked()) return false;
   const owner = token();
   try {
     const r = await rpc('dm_duel_inbox');
@@ -922,7 +935,7 @@ async function openInvite(id) {
     if (r?.ok && r.offer?.id === id && r.offer.leftMs > 500) {
       seenOffers.delete(id);
       hideBanner();
-      showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs},false);
+      showBanner({...r.offer,at:Date.now(),deadline:Date.now()+r.offer.leftMs});
       return !!banner;
     }
     if (r?.raceOffer?.id === id) hideBanner();
@@ -933,5 +946,5 @@ async function openInvite(id) {
   return false;
 }
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
-Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,send:lobbySend,busy:() => !!layer || inDuel}});
+Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,send:lobbySend,busy:() => !!layer || inDuel}});
 })();

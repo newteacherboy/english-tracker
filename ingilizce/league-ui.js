@@ -45,7 +45,7 @@ function hydrateFromSwr(account){
   }
  }
 }
-function reset(){if(owner===who())return;clearRise();pendingRise=null;lastRise=null;owner=who();epoch++;showRankingAll=false;mode='weekly';selected=null;limit=30;states={weekly:empty(),alltime:empty()};hydrateFromSwr(owner);}
+function reset(){if(owner===who())return;owner=who();epoch++;showRankingAll=false;mode='weekly';selected=null;limit=30;states={weekly:empty(),alltime:empty()};hydrateFromSwr(owner);}
 function onScreen(){return typeof maSekme!=='undefined'&&(maSekme==='lig'||!!root.querySelector('[data-embedded-league]'))&&!(typeof maProfilId!=='undefined'&&maProfilId)&&root.classList.contains('active');}
 /* One individual Papi character per bot, cropped from the same parkur badge artwork. */
 const virtualAvatarAssets={
@@ -78,7 +78,7 @@ function avatar(name,size=38,virtual=false,tier='free'){if(virtual)return virtua
  if(!html){const icon=window.ogrenciMaskotSec?.(name)||'🦜';html='<span aria-hidden="true">'+esc(icon)+'</span>';}
  return '<span class="dm-lig-avatar'+memberClass(tier)+'" style="--size:'+size+'px">'+html+memberBadge(tier)+'</span>';
 }
-function row(p,own=false){return '<button type="button" class="dm-lig-row'+(own?' dm-lig-self':'')+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+'><span class="dm-lig-rank">'+fmt(p.displayRank??p.rank)+'</span>'+avatar(p.name,38,p.is_virtual?p:false,p.membership_tier)+'<span class="dm-lig-person"><b>'+esc(p.name)+'</b>'+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+(own?'<small>Senin sıralaman'+(mode==='weekly'?' · '+esc(leagues[p.league]?.short||''):'')+'</small>':'')+'</span><strong>'+fmt(p.xp)+' XP</strong>'+(own?'<span aria-hidden="true">›</span>':'')+'</button>';}
+function row(p){return '<button type="button" class="dm-lig-row'+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+'><span class="dm-lig-rank">'+fmt(p.displayRank??p.rank)+'</span>'+avatar(p.name,38,p.is_virtual?p:false,p.membership_tier)+'<span class="dm-lig-person"><b>'+esc(p.name)+'</b>'+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span><strong>'+fmt(p.xp)+' XP</strong>'+'</button>';}
 function podium(rows,large){const top=rows.slice(0,3);return '<div class="dm-lig-podium '+(large?'dm-lig-podium-large':'dm-lig-podium-cards')+'">'+(large?[1,0,2]:[0,1,2]).map(i=>{
  const p=top[i];if(!p)return '<div class="dm-lig-podium-empty" aria-hidden="true"></div>';
  return '<button type="button" class="dm-lig-place dm-lig-place-'+(i+1)+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+' aria-label="'+(i+1)+'. '+esc(p.name)+', '+fmt(p.xp)+' XP">'+(!large?'<span class="dm-lig-medal">'+['👑','🥈','🥉'][i]+'</span>':'')+avatar(p.name,large?128:60,p.is_virtual?p:false,p.membership_tier)+(large?'<span class="dm-lig-step"><b>'+ (i+1)+'</b></span>':'')+'<span class="dm-lig-winner"><b>'+esc(p.name)+'</b><strong>'+fmt(p.xp)+' XP</strong>'+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span></button>';
@@ -456,84 +456,9 @@ function render(open=false){reset();if(mode==='alltime'&&accessLevel()<15)mode='
  else content=(rows.length?podium(rows,true)+'<div class="dm-lig-list">'+rows.slice(3,limit).map(p=>row(p)).join('')+'</div>'+(rows.length>limit?'<button type="button" class="dm-lig-more" data-lig-more>Diğer öğrencileri göster</button>':''):'<p class="dm-lig-message">15. seviyeye ulaşan öğrenciler burada sıralanacak.</p>');
  return '<section class="dm-lig dm-lig-'+mode+'" aria-label="'+title+'"><header class="dm-lig-header"><button type="button" data-lig-back aria-label="Arkadaşlara dön">‹</button><h2>'+title+'</h2><img src="friends-assets/papi-league.png" alt="" width="54" height="54"></header><div class="dm-lig-caption"><span>'+(mode==='alltime'?'Toplam XP · Her zaman güncel':'Haftalık yarışma XP’si')+'</span><small>'+(mode==='alltime'?'ⓘ Haftalık sıfırlanmaz':'ⓘ Her pazartesi yeni hafta')+'</small></div>'+tabs+choices+content+(state.error&&state.loaded?'<p role="status" class="dm-lig-message">Güncelleme alınamadı. Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+(mode==='weekly'?leagueRules:'<p class="dm-lig-footnote">15. seviyeden itibaren · Güncel toplam XP · Haftalık sıfırlanmaz</p>')+'</section>';
 }
-/* Rank rise: a local, week/account-scoped presentation only. No league or XP writes. */
-const rankRiseKey='dm.league.rank-rise.v1:';
-let pendingRise=null,lastRise=null,riseTimer=null,riseRankTimer=null;
-const riseMotionMs=4600,riseNoticeMs=6000;
 const weekStamp=()=>{const d=new Date(Date.now()+10800000);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);};
-const riseStoreKey=(account,league)=>rankRiseKey+encodeURIComponent(norm(account))+':'+league+':'+weekStamp();
-function captureRankRise(account){
- const view=states.weekly.visualRows.length?states.weekly.visualRows:states.weekly.rows;
- const me=view.find(p=>!p.is_virtual&&norm(p.name)===norm(account));
- if(!me||!leagues[me.league])return;
- const rank=Number(me.displayRank??me.rank);
- if(!Number.isInteger(rank)||rank<1)return;
- const key=riseStoreKey(account,me.league);
- let previous=null;
- try{previous=JSON.parse(localStorage.getItem(key)||'null');}catch{}
- if(previous&&Number.isInteger(previous.rank)&&previous.rank>rank){
-  pendingRise={from:previous.rank,to:rank,league:me.league,account:norm(account),week:weekStamp()};
- }
- try{localStorage.setItem(key,JSON.stringify({rank,at:Date.now()}));}catch{}
-}
-function clearRise(){
- if(!window.document)return;
- if(riseTimer){clearTimeout(riseTimer);riseTimer=null;}
- if(riseRankTimer){clearTimeout(riseRankTimer);riseRankTimer=null;}
- document.getElementById('dmLeagueRiseFloat')?.remove();
- document.getElementById('dmLeagueRiseBadge')?.remove();
- root.querySelectorAll('.dm-league-rise-highlight').forEach(el=>el.classList.remove('dm-league-rise-highlight'));
-}
-function showRankRise(change){
- if(!onScreen()||mode!=='weekly'||document.hidden||norm(who())!==change.account||weekStamp()!==change.week||!states.weekly.loaded||selected&&selected!==change.league)return false;
- const me=(states.weekly.visualRows.length?states.weekly.visualRows:states.weekly.rows).find(p=>!p.is_virtual&&norm(p.name)===change.account);
- if(!me||me.league!==change.league||Number(me.displayRank??me.rank)!==change.to)return false;
- const source=[...root.querySelectorAll('.dm-lig [data-lig-person]')].find(el=>norm(el.dataset.ligPerson)===change.account)
-  ||root.querySelector('.dm-lig .dm-lig-more');
- if(!source)return false;
- clearRise();
- const rect=source.getBoundingClientRect();
- if(rect.width<20||rect.height<20)return false;
- const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
- const match=[...root.querySelectorAll('.dm-lig-list .dm-lig-row, .dm-lig-podium :is(.dm-lig-place,.dm-open-place)')]
-  .find(el=>norm(el.dataset.ligPerson)===change.account);
- const destination=match?.getBoundingClientRect();
- // Keep the row visible above mobile navigation, even when the real self row is below the fold.
- const startTop=Math.max(140,Math.min(rect.top,innerHeight-rect.height-160));
- const fallback=Math.max(120,startTop-Math.min(220,innerHeight*.28));
- const target=destination&&destination.height&&destination.top>=120&&destination.bottom<=innerHeight-160&&destination.top<startTop-40?destination.top:fallback;
- const badge=document.createElement('div');
- badge.id='dmLeagueRiseBadge';badge.className='dm-league-rise-badge';
- badge.setAttribute('role','status');badge.textContent='↗ Yükseldin! '+change.from+'. sıradan '+change.to+'. sıraya';
- document.body.append(badge);
- if(!reduced&&typeof source.animate==='function'){
-  const ghostTemplate=document.createElement('template');ghostTemplate.innerHTML=row(me,true);
-  const ghost=ghostTemplate.content.firstElementChild;ghost.id='dmLeagueRiseFloat';ghost.classList.add('dm-league-rise-float');
-  ghost.removeAttribute('data-lig-person');ghost.setAttribute('aria-hidden','true');ghost.tabIndex=-1;
-  Object.assign(ghost.style,{left:rect.left+'px',top:startTop+'px',width:rect.width+'px',height:rect.height+'px',pointerEvents:'none'});
-  const rank=ghost.querySelector('.dm-lig-rank');
-  const detail=ghost.querySelector('.dm-lig-person small');
-  if(rank)rank.textContent=String(change.from);
-  if(detail){detail.classList.add('dm-league-rise-detail');detail.textContent=change.from+'. sıra → '+change.to+'. sıra · ↑ '+(change.from-change.to)+' basamak';}
-  document.body.append(ghost);
-  // Read the old position, follow the climb, then hold the new position before fading.
-  try{ghost.animate([
-   {offset:0,transform:'translateY(0) scale(1)',opacity:1},
-   {offset:.18,transform:'translateY(0) scale(1.03)',opacity:1},
-   {offset:.72,transform:'translateY('+(target-startTop)+'px) scale(1.03)',opacity:1},
-   {offset:.92,transform:'translateY('+(target-startTop)+'px) scale(1.03)',opacity:1},
-   {offset:1,transform:'translateY('+(target-startTop)+'px) scale(1.03)',opacity:0}
-  ],{duration:riseMotionMs,easing:'ease-in-out',fill:'forwards'});
-   riseRankTimer=setTimeout(()=>{if(rank&&ghost.isConnected)rank.textContent=String(change.to);riseRankTimer=null;},riseMotionMs*.72);
-  }catch{ghost.remove();}
- }
- source.classList.add('dm-league-rise-highlight');
- riseTimer=setTimeout(()=>{clearRise();source.classList.remove('dm-league-rise-highlight');},riseNoticeMs);
- lastRise=change;return true;
-}
-function animatePendingRise(){if(pendingRise&&showRankRise(pendingRise))pendingRise=null;}
 function draw(){
- if(!onScreen()){clearRise();return;}
+ if(!onScreen())return;
  const old=root.querySelector('.dm-lig');
  if(old){
   const active=document.activeElement;
@@ -543,7 +468,6 @@ function draw(){
   old.outerHTML=render(Boolean(old.classList?.contains('dm-open-ranking')));
   if(selector)root.querySelector('.dm-open-ranking '+selector)?.focus({preventScroll:true});
  }
- if(pendingRise)requestAnimationFrame(animatePendingRise);
 }
 async function load(force=false,scope=mode){reset();const state=states[scope];if(state.busy||!force&&Date.now()-state.at<60000)return;
  if(scope==='alltime'&&accessLevel()<15)return;const ticket=epoch,account=who();state.busy=true;state.error='';draw();
@@ -560,18 +484,17 @@ async function load(force=false,scope=mode){reset();const state=states[scope];if
    if(account!==who()||ticket!==epoch)return;
    state.visualRows=visualRows;
    swrWrite(account,scope,d.liste,visualRows);
-   captureRankRise(account);
   }
  }catch(e){if(account===who()&&ticket===epoch)state.error=String(e.message||'Güncellenemedi');}
  finally{if(account===who()&&ticket===epoch){state.busy=false;draw();if(scope==='weekly')root.dispatchEvent(new Event('dm:weekly-league'));}}
 }
-window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-states[mode].at>=60000)queueMicrotask(()=>{if(onScreen())load();});if(pendingRise)requestAnimationFrame(animatePendingRise);return render(open===true);};
+window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-states[mode].at>=60000)queueMicrotask(()=>{if(onScreen())load();});return render(open===true);};
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry]');if(!b)return;
  if(b.hasAttribute('data-lig-back'))return window.maSekmeSec?.('hub');
- if(b.hasAttribute('data-lig-person')){if(lastRise&&norm(b.dataset.ligPerson)===lastRise.account&&showRankRise(lastRise))return;if(b.hasAttribute('data-virtual-rival')){const bot=states.weekly.visualRows.find(p=>p.is_virtual&&p.name===b.dataset.ligPerson);if(bot)void openVirtualDirect(bot);return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
- if(b.hasAttribute('data-lig-mode')){if(b.dataset.ligMode==='alltime'&&accessLevel()<15){window.yoToast?.('🔒 Efsaneler Ligi 15. seviyede açılır.');return;}clearRise();showRankingAll=false;mode=b.dataset.ligMode;limit=30;draw();void load();return;}
- if(b.hasAttribute('data-lig-code')){const k=b.dataset.ligCode;if(accessLevel()<leagues[k].level)return;clearRise();showRankingAll=false;const reload=mode!=='weekly';mode='weekly';selected=k;limit=30;draw();if(reload)void load();return;}
+ if(b.hasAttribute('data-lig-person')){if(b.hasAttribute('data-virtual-rival')){const bot=states.weekly.visualRows.find(p=>p.is_virtual&&p.name===b.dataset.ligPerson);if(bot)void openVirtualDirect(bot);return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
+ if(b.hasAttribute('data-lig-mode')){if(b.dataset.ligMode==='alltime'&&accessLevel()<15){window.yoToast?.('🔒 Efsaneler Ligi 15. seviyede açılır.');return;}showRankingAll=false;mode=b.dataset.ligMode;limit=30;draw();void load();return;}
+ if(b.hasAttribute('data-lig-code')){const k=b.dataset.ligCode;if(accessLevel()<leagues[k].level)return;showRankingAll=false;const reload=mode!=='weekly';mode='weekly';selected=k;limit=30;draw();if(reload)void load();return;}
  if(b.hasAttribute('data-lig-more')){
   if(b.closest('.dm-open-ranking')){
    showRankingAll=true;draw();
@@ -581,13 +504,12 @@ root.addEventListener('click',e=>{
  }
  if(b.hasAttribute('data-lig-retry'))void load(true);
 });
-document.addEventListener('dm:login',()=>{clearRise();pendingRise=null;lastRise=null;owner='';reset();});
-document.addEventListener('dm:logout',()=>{swrPurge();clearRise();pendingRise=null;lastRise=null;owner='';states={weekly:empty(),alltime:empty()};});
+document.addEventListener('dm:login',()=>{owner='';reset();});
+document.addEventListener('dm:logout',()=>{swrPurge();owner='';states={weekly:empty(),alltime:empty()};});
 hydrateFromSwr(owner);
 document.addEventListener('dm:progression-status',()=>{if(onScreen())draw();});
 document.addEventListener('dm:state',()=>{for(const state of Object.values(states))state.at=0;if(onScreen())void load();});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)clearRise();else if(onScreen()){animatePendingRise();void load();}});
-if(typeof MutationObserver==='function')new MutationObserver(()=>{if(!onScreen())clearRise();}).observe(root,{attributes:true,attributeFilter:['class'],childList:true});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onScreen())void load();});
 setInterval(()=>{if(!document.hidden&&onScreen())void load();},180000); // [Kota] 1 dk -> 3 dk
 async function activeStudents(max=30){
  reset();

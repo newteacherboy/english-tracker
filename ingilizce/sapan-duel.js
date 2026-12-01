@@ -129,15 +129,13 @@
       s.shown = match.state;
       if (match.state === 'invited') {
         s.inviteUntil = Date.now() + (match.quick ? Math.min(10000, match.remainingMs) : match.remainingMs);
-        const dialog = showPanel('Sapan Düellosu daveti', match.opponent + ' seni 5 turluk maça çağırıyor.', [
-          ['Kabul Et', () => { if (Date.now() < s.inviteUntil) void change(s, 'accept'); }],
-          ['Reddet', () => reject(s)]
-        ]);
-        panel.classList.add('dm-sapan-offer');
-        s.inviteClock = document.createElement('strong');
-        s.inviteClock.className = 'dm-sapan-invite-clock';
-        s.inviteClock.textContent = Math.ceil((s.inviteUntil - Date.now()) / 1000) + ' sn';
-        dialog.prepend(s.inviteClock);
+        hidePanel();
+        const invite=lobby.makeInvite({
+          title:'Sapan Düellosu daveti',message:match.opponent+' seni 5 turluk maça çağırıyor.',
+          until:s.inviteUntil,accept:()=>{if(Date.now()<s.inviteUntil)void change(s,'accept');},decline:()=>reject(s)
+        });
+        panel=invite.el;
+        s.inviteClock=invite.clock;
       } else if (match.state === 'finished') {
         const title = match.myXP > match.theirXP ? 'Kazandın!' : match.myXP === match.theirXP ? 'Berabere!' : match.opponent + ' kazandı!';
         const dialog = showPanel(title, 'Sen ' + match.myXP + ' XP · ' + match.opponent + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
@@ -261,6 +259,7 @@
 
   function begin(match, owner) {
     if (session || !match || declined.has(match.id)) return;
+    if(match.state==='invited'&&!match.host&&(lobby.inviteBlocked()||document.querySelector('.dm-top-game-invite')))return;
     session = { id: match.id, owner, next: 0 };
     paint(session, match);
   }
@@ -403,7 +402,7 @@
     if (session?.id === id) return true;
     const result = await call('state', id, null, owner);
     if (!result.match || result.match.host || !['invited', 'playing'].includes(result.match.state)) return false;
-    if (session || otherGame()) {
+    if (session || otherGame() || lobby.inviteBlocked()) {
       lobby.toast('Davetini açmak için önce açık düelloyu kapat.');
       return true;
     }
@@ -431,6 +430,7 @@
       s.waitView.progress(Math.max(0, Math.ceil((s.inviteUntil - Date.now()) / 1000)), s.match.quick ? 15 : 30);
     }
     if (s.inviteClock && s.match?.state === 'invited') {
+      if(lobby.inviteBlocked()&&!s.changing)return close();
       const remaining = Math.ceil((s.inviteUntil - Date.now()) / 1000);
       if (remaining <= 0 && !s.changing) {
         if (s.match.quick) return reject(s);

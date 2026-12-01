@@ -235,6 +235,10 @@
     const isCaptain = team.captain === snapshot.me;
     const pointsVal = Number(snapshot.points) || 0;
     const thresholdPct = Math.min(100, Math.round((pointsVal / 150) * 100));
+    const activity=(snapshot.latest?'<p class="dm-team-info">'+escaped(snapshot.latest.name)+' takıma +10 puan kazandırdı.</p>':'')+
+      (isCaptain?requestSection('join','Başvurular'):'')+requestRows(pendingRequests('transfer'))+reward+
+      (bonus?'<p class="dm-team-info">Takım ödülünden kullanılabilir +'+number(bonus)+' enerji</p>':'');
+    const pending=(isCaptain?pendingRequests('join').length:0)+pendingRequests('transfer').length+awards.length;
     return '<section class="dm-team-summary dm-team-summary-v2">' +
       '<div class="dm-team-settings-pin">' + button('settings', '<span aria-hidden="true">⚙</span><span class="dm-arena-visually-hidden">Takım ayarları</span>') + '</div>' +
       '<div class="dm-team-crest-stage" aria-hidden="true">' + image(team.crest) + '</div>' +
@@ -254,8 +258,7 @@
         '</div>' +
       '</div></section>' +
       '<div class="dm-team-buttons">'+button('premium','<img class="dm-team-action-icon" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt=""><span>Premium Oyna</span>')+button('duel','<span class="dm-team-action-icon" aria-hidden="true">⚔</span><span>Düello Başlat</span>')+'</div>'+
-      tasks()+(snapshot.latest?'<p class="dm-team-info">'+escaped(snapshot.latest.name)+' takıma +10 puan kazandırdı.</p>':'')+(isCaptain?requestSection('join','Başvurular'):'')+requestRows(pendingRequests('transfer'))+reward+
-      (bonus?'<p class="dm-team-info">Takım ödülünden kullanılabilir +'+number(bonus)+' enerji</p>':'');
+      tasks()+(activity?'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+activity+'</details>':'');
   }
 
   function sheet(title, content, membersSheet = false) {

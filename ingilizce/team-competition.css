@@ -942,3 +942,44 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-race {
 .dm-team-duel-card.is-race .dm-team-duel-tag { color: #a7ffef; }
 .dm-team-duel-art.is-race-art { background: #003d57; color: #9ffff0; border: 1px solid #5bece6; }
 .dm-team-duel-art.is-race-art svg { display: block; width: 78%; height: auto; }
+
+#tab-meduakis.fr-team-view .dm-arena-home:has(.dm-team-summary-v2) {
+ gap:clamp(5px,1dvh,10px);
+}
+#tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {gap:4px}
+#tab-meduakis.fr-team-view .dm-team-crest-stage {
+ width:min(36%,clamp(64px,13dvh,112px));
+ border-radius:24px;
+}
+#tab-meduakis.fr-team-view .dm-team-summary-v2 h2 {font-size:clamp(17px,5vw,24px)}
+#tab-meduakis.fr-team-view .dm-team-score-bar {margin-top:1px}
+#tab-meduakis.fr-team-view .dm-arena-home:has(.dm-team-summary-v2) > .dm-team-buttons > button {
+ min-height:44px;padding:5px 7px;
+}
+#tab-meduakis.fr-team-view .dm-team-tasks {gap:4px;padding:7px}
+#tab-meduakis.fr-team-view .dm-team-task {padding:3px 6px;gap:2px 6px}
+#tab-meduakis.fr-team-view .dm-team-task progress {height:5px}
+.dm-team-activity > summary {
+ min-height:36px;display:list-item;padding:7px 10px;box-sizing:border-box;
+ border:1px solid var(--team-line);border-radius:10px;cursor:pointer;
+ color:var(--team-ink);font-size:13px;font-weight:900;
+}
+.dm-team-activity[open] > summary {margin-bottom:6px}
+.dm-team-activity > :not(summary) {margin:5px 0}
+@media (max-height:650px) {
+ #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
+  display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;text-align:left;
+ }
+ #tab-meduakis.fr-team-view .dm-team-crest-stage {
+  width:clamp(58px,11dvh,72px);grid-column:1;grid-row:1 / span 2;margin:0;
+ }
+ #tab-meduakis.fr-team-view .dm-team-summary-v2 h2 {
+  grid-column:2;grid-row:1;padding-right:35px;overflow-wrap:anywhere;
+ }
+ #tab-meduakis.fr-team-view .dm-team-members-row {
+  grid-column:2;grid-row:2;justify-content:flex-start;
+ }
+ #tab-meduakis.fr-team-view .dm-team-summary-v2 :is(.dm-team-member-actions,.dm-team-score-bar) {
+  grid-column:1 / -1;
+ }
+}

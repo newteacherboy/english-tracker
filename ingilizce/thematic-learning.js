@@ -42,7 +42,7 @@ function showAnsweredSnapshot(index){
  modal.append(overlay);overlay.querySelector('[data-review-exit]')?.focus({preventScroll:true});
 }
 if(!document.getElementById('dm-parkur-history-ui-css')){
- const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-duel-parkur';document.head.append(link);
+ const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-compact-tabs';document.head.append(link);
 }
 
 let economy={energy:null,energyMax:25,gold:null,combo:0},progressRevision=0,fitFrame=0,layoutObserver=null,lastComboReward='';

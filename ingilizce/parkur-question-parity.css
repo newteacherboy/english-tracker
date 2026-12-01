@@ -436,3 +436,17 @@ body #bzPerde.dm-school-game #bzAlan .sp-question-board > .dm-school-mascot-dupl
 #dmStoryLesson .ml-stop-drop [data-drop-target].is-correct{border-style:solid;background:#e5f8ed;border-color:#49a679;opacity:1}
 #dmStoryLesson .ml-stop-drop [data-drop-target] span{display:block;color:#185f3f;margin-top:5px}
 #dmStoryLesson [data-drop-status]{min-height:1.2em;margin:0;text-align:center}
+
+/* Center both local illustration wrappers and direct images from the word-image pool. */
+html body #dmStoryLesson.ml-lesson .ml-stop-picture > :is(.ml-art,img){
+ display:block;
+ margin:0 auto!important;
+ justify-self:center;
+ align-self:center;
+}
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-choices>button.ml-stop-picture{
+ display:grid!important;
+ place-content:center!important;
+ place-items:center!important;
+ text-align:center!important;
+}

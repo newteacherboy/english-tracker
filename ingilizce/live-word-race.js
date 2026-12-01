@@ -3,7 +3,6 @@
 'use strict';
 if (window.dmWordRace) return;
 const origin = location.origin;
-const raceArt = new URL('kelime-yarisi/starting-grid.svg',document.currentScript.src).href;
 const gameURL = new URL('kelime-yarisi/index.html?v=20261129-team-race-art',document.currentScript.src).href;
 const SEARCH_SECONDS = 15;
 const INVITE_SECONDS = 30;
@@ -374,34 +373,22 @@ function dismissInvite() {
   invitation.el.remove();
   invitation = null;
 }
-function showOffer(offer, playSound = true) {
+function showOffer(offer) {
   const id = offer?.id;
-  if (!isId(id) || !(offer.remainingMs>250) || current || invitation || document.hidden || duel.busy() || document.querySelector('.dm-duel-invite.ld-in') ||
-      document.body.classList.contains('dm-play-session') || window.dmAndroidFullscreenBusy || !token()) return false;
+  if (!isId(id) || !(offer.remainingMs>250) || current || invitation || duel.busy() || document.querySelector('.dm-top-game-invite') || duel.inviteBlocked() || !token()) return false;
   const now = Date.now();
   for (const [key,expiry] of seen) if (expiry<now) seen.delete(key);
   if (seen.has(id)) return false;
   const until = now+Math.min(INVITE_SECONDS*1000,offer.remainingMs);
   seen.set(id,until+3000);
-  const el = document.createElement('aside');
-  el.className = 'ld-invite dm-compact-invite dm-race-invite';
-  el.classList.toggle('dm-invite-ios', window.dmIosUygulama === true || window.Capacitor?.getPlatform?.() === 'ios');
-  el.setAttribute('role','region');
-  el.setAttribute('aria-label','Canlı yarış daveti');
-  el.innerHTML = '<img class="dm-invite-art" alt=""><div class="ld-invite-copy" role="status"><b>Canlı yarış daveti</b><span></span></div><svg class="dm-invite-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 17h8l-1-3V9a3 3 0 0 0-6 0v5l-1 3zm3 3h2M5 8a7 7 0 0 0 0 5m14-5a7 7 0 0 1 0 5"/></svg><div class="ld-invite-actions"></div><div class="ld-invite-bar" aria-hidden="true"><i></i></div>';
-  el.querySelector('img').src = raceArt;
-  el.querySelector('.ld-invite-copy span').textContent = (offer.name || 'Bir oyuncu')+' seni yarışa çağırıyor.';
-  const actions = el.querySelector('.ld-invite-actions');
-  button(actions,'Katıl',() => { dismissInvite(); void start('accept',id); },'ld-invite-yes');
-  button(actions,'Geç',dismissInvite,'ld-invite-no');
-  document.body.append(el);
-  requestAnimationFrame(() => el.classList.add('ld-in'));
-  if (playSound) window.dmAnswerAudio?.cue?.('raceInvite');
-  const bar = el.querySelector('.ld-invite-bar i');
+  const {el,update} = duel.makeInvite({
+    title:'Canlı Kelime Yarışı daveti',message:(offer.name || 'Bir oyuncu')+' seni yarışa çağırıyor.',
+    until,cue:'raceInvite',accept:()=>{dismissInvite();void start('accept',id);},decline:dismissInvite
+  });
+  el.classList.add('dm-race-invite');
   const paint = () => {
-    const remaining = until-Date.now();
-    if (remaining<=0) dismissInvite();
-    else bar.style.width = (100*remaining/(until-now))+'%';
+    if (until<=Date.now() || duel.inviteBlocked()) dismissInvite();
+    else update();
   };
   invitation = {id,el,timer:setInterval(paint,250)};
   paint();
@@ -420,7 +407,7 @@ async function openInvite(id) {
   }
   dismissInvite();
   seen.delete(id);
-  return showOffer(r.offer,false);
+  return showOffer(r.offer);
 }
 
 function chooseTarget(target) {
