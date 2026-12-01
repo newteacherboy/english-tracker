@@ -22,6 +22,23 @@ test('Turkish-only choices use unique artwork and Turkish case folding',async()=
  assert.equal(await pool.resolveTranslation('bilinmeyen',256),null);
  assert.match(await pool.resolve('right','doğru',256),/256\/0222\.webp$/);
 });
+test('A game in a subdirectory can reuse the parent catalog or load it directly',async()=>{
+ const document={currentScript:{src:'https://example.test/ingilizce/route-questions.js',hasAttribute:name=>name==='data-word-art-only'}};
+ const shared=setup();
+ const embedded={parent:{DMWordImagePool:shared}};
+ vm.runInNewContext(code,{window:embedded,document,URL});
+ assert.equal(embedded.DMWordImagePool,shared);
+ assert.equal(embedded.DMRouteQuestions,undefined);
+
+ const standalone={fetch:async url=>{
+  assert.equal(url,'https://example.test/ingilizce/parkur-word-pool-v1.json?v=20261125-2997');
+  return {ok:true,json:async()=>({'0832':entry('0832','gravity','yer çekimi')})};
+ }};
+ standalone.parent=standalone;
+ vm.runInNewContext(code,{window:standalone,document,URL});
+ assert.match(await standalone.DMWordImagePool.resolveTranslation('yer çekimi',256),/256\/0832\.webp$/);
+ assert.equal(standalone.DMRouteQuestions,undefined);
+});
 test('Reject conflicting pairs and noncanonical paths; distinguish punctuation',()=>{
  const p=setup();const index=p.index({'0001':entry('0001','cat','kedi'),'0002':entry('0002','Cat','kedi'),'0003':{...entry('0003','dog','köpek'),path:'https://other.example/x'},'0004':entry('0004','Can I?','Olur mu?')});
  assert.equal(index.size,1);assert.equal(index.get(p.key('Can I?','Olur mu?')),'0004');assert.equal(index.get(p.key('Can I','Olur mu?')),undefined);

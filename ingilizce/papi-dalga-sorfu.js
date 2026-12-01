@@ -775,10 +775,24 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 1450);
   }
 
+  const buoyArt = new Map();
+
+  function buoyArtwork(text) {
+    if (!buoyArt.has(text)) {
+      const art = new Image();
+      buoyArt.set(text, art);
+      window.DMWordImagePool?.resolveTranslation?.(text, 256).then(path => {
+        if (path) art.src = path;
+      }).catch(() => {});
+    }
+    return buoyArt.get(text);
+  }
+
   function nextWord(announce = true) {
+    buoyArt.clear();
     if(rewardSession?.question){
       const q=rewardSession.question;state.currentWord={en:q.en,tr:''};state.timeLeft=ROUND_SECONDS;
-      rewardSession.options=q.options.map((text,pick)=>({text,pick}));
+      rewardSession.options=q.options.map((text,pick)=>({text,pick,art:buoyArtwork(text)}));
       rewardSession.nextOption=0;rewardSession.spawnCount=0;
       state.spawnTimer=Math.min(state.spawnTimer,.18);
       root.querySelector('#dsWord').textContent=q.en;
@@ -790,6 +804,7 @@
     const useOwn = (levelCycleIndex % 3) < 2;
     levelCycleIndex++;
     state.currentWord = useOwn ? drawUnique(pools.own) : drawUnique(pools.mix);
+    buoyArtwork(state.currentWord.tr);
     state.timeLeft = ROUND_SECONDS;
     state.wrongSinceTarget = 0;
     if (root) {
@@ -822,7 +837,7 @@
       // Show every choice before interleaving obstacles and repeating choices.
       if(ses.nextOption<ses.options.length||n%2===0){
         const o=ses.options[ses.nextOption++%ses.options.length];
-        state.objects.push({type:'buoy',lane,z:1.05,text:o.text,pick:o.pick,question:ses.question,hit:false});return;
+        state.objects.push({type:'buoy',lane,z:1.05,text:o.text,art:o.art,pick:o.pick,question:ses.question,hit:false});return;
       }
       if(state.shieldTime<=0&&state.spawnsSinceShield>=4){state.spawnsSinceShield=0;state.objects.push({type:'shield',lane,z:1.04,hit:false});}
       else state.objects.push({type:Math.random()<.55?'ramp':'log',lane,z:1.04,hit:false});
@@ -832,7 +847,7 @@
 
     if (!targetActive && (state.wrongSinceTarget >= 2 || (state.wrongSinceTarget >= 1 && Math.random() < 0.52))) {
       state.wrongSinceTarget = 0;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: state.currentWord.tr, question: state.currentWord, correct: true, hit: false });
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: state.currentWord.tr, art: buoyArtwork(state.currentWord.tr), question: state.currentWord, correct: true, hit: false });
       return;
     }
 
@@ -846,7 +861,8 @@
     const roll = Math.random();
     if (roll < 0.48) {
       state.wrongSinceTarget++;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: pickDistractor(state.currentWord.tr), question: state.currentWord, correct: false, hit: false });
+      const text = pickDistractor(state.currentWord.tr);
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text, art: buoyArtwork(text), question: state.currentWord, correct: false, hit: false });
     } else if (roll < 0.68) {
       state.objects.push({ type: 'ramp', lane, z: 1.04, hit: false });
     } else if (roll < 0.88) {
@@ -856,7 +872,8 @@
       state.objects.push({ type: 'shield', lane, z: 1.04, hit: false });
     } else {
       state.wrongSinceTarget++;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: pickDistractor(state.currentWord.tr), question: state.currentWord, correct: false, hit: false });
+      const text = pickDistractor(state.currentWord.tr);
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text, art: buoyArtwork(text), question: state.currentWord, correct: false, hit: false });
     }
   }
 
@@ -1048,7 +1065,7 @@
     c.restore();
   }
 
-  function drawLevelWordBuoy(c, x, y, scale, text) {
+  function drawLevelWordBuoy(c, x, y, scale, { text, art }) {
     c.save();
     const bob = Math.sin(performance.now() * 0.0038 + x * 0.04) * 2.5;
     c.translate(x, y + bob * scale); c.scale(scale, scale);
@@ -1063,38 +1080,55 @@
     c.fillStyle = padG; c.strokeStyle = '#14532d'; c.lineWidth = 2.5;
     c.beginPath(); c.ellipse(0, 4, 58, 15, 0, 0.22, Math.PI * 2 - 0.12); c.lineTo(0, 4); c.closePath(); c.fill(); c.stroke();
 
-    c.fillStyle = '#92400e'; c.fillRect(-10, -14, 20, 18);
+    const stem = c.createLinearGradient(-10, 0, 10, 0);
+    stem.addColorStop(0, '#8e4e14'); stem.addColorStop(0.55, '#ffd46e'); stem.addColorStop(1, '#ad561a');
+    c.fillStyle = stem; c.fillRect(-10, -17, 20, 20);
 
-    const bw = 148, bh = 65, bx = -bw / 2, by = -bh - 10;
-    c.fillStyle = '#78350f'; roundRect(c, bx, by + 5, bw, bh, 15); c.fill();
-    const woodG = c.createLinearGradient(0, by, 0, by + bh);
-    woodG.addColorStop(0, '#f59e0b'); woodG.addColorStop(0.5, '#d97706'); woodG.addColorStop(1, '#92400e');
-    c.fillStyle = woodG; c.strokeStyle = '#78350f'; c.lineWidth = 2.5;
-    roundRect(c, bx, by, bw, bh, 15); c.fill(); c.stroke();
+    const bw = 130, bh = 112, bx = -bw / 2, by = -bh - 10;
+    c.fillStyle = '#064553'; roundRect(c, bx, by + 5, bw, bh, 18); c.fill();
+    const frame = c.createLinearGradient(0, by, bw, by + bh);
+    frame.addColorStop(0, '#48ded0'); frame.addColorStop(0.34, '#127f84'); frame.addColorStop(1, '#064d58');
+    c.fillStyle = frame; c.strokeStyle = '#075764'; c.lineWidth = 2.5;
+    roundRect(c, bx, by, bw, bh, 18); c.fill(); c.stroke();
 
-    c.fillStyle = '#fef08a';
-    for (const [rx, ry] of [[bx + 8, by + 8], [bx + bw - 8, by + 8], [bx + 8, by + bh - 8], [bx + bw - 8, by + bh - 8]]) {
-      c.beginPath(); c.arc(rx, ry, 3.2, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffe081';
+    for (const offset of [-1, 1]) {
+      c.beginPath(); c.arc(offset * (bw / 2 - 10), by + 11, 3, 0, Math.PI * 2); c.fill();
     }
-    const innerG = c.createLinearGradient(0, by + 6, 0, by + bh - 6);
-    innerG.addColorStop(0, '#ffffff'); innerG.addColorStop(1, '#fef9ee');
-    c.fillStyle = innerG; roundRect(c, bx + 7, by + 7, bw - 14, bh - 14, 10); c.fill();
+
+    const hasArt = art?.complete && art.naturalWidth > 0;
+    const innerW = bw - 14, innerH = bh - 14, innerX = bx + 7, innerY = by + 7;
+    const words = text.split(/\s+/u);
+    const twoLines = text.length > 12 && words.length > 1;
+    const captionH = twoLines ? 43 : 29;
+    const captionY = hasArt ? innerY + innerH - captionH : innerY + (innerH - captionH) / 2;
+    c.save();
+    roundRect(c, innerX, innerY, innerW, innerH, 12); c.clip();
+    c.fillStyle = hasArt ? '#fff' : '#defff5'; c.fillRect(innerX, innerY, innerW, innerH);
+    if (hasArt) {
+      const artH = captionY - innerY;
+      const fit = Math.min(innerW / art.naturalWidth, artH / art.naturalHeight);
+      const width = art.naturalWidth * fit, height = art.naturalHeight * fit;
+      c.drawImage(art, -width / 2, innerY + (artH - height) / 2, width, height);
+    }
+    c.fillStyle = '#fff5d5'; c.fillRect(innerX, captionY, innerW, captionH);
+    c.fillStyle = '#13364b'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const captionCenter = captionY + captionH / 2;
+    if (twoLines) {
+      const mid = Math.ceil(words.length / 2);
+      c.font = '900 18px Nunito, sans-serif';
+      c.fillText(words.slice(0, mid).join(' '), 0, captionCenter - 9, innerW - 8);
+      c.fillText(words.slice(mid).join(' '), 0, captionCenter + 9, innerW - 8);
+    } else {
+      c.font = '900 21px Nunito, sans-serif';
+      c.fillText(text, 0, captionCenter, innerW - 8);
+    }
+    c.restore();
 
     c.fillStyle = '#f472b6';
     c.beginPath(); c.ellipse(-36, 4, 9, 5, -0.3, 0, Math.PI * 2); c.ellipse(-28, 4, 9, 5, 0.3, 0, Math.PI * 2); c.ellipse(-32, 1, 7, 5, 0, 0, Math.PI * 2); c.fill();
     c.fillStyle = '#fde047'; c.beginPath(); c.arc(-32, 3, 3.2, 0, Math.PI * 2); c.fill();
 
-    c.fillStyle = '#132844'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    const maxW = bw - 22, words = text.split(' ');
-    if (text.length > 12 && words.length > 1) {
-      const mid = Math.ceil(words.length / 2);
-      c.font = '900 19px Nunito, sans-serif';
-      c.fillText(words.slice(0, mid).join(' '), 0, by + bh / 2 - 10.5, maxW);
-      c.fillText(words.slice(mid).join(' '), 0, by + bh / 2 + 11, maxW);
-    } else {
-      c.font = '900 22px Nunito, sans-serif';
-      c.fillText(text, 0, by + bh / 2 + 1, maxW);
-    }
     c.restore();
   }
 
@@ -1287,7 +1321,7 @@
         if (obj.type === 'buoy') {
           c.save();
           c.globalAlpha = isCurrentBuoy(obj) ? 1 : 0.64;
-          drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
+          drawLevelWordBuoy(c, p.x, p.y, Math.max(0.42, p.scale), obj);
           c.restore();
         }
         else if (obj.type === 'ramp') drawWaterRamp(c, p.x, p.y, p.scale);
@@ -1313,7 +1347,7 @@
         if (obj.type === 'buoy') {
           c.save();
           c.globalAlpha = isCurrentBuoy(obj) ? 1 : 0.64;
-          drawLevelWordBuoy(c, p.x, p.y, Math.max(0.45, p.scale), obj.text);
+          drawLevelWordBuoy(c, p.x, p.y, Math.max(0.42, p.scale), obj);
           c.restore();
         }
         else if (obj.type === 'ramp') drawWaterRamp(c, p.x, p.y, p.scale);
@@ -1632,6 +1666,7 @@
   }
   function close() {
     viewEpoch++;
+    buoyArt.clear();
     finishRewardSession();
     state.running = false; state.paused = false;
     cancelAnimationFrame(rafId);

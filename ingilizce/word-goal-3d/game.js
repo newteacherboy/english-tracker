@@ -67,7 +67,57 @@ function requestExit(){
 }
 window.dmGoalExitRequest=requestExit;
 $('exit-game').onclick=requestExit;$('back-games').onclick=requestExit;
-function showQuestion(q){q=normalizeQuestion(q);question=q;positions=q.positions;$('word').textContent=q.en;$('hint').textContent='Kaledeki doğru anlamı seç';$('caption').textContent='5 gol = 1 seviye • Bir yanlışta tur biter';$('feedback').className='';$('targets').hidden=false;$('targets').replaceChildren();targets=q.options.map((value,i)=>{const b=document.createElement('button');b.className='target';b.type='button';b.setAttribute('aria-label',(i+1)+'. '+value);const text=document.createElement('span');text.className='target-label';text.textContent=value;const rim=document.createElement('i');rim.className='crest-rim';rim.setAttribute('aria-hidden','true');const letter=document.createElement('span');letter.className='crest-letter';letter.textContent=i===0?'A':'B';letter.setAttribute('aria-hidden','true');const ballIcon=document.createElement('span');ballIcon.className='crest-ball';ballIcon.textContent='⚽';ballIcon.setAttribute('aria-hidden','true');b.dataset.word=value;b.append(rim,letter,text,ballIcon);b.addEventListener('click',()=>shoot(i));$('targets').append(b);return b});updateProjection();update();mode='ready';resetPose();speak();}
+function showQuestion(q){
+ q=normalizeQuestion(q);question=q;positions=q.positions;
+ $('word').textContent=q.en;
+ $('hint').textContent='Kaledeki doğru anlamı seç';
+ $('caption').textContent='5 gol = 1 seviye • Bir yanlışta tur biter';
+ $('feedback').className='';
+ const board=$('targets');
+ board.hidden=false;
+ targets=q.options.map((value,i)=>{
+  const button=document.createElement('button');
+  button.className='target';
+  button.type='button';
+  button.setAttribute('aria-label',(i===0?'A':'B')+'. '+value);
+  button.dataset.word=value;
+
+  const rim=document.createElement('i');
+  rim.className='crest-rim';
+  rim.setAttribute('aria-hidden','true');
+  const art=document.createElement('img');
+  art.className='crest-art';
+  art.alt='';
+  art.decoding='async';
+  rim.append(art);
+  const letter=document.createElement('span');
+  letter.className='crest-letter';
+  letter.textContent=i===0?'A':'B';
+  letter.setAttribute('aria-hidden','true');
+  const text=document.createElement('span');
+  text.className='target-label';
+  text.textContent=value;
+  const ballIcon=document.createElement('span');
+  ballIcon.className='crest-ball';
+  ballIcon.textContent='⚽';
+  ballIcon.setAttribute('aria-hidden','true');
+  button.append(rim,letter,text,ballIcon);
+  button.addEventListener('click',()=>shoot(i));
+
+  art.addEventListener('load',()=>{
+   if(question!==q||!button.isConnected)return;
+   button.classList.add('has-art');
+   fitTarget(button,parseFloat(button.style.width));
+  },{once:true});
+  // Both answer options contain only a Turkish caption.
+  window.DMWordImagePool?.resolveTranslation?.(value,256).then(path=>{
+   if(path&&question===q&&button.isConnected)art.src=new URL(path,new URL('../',document.baseURI)).href;
+  }).catch(()=>{});
+  return button;
+ });
+ board.replaceChildren(...targets);
+ updateProjection();update();mode='ready';resetPose();speak();
+}
 async function start(){
  if(!loaded||running||requestBusy||statusBusy)return;
  if(!serverSession){await reloadStatus();return;}
@@ -163,24 +213,25 @@ function makeKeeper(){let root=new T.Group(),body=new T.Group();root.add(body);c
  root.position.set(0,0,GZ+.48);root.scale.setScalar(1.13);scene.add(root);return {root,body,arms,legs,head}
 }
 function resetPose(){if(!papi)return;papi.root.position.set(-.8,0,STARTZ);papi.root.rotation.set(0,Math.PI,0);papi.body.position.y=0;papi.body.rotation.set(0,0,0);papi.left.position.set(0,0,0);papi.right.position.set(0,0,0);papi.left.rotation.set(0,0,0);papi.right.rotation.set(0,0,0);ball.position.set(0,.235,BZ);ball.rotation.set(0,0,0);keeper.root.position.set(0,0,GZ+.48);keeper.body.rotation.set(0,0,0);keeper.arms.forEach((a,i)=>a.rotation.set(0,0,i===0?-.2:.2));keeper.legs.forEach((a,i)=>a.rotation.set(0,0,i===0?-.07:.07));net.position.set(0,0,0);goalLights.forEach(x=>x.visible=false);}
-// Fit complete words, not arbitrary characters, inside the actual circular chord.
-// Test all natural line breaks and pick the largest readable font size.
+// Fit complete words inside the crest and its narrower picture caption.
 const measureTarget=document.createElement('canvas').getContext('2d');
 function targetLayouts(value){const tokens=String(value).trim().split(/\s+/);let layouts=[];function visit(start,lines){if(start===tokens.length){layouts.push(lines);return}if(lines.length===4)return;for(let end=start+1;end<=tokens.length;end++)visit(end,[...lines,tokens.slice(start,end).join(' ')])}visit(0,[]);return layouts}
 function fitTarget(button,size){
  const label=button.querySelector('.target-label'),value=button.dataset.word||label.textContent;
  const style=getComputedStyle(label),family=style.fontFamily,weight=style.fontWeight||'900';
+ const hasArt=button.classList.contains('has-art');
+ const maxHeight=size*(hasArt ? 0.24 : 0.43),maxWidth=size*(hasArt ? 0.67 : 0.76);
  const layouts=targetLayouts(value).filter(lines=>lines.length<=3);let fitted=null;
- for(let font=Math.min(26,size*.218);font>=4;font-=.25){measureTarget.font=weight+' '+font+'px '+family;const lh=font*1.1;let best=null;
-  for(const lines of layouts){if(lines.length*lh>size*.43)continue;const widest=Math.max(...lines.map(line=>measureTarget.measureText(line).width));if(widest>size*.76)continue;
+ for(let font=Math.min(26,size*(hasArt ? 0.155 : 0.218));font>=4;font-=.25){measureTarget.font=weight+' '+font+'px '+family;const lh=font*1.1;let best=null;
+  for(const lines of layouts){if(lines.length*lh>maxHeight)continue;const widest=Math.max(...lines.map(line=>measureTarget.measureText(line).width));if(widest>maxWidth)continue;
    if(!best||lines.length<best.lines.length||lines.length===best.lines.length&&widest<best.widest)best={font,lh,lines,widest};
   }if(best){fitted=best;break}
  }
- if(!fitted){const font=Math.max(1,Math.min(4,size*.74/(measureTarget.measureText(value).width||1)*4));fitted={font,lh:font*1.1,lines:[value]}}
+ if(!fitted){const font=Math.max(1,Math.min(4,maxWidth/(measureTarget.measureText(value).width||1)*4));fitted={font,lh:font*1.1,lines:[value]}}
  label.style.fontSize=fitted.font+'px';label.style.lineHeight=fitted.lh+'px';label.replaceChildren(...fitted.lines.map(line=>{const span=document.createElement('span');span.className='target-line';span.textContent=line;return span}));
  button.querySelector('.crest-letter').style.fontSize=Math.max(7,size*.13)+'px';button.querySelector('.crest-ball').style.fontSize=Math.max(7,size*.17)+'px';
 }
-function updateProjection(){if(!camera||!renderer)return;const w=$('scene').clientWidth,h=$('scene').clientHeight;const project=(x,y)=>new T.Vector3(x,y,GZ+.25).project(camera);const toPx=v=>[(v.x+1)*w*.5,(1-v.y)*h*.5];const top=toPx(project(0,H))[1],bottom=toPx(project(0,0))[1],left=toPx(project(-W/2,0))[0],right=toPx(project(W/2,0))[0];const goalHeight=bottom-top,goalWidth=right-left;const size=Math.round(Math.max(30,Math.min(145,goalHeight*.76,goalWidth*.33,w*.32)));positions.forEach(([x,y],i)=>{const v=toPx(project(x,y)),b=targets[i];if(!b)return;const center=(left+right)/2,pad=size/2+3;const minX=i===0?left+pad:center+pad;const maxX=i===0?center-pad:right-pad;b.style.width=b.style.height=size+'px';b.style.left=clamp(v[0],minX,maxX)+'px';b.style.top=clamp(v[1],top+pad,bottom-pad)+'px';fitTarget(b,size)});}
+function updateProjection(){if(!camera||!renderer)return;const w=$('scene').clientWidth,h=$('scene').clientHeight;const project=(x,y)=>new T.Vector3(x,y,GZ+.25).project(camera);const toPx=v=>[(v.x+1)*w*.5,(1-v.y)*h*.5];const top=toPx(project(0,H))[1],bottom=toPx(project(0,0))[1],left=toPx(project(-W/2,0))[0],right=toPx(project(W/2,0))[0];const goalHeight=bottom-top,goalWidth=right-left;const size=Math.round(Math.max(30,Math.min(158,goalHeight*.81,goalWidth*.33,w*.34)));positions.forEach(([x,y],i)=>{const v=toPx(project(x,y)),b=targets[i];if(!b)return;const center=(left+right)/2,pad=size/2+3;const minX=i===0?left+pad:center+pad;const maxX=i===0?center-pad:right-pad;b.style.width=b.style.height=size+'px';b.style.left=clamp(v[0],minX,maxX)+'px';b.style.top=clamp(v[1],top+pad,bottom-pad)+'px';fitTarget(b,size)});}
 function resize(){let w=$('scene').clientWidth,h=$('scene').clientHeight;camera.aspect=w/h;camera.fov=Math.max(32,2*Math.atan(8.85/(2*26.4*camera.aspect))*180/Math.PI);camera.position.set(0,3.15,17.6);camera.lookAt(0,2.25,-3.9);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);renderer.setSize(w,h,false);updateProjection()}
 const crowdDummy=new T.Object3D();let lastCrowd=0;function animateCrowd(ms){if(ms-lastCrowd<67)return;lastCrowd=ms;const t=ms/1000,mood=ms<crowdUntil?crowdMood:0,amp=mood===1?.24:mood===-1?.045:.085;for(const {mesh,rows,scale,offset} of crowdMeshes){rows.forEach(([x,y,z],i)=>{const phase=t*(mood===1?8:3.3)+i*.81;crowdDummy.position.set(x+Math.sin(phase)*.035,y+offset+Math.abs(Math.sin(phase))*amp,z);crowdDummy.scale.set(...scale);crowdDummy.rotation.set(0,0,Math.sin(phase)*.10);crowdDummy.updateMatrix();mesh.setMatrixAt(i,crowdDummy.matrix)});mesh.instanceMatrix.needsUpdate=true}for(const {group,cloth,phase} of flags){group.rotation.z=Math.sin(t*2.8+phase)*(mood===1?.35:.15);const a=cloth.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i)+.675;a.setZ(i,Math.sin(x*6-t*5+phase)*.22*x/.675)}a.needsUpdate=true;cloth.geometry.computeVertexNormals()}}
 function animation(ms){requestAnimationFrame(animation);if(!loaded)return;const t=ms*.001;animateCrowd(ms);if(!shot){keeper.root.position.x=Math.sin(t*1.9)*.74;keeper.body.position.y=.025*Math.sin(t*6);keeper.arms[0].rotation.z=-.14+.12*Math.sin(t*3);keeper.arms[1].rotation.z=.14-.12*Math.sin(t*3);if(mode==='ready'||mode==='menu')papi.body.position.y=.025*Math.sin(t*4)}else{const s=shot,elapsed=(ms-s.time)/1000;

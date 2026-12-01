@@ -1,8 +1,16 @@
 /* Approved text/audio route panels. Vocabulary comes from the current route only. */
 (function(root){'use strict';
-if(typeof document!=='undefined'&&!document.getElementById('rq-forest-reference-style')){const link=document.createElement('link');link.id='rq-forest-reference-style';link.rel='stylesheet';link.href='route-forest-reference.css?v=20261014-1';document.head.append(link);}
-if(typeof document!=='undefined'&&!document.getElementById('dm-route-feedback-profile-style')){const link=document.createElement('link');link.id='dm-route-feedback-profile-style';link.rel='stylesheet';link.href='route-feedback-profile.css?v=20261014-1';document.head.append(link);}
-if(typeof document!=='undefined'&&!document.getElementById('rq-teach-card-style')){const link=document.createElement('link');link.id='rq-teach-card-style';link.rel='stylesheet';link.href='route-teach-card.css?v=20261126-2';document.head.append(link);}
+const wordArtScript=typeof document==='undefined'?null:document.currentScript;
+const wordArtOnly=wordArtScript?.hasAttribute('data-word-art-only');
+if(wordArtOnly){
+ try{
+  const shared=root.parent!==root&&root.parent.DMWordImagePool;
+  if(shared){root.DMWordImagePool=shared;return;}
+ }catch{}
+}
+if(!wordArtOnly&&typeof document!=='undefined'&&!document.getElementById('rq-forest-reference-style')){const link=document.createElement('link');link.id='rq-forest-reference-style';link.rel='stylesheet';link.href='route-forest-reference.css?v=20261014-1';document.head.append(link);}
+if(!wordArtOnly&&typeof document!=='undefined'&&!document.getElementById('dm-route-feedback-profile-style')){const link=document.createElement('link');link.id='dm-route-feedback-profile-style';link.rel='stylesheet';link.href='route-feedback-profile.css?v=20261014-1';document.head.append(link);}
+if(!wordArtOnly&&typeof document!=='undefined'&&!document.getElementById('rq-teach-card-style')){const link=document.createElement('link');link.id='rq-teach-card-style';link.rel='stylesheet';link.href='route-teach-card.css?v=20261126-2';document.head.append(link);}
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 
@@ -720,7 +728,9 @@ const dmLearningCardArt=new Map([
 let dmWordImageRequest;
 function dmWordImageLoad(){
  if(!dmWordImageRequest){
-  dmWordImageRequest=Promise.resolve().then(()=>root.fetch('parkur-word-pool-v1.json?v=20261125-2997',{cache:'no-cache',credentials:'same-origin'})).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(dmWordImageIndex).catch(()=>{dmWordImageRequest=null;return new Map()});
+  const manifest='parkur-word-pool-v1.json?v=20261125-2997';
+  const url=wordArtOnly?new URL(manifest,wordArtScript.src).href:manifest;
+  dmWordImageRequest=Promise.resolve().then(()=>root.fetch(url,{cache:'no-cache',credentials:'same-origin'})).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(dmWordImageIndex).catch(()=>{dmWordImageRequest=null;return new Map()});
  }
  return dmWordImageRequest;
 }
@@ -857,6 +867,8 @@ function dmWordLocalArtwork(en,tr){
  return asset?.startsWith('assets/')?asset:null;
 }
 root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,resolveTranslation:dmWordImageResolveTranslation,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
+
+if(wordArtOnly)return;
 
 const TYPES=['teach','hatirla','soyle','dinleSec','eslestir','eksik','lab','wordOrder','patternOrder','patternComplete','patternListen','patternTranslate'];
 const titles={teach:'Dinle ve öğren',hatirla:'İngilizcesini seç',soyle:'Dinle ve söyle',dinleSec:'Dinle ve seç',eslestir:'Anlamları eşleştir',eksik:'Eksik harfi tamamla',lab:'Türkçesini seç',wordOrder:'Kelimeleri sıraya koy',patternOrder:'İfadeyi sıraya koy',patternComplete:'Eksik kelimeyi tamamla',patternListen:'İfadeyi dinle ve seç',patternTranslate:'Anlamından bul',sesliFinal:'Kelime kartları'};

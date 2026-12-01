@@ -29,6 +29,12 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .target-label>.target-line{display:block;white-space:nowrap;width:auto;max-width:none;font-weight:inherit}
 .target>.crest-letter{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:20%;height:20%;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#147d72,#06483f);color:#fff;font-size:inherit;line-height:1;font-weight:900;z-index:2}
 .target>.crest-ball{position:absolute;left:50%;bottom:8%;transform:translateX(-50%);font-size:inherit;line-height:1;opacity:.52;pointer-events:none;filter:grayscale(1)}
+.crest-art{display:none;position:absolute;inset:12% 6% auto;width:88%;height:57%;object-fit:contain;pointer-events:none;mix-blend-mode:multiply}
+.target.has-art .crest-art{display:block}
+.target.has-art .crest-rim{background:linear-gradient(#dff6ef 0 67%,var(--crest-fill) 67%,var(--crest-bottom))}
+.target.has-art>.crest-letter{top:8%;width:19%;height:19%;box-shadow:0 0 0 2px #fff5d5}
+.target.has-art>.target-label{top:60%;bottom:16%;left:15%;right:15%}
+.target.has-art>.crest-ball{display:none}
 .target.chosen{--crest-fill:#fff5bb;--crest-bottom:#efd68a;--crest-edge:#b08b35}.target.correct{--crest-fill:#efffbd;--crest-bottom:#b7ec7a}.target.wrong{--crest-fill:#ffdbcf;--crest-bottom:#ffb8a5}.target:focus-visible{outline:3px solid #e4ff91;outline-offset:3px}
 .overlay{padding-bottom:max(16px,env(safe-area-inset-bottom));overflow:auto;align-items:flex-end}.modal{padding:18px 20px 20px;max-height:100%;overflow:auto;overscroll-behavior:contain}.badge{margin:0 auto 9px;width:68px;height:68px;border-radius:50%;border:5px solid white;flex-shrink:0;font-size:36px;background:radial-gradient(circle at 35% 30%,#f5ffe0,#d8fa94 69%,#a5cf5f);box-shadow:0 4px 0 #a5c976}
 .modal h1{font-size:clamp(26px,7.5vw,35px)}.modal .primary{background:linear-gradient(180deg,#20975e,#08763f);box-shadow:0 4px 0 #064e3a}.modal .secondary{width:100%;min-height:48px;border:2px solid #178154;color:#105b43;background:transparent;border-radius:14px;font-weight:950;letter-spacing:.04em;margin-top:13px}
