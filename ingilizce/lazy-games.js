@@ -1,7 +1,7 @@
 /* Optional games initialize once, when their tab or public opener is used. */
 (()=>{'use strict';
   const introFile='premium-intro.js?v=20261114-daily-one-card';
-  const files=['solo-arcade.js?v=20261126-premium-retirement','papi-cards.js?v=20261201-teacher-art','meteor.js?v=20261201-teacher-art','word-wheel.js?v=20261201-teacher-art'];
+  const files=['solo-arcade.js?v=20261126-premium-retirement','papi-cards.js?v=20261201-teacher-art','word-wheel.js?v=20261201-teacher-art'];
   const loaded=new Set(),loading=new Map(),pending=new Map(),readyDone=new Set();
   const classroom=()=>!!(window.dmTeacherPortalMode||typeof aktifOgrenciAdi!=='undefined'&&String(aktifOgrenciAdi).toLowerCase()==='teacher'||typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci);
   const mode=()=>window.dmTeacherPortalMode?'teacher':classroom()?'classroom':'student';
@@ -49,7 +49,7 @@
   window.harfBahcesiAc=(...args)=>(window.dmTeacherPortalMode||typeof aktifOgrenciAdi!=='undefined'&&String(aktifOgrenciAdi).toLowerCase()==='teacher'||typeof siniftaOynananOgrenci!=='undefined'&&!!siniftaOynananOgrenci)?gardenProxy(...args):window.yoToast?.('Bu oyun artık öğrenci hesabında sunulmuyor.');
   const rallyProxy=opener(()=>window.ralliOyunAc);
   window.ralliOyunAc=(...args)=>classroom()?rallyProxy(...args):window.yoToast?.('Bu oyun artık öğrenci hesabında sunulmuyor.');
-  for(const name of ['dmPapiCards','dmMeteor','dmWordWheel'])window[name]={open:opener(()=>window[name].open),close(){}};
+  for(const name of ['dmPapiCards','dmWordWheel'])window[name]={open:opener(()=>window[name].open),close(){}};
   const tab=document.getElementById('tab-aktiviteler');
   const check=()=>{if(!readyDone.has(mode())&&tab?.classList.contains('active'))ready().catch(e=>window.yoToast?.(e.message));};
   if(tab)new MutationObserver(check).observe(tab,{attributes:true,attributeFilter:['class']});

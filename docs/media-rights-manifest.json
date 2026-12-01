@@ -1062,34 +1062,6 @@
       "source": "docs/papi-learning-arena.md (approved Papi arena 2026-10-17; original generated scene, daytime scene and transparent character guide)"
     },
     {
-      "path": "ingilizce/meteor-sky.webp",
-      "sha256": "625dbd5600238735c036c05f2786dd218f322d1ff598b83e33903b5ecf249c75",
-      "bytes": 167202,
-      "status": "ai-generated",
-      "source": "Original imagegen assets generated 2026-10-09 from user-selected Diji-Medu Meteor Duel concept 2."
-    },
-    {
-      "path": "ingilizce/meteor-sprite.webp",
-      "sha256": "8685cf122af8d4bebc37b78dd83f5040be98e7cd23aa6eb6155bbb237d4c8508",
-      "bytes": 216270,
-      "status": "ai-generated",
-      "source": "Original imagegen assets generated 2026-10-09 from user-selected Diji-Medu Meteor Duel concept 2."
-    },
-    {
-      "path": "ingilizce/meteor-target.webp",
-      "sha256": "16884cb2e6abaf46ad62aebfc00a39bd60459f7641019bbd1f8b58d0be902687",
-      "bytes": 187912,
-      "status": "ai-generated",
-      "source": "Original imagegen assets generated 2026-10-09 from user-selected Diji-Medu Meteor Duel concept 2."
-    },
-    {
-      "path": "ingilizce/meteor-title.webp",
-      "sha256": "7843c9d6ea50e50eb774113a0f47db5572656551d69429547cfe026d61433720",
-      "bytes": 133802,
-      "status": "ai-generated",
-      "source": "Original imagegen assets generated 2026-10-09 from user-selected Diji-Medu Meteor Duel concept 2."
-    },
-    {
       "path": "ingilizce/oyna-assets/oyna-hero.webp",
       "sha256": "1d3b782595122a1bdf102f9ab91087382300738bb7c5e71b1ba0b9fe6419ab36",
       "bytes": 195466,

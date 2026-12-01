@@ -46,7 +46,7 @@ test('selected class and units strictly scope question bank, missing content blo
 test('timing adds points only for correct answers; wrong or time-outs deduct 40',()=>{
  const f=api();assert.equal(f.grade(15000,true),250);assert.equal(f.grade(0,true),100);assert.equal(f.grade(5100,true),160);assert.equal(f.grade(12000,false),-40);assert.equal(f.grade(0,false),-40);
  assert.match(source,/Math\.max\(0,team\.score\+grade\(left,correct\)\)/);
- assert.match(source,/deadline-performance\.now\(\)/);
+ assert.match(source,/\(session.timed\?session.endsAt:team.deadline\)-performance\.now\(\)/);
  assert.match(source,/team\.deadline=performance\.now\(\)\+current\.duration\*1000/);
  assert.match(source,/teams\.every\(function\(t\)\{return t\.index>=TOTAL;/);
 });
@@ -62,4 +62,11 @@ test('questions ask the word or phrase directly in both directions, without the 
  const en=new Set(fixtures.map(w=>w.en)),tr=new Set(fixtures.map(w=>w.tr));
  toEn.forEach(q=>{assert.equal(q.tip,'İngilizcesi hangisi?');assert(tr.has(q.prompt.slice(1,-1)));assert(q.choices.every(c=>en.has(c)));});
  toTr.forEach(q=>{assert.equal(q.tip,'Türkçesi hangisi?');assert(en.has(q.prompt.slice(1,-1)));assert(q.choices.every(c=>tr.has(c)));});
+});
+
+test('timed classroom queue deduplicates questions across units and does not slice at twelve',()=>{
+ const f=api(),withDuplicate=fixtures.concat({en:' WORDAA! ',tr:'ANLAM 0',cl:5,unit:3});
+ const q=f.classroomQuestions(withDuplicate);
+ assert.equal(q.length,60);
+ assert.equal(new Set(q.map(x=>x.prompt.toLowerCase().replace(/[!“”]/g,'').trim())).size,q.length);
 });

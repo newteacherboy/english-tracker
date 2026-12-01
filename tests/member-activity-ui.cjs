@@ -7,7 +7,7 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await page.evaluate(()=>{window.aktifOgrenciAdi='Fixture';window.yo={dmLearningPurpose:'school'};window.yoHazirMi=()=>true;window.apiURL='/api';window.fetch=async()=>({ok:true,json:async()=>({ok:true,emailVerified:true,hasPlacement:true})});});
  for(const f of ['papi-flow.js','experience-ui.js'])await page.addScriptTag({content:fs.readFileSync('ingilizce/'+f,'utf8')});
  // 26 Eki 2026 (d92cc33): yalnız canlı alıştırmalar sessiz; ders anlatımı (dcScreenDetail) normal ekran sayılır, ders testi (dcScreenTest) sessiz.
- for(const id of ['dcScreenTest','meteorGame','wordWheel','papiCards','dmStoryLesson','baOyunEkrani','kpKelimeOyunEkrani','seviyeDisLinkOverlay']){
+ for(const id of ['dcScreenTest','wordWheel','papiCards','dmStoryLesson','baOyunEkrani','kpKelimeOyunEkrani','seviyeDisLinkOverlay']){
   await page.evaluate(id=>{const e=document.createElement('div');e.id=id;e.textContent='Activity';document.body.append(e);},id);
   assert(await page.evaluate(()=>dmPapiNotices.inActivity()),id);
   assert.equal(await page.evaluate(()=>typeof dmNudgeSystem),'undefined');assert.equal(await page.locator('#dmNudge').count(),0,id);

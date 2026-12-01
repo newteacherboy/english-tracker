@@ -9,7 +9,6 @@
 const PARKUR=['#dmStoryLesson.ml-entry .ml-entry-start','.sp-adventure-entry #bzOyna','.sp-learning-entry .sp-start'];
 const GAME=[
  '.rr-main[data-start]',            // Kelime Rallisi
- '.mt-start',                       // Meteor
  'form .ww-main[type="submit"]',    // Kelime Çarkı
  '.hb-primary[data-start]',         // Harf Bahçesi ve benzerleri
  '.mv-primary[data-start]',         // Mola Vakti

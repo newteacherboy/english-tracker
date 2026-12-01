@@ -1908,7 +1908,6 @@ mesajlar.forEach(m => {
                     else if (oyunTuru === 'ucus' || oyunTuru === 'rota') { window.dmClassroomOnlineOwner=ogr; window.dmInviteAc?.(oyunTuru); }
                     else if (oyunTuru === 'harfbahcesi') window.harfBahcesiAc?.();
                     else if (oyunTuru === 'papicards') window.dmPapiCards?.open?.();
-                    else if (oyunTuru === 'meteor') window.dmMeteor?.open?.();
                     else if (oyunTuru === 'wheel') window.dmWordWheel?.open?.();
                 }
 

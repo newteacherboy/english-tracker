@@ -41,11 +41,11 @@ const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),ass
    await page.locator('#'+root+' > .dm-game-frame [data-frame="back"]').click();await page.waitForFunction(({root,entry})=>getComputedStyle(document.getElementById(root)).display!=='none'&&getComputedStyle(document.getElementById(entry)).display!=='none',{root,entry});
    await page.locator('#'+root+' > .dm-game-frame [data-frame="exit"]').click();await page.waitForFunction(id=>getComputedStyle(document.getElementById(id)).display==='none',root);
   }
-  for(const [id,object,closeClass]of [['rallyGame','dmRally','rr-close'],['wordWheel','dmWordWheel','ww-close'],['papiCards','dmPapiCards','pc-close'],['meteorGame','dmMeteor','mt-exit'],['mvOverlay','dmMola','mv-close'],['kgOverlay','dmTopicGames','kg-close']]){
+  for(const [id,object,closeClass]of [['rallyGame','dmRally','rr-close'],['wordWheel','dmWordWheel','ww-close'],['papiCards','dmPapiCards','pc-close'],['mvOverlay','dmMola','mv-close'],['kgOverlay','dmTopicGames','kg-close']]){
    await page.evaluate(({id,object,closeClass})=>{const r=document.createElement('section');r.id=id;r.style.cssText='display:flex;position:fixed;inset:0;background:white';r.innerHTML='<button class="'+closeClass+'">Native close</button>';window[object]={close:()=>r.remove()};document.body.append(r);dmGameViewport.sync();},{id,object,closeClass});
    await page.locator('#'+id+' > .dm-game-frame [data-frame="exit"]').click();assert.equal(await page.locator('#'+id).count(),0);
   }
-  console.log('PASS native back/setup and exit paths for 9 classic games and 6 dynamic game surfaces');
+  console.log('PASS native back/setup and exit paths for 9 classic games and 5 dynamic game surfaces');
  }
  console.log('PASS',size,metrics.map(m=>({root:m.root,stage:Math.round(m.stage.height),fall:m.fall&&Math.round(m.fall.height),overflow:m.overflow}))); 
  }

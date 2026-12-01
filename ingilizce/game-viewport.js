@@ -2,8 +2,8 @@
 (()=>{'use strict';
  const classics={kelimeYarismaOverlay:['kelimeYarismasiKapat','kelimeYarismasiAc'],jpOyunOverlay:['jpOyunKapat','jpOyunAc'],boslukOyunOverlay:['boslukOyunKapat','boslukOyunAc'],hafizaOyunOverlay:['hafizaOyunKapat','hafizaOyunAc'],yagmurOyunOverlay:['yagmurOyunKapat','yagmurOyunAc'],asmacaOyunOverlay:['asmacaOyunKapat','asmacaOyunAc'],kelimebulOyunOverlay:['kelimebulOyunKapat','kelimebulOyunAc'],esOyunOverlay:['esOyunKapat','esOyunAc'],trenOyunOverlay:['trenOyunKapat','trenOyunAc']};
  const classicStages={kelimeYarismaOverlay:['ky','#kyOyunEkrani'],jpOyunOverlay:['jp','#jpBalonEkrani,#jpSoruEkrani'],boslukOyunOverlay:['bosluk','#boslukOyunEkrani'],hafizaOyunOverlay:['hafiza','#hafizaOyunEkrani'],yagmurOyunOverlay:['yagmur','#yagmurOyunEkrani'],asmacaOyunOverlay:['asmaca','#asmacaOyunEkrani'],kelimebulOyunOverlay:['kelimebul','#kelimebulOyunEkrani'],esOyunOverlay:['es','#esOyunEkrani'],trenOyunOverlay:['tren','#trenOyunEkrani']};
- const modern={premiumSkillGame:'dmPremiumSkillGames',kelimeGolu:'dmKelimeGolu',rallyGame:'dmRally',wordWheel:'dmWordWheel',papiCards:'dmPapiCards',meteorGame:'dmMeteor',mvOverlay:'dmMola',kgOverlay:'dmTopicGames'};
- const selector='.game-modal-overlay,#harfBahcesiOverlay,#dmGameIntro,#yoModal.acik[data-dm-selected-game],#rallyGame,#wordWheel,#papiCards,#meteorGame,#mvOverlay,#kgOverlay,#onlineMatch,#dmArenaOverlay,#dmMatchOverlay,#genelSonucOverlay.acik,#dyOyunOverlay,.dm-garden-match,.kart-oyun-overlay,.kp-shell,.ba-shell';
+ const modern={premiumSkillGame:'dmPremiumSkillGames',kelimeGolu:'dmKelimeGolu',rallyGame:'dmRally',wordWheel:'dmWordWheel',papiCards:'dmPapiCards',mvOverlay:'dmMola',kgOverlay:'dmTopicGames'};
+ const selector='.game-modal-overlay,#harfBahcesiOverlay,#dmGameIntro,#yoModal.acik[data-dm-selected-game],#rallyGame,#wordWheel,#papiCards,#mvOverlay,#kgOverlay,#onlineMatch,#dmArenaOverlay,#dmMatchOverlay,#genelSonucOverlay.acik,#dyOyunOverlay,.dm-garden-match,.kart-oyun-overlay,.kp-shell,.ba-shell';
  // Observe the base IDs as well: when .acik is removed the element no longer
  // matches the active selector, so watching only active selectors leaves the
  // old dm-game-viewport body class set and hides the six-tab menu forever.
@@ -121,7 +121,7 @@
 /* One visible toolbar, driven by each game's own navigation, audio and pause handlers. */
 (()=>{
  'use strict';
- const roots='.game-modal-overlay,#dmGameIntro,#yoModal.acik[data-dm-selected-game],#harfBahcesiOverlay,#rallyGame,#wordWheel,#papiCards,#meteorGame,#mvOverlay,#kgOverlay,#onlineMatch,#dmArenaOverlay,#dmMatchOverlay,#dyOyunOverlay,.dm-garden-match,.kart-oyun-overlay,.dm-sr-overlay,#pwmRoot,dialog.papizzle[open],dialog.dm-flight[open],dialog.dm-blocks[open]';
+ const roots='.game-modal-overlay,#dmGameIntro,#yoModal.acik[data-dm-selected-game],#harfBahcesiOverlay,#rallyGame,#wordWheel,#papiCards,#mvOverlay,#kgOverlay,#onlineMatch,#dmArenaOverlay,#dmMatchOverlay,#dyOyunOverlay,.dm-garden-match,.kart-oyun-overlay,.dm-sr-overlay,#pwmRoot,dialog.papizzle[open],dialog.dm-flight[open],dialog.dm-blocks[open]';
  const fields='select:is(#mtGrade,#mtUnit,#wwGrade,#wwUnit,#pcGrade,#pcUnit,[data-grade],[data-class],[data-unit],[data-players],[data-duration])';
  const grades='select:is(#mtGrade,#wwGrade,#pcGrade,[data-grade],[data-class])';
  const units='.unite-secim-box,.hb-units,.kg-units,.rr-units,.dm-sr-units';

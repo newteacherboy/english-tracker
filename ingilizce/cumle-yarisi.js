@@ -3,6 +3,7 @@
 'use strict';
 if(window.dmSentenceRace)return;
 var TOTAL=12, BASE=100, WRONG=40, DEFAULT_TIME=15;
+var CLASS_RACE_SECONDS=100, CLASS_FINISH_CORRECT=15;
 var playerCount=2;
 var overlay=null,session=null,ticker=null,previousFocus=null,finalTimer=null,soundEnabled=true,audioContext=null;
 function safe(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -115,18 +116,28 @@ function makeDeck(items){
  if(b.some(function(c){return !c;}))return null;
  return [shuffle(a),shuffle(b)];
 }
+function classroomQuestions(items){
+ var prompts=new Set();
+ return questionPool(items).filter(function(question){
+  var language=question.kind===0?'tr':'en';
+  var key=language+':'+clean(question.prompt.normalize('NFKC')).toLocaleLowerCase(language).replace(/[“”"'’.,!?…]+/g,'').trim();
+  if(prompts.has(key))return false;
+  prompts.add(key);return true;
+ });
+}
 function root(html){if(!overlay)return;overlay.innerHTML=html;overlay.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',close);});}
 function status(message){var p=overlay&&overlay.querySelector('[data-status]');if(p)p.textContent=message;}
 function close(){clearInterval(ticker);clearTimeout(finalTimer);finalTimer=null;ticker=null;session=null;if(overlay){overlay.remove();overlay=null;}document.body.classList.remove('dm-sr-active');window.dmPapiNotices?.resume?.();if(previousFocus&&document.contains(previousFocus))previousFocus.focus({preventScroll:true});}
 function open(){if(overlay)return;previousFocus=document.activeElement;overlay=document.createElement('div');overlay.className='dm-sr-overlay';overlay.classList.toggle('dm-sr-class-art',!!window.dmTeacherPortalMode);overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Cümle Yarışı');document.body.appendChild(overlay);document.body.classList.add('dm-sr-active');window.dmPapiNotices?.pause?.();overlay.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){var f=[...overlay.querySelectorAll('button:not([disabled]),select:not([disabled])')].filter(function(el){return el.getClientRects().length;});if(!f.length)return;var at=f.indexOf(document.activeElement);if(e.shiftKey&&at===0){e.preventDefault();f[f.length-1].focus();}else if(!e.shiftKey&&at===f.length-1){e.preventDefault();f[0].focus();}}});overlay.dmGameFrameActions={back:()=>session?setup():close(),exit:close};setup();}
 function setup(){
- clearInterval(ticker);ticker=null;session=null;
+ clearInterval(ticker);clearTimeout(finalTimer);ticker=null;session=null;
+ var timed=overlay.classList.contains('dm-sr-class-art');
  var values=bank(),classes=shuffle([...new Set(values.map(function(w){return w.cl;}).sort(function(a,b){return a-b;}) )]).sort(function(a,b){return a-b;});
- root('<section class="dm-sr-shell dm-sr-setup"><header class="dm-sr-header"><div><small>🏁 DİJİ MEDU · SINIF İÇİ KAPIŞMA</small><h2>Cümle Yarışı</h2><p>Tek veya iki kişi · 12 soru</p></div><button type="button" data-close class="dm-sr-close" aria-label="Oyunu kapat">×</button></header>'+
+ root('<section class="dm-sr-shell dm-sr-setup"><header class="dm-sr-header"><div><small>🏁 DİJİ MEDU · SINIF İÇİ KAPIŞMA</small><h2>Cümle Yarışı</h2><p>Tek veya iki kişi · '+(timed?'100 saniye':'12 soru')+'</p></div><button type="button" data-close class="dm-sr-close" aria-label="Oyunu kapat">×</button></header>'+
  '<div class="dm-sr-hero"><img src="games-assets/cumle-yarisi-cover.svg" alt="Papi kırmızı ve mavi yarış arabalarıyla" onerror="this.onerror=null;this.src=\'papi-welcome-v2.png\'"><div><strong>🏎️🏁 Yarışa hazır mısın?</strong><small>Hızlı cevapla · Arabanı öne geçir!</small></div></div>'+
  '<div class="dm-sr-setup-body"><label class="dm-sr-setting">👥 Oyuncu<select data-players aria-label="Oyuncu sayısı"><option value="2">2 Kişilik</option><option value="1">Tek Kişilik</option></select></label><label class="dm-sr-setting">🎓 Sınıf<select data-class aria-label="Sınıf seç">'+classes.map(function(n){return '<option value="'+n+'">'+n+'. Sınıf</option>';}).join('')+'</select></label>'+
  '<fieldset class="dm-sr-setting dm-sr-unit-setting"><legend>📚 Ünite / Tema</legend><div data-units class="dm-sr-units"></div></fieldset>'+
- '<label class="dm-sr-setting">⏱️ Soru Süresi<select data-duration aria-label="Her soru için süre"><option value="10">10 saniye</option><option value="15" selected>15 saniye</option><option value="20">20 saniye</option></select></label>'+
+ (timed?'<p class="dm-sr-setting">🏁 Bitiş: 15 doğru · Süre dolarsa en yüksek puan kazanır.</p>':'<label class="dm-sr-setting">⏱️ Soru Süresi<select data-duration aria-label="Her soru için süre"><option value="10">10 saniye</option><option value="15" selected>15 saniye</option><option value="20">20 saniye</option></select></label>')+
  '<div class="dm-sr-setup-extras"><label class="dm-sr-sound-option"><input type="checkbox" data-sound checked> 🔊 Doğru / yanlış sesleri</label><span>✅ Doğru +100 + süre bonusu &nbsp; ❌ Yanlış −40</span></div>'+
  '<p data-status role="status" class="dm-sr-status"></p><button class="dm-sr-primary" type="button" data-start>▶ Yarışı Başlat</button></div></section>');
  var footer=document.createElement('footer');footer.className='dm-sr-setup-footer';footer.append(overlay.querySelector('[data-status]'),overlay.querySelector('[data-start]'));overlay.querySelector('.dm-sr-setup').append(footer);
@@ -138,28 +149,34 @@ function setup(){
  }
  function update(){
   unitsEl.querySelectorAll('button').forEach(function(b){var chosen=selected.has(Number(b.dataset.unit));b.classList.toggle('selected',chosen);b.setAttribute('aria-pressed',String(chosen));});
-  var words=scope(values,Number(selector.value),[...selected]),usable=questionPool(words);
-  var ready=words.length>=TOTAL&&usable.length>=TOTAL*2;
+  var words=scope(values,Number(selector.value),[...selected]),usable=timed?classroomQuestions(words):questionPool(words);
+  var ready=timed?usable.length>=playerCount:words.length>=TOTAL&&usable.length>=TOTAL*2;
   overlay.querySelector('[data-start]').disabled=!ready;
-  status(!values.length?'Kelime havuzu henüz yüklenmedi. Oyunlar sayfasını yenileyip tekrar deneyin.':!selected.size?'Başlamak için en az bir ünite seç.':ready?'Hazır: '+words.length+' kelime / '+usable.length+' farklı soru. 12 soru / oyuncu.':'En az 12 farklı kelime/ifade gerekiyor. Başka üniteler de seç ('+words.length+' kelime).');
+  status(!values.length?'Kelime havuzu henüz yüklenmedi. Oyunlar sayfasını yenileyip tekrar deneyin.':!selected.size?'Başlamak için en az bir ünite seç.':ready?'Hazır: '+words.length+' kelime / '+usable.length+' farklı soru.'+(timed?'':' 12 soru / oyuncu.'):timed?'Yeterli farklı soru yok. Bir ünite daha seç.':'En az 12 farklı kelime/ifade gerekiyor. Başka üniteler de seç ('+words.length+' kelime).');
  }
  selector.onchange=fill;
  overlay.querySelector('[data-players]').onchange=function(){playerCount=Number(this.value);update();};
  overlay.querySelector('[data-players]').value=String(playerCount);
- overlay.querySelector('[data-start]').onclick=function(){var units=[...selected];var words=scope(bank(),Number(selector.value),units);var decks=makeDeck(words);if(!decks){status('Soru hazırlanamıyor; başka üniteler ekle.');return;}soundEnabled=!!overlay.querySelector('[data-sound]')?.checked;start(playerCount===1?[decks[0]]:decks,Number(overlay.querySelector('[data-duration]').value),Number(selector.value),units);};
+ overlay.querySelector('[data-start]').onclick=function(){var units=[...selected];var words=scope(bank(),Number(selector.value),units);var queue=timed?classroomQuestions(words):null;
+  var decks=timed?Array.from({length:playerCount},()=>[]):makeDeck(words);
+  if(!decks||(timed&&queue.length<playerCount)){status('Soru hazırlanamıyor; başka üniteler ekle.');return;}
+  soundEnabled=!!overlay.querySelector('[data-sound]')?.checked;
+  start(playerCount===1?[decks[0]]:decks,timed?CLASS_RACE_SECONDS:Number(overlay.querySelector('[data-duration]').value),Number(selector.value),units,queue);};
  fill();overlay.querySelector('[data-close]')?.focus();
 }
-function start(decks,duration,cl,units){
- session={duration:duration,classNo:cl,units:units,started:performance.now(),finished:false,teams:decks.map(function(deck,i){return {deck:deck,index:0,score:0,correct:0,wrong:0,timeout:0,deadline:performance.now()+duration*1000,locked:false,last:null,team:i};})};
- root('<section class="dm-sr-shell dm-sr-play"><header class="dm-sr-header dm-sr-game-head"><div><small>🏁 DİJİ MEDU · 12 SORULUK KAPIŞMA</small><h2>Cümle Yarışı</h2></div><div class="dm-sr-game-meta"><span>'+safe(cl)+'. Sınıf · '+units.map(safe).join(', ')+'. Ünite</span><button type="button" data-audio-toggle aria-pressed="true" class="dm-sr-audio">🔊 Ses Açık</button><button type="button" class="dm-local-game-pause" data-pause aria-label="Yarışı duraklat">Ⅱ</button><button type="button" data-close aria-label="Yarışı kapat" class="dm-sr-close">×</button></div></header>'+
+function start(decks,duration,cl,units,questions){
+ var started=performance.now();
+ session={duration:duration,classNo:cl,units:units,started:started,endsAt:started+duration*1000,timed:!!questions,questions:questions,finished:false,teams:decks.map(function(deck,i){return {deck:deck,index:0,score:0,correct:0,wrong:0,timeout:0,deadline:performance.now()+duration*1000,locked:false,last:null,team:i};})};
+ root('<section class="dm-sr-shell dm-sr-play"><header class="dm-sr-header dm-sr-game-head"><div><small>🏁 DİJİ MEDU · '+(session.timed?'100 SANİYELİK YARIŞ':'12 SORULUK KAPIŞMA')+'</small><h2>Cümle Yarışı</h2></div><div class="dm-sr-game-meta"><span>'+safe(cl)+'. Sınıf · '+units.map(safe).join(', ')+'. Ünite</span><button type="button" data-audio-toggle aria-pressed="true" class="dm-sr-audio">🔊 Ses Açık</button><button type="button" class="dm-local-game-pause" data-pause aria-label="Yarışı duraklat">Ⅱ</button><button type="button" data-close aria-label="Yarışı kapat" class="dm-sr-close">×</button></div></header>'+
  '<div class="dm-sr-track"><span class="dm-sr-startflag">BAŞLA</span><div class="dm-sr-track-lanes"><div class="dm-sr-lane dm-sr-red"><span class="dm-sr-lane-label">Kırmızı Takım</span><strong class="dm-sr-track-score" data-live-score="0">0</strong><div class="dm-sr-track-line"><div data-car="0" class="dm-sr-car">'+carMarkup(0)+'</div></div></div><div class="dm-sr-lane dm-sr-blue"><span class="dm-sr-lane-label">Mavi Takım</span><strong class="dm-sr-track-score" data-live-score="1">0</strong><div class="dm-sr-track-line"><div data-car="1" class="dm-sr-car">'+carMarkup(1)+'</div></div></div></div><span class="dm-sr-finishflag">🏁 BİTİŞ</span><div class="dm-sr-finish-banner" data-finish-banner hidden></div></div>'+
- '<div class="dm-sr-dual"><section class="dm-sr-side dm-sr-side-red" data-side="0"></section><section class="dm-sr-side dm-sr-side-blue" data-side="1"></section></div><p class="dm-sr-game-footer">✅ Doğru: +100 + kalan süre × 10 &nbsp; ❌ Yanlış: −40</p></section>');
+ '<div class="dm-sr-dual"><section class="dm-sr-side dm-sr-side-red" data-side="0"></section><section class="dm-sr-side dm-sr-side-blue" data-side="1"></section></div><p class="dm-sr-game-footer">✅ Doğru: +100 + '+(session.timed?'hız bonusu':'kalan süre × 10')+' &nbsp; ❌ Yanlış: −40</p></section>');
  if(session.teams.length===1){overlay.querySelector('.dm-sr-play').classList.add('dm-sr-solo');overlay.querySelector('[data-side="1"]').remove();overlay.querySelector('.dm-sr-lane.dm-sr-blue').remove();}
  var audioButton=overlay.querySelector('[data-audio-toggle]');audioButton.onclick=function(){soundEnabled=!soundEnabled;soundToggle();};soundToggle();
  overlay.dataset.gameMusic='racing';
  overlay.querySelector('[data-pause]').onclick=pause;
  session.teams.forEach(function(t){drawTeam(t);});drawCars();
  ticker=setInterval(tick,100);
+ if(session.timed)tick();
 }
 function pause(){
  var race=session;
@@ -167,8 +184,8 @@ function pause(){
  race.paused=true;
  window.dmLocalGamePause(overlay,overlay.querySelector('.dm-sr-play'),function(elapsed){
   race.paused=false;
-  race.started+=elapsed;
-  race.teams.forEach(function(team){team.deadline+=elapsed;});
+  race.started+=elapsed;race.endsAt+=elapsed;
+  race.teams.forEach(function(team){team.deadline+=elapsed;if(team.questionAt!==undefined)team.questionAt+=elapsed;});
   tick();
  });
 }
@@ -176,9 +193,19 @@ function drawTeam(team){
  if(!overlay||!session)return;
  var side=overlay.querySelector('[data-side="'+team.team+'"]');if(!side)return;
  var name=session.teams.length===1?'Sen':team.team?'Mavi Takım':'Kırmızı Takım',label=team.team?'🔵':'🔴';
- if(team.index>=TOTAL){side.innerHTML='<header><h3>'+label+' '+name+'</h3><b>'+team.score+' puan</b></header><div class="dm-sr-done">🏁<h4>12 soru tamamlandı!</h4><p>✅ '+team.correct+' doğru · ❌ '+team.wrong+' yanlış · ⌛ '+team.timeout+' süre doldu</p><p>Sorular tamamlandı.</p></div>';return;}
+ if(!session.timed&&team.index>=TOTAL){side.innerHTML='<header><h3>'+label+' '+name+'</h3><b>'+team.score+' puan</b></header><div class="dm-sr-done">🏁<h4>12 soru tamamlandı!</h4><p>✅ '+team.correct+' doğru · ❌ '+team.wrong+' yanlış · ⌛ '+team.timeout+' süre doldu</p><p>Sorular tamamlandı.</p></div>';return;}
+ if(session.timed){
+  side.classList.remove('dm-sr-answered-right','dm-sr-answered-wrong');
+  team.deck[team.index]=session.questions.pop();
+  team.questionAt=performance.now();
+ }
  var q=team.deck[team.index];
- side.innerHTML='<header><h3>'+name+'</h3><b data-score>'+team.score+' puan</b><div class="dm-sr-side-meta"><span>Soru '+(team.index+1)+' / '+TOTAL+'</span><strong data-clock aria-label="Kalan süre">'+session.duration+' sn</strong></div></header><div class="dm-sr-time-track"><div data-time-bar></div></div><img class="dm-sr-panel-mascot" src="games-assets/arena-v1/'+(team.team?'blue':'red')+'-mascot.webp" alt="Papi" draggable="false"><div class="dm-sr-question"><small>'+safe(q.tip)+'</small><p>'+safe(q.prompt)+'</p></div><div class="dm-sr-choices">'+q.choices.map(function(c,i){return '<button type="button" data-answer="'+i+'">'+safe(c)+'</button>';}).join('')+'</div><p class="dm-sr-feedback" data-feedback role="status" aria-live="polite"></p><div class="dm-sr-counts">✅ '+team.correct+' doğru <span>❌ '+team.wrong+' yanlış</span> <span>⌛ '+team.timeout+' süre</span></div>';
+ var remaining=session.timed?Math.max(0,Math.ceil((session.endsAt-performance.now())/1000)):session.duration;
+ if(!q){
+  side.innerHTML='<header><h3>'+name+'</h3><div class="dm-sr-side-meta"><strong data-clock>'+remaining+' sn</strong></div></header><div class="dm-sr-time-track"><div data-time-bar></div></div><div class="dm-sr-done"><h4>Farklı sorular tamamlandı</h4><p>Yarış süresi işlemeye devam ediyor.</p></div>';
+  return;
+ }
+ side.innerHTML='<header><h3>'+name+'</h3><b data-score>'+team.score+' puan</b><div class="dm-sr-side-meta"><span>Soru '+(team.index+1)+(session.timed?'':' / '+TOTAL)+'</span><strong data-clock aria-label="Kalan süre">'+remaining+' sn</strong></div></header><div class="dm-sr-time-track"><div data-time-bar></div></div><img class="dm-sr-panel-mascot" src="games-assets/arena-v1/'+(team.team?'blue':'red')+'-mascot.webp" alt="Papi" draggable="false"><div class="dm-sr-question"><small>'+safe(q.tip)+'</small><p>'+safe(q.prompt)+'</p></div><div class="dm-sr-choices">'+q.choices.map(function(c,i){return '<button type="button" data-answer="'+i+'">'+safe(c)+'</button>';}).join('')+'</div><p class="dm-sr-feedback" data-feedback role="status" aria-live="polite"></p><div class="dm-sr-counts">✅ '+team.correct+' doğru <span>❌ '+team.wrong+' yanlış</span> <span>⌛ '+team.timeout+' süre</span></div>';
  if(q.artWord&&overlay.classList.contains('dm-sr-class-art')){
   const question=side.querySelector('.dm-sr-question');
   const art=document.createElement('span'),copy=document.createElement('div');
@@ -192,14 +219,15 @@ function drawTeam(team){
 }
 function grade(remaining,correct){return correct?BASE+Math.max(0,Math.ceil(remaining/1000))*10:-WRONG;}
 function answer(team,value){
- if(!session||session.finished||session.paused||team.locked||team.index>=TOTAL)return;
- var left=team.deadline-performance.now();if(left<=0){finishQuestion(team,null,true);return;}
+ if(!session||session.finished||session.paused||team.locked||!team.deck[team.index])return;
+ var left=(session.timed?session.endsAt:team.deadline)-performance.now();
+ if(left<=0){if(session.timed)result('time');else finishQuestion(team,null,true);return;}
  finishQuestion(team,value,false);
 }
 function finishQuestion(team,value,timedOut){
- if(!session||session.finished||session.paused||team.locked||team.index>=TOTAL)return;
+ if(!session||session.finished||session.paused||team.locked||!team.deck[team.index])return;
  var q=team.deck[team.index],correct=!timedOut&&value===q.answer;
- var left=Math.max(0,team.deadline-performance.now());
+ var left=Math.max(0,(session.timed?DEFAULT_TIME*1000+team.questionAt:team.deadline)-performance.now());
  team.score=Math.max(0,team.score+grade(left,correct));
  if(correct)team.correct++;else if(timedOut)team.timeout++;else team.wrong++;
  team.locked=true;
@@ -211,19 +239,23 @@ function finishQuestion(team,value,timedOut){
   var num=side.querySelector('[data-score]');if(num)num.textContent=team.score+' puan';
  }
  drawCars();
+ if(session.timed&&team.correct>=CLASS_FINISH_CORRECT){result('finish',team.team);return;}
  // Match all animations to the current round. Cleanup is guarded on close/restart.
  var current=session;
- setTimeout(function(){if(!session||session!==current)return;team.index++;team.locked=false;team.deadline=performance.now()+current.duration*1000;drawTeam(team);if(current.teams.every(function(t){return t.index>=TOTAL;}))result();},1050);
+ setTimeout(function(){if(!session||session!==current||current.finished)return;if(current.timed&&performance.now()>=current.endsAt){result('time');return;}team.index++;team.locked=false;team.deadline=performance.now()+current.duration*1000;drawTeam(team);if(!current.timed&&current.teams.every(function(t){return t.index>=TOTAL;}))result();},1050);
 }
-function drawCars(){if(!session||!overlay||session.finished)return;var max=TOTAL*(BASE+session.duration*10);session.teams.forEach(function(team){var car=overlay.querySelector('[data-car="'+team.team+'"]');if(!car)return;var length=Math.max(0,car.parentElement.clientWidth-car.offsetWidth);car.style.left=Math.round(length*Math.min(.87,team.score/max*.87))+'px';});}
-function tick(){if(!session||session.finished||!overlay)return;overlay.querySelector('[data-pause]').disabled=session.teams.some(t=>t.locked);if(session.paused)return;var now=performance.now();session.teams.forEach(function(team){if(team.index>=TOTAL||team.locked)return;var remain=team.deadline-now;if(remain<=0){finishQuestion(team,null,true);return;}var side=overlay.querySelector('[data-side="'+team.team+'"]');if(!side)return;var seconds=Math.ceil(remain/1000),clock=side.querySelector('[data-clock]'),bar=side.querySelector('[data-time-bar]');if(clock){clock.textContent=seconds+' sn';clock.classList.toggle('urgent',seconds<=5);}if(bar){bar.style.width=Math.max(0,remain/session.duration/10)+'%';bar.classList.toggle('urgent',seconds<=5);}});}
-function result(){
+function drawCars(){if(!session||!overlay||session.finished)return;var max=TOTAL*(BASE+session.duration*10);session.teams.forEach(function(team){var car=overlay.querySelector('[data-car="'+team.team+'"]');if(!car)return;var length=Math.max(0,car.parentElement.clientWidth-car.offsetWidth);car.style.left=Math.round(length*(session.timed?Math.min(1,team.correct/CLASS_FINISH_CORRECT):Math.min(.87,team.score/max*.87)))+'px';});}
+function tick(){if(!session||session.finished||!overlay)return;overlay.querySelector('[data-pause]').disabled=session.teams.some(t=>t.locked);if(session.paused)return;var now=performance.now();if(session.timed&&now>=session.endsAt){result('time');return;}session.teams.forEach(function(team){if(!session.timed&&(team.index>=TOTAL||team.locked))return;var remain=(session.timed?session.endsAt:team.deadline)-now;if(remain<=0){finishQuestion(team,null,true);return;}var side=overlay.querySelector('[data-side="'+team.team+'"]');if(!side)return;var seconds=Math.ceil(remain/1000),clock=side.querySelector('[data-clock]'),bar=side.querySelector('[data-time-bar]');if(clock){clock.textContent=seconds+' sn';clock.classList.toggle('urgent',seconds<=5);}if(bar){bar.style.width=Math.max(0,remain/session.duration/10)+'%';bar.classList.toggle('urgent',seconds<=5);}});}
+function result(reason,first){
  if(!session||session.finished)return;
  session.finished=true;overlay.querySelector('[data-pause]').hidden=true;clearInterval(ticker);ticker=null;
  var current=session,a=session.teams[0],b=session.teams[1]||{score:0},tie=session.teams.length>1&&a.score===b.score,winner=session.teams.length===1?0:tie?-1:(a.score>b.score?0:1);
+ if(reason==='finish'){winner=first;tie=false;}
+ current.reason=reason;
+ overlay.querySelectorAll('[data-answer]').forEach(function(button){button.disabled=true;});
  var banner=overlay.querySelector('[data-finish-banner]'),track=overlay.querySelector('.dm-sr-track');
  if(track)track.classList.add('dm-sr-finishing');
- current.teams.forEach(function(team){
+ if(!current.timed)current.teams.forEach(function(team){
   var car=overlay.querySelector('[data-car="'+team.team+'"]');if(!car)return;
   var length=Math.max(0,car.parentElement.clientWidth-car.offsetWidth);
   var currentFraction=team.score/(TOTAL*(BASE+current.duration*10))*.87;
@@ -231,6 +263,7 @@ function result(){
   car.style.left=Math.round(length*targetFraction)+'px';
   if(tie||winner===team.team)car.classList.add('dm-sr-winner-car');
  });
+ if(reason==='finish')overlay.querySelector('[data-car="'+winner+'"]')?.classList.add('dm-sr-winner-car');
  if(banner){banner.hidden=false;banner.textContent=current.teams.length===1?'🏁 YARIŞI TAMAMLADIN!':tie?'🏁 BERABERE!':winner===0?'🏆 KIRMIZI TAKIM KAZANDI!':'🏆 MAVİ TAKIM KAZANDI!';}
  playSound('finish',winner===-1?0:winner);
  clearTimeout(finalTimer);
@@ -240,8 +273,8 @@ function showResult(current,tie,winner){
  if(!session||current!==session)return;
  var win=current.teams.length===1?'🏆 Yarışı Tamamladın!':tie?'🏁 Berabere!':winner===0?'🏆 Kırmızı Takım Kazandı!':'🏆 Mavi Takım Kazandı!';
  var rows=current.teams.map(function(t){return '<div class="dm-sr-final-team '+(t.team?'blue':'red')+'"><h3>'+(t.team?'🔵 Mavi Takım':'🔴 Kırmızı Takım')+'</h3><strong>'+t.score+' puan</strong><p>✅ '+t.correct+' doğru · ❌ '+t.wrong+' yanlış · ⌛ '+t.timeout+' süre doldu</p></div>';}).join('');
- root('<section class="dm-sr-shell dm-sr-final"><button data-close class="dm-sr-close dm-sr-final-close" aria-label="Kapat">×</button>'+(window.DMPapi?window.DMPapi.tag(current.teams.length===1?'cosku':'alkis','dm-sr-trophy'):'<div class="dm-sr-trophy">🏆</div>')+'<h2>'+win+'</h2><p>12 soruluk yarış tamamlandı · Kazanan araç bitiş çizgisine ulaştı!</p><div class="dm-sr-final-grid">'+rows+'</div><div class="dm-sr-final-actions"><button type="button" data-again class="dm-sr-primary">🔄 Yeniden Yarış</button><button type="button" data-close class="dm-sr-secondary">Oyunlara Dön</button></div><p>Bu karşılaşma yalnızca sınıf içinde oynandı; öğrenci puanlarına ve sıralamalara aktarılmadı.</p></section>');
+ root('<section class="dm-sr-shell dm-sr-final"><button data-close class="dm-sr-close dm-sr-final-close" aria-label="Kapat">×</button>'+(window.DMPapi?window.DMPapi.tag(current.teams.length===1?'cosku':'alkis','dm-sr-trophy'):'<div class="dm-sr-trophy">🏆</div>')+'<h2>'+win+'</h2><p>'+(current.timed?(current.reason==='finish'?'Kazanan araç bitiş çizgisine ulaştı!':'100 saniye doldu. Sonucu puanlar belirledi.'):'12 soruluk yarış tamamlandı · Kazanan araç bitiş çizgisine ulaştı!')+'</p><div class="dm-sr-final-grid">'+rows+'</div><div class="dm-sr-final-actions"><button type="button" data-again class="dm-sr-primary">🔄 Yeniden Yarış</button><button type="button" data-close class="dm-sr-secondary">Oyunlara Dön</button></div><p>Bu karşılaşma yalnızca sınıf içinde oynandı; öğrenci puanlarına ve sıralamalara aktarılmadı.</p></section>');
  overlay.querySelector('[data-again]').onclick=setup;
 }
-window.dmSentenceRace={open:open,close:close,questionPool:questionPool,makeDeck:makeDeck,grade:grade,scope:scope,bank:bank};
+window.dmSentenceRace={open:open,close:close,questionPool:questionPool,classroomQuestions:classroomQuestions,makeDeck:makeDeck,grade:grade,scope:scope,bank:bank};
 })();

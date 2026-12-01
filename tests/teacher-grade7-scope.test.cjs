@@ -16,14 +16,14 @@ test('teacher view exposes all ten grade 7 units, correct titles and full rounds
 });
 test('empty initial bank still triggers the ordinary loader; overlay appears on load',()=>{const w=teacher();w.masterKelimeHavuzu=[];assert.equal(w.masterKelimeHavuzu.length,0);w.masterKelimeHavuzu=original;assert.equal(w.masterKelimeHavuzu.length,492);});
 test('only authenticated classroom grade 7 requests use the separate server bank',()=>{
- for(const p of ['word-wheel-api.ts','meteor-api.ts','papi-cards-api.ts','index.ts']){const c=fs.readFileSync('supabase/functions/diji-api/'+p,'utf8');assert(c.includes("a?.teacher_portal_access_id&&cls===7?'teacher_grade7_word_bank':'word_bank'"),p);}
+ for(const p of ['word-wheel-api.ts','papi-cards-api.ts','index.ts']){const c=fs.readFileSync('supabase/functions/diji-api/'+p,'utf8');assert(c.includes("a?.teacher_portal_access_id&&cls===7?'teacher_grade7_word_bank':'word_bank'"),p);}
  const c=fs.readFileSync('supabase/functions/diji-api/verified-games.mjs','utf8');assert(c.includes("a.teacher_portal_access_id&&classNo===7&&game!=='ba'&&game!=='kp'?'teacher_grade7_word_bank':'word_bank'"));
 });
 
-test('Wheel and Meteor use grade 7 units 9/10 in one- and two-player classroom games without changing learner queries',async()=>{
+test('Wheel uses grade 7 units 9/10 in one- and two-player classroom games without changing learner queries',async()=>{
  const {stripTypeScriptTypes}=require('node:module');
  const rows=teacher().masterKelimeHavuzu.filter(x=>x.sinif===7).map(x=>({class_no:7,unit_no:x.unite,english:x.ingilizce,turkish:x.turkce,active:true}));
- for(const [file,fn,op,sessionTable] of [['word-wheel-api.ts','wordWheelAPI','kelimeCarkiBaslat','papi_wheel_sessions'],['meteor-api.ts','meteorAPI','meteorBaslat','papi_meteor_sessions']]){
+ for(const [file,fn,op,sessionTable] of [['word-wheel-api.ts','wordWheelAPI','kelimeCarkiBaslat','papi_wheel_sessions']]){
   const reads=[],sessions=[];
   const db={from(table){let filters={},payload;const q={select(){return q},eq(k,v){filters[k]=v;return q},limit(){reads.push(table);const data=table==='teacher_grade7_word_bank'?rows.filter(r=>Object.entries(filters).every(([k,v])=>r[k]===v)):[];return Promise.resolve({data,error:null})},insert(p){payload=p;return q},single(){assert.equal(table,sessionTable);const r={id:crypto.randomUUID(),status:'playing',version:0,...payload};sessions.push(r);return Promise.resolve({data:r,error:null});}};return q;}};
   const ctx={crypto,Math,Date,Set,Map,JSON,selectWordBankRound:async(db,owner,cls,unit,words,size)=>words.slice(0,size)};vm.createContext(ctx);

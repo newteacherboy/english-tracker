@@ -4,7 +4,6 @@ on:
     paths:
       - 'supabase/functions/diji-api/word-bank-rotation.ts'
       - 'supabase/functions/diji-api/word-wheel-api.ts'
-      - 'supabase/functions/diji-api/meteor-api.ts'
       - 'tests/word-bank-rotation.test.cjs'
       - 'tests/harf-bahcesi-round-size.test.cjs'
       - 'tests/selected-eight-game-boards.test.cjs'

@@ -27,7 +27,6 @@ import {DEMO_ID,DEMO_USER,isDemo,isDemoTeacherGrant,DEMO_BLOCKED,publicParticipa
 import { FEATURES } from './feature-catalog.ts';
 import { memberToolsAPI } from './member-tools-api.ts';
 import { storyAPI } from './story-api.ts';
-import { meteorAPI } from './meteor-api.ts';
 import { topicGamesAPI } from './topic-games-api.ts';
 import { breakGamesAPI } from './break-games-api.ts';
 import { wordWheelAPI } from './word-wheel-api.ts';
@@ -63,7 +62,6 @@ const adminKey = secretKeys.default;
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, adminKey);
 const verifiedGames=verifiedGamesAPI(supabase,json);
 const story = storyAPI(supabase,json);
-const meteor = meteorAPI(supabase,json);
 const wordWheel = wordWheelAPI(supabase,json);
 const topicGames = topicGamesAPI(supabase,json);
 const breakGames = breakGamesAPI(supabase,json);
@@ -1293,6 +1291,9 @@ async function handle(req: Request, proxy: any = null) {
   // KOK was an internal cache label accidentally sent by older clients.
   const requestedOp = String(body.islem || q.get("islem") || "").trim();
   const op = requestedOp === "KOK" ? "" : requestedOp;
+  if (/^(?:meteor|papiMeteor)(?:Baslat|Durum|Cevap|Bitir|Siralama)$/i.test(op)) {
+    return json({ok:false,hata:"feature_retired",mesaj:"Meteor Düellosu kaldırıldı."},410);
+  }
   if (["enerjiGonder","hazirMesajGonder","aksesuarHediye","aksesuarKatalog"].includes(op) || (op==="bildirimGonder" && ["mesaj","hediye","enerji"].includes(String(body.tur??q.get("tur")??"").trim().toLowerCase()))) return json({ok:false,status:"error",hata:"feature_retired",mesaj:"Öğrenciler arası mesaj ve hediye gönderimi kaldırıldı."},410);
   if ((op === "ekonomi" && body.is === "karakterAl") || op === "karakterAl" || (["reklamHakki","reklamOdulu"].includes(op) && body.urun?.tip === "karakter")) return json({ok:false,mesaj:"Karakter koleksiyonu kaldırıldı."},410);
   const rate=async(scope:string,value:string,max:number,seconds:number)=>{
@@ -1581,7 +1582,6 @@ async function handle(req: Request, proxy: any = null) {
   }
   if(progressionResult)return progressionResult;
   const storyResult=await story.handle(op,body,a,req.method);if(storyResult)return storyResult;
-  const meteorResult=await meteor.handle(op,body,q,a,req.method);if(meteorResult)return meteorResult;
   const topicResult=await topicGames.handle(op,body,q,a,req.method);if(topicResult)return topicResult;
   const breakResult=await breakGames.handle(op,body,q,a,req.method);if(breakResult)return breakResult;
   const wheelResult=await wordWheel.handle(op,body,q,a,req.method);if(wheelResult)return wheelResult;

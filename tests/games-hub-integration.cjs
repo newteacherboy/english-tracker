@@ -36,12 +36,12 @@ for(const width of [320,390,768,1180]){
  assert.deepEqual(await catalog(),learnerCards);
  assert.deepEqual(await launches(),learnerLaunches);
  await page.evaluate(()=>{
-  for(const [id,title] of [['papiCardsActivity','Papi Kartları'],['meteorActivity','Papi Meteor Düellosu'],['wordWheelActivity','Papi’nin Kelime Çarkı']]){
+  for(const [id,title] of [['papiCardsActivity','Papi Kartları'],['wordWheelActivity','Papi’nin Kelime Çarkı']]){
    const b=document.createElement('button');b.className='az-gcard';b.id=id;b.innerHTML='<div class="az-gcard-title">'+title+'</div>';document.querySelector('.az-grid2x2').append(b);
   }
  });
  await page.locator('[data-gg-main=free]').click();
- assert.deepEqual(await shelfIds(),['papiCardsActivity','meteorActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo']);
+ assert.deepEqual(await shelfIds(),['papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo']);
  assert.equal(await page.locator('[data-gg-source=sentenceRaceActivity] .gg-cover img').getAttribute('src'),'games-assets/cumle-yarisi-cover.svg');
  await page.locator('[data-gg-main=all]').click();
  assert.deepEqual(await catalog(),learnerCards);

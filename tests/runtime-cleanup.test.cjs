@@ -46,11 +46,11 @@ test('one account load is shared, device lists survive, and an account switch re
  const late=c.yoSunucudanAl();c.yoIsim='Other';c.yo={guncelleme:0,altin:7};resolve({ok:true,headers:{get:()=>null},json:async()=>({deger:JSON.stringify({guncelleme:3,altin:999})})});assert.equal(await late,false);assert.equal(c.yo.altin,7);
 });
 test('optional games load once on demand and a failed file can be retried without duplicating earlier modules',async()=>{
- const files=[],observer=[],c={window:{},document:{getElementById:()=>({classList:{contains:()=>false}}),createElement:()=>({remove(){}}),head:{append(el){files.push(el.src);Promise.resolve().then(()=>{
+ const files=[],observer=[],c={aktifOgrenciAdi:'teacher',window:{},document:{getElementById:()=>({classList:{contains:()=>false}}),createElement:()=>({remove(){}}),head:{append(el){files.push(el.src);Promise.resolve().then(()=>{
    if(el.src.startsWith('harf'))c.window.harfBahcesiAc=()=>42;
-   if(el.src.startsWith('meteor')&&fail){fail=false;el.onerror();return;}
+   if(el.src.startsWith('word-wheel')&&fail){fail=false;el.onerror();return;}
    el.onload();
  })}},dispatchEvent(){}},MutationObserver:class{constructor(fn){observer.push(fn)}observe(){}},Event,Set,Promise};let fail=true;vm.createContext(c);vm.runInContext(fs.readFileSync('ingilizce/lazy-games.js','utf8'),c);
  assert.equal(files.length,0);await assert.rejects(c.window.dmLazyGames.ready());await c.window.dmLazyGames.ready();await c.window.dmLazyGames.ready();
- assert.equal(files.filter(x=>x.startsWith('harf')).length,1);assert.equal(files.filter(x=>x.startsWith('meteor')).length,2);assert.equal(files.length,7);assert.equal(files.filter(x=>x.startsWith('solo-arcade')).length,1);assert.equal(c.window.harfBahcesiAc(),42);
+ assert.equal(files.filter(x=>x.startsWith('harf')).length,1);assert.equal(files.filter(x=>x.startsWith('word-wheel')).length,2);assert.equal(files.length,6);assert.equal(files.filter(x=>x.startsWith('solo-arcade')).length,1);assert.equal(c.window.harfBahcesiAc(),42);
 });

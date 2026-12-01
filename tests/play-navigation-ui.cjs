@@ -12,7 +12,6 @@ const {chromium}=require(process.env.CODEX_PRIMARY_RUNTIME_NODE_MODULES+'/playwr
   ['trenOyunOverlay','game-modal-overlay','<button class="game-close-btn">✕</button>'],
   ['bzPerde','','<button id="bzCik">✕</button>'],
   ['dmStoryLesson','ml-lesson','<header class="ml-header"><button data-back>‹</button></header>'],
-  ['meteorGame','','<button class="mt-exit">Kapat</button>'],
   ['wordWheel','','<button class="ww-close">✕</button>'],
   ['papiCards','','<button class="pc-close">✕</button>'],
   ['yoModal','acik','<button class="yo-kapat">✕</button>'],

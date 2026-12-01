@@ -209,11 +209,10 @@
   if(play)play.disabled=false;
  }
  /* ---- Kendi kurulum ekranı olan oyunlar: Arcade kaplaması (okul yolu: sınıf + ünite) ----
-    Meteor, Kelime Çarkı ve Kelime Rallisi kelimeleri sunucudan sınıf/üniteye göre seçer,
+    Kelime Çarkı ve Kelime Rallisi kelimeleri sunucudan sınıf/üniteye göre seçer,
     Papi Kartları havuzu kurulumda sabitler: bu oyunlarda seviye kipi yok.
     Kelime Gölü ve Papi'nin Feneri / Canavar Avcısı / Dengesiz Kule havuzu canlı okur: seviye kipi var. */
  const SKIN=[
-  {root:'meteorGame',host:'.mt-setup',title:'Meteor Düellosu',grade:'#mtGrade',unit:'#mtUnit',play:'.mt-start',hide:'.mt-setup>img,.mt-setup>h2'},
   {root:'wordWheel',host:'.ww-body',need:'.ww-setup',title:'Kelime Çarkı',grade:'#wwGrade',unit:'#wwUnit',play:'.ww-main',hide:'.ww-body>.ww-papi,.ww-body>p:not([class])'},
   {root:'papiCards',host:'.pc-body',need:'.pc-setup',title:'Papi Kartları',grade:'#pcGrade',unit:'#pcUnit',play:'.pc-setup>.pc-start',hide:'.pc-body>.pc-setup-papi,.pc-body>.pc-sub'},
   {root:'kelimeGolu',host:'.kg-setup',title:'Kelime Gölü',grade:'[data-grade]',units:'[data-units]',unitItem:'.kg-unit',play:'[data-start]',hide:'.kg-preview',levels:true},
@@ -311,7 +310,7 @@
   const p=hostNow()?.querySelector(cfg.play);if(p)p.disabled=false;
   schedule();
  }
- const GL_OPEN='.game-modal-overlay[style*="display: flex"],.game-modal-overlay[style*="display: block"],#soloArcadeOverlay,#meteorGame,#wordWheel,#papiCards,#kelimeGolu,#rallyGame,.dm-sr-overlay,#harfBahcesiOverlay,#dmGameIntro';
+ const GL_OPEN='.game-modal-overlay[style*="display: flex"],.game-modal-overlay[style*="display: block"],#soloArcadeOverlay,#wordWheel,#papiCards,#kelimeGolu,#rallyGame,.dm-sr-overlay,#harfBahcesiOverlay,#dmGameIntro';
  /* [12 Kas 2026] Hız: hiçbir oyun açık değilken (açılışta onlarca DOM değişikliği olur) 9 oyunu tek tek
     taramak ve görünürlük için yerleşim hesaplatmak gereksizdi. Oyun açılınca/kapanınca gözlemciler yine tetikler. */
  function run(){if(window.dmSoloLevels?.active)return;if(!swapped&&!document.querySelector(GL_OPEN))return;for(const g of GAMES)decorate(...g);for(const c of HB)decorateHb(c);for(const c of SKIN)decorateSkin(c);}
@@ -326,7 +325,7 @@
   }
   new MutationObserver(schedule).observe(document.body,{childList:true});
   /* kendi kurulumu olan oyunlar ekranı innerHTML ile yeniden çizer */
-  const GL_ROOTS='#soloArcadeOverlay,#meteorGame,#wordWheel,#papiCards,#kelimeGolu,#rallyGame,.dm-sr-overlay,#harfBahcesiOverlay,#dmGameIntro';
+  const GL_ROOTS='#soloArcadeOverlay,#wordWheel,#papiCards,#kelimeGolu,#rallyGame,.dm-sr-overlay,#harfBahcesiOverlay,#dmGameIntro';
   new MutationObserver(muts=>{if(!document.querySelector(GL_ROOTS))return;for(const m of muts){const t=m.target;if(t.nodeType===1&&t.closest?.(GL_ROOTS)&&!t.closest('.gl-hero')){schedule();return;}}}).observe(document.body,{childList:true,subtree:true});
   const yoModal=document.getElementById('yoModal');if(yoModal)new MutationObserver(schedule).observe(yoModal,{attributes:true,attributeFilter:['class']});
  }

@@ -34,7 +34,7 @@ html[data-dm-theme=night] body .dm-unified-wallet.dm-papi-wallet>[data-pw=xp]{ba
 html[data-dm-theme=night] body .dm-unified-wallet.dm-papi-wallet>[data-pw=time]{background:linear-gradient(145deg,#213c4b,#203344)!important;border-color:#507c89!important}
 html[data-dm-theme=night] body .dm-unified-wallet [data-pw-minutes]{color:#bcd8e5!important;-webkit-text-fill-color:#bcd8e5!important}
 /* Keep question screens dedicated to question progress and gameplay controls. */
-body :is(#bzPerde,#dmStoryLesson,.game-modal-overlay,#meteorGame,#wordWheel,#papiCards,#harfBahcesiOverlay) .dm-unified-wallet{display:none!important}
+body :is(#bzPerde,#dmStoryLesson,.game-modal-overlay,#wordWheel,#papiCards,#harfBahcesiOverlay) .dm-unified-wallet{display:none!important}
 
 /* On phones, place the amount below its icon so five-digit balances fit. */
 @media(max-width:480px){
