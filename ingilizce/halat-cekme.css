@@ -1,9 +1,16 @@
-/* Diji Medu | Halat Cekme Stadyumu (1v1 / 2v2 Smartboard Classroom Game) */
+/* Diji Medu | Halat Cekme Stadyumu (1v1 / 2v2 Smartboard & Mobile Landscape Game) */
+html.dm-hc-active,
 body.dm-hc-active{overflow:hidden!important}
+html.dm-hc-active #bottomNavMobile#bottomNavMobile,
+html.dm-hc-active body #bottomNavMobile#bottomNavMobile,
+html.dm-hc-active #tpTeacherDock#tpTeacherDock,
+html.dm-hc-active body #tpTeacherDock#tpTeacherDock,
 body.dm-hc-active #bottomNavMobile,
-body.dm-hc-active #tpTeacherDock{display:none!important;visibility:hidden!important;pointer-events:none!important}
+body.dm-hc-active #tpTeacherDock{
+  display:none!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important;
+}
 .dm-hc-overlay{
-  position:fixed;inset:0;z-index:2147483645!important;
+  position:fixed!important;inset:0!important;z-index:2147483646!important;
   background:#091428;color:#0f172a;
   font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   display:flex;flex-direction:column;width:100vw;height:100dvh;height:100vh;
@@ -343,9 +350,65 @@ body.dm-hc-active #tpTeacherDock{display:none!important;visibility:hidden!import
   font-size:15px;font-weight:800;cursor:pointer;
 }
 
-@media (max-width: 820px){
-  .dm-hc-row-2,.dm-hc-row-3{grid-template-columns:1fr}
-  .dm-hc-board.mode-4{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}
-  .dm-hc-col.team-divider{border-right:1.5px solid #0369a1!important}
+/* Rotate-to-Landscape Guard (Mobile / Tablet Portrait during play) */
+.dm-hc-rotate-guard{
+  position:fixed;inset:0;z-index:2147483647!important;
+  background:radial-gradient(circle at top,#1d4ed8 0%,#091428 75%);
+  color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:28px;gap:14px;
+}
+.dm-hc-rotate-icon{
+  font-size:64px;line-height:1;
+  animation:dmHcRotatePhone 1.8s ease-in-out infinite;
+}
+@keyframes dmHcRotatePhone{
+  0%,15%{transform:rotate(0deg)}
+  45%,75%{transform:rotate(-90deg)}
+  100%{transform:rotate(0deg)}
+}
+.dm-hc-rotate-guard h3{margin:0;font:900 26px/1.15 'Baloo 2',Nunito,sans-serif}
+.dm-hc-rotate-guard p{margin:0;max-width:340px;font-size:15px;font-weight:700;color:#cbd5e1;line-height:1.45}
+.dm-hc-rotate-back{
+  margin-top:8px;min-height:44px;padding:0 20px;border:2px solid rgba(255,255,255,.35);
+  border-radius:13px;background:rgba(15,23,42,.6);color:#fff;font-size:14px;font-weight:800;cursor:pointer;
+}
+
+@media (max-width: 640px){
+  .dm-hc-setup-wrap{align-items:flex-start;padding:12px 12px 28px}
+  .dm-hc-setup-body{padding:16px;gap:14px}
   .dm-hc-j-team span:not(.dm-hc-j-score):not(.dm-hc-j-dot){display:none}
+}
+
+/* Compact Landscape (Phones & Small Tablets in Horizontal Mode) */
+@media (max-height: 560px){
+  .dm-hc-topbar{height:38px;flex:0 0 38px;padding:0 10px}
+  .dm-hc-back,.dm-hc-icon-btn,.dm-hc-close,.dm-hc-restart-btn{height:30px;min-width:30px;font-size:12px;border-radius:8px;padding:0 8px}
+  .dm-hc-close{font-size:18px}
+  .dm-hc-brand-text small{display:none}
+  .dm-hc-brand-text h2{font-size:14px}
+  .dm-hc-stadium{flex:0 0 35%;min-height:110px;max-height:175px;border-bottom-width:3px}
+  .dm-hc-sky{height:40%}
+  .dm-hc-jumbotron{top:3px;padding:2px 10px;gap:8px;border-radius:11px}
+  .dm-hc-j-team{font-size:10px;gap:5px}
+  .dm-hc-j-team span:not(.dm-hc-j-score):not(.dm-hc-j-dot){display:none}
+  .dm-hc-j-score{font-size:14px;min-width:26px;padding:1px 5px}
+  .dm-hc-j-timer{padding:0 8px}
+  .dm-hc-j-timer small{font-size:8px}
+  .dm-hc-j-timer b{font-size:15px}
+  .dm-hc-bleachers{height:20px;padding:0 10px 2px}
+  .dm-hc-banner-tag{font-size:8px;padding:1px 6px}
+  .dm-hc-line-lbl{font-size:8px;padding:1px 4px;top:3px}
+  .dm-hc-rope-mover svg{max-height:100%}
+  .dm-hc-meter{height:6px;bottom:3px}
+  .dm-hc-col{padding:5px 6px;gap:4px}
+  .dm-hc-player-badge{font-size:10px;padding:2px 7px;border-radius:6px}
+  .dm-hc-player-stat{font-size:10px;padding:2px 6px}
+  .dm-hc-prompt-card{padding:4px 6px;border-radius:10px;border-width:2px}
+  .dm-hc-prompt-hint{display:none}
+  .dm-hc-prompt-word{margin-top:0;font-size:clamp(13px,2.1vw,18px);line-height:1.1}
+  .dm-hc-choices{gap:4px}
+  .dm-hc-choice{min-height:0;padding:3px 6px;border-radius:9px;font-size:clamp(11px,1.5vw,15px);box-shadow:0 2px 0 rgba(2,6,23,.35)}
+  .dm-hc-choice-key{width:20px;height:20px;font-size:10px;border-radius:5px}
+  .dm-hc-choice-spacer{display:none}
+  .dm-hc-lock-msg{font-size:10px;padding:2px 5px}
 }

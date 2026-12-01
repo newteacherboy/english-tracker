@@ -137,6 +137,8 @@
 
   function close() {
     clearAllTimers();
+    try { screen.orientation?.unlock?.(); } catch (_) {}
+    document.documentElement.classList.remove('dm-hc-active');
     document.body.classList.remove('dm-hc-active');
     document.body.removeAttribute('data-tp-game-open');
     root?.remove();
@@ -263,7 +265,7 @@
 
     root = document.createElement('section');
     root.id = 'halatCekmeOverlay';
-    root.className = 'dm-hc-overlay game-modal-overlay';
+    root.className = 'dm-hc-overlay';
     root.setAttribute('role', 'dialog');
     root.setAttribute('aria-modal', 'true');
     root.setAttribute('aria-label', 'Halat Çekme Stadyumu');
@@ -286,6 +288,7 @@
       <div data-hc-stage style="flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden;"></div>
     `;
 
+    document.documentElement.classList.add('dm-hc-active');
     document.body.classList.add('dm-hc-active');
     document.body.setAttribute('data-tp-game-open', '1');
     document.body.append(root);
@@ -661,20 +664,39 @@
         </main>
       </div>
       <div class="dm-hc-modal" data-hc-modal hidden></div>
+      <div class="dm-hc-rotate-guard" data-hc-rotate-guard hidden>
+        <div class="dm-hc-rotate-icon">📱</div>
+        <h3>Ekranı Yatay Çevirin</h3>
+        <p>Halat Çekme Stadyumu telefon ve tabletlerde yatay ekranda oynanır. Cihazınızı yan çevirdiğinizde oyun otomatik başlar.</p>
+        <button type="button" class="dm-hc-rotate-back" data-hc-rotate-back>‹ Ayarlara Dön</button>
+      </div>
     `;
+
+    stage.querySelector('[data-hc-rotate-back]').onclick = () => renderSetup();
+    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch (_) {}
 
     session.players.forEach((_, idx) => {
       session.players[idx].question = drawUniqueQuestion(idx);
       renderColumn(idx);
     });
     updateStadium();
+    syncOrientationGuard();
     startCountdown();
+  }
+
+  function syncOrientationGuard() {
+    if (!root || !session || session.phase !== 'play') return;
+    const guard = root.querySelector('[data-hc-rotate-guard]');
+    if (!guard) return;
+    const needsLandscape = window.innerHeight > window.innerWidth && window.innerWidth < 1024;
+    session.rotatePaused = needsLandscape;
+    guard.hidden = !needsLandscape;
   }
 
   function startCountdown() {
     clearInterval(timerId);
     timerId = setInterval(() => {
-      if (!session || session.finished || session.paused || session.phase !== 'play') return;
+      if (!session || session.finished || session.paused || session.rotatePaused || session.phase !== 'play') return;
       session.timeLeft--;
       const timerEl = root?.querySelector('[data-hc-timer]');
       if (session.timeLeft > 0) {
@@ -791,7 +813,7 @@
           <button type="button" class="dm-hc-choice" data-choice-idx="${cIdx}">
             <span class="dm-hc-choice-key">${keys[cIdx] || cIdx + 1}</span>
             <span class="dm-hc-choice-txt">${esc(choice)}</span>
-            <span style="width:28px;flex-shrink:0"></span>
+            <span class="dm-hc-choice-spacer" style="width:28px;flex-shrink:0"></span>
           </button>
         `).join('')}
       </div>
@@ -809,7 +831,7 @@
   }
 
   function handleAnswer(playerIndex, chosen, btnEl) {
-    if (!session || session.finished || session.paused || session.phase !== 'play') return;
+    if (!session || session.finished || session.paused || session.rotatePaused || session.phase !== 'play') return;
     const p = session.players[playerIndex];
     if (!p || p.locked) return;
 
@@ -932,9 +954,14 @@
     modal.querySelector('[data-hc-setup]').onclick = () => renderSetup();
   }
 
-  window.addEventListener('resize', () => {
-    if (session?.phase === 'play') updateStadium();
-  });
+  function onViewportChange() {
+    if (session?.phase === 'play') {
+      syncOrientationGuard();
+      updateStadium();
+    }
+  }
+  window.addEventListener('resize', onViewportChange);
+  window.addEventListener('orientationchange', onViewportChange);
 
   window.dmTugOfWar = { open, close };
   window.halatCekmeAc = open;
