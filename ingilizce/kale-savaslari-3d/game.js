@@ -88,13 +88,19 @@ let projectiles = [];
 let particles = [];
 let shakePower = 0;
 
+// ===== MOBILE GPU PERFORMANCE PROFILE =====
+const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+const IS_MOBILE = IS_ANDROID || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
+const IS_LOW_END = IS_ANDROID && ((navigator.hardwareConcurrency || 4) <= 6 || (navigator.deviceMemory || 4) <= 4);
+
 function init3D() {
   const container = $('arena');
-  renderer = new T.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer = new T.WebGLRenderer({ antialias: !IS_LOW_END, powerPreference: 'high-performance' });
+  const maxDpr = IS_LOW_END ? 1 : IS_MOBILE ? 1.25 : 2;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
   renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = T.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = !IS_LOW_END;
+  renderer.shadowMap.type = IS_MOBILE ? T.BasicShadowMap : T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   container.appendChild(renderer.domElement);
@@ -113,8 +119,9 @@ function init3D() {
 
   const sun = new T.DirectionalLight('#fff7e0', 1.45);
   sun.position.set(14, 26, 16);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(1024, 1024);
+  sun.castShadow = !IS_LOW_END;
+  const shadowRes = IS_MOBILE ? 512 : 1024;
+  sun.shadow.mapSize.set(shadowRes, shadowRes);
   sun.shadow.camera.left = -22;
   sun.shadow.camera.right = 22;
   sun.shadow.camera.top = 16;
@@ -747,7 +754,7 @@ function handleAnswer(slot, chosen, btn) {
   } else {
     btn.classList.add('wrong');
     slot.streak = 0;
-    slot.lockedUntil = now + 720;
+    slot.lockedUntil = now + 320;
     playSfx('wrong');
 
     const key = `${slot.q.en} = ${slot.q.tr}`;
@@ -755,12 +762,16 @@ function handleAnswer(slot, chosen, btn) {
 
     el.classList.remove('flash-ok', 'flash-bad');
     void el.offsetWidth;
-    el.classList.add('flash-bad', 'locked');
-    setTimeout(() => el.classList.remove('locked'), 720);
+    el.classList.add('flash-bad');
 
     const streakEl = el.querySelector('[data-streak]');
     streakEl.textContent = 'Seri: 0';
     streakEl.classList.remove('hot');
+
+    // No retry on the same question — advance immediately to the next unique word
+    setTimeout(() => {
+      if (state.running) renderSlot(slot);
+    }, 300);
   }
 }
 
@@ -798,29 +809,19 @@ function applyImpact(p) {
     shakePower = Math.max(shakePower, p.kind === 'super' ? 0.65 : 0.36);
   }
 
-  // Castle destroyed -> +100 Bonus Points & auto-rebuild new wave so 100s match continues nonstop!
-  if (targetTeam.hp <= 0 && state.running && !targetTeam.rebuilding) {
-    targetTeam.rebuilding = true;
+  // Castle collapsed -> attacker wins immediately!
+  if (targetTeam.hp <= 0 && state.running) {
     attackerTeam.razed += 1;
     attackerTeam.score += 100;
-    playSfx('victory');
-    shakePower = 0.85;
+    shakePower = 0.9;
     const burstPos = targetCastle.root.position.clone().add(new T.Vector3(0, 4.5, 0));
-    spawnParticles(burstPos, '#fbbf24', 32, 9.5, 0.3);
-    spawnParticles(burstPos, '#cbd5e1', 26, 8.0, 0.28);
-    const label = p.fromSide === 'blue' ? '🏰 MAVİ KALE YIKTI! (+100 BONUS)' : '🏰 KIRMIZI KALE YIKTI! (+100 BONUS)';
+    spawnParticles(burstPos, '#fbbf24', 34, 9.5, 0.3);
+    spawnParticles(burstPos, '#cbd5e1', 28, 8.0, 0.28);
+    const label = p.fromSide === 'blue' ? '🏰 KIRMIZI KALE ÇÖKTÜ! MAVİ KAZANDI!' : '🏰 MAVİ KALE ÇÖKTÜ! KIRMIZI KAZANDI!';
     showBanner(label, p.fromSide);
-
-    setTimeout(() => {
-      if (!state.running) return;
-      targetTeam.hp = 100;
-      targetTeam.shield = 0;
-      targetTeam.rebuilding = false;
-      targetCastle.structure.position.y = 0;
-      targetCastle.structure.rotation.z = 0;
-      targetCastle.towers.forEach(tw => { tw.rotation.set(0, 0, 0); tw.position.y = 0; });
-      updateHud();
-    }, 1450);
+    updateHud();
+    finishMatch(p.fromSide, 'collapse');
+    return;
   }
 
   updateHud();
@@ -873,7 +874,7 @@ function startMatch() {
   showBanner(`⚔️ ${state.timeLimit} SANİYE BAŞLADI! EN ÇOK PUANI TOPLA!`);
 }
 
-function finishMatch(winnerSide) {
+function finishMatch(winnerSide, reason = 'time') {
   state.running = false;
   $('stations').hidden = true;
   playSfx('victory');
@@ -881,14 +882,20 @@ function finishMatch(winnerSide) {
   const b = state.teams.blue;
   const r = state.teams.red;
 
+  $('end-eyebrow').textContent = reason === 'collapse' ? '🏰 KALE ÇÖKTÜ!' : '⏱️ SÜRE DOLDU';
+
   let title = '🤝 BERABERE!';
   let desc = `İki takım da ${b.score} puanla başa baş bitirdi!`;
   if (winnerSide === 'blue') {
     title = '🏆 MAVİ TAKIM KAZANDI!';
-    desc = `Mavi Takım ${b.score} puanla (${b.score - r.score} puan farkla) zaferi kazandı!`;
+    desc = reason === 'collapse'
+      ? `Mavi Takım Kırmızı Kale'yi yıkarak ${b.score} puanla anında zafere ulaştı!`
+      : `Mavi Takım ${b.score} puanla (${b.score - r.score} puan farkla) zaferi kazandı!`;
   } else if (winnerSide === 'red') {
     title = '🏆 KIRMIZI TAKIM KAZANDI!';
-    desc = `Kırmızı Takım ${r.score} puanla (${r.score - b.score} puan farkla) zaferi kazandı!`;
+    desc = reason === 'collapse'
+      ? `Kırmızı Takım Mavi Kale'yi yıkarak ${r.score} puanla anında zafere ulaştı!`
+      : `Kırmızı Takım ${r.score} puanla (${r.score - b.score} puan farkla) zaferi kazandı!`;
   }
 
   if (winnerSide === 'blue' || winnerSide === 'red') {
@@ -931,8 +938,10 @@ function finishMatch(winnerSide) {
 }
 
 // ===== MAIN 60 FPS ANIMATION LOOP =====
+let lastHudSec = -1;
 function animate() {
   requestAnimationFrame(animate);
+  if (document.hidden) { clock.getDelta(); return; }
   const dt = Math.min(clock.getDelta(), 0.05);
   const t = clock.elapsedTime;
 
@@ -951,7 +960,8 @@ function animate() {
           : state.teams.red.score > state.teams.blue.score ? 'red' : 'draw';
         finishMatch(winner);
       }
-      updateHud();
+      const secNow = Math.ceil(state.timeLeft);
+      if (secNow !== lastHudSec) { lastHudSec = secNow; updateHud(); }
     } else if (state.swapInterval > 0 && state.elapsed >= state.nextSwapAt) {
       state.nextSwapAt += state.swapInterval;
       swapRoles();
