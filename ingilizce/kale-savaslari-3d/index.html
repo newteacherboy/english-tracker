@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <title>Diji Medu • Kale Savaşları 3D</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main id="app">
+    <div id="arena" aria-label="3D Kale Savaşları Arenası"></div>
+
+    <!-- ÜST STRATEJİ & PUAN BARI -->
+    <header class="top-hud">
+      <div class="castle-bar blue">
+        <div class="crest" aria-hidden="true">🦜</div>
+        <div class="castle-meta">
+          <div class="castle-head">
+            <span class="team-name">MAVİ TAKIM</span>
+            <span class="score-badge" id="blue-score">0 PUAN</span>
+          </div>
+          <div class="hp-row">
+            <div class="hp-track"><div class="hp-fill" id="blue-hp-fill"></div></div>
+            <span class="hp-text" id="blue-hp-text">100</span>
+          </div>
+          <div class="status-row">
+            <span class="pill shield-pill" id="blue-shield-pill">🛡️ Kalkan: 0</span>
+            <span class="pill buff-pill" id="blue-buff-pill" hidden>⚡ 2x Güç</span>
+            <span class="pill combo-pill" id="blue-razed-pill">🏰 Yıkım: 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="center-hud">
+        <div class="brand-tag" id="brand-tag">KALE SAVAŞLARI 3D • 2v2</div>
+        <div class="timer-box" id="timer-box">100 sn</div>
+        <div class="top-controls">
+          <button type="button" id="btn-sound" class="icon-btn" title="Sesi Aç/Kapat">🔊</button>
+          <button type="button" id="btn-setup" class="icon-btn" title="Maç Ayarları">⚙️</button>
+          <button type="button" id="btn-exit" class="icon-btn exit-btn" title="Panele Dön" hidden>✕</button>
+        </div>
+      </div>
+
+      <div class="castle-bar red">
+        <div class="castle-meta">
+          <div class="castle-head">
+            <span class="score-badge" id="red-score">0 PUAN</span>
+            <span class="team-name">KIRMIZI TAKIM</span>
+          </div>
+          <div class="hp-row">
+            <span class="hp-text" id="red-hp-text">100</span>
+            <div class="hp-track"><div class="hp-fill" id="red-hp-fill"></div></div>
+          </div>
+          <div class="status-row">
+            <span class="pill combo-pill" id="red-razed-pill">🏰 Yıkım: 0</span>
+            <span class="pill buff-pill" id="red-buff-pill" hidden>⚡ 2x Güç</span>
+            <span class="pill shield-pill" id="red-shield-pill">🛡️ Kalkan: 0</span>
+          </div>
+        </div>
+        <div class="crest" aria-hidden="true">🦜</div>
+      </div>
+    </header>
+
+    <!-- MERKEZ ANONS BANNER -->
+    <div id="banner" class="banner" aria-live="polite"></div>
+
+    <!-- ALTTA YAN YANA 2 VEYA 4 KİŞİLİK ANLIK DOKUNMATİK İSTASYONLAR -->
+    <section class="bottom-dock" id="stations" hidden>
+      <div class="team-group blue-group" id="blue-group">
+        <article class="station blue" id="station-0" data-slot="0">
+          <div class="station-head">
+            <span class="role-badge" data-role-badge>⚔️ SALDIRI</span>
+            <span class="streak-tag" data-streak>Seri: 0</span>
+          </div>
+          <div class="word-prompt" data-word>Library</div>
+          <div class="options" data-options></div>
+          <div class="station-foot" data-foot>+10 Puan · Gülle fırlat!</div>
+        </article>
+
+        <article class="station blue" id="station-1" data-slot="1">
+          <div class="station-head">
+            <span class="role-badge" data-role-badge>🛡️ SAVUNMA</span>
+            <span class="streak-tag" data-streak>Seri: 0</span>
+          </div>
+          <div class="word-prompt" data-word>Brave</div>
+          <div class="options" data-options></div>
+          <div class="station-foot" data-foot>+10 Puan · Kalkan + 2x Güç!</div>
+        </article>
+      </div>
+
+      <div class="team-group red-group" id="red-group">
+        <article class="station red" id="station-2" data-slot="2">
+          <div class="station-head">
+            <span class="role-badge" data-role-badge>⚔️ SALDIRI</span>
+            <span class="streak-tag" data-streak>Seri: 0</span>
+          </div>
+          <div class="word-prompt" data-word>Generous</div>
+          <div class="options" data-options></div>
+          <div class="station-foot" data-foot>+10 Puan · Gülle fırlat!</div>
+        </article>
+
+        <article class="station red" id="station-3" data-slot="3">
+          <div class="station-head">
+            <span class="role-badge" data-role-badge>🛡️ SAVUNMA</span>
+            <span class="streak-tag" data-streak>Seri: 0</span>
+          </div>
+          <div class="word-prompt" data-word>Honest</div>
+          <div class="options" data-options></div>
+          <div class="station-foot" data-foot>+10 Puan · Kalkan + 2x Güç!</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ÖĞRETMEN KURULUM MODALI -->
+    <section class="overlay" id="setup-overlay">
+      <div class="modal">
+        <div class="modal-top-row">
+          <div class="modal-eyebrow">DIJI MEDU • SINIFTA OYNA</div>
+          <button type="button" id="btn-modal-exit" class="modal-close-btn" hidden>✕ Kapat</button>
+        </div>
+        <h1>🏰 Kale Savaşları 3D</h1>
+        <p class="modal-desc">
+          Akıllı tahtanın altında yan yana durup <strong>aynı anda</strong> kapışın! Hep karışık ve benzersiz sorular gelir; süre bitince <strong>en çok puanı toplayan kazanır!</strong>
+        </p>
+
+        <!-- OYUNCU SAYISI SEÇİMİ (2 KİŞİ / 4 KİŞİ) -->
+        <div class="mode-picker" role="radiogroup" aria-label="Oyuncu sayısı">
+          <button type="button" class="mode-btn" data-players="2" aria-pressed="false">
+            <strong>⚔️ 2 Kişi (1v1)</strong>
+            <small>Mavi Kale vs Kırmızı Kale</small>
+          </button>
+          <button type="button" class="mode-btn active" data-players="4" aria-pressed="true">
+            <strong>🏰 4 Kişi (2v2 Takım)</strong>
+            <small>Saldırı + Savunma · Süper Kuşatma</small>
+          </button>
+        </div>
+
+        <div class="setup-grid">
+          <label class="field">
+            <span>Sınıf Seçimi</span>
+            <select id="opt-grade"></select>
+          </label>
+
+          <label class="field">
+            <span>Oyun Süresi (Maks 100 sn)</span>
+            <select id="opt-time">
+              <option value="60">60 Saniye (Turbo)</option>
+              <option value="80">80 Saniye (Hızlı)</option>
+              <option value="100" selected>100 Saniye (Standart)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Şık Sayısı</span>
+            <select id="opt-choices">
+              <option value="3" selected>3 Şık (Akıcı)</option>
+              <option value="4">4 Şık (Zorlu)</option>
+            </select>
+          </label>
+
+          <label class="field" id="swap-field">
+            <span>Maç Ortası Rol Değişimi (2v2)</span>
+            <select id="opt-swap">
+              <option value="50" selected>50. Saniyede Rol Değiş</option>
+              <option value="0">Sabit Roller</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- ÇOKLU ÜNİTE SEÇİMİ -->
+        <div class="unit-section" id="unit-section">
+          <div class="unit-head">
+            <span>Üniteler (Birden fazla seçebilirsin)</span>
+            <strong id="pool-count-badge">0 benzersiz soru</strong>
+          </div>
+          <div class="unit-chips" id="unit-chips"></div>
+        </div>
+
+        <button type="button" id="btn-start" class="primary-btn">⚔️ SAVAŞI BAŞLAT</button>
+      </div>
+    </section>
+
+    <!-- MAÇ SONU / KAZANAN MODALI -->
+    <section class="overlay" id="end-overlay" hidden>
+      <div class="modal end-modal">
+        <div class="modal-eyebrow" id="end-eyebrow">SÜRE DOLDU</div>
+        <h1 id="end-title">🏆 MAVİ TAKIM KAZANDI!</h1>
+        <p class="modal-desc" id="end-desc"></p>
+
+        <div class="summary-grid" id="end-stats"></div>
+
+        <div class="review-box" id="review-box" hidden>
+          <h3>📚 Sınıfla Hızlı Tekrar (En Çok Karıştırılanlar)</h3>
+          <div class="review-list" id="review-list"></div>
+        </div>
+
+        <div class="end-actions">
+          <button type="button" id="btn-rematch" class="primary-btn">🔄 TEKRAR OYNA</button>
+          <button type="button" id="btn-back-setup" class="secondary-btn">⚙️ AYARLAR</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

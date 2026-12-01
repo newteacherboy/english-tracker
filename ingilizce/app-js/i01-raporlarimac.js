@@ -1909,6 +1909,7 @@ mesajlar.forEach(m => {
                     else if (oyunTuru === 'harfbahcesi') window.harfBahcesiAc?.();
                     else if (oyunTuru === 'papicards') window.dmPapiCards?.open?.();
                     else if (oyunTuru === 'wheel') window.dmWordWheel?.open?.();
+                    else if (oyunTuru === 'kale') window.dmCastleWars?.open?.();
                 }
 
                 function siniftaOyunRozetiGoster() {
