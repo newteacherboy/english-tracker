@@ -138,6 +138,7 @@
   function close() {
     clearAllTimers();
     document.body.classList.remove('dm-hc-active');
+    document.body.removeAttribute('data-tp-game-open');
     root?.remove();
     root = null;
     session = null;
@@ -286,6 +287,7 @@
     `;
 
     document.body.classList.add('dm-hc-active');
+    document.body.setAttribute('data-tp-game-open', '1');
     document.body.append(root);
 
     root.querySelector('[data-hc-close]').onclick = close;
@@ -340,86 +342,60 @@
     const grades = gradesAvailable();
     if (!grades.includes(session.classNo)) session.classNo = grades[0] || 4;
 
+    const dirLabel = session.direction === 'en-tr' ? 'EN → TR' : session.direction === 'tr-en' ? 'TR → EN' : 'Karışık';
     const stage = root.querySelector('[data-hc-stage]');
     stage.innerHTML = `
       <div class="dm-hc-setup-wrap">
         <div class="dm-hc-setup-card">
           <div class="dm-hc-setup-hero">
-            <div>
-              <h3>🪢 Okul Stadyumu · Halat Çekme</h3>
-              <p>3 şıklı hızlı kelime çekişi · Hep benzersiz sorular · Enerji harcanmaz</p>
-            </div>
-            <div class="dm-hc-setup-pill">Akıllı Tahta Çoklu Dokunma</div>
+            <h3>🪢 Halat Çekme Stadyumu</h3>
           </div>
 
           <div class="dm-hc-setup-body">
             <div>
-              <div class="dm-hc-field" style="margin-bottom:6px">Kaç Kişi Oynayacak?</div>
+              <div class="dm-hc-sec-title"><span>Oyuncu Sayısı</span></div>
               <div class="dm-hc-mode-group" role="group" aria-label="Oyuncu sayısı">
-                <button type="button" class="dm-hc-mode-btn" data-hc-mode="4" aria-pressed="${session.playerCount === 4}">
-                  <strong>👥 4 Kişi (2v2 Takım)</strong>
-                  <small>Sol 2 kişi Mavi Takım · Sağ 2 kişi Kırmızı Takım · Çifte Çekiş kombolu</small>
-                </button>
-                <button type="button" class="dm-hc-mode-btn" data-hc-mode="2" aria-pressed="${session.playerCount === 2}">
-                  <strong>⚡ 2 Kişi (1v1 Kapışma)</strong>
-                  <small>Sol Mavi Oyuncu · Sağ Kırmızı Oyuncu · Birebir hızlı düello</small>
-                </button>
+                <button type="button" class="dm-hc-mode-btn" data-hc-mode="4" aria-pressed="${session.playerCount === 4}">👥 4 Kişi (2v2)</button>
+                <button type="button" class="dm-hc-mode-btn" data-hc-mode="2" aria-pressed="${session.playerCount === 2}">⚡ 2 Kişi (1v1)</button>
               </div>
             </div>
 
-            <div class="dm-hc-row-3">
-              <label class="dm-hc-field">
-                Sınıf Seçimi
-                <select data-hc-grade>
-                  ${grades.map(g => `<option value="${g}" ${g === session.classNo ? 'selected' : ''}>${g}. Sınıf</option>`).join('')}
-                </select>
-              </label>
-              <label class="dm-hc-field">
-                Soru Yönü
-                <select data-hc-dir>
+            <div>
+              <div class="dm-hc-sec-title"><span>Sınıf</span></div>
+              <div class="dm-hc-grade-row" role="group" aria-label="Sınıf seçimi">
+                ${grades.map(g => `<button type="button" class="dm-hc-grade-btn" data-hc-grade="${g}" aria-pressed="${g === session.classNo}">${g}. Sınıf</button>`).join('')}
+              </div>
+            </div>
+
+            <div>
+              <div class="dm-hc-sec-title">
+                <span>Üniteler · <b data-hc-pool-count style="color:#15803d">0 kelime</b></span>
+                <button type="button" class="dm-hc-mini-btn" data-hc-units-toggle>Tümünü Seç</button>
+              </div>
+              <div class="dm-hc-units-grid" data-hc-units></div>
+            </div>
+
+            <details class="dm-hc-more">
+              <summary>
+                <span>⚙️ Süre ve Soru Yönü</span>
+                <span data-hc-more-label>${session.duration} sn · ${dirLabel} ▾</span>
+              </summary>
+              <div class="dm-hc-more-grid">
+                <select data-hc-dir aria-label="Soru yönü">
                   <option value="en-tr" ${session.direction === 'en-tr' ? 'selected' : ''}>İngilizce → Türkçe</option>
                   <option value="tr-en" ${session.direction === 'tr-en' ? 'selected' : ''}>Türkçe → İngilizce</option>
                   <option value="mix" ${session.direction === 'mix' ? 'selected' : ''}>Karışık</option>
                 </select>
-              </label>
-              <label class="dm-hc-field">
-                Maç Süresi
-                <select data-hc-duration>
+                <select data-hc-duration aria-label="Maç süresi">
                   <option value="60" ${session.duration === 60 ? 'selected' : ''}>60 Saniye</option>
                   <option value="90" ${session.duration === 90 ? 'selected' : ''}>90 Saniye</option>
                   <option value="120" ${session.duration === 120 ? 'selected' : ''}>120 Saniye</option>
                 </select>
-              </label>
-            </div>
-
-            <div class="dm-hc-units-box">
-              <div class="dm-hc-units-head">
-                <span>Ünite Seçimi (Birden fazla seçebilirsiniz)</span>
-                <div class="dm-hc-units-tools">
-                  <button type="button" class="dm-hc-mini-btn" data-hc-units-all>Tümünü Seç</button>
-                  <button type="button" class="dm-hc-mini-btn" data-hc-units-clear>Temizle</button>
-                </div>
               </div>
-              <div class="dm-hc-units-grid" data-hc-units></div>
-              <div class="dm-hc-pool-info">
-                <span data-hc-pool-count>Benzersiz kelime: 0</span>
-                <span>Her soru benzersiz kuyruktan dağıtılır</span>
-              </div>
-            </div>
-
-            <div class="dm-hc-row-2">
-              <label class="dm-hc-field">
-                Sol Takım Adı
-                <input type="text" maxlength="20" data-hc-blue-name value="${esc(session.blueName)}">
-              </label>
-              <label class="dm-hc-field">
-                Sağ Takım Adı
-                <input type="text" maxlength="20" data-hc-red-name value="${esc(session.redName)}">
-              </label>
-            </div>
+            </details>
 
             <p class="dm-hc-status" data-hc-status role="status"></p>
-            <button type="button" class="dm-hc-start-btn" data-hc-start>🏟️ Stadyuma Çık ve Maçı Başlat</button>
+            <button type="button" class="dm-hc-start-btn" data-hc-start>▶ Maçı Başlat</button>
           </div>
         </div>
       </div>
@@ -434,23 +410,29 @@
       };
     });
 
-    const gradeEl = stage.querySelector('[data-hc-grade]');
-    gradeEl.onchange = () => {
-      session.classNo = Number(gradeEl.value);
-      session.units = [];
-      populateUnits();
-    };
-    stage.querySelector('[data-hc-dir]').onchange = e => { session.direction = e.target.value; };
-    stage.querySelector('[data-hc-duration]').onchange = e => { session.duration = Number(e.target.value) || 60; };
-    stage.querySelector('[data-hc-blue-name]').oninput = e => { session.blueName = clean(e.target.value) || 'Mavi Takım'; };
-    stage.querySelector('[data-hc-red-name]').oninput = e => { session.redName = clean(e.target.value) || 'Kırmızı Takım'; };
+    stage.querySelectorAll('[data-hc-grade]').forEach(btn => {
+      btn.onclick = () => {
+        session.classNo = Number(btn.dataset.hcGrade);
+        session.units = [];
+        stage.querySelectorAll('[data-hc-grade]').forEach(b =>
+          b.setAttribute('aria-pressed', String(Number(b.dataset.hcGrade) === session.classNo))
+        );
+        populateUnits();
+      };
+    });
 
-    stage.querySelector('[data-hc-units-all]').onclick = () => {
-      stage.querySelectorAll('[data-hc-units] input').forEach(inp => { inp.checked = true; });
-      syncUnits();
+    const syncMoreLabel = () => {
+      const lbl = stage.querySelector('[data-hc-more-label]');
+      const d = session.direction === 'en-tr' ? 'EN → TR' : session.direction === 'tr-en' ? 'TR → EN' : 'Karışık';
+      if (lbl) lbl.textContent = `${session.duration} sn · ${d} ▾`;
     };
-    stage.querySelector('[data-hc-units-clear]').onclick = () => {
-      stage.querySelectorAll('[data-hc-units] input').forEach(inp => { inp.checked = false; });
+    stage.querySelector('[data-hc-dir]').onchange = e => { session.direction = e.target.value; syncMoreLabel(); };
+    stage.querySelector('[data-hc-duration]').onchange = e => { session.duration = Number(e.target.value) || 60; syncMoreLabel(); };
+
+    stage.querySelector('[data-hc-units-toggle]').onclick = () => {
+      const inputs = [...stage.querySelectorAll('[data-hc-units] input')];
+      const allChecked = inputs.length && inputs.every(inp => inp.checked);
+      inputs.forEach((inp, i) => { inp.checked = allChecked ? i === 0 : true; });
       syncUnits();
     };
     stage.querySelector('[data-hc-start]').onclick = startMatch;
@@ -498,7 +480,12 @@
   function updatePoolInfo() {
     const words = uniqueWordsFor(session.classNo, session.units);
     const el = root?.querySelector('[data-hc-pool-count]');
-    if (el) el.textContent = `Benzersiz kelime havuzu: ${words.length} kelime`;
+    if (el) el.textContent = `${words.length} kelime`;
+    const toggleBtn = root?.querySelector('[data-hc-units-toggle]');
+    const inputs = root ? [...root.querySelectorAll('[data-hc-units] input')] : [];
+    if (toggleBtn && inputs.length) {
+      toggleBtn.textContent = inputs.every(inp => inp.checked) ? 'Tek Ünite' : 'Tümünü Seç';
+    }
     statusMsg('');
   }
 

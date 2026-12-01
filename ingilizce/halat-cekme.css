@@ -1,7 +1,9 @@
 /* Diji Medu | Halat Cekme Stadyumu (1v1 / 2v2 Smartboard Classroom Game) */
 body.dm-hc-active{overflow:hidden!important}
+body.dm-hc-active #bottomNavMobile,
+body.dm-hc-active #tpTeacherDock{display:none!important;visibility:hidden!important;pointer-events:none!important}
 .dm-hc-overlay{
-  position:fixed;inset:0;z-index:2147483000;
+  position:fixed;inset:0;z-index:2147483645!important;
   background:#091428;color:#0f172a;
   font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   display:flex;flex-direction:column;width:100vw;height:100dvh;height:100vh;
@@ -42,81 +44,75 @@ body.dm-hc-active{overflow:hidden!important}
 }
 .dm-hc-restart-btn:hover{background:#fcd34d}
 
-/* Setup Screen */
+/* Setup Screen (Sade Akilli Tahta Kurulumu) */
 .dm-hc-setup-wrap{
   flex:1;min-height:0;overflow:auto;
   display:flex;align-items:center;justify-content:center;
-  padding:clamp(12px,2vw,26px);
-  background:radial-gradient(circle at top,#1d4ed8 0%,#0f172a 72%);
+  padding:clamp(12px,2vw,24px);
+  background:radial-gradient(circle at top,#1d4ed8 0%,#0f172a 75%);
 }
 .dm-hc-setup-card{
-  width:min(100%,920px);
-  background:#fffdf7;border:4px solid #fff;border-radius:26px;
-  box-shadow:0 24px 60px rgba(2,6,23,.55),0 0 0 3px #1e3a8a;
+  width:min(100%,640px);
+  background:#fff;border-radius:26px;
+  box-shadow:0 24px 60px rgba(2,6,23,.5);
   overflow:hidden;
 }
 .dm-hc-setup-hero{
-  background:linear-gradient(120deg,#1d4ed8 0%,#2563eb 52%,#16a34a 100%);
-  color:#fff;padding:18px 22px;display:flex;align-items:center;justify-content:space-between;gap:14px;
+  background:linear-gradient(120deg,#1d4ed8 0%,#16a34a 100%);
+  color:#fff;padding:18px 22px;text-align:center;
 }
-.dm-hc-setup-hero h3{margin:0;font:900 clamp(22px,2.8vw,32px)/1.1 'Baloo 2',Nunito,sans-serif}
-.dm-hc-setup-hero p{margin:5px 0 0;font-size:14px;font-weight:700;opacity:.95}
-.dm-hc-setup-pill{
-  background:rgba(15,23,42,.45);border:1.5px solid rgba(255,255,255,.45);
-  border-radius:999px;padding:7px 14px;font-size:12px;font-weight:900;white-space:nowrap;
-}
-.dm-hc-setup-body{padding:clamp(16px,2.2vw,24px);display:grid;gap:15px}
-.dm-hc-row-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.dm-hc-row-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.dm-hc-field{display:grid;gap:6px;font-size:14px;font-weight:900;color:#1e293b}
-.dm-hc-field select,.dm-hc-field input{
-  width:100%;min-height:44px;padding:8px 12px;
-  border:2px solid #cbd5e1;border-radius:12px;background:#fff;
-  color:#0f172a;font:800 15px/1.2 inherit;
+.dm-hc-setup-hero h3{margin:0;font:900 clamp(22px,2.8vw,30px)/1.1 'Baloo 2',Nunito,sans-serif}
+.dm-hc-setup-body{padding:20px 22px 22px;display:grid;gap:18px}
+.dm-hc-sec-title{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:13px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#475569;margin-bottom:8px;
 }
 .dm-hc-mode-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .dm-hc-mode-btn{
-  border:2.5px solid #cbd5e1;border-radius:16px;background:#f8fafc;
-  padding:12px 14px;text-align:left;cursor:pointer;color:#1e293b;
-  transition:transform .1s ease,border-color .15s ease,background .15s ease;
+  min-height:54px;border:2.5px solid #e2e8f0;border-radius:15px;background:#f8fafc;
+  padding:10px 14px;text-align:center;cursor:pointer;color:#1e293b;
+  font:900 17px/1.2 'Baloo 2',Nunito,sans-serif;
+  transition:border-color .15s ease,background .15s ease;
 }
-.dm-hc-mode-btn strong{display:block;font-size:16px;font-weight:900}
-.dm-hc-mode-btn small{display:block;font-size:12px;font-weight:700;color:#64748b;margin-top:2px}
 .dm-hc-mode-btn[aria-pressed="true"]{
-  border-color:#2563eb;background:#eff6ff;box-shadow:0 4px 0 #93c5fd;
+  border-color:#2563eb;background:#eff6ff;color:#1d4ed8;box-shadow:0 3px 0 #93c5fd;
 }
-.dm-hc-mode-btn[aria-pressed="true"] strong{color:#1d4ed8}
-
-.dm-hc-units-box{
-  border:2px solid #cbd5e1;border-radius:16px;padding:12px 14px;background:#f8fafc;
+.dm-hc-grade-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:8px}
+.dm-hc-grade-btn{
+  min-height:46px;border:2px solid #e2e8f0;border-radius:13px;background:#f8fafc;
+  color:#1e293b;font:900 16px/1 inherit;cursor:pointer;
 }
-.dm-hc-units-head{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;flex-wrap:wrap;
+.dm-hc-grade-btn[aria-pressed="true"]{
+  border-color:#16a34a;background:#16a34a;color:#fff;box-shadow:0 3px 0 #15803d;
 }
-.dm-hc-units-head span{font-size:14px;font-weight:900;color:#1e293b}
-.dm-hc-units-tools{display:flex;align-items:center;gap:6px}
-.dm-hc-mini-btn{
-  border:1.5px solid #94a3b8;border-radius:9px;background:#fff;color:#1e293b;
-  font-size:12px;font-weight:800;padding:4px 9px;cursor:pointer;
-}
-.dm-hc-mini-btn:hover{background:#e2e8f0}
-.dm-hc-units-grid{display:flex;flex-wrap:wrap;gap:7px}
+.dm-hc-units-grid{display:flex;flex-wrap:wrap;gap:8px}
 .dm-hc-unit-chip{
-  display:inline-flex;align-items:center;gap:6px;
-  min-height:38px;padding:6px 12px;border:2px solid #cbd5e1;border-radius:11px;
-  background:#fff;color:#1e293b;font-size:14px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:42px;padding:7px 14px;border:2px solid #e2e8f0;border-radius:12px;
+  background:#f8fafc;color:#1e293b;font-size:14px;font-weight:800;cursor:pointer;
 }
-.dm-hc-unit-chip input{width:16px;height:16px;accent-color:#16a34a;cursor:pointer}
+.dm-hc-unit-chip input{display:none}
 .dm-hc-unit-chip.is-checked{border-color:#16a34a;background:#dcfce7;color:#14532d}
-.dm-hc-pool-info{
-  margin-top:9px;font-size:13px;font-weight:800;color:#0f766e;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+.dm-hc-mini-btn{
+  border:0;background:transparent;color:#2563eb;font-size:12px;font-weight:900;cursor:pointer;padding:2px 6px;
 }
-.dm-hc-status{margin:0;min-height:20px;font-size:13px;font-weight:800;color:#b91c1c}
+.dm-hc-mini-btn:hover{text-decoration:underline}
+.dm-hc-more{border-top:1px solid #e2e8f0;padding-top:10px}
+.dm-hc-more summary{
+  list-style:none;cursor:pointer;font-size:13px;font-weight:800;color:#64748b;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.dm-hc-more summary::-webkit-details-marker{display:none}
+.dm-hc-more-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+.dm-hc-more select{
+  width:100%;min-height:40px;padding:6px 10px;border:2px solid #e2e8f0;border-radius:11px;
+  background:#f8fafc;color:#0f172a;font:800 14px/1.2 inherit;
+}
+.dm-hc-status{margin:0;min-height:18px;font-size:13px;font-weight:800;color:#b91c1c;text-align:center}
 .dm-hc-start-btn{
-  width:100%;min-height:54px;border:0;border-radius:16px;
+  width:100%;min-height:58px;border:0;border-radius:16px;
   background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;
-  font:900 20px/1 'Baloo 2',Nunito,sans-serif;cursor:pointer;
+  font:900 21px/1 'Baloo 2',Nunito,sans-serif;cursor:pointer;
   box-shadow:0 5px 0 #14532d;transition:transform .1s ease;
 }
 .dm-hc-start-btn:active{transform:translateY(2px)}
@@ -319,7 +315,7 @@ body.dm-hc-active{overflow:hidden!important}
 
 /* Modal (Win & Pause) */
 .dm-hc-modal{
-  position:fixed;inset:0;z-index:2147483050;
+  position:fixed;inset:0;z-index:2147483647!important;
   background:rgba(2,6,23,.82);backdrop-filter:blur(4px);
   display:flex;align-items:center;justify-content:center;padding:18px;
 }
