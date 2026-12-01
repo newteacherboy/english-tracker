@@ -79,13 +79,13 @@
     if(!alive(v))return;data={...data,at:Date.now()};cache.set(id,data);if(cache.size>30)cache.delete(cache.keys().next().value);
    }
    if(!alive(v))return;v.data=data;v.id=data.name;
-   el.querySelector('h2').textContent=data.name;el.querySelector('.uc-character').innerHTML=character(data);
-   const tier=data.membership_tier;
-   if(tier==='pro'||tier==='premium_pro'){
-    el.classList.add(tier==='pro'?'dm-member-pro-card':'dm-member-premium-card');
-    const label=document.createElement('span');label.className='uc-member-label';label.textContent=tier==='pro'?'PRO ÜYE':'PREMIUM PRO ÜYE';
-    el.querySelector('h2').after(label);
-   }
+   el.querySelector('h2').textContent=data.name;
+   const portrait=el.querySelector('.uc-character');
+   const subscribed=['pro','premium_pro'].includes(data.membership_tier);
+   portrait.innerHTML=(subscribed&&window.karakterSvg?.(data.name,64,{karakter:data.character}))||character(data);
+   window.dmMemberAvatar?.bind(portrait, data.name, data.membership_tier);
+   const label=window.dmMemberAvatar?.label(data.name,data.membership_tier);
+   if(label)el.querySelector('h2').insertAdjacentHTML('afterend',label);
    el.querySelector('.uc-stats').innerHTML='<span><i aria-hidden="true">🏆</i>'+esc(leagues[data.league]||'Lig henüz açılmadı')+'</span><span><i aria-hidden="true">🔥</i>'+Math.max(0,Number(data.streak)||0)+' gün seri</span><span><i aria-hidden="true">▥</i>'+Math.max(1,Number(data.level)||1)+'. seviye</span>';
    const own=norm(v.id)===norm(v.owner);setBlock(v,{});
    const following=typeof maTakip!=='undefined'&&maTakip.has(v.id);el.querySelector('[data-user-action="follow"] span').textContent=following?'Takip Ediliyor':'Takip Et';
@@ -108,7 +108,7 @@
     await window.dmMeduPro.api(removing?'ogrenciEngelKaldir':'ogrenciEngelle',{alici:id});if(!alive(v))return;
     if(!removing&&typeof maTakip!=='undefined')maTakip.delete(id);cache.clear();
     if(removing){close(false);window.maTumGetir?.();window.maToast?.('Engel kaldırıldı.');return;}
-    setBlock(v,{blocked:true,mine:true});v.el.querySelector('.uc-stats').textContent='Engellediğin kullanıcı';v.el.querySelector('.uc-character').replaceChildren();v.el.querySelector('.uc-member-label')?.remove();v.el.classList.remove('dm-member-pro-card','dm-member-premium-card');
+    setBlock(v,{blocked:true,mine:true});v.el.querySelector('.uc-stats').textContent='Engellediğin kullanıcı';v.el.querySelector('.uc-character').replaceChildren();v.el.querySelector('.dm-avatar-label')?.remove();window.dmMemberAvatar?.bind(v.el.querySelector('.uc-character'), '', 'free');
     v.el.querySelector('[data-user-action="follow"] span').textContent='Takip Et';window.maCiz?.();notice(v,'Kullanıcı engellendi.');
    }
   }catch(e){notice(v,e.message);}

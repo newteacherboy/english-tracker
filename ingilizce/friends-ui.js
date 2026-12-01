@@ -33,11 +33,11 @@
     closePeople(false);
     account = who(); followed = []; invites = []; busy = false; lastLoad = 0; epoch++;
   }
-  function avatar(id, size, tier='free') {
+  const memberLabel = (name, tier) => window.dmMemberAvatar?.label(name, tier) || '';
+  function avatar(id, size, tier) {
     let svg = typeof window.karakterSvg === 'function' ? window.karakterSvg(id, size) : '';
     if (!svg) svg = `<span>${typeof window.ogrenciMaskotSec === 'function' ? window.ogrenciMaskotSec(id) : '🦜'}</span>`;
-    const cls=tier==='pro'?' dm-member-pro':tier==='premium_pro'?' dm-member-premium':'';
-    return `<span class="fr-avatar${cls}" style="--avatar-size:${size}px">${svg}${cls?'<span class="dm-member-badge" aria-label="'+(tier==='pro'?'Pro Üye':'Premium Pro Üye')+'">'+(tier==='pro'?'PRO':'PRO+')+'</span>':''}</span>`;
+    return `<span class="fr-avatar" ${window.dmMemberAvatar?.attrs(id,tier)||''} style="--avatar-size:${size}px">${svg}</span>`;
   }
   function badge(id) { return `<span class="dm-online-badge compact" data-online-person="${esc(id)}">Durum kontrol ediliyor…</span>`; }
   function mine() { return typeof window.maBen === 'function' ? window.maBen() : {ad:who(),rozetler:[]}; }
@@ -55,7 +55,7 @@
       const rank=index+1,size=rank===1?74:60;
       const portrait=player.is_virtual?(window.dmLeagueUI?.virtualMemberAvatar?.(player,size,'friends')||'<img width="60" src="friends-assets/papi-fencer.webp" alt="Papi">'):avatar(player.name,size,player.membership_tier);
       return `<button type="button" class="fr-podium-player fr-podium-place-${rank}" data-friend-action="${player.is_virtual?'virtual-duel':'profile'}" data-person="${esc(player.name)}" data-bot-id="${player.is_virtual?esc(player.id):''}">
-        <span class="fr-podium-copy"><strong>${esc(player.name)}</strong><b>${xp(player.xp)} XP</b></span>
+        <span class="fr-podium-copy"><strong>${esc(player.name)}</strong>${memberLabel(player.name,player.is_virtual?window.dmLeagueUI?.virtualTier?.(player):player.membership_tier)}<b>${xp(player.xp)} XP</b></span>
         <span class="fr-podium-face">${portrait}${rank===1?crown:''}</span>
         <span class="fr-podium-block" aria-label="${esc(player.displayRank??player.rank??rank)}. sıra">${esc(player.displayRank??player.rank??rank)}</span>
         ${player.is_virtual?'<small class="fr-podium-virtual">Sanal Rakip</small>':''}
@@ -64,7 +64,7 @@
     const list=(data?.rows||[]).slice(0,12).map(player=>{
       const self=norm(player.name)===norm(who())&&!player.is_virtual;
       const face=player.is_virtual?window.dmLeagueUI?.virtualMemberAvatar?.(player,32,'friends'):avatar(player.name,32,player.membership_tier);
-      return `<div class="dm-arena-rank-row${self?' is-self':''}"><b>${esc(player.displayRank??player.rank)}.</b>${face||''}<span>${esc(player.name)}</span><strong>${xp(player.xp)} XP</strong></div>`;
+      return `<div class="dm-arena-rank-row${self?' is-self':''}"><b>${esc(player.displayRank??player.rank)}.</b>${face||''}<span class="dm-arena-rank-name">${esc(player.name)}${memberLabel(player.name,player.is_virtual?window.dmLeagueUI?.virtualTier?.(player):player.membership_tier)}</span><strong>${xp(player.xp)} XP</strong></div>`;
     }).join('');
     const status=!allowed?'Lig 5. seviyede açılır.':data?.error&&!data.loaded?'Sıralama şu anda alınamadı.':data?.loaded?'Bu ligde henüz sıralama yok.':'Sıralama yükleniyor…';
     return `<section class="fr-league-board fr-weekly-podium" aria-label="Haftalık lig">
@@ -97,7 +97,7 @@
     note.textContent='G = Galibiyet · M = Mağlubiyet';
     box.innerHTML=duelLeaders.map((p,i)=>{
       const self=norm(p.player_name)===norm(who());
-      return '<div class="fr-duel-ranking-row'+(self?' is-self':'')+'"><span class="fr-duel-rank">'+(i+1)+'</span>'+avatar(p.player_name,36,p.membership_tier)+'<div class="fr-duel-rank-copy"><b>'+esc(p.player_name)+(self?' · Sen':'')+'</b></div><span class="fr-duel-rank-record">'+xp(p.wins)+' / '+xp(p.losses)+'</span><strong>'+xp(p.duel_xp)+'</strong></div>';
+      return '<div class="fr-duel-ranking-row'+(self?' is-self':'')+'"><span class="fr-duel-rank">'+(i+1)+'</span>'+avatar(p.player_name,36,p.membership_tier)+'<div class="fr-duel-rank-copy"><b>'+esc(p.player_name)+(self?' · Sen':'')+'</b>'+memberLabel(p.player_name,p.membership_tier)+'</div><span class="fr-duel-rank-record">'+xp(p.wins)+' / '+xp(p.losses)+'</span><strong>'+xp(p.duel_xp)+'</strong></div>';
     }).join('')||'<p class="fr-duel-ranking-status" role="status">'+(duelLeadersBusy?'Sıralama yükleniyor…':duelLeadersError?'Sıralama alınamadı. Yenile düğmesiyle tekrar deneyebilirsin.':'Henüz tamamlanmış düello yok.')+'</p>';
   }
   window.dmDuelRankingOpen=function(){

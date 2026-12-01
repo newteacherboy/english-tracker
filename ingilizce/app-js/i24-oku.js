@@ -257,7 +257,7 @@
   function ust(geriHtml) {
     let enerji = window.genelEnerjiKalan !== undefined ? window.genelEnerjiKalan : '–', altin = yoVar() ? (yo.altin || 0) : 0;
     return `<div class="bz-bas">${geriHtml || '<button class="kapat" id="bzKapat" aria-label="Kapat">✕</button>'}
-      <div class="bz-profil"><span class="av">${avatar(38)}</span><span><b>${kac(isim() || 'Büyücü')}</b><small>${rutbe()} · ${tamam.size} durak</small></span></div>
+      <div class="bz-profil"><span class="av" ${window.dmMemberAvatar?.attrs(isim())||''}>${avatar(38)}</span><span><b>${kac(isim() || 'Büyücü')}</b><small>${rutbe()} · ${tamam.size} durak</small></span></div>
       <div class="bz-cip"><span>⚡ ${enerji}</span><span>🪙 ${altin}</span></div></div>`;
   }
   function kapatBagla() { let k = $('bzKapat'); if (k) k.onclick = kapat; }

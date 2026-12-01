@@ -204,15 +204,17 @@ function avatarSVG(s, stil, px, cins) {
   window.maAvatar = function (o) {
     let isim = o ? (o.id === 'ben' ? aktifOgrenciAdi : o.ad) : '';
     let svg = isim ? karakterSvg(isim, 60) : '';
-    if (svg) return `<span class="avatar ka-av">${svg}</span>`;
-    return typeof orgMaAvatar === 'function' ? orgMaAvatar(o) : '';
+    if (svg) return `<span class="avatar ka-av" ${window.dmMemberAvatar?.attrs(isim)||''}>${svg}</span>`;
+    const fallback = typeof orgMaAvatar === 'function' ? orgMaAvatar(o) : '';
+    return isim && window.dmMemberAvatar ? fallback.replace('<span ', '<span ' + window.dmMemberAvatar.attrs(isim) + ' ') : fallback;
   };
   window.yoAvatarUygula = function () {
     let a = document.getElementById('userAvatarLetter');
     if (!a) return;
     let svg = karakterSvg(aktifOgrenciAdi, 50);
+    if (svg) a.innerHTML = svg;
+    window.dmMemberAvatar?.bind(a, aktifOgrenciAdi);
     if (!svg) return;
-    a.innerHTML = svg;
     a.style.background = 'transparent'; a.style.padding = '0'; a.style.overflow = 'hidden';
   };
   let orgHarita = window.maTumVeriHaritasi;

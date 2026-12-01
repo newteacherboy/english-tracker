@@ -158,7 +158,7 @@
       let l = hepsi.filter(x => zilFiltre === 'hepsi' || (zilFiltre === 'sosyal' ? TUR[x.tur] : x.tur === zilFiltre));
       $('zlListe').innerHTML = l.length ? l.map((x, i) => {
         let av = x.gonderen && typeof karakterSvg === 'function' ? karakterSvg(x.gonderen, 38) : '';
-        return `<div class="zl-satir${x.yeni ? ' yeni' : ''}" style="animation-delay:${Math.min(i, 12) * 0.03}s"><div class="zl-ikon">${av || x.ikon}</div><div class="zl-metin" data-notification-index="${i}">${av ? x.ikon + ' ' : ''}${guvenliMetin(x.metin)}<small>${zamanOnce(x.tarih)}</small></div></div>`;
+        return `<div class="zl-satir${x.yeni ? ' yeni' : ''}" style="animation-delay:${Math.min(i, 12) * 0.03}s"><div class="zl-ikon" ${av ? window.dmMemberAvatar?.attrs(x.gonderen)||'' : ''}>${av || x.ikon}</div><div class="zl-metin" data-notification-index="${i}">${av ? x.ikon + ' ' : ''}${guvenliMetin(x.metin)}<small>${zamanOnce(x.tarih)}</small></div></div>`;
       }).join('') : '<div style="text-align:center;padding:30px;color:#8a78b8;font-weight:800">Burada henüz bir şey yok.</div>';
       await window.DMNotificationActions?.mount(p.querySelector('#zlListe'),l.map(x=>x.source||x),{owner:notifyOwner,currentOwner:()=>aktifOgrenciAdi,onNavigate:kapat});
     }

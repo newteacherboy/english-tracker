@@ -176,13 +176,6 @@ body > dialog.dm-team-sheet h2 {
 .dm-team-sheet .dm-team-sheet-body {padding-top:10px}
 .dm-team-sheet :is(input,button):focus-visible {outline:2px solid #8244ca;outline-offset:2px}
 
-#tab-meduakis .dm-arena-home :is(.dm-arena-rank-row,.fr-arena-player,.fr-podium-face,.fr-league-self) .dm-member-badge {
-  font:900 7px/1 Nunito,system-ui,sans-serif!important;
-  padding:1px 2px!important;
-  border-radius:4px;
-  bottom:-2px;
-}
-#tab-meduakis .dm-arena-home :is(.dm-arena-rank-row,.fr-arena-player) .dm-member-premium::after {content:none}
 #tab-meduakis .dm-arena-home .fr-arena-title {
   padding:10px 12px;
   margin:0 0 4px;
@@ -983,3 +976,6 @@ dialog.dm-team-sheet button.dm-team-duel-card.is-race {
   grid-column:1 / -1;
  }
 }
+
+.dm-arena-rank-name > .dm-avatar-label { display: table; margin-top: 2px; }
+.dm-arena-rank-name > .dm-avatar-label[hidden] { display: none; }

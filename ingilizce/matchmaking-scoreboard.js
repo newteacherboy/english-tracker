@@ -21,9 +21,11 @@
 
   function avatar(node, name, profile) {
     node.textContent = name ? name.slice(0,1).toLocaleUpperCase('tr-TR') : '?';
-    if (!name) return;
-    const html = window.karakterSvg?.(name, 44, profile);
-    if (html) node.innerHTML = html;
+    if (name) {
+      const html = window.karakterSvg?.(name, 44, profile);
+      if (html) node.innerHTML = html;
+    }
+    window.dmMemberAvatar?.bind(node, name, profile?.membership_tier);
   }
 
   function bind(layer, player, opponent, cancel) {

@@ -630,8 +630,8 @@ async function startPapi(options) {
 function avatarHtml(name, cls) {
   if (name === 'Papi') return `<span class="ld-big ${cls} ld-big-papi"><img src="${PAPI}" alt="Papi"></span>`;
   const avatar = name === who() ? window.karakterSvg?.(name,64) : null;
-  if (avatar) return `<span class="ld-big ${cls}">${avatar}</span>`;
-  return `<span class="ld-big ${cls}">${esc(String(name || '?').slice(0,1).toLocaleUpperCase('tr-TR'))}</span>`;
+  const attrs = window.dmMemberAvatar?.attrs(name)||'';
+  return `<span class="ld-big ${cls}" ${attrs}>${avatar||esc(String(name || '?').slice(0,1).toLocaleUpperCase('tr-TR'))}</span>`;
 }
 function startMatch(d) {
   inDuel = true;
@@ -654,7 +654,9 @@ function startMatch(d) {
     void rpc('dm_matchmaking_avatar',{p_game:'duel',p_match:d.id},owner).then(profile=>{
       if (!el.isConnected || !Object.keys(profile||{}).length) return;
       const avatar = window.karakterSvg?.(opp,64,profile);
-      if (avatar) el.querySelector('.ld-them').innerHTML = avatar;
+      const portrait = el.querySelector('.ld-them');
+      if (avatar) portrait.innerHTML = avatar;
+      window.dmMemberAvatar?.bind(portrait, opp, profile.membership_tier);
     }).catch(()=>{});
   }
   const n=el.querySelector('[data-n]'), button=el.querySelector('[data-papi-cancel]');

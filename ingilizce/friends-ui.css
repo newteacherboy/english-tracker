@@ -1200,11 +1200,6 @@ html[data-dm-theme=night] body #dmDuelRanking :is(.fr-duel-ranking-scope,.fr-due
 #tab-meduakis .fr-podium-face .fr-podium-crown{
  position:absolute;top:0;left:50%;transform:translateX(-50%);width:25px;height:18px;
 }
-#tab-meduakis .fr-podium-face .dm-member-badge{
- position:absolute!important;top:auto!important;bottom:-2px!important;left:50%!important;
- right:auto!important;transform:translateX(-50%);width:auto!important;max-width:38px;
- padding:2px 3px!important;border-radius:5px;font:900 7px/1 Nunito,system-ui!important;
-}
 #tab-meduakis .fr-podium-block{
  display:grid;place-items:center;width:100%;height:51px;box-sizing:border-box;
  border:1px solid #9cacc5;border-radius:9px 9px 0 0;background:linear-gradient(110deg,#f4f7ff,#aab9d2);
@@ -1247,3 +1242,5 @@ html[data-dm-theme=night] body #dmDuelRanking :is(.fr-duel-ranking-scope,.fr-due
 }
 #tab-meduakis .dm-arena-card h2 {margin:0}
 #tab-meduakis .dm-arena-ranks {background:#faf5ff}
+
+#tab-meduakis .fr-podium-copy > .dm-avatar-label { justify-self: center; }

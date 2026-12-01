@@ -113,6 +113,7 @@ function render(){
    const portrait=window.karakterSvg?.(opponent,27);
    if(portrait)icon.innerHTML=portrait;
    if(opponent.toLocaleLowerCase('tr')==='papi')icon.innerHTML='<img src="friends-assets/papi-fencer.webp" alt="" width="27" height="27">';
+   if(opponent.toLocaleLowerCase('tr')!=='papi')window.dmMemberAvatar?.bind(icon,opponent);
    copy.append(el('b','',String(n.opponent||n.gonderen||'Papi')));
    const timestamp=el('time','dm-center-date',date(n.tarih));
    copy.append(timestamp);

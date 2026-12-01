@@ -52,6 +52,7 @@
     const markup = window.karakterSvg?.(notice.name, 180, notice.avatar || {});
     if (markup) avatar.innerHTML = markup;
     else avatar.textContent = Array.from(notice.name.trim())[0]?.toLocaleUpperCase('tr-TR') || '★';
+    window.dmMemberAvatar?.bind(avatar, notice.name);
     get('h2').textContent = notice.winner ? 'Haftanın şampiyonu sensin!' : 'Haftanın şampiyonu ' + notice.name + '!';
     get('.dm-champion-caption').textContent = notice.preview ? 'Sana özel tek seferlik önizleme'
       : notice.winner ? '+500 altın lig ödülü' : 'Şampiyonlar Ligi’ni 1. bitirdi ve Premium Pro kazandı.';

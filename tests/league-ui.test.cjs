@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 function fixture(lvl=15,virtualResponse=null){let html='',listener,requests=[];const root={querySelectorAll:()=>[],dispatchEvent(){},classList:{contains:()=>true},querySelector:()=>({set outerHTML(s){html=s}}),addEventListener:(_,f)=>{listener=f}};
- const names=['Ada','Bora','Cem','Deniz'];const weekly=names.map((name,i)=>({name,rank:i+1,xp:[900,800,700,600][i],league:'super'}));const alltime=names.map((name,i)=>({name,rank:4-i,xp:[6000,7000,8000,9000][i],league:'efsaneler'})).sort((a,b)=>a.rank-b.rank);
- const context={window:{dmProgression:{level:()=>lvl},ogrenciMaskotSec:()=> '🦜',maSekmeSec(){},yoToast(){}},document:{getElementById:id=>id==='tab-meduakis'?root:null,addEventListener(){},hidden:false,dispatchEvent(){}},Event,localStorage:{getItem:()=> 'token'},apiURL:'https://api.test',aktifOgrenciAdi:'Bora',maSekme:'lig',maProfilId:null,setInterval(){},queueMicrotask,console,fetch:async(url,o)=>{const args=JSON.parse(o.body);requests.push(args);if(url.includes('/rpc/dm_virtual_league_entries'))return virtualResponse?await virtualResponse:{ok:true,json:async()=>[{bot_id:1,name:'Papi Şimşek',league:'super',is_virtual:true,xp:1000}]};return {ok:true,json:async()=>({ok:true,kapsam:args.kapsam,liste:args.kapsam==='alltime'?alltime:weekly})}}};vm.createContext(context);vm.runInContext(fs.readFileSync('ingilizce/league-ui.js','utf8'),context);
+ const names=['Ada','Bora','Cem','Deniz'];const weekly=names.map((name,i)=>({name,rank:i+1,xp:[900,800,700,600][i],league:'super',membership_tier:['premium_pro','pro','free','premium_pro'][i]}));const alltime=names.map((name,i)=>({name,rank:4-i,xp:[6000,7000,8000,9000][i],league:'efsaneler'})).sort((a,b)=>a.rank-b.rank);
+ const context={window:{dmProgression:{level:()=>lvl},ogrenciMaskotSec:()=> '🦜',maSekmeSec(){},yoToast(){},addEventListener(){}},document:{body:{},getElementById:id=>id==='tab-meduakis'?root:null,querySelectorAll:()=>[],addEventListener(){},hidden:false,dispatchEvent(){}},MutationObserver:class{observe(){}},Event,localStorage:{getItem:()=> 'token'},apiURL:'https://api.test',aktifOgrenciAdi:'Bora',maSekme:'lig',maProfilId:null,setInterval(){},queueMicrotask,console,fetch:async(url,o)=>{const args=JSON.parse(o.body);requests.push(args);if(url.includes('/rpc/dm_virtual_league_entries'))return virtualResponse?await virtualResponse:{ok:true,json:async()=>[{bot_id:1,name:'Papi Şimşek',league:'super',is_virtual:true,xp:1000}]};return {ok:true,json:async()=>({ok:true,kapsam:args.kapsam,liste:args.kapsam==='alltime'?alltime:weekly})}}};vm.createContext(context);vm.runInContext(fs.readFileSync('ingilizce/member-avatar.js','utf8'),context);vm.runInContext(fs.readFileSync('ingilizce/league-ui.js','utf8'),context);
  return {context,requests,html:()=>html,render:()=>context.window.maLigHtml(),click(data){listener({target:{closest:()=>({dataset:data,hasAttribute:key=>Object.hasOwn(data,key.replace('data-','').replace(/-([a-z])/g,(_,c)=>c.toUpperCase()))})}})}};}
 const tick=()=>new Promise(setImmediate);
 test('weekly gap is XP to overtake; lifetime podium uses a separate server scope',async()=>{
@@ -45,7 +45,7 @@ test('virtual league rivals use ten different parkur badge characters',()=>{
  assert.match(cards[9],/school-03.webp/); // Fırtına displays exactly one cell
 });
 
-test('ten virtual Papis have five stable Pro and five Premium Pro cosmetic tiers',()=>{const f=fixture(),ui=f.context.window.dmLeagueUI;const bots=Array.from({length:10},(_,i)=>({id:'virtual-'+(i+1),name:'Papi '+(i+1),is_virtual:true}));assert.equal(bots.filter(b=>ui.virtualTier(b)==='pro').length,5);assert.equal(bots.filter(b=>ui.virtualTier(b)==='premium_pro').length,5);assert.equal(ui.virtualTier({id:'unknown'}),'free');for(const b of bots){for(const kind of ['league','friends','modal']){const html=ui.virtualMemberAvatar(b,64,kind);assert.match(html,/dm-member-badge/);assert.match(html,ui.virtualTier(b)==='pro'?/dm-member-pro/:/dm-member-premium/);assert.match(html,/dm-virtual-papi-img/);}}});
+test('ten virtual Papis have five stable Pro and five Premium Pro cosmetic tiers',()=>{const f=fixture(),ui=f.context.window.dmLeagueUI;const bots=Array.from({length:10},(_,i)=>({id:'virtual-'+(i+1),name:'Papi '+(i+1),is_virtual:true}));assert.equal(bots.filter(b=>ui.virtualTier(b)==='pro').length,5);assert.equal(bots.filter(b=>ui.virtualTier(b)==='premium_pro').length,5);assert.equal(ui.virtualTier({id:'unknown'}),'free');for(const b of bots){for(const kind of ['league','friends','modal']){const html=ui.virtualMemberAvatar(b,64,kind);assert.match(html,new RegExp('data-dm-avatar-plan="'+ui.virtualTier(b)+'"'));assert.match(html,/dm-virtual-papi-img/);}}});
 
 
 test('weekly ranking is published while practice rivals are still pending and duplicate loads are deduplicated',async()=>{
@@ -97,4 +97,14 @@ test('Friends home starts weekly ranking before its other pending requests, incl
  const before=weeklyRequests;
  await context.loadHome();
  assert.equal(weeklyRequests,before+1);
+});
+
+test('full membership labels stay alongside names and outside ranking portraits',async()=>{
+ const f=fixture();
+ await f.context.window.dmLeagueUI.refreshWeekly();
+ const html=f.context.window.dmLeagueUI.render(true);
+ assert.match(html,/<span class="dm-open-name">Ada<\/span><span class="dm-avatar-label"[^>]*>PREMIUM PRO<\/span>/);
+ assert.match(html,/<b>Deniz<\/b><span class="dm-avatar-label"[^>]*>PREMIUM PRO<\/span>/);
+ assert.match(html,/<span class="dm-open-name">Bora<\/span><span class="dm-avatar-label"[^>]*>PRO<\/span>/);
+ assert.doesNotMatch(html,/PRO\+|dm-member-badge/);
 });

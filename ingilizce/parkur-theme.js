@@ -55,6 +55,11 @@
       if(avatarSignatures.get(button)===signature)return;
       const visual=document.createElement('span');visual.className='dm-adventure-avatar';visual.setAttribute('aria-hidden','true');
       source.childNodes.forEach(node=>visual.append(node.cloneNode(true)));
+      if(source.dataset.dmAvatarTier){
+        visual.dataset.dmAvatar=source.dataset.dmAvatar||'';
+        visual.dataset.dmAvatarPlan=source.dataset.dmAvatarTier;
+        visual.dataset.dmAvatarTier=source.dataset.dmAvatarTier;
+      }
       // SVG avatars may contain gradients/clip paths: keep IDs unique in the copy.
       const ids=new Map(),prefix='dm-parkur-avatar-'+(++avatarVersion)+'-';
       visual.querySelectorAll('[id]').forEach(el=>{const old=el.id;ids.set(old,prefix+old);el.id=prefix+old;});

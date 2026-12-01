@@ -221,8 +221,8 @@
     if (owner!==token() || !snapshot) return '<section class="dm-team-card" role="status">'+
       (error?escaped(error)+button('refresh','Tekrar Dene'):'Takım yükleniyor…')+'</section>';
     const team=snapshot.team;
-    const portraits=snapshot.members.slice(0,3).map(person=>'<span title="'+escaped(person.name)+'">'+
-      portrait(person.name,24)+'</span>').join('');
+    const portraits=snapshot.members.slice(0,3).map(person=>'<span title="'+escaped(person.name)+'" '+
+      (window.dmMemberAvatar?.attrs(person.name)||'')+'>'+portrait(person.name,24)+'</span>').join('');
     const reward = rewardRows();
     if (!team) return '<section class="dm-team-intro">'+image(1)+
       '<div><h2>Takımını Kur</h2><p>Arkadaşlarınla birlikte yarış.</p></div></section>'+
@@ -300,7 +300,7 @@
     const rows = ordered.map(member => {
       const captain = member.id===team.captain;
       const canManage = team.captain===me && !captain;
-      return '<li class="dm-team-roster-row"><span class="dm-team-roster-avatar" aria-hidden="true">'+portrait(member.name,40)+'</span>'+
+      return '<li class="dm-team-roster-row"><span class="dm-team-roster-avatar" '+(window.dmMemberAvatar?.attrs(member.name)||'')+'>'+portrait(member.name,40)+'</span>'+
         '<span class="dm-team-roster-person"><b>'+escaped(member.name)+'</b><small>'+
         (captain?'👑 Kaptan':'Üye')+'</small></span>'+
         (canManage?'<details class="dm-team-roster-actions"><summary aria-label="'+escaped(member.name)+' için üye işlemleri">⋯</summary>'+
@@ -466,7 +466,7 @@
     const label = invited.has(name) || state === 'pending' ? 'Davet edildi ✓' :
       {self:'Sen', member:'Takımında', 'other-team':'Takımı var'}[state];
     const face = window.karakterSvg?.(name, 34) || '<span>' + escaped(name.slice(0, 1)) + '</span>';
-    return '<div class="dm-team-invite-row"><span class="dm-team-invite-avatar">' + face + '</span>' +
+    return '<div class="dm-team-invite-row"><span class="dm-team-invite-avatar" '+(window.dmMemberAvatar?.attrs(name)||'')+'>' + face + '</span>' +
       '<div class="dm-team-invite-meta"><b>' + escaped(name) + '</b></div>' +
       (label
         ? '<span class="dm-team-invite-sent">' + label + '</span>'
