@@ -32,6 +32,39 @@ test('classroom simultaneous shots never touch energy, verified sessions, OC or 
  w.dmKelimeGolu.close();w.kelimeGoluKapismaAc();
  assert.deepEqual([...w.document.querySelectorAll('.wg-team-picker summary')].map(el=>el.textContent),['Türkiye A Millî Takımı','Trabzonspor']);w.close();
 });
+test('teacher classroom uses illustrated answers without team selection or a Papi sprite',async()=>{
+ const f=fixture(),{w,events}=f;
+ try{
+  w.dmTeacherPortalMode=true;
+  w.DMPapi={tag:()=>'<span data-test-papi>Papi</span>'};
+  const lookups=[];
+  w.DMWordImagePool={resolve:async(en,tr,size)=>{lookups.push([en,tr,size]);return tr.startsWith('kedi')?null:'/fixture.webp';}};
+  const source=Object.getOwnPropertyDescriptor(w.HTMLImageElement.prototype,'src');
+  Object.defineProperty(w.HTMLImageElement.prototype,'src',{...source,set(value){
+   source.set.call(this,value);
+   queueMicrotask(()=>this.dispatchEvent(new w.Event('load')));
+  }});
+  w.kelimeGoluKapismaAc();
+  const root=w.document.querySelector('#kelimeGolu');
+  assert.ok(root.classList.contains('kg-teacher-classroom'));
+  assert.equal(root.querySelector('[data-team-picker]'),null);
+  assert.equal(root.querySelector('[data-kg-mode]'),null);
+  root.querySelector('[data-start]').click();
+  await f.settle();
+  assert.equal(root.querySelectorAll('[data-target]').length,8);
+  assert.equal(root.querySelectorAll('.kg-answer-art').length,6);
+  assert.equal(root.querySelectorAll('.wg-team-papi,.wg-team-stands').length,0);
+  assert.equal(lookups.length,8);
+  assert.ok(lookups.every(([en,tr,size])=>size===256&&w.masterKelimeHavuzu.some(word=>word.ingilizce===en&&word.turkce===tr)));
+  assert.equal(root.querySelectorAll('.kg-answer-caption').length,8);
+  for(let i=0;i<4;i++){
+   f.answer(0).click();f.answer(1).click();f.flush();
+  }
+  assert.ok(root.querySelector('.kg-results .kg-trophy'));
+  assert.equal(root.querySelector('[data-test-papi]'),null);
+  assert.deepEqual(events,[]);
+ }finally{f.dom.window.close();}
+});
 test('insufficient energy leaves solo at setup without starting or charging a run',async()=>{
  const f=fixture(),{w,events}=f;w.genelEnerjiKalan=2;w.kelimeGoluAc();f.choose(0,'fenerbahce');w.document.querySelector('[data-start]').click();await f.settle();assert.match(w.document.querySelector('[data-status]').textContent,/3 enerji/);assert.equal(w.document.querySelector('[data-start]').disabled,false);assert.deepEqual(events,[]);w.close();
 });

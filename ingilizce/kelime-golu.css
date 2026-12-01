@@ -116,3 +116,51 @@
 @keyframes kgKeeperDive{0%{transform:translate(-50%,-50%) rotate(0) scale(.86)}100%{transform:translate(calc(-50% + var(--kg-dive-x)),calc(-50% + var(--kg-dive-y))) rotate(var(--kg-dive-rotate)) scale(1)}}
 @media(max-width:650px){.kg-overlay.kg-duo .kg-goalkeeper{width:clamp(48px,21cqw,88px)}}
 @media(prefers-reduced-motion:reduce){.kg-overlay .kg-goalkeeper.kg-diving{animation:none;transform:translate(calc(-50% + var(--kg-dive-x)),calc(-50% + var(--kg-dive-y))) rotate(var(--kg-dive-rotate))}}
+
+
+/* Teacher classroom only. Each target keeps its position and answer hit area. */
+.kg-overlay.kg-teacher-classroom .kg-target {
+  display:grid!important;
+  grid-template-rows:minmax(0,1fr) auto;
+  place-items:center!important;
+  width:39%!important;
+  height:20%!important;
+  min-height:0!important;
+  padding:2px!important;
+  overflow:hidden;
+  color:#13354d!important;
+  border:2px solid var(--kg-target-color)!important;
+  background:#f8fbf8!important;
+  text-shadow:none!important;
+  font-size:clamp(10px,4.8cqw,18px)!important;
+  line-height:1.05!important;
+}
+.kg-overlay.kg-teacher-classroom .kg-target.kg-correct {
+  border-color:#07883f!important;
+  background:#c8f5ce!important;
+}
+.kg-overlay.kg-teacher-classroom .kg-target.kg-wrong {
+  border-color:#a62435!important;
+  background:#ffdbdf!important;
+}
+.kg-teacher-classroom .kg-answer-art {
+  display:block;
+  width:100%;
+  height:100%;
+  min-height:0;
+  object-fit:contain;
+  mix-blend-mode:multiply;
+}
+.kg-teacher-classroom .kg-answer-caption {
+  display:block;
+  width:100%;
+  max-width:100%;
+  padding:3px 1px;
+  overflow-wrap:anywhere;
+}
+.kg-teacher-classroom .kg-answer-caption:only-child {
+  grid-row:1/-1;
+}
+.kg-teacher-classroom .kg-ball {
+  width:min(53cqw,27cqh,165px);
+}

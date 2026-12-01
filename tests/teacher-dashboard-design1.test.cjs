@@ -6,6 +6,7 @@ const path=require('node:path');
 const {createHash}=require('node:crypto');
 const {JSDOM}=require('jsdom');
 const source=fs.readFileSync('ingilizce/teacher-workspace.js','utf8');
+const portal=fs.readFileSync('ingilizce/teacher-portal.js','utf8');
 const css=fs.readFileSync('ingilizce/teacher-dashboard-selected.css','utf8');
 const index=fs.readFileSync('ingilizce/index.html','utf8');
 const assets='ingilizce/teacher-dashboard-assets';
@@ -46,7 +47,8 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
  assert.match(source,/teacher-dashboard-selected\.css\?v=20261130-coral-home/);
  assert.ok(index.includes('teacher-workspace.js?v=20261130-teacher-coral'));
  assert.match(css,/\.dm-midnight-actions\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
- assert.match(css,/teacher-dashboard-assets\/trophy\.svg/);
+ assert.match(portal,/\['league','trophy','Sınıfım'\]/);
+ assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
 });
 test('design 1 preserves 4 quick-access cards, 8 two-column actions, Papi, stats and personal Parkur',()=>{
  const f=mount();
