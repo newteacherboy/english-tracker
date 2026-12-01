@@ -68,10 +68,10 @@
 
 
 #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2 {
-  translate: -50% calc(-50% - 11px);
+  translate: -50% -50%;
   box-sizing: border-box;
-  width: 46px;
-  height: 46px;
+  width: min(100%, 46px);
+  height: min(100%, 46px);
   border: 2.5px solid #ffd462;
   border-radius: 14px;
   color: white;
@@ -79,14 +79,15 @@
   box-shadow: inset 0 -3.5px 0 #cb273a, 0 0 15px #ffc755c2;
 }
 #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2 svg {
-  width: 27px;
-  height: 27px;
+  width: 66%;
+  height: 66%;
+  overflow: visible;
 }
 
 #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2::after {
   content: "";
   position: absolute;
-  inset: -6px -5px auto auto;
+  inset: 1px 1px auto auto;
   width: 11px;
   height: 11px;
   background: #ffbf29;
@@ -96,7 +97,7 @@
 #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2::before {
   content: "";
   position: absolute;
-  inset: auto auto -3px -5px;
+  inset: auto auto 1px 1px;
   width: 8px;
   height: 8px;
   background: #ffe588;
@@ -115,4 +116,12 @@
 @keyframes dm-duel-menu-glint {
   from { opacity: .5; scale: .65; }
   to { opacity: 1; scale: 1.28; }
+}
+
+/* Keep the student duel emblem inside its own icon box on narrow docks. */
+@layer bilgiIslands {
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+    overflow: visible !important;
+    clip-path: none !important;
+  }
 }

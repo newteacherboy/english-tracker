@@ -44,3 +44,12 @@ test('notification badge counts unread items and displays count',()=>{
 test('all changed scripts parse',()=>{
  for(const file of ['bottom-nav.js','bottom-nav-v2.js','friends-ui.js','app-js/i07-gonder.js'])new Function(read(file));
 });
+
+test('duel emblem stays centered and within its icon box',()=>{
+ const css=read('bottom-nav-v2.css');
+ const badge=css.match(/\[data-ekran="tab-duel-home"\] \.dm-nv2\s*\{([^}]+)\}/)[1];
+ assert.match(badge,/translate:\s*-50% -50%/);
+ assert.match(badge,/width:\s*min\(100%, 46px\)/);
+ assert.match(badge,/height:\s*min\(100%, 46px\)/);
+ assert.match(css,/\.bn-icon\s*\{\s*overflow: visible !important;\s*clip-path: none !important/);
+});
