@@ -505,7 +505,7 @@ function launchBoulder(fromSide, damage, kind = 'normal') {
     end,
     t: 0,
     duration: kind === 'super' ? 0.85 : 0.78,
-    arcHeight: kind === 'super' ? 9.5 : 7.4,
+    arcHeight: (window.innerHeight <= 540 ? 0.68 : 1.0) * (kind === 'super' ? 9.0 : 7.0),
     fromSide,
     targetSide,
     damage,
@@ -1078,17 +1078,23 @@ function animate() {
     pt.mesh.scale.setScalar(Math.max(0.01, s));
   }
 
-  // Subtle living strategy camera + impact shake (framed for upper half open arena)
-  const baseX = Math.sin(t * 0.28) * 0.55;
-  const baseY = 12.6 + Math.cos(t * 0.35) * 0.22;
+  // Subtle living strategy camera + impact shake (adapts cleanly for desktop smartboards & short mobile landscape)
+  const shortMobile = window.innerHeight <= 540;
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  const camZ = shortMobile ? (aspect > 1.9 ? 28.8 : 30.8) : (aspect < 1.45 ? 28.5 : 24.5);
+  const camY = shortMobile ? 12.2 : 12.6;
+  const lookY = shortMobile ? -1.1 : -1.5;
+
+  const baseX = Math.sin(t * 0.28) * 0.45;
+  const baseY = camY + Math.cos(t * 0.35) * 0.18;
   let sx = 0, sy = 0;
   if (shakePower > 0.005) {
     sx = (Math.random() - 0.5) * shakePower;
     sy = (Math.random() - 0.5) * shakePower;
     shakePower = Math.max(0, shakePower - dt * 1.9);
   }
-  camera.position.set(baseX + sx, baseY + sy, 24.5);
-  camera.lookAt(0, -1.5, 0);
+  camera.position.set(baseX + sx, baseY + sy, camZ);
+  camera.lookAt(0, lookY, 0);
 
   renderer.render(scene, camera);
 }
