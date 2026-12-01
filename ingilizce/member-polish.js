@@ -1,8 +1,29 @@
 /* Shared answer effects and coin artwork; no scoring or reward mutations. */
 (()=>{'use strict';
-let context,lastSound='',soundTurn=0;const played=new Set();
+let context,resuming,lastSound='',soundTurn=0;const played=new Set();
 const effectEnabled=()=>{if(window.dmSoundEnabled===false||window.dmSesAcik===false||window.dmSound?.enabled===false||document.hidden)return false;try{return localStorage.getItem('dm_sound_muted')!=='1';}catch{return true;}};
-function prepareAnswerAudio(){try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return null;context=context&&context.state!=='closed'?context:new Audio();if(context.state!=='running')context.resume?.()?.catch?.(()=>{});return context;}catch{return null;}}
+function prepareAnswerAudio(event){
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return null;
+  if(!context||context.state==='closed')context=new Audio();
+  if(context.state!=='running'&&(!resuming||event?.isTrusted)){
+   const attempt=Promise.resolve(context.resume()).catch(()=>{});
+   resuming=attempt;
+   void attempt.then(()=>{if(resuming===attempt)resuming=null;});
+  }
+  return context;
+ }catch{return null;}
+}
+function whenAudioRuns(ctx,play){
+ if(ctx.state==='running'){try{return play();}catch{return false;}}
+ if(!resuming)return false;
+ const started=Date.now();
+ void resuming.then(()=>{
+  if(ctx.state==='running'&&effectEnabled()&&Date.now()-started<900)play();
+ }).catch(()=>{});
+ return true;
+}
 window.dmPrepareAnswerAudio=prepareAnswerAudio;
 // Unlock in a real gesture before an asynchronous answer arrives (iOS/WebView).
 document.addEventListener('pointerdown',prepareAnswerAudio,{capture:true,passive:true});
@@ -17,10 +38,28 @@ function playAnswer(correct,kind,options={}){
  const ctx=prepareAnswerAudio();if(!ctx)return false;
  if(options.eventId){if(played.size>=256)played.delete(played.values().next().value);played.add(key);}
  else {lastSound=key;const turn=++soundTurn;queueMicrotask(()=>{if(turn===soundTurn)lastSound='';});}
- try{const now=ctx.currentTime,frequencies=!correct?[220,155]:kind==='word'?[523,659,784,1047]:kind==='letter'?[880]:[523,659,784];frequencies.forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=correct?'sine':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.0001,now+i*.08);g.gain.exponentialRampToValueAtTime(.06,now+i*.08+.015);g.gain.exponentialRampToValueAtTime(.0001,now+i*.08+.17);o.connect(g).connect(ctx.destination);o.start(now+i*.08);o.stop(now+i*.08+.2);o.onended=()=>{o.disconnect();g.disconnect();};});return true;}catch{return false;}
+ return whenAudioRuns(ctx,()=>{
+  const now=ctx.currentTime+.01;
+  const parkur=!!document.getElementById('dmStoryLesson');
+  let frequencies=parkur ? [523,659,880] : [523,659,784];
+  if(!correct)frequencies=parkur ? [310,196] : [220,155];
+  else if(kind==='word')frequencies=[523,659,784,1047];
+  else if(kind==='letter')frequencies=[880];
+  frequencies.forEach((frequency,index)=>{
+   const at=now+index*.082,oscillator=ctx.createOscillator(),gain=ctx.createGain();
+   oscillator.type=correct?'sine':'triangle';oscillator.frequency.value=frequency;
+   gain.gain.setValueAtTime(.0001,at);gain.gain.exponentialRampToValueAtTime(parkur ? .14 : .06,at+.014);
+   gain.gain.exponentialRampToValueAtTime(.0001,at+.16);
+   oscillator.connect(gain).connect(ctx.destination);
+   oscillator.start(at);oscillator.stop(at+.18);
+   oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
+  });
+  return true;
+ });
 }
 // Small, original synthesized cues, using the same gesture-unlocked audio context.
 const cues={
+ answerTap:[[520,0,.055,'triangle']],
  energy:[[440,0,.12,'triangle'],[660,.09,.13,'sine'],[990,.18,.19,'sine']],
  daily:[[523,0,.13,'sine'],[659,.09,.14,'sine'],[784,.18,.14,'sine'],[1047,.27,.23,'triangle']],
  xp:[[523,0,.12,'sine'],[784,.08,.14,'sine'],[1047,.16,.20,'sine']],
@@ -37,14 +76,14 @@ function playCue(kind){
  if(!effectEnabled()||!cues[kind])return false;
  const ctx=prepareAnswerAudio();
  if(!ctx||((kind==='raceInvite'||kind==='duelInvite'||kind==='matchmakingTick')&&ctx.state!=='running'))return false;
- try{const begin=ctx.currentTime;for(const [freq,delay,length,type] of cues[kind]){
+ return whenAudioRuns(ctx,()=>{const begin=ctx.currentTime+.01;for(const [freq,delay,length,type] of cues[kind]){
   const o=ctx.createOscillator(),g=ctx.createGain(),at=begin+delay;
   o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.0001,at);
   g.gain.exponentialRampToValueAtTime(kind==='matchmakingTick'?.023:kind==='duelAccept'?.035:.05,at+.012);
   g.gain.exponentialRampToValueAtTime(.0001,at+length);
   o.connect(g).connect(ctx.destination);o.start(at);o.stop(at+length+.02);
   o.onended=()=>{o.disconnect();g.disconnect();};
- }return true;}catch{return false;}
+ }return true;});
 }
 function playRaceRev(){
  if(!effectEnabled())return false;

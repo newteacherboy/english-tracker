@@ -410,9 +410,26 @@ body #bzPerde#bzPerde#bzPerde.rq-approved.dm-school-game[data-school-appearance=
 body #bzPerde.dm-school-game #bzAlan .sp-question-board > img[src*="learning-assets/characters/"],
 body #bzPerde.dm-school-game #bzAlan .sp-question-board > .dm-school-mascot-duplicate { display:none!important; }
 
-#dmStoryLesson .ml-stop-visual-options{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important
+/* Keep the first question's illustrations in a compact grid under the prompt. */
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-choices.ml-stop-visual-options{
+ --image-columns:2;--choice-image-size:clamp(64px,18dvh,112px);
+ display:grid!important;grid-template-columns:repeat(var(--image-columns),minmax(0,1fr))!important;
+ grid-auto-rows:auto!important;align-content:start!important;gap:8px!important;margin-top:clamp(6px,1.7dvh,14px)!important;
 }
+#dmStoryLesson .ml-stop-visual-options[data-image-count="3"]{--image-columns:3!important}
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-stop-visual-options>button.ml-stop-picture{
+ grid-column:auto!important;min-height:calc(var(--choice-image-size) + 10px)!important;
+ height:auto!important;padding:4px!important;border-radius:14px!important;font-size:clamp(12px,3.5vw,16px)!important;
+}
+#dmStoryLesson .ml-stop-visual-options>button :is(img,.ml-art){
+ height:var(--choice-image-size);max-width:min(100%,var(--choice-image-size));object-fit:contain;
+}
+@media(max-height:530px){
+ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson:not(.ml-entry) .ml-choices.ml-stop-visual-options{
+  --choice-image-size:clamp(43px,15dvh,72px);
+ }
+}
+
 #dmStoryLesson .ml-stop-picture{display:grid;place-items:center;min-width:0;overflow:hidden}
 #dmStoryLesson .ml-stop-picture:is(button,[data-stop-picture]){min-height:clamp(64px,14vh,136px)}
 #dmStoryLesson [data-stop-picture]{width:min(100%,240px);margin:auto}
@@ -543,18 +560,33 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson
 #dmStoryLesson .ml-speaking-status[data-state="answer"]{background:#e3f6ef;color:#164c3e}
 #dmStoryLesson .ml-speaking-status span:empty{display:none}
 #dmStoryLesson .ml-speaking-controls{
- display:grid;grid-template-columns:1.2fr auto .8fr;align-items:start;gap:10px;
+ display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:10px;
 }
 #dmStoryLesson .ml-speaking-controls>div{grid-column:2;display:grid;justify-items:center;gap:4px}
 #dmStoryLesson .ml-speaking-controls button,#dmStoryLesson .ml-speaking-form button{
  cursor:pointer;border-radius:15px;font:900 14px/1.15 Nunito,system-ui,sans-serif;
 }
 #dmStoryLesson button[data-speaking-mic]{
- display:grid;place-items:center;width:clamp(54px,10dvh,76px);aspect-ratio:1;padding:0;border:0;border-radius:50%;
+ position:relative;display:grid;place-items:center;width:clamp(54px,10dvh,76px);aspect-ratio:1;padding:0;border:0;border-radius:50%;
  background:#2375f4;color:white;box-shadow:0 4px 0 #1652b4;
 }
 #dmStoryLesson [data-speaking-mic] svg{width:45%;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-#dmStoryLesson [data-speaking-mic][aria-pressed="true"]{background:#1457d0;box-shadow:0 0 0 5px #d9eaff,0 4px 0 #0c46a7}
+#dmStoryLesson .ml-speaking-stop{display:none;width:29%;aspect-ratio:1;border-radius:4px;background:#fff}
+#dmStoryLesson [data-speaking-mic][aria-pressed="true"]{
+ background:#d83250;box-shadow:0 0 0 6px #f9dce2,0 4px 0 #a8213b;
+}
+#dmStoryLesson [data-speaking-mic][aria-pressed="true"] svg{display:none}
+#dmStoryLesson [data-speaking-mic][aria-pressed="true"] .ml-speaking-stop{display:block}
+#dmStoryLesson [data-speaking-mic][aria-pressed="true"]::after{
+ content:"";position:absolute;inset:-7px;border:2px solid #d83250;border-radius:50%;pointer-events:none;
+ animation:ml-speaking-listening 1.35s ease-out infinite;
+}
+@keyframes ml-speaking-listening{from{opacity:.8;scale:1}to{opacity:0;scale:1.25}}
+@media(prefers-reduced-motion:reduce){
+ #dmStoryLesson [data-speaking-mic][aria-pressed="true"]::after{animation:none}
+}
+#dmStoryLesson [data-speaking-mic][aria-pressed="true"]+[data-speaking-mic-label]{color:#a8213b}
+#dmStoryLesson[data-appearance="night"] [data-speaking-mic][aria-pressed="true"]+[data-speaking-mic-label]{color:#ffadc0}
 #dmStoryLesson [data-speaking-mic-label]{font-weight:900}
 #dmStoryLesson button[data-speaking-hint]{
  grid-column:3;justify-self:start;align-self:center;padding:8px;border:1px solid #f3b3a3;background:#fff7f3;color:#823422;
