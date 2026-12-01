@@ -209,5 +209,5 @@ html[data-dm-theme="night"] .qr-panel.qr-student{
 .qr-student .qr-actions button:disabled{opacity:1;background:var(--qr-disabled);color:var(--qr-muted);box-shadow:none}
 @media(max-width:540px){.qr-student-veil{align-items:flex-end}.qr-panel.qr-student{padding:12px;gap:10px}}
 @media(max-width:350px){.qr-student .qr-option{gap:4px}.qr-student .qr-icon{width:21px;height:23px}}
-`;document.head.append(st);new MutationObserver(tile).observe(document.documentElement,{childList:true,subtree:true});window.addEventListener('dm:teacher-admin-role-verified',tile);window.dmQuestionReports={report,openAdmin};tile();
+`;document.head.append(st);let dashObs=null;function watchDash(){tile();const dash=document.getElementById('tpDashboard');if(dash&&!dashObs){dashObs=new MutationObserver(tile);dashObs.observe(dash,{childList:true,subtree:true});}}if(document.body)new MutationObserver(watchDash).observe(document.body,{childList:true});else document.addEventListener('DOMContentLoaded',()=>{watchDash();new MutationObserver(watchDash).observe(document.body,{childList:true});},{once:true});window.addEventListener('dm:teacher-admin-role-verified',watchDash);window.dmQuestionReports={report,openAdmin};watchDash();
 })();

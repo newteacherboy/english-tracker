@@ -1377,44 +1377,76 @@
     c.restore();
   }
 
+  let surfW = 0, surfH = 0, surfDpr = 1, surfHud = null, surfLast = { speed: '', shieldSec: -1, timerSec: -1, color: '' };
+  function syncSurfSize() {
+    if (!canvas) return;
+    surfDpr = window.dmPerf?.maxDpr ? window.dmPerf.maxDpr(2) : Math.min(2, window.devicePixelRatio || 1);
+    const rect = canvas.getBoundingClientRect();
+    if (rect.width > 0 && rect.height > 0) {
+      surfW = rect.width; surfH = rect.height;
+      const cw = Math.round(surfW * surfDpr), ch = Math.round(surfH * surfDpr);
+      if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    }
+  }
+  window.addEventListener('resize', () => { if (state.running) syncSurfSize(); }, { passive: true });
+
   function step(ts) {
     if (!state.running) return;
     rafId = requestAnimationFrame(step);
+    if (document.hidden) { state.lastFrame = ts; return; }
     const dt = Math.min(0.05, (ts - state.lastFrame) / 1000 || 0.016);
     state.lastFrame = ts;
 
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const rect = canvas.getBoundingClientRect();
-    if (canvas.width !== Math.round(rect.width * dpr) || canvas.height !== Math.round(rect.height * dpr)) {
-      canvas.width = Math.round(rect.width * dpr); canvas.height = Math.round(rect.height * dpr);
+    if (!surfW || !surfH) syncSurfSize();
+    const rect = { width: surfW || 390, height: surfH || 700 };
+    ctx.setTransform(surfDpr, 0, 0, surfDpr, 0, 0);
+    if (!surfHud || !surfHud.speed?.isConnected) {
+      surfHud = {
+        speed: root.querySelector('#dsSpeed'),
+        shieldPill: root.querySelector('#dsShieldPill'),
+        shieldTime: root.querySelector('#dsShieldTime'),
+        timer: root.querySelector('#dsTimer'),
+        timerArc: root.querySelector('#dsTimerArc')
+      };
+      surfLast = { speed: '', shieldSec: -1, timerSec: -1, color: '' };
     }
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    if (!state.paused && !document.hidden) {
+    if (!state.paused) {
       const waiting=!!rewardSession?.waiting;
       state.elapsed += dt;
       state.slope = 0;
       const dropBoost = 0;
       const targetSpeed = Math.min(MAX_SPEED, BASE_SPEED + state.wordsCaught * 0.014 + state.elapsed * 0.0011 + dropBoost);
       state.speed += (targetSpeed - state.speed) * Math.min(1, dt * 2.2);
-      root.querySelector('#dsSpeed').textContent = (state.speed / BASE_SPEED).toFixed(1) + '×';
+      const speedTxt = (state.speed / BASE_SPEED).toFixed(1) + '×';
+      if (speedTxt !== surfLast.speed && surfHud.speed) { surfLast.speed = speedTxt; surfHud.speed.textContent = speedTxt; }
 
       state.distance += state.speed * dt;
       if(!waiting)state.timeLeft -= dt;
 
       if (state.shieldTime > 0) {
         state.shieldTime = Math.max(0, state.shieldTime - dt);
-        root.querySelector('#dsShieldPill').classList.toggle('active', state.shieldTime > 0);
-        root.querySelector('#dsShieldTime').textContent = Math.ceil(state.shieldTime) + 's';
+        const sSec = Math.ceil(state.shieldTime);
+        if (sSec !== surfLast.shieldSec) {
+          surfLast.shieldSec = sSec;
+          surfHud.shieldPill?.classList.toggle('active', state.shieldTime > 0);
+          if (surfHud.shieldTime) surfHud.shieldTime.textContent = sSec + 's';
+        }
+      } else if (surfLast.shieldSec > 0) {
+        surfLast.shieldSec = 0;
+        surfHud.shieldPill?.classList.remove('active');
       }
       if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
       if (state.landSquash > 0) state.landSquash = Math.max(0, state.landSquash - dt * 5);
 
       const clampedT = Math.max(0, state.timeLeft);
-      root.querySelector('#dsTimer').textContent = Math.ceil(clampedT);
-      const arc = root.querySelector('#dsTimerArc');
-      arc.style.strokeDashoffset = String(119.38 * (1 - clampedT / ROUND_SECONDS));
-      arc.style.stroke = clampedT <= 4 ? '#ff5668' : '#ffe066';
+      const tSec = Math.ceil(clampedT);
+      if (tSec !== surfLast.timerSec && surfHud.timer) { surfLast.timerSec = tSec; surfHud.timer.textContent = tSec; }
+      if (surfHud.timerArc) {
+        surfHud.timerArc.style.strokeDashoffset = String(119.38 * (1 - clampedT / ROUND_SECONDS));
+        const col = clampedT <= 4 ? '#ff5668' : '#ffe066';
+        if (col !== surfLast.color) { surfLast.color = col; surfHud.timerArc.style.stroke = col; }
+      }
 
       if (!waiting && state.timeLeft <= 0) { endGame('Süre doldu!'); return; }
 

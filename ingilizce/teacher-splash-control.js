@@ -53,7 +53,14 @@
   const settings=menu.querySelector('[data-dash=settings]');if(settings)menu.insertBefore(btn,settings);else menu.append(btn);
   btn.onclick=open;
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
- const observer=new MutationObserver(mount);observer.observe(document.body,{subtree:true,childList:true});
+ let dashObs=null;
+ function watchDash(){
+  mount();
+  const dash=document.getElementById('tpDashboard');
+  if(dash&&!dashObs){dashObs=new MutationObserver(mount);dashObs.observe(dash,{childList:true,subtree:true});}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{watchDash();new MutationObserver(watchDash).observe(document.body,{childList:true});},{once:true});
+ else{watchDash();new MutationObserver(watchDash).observe(document.body,{childList:true});}
+ window.addEventListener('dm:teacher-admin-role-verified',watchDash);
  window.dmTeacherSplashSettings={open};
 })();

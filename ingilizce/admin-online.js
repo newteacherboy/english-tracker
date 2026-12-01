@@ -101,7 +101,18 @@
     b.addEventListener('click', open);
     tiles.appendChild(b);
   }
-  new MutationObserver(addTile).observe(doc.documentElement, { childList: true, subtree: true });
-  window.addEventListener('dm:teacher-admin-role-verified', addTile);
+  let dashObs = null;
+  function watchDash() {
+    addTile();
+    const dash = doc.getElementById('tpDashboard');
+    if (dash && !dashObs) {
+      dashObs = new MutationObserver(addTile);
+      dashObs.observe(dash, { childList: true, subtree: true });
+    }
+  }
+  if (doc.body) new MutationObserver(watchDash).observe(doc.body, { childList: true });
+  else doc.addEventListener('DOMContentLoaded', () => { watchDash(); new MutationObserver(watchDash).observe(doc.body, { childList: true }); }, { once: true });
+  watchDash();
+  window.addEventListener('dm:teacher-admin-role-verified', watchDash);
   window.dmAdminOnlineOpen = open;
 })();

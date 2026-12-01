@@ -366,7 +366,7 @@
     viewW = canvas.clientWidth;
     viewH = canvas.clientHeight;
     if (!viewW || !viewH) return;
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    dpr = window.dmPerf?.maxDpr ? window.dmPerf.maxDpr(2) : Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
     // Fit BOTH slingshot (left) AND full tower + answer labels (right) on ONE screen
@@ -1556,7 +1556,7 @@
   function loop(ts) {
     if (!state.active) return;
     rafId = requestAnimationFrame(loop);
-    if (state.paused) { lastTs = ts; return; }
+    if (state.paused || document.hidden) { lastTs = ts; return; }
     const dt = Math.min(0.032, (ts - (lastTs || ts)) / 1000);
     lastTs = ts;
     if (!duelTurn) stepPhysics(dt);

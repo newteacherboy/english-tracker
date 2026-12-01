@@ -1,0 +1,39 @@
+/* Mobil / Android GPU performans katmani ve oyun acikken arka plan dondurma.
+   Gorunurluk, tiklanabilirlik ve yerlesimi bozmadan yalnizca agir GPU maliyetlerini azaltir. */
+
+/* 1) Android / mobil dokunmatik cihazlarda en pahali GPU ozelligi olan backdrop-filter'i kapat. */
+html.dm-mobile-perf *,
+html.dm-mobile-perf *::before,
+html.dm-mobile-perf *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Dusuk donanimli Android cihazlarda agir kutu golgesi ve surekli arka plan filtrelerini hafiflet. */
+html.dm-low-end .tab-content .az-kart,
+html.dm-low-end .tab-content .gg-card,
+html.dm-low-end .tab-content .dm-launch-hero {
+  will-change: auto !important;
+}
+
+/* 2) Herhangi bir oyun tam ekran / overlay acikken arka plandaki portal sekmelerini ve alt menuyu dondur.
+   display:none yerine animation-play-state:paused + contain kullanarak JS olcumlerini bozmaz. */
+html.dm-game-playing .tab-content,
+html.dm-game-playing #tab-dunya,
+html.dm-game-playing #tab-aktiviteler,
+html.dm-game-playing #tab-derscalis,
+html.dm-game-playing #tab-meduakis,
+html.dm-game-playing #tab-magaza,
+html.dm-game-playing #bottomNavMobile,
+html.dm-game-playing .bottom-nav-v2 {
+  contain: layout style paint;
+}
+
+html.dm-game-playing .tab-content *,
+html.dm-game-playing .tab-content *::before,
+html.dm-game-playing .tab-content *::after,
+html.dm-game-playing #bottomNavMobile *,
+html.dm-game-playing .bottom-nav-v2 * {
+  animation-play-state: paused !important;
+  transition: none !important;
+}

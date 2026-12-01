@@ -44,11 +44,22 @@ function mount(canvas){
  function buffer(target,arr){let b=gl.createBuffer();gl.bindBuffer(target,b);gl.bufferData(target,arr,gl.STATIC_DRAW);return b;}
  const pb=buffer(gl.ARRAY_BUFFER,new Float32Array(verts)),nb=buffer(gl.ARRAY_BUFFER,new Float32Array(norms)),ib=buffer(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(indices));
  gl.enableVertexAttribArray(P);gl.enableVertexAttribArray(N);gl.disable(gl.DEPTH_TEST);
- let running=true,mood='idle',time=0,previous=0,raf=0;
+ let running=true,mood='idle',time=0,previous=0,raf=0,visible=true;
+ const dprCap=()=>window.dmPerf?.maxDpr?window.dmPerf.maxDpr(1.5):Math.min(devicePixelRatio||1,1.5);
+ const shouldAnimate=()=>running&&visible&&!document.hidden&&!document.documentElement.classList.contains('dm-game-playing');
+ function wake(){if(!raf&&shouldAnimate()){previous=0;raf=requestAnimationFrame(draw);}}
+ const onVis=()=>wake();
+ document.addEventListener('visibilitychange',onVis);
+ document.addEventListener('dm:game-playing',onVis);
+ let io=null;
+ if(typeof IntersectionObserver==='function'){io=new IntersectionObserver(entries=>{visible=!!entries[0]?.isIntersecting;wake();},{threshold:0});io.observe(canvas);}
  function draw(ms){
-  if(!running)return;let dt=previous?Math.min((ms-previous)/1000,.08):0;previous=ms;time+=dt;
-  let w=Math.round(canvas.clientWidth*Math.min(devicePixelRatio||1,1.5)),h=Math.round(canvas.clientHeight*Math.min(devicePixelRatio||1,1.5));
-  if(w&&h&&(canvas.width!==w||canvas.height!==h)){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
+  raf=0;
+  if(!shouldAnimate())return;
+  let dt=previous?Math.min((ms-previous)/1000,.08):0;previous=ms;time+=dt;
+  let cap=dprCap(),w=Math.round(canvas.clientWidth*cap),h=Math.round(canvas.clientHeight*cap);
+  if(!w||!h){raf=requestAnimationFrame(draw);return;}
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;gl.viewport(0,0,w,h);}
   gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   gl.bindBuffer(gl.ARRAY_BUFFER,pb);gl.vertexAttribPointer(P,3,gl.FLOAT,false,0,0);
   gl.bindBuffer(gl.ARRAY_BUFFER,nb);gl.vertexAttribPointer(N,3,gl.FLOAT,false,0,0);
@@ -67,8 +78,8 @@ function mount(canvas){
   }
   raf=requestAnimationFrame(draw);
  }
- raf=requestAnimationFrame(draw);
- return {setMood(m){mood=m||'idle';time=0;},destroy(){running=false;cancelAnimationFrame(raf);const lose=gl.getExtension('WEBGL_lose_context');lose?.loseContext();}};
+ wake();
+ return {setMood(m){mood=m||'idle';time=0;wake();},destroy(){running=false;cancelAnimationFrame(raf);raf=0;document.removeEventListener('visibilitychange',onVis);document.removeEventListener('dm:game-playing',onVis);io?.disconnect();const lose=gl.getExtension('WEBGL_lose_context');lose?.loseContext();}};
 }
 window.DMBabyPapi3D={mount};
 })();

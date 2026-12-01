@@ -45,3 +45,5 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media(max-height:650px){.modal{padding:12px 15px 15px}.badge{width:47px;height:47px;font-size:26px;margin:0 auto 5px}.modal.is-result .badge{width:50px;height:50px;font-size:40px}.modal h1{margin:5px 0;font-size:27px}.result-stats{margin:8px 0;gap:5px}.result-stats>div{padding:4px 8px;min-height:36px}.result-stats b{font-size:19px;padding:4px 7px}.modal .secondary{min-height:39px;margin-top:9px}.modal .primary{min-height:44px}}
 
 #team-picker { margin: 10px 0; color: #204d3b; }
+
+@media (pointer: coarse) { *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }

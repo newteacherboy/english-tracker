@@ -65,3 +65,5 @@ body:has(.modal:not([hidden])) #coach-tip{top:10px;bottom:auto}
 html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]),textarea,[contenteditable=true],[contenteditable=true] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 body img{-webkit-user-drag:none}
+
+@media (pointer: coarse) { *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
