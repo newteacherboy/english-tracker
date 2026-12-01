@@ -4,6 +4,7 @@
 <script src="teacher-portal-boot.js?v=20261128-branch-1"></script>
 <link rel="stylesheet" href="perf-mode.css?v=20261202-perf1">
 <script src="perf-mode.js?v=20261202-perf1"></script>
+<script src="shared-audio-pool.js?v=20261202-1"></script>
 <script src="holiday-splashes/dates.js?v=20261023-2"></script>
 <script src="holiday-splashes/papi-intro.js?v=20261129-papi-polish"></script><script src="holiday-splashes/splash.js?v=20261125-rank-opening"></script>
 <!-- [18 Kas 2026] Hız: Papi giriş yazısının yazı tipi ilk boyamayı bekletmez (okul ağında Google engelliyse açılış donmasın). -->
@@ -124,6 +125,9 @@ var supabaseClient = null;
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <!-- dm-preload:start (scripts/build-preloads.py üretir; elle düzenleme) -->
 <link rel="preload" as="script" href="teacher-portal-boot.js?v=20261128-branch-1">
+<link rel="preload" as="style" href="perf-mode.css?v=20261202-perf1">
+<link rel="preload" as="script" href="perf-mode.js?v=20261202-perf1">
+<link rel="preload" as="script" href="shared-audio-pool.js?v=20261202-1">
 <link rel="preload" as="script" href="holiday-splashes/dates.js?v=20261023-2">
 <link rel="preload" as="script" href="holiday-splashes/papi-intro.js?v=20261129-papi-polish">
 <link rel="preload" as="script" href="holiday-splashes/splash.js?v=20261125-rank-opening">
@@ -140,6 +144,7 @@ var supabaseClient = null;
 <link rel="preload" as="script" href="progression-catalog.js?v=20261128-peer-retired">
 <link rel="preload" as="style" href="first-discovery.css?v=20261130-teacher-coral">
 <link rel="preload" as="script" href="first-discovery-state.js?v=20261019-apple-1">
+<link rel="preload" as="style" href="member-avatar.css?v=20261201-member-gems">
 <link rel="preload" as="script" href="public-catalog.js?v=20261027-1">
 <link rel="preload" as="script" href="rpc-read-transforms.js?v=20261027-kota-4">
 <link rel="preload" as="script" href="request-budget.js?v=20261129-personal-plans">
@@ -193,6 +198,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="school-soft-cards.css?v=20261116-color-art-fix">
 <link rel="preload" as="style" href="premium-play-offer.css?v=20261115-1">
 <link rel="preload" as="style" href="weekly-ui.css?v=20261201-member-gems">
+<link rel="preload" as="style" href="league-celebration.css?v=20261130-intro-papi-clap">
 <link rel="preload" as="style" href="experience-ui.css?v=20261113-no-auto-nudges-1">
 <link rel="preload" as="style" href="account-settings.css?v=20261025-energy-menu-1">
 <link rel="preload" as="style" href="goal-announcements.css?v=1">
@@ -201,7 +207,9 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="game-feedback.css?v=1">
 <link rel="preload" as="style" href="ders-test.css?v=2">
 <link rel="preload" as="style" href="notification-permission-card.css?v=20261129-papi-polish">
+<link rel="preload" as="style" href="matchmaking-scoreboard.css?v=20261201-member-gems">
 <link rel="preload" as="style" href="selected-shine.css?v=1">
+<link rel="preload" as="style" href="league-champion.css?v=20261201-member-gems">
 <link rel="preload" as="style" href="day-night-theme.css?v=20261129-papi-polish">
 <link rel="preload" as="style" href="parkur-v4.css?v=20261129-stable-row">
 <link rel="preload" as="style" href="bottom-nav-v2.css?v=20261126-swords-big">
@@ -210,12 +218,15 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="games-cat-a.css?v=20261126-frameless">
 <link rel="preload" as="style" href="friends-v2.css?v=d0f9f12105">
 <link rel="preload" as="style" href="member-experience.css?v=20261128-signup-v2">
+<link rel="preload" as="style" href="odul-animasyon.css?v=20261201-duel-parkur">
 <link rel="preload" as="style" href="member-polish.css?v=20261015-live-clock-1">
 <link rel="preload" as="style" href="papi-wallet.css?v=20261129-profile">
 <link rel="preload" as="style" href="panel-fixes.css?v=20261018-1">
 <link rel="preload" as="style" href="parkur-purple.css?v=20261019-offline-1">
+<link rel="preload" as="style" href="teacher-invites.css?v=20261130-teacher-qr">
 <link rel="preload" as="style" href="daily-gift.css?v=20261126-frameless">
 <link rel="preload" as="style" href="papi-tuy.css?v=20261129-daily-shield">
+<link rel="preload" as="style" href="sapan-duel.css?v=20261201-compact-tabs">
 <!-- dm-preload:end -->
             <title>İngilizce Portal Giriş - Diji-Medu</title>
                 <meta name="description" content="Diji-Medu İngilizce Portalı — öğrenci gelişim raporları, seviyeye göre ders çalışma sistemi, kelime yarışmaları ve öğretmen takip paneli.">
