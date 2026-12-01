@@ -112,6 +112,7 @@ let queue;new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('dm:state',apply);
 document.addEventListener('dm:login',()=>{$('dmWeeklyPanel')?.remove();lastWeekly=0;});
-setInterval(()=>{if(weeklyAccount!==who()){weeklyAccount=who();lastWeekly=0;admin=false;refresh();}apply();weekly();},15000);
-setInterval(refresh,600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){refresh();weekly();}});refresh();setTimeout(weekly,10000);
+let lastVisRefresh=0;
+setInterval(()=>{if(document.hidden)return;if(weeklyAccount!==who()){weeklyAccount=who();lastWeekly=0;admin=false;refresh();}apply();weekly();},30000);
+setInterval(()=>{if(!document.hidden)refresh();},600000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastVisRefresh>30000){lastVisRefresh=Date.now();refresh();weekly();}});refresh();setTimeout(weekly,10000);
 })();

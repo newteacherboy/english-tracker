@@ -302,7 +302,8 @@ async function checkInbox() {
   const owner = token();
   if (!owner || busyScreen() || inviteBlocked() || banner || inboxBusy || Date.now() < inboxAfter) return;
   inboxBusy = true;
-  inboxAfter = Date.now() + 6000;
+  // Realtime lobby already pushes live invites via onSeek(); poll every 45s when connected, 15s as fallback.
+  inboxAfter = Date.now() + (lobbyReady ? 45000 : 15000);
   try {
     const r = await rpc('dm_duel_inbox', {}, owner);
     if (r?.ok && r.raceOffer && token() === owner && !busyScreen() && !banner &&
@@ -903,7 +904,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { dro
   boot();
 } });
 document.addEventListener('dm:login', () => { rights = null; dropLobby(); setTimeout(boot, 1500); });
-setInterval(() => { if (lobbyOwner && lobbyOwner !== token()) { dropLobby(); rights = null; } boot(); }, 3000);
+setInterval(() => { if (document.hidden) return; if (lobbyOwner && lobbyOwner !== token()) { dropLobby(); rights = null; } boot(); }, 10000);
 setTimeout(boot, 4000);
 
 async function openResult(id) {

@@ -644,8 +644,9 @@
 
   document.addEventListener('dm:login',()=>void load(true));
   document.addEventListener('dm:logout',()=>{owner='';snapshot=null;resetRanking('');announcedRequests.clear();dialog?.close();});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token())void load(true);});
-  setInterval(()=>{if(token()&&!document.hidden){paintExpiry();maybeOpenRequest();void load();}},30000);
+  let lastVisTeamLoad=0;
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token()&&Date.now()-lastVisTeamLoad>30000){lastVisTeamLoad=Date.now();void load();}});
+  setInterval(()=>{if(token()&&!document.hidden){paintExpiry();maybeOpenRequest();void load();}},60000);
   setTimeout(()=>{if(token()&&!document.hidden)void load();},1500);
   window.dmTeam={
     navigateRequests,

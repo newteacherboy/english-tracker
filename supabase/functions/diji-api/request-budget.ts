@@ -2,7 +2,10 @@
 // original handler, session validation and feature/ownership checks.
 const READS = new Set(['bildirimlerim','ilerlemeOzet','enerjiDurumuGetir',
   'duyurulariGetir','sosyalOgrencilerGetir','ekVeriGetir','seviyeDurumu',
-  'seviyeLigListesi','yayinOzellikleri','dersKonulariGetir']);
+  'seviyeLigListesi','yayinOzellikleri','dersKonulariGetir',
+  'memberStatus','iletisimDurumu','teacherPortalStatus','communicationNoticePolicy',
+  'haftalikPerformans','safetyStudentNotices','companionSummary','ekonomi',
+  'okumaGrubu','publicCatalogVersion']);
 export async function readBatch(req:Request,body:any,handle:any,json:any){
   const list=body.istekler;
   if(req.method!=='POST'||!Array.isArray(list)||!list.length||list.length>8||
@@ -34,7 +37,7 @@ export function contentCache(json:any){
   const entries=new Map<string,any>();
   return async function(req:Request,key:string,load:any){
     let entry=entries.get(key);
-    if(!entry||Date.now()-entry.at>60000){
+    if(!entry||Date.now()-entry.at>900000){
       if(entries.size>=200)entries.delete(entries.keys().next().value!);
       entry={at:Date.now(),promise:(async()=>{
         const data=await load(),body=JSON.stringify(data);

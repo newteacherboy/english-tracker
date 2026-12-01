@@ -49,11 +49,13 @@
   // Requests that change nothing other cached reads depend on: send them, but keep the cache.
   const passive=new Set(['kaydet','iletisimDurumu','yeniPuanBildirimleriGetir','sonGirisGuncelle']);
   const batchable=new Set(['bildirimlerim','ilerlemeOzet','enerjiDurumuGetir','duyurulariGetir',
-    'sosyalOgrencilerGetir','ekVeriGetir','seviyeDurumu','seviyeLigListesi','yayinOzellikleri','dersKonulariGetir']);
+    'sosyalOgrencilerGetir','ekVeriGetir','seviyeDurumu','seviyeLigListesi','yayinOzellikleri','dersKonulariGetir','memberStatus']);
+  const semiStatic=new Set(['yayinOzellikleri','kategorileriGetir','dersKonulariGetir','publicCatalogVersion']);
   // [Kota 27 Eki 2026] Bildirim/duyuru yoklaması seyreltildi: her dakika yerine ~2 dk (bildirim) ve 5 dk (duyuru).
   const ttl={bildirimlerim:110000,ilerlemeOzet:30000,enerjiDurumuGetir:15000,
-    duyurulariGetir:300000,sosyalOgrencilerGetir:60000,seviyeDurumu:30000,
-    seviyeLigListesi:60000,yayinOzellikleri:300000,akisTumu:15000,KOK:20000,
+    duyurulariGetir:300000,sosyalOgrencilerGetir:60000,ekVeriGetir:20000,seviyeDurumu:30000,
+    seviyeLigListesi:60000,yayinOzellikleri:300000,dersKonulariGetir:300000,kategorileriGetir:300000,
+    duellolarim:30000,akisTumu:15000,KOK:20000,
     sosyalDurum:30000,takipDavetListesi:30000,oyunEslesmelerim:10000,announcementInbox:300000,teacherNotificationSummary:110000,
     safetyStatus:300000,memberStatus:30000,ogretmenBilgim:60000,ogretmenSohbetListesi:15000,
     sohbetGetir:10000,benimIstatistik:60000,akisOlaylariGetir:60000,odevlerim:60000,
@@ -63,7 +65,7 @@
   let generation=0,identity='',batchDisabled=false;
   const storagePrefix='dm_content_budget_v2:';
   function actor(){try{return (sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'')+'|'+(localStorage.getItem('ing_aktifOgrenci')||'');}catch{return '';}}
-  function clear(preserveBackoff=false){generation++;for(const [key,s] of memory)if(!s.publicContent)memory.delete(key);pending.clear();if(!preserveBackoff)failures.clear();else for(const [key,f] of failures)if(f.snapshot&&f.snapshot.status<429)failures.delete(key);}
+  function clear(preserveBackoff=false){generation++;for(const [key,s] of memory)if(!s.publicContent&&!(preserveBackoff&&s.semiStatic))memory.delete(key);pending.clear();if(!preserveBackoff)failures.clear();else for(const [key,f] of failures)if(f.snapshot&&f.snapshot.status<429)failures.delete(key);}
   function snapshot(r,text){return {text,status:r.status,headers:Array.from(r.headers.entries()),at:Date.now()};}
   function response(s){return new Response(s.text,{status:s.status,headers:s.headers});}
   function good(s){if(s.status!==200)return false;try{const d=JSON.parse(s.text);return !d||Array.isArray(d)||(d.ok!==false&&d.status!=='error'&&!d.hata);}catch{return false;}}
@@ -167,7 +169,7 @@
   }
   // [18 Kas 2026] Bu fonksiyonlar gövdeyi türüne bakmadan JSON okur: yalnız Content-Type başlığı olan POST'lar düz metin
   // gönderilir, böylece her çağrıdan önceki ayrı OPTIONS (ön kontrol) çağrısı oluşmaz (günde ~350).
-  const plainBodyFunctions=new Set(['premium-games','thematic-learning','papi-rewards']);
+  const plainBodyFunctions=new Set(['premium-games','thematic-learning','papi-rewards','papi-farm']);
   function plainBody(input){try{if(typeof input!=='string'||!input.startsWith(endpoint))return false;return plainBodyFunctions.has(new URL(input).pathname.split('/').pop());}catch{return false;}}
   // A cosmetic notice based exclusively on authenticated server league XP.
   let leagueTimer=0,leagueBusy=false,leagueQueued=false,leagueSeen='';
@@ -231,7 +233,7 @@
         if(document.hidden&&!d.force&&Object.hasOwn(ttl,d.op))await new Promise((resolve,reject)=>{const signal=d.opt?.signal;const cleanup=()=>{document.removeEventListener('visibilitychange',resume);signal?.removeEventListener('abort',abort);};const resume=()=>{if(!document.hidden){cleanup();resolve();}};const abort=()=>{cleanup();reject(signal.reason||new Error('Request aborted'));};document.addEventListener('visibilitychange',resume);signal?.addEventListener('abort',abort,{once:true});if(signal?.aborted)abort();});
         const s=await viaRpc(d)||await (!d.force&&!d.isolated&&!batchDisabled&&d.url.pathname.endsWith('/diji-api')&&batchable.has(d.op)?enqueue(d):direct(d,old));
         if(version===generation||content.has(d.op)){
-          if(good(s)){s.publicContent=content.has(d.op);if(memory.size>=300)memory.delete(memory.keys().next().value);memory.set(d.key,s);persist(d,s);failures.delete(d.key);}
+          if(good(s)){s.publicContent=content.has(d.op);s.semiStatic=semiStatic.has(d.op);if(memory.size>=300)memory.delete(memory.keys().next().value);memory.set(d.key,s);persist(d,s);failures.delete(d.key);}
           else if([200,401,403,429].includes(s.status)||s.status>=500){const count=(failed?.count||0)+1;failures.set(d.key,{count,until:Date.now()+Math.min(60000,15000*2**(count-1)),snapshot:s});}
         }
         return s;

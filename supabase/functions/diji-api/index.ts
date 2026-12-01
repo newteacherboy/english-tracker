@@ -304,9 +304,11 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
       if(pupil.data?.teacher_id!==grant.data.teacher_id&&!(teacher.data.username==='teacher'&&teacher.data.is_admin===true))return null;
     }
   }
-  // [YAMA 3] her istekte yazmak yerine 5 dakikada bir güncelle
-  if (!data.last_seen_at || Date.now() - new Date(data.last_seen_at).getTime() > 5 * 60000) {
-    await supabase.from("portal_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", data.id);
+  // [YAMA 3] her istekte yazmak yerine 15 dakikada bir arka planda (non-blocking) güncelle
+  if (!data.last_seen_at || Date.now() - new Date(data.last_seen_at).getTime() > 15 * 60000) {
+    const touch = supabase.from("portal_sessions").update({ last_seen_at: new Date().toISOString() }).eq("id", data.id).then(() => {}, () => {});
+    const rt = (globalThis as any).EdgeRuntime;
+    if (rt && typeof rt.waitUntil === "function") rt.waitUntil(touch);
   }
   // A suspended or rejected learner cannot keep using an old 30-day session.
   if (data.role === "student") {

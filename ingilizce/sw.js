@@ -81,16 +81,13 @@ self.addEventListener('fetch', e => {
   if (AYRI_SAYFA.test(url.pathname)) return;                        /* Ayrı sayfalar ana sayfa önbelleğine karışmasın */
   if (url.searchParams.get('misafir') === '1') return;              /* Deneme oturumu ana sayfanın çevrimdışı kopyası değildir. */
 
-  // Force fresh navigation shell and dock resources when online; retain offline fallback.
+  // Prefer fresh navigation shell and dock resources within a fast budget; retain offline fallback.
   const criticalDock = /\/(?:bottom-nav(?:-v2)?\.(?:js|css)|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-arena\.css|lazy-games\.js|app-js\/i07-gonder\.js)$/;
-  if (url.origin === self.location.origin && (criticalDock.test(url.pathname) || (r.mode === 'navigate' && /\/ingilizce\/?$/.test(url.pathname)))) {
+  if (url.origin === self.location.origin && (criticalDock.test(url.pathname) || (r.mode === 'navigate' && /\/ingilizce\/?$/.test(url.pathname) && url.searchParams.get('ogretmen') !== '1'))) {
     const page = r.mode === 'navigate';
     const bucket = page ? SAYFA : KAYNAK;
     const key = page ? './' : r;
-    e.respondWith(fetch(r,{cache:'no-store'}).then(async response => {
-      if(response && response.ok) await caches.open(bucket).then(cache=>cache.put(key,response.clone())).catch(()=>{});
-      return response;
-    }).catch(async()=>await caches.open(bucket).then(cache=>cache.match(key))||Response.error()));
+    e.respondWith(boundedNetwork(e, r, bucket, key, page ? 600 : 150));
     return;
   }
   /* Prefer fresh responses, but an existing installation must not wait for a
@@ -112,23 +109,24 @@ self.addEventListener('fetch', e => {
     /* [12 Kas 2026] Hız: sürüm numaralı (?v=…) JS/CSS için ağa en fazla 200 ms beklenir, sonra cihazdaki
        kopya açılır ve arka planda yenilenir (eskiden 600 ms). Sürümsüz dosyalar 600 ms'de kalır. */
     if (url.searchParams.has('v') && /\.(?:js|css)$/.test(url.pathname)) {
-      e.respondWith(boundedNetwork(e, r, KAYNAK, r, 200));
+      e.respondWith(boundedNetwork(e, r, KAYNAK, r, 100));
       return;
     }
-    e.respondWith(boundedNetwork(e, r, KAYNAK, r, 600));
+    e.respondWith(boundedNetwork(e, r, KAYNAK, r, 450));
     return;
   }
-  /* Görseller hızlı açılır; aynı URL'deki yeni tasarım arka planda yenilenir.
+  /* Görseller ve yazı tipleri cihazdan anında açılır; yeni sürümde SURUM değişince yenilenir.
      Yalnız statik dosyalar: oturum/API yanıtları önbelleğe alınmaz. */
   if (DIS_KAYNAK.test(r.url) || (url.origin === self.location.origin && /\.(?:png|jpe?g|webp|svg|gif|ico|woff2?|ttf|otf)$/.test(url.pathname))) {
-    const fresh = fetch(r,{cache:'no-cache'}).then(async y => {
+    e.respondWith(caches.open(KAYNAK).then(async c => {
+      const hit = await c.match(r);
+      if (hit) return hit;
+      const y = await fetch(r);
       if (y && (y.ok || y.type === 'opaque')) {
-        const copy=y.clone(); await caches.open(KAYNAK).then(c=>c.put(r,copy)).catch(()=>{});
+        c.put(r, y.clone()).catch(()=>{});
       }
       return y;
-    });
-    e.waitUntil(fresh.then(()=>{},()=>{}));
-    e.respondWith(caches.open(KAYNAK).then(c=>c.match(r)).then(v=>v||fresh));
+    }));
   }
 });
 

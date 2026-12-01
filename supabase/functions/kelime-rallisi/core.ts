@@ -29,7 +29,7 @@ export function twoChoiceQuestion(q:any){if(!q)return null;return {word:q.word,d
 export function twoChoiceRace(row:any,data:any){const i=Number(data.state?.index||0);return {...data,question:data.finished?null:twoChoiceQuestion(row.deck[i]),nextQuestion:data.finished?null:twoChoiceQuestion(row.deck[i+1])};}
 export const RALLY_PREMIUM_SINCE='2026-11-12T11:00:00Z';
 export function raceHandler(db:DB){
- const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,x-diji-token,authorization,apikey','Access-Control-Allow-Methods':'POST,OPTIONS','Cache-Control':'no-store','Content-Type':'application/json'};
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,x-diji-token,authorization,apikey','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Max-Age':'86400','Cache-Control':'no-store','Content-Type':'application/json'};
  const json=(d:any,status=200)=>new Response(JSON.stringify(d),{status,headers});
  return async(req:Request)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers});

@@ -30,7 +30,7 @@ async function readSmallJson(req:Request,maxBytes:number){
 }
 
 export function thematicHandler(db:DB){
- const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,authorization,apikey,x-diji-token','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
+ const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,authorization,apikey,x-diji-token','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Max-Age':'86400','Content-Type':'application/json','Cache-Control':'no-store'};
  const json=(d:any,status=200)=>new Response(JSON.stringify(d),{status,headers});
  return async(req:Request)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers});

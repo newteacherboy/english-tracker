@@ -1,7 +1,7 @@
 type DB={select:(table:string,params:Record<string,string>)=>Promise<any[]>,rpc:(name:string,body:any)=>Promise<any>};
 const uuid=(v:any)=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(v||''));
 export function oralHandler(db:DB){
- const headers={'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,x-diji-token,authorization,apikey','Access-Control-Allow-Methods':'POST,OPTIONS'};
+ const headers={'Content-Type':'application/json','Cache-Control':'no-store','Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'content-type,x-diji-token,authorization,apikey','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Max-Age':'86400'};
  const json=(d:any,status=200)=>new Response(JSON.stringify(d),{status,headers});
  return async(req:Request)=>{
   if(req.method==='OPTIONS')return new Response('ok',{headers});if(req.method!=='POST')return json({ok:false,mesaj:'POST gerekli.'},405);
