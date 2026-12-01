@@ -45,7 +45,7 @@ function showAnsweredSnapshot(index){
  modal.append(overlay);overlay.querySelector('[data-review-exit]')?.focus({preventScroll:true});
 }
 if(!document.getElementById('dm-parkur-history-ui-css')){
- const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-stop-speaking';document.head.append(link);
+ const link=document.createElement('link');link.id='dm-parkur-history-ui-css';link.rel='stylesheet';link.href='parkur-question-parity.css?v=20261201-speaking-images';document.head.append(link);
 }
 
 let economy={energy:null,energyMax:25,gold:null,combo:0},progressRevision=0,fitFrame=0,layoutObserver=null,lastComboReward='';
@@ -536,20 +536,34 @@ function questionPicture(slot,card,onFallback){
   slot.textContent=card.tr;slot.classList.add('is-text-fallback');
   onFallback?.();scheduleLessonFit();
  };
+ const tried=new Set();
+ async function loadFromPool(){
+  const pool=window.DMWordImagePool;
+  for(const size of [512,256]){
+   if(!slot.isConnected)return;
+   try{
+    const url=await pool?.resolve(card.en,card.tr,size);
+    if(!url||!slot.isConnected)continue;
+    const img=document.createElement('img');img.alt='';img.draggable=false;img.decoding='async';
+    const resolved=new URL(url,document.baseURI).href;
+    if(tried.has(resolved))continue;
+    tried.add(resolved);
+    const loaded=await new Promise(resolve=>{
+     img.onload=()=>resolve(true);img.onerror=()=>resolve(false);img.src=resolved;
+    });
+    if(loaded&&slot.isConnected){slot.replaceChildren(img);scheduleLessonFit();return;}
+   }catch{}
+  }
+  showFallback();
+ }
  slot.classList.add('ml-stop-picture');
  slot.innerHTML=art(card,true,true);
- if(slot.firstElementChild){
-  slot.querySelector('img')?.addEventListener('error',showFallback,{once:true});
-  return;
+ if(!slot.firstElementChild){void loadFromPool();return;}
+ const image=slot.querySelector('img');
+ if(image){
+  tried.add(image.src);
+  image.addEventListener('error',()=>void loadFromPool(),{once:true});
  }
- const pool=window.DMWordImagePool;
- if(!pool){showFallback();return;}
- void pool.resolve(card.en,card.tr,512).then(url=>{
-  if(!slot.isConnected)return;
-  if(!url){showFallback();return;}
-  const img=document.createElement('img');img.alt='';img.draggable=false;img.decoding='async';
-  img.onerror=showFallback;img.src=url;slot.replaceChildren(img);scheduleLessonFit();
- }).catch(showFallback);
 }
 function pictureChoices(task,cards){
  return task.options.map(tr=>cards.find(c=>core.norm(c.tr)===core.norm(tr)));
@@ -952,7 +966,9 @@ function renderSpeakingPractice(tasks){
   panel.querySelector('h3').textContent=card.tr;
   const picture=document.createElement('div');picture.dataset.speakingPicture='';picture.setAttribute('aria-hidden','true');
   panel.querySelector('[data-speaking-picture]').replaceWith(picture);
-  questionPicture(picture,card,()=>{picture.hidden=true;});
+  questionPicture(picture,card,()=>{
+   picture.innerHTML='<span class="ml-speaking-picture-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-5 4 4"/></svg></span>';
+  });
   message(form.hidden?(listening?'Sıra sende':'Mikrofona dokun ve İngilizcesini söyle.'):'İngilizcesini yaz ve kontrol et.');
   paintMic();scheduleLessonFit();
  }

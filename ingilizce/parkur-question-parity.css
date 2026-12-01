@@ -514,12 +514,22 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson
 #dmStoryLesson .ml-speaking-track{display:flex;justify-content:center;gap:6px}
 #dmStoryLesson .ml-speaking-track i{display:block;width:36px;height:7px;border-radius:8px;background:var(--l-track,#e4eaf1)}
 #dmStoryLesson .ml-speaking-track i.is-current{background:#32bd54}
-#dmStoryLesson [data-speaking-picture]{
- width:100%;height:clamp(88px,33dvh,290px);margin:auto;mask-image:linear-gradient(#000 88%,transparent);
+#dmStoryLesson .ml-stop-picture[data-speaking-picture]{
+ --speaking-art-height:clamp(88px,33dvh,290px);
+ grid-template:minmax(0,1fr)/minmax(0,1fr);
+ width:100%;height:var(--speaking-art-height);margin:auto;
 }
-#dmStoryLesson [data-speaking-picture] :is(img,.ml-art){
- max-width:none;width:100%;height:100%;object-fit:contain;
+#dmStoryLesson [data-speaking-picture] :is(img,.ml-art-pilot){
+ display:block;width:100%;height:100%;max-width:100%;min-width:0;min-height:0;aspect-ratio:auto;object-fit:contain;
 }
+#dmStoryLesson [data-speaking-picture] .ml-art-pilot{background:transparent}
+#dmStoryLesson [data-speaking-picture] .ml-art:not(.ml-art-pilot){
+ width:min(100%,var(--speaking-art-height));height:auto;max-width:100%;
+}
+#dmStoryLesson .ml-speaking-picture-placeholder{
+ display:grid;place-items:center;width:64px;aspect-ratio:1;border-radius:16px;background:#edf4fc;color:#6886aa;
+}
+#dmStoryLesson .ml-speaking-picture-placeholder svg{width:32px;height:32px}
 #dmStoryLesson .ml-speaking-card h3{
  margin:0;font:900 clamp(23px,6.5vw,38px)/1.18 Nunito,system-ui,sans-serif;overflow-wrap:anywhere;
 }
@@ -556,7 +566,7 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson
 }
 #dmStoryLesson .ml-stop-speaking [hidden]{display:none!important}
 @media(max-height:680px){
- #dmStoryLesson [data-speaking-picture]{height:clamp(80px,27dvh,220px)}
+ #dmStoryLesson .ml-stop-picture[data-speaking-picture]{--speaking-art-height:clamp(80px,27dvh,220px)}
 }
 @media(orientation:landscape) and (max-height:520px){
  #dmStoryLesson .ml-stop-drop[data-layout="words"]{
