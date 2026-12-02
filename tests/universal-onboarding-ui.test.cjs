@@ -90,3 +90,36 @@ test('parent auth back is a real button and posts only the fixed same-origin nav
   const b=child.document.querySelector('[data-action="auth-back"]');assert(b);assert.equal(b.tagName,'BUTTON');assert.equal(b.type,'button');assert.match(b.textContent,/Giriş seçeneklerine dön/);b.click();await flush();assert.deepEqual(events,[{data:'dm-parent-auth-back',origin:'https://app.test'}]);
  }finally{w.close();}
 });
+
+test('profile requires a high-school class and selects School Journey when ninth grade is saved',async()=>{
+ const dom=new JSDOM('<body></body>',{url:'https://app.test/',runScripts:'outside-only'}),w=dom.window;
+ const requests=[], routes=[], updates=[];
+ let profile={ok:true,kullaniciAdi:'Deniz',email:'deniz@example.test',sinif:8,learnerProfile:{version:1,purpose:'school',ageBand:'teen',educationStage:'middle',goal:'school'}};
+ w.fetch=async(_url,options)=>{
+  const body=JSON.parse(options.body);
+  requests.push(body);
+  if(body.islem==='kisiselBilgiGuncelle')profile={...profile,sinif:body.sinif,learnerProfile:body.learnerProfile};
+  return {json:async()=>profile};
+ };
+ w.dmLearningRoute={set:async route=>routes.push(route)};
+ w.document.addEventListener('dm:kisisel-bilgiler',e=>updates.push(e.detail));
+ try{
+  w.eval(read('kisisel-bilgiler.js'));
+  await w.kisiselBilgilerAc();
+  const stage=w.document.querySelector('#kbStage'),grade=w.document.querySelector('#kbSinif'),save=w.document.querySelector('#kbKaydet');
+  stage.value='high';stage.dispatchEvent(new w.Event('change'));
+  assert.match(w.document.querySelector('label[for=kbSinif]').textContent,/lisede zorunlu/);
+  save.click();
+  assert.match(w.document.querySelector('#kbMesaj').textContent,/Sınıfını seç/);
+  assert.equal(requests.length,1);
+  grade.value='9';
+  save.click();
+  await flush();
+  assert.equal(requests.at(-1).sinif,9);
+  assert.deepEqual(routes,['school']);
+  assert.equal(updates.at(-1).gradeChanged,true);
+  save.click();
+  await flush();
+  assert.equal(updates.at(-1).gradeChanged,false);
+ }finally{w.close();}
+});

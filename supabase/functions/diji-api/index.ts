@@ -1632,10 +1632,10 @@ async function handle(req: Request, proxy: any = null) {
       if (v && v.length < 3) return hata("Okul adı en az 3 karakter olmalı.");
       if ((v || null) !== (s.school || null)) { patch.school = v || null; degisen.push("okul"); }
     }
-    if (var_("sinif") || var_("sube")) {
-      const sinif = var_("sinif") ? Number(body.sinif) : Number(s.class_no);
+    const liseProfili = var_("learnerProfile") && learnerProfile.purpose === "school" && learnerProfile.educationStage === "high";
+    if (body.sinif !== undefined || var_("sube") || liseProfili) {
       const sube = var_("sube") ? temizMetin(body.sube, 10).toLocaleUpperCase("tr") : String(s.branch || "");
-      let selectedClass;try{selectedClass=learnerClass(learnerProfile,body.sinif!==undefined?body.sinif:s.class_no);}catch(e){return hata(e.message);}
+      let selectedClass;try{selectedClass=learnerClass(learnerProfile,body.sinif!==undefined?body.sinif:s.class_no,{requireHighGrade:true});}catch(e){return hata(e.message);}
       if (!learnerProfile.version&&!sube) return hata("Şube boş bırakılamaz.");
       if (selectedClass !== s.class_no) { patch.class_no = selectedClass; degisen.push("sınıf"); }
       if (encName(sube) !== encName(s.branch)) { patch.branch = sube; degisen.push("şube"); }
