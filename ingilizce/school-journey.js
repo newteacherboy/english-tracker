@@ -19,9 +19,9 @@ function parse(s){
  return {grade:Number(m?.[1]||0),unit:Number(m?.[2]||0),part:Number(part?.[1]||0),total:Number(part?.[2]||0)};
 }
 function group(rows){
- const grades=Array.from({length:8},(_,i)=>({grade:i+1,units:new Map(),completed:0,total:0}));
+ const grades=Array.from({length:9},(_,i)=>({grade:i+1,units:new Map(),completed:0,total:0}));
  (rows||[]).forEach((step,index)=>{
-   const info=parse(step);if(info.grade<1||info.grade>8||info.unit<1||info.unit>10)return;
+   const info=parse(step);if(info.grade<1||info.grade>9||info.unit<1||info.unit>10)return;
    const g=grades[info.grade-1];
    if(!g.units.has(info.unit))g.units.set(info.unit,[]);
    g.units.get(info.unit).push({...step,...info,index});
@@ -44,9 +44,9 @@ function preview(state){
  '<header class="rt-school-main-header"><div><small>DİJİMEDU · MACERA PARKURU</small><h2>Okul Yolum</h2><p>Her sınıfta yeni kelimeler ve keşfedilecek duraklar seni bekliyor.</p></div>'+
  art(grade*11,'rt-school-main-hero')+'</header>'+
  '<div class="ml-summary-card rt-school-overall"><div class="ml-summary-ring" role="progressbar" aria-label="Okul Yolum ilerlemesi" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" style="--ml-done:'+pct+'%"><div><b>'+done+'</b><small>/ '+total+'</small></div></div>'+
- '<div class="ml-summary-info"><strong>8 sınıf · Macera yolculuğun</strong><p>Üniteleri sırayla keşfet, tamamlanan durakları tekrar çalış.</p><div class="ml-summary-track"><span style="width:'+pct+'%"></span></div><small>%'+pct+' tamamlandı</small></div></div>'+
+ '<div class="ml-summary-info"><strong>9 sınıf · Macera yolculuğun</strong><p>Üniteleri sırayla keşfet, tamamlanan durakları tekrar çalış.</p><div class="ml-summary-track"><span style="width:'+pct+'%"></span></div><small>%'+pct+' tamamlandı</small></div></div>'+
  '<div class="rt-school-overview-actions"><button type="button" data-school-open>⤢ Tam ekran</button></div>'+
- '<h3 class="ml-theme-list-heading">Sınıflarım <small>8 sınıf</small></h3>'+
+ '<h3 class="ml-theme-list-heading">Sınıflarım <small>9 sınıf</small></h3>'+
  '<div class="rt-school-grades">'+grades.map(g=>renderGrade(g,grade)).join('')+'</div></section>';
 }
 function progressHtml(n,total,caption){
@@ -83,12 +83,12 @@ function open(rows,gradeHint){
  document.getElementById('mlThemeList')?.remove();
  const el=document.createElement('div');el.id='mlThemeList';el.className='ml-overlay rt-school-modal';el.dataset.schoolAppearance=theme();
  el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Okul Yolum sınıf ve ünite haritası');
- el.innerHTML='<section class="ml-theme-panel"><header class="ml-theme-cover"><div class="ml-theme-cover-copy"><small>DİJİMEDU · MACERA</small><h2>Okul Yolum</h2><p>8 sınıflık macera! Üniteleri aç, kelimeleri öğren, her durakta güçlen.</p></div>'+
+ el.innerHTML='<section class="ml-theme-panel"><header class="ml-theme-cover"><div class="ml-theme-cover-copy"><small>DİJİMEDU · MACERA</small><h2>Okul Yolum</h2><p>9 sınıflık macera! Üniteleri aç, kelimeleri öğren, her durakta güçlen.</p></div>'+
  art(active*11,'rt-school-cover-mascot')+
  '<button type="button" data-school-close data-close aria-label="Haritayı kapat">×</button></header>'+
- '<div class="ml-summary-card"><div class="ml-summary-ring" role="progressbar" aria-label="Tüm macera ilerlemesi" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" style="--ml-done:'+pct+'%"><div><b>'+done+'</b><small>/ '+total+'</small></div></div><div class="ml-summary-info"><strong>8 sınıf · Tam yolculuğun</strong><p>Her ünitede yeni bir macera, her durakta yeni kelimeler.</p>'+
+ '<div class="ml-summary-card"><div class="ml-summary-ring" role="progressbar" aria-label="Tüm macera ilerlemesi" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" style="--ml-done:'+pct+'%"><div><b>'+done+'</b><small>/ '+total+'</small></div></div><div class="ml-summary-info"><strong>9 sınıf · Tam yolculuğun</strong><p>Her ünitede yeni bir macera, her durakta yeni kelimeler.</p>'+
  '<div class="ml-summary-track"><span style="width:'+pct+'%"></span></div><small>%'+pct+' tamamlandı</small></div></div>'+
- '<h3 class="ml-theme-list-heading">Sınıflarım <small>8 sınıf</small></h3>'+
+ '<h3 class="ml-theme-list-heading">Sınıflarım <small>9 sınıf</small></h3>'+
  groups.map(g=>renderGrade(g,active)).join('')+'</section>';
  const parent=window.dmViewHistory?.capture(),before=document.activeElement;
  const close=()=>{el.remove();window.dmViewHistory?.leave(el);before?.focus?.({preventScroll:true});};
