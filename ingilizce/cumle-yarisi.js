@@ -48,7 +48,7 @@ function soundToggle(){
 
 function clean(v){return String(v==null?'':v).replace(/\s+/g,' ').trim();}
 function shuffle(input){var a=input.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}
-function bank(){return (Array.isArray(window.masterKelimeHavuzu)?window.masterKelimeHavuzu:[]).map(function(w){return {en:clean(w.ingilizce||w.english||w.en),tr:clean(w.turkce||w.turkish||w.tr),cl:Number(w.sinif||w.class_no),unit:Number(w.unite||w.unit_no)};}).filter(function(w){return w.en&&w.tr&&w.cl>=1&&w.cl<=8&&Number.isInteger(w.unit)&&w.unit>=1&&w.unit<=25&&w.en.length<=100&&w.tr.length<=100&&/^[a-zA-Z]/.test(w.en);});}
+function bank(){return (Array.isArray(window.masterKelimeHavuzu)?window.masterKelimeHavuzu:[]).map(function(w){return {en:clean(w.ingilizce||w.english||w.en),tr:clean(w.turkce||w.turkish||w.tr),cl:Number(w.sinif||w.class_no),unit:Number(w.unite||w.unit_no)};}).filter(function(w){return w.en&&w.tr&&w.cl>=1&&w.cl<=9&&Number.isInteger(w.unit)&&w.unit>=1&&w.unit<=25&&w.en.length<=100&&w.tr.length<=100&&/^[a-zA-Z]/.test(w.en);});}
 function scope(items,cl,units){var set=new Set(units.map(Number));var seen=new Set();return items.filter(function(w){if(w.cl!==Number(cl)||!set.has(w.unit))return false;var k=w.en.toLocaleLowerCase('en')+'|'+w.tr.toLocaleLowerCase('tr');if(seen.has(k))return false;seen.add(k);return true;});}
 function questionPool(items){
  var words=items.filter(function(w){return w.en.split(' ').length<=9;});
