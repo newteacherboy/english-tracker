@@ -33,8 +33,9 @@ html body:has(#kelimeGolu, #halatCekmeOverlay, .dm-sr-overlay, #wordWheel, #papi
 }
 
 /* ===== 2. ÇİFT / ÜÇLÜ ÜST PANELLERİ TEMİZLE (KURULUM EKRANI AÇIKKEN) ===== */
-/* Üstte zaten Diji Medu çerçeve çubuğu var; oyunların kendi fazladan üst barları ve
-   game-launch.js'nin fazladan "Okul Yolum · sınıf ve ünite" başlığı kurulumda gizlenir. */
+/* Kurulum kartının kendi üst barı ve sağ üstte X Kapat butonu vardır; yeşil Diji Medu üst şeridi
+   ve eski oyun başlıkları kurulum sırasında gizlenir (oyun başlayınca otomatik geri gelir). */
+html body:not(#dmA) :is(#kelimeGolu:has(.kg-setup), #wordWheel:has(.ww-setup-card), #papiCards:has(.pc-setup-card), .dm-sr-overlay:has(.dm-sr-setup), #halatCekmeOverlay:has(.dm-hc-setup-card)) > .dm-game-frame,
 html body:not(#dmA) #kelimeGolu:has(.kg-setup) .kg-header,
 html body:not(#dmA) #halatCekmeOverlay:has(.dm-hc-setup-card) .dm-hc-topbar,
 html body:not(#dmA) #wordWheel:has(.ww-setup-card) .ww-shell > header,
@@ -181,9 +182,12 @@ html body:not(#dmA) #papiCards .pc-setup-card,
   -webkit-text-fill-color: var(--dm-cs-muted) !important;
 }
 
-/* Kapat Butonu */
+/* Kapat Butonu (her oyunda kartın sağ üst köşesinde) */
 .dm-cs-close,
 #setup-overlay .modal-close-btn {
+  position: static !important;
+  top: auto !important;
+  right: auto !important;
   border: 1.5px solid #cde6e0 !important;
   background: #ffffff !important;
   color: #1f4c52 !important;

@@ -362,6 +362,7 @@
                 <p class="dm-cs-sub">Doğru cevap ver, halatı takımına çek! İki takım arkadaşı aynı anda bilirse süper kombo!</p>
               </div>
             </div>
+            <button type="button" class="dm-cs-close" data-hc-setup-close aria-label="Sınıf oyunlarına dön">✕ Kapat</button>
           </div>
 
           <div class="dm-hc-setup-body">
@@ -422,7 +423,7 @@
 
             <div class="dm-cs-footer">
               <p class="dm-hc-status dm-cs-status" data-hc-status role="status"></p>
-              <button type="button" class="dm-hc-start-btn" data-hc-start>🪢 Stadyuma Çık</button>
+              <button type="button" class="dm-hc-start-btn" data-hc-start>▶ Maçı Başlat</button>
             </div>
           </div>
         </div>
@@ -468,6 +469,8 @@
       syncUnits();
     };
     stage.querySelector('[data-hc-start]').onclick = startMatch;
+    const setupClose = stage.querySelector('[data-hc-setup-close]');
+    if (setupClose) setupClose.onclick = close;
 
     populateUnits();
   }
