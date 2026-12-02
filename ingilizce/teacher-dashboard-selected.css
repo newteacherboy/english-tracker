@@ -309,7 +309,7 @@ html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDoc
     gap:5px 12px!important;
   }
   #tpTeacherHome .dm-approved-home .dm-midnight-brand {grid-column:1/-1}
-  #tpTeacherHome .dm-approved-home :is(.dm-midnight-hero,.dm-midnight-home-links,.dm-midnight-tools,.dm-midnight-section:has(.dm-midnight-shortcuts)) {grid-column:1}
+  #tpTeacherHome .dm-approved-home :is(.dm-midnight-hero,.dm-midnight-smartboard-row,.dm-midnight-home-links,.dm-midnight-tools,.dm-midnight-section:has(.dm-midnight-shortcuts)) {grid-column:1}
   #tpTeacherHome .dm-approved-home .dm-midnight-section:has(.dm-midnight-actions) {grid-area:2 / 2 / 6 / 3}
   #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-section h2 {font-size:15px!important}
   #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-hero h1 {font-size:20px!important}
