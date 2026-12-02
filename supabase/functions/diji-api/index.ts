@@ -2379,7 +2379,7 @@ async function handle(req: Request, proxy: any = null) {
     }
     const sinifKontrol = classCodeCheck(kodBul.sinif, selectedClass);
     if (!sinifKontrol.ok) return json({ status: "error", message: sinifKontrol.mesaj });
-    if (body.kvkkOnay!==true || !body.kvkkOnayTarihi || (!learnerProfile.version&&learnerProfile.purpose!=="independent"&&(!Number.isInteger(Number(body.sinif)) || Number(body.sinif)<1 || Number(body.sinif)>8 || !String(body.sube||"").trim()))) return json({status:"error",message:"Sınıf, şube ve veli bilgilendirme beyanı gerekli."},400);
+    if (body.kvkkOnay!==true || !body.kvkkOnayTarihi || (!learnerProfile.version&&learnerProfile.purpose!=="independent"&&(!Number.isInteger(Number(body.sinif)) || Number(body.sinif)<1 || Number(body.sinif)>9 || !String(body.sube||"").trim()))) return json({status:"error",message:"Sınıf, şube ve veli bilgilendirme beyanı gerekli."},400);
     const payload = {
       username, full_name: adSoyad || null, school: teacherApplication ? [city,district,school].join(" · ") : school || null, password_hash: await hashPassword(password), phone: tel || null,
       class_no: selectedClass, branch: sinifKontrol.branch || temizMetin(body.sube, 10) || null,
