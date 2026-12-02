@@ -3,6 +3,7 @@
  'use strict';
  const games={'word-goal':{title:'Kelime Golü',image:'games-assets/kelime-golu-stadium-v1.webp',hint:'Doğru anlamın olduğu köşeye dokun!'}};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const goalFrameUrl='word-goal-3d/index.html?v=20261202-personal-3d';
  const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');
  const token=()=>window.dmTeacherPortalMode?sessionStorage.getItem('ing_ogr_token')||'':localStorage.getItem('ing_token')||'';
  let root=null,state=null,epoch=0,ticker=null,transition=null,origin=null;
@@ -15,7 +16,7 @@
   close();const owner=token(),account=who(),origin=document.activeElement,root=document.createElement('section'),frame=document.createElement('iframe');
   root.id='dmWordGoal3D';root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Kelime Golü 3D');
   root.style.cssText='position:fixed;inset:0;z-index:2147483000;background:#102b36;display:flex;flex-direction:column;overflow:hidden';
-  frame.title='Kelime Golü 3D';frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0';frame.src='word-goal-3d/index.html?v=20261201-gorselli-armalar-board';root.append(frame);document.body.append(root);
+  frame.title='Kelime Golü 3D';frame.allow='autoplay';frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0';frame.src=goalFrameUrl;root.append(frame);document.body.append(root);
   const g=goal3d={root,frame,owner,account,origin,overflow:document.body.style.overflow,busy:false};document.body.style.overflow='hidden';
   const same=()=>goal3d===g&&token()===owner&&who()===account&&!window.dmTeacherPortalMode;
   const send=(type,extra={})=>{if(same())frame.contentWindow?.postMessage({channel:'dm-word-goal-3d',type,...extra},location.origin)};
@@ -90,7 +91,7 @@
   root=document.createElement('section');root.id='premiumSkillGame';root.className='psg-overlay game-modal-overlay psg-'+key;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-labelledby','psgTitle');
   root.innerHTML='<div class="psg-shell"><header class="psg-header"><button type="button" data-back aria-label="Geri dön">‹</button><h2 id="psgTitle">'+games[key].title+'</h2><button type="button" data-sound aria-label="Sesi kapat" aria-pressed="true">♫</button><button type="button" data-pause aria-label="Duraklat" hidden>Ⅱ</button><button type="button" data-close aria-label="Kapat">×</button></header><main class="psg-body"></main></div>';
   root.querySelector('[data-back]').onclick=()=>s.phase==='setup'||s.phase==='loading'?close():open(s.key,{team:s.team,teamId:s.selectedTeam?.id});root.querySelectorAll('[data-close]').forEach(b=>b.onclick=close);root.querySelector('[data-pause]').onclick=togglePause;
-  root.querySelector('[data-sound]').onclick=e=>{s.sound=!s.sound;e.currentTarget.textContent=s.sound?'♫':'♪';e.currentTarget.setAttribute('aria-pressed',String(s.sound));e.currentTarget.setAttribute('aria-label',s.sound?'Sesi kapat':'Sesi aç');root.dataset.musicPaused=String(!s.sound||s.phase!=='play'||s.paused);const music=root.querySelector('.dm-game-music');if(s.sound&&music?.getAttribute('aria-pressed')==='false')music.click();};
+  root.querySelector('[data-sound]').onclick=e=>{s.sound=!s.sound;sendScene(s,'sound',{enabled:s.sound});e.currentTarget.textContent=s.sound?'♫':'♪';e.currentTarget.setAttribute('aria-pressed',String(s.sound));e.currentTarget.setAttribute('aria-label',s.sound?'Sesi kapat':'Sesi aç');root.dataset.musicPaused=String(!s.sound||s.phase!=='play'||s.paused);const music=root.querySelector('.dm-game-music');if(s.sound&&music?.getAttribute('aria-pressed')==='false')music.click();};
   root.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const buttons=[...root.querySelectorAll('button:not(:disabled),summary')].filter(b=>b.getClientRects().length&&!b.closest('[inert]'));const i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length]?.focus();}};
   document.body.append(root);window.dmViewHistory?.track?.(root,{close});window.dmGameViewport?.sync?.();root.querySelector('[data-close]').focus();
   await loadStatus(s);
@@ -145,11 +146,50 @@
   }catch(e){if(alive(s)){if(e.code==='hak'){s.runId=null;localStorage.removeItem(savedKey(s));s.info.remaining=0;intro();root.querySelector('.psg-actions button')?.click();}else{status(e.message);window.DijiMeduPapiFeedback?.energyDenied(e);root.querySelectorAll('.psg-actions button').forEach(b=>b.disabled=false);}}}
   finally{if(alive(s)){s.busy=false;s.teamPicker?.lock(false);}}
  }
+ function sendScene(s,type,extra={}){
+  s.scene?.contentWindow?.postMessage({channel:'dm-word-goal-scene',type,...extra},location.origin);
+ }
+ window.addEventListener('message',e=>{
+  const s=state;
+  if(!s?.scene||!alive(s)||e.origin!==location.origin||e.source!==s.scene.contentWindow||e.data?.channel!=='dm-word-goal-scene')return;
+  if(e.data.type==='ready'){
+   s.sceneReady=true;
+   root.querySelector('.psg-feedback').textContent=games[s.key].hint;
+   showSceneQuestion(s);
+  }else if(e.data.type==='error'){
+   s.phase='scene-error';clearInterval(ticker);
+   panel('Stadyum açılamadı','Kayıtlı sorudan devam edebilirsin.',[['Tekrar dene',()=>open(s.key,{team:s.team,teamId:s.selectedTeam?.id})],['Oyunlara dön',close]]);
+  }else if(e.data.type==='pick'&&Number.isInteger(e.data.pick)&&e.data.pick>=0&&e.data.pick<s.rounds[s.picks.length]?.options.length){
+   answer(e.data.pick);
+  }
+ });
+ function showSceneQuestion(s){
+  const q=s.rounds[s.picks.length];
+  if(!s.sceneReady||s.locked||!q)return;
+  s.last=Date.now();
+  sendScene(s,'question',{en:q.en,options:q.options,teamId:s.selectedTeam?.id,sound:s.sound});
+  sendScene(s,'pause',{paused:s.paused});
+ }
  const block=(i,falling=false)=>'<i class="psg-block'+(falling?' psg-falling':'')+'" style="--i:'+i+';--hue:'+(i*57%360)+'deg"></i>';
  function renderQuestion(){
   const s=state;if(s.picks.length===s.rounds.length){finish();return;}
   const index=s.picks.length,q=s.rounds[index],tower=s.key==='tower';s.locked=false;s.remaining=Math.max(10000,20000-Math.floor((s.info.playedLevel-1)/20)*1000);s.duration=s.remaining;s.last=Date.now();
   const correct=s.picks.filter((n,i)=>n===s.rounds[i].answer).length;
+  if(s.team&&!window.dmTeacherPortalMode){
+   const body=root.querySelector('.psg-body');
+   if(!s.scene?.isConnected){
+    body.innerHTML='<div class="psg-hud"><span>Seviye <b data-level></b></span><span>Gol <b data-goals></b></span><span>Soru <b data-round></b></span><span data-time></span></div><div class="psg-time"><i></i></div><iframe class="psg-3d-scene" title="Kelime Golü 3D" allow="autoplay"></iframe><div class="psg-feedback" role="status"></div><div class="psg-pause" hidden><h3>Oyun duraklatıldı</h3><button type="button" data-resume>Devam et</button></div>';
+    body.querySelector('[data-resume]').onclick=togglePause;
+    s.scene=body.querySelector('iframe');
+    s.scene.src=goalFrameUrl+'&sahne=1';
+    s.sceneReady=false;
+   }
+   body.querySelector('[data-level]').textContent=s.info.playedLevel;
+   body.querySelector('[data-goals]').textContent=correct;
+   body.querySelector('[data-round]').textContent=(index+1)+'/'+s.rounds.length;
+   body.querySelector('.psg-feedback').textContent=s.sceneReady?games[s.key].hint:'Stadyum hazırlanıyor…';
+   showSceneQuestion(s);tick();return;
+  }
   root.querySelector('.psg-body').innerHTML='<div class="psg-hud"><span>Seviye <b>'+s.info.playedLevel+'</b></span><span>'+(tower?'Kat':'Gol')+' <b>'+correct+'</b></span><span>Soru <b>'+(index+1)+'/'+s.rounds.length+'</b></span><span data-time></span></div><div class="psg-time"><i></i></div>'+
   (tower?'<div class="psg-tower-scene"><img class="psg-papi" src="papi-welcome-v2.png" alt="Papi"><div class="psg-platform"></div><div class="psg-stack">'+Array.from({length:Math.min(correct,6)},(_,i)=>block(i)).join('')+block(Math.min(correct,6),true)+'</div></div><div class="psg-question"><button type="button" data-speak aria-label="Kelimeyi dinle">♫</button><h3>“'+esc(q.en)+'” ne demek?</h3></div><div class="psg-answers">'+q.options.map((v,n)=>'<button type="button" data-answer="'+n+'">'+esc(v)+'</button>').join('')+'</div>':
   '<div class="psg-pitch"><div class="psg-stands"></div><div class="psg-net"></div><div class="psg-keeper">'+''+'</div>'+q.options.map((v,n)=>'<button type="button" class="psg-target psg-target-'+n+'" data-answer="'+n+'">'+esc(v)+'</button>').join('')+'<div class="psg-ball">'+''+'<b lang="en">'+esc(q.en)+'</b></div></div>')+
@@ -162,24 +202,25 @@
  }
  function tick(){
   const s=state;if(!s)return;if(!alive(s))return close();const now=Date.now(),delta=now-s.last;s.last=now;
-  if(s.phase!=='play'||s.paused||s.locked)return;s.remaining=Math.max(0,s.remaining-delta);
+  if(s.phase!=='play'||s.paused||s.locked)return;if(!s.scene||s.sceneReady)s.remaining=Math.max(0,s.remaining-delta);
   root.querySelector('[data-time]').textContent=Math.ceil(s.remaining/1000)+' sn';root.querySelector('.psg-time i').style.width=(s.remaining/s.duration*100)+'%';if(!s.remaining)answer(-1);
  }
- function togglePause(){const s=state;if(s?.phase!=='play'||s.locked)return;s.paused=!s.paused;s.last=Date.now();root.querySelector('.psg-pause').hidden=!s.paused;root.dataset.musicPaused=String(s.paused||!s.sound);root.querySelector('[data-pause]').setAttribute('aria-label',s.paused?'Devam et':'Duraklat');}
+ function togglePause(){const s=state;if(s?.phase!=='play'||s.locked)return;s.paused=!s.paused;s.last=Date.now();sendScene(s,'pause',{paused:s.paused});root.querySelector('.psg-pause').hidden=!s.paused;root.dataset.musicPaused=String(s.paused||!s.sound);root.querySelector('[data-pause]').setAttribute('aria-label',s.paused?'Devam et':'Duraklat');}
  function answer(n){
   const s=state;if(s?.phase!=='play'||s.locked||s.paused)return;s.locked=true;
   const q=s.rounds[s.picks.length],good=n===q.answer;s.picks.push(n);save();
   root.querySelectorAll('[data-answer]').forEach(b=>{b.disabled=true;b.classList.toggle('psg-correct',Number(b.dataset.answer)===q.answer);b.classList.toggle('psg-wrong',Number(b.dataset.answer)===n&&!good);});
   if(s.sound)window.genelSesEfektiCal?.(good?'dogru':'yanlis');
   const feedback=root.querySelector('.psg-feedback');feedback.textContent=good?(s.key==='tower'?'Harika! Blok yerleşti.':'GOOOL!'):(n<0?'Süre doldu. ':s.key==='tower'?'Tekrar deneyebilirsin. ':'Kurtarış! ')+q.en+' = '+q.options[q.answer];
-  if(s.key==='tower')root.querySelector('.psg-tower-scene').classList.add(good?'psg-drop':'psg-wobble');
+  if(s.scene)sendScene(s,'shot',{pick:n,correct:good});
+  else if(s.key==='tower')root.querySelector('.psg-tower-scene').classList.add(good?'psg-drop':'psg-wobble');
   else if(n>=0){
    const ball=root.querySelector('.psg-ball'),target=root.querySelector('[data-answer="'+n+'"]'),keeper=root.querySelector('.psg-keeper');
    const a=ball.getBoundingClientRect(),b=target.getBoundingClientRect(),k=keeper.getBoundingClientRect();
    ball.style.setProperty('--dx',(b.left+b.width/2-a.left-a.width/2)+'px');ball.style.setProperty('--dy',(b.top+b.height/2-a.top-a.height/2)+'px');ball.classList.add('psg-shot');
    if(!good){const facing=n%2===0?-1:1,diveWidth=root.querySelector('.psg-pitch').clientWidth*.46;keeper.style.setProperty('--dx',(b.left+b.width/2-k.left-k.width/2-facing*diveWidth*.35)+'px');keeper.style.setProperty('--dy',(b.top+b.height/2-k.top-k.height/2+diveWidth*.25)+'px');keeper.style.setProperty('--facing',String(facing));keeper.classList.add('psg-save');}
   }
-  transition=setTimeout(()=>{if(alive(s))renderQuestion();},good?1000:1700);
+  transition=setTimeout(()=>{if(alive(s))renderQuestion();},s.scene&&n>=0?2700:good?1000:1700);
  }
  async function finish(){
   const s=state;if(s.phase==='saving')return;s.phase='saving';clearInterval(ticker);panel('Sonuç kaydediliyor…','',[]);

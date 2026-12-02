@@ -88,3 +88,5 @@ html body #premiumSkillGame .psg-intro .psg-actions{margin-top:8px}
 @media(prefers-reduced-motion:reduce){.psg-intro-papi{animation:none}}
 html body #premiumSkillGame.psg-overlay{background:#087e7a!important}
 html body #premiumSkillGame .psg-header>.dm-game-music{display:none!important}
+
+.psg-3d-scene{display:block;width:100%;min-height:240px;flex:1;border:0;border-radius:14px;background:#102b36}

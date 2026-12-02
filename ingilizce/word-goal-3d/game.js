@@ -1,6 +1,8 @@
 import * as T from './vendor/three.module.min.js';
 const $=id=>document.getElementById(id),clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),lerp=T.MathUtils.lerp,ease=x=>1-Math.pow(1-clamp(x),3),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const teams=window.dmWordGoalTeams;
+const embeddedScene=parent!==window&&new URLSearchParams(location.search).get('sahne')==='1';
+if(embeddedScene)document.body.classList.add('embedded-scene');
 const teamStorage='dm-word-goal-3d-kit';
 let selectedTeam=null, manuallySelected=false;
 let crowdBodies=[],clothMaterial;
@@ -48,7 +50,10 @@ const endpoint='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/word-goal-
 async function request(op,extra={}){if(!token||localStorage.getItem('ing_token')!==token)throw Error('Hesabına yeniden giriş yap.');const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({t:token,op,...extra}),signal:controller.signal});const d=await r.json();if(!r.ok||d.ok===false)throw Error(d.message||'Oyun hakkı doğrulanamadı.');return d}finally{clearTimeout(timer)}}
 function apply(d){serverSession=d;runXp=Math.max(0,Number(d.runXp)||0);if(d.yo)tellParent('reward-state',{yo:d.yo});remaining=Number(d.remaining)||0;limit=Number(d.limit)||2;premium=d.premium===true;goals=Number(d.goals)||0;progressGoals=Number(d.totalGoals)||0;best=Number(d.best)||0;session=d.runId?{runId:d.runId,question:d.question}:null;if(session&&!selectedTeam)restoreTeam(session.runId);update()}
 function update(){level=1+Math.floor(progressGoals/5);$('level').textContent=String(level).padStart(2,'0');$('goals').textContent=goals;$('rights').textContent=premium?'∞':remaining+'/'+limit;$('modal-rights').textContent=premium?'∞':remaining+' / '+limit;$('best').textContent=best;$('level-progress').style.width=(progressGoals%5*20)+'%'}
-function normalizeQuestion(q){return {...q,positions:randomTargets()}}
+function normalizeQuestion(q){
+ const positions=q.options.length===4?[[-2.65,2.62],[2.65,2.62],[-2.65,.96],[2.65,.96]]:randomTargets();
+ return {...q,positions};
+}
 function tellParent(type,extra={}){if(parent!==window)parent.postMessage({channel:'dm-word-goal-3d',type,...extra},location.origin)}
 function offerVisibility(){const exhausted=!!serverSession&&!premium&&!session&&remaining<=0;const offers=$('offers');offers.hidden=!exhausted;$('ad-play').hidden=false;$('ad-play').disabled=adBusy||!adAvailable;$('ad-status').textContent=adMessage||(!adAvailable?'Bu cihazda ödüllü reklam kullanılamıyor.':'')}
 async function reloadStatus(){if(statusBusy||requestBusy||running)return;statusBusy=true;$('start').disabled=true;try{apply(await request('status'));menu(remaining<=0&&!session&&!premium?'limit':'menu')}catch(e){serverSession=null;$('rights').textContent='—';$('modal-rights').textContent='—';$('desc').textContent=e.message||'Bağlantı sorunu.';$('start').textContent='TEKRAR DENE';$('start').hidden=false;$('start').disabled=false;offerVisibility()}finally{statusBusy=false}}
@@ -67,8 +72,36 @@ function requestExit(){
 }
 window.dmGoalExitRequest=requestExit;
 $('exit-game').onclick=requestExit;$('back-games').onclick=requestExit;
+if(embeddedScene)window.addEventListener('message',e=>{
+ if(e.origin!==location.origin||e.source!==parent||e.data?.channel!=='dm-word-goal-scene'||!loaded)return;
+ const d=e.data;
+ switch(d.type){
+  case 'question': {
+   const team=teams.byId.get(d.teamId);
+   if(team&&team!==selectedTeam)setTeam(team);
+   sound=d.sound===true;
+   showQuestion(d);
+   break;
+  }
+  case 'pause':
+   if(mode==='ready'||mode==='paused'){
+    mode=d.paused?'paused':'ready';
+    targets.forEach(button=>{button.disabled=!!d.paused;});
+    if(d.paused)window.speechSynthesis?.cancel();
+   }
+   break;
+  case 'sound':
+   sound=d.enabled===true;
+   if(!sound){window.speechSynthesis?.cancel();stopCrowd();}
+   break;
+  case 'shot':
+   if(d.pick>=0&&targets[d.pick])startShot(d.pick,d.correct,question);
+   else {$('targets').hidden=true;mode='checking';}
+   break;
+ }
+});
 function showQuestion(q){
- q=normalizeQuestion(q);question=q;positions=q.positions;
+ q=normalizeQuestion(q);shot=null;question=q;positions=q.positions;
  $('word').textContent=q.en;
  $('hint').textContent='Kaledeki doğru anlamı seç';
  $('caption').textContent='5 gol = 1 seviye • Bir yanlışta tur biter';
@@ -79,7 +112,8 @@ function showQuestion(q){
   const button=document.createElement('button');
   button.className='target';
   button.type='button';
-  button.setAttribute('aria-label',(i===0?'A':'B')+'. '+value);
+  const optionLetter='ABCD'[i];
+  button.setAttribute('aria-label',optionLetter+'. '+value);
   button.dataset.word=value;
 
   const rim=document.createElement('i');
@@ -92,7 +126,7 @@ function showQuestion(q){
   rim.append(art);
   const letter=document.createElement('span');
   letter.className='crest-letter';
-  letter.textContent=i===0?'A':'B';
+  letter.textContent=optionLetter;
   letter.setAttribute('aria-hidden','true');
   const text=document.createElement('span');
   text.className='target-label';
@@ -102,7 +136,7 @@ function showQuestion(q){
   ballIcon.textContent='⚽';
   ballIcon.setAttribute('aria-hidden','true');
   button.append(rim,letter,text,ballIcon);
-  button.addEventListener('click',()=>shoot(i));
+  button.addEventListener('click',()=>choose(i));
 
   art.addEventListener('load',()=>{
    if(question!==q||!button.isConnected)return;
@@ -116,7 +150,7 @@ function showQuestion(q){
   return button;
  });
  board.replaceChildren(...targets);
- updateProjection();update();mode='ready';resetPose();speak();
+ updateProjection();update();mode='ready';resetPose();if(!embeddedScene)speak();
 }
 async function start(){
  if(!loaded||running||requestBusy||statusBusy)return;
@@ -153,11 +187,25 @@ function primeCrowd(){try{audio=audio||new (window.AudioContext||window.webkitAu
 function stopCrowd(){try{activeCrowd?.stop()}catch{}activeCrowd=null;for(const x of Object.values(crowdAudio)){x.pause();x.currentTime=0}}
 function cheer(good){crowdMood=good?1:-1;crowdUntil=performance.now()+2200;if(!sound)return;stopCrowd();for(const x of Object.values(crowdAudio))x.volume=.68;primeCrowd();const name=good?'goal':'save';Promise.resolve(crowdBuffers[name]).then(buffer=>{if(!sound)return;if(buffer&&audio?.state==='running'){const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=buffer;gain.gain.value=.58;src.connect(gain).connect(audio.destination);src.start();activeCrowd=src;crowdGain=gain}else crowdAudio[name].play().catch(()=>{})})}
 function speak(){if(!question||!sound||!window.speechSynthesis)return;try{if(crowdGain&&audio){crowdGain.gain.setTargetAtTime(.22,audio.currentTime,.10)}for(const x of Object.values(crowdAudio))x.volume=.35;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(question.en);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}}
-$('listen').onclick=speak;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'◖))':'×';if(!sound){if(window.speechSynthesis)speechSynthesis.cancel();stopCrowd()}};$('start').onclick=start;document.addEventListener('keydown',e=>{if(mode==='ready'&&['1','2'].includes(e.key))shoot(Number(e.key)-1)});
-async function shoot(i){if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);mode='shot';$('hint').textContent='Papi şut için koşuyor…';shot={time:performance.now(),i,correct,q:{...q,tr:result.answer},result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]}}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
+$('listen').onclick=speak;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'◖))':'×';if(!sound){if(window.speechSynthesis)speechSynthesis.cancel();stopCrowd()}};$('start').onclick=start;
+function tellSceneParent(type,extra={}){parent.postMessage({channel:'dm-word-goal-scene',type,...extra},location.origin);}
+function choose(i){
+ if(mode!=='ready'||!targets[i])return;
+ if(!embeddedScene){shoot(i);return;}
+ tellSceneParent('pick',{pick:i});
+}
+document.addEventListener('keydown',e=>{if(['1','2','3','4'].includes(e.key))choose(Number(e.key)-1)});
+function startShot(i,correct,q,result){
+ window.speechSynthesis?.cancel();
+ targets.forEach((button,index)=>{button.disabled=true;button.classList.toggle('chosen',index===i);});
+ if(sound)primeCrowd();
+ mode='shot';$('hint').textContent='Papi şut için koşuyor…';
+ shot={time:performance.now(),i,correct,q,result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]};
+}
+async function shoot(i){if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);startShot(i,correct,{...q,tr:result.answer},result)}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
 function feedback(text,good){$('feedback').textContent=text;$('feedback').className='show '+(good?'good':'bad')}
-function resolve(){const s=shot;if(!s||s.done)return;s.done=true;apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);cue('goal');$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
-function finishShot(){const s=shot;if(!s)return;shot=null;if(s.correct&&session){showQuestion(session.question)}else{menu('wrong',s.q);resetPose()}}
+function resolve(){const s=shot;if(!s||s.done)return;s.done=true;if(embeddedScene){feedback(s.correct?'GOOOOL!':'KURTARIŞ!',s.correct);cheer(s.correct);cue(s.correct?'goal':'save');return;}apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);cue('goal');$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
+function finishShot(){const s=shot;if(!s)return;shot=null;if(embeddedScene){mode='checking';resetPose();return;}if(s.correct&&session){showQuestion(session.question)}else{menu('wrong',s.q);resetPose()}}
 const mat=(color,roughness=.62,extra={})=>new T.MeshStandardMaterial({color,roughness,...extra});
 const sphere=new T.SphereGeometry(1,24,18),cube=new T.BoxGeometry(1,1,1);
 const mesh=(geo,material,parent,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
@@ -233,7 +281,7 @@ function fitTarget(button,size){
  label.style.fontSize=fitted.font+'px';label.style.lineHeight=fitted.lh+'px';label.replaceChildren(...fitted.lines.map(line=>{const span=document.createElement('span');span.className='target-line';span.textContent=line;return span}));
  button.querySelector('.crest-letter').style.fontSize=Math.max(7,size*.13)+'px';button.querySelector('.crest-ball').style.fontSize=Math.max(7,size*.17)+'px';
 }
-function updateProjection(){if(!camera||!renderer)return;const w=$('scene').clientWidth,h=$('scene').clientHeight;const project=(x,y)=>new T.Vector3(x,y,GZ+.25).project(camera);const toPx=v=>[(v.x+1)*w*.5,(1-v.y)*h*.5];const top=toPx(project(0,H))[1],bottom=toPx(project(0,0))[1],left=toPx(project(-W/2,0))[0],right=toPx(project(W/2,0))[0];const goalHeight=bottom-top,goalWidth=right-left;const size=Math.round(Math.max(30,Math.min(158,goalHeight*.81,goalWidth*.33,w*.34)));positions.forEach(([x,y],i)=>{const v=toPx(project(x,y)),b=targets[i];if(!b)return;const center=(left+right)/2,pad=size/2+3;const minX=i===0?left+pad:center+pad;const maxX=i===0?center-pad:right-pad;b.style.width=b.style.height=size+'px';b.style.left=clamp(v[0],minX,maxX)+'px';b.style.top=clamp(v[1],top+pad,bottom-pad)+'px';fitTarget(b,size)});}
+function updateProjection(){if(!camera||!renderer)return;const w=$('scene').clientWidth,h=$('scene').clientHeight;const project=(x,y)=>new T.Vector3(x,y,GZ+.25).project(camera);const toPx=v=>[(v.x+1)*w*.5,(1-v.y)*h*.5];const top=toPx(project(0,H))[1],bottom=toPx(project(0,0))[1],left=toPx(project(-W/2,0))[0],right=toPx(project(W/2,0))[0];const goalHeight=bottom-top,goalWidth=right-left;const size=Math.round(Math.max(30,Math.min(158,goalHeight*(targets.length===4?.43:.81),goalWidth*.33,w*.34)));positions.forEach(([x,y],i)=>{const v=toPx(project(x,y)),b=targets[i];if(!b)return;const center=(left+right)/2,pad=size/2+3;const minX=i%2===0?left+pad:center+pad;const maxX=i%2===0?center-pad:right-pad;b.style.width=b.style.height=size+'px';b.style.left=clamp(v[0],minX,maxX)+'px';b.style.top=clamp(v[1],top+pad,bottom-pad)+'px';fitTarget(b,size)});}
 function resize(){let w=$('scene').clientWidth,h=$('scene').clientHeight;camera.aspect=w/h;camera.fov=Math.max(32,2*Math.atan(8.85/(2*26.4*camera.aspect))*180/Math.PI);camera.position.set(0,3.15,17.6);camera.lookAt(0,2.25,-3.9);camera.updateProjectionMatrix();camera.updateMatrixWorld(true);if(browserMode){const ratio=window.dmPerf.gameDpr(w,h,1);if(renderer.getPixelRatio?.()!==ratio)renderer.setPixelRatio(ratio);}renderer.setSize(w,h,false);updateProjection()}
 const crowdDummy=new T.Object3D();let lastCrowd=0;function animateCrowd(ms){if(ms-lastCrowd<(IS_MOBILE?120:67))return;lastCrowd=ms;const t=ms/1000,mood=ms<crowdUntil?crowdMood:0,amp=mood===1?.24:mood===-1?.045:.085;for(const {mesh,rows,scale,offset} of crowdMeshes){rows.forEach(([x,y,z],i)=>{const phase=t*(mood===1?8:3.3)+i*.81;crowdDummy.position.set(x+Math.sin(phase)*.035,y+offset+Math.abs(Math.sin(phase))*amp,z);crowdDummy.scale.set(...scale);crowdDummy.rotation.set(0,0,Math.sin(phase)*.10);crowdDummy.updateMatrix();mesh.setMatrixAt(i,crowdDummy.matrix)});mesh.instanceMatrix.needsUpdate=true}for(const {group,cloth,phase} of flags){group.rotation.z=Math.sin(t*2.8+phase)*(mood===1?.35:.15);if(!IS_LOW_END){const a=cloth.geometry.attributes.position;for(let i=0;i<a.count;i++){let x=a.getX(i)+.675;a.setZ(i,Math.sin(x*6-t*5+phase)*.22*x/.675)}a.needsUpdate=true;if(!IS_MOBILE)cloth.geometry.computeVertexNormals()}}}
 function animation(ms){requestAnimationFrame(animation);if(!loaded||document.hidden)return;const t=ms*.001;if(!browserMode)animateCrowd(ms);if(!shot){keeper.root.position.x=Math.sin(t*1.9)*.74;keeper.body.position.y=.025*Math.sin(t*6);keeper.arms[0].rotation.z=-.14+.12*Math.sin(t*3);keeper.arms[1].rotation.z=.14-.12*Math.sin(t*3);if(mode==='ready'||mode==='menu')papi.body.position.y=.025*Math.sin(t*4)}else{const s=shot,elapsed=(ms-s.time)/1000;
@@ -299,6 +347,6 @@ async function makeFallback(){
 async function init(){try{
  scene=new T.Scene();scene.background=new T.Color('#a4cbd2');scene.fog=new T.Fog('#a6c9ca',42,95);camera=new T.PerspectiveCamera(48,1,.1,130);let hasGL=false;try{const probe=document.createElement('canvas');const gl=probe.getContext('webgl2');hasGL=!!gl;gl?.getExtension('WEBGL_lose_context')?.loseContext()}catch{}if(hasGL){try{renderer=new T.WebGLRenderer({antialias:!lightRenderer,alpha:false,powerPreference:'high-performance'})}catch{renderer=await makeFallback()}}else renderer=await makeFallback();if(!browserMode)renderer.setPixelRatio(Math.min(devicePixelRatio||1,IS_LOW_END?1:IS_MOBILE?1.25:1.75));renderer.shadowMap.enabled=!lightRenderer;renderer.shadowMap.type=IS_MOBILE?T.BasicShadowMap:T.PCFSoftShadowMap;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;$('scene').append(renderer.domElement);
  scene.add(new T.HemisphereLight('#e2f8ff','#4d7652',2.0));const sun=new T.DirectionalLight('#fff0d0',3.0);sun.position.set(-12,21,8);sun.castShadow=!lightRenderer;const shRes=IS_MOBILE?512:1024;sun.shadow.mapSize.set(shRes,shRes);sun.shadow.camera.left=-18;sun.shadow.camera.right=18;sun.shadow.camera.top=17;sun.shadow.camera.bottom=-17;sun.shadow.normalBias=.025;scene.add(sun);const fill=new T.DirectionalLight('#c2e3ff',1.2);fill.position.set(10,8,-17);scene.add(fill);
- if(renderer.isWebGLRenderer){makeGround();stadium()}makeGoal();ball=makeBall();papi=await makePapi();keeper=makeKeeper();loaded=true;resetPose();resize();window.addEventListener('resize',resize);$('loading').hidden=true;requestAnimationFrame(animation);tellParent('ready');await reloadStatus();
- }catch(e){console.error(e);$('loading').textContent='Stadyum açılamadı. Çıkış düğmesiyle oyunlara dönüp tekrar deneyebilirsin.'}}
+ if(renderer.isWebGLRenderer){makeGround();stadium()}makeGoal();ball=makeBall();papi=await makePapi();keeper=makeKeeper();loaded=true;resetPose();resize();window.addEventListener('resize',resize);$('loading').hidden=true;requestAnimationFrame(animation);if(embeddedScene)tellSceneParent('ready');else{tellParent('ready');await reloadStatus();}
+ }catch(e){if(embeddedScene)tellSceneParent('error');console.error(e);$('loading').textContent='Stadyum açılamadı. Çıkış düğmesiyle oyunlara dönüp tekrar deneyebilirsin.'}}
 init();

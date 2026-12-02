@@ -47,3 +47,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 #team-picker { margin: 10px 0; color: #204d3b; }
 
 @media (pointer: coarse) { *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+
+.embedded-scene #game{max-width:none}
+.embedded-scene :is(.hud,.scoreboard,.bottom,#overlay,.question-top span,.question .progress){display:none}
+.embedded-scene .question{top:8px;width:auto;min-width:min(40%,160px);padding:5px 9px}
+.embedded-scene .question strong{font-size:clamp(17px,6vw,26px)}
+.embedded-scene .question-top{position:absolute;left:100%;top:0;margin-left:6px}

@@ -7,11 +7,24 @@ function fixture(handler){
  w.setInterval=()=>0;w.dmKelimeGoluArt={ballMarkup:()=>'<svg/>',keeperMarkup:()=>'<svg/>'};w.fetch=async(url,options)=>{const b=JSON.parse(options.body);calls.push(b);return {ok:true,json:async()=>handler(b)}};w.eval(fs.readFileSync('ingilizce/word-goal-teams.js','utf8'));w.dmTeam={premiumTicket:async()=>null};w.eval(source);
  return {w,d,calls,close:()=>{w.dmPremiumSkillGames.close();dom.window.close()}};
 }
+function connectScene(f){
+ const frame=f.d.querySelector('.psg-3d-scene');
+ assert(frame);
+ assert.match(frame.getAttribute('src'),/word-goal-3d\/index\.html.*sahne=1/);
+ assert.equal(f.d.querySelector('.psg-pitch'),null);
+ const messages=[];
+ frame.contentWindow.postMessage=data=>messages.push(data);
+ const emit=(type,extra={})=>f.w.dispatchEvent(new f.w.MessageEvent('message',{
+  origin:f.w.location.origin,source:frame.contentWindow,data:{channel:'dm-word-goal-scene',type,...extra}
+ }));
+ emit('ready');
+ return {messages,emit};
+}
 const rounds=Array.from({length:4},(_,i)=>({en:'word'+i,options:['a','b','c','d'],answer:i}));
 test('zero quota can resume a server-owned run, without grade/unit selectors',async()=>{
  const id='00000000-0000-4000-8000-000000000001';const f=fixture(b=>b.op==='status'?{ok:true,remaining:0,level:1,activeRunId:id}:{ok:true,runId:id,playedLevel:1,rounds,energy:20,energyMax:25});
  await f.w.dmPremiumSkillGames.open('word-goal',{team:true});f.d.querySelector('[data-team=besiktas]').click();assert.match(f.d.body.textContent,/Kaldığın oyuna devam et/);assert.equal(f.d.querySelectorAll('select').length,0);
- f.d.querySelector('.psg-actions button').click();await turn();assert.equal(f.calls[1].runId,id);assert.equal(f.d.querySelectorAll('[data-answer]').length,4);f.close();
+ f.d.querySelector('.psg-actions button').click();await turn();assert.equal(f.calls[1].runId,id);assert.deepEqual(Array.from(connectScene(f).messages.find(d=>d.type==='question').options),rounds[0].options);f.close();
 });
 test('wrong goal shot moves keeper toward selected corner and pause blocks answers',async()=>{
  const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:1}:{ok:true,runId:b.runId,playedLevel:1,rounds,energy:20,energyMax:25});
@@ -19,9 +32,12 @@ test('wrong goal shot moves keeper toward selected corner and pause blocks answe
  f.d.querySelector('.psg-actions button').click();assert.match(f.d.querySelector('[data-status]').textContent,/takımını seç/);
  f.d.querySelector('[data-team="goztepe"]').click();
  f.d.querySelector('.psg-actions button').click();await turn();
- assert.equal(f.d.querySelector('.wg-team-papi').alt,'Papi · Göztepe');
- f.d.querySelector('[data-pause]').click();f.d.querySelector('[data-answer="1"]').click();assert(!f.d.querySelector('.psg-save'));
- f.d.querySelector('[data-resume]').click();f.d.querySelector('[data-answer="1"]').click();assert(f.d.querySelector('.psg-save'));assert(f.d.querySelector('.psg-shot'));
+ const scene=connectScene(f);
+ assert.equal(scene.messages.find(d=>d.type==='question').teamId,'goztepe');
+ f.d.querySelector('[data-pause]').click();scene.emit('pick',{pick:1});assert(!scene.messages.some(d=>d.type==='shot'));
+ f.d.querySelector('[data-resume]').click();scene.emit('pick',{pick:1});
+ const shot=scene.messages.find(d=>d.type==='shot');
+ assert.equal(shot.pick,1);assert.equal(shot.correct,false);
  const entry=JSON.parse(f.w.localStorage.getItem('dm-premium-skill:word-goal:Ada'));assert.deepEqual(entry.picks,[1]);assert.equal(entry.teamId,'goztepe');
  f.w.dmPremiumSkillGames.close();
  f.w.localStorage.removeItem('dm-premium-skill:word-goal:Ada');
