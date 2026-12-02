@@ -182,12 +182,18 @@ html body:not(#dmA) #papiCards .pc-setup-card,
   -webkit-text-fill-color: var(--dm-cs-muted) !important;
 }
 
-/* Kapat Butonu (her oyunda kartın sağ üst köşesinde) */
-.dm-cs-close,
+/* Kapat Butonu (her oyunda kartın sağ üst köşesinde, asla gizlenmez) */
+html body:not(#dmA) .dm-cs-close,
 #setup-overlay .modal-close-btn {
   position: static !important;
   top: auto !important;
   right: auto !important;
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  visibility: visible !important;
+  pointer-events: auto !important;
+  opacity: 1 !important;
   border: 1.5px solid #cde6e0 !important;
   background: #ffffff !important;
   color: #1f4c52 !important;
@@ -199,6 +205,119 @@ html body:not(#dmA) #papiCards .pc-setup-card,
   font-weight: 800 !important;
   cursor: pointer;
   flex-shrink: 0;
+}
+
+/* Cümle Yarışı: eski mavi başlık bandını ve sabit yükseklik kuralını temizle */
+html body:not(#dmA) .dm-sr-overlay .dm-sr-setup {
+  height: auto !important;
+  max-height: 94dvh !important;
+  width: min(920px, 94vw) !important;
+  max-width: min(920px, 94vw) !important;
+}
+html body:not(#dmA) .dm-sr-overlay .dm-sr-header.dm-cs-head {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-bottom: 1.5px solid var(--dm-cs-border-line) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 0 0 10px 0 !important;
+  margin: 0 0 10px 0 !important;
+  min-height: 0 !important;
+}
+html body:not(#dmA) .dm-sr-overlay .dm-sr-setup-body {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+html body:not(#dmA) .dm-sr-overlay .dm-sr-setup-body .dm-sr-setting {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  grid-template-columns: none !important;
+}
+
+/* Tek ekrana sığma: game-viewport.js tarafından üretilen sınıf ve ünite kutularını kompaktlaştır */
+html body:not(#dmA) .dm-cs-card .dm-picker-grid[data-kind="grade"] {
+  display: grid !important;
+  grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+}
+html body:not(#dmA) .dm-sr-overlay .dm-cs-card .dm-picker-grid[data-kind="grade"] {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+html body:not(#dmA) .dm-cs-card .dm-picker-grid[data-kind="grade"] button {
+  min-height: 34px !important;
+  padding: 4px 2px !important;
+  font-size: 13.5px !important;
+  border-radius: 10px !important;
+}
+html body:not(#dmA) .dm-cs-card :is(.kg-units, .dm-sr-units) {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 6px !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+html body:not(#dmA) .dm-cs-card :is(.kg-units, .dm-sr-units) > [data-unit-number] {
+  min-height: 38px !important;
+  padding: 5px 8px !important;
+  gap: 7px !important;
+  border-radius: 11px !important;
+  grid-template-columns: 24px minmax(0, 1fr) !important;
+}
+html body:not(#dmA) .dm-cs-card :is(.kg-units, .dm-sr-units) > [data-unit-number]::before {
+  width: 24px !important;
+  height: 24px !important;
+  font-size: 12.5px !important;
+  border-radius: 7px !important;
+}
+html body:not(#dmA) .dm-cs-card :is(.kg-units, .dm-sr-units) > [data-unit-number]::after {
+  font-size: 11.5px !important;
+  line-height: 1.2 !important;
+}
+html body:not(#dmA) #kelimeGolu .kg-setup {
+  width: min(920px, 94vw) !important;
+  max-width: min(920px, 94vw) !important;
+  max-height: 94dvh !important;
+  padding: 14px 20px !important;
+}
+html body:not(#dmA) #kelimeGolu .dm-cs-head,
+html body:not(#dmA) .dm-sr-overlay .dm-cs-head {
+  padding-bottom: 8px !important;
+  margin-bottom: 8px !important;
+}
+html body:not(#dmA) #kelimeGolu .dm-cs-teams,
+html body:not(#dmA) #kelimeGolu .dm-cs-grid,
+html body:not(#dmA) #kelimeGolu .dm-cs-units-box,
+html body:not(#dmA) .dm-sr-overlay .dm-cs-grid,
+html body:not(#dmA) .dm-sr-overlay .dm-cs-units-box {
+  margin-bottom: 8px !important;
+}
+html body:not(#dmA) #kelimeGolu .dm-cs-footer,
+html body:not(#dmA) .dm-sr-overlay .dm-sr-setup-footer {
+  padding-top: 8px !important;
+  margin-top: 6px !important;
+}
+html body:not(#dmA) #kelimeGolu .kg-primary,
+html body:not(#dmA) .dm-sr-overlay .dm-sr-primary {
+  width: 100%;
+  min-height: 44px !important;
+  padding: 10px 20px !important;
+}
+@media (max-width: 720px) {
+  html body:not(#dmA) .dm-cs-card :is(.kg-units, .dm-sr-units) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  html body:not(#dmA) .dm-cs-card .dm-picker-grid[data-kind="grade"] {
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  }
 }
 .dm-cs-close:hover,
 #setup-overlay .modal-close-btn:hover { background: #eef8f6 !important; }
