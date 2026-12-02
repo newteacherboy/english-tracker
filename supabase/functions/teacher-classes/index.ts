@@ -18,7 +18,10 @@ async function teacher(req: Request): Promise<{ id: string } | { restricted: tru
   const token = req.headers.get('x-diji-token') || '';
   if (token.length < 16 || token.length > 1024) return null;
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const { data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at,session_scope').eq('token_hash', hash).maybeSingle();
+  let { data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at,session_scope').eq('token_hash', hash).maybeSingle();
+  if (error && ['42703', 'PGRST204'].includes(error.code)) {
+    ({ data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at').eq('token_hash', hash).maybeSingle() as any);
+  }
   if (error) throw Error('session_unavailable');
   if (!s || s.role !== 'teacher' || !s.teacher_id || !(Date.parse(s.expires_at) > Date.now())) return null;
   if (s.session_scope === 'smartboard') return { restricted: true };

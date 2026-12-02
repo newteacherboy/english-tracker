@@ -271,12 +271,16 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
   const th = await sha256(token);
   /* [Kota 27 Eki 2026] Oturum, öğrenci ve öğretmen satırı tek sorguda gelir (eskiden her istekte 2-3 ayrı sorgu).
      Gömülü okuma başarısız olursa eski tek tablo sorgusuna dönülür; kontroller aynen sürer. */
-  const OTURUM_ALAN = "id,role,student_id,teacher_id,expires_at,last_seen_at,teacher_portal_access_id,teacher_portal_version,session_scope,smartboard_pairing_id";
+  const OTURUM_ALAN_BASE = "id,role,student_id,teacher_id,expires_at,last_seen_at,teacher_portal_access_id,teacher_portal_version";
+  const OTURUM_ALAN = OTURUM_ALAN_BASE + ",session_scope,smartboard_pairing_id";
   let session = await supabase.from("portal_sessions")
     .select(OTURUM_ALAN + ",ogr:students!portal_sessions_student_id_fkey(id,status,role,frozen_at,profile,username,email,phone,teacher_id),ogrt:teachers!portal_sessions_teacher_id_fkey(username,full_name,email,is_admin,active,frozen_at)")
     .eq("token_hash", th).maybeSingle();
-  if (session.error && ['PGRST200', 'PGRST201'].includes(session.error.code)) {
+  if (session.error && ['PGRST200', 'PGRST201', '42703', 'PGRST204'].includes(session.error.code)) {
     session = await supabase.from("portal_sessions").select(OTURUM_ALAN).eq("token_hash", th).maybeSingle();
+  }
+  if (session.error && ['42703', 'PGRST204'].includes(session.error.code)) {
+    session = await supabase.from("portal_sessions").select(OTURUM_ALAN_BASE).eq("token_hash", th).maybeSingle();
   }
   const ham = loginData(session);
   if (!ham) return null;
