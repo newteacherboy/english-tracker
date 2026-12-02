@@ -608,7 +608,7 @@
     }
   }
 
-  let adBusy = false, viewEpoch = 0;
+  let adBusy = false, viewEpoch = 0, teamEntry = false;
   const surfToken = () => localStorage.getItem('ing_token') || '';
   const practiceOnly=()=>window.dmTeacherPortalMode||window.dmGuestMode||window.dmAndroidIsTeacher?.()||['teacher','dijimedu_demo'].includes(who().toLowerCase())||typeof siniftaOynananOgrenci!=='undefined'&&!!siniftaOynananOgrenci;
   const rewardURL='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-surf-rewards';
@@ -683,6 +683,7 @@
         if(surfToken()!==ses.token||who()!==ses.owner)return;
         if(!data.ok||data.correct!==correct)throw Error(data.message||'Cevap kaydedilemedi.');
         ses.confirmedXp=Number(data.runXp)||0;
+        if(data.teamPoints)window.dmTeam?.credited(data.teamPoints);
         if(data.yo)window.dmApplyRewardState?.(data.yo,ses.owner);
         if(rewardSession===ses&&state.running){
           state.xp=ses.confirmedXp;root.querySelector('#dsXp').textContent=state.xp;
@@ -1573,7 +1574,9 @@
       await rewardDrain;
       if(surfToken()!==token||who()!==owner||viewEpoch!==epoch||root.hidden)return;
       runId=crypto.randomUUID();
-      const d=await rewardCall('start',token,{runId},2);
+      const teamTicket=teamEntry?await window.dmTeam.ticket('premium'):undefined;
+      if(surfToken()!==token||viewEpoch!==epoch||root.hidden)return;
+      const d=await rewardCall('start',token,{runId,teamTicket},2);
       if(surfToken()!==token||who()!==owner||viewEpoch!==epoch||root.hidden){
         if(d.ok)void rewardCall('finish',token,{runId}).catch(()=>{});return;
       }
@@ -1662,7 +1665,8 @@
     window.dmGamesUI?.refresh?.();
   }
 
-  function open() {
+  function open(options) {
+    teamEntry=options?.team===true;
     viewEpoch++; exitRuns=[];exitPending=false;ensureOverlay(); adStatus();
     state.running = false; state.paused = false;
     stopMusic();

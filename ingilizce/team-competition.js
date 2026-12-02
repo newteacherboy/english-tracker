@@ -266,12 +266,12 @@
       tasks()+(activity?'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+activity+'</details>':'');
   }
 
-  function sheet(title, content, membersSheet = false) {
+  function sheet(title, content, variant = '') {
     dialog?.close();
     const panel = document.createElement('dialog');
-    panel.className=membersSheet?'dm-team-sheet dm-team-members-sheet':'dm-team-sheet';
+    panel.className='dm-team-sheet'+(variant?' dm-team-'+(variant===true?'members':variant)+'-sheet':'');
     panel.setAttribute('aria-labelledby','dmTeamSheetTitle');
-    const close = membersSheet
+    const close = variant
       ? '<button type="button" data-team-action="close" aria-label="Kapat">×</button>'
       : button('close','Kapat');
     panel.innerHTML='<header><h2 id="dmTeamSheetTitle">'+escaped(title)+'</h2>'+close+
@@ -551,25 +551,36 @@
     void loadPage(revision);
   }
 
+  const premiumGames = {
+    goal: {title:'Kelime Golü 3D', art:'games-assets/launch-goal.webp', rule:'En az %60 doğru', open:options=>window.dmPremiumSkillGames.open('word-goal',options)},
+    slingshot: {title:'Papi Sapan Fırtınası', art:'premium-assets/sapan-firtinasi/cover.webp', rule:'3 doğru kelime', open:options=>window.papiSapanFirtinasiAc(options)},
+    surf: {title:'Papi Dalga Sörfü', art:'games-assets/launch-surf.webp', rule:'3 doğru kelime', open:options=>window.papiDalgaSorfuAc(options)},
+    gallop: {title:'Papi Dörtnala', art:'games-assets/launch-dortnala.webp'}
+  };
+
+  function premiumSheetHtml() {
+    const cards=Object.entries(premiumGames).map(([id,game])=>
+      '<button type="button" class="dm-team-premium-card" data-team-action="team-game" data-team-id="'+id+'"'+(game.open?'':' disabled')+'>'+
+      '<img src="'+game.art+'" alt="" decoding="async">'+
+      '<span class="dm-team-premium-copy"><b>'+game.title+'</b><small>'+(game.rule||'Yakında')+'</small></span>'+
+      (game.open?'<span class="dm-team-game-arrow" aria-hidden="true">›</span>':'')+'</button>').join('');
+    return '<p class="dm-team-game-bonus"><img src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">'+
+      '<span>Oyun hedefini tamamla, <strong>takımına +10 puan</strong> kazandır.</span></p>'+
+      '<div class="dm-team-premium-grid">'+cards+'</div>';
+  }
+
   function duelSheetHtml() {
-    return '<div class="dm-team-duel-panel">' +
-      '<div class="dm-team-duel-badge"><span aria-hidden="true">⚔️</span> En az %60 doğruyla tamamla, takımına <strong>+10 puan</strong> kazandır!</div>' +
-      '<button type="button" class="dm-team-duel-card is-live" data-team-action="live">' +
-        '<span class="dm-team-duel-art" aria-hidden="true">⚡</span>' +
-        '<span class="dm-team-duel-copy"><span class="dm-team-duel-tag">Anlık Eşleşme</span><b>Canlı Düello</b><small>Gerçek bir rakibe karşı yarış, takımını zirveye taşı</small></span>' +
-        '<em class="dm-team-duel-go" aria-hidden="true">›</em>' +
-      '</button>' +
-      '<button type="button" class="dm-team-duel-card is-race" data-team-action="race">' +
-        '<span class="dm-team-duel-art is-race-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M3 15l2.6-6A2 2 0 0 1 7.4 8h9.2a2 2 0 0 1 1.8 1l2.6 6v4h-3v-2H6v2H3zM5 13h14m-12 2h1m8 0h1" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
-        '<span class="dm-team-duel-copy"><span class="dm-team-duel-tag">45 Saniyelik Canlı Yarış</span><b>Canlı Kelime Yarışı</b><small>Doğru kelimeleri topla, takımına katkı kazandır</small></span>' +
-        '<em class="dm-team-duel-go" aria-hidden="true">›</em>' +
-      '</button>' +
-      '<button type="button" class="dm-team-duel-card is-papi" data-team-action="papi">' +
-        '<span class="dm-team-duel-art is-papi-art" aria-hidden="true"></span>' +
-        '<span class="dm-team-duel-copy"><span class="dm-team-duel-tag">Hızlı Maç</span><b>Papi’ye Karşı Oyna</b><small>Beklemeden Papi ile yarışıp takım görevini tamamla</small></span>' +
-        '<em class="dm-team-duel-go" aria-hidden="true">›</em>' +
-      '</button>' +
-    '</div>';
+    const modes=[
+      ['live','Canlı Düello','Anlık eşleşme', 'friends-assets/papi-duel-arena.webp'],
+      ['race','Canlı Kelime Yarışı','45 saniyelik yarış','friends-assets/duel-b-race-icon.webp'],
+      ['sapan','Sapan Düellosu','5 tur · Kazan, +10 takım puanı al','friends-assets/duel-b-sapan-icon.webp'],
+      ['papi','Papi’ye Karşı Oyna','Beklemeden hızlı maç','friends-assets/papi-duel-petrol.webp']
+    ];
+    return '<p class="dm-team-game-bonus"><span>En az %60 başarıyla bitir, <strong>takımına +10 puan</strong> kazandır. Sapan’da maçı kazan.</span></p>'+
+      '<div class="dm-team-duel-panel">'+modes.map(([id,title,copy,art])=>
+        '<button type="button" class="dm-team-duel-option" data-team-action="'+id+'">'+
+        '<img src="'+art+'" alt="" decoding="async"><span><b>'+title+'</b><small>'+copy+'</small></span>'+
+        '<span class="dm-team-game-arrow" aria-hidden="true">›</span></button>').join('')+'</div>';
   }
 
   async function act(control) {
@@ -632,13 +643,15 @@
           return;
         }
         case 'ranking-refresh': return await loadRanking(true);
-        case 'premium': return sheet('Takım için Premium Oyunlar',
-          '<p>En az %60 başarıyla bitir, takımına +10 puan kazandır.</p>' +
-          '<div class="dm-team-buttons">'+button('team-goal','Kelime Golü 3D')+'</div>');
-        case 'team-goal':
+        case 'premium': return sheet('Premium Oyunlar',premiumSheetHtml(),'premium');
+        case 'team-game': {
+          const game=premiumGames[id];
+          if(!game?.open)return;
           dialog?.close();
-          return window.dmPremiumSkillGames.open('word-goal', {team:true});
-        case 'duel': return sheet('Takım için Düello Başlat', duelSheetHtml());
+          return game.open({team:true});
+        }
+        case 'duel': return sheet('Takım Düelloları',duelSheetHtml(),'duel');
+        case 'sapan': dialog?.close();return window.dmSapanDuel?.start?.({team:true});
         case 'race': dialog?.close();return window.dmWordRace?.start?.({team:true});
         case 'live': case 'papi': dialog?.close();return window.dmLiveDuel?.[action==='live'?'startLive':'startPapi']({team:true});
         case 'remove': {

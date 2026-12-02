@@ -22,6 +22,12 @@
   const call = (op, id, data, owner = lobby.token()) =>
     lobby.rpc('dm_sapan_duel', { p_op: op, p_id: id || null, p_data: data || {} }, owner, 5000);
 
+  async function teamStart(op, id, owner) {
+    const p_ticket=await window.dmTeam.ticket('duel');
+    if(owner!==lobby.token())throw Error('Öğrenci oturumu değişti.');
+    return lobby.rpc('dm_team_sapan_duel_start',{p_op:op,p_id:id,p_ticket},owner,8000);
+  }
+
   function showPanel(title, copy, actions) {
     panel?.remove();
     panel = document.createElement('div');
@@ -78,7 +84,9 @@
     s.changing = true;
     s.revision = (s.revision || 0) + 1;
     try {
-      const result = await call(op, s.id, data, s.owner);
+      const result = s.team && op === 'accept'
+        ? await teamStart(op,s.id,s.owner)
+        : await call(op,s.id,data,s.owner);
       if (session !== s) return;
       if (result.paywall && op === 'accept') {
         showPaywall(s.owner, () => change(s, 'accept'), s);
@@ -140,6 +148,14 @@
       } else if (match.state === 'finished') {
         const title = match.myXP > match.theirXP ? 'Kazandın!' : match.myXP === match.theirXP ? 'Berabere!' : match.opponent + ' kazandı!';
         const dialog = showPanel(title, 'Sen ' + match.myXP + ' XP · ' + match.opponent + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
+        if (s.team) void lobby.rpc('dm_team_duel_credit',{p_duel:match.id},s.owner).then(credit=>{
+          if(!credit?.points||s.owner!==lobby.token())return;
+          window.dmTeam.refreshScores();
+          if(!dialog.isConnected)return;
+          const note=document.createElement('p');
+          note.textContent='Takımına +'+credit.points+' puan kazandırdın!';
+          dialog.querySelector('button').before(note);
+        }).catch(()=>{});
         if (match.reward) {
           const prize = document.createElement('p');
           const amount = document.createElement('strong');
@@ -258,10 +274,10 @@
     game()?.showDuelStatus((s.practice ? 'Antrenman · ' : '') + status + clock + '   ·   Sen ' + match.myXP + ' XP   ·   ' + match.opponent + ' ' + match.theirXP + ' XP');
   }
 
-  function begin(match, owner) {
+  function begin(match, owner, team = false) {
     if (session || !match || declined.has(match.id)) return;
     if(match.state==='invited'&&!match.host&&(lobby.inviteBlocked()||document.querySelector('.dm-top-game-invite')))return;
-    session = { id: match.id, owner, next: 0 };
+    session = { id: match.id, owner, team, next: 0 };
     paint(session, match);
   }
 
@@ -374,17 +390,18 @@
     }
   }
 
-  async function invite(target) {
+  async function invite(target, options) {
     if (session || inviting || purchase) return;
     if (!lobby.token()) return lobby.toast('Düello için öğrenci hesabına giriş yapmalısın.');
     if (otherGame()) return;
     inviting = true;
     const owner = lobby.token();
     try {
-      const result = await call(target ? 'invite' : 'search', null, target ? { target } : null, owner);
-      if (result.paywall) return showPaywall(owner, () => invite(target));
+      const team=options?.team===true;
+      const result=team?await teamStart('search',null,owner):await call(target?'invite':'search',null,target?{target}:null,owner);
+      if (result.paywall) return showPaywall(owner, () => invite(target,options));
       if (!result.ok || !result.match) throw lobby.requestError(result, 'Davet gönderilemedi.');
-      begin(result.match, owner);
+      begin(result.match,owner,team);
       if (result.match.host) void lobby.send('sapan-hint', { id: result.match.id, to: result.match.opponent, quick: !target });
     } catch (error) {
       if (!lobby.showProfileIssue(error,owner)) lobby.toast(error.message);
@@ -455,5 +472,5 @@
     }
   }, 700);
 
-  window.dmSapanDuel = { start: () => invite(), startPapi, choose, invite, openInvite, receive, busy: () => !!session || !!inviting || !!purchase };
+  window.dmSapanDuel = { start: options => invite(null,options), startPapi, choose, invite, openInvite, receive, busy: () => !!session || !!inviting || !!purchase };
 })();

@@ -468,87 +468,147 @@ dialog.dm-team-sheet button.dm-team-invite-btn {
   font-weight: 900;
 }
 
-/* Redesigned Team Duel Launch Panel */
-.dm-team-duel-panel {
-  display: grid;
-  gap: 10px;
+/* Team play menus */
+body > dialog:is(.dm-team-premium-sheet,.dm-team-duel-sheet)[open] {
+  width:min(calc(100% - 24px),470px);
+  max-height:min(88dvh,680px);
+  padding:0;
+  border:1px solid #e6def1;
+  border-radius:24px;
+  background:#fcfaff;
+  color:#251736;
 }
-.dm-team-duel-badge {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 12px;
-  border-radius: 13px;
-  background: linear-gradient(90deg, #fff4d6, #ffe8ec);
-  border: 1px solid #f7cf92;
-  color: #491429;
-  font-size: 12.5px;
-  font-weight: 800;
+body > dialog:is(.dm-team-premium-sheet,.dm-team-duel-sheet)::backdrop {
+  background:#21143199;
 }
-dialog.dm-team-sheet button.dm-team-duel-card {
-  position: relative;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 76px;
-  padding: 12px 14px;
-  border: 0;
-  border-radius: 18px;
-  text-align: left;
-  color: #fff;
-  -webkit-text-fill-color: #fff;
-  transition: transform .12s ease;
+body > dialog:is(.dm-team-premium-sheet,.dm-team-duel-sheet) > header {
+  position:sticky;
+  top:0;
+  z-index:1;
+  padding:12px 14px 12px 17px;
+  border-bottom:1px solid #ebe3f2;
+  background:#fcfaff;
 }
-dialog.dm-team-sheet button.dm-team-duel-card:active { transform: translateY(2px); }
-dialog.dm-team-sheet button.dm-team-duel-card.is-live {
-  background: linear-gradient(135deg, #f44d57 0%, #c8213a 100%);
-  border-bottom: 4px solid #911327;
-  box-shadow: 0 8px 20px rgba(200, 33, 58, .28);
+body > dialog:is(.dm-team-premium-sheet,.dm-team-duel-sheet) h2 {
+  font-size:clamp(20px,5.5vw,26px);
+  font-weight:950;
 }
-dialog.dm-team-sheet button.dm-team-duel-card.is-papi {
-  background: linear-gradient(135deg, #0f6f83 0%, #073e4d 100%);
-  border-bottom: 4px solid #042833;
-  box-shadow: 0 8px 20px rgba(7, 62, 77, .26);
+dialog:is(.dm-team-premium-sheet,.dm-team-duel-sheet) [data-team-action="close"] {
+  flex:none;
+  display:grid;
+  place-items:center;
+  width:44px;
+  height:44px;
+  padding:0;
+  border:0;
+  border-radius:50%;
+  background:#eee6f7;
+  color:#3f2260;
+  font-size:29px;
+  line-height:1;
 }
-.dm-team-duel-art {
-  width: 48px;
-  height: 48px;
-  flex: none;
-  border-radius: 14px;
-  display: grid;
-  place-items: center;
-  font-size: 24px;
-  background: rgba(255, 255, 255, .18);
-  border: 1.5px solid rgba(255, 255, 255, .32);
+dialog:is(.dm-team-premium-sheet,.dm-team-duel-sheet) .dm-team-sheet-body {
+  gap:12px;
+  padding:12px 14px 17px;
 }
-.dm-team-duel-art.is-papi-art {
-  background: #0a4253 url("friends-assets/papi-duel-petrol.webp") no-repeat 28% 12% / 365% auto;
+.dm-team-game-bonus {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  min-width:0;
+  margin:0;
+  padding:9px 11px;
+  border:1px solid #efd99f;
+  border-radius:13px;
+  background:#fff5dc;
+  color:#5d3914;
+  font-size:13px;
+  line-height:1.35;
+  font-weight:750;
 }
-.dm-team-duel-copy {
-  flex: 1;
-  min-width: 0;
-  display: grid;
-  gap: 2px;
+.dm-team-game-bonus img {width:27px;height:27px;flex:none}
+.dm-team-premium-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:9px;
 }
-.dm-team-duel-tag {
-  width: max-content;
-  padding: 1.5px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .2);
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: .02em;
+dialog.dm-team-premium-sheet button.dm-team-premium-card {
+  position:relative;
+  display:grid;
+  grid-template-rows:auto 1fr;
+  width:100%;
+  padding:0;
+  overflow:hidden;
+  border:1px solid #e2d8eb;
+  border-radius:15px;
+  background:#fff;
+  color:#271637;
+  text-align:left;
 }
-.dm-team-duel-copy b { font-size: 16px; font-weight: 1000; line-height: 1.15; }
-.dm-team-duel-copy small { font-size: 11.5px; font-weight: 700; color: rgba(255, 255, 255, .86); line-height: 1.25; }
-.dm-team-duel-go {
-  flex: none;
-  font-style: normal;
-  font-size: 24px;
-  font-weight: 900;
-  opacity: .85;
+.dm-team-premium-card > img {
+  display:block;
+  width:100%;
+  aspect-ratio:1.65;
+  object-fit:cover;
+  background:#ecdef4;
+}
+.dm-team-premium-copy {
+  display:grid;
+  align-content:start;
+  gap:4px;
+  min-height:54px;
+  padding:8px 21px 8px 9px;
+  line-height:1.2;
+}
+.dm-team-premium-copy b,.dm-team-duel-option b {
+  display:block;
+  font-size:clamp(13px,3.7vw,16px);
+  line-height:1.17;
+}
+.dm-team-premium-copy small,.dm-team-duel-option small {
+  display:block;
+  color:#62536f;
+  font-size:12px;
+  font-weight:750;
+  line-height:1.2;
+}
+.dm-team-game-arrow {
+  color:#71459e;
+  font-size:22px;
+  font-weight:950;
+}
+.dm-team-premium-card .dm-team-game-arrow {position:absolute;right:8px;bottom:7px}
+dialog.dm-team-premium-sheet button.dm-team-premium-card:disabled {
+  cursor:default;
+  opacity:1;
+  background:#f1edf5;
+}
+.dm-team-premium-card:disabled img {filter:saturate(.65)}
+.dm-team-duel-panel {display:grid;gap:7px}
+dialog.dm-team-duel-sheet button.dm-team-duel-option {
+  display:grid;
+  grid-template-columns:44px minmax(0,1fr) auto;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-height:62px;
+  padding:7px 11px 7px 7px;
+  border:1px solid #e2d8eb;
+  border-radius:14px;
+  background:#fff;
+  color:#271637;
+  text-align:left;
+}
+.dm-team-duel-option img {
+  width:44px;
+  height:44px;
+  border-radius:10px;
+  object-fit:cover;
+  background:#eee6f7;
+}
+.dm-team-duel-option small {margin-top:3px}
+dialog.dm-team-sheet :is(.dm-team-premium-card,.dm-team-duel-option):enabled:active {
+  background:#f4ebfd;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -925,16 +985,6 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 #tab-meduakis .dm-team-ranking-row.is-leader.is-own-team{outline:2px solid #ffb6a3;outline-offset:2px}
 #tab-meduakis .dm-team-ranking-state{padding:16px 12px;margin:8px 0;border:1px solid #d5e0ed;border-radius:14px;background:#fff;color:#607790;text-align:center;font:800 14px/1.4 Nunito,system-ui,sans-serif}
 @media(max-width:355px){#tab-meduakis .dm-team-ranking-row{grid-template-columns:22px 36px minmax(0,1fr) minmax(49px,auto);gap:6px;padding:8px}#tab-meduakis .dm-team-ranking-row.is-leader{grid-template-columns:25px 48px minmax(0,1fr) minmax(54px,auto);gap:7px;padding:10px 7px;min-height:90px}}
-
-dialog.dm-team-sheet button.dm-team-duel-card.is-race {
-  border-color: #4ce5e1;
-  background: linear-gradient(135deg, #074760, #096b82 60%, #125b8d);
-  color: #f2feff;
-  box-shadow: inset 0 1px 0 #a5fffa66, 0 5px 0 #063c5a, 0 0 19px #25d9e333;
-}
-.dm-team-duel-card.is-race .dm-team-duel-tag { color: #a7ffef; }
-.dm-team-duel-art.is-race-art { background: #003d57; color: #9ffff0; border: 1px solid #5bece6; }
-.dm-team-duel-art.is-race-art svg { display: block; width: 78%; height: auto; }
 
 #tab-meduakis.fr-team-view .dm-arena-home:has(.dm-team-summary-v2) {
  gap:clamp(5px,1dvh,10px);

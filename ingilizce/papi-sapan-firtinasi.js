@@ -1689,6 +1689,7 @@
       settled = true;
       window.dmApplyRewardState?.(result.yo, owner);
       window.dmRewardFx?.result({ xp: result.xp }, 'sapan-solo:'+id);
+      if (result.teamPoints) window.dmTeam?.credited(result.teamPoints);
       if (run && run === soloRun && !root.hidden && !duelTurn) {
         run.question = result.question;
         run.waiting = false;
@@ -1725,7 +1726,7 @@
   async function quotaRequest(op, token, runId, answer = {}) {
     const response = await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-surf-rewards', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ t: token, op, runId, questionId:answer.questionId, pick:answer.pick }),
+      body: JSON.stringify({ t: token, op, runId, questionId:answer.questionId, pick:answer.pick, teamTicket:answer.teamTicket }),
       keepalive: op === 'sapan-answer',
       signal: AbortSignal.timeout?.(12000)
     });
@@ -1740,7 +1741,7 @@
     syncButtons();
   }
 
-  let quotaStarting = false;
+  let quotaStarting = false, teamEntry = false;
   async function startGame() {
     if (quotaStarting || state.active) return;
     ensureAudio();
@@ -1749,7 +1750,9 @@
       const token = sapanToken(), epoch = viewEpoch, owner = who(), id = crypto.randomUUID();
       quotaStarting = true;
       try {
-        const access = await quotaRequest('sapan-play', token, id);
+        const teamTicket=teamEntry?await window.dmTeam.ticket('premium'):undefined;
+        if(sapanToken()!==token||viewEpoch!==epoch||!root||root.hidden)return;
+        const access = await quotaRequest('sapan-play', token, id, {teamTicket});
         if (sapanToken() !== token || viewEpoch !== epoch || !root || root.hidden) return;
         applyQuota(token, access);
         if (!access.ok || !access.question) throw Error(access.message || 'Oyun hakkın kontrol edilemedi.');
@@ -1793,8 +1796,9 @@
     sfxWin();
   }
 
-  async function open() {
+  async function open(options) {
     if (duelTurn) return;
+    teamEntry=options?.team===true;
     ensureOverlay();
     retrySoloAnswers();
     viewEpoch++;
