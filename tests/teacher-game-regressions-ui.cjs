@@ -27,6 +27,19 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 
 
  await page.waitForSelector('#tpDashboard.is-visible');
+ const dock=page.locator('#tpTeacherDock');
+ await page.setViewportSize({width:1440,height:900});
+ const classroom=page.locator('#dmTeacherClassroom');
+ for(const route of ['home','games','study','panel']){
+  await dock.locator('[data-route="panel"]').click();
+  await dock.locator('[data-route="league"]').click();
+  await classroom.waitFor();
+  await dock.locator('[data-route="'+route+'"]').click();
+  await classroom.waitFor({state:'detached'});
+  assert.equal(await dock.locator('[aria-current="page"]').getAttribute('data-route'),route);
+ }
+ console.log('PASS desktop classroom navigation to all teacher tabs');
+
  for(const size of [{width:360,height:640},{width:390,height:844},{width:768,height:1024},{width:1440,height:900}]){
   await page.setViewportSize(size);await page.waitForTimeout(250);
   const boxes=await page.locator('#tpDashboard .tp-real-tools>button:not([hidden])').evaluateAll(bs=>bs.map(b=>{const r=b.getBoundingClientRect(),t=b.querySelector('strong')?.getBoundingClientRect();return {text:b.textContent,box:r.toJSON(),title:t?.toJSON(),color:getComputedStyle(b).color,overflow:b.scrollHeight-b.clientHeight};}));
@@ -38,7 +51,6 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
  await page.evaluate(async()=>{await dunyaAc();});
  assert.equal(await page.getByText('Parkur yüklenemedi',{exact:true}).count(),0,'teacher boot never starts learner route loading');
  const home=page.locator('#tpTeacherHome');
- const dock=page.locator('#tpTeacherDock');
  const toggle=home.locator('.dm-theme-toggle');
  await dock.getByRole('button',{name:'Ana Sayfa'}).click();
  await toggle.waitFor();
