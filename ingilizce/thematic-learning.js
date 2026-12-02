@@ -79,15 +79,16 @@ function stopLessonSpeech(){
  const previous=activeLessonSpeech;activeLessonSpeech=null;
  window.dmSharedVoice?.cancel();window.speechSynthesis?.cancel();previous?.();
 }
+const tasksAreTextOnly=()=>chapter?.schoolTasks?.[0]?.textOnly===true||['9. Sınıf','10. Sınıf'].includes(chapter?.cefr);
 function speech(text,lang='en-US',after){
  stopLessonSpeech();
  let finished=false;const done=()=>{if(finished)return;finished=true;clearTimeout(timer);if(activeLessonSpeech===done)activeLessonSpeech=null;after?.();};
  const timer=setTimeout(done,Math.min(14000,1800+String(text).length*110));activeLessonSpeech=done;
  if(!voice){done();return;}
  try{const u=typeof window.SpeechSynthesisUtterance==='function'?new SpeechSynthesisUtterance(text):{text};u.lang=lang;u.rate=.83;u.onend=done;u.onerror=done;
- const grade9=!!schoolBridge&&chapter?.cefr==='9. Sınıf';
- if(!grade9&&window.dmSharedVoice?.play(u))return;
- if(grade9&&lang.startsWith('en')&&window.speechSynthesis?.getVoices){const list=window.speechSynthesis.getVoices().filter(v=>/^en[-_]/i.test(v.lang));const preferred=list.find(v=>/google/i.test(v.name)&&v.lang==='en-GB')||list.find(v=>v.lang==='en-GB')||list.find(v=>/google/i.test(v.name))||list[0];if(preferred){u.voice=preferred;u.lang=preferred.lang;}}
+ const highSchool=!!schoolBridge&&tasksAreTextOnly();
+ if(!highSchool&&window.dmSharedVoice?.play(u))return;
+ if(highSchool&&window.speechSynthesis?.getVoices){const language=lang.slice(0,2).toLowerCase();const list=window.speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===language);const preferred=language==='en'?(list.find(v=>/google/i.test(v.name)&&v.lang==='en-GB')||list.find(v=>v.lang==='en-GB')||list.find(v=>/google/i.test(v.name))||list[0]):list[0];u.lang=preferred?.lang||(language==='en'?'en-GB':lang);if(preferred)u.voice=preferred;}
  if(window.speechSynthesis&&window.SpeechSynthesisUtterance)speechSynthesis.speak(u);else done();
  }catch{done();}
 }
@@ -831,7 +832,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
  const pictureOnly=isFifthChoice&&core.norm(pictureCard?.en)!==core.norm(task.answer)?null:pictureCard;
  const prompt=sentenceCompletion&&task.prompt.endsWith('_')?task.prompt+(task.answer.match(/[.!?]+$/)?.[0]||''):task.prompt;
  const fifthMeaning=isFifthChoice&&(task.support||task.promptAudio);
- const translation=question===3&&task.kind==='choice'?(task.promptAudio||pair()?.tr):fifthMeaning;
+ const translation=(!task.listeningFallback&&question===3&&task.kind==='choice'?(task.promptAudio||pair()?.tr):fifthMeaning)||task.promptAudio;
  const audio=pictureOnly?(question===5?pictureOnly.tr:pictureOnly.en):(translation||task.audio);
  if(isFifthChoice){
   if(sentenceCompletion)setInstruction('Cümledeki boşluğa uygun İngilizce kelimeyi seç.');
@@ -853,7 +854,13 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   audioArea.prepend(audioButton);
   if(task.language==='en'&&task.prompt===task.audio&&!pictureOnly)audioArea.classList.add('ml-wave-word');
   audioButton.playVoice();
-  if(!voice&&!pictureOnly&&!translation)audioArea.insertAdjacentHTML('beforeend','<p class="ml-hint" lang="en">'+esc(audio)+'</p>');
+  if(task.listeningFallback){
+   const fallback=document.createElement('button');fallback.type='button';fallback.className='ml-hint';fallback.textContent='Ses yoksa Türkçe ipucunu göster';
+   fallback.onclick=()=>{const clue=document.createElement('p');clue.className='ml-hint';clue.lang='tr';clue.textContent=task.listeningFallback;fallback.replaceWith(clue);setInstruction('Türkçe ipucuna uygun İngilizce ifadeyi seç.');scheduleLessonFit();};
+   audioArea.append(fallback);
+   if(!voice||!window.speechSynthesis||!window.SpeechSynthesisUtterance)fallback.click();
+  }
+  if(!task.listeningFallback&&!voice&&!pictureOnly&&!translation)audioArea.insertAdjacentHTML('beforeend','<p class="ml-hint" lang="en">'+esc(audio)+'</p>');
  }
  // Cümleyi tamamla: yalnız İngilizce cümleyi okuyan buton kalır (Türkçe ikinci buton kaldırıldı).
  if(task.kind==='letters'&&task.en){const audioButton=speaker(task.en);audioArea.prepend(audioButton);audioButton.playVoice();}

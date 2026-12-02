@@ -2183,7 +2183,7 @@ async function handle(req: Request, proxy: any = null) {
     const kelimeSay = (t: string) => t.replace(/[.,!?;:]/g, " ").trim().split(/\s+/).filter(Boolean).length;
     const uygun = (en: string, tr: string) => !!en && !!tr && kelimeSay(en) >= 2 && kelimeSay(en) <= 9 && kelimeSay(tr) <= 9 && !/[\/()_\[\]]|\.\.\./.test(en + tr);
     let bq = supabase.from("sentence_bank").select("class_no,unit_no,turkish,english,alternatives,distractors").eq("active", true);
-    if (sinif) bq = bq.eq("class_no", sinif);
+    if (sinif) bq = bq.eq("class_no", sinif); else bq = bq.lt("class_no",10);
     if (uniteler.length) bq = bq.in("unit_no", uniteler);
     const { data: bd, error: be } = await bq.limit(400);
     const banka = (be ? [] : bd || []).filter((x: any) => uygun(String(x.english || "").trim(), String(x.turkish || "").trim())).map((x: any) => ({
@@ -2416,7 +2416,7 @@ async function handle(req: Request, proxy: any = null) {
     }
     const sinifKontrol = classCodeCheck(kodBul.sinif, selectedClass);
     if (!sinifKontrol.ok) return json({ status: "error", message: sinifKontrol.mesaj });
-    if (body.kvkkOnay!==true || !body.kvkkOnayTarihi || (!learnerProfile.version&&learnerProfile.purpose!=="independent"&&(!Number.isInteger(Number(body.sinif)) || Number(body.sinif)<1 || Number(body.sinif)>9 || !String(body.sube||"").trim()))) return json({status:"error",message:"Sınıf, şube ve veli bilgilendirme beyanı gerekli."},400);
+    if (body.kvkkOnay!==true || !body.kvkkOnayTarihi || (!learnerProfile.version&&learnerProfile.purpose!=="independent"&&(!Number.isInteger(Number(body.sinif)) || Number(body.sinif)<1 || Number(body.sinif)>10 || !String(body.sube||"").trim()))) return json({status:"error",message:"Sınıf, şube ve veli bilgilendirme beyanı gerekli."},400);
     const payload = {
       username, full_name: adSoyad || null, school: teacherApplication ? [city,district,school].join(" · ") : school || null, password_hash: await hashPassword(password), phone: tel || null,
       class_no: selectedClass, branch: sinifKontrol.branch || temizMetin(body.sube, 10) || null,

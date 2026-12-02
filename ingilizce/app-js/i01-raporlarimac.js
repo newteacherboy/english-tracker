@@ -73,7 +73,7 @@ function raporlarimKapat() {
             if (!box) return { sinif, uniteler };
             const grade = document.querySelector('#' + prefix + 'SinifGrid .sinif-btn.active');
             const selectedClass = Number(grade?.dataset.glGrade || grade?.dataset.class || grade?.textContent.match(/\d+/)?.[0]);
-            return { sinif: Number.isInteger(selectedClass) && selectedClass >= 1 && selectedClass <= 9 ? selectedClass : sinif,
+            return { sinif: Number.isInteger(selectedClass) && selectedClass >= 1 && selectedClass <= 10 ? selectedClass : sinif,
                 uniteler: oyunSeciliUniteleriGetir(box) };
         }
 
@@ -163,7 +163,7 @@ function raporlarimKapat() {
                 chip.type = 'button';
                 chip.className = 'unite-chip' + (idx === 0 ? ' selected' : '');
                 chip.dataset.unit = String(u);
-                chip.textContent = u + '.Ü';
+                chip.textContent = Number(sinif)===10?(window.DMSchoolCurriculum?.unitLabel(10,u)||u+'.Ü'):u+'.Ü';
                 chip.onclick = function() {
                     chip.classList.toggle('selected');
                     kyUniteSecimleriniGuncelle();
@@ -2012,7 +2012,7 @@ mesajlar.forEach(m => {
                         chip.type = 'button';
                         chip.className = 'unite-chip' + (idx === 0 ? ' selected' : '');
                         chip.dataset.unit = String(u);
-                        chip.textContent = u + '.Ü';
+                        chip.textContent = Number(sinif)===10?(window.DMSchoolCurriculum?.unitLabel(10,u)||u+'.Ü'):u+'.Ü';
                         chip.onclick = function() { chip.classList.toggle('selected'); secilenUnitelerSetFn(oyunSeciliUniteleriGetir(box)); };
                         box.appendChild(chip);
                         if (idx === 0) secilen.push(u);
@@ -6181,7 +6181,7 @@ setTimeout(() => {
                 chip.type = 'button';
                 chip.className = 'unite-chip' + (idx === 0 ? ' selected' : '');
                 chip.dataset.unit = String(u);
-                chip.textContent = u + '.Ü';
+                chip.textContent = Number(sinif)===10?(window.DMSchoolCurriculum?.unitLabel(10,u)||u+'.Ü'):u+'.Ü';
                 chip.onclick = function() {
                     chip.classList.toggle('selected');
                     jpUniteSecimleriniGuncelle();
@@ -6558,7 +6558,7 @@ setTimeout(() => {
                 chip.type = 'button';
                 chip.className = 'unite-chip' + (idx === 0 ? ' selected' : '');
                 chip.dataset.unit = String(u);
-                chip.textContent = u + '.Ü';
+                chip.textContent = Number(sinif)===10?(window.DMSchoolCurriculum?.unitLabel(10,u)||u+'.Ü'):u+'.Ü';
                 chip.onclick = function() {
                     chip.classList.toggle('selected');
                     boslukUniteSecimGuncelle();

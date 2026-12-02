@@ -70,7 +70,7 @@
           const available=[...counts.keys()].sort((a,b)=>a-b);
           for(const [i,unit] of available.entries()){
             const chip=document.createElement('button');chip.type='button';chip.className='unite-chip'+(i===0?' selected':'');
-            chip.textContent=unit+'.Ü';chip.title=counts.get(unit)+' cümle';chip.setAttribute('aria-pressed',String(i===0));
+            chip.textContent=n===10?(window.DMSchoolCurriculum?.unitLabel(n,unit)||unit+'.Ü'):unit+'.Ü';chip.title=counts.get(unit)+' cümle';chip.setAttribute('aria-pressed',String(i===0));
             chip.onclick=()=>{chip.classList.toggle('selected');setUnits([...box.querySelectorAll('.unite-chip.selected')].map(b=>Number(b.dataset.unit)));};
             chip.dataset.unit=unit;box.append(chip);
           }
