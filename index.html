@@ -100,6 +100,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #f39a1e;outline-offset:3p
 .nav a{text-decoration:none}
 .nav .ghost{padding:9px 18px;border-radius:12px;border:2px solid var(--line);color:var(--ink);background:#fff}
 .nav .ghost:hover{border-color:var(--sky)}
+.nav .tahta-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:14px;background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;font-weight:900;box-shadow:0 4px 0 #991830,0 8px 18px rgba(202,36,65,.24);transition:transform .15s ease,box-shadow .15s ease}
+.nav .tahta-cta:hover{color:#fff;transform:translateY(-2px);box-shadow:0 6px 0 #991830,0 12px 22px rgba(202,36,65,.3)}
+.nav .tahta-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #991830}
 
 /* Kahraman */
 .hero{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;min-height:calc(100svh - 92px);padding-bottom:28px}
@@ -129,10 +132,10 @@ h1 em{font-style:normal;color:var(--accent)}
 
 /* Tahta/bilgisayar: QR kartı */
 .side{display:none}
-.qr-card{width:250px;padding:22px;border-radius:24px;background:#fff;box-shadow:0 14px 34px rgba(16,48,58,.12);display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
-.qr-card h2{margin:0;font-size:19px;font-weight:900}
-.qr-card img{width:170px;height:170px;display:block;image-rendering:pixelated}
-.qr-card p{margin:0;font-size:14px;line-height:1.4;color:var(--soft)}
+.qr-card{width:320px;padding:24px;border-radius:26px;background:#fff;box-shadow:0 16px 38px rgba(16,48,58,.14);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+.qr-card h2{margin:0;font-size:21px;font-weight:900}
+.qr-card img{width:248px;height:248px;display:block;image-rendering:pixelated}
+.qr-card p{margin:0;font-size:14.5px;line-height:1.4;color:var(--soft)}
 .qr-card .stores{display:flex;flex-direction:column;gap:8px;width:100%}
 .qr-card .btn-store{min-height:44px;font-size:14px;border-radius:12px}
 
@@ -169,6 +172,7 @@ footer a{font-weight:700;text-decoration:none;margin:0 8px}
   <header class="top">
     <a class="brand" href="/" aria-label="Diji Medu ana sayfa"><img src="/landing/papi-logo-96.webp" alt="" width="40" height="40">Diji Medu</a>
     <nav class="nav" aria-label="Üst menü">
+      <a class="tahta-cta" href="/tahta/">🖥️ Akıllı Tahta</a>
       <a class="hide-sm" href="https://dijimedu.com/blog/">Blog</a>
       <a class="hide-sm" href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a>
       <a class="ghost" href="/ingilizce/?baslangic=1">Giriş yap</a>
@@ -200,7 +204,7 @@ footer a{font-weight:700;text-decoration:none;margin:0 8px}
         <div class="papi papi-slot" data-mood="merhaba"><img src="/landing/papi-256.webp" alt="" width="256" height="256"></div>
         <div class="qr-card">
           <h2>Telefonuna indir</h2>
-          <img src="/landing/indir-qr.svg" alt="Diji Medu indirme QR kodu" width="170" height="170">
+          <img src="/landing/indir-qr.svg" alt="Diji Medu indirme QR kodu" width="248" height="248">
           <p>Kamerayla okut, telefonuna göre doğru mağaza açılsın.</p>
           <div class="stores">
             <a class="btn btn-store" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">Google Play</a>
