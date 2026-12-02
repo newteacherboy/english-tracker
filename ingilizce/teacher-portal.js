@@ -679,7 +679,7 @@
  const teacherChildren='.rubric-modal,.cog-perde,.sm-overlay,.dm-member-overlay,.dm-account-overlay,.dm-perde,.yo-modal,.yo-perde,#yoModalPerde,#omSifreModal,#odModal,.game-modal-overlay,.gso-overlay,#dmTeacherOral,.dm-teacher-child';
  function teacherToolVisible(){
   return [...document.querySelectorAll(teacherChildren)].some(el=>{
-   if(el.id==='ogretmenMenuModal'||el.id==='sifreModal'||el.hidden||el.closest('[hidden],[aria-hidden="true"],.tp-shade'))return false;
+   if(el.id==='ogretmenMenuModal'||el.id==='sifreModal'||el.hidden||el.closest('[hidden],[aria-hidden="true"],[inert],.tp-shade'))return false;
    const style=getComputedStyle(el),rect=el.getBoundingClientRect();
    return style.display!=='none'&&style.visibility==='visible'&&Number(style.opacity)>0&&rect.width>0&&rect.height>0&&rect.bottom>0&&rect.right>0&&rect.top<innerHeight&&rect.left<innerWidth;
   });
@@ -689,7 +689,7 @@
   requestAnimationFrame(sync);
   if(window.tpLegacyToolObserver)return;
   let queued=false;window.tpLegacyToolObserver=new MutationObserver(()=>{if(queued||window.dmPerf?.pausePortalUpdates?.())return;queued=true;requestAnimationFrame(()=>{queued=false;sync();});});
-  window.tpLegacyToolObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden']});
+  window.tpLegacyToolObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden','inert']});
  }
  function showTeacherToolError(error){const status=document.querySelector('.tp-dash-status');if(status)status.textContent='Öğretmen verileri yüklenemedi: '+(error.message||'Bağlantıyı kontrol edip Verileri yenile düğmesine bas.');}
  async function prepareTeacherTools(){

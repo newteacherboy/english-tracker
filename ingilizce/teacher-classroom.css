@@ -127,6 +127,13 @@ html:not(.dm-teacher-portal) #dmTeacherClassroom { z-index:2147483641; padding-b
 .tcw-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #tcwPrint { display:none; }
 
+@media(width < 1030px) {
+  html.dm-teacher-portal #dmTeacherClassroom {
+    bottom:calc(78px + env(safe-area-inset-bottom,0px));
+    padding-bottom:30px;
+  }
+}
+
 @media(min-width:1030px) {
   /* Keep the classroom sidebar taller than the shared bottom dock. */
   html.dm-teacher-portal body.tp-league-active:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock {
