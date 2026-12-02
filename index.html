@@ -21,10 +21,10 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diji Medu: İngilizce Öğren | Papi ile Oyunlarla İngilizce</title>
-<meta name="description" content="Diji Medu ile İngilizceyi oynayarak öğren: 1–10. sınıf (İlkokul, Ortaokul, Lise) ve A1–B2 seviyeleri için kısa dersler, kelime oyunları ve haftalık lig. Google Play, App Store veya tarayıcıda ücretsiz başla.">
+<meta name="description" content="Diji Medu ile İngilizceyi oynayarak öğren: A1–B2 genel İngilizce ve 1–10. sınıf (İlkokul, Ortaokul, Lise) için kısa dersler, 3D kelime oyunları, haftalık lig ve Papi ile Akıllı Tahta.">
 <link rel="canonical" href="https://app.dijimedu.com/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#eaf8fd">
+<meta name="theme-color" content="#0b2430">
 <meta name="google-site-verification" content="Wq3bbtsUpo7Q0YEeFgCui0tViMi3vlfvSDkX2pdG0Sc" />
 <meta name="apple-itunes-app" content="app-id=6828143078">
 <meta property="og:type" content="website">
@@ -32,7 +32,7 @@
 <meta property="og:locale" content="tr_TR">
 <meta property="og:url" content="https://app.dijimedu.com/">
 <meta property="og:title" content="Diji Medu: İngilizce Öğren">
-<meta property="og:description" content="Papi ile oyunlarla İngilizce: kısa dersler, kelime oyunları ve haftalık lig. Ücretsiz başla.">
+<meta property="og:description" content="Her gün 5 dakika oyna, İngilizcede zirveye çık! A1–B2 genel İngilizce ve 1–10. sınıf için Papi ile oyunlar, haftalık lig ve akıllı tahta.">
 <meta property="og:image" content="https://app.dijimedu.com/ingilizce/papagan-app-icon-512.png">
 <meta name="twitter:card" content="summary">
 <link rel="icon" type="image/png" sizes="512x512" href="/ingilizce/papagan-app-icon-512.png">
@@ -84,160 +84,328 @@
 }
 </script>
 <style>
-:root{--ink:#10303a;--soft:#3b5a64;--bg:#eaf8fd;--accent:#0b7f8a;--accent-dark:#086770;--sky:#63cdf4;--line:#bfe3ee;--dark:#111a1e}
+:root{
+  --ink:#102d38;
+  --soft:#43626e;
+  --bg:#f4fafd;
+  --accent:#0b7f8a;
+  --accent-dark:#075f68;
+  --coral:#f54c61;
+  --coral-dark:#ca2441;
+  --line:#c4e4ee;
+  --dark:#0e1e26;
+}
 *{box-sizing:border-box}
-html,body{margin:0}
+html,body{margin:0;padding:0;scroll-behavior:smooth}
 body{font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);-webkit-font-smoothing:antialiased}
-a{color:var(--accent)}a:hover{color:var(--accent-dark)}
-a:focus-visible,button:focus-visible{outline:3px solid #f39a1e;outline-offset:3px}
+a:focus-visible,button:focus-visible{outline:3px solid #ffb703;outline-offset:3px}
 .wrap{max-width:1240px;margin:0 auto;padding:0 24px}
 
-/* Üst bar */
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
-.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font-weight:900;font-size:21px;letter-spacing:-.2px}
-.brand img{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(16,48,58,.12)}
-.nav{display:flex;align-items:center;gap:22px;font-weight:800;font-size:16px}
-.nav a{text-decoration:none}
-.nav .ghost{padding:9px 18px;border-radius:12px;border:2px solid var(--line);color:var(--ink);background:#fff}
-.nav .ghost:hover{border-color:var(--sky)}
-.nav .tahta-cta{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:14px;background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;font-weight:900;box-shadow:0 4px 0 #991830,0 8px 18px rgba(202,36,65,.24);transition:transform .15s ease,box-shadow .15s ease}
-.nav .tahta-cta:hover{color:#fff;transform:translateY(-2px);box-shadow:0 6px 0 #991830,0 12px 22px rgba(202,36,65,.3)}
-.nav .tahta-cta:active{transform:translateY(2px);box-shadow:0 2px 0 #991830}
-
-/* Kahraman */
-.hero{display:grid;grid-template-columns:1fr;gap:20px;align-items:center;min-height:calc(100svh - 92px);padding-bottom:28px}
-.copy{display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px}
-h1{margin:0;font-size:clamp(30px,7.6vw,66px);line-height:1.06;font-weight:900;letter-spacing:-.8px}
-h1 em{font-style:normal;color:var(--accent)}
-.lead{margin:0;font-size:clamp(16px,2.2vw,21px);line-height:1.5;color:var(--soft);max-width:560px}
-.papi{position:relative;width:min(56vw,220px);aspect-ratio:400/440;margin:0 auto}
-.papi::before{content:"";position:absolute;inset:8% 4% 0;border-radius:50%;background:radial-gradient(circle at 50% 45%,#ffffff 0,#d2f1fb 55%,rgba(210,241,251,0) 72%)}
-.papi>*{position:relative;width:100%;height:100%;display:block}
-.papi img{object-fit:cover;border-radius:50%;width:78%;height:auto;margin:11% auto 0}
-
-.actions{display:flex;flex-direction:column;gap:12px;width:100%;max-width:380px;margin-top:6px}
-.btn{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;padding:0 22px;border-radius:16px;text-decoration:none;font-weight:900;font-size:17px;transition:transform .15s ease,box-shadow .15s ease,background .15s}
-.btn:hover{transform:translateY(-2px)}
-.btn svg{flex:none}
-.btn small{display:block;font-size:11px;font-weight:700;opacity:.8;letter-spacing:.3px;text-transform:uppercase;line-height:1.1}
-.btn .t{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
-.btn-play{background:var(--accent);color:#fff;box-shadow:0 8px 0 var(--accent-dark),0 14px 24px rgba(11,127,138,.25);margin-bottom:8px}
-.btn-play:hover{color:#fff}
-.btn-play:active{transform:translateY(4px);box-shadow:0 4px 0 var(--accent-dark)}
-.btn-store{background:var(--dark);color:#fff}
-.btn-store:hover{color:#fff;box-shadow:0 10px 22px rgba(17,26,30,.25)}
-.btn-store.sub{background:#fff;color:var(--ink);border:2px solid var(--line);min-height:50px;font-size:15px}
-.btn-store.sub:hover{color:var(--ink);border-color:var(--sky)}
-.mini{display:flex;justify-content:center;gap:18px;font-weight:800;font-size:15px;margin-top:4px}
-
-/* Tahta/bilgisayar: QR kartı */
-.side{display:none}
-.qr-card{width:320px;padding:24px;border-radius:26px;background:#fff;box-shadow:0 16px 38px rgba(16,48,58,.14);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.qr-card h2{margin:0;font-size:21px;font-weight:900}
-.qr-card img{width:248px;height:248px;display:block;image-rendering:pixelated}
-.qr-card p{margin:0;font-size:14.5px;line-height:1.4;color:var(--soft)}
-.qr-card .stores{display:flex;flex-direction:column;gap:8px;width:100%}
-.qr-card .btn-store{min-height:44px;font-size:14px;border-radius:12px}
-
-/* Bilgi bölümü */
-.info{padding:56px 0 24px}
-.info h2{margin:0 0 22px;text-align:center;font-size:clamp(24px,4vw,34px);font-weight:900}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-.card{background:#fff;border-radius:20px;padding:22px;box-shadow:0 6px 18px rgba(16,48,58,.06)}
-.card h3{margin:0 0 6px;font-size:19px;font-weight:900}
-.card p{margin:0;color:var(--soft);line-height:1.5;font-size:15.5px}
-.card .ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;background:#d8f3fb;color:var(--accent)}
-footer{padding:28px 0 40px;text-align:center;color:var(--soft);font-size:14px;line-height:1.9}
-footer a{font-weight:700;text-decoration:none;margin:0 8px}
-
-/* Geniş ekran (bilgisayar, akıllı tahta) */
-@media (min-width:900px){
-  .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:56px;min-height:calc(100vh - 96px)}
-  .copy{align-items:flex-start;text-align:left;gap:22px}
-  .copy .papi{display:none}
-  .actions{flex-direction:row;align-items:center;max-width:none;gap:18px}
-  .actions .btn-play{min-height:78px;padding:0 44px;font-size:25px;border-radius:22px;margin-bottom:0}
-  .actions .btn-store,.mini{display:none}
-  .side{display:flex;align-items:center;justify-content:center;gap:34px}
-  .side .papi{width:clamp(220px,24vw,320px);margin:0}
-  .teacher-link{font-weight:900;font-size:18px}
+/* Kahraman şeridi (Şampiyonlar Ligi teması) */
+.hero-band{
+  background:linear-gradient(135deg,#0b2430 0%,#0b5d69 58%,#0f8b7d 100%);
+  color:#fff;
+  padding-bottom:52px;
+  border-bottom-left-radius:42px;
+  border-bottom-right-radius:42px;
+  box-shadow:0 20px 50px rgba(11,36,48,.2);
 }
-@media (max-width:899px){.teacher-link{display:none}.nav .hide-sm{display:none}}
-@media (max-width:420px){.nav{gap:12px;font-size:15px}.nav .ghost{padding:8px 12px}}
-@media (prefers-reduced-motion:reduce){.btn{transition:none}.btn:hover{transform:none}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font-weight:900;font-size:22px;letter-spacing:-.2px}
+.brand img{width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.nav{display:flex;align-items:center;gap:16px;font-weight:800;font-size:15.5px;flex-wrap:wrap}
+.nav a{text-decoration:none;color:#d8f6fb}
+.nav a:hover{color:#fff}
+.nav .ghost{padding:9px 18px;border-radius:12px;border:2px solid rgba(255,255,255,.32);color:#fff;background:rgba(255,255,255,.12)}
+.nav .ghost:hover{background:rgba(255,255,255,.22)}
+.nav .tahta-cta{
+  display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:14px;
+  background:linear-gradient(180deg,var(--coral),var(--coral-dark));color:#fff;
+  font-weight:900;box-shadow:0 4px 0 #991830,0 8px 18px rgba(202,36,65,.3);
+  transition:transform .15s ease,box-shadow .15s ease;
+}
+.nav .tahta-cta:hover{color:#fff;transform:translateY(-2px)}
+
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.08fr) auto;gap:28px;align-items:center;padding-top:20px}
+.hero-side{display:flex;align-items:center;justify-content:center;gap:22px}
+.papi-wrap{position:relative;width:clamp(190px,19vw,250px);aspect-ratio:400/440;flex:none;display:flex;align-items:center;justify-content:center}
+.papi-wrap::before{content:"";position:absolute;inset:10% 4% 2%;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.32) 0%,rgba(126,244,226,.18) 55%,rgba(126,244,226,0) 74%)}
+.papi-wrap .papi-slot{position:relative;width:100%;height:100%;display:block}
+.papi-wrap .papi-slot>img{object-fit:cover;border-radius:50%;width:82%;height:auto;margin:10% auto 0;display:block}
+.papi-bubble{position:absolute;top:2px;right:-6px;background:#fff;color:#0b5d69;font-weight:900;font-size:13.5px;padding:7px 13px;border-radius:16px 16px 16px 4px;box-shadow:0 8px 20px rgba(0,0,0,.18);z-index:2;pointer-events:none}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.26);
+  padding:7px 15px;border-radius:999px;font-weight:900;font-size:13.5px;color:#fff;
+}
+.hero-grid h1{margin:14px 0 12px;font-size:clamp(34px,4.8vw,60px);line-height:1.06;font-weight:900;letter-spacing:-.8px}
+.hero-grid h1 em{font-style:normal;color:#7ef4e2}
+.lead{margin:0 0 24px;font-size:clamp(16px,1.9vw,19px);color:#d7f3f7;line-height:1.55;max-width:600px;font-weight:700}
+
+.stat-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;max-width:580px;margin-bottom:26px}
+.stat-card{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.22);border-radius:16px;padding:13px 10px;text-align:center}
+.stat-card strong{display:block;font-size:19px;font-weight:900;color:#ffd166;line-height:1.15}
+.stat-card span{display:block;margin-top:4px;font-size:12.5px;font-weight:800;color:#e6fbff}
+
+.hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.btn-coral{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:58px;padding:0 28px;border-radius:18px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,var(--coral),var(--coral-dark));color:#fff;
+  font:900 18px/1 'Nunito',sans-serif;text-decoration:none;
+  box-shadow:0 5px 0 #991830,0 12px 24px rgba(202,36,65,.32);transition:transform .15s;
+}
+.btn-coral:hover{transform:translateY(-2px);color:#fff}
+.btn-outline{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:58px;padding:0 24px;border-radius:18px;border:2px solid rgba(255,255,255,.36);
+  background:rgba(255,255,255,.12);color:#fff;font:900 17px/1 'Nunito',sans-serif;
+  text-decoration:none;transition:transform .15s,background .15s;
+}
+.btn-outline:hover{transform:translateY(-2px);background:rgba(255,255,255,.2);color:#fff}
+.btn-main{
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-height:54px;padding:0 26px;border-radius:16px;border:0;cursor:pointer;
+  background:linear-gradient(180deg,#1094a0,#086770);color:#fff;
+  font:900 16.5px/1 'Nunito',sans-serif;text-decoration:none;
+  box-shadow:0 5px 0 #054950,0 12px 22px rgba(11,127,138,.25);transition:transform .15s;
+}
+.btn-main:hover{transform:translateY(-2px);color:#fff}
+
+.mobile-stores{display:none;margin-top:14px;gap:10px;flex-direction:column;max-width:380px}
+.mobile-stores a{
+  display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;
+  border-radius:14px;background:var(--dark);color:#fff;text-decoration:none;font-weight:900;font-size:15.5px;
+}
+
+.qr-card{
+  width:320px;padding:24px;border-radius:26px;background:#fff;color:var(--ink);
+  box-shadow:0 20px 44px rgba(0,0,0,.24);display:flex;flex-direction:column;
+  align-items:center;gap:12px;text-align:center;flex:none;
+}
+.qr-card h2{margin:0;font-size:21px;font-weight:900}
+.qr-card img{width:240px;height:240px;display:block;image-rendering:pixelated}
+.qr-card p{margin:0;font-size:14px;color:var(--soft);line-height:1.4;font-weight:700}
+.qr-stores{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%}
+.qr-stores a{background:var(--dark);color:#fff;text-decoration:none;font-weight:800;font-size:13.5px;padding:11px 8px;border-radius:12px;text-align:center}
+
+/* Bölümler */
+.sec{padding:52px 0 12px}
+.sec-title{text-align:center;margin:0 0 10px;font-size:clamp(26px,3.6vw,40px);font-weight:900;letter-spacing:-.5px;color:var(--ink)}
+.sec-sub{text-align:center;margin:0 auto 28px;max-width:680px;font-size:17px;color:var(--soft);font-weight:700;line-height:1.5}
+
+/* Rol sekmeleri */
+.role-tabs{display:flex;justify-content:center;gap:10px;margin-bottom:24px;flex-wrap:wrap}
+.rtab{
+  border:2px solid var(--line);background:#fff;color:var(--ink);
+  font:900 15.5px/1 'Nunito',sans-serif;padding:14px 22px;border-radius:16px;cursor:pointer;transition:.15s;
+}
+.rtab:hover{border-color:var(--accent)}
+.rtab.active{background:var(--ink);color:#fff;border-color:var(--ink);box-shadow:0 8px 20px rgba(16,45,56,.18)}
+.role-panel{
+  background:#fff;border:2px solid #d2ebf3;border-radius:28px;padding:30px;
+  display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;
+  box-shadow:0 16px 40px rgba(16,48,58,.08);
+}
+.checklist{list-style:none;padding:0;margin:16px 0 22px;display:grid;gap:10px}
+.checklist li{font-size:16px;font-weight:800;display:flex;align-items:center;gap:10px;color:var(--ink)}
+
+/* 4'lü Oyun Vitrini */
+.games-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:52px}
+.game-card{
+  background:#fff;border:2px solid #d6eef5;border-radius:24px;overflow:hidden;
+  box-shadow:0 12px 28px rgba(16,48,58,.08);transition:transform .18s;display:flex;flex-direction:column;
+}
+.game-card:hover{transform:translateY(-6px)}
+.game-card img{width:100%;height:160px;object-fit:cover;background:#e8f7f3}
+.game-card-body{padding:16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.game-tag{align-self:flex-start;font-size:11.5px;font-weight:900;padding:4px 10px;border-radius:999px;background:#e6f7f3;color:#0a6359}
+.game-card h3{margin:2px 0 0;font-size:18px;font-weight:900}
+.game-card p{margin:0;font-size:13.5px;color:var(--soft);font-weight:700;line-height:1.45}
+
+/* 3 Soruluk Canlı XP Meydan Okuması */
+.challenge{
+  background:linear-gradient(135deg,#102d38 0%,#095b65 100%);color:#fff;
+  border-radius:30px;padding:32px;margin-bottom:52px;
+  display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:center;
+  box-shadow:0 20px 50px rgba(16,45,56,.22);
+}
+.xp-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(255,183,3,.2);border:1.5px solid #ffb703;color:#ffd166;padding:6px 14px;border-radius:999px;font-weight:900;font-size:14px}
+.quiz-box{background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.22);border-radius:22px;padding:22px}
+.quiz-q{font-size:21px;font-weight:900;margin:0 0 14px}
+.quiz-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quiz-opt{
+  border:2px solid rgba(255,255,255,.24);background:rgba(255,255,255,.08);color:#fff;
+  font:800 15.5px/1.2 'Nunito',sans-serif;padding:13px;border-radius:14px;cursor:pointer;transition:.15s;
+}
+.quiz-opt:hover{background:rgba(255,255,255,.2)}
+.quiz-opt.ok{background:#16a34a;border-color:#4ade80}
+.quiz-opt.no{background:#dc2626;border-color:#f87171}
+
+/* Papi ile Akıllı Tahta 3 Adımlı Tanıtım */
+.sb-showcase{
+  background:#fff;border:2px solid #f7c4cd;border-radius:30px;padding:30px;margin-bottom:44px;
+  display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;
+  box-shadow:0 16px 38px rgba(202,36,65,.09);
+}
+.sb-kicker{display:inline-flex;align-items:center;gap:8px;background:#fff0f2;border:1.5px solid #f7b8c3;color:#b51d38;padding:6px 14px;border-radius:999px;font-weight:900;font-size:13px}
+.sb-steps{display:grid;gap:10px;margin:16px 0 22px}
+.sb-step{display:flex;align-items:center;gap:12px;background:#fff5f6;border:1.5px solid #f9d1d8;padding:12px 15px;border-radius:15px;font-weight:800;font-size:15px}
+.sb-step b{width:30px;height:30px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;flex:none}
+.sb-step code{background:#fff;padding:2px 7px;border-radius:6px;color:#0b5d69;font-weight:900}
+
+footer{padding:26px 0 42px;text-align:center;color:var(--soft);font-size:14px;line-height:1.9}
+footer a{color:var(--accent);font-weight:800;text-decoration:none;margin:0 10px}
+footer a:hover{text-decoration:underline}
+
+@media (max-width:960px){
+  .hero-grid,.role-panel,.challenge,.sb-showcase{grid-template-columns:1fr}
+  .games-grid{grid-template-columns:repeat(2,1fr)}
+  .hero-side{justify-content:center;margin-top:8px}
+  .qr-card{display:none}
+  .mobile-stores{display:flex}
+  .nav .hide-sm{display:none}
+  .hero-band{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+}
+@media (max-width:560px){
+  .games-grid,.quiz-opts,.stat-strip{grid-template-columns:1fr}
+  .hero-actions a{width:100%}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="/" aria-label="Diji Medu ana sayfa"><img src="/landing/papi-logo-96.webp" alt="" width="40" height="40">Diji Medu</a>
-    <nav class="nav" aria-label="Üst menü">
-      <a class="tahta-cta" href="/tahta/">🖥️ Akıllı Tahta</a>
-      <a class="hide-sm" href="https://dijimedu.com/blog/">Blog</a>
-      <a class="hide-sm" href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a>
-      <a class="ghost" href="/ingilizce/?baslangic=1">Giriş yap</a>
-    </nav>
-  </header>
+  <div class="hero-band">
+    <div class="wrap">
+      <header class="top">
+        <a class="brand" href="/" aria-label="Diji Medu ana sayfa"><img src="/landing/papi-logo-96.webp" alt="" width="42" height="42">Diji Medu</a>
+        <nav class="nav" aria-label="Üst menü">
+          <a class="tahta-cta" href="/tahta/">🖥️ Akıllı Tahta</a>
+          <a class="hide-sm" href="https://dijimedu.com/blog/">Blog</a>
+          <a class="hide-sm" href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a>
+          <a class="ghost" href="/ingilizce/?baslangic=1">Giriş yap</a>
+        </nav>
+      </header>
 
-  <main>
-    <section class="hero">
-      <div class="copy">
-        <div class="papi papi-slot" data-mood="merhaba"><img src="/landing/papi-256.webp" alt="Diji Medu maskotu Papi" width="256" height="256"></div>
-        <h1>İngilizceyi <em>Papi</em> ile oynayarak öğren!</h1>
-        <p class="lead">1–10. sınıf (İlkokul, Ortaokul, Lise) ve A1–B2 seviyeleri için kısa dersler, kelime oyunları ve haftalık lig. Kurulum gerekmez, istersen tarayıcıda hemen başla.</p>
-        <div class="actions" id="actions">
-          <a class="btn btn-store" id="primaryStore" data-store="android" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
-            <span class="t"><small>Telefonuna indir</small><span class="lbl">Google Play'den İndir</span></span>
-          </a>
-          <a class="btn btn-play" href="/ingilizce/">
-            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 4.8v14.4a1 1 0 0 0 1.5.86l11.3-7.2a1 1 0 0 0 0-1.72L9.5 3.94A1 1 0 0 0 8 4.8z"/></svg>
-            Tarayıcıda Oyna
-          </a>
-          <a class="btn btn-store sub" id="secondaryStore" data-store="ios" href="https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078" rel="noopener"><span class="lbl">App Store'dan İndir</span></a>
-          <a class="teacher-link" href="/ingilizce/?ogretmenGiris=1">Öğretmen girişi</a>
-        </div>
-        <div class="mini"><a href="/ingilizce/?baslangic=1">Giriş yap</a><a href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a><a href="https://dijimedu.com/blog/">Blog</a></div>
-      </div>
+      <section class="hero-grid">
+        <div>
+          <span class="kicker">🏆 A1–B2 Genel İngilizce &amp; 1–10. Sınıf (İlkokul · Ortaokul · Lise)</span>
+          <h1>Her Gün 5 Dakika Oyna, <em>İngilizcede Zirveye</em> Çık!</h1>
+          <p class="lead">Sıkıcı ezberleri bırak. Papi ile 3D oyunlarda yarış, haftalık ligde kupa kaldır ve İngilizceyi oynayarak kalıcı öğren — ister kendin için (A1–B2), ister okul destekli (1–10. sınıf)!</p>
 
-      <div class="side" aria-label="Telefona indir">
-        <div class="papi papi-slot" data-mood="merhaba"><img src="/landing/papi-256.webp" alt="" width="256" height="256"></div>
-        <div class="qr-card">
-          <h2>Telefonuna indir</h2>
-          <img src="/landing/indir-qr.svg" alt="Diji Medu indirme QR kodu" width="248" height="248">
-          <p>Kamerayla okut, telefonuna göre doğru mağaza açılsın.</p>
-          <div class="stores">
-            <a class="btn btn-store" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">Google Play</a>
-            <a class="btn btn-store" href="https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078" rel="noopener">App Store</a>
+          <div class="stat-strip">
+            <div class="stat-card"><strong>A1–B2 &amp; 1–10</strong><span>Herkese Uygun Seviyeler</span></div>
+            <div class="stat-card"><strong>3D Oyunlar</strong><span>Eğlenceli &amp; Hızlı Pratik</span></div>
+            <div class="stat-card"><strong>3 Saniye</strong><span>QR ile Akıllı Tahta</span></div>
+          </div>
+
+          <div class="hero-actions">
+            <a class="btn-coral" href="/ingilizce/">▶ Hemen Tarayıcıda Başla</a>
+            <a class="btn-outline" href="/tahta/">🖥️ Akıllı Tahta</a>
+          </div>
+
+          <div class="mobile-stores" id="mobileStores">
+            <a id="primaryStore" data-store="android" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">▶ Google Play'den İndir</a>
+            <a id="secondaryStore" data-store="ios" href="https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078" rel="noopener"> App Store'dan İndir</a>
           </div>
         </div>
+
+        <div class="hero-side">
+          <div class="papi-wrap">
+            <span class="papi-bubble" aria-hidden="true">Merhaba!</span>
+            <div class="papi-slot" data-mood="merhaba"><img src="/landing/papi-256.webp" alt="Diji Medu maskotu Papi" width="256" height="256"></div>
+          </div>
+
+          <div class="qr-card" aria-label="Uygulamayı indir">
+            <h2>📱 Uygulamayı İndir</h2>
+            <img src="/landing/indir-qr.svg" alt="Diji Medu indirme QR kodu" width="240" height="240">
+            <p>Kamerayla okut, telefonuna uygun mağaza açılsın.</p>
+            <div class="qr-stores">
+              <a href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">Google Play</a>
+              <a href="https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078" rel="noopener">App Store</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <main class="wrap">
+    <!-- Herkes İçin Tasarlandı -->
+    <section class="sec" aria-labelledby="kimIcin">
+      <h2 id="kimIcin" class="sec-title">Herkes İçin Tasarlandı: Kim İçin Bakıyorsun?</h2>
+      <p class="sec-sub">Hedefini seç, Diji Medu’nun sana özel tüm özelliklerini tek bakışta gör.</p>
+
+      <div class="role-tabs" id="roleTabs" role="tablist">
+        <button type="button" class="rtab active" data-role="ogrenci">🚀 Kendim İçin / Öğrenci</button>
+        <button type="button" class="rtab" data-role="ogretmen">👩‍🏫 İngilizce Öğretmeniyim</button>
+        <button type="button" class="rtab" data-role="veli">👨‍👩‍👧 Veliyim</button>
+      </div>
+
+      <div class="role-panel" id="rolePanel"></div>
+    </section>
+
+    <!-- Diji Medu Oyunları -->
+    <section class="sec" aria-labelledby="oyunlarBaslik">
+      <h2 id="oyunlarBaslik" class="sec-title">Oyna, Yarış, İngilizceyi Fethet!</h2>
+      <p class="sec-sub">Her gün birkaç dakika ayır; 3D oyunlarda rekor kır, XP topla ve öğrendiğin kelimeleri kalıcı hale getir!</p>
+      <div class="games-grid">
+        <article class="game-card">
+          <img src="/ingilizce/games-assets/kale-savaslari-cover.svg" alt="Kale Savaşları 3D" loading="lazy">
+          <div class="game-card-body"><span class="game-tag">🏰 3D Aksiyon</span><h3>Kale Savaşları 3D</h3><p>Doğru kelimeleri bil, mancınığı ateşle ve rakip kaleyi fethet!</p></div>
+        </article>
+        <article class="game-card">
+          <img src="/ingilizce/games-assets/halat-cekme-cover.svg" alt="Halat Çekme Stadyumu" loading="lazy">
+          <div class="game-card-body"><span class="game-tag">⚡ Hız &amp; Refleks</span><h3>Halat Çekme Stadyumu</h3><p>Hızlı düşün, doğru cevabı seç ve halatı kendi tarafına çek!</p></div>
+        </article>
+        <article class="game-card">
+          <img src="/ingilizce/games-assets/cumle-yarisi-cover.svg" alt="Cümle Yarışı" loading="lazy">
+          <div class="game-card-body"><span class="game-tag">🏁 Dil Bilgisi</span><h3>Cümle Yarışı</h3><p>Karışık kelimeleri doğru sıraya diz, bitiş çizgisini ilk sen geç!</p></div>
+        </article>
+        <article class="game-card">
+          <img src="/ingilizce/games-assets/kelime-golu-stadium-v1.webp" alt="Kelime Golü" loading="lazy">
+          <div class="game-card-body"><span class="game-tag">⚽ Stadyum Düellosu</span><h3>Kelime Golü</h3><p>Soruyu doğru yanıtla, şutu çek ve galibiyeti kutla!</p></div>
+        </article>
       </div>
     </section>
 
-    <section class="info" aria-labelledby="nelerVar">
-      <h2 id="nelerVar">Diji Medu'da neler var?</h2>
-      <div class="cards">
-        <article class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h12v15H6a2 2 0 0 0-2 2"/><path d="M8 8h6"/></svg></div>
-          <h3>Öğrenciler için</h3>
-          <p>Sınıfına ya da seviyene göre hazırlanmış parkurlarda adım adım ilerle. Kelime oyunlarıyla tekrar et, haftalık ligde arkadaşlarınla yarış.</p>
-        </article>
-        <article class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
-          <h3>Öğretmenler için</h3>
-          <p>Sınıfını kodla ekle, ödev ver, öğrencilerinin ilerlemesini tek panelden takip et. Akıllı tahtada tarayıcıdan açıp derste birlikte oynayın.</p>
-        </article>
-        <article class="card">
-          <div class="ico"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/></svg></div>
-          <h3>Veliler için</h3>
-          <p>Çocuğunun ne çalıştığını, ne kadar ilerlediğini düzenli e-postalarla gör. Ekran süresi oyunla değil, öğrenerek geçsin.</p>
-        </article>
+    <!-- 3 Soruluk Canlı XP Meydan Okuması -->
+    <section class="challenge" aria-labelledby="hizTesti">
+      <div>
+        <span class="xp-pill" id="xpPill">⚡ Kazanılan XP: 0 / 30 XP</span>
+        <h2 id="hizTesti" style="margin:14px 0 8px;font-size:clamp(24px,3vw,32px);font-weight:900;line-height:1.15">Kendini Şimdi Dene: 3 Soruluk Hız Meydan Okuması!</h2>
+        <p style="margin:0 0 18px;color:#cdeef3;font-size:16px;font-weight:700;line-height:1.5">Kayıt olmadan hemen 3 soruyu çöz, Papi’nin nasıl öğrettiğini 15 saniyede hisset!</p>
+        <img src="/ingilizce/discovery-assets/papi-kutlama.webp" alt="Papi Kutlama" width="120" height="120" style="width:120px;height:120px;object-fit:contain" loading="lazy">
+      </div>
+      <div class="quiz-box">
+        <div style="font-size:13px;font-weight:800;color:#7ef4e2;margin-bottom:6px" id="qStep">Soru 1 / 3 · Genel İngilizce &amp; Lise</div>
+        <p class="quiz-q" id="qText">“Achievement” kelimesinin Türkçesi nedir?</p>
+        <div class="quiz-opts" id="qOpts"></div>
+        <p id="qMsg" role="status" style="margin:12px 0 0;font-weight:800;min-height:22px;color:#ffd166"></p>
+      </div>
+    </section>
+
+    <!-- Papi ile Akıllı Tahta -->
+    <section class="sb-showcase" aria-labelledby="akilliTahtaBaslik">
+      <div>
+        <span class="sb-kicker">🖥️ ÖĞRETMENLER İÇİN YENİ ÖZELLİK</span>
+        <h2 id="akilliTahtaBaslik" style="margin:12px 0 8px;font-size:clamp(24px,3vw,30px);font-weight:900">Papi ile Akıllı Tahta: Şifresiz, 3 Saniyede Derste!</h2>
+        <p style="margin:0;color:var(--soft);font-weight:700;font-size:15.5px;line-height:1.5">Sınıfta öğrencilerin önünde e-posta veya şifre yazma derdi bitti. Telefonundan okut, panelin tahtada anında açılsın.</p>
+        <div class="sb-steps">
+          <div class="sb-step"><b>1</b> Akıllı tahtada <code>app.dijimedu.com/tahta</code> adresini aç</div>
+          <div class="sb-step"><b>2</b> Telefon kameranla QR kodu okut ve “Bu tahtayı aç”a dokun</div>
+          <div class="sb-step"><b>3</b> Sınıf Oyunları anında açılsın · Dersten sonra tek tıkla kapat!</div>
+        </div>
+        <a class="btn-coral" href="/tahta/">🖥️ Akıllı Tahta Ekranını Aç</a>
+      </div>
+      <div style="text-align:center">
+        <img src="/ingilizce/school-assets/teacher-invite-board.webp" alt="Papi ile Akıllı Tahta" style="width:100%;max-width:340px;border-radius:22px" loading="lazy">
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="wrap">
     <div>
+      <a href="/tahta/">Akıllı Tahta</a>
       <a href="https://dijimedu.com/blog/">Blog</a>
       <a href="https://dijimedu.com/gizlilik/">Gizlilik</a>
       <a href="/ingilizce/kullanim-kosullari.html">Kullanım koşulları</a>
@@ -246,25 +414,110 @@ footer a{font-weight:700;text-decoration:none;margin:0 8px}
     </div>
     <div>© Diji Medu</div>
   </footer>
-</div>
 
 <script>
-/* Cihaza göre mağaza sırası: iPhone/iPad'de App Store, diğer telefonlarda Google Play önde.
-   Geniş ekranlarda (bilgisayar, akıllı tahta) CSS büyük "Tarayıcıda Oyna" düğmesini ve QR kartını gösterir. */
 (function(){
-  var ua=navigator.userAgent||'';
-  var ios=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-  if(!ios)return;
-  var a=document.getElementById('primaryStore'),b=document.getElementById('secondaryStore');
-  var ah=a.getAttribute('href'),al=a.querySelector('.lbl').textContent;
-  a.setAttribute('href',b.getAttribute('href'));a.dataset.store='ios';a.querySelector('.lbl').textContent=b.querySelector('.lbl').textContent;
-  b.setAttribute('href',ah);b.dataset.store='android';b.querySelector('.lbl').textContent=al;
+  /* Mobilde iOS ise App Store düğmesini öne al */
+  try{
+    var ua=navigator.userAgent||'';
+    var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    var box=document.getElementById('mobileStores'),s1=document.getElementById('primaryStore'),s2=document.getElementById('secondaryStore');
+    if(ios&&box&&s1&&s2)box.insertBefore(s2,s1);
+  }catch(e){}
+
+  /* Herkes İçin Tasarlandı rol sekmeleri */
+  var roles={
+    ogrenci:{
+      title:'🚀 Kendi Hızında Öğren, Oynayarak Zirveye Çık!',
+      desc:'İster sıfırdan başla ister İngilizceni ileri taşı! A1–B2 genel İngilizce ve 1–10. sınıf (İlkokul · Ortaokul · Lise) parkurlarıyla her gün 5 dakikada fark yarat.',
+      list:[
+        '✅ A1, A2, B1, B2 genel İngilizce + 24 soruluk seviye tespiti',
+        '✅ 1–10. sınıf okul müfredatına birebir uyumlu parkurlar',
+        '✅ Sesli telaffuz, akıllı tekrar, haftalık lig ve 3D oyunlar'
+      ],
+      cta:'Ücretsiz Hemen Başla →',href:'/ingilizce/?baslangic=1',img:'/ingilizce/oyna-assets/oyna-papi-fly.png'
+    },
+    ogretmen:{
+      title:'👩‍🏫 İngilizce Öğretmenleri: Akıllı Tahtada 3 Saniyede Ders Başlat!',
+      desc:'Tahtada şifre yazma devri bitti. Telefonundan QR okut, Sınıf Oyunları ve öğretmen panelin tahtada anında açılsın.',
+      list:[
+        '✅ Papi ile Akıllı Tahta (QR veya kodla şifresiz giriş)',
+        '✅ Kale Savaşları 3D, Halat Çekme, Cümle Yarışı, Kelime Golü',
+        '✅ Tek tıkla ödev verme, sözlü yapma ve sınıf gelişim raporları'
+      ],
+      cta:'🖥️ Akıllı Tahta Ekranını Aç',href:'/tahta/',img:'/ingilizce/school-assets/teacher-invite-board.webp'
+    },
+    veli:{
+      title:'👨‍👩‍👧 Veliler: Ekran Süresi Oyuna Değil İngilizceye Dönüşsün!',
+      desc:'Çocuğunuzun hangi kelimeleri öğrendiğini, haftalık ilerlemesini ve çalışma düzenini düzenli e-posta özetleriyle takip edin.',
+      list:[
+        '✅ Güvenli ve yaşa uygun oyunlaştırılmış öğrenme ortamı',
+        '✅ Haftalık otomatik veli gelişim özetleri',
+        '✅ İlkokuldan liseye okul derslerine doğrudan destek'
+      ],
+      cta:'Veli Panelini İncele →',href:'/ingilizce/veli-paneli.html',img:'/ingilizce/discovery-assets/papi-kutlama.webp'
+    }
+  };
+  function renderRole(key){
+    var d=roles[key]||roles.ogrenci;
+    document.getElementById('rolePanel').innerHTML=
+      '<div><h3 style="margin:0 0 8px;font-size:clamp(21px,2.5vw,25px);font-weight:900">'+d.title+'</h3>'+
+      '<p style="margin:0;color:var(--soft);font-weight:700;font-size:15.5px;line-height:1.5">'+d.desc+'</p>'+
+      '<ul class="checklist">'+d.list.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul>'+
+      '<a class="btn-main" href="'+d.href+'">'+d.cta+'</a></div>'+
+      '<div style="text-align:center"><img src="'+d.img+'" alt="" style="width:100%;max-width:260px;object-fit:contain;border-radius:20px" loading="lazy"></div>';
+  }
+  document.querySelectorAll('#roleTabs .rtab').forEach(function(btn){
+    btn.onclick=function(){
+      document.querySelectorAll('#roleTabs .rtab').forEach(function(b){b.classList.remove('active');});
+      btn.classList.add('active');
+      renderRole(btn.dataset.role);
+    };
+  });
+  renderRole('ogrenci');
+
+  /* 3 Soruluk Canlı XP Meydan Okuması */
+  var quiz=[
+    {step:'Soru 1 / 3 · Genel İngilizce',q:'“Achievement” kelimesinin Türkçesi nedir?',opts:[['🏆 Başarı',1],['🌧️ Fırtına',0],['🧭 Harita',0],['🎨 Boya',0]]},
+    {step:'Soru 2 / 3 · Günlük & Akademik',q:'“Environment” ne anlama gelir?',opts:[['🚀 Uzay',0],['🌿 Çevre',1],['📚 Sözlük',0],['⏰ Dakika',0]]},
+    {step:'Soru 3 / 3 · Konuşma & Pratik',q:'“Improve” fiilinin anlamı hangisidir?',opts:[['😴 Uyumak',0],['🛑 Durdurmak',0],['📈 Geliştirmek',1],['📦 Paketlemek',0]]}
+  ];
+  var qi=0,xp=0;
+  function renderQuiz(){
+    var cur=quiz[qi];
+    document.getElementById('qStep').textContent=cur.step;
+    document.getElementById('qText').textContent=cur.q;
+    var box=document.getElementById('qOpts');
+    box.innerHTML='';
+    cur.opts.forEach(function(pair){
+      var b=document.createElement('button');
+      b.type='button';b.className='quiz-opt';b.textContent=pair[0];
+      b.onclick=function(){
+        if(pair[1]){
+          b.classList.add('ok');
+          xp+=10;
+          document.getElementById('xpPill').textContent='⚡ Kazanılan XP: '+xp+' / 30 XP';
+          if(qi<quiz.length-1){
+            document.getElementById('qMsg').textContent='🎉 Süper! +10 XP kazandın, sonraki soru geliyor…';
+            qi++;
+            setTimeout(function(){document.getElementById('qMsg').textContent='';renderQuiz();},850);
+          }else{
+            document.getElementById('qMsg').innerHTML='🏆 30/30 XP! Şampiyon gibisin — <a href="/ingilizce/" style="color:#7ef4e2">şimdi Diji Medu’da devam et →</a>';
+          }
+        }else{
+          b.classList.add('no');
+          document.getElementById('qMsg').textContent='💡 Yaklaştın! Doğru şıkkı tekrar dene.';
+        }
+      };
+      box.appendChild(b);
+    });
+  }
+  renderQuiz();
 })();
 </script>
 <script src="/ingilizce/papi-mascot.js?v=20261111-2" defer></script>
 <script src="/ingilizce/route-papi-walk-feedback.js?v=20261115-1" defer></script>
 <script>
-/* Canlı Papi: el sallar, sonra mutlu bekler; dokununca tepki verir. Betik yüklenmezse resim kalır. */
 window.addEventListener('DOMContentLoaded',function(){
   if(!window.DMPapi)return;
   document.querySelectorAll('.papi-slot').forEach(function(slot,i){
