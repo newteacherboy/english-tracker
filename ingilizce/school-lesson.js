@@ -39,7 +39,7 @@
     if(energyLeft()<1){try{await window.dmVerifiedGames.flush(state.runId);}catch(e){if(!e.energyEmpty)throw e;}}
     if(energyLeft()<1)throw Object.assign(Error('Enerji yetersiz'),{energyEmpty:true,enerjiKalan:0,enerjiMax:window.genelEnerjiMax||25});};
    return {
-    ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks,pictureWords},session:view(),
+    ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>D.sinif===9?{en:w.en,tr:w.tr}:({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks,pictureWords},session:view(),
     async request(action,payload){
      if(!current())throw Error('Hesap değişti.');if(action==='open'){if(state.justStarted){state.justStarted=false;return view();}/* [28 Eki 2026] oturum az önce başlatıldı: ikinci başlatma/durum isteği gereksiz */if(!practice){const fresh=await window.dmVerifiedGames.start('ba',state.runId,{classNo:D.sinif,units:[D.unite],stopNo:D.no,schoolVersion:9},words);if(!current())throw Error('Hesap değişti.');state.answers=fresh.answers||{};state.cursor=0;while(state.answers[state.cursor]?.complete&&state.cursor<tasks.length)state.cursor++;state.version++;}return view();}
      if(!['advance','comboReset'].includes(action))throw Error('Geçersiz okul işlemi.');
