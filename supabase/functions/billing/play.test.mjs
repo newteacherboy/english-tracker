@@ -31,7 +31,7 @@ test('account reference fits Play limits and differs per role', async () => {
 });
 test('each role sees only its own four prices', () => {
   assert.deepEqual(productsFor('student').map(p => p.id), ['diji_pro', 'diji_premium_pro']);
-  assert.deepEqual(productsFor('teacher').map(p => p.id), ['teacher_pro', 'teacher_premium_pro']);
+  assert.deepEqual(productsFor('teacher').map(p => p.id), ['teacher_premium_pro']);
   assert.deepEqual(PRODUCTS.diji_premium_pro.listPrice, { aylik: 79, yillik: 700 });
 });
 test('service JWT is RS256-signed for the androidpublisher scope', async () => {

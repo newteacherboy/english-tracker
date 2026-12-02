@@ -1,10 +1,10 @@
 // Öğretmen sınıfları (çoklu sınıf). Yalnız öğretmen oturumu; her işlem öğretmenin kendi kayıtlarıyla sınırlı.
 //   POST {action:'list'}                                   → plan, sınır, sınıflar (öğrencileriyle), sınıfı tanımlanmamış öğrenciler
-//   POST {action:'create', classNo, branch, name?}         → yeni sınıf + katılım kodu (plan sınırı: Free 1, Pro 5, Premium Pro sınırsız)
+//   POST {action:'create', classNo, branch, name?}         → yeni sınıf + katılım kodu (plan sınırı: Free 3, mevcut Pro 5, Premium Pro sınırsız)
 //   POST {action:'update', classId, name?, newCode?, archive?}
 //   POST {action:'move', studentId, classId}               → öğrenciyi kendi sınıflarından birine taşı
 //   POST {action:'report', classId, days:7|30}           → sınıf raporu (Free planda her zaman 7 gün)
-//   POST {action:'league', period:'week'|'month'|'all'}  → Sınıflar sekmesi (sınıf ligi); Free planda her listede yalnız ilk 2 öğrenci
+//   POST {action:'league', period:'week'|'month'|'all'}  → sınıf ligi; öğrenci sıralaması her planda açık
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { classError, cleanName, isUuid } from './rules.mjs';
 import { buildLeague } from './league.mjs';
@@ -47,6 +47,22 @@ Deno.serve(async req => {
       const r = await db.rpc('dm_teacher_league', { p_teacher: id, p_period: period });
       if (r.error) throw r.error;
       return reply(buildLeague(r.data));
+    }
+    if (['workspace','evaluation','assessments'].includes(body.action)) {
+      if (!isUuid(body.classId)) return reply({ ok: false, mesaj: 'Sınıf seçilmedi.' }, 400);
+      const params = { p_teacher: id, p_class: body.classId };
+      const evaluation = body.action === 'evaluation';
+      const assessments = body.action === 'assessments';
+      if (evaluation && !isUuid(body.studentId)) return reply({ ok: false, mesaj: 'Öğrenci seçilmedi.' }, 400);
+      const r = evaluation
+        ? await db.rpc('dm_classroom_student_evaluation', { ...params, p_student: body.studentId })
+        : assessments ? await db.rpc('dm_classroom_assessments', params)
+        : await db.rpc('dm_classroom_workspace', { ...params, p_days: Number(body.days) === 30 ? 30 : 7 });
+      if (r.error) {
+        if (r.error.code === 'P0001') return reply({ ok: false, ...classError(r.error) }, 404);
+        throw r.error;
+      }
+      return reply(assessments ? { ok: true, students: r.data } : { ok: true, ...r.data });
     }
     if (body.action === 'report') {
       if (!isUuid(body.classId)) return reply({ ok: false, mesaj: 'Sınıf seçilmedi.' }, 400);

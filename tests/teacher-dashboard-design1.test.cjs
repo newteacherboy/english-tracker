@@ -15,7 +15,7 @@ function mount(){
  const w=dom.window,calls=[];w.__calls=calls;
  w.dmTeacherPortalParkur=()=>calls.push('parkur');
  w.dmTeacherClassesOpen=()=>calls.push('classes');
- w.dmTeacherReportsOpen=()=>calls.push('class-reports');
+ w.dmTeacherLeagueOpen=()=>calls.push('classroom');
  const start=source.indexOf('function dmMidnightHome('),end=source.indexOf('\nfunction dmHome(){',start);
  assert.ok(start>=0&&end>start,'mount function preserved');
  w.eval('(()=>{const token=()=>\'teacher-test-token\';let dmAdminRoleToken=\'\',dmAdminRoleVerified=false;'+
@@ -50,17 +50,17 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
  assert.match(portal,/\['league','trophy','Sınıfım'\]/);
  assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
 });
-test('design 1 preserves 4 quick-access cards, 8 two-column actions, Papi, stats and personal Parkur',()=>{
+test('design 1 preserves 3 quick-access cards, 6 two-column actions, Papi, stats and personal Parkur',()=>{
  const f=mount();
  try{
   const b=f.board;
   assert.ok(b.classList.contains('dm-approved-home'));
   assert.ok(b.querySelector('.dm-approved-welcome>img[src="papi-help-v2.png"]'));
   assert.equal(b.querySelectorAll('.dm-midnight-stats button').length,2);
-  assert.equal(b.querySelectorAll('.dm-midnight-shortcuts>button').length,4);
-  assert.equal(b.querySelectorAll('.dm-midnight-actions>button').length,8);
-  assert.deepEqual([...b.querySelectorAll('.dm-midnight-shortcuts>button strong')].map(x=>x.textContent),['Sözlü Yap','Sınıf Oluştur','Raporlar','Artı-Eksi Ver']);
-  assert.deepEqual([...b.querySelectorAll('.dm-midnight-actions>button strong')].map(x=>x.textContent),['Ödev Ver','Sınıfına Duyuru Yap','Öğrenci Sohbetleri','Raporlar','Yarışma Yaptır','Konu Anlat','Sınıflarım','Sınıf Raporları']);
+  assert.equal(b.querySelectorAll('.dm-midnight-shortcuts>button').length,3);
+  assert.equal(b.querySelectorAll('.dm-midnight-actions>button').length,6);
+  assert.deepEqual([...b.querySelectorAll('.dm-midnight-shortcuts>button strong')].map(x=>x.textContent),['Sözlü Yap','Sınıf Oluştur','Artı-Eksi Ver']);
+  assert.deepEqual([...b.querySelectorAll('.dm-midnight-actions>button strong')].map(x=>x.textContent),['Ödev Ver','Sınıfına Duyuru Yap','Öğrenci Sohbetleri','Sınıfım','Yarışma Yaptır','Konu Anlat']);
   for(const im of b.querySelectorAll('img[src$=".svg"]')){
    const local=path.join('ingilizce',im.getAttribute('src'));
    assert.ok(fs.existsSync(local),local);
@@ -79,9 +79,9 @@ test('approved cards call the same working teacher handlers, never placeholder l
   [...f.board.querySelectorAll('.dm-midnight-shortcuts>button')].forEach(x=>x.click());
   [...f.board.querySelectorAll('.dm-midnight-actions>button')].forEach(x=>x.click());
   assert.deepEqual(f.calls,[
-   'oral','route:classroom','reports','owned:performance',
-   'owned:legacyHomework','owned:legacyAnnouncement','tool:öğrenci sohbetleri','reports',
-   'route:game','route:study','classes','class-reports'
+   'oral','route:classroom','owned:performance',
+   'owned:legacyHomework','owned:legacyAnnouncement','tool:öğrenci sohbetleri','classroom',
+   'route:game','route:study'
   ]);
  }finally{f.close()}
 });

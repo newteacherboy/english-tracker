@@ -1,7 +1,4 @@
 // Sınıflar sekmesi (sınıf ligi): ham ölçülerden sıralama üretir. Saf fonksiyon, Node testlerinde de çalışır.
-// Free planda yalnız genel sıralamanın ilk FREE_ROWS öğrencisi (tüm öğrenciler içinde) görünür. Diğer listelerde de yalnız
-// bu öğrenciler, listenin başındaysa görünür; kalanların yalnız SAYISI gider (isim/puan gitmez).
-export const FREE_ROWS = 2;
 export const CATEGORIES = ['genel', 'sure', 'kelime', 'dogruluk', 'gelisen', 'ilerleme', 'seri', 'odev'];
 const MIN_ANSWERS = { week: 30, month: 50, all: 50 };
 const DAY = 86400000;
@@ -67,40 +64,41 @@ function attention(list, now) {
   }).filter(Boolean).sort((a, b) => b.w - a.w);
 }
 
-function scope(list, visible, now, seen) {
-  const unlocked = !visible;
+function scope(list, now, seen) {
   const cats = {}, leaders = {};
   for (const key of CATEGORIES) {
-    const r = rank(list, key);
-    let n = 0; if (!unlocked) while (n < r.length && visible.has(r[n].id)) n++;
-    const keep = unlocked ? r : r.slice(0, n);
-    cats[key] = { rows: keep.map((s, i) => (seen.add(s), { rank: i + 1, id: s.id, value: DEF[key].show(s) })), hidden: r.length - keep.length, total: r.length };
-    if (r[0] && (unlocked || visible.has(r[0].id))) { seen.add(r[0]); leaders[key] = { id: r[0].id, value: DEF[key].show(r[0]) }; }
-    else if (r[0]) leaders[key] = { locked: true };
+    const ranked = rank(list, key);
+    cats[key] = { rows: ranked.map((s, i) => {
+      seen.add(s);
+      return { rank: i + 1, id: s.id, value: DEF[key].show(s) };
+    }), hidden: 0, total: ranked.length };
+    if (ranked[0]) leaders[key] = { id: ranked[0].id, value: DEF[key].show(ranked[0]) };
   }
-  const att = attention(list, now);
+  const attentionList = attention(list, now);
   return {
     count: list.length, categories: cats, leaders,
-    attention: { count: att.length, rows: unlocked ? att.slice(0, 20).map(a => (seen.add(a.s), { id: a.s.id, why: a.why })) : [] }
+    attention: { count: attentionList.length, rows: attentionList.slice(0, 20).map(({s,why}) => {
+      seen.add(s);
+      return { id: s.id, why };
+    }) }
   };
 }
 
 export function buildLeague(raw, { now = Date.now() } = {}) {
   const period = ['week', 'month', 'all'].includes(raw?.period) ? raw.period : 'week';
   const plan = raw?.plan || 'free';
-  const unlocked = plan === 'pro' || plan === 'premium_pro';
+  const compareClasses = plan === 'pro' || plan === 'premium_pro';
   const classes = Array.isArray(raw?.classes) ? raw.classes : [];
   const list = (Array.isArray(raw?.students) ? raw.students : []).map(s => derive(s, period));
   score(list, period);
   const seen = new Set();
-  const visible = unlocked ? null : new Set(rank(list, 'genel').slice(0, FREE_ROWS).map(s => s.id));
-  const scopes = { all: scope(list, visible, now, seen) };
-  for (const c of classes) scopes[c.id] = scope(list.filter(s => s.classId === c.id), visible, now, seen);
+  const scopes = { all: scope(list, now, seen) };
+  for (const c of classes) scopes[c.id] = scope(list.filter(s => s.classId === c.id), now, seen);
   const students = {};
   for (const s of seen) students[s.id] = card(s, classes);
-  const classLeague = classes.map(c => {
+  const classLeague = (compareClasses ? classes : []).map(c => {
     const m = list.filter(s => s.classId === c.id);
     return { id: c.id, label: label(c), name: c.name || null, count: m.length, avg: m.length ? Math.round(m.reduce((a, s) => a + s.genel, 0) / m.length) : 0 };
   }).sort((a, b) => b.avg - a.avg);
-  return { ok: true, plan, unlocked, freeRows: FREE_ROWS, period, weekStart: raw?.weekStart || null, classes: classes.map(c => ({ id: c.id, label: label(c), name: c.name || null })), classLeague, scopes, students };
+  return { ok: true, plan, unlocked: true, freeRows: null, period, weekStart: raw?.weekStart || null, classes: classes.map(c => ({ id: c.id, label: label(c), name: c.name || null })), classLeague, scopes, students };
 }

@@ -17,9 +17,9 @@ const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 
 const TEACHER_LIMITS: Record<string, unknown> = {
-  free: { plan: 'free', classes: 1, students: 40, activeHomework: 2, liveContestsPerMonth: 4, reports: false, parentReport: null, giftPro: 0, adminContact: false },
-  pro: { plan: 'pro', classes: 5, students: 200, activeHomework: null, liveContestsPerMonth: null, reports: true, parentReport: 'monthly', giftPro: 0, adminContact: false },
-  premium_pro: { plan: 'premium_pro', classes: null, students: 500, activeHomework: null, liveContestsPerMonth: null, reports: true, parentReport: 'weekly', giftPro: 3, adminContact: true },
+  free: { plan: 'free', classes: 3, students: null, activeHomework: null, reports: true, reportDays: [7], pdf: false, csv: false, compareClasses: false, batchParentReports: false },
+  pro: { plan: 'pro', classes: 5, students: null, activeHomework: null, reports: true, reportDays: [7, 30], pdf: true, csv: false, compareClasses: true, batchParentReports: false },
+  premium_pro: { plan: 'premium_pro', classes: null, students: null, activeHomework: null, reports: true, reportDays: [7, 30], pdf: true, csv: true, compareClasses: true, batchParentReports: true },
 };
 
 let cachedToken: { value: string; until: number } | null = null;

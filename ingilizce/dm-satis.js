@@ -333,16 +333,19 @@
     ],
   };
   const TEACHER = {
-    hero: { title: 'Öğretmen paketleri', text: 'Daha çok sınıf, sınırsız ödev ve detaylı raporlarla öğrencilerinin İngilizcesini adım adım takip et.' },
+    hero: { title: 'Öğretmen paketleri', text: 'Sınıfını takip et, gelişimi gör ve raporlarını paylaş.' },
     plans: [
-      { id: 'teacher_pro', plan: 'pro', name: 'Öğretmen Pro', short: 'Pro', list: { aylik: 59, yillik: 490 }, pitch: 'Birden çok şubesi olan öğretmenler için: 5 sınıf, sınırsız ödev, detaylı raporlar.',
-        chips: ['🏫 5 sınıf', '👩‍🎓 200 öğrenci', '📝 Sınırsız ödev', '📊 Detaylı raporlar'] },
-      { id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro', ribbon: 'Okul için ideal', list: { aylik: 149, yillik: 1190 }, pitch: 'Tüm okulun için: sınırsız sınıf, 500 öğrenci ve yöneticiyle doğrudan iletişim.',
-        chips: ['🏫 Sınırsız sınıf', '👩‍🎓 500 öğrenci', '🌍 Sınıflar arası lig', '🤝 Yöneticiyle iletişim'] },
+      { id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
+        list: { aylik: 149, yillik: 1190 }, pitch: 'Daha çok sınıf, daha uzun rapor geçmişi ve toplu çıktılar.',
+        chips: ['🏫 Sınırsız sınıf', '📊 30 günlük rapor', '📄 PDF ve CSV', '👥 Toplu veli özeti'] },
     ],
-    soon: 'Canlı sınıf yarışması · Veli raporu · Öğrencine Pro hediye',
-    table: [['🏫 Sınıf', '1', '5', 'Sınırsız'], ['👩‍🎓 Öğrenci', '40', '200', '500'], ['📝 Aktif ödev', '2', 'Sınırsız', 'Sınırsız'], ['📊 Raporlar', 'Temel', 'Detaylı', 'Detaylı'],
-      ['🌍 Sınıflar arası lig', '—', '—', '✓'], ['🤝 Yönetici iletişimi', '—', '—', '✓']],
+    table: [
+      ['Aktif sınıf', '3', 'Sınırsız'], ['Öğrenci listesi ve takip', 'Tümü', 'Tümü'],
+      ['Ödev ve sınıf araçları', 'Açık', 'Açık'], ['Rapor dönemi', '7 gün', '7 veya 30 gün'],
+      ['Veli özeti', 'Tek öğrenci', 'Tek öğrenci veya toplu'],
+      ['Sınıf çıktısı', 'Sınıf özeti', 'Ayrıntılı PDF ve CSV'],
+      ['Şube karşılaştırması', '—', 'Açık'],
+    ],
   };
 
   const TL = n => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
@@ -424,7 +427,7 @@
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
     const priceOf = pl => storePrice(pl, byId[pl.id], ui.period);
-    const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || cur;
+    const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || (role === 'teacher' && cur === 'pro' ? 'Mevcut Öğretmen Pro' : cur);
     const card = pl => {
       const pr = priceOf(pl), monthly = ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
       const isCur = cur === pl.plan, lower = cur === 'premium_pro' && pl.plan === 'pro';
@@ -441,7 +444,7 @@
     };
     const ic = i => i === 'bolt' || i === 'coin' ? `<img src="${IMG[i]}" alt="">` : i;
     const vals = v => v.map((x, k) => `<span class="${k === 2 ? 'top' : k === 1 ? 'on' : ''}">${esc(x)}</span>`).join('');
-    const pickPl = C.plans.find(x => x.plan === ui.pick) || C.plans[1];
+    const pickPl = C.plans.find(x => x.plan === ui.pick) || C.plans.at(-1);
     const pr = priceOf(pickPl);
     const trialReady = sellOpen && role === 'student' && cur === 'free' && pr.campaign;
     const trialPrice = storePrice(STUDENT.plans[1], byId.diji_premium_pro, 'aylik');
@@ -458,7 +461,7 @@
     root.classList.toggle('dmp-compact', role === 'student');
     const summaryRows = role === 'student' ? C.table.filter((_, i) => [0, 5, 7, 10, 12, 13].includes(i)) : C.table;
     const extraRows = role === 'student' ? C.table.filter((_, i) => ![0, 5, 7, 10, 12, 13].includes(i)) : [];
-    const rowHtml = rows => rows.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map((x, k) => `<td class="${k === 2 ? 'pre' : ''}">${esc(x)}</td>`).join('')}</tr>`).join('');
+    const rowHtml = rows => rows.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map((x, k) => `<td class="${k === (role === 'teacher' ? 1 : 2) ? 'pre' : ''}">${esc(x)}</td>`).join('')}</tr>`).join('');
     const storeName = iosApp ? 'App Store' : 'Google Play';
     root.innerHTML = `<div class="dmp-in">
       <div class="dmp-bar"><span>${role === 'teacher' ? 'ÖĞRETMEN PAKETLERİ' : 'DİJİ MEDU PAKETLERİ'}</span><button type="button" class="dmp-x" data-close aria-label="Kapat">${ICON_X}</button></div>
@@ -466,11 +469,11 @@
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
       ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
       ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${saving(C.plans[0].list)}'e varan indirim</em></button></div>` : ''}
-      <div class="dmp-plans" role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
+      <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}
       <h2 class="dmp-sec">Karşılaştır</h2>
-      <table class="dmp-table"><thead><tr><th></th><th>Free</th><th>Pro</th><th class="pre">Premium Pro</th></tr></thead>
+      <table class="dmp-table"><thead><tr><th></th><th>Free</th>${role === 'student' ? '<th>Pro</th>' : ''}<th class="pre">Premium Pro</th></tr></thead>
         <tbody>${rowHtml(summaryRows)}</tbody></table>
       ${extraRows.length ? `<details class="dmp-details"><summary>Tüm özellikleri karşılaştır</summary><table class="dmp-table"><thead><tr><th>Özellik</th><th>Free</th><th>Pro</th><th>Premium Pro</th></tr></thead><tbody class="dmp-small-rows">${rowHtml(summaryRows)}</tbody><tbody>${rowHtml(extraRows)}</tbody></table></details>` : ''}
       ${C.soon ? `<p class="dmp-soonline"><span class="dmp-soon">Yakında</span> ${esc(C.soon)}</p>` : ''}

@@ -11,7 +11,7 @@ export const PRODUCTS = Object.freeze({
 export const BASE_PLANS = Object.freeze(['aylik', 'yillik']);
 
 export function productsFor(role) {
-  return Object.entries(PRODUCTS).filter(([, p]) => p.role === role).map(([id, p]) => ({ id, ...p, basePlans: BASE_PLANS }));
+  return Object.entries(PRODUCTS).filter(([id, p]) => p.role === role && id !== 'teacher_pro').map(([id, p]) => ({ id, ...p, basePlans: BASE_PLANS }));
 }
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');

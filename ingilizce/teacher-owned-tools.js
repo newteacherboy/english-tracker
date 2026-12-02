@@ -105,7 +105,11 @@
     let completed=0,failed=[],failedIds=new Set();
     try{
      for(const id of ids){
-      try{await call('teacherPortalPerformance',{studentId:id,delta});completed++;}
+      try{
+       const updated=await call('teacherPortalPerformance',{studentId:id,delta});
+       completed++;
+       document.dispatchEvent(new CustomEvent('dm:teacher-performance',{detail:{studentId:id,points:updated.points}}));
+      }
       catch(e){failedIds.add(id);failed.push((students.find(p=>p.id===id)?.fullName||students.find(p=>p.id===id)?.username||'Öğrenci')+': '+(e.message||'İşlem hatası'));}
       status(ids.length+' öğrenciden '+completed+' işlem kaydedildi'+(failed.length?' · '+failed.length+' hata':'')+'…');
      }

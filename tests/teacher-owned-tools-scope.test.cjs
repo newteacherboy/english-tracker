@@ -6,13 +6,13 @@ const tools=fs.readFileSync('ingilizce/teacher-owned-tools.js','utf8');
 const portal=fs.readFileSync('ingilizce/teacher-portal.js','utf8');
 const server=fs.readFileSync('supabase/functions/diji-api/teacher-portal.mjs','utf8');
 test('all teacher workspaces launch own-class scoped tools',()=>{
- for(const key of ['performance','reports','legacyHomework'])assert(workspace.includes("openOwnedTool('"+key+"')"),key);
+ for(const key of ['performance','legacyHomework'])assert(workspace.includes("openOwnedTool('"+key+"')"),key);
  assert(workspace.includes("openOwnedTool('legacyAnnouncement')"));
- assert(workspace.includes("add(shortcuts,'Raporlar'"));
+ assert(workspace.includes("add(actions,'Sınıfım'"));
  // Sınıfım (sınıf ligi) öğretmen alt menüsünde, Konu Anlat'ın yanında bir sekmedir.
- assert(portal.includes('data-route="study"')&&portal.indexOf('data-route="league"')>portal.indexOf('data-route="study"'));
+ assert(portal.includes("['study','book','Konu Anlat']")&&portal.includes("['league','trophy','Sınıfım']"));
  assert(portal.includes('window.dmTeacherLeagueOpen'));
- assert(portal.includes("data-dash=\"reports\""));
+ assert(!portal.includes('data-dash="reports"'));
 });
 test('teacher tool class sources are authenticated teacher-classes only',()=>{
  assert(tools.includes("action:'list'"));
@@ -67,16 +67,13 @@ test('Artı-Eksi, Ödev and Duyuru use exact owned 5/A roster and class ID',asyn
  dom.window.close();
 });
 
-test('Sınıflarım and Sınıf Raporları live in Quick Actions, not All Tools',()=>{
+test('Sınıfım replaces the separate class and report actions',()=>{
  const a=workspace.indexOf("const actions=board.querySelector('.dm-midnight-actions')"),b=workspace.indexOf("board.dmSyncAdminTools=verified=>",a);
  assert(a>=0&&b>a);
  const quick=workspace.slice(a,b);
- assert.match(quick,/add\(actions,'Sınıflarım'/);
- assert.match(quick,/add\(actions,'Sınıf Raporları'/);
- const allTools=workspace.slice(b,workspace.indexOf("if(sessionStorage.getItem('ing_ogr_yonetici')",b));
- assert.doesNotMatch(allTools,/add\(extra,'Sınıflarım'/);
- assert.doesNotMatch(allTools,/add\(extra,'Sınıf Raporları'/);
- assert.match(quick,/dmTeacherReportsOpen/);
+ assert.match(quick,/add\(actions,'Sınıfım'/);
+ assert.doesNotMatch(quick,/add\(actions,'(?:Sınıflarım|Sınıf Raporları|Raporlar)'/);
+ assert.match(quick,/dmTeacherLeagueOpen/);
 });
 test('phone layout keeps teacher home and new actions visible without main scrolling',()=>{
  const css=fs.readFileSync('ingilizce/teacher-workspace.css','utf8');

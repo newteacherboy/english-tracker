@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildLeague, CATEGORIES, FREE_ROWS } from './league.mjs';
+import { buildLeague, CATEGORIES } from './league.mjs';
 
 const now = Date.parse('2026-11-11T20:00:00Z');
 const day = n => new Date(now - n * 86400000).toISOString();
@@ -11,21 +11,16 @@ const raw = plan => ({ plan, period: 'week', weekStart: '2026-11-09',
   classes: [{ id: A, classNo: 6, branch: 'A', name: null }, { id: B, classNo: 6, branch: 'B', name: 'Kuşlar' }],
   students: [1, 2, 3, 4, 5, 6].map(i => stu(i, i % 2 ? A : B)).concat(stu(7, null, { lastLogin: day(10), ok: 3, bad: 30 })) });
 
-test('free plan shows only the overall top 2 students anywhere', () => {
+test('Free includes complete student rankings and attention reasons; comparison stays paid', () => {
   const r = buildLeague(raw('free'), { now });
-  assert.equal(r.unlocked, false); assert.equal(FREE_ROWS, 2);
-  for (const sc of Object.values(r.scopes)) for (const k of CATEGORIES) {
-    const c = sc.categories[k];
-    assert.ok(c.rows.length <= 2, k);
-    assert.equal(c.rows.length + c.hidden, c.total);
+  assert.equal(r.unlocked, true);
+  for (const sc of Object.values(r.scopes)) for (const key of CATEGORIES) {
+    assert.equal(sc.categories[key].hidden, 0);
+    assert.equal(sc.categories[key].total, sc.categories[key].rows.length);
   }
-  const visible = new Set(Object.values(r.scopes).flatMap(sc => [...Object.values(sc.categories).flatMap(c => c.rows.map(x => x.id)), ...Object.values(sc.leaders).filter(x => x.id).map(x => x.id)]));
-  assert.deepEqual(Object.keys(r.students).sort(), [...visible].sort(), 'only visible students are described');
-  assert.equal(r.scopes.all.attention.rows.length, 0);
-  assert.equal(Object.keys(r.students).length, 2, 'only 2 student names in the whole response');
-  assert.deepEqual(r.scopes.all.categories.genel.rows.map(x => x.rank), [1, 2]);
-  assert.ok(Object.values(r.scopes.all.leaders).some(l => l.locked));
-  assert.ok(r.scopes.all.attention.count >= 1);
+  assert.equal(r.scopes.all.categories.genel.rows.length, 7);
+  assert.ok(r.scopes.all.attention.rows.some(row => row.id === 's7'));
+  assert.equal(r.classLeague.length, 0);
 });
 
 test('pro and premium pro see everything, including attention list', () => {

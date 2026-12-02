@@ -4,7 +4,7 @@ const style=document.createElement('link');style.rel='stylesheet';style.href='te
 const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261201-dock';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
- const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261130-first-action';
+ const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261130-first-action-20261202-classroom';
  script.onload=()=>resolve(true);script.onerror=()=>resolve(false);document.head.append(script);
 });
 async function openOwnedTool(key){
@@ -217,7 +217,7 @@ const dmHomeActions=[
  ['Ödev Ver','📝','Sınıfına ödev ve etkinlik gönder','ödev ver'],
  ['Duyurular','📣','Öğrencilerine duyuru gönder','duyurular'],
  ['Öğrenci Sohbetleri','💬','Öğrencilerinden gelen mesajları yanıtla','öğrenci sohbetleri'],
- ['Raporlar','📊','Sınıfın ve öğrencilerin gelişimini takip et',null]
+ ['Sınıfım','📊','Sınıfın ve öğrencilerin gelişimini takip et',null]
 ];
 const dmReportActions=[
  ['Ders İçi Performans','📈','ders içi performans'],
@@ -252,7 +252,6 @@ function dmUseTool(label){
  }
  launch();
 }
-function dmReportDialog(){void openOwnedTool('reports');}
 
 // Read only students scoped to the authenticated teacher portal.
 let dmRosterCache=null,dmRosterAt=0;
@@ -357,22 +356,15 @@ function dmMidnightHome(board,openOriginal){
  const shortcuts=board.querySelector('.dm-midnight-shortcuts');
  add(shortcuts,'Sözlü Yap',icon('mic'),dmOpenCanonicalOral);
  add(shortcuts,'Sınıf Oluştur',icon('people-add'),()=>openOriginal('classroom'));
- add(shortcuts,'Raporlar',icon('chart'),dmReportDialog);
  add(shortcuts,'Artı-Eksi Ver',icon('plus-minus'),()=>openOwnedTool('performance'));
  const actions=board.querySelector('.dm-midnight-actions');
  add(actions,'Ödev Ver',icon('clipboard'),()=>openOwnedTool('legacyHomework'));
  add(actions,'Sınıfına Duyuru Yap',icon('megaphone'),()=>openOwnedTool('legacyAnnouncement'));
  const chat=add(actions,'Öğrenci Sohbetleri',icon('chat'),()=>dmUseTool('öğrenci sohbetleri'));
  const badge=document.createElement('span');badge.className='dm-v2-chat-badge';badge.dataset.v2ChatCount='';badge.hidden=true;chat.querySelector('i').after(badge);
- add(actions,'Raporlar',icon('chart'),dmReportDialog);
+ add(actions,'Sınıfım',icon('chart'),()=>window.dmTeacherLeagueOpen?.());
  add(actions,'Yarışma Yaptır',icon('games'),()=>openOriginal('game'));
  add(actions,'Konu Anlat',icon('books'),()=>openOriginal('study'));
- // Direct access to the actual teacher-owned classroom and comprehensive reports.
- add(actions,'Sınıflarım',icon('school'),classes);
- add(actions,'Sınıf Raporları',icon('report'),()=>{
-  if(window.dmTeacherReportsOpen)window.dmTeacherReportsOpen();
-  else window.yoToast?.('Sınıf raporları yüklenemedi. Sayfayı yenile.');
- });
  // No "Tüm araçlar" DOM is created for regular teachers.
  board.dmSyncAdminTools=verified=>{
   const previous=board.querySelector('.dm-midnight-tools');
@@ -384,8 +376,7 @@ function dmMidnightHome(board,openOriginal){
   const extra=details.querySelector('.dm-midnight-extra');
   add(extra,'Öğretmen Paneli',icon('cap'),()=>openOriginal('teacher'));
   add(extra,'Öğrenciler',icon('people'),dmStudentList);
-  add(extra,'Rubrik','📈',()=>dmUseTool('rubrik'));
-  if(window.dmAdminGiftOpen)add(extra,'Hediye Üyelik','🎁',()=>window.dmAdminGiftOpen());
+   if(window.dmAdminGiftOpen)add(extra,'Hediye Üyelik','🎁',()=>window.dmAdminGiftOpen());
   if(window.dmAdminAdsOpen)add(extra,'Reklam Ayarları','📺',()=>window.dmAdminAdsOpen());
   if(window.dmAdminPushOpen)add(extra,'Bildirim Gönder','🔔',()=>window.dmAdminPushOpen());
  };
@@ -443,7 +434,6 @@ function dmHome(){
  add(actions,'Öğrenci Sohbetleri','💬','Mesajları oku ve yanıtla',()=>dmUseTool('öğrenci sohbetleri'),'v2-pink');
  const chatBadge=document.createElement('span');chatBadge.className='dm-v2-chat-badge';chatBadge.dataset.v2ChatCount='';chatBadge.hidden=true;actions.lastElementChild.append(chatBadge);
  const secondary=board.querySelector('[data-v2-secondary]');
- add(secondary,'Raporlar','📊','Performans, zayıf noktalar, veli özetleri ve sınav sonuçları',dmReportDialog,'v2-lavender');
  add(secondary,'Yarışma Yaptır','🎮','Oyunlar sekmesine geç ve sınıfınla eğlen',()=>openOriginal('game'),'v2-green v2-feature');
  add(secondary,'Konu Anlat','📚','Yeni konuyu anlat, birlikte öğren',()=>openOriginal('study'),'v2-feature v2-peach');
  const quick=board.querySelector('[data-v2-quick]');
@@ -454,13 +444,11 @@ function dmHome(){
  add(quick,'Sözlü Yap','🎤','Sözlü değerlendirme',dmOpenCanonicalOral);
  // Çoklu sınıf ve sınıf raporları (4 Kas 2026); yönetici için hediye üyelik.
  add(quick,'Sınıfım','🏆','Sınıf ligi ve öğrenci sıralaması',()=>window.dmTeacherLeagueOpen?window.dmTeacherLeagueOpen():window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.'));
- if(window.dmTeacherClassesOpen)add(quick,'Sınıflarım','🗂️','Sınıf kodları ve öğrenci taşıma',()=>window.dmTeacherClassesOpen());
- if(window.dmTeacherReportsOpen)add(quick,'Sınıf Raporları','📈','Süre, doğruluk, zor kelimeler',()=>window.dmTeacherReportsOpen());
  try{if(window.dmAdminGiftOpen&&sessionStorage.getItem('ing_ogr_yonetici')==='1')add(quick,'Hediye Üyelik','🎁','Plan hediye et',()=>window.dmAdminGiftOpen());}catch{}
  try{if(window.dmAdminAdsOpen&&sessionStorage.getItem('ing_ogr_yonetici')==='1')add(quick,'Reklam Ayarları','📺','Tek tuşla kapat',()=>window.dmAdminAdsOpen());}catch{}
  try{if(window.dmAdminPushOpen&&sessionStorage.getItem('ing_ogr_yonetici')==='1')add(quick,'Bildirim Gönder','🔔','Android ve iPhone',()=>window.dmAdminPushOpen());}catch{}
  const nav=board.querySelector('[data-v2-nav]');
- for(const [icon,title,run] of [['⌂','Ana Sayfa',()=>board.scrollIntoView({behavior:'smooth'})],['👥','Öğrenciler',dmStudentList],['🏆','Sınıfım',()=>window.dmTeacherLeagueOpen?.()],['🏫','Sınıflarım',()=>window.dmTeacherClassesOpen?window.dmTeacherClassesOpen():openOriginal('classroom')],['📋','Ödevler',()=>dmUseTool('ödev ver')],['📣','Duyurular',()=>dmUseTool('duyurular')],['📊','Raporlar',dmReportDialog],['📈','Rubrik',()=>dmUseTool('rubrik')],['⚙','Öğretmen Paneli',()=>openOriginal('teacher')]]){
+ for(const [icon,title,run] of [['⌂','Ana Sayfa',()=>board.scrollIntoView({behavior:'smooth'})],['👥','Öğrenciler',dmStudentList],['🏆','Sınıfım',()=>window.dmTeacherLeagueOpen?.()],['📋','Ödevler',()=>dmUseTool('ödev ver')],['📣','Duyurular',()=>dmUseTool('duyurular')],['⚙','Öğretmen Paneli',()=>openOriginal('teacher')]]){
   const button=document.createElement('button');button.type='button';button.innerHTML='<span>'+icon+'</span>'+title;button.addEventListener('click',run);nav.append(button);
  }
  }

@@ -173,32 +173,21 @@ test('pagination ignores old cached module buttons without triggering a re-injec
 });
 
 
-test('approved Sınıfım design 1 keeps live data, tabs, search, class actions and premium restrictions',()=>{
- const source=fs.readFileSync('ingilizce/teacher-league.js','utf8');
- const html=fs.readFileSync('ingilizce/index.html','utf8');
- assert.match(source,/dml-class-banner/);
- assert.match(source,/dml-metrics/);
- assert.match(source,/dml-tabs/);
- assert.match(source,/dml-student-list/);
- assert.match(source,/data-add-students/);
- assert.match(source,/data-class-reports/);
- assert.match(source,/data-search/);
- assert.match(source,/data-filter/);
- assert.match(source,/data-expand/);
+test('unified Sınıfım keeps live reports, working class tools and tier-specific actions',()=>{
+ const source=fs.readFileSync('ingilizce/teacher-classroom.js','utf8');
+ assert.match(index,/teacher-classroom\.js\?v=/);
+ assert.doesNotMatch(index,/teacher-(?:league|reports)\.js\?v=/);
+ assert.match(sw,/teacher-classroom\.css/);
+ assert.match(source,/request\('workspace'/);
+ assert.match(source,/request\('evaluation'/);
+ assert.match(source,/data-tcw-search/);
+ assert.match(source,/data-tcw-sort/);
  assert.match(source,/window\.dmTeacherClassesOpen/);
- assert.match(source,/window\.dmTeacherReportsOpen/);
- assert.match(source,/window\.dmTeacherBulkStudentsOpen/);
- assert.match(source,/action: 'league'/);
- assert.match(source,/category\.hidden/);
- assert.match(source,/!d\.unlocked/);
- assert.match(source,/dml-board/);
- assert.match(source,/DESIGN_ONE_CSS/);
- assert.match(html,/teacher-league\.js\?v=20261115-design-one-1/);
- assert.match(html,/teacher-portal\.js\?v=20261130-teacher-coral/);
- assert.match(fs.readFileSync('ingilizce/sw.js','utf8'),/const SURUM = 'diji-v\d+-[^']+'/);
- assert.match(portal,/window\.dmTeacherBulkStudentsOpen = \(\) => openBulkStudents\(\)/);
+ assert.match(source,/window\.dmTeacherPortal\.addStudents/);
+ assert.match(source,/hasPremium\(\)\?exportCsv/);
+ assert.match(source,/setAttribute\('aria-current','true'\)/);
+ assert.match(source,/tcw-board/);
 });
-
 
 test('approved admin teachers purple design preserves real approval, code, create and list workflows',()=>{
  const source=fs.readFileSync('ingilizce/teacher-portal.js','utf8');
