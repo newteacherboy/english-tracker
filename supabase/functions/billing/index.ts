@@ -53,7 +53,10 @@ async function session(req: Request) {
   const token = req.headers.get('x-diji-token') || '';
   if (token.length < 16 || token.length > 1024) return null;
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const { data: s, error } = await db.from('portal_sessions').select('student_id,teacher_id,role,expires_at,teacher_portal_access_id').eq('token_hash', hash).maybeSingle();
+  let { data: s, error } = await db.from('portal_sessions').select('student_id,teacher_id,role,expires_at,teacher_portal_access_id,session_scope').eq('token_hash', hash).maybeSingle();
+  if (error && ['42703', 'PGRST204'].includes(error.code)) {
+    ({ data: s, error } = await db.from('portal_sessions').select('student_id,teacher_id,role,expires_at,teacher_portal_access_id').eq('token_hash', hash).maybeSingle() as any);
+  }
   if (error) throw Error('session_unavailable');
   if (!s || !Number.isFinite(Date.parse(s.expires_at)) || Date.parse(s.expires_at) <= Date.now()) return null;
   if (s.role === 'student' && s.student_id && !s.teacher_portal_access_id) {
@@ -64,7 +67,7 @@ async function session(req: Request) {
     const demo = st.username === 'dijimedu_demo';
     return { role: 'student', id: st.id as string, canBuy: !guest || demo, sandboxOnly: demo };
   }
-  if (s.role === 'teacher' && s.teacher_id) return { role: 'teacher', id: s.teacher_id as string, canBuy: true };
+  if (s.role === 'teacher' && s.teacher_id) return { role: 'teacher', id: s.teacher_id as string, canBuy: s.session_scope !== 'smartboard' };
   return null;
 }
 

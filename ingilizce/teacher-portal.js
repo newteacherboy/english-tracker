@@ -1,6 +1,6 @@
 (()=>{'use strict';
- const endpoint='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',mode=!!window.dmTeacherPortalMode;
- function saveState(s){sessionStorage.setItem('dm_tp_session',JSON.stringify(s));if(mode)window.dmTeacherGrade7Games=s.route==='games';window.dmTeacherDevice?.remember(s);}
+ const endpoint='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',mode=!!window.dmTeacherPortalMode,smartboardMode=!!window.dmSmartboardMode;
+ function saveState(s){sessionStorage.setItem('dm_tp_session',JSON.stringify(s));if(mode)window.dmTeacherGrade7Games=smartboardMode||s.route==='games';if(!s?.smartboard)window.dmTeacherDevice?.remember(s);}
  function rememberRoute(route){const s=state();if(s){s.route=route;saveState(s);}}
  const state=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null');}catch{return null;}};
  // Direct calls keep owner, participant and personal tokens explicit.
@@ -22,7 +22,7 @@
   view.shade.classList.add('tp-glass-login');
   view.shade.querySelector('h1').insertAdjacentHTML('beforebegin','<img class="tp-code-cap" src="teacher-dashboard-assets/cap.svg" alt="" width="48" height="48">');
  }
- function openLogin(){const v=sheet('İngilizce Öğretmeni Girişi','<p>E-postana gönderilen 6 veya 8 haneli öğretmen kodunu gir.</p>'+codeField('code','Öğretmen giriş kodun')+'<button class="tp-primary">Giriş Yap</button><button type="button" data-reset>Kodumu Unuttum</button><small>E-posta doğrulaması ve öğretmen hesabı onayı gerekir.</small>');styleCodeSheet(v);v.shade.querySelector('[data-reset]').onclick=resetRequest;submit(v,async f=>{const r=await api('teacherPortalLogin',{code:f.get('code')},'');if(r.personal){handoffPersonal(r);return;}const preview=await api('teacherPortalParticipant',{self:true},r.token);saveState({teacherToken:r.token,name:r.name,participant:preview,playAsSelf:true,route:'home'});location.assign('./?ogretmen=1');});}
+ function openLogin(){const v=sheet('İngilizce Öğretmeni Girişi','<p>E-postana gönderilen 6 veya 8 haneli öğretmen kodunu gir.</p>'+codeField('code','Öğretmen giriş kodun')+'<button class="tp-primary">Giriş Yap</button><button type="button" data-reset>Kodumu Unuttum</button><small>E-posta doğrulaması ve öğretmen hesabı onayı gerekir.</small>');styleCodeSheet(v);v.shade.querySelector('[data-reset]').onclick=resetRequest;submit(v,async f=>{const r=await api('teacherPortalLogin',{code:f.get('code')},'');if(r.personal){handoffPersonal(r);return;}const preview=await api('teacherPortalParticipant',{self:true},r.token);saveState({teacherToken:r.token,name:r.name,participant:preview,playAsSelf:true,route:'home'});try{const raw=window.dmTeacherDevice?.storage?.getItem('dm_pending_smartboard_v1')||sessionStorage.getItem('dm_pending_smartboard_v1');const p=raw?JSON.parse(raw):null;if(p&&(p.pairToken||p.manualCode)&&Date.now()-Number(p.savedAt||0)<=600000){const u=new URL('./tahta/',location.href);if(p.pairToken)u.searchParams.set('p',p.pairToken);else if(p.manualCode)u.searchParams.set('kod',p.manualCode);location.assign(u.href);return;}}catch{}location.assign('./?ogretmen=1');});}
  function resetRequest(){const v=sheet('Öğretmen Kodumu Unuttum','<label>Kişisel kullanıcı adın<input name="username" required maxlength="40" autocomplete="username"></label><label>Kayıtlı e-posta adresin<input name="email" required type="email" autocomplete="email"></label><button class="tp-primary">Yenileme bağlantısı gönder</button>');styleCodeSheet(v);submit(v,async f=>{const r=await api('teacherPortalResetRequest',Object.fromEntries(f),'');v.error(r.mesaj);});}
  async function resetPage(){const token=new URLSearchParams(location.hash.slice(1)).get('token');history.replaceState(null,'',location.pathname);const v=sheet('Yeni Öğretmen Giriş Kodu',codeField('code','Yeni 6 veya 8 haneli kod')+codeField('confirm','Yeni kodu tekrar yaz')+'<button class="tp-primary">Kodumu Yenile</button>');styleCodeSheet(v);v.shade.querySelector('.tp-close').onclick=()=>location.assign('./?ogretmenGiris=1');submit(v,async f=>{if(f.get('code')!==f.get('confirm'))throw Error('Kodlar eşleşmiyor.');const r=await api('teacherPortalReset',{resetToken:token,code:f.get('code')},'');v.form.replaceChildren();const message=document.createElement('p');message.textContent=r.mesaj;const link=document.createElement('a');link.href='./?ogretmenGiris=1';link.textContent='Öğretmen girişine dön';v.form.append(message,link);});}
 
@@ -144,7 +144,53 @@
   }
   await reload();
  }
- function openProfile(){const v=sheet('Öğretmen Profilim','<p>Öğretmen alanında enerji harcanmaz ve ödül kazanılmaz. Yalnızca sıralama kaydedilir.</p><p>✅ Kişisel öğretmen hesabının e-posta adresi doğrulanmış. Bu doğrulama, özel kodla giriş için zaten zorunludur.</p><p data-name></p><button type="button" data-game-player>🎮 Oyunlarda öğretmen / öğrenci seç</button><button type="button" data-appearance>🎨 Kişisel Karakterimi Düzenle</button><button type="button" data-change class="tp-primary">Giriş Kodumu Değiştir</button><button type="button" data-personal>Kişisel Hesabıma Dön</button><button type="button" data-exit>Öğretmen Alanından Çık</button>');v.shade.setAttribute('data-dm-theme-profile','');const themeButton=window.dmDayNightTheme?.createButton();if(themeButton)v.form.prepend(themeButton);v.shade.querySelector('[data-name]').textContent=state()?.name||'';v.shade.querySelector('[data-game-player]').onclick=()=>{v.close();const s=state();s.playAsSelf=!s.playAsSelf;saveState(s);window.yoToast?.(s.playAsSelf?'Oyunlar öğretmen olarak açılacak.':'Oyun açılırken öğrenci veya misafir seçebilirsin.');};v.shade.querySelector('[data-appearance]').onclick=()=>{v.close();window.dmCharacterBuilder?.open?.();};v.shade.querySelector('[data-personal]').onclick=window.dmTeacherPortalPersonal;v.shade.querySelector('[data-exit]').onclick=async()=>{const s=state();try{await api('cikis',{},s?.teacherToken);await api('cikis',{},s?.participant?.token);}catch{}window.dmTeacherPortalExit();};v.shade.querySelector('[data-change]').onclick=()=>{const c=sheet('Giriş Kodumu Değiştir',codeField('currentCode','Mevcut giriş kodun')+codeField('code','Yeni 6 veya 8 haneli kod')+codeField('confirm','Yeni kodu tekrar yaz')+'<button class="tp-primary">Kodu Değiştir</button>');submit(c,async f=>{if(f.get('code')!==f.get('confirm'))throw Error('Kodlar eşleşmiyor.');await api('teacherPortalChangeCode',Object.fromEntries(f));window.dmTeacherPortalExit();});};}
+ function openSmartboardHub(){
+  if(smartboardMode)return;
+  const v=sheet('🖥️ Papi ile Akıllı Tahta','<p style="margin-top:0">Akıllı tahtada <strong>app.dijimedu.com/tahta</strong> adresini aç, QR kodu telefon kameranla okut ya da tahtadaki 6 haneli kodu aşağıya yaz:</p><div style="display:flex;gap:8px;align-items:stretch;margin:10px 0 14px"><input name="boardCode" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Tahta kodu" style="flex:1;min-width:0;text-align:center;font:900 22px/1.2 ui-monospace,monospace;letter-spacing:4px;text-transform:uppercase;padding:12px;border:2px solid #0f8b7d;border-radius:14px;background:#e8f7f3;color:#123338"><button type="submit" class="tp-primary" style="flex:none;background:linear-gradient(180deg,#f54c61,#ca2441);border:0;color:#fff;padding:0 18px;border-radius:14px;font-weight:900;white-space:nowrap">✓ Tahtayı Aç</button></div><p data-sb-ok style="margin:0 0 10px;font-weight:800;color:#0a6359"></p><h3 style="margin:12px 0 6px;font-size:15px">Açık Akıllı Tahtalar</h3><div data-sb-list><p>Yükleniyor…</p></div>');
+  const holder=v.form.querySelector('[data-sb-list]');
+  const okEl=v.form.querySelector('[data-sb-ok]');
+  const codeInput=v.form.elements.boardCode;
+  const fmt=raw=>{const c=String(raw||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);return c.length>3?c.slice(0,3)+'-'+c.slice(3):c;};
+  codeInput.oninput=()=>{codeInput.value=fmt(codeInput.value);};
+  const load=async()=>{
+   try{
+    const r=await api('smartboardListActive');
+    holder.replaceChildren();
+    const items=r.items||[];
+    if(!items.length){const p=document.createElement('p');p.textContent='Şu anda açık akıllı tahta oturumu yok.';holder.append(p);return;}
+    for(const item of items){
+     const row=document.createElement('div');
+     row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1.5px solid #c5e3db;border-radius:14px;background:#f2faf7;margin:8px 0';
+     const info=document.createElement('div');
+     const title=document.createElement('strong');title.style.display='block';title.textContent=item.boardLabel||'Akıllı Tahta';
+     const sub=document.createElement('small');
+     const leftMin=item.expiresAt?Math.max(1,Math.ceil((Date.parse(item.expiresAt)-Date.now())/60000)):60;
+     sub.textContent='Kalan süre: ~'+leftMin+' dk';
+     info.append(title,sub);
+     const btn=document.createElement('button');btn.type='button';btn.textContent='Tahtayı Kapat';
+     btn.style.cssText='flex:none;border:1.5px solid #f7b8c3;background:#fff0f2;color:#a61e35;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer';
+     btn.onclick=async()=>{
+      btn.disabled=true;v.error('');okEl.textContent='';
+      try{await api('smartboardRevoke',{pairingId:item.id});okEl.textContent='Tahta oturumu kapatıldı. Telefon oturumun devam ediyor.';await load();}
+      catch(e){v.error(e.message||'Tahta kapatılamadı.');btn.disabled=false;}
+     };
+     row.append(info,btn);holder.append(row);
+    }
+   }catch(e){v.error(e.message||'Aktif tahtalar yüklenemedi.');}
+  };
+  submit(v,async f=>{
+   const clean=String(f.get('boardCode')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+   if(clean.length!==6)throw Error('Tahtadaki 6 karakterli kodu eksiksiz yaz.');
+   okEl.textContent='';
+   const res=await api('smartboardApprove',{manualCode:clean});
+   codeInput.value='';
+   okEl.textContent='✓ '+(res.boardLabel||'Akıllı Tahta')+' onaylandı! Sınıf Oyunları birkaç saniye içinde açılacak.';
+   await load();
+  });
+  void load();
+ }
+ function openSmartboardSessions(){openSmartboardHub();}
+ function openProfile(){if(smartboardMode){teacherDestination('games');return;}const v=sheet('Öğretmen Profilim','<p>Öğretmen alanında enerji harcanmaz ve ödül kazanılmaz. Yalnızca sıralama kaydedilir.</p><p>✅ Kişisel öğretmen hesabının e-posta adresi doğrulanmış. Bu doğrulama, özel kodla giriş için zaten zorunludur.</p><p data-name></p><button type="button" data-smartboards style="background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;border:0;font-weight:900;box-shadow:0 4px 0 #991830">🖥️ Akıllı Tahtada Aç / Yönet</button><button type="button" data-game-player>🎮 Oyunlarda öğretmen / öğrenci seç</button><button type="button" data-appearance>🎨 Kişisel Karakterimi Düzenle</button><button type="button" data-change class="tp-primary">Giriş Kodumu Değiştir</button><button type="button" data-personal>Kişisel Hesabıma Dön</button><button type="button" data-exit>Öğretmen Alanından Çık</button>');v.shade.setAttribute('data-dm-theme-profile','');const themeButton=window.dmDayNightTheme?.createButton();if(themeButton)v.form.prepend(themeButton);v.shade.querySelector('[data-name]').textContent=state()?.name||'';v.shade.querySelector('[data-smartboards]').onclick=()=>{v.close();openSmartboardHub();};v.shade.querySelector('[data-game-player]').onclick=()=>{v.close();const s=state();s.playAsSelf=!s.playAsSelf;saveState(s);window.yoToast?.(s.playAsSelf?'Oyunlar öğretmen olarak açılacak.':'Oyun açılırken öğrenci veya misafir seçebilirsin.');};v.shade.querySelector('[data-appearance]').onclick=()=>{v.close();window.dmCharacterBuilder?.open?.();};v.shade.querySelector('[data-personal]').onclick=window.dmTeacherPortalPersonal;v.shade.querySelector('[data-exit]').onclick=async()=>{const s=state();try{await api('cikis',{},s?.teacherToken);await api('cikis',{},s?.participant?.token);}catch{}window.dmTeacherPortalExit();};v.shade.querySelector('[data-change]').onclick=()=>{const c=sheet('Giriş Kodumu Değiştir',codeField('currentCode','Mevcut giriş kodun')+codeField('code','Yeni 6 veya 8 haneli kod')+codeField('confirm','Yeni kodu tekrar yaz')+'<button class="tp-primary">Kodu Değiştir</button>');submit(c,async f=>{if(f.get('code')!==f.get('confirm'))throw Error('Kodlar eşleşmiyor.');await api('teacherPortalChangeCode',Object.fromEntries(f));window.dmTeacherPortalExit();});};}
  let choosing=null,replay=false;
  function chooseParticipant(){if(choosing)return choosing;choosing=new Promise(resolve=>{const v=sheet('Bu oyunu kim oynayacak?','<p>Yalnızca oyun puanı ve sıralama kaydedilir. Enerji harcanmaz; XP ve altın kazanılmaz.</p><label>Bağlı öğrencin<select name="studentId"><option value="">Öğrenci seç</option></select></label><p>veya üye olmayan öğrenci için:</p><label>Sıralamada görünecek ad<input name="guestName" minlength="3" maxlength="32" autocomplete="off"></label><button class="tp-primary">Bu öğrenciyle devam et</button>');const guest=v.form.elements.guestName;guest.oninput=()=>{const short=guest.value.trim().length>0&&[...guest.value.trim()].length<3;guest.setCustomValidity(short?'En az 3 harf girin.':'');v.error(short?'En az 3 harf girin.':'');};v.form.elements.studentId.onchange=()=>{if(v.form.elements.studentId.value){guest.value='';guest.setCustomValidity('');v.error('');}};const finish=value=>{v.close();choosing=null;resolve(value);};v.shade.querySelector('.tp-close').onclick=()=>finish(null);v.shade.addEventListener('keydown',e=>{if(e.key==='Escape')finish(null);});api('teacherPortalStudents').then(r=>{for(const s of r.items){const o=document.createElement('option');o.value=s.id;o.textContent=(s.full_name?s.full_name+' · ':'')+s.username+(s.class_no?' · '+s.class_no+'. sınıf':'');v.form.elements.studentId.append(o);}}).catch(e=>v.error(e.message));submit(v,async f=>{const studentId=f.get('studentId'),guestName=String(f.get('guestName')||'').trim();if(!!studentId===!!guestName)throw Error('Bir öğrenci seç veya yalnızca misafir adını yaz.');if(guestName&&[...guestName].length<3)throw Error('En az 3 harf girin.');const r=await api('teacherPortalParticipant',{studentId,guestName});finish(r);});});return choosing;}
  async function beforeGame(target,args=[]){
@@ -403,24 +449,59 @@
     badge.onclick=e=>{e.preventDefault();e.stopImmediatePropagation();window.dmTeacherPortalPersonal?.();};
   }
  }
+ function mountSmartboardBar(){
+  if(!smartboardMode||document.getElementById('dmSmartboardBar'))return;
+  if(!document.getElementById('dmSmartboardStyle')){
+   const st=document.createElement('style');st.id='dmSmartboardStyle';
+   st.textContent=String.raw`
+    html.dm-smartboard-mode #dmTeacherBackToParkur,
+    html.dm-smartboard-mode #tpTeacherHome,
+    html.dm-smartboard-mode #tpDashboard{display:none!important}
+    #dmSmartboardBar{position:fixed;top:0;left:0;right:0;z-index:1200;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px;background:rgba(255,255,255,.96);border-bottom:2px solid #c5e3db;box-shadow:0 4px 16px rgba(15,76,82,.08);font:800 14px/1.2 Nunito,system-ui,sans-serif;color:#123338}
+    #dmSmartboardBar .sb-bar-left{display:flex;align-items:center;gap:10px;min-width:0}
+    #dmSmartboardBar .sb-bar-left img{width:30px;height:30px;border-radius:8px;flex:none}
+    #dmSmartboardBar .sb-bar-title{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #dmSmartboardBar .sb-bar-right{display:flex;align-items:center;gap:8px;flex:none}
+    #dmSmartboardBar .sb-bar-timer{padding:6px 10px;border-radius:999px;background:#e8f7f3;color:#0a6359;font-variant-numeric:tabular-nums;font-size:13px}
+    #dmSmartboardBar button{border:1.5px solid #c5e3db;background:#fff;color:#123338;border-radius:10px;padding:7px 12px;font:800 13px/1.2 Nunito,system-ui,sans-serif;cursor:pointer}
+    #dmSmartboardBar button.sb-bar-exit{border:0;background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff}
+    html.dm-smartboard-mode body{padding-top:52px!important}
+   `;
+   document.head.append(st);
+  }
+  const s=state()||{};
+  const bar=document.createElement('header');bar.id='dmSmartboardBar';bar.setAttribute('aria-label','Papi ile Akıllı Tahta');
+  bar.innerHTML='<div class="sb-bar-left"><img src="app-icons/papi-192.png" alt="Papi" width="30" height="30"><span class="sb-bar-title"></span></div><div class="sb-bar-right"><span class="sb-bar-timer" data-sb-timer>60:00</span><button type="button" data-sb-fs>⛶ Tam Ekran</button><button type="button" class="sb-bar-exit" data-sb-exit>Tahtadan Çık</button></div>';
+  bar.querySelector('.sb-bar-title').textContent='Papi ile Akıllı Tahta · '+(s.name||'Öğretmen');
+  const fsBtn=bar.querySelector('[data-sb-fs]');
+  const syncFs=()=>{const on=Boolean(document.fullscreenElement||document.webkitFullscreenElement);fsBtn.textContent=on?'✕ Tam Ekrandan Çık':'⛶ Tam Ekran';};
+  fsBtn.onclick=()=>{const on=Boolean(document.fullscreenElement||document.webkitFullscreenElement);if(on)(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{});else(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)?.catch?.(()=>{});};
+  document.addEventListener('fullscreenchange',syncFs);
+  bar.querySelector('[data-sb-exit]').onclick=()=>window.dmTeacherPortalExit?.();
+  document.body.prepend(bar);
+  const timerEl=bar.querySelector('[data-sb-timer]');
+  const expMs=Date.parse(s.boardExpiresAt||'')||(Date.now()+60*60000);
+  const tick=()=>{const left=Math.max(0,Math.ceil((expMs-Date.now())/1000));const m=Math.floor(left/60),sec=left%60;timerEl.textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');};
+  tick();setInterval(tick,1000);
+ }
  function teacherDock(){
   if(!mode)return;
+  if(smartboardMode)mountSmartboardBar();
   // The teacher dock must not wait for the learner's idle stylesheet loader.
   const sheet=document.querySelector('link[rel="stylesheet"][href*="teacher-portal.css"]');if(sheet&&sheet.media==='print')sheet.media='all';
   const native=document.getElementById('bottomNavMobile');
   if(native)native.style.setProperty('display','none','important');
   let dock=document.getElementById('tpTeacherDock');
   if(!dock){
-   dock=document.createElement('nav');dock.id='tpTeacherDock';dock.setAttribute('aria-label','Öğretmen menüsü');
-   const tabs=[
-    ['home','home','Ana Sayfa'],['games','games','Oyunlar'],['study','book','Konu Anlat'],
-    ['league','trophy','Sınıfım'],['panel','cap','Öğretmen Paneli']
-   ];
+   dock=document.createElement('nav');dock.id='tpTeacherDock';dock.setAttribute('aria-label',smartboardMode?'Akıllı tahta menüsü':'Öğretmen menüsü');
+   const tabs=smartboardMode
+    ?[['games','games','Sınıf Oyunları'],['study','book','Konu Anlat'],['exit','arrow-right','Tahtadan Çık']]
+    :[['home','home','Ana Sayfa'],['games','games','Oyunlar'],['study','book','Konu Anlat'],['league','trophy','Sınıfım'],['panel','cap','Öğretmen Paneli']];
    dock.innerHTML=tabs.map(([route,icon,label])=>
     `<button type="button" data-route="${route}"><img class="tp-dock-icon" src="teacher-dashboard-assets/${icon}.svg" alt="" width="34" height="34"><span class="tp-dock-label">${label}</span></button>`
    ).join('');
    document.body.append(dock);
-   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else if(route==='panel')teacherDashboardShow();else teacherDestination(route);});
+   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='exit'){window.dmTeacherPortalExit?.();return;}if(smartboardMode&&!['games','study'].includes(route)){teacherDestination('games');return;}if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else if(route==='panel')teacherDashboardShow();else teacherDestination(route);});
   }
   dock.hidden=false;
   for(const name of ['display','visibility','opacity'])if(dock.style.getPropertyValue(name))dock.style.removeProperty(name);
@@ -469,6 +550,12 @@
    }
   }
   if(!window.tpHomeInitialized){
+   if(smartboardMode){
+    window.tpHomeInitialized=true;
+    document.documentElement.classList.remove('tp-home-starting');
+    teacherDestination('games');
+    return;
+   }
    // Game and study routes depend on scripts loaded later. Start on a stable page.
    const route=state()?.route||'home';
    try{if(route==='panel')teacherDashboardShow();else teacherHomeShow();window.tpHomeInitialized=true;}
@@ -519,6 +606,7 @@
  }
  window.addEventListener('resize',paginateDashboard);
  function teacherDashboardShow(){
+  if(smartboardMode){teacherDestination('games');return;}
   window.dmTeacherToolsActive=true;
   if(!mode)return;
   rememberRoute('panel');teacherHomeHide();
@@ -526,7 +614,7 @@
   if(!panel){
    panel=document.createElement('main');panel.id='tpDashboard';panel.setAttribute('aria-label','Öğretmen Paneli');
    panel.classList.add('tp-approved');
-   panel.innerHTML='<div class="tp-dash-wrap"><header class="tp-dash-hero"><button type="button" data-dash="home" class="tp-approved-brand" aria-label="Ana sayfaya dön">🎓 Diji Medu</button><h1>Öğretmen Paneli</h1><button type="button" data-dash="sync" class="tp-approved-sync" aria-label="Verileri yenile" title="Verileri yenile">↻</button></header><section class="tp-approved-welcome"><div class="tp-approved-intro"><div><h2>Merhaba <span data-approved-name>Öğretmenim</span>!</h2><p>Sınıflarını yönet, öğrencilerinle etkileşimde bulun, öğrenme sürecini birlikte ilerletelim.</p><div class="tp-dash-metrics"><span>👥 <b data-dash-students>—</b> Öğrenci</span><span>🏫 <b data-dash-classes>—</b> Sınıf</span></div></div><span class="tp-approved-art tp-approved-papi" role="img" aria-label="Papi öğretmen maskotu"></span></div><div class="tp-approved-code"><span>Öğretmen kodun:</span><b data-approved-code>—</b><button type="button" data-dash="copyCode">▢ Kopyala</button></div><div class="tp-approved-invite"><button type="button" data-dash="invite">🔗 Davet Linki</button><button type="button" data-dash="students">♟ Öğrenci Ekle</button></div><p role="status" class="tp-dash-status">Öğretmen bilgileri yükleniyor…</p></section><nav class="tp-approved-shortcuts" aria-label="Sınıf etkinlikleri"><button type="button" data-dash="games"><span class="tp-approved-art tp-art-game" aria-hidden="true"></span>Oyunlar <span>›</span></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-clipboard" aria-hidden="true"></span>Ödevler <span>›</span></button><button type="button" data-dash="tools"><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span>Araçlar</button></nav><section class="tp-dash-main"><h2><span aria-hidden="true">▣</span> Araçlar</h2><div class="tp-dash-tiles tp-real-tools"><button type="button" data-dash="league"><span class="tp-tool-fallback-icon" aria-hidden="true">🏆</span><strong>Sınıfım</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-pencil" aria-hidden="true"></span><strong>Ödev Ver</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="announcements"><span class="tp-approved-art tp-art-megaphone" aria-hidden="true"></span><strong>Sınıfına Duyuru Yap</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="messages"><span class="tp-approved-art tp-art-chat" aria-hidden="true"></span><strong>Öğrenci Sohbetleri</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="studentDetails"><span class="tp-approved-art tp-art-key" aria-hidden="true"></span><strong>Öğrenci Şifresi Sıfırla</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="oral"><span class="tp-approved-art tp-art-mic" aria-hidden="true"></span><strong>Sözlü Yap</strong><i aria-hidden="true">›</i></button></div></section><details class="tp-account-settings"><summary><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span><strong>Hesap ve Ayarlar</strong><span class="tp-settings-chevron" aria-hidden="true">⌄</span></summary><div class="tp-dash-menu"><button type="button" data-dash="code">Giriş Kodunu Değiştir</button><button type="button" data-dash="studentDetails">Öğrenci Şifresi Sıfırla</button><button type="button" data-dash="switchAccount">Hesap Değiştir</button><button type="button" data-dash="settings">Ayarlar</button><button type="button" data-dash="plans">Öğretmen Paketleri</button><button type="button" data-dash="logout" class="tp-dash-logout">Çıkış Yap</button></div><div data-teacher-identity></div></details></div>';
+   panel.innerHTML='<div class="tp-dash-wrap"><header class="tp-dash-hero"><button type="button" data-dash="home" class="tp-approved-brand" aria-label="Ana sayfaya dön">🎓 Diji Medu</button><h1>Öğretmen Paneli</h1><button type="button" data-dash="sync" class="tp-approved-sync" aria-label="Verileri yenile" title="Verileri yenile">↻</button></header><section class="tp-approved-welcome"><div class="tp-approved-intro"><div><h2>Merhaba <span data-approved-name>Öğretmenim</span>!</h2><p>Sınıflarını yönet, öğrencilerinle etkileşimde bulun, öğrenme sürecini birlikte ilerletelim.</p><div class="tp-dash-metrics"><span>👥 <b data-dash-students>—</b> Öğrenci</span><span>🏫 <b data-dash-classes>—</b> Sınıf</span></div></div><span class="tp-approved-art tp-approved-papi" role="img" aria-label="Papi öğretmen maskotu"></span></div><div class="tp-approved-code"><span>Öğretmen kodun:</span><b data-approved-code>—</b><button type="button" data-dash="copyCode">▢ Kopyala</button></div><div class="tp-approved-invite"><button type="button" data-dash="invite">🔗 Davet Linki</button><button type="button" data-dash="students">♟ Öğrenci Ekle</button></div><p role="status" class="tp-dash-status">Öğretmen bilgileri yükleniyor…</p></section><nav class="tp-approved-shortcuts" aria-label="Sınıf etkinlikleri"><button type="button" data-dash="games"><span class="tp-approved-art tp-art-game" aria-hidden="true"></span>Oyunlar <span>›</span></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-clipboard" aria-hidden="true"></span>Ödevler <span>›</span></button><button type="button" data-dash="tools"><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span>Araçlar</button></nav><section class="tp-dash-main"><h2><span aria-hidden="true">▣</span> Araçlar</h2><div class="tp-dash-tiles tp-real-tools"><button type="button" data-dash="league"><span class="tp-tool-fallback-icon" aria-hidden="true">🏆</span><strong>Sınıfım</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-pencil" aria-hidden="true"></span><strong>Ödev Ver</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="announcements"><span class="tp-approved-art tp-art-megaphone" aria-hidden="true"></span><strong>Sınıfına Duyuru Yap</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="messages"><span class="tp-approved-art tp-art-chat" aria-hidden="true"></span><strong>Öğrenci Sohbetleri</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="studentDetails"><span class="tp-approved-art tp-art-key" aria-hidden="true"></span><strong>Öğrenci Şifresi Sıfırla</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="oral"><span class="tp-approved-art tp-art-mic" aria-hidden="true"></span><strong>Sözlü Yap</strong><i aria-hidden="true">›</i></button></div></section><details class="tp-account-settings"><summary><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span><strong>Hesap ve Ayarlar</strong><span class="tp-settings-chevron" aria-hidden="true">⌄</span></summary><div class="tp-dash-menu"><button type="button" data-dash="smartboards">🖥️ Akıllı Tahtada Aç / Yönet</button><button type="button" data-dash="code">Giriş Kodunu Değiştir</button><button type="button" data-dash="studentDetails">Öğrenci Şifresi Sıfırla</button><button type="button" data-dash="switchAccount">Hesap Değiştir</button><button type="button" data-dash="settings">Ayarlar</button><button type="button" data-dash="plans">Öğretmen Paketleri</button><button type="button" data-dash="logout" class="tp-dash-logout">Çıkış Yap</button></div><div data-teacher-identity></div></details></div>';
    document.body.append(panel);
    panel.addEventListener('click',e=>{const b=e.target.closest('[data-dash]');if(b)teacherDashboardAction(b.dataset.dash);});
    // Existing admin student-management controls use the same class-creation workspace.
@@ -800,6 +888,7 @@
   if(['classReports','reports','weak','parent','exams','individual'].includes(action)){window.dmTeacherClassroom?.open({tab:action==='parent'?'share':['exams','individual'].includes(action)?'students':'learning'});return;}
   if(action==='logout'){const s=state();Promise.allSettled([api('cikis',{},s?.teacherToken),api('cikis',{},s?.participant?.token)]).finally(()=>window.dmTeacherPortalExit?.());return;}
   if(action==='switchAccount'){window.dmHesapDegistirAc?.();return;}
+  if(action==='smartboards'){openSmartboardSessions();return;}
   if(action==='code'||action==='settings'){openProfile();return;}
   if(action==='plans'){window.DMSatis?.ogretmenPlanlari('ogretmen-panel');return;}
   if(action==='students'){openBulkStudents();return;}
@@ -831,6 +920,7 @@
  }
 
  function teacherHomeShow(){
+  if(smartboardMode){teacherDestination('games');return;}
   teacherDashboardHide();
   if(!mode)return;rememberRoute('home');document.getElementById('tpTeacherEmergency')?.remove();document.getElementById('tpTeacherHome')?.classList.add('is-visible');
   document.body.classList.add('tp-home-active');document.documentElement.classList.remove('tp-home-starting');teacherDock();
@@ -849,7 +939,8 @@
    await window.dmTeacherOral.open();
   }catch(error){window.yoToast?.(error.message||'Sözlü ekranı açılamadı.');}
  }
- function teacherDestination(action){
+ function teacherDestination(action,retry=0){
+  if(smartboardMode&&!['games','study'].includes(action)){action='games';}
   if(action==='class'){
    if(window.dmTeacherClassesOpen)window.dmTeacherClassesOpen();
    else window.yoToast?.('Sınıf yönetimi yüklenemedi. Sayfayı yenile.');
@@ -861,11 +952,19 @@
   const id=action==='study'?'tab-derscalis':action==='games'?'tab-aktiviteler':'tab-profile-menu';
   const launch=action==='study'?window.dersCalisTamEkranAc:window.aktivitelerTamEkranAc;
   const target=document.querySelector('#bottomNavMobile [data-ekran="'+id+'"]');
-  const recover=error=>{console.error('[Teacher navigation]',error);teacherHomeShow();window.yoToast?.('Bu ekran açılamadı. Öğretmen ana sayfasına döndün.');};
+  const recover=error=>{
+   if(smartboardMode&&retry<40){setTimeout(()=>teacherDestination(action,retry+1),250);return;}
+   console.error('[Teacher navigation]',error);
+   if(!smartboardMode){teacherHomeShow();window.yoToast?.('Bu ekran açılamadı. Öğretmen ana sayfasına döndün.');}
+  };
   try{
-   if(typeof launch!=='function'&&!target)throw Error('Hedef ekran henüz yüklenmedi.');
+   if(typeof launch!=='function'&&!target){
+    if(smartboardMode&&retry<40){setTimeout(()=>teacherDestination(action,retry+1),250);return;}
+    throw Error('Hedef ekran henüz yüklenmedi.');
+   }
    if(action==='games')window.dmGamesUI?.enter?.();
    const result=typeof launch==='function'?launch():target.click();
+   if(action==='games'&&smartboardMode)setTimeout(()=>window.dmGamesUI?.changeCategory?.('free'),150);
    if(result&&typeof result.then==='function')result.catch(recover);
   }catch(error){recover(error);}
 
@@ -1101,7 +1200,7 @@
   window.addEventListener('pageshow',event=>{if(event.persisted)resumeBranchWarning();});
   window.addEventListener('online',()=>refreshTeacherAccount(true));
  }
- if(mode){
+ if(mode&&!smartboardMode){
   const switchToParkur=()=>{
    if(document.getElementById('dmTeacherBackToParkur'))return;
    const b=document.createElement('button');b.type='button';b.id='dmTeacherBackToParkur';b.textContent='🌿 Parkur’a Geç';b.onclick=()=>window.dmTeacherPortalParkur?.();
@@ -1110,7 +1209,7 @@
   if(document.body)switchToParkur();else document.addEventListener('DOMContentLoaded',switchToParkur,{once:true});
  }
 
- window.dmTeacherPortal={addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openMessages:()=>teacherDashboardAction('messages'),openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games')return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
+ window.dmTeacherPortal={addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openSmartboardHub,openMessages:()=>teacherDashboardAction('messages'),openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games')return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
  if(document.body.dataset.teacherReset==='1'){resetPage();return;}
  if(mode){document.body.classList.add('dm-teacher-portal');document.documentElement.classList.add('dm-teacher-portal');document.documentElement.classList.add('tp-home-starting');window.cikisYap=window.dmTeacherPortalExit;window.siniftaOyunModuAc=()=>{document.getElementById('ogretmenMenuModal')?.style.setProperty('display','none');teacherDestination('games');};}
  let scheduled=false;const observe=()=>{if(scheduled||window.dmPerf?.pausePortalUpdates?.())return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(window.dmPerf?.pausePortalUpdates?.())return;decorate();if(mode){suppressPreviewPrompts();hideTeacherHeader();const n=document.getElementById('bottomNavMobile');n?.querySelectorAll('.bn-item').forEach(i=>{if((i.dataset.ekran==='tab-profil'||/^(profil|profilim)$/i.test((i.textContent||'').trim())))i.remove();});}});};new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});decorate();wrapGames();

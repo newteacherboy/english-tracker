@@ -327,6 +327,9 @@ function dmMidnightHome(board,openOriginal){
    </div>
   </section>
   <div class="dm-midnight-home-links">
+  <button type="button" class="dm-midnight-smartboard-cta" data-teacher-smartboard-open aria-label="Papi ile Akıllı Tahtada Aç" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border:0;border-radius:20px;background:linear-gradient(135deg,#f54c61 0%,#ca2441 100%);color:#fff;box-shadow:0 5px 0 #991830,0 12px 24px rgba(202,36,65,.24);font:900 16px/1.25 Nunito,system-ui,sans-serif;cursor:pointer;text-align:left">
+   <span style="display:flex;align-items:center;gap:12px;min-width:0"><span aria-hidden="true" style="width:40px;height:40px;border-radius:12px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:21px;flex:none">🖥️</span><span style="min-width:0"><strong style="display:block;font-size:16px;color:#fff">Akıllı Tahtada Aç</strong><small style="display:block;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.9)">QR veya kodla Sınıf Oyunlarını tahtada başlat</small></span></span><span aria-hidden="true" style="font-size:22px;font-weight:900;flex:none">›</span>
+  </button>
   <button type="button" class="dm-midnight-parkur-switch" data-teacher-parkur-switch aria-label="Kişisel Parkur hesabıma geç">
    <span aria-hidden="true" class="dm-approved-sprout">${icon('leaf')}</span><strong>Kişisel Parkur’a Geç</strong><span aria-hidden="true" class="dm-approved-next">${icon('arrow-right')}</span>
   </button>
@@ -346,6 +349,8 @@ function dmMidnightHome(board,openOriginal){
  // switch is needed. The boot layer restores the real personal learner session.
  const personalParkur=board.querySelector('[data-teacher-parkur-switch]');
  personalParkur.onclick=()=>window.dmTeacherPortalParkur?.();
+ const smartboardOpen=board.querySelector('[data-teacher-smartboard-open]');
+ if(smartboardOpen)smartboardOpen.onclick=()=>window.dmTeacherPortal?.openSmartboardHub?.();
  const add=(target,label,art,run)=>{
   const button=document.createElement('button');
   button.type='button';button.className='dm-midnight-raised dm-approved-tile';
