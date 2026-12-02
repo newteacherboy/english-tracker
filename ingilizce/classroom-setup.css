@@ -1,6 +1,8 @@
-/* Diji-Medu · Tasarım 2: Sıcak Sınıf Panosu (Responsive & Göz Yormayan Sürüm)
-   Akıllı tahta (16:9), PC, tablet ve mobil ekranlarda sıkıştırmadan, kaybolmadan ekrana sığar.
-   Her oyunun kendi özgün ayarlarını korur; Başlat butonu her ekranda görünür kalır. */
+/* Diji-Medu · Tasarım 2: Sıcak Sınıf Panosu (Tam Uyumlu & Sıkıştırmasız Sürüm)
+   - Tüm 6 Sınıfta Oyna oyununda tek bir temiz başlık (çift/üçlü üst bar yok)
+   - Oyun açıkken alt navigasyon çubuğu tamamen gizlenir (Başlat butonunu kapatmaz)
+   - game-launch.js sınıf/ünite seçicileri tam genişlikte, kelimeler bölünmeden yerleşir
+   - Akıllı tahta, PC, tablet ve mobilde ekrana rahatça sığar, göz yormaz. */
 
 :root {
   --dm-cs-cream: #fcfbf7;
@@ -22,97 +24,161 @@
   --dm-cs-amber-ink: #8a5200;
 }
 
-/* ===== ORTAK KURULUM KARTI (TÜM SINIF OYUNLARI) ===== */
-.dm-cs-card,
-#halatCekmeOverlay .dm-hc-setup-card,
-.dm-sr-overlay .dm-sr-setup,
-#kelimeGolu .kg-setup,
-#meteorGame .mt-setup,
-#wordWheel .ww-setup-card,
-#papiCards .pc-setup-card,
+/* ===== 1. OYUN AÇIKKEN ALT NAVİGASYON ÇUBUĞUNU GİZLE (MOBİLDE BUTONU KAPATMASIN) ===== */
+html body:is(.dm-hc-active, .dm-sr-active, .ww-active, .pc-active, .mt-active, [data-tp-game-open="1"]):not(#dmA) :is(#bottomNavMobile, .bottom-nav-mobile, .bottom-nav-desktop),
+html body:has(#kelimeGolu, #halatCekmeOverlay, .dm-sr-overlay, #wordWheel, #papiCards):not(#dmA) :is(#bottomNavMobile, .bottom-nav-mobile, .bottom-nav-desktop) {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ===== 2. ÇİFT / ÜÇLÜ ÜST PANELLERİ TEMİZLE (KURULUM EKRANI AÇIKKEN) ===== */
+/* Üstte zaten Diji Medu çerçeve çubuğu var; oyunların kendi fazladan üst barları ve
+   game-launch.js'nin fazladan "Okul Yolum · sınıf ve ünite" başlığı kurulumda gizlenir. */
+html body:not(#dmA) #kelimeGolu:has(.kg-setup) .kg-header,
+html body:not(#dmA) #halatCekmeOverlay:has(.dm-hc-setup-card) .dm-hc-topbar,
+html body:not(#dmA) #wordWheel:has(.ww-setup-card) .ww-shell > header,
+html body:not(#dmA) #papiCards:has(.pc-setup-card) .pc-header,
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, #halatCekmeOverlay, .dm-sr-overlay) .gl-hero {
+  display: none !important;
+}
+
+/* ===== 3. KURULUM ARKA PLANI (KOYU LACİVERT BOŞLUK YOK, SAKİN AÇIK ZEMİN) ===== */
+html body:not(#dmA) #kelimeGolu:has(.kg-setup),
+html body:not(#dmA) #kelimeGolu:has(.kg-setup) .kg-main,
+html body:not(#dmA) #wordWheel:has(.ww-setup-card),
+html body:not(#dmA) #wordWheel:has(.ww-setup-card) .ww-shell,
+html body:not(#dmA) #wordWheel:has(.ww-setup-card) .ww-body,
+html body:not(#dmA) #papiCards:has(.pc-setup-card),
+html body:not(#dmA) #papiCards:has(.pc-setup-card) .pc-shell,
+html body:not(#dmA) #papiCards:has(.pc-setup-card) .pc-body,
+html body:not(#dmA) #halatCekmeOverlay:has(.dm-hc-setup-card) .dm-hc-setup-wrap,
+html body:not(#dmA) .dm-sr-overlay:has(.dm-sr-setup) {
+  background: linear-gradient(180deg, #e7f4f1 0%, #f4faf8 100%) !important;
+  background-image: linear-gradient(180deg, #e7f4f1 0%, #f4faf8 100%) !important;
+}
+
+html body:not(#dmA) #kelimeGolu:has(.kg-setup) .kg-main,
+html body:not(#dmA) #wordWheel:has(.ww-setup-card) .ww-body,
+html body:not(#dmA) #papiCards:has(.pc-setup-card) .pc-body,
+html body:not(#dmA) #halatCekmeOverlay:has(.dm-hc-setup-card) .dm-hc-setup-wrap,
+html body:not(#dmA) .dm-sr-overlay:has(.dm-sr-setup) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(10px, 1.8vh, 20px) clamp(10px, 2vw, 20px) !important;
+  width: 100% !important;
+  max-width: none !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+}
+
+html body:not(#dmA) :is(#wordWheel, #papiCards).gl-skin :is(.ww-shell, .pc-shell) {
+  width: 100% !important;
+  max-width: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* ===== 4. ORTAK KURULUM KARTI (TÜM SINIF OYUNLARI) ===== */
+html body:not(#dmA) .dm-cs-card,
+html body:not(#dmA) #halatCekmeOverlay .dm-hc-setup-card,
+html body:not(#dmA) .dm-sr-overlay .dm-sr-setup,
+html body:not(#dmA) #kelimeGolu .kg-setup,
+html body:not(#dmA) #wordWheel .ww-setup-card,
+html body:not(#dmA) #papiCards .pc-setup-card,
 #setup-overlay .modal {
   background: linear-gradient(180deg, var(--dm-cs-cream) 0%, var(--dm-cs-mint) 100%) !important;
   color: var(--dm-cs-body) !important;
   border: 2px solid var(--dm-cs-border) !important;
-  border-radius: clamp(18px, 2.2vw, 26px) !important;
-  box-shadow: 0 20px 50px rgba(15, 47, 52, .18) !important;
-  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  width: min(920px, 94vw) !important;
-  max-height: min(92dvh, 780px) !important;
+  border-radius: clamp(18px, 2vw, 24px) !important;
+  box-shadow: 0 18px 46px rgba(15, 47, 52, .14) !important;
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
+  width: min(860px, 94vw) !important;
+  max-width: min(860px, 94vw) !important;
+  max-height: min(88dvh, 760px) !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #b7dbd2 transparent;
-  padding: clamp(14px, 2.1vh, 22px) clamp(16px, 2.4vw, 26px) !important;
+  padding: clamp(14px, 2vh, 22px) clamp(16px, 2.2vw, 24px) !important;
+  margin: auto !important;
   box-sizing: border-box !important;
-  line-height: 1.45;
+  display: block !important;
+  grid-template-columns: none !important;
+  line-height: 1.42;
 }
 
 /* Ortak Üst Başlık Şeridi */
 .dm-cs-head {
-  display: flex;
+  display: flex !important;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: clamp(10px, 1.4vh, 14px);
-  margin-bottom: clamp(10px, 1.5vh, 14px);
+  padding-bottom: clamp(10px, 1.3vh, 13px);
+  margin-bottom: clamp(10px, 1.4vh, 14px);
   border-bottom: 1.5px solid var(--dm-cs-border-line);
   text-align: left;
 }
 .dm-cs-head-left {
   display: flex;
   align-items: center;
-  gap: clamp(10px, 1.4vw, 14px);
+  gap: 12px;
   min-width: 0;
 }
 .dm-cs-icon {
-  width: clamp(44px, 5.2vw, 54px);
-  height: clamp(44px, 5.2vw, 54px);
-  border-radius: 15px;
+  width: clamp(44px, 4.8vw, 52px);
+  height: clamp(44px, 4.8vw, 52px);
+  border-radius: 14px;
   background: var(--dm-cs-icon-bg);
   border: 2px solid rgba(15, 139, 125, .26);
   display: grid;
   place-items: center;
-  font-size: clamp(22px, 2.8vw, 28px);
+  font-size: clamp(22px, 2.4vw, 26px);
   flex-shrink: 0;
-  box-shadow: 0 3px 10px rgba(15, 139, 125, .08);
 }
 .dm-cs-eyebrow {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 7px;
-  font-size: 11px;
-  font-weight: 800;
+  font-size: 11px !important;
+  font-weight: 800 !important;
   letter-spacing: .05em;
   text-transform: uppercase;
-  color: var(--dm-cs-primary);
+  color: var(--dm-cs-primary) !important;
+  -webkit-text-fill-color: var(--dm-cs-primary) !important;
 }
 .dm-cs-badge {
   display: inline-flex;
   align-items: center;
   padding: 2px 9px;
   border-radius: 999px;
-  background: var(--dm-cs-amber-bg);
-  color: var(--dm-cs-amber-ink);
+  background: var(--dm-cs-amber-bg) !important;
+  color: var(--dm-cs-amber-ink) !important;
+  -webkit-text-fill-color: var(--dm-cs-amber-ink) !important;
   border: 1px solid var(--dm-cs-amber-border);
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0;
+  font-size: 11px !important;
+  font-weight: 800 !important;
   text-transform: none;
+  letter-spacing: 0;
 }
 .dm-cs-title {
   margin: 2px 0 0 !important;
-  font-size: clamp(18px, 2.3vw, 24px) !important;
+  font-size: clamp(18px, 2.2vw, 23px) !important;
   font-weight: 900 !important;
   line-height: 1.2 !important;
   color: var(--dm-cs-ink) !important;
+  -webkit-text-fill-color: var(--dm-cs-ink) !important;
 }
 .dm-cs-sub {
-  margin: 3px 0 0 !important;
-  font-size: clamp(12.5px, 1.3vw, 13.5px) !important;
-  line-height: 1.4 !important;
+  margin: 2px 0 0 !important;
+  font-size: clamp(12.5px, 1.25vw, 13.5px) !important;
+  line-height: 1.38 !important;
   color: var(--dm-cs-muted) !important;
+  -webkit-text-fill-color: var(--dm-cs-muted) !important;
 }
 
 /* Kapat Butonu */
@@ -121,131 +187,192 @@
   border: 1.5px solid #cde6e0 !important;
   background: #ffffff !important;
   color: #1f4c52 !important;
+  -webkit-text-fill-color: #1f4c52 !important;
   border-radius: 12px !important;
-  padding: 8px 13px !important;
-  min-height: 38px;
+  padding: 7px 12px !important;
+  min-height: 36px;
   font-size: 13px !important;
   font-weight: 800 !important;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background .15s ease, transform .12s ease;
 }
 .dm-cs-close:hover,
-#setup-overlay .modal-close-btn:hover {
-  background: #eef8f6 !important;
-}
+#setup-overlay .modal-close-btn:hover { background: #eef8f6 !important; }
 
-/* Oyuncu Modu Seçici (1v1 / 2v2, Tek / İki Kişilik) */
-.dm-cs-modes,
-#halatCekmeOverlay .dm-hc-mode-group,
-#kelimeGolu .dm-game-modes,
-#meteorGame .mt-modes,
-#wordWheel .ww-mode,
+/* ===== 5. OYUNCU MODU SEÇİCİ ===== */
+html body:not(#dmA) .dm-cs-modes,
+html body:not(#dmA) #halatCekmeOverlay .dm-hc-mode-group,
+html body:not(#dmA) #kelimeGolu .dm-game-modes,
+html body:not(#dmA) #wordWheel .ww-mode,
 #setup-overlay .mode-picker {
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   gap: 10px !important;
-  margin: 0 0 clamp(10px, 1.4vh, 13px) !important;
+  margin: 0 0 12px !important;
 }
-.dm-cs-mode-btn,
-#halatCekmeOverlay .dm-hc-mode-btn,
-#kelimeGolu .dm-game-modes button,
-#meteorGame .mt-modes button,
-#wordWheel .ww-mode button,
+html body:not(#dmA) .dm-cs-mode-btn,
+html body:not(#dmA) #halatCekmeOverlay .dm-hc-mode-btn,
+html body:not(#dmA) #kelimeGolu .dm-game-modes button,
+html body:not(#dmA) #wordWheel .ww-mode button,
 #setup-overlay .mode-btn {
   display: flex !important;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 2px;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: center !important;
+  gap: 2px !important;
   text-align: left !important;
-  padding: clamp(9px, 1.2vh, 12px) 14px !important;
-  min-height: 46px;
+  padding: 10px 14px !important;
+  min-height: 48px !important;
   border-radius: 15px !important;
   border: 2px solid var(--dm-cs-border-soft) !important;
   background: #ffffff !important;
   color: var(--dm-cs-ink) !important;
+  -webkit-text-fill-color: var(--dm-cs-ink) !important;
   font-weight: 800 !important;
-  font-size: clamp(13.5px, 1.4vw, 15px) !important;
+  font-size: 14px !important;
   cursor: pointer;
   box-shadow: none !important;
-  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease;
 }
-.dm-cs-mode-btn small,
-#setup-overlay .mode-btn small {
+html body:not(#dmA) :is(.dm-cs-mode-btn, #halatCekmeOverlay .dm-hc-mode-btn, #kelimeGolu .dm-game-modes button, #wordWheel .ww-mode button, #setup-overlay .mode-btn) small {
   font-size: 12px !important;
   font-weight: 600 !important;
   color: var(--dm-cs-muted) !important;
+  -webkit-text-fill-color: var(--dm-cs-muted) !important;
 }
-.dm-cs-mode-btn[aria-pressed="true"],
-.dm-cs-mode-btn.selected,
-#halatCekmeOverlay .dm-hc-mode-btn[aria-pressed="true"],
-#kelimeGolu .dm-game-modes button[aria-pressed="true"],
-#meteorGame .mt-modes button.selected,
-#meteorGame .mt-modes button[aria-pressed="true"],
-#wordWheel .ww-mode button.selected,
+html body:not(#dmA) .dm-cs-mode-btn[aria-pressed="true"],
+html body:not(#dmA) #halatCekmeOverlay .dm-hc-mode-btn[aria-pressed="true"],
+html body:not(#dmA) #kelimeGolu .dm-game-modes button[aria-pressed="true"],
+html body:not(#dmA) #wordWheel .ww-mode button.selected,
 #setup-overlay .mode-btn.active {
   background: var(--dm-cs-pill) !important;
   border-color: var(--dm-cs-primary) !important;
   box-shadow: 0 3px 0 var(--dm-cs-primary) !important;
   color: var(--dm-cs-ink) !important;
-}
-.dm-cs-mode-btn[aria-pressed="true"] small,
-#setup-overlay .mode-btn.active small {
-  color: #0f6d62 !important;
+  -webkit-text-fill-color: var(--dm-cs-ink) !important;
 }
 
-/* Ayar Alanları Izgarası & Kartları (Geniş ekranda yan yana, sıkıştırmadan) */
-.dm-cs-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 10px;
-  margin-bottom: clamp(10px, 1.4vh, 13px);
+/* ===== 6. GAME-LAUNCH SINIF & ÜNİTE SEÇİCİLERİNİ DÜZELT (BÖLÜNME/SIKIŞMA YOK!) ===== */
+/* Sınıf ve Ünite alanları daima tam genişlikte olsun */
+html body:not(#dmA) :is(#wordWheel .ww-setup-grid, #papiCards .pc-setup-grid, #kelimeGolu .dm-cs-grid) > label:has(.sinif-secim-grid, .unite-secim-box),
+html body:not(#dmA) :is(#wordWheel .ww-setup-grid, #papiCards .pc-setup-grid) > .gl-sec {
+  grid-column: 1 / -1 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+/* 1–9 Sınıf butonları: asla dikey çubuk olmasın, yatay ferah kutular */
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .sinif-secim-grid {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+  width: 100% !important;
+  padding: 2px 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .sinif-btn {
+  flex: 0 0 auto !important;
+  min-width: 48px !important;
+  height: 42px !important;
+  min-height: 42px !important;
+  padding: 0 14px !important;
+  border-radius: 12px !important;
+  border: 1.5px solid #cde6e0 !important;
+  background: #ffffff !important;
+  color: #244b51 !important;
+  -webkit-text-fill-color: #244b51 !important;
+  font: 800 16px/1 'Nunito', system-ui, sans-serif !important;
+  box-shadow: none !important;
+}
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .sinif-btn.active {
+  background: var(--dm-cs-primary) !important;
+  border-color: #0b6b60 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+  box-shadow: 0 3px 0 #0a5a51 !important;
+}
+
+/* Ünite kartları: kelimeler asla ortadan bölünmesin ("Greet / ings" bitti!) */
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .unite-secim-box {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)) !important;
+  gap: 8px !important;
+  width: 100% !important;
+  max-height: 210px !important;
+  overflow-y: auto !important;
+  padding: 2px !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .unite-chip {
+  min-height: 48px !important;
+  max-height: none !important;
+  padding: 8px 11px !important;
+  border-radius: 14px !important;
+  border: 1.5px solid #cde6e0 !important;
+  background: #ffffff !important;
+  box-shadow: none !important;
+}
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .unite-chip.selected {
+  border-color: var(--dm-cs-primary) !important;
+  background: var(--dm-cs-pill) !important;
+  box-shadow: 0 3px 0 var(--dm-cs-primary) !important;
+}
+html body:not(#dmA) :is(#kelimeGolu, #wordWheel, #papiCards, .dm-sr-overlay, #halatCekmeOverlay) .unite-chip[data-unit-number]::after {
+  overflow-wrap: normal !important;
+  word-break: normal !important;
+  white-space: normal !important;
+  font: 800 13px/1.25 'Nunito', system-ui, sans-serif !important;
+  color: var(--dm-cs-ink) !important;
+  -webkit-text-fill-color: var(--dm-cs-ink) !important;
+}
+
+/* ===== 7. AYAR ALANLARI & KARTLARI ===== */
+.dm-cs-grid,
+#wordWheel .ww-setup-grid,
+#papiCards .pc-setup-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
 }
 .dm-cs-field,
-#setup-overlay .setup-grid .field {
+#setup-overlay .setup-grid .field,
+#wordWheel .ww-setup label,
+#papiCards .pc-setup label {
   display: flex !important;
-  flex-direction: column;
+  flex-direction: column !important;
   gap: 6px !important;
   background: #ffffff !important;
   border: 1.5px solid var(--dm-cs-border-soft) !important;
   border-radius: 15px !important;
-  padding: clamp(9px, 1.2vh, 11px) 13px !important;
-  text-align: left;
+  padding: 10px 13px !important;
+  text-align: left !important;
+  box-sizing: border-box !important;
 }
 .dm-cs-field.is-special,
-#setup-overlay .setup-grid .field.is-special {
-  border: 2px solid rgba(15, 139, 125, .42) !important;
+#setup-overlay .setup-grid .field.is-special,
+#wordWheel .ww-setup label.is-special,
+#papiCards .pc-setup label.is-special {
+  border: 2px solid rgba(15, 139, 125, .40) !important;
 }
 .dm-cs-field > span,
-.dm-cs-label,
 #setup-overlay .setup-grid .field > span {
   font-size: 11px !important;
   font-weight: 800 !important;
   text-transform: uppercase !important;
   letter-spacing: .04em !important;
   color: var(--dm-cs-muted) !important;
+  -webkit-text-fill-color: var(--dm-cs-muted) !important;
 }
 .dm-cs-field.is-special > span,
 #setup-overlay .setup-grid .field.is-special > span {
   color: var(--dm-cs-primary) !important;
+  -webkit-text-fill-color: var(--dm-cs-primary) !important;
 }
 
-/* Ortak Select & Text Input Stili (iOS zoom önleyici net boyut) */
-.dm-cs-card select,
-.dm-cs-card input[type="text"],
-#halatCekmeOverlay .dm-hc-setup-card select,
-#halatCekmeOverlay .dm-hc-setup-card input[type="text"],
-.dm-sr-overlay .dm-sr-setup select,
-#kelimeGolu .kg-setup select,
-#kelimeGolu .kg-setup input[type="text"],
-#meteorGame .mt-setup select,
-#meteorGame .mt-setup input,
-#wordWheel .ww-setup select,
-#wordWheel .ww-setup input,
-#papiCards .pc-setup select,
-#papiCards .pc-setup input,
-#setup-overlay .modal select {
+/* Select & Text Input Stili */
+html body:not(#dmA) :is(.dm-cs-card, #setup-overlay .modal) :is(select, input[type="text"], input:not([type="checkbox"]):not([type="radio"])) {
   width: 100%;
   box-sizing: border-box;
   min-height: 40px;
@@ -253,50 +380,45 @@
   border: 1.5px solid #cde6e0 !important;
   background: var(--dm-cs-soft) !important;
   color: var(--dm-cs-ink) !important;
+  -webkit-text-fill-color: var(--dm-cs-ink) !important;
   padding: 8px 11px !important;
   font-size: 14.5px !important;
   font-weight: 700 !important;
   font-family: inherit !important;
   outline: none;
 }
-.dm-cs-card select:focus,
-.dm-cs-card input:focus,
-#setup-overlay .modal select:focus {
-  border-color: var(--dm-cs-primary) !important;
-  box-shadow: 0 0 0 3px rgba(15, 139, 125, .14) !important;
-}
 
 /* Takım / Oyuncu İsim Kutuları */
 .dm-cs-teams {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-  margin-bottom: clamp(10px, 1.4vh, 13px);
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin-bottom: 12px !important;
 }
 .dm-cs-team-box {
-  background: #ffffff;
-  border: 1.5px solid var(--dm-cs-border-soft);
-  border-radius: 15px;
-  padding: 9px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  text-align: left;
+  background: #ffffff !important;
+  border: 1.5px solid var(--dm-cs-border-soft) !important;
+  border-radius: 15px !important;
+  padding: 9px 12px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+  text-align: left !important;
 }
-.dm-cs-team-box.is-blue span { font-size: 11.5px; font-weight: 800; color: #0284c7; }
-.dm-cs-team-box.is-blue input { background: #f2f9ff !important; border-color: #bae6fd !important; color: #0c4a6e !important; }
-.dm-cs-team-box.is-red span { font-size: 11.5px; font-weight: 800; color: #d62849; }
-.dm-cs-team-box.is-red input { background: #fff4f5 !important; border-color: #fecdd3 !important; color: #881337 !important; }
+.dm-cs-team-box.is-blue span { font-size: 11.5px !important; font-weight: 800 !important; color: #0284c7 !important; -webkit-text-fill-color: #0284c7 !important; }
+.dm-cs-team-box.is-blue input { background: #f2f9ff !important; border-color: #bae6fd !important; color: #0c4a6e !important; -webkit-text-fill-color: #0c4a6e !important; }
+.dm-cs-team-box.is-red span { font-size: 11.5px !important; font-weight: 800 !important; color: #d62849 !important; -webkit-text-fill-color: #d62849 !important; }
+.dm-cs-team-box.is-red input { background: #fff4f5 !important; border-color: #fecdd3 !important; color: #881337 !important; -webkit-text-fill-color: #881337 !important; }
 
-/* Çoklu Ünite Seçim Kutusu & Chip'ler */
+/* Çoklu Ünite Kutusu & Chip'ler (Halat Çekme, Kale Savaşları, Cümle Yarışı, Kelime Golü) */
 .dm-cs-units-box,
 #setup-overlay .unit-section {
   background: #ffffff !important;
   border: 1.5px solid var(--dm-cs-border-soft) !important;
   border-radius: 16px !important;
-  padding: clamp(10px, 1.3vh, 13px) 14px !important;
-  margin: 0 0 clamp(10px, 1.4vh, 13px) !important;
-  text-align: left;
+  padding: 11px 14px !important;
+  margin: 0 0 12px !important;
+  text-align: left !important;
 }
 .dm-cs-units-head,
 #setup-overlay .unit-head {
@@ -305,22 +427,28 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 9px !important;
+  margin-bottom: 8px !important;
   font-size: 12.5px !important;
   font-weight: 800 !important;
   color: var(--dm-cs-ink) !important;
+  -webkit-text-fill-color: var(--dm-cs-ink) !important;
 }
 .dm-cs-pill,
-#setup-overlay .unit-head strong {
-  display: inline-flex;
+#setup-overlay .unit-head strong,
+#wordWheel .ww-deck-count,
+#papiCards .pc-count {
+  display: inline-flex !important;
   align-items: center;
-  padding: 3px 10px !important;
+  padding: 3px 11px !important;
   border-radius: 999px !important;
   background: var(--dm-cs-pill) !important;
   color: #0f7a6d !important;
+  -webkit-text-fill-color: #0f7a6d !important;
   font-size: 12px !important;
   font-weight: 800 !important;
   border: 1px solid rgba(15, 139, 125, .18) !important;
+  margin: 0 !important;
+  align-self: flex-start;
 }
 .dm-cs-chip,
 #halatCekmeOverlay .dm-hc-unit-btn,
@@ -333,6 +461,7 @@
   border: 1.5px solid #cde6e0 !important;
   background: var(--dm-cs-soft) !important;
   color: #264f55 !important;
+  -webkit-text-fill-color: #264f55 !important;
   font-weight: 800 !important;
   font-size: 13px !important;
   padding: 7px 12px !important;
@@ -342,21 +471,9 @@
   justify-content: center;
   cursor: pointer;
   box-shadow: none !important;
-  transition: background .14s ease, border-color .14s ease, color .14s ease;
 }
 #halatCekmeOverlay .dm-hc-unit-chip input,
-#kelimeGolu .kg-unit input {
-  display: none;
-}
-.dm-cs-chip:hover,
-#halatCekmeOverlay .dm-hc-unit-btn:hover,
-#halatCekmeOverlay .dm-hc-unit-chip:hover,
-#halatCekmeOverlay .dm-hc-grade-btn:hover,
-.dm-sr-overlay .dm-sr-unit:hover,
-#kelimeGolu .kg-unit:hover,
-#setup-overlay .unit-chip:hover {
-  border-color: var(--dm-cs-primary) !important;
-}
+#kelimeGolu .kg-unit input { display: none; }
 .dm-cs-chip.selected,
 .dm-cs-chip[aria-pressed="true"],
 #halatCekmeOverlay .dm-hc-unit-btn[aria-pressed="true"],
@@ -369,412 +486,141 @@
 #setup-overlay .unit-chip.selected {
   background: var(--dm-cs-primary) !important;
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   border-color: #0b6b60 !important;
   box-shadow: 0 3px 0 #0a5a51 !important;
 }
 
 /* Kurallar / Bilgi Kutusu */
 .dm-cs-note,
-#meteorGame .mt-help,
 #wordWheel .ww-note,
-#papiCards .pc-note {
+#papiCards .pc-note,
+.dm-sr-overlay .dm-sr-setup-extras {
   background: #fdf8eb !important;
   border: 1px solid var(--dm-cs-amber-border) !important;
   color: #6b4506 !important;
+  -webkit-text-fill-color: #6b4506 !important;
   border-radius: 13px !important;
   padding: 9px 13px !important;
   font-size: 12.5px !important;
-  line-height: 1.45 !important;
-  text-align: left;
+  line-height: 1.42 !important;
+  text-align: left !important;
   margin: 0 !important;
 }
-#meteorGame .mt-help summary {
-  color: #7c4d03 !important;
-  font-weight: 800 !important;
-  cursor: pointer;
+.dm-sr-overlay .dm-sr-setup-extras {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-weight: 700;
 }
 
-/* Ana Başlat Butonu (Her ekranda net, büyük ve kolay dokunulur) */
-.dm-cs-primary,
-#halatCekmeOverlay .dm-hc-start-btn,
-.dm-sr-overlay .dm-sr-primary,
-#kelimeGolu .kg-primary,
-#meteorGame .mt-setup .mt-start,
-#wordWheel .ww-setup .ww-main,
-#papiCards .pc-setup .pc-start,
+/* Ana Başlat Butonu */
+html body:not(#dmA) .dm-cs-primary,
+html body:not(#dmA) #halatCekmeOverlay .dm-hc-start-btn,
+html body:not(#dmA) .dm-sr-overlay .dm-sr-primary,
+html body:not(#dmA) #kelimeGolu .kg-primary,
+html body:not(#dmA) #wordWheel .ww-setup .ww-main,
+html body:not(#dmA) #papiCards .pc-setup .pc-start,
 #setup-overlay .primary-btn {
   background: var(--dm-cs-primary) !important;
   color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
   border: 0 !important;
   border-radius: 15px !important;
   padding: 13px 26px !important;
-  min-height: 48px;
+  min-height: 48px !important;
   font-size: clamp(14.5px, 1.5vw, 16px) !important;
   font-weight: 900 !important;
-  letter-spacing: .02em;
   box-shadow: 0 4px 0 var(--dm-cs-primary-dark) !important;
   cursor: pointer;
-  transition: background .15s ease, transform .1s ease, box-shadow .1s ease;
 }
-.dm-cs-primary:hover:not(:disabled),
-#halatCekmeOverlay .dm-hc-start-btn:hover:not(:disabled),
-.dm-sr-overlay .dm-sr-primary:hover:not(:disabled),
-#kelimeGolu .kg-primary:hover:not(:disabled),
-#meteorGame .mt-setup .mt-start:hover:not(:disabled),
-#wordWheel .ww-setup .ww-main:hover:not(:disabled),
-#papiCards .pc-setup .pc-start:hover:not(:disabled),
-#setup-overlay .primary-btn:hover:not(:disabled) {
-  background: var(--dm-cs-primary-hover) !important;
-}
-.dm-cs-primary:active:not(:disabled),
-#halatCekmeOverlay .dm-hc-start-btn:active:not(:disabled),
-.dm-sr-overlay .dm-sr-primary:active:not(:disabled),
-#kelimeGolu .kg-primary:active:not(:disabled),
-#meteorGame .mt-setup .mt-start:active:not(:disabled),
-#wordWheel .ww-setup .ww-main:active:not(:disabled),
-#papiCards .pc-setup .pc-start:active:not(:disabled),
-#setup-overlay .primary-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 2px 0 var(--dm-cs-primary-dark) !important;
-}
-.dm-cs-primary:disabled,
-#halatCekmeOverlay .dm-hc-start-btn:disabled,
-.dm-sr-overlay .dm-sr-primary:disabled,
-#kelimeGolu .kg-primary:disabled,
-#meteorGame .mt-setup .mt-start:disabled,
-#wordWheel .ww-setup .ww-main:disabled,
-#papiCards .pc-setup .pc-start:disabled,
-#setup-overlay .primary-btn:disabled {
+html body:not(#dmA) :is(.dm-cs-primary, #halatCekmeOverlay .dm-hc-start-btn, .dm-sr-overlay .dm-sr-primary, #kelimeGolu .kg-primary, #wordWheel .ww-setup .ww-main, #papiCards .pc-setup .pc-start, #setup-overlay .primary-btn):disabled {
   opacity: .5 !important;
   cursor: not-allowed !important;
-  box-shadow: 0 3px 0 rgba(10, 95, 85, .35) !important;
 }
 
 /* İkincil Butonlar */
-.dm-cs-secondary,
-#halatCekmeOverlay .dm-hc-mini-btn,
-#meteorGame .mt-setup .mt-resume,
-#meteorGame .mt-setup .mt-history,
-#wordWheel .ww-setup .ww-resume,
-#papiCards .pc-setup .pc-view-ranking {
+html body:not(#dmA) :is(.dm-cs-secondary, #halatCekmeOverlay .dm-hc-mini-btn, #wordWheel .ww-setup .ww-resume, #papiCards .pc-setup .pc-view-ranking) {
   background: #ffffff !important;
   color: #16494f !important;
+  -webkit-text-fill-color: #16494f !important;
   border: 1.5px solid #cde6e0 !important;
   border-radius: 13px !important;
+  padding: 10px 15px !important;
+  font-size: 13px !important;
   font-weight: 800 !important;
   cursor: pointer;
   box-shadow: none !important;
 }
-.dm-cs-secondary:hover,
-#halatCekmeOverlay .dm-hc-mini-btn:hover,
-#meteorGame .mt-setup .mt-resume:hover,
-#meteorGame .mt-setup .mt-history:hover,
-#wordWheel .ww-setup .ww-resume:hover,
-#papiCards .pc-setup .pc-view-ranking:hover {
-  background: #eef8f6 !important;
-  border-color: var(--dm-cs-primary) !important;
-}
 
-/* Alt Aksiyon Çubuğu (Sabit görünür alt bant) */
-.dm-cs-footer {
-  display: flex;
+/* Alt Aksiyon Çubuğu */
+.dm-cs-footer,
+.dm-sr-overlay .dm-sr-setup-footer {
+  display: flex !important;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-top: 12px;
-  margin-top: 10px;
-  border-top: 1.5px solid var(--dm-cs-border-line);
-  position: sticky;
-  bottom: -2px;
-  background: linear-gradient(180deg, rgba(242, 249, 247, .92) 0%, var(--dm-cs-mint) 35%);
-  padding-bottom: 2px;
-  z-index: 2;
+  padding-top: 12px !important;
+  margin-top: 10px !important;
+  border-top: 1.5px solid var(--dm-cs-border-line) !important;
+  background: transparent !important;
 }
 .dm-cs-status {
   margin: 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: #3a6065;
-  min-height: 18px;
+  font-size: 13px !important;
+  font-weight: 700 !important;
+  color: #3a6065 !important;
+  -webkit-text-fill-color: #3a6065 !important;
 }
 
-/* ===== OYUNA ÖZEL YERLEŞİM İNCE AYARLARI ===== */
-/* 1. Kale Savaşları 3D */
-#setup-overlay.overlay {
-  background: rgba(15, 47, 52, .58) !important;
-  backdrop-filter: blur(8px);
-  padding: clamp(8px, 1.5vh, 18px) !important;
-}
-#setup-overlay .setup-grid {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
-  gap: 10px !important;
-  margin: 0 0 12px !important;
-}
-#setup-overlay .unit-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px !important;
-  max-height: 128px;
-  overflow-y: auto;
-}
-#setup-overlay .primary-btn {
-  width: 100%;
-  margin-top: 2px;
-  position: sticky;
-  bottom: 0;
-}
+/* Oyun içi ince yerleşimler */
+#setup-overlay.overlay { background: rgba(15, 47, 52, .56) !important; backdrop-filter: blur(8px); padding: 12px !important; }
+#setup-overlay .setup-grid { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important; gap: 10px !important; margin: 0 0 12px !important; }
+#setup-overlay .unit-chips { display: flex; flex-wrap: wrap; gap: 7px !important; max-height: 128px; overflow-y: auto; }
+#setup-overlay .primary-btn { width: 100%; }
 
-/* 2. Halat Çekme Stadyumu */
-#halatCekmeOverlay .dm-hc-setup-wrap {
-  background: radial-gradient(circle at top, #e7f6f3 0%, #f4fbf9 55%, #eef7f5 100%) !important;
-  padding: clamp(10px, 1.8vh, 18px) clamp(10px, 2vw, 18px) !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  overflow-y: auto !important;
-}
-#halatCekmeOverlay .dm-hc-setup-card {
-  margin: auto !important;
-}
-#halatCekmeOverlay .dm-hc-setup-body {
-  padding: 0 !important;
-  gap: 0 !important;
-  display: flex;
-  flex-direction: column;
-}
-#halatCekmeOverlay .dm-hc-grade-row,
-#halatCekmeOverlay .dm-hc-units-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-#halatCekmeOverlay .dm-hc-units-grid {
-  max-height: 126px;
-  overflow-y: auto;
-}
+#halatCekmeOverlay .dm-hc-setup-body { padding: 0 !important; gap: 0 !important; display: flex; flex-direction: column; }
+#halatCekmeOverlay .dm-hc-grade-row, #halatCekmeOverlay .dm-hc-units-grid, .dm-sr-overlay .dm-sr-units { display: flex; flex-wrap: wrap; gap: 7px; }
+#halatCekmeOverlay .dm-hc-units-grid, .dm-sr-overlay .dm-sr-units { max-height: 130px; overflow-y: auto; }
 
-/* 3. Cümle Yarışı */
-.dm-sr-overlay {
-  background: rgba(15, 47, 52, .58) !important;
-  backdrop-filter: blur(8px);
-  padding: clamp(8px, 1.5vh, 18px) !important;
-}
-.dm-sr-overlay .dm-sr-setup-body {
-  padding: 0 !important;
-  gap: 10px !important;
-  display: flex;
-  flex-direction: column;
-}
-.dm-sr-overlay .dm-sr-setup-footer {
-  padding: 12px 0 2px !important;
-  margin-top: 10px !important;
-  border-top: 1.5px solid var(--dm-cs-border-line) !important;
-  background: linear-gradient(180deg, rgba(242, 249, 247, .92) 0%, var(--dm-cs-mint) 35%) !important;
-  display: flex !important;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  position: sticky;
-  bottom: -2px;
-  z-index: 2;
-}
-.dm-sr-overlay .dm-sr-units {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  max-height: 126px;
-  overflow-y: auto;
-}
-.dm-sr-overlay .dm-sr-setup-extras {
-  background: #fdf8eb;
-  border: 1px solid var(--dm-cs-amber-border);
-  color: #6b4506;
-  border-radius: 13px;
-  padding: 9px 13px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  font-size: 12.5px;
-  font-weight: 700;
-}
+#kelimeGolu .kg-form { display: flex !important; flex-direction: column !important; gap: 0 !important; padding: 0 !important; background: transparent !important; border: 0 !important; box-shadow: none !important; }
+#kelimeGolu .kg-units { display: flex !important; flex-wrap: wrap !important; gap: 7px !important; }
 
-/* 4. Kelime Golü */
-#kelimeGolu .kg-setup {
-  margin: auto !important;
-  display: block !important;
-  grid-template-columns: none !important;
-}
-#kelimeGolu .kg-form {
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0 !important;
-  padding: 0 !important;
-  background: transparent !important;
-  border: 0 !important;
-  box-shadow: none !important;
-}
-#kelimeGolu .kg-units {
-  display: flex !important;
-  flex-wrap: wrap !important;
-  gap: 7px !important;
-  max-height: 126px;
-  overflow-y: auto;
-}
+#wordWheel .ww-setup, #papiCards .pc-setup { display: flex !important; flex-direction: column !important; gap: 10px !important; width: 100% !important; max-width: none !important; margin: 0 !important; }
+#wordWheel .ww-setup-actions, #papiCards .pc-setup-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#wordWheel .ww-setup .ww-main, #papiCards .pc-setup .pc-start { flex: 1 1 220px; }
 
-/* 5. Meteor Düellosu */
-#meteorGame .mt-setup { margin: auto !important; }
-#meteorGame .mt-setup form { display: flex; flex-direction: column; gap: 10px; }
-#meteorGame .mt-fields {
-  display: grid !important;
-  grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)) !important;
-  gap: 10px !important;
-}
-#meteorGame .mt-fields label {
-  display: flex; flex-direction: column; gap: 6px;
-  background: #ffffff; border: 1.5px solid var(--dm-cs-border-soft);
-  border-radius: 15px; padding: 10px 13px;
-  font-size: 11.5px; font-weight: 800; color: var(--dm-cs-muted); text-align: left;
-}
-#meteorGame .mt-count {
-  margin: 0 !important; display: inline-flex; align-self: flex-start;
-  padding: 4px 12px; border-radius: 999px; background: var(--dm-cs-pill);
-  color: #0f7a6d !important; font-size: 12.5px !important; font-weight: 800 !important;
-}
-#meteorGame .mt-setup-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-#meteorGame .mt-setup .mt-start { flex: 1 1 220px; }
-#meteorGame .mt-setup .mt-resume, #meteorGame .mt-setup .mt-history { padding: 11px 16px !important; font-size: 13px !important; }
-
-/* 6. Papi'nin Kelime Çarkı */
-#wordWheel .ww-setup-card { margin: auto; }
-#wordWheel .ww-setup { display: flex !important; flex-direction: column !important; gap: 10px !important; max-width: none !important; width: 100% !important; }
-#wordWheel .ww-setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
-#wordWheel .ww-setup label {
-  display: flex; flex-direction: column; gap: 6px;
-  background: #ffffff; border: 1.5px solid var(--dm-cs-border-soft);
-  border-radius: 15px; padding: 10px 13px;
-  font-size: 11.5px; font-weight: 800; color: var(--dm-cs-muted); text-align: left;
-}
-#wordWheel .ww-deck-count {
-  margin: 0 !important; display: inline-flex; align-self: flex-start;
-  padding: 4px 12px; border-radius: 999px; background: var(--dm-cs-pill);
-  color: #0f7a6d !important; font-size: 12.5px !important; font-weight: 800 !important;
-}
-#wordWheel .ww-setup-actions { display: flex; flex-wrap: wrap; gap: 10px; position: sticky; bottom: 0; }
-#wordWheel .ww-setup .ww-main { flex: 1 1 220px; }
-#wordWheel .ww-setup .ww-resume { padding: 11px 16px !important; font-size: 13px !important; }
-
-/* 7. Papi Kartları */
-#papiCards .pc-setup-card { margin: auto; }
-#papiCards .pc-setup { display: flex !important; flex-direction: column !important; gap: 10px !important; max-width: none !important; width: 100% !important; margin: 0 !important; }
-#papiCards .pc-setup-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
-#papiCards .pc-setup label {
-  display: flex; flex-direction: column; gap: 6px;
-  background: #ffffff; border: 1.5px solid var(--dm-cs-border-soft);
-  border-radius: 15px; padding: 10px 13px;
-  font-size: 11.5px; font-weight: 800; color: var(--dm-cs-muted); text-align: left;
-}
-#papiCards .pc-count {
-  margin: 0 !important; display: inline-flex; align-self: flex-start;
-  padding: 4px 12px; border-radius: 999px; background: var(--dm-cs-pill);
-  color: #0f7a6d !important; font-size: 12.5px !important; font-weight: 800 !important;
-}
-#papiCards .pc-setup-actions { display: flex; flex-wrap: wrap; gap: 10px; position: sticky; bottom: 0; }
-#papiCards .pc-setup .pc-start { flex: 1 1 220px; }
-#papiCards .pc-setup .pc-view-ranking { padding: 11px 16px !important; font-size: 13px !important; }
-
-/* ===== AKILLI TAHTA & KISA YATAY EKRANLAR (720p / 768p / YATAY TABLET) ===== */
-@media (max-height: 760px) and (min-width: 720px) {
-  .dm-cs-card,
-  #halatCekmeOverlay .dm-hc-setup-card,
-  .dm-sr-overlay .dm-sr-setup,
-  #kelimeGolu .kg-setup,
-  #wordWheel .ww-setup-card,
-  #papiCards .pc-setup-card,
-  #setup-overlay .modal {
-    padding: 14px 20px !important;
-    max-height: 94dvh !important;
-  }
-  .dm-cs-head {
-    padding-bottom: 9px;
-    margin-bottom: 10px;
-  }
-  .dm-cs-sub {
-    display: -webkit-box;
-    -webkit-line-clamp: 1;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  #setup-overlay .unit-chips,
-  #halatCekmeOverlay .dm-hc-units-grid,
-  .dm-sr-overlay .dm-sr-units,
-  #kelimeGolu .kg-units {
-    max-height: 96px;
-  }
-}
-
-/* ===== MOBİL DİKEY EKRANLAR (TELEFONLAR) ===== */
+/* ===== MOBİL DİKEY EKRANLAR ===== */
 @media (max-width: 600px) {
-  .dm-cs-card,
-  #halatCekmeOverlay .dm-hc-setup-card,
-  .dm-sr-overlay .dm-sr-setup,
-  #kelimeGolu .kg-setup,
-  #meteorGame .mt-setup,
-  #wordWheel .ww-setup-card,
-  #papiCards .pc-setup-card,
+  html body:not(#dmA) .dm-cs-card,
+  html body:not(#dmA) #halatCekmeOverlay .dm-hc-setup-card,
+  html body:not(#dmA) .dm-sr-overlay .dm-sr-setup,
+  html body:not(#dmA) #kelimeGolu .kg-setup,
+  html body:not(#dmA) #wordWheel .ww-setup-card,
+  html body:not(#dmA) #papiCards .pc-setup-card,
   #setup-overlay .modal {
     width: 96vw !important;
-    max-height: 94dvh !important;
-    padding: 14px 14px 12px !important;
+    max-width: 96vw !important;
+    max-height: 92dvh !important;
+    padding: 14px !important;
     border-radius: 20px !important;
   }
-  .dm-cs-head {
-    gap: 8px;
-    padding-bottom: 10px;
-    margin-bottom: 10px;
-  }
-  .dm-cs-icon {
-    width: 42px;
-    height: 42px;
-    font-size: 21px;
-    border-radius: 12px;
-  }
-  .dm-cs-teams,
-  .dm-cs-grid {
+  .dm-cs-teams, .dm-cs-grid, #wordWheel .ww-setup-grid, #papiCards .pc-setup-grid {
     grid-template-columns: 1fr !important;
   }
-  .dm-cs-card select,
-  .dm-cs-card input[type="text"],
-  #halatCekmeOverlay .dm-hc-setup-card select,
-  #halatCekmeOverlay .dm-hc-setup-card input[type="text"],
-  .dm-sr-overlay .dm-sr-setup select,
-  #kelimeGolu .kg-setup select,
-  #kelimeGolu .kg-setup input[type="text"],
-  #wordWheel .ww-setup select,
-  #wordWheel .ww-setup input,
-  #papiCards .pc-setup select,
-  #papiCards .pc-setup input,
-  #setup-overlay .modal select {
+  html body:not(#dmA) :is(.dm-cs-card, #setup-overlay .modal) :is(select, input[type="text"], input:not([type="checkbox"]):not([type="radio"])) {
     font-size: 16px !important;
-    min-height: 44px;
+    min-height: 44px !important;
   }
-  .dm-cs-footer,
-  .dm-sr-overlay .dm-sr-setup-footer {
+  .dm-cs-footer, .dm-sr-overlay .dm-sr-setup-footer {
     flex-direction: column;
     align-items: stretch;
   }
-  .dm-cs-primary,
-  #halatCekmeOverlay .dm-hc-start-btn,
-  .dm-sr-overlay .dm-sr-primary,
-  #kelimeGolu .kg-primary,
-  #wordWheel .ww-setup .ww-main,
-  #papiCards .pc-setup .pc-start,
-  #setup-overlay .primary-btn {
+  html body:not(#dmA) :is(.dm-cs-primary, #halatCekmeOverlay .dm-hc-start-btn, .dm-sr-overlay .dm-sr-primary, #kelimeGolu .kg-primary, #wordWheel .ww-setup .ww-main, #papiCards .pc-setup .pc-start, #setup-overlay .primary-btn) {
     width: 100%;
-    min-height: 50px;
+    min-height: 50px !important;
   }
 }
