@@ -109,7 +109,7 @@
  const isSmartboard=!!state.smartboard;
  if(isSmartboard){
   state.route='games';
-  ss.setItem('dm_tp_session',JSON.stringify(state));
+  sessionStorage.setItem('dm_tp_session',JSON.stringify(state));
   window.dmSmartboardMode=true;
   document.documentElement.classList.add('dm-smartboard-mode');
  }else{

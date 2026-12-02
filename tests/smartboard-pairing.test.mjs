@@ -441,3 +441,67 @@ test('Deep links, store URLs, and SQL migration security checks', () => {
   assert.match(sql, /security invoker/i);
   assert.equal(smartboardOps.size, 7);
 });
+
+test('teacher-portal-boot.js executes cleanly in smartboard mode without TDZ error and sets isolated session', async () => {
+  const vm = await import('node:vm');
+  const code = fs.readFileSync(path.join(ROOT, 'ingilizce/teacher-portal-boot.js'), 'utf8');
+  const makeStore = (init = {}) => {
+    const m = new Map(Object.entries(init));
+    return {
+      getItem: k => (m.has(k) ? m.get(k) : null),
+      setItem: (k, v) => m.set(k, String(v)),
+      removeItem: k => m.delete(k),
+      clear: () => m.clear(),
+      key: i => [...m.keys()][i] ?? null,
+      get length() { return m.size; },
+    };
+  };
+  const boardSession = {
+    teacherToken: 'sb_teacher_tok_1234567890abcdef',
+    name: 'Elif Öğretmen',
+    participant: { token: 'sb_part_tok_1234567890abcdef', name: 'elif_preview' },
+    playAsSelf: true,
+    route: 'games',
+    smartboard: true,
+    pairingId: '11111111-1111-4111-8111-111111111111',
+    boardExpiresAt: new Date(Date.now() + 3600000).toISOString(),
+  };
+  const ls = makeStore();
+  const ss = makeStore({ dm_tp_session: JSON.stringify(boardSession) });
+  const classes = new Set();
+  const sandbox = {
+    URL,
+    URLSearchParams,
+    AbortController,
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+    setInterval: () => 1,
+    location: { search: '?ogretmen=1&tahta=1', hash: '', pathname: '/ingilizce/', href: 'https://app.dijimedu.com/ingilizce/?ogretmen=1&tahta=1', replace() {}, assign() {} },
+    history: { replaceState() {} },
+    localStorage: ls,
+    sessionStorage: ss,
+    document: {
+      readyState: 'complete',
+      hidden: false,
+      documentElement: { classList: { add: c => classes.add(c), remove: c => classes.delete(c) } },
+      head: { append() {} },
+      body: { append() {} },
+      getElementById: () => null,
+      createElement: () => ({ id: '', textContent: '', setAttribute() {} }),
+      addEventListener() {},
+    },
+    addEventListener() {},
+    fetch: async () => ({ ok: true, status: 200, json: async () => ({ ok: true }) }),
+  };
+  sandbox.window = sandbox;
+  sandbox.globalThis = sandbox;
+  vm.runInNewContext(code, sandbox);
+
+  assert.equal(sandbox.dmTeacherPortalMode, true);
+  assert.equal(sandbox.dmSmartboardMode, true);
+  assert.equal(classes.has('dm-smartboard-mode'), true);
+  assert.equal(sandbox.localStorage.getItem('ing_oturumAcik'), 'true');
+  assert.equal(sandbox.localStorage.getItem('ing_token'), 'sb_part_tok_1234567890abcdef');
+  // Real localStorage must NOT persist smartboard sessions
+  assert.equal(ls.getItem('dm_teacher_sessions_v1'), null);
+});
