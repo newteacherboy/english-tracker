@@ -166,7 +166,7 @@ body > dialog.dm-team-sheet header {
   padding:0 0 10px;
   border-bottom:1px solid #e5d6f2;
 }
-body > dialog.dm-team-sheet h2 {
+body > dialog.dm-team-sheet > header h2 {
   color:#350947!important;
   -webkit-text-fill-color:#350947!important;
   line-height:1.2;
@@ -790,7 +790,7 @@ body > dialog.dm-team-sheet.dm-team-members-sheet[open] {
   background: #aaa7b9;
 }
 .dm-team-members-sheet::backdrop {background: #211a3566;}
-body > dialog.dm-team-members-sheet h2 {
+body > dialog.dm-team-members-sheet > header h2 {
   color: #211a35 !important;
   -webkit-text-fill-color: #211a35 !important;
   font-size: clamp(22px, 6.4vw, 29px);
@@ -1029,3 +1029,40 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 
 .dm-arena-rank-name > .dm-avatar-label { display: table; margin-top: 2px; }
 .dm-arena-rank-name > .dm-avatar-label[hidden] { display: none; }
+
+.dm-arena-home .dm-team-portraits > button.dm-team-roster-avatar,
+.dm-team-sheet button.dm-team-roster-avatar {
+  padding: 0;
+  min-height: 44px;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid #c9bdeb;
+  border-radius: 50%;
+  background: #eee7ff;
+  color: #4a2c67;
+  box-shadow: none;
+}
+.dm-team-roster-avatar:focus-visible {
+  outline: 2px solid #8244ca;
+  outline-offset: 2px;
+}
+.dm-team-gift-help {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 9px;
+  margin: 6px 0;
+  padding: 11px 12px;
+  border-radius: 14px;
+  background: #f1ebfe;
+  color: #431674;
+}
+.dm-team-gift-help strong,
+.dm-team-gift-help small { display: block; }
+.dm-team-gift-help small {
+  margin-top: 3px;
+  font-size: 12px;
+  line-height: 1.45;
+}
