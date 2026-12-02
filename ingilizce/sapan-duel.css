@@ -194,6 +194,15 @@
 #dmSapanFirtinasiOverlay .sf-duel-status[hidden] { display: none; }
 #dmSapanFirtinasiOverlay.sf-online #sfPauseBtn svg { display: none; }
 #dmSapanFirtinasiOverlay.sf-online #sfPauseBtn::before { content: '×'; font-size: 24px; }
+#dmSapanFirtinasiOverlay.sf-online .sf-word-banner {
+  align-self: flex-start;
+  max-width: min(440px, 52%);
+  padding-block: 5px;
+}
+#dmSapanFirtinasiOverlay.sf-online .sf-word-main {
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
 @media (orientation: portrait) {
   #dmSapanFirtinasiOverlay.sf-online .sf-game-hud {
     padding-inline: 5px;
