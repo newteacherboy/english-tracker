@@ -5,6 +5,25 @@ const Y=()=>typeof yo!=='undefined'&&yo?yo:null,who=()=>typeof aktifOgrenciAdi!=
 const img=(name,cls='')=>'<img class="'+cls+'" src="route-assets/'+name+'" alt="" decoding="async">';
 const art=(name,cls='')=>img(name+'.svg',cls);
 const tell=m=>window.yoToast?.(m);
+const hasSchoolGrade=n=>Number.isInteger(n)&&n>=1&&n<=9;
+const schoolFocusKey=()=>who()?'dm_school_profile_grade:'+who().toLocaleLowerCase('tr'):'';
+function schoolProfileFocus(){
+ try{return Number(localStorage.getItem(schoolFocusKey()))||0;}catch{return 0;}
+}
+function setSchoolProfileFocus(grade){
+ const key=schoolFocusKey();
+ if(!key)return;
+ try{if(hasSchoolGrade(grade))localStorage.setItem(key,String(grade));else localStorage.removeItem(key);}catch{}
+}
+document.addEventListener('dm:kisisel-bilgiler',e=>{
+ if(e.detail?.gradeChanged)setSchoolProfileFocus(e.detail.learnerProfile?.purpose==='school'?Number(e.detail.sinif):0);
+});
+document.addEventListener('dm:school-lesson-completed',e=>{
+ const grade=schoolProfileFocus();
+ if(!grade||routeMap?.owner!==who()||routeMap.learn)return;
+ const first=routeMap.steps.find(step=>schoolInfo(step).grade===grade);
+ if(first?.no===e.detail?.stopNo)setSchoolProfileFocus(0);
+});
 let preview=null,latest=null,epoch=0,sceneOwner='';
 /* 1–8. sınıf öğrencileri Öğrenme Yolu'na seviye testinden sonra geçer (sunucu: startPath.learningRoute). */
 const learningNeedsTest=()=>window.dmProgression?.status?.()?.startPath?.learningRoute==='needs-test';
@@ -37,7 +56,7 @@ async function claimWeekly(){const owner=who();if(!owner||weeklyClaimOwner)retur
 
 function tasks(){return window.dmRouteMissions?.markup('daily')||'<section class="rt-tasks rt-card"><p>Günlük görevler hazırlanıyor…</p></section>';}
 
-function schoolInfo(s){const label=String(s?.label||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'),grade=/(\d+)\.\s*sinif/.exec(label),unit=/(\d+)\.\s*unite/.exec(label),part=/·\s*(\d+)\s*\/\s*(\d+)/.exec(label);const explicit=Number(s?.classNo??s?.sinif??s?.grade),parsed=Number(grade?.[1]),encoded=Math.floor((Number(s?.no)-200000)/10000);return {grade:[explicit,parsed,encoded].find(n=>Number.isInteger(n)&&n>=1&&n<=8)||1,unit:s?.unitNo??s?.unite??unit?.[1]??'Karışık',part:Number(s?.part??part?.[1]??1),count:Number(part?.[2]||1)};}
+function schoolInfo(s){const label=String(s?.label||'').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ı/g,'i'),grade=/(\d+)\.\s*sinif/.exec(label),unit=/(\d+)\.\s*unite/.exec(label),part=/·\s*(\d+)\s*\/\s*(\d+)/.exec(label);const explicit=Number(s?.classNo??s?.sinif??s?.grade),parsed=Number(grade?.[1]),encoded=Math.floor((Number(s?.no)-200000)/10000);return {grade:[explicit,parsed,encoded].find(hasSchoolGrade)||1,unit:s?.unitNo??s?.unite??unit?.[1]??'Karışık',part:Number(s?.part??part?.[1]??1),count:Number(part?.[2]||1)};}
 
 function node(s,i,current,learn){
  const state=s.done?'done':s.current||i===current?'current':s.available?'open':'locked',label=learn?s.cefr+' · '+s.title:s.label;
@@ -261,14 +280,15 @@ function missionsDialog(period='daily'){
 }
 function runTask(ev){if(ev==='review')window.dmWrongWords?.review?.();else if(['game','oyun','yildiz3'].includes(ev))window.aktivitelerTamEkranAc?.();else if(ev==='ders')window.dersCalisTamEkranAc?.();else window.dmLearningRoute.continue();}
 let lastRenderedSchoolGrade=0;
-document.addEventListener('dm:progression-status',e=>{const grade=Number(e.detail?.startPath?.startGrade);if(!who()||e.detail?.owner&&e.detail.owner!==who()||!Number.isInteger(grade)||grade<1||grade>8||lastRenderedSchoolGrade===grade||purpose()!=='school'||!document.querySelector('#tab-dunya.active #dmParkurScroll .rt-root'))return;lastRenderedSchoolGrade=grade;window.dunyaAc?.();});
+document.addEventListener('dm:progression-status',e=>{const grade=Number(e.detail?.startPath?.startGrade);if(!who()||e.detail?.owner&&e.detail.owner!==who()||!hasSchoolGrade(grade)||lastRenderedSchoolGrade===grade||purpose()!=='school'||!document.querySelector('#tab-dunya.active #dmParkurScroll .rt-root'))return;lastRenderedSchoolGrade=grade;window.dunyaAc?.();});
 function scene(o={}){
  latest=o;sceneOwner=who();const learn=purpose()==='independent',grade=chosenSchoolGrade();if(!learn)lastRenderedSchoolGrade=grade;
  const steps=learn?(o.steps||[]):(o.allSteps?.length?o.allSteps:o.steps||[]);
  const original=(o.steps||[])[Number(o.current)||0];
  let current=steps.findIndex(x=>x.b===original?.b&&x.d===original?.d);
  if(!learn&&grade){
-  let requested=steps.findIndex(x=>schoolInfo(x).grade>=grade&&x.available&&!x.done);
+  let requested=schoolProfileFocus()===grade?steps.findIndex(x=>schoolInfo(x).grade===grade):-1;
+  if(requested<0)requested=steps.findIndex(x=>schoolInfo(x).grade>=grade&&x.available&&!x.done);
   if(requested<0){for(let i=steps.length-1;i>=0;i--)if(schoolInfo(steps[i]).grade===grade&&steps[i].available){requested=i;break;}}
   if(requested<0)requested=steps.findIndex(x=>schoolInfo(x).grade===grade);
   if(requested>=0)current=requested;
@@ -302,7 +322,7 @@ async function paintLearning(root,force=false){
 let cardStamp='';if(typeof window.setInterval==='function')window.setInterval(()=>{if(document.hidden)return;paintChests();const stamp=JSON.stringify([Y()?.log,Y()?.haftaHedef,Y()?.lig?.xp,tasks()]);if(stamp!==cardStamp){cardStamp=stamp;refreshCards();}},1500);
 function refreshCards(){paintChests();document.querySelectorAll('.mp-missions [data-mission-panel]').forEach(p=>{p.innerHTML=window.dmRouteMissions?.passport(p.dataset.missionPanel)||'';});document.querySelectorAll('.rt-week').forEach(el=>el.outerHTML=weekly());document.querySelectorAll('.rt-tasks').forEach(el=>el.outerHTML=tasks());}
 let routeSaveInProgress=false;
-function chosenSchoolGrade(){const sp=window.dmProgression?.status?.()?.startPath;const authoritative=Number(sp?.startGrade);if(Number.isInteger(authoritative)&&authoritative>=1&&authoritative<=8)return authoritative;const cache=typeof globalDataCache!=='undefined'&&Array.isArray(globalDataCache)?globalDataCache:[],student=cache.find(x=>String(x.ogrenci||'').trim().toLocaleLowerCase('tr')===who().trim().toLocaleLowerCase('tr')),accountGrade=Number(student?.Sinif);if(Number.isInteger(accountGrade)&&accountGrade>=1&&accountGrade<=8)return accountGrade;const remembered=Number(Y()?.dmSchoolStartGrade);return Number.isInteger(remembered)&&remembered>=1&&remembered<=8?remembered:0;}
+function chosenSchoolGrade(){const sp=window.dmProgression?.status?.()?.startPath;const authoritative=Number(sp?.startGrade);if(hasSchoolGrade(authoritative))return authoritative;const profileFocus=schoolProfileFocus();if(hasSchoolGrade(profileFocus))return profileFocus;const cache=typeof globalDataCache!=='undefined'&&Array.isArray(globalDataCache)?globalDataCache:[],student=cache.find(x=>String(x.ogrenci||'').trim().toLocaleLowerCase('tr')===who().trim().toLocaleLowerCase('tr')),accountGrade=Number(student?.Sinif);if(hasSchoolGrade(accountGrade))return accountGrade;const remembered=Number(Y()?.dmSchoolStartGrade);return hasSchoolGrade(remembered)?remembered:0;}
 
 function selectSchoolGrade(){
  return new Promise(resolve=>{

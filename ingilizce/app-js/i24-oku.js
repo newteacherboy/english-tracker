@@ -814,7 +814,7 @@
     let puan = window.OC ? OC.puan() : O.dogru * 90, yil = gecti ? (O.dogru >= (O.schoolVersion===9?10:11) ? 3 : O.dogru >= (O.schoolVersion===9?8:9) ? 2 : 1) : 0;
     let yeniAcildi = false, parkurIlk=!tamam.has(no);O.finished=true;checkpointClear();
     if (gecti) {
-      document.dispatchEvent(new Event('dm:school-lesson-completed'));
+      document.dispatchEvent(new CustomEvent('dm:school-lesson-completed', {detail:{stopNo:no}}));
       let onceAcik = bolumAcik(O.b + 1);
       if (!tamam.has(no)) ilerlemeKaydet(no);
       if (yoVar()) { yo.baYildiz = yo.baYildiz || {}; yo.baYildiz[no] = Math.max(yo.baYildiz[no] || 0, yil);

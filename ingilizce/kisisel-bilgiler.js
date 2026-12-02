@@ -107,7 +107,7 @@
         <div class="kb-alan"><label for="kbStage">Eğitim kademem</label><select id="kbStage"><option value="">Seç</option><option value="primary">İlkokul</option><option value="middle">Ortaokul</option><option value="high">Lise</option><option value="university">Üniversite</option><option value="graduate">Mezun</option></select></div>
         <div class="kb-alan"><label for="kbOkul">Okul adı <span style="font-weight:600;color:#8a7cb8">(isteğe bağlı)</span></label><input id="kbOkul" maxlength="120"></div>
         <div class="kb-iki">
-          <div class="kb-alan"><label for="kbSinif">Sınıf (ilkokul ve ortaokulda zorunlu)</label><select id="kbSinif"><option value="">Belirtmek istemiyorum</option>${Array.from({length:12},(_,i)=>i+1).map(n => `<option value="${n}">${n}. sınıf</option>`).join("")}</select></div>
+          <div class="kb-alan"><label for="kbSinif">Sınıf (ilkokul, ortaokul ve lisede zorunlu)</label><select id="kbSinif" required><option value="">Sınıfını seç</option>${Array.from({length:12},(_,i)=>i+1).map(n => `<option value="${n}">${n}. sınıf</option>`).join("")}</select></div>
           <div class="kb-alan"><label for="kbSube">Şube</label><input id="kbSube" maxlength="10" autocapitalize="characters"></div>
         </div>
         <div class="kb-ipucu" id="kbSinifIpucu"></div>
@@ -202,6 +202,7 @@
         ogretmenKodu: window.dmTeacherInvites?.parse($("kbTeacherCode").value)||$("kbTeacherCode").value.trim(),telefon: $("kbTel").value.trim(), email: $("kbMail").value.trim()
       };
       if (!govde.learnerProfile.ageBand) return mesaj("Yaş aralığını seç.", "hata");
+      if (govde.learnerProfile.purpose==='school' && ['primary','middle','high'].includes(govde.learnerProfile.educationStage) && !govde.sinif) return mesaj("Sınıfını seç.", "hata");
       if (!govde.email) return mesaj("E-posta adresi boş bırakılamaz.", "hata");
 
       sifreGoster();
@@ -215,11 +216,18 @@
       b.disabled = false; b.textContent = "Kaydet";
       if (!r.ok) { if (r.sifreGerekli) { $("kbSifre").value = ""; sifreIste(); } return mesaj(r.mesaj || "Kaydedilemedi.", "hata"); }
       const oldPurpose=mevcut.learnerProfile?.purpose,oldStage=mevcut.learnerProfile?.educationStage;
+      const oldGrade = Number(mevcut.sinif || 0);
       mevcut = r; sifreZorunlu = false; doldur(r);
-      if((oldPurpose!==r.learnerProfile?.purpose||oldStage!==r.learnerProfile?.educationStage)&&window.dmLearningRoute?.set){const route=r.learnerProfile?.purpose==='school'&&r.sinif&&['primary','middle'].includes(r.learnerProfile?.educationStage)?'school':'independent';await window.dmLearningRoute.set(route,{reopen:false});}
+      const schoolGrade = r.learnerProfile?.purpose === 'school' ? Number(r.sinif) : 0;
+      const gradeChanged = oldGrade !== Number(r.sinif || 0);
+      const schoolRoute = Number.isInteger(schoolGrade) && schoolGrade >= 1 && schoolGrade <= 9;
       window.dmLearnerProfile=r.learnerProfile;
       mesaj(r.mesaj || "Bilgilerin kaydedildi.", "tamam");
-      try { document.dispatchEvent(new CustomEvent("dm:kisisel-bilgiler", { detail: r })); } catch (e) {}
+      document.dispatchEvent(new CustomEvent("dm:kisisel-bilgiler", { detail: { ...r, gradeChanged } }));
+      if (oldPurpose !== r.learnerProfile?.purpose || oldStage !== r.learnerProfile?.educationStage || gradeChanged) {
+        await window.dmLearningRoute?.set?.(schoolRoute ? 'school' : 'independent', {reopen:false});
+      }
+      if (!perde.isConnected || (localStorage.getItem('ing_token')||'') !== ownerToken) return;
       if(secenek.zorunlu) { window.dmContactFrozen=false; kapat(); }
     };
     $("kbAd").focus();
