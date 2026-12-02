@@ -1,7 +1,7 @@
 /* Cihaz başına bir izin paneli ve Parkurdan elle erişim. */
 (function () {
   'use strict';
-  var C = window.Capacitor, service = null, kind = '', permission = '', busy = false, checking = false, queued = false;
+  var C = window.Capacitor, service = null, kind = '', permission = '', busy = false, checking = false, permissionVerified = false, queued = false;
   try {
     if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
     for (var name of ['PushNotifications', 'LocalNotifications']) {
@@ -13,15 +13,61 @@
   } catch (_) { return; }
   if (!service) return;
   window.dmNotificationPermissionManaged = true;
-  var platform = C.getPlatform(), help = false, sheet = null, seen = false, offerTimer = 0;
-  var offerKey = 'dm_notification_sheet_seen_v1';
-  try { seen = localStorage.getItem(offerKey) === '1'; } catch (_) {}
-  function eligible() {
+  var platform = C.getPlatform(), help = false, sheet = null, offerTimer = 0;
+  var hour = 60 * 60 * 1000, minimumAge = 48 * hour, repeatAfter = 5 * 24 * hour;
+  var accounts = new Map(), loading = new Set();
+  function accountName() {
     try {
-      return !!localStorage.getItem('ing_token') && typeof aktifOgrenciAdi !== 'undefined' &&
-        !!aktifOgrenciAdi && !['teacher','dijimedu_demo'].includes(String(aktifOgrenciAdi).toLowerCase()) &&
-        !window.dmGuestMode && !window.dmTeacherPortalMode && !window.dmAndroidIsTeacher?.();
-    } catch (_) { return false; }
+      var name = typeof aktifOgrenciAdi === 'undefined' ? '' : String(aktifOgrenciAdi || '');
+      if (!name || ['teacher', 'dijimedu_demo'].includes(name.toLowerCase()) ||
+        !localStorage.getItem('ing_token') || window.dmGuestMode || window.dmTeacherPortalMode ||
+        window.dmAndroidIsTeacher?.() || (typeof siniftaOynananOgrenci !== 'undefined' && siniftaOynananOgrenci)) return '';
+      return name;
+    } catch (_) { return ''; }
+  }
+  function savedTime(key) {
+    try { return Number(localStorage.getItem(key)) || 0; } catch (_) { return 0; }
+  }
+  function saveTime(key, time) {
+    try { localStorage.setItem(key, String(time)); } catch (_) {}
+  }
+  function accountFor(name) {
+    var key = name.toLowerCase();
+    if (!accounts.has(key)) {
+      var prefix = 'dm_notification_invite_v1:' + key;
+      accounts.set(key, {
+        ageKey: prefix + ':registered', shownKey: prefix + ':shown',
+        registered: savedTime(prefix + ':registered'), shown: savedTime(prefix + ':shown'), retryAt: 0
+      });
+    }
+    return accounts.get(key);
+  }
+  async function loadRegistration(name, account) {
+    if (loading.has(account) || Date.now() < account.retryAt || typeof apiURL === 'undefined') return;
+    loading.add(account);
+    var controller = new AbortController();
+    var timeout = setTimeout(function () { controller.abort(); }, 12000);
+    try {
+      var token = localStorage.getItem('ing_token');
+      var url = new URL(apiURL);
+      url.search = new URLSearchParams({ islem: 'ekVeriGetir', ogrenci: name, anahtar: 'yo', tanitim: '1' });
+      var response = await fetch(url.href, { signal: controller.signal });
+      if (!response.ok || response.headers.has('X-Diji-Cevrimdisi')) return;
+      var data = await response.json(), registered = Date.parse(data?.kayitTarihi);
+      if (!Number.isFinite(registered) || name !== accountName() || token !== localStorage.getItem('ing_token')) return;
+      account.registered = registered;
+      saveTime(account.ageKey, registered);
+      planOffer();
+    } catch (_) { /* Kayıt tarihi doğrulanana kadar daveti beklet. */ }
+    finally {
+      clearTimeout(timeout);
+      loading.delete(account);
+      account.retryAt = Date.now() + 15000;
+    }
+  }
+  function due(account) {
+    var now = Date.now(), shown = Math.max(account.shown, savedTime(account.shownKey));
+    return account.registered && now - account.registered >= minimumAge && (!shown || now - shown >= repeatAfter);
   }
   function closeSheet() {
     if (!sheet) return;
@@ -29,43 +75,62 @@
     sheet.remove();
     sheet = null;
   }
+  function busyScreen() {
+    return checking || busy || document.getElementById('dmBootSplash') ||
+      document.body.classList.contains('dm-play-session') || window.dmPapiNotices?.inActivity?.() ||
+      window.dmAndroidAds?.busy || window.dmPapiTour?.active?.() ||
+      [...document.querySelectorAll('dialog[open],[role="dialog"],.ka-perde,.dm-session-surface,#genelSonucOverlay.acik,#dmRemindHost')]
+        .some(function (el) { return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; });
+  }
   function offer() {
-    if (seen || !permission || permission === 'granted' || !eligible() || document.hidden ||
-      document.getElementById('dmBootSplash') || window.dmPapiNotices?.quietAnnouncements?.()) return;
-    if (document.body.classList.contains('dm-play-session') || window.dmAndroidAds?.busy || [...document.querySelectorAll('dialog[open],[role="dialog"],.dm-session-surface,#genelSonucOverlay.acik,#dmRemindHost')]
-      .some(function (el) { return el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; })) {
-      planOffer();
-      return;
-    }
+    var name = accountName();
+    if (sheet || !permissionVerified || !permission || permission === 'granted' || !name || document.hidden) return;
+    var account = accountFor(name);
+    if (!due(account)) return;
+    if (busyScreen()) { planOffer(); return; }
+    var papi = window.dmPapiSplash?.characterMarkup?.();
+    if (!papi) return;
     var dialog = document.createElement('dialog');
     dialog.className = 'dm-notification-sheet';
     dialog.setAttribute('aria-labelledby', 'dmNotificationSheetTitle');
-    dialog.innerHTML = '<img src="holiday-splashes/papi-panel.svg" alt="" width="72" height="72">' +
-      '<h2 id="dmNotificationSheetTitle">Bildirimlere izin ver</h2>' +
-      '<p>'+ (kind === 'PushNotifications' ? 'Düello davetlerini ve yeni takipçilerini telefonunda gör.' :
-        'Papi günlük çalışma serin için sana hatırlatma göndersin.') + '</p>' +
+    dialog.setAttribute('aria-describedby', 'dmNotificationSheetDescription');
+    dialog.innerHTML = '<div class="dm-npc-fullscreen"><div class="dm-npc-brand"><b>Diji</b> Medu</div>' +
+      '<div class="dm-npc-hero"><div class="dm-npc-papi" aria-hidden="true">' + papi +
+      '<span class="dm-npc-spark">✦</span><span class="dm-npc-spark">✦</span></div>' +
+      '<h2 id="dmNotificationSheetTitle">' + (kind === 'PushNotifications' ? 'Yeni bir düello mu var?' : 'Papi sana haber versin!') + '</h2>' +
+      '<p id="dmNotificationSheetDescription">' + (kind === 'PushNotifications' ?
+        'Bildirimleri aç, davetleri ve yeni etkinlikleri zamanında gör.' :
+        'Bildirimleri aç, Papi sana günlük çalışma serini hatırlatsın.') + '</p>' +
       '<p class="dm-notification-sheet-help" role="status" hidden></p>' +
-      '<button type="button" class="dm-npc-allow" autofocus>İzin ver</button>' +
-      '<button type="button" class="dm-npc-later">Şimdi değil</button>';
+      '<button type="button" class="dm-npc-allow" autofocus></button>' +
+      '<button type="button" class="dm-npc-later">Şimdi değil</button></div></div>';
     dialog.querySelector('.dm-npc-allow').onclick = allow;
     dialog.querySelector('.dm-npc-later').onclick = closeSheet;
     dialog.addEventListener('cancel', function (event) { event.preventDefault(); closeSheet(); });
     document.body.append(dialog);
     try { dialog.showModal(); } catch (_) { dialog.remove(); return; }
     sheet = dialog;
-    seen = true;
-    try { localStorage.setItem(offerKey, '1'); } catch (_) {}
+    account.shown = Date.now();
+    saveTime(account.shownKey, account.shown);
+    paintSheet();
   }
   function planOffer() {
-    if (seen || offerTimer || !permission || permission === 'granted' || !eligible()) return;
-    offerTimer = setTimeout(function () { offerTimer = 0; offer(); }, 1400);
+    var name = accountName();
+    if (sheet || offerTimer || !permissionVerified || !permission || permission === 'granted' || !name || document.hidden) return;
+    var account = accountFor(name);
+    if (!account.registered) {
+      if (!document.getElementById('dmBootSplash')) void loadRegistration(name, account);
+      return;
+    }
+    if (due(account)) offerTimer = setTimeout(function () { offerTimer = 0; offer(); }, 1400);
   }
   function paintSheet() {
     if (!sheet) return;
     if (permission === 'granted') { closeSheet(); return; }
     var button = sheet.querySelector('.dm-npc-allow'), note = sheet.querySelector('.dm-notification-sheet-help');
-    button.disabled = busy || (help && permission === 'denied');
-    button.textContent = busy ? 'Bekle…' : 'İzin ver';
+    button.disabled = busy;
+    button.textContent = busy ? 'Bekle…' : permission === 'denied' ? 'Ayarları göster' : 'Bildirimlere izin ver';
+    button.setAttribute('aria-expanded', String(help));
     note.hidden = !help;
     if (help) note.textContent = helpText();
   }
@@ -103,8 +168,8 @@
   async function refresh() {
     if (checking || busy || document.hidden) return;
     checking = true;
-    try { permission = state(await service.checkPermissions()); }
-    catch (_) { /* Geçici köprü hatası mevcut kartı veya izin durumunu değiştirmez. */ }
+    try { permission = state(await service.checkPermissions()); permissionVerified = !!permission; }
+    catch (_) { permissionVerified = false; /* Geçici köprü hatasında Parkur kartı yerinde kalır. */ }
     finally { checking = false; paint(); planOffer(); }
   }
   async function enabled() {
@@ -139,8 +204,10 @@
     document.addEventListener('visibilitychange', function () { if (!document.hidden) void refresh(); });
     document.addEventListener('dm:login', function () { void refresh(); });
     document.addEventListener('dm:boot-ready', function () { void refresh(); });
-    document.addEventListener('dm:logout', closeSheet);
-    window.addEventListener('focus', function () { void refresh(); });
+    document.addEventListener('dm:logout', function () {
+      clearTimeout(offerTimer); offerTimer = 0; closeSheet();
+    });
+    for (var event of ['focus', 'online', 'pageshow']) window.addEventListener(event, function () { void refresh(); });
     try {
       var app = C.Plugins && C.Plugins.App || C.registerPlugin('App');
       Promise.resolve(app.addListener('appStateChange', function (s) {

@@ -30,4 +30,84 @@ const root=path.resolve(__dirname,'../ingilizce');
  await page.evaluate(()=>{window.reminders=0;window.Capacitor={isNativePlatform:()=>true,getPlatform:()=> 'ios',isPluginAvailable:n=>n==='LocalNotifications',Plugins:{LocalNotifications:{checkPermissions:async()=>({display:'prompt'}),requestPermissions:async()=>({display:'granted'})}},registerPlugin:()=>({addListener:async()=>({})})};window.dmIosEnableReminders=()=>reminders++});await page.addScriptTag({path:root+'/notification-permission-card.js'});await page.locator('.dm-notification-card').waitFor();await page.locator('button').click();await page.waitForFunction(()=>!document.querySelector('.dm-notification-card'));assert.equal(await page.evaluate(()=>reminders),1);await page.close();
  for(const mode of ['web','unsupported','granted']){const p=await browser.newPage();await p.setContent('<div id="tab-dunya"><header class="rt-medal-header"></header></div>');await p.evaluate(mode=>{window.Capacitor={isNativePlatform:()=>mode!=='web',getPlatform:()=> 'ios',isPluginAvailable:()=>mode==='granted',Plugins:{PushNotifications:{checkPermissions:async()=>({receive:'granted'})}},registerPlugin:()=>({addListener:async()=>({})})}},mode);await p.addScriptTag({path:root+'/notification-permission-card.js'});await p.waitForTimeout(100);assert.equal(await p.locator('.dm-notification-card').count(),0,mode);await p.close();}
  console.log('PASS old iOS local reminders, unsupported and already-granted');
+ // An old one-time sheet marker must not suppress the new invite, and the schedule belongs to the account on this device.
+ const invite = await browser.newPage({viewport:{width:390,height:740}});
+ const errors = [];
+ invite.on('pageerror', error=>errors.push(error.message));
+ await invite.route('https://invite.test/**', route=>route.fulfill({path:path.join(root,new URL(route.request().url()).pathname)}));
+ await invite.route('https://invite.test/',route=>route.fulfill({contentType:'text/html',body:`<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ <link rel="stylesheet" href="/notification-permission-card.css">
+ <div id="tab-dunya"><header class="rt-medal-header"></header></div>
+ <script>
+ let aktifOgrenciAdi = 'existing';
+ const apiURL = 'https://invite.test/api';
+ const hour = 3600000, start = Date.parse('2026-12-02T15:00:00Z');
+ let now = start, permission = 'denied', registrationReads = 0, permissionReads = 0, asks = 0, resume;
+ Date.now = () => now;
+ const realTimeout = setTimeout;
+ window.setTimeout = (callback, delay, ...args) => realTimeout(callback, delay === 1400 ? 50 : delay, ...args);
+ localStorage.setItem('ing_token', 'session-existing');
+ localStorage.setItem('dm_notification_sheet_seen_v1', '1');
+ window.fetch = async url => {
+   registrationReads++;
+   const name = new URL(url).searchParams.get('ogrenci');
+   const age = name === 'existing' ? 720 : 47;
+   return new Response(JSON.stringify({kayitTarihi:new Date(start - age * hour).toISOString()}));
+ };
+ const notes = {
+   async checkPermissions(){permissionReads++;return {receive:permission}},
+   async requestPermissions(){asks++;permission='granted';return {receive:permission}}
+ };
+ window.Capacitor = {isNativePlatform:()=>true,getPlatform:()=> 'android',isPluginAvailable:n=>n==='PushNotifications',
+   Plugins:{PushNotifications:notes,App:{addListener(_,handler){resume=handler}}}};
+ </script><script src="/holiday-splashes/papi-intro.js"></script><script src="/notification-permission-card.js"></script>`}));
+ await invite.goto('https://invite.test/');
+ const dialog = invite.getByRole('dialog', {name:'Yeni bir düello mu var?'});
+ await dialog.waitFor();
+ const bounds = await dialog.boundingBox();
+ assert.deepEqual(bounds,{x:0,y:0,width:390,height:740});
+ assert.equal(await dialog.locator('.dm-npc-papi .p-root').evaluate(el=>getComputedStyle(el).animationName),'dm-npc-hop');
+ assert.equal(await invite.evaluate(()=>asks),0);
+ await dialog.getByRole('button',{name:'Ayarları göster'}).click();
+ await dialog.getByRole('status').filter({hasText:'Telefon Ayarları'}).waitFor();
+ await dialog.getByRole('button',{name:'Şimdi değil'}).click();
+ await dialog.waitFor({state:'detached'});
+ await invite.evaluate(()=>{now=start+5*24*hour-1;resume({isActive:true})});
+ await invite.waitForTimeout(80);
+ assert.equal(await dialog.count(),0,'no repeat before five full days');
+ await invite.evaluate(()=>{now++;document.body.classList.add('dm-play-session');resume({isActive:true})});
+ await invite.waitForTimeout(110);
+ assert.equal(await dialog.count(),0,'do not interrupt an active game');
+ await invite.evaluate(()=>document.body.classList.remove('dm-play-session'));
+ await dialog.waitFor();
+ await invite.evaluate(()=>{permission='granted';resume({isActive:true})});
+ await dialog.waitFor({state:'detached'});
+ assert.equal(await invite.locator('.dm-notification-card').count(),0);
+ await invite.evaluate(()=>{now+=10*24*hour;resume({isActive:true})});
+ await invite.waitForTimeout(80);
+ assert.equal(await dialog.count(),0,'granted devices remain excluded after cooldown');
+ await invite.evaluate(()=>{
+   now=start;permission='prompt';
+   document.dispatchEvent(new Event('dm:logout'));
+   aktifOgrenciAdi='new';localStorage.setItem('ing_token','session-new');
+   document.dispatchEvent(new Event('dm:login'));
+ });
+ await invite.waitForFunction(()=>registrationReads===2);
+ await invite.locator('.dm-notification-card').waitFor();
+ await invite.evaluate(()=>{now=start+hour-1;resume({isActive:true})});
+ await invite.waitForTimeout(80);
+ assert.equal(await dialog.count(),0,'new accounts wait a full 48 hours, while Parkur remains available');
+ await invite.evaluate(()=>{now++;resume({isActive:true})});
+ await dialog.waitFor();
+ await dialog.getByRole('button',{name:'Şimdi değil'}).click();
+ await invite.evaluate(()=>{now=start+hour+5*24*hour;resume({isActive:true})});
+ await dialog.waitFor();
+ await dialog.getByRole('button',{name:'Bildirimlere izin ver'}).click();
+ await dialog.waitFor({state:'detached'});
+ assert.equal(await invite.evaluate(()=>asks),1);
+ assert.equal(await invite.locator('.dm-notification-card').count(),0);
+ assert.deepEqual(errors,[]);
+ await invite.close();
+ console.log('PASS fullscreen Papi, existing and new account timing, settings and Parkur permission');
+
  }finally{await browser.close()}})().catch(e=>{console.error(e);process.exitCode=1});
