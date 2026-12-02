@@ -103,7 +103,13 @@
       result = await res.json();
     }
     if (identity !== token()) throw Error('Öğrenci oturumu değişti.');
-    if (!result?.ok) throw Error(result?.message || 'Takım işlemi tamamlanamadı.');
+    if (!result?.ok) {
+      const session = window.dmLiveDuel?.raceBridge;
+      const message = session?.isSessionError?.(result)
+        ? await session.explainStudentSession(identity,result.message)
+        : result?.message;
+      throw Error(message || 'Takım işlemi tamamlanamadı.');
+    }
     return result;
   }
 

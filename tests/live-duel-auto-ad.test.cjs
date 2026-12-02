@@ -27,3 +27,35 @@ test('Papi VS cancel stops the countdown after confirmation',async()=>{
  vm.runInNewContext(extract('function startMatch(','/* ---------- Savaş paneli')+';globalThis.startMatch=startMatch;',ctx);
  ctx.startMatch({id:'p',vsPapi:true,questions:Array(10).fill({})});await b.onclick();assert.equal(closed,1);assert.equal(calls,1);assert.equal(battle,0);assert.equal(ctx.inDuel,false);
 });
+
+test('live duel games and Team use the same guidance for an active learner with missing contact details',async()=>{
+ const calls=[];
+ const badSession={ok:false,message:'Öğrenci oturumu gerekli.'};
+ const context={
+  window:{},Date,Number,AbortSignal,API:'https://fixture.test/rest/v1/rpc/',KEY:'test-key',
+  token:()=> 'student-session',who:()=> 'class-student',norm:v=>String(v).toLowerCase(),
+  fetch:async(url,options)=>{
+   const payload=JSON.parse(options.body);
+   calls.push([url,payload]);
+   if(payload.islem==='oturumBilgisi')return {ok:true,json:async()=>({ok:true,rol:'ogrenci'})};
+   if(payload.islem==='kisiselBilgilerim')return {ok:true,json:async()=>({ok:true,email:'',telefon:'',learnerProfile:{version:0}})};
+   return {ok:true,json:async()=>url.endsWith('/dm_sapan_duel')?{ok:false}:{...badSession}};
+  }
+ };
+ vm.runInNewContext(extract('const STUDENT_SESSION_REQUIRED','async function startRpc')+
+  ';globalThis.rpc=rpc;globalThis.explainStudentSession=explainStudentSession;globalThis.isSessionError=isSessionError;',context);
+ const [race,duel,sapan,teamMessage]=await Promise.all([
+  context.rpc('dm_word_race',{p_op:'search'}),
+  context.rpc('dm_duel_live_search'),
+  context.rpc('dm_sapan_duel',{p_op:'search'}),
+  context.explainStudentSession('student-session',badSession.message)
+ ]);
+ for(const d of [race,duel,sapan])assert.equal(d.message,teamMessage);
+ assert.match(teamMessage,/Profil → Kişisel Bilgiler/);
+ assert.equal(calls.filter(([,p])=>p.islem==='oturumBilgisi').length,1);
+ assert.equal(calls.filter(([,p])=>p.islem==='kisiselBilgilerim').length,1);
+ assert.ok(calls.every(([,p])=>(p.p_token||p.t)==='student-session'));
+ assert.equal((await context.rpc('dm_duel_status')).message,badSession.message,'background status must not open an extra session check');
+ context.window.dmTeacherPortalMode=true;
+ assert.match(await context.explainStudentSession('student-session'),/kişisel öğrenci hesabına geç/);
+});

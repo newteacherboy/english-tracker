@@ -27,6 +27,49 @@ const ICON = {
   star: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c.8 6.4 4.6 10.9 12 12-7.4 1.1-11.2 5.6-12 12-.8-6.4-4.6-10.9-12-12C7.4 10.9 11.2 6.4 12 0z" fill="currentColor"/></svg>'
 };
 const TYPE_LABEL = {meaning:'ANLAMI NE?', reverse:'İNGİLİZCESİ NE?', blank:'BOŞLUĞU DOLDUR', tf:'DOĞRU MU, YANLIŞ MI?', pair:'DOĞRU EŞİ BUL', final:'FİNAL · 2 KAT HASAR'};
+const STUDENT_SESSION_REQUIRED = 'Öğrenci oturumu gerekli.';
+let pendingSessionCheck;
+
+async function explainStudentSession(owner, fallback = STUDENT_SESSION_REQUIRED) {
+  if (!owner || owner !== token()) return 'Öğrenci hesabınla giriş yapıp tekrar dene.';
+  if (window.dmTeacherPortalMode) return 'Bu özellik için kişisel öğrenci hesabına geç.';
+  if (norm(who()) === 'dijimedu_demo') return 'Canlı düello ve Takımım için kendi öğrenci hesabınla giriş yap.';
+  if (pendingSessionCheck?.owner !== owner) {
+    const check = {owner};
+    pendingSessionCheck = check;
+    check.result = (async () => {
+      const endpoint = API.replace('/rest/v1/rpc/', '/functions/v1/diji-api');
+      const read = islem => fetch(endpoint,{
+        method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+        body:JSON.stringify({islem,t:owner}),signal:AbortSignal.timeout(5000)
+      });
+      try {
+        const session = await read('oturumBilgisi');
+        if (session.status === 401) return 'Oturumun sona ermiş. Hesabına yeniden giriş yap.';
+        if (!session.ok) return null;
+        const current = await session.json();
+        if (current.rol !== 'ogrenci') return 'Bu özellik için kişisel öğrenci hesabına geç.';
+        if (norm(current.ogrenci) === 'dijimedu_demo') return 'Canlı düello ve Takımım için kendi öğrenci hesabınla giriş yap.';
+        if (owner !== token()) return null;
+        const profile = await read('kisiselBilgilerim');
+        if (!profile.ok) return null;
+        const info = await profile.json();
+        if (!info.ok) return null;
+        const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(info.email || '').trim());
+        const phone = /^(05[0-9]{9}|905[0-9]{9})$/.test(String(info.telefon || '').replace(/[^0-9]/g,''));
+        if (!email) return 'Bu hesabın e-posta bilgisi eksik veya geçersiz. Profil → Kişisel Bilgiler bölümünden e-postanı ve öğrenme bilgilerini tamamlayıp kaydet.';
+        if (!phone && info.learnerProfile?.version !== 1) return 'Profil → Kişisel Bilgiler bölümünden iletişim ve öğrenme bilgilerini tamamlayıp kaydet.';
+      } catch {}
+      return null;
+    })().finally(() => { if (pendingSessionCheck === check) pendingSessionCheck = null; });
+  }
+  const message = await pendingSessionCheck.result;
+  return owner === token() ? message || fallback : 'Öğrenci oturumu değişti.';
+}
+
+function isSessionError(result) {
+  return result?.ok === false && result.message === STUDENT_SESSION_REQUIRED;
+}
 
 async function rpc(op, args = {}, expected = token(), timeoutMs=15000) {
   if (!expected) throw Error('Düello için öğrenci hesabına giriş yapmalısın.');
@@ -38,6 +81,10 @@ async function rpc(op, args = {}, expected = token(), timeoutMs=15000) {
   // Estimate the server clock at the midpoint of this request for a shared VS start.
   const receivedAt=Date.now();
   for(const match of [d,d?.match])if(match?.startAt&&match?.serverNow){const delay=Date.parse(match.startAt)-Date.parse(match.serverNow);if(Number.isFinite(delay))match.clientStartAt=(sentAt+receivedAt)/2+delay;}
+  const noSapanSessionMessage = op === 'dm_sapan_duel' && ['search','invite','accept'].includes(args.p_op) && d?.ok === false && !d.message;
+  if ((op !== 'dm_duel_status' && isSessionError(d)) || noSapanSessionMessage) {
+    d.message = await explainStudentSession(expected,d.message || 'Düello şu anda başlatılamadı.');
+  }
   return d || {};
 }
 
@@ -949,5 +996,5 @@ async function openInvite(id) {
   return false;
 }
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
-Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,send:lobbySend,busy:() => !!layer || inDuel}});
+Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,isSessionError,send:lobbySend,busy:() => !!layer || inDuel}});
 })();
