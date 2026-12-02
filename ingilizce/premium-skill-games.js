@@ -72,7 +72,10 @@
    if(op==='start'&&s.team)data={...data,teamTicket:await window.dmTeam.premiumTicket(data.runId)};
    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({game:s.key,op,t:s.token,...data}),signal:controller.signal});
    const result=await response.json();if(!response.ok||result.ok===false){const e=Error(result.mesaj||'Oyun yüklenemedi. Tekrar dene.');e.code=result.hata;throw e;}
-   if(result.teamPoints)window.dmTeam?.credited(result.teamPoints);
+   if(result.teamPoints&&s.token===token()){
+    if(alive(s))window.dmTeam?.credited(result.teamPoints);
+    else window.dmTeam?.refreshScores?.();
+   }
    return result;
   }catch(e){if(e.name==='AbortError')throw Error('Bağlantı gecikti. Aynı oyunu tekrar deneyebilirsin.');throw e;}finally{clearTimeout(timeout);}
  }
@@ -137,7 +140,7 @@
   const pending=saved(s);s.runId=s.runId||pending?.runId||crypto.randomUUID();s.picks=pending?.runId===s.runId&&Array.isArray(pending.picks)?pending.picks:[];save();
   try{
    const d=await api('start',{runId:s.runId});if(!alive(s))return;
-   if(d.runId!==s.runId)s.picks=[];s.runId=d.runId;s.rounds=d.rounds;s.info=d;s.phase='play';s.paused=false;s.started=Date.now();
+   if(d.runId!==s.runId)s.picks=[];s.runId=d.runId;s.rounds=d.rounds;s.info=d;s.teamEnrolled=d.teamEnrolled;s.phase='play';s.paused=false;s.started=Date.now();
    if(d.result){showResult({...d,...d.result});return;}
    s.picks=s.picks.filter(n=>Number.isInteger(n)&&n>=-1&&n<=3).slice(0,s.rounds.length);save();
    if(typeof d.energy==='number'){window.genelEnerjiKalan=d.energy;window.headerEnerjiGoster?.(d.energy,d.energyMax);}
@@ -232,9 +235,12 @@
   s.phase='result';s.info=d;clearInterval(ticker);clearTimeout(transition);try{localStorage.removeItem(savedKey(s));}catch{}s.runId=null;s.picks=[];
   if(d.yo)window.dmApplyRewardState?.(d.yo,s.owner);window.dmProgression?.refresh?.(true);
   const note=d.completed?'160 seviyenin tamamı bitti!':d.passed?'Seviye '+played+' tamamlandı · Seviye '+next+' açıldı!':'Seviye '+played+' · İlerlemek için en az 9 doğru yapmalısın.';
+  let resultNote=note;
+  if(Number(d.teamPoints)>0)resultNote+=' Takımına +'+Number(d.teamPoints)+' puan kazandırdın!';
+  else if(s.teamEnrolled===false)resultNote+=' Takım puanı bir sonraki yeni turda başlar.';
   const result={oyunAdi:games[key].title+' · Seviye '+played,oyunKey:'premium-'+key,runId,baslik:d.completed?'Muhteşem bir yolculuk!':d.passed?'Seviye tamamlandı!':'Birlikte tekrar deneyelim!',isim:s.owner,
    dogru:d.correct,yanlis:d.wrong,puan:d.score,sureSaniye:s.started?Math.max(1,Math.round((Date.now()-s.started)/1000)):undefined,
-   siralamaYok:true,parkurGecti:!!d.passed,parkurYildiz:Number(d.stars)||0,savedReward:{xp:d.xp,gold:d.gold},resultNote:note,
+   siralamaYok:true,parkurGecti:!!d.passed,parkurYildiz:Number(d.stars)||0,savedReward:{xp:d.xp,gold:d.gold},resultNote,
    devamEtiketi:d.completed?'OYUNLARA DÖN':d.passed?'SONRAKİ SEVİYE':'TEKRAR DENE',tekrarEtiketi:'OYUNLARA DÖN',
    devamFn:d.completed?close:()=>open(key,{team:s.team,teamId:s.selectedTeam?.id}),tekrarFn:d.completed?null:close};
   const show=window.dmSonucA?.showSaved?o=>window.dmSonucA.showSaved(o):window.dmShowSavedResult;
@@ -249,7 +255,7 @@
   }else{
    panel(result.baslik,`${d.correct} / ${d.total} doğru · ${d.xp} XP · ${d.gold} altın`,[...(!d.completed?[[d.passed?'Sonraki seviye':'Tekrar dene',()=>loadStatus(s)]]:[]),['Oyunlara dön',close]]);
    root.querySelector('.psg-panel').insertAdjacentHTML('afterbegin','<img class="psg-result-papi" src="papi-reward-v2.png" alt="Papi">');
-   const progress=document.createElement('p');progress.className='psg-result-note';progress.textContent=note;root.querySelector('.psg-actions').before(progress);
+   const progress=document.createElement('p');progress.className='psg-result-note';progress.textContent=resultNote;root.querySelector('.psg-actions').before(progress);
   }
  }
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state?.phase==='play'&&!state.paused&&!state.locked)togglePause();});

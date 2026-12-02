@@ -64,11 +64,14 @@ test('team goal intro shows Papi, all flagged teams and persisted level progress
 });
 test('saved success and failure use the common Papi result without claiming rewards again',async()=>{
  for(const passed of [true,false]){
-  let presented,rewardClaims=0;const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:3}:{ok:true,runId:b.runId,playedLevel:3,level:passed?4:3,result:{playedLevel:3,level:passed?4:3,correct:passed?12:8,wrong:passed?0:4,total:12,passed,stars:passed?3:1,xp:passed?24:10,gold:passed?6:2}});
+  let presented,rewardClaims=0;const credits=[];const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:3}:{ok:true,runId:b.runId,playedLevel:3,level:passed?4:3,teamPoints:10,result:{playedLevel:3,level:passed?4:3,correct:passed?12:8,wrong:passed?0:4,total:12,passed,stars:passed?3:1,xp:passed?24:10,gold:passed?6:2}});
   const buttons=f.d.createElement('div');buttons.innerHTML='<div id="genelSonucOverlay"><div class="gso-maskot"></div><button id="gsoDevamBtn"></button><button id="gsoTekrarBtn"></button></div>';f.d.body.append(buttons);
+  f.w.dmTeam.credited=points=>credits.push(points);
   f.w.genelSonucEkraniGoster=()=>rewardClaims++;f.w.dmSonucA={showSaved:o=>presented=o};
   await f.w.dmPremiumSkillGames.open('word-goal',{team:true});f.d.querySelector('[data-team=besiktas]').click();f.d.querySelector('.psg-actions button').click();await turn();
   assert.equal(f.d.querySelector('.psg-result-3d').getAttribute('src'),passed?'papi-reward-v2.png':'papi-help-v2.png');assert(presented);assert.equal(presented.parkurGecti,passed);assert.equal(presented.savedReward.xp,passed?24:10);assert.equal(rewardClaims,0);assert(!f.d.getElementById('premiumSkillGame'));assert.equal(f.calls.length,2);
+  assert.deepEqual(credits,[10]);
+  assert.match(presented.resultNote,/Takımına \+10 puan/);
   assert.match(presented.resultNote,passed ? /Seviye 4 açıldı/ : /en az 9 doğru/);assert.equal(f.d.getElementById('gsoDevamBtn').textContent,passed?'SONRAKİ SEVİYE':'TEKRAR DENE');
   presented.devamFn();await turn();assert(f.d.querySelector('.psg-intro'));assert.equal(f.calls.at(-1).op,'status');f.close();
  }

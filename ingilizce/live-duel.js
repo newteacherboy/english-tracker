@@ -641,7 +641,7 @@ async function invite(target, options) {
     try {
       const d = await rpc('dm_duel_live_to_papi', {p_duel: duel.id}, owner);
       if (stop) return;
-      if (d.paywall) { stop = true; searching = null; inDuel = false; closeLayer(); return paywall('live', d.message, () => invite(target)); }
+      if (d.paywall) { stop = true; searching = null; inDuel = false; closeLayer(); return paywall('live', d.message, () => invite(target,options)); }
       if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
       stop = true; searching = null; rights = null;
       startMatch(d);
@@ -655,7 +655,7 @@ async function invite(target, options) {
   try {
     const d = options?.team ? await startRpc('invite',owner,target) : await rpc('dm_duel_live_invite', {p_target: target}, owner);
     if (stop) return;
-    if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => invite(target)); }
+    if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => invite(target,options)); }
     if (!d.ok) throw requestError(d, 'Davet gönderilemedi.');
     duel = d; rights = null; t0 = Date.now();
     view.opponent(d.target || target,'Davetli');
@@ -944,7 +944,6 @@ async function checkPendingResults() {
 
 function result(d, opp, r) {
   inDuel = true;
-  let enrolled = false;
   const win = r.outcome === 'win', draw = r.outcome === 'draw';
   const me = r.me || {}, them = r.them || {};
   const title = win ? 'ZAFER!' : draw ? 'BERABERE!' : 'YENİLGİ';
@@ -963,17 +962,34 @@ function result(d, opp, r) {
     <p class="ld-sub" data-team-credit hidden></p>
     <button type="button" class="ld-primary" data-again>${d.kind === 'papi' ? 'Papi ile Rövanş' : 'Rövanş yap'}</button>
     <button type="button" class="ld-ghost" data-close>Kapat</button>`, () => done());
-  if(window.dmTeam)void rpc('dm_team_duel_credit',{p_duel:d.id}).then(credit=>{
-    enrolled=credit.enrolled===true;
-    if(!credit.points||!el.isConnected)return;
+  const owner = token();
+  const getCredit = () => rpc('dm_team_duel_credit',{p_duel:d.id},owner).then(credit=>credit.ok ? credit : null).catch(()=>null);
+  const creditRequest = window.dmTeam ? getCredit() : Promise.resolve({enrolled:false});
+  void creditRequest.then(credit=>{
+    if(!credit?.points||owner!==token())return;
+    window.dmTeam.refreshScores();
+    if(!el.isConnected)return;
     const message=el.querySelector('[data-team-credit]');
     message.hidden=false;message.textContent='Takımına +'+credit.points+' puan';
-    void window.dmTeam.load(true);
-  }).catch(()=>{});
+  });
   sfx(win ? 'kombo' : draw ? 'dogru' : 'yanlis');
   function done() { inDuel = false; closeLayer(); inboxAfter = 0; void checkInbox(); }
   el.querySelector('[data-close]').onclick = done;
-  el.querySelector('[data-again]').onclick = () => { inDuel = false; closeLayer(); const options={team:enrolled};d.kind==='papi'?startPapi(options):opp&&opp!=='Rakibin'?invite(opp,options):startLive(options); };
+  el.querySelector('[data-again]').onclick = async event => {
+    const button=event.currentTarget;
+    button.disabled=true;
+    const credit=await creditRequest || await getCredit();
+    if (!el.isConnected || owner!==token()) return;
+    if (!credit) {
+      button.disabled=false;
+      return toast('Takım bilgisi doğrulanamadı. Tekrar dene.');
+    }
+    inDuel=false;
+    closeLayer();
+    const options={team:credit.enrolled===true};
+    if(d.kind==='papi')return startPapi(options);
+    return opp&&opp!=='Rakibin'?invite(opp,options):startLive(options);
+  };
 }
 
 /* ---------- Başlatma ---------- */

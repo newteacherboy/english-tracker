@@ -11,12 +11,6 @@
     (data ? ' data-team-id="' + escaped(data) + '"' : '') + '>' + label + '</button>';
   const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
   const portrait = (name, size) => window.karakterSvg?.(name, size) || escaped(name.slice(0, 1));
-  const games = {
-    'word-goal': ['Kelime Golü', () => window.dmPremiumSkillGames.open('word-goal', {team:true})],
-    'cloud-flight': ['Kaptan Pilot Papi', () => window.premiumBulutUcusuAc({team:true})],
-    rally: ['Kelime Rallisi', () => window.ralliOyunAc({team:true})]
-  };
-
   let owner = '';
   let rankingOwner = '', rankingRows = null, rankingError = null, rankingTime = 0, rankingRequest = null;
   let snapshot = null;
@@ -25,33 +19,14 @@
   let error = null;
   let loadedAt = 0;
   let loading = false;
+  let refreshAfterLoad = false;
   let working = false;
   let dialog = null;
   const announcedRequests = new Set();
   let searchVersion = 0;
-  let premiumSessionOwner = '';
   const premiumTickets = new Map();
-  const cardToGame = {
-    kelimeGoluSolo: 'word-goal',
-    premiumCloudFlightActivity: 'cloud-flight'
-  };
   const norm = value => String(value || '').trim().toLocaleLowerCase('tr');
-  const armPremiumSession = () => { premiumSessionOwner = token(); };
-  const clearPremiumSession = () => { premiumSessionOwner = ''; };
-  const isPremiumSession = () => Boolean(premiumSessionOwner && premiumSessionOwner === token() && snapshot?.team);
-  function launchPremiumCard(card) {
-    if (!isPremiumSession() || !card) return false;
-    let key = cardToGame[card.id];
-    if (!key && /ralliOyunAc/i.test(String(card.getAttribute?.('onclick') || ''))) key = 'rally';
-    if (!key || !games[key]) return false;
-    void games[key][1]();
-    return true;
-  }
-  document.addEventListener('click', event => {
-    const tab = event.target?.closest?.('#bottomNavMobile [data-ekran]');
-    if (tab && tab.dataset.ekran !== 'tab-aktiviteler') clearPremiumSession();
-  }, true);
-  document.addEventListener('dm:logout', () => { clearPremiumSession(); teamSwrPurge(); });
+  document.addEventListener('dm:logout', teamSwrPurge);
 
   const teamSwrPrefix = 'dm.swr.team.v1:';
   const teamSwrTtlMs = 600000;
@@ -122,14 +97,18 @@
     const current = token();
     if (current !== owner) {
       owner = current; snapshot = null; awards = []; bonus = 0; loadedAt = 0; error = null; loading = false;
-      clearPremiumSession(); dialog?.close(); premiumTickets.clear(); announcedRequests.clear();
+      refreshAfterLoad = false; dialog?.close(); premiumTickets.clear(); announcedRequests.clear();
       const cached = teamSwrRead(current);
       if (cached) {
         snapshot = cached.snapshot; awards = cached.awards; bonus = cached.bonus;
         refreshHome();
       }
     }
-    if (!current || working || loading || (!force && Date.now()-loadedAt<30000)) return;
+    if (loading) {
+      refreshAfterLoad ||= force;
+      return;
+    }
+    if (!current || working || (!force && Date.now()-loadedAt<30000)) return;
     loading = true;
     try {
       const [state, rewards] = await Promise.all([manage('state'),rpc('dm_team_rewards')]);
@@ -141,6 +120,10 @@
     } finally {
       if (current === token()) {
         loadedAt = Date.now(); loading = false; refreshHome(); maybeOpenRequest();
+        if (refreshAfterLoad) {
+          refreshAfterLoad = false;
+          void load(true);
+        }
       }
     }
   }
@@ -465,6 +448,19 @@
     const host=document.querySelector('#tab-meduakis [data-team-ranking]');
     if(host)host.innerHTML=rankingMarkup();
   }
+  function refreshScores() {
+    void load(true);
+    rankingTime=0;
+    if (document.querySelector('#tab-meduakis [data-team-ranking]')) {
+      if (rankingRequest) {
+        const identity=token();
+        void rankingRequest.catch(()=>{}).then(()=>{
+          if (identity===token()) void loadRanking(true);
+        });
+      } else void loadRanking(true);
+    }
+  }
+
   function rankingHtml() {
     return '<section class="dm-team-ranking" data-team-ranking aria-label="Takım sıralaması">'+rankingMarkup()+'</section>';
   }
@@ -636,15 +632,12 @@
           return;
         }
         case 'ranking-refresh': return await loadRanking(true);
-        case 'premium': {
-          armPremiumSession();
+        case 'premium': return sheet('Takım için Premium Oyunlar',
+          '<p>En az %60 başarıyla bitir, takımına +10 puan kazandır.</p>' +
+          '<div class="dm-team-buttons">'+button('team-goal','Kelime Golü 3D')+'</div>');
+        case 'team-goal':
           dialog?.close();
-          window.dmOpenGamesHome?.();
-          window.dmGamesUI?.enter?.();
-          window.yoToast?.('Kelime Golü’nü en az %60 doğrulukla bitirdiğinde takıma +10 puan kazandırırsın.');
-          return;
-        }
-        case 'game': dialog?.close(); return await games[id]?.[1]();
+          return window.dmPremiumSkillGames.open('word-goal', {team:true});
         case 'duel': return sheet('Takım için Düello Başlat', duelSheetHtml());
         case 'race': dialog?.close();return window.dmWordRace?.start?.({team:true});
         case 'live': case 'papi': dialog?.close();return window.dmLiveDuel?.[action==='live'?'startLive':'startPapi']({team:true});
@@ -689,7 +682,6 @@
   window.dmTeam={
     navigateRequests,
     html, load, act, settings, rankingHtml, loadRanking,
-    isPremiumSession, launchPremiumCard, clearPremiumSession,
     ticket:async kind=>(await manage('ticket',{kind})).ticket,
     premiumTicket(runId) {
       const identity=token();
@@ -700,6 +692,7 @@
       }
       return premiumTickets.get(runId).request;
     },
-    credited:points=>{window.yoToast?.('Takımına +'+points+' puan');void load(true);}
+    refreshScores,
+    credited:points=>{window.yoToast?.('Takımına +'+points+' puan');refreshScores();}
   };
 })();

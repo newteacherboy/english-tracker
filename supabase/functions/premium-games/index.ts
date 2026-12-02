@@ -16,7 +16,7 @@ async function db(path:string,body?:unknown){
  if(!r.ok){
   const msg=String(data?.message||'');
   // Yalnızca bilinçli politika hataları kullanıcıya gösterilir.
-  if(/^(Ücretsiz oyun|Ücretsiz 3 oyun|Bugünkü 5 bölüm|Oyuna başlamak için 5 enerji|Bu bölüm henüz|Geçersiz|Oyun bulunamadı|Oyun sonucu|Bu güçlendirici|Yeterli altının|Hesap bilgileri|Öğrenci oturumu)/.test(msg))throw new PolicyError(msg);
+  if(/^(Ücretsiz oyun|Ücretsiz 3 oyun|Bugünkü 5 bölüm|Oyuna başlamak için 5 enerji|Bu bölüm henüz|Geçersiz|Oyun bulunamadı|Oyun sonucu|Bu güçlendirici|Yeterli altının|Hesap bilgileri|Öğrenci oturumu|Takım oyunu doğrulanamadı)/.test(msg))throw new PolicyError(msg);
   throw Error('Database '+r.status);
  }
  return data;
@@ -72,7 +72,13 @@ Deno.serve(async(req:Request)=>{
     const rpc='dm_goal';
     if(op==='status')return reply(req,await db('rpc/'+rpc+'_status',{actor}));
     if(!UUID.test(String(b.runId||'')))return reply(req,{ok:false,mesaj:'Geçersiz oyun.'},400);
-    if(op==='start')return reply(req,await trackStart(await db('rpc/'+rpc+'_start',{actor,run_key:b.runId})));
+    if(op==='start'){
+      if(b.teamTicket!=null){
+        if(!UUID.test(String(b.teamTicket)))return reply(req,{ok:false,mesaj:'Takımım ekranından yeniden başlat.'},400);
+        return reply(req,await db('rpc/dm_team_word_goal_start',{actor,ticket:b.teamTicket,run_key:b.runId}));
+      }
+      return reply(req,await db('rpc/'+rpc+'_start',{actor,run_key:b.runId}));
+    }
     if(op==='finish'&&Array.isArray(b.selections)&&b.selections.length>=4&&b.selections.length<=12&&b.selections.every((pick:unknown)=>typeof pick==='number'&&Number.isInteger(pick)&&pick>=-1&&pick<=3)){
       return reply(req,await trackFinish(await db('rpc/'+rpc+'_finish',{actor,run_key:b.runId,selections:b.selections})));
     }

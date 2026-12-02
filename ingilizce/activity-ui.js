@@ -111,10 +111,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  async function premiumEntry(card){
   if(retiredCard(card))return;
-  const launch=()=>{
-   if(window.dmTeam?.isPremiumSession?.()&&window.dmTeam.launchPremiumCard?.(card))return;
-   card.click();
-  };
+  const launch=()=>card.click();
   // These games check quota in their own status/start flow and can resume a paid run at zero remaining.
   if(['papiDortnalaPremium','papiSapanFirtinasiPremium','papiDalgaSorfuPremium','kelimeGoluSolo'].includes(card.id)){launch();return;}
   if(card.dataset.ggCategory!=='premium'||window.dmTeacherPortalMode){card.click();return;}

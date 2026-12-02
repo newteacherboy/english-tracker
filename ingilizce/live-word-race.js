@@ -531,7 +531,7 @@ async function finish(session,lanes) {
           const credit = await duel.rpc('dm_team_duel_credit',{p_duel:session.id},session.owner,8000).catch(() => null);
           if (token() !== session.owner) return;
           d.teamPoints = Number(credit?.points) || 0;
-          if (d.teamPoints) void window.dmTeam?.load?.(true);
+          if (d.teamPoints) window.dmTeam?.refreshScores?.();
         }
         if (d.yo) {
           window.dmApplyRewardState?.(d.yo,duel.who());
