@@ -95,7 +95,7 @@ export function verifiedGamesAPI(db,json){
   if(op==='verifiedGameStart'){
    const game=String(body.game||''),classNo=Number(body.classNo),units=Array.isArray(body.units)?[...new Set(body.units.map(Number))].sort((a,b)=>a-b):[];
    if(retiredForActor(game,a,Number(body.soloLevel)>0?body.soloVariant:null))return fail('Bu oyun artık öğrenci hesabında sunulmuyor.',410);
-   if(!games.has(game)||!Number.isInteger(classNo)||classNo<1||classNo>9||!units.length||units.length>20||units.some(u=>!Number.isInteger(u)||u<1||u>100))return fail('Geçersiz oyun kapsamı.',400);
+   if(!games.has(game)||!Number.isInteger(classNo)||classNo<1||classNo>10||!units.length||units.length>20||units.some(u=>!Number.isInteger(u)||u<1||u>100))return fail('Geçersiz oyun kapsamı.',400);
    const code=({ky:'oyun_kelime',jp:'oyun_jeopardy',kp:'kelime_modu',ba:'parkur'})[game]||'oyun_'+game;
    const ctx=await db.rpc('dm_progress_context',{actor:a.student_id});if(ctx.error)return fail('Seviye doğrulanamadı.',503);
    const C=globalThis.DijiProgressionCatalog;if(!C?.gates[code]||!a.teacher_portal_access_id&&!ctx.data.levelEarlyAccess&&ctx.data.level<C.gates[code])return fail('Bu oyun henüz açılmadı.',403);
@@ -123,7 +123,7 @@ export function verifiedGamesAPI(db,json){
     const door=ctx.data.units.findIndex(row=>row.includes(stop)),unit=Math.floor((stop-200000)%10000/100),part=stop%100-51;
     if(door<0||classNo!==Math.floor((stop-200000)/10000)||units.length!==1||units[0]!==unit||part<0||part>48)return fail('Geçersiz parkur durağı.',403);
     const problem=schoolStopProblem(await loadStartPath(db,a.student_id,ctx.data),ctx.data,stop);if(problem)return fail(problem,403);
-    const baseWords=[...new Map(available.map(w=>[key(w.en),w])).values()].sort((a,b)=>a.en.localeCompare(b.en,'en')),size=classNo===9?5:4,baseCount=Math.ceil(baseWords.length/size);
+    const baseWords=[...new Map(available.map(w=>[key(w.en),w])).values()].sort((a,b)=>a.en.localeCompare(b.en,'en')),size=classNo>=9?5:4,baseCount=Math.ceil(baseWords.length/size);
     const schoolV9=body.schoolVersion===9;
     const mixed=part>=baseCount&&[1,3,7,8].includes(classNo)&&part<baseCount*2;
     let ids=[],banks=[];
@@ -168,7 +168,7 @@ export function verifiedGamesAPI(db,json){
      return json({ok:true,answersInClaim:true,total:old.deck.length,words:old.deck[0].cards,tasks:old.deck,answers:old.answers,slots:old.deck.map((t,slot)=>({slot,en:t.en,kind:t.kind,pairs:t.pairs}))});
     }
    }
-   const deck=game==='ba'&&body.schoolVersion===9?globalThis.DMSchoolCurriculum.build(words,available,stop,classNo!==9&&body.routeVisualQuestions===true):compile(game,words);
+   const deck=game==='ba'&&body.schoolVersion===9?globalThis.DMSchoolCurriculum.build(words,available,stop,classNo<9&&body.routeVisualQuestions===true):compile(game,words);
    if(soloStage){if(deck.length!==12)return fail('Seviye 12 soru içermeli.',400);for(const t of deck){t.soloLevel=soloStage.number;if(soloKey!==game)t.soloVariant=soloKey;}}
    const r=await db.rpc(a.teacher_portal_access_id?'dm_teacher_verified_start':['canavar','kule','fener'].includes(game)?'dm_arcade_verified_start':'dm_verified_start',{actor:a.student_id,run_key:run,game_code:game,cls:classNo,unit_ids:units,stop_id:stop,tasks:deck});
    if(r.error)return fail(['canavar','kule','fener'].includes(game)?r.error.message:'Oyun oturumu kaydedilemedi.',409);

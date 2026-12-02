@@ -220,7 +220,7 @@
       mevcut = r; sifreZorunlu = false; doldur(r);
       const schoolGrade = r.learnerProfile?.purpose === 'school' ? Number(r.sinif) : 0;
       const gradeChanged = oldGrade !== Number(r.sinif || 0);
-      const schoolRoute = Number.isInteger(schoolGrade) && schoolGrade >= 1 && schoolGrade <= 9;
+      const schoolRoute = Number.isInteger(schoolGrade) && schoolGrade >= 1 && schoolGrade <= 10;
       window.dmLearnerProfile=r.learnerProfile;
       mesaj(r.mesaj || "Bilgilerin kaydedildi.", "tamam");
       document.dispatchEvent(new CustomEvent("dm:kisisel-bilgiler", { detail: { ...r, gradeChanged } }));

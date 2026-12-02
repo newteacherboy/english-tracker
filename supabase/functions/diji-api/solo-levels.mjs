@@ -38,9 +38,11 @@ export function catalog(game,rows){
   }
   group(list,cefr+' · '+({A1:'Başlangıç',A2:'Temel',B1:'Orta',B2:'İleri'}[cefr]),8,cefr);
  }
- // Append Grade 9 after all existing school and CEFR levels: existing stage numbers do not change.
- const grade9=rows.filter(w=>Number(w.class_no??w.sinif)===9).map(w=>({en:String(w.english??w.ingilizce??w.en??'').trim(),tr:String(w.turkish??w.turkce??w.tr??'').trim(),unit:Number(w.unit_no??w.unite)||1}));
- group(grade9,'9. Sınıf',9);
+ // Append Grades 9 and 10 after all existing school and CEFR levels: existing stage numbers do not change.
+ for(const grade of [9,10]){
+  const gradeRows=rows.filter(w=>Number(w.class_no??w.sinif)===grade).map(w=>({en:String(w.english??w.ingilizce??w.en??'').trim(),tr:String(w.turkish??w.turkce??w.tr??'').trim(),unit:Number(w.unit_no??w.unite)||1}));
+  group(gradeRows,grade+'. Sınıf',grade);
+ }
  return stages;
 }
 let cached=null;

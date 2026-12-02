@@ -13,10 +13,10 @@ test('okul / kendim için rotası kayıtta yazılır, seçilmiş rota korunur',a
  f=fakeDb({});await seedLearningRoute(f.db,'s5',normalizeLearnerProfile(undefined,'6','school'));assert.equal(f.rows.yo.dmLearningPurpose,'school');
  f=fakeDb({});await seedLearningRoute(f.db,'s6',normalizeLearnerProfile(undefined,null,'independent'));assert.equal(f.rows.yo.dmLearningPurpose,'independent');
 });
-test('lise/üniversite okul kaydında Okul Yolum tamamen açık',async()=>{
+test('içeriği hazırlanmamış lise sınıfı önceki Okul Yolum erişimini korur',async()=>{
  const sp=await import(path.resolve(__dirname,'../supabase/functions/diji-api/start-path.mjs'));
  const profile=JSON.stringify({version:1,purpose:'school',educationStage:'high',startChoice:'new',goal:'daily'});
- const p=sp.computeStartPath({profile,classNo:10,placement:null,choice:null,lessons:{},done:[],units:[[1001,1002],[8001,8002]],thematic:{}});
+ const p=sp.computeStartPath({profile,classNo:11,placement:null,choice:null,lessons:{},done:[],units:[[1001,1002],[8001,8002]],thematic:{}});
  assert.equal(p.schoolOpen,true);assert.equal(p.learningRoute,'open');assert.equal(p.maxGrade,8);
  const ctx={units:[[101,102,103],[801,802,803]],done:[]};
  const stopOf=g=>Number(String(g));

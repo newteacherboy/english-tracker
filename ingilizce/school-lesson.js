@@ -12,7 +12,7 @@
   const persist=()=>{if(current())try{localStorage.setItem(key,JSON.stringify({runId:state.runId,started:state.started,expires:state.started+20*60*1000}));}catch{}};
   const bridge={
    entryMeta:{b,d,title:entryMeta.title||'Okul Yolum',completed:!!entryMeta.completed,part:D.parca,total:D.parcaToplam},
-   chapter:{id:D.no,number:D.no,routeNumber:d+1,cefr:D.sinif+'. Sınıf',theme:D.sinif===9?D.unite+'. Tema · '+(["School Life","Classroom Life","Personal Life: Physical Appearance & Personality","Family Life","Life in the House & Neighbourhood","Life in the City & Country","Life in the World & Nature","Life in the Universe & Future"][D.unite-1]||''):D.unite+'. Ünite',topicTitle:'Okul Yolum',title:'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
+   chapter:{id:D.no,number:D.no,routeNumber:d+1,cefr:D.sinif+'. Sınıf',theme:D.sinif>=9?D.unite+'. Tema · '+(window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||''):D.unite+'. Ünite',topicTitle:'Okul Yolum',title:'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
    onClose(){if(active===state)active=null;}
   };
   const prepare=async()=>{
@@ -39,7 +39,7 @@
     if(energyLeft()<1){try{await window.dmVerifiedGames.flush(state.runId);}catch(e){if(!e.energyEmpty)throw e;}}
     if(energyLeft()<1)throw Object.assign(Error('Enerji yetersiz'),{energyEmpty:true,enerjiKalan:0,enerjiMax:window.genelEnerjiMax||25});};
    return {
-    ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>D.sinif===9?{en:w.en,tr:w.tr}:({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks,pictureWords},session:view(),
+    ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>D.sinif>=9?{en:w.en,tr:w.tr}:({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks,pictureWords},session:view(),
     async request(action,payload){
      if(!current())throw Error('Hesap değişti.');if(action==='open'){if(state.justStarted){state.justStarted=false;return view();}/* [28 Eki 2026] oturum az önce başlatıldı: ikinci başlatma/durum isteği gereksiz */if(!practice){const fresh=await window.dmVerifiedGames.start('ba',state.runId,{classNo:D.sinif,units:[D.unite],stopNo:D.no,schoolVersion:9},words);if(!current())throw Error('Hesap değişti.');state.answers=fresh.answers||{};state.cursor=0;while(state.answers[state.cursor]?.complete&&state.cursor<tasks.length)state.cursor++;state.version++;}return view();}
      if(!['advance','comboReset'].includes(action))throw Error('Geçersiz okul işlemi.');

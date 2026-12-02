@@ -489,7 +489,7 @@
 
     box.innerHTML = units.map(u => {
       const checked = session.units.includes(u);
-      return `<label class="dm-hc-unit-chip ${checked ? 'is-checked' : ''}"><input type="checkbox" value="${u}" ${checked ? 'checked' : ''}>${u}. Ünite</label>`;
+      return `<label class="dm-hc-unit-chip ${checked ? 'is-checked' : ''}"><input type="checkbox" value="${u}" ${checked ? 'checked' : ''}>${window.DMSchoolCurriculum?.unitLabel(session.classNo,u)||u+'. Ünite'}</label>`;
     }).join('');
 
     box.onchange = syncUnits;

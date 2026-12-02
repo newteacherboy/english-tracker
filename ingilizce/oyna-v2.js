@@ -5,7 +5,7 @@ const Y=()=>typeof yo!=='undefined'&&yo?yo:null,who=()=>typeof aktifOgrenciAdi!=
 const img=(name,cls='')=>'<img class="'+cls+'" src="route-assets/'+name+'" alt="" decoding="async">';
 const art=(name,cls='')=>img(name+'.svg',cls);
 const tell=m=>window.yoToast?.(m);
-const hasSchoolGrade=n=>Number.isInteger(n)&&n>=1&&n<=9;
+const hasSchoolGrade=n=>Number.isInteger(n)&&n>=1&&n<=10;
 const schoolFocusKey=()=>who()?'dm_school_profile_grade:'+who().toLocaleLowerCase('tr'):'';
 function schoolProfileFocus(){
  try{return Number(localStorage.getItem(schoolFocusKey()))||0;}catch{return 0;}
@@ -432,5 +432,5 @@ function reconcileVisibleRoute(){
 document.addEventListener('dm:state',()=>{preview=null;refreshCards();reconcileVisibleRoute();});
 document.addEventListener('dm:login',()=>{weeklyClaimOwner='';weeklyError='';preview=null;lastRenderedSchoolGrade=0;if(sceneOwner!==who()){latest=null;routeMap=null;mapResize?.disconnect();epoch++;}reconcileVisibleRoute();});window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);
 // School route uses its own theme and expanded grade/unit navigator.
-if(typeof document!=='undefined'&&document.createElement&&document.head&&!document.querySelector('script[data-dm-school-journey]')){const loader=document.createElement('script');loader.src='school-journey.js?v=20261201-parkur-uyelik';loader.defer=true;loader.dataset.dmSchoolJourney='1';document.head.append(loader);}
+if(typeof document!=='undefined'&&document.createElement&&document.head&&!document.querySelector('script[data-dm-school-journey]')){const loader=document.createElement('script');loader.src='school-journey.js?v=20261203-stepwise';loader.defer=true;loader.dataset.dmSchoolJourney='1';document.head.append(loader);}
 })();
