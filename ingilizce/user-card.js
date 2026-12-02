@@ -6,7 +6,7 @@
  const norm=x=>String(x||'').trim().toLocaleLowerCase('tr');
  const leagues={yerel:'Yerel Lig',super:'Süper Lig',sampiyon:'Şampiyonlar Ligi'};
  const icons={message:'<rect x="3" y="4" width="18" height="14" rx="4"/><path d="m7 18-3 3v-5M8 9h8M8 13h5"/>',gift:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M3 6h18v4H3zM12 6v15M12 6C5 7 4 0 8 2c3 0 4 4 4 4Zm0 0c7 1 8-6 4-4-3 0-4 4-4 4Z"/>',duel:'<path d="m4 3 17 17M20 3 3 20M3 3l2 6 4-4-6-2Zm18 0-2 6-4-4 6-2ZM3 17l4 4M17 21l4-4"/>',follow:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M20 8v8M16 12h8"/>',block:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',report:'<path d="M5 22V3c6-5 8 5 15 0v12c-7 5-9-5-15 0"/>'};
- const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k]+'</svg>';
+ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k==='team-gift'?'gift':k]+'</svg>';
  let view=null,lastAnchor=null,cacheOwner='',cache=new Map();
  function setBlock(v,state){v.blocked=!!state.blocked;v.mine=!!state.mine;v.el.querySelector('[data-user-action="block"] span').textContent=v.mine?'Engeli Kaldır':'Engelle';paintActions(v);}
  function close(restore=true){if(!view)return;const v=view;view=null;v.controller.abort();v.el.remove();v.anchorEl?.removeAttribute('aria-expanded');if(restore&&v.origin?.isConnected)v.origin.focus?.({preventScroll:true});}
@@ -41,8 +41,9 @@
   if(!v.data)return 'Kullanıcı bilgileri yükleniyor. Biraz sonra tekrar dene.';
   const action=b.dataset.userAction;
   if(norm(v.id)===norm(v.owner))return ownReasons[action];
-  if(v.blocked&&actionFeatures[action])return 'Engel kaldırılana kadar bu işlem kapalı.';
+  if(v.blocked&&(actionFeatures[action]||action==='team-gift'))return 'Engel kaldırılana kadar bu işlem kapalı.';
   if(action==='block'&&v.blocked&&!v.mine)return 'Bu engeli yalnızca engelleyen kişi kaldırabilir.';
+  if(action==='team-gift')return v.gift?.sent?'Bugün bu takım arkadaşına enerji gönderdin.':'';
   const feature=actionFeatures[action];
   if(feature&&window.dmFeatureEnabled?.(feature)===false)return 'Bu özellik şu anda kullanıma kapalı.';
   if(feature&&window.dmProgression?.allowed?.(feature)===false){
@@ -56,7 +57,17 @@
   if(!alive(v))return;const n=v.el.querySelector('.uc-notice');n.hidden=false;n.textContent=message;
   (window.yoToast||window.maToast)?.(message);place(v);
  }
- async function open(id,anchor){
+ function paintGift(v,result){
+  const b=v.el.querySelector('[data-user-action="team-gift"]');
+  if(!result.eligible){b?.remove();v.gift=null;place(v);return;}
+  v.gift=result;
+  if(!b)v.el.querySelector('.uc-actions').insertAdjacentHTML('beforeend',button('team-gift','','uc-team-gift'));
+  const control=v.el.querySelector('[data-user-action="team-gift"]');
+  control.querySelector('span').textContent=result.sent?'✓ '+result.amount+' enerji gönderildi':result.amount+' Enerji Hediye Et';
+  paintActions(v);place(v);
+ }
+ async function open(id,anchor,{teamMember}={}){
+
   id=id==='ben'?who():String(id||'').trim();if(!id)return;
   const anchorEl=anchor?.getBoundingClientRect?anchor:lastAnchor?.el;
   const rect=anchor?.left!==undefined?anchor:anchorEl?.getBoundingClientRect?.()||lastAnchor?.rect||{left:20,right:52,top:innerHeight*.7,width:32,height:32};
@@ -65,7 +76,7 @@
   const account=who()+'|'+token();if(cacheOwner!==account){cache.clear();cacheOwner=account;}
   const el=document.createElement('section');el.id='dmUserCard';el.className='dm-user-card';el.setAttribute('role','dialog');el.setAttribute('aria-modal','false');el.setAttribute('aria-labelledby','dmUserCardName');
   el.innerHTML='<button type="button" class="uc-close" aria-label="Bilgi kartını kapat">×</button><div class="uc-identity"><div class="uc-character" aria-label="Boydan karakter"></div><div class="uc-details"><h2 id="dmUserCardName">'+esc(id)+'</h2><div class="uc-stats" aria-live="polite">Yükleniyor…</div></div></div><div class="uc-actions">'+button('duel','Düelloya Davet Et','uc-primary')+button('follow','Takip Et','uc-follow')+'</div><footer>'+button('block','Engelle')+button('report','Kullanıcıyı Bildir')+'</footer><p class="uc-notice" role="status" hidden></p>';
-  const v={el,anchorEl,rect,origin,owner:who(),token:token(),id,controller:new AbortController(),data:null,error:''};view=v;document.body.append(el);anchorEl?.setAttribute('aria-expanded','true');
+  const v={el,anchorEl,rect,origin,owner:who(),token:token(),id,controller:new AbortController(),data:null,error:'',teamMember};view=v;(anchorEl?.closest('dialog[open]')||document.body).append(el);anchorEl?.setAttribute('aria-expanded','true');
   el.querySelector('.uc-close').onclick=()=>close();el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-user-action]');if(b)void act(v,b);});
   paintActions(v);place(v);el.querySelector('.uc-close').focus({preventScroll:true});
   try{
@@ -90,6 +101,12 @@
    const own=norm(v.id)===norm(v.owner);setBlock(v,{});
    const following=typeof maTakip!=='undefined'&&maTakip.has(v.id);el.querySelector('[data-user-action="follow"] span').textContent=following?'Takip Ediliyor':'Takip Et';
    if(own){const n=el.querySelector('.uc-notice');n.hidden=false;n.textContent='Bu senin bilgi kartın.';}place(v);
+   if(teamMember&&!own){
+    try{
+     const gift=await window.dmTeam.energyGift(teamMember);
+     if(alive(v)&&!v.blocked)paintGift(v,gift);
+    }catch(e){if(!v.blocked)notice(v,e.message);}
+   }
   }catch(e){if(!alive(v)||e.name==='AbortError')return;v.error=e.message;el.querySelector('.uc-stats').textContent=e.message;paintActions(v);place(v);}
  }
  async function act(v,b){
@@ -100,7 +117,12 @@
   if(action==='report'){close(false);return window.dmSocialSafety?.report('user',id);}
   b.dataset.busy='true';b.setAttribute('aria-busy','true');paintActions(v);
   try{
-   if(action==='follow'){
+   if(action==='team-gift'){
+    const gift=await window.dmTeam.energyGift(v.teamMember,v.gift.amount);
+    if(!alive(v))return;
+    paintGift(v,gift);
+    notice(v,gift.sent?gift.amount+' enerji hediye edildi.':gift.message||'Bu üyeye artık enerji gönderemezsin.');
+   }else if(action==='follow'){
     await window.maTakipDegistir(id);
     if(alive(v)){const t=typeof maTakip!=='undefined'&&maTakip.has(id);b.innerHTML=icon('follow')+'<span>'+(t?'Takip Ediliyor':'Takip Et')+'</span>';}
    }else if(action==='block'){
@@ -108,7 +130,7 @@
     await window.dmMeduPro.api(removing?'ogrenciEngelKaldir':'ogrenciEngelle',{alici:id});if(!alive(v))return;
     if(!removing&&typeof maTakip!=='undefined')maTakip.delete(id);cache.clear();
     if(removing){close(false);window.maTumGetir?.();window.maToast?.('Engel kaldırıldı.');return;}
-    setBlock(v,{blocked:true,mine:true});v.el.querySelector('.uc-stats').textContent='Engellediğin kullanıcı';v.el.querySelector('.uc-character').replaceChildren();v.el.querySelector('.dm-avatar-label')?.remove();window.dmMemberAvatar?.bind(v.el.querySelector('.uc-character'), '', 'free');
+    setBlock(v,{blocked:true,mine:true});paintGift(v,{eligible:false});v.el.querySelector('.uc-stats').textContent='Engellediğin kullanıcı';v.el.querySelector('.uc-character').replaceChildren();v.el.querySelector('.dm-avatar-label')?.remove();window.dmMemberAvatar?.bind(v.el.querySelector('.uc-character'), '', 'free');
     v.el.querySelector('[data-user-action="follow"] span').textContent='Takip Et';window.maCiz?.();notice(v,'Kullanıcı engellendi.');
    }
   }catch(e){notice(v,e.message);}
