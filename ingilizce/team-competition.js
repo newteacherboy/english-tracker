@@ -22,7 +22,7 @@
   let snapshot = null;
   let awards = [];
   let bonus = 0;
-  let error = '';
+  let error = null;
   let loadedAt = 0;
   let loading = false;
   let working = false;
@@ -105,10 +105,12 @@
     if (identity !== token()) throw Error('Öğrenci oturumu değişti.');
     if (!result?.ok) {
       const session = window.dmLiveDuel?.raceBridge;
-      const message = session?.isSessionError?.(result)
-        ? await session.explainStudentSession(identity,result.message)
-        : result?.message;
-      throw Error(message || 'Takım işlemi tamamlanamadı.');
+      const issue = session?.isSessionError?.(result)
+        ? await session.studentSessionIssue?.(identity,result.message)
+        : null;
+      const failure = new Error(issue?.message || result?.message || 'Takım işlemi tamamlanamadı.');
+      if (issue?.field) failure.profileField = issue.field;
+      throw failure;
     }
     return result;
   }
@@ -119,7 +121,7 @@
   async function load(force = false) {
     const current = token();
     if (current !== owner) {
-      owner = current; snapshot = null; awards = []; bonus = 0; loadedAt = 0; error = ''; loading = false;
+      owner = current; snapshot = null; awards = []; bonus = 0; loadedAt = 0; error = null; loading = false;
       clearPremiumSession(); dialog?.close(); premiumTickets.clear(); announcedRequests.clear();
       const cached = teamSwrRead(current);
       if (cached) {
@@ -132,10 +134,10 @@
     try {
       const [state, rewards] = await Promise.all([manage('state'),rpc('dm_team_rewards')]);
       if (current !== token()) return;
-      snapshot = state; awards = rewards.awards; bonus = rewards.bonusEnergy; error = '';
+      snapshot = state; awards = rewards.awards; bonus = rewards.bonusEnergy; error = null;
       teamSwrWrite(current, snapshot, awards, bonus);
     } catch (failure) {
-      if (current === token()) error = failure.message;
+      if (current === token()) error = failure;
     } finally {
       if (current === token()) {
         loadedAt = Date.now(); loading = false; refreshHome(); maybeOpenRequest();
@@ -223,9 +225,27 @@
       number(award.energy)+' enerji</p>'+button('claim',award.claimed?'Enerjiyi Al':'Sandığını Aç',String(index))+'</div>').join('');
   }
 
+  function noticeHtml() {
+    const profile = error.profileField;
+    const title = profile ? 'Bilgilerini tamamla' : 'Takımım şu anda açılamadı';
+    const detail = profile === 'email' ? 'Takımım’ı kullanmak için geçerli bir e-posta adresi ekle ve öğrenme bilgilerini kaydet.'
+      : profile ? 'Takımım’ı kullanmak için iletişim ve öğrenme bilgilerini tamamla.'
+      : error.message || 'Biraz sonra tekrar dene.';
+    const icon = profile
+      ? '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>'
+      : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>';
+    return '<section class="dm-team-notice" aria-labelledby="dmTeamNoticeTitle">' +
+      '<div class="dm-team-notice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg></div>' +
+      '<div class="dm-team-notice-copy" role="status"><h2 id="dmTeamNoticeTitle">' + title + '</h2>' +
+      '<p>' + escaped(detail) + '</p></div><div class="dm-team-notice-actions">' +
+      (profile ? button('complete-profile','Bilgilerimi Tamamla <span aria-hidden="true">›</span>') : '') +
+      button('refresh','Tekrar Dene') + '</div></section>';
+  }
+
   function html() {
-    if (owner!==token() || !snapshot) return '<section class="dm-team-card" role="status">'+
-      (error?escaped(error)+button('refresh','Tekrar Dene'):'Takım yükleniyor…')+'</section>';
+    if (owner!==token() || !snapshot) return owner===token() && error ? noticeHtml() :
+      '<section class="dm-team-card" role="status">Takım yükleniyor…</section>';
     const team=snapshot.team;
     const portraits=snapshot.members.slice(0,3).map(person=>'<span title="'+escaped(person.name)+'" '+
       (window.dmMemberAvatar?.attrs(person.name)||'')+'>'+portrait(person.name,24)+'</span>').join('');
@@ -560,7 +580,13 @@
     const {teamAction:action,teamId:id}=control.dataset;
     try {
       switch(action) {
-        case 'refresh': return load(true);
+        case 'refresh': {
+          control.disabled = true;
+          try { await load(true); }
+          finally { control.disabled = false; }
+          return;
+        }
+        case 'complete-profile': return await window.kisiselBilgilerAc?.();
         case 'close': return dialog?.close();
         case 'create': return sheet('Takım Oluştur',teamForm(null));
         case 'edit': return sheet('Takım Adı ve Logosu',teamForm(snapshot.team));
@@ -649,6 +675,9 @@
   }
 
   document.addEventListener('dm:login',()=>void load(true));
+  document.addEventListener('dm:kisisel-bilgiler', () => {
+    if (owner === token() && error?.profileField) void load(true);
+  });
   document.addEventListener('dm:logout',()=>{owner='';snapshot=null;resetRanking('');announcedRequests.clear();dialog?.close();});
   let lastVisTeamLoad=0;
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&token()&&Date.now()-lastVisTeamLoad>30000){lastVisTeamLoad=Date.now();void load();}});

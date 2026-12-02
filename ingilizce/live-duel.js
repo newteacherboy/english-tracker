@@ -30,10 +30,10 @@ const TYPE_LABEL = {meaning:'ANLAMI NE?', reverse:'İNGİLİZCESİ NE?', blank:'
 const STUDENT_SESSION_REQUIRED = 'Öğrenci oturumu gerekli.';
 let pendingSessionCheck;
 
-async function explainStudentSession(owner, fallback = STUDENT_SESSION_REQUIRED) {
-  if (!owner || owner !== token()) return 'Öğrenci hesabınla giriş yapıp tekrar dene.';
-  if (window.dmTeacherPortalMode) return 'Bu özellik için kişisel öğrenci hesabına geç.';
-  if (norm(who()) === 'dijimedu_demo') return 'Canlı düello ve Takımım için kendi öğrenci hesabınla giriş yap.';
+async function studentSessionIssue(owner, fallback = STUDENT_SESSION_REQUIRED) {
+  if (!owner || owner !== token()) return {message:'Öğrenci hesabınla giriş yapıp tekrar dene.'};
+  if (window.dmTeacherPortalMode) return {message:'Bu özellik için kişisel öğrenci hesabına geç.'};
+  if (norm(who()) === 'dijimedu_demo') return {message:'Canlı düello ve Takımım için kendi öğrenci hesabınla giriş yap.'};
   if (pendingSessionCheck?.owner !== owner) {
     const check = {owner};
     pendingSessionCheck = check;
@@ -45,11 +45,11 @@ async function explainStudentSession(owner, fallback = STUDENT_SESSION_REQUIRED)
       });
       try {
         const session = await read('oturumBilgisi');
-        if (session.status === 401) return 'Oturumun sona ermiş. Hesabına yeniden giriş yap.';
+        if (session.status === 401) return {message:'Oturumun sona ermiş. Hesabına yeniden giriş yap.'};
         if (!session.ok) return null;
         const current = await session.json();
-        if (current.rol !== 'ogrenci') return 'Bu özellik için kişisel öğrenci hesabına geç.';
-        if (norm(current.ogrenci) === 'dijimedu_demo') return 'Canlı düello ve Takımım için kendi öğrenci hesabınla giriş yap.';
+        if (current.rol !== 'ogrenci') return {message:'Bu özellik için kişisel öğrenci hesabına geç.'};
+        if (norm(current.ogrenci) === 'dijimedu_demo') return {message:'Canlı düello ve Takımım için kendi öğrenci hesabınla giriş yap.'};
         if (owner !== token()) return null;
         const profile = await read('kisiselBilgilerim');
         if (!profile.ok) return null;
@@ -57,14 +57,24 @@ async function explainStudentSession(owner, fallback = STUDENT_SESSION_REQUIRED)
         if (!info.ok) return null;
         const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(info.email || '').trim());
         const phone = /^(05[0-9]{9}|905[0-9]{9})$/.test(String(info.telefon || '').replace(/[^0-9]/g,''));
-        if (!email) return 'Bu hesabın e-posta bilgisi eksik veya geçersiz. Profil → Kişisel Bilgiler bölümünden e-postanı ve öğrenme bilgilerini tamamlayıp kaydet.';
-        if (!phone && info.learnerProfile?.version !== 1) return 'Profil → Kişisel Bilgiler bölümünden iletişim ve öğrenme bilgilerini tamamlayıp kaydet.';
+        if (!email) return {
+          field:'email',
+          message:'Bu hesabın e-posta bilgisi eksik veya geçersiz. Profil → Kişisel Bilgiler bölümünden e-postanı ve öğrenme bilgilerini tamamlayıp kaydet.'
+        };
+        if (!phone && info.learnerProfile?.version !== 1) return {
+          field:'profile',
+          message:'Profil → Kişisel Bilgiler bölümünden iletişim ve öğrenme bilgilerini tamamlayıp kaydet.'
+        };
       } catch {}
       return null;
     })().finally(() => { if (pendingSessionCheck === check) pendingSessionCheck = null; });
   }
-  const message = await pendingSessionCheck.result;
-  return owner === token() ? message || fallback : 'Öğrenci oturumu değişti.';
+  const issue = await pendingSessionCheck.result;
+  return owner === token() ? issue || {message:fallback} : {message:'Öğrenci oturumu değişti.'};
+}
+
+async function explainStudentSession(owner, fallback) {
+  return (await studentSessionIssue(owner, fallback)).message;
 }
 
 function isSessionError(result) {
@@ -996,5 +1006,5 @@ async function openInvite(id) {
   return false;
 }
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
-Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,isSessionError,send:lobbySend,busy:() => !!layer || inDuel}});
+Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,studentSessionIssue,isSessionError,send:lobbySend,busy:() => !!layer || inDuel}});
 })();
