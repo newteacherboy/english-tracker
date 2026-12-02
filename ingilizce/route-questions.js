@@ -944,13 +944,14 @@ function renderTask(s,area,c){
   const go=button('Sorulara Başla →',()=>{if(submitted||seen.size!==words.length)return;submitted=true;go.remove();card.remove();answer(true,'Kelimeleri öğrendin',true);},'bz-btn mor dm-school-start-questions rq-teach-start');
   area.append(go);
   const tapIcon='<span class="rq-teach-tap" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 26 13 12a4 4 0 0 1 7-4l10 17-2-5a3 3 0 0 1 5-3l4 6a4 4 0 0 1 6 1l3 7c2 7-2 13-9 15-7 2-12-1-17-5l-9-8a4 4 0 0 1 5-6l5 3"/></svg></span>';
-  const images=words.map(w=>dmWordImageResolve(en(w),tr(w),512).catch(()=>null));
+  const images=words.map(w=>c.textOnly?Promise.resolve(null):dmWordImageResolve(en(w),tr(w),512).catch(()=>null));
   function draw(){
    if(!current()||submitted)return;
    const index=i,w=words[index],english=en(w),turkish=tr(w);
    seen.add(index);
    label.innerHTML='<strong lang="en">'+esc(english)+'</strong><span>'+esc(turkish)+'</span>';
-   picture.innerHTML='<span class="rq-teach-image-fallback" aria-hidden="true">Aa</span>'+tapIcon;
+   picture.innerHTML=c.textOnly?'<span class="rq-teach-image-fallback" lang="en">'+esc(english)+'</span>':'<span class="rq-teach-image-fallback" aria-hidden="true">Aa</span>'+tapIcon;
+   if(c.textOnly)card.querySelector('.rq-teach-hint').textContent='Tekrar dinlemek için kelimeye dokun';
    picture.setAttribute('aria-label',english+', tekrar dinle');
    progress.textContent=(index+1)+' / '+words.length;
    dots.innerHTML=words.map((_,n)=>'<span class="'+(n===index?'active':seen.has(n)?'visited':'')+'"></span>').join('');

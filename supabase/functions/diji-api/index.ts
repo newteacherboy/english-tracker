@@ -1405,7 +1405,7 @@ async function handle(req: Request, proxy: any = null) {
       const adYaz = await supabase.from("students").update({ full_name: adSoyad || null, school: teacherApplication?[city,district,school].join(' · '):school || null }).eq("id", createdId);
       if (adYaz.error) console.error("googleKayit full_name", adYaz.error);
       await saveLearnerProfile(supabase,createdId,learnerProfile);
-      try{await seedLearningRoute(supabase,createdId,learnerProfile);}catch(err){console.error('googleKayit route',err);}
+      try{await seedLearningRoute(supabase,createdId,learnerProfile,sinif);}catch(err){console.error('googleKayit route',err);}
       let teacherCode=null;
       if(teacherApplication){try{teacherCode=await teacherPortal.trackSignup(createdId);}catch(err){console.error('oauth teacher signup code',err);}}
       /* Optional, unticked registration checkbox (never a condition of registration): weekly progress / Papi news e-mail. */
@@ -2379,7 +2379,7 @@ async function handle(req: Request, proxy: any = null) {
     }
     const sinifKontrol = classCodeCheck(kodBul.sinif, selectedClass);
     if (!sinifKontrol.ok) return json({ status: "error", message: sinifKontrol.mesaj });
-    if (body.kvkkOnay!==true || !body.kvkkOnayTarihi || (!learnerProfile.version&&learnerProfile.purpose!=="independent"&&(!Number.isInteger(Number(body.sinif)) || Number(body.sinif)<1 || Number(body.sinif)>8 || !String(body.sube||"").trim()))) return json({status:"error",message:"Sınıf, şube ve veli bilgilendirme beyanı gerekli."},400);
+    if (body.kvkkOnay!==true || !body.kvkkOnayTarihi || (!learnerProfile.version&&learnerProfile.purpose!=="independent"&&(!Number.isInteger(Number(body.sinif)) || Number(body.sinif)<1 || Number(body.sinif)>9 || !String(body.sube||"").trim()))) return json({status:"error",message:"Sınıf, şube ve veli bilgilendirme beyanı gerekli."},400);
     const payload = {
       username, full_name: adSoyad || null, school: teacherApplication ? [city,district,school].join(" · ") : school || null, password_hash: await hashPassword(password), phone: tel || null,
       class_no: selectedClass, branch: sinifKontrol.branch || temizMetin(body.sube, 10) || null,
@@ -2390,7 +2390,7 @@ async function handle(req: Request, proxy: any = null) {
     const saved = existing ? await supabase.from("students").update(payload).eq("id",existing.id).select("id,username,email").single() : await supabase.from("students").insert(payload).select("id,username,email").single();
     if(saved.error||!saved.data)return json({status:"error",message:"Kayıt oluşturulamadı. Biraz sonra tekrar dene."},503);
     await saveLearnerProfile(supabase,saved.data.id,learnerProfile);
-    try{await seedLearningRoute(supabase,saved.data.id,learnerProfile);}catch(err){console.error('kayit route',err);}
+    try{await seedLearningRoute(supabase,saved.data.id,learnerProfile,selectedClass);}catch(err){console.error('kayit route',err);}
     // Teacher signup already includes school/city/district/phone; no second application.
     // A code is reserved now, but carries NO teacher privilege until owner approval.
     let teacherCode=null;

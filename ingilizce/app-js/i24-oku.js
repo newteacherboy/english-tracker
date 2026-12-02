@@ -32,7 +32,7 @@
     ['tren', '🚂', 'Kelime Treni'], ['cumle', '🧱', 'Cümle Ustası'], ['dikte', '🎧', 'Kulak Dedektifi'], ['cumleTamamla','📝','Cümleyi Tamamla'], ['kelimeKur','🔤','Kelimeyi Kur'], ['eslestir','🔗','Eşleştirme'], ['duydugunuBul','👂','Duyduğunu Bul'], ['sesliFinal', '🃏', 'Kelime Kartları'], ['dinleAnlam','🎧','Dinle ve Anlamı Yakala'], ['hata','🦜',"Papi'nin Hatası"], ['hatirla','🧠','Aklında Kaldı mı?'], ['miniDiyalog','💬','Papi ile Diyalog']
   ];
   /* 4 kapı × 2 sınıf; her ünite bir durak. Durak numarası = 1000 + sınıf×100 + ünite (ör. 1203 = 2. sınıf 3. ünite) */
-  const KAPI_SINIF = [[1, 2], [3, 4], [5, 6], [7, 8]];
+  const KAPI_SINIF = [[1, 2], [3, 4], [5, 6], [7, 8, 9]];
   const PARKUR_KELIME_ADEDI=4;
   let DURAK = [[], [], [], []], durakImza = -1;
   const havuzTum = () => (window.masterKelimeHavuzu || []).filter(k => EN(k) && TR(k));
@@ -47,6 +47,7 @@
     DURAK = KAPI_SINIF.map(siniflar => {
       let l = [];
       siniflar.forEach(sn => {
+        const size=sn===9?5:PARKUR_KELIME_ADEDI;
         const u = [...new Set(tum.filter(k => Number(k.sinif) === sn).map(k => Number(k.unite) || 0))].filter(x => x > 0).sort((a, c) => a - c);
         const banks = u.map(un => [...new Map(tum
           .filter(k => Number(k.sinif) === sn && Number(k.unite) === un)
@@ -57,19 +58,19 @@
           for (const word of [...target, ...fallback]) {
             const key = EN(word).toLocaleLowerCase('en');
             if (!selected.has(key)) selected.set(key, word);
-            if (selected.size === PARKUR_KELIME_ADEDI) break;
+            if (selected.size === size) break;
           }
           return [...selected.values()];
         };
         const gradeWords = banks.flat();
         u.forEach((un, index) => {
-          const words = banks[index], groups = Math.ceil(words.length / PARKUR_KELIME_ADEDI);
+          const words = banks[index], groups = Math.ceil(words.length / size);
           for (let part = 0; part < groups; part++) {
-            const start = part * PARKUR_KELIME_ADEDI;
-            const target = words.slice(start, start + PARKUR_KELIME_ADEDI);
-            const kelimeler = target.length === PARKUR_KELIME_ADEDI ? target :
+            const start = part * size;
+            const target = words.slice(start, start + size);
+            const kelimeler = target.length === size ? target :
               completeWords(target, [...words.slice(0, start).reverse(), ...gradeWords]);
-            l.push({sinif:sn,unite:un,parca:part+1,parcaToplam:groups,kelimeler,legacyNo:200000+sn*10000+un*100+Math.floor(part/3)+1,no:200000+sn*10000+un*100+51+part});
+            l.push({sinif:sn,unite:un,parca:part+1,parcaToplam:groups,kelimeler,legacyNo:sn===9?null:200000+sn*10000+un*100+Math.floor(part/3)+1,no:200000+sn*10000+un*100+51+part});
           }
         });
         if ([1,3,7,8].includes(sn)) {
@@ -115,7 +116,7 @@
   const sinifSiradaki = (b, sn) => { const d = (siraHaritasi()[b] || {})[sn]; return d === undefined ? -1 : d; };
   // Başlangıç sınıfının altındaki sınıflar tamamen serbest; başlangıç sınıfı ve üstünde duraklar sıralı.
   const durakAcik = (b, d) => { const D = (siraHaritasi(), DURAK[b] && DURAK[b][d]); if (!D || !sinifAcik(D.sinif)) return false; const y = baslangicYolu(); if (y && y.schoolOpen) return true; if (y && D.sinif < (y.startGrade || 1)) return true; return tamam.has(D.no) || sinifSiradaki(b, D.sinif) === d; };
-  const sinifSirasi = () => { const y = baslangicYolu(), bas = y ? y.startGrade : 1; return [bas, ...[1, 2, 3, 4, 5, 6, 7, 8].filter(sn => sn > bas), ...[1, 2, 3, 4, 5, 6, 7, 8].filter(sn => sn < bas).reverse()].filter(sinifAcik); };
+  const sinifSirasi = () => { const y = baslangicYolu(), bas = y ? y.startGrade : 1; return [bas, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].filter(sn => sn > bas), ...[1, 2, 3, 4, 5, 6, 7, 8, 9].filter(sn => sn < bas).reverse()].filter(sinifAcik); };
   const yildiz = no => (yoVar() && yo.baYildiz && (yo.baYildiz[no] || (tamam.has(no)&&yo.baYildiz[Math.floor(no/100)*100+Math.floor((no%100-51)/3)+1]))) || aktarimYildiz[no] || (tamam.has(no) ? 1 : 0);
   const bolumYildiz = b => { let t = 0; for (let d = 0; d < durakSayisi(b); d++) t += yildiz(durakNo(b, d)); return t; };
   const siradakiDurak = b => { for (const sn of sinifSirasi()) { if (!KAPI_SINIF[b].includes(sn)) continue; const d = sinifSiradaki(b, sn); if (d >= 0) return d; } for (let d = durakSayisi(b) - 1; d >= 0; d--) if (durakAcik(b, d)) return d; return 0; };
@@ -125,7 +126,7 @@
   function aktar() {
     duraklariKur();
     tamam=new Set();
-    DURAK.flat().forEach(d=>{if(hamTamam.has(d.no)||(!d.karisik&&hamTamam.has(d.legacyNo))||(!d.karisik&&d.parca<=3&&hamTamam.has(1000+d.sinif*100+d.unite)))tamam.add(d.no);});
+    DURAK.flat().forEach(d=>{if(hamTamam.has(d.no)||(d.sinif!==9&&!d.karisik&&hamTamam.has(d.legacyNo))||(d.sinif!==9&&!d.karisik&&d.parca<=3&&hamTamam.has(1000+d.sinif*100+d.unite)))tamam.add(d.no);});
     aktarimYildiz = {};
     let eski = [...hamTamam].filter(n => n > 0 && n < 1000), tum = havuzTum();
     if (!eski.length || !tum.length) return;

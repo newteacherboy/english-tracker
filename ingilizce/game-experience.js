@@ -78,7 +78,7 @@
         }
         genericSinifGuncelle(n,'dmIntroUnits',setUnits);
       }
-      for(let n=1;n<=8;n++){const b=document.createElement('button');b.className='sinif-btn';b.dataset.class=n;b.textContent=n+'. Sınıf';b.onclick=()=>choose(n);overlay.querySelector('.hb-classes').append(b);}
+      for(let n=1;n<=(window.dmTeacherPortalMode?9:8);n++){const b=document.createElement('button');b.className='sinif-btn';b.dataset.class=n;b.textContent=n+'. Sınıf';b.onclick=()=>choose(n);overlay.querySelector('.hb-classes').append(b);}
       document.body.append(overlay);window.dmViewHistory?.track(overlay,{parent,close});sinifGridKisitlamaUygula('dmIntroClasses',n=>state.classNo=n,choose);
       overlay.querySelector('[data-close]').onclick=close;
       overlay.onkeydown=e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const f=[...overlay.querySelectorAll('button:not(:disabled)')].filter(x=>x.getClientRects().length);if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus();}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus();}}};

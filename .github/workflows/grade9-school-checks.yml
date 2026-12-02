@@ -1,0 +1,20 @@
+name: Grade 9 school checks
+on:
+  pull_request:
+    paths:
+      - 'ingilizce/**'
+      - 'supabase/functions/**'
+      - 'deployment/grade9-*.sql'
+      - 'tests/grade9-school-route.test.cjs'
+      - '.github/workflows/grade9-school-checks.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/grade9-school-route.test.cjs tests/start-path.test.cjs tests/learning-route-seed.test.cjs tests/school-shared-curriculum.test.cjs tests/parkur-learning.test.cjs

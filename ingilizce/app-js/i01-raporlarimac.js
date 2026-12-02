@@ -29,7 +29,7 @@ function raporlarimKapat() {
             let ogrSinif = user ? Number(user.Sinif) : 0;
             if (!ogrSinif || ogrSinif < 1) return null; // sınıf bilgisi yoksa (örn. teacher) sınırlama uygulanmaz
             let min = Math.max(1, ogrSinif - 1);
-            let max = Math.min(8, ogrSinif + 1);
+            let max = Math.min(9, ogrSinif + 1);
             return { min: min, max: max };
         }
         function sinifGridKisitlamaUygula(gridId, aktifSinifAyarlaFn, sinifGuncelleFn) {
@@ -73,7 +73,7 @@ function raporlarimKapat() {
             if (!box) return { sinif, uniteler };
             const grade = document.querySelector('#' + prefix + 'SinifGrid .sinif-btn.active');
             const selectedClass = Number(grade?.dataset.glGrade || grade?.dataset.class || grade?.textContent.match(/\d+/)?.[0]);
-            return { sinif: Number.isInteger(selectedClass) && selectedClass >= 1 && selectedClass <= 8 ? selectedClass : sinif,
+            return { sinif: Number.isInteger(selectedClass) && selectedClass >= 1 && selectedClass <= 9 ? selectedClass : sinif,
                 uniteler: oyunSeciliUniteleriGetir(box) };
         }
 
