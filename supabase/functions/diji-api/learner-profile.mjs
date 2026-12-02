@@ -20,11 +20,9 @@ export async function saveLearnerProfile(db,id,profile){if(!profile.version)retu
 /* [18 Kas 2026] Kayıtta seçilen amaç parkuru belirler: "Okul derslerim için" (ilkokul/ortaokul) → Okul Yolum;
    "Kendim için" ve lise/üniversite "Okul derslerim için" → Öğrenme Yolu (lise/üniversitede Okul Yolum'un tamamı açık). Rota kayıt anında sunucuda yazılır; istemcinin ikinci isteği
    başarısız olsa bile hesap rotasız kalmaz. Zaten seçilmiş bir rotanın üzerine yazılmaz. */
-export async function seedLearningRoute(db,id,profile){
+export async function seedLearningRoute(db,id,profile,classNo=null){
  if(!id||!profile||!['school','independent'].includes(profile.purpose))return;
- const grade=profile.educationStage==='high'?await db.from('students').select('class_no').eq('id',id).maybeSingle():null;
- if(grade?.error)throw grade.error;
- const route=profile.purpose==='school'&&(!['high','university','graduate'].includes(profile.educationStage)||Number(grade?.data?.class_no)===9)?'school':'independent',at=new Date().toISOString();
+ const route=profile.purpose==='school'&&(!['high','university','graduate'].includes(profile.educationStage)||Number(classNo)===9)?'school':'independent',at=new Date().toISOString();
  const cur=await db.from('extra_data').select('value').eq('student_id',id).eq('key_name','yo').maybeSingle();
  if(cur.error)throw cur.error;
  const value=cur.data?.value&&typeof cur.data.value==='object'?cur.data.value:null;
