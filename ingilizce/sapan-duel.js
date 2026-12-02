@@ -84,7 +84,7 @@
         showPaywall(s.owner, () => change(s, 'accept'), s);
         return;
       }
-      if (!result.ok || !result.match) throw Error(result.message || 'Düello işlemi tamamlanamadı.');
+      if (!result.ok || !result.match) throw lobby.requestError(result, 'Düello işlemi tamamlanamadı.');
       if (op === 'accept' && result.match.state === 'cancelled') {
         close();
         return lobby.toast('Davet sona erdi. Oyun hakkın duruyor.');
@@ -93,6 +93,7 @@
       void lobby.send('sapan-hint', { id: s.id, to: result.match.opponent });
     } catch (error) {
       if (session !== s) return;
+      if (op === 'accept' && lobby.showProfileIssue(error,s.owner)) return close();
       if (op === 'shot') game()?.retryDuelShot();
       if (op === 'accept' && s.match?.quick && s.inviteUntil <= Date.now()) close();
       if (op !== 'score') lobby.toast(error.message);
@@ -326,7 +327,7 @@
           if (!id) {
             message.textContent = 'Reklam hazırlanıyor…';
             const prepared = await call('ad-prepare', null, null, owner);
-            if (!prepared.ok) throw Error(prepared.message || 'Reklam hazırlanamadı.');
+            if (!prepared.ok) throw lobby.requestError(prepared, 'Reklam hazırlanamadı.');
             if (prepared.claimed) return continuation();
             if (!active()) return;
             const result = await window.dmAndroidAds.show('energy');
@@ -342,7 +343,7 @@
           const deadline = Date.now() + 16000;
           do {
             const reward = await call('ad-redeem', id, null, owner);
-            if (!reward.ok) { adOffers.delete(owner); throw Error(reward.message || 'Reklam ödülü doğrulanamadı.'); }
+            if (!reward.ok) { adOffers.delete(owner); throw lobby.requestError(reward, 'Reklam ödülü doğrulanamadı.'); }
             if (reward.claimed) { adOffers.delete(owner); return continuation(); }
             if (!active()) return;
             await sleep(1600);
@@ -350,7 +351,9 @@
           message.textContent = 'Ödül henüz doğrulanmadı. Birazdan yeniden kontrol edebilirsin.';
           ad.textContent = 'Reklam Hakkımı Kontrol Et';
         } catch (error) {
-          if (active()) message.textContent = error.message;
+          if (!active()) return;
+          if (lobby.showProfileIssue(error,owner)) dismiss();
+          else message.textContent = error.message;
         } finally {
           if (active()) ad.disabled = false;
         }
@@ -380,11 +383,11 @@
     try {
       const result = await call(target ? 'invite' : 'search', null, target ? { target } : null, owner);
       if (result.paywall) return showPaywall(owner, () => invite(target));
-      if (!result.ok || !result.match) throw Error(result.message || 'Davet gönderilemedi.');
+      if (!result.ok || !result.match) throw lobby.requestError(result, 'Davet gönderilemedi.');
       begin(result.match, owner);
       if (result.match.host) void lobby.send('sapan-hint', { id: result.match.id, to: result.match.opponent, quick: !target });
     } catch (error) {
-      lobby.toast(error.message);
+      if (!lobby.showProfileIssue(error,owner)) lobby.toast(error.message);
     } finally {
       inviting = false;
     }
@@ -401,6 +404,7 @@
     const owner = lobby.token();
     if (session?.id === id) return true;
     const result = await call('state', id, null, owner);
+    if (lobby.showProfileIssue(result,owner)) return true;
     if (!result.match || result.match.host || !['invited', 'playing'].includes(result.match.state)) return false;
     if (session || otherGame() || lobby.inviteBlocked()) {
       lobby.toast('Davetini açmak için önce açık düelloyu kapat.');

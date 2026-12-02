@@ -18,7 +18,7 @@
   };
 
   let owner = '';
-  let rankingOwner = '', rankingRows = null, rankingError = '', rankingTime = 0, rankingRequest = null;
+  let rankingOwner = '', rankingRows = null, rankingError = null, rankingTime = 0, rankingRequest = null;
   let snapshot = null;
   let awards = [];
   let bonus = 0;
@@ -197,7 +197,7 @@
   }
 
   function maybeOpenRequest() {
-    if (dialog || working || document.hidden || document.querySelector('dialog[open],.dm-center-detail-layer,.dm-center-layer')) return;
+    if (dialog || working || document.hidden || document.querySelector('dialog[open],.dm-center-detail-layer,.dm-center-layer,.kb-perde')) return;
     const item=pendingRequests().find(item=>['join','invite'].includes(item.kind)&&!announcedRequests.has(item.id));
     if (item) openRequests(item.kind,item.id);
   }
@@ -225,27 +225,23 @@
       number(award.energy)+' enerji</p>'+button('claim',award.claimed?'Enerjiyi Al':'Sandığını Aç',String(index))+'</div>').join('');
   }
 
-  function noticeHtml() {
-    const profile = error.profileField;
-    const title = profile ? 'Bilgilerini tamamla' : 'Takımım şu anda açılamadı';
-    const detail = profile === 'email' ? 'Takımım’ı kullanmak için geçerli bir e-posta adresi ekle ve öğrenme bilgilerini kaydet.'
-      : profile ? 'Takımım’ı kullanmak için iletişim ve öğrenme bilgilerini tamamla.'
-      : error.message || 'Biraz sonra tekrar dene.';
-    const icon = profile
-      ? '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>'
-      : '<circle cx="12" cy="12" r="9"/><path d="M12 8v4m0 4h.01"/>';
-    return '<section class="dm-team-notice" aria-labelledby="dmTeamNoticeTitle">' +
-      '<div class="dm-team-notice-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
-      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + icon + '</svg></div>' +
-      '<div class="dm-team-notice-copy" role="status"><h2 id="dmTeamNoticeTitle">' + title + '</h2>' +
-      '<p>' + escaped(detail) + '</p></div><div class="dm-team-notice-actions">' +
-      (profile ? button('complete-profile','Bilgilerimi Tamamla <span aria-hidden="true">›</span>') : '') +
-      button('refresh','Tekrar Dene') + '</div></section>';
+  const profileButton = () => button('complete-profile','Bilgilerimi Tamamla <span aria-hidden="true">›</span>');
+  function showProfileIssue(failure, identity) {
+    if (!failure.profileField || identity !== token()) return false;
+    dialog?.close();
+    return window.dmProfileNotice.show(failure.profileField,identity);
+  }
+
+  function noticeHtml(failure, action, context, title) {
+    return window.dmProfileNotice.card({field:failure.profileField, context, title,
+      detail:failure.message || 'Biraz sonra tekrar dene.'},
+    (failure.profileField ? profileButton() : '') + button(action,'Tekrar Dene'));
   }
 
   function html() {
-    if (owner!==token() || !snapshot) return owner===token() && error ? noticeHtml() :
-      '<section class="dm-team-card" role="status">Takım yükleniyor…</section>';
+    if (owner === token() && error && (error.profileField || !snapshot))
+      return noticeHtml(error,'refresh','Takımım’ı','Takımım şu anda açılamadı');
+    if (owner!==token() || !snapshot) return '<section class="dm-team-card" role="status">Takım yükleniyor…</section>';
     const team=snapshot.team;
     const portraits=snapshot.members.slice(0,3).map(person=>'<span title="'+escaped(person.name)+'" '+
       (window.dmMemberAvatar?.attrs(person.name)||'')+'>'+portrait(person.name,24)+'</span>').join('');
@@ -390,8 +386,9 @@
         '<p>Takım bulunamadı.</p>';
       if (rows.length===30) host.insertAdjacentHTML('beforeend','<p><small>İlk 30 takım gösteriliyor. Diğer takımları adlarıyla arayabilirsin.</small></p>');
     } catch (failure) {
-      if (panel===dialog && version===searchVersion && identity===token())
-        host.innerHTML='<p>'+escaped(failure.message)+'</p>'+button('retry-search','Tekrar Dene');
+      if (panel!==dialog || version!==searchVersion || identity!==token()) return;
+      host.innerHTML=failure.profileField ? noticeHtml(failure,'retry-search','Takım aramayı')
+        : '<p>'+escaped(failure.message)+'</p>'+button('retry-search','Tekrar Dene');
     }
   }
 
@@ -400,6 +397,7 @@
     if (action==='search') return searchTeams(data.name);
     if (working) return;
     const panel=dialog;
+    const identity=token();
     working=true;
     try {
       snapshot=await manage(action,data);
@@ -433,6 +431,7 @@
       if (action==='transfer') window.yoToast?.('Kaptanlık teklifi gönderildi.');
       if (action==='remove') window.yoToast?.('Üye takımdan çıkarıldı.');
     } catch (failure) {
+      if (showProfileIssue(failure,identity)) return;
       const status=dialog?.querySelector('.dm-team-error');
       if (status) status.textContent=failure.message;
       else window.yoToast?.(failure.message);
@@ -442,17 +441,17 @@
   // The ranking tab is a single all-time list; weekly team rewards stay independent.
   function resetRanking(identity=token()) {
     if(rankingOwner===identity)return;
-    rankingOwner=identity;rankingRows=null;rankingError='';rankingTime=0;rankingRequest=null;
+    rankingOwner=identity;rankingRows=null;rankingError=null;rankingTime=0;rankingRequest=null;
   }
   function rankingMarkup() {
     resetRanking();
     if(!token())return '<p class="dm-team-ranking-state">Takım sıralamasını görmek için giriş yap.</p>';
-    if(rankingRows===null){
-      return rankingError?'<p class="dm-team-ranking-state">'+escaped(rankingError)+'</p>'+button('ranking-refresh','Tekrar Dene'):'<p class="dm-team-ranking-state" role="status">Takımlar yükleniyor…</p>';
-    }
+    if(rankingError?.profileField) return noticeHtml(rankingError,'ranking-refresh','Takım sıralamasını');
+    const failure = rankingError ? '<p class="dm-team-ranking-state" role="status">'+escaped(rankingError.message)+'</p>'+button('ranking-refresh','Tekrar Dene') : '';
+    if(rankingRows===null) return failure || '<p class="dm-team-ranking-state" role="status">Takımlar yükleniyor…</p>';
     if(!rankingRows.length)return '<p class="dm-team-ranking-state">Henüz sıralamaya giren takım yok.</p>';
     const myTeam=owner===token()?snapshot?.team?.id:null;
-    return (rankingError?'<p class="dm-team-ranking-state" role="status">'+escaped(rankingError)+'</p>'+button('ranking-refresh','Tekrar Dene'):'')+
+    return failure+
       '<ol class="dm-team-ranking-list">'+rankingRows.map((row,i)=>{
         const self=myTeam!=null&&String(row.id)===String(myTeam);
         return '<li class="dm-team-ranking-row'+(i===0?' is-leader':'')+(self?' is-own-team':'')+'" data-place="'+(i+1)+'">'+
@@ -475,13 +474,13 @@
     if(rankingRequest)return;
     if(!force&&rankingTime&&Date.now()-rankingTime<60000)return;
     const request=Promise.resolve().then(()=>manage('ranking',{period:'all'}));
-    rankingRequest=request;rankingError='';paintRanking();
+    rankingRequest=request;rankingError=null;paintRanking();
     try{
       const result=await request;
       if(rankingOwner!==identity||token()!==identity||rankingRequest!==request)return;
       rankingRows=Array.isArray(result.rows)?result.rows:[];rankingTime=Date.now();
     }catch(failure){
-      if(rankingOwner===identity&&token()===identity&&rankingRequest===request){rankingError=failure.message;rankingTime=Date.now();}
+      if(rankingOwner===identity&&token()===identity&&rankingRequest===request){rankingError=failure;rankingTime=Date.now();}
     }finally{
       if(rankingOwner===identity&&token()===identity&&rankingRequest===request){rankingRequest=null;paintRanking();}
     }
@@ -533,6 +532,7 @@
         status.textContent = host.childElementCount ? '' : 'Kullanıcı bulunamadı.';
       } catch (failure) {
         if (version !== revision || panel !== dialog || identity !== token()) return;
+        if (showProfileIssue(failure,identity)) return;
         status.textContent = failure.message;
         more.hidden = false;
         more.textContent = 'Tekrar Dene';
@@ -578,6 +578,7 @@
 
   async function act(control) {
     const {teamAction:action,teamId:id}=control.dataset;
+    const identity=token();
     try {
       switch(action) {
         case 'refresh': {
@@ -586,7 +587,7 @@
           finally { control.disabled = false; }
           return;
         }
-        case 'complete-profile': return await window.kisiselBilgilerAc?.();
+        case 'complete-profile': dialog?.close(); return await window.kisiselBilgilerAc?.();
         case 'close': return dialog?.close();
         case 'create': return sheet('Takım Oluştur',teamForm(null));
         case 'edit': return sheet('Takım Adı ve Logosu',teamForm(snapshot.team));
@@ -614,6 +615,7 @@
           } catch (failure) {
             control.disabled = false;
             control.textContent = 'Davet Et';
+            if (showProfileIssue(failure,identity)) return;
             if (panel === dialog && status) status.textContent = failure.message;
             else window.yoToast?.(failure.message);
           } finally { working = false; }
@@ -671,12 +673,13 @@
           return;
         }
       }
-    } catch (failure) { window.yoToast?.(failure.message); }
+    } catch (failure) { if (!showProfileIssue(failure,identity)) window.yoToast?.(failure.message); }
   }
 
   document.addEventListener('dm:login',()=>void load(true));
   document.addEventListener('dm:kisisel-bilgiler', () => {
     if (owner === token() && error?.profileField) void load(true);
+    if (rankingOwner === token() && rankingError?.profileField) void loadRanking(true);
   });
   document.addEventListener('dm:logout',()=>{owner='';snapshot=null;resetRanking('');announcedRequests.clear();dialog?.close();});
   let lastVisTeamLoad=0;

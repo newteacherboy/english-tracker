@@ -93,9 +93,19 @@ async function rpc(op, args = {}, expected = token(), timeoutMs=15000) {
   for(const match of [d,d?.match])if(match?.startAt&&match?.serverNow){const delay=Date.parse(match.startAt)-Date.parse(match.serverNow);if(Number.isFinite(delay))match.clientStartAt=(sentAt+receivedAt)/2+delay;}
   const noSapanSessionMessage = op === 'dm_sapan_duel' && ['search','invite','accept'].includes(args.p_op) && d?.ok === false && !d.message;
   if ((op !== 'dm_duel_status' && isSessionError(d)) || noSapanSessionMessage) {
-    d.message = await explainStudentSession(expected,d.message || 'Düello şu anda başlatılamadı.');
+    const issue = await studentSessionIssue(expected,d.message || 'Düello şu anda başlatılamadı.');
+    d.message = issue.message;
+    if (issue.field) d.profileField = issue.field;
   }
   return d || {};
+}
+
+function requestError(result, fallback) {
+  return Object.assign(new Error(result.message || fallback), {profileField:result.profileField});
+}
+
+function showProfileIssue(failure, owner) {
+  return window.dmProfileNotice?.show(failure?.profileField,owner);
 }
 
 async function startRpc(kind, owner, target) {
@@ -220,14 +230,14 @@ function paywall(kind, message, retry, hold) {
     try {
       if (!recheck) {
         const offer=await rpc('dm_duel_ad',{p_kind:live?'live':'papi',p_op:'prepare'},owner);
-        if(!offer.ok)throw Error(offer.message||'Reklam hazırlanamadı.');
+        if(!offer.ok)throw requestError(offer,'Reklam hazırlanamadı.');
         offerId=offer.offerId;
         if(!active())return;
         if(held){
           const h=held;
           const w=await rpc('dm_duel_live_hold',{p_duel:h.duel,p_op:'watch'},owner);
           if(!active()||held!==h)return;
-          if(!w?.ok){holdExpired();throw Error('Davetin süresi doldu.');}
+          if(!w?.ok){holdExpired();throw requestError(w || {},'Davetin süresi doldu.');}
           h.until=Date.now()+(Number(w.holdLeftMs)||(HOLD_WAIT_S+VERIFY_GRACE_S)*1000);
           h.adUntil=Date.now()+(Number(w.adLeftMs)||HOLD_WAIT_S*1000);
           void lobbySend('hold',{id:h.duel,name:who(),ad:true,leftMs:w.holdLeftMs,adLeftMs:w.adLeftMs});
@@ -254,7 +264,7 @@ function paywall(kind, message, retry, hold) {
         if(Date.now()>=until)break;
         await sleep(2000);
       }while(Date.now()<until);
-      if(!d?.ok&&d)throw Error(d.message||'Reklam ödülü doğrulanamadı.');
+      if(!d?.ok&&d)throw requestError(d,'Reklam ödülü doğrulanamadı.');
       if(!d?.claimed){
         if(active()){note.textContent='Reklam ödülü henüz doğrulanmadı. Birazdan kontrol edebilirsin.';ad.querySelector('b').textContent='Düello hakkımı kontrol et';}
         return;
@@ -270,6 +280,7 @@ function paywall(kind, message, retry, hold) {
       if(invited){toast('Davet artık açık değil. Kazandığın düello hakkı korundu.');return;}
       retry?.();
     }catch(e){
+      if(active() && showProfileIssue(e,owner)){closeSheet();return;}
       if(held&&!recheck){release('ad');el.querySelector('[data-chip]')?.remove();}
       if(active())note.textContent=e.message||'Reklam açılamadı. Tekrar deneyebilirsin.';
     }finally{busy=false;if(ad.isConnected)ad.disabled=invited&&!held&&!recheck;}
@@ -381,7 +392,7 @@ async function onSeek(p) {
   await checkInbox();
 }
 function inviteBlocked() {
-  return document.hidden || !!window.dmPapiTour?.active?.() || window.dmPapiNotices?.inActivity?.() ||
+  return document.hidden || !!document.querySelector('.dm-profile-notice-dialog[open],.kb-perde') || !!window.dmPapiTour?.active?.() || window.dmPapiNotices?.inActivity?.() ||
     document.body.matches('.dm-play-session,.dm-solo-fullstage,.dm-game-viewport,.fg-game-locked') ||
     !!window.dmAndroidFullscreenBusy;
 }
@@ -423,12 +434,16 @@ function showBanner(p) {
   el.querySelector('.ld-invite-no').onclick = hideBanner;
   el.querySelector('.ld-invite-yes').onclick = async e => {
     const btn = e.currentTarget; if (busyScreen()) { hideBanner(); return; } btn.disabled = true;
+    const owner = token();
     try {
-      const d = await rpc('dm_duel_live_accept', {p_duel: p.id});
+      const d = await rpc('dm_duel_live_accept', {p_duel: p.id}, owner);
       hideBanner();
       // Hakkı yoksa düello ona ayrılır: reklam izlerken rakip bekler, bitince "Şimdi Başla".
       if (d.paywall) { if(d.hold)duelCue('duelAccept',d.duel||p.id);if(d.hold)void lobbySend('hold',{id:d.duel||p.id,name:who(),ad:false,leftMs:d.holdLeftMs});return paywall('live', d.message, null, d.hold ? {duel: d.duel || p.id, host: d.host || p.name, leftMs: d.holdLeftMs} : null); }
-      if (!d.ok) return toast(d.message || 'Bu düelloyu başkası kaptı.');
+      if (!d.ok) {
+        if (!showProfileIssue(d,owner)) toast(d.message || 'Bu düelloyu başkası kaptı.');
+        return;
+      }
       rights = null;
       void lobbySend('matched',{id:d.id});startMatch(d);
     } catch (err) { hideBanner(); toast(err.message); }
@@ -544,7 +559,7 @@ async function startLive(options) {
     const d = options?.team ? await startRpc('live',owner) : await rpc('dm_duel_live_search', {}, owner);
     if (stop) return;
     if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => startLive(options)); }
-    if (!d.ok) throw Error(d.message || 'Düello başlatılamadı.');
+    if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
     duel = d; rights = null;
     if (d.status === 'matched') { searching = null;void lobbySend('matched',{id:d.id});return startMatch(d); }
     t0 = Date.now();
@@ -568,10 +583,11 @@ async function startLive(options) {
   } catch (e) {
     if (stop) return;
     holdListener = null;
-    clearInterval(clock); toast(e.message);
+    clearInterval(clock);
     stop = true; searching = null; inDuel = false;
     if (duel?.id) rpc('dm_duel_live_cancel', {p_duel: duel.id}, owner).catch(() => {});
     closeLayer();
+    if (!showProfileIssue(e,owner)) toast(e.message);
   }
 }
 
@@ -626,17 +642,21 @@ async function invite(target, options) {
       const d = await rpc('dm_duel_live_to_papi', {p_duel: duel.id}, owner);
       if (stop) return;
       if (d.paywall) { stop = true; searching = null; inDuel = false; closeLayer(); return paywall('live', d.message, () => invite(target)); }
-      if (!d.ok) throw Error(d.message || 'Düello başlatılamadı.');
+      if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
       stop = true; searching = null; rights = null;
       startMatch(d);
-    } catch (err) { btn.disabled = false; toast(err.message); }
+    } catch (err) {
+      btn.disabled = false;
+      if (showProfileIssue(err,owner)) void cancel();
+      else toast(err.message);
+    }
   };
   searching = {cancel};
   try {
     const d = options?.team ? await startRpc('invite',owner,target) : await rpc('dm_duel_live_invite', {p_target: target}, owner);
     if (stop) return;
     if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => invite(target)); }
-    if (!d.ok) throw Error(d.message || 'Davet gönderilemedi.');
+    if (!d.ok) throw requestError(d, 'Davet gönderilemedi.');
     duel = d; rights = null; t0 = Date.now();
     view.opponent(d.target || target,'Davetli');
     view.loadRival(rpc,'duel',d.id,d.target || target);
@@ -663,25 +683,30 @@ async function invite(target, options) {
   } catch (e) {
     if (stop) return;
     holdListener = null;
-    clearInterval(clock); toast(e.message);
+    clearInterval(clock);
     stop = true; searching = null; inDuel = false;
     if (duel?.id) rpc('dm_duel_live_cancel', {p_duel: duel.id}, owner).catch(() => {});
     closeLayer();
+    if (!showProfileIssue(e,owner)) toast(e.message);
   }
 }
 
 /* ---------- Papi'ye Karşı ---------- */
 async function startPapi(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
-  if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
+  const owner = token();
+  if (!owner) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   inDuel = true;
   try {
-    const d = options?.team ? await startRpc('papi',token()) : await rpc('dm_duel_papi_start');
+    const d = options?.team ? await startRpc('papi',owner) : await rpc('dm_duel_papi_start',{},owner);
     if (d.paywall) { inDuel = false; return paywall('papi', d.message, () => startPapi(options)); }
-    if (!d.ok) throw Error(d.message || 'Düello başlatılamadı.');
+    if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
     rights = null;
     startMatch(d);
-  } catch (e) { inDuel = false; toast(e.message); }
+  } catch (e) {
+    inDuel = false;
+    if (!showProfileIssue(e,owner)) toast(e.message);
+  }
 }
 
 /* ---------- Eşleşti (VS) ---------- */
@@ -992,6 +1017,7 @@ async function openInvite(id) {
   try {
     const r = await rpc('dm_duel_inbox');
     if (token() !== owner || inDuel) return false;
+    if (showProfileIssue(r,owner)) return true;
     if (r?.ok && r.offer?.id === id && r.offer.leftMs > 500) {
       seenOffers.delete(id);
       hideBanner();
@@ -1006,5 +1032,5 @@ async function openInvite(id) {
   return false;
 }
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
-Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,studentSessionIssue,isSessionError,send:lobbySend,busy:() => !!layer || inDuel}});
+Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,studentSessionIssue,isSessionError,requestError,showProfileIssue,send:lobbySend,busy:() => !!layer || inDuel}});
 })();

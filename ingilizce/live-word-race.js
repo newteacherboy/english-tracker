@@ -109,12 +109,12 @@ function paywall(session,mode,retry) {
       if (!offer) {
         note(session,'Reklam hazırlanıyor…');
         const p = await call('ad-prepare',null,{mode},session.owner);
-        if (!p.ok) throw Error(p.message || 'Reklam hazırlanamadı.');
+        if (!p.ok) throw duel.requestError(p, 'Reklam hazırlanamadı.');
         if (!active(session)) return;
         if (p.claimed) return retry();
         if (session.inviteHold) {
           const hold = await call('hold-watch',session.inviteHold,{offerId:p.offerId},session.owner);
-          if (!hold.ok) throw Error(hold.message || 'Bu yarış daveti sona erdi.');
+          if (!hold.ok) throw duel.requestError(hold, 'Bu yarış daveti sona erdi.');
           if (!active(session)) return;
         }
         const result = await window.dmAndroidAds.show('energy').catch(() => null);
@@ -135,7 +135,7 @@ function paywall(session,mode,retry) {
         const proof = await call('ad-redeem',offer,{mode},session.owner);
         if (!proof.ok) {
           adOffers.delete(key);
-          throw Error(proof.message || 'Reklam ödülü doğrulanamadı.');
+          throw duel.requestError(proof, 'Reklam ödülü doğrulanamadı.');
         }
         if (proof.claimed) {
           adOffers.delete(key);
@@ -152,7 +152,9 @@ function paywall(session,mode,retry) {
         paywall(session,mode,retry);
       },'secondary');
     } catch (error) {
-      if (active(session)) note(session,error.message);
+      if (!active(session)) return;
+      if (duel.showProfileIssue(error,session.owner)) close(session);
+      else note(session,error.message);
     } finally { if (active(session)) ad.disabled = false; }
   });
   if (!advertsAvailable() && !adOffers.has(key)) {
@@ -354,7 +356,7 @@ async function start(op = 'search',id = null,session = null,target = null,option
       button(options,'Kapat',() => close(session),'secondary');
       return;
     }
-    if (!response.ok) throw Error(response.message || 'Yarış başlatılamadı.');
+    if (!response.ok) throw duel.requestError(response, 'Yarış başlatılamadı.');
     if (response.state === 'running') return showMatch(session,response);
     if (response.state !== 'seeking') throw Error('Yarış başlatılamadı.');
     session.id = response.id;
@@ -369,6 +371,7 @@ async function start(op = 'search',id = null,session = null,target = null,option
     void poll(session);
   } catch (error) {
     if (!active(session)) return;
+    if (duel.showProfileIssue(error,session.owner)) return close(session);
     const options = panel(session,'Yarış hazır değil',error.message);
     button(options,'Tekrar dene',() => start(op,id,session,target));
     button(options,'Kapat',() => close(session),'secondary');
@@ -407,7 +410,9 @@ async function openInvite(id) {
   if (!isId(id) || !token()) return false;
   const owner = token();
   const r = await call('invite',id,null,owner);
-  if (token() !== owner || r.offer?.id !== id || !r.offer.targeted) return false;
+  if (token() !== owner) return false;
+  if (duel.showProfileIssue(r,owner)) return true;
+  if (r.offer?.id !== id || !r.offer.targeted) return false;
   if (invitation?.id === id) return true;
   if (current || duel.busy() || window.dmSapanDuel?.busy()) {
     duel.toast('Yarış davetini görmek için açık oyunu kapat.');
