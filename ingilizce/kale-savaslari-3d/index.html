@@ -6,6 +6,7 @@
   <meta name="theme-color" content="#0f172a">
   <title>Diji Medu • Kale Savaşları 3D</title>
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../classroom-setup.css?v=20261203-cs2">
 <link rel="stylesheet" href="../perf-mode.css?v=20261202-board">
   <script src="../perf-mode.js?v=20261202-board-context" data-render-profile-only data-classroom-game></script>
 </head>
@@ -117,14 +118,20 @@
     <!-- ÖĞRETMEN KURULUM MODALI -->
     <section class="overlay" id="setup-overlay">
       <div class="modal">
-        <div class="modal-top-row">
-          <div class="modal-eyebrow">DIJI MEDU • SINIFTA OYNA</div>
+        <div class="dm-cs-head">
+          <div class="dm-cs-head-left">
+            <div class="dm-cs-icon" aria-hidden="true">🏰</div>
+            <div>
+              <div class="dm-cs-eyebrow">
+                <span>DİJİ MEDU · SINIFTA OYNA</span>
+                <span class="dm-cs-badge">3D Kuşatma</span>
+              </div>
+              <h1 class="dm-cs-title">Kale Savaşları 3D</h1>
+              <p class="dm-cs-sub">Akıllı tahtada aynı anda kapışın! Rakip kaleyi yıkan anında kazanır; süre dolarsa en çok puanı toplayan kazanır.</p>
+            </div>
+          </div>
           <button type="button" id="btn-modal-exit" class="modal-close-btn" hidden>✕ Kapat</button>
         </div>
-        <h1>🏰 Kale Savaşları 3D</h1>
-        <p class="modal-desc">
-          Akıllı tahtanın altında yan yana durup <strong>aynı anda</strong> kapışın! Rakip kaleyi yıkan <strong>anında kazanır</strong>; süre dolarsa en çok puanı toplayan kazanır!
-        </p>
 
         <!-- OYUNCU SAYISI SEÇİMİ (2 KİŞİ / 4 KİŞİ) -->
         <div class="mode-picker" role="radiogroup" aria-label="Oyuncu sayısı">
@@ -140,12 +147,12 @@
 
         <div class="setup-grid">
           <label class="field">
-            <span>Sınıf Seçimi</span>
+            <span>🎓 Sınıf Seçimi</span>
             <select id="opt-grade"></select>
           </label>
 
           <label class="field">
-            <span>Oyun Süresi (Maks 100 sn)</span>
+            <span>⏱️ Oyun Süresi (Maks 100 sn)</span>
             <select id="opt-time">
               <option value="60">60 Saniye (Turbo)</option>
               <option value="80">80 Saniye (Hızlı)</option>
@@ -154,15 +161,15 @@
           </label>
 
           <label class="field">
-            <span>Şık Sayısı</span>
+            <span>🎯 Şık Sayısı</span>
             <select id="opt-choices">
               <option value="3" selected>3 Şık (Akıcı)</option>
               <option value="4">4 Şık (Zorlu)</option>
             </select>
           </label>
 
-          <label class="field" id="swap-field">
-            <span>Maç Ortası Rol Değişimi (2v2)</span>
+          <label class="field is-special" id="swap-field">
+            <span>🔄 Maç Ortası Rol Değişimi (2v2)</span>
             <select id="opt-swap">
               <option value="50" selected>50. Saniyede Rol Değiş</option>
               <option value="0">Sabit Roller</option>
@@ -173,7 +180,7 @@
         <!-- ÇOKLU ÜNİTE SEÇİMİ -->
         <div class="unit-section" id="unit-section">
           <div class="unit-head">
-            <span>Üniteler (Birden fazla seçebilirsin)</span>
+            <span>📚 Üniteler (Birden fazla seçebilirsin)</span>
             <strong id="pool-count-badge">0 benzersiz soru</strong>
           </div>
           <div class="unit-chips" id="unit-chips"></div>

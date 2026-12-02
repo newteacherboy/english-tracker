@@ -1,0 +1,792 @@
+/* Diji-Medu · Tasarım 2: Sıcak Sınıf Panosu
+   Öğretmen panelindeki tüm Sınıfta Oyna başlangıç (kurulum) ekranları için ortak tasarım sistemi.
+   Her oyunun kendi özgün ayarlarını koruyarak aynı sıcak krem & zümrüt dilinde sunar. */
+
+:root {
+  --dm-cs-cream: #fffefa;
+  --dm-cs-mint: #f3fbf9;
+  --dm-cs-soft: #f7fcfa;
+  --dm-cs-pill: #e6f7f4;
+  --dm-cs-icon-bg: #e2f6f2;
+  --dm-cs-border: #bfe4dc;
+  --dm-cs-border-soft: #d3e8e3;
+  --dm-cs-border-line: #d9efe9;
+  --dm-cs-primary: #0f8b7d;
+  --dm-cs-primary-dark: #0a5f55;
+  --dm-cs-primary-hover: #0d7a6e;
+  --dm-cs-ink: #0f2f34;
+  --dm-cs-body: #16383d;
+  --dm-cs-muted: #4b6e73;
+  --dm-cs-amber-bg: #fff1d6;
+  --dm-cs-amber-border: #f7d288;
+  --dm-cs-amber-ink: #9a5b00;
+}
+
+/* ===== ORTAK KURULUM KARTI (TÜM 7 SINIF OYUNU) ===== */
+.dm-cs-card,
+#halatCekmeOverlay .dm-hc-setup-card,
+.dm-sr-overlay .dm-sr-setup,
+#kelimeGolu .kg-setup,
+#meteorGame .mt-setup,
+#wordWheel .ww-setup-card,
+#papiCards .pc-setup-card,
+#setup-overlay .modal {
+  background: linear-gradient(180deg, var(--dm-cs-cream) 0%, var(--dm-cs-mint) 100%) !important;
+  color: var(--dm-cs-body) !important;
+  border: 2px solid var(--dm-cs-border) !important;
+  border-radius: 26px !important;
+  box-shadow: 0 22px 54px rgba(15, 47, 52, .20) !important;
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Ortak Üst Başlık Şeridi */
+.dm-cs-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
+  border-bottom: 1.5px solid var(--dm-cs-border-line);
+  text-align: left;
+}
+.dm-cs-head-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.dm-cs-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 16px;
+  background: var(--dm-cs-icon-bg);
+  border: 2px solid rgba(15, 139, 125, .28);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  flex-shrink: 0;
+  box-shadow: 0 3px 10px rgba(15, 139, 125, .10);
+}
+.dm-cs-eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--dm-cs-primary);
+}
+.dm-cs-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--dm-cs-amber-bg);
+  color: var(--dm-cs-amber-ink);
+  border: 1px solid var(--dm-cs-amber-border);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.dm-cs-title {
+  margin: 3px 0 0 !important;
+  font-size: clamp(20px, 2.6vw, 25px) !important;
+  font-weight: 900 !important;
+  line-height: 1.18 !important;
+  color: var(--dm-cs-ink) !important;
+}
+.dm-cs-sub {
+  margin: 3px 0 0 !important;
+  font-size: 13px !important;
+  line-height: 1.4 !important;
+  color: var(--dm-cs-muted) !important;
+}
+
+/* Kapat Butonu */
+.dm-cs-close,
+#setup-overlay .modal-close-btn {
+  border: 1.5px solid #cde6e0 !important;
+  background: #ffffff !important;
+  color: #1f4c52 !important;
+  border-radius: 12px !important;
+  padding: 7px 13px !important;
+  font-size: 13px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background .15s ease, transform .12s ease;
+}
+.dm-cs-close:hover,
+#setup-overlay .modal-close-btn:hover {
+  background: #eef8f6 !important;
+}
+
+/* Oyuncu Modu Seçici (1v1 / 2v2, Tek / İki Kişilik) */
+.dm-cs-modes,
+#halatCekmeOverlay .dm-hc-mode-group,
+#kelimeGolu .dm-game-modes,
+#meteorGame .mt-modes,
+#wordWheel .ww-mode,
+#setup-overlay .mode-picker {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 0 14px !important;
+}
+.dm-cs-mode-btn,
+#halatCekmeOverlay .dm-hc-mode-btn,
+#kelimeGolu .dm-game-modes button,
+#meteorGame .mt-modes button,
+#wordWheel .ww-mode button,
+#setup-overlay .mode-btn {
+  display: flex !important;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  text-align: left !important;
+  padding: 12px 14px !important;
+  border-radius: 16px !important;
+  border: 2px solid var(--dm-cs-border-soft) !important;
+  background: #ffffff !important;
+  color: var(--dm-cs-ink) !important;
+  font-weight: 800 !important;
+  font-size: 14px !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: border-color .15s ease, background .15s ease, box-shadow .15s ease, transform .12s ease;
+}
+.dm-cs-mode-btn small,
+#setup-overlay .mode-btn small {
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: var(--dm-cs-muted) !important;
+}
+.dm-cs-mode-btn[aria-pressed="true"],
+.dm-cs-mode-btn.selected,
+#halatCekmeOverlay .dm-hc-mode-btn[aria-pressed="true"],
+#kelimeGolu .dm-game-modes button[aria-pressed="true"],
+#meteorGame .mt-modes button.selected,
+#meteorGame .mt-modes button[aria-pressed="true"],
+#wordWheel .ww-mode button.selected,
+#setup-overlay .mode-btn.active {
+  background: var(--dm-cs-pill) !important;
+  border-color: var(--dm-cs-primary) !important;
+  box-shadow: 0 4px 0 var(--dm-cs-primary) !important;
+  color: var(--dm-cs-ink) !important;
+}
+.dm-cs-mode-btn[aria-pressed="true"] small,
+#setup-overlay .mode-btn.active small {
+  color: #0f6d62 !important;
+}
+
+/* Ayar Alanları Izgarası & Kartları */
+.dm-cs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dm-cs-field,
+#setup-overlay .setup-grid .field {
+  display: flex !important;
+  flex-direction: column;
+  gap: 6px !important;
+  background: #ffffff !important;
+  border: 1.5px solid var(--dm-cs-border-soft) !important;
+  border-radius: 16px !important;
+  padding: 11px 13px !important;
+  text-align: left;
+}
+.dm-cs-field.is-special,
+#setup-overlay .setup-grid .field.is-special {
+  border: 2px solid rgba(15, 139, 125, .42) !important;
+}
+.dm-cs-field > span,
+.dm-cs-label,
+#setup-overlay .setup-grid .field > span {
+  font-size: 11px !important;
+  font-weight: 800 !important;
+  text-transform: uppercase !important;
+  letter-spacing: .04em !important;
+  color: var(--dm-cs-muted) !important;
+}
+.dm-cs-field.is-special > span,
+#setup-overlay .setup-grid .field.is-special > span {
+  color: var(--dm-cs-primary) !important;
+}
+
+/* Ortak Select & Text Input Stili */
+.dm-cs-card select,
+.dm-cs-card input[type="text"],
+#halatCekmeOverlay .dm-hc-setup-card select,
+#halatCekmeOverlay .dm-hc-setup-card input[type="text"],
+.dm-sr-overlay .dm-sr-setup select,
+#kelimeGolu .kg-setup select,
+#kelimeGolu .kg-setup input[type="text"],
+#meteorGame .mt-setup select,
+#meteorGame .mt-setup input,
+#wordWheel .ww-setup select,
+#wordWheel .ww-setup input,
+#papiCards .pc-setup select,
+#papiCards .pc-setup input,
+#setup-overlay .modal select {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 12px !important;
+  border: 1.5px solid #cde6e0 !important;
+  background: var(--dm-cs-soft) !important;
+  color: var(--dm-cs-ink) !important;
+  padding: 9px 11px !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  font-family: inherit !important;
+  outline: none;
+}
+.dm-cs-card select:focus,
+.dm-cs-card input:focus,
+#setup-overlay .modal select:focus {
+  border-color: var(--dm-cs-primary) !important;
+  box-shadow: 0 0 0 3px rgba(15, 139, 125, .14) !important;
+}
+
+/* Takım / Oyuncu İsim Kutuları (Mavi & Kırmızı Vurgu) */
+.dm-cs-teams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dm-cs-team-box {
+  background: #ffffff;
+  border: 1.5px solid var(--dm-cs-border-soft);
+  border-radius: 16px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: left;
+}
+.dm-cs-team-box.is-blue span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #0284c7;
+}
+.dm-cs-team-box.is-blue input {
+  background: #f0f9ff !important;
+  border-color: #bae6fd !important;
+  color: #0c4a6e !important;
+}
+.dm-cs-team-box.is-red span {
+  font-size: 11px;
+  font-weight: 800;
+  color: #e11d48;
+}
+.dm-cs-team-box.is-red input {
+  background: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+  color: #881337 !important;
+}
+
+/* Çoklu Ünite Seçim Kutusu & Chip'ler */
+.dm-cs-units-box,
+#setup-overlay .unit-section {
+  background: #ffffff !important;
+  border: 1.5px solid var(--dm-cs-border-soft) !important;
+  border-radius: 18px !important;
+  padding: 13px 14px !important;
+  margin-bottom: 14px !important;
+  text-align: left;
+}
+.dm-cs-units-head,
+#setup-overlay .unit-head {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+  color: var(--dm-cs-ink) !important;
+}
+.dm-cs-pill,
+#setup-overlay .unit-head strong {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px !important;
+  border-radius: 999px !important;
+  background: var(--dm-cs-pill) !important;
+  color: #0f7a6d !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  border: 1px solid rgba(15, 139, 125, .18) !important;
+}
+.dm-cs-chip,
+#halatCekmeOverlay .dm-hc-unit-btn,
+#halatCekmeOverlay .dm-hc-unit-chip,
+#halatCekmeOverlay .dm-hc-grade-btn,
+.dm-sr-overlay .dm-sr-unit,
+#kelimeGolu .kg-unit,
+#setup-overlay .unit-chip {
+  border-radius: 12px !important;
+  border: 1.5px solid #cde6e0 !important;
+  background: var(--dm-cs-soft) !important;
+  color: #285359 !important;
+  font-weight: 800 !important;
+  font-size: 13px !important;
+  padding: 7px 12px !important;
+  cursor: pointer;
+  box-shadow: none !important;
+  transition: background .14s ease, border-color .14s ease, color .14s ease, transform .1s ease;
+}
+#halatCekmeOverlay .dm-hc-unit-chip input,
+#kelimeGolu .kg-unit input {
+  display: none;
+}
+.dm-cs-chip:hover,
+#halatCekmeOverlay .dm-hc-unit-btn:hover,
+#halatCekmeOverlay .dm-hc-unit-chip:hover,
+#halatCekmeOverlay .dm-hc-grade-btn:hover,
+.dm-sr-overlay .dm-sr-unit:hover,
+#kelimeGolu .kg-unit:hover,
+#setup-overlay .unit-chip:hover {
+  border-color: var(--dm-cs-primary) !important;
+}
+.dm-cs-chip.selected,
+.dm-cs-chip[aria-pressed="true"],
+#halatCekmeOverlay .dm-hc-unit-btn[aria-pressed="true"],
+#halatCekmeOverlay .dm-hc-unit-chip.is-checked,
+#halatCekmeOverlay .dm-hc-grade-btn[aria-pressed="true"],
+.dm-sr-overlay .dm-sr-unit.selected,
+#kelimeGolu .kg-unit.active,
+#kelimeGolu .kg-unit[aria-pressed="true"],
+#kelimeGolu .kg-unit:has(input:checked),
+#setup-overlay .unit-chip.selected {
+  background: var(--dm-cs-primary) !important;
+  color: #ffffff !important;
+  border-color: #0b6b60 !important;
+  box-shadow: 0 3px 0 #0a5a51 !important;
+}
+
+/* Kurallar / Bilgi Kutusu */
+.dm-cs-note,
+#meteorGame .mt-help,
+#wordWheel .ww-note,
+#papiCards .pc-note {
+  background: #fff9ec !important;
+  border: 1px solid var(--dm-cs-amber-border) !important;
+  color: #6b4506 !important;
+  border-radius: 14px !important;
+  padding: 10px 13px !important;
+  font-size: 12.5px !important;
+  line-height: 1.45 !important;
+  text-align: left;
+}
+#meteorGame .mt-help summary {
+  color: #7c4d03 !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+}
+
+/* Ana Başlat Butonu (Tasarım 2 Dokunsal Zümrüt Buton) */
+.dm-cs-primary,
+#halatCekmeOverlay .dm-hc-start-btn,
+.dm-sr-overlay .dm-sr-primary,
+#kelimeGolu .kg-primary,
+#meteorGame .mt-setup .mt-start,
+#wordWheel .ww-setup .ww-main,
+#papiCards .pc-setup .pc-start,
+#setup-overlay .primary-btn {
+  background: var(--dm-cs-primary) !important;
+  color: #ffffff !important;
+  border: 0 !important;
+  border-radius: 16px !important;
+  padding: 14px 24px !important;
+  font-size: 15px !important;
+  font-weight: 900 !important;
+  letter-spacing: .02em;
+  box-shadow: 0 5px 0 var(--dm-cs-primary-dark) !important;
+  cursor: pointer;
+  transition: background .15s ease, transform .1s ease, box-shadow .1s ease;
+}
+.dm-cs-primary:hover:not(:disabled),
+#halatCekmeOverlay .dm-hc-start-btn:hover:not(:disabled),
+.dm-sr-overlay .dm-sr-primary:hover:not(:disabled),
+#kelimeGolu .kg-primary:hover:not(:disabled),
+#meteorGame .mt-setup .mt-start:hover:not(:disabled),
+#wordWheel .ww-setup .ww-main:hover:not(:disabled),
+#papiCards .pc-setup .pc-start:hover:not(:disabled),
+#setup-overlay .primary-btn:hover:not(:disabled) {
+  background: var(--dm-cs-primary-hover) !important;
+}
+.dm-cs-primary:active:not(:disabled),
+#halatCekmeOverlay .dm-hc-start-btn:active:not(:disabled),
+.dm-sr-overlay .dm-sr-primary:active:not(:disabled),
+#kelimeGolu .kg-primary:active:not(:disabled),
+#meteorGame .mt-setup .mt-start:active:not(:disabled),
+#wordWheel .ww-setup .ww-main:active:not(:disabled),
+#papiCards .pc-setup .pc-start:active:not(:disabled),
+#setup-overlay .primary-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 3px 0 var(--dm-cs-primary-dark) !important;
+}
+.dm-cs-primary:disabled,
+#halatCekmeOverlay .dm-hc-start-btn:disabled,
+.dm-sr-overlay .dm-sr-primary:disabled,
+#kelimeGolu .kg-primary:disabled,
+#meteorGame .mt-setup .mt-start:disabled,
+#wordWheel .ww-setup .ww-main:disabled,
+#papiCards .pc-setup .pc-start:disabled,
+#setup-overlay .primary-btn:disabled {
+  opacity: .5 !important;
+  cursor: not-allowed !important;
+  box-shadow: 0 3px 0 rgba(10, 95, 85, .35) !important;
+}
+
+/* İkincil Butonlar (Ünite Sıralaması, Kaldığım Oyuna Dön, Tümünü Seç) */
+.dm-cs-secondary,
+#halatCekmeOverlay .dm-hc-mini-btn,
+#meteorGame .mt-setup .mt-resume,
+#meteorGame .mt-setup .mt-history,
+#wordWheel .ww-setup .ww-resume,
+#papiCards .pc-setup .pc-view-ranking {
+  background: #ffffff !important;
+  color: #16494f !important;
+  border: 1.5px solid #cde6e0 !important;
+  border-radius: 14px !important;
+  font-weight: 800 !important;
+  cursor: pointer;
+  box-shadow: none !important;
+}
+.dm-cs-secondary:hover,
+#halatCekmeOverlay .dm-hc-mini-btn:hover,
+#meteorGame .mt-setup .mt-resume:hover,
+#meteorGame .mt-setup .mt-history:hover,
+#wordWheel .ww-setup .ww-resume:hover,
+#papiCards .pc-setup .pc-view-ranking:hover {
+  background: #eef8f6 !important;
+  border-color: var(--dm-cs-primary) !important;
+}
+
+/* Alt Aksiyon Çubuğu */
+.dm-cs-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1.5px solid var(--dm-cs-border-line);
+}
+.dm-cs-status {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #3f6469;
+  min-height: 18px;
+}
+
+/* ===== OYUNA ÖZEL İNCE AYARLAR ===== */
+/* 1. Kale Savaşları 3D */
+#setup-overlay.overlay {
+  background: rgba(15, 47, 52, .62) !important;
+  backdrop-filter: blur(8px);
+}
+#setup-overlay .modal {
+  width: min(820px, 95vw) !important;
+  max-height: 92dvh !important;
+  overflow-y: auto !important;
+  padding: 22px 24px !important;
+}
+#setup-overlay .setup-grid {
+  gap: 10px !important;
+  margin: 0 0 14px !important;
+}
+#setup-overlay .unit-chips {
+  gap: 8px !important;
+}
+#setup-overlay .primary-btn {
+  width: 100%;
+  margin-top: 4px;
+}
+
+/* 2. Halat Çekme Stadyumu */
+#halatCekmeOverlay .dm-hc-setup-wrap {
+  background: radial-gradient(circle at top, #e7f6f3 0%, #f4fbf9 55%, #eef7f5 100%) !important;
+  padding: 18px 16px 26px !important;
+}
+#halatCekmeOverlay .dm-hc-setup-card {
+  width: min(760px, 100%) !important;
+  padding: 22px 24px !important;
+  margin: auto !important;
+}
+#halatCekmeOverlay .dm-hc-setup-body {
+  padding: 0 !important;
+  gap: 14px !important;
+}
+#halatCekmeOverlay .dm-hc-grade-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+#halatCekmeOverlay .dm-hc-units-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* 3. Cümle Yarışı */
+.dm-sr-overlay {
+  background: rgba(15, 47, 52, .62) !important;
+  backdrop-filter: blur(8px);
+}
+.dm-sr-overlay .dm-sr-setup {
+  width: min(780px, 95vw) !important;
+  max-height: 92dvh !important;
+  padding: 22px 24px !important;
+  overflow-y: auto !important;
+}
+.dm-sr-overlay .dm-sr-setup-body {
+  padding: 0 !important;
+  gap: 12px !important;
+  display: flex;
+  flex-direction: column;
+}
+.dm-sr-overlay .dm-sr-setup-footer {
+  padding: 14px 0 0 !important;
+  margin-top: 12px !important;
+  border-top: 1.5px solid var(--dm-cs-border-line) !important;
+  background: transparent !important;
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.dm-sr-overlay .dm-sr-units {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dm-sr-overlay .dm-sr-setup-extras {
+  background: #fff9ec;
+  border: 1px solid var(--dm-cs-amber-border);
+  color: #6b4506;
+  border-radius: 14px;
+  padding: 10px 13px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+/* 4. Kelime Golü */
+#kelimeGolu .kg-setup {
+  width: min(760px, 96%) !important;
+  margin: 14px auto !important;
+  padding: 22px 24px !important;
+  display: block !important;
+  grid-template-columns: none !important;
+}
+#kelimeGolu .kg-form {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#kelimeGolu .kg-units {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 8px !important;
+}
+
+/* 5. Meteor Düellosu */
+#meteorGame .mt-setup {
+  width: min(760px, 96%) !important;
+  margin: 10px auto !important;
+  padding: 22px 24px !important;
+}
+#meteorGame .mt-setup form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+#meteorGame .mt-fields {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)) !important;
+  gap: 10px !important;
+}
+#meteorGame .mt-fields label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px solid var(--dm-cs-border-soft);
+  border-radius: 16px;
+  padding: 11px 13px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--dm-cs-muted);
+  text-align: left;
+}
+#meteorGame .mt-count {
+  margin: 0 !important;
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--dm-cs-pill);
+  color: #0f7a6d !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+}
+#meteorGame .mt-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+#meteorGame .mt-setup .mt-start {
+  flex: 1 1 220px;
+}
+#meteorGame .mt-setup .mt-resume,
+#meteorGame .mt-setup .mt-history {
+  padding: 12px 16px !important;
+  font-size: 13px !important;
+}
+
+/* 6. Papi'nin Kelime Çarkı */
+#wordWheel .ww-setup-card {
+  width: min(740px, 96%);
+  margin: 12px auto;
+  padding: 22px 24px;
+}
+#wordWheel .ww-setup {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+#wordWheel .ww-setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+}
+#wordWheel .ww-setup label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px solid var(--dm-cs-border-soft);
+  border-radius: 16px;
+  padding: 11px 13px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--dm-cs-muted);
+  text-align: left;
+}
+#wordWheel .ww-deck-count {
+  margin: 0 !important;
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--dm-cs-pill);
+  color: #0f7a6d !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+}
+#wordWheel .ww-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#wordWheel .ww-setup .ww-main { flex: 1 1 220px; }
+#wordWheel .ww-setup .ww-resume { padding: 12px 16px !important; font-size: 13px !important; }
+
+/* 7. Papi Kartları */
+#papiCards .pc-setup-card {
+  width: min(700px, 96%);
+  margin: 12px auto;
+  padding: 22px 24px;
+}
+#papiCards .pc-setup {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+  max-width: none !important;
+  width: 100% !important;
+  margin: 0 !important;
+}
+#papiCards .pc-setup-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+}
+#papiCards .pc-setup label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #ffffff;
+  border: 1.5px solid var(--dm-cs-border-soft);
+  border-radius: 16px;
+  padding: 11px 13px;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--dm-cs-muted);
+  text-align: left;
+}
+#papiCards .pc-count {
+  margin: 0 !important;
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--dm-cs-pill);
+  color: #0f7a6d !important;
+  font-size: 12.5px !important;
+  font-weight: 800 !important;
+}
+#papiCards .pc-setup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#papiCards .pc-setup .pc-start { flex: 1 1 220px; }
+#papiCards .pc-setup .pc-view-ranking { padding: 12px 16px !important; font-size: 13px !important; }
+
+/* Mobil & Kısa Yatay Ekran Uyumluluğu */
+@media (max-width: 640px) {
+  .dm-cs-card,
+  #halatCekmeOverlay .dm-hc-setup-card,
+  .dm-sr-overlay .dm-sr-setup,
+  #kelimeGolu .kg-setup,
+  #meteorGame .mt-setup,
+  #wordWheel .ww-setup-card,
+  #papiCards .pc-setup-card,
+  #setup-overlay .modal {
+    padding: 16px !important;
+    border-radius: 20px !important;
+  }
+  .dm-cs-icon {
+    width: 44px;
+    height: 44px;
+    font-size: 22px;
+  }
+  .dm-cs-teams {
+    grid-template-columns: 1fr;
+  }
+}
