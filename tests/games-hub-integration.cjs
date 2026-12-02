@@ -30,6 +30,7 @@ for(const width of [320,390,768,1180]){
  await page.goto('https://games.test/?teacher');
  assert.equal(await page.locator('[data-gg-main][aria-pressed=true]').textContent(),'Sınıf Oyunları');
  await page.locator('[data-gg-main=all]').click();
+ await page.getByRole('dialog',{name:'Öğrenci hesabı gerekiyor'}).getByRole('button',{name:'Tamam'}).click();
  await page.waitForSelector('.gg-overview .gg-featured-goal');
  assert.deepEqual(await page.locator('[data-gg-main]:visible').allTextContents(),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
  assert.equal(await page.locator('.gg-tabs button:visible').count(),0);
@@ -41,9 +42,10 @@ for(const width of [320,390,768,1180]){
   }
  });
  await page.locator('[data-gg-main=free]').click();
- assert.deepEqual(await shelfIds(),['papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo']);
+ assert.deepEqual(await shelfIds(),['castleWarsActivity','tugOfWarActivity','papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo']);
  assert.equal(await page.locator('[data-gg-source=sentenceRaceActivity] .gg-cover img').getAttribute('src'),'games-assets/cumle-yarisi-cover.svg');
  await page.locator('[data-gg-main=all]').click();
+ await page.getByRole('dialog',{name:'Öğrenci hesabı gerekiyor'}).getByRole('button',{name:'Tamam'}).click();
  assert.deepEqual(await catalog(),learnerCards);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow');
  console.log('PASS integrated Games catalog and class games at '+width+'px');

@@ -1094,3 +1094,18 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
 #tab-aktiviteler.dc-fullscreen-overlay::before {display:none!important;content:none!important}
 #tab-aktiviteler.dc-fullscreen-overlay.active {-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 #tab-aktiviteler.dc-fullscreen-overlay .gg-page {min-height:100%}
+
+#ggStudentGamesNotice{
+ position:fixed;inset:0;margin:auto;box-sizing:border-box;width:min(440px,calc(100% - 32px));height:fit-content;
+ max-height:calc(100dvh - 32px);overflow:auto;padding:24px;border:0;border-radius:22px;
+ background:#fff;color:#20304b;box-shadow:0 16px 52px #17284840;font:inherit;text-align:left;
+}
+#ggStudentGamesNotice::backdrop{background:#15233b99}
+#ggStudentGamesNotice h2{margin:0 0 10px;color:inherit;font-size:clamp(20px,5vw,26px)}
+#ggStudentGamesNotice p{margin:0;color:#425371;line-height:1.55}
+#ggStudentGamesNotice form{display:flex;justify-content:flex-end;margin:20px 0 0}
+#ggStudentGamesNotice button{
+ min-height:44px;padding:8px 20px;border:0;border-radius:12px;background:#6740b2;color:#fff;
+ font:inherit;font-weight:800;cursor:pointer;
+}
+#ggStudentGamesNotice button:focus-visible{outline:3px solid #462184;outline-offset:3px}

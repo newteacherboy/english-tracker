@@ -85,6 +85,19 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(window.dmTeacherPortalMode&&category!=='tools')host.querySelector('[data-gg-main="'+category+'"]')?.focus({preventScroll:true});
   if(!window.dmTeacherPortalMode&&category==='free')loadFriends(host);
  }
+ function showStudentGamesNotice(){
+  if(document.getElementById('ggStudentGamesNotice'))return;
+  const dialog=document.createElement('dialog');
+  dialog.id='ggStudentGamesNotice';
+  dialog.setAttribute('aria-labelledby','ggStudentGamesTitle');
+  dialog.setAttribute('aria-describedby','ggStudentGamesDescription');
+  dialog.innerHTML='<h2 id="ggStudentGamesTitle">Öğrenci hesabı gerekiyor</h2>'+
+   '<p id="ggStudentGamesDescription">Öğrenciler bu oyunları oynamak için Diji Medu’ya kendi adlarına üye olup öğrenci hesaplarıyla giriş yapmalı. Hesabı olan öğrenciler doğrudan giriş yapabilir.</p>'+
+   '<form method="dialog"><button type="submit" autofocus>Tamam</button></form>';
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+ }
  function exhaustedCard(access={},options={}){
   if(window.dmPremiumPlayOffer)return window.dmPremiumPlayOffer.open(options);
   document.getElementById('ggExhausted')?.remove();
@@ -456,10 +469,20 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const button=document.createElement('button');
    button.type='button';button.dataset.ggMain=id;button.textContent=label;
    button.setAttribute('aria-controls',id==='konu'?'kgTopicPanel':'ggGameCatalog');
-   button.onclick=()=>changeCategory(host,grid,id);
+   button.onclick=()=>{
+    changeCategory(host,grid,id);
+    if(id==='all'&&window.dmTeacherPortalMode)showStudentGamesNotice();
+   };
    groups.append(button);
   }
-  top.querySelector('.gg-overview').id='ggGameCatalog';
+  const catalog=top.querySelector('.gg-overview');
+  catalog.id='ggGameCatalog';
+  catalog.addEventListener('click',event=>{
+   if(!window.dmTeacherPortalMode||party!=='all'||!event.target.closest('button,a[href]'))return;
+   event.preventDefault();
+   event.stopImmediatePropagation();
+   showStudentGamesNotice();
+  },true);
   filters.before(groups);
   const art=(box,cls='gg-category-art')=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true" focusable="false"><image href="design-assets/games-cards-approved.webp" width="1086" height="1448"/></svg>';
   const boxes={solo:'145 526 150 132',free:'158 719 138 120',konu:'584 714 133 130',break:'168 904 147 78'};
