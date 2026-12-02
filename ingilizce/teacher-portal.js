@@ -8,7 +8,11 @@
  async function api(islem,data={},token){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
   try{const response=await nativeFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem,...data,t:token??(mode?state()?.teacherToken:sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'')})});const d=await response.json();if(!response.ok||d.ok===false||d.status==='error'||d.hata)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');return d;}
-  catch(e){if(e.name==='AbortError')throw Error('Bağlantı gecikti. Verileri yenileyerek tekrar dene.');throw e;}finally{clearTimeout(timeout);}
+  catch(e){
+   if(e.name==='AbortError')throw Error('Bağlantı gecikti. Tekrar dene.');
+   if(e.name==='TypeError')throw Error('Sunucuya bağlanılamadı. Bağlantını kontrol edip tekrar dene.');
+   throw e;
+  }finally{clearTimeout(timeout);}
  }
 
  function sheet(title,html){document.querySelector('.tp-shade')?.remove();const shade=document.createElement('div');shade.className='tp-shade';shade.innerHTML='<section class="tp-card" role="dialog" aria-modal="true" tabindex="-1"><button class="tp-close" aria-label="Kapat">×</button><h1></h1><form>'+html+'<p class="tp-error" role="status" aria-live="polite"></p></form></section>';shade.querySelector('h1').textContent=title;const before=document.activeElement;const close=()=>{shade.remove();before?.focus?.();};shade.querySelector('.tp-close').onclick=close;shade.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const items=[...shade.querySelectorAll('input,select,button,a[href]')].filter(x=>!x.disabled&&x.type!=='hidden'&&!x.closest('[hidden]')),first=items[0],last=items.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}});document.body.append(shade);shade.querySelector('input,select,button').focus();return {shade,close,form:shade.querySelector('form'),error:m=>shade.querySelector('.tp-error').textContent=m};}
@@ -944,7 +948,7 @@
  teacherStyle.textContent=String.raw`
  #dmTeacherParkurSwitch,#dmTeacherBackToParkur{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));z-index:700;padding:11px 15px;border:2px solid #80bcff;border-radius:24px;background:#e5f3ff;color:#174d8c;box-shadow:0 5px 17px #11365a35;font-weight:800;font-size:13px;cursor:pointer}
  #dmTeacherBackToParkur{bottom:calc(86px + env(safe-area-inset-bottom));background:#ecfbea;border-color:#92d4a2;color:#175c2d}
- #dmTeacherPreview{position:fixed;inset:0;z-index:1900;background:var(--surface,#f5f8ff);overflow:auto;padding:calc(15px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));color:var(--text-color,#172a43)}
+ #dmTeacherPreview{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;box-sizing:border-box;background:var(--surface,#f5f8ff);overflow:auto;overscroll-behavior:contain;padding:calc(15px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));color:var(--text-color,#172a43)}
  #dmTeacherPreview .tpv-head{display:flex;align-items:center;justify-content:space-between;gap:14px;max-width:740px;margin:0 auto 16px}
  #dmTeacherPreview .tpv-hero,#dmTeacherPreview .tpv-status,#dmTeacherPreview .tpv-detail{max-width:740px;margin:0 auto 14px;padding:16px;border-radius:18px;background:rgba(134,179,241,.15)}
  #dmTeacherPreview .tpv-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:740px;margin:0 auto 16px}
@@ -979,17 +983,28 @@
   catch{if(token===teacherToken()){teacherAccount=null;publishTeacherAccount();}}
   finally{teacherStatusLoading=false;}
  }
- function previewTeacherPanel(status){
-  document.getElementById('dmTeacherPreview')?.remove();
-  const wrap=document.createElement('main');wrap.id='dmTeacherPreview';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label','Öğretmen paneli önizleme');
+ function teacherPanelDialog(){
+  const previous=document.activeElement;
+  const wrap=document.createElement('dialog');wrap.id='dmTeacherPreview';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-labelledby','dmTeacherPreviewTitle');
   const head=document.createElement('header');head.className='tpv-head';
-  const title=document.createElement('h2');title.textContent='🎓 Öğretmen Panelim';
-  const back=document.createElement('button');back.textContent='← Parkur’a Dön';back.onclick=()=>{wrap.remove();renderTeacherSwitch();};
+  const title=document.createElement('h2');title.id='dmTeacherPreviewTitle';title.textContent='🎓 Öğretmen Panelim';
+  const back=document.createElement('button');back.type='button';back.textContent='← Parkur’a Dön';back.onclick=()=>wrap.close();
   head.append(title,back);
+  const statusText=document.createElement('p');statusText.className='tpv-status';statusText.setAttribute('role','status');statusText.textContent='Öğretmen erişimin kontrol ediliyor…';
+  wrap.append(head,statusText);
+  wrap.addEventListener('close',()=>{wrap.remove();renderTeacherSwitch();if(previous?.isConnected)previous.focus?.({preventScroll:true});},{once:true});
+  document.body.append(wrap);
+  wrap.showModal();
+  return {wrap,statusText};
+ }
+ function previewTeacherPanel({wrap,statusText},status,message){
+  statusText.textContent=message||(status.state==='approved'?'Öğretmen onayın tamamlandı. Panele girmek için e-posta doğrulamanı tamamla.':status.state==='pending'?'Öğretmen başvurun alındı. Yönetici onayı ve e-posta doğrulaması tamamlanınca panel açılacak.':'Öğretmen erişimin şu anda etkin değil.');
+  const actions=document.createElement('div');actions.className='tpv-actions';
+  const check=document.createElement('button');check.type='button';check.textContent='Erişimimi Kontrol Et';check.onclick=()=>{wrap.remove();void openPersonalTeacherPanel();};
+  actions.append(check);
+  if(!status?.teacherAccount){wrap.append(actions);return;}
   const hero=document.createElement('section');hero.className='tpv-hero';
   hero.textContent='Diji-Medu ile sınıfını yönet, yarışmalar düzenle, konu anlat ve öğrencilerinin gelişimini takip et.';
-  const statusText=document.createElement('section');statusText.className='tpv-status';
-  statusText.textContent=status.state==='approved'?'Öğretmen yetkin onaylandı. Özellikleri kullanmak için e-posta doğrulamanın da tamamlanması gerekiyor.':status.state==='pending'?'Öğretmen başvurun alındı. Yetkini yönetici onayladıktan ve e-postanı doğruladıktan sonra tüm özellikler açılacak.':'Öğretmen erişimin şu anda etkin değil. Destek ekibimizle iletişime geçebilirsin.';
   const grid=document.createElement('section');grid.className='tpv-grid';
   const detail=document.createElement('section');detail.className='tpv-detail';detail.setAttribute('role','status');detail.hidden=true;
   for(const [emoji,label,description] of teacherTools){
@@ -1001,31 +1016,38 @@
    button.onclick=()=>{detail.hidden=false;detail.textContent=description+' Bu özelliği kullanmak için kişisel e-posta doğrulaman ve yönetici öğretmen onayın tamamlanmalı.';detail.scrollIntoView({block:'nearest',behavior:'smooth'});};
    grid.append(button);
   }
-  const actions=document.createElement('div');actions.className='tpv-actions';
-  const check=document.createElement('button');check.textContent='🔄 Erişimimi Kontrol Et';check.onclick=async()=>{check.disabled=true;try{await refreshTeacherAccount(true);if(teacherAccount?.state==='approved'){wrap.remove();await openPersonalTeacherPanel();}else{statusText.textContent=teacherAccount?.state==='pending'?'Başvurun hâlâ inceleniyor. Parkur’u keşfetmeye devam edebilirsin.':'Öğretmen erişimi henüz etkin değil.';}}finally{check.disabled=false;}};
-  const login=document.createElement('button');login.textContent='🔑 Kodla Giriş';login.onclick=()=>{wrap.remove();openLogin();};
-  actions.append(check);if(status.state==='approved')actions.append(login);
-  wrap.append(head,hero,statusText,grid,detail,actions);
-  document.body.append(wrap);back.focus();
+  if(status.state==='approved'){
+   const login=document.createElement('button');login.type='button';login.textContent='🔑 Kodla Giriş';login.onclick=()=>{wrap.remove();openLogin();};
+   actions.append(login);
+  }
+  statusText.after(hero);
+  wrap.append(actions,grid,detail);
  }
  async function openPersonalTeacherPanel(){
+  const current=document.getElementById('dmTeacherPreview');
+  if(current?.open)return;
+  current?.remove();
   const token=teacherToken();
-  if(!token)return;
-  if(teacherAvailable()&&teacherAccount.branchStatus==='pending'){showBranchDialog(token,true);return;}
+  if(token&&teacherAvailable()&&teacherAccount.branchStatus==='pending'){showBranchDialog(token,true);return;}
+  const view=teacherPanelDialog();
+  if(!token){previewTeacherPanel(view,null,'Öğretmen panelini açmak için kişisel hesabına tekrar giriş yap.');return;}
+  const active=()=>view.wrap.open&&view.wrap.isConnected&&token===teacherToken();
+  let status;
   try{
-   const status=await api('teacherPortalStatus',{},token);
-   if(token!==teacherToken())return;
-   if(!status.teacherAccount){teacherAccount=status;publishTeacherAccount();return;}
+   status=await api('teacherPortalStatus',{},token);
+   if(!active())return;
    teacherAccount=status;teacherAccountToken=token;publishTeacherAccount();
-   if(status.branchStatus==='pending'){showBranchDialog(token,true);return;}
-   if(status.state!=='approved'||!status.codeReady){previewTeacherPanel(status);return;}
-   try{
-    const r=await api('teacherPortalEnter',{},token);
-    const participant=await api('teacherPortalParticipant',{self:true},r.token);
-    saveState({teacherToken:r.token,name:r.name,participant,playAsSelf:true,route:'home'});
-    location.assign('./?ogretmen=1');
-   }catch(error){previewTeacherPanel(status);}
-  }catch(error){window.yoToast?.(error.message||'Öğretmen paneline ulaşılamadı.');}
+   if(!status.teacherAccount){previewTeacherPanel(view,status);return;}
+   if(status.branchStatus==='pending'){view.wrap.remove();showBranchDialog(token,true);return;}
+   if(status.state!=='approved'){previewTeacherPanel(view,status);return;}
+   if(!status.codeReady){previewTeacherPanel(view,status,'Öğretmen giriş kodun henüz hazır değil. E-posta doğrulamanı ve erişim durumunu kontrol et.');return;}
+   const r=await api('teacherPortalEnter',{},token);
+   if(!active())return;
+   const participant=await api('teacherPortalParticipant',{self:true},r.token);
+   if(!active())return;
+   saveState({teacherToken:r.token,name:r.name,participant,playAsSelf:true,route:'home'});
+   location.assign('./?ogretmen=1');
+  }catch(error){if(active())previewTeacherPanel(view,status,error.message||'Öğretmen paneline ulaşılamadı.');}
  }
  function queueTeacherCodeReceipt(code){
   if(!/^\d{6}$/.test(code)||lastTeacherCodeShown===code||teacherCodeReceipt===code)return;
@@ -1057,7 +1079,7 @@
    return result;
   };
   document.addEventListener('dm:login',()=>{branchDeferredToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;refreshTeacherAccount(true);});
-  document.addEventListener('dm:logout',()=>{teacherAccount=null;teacherAccountToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;branchDeferredToken='';clearBranchDialog();publishTeacherAccount();});
+  document.addEventListener('dm:logout',()=>{teacherAccount=null;teacherAccountToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;branchDeferredToken='';clearBranchDialog();document.getElementById('dmTeacherPreview')?.remove();publishTeacherAccount();});
   setInterval(()=>{refreshTeacherAccount();renderTeacherSwitch();if(teacherAccount?.branchStatus==='pending')showBranchDialog(teacherToken());},2500);
   // Deferring is temporary only: repeat on a fresh login or foregrounded app until the server records a branch.
   const resumeBranchWarning=()=>{

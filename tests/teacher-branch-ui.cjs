@@ -6,12 +6,18 @@ const fs=require('node:fs');
  try{
   for(const [width,height] of [[320,568],[390,844],[768,1024],[1440,900]]){
    const page=await browser.newPage({viewport:{width,height}});
-   let branch='pending',state='approved',err=false,statusCalls=0;
-   await page.route('https://branch.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><style>*{margin:0;padding:0;box-sizing:border-box}</style><body><div class="rt-medal-route">Parkur</div><div id="tab-dunya"><div class="rt-medal-unit"></div></div></body>'}));
+   let branch='pending',state='approved',err=false,statusCalls=0,offline=false,entryDenied=false;
+   const parkurCss=fs.readFileSync('ingilizce/portal-world-extracted.css','utf8');
+   await page.route('https://branch.test/**',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><style>*{margin:0;padding:0;box-sizing:border-box}'+parkurCss+'</style><body><div id="tab-dunya"><div class="rt-medal-route"><div class="rt-medal-unit">Parkur</div></div></div></body>'}));
    await page.route('https://*.supabase.co/**',async r=>{
     const b=r.request().postDataJSON();let data={ok:true};let status=200;
-    if(b.islem==='teacherPortalStatus'){statusCalls++;data=b.t==='normal-student-token'?{ok:true,teacherAccount:false,state:'none'}:{ok:true,teacherAccount:branch!=='other',branchStatus:branch,state,codeReady:true};}
+    if(b.islem==='teacherPortalStatus'){statusCalls++;if(offline)return r.abort();data=b.t==='normal-student-token'?{ok:true,teacherAccount:false,state:'none'}:{ok:true,teacherAccount:branch!=='other',branchStatus:branch,state,codeReady:true};}
     if(b.islem==='teacherPortalBranchDeclare'){if(err){status=503;data={ok:false,mesaj:'Bağlantı kesildi'};}else{branch=b.choice;data={ok:true,teacherAccount:branch!=='other',branchStatus:branch,state};}}
+    if(b.islem==='teacherPortalEnter'){
+     if(entryDenied){status=403;data={ok:false,mesaj:'Önce e-posta hesabını doğrula.'};}
+     else data={ok:true,token:'synthetic-teacher-token',name:'teacher-test'};
+    }
+    if(b.islem==='teacherPortalParticipant')data={ok:true,token:'synthetic-participant-token',name:'teacher-test'};
     if(b.islem==='memberStatus')data={ok:true,emailVerified:true};
     await r.fulfill({status,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(data)});
    });
@@ -66,6 +72,23 @@ const fs=require('node:fs');
    await dialog.waitFor({state:'detached'});assert.equal(branch,'english');assert.equal(await page.evaluate(()=>window.dmTeacherSwitch.available()),true);assert.equal(await page.locator('#dmTeacherParkurSwitch').count(),1);
    await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
    await page.waitForTimeout(2600);assert.equal(await dialog.count(),0);
+   await page.locator('#tab-dunya').evaluate(el=>el.classList.add('dc-fullscreen-overlay','active'));
+   const switchButton=page.getByRole('button',{name:'Öğretmen Paneline Geç'});
+   const preview=page.locator('#dmTeacherPreview');
+   await switchButton.getByText('Geç').click();
+   await preview.getByText('Öğretmen başvurun alındı.',{exact:false}).waitFor();
+   // The pending state must receive clicks above the full-screen Parkur layer.
+   await preview.getByRole('button',{name:'← Parkur’a Dön'}).click({timeout:3000});
+   await preview.waitFor({state:'detached'});
+   offline=true;await switchButton.getByText('Geç').click();
+   await preview.getByText('Sunucuya bağlanılamadı.',{exact:false}).waitFor();
+   offline=false;state='approved';entryDenied=true;
+   await preview.getByRole('button',{name:'Erişimimi Kontrol Et'}).click();
+   await preview.getByText('Önce e-posta hesabını doğrula.').waitFor();
+   entryDenied=false;
+   await preview.getByRole('button',{name:'Erişimimi Kontrol Et'}).click();
+   await page.waitForURL('**/?ogretmen=1');
+   assert.equal(await page.evaluate(()=>JSON.parse(sessionStorage.getItem('dm_tp_session')).teacherToken),'synthetic-teacher-token');
    await page.close();console.log('PASS branch dialog, lossless personal switch, offline and profile availability',width,height);
   }
  }finally{await browser.close();}
