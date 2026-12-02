@@ -11,12 +11,19 @@
   const isIOS = /iPhone|iPad|iPod/i.test(ua);
   const isCoarse = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
   const isMobile = isAndroid || isIOS || isCoarse;
+  // Windows/Linux touch monitors are desktop browsers. Desktop-mode iPads are not.
+  const appleTablet = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  const isMobileBrowser = isAndroid || isIOS || appleTablet ||
+    /Mobile|Tablet|Silk/i.test(ua) || navigator.userAgentData?.mobile === true ||
+    navigator.userAgentData?.platform === 'Android';
   const cores = typeof navigator !== 'undefined' ? Number(navigator.hardwareConcurrency || 0) : 0;
   const mem = typeof navigator !== 'undefined' ? Number(navigator.deviceMemory || 0) : 0;
   const isLowEnd = isAndroid && ((cores > 0 && cores <= 6) || (mem > 0 && mem <= 4) || (!cores && !mem));
 
   let disabledByUser = false;
   try { disabledByUser = localStorage.getItem('dm_perf_mode') === 'off'; } catch {}
+  const browserMode = !disabledByUser && !isMobileBrowser && /Windows|Linux|Macintosh|CrOS/i.test(ua);
+  if (browserMode) docEl.classList.add('dm-browser-game-perf');
 
   if (!disabledByUser && isMobile) {
     docEl.classList.add('dm-mobile-perf');
@@ -30,6 +37,12 @@
     if (isLowEnd) return Math.min(raw, 1);
     if (isMobile) return Math.min(raw, Math.min(cap, 1.25));
     return Math.min(raw, cap);
+  }
+
+  function gameDpr(width, height, currentRatio) {
+    if (!browserMode) return currentRatio;
+    // Bound the drawing buffer without scaling the HTML controls or text.
+    return Math.min(currentRatio, 1, 1280 / Math.max(1, width), 720 / Math.max(1, height));
   }
 
   // Dinamik olarak body'ye eklenen tum oyun overlay'lerinin ID listesi.
@@ -66,6 +79,9 @@
     'asmacaOyunOverlay',
     'yoModal'
   ];
+  const browserGameIds = [...DYNAMIC_GAME_IDS, ...STATIC_GAME_IDS, 'dmCastleWarsOverlay', 'dmHazineAviOverlay', 'wordWheel', 'papiCards'];
+  const observedGames = new WeakSet();
+  let gameObserver;
 
   function isElOpen(el) {
     if (!el || !el.isConnected || el.hidden) return false;
@@ -107,9 +123,28 @@
     return false;
   }
 
+  function detectBrowserGame() {
+    const classes = document.body.classList;
+    if (['dm-sr-active', 'dm-game-viewport', 'fg-game-locked', 'dm-game-fs-active'].some(name => classes.contains(name))) return true;
+    return browserGameIds.some(id => {
+      const el = document.getElementById(id);
+      if (!isElOpen(el) || el.closest('[hidden],[inert],[aria-hidden="true"],[data-dm-nav-suspended]')) return false;
+      const style = getComputedStyle(el);
+      return style.display !== 'none' && style.visibility !== 'hidden' && el.getClientRects().length > 0;
+    });
+  }
+
   function syncGameState() {
     rafId = 0;
-    const next = detectGamePlaying();
+    if (gameObserver) {
+      for (const id of browserGameIds) {
+        const el = document.getElementById(id);
+        if (!el || observedGames.has(el)) continue;
+        observedGames.add(el);
+        gameObserver.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+      }
+    }
+    const next = browserMode ? detectBrowserGame() : detectGamePlaying();
     if (next === gamePlaying) return;
     gamePlaying = next;
     docEl.classList.toggle('dm-game-playing', next);
@@ -127,19 +162,22 @@
     // Yalnizca body'nin dogrudan cocuklari (subtree:false!) ve class degisimleri izlenir -> sifir reflow maliyeti.
     new MutationObserver(scheduleSync).observe(document.body, { childList: true });
     new MutationObserver(scheduleSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    for (let i = 0; i < STATIC_GAME_IDS.length; i++) {
-      const el = document.getElementById(STATIC_GAME_IDS[i]);
-      if (el) {
-        new MutationObserver(scheduleSync).observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    if (browserMode) {
+      gameObserver = new MutationObserver(scheduleSync);
+    } else {
+      for (const id of STATIC_GAME_IDS) {
+        const el = document.getElementById(id);
+        if (el) new MutationObserver(scheduleSync).observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
       }
     }
     syncGameState();
   }
 
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', attachWatchers, { once: true });
+  if (document.currentScript?.hasAttribute('data-render-profile-only')) {
+    if (browserMode) docEl.classList.add('dm-browser-3d-perf', 'dm-game-playing');
   } else {
-    attachWatchers();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', attachWatchers, { once: true });
+    else attachWatchers();
   }
 
   window.dmPerf = {
@@ -147,8 +185,11 @@
     isIOS,
     isMobile,
     isLowEnd,
+    browserMode,
     maxDpr,
+    gameDpr,
     isGamePlaying: () => gamePlaying,
+    pausePortalUpdates: () => browserMode && gamePlaying,
     syncGameState: scheduleSync
   };
 })();

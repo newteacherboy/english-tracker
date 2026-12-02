@@ -16,7 +16,7 @@ test('index.html loads perf-mode.css and perf-mode.js early in head', () => {
 
 test('perf-mode.js caps DPR on Android/mobile while keeping desktop cap', () => {
   const code = fs.readFileSync('ingilizce/perf-mode.js', 'utf8');
-  const runWithEnv = (ua, dpr, cores, mem, coarse) => {
+  const runWithEnv = (ua, dpr, cores, mem, coarse, device = {}) => {
     const classes = new Set();
     const docEl = {
       classList: {
@@ -30,7 +30,7 @@ test('perf-mode.js caps DPR on Android/mobile while keeping desktop cap', () => 
         devicePixelRatio: dpr,
         matchMedia: () => ({ matches: coarse })
       },
-      navigator: { userAgent: ua, hardwareConcurrency: cores, deviceMemory: mem },
+      navigator: { userAgent: ua, hardwareConcurrency: cores, deviceMemory: mem, ...device },
       document: {
         documentElement: docEl,
         readyState: 'loading',
@@ -51,6 +51,8 @@ test('perf-mode.js caps DPR on Android/mobile while keeping desktop cap', () => 
   assert.equal(androidLow.perf.maxDpr(2), 1);
   assert.equal(androidLow.classes.has('dm-mobile-perf'), true);
   assert.equal(androidLow.classes.has('dm-low-end'), true);
+  assert.equal(androidLow.perf.browserMode, false);
+  assert.equal(androidLow.perf.gameDpr(1920, 1080, 1), 1);
 
   const iosHigh = runWithEnv('Mozilla/5.0 (iPhone; CPU iPhone OS 17_0)', 3, 6, 6, true);
   assert.equal(iosHigh.perf.isMobile, true);
@@ -61,6 +63,21 @@ test('perf-mode.js caps DPR on Android/mobile while keeping desktop cap', () => 
   assert.equal(desktop.perf.isMobile, false);
   assert.equal(desktop.perf.maxDpr(2), 2);
   assert.equal(desktop.classes.has('dm-mobile-perf'), false);
+  assert.equal(desktop.perf.browserMode, true);
+  assert.equal(desktop.perf.gameDpr(1920, 1080, 2), 2 / 3);
+  assert.equal(desktop.perf.gameDpr(3840, 2160, 1), 1 / 3);
+
+  const board = runWithEnv('Mozilla/5.0 (Windows NT 10.0; Win64; x64)', 2, 4, 4, true);
+  assert.equal(board.perf.browserMode, true, 'touch-capable Windows boards use the desktop browser profile');
+
+  const ipadDesktop = runWithEnv('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)', 2, 6, 4, true,
+    { platform: 'MacIntel', maxTouchPoints: 5 });
+  assert.equal(ipadDesktop.perf.browserMode, false);
+  assert.equal(ipadDesktop.perf.gameDpr(1920, 1080, 1.25), 1.25);
+
+  const androidDesktop = runWithEnv('Mozilla/5.0 (X11; Linux x86_64)', 2, 6, 4, true,
+    { userAgentData: { mobile: false, platform: 'Android' } });
+  assert.equal(androidDesktop.perf.browserMode, false);
 });
 
 test('admin and teacher tile scripts no longer attach root subtree MutationObservers', () => {

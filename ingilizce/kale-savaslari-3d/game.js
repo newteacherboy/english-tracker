@@ -92,14 +92,26 @@ let shakePower = 0;
 const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
 const IS_MOBILE = IS_ANDROID || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 const IS_LOW_END = IS_ANDROID && ((navigator.hardwareConcurrency || 4) <= 6 || (navigator.deviceMemory || 4) <= 4);
+const browserMode = window.dmPerf?.browserMode === true;
+const lightRenderer = IS_LOW_END || browserMode;
+const maxDpr = IS_LOW_END ? 1 : IS_MOBILE ? 1.25 : 2;
+
+function resizeRenderer() {
+  const { innerWidth: width, innerHeight: height } = window;
+  const ratio = Math.min(window.devicePixelRatio || 1, maxDpr);
+  if (browserMode) {
+    const nextRatio = window.dmPerf.gameDpr(width, height, ratio);
+    if (renderer.getPixelRatio() !== nextRatio) renderer.setPixelRatio(nextRatio);
+  }
+  renderer.setSize(width, height);
+}
 
 function init3D() {
   const container = $('arena');
-  renderer = new T.WebGLRenderer({ antialias: !IS_LOW_END, powerPreference: 'high-performance' });
-  const maxDpr = IS_LOW_END ? 1 : IS_MOBILE ? 1.25 : 2;
+  renderer = new T.WebGLRenderer({ antialias: !lightRenderer, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.shadowMap.enabled = !IS_LOW_END;
+  resizeRenderer();
+  renderer.shadowMap.enabled = !lightRenderer;
   renderer.shadowMap.type = IS_MOBILE ? T.BasicShadowMap : T.PCFSoftShadowMap;
   renderer.toneMapping = T.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
@@ -119,7 +131,7 @@ function init3D() {
 
   const sun = new T.DirectionalLight('#fff7e0', 1.45);
   sun.position.set(14, 26, 16);
-  sun.castShadow = !IS_LOW_END;
+  sun.castShadow = !lightRenderer;
   const shadowRes = IS_MOBILE ? 512 : 1024;
   sun.shadow.mapSize.set(shadowRes, shadowRes);
   sun.shadow.camera.left = -22;
@@ -138,7 +150,7 @@ function init3D() {
   window.addEventListener('resize', () => {
     camera.aspect = window.innerWidth / window.innerHeight;
     camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
+    resizeRenderer();
   });
 }
 
@@ -448,6 +460,7 @@ function buildCastle(side, xPos) {
 }
 
 function spawnParticles(pos, color, count = 14, speed = 5.5, size = 0.24) {
+  if (browserMode) count = Math.max(1, Math.ceil(count / 3));
   const geo = new T.DodecahedronGeometry(size, 0);
   const mat = new T.MeshStandardMaterial({ color, roughness: 0.7, flatShading: true });
   for (let i = 0; i < count; i++) {
@@ -690,7 +703,7 @@ function handleAnswer(slot, chosen, btn) {
     slot.lockedUntil = now + 240;
 
     el.classList.remove('flash-ok', 'flash-bad');
-    void el.offsetWidth;
+    if (!browserMode) void el.offsetWidth;
     el.classList.add('flash-ok');
 
     // Check 2v2 Team Synergy Combo (both teammates correct within 3.5s)
@@ -761,7 +774,7 @@ function handleAnswer(slot, chosen, btn) {
     state.mistakes.set(key, (state.mistakes.get(key) || 0) + 1);
 
     el.classList.remove('flash-ok', 'flash-bad');
-    void el.offsetWidth;
+    if (!browserMode) void el.offsetWidth;
     el.classList.add('flash-bad');
 
     const streakEl = el.querySelector('[data-streak]');
@@ -942,14 +955,16 @@ let lastHudSec = -1;
 function animate() {
   requestAnimationFrame(animate);
   if (document.hidden) { clock.getDelta(); return; }
-  const dt = Math.min(clock.getDelta(), 0.05);
+  const elapsed = clock.getDelta();
+  const dt = Math.min(elapsed, 0.05);
   const t = clock.elapsedTime;
 
   // Match timer & role swap
   if (state.running) {
-    state.elapsed += dt;
+    const timerDelta = browserMode ? elapsed : dt;
+    state.elapsed += timerDelta;
     if (state.timeLimit > 0) {
-      state.timeLeft -= dt;
+      state.timeLeft -= timerDelta;
       if (state.swapInterval > 0 && state.timeLeft <= state.nextSwapAt && state.timeLeft > 8) {
         state.nextSwapAt -= state.swapInterval;
         swapRoles();

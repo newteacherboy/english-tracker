@@ -230,7 +230,15 @@ function drawTeam(team){
   question.append(art,copy);
   window.DMWordImagePool?.attachGameArt?.(art,q.artWord.tr,q.artWord.en);
  }
- side.querySelectorAll('[data-answer]').forEach(function(btn){btn.onclick=function(){answer(team,q.choices[Number(btn.dataset.answer)]);};});
+ side.querySelectorAll('[data-answer]').forEach(function(btn){
+  var select=function(){if(btn.isConnected)answer(team,q.choices[Number(btn.dataset.answer)]);};
+  btn.onclick=select;
+  if(window.dmPerf?.browserMode)btn.addEventListener('pointerdown',function(event){
+   if(event.pointerType!=='touch')return;
+   event.preventDefault();
+   select();
+  });
+ });
 }
 function grade(remaining,correct){return correct?BASE+Math.max(0,Math.ceil(remaining/1000))*10:-WRONG;}
 function answer(team,value){
