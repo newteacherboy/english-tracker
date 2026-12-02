@@ -24,7 +24,6 @@ async function teacher(req: Request): Promise<{ id: string } | { restricted: tru
   }
   if (error) throw Error('session_unavailable');
   if (!s || s.role !== 'teacher' || !s.teacher_id || !(Date.parse(s.expires_at) > Date.now())) return null;
-  if (s.session_scope === 'smartboard') return { restricted: true };
   const { data: t } = await db.from('teachers').select('active,frozen_at').eq('id', s.teacher_id).maybeSingle();
   return t?.active && !t.frozen_at ? { id: s.teacher_id as string } : null;
 }
