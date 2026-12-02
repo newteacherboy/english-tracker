@@ -720,7 +720,7 @@ async function epostaGonder(m: any): Promise<{ ok: boolean, hata?: string }> {
   } catch (e) { return { ok: false, hata: String(e).slice(0, 250) }; }
 }
 async function kuyrukSatiriGonder(id: number, m: any) {
-  const {data:slot,error:slotError}=await supabase.rpc("dm_mail_slot");
+  const {data:slot,error:slotError}=await supabase.rpc("dm_mail_slot_for_message",{mail_id:id});
   if(slotError||!slot){
     const retry=new Date();retry.setUTCHours(24,1,0,0);
     await supabase.from("mail_queue").update({send_after:retry.toISOString(),error:"Günlük e-posta kotası: gönderim ertelendi."}).eq("id",id);
@@ -743,6 +743,8 @@ async function kuyruguIsle(limit = 40) {
   return { ok: true, bekleyen: (data || []).length, gonderilen, hata, sonHata };
 }
 async function kuyrugaEkle(m: any) {
+  const critical = ["dogrulama","veli_guvenlik","onay","ogretmen_kayit"].includes(m.kind) || (m.kind==="kayit" && /^Şifre (yenileme|değiştirildi) – /.test(String(m.subject||"")));
+  if (critical) m={...m,priority:Math.max(200,Number(m.priority)||0)};
   const { data, error } = await supabase.from("mail_queue").insert(m).select("id").single();
   if (error) { console.error("mail_queue", error.message); return false; }
   /* Hemen gönderilecekse beklemeden gönder (arka planda); gecikmeli olanları zamanlayıcı gönderir */
