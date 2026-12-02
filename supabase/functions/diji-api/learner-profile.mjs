@@ -8,7 +8,7 @@ export function normalizeLearnerProfile(value, legacyClass=null, legacyPurpose='
  return {version:1,purpose,ageBand:allowUnknownAge?'':valid('ageBand',purpose==='independent'&&!compactRegistration?['','under13','teen','adult']:['under13','teen','adult'],''),educationStage:purpose==='school'?valid('educationStage',['primary','middle','high','university','graduate'],''):'',goal:valid('goal',['daily','travel','school','exam'],'daily'),startChoice:(c=>c==='some'?'new':c)(valid('startChoice',['new','some','known','test'],'new')),knownLevel:valid('knownLevel',['A1','A2','B1','B2'],'A1'),...(value.placementPolicy==='verified-upper'?{placementPolicy:'verified-upper'}:{})};
 }
 export function learnerClass(profile, value,{requireHighGrade=false}={}){
- if(profile.version===0){if(profile.purpose==='independent')return null;const n=Number(value);if(!Number.isInteger(n)||n<1||n>8)throw Error('Sınıf 1 ile 8 arasında olmalı.');return n;}
+ if(profile.version===0){if(profile.purpose==='independent')return null;const n=Number(value);if(!Number.isInteger(n)||n<1||n>9)throw Error('Sınıf 1 ile 9 arasında olmalı.');return n;}
  if(profile.purpose!=='school'||!profile.educationStage||['university','graduate'].includes(profile.educationStage))return null;
  // Primary and middle school learners start at their class, so it is required (20 Oct 2026).
  if(value===null||value===undefined||value===''){if(['primary','middle'].includes(profile.educationStage)||(requireHighGrade&&profile.educationStage==='high'))throw Error('Sınıfını seç; başlangıç durağın buna göre belirlenir.');return null;}
