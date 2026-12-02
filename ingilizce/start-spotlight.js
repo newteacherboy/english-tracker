@@ -97,19 +97,10 @@ function wav(data){let peak=0;for(const v of data)peak=Math.max(peak,Math.abs(v)
 let SILENT='';
 const player=new Audio();player.loop=true;player.preload='auto';player.setAttribute('playsinline','');player.volume=.7;
 let unlocked=false,want=null;
-// iPhone, sesi yalnızca bir dokunuşla açar. İlk dokunuşta oynatıcıyı sessizce çalıp aç; sonra kod çalabilir.
-function unlock(){if(muted())return;
- if(want&&player.paused&&player.dataset.kind===want){player.play().then(syncAnimations).catch(()=>{});return;} // önceki deneme engellendiyse bu dokunuşla çal
- if(unlocked)return;unlocked=true;if(!want){SILENT=SILENT||URL.createObjectURL(wav(new Float32Array(2205)));player.src=SILENT;delete player.dataset.kind;player.play().then(()=>{if(!want)player.pause();}).catch(()=>{unlocked=false;});}render('parkur');render('game');}
-['touchend','click','keydown'].forEach(ev=>document.addEventListener(ev,unlock,{capture:true,passive:true}));
-async function musicOn(kind){
- want=kind;if(muted())return;
- const url=await render(kind);if(want!==kind||!url)return;
- if(player.dataset.kind!==kind){player.src=url;player.dataset.kind=kind;}
- try{player.currentTime=0;}catch{}
- player.play().then(()=>{if(want===kind)syncAnimations();else player.pause();}).catch(()=>{});
-}
-function musicOff(){want=null;try{player.pause();player.currentTime=0;}catch{}}
+// Açılış ekranı arka plan müziği devre dışı (yalnız görsel buton vurgusu kalır; oyun içi efekt sesleri etkilenmez).
+function unlock(){}
+async function musicOn(){want=null;}
+function musicOff(){want=null;}
 
 /* ---------- Hangi buton aktif? ---------- */
 let active=null;const pressed=new Set();

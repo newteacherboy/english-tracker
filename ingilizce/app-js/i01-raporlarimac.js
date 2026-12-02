@@ -178,13 +178,7 @@ function raporlarimKapat() {
         }
 
         function kelimeMuzikBaslat() {
-            if (!kyMuzikAcik) return;
-            if (!kyAudioElement) {
-                kyAudioElement = new Audio('ozgun/tema-1.mp3'); // Arka plan müzik akışı
-                kyAudioElement.loop = true;
-                kyAudioElement.volume = 0.10;
-            }
-            kyAudioElement.play().catch(() => {});
+            // Arka plan müziği devre dışı; oyun içi efekt sesleri korunur.
         }
 
         function kelimeMuzikDurdur() {

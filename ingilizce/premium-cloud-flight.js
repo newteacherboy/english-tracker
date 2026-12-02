@@ -72,15 +72,10 @@
       if (!engine || !music) return;
       const audible = (active || preview) && !document.hidden && !muted;
       engine.gain.setTargetAtTime(active && audible ? .032 : 0, context.currentTime, .08);
-      music.gain.setTargetAtTime(audible ? (preview ? .65 : 1) : 0, context.currentTime, .08);
-      if (audible && !musicTimer) {
-        playBeat();
-        musicTimer = setInterval(playBeat, 245);
-      }
-      if (!audible) {
-        clearInterval(musicTimer);
-        musicTimer = undefined;
-      }
+      // Arka plan melodisi devre dışı; motor/efekt ve doğru/yanlış sesleri korunur.
+      music.gain.setTargetAtTime(0, context.currentTime, .08);
+      clearInterval(musicTimer);
+      musicTimer = undefined;
     }
     function effect(kind) {
       if (!context || muted || document.hidden || window.dmAnswerAudio?.enabled()===false) return;

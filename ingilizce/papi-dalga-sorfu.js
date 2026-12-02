@@ -258,22 +258,8 @@
     osc.start(t); osc.stop(t + dur + 0.03);
   }
   function startMusic() {
+    // Arka plan müziği devre dışı; oyun içi efekt sesleri (doğru/yanlış, dalga, bonus) korunur.
     stopMusic();
-    ensureAudio();
-    beatStep = 0;
-    duckMusic(false);
-    const tick = () => {
-      if (muted || !state.running || state.paused || document.hidden || !audioCtx || !musicGain) return;
-      const riff = SURF_RIFFS[Math.floor(beatStep / 8) % SURF_RIFFS.length];
-      const beat = beatStep % 8;
-      if (beat === 0 || beat === 4) playTone(66, 0.12, 'sine', 0.23, musicGain);
-      if (beat === 0 || beat === 3 || beat === 5 || beat === 7) playWarmPluck(riff.bass, 0.19, 0.32);
-      const note = SURF_MELODY[beat];
-      if (note >= 0) playWarmPluck(riff.notes[note], 0.13, beat === 4 ? 0.24 : 0.17);
-      playSoftShaker(beat === 2 || beat === 6 ? 0.17 : beat % 2 ? 0.085 : 0.045);
-      beatStep++;
-    };
-    tick(); musicTimer = setInterval(tick, MUSIC_EIGHTH_MS);
   }
   function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
