@@ -61,7 +61,8 @@ export function computeStartPath({profile,classNo,placement,choice,lessons,done,
  let maxGrade=Math.max(wholeRoute?8:school?cls:cefrToMaxGrade(CEFR[top]),playedGrade);
  const classStops=g=>(units||[]).flat().map(Number).filter(s=>stopClass(s)===g);
  const classDone=g=>{const list=classStops(g);return list.length>0&&list.every(s=>doneSet.has(s));};
- while(maxGrade<(school&&cls===9||classStops(9).length?9:8)&&classDone(maxGrade)&&classStops(maxGrade+1).length)maxGrade++;
+ while(maxGrade<8&&classDone(maxGrade))maxGrade++;
+ if(maxGrade===8&&classDone(8)&&classStops(9).length)maxGrade=9;
  top=Math.max(top,rank(gradeToCefr(maxGrade)));
  const maxCefr=CEFR[top];
  const chosen=parse(choice)?.level;
