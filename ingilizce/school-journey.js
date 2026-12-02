@@ -66,9 +66,9 @@ function renderGrade(g,activeGrade){
 function renderUnit(grade,unit,items){
  const done=items.filter(s=>s.done).length;
  const active=items.some(s=>s.available&&!s.done),complete=done===items.length;
- const flavor=['Kelime Macerası','Keşif Bahçesi','Bilgi Adası','Neşeli Yolculuk','Sürpriz Durağı'][unit%5];
+ const flavor=grade===9?["School Life","Classroom Life","Personal Life: Physical Appearance & Personality","Family Life","Life in the House & Neighbourhood","Life in the City & Country","Life in the World & Nature","Life in the Universe & Future"][unit-1]:['Kelime Macerası','Keşif Bahçesi','Bilgi Adası','Neşeli Yolculuk','Sürpriz Durağı'][unit%5];
  return '<article class="ml-topic-card rt-school-topic'+(complete?' is-complete':active?' is-current':'')+'">'+
- '<div class="ml-topic-head"><span class="rt-school-unit-icon">'+art(grade*10+unit)+'</span><div class="ml-topic-copy"><h3>'+unit+'. Ünite · '+flavor+'</h3><p>Kelimeleri öğren, bilgilerini pekiştir ve yeni duraklar aç.</p></div>'+
+ '<div class="ml-topic-head"><span class="rt-school-unit-icon">'+art(grade*10+unit)+'</span><div class="ml-topic-copy"><h3>'+unit+(grade===9?'. Tema · ':'. Ünite · ')+esc(flavor)+'</h3><p>Kelimeleri öğren, bilgilerini pekiştir ve yeni duraklar aç.</p></div>'+
  '<span class="ml-topic-status'+(complete?' is-done':'')+'"><b>'+(complete?'✓':done+'/'+items.length)+'</b><small>durak</small></span></div>'+
  progressHtml(done,items.length,unit+'. Ünite ilerlemesi')+
  '<div class="ml-topic-steps">'+items.map((s,i)=>'<button type="button" class="ml-topic-step'+(s.done?' is-done':'')+(!s.available?' locked':'')+'" data-school-b="'+esc(s.b)+'" data-school-d="'+esc(s.d)+'" '+(!s.available?'disabled':'')+'><span>'+(s.done?'✓':s.available?'▶':'🔒')+' '+esc(s.part?s.part+'. Durak':String(i+1)+'. Durak')+'</span><small>'+(s.done?'Tamamlandı':s.available?'Oyna':'Kilitli')+'</small></button>').join('')+'</div></article>';
