@@ -101,7 +101,7 @@
       tr: clean(w.turkce || w.turkish || w.tr),
       cl: Number(w.sinif || w.class_no),
       unit: Number(w.unite || w.unit_no)
-    })).filter(w => w.en && w.tr && w.cl >= 1 && w.cl <= 8 && Number.isInteger(w.unit) && w.unit >= 1);
+    })).filter(w => w.en && w.tr && w.cl >= 1 && w.cl <= 9 && Number.isInteger(w.unit) && w.unit >= 1);
   }
 
   function uniqueWordsFor(classNo, units) {
