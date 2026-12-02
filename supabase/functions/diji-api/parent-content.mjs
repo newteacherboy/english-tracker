@@ -5,7 +5,7 @@ export function normalizeStop(row){
  let n=Number(row.level_no);
  if(n>=1000&&n<2000)n=200000+Math.floor((n-1000)/100)*10000+((n-1000)%100)*100+51;
  const grade=Math.floor((n-200000)/10000),unit=Math.floor((n%10000)/100);
- return {...row,level_no:n,class_no:grade>=1&&grade<=8?grade:row.class_no,unit_no:grade>=1&&grade<=8&&unit>=1&&unit<=20?unit:row.unit_no};
+ return {...row,level_no:n,class_no:grade>=1&&grade<=9?grade:row.class_no,unit_no:grade>=1&&grade<=9&&unit>=1&&unit<=20?unit:row.unit_no};
 }
 export function voiceURL(text){
  const value=String(text||'').normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
@@ -20,8 +20,8 @@ export function schoolWords(bank,stops,grade){
  const banks=units.map(unit=>[...new Map(bank.filter(w=>Number(w.unit_no)===unit&&w.english?.trim()&&w.turkish?.trim()).map(w=>[w.english.trim().toLocaleLowerCase('en'),w])).values()].sort((a,b)=>a.english.localeCompare(b.english,'en')));
  const route=[],gradeWords=banks.flat();
  for(let ui=0;ui<units.length;ui++){
-  const words=banks[ui],groups=Math.ceil(words.length/4),unit=units[ui];
-  for(let part=0;part<groups;part++)route.push({unit,part:part+1,groups,no:200000+grade*10000+unit*100+51+part,legacy:200000+grade*10000+unit*100+Math.floor(part/3)+1,words:globalThis.DMSchoolCurriculum.stopWords(words,part,gradeWords)});
+  const words=banks[ui],groups=Math.ceil(words.length/(grade===9?5:4)),unit=units[ui];
+  for(let part=0;part<groups;part++)route.push({unit,part:part+1,groups,no:200000+grade*10000+unit*100+51+part,legacy:grade===9?null:200000+grade*10000+unit*100+Math.floor(part/3)+1,words:globalThis.DMSchoolCurriculum.stopWords(words,part,gradeWords,grade===9?5:4)});
  }
  if([1,3,7,8].includes(grade)){
   const base=[...route];
