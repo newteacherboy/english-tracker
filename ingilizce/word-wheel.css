@@ -55,3 +55,8 @@ body.ww-active{overflow:hidden!important}
 #wordWheel.ww-class-art .ww-art-slot img {display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
 #wordWheel.ww-class-art .ww-art-caption {padding:2px 1px}
 #wordWheel.ww-class-art .ww-art-slot[hidden]+.ww-art-caption {grid-row:1/-1}
+
+/* Desktop and classroom displays keep the rotating SVG on its own layer. */
+html.dm-browser-game-perf #wordWheel .ww-wheel{filter:none;will-change:transform}
+html.dm-browser-game-perf #wordWheel .ww-wheel-box{filter:none}
+html.dm-browser-game-perf #wordWheel .ww-answers button.ww-picked{border-color:#267653;background:#c8ead7;opacity:1}
