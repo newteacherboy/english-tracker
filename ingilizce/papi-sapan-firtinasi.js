@@ -314,6 +314,8 @@
   const pendingSolo = new Map();
   const DUEL_STEP = 1 / 60;
   const DUEL_SHOT_STEPS = 300;
+  const DUEL_VIEW_ZOOM = 1.3;
+  let targetTextScale = 1;
 
   function duelRandom() {
     if (!duelTurn) return Math.random();
@@ -379,6 +381,7 @@
     const fullWorldScale = Math.min(viewW / WORLD_W, viewH / WORLD_H);
     scale = fullWorldScale;
     baseCamX = -(viewW / scale - WORLD_W) / 2;
+    targetTextScale = 1;
 
     if (state.towerTop < GROUND_Y) {
       const sidePadding = Math.min(24, viewW * 0.022);
@@ -387,18 +390,42 @@
       const banner = root.querySelector('.sf-word-banner');
       const hudBottom = banner.offsetTop + banner.offsetHeight;
       const widthScale = (viewW - sidePadding * 2) / (right - left);
-      const heightScale = (ground - hudBottom - 12) / (GROUND_Y - state.towerTop);
+      const towerHeight = GROUND_Y - state.towerTop;
+      const heightScale = (ground - hudBottom - 12) / towerHeight;
       // Zoom into the standing tower while keeping full sling travel and the HUD clear.
-      scale = Math.max(fullWorldScale, Math.min(fullWorldScale * 1.3, widthScale, heightScale));
-      if (scale > fullWorldScale) {
-        const centered = (WORLD_W - viewW / scale) / 2;
-        baseCamX = Math.max(right - (viewW - sidePadding) / scale, Math.min(left - sidePadding / scale, centered));
+      const maxFitScale = Math.min(widthScale, heightScale);
+      const standardScale = Math.max(fullWorldScale, Math.min(fullWorldScale * 1.3, maxFitScale));
+      scale = standardScale;
+      if (duelTurn) {
+        const zoomedScale = standardScale * DUEL_VIEW_ZOOM;
+        const hud = banner.parentElement;
+        const row = hud.querySelector('.sf-hud-row');
+        const rowBottom = row.offsetTop + row.offsetHeight;
+        const duelPadding = 8;
+        const duelWidthScale = (viewW - duelPadding * 2) / (right - left);
+        scale = Math.min(zoomedScale, duelWidthScale, (ground - rowBottom - 12) / towerHeight);
+        baseCamX = fitCameraX(left, right, duelPadding);
+        // The banner can share the tower's height when it sits to the left of the platform.
+        const bannerRight = hud.offsetLeft + banner.offsetLeft + banner.offsetWidth;
+        if ((TOWER_PLATFORM_X - baseCamX) * scale < bannerRight + duelPadding) {
+          scale = Math.min(scale, Math.max(fullWorldScale, heightScale));
+          baseCamX = fitCameraX(left, right, duelPadding);
+        }
+        // Preserve the word-size increase when the playfield reaches the viewport limits.
+        targetTextScale = zoomedScale / scale;
+      } else if (scale > fullWorldScale) {
+        baseCamX = fitCameraX(left, right, sidePadding);
       }
     }
 
     camX = baseCamX;
     targetCamX = baseCamX;
     camOffsetY = ground - GROUND_Y * scale;
+  }
+
+  function fitCameraX(left, right, padding) {
+    const centered = (WORLD_W - viewW / scale) / 2;
+    return Math.max(right - (viewW - padding) / scale, Math.min(left - padding / scale, centered));
   }
 
   function screenToWorld(sx, sy) {
@@ -1545,7 +1572,7 @@
     ctx.fillStyle = hasArt ? '#fff' : '#e3f5fd';
     ctx.fillRect(x + inset, y + inset, innerW, h - inset * 2);
 
-    const fontSize = state.stage === 0 && !duelTurn ? 15 : 12;
+    const fontSize = (state.stage === 0 && !duelTurn ? 15 : 12) * targetTextScale;
     ctx.font = `900 ${fontSize}px Nunito, sans-serif`;
     let lines = [label];
     const textW = innerW - 5;
