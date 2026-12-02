@@ -451,39 +451,71 @@ html.dm-sr-active body #tpTeacherDock#tpTeacherDock{
 .dm-sr-final-team.green{border-color:#22c55e;background:#dcfce7}
 .dm-sr-final-team.orange{border-color:#fb923c;background:#ffedd5}
 
+/* Başlatma ekranında 1-4 kişi butonları düzenli tek satır (mobilde 2x2) */
+html body .dm-sr-setup .dm-picker-grid[data-kind="mode"]{
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ gap:6px!important;
+}
+html body .dm-sr-setup .dm-picker-grid[data-kind="mode"]>button{
+ white-space:nowrap;
+ font-size:clamp(12px,1.25vw,15px)!important;
+ padding:8px 6px!important;
+}
+@media(max-width:560px){
+ html body .dm-sr-setup .dm-picker-grid[data-kind="mode"]{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
+
 /* 3 ve 4 Kişilik Pist + Yan Yana Sütun Düzeni (Akıllı Tahta) */
-.dm-sr-overlay .dm-sr-players-3,
+.dm-sr-overlay .dm-sr-players-3{
+ width:min(100%,1860px);
+ grid-template-rows:46px minmax(160px,29%) minmax(0,1fr) 18px;
+}
 .dm-sr-overlay .dm-sr-players-4{
  width:min(100%,1860px);
- grid-template-rows:48px minmax(150px,28%) minmax(0,1fr) 18px;
+ grid-template-rows:46px minmax(180px,32%) minmax(0,1fr) 18px;
 }
 .dm-sr-overlay .dm-sr-players-3 .dm-sr-track-lanes{
- inset:28% 3% 6%;
+ inset:20% 2.5% 5%;
+ gap:2px;
  grid-template-rows:repeat(3,minmax(0,1fr));
 }
 .dm-sr-overlay .dm-sr-players-4 .dm-sr-track-lanes{
- inset:18% 3% 5%;
+ inset:12% 2.5% 4%;
+ gap:2px;
  grid-template-rows:repeat(4,minmax(0,1fr));
 }
-.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-line,
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-line{
+ inset:0 15% 0 2%;
+ --sr-car-width:clamp(52px,8.5vw,98px);
+}
 .dm-sr-overlay .dm-sr-players-4 .dm-sr-track-line{
- inset:0 17% 0 2%;
- --sr-car-width:clamp(54px,9vw,105px);
+ inset:0 15% 0 2%;
+ --sr-car-width:clamp(46px,7.2vw,88px);
 }
-.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-line .dm-sr-car,
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-line .dm-sr-car{
+ height:98%;
+ bottom:1%;
+}
 .dm-sr-overlay .dm-sr-players-4 .dm-sr-track-line .dm-sr-car{
- height:120%;
+ height:92%;
+ bottom:2%;
 }
-.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-score,
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-score{
+ min-width:48px;padding:1px 8px;font-size:clamp(14px,1.7vw,21px);border-radius:11px;bottom:4%;
+}
 .dm-sr-overlay .dm-sr-players-4 .dm-sr-track-score{
- min-width:52px;padding:1px 9px;font-size:clamp(15px,1.8vw,22px);border-radius:12px;bottom:4%;
+ min-width:44px;padding:1px 7px;font-size:clamp(13px,1.45vw,19px);border-radius:10px;bottom:4%;
 }
 .dm-sr-overlay .dm-sr-players-3 .dm-sr-dual{
  grid-template-columns:repeat(3,minmax(0,1fr));
+ grid-template-rows:minmax(0,1fr);
  gap:8px;
 }
 .dm-sr-overlay .dm-sr-players-4 .dm-sr-dual{
  grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-rows:minmax(0,1fr);
  gap:7px;
 }
 .dm-sr-overlay .dm-sr-players-3 .dm-sr-side,
@@ -524,7 +556,7 @@ html.dm-sr-active body #tpTeacherDock#tpTeacherDock{
 .dm-sr-overlay .dm-sr-final-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .dm-sr-overlay .dm-sr-final-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
 
-@media(max-width:860px){
+@media(max-width:690px){
  .dm-sr-overlay .dm-sr-players-3 .dm-sr-dual,
  .dm-sr-overlay .dm-sr-players-4 .dm-sr-dual{
   grid-template-columns:repeat(2,minmax(0,1fr));

@@ -180,7 +180,7 @@
   const choices=options.map(option=>{
    const value=option.value,n=Number(value);
    const title=kind==='unit'?titleFor(grade,n):'';
-   const text=kind==='grade'?String(n):kind==='mode'?(n===1?'Tek Kişilik':'İki Kişilik'):option.textContent.trim();
+   const text=kind==='grade'?String(n):kind==='mode'?(n===1?'Tek Kişilik':n===2?'İki Kişilik':n===3?'3 Kişilik':n===4?'4 Kişilik':option.textContent.trim()):option.textContent.trim();
    return {value,text,title,disabled:select.disabled||option.disabled};
   });
   const signature=JSON.stringify(choices);
