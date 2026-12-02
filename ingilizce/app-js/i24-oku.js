@@ -32,7 +32,7 @@
     ['tren', '🚂', 'Kelime Treni'], ['cumle', '🧱', 'Cümle Ustası'], ['dikte', '🎧', 'Kulak Dedektifi'], ['cumleTamamla','📝','Cümleyi Tamamla'], ['kelimeKur','🔤','Kelimeyi Kur'], ['eslestir','🔗','Eşleştirme'], ['duydugunuBul','👂','Duyduğunu Bul'], ['sesliFinal', '🃏', 'Kelime Kartları'], ['dinleAnlam','🎧','Dinle ve Anlamı Yakala'], ['hata','🦜',"Papi'nin Hatası"], ['hatirla','🧠','Aklında Kaldı mı?'], ['miniDiyalog','💬','Papi ile Diyalog']
   ];
   /* 4 kapı × 2 sınıf; her ünite bir durak. Durak numarası = 1000 + sınıf×100 + ünite (ör. 1203 = 2. sınıf 3. ünite) */
-  const KAPI_SINIF = [[1, 2], [3, 4], [5, 6], [7, 8]];
+  const KAPI_SINIF = [[1, 2], [3, 4], [5, 6], [7, 8, 9]];
   const PARKUR_KELIME_ADEDI=4;
   let DURAK = [[], [], [], []], durakImza = -1;
   const havuzTum = () => (window.masterKelimeHavuzu || []).filter(k => EN(k) && TR(k));
@@ -47,6 +47,7 @@
     DURAK = KAPI_SINIF.map(siniflar => {
       let l = [];
       siniflar.forEach(sn => {
+        const size=sn===9?5:PARKUR_KELIME_ADEDI;
         const u = [...new Set(tum.filter(k => Number(k.sinif) === sn).map(k => Number(k.unite) || 0))].filter(x => x > 0).sort((a, c) => a - c);
         const banks = u.map(un => [...new Map(tum
           .filter(k => Number(k.sinif) === sn && Number(k.unite) === un)
@@ -57,19 +58,19 @@
           for (const word of [...target, ...fallback]) {
             const key = EN(word).toLocaleLowerCase('en');
             if (!selected.has(key)) selected.set(key, word);
-            if (selected.size === PARKUR_KELIME_ADEDI) break;
+            if (selected.size === size) break;
           }
           return [...selected.values()];
         };
         const gradeWords = banks.flat();
         u.forEach((un, index) => {
-          const words = banks[index], groups = Math.ceil(words.length / PARKUR_KELIME_ADEDI);
+          const words = banks[index], groups = Math.ceil(words.length / size);
           for (let part = 0; part < groups; part++) {
-            const start = part * PARKUR_KELIME_ADEDI;
-            const target = words.slice(start, start + PARKUR_KELIME_ADEDI);
-            const kelimeler = target.length === PARKUR_KELIME_ADEDI ? target :
+            const start = part * size;
+            const target = words.slice(start, start + size);
+            const kelimeler = target.length === size ? target :
               completeWords(target, [...words.slice(0, start).reverse(), ...gradeWords]);
-            l.push({sinif:sn,unite:un,parca:part+1,parcaToplam:groups,kelimeler,legacyNo:200000+sn*10000+un*100+Math.floor(part/3)+1,no:200000+sn*10000+un*100+51+part});
+            l.push({sinif:sn,unite:un,parca:part+1,parcaToplam:groups,kelimeler,legacyNo:sn===9?null:200000+sn*10000+un*100+Math.floor(part/3)+1,no:200000+sn*10000+un*100+51+part});
           }
         });
         if ([1,3,7,8].includes(sn)) {
