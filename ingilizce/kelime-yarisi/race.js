@@ -3,7 +3,12 @@
 const byId = id => document.getElementById(id);
 let canvas = byId('scene');
 const game = byId('game');
-const gl = canvas.getContext('webgl', {alpha: true, antialias: true, powerPreference: 'high-performance'});
+let gl = null;
+if (new URLSearchParams(location.search).get('renderer') !== 'canvas') {
+  try {
+    gl = canvas.getContext('webgl', {alpha: true, antialias: true, powerPreference: 'high-performance'});
+  } catch {}
+}
 const duration = 45;
 const laneWidth = 4.1;
 const laneAt = lane => (lane - 1) * laneWidth;
@@ -24,7 +29,15 @@ let lanes = [];
 let nextProgress = 0;
 const bot = {boostUntil:0,slowUntil:0,shield:false};
 let previousFrame = 0;
-const audio = new RaceAudio(hud.sound);
+function createAudio() {
+  try {
+    if (typeof RaceAudio === 'function') return new RaceAudio(hud.sound);
+  } catch {}
+  hud.sound.disabled = true;
+  hud.sound.textContent = 'Ses kullanılamıyor';
+  return {unlock(){},cue(){},crash(){},start(){},end(){}};
+}
+const audio = createAudio();
 const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const sparks = [];
 let impact = null;
@@ -540,8 +553,10 @@ function createCanvasRenderer() {
     const replacement = canvas.cloneNode();
     canvas.replaceWith(replacement);
     canvas = replacement;
+    gl = null;
   }
-  const ctx = canvas.getContext('2d',{alpha:true});
+  let ctx;
+  try { ctx = canvas.getContext('2d',{alpha:true}); } catch {}
   if (!ctx) return null;
   const projected = new Float32Array(geometry.length);
   const triangles = new Int32Array(geometry.length/18);
@@ -630,21 +645,26 @@ function run() {
   } catch (error) {
     console.error(error);
   }
-  const hardware = Boolean(renderer);
-  if (!renderer) renderer = createCanvasRenderer();
-  if (!renderer) {
+  let useHardware = Boolean(renderer);
+  function unavailable() {
     hud.loadingMessage.textContent = 'Pist açılamadı. Oyunu güncel bir tarayıcıda açmayı dene.';
     send('unavailable');
-    return;
   }
-  let useHardware = hardware;
-  let lastDraw = 0;
-  if (hardware) canvas.addEventListener('webglcontextlost',event => {
-    event.preventDefault();
-    renderer = createCanvasRenderer();
+  function useCanvas() {
     useHardware = false;
+    renderer = createCanvasRenderer();
+  }
+  if (!renderer) useCanvas();
+  if (!renderer) return unavailable();
+
+  let lastDraw = 0;
+  let announced = false;
+  if (useHardware) canvas.addEventListener('webglcontextlost',event => {
+    event.preventDefault();
+    useCanvas();
   });
   function frame(now) {
+    if (!renderer) return unavailable();
     const dt = previousFrame ? Math.max(0,(now-previousFrame)/1000) : 0;
     previousFrame = now;
     if (dash.phase === 'count') {
@@ -682,13 +702,24 @@ function run() {
     const delta = laneAt(dash.lane)-dash.x;
     if (dash.phase === 'count') dash.x += delta*(1-Math.exp(-dt*12));
     dash.steering = lerp(dash.steering,delta,1-Math.exp(-dt*9));
-    if (useHardware || now-lastDraw >= (dash.phase === 'race' ? 24 : 34)) {
-      drawScene(dash.phase === 'lobby' ? idleDistance : dash.distance,renderer,useHardware);
+    if (game.clientWidth && game.clientHeight && (!announced || useHardware || now-lastDraw >= (dash.phase === 'race' ? 24 : 34))) {
+      try {
+        drawScene(dash.phase === 'lobby' ? idleDistance : dash.distance,renderer,useHardware);
+      } catch (error) {
+        console.error(error);
+        if (!useHardware) return unavailable();
+        useCanvas();
+        requestAnimationFrame(frame);
+        return;
+      }
       lastDraw = now;
+      if (!announced) {
+        announced = true;
+        send('ready');
+      }
     }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-  send('ready');
 }
 run();

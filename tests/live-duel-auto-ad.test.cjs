@@ -59,3 +59,32 @@ test('live duel games and Team use the same guidance for an active learner with 
  context.window.dmTeacherPortalMode=true;
  assert.match(await context.explainStudentSession('student-session'),/kişisel öğrenci hesabına geç/);
 });
+
+test('race iframe draws before announcing readiness even when WebGL throws and audio is absent',()=>{
+ const messages=[],frames=[],contextRequests=[],elements=new Map();
+ const canvasContext=new Proxy({}, {get(_,key){return key==='fill'||key==='stroke'||key==='clearRect'||key==='beginPath'||key==='moveTo'||key==='lineTo'||key==='closePath'?()=>{}:undefined;}});
+ const node=id=>{
+  if(!elements.has(id))elements.set(id,{clientWidth:1200,clientHeight:750,style:{},dataset:{},addEventListener(){}});
+  return elements.get(id);
+ };
+ node('scene').getContext=type=>{
+  contextRequests.push(type);
+  if(type==='webgl')throw Error('WebGL device error');
+  return canvasContext;
+ };
+ const parent={postMessage(data){messages.push(data.type);}};
+ const context={
+  document:{getElementById:node,addEventListener(){}},
+  window:{addEventListener(){},devicePixelRatio:1},
+  location:{origin:'https://race.test',search:''},parent,URLSearchParams,
+  matchMedia:()=>({matches:false}),requestAnimationFrame:fn=>{frames.push(fn);},
+  console:{error(error){throw error;}}
+ };
+ vm.runInNewContext(fs.readFileSync('ingilizce/kelime-yarisi/race.js','utf8'),context);
+ assert.deepEqual(messages,[]);
+ assert.deepEqual(contextRequests,['webgl','2d']);
+ frames.shift()(16);
+ assert.deepEqual(messages,['dm-race:ready']);
+ assert.equal(node('sound').disabled,true);
+ assert.equal(node('scene').width,970);
+});

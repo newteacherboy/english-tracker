@@ -3,7 +3,7 @@
 'use strict';
 if (window.dmWordRace) return;
 const origin = location.origin;
-const gameURL = new URL('kelime-yarisi/index.html?v=20261129-team-race-art',document.currentScript.src).href;
+const gameURL = new URL('kelime-yarisi/index.html?v=20261129-team-race-art-20261202-pist',document.currentScript.src);
 const SEARCH_SECONDS = 15;
 const INVITE_SECONDS = 30;
 const duel = window.dmLiveDuel.raceBridge;
@@ -29,6 +29,7 @@ function close(session = current) {
   current = null;
   releaseInvite(session);
   clearInterval(session.clock);
+  clearTimeout(session.frameTimer);
   window.dmViewHistory?.leave?.(session.el);
   session.el.remove();
   if (!document.querySelector('.ld-layer')) document.documentElement.classList.remove('ld-open');
@@ -168,12 +169,25 @@ function paywall(session,mode,retry) {
   button(actions,'Kapat',() => close(session),'secondary');
 }
 
-function scheduleFrame(session,match) {
+function frameFailed(session,frame) {
+  if (!active(session) || session.frame !== frame) return;
+  clearTimeout(session.frameTimer);
+  const wasReady = session.ready;
+  frame.remove();
+  session.frame = null;
+  if (!wasReady && !session.canvasOnly) return scheduleFrame(session,session.match,true);
+  session.el.classList.remove('dm-race-playing');
+  const actions = panel(session,'Pist yüklenemedi','Pisti hafif çizim moduyla tekrar açabilirsin.');
+  button(actions,'Tekrar yükle',() => scheduleFrame(session,session.match,true));
+  button(actions,'Kapat',() => close(session),'secondary');
+}
+
+function scheduleFrame(session,match,canvasOnly = false) {
+  clearTimeout(session.frameTimer);
   clearInterval(session.clock);
   session.match = match;
   session.id = match.id;
   session.seeking = false;
-  const owner = session.owner;
   session.inviteHold = null;
   if (match.mode === 'live') {
     if (!session.acceptCue) window.dmAnswerAudio?.cue?.('raceAccept');
@@ -190,23 +204,17 @@ function scheduleFrame(session,match) {
   const frame = document.createElement('iframe');
   frame.title = '3D Kelime Yarışı';
   frame.allow = 'autoplay';
-  frame.src = gameURL;
-  session.frame = frame;
-  session.el.append(frame);
-  setTimeout(() => {
-    if (!active(session) || session.ready) return;
-    session.frame.remove();
-    session.frame = null;
-    session.el.classList.remove('dm-race-playing');
-    const actions = panel(session,'Pist yüklenemedi','Bağlantını kontrol edip tekrar deneyebilirsin.');
-    button(actions,'Tekrar yükle',() => scheduleFrame(session,match));
-    button(actions,'Kapat',() => close(session),'secondary');
-  },12000);
+  const url = new URL(gameURL);
+  if (canvasOnly) url.searchParams.set('renderer','canvas');
+  frame.src = url.href;
   session.ready = false;
-  frame.onload = () => {
-    if (!active(session) || owner !== token() || session.frame !== frame) return;
-    sendFrame(session,'start',{match});
-  };
+  session.canvasOnly = canvasOnly;
+  session.frame = frame;
+  frame.onerror = () => frameFailed(session,frame);
+  session.frameTimer = setTimeout(() => {
+    if (!session.ready) frameFailed(session,frame);
+  },12000);
+  session.el.append(frame);
 }
 
 async function showMatch(session,match) {
@@ -542,11 +550,12 @@ window.addEventListener('message',event => {
   const session = current;
   if (!session?.frame || event.source !== session.frame.contentWindow || event.origin !== origin || !active(session)) return;
   const d = event.data;
-  if (d?.type==='dm-race:ready') {
+  if (d?.type==='dm-race:ready' && !session.ready) {
     session.ready = true;
+    clearTimeout(session.frameTimer);
     sendFrame(session,'start',{match:session.match});
   } else if (d?.type==='dm-race:exit') stop(session);
-  else if (d?.type==='dm-race:unavailable') session.ready = true;
+  else if (d?.type==='dm-race:unavailable') frameFailed(session,session.frame);
   else if (d?.id !== session.id) return;
   else if (d.type==='dm-race:finish' && Array.isArray(d.lanes)) void finish(session,d.lanes);
   else if (d.type==='dm-race:progress' && session.match.mode==='live') {

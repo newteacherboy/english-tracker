@@ -33,8 +33,15 @@ class RaceAudio {
 
   unlock() {
     if (this.muted || !this.Engine) return;
-    this.context ||= new this.Engine();
-    this.context.resume().catch(() => {});
+    try {
+      this.context ||= new this.Engine();
+      this.context.resume()?.catch(() => {});
+    } catch {
+      this.Engine = null;
+      this.context = null;
+      this.control.disabled = true;
+      this.control.textContent = 'Ses kullanılamıyor';
+    }
   }
 
   synth(target, {at, from, to = from, life, volume, type = 'sine', attack = .006}) {
