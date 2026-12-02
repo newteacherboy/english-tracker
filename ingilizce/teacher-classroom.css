@@ -199,3 +199,21 @@ html.dm-teacher-portal body.tp-league-active .tp-shade { z-index:2147483644!impo
 .tcw-assessment-row { display:grid!important; grid-template-columns:minmax(0,1.2fr) minmax(0,1fr); gap:8px; }
 .tcw-assessment-row>span { min-width:0; }
 .tcw-assessment-row>span:last-child { text-align:right; }
+
+/* Center native classroom dialogs explicitly: app-wide margin resets remove UA centering. */
+body > dialog.tcw-dialog[open]:not(.tcw-inline) {
+  --tcw-modal-top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));
+  --tcw-modal-right:max(12px,calc(env(safe-area-inset-right,0px) + 8px));
+  --tcw-modal-bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px));
+  --tcw-modal-left:max(12px,calc(env(safe-area-inset-left,0px) + 8px));
+  position:fixed!important; inset:var(--tcw-modal-top) var(--tcw-modal-right) var(--tcw-modal-bottom) var(--tcw-modal-left)!important;
+  margin:auto!important; width:min(calc(100% - var(--tcw-modal-left) - var(--tcw-modal-right)),650px);
+  height:fit-content; max-width:none; max-height:min(820px,calc(100vh - var(--tcw-modal-top) - var(--tcw-modal-bottom)));
+  max-height:min(820px,calc(100dvh - var(--tcw-modal-top) - var(--tcw-modal-bottom)));
+  overflow-x:hidden; overflow-y:auto; overscroll-behavior:contain;
+}
+body > dialog.tcw-dialog.tcw-board[open]:not(.tcw-inline) { width:min(calc(100% - var(--tcw-modal-left) - var(--tcw-modal-right)),1050px); }
+/* Preserve the intentionally full-screen student details on small displays. */
+@media(max-width:730px) {
+  body > dialog.tcw-dialog.tcw-student-dialog[open]:not(.tcw-inline) { inset:0!important; margin:0!important; width:100%; height:100vh; height:100dvh; max-height:none; border:0; border-radius:0; }
+}
