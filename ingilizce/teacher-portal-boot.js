@@ -1,6 +1,6 @@
 /* Same API roles as password login; server still enforces teacher/student scope. */
 (function(g){
- const teacherPrefix=/^(teacherPortal|teacherNotification|teacherLearning|teacherPlacement|ogretmen|ogrenciSifre|bekleyenKayit|kayitOnayla|kayitReddet|rubrik|rapor|odevVer|odevSil|odevListesiOgretmen|duyuruEkle|duyuruSil|duyuruAktif|duyuruListesiGetir|sinifIci|ozellikIzni|communication|adminStudent)/;
+ const teacherPrefix=/^(teacherPortal|teacherNotification|teacherLearning|teacherPlacement|smartboard|ogretmen|ogrenciSifre|bekleyenKayit|kayitOnayla|kayitReddet|rubrik|rapor|odevVer|odevSil|odevListesiOgretmen|duyuruEkle|duyuruSil|duyuruAktif|duyuruListesiGetir|sinifIci|ozellikIzni|communication|adminStudent)/;
  g.DMTeacherRequestPolicy={isTeacher(op,args={},context={}){return teacherPrefix.test(op)||['yoneticiOgrenciler','yoneticiOgrenciKaydet','yoneticiOgrenciSil','yoneticiIletisimListesi','announcementInbox','announcementRead','ekVeriTumu','ekVeriOzet','haftalikVeliRaporu','etkinlikTanimlariGetir','tumVideolariGetir','ozellikListesiGetir','etkinlikAta','disLinkEtkinlikAta','videoOgrenciEkle','planTikGuncelle'].includes(op)||!op&&!!context.tools||op==='ekVeriGetir'&&!!context.tools&&args.ogrenci&&args.ogrenci!==context.participant;}};
 })(typeof window!=='undefined'?window:globalThis);
 /* Device account registry uses the real storage before classroom isolation. No code is saved. */
@@ -75,7 +75,19 @@
     sync();
    };
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
-  document.addEventListener('dm:login',sync);
+  document.addEventListener('dm:login',()=>{
+   sync();
+   try{
+    const raw=storage.getItem('dm_pending_smartboard_v1')||ss.getItem('dm_pending_smartboard_v1');
+    const pending=raw?JSON.parse(raw):null;
+    if(pending&&(pending.pairToken||pending.manualCode)&&Date.now()-Number(pending.savedAt||0)<=600000){
+     const target=new URL('./tahta/',location.href);
+     if(pending.pairToken)target.searchParams.set('p',pending.pairToken);
+     else if(pending.manualCode)target.searchParams.set('kod',pending.manualCode);
+     location.assign(target.href);
+    }
+   }catch{}
+  });
   // Shared account status is owned by teacher-portal.js; do not cache old approvals.
   document.addEventListener('dm:logout',sync);
 
@@ -94,11 +106,19 @@
   const next=returningTeacher?(window.dmTeacherDevice.storage.getItem('ing_token')?'./?hesap=1':'./?baslangic=1'):'./?ogretmenGiris=1';
   location.replace(next);return;
  }
- window.dmTeacherDevice.remember(state);
+ const isSmartboard=!!state.smartboard;
+ if(isSmartboard){
+  state.route='games';
+  sessionStorage.setItem('dm_tp_session',JSON.stringify(state));
+  window.dmSmartboardMode=true;
+  document.documentElement.classList.add('dm-smartboard-mode');
+ }else{
+  window.dmTeacherDevice.remember(state);
+ }
  // Classroom game checks use a virtual allowance; the real wallet is never changed.
  Object.defineProperty(window,'genelEnerjiKalan',{configurable:true,get:()=>25,set:()=>{}});
  window.dmTeacherPortalMode=true;window.dmTeacherPortalSession=state;
- window.dmTeacherGrade7Games=state.route==='games';
+ window.dmTeacherGrade7Games=isSmartboard||state.route==='games';
  // [Teacher-only standard grade 7 curriculum, 2026-2027.] Never persist this overlay in the personal word cache.
  // BEGIN TEACHER GRADE 7 BANK
  const grade7Titles=["Appearance and Personality","Sports","Biographies","Wild Animals","Television","Celebrations","Dreams","Public Buildings","Environment","Planets"];
@@ -224,23 +244,44 @@
    alert(error.message||'Kişisel hesabına geçilemedi. Tekrar dene.');
   }
  };
- window.dmTeacherPortalExit=()=>{
-  const current=JSON.parse(ss.getItem('dm_tp_session')||'null');if(current)window.dmTeacherDevice.forget(current.teacherToken);window.dmTeacherDevice.personal();
+ window.dmTeacherPortalExit=async()=>{
+  const current=JSON.parse(ss.getItem('dm_tp_session')||'null');
+  const wasBoard=!!(current?.smartboard||isSmartboard);
+  if(wasBoard&&current?.teacherToken){
+   try{
+    await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',{
+     method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
+     body:JSON.stringify({islem:'smartboardRevoke',pairingId:current.pairingId||'',t:current.teacherToken})
+    });
+   }catch{}
+  }
+  if(current&&!wasBoard)window.dmTeacherDevice.forget(current.teacherToken);
+  if(!wasBoard)window.dmTeacherDevice.personal();
   for(const k of Object.keys(ss))if(k.startsWith('dm_tp_data:'))ss.removeItem(k);
   const old=ss.getItem('dm_tp_previous_teacher');if(old)ss.setItem('ing_ogr_token',old);else ss.removeItem('ing_ogr_token');
   for(const k of ['dm_tp_previous_teacher_saved','dm_tp_previous_teacher','dm_tp_session','dm_tp_pending'])ss.removeItem(k);
+  if(wasBoard){location.replace('../tahta/?durum=cikis');return;}
   // Return to the fresh welcome/sign-up entry, not the previous in-app screen.
   location.replace('./?baslangic=1');
  };
- window.addEventListener('pagehide',()=>{try{const current=JSON.parse(ss.getItem('dm_tp_session')||'null');if(current)window.dmTeacherDevice.remember(current,false);}catch{}});
+ window.addEventListener('pagehide',()=>{try{const current=JSON.parse(ss.getItem('dm_tp_session')||'null');if(current&&!current.smartboard)window.dmTeacherDevice.remember(current,false);}catch{}});
+ const leaveExpiredBoard=()=>{
+  for(const k of Object.keys(ss))if(k.startsWith('dm_tp_data:'))ss.removeItem(k);
+  for(const k of ['dm_tp_previous_teacher_saved','dm_tp_previous_teacher','dm_tp_session','dm_tp_pending','ing_ogr_token'])ss.removeItem(k);
+  location.replace('../tahta/?durum=oturum-bitti');
+ };
  const verify=async()=>{const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);try{
-  const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem:'oturumBilgisi',t:state.teacherToken})});
+  const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem:isSmartboard?'smartboardSessionStatus':'oturumBilgisi',t:state.teacherToken})});
   if([401,403].includes(response.status)){
+   if(isSmartboard){leaveExpiredBoard();return;}
    const retry=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem:'teacherPortalBranchResume',t:state.teacherToken})});
    if(retry.ok&&window.dmTeacherDevice.resumePersonal(await retry.json(),state.teacherToken))return;
    if(![401,403].includes(retry.status))return;
    window.dmTeacherDevice.forget(state.teacherToken);window.dmTeacherDevice.leave();location.replace(window.dmTeacherDevice.autoResumed?(window.dmTeacherDevice.storage.getItem('ing_token')?'./?hesap=1':'./?baslangic=1'):'./?ogretmenGiris=1');}
  }catch{}finally{clearTimeout(timer);}};void verify();
+ if(isSmartboard){
+  setInterval(()=>{if(!document.hidden)void verify();},20000);
+ }
  window.dmTeacherRequestRole=(url,opt)=>{
   let args={};try{args=Object.fromEntries(new URL(url,location.href).searchParams);if(typeof opt?.body==='string')args={...args,...JSON.parse(opt.body)};}catch{}
   const current=JSON.parse(ss.getItem('dm_tp_session')||'null')||state;

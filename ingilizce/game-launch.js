@@ -249,6 +249,8 @@
   const key=skinKey(cfg);
   const root=cfg.root?document.getElementById(cfg.root):cfg.find();
   if(!root){if(swapped?.prefix===key)restorePool();delete skinState[key];return;}
+  // Ortak Tasarım 2 (Diji-Medu Sıcak Sınıf Panosu) kullanan sınıf oyunlarına gl-skin uygulanmaz.
+  if(root.querySelector('.dm-cs-card'))return;
   const host=root.querySelector(cfg.host);
   if(!host||(cfg.need&&!host.querySelector(cfg.need))){
    /* Oyun başladı: aynı kap (ör. .pc-body, .ww-body) oyun ekranına dönüşüyor. Kurulum kaplaması
