@@ -12,14 +12,14 @@
  const letterPuzzle=(word,number)=>{const positions=[...word].map((ch,i)=>/[a-z]/i.test(ch)?i:-1).filter(i=>i>=0);const count=Math.min(positions.length,positions.length>=13?4:positions.length>=5?3:Math.max(1,positions.length-1));const seed=seedFor(word,number);const missing=shuffled(positions,seed).slice(0,count).sort((a,b)=>a-b);const answer=missing.map(i=>word[i]);const extras=[...'aeiostrn'].filter(ch=>!answer.some(a=>a.toLowerCase()===ch)).slice(0,2);let tokens=shuffled([...answer,...extras],seed^0x9e3779b9);if(tokens.slice(0,answer.length).every((ch,i)=>ch===answer[i]))tokens=[...tokens.slice(answer.length),...tokens.slice(0,answer.length)];return {missing,tokens};};
  const unique=(a,field)=>a.filter((x,i)=>a.findIndex(y=>norm(y[field])===norm(x[field]))===i);
  // Preserve the original four-word boundaries and pad a short tail with review words.
- function stopWords(words,part,gradeWords=[]){
-  const start=part*4,target=words.slice(start,start+4);
-  if(!target.length||target.length===4)return target;
+ function stopWords(words,part,gradeWords=[],size=4){
+  const start=part*size,target=words.slice(start,start+size);
+  if(!target.length||target.length===size)return target;
   const selected=new Map();
   for(const word of [...target,...words.slice(0,start).reverse(),...gradeWords]){
    const key=String(word.en??word.english).trim().toLocaleLowerCase('en');
    if(!selected.has(key))selected.set(key,word);
-   if(selected.size===4)break;
+   if(selected.size===size)break;
   }
   return [...selected.values()];
  }
@@ -28,6 +28,20 @@
   const bank=unique([...cards,...pool.filter(w=>w.en&&w.tr)],'en'),at=i=>cards[i%cards.length];
   const options=(word,field)=>{const other=unique([word,...bank.filter(w=>norm(w[field])!==norm(word[field]))],field).slice(0,3).map(w=>w[field]);return other.map((_,i)=>other[(i+number)%other.length]);};
   const choice=(label,word,field,prompt,extra={})=>({kind:'choice',label,prompt,answer:word[field],options:options(word,field),explanation:word.en+' — '+word.tr,...extra});
+  // Grade 9 uses the existing text, listening, spelling and ordering panels.
+  // Two graded targets for each of the five teaching cards, plus the existing microphone finale.
+  if(Math.floor((Number(number)-200000)/10000)===9){
+   if(cards.length!==5)throw Error('Lise durağında beş farklı ifade gerekli.');
+   const rot=shuffled(cards,seedFor('grade9',number)), first=rot.map((w,i)=>i%2===0?choice('Anlamı keşfet',w,'tr',w.en,{audio:w.en,language:'en'}):choice('İngilizcesini bul',w,'en',w.tr,{promptAudio:w.tr}));
+   const second=rot.map((w,i)=>{
+    if(i===0)return choice('Dinle ve bul',w,'en','Dinle, duyduğun ifadeyi seç.',{audio:w.en});
+    if(i===1){const multi=w.en.includes(' ');return {kind:'order',label:multi?'Cümleyi kur':'Kelimeyi kur',prompt:w.tr,promptAudio:w.tr,tokens:multi?w.en.trim().split(/\s+/):[...w.en],join:multi?' ':'',answer:w.en,explanation:w.en+' — '+w.tr};}
+    if(i===2){const {missing,tokens}=letterPuzzle(w.en,number);return {kind:'letters',label:'Harfleri tamamla',prompt:'Eksik harfleri tamamla.',support:w.tr,en:w.en,tr:w.tr,missing,tokens,answer:w.en,explanation:w.en+' — '+w.tr};}
+    if(i===3)return choice('Bu dersten hatırla',w,'tr',w.en,{audio:w.en,language:'en'});
+    const other=bank.find(x=>norm(x.tr)!==norm(w.tr));return {kind:'review',label:'Son tekrar',prompt:'Bu bölümde öğrendiklerin',cards:[{en:w.en,tr:w.tr,options:other?[w.tr,other.tr]:[w.tr]}],explanation:w.en+' — '+w.tr};
+   });
+   return [{kind:'teach',label:'Dinle ve Öğren',cards},{kind:'teach',label:'Dinle ve Öğren',cards},...first,...second].map(t=>({...t,schoolVersion:9,textOnly:true}));
+  }
   let previous;
   const next=(preferred)=> {
    const word=[...preferred,...cards].find(w=>w!==previous)||cards[0];
