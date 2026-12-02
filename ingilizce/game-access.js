@@ -8,7 +8,7 @@
   const name=String(player).trim().toLowerCase();
   const row=globalDataCache.find(student=>String(student.ogrenci||'').trim().toLowerCase()===name);
   const cls=Number(row?.Sinif);
-  return Number.isInteger(cls)&&cls>=1&&cls<=8?{cls}:null;
+  return Number.isInteger(cls)&&cls>=1&&cls<=9?{cls}:null;
  }
  window.sinifGridKisitlamaUygula=function(gridId,setClass,updateUnits){
   const grid=document.getElementById(gridId);
