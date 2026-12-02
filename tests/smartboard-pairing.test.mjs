@@ -393,30 +393,26 @@ test('Expired QR pairing is rejected cleanly on inspect, approve, and poll', asy
   assert.equal(poll.body.status, 'expired');
 });
 
-test('Server-side smartboard restrictions allow classroom games and block private/admin operations', () => {
-  // Allowed classroom ops
+test('Server-side smartboard policy allows full teacher panel & games while blocking credential/personal account mutations', () => {
+  // Allowed classroom & teacher panel ops
   for (const op of [
     'oturumBilgisi', 'cikis', 'smartboardRevoke', 'smartboardSessionStatus',
     'kelimeHavuzuGetir', 'tumKelimeleriGetir', 'dersKonulariGetir', 'purchaseStatus',
     'kelimeCarkiBaslat', 'konuOyunBaslat', 'papiCardsStart', 'verifiedGameStart',
+    'teacherPortalStudents', 'teacherPortalStudentReport', 'teacherPortalClassAnalytics',
+    'teacherPortalAnnouncement', 'teacherPortalAssignment',
   ]) {
     assert.equal(smartboardOperationAllowed(op, {}), true, `Expected ${op} to be allowed`);
   }
-  assert.equal(smartboardOperationAllowed('teacherPortalParticipant', { self: true }), true);
-  assert.equal(smartboardOperationAllowed('teacherPortalParticipant', { guestName: 'Mavi Takım' }), true);
 
-  // Blocked private/student/account/admin ops
+  // Blocked credential/personal-account mutation ops
   for (const op of [
-    'teacherPortalStudentReport', 'teacherPortalClassAnalytics', 'teacherPortalStudentContact',
-    'teacherPortalStudents', 'teacherPortalSyncStudents', 'teacherPortalAnnouncement',
-    'teacherPortalAssignment', 'teacherPortalRubric', 'teacherPortalPerformance',
-    'teacherPortalChangeCode', 'teacherPortalPersonalSession', 'teacherPortalList',
-    'teacherPortalDecide', 'teacherPortalIssueCode', 'ogrenciSifreSifirla',
-    'yoneticiOgrenciler', 'haftalikVeliRaporu', 'memberStatus', 'accountDeleteRequest',
+    'teacherPortalChangeCode', 'teacherPortalPersonalSession',
+    'accountDeleteRequest', 'accountDeleteConfirm', 'accountFreeze',
+    'memberEmailChange', 'sifreDegistir', 'ogretmenSifreBelirle',
   ]) {
     assert.equal(smartboardOperationAllowed(op, {}), false, `Expected ${op} to be blocked on smartboard`);
   }
-  assert.equal(smartboardOperationAllowed('teacherPortalParticipant', { studentId: '22222222-2222-4222-8222-222222222226' }), false);
   assert.equal(smartboardOperationAllowed('teacherPortalAppearance', { save: true }), false);
 });
 

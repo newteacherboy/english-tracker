@@ -14,54 +14,24 @@ export const smartboardOps = new Set([
   'smartboardSessionStatus',
 ]);
 
-// Operations allowed for a smartboard-scoped teacher session.
-// Student reports, contact details, messages, assignments, announcements,
-// account settings, and admin tools are explicitly excluded and rejected with 403.
-const SMARTBOARD_TEACHER_ALLOWED_OPS = new Set([
-  '',
-  'oturumBilgisi',
-  'cikis',
-  'smartboardRevoke',
-  'smartboardSessionStatus',
-  'teacherPortalParticipant',
-  'teacherPortalAppearance',
-  'purchaseStatus',
-  'publicCatalogVersion',
-  'kelimeleriGetir',
-  'kelimeHavuzuGetir',
-  'tumKelimeleriGetir',
-  'kelimelerGetir',
-  'kategorileriGetir',
-  'dogruYanlisSorulariGetir',
-  'etkinlikTanimlariGetir',
-  'konusmaEsAnlamlarGetir',
-  'dersKonulariGetir',
-  'dersKonuDetayGetir',
-  'iletisimDurumu',
-  'enerjiDurumuGetir',
-  'enerjiDegistir',
-  'ekonomi',
-  'ekVeriGetir',
-  'kelimeCarkiBaslat',
-  'kelimeCarkiCevir',
-  'kelimeCarkiCevap',
-  'kelimeCarkiBitir',
-  'kelimeCarkiDurum',
-  'kelimeCarkiSiralama',
+// Sensitive personal-account / credential-change operations remain blocked on
+// shared classroom smartboards, while full teacher classroom & panel tools
+// (Ana Sayfa, Oyunlar, Konu Anlat, Sınıfım, Öğretmen Paneli) remain accessible.
+const SMARTBOARD_BLOCKED_OPS = new Set([
+  'teacherPortalChangeCode',
+  'teacherPortalPersonalSession',
+  'accountDeleteRequest',
+  'accountDeleteConfirm',
+  'accountFreeze',
+  'memberEmailChange',
+  'sifreDegistir',
+  'ogretmenSifreBelirle',
 ]);
 
 export function smartboardOperationAllowed(op, body = {}) {
-  if (SMARTBOARD_TEACHER_ALLOWED_OPS.has(op)) {
-    if (op === 'teacherPortalAppearance' && body.save === true) return false;
-    if (op === 'teacherPortalParticipant' && body.studentId) return false;
-    if (op === 'ekVeriGetir' && !['yo', 'seviye', 'oyun'].includes(String(body.anahtar || ''))) return false;
-    if (op === 'ekonomi' && !['durum', 'oyunGiris', 'enerjiHarca', 'jokerKullan'].includes(String(body.is || ''))) return false;
-    return true;
-  }
-  return (
-    /^(verifiedGame(Start|Answer|Status)|mola(Durum|Baslat|Bitir|Siralama|BolumGec)|konuOyun(Baslat|Cevap|Bitir|Durum|Siralama)|papi(Kart|Cards)|wheel|papiWheel|ralli)/.test(op) ||
-    /^(kelime|jeopardy|bosluk|hafiza|yagmur|asmaca|kelimebul|eslestirme|tren|dikte|cumle|harfBahcesi|canavar|kule|fener|konusma).*(LiderlikKaydet|LiderlikGetir|LiderlikTumunuGetir|Liderlik)$/.test(op)
-  );
+  if (SMARTBOARD_BLOCKED_OPS.has(op)) return false;
+  if (op === 'teacherPortalAppearance' && body.save === true) return false;
+  return true;
 }
 
 export function normalizeManualCode(raw) {
