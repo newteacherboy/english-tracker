@@ -397,3 +397,138 @@ body.dm-sr-active{overflow:hidden!important}
  grid-template-rows:auto 7px minmax(calc(clamp(54px,11dvh,105px) + 8px),1fr) minmax(40px,.7fr) auto auto;
  overflow-y:auto;
 }
+
+
+/* === 3-4 Oyuncu (Sınıf Akıllı Tahta) + Performans & Sağ Tık/Seçim Koruması === */
+html.dm-sr-active,
+body.dm-sr-active{overflow:hidden!important}
+html.dm-sr-active #bottomNavMobile#bottomNavMobile,
+html.dm-sr-active body #bottomNavMobile#bottomNavMobile,
+html.dm-sr-active #tpTeacherDock#tpTeacherDock,
+html.dm-sr-active body #tpTeacherDock#tpTeacherDock{
+ display:none!important;visibility:hidden!important;pointer-events:none!important;opacity:0!important;
+}
+.dm-sr-overlay{
+ z-index:2147483645!important;
+ user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+ touch-action:manipulation;
+}
+.dm-sr-overlay .dm-sr-choices button{touch-action:none}
+
+/* Akıllı tahta GPU optimizasyonu: layout reflow yerine GPU transform + containment */
+.dm-sr-overlay .dm-sr-play .dm-sr-track{contain:layout style paint}
+.dm-sr-overlay .dm-sr-play .dm-sr-side{contain:layout style paint}
+.dm-sr-overlay .dm-sr-track-line .dm-sr-car{
+ left:0!important;
+ filter:none!important;
+ will-change:transform;
+ transition:transform .55s cubic-bezier(.2,.83,.27,1)!important;
+}
+.dm-sr-overlay .dm-sr-finishing .dm-sr-car{
+ transition:transform 1.35s cubic-bezier(.14,.68,.22,1)!important;
+}
+.dm-sr-overlay .dm-sr-finishing .dm-sr-winner-car{
+ filter:none!important;
+ outline:none;
+}
+.dm-sr-overlay .dm-sr-time-track>div{
+ width:100%!important;
+ transform-origin:left center;
+ will-change:transform;
+ transition:transform .25s linear!important;
+}
+.dm-sr-class-art .dm-sr-art-slot img{mix-blend-mode:normal}
+
+/* 3. (Yeşil) ve 4. (Turuncu) Takım renkleri — mevcut Kırmızı/Mavi tasarım diliyle birebir */
+.dm-sr-overlay .dm-sr-green .dm-sr-track-score{background:linear-gradient(#22c55e,#15803d)}
+.dm-sr-overlay .dm-sr-orange .dm-sr-track-score{background:linear-gradient(#fb923c,#ea580c)}
+.dm-sr-overlay .dm-sr-green .dm-sr-car img{filter:hue-rotate(-80deg) saturate(1.15)}
+.dm-sr-overlay .dm-sr-orange .dm-sr-car img{filter:hue-rotate(32deg) saturate(1.2)}
+.dm-sr-overlay .dm-sr-play .dm-sr-side-green{--arena-accent:#16a34a}
+.dm-sr-overlay .dm-sr-play .dm-sr-side-orange{--arena-accent:#f97316}
+.dm-sr-overlay .dm-sr-side-green .dm-sr-panel-mascot{filter:hue-rotate(-80deg) saturate(1.1)}
+.dm-sr-overlay .dm-sr-side-orange .dm-sr-panel-mascot{filter:hue-rotate(32deg) saturate(1.15)}
+.dm-sr-final-team.green{border-color:#22c55e;background:#dcfce7}
+.dm-sr-final-team.orange{border-color:#fb923c;background:#ffedd5}
+
+/* 3 ve 4 Kişilik Pist + Yan Yana Sütun Düzeni (Akıllı Tahta) */
+.dm-sr-overlay .dm-sr-players-3,
+.dm-sr-overlay .dm-sr-players-4{
+ width:min(100%,1860px);
+ grid-template-rows:48px minmax(150px,28%) minmax(0,1fr) 18px;
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-lanes{
+ inset:28% 3% 6%;
+ grid-template-rows:repeat(3,minmax(0,1fr));
+}
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-track-lanes{
+ inset:18% 3% 5%;
+ grid-template-rows:repeat(4,minmax(0,1fr));
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-line,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-track-line{
+ inset:0 17% 0 2%;
+ --sr-car-width:clamp(54px,9vw,105px);
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-line .dm-sr-car,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-track-line .dm-sr-car{
+ height:120%;
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-track-score,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-track-score{
+ min-width:52px;padding:1px 9px;font-size:clamp(15px,1.8vw,22px);border-radius:12px;bottom:4%;
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-dual{
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:8px;
+}
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-dual{
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-side,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-side{
+ grid-template-columns:minmax(0,1fr);
+ grid-template-rows:auto 8px minmax(52px,auto) minmax(0,1fr) auto auto;
+ padding:8px;
+ gap:6px;
+ background:linear-gradient(var(--arena-accent) 0 54px,#fff7e6 54px);
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-panel-mascot,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-panel-mascot{display:none}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-side>header h3,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-side>header h3{font-size:clamp(13px,1.35vw,19px)}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-side-meta,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-side-meta{gap:5px;font-size:clamp(10px,1vw,13px)}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-side-meta strong,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-side-meta strong{min-width:46px;padding:2px 6px;font-size:clamp(11px,1.1vw,15px)}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-question,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-question{
+ grid-column:1;grid-row:3;padding:7px 6px;min-height:54px;
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-question small,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-question small{font-size:clamp(10px,1vw,13px)!important;margin-bottom:3px;padding:2px 9px}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-question p,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-question p{font-size:clamp(16px,1.75vw,25px)!important;line-height:1.15}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-choices,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-choices{
+ grid-column:1;grid-row:4;
+ grid-template-columns:1fr;
+ grid-template-rows:repeat(3,minmax(44px,1fr));
+ gap:6px;
+}
+.dm-sr-overlay .dm-sr-players-3 .dm-sr-choices button,
+.dm-sr-overlay .dm-sr-players-4 .dm-sr-choices button{
+ font-size:clamp(14px,1.4vw,20px);min-height:44px;padding:6px 8px;
+}
+.dm-sr-overlay .dm-sr-final-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dm-sr-overlay .dm-sr-final-grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}
+
+@media(max-width:860px){
+ .dm-sr-overlay .dm-sr-players-3 .dm-sr-dual,
+ .dm-sr-overlay .dm-sr-players-4 .dm-sr-dual{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-rows:repeat(2,minmax(0,1fr));
+ }
+ .dm-sr-overlay .dm-sr-final-grid-3{grid-template-columns:1fr}
+}
