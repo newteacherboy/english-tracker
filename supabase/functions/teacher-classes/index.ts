@@ -14,15 +14,16 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, key!, { auth: { persistSe
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-diji-token', 'Access-Control-Allow-Methods': 'POST,OPTIONS', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store' };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 
-async function teacher(req: Request): Promise<string | null> {
+async function teacher(req: Request): Promise<{ id: string } | { restricted: true } | null> {
   const token = req.headers.get('x-diji-token') || '';
   if (token.length < 16 || token.length > 1024) return null;
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
-  const { data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at').eq('token_hash', hash).maybeSingle();
+  const { data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at,session_scope').eq('token_hash', hash).maybeSingle();
   if (error) throw Error('session_unavailable');
   if (!s || s.role !== 'teacher' || !s.teacher_id || !(Date.parse(s.expires_at) > Date.now())) return null;
+  if (s.session_scope === 'smartboard') return { restricted: true };
   const { data: t } = await db.from('teachers').select('active,frozen_at').eq('id', s.teacher_id).maybeSingle();
-  return t?.active && !t.frozen_at ? s.teacher_id as string : null;
+  return t?.active && !t.frozen_at ? { id: s.teacher_id as string } : null;
 }
 
 async function list(id: string) {
@@ -38,8 +39,10 @@ Deno.serve(async req => {
     const raw = await req.text();
     if (raw.length > 4096) return reply({ ok: false, mesaj: 'İstek çok büyük.' }, 413);
     let body: any; try { body = JSON.parse(raw || '{}'); } catch { return reply({ ok: false, mesaj: 'Geçersiz istek.' }, 400); }
-    const id = await teacher(req);
-    if (!id) return reply({ ok: false, mesaj: 'Öğretmen olarak giriş yapmalısın.' }, 401);
+    const authTeacher = await teacher(req);
+    if (!authTeacher) return reply({ ok: false, mesaj: 'Öğretmen olarak giriş yapmalısın.' }, 401);
+    if ('restricted' in authTeacher) return reply({ ok: false, hata: 'smartboard_restricted', mesaj: 'Öğrenci listesi ve raporlar akıllı tahtada kapalıdır. Telefonundaki öğretmen panelinden erişebilirsin.' }, 403);
+    const id = authTeacher.id;
 
     if (body.action === 'list') return reply(await list(id));
     if (body.action === 'league') {

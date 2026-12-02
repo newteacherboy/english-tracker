@@ -9,8 +9,9 @@ export function oralHandler(db:DB){
    const raw=await req.text();if(raw.length>4096)return json({ok:false,mesaj:'İstek çok büyük.'},413);let b:any;try{b=JSON.parse(raw);}catch{return json({ok:false,mesaj:'Geçersiz istek.'},400);}
    const token=String(b?.t||req.headers.get('x-diji-token')||'');if(!token||token.length>512)return json({ok:false,mesaj:'Öğretmen hesabına giriş yapın.'},401);
    const hash=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token)))).map(v=>v.toString(16).padStart(2,'0')).join('');
-   const [a]=await db.select('portal_sessions',{select:'role,teacher_id,expires_at',token_hash:'eq.'+hash,limit:'1'});
+   const [a]=await db.select('portal_sessions',{select:'role,teacher_id,expires_at,session_scope',token_hash:'eq.'+hash,limit:'1'});
    if(a?.role!=='teacher'||!a.teacher_id||!Number.isFinite(Date.parse(a.expires_at))||Date.parse(a.expires_at)<=Date.now())return json({ok:false,mesaj:'Geçerli öğretmen oturumu gerekli.'},401);
+   if(a.session_scope==='smartboard')return json({ok:false,hata:'smartboard_restricted',mesaj:'Sözlü değerlendirme akıllı tahtada kapalıdır. Telefonundaki öğretmen panelinden kullanabilirsin.'},403);
    const [t]=await db.select('teachers',{select:'id,active,is_admin',id:'eq.'+a.teacher_id,limit:'1'});if(!t||t.active===false)return json({ok:false,mesaj:'Aktif öğretmen hesabı gerekli.'},403);
    if(b.action==='setup'){
     const p:any={select:'id,username,class_no,branch',status:'eq.approved',role:'eq.student',order:'class_no,branch,username',limit:'6000'};if(!t.is_admin)p.teacher_id='eq.'+t.id;

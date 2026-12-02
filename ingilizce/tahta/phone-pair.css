@@ -1,0 +1,294 @@
+:root {
+  --pp-bg: #f3faf8;
+  --pp-card: #ffffff;
+  --pp-mint: #e8f7f3;
+  --pp-border: #c5e3db;
+  --pp-primary: #0f8b7d;
+  --pp-primary-dark: #0a6359;
+  --pp-coral: #f54c61;
+  --pp-coral-dark: #ca2441;
+  --pp-ink: #123338;
+  --pp-muted: #4b6c72;
+  --pp-amber-bg: #fff5e1;
+  --pp-amber-ink: #8a5200;
+  --pp-danger-bg: #fff0f2;
+  --pp-danger-ink: #a61e35;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: 'Nunito', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: linear-gradient(180deg, #e7f7f3 0%, #fcfbf7 100%);
+  color: var(--pp-ink);
+}
+
+.pp-wrap {
+  min-height: 100dvh;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: max(18px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pp-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pp-brand img {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(15, 139, 125, 0.16);
+}
+
+.pp-brand strong {
+  display: block;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.pp-brand small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pp-muted);
+}
+
+.pp-back {
+  text-decoration: none;
+  color: var(--pp-primary-dark);
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1.5px solid var(--pp-border);
+}
+
+.pp-card {
+  background: var(--pp-card);
+  border: 2px solid var(--pp-border);
+  border-radius: 24px;
+  padding: 24px 20px;
+  box-shadow: 0 14px 32px rgba(15, 76, 82, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pp-hero {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.pp-hero img {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.pp-hero h1 {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.25;
+}
+
+.pp-hero p {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--pp-muted);
+  line-height: 1.45;
+}
+
+.pp-info-box {
+  background: var(--pp-mint);
+  border: 1.5px solid var(--pp-border);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pp-info-box strong {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--pp-ink);
+}
+
+.pp-warn-box {
+  background: var(--pp-amber-bg);
+  border: 1.5px solid #f3d28f;
+  color: var(--pp-amber-ink);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.pp-err-box {
+  background: var(--pp-danger-bg);
+  border: 1.5px solid #f7b8c3;
+  color: var(--pp-danger-ink);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.45;
+}
+
+.pp-code-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.pp-code-input {
+  width: 100%;
+  text-align: center;
+  font-family: ui-monospace, 'Cascadia Mono', 'Segoe UI Mono', monospace;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--pp-primary);
+  background: var(--pp-mint);
+  color: var(--pp-ink);
+  outline: none;
+}
+
+.pp-code-input:focus {
+  box-shadow: 0 0 0 4px rgba(15, 139, 125, 0.2);
+}
+
+.pp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-btn {
+  width: 100%;
+  appearance: none;
+  border: 1.5px solid var(--pp-border);
+  background: #fff;
+  color: var(--pp-ink);
+  font: 800 16px/1.2 'Nunito', system-ui, sans-serif;
+  padding: 14px 18px;
+  border-radius: 16px;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.pp-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.pp-btn-primary {
+  border: 0;
+  background: linear-gradient(180deg, var(--pp-coral), var(--pp-coral-dark));
+  color: #fff;
+  box-shadow: 0 4px 0 #991830;
+}
+
+.pp-btn-teal {
+  border: 0;
+  background: linear-gradient(180deg, var(--pp-primary), var(--pp-primary-dark));
+  color: #fff;
+  box-shadow: 0 4px 0 #074740;
+}
+
+.pp-btn-danger {
+  border: 1.5px solid #f7b8c3;
+  background: var(--pp-danger-bg);
+  color: var(--pp-danger-ink);
+}
+
+.pp-btn-ghost {
+  border: 0;
+  background: transparent;
+  color: var(--pp-muted);
+  font-size: 14px;
+  padding: 10px;
+}
+
+.pp-active-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.pp-active-item {
+  background: var(--pp-mint);
+  border: 1.5px solid var(--pp-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pp-active-item strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 900;
+}
+
+.pp-active-item small {
+  display: block;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--pp-muted);
+}
+
+.pp-active-item button {
+  flex: none;
+  border: 1.5px solid #f7b8c3;
+  background: #fff;
+  color: var(--pp-danger-ink);
+  font: 800 13px/1.2 'Nunito', system-ui, sans-serif;
+  padding: 9px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.pp-status {
+  margin: 0;
+  min-height: 20px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--pp-danger-ink);
+  text-align: center;
+}

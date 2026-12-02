@@ -10,6 +10,7 @@ import {teacherChatAPI} from './teacher-chat.mjs';
 import {announcementsAPI} from './announcements-api.mjs';
 import {isClassroomGuest,memberStudents} from './classroom-identity.mjs';
 import {teacherApplicationKey,teacherPortalAPI,portalOps,portalOperationAllowed} from './teacher-portal.mjs';
+import {smartboardAPI,smartboardOps,smartboardOperationAllowed} from './smartboard.mjs';
 import {routeExplorationAPI} from './route-exploration.mjs';
 import {routeGraduationsAPI} from './route-graduations.mjs';
 import {completeLessonAssignments} from './assignment-completion.mjs';
@@ -270,7 +271,7 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
   const th = await sha256(token);
   /* [Kota 27 Eki 2026] Oturum, öğrenci ve öğretmen satırı tek sorguda gelir (eskiden her istekte 2-3 ayrı sorgu).
      Gömülü okuma başarısız olursa eski tek tablo sorgusuna dönülür; kontroller aynen sürer. */
-  const OTURUM_ALAN = "id,role,student_id,teacher_id,expires_at,last_seen_at,teacher_portal_access_id,teacher_portal_version";
+  const OTURUM_ALAN = "id,role,student_id,teacher_id,expires_at,last_seen_at,teacher_portal_access_id,teacher_portal_version,session_scope,smartboard_pairing_id";
   let session = await supabase.from("portal_sessions")
     .select(OTURUM_ALAN + ",ogr:students!portal_sessions_student_id_fkey(id,status,role,frozen_at,profile,username,email,phone,teacher_id),ogrt:teachers!portal_sessions_teacher_id_fkey(username,full_name,email,is_admin,active,frozen_at)")
     .eq("token_hash", th).maybeSingle();
@@ -284,6 +285,16 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
   if (new Date(data.expires_at).getTime() <= Date.now()) {
     await supabase.from("portal_sessions").delete().eq("id", data.id);
     return null;
+  }
+  if (data.session_scope === "smartboard") {
+    if (!data.smartboard_pairing_id) return null;
+    const pairing = await supabase.from("smartboard_pairings")
+      .select("status,board_expires_at").eq("id", data.smartboard_pairing_id).maybeSingle();
+    loginData(pairing);
+    if (!pairing.data || pairing.data.status !== "claimed" || !pairing.data.board_expires_at || Date.parse(pairing.data.board_expires_at) <= Date.now()) {
+      await supabase.from("portal_sessions").delete().eq("id", data.id);
+      return null;
+    }
   }
   if(data.teacher_portal_access_id){
     const grant=await supabase.from('teacher_portal_access').select('id,teacher_id,state,version,student_id,branch_status').eq('id',data.teacher_portal_access_id).maybeSingle();
@@ -356,10 +367,11 @@ async function sorumluEpostalar(s: any) {
 async function issueSession(role: "student" | "teacher", studentId?: string, teacherId?: string, portalContext: any = {}) {
   const token = crypto.randomUUID() + "-" + crypto.randomUUID();
   const th = await sha256(token);
-  const ms = role === "teacher" || portalContext.teacher_portal_access_id ? OGRETMEN_OTURUM_SAAT * 3600000 : OGRENCI_OTURUM_GUN * 86400000;
+  const { expires_at_override, ...ctx } = portalContext || {};
+  const ms = role === "teacher" || ctx.teacher_portal_access_id ? OGRETMEN_OTURUM_SAAT * 3600000 : OGRENCI_OTURUM_GUN * 86400000;
   const {error} = await supabase.from("portal_sessions").insert({
-    token_hash: th, role, student_id: studentId || null, teacher_id: teacherId || null, ...portalContext,
-    expires_at: new Date(Date.now() + ms).toISOString()
+    token_hash: th, role, student_id: studentId || null, teacher_id: teacherId || null, ...ctx,
+    expires_at: expires_at_override || new Date(Date.now() + ms).toISOString()
   });
   if(error)throw new LoginDatabaseError();
   if(role==="student" && studentId){contacts.invalidate(studentId);await contacts.state(studentId);}
@@ -1263,6 +1275,7 @@ async function iceAktar(body: any) {
 }
 
 const teacherPortal=teacherPortalAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,issueSession,mailShell:mailKabugu,escape:hk,queue:kuyrugaEkle,codeKey:adminKey});
+const smartboard=smartboardAPI({db:supabase,json,hash:sha256,hashPassword,issueSession,codeKey:adminKey});
 const parentCenter=parentCenterAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,queue:kuyrugaEkle,escape:hk,mailShell:mailKabugu,auth,issueSession,secret:adminKey});
 const onboarding = onboardingAPI({db:supabase,json,hash:sha256,studentByName,verifyPassword,attempts:denemeSay,audit:denemeYaz,sendQueued:kuyrukSatiriGonder,mailShell:mailKabugu,escape:hk,issueSession,afterVerified:async(sid:string)=>{await teacherPortal.ensureCode(sid);const result=await supabase.from('students').select('id,email,status,email_verified_at').eq('id',sid).single();if(result.data)await parentCenter.codes(result.data);}});
 
@@ -1323,6 +1336,22 @@ async function handle(req: Request, proxy: any = null) {
     const key=op==='teacherPortalLogin'?String(body.code||''):String(body.username||body.t||istemciIp(req));
     const denied=await rate('teacher-portal:'+op,istemciIp(req)+'|'+await sha256(key),op==='teacherPortalLogin'?4:op==='teacherPortalResetRequest'?3:60,900);if(denied)return denied;
     if(['teacherPortalLogin','teacherPortalResetRequest','teacherPortalReset'].includes(op)){const ipDeny=await rate('teacher-portal-ip:'+op,istemciIp(req),op==='teacherPortalLogin'?6:20,900);if(ipDeny)return ipDeny;}
+  }
+  if(smartboardOps.has(op)){
+    const ip=istemciIp(req);
+    const hasManual=Boolean(String(body.manualCode||body.code||'').trim())&&!String(body.pairToken||'').trim();
+    if(op==='smartboardCreate'){
+      const denied=await rate('smartboard:create',ip,20,300);if(denied)return denied;
+    }else if(op==='smartboardPoll'){
+      const denied=await rate('smartboard:poll',ip,120,300);if(denied)return denied;
+    }else if((op==='smartboardInspect'||op==='smartboardApprove')&&hasManual){
+      const ipDeny=await rate('smartboard:manual-ip',ip,8,300);if(ipDeny)return ipDeny;
+      if(body.t){const accDeny=await rate('smartboard:manual-tok',await sha256(String(body.t)),8,300);if(accDeny)return accDeny;}
+    }else if(op==='smartboardInspect'||op==='smartboardApprove'){
+      const denied=await rate('smartboard:'+op,ip,30,300);if(denied)return denied;
+    }else{
+      const denied=await rate('smartboard:'+op,ip,40,300);if(denied)return denied;
+    }
   }
   const parentResponse=await parentCenter.handle(req,op,body,rate,istemciIp(req));
   if(parentResponse)return parentResponse;
@@ -1478,6 +1507,10 @@ async function handle(req: Request, proxy: any = null) {
     return iceAktar(body);
   }
   const a = proxy || await auth(req, body, q);
+  const smartboardResponse = await smartboard.handle(op, body, a, req.method); if (smartboardResponse) return smartboardResponse;
+  if (a?.session_scope === "smartboard" && !smartboardOperationAllowed(op, { ...Object.fromEntries(q), ...body })) {
+    return json({ ok: false, hata: "smartboard_restricted", mesaj: "Bu bölüm akıllı tahtada kapalıdır. Telefonundaki öğretmen panelinden erişebilirsin." }, 403);
+  }
   if(retiredStudentOperation(op,body,q,a))return json({ok:false,hata:'oyun_kaldirildi',mesaj:'Bu oyun artık öğrenci hesabında sunulmuyor.'},410);
   const portalResponse=await teacherPortal.handle(op,body,a,req.method);if(portalResponse)return portalResponse;
   if(a?.teacher_portal_access_id&&a.role==="student"&&!portalOperationAllowed(op,{...Object.fromEntries(q),...body}))return json({ok:false,mesaj:"Bu işlem için kişisel hesabına geç."},403);
@@ -1491,7 +1524,7 @@ async function handle(req: Request, proxy: any = null) {
   }
   if(op==='oturumBilgisi'){
     if(!a)return json({ok:false,mesaj:'Bu hesabın oturumu sona ermiş. Şifrenle yeniden giriş yap.'},401);
-    if(a.role==='teacher')return json({ok:true,rol:'ogretmen',ogrenci:a.ogretmenKullanici,expiresAt:a.expires_at});
+    if(a.role==='teacher')return json({ok:true,rol:'ogretmen',ogrenci:a.ogretmenKullanici,expiresAt:a.expires_at,smartboard:a.session_scope==='smartboard',pairingId:a.smartboard_pairing_id||null});
     // auth() already fetched and validated this exact student with the session.
     // Reuse it only when available; keep the previous authoritative fallback.
     const verifiedStudent=a.role==='student'&&a._ogr?.id===a.student_id?a._ogr:null;

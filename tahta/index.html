@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Papi ile Akıllı Tahta · Diji Medu</title>
+  <link rel="icon" type="image/png" href="../ingilizce/app-icons/papi-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="smartboard.css?v=20261203-1">
+</head>
+<body>
+  <div class="sb-shell">
+    <header class="sb-topbar">
+      <div class="sb-brand">
+        <img class="sb-brand-logo" src="../ingilizce/app-icons/papi-192.png" alt="Diji Medu Papi" width="54" height="54">
+        <div>
+          <h1>Papi ile Akıllı Tahta</h1>
+          <p>Diji Medu · Sınıf Oyunlarına Şifresiz Hızlı Giriş</p>
+        </div>
+      </div>
+
+      <div class="sb-topbar-actions">
+        <div id="sbStatusPill" class="sb-status-pill" role="status" aria-live="polite">
+          <span class="sb-status-dot" aria-hidden="true"></span>
+          <span id="sbStatusText">QR kod hazırlanıyor…</span>
+        </div>
+        <button id="sbFullscreenBtn" type="button" class="sb-btn" aria-label="Tam ekranı aç veya kapat">
+          ⛶ Tam Ekran
+        </button>
+      </div>
+    </header>
+
+    <div id="sbNotice" class="sb-notice" role="status" aria-live="polite" hidden>
+      <span id="sbNoticeText"></span>
+      <button id="sbNoticeClose" type="button" class="sb-btn" style="padding:6px 12px;font-size:13px;">Kapat</button>
+    </div>
+
+    <main class="sb-grid">
+      <section class="sb-card sb-qr-panel" aria-label="Akıllı Tahta QR Kodu">
+        <div id="sbQrFrame" class="sb-qr-frame">
+          <div class="sb-qr-loading">QR kod yükleniyor…</div>
+        </div>
+
+        <div class="sb-timer-wrap">
+          <div class="sb-timer-row">
+            <span id="sbTimerLabel">Kod geçerlilik süresi</span>
+            <span id="sbTimerValue" class="sb-timer-value">02:00</span>
+          </div>
+          <div class="sb-timer-bar" aria-hidden="true">
+            <div id="sbTimerFill" class="sb-timer-fill"></div>
+          </div>
+        </div>
+
+        <div class="sb-qr-actions">
+          <button id="sbRefreshBtn" type="button" class="sb-btn sb-btn-primary">
+            ↻ Yeni Kod Al
+          </button>
+        </div>
+      </section>
+
+      <section class="sb-card sb-guide-panel" aria-label="Nasıl bağlanılır">
+        <div class="sb-hero">
+          <img class="sb-papi" src="../ingilizce/discovery-assets/papi-merhaba.webp" alt="Papi" width="112" height="112">
+          <div>
+            <h2>Telefonundan onayla, Sınıf Oyunları tahtada açılsın!</h2>
+            <p>Akıllı tahtada e-posta veya şifre yazmana gerek yok.</p>
+          </div>
+        </div>
+
+        <ol class="sb-steps">
+          <li>
+            <span class="sb-step-num" aria-hidden="true">1</span>
+            <span>Telefonunun kamerasıyla QR kodu okut</span>
+          </li>
+          <li>
+            <span class="sb-step-num" aria-hidden="true">2</span>
+            <span>Telefondan <strong>“Bu tahtayı aç”</strong>a dokun</span>
+          </li>
+          <li>
+            <span class="sb-step-num" aria-hidden="true">3</span>
+            <span><strong>Sınıf Oyunları</strong> tahtada otomatik açılsın</span>
+          </li>
+        </ol>
+
+        <div class="sb-manual-box" aria-label="Elle kod girişi">
+          <div class="sb-manual-copy">
+            <strong>Kamera çalışmıyor mu?</strong>
+            <span>Telefonda <span id="sbManualUrl" class="sb-manual-url">app.dijimedu.com/ingilizce/tahta</span> adresini aç ve bu kodu gir:</span>
+          </div>
+          <div id="sbManualCode" class="sb-manual-code" aria-live="polite">--- ---</div>
+        </div>
+
+        <div class="sb-foot">
+          <span>🔒 Yalnızca sınıf oyunları ve ders ekranları açılır · Oturum 60 dakika sonra otomatik kapanır.</span>
+          <a href="../ingilizce/">Diji Medu Ana Sayfa →</a>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="sbApprovedOverlay" class="sb-approved-overlay" hidden role="alertdialog" aria-modal="true" aria-labelledby="sbApprovedTitle">
+    <div class="sb-approved-card">
+      <img src="../ingilizce/discovery-assets/papi-kutlama.webp" alt="Papi Kutlama" width="112" height="112">
+      <h2 id="sbApprovedTitle">Tahta Onaylandı!</h2>
+      <p id="sbApprovedSub">Sınıf Oyunları açılıyor…</p>
+    </div>
+  </div>
+
+  <script src="qr-svg.js?v=20261203-1"></script>
+  <script src="smartboard.js?v=20261203-1"></script>
+</body>
+</html>
