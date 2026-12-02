@@ -632,7 +632,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Kale Savaşları 3D';
    frame.allow='autoplay; fullscreen';
    frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0;';
-   frame.src='kale-savaslari-3d/index.html?v=20261201-1-board';
+   frame.src='kale-savaslari-3d/index.html?v=20261201-1-board-context';
    frame.onload=()=>{
     try{
      const rows=Array.isArray(window.masterKelimeHavuzu)?window.masterKelimeHavuzu:[];

@@ -22,8 +22,26 @@
 
   let disabledByUser = false;
   try { disabledByUser = localStorage.getItem('dm_perf_mode') === 'off'; } catch {}
-  const browserMode = !disabledByUser && !isMobileBrowser && /Windows|Linux|Macintosh|CrOS/i.test(ua);
+  const desktopBrowser = !isMobileBrowser && /Windows|Linux|Macintosh|CrOS/i.test(ua);
+  const browserMode = !disabledByUser && desktopBrowser;
   if (browserMode) docEl.classList.add('dm-browser-game-perf');
+
+  if (desktopBrowser) {
+    const classroomFrame = document.currentScript?.hasAttribute('data-classroom-game');
+    const classroomRoots = '#halatCekmeOverlay,#dmCastleWarsOverlay,.dm-sr-overlay,#kelimeGolu,#wordWheel,#papiCards';
+    const inClassroomGame = event => classroomFrame ||
+      (window.dmTeacherPortalMode && event.target?.closest?.(classroomRoots));
+
+    document.addEventListener('contextmenu', event => {
+      if (inClassroomGame(event)) event.preventDefault();
+    }, true);
+    document.addEventListener('pointerdown', event => {
+      if (event.button !== 2 || !inClassroomGame(event)) return;
+      // Some interactive displays deliver the long press as a right mouse press.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+  }
 
   if (!disabledByUser && isMobile) {
     docEl.classList.add('dm-mobile-perf');
