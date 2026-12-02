@@ -304,6 +304,7 @@
   const GRAVITY = 940;
   const LAUNCH_POWER = 8.4;
   const TARGET_CARD_WIDTHS = [86, 72, 64];
+  const TOWER_PLATFORM_X = 665;
 
   let root = null, canvas = null, ctx = null, rafId = 0, toastTimer = 0, cdInterval = 0;
   let viewW = 800, viewH = 600, dpr = 1, scale = 1, camX = 0, baseCamX = 0, targetCamX = 0, camOffsetY = 0;
@@ -336,7 +337,8 @@
   }
 
   const state = {
-    active: false, paused: false, stage: 0, xp: 0, wordsCorrect: 0, blocksSmashed: 0,
+    active: false, paused: false, stage: 0, towerTop: GROUND_Y, xp: 0, wordsCorrect: 0, blocksSmashed: 0,
+    platformRight: 1065,
     streak: 0, bestStreak: 0, shotsLeft: 2, stageCleared: false, stageTimer: 0,
     hitstop: 0, shake: 0, time: 0, usedWords: new Set(),
     currentWord: FALLBACK_WORDS[0], diffLabel: 'TEMEL SEVİYE',
@@ -369,12 +371,34 @@
     dpr = window.dmPerf?.maxDpr ? window.dmPerf.maxDpr(2) : Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(viewW * dpr);
     canvas.height = Math.round(viewH * dpr);
-    // Fit BOTH slingshot (left) AND full tower + answer labels (right) on ONE screen
-    scale = Math.min(viewW / WORLD_W, viewH / WORLD_H);
+    fitPlayfield();
+  }
+
+  function fitPlayfield() {
+    const ground = viewH - Math.max(14, viewH * 0.035);
+    const fullWorldScale = Math.min(viewW / WORLD_W, viewH / WORLD_H);
+    scale = fullWorldScale;
     baseCamX = -(viewW / scale - WORLD_W) / 2;
+
+    if (state.towerTop < GROUND_Y) {
+      const sidePadding = Math.min(24, viewW * 0.022);
+      const left = SLING_X - MAX_PULL - state.bird.r * 1.275;
+      const right = state.platformRight;
+      const banner = root.querySelector('.sf-word-banner');
+      const hudBottom = banner.offsetTop + banner.offsetHeight;
+      const widthScale = (viewW - sidePadding * 2) / (right - left);
+      const heightScale = (ground - hudBottom - 12) / (GROUND_Y - state.towerTop);
+      // Zoom into the standing tower while keeping full sling travel and the HUD clear.
+      scale = Math.max(fullWorldScale, Math.min(fullWorldScale * 1.3, widthScale, heightScale));
+      if (scale > fullWorldScale) {
+        const centered = (WORLD_W - viewW / scale) / 2;
+        baseCamX = Math.max(right - (viewW - sidePadding) / scale, Math.min(left - sidePadding / scale, centered));
+      }
+    }
+
     camX = baseCamX;
     targetCamX = baseCamX;
-    camOffsetY = viewH - GROUND_Y * scale - Math.max(14, viewH * 0.035);
+    camOffsetY = ground - GROUND_Y * scale;
   }
 
   function screenToWorld(sx, sy) {
@@ -516,7 +540,7 @@
           <div class="sf-duel-status" id="sfDuelStatus" role="status" hidden></div>
           <div class="sf-toast" id="sfToast">+5 XP · Tam İsabet!</div>
         </div>
-        <div class="sf-hint" id="sfHint">Papi'yi geriye çekip bırak · Havada dokun: Süper Turbo!</div>
+        <div class="sf-hint" id="sfHint">Papi’yi çekip bırak. Turbo için havada dokun!</div>
         <div class="sf-modal" id="sfPauseModal">
           <div class="sf-modal-card">
             <h3>Oyun Duraklatıldı</h3>
@@ -888,8 +912,14 @@
       addT(0, curY, 2);
     }
 
+    state.towerTop = Math.min(
+      ...state.blocks.map(block => block.y - block.h / 2),
+      ...state.targets.map(target => target.y - targetCardHeight() - 8)
+    );
+    state.platformRight = Math.max(...state.blocks.map(block => block.x + block.w / 2)) + 18;
     resetBird();
     updateHud();
+    fitPlayfield();
     if (!duelTurn || duelTurn.mine) {
       const epoch = viewEpoch;
       setTimeout(() => { if (epoch === viewEpoch && state.active && state.currentWord === correct) speakWord(correct.en); }, 240);
@@ -1340,9 +1370,10 @@
     grassG.addColorStop(0, '#86efac'); grassG.addColorStop(0.45, '#22c55e'); grassG.addColorStop(1, '#15803d');
     ctx.fillStyle = grassG; ctx.fillRect(-200, GROUND_Y - 8, WORLD_W + 500, 26);
 
+    const platformWidth = state.platformRight - TOWER_PLATFORM_X;
     ctx.fillStyle = '#cbd5e1';
-    ctx.beginPath(); ctx.roundRect(665, GROUND_Y - 6, 400, 14, 6); ctx.fill();
-    ctx.fillStyle = '#94a3b8'; ctx.fillRect(669, GROUND_Y + 4, 392, 5);
+    ctx.beginPath(); ctx.roundRect(TOWER_PLATFORM_X, GROUND_Y - 6, platformWidth, 14, 6); ctx.fill();
+    ctx.fillStyle = '#94a3b8'; ctx.fillRect(TOWER_PLATFORM_X + 4, GROUND_Y + 4, platformWidth - 8, 5);
 
     ctx.fillStyle = 'rgba(15,23,42,0.22)';
     ctx.beginPath(); ctx.ellipse(SLING_X, GROUND_Y + 2, 42, 9, 0, 0, Math.PI * 2); ctx.fill();
@@ -1483,10 +1514,15 @@
     drawTargetCard(t, bob);
   }
 
+  function targetCardHeight() {
+    if (state.stage === 0 && !duelTurn) return 80;
+    return state.stage === 2 ? 41 : 50;
+  }
+
   function drawTargetCard(t, bob) {
     // The first three towers have different clearances between their roof and pillars.
     const w = TARGET_CARD_WIDTHS[state.stage] ?? 86;
-    const h = state.stage === 0 && !duelTurn ? 80 : state.stage === 2 ? 41 : 50;
+    const h = targetCardHeight();
     const x = t.x - w / 2;
     const y = t.y - h - 6 + bob * 0.45;
     const inset = 4;
@@ -1509,7 +1545,8 @@
     ctx.fillStyle = hasArt ? '#fff' : '#e3f5fd';
     ctx.fillRect(x + inset, y + inset, innerW, h - inset * 2);
 
-    ctx.font = '900 12px Nunito, sans-serif';
+    const fontSize = state.stage === 0 && !duelTurn ? 15 : 12;
+    ctx.font = `900 ${fontSize}px Nunito, sans-serif`;
     let lines = [label];
     const textW = innerW - 5;
     if (ctx.measureText(label).width > textW) {
@@ -1518,7 +1555,8 @@
       const breakAt = split > 0 ? split : label.indexOf(' ');
       if (breakAt > 0) lines = [label.slice(0, breakAt).trim(), label.slice(breakAt + 1).trim()];
     }
-    const captionH = lines.length === 2 ? 23 : 15;
+    const lineHeight = fontSize - 2;
+    const captionH = lines.length * lineHeight + (lines.length === 2 ? 3 : 5);
     const captionY = hasArt ? y + h - inset - captionH : y + (h - captionH) / 2;
     if (hasArt) {
       const artH = captionY - y - inset;
@@ -1531,7 +1569,7 @@
     ctx.fillRect(x + inset, captionY, innerW, captionH);
     ctx.fillStyle = '#112b43';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    lines.forEach((line, i) => ctx.fillText(line, t.x, captionY + captionH / 2 + (i - (lines.length - 1) / 2) * 10, textW));
+    lines.forEach((line, i) => ctx.fillText(line, t.x, captionY + captionH / 2 + (i - (lines.length - 1) / 2) * lineHeight, textW));
     ctx.restore();
   }
 
