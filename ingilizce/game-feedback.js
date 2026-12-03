@@ -183,7 +183,8 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
  };
  synth.speak=function(u){
   if(!u||!String(u.text||'').trim())return;
-  if(window.dmGameVoiceBlocked())return;
+  const papiDialogue=u.dmPapiDialogue===true&&!!document.querySelector('#tab-sohbet.active .ys-call');
+  if(!papiDialogue&&window.dmGameVoiceBlocked())return;
   voiceGeneration++;clearTimeout(speechTimer);clearTimeout(pendingSpeakTimer);pendingSpeakTimer=0;
   const ticket=voiceGeneration;
   try{
@@ -197,11 +198,16 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
    const shared=window.dmSharedVoice,turkish=/^tr(?:[-_]|$)/i.test(u.lang||'');
    u.onstart=function(e){if(ticket===voiceGeneration){started=true;clearTimeout(speechTimer);listeningStatus('');}onstart?.call(this,e);};
    u.onend=function(e){if(ticket===voiceGeneration)clearTimeout(speechTimer);onend?.call(this,e);};
+   function fallBackToNative(){
+    if(fellBackToNative)return;
+    fellBackToNative=true;
+    clearTimeout(speechTimer);
+    shared?.cancel();
+    startNativeSpeak(u,ticket);
+   }
    u.onerror=function(e){
-    if(ticket===voiceGeneration&&!turkish&&!fellBackToNative&&e?.error==='audio-unavailable'){
-     fellBackToNative=true;
-     clearTimeout(speechTimer);
-     startNativeSpeak(u,ticket);
+    if(ticket===voiceGeneration&&!turkish&&!fellBackToNative&&(e?.error==='audio-unavailable'||papiDialogue&&e?.error==='not-allowed')){
+     fallBackToNative();
      return;
     }
     if(ticket===voiceGeneration&&!['canceled','interrupted'].includes(e?.error)){
@@ -216,7 +222,7 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
     cancelNativeIfBusy();
     if(!shared.play(u)){shared.cancel();if(turkish){u.onerror?.({error:'audio-unavailable'});return;}fellBackToNative=true;startNativeSpeak(u,ticket);}
    }else{shared?.cancel();if(turkish){cancelNativeIfBusy();u.onerror?.({error:'turkish-recording-missing'});return;}fellBackToNative=true;startNativeSpeak(u,ticket);}
-   if(!started)speechTimer=setTimeout(()=>{if(ticket===voiceGeneration&&!started)listeningStatus('Ses başlamadı. Bağlantını ve medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);},4500);
+   if(!started)speechTimer=setTimeout(()=>{if(ticket!==voiceGeneration||started)return;if(papiDialogue&&!fellBackToNative){fallBackToNative();return;}listeningStatus('Ses başlamadı. Bağlantını ve medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);},4500);
   }catch{listeningStatus('Ses açılamadı. Dinle düğmesine tekrar dokun.',u.text);}
  };
 }
