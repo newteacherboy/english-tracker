@@ -1,7 +1,7 @@
 /* Keep the teacher workspace open while child screens come and go. */
 (()=>{'use strict';
 const style=document.createElement('link');style.rel='stylesheet';style.href='teacher-workspace.css?v=20261110-spacious-home-3';document.head.append(style);
-const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261203-unified';document.head.append(selectedStyle);
+const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261203-student-requests';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
  const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
@@ -185,16 +185,20 @@ function openNoticeMailCenter(){
 
 
 // Verify role for this teacher token, never from a possibly stale device flag.
-let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='';
+let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
 function dmVerifyAdminRole(){
  const current=token();
  if(!window.dmTeacherPortalMode||!current)return;
  if(dmAdminRoleToken===current||dmAdminRolePendingToken===current)return;
  dmAdminRolePendingToken=current;
+ dmTeacherInviteCode='';
+ $('dmTeacherDesignV2')?.dmSyncTeacherCode?.();
  void api('ogretmenBilgim').then(info=>{
   if(token()!==current)return;
+  dmTeacherInviteCode=typeof info.kod==='string'?info.kod:'';
   dmAdminRoleVerified=info.yonetici===true;dmAdminRoleToken=current;window.dmTeacherVerifiedAdmin=dmAdminRoleVerified;window.dmTeacherVerifiedAdminToken=current;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
   $('dmTeacherDesignV2')?.dmSyncAdminTools?.(dmAdminRoleVerified);
+  $('dmTeacherDesignV2')?.dmSyncTeacherCode?.();
  }).catch(()=>{
   if(token()!==current)return;
   dmAdminRoleVerified=false;dmAdminRoleToken=current;
@@ -263,7 +267,7 @@ async function dmRoster(force=false){
 }
 function dmTeacherChangeInbox() {
  const owner = token();
- const view = window.dmMemberUI.sheet('Öğretmen değiştirme istekleri', '<p role="status"></p><div></div>', 'dmTeacherChangeInbox');
+ const view = window.dmMemberUI.sheet('Öğrenci Talepleri', '<p role="status"></p><div></div>', 'dmTeacherChangeInbox');
  view.el.classList.add('dm-teacher-child');
  const status = view.body.querySelector('[role="status"]');
  const list = view.body.querySelector('div');
@@ -280,7 +284,7 @@ function dmTeacherChangeInbox() {
     const name = document.createElement('p');
     name.textContent = student?.full_name ? student.full_name + ' (@' + student.username + ')' : student?.username || 'Öğrenci';
     row.append(name);
-    for (const [decision, label] of [['approved', 'Onayla'], ['rejected', 'Reddet']]) {
+    for (const [decision, label] of [['approved', 'Kabul Et'], ['rejected', 'Reddet']]) {
      const button = document.createElement('button');
      button.type = 'button';
      button.textContent = label;
@@ -292,6 +296,8 @@ function dmTeacherChangeInbox() {
        await api('teacherChangeDecide', {id, decision});
        if (!current()) return;
        dmRosterAt = 0;
+       const board=$('dmTeacherDesignV2');
+       if(decision==='approved'&&board){delete board.dataset.rosterCheckedAt;void dmUpdateTeacherDashboard(board);}
        row.remove();
        status.textContent = decision === 'approved' ? 'Öğrenci hesabına bağlandı.' : 'İstek reddedildi.';
        if (requests.length === 100 && !list.firstElementChild) await load();
@@ -365,6 +371,7 @@ function dmRemoveTeacherBottomTab(){
 }
 function dmMidnightHome(board,openOriginal){
  const icon=name=>`<img class="dm-approved-icon" src="teacher-dashboard-assets/${name}.svg" alt="" aria-hidden="true">`;
+ const lineIcon=path=>`<svg class="dm-approved-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
  board.className='dm-v2-dashboard dm-midnight-home dm-approved-home';
  board.innerHTML=`
   <header class="dm-midnight-brand"><span><i aria-hidden="true">${icon('cap')}</i> Diji Medu</span><details class="dm-home-account">
@@ -389,7 +396,7 @@ function dmMidnightHome(board,openOriginal){
    </div>
   </section>
   <div class="dm-home-teacher-code">
-   <span>Öğretmen Kodu</span><strong aria-label="Öğretmen kodu gizli">••••••••</strong>
+   <span>Öğretmen Kodu</span><strong data-home-teacher-code>—</strong>
    <button type="button">Kopyala</button>
   </div>
   <div class="dm-midnight-smartboard-row">
@@ -430,6 +437,11 @@ function dmMidnightHome(board,openOriginal){
    runAccountAction(button.dataset.accountAction);
   };
  });
+ const code=board.querySelector('[data-home-teacher-code]');
+ board.dmSyncTeacherCode=()=>{
+  code.textContent=dmAdminRoleToken===token()&&dmTeacherInviteCode?dmTeacherInviteCode:'—';
+ };
+ board.dmSyncTeacherCode();
  board.querySelector('.dm-home-teacher-code button').onclick=()=>runAccountAction('copyCode');
  const classes=()=>window.dmTeacherClassesOpen?window.dmTeacherClassesOpen():openOriginal('classroom');
  board.querySelector('[data-home-students]').onclick=dmStudentList;
@@ -451,14 +463,15 @@ function dmMidnightHome(board,openOriginal){
  add(shortcuts,'Sözlü Yap',icon('mic'),dmOpenCanonicalOral);
  add(shortcuts,'Sınıf Oluştur',icon('people-add'),()=>openOriginal('classroom'));
  add(shortcuts,'Artı-Eksi Ver',icon('plus-minus'),()=>openOwnedTool('performance'));
+ add(shortcuts,'Öğrenci Talepleri',icon('people-add'),dmTeacherChangeInbox).classList.add('dm-home-requests');
  const actions=board.querySelector('.dm-midnight-actions');
  add(actions,'Öğrenci Ekle',icon('people-add'),()=>runAccountAction('students')).classList.add('dm-home-primary');
- add(actions,'Davet Et','🔗',()=>runAccountAction('invite')).classList.add('dm-home-invite');
+ add(actions,'Davet Et',lineIcon('M10 13a4 4 0 0 0 6 .4l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6-.4l-4 4a4 4 0 0 0 6 6l2-2'),()=>runAccountAction('invite')).classList.add('dm-home-invite');
  add(actions,'Ödev Ver / Ödevler',icon('clipboard'),()=>openOwnedTool('legacyHomework'));
  add(actions,'Sınıfına Duyuru Yap',icon('megaphone'),()=>openOwnedTool('legacyAnnouncement'));
  const chat=add(actions,'Öğrenci Sohbetleri',icon('chat'),()=>dmUseTool('öğrenci sohbetleri'));
  const badge=document.createElement('span');badge.className='dm-v2-chat-badge';badge.dataset.v2ChatCount='';badge.hidden=true;chat.querySelector('i').after(badge);
- add(actions,'Öğrenci Şifresi Sıfırla','🔑',()=>runAccountAction('studentDetails'));
+ add(actions,'Öğrenci Şifresi Sıfırla',lineIcon('M14 10a5 5 0 1 0-4-4 5 5 0 0 0 4 4Z M11 9l-8 8v4h4v-3h3v-3l3-3'),()=>runAccountAction('studentDetails'));
  add(actions,'Yarışma Yaptır',icon('games'),()=>openOriginal('game'));
  // No "Tüm araçlar" DOM is created for regular teachers.
  board.dmSyncAdminTools=verified=>{

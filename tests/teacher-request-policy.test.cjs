@@ -13,7 +13,7 @@ test('root teacher data and another pupil report are scoped to tools; gameplay k
 });
 function prepareFixture(response,identity=()=>({teacherToken:'owner-token'})){
  const s=fs.readFileSync('ingilizce/teacher-portal.js','utf8'),start=s.indexOf(' async function prepareTeacherTools(){'),end=s.indexOf(' async function legacyTool(',start),saved=new Map();
- const ctx={requestAnimationFrame:f=>f(),paginateDashboard(){},preparingTools:null,globalDataCache:[{ogrenci:'stale'}],state:identity,api:response,Event,window:{dispatchEvent(){}},sessionStorage:{setItem:(k,v)=>saved.set(k,v)},document:{querySelector:()=>null,getElementById:()=>null}};
+ const ctx={requestAnimationFrame:f=>f(),paginateDashboard(){},dedupeDashboardTools(){},preparingTools:null,globalDataCache:[{ogrenci:'stale'}],state:identity,api:response,Event,window:{dispatchEvent(){}},sessionStorage:{setItem:(k,v)=>saved.set(k,v)},document:{querySelector:()=>null,getElementById:()=>null}};
  vm.runInNewContext(s.slice(start,end),ctx);return {ctx,saved};
 }
 test('fresh teacher lists replace preview data and an empty teacher list clears previous pupils',async()=>{
@@ -26,4 +26,10 @@ test('failed or stale teacher data never replaces the current account list',asyn
  let owner='owner-token',release;const f=prepareFixture(op=>op?Promise.resolve({ok:true}):new Promise(r=>release=r),()=>({teacherToken:owner}));
  const p=f.ctx.prepareTeacherTools();owner='new-owner';release([{ogrenci:'OldOwnerPupil'}]);await assert.rejects(p,/hesabı değişti/);assert.equal(f.ctx.globalDataCache[0].ogrenci,'stale');assert.equal(f.saved.size,0);
  const g=prepareFixture(async()=>{throw Error('offline');});await assert.rejects(g.ctx.prepareTeacherTools(),/offline/);assert.equal(g.ctx.globalDataCache[0].ogrenci,'stale');assert.equal(g.ctx.preparingTools,null);
+});
+
+test('teacher transfer inbox and decisions use the teacher session only',()=>{
+ const p=policy();
+ for(const op of ['teacherChangeInbox','teacherChangeDecide'])assert.equal(p.isTeacher(op),true,op);
+ for(const op of ['teacherChangeStatus','teacherChangeRequest','teacherChangeCancel'])assert.equal(p.isTeacher(op),false,op);
 });

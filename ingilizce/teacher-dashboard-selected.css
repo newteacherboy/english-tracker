@@ -418,3 +418,29 @@ html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDoc
   #tpTeacherHome .dm-approved-home .dm-home-teacher-code {grid-column:1}
   #tpTeacherHome .dm-approved-home .dm-midnight-section:has(.dm-midnight-actions) {grid-row:2 / 7}
 }
+
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-actions button {
+  padding-inline:clamp(8px,1.8vw,14px)!important;
+  gap:clamp(7px,1.6vw,11px)!important;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-actions button>i {
+  align-self:center!important;
+  width:clamp(23px,5vw,30px)!important;
+  height:clamp(23px,5vw,30px)!important;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-approved-tile .dm-approved-icon {
+  display:block;
+  object-fit:contain;
+  min-width:0;
+  min-height:0;
+  max-width:100%;
+  max-height:100%;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-shortcuts button.dm-home-requests {
+  background:#ffe9ed!important;
+  color:#9f1935!important;
+}
+#tpTeacherHome .dm-approved-home [data-home-teacher-code] {
+  letter-spacing:.08em;
+  overflow-wrap:anywhere;
+}
