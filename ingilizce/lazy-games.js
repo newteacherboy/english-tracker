@@ -1,7 +1,7 @@
 /* Optional games initialize once, when their tab or public opener is used. */
 (()=>{'use strict';
   const introFile='premium-intro.js?v=20261114-daily-one-card';
-  const files=['solo-arcade.js?v=20261126-premium-retirement','papi-cards.js?v=20261203-stepwise','word-wheel.js?v=20261203-stepwise'];
+  const files=['solo-arcade.js?v=20261126-premium-retirement','papi-cards.js?v=20261203-classroom-settings','word-wheel.js?v=20261203-classroom-settings'];
   const loaded=new Set(),loading=new Map(),pending=new Map(),readyDone=new Set();
   const classroom=()=>!!(window.dmTeacherPortalMode||typeof aktifOgrenciAdi!=='undefined'&&String(aktifOgrenciAdi).toLowerCase()==='teacher'||typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci);
   const mode=()=>window.dmTeacherPortalMode?'teacher':classroom()?'classroom':'student';
