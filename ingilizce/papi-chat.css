@@ -82,7 +82,10 @@ body:has(#tab-sohbet.active .ys-call) :is(.dc-bottom-nav,#bottomNav,#bottomNavMo
 #tab-sohbet .ys-question{position:relative;background:#fff;border-radius:23px;padding:13px 16px 9px;box-shadow:0 7px 14px #536b8f1f}
 #tab-sohbet .ys-question:before{content:'';position:absolute;left:27px;top:-10px;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:12px solid white}
 #tab-sohbet .ys-question-label{font:900 10px Nunito,system-ui;color:#7890ac}#tab-sohbet .ys-question p{color:#202856;font:1000 clamp(19px,5.4vw,28px)/1.2 Nunito,system-ui;margin:2px 0 8px}
+#tab-sohbet .ys-question-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #tab-sohbet .ys-question button{border:0;background:#e8f7f8;color:#213664;border-radius:20px;padding:7px 11px;min-height:36px;font:900 11px Nunito,system-ui;cursor:pointer}
+#tab-sohbet .ys-question .ys-voice-ctrl{background:#f1ecff;color:#4f3596}
+#tab-sohbet .ys-question .ys-voice-ctrl.is-muted{background:#ffe9ee;color:#b4234a}
 #tab-sohbet .ys-call .yo-s-ipucu{padding:7px 10px;margin:0;border:0;border-radius:16px;background:#eee9ff;color:#8470b4;font:800 12px/1.4 Nunito,system-ui;text-align:center;min-height:0}
 #tab-sohbet .ys-call #ysAnswerStatus{margin:0;text-align:center;min-height:17px;color:#277d73;font:900 12px/1.3 Nunito,system-ui}
 #tab-sohbet .ys-call-controls{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr) minmax(0,1fr);align-items:center;gap:12px;margin:0 auto;width:min(380px,100%)}

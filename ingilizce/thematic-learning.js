@@ -85,8 +85,11 @@ function speech(text,lang='en-US',after){
  let finished=false;const done=()=>{if(finished)return;finished=true;clearTimeout(timer);if(activeLessonSpeech===done)activeLessonSpeech=null;after?.();};
  const timer=setTimeout(done,Math.min(14000,1800+String(text).length*110));activeLessonSpeech=done;
  if(!voice){done();return;}
- try{const u=typeof window.SpeechSynthesisUtterance==='function'?new SpeechSynthesisUtterance(text):{text};u.lang=lang;u.rate=.83;u.onend=done;u.onerror=done;
+ try{const u=typeof window.SpeechSynthesisUtterance==='function'?new SpeechSynthesisUtterance(text):{text};u.lang=lang;u.rate=.83;u.onend=done;
  const highSchool=!!schoolBridge&&tasksAreTextOnly();
+ const isTurkish=/^tr(?:[-_]|$)/i.test(lang||'');
+ let fellBack=false;
+ u.onerror=e=>{if(!fellBack&&!isTurkish&&e?.error==='audio-unavailable'&&window.speechSynthesis&&window.SpeechSynthesisUtterance){fellBack=true;u.onerror=done;try{speechSynthesis.speak(u);return;}catch{}}done();};
  if(!highSchool&&window.dmSharedVoice?.play(u))return;
  if(highSchool&&window.speechSynthesis?.getVoices){const language=lang.slice(0,2).toLowerCase();const list=window.speechSynthesis.getVoices().filter(v=>v.lang.toLowerCase().split(/[-_]/)[0]===language);const preferred=language==='en'?(list.find(v=>/google/i.test(v.name)&&v.lang==='en-GB')||list.find(v=>v.lang==='en-GB')||list.find(v=>/google/i.test(v.name))||list[0]):list[0];u.lang=preferred?.lang||(language==='en'?'en-GB':lang);if(preferred)u.voice=preferred;}
  if(window.speechSynthesis&&window.SpeechSynthesisUtterance)speechSynthesis.speak(u);else done();

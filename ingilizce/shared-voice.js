@@ -29,7 +29,7 @@ function createSharedVoice(win,ids){
   }
   return matches.size===1?base+"Turkish/"+[...matches][0]+".mp3":null;
  }
- function dispose(state){try{state.audio.onplaying=state.audio.onended=state.audio.onerror=null;state.audio.pause();state.audio.removeAttribute("src");state.audio.load();}catch{}}
+ function dispose(state){try{state.audio.onplaying=state.audio.onended=state.audio.onerror=state.audio.onloadedmetadata=null;state.audio.pause();state.audio.removeAttribute("src");}catch{}}
  function cancel(){const state=active;active=null;if(state)dispose(state);}
  function emit(state,type,error){const fn=state.u["on"+type];if(typeof fn==="function")fn.call(state.u,{type,error,utterance:state.u,charIndex:0});}
  function play(u){
@@ -40,14 +40,16 @@ function createSharedVoice(win,ids){
   cancel();let audio;
   try{audio=new win.Audio();}catch{return false;}
   const state={audio,u,started:false};active=state;
+  const targetRate=/^tr(?:[-_]|$)/i.test(u.lang||'')?1:Math.min(2,Math.max(.5,Number(u.rate)||1));
   function finish(error){if(active!==state)return;active=null;dispose(state);emit(state,error?"error":"end",error);}
-  audio.onplaying=()=>{if(active===state&&!state.started){state.started=true;emit(state,"start");}};
+  audio.onloadedmetadata=()=>{if(active===state){try{audio.playbackRate=targetRate;}catch{}}};
+  audio.onplaying=()=>{if(active===state&&!state.started){state.started=true;try{audio.playbackRate=targetRate;}catch{}emit(state,"start");}};
   audio.onended=()=>finish();
   audio.onerror=()=>finish("audio-unavailable");
   try{
    audio.crossOrigin="anonymous";audio.preload="auto";
    // Turkish recordings play exactly as produced; English keeps the requested teaching speed.
-   audio.playbackRate=/^tr(?:[-_]|$)/i.test(u.lang||'')?1:Math.min(2,Math.max(.5,Number(u.rate)||1));
+   audio.playbackRate=targetRate;
    audio.volume=Math.min(1,Math.max(0,Number.isFinite(u.volume)?u.volume:1));audio.preservesPitch=true;
    audio.src=url;
    const promise=audio.play();if(promise&&typeof promise.catch==="function")promise.catch(e=>finish(e?.name==="NotAllowedError"?"not-allowed":"audio-unavailable"));

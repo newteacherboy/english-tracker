@@ -146,35 +146,77 @@ window.dmGameVoiceBlocked=function(){
 // All existing cards, games and lessons use this shared native speech path.
 if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='function'){
  const synth=window.speechSynthesis,nativeSpeak=window.dmNativeSpeechSpeak||synth.speak.bind(synth),nativeCancel=synth.cancel.bind(synth);
- synth.cancel=function(){voiceGeneration++;clearTimeout(speechTimer);window.dmSharedVoice?.cancel();return nativeCancel();};
+ let pendingSpeakTimer=0,lastNativeCancelAt=0;
+ function cancelNativeIfBusy(){
+  try{
+   if(synth.speaking||synth.pending||synth.paused){
+    lastNativeCancelAt=Date.now();
+    nativeCancel();
+   }
+  }catch{}
+ }
+ function startNativeSpeak(u,ticket){
+  const run=()=>{
+   if(ticket!==voiceGeneration)return;
+   pendingSpeakTimer=0;
+   try{
+    if(synth.paused)synth.resume();
+    if(u.voice&&u.voice.localService===false&&Number(u.pitch)>1.05)u.pitch=1;
+    nativeSpeak(u);
+   }catch{u.onerror?.({error:'synthesis-failed'});}
+  };
+  if(synth.speaking||synth.pending||synth.paused)cancelNativeIfBusy();
+  const elapsed=Date.now()-lastNativeCancelAt;
+  if(lastNativeCancelAt&&elapsed<95){
+   clearTimeout(pendingSpeakTimer);
+   pendingSpeakTimer=setTimeout(run,Math.max(45,95-elapsed));
+  }else{
+   run();
+  }
+ }
+ synth.cancel=function(){
+  voiceGeneration++;
+  clearTimeout(speechTimer);
+  clearTimeout(pendingSpeakTimer);pendingSpeakTimer=0;
+  window.dmSharedVoice?.cancel();
+  cancelNativeIfBusy();
+ };
  synth.speak=function(u){
   if(!u||!String(u.text||'').trim())return;
   if(window.dmGameVoiceBlocked())return;
-  voiceGeneration++;clearTimeout(speechTimer);const ticket=voiceGeneration;
+  voiceGeneration++;clearTimeout(speechTimer);clearTimeout(pendingSpeakTimer);pendingSpeakTimer=0;
+  const ticket=voiceGeneration;
   try{
-   synth.resume();
    if(!/^tr/i.test(u.lang||'')){
-    const voice=englishVoice();u.lang=voice?.lang||u.lang||'en-US';u.voice=voice;
+    const voice=englishVoice();
+    u.lang=voice?.lang||u.lang||'en-US';
+    if(voice)u.voice=voice;
    }
-   u.volume=1;
-   const onstart=u.onstart,onend=u.onend,onerror=u.onerror;let started=false;
+   u.volume=Number.isFinite(u.volume)?Math.min(1,Math.max(0,u.volume)):1;
+   const onstart=u.onstart,onend=u.onend,onerror=u.onerror;let started=false,fellBackToNative=false;
+   const shared=window.dmSharedVoice,turkish=/^tr(?:[-_]|$)/i.test(u.lang||'');
    u.onstart=function(e){if(ticket===voiceGeneration){started=true;clearTimeout(speechTimer);listeningStatus('');}onstart?.call(this,e);};
    u.onend=function(e){if(ticket===voiceGeneration)clearTimeout(speechTimer);onend?.call(this,e);};
    u.onerror=function(e){
-    if(ticket===voiceGeneration&&!['canceled','interrupted'].includes(e.error)){
+    if(ticket===voiceGeneration&&!turkish&&!fellBackToNative&&e?.error==='audio-unavailable'){
+     fellBackToNative=true;
      clearTimeout(speechTimer);
-     listeningStatus(e.error==='turkish-recording-missing'?'Bu Türkçe ses kaydı henüz hazır değil.':e.error==='not-allowed'?'Sesi başlatmak için Dinle düğmesine tekrar dokun.':['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e.error)?'İngilizce okuma sesi bulunamadı. Telefonun metinden sese ayarlarında İngilizce sesini etkinleştirip tekrar dene.':'Ses açılamadı. Telefonun medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);
+     startNativeSpeak(u,ticket);
+     return;
+    }
+    if(ticket===voiceGeneration&&!['canceled','interrupted'].includes(e?.error)){
+     clearTimeout(speechTimer);
+     listeningStatus(e?.error==='turkish-recording-missing'?'Bu Türkçe ses kaydı henüz hazır değil.':e?.error==='not-allowed'?'Sesi başlatmak için Dinle düğmesine tekrar dokun.':['voice-unavailable','language-unavailable','synthesis-unavailable'].includes(e?.error)?'İngilizce okuma sesi bulunamadı. Telefonun metinden sese ayarlarında İngilizce sesini etkinleştirip tekrar dene.':'Ses açılamadı. Telefonun medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);
     }
     onerror?.call(this,e);
    };
    window.dmCurrentUtterance=u;listeningStatus('');
    // Never silently switch Turkish learning audio to a different device voice.
-   const shared=window.dmSharedVoice,turkish=/^tr(?:[-_]|$)/i.test(u.lang||'');
    if(shared?.urlFor(String(u.text||''),u.lang)){
-    nativeCancel();
-    if(!shared.play(u)){shared.cancel();if(turkish){u.onerror?.({error:'audio-unavailable'});return;}nativeSpeak(u);}
-   }else{shared?.cancel();if(turkish){nativeCancel();u.onerror?.({error:'turkish-recording-missing'});return;}nativeSpeak(u);}
-   if(!started)speechTimer=setTimeout(()=>{if(ticket===voiceGeneration&&!started)listeningStatus('Ses başlamadı. Bağlantını ve medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);},4000);
+    cancelNativeIfBusy();
+    if(!shared.play(u)){shared.cancel();if(turkish){u.onerror?.({error:'audio-unavailable'});return;}fellBackToNative=true;startNativeSpeak(u,ticket);}
+   }else{shared?.cancel();if(turkish){cancelNativeIfBusy();u.onerror?.({error:'turkish-recording-missing'});return;}fellBackToNative=true;startNativeSpeak(u,ticket);}
+   if(!started)speechTimer=setTimeout(()=>{if(ticket===voiceGeneration&&!started)listeningStatus('Ses başlamadı. Bağlantını ve medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);},4500);
   }catch{listeningStatus('Ses açılamadı. Dinle düğmesine tekrar dokun.',u.text);}
  };
 }

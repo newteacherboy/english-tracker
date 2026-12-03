@@ -603,18 +603,54 @@ function ysNoktalar(x1, x2) {
 
 function ysPapiMarkup(){return window.dmPapiSplash?.characterMarkup?.() || window.dmLivePapi?.markup?.() || '<img src="daily-gift-assets/papi-streak-3d.webp" alt="Papi" width="60" height="66">';}
 let ysEmotionIndex=0,ysSpeech=null,ysSpeechTimer=null;
+const YS_SPEEDS=[{rate:0.78,label:'🐢 Yavaş'},{rate:0.92,label:'⚡ Normal'},{rate:1.06,label:'🚀 Hızlı'}];
+function ysVoicePrefs(){
+ let muted=false,rate=0.92;
+ try{
+  muted=localStorage.getItem('dm_papi_voice_muted')==='1';
+  const saved=Number(localStorage.getItem('dm_papi_voice_rate'));
+  if(YS_SPEEDS.some(x=>Math.abs(x.rate-saved)<0.02))rate=saved;
+ }catch{}
+ return {muted,rate};
+}
+function ysSyncVoiceButtons(){
+ const {muted,rate}=ysVoicePrefs();
+ const muteBtn=document.getElementById('ysMuteBtn');
+ if(muteBtn){muteBtn.textContent=muted?'🔇 Ses Kapalı':'🔊 Ses Açık';muteBtn.setAttribute('aria-pressed',String(muted));muteBtn.classList.toggle('is-muted',muted);}
+ const speedBtn=document.getElementById('ysSpeedBtn');
+ if(speedBtn){const cur=YS_SPEEDS.find(x=>Math.abs(x.rate-rate)<0.02)||YS_SPEEDS[1];speedBtn.textContent=cur.label;}
+}
+function ysToggleMute(){
+ const cur=ysVoicePrefs();const next=!cur.muted;
+ try{localStorage.setItem('dm_papi_voice_muted',next?'1':'0');}catch{}
+ ysSyncVoiceButtons();
+ if(next){ysSpeechStop();ysCallState('idle','Ses kapalı · Sıra sende');}
+ else ysPapiReplay();
+}
+function ysCycleSpeed(){
+ const cur=ysVoicePrefs();
+ const idx=YS_SPEEDS.findIndex(x=>Math.abs(x.rate-cur.rate)<0.02);
+ const next=YS_SPEEDS[(idx+1+YS_SPEEDS.length)%YS_SPEEDS.length];
+ try{localStorage.setItem('dm_papi_voice_rate',String(next.rate));}catch{}
+ ysSyncVoiceButtons();
+ if(!cur.muted)ysPapiReplay();
+}
 function ysCallState(state,message){const root=document.querySelector('.ys-call');if(!root)return;root.dataset.voice=state;const status=document.getElementById('ysVoiceStatus');if(status)status.textContent=message;const mic=document.getElementById('yoSMik');if(mic){mic.classList.toggle('dinliyor',state==='listening');mic.setAttribute('aria-pressed',String(state==='listening'));mic.querySelector('span').textContent=state==='listening'?'Dinliyorum…':'Konuşmak için dokun';}}
 function ysPapiSpeak(text){
  sohbetMikDur();ysSpeechStop();const owner=sh,step=sh?.i;
+ const cleanText=String(text||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();
+ if(!cleanText){ysCallState('idle','Sıra sende');return;}
+ const prefs=ysVoicePrefs();
+ if(prefs.muted){ysCallState('idle','Ses kapalı · Sıra sende');return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){ysCallState('idle','Sıra sende');return;}
- const u=new SpeechSynthesisUtterance(text);ysSpeech=u;u.lang='en-US';
- // A lightly raised character voice, with a clear pace for English learners.
- u.pitch=1.2;u.rate=.92;u.volume=1;
+ const u=new SpeechSynthesisUtterance(cleanText);ysSpeech=u;u.lang='en-US';
+ // Clear, natural pace with user-configurable speed and safe pitch across voices.
+ u.pitch=1.06;u.rate=prefs.rate;u.volume=1;
  const done=()=>{if(ysSpeech!==u)return;ysSpeech=null;clearTimeout(ysSpeechTimer);document.querySelectorAll('[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));if(sh===owner&&sh?.i===step)ysCallState('idle','Sıra sende');};
  u.onstart=()=>{if(ysSpeech!==u)return;document.querySelectorAll('.ys-call-character,.ys-ust-kus').forEach(e=>e.dataset.speaking='true');ysCallState('speaking','Papi konuşuyor…');};u.onend=done;u.onerror=done;
- try{speechSynthesis.speak(u);ysSpeechTimer=setTimeout(done,20000);}catch{done();}
+ try{speechSynthesis.speak(u);ysSpeechTimer=setTimeout(done,22000);}catch{done();}
 }
-function ysSpeechStop(){clearTimeout(ysSpeechTimer);ysSpeech=null;window.speechSynthesis?.cancel();document.querySelectorAll('[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));}
+function ysSpeechStop(){clearTimeout(ysSpeechTimer);const hadSpeech=!!ysSpeech;ysSpeech=null;if(hadSpeech||window.dmSharedVoice?.speaking||window.dmSharedVoice?.pending||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)window.speechSynthesis?.cancel();document.querySelectorAll('[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));}
 function ysPapiReact(button){
  const emotions=['happy','curious','love','surprised','cool'];button.dataset.emotion=emotions[ysEmotionIndex++%emotions.length];
  button.classList.remove('ys-papi-react');void button.offsetWidth;button.classList.add('ys-papi-react');
@@ -760,14 +796,14 @@ function sohbetDuragiBaslat(i,kaynak,runId,run){
       <section class="ys-call-scene"><span class="ys-touch-hint">Papi’ye dokun ✨</span>
       <button type="button" class="ys-call-character dm-lp" data-emotion="neutral" onclick="ysPapiReact(this)" aria-label="Papi’ye dokun, konuşsun ve duygusu değişsin">${ysPapiMarkup().replace('viewBox="0 0 400 440"','viewBox="60 20 280 345" preserveAspectRatio="xMidYMid slice"')}</button>
       <div class="ys-voice-pill"><span class="ys-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="ysVoiceStatus" role="status">Papi hazırlanıyor…</span></div></section>
-      <div class="ys-question"><span class="ys-question-label">Papi</span><p id="ysCurrentQuestion"></p><button type="button" onclick="ysPapiReplay()">◖)) Tekrar dinle</button></div>
+      <div class="ys-question"><span class="ys-question-label">Papi</span><p id="ysCurrentQuestion"></p><div class="ys-question-actions"><button type="button" onclick="ysPapiReplay()">◖)) Tekrar dinle</button><button type="button" id="ysSpeedBtn" class="ys-voice-ctrl" onclick="ysCycleSpeed()" aria-label="Papi konuşma hızını değiştir">⚡ Normal</button><button type="button" id="ysMuteBtn" class="ys-voice-ctrl" onclick="ysToggleMute()" aria-label="Papi sesini aç veya kapat" aria-pressed="false">🔊 Ses Açık</button></div></div>
       <div class="yo-s-ipucu" id="yoSIpucu"></div><p id="ysAnswerStatus" role="status"></p>
       <div class="ys-call-controls"><button type="button" class="ys-side-control" id="ysTranscriptButton" onclick="ysTranscript(true)" aria-label="Konuşmanın tüm metnini göster" aria-expanded="false" aria-controls="ysTranscript"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h4"/></svg><span>Konuşma metni</span></button>
       <button type="button" class="yo-s-mik" id="yoSMik" onclick="sohbetMik()" aria-label="Mikrofonla cevap ver" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3M8 22h8"/></svg><span>Konuşmak için dokun</span></button>
       <button type="button" class="ys-side-control" onclick="sohbetDurdur()" aria-label="Konuşmayı ve mikrofonu durdur"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="3"/></svg><span>Durdur</span></button></div>
       <div class="yo-s-giris ys-text-fallback"><input id="yoSInput" aria-label="Yazarak cevap ver" placeholder="İstersen yaz…" maxlength="400" autocomplete="off" onkeydown="if(event.key==='Enter')sohbetGonder()"><button type="button" onclick="sohbetGonder()" aria-label="Gönder">➤</button></div>
       <section class="ys-transcript" id="ysTranscript" role="dialog" aria-modal="true" aria-labelledby="ysTranscriptTitle" hidden><div class="ys-transcript-card"><header><h2 id="ysTranscriptTitle">Konuşmanın tamamı</h2><button type="button" onclick="ysTranscript(false)" aria-label="Konuşma metnini kapat">×</button></header><div class="yo-s-akis" id="yoSAkis" role="log" aria-label="Papi ve senin konuşmaların"></div></div></section></div>`;
-    ysViewportStart();document.getElementById('tab-sohbet').scrollTop=0;
+    ysViewportStart();ysSyncVoiceButtons();document.getElementById('tab-sohbet').scrollTop=0;
     sohbetPapaganSoyle();
   },()=>sh===o);
 }
@@ -818,18 +854,19 @@ async function sohbetGonder(metin) {
    const r=await window.dmPapiChat.request('answer',o.pending);if(sh!==o)return;o.pending=null;
    if(inp)inp.value='';const benBalon=sohbetBalon('ben',yoGuvenliMetin(metin));
    o.d=r.correctCount;o.y=r.wrongCount;o.ilk=r.firstCount;o.deneme=r.attempts;
-   const reaction=r.accepted?ysAnswerReaction(s,metin,o.i):'';
-   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent=r.tooShort?'En az '+r.minimum+' kelimeyle anlat.':r.accepted?'Cevabın uygun.':r.advance?'Örnek cevaba göz at.':'İpucuna bakıp kendi cevabını ver.';
+   const reaction=r.accepted?(r.aiReply||ysAnswerReaction(s,metin,o.i)):(r.aiReply||'');
+   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent=r.tooShort?'En az '+r.minimum+' kelimeyle anlat.':(r.aiTip||(r.accepted?'Cevabın uygun.':r.advance?'Örnek cevaba göz at.':'İpucuna bakıp kendi cevabını ver.'));
    document.querySelector('.ys-call-character')?.setAttribute('data-emotion',r.accepted?'happy':'curious');ysCallState('idle',r.accepted?'Cevabını anladım.':'Sıra sende');
-   if(r.tooShort){sohbetBalon('hata','✍️ Güzel başlangıç! En az '+r.minimum+' kelimeyle anlat.');o.kilit=false;return;}
+   if(r.tooShort){sohbetBalon('hata','✍️ Güzel başlangıç! En az '+r.minimum+' kelimeyle anlat.');if(r.aiReply)ysPapiSpeak(r.aiReply);o.kilit=false;return;}
    if(r.accepted){benBalon?.classList.add('parla');ysPatlat(benBalon,['✨','⭐','🎉'],10);yoSes('dogru');}
    else {
     yoSes('yanlis');benBalon?.classList.add('ys-salla');
-    const model='For example: '+s.ornek;
-    sohbetBalon('hata',r.advance?yoGuvenliMetin(model):yoGuvenliMetin(s.tr)+' '+yoGuvenliMetin(s.ornek));
-    if(r.advance){o.spokenLine=model;document.getElementById('ysCurrentQuestion').textContent=model;}
+    const model=r.aiReply||('For example: '+s.ornek);
+    sohbetBalon('hata',r.advance?yoGuvenliMetin(model):yoGuvenliMetin(r.aiTip||s.tr)+' '+yoGuvenliMetin(s.ornek));
+    if(r.advance){o.spokenLine=model;document.getElementById('ysCurrentQuestion').textContent=model;ysPapiSpeak(model);}
+    else if(r.aiReply){sohbetBalon('p',yoGuvenliMetin(r.aiReply));ysPapiSpeak(r.aiReply);}
    }
-   if(r.advance)sohbetIleri(r.accepted?550:2400,reaction);else o.kilit=false;
+   if(r.advance)sohbetIleri(r.accepted?550:2600,r.accepted?reaction:'');else o.kilit=false;
   }catch(e){if(sh===o){sohbetBalon('hata',yoGuvenliMetin(e.message)+' Aynı cevabı yeniden gönderebilirsin.');ysCallState('idle',e.message+' Yeniden deneyebilirsin.');o.kilit=false;}}
 }
 
