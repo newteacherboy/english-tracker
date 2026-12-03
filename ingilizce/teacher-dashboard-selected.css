@@ -322,3 +322,99 @@ html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDoc
   #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-brand {min-height:25px!important}
   #tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-hero>img:first-child {height:58px!important}
 }
+
+/* Unified teacher home. Keep every action reachable on shorter screens. */
+#tpTeacherHome .tp-home-inner:has(#dmTeacherDesignV2.dm-approved-home) {
+  overflow-y:auto!important;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home {
+  height:auto!important;
+}
+#tpTeacherHome .dm-approved-home .dm-midnight-brand {
+  justify-content:space-between;
+}
+#tpTeacherHome .dm-approved-home .dm-home-account {
+  position:relative;
+  z-index:5;
+}
+#tpTeacherHome .dm-approved-home :is(.dm-home-account summary,.dm-home-teacher-code button) {
+  border:0;
+  border-radius:13px;
+  padding:8px 12px;
+  min-height:36px;
+  background:var(--tp-home-coral);
+  color:#fff;
+  font:900 clamp(11px,3.1vw,15px)/1.2 Nunito,system-ui,sans-serif;
+  cursor:pointer;
+}
+#tpTeacherHome .dm-approved-home .dm-home-account summary {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  list-style:none;
+}
+#tpTeacherHome .dm-approved-home .dm-home-account summary::-webkit-details-marker {
+  display:none;
+}
+#tpTeacherHome .dm-approved-home .dm-home-account-menu {
+  position:absolute;
+  inset:calc(100% + 6px) 0 auto auto;
+  width:min(260px,85vw);
+  padding:6px;
+  border:1px solid var(--tp-home-line);
+  border-radius:15px;
+  background:#fff;
+  box-shadow:0 8px 24px #30223930;
+}
+#tpTeacherHome .dm-approved-home .dm-home-account-menu button {
+  display:block;
+  width:100%;
+  min-height:42px;
+  padding:8px 12px;
+  border:0;
+  border-radius:9px;
+  background:#fff;
+  color:var(--tp-home-ink);
+  text-align:start;
+  font:800 14px/1.25 Nunito,system-ui,sans-serif;
+  cursor:pointer;
+}
+#tpTeacherHome .dm-approved-home .dm-home-account-menu button:hover,
+#tpTeacherHome .dm-approved-home .dm-home-account-menu [data-account-action="logout"] {
+  background:#ffe9ed;
+  color:#a71536;
+}
+#tpTeacherHome .dm-approved-home .dm-home-teacher-code {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  align-items:center;
+  gap:clamp(5px,2vw,12px);
+  padding:5px 9px;
+  border-radius:13px;
+  background:#fff0f2;
+  color:var(--tp-home-ink);
+  font:900 clamp(11px,3vw,15px)/1.2 Nunito,system-ui,sans-serif;
+}
+#tpTeacherHome .dm-approved-home .dm-home-teacher-code strong {
+  background:#fff;
+  border-radius:8px;
+  padding:6px 2px;
+  text-align:center;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-actions>button.dm-home-primary {
+  border-color:transparent!important;
+  background:var(--tp-home-coral)!important;
+  color:#fff!important;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-actions>button.dm-home-primary img {
+  filter:brightness(0) invert(1);
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home .dm-midnight-actions>button.dm-home-invite {
+  border-color:#f8cbd2!important;
+  background:#ffe9ed!important;
+  color:#a71536!important;
+}
+@media(max-height:510px) and (min-width:500px) {
+  #tpTeacherHome .dm-approved-home .dm-home-teacher-code {grid-column:1}
+  #tpTeacherHome .dm-approved-home .dm-midnight-section:has(.dm-midnight-actions) {grid-row:2 / 7}
+}

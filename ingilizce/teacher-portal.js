@@ -494,13 +494,13 @@
    dock=document.createElement('nav');dock.id='tpTeacherDock';dock.setAttribute('aria-label','Öğretmen menüsü');
    const tabs=[
     ['home','home','Ana Sayfa'],['games','games','Oyunlar'],['study','book','Konu Anlat'],
-    ['league','trophy','Sınıfım'],['panel','cap','Öğretmen Paneli']
+    ['league','trophy','Sınıfım']
    ];
    dock.innerHTML=tabs.map(([route,icon,label])=>
     `<button type="button" data-route="${route}"><img class="tp-dock-icon" src="teacher-dashboard-assets/${icon}.svg" alt="" width="34" height="34"><span class="tp-dock-label">${label}</span></button>`
    ).join('');
    document.body.append(dock);
-   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else if(route==='panel')teacherDashboardShow();else teacherDestination(route);});
+   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else teacherDestination(route);});
   }
   dock.hidden=false;
   for(const name of ['display','visibility','opacity'])if(dock.style.getPropertyValue(name))dock.style.removeProperty(name);
@@ -1205,7 +1205,31 @@
   if(document.body)switchToParkur();else document.addEventListener('DOMContentLoaded',switchToParkur,{once:true});
  }
 
- window.dmTeacherPortal={addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openSmartboardHub,openMessages:()=>teacherDashboardAction('messages'),openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games')return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
+ async function runHomeAction(action){
+  if(!mode)return;
+  if(action!=='copyCode'&&action!=='invite')return teacherDashboardAction(action);
+  const teacherToken=state()?.teacherToken;
+  const controlId=action==='copyCode'?'cogK1':'cogK2';
+  try{
+   // Use the account-scoped identity and the original QR/clipboard handlers.
+   if(!teacherToken||window.dmTeacherVerifiedAdminToken!==teacherToken||!document.getElementById(controlId)){
+    await prepareTeacherTools();
+   }
+   if(teacherToken!==state()?.teacherToken)return;
+   const control=document.getElementById(controlId);
+   if(!control)throw Error('Öğretmen kodu alınamadı.');
+   if(action==='invite'){control.click();return;}
+   const code=control.closest('#cogOgretmenKart')?.querySelector('.kod')?.textContent?.trim();
+   if(!code||code==='—')throw Error('Öğretmen kodu alınamadı.');
+   try{
+    await navigator.clipboard.writeText(code);
+    window.yoToast?.('Öğretmen kodu kopyalandı.');
+   }catch{
+    if(teacherToken===state()?.teacherToken)window.prompt('Öğretmen kodunu kopyala',code);
+   }
+  }catch(error){showTeacherToolError(error);}
+ }
+ window.dmTeacherPortal={runHomeAction,addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openSmartboardHub,openMessages:()=>teacherDashboardAction('messages'),openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games')return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
  if(document.body.dataset.teacherReset==='1'){resetPage();return;}
  if(mode){document.body.classList.add('dm-teacher-portal');document.documentElement.classList.add('dm-teacher-portal');document.documentElement.classList.add('tp-home-starting');window.cikisYap=window.dmTeacherPortalExit;window.siniftaOyunModuAc=()=>{document.getElementById('ogretmenMenuModal')?.style.setProperty('display','none');teacherDestination('games');};}
  let scheduled=false;const observe=()=>{if(scheduled||window.dmPerf?.pausePortalUpdates?.())return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(window.dmPerf?.pausePortalUpdates?.())return;decorate();if(mode){suppressPreviewPrompts();hideTeacherHeader();const n=document.getElementById('bottomNavMobile');n?.querySelectorAll('.bn-item').forEach(i=>{if((i.dataset.ekran==='tab-profil'||/^(profil|profilim)$/i.test((i.textContent||'').trim())))i.remove();});}});};new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});decorate();wrapGames();

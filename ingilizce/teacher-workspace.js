@@ -1,7 +1,7 @@
 /* Keep the teacher workspace open while child screens come and go. */
 (()=>{'use strict';
 const style=document.createElement('link');style.rel='stylesheet';style.href='teacher-workspace.css?v=20261110-spacious-home-3';document.head.append(style);
-const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261201-dock';document.head.append(selectedStyle);
+const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261203-unified';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
  const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
@@ -367,7 +367,16 @@ function dmMidnightHome(board,openOriginal){
  const icon=name=>`<img class="dm-approved-icon" src="teacher-dashboard-assets/${name}.svg" alt="" aria-hidden="true">`;
  board.className='dm-v2-dashboard dm-midnight-home dm-approved-home';
  board.innerHTML=`
-  <header class="dm-midnight-brand"><span><i aria-hidden="true">${icon('cap')}</i> Diji Medu</span><span>Öğretmen Paneli</span></header>
+  <header class="dm-midnight-brand"><span><i aria-hidden="true">${icon('cap')}</i> Diji Medu</span><details class="dm-home-account">
+    <summary><span aria-hidden="true">⚙</span> Hesap Ayarları</summary>
+    <div class="dm-home-account-menu">
+     <button type="button" data-account-action="code">Giriş Kodunu Değiştir</button>
+     <button type="button" data-account-action="switchAccount">Hesap Değiştir</button>
+     <button type="button" data-account-action="settings">Ayarlar</button>
+     <button type="button" data-account-action="plans">Öğretmen Paketleri</button>
+     <button type="button" data-account-action="logout">Çıkış Yap</button>
+    </div>
+   </details></header>
   <section class="dm-midnight-hero dm-midnight-raised dm-approved-welcome" aria-labelledby="dmTeacherGreeting">
    <img src="papi-help-v2.png" alt="">
    <div>
@@ -379,9 +388,13 @@ function dmMidnightHome(board,openOriginal){
     </div>
    </div>
   </section>
+  <div class="dm-home-teacher-code">
+   <span>Öğretmen Kodu</span><strong aria-label="Öğretmen kodu gizli">••••••••</strong>
+   <button type="button">Kopyala</button>
+  </div>
   <div class="dm-midnight-smartboard-row">
   <button type="button" class="dm-midnight-smartboard-cta" data-teacher-smartboard-open aria-label="Papi ile Akıllı Tahtada Aç" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border:0;border-radius:16px;background:linear-gradient(135deg,#0f8b7d 0%,#0a6359 100%);color:#fff;box-shadow:0 3px 0 #074740;font:900 15px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;text-align:left;box-sizing:border-box">
-   <span style="display:flex;align-items:center;gap:10px;min-width:0"><span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px;flex:none">🖥️</span><span style="min-width:0"><strong style="display:block;font-size:15px;color:#fff">Akıllı Tahtada Aç</strong><small style="display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.88)">QR veya kodla Sınıf Oyunlarını tahtada başlat</small></span></span><span aria-hidden="true" style="font-size:20px;font-weight:900;flex:none">›</span>
+   <span style="display:flex;align-items:center;gap:10px;min-width:0"><span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px;flex:none">🖥️</span><span style="min-width:0"><strong style="display:block;font-size:15px;color:#fff">Akıllı Tahtada Aç / Yönet</strong><small style="display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.88)">QR veya kodla Sınıf Oyunlarını tahtada başlat</small></span></span><span aria-hidden="true" style="font-size:20px;font-weight:900;flex:none">›</span>
   </button>
   </div>
   <div class="dm-midnight-home-links">
@@ -397,6 +410,27 @@ function dmMidnightHome(board,openOriginal){
    <h2 id="dmHomeActions"><i aria-hidden="true">${icon('sparkle')}</i> Hızlı İşlemler</h2>
    <div class="dm-midnight-actions"></div>
   </section>`;
+ const runAccountAction=action=>window.dmTeacherPortal?.runHomeAction?.(action);
+ const account=board.querySelector('.dm-home-account');
+ const accountButton=account.querySelector('summary');
+ account.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&account.open){
+   event.stopPropagation();
+   account.open=false;
+   accountButton.focus();
+  }
+ });
+ board.addEventListener('click',event=>{
+  if(!account.contains(event.target))account.open=false;
+ });
+ account.querySelectorAll('[data-account-action]').forEach(button=>{
+  button.onclick=()=>{
+   account.open=false;
+   accountButton.focus();
+   runAccountAction(button.dataset.accountAction);
+  };
+ });
+ board.querySelector('.dm-home-teacher-code button').onclick=()=>runAccountAction('copyCode');
  const classes=()=>window.dmTeacherClassesOpen?window.dmTeacherClassesOpen():openOriginal('classroom');
  board.querySelector('[data-home-students]').onclick=dmStudentList;
  board.querySelector('[data-home-classes]').onclick=classes;
@@ -418,13 +452,14 @@ function dmMidnightHome(board,openOriginal){
  add(shortcuts,'Sınıf Oluştur',icon('people-add'),()=>openOriginal('classroom'));
  add(shortcuts,'Artı-Eksi Ver',icon('plus-minus'),()=>openOwnedTool('performance'));
  const actions=board.querySelector('.dm-midnight-actions');
- add(actions,'Ödev Ver',icon('clipboard'),()=>openOwnedTool('legacyHomework'));
+ add(actions,'Öğrenci Ekle',icon('people-add'),()=>runAccountAction('students')).classList.add('dm-home-primary');
+ add(actions,'Davet Et','🔗',()=>runAccountAction('invite')).classList.add('dm-home-invite');
+ add(actions,'Ödev Ver / Ödevler',icon('clipboard'),()=>openOwnedTool('legacyHomework'));
  add(actions,'Sınıfına Duyuru Yap',icon('megaphone'),()=>openOwnedTool('legacyAnnouncement'));
  const chat=add(actions,'Öğrenci Sohbetleri',icon('chat'),()=>dmUseTool('öğrenci sohbetleri'));
  const badge=document.createElement('span');badge.className='dm-v2-chat-badge';badge.dataset.v2ChatCount='';badge.hidden=true;chat.querySelector('i').after(badge);
- add(actions,'Sınıfım',icon('chart'),()=>window.dmTeacherLeagueOpen?.());
+ add(actions,'Öğrenci Şifresi Sıfırla','🔑',()=>runAccountAction('studentDetails'));
  add(actions,'Yarışma Yaptır',icon('games'),()=>openOriginal('game'));
- add(actions,'Konu Anlat',icon('books'),()=>openOriginal('study'));
  // No "Tüm araçlar" DOM is created for regular teachers.
  board.dmSyncAdminTools=verified=>{
   const previous=board.querySelector('.dm-midnight-tools');

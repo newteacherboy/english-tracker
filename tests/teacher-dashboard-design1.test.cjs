@@ -13,6 +13,7 @@ const assets='ingilizce/teacher-dashboard-assets';
 function mount(){
  const dom=new JSDOM('<!doctype html><html><head></head><body><main id="tpTeacherHome"><div class="tp-home-inner"><section id="mount"></section></div></main></body></html>',{url:'https://app.dijimedu.com/ingilizce/',runScripts:'outside-only'});
  const w=dom.window,calls=[];w.__calls=calls;
+ w.dmTeacherPortal={runHomeAction:action=>calls.push('account:'+action)};
  w.dmTeacherPortalParkur=()=>calls.push('parkur');
  w.dmTeacherClassesOpen=()=>calls.push('classes');
  w.dmTeacherLeagueOpen=()=>calls.push('classroom');
@@ -45,12 +46,12 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
 
  }
  assert.match(source,/teacher-dashboard-selected\.css\?v=20261130-coral-home/);
- assert.ok(index.includes('teacher-workspace.js?v=20261130-teacher-coral'));
+ assert.ok(index.includes('teacher-workspace.js?v=20261203-teacher-unified'));
  assert.match(css,/\.dm-midnight-actions\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
  assert.match(portal,/\['league','trophy','Sınıfım'\]/);
  assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
 });
-test('design 1 preserves 3 quick-access cards, 6 two-column actions, Papi, stats and personal Parkur',()=>{
+test('design 1 preserves 3 quick-access cards, 7 two-column actions, Papi, stats and personal Parkur',()=>{
  const f=mount();
  try{
   const b=f.board;
@@ -58,9 +59,9 @@ test('design 1 preserves 3 quick-access cards, 6 two-column actions, Papi, stats
   assert.ok(b.querySelector('.dm-approved-welcome>img[src="papi-help-v2.png"]'));
   assert.equal(b.querySelectorAll('.dm-midnight-stats button').length,2);
   assert.equal(b.querySelectorAll('.dm-midnight-shortcuts>button').length,3);
-  assert.equal(b.querySelectorAll('.dm-midnight-actions>button').length,6);
+  assert.equal(b.querySelectorAll('.dm-midnight-actions>button').length,7);
   assert.deepEqual([...b.querySelectorAll('.dm-midnight-shortcuts>button strong')].map(x=>x.textContent),['Sözlü Yap','Sınıf Oluştur','Artı-Eksi Ver']);
-  assert.deepEqual([...b.querySelectorAll('.dm-midnight-actions>button strong')].map(x=>x.textContent),['Ödev Ver','Sınıfına Duyuru Yap','Öğrenci Sohbetleri','Sınıfım','Yarışma Yaptır','Konu Anlat']);
+  assert.deepEqual([...b.querySelectorAll('.dm-midnight-actions>button strong')].map(x=>x.textContent),['Öğrenci Ekle','Davet Et','Ödev Ver / Ödevler','Sınıfına Duyuru Yap','Öğrenci Sohbetleri','Öğrenci Şifresi Sıfırla','Yarışma Yaptır']);
   for(const im of b.querySelectorAll('img[src$=".svg"]')){
    const local=path.join('ingilizce',im.getAttribute('src'));
    assert.ok(fs.existsSync(local),local);
@@ -80,8 +81,21 @@ test('approved cards call the same working teacher handlers, never placeholder l
   [...f.board.querySelectorAll('.dm-midnight-actions>button')].forEach(x=>x.click());
   assert.deepEqual(f.calls,[
    'oral','route:classroom','owned:performance',
-   'owned:legacyHomework','owned:legacyAnnouncement','tool:öğrenci sohbetleri','classroom',
-   'route:game','route:study'
+   'account:students','account:invite','owned:legacyHomework','owned:legacyAnnouncement',
+   'tool:öğrenci sohbetleri','account:studentDetails','route:game'
   ]);
+ }finally{f.close()}
+});
+
+test('account settings and teacher code use the home actions',()=>{
+ const f=mount();
+ try{
+  const account=f.board.querySelector('.dm-home-account');
+  account.open=true;
+  account.querySelector('[data-account-action="code"]').click();
+  assert.equal(account.open,false);
+  f.board.querySelector('.dm-home-teacher-code button').click();
+  assert.deepEqual(f.calls,['account:code','account:copyCode']);
+  assert.doesNotMatch(portal,/\['panel','cap','Öğretmen Paneli'\]/);
  }finally{f.close()}
 });
