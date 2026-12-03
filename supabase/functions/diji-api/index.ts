@@ -1636,6 +1636,60 @@ async function handle(req: Request, proxy: any = null) {
   if (!op) return rootData(a,String(val(body,q,"profileDelta"))==="1",String(val(body,q,"version")));
 
   // [v4.5] KİŞİSEL BİLGİLER: öğrenci kendi bilgilerini görür ve günceller.
+  if (["teacherChangeStatus", "teacherChangeRequest", "teacherChangeCancel",
+       "teacherChangeInbox", "teacherChangeDecide"].includes(op)) {
+    const teacherOp = op === "teacherChangeInbox" || op === "teacherChangeDecide";
+    const actor = teacherOp ? a?.teacher_id : a?.student_id;
+    const role = teacherOp ? "teacher" : "student";
+    if (!actor || a.role !== role || proxy || a.session_scope === "smartboard" ||
+        (!teacherOp && (a.teacher_portal_access_id || isDemo(a)))) {
+      return json({ ok: false, mesaj: "Bu işlem için kendi hesabınla giriş yap." }, 403);
+    }
+    if (op === "teacherChangeStatus") {
+      const result = await supabase.from("dm_teacher_change_requests")
+        .select("id,status,teacher:teachers!target_teacher_id(full_name,username)")
+        .eq("student_id", actor).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      if (result.error) throw result.error;
+      const row = result.data;
+      const teacher = row?.teacher as any;
+      return json({ ok: true, request: row ? {
+        id: row.id, status: row.status, teacher: teacher?.full_name || teacher?.username
+      } : null });
+    }
+    if (op === "teacherChangeInbox") {
+      const result = await supabase.from("dm_teacher_change_requests")
+        .select("id,student:students!student_id(username,full_name)")
+        .eq("target_teacher_id", actor).eq("status", "pending").order("created_at").limit(100);
+      if (result.error) throw result.error;
+      return json({ ok: true, requests: result.data });
+    }
+    if (req.method !== "POST") return json({ ok: false, mesaj: "POST gerekli." }, 405);
+    if (op === "teacherChangeRequest") {
+      const code = String(body.code || "").trim().toUpperCase();
+      if (!/^[A-Z0-9]{1,10}$/.test(code)) return json({ ok: false, mesaj: "Öğretmen kodunu kontrol et." }, 400);
+      const denied = await rate("teacher-change", actor, 8, 900);
+      if (denied) return denied;
+      const { data, error } = await supabase.rpc("dm_request_teacher_change", { p_student: actor, p_code: code });
+      if (error) throw error;
+      if (data === "pending") return json({ ok: true });
+      const message = data === "same_teacher" ? "Bu öğretmene zaten bağlısın."
+        : data === "invalid_code" ? "Öğretmen kodu bulunamadı." : "Öğretmen değişikliği şu anda yapılamıyor.";
+      return json({ ok: false, mesaj: message }, 400);
+    }
+    const decision = teacherOp ? body.decision : "cancelled";
+    const id = String(body.id || "");
+    if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ||
+        (teacherOp && !["approved", "rejected"].includes(decision))) {
+      return json({ ok: false, mesaj: "İstek veya karar geçersiz." }, 400);
+    }
+    const { data, error } = await supabase.rpc("dm_decide_teacher_change", {
+      p_request: id, p_actor: actor, p_decision: decision
+    });
+    if (error) throw error;
+    if (data !== decision) return json({ ok: false, mesaj: "İstek artık sonuçlandırılamıyor." }, 409);
+    return json({ ok: true });
+  }
+
   // Kullanıcı adı değişmez. Telefon ve e-posta silinemez, değiştirmek için mevcut şifre gerekir.
   if (op === "kisiselBilgilerim" || op === "kisiselBilgiGuncelle") {
     if (!a || a.role !== "student" || !a.student_id) return json({ ok: false, hata: "oturum", mesaj: "Önce giriş yapmalısın." }, 401);

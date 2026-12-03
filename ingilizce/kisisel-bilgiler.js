@@ -102,7 +102,7 @@
         <div class="kb-alan"><label for="kbAge">Yaş aralığım (profilimde paylaşılmaz)</label><select id="kbAge"><option value="">Seç</option><option value="under13">13 yaş altı</option><option value="teen">13–17 yaş</option><option value="adult">18 yaş ve üzeri</option></select></div>
         <div class="kb-alan"><label for="kbGoal">Öğrenme hedefim</label><select id="kbGoal"><option value="daily">Günlük yaşam</option><option value="travel">Seyahat</option><option value="school">Derslerime destek</option><option value="exam">Sınava hazırlık</option></select></div>
       </div>
-      <div class="kb-grup kb-teacher-link"><h4>🎒 Sınıfıma katıl</h4><p id="kbTeacherStatus" class="kb-ipucu" role="status"></p><p class="kb-ipucu">Öğretmeninin öğrenci davet kodunu gir veya davet bağlantısını yapıştır. Kendi öğretmen paneli giriş şifresini değil, öğrencilere verdiği kodu kullan.</p><div class="kb-alan"><label for="kbTeacherCode">Öğretmen davet kodu</label><input id="kbTeacherCode" maxlength="200" autocapitalize="characters" autocomplete="off" placeholder="Kod veya davet bağlantısı"></div><label class="kb-alan">QR kod okut<input id="kbInviteQR" type="file" accept="image/*" capture="environment"></label><button type="button" id="kbTeacherConnect" class="kb-kaydet" style="margin-top:10px;background:#087f73">Öğretmenime bağlan</button></div>
+      <div class="kb-grup kb-teacher-link"><h4 id="kbTeacherHeading">🎒 Sınıfıma katıl</h4><p id="kbTeacherStatus" class="kb-ipucu" role="status"></p><p class="kb-ipucu">Öğretmeninin öğrenci davet kodunu gir veya davet bağlantısını yapıştır. Değişiklik için yeni öğretmeninin öğrencilere verdiği davet kodunu kullan.</p><div class="kb-alan"><label for="kbTeacherCode">Öğretmen davet kodu</label><input id="kbTeacherCode" maxlength="200" autocapitalize="characters" autocomplete="off" placeholder="Kod veya davet bağlantısı"></div><label class="kb-alan">QR kod okut<input id="kbInviteQR" type="file" accept="image/*" capture="environment"></label><button type="button" id="kbTeacherConnect" class="kb-kaydet" style="margin-top:10px;background:#087f73">Öğretmenime bağlan</button><button type="button" id="kbTeacherCancel" class="kb-kaydet" hidden>İsteği geri çek</button></div>
       <div class="kb-grup" id="kbEducation"><h4>Eğitim bilgilerim</h4>
         <div class="kb-alan"><label for="kbStage">Eğitim kademem</label><select id="kbStage"><option value="">Seç</option><option value="primary">İlkokul</option><option value="middle">Ortaokul</option><option value="high">Lise</option><option value="university">Üniversite</option><option value="graduate">Mezun</option></select></div>
         <div class="kb-alan"><label for="kbOkul">Okul adı <span style="font-weight:600;color:#8a7cb8">(isteğe bağlı)</span></label><input id="kbOkul" maxlength="120"></div>
@@ -147,7 +147,31 @@
     if(secenek.zorunlu)kutu.querySelector('.kb-x').hidden=true;
 
     const $ = id => kutu.querySelector("#" + id);
-    let mevcut = d, sifreZorunlu = false;
+    let mevcut = d, sifreZorunlu = false, teacherRequest = null, teacherBusy = false;
+    const sameAccount = () => perde.isConnected && (localStorage.getItem('ing_token')||'') === ownerToken;
+    function renderTeacherChange() {
+      const linked = mevcut.ogretmenBagli;
+      const pending = teacherRequest?.status === 'pending';
+      const teacher = teacherRequest?.teacher || 'Yeni öğretmen';
+      $("kbTeacherHeading").textContent = linked ? "🎒 Öğretmen değiştir" : "🎒 Sınıfıma katıl";
+      $("kbTeacherConnect").textContent = linked ? "Bağlanma isteği gönder" : "Öğretmenime bağlan";
+      $("kbTeacherConnect").disabled = teacherBusy || pending;
+      $("kbTeacherCode").disabled = teacherBusy || pending;
+      $("kbInviteQR").disabled = teacherBusy || pending;
+      $("kbTeacherCancel").hidden = !pending;
+      $("kbTeacherCancel").disabled = teacherBusy;
+      $("kbTeacherStatus").textContent = !linked ? "Bağımsız öğreniyorsun. Öğretmen kodu isteğe bağlı."
+        : pending ? teacher + " için onay bekleniyor. Bu sırada mevcut öğretmenine bağlısın."
+        : teacherRequest?.status === 'approved' ? "Son isteğin onaylandı. Bağlandığın öğretmen " + teacher + "."
+        : teacherRequest?.status === 'rejected' ? "Son isteğin reddedildi. Mevcut öğretmenine bağlısın."
+        : "Yeni öğretmen onayladığında bağlantın değişir.";
+    }
+    async function refreshTeacherChange() {
+      const result = await istek({islem:'teacherChangeStatus'});
+      if (!sameAccount()) return;
+      if (result.ok) teacherRequest = result.request;
+      renderTeacherChange();
+    }
     function doldur(x) {
       $("kbKul").value = x.kullaniciAdi || "";
       $("kbAd").value = x.adSoyad || "";
@@ -155,7 +179,7 @@
       const pref=x.learnerProfile||{purpose:x.sinif?'school':'independent',educationStage:Number(x.sinif)<=4?'primary':Number(x.sinif)<=8?'middle':'high',ageBand:'',goal:'daily'};
       $("kbPurpose").value=pref.purpose;$("kbAge").value=pref.ageBand||'';$("kbGoal").value=pref.goal||'daily';$("kbStage").value=pref.educationStage||'';
       $("kbSinif").value=String(x.sinif||''); education(false);
-      $("kbSube").value = String(x.sube || "").toLocaleUpperCase("tr-TR");$("kbTeacherCode").value="";$("kbTeacherStatus").textContent=x.ogretmenBagli?"Bir öğretmene bağlısın. Öğrenme amacını değiştirmek bu bağlantıyı kaldırmaz.":"Bağımsız öğreniyorsun; öğretmen kodu zorunlu değil.";
+      $("kbSube").value = String(x.sube || "").toLocaleUpperCase("tr-TR");$("kbTeacherCode").value=""; renderTeacherChange();
       $("kbTel").value = telGoster(x.telefon);
       $("kbMail").value = x.email || "";
       $("kbSifre").value = "";
@@ -182,13 +206,30 @@
     $("kbMail").addEventListener("input", sifreGoster);
     $("kbEmailGuideButton")?.addEventListener("click",()=>window.dmEmailGuide?.open("profile"));
     doldur(d);
+    if (d.ogretmenBagli) void refreshTeacherChange();
 
     const mesaj = (t, tur) => { const m = $("kbMesaj"); m.textContent = t || ""; m.className = "kb-mesaj" + (tur ? " " + tur : ""); };
     $("kbInviteQR").onchange=async e=>{try{if(!window.dmTeacherInvites)throw Error("QR aracı yüklenemedi.");const code=await window.dmTeacherInvites.decode(e.target.files?.[0]);if(perde.isConnected){$("kbTeacherCode").value=code;mesaj("QR kod okundu. Bağlan düğmesine dokun.","tamam");}}catch(err){if(perde.isConnected)mesaj(err.message,"hata");}finally{e.target.value="";}};
+    async function changeTeacher(islem, data) {
+      if (!sameAccount() || teacherBusy) return;
+      teacherBusy = true;
+      renderTeacherChange();
+      const result = await istek({islem, ...data});
+      if (!sameAccount()) return;
+      if (result.ok) {
+        $("kbTeacherCode").value = "";
+        await refreshTeacherChange();
+      }
+      if (!sameAccount()) return;
+      teacherBusy = false;
+      renderTeacherChange();
+      mesaj(result.ok ? (islem === 'teacherChangeCancel' ? 'İstek geri çekildi.' : 'Bağlanma isteği gönderildi.') : result.mesaj, result.ok ? 'tamam' : 'hata');
+    }
+    $("kbTeacherCancel").onclick = () => changeTeacher('teacherChangeCancel', {id:teacherRequest?.id});
     $("kbTeacherConnect").onclick = () => {
       const code=window.dmTeacherInvites?.parse($("kbTeacherCode").value)||$("kbTeacherCode").value.trim().toUpperCase();
       if(!/^[A-Z0-9]{1,10}$/.test(code))return mesaj("Öğretmen davet kodunu kontrol et.", "hata");
-      if(mevcut.ogretmenBagli)return mesaj("Zaten bir öğretmene bağlısın. Öğretmen değişikliği için destek al.", "hata");
+      if(mevcut.ogretmenBagli) return changeTeacher("teacherChangeRequest", {code});
       $("kbTeacherCode").value=code;
       $("kbKaydet").click();
     };
@@ -199,7 +240,7 @@
         adSoyad: $("kbAd").value.trim(), okul: $("kbOkul").value.trim(),
         ...($("kbPurpose").value==='school'?{sinif:!$("kbStage").value||['university','graduate'].includes($("kbStage").value)||!$("kbSinif").value?null:Number($("kbSinif").value),sube:$("kbSube").value.trim().toLocaleUpperCase("tr-TR")}:{}),
         learnerProfile:{version:1,purpose:$("kbPurpose").value,ageBand:$("kbAge").value,educationStage:$("kbPurpose").value==='school'?$("kbStage").value:'',goal:$("kbGoal").value,startChoice:mevcut.learnerProfile?.startChoice||'new',knownLevel:mevcut.learnerProfile?.knownLevel||'A1'},
-        ogretmenKodu: window.dmTeacherInvites?.parse($("kbTeacherCode").value)||$("kbTeacherCode").value.trim(),telefon: $("kbTel").value.trim(), email: $("kbMail").value.trim()
+        ogretmenKodu: mevcut.ogretmenBagli ? "" : (window.dmTeacherInvites?.parse($("kbTeacherCode").value)||$("kbTeacherCode").value.trim()),telefon: $("kbTel").value.trim(), email: $("kbMail").value.trim()
       };
       if (!govde.learnerProfile.ageBand) return mesaj("Yaş aralığını seç.", "hata");
       if (govde.learnerProfile.purpose==='school' && ['primary','middle','high'].includes(govde.learnerProfile.educationStage) && !govde.sinif) return mesaj("Sınıfını seç.", "hata");

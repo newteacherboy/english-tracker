@@ -261,12 +261,65 @@ async function dmRoster(force=false){
  dmRosterCache=Array.isArray(result.items)?result.items:Array.isArray(result.students)?result.students:[];
  dmRosterAt=Date.now();return dmRosterCache;
 }
+function dmTeacherChangeInbox() {
+ const owner = token();
+ const view = window.dmMemberUI.sheet('Öğretmen değiştirme istekleri', '<p role="status"></p><div></div>', 'dmTeacherChangeInbox');
+ view.el.classList.add('dm-teacher-child');
+ const status = view.body.querySelector('[role="status"]');
+ const list = view.body.querySelector('div');
+ const current = () => view.el.isConnected && token() === owner;
+ async function load() {
+  status.textContent = 'İstekler yükleniyor…';
+  list.replaceChildren();
+  try {
+   const {requests} = await api('teacherChangeInbox');
+   if (!current()) return;
+   status.textContent = requests.length ? '' : 'Bekleyen öğretmen değiştirme isteği yok.';
+   for (const {id, student} of requests) {
+    const row = document.createElement('article');
+    const name = document.createElement('p');
+    name.textContent = student?.full_name ? student.full_name + ' (@' + student.username + ')' : student?.username || 'Öğrenci';
+    row.append(name);
+    for (const [decision, label] of [['approved', 'Onayla'], ['rejected', 'Reddet']]) {
+     const button = document.createElement('button');
+     button.type = 'button';
+     button.textContent = label;
+     button.onclick = async () => {
+      if (!current()) return;
+      const buttons = [...row.querySelectorAll('button')];
+      buttons.forEach(control => control.disabled = true);
+      try {
+       await api('teacherChangeDecide', {id, decision});
+       if (!current()) return;
+       dmRosterAt = 0;
+       row.remove();
+       status.textContent = decision === 'approved' ? 'Öğrenci hesabına bağlandı.' : 'İstek reddedildi.';
+       if (requests.length === 100 && !list.firstElementChild) await load();
+      } catch (error) {
+       if (current()) status.textContent = error.message;
+       buttons.forEach(control => control.disabled = false);
+      }
+     };
+     row.append(button);
+    }
+    list.append(row);
+   }
+  } catch (error) {
+   if (current()) status.textContent = error.message;
+  }
+ }
+ void load();
+}
 function dmStudentList(){
  document.getElementById('dmV2StudentsDialog')?.remove();
  const dialog=document.createElement('div');dialog.id='dmV2StudentsDialog';dialog.className='dm-teacher-child';
  dialog.setAttribute('role','dialog');dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-label','Öğrencilerim');
- dialog.innerHTML='<section class="dm-v2-student-panel"><header><h2>👥 Öğrencilerim</h2><button type="button" aria-label="Kapat">✕</button></header><p data-roster-status>Öğrenciler yükleniyor…</p><div data-roster-list></div></section>';
+ dialog.innerHTML='<section class="dm-v2-student-panel"><header><h2>👥 Öğrencilerim</h2><button type="button" aria-label="Kapat">✕</button></header><button type="button" data-teacher-change>Bağlanma istekleri</button><p data-roster-status>Öğrenciler yükleniyor…</p><div data-roster-list></div></section>';
  dialog.querySelector('header button').onclick=()=>dialog.remove();
+ dialog.querySelector('[data-teacher-change]').onclick=()=>{
+  dialog.remove();
+  dmTeacherChangeInbox();
+ };
  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.remove();});
  dialog.addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();dialog.remove();}});
  document.body.append(dialog);
