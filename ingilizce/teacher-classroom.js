@@ -25,7 +25,6 @@
     catch { return ''; }
   };
   let page, body, owner, classes, report, controller, current, previousFocus, detail, selected, printable, pdfLibrary;
-  let background=[];
   const desktop=window.matchMedia('(min-width: 1030px)');
   const native=()=>Boolean(window.Capacitor?.isNativePlatform?.());
   let state;
@@ -58,8 +57,6 @@
     page?.remove();
     page = body = detail = null;
     selected = null;
-    background.forEach(el=>{el.inert=false;});
-    background=[];
     report = classes = current = null;
     document.body.classList.remove('tp-league-active','tcw-mobile-detail');
     window.dmTeacherDockSync?.();
@@ -82,8 +79,6 @@
       page.setAttribute('aria-label','Sınıfım');
       page.innerHTML = '<div class="tcw-wrap"><div data-tcw-head></div><section data-tcw-body></section></div>';
       document.body.append(page);
-      background=[...document.querySelectorAll('#tpTeacherHome,#tpDashboard,#panel-alani')].filter(el=>!el.inert&&!el.contains(page));
-      background.forEach(el=>{el.inert=true;});
       document.body.classList.add('tp-league-active');
       window.dmTeacherDockSync?.();
       body = page.querySelector('[data-tcw-body]');

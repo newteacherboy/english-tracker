@@ -127,6 +127,12 @@ html:not(.dm-teacher-portal) #dmTeacherClassroom { z-index:2147483641; padding-b
 .tcw-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 #tcwPrint { display:none; }
 
+/* Preserve the underlying layout without adding inert hit regions in WebKit. */
+html body.tp-league-active :is(#tpTeacherHome.is-visible,#tpDashboard.is-visible,#panel-alani) {
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
+
 @media(width < 1030px) {
   html.dm-teacher-portal #dmTeacherClassroom {
     bottom:calc(78px + env(safe-area-inset-bottom,0px));
