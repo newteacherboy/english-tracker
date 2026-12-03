@@ -20,12 +20,14 @@
   /* ===================================================================
      2) ÖĞRETMEN: Ödev Ver
      =================================================================== */
-  let konuCache = null, secKonu = new Set(), secOyun = new Set(), secUnite = new Set(), hedefYildiz = 2;
+  let konuIstek, renderNumber = 0;
+  const secilenler = new Map();
+  const icerikAnahtari = item => JSON.stringify([item.kind, item.level, item.category, item.topic, item.storyId]);
   function menuyeEkle() {
     let menu = document.querySelector('#ogretmenMenuModal .rubric-content');
     if (!menu || $('odMenuBtn')) return;
     let b = document.createElement('button'); b.className = 'ogretmen-menu-btn'; b.id = 'odMenuBtn'; b.type = 'button';
-    b.innerHTML = '<span>📝 Ödev Ver (sınıf · şube)</span>'; b.onclick = odevEkraniAc;
+    b.innerHTML = '<span>📝 Ödev Ver (sınıf · şube)</span>'; b.onclick = () => odevEkraniAc();
     let ilk = menu.querySelector('.ogretmen-menu-btn'); if (ilk) ilk.insertAdjacentElement('beforebegin', b); else menu.appendChild(b);
   }
   menuyeEkle(); setInterval(menuyeEkle, 3000);
@@ -33,48 +35,102 @@
   function subeleriDoldur() {
     let s = Number($('odSinif').value), subeler = [...new Set(ogrenciler().filter(u => Number(u.Sinif || u.sinif) === s).map(u => String(u.sube || u.Sube || '').trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'tr'));
     $('odSube').innerHTML = '<option value="">Tüm şubeler</option>' + subeler.map(x => `<option value="${kac(x)}">${kac(x)} şubesi</option>`).join('');
-    hedefSay(); uniteleriDoldur();
+    hedefSay();
   }
   function hedefSay() {
     let s = Number($('odSinif').value), sb = kucuk($('odSube').value);
     let n = ogrenciler().filter(u => Number(u.Sinif || u.sinif) === s && (!sb || kucuk(u.sube || u.Sube) === sb)).length;
     $('odHedefSayi').innerText = `👥 Bu ödev ${n} öğrenciye gidecek`;
   }
-  function uniteleriDoldur() {
-    let s = Number($('odSinif').value);
-    let u = [...new Set((window.masterKelimeHavuzu || []).filter(k => Number(k.sinif) === s).map(k => Number(k.unite)).filter(x => x > 0))].sort((a, b) => a - b);
-    secUnite = new Set([...secUnite].filter(x => u.includes(x)));
-    $('odUniteler').innerHTML = u.length ? u.map(x => `<button type="button" class="od-cip${secUnite.has(x) ? ' sec' : ''}" data-u="${x}">${x}. ünite</button>`).join('') : '<span class="od-etiket">Bu sınıfın kelimeleri yüklenmedi.</span>';
-    $('odUniteler').querySelectorAll('[data-u]').forEach(b => b.onclick = () => { let x = +b.dataset.u; secUnite.has(x) ? secUnite.delete(x) : secUnite.add(x); b.classList.toggle('sec'); });
+  async function dersKonulari() {
+    konuIstek ||= fetch(`${apiURL}?islem=dersKonulariGetir`).then(async response => {
+      const data = await response.json();
+      if (!response.ok || !Array.isArray(data)) throw Error('Konular yüklenemedi.');
+      return data;
+    }).catch(error => {
+      konuIstek = null;
+      if (typeof dcTumKonularCache !== 'undefined' && dcTumKonularCache.length) return dcTumKonularCache;
+      throw error;
+    });
+    return konuIstek;
+  }
+  function secimleriGoster() {
+    $('odKonuSay').textContent = secilenler.size ? `${secilenler.size} içerik seçili` : '';
+    $('odSecilenler').replaceChildren(...[...secilenler].map(([key, item]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'od-cip sec';
+      button.textContent = item.label + ' ×';
+      button.setAttribute('aria-label', item.label + ' seçimini kaldır');
+      button.onclick = () => { secilenler.delete(key); konulariDoldur(); };
+      return button;
+    }));
   }
   async function konulariDoldur() {
-    if (!konuCache) {
-      $('odKonular').innerHTML = '<div class="od-etiket">Konular yükleniyor…</div>';
-      try { let r = await fetch(`${apiURL}?islem=dersKonulariGetir`); let d = await r.json(); konuCache = Array.isArray(d) ? d : []; } catch (e) { konuCache = []; }
-      if (!konuCache.length && typeof dcTumKonularCache !== 'undefined' && Array.isArray(dcTumKonularCache)) konuCache = dcTumKonularCache;
+    const render = ++renderNumber, alan = $('odKonular');
+    const kind = $('odIcerik').value, level = $('odSeviye').value, category = $('odKategori').value;
+    const search = kucuk($('odKonuAra').value);
+    $('odKategori').hidden = kind !== 'ders';
+    secimleriGoster();
+    let items;
+    if (kind === 'ders') {
+      if (!konuIstek) alan.innerHTML = '<div class="od-etiket">Konular yükleniyor…</div>';
+      try {
+        const lessons = await dersKonulari();
+        items = lessons.filter(k => String(k.seviye) === level && String(k.kategori) === category)
+          .sort((a, b) => (Number(a.siraNo) || 0) - (Number(b.siraNo) || 0))
+          .map(k => ({kind, level, category, topic:k.konuAdi, label:k.konuAdi}));
+      } catch (error) {
+        if (render === renderNumber) alan.innerHTML = '<div class="od-etiket">Konular yüklenemedi. <button type="button" class="od-cip">Tekrar dene</button></div>';
+        if (render === renderNumber) alan.querySelector('button').onclick = konulariDoldur;
+        return;
+      }
+    } else {
+      items = (window.DMLearningDialogues || []).filter(s => s.level === level && (s.type === 'story') === (kind === 'hikaye'))
+        .map(s => ({kind, level, storyId:s.id, label:s.title}));
     }
-    let sv = $('odSeviye').value, kt = $('odKategori').value;
-    const search=String($('odKonuAra')?.value||'').trim().toLocaleLowerCase('tr');
-    let l = konuCache.filter(k => String(k.seviye) === sv && String(k.kategori) === kt && (!search||String(k.konuAdi).toLocaleLowerCase('tr').includes(search))).sort((a, b) => (Number(a.siraNo) || 0) - (Number(b.siraNo) || 0));
-    $('odKonular').innerHTML = l.length ? l.map(k => { let anahtar = `${sv}|${kt}|${k.konuAdi}`; return `<label class="od-cb${secKonu.has(anahtar) ? ' sec' : ''}"><input type="checkbox" data-k="${kac(anahtar)}" ${secKonu.has(anahtar) ? 'checked' : ''}>${kac(k.konuAdi)}</label>`; }).join('') : '<div class="od-etiket">Bu seviye ve kategoride konu yok.</div>';
-    $('odKonular').querySelectorAll('input').forEach(c => c.onchange = () => { c.checked ? secKonu.add(c.dataset.k) : secKonu.delete(c.dataset.k); c.parentElement.classList.toggle('sec', c.checked); sayac(); });
-    sayac();
+    if (render !== renderNumber) return;
+    items = items.filter(item => kucuk(item.label).includes(search));
+    alan.innerHTML = items.length ? items.map((item, index) => {
+      const picked = secilenler.has(icerikAnahtari(item));
+      return `<label class="od-cb${picked ? ' sec' : ''}"><input type="checkbox" data-content="${index}" ${picked ? 'checked' : ''}>${kac(item.label)}</label>`;
+    }).join('') : '<div class="od-etiket">Bu seçimle eşleşen içerik bulunamadı.</div>';
+    alan.querySelectorAll('[data-content]').forEach(box => box.onchange = () => {
+      const item = items[Number(box.dataset.content)], key = icerikAnahtari(item);
+      if (box.checked) secilenler.set(key, item); else secilenler.delete(key);
+      box.parentElement.classList.toggle('sec', box.checked);
+      secimleriGoster();
+    });
   }
-  function sayac() { $('odKonuSay').innerText = secKonu.size ? `${secKonu.size} konu seçili` : ''; $('odOyunSay').innerText = secOyun.size ? `${secOyun.size} oyun seçili` : ''; }
-  async function odevEkraniAc({ownedClasses=false}={}) {
+  async function odevEkraniAc({ownedClasses=false, content=null}={}) {
     if (!OGRT()) { if (typeof ogretmenPaneliAc === 'function') ogretmenPaneliAc(); return; }
     if (!ownedClasses && (!Array.isArray(globalDataCache) || globalDataCache.length <= 1)) { if (typeof listeYenile === 'function') await listeYenile(); }
-    konuCache = null; secKonu = new Set(); secOyun = new Set(); secUnite = new Set(); hedefYildiz = 2;
-    $('odSinif').innerHTML = [1, 2, 3, 4, 5, 6, 7, 8].map(s => `<option value="${s}">${s}. sınıf</option>`).join('');
-    let sk = ogrenciler().map(u => Number(u.Sinif || u.sinif)).filter(Boolean); if (sk.length) $('odSinif').value = String(sk.sort((a, b) => sk.filter(x => x === b).length - sk.filter(x => x === a).length)[0]);
-    $('odOyunlar').innerHTML = (window.dmAssignmentGames?.(OYUN)||OYUN).map(([k, ik, ad]) => `<label class="od-cb"><input type="checkbox" data-o="${k}">${ik} ${ad}</label>`).join('');
-    $('odOyunlar').querySelectorAll('input').forEach(c => c.onchange = () => { c.checked ? secOyun.add(c.dataset.o) : secOyun.delete(c.dataset.o); c.parentElement.classList.toggle('sec', c.checked); sayac(); });
-    $('odHedef').querySelectorAll('[data-y]').forEach(b => { b.classList.toggle('sec', +b.dataset.y === hedefYildiz); b.onclick = () => { hedefYildiz = +b.dataset.y; $('odHedef').querySelectorAll('[data-y]').forEach(x => x.classList.toggle('sec', x === b)); }; });
+    secilenler.clear();
+    if (!ownedClasses) {
+      $('odSinif').innerHTML = Array.from({length:12}, (_, i) => `<option value="${i + 1}">${i + 1}. sınıf</option>`).join('');
+      const grades = ogrenciler().map(u => Number(u.Sinif || u.sinif)).filter(Boolean);
+      if (grades.length) $('odSinif').value = String([...grades].sort((a, b) => grades.filter(x => x === b).length - grades.filter(x => x === a).length)[0]);
+      $('odSinif').onchange = subeleriDoldur; $('odSube').onchange = hedefSay;
+      subeleriDoldur();
+    }
+    $('odModal').dataset.ownedClasses = String(ownedClasses);
+    $('odIcerik').value = content?.kind || 'ders';
+    if (content?.level) $('odSeviye').value = content.level;
+    if (content?.category) $('odKategori').value = content.category;
+    if (content) secilenler.set(icerikAnahtari(content), content);
+    $('odKonuAra').value = '';
     $('odSonuc').className = 'od-sonuc'; $('odNot').value = ''; $('odSon').value = '';
-    subeleriDoldur(); konulariDoldur(); gorunum('yeni');
-    $('ogretmenMenuModal').style.display = 'none'; $('odModal').style.display = 'flex';
+    void konulariDoldur(); gorunum('yeni');
+    const menu = $('ogretmenMenuModal'), modal = $('odModal');
+    const returnToMenu = !content && getComputedStyle(menu).display !== 'none';
+    $('odKapat').onclick = () => { modal.style.display = 'none'; if (returnToMenu) menu.style.display = 'flex'; };
+    menu.style.display = 'none'; modal.style.display = 'flex';
   }
   window.odevEkraniAc = odevEkraniAc;
+  window.dmHomeworkSelection = {
+    items: () => [...secilenler.values()],
+    remove: items => { items.forEach(item => secilenler.delete(icerikAnahtari(item))); void konulariDoldur(); }
+  };
   function gorunum(g) {
     $('odModal').querySelectorAll('.od-sekmeler button').forEach(b => b.classList.toggle('aktif', b.dataset.g === g));
     $('odYeni').style.display = g === 'yeni' ? '' : 'none'; $('odListe').style.display = g === 'liste' ? '' : 'none';
@@ -82,19 +138,19 @@
   }
   $('odModal').querySelectorAll('.od-sekmeler button').forEach(b => b.onclick = () => gorunum(b.dataset.g));
   $('odSinif').onchange = subeleriDoldur; $('odSube').onchange = hedefSay;
-  const konuArama=document.createElement('input');konuArama.id='odKonuAra';konuArama.type='search';konuArama.placeholder='Ders konusu ara…';konuArama.setAttribute('aria-label','Ödev için ders konusu ara');$('odKonular').before(konuArama);konuArama.oninput=konulariDoldur;
-  $('odSeviye').onchange = konulariDoldur; $('odKategori').onchange = konulariDoldur;
+  $('odKonuAra').oninput = konulariDoldur;
+  for (const id of ['odIcerik', 'odSeviye', 'odKategori']) $(id).onchange = konulariDoldur;
   $('odVer').onclick = async () => {
-    let odevler = [...secKonu].map(x => { let [seviye, kategori, ...k] = x.split('|'); return { tur: 'ders', seviye, kategori, konu: k.join('|') }; })
-      .concat([...secOyun].map(o => ({ tur: 'oyun', oyun: o, uniteler: [...secUnite].sort((a, b) => a - b), hedefYildiz })));
+    const items = window.dmHomeworkSelection.items();
+    const odevler = items.map(({kind, level, category, topic, storyId}) => ({tur:kind,seviye:level,kategori:category,konu:topic,storyId}));
     let sonuc = $('odSonuc');
-    if (!odevler.length) { sonuc.className = 'od-sonuc kotu'; sonuc.textContent = 'En az bir konu ya da oyun seç.'; return; }
+    if (!odevler.length) { sonuc.className = 'od-sonuc kotu'; sonuc.textContent = 'En az bir konu anlatımı, hikâye veya diyalog seç.'; return; }
     let sinif = $('odSinif').value, sube = $('odSube').value;
     if (!confirm(`${sinif}. sınıf ${sube ? sube + ' şubesi' : '(tüm şubeler)'} için ${odevler.length} ödev verilsin mi?`)) return;
     let b = $('odVer'); b.disabled = true; b.textContent = 'Gönderiliyor…';
     let d = null; try { let r = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevVer', sinif, sube, odevler, sonTarih: $('odSon').value, not: $('odNot').value }) }); d = await r.json(); } catch (e) {}
     b.disabled = false; b.textContent = '📝 Ödevi ver';
-    if (d && d.ok) { sonuc.className = 'od-sonuc iyi'; sonuc.textContent = `✅ ${d.eklenen} ödev ${d.ogrenciSayisi} öğrenciye verildi. Öğrenciler Sana Özel → Ödevlerim'de görecek.`; secKonu.clear(); secOyun.clear(); konulariDoldur(); $('odOyunlar').querySelectorAll('input').forEach(c => { c.checked = false; c.parentElement.classList.remove('sec'); }); sayac(); }
+    if (d && d.ok) { sonuc.className = 'od-sonuc iyi'; sonuc.textContent = `✅ ${d.eklenen} ödev ${d.ogrenciSayisi} öğrenciye verildi. Öğrenciler Sana Özel → Ödevlerim'de görecek.`; window.dmHomeworkSelection.remove(items); }
     else { sonuc.className = 'od-sonuc kotu'; sonuc.textContent = (d && (d.mesaj || d.message)) || 'Ödev verilemedi. Öğretmen oturumunu ve internetini kontrol et.'; }
   };
   async function verilenleriGoster() {
@@ -210,6 +266,18 @@
   };
   async function odevBaslat(o) {
     if (!o) return;
+    if (o.tur === 'hikaye' || o.tur === 'diyalog') {
+      const openStory = window.dmLearningCompanion?.openStory;
+      if (!openStory) { toast('Bu içerik şu an açılamadı. Sayfayı yenileyip tekrar dene.'); return; }
+      const account = ogrenciAdi(), token = localStorage.getItem('ing_token');
+      return openStory(o.veri?.storyId, {
+        onComplete: o.yapildi ? undefined : async () => {
+          if (account !== ogrenciAdi() || token !== localStorage.getItem('ing_token')) return;
+          if (!await tamamla(o, 0, 0)) throw Error('Ödev teslimi kaydedilemedi.');
+        },
+        onBack: () => window.sanaOzelTamEkranAc?.()
+      });
+    }
     window.__aktifOdev = o;
     /* Ödevden açılan konu ve oyun seviye kilidine takılmaz (öğretmen bilerek verdi) */
     window.__odevAcilisBitis = Date.now() + 8000;
@@ -251,11 +319,20 @@
     toast(`📝 Ödev: ${v.sinif}. sınıf${v.uniteler && v.uniteler.length ? ' · ' + v.uniteler.join(', ') + '. ünite' : ''} · hedef ${'⭐'.repeat(v.hedefYildiz || 1)}`);
   }
   async function tamamla(o, puan, yildiz) {
+    const account = ogrenciAdi();
     try {
-      let r = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevTamamla', ogrenci: ogrenciAdi(), id: o.id, puan, yildiz }) });
-      let d = await r.json();
-      if (d && d.ok) { o.yapildi = true; o.yildiz = yildiz || 0; toast(`✅ Ödev tamamlandı: ${o.baslik}`); if (typeof odulGoster === 'function') setTimeout(() => odulGoster({ ikon: '📝', baslik: 'Ödevini tamamladın!', alt: o.baslik }), 2800); kartCiz(); }
-    } catch (e) {}
+      const response = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevTamamla', ogrenci: account, id: o.id, puan, yildiz }) });
+      const data = await response.json();
+      if (!response.ok || !data?.ok) return false;
+      if (account !== ogrenciAdi()) return true;
+      o.yapildi = true; o.yildiz = yildiz || 0;
+      toast(`✅ Ödev tamamlandı: ${o.baslik}`);
+      if (typeof odulGoster === 'function') setTimeout(() => {
+        if (account === ogrenciAdi()) odulGoster({ ikon: '📝', baslik: 'Ödevini tamamladın!', alt: o.baslik });
+      }, 2800);
+      kartCiz();
+      return true;
+    } catch (e) { return false; }
   }
   window.dmGameAssignmentResult=async ({oyunKey,puan=0,yildiz=0,sinif,unite})=>{const list=await odevleriYukle(false,600000);for(const o of list){if(!o.yapildi&&o.tur==='oyun'&&o.veri?.oyun===oyunKey&&yildiz>=(o.veri.hedefYildiz||1)&&(!sinif||Number(o.veri.sinif)===Number(sinif))&&(!o.veri.uniteler?.length||o.veri.uniteler.includes(Number(unite))))await tamamla(o,puan,yildiz);}};
   /* Ders Çalış: konu geçilince */

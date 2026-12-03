@@ -162,11 +162,33 @@ async function claimPlan(button){
 function say(text,rate,finished,failed){
  try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)throw Error('Ses desteklenmiyor.');speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang='en-GB';utterance.rate=rate;utterance.onend=finished;utterance.onerror=failed;speechSynthesis.speak(utterance);}catch(e){failed(e);}
 }
-async function openStory(id){
- const story=bank.find(s=>s.id===id);if(!story||!student())return;
+async function openStory(id,{onComplete,onBack}={}){
+ const story=bank.find(s=>s.id===id);if(!story){window.yoToast?.('Bu içerik artık bulunamıyor.');return;}
+ if(!student())return;
+ reset();
  const account=identity();
  const v=sheet(story.title,'<p role="status">Metin yükleniyor…</p>','lcStory');if(!v)return;
  let state=null,played=false,audioBusy=false,slow=false,answering=false;
+ if(window.dmTeacherPortalMode){
+  v.body.insertAdjacentHTML('beforebegin',action('📝 Ödev olarak ver','assign-story'));
+  v.body.previousElementSibling.onclick=()=>window.dmTeacherWorkspace?.openOwnedTool('legacyHomework',{
+   content:{kind:story.type==='story'?'hikaye':'diyalog',level:story.level,storyId:story.id,label:story.title}
+  });
+ }
+ let delivery=onComplete?'pending':'',deliveryRequest;
+ function paintDelivery(){
+  if(!v.alive())return;
+  const status=v.body.querySelector('[data-homework-status]'),retry=v.body.querySelector('[data-lc="retry-homework"]');
+  if(status)status.textContent={pending:'Ödev teslimi kaydediliyor…',saved:'✓ Ödev teslim edildi.',failed:'Ödev teslimi kaydedilemedi.'}[delivery];
+  if(retry)retry.hidden=delivery!=='failed';
+ }
+ function submitHomework(){
+  if(!onComplete||delivery==='saved'||deliveryRequest)return;
+  delivery='pending';
+  paintDelivery();
+  deliveryRequest=Promise.resolve().then(onComplete).then(()=>{delivery='saved';},()=>{delivery='failed';})
+   .finally(()=>{deliveryRequest=null;paintDelivery();});
+ }
  const transcript=()=>'<details class="lc-transcript-panel" open><summary>'+(story.type==='story'?'Hikâye metni':'Konuşma metni')+'</summary><div class="lc-transcript">'+story.lines.map(([person,text])=>'<p><small>'+esc(person)+'</small><span>'+esc(text)+'</span></p>').join('')+'</div></details>';
  function audio(){return '<div class="lc-audio">'+action('▶ Dinle','audio')+action('Yavaş dinle','slow')+'</div><p class="lc-audio-note" role="status"></p>';}
  function bindAudio(){
@@ -176,7 +198,23 @@ async function openStory(id){
  }
  function render(){
   if(!v.alive())return;played=false;audioBusy=false;
-  if(state.cursor>=story.questions.length){const results=Object.values(state.answers||{}),count=results.filter(r=>r.correct).length;v.body.innerHTML='<div class="lc-complete">'+papi+'<h3>Bir metni daha tamamladın!</h3><p>'+count+' / '+story.questions.length+' doğru · Bugünkü çalışman kayıtlı.</p>'+(state.reward?'<p class="lc-earned" role="status">'+(state.reward.claimed?'🎁 +2 enerji · +50 XP · +20 altın':'✓ Bu içeriğin tamamlama ödülü daha önce alındı.')+'</p>':'')+'</div>'+transcript()+'<div class="lc-word-chips">'+story.words.map(w=>'<span>'+esc(w.en)+' · '+esc(w.tr)+'</span>').join('')+'</div>'+action('Başka bir diyalog seç','another')+action('Parkuruma dön','back-route');v.body.querySelector('[data-lc="another"]').onclick=()=>{v.close();if(!$('lcDialogues'))dialogues();};v.body.querySelector('[data-lc="back-route"]').onclick=()=>{window.dmViewHistory?.clear();v.close();window.dunyaAc?.();};load(true).catch(()=>{});return;}
+  if(state.cursor>=story.questions.length){
+   const results=Object.values(state.answers||{}),count=results.filter(r=>r.correct).length;
+   v.body.innerHTML='<div class="lc-complete">'+papi+'<h3>Bir metni daha tamamladın!</h3><p>'+count+' / '+story.questions.length+' doğru · Bugünkü çalışman kayıtlı.</p>'+(state.reward?'<p class="lc-earned" role="status">'+(state.reward.claimed?'🎁 +2 enerji · +50 XP · +20 altın':'✓ Bu içeriğin tamamlama ödülü daha önce alındı.')+'</p>':'')+'</div>'+transcript()+'<div class="lc-word-chips">'+story.words.map(w=>'<span>'+esc(w.en)+' · '+esc(w.tr)+'</span>').join('')+'</div>'
+    +(onBack?action('Ödevlerime dön','back-homework'):action('Başka bir diyalog seç','another')+action('Parkuruma dön','back-route'));
+   if(onComplete){
+    v.body.insertAdjacentHTML('beforeend','<p data-homework-status role="status"></p>'+action('Teslimi tekrar dene','retry-homework','hidden'));
+    v.body.querySelector('[data-lc="retry-homework"]').onclick=submitHomework;
+    paintDelivery();
+    if(delivery==='pending')submitHomework();
+   }
+   if(onBack)v.body.querySelector('[data-lc="back-homework"]').onclick=()=>{v.close();onBack();};
+   else{
+    v.body.querySelector('[data-lc="another"]').onclick=()=>{v.close();if(!$('lcDialogues'))dialogues();};
+    v.body.querySelector('[data-lc="back-route"]').onclick=()=>{window.dmViewHistory?.clear();v.close();window.dunyaAc?.();};
+   }
+   load(true).catch(()=>{});return;
+  }
   const i=state.cursor,q=story.questions[i],listening=q.skill==='listening';
   v.body.innerHTML='<div class="lc-story-kicker"><span>'+story.icon+' '+story.level+' · '+({reading:'Okuma',listening:'Dinleme',writing:'Kısa yazma'}[q.skill])+'</span><b>'+(i+1)+' / '+story.questions.length+'</b></div><progress class="lc-story-progress" max="'+story.questions.length+'" value="'+i+'"></progress>'+audio()+(listening?'<div data-transcript hidden>'+transcript()+'</div>':transcript())+'<h3 class="lc-question">'+esc(q.prompt)+'</h3>'+(q.options?'<div class="lc-options">'+q.options.map(text=>'<button type="button" data-option="'+esc(text)+'" '+(listening?'disabled':'')+'>'+esc(text)+'</button>').join('')+'</div>':'<form class="lc-writing"><label>İngilizce cevabın<input name="answer" maxlength="140" autocomplete="off" autocapitalize="none" spellcheck="false" required></label><button class="lc-button" type="submit">Kontrol et</button></form>')+'<div class="lc-answer-note" role="status" aria-live="polite"></div>'+(listening?action('Ses olmadan metinle çalış','read-instead'):'');
   bindAudio();
@@ -184,7 +222,7 @@ async function openStory(id){
   async function answer(text,button){
    if(answering||!v.alive())return;answering=true;v.body.querySelectorAll('[data-option],.lc-writing button').forEach(x=>x.disabled=true);const note=v.body.querySelector('.lc-answer-note');note.textContent='Kontrol ediliyor…';
    try{const r=await api('companionDialogueAnswer',{story:id,index:i,version:state.version,answer:text,audioPlayed:played});if(!v.alive())return;
-    applyCompanionReward(r.reward,account);state={...state,reward:r.reward||state.reward,cursor:r.cursor,version:r.version,answers:{...state.answers,[i]:r}};button?.classList.add(r.correct?'lc-correct':'lc-wrong');
+    applyCompanionReward(r.reward,account);state={...state,reward:r.reward||state.reward,cursor:r.cursor,version:r.version,answers:{...state.answers,[i]:r}};if(r.cursor>=story.questions.length)submitHomework();button?.classList.add(r.correct?'lc-correct':'lc-wrong');
     v.body.querySelectorAll('[data-option]').forEach(x=>{if(x.dataset.option===r.answer)x.classList.add('lc-correct');});
     companionAnswerSound(r.correct);v.body.querySelectorAll('.lc-transcript-panel').forEach(x=>x.open=false);note.className='lc-answer-note '+(r.correct?'lc-correct-note':'lc-explain');note.innerHTML='<b>'+(r.correct?'✓ Doğru!':'Birlikte düzeltelim')+'</b><p>'+esc(r.explanation)+'</p>'+(!r.correct?'<p>Doğru cevap: <strong>'+esc(r.answer)+'</strong></p>':'');
     const next=document.createElement('button');next.type='button';next.className='lc-button';next.textContent=i===story.questions.length-1?'Çalışmayı tamamla':'Sonraki adım →';next.onclick=render;v.body.append(next);next.focus();
@@ -202,7 +240,11 @@ async function teacherSummary(){
   v.body.innerHTML='<label class="lc-class-picker">Sınıf / Şube<select>'+d.classes.map(c=>'<option value="'+esc(c.classNo+'|'+c.branch)+'">'+esc(c.classNo+'/'+(c.branch||'Şubesiz'))+'</option>').join('')+'</select></label><div data-summary></div>';
   function paint(){const [classNo,branch]=v.body.querySelector('select').value.split('|'),pupils=d.pupils.filter(p=>String(p.classNo)===classNo&&String(p.branch||'')===branch),words=d.weak.filter(w=>String(w.classNo)===classNo&&String(w.branch||'')===branch).slice(0,5),tasks=(homework.liste||[]).filter(o=>String(o.sinif)===classNo&&(!o.sube||o.sube===branch)),assignments=tasks.reduce((n,o)=>n+o.hedef,0),done=tasks.reduce((n,o)=>n+o.yapanlar.length,0);
    v.body.querySelector('[data-summary]').innerHTML='<div class="lc-teacher-stats"><article><small>Tamamlanan ödev teslimi</small><b>'+done+' / '+assignments+'</b></article><article><small>Tekrar zamanı gelen öğrenci</small><b>'+pupils.filter(p=>p.needsReview).length+' / '+pupils.length+'</b></article></div><h3>Sınıfın tekrar edebileceği kelimeler</h3><div class="lc-weak-list">'+(words.map(w=>'<article><span><b>'+esc(w.en)+'</b><small>'+esc(w.tr)+'</small></span><span>'+w.students+' öğrenci</span></article>').join('')||'<p>Henüz tekrar önerilecek kelime kaydı yok.</p>')+'</div><p class="lc-muted">Kelimeler kişisel tekrar kayıtlarından gelir. Teslim sayısı tüm aktif ödevleri kapsar; öğrenci sayısı değildir.'+(d.limited?' Çok sayıda kayıt olduğu için özet sınırlıdır.':'')+'</p>'+action('Tekrar Ödevi Hazırla →','assign');
-   v.body.querySelector('[data-lc="assign"]').onclick=async()=>{v.close();await window.odevEkraniAc?.();const c=$('odSinif');if(c){c.value=classNo;c.dispatchEvent(new Event('change'));}const section=$('odSube');if(section)section.value=branch;const note=$('odNot');if(note&&words.length)note.value=('Tekrar önerisi: '+words.map(w=>w.en+' ('+w.tr+')').join(', ')+'.').slice(0,300);const game=document.querySelector('#odOyunlar input[data-o="ky"]');if(game&&!game.checked){game.checked=true;game.dispatchEvent(new Event('change'));}};
+   v.body.querySelector('[data-lc="assign"]').onclick=()=>{
+    v.close();
+    const note=words.length?('Tekrar önerisi: '+words.map(w=>w.en+' ('+w.tr+')').join(', ')+'.').slice(0,300):'';
+    window.dmTeacherWorkspace?.openOwnedTool('legacyHomework',{classNo,branch,note});
+   };
   }v.body.querySelector('select').onchange=paint;paint();
  }catch(e){if(v.alive())v.body.textContent=e.message;}
 }

@@ -1,3 +1,4 @@
+import {contentAssignment} from './homework-content.mjs';
 import {validateRegistrationEmail} from './registration-email.mjs';
 import {memberStudents,isClassroomGuest} from './classroom-identity.mjs';
 import {isDemoTeacherGrant} from './demo-account.ts';
@@ -346,24 +347,11 @@ export function teacherPortalAPI(d){
     if(!recipients.length)return fail('Bu sınıfta kayıtlı öğrenci yok.',400);
     if(op==='teacherPortalAssignment'){
      if(studentId)return fail('Ödevleri yalnızca kendi sınıfına gönder.',400);
-     const type=String(b.kind||'');
-     let payload=null,title='';
-     if(type==='oyun'){
-      const game=String(b.game||'');
-      if(!['ky','jp','bosluk','hafiza','yagmur','asmaca','kelimebul','eslestirme','tren','dikte','cumle','kelime','jeopardy'].includes(game))return fail('Geçerli oyun seç.',400);
-      const units=Array.isArray(b.units)?b.units.map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=20).slice(0,10):[];
-      const stars=Number(b.stars);
-      payload={oyun:game,sinif:c.data.class_no,uniteler:units,hedefYildiz:[1,2,3].includes(stars)?stars:2};
-      title='Oyun: '+game;
-     }else if(type==='ders'){
-      const level=String(b.level||''),category=String(b.category||''),topic=String(b.topic||'').trim();
-      if(!['A1','A2','B1','B2'].includes(level)||!['grammar','vocab','comm','pron'].includes(category)||topic.length<3||topic.length>160)return fail('Geçerli ders konusu seç.',400);
-      payload={seviye:level,kategori:category,konu:topic};
-      title=topic;
-     }else return fail('Ödev türünü seç.',400);
+     const assignment=contentAssignment(b);
+     if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
      const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,500);
      if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))return fail('Geçerli bitiş tarihi gir.',400);
-     const saved=await db.from('assignments').insert({teacher_id:r.teacher_id,class_no:c.data.class_no,branch:c.data.branch,kind:type,title,payload,due_date:due||null,note,active:true}).select('id').single();
+     const saved=await db.from('assignments').insert({teacher_id:r.teacher_id,class_no:c.data.class_no,branch:c.data.branch,...assignment,due_date:due||null,note,active:true}).select('id').single();
      if(saved.error)throw saved.error;
      return json({ok:true,id:saved.data.id,studentCount:recipients.length,classNo:c.data.class_no,branch:c.data.branch});
     }

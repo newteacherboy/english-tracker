@@ -1,3 +1,4 @@
+import {assignmentKind,contentAssignment,storyAssignmentCompleted} from './homework-content.mjs';
 import {parentCenterAPI} from './parent-center.mjs';
 import {adminEmailAPI} from './admin-email.mjs';
 import {iosAdRewards} from './ios-ad-rewards.mjs';
@@ -2518,9 +2519,7 @@ async function handle(req: Request, proxy: any = null) {
     return json({ ok: true, mesaj: `${s.username} için yeni şifre kaydedildi.`, ogrenci: s.username });
   }
 
-  // [v3.9] ÖDEVLER: öğretmen sınıf + şubeye Ders Çalış konusu ya da mini oyun verir
-  const ODEV_OYUN: Record<string, string> = { ky: "Kelime Laboratuvarı", jp: "Risk Balonları", bosluk: "Eksik Harf", hafiza: "Hafıza Sandığı", yagmur: "Hız Fırtınası", asmaca: "Harf Avı", kelimebul: "Şifre Kırıcı", eslestirme: "Eş Bul", tren: "Kelime Treni", dikte: "Kulak Dedektifi", cumle: "Cümle Ustası" };
-  for(const f of FEATURES as any[]){const k=f.assignmentKey||(f.code.startsWith('oyun_')?f.code.slice(5):'');if(k&&!ODEV_OYUN[k])ODEV_OYUN[k]=f.name;}
+  // Ödevler
   const hedefOgrenciler = async (sinifNo: number, sube: string) => {
     const { data } = await ogrFiltre(memberStudents(supabase.from("students").select("id,username,branch,class_no")).eq("status", "approved").eq("class_no", sinifNo));
     return (data || []).filter((x: any) => !sube || encName(x.branch) === encName(sube));
@@ -2528,16 +2527,15 @@ async function handle(req: Request, proxy: any = null) {
   if (op === "odevVer") {
     const deny = await requireTeacher(a); if (deny) return deny;
     const sinifNo = num(body.sinif), sube = String(body.sube || "").trim();
-    if (sinifNo < 1 || sinifNo > 8) return json({ ok: false, mesaj: "Sınıf seçmelisin." }, 400);
-    const liste = arr(body.odevler).slice(0, 40), satirlar: any[] = [];
+    if (!Number.isInteger(sinifNo) || sinifNo < 1 || sinifNo > 12) return json({ ok: false, mesaj: "Sınıf seçmelisin." }, 400);
+    const liste = arr(body.odevler);
+    if (!liste.length || liste.length > 40) return json({ ok: false, mesaj: "1–40 arasında içerik seçmelisin." }, 400);
+    const satirlar = [];
     for (const o of liste) {
-      if (o && o.tur === "ders" && o.konu) satirlar.push({ kind: "ders", title: `📘 ${String(o.konu).slice(0, 120)}`, payload: { seviye: String(o.seviye || ""), kategori: String(o.kategori || ""), konu: String(o.konu) } });
-      else if (o && o.tur === "oyun" && ODEV_OYUN[o.oyun]) {
-        const un = arr(o.uniteler).map((x: any) => num(x)).filter((x: number) => x > 0).slice(0, 12), hy = Math.min(3, Math.max(1, num(o.hedefYildiz, 2)));
-        satirlar.push({ kind: "oyun", title: `🎮 ${ODEV_OYUN[o.oyun]} · ${un.length ? un.join(", ") + ". ünite" : "tüm üniteler"} · ${"⭐".repeat(hy)}`, payload: { oyun: o.oyun, sinif: sinifNo, uniteler: un, hedefYildiz: hy } });
-      }
+      const assignment = o && contentAssignment({kind:o.tur,level:o.seviye,category:o.kategori,topic:o.konu,storyId:o.storyId});
+      if (!assignment) return json({ ok: false, mesaj: "Geçerli bir konu anlatımı, hikâye veya diyalog seç." }, 400);
+      satirlar.push(assignment);
     }
-    if (!satirlar.length) return json({ ok: false, mesaj: "En az bir konu ya da oyun seçmelisin." }, 400);
     const ortak = { teacher_id: a.teacher_id || null, class_no: sinifNo, branch: sube, due_date: String(body.sonTarih || "").slice(0, 10) || null, note: String(body.not || "").slice(0, 300) || null, active: true };
     const { error } = await supabase.from("assignments").insert(satirlar.map(x => ({ ...ortak, ...x })));
     if (error) return json({ ok: false, mesaj: error.message }, 500);
@@ -2556,7 +2554,7 @@ async function handle(req: Request, proxy: any = null) {
     return json({ ok: true, liste: (odevler || []).map((o: any) => {
       const hedef = (ogr || []).filter((s: any) => Number(s.class_no) === Number(o.class_no) && (!o.branch || encName(s.branch) === encName(o.branch)) && (!o.teacher_id || Yo.ids.has(o.teacher_id) || s.teacher_id === o.teacher_id));
       const yapti = hedef.filter((s: any) => yapan.has(o.id + "|" + s.id)).map((s: any) => s.username);
-      return { id: o.id, tur: o.kind, baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)) };
+      return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)) };
     }) });
   }
   if (op === "odevSil") {
@@ -2574,7 +2572,7 @@ async function handle(req: Request, proxy: any = null) {
     const ids = benim.map((o: any) => o.id);
     const { data: durum } = ids.length ? await supabase.from("assignment_status").select("assignment_id,stars,done_at").eq("student_id", s.id).in("assignment_id", ids) : { data: [] };
     const d = new Map((durum || []).map((x: any) => [x.assignment_id, x]));
-    return json({ ok: true, liste: benim.map((o: any) => ({ id: o.id, tur: o.kind, baslik: o.title, veri: o.payload, sonTarih: o.due_date, not: o.note, atandi: o.created_at, yapildi: d.has(o.id), yildiz: (d.get(o.id) as any)?.stars || 0 })) });
+    return json({ ok: true, liste: benim.map((o: any) => ({ id: o.id, tur: assignmentKind(o), baslik: o.title, veri: o.payload, sonTarih: o.due_date, not: o.note, atandi: o.created_at, yapildi: d.has(o.id), yildiz: (d.get(o.id) as any)?.stars || 0 })) });
   }
   if (op === "odevTamamla") {
     const name = String(body.ogrenci || ""); const deny = await requireStudent(a, name); if (deny) return deny;
@@ -2583,7 +2581,13 @@ async function handle(req: Request, proxy: any = null) {
     const Yt = await yoneticiler();
     if (!o || Number(o.class_no) !== Number(s.class_no) || (o.branch && encName(o.branch) !== encName(s.branch)) || (o.teacher_id && !Yt.ids.has(o.teacher_id) && o.teacher_id !== s.teacher_id)) return json({ ok: false, mesaj: "Bu ödev sana ait değil." }, 403);
     if (o.kind === "oyun" && num(body.yildiz) < num(o.payload?.hedefYildiz, 1)) return json({ ok: false, mesaj: "Hedef yıldıza ulaşılmadı." });
-    await supabase.from("assignment_status").upsert({ assignment_id: o.id, student_id: s.id, score: num(body.puan) || null, stars: num(body.yildiz) || null }, { onConflict: "assignment_id,student_id", ignoreDuplicates: true });
+    const kind = assignmentKind(o);
+    if (kind === "hikaye" || kind === "diyalog") {
+      if (a.role !== "student" || a.teacher_portal_access_id) return json({ ok: false, mesaj: "Öğrenci oturumu gerekli." }, 403);
+      if (!await storyAssignmentCompleted(supabase, s.id, o)) return json({ ok: false, mesaj: "Önce metnin tüm sorularını tamamla." }, 400);
+    }
+    const { error } = await supabase.from("assignment_status").upsert({ assignment_id: o.id, student_id: s.id, score: num(body.puan) || null, stars: num(body.yildiz) || null }, { onConflict: "assignment_id,student_id", ignoreDuplicates: true });
+    if (error) return json({ ok: false, mesaj: "Ödev teslimi kaydedilemedi. Tekrar dene." }, 503);
     return json({ ok: true });
   }
 

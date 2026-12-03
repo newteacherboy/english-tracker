@@ -139,23 +139,6 @@
    };
   },loadedClasses);
  }
- async function openHomework(loadedClasses){
-  await bootstrap('📝 Ödev Ver','Yalnızca öğretmenin oluşturduğu sınıf/şubelere ödev verilebilir.',(c,host)=>{
-   host.innerHTML='<p><b>'+esc(c.classNo+'-'+c.branch)+'</b> · '+roster(c).length+' öğrenci</p><form data-owned-form>'+
-    '<label>Ödev türü<select name="kind"><option value="oyun">Tek kişilik oyun</option><option value="ders">Ders Çalış konusu</option></select></label>'+
-    '<div data-owned-game><label>Oyun<select name="game"><option value="hafiza">Hafıza Sandığı</option><option value="kelime">Kelime Laboratuvarı</option><option value="bosluk">Eksik Harf</option><option value="yagmur">Hız Fırtınası</option><option value="jeopardy">Risk Balonları</option><option value="eslestirme">Eşleştirme</option><option value="tren">Kelime Treni</option></select></label><label>Ünite (boşsa tümü)<input name="units" placeholder="Örnek: 1,2"></label><label>Hedef<select name="stars"><option value="2">2 yıldız</option><option value="1">1 yıldız</option><option value="3">3 yıldız</option></select></label></div>'+
-    '<div data-owned-lesson hidden><label>Seviye<select name="level"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select></label><label>Alan<select name="category"><option value="grammar">Dil Bilgisi</option><option value="vocab">Kelime</option><option value="comm">İletişim</option><option value="pron">Telaffuz</option></select></label><label>Ders konusu<input name="topic" maxlength="160" placeholder="Ders Çalış bölümündeki konu adı"></label></div>'+
-    '<label>Son teslim tarihi<input type="date" name="dueDate"></label><label>Öğretmen notu<textarea name="note" maxlength="500" rows="2"></textarea></label>'+
-    '<button class="dm-owned-action" type="submit">Bu sınıfa ödev ver</button></form>';
-   const f=host.querySelector('form'),sync=()=>{host.querySelector('[data-owned-game]').hidden=f.elements.kind.value!=='oyun';host.querySelector('[data-owned-lesson]').hidden=f.elements.kind.value!=='ders';};
-   f.elements.kind.onchange=sync;sync();
-   f.onsubmit=async e=>{e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;try{
-    const data={classId:c.id,kind:f.elements.kind.value,game:f.elements.game.value,units:f.elements.units.value.split(',').map(x=>Number(x.trim())).filter(Number.isInteger),
-     stars:Number(f.elements.stars.value),level:f.elements.level.value,category:f.elements.category.value,topic:f.elements.topic.value,dueDate:f.elements.dueDate.value,note:f.elements.note.value};
-    const d=await call('teacherPortalAssignment',data);status('Ödev '+d.studentCount+' öğrenciye verildi.');f.reset();sync();
-   }catch(error){status(error.message);}finally{b.disabled=false;}};
-  },loadedClasses);
- }
  async function openReports(){
   await bootstrap('📊 Raporlar','Dört raporu da ayrı ayrı oluşturabilirsin. Önce kendi sınıfını seç.',(c,host)=>{
    const types=[['performance','📊','Ders İçi Performans','Puan ve katılım'],['weak','🎯','Sınıfın Zayıf Noktaları','Yanlışlar ve eksikler'],['parent','👨‍👩‍👧','Haftalık Veli Özetleri','Öğrenciye özel haftalık rapor'],['exam','📝','Seviye Sınavı Sonuçları','Öğrenci sınav sonuçları']];
@@ -201,35 +184,31 @@
   });
  }
 
- // Preserve the full original Ödev Ver layout (tabs, topic browser, game choices,
- // units, stars and deadline). Only the teacher-owned class selector and sending
- // operation are replaced; do not show the simplified form above.
- let legacyHomeworkSaveInstalled=false,legacyClassList=[],legacyGradeChange,legacyNativeGradeChange;
+ // The composer owns content selection; this wrapper scopes delivery to owned classrooms.
+ let legacyHomeworkSaveInstalled=false,legacyClassList=[];
  function legacyClassFromForm(){
   const grade=Number(document.getElementById('odSinif')?.value);
   const branch=String(document.getElementById('odSube')?.value||'');
   return legacyClassList.find(c=>Number(c.classNo)===grade&&String(c.branch||'')===branch)||null;
  }
- function setLegacyHomeworkClasses(){
+ function setLegacyHomeworkClasses({classNo,branch}={}){
   const gradeSelect=document.getElementById('odSinif'),branchSelect=document.getElementById('odSube');
   if(!gradeSelect||!branchSelect)return;
   const grades=[...new Set(legacyClassList.map(c=>Number(c.classNo)))].sort((a,b)=>a-b);
-  const selectedGrade=grades.includes(Number(gradeSelect.value))?Number(gradeSelect.value):grades[0];
+  const preferred=Number(classNo||gradeSelect.value);
+  const selectedGrade=grades.includes(preferred)?preferred:grades[0];
   gradeSelect.replaceChildren(...grades.map(n=>new Option(n+'. sınıf',String(n))));
   gradeSelect.value=String(selectedGrade);
-  const fillBranch=()=>{
+  const fillBranch=(preferredBranch)=>{
    const grade=Number(gradeSelect.value),choices=legacyClassList.filter(c=>Number(c.classNo)===grade);
    branchSelect.replaceChildren(...choices.map(c=>new Option(c.branch+' şubesi'+(c.name?' · '+c.name:''),c.branch)));
-   const count=choices.find(c=>c.branch===branchSelect.value)?.students?.length??choices[0]?.students?.length??0;
+   if(choices.some(c=>c.branch===preferredBranch))branchSelect.value=preferredBranch;
+   const count=legacyClassFromForm()?.students?.length||0;
    const label=document.getElementById('odHedefSayi');if(label)label.textContent='👥 Bu ödev '+count+' öğrenciye gidecek';
   };
-  // Avoid legacy handler reintroducing non-owned branches from globalDataCache.
-  const originalGradeChange=gradeSelect.onchange===legacyGradeChange?legacyNativeGradeChange:gradeSelect.onchange;
-  legacyNativeGradeChange=originalGradeChange;
-  legacyGradeChange=()=>{originalGradeChange?.call(gradeSelect);fillBranch();};
-  gradeSelect.onchange=legacyGradeChange;
-  branchSelect.onchange=()=>{const current=legacyClassFromForm();document.getElementById('odHedefSayi').textContent='👥 Bu ödev '+(current?.students?.length||0)+' öğrenciye gidecek';};
-  legacyGradeChange();
+  gradeSelect.onchange=()=>fillBranch();
+  branchSelect.onchange=()=>{document.getElementById('odHedefSayi').textContent='👥 Bu ödev '+(legacyClassFromForm()?.students?.length||0)+' öğrenciye gidecek';};
+  fillBranch(branch);
  }
  async function openLegacy(title,nativeModal,fallback,show){
   if(!nativeModal)return fallback();
@@ -257,51 +236,45 @@
    body().textContent=e.message||'Sınıf aracı açılamadı.';
   }
  }
- function legacyHomework(){
+ function legacyHomework(options={}){
   const nativeModal=typeof window.odevEkraniAc==='function'?document.getElementById('odModal'):null;
-  return openLegacy('📝 Ödev Ver',nativeModal,openHomework,showLegacyHomework);
+  const fallback=owned=>{
+   if(!owned){window.yoToast?.('Ödev ekranı yüklenemedi. Sayfayı yenile.');return;}
+   return bootstrap('📝 Ödev Ver','Kendi oluşturduğun sınıflara ödev verebilirsin.',()=>{},owned);
+  };
+  return openLegacy('📝 Ödev Ver',nativeModal,fallback,owned=>showLegacyHomework(owned,options));
  }
- async function showLegacyHomework(owned){
+ async function showLegacyHomework(owned,options){
   legacyClassList=owned;
-  await window.odevEkraniAc({ownedClasses:true});
-  setLegacyHomeworkClasses();
+  await window.odevEkraniAc({ownedClasses:true,content:options.content});
+  setLegacyHomeworkClasses(options);
+  if(options.note)document.getElementById('odNot').value=options.note;
   const button=document.getElementById('odVer');
   if(!button)throw Error('Ödev Ver butonu bulunamadı.');
   if(legacyHomeworkSaveInstalled)return;
   legacyHomeworkSaveInstalled=true;
   button.addEventListener('click',async event=>{
-   // Stop the former unscoped API request before its inline onclick runs.
+   if(document.getElementById('odModal').dataset.ownedClasses!=='true')return;
    event.preventDefault();event.stopImmediatePropagation();
    const selected=legacyClassFromForm(),result=document.getElementById('odSonuc');
    const report=(message,good=false)=>{result.className='od-sonuc '+(good?'iyi':'kotu');result.textContent=message;};
-   if(!selected){report('Yalnızca kendi oluşturduğun sınıf ve şubeyi seç.');return;}
-   const pickedLessons=[...document.querySelectorAll('#odKonular input[data-k]:checked')].map(x=>{
-    const [level,category,...topic]=x.dataset.k.split('|');
-    return {kind:'ders',level,category,topic:topic.join('|')};
-   });
-   const pickedGames=[...document.querySelectorAll('#odOyunlar input[data-o]:checked')].map(x=>({
-    kind:'oyun',game:x.dataset.o,
-    units:[...document.querySelectorAll('#odUniteler [data-u].sec')].map(u=>Number(u.dataset.u)).filter(Number.isInteger),
-    stars:Number(document.querySelector('#odHedef [data-y].sec')?.dataset.y||2)
-   }));
-   const jobs=[...pickedLessons,...pickedGames];
-   if(!jobs.length){report('En az bir ders konusu veya oyun seç.');return;}
+   if(!selected){report('Kendi oluşturduğun sınıf ve şubeyi seç.');return;}
+   const selection=window.dmHomeworkSelection,jobs=selection.items();
+   if(!jobs.length){report('En az bir konu anlatımı, hikâye veya diyalog seç.');return;}
    if(!window.confirm(selected.classNo+'. sınıf '+selected.branch+' şubesi için '+jobs.length+' ödev verilsin mi?'))return;
    button.disabled=true;button.textContent='Gönderiliyor…';
-   let added=0,failed=null;
+   const submitted=[],dueDate=document.getElementById('odSon').value,note=document.getElementById('odNot').value;
+   const teacherToken=token();
    try{
     for(const job of jobs){
-     await call('teacherPortalAssignment',{classId:selected.id,...job,
-      dueDate:document.getElementById('odSon')?.value||'',
-      note:document.getElementById('odNot')?.value||''});
-     added++;
+     if(token()!==teacherToken)throw Error('Öğretmen oturumu değişti.');
+     const {kind,level,category,topic,storyId}=job;
+     await call('teacherPortalAssignment',{classId:selected.id,kind,level,category,topic,storyId,dueDate,note});
+     submitted.push(job);
     }
-    report(added+' ödev '+(selected.students||[]).length+' öğrenci için oluşturuldu. ✅',true);
-    document.querySelectorAll('#odKonular input[data-k]:checked,#odOyunlar input[data-o]:checked').forEach(el=>{
-     el.checked=false;el.parentElement?.classList.remove('sec');
-    });
-   }catch(e){failed=e;report(added+' ödev gönderildi; kalanlar gönderilemedi: '+e.message);}
-   finally{button.disabled=false;button.textContent='📝 Ödevi ver';}
+    report(submitted.length+' ödev '+(selected.students||[]).length+' öğrenciye gönderildi. ✅',true);
+   }catch(e){report(submitted.length+' ödev gönderildi. Kalanlar gönderilemedi. '+e.message);}
+   finally{selection.remove(submitted);button.disabled=false;button.textContent='📝 Ödevi ver';}
   },true);
  }
 
@@ -371,5 +344,5 @@
    finally{publish.disabled=false;}
   },true);
  }
- window.dmTeacherOwnedTools={performance:openPerformance,announcements:openAnnouncement,homework:openHomework,legacyHomework,legacyAnnouncement,reports:openReports,classes:ownClasses};
+ window.dmTeacherOwnedTools={performance:openPerformance,announcements:openAnnouncement,homework:legacyHomework,legacyHomework,legacyAnnouncement,reports:openReports,classes:ownClasses};
 })();

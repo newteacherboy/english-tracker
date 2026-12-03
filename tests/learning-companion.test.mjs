@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {contentAssignment,assignmentKind,storyAssignmentCompleted} from '../supabase/functions/diji-api/homework-content.mjs';
 import {learningCompanionAPI} from '../supabase/functions/diji-api/learning-companion.mjs';
 import {due,nextReview,reviewStats} from '../supabase/functions/diji-api/review-schedule.mjs';
 const BANK=globalThis.DMLearningDialogues,at=Date.parse('2026-10-18T22:00:00Z');
@@ -17,7 +18,7 @@ function fixture({postgresTimestamps=false}={}){
   }return q;
  }};
  const handler=learningCompanionAPI({db,json:(data,status=200)=>({data,status}),teacherScope:(a,s)=>a.yonetici||a.teacher_id===s.teacher_id,now:()=>at});
- return {tables,missions,rewardCalls,call:(op,b={},a={role:'student',student_id:'a'},method='POST')=>handler.handle(op,b,a,method)};
+ return {db,tables,missions,rewardCalls,call:(op,b={},a={role:'student',student_id:'a'},method='POST')=>handler.handle(op,b,a,method)};
 }
 test('review schedule lengthens only after spaced successes and resets without losing history',()=>{
  let w={en:'apple',tr:'elma'};const gaps=[1,3,7,14,30];let n=at;
@@ -87,4 +88,25 @@ test('daily plan reward ignores client amounts and actor and requires an authent
 });
 test('a client planner checkbox alone is never server evidence for a completed route',async()=>{
  const f=fixture();await f.call('companionPlanStep',{step:'route'});assert.equal((await f.call('companionSummary')).data.routeDone,false);
+});
+
+test('homework only accepts study content and verifies the assigned story for the right learner',async()=>{
+ const story=BANK.find(s=>s.type==='story');
+ const homework=contentAssignment({kind:'hikaye',storyId:story.id});
+ assert.equal(homework.kind,'ders');
+ assert.equal(assignmentKind(homework),'hikaye');
+ assert.equal(assignmentKind(contentAssignment({kind:'diyalog',storyId:'cafe'})),'diyalog');
+ assert.equal(assignmentKind(contentAssignment({kind:'ders',level:'A1',category:'grammar',topic:'Present Simple'})),'ders');
+ assert.equal(assignmentKind({kind:'oyun',payload:{oyun:'ky'}}),'oyun');
+ for(const request of [{kind:'oyun',game:'ky'},{kind:'hikaye',storyId:'cafe'},{kind:'diyalog',storyId:'unknown'}])
+  assert.equal(contentAssignment(request),null);
+ const f=fixture();
+ let state=(await f.call('companionDialogueOpen',{story:story.id})).data;
+ for(const [index,q] of story.questions.entries()){
+  assert.equal(await storyAssignmentCompleted(f.db,'a',homework,at),false);
+  state=(await f.call('companionDialogueAnswer',{story:story.id,index,version:state.version,answer:q.answer})).data;
+ }
+ assert.equal(await storyAssignmentCompleted(f.db,'a',homework,at),true);
+ assert.equal(await storyAssignmentCompleted(f.db,'b',homework,at),false);
+ assert.equal(await storyAssignmentCompleted(f.db,'a',contentAssignment({kind:'diyalog',storyId:'cafe'}),at),false);
 });

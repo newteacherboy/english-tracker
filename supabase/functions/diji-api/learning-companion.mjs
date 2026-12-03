@@ -1,9 +1,8 @@
-import './learning-dialogues.js';
+import {dialoguePracticeKey, practiceDay as day} from './homework-content.mjs';
 import {due,reviewStats} from './review-schedule.mjs';
 const BANK=globalThis.DMLearningDialogues;
 export const companionOps=new Set(['companionSummary','companionDialogueOpen','companionDialogueAnswer','companionPlanStep','companionPlanClaim','teacherLearningSummary']);
 const parse=v=>{try{return typeof v==='string'?JSON.parse(v):v||{};}catch{return {};}};
-const day=now=>new Date(now+10800000).toISOString().slice(0,10);
 const norm=v=>String(v||'').normalize('NFKC').toLocaleLowerCase('en').replace(/[.,!?]+$/,'').trim();
 export function learningCompanionAPI({db,json,teacherScope,now=Date.now}){
   const fail=(mesaj,status=400)=>json({ok:false,mesaj},status);
@@ -52,7 +51,7 @@ export function learningCompanionAPI({db,json,teacherScope,now=Date.now}){
       return json({ok:true}); // A planner checkbox, never a reward or proficiency record.
     }
     const story=BANK.find(s=>s.id===b.story);if(!story)return fail('Diyalog bulunamadı.',404);
-    const key=(a?.teacher_portal_access_id?'teacher_dialogue:'+a.teacher_portal_access_id+':':'practice_dialogue:')+story.id+':'+today;
+    const key=a?.teacher_portal_access_id?'teacher_dialogue:'+a.teacher_portal_access_id+':'+story.id+':'+today:dialoguePracticeKey(story.id,today);
     if(op==='companionDialogueOpen'){
       const r=await db.from('extra_data').upsert({student_id:sid,key_name:key,value:{cursor:0,answers:{}},updated_at:iso},{onConflict:'student_id,key_name',ignoreDuplicates:true});if(r.error)throw r.error;
       const record=await get(sid,key),state=parse(record.value);return json({ok:true,...state,version:record.updated_at,...(state.cursor>=3?{reward:await reward('story',story.id)}:{})});
