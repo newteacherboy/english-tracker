@@ -4,16 +4,16 @@ const style=document.createElement('link');style.rel='stylesheet';style.href='te
 const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261201-dock';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
- const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261130-first-action-20261202-classroom';
+ const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
  script.onload=()=>resolve(true);script.onerror=()=>resolve(false);document.head.append(script);
 });
-async function openOwnedTool(key){
+async function openOwnedTool(key,options){
  const teacherToken=token();
  if(!teacherToken){window.yoToast?.('Öğretmen hesabınla giriş yapmalısın.');return;}
  if(!window.dmTeacherOwnedTools)await ownedToolReady;
  if(teacherToken!==token())return;
  if(typeof window.dmTeacherOwnedTools?.[key]!=='function'){window.yoToast?.('Sınıf araçları yüklenemedi. Sayfayı yenile.');return;}
- try{await window.dmTeacherOwnedTools[key]();}catch(e){window.yoToast?.(e.message||'Sınıf aracı açılamadı.');}
+ try{await window.dmTeacherOwnedTools[key](options);}catch(e){window.yoToast?.(e.message||'Sınıf aracı açılamadı.');}
 }
 
 let active=false,total=0,registrations=0,messages=0,reading=false,lastRead=0,menuSeen=false;

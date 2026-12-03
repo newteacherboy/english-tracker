@@ -189,7 +189,7 @@ var supabaseClient = null;
 <link rel="preload" as="script" href="app-js/i22-anahtar.js?v=20261126-daily-gift15">
 <link rel="preload" as="script" href="app-js/i23-kap.js?v=a1bea4da3d">
 <link rel="preload" as="script" href="app-js/i24-oku.js?v=20261203-stepwise">
-<link rel="preload" as="script" href="app-js/i25-1-papi-tanitimi-yeni-hesapla.js?v=20261130-first-action">
+<link rel="preload" as="script" href="app-js/i25-1-papi-tanitimi-yeni-hesapla.js?v=20261203-icerik-odevi">
 <link rel="preload" as="script" href="app-js/i26-1-ag-katmani-giris-kayt-pane.js?v=20261128-signup-v2">
 <link rel="preload" as="script" href="app-js/i27-yenidenyukle.js?v=6790ce2cd6">
 <link rel="preload" as="style" href="parkur-map-theme-v1.css?v=20261010-levelbadge-fix">
@@ -7020,7 +7020,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 .od-cb{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:700;color:#1e293b;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;padding:7px 9px;cursor:pointer}
 .od-cb input{width:18px;height:18px;accent-color:#7c3aed;flex:none}
 .od-cb.sec{border-color:#7c3aed;background:#f5f3ff}
-.od-oyunlar{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#odKategori{grid-column:1 / -1}
 .od-cipler{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
 .od-cip{border:1.5px solid #e2e8f0;background:#fff;border-radius:999px;padding:5px 10px;font:800 12px Nunito,system-ui,sans-serif;color:#475569;cursor:pointer}
 .od-cip.sec{background:#7c3aed;border-color:#7c3aed;color:#fff}
@@ -7055,7 +7055,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 </style>
 <div class="rubric-modal" id="odModal" role="dialog" aria-modal="true" aria-labelledby="odBaslik">
   <div class="rubric-content">
-    <button class="game-close-btn" type="button" aria-label="Kapat" onclick="document.getElementById('odModal').style.display='none';document.getElementById('ogretmenMenuModal').style.display='flex'">✕</button>
+    <button class="game-close-btn" type="button" aria-label="Kapat" id="odKapat" onclick="document.getElementById('odModal').style.display='none';document.getElementById('ogretmenMenuModal').style.display='flex'">✕</button>
     <h3 id="odBaslik" style="color:#1e293b;margin:0 0 10px;font-size:16px">📝 Ödev Ver</h3>
     <div class="od-sekmeler"><button type="button" class="aktif" data-g="yeni">➕ Yeni ödev</button><button type="button" data-g="liste">📋 Verilen ödevler</button></div>
     <div id="odYeni">
@@ -7064,14 +7064,17 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
         <div><label class="od-etiket" for="odSube">Şube</label><select class="od-sec" id="odSube"></select></div>
       </div>
       <div class="od-etiket" id="odHedefSayi" style="margin:-4px 0 10px"></div>
-      <div class="od-bolum"><h4>📘 Ders Çalış konuları <small id="odKonuSay"></small></h4>
-        <div class="od-satir"><select class="od-sec" id="odSeviye" aria-label="Seviye"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
-          <select class="od-sec" id="odKategori" aria-label="Kategori"><option value="grammar">Dil Bilgisi</option><option value="vocab">Kelime</option><option value="comm">İletişim</option><option value="pron">Telaffuz</option></select></div>
-        <div class="od-liste" id="odKonular"><div class="od-etiket">Konular yükleniyor…</div></div></div>
-      <div class="od-bolum"><h4>🎮 Mini oyunlar <small id="odOyunSay"></small></h4>
-        <div class="od-oyunlar" id="odOyunlar"></div>
-        <label class="od-etiket" style="margin-top:8px">Üniteler (seçmezsen tüm üniteler)</label><div class="od-cipler" id="odUniteler"></div>
-        <label class="od-etiket" style="margin-top:8px">Hedef</label><div class="od-cipler" id="odHedef"><button type="button" class="od-cip" data-y="1">⭐ en az 1 yıldız</button><button type="button" class="od-cip sec" data-y="2">⭐⭐ en az 2</button><button type="button" class="od-cip" data-y="3">⭐⭐⭐ 3 yıldız</button></div></div>
+      <div class="od-bolum">
+        <h4>Ödev içeriği <small id="odKonuSay" aria-live="polite"></small></h4>
+        <div class="od-satir">
+          <select class="od-sec" id="odIcerik" aria-label="Ödev türü"><option value="ders">Konu anlatımı</option><option value="hikaye">Hikâye</option><option value="diyalog">Diyalog</option></select>
+          <select class="od-sec" id="odSeviye" aria-label="Seviye"><option>A1</option><option>A2</option><option>B1</option><option>B2</option></select>
+          <select class="od-sec" id="odKategori" aria-label="Kategori"><option value="grammar">Dil Bilgisi</option><option value="vocab">Kelime</option><option value="comm">İletişim</option><option value="pron">Telaffuz</option></select>
+        </div>
+        <input id="odKonuAra" class="od-girdi" type="search" placeholder="Başlığa göre ara…" aria-label="Ödev içeriğinde ara">
+        <div class="od-liste" id="odKonular"></div>
+        <div id="odSecilenler" class="od-cipler"></div>
+      </div>
       <div class="od-satir">
         <div><label class="od-etiket" for="odSon">Son tarih (isteğe bağlı)</label><input type="date" class="od-girdi" id="odSon"></div>
         <div><label class="od-etiket" for="odNot">Not (isteğe bağlı)</label><input class="od-girdi" id="odNot" maxlength="300" placeholder="ör. Cuma'ya kadar"></div>
@@ -7082,7 +7085,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
     <div id="odListe" style="display:none"></div>
   </div>
 </div>
-<script src="app-js/i25-1-papi-tanitimi-yeni-hesapla.js?v=20261130-first-action"></script>
+<script src="app-js/i25-1-papi-tanitimi-yeni-hesapla.js?v=20261203-icerik-odevi"></script>
 <style>
 .cog-perde{position:fixed;inset:0;z-index:100000080;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px;font-family:system-ui,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
 .cog-kart{background:#fff;border-radius:22px;max-width:400px;width:100%;max-height:92vh;overflow-y:auto;padding:20px 18px;position:relative;color:#1e293b;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -7291,7 +7294,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="league-champion.css?v=20261201-member-gems">
 <script defer src="league-champion.js?v=20261201-member-gems"></script>
 <link rel="stylesheet" href="study-ui.css?v=20261019-learn-play-1" media="print" data-dm-later>
-<script defer src="study-ui.js?v=20261026-reward-priority-1"></script>
+<script defer src="study-ui.js?v=20261203-icerik-odevi"></script>
 <script defer src="ders-odev-modu.js?v=20261111-1"></script>
 <link rel="stylesheet" href="storefront.css?v=20261113-no-collection" media="print" data-dm-later>
 <script defer src="boutique-art.js?v=20261014-legend-1"></script>
@@ -7317,7 +7320,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="email-guide.js?v=20261129-papi-panels"></script>
 <link rel="stylesheet" href="teacher-oral.css?v=20261115-next-word" media="print" data-dm-later>
 <script defer src="teacher-oral.js?v=20261115-multi-unit"></script>
-<script defer src="teacher-workspace.js?v=20261203-smartboard-2"></script>
+<script defer src="teacher-workspace.js?v=20261203-icerik-odevi"></script>
 <link rel="stylesheet" href="member-polish.css?v=20261015-live-clock-1">
 
 <script defer src="member-polish.js?v=20261201-parkur-feedback"></script>
@@ -7347,7 +7350,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="apple-login.js?v=20261028-ios-1"></script>
 <link rel="stylesheet" href="learning-companion.css?v=20261112-sade" media="print" data-dm-later>
 <script defer src="learning-dialogues.js?v=20261019-1"></script>
-<script defer src="learning-companion.js?v=20261111-ders-ogretmen"></script>
+<script defer src="learning-companion.js?v=20261203-icerik-odevi"></script>
 <link rel="stylesheet" href="parkur-purple.css?v=20261019-offline-1">
 <link rel="stylesheet" href="route-graduation.css?v=20261020-member-flows-1" media="print" data-dm-later><script defer src="route-graduation.js?v=20261029-kota-1"></script>
 <link rel="stylesheet" href="route-design-three.css?v=20261020-fixed-art-2" media="print" data-dm-later>
