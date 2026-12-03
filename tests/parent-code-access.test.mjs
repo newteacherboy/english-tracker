@@ -99,8 +99,9 @@ test('a parent homework request returns only the scoped student’s current assi
  };
  const api=parentCenterAPI({
   db:{from(table){
-   const data=()=>({data:records[table]});
-   const q={select:()=>q,eq:(key,value)=>{reads.push([table,key,value]);return q;},order:()=>q,limit:async()=>data(),in:async(key,values)=>{reads.push([table,key,values]);return data();}};
+   let fields=[];
+   const data=()=>({data:records[table].map(row=>Object.fromEntries(fields.filter(key=>key in row).map(key=>[key,row[key]])))});
+   const q={select:columns=>{fields=columns==='*'?Object.keys(records[table][0]):columns.split(',');return q;},eq:(key,value)=>{reads.push([table,key,value]);return q;},order:()=>q,limit:async()=>data(),in:async(key,values)=>{reads.push([table,key,values]);return data();}};
    return q;
   }},
   getAssignmentAdminIds:async()=>new Set(['admin']),json,hash:async value=>value,secret:'test',

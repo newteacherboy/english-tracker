@@ -67,7 +67,7 @@ export function parentCenterAPI(d){
   if(parent.code_student_id&&parent.code_student_id!==id)throw Error('Bu öğrenciye erişim yetkin yok.');
   const link=asList(await db.from('dm_parent_links').select('student_id').eq('parent_id',parent.id).eq('student_id',id).limit(1))[0];
   if(!link)throw Error('Bu çocuğa erişim yetkin yok.');
-  const row=asList(await db.from('students').select('id,username,full_name,class_no,streak,teacher_id,email,status,frozen_at,email_verified_at').eq('id',id).limit(1))[0];
+  const row=asList(await db.from('students').select('id,username,full_name,class_no,branch,streak,teacher_id,email,status,frozen_at,email_verified_at').eq('id',id).limit(1))[0];
   if(!row||row.status!=='approved'||row.frozen_at)throw Error('Çocuk hesabı şu anda aktif değil.');
   return row;
  }
