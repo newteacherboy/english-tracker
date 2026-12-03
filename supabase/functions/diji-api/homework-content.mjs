@@ -1,8 +1,9 @@
 import './learning-dialogues.js';
+import { assignmentBelongs } from './assignment-completion.mjs';
 
 const bank = globalThis.DMLearningDialogues;
 const storyKind = entry => entry.type === 'story' ? 'hikaye' : 'diyalog';
-const storyById = id => bank.find(entry => entry.id === id);
+export const storyById = id => bank.find(entry => entry.id === id);
 
 export function contentAssignment({ kind, level, category, topic, storyId }) {
   if (kind === 'ders') {
@@ -28,15 +29,12 @@ export async function studentAssignments(db, student, getAdminIds) {
   const classNo = Number(student.class_no);
   if (!classNo) return [];
   const [result, adminIds] = await Promise.all([
-    db.from('assignments').select('id,kind,title,payload,due_date,note,created_at,branch,teacher_id')
+    db.from('assignments').select('id,kind,title,payload,due_date,note,created_at,class_no,branch,teacher_id')
       .eq('active', true).eq('class_no', classNo).order('created_at', { ascending: false }).limit(60),
     getAdminIds(),
   ]);
   if (result.error) throw result.error;
-  const branch = value => String(value || '').trim().toLocaleLowerCase('tr');
-  const assignments = (result.data || []).filter(assignment =>
-    (!assignment.branch || branch(assignment.branch) === branch(student.branch)) &&
-    (!assignment.teacher_id || assignment.teacher_id === student.teacher_id || adminIds.has(assignment.teacher_id)));
+  const assignments = (result.data || []).filter(assignment => assignmentBelongs(assignment, student, adminIds));
   if (!assignments.length) return [];
   const status = await db.from('assignment_status').select('assignment_id,stars,score,done_at')
     .eq('student_id', student.id).in('assignment_id', assignments.map(assignment => assignment.id));

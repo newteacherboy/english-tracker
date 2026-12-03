@@ -37,6 +37,7 @@
   finally{clearTimeout(timer);networkBusy(false);}
  }
  function error(message){const el=document.getElementById('pcError');if(el){el.textContent=message;el.scrollIntoView({block:'nearest'});}}
+ const assignedHomework=window.dmParentHomework?.({render,api,esc,returnToList:loadHomeworks});
  function saveToken(value){token=value;localStorage.setItem(KEY,value);}
  function render(title,body,options={}){
   screen=options.screen||title;
@@ -115,7 +116,7 @@
     '<h3>'+esc(o.title)+'</h3>'+
     (o.note?'<p class="pc-hw-note">'+esc(o.note)+'</p>':'')+
     (meta.length?'<div class="pc-hw-meta">'+meta.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>':'')+
-    '<button type="button" class="'+(o.done?'pc-secondary':'pc-primary')+' pc-hw-btn" data-action="hw-start" data-id="'+esc(o.id)+'">'+(o.done?'🔄 Tekrar Çöz / İncele':'▷ Ödeve Başla')+'</button>'+
+    (['ders','hikaye','diyalog'].includes(o.kind)?'<button type="button" class="'+(o.done?'pc-secondary':'pc-primary')+' pc-hw-btn" data-action="hw-start" data-id="'+esc(o.id)+'">'+(o.done?'🔄 Tekrar Çöz / İncele':'▷ Ödeve Başla')+'</button>':'<p class="pc-muted">Eski oyun ödevi · Öğrenci hesabında açılır.</p>')+
    '</article>';
   }).join(''):'<div class="pc-empty"><h2>'+(all.length?'Bu filtrede ödev yok':'Henüz atanmış ödev yok')+'</h2><p>'+(all.length?'Diğer sekmeye geçerek tüm ödevleri görebilirsin.':'Öğretmenin ödev verdiğinde burada otomatik görünecek.')+'</p></div>';
   render('Ödevler',childTop()+
@@ -276,7 +277,7 @@
    if(childId)dashboard=await api('parentDashboard');showTab();return;
   }
   if(name==='retry-homeworks'){await loadHomeworks();return;}
-  if(name==='back'){if(!me){authForm();return;}showTab();return;}
+  if(name==='back'){if(screen==='teacher-homework'){await assignedHomework.close();return;}if(!me){authForm();return;}showTab();return;}
   if(name==='children'){childrenView();return;}
   if(name==='select-child'){lastSetup={source:'last',count:5,content:'all',types:['choice']};words=[];childId=el.dataset.id;localStorage.setItem(CHILD,childId);dashboard=await api('parentDashboard');showTab();return;}
   if(name==='switch-account'){sessionStorage.setItem('dm_open_account_picker','1');location.assign('./?hesap=1');return;}
@@ -331,13 +332,8 @@
   if(name==='teacher'){const t=dashboard.teacher;render('Öğretmen Bilgileri',t?'<h1>'+esc(t.full_name||t.display_name)+'</h1><p>'+esc(t.school)+'</p>':'<p>Bu hesaba bağlı öğretmen bulunmuyor.</p>',{back:true});return;}
   if(name==='hw-filter'){hwFilter=el.dataset.filter||'all';homeworkView();return;}
   if(name==='hw-start'){
-   const hwId=el.dataset.id;if(!hwId)return;
-   const r=await api('parentSwitchStudent');
-   window.dmSavedParents?.forget(token);localStorage.removeItem(KEY);token='';
-   sessionStorage.setItem('dm_session_handoff_v1',JSON.stringify({token:r.token,name:r.username,role:'ogrenci',google:false,previous:localStorage.getItem('ing_token')||'',at:Date.now()}));
-   sessionStorage.setItem('dm_open_homework_id_v1',String(hwId));
-   localStorage.setItem('dm_last_account_v1',JSON.stringify({kind:'personal'}));
-   location.assign('./?hesap=1&odev='+encodeURIComponent(hwId));
+   if(!assignedHomework)throw Error('Ödev ekranı yüklenemedi. Sayfayı yenileyip tekrar dene.');
+   await assignedHomework.open(el.dataset.id);
    return;
   }
   if(name==='child'){

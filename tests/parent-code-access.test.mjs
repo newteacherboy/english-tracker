@@ -90,10 +90,10 @@ test('a parent homework request returns only the scoped student’s current assi
   dm_parent_links:[{student_id:studentId}],
   students:[{id:studentId,class_no:8,branch:'I',teacher_id:'teacher-1',status:'approved'}],
   assignments:[
-   {id:1,branch:'ı',teacher_id:'teacher-1',kind:'ders',title:'The Red Scarf',payload:{contentType:'hikaye'},due_date:'2026-12-03'},
-   {id:2,branch:'i',teacher_id:'teacher-1',title:'Another branch'},
-   {id:3,branch:'',teacher_id:'admin',kind:'ders',title:'General assignment'},
-   {id:4,branch:'ı',teacher_id:'teacher-2',title:'Another teacher'},
+   {id:1,class_no:8,branch:'ı',teacher_id:'teacher-1',kind:'ders',title:'The Red Scarf',payload:{contentType:'hikaye'},due_date:'2026-12-03'},
+   {id:2,class_no:8,branch:'i',teacher_id:'teacher-1',title:'Another branch'},
+   {id:3,class_no:8,branch:'',teacher_id:'admin',kind:'ders',title:'General assignment'},
+   {id:4,class_no:8,branch:'ı',teacher_id:'teacher-2',title:'Another teacher'},
   ],
   assignment_status:[{assignment_id:1,score:80,stars:2,done_at:'2026-12-03T17:45:00Z'}],
  };

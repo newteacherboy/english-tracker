@@ -1,4 +1,5 @@
 import {assignmentKind,studentAssignments} from './homework-content.mjs';
+import {parentHomework} from './parent-homework.mjs';
 import {normalizeStop,voiceURL,schoolWords,studyWordScope,practiceCount} from './parent-content.mjs';
 import chapters from './parent-learning-chapters.json' with {type:'json'};
 
@@ -11,7 +12,7 @@ const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).form
 const shuffle=items=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out;};
 const digits=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
 const accessAlphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-const scopedParentOps=new Set(['parentMe','parentLogout','parentDashboard','parentHomeworks','parentGoal','parentSettings','parentPool','parentStart','parentResume','parentAnswer','parentSwitchStudent']);
+const scopedParentOps=new Set(['parentMe','parentLogout','parentDashboard','parentHomeworks','parentHomeworkOpen','parentHomeworkSubmit','parentGoal','parentSettings','parentPool','parentStart','parentResume','parentAnswer','parentSwitchStudent']);
 const asList=result=>{if(result.error)throw result.error;return result.data||[];};
 
 export function parentCenterAPI(d){
@@ -287,6 +288,11 @@ export function parentCenterAPI(d){
    if(op==='parentPinResend')return fail('Ailem bölümünde çocuğunu seçerek geçiş kodunu belirleyebilirsin.');
    const s=await child(parent,b.studentId);
    if(op==='parentHomeworks')return json({ok:true,homeworks:await homeworks(s)});
+   if(op==='parentHomeworkOpen'||op==='parentHomeworkSubmit'){
+    const response=await parentHomework({db,student:s,getAdminIds:getAssignmentAdminIds,hash,operation:op,body:b,json});
+    if(op==='parentHomeworkSubmit')for(const key of dashboards.keys())if(key.includes('|'+s.id+'|'))dashboards.delete(key);
+    return response;
+   }
    const plan=await tier(s.id);
    if(['parentStart','parentAnswer','parentGoal','parentUnlink'].includes(op))for(const key of dashboards.keys())if(key.includes('|'+s.id+'|'))dashboards.delete(key);
    if(op==='parentUnlink'){

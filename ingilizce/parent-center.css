@@ -197,3 +197,36 @@ body{overflow:hidden}#parentApp{height:100%;display:flow-root}
   min-height: 40px !important;
   padding: 9px 12px !important;
 }
+
+#pcAssignedHomework > h1 { font-size: 24px; margin: 8px 0 14px; }
+#pcAssignedHomework h2 { font-size: 19px; line-height: 1.4; margin: 10px 0; }
+.pc-hw-body {
+  margin: 12px 0;
+  padding: 14px;
+  overflow-x: auto;
+  border: 1px solid #dce9e2;
+  border-radius: 15px;
+  background: #fff;
+  line-height: 1.55;
+}
+.pc-hw-body summary { font-weight: 800; cursor: pointer; }
+.pc-hw-body p:last-child { margin-bottom: 0; }
+.pc-hw-progress { width: 100%; height: 9px; accent-color: #087d70; }
+.pc-hw-choices { display: grid; gap: 8px; }
+.pc-hw-choices button {
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #b9cec5;
+  border-radius: 11px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  text-align: start;
+}
+.pc-hw-choices button[aria-pressed="true"] {
+  border-color: #087d70;
+  background: #e4f5ed;
+  box-shadow: inset 0 0 0 1px #087d70;
+}
+.pc-hw-choices button:disabled,
+#pcAssignedHomework [data-hw-next]:disabled { opacity: .55; }
