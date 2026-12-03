@@ -147,7 +147,8 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb703;outline-offset:3p
 .stat-card strong{display:block;font-size:19px;font-weight:900;color:#ffd166;line-height:1.15}
 .stat-card span{display:block;margin-top:4px;font-size:12.5px;font-weight:800;color:#e6fbff}
 
-.hero-actions{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero-copy{display:flex;flex-direction:column}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .btn-coral{
   display:inline-flex;align-items:center;justify-content:center;gap:10px;
   min-height:58px;padding:0 28px;border-radius:18px;border:0;cursor:pointer;
@@ -171,12 +172,9 @@ a:focus-visible,button:focus-visible{outline:3px solid #ffb703;outline-offset:3p
   box-shadow:0 5px 0 #054950,0 12px 22px rgba(11,127,138,.25);transition:transform .15s;
 }
 .btn-main:hover{transform:translateY(-2px);color:#fff}
-
-.mobile-stores{display:none;margin-top:14px;gap:10px;flex-direction:column;max-width:380px}
-.mobile-stores a{
-  display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;
-  border-radius:14px;background:var(--dark);color:#fff;text-decoration:none;font-weight:900;font-size:15.5px;
-}
+.mobile-sub-links{display:none;justify-content:center;gap:16px;margin-top:12px;font-size:14px;font-weight:800}
+.mobile-sub-links a{color:#c9f2f7;text-decoration:none}
+.mobile-sub-links a:hover{color:#fff;text-decoration:underline}
 
 .qr-card{
   width:320px;padding:24px;border-radius:26px;background:#fff;color:var(--ink);
@@ -259,17 +257,36 @@ footer a{color:var(--accent);font-weight:800;text-decoration:none;margin:0 10px}
 footer a:hover{text-decoration:underline}
 
 @media (max-width:960px){
-  .hero-grid,.role-panel,.challenge,.sb-showcase{grid-template-columns:1fr}
-  .games-grid{grid-template-columns:repeat(2,1fr)}
-  .hero-side{justify-content:center;margin-top:8px}
-  .qr-card{display:none}
-  .mobile-stores{display:flex}
+  .wrap{padding:0 16px}
+  .top{padding:14px 0 8px}
+  .brand{font-size:19px}
+  .brand img{width:36px;height:36px}
+  .nav{gap:8px;font-size:13.5px}
+  .nav .tahta-cta{padding:8px 12px;font-size:13px;border-radius:11px}
+  .nav .ghost{padding:7px 12px;font-size:13px;border-radius:10px}
   .nav .hide-sm{display:none}
-  .hero-band{border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+  .hero-band{padding-bottom:34px;border-bottom-left-radius:28px;border-bottom-right-radius:28px}
+  .hero-grid{grid-template-columns:1fr;gap:10px;padding-top:6px;text-align:center}
+  .hero-side{order:-1;margin:0 auto}
+  .papi-wrap{width:142px}
+  .papi-bubble{font-size:12px;padding:5px 10px;right:-14px;top:4px}
+  .hero-copy{align-items:center}
+  .kicker{font-size:12px;padding:6px 12px}
+  .hero-grid h1{margin:10px 0 8px;font-size:clamp(28px,8vw,38px)}
+  .lead{margin:0 0 16px;font-size:15px}
+  .hero-actions{order:1;width:100%;max-width:380px;gap:10px;margin-bottom:4px}
+  .hero-actions a{width:100%;min-height:54px;font-size:16.5px}
+  .mobile-sub-links{order:2;display:flex}
+  .stat-strip{order:3;width:100%;max-width:400px;margin:18px auto 0;gap:8px}
+  .stat-card{padding:10px 6px;border-radius:14px}
+  .stat-card strong{font-size:15px}
+  .stat-card span{font-size:11px}
+  .qr-card{display:none}
+  .role-panel,.challenge,.sb-showcase{grid-template-columns:1fr;padding:22px 18px}
+  .games-grid{grid-template-columns:repeat(2,1fr);gap:12px}
 }
 @media (max-width:560px){
-  .games-grid,.quiz-opts,.stat-strip{grid-template-columns:1fr}
-  .hero-actions a{width:100%}
+  .games-grid,.quiz-opts{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -287,7 +304,7 @@ footer a:hover{text-decoration:underline}
       </header>
 
       <section class="hero-grid">
-        <div>
+        <div class="hero-copy">
           <span class="kicker">🏆 A1–B2 Genel İngilizce &amp; 1–10. Sınıf (İlkokul · Ortaokul · Lise)</span>
           <h1>Her Gün 5 Dakika Oyna, <em>İngilizcede Zirveye</em> Çık!</h1>
           <p class="lead">Sıkıcı ezberleri bırak. Papi ile 3D oyunlarda yarış, haftalık ligde kupa kaldır ve İngilizceyi oynayarak kalıcı öğren — ister kendin için (A1–B2), ister okul destekli (1–10. sınıf)!</p>
@@ -299,13 +316,14 @@ footer a:hover{text-decoration:underline}
           </div>
 
           <div class="hero-actions">
-            <a class="btn-coral" href="/ingilizce/">▶ Hemen Tarayıcıda Başla</a>
-            <a class="btn-outline" href="/tahta/">🖥️ Akıllı Tahta</a>
+            <a id="heroPrimaryCta" class="btn-coral" href="/ingilizce/">▶ Hemen Tarayıcıda Başla</a>
+            <a id="heroSecondaryCta" class="btn-outline" href="/tahta/">🖥️ Akıllı Tahta</a>
           </div>
 
-          <div class="mobile-stores" id="mobileStores">
-            <a id="primaryStore" data-store="android" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">▶ Google Play'den İndir</a>
-            <a id="secondaryStore" data-store="ios" href="https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078" rel="noopener"> App Store'dan İndir</a>
+          <div class="mobile-sub-links" id="mobileSubLinks">
+            <a href="/ingilizce/">Tarayıcıda Oyna</a>
+            <a href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a>
+            <a href="/tahta/">Akıllı Tahta</a>
           </div>
         </div>
 
@@ -417,12 +435,24 @@ footer a:hover{text-decoration:underline}
 
 <script>
 (function(){
-  /* Mobilde iOS ise App Store düğmesini öne al */
+  /* Cihaz algılama: iPhone/iPad -> App Store, Android -> Google Play, Masaüstü -> Tarayıcıda Başla */
   try{
     var ua=navigator.userAgent||'';
-    var ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    var box=document.getElementById('mobileStores'),s1=document.getElementById('primaryStore'),s2=document.getElementById('secondaryStore');
-    if(ios&&box&&s1&&s2)box.insertBefore(s2,s1);
+    var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    var isAndroid=/Android/i.test(ua);
+    var primary=document.getElementById('heroPrimaryCta');
+    var secondary=document.getElementById('heroSecondaryCta');
+    if(primary&&isIOS){
+      primary.textContent=' Hemen İndir (App Store)';
+      primary.href='https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078';
+      primary.rel='noopener';
+      if(secondary){secondary.textContent='▶ Tarayıcıda Oyna';secondary.href='/ingilizce/';}
+    }else if(primary&&isAndroid){
+      primary.textContent='▶ Hemen İndir (Google Play)';
+      primary.href='https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce';
+      primary.rel='noopener';
+      if(secondary){secondary.textContent='▶ Tarayıcıda Oyna';secondary.href='/ingilizce/';}
+    }
   }catch(e){}
 
   /* Herkes İçin Tasarlandı rol sekmeleri */
