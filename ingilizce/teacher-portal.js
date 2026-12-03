@@ -685,7 +685,7 @@
   });
  }
  function observeTeacherChildren(){
-  const sync=()=>{const visible=document.body.classList.contains('tp-dash-active')&&teacherToolVisible();document.body.classList.toggle('tp-legacy-child-open',visible);const menu=document.getElementById('ogretmenMenuModal');if(menu?.style.display==='flex')menu.style.display='none';};
+  const sync=()=>{const visible=document.body.classList.contains('tp-dash-active')&&!document.body.classList.contains('tp-league-active')&&teacherToolVisible();document.body.classList.toggle('tp-legacy-child-open',visible);const menu=document.getElementById('ogretmenMenuModal');if(menu?.style.display==='flex')menu.style.display='none';};
   requestAnimationFrame(sync);
   if(window.tpLegacyToolObserver)return;
   let queued=false;window.tpLegacyToolObserver=new MutationObserver(()=>{if(queued||window.dmPerf?.pausePortalUpdates?.())return;queued=true;requestAnimationFrame(()=>{queued=false;sync();});});
