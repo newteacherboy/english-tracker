@@ -1,17 +1,26 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const SCHOOL=require('../ingilizce/school-curriculum.js');
 const cards=Array.from({length:23},(_,i)=>({en:'sample word '+i,tr:'örnek '+i}));
-test('grade nine has five teaching cards and two assessed targets per card, even at the end of a theme',()=>{
+test('grade nine follows the regular school question sequence with text clues',()=>{
+ const standard=SCHOOL.build(cards.slice(0,4),cards,280151,true);
  for(let part=0;part<Math.ceil(cards.length/5);part++){
   const words=SCHOOL.stopWords(cards,part,cards,5),deck=SCHOOL.build(words,cards,290151+part,true);
-  assert.equal(words.length,5);assert.equal(deck.length,12);assert(deck.every(t=>t.textOnly&&!t.picture&&!t.visualMatch));
-  const counts=new Map(words.map(w=>[w.en,0]));
-  for(const t of deck){const answer=t.kind==='teach'?true:t.kind==='review'?t.cards.map(c=>c.tr):t.answer;
-   assert(SCHOOL.grade(t,answer).correct);
-   if(t.kind==='teach')continue;
-   const key=t.kind==='review'?t.cards[0].en:t.explanation.split(' — ')[0];counts.set(key,counts.get(key)+1);
+  assert.equal(words.length,5);
+  assert.deepEqual(deck.map(t=>t.kind),standard.map(t=>t.kind));
+  assert(deck.every(t=>t.textOnly&&!t.picture&&!t.visualMatch));
+  assert.deepEqual(deck[0].cards,words);
+  assert.deepEqual(deck[1].cards,words);
+  assert.equal(deck[3].listeningFallback,words.find(w=>w.en===deck[3].answer).tr);
+  assert.equal(deck[5].papiCheck,true);
+  assert.deepEqual(deck[5].pairs,words);
+  assert.deepEqual(deck[7].pairs,words);
+  assert.deepEqual(deck[11].cards.map(({en,tr})=>({en,tr})),words);
+  for(const t of deck){
+   const answer=t.kind==='teach'?true:t.kind==='review'?t.cards.map(c=>c.tr):t.kind==='match'?(t.papiCheck?t.pairs.slice(0,1):t.pairs):t.answer;
+   assert(SCHOOL.grade(t,answer).correct,t.label);
   }
-  assert.deepEqual([...counts.values()],[2,2,2,2,2]);
+  const targets=deck.filter(t=>['choice','order','letters'].includes(t.kind)).map(t=>t.explanation.split(' — ')[0]);
+  assert.deepEqual(words.map(w=>targets.filter(en=>en===w.en).length).sort(),[1,1,1,2,2]);
  }
  assert.equal(SCHOOL.stopWords(cards,0,cards).length,4);
 });
