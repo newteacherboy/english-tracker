@@ -86,7 +86,6 @@ const TOURS=[
    {target:p('repeat'),title:'Kelime Tekrarı',text:'Yanlış yaptığın kelimeleri enerji harcamadan tekrar edersin. Kelimeler farklı günlerde yeniden karşına çıkar.'},
    {target:p('coach'),title:'Öğretmene Mesaj Gönder',text:'Öğretmenine soru sorabilir ya da bir sorunu bildirebilirsin.'},
    {target:p('route'),title:'Parkur Değiştir',text:'Macera Haritası ile Öğrenme Yolu arasında geçiş yaparsın; iki yoldaki ilerlemen de korunur.'},
-   {target:p('guardian'),title:'Veli Kontrolü ve Güvenlik',text:'Velinin izin ve bildirim ayarları ile güvenlik ve bildirim tercihlerin bu düğmelerde.'},
    {target:p('settings'),title:'Ayarlar ve Yardım',text:'Hesap, şifre ve ses ayarların Ayarlar’da. Takıldığın bir şey olursa Yardım & Destek’e bak.'},
    {target:p('switchAccount'),title:'Hesap Değiştir ve Çıkış',text:'Aynı cihazda başka bir hesaba geçebilir ya da çıkış yapabilirsin.'},
    {center:true,img:'papi-kutlama',title:'Tanıtım bitti!',text:'Artık uygulamanın tüm sayfalarını biliyorsun. Bir şey unutursan Profil › Yardım & Destek’e bakabilirsin.',noDots:true,next:'Tamam',secondary:'Kapat'}
