@@ -837,14 +837,14 @@
 
       <div class="dm-hc-prompt-card">
         <div class="dm-hc-prompt-hint">${esc(p.question.hint)}</div>
-        <div class="dm-hc-prompt-word">${esc(p.question.prompt)}</div>
+        <div class="dm-hc-prompt-word${p.question.prompt.length > 32 ? ' is-phrase' : ''}">${esc(p.question.prompt)}</div>
       </div>
 
       <div class="dm-hc-choices">
         ${p.question.choices.map((choice, cIdx) => `
           <button type="button" class="dm-hc-choice" data-choice-idx="${cIdx}">
             <span class="dm-hc-choice-key">${keys[cIdx] || cIdx + 1}</span>
-            <span class="dm-hc-choice-txt">${esc(choice)}</span>
+            <span class="dm-hc-choice-txt${choice.length > 32 ? ' is-phrase' : ''}">${esc(choice)}</span>
             <span class="dm-hc-choice-spacer" style="width:28px;flex-shrink:0"></span>
           </button>
         `).join('')}
