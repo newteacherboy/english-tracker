@@ -655,6 +655,159 @@ dialog.dm-team-sheet :is(.dm-team-premium-card,.dm-team-duel-option):enabled:act
   font-weight: 900;
 }
 
+/* Takım Sıralaması tıklanabilir satırlar & Takım Kartı Modalı */
+#tab-meduakis .dm-team-ranking-row[data-team-action="team-card"] {
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .16s ease;
+}
+#tab-meduakis .dm-team-ranking-row[data-team-action="team-card"]:active {
+  transform: scale(.985);
+}
+.dm-team-card-body {
+  display: grid;
+  gap: 12px;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.dm-team-card-loading,
+.dm-team-card-empty {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+}
+.dm-team-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dm-team-card-head .dm-team-crest {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  flex: none;
+  margin: 0;
+}
+.dm-team-card-title {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.dm-team-card-title h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: #172554;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.dm-team-card-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 900;
+}
+.dm-team-card-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dm-team-card-scores > div {
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1px solid #fde68a;
+  text-align: center;
+}
+.dm-team-card-scores small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #92400e;
+}
+.dm-team-card-scores strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #172554;
+}
+.dm-team-card-section-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.dm-team-card-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+.dm-team-card-members li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.dm-tcm-role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.dm-team-card-actions {
+  margin-top: 2px;
+}
+.dm-team-card-join {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font: 900 15px/1 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1e3a8a, 0 8px 18px rgba(37, 99, 235, .28);
+}
+.dm-team-card-join:active { transform: translateY(2px); }
+.dm-team-card-join:disabled { opacity: .65; cursor: wait; }
+.dm-team-card-status {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #f1f5f9;
+  color: #475569;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+.dm-team-card-status.is-member,
+.dm-team-card-status.is-sent {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #tab-meduakis.fr-team-view .dm-arena-home [data-team-action]::after { animation: none; }
 }
@@ -1412,6 +1565,159 @@ dialog.dm-royal-reward-modal::backdrop {
 #tab-meduakis .dm-team-alltime-note strong {
   color: #172554;
   font-weight: 900;
+}
+
+/* Takım Sıralaması tıklanabilir satırlar & Takım Kartı Modalı */
+#tab-meduakis .dm-team-ranking-row[data-team-action="team-card"] {
+  cursor: pointer;
+  transition: transform .14s ease, box-shadow .16s ease;
+}
+#tab-meduakis .dm-team-ranking-row[data-team-action="team-card"]:active {
+  transform: scale(.985);
+}
+.dm-team-card-body {
+  display: grid;
+  gap: 12px;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.dm-team-card-loading,
+.dm-team-card-empty {
+  margin: 8px 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  color: #64748b;
+}
+.dm-team-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.dm-team-card-head .dm-team-crest {
+  width: 66px;
+  height: 66px;
+  object-fit: contain;
+  flex: none;
+  margin: 0;
+}
+.dm-team-card-title {
+  min-width: 0;
+  display: grid;
+  gap: 5px;
+}
+.dm-team-card-title h3 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 900;
+  color: #172554;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.dm-team-card-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  width: fit-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 900;
+}
+.dm-team-card-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.dm-team-card-scores > div {
+  padding: 10px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #fffbeb, #fef3c7);
+  border: 1px solid #fde68a;
+  text-align: center;
+}
+.dm-team-card-scores small {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #92400e;
+}
+.dm-team-card-scores strong {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 900;
+  color: #172554;
+}
+.dm-team-card-section-label {
+  font-size: 12px;
+  font-weight: 900;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.dm-team-card-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 170px;
+  overflow-y: auto;
+}
+.dm-team-card-members li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #0f172a;
+}
+.dm-tcm-role {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+.dm-team-card-actions {
+  margin-top: 2px;
+}
+.dm-team-card-join {
+  width: 100%;
+  min-height: 46px;
+  border: 0;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font: 900 15px/1 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #1e3a8a, 0 8px 18px rgba(37, 99, 235, .28);
+}
+.dm-team-card-join:active { transform: translateY(2px); }
+.dm-team-card-join:disabled { opacity: .65; cursor: wait; }
+.dm-team-card-status {
+  padding: 11px 12px;
+  border-radius: 13px;
+  background: #f1f5f9;
+  color: #475569;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 900;
+}
+.dm-team-card-status.is-member,
+.dm-team-card-status.is-sent {
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
 }
 
 @media (prefers-reduced-motion: reduce) {

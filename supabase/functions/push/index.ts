@@ -179,6 +179,28 @@ Deno.serve(async req => {
     }
   }
 
+  if (body.action === 'congratulate') {
+    if (s.role !== 'student' || !s.student_id || s.teacher_portal_access_id) return reply({ ok: false, mesaj: 'Öğrenci oturumu gerekli.' }, 401);
+    const congratsId = String(body.congratsId || '').trim();
+    if (!/^[0-9a-f-]{36}$/i.test(congratsId)) return reply({ ok: false, mesaj: 'Geçersiz tebrik.' }, 400);
+    const { data: rec } = await db.rpc('dm_congratulate_push_lookup', { p_id: congratsId, p_sender: s.student_id });
+    if (!rec || !rec.targetId || rec.targetId === s.student_id) {
+      return reply({ ok: false, skipped: true, reason: 'invalid_congrats' });
+    }
+    const { data: rows } = await db.from('dm_push_tokens').select('token,platform').eq('student_id', rec.targetId).limit(20);
+    const tokens = (rows || []) as Device[];
+    if (!tokens.length) return reply({ ok: true, sent: 0, reason: 'no_devices' });
+    const senderName = cleanText(rec.senderName || 'Bir arkadaşın', 40);
+    const title = '🎉 Seni Tebrik Ettiler!';
+    const text = `${senderName} seni tebrik etti! Harika gidiyorsun, böyle devam! 🌟`;
+    try {
+      const result = await sendAll(tokens, { title, body: text, tab: 'profil' });
+      return reply({ ok: true, ...result });
+    } catch {
+      return reply({ ok: false, skipped: true, reason: 'push_unavailable' });
+    }
+  }
+
   const admin = await isAdmin(s);
   if (!admin) return reply({ ok: false, mesaj: 'Bu işlem yalnız yönetici hesabına açık.' }, 403);
   if (body.action === 'adminStats') {

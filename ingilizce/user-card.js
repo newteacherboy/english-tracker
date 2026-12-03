@@ -5,7 +5,10 @@
  const token=()=>localStorage.getItem('ing_token')||'';
  const norm=x=>String(x||'').trim().toLocaleLowerCase('tr');
  const leagues={yerel:'Yerel Lig',super:'Süper Lig',sampiyon:'Şampiyonlar Ligi'};
- const icons={message:'<rect x="3" y="4" width="18" height="14" rx="4"/><path d="m7 18-3 3v-5M8 9h8M8 13h5"/>',gift:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M3 6h18v4H3zM12 6v15M12 6C5 7 4 0 8 2c3 0 4 4 4 4Zm0 0c7 1 8-6 4-4-3 0-4 4-4 4Z"/>',duel:'<path d="m4 3 17 17M20 3 3 20M3 3l2 6 4-4-6-2Zm18 0-2 6-4-4 6-2ZM3 17l4 4M17 21l4-4"/>',follow:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M20 8v8M16 12h8"/>',block:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',report:'<path d="M5 22V3c6-5 8 5 15 0v12c-7 5-9-5-15 0"/>'};
+ const icons={message:'<rect x="3" y="4" width="18" height="14" rx="4"/><path d="m7 18-3 3v-5M8 9h8M8 13h5"/>',gift:'<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M3 6h18v4H3zM12 6v15M12 6C5 7 4 0 8 2c3 0 4 4 4 4Zm0 0c7 1 8-6 4-4-3 0-4 4-4 4Z"/>',duel:'<path d="m4 3 17 17M20 3 3 20M3 3l2 6 4-4-6-2Zm18 0-2 6-4-4 6-2ZM3 17l4 4M17 21l4-4"/>',follow:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-3a7 7 0 0 1 14 0v3M20 8v8M16 12h8"/>',congratulate:'<path d="M12 2l2.4 5.2L20 8l-4.1 3.8 1 5.7L12 14.8 7.1 17.5l1-5.7L4 8l5.6-.8L12 2z"/>',block:'<circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/>',report:'<path d="M5 22V3c6-5 8 5 15 0v12c-7 5-9-5-15 0"/>'};
+ const PUSH_URL='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/push';
+ const RPC_URL='https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
+ const RPC_KEY='sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
  const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[k==='team-gift'?'gift':k]+'</svg>';
  let view=null,lastAnchor=null,cacheOwner='',cache=new Map();
  function setBlock(v,state){v.blocked=!!state.blocked;v.mine=!!state.mine;v.el.querySelector('[data-user-action="block"] span').textContent=v.mine?'Engeli Kaldır':'Engelle';paintActions(v);}
@@ -34,14 +37,15 @@
  }
  const button=(action,label,cls='')=>'<button type="button" class="uc-action '+cls+'" data-user-action="'+action+'" aria-disabled="true">'+icon(action)+'<span>'+label+'</span></button>';
  const actionFeatures={message:'hazir_mesaj',gift:'enerji_hediye',duel:'duello',follow:'takip'};
- const ownReasons={message:'Kendine mesaj gönderemezsin.',gift:'Kendine hediye gönderemezsin.',duel:'Kendinle düello yapamazsın.',follow:'Kendini takip edemezsin.',block:'Kendi hesabını engelleyemezsin.',report:'Kendini bildiremezsin.'};
+ const ownReasons={message:'Kendine mesaj gönderemezsin.',gift:'Kendine hediye gönderemezsin.',duel:'Kendinle düello yapamazsın.',follow:'Kendini takip edemezsin.',congratulate:'Kendini tebrik edemezsin.',block:'Kendi hesabını engelleyemezsin.',report:'Kendini bildiremezsin.'};
  function unavailable(v,b){
   if(b.dataset.busy)return 'İşlemin tamamlanmasını bekle.';
   if(v.error)return v.error;
   if(!v.data)return 'Kullanıcı bilgileri yükleniyor. Biraz sonra tekrar dene.';
   const action=b.dataset.userAction;
   if(norm(v.id)===norm(v.owner))return ownReasons[action];
-  if(v.blocked&&(actionFeatures[action]||action==='team-gift'))return 'Engel kaldırılana kadar bu işlem kapalı.';
+  if(v.blocked&&(actionFeatures[action]||action==='team-gift'||action==='congratulate'))return 'Engel kaldırılana kadar bu işlem kapalı.';
+  if(action==='congratulate'&&v.congratulated)return 'Bugün bu arkadaşını zaten tebrik ettin! 🎉';
   if(action==='block'&&v.blocked&&!v.mine)return 'Bu engeli yalnızca engelleyen kişi kaldırabilir.';
   if(action==='team-gift')return v.gift?.sent?'Bugün bu takım arkadaşına enerji gönderdin.':'';
   const feature=actionFeatures[action];
@@ -75,7 +79,7 @@
   close(false);
   const account=who()+'|'+token();if(cacheOwner!==account){cache.clear();cacheOwner=account;}
   const el=document.createElement('section');el.id='dmUserCard';el.className='dm-user-card';el.setAttribute('role','dialog');el.setAttribute('aria-modal','false');el.setAttribute('aria-labelledby','dmUserCardName');
-  el.innerHTML='<button type="button" class="uc-close" aria-label="Bilgi kartını kapat">×</button><div class="uc-identity"><div class="uc-character" aria-label="Boydan karakter"></div><div class="uc-details"><h2 id="dmUserCardName">'+esc(id)+'</h2><div class="uc-stats" aria-live="polite">Yükleniyor…</div></div></div><div class="uc-actions">'+button('duel','Düelloya Davet Et','uc-primary')+button('follow','Takip Et','uc-follow')+'</div><footer>'+button('block','Engelle')+button('report','Kullanıcıyı Bildir')+'</footer><p class="uc-notice" role="status" hidden></p>';
+  el.innerHTML='<button type="button" class="uc-close" aria-label="Bilgi kartını kapat">×</button><div class="uc-identity"><div class="uc-character" aria-label="Boydan karakter"></div><div class="uc-details"><h2 id="dmUserCardName">'+esc(id)+'</h2><div class="uc-stats" aria-live="polite">Yükleniyor…</div></div></div><div class="uc-actions">'+button('congratulate','🎉 Tebrik Et','uc-congratulate')+button('duel','Düelloya Davet Et','uc-primary')+button('follow','Takip Et','uc-follow')+'</div><footer>'+button('block','Engelle')+button('report','Kullanıcıyı Bildir')+'</footer><p class="uc-notice" role="status" hidden></p>';
   const v={el,anchorEl,rect,origin,owner:who(),token:token(),id,controller:new AbortController(),data:null,error:'',teamMember};view=v;(anchorEl?.closest('dialog[open]')||document.body).append(el);anchorEl?.setAttribute('aria-expanded','true');
   el.querySelector('.uc-close').onclick=()=>close();el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-user-action]');if(b)void act(v,b);});
   paintActions(v);place(v);el.querySelector('.uc-close').focus({preventScroll:true});
@@ -117,7 +121,19 @@
   if(action==='report'){close(false);return window.dmSocialSafety?.report('user',id);}
   b.dataset.busy='true';b.setAttribute('aria-busy','true');paintActions(v);
   try{
-   if(action==='team-gift'){
+   if(action==='congratulate'){
+    const r=await fetch(RPC_URL+'dm_student_congratulate',{method:'POST',headers:{'Content-Type':'application/json',apikey:RPC_KEY},body:JSON.stringify({p_token:v.token,p_target:id}),signal:AbortSignal.timeout(10000)});
+    const res=await r.json().catch(()=>({}));
+    if(!alive(v))return;
+    if(!r.ok||res?.ok===false)throw Error(res?.message||'Tebrik gönderilemedi.');
+    v.congratulated=true;
+    b.classList.add('is-sent');
+    b.querySelector('span').textContent='✨ Tebrik Edildi!';
+    if(!res.already&&res.id){
+     fetch(PUSH_URL,{method:'POST',headers:{'Content-Type':'application/json','x-diji-token':v.token},body:JSON.stringify({action:'congratulate',congratsId:res.id})}).catch(()=>{});
+    }
+    notice(v,res.already?res.message:id+' tebrik edildi! 🎉');
+   }else if(action==='team-gift'){
     const gift=await window.dmTeam.energyGift(v.teamMember,v.gift.amount);
     if(!alive(v))return;
     paintGift(v,gift);

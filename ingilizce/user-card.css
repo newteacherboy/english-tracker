@@ -29,3 +29,45 @@ html[data-dm-theme="night"] .dm-user-card .uc-action.uc-team-gift {
   background: #60411e;
   color: #fff0cf;
 }
+
+/* Süslü Tebrik Et butonu */
+@keyframes ucShimmer {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+.dm-user-card .uc-action.uc-congratulate {
+  grid-column: 1 / -1;
+  position: relative;
+  overflow: hidden;
+  min-height: 44px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f59e0b 0%, #f97316 50%, #ec4899 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(249, 115, 22, .32);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .2);
+}
+.dm-user-card .uc-action.uc-congratulate::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .36), transparent);
+  animation: ucShimmer 3.2s ease-in-out infinite;
+  pointer-events: none;
+}
+.dm-user-card .uc-action.uc-congratulate:active {
+  transform: translateY(2px);
+}
+.dm-user-card .uc-action.uc-congratulate.is-sent {
+  background: linear-gradient(135deg, #10b981, #059669);
+  box-shadow: 0 3px 0 #047857;
+  opacity: 1;
+}
+.dm-user-card .uc-action.uc-congratulate.is-sent::after {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-user-card .uc-action.uc-congratulate::after { animation: none; }
+}

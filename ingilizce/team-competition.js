@@ -527,7 +527,7 @@
     return header+failure+
       '<ol class="dm-team-ranking-list">'+st.rows.map((row,i)=>{
         const self=myTeam!=null&&String(row.id)===String(myTeam);
-        return '<li class="dm-team-ranking-row'+(i===0?' is-leader':'')+(self?' is-own-team':'')+'" data-place="'+(i+1)+'">'+
+        return '<li class="dm-team-ranking-row'+(i===0?' is-leader':'')+(self?' is-own-team':'')+'" data-place="'+(i+1)+'" data-team-action="team-card" data-team-id="'+escaped(row.id)+'" role="button" tabindex="0" aria-label="'+escaped(row.name)+' takım kartını aç">'+
           '<span class="dm-team-rank-number">'+(i===0?'<span class="dm-team-rank-crown" aria-hidden="true">♛</span>':'')+'<b>'+(i+1)+'</b></span>'+
           image(row.crest)+
           '<div class="dm-team-rank-name">'+(i===0?'<span class="dm-team-rank-leader-label">'+(isCycle?'YENİLMEZLER LİDERİ':'LİDER TAKIM')+'</span>':'')+'<b>'+escaped(row.name)+'</b>'+(self?'<small class="dm-team-rank-self">Takımın</small>':'')+'</div>'+
@@ -550,6 +550,59 @@
           if (identity===token()) void loadRanking(true, rankingMode);
         });
       } else void loadRanking(true, rankingMode);
+    }
+  }
+
+  async function openTeamCard(teamId) {
+    if (!teamId) return;
+    sheet('Takım Kartı', '<div class="dm-team-card-body"><p class="dm-team-card-loading" role="status">Takım bilgileri yükleniyor…</p></div>');
+    const panel = dialog;
+    const host = panel?.querySelector('.dm-team-card-body');
+    if (!host) return;
+    try {
+      const res = await rpc('dm_team_card', { p_team: teamId });
+      if (panel !== dialog || !host.isConnected) return;
+      if (!res?.ok || !res.team) throw Error(res?.message || 'Takım bilgileri alınamadı.');
+      const t = res.team;
+      const capText = t.capacity ? (t.memberCount + ' / ' + t.capacity + ' Üye') : (t.memberCount + ' Üye · Sınırsız');
+      const membersHtml = (Array.isArray(t.members) && t.members.length)
+        ? '<ul class="dm-team-card-members">' + t.members.map(m =>
+            '<li><span class="dm-tcm-name">' + (m.captain ? '<span aria-hidden="true">👑</span> ' : '<span aria-hidden="true">👤</span> ') + escaped(m.name) + '</span>' +
+            (m.captain ? '<small class="dm-tcm-role">Kaptan</small>' : '') + '</li>'
+          ).join('') + '</ul>'
+        : '<p class="dm-team-card-empty">Henüz üye bilgisi yok.</p>';
+      let actionHtml = '';
+      if (t.isMember) {
+        actionHtml = '<div class="dm-team-card-status is-member">✓ Senin Takımın</div>';
+      } else if (t.requested) {
+        actionHtml = '<div class="dm-team-card-status is-sent">Katılma isteği gönderildi ✓</div>';
+      } else if (t.hasOtherTeam) {
+        actionHtml = '<div class="dm-team-card-status">Zaten başka bir takımdasın</div>';
+      } else if (t.isFull) {
+        actionHtml = '<div class="dm-team-card-status">Takım şu an dolu (' + capText + ')</div>';
+      } else if (t.canJoin) {
+        actionHtml = '<button type="button" class="dm-team-card-join" data-team-action="card-join" data-team-id="' + escaped(t.id) + '">🚀 Takıma Katıl</button>';
+      }
+      host.innerHTML =
+        '<div class="dm-team-card-head">' +
+          image(t.crest) +
+          '<div class="dm-team-card-title">' +
+            '<h3>' + escaped(t.name) + '</h3>' +
+            '<span class="dm-team-card-count"><span aria-hidden="true">👥</span> ' + escaped(capText) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div class="dm-team-card-scores">' +
+          '<div><small>🏆 Yenilmezler</small><strong>' + number(t.pointsCycle) + ' puan</strong></div>' +
+          '<div><small>👑 Tüm Zamanlar</small><strong>' + number(t.pointsAll) + ' puan</strong></div>' +
+        '</div>' +
+        '<div class="dm-team-card-section-label">Takım Üyeleri (' + t.memberCount + ')</div>' +
+        membersHtml +
+        '<div class="dm-team-card-actions">' + actionHtml + '</div>' +
+        '<p class="dm-team-error" role="alert"></p>';
+    } catch (failure) {
+      if (panel === dialog && host.isConnected) {
+        host.innerHTML = '<p class="dm-team-error" role="alert">' + escaped(failure.message || 'Takım bilgileri yüklenemedi.') + '</p>';
+      }
     }
   }
 
@@ -741,6 +794,26 @@
             control.disabled=false;
             control.textContent='Başvur';
           }
+          return;
+        }
+        case 'team-card': return void openTeamCard(id);
+        case 'card-join': {
+          if (working || !id) return;
+          working = true;
+          control.disabled = true;
+          control.textContent = 'Gönderiliyor…';
+          try {
+            snapshot = await manage('join', { id });
+            refreshHome();
+            control.outerHTML = '<div class="dm-team-card-status is-sent">Katılma isteği gönderildi ✓</div>';
+            window.yoToast?.('Takıma katılma isteğin gönderildi!');
+          } catch (failure) {
+            control.disabled = false;
+            control.textContent = '🚀 Takıma Katıl';
+            const status = dialog?.querySelector('.dm-team-error');
+            if (status) status.textContent = failure.message;
+            else window.yoToast?.(failure.message);
+          } finally { working = false; }
           return;
         }
         case 'ranking-tab': {
