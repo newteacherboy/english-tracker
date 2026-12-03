@@ -94,7 +94,7 @@ function decorate(el) {
 const essential=el=>el.matches('#dm-app-update,#medu-offline-notice,#cpBanner,#dmLevelAccess,.dm-papi-feedback.is-energy')||
  edge(el)==='top'&&operational(el);
 function discardForFirstLogin(el){
- if(!window.dmPapiNotices?.firstLogin?.()||essential(el))return false;
+ if(el.dataset.noticeKind==='homework'||!window.dmPapiNotices?.firstLogin?.()||essential(el))return false;
  if(el.id==='duyuruOverlay'){el.style.display='none';return true;}
  if(el.dmNoticeDiscard)el.dmNoticeDiscard();else{el.remove();window.dmViewHistory?.leave?.(el);}
  return true;
@@ -121,7 +121,8 @@ function blocked(el){
  if(document.hidden||window.dmPapiTour?.active?.()||window.dmRoutePracticeFlight?.active?.()||window.dmContactFrozen)return true;
  // No top banners during any live game, route or parkur exercise, even urgent ones.
  if(edge(el)==='top'&&(window.dmPapiNotices?.inActivity?.()||document.body.classList.contains('dm-game-viewport')||document.body.classList.contains('fg-game-locked')||document.body.classList.contains('dm-play-session')))return true;
- if(!essential(el)&&window.dmPapiNotices?.quietAnnouncements?.())return true;
+ // Homework is a requested sign-in notice and may appear on the route map.
+ if(el.dataset.noticeKind!=='homework'&&!essential(el)&&window.dmPapiNotices?.quietAnnouncements?.())return true;
  const urgent=operational(el);
  if(!urgent&&(window.dmPapiNotices?.inActivity?.()||[...document.querySelectorAll('input:focus,textarea:focus,select:focus')].some(input=>!el.contains(input))))return true;
  if(!el.matches('.dm-papi-feedback.is-energy')&&!(urgent&&window.dmPapiNotices?.inActivity?.())&&externalDialog(el))return true;

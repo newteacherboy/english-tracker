@@ -342,3 +342,23 @@
   font:700 13px/1.2 Nunito,system-ui,sans-serif!important;
 }
 }
+
+@layer dmNoticeSurface {
+#dmHomeworkNotice .dm-notice-panel {
+  background:radial-gradient(ellipse at top,#edeaff 0,transparent 62%),#fff!important;
+}
+#dmHomeworkNotice .dm-homework-notice-list {
+  list-style:none;margin:12px auto 8px;padding:0;display:grid;gap:5px;max-width:360px;text-align:left;
+}
+#dmHomeworkNotice .dm-homework-notice-list li {
+  padding:9px 12px;border:1px solid #ddd5fa;border-radius:12px;color:#322461;background:#f8f6ff;
+  font:750 14px/1.35 system-ui,sans-serif;
+}
+#dmHomeworkNotice .dm-notice-copy .dm-homework-notice-path {
+  margin:10px auto 2px!important;color:#594294!important;font-size:13px!important;font-weight:750!important;
+}
+#dmHomeworkNotice .dm-notice-actions .dm-notice-primary {
+  background:linear-gradient(180deg,#7452d7,#5837b7)!important;border-color:#5333ad!important;
+  box-shadow:0 2px 0 #4a2c92,inset 0 1px 0 #a38bea!important;
+}
+}
