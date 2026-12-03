@@ -435,6 +435,7 @@ function chooseTarget(target) {
   button(actions,'Canlı Düello',() => select(() => window.dmLiveDuel.invite(target)));
   button(actions,'Canlı Yarış',() => select(() => start('challenge',null,null,target)));
   button(actions,'Sapan Düellosu',() => select(() => window.dmSapanDuel?.invite(target)));
+  button(actions,'Cümle Yarışı',() => select(() => window.dmLiveDuel.invite(target,{mode:'race'})));
   button(actions,'Vazgeç',() => close(session),'secondary');
 }
 
@@ -478,11 +479,13 @@ function choose(kind,anchor) {
     if (kind === 'papi') {
       if (mode === 'sapan') window.dmSapanDuel?.startPapi();
       else if (mode === 'race') void start('papi');
+      else if (mode === 'sentence-race') void window.dmLiveDuel?.startPapi?.({mode:'race'});
       else void window.dmLiveDuel?.startPapi?.();
     } else if (mode === 'sapan') window.dmSapanDuel?.choose(anchor);
+    else if (mode === 'sentence-race') window.dmFriends?.chooseDuelFriend?.(anchor,name => window.dmLiveDuel?.invite?.(name,{mode:'race'}));
     else window.dmFriends?.chooseDuelFriend?.(anchor,mode === 'race' ? name => start('challenge',null,null,name) : undefined);
   }
-  for (const [mode,label,glyph] of [['duel','Düello','⚔️'],['race','Kelime Yarışı','🔤'],['sapan','Sapan Düellosu','🪃']]) {
+  for (const [mode,label,glyph] of [['duel','Düello','⚔️'],['race','Kelime Yarışı','🔤'],['sapan','Sapan Düellosu','🪃'],['sentence-race','Cümle Yarışı','🏁']]) {
     const option = document.createElement('button');
     option.type = 'button';
     option.dataset.mode = mode;

@@ -148,6 +148,37 @@ Deno.serve(async req => {
     return error ? reply({ ok: false, mesaj: 'Kaydedilemedi.' }, 503) : reply({ ok: true });
   }
 
+  if (body.action === 'duelInvite') {
+    if (s.role !== 'student' || !s.student_id || s.teacher_portal_access_id) return reply({ ok: false, mesaj: 'Öğrenci oturumu gerekli.' }, 401);
+    const duelId = String(body.duelId || '').trim();
+    if (!/^[0-9a-f-]{36}$/i.test(duelId)) return reply({ ok: false, mesaj: 'Geçersiz davet.' }, 400);
+    const { data: duel } = await db
+      .from('dm_live_duels')
+      .select('id,mode,host_id,host_name,target_id,status,created_at')
+      .eq('id', duelId)
+      .maybeSingle();
+    if (!duel || duel.host_id !== s.student_id || !duel.target_id || duel.target_id === s.student_id || duel.status !== 'searching') {
+      return reply({ ok: false, skipped: true, reason: 'invalid_duel' });
+    }
+    const ageMs = Date.now() - Date.parse(duel.created_at || '');
+    if (!Number.isFinite(ageMs) || ageMs > 60000) return reply({ ok: false, skipped: true, reason: 'expired' });
+    const { data: rows } = await db.from('dm_push_tokens').select('token,platform').eq('student_id', duel.target_id).limit(20);
+    const tokens = (rows || []) as Device[];
+    if (!tokens.length) return reply({ ok: true, sent: 0, reason: 'no_devices' });
+    const hostName = cleanText(duel.host_name || 'Bir arkadaşın', 40);
+    const isRace = duel.mode === 'race';
+    const title = isRace ? '🏁 Cümle Yarışı Daveti!' : '⚔️ Canlı Düello Daveti!';
+    const text = isRace
+      ? `${hostName} seni Cümle Yarışı düellosuna çağırdı! Hemen katıl!`
+      : `${hostName} seni Canlı Düelloya çağırdı! Hemen katıl!`;
+    try {
+      const result = await sendAll(tokens, { title, body: text, tab: 'duello' });
+      return reply({ ok: true, ...result });
+    } catch {
+      return reply({ ok: false, skipped: true, reason: 'push_unavailable' });
+    }
+  }
+
   const admin = await isAdmin(s);
   if (!admin) return reply({ ok: false, mesaj: 'Bu işlem yalnız yönetici hesabına açık.' }, 403);
   if (body.action === 'adminStats') {

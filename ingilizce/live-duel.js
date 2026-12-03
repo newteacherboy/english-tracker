@@ -7,12 +7,16 @@
 'use strict';
 if (window.dmLiveDuel) return;
 const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
+const PUSH_URL = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/push';
 const KEY = 'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 const LOBBY = 'dm-duel-lobby';
 const SEARCH_MS = 15000;
 const OFFER_MS = 30000;
+const RACE_TARGET = 8;
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
+const RED_CAR = base + 'games-assets/arena-v1/red-car.webp';
+const BLUE_CAR = base + 'games-assets/arena-v1/blue-car.webp';
 const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const token = () => { try { return localStorage.getItem('ing_token') || ''; } catch { return ''; } };
 const who = () => String(typeof aktifOgrenciAdi === 'undefined' ? '' : aktifOgrenciAdi || '');
@@ -108,9 +112,18 @@ function showProfileIssue(failure, owner) {
   return window.dmProfileNotice?.show(failure?.profileField,owner);
 }
 
-async function startRpc(kind, owner, target) {
+async function startRpc(kind, owner, target, mode) {
   const p_ticket=await window.dmTeam.ticket('duel');
-  return rpc('dm_team_duel_start',{p_kind:kind,p_ticket,p_target:target||null},owner);
+  return rpc('dm_team_duel_start',{p_kind:kind,p_ticket,p_target:target||null,p_mode:mode==='race'?'race':'classic'},owner);
+}
+
+function sendInvitePush(duelId, owner) {
+  if (!duelId || !owner) return;
+  fetch(PUSH_URL, {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json', 'x-diji-token': owner},
+    body: JSON.stringify({action: 'duelInvite', duelId})
+  }).catch(() => {});
 }
 
 /* ---------- Haklar (60 sn önbellek) ---------- */
@@ -424,8 +437,15 @@ function showBanner(p) {
   if (until <= now || seenOffers.has(p.id) || inviteBlocked() || document.querySelector('.dm-top-game-invite')) return;
   for (const [id, expiry] of seenOffers) if (expiry < now) seenOffers.delete(id);
   seenOffers.set(p.id, now+60000);
-  const {el,update} = makeInvite({title:'Canlı Düello daveti',message:p.name+' seni düelloya çağırıyor.',until,decline:hideBanner});
+  const isRace = p.mode === 'race';
+  const {el,update} = makeInvite({
+    title: isRace ? '🏁 Cümle Yarışı daveti' : 'Canlı Düello daveti',
+    message: isRace ? p.name + ' seni Cümle Yarışı düellosuna çağırıyor.' : p.name + ' seni düelloya çağırıyor.',
+    until,
+    decline: hideBanner
+  });
   el.classList.add('dm-duel-invite');
+  if (isRace) el.classList.add('ld-invite-race');
   const tick = setInterval(() => {
     if (until <= Date.now() || busyScreen() || inviteBlocked()) { hideBanner(); return; }
     update();
@@ -533,10 +553,12 @@ let searching = null;
 async function startLive(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
+  const mode = options?.mode === 'race' ? 'race' : 'classic';
+  const isRace = mode === 'race';
   inDuel = true;
   const owner = token();
   const board = window.dmMatchScoreboard;
-  const el = openLayer('ld-search dm-match-wait', board.markup('duel',SEARCH_MS/1000,'','Rakip aranıyor','Rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup('duel',SEARCH_MS/1000,'',isRace ? 'Cümle Yarışı · Rakip aranıyor' : 'Rakip aranıyor',isRace ? 'Rakip bulunamazsa Papi ile Cümle Yarışı başlayacak.' : 'Rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
   const view = board.bind(el,who(),'',cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null;
@@ -556,7 +578,7 @@ async function startLive(options) {
   }
   searching = {cancel};
   try {
-    const d = options?.team ? await startRpc('live',owner) : await rpc('dm_duel_live_search', {}, owner);
+    const d = options?.team ? await startRpc('live',owner,null,mode) : await rpc('dm_duel_live_search', {p_mode: mode}, owner);
     if (stop) return;
     if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => startLive(options)); }
     if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
@@ -564,7 +586,7 @@ async function startLive(options) {
     if (d.status === 'matched') { searching = null;void lobbySend('matched',{id:d.id});return startMatch(d); }
     t0 = Date.now();
     holdListener = h => { if (h?.id === d.id) onHold(h); };
-    if (d.broadcast) lobbySend('seek', {id: d.id, name: who(), level: d.level || 1, at: Date.now()});
+    if (d.broadcast) lobbySend('seek', {id: d.id, mode, name: who(), level: d.level || 1, at: Date.now()});
     clock = setInterval(() => {
       if (stop || token()!==owner || !el.isConnected) { clearInterval(clock); return; }
       const seconds = Math.max(0, Math.ceil((SEARCH_MS - (Date.now() - t0)) / 1000));
@@ -598,12 +620,14 @@ async function invite(target, options) {
   if (inDuel || !target || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   if (norm(target) === norm(who())) return toast('Kendinle düello yapamazsın.');
+  const mode = options?.mode === 'race' ? 'race' : 'classic';
+  const isRace = mode === 'race';
   inDuel = true;
   const owner = token();
   const board = window.dmMatchScoreboard;
   const actions = `<div data-choices hidden><button type="button" data-papi>Papi ile Oyna</button></div>
     <small data-foot>İptal edersen düello hakkın geri gelir.</small>`;
-  const el = openLayer('ld-search dm-match-wait', board.markup('duel',OFFER_MS/1000,target,target+' bekleniyor','Davet gönderiliyor…',actions,'Daveti İptal Et'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup('duel',OFFER_MS/1000,target,target+' bekleniyor',isRace ? 'Cümle Yarışı daveti gönderiliyor…' : 'Davet gönderiliyor…',actions,'Daveti İptal Et'), () => cancel());
   const view = board.bind(el,who(),target,cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null, expired = false;
@@ -653,15 +677,16 @@ async function invite(target, options) {
   };
   searching = {cancel};
   try {
-    const d = options?.team ? await startRpc('invite',owner,target) : await rpc('dm_duel_live_invite', {p_target: target}, owner);
+    const d = options?.team ? await startRpc('invite',owner,target,mode) : await rpc('dm_duel_live_invite', {p_target: target, p_mode: mode}, owner);
     if (stop) return;
     if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => invite(target,options)); }
     if (!d.ok) throw requestError(d, 'Davet gönderilemedi.');
     duel = d; rights = null; t0 = Date.now();
+    void sendInvitePush(d.id, owner);
     view.opponent(d.target || target,'Davetli');
     view.loadRival(rpc,'duel',d.id,d.target || target);
     holdListener = h => { if (h?.id === d.id) onHold(h); };
-    const offer = {id: d.id, name: who(), level: d.level || 1, at: Date.now(), to: d.target || target};
+    const offer = {id: d.id, mode, name: who(), level: d.level || 1, at: Date.now(), to: d.target || target};
     const announce = async () => {
       const sent = await lobbySend('seek', offer);
       if (!stop && !expired && el.isConnected && !hv.ended().name && !el.classList.contains('ld-holding')) {
@@ -696,9 +721,10 @@ async function startPapi(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
   const owner = token();
   if (!owner) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
+  const mode = options?.mode === 'race' ? 'race' : 'classic';
   inDuel = true;
   try {
-    const d = options?.team ? await startRpc('papi',owner) : await rpc('dm_duel_papi_start',{},owner);
+    const d = options?.team ? await startRpc('papi',owner,null,mode) : await rpc('dm_duel_papi_start',{p_mode:mode},owner);
     if (d.paywall) { inDuel = false; return paywall('papi', d.message, () => startPapi(options)); }
     if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
     rights = null;
@@ -720,19 +746,22 @@ function startMatch(d) {
   inDuel = true;
   if (!Array.isArray(d.questions) || ![6, 10].includes(d.questions.length)) { inDuel = false; closeLayer(); return toast('Düello soruları alınamadı. Tekrar dene.'); }
   if(!d.vsPapi)duelCue('duelAccept',d.id);
+  const isRace = d.mode === 'race';
   const opp = d.vsPapi ? 'Papi' : (d.opponent || 'Rakip');
   const owner=token();
-  const el = openLayer('ld-vs', `
+  const el = openLayer('ld-vs' + (isRace ? ' ld-vs-race' : ''), `
     ${d.vsPapi?`<button type="button" class="ld-vs-cancel" data-papi-cancel aria-label="Düelloyu iptal et">${ICON.close}<span>İptal</span></button>`:''}
-    <span class="ld-kicker">${d.vsPapi && d.kind === 'live' ? 'ŞU AN KİMSE MÜSAİT DEĞİL · PAPİ SENİNLE KAPIŞIYOR!' : 'RAKİP BULUNDU!'}</span>
+    <span class="ld-kicker">${d.vsPapi && d.kind === 'live' ? 'ŞU AN KİMSE MÜSAİT DEĞİL · PAPİ SENİNLE YARIŞIYOR!' : isRace ? '🏁 CÜMLE YARIŞI · RAKİP BULUNDU!' : 'RAKİP BULUNDU!'}</span>
     <div class="ld-vs-row">
       <div class="ld-vs-p">${avatarHtml(who(), 'ld-me')}<b>Sen</b></div>
       <span class="ld-vs-badge">VS</span>
       <div class="ld-vs-p">${avatarHtml(opp, 'ld-them')}<b>${esc(opp)}</b>${d.opponentLevel ? `<small>Sv. ${esc(d.opponentLevel)}</small>` : ''}</div>
     </div>
-    <div class="ld-facts"><div><b>${d.questions.length}</b><span>soru</span></div><div><b>100</b><span>can</span></div><div><b>x2</b><span>final</span></div></div>
+    ${isRace
+      ? `<div class="ld-facts"><div><b>${Math.min(RACE_TARGET, d.questions.length)}</b><span>doğru = bitiş</span></div><div><b>+100</b><span>hız bonusu</span></div><div><b>300</b><span>XP ödülü</span></div></div>`
+      : `<div class="ld-facts"><div><b>${d.questions.length}</b><span>soru</span></div><div><b>100</b><span>can</span></div><div><b>x2</b><span>final</span></div></div>`}
     <div class="ld-go"><span>Başlıyor</span><b data-n>3</b></div>
-    <p class="ld-vs-note">Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.</p>`, () => {if(d.vsPapi)void cancelPapi();});
+    <p class="ld-vs-note">${isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi)void cancelPapi();});
   if (!d.vsPapi && d.opponent) {
     void rpc('dm_matchmaking_avatar',{p_game:'duel',p_match:d.id},owner).then(profile=>{
       if (!el.isConnected || !Object.keys(profile||{}).length) return;
@@ -745,7 +774,7 @@ function startMatch(d) {
   const n=el.querySelector('[data-n]'), button=el.querySelector('[data-papi-cancel]');
   const deadline=d.vsPapi?Date.now()+3000:Number.isFinite(d.clientStartAt)?d.clientStartAt:Date.now()+3000;
   let t=null,cancelling=false,finished=false;
-  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return battle(d,opp);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
+  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return isRace?raceBattle(d,opp):battle(d,opp);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
   async function cancelPapi(){
     if(!d.vsPapi||finished||cancelling||layer!==el)return;cancelling=true;clearInterval(t);if(button)button.disabled=true;
     try{const res=await rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500).catch(()=>rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500));if(!res?.ok||!res.cancelled)throw Error(res?.message||'Düello iptal edilemedi.');if(layer!==el||token()!==owner)return;finished=true;rights=null;inDuel=false;closeLayer();toast('Düello iptal edildi. Hakkın korundu.');}
@@ -891,6 +920,212 @@ function battle(d, opp) {
   paintHp(); show();
 }
 
+/* ---------- Cümle Yarışı: online 2 şeritli pist + ilk bitişe ulaşan kazanır ---------- */
+function raceBattle(d, opp) {
+  duelCue('duelStart', d.id);
+  const owner = token(), me = who();
+  const qs = d.questions, answers = [];
+  const target = Math.min(RACE_TARGET, qs.length);
+  let myCorrect = 0, oppCorrect = 0, myScore = 0, oppScore = 0;
+  let idx = 0, qStart = 0, timer = null, locked = false, oppChannel = null, quit = false, finishing = false, papiTimers = [];
+  const el = openLayer('ld-battle ld-race-battle', `
+    <header class="ld-bhead">
+      <button type="button" class="ld-x" data-quit aria-label="Yarıştan çık">${ICON.close}</button>
+      <span class="ld-kicker">🏁 ${d.vsPapi ? 'PAPİ İLE CÜMLE YARIŞI' : 'CANLI CÜMLE YARIŞI'}</span>
+      <span class="ld-round" data-round>Soru 1/${qs.length}</span>
+    </header>
+    <div class="ld-race-track" data-track>
+      <div class="ld-race-lane ld-race-lane-me">
+        <div class="ld-race-meta"><b>🔴 Sen</b><span data-myprog>0/${target}</span><strong data-myscore>0</strong></div>
+        <div class="ld-race-road"><span class="ld-race-finish-line" aria-hidden="true"></span><div class="ld-race-car" data-mycar><img src="${RED_CAR}" alt="" draggable="false"></div></div>
+      </div>
+      <div class="ld-race-lane ld-race-lane-opp">
+        <div class="ld-race-meta"><b>🔵 ${esc(opp)}</b><span data-oppprog>0/${target}</span><strong data-oppscore>0</strong></div>
+        <div class="ld-race-road"><span class="ld-race-finish-line" aria-hidden="true"></span><div class="ld-race-car" data-oppcar><img src="${BLUE_CAR}" alt="" draggable="false"></div></div>
+      </div>
+      <div class="ld-race-banner" data-race-banner hidden></div>
+    </div>
+    <div class="ld-dots" data-dots>${qs.map(() => `<span></span>`).join('')}</div>
+    <section class="ld-card">
+      <div class="ld-timer"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" class="ld-tr"/><circle cx="28" cy="28" r="23" class="ld-tf" data-ring/></svg><b data-sec>10</b></div>
+      <span class="ld-qtype" data-type></span>
+      <p class="ld-q" data-q></p>
+      <span class="ld-opp-flag" data-flag hidden>${ICON.bolt}<span>${esc(opp)} ilerledi!</span></span>
+    </section>
+    <div class="ld-opts" data-opts></div>
+    <div class="ld-tip"><img src="${RED_CAR}" alt="" class="ld-tip-car"><span><b>İlk bitişe ulaşan kazanır!</b> ${target} doğru yapan bitiş çizgisini geçer (+100 + hız bonusu, yanlış −40).</span></div>`, () => askQuit());
+  const $ = s => el.querySelector(s);
+  const ring = $('[data-ring]'), sec = $('[data-sec]'), opts = $('[data-opts]');
+
+  function moveCar(sel, correct, reached) {
+    const car = $(sel);
+    if (!car || !car.parentElement) return;
+    const pct = reached ? 100 : Math.min(92, Math.round((correct / target) * 92));
+    car.style.left = `calc(${pct}% - ${Math.round(pct * 0.44)}px)`;
+    car.classList.toggle('ld-car-win', !!reached);
+  }
+  function paintRace(meWon, oppWon) {
+    $('[data-myprog]').textContent = `${Math.min(target, myCorrect)}/${target}`;
+    $('[data-oppprog]').textContent = `${Math.min(target, oppCorrect)}/${target}`;
+    $('[data-myscore]').textContent = String(myScore);
+    $('[data-oppscore]').textContent = String(oppScore);
+    moveCar('[data-mycar]', myCorrect, meWon || myCorrect >= target);
+    moveCar('[data-oppcar]', oppCorrect, oppWon || oppCorrect >= target);
+  }
+  function flag(text) {
+    const f = $('[data-flag]');
+    if (!f) return;
+    f.querySelector('span').textContent = text || `${opp} ilerledi!`;
+    f.hidden = false; f.classList.remove('ld-pop'); void f.offsetWidth; f.classList.add('ld-pop');
+    clearTimeout(flag.t); flag.t = setTimeout(() => { f.hidden = true; }, 1400);
+  }
+  function triggerRaceEnd(winnerText) {
+    if (finishing || quit) return;
+    finishing = true; locked = true; clearInterval(timer);
+    const b = $('[data-race-banner]');
+    if (b) { b.textContent = winnerText; b.hidden = false; }
+    for (let i = 0; i < qs.length; i++) if (!answers[i]) answers[i] = {c: -1, ms: 0};
+    setTimeout(() => { if (!quit) finish(); }, 1150);
+  }
+
+  if (d.vsPapi && Array.isArray(d.papi)) {
+    let at = 0, pCorrect = 0, pScore = 0;
+    d.papi.forEach((a, i) => {
+      const lim = qs[i].lim * 1000;
+      const ms = Math.min(lim, Math.max(0, Number(a.ms) || lim));
+      at += ms + 900;
+      papiTimers.push(setTimeout(() => {
+        if (quit || finishing) return;
+        const ok = a.c === qs[i].a;
+        if (ok) {
+          pCorrect++;
+          pScore += 100 + Math.max(0, Math.ceil((lim - ms) / 1000)) * 10;
+        } else {
+          pScore = Math.max(0, pScore - 40);
+        }
+        oppCorrect = pCorrect; oppScore = pScore;
+        paintRace(false, pCorrect >= target);
+        if (ok) flag('Papi ilerledi!');
+        if (pCorrect >= target) triggerRaceEnd('🏁 Papi bitiş çizgisine ulaştı!');
+      }, at));
+    });
+  } else if (window.supabaseClient?.channel) {
+    oppChannel = window.supabaseClient.channel('dm-duel-' + d.id, {config: {broadcast: {self: false}}});
+    oppChannel.on('broadcast', {event: 'race'}, ({payload}) => {
+      if (quit || !payload || payload.side === d.side) return;
+      const c = Math.max(0, Number(payload.correct) || 0);
+      const sc = Math.max(0, Number(payload.score) || 0);
+      const grew = c > oppCorrect;
+      oppCorrect = Math.max(oppCorrect, c);
+      oppScore = sc;
+      paintRace(false, !!payload.finished || oppCorrect >= target);
+      if (grew) flag(`${opp} ilerledi!`);
+      if (payload.finished || oppCorrect >= target) {
+        triggerRaceEnd(`🏁 ${opp} bitiş çizgisine ulaştı!`);
+      }
+    }).subscribe();
+  }
+
+  function show() {
+    if (finishing || quit) return;
+    const q = qs[idx];
+    locked = false;
+    $('[data-round]').textContent = 'Soru ' + (idx + 1) + '/' + qs.length;
+    el.querySelectorAll('[data-dots] span').forEach((s, i) => s.classList.toggle('ld-now', i === idx));
+    $('[data-type]').textContent = q.t === 'final' ? (q.ask === 'meaning' ? TYPE_LABEL.meaning : TYPE_LABEL.blank) : (q.ask === 'meaning' ? TYPE_LABEL.meaning : TYPE_LABEL[q.t] || '');
+    const p = esc(q.p).replace('___', '<span class="ld-blank">___</span>');
+    $('[data-q]').innerHTML = q.t === 'meaning' || (q.t === 'final' && q.ask === 'meaning') ? `“${p}”` : p;
+    opts.className = 'ld-opts' + (q.o.length === 2 ? ' ld-opts-2' : '') + (q.t === 'pair' ? ' ld-opts-pair' : '');
+    opts.innerHTML = q.o.map((o, i) => `<button type="button" class="ld-opt-btn${q.o.length === 2 ? (i === 0 ? ' ld-true' : ' ld-false') : ''}" data-i="${i}">${esc(o)}</button>`).join('');
+    opts.querySelectorAll('[data-i]').forEach(b => b.onclick = () => pick(Number(b.dataset.i)));
+    qStart = performance.now();
+    const lim = q.lim * 1000, C = 144.5;
+    clearInterval(timer);
+    const step = () => {
+      const left = Math.max(0, lim - (performance.now() - qStart));
+      sec.textContent = Math.ceil(left / 1000);
+      ring.style.strokeDashoffset = String(C * (1 - left / lim));
+      el.classList.toggle('ld-hurry', left < 3000);
+      if (left <= 0) pick(-1);
+    };
+    step(); timer = setInterval(step, 100);
+  }
+
+  function pick(c) {
+    if (locked || quit || finishing) return;
+    locked = true; clearInterval(timer);
+    const q = qs[idx], lim = q.lim * 1000;
+    const ms = Math.min(lim, Math.round(performance.now() - qStart));
+    const left = Math.max(0, lim - ms);
+    answers[idx] = {c, ms};
+    const ok = c === q.a;
+    opts.querySelectorAll('[data-i]').forEach(b => {
+      b.disabled = true;
+      const i = Number(b.dataset.i);
+      if (i === q.a) b.classList.add('ld-right');
+      else if (i === c) b.classList.add('ld-wrong');
+    });
+    sfx(ok ? 'dogru' : 'yanlis');
+    if (ok) {
+      myCorrect++;
+      myScore += 100 + Math.max(0, Math.ceil(left / 1000)) * 10;
+    } else {
+      myScore = Math.max(0, myScore - 40);
+    }
+    const reached = myCorrect >= target;
+    paintRace(reached, false);
+    oppChannel?.send({type: 'broadcast', event: 'race', payload: {side: d.side, correct: myCorrect, score: myScore, finished: reached}}).catch(() => {});
+    if (reached) {
+      sfx('kombo');
+      return triggerRaceEnd('🏆 BİTİŞ ÇİZGİSİNE İLK SEN ULAŞTIN!');
+    }
+    setTimeout(() => {
+      if (quit || finishing) return;
+      idx++;
+      if (idx < qs.length) show();
+      else finish();
+    }, 950);
+  }
+
+  function askQuit() {
+    if (quit) return;
+    const box = document.createElement('div');
+    box.className = 'ld-confirm';
+    box.innerHTML = '<div><b>Yarıştan çıkılsın mı?</b><p>Çıkarsan kalan sorular boş sayılır ve düello hakkın geri gelmez.</p><div><button type="button" data-stay>Devam et</button><button type="button" data-leave>Çık</button></div></div>';
+    el.append(box);
+    box.querySelector('[data-stay]').onclick = () => box.remove();
+    box.querySelector('[data-leave]').onclick = () => {
+      box.remove();
+      for (let i = idx; i < qs.length; i++) if (!answers[i]) answers[i] = {c: -1, ms: qs[i].lim * 1000};
+      locked = true; clearInterval(timer); finish();
+    };
+  }
+  $('[data-quit]').onclick = askQuit;
+
+  async function finish() {
+    if (quit) return;
+    quit = true; clearInterval(timer); papiTimers.forEach(clearTimeout);
+    for (let i = 0; i < qs.length; i++) if (!answers[i]) answers[i] = {c: -1, ms: 0};
+    const wait = openLayer('ld-wait', `<img src="${RED_CAR}" alt="" class="ld-wait-papi ld-wait-car"><h2>Yarış sonuçları hesaplanıyor…</h2><p data-w>${d.vsPapi ? '' : esc(opp) + ' sonucu bekleniyor.'}</p>`, () => {});
+    let r = null;
+    try {
+      for (let i = 0; i < 4 && !r; i++) { r = await rpc('dm_duel_finish', {p_duel: d.id, p_answers: answers}, owner).catch(() => null); if (!r) await sleep(1500); }
+      if (!r?.ok) throw Error(r?.message || 'Sonuç kaydedilemedi.');
+      const until = Date.now() + 20000;
+      while (r.status !== 'finished' && Date.now() < until) {
+        await sleep(3000);
+        if (!wait.isConnected) break;
+        r = await rpc('dm_duel_result', {p_duel: d.id}, owner).catch(() => r);
+      }
+    } catch (e) { toast(e.message); }
+    try { if (oppChannel) window.supabaseClient?.removeChannel(oppChannel); } catch {}
+    if (!r || r.status !== 'finished') { inDuel = false; closeLayer(); return toast('Sonuç birazdan Geçmiş Düellolar bölümüne yansır.'); }
+    applyResultState(r, me, d.id);
+    result(d, opp, r);
+  }
+  paintRace(false, false); show();
+}
+
 /* ---------- Sonuç ---------- */
 const pendingResults = new Map();
 
@@ -944,20 +1179,25 @@ async function checkPendingResults() {
 
 function result(d, opp, r) {
   inDuel = true;
+  const isRace = (d.mode || r.mode) === 'race';
   const win = r.outcome === 'win', draw = r.outcome === 'draw';
   const me = r.me || {}, them = r.them || {};
   const title = win ? 'ZAFER!' : draw ? 'BERABERE!' : 'YENİLGİ';
-  const sub = win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + esc(opp) + ' yenildi.' : draw ? 'Çok çekişmeliydi!' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş?' : esc(opp) + ' bu kez kazandı. Rövanş?');
+  const sub = isRace
+    ? (win ? (me.finished ? '🏁 Bitiş çizgisine ilk sen ulaştın!' : esc(opp) + ' geride kaldı!') : draw ? 'Aynı anda bitiş çizgisinden geçtiniz!' : (opp === 'Papi' ? 'Papi yarışı önde bitirdi. Rövanş?' : esc(opp) + ' bitişe önce ulaştı. Rövanş?'))
+    : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + esc(opp) + ' yenildi.' : draw ? 'Çok çekişmeliydi!' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş?' : esc(opp) + ' bu kez kazandı. Rövanş?'));
   const total = Number(me.total) || d.questions?.length || 10;
-  const avg = me.correct ? (Number(me.ms || 0) / total / 1000).toFixed(1) : '-';
+  const avg = me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) : '-';
   const el = openLayer('ld-result' + (win ? ' ld-win' : ''), `
     ${win ? `<i class="ld-sp" style="left:14%;top:12%">${ICON.star}</i><i class="ld-sp" style="right:14%;top:18%;animation-delay:.7s">${ICON.star}</i><i class="ld-sp ld-sp-s" style="left:24%;top:30%;animation-delay:1.3s">${ICON.star}</i>` : ''}
-    <span class="ld-kicker">${d.vsPapi ? "PAPİ'YE KARŞI" : 'CANLI DÜELLO'} BİTTİ</span>
+    <span class="ld-kicker">${isRace ? (d.vsPapi ? '🏁 PAPİ İLE YARIŞ BİTTİ' : '🏁 CÜMLE YARIŞI BİTTİ') : (d.vsPapi ? "PAPİ'YE KARŞI" : 'CANLI DÜELLO') + ' BİTTİ'}</span>
     <h2 class="ld-title">${title}</h2>
     <p class="ld-sub">${sub}</p>
     <img class="ld-result-papi" src="${PAPI}" alt="">
-    <div class="ld-hpline"><span>Sen <b class="ld-g">${Number(me.hp ?? 0)} can</b></span><span>${esc(opp)} <b class="ld-r">${Number(them.hp ?? 0)} can</b></span></div>
-    <div class="ld-stats"><div><b>${Number(me.correct || 0)}/${total}</b><span>doğru</span></div><div><b>${avg}${avg === '-' ? '' : ' sn'}</b><span>ort. süre</span></div><div><b>${Number(me.damage || 0)}</b><span>hasar</span></div></div>
+    ${isRace
+      ? `<div class="ld-hpline"><span>Sen <b class="ld-g">${Number(me.score ?? me.damage ?? 0)} puan</b></span><span>${esc(opp)} <b class="ld-r">${Number(them.score ?? them.damage ?? 0)} puan</b></span></div>`
+      : `<div class="ld-hpline"><span>Sen <b class="ld-g">${Number(me.hp ?? 0)} can</b></span><span>${esc(opp)} <b class="ld-r">${Number(them.hp ?? 0)} can</b></span></div>`}
+    <div class="ld-stats"><div><b>${Number(me.correct || 0)}/${total}</b><span>doğru</span></div><div><b>${avg}${avg === '-' ? '' : ' sn'}</b><span>ort. süre</span></div><div><b>${Number(isRace ? (me.score ?? me.damage ?? 0) : (me.damage || 0))}</b><span>${isRace ? 'yarış puanı' : 'hasar'}</span></div></div>
     ${Number(me.xp || 0) > 0 ? `<div class="ld-stats ld-reward"><div><b>+${Number(me.xp || 0)} XP</b><span>kazandın</span></div><div><b>+${Number(me.gold || 0)}</b><span>altın</span></div></div>` : `<p class="ld-sub">Bu kez ödül yok. Kazanırsan <b>300 XP + 50 altın</b>!</p>`}
     <p class="ld-sub" data-team-credit hidden></p>
     <button type="button" class="ld-primary" data-again>${d.kind === 'papi' ? 'Papi ile Rövanş' : 'Rövanş yap'}</button>
@@ -986,7 +1226,7 @@ function result(d, opp, r) {
     }
     inDuel=false;
     closeLayer();
-    const options={team:credit.enrolled===true};
+    const options={team:credit.enrolled===true,mode:isRace?'race':'classic'};
     if(d.kind==='papi')return startPapi(options);
     return opp&&opp!=='Rakibin'?invite(opp,options):startLive(options);
   };

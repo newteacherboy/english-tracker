@@ -1462,6 +1462,24 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
  --border:#ef9fff;--glow:#bf4bff;--spark:#fff4b6;
  background:radial-gradient(ellipse at 96% 14%,#d941f7,#6e09ab 54%,#432081 95%)
 }
+#dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-sentence-race{
+ --border:#7dffb8;--glow:#10b981;--spark:#d1fae5;
+ grid-column:1/-1;height:clamp(60px,9.2dvh,86px);
+ display:grid;grid-template-columns:clamp(58px,16vw,84px) minmax(0,1fr) auto;
+ align-items:center;align-content:center;justify-items:start;gap:10px;padding:8px 14px;
+ background:repeating-linear-gradient(169deg,transparent 0 12px,#6ee7b722 13px,transparent 15px),linear-gradient(135deg,#10b981,#047857 58%,#065f46)
+}
+#dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-sentence-race .dm-duel-b-game-art{
+ position:static;width:100%;height:clamp(34px,5.6dvh,48px);
+ background-image:url(games-assets/arena-v1/blue-car.webp);
+ filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))
+}
+#dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-sentence-race .dm-duel-b-copy b{
+ font-size:clamp(18px,5.4vw,28px);max-width:none
+}
+#dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-sentence-race .dm-duel-b-arrow{
+ position:static;font-size:clamp(18px,5.2vw,26px)
+}
 #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-quick::before{
  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
  background:linear-gradient(112deg,transparent 37%,#fff2 46%,#fff9 51%,transparent 61%);

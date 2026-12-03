@@ -216,6 +216,11 @@ window.dmDuelHomeAc=function(){
       <span class="dm-duel-b-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
       <span class="dm-duel-b-arrow" aria-hidden="true">➜</span>
      </button>
+     <button type="button" class="dm-duel-quick dm-duel-b-sentence-race" data-duel="sentence-race">
+      <span class="dm-duel-b-game-art" aria-hidden="true"></span>
+      <span class="dm-duel-b-copy"><b>Cümle Yarışı</b><small>Rakip bul · İlk bitişe ulaş</small></span>
+      <span class="dm-duel-b-arrow" aria-hidden="true">➜</span>
+     </button>
     </div>
    </div>
    <div class="dm-duel-options">
@@ -237,6 +242,10 @@ window.dmDuelHomeAc=function(){
     window.dmLiveDuel?.startLive?.();
    }
    if(action==='race')window.dmWordRace?.start?.();
+   if(action==='sentence-race'){
+    playDuelEntry();
+    window.dmLiveDuel?.startLive?.({mode:'race'});
+   }
    const anchor=e.target.closest('button');
    if(action==='sapan')window.dmSapanDuel?.start();
    if(action==='papi'){

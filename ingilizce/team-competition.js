@@ -585,6 +585,7 @@
       ['live','Canlı Düello','Anlık eşleşme', 'friends-assets/papi-duel-arena.webp'],
       ['race','Canlı Kelime Yarışı','45 saniyelik yarış','friends-assets/duel-b-race-icon.webp'],
       ['sapan','Sapan Düellosu','5 tur · Kazan, +10 takım puanı al','friends-assets/duel-b-sapan-icon.webp'],
+      ['sentence-race','Cümle Yarışı','İlk bitişe ulaş · +10 takım puanı al','games-assets/arena-v1/blue-car.webp'],
       ['papi','Papi’ye Karşı Oyna','Beklemeden hızlı maç','friends-assets/papi-duel-petrol.webp']
     ];
     return '<p class="dm-team-game-bonus"><span>En az %60 başarıyla bitir, <strong>takımına +10 puan</strong> kazandır. Sapan’da maçı kazan.</span></p>'+
@@ -669,6 +670,7 @@
         case 'duel': return sheet('Takım Düelloları',duelSheetHtml(),'duel');
         case 'sapan': dialog?.close();return window.dmSapanDuel?.start?.({team:true});
         case 'race': dialog?.close();return window.dmWordRace?.start?.({team:true});
+        case 'sentence-race': dialog?.close();return window.dmLiveDuel?.startLive?.({team:true,mode:'race'});
         case 'live': case 'papi': dialog?.close();return window.dmLiveDuel?.[action==='live'?'startLive':'startPapi']({team:true});
         case 'remove': {
           const member = snapshot?.members.find(person => person.id===id);
