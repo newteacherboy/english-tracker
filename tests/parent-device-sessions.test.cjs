@@ -21,7 +21,7 @@ test('profile strips sit above Account and Support; teacher strip requires an ap
  const strips=w.document.querySelector('.dm-profile-role-strips');assert.equal(strips.nextElementSibling.className,'au-account-entry');assert.equal(strips.children[0].dataset.roleStrip,'teacher');assert.equal(strips.children[1].dataset.roleStrip,'parent');w.dmParentBridge.destroy();
  }finally{w.close();}
 });
-test('the student can copy and submit the current parent code from the same profile panel',async()=>{
+test('the student can copy and submit the current parent code in a separate profile dialog',async()=>{
  const dom=new JSDOM('<nav id="bottomNavMobile"><button data-ekran="tab-profile-menu">Profil</button></nav><main id="tab-dunya" class="active"></main>',{url:'https://app.test/ingilizce/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()}),w=dom.window;
  try{
   const calls=[],copied=[];
@@ -34,15 +34,20 @@ test('the student can copy and submit the current parent code from the same prof
   };
   w.eval(read('bottom-nav.js'));w.eval(read('parent-student-bridge.js'));w.dmProfileMenuAc();
   const trigger=w.document.querySelector('[data-profile="parentSwitch"]');
-  const panel=w.document.getElementById(trigger.getAttribute('aria-controls'));
-  assert(panel.hidden);
+  assert(!w.document.querySelector('#dmProfileParentCode'));
   trigger.click();await flush();
-  assert.equal(panel.previousElementSibling.lastElementChild.dataset.profile,'teacherSwitch');
+  let panel=w.document.getElementById(trigger.getAttribute('aria-controls'));
+  assert.equal(panel.tagName,'DIALOG');assert(panel.open);
+  assert.equal(panel.parentElement.id,'rtProfileBackdrop');
   assert.equal(trigger.getAttribute('aria-expanded'),'true');
+  panel.querySelector('[data-close-parent]').click();
+  assert(!panel.isConnected);assert.equal(w.document.activeElement,trigger);
+  trigger.click();await flush();
+  panel=w.document.getElementById(trigger.getAttribute('aria-controls'));
   assert.equal(panel.querySelector('output').textContent,'2345-ABCD-EFGH');
   const form=panel.querySelector('[data-parent-login]'),input=form.elements.code,login=form.querySelector('[data-open-parent]'),renew=panel.querySelector('[data-new-code]');
   const type=value=>{input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));};
-  assert(login.disabled);login.click();assert.equal(calls.length,1);
+  assert(login.disabled);login.click();assert.equal(calls.length,2);
   panel.querySelector('[data-copy]').click();await flush();assert.deepEqual(copied,['2345-ABCD-EFGH']);
   type('2345-abcd');assert(login.disabled);
   type('2345 – abcd – efgh');assert(!login.disabled);
@@ -50,10 +55,11 @@ test('the student can copy and submit the current parent code from the same prof
   assert.equal(panel.querySelector('output').textContent,'3456-ABCD-EFGH');
   assert(login.disabled);type('2345-ABCD-EFGH');assert(login.disabled);
   type('3456 – abcd – efgh');assert(!login.disabled);login.click();await flush();
-  assert.deepEqual(calls,[{islem:'parentStudentAccessCode',t:'student-token',renew:false},{islem:'parentStudentAccessCode',t:'student-token',renew:true},{islem:'parentCodeLogin',code:'3456ABCDEFGH'}]);
+  assert.deepEqual(calls,[{islem:'parentStudentAccessCode',t:'student-token',renew:false},{islem:'parentStudentAccessCode',t:'student-token',renew:false},{islem:'parentStudentAccessCode',t:'student-token',renew:true},{islem:'parentCodeLogin',code:'3456ABCDEFGH'}]);
   assert.equal(w.localStorage.getItem('dm_parent_session_v1'),'parent-token');
   assert.equal(w.localStorage.getItem('ing_token'),'student-token');
-  trigger.click();assert(panel.hidden);assert(!panel.querySelector('output'));
+  panel.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  assert(!panel.isConnected);assert.equal(trigger.getAttribute('aria-expanded'),'false');
  }finally{w.dmParentBridge?.destroy();w.close();}
 });
 test('parent child registration opens even with a personal session and cancel safely returns to parent',async()=>{

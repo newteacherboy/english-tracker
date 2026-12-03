@@ -3,7 +3,7 @@
  'use strict';
  const API='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api';
  const normalize=value=>value.replace(/[\s\-–—]/g,'').toUpperCase();
- let activePanel=null;
+ let closePanel=null;
  async function call(body){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
@@ -13,18 +13,52 @@
    return result;
   }finally{clearTimeout(timer);}
  }
- function open(panel,trigger){
-  if(!panel||!trigger){location.assign('veli-paneli.html');return;}
-  const expanded=panel.hidden;
-  panel.hidden=!expanded;trigger.setAttribute('aria-expanded',String(expanded));
-  if(!expanded){panel.replaceChildren();activePanel=null;return;}
-  activePanel=panel;
-  panel.innerHTML='<strong>Veli Giriş Kodu</strong><div class="dm-parent-code-row"><output aria-label="Veli giriş kodu"></output><button type="button" data-copy disabled>Kopyala</button></div><form class="dm-parent-code-row" data-parent-login><input name="code" type="text" aria-label="Veli kodunu yapıştır veya yaz" placeholder="Kodu yapıştır" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled><button type="submit" data-open-parent disabled>Veli Paneline Geç</button></form><div class="dm-parent-code-footer"><p data-state role="status"></p><button type="button" data-new-code>Kodu Yenile</button></div>';
+ function open(profile,trigger){
+  if(!profile||!trigger){location.assign('veli-paneli.html');return;}
+  closePanel?.(false);
+  const panel=document.createElement('dialog');
+  panel.id='dmProfileParentCode';panel.setAttribute('aria-labelledby','dmParentCodeTitle');
+  panel.innerHTML=`<header class="dm-parent-code-header">
+   <h2 id="dmParentCodeTitle">Veli Giriş Kodu</h2>
+   <button type="button" data-close-parent aria-label="Veli girişini kapat">×</button>
+  </header>
+  <div class="dm-parent-code-row">
+   <output aria-label="Veli giriş kodu"></output>
+   <button type="button" data-copy disabled>Kopyala</button>
+  </div>
+  <form data-parent-login>
+   <label for="dmParentCodeInput">Giriş kodu</label>
+   <div class="dm-parent-code-row">
+    <input id="dmParentCodeInput" name="code" type="text" placeholder="Kodu yapıştır" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled>
+    <button type="submit" data-open-parent disabled>Veli Paneline Geç</button>
+   </div>
+  </form>
+  <div class="dm-parent-code-footer">
+   <p data-state role="status"></p>
+   <button type="button" data-new-code>Kodu Yenile</button>
+  </div>`;
   const status=panel.querySelector('[data-state]'),output=panel.querySelector('output'),copy=panel.querySelector('[data-copy]'),renew=panel.querySelector('[data-new-code]');
   const form=panel.querySelector('[data-parent-login]'),input=form.elements.code,submit=form.querySelector('[data-open-parent]');
+  const closeButton=panel.querySelector('[data-close-parent]');
   const token=localStorage.getItem('ing_token')||'';
   let code='',opening=false;
-  const current=()=>activePanel===panel&&panel.isConnected&&panel.contains(output)&&localStorage.getItem('ing_token')===token;
+  const current=()=>panel.open&&panel.isConnected&&localStorage.getItem('ing_token')===token;
+  function dismiss(restoreFocus=true){
+   closePanel=null;
+   if(panel.open)panel.close?.();
+   panel.remove();
+   trigger.setAttribute('aria-expanded','false');
+   if(restoreFocus&&trigger.isConnected)trigger.focus();
+  }
+  closePanel=dismiss;
+  closeButton.onclick=()=>dismiss();
+  panel.oncancel=event=>{event.preventDefault();dismiss();};
+  panel.onkeydown=event=>{if(event.key==='Escape'){event.preventDefault();dismiss();}};
+  panel.onclick=event=>{
+   if(event.target!==panel)return;
+   const bounds=panel.getBoundingClientRect();
+   if(event.clientX<bounds.left||event.clientX>bounds.right||event.clientY<bounds.top||event.clientY>bounds.bottom)dismiss();
+  };
   function sync(){submit.disabled=opening||!code||normalize(input.value)!==code;}
   async function load(shouldRenew=false){
    code='';output.textContent='';input.value='';copy.disabled=true;input.disabled=true;renew.disabled=true;sync();
@@ -45,6 +79,7 @@
    catch{if(current())status.textContent='Kopyalama bu cihazda kullanılamıyor. Kodu aşağıya yazabilirsin.';}
   };
   input.oninput=()=>{
+   if(code&&normalize(input.value)===code)input.value=output.textContent;
    sync();
    status.textContent=normalize(input.value).length>=12&&submit.disabled?'Yukarıdaki kodu kontrol et.':'Yenileyene kadar geçerli.';
   };
@@ -66,7 +101,11 @@
    }
   };
   renew.onclick=()=>void load(Boolean(output.textContent));
-  panel.scrollIntoView?.({block:'nearest'});
+  profile.append(panel);
+  trigger.setAttribute('aria-expanded','true');
+  if(typeof panel.showModal==='function')panel.showModal();
+  else{panel.setAttribute('open','');panel.setAttribute('aria-modal','true');panel.dataset.modalFallback='true';}
+  closeButton.focus();
   void load();
  }
  function mount(){
@@ -78,12 +117,8 @@
    const ensureStrips=()=>{if(!strips?.classList.contains('dm-profile-role-strips')){strips=document.createElement('div');strips.className='dm-profile-role-strips';account.before(strips);}return strips;};
    const add=(key,label,handler,dismiss=true)=>{const host=ensureStrips();let b=host.querySelector('[data-role-strip="'+key+'"]');if(!b){b=document.createElement('button');b.type='button';b.dataset.roleStrip=key;b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v12H4zM9 20h6M12 16v4M8 8h8M8 12h5"/></svg><span>'+label+'</span><b aria-hidden="true">›</b>';b.onclick=()=>{if(dismiss)document.querySelector('#rtProfileBackdrop .rt-close')?.click();handler(b);};host.append(b);}return b;};
    const parent=hasPrimaryParent?(strips?.querySelector?.('[data-role-strip="parent"]')?.remove(),null):add('parent','Veli Hesabına Geç',trigger=>{
-    let panel=strips.querySelector('.dm-profile-parent-code');
-    if(!panel){
-     panel=document.createElement('section');panel.className='dm-profile-parent-code';panel.id='dmProfileParentCode';panel.hidden=true;
-     panel.setAttribute('aria-label','Veli giriş kodu');trigger.setAttribute('aria-controls',panel.id);strips.append(panel);
-    }
-    open(panel,trigger);
+    trigger.setAttribute('aria-haspopup','dialog');trigger.setAttribute('aria-controls','dmProfileParentCode');
+    open(account.closest('#rtProfileBackdrop'),trigger);
    },false);
    const primaryTeacher=document.querySelector('#rtProfileBackdrop [data-profile="teacherSwitch"]');
    const teacherAvailable=!!window.dmTeacherSwitch?.available?.();
@@ -113,6 +148,6 @@
  const schedule=()=>{if(scheduled||disposed)return;scheduled=true;frame=requestAnimationFrame(()=>{scheduled=false;if(!disposed)mount();});};
  const observer=new MutationObserver(schedule);
  function observe(){disposed=false;observer.observe(document.body,{childList:true,subtree:true});schedule();}
- function destroy(){disposed=true;observer.disconnect();cancelAnimationFrame(frame);scheduled=false;activePanel=null;}
+ function destroy(){disposed=true;observer.disconnect();cancelAnimationFrame(frame);scheduled=false;closePanel?.(false);}
  window.dmParentBridge={open,destroy};document.addEventListener('dm:teacher-switch-ready',schedule);document.addEventListener('dm:login',schedule);window.addEventListener('pagehide',destroy);window.addEventListener('pageshow',e=>{if(e.persisted)observe();});observe();
 })();
