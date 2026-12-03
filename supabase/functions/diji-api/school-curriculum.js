@@ -37,29 +37,21 @@
   const bank=unique([...cards,...pool.filter(w=>w.en&&w.tr)],'en'),at=i=>cards[i%cards.length];
   const options=(word,field)=>{const other=unique([word,...bank.filter(w=>norm(w[field])!==norm(word[field]))],field).slice(0,3).map(w=>w[field]);return other.map((_,i)=>other[(i+number)%other.length]);};
   const choice=(label,word,field,prompt,extra={})=>({kind:'choice',label,prompt,answer:word[field],options:options(word,field),explanation:word.en+' — '+word.tr,...extra});
-  // Grade 9 uses the existing text, listening, spelling and ordering panels.
-  // Two graded targets for each of the five teaching cards, plus the existing microphone finale.
   const gradeNo=Math.floor((Number(number)-200000)/10000);
-  if(gradeNo===9||gradeNo===10){
-   if(cards.length!==5)throw Error('Lise durağında beş farklı ifade gerekli.');
-   const rot=shuffled(cards,seedFor('grade'+gradeNo,number)), first=rot.map((w,i)=>i%2===0?choice('Anlamı keşfet',w,'tr',w.en,{audio:w.en,language:'en'}):choice('İngilizcesini bul',w,'en',w.tr,{promptAudio:w.tr}));
-   const second=rot.map((w,i)=>{
-    if(i===0)return choice('Dinle ve bul',w,'en','Dinle, duyduğun ifadeyi seç.',{audio:w.en,...(gradeNo===10?{listeningFallback:w.tr}:{})});
-    if(i===1){const multi=w.en.includes(' ');return {kind:'order',label:multi?'Cümleyi kur':'Kelimeyi kur',prompt:w.tr,promptAudio:w.tr,tokens:multi?w.en.trim().split(/\s+/):[...w.en],join:multi?' ':'',answer:w.en,explanation:w.en+' — '+w.tr};}
-    if(i===2&&gradeNo===10&&!/^[a-z]{3,14}$/i.test(w.en))return choice('İngilizcesini bul',w,'en',w.tr,{promptAudio:w.tr});
-    if(i===2){const {missing,tokens}=letterPuzzle(w.en,number);return {kind:'letters',label:'Harfleri tamamla',prompt:'Eksik harfleri tamamla.',support:w.tr,en:w.en,tr:w.tr,missing,tokens,answer:w.en,explanation:w.en+' — '+w.tr};}
-    if(i===3)return choice('Bu dersten hatırla',w,'tr',w.en,{audio:w.en,language:'en'});
-    const other=bank.find(x=>norm(x.tr)!==norm(w.tr));return {kind:'review',label:'Son tekrar',prompt:'Bu bölümde öğrendiklerin',cards:[{en:w.en,tr:w.tr,options:other?[w.tr,other.tr]:[w.tr]}],explanation:w.en+' — '+w.tr};
-   });
-   return [{kind:'teach',label:'Dinle ve Öğren',cards},{kind:'teach',label:'Dinle ve Öğren',cards},...first,...second].map(t=>({...t,schoolVersion:9,textOnly:true}));
-  }
+  const textOnly=gradeNo===9||gradeNo===10;
+  if(textOnly&&cards.length!==5)throw Error('Lise durağında beş farklı ifade gerekli.');
+  visualQuestions=visualQuestions&&!textOnly;
+  // Rotate the individual prompts across the five cards; matching and review cover the whole stop.
+  const offset=textOnly?number%cards.length:0;
+  let targetIndex=0;
   let previous;
   const next=(preferred)=> {
+   if(textOnly)return at(offset+targetIndex++);
    const word=[...preferred,...cards].find(w=>w!==previous)||cards[0];
    previous=word;return word;
   };
   const first=next([at(0)]),listen=next([at(1)]),translate=next([at(2)]);
-  const use=visualQuestions?null:next([at(3)]);
+  const use=visualQuestions||textOnly?null:next([at(3)]);
   const phrases=cards.filter(w=>w.en.trim().includes(' '));
   const target=next([...(visualQuestions?cards.filter(hasImage):[]),...phrases,at(0)]);
   const order=next([...phrases,at(1)]);
@@ -77,16 +69,17 @@
    fill.picture={en:target.en,tr:target.tr};fill.visualFill=true;
   }
   const pairBank=unique(cards,'tr');
-  const visualPairs=unique(unique([...cards.filter(hasImage),...bank.filter(hasImage),...cards,...bank],'en'),'tr').slice(0,4);
+  const visualPairs=visualQuestions?unique(unique([...cards.filter(hasImage),...bank.filter(hasImage),...cards,...bank],'en'),'tr').slice(0,4):null;
   const review=cards.map((w,i)=>{const other=bank.find(x=>norm(x.tr)!==norm(w.tr));const values=other?[w.tr,other.tr]:[w.tr];return {en:w.en,tr:w.tr,options:(number+i)%2?values.reverse():values};});
   const tasks=[
    {kind:'teach',label:'Dinle ve Öğren',cards},
    {kind:'teach',label:'Dinle ve Öğren',cards},
    choice('Anlamı keşfet',first,'tr',first.en,{audio:first.en,language:'en'}),
-   choice('Dinle ve bul',listen,'en','Dinle, duyduğun ifadeyi seç.',{audio:listen.en}),
+   choice('Dinle ve bul',listen,'en','Dinle, duyduğun ifadeyi seç.',{audio:listen.en,...(textOnly?{listeningFallback:listen.tr}:{})}),
    choice('İngilizcesini bul',translate,'en',translate.tr,{promptAudio:translate.tr}),
    {kind:'match',label:'Eşleştir',prompt:'Önce kelimeye, sonra karşılığına dokun.',pairs:pairBank,explanation:'İfadeleri eşleştirdin.'},
-   visualQuestions?{kind:'match',label:'Görselleri eşleştir',prompt:'Görselleri İngilizce karşılıklarıyla eşleştir.',pairs:visualPairs,visualMatch:true,explanation:'Görselleri doğru ifadelerle eşleştirdin.'}:choice('Günlük hayatta kullan',use,'en','“'+use.tr+'” demek için hangisini seçersin?',{promptAudio:use.tr}),
+   visualQuestions?{kind:'match',label:'Görselleri eşleştir',prompt:'Görselleri İngilizce karşılıklarıyla eşleştir.',pairs:visualPairs,visualMatch:true,explanation:'Görselleri doğru ifadelerle eşleştirdin.'}:
+    textOnly?{kind:'match',label:"Papi'nin Hatası",prompt:'Türkçe ipucuna bak. Papi doğru mu söylüyor?',pairs:cards,papiCheck:true,explanation:'İfadenin doğru karşılığını buldun.'}:choice('Günlük hayatta kullan',use,'en','“'+use.tr+'” demek için hangisini seçersin?',{promptAudio:use.tr}),
    fill,
    {kind:'order',label:multi?'Cümleyi kur':'Kelimeyi kur',prompt:order.tr,promptAudio:order.tr,tokens:multi?pieces:[...order.en],join:multi?' ':'',answer:order.en,explanation:order.en+' — '+order.tr},
    choice('Bu dersten hatırla',recall,'tr',recall.en,{audio:recall.en,language:'en'}),
@@ -94,15 +87,15 @@
    {kind:'review',label:'Son tekrar',prompt:'Bu bölümde öğrendiklerin',cards:review,explanation:'Bölümün kelimelerini tekrar ettin.'}
   ];
   // Sixth graded question; teaching cards do not count as a question.
-  const matchIndex=tasks.findIndex(t=>t.kind==='match'&&!t.visualMatch);
+  const matchIndex=tasks.findIndex(t=>t.kind==='match'&&!t.visualMatch&&!t.papiCheck);
   if(matchIndex>=0){const [match]=tasks.splice(matchIndex,1);tasks.splice(7,0,match);}
-  return tasks.map(t=>({...t,schoolVersion:9}));
+  return tasks.map(t=>({...t,schoolVersion:9,...(textOnly?{textOnly:true}:{})}));
  }
  function grade(task,answer){
   if(answer&&answer.mistake===true)return {valid:true,correct:false,complete:false};
   if(task.kind==='teach')return {valid:answer===true,correct:answer===true,complete:answer===true};
   if(task.kind==='review'){const valid=Array.isArray(answer)&&answer.length===task.cards.length&&task.cards.every((c,i)=>c.options.includes(answer[i]));return {valid,complete:valid,correct:valid&&task.cards.every((c,i)=>answer[i]===c.tr)};}
-  if(task.kind==='match'&&task.visualMatch&&Array.isArray(answer)&&answer.length===1){
+  if(task.kind==='match'&&(task.visualMatch||task.papiCheck)&&Array.isArray(answer)&&answer.length===1){
    const pair=answer[0],valid=!!pair&&typeof pair.en==='string'&&typeof pair.tr==='string';
    const correct=valid&&task.pairs.some(p=>norm(p.en)===norm(pair.en)&&norm(p.tr)===norm(pair.tr));
    return {valid,correct,complete:correct};

@@ -11,7 +11,7 @@ async function fixture(slot,rng=random(),recovery=false,deck=tasks,stopWords=wor
  w.eval(source);await w.dmThematicLearning.openSchool(bridge);w.document.querySelector('.ml-entry-start').click();await settle();return {w,calls,close:()=>w.close()};
 }
 test('real choice buttons vary across attempts and still submit canonical answer values',async()=>{const rng=random(),orders=new Set();for(let i=0;i<12;i++){const f=await fixture(2,rng);try{const buttons=[...f.w.document.querySelectorAll('[data-answer]')];assert.equal(buttons.length,tasks[2].options.length);orders.add(buttons.map(b=>b.textContent).join('|'));f.w.document.querySelector('[data-answer="'+tasks[2].options.indexOf(tasks[2].answer)+'"]').click();f.w.document.querySelector('.ml-actions button').click();await settle();assert.equal(f.calls[0],tasks[2].answer);}finally{f.close();}}assert(orders.size>=3);});
-test('order tiles stay stable when redrawn and canonical token indices build the correct phrase',async()=>{const f=await fixture(8);try{const read=()=>[...f.w.document.querySelectorAll('[data-token]')].map(b=>b.dataset.token);const before=read();f.w.document.querySelector('[data-clear]').click();assert.deepEqual(read(),before);tasks[8].tokens.forEach((_,i)=>f.w.document.querySelector('[data-token="'+i+'"]').click());f.w.document.querySelector('[data-check]').click();await settle();assert.equal(f.calls[0],tasks[8].answer);}finally{f.close();}});
+test('fallback order tiles stay stable when redrawn and preserve canonical indices',async()=>{const onlyTarget=words.filter(w=>w.en===tasks[8].answer);const f=await fixture(8,random(),false,tasks,onlyTarget);try{const read=()=>[...f.w.document.querySelectorAll('[data-token]')].map(b=>b.dataset.token);const before=read();f.w.document.querySelector('[data-clear]').click();assert.deepEqual(read(),before);tasks[8].tokens.forEach((_,i)=>f.w.document.querySelector('[data-token="'+i+'"]').click());f.w.document.querySelector('[data-check]').click();await settle();assert.equal(f.calls[0],tasks[8].answer);}finally{f.close();}});
 test('spelling choices contain two similar spellings and require confirmation',async()=>{
  const f=await fixture(10);try{
   const d=f.w.document,t=tasks[10],buttons=[...d.querySelectorAll('[data-spelling-choice]')];
@@ -23,7 +23,7 @@ test('spelling choices contain two similar spellings and require confirmation',a
   assert.equal(f.calls[0],t.answer);assert(SCHOOL.grade(t,f.calls[0]).correct);
  }finally{f.close();}
 });
-test('final-review visible order varies without changing the answer array sent to the server',async()=>{const rng=random(),patterns=new Set();for(let attempt=0;attempt<12;attempt++){const f=await fixture(11,rng);try{const positions=[];for(const card of tasks[11].cards){const buttons=[...f.w.document.querySelectorAll('[data-review-choice]')],right=buttons.find(b=>b.textContent===card.tr);positions.push(buttons.indexOf(right));right.click();await settle();}patterns.add(positions.join(''));assert.deepEqual(Array.from(f.calls[0]),tasks[11].cards.map(c=>c.tr));}finally{f.close();}}assert(patterns.size>=5);});
+test('fallback review choices vary without changing the answer array sent to the server',async()=>{const rng=random(),patterns=new Set(),deck=tasks.map(t=>t.kind==='review'?{...t,textOnly:true}:t);for(let attempt=0;attempt<12;attempt++){const f=await fixture(11,rng,false,deck);try{const positions=[];for(const card of tasks[11].cards){const buttons=[...f.w.document.querySelectorAll('[data-review-choice]')],right=buttons.find(b=>b.textContent===card.tr);positions.push(buttons.indexOf(right));right.click();await settle();}patterns.add(positions.join(''));assert.deepEqual(Array.from(f.calls[0]),tasks[11].cards.map(c=>c.tr));}finally{f.close();}}assert(patterns.size>=5);});
 test('recovery choices use shuffled canonical indices too',async()=>{const rng=random(),orders=new Set();for(let i=0;i<10;i++){const f=await fixture(11,rng,true);try{const buttons=[...f.w.document.querySelectorAll('[data-recovery-choice]')];assert.equal(buttons.length,3);orders.add(buttons.map(b=>b.textContent).join('|'));for(const b of buttons)assert.equal(b.textContent,['book','classroom','Friday'][+b.dataset.recoveryChoice]);}finally{f.close();}}assert(orders.size>=3);});
 
 test("Papi's mistake uses one illustrated clue, both vote types and canonical scoring",async()=>{
@@ -74,4 +74,55 @@ test("Papi's mistake draws its clue and corrections from each stop's vocabulary"
   }finally{f.close();}
  }
  assert.notEqual(guesses[0],guesses[1]);
+});
+
+test("high school keeps Papi's vote with a Turkish text clue in place of the picture",async()=>{
+ const stopWords=[...words,{en:'door',tr:'kapı'}];
+ const deck=SCHOOL.build(stopWords,stopWords,290151,true),f=await fixture(5,random(),false,deck,stopWords);
+ try{
+  const d=f.w.document;
+  assert.equal(d.querySelector('[data-papi-picture]'),null);
+  const target=stopWords.find(w=>w.tr===d.querySelector('[data-papi-clue]').textContent);
+  assert(target);
+  const truth=d.querySelector('[data-papi-guess]').textContent===target.en;
+  d.querySelector('[data-papi-vote="'+truth+'"]').click();
+  if(!truth)[...d.querySelectorAll('[data-papi-correct]')].find(b=>b.textContent===target.en).click();
+  d.querySelector('.ml-actions button').click();await settle();
+  assert.deepEqual(JSON.parse(JSON.stringify(f.calls)),[[target]]);
+  assert(SCHOOL.grade(deck[5],f.calls[0]).correct);
+ }finally{f.close();}
+});
+
+test('high school final review matches all five phrases before opening the microphone',async()=>{
+ const stopWords=[...words,{en:'door',tr:'kapı'}];
+ const deck=SCHOOL.build(stopWords,stopWords,300151),f=await fixture(11,random(),false,deck,stopWords);
+ try{
+  const d=f.w.document;
+  const cards=[...d.querySelectorAll('[data-drag-card]')],targets=[...d.querySelectorAll('[data-drop-target]')];
+  assert.equal(cards.length,5);
+  assert.equal(targets.length,5);
+  for(const card of cards){
+   card.click();
+   targets.find(target=>target.dataset.dropTarget===card.dataset.dragCard).click();
+  }
+  d.querySelector('.ml-actions button').click();await settle();
+  assert.deepEqual(Array.from(f.calls[0]),stopWords.map(w=>w.tr));
+  assert(d.querySelector('[data-speaking-mic]'));
+ }finally{f.close();}
+});
+
+test('high school uses the same drag interaction for text clues at question seven',async()=>{
+ const stopWords=[...words,{en:'door',tr:'kapı'}];
+ const deck=SCHOOL.build(stopWords,stopWords,300151),f=await fixture(8,random(),false,deck,stopWords);
+ try{
+  const d=f.w.document,task=deck[8];
+  const cards=[...d.querySelectorAll('[data-drag-card]')],target=d.querySelector('[data-drop-target]');
+  assert.equal(cards.length,3);
+  assert(cards.every(card=>!card.querySelector('img')));
+  assert.equal(target.querySelector('b').textContent,task.answer);
+  cards.find(card=>card.textContent===task.prompt).click();
+  target.click();
+  d.querySelector('.ml-actions button').click();await settle();
+  assert.equal(f.calls[0],task.answer);
+ }finally{f.close();}
 });

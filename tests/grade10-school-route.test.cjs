@@ -7,7 +7,7 @@ const migration=fs.readFileSync('supabase/migrations/20261202214600_grade10_step
 const rows=JSON.parse(migration.split('$stepwise$')[1]);
 const grouped=Array.from({length:8},(_,i)=>rows.filter(w=>w.unit_no===i+1));
 
-test('every STEPWISE term is covered by a distinct five-card, text-only stop with balanced assessment',()=>{
+test('every STEPWISE term is covered by a distinct five-card, text-only stop with the standard question sequence',()=>{
  const seenStops=new Set();
  for(const [i,bank] of grouped.entries()){
   const unit=i+1;
@@ -30,19 +30,22 @@ test('every STEPWISE term is covered by a distinct five-card, text-only stop wit
    assert.deepEqual(tasks[0].cards,cards);
    assert.deepEqual(tasks[1].cards,cards);
    assert(tasks.every(t=>t.textOnly&&t.schoolVersion===9&&!t.picture&&!t.visualMatch));
-   const counts=new Map(cards.map(w=>[w.en,0]));
+   const standard=browser.build(cards.slice(0,4),pool,280151,true);
+   assert.deepEqual(tasks.map(t=>t.kind),standard.map(t=>t.kind));
+   assert.equal(tasks[5].papiCheck,true);
+   assert.deepEqual(tasks[11].cards.map(({en,tr})=>({en,tr})),cards);
+   const targets=[];
    for(const task of tasks.slice(2)){
-    const target=task.explanation.split(' — ')[0];
-    counts.set(target,counts.get(target)+1);
-    const answer=task.kind==='review'?task.cards.map(c=>c.tr):task.answer;
+    if(['choice','order','letters'].includes(task.kind))targets.push(task.explanation.split(' — ')[0]);
+    const answer=task.kind==='review'?task.cards.map(c=>c.tr):task.kind==='match'?(task.papiCheck?task.pairs.slice(0,1):task.pairs):task.answer;
     assert(server.grade(task,answer).correct);
     if(task.options){
      assert(task.options.includes(answer));
      assert.equal(new Set(task.options.map(browser.norm)).size,task.options.length);
     }
-    if(task.kind==='letters')assert.match(task.en,/^[a-z]{3,14}$/i);
+    if(task.kind==='letters')assert(cards.some(w=>w.en===task.answer));
    }
-   assert.deepEqual([...counts.values()],[2,2,2,2,2]);
+   assert.deepEqual(cards.map(w=>targets.filter(en=>en===w.en).length).sort(),[1,1,1,2,2]);
   }
   assert.equal(covered.size,pool.length);
  }
