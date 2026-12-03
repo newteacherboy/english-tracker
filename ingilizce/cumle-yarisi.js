@@ -201,6 +201,8 @@ function open(){
 function setup(){
  clearInterval(ticker);clearTimeout(finalTimer);ticker=null;session=null;
  var timed=overlay.classList.contains('dm-sr-class-art');
+ var preferences=timed?window.dmTeacherDevice?.gameSettings?.('sentence-race'):null;
+ var saved=preferences?.load();
  var values=bank(),classes=shuffle([...new Set(values.map(function(w){return w.cl;}).sort(function(a,b){return a-b;}) )]).sort(function(a,b){return a-b;});
  root('<section class="dm-sr-shell dm-sr-setup dm-cs-card"><header class="dm-sr-header dm-cs-head"><div class="dm-cs-head-left"><div class="dm-cs-icon" aria-hidden="true">🏁</div><div><div class="dm-cs-eyebrow"><span>DİJİ MEDU · SINIFTA OYNA</span><span class="dm-cs-badge">'+(timed?'100 sn · 15 Doğru':'12 Tur · Süre Bonusu')+'</span></div><h2 class="dm-cs-title">Cümle Yarışı</h2><p class="dm-cs-sub">Hızlı cevapla, yarış arabanı öne geçir! 1–4 kişi aynı anda kapışabilir.</p></div></div><button type="button" data-close class="dm-cs-close" aria-label="Oyunu kapat">✕ Kapat</button></header>'+
  '<div class="dm-sr-setup-body"><div class="dm-cs-grid"><label class="dm-sr-setting dm-cs-field"><span>👥 Oyuncu</span><select data-players aria-label="Oyuncu sayısı"><option value="1">Tek Kişilik</option><option value="2">2 Kişilik</option><option value="3">3 Kişilik</option><option value="4">4 Kişilik</option></select></label><label class="dm-sr-setting dm-cs-field"><span>🎓 Sınıf</span><select data-class aria-label="Sınıf seç">'+classes.map(function(n){return '<option value="'+n+'">'+n+'. Sınıf</option>';}).join('')+'</select></label>'+
@@ -210,8 +212,9 @@ function setup(){
  '<p data-status role="status" class="dm-sr-status dm-cs-status"></p><button class="dm-sr-primary" type="button" data-start>🏁 Yarışı Başlat</button></div></section>');
  var footer=document.createElement('footer');footer.className='dm-sr-setup-footer';footer.append(overlay.querySelector('[data-status]'),overlay.querySelector('[data-start]'));overlay.querySelector('.dm-sr-setup').append(footer);
  var selector=overlay.querySelector('[data-class]'),unitsEl=overlay.querySelector('[data-units]'),selected=new Set();
- function fill(){
+ function fill(restore=[]){
   unitsEl.innerHTML='';selected.clear();var classNo=Number(selector.value),units=[...new Set(values.filter(function(w){return w.cl===classNo;}).map(function(w){return w.unit;}))].sort(function(a,b){return a-b;});
+  units.filter(n=>restore.includes(n)).forEach(n=>selected.add(n));
   units.forEach(function(n){var btn=document.createElement('button');btn.type='button';btn.className='dm-sr-unit';btn.textContent=window.DMSchoolCurriculum?.unitLabel(classNo,n)||n+'. Ünite';btn.dataset.unit=String(n);btn.setAttribute('aria-pressed','false');btn.onclick=function(){if(selected.has(n))selected.delete(n);else selected.add(n);update();};unitsEl.append(btn);});
   update();
  }
@@ -222,15 +225,22 @@ function setup(){
   overlay.querySelector('[data-start]').disabled=!ready;
   status(!values.length?'Kelime havuzu henüz yüklenmedi. Oyunlar sayfasını yenileyip tekrar deneyin.':!selected.size?'Başlamak için en az bir ünite seç.':ready?'Hazır: '+words.length+' kelime / '+usable.length+' farklı soru.'+(timed?'':' 12 soru / oyuncu.'):timed?'Yeterli farklı soru yok. Bir ünite daha seç.':'En az 12 farklı kelime/ifade gerekiyor. Başka üniteler de seç ('+words.length+' kelime).');
  }
- selector.onchange=fill;
+ selector.onchange=()=>fill();
  overlay.querySelector('[data-players]').onchange=function(){playerCount=Number(this.value);update();};
+ if(timed){
+  playerCount=[1,2,3,4].includes(saved?.playerCount)?saved.playerCount:2;
+  if(classes.includes(saved?.classNo))selector.value=String(saved.classNo);
+  overlay.querySelector('[data-sound]').checked=saved?.soundEnabled!==false;
+ }
  overlay.querySelector('[data-players]').value=String(playerCount);
  overlay.querySelector('[data-start]').onclick=function(){var units=[...selected];var words=scope(bank(),Number(selector.value),units);var queue=timed?classroomQuestions(words):null;
   var decks=timed?Array.from({length:playerCount},()=>[]):makeDeck(words,playerCount);
   if(!decks||(timed&&queue.length<playerCount)){status('Soru hazırlanamıyor; başka üniteler ekle.');return;}
   soundEnabled=!!overlay.querySelector('[data-sound]')?.checked;
-  start(playerCount===1?[decks[0]]:decks.slice(0,playerCount),timed?CLASS_RACE_SECONDS:Number(overlay.querySelector('[data-duration]').value),Number(selector.value),units,queue);};
- fill();overlay.querySelector('[data-close]')?.focus();
+  start(playerCount===1?[decks[0]]:decks.slice(0,playerCount),timed?CLASS_RACE_SECONDS:Number(overlay.querySelector('[data-duration]').value),Number(selector.value),units,queue);
+  preferences?.save({classNo:Number(selector.value),units,playerCount,soundEnabled});
+ };
+ fill(saved?.classNo===Number(selector.value)&&Array.isArray(saved.units)?saved.units:[]);overlay.querySelector('[data-close]')?.focus();
 }
 function measureTrack(){
  if(!session||!overlay)return;

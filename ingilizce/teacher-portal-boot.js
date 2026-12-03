@@ -39,7 +39,20 @@
   ss.setItem('dm_session_handoff_v1',JSON.stringify({token:result.token,name:result.name,role:'ogrenci',google:false,previous:storage.getItem('ing_token')||'',at:Date.now()}));
   if(oldToken)forget(oldToken);leave();location.replace('./');return true;
  }
- window.dmTeacherDevice={storage,list:read,remember,forget,personal,leave,activate,autoResumed,resumePersonal};
+ function gameSettings(game){
+  const owner=()=>{
+   if(!window.dmTeacherPortalMode)return '';
+   try{return JSON.parse(ss.getItem('dm_tp_session')||'null')?.name?.trim()||'';}catch{return '';}
+  };
+  const name=owner();
+  if(!name)return null;
+  const key='dm_classroom_setup_v1:'+encodeURIComponent(name)+':'+game;
+  return {
+   load(){try{const saved=JSON.parse(storage.getItem(key));return saved&&typeof saved==='object'&&!Array.isArray(saved)?saved:null;}catch{return null;}},
+   save(settings){if(name===owner()){try{storage.setItem(key,JSON.stringify(settings));}catch{}}}
+  };
+ }
+ window.dmTeacherDevice={storage,list:read,remember,forget,personal,leave,activate,autoResumed,resumePersonal,gameSettings};
 
  // Verify teacher approval using the current personal learner token, not saved device sessions.
  if(params.get('ogretmen')!=='1'){

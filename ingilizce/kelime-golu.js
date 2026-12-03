@@ -67,11 +67,18 @@ function open(mode='solo',scope=null){
  if(mode==='solo'&&window.dmPremiumSkillGames)return window.dmPremiumSkillGames.open('word-goal');
  if(mode==='solo'&&window.dmFeatureEnabled?.('oyun_kelime')===false)return;
  if(mode==='solo'&&!practice()&&window.dmProgression?.allowed?.('oyun_kelime')===false){window.dmProgression?.require?.('oyun_kelime');return;}
- close();origin=document.activeElement;const solo=mode==='solo';session={mode:solo?'solo':'duo',owner:who(),classNo:1,units:[],phase:'setup',classroom:!solo&&!!window.dmTeacherPortalMode,teams:[],players:[],starting:false,scope};
+ close();origin=document.activeElement;const solo=mode==='solo',classroom=!solo&&!!window.dmTeacherPortalMode;
+ const preferences=classroom?window.dmTeacherDevice?.gameSettings?.('word-goal'):null;
+ const saved=preferences?.load();
+ if(preferences)soundOn=saved?.soundOn!==false;
+ session={mode:solo?'solo':'duo',owner:who(),classNo:1,units:[],phase:'setup',classroom,teams:[],players:[],starting:false,scope:scope||saved,preferences};
  root=document.createElement('section');root.id='kelimeGolu';root.className='kg-overlay game-modal-overlay';root.classList.toggle('kg-teacher-classroom',session.classroom);root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','Kelime Golü');
  root.innerHTML=`<header class="kg-header"><button type="button" class="kg-back" data-back aria-label="Geri dön">‹</button><div><small>DİJİ MEDU · ${solo?'TEK KİŞİLİK':'KAPIŞMA'}</small><h2>Kelime <span>Golü</span> ⚽</h2></div><button type="button" class="dm-local-game-pause" data-pause aria-label="Oyunu duraklat" hidden>Ⅱ</button><button type="button" data-sound aria-label="Sesi kapat" aria-pressed="true">🔊</button><button type="button" data-exit aria-label="Oyunu kapat">×</button></header><main class="kg-main"></main>`;
  document.body.append(root);root.querySelector('[data-exit]').onclick=close;root.querySelector('[data-back]').onclick=()=>session?.phase==='setup'?close():open(mode);root.querySelector('[data-sound]').onclick=e=>{soundOn=!soundOn;e.currentTarget.textContent=soundOn?'🔊':'🔇';e.currentTarget.setAttribute('aria-pressed',String(soundOn));e.currentTarget.setAttribute('aria-label',soundOn?'Sesi kapat':'Sesi aç');};
- root.querySelector('[data-sound]').textContent=soundOn?'🔊':'🔇';
+ const soundButton=root.querySelector('[data-sound]');
+ soundButton.textContent=soundOn?'🔊':'🔇';
+ soundButton.setAttribute('aria-pressed',String(soundOn));
+ soundButton.setAttribute('aria-label',soundOn?'Sesi kapat':'Sesi aç');
  root.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();close();}if(e.key==='Tab'){const list=[...root.querySelectorAll('button:not(:disabled),input:not(:disabled),select,summary')].filter(x=>x.getClientRects().length);const first=list[0],last=list.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});
  root.querySelector('[data-pause]').onclick=pause;
  setup();
@@ -82,14 +89,18 @@ function setup(){const s=session,solo=s.mode==='solo';const bank=window.masterKe
  root.querySelector('.kg-main').innerHTML=`<div class="kg-setup dm-cs-card"><div class="dm-cs-head"><div class="dm-cs-head-left"><div class="dm-cs-icon" aria-hidden="true">⚽</div><div><div class="dm-cs-eyebrow"><span>DİJİ MEDU · SINIFTA OYNA</span><span class="dm-cs-badge">${solo?'12 Kelime':s.classroom?'100 sn · İlk 12 Gol':'12’şer Şut · 15 sn'}</span></div><h3 class="dm-cs-title">Kelime Golü</h3><p class="dm-cs-sub">${solo?'Köşeni seç, golünü at! Topun üzerindeki İngilizce kelimenin doğru anlamını seç.':'İki oyuncu, aynı anda iki kale! Doğru anlamı seç ve golünü at.'}</p></div></div><button type="button" class="dm-cs-close" data-kg-setup-close aria-label="Oyunu kapat">✕ Kapat</button></div><div class="kg-form">${s.classroom?'':`<div class="dm-game-modes" role="group" aria-label="Oyuncu sayısı"><button type="button" data-kg-mode="solo" aria-pressed="${solo}"><strong>👤 Tek Kişilik</strong><small>Bireysel skor yarışı</small></button><button type="button" data-kg-mode="duo" aria-pressed="${!solo}"><strong>⚽ İki Kişilik</strong><small>Aynı anda iki kale</small></button></div>`}${solo?'':`<div class="kg-names dm-cs-teams"><label class="dm-cs-team-box is-blue"><span>🔵 Mavi oyuncu</span><input type="text" data-name="0" maxlength="24" value="1. Oyuncu"></label><label class="dm-cs-team-box is-red"><span>🔴 Turuncu oyuncu</span><input type="text" data-name="1" maxlength="24" value="2. Oyuncu"></label></div>`}<div class="dm-cs-grid"><label class="dm-cs-field"><span>🎓 Sınıf</span><select data-grade>${grades.map(n=>`<option value="${n}" ${locked(n,0)?'disabled':''}>${n}. Sınıf</option>`).join('')}</select></label></div><fieldset class="dm-cs-units-box"><legend class="dm-cs-units-head"><span>📚 Üniteler (Birden fazla seçebilirsin)</span></legend><div data-units class="kg-units"></div></fieldset>${s.classroom?'':`<div class="${solo?'':'wg-team-pair'}">${Array.from({length:solo?1:2},(_,i)=>`<div data-team-picker="${i}"></div>`).join('')}</div>`}<p class="kg-rules dm-cs-note">${solo?(practice()?'Öğretmen etkinliği · enerji ve hesap ödülü yok':'Diğer tek kişilik oyunlarla aynı enerji ve ödül kuralları · giriş 3 ⚡')+' · 12 kelime · Doğru +100 · Yanlış −40 · Seri ve hız bonusu':s.classroom?'100 saniye · İlk 12 golü atan kazanır · Gol +10 · Yanlış −5 · Süre dolarsa en çok golü atan kazanır':'12’şer şut · Her şuta 15 saniye · Gol +10 · Yanlış −5 · Enerji ve joker harcanmaz'}</p><div class="dm-cs-footer"><p data-status role="status" class="dm-cs-status"></p><button class="kg-primary" type="button" data-start>⚽ Maçı Başlat</button></div></div></div>`;
  const grade=root.querySelector('[data-grade]');grade.value=String(s.classNo);grade.onchange=()=>{s.classNo=Number(grade.value);fillUnits();};fillUnits();
  const setupClose=root.querySelector('[data-kg-setup-close]');if(setupClose)setupClose.onclick=close;
- if(s.scope?.units?.length){
+ if(Array.isArray(s.scope?.units)&&(!s.scope.classNo||Number(s.scope.classNo)===s.classNo)){
   const inputs=[...root.querySelectorAll('[data-units] input:not(:disabled)')];
   if(inputs.some(input=>s.scope.units.includes(Number(input.value)))){
    for(const input of inputs)input.checked=s.scope.units.includes(Number(input.value));
    root.querySelector('[data-units]').onchange();
   }
  }
- s.scope=null;
+ if(s.classroom&&Array.isArray(s.scope?.names)){
+  root.querySelectorAll('[data-name]').forEach((input,i)=>{
+   if(typeof s.scope.names[i]==='string')input.value=s.scope.names[i].slice(0,24);
+  });
+ }
  const teams=window.dmWordGoalTeams;
  s.teamPickers=[...root.querySelectorAll('[data-team-picker]')].map((host,i)=>{
   s.teams[i] ||= teams.savedTeam(s.owner,i);
@@ -135,7 +146,9 @@ async function start(){const s=session;if(!s||s.starting||s.phase!=='setup')retu
   if(s.classroom){s.endsAt=s.started+CLASS_SECONDS*1000;s.questionQueue=shuffle(bank);}
   const lists=s.mode==='solo'?[selected]:selected;
   s.players=lists.map((list,i)=>({name:s.mode==='solo'?pupil():root.querySelector(`[data-name="${i}"]`).value.trim()||`${i+1}. Oyuncu`,words:list,index:0,correct:0,wrong:0,score:0,locked:false,finished:false}));
-  play();if(s.phase==='play')tick=setInterval(update,150);
+  play();
+  s.preferences?.save({classNo:s.classNo,units:s.units,names:s.players.map(p=>p.name),soundOn});
+  if(s.phase==='play')tick=setInterval(update,150);
  }catch(e){if(session===s){status(e.message);button.disabled=false;}}
  finally{if(session===s){s.starting=false;s.teamPickers.forEach(picker=>picker.lock(false));}}
 }
