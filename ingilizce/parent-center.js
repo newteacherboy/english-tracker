@@ -12,7 +12,8 @@
  const badge=plan=>'<span class="pc-badge '+(plan==='free'?'free':'')+'">'+({premium_pro:'Premium Pro',pro:'Pro',free:'Free'}[plan]||'Free')+'</span>';
  const studentMode=new URLSearchParams(location.search).get('ogrenci')==='1';
  const embeddedAuth=window.parent!==window&&new URLSearchParams(location.search).get('dijiEmbed')==='1'&&!studentMode;
- const initialSignup=new URLSearchParams(location.search).get('kayit')==='1';
+ const loginOptions=new URLSearchParams(location.search);
+ const legacyLogin=loginOptions.get('eski')==='1';
  let networkCount=0;
  function networkBusy(active){
   networkCount=Math.max(0,networkCount+(active?1:-1));
@@ -47,9 +48,11 @@
  }
  function nav(){return '<nav class="pc-nav" aria-label="Veli paneli sekmeleri">'+[['home','Ana Sayfa'],['practice','Evde Pratik'],['growth','Gelişim'],['family','Ailem']].map(([key,label])=>'<button type="button" data-action="tab" data-tab="'+key+'" '+(tab===key?'aria-current="page"':'')+'>'+icon(key)+label+'</button>').join('')+'</nav>';}
  function field(label,name,type='text',value='',extra=''){return '<label class="pc-field">'+esc(label)+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';}
- function authForm(signup=false){
-  const title=signup?'Veli Kaydı':'Veli Girişi';
-  render(title,'<form id="pcAuth" class="pc-auth pc-auth-v2" data-form="auth">'+(signup?field('İsim Soyisim','name','text','','required minlength="2" maxlength="80" autocomplete="name"'):'')+field('E-posta adresi','email','email','','required maxlength="120" autocomplete="email"')+field('Şifre','password','password','','required minlength="6" maxlength="64" autocomplete="'+(signup?'new-password':'current-password')+'"')+(signup?'<label class="pc-check"><input type="checkbox" name="consent" required><span><a href="gizlilik.html" target="_blank" rel="noopener">Gizlilik bilgilendirmesini</a> okudum, <a href="kullanim-kosullari.html" target="_blank" rel="noopener">kullanım koşullarını</a> kabul ediyorum.</span></label><label class="pc-check"><input type="checkbox" name="progressMail"><span>Gelişim özetleri ve Papi haberlerini e-postayla almak istiyorum. (İsteğe bağlı)</span></label>':'')+'<button class="pc-primary" type="submit">'+(signup?'Hesabımı Oluştur':'Giriş Yap')+'</button></form>'+btn(signup?'Hesabım Var':'Veli Hesabı Oluştur',signup?'login':'signup','secondary')+(!signup?btn('Şifremi Unuttum','forgot','link'):'')+btn('← Giriş seçeneklerine dön','auth-back','secondary'),{noNav:true,screen:signup?'signup':'login'});
+ function authForm(){
+  const form=legacyLogin
+   ? '<form class="pc-auth pc-auth-v2" data-form="auth">'+field('E-posta adresi','email','email','','required maxlength="120" autocomplete="email"')+field('Şifre','password','password','','required maxlength="64" autocomplete="current-password"')+'<button class="pc-primary">Giriş Yap</button></form>'+btn('Şifremi Unuttum','forgot','link')
+   : '<p class="pc-note">Öğrenci hesabında Profil → Veli Hesabına Geç bölümünden aldığın kodu gir.</p><form class="pc-auth pc-auth-v2" data-form="code-login">'+field('Veli giriş kodu','code','text','','required maxlength="24" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"')+'<button class="pc-primary">Veli Panelini Aç</button></form>';
+  render('Veli Girişi',form+btn('← Giriş seçeneklerine dön','auth-back','secondary'),{noNav:true,screen:'login'});
  }
  async function load(){
   const result=await api('parentMe');me=result;
@@ -62,7 +65,7 @@
   showTab();
  }
  function verifyView(){render('E-posta Onayı','<h1>Son bir adım</h1><p>Doğrulama bağlantısı e-posta adresine gönderildi.</p><p>'+esc(me.parent.email)+'</p>'+btn('Doğrulamayı Kontrol Et','refresh')+btn('E-postayı Tekrar Gönder','resend','secondary')+btn('Çıkış Yap','logout','link'),{noNav:true,screen:'verify'});}
- function childTop(){const child=dashboard.student;return '<div class="pc-top"><button class="pc-child-picker" data-action="children" aria-label="Öğrenci seç veya ekle" aria-haspopup="dialog"><span class="pc-avatar">'+esc(child.name.trim().slice(0,1).toLocaleUpperCase('tr'))+'</span><span><strong>'+esc(child.name)+'</strong><small>'+(child.classNo?child.classNo+'. sınıf':'Öğrenci hesabı')+'</small></span><span class="pc-chevron">⌄</span></button>'+badge(dashboard.plan)+'<button class="pc-icon pc-count" data-action="notices" aria-label="Öğretmen bildirimleri">'+icon('bell')+(dashboard.notices.length?'<b>'+Math.min(9,dashboard.notices.length)+(dashboard.notices.length>9?'+':'')+'</b>':'')+'</button></div>';}
+ function childTop(){const child=dashboard.student,scoped=!!me.parent.codeStudentId;return '<div class="pc-top">'+(scoped?'<div class="pc-child-picker">':'<button class="pc-child-picker" data-action="children" aria-label="Öğrenci seç veya ekle" aria-haspopup="dialog">')+'<span class="pc-avatar">'+esc(child.name.trim().slice(0,1).toLocaleUpperCase('tr'))+'</span><span><strong>'+esc(child.name)+'</strong><small>'+(child.classNo?child.classNo+'. sınıf':'Öğrenci hesabı')+'</small></span>'+(scoped?'</div>':'<span class="pc-chevron">⌄</span></button>')+badge(dashboard.plan)+'<button class="pc-icon pc-count" data-action="notices" aria-label="Öğretmen bildirimleri">'+icon('bell')+(dashboard.notices.length?'<b>'+Math.min(9,dashboard.notices.length)+(dashboard.notices.length>9?'+':'')+'</b>':'')+'</button></div>';}
  function childrenView(){render('Öğrencilerim','<h1>Birlikte kiminle çalışalım?</h1>'+me.children.map(c=>row(c.full_name||c.username,'select-child',({premium_pro:'Premium Pro',pro:'Pro',free:'Free'})[c.plan],'data-id="'+c.id+'"')).join('')+btn('＋ Öğrenci ekle','link')+btn('Mevcut Öğrenciyi Kodla Bağla','link-code','link')+'<p class="pc-saved">İlk çocuk ve bir kardeş ücretsiz.</p>',{back:true});}
  function empty(){return '<h1>Çocuğum</h1><div class="pc-empty"><h2>İlk çocuğunu ekle</h2><p>Mevcut öğrenci hesabını kodla bağlayabilir veya çocuğun için hesap oluşturabilirsin.</p></div>'+btn('Öğrenci Ekle','create-child')+btn('Mevcut Öğrenciyi Kodla Bağla','link-code','secondary');}
  function showTab(){
@@ -89,7 +92,9 @@
   const bars=values.map((n,i)=>'<div class="pc-bar" style="height:'+Math.max(2,n/max*115)+'px"><b>'+n+'</b><span>'+esc(new Intl.DateTimeFormat('tr-TR',{weekday:'short'}).format(new Date(dates[i]+'T12:00:00Z')))+'</span></div>').join('');
   render('Gelişim',childTop()+'<h1>'+esc(dashboard.student.name.split(' ')[0])+' için gelişim</h1>'+'<div class="pc-segment"><button data-action="current" class="'+(!previous?'active':'')+'">Bu hafta</button><button data-action="previous" class="'+(previous?'active':'')+'">Geçen hafta<small>Premium Pro</small></button></div><h2>Günlük tamamlanan çalışmalar</h2><div class="pc-chart" aria-label="Son yedi günün etkinlik sayıları">'+bars+'</div><div class="pc-stats"><span><b>'+dashboard.words.length+'</b>Çalışılan kelime / ifade</span><span><b>'+dashboard.totalStops+'</b>Tamamlanan durak</span></div><p>Kaydedilen oyun süresi '+Math.round(dashboard.gameSeconds/60)+' dakika.</p>'+row('Çalışılan Kelimeler','cards')+row('Evde Pratik Sonuçları','history')+row('Tekrar Önerileri','weak')+row('Aylık Aile Raporu','monthly','Premium Pro'));
  }
- function family(){render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group">'+me.children.map(c=>row(c.full_name||c.username,'child',({premium_pro:'Premium Pro',pro:'Pro',free:'Free'})[c.plan],'data-id="'+c.id+'"')).join('')+'</div>'+btn('＋ Öğrenci ekle','link','secondary')+'<p class="pc-family-note">İlk çocuk ve bir kardeş ücretsiz.</p><div class="pc-group">'+row('Çocuğum İçin Hesap Oluştur','create-child','Henüz öğrenci hesabı yoksa')+row('Mevcut Öğrenciyi Kodla Bağla','link-code')+row('Aile Hedefi','goal')+row('Öğretmen Bilgileri','teacher')+row('Bildirimler','settings')+row('Hesap Ayarları','account','Hesap değiştir ve güvenli çıkış')+'</div>');}
+ function family(){
+  if(me.parent.codeStudentId){render('Ailem',childTop()+'<h1>Ailem</h1><div class="pc-group">'+row('Aile Hedefi','goal')+row('Öğretmen Bilgileri','teacher')+row('Bildirimler','settings')+row('Oturum Ayarları','account')+'</div>');return;}
+render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group">'+me.children.map(c=>row(c.full_name||c.username,'child',({premium_pro:'Premium Pro',pro:'Pro',free:'Free'})[c.plan],'data-id="'+c.id+'"')).join('')+'</div>'+btn('＋ Öğrenci ekle','link','secondary')+'<p class="pc-family-note">İlk çocuk ve bir kardeş ücretsiz.</p><div class="pc-group">'+row('Çocuğum İçin Hesap Oluştur','create-child','Henüz öğrenci hesabı yoksa')+row('Mevcut Öğrenciyi Kodla Bağla','link-code')+row('Aile Hedefi','goal')+row('Öğretmen Bilgileri','teacher')+row('Bildirimler','settings')+row('Hesap Ayarları','account','Hesap değiştir ve güvenli çıkış')+'</div>');}
  function linkView(){render('Çocuğunu Bağla','<h1>Çocuğumu Bağla</h1><p>6 haneli veli bağlama kodunu çocuğunun hesabından alabilirsin.</p><form data-form="link">'+field('Veli bağlama kodu','code','text','','required inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code"')+'<button class="pc-primary">Çocuğumu Bağla</button></form>'+btn('Çocuğum İçin Hesap Oluştur','create-child','secondary')+'<p>İlk çocuk ve 1 kardeş ücretsiz.</p>',{back:true});}
  function setup(settings=lastSetup,kind='test'){
   tab='practice';
@@ -158,7 +163,7 @@
  }
  function cardsDone(){render('Kelime Tekrarı Tamamlandı','<div class="pc-complete"><img src="discovery-assets/papi-kutlama.webp" alt="Papi"><h1>Kelimeler hazır!</h1><p>'+words.length+' kelimeyi birlikte tekrar ettiniz.</p></div><div class="pc-stats"><span><b>'+Object.values(cardRatings).filter(Boolean).length+'</b>Doğru</span><span><b>'+Object.values(cardRatings).filter(x=>!x).length+'</b>Tekrar edilecek</span></div>'+btn('Bu Kelimelerle Kısa Teste Geç','cards-test')+btn('Kartlara Geri Dön','cards-restart','secondary'),{back:true});}
 
- function settingsView(){render('Bildirim Tercihleri','<form data-form="settings"><label class="pc-check"><input type="checkbox" name="teacherNotices" '+(me.parent.settings.teacherNotices!==false?'checked':'')+'>Öğretmen bildirimlerini göster</label><label class="pc-check"><input type="checkbox" name="practiceReminders" '+(me.parent.settings.practiceReminders!==false?'checked':'')+'>Panelde çalışma hatırlatmalarını göster</label><label class="pc-check"><input type="checkbox" name="progressMail" '+(me.parent.settings?.progressMailConsent?'checked':'')+'>Gelişim özetleri ve Papi haberlerini e-postayla al (isteğe bağlı)</label><button class="pc-primary">Tercihleri Kaydet</button></form>',{back:true});}
+ function settingsView(){render('Bildirim Tercihleri','<form data-form="settings"><label class="pc-check"><input type="checkbox" name="teacherNotices" '+(me.parent.settings.teacherNotices!==false?'checked':'')+'>Öğretmen bildirimlerini göster</label><label class="pc-check"><input type="checkbox" name="practiceReminders" '+(me.parent.settings.practiceReminders!==false?'checked':'')+'>Panelde çalışma hatırlatmalarını göster</label>'+(me.parent.codeStudentId?'':'<label class="pc-check"><input type="checkbox" name="progressMail" '+(me.parent.settings?.progressMailConsent?'checked':'')+'>Gelişim özetleri ve Papi haberlerini e-postayla al (isteğe bağlı)</label>')+'<button class="pc-primary">Tercihleri Kaydet</button></form>',{back:true});}
  function goalView(){render('Aile Hedefimiz','<form data-form="goal"><label class="pc-field">Haftada kaç gün?<select name="days">'+[2,3,4,5,6,7].map(n=>'<option '+(dashboard.goal.days===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="pc-field">Günlük hedef<select name="minutes">'+[5,10,15].map(n=>'<option value="'+n+'" '+(dashboard.goal.minutes===n?'selected':'')+'>'+n+' dakika</option>').join('')+'</select></label><p>Kısa ve düzenli çalışmalarla ilerleyelim. Gün sayacı tamamlanan etkinliklere göre ilerler. Dakika seçimi çalışma süresi hedefinizdir.</p><button class="pc-primary">Hedefi Kaydet</button></form>',{back:true});}
  function speak(text){
   const voice=window.dmSharedVoice;
@@ -188,10 +193,10 @@
   if(name==='auth-back'){
    if(embeddedAuth){window.parent.postMessage('dm-parent-auth-back',location.origin);return;}
    try{const previous=new URL(document.referrer);if(previous.origin===location.origin&&['/ingilizce/','/ingilizce/index.html','/ingilizce'].includes(previous.pathname)&&history.length>1){history.back();return;}}catch{}
-   location.assign(initialSignup?'./?kayit=1&rolSec=1':'./?girisSecenekleri=1');return;
+   location.assign('./?girisSecenekleri=1');return;
   }
-  if(name==='signup'){authForm(true);return;}if(name==='login'){authForm();return;}
   if(name==='logout'){await api('parentLogout');window.dmSavedParents?.forget(token);localStorage.removeItem(KEY);token='';me=null;authForm();return;}
+  if(name==='retry-session'){await resumeSession();return;}
   if(name==='refresh'){await load();return;}if(name==='resend'){const r=await api('parentResend');error(r.mailed?'Doğrulama e-postası kuyruğa alındı.':'E-posta şu an gönderilemedi. Biraz sonra tekrar dene.');return;}
   if(name==='forgot'){render('Şifremi Unuttum','<form data-form="forgot">'+field('E-posta adresi','email','email','','required autocomplete="email"')+'<button class="pc-primary">Yenileme Bağlantısı Gönder</button></form>',{noNav:true,back:true});return;}
   if(name==='tab'){tab=el.dataset.tab;if(childId)dashboard=await api('parentDashboard');showTab();return;}
@@ -281,8 +286,13 @@
   busy=true;const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
   try{
    const data=new FormData(form),type=form.dataset.form;
-   if(type==='auth'){
-    const r=await api(screen==='signup'?'parentSignup':'parentLogin',{name:data.get('name'),email:data.get('email'),password:data.get('password'),consent:data.get('consent')==='on',progressMail:data.get('progressMail')==='on'});saveToken(r.token);await load();
+   if(type==='code-login'){
+    const r=await api('parentCodeLogin',{code:data.get('code'),parentToken:''});
+    saveToken(r.token);
+    if(embeddedAuth){window.parent.postMessage('dm-parent-auth-ready',location.origin);return;}
+    await resumeSession();
+   }else if(type==='auth'){
+    const r=await api('parentLogin',{email:data.get('email'),password:data.get('password')});saveToken(r.token);await load();
    }else if(type==='forgot'){const r=await api('parentResetRequest',{email:data.get('email')});error(r.mesaj);}
    else if(type==='reset'){const hash=new URLSearchParams(location.hash.slice(1));const r=await api('parentReset',{token:hash.get('reset'),password:data.get('password')});saveToken(r.token);history.replaceState(null,'',location.pathname);await load();}
    else if(type==='link'){await api('parentLink',{code:data.get('code')});await load();}
@@ -298,6 +308,17 @@
   const r=await api('parentStudentPractice');
   render('Evde Pratik','<h1>Veliyle birlikte çalışmalarım</h1>'+r.practices.map(h=>row('Evde Pratik','resume',(h.completedAt?h.correct+' / '+h.total:h.cursor+' / '+h.total+' soru kaydedildi'),'data-id="'+h.id+'"')).join('')+(!r.practices.length?'<p>Velinin hazırladığı çalışmalar burada görünecek.</p>':'')+'<a class="pc-secondary" href="./?hesap=1">Parkura Dön</a>',{noNav:true});
  }
+ async function resumeSession(){
+  try{await load();}
+  catch(e){
+   if(e.status===401||e.status===403){
+    window.dmSavedParents?.forget(token);localStorage.removeItem(KEY);token='';me=null;
+    authForm();error(e.message);
+   }else{
+    render('Veli Paneli','<p>Veli oturumu şu anda kontrol edilemedi.</p>'+btn('Tekrar Dene','retry-session')+btn('← Giriş seçeneklerine dön','auth-back','secondary'),{noNav:true});
+   }
+  }
+ }
  async function init(){
   if(studentMode){try{await studentHome();}catch(e){render('Evde Pratik','<p>'+esc(e.message)+'</p><a href="./?giris=1">Öğrenci Girişi</a>',{noNav:true});}return;}
   const hash=new URLSearchParams(location.hash.slice(1));
@@ -305,11 +326,12 @@
   try{
    if(hash.get('verify')){const r=await api('parentVerify',{token:hash.get('verify')});saveToken(r.token);history.replaceState(null,'',location.pathname);}
    if(hash.get('reset')){render('Yeni Veli Şifresi','<form data-form="reset">'+field('Yeni şifre','password','password','','required minlength="6" maxlength="64" autocomplete="new-password"')+'<button class="pc-primary">Şifreyi Kaydet</button></form>',{noNav:true});return;}
-   if(token){await load();return;}
-   authForm(new URLSearchParams(location.search).get('kayit')==='1');
+   if(token){await resumeSession();return;}
+   authForm();
   }catch(e){authForm();error(e.message);}
  }
  window.addEventListener('pageshow',event=>{if(event.persisted&&token!==localStorage.getItem(KEY))location.reload();});
+ window.addEventListener('storage',event=>{if(!studentMode&&event.key===KEY&&event.newValue!==token)location.reload();});
  window.addEventListener('online',async()=>{if(pendingAnswer&&!busy){busy=true;try{await sendPending();}catch(e){error(e.message);}finally{busy=false;}}});
  init();
 })();

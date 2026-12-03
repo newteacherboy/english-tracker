@@ -12,7 +12,8 @@ test('Çantam bag module and assets are completely removed',()=>{
 test('Profile replaces Çantam with Veli Hesabına Geç in the Mağaza button row',()=>{
  const nav=fs.readFileSync('ingilizce/bottom-nav.js','utf8');
  assert.match(nav,/data-profile="shop"[\s\S]*data-profile="parentSwitch"[\s\S]*Veli Hesabına Geç/);
- assert.match(nav,/parentSwitch:\(\)=>\{if\(typeof window\.dmParentBridge\?\.open==='function'\)/);
+ assert.match(nav,/data-profile="teacherSwitch"[^>]*>[\s\S]*id="dmProfileParentCode"/);
+ assert.match(nav,/window\.dmParentBridge\.open\(el\.querySelector\('#dmProfileParentCode'\),b\)/);
 });
 test('Emoji sticker products are removed from client and server shop catalogs',()=>{
  const shopJs=fs.readFileSync('ingilizce/app-js/i20-fiyatlar.js','utf8');

@@ -21,6 +21,30 @@ test('profile strips sit above Account and Support; teacher strip requires an ap
  const strips=w.document.querySelector('.dm-profile-role-strips');assert.equal(strips.nextElementSibling.className,'au-account-entry');assert.equal(strips.children[0].dataset.roleStrip,'teacher');assert.equal(strips.children[1].dataset.roleStrip,'parent');w.dmParentBridge.destroy();
  }finally{w.close();}
 });
+test('the student profile shows its parent code inline without leaving the profile',async()=>{
+ const dom=new JSDOM('<nav id="bottomNavMobile"><button data-ekran="tab-profile-menu">Profil</button></nav><main id="tab-dunya" class="active"></main>',{url:'https://app.test/ingilizce/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
+ try{
+  const calls=[];
+  w.localStorage.setItem('ing_token','student-token');
+  w.fetch=async(_url,request)=>{
+   const body=JSON.parse(request.body);calls.push(body);
+   return {ok:true,json:async()=>({ok:true,code:body.renew?'3456ABCDEFGH':'2345ABCDEFGH'})};
+  };
+  w.eval(read('bottom-nav.js'));w.eval(read('parent-student-bridge.js'));w.dmProfileMenuAc();
+  const trigger=w.document.querySelector('[data-profile="parentSwitch"]');
+  const panel=w.document.getElementById(trigger.getAttribute('aria-controls'));
+  assert(panel.hidden);
+  trigger.click();await flush();
+  assert.equal(panel.previousElementSibling.lastElementChild.dataset.profile,'teacherSwitch');
+  assert.equal(trigger.getAttribute('aria-expanded'),'true');
+  assert.equal(panel.querySelector('output').textContent,'2345-ABCD-EFGH');
+  const renew=panel.querySelector('[data-new-code]');
+  assert.equal(renew.textContent,'Kodu Yenile');renew.click();await flush();
+  assert.equal(panel.querySelector('output').textContent,'3456-ABCD-EFGH');
+  assert.deepEqual(calls,[{islem:'parentStudentAccessCode',t:'student-token',renew:false},{islem:'parentStudentAccessCode',t:'student-token',renew:true}]);
+  trigger.click();assert(panel.hidden);assert(!panel.querySelector('output'));
+ }finally{w.dmParentBridge?.destroy();w.close();}
+});
 test('parent child registration opens even with a personal session and cancel safely returns to parent',async()=>{
  const dom=new JSDOM('<div id="login-container"><form id="loginForm"></form></div>',{url:'https://app.test/ingilizce/?kayit=1&veliCocuk=1',runScripts:'outside-only'}),w=dom.window;try{
  let target='';w.HTMLElement.prototype.scrollIntoView=()=>{};w.localStorage.setItem('ing_token','keep-student');w.localStorage.setItem('dm_parent_session_v1','parent-token');w.sessionStorage.setItem('dm_parent_child_signup',JSON.stringify({email:'p@example.invalid',at:Date.now()}));

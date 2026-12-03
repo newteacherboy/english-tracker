@@ -1281,8 +1281,8 @@ async function iceAktar(body: any) {
 
 const teacherPortal=teacherPortalAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,issueSession,mailShell:mailKabugu,escape:hk,queue:kuyrugaEkle,codeKey:adminKey});
 const smartboard=smartboardAPI({db:supabase,json,hash:sha256,hashPassword,issueSession,codeKey:adminKey});
-const parentCenter=parentCenterAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,queue:kuyrugaEkle,escape:hk,mailShell:mailKabugu,auth,issueSession,secret:adminKey});
-const onboarding = onboardingAPI({db:supabase,json,hash:sha256,studentByName,verifyPassword,attempts:denemeSay,audit:denemeYaz,sendQueued:kuyrukSatiriGonder,mailShell:mailKabugu,escape:hk,issueSession,afterVerified:async(sid:string)=>{await teacherPortal.ensureCode(sid);const result=await supabase.from('students').select('id,email,status,email_verified_at').eq('id',sid).single();if(result.data)await parentCenter.codes(result.data);}});
+const parentCenter=parentCenterAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,queue:kuyrugaEkle,escape:hk,mailShell:mailKabugu,auth,issueSession,secret:adminKey,eligibleForParentCode:(student:any)=>!isDemo(student)});
+const onboarding = onboardingAPI({db:supabase,json,hash:sha256,studentByName,verifyPassword,attempts:denemeSay,audit:denemeYaz,sendQueued:kuyrukSatiriGonder,mailShell:mailKabugu,escape:hk,issueSession,afterVerified:(sid:string)=>teacherPortal.ensureCode(sid)});
 
 /* [20 Eki 2026, kullanıcı onaylı] "teacher" hesabı panelde her şeye erişir: yalnızca öğrenci
    hesabıyla çalışan bir özellik öğretmeni "öğrenci oturumu/hesabı gerekli" diye reddederse, aynı

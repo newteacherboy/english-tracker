@@ -4,25 +4,61 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const code=fs.readFileSync('ingilizce/parent-center.js','utf8');
 const flush=()=>new Promise(r=>setTimeout(r,10));
-function fixture(student=false,questionType="choice",poolCount=1){
+function fixture(student=false,questionType="choice",poolCount=1,coded=false,savedCodeSession=false){
  const dom=new JSDOM('<main id="parentApp"></main>',{url:'https://app.test/veli-paneli.html'+(student?'?ogrenci=1':''),runScripts:'outside-only'});
  const w=dom.window,calls=[],sounds=[];w.dmAnswerAudio={play:(...args)=>sounds.push(args)};
  w.HTMLElement.prototype.scrollIntoView=()=>{};
- w.localStorage.setItem('dm_parent_session_v1','parent-token');
+ if(!coded)w.localStorage.setItem('dm_parent_session_v1','parent-token');
+ if(savedCodeSession)w.localStorage.setItem('dm_parent_session_v1','code-parent-token');
  w.localStorage.setItem('ing_token','student-token');
  const id='11111111-1111-4111-8111-111111111111';
- const parent={name:'Veli',email:'test@example.invalid',verified:true,settings:{}};
+ const parent={name:'Veli',email:coded?null:'test@example.invalid',codeStudentId:coded?id:null,verified:true,settings:{}};
  const child={id,full_name:'Test Çocuk',plan:'free'};
  const practice={id:'22222222-2222-4222-8222-222222222222',kind:'test',cursor:0,total:5,correct:0,answers:[],settings:{},createdAt:new Date().toISOString(),question:{type:questionType,en:'apple',tr:'elma',options:['apple','book']}};
  const dashboard={student:{name:'Test Çocuk',streak:2,classNo:5},plan:'free',activity:{'2026-11-23':1},goal:{days:4,minutes:10},notices:[],words:[{en:'apple',tr:'elma'}],summary:'Bir etkinlik tamamlandı.',history:[practice],usage:{tests:0,games:0},totalStops:1};
  w.fetch=async(_url,options)=>{
   const body=JSON.parse(options.body);calls.push(body);
+  if(body.islem==='parentCodeLogin')return {ok:true,json:async()=>({ok:true,token:'code-parent-token'})};
   if(body.islem==='parentGoal')dashboard.goal={days:body.days,minutes:body.minutes};
   const result=body.islem==='parentStart'?{ok:true,practice:{...practice,kind:body.kind,feature:body.feature,settings:{...body.settings,words:dashboard.words},question:{...practice.question,type:body.settings.types[0]}}}:body.islem==='parentMe'?{ok:true,parent,children:[child]}:body.islem==='parentStudentPractice'?{ok:true,practices:[practice]}:body.islem==='parentResume'||body.islem==='parentStudentResume'?{ok:true,practice}:body.islem==='parentPool'?{ok:true,words:Array.from({length:poolCount},()=>({en:'apple'}))}:body.islem==='parentAnswer'||body.islem==='parentStudentAnswer'?{ok:true,practice:{...practice,cursor:1,correct:1,answers:[{en:'apple',tr:'elma',correct:true}]}}:{ok:true,...dashboard};
   return {ok:true,json:async()=>result};
  };
  w.eval(code);return {w,calls,sounds};
 }
+test('a parent can enter a student code and the workspace opens directly for that child',async()=>{
+ const {w,calls}=fixture(false,'choice',1,true);
+ try{
+  const form=w.document.querySelector('[data-form="code-login"]');
+  assert(form);
+  assert(!form.querySelector('[name="email"], [name="password"]'));
+  form.elements.code.value='2345-ABCD-EFGH';
+  form.dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+  await flush();
+  assert.equal(calls[0].islem,'parentCodeLogin');
+  assert.equal(calls[2].islem,'parentDashboard');
+  assert.equal(calls[2].studentId,'11111111-1111-4111-8111-111111111111');
+  assert.equal(calls[2].parentToken,'code-parent-token');
+  assert.match(w.document.querySelector('.pc-child-picker').textContent,/Test Çocuk/);
+  w.document.querySelector('[data-tab="family"]').click();await flush();
+  assert(!w.document.querySelector('[data-action="link-code"], [data-action="create-child"], [data-action="switch-student"]'));
+  assert.equal(w.localStorage.getItem('ing_token'),'student-token');
+ }finally{w.close();}
+});
+test('an existing code session resumes without a sign-in prompt and closes on sign-out',async()=>{
+ const {w,calls}=fixture(false,'choice',1,true,true);
+ try{
+  await flush();
+  assert.equal(calls[0].islem,'parentMe');
+  assert.equal(calls[0].parentToken,'code-parent-token');
+  assert(!w.document.querySelector('[data-form="code-login"]'));
+  w.document.querySelector('[data-tab="family"]').click();await flush();
+  w.document.querySelector('[data-action="account"]').click();await flush();
+  w.document.querySelector('[data-action="logout"]').click();await flush();
+  assert.equal(calls.at(-1).islem,'parentLogout');
+  assert.equal(w.localStorage.getItem('dm_parent_session_v1'),null);
+  assert(w.document.querySelector('[data-form="code-login"]'));
+ }finally{w.close();}
+});
 test('parent workspace changes tabs, configures a test and persists a single answer',async()=>{
  const {w,calls}=fixture();try{
   await flush();assert.equal(w.document.querySelectorAll('.pc-nav button').length,4);

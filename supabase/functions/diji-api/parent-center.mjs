@@ -9,10 +9,12 @@ const uuid=value=>/^[a-f0-9-]{36}$/i.test(String(value||''));
 const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date());
 const shuffle=items=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out;};
 const digits=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
+const accessAlphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+const scopedParentOps=new Set(['parentMe','parentLogout','parentDashboard','parentGoal','parentSettings','parentPool','parentStart','parentResume','parentAnswer']);
 const asList=result=>{if(result.error)throw result.error;return result.data||[];};
 
 export function parentCenterAPI(d){
- const {db,json,hash,hashPassword,verifyPassword,queue,escape,mailShell,auth,issueSession,secret}=d;
+ const {db,json,hash,hashPassword,verifyPassword,queue,escape,mailShell,auth,issueSession,secret,eligibleForParentCode}=d;
  const fail=(message,status=400,extra={})=>json({ok:false,mesaj:message,...extra},status);
  const digest=value=>hash(secret+'|parent-center|'+value);
  async function mail(email,title,body,studentId=null){
@@ -26,7 +28,7 @@ export function parentCenterAPI(d){
  async function identify(token){
   if(typeof token!=='string'||token.length<32||token.length>150)return null;
   const row=asList(await db.from('dm_parent_sessions').select('parent_id,expires_at').eq('token_hash',await hash(token)).limit(1))[0];
-  if(!row||Date.parse(row.expires_at)<Date.now())return null;
+  if(!row||(row.expires_at!=='infinity'&&!(Date.parse(row.expires_at)>Date.now())))return null;
   return asList(await db.from('dm_parents').select('*').eq('id',row.parent_id).limit(1))[0]||null;
  }
  const switchDigest=(parentId,pin)=>digest('family-switch:'+parentId+':'+pin);
@@ -55,12 +57,13 @@ export function parentCenterAPI(d){
   return mail(parent.email,title,'<p>Merhaba '+escape(parent.name)+',</p><p><a href="'+link+'">'+(purpose==='verify'?'E-posta adresimi doğrula':'Şifremi yenile')+'</a></p>'+'<p>Bağlantı 24 saat geçerlidir.</p>');
  }
  async function autoLink(parent){
-  if(!parent.verified_at)return;
+  if(!parent.verified_at||parent.code_student_id)return;
   const students=asList(await db.from('students').select('id').eq('email',parent.email).eq('status','approved').not('email_verified_at','is',null).is('frozen_at',null).limit(20)).filter(s=>!(parent.settings?.unlinkedIds||[]).includes(s.id));
   for(const student of students)await db.rpc('dm_parent_link',{p_parent:parent.id,p_student:student.id});
  }
  async function child(parent,id){
   if(!uuid(id))throw Error('Çocuğunu seç.');
+  if(parent.code_student_id&&parent.code_student_id!==id)throw Error('Bu öğrenciye erişim yetkin yok.');
   const link=asList(await db.from('dm_parent_links').select('student_id').eq('parent_id',parent.id).eq('student_id',id).limit(1))[0];
   if(!link)throw Error('Bu çocuğa erişim yetkin yok.');
   const row=asList(await db.from('students').select('id,username,full_name,class_no,streak,teacher_id,email,status,frozen_at,email_verified_at').eq('id',id).limit(1))[0];
@@ -145,23 +148,47 @@ export function parentCenterAPI(d){
   }
   throw Error('Kod oluşturulamadı. Tekrar dene.');
  }
+ async function accessCode(studentId,renew){
+  const table=()=>db.from('dm_parent_access_codes');
+  const current=async()=>asList(await table().select('seed').eq('student_id',studentId).limit(1))[0];
+  const makeCode=async seed=>{
+   const hex=await digest('access-seed:'+seed);
+   return Array.from(hex.slice(0,24).match(/../g),byte=>accessAlphabet[parseInt(byte,16)&31]).join('');
+  };
+  const previous=await current();
+  if(previous&&!renew)return makeCode(previous.seed);
+  const seed=crypto.randomUUID(),code=await makeCode(seed);
+  const code_hash=await digest('access:'+code);
+  const write=previous
+   ?table().update({seed,code_hash}).eq('student_id',studentId).eq('seed',previous.seed)
+   :table().upsert({student_id:studentId,seed,code_hash},{onConflict:'student_id',ignoreDuplicates:true});
+  if(asList(await write.select('seed')).length)return code;
+  const saved=await current();
+  if(!saved)throw Error('Veli kodu hazırlanamadı. Tekrar dene.');
+  return makeCode(saved.seed);
+ }
  async function handle(req,op,b,rate,ip){
   if(!op.startsWith('parent'))return null;
   if(req.method!=='POST')return fail('POST gerekli.',405);
-  const limited=await rate('parent-ip:'+op,ip,['parentStudentCode','parentStudentPinMail'].includes(op)?2:['parentSignup','parentLogin','parentResetRequest','parentSwitch'].includes(op)?8:120,900);if(limited)return limited;
+  const limited=await rate('parent-ip:'+op,ip,['parentStudentCode','parentStudentPinMail'].includes(op)?2:['parentCodeLogin','parentLogin','parentResetRequest','parentSwitch'].includes(op)?8:120,900);if(limited)return limited;
   try{
-   if(op==='parentSignup'){
-    const email=String(b.email||'').trim().toLowerCase(),name=String(b.name||'').trim().slice(0,80);
-    if(!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(email)||email.length>120||name.length<2||b.consent!==true)return fail('İsim, e-posta ve kayıt onayını tamamla.');
-    const password=String(b.password||'');if(password.length<6||password.length>64)return fail('Şifre 6–64 karakter olmalı.');
-    const old=asList(await db.from('dm_parents').select('id').eq('email',email).limit(1))[0];
-    if(old)return fail('Bu adresle veli hesabı bulunuyor. Giriş yapabilir veya şifreni yenileyebilirsin.',409);
-    const pin=digits(),id=crypto.randomUUID();
-    const passwordHash=await hashPassword(password);
-    asList(await db.from('dm_parents').insert({id,email,name,password_hash:passwordHash,pin_hash:await digest('parent:'+id+':'+pin),...(b.progressMail===true?{settings:{progressMailConsent:{at:new Date().toISOString(),source:'parent_registration_checkbox',email}}}:{})}));
-    const mailed=await tokenMail({id,email,name},'verify',pin);
-    return json({ok:true,token:await session({id}),verified:false,mailed});
+   if(op==='parentStudentAccessCode'){
+    const a=await auth(req,b,new URLSearchParams());
+    if(a?.role!=='student'||a.teacher_portal_access_id||!eligibleForParentCode(a))return fail('Kişisel öğrenci hesabına giriş yap.',401);
+    const renew=b.renew===true;
+    if(renew){const budget=await rate('parent-student-access-code',a.student_id,6,900);if(budget)return budget;}
+    return json({ok:true,code:await accessCode(a.student_id,renew)});
    }
+   if(op==='parentCodeLogin'){
+    const code=typeof b.code==='string'&&b.code.length<=32?b.code.replace(/[\s-]/g,'').toUpperCase():'';
+    if(!/^[2-9A-HJ-NP-Z]{12}$/.test(code))return fail('Öğrenci profilindeki 12 karakterli veli kodunu gir.');
+    const token=crypto.randomUUID()+crypto.randomUUID();
+    const result=await db.rpc('dm_parent_redeem_access_code',{p_code_hash:await digest('access:'+code),p_token_hash:await hash(token)});
+    if(result.error)throw result.error;
+    if(!result.data)return fail('Veli kodu geçersiz. Öğrenci profilindeki güncel kodu kontrol et.',403);
+    return json({ok:true,token});
+   }
+   if(op==='parentSignup')return fail('Veli girişi için öğrenci profilindeki veli kodunu kullan.',410);
    if(op==='parentLogin'){
     const email=String(b.email||'').trim().toLowerCase();
     const parent=asList(await db.from('dm_parents').select('*').eq('email',email).limit(1))[0];
@@ -216,6 +243,7 @@ export function parentCenterAPI(d){
    }
    const parent=await identify(b.parentToken);
    if(!parent)return fail('Veli oturumun sona ermiş. Yeniden giriş yap.',401);
+   if(parent.code_student_id&&!scopedParentOps.has(op))return fail('Bu işlem için ilgili hesabın kendi oturumu gerekli.',403);
    const budget=await rate('parent-account:'+op,parent.id,op==='parentLink'?5:op==='parentResend'?2:op==='parentStart'?20:120,900);if(budget)return budget;
    if(op==='parentLogout'){asList(await db.from('dm_parent_sessions').delete().eq('token_hash',await hash(b.parentToken)));return json({ok:true});}
    if(op==='parentResend'){
@@ -225,12 +253,13 @@ export function parentCenterAPI(d){
    }
    if(op==='parentMe'){
     await autoLink(parent);
-    const links=asList(await db.from('dm_parent_links').select('student_id,switch_hash').eq('parent_id',parent.id));
+    const links=parent.code_student_id?[]:asList(await db.from('dm_parent_links').select('student_id,switch_hash').eq('parent_id',parent.id));
     if(parent.verified_at)for(const l of links)if(!l.switch_hash)await switchCode(parent.id,l.student_id);
-    const ids=links.map(l=>l.student_id);
+    const ids=parent.code_student_id?[parent.code_student_id]:links.map(l=>l.student_id);
     const rows=ids.length?asList(await db.from('students').select('id,username,full_name,class_no,streak,status').in('id',ids).is('frozen_at',null)):[];
+    if(parent.code_student_id&&rows[0]?.status!=='approved')return fail('Öğrenci hesabı şu anda aktif değil.',403);
     const children=await Promise.all(rows.map(async s=>({...s,plan:await tier(s.id)})));
-    return json({ok:true,parent:{name:parent.name,email:parent.email,verified:!!parent.verified_at,settings:parent.settings},children});
+    return json({ok:true,parent:{name:parent.code_student_id?(rows[0].full_name||rows[0].username)+' · Veli':parent.name,email:parent.email,codeStudentId:parent.code_student_id,verified:!!parent.verified_at,settings:parent.settings},children});
    }
    if(!parent.verified_at)return fail('Önce e-posta adresini doğrula.',403);
    if(op==='parentLink'){
@@ -243,7 +272,7 @@ export function parentCenterAPI(d){
    }
    if(op==='parentSettings'){
     for(const key of dashboards.keys())if(key.startsWith(parent.id+'|'))dashboards.delete(key);
-    const settings={...parent.settings,teacherNotices:b.teacherNotices!==false,practiceReminders:b.practiceReminders!==false};if(b.progressMail===true&&!settings.progressMailConsent)settings.progressMailConsent={at:new Date().toISOString(),source:'parent_settings_checkbox',email:parent.email};else if(b.progressMail===false)delete settings.progressMailConsent;
+    const settings={...parent.settings,teacherNotices:b.teacherNotices!==false,practiceReminders:b.practiceReminders!==false};if(!parent.code_student_id&&b.progressMail===true&&!settings.progressMailConsent)settings.progressMailConsent={at:new Date().toISOString(),source:'parent_settings_checkbox',email:parent.email};else if(b.progressMail===false)delete settings.progressMailConsent;
     asList(await db.from('dm_parents').update({settings}).eq('id',parent.id));return json({ok:true});
    }
    if(op==='parentPinResend')return fail('Ailem bölümünde çocuğunu seçerek geçiş kodunu belirleyebilirsin.');
@@ -331,5 +360,5 @@ export function parentCenterAPI(d){
    return fail('İşlem bulunamadı.',404);
   }catch(e){console.error('[parent-center]',op,e.message);return fail(e.message||'İşlem tamamlanamadı.',400);}
  }
- return {handle,codes};
+ return {handle};
 }

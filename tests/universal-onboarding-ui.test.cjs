@@ -30,11 +30,13 @@ test('welcome separates registration and sign-in by role',async()=>{
   const labels=()=>[...d.querySelectorAll('.fd-choice')].map(button=>button.textContent.trim());
   assert.deepEqual([...d.querySelectorAll('.fd-actions button')].map(button=>button.textContent.trim()),['Üye Ol','Hesabım Var']);
   f.click('login-roles');
-  assert.deepEqual(labels(),['Öğrenci Girişi','Veli Girişi','Öğretmen Girişi']);
-  f.click('parent-login');assert.equal(w.dmFirstDiscovery.screen(),'parent-login');let frame=d.querySelector('.fd-parent-frame');assert.match(frame.getAttribute('src'),/dijiEmbed=1/);w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:frame.contentWindow,data:'dm-parent-auth-back'}));assert.equal(w.dmFirstDiscovery.screen(),'login-roles');assert.equal(navigated.length,0);
+  assert.deepEqual(labels(),['Öğrenci Girişi','Veli Girişi','İngilizce Öğretmeni Girişi']);
+  f.click('parent-login');assert.equal(w.dmFirstDiscovery.screen(),'parent-login');const frame=d.querySelector('.fd-parent-frame');assert.equal(frame.getAttribute('src'),'veli-paneli.html?dijiEmbed=1');
+  w.dispatchEvent(new w.MessageEvent('message',{origin:'https://example.test',source:frame.contentWindow,data:'dm-parent-auth-back'}));assert.equal(w.dmFirstDiscovery.screen(),'parent-login');
+  w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:frame.contentWindow,data:'dm-parent-auth-back'}));assert.equal(w.dmFirstDiscovery.screen(),'login-roles');assert.equal(navigated.length,0);
   f.click('back');f.click('begin');
-  assert.deepEqual(labels(),['Öğrenciyim','Öğretmenim','Veliyim','Kendim için']);
-  d.querySelector('[data-role="parent"]').click();assert.equal(w.dmFirstDiscovery.screen(),'parent-register');frame=d.querySelector('.fd-parent-frame');assert.match(frame.getAttribute('src'),/kayit=1/);w.dispatchEvent(new w.MessageEvent('message',{origin:'https://example.test',source:frame.contentWindow,data:'dm-parent-auth-back'}));assert.equal(w.dmFirstDiscovery.screen(),'parent-register');w.dispatchEvent(new w.MessageEvent('message',{origin:w.location.origin,source:frame.contentWindow,data:'dm-parent-auth-back'}));assert.equal(w.dmFirstDiscovery.screen(),'register');assert.equal(navigated.length,0);
+  assert.deepEqual(labels(),['Öğrenciyim','İngilizce Öğretmeniyim','Kendim için']);
+  assert(!d.querySelector('[data-role="parent"]'));
   d.querySelector('[data-role="school"]').click();
   assert(d.querySelector('[data-field="ageBand"]'));
   assert(!d.querySelector('[data-field="parentAccount"]'));

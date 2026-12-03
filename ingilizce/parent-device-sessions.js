@@ -5,8 +5,12 @@
  function read(){try{return JSON.parse(storage.getItem(KEY)||'[]').filter(x=>x&&typeof x.token==='string'&&x.token.length>10&&typeof x.name==='string').slice(0,5);}catch{return [];}}
  function write(rows){storage.setItem(KEY,JSON.stringify(rows.slice(0,5)));}
  function remember(parent,token=storage.getItem(ACTIVE)){
-  if(!parent?.email||!token)return;
-  const email=parent.email.toLowerCase();write([{name:parent.name||'Veli hesabım',email,token,role:'veli'},...read().filter(x=>x.email!==email&&x.token!==token)]);
+  if(!token)return;
+  const email=parent?.email?.toLowerCase()||'';
+  const codeStudentId=parent?.codeStudentId||'';
+  if(!email&&!codeStudentId)return;
+  const others=read().filter(x=>x.token!==token&&(codeStudentId?x.codeStudentId!==codeStudentId:x.email!==email));
+  write([{name:parent.name||'Veli hesabım',email,codeStudentId,token,role:'veli'},...others]);
  }
  function list(){const rows=read(),token=storage.getItem(ACTIVE);if(token&&!rows.some(x=>x.token===token))rows.push({name:'Veli hesabım',email:'',token,role:'veli'});return rows;}
  function forget(token){write(read().filter(x=>x.token!==token));if(storage.getItem(ACTIVE)===token)storage.removeItem(ACTIVE);}

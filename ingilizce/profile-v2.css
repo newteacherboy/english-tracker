@@ -247,6 +247,47 @@
     gap: clamp(6px, 1.05dvh, 10px);
   }
 
+  #rtProfileBackdrop .dm-profile-parent-code {
+    padding: 12px;
+    border: 1px solid var(--centre-line);
+    border-radius: 14px;
+    background: var(--pa-soft);
+    color: var(--pa-ink);
+    font: 700 13px/1.4 Nunito, system-ui, sans-serif;
+  }
+
+  #rtProfileBackdrop .dm-profile-parent-code[hidden],
+  #rtProfileBackdrop .dm-profile-parent-code [hidden] { display: none !important; }
+
+  #rtProfileBackdrop .dm-profile-parent-code strong { font-size: 16px; }
+  #rtProfileBackdrop .dm-profile-parent-code p { margin: 4px 0 8px; }
+  #rtProfileBackdrop .dm-profile-parent-code a { color: inherit; text-decoration: underline; }
+
+  #rtProfileBackdrop .dm-parent-code-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #rtProfileBackdrop .dm-parent-code-actions output {
+    font: 800 17px/1.35 ui-monospace, monospace;
+    user-select: all;
+  }
+
+  #rtProfileBackdrop .dm-parent-code-actions output:empty { display: none; }
+
+  #rtProfileBackdrop .dm-parent-code-actions button {
+    min-height: 36px;
+    padding: 4px 10px;
+    border: 1px solid var(--centre-line);
+    border-radius: 9px;
+    background: var(--centre-paper);
+    color: var(--pa-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
   html body #rtProfileBackdrop .pa-cards :is(.pa-grid, .dm-profile-shop-row)>button {
     display: flex !important;
     align-items: center !important;
