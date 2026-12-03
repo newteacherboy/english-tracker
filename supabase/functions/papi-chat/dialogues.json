@@ -6,37 +6,112 @@
     "ikon": "👋",
     "satirlar": [
       {
-        "p": "Hello! What is your name?",
-        "tr": "Adını söyle.",
-        "ornek": "My name is Ali.",
+        "p": "Hello! Let’s role-play. What is your character’s name?",
+        "tr": "Bir karakter seç ve hayalî bir adla tanış.",
+        "ornek": "My name is Alex.",
         "k": [
           "my name is",
-          "i am",
-          "i'm",
-          "name"
+          "i am alex",
+          "i'm alex",
+          "call me",
+          "you can call me",
+          "my character is",
+          "my character’s name is",
+          "my character name is",
+          "the name is",
+          "You can call me Sam",
+          "the character is called",
+          "i'll go by"
+        ],
+        "alternatives": [
+          {
+            "text": "You can call me Sam.",
+            "reply": "Nice to meet your character!",
+            "match": [
+              "you can call me",
+              "my name is",
+              "i am alex",
+              "i'm alex"
+            ]
+          }
         ]
       },
       {
-        "p": "Nice to meet you! How old are you?",
-        "tr": "Yaşını söyle.",
-        "ornek": "I am ten years old.",
+        "p": "How old is your character?",
+        "tr": "Karakterinin hayalî yaşını söyle.",
+        "ornek": "My character is ten years old.",
         "k": [
-          "i am",
-          "i'm",
           "years old",
-          "year"
+          "year old",
+          "I’m twelve",
+          "i'm 12",
+          "i am twelve",
+          "i am 12",
+          "my character is twelve",
+          "my character is 12",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "16",
+          "17",
+          "18",
+          "seven",
+          "eight",
+          "nine",
+          "ten",
+          "eleven",
+          "twelve",
+          "thirteen",
+          "fourteen",
+          "fifteen",
+          "sixteen",
+          "seventeen",
+          "eighteen"
+        ],
+        "alternatives": [
+          {
+            "text": "I’m twelve.",
+            "reply": "Thanks for introducing your character.",
+            "match": [
+              "i'm twelve",
+              "i'm 12",
+              "i am twelve",
+              "i am 12",
+              "my character is twelve",
+              "my character is 12"
+            ]
+          }
         ]
       },
       {
-        "p": "Where are you from?",
-        "tr": "Nereli olduğunu söyle.",
-        "ornek": "I am from Turkey.",
+        "p": "Where is your character from?",
+        "tr": "Karakterinin geldiği hayalî ülkeyi veya şehri söyle.",
+        "ornek": "My character is from Turkey.",
         "k": [
           "from",
           "turkey",
           "istanbul",
           "ankara",
-          "izmir"
+          "izmir",
+          "paris",
+          "london",
+          "She comes from Canada"
+        ],
+        "alternatives": [
+          {
+            "text": "She comes from Canada.",
+            "reply": "That sounds like a good setting for our story.",
+            "match": [
+              "comes from",
+              "come from"
+            ]
+          }
         ]
       },
       {
@@ -73,7 +148,32 @@
           "orange",
           "brown",
           "grey",
-          "gray"
+          "gray",
+          "It’s navy blue",
+          "My bag is turquoise",
+          "navy",
+          "turquoise",
+          "beige",
+          "silver",
+          "golden",
+          "multicoloured",
+          "multicolored"
+        ],
+        "alternatives": [
+          {
+            "text": "It’s navy blue.",
+            "reply": "Navy blue is a nice shade!",
+            "match": [
+              "navy"
+            ]
+          },
+          {
+            "text": "My bag is turquoise.",
+            "reply": "Turquoise is a bright colour!",
+            "match": [
+              "turquoise"
+            ]
+          }
         ]
       },
       {
@@ -85,7 +185,20 @@
           "no",
           "i have",
           "i don't",
-          "i do"
+          "i do",
+          "No, I left it at home"
+        ],
+        "alternatives": [
+          {
+            "text": "No, I left it at home.",
+            "reply": "Thanks for letting me know.",
+            "match": [
+              "left it at home",
+              "don't",
+              "do not",
+              "nope"
+            ]
+          }
         ]
       },
       {
@@ -105,7 +218,35 @@
           "ten",
           "there are",
           "there is",
-          "no books"
+          "no books",
+          "I count twelve",
+          "zero",
+          "none",
+          "eleven",
+          "twelve",
+          "0",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10",
+          "11",
+          "12"
+        ],
+        "alternatives": [
+          {
+            "text": "I count twelve.",
+            "reply": "That’s quite a few books!",
+            "match": [
+              "twelve",
+              "12"
+            ]
+          }
         ]
       },
       {
@@ -141,7 +282,29 @@
           "dog",
           "bird",
           "fish",
-          "rabbit"
+          "rabbit",
+          "I don’t have any pets",
+          "yep",
+          "nope",
+          "i own",
+          "we have",
+          "we keep",
+          "hamster",
+          "turtle",
+          "guinea pig"
+        ],
+        "alternatives": [
+          {
+            "text": "I don’t have any pets.",
+            "reply": "That’s okay. You can like animals even if you don’t have a pet.",
+            "match": [
+              "don't have",
+              "do not have",
+              "no pets",
+              "nope",
+              "no"
+            ]
+          }
         ]
       },
       {
@@ -163,19 +326,55 @@
           "rabbit",
           "elephant",
           "monkey",
-          "panda"
+          "panda",
+          "I’m a big fan of dolphins",
+          "dolphin",
+          "dolphins",
+          "fox",
+          "wolves",
+          "wolf",
+          "penguins",
+          "penguin",
+          "turtles",
+          "turtle",
+          "i prefer",
+          "big fan of"
+        ],
+        "alternatives": [
+          {
+            "text": "I’m a big fan of dolphins.",
+            "reply": "Dolphins are great swimmers!",
+            "match": [
+              "dolphin",
+              "dolphins"
+            ]
+          }
         ]
       },
       {
-        "p": "Can a fish fly?",
-        "tr": "Balık uçabilir mi?",
-        "ornek": "No, it can't fly. It can swim.",
+        "p": "Can a fish fly like a bird?",
+        "tr": "Balığın kuş gibi uçup uçamayacağını söyle.",
+        "ornek": "No, it can't fly.",
         "k": [
           "no",
-          "can't",
-          "cannot",
-          "can not",
-          "swim"
+          "can't fly",
+          "cannot fly",
+          "can not fly",
+          "fish don't fly",
+          "fish do not fly",
+          "Fish swim, and birds fly"
+        ],
+        "alternatives": [
+          {
+            "text": "Fish swim, and birds fly.",
+            "reply": "Swimming is what fish do best.",
+            "match": [
+              "fish don't fly",
+              "fish do not fly",
+              "cannot fly",
+              "can't fly"
+            ]
+          }
         ]
       },
       {
@@ -185,7 +384,15 @@
         "k": [
           "can",
           "fly",
-          "sing"
+          "sing",
+          "flies",
+          "sings",
+          "builds a nest",
+          "build nests",
+          "lays eggs",
+          "lay eggs",
+          "chirps",
+          "chirp"
         ]
       }
     ],
@@ -198,8 +405,8 @@
     "ikon": "👨‍👩‍👧",
     "satirlar": [
       {
-        "p": "How many people are there in your family?",
-        "tr": "Ailende kaç kişi olduğunu söyle.",
+        "p": "Let’s imagine a family. How many people are in it?",
+        "tr": "Hayalî ailede kaç kişi olduğunu söyle.",
         "ornek": "There are four people in my family.",
         "k": [
           "there are",
@@ -209,23 +416,48 @@
           "five",
           "six",
           "two",
-          "seven"
+          "seven",
+          "There are three of us",
+          "one",
+          "eight",
+          "nine",
+          "ten",
+          "only child",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
+        ],
+        "alternatives": [
+          {
+            "text": "There are three of us.",
+            "reply": "I can picture that family.",
+            "match": [
+              "of us"
+            ]
+          }
         ]
       },
       {
-        "p": "What is your mother's name?",
-        "tr": "Annenin adını söyle.",
-        "ornek": "Her name is Ayşe.",
+        "p": "What is the mother’s name in your story?",
+        "tr": "Hikâyedeki annenin hayalî adını söyle.",
+        "ornek": "Her name is Maya.",
         "k": [
-          "her name",
-          "name is",
-          "my mother",
-          "she is"
+          "her name is",
+          "the mother is called",
+          "she is called",
+          "she's called"
         ]
       },
       {
-        "p": "Do you have a brother or a sister?",
-        "tr": "Kardeşin var mı?",
+        "p": "Does your character have any brothers or sisters?",
+        "tr": "Karakterinin kardeşi olup olmadığını söyle.",
         "ornek": "Yes, I have a sister.",
         "k": [
           "yes",
@@ -237,14 +469,13 @@
         ]
       },
       {
-        "p": "Who is your best friend?",
-        "tr": "En iyi arkadaşını söyle.",
+        "p": "Who is your character’s best friend?",
+        "tr": "Karakterinin en iyi arkadaşına hayalî bir ad ver.",
         "ornek": "My best friend is Can.",
         "k": [
-          "my best friend",
-          "best friend",
-          "is",
-          "name"
+          "my best friend is",
+          "best friend's name is",
+          "best friend is called"
         ]
       }
     ],
@@ -266,7 +497,26 @@
           "banana",
           "bread",
           "toast",
-          "salad"
+          "salad",
+          "Could I have some soup",
+          "soup",
+          "pizza",
+          "rice",
+          "pasta",
+          "yogurt",
+          "yoghurt",
+          "wrap",
+          "burger",
+          "fruit"
+        ],
+        "alternatives": [
+          {
+            "text": "Could I have some soup?",
+            "reply": "Soup sounds good.",
+            "match": [
+              "soup"
+            ]
+          }
         ]
       },
       {
@@ -278,7 +528,21 @@
           "milk",
           "juice",
           "tea",
-          "lemonade"
+          "lemonade",
+          "I’d like orange juice",
+          "smoothie",
+          "hot chocolate",
+          "coffee",
+          "sparkling water"
+        ],
+        "alternatives": [
+          {
+            "text": "I’d like orange juice.",
+            "reply": "Orange juice it is.",
+            "match": [
+              "orange juice"
+            ]
+          }
         ]
       },
       {
@@ -290,18 +554,34 @@
           "two",
           "three",
           "four",
-          "five"
+          "five",
+          "none",
+          "no apples",
+          "six",
+          "seven",
+          "eight",
+          "nine",
+          "ten",
+          "1",
+          "2",
+          "3",
+          "4",
+          "5",
+          "6",
+          "7",
+          "8",
+          "9",
+          "10"
         ]
       },
       {
         "p": "Here you are. Enjoy your lunch!",
-        "tr": "Teşekkür ederek vedalaş.",
-        "ornek": "Thank you! Goodbye.",
+        "tr": "Yemeği alırken teşekkür et.",
+        "ornek": "Thank you!",
         "k": [
           "thank you",
           "thanks",
-          "goodbye",
-          "bye"
+          "thank"
         ]
       }
     ]
@@ -315,7 +595,7 @@
       {
         "p": "Hi! Do you like playing in the park?",
         "tr": "Sevip sevmediğini söyle.",
-        "ornek": "Yes, I like the park.",
+        "ornek": "Yes, I like playing in the park.",
         "k": [
           "yes",
           "no",
@@ -332,7 +612,25 @@
           "basketball",
           "tag",
           "hide and seek",
-          "tennis"
+          "tennis",
+          "How about volleyball",
+          "volleyball",
+          "badminton",
+          "baseball",
+          "chess",
+          "cricket",
+          "soccer",
+          "catch",
+          "hopscotch"
+        ],
+        "alternatives": [
+          {
+            "text": "How about volleyball?",
+            "reply": "Volleyball sounds fun!",
+            "match": [
+              "volleyball"
+            ]
+          }
         ]
       },
       {
@@ -344,7 +642,11 @@
           "i cannot",
           "i can't",
           "yes",
-          "no"
+          "no",
+          "not yet",
+          "still learning",
+          "i know how",
+          "i ride"
         ]
       },
       {
@@ -369,15 +671,31 @@
     "ikon": "🏠",
     "satirlar": [
       {
-        "p": "Welcome! Which room is this?",
-        "tr": "Bir oda adı söyle.",
+        "p": "Welcome! Let’s imagine a house. Which room are we in?",
+        "tr": "Hayalî evde hangi odada olduğunuzu söyle.",
         "ornek": "This is the kitchen.",
         "k": [
           "kitchen",
           "bedroom",
           "living room",
           "bathroom",
-          "dining room"
+          "dining room",
+          "We’re in the garage",
+          "garage",
+          "study",
+          "hallway",
+          "attic",
+          "basement",
+          "laundry room"
+        ],
+        "alternatives": [
+          {
+            "text": "We’re in the garage.",
+            "reply": "I can picture the garage.",
+            "match": [
+              "garage"
+            ]
+          }
         ]
       },
       {
@@ -390,7 +708,15 @@
           "chair",
           "lamp",
           "wardrobe",
-          "bookcase"
+          "bookcase",
+          "mirror",
+          "rug",
+          "shelf",
+          "closet",
+          "drawers",
+          "computer",
+          "table",
+          "pillow"
         ]
       },
       {
@@ -434,7 +760,26 @@
           "snowy",
           "windy",
           "hot",
-          "cold"
+          "cold",
+          "It’s foggy this morning",
+          "foggy",
+          "misty",
+          "overcast",
+          "clear",
+          "stormy",
+          "drizzling",
+          "raining",
+          "snowing"
+        ],
+        "alternatives": [
+          {
+            "text": "It’s foggy this morning.",
+            "reply": "Fog can make it hard to see.",
+            "match": [
+              "foggy",
+              "misty"
+            ]
+          }
         ]
       },
       {
@@ -489,8 +834,7 @@
         "ornek": "A pencil, please.",
         "k": [
           "pencil",
-          "can i have",
-          "may i have"
+          "something to write with"
         ]
       },
       {
@@ -500,22 +844,42 @@
         "k": [
           "again",
           "repeat",
-          "say that"
+          "say that",
+          "Could you speak more slowly",
+          "pardon",
+          "say it once more",
+          "once more",
+          "speak slowly",
+          "speak slower",
+          "could you repeat"
+        ],
+        "alternatives": [
+          {
+            "text": "Could you speak more slowly?",
+            "reply": "Of course, I can slow down.",
+            "match": [
+              "slowly",
+              "slower"
+            ]
+          }
         ]
       },
       {
-        "p": "You do not understand a word. Ask me for help.",
-        "tr": "Yardım iste.",
-        "ornek": "Can you help me, please?",
+        "p": "You do not understand the word “cup”. What can you ask?",
+        "tr": "“Cup” kelimesinin anlamını sor.",
+        "ornek": "What does “cup” mean?",
         "k": [
           "help",
           "what does",
-          "what is"
+          "what is",
+          "meaning of",
+          "explain cup",
+          "explain the word"
         ]
       },
       {
-        "p": "Of course! Here is your book.",
-        "tr": "Teşekkür et.",
+        "p": "A cup is something you can drink from.",
+        "tr": "Açıklama için teşekkür et.",
         "ornek": "Thank you very much!",
         "k": [
           "thank you",
@@ -543,7 +907,25 @@
           "tea",
           "juice",
           "milk",
-          "lemonade"
+          "lemonade",
+          "Could I get a hot chocolate",
+          "could i get",
+          "could i have",
+          "hot chocolate",
+          "cocoa",
+          "soda",
+          "coffee",
+          "smoothie"
+        ],
+        "alternatives": [
+          {
+            "text": "Could I get a hot chocolate?",
+            "reply": "Hot chocolate coming up!",
+            "match": [
+              "hot chocolate",
+              "cocoa"
+            ]
+          }
         ]
       },
       {
@@ -557,7 +939,28 @@
           "cake",
           "cookie",
           "please",
-          "thank"
+          "thank",
+          "Nothing for me, thanks",
+          "not today",
+          "nothing for me",
+          "just the drink",
+          "muffin",
+          "toast",
+          "salad",
+          "soup"
+        ],
+        "alternatives": [
+          {
+            "text": "Nothing for me, thanks.",
+            "reply": "Of course, just the drink.",
+            "match": [
+              "nothing for me",
+              "just the drink",
+              "no thanks",
+              "no thank you",
+              "not today"
+            ]
+          }
         ]
       },
       {
@@ -605,7 +1008,24 @@
           "music",
           "history",
           "turkish",
-          "pe"
+          "pe",
+          "I enjoy geography the most",
+          "geography",
+          "drama",
+          "biology",
+          "chemistry",
+          "physics",
+          "coding",
+          "computing"
+        ],
+        "alternatives": [
+          {
+            "text": "I enjoy geography the most.",
+            "reply": "Geography is a great way to explore the world.",
+            "match": [
+              "geography"
+            ]
+          }
         ]
       },
       {
@@ -619,7 +1039,13 @@
           "fun",
           "interesting",
           "easy",
-          "love"
+          "love",
+          "makes me curious",
+          "i enjoy",
+          "we get to",
+          "i learn",
+          "helps me",
+          "i can"
         ]
       },
       {
@@ -632,7 +1058,16 @@
           "starts",
           "half past",
           "eight",
-          "nine"
+          "nine",
+          "begins",
+          "quarter to",
+          "quarter past",
+          "seven",
+          "ten",
+          "7",
+          "8",
+          "9",
+          "10"
         ]
       },
       {
@@ -667,7 +1102,26 @@
           "please",
           "t-shirt",
           "shoes",
-          "jacket"
+          "jacket",
+          "I’m after a pair of jeans",
+          "could i see",
+          "do you sell",
+          "i'm after",
+          "jeans",
+          "trousers",
+          "dress",
+          "hoodie",
+          "sweater"
+        ],
+        "alternatives": [
+          {
+            "text": "I’m after a pair of jeans.",
+            "reply": "Sure, let’s talk about the size.",
+            "match": [
+              "a pair of jeans",
+              "jeans"
+            ]
+          }
         ]
       },
       {
@@ -681,7 +1135,12 @@
           "size",
           "s",
           "m",
-          "l"
+          "l",
+          "extra small",
+          "extra large",
+          "xs",
+          "xl",
+          "xxl"
         ]
       },
       {
@@ -690,7 +1149,11 @@
         "ornek": "By card, please.",
         "k": [
           "cash",
-          "card"
+          "card",
+          "contactless",
+          "debit",
+          "credit",
+          "with my phone"
         ]
       },
       {
@@ -753,7 +1216,28 @@
           "walk",
           "by bike",
           "by metro",
-          "school bus"
+          "school bus",
+          "I take the subway",
+          "take the bus",
+          "take the train",
+          "subway",
+          "underground",
+          "cycle",
+          "get a lift",
+          "on my bike",
+          "by tram",
+          "by train"
+        ],
+        "alternatives": [
+          {
+            "text": "I take the subway.",
+            "reply": "Taking the subway sounds handy.",
+            "match": [
+              "subway",
+              "underground",
+              "metro"
+            ]
+          }
         ]
       },
       {
@@ -768,7 +1252,14 @@
           "i read",
           "i usually",
           "i go",
-          "i help"
+          "i help",
+          "i practise",
+          "i practice",
+          "i study",
+          "i hang out",
+          "i relax",
+          "i train",
+          "i have a snack"
         ]
       }
     ],
@@ -788,33 +1279,68 @@
           "looking for",
           "i need",
           "i would like",
-          "i'd like"
+          "i'd like",
+          "Could you tell me where the pasta is"
         ],
-        "min": 4
+        "min": 4,
+        "alternatives": [
+          {
+            "text": "Could you tell me where the pasta is?",
+            "reply": "Sure, I can help you find it.",
+            "match": [
+              "could you tell me where",
+              "where can i find"
+            ]
+          }
+        ]
       },
       {
-        "p": "The rice is in aisle three. Do you need anything else?",
+        "p": "Do you need anything else today?",
         "tr": "Bir ürün daha iste ya da istemediğini söyle.",
         "ornek": "I also need a bottle of milk.",
         "k": [
           "also",
           "bottle",
           "some",
-          "anything else",
-          "no thank you"
+          "no thank you",
+          "No, that’s everything"
         ],
-        "min": 3
+        "min": 3,
+        "alternatives": [
+          {
+            "text": "No, that’s everything.",
+            "reply": "All right, you’re ready to check out.",
+            "match": [
+              "that's everything",
+              "that's all",
+              "i'm all set",
+              "no thank you",
+              "no thanks"
+            ]
+          }
+        ]
       },
       {
-        "p": "Would you like a small or a large bag?",
-        "tr": "Çanta boyutunu seç.",
+        "p": "Would you like a small bag, a large bag, or no bag?",
+        "tr": "Çanta boyutunu seç veya istemediğini söyle.",
         "ornek": "A small bag, please.",
         "k": [
           "small",
           "large",
-          "no bag"
+          "no bag",
+          "No bag, thanks"
         ],
-        "min": 3
+        "min": 2,
+        "alternatives": [
+          {
+            "text": "No bag, thanks.",
+            "reply": "Of course, no bag.",
+            "match": [
+              "no bag",
+              "my own bag"
+            ]
+          }
+        ]
       },
       {
         "p": "How would you like to pay?",
@@ -822,9 +1348,23 @@
         "ornek": "I would like to pay by card.",
         "k": [
           "card",
-          "cash"
+          "cash",
+          "Can I pay contactless",
+          "contactless",
+          "debit",
+          "credit",
+          "with my phone"
         ],
-        "min": 3
+        "min": 3,
+        "alternatives": [
+          {
+            "text": "Can I pay contactless?",
+            "reply": "Yes, contactless is fine.",
+            "match": [
+              "contactless"
+            ]
+          }
+        ]
       },
       {
         "p": "Here is your receipt. Have a good day!",
@@ -864,9 +1404,32 @@
         "ornek": "A return ticket, please.",
         "k": [
           "single",
-          "return"
+          "return",
+          "One way is enough",
+          "A round trip, please",
+          "one way",
+          "round trip",
+          "there and back"
         ],
-        "min": 3
+        "min": 3,
+        "alternatives": [
+          {
+            "text": "One way is enough.",
+            "reply": "One way it is.",
+            "match": [
+              "one way",
+              "single"
+            ]
+          },
+          {
+            "text": "A round trip, please.",
+            "reply": "A ticket there and back, then.",
+            "match": [
+              "round trip",
+              "return"
+            ]
+          }
+        ]
       },
       {
         "p": "The next bus leaves at half past ten. Is that okay?",
@@ -877,9 +1440,22 @@
           "fine",
           "later",
           "earlier",
-          "another bus"
+          "another bus",
+          "Could I take a later bus"
         ],
-        "min": 3
+        "min": 2,
+        "alternatives": [
+          {
+            "text": "Could I take a later bus?",
+            "reply": "Let’s check the other departures.",
+            "match": [
+              "later",
+              "earlier",
+              "another bus",
+              "next one"
+            ]
+          }
+        ]
       },
       {
         "p": "Do you have a question about the journey?",
@@ -894,15 +1470,15 @@
         "min": 4
       },
       {
-        "p": "Your bus leaves from platform two.",
-        "tr": "Bilgiyi anladığını söyle ve teşekkür et.",
-        "ornek": "Platform two. Thank you!",
+        "p": "The departure board shows the platform and journey details.",
+        "tr": "Bilgiyi nerede bulacağını söyle veya teşekkür et.",
+        "ornek": "I’ll check the board. Thank you.",
         "k": [
+          "check the board",
           "thank you",
-          "thanks",
-          "platform two"
+          "thanks"
         ],
-        "min": 3
+        "min": 2
       }
     ]
   },
@@ -922,9 +1498,28 @@
           "science",
           "history",
           "comic",
-          "mystery"
+          "mystery",
+          "Could I get a graphic novel",
+          "graphic novel",
+          "graphic novels",
+          "fantasy",
+          "biography",
+          "poetry",
+          "fiction",
+          "nonfiction",
+          "non fiction"
         ],
-        "min": 4
+        "min": 4,
+        "alternatives": [
+          {
+            "text": "Could I get a graphic novel?",
+            "reply": "A graphic novel sounds like a good choice!",
+            "match": [
+              "graphic novel",
+              "graphic novels"
+            ]
+          }
+        ]
       },
       {
         "p": "Do you prefer a short book or a long one?",
@@ -938,15 +1533,29 @@
         "min": 4
       },
       {
-        "p": "You can borrow this book for two weeks.",
-        "tr": "Ne zaman geri vereceğini sor.",
+        "p": "The loan period is written on the slip. What would you like to ask?",
+        "tr": "Kitabı ne zaman geri vereceğini sor.",
         "ornek": "When should I return it?",
         "k": [
           "when",
           "return",
-          "bring it back"
+          "bring it back",
+          "What is the due date",
+          "due date",
+          "when is it due",
+          "hand it back"
         ],
-        "min": 4
+        "min": 4,
+        "alternatives": [
+          {
+            "text": "What is the due date?",
+            "reply": "Let’s check the date on the slip.",
+            "match": [
+              "due date",
+              "when is it due"
+            ]
+          }
+        ]
       },
       {
         "p": "Would you like to read here or take it home?",
@@ -988,23 +1597,61 @@
           "like to",
           "sorry",
           "cannot",
-          "can't"
+          "can't",
+          "Thanks, but I already have plans",
+          "Count me in",
+          "i'd be happy to",
+          "i would be happy to",
+          "i can't make it",
+          "i cannot make it"
         ],
-        "min": 4
+        "min": 3,
+        "alternatives": [
+          {
+            "text": "Thanks, but I already have plans.",
+            "reply": "That’s okay. Thanks for telling me.",
+            "match": [
+              "have plans",
+              "i am busy",
+              "i'm busy",
+              "can't make it",
+              "cannot make it"
+            ]
+          },
+          {
+            "text": "Count me in!",
+            "reply": "Great, I’m glad you can come!",
+            "match": [
+              "count me in",
+              "i can make it"
+            ]
+          }
+        ]
       },
       {
-        "p": "What would you like to know about the party?",
-        "tr": "Gününü ya da saatini sor.",
+        "p": "We’re still planning the party. Is there anything you’d like to know?",
+        "tr": "Partinin gününü veya saatini sor, ya da soru sormayacağını söyle.",
         "ornek": "What time does the party start?",
         "k": [
           "what time",
           "when",
-          "which day"
+          "which day",
+          "No questions for now, thanks"
         ],
-        "min": 4
+        "min": 2,
+        "alternatives": [
+          {
+            "text": "No questions for now, thanks.",
+            "reply": "No problem.",
+            "match": [
+              "no questions",
+              "nothing for now"
+            ]
+          }
+        ]
       },
       {
-        "p": "It starts at three on Saturday. Is that a good time?",
+        "p": "It starts at three on Saturday. Would that time usually work for you?",
         "tr": "Uygun olup olmadığını söyle.",
         "ornek": "Yes, Saturday afternoon is fine.",
         "k": [
@@ -1012,12 +1659,21 @@
           "good",
           "can come",
           "cannot",
-          "can't"
+          "can't",
+          "works for me",
+          "does not work",
+          "doesn’t work",
+          "i am free",
+          "i’m free",
+          "i am busy",
+          "i’m busy",
+          "yes it does",
+          "i cannot make it"
         ],
         "min": 4
       },
       {
-        "p": "What game should we play?",
+        "p": "We’re choosing a game for the party. Do you have a suggestion?",
         "tr": "Bir oyun öner.",
         "ornek": "We can play a board game.",
         "k": [
@@ -1026,18 +1682,18 @@
           "how about",
           "we could"
         ],
-        "min": 4
+        "min": 3
       },
       {
-        "p": "Great! See you on Saturday!",
-        "tr": "Vedalaş.",
-        "ornek": "See you on Saturday!",
+        "p": "Thanks for talking through the party plans. Bye for now!",
+        "tr": "Kibarca vedalaş.",
+        "ornek": "Thanks for inviting me. Bye!",
         "k": [
           "see you",
           "goodbye",
           "bye"
         ],
-        "min": 3
+        "min": 1
       }
     ]
   },
@@ -1054,9 +1710,24 @@
         "k": [
           "lost",
           "cannot find",
-          "can't find"
+          "can't find",
+          "My keys are missing",
+          "are missing",
+          "is missing",
+          "misplaced"
         ],
-        "min": 4
+        "min": 4,
+        "alternatives": [
+          {
+            "text": "My keys are missing.",
+            "reply": "Let’s see if we can find them.",
+            "match": [
+              "are missing",
+              "is missing",
+              "misplaced"
+            ]
+          }
+        ]
       },
       {
         "p": "What does it look like?",
@@ -1098,16 +1769,28 @@
         "min": 4
       },
       {
-        "p": "I think this is your bag. Please check.",
-        "tr": "Kontrol edip karşılık ver.",
-        "ornek": "Yes, that is my bag. Thank you!",
+        "p": "I found something that might be yours. Could you check it?",
+        "tr": "Eşyanın sana ait olup olmadığını söyle.",
+        "ornek": "Yes, that is mine. Thank you.",
         "k": [
           "my bag",
           "mine",
           "thank you",
-          "not mine"
+          "not mine",
+          "I don’t think it belongs to me"
         ],
-        "min": 4
+        "min": 3,
+        "alternatives": [
+          {
+            "text": "I don’t think it belongs to me.",
+            "reply": "Okay, we can keep looking.",
+            "match": [
+              "belongs to me",
+              "don't think",
+              "not mine"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -1131,7 +1814,21 @@
           "straight",
           "opposite",
           "between",
-          "behind"
+          "behind",
+          "It’s across from the bank",
+          "across from",
+          "on the corner",
+          "round the corner",
+          "go past"
+        ],
+        "alternatives": [
+          {
+            "text": "It’s across from the bank.",
+            "reply": "Thanks, I’ll look for the bank.",
+            "match": [
+              "across from"
+            ]
+          }
         ]
       },
       {
@@ -1194,9 +1891,30 @@
           "i met",
           "i read",
           "i helped",
-          "i cooked"
+          "i cooked",
+          "I baked a chocolate cake",
+          "i baked",
+          "i made",
+          "i spent",
+          "i studied",
+          "i worked",
+          "i ran",
+          "i walked",
+          "i travelled",
+          "i traveled",
+          "i slept"
         ],
-        "min": 3
+        "min": 3,
+        "alternatives": [
+          {
+            "text": "I baked a chocolate cake.",
+            "reply": "Baking sounds like a nice way to spend the weekend.",
+            "match": [
+              "i baked",
+              "made a cake"
+            ]
+          }
+        ]
       },
       {
         "p": "Who were you with?",
@@ -1248,8 +1966,8 @@
     "ikon": "🩺",
     "satirlar": [
       {
-        "p": "Hello, what's the matter?",
-        "tr": "Neyin var, anlat.",
+        "p": "Let’s role-play a clinic visit. What is the matter with your character?",
+        "tr": "Hayalî bir belirtiyi İngilizce anlat.",
         "ornek": "I have a headache and a fever.",
         "k": [
           "i have",
@@ -1275,24 +1993,38 @@
           "yesterday",
           "week",
           "two",
-          "three"
+          "three",
+          "It started this morning",
+          "started",
+          "this morning",
+          "last night",
+          "last week"
+        ],
+        "alternatives": [
+          {
+            "text": "It started this morning.",
+            "reply": "That helps with the role-play.",
+            "match": [
+              "this morning",
+              "started"
+            ]
+          }
         ]
       },
       {
-        "p": "Are you taking any medicine?",
-        "tr": "İlaç kullanıp kullanmadığını söyle.",
-        "ornek": "No, I'm not taking any medicine.",
+        "p": "Would you like me to write that down?",
+        "tr": "Not almasını iste veya kibarca reddet.",
+        "ornek": "Yes, please write it down.",
         "k": [
           "yes",
           "no",
-          "i am",
-          "i'm not",
-          "i take",
-          "i don't"
+          "write it down",
+          "please do",
+          "that would help"
         ]
       },
       {
-        "p": "You should rest and drink lots of water. Get well soon!",
+        "p": "Thank you for explaining. I hope your character feels better soon.",
         "tr": "Teşekkür et.",
         "ornek": "Thank you, doctor. I will.",
         "k": [
@@ -1349,7 +2081,25 @@
           "by bus",
           "by ship",
           "will",
-          "fly"
+          "fly",
+          "I’m taking the ferry",
+          "ferry",
+          "by boat",
+          "by bike",
+          "on foot",
+          "driving",
+          "flying",
+          "taking the train"
+        ],
+        "alternatives": [
+          {
+            "text": "I’m taking the ferry.",
+            "reply": "Travelling by ferry can be a fun part of a trip.",
+            "match": [
+              "ferry",
+              "by boat"
+            ]
+          }
         ]
       },
       {
@@ -1378,19 +2128,38 @@
     "ikon": "🏨",
     "satirlar": [
       {
-        "p": "Good evening. How can I help you?",
+        "p": "Good evening. Is there a problem with your room?",
         "tr": "Hayalî otel odasındaki sorunu açıkla.",
         "ornek": "The air conditioning in my room is not working.",
         "k": [
           "not working",
           "broken",
           "problem",
-          "too noisy"
+          "too noisy",
+          "The shower doesn’t have any hot water",
+          "hot water",
+          "shower",
+          "too cold",
+          "too hot",
+          "won’t turn on",
+          "doesn’t turn on",
+          "does not turn on",
+          "leaking"
         ],
-        "min": 6
+        "min": 6,
+        "alternatives": [
+          {
+            "text": "The shower doesn’t have any hot water.",
+            "reply": "I can see why that’s a problem.",
+            "match": [
+              "hot water",
+              "shower"
+            ]
+          }
+        ]
       },
       {
-        "p": "I am sorry about that. When did the problem start?",
+        "p": "When did the problem start?",
         "tr": "Sorunun ne zaman başladığını anlat.",
         "ornek": "It started when we arrived this afternoon.",
         "k": [
@@ -1409,13 +2178,25 @@
           "prefer",
           "would like",
           "rather",
-          "because"
+          "because",
+          "Could you fix it while I’m out"
         ],
-        "min": 6
+        "min": 6,
+        "alternatives": [
+          {
+            "text": "Could you fix it while I’m out?",
+            "reply": "I can check whether a repair is possible.",
+            "match": [
+              "could you fix",
+              "repair it",
+              "fix it"
+            ]
+          }
+        ]
       },
       {
-        "p": "A quiet room on the second floor is available.",
-        "tr": "Oda hakkında bir soru sor.",
+        "p": "We can look into both options. What would you like to know?",
+        "tr": "Önerilen çözüm hakkında bir soru sor.",
         "ornek": "Does it have a working air conditioner?",
         "k": [
           "does it",
@@ -1426,8 +2207,8 @@
         "min": 5
       },
       {
-        "p": "Yes, it does. We can help with your bags.",
-        "tr": "Çözümü kabul edip teşekkür et.",
+        "p": "I can check that and get back to you shortly.",
+        "tr": "Bilgiyi anladığını belirt veya teşekkür et.",
         "ornek": "That would be helpful. Thank you for your help.",
         "k": [
           "thank you",
@@ -1478,12 +2259,27 @@
           "could we",
           "how about",
           "tomorrow",
-          "instead"
+          "instead",
+          "Would Friday at six work for you",
+          "work for you",
+          "shall we meet",
+          "are you free",
+          "would you be free"
         ],
-        "min": 6
+        "min": 6,
+        "alternatives": [
+          {
+            "text": "Would Friday at six work for you?",
+            "reply": "Thanks for suggesting another time.",
+            "match": [
+              "would friday",
+              "work for you"
+            ]
+          }
+        ]
       },
       {
-        "p": "Tomorrow at four works for me. Where shall we meet?",
+        "p": "Let’s see if that time works. Where shall we meet?",
         "tr": "Buluşma yeri öner.",
         "ornek": "Let us meet at the entrance to the library.",
         "k": [
@@ -1496,16 +2292,16 @@
         "min": 6
       },
       {
-        "p": "Okay. Please tell me if anything changes.",
-        "tr": "Planı teyit edip karşılık ver.",
-        "ornek": "I will. See you tomorrow at four.",
+        "p": "Okay. Please let me know if anything changes.",
+        "tr": "Haber vereceğini söyle veya vedalaş.",
+        "ornek": "I will let you know. See you!",
         "k": [
           "i will",
           "see you",
           "tomorrow",
           "four"
         ],
-        "min": 5
+        "min": 4
       }
     ]
   },
@@ -1546,25 +2342,51 @@
         "k": [
           "replacement",
           "refund",
-          "exchange"
+          "exchange",
+          "Could I get my money back, please",
+          "money back",
+          "another pair",
+          "a new pair",
+          "swap it"
         ],
-        "min": 5
+        "min": 5,
+        "alternatives": [
+          {
+            "text": "Could I get my money back, please?",
+            "reply": "I’ll check the refund option.",
+            "match": [
+              "money back",
+              "refund"
+            ]
+          }
+        ]
       },
       {
-        "p": "We have the same model in a different colour.",
-        "tr": "Kararını sebebiyle açıkla.",
+        "p": "If you choose a replacement, we have the same model in a different colour. How would you like to proceed?",
+        "tr": "Farklı renkli ürünü kabul et veya para iadesi iste. Nedenini de söyle.",
         "ornek": "That is fine because the colour is not important.",
         "k": [
           "because",
           "prefer",
           "fine",
-          "would rather"
+          "would rather",
+          "I’d prefer a refund because I need that colour"
         ],
-        "min": 6
+        "min": 6,
+        "alternatives": [
+          {
+            "text": "I’d prefer a refund because I need that colour.",
+            "reply": "I can check the refund process.",
+            "match": [
+              "refund",
+              "money back"
+            ]
+          }
+        ]
       },
       {
-        "p": "Let us test the new pair before you leave.",
-        "tr": "Öneriye karşılık ver.",
+        "p": "I can check what is available and help you with the next step.",
+        "tr": "Yardım teklifine karşılık ver.",
         "ornek": "That is a good idea. Thank you for helping.",
         "k": [
           "good idea",
@@ -1590,12 +2412,32 @@
           "would like",
           "love to",
           "help",
-          "interested"
+          "interested",
+          "I wish I could, but I’m busy this weekend",
+          "wish i could",
+          "busy this weekend",
+          "cannot join",
+          "can’t join",
+          "can make it",
+          "count me in"
         ],
-        "min": 6
+        "min": 6,
+        "alternatives": [
+          {
+            "text": "I wish I could, but I’m busy this weekend.",
+            "reply": "Thanks for letting me know.",
+            "match": [
+              "wish i could",
+              "busy this weekend",
+              "i am busy",
+              "i'm busy",
+              "can't join"
+            ]
+          }
+        ]
       },
       {
-        "p": "Have you done any volunteer work before?",
+        "p": "Either way, I’m curious. Have you done any volunteer work before?",
         "tr": "Deneyimini ya da ilk kez katılacağını anlat.",
         "ornek": "I have helped at a school event before.",
         "k": [
@@ -1607,7 +2449,7 @@
         "min": 5
       },
       {
-        "p": "What would you feel comfortable doing?",
+        "p": "If you were to join, what would you feel comfortable doing?",
         "tr": "Yapabileceğin bir görevi seç.",
         "ornek": "I could collect litter and sort the recycling.",
         "k": [
@@ -1620,14 +2462,17 @@
         "min": 5
       },
       {
-        "p": "We will meet at the main gate at ten. What will you bring?",
+        "p": "If you decide to join us, what would you bring?",
         "tr": "Hazırlığını anlat.",
-        "ornek": "I will bring gloves and a reusable water bottle.",
+        "ornek": "I would bring gloves and a reusable water bottle.",
         "k": [
           "i will",
           "i'll",
           "bring",
-          "gloves"
+          "gloves",
+          "i would",
+          "i’d",
+          "i'd"
         ],
         "min": 6
       },
@@ -1664,7 +2509,7 @@
         "min": 6
       },
       {
-        "p": "Have you tried this activity before?",
+        "p": "Have you tried that activity before?",
         "tr": "Önceki deneyimini anlat.",
         "ornek": "I have tried it, but I am still a beginner.",
         "k": [
@@ -1709,9 +2554,25 @@
           "how much",
           "how long",
           "what equipment",
-          "do i need"
+          "do i need",
+          "Are materials included in the course fee",
+          "course fee",
+          "materials",
+          "do i have to bring",
+          "is there a charge",
+          "how many weeks"
         ],
-        "min": 6
+        "min": 6,
+        "alternatives": [
+          {
+            "text": "Are materials included in the course fee?",
+            "reply": "That’s a good detail to check before joining.",
+            "match": [
+              "course fee",
+              "materials included"
+            ]
+          }
+        ]
       }
     ]
   },
@@ -1733,9 +2594,27 @@
           "waste",
           "i think",
           "in my opinion",
-          "deforestation"
+          "deforestation",
+          "I’d say the loss of wildlife habitats",
+          "habitats",
+          "habitat loss",
+          "biodiversity",
+          "water shortages",
+          "rising temperatures",
+          "melting ice"
         ],
-        "min": 4
+        "min": 4,
+        "alternatives": [
+          {
+            "text": "I’d say the loss of wildlife habitats.",
+            "reply": "Habitat loss is worth discussing.",
+            "match": [
+              "habitats",
+              "habitat loss",
+              "biodiversity"
+            ]
+          }
+        ]
       },
       {
         "p": "What can students do to help?",
@@ -1812,9 +2691,25 @@
           "bad",
           "useful",
           "addictive",
-          "harmful"
+          "harmful",
+          "It depends on how people use it",
+          "it depends",
+          "benefits",
+          "risks",
+          "stay in touch",
+          "pressure",
+          "distraction"
         ],
-        "min": 5
+        "min": 5,
+        "alternatives": [
+          {
+            "text": "It depends on how people use it.",
+            "reply": "How we use a tool can change its effects.",
+            "match": [
+              "it depends"
+            ]
+          }
+        ]
       },
       {
         "p": "What would happen if the internet stopped for a week?",
@@ -1861,7 +2756,24 @@
           "i'd like to be",
           "i would like to be",
           "become",
-          "i want to become"
+          "i want to become",
+          "I’m planning to become a game designer",
+          "planning to become",
+          "i hope to be",
+          "i hope to become",
+          "dream of being",
+          "i aim to",
+          "work as"
+        ],
+        "alternatives": [
+          {
+            "text": "I’m planning to become a game designer.",
+            "reply": "Game design combines creativity and problem-solving.",
+            "match": [
+              "game designer",
+              "game design"
+            ]
+          }
         ]
       },
       {
@@ -1918,16 +2830,22 @@
     "ikon": "🎬",
     "satirlar": [
       {
-        "p": "What's the best film you've ever seen?",
-        "tr": "İzlediğin en iyi filmi söyle.",
-        "ornek": "The best film I've ever seen is Coco.",
+        "p": "Think of a film you enjoyed. What is it called?",
+        "tr": "Beğendiğin bir filmin adını söyle.",
+        "ornek": "One film I really enjoyed was Coco.",
         "k": [
           "the best",
           "i've seen",
           "i have seen",
           "film",
           "movie",
-          "is"
+          "is",
+          "enjoyed",
+          "called",
+          "my favorite",
+          "my favourite",
+          "i liked",
+          "i loved"
         ]
       },
       {
@@ -1952,9 +2870,25 @@
           "no",
           "i would",
           "because",
-          "recommend"
+          "recommend",
+          "Only if they enjoy slow stories with lots of music",
+          "only if",
+          "depends on",
+          "worth watching",
+          "wouldn’t",
+          "would not"
         ],
-        "min": 4
+        "min": 4,
+        "alternatives": [
+          {
+            "text": "Only if they enjoy slow stories with lots of music.",
+            "reply": "That’s a thoughtful way to recommend a film.",
+            "match": [
+              "only if",
+              "depends on"
+            ]
+          }
+        ]
       },
       {
         "p": "Thanks for the great chat! Goodbye!",
@@ -1998,9 +2932,24 @@
           "however",
           "discount",
           "could",
-          "concern"
+          "concern",
+          "That is a fair point. We could pick a free admission day",
+          "it is a fair point",
+          "free admission",
+          "free entry",
+          "split the cost"
         ],
-        "min": 9
+        "min": 9,
+        "alternatives": [
+          {
+            "text": "That is a fair point. We could pick a free admission day.",
+            "reply": "A free admission day might make the trip more accessible.",
+            "match": [
+              "free admission",
+              "free entry"
+            ]
+          }
+        ]
       },
       {
         "p": "What if the weather changes at the last minute?",
@@ -2028,9 +2977,9 @@
         "min": 10
       },
       {
-        "p": "Can you summarise the compromise we have reached?",
-        "tr": "Ortak çözümü özetle.",
-        "ornek": "We have agreed to compare the costs and then vote on both options.",
+        "p": "What compromise would you propose to bring these viewpoints together?",
+        "tr": "İki görüşü bir araya getiren bir uzlaşma öner.",
+        "ornek": "We could compare the costs and vote on both options.",
         "k": [
           "agreed",
           "compromise",
@@ -2082,13 +3031,30 @@
           "would rather",
           "prefer",
           "provided",
-          "if"
+          "if",
+          "I could accept it if the price were lowered significantly",
+          "price were lowered",
+          "larger discount",
+          "bigger discount",
+          "would accept",
+          "i’d accept"
         ],
-        "min": 10
+        "min": 10,
+        "alternatives": [
+          {
+            "text": "I could accept it if the price were lowered significantly.",
+            "reply": "So the amount of the discount matters to you.",
+            "match": [
+              "price were lowered",
+              "larger discount",
+              "bigger discount"
+            ]
+          }
+        ]
       },
       {
-        "p": "We can arrange a replacement within three days.",
-        "tr": "Süreç hakkında bir açıklama iste.",
+        "p": "We can review the available options and confirm the next steps.",
+        "tr": "İade, değişim veya yanıt süreci hakkında açıklama iste.",
         "ornek": "Could you clarify whether I need to return the incorrect item first?",
         "k": [
           "could you",
@@ -2100,8 +3066,8 @@
         "min": 9
       },
       {
-        "p": "We will send written confirmation of the arrangement.",
-        "tr": "Çözümü teyit ederek görüşmeyi bitir.",
+        "p": "We will send written confirmation once the next step is agreed.",
+        "tr": "Yazılı yanıtı bekleyeceğini belirtip görüşmeyi bitir.",
         "ornek": "Thank you for resolving the issue. I will wait for the confirmation.",
         "k": [
           "thank you",
@@ -2129,9 +3095,27 @@
           "organised",
           "organized",
           "for example",
-          "demonstrated"
+          "demonstrated",
+          "I follow through on commitments, such as meeting every deadline in our last project",
+          "such as",
+          "one example",
+          "follow through",
+          "dependable",
+          "patient",
+          "adaptable"
         ],
-        "min": 10
+        "min": 10,
+        "alternatives": [
+          {
+            "text": "I follow through on commitments, such as meeting every deadline in our last project.",
+            "reply": "A concrete example makes that strength clearer.",
+            "match": [
+              "follow through",
+              "commitments",
+              "deadlines"
+            ]
+          }
+        ]
       },
       {
         "p": "Can you describe a challenge you faced while working in a team?",
@@ -2201,9 +3185,25 @@
           "reliable",
           "evidence",
           "verify",
-          "check"
+          "check",
+          "First, I would find out who published it and check when",
+          "who published",
+          "when it was published",
+          "publication date",
+          "look up the original",
+          "independent coverage"
         ],
-        "min": 10
+        "min": 10,
+        "alternatives": [
+          {
+            "text": "First, I would find out who published it and check when.",
+            "reply": "Who published it and when are both important.",
+            "match": [
+              "who published",
+              "when it was published"
+            ]
+          }
+        ]
       },
       {
         "p": "The headline sounds certain, but the article gives little evidence. What concerns you?",
@@ -2314,9 +3314,24 @@
           "labeled",
           "included",
           "excluded",
-          "could"
+          "could",
+          "I would offer another dish and explain what ingredients it contains",
+          "ingredients",
+          "dietary needs",
+          "another dish",
+          "offer a different"
         ],
-        "min": 10
+        "min": 10,
+        "alternatives": [
+          {
+            "text": "I would offer another dish and explain what ingredients it contains.",
+            "reply": "Clear ingredient information helps everyone choose.",
+            "match": [
+              "ingredients",
+              "another dish"
+            ]
+          }
+        ]
       },
       {
         "p": "What can people gain from meeting those with different backgrounds?",

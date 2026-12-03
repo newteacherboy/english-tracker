@@ -618,10 +618,10 @@ function ysSpeechStop(){clearTimeout(ysSpeechTimer);ysSpeech=null;window.speechS
 function ysPapiReact(button){
  const emotions=['happy','curious','love','surprised','cool'];button.dataset.emotion=emotions[ysEmotionIndex++%emotions.length];
  button.classList.remove('ys-papi-react');void button.offsetWidth;button.classList.add('ys-papi-react');
- ysPapiSpeak(['Hello, my friend!','Let’s practise English!','You are doing great!','Wow! That is amazing!','We make a great team!'][(ysEmotionIndex-1)%5]);
+ ysPapiReplay();
  setTimeout(()=>button.classList.remove('ys-papi-react'),700);
 }
-function ysPapiReplay(){if(sh&&!sh.finishing)ysPapiSpeak(sh.s.satirlar[sh.i]?.p||'');}
+function ysPapiReplay(){if(sh&&!sh.finishing)ysPapiSpeak(sh.spokenLine||sh.s.satirlar[sh.i]?.p||'');}
 function sohbetDurdur(){sohbetMikDur();ysSpeechStop();ysCallState('idle','Durduruldu · Hazır olduğunda devam et');}
 function ysTranscript(open){const panel=document.getElementById('ysTranscript');if(!panel)return;panel.hidden=!open;document.getElementById('ysTranscriptButton')?.setAttribute('aria-expanded',String(open));if(open){panel.querySelector('button')?.focus();const flow=document.getElementById('yoSAkis');flow.scrollTop=flow.scrollHeight;}else document.getElementById('ysTranscriptButton')?.focus();}
 document.addEventListener('keydown',e=>{const panel=document.getElementById('ysTranscript');if(!panel||panel.hidden)return;if(e.key==='Escape'){e.preventDefault();ysTranscript(false);}if(e.key==='Tab'){e.preventDefault();panel.querySelector('button')?.focus();}});
@@ -747,7 +747,7 @@ function sohbetBasla(i, kaynak) {
   };overlay.querySelector('[data-ys-start]').focus();
 }
 function sohbetDuragiBaslat(i,kaynak,runId,run){
-  let d=YO_SOHBET[i],sv=ysSeviye(d.sv);
+  let d=run.dialogue?.id===YO_SOHBET[i].id?run.dialogue:YO_SOHBET[i],sv=ysSeviye(d.sv);
   sohbetMikDur();
   sh = { runId, owner:typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi, idx: i, s: d, i: run.step, d: run.correctCount, y: run.wrongCount, ilk: run.firstCount, deneme: run.attempts, bas: Date.now(), kilit: true };
   let o = sh;
@@ -781,23 +781,33 @@ function sohbetBalon(tur, html) {
   a.scrollTop = a.scrollHeight;
   return a.lastElementChild;
 }
-function sohbetPapaganSoyle() {
+function sohbetPapaganSoyle(reaction='') {
   let o = sh; if (!o) return;
   let s = o.s.satirlar[o.i];
   ysAdimGuncelle();
   o.kilit = true;
   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent='';
+  o.spokenLine = [reaction,s.p].filter(Boolean).join(' ');
   let yaziyor = sohbetBalon('p ys-yaziyor', '<i></i><i></i><i></i>');
   document.getElementById('yoSIpucu').innerHTML = '';
   setTimeout(() => {
     if (sh !== o) return;
     if (yaziyor) yaziyor.remove();
-    sohbetBalon('p', yoGuvenliMetin(s.p));
-    document.getElementById('ysCurrentQuestion').textContent=s.p;
-    ysPapiSpeak(s.p);
-    document.getElementById('yoSIpucu').innerHTML = `💡 ${yoGuvenliMetin(s.tr)} Örnek: <i>${yoGuvenliMetin(s.ornek)}</i>`;
+    sohbetBalon('p', yoGuvenliMetin(o.spokenLine));
+    document.getElementById('ysCurrentQuestion').textContent=o.spokenLine;
+    ysPapiSpeak(o.spokenLine);
+    const examples=[s.ornek,s.alternatives?.[0]?.text].filter(Boolean).map(yoGuvenliMetin);
+    document.getElementById('yoSIpucu').innerHTML = `💡 ${yoGuvenliMetin(s.tr)} <i>${examples.join(' / ')}</i>`;
     o.kilit = false;
   }, ysAzHareket() ? 100 : 950);
+}
+function ysAnswerReaction(turn,text,step){
+  const normalize=value=>value.toLowerCase().replaceAll('’',"'").replace(/[^a-z0-9']+/g,' ').trim();
+  const answer=normalize(text);
+  for(const option of turn.alternatives||[]){
+    if(answer===normalize(option.text)||(option.match||[]).some(phrase=>(' '+answer+' ').includes(' '+normalize(phrase)+' ')))return option.reply;
+  }
+  return ['I see.','Got it.','Thanks for explaining.','All right.'][step%4];
 }
 async function sohbetGonder(metin) {
   const o=sh;if(!o||o.kilit)return;
@@ -808,19 +818,33 @@ async function sohbetGonder(metin) {
    const r=await window.dmPapiChat.request('answer',o.pending);if(sh!==o)return;o.pending=null;
    if(inp)inp.value='';const benBalon=sohbetBalon('ben',yoGuvenliMetin(metin));
    o.d=r.correctCount;o.y=r.wrongCount;o.ilk=r.firstCount;o.deneme=r.attempts;
-   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent=r.tooShort?'En az '+r.minimum+' kelimeyle anlat.':r.accepted?'Harika cevap!':r.advance?'Birlikte bir sonrakini deneyelim.':'İpucuna bakıp tekrar dene.';
-   document.querySelector('.ys-call-character')?.setAttribute('data-emotion',r.accepted?'happy':'curious');ysCallState('idle',r.accepted?'Harikasın!':'Sıra sende');
+   const reaction=r.accepted?ysAnswerReaction(s,metin,o.i):'';
+   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent=r.tooShort?'En az '+r.minimum+' kelimeyle anlat.':r.accepted?'Cevabın uygun.':r.advance?'Örnek cevaba göz at.':'İpucuna bakıp kendi cevabını ver.';
+   document.querySelector('.ys-call-character')?.setAttribute('data-emotion',r.accepted?'happy':'curious');ysCallState('idle',r.accepted?'Cevabını anladım.':'Sıra sende');
    if(r.tooShort){sohbetBalon('hata','✍️ Güzel başlangıç! En az '+r.minimum+' kelimeyle anlat.');o.kilit=false;return;}
-   if(r.accepted){benBalon?.classList.add('parla');sohbetBalon('ok',r.attempts===0?'✅ Harika cevap!':'✅ Bu sefer oldu!');ysPatlat(benBalon,['✨','⭐','🎉'],10);yoSes('dogru');}
-   else {yoSes('yanlis');benBalon?.classList.add('ys-salla');sohbetBalon('hata',r.advance?'Şöyle diyebilirdin: "'+yoGuvenliMetin(s.ornek)+'"':'🤔 Tam olmadı, ipucuna bakıp tekrar dene.');}
-   if(r.advance)sohbetIleri(r.accepted?1000:1800);else o.kilit=false;
+   if(r.accepted){benBalon?.classList.add('parla');ysPatlat(benBalon,['✨','⭐','🎉'],10);yoSes('dogru');}
+   else {
+    yoSes('yanlis');benBalon?.classList.add('ys-salla');
+    const model='For example: '+s.ornek;
+    sohbetBalon('hata',r.advance?yoGuvenliMetin(model):yoGuvenliMetin(s.tr)+' '+yoGuvenliMetin(s.ornek));
+    if(r.advance){o.spokenLine=model;document.getElementById('ysCurrentQuestion').textContent=model;}
+   }
+   if(r.advance)sohbetIleri(r.accepted?550:2400,reaction);else o.kilit=false;
   }catch(e){if(sh===o){sohbetBalon('hata',yoGuvenliMetin(e.message)+' Aynı cevabı yeniden gönderebilirsin.');ysCallState('idle',e.message+' Yeniden deneyebilirsin.');o.kilit=false;}}
 }
 
-function sohbetIleri(ms) {
+function sohbetIleri(ms,reaction='') {
   sh.deneme = 0;
   let o = sh;
-  setTimeout(() => { if (sh !== o) return; sh.i++; if (sh.i >= sh.s.satirlar.length) sohbetBitir(); else sohbetPapaganSoyle(); }, ms);
+  if(reaction&&o.i===o.s.satirlar.length-1){
+    const closing=reaction+' Thanks for practising with me!';
+    o.spokenLine=closing;
+    document.getElementById('ysCurrentQuestion').textContent=closing;
+    sohbetBalon('p',yoGuvenliMetin(closing));
+    ysPapiSpeak(closing);
+    ms=2800;
+  }
+  setTimeout(() => { if (sh !== o) return; sh.i++; if (sh.i >= sh.s.satirlar.length) sohbetBitir(); else sohbetPapaganSoyle(reaction); }, ms);
 }
 
 /* ---- Bitiş sahnesi ---- */

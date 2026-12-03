@@ -14,5 +14,7 @@ export async function dialogueAction(db:any,actor:string,b:any){
   if(!uuid(b.requestId)||!Number.isInteger(b.step)||b.step<0||typeof b.text!=='string'||!b.text.trim()||b.text.length>400)return {ok:false,code:'invalid'};
   arg={...arg,requestId:b.requestId,step:b.step,text:b.text.trim()};
  }
- const {data,error}=await db.rpc('dm_papi_dialogue',{actor,action,arg});if(error)throw Error('storage');return data;
+ const {data,error}=await db.rpc('dm_papi_dialogue',{actor,action,arg});if(error)throw Error('storage');
+ if(action==='start'&&data?.ok)return {...data,dialogue:arg.script};
+ return data;
 }
