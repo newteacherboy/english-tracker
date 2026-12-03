@@ -84,7 +84,7 @@ function podium(rows,large){const top=rows.slice(0,3);return '<div class="dm-lig
  const p=top[i];if(!p)return '<div class="dm-lig-podium-empty" aria-hidden="true"></div>';
  return '<button type="button" class="dm-lig-place dm-lig-place-'+(i+1)+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+' aria-label="'+(i+1)+'. '+esc(p.name)+', '+fmt(p.xp)+' XP">'+(!large?'<span class="dm-lig-medal">'+['👑','🥈','🥉'][i]+'</span>':'')+avatar(p.name,large?128:60,p.is_virtual?p:false,p.membership_tier)+(large?'<span class="dm-lig-step"><b>'+ (i+1)+'</b></span>':'')+'<span class="dm-lig-winner"><b>'+esc(p.name)+'</b>'+memberLabel(p)+'<strong>'+fmt(p.xp)+' XP</strong>'+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span></button>';
 }).join('')+'</div>';}
-const leagueRules = '<details class="dm-lig-rules"><summary>Lig kuralları ve haftalık ödüller</summary><p>Yerel Lig 5. seviyede açılır. Süper Lig için 10. seviye ve haftalık 750 yarışma XP’si; Şampiyonlar Ligi için 15. seviye ve haftalık 1800 yarışma XP’si gerekir. Joker ve günlük çarpanlar yarışma XP’sine eklenmez. Katılım her hafta yeniden değerlendirilir.</p><p>Şampiyonlar Ligi birincisine pazartesi 08.00’den salı 08.00’e kadar 24 saat Premium Pro erişimi verilir. İlk 10 altın ödülleri: 500, 350, 250, 180, 140, 110, 90, 75, 60, 50. Süper Lig ilk iki: 30 ve 20 altın. Yerel Lig: katılım rozeti. Sonuçlar pazartesi 00.05’te kesinleşir; ödül ilk girişte bir kez eklenir.</p></details>';
+const leagueRules = '<details class="dm-lig-rules"><summary>Lig kuralları ve haftalık ödüller</summary><p>Yerel Lig 5. seviyede açılır. Süper Lig için 10. seviye ve haftalık 750 yarışma XP’si; Şampiyonlar Ligi için 15. seviye ve haftalık 1800 yarışma XP’si gerekir. Joker ve günlük çarpanlar yarışma XP’sine eklenmez. Katılım her hafta yeniden değerlendirilir.</p><p>Şampiyonlar Ligi birincisine mevcut altın ödülüne ek olarak pazartesi 00.01’den salı 00.01’e kadar Premium Pro hediye edilir. İlk 10 altın ödülleri: 500, 350, 250, 180, 140, 110, 90, 75, 60, 50. Süper Lig ilk iki: 30 ve 20 altın. Yerel Lig: katılım rozeti. Sonuçlar her hafta pazartesi 00.01’de yenilenir; ödül ilk girişte bir kez eklenir.</p></details>';
 let showRankingAll = false;
 
 // Inline artwork keeps the entire emblem visible in WebKit on its first paint.
@@ -131,11 +131,12 @@ function openRankingFilters(period, code, level) {
 
 function openRankingContent(rows, state) {
  const weekly = mode==='weekly';
+ const royalBanner = weekly && window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
  const players = weekly?rows.filter(p=>Number(p.xp)>0):rows;
  const idle = weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
  const visible = showRankingAll?players:players.slice(0,rankingPreviewSize);
  const more = !showRankingAll&&(players.length>rankingPreviewSize||idle.length>0);
- let list = openPodium(visible);
+ let list = royalBanner + openPodium(visible);
  if (visible.length>3) list+='<div class="dm-lig-list">'+visible.slice(3).map(p=>row(p)).join('')+'</div>';
  if (!visible.length&&!state.error) list+='<p class="dm-lig-message">'+(!state.loaded?'Sıralama yükleniyor…':weekly?'Bu hafta henüz XP kazanan yok.':'Henüz sıralanmış öğrenci yok.')+'</p>';
  if (!state.loaded&&state.error) list+='<p class="dm-lig-message" role="alert">Sıralama yüklenemedi. <button type="button" data-lig-retry>Yeniden dene</button></p>';
@@ -454,8 +455,9 @@ function render(open=false){reset();if(mode==='alltime'&&accessLevel()<15)mode='
  else if(mode==='weekly'){
   // [18 Kas 2026] Haftalık ligde XP kazanan herkes açıkça listelenir ("Diğerlerini göster" yok);
   // bu hafta henüz XP kazanmamış olanlar bulanık görünür.
+  const royalBanner = window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
   const earned=rows.filter(p=>Number(p.xp)>0),idle=rows.filter(p=>!(Number(p.xp)>0));
-  content=journey(state.rows,me)+(rows.length?(earned.length?podium(earned,false)+'<div class="dm-lig-list">'+earned.slice(3).map(p=>row(p)).join('')+'</div>':'<p class="dm-lig-message">Bu hafta henüz XP kazanan yok. İlk sen ol!</p>')
+  content=royalBanner+journey(state.rows,me)+(rows.length?(earned.length?podium(earned,false)+'<div class="dm-lig-list">'+earned.slice(3).map(p=>row(p)).join('')+'</div>':'<p class="dm-lig-message">Bu hafta henüz XP kazanan yok. İlk sen ol!</p>')
    +(idle.length?'<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(p=>row(p)).join('')+'</div></div>':'')
    :'<p class="dm-lig-message">Bu ligde henüz öğrenci yok.</p>');
  }

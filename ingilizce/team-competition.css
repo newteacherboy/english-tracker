@@ -1066,3 +1066,267 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
   font-size: 12px;
   line-height: 1.45;
 }
+
+/* Altın Kraliyet: 15 Günlük Takım & Haftalık Lig Sayaç + Duyuru Kartı */
+@keyframes dmRoyalSweep {
+  0% { transform: translateX(-130%) skewX(-18deg); }
+  100% { transform: translateX(260%) skewX(-18deg); }
+}
+@keyframes dmRoyalCrown {
+  0%, 100% { transform: translateY(0) rotate(-2deg); }
+  50% { transform: translateY(-5px) rotate(2deg); }
+}
+.dm-royal-season {
+  position: relative;
+  overflow: hidden;
+  margin: 6px 0 12px;
+  padding: 11px 12px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #172554 0%, #1e3a8a 52%, #312e81 100%);
+  border: 1.5px solid rgba(252, 211, 77, .52);
+  box-shadow: 0 8px 20px rgba(23, 37, 84, .22), inset 0 1px 0 rgba(254, 240, 138, .28);
+  color: #ffffff;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.dm-royal-season::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .22), transparent);
+  animation: dmRoyalSweep 3.8s ease-in-out infinite;
+  pointer-events: none;
+}
+.dm-royal-season-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.dm-royal-season-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: #fcd34d;
+}
+.dm-royal-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.dm-royal-pill {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 1px;
+  padding: 3px 6px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, .14);
+  border: 1px solid rgba(255, 255, 255, .22);
+  font-size: 11.5px;
+  font-weight: 900;
+  color: #ffffff;
+  line-height: 1.1;
+}
+.dm-royal-pill.is-sec {
+  background: rgba(251, 191, 36, .24);
+  border-color: rgba(252, 211, 77, .55);
+  color: #fde68a;
+}
+.dm-royal-sep {
+  color: #fcd34d;
+  font-size: 11px;
+  font-weight: 900;
+}
+.dm-royal-season-msg {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, .15);
+}
+.dm-royal-crown-badge {
+  width: 26px;
+  height: 26px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #fde047, #f59e0b);
+  color: #172554;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex: none;
+  box-shadow: 0 3px 8px rgba(245, 158, 11, .35);
+}
+.dm-royal-season-msg p {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1.32;
+  color: #eef2ff;
+  text-align: left;
+}
+.dm-royal-season-msg strong {
+  color: #fde047;
+  font-weight: 900;
+}
+
+/* Altın Kraliyet: 1 Seferlik 24 Saatlik Şampiyon Tebrik Modalı */
+dialog.dm-royal-reward-modal {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: min(370px, calc(100vw - 28px));
+  width: 100%;
+  overflow: visible;
+  margin: auto;
+}
+dialog.dm-royal-reward-modal::backdrop {
+  background: rgba(10, 16, 36, .74);
+  backdrop-filter: blur(4px);
+}
+.dm-royal-reward-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #172554 0%, #1e293b 55%, #0f172a 100%);
+  border: 2px solid rgba(251, 191, 36, .75);
+  padding: 22px 18px 20px;
+  text-align: center;
+  color: #ffffff;
+  font-family: Nunito, system-ui, sans-serif;
+  box-shadow: 0 24px 56px rgba(2, 6, 23, .55), inset 0 1px 0 rgba(254, 240, 138, .35);
+}
+.dm-royal-reward-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .25);
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 900;
+  line-height: 1;
+  cursor: pointer;
+}
+.dm-royal-reward-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(251, 191, 36, .18);
+  border: 1px solid rgba(252, 211, 77, .45);
+  color: #fcd34d;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.dm-royal-reward-crown {
+  font-size: 52px;
+  line-height: 1.1;
+  margin: 10px 0 4px;
+  display: block;
+  animation: dmRoyalCrown 2.6s ease-in-out infinite;
+}
+.dm-royal-reward-card h2 {
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 900;
+  line-height: 1.2;
+  color: #ffffff;
+}
+.dm-royal-reward-card .dm-royal-reward-desc {
+  margin: 8px 0 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.45;
+  color: #fef3c7;
+}
+.dm-royal-reward-card .dm-royal-reward-desc b {
+  color: #fde047;
+  font-weight: 900;
+}
+.dm-royal-reward-timer-box {
+  margin-top: 16px;
+  padding: 12px 10px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, .09);
+  border: 1px solid rgba(252, 211, 77, .38);
+}
+.dm-royal-reward-timer-label {
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: #fcd34d;
+  margin-bottom: 8px;
+}
+.dm-royal-reward-digits {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.dm-royal-reward-unit {
+  width: 66px;
+  padding: 8px 4px;
+  border-radius: 13px;
+  background: rgba(15, 23, 42, .82);
+  border: 1px solid rgba(255, 255, 255, .16);
+}
+.dm-royal-reward-unit.is-sec {
+  background: rgba(251, 191, 36, .2);
+  border-color: rgba(252, 211, 77, .55);
+}
+.dm-royal-reward-unit strong {
+  display: block;
+  font-size: 22px;
+  font-weight: 900;
+  line-height: 1.1;
+  color: #ffffff;
+}
+.dm-royal-reward-unit.is-sec strong {
+  color: #fde047;
+}
+.dm-royal-reward-unit small {
+  display: block;
+  margin-top: 2px;
+  font-size: 9.5px;
+  font-weight: 800;
+  color: #cbd5e1;
+}
+.dm-royal-reward-colon {
+  color: #fcd34d;
+  font-size: 20px;
+  font-weight: 900;
+}
+.dm-royal-reward-cta {
+  margin-top: 16px;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #fbbf24 0%, #facc15 50%, #f59e0b 100%);
+  color: #172554;
+  font: 900 15px/1.1 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+  box-shadow: 0 5px 0 #b45309, 0 10px 22px rgba(245, 158, 11, .35);
+}
+.dm-royal-reward-cta:active {
+  transform: translateY(2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-royal-season::after,
+  .dm-royal-reward-crown { animation: none; }
+}

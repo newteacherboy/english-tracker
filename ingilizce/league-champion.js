@@ -12,9 +12,10 @@
     || window.dmPapiNotices?.quietAnnouncements?.() || window.dmPapiNotices?.blocked() || window.dmNoticeSurface?.busy()
     || document.body.matches('.dm-game-viewport,.fg-game-locked,.dm-play-session')
     || [...document.querySelectorAll('#dmBootSplash,#splashEkrani,#oturumYuklemeOverlay,dialog[open],#genelSonucOverlay.acik')].some(visible);
-  const through = 'Pazartesi 08.00 → Salı 08.00';
+  const through = 'Pazartesi 00.01 → Salı 00.01';
   let owner = '', pending = null, inFlight = false, nextRead = 0, modal = null, lastSlot = '';
   let expiryTimer = 0, rewardExpiry = 0;
+  let rewardCheckedOwner = '', rewardNextRead = 0, rewardInFlight = false;
 
   async function request(session, key) {
     const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/dm_league_champion_notice', {
@@ -82,8 +83,9 @@
   }
 
   function refreshWinnerUntil(monday) {
-    // Istanbul stays at UTC+03:00, so Tuesday 08:00 is Monday 05:00 UTC plus 24 hours.
-    rewardExpiry = Date.parse(monday + 'T05:00:00Z') + 86400000;
+    // Istanbul UTC+03:00: Pazartesi 00:01 -> Salı 00:01 (Pazar 21:01 UTC + 24 saat).
+    const monUtc = Date.parse(monday + 'T00:00:00Z');
+    rewardExpiry = monUtc - 3 * 3600000 + 60000 + 86400000;
     refreshPlan();
     clearTimeout(expiryTimer);
     expiryTimer = setTimeout(expireWinner, Math.max(0, rewardExpiry - Date.now()));
@@ -97,10 +99,117 @@
 
   function eligibleSlot() {
     const p = Object.fromEntries(zone.formatToParts(new Date()).map(v => [v.type, v.value]));
-    const hour = Number(p.hour);
-    if (p.weekday === 'Mon' && hour >= 8 || p.weekday === 'Tue' && hour < 8)
-      return new Date(Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day) - (p.weekday === 'Tue' ? 1 : 0))).toISOString().slice(0, 10);
+    const nowIst = Date.now() + 3 * 3600000;
+    const d = new Date(nowIst);
+    const dow = (d.getUTCDay() + 6) % 7; // Pazartesi=0, Salı=1
+    const mins = d.getUTCHours() * 60 + d.getUTCMinutes();
+    if ((dow === 0 && mins >= 1) || (dow === 1 && mins < 1)) {
+      const monDay = d.getUTCDate() - dow;
+      return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), monDay)).toISOString().slice(0, 10);
+    }
     return '';
+  }
+
+  async function requestReward(session, key) {
+    const response = await fetch(SUPABASE_URL + '/rest/v1/rpc/dm_champion_reward_notice', {
+      method: 'POST', headers: { apikey: SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_t: session, p_claim_key: key || null }),
+      signal: AbortSignal.timeout(8000)
+    });
+    if (!response.ok) throw new Error('Reward notice unavailable');
+    return response.json();
+  }
+
+  function escHtml(v) {
+    return String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function renderRoyalReward(notice) {
+    const isTeam = notice.kind === 'team';
+    const remainingMs = Math.max(0, Number(notice.remainingMs) || 86400000);
+    const deadline = Date.now() + remainingMs;
+    const dialog = document.createElement('dialog');
+    dialog.className = 'dm-royal-reward-modal';
+    dialog.setAttribute('aria-labelledby', 'dm-royal-reward-title');
+    const pad = n => String(Math.max(0, Math.floor(n))).padStart(2, '0');
+    const split = ms => {
+      const s = Math.max(0, Math.floor(ms / 1000));
+      return { h: pad(Math.floor(s / 3600)), m: pad(Math.floor((s % 3600) / 60)), s: pad(s % 60) };
+    };
+    const init = split(remainingMs);
+    dialog.innerHTML = `<section class="dm-royal-reward-card">
+      <button type="button" class="dm-royal-reward-close" aria-label="Duyuruyu kapat" autofocus>×</button>
+      <div class="dm-royal-reward-pill">✨ ${isTeam ? 'Takım Şampiyonu' : 'Şampiyonlar Ligi Şampiyonu'} ✨</div>
+      <span class="dm-royal-reward-crown" aria-hidden="true">👑</span>
+      <h2 id="dm-royal-reward-title">${isTeam ? 'Tebrikler!<br>Takım Şampiyonu Oldunuz!' : 'Tebrikler!<br>Şampiyonlar Ligi Şampiyonu Oldun!'}</h2>
+      <p class="dm-royal-reward-desc">${isTeam
+        ? `<b>${escHtml(notice.teamName || 'Takımın')}</b> zirvede bitirdi! <b>Premium Pro</b> hediyenizin tadını çıkartın!`
+        : 'Mevcut ödüllerine ek olarak <b>Premium Pro</b> hediyenin tadını çıkart!'}</p>
+      <div class="dm-royal-reward-timer-box">
+        <div class="dm-royal-reward-timer-label">Premium Pro Kalan Süre</div>
+        <div class="dm-royal-reward-digits">
+          <div class="dm-royal-reward-unit"><strong data-rh>${init.h}</strong><small>SAAT</small></div>
+          <span class="dm-royal-reward-colon">:</span>
+          <div class="dm-royal-reward-unit"><strong data-rm>${init.m}</strong><small>DAKİKA</small></div>
+          <span class="dm-royal-reward-colon">:</span>
+          <div class="dm-royal-reward-unit is-sec"><strong data-rs>${init.s}</strong><small>SANİYE</small></div>
+        </div>
+      </div>
+      <button type="button" class="dm-royal-reward-cta">🚀 Premium Pro’nun Tadını Çıkart!</button>
+    </section>`;
+    const ticker = setInterval(() => {
+      if (!dialog.isConnected) { clearInterval(ticker); return; }
+      const t = split(deadline - Date.now());
+      const rh = dialog.querySelector('[data-rh]'), rm = dialog.querySelector('[data-rm]'), rs = dialog.querySelector('[data-rs]');
+      if (rh) rh.textContent = t.h;
+      if (rm) rm.textContent = t.m;
+      if (rs) rs.textContent = t.s;
+    }, 1000);
+    const closeNow = () => dialog.close();
+    dialog.querySelector('.dm-royal-reward-close').onclick = closeNow;
+    dialog.querySelector('.dm-royal-reward-cta').onclick = () => {
+      dialog.close();
+      window.aktivitelerTamEkranAc?.();
+    };
+    dialog.addEventListener('close', () => {
+      clearInterval(ticker);
+      dialog.remove();
+      if (modal === dialog) modal = null;
+    }, { once: true });
+    document.body.append(dialog);
+    dialog.showModal();
+    modal = dialog;
+    rewardExpiry = Math.max(rewardExpiry, deadline);
+    refreshPlan();
+    clearTimeout(expiryTimer);
+    expiryTimer = setTimeout(expireWinner, Math.max(0, rewardExpiry - Date.now()));
+  }
+
+  async function checkRoyalReward(session) {
+    if (!session || window.dmGuestMode || window.dmTeacherPortalMode || rewardInFlight || modal || document.hidden || busy()) return;
+    if (rewardCheckedOwner === session && Date.now() < rewardNextRead) return;
+    rewardInFlight = true;
+    try {
+      const found = await requestReward(session);
+      if (session !== token() || owner !== session) return;
+      if (!found || !found.key) {
+        rewardCheckedOwner = session;
+        rewardNextRead = Date.now() + 300000;
+        return;
+      }
+      if (busy() || modal) return;
+      const claimed = await requestReward(session, found.key);
+      if (session !== token() || owner !== session) return;
+      if (claimed && claimed.key && !modal) {
+        renderRoyalReward(claimed);
+      }
+      rewardCheckedOwner = session;
+      rewardNextRead = Date.now() + 60000;
+    } catch {
+      rewardNextRead = Date.now() + 60000;
+    } finally {
+      rewardInFlight = false;
+    }
   }
 
   async function check() {
@@ -116,6 +225,7 @@
     }
     if (!session || window.dmGuestMode || window.dmTeacherPortalMode || inFlight || modal || document.hidden) return;
     expireWinner();
+    void checkRoyalReward(session);
     const previewCandidate = user.trim().toLocaleLowerCase('tr-TR') === 'ölümsüz';
     const slot = eligibleSlot();
     if (!slot && pending && !pending.preview) pending = null;
