@@ -1233,14 +1233,18 @@ if (!liste || liste.length === 0) {
                         alan.innerHTML = "";
                         liste.forEach(item => {
                             let rozetHtml = item.okunmamis > 0 ? `<span class="ogretmen-sohbet-rozet">${item.okunmamis}</span>` : "";
-                            let satir = document.createElement('div');
+                            const satir = document.createElement('button');
+                            satir.type = 'button';
                             satir.className = 'ogretmen-sohbet-liste-satir';
+                            const initial = Array.from(String(item.ogrenci || '').trim())[0] || '?';
                             satir.innerHTML = `
-                                <div>
-                                    <div class="ogretmen-sohbet-isim">${guvenliMetin(item.ogrenci)}</div>
-                                    <div class="ogretmen-sohbet-onizleme">${guvenliMetin(String(item.sonMesaj || ""))}</div>
-                                </div>
+                                <span class="dm-chat-initial" aria-hidden="true">${guvenliMetin(initial.toLocaleUpperCase('tr-TR'))}</span>
+                                <span class="dm-chat-preview">
+                                    <span class="ogretmen-sohbet-isim">${guvenliMetin(item.ogrenci)}</span>
+                                    <span class="ogretmen-sohbet-onizleme">${guvenliMetin(String(item.sonMesaj || ""))}</span>
+                                </span>
                                 ${rozetHtml}
+                                <span class="dm-chat-chevron" aria-hidden="true">›</span>
                             `;
                             satir.onclick = function () { ogretmenSohbetAc(item.ogrenci); };
                             alan.appendChild(satir);

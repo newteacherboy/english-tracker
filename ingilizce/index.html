@@ -156,7 +156,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="papi-loading.css?v=20261112-ust">
 <link rel="preload" as="style" href="bottom-nav.css?v=20261201-member-gems">
 <link rel="preload" as="style" href="portal-secondary-extracted.css?v=20261015-1">
-<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261203-stepwise">
+<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261203-teacher-panels">
 <link rel="preload" as="script" href="app-js/i02-jokerturubaslat.js?v=41524e631a">
 <link rel="preload" as="script" href="papi-dialogues.js?v=d1fab2766e">
 <link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261128-center-reward">
@@ -457,8 +457,8 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
             </div>
             <div class="rubric-modal" id="ogretmenSohbetModal">
                 <div class="rubric-content" style="max-width: 420px; display: flex; flex-direction: column;">
-                    <button class="game-close-btn" onclick="ogretmenSohbetKapat()">✕</button>
-                    <h3 style="color: #1e293b; font-size: 15px; font-weight: 900; margin-bottom: 10px;">💬 Öğrenci Sohbetleri</h3>
+                    <button type="button" class="game-close-btn" aria-label="Kapat" onclick="ogretmenSohbetKapat()">✕</button>
+                    <h3 class="dm-teacher-panel-title"><span aria-hidden="true">💬</span>Öğrenci Sohbetleri</h3>
                     <div id="ogretmenSohbetListeAlani"></div>
                     <div id="ogretmenSohbetDetayAlani" style="display: none; flex-direction: column;">
                         <button class="ogretmen-sohbet-geri-btn" onclick="ogretmenSohbetListesineDon()">← Listeye Dön</button>
@@ -694,13 +694,13 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
             </div>
             <div class="rubric-modal" id="duyuruYonetimModal">
                 <div class="rubric-content" style="max-width: 480px;">
-                           <button class="game-close-btn" onclick="document.getElementById('duyuruYonetimModal').style.display='none'; document.getElementById('ogretmenMenuModal').style.display='flex';">✕</button>    
-                    <h3 style="color:#1e293b; font-size:15px; font-weight:900; margin-bottom:12px; text-align:center;">📢 Duyuru Yönetimi</h3>
+                           <button type="button" class="game-close-btn" aria-label="Kapat" onclick="document.getElementById('duyuruYonetimModal').style.display='none'; document.getElementById('ogretmenMenuModal').style.display='flex';">✕</button>
+                    <h3 class="dm-teacher-panel-title"><span aria-hidden="true">📣</span>Duyuru Yönetimi</h3>
                     <div style="max-height:220px; overflow-y:auto; margin-bottom:14px;" id="duyuruListeAlani">
                         <div style="font-size:11px; color:#64748b; text-align:center; padding:10px;">Yükleniyor...</div>
                     </div>
                     <hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">
-                    <p style="font-size:11px; font-weight:800; color:#334155; margin-bottom:8px;">+ Yeni Duyuru Oluştur</p>
+                    <h4 class="dm-teacher-form-title">Yeni Duyuru Oluştur</h4>
                     <div class="rubric-field">
                         <label>Başlık:</label>
                         <input type="text" id="duyuruBaslikInput" placeholder="Örn: Yeni Özellik Eklendi!">
@@ -2268,7 +2268,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                 </div>
             </div>
-            <script src="app-js/i01-raporlarimac.js?v=20261203-stepwise"></script>
+            <script src="app-js/i01-raporlarimac.js?v=20261203-teacher-panels"></script>
         <div class="rubric-modal" id="gizlilikModal">
             <div class="rubric-content legal-modal-content">
                 <button class="game-close-btn" aria-label="Gizlilik bilgisini kapat" onclick="document.getElementById('gizlilikModal').style.display='none'">✕</button>
@@ -7320,7 +7320,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="email-guide.js?v=20261129-papi-panels"></script>
 <link rel="stylesheet" href="teacher-oral.css?v=20261115-next-word" media="print" data-dm-later>
 <script defer src="teacher-oral.js?v=20261115-multi-unit"></script>
-<script defer src="teacher-workspace.js?v=20261203-student-requests"></script>
+<script defer src="teacher-workspace.js?v=20261203-teacher-panels"></script>
 <link rel="stylesheet" href="member-polish.css?v=20261015-live-clock-1">
 
 <script defer src="member-polish.js?v=20261201-parkur-feedback"></script>

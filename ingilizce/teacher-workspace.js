@@ -1,7 +1,7 @@
 /* Keep the teacher workspace open while child screens come and go. */
 (()=>{'use strict';
 const style=document.createElement('link');style.rel='stylesheet';style.href='teacher-workspace.css?v=20261110-spacious-home-3';document.head.append(style);
-const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261203-student-requests';document.head.append(selectedStyle);
+const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261130-coral-home-20261203-teacher-panels';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
  const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
@@ -267,7 +267,7 @@ async function dmRoster(force=false){
 }
 function dmTeacherChangeInbox() {
  const owner = token();
- const view = window.dmMemberUI.sheet('Öğrenci Talepleri', '<p role="status"></p><div></div>', 'dmTeacherChangeInbox');
+ const view = window.dmMemberUI.sheet('Öğrenci Talepleri', '<p class="dm-request-status" role="status"></p><div class="dm-request-list"></div>', 'dmTeacherChangeInbox');
  view.el.classList.add('dm-teacher-child');
  const status = view.body.querySelector('[role="status"]');
  const list = view.body.querySelector('div');
@@ -283,10 +283,12 @@ function dmTeacherChangeInbox() {
     const row = document.createElement('article');
     const name = document.createElement('p');
     name.textContent = student?.full_name ? student.full_name + ' (@' + student.username + ')' : student?.username || 'Öğrenci';
-    row.append(name);
+    const actions=document.createElement('div');
+    row.append(name,actions);
     for (const [decision, label] of [['approved', 'Kabul Et'], ['rejected', 'Reddet']]) {
      const button = document.createElement('button');
      button.type = 'button';
+     button.dataset.decision=decision;
      button.textContent = label;
      button.onclick = async () => {
       if (!current()) return;
@@ -306,7 +308,7 @@ function dmTeacherChangeInbox() {
        buttons.forEach(control => control.disabled = false);
       }
      };
-     row.append(button);
+     actions.append(button);
     }
     list.append(row);
    }

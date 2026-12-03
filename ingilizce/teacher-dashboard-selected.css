@@ -444,3 +444,151 @@ html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDoc
   letter-spacing:.08em;
   overflow-wrap:anywhere;
 }
+
+/* Teacher requests, announcements and conversations share a white panel. */
+html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal) {
+  --teacher-panel-ink:#21243a;
+  --teacher-panel-muted:#626579;
+  --teacher-panel-line:#efdae1;
+  --teacher-panel-pale:#fff1f3;
+  --teacher-panel-coral:linear-gradient(180deg,#e23d57,#bc2140);
+}
+html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
+  > :is(.rubric-content,.dm-member-sheet) {
+  box-sizing:border-box;
+  width:min(94vw,610px)!important;
+  max-width:none!important;
+  max-height:88dvh!important;
+  overflow:auto!important;
+  padding:clamp(16px,4vw,26px)!important;
+  border:1px solid var(--teacher-panel-line)!important;
+  border-radius:24px!important;
+  background:#fff!important;
+  color:var(--teacher-panel-ink)!important;
+  box-shadow:0 20px 60px #29243745!important;
+}
+html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
+  :is(.dm-teacher-panel-title,#dmTeacherChangeInboxTitle) {
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  margin:0 42px 14px 0!important;
+  visibility:visible!important;
+  opacity:1!important;
+  color:var(--teacher-panel-ink)!important;
+  text-align:start!important;
+  font:950 clamp(19px,5vw,25px)/1.2 Nunito,system-ui,sans-serif!important;
+}
+.dm-teacher-panel-title span,
+#dmTeacherChangeInboxTitle::before {
+  display:grid;
+  place-items:center;
+  width:40px;
+  height:40px;
+  flex:none;
+  border-radius:13px;
+  background:var(--teacher-panel-pale);
+  font-size:20px;
+}
+#dmTeacherChangeInboxTitle::before {content:"👥"}
+html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
+  :is(.dm-member-close,.game-close-btn) {
+  min-width:36px!important;
+  min-height:36px!important;
+  background:var(--teacher-panel-pale)!important;
+  color:#9f1935!important;
+}
+#dmTeacherChangeInbox .dm-request-status:not(:empty),
+#duyuruYonetimModal #duyuruListeAlani {
+  padding:12px;
+  border-radius:13px;
+  background:var(--teacher-panel-pale);
+  color:var(--teacher-panel-muted)!important;
+}
+#dmTeacherChangeInbox .dm-request-status:empty,
+#dmTeacherChangeInbox .dm-request-list:empty {display:none}
+#dmTeacherChangeInbox .dm-request-list {display:grid;gap:8px}
+#dmTeacherChangeInbox article {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid var(--teacher-panel-line);
+  border-radius:14px;
+}
+#dmTeacherChangeInbox article p {margin:0;overflow-wrap:anywhere}
+#dmTeacherChangeInbox article>div {display:flex;gap:8px}
+#dmTeacherChangeInbox article button,
+#duyuruYonetimModal button[onclick*="duyuruEkleGonder"],
+#ogretmenSohbetModal #ogretmenCevapButton {
+  min-height:44px!important;
+  padding:8px 14px!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:var(--teacher-panel-coral)!important;
+  color:#fff!important;
+  font:900 14px/1.2 Nunito,system-ui,sans-serif!important;
+  cursor:pointer;
+}
+#dmTeacherChangeInbox article button[data-decision="rejected"] {
+  background:var(--teacher-panel-pale)!important;
+  color:#9f1935!important;
+}
+#dmTeacherChangeInbox article button:disabled {opacity:.65;cursor:wait}
+#duyuruYonetimModal .dm-teacher-form-title {
+  margin:0 0 12px;
+  color:#a8223f;
+  font:900 17px/1.2 Nunito,system-ui,sans-serif;
+}
+#duyuruYonetimModal .rubric-field label {font-size:13px!important}
+#duyuruYonetimModal.dm-own-class-announcements .rubric-field:has(> #duyuruHerkesCb),
+#duyuruYonetimModal.dm-own-class-announcements .rubric-field:has(> #duyuruHedefSecimAlani) {
+  display:none!important;
+}
+#duyuruYonetimModal :is(input:not([type="checkbox"]),select,textarea),
+#ogretmenSohbetModal #ogretmenCevapInput {
+  min-height:44px;
+  padding:9px 12px!important;
+  border:1px solid var(--teacher-panel-line)!important;
+  border-radius:12px!important;
+  background:#fffbfc!important;
+  color:var(--teacher-panel-ink)!important;
+  font-size:16px!important;
+}
+#ogretmenSohbetModal .ogretmen-sohbet-liste-satir {
+  display:flex!important;
+  align-items:center;
+  gap:10px;
+  width:100%;
+  min-height:64px;
+  margin:0 0 8px;
+  padding:9px 12px;
+  border:1px solid var(--teacher-panel-line);
+  border-radius:14px;
+  background:#fff;
+  color:var(--teacher-panel-ink);
+  text-align:start;
+  cursor:pointer;
+}
+#ogretmenSohbetModal .ogretmen-sohbet-liste-satir:hover {background:var(--teacher-panel-pale)}
+#ogretmenSohbetModal .dm-chat-initial {
+  display:grid;
+  place-items:center;
+  flex:0 0 40px;
+  height:40px;
+  border-radius:50%;
+  background:var(--teacher-panel-pale);
+  color:#a8223f;
+  font:900 17px/1 Nunito,system-ui,sans-serif;
+}
+#ogretmenSohbetModal .dm-chat-preview {display:grid;gap:3px;min-width:0;flex:1}
+#ogretmenSohbetModal .ogretmen-sohbet-isim {font-size:15px;color:var(--teacher-panel-ink)}
+#ogretmenSohbetModal .ogretmen-sohbet-onizleme {font-size:13px;color:var(--teacher-panel-muted)}
+#ogretmenSohbetModal .dm-chat-chevron {font-size:25px;color:#a8223f}
+#ogretmenSohbetModal .ogretmen-sohbet-mesaj-alani {
+  border-radius:14px;
+  background:#fff5f6;
+}

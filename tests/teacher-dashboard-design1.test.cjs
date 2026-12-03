@@ -47,7 +47,7 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
 
  }
  assert.match(source,/teacher-dashboard-selected\.css\?v=20261130-coral-home/);
- assert.ok(index.includes('teacher-workspace.js?v=20261203-student-requests'));
+ assert.ok(index.includes('teacher-workspace.js?v=20261203-teacher-panels'));
  assert.match(css,/\.dm-midnight-actions\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
  assert.match(portal,/\['league','trophy','Sınıfım'\]/);
  assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
