@@ -1,4 +1,4 @@
-import {assignmentKind,contentAssignment,storyAssignmentCompleted} from './homework-content.mjs';
+import {assignmentKind,contentAssignment,storyAssignmentCompleted,studentAssignments} from './homework-content.mjs';
 import {parentCenterAPI} from './parent-center.mjs';
 import {adminEmailAPI} from './admin-email.mjs';
 import {iosAdRewards} from './ios-ad-rewards.mjs';
@@ -1281,7 +1281,7 @@ async function iceAktar(body: any) {
 
 const teacherPortal=teacherPortalAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,issueSession,mailShell:mailKabugu,escape:hk,queue:kuyrugaEkle,codeKey:adminKey});
 const smartboard=smartboardAPI({db:supabase,json,hash:sha256,hashPassword,issueSession,codeKey:adminKey});
-const parentCenter=parentCenterAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,queue:kuyrugaEkle,escape:hk,mailShell:mailKabugu,auth,issueSession,secret:adminKey,eligibleForParentCode:(student:any)=>!isDemo(student)});
+const parentCenter=parentCenterAPI({db:supabase,json,hash:sha256,hashPassword,verifyPassword,queue:kuyrugaEkle,escape:hk,mailShell:mailKabugu,auth,issueSession,secret:adminKey,getAssignmentAdminIds:async()=>(await yoneticiler()).ids,eligibleForParentCode:(student:any)=>!isDemo(student)});
 const onboarding = onboardingAPI({db:supabase,json,hash:sha256,studentByName,verifyPassword,attempts:denemeSay,audit:denemeYaz,sendQueued:kuyrukSatiriGonder,mailShell:mailKabugu,escape:hk,issueSession,afterVerified:(sid:string)=>teacherPortal.ensureCode(sid)});
 
 /* [20 Eki 2026, kullanıcı onaylı] "teacher" hesabı panelde her şeye erişir: yalnızca öğrenci
@@ -2620,13 +2620,15 @@ async function handle(req: Request, proxy: any = null) {
   if (op === "odevlerim") {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     const s = await hedefOgrenci(a, name); if (!s) return json({ ok: true, liste: [] });
-    const { data: odevler } = await supabase.from("assignments").select("*").eq("active", true).eq("class_no", Number(s.class_no) || -1).order("created_at", { ascending: false }).limit(60);
-    const Yd = await yoneticiler();
-    const benim = (odevler || []).filter((o: any) => (!o.branch || encName(o.branch) === encName(s.branch)) && (!o.teacher_id || Yd.ids.has(o.teacher_id) || o.teacher_id === s.teacher_id));
-    const ids = benim.map((o: any) => o.id);
-    const { data: durum } = ids.length ? await supabase.from("assignment_status").select("assignment_id,stars,done_at").eq("student_id", s.id).in("assignment_id", ids) : { data: [] };
-    const d = new Map((durum || []).map((x: any) => [x.assignment_id, x]));
-    return json({ ok: true, liste: benim.map((o: any) => ({ id: o.id, tur: assignmentKind(o), baslik: o.title, veri: o.payload, sonTarih: o.due_date, not: o.note, atandi: o.created_at, yapildi: d.has(o.id), yildiz: (d.get(o.id) as any)?.stars || 0 })) });
+    try {
+      const records = await studentAssignments(supabase, s, async () => (await yoneticiler()).ids);
+      return json({ ok: true, liste: records.map(({assignment:o, completion}) => ({
+        id: o.id, tur: assignmentKind(o), baslik: o.title, veri: o.payload, sonTarih: o.due_date,
+        not: o.note, atandi: o.created_at, yapildi: Boolean(completion), yildiz: completion?.stars || 0
+      })) });
+    } catch {
+      return json({ok:false,mesaj:"Ödevler yüklenemedi. Tekrar dene."},503);
+    }
   }
   if (op === "odevTamamla") {
     const name = String(body.ogrenci || ""); const deny = await requireStudent(a, name); if (deny) return deny;

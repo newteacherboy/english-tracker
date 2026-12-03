@@ -82,6 +82,16 @@
   if(!dashboard){render('Veli Paneli',empty()+btn('Hesap Ayarları','account','link'));return;}
   if(tab==='home')home();else if(tab==='homework')homeworkView();else if(tab==='practice')practiceHome();else if(tab==='growth')growth();else family();
  }
+ async function loadHomeworks(){
+  try{
+   const result=await api('parentHomeworks');
+   if(!Array.isArray(result.homeworks))throw Error('Ödev listesi alınamadı.');
+   dashboard={...dashboard,homeworks:result.homeworks};
+   homeworkView();
+  }catch{
+   render('Ödevler',childTop()+'<h1>Öğretmen Ödevleri</h1><div class="pc-empty"><p>Ödevler şu anda yüklenemedi.</p>'+btn('Tekrar Dene','retry-homeworks','secondary')+'</div>');
+  }
+ }
  function homeworkView(){
   const all=Array.isArray(dashboard?.homeworks)?dashboard.homeworks:[];
   const doneCount=all.filter(h=>h.done).length,pendingCount=all.length-doneCount;
@@ -260,7 +270,12 @@
   if(name==='retry-session'){await resumeSession();return;}
   if(name==='refresh'){await load();return;}if(name==='resend'){const r=await api('parentResend');error(r.mailed?'Doğrulama e-postası kuyruğa alındı.':'E-posta şu an gönderilemedi. Biraz sonra tekrar dene.');return;}
   if(name==='forgot'){render('Şifremi Unuttum','<form data-form="forgot">'+field('E-posta adresi','email','email','','required autocomplete="email"')+'<button class="pc-primary">Yenileme Bağlantısı Gönder</button></form>',{noNav:true,back:true});return;}
-  if(name==='tab'){tab=el.dataset.tab;if(childId)dashboard=await api('parentDashboard');showTab();return;}
+  if(name==='tab'){
+   tab=el.dataset.tab;
+   if(tab==='homework'&&dashboard){await loadHomeworks();return;}
+   if(childId)dashboard=await api('parentDashboard');showTab();return;
+  }
+  if(name==='retry-homeworks'){await loadHomeworks();return;}
   if(name==='back'){if(!me){authForm();return;}showTab();return;}
   if(name==='children'){childrenView();return;}
   if(name==='select-child'){lastSetup={source:'last',count:5,content:'all',types:['choice']};words=[];childId=el.dataset.id;localStorage.setItem(CHILD,childId);dashboard=await api('parentDashboard');showTab();return;}
