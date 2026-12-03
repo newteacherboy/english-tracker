@@ -1,11 +1,15 @@
 /* Personal inbox. Uses the existing portal session and server-side social policy. */
 (()=>{'use strict';
 const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'').trim();
-const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
+const token=()=>localStorage.getItem('ing_token')||'';
 const eligible=()=>!!who()&&!['teacher','dijimedu_demo'].includes(who().toLowerCase())&&!window.dmGuestMode&&!window.dmTeacherPortalMode&&!window.siniftaOynananOgrenci;
 const bell=document.createElement('button');bell.type='button';bell.className='dm-center-bell';bell.setAttribute('aria-label','Bildirimler');bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-expanded','false');bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8.5-3 9.5h18c0-1-3-2.5-3-9.5Z"/><path d="M10 21h4"/></svg><span class="dm-center-count" hidden></span>';
 let owner='',session='',items=[],unread=0,layer=null,trigger=null,secondary=null,history=false,last=0,pending=null,serial=0,failed=false;
-function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;serial++;close();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
+let homeworkNotice=null,homeworkShown=false,homeworkReceipts=[],savingReceipt=false;
+function clearHomeworkNotice(){
+ homeworkNotice?.remove();homeworkNotice=null;homeworkShown=false;homeworkReceipts=[];savingReceipt=false;
+}
+function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;serial++;close();clearHomeworkNotice();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
 function paintBadge(){
  for(const button of [bell,secondary].filter(Boolean)){
   const badge=button.querySelector('span');
@@ -14,14 +18,22 @@ function paintBadge(){
  }
  document.dispatchEvent(new CustomEvent('dm:notifications-updated',{detail:{unread}}));
 }
-async function rpc(action='list',id=null){
+async function request(name,data){
  if(!session)throw Error('Öğrenci oturumu gerekli.');
  const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),9000);
- try{const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/dm_notification_center',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:session,p_action:action,p_id:id}),signal:ctrl.signal});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.message||'Bildirimler yüklenemedi.');return d;}finally{clearTimeout(timer);}
+ try{
+  const r=await fetch(SUPABASE_URL+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_token:session,...data}),signal:ctrl.signal});
+  const d=await r.json();if(!r.ok||!d.ok)throw Error(d.message||'Bildirimler yüklenemedi.');return d;
+ }finally{clearTimeout(timer);}
 }
-function apply(d){items=Array.isArray(d.items)?d.items:[];unread=Math.max(0,Number(d.unread)||0);last=Date.now();failed=false;paintBadge();render();}
+const rpc=(action='list',id=null)=>request('dm_notification_center',{p_action:action,p_id:id});
+function apply(d){
+ items=Array.isArray(d.items)?d.items:[];unread=Math.max(0,Number(d.unread)||0);
+ last=Date.now();failed=false;paintBadge();render();
+ showHomeworkNotice();
+}
 async function refresh(force=false){reset();if(!owner||!session||document.hidden||(!force&&!bell.isConnected&&!secondary?.getClientRects().length))return;if(pending)return pending;if(!force&&Date.now()-last<120000)return;const at=serial;const task=(async()=>{try{const d=await rpc();if(at===serial)apply(d);}catch(e){if(at===serial){failed=!items.length;last=Date.now();render();}}})();pending=task;try{await task;}finally{if(pending===task)pending=null;}}
-const styles={canliDuelloDavet:['⚔️','Canlı düello daveti'],sureSandik:['🎁','Öğrenme sandığı'],ogretmen:['👨‍🏫','Öğretmen bildirimi'],canliDuelloSonuc:['⚔️','Düello sonucu'],sanalDuelloSonuc:['⚔️','Düello sonucu'],duello:['⚔️','Düello daveti'],duelloSonuc:['⚔️','Düello sonucu'],duelloYanit:['⚔️','Düello yanıtı'],oyunDavet:['🎮','Oyun daveti'],rozet:['🏅','Yeni rozet'],odul:['🎁','Ödül'],tuy:['🪶','Kuş tüyü'],mesaj:['💬','Yeni mesaj'],takip:['👥','Yeni takipçi'],hediye:['🎁','Hediye'],enerji:['⚡','Enerji hediyesi'],duyuru:['📢','Duyuru'],lig:['🏆','Lig'],gorev:['📋','Görev'],uyelik:['👑','Üyelik']};
+const styles={canliDuelloDavet:['⚔️','Canlı düello daveti'],sureSandik:['🎁','Öğrenme sandığı'],ogretmen:['👨‍🏫','Öğretmen bildirimi'],canliDuelloSonuc:['⚔️','Düello sonucu'],sanalDuelloSonuc:['⚔️','Düello sonucu'],duello:['⚔️','Düello daveti'],duelloSonuc:['⚔️','Düello sonucu'],duelloYanit:['⚔️','Düello yanıtı'],oyunDavet:['🎮','Oyun daveti'],rozet:['🏅','Yeni rozet'],odul:['🎁','Ödül'],tuy:['🪶','Kuş tüyü'],mesaj:['💬','Yeni mesaj'],takip:['👥','Yeni takipçi'],hediye:['🎁','Hediye'],enerji:['⚡','Enerji hediyesi'],duyuru:['📢','Duyuru'],lig:['🏆','Lig'],gorev:['📋','Görev'],odev:['📚','Ödev'],uyelik:['👑','Üyelik']};
 function date(x){if(!x)return '';try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(x));}catch{return '';}}
 const resultTypes=new Set(['canliDuelloSonuc','sanalDuelloSonuc','duelloSonuc']);
 
@@ -62,7 +74,9 @@ function headline(n){
 function notificationIcon(type){
  const kind=resultTypes.has(type)||/Duello|duello/.test(type)?'swords':type==='enerji'?'bolt':type==='takip'?'people':type==='lig'?'trophy':'';
  if(kind)return '<svg viewBox="0 0 32 32" aria-hidden="true"><use href="friends-assets/icons.svg#'+kind+'"></use></svg>';
- const path=type==='mesaj'
+ const path=type==='odev'
+  ?'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 9h6m-6 4h6m-6 4h4"/>'
+  :type==='mesaj'
   ?'<path d="M4 5h16v12H9l-5 4z"/>'
   :type==='hediye'||type==='odul'||type==='sureSandik'
   ?'<path d="M3 8h18v5H3zM5 13v8h14v-8M12 8v13M12 8C1 8 7-3 12 8c5-11 11 0 0 0Z"/>'
@@ -88,6 +102,54 @@ function locate(){
 }
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
 function button(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b;}
+function openHomework(){
+ if(typeof window.sanaOzelTamEkranAc!=='function')return false;
+ window.sanaOzelTamEkranAc();
+ void window.dmOdevYenile?.();
+ return true;
+}
+async function saveHomeworkReceipts(){
+ if(!homeworkReceipts.length||savingReceipt)return;
+ const at=serial,ids=homeworkReceipts;
+ savingReceipt=true;
+ try{
+  await request('dm_homework_notice_seen',{p_ids:ids});
+  if(at===serial)homeworkReceipts=[];
+ }catch{/* Retry on the next successful refresh. */}
+ finally{if(at===serial)savingReceipt=false;}
+}
+function showHomeworkNotice(){
+ void saveHomeworkReceipts();
+ const surface=window.dmNoticeSurface;
+ if(homeworkShown||homeworkNotice?.isConnected||!surface||document.hidden)return;
+ const assigned=items.filter(item=>item.tur==='odev'&&item.homeworkPopup===true&&item.sat);
+ if(!assigned.length)return;
+ const at=serial,previous=document.activeElement,notice=el('aside','');
+ notice.id='dmHomeworkNotice';
+ notice.dataset.papiNotice='';notice.dataset.noticeKind='homework';notice.dataset.noticeSize='balanced';
+ notice.dataset.noticeMood='happy';
+ const heading=el('h2','',assigned.length===1?'Yeni ödevin var!':assigned.length+' yeni ödevin var!');
+ const preview=el('ul','dm-homework-notice-list');
+ assigned.slice(0,3).forEach(item=>preview.append(el('li','',summary(item))));
+ if(assigned.length>3)preview.append(el('li','', '+'+(assigned.length-3)+' ödev daha'));
+ const path=el('p','dm-homework-notice-path','Profil › Ödevlerim');
+ const remember=()=>{
+  if(at!==serial||homeworkShown)return;
+  homeworkShown=true;homeworkReceipts=assigned.map(item=>item.sat);
+  void saveHomeworkReceipts();
+ };
+ const dismiss=()=>{
+  remember();notice.remove();
+  if(homeworkNotice===notice)homeworkNotice=null;
+  if(previous?.isConnected)previous.focus({preventScroll:true});
+ };
+ const go=button('Ödevlerime Git',()=>{dismiss();openHomework();});
+ go.dataset.noticePrimary='';
+ const later=button('Daha Sonra',dismiss);later.dataset.noticeKeepClose='';later.dataset.noticeClose='';
+ notice.append(heading,preview,path,go,later);
+ homeworkNotice=notice;document.body.append(notice);surface.adopt(notice);
+ surface.later(notice,remember,150);
+}
 function render(){
  if(!layer)return;
  const panel=layer.firstElementChild,previous=panel.querySelector('.dm-center-list')?.scrollTop||0;
@@ -142,7 +204,7 @@ function detail(n,onAction=null){
  box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(n.tarih)));
  if(onAction){
   const status=el('p','dm-center-date');status.setAttribute('role','status');status.hidden=true;
-  const go=button(n.tur==='canliDuelloSonuc'?'Sonucu aç':'İlgili ekranı aç',async()=>{
+  const go=button(n.tur==='odev'?'Ödevlerime Git':n.tur==='canliDuelloSonuc'?'Sonucu aç':'İlgili ekranı aç',async()=>{
    go.disabled=true;status.hidden=true;
    try{if(await onAction()){host.remove();return;}}catch{}
    if(!host.isConnected)return;
@@ -189,6 +251,7 @@ async function choose(n){
  return detail({...item,title:headline(item)},action);
 }
 async function navigate(item){
+ if(item.tur==='odev')return openHomework();
  const kind=requestKind(item);
  if(kind){
   if(await call(window.dmTeam,'navigateRequests',kind))return true;
@@ -262,6 +325,6 @@ window.addEventListener('resize',locate);
 window.visualViewport?.addEventListener('resize',locate);
 function mount(hud){reset();if(!eligible())return;if(bell.parentElement!==hud){hud.append(bell);void refresh();}if(layer)requestAnimationFrame(locate);}
 function detach(){if(trigger===bell)close(false);bell.remove();}
-document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{serial++;close();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
+document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{serial++;close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
 window.dmNotificationCenter={mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread};
 })();
