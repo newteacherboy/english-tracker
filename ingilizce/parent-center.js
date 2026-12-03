@@ -5,11 +5,11 @@
  const app=document.getElementById('parentApp');
  const KEY='dm_parent_session_v1',CHILD='dm_parent_child_v1';
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const paths={home:'M3 10l9-7 9 7v11h-6v-7H9v7H3z',practice:'m8 4 12 8-12 8z',growth:'M5 20V12m7 8V4m7 16V8',family:'M2 21v-2a5 5 0 0 1 10 0v2m2-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0m8 14v-2a5 5 0 0 0-5-5m1-10a4 4 0 0 1 0 7',bell:'M4 17h16l-2-4V8a6 6 0 0 0-12 0v5zm5 4h6',back:'m15 5-7 7 7 7',book:'M3 4c5-1 7 0 9 2 2-2 4-3 9-2v15c-5-1-7 0-9 2-2-2-4-3-9-2zm9 2v15'};
+ const paths={home:'M3 10l9-7 9 7v11h-6v-7H9v7H3z',homework:'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2m-6 9 2 2 4-4',practice:'m8 4 12 8-12 8z',growth:'M5 20V12m7 8V4m7 16V8',family:'M2 21v-2a5 5 0 0 1 10 0v2m2-14a4 4 0 1 1-8 0 4 4 0 0 1 8 0m8 14v-2a5 5 0 0 0-5-5m1-10a4 4 0 0 1 0 7',bell:'M4 17h16l-2-4V8a6 6 0 0 0-12 0v5zm5 4h6',back:'m15 5-7 7 7 7',book:'M3 4c5-1 7 0 9 2 2-2 4-3 9-2v15c-5-1-7 0-9 2-2-2-4-3-9-2zm9 2v15'};
  const icon=name=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(paths[name]||paths.book)+'"/></svg>';
  const btn=(label,action,kind='primary',extra='')=>'<button type="button" class="pc-'+kind+'" data-action="'+action+'" '+extra+'>'+esc(label)+'</button>';
- const row=(label,action,detail='',extra='')=>'<button class="pc-row" type="button" data-action="'+action+'" '+extra+'>'+icon(({teacher:'family',settings:'bell',goal:'growth',history:'growth',weekly:'book',cards:'book',account:'family',membership:'growth'})[action]||'book')+'<span>'+esc(label)+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><span aria-hidden="true" style="flex:0">›</span></button>';
- const badge=plan=>'<span class="pc-badge '+(plan==='free'?'free':'')+'">'+({premium_pro:'Premium Pro',pro:'Pro',free:'Free'}[plan]||'Free')+'</span>';
+ const row=(label,action,detail='',extra='')=>'<button class="pc-row" type="button" data-action="'+action+'" '+extra+'>'+icon(({teacher:'family',settings:'bell',goal:'growth',history:'growth',weekly:'book',cards:'book',account:'family',membership:'growth',homework:'homework'})[action]||'book')+'<span>'+esc(label)+(detail?'<small>'+esc(detail)+'</small>':'')+'</span><span aria-hidden="true" style="flex:0">›</span></button>';
+ const badge=()=>'';
  const studentMode=new URLSearchParams(location.search).get('ogrenci')==='1';
  const embeddedAuth=window.parent!==window&&new URLSearchParams(location.search).get('dijiEmbed')==='1'&&!studentMode;
  const loginOptions=new URLSearchParams(location.search);
@@ -21,7 +21,7 @@
   if(networkCount&&!state){state=document.createElement('div');state.id='pcNetwork';state.setAttribute('role','status');state.textContent='Veriler yükleniyor…';state.style.cssText='position:fixed;top:calc(env(safe-area-inset-top) + 45px);left:50%;transform:translateX(-50%);width:min(100%,490px);z-index:40;padding:8px 16px;text-align:center;background:#e4f3ed;color:#154237;font:600 12px system-ui';document.body.append(state);}
   if(!networkCount)state?.remove();
  }
- let token=localStorage.getItem(KEY)||'',me=null,childId=localStorage.getItem(CHILD)||'',dashboard=null,tab='home',screen='',busy=false,practice=null,selection='',words=[],cardIndex=0,cardBack=false,lastSetup={source:'last',count:5,content:'all',types:['choice']},pendingAnswer=null,pendingStart=null,memoryPicked=null,memoryMatches=0,memoryMistake=false,cardRatings={},cardSession='',lessonQuestion=null;
+ let token=localStorage.getItem(KEY)||'',me=null,childId=localStorage.getItem(CHILD)||'',dashboard=null,tab='home',hwFilter='all',screen='',busy=false,practice=null,selection='',words=[],cardIndex=0,cardBack=false,lastSetup={source:'last',count:5,content:'all',types:['choice']},pendingAnswer=null,pendingStart=null,memoryPicked=null,memoryMatches=0,memoryMistake=false,cardRatings={},cardSession='',lessonQuestion=null;
  const pendingKey=()=> 'dm_home_pending:'+childId;
  function persistPending(){if(pendingAnswer)localStorage.setItem(pendingKey(),JSON.stringify(pendingAnswer));else localStorage.removeItem(pendingKey());}
  async function api(islem,data={}){
@@ -46,7 +46,10 @@
   document.title=(title||'Veli Paneli')+' · Diji-Medu';
   const navEl=app.querySelector('.pc-nav');if(!navEl)app.querySelector('.pc-shell').classList.add('pc-no-nav');
  }
- function nav(){return '<nav class="pc-nav" aria-label="Veli paneli sekmeleri">'+[['home','Ana Sayfa'],['practice','Evde Pratik'],['growth','Gelişim'],['family','Ailem']].map(([key,label])=>'<button type="button" data-action="tab" data-tab="'+key+'" '+(tab===key?'aria-current="page"':'')+'>'+icon(key)+label+'</button>').join('')+'</nav>';}
+ function nav(){
+  const pendingHw=Array.isArray(dashboard?.homeworks)?dashboard.homeworks.filter(h=>!h.done).length:0;
+  return '<nav class="pc-nav" aria-label="Veli paneli sekmeleri">'+[['home','Ana Sayfa'],['homework','Ödevler'],['practice','Evde Pratik'],['growth','Gelişim'],['family','Ailem']].map(([key,label])=>'<button type="button" data-action="tab" data-tab="'+key+'" '+(tab===key?'aria-current="page"':'')+'>'+icon(key)+label+(key==='homework'&&pendingHw?'<i class="pc-nav-badge">'+Math.min(9,pendingHw)+(pendingHw>9?'+':'')+'</i>':'')+'</button>').join('')+'</nav>';
+ }
  function field(label,name,type='text',value='',extra=''){return '<label class="pc-field">'+esc(label)+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';}
  const normalizeAccessCode=value=>String(value??'').replace(/[\s\-–—]/g,'').toUpperCase();
  const validAccessCode=code=>/^[2-9A-HJ-NP-Z]{12}$/.test(code);
@@ -72,12 +75,52 @@
   showTab();
  }
  function verifyView(){render('E-posta Onayı','<h1>Son bir adım</h1><p>Doğrulama bağlantısı e-posta adresine gönderildi.</p><p>'+esc(me.parent.email)+'</p>'+btn('Doğrulamayı Kontrol Et','refresh')+btn('E-postayı Tekrar Gönder','resend','secondary')+btn('Çıkış Yap','logout','link'),{noNav:true,screen:'verify'});}
- function childTop(){const child=dashboard.student,scoped=!!me.parent.codeStudentId;return '<div class="pc-top">'+(scoped?'<div class="pc-child-picker">':'<button class="pc-child-picker" data-action="children" aria-label="Öğrenci seç veya ekle" aria-haspopup="dialog">')+'<span class="pc-avatar">'+esc(child.name.trim().slice(0,1).toLocaleUpperCase('tr'))+'</span><span><strong>'+esc(child.name)+'</strong><small>'+(child.classNo?child.classNo+'. sınıf':'Öğrenci hesabı')+'</small></span>'+(scoped?'</div>':'<span class="pc-chevron">⌄</span></button>')+badge(dashboard.plan)+'<button class="pc-icon pc-count" data-action="notices" aria-label="Öğretmen bildirimleri">'+icon('bell')+(dashboard.notices.length?'<b>'+Math.min(9,dashboard.notices.length)+(dashboard.notices.length>9?'+':'')+'</b>':'')+'</button></div>';}
- function childrenView(){render('Öğrencilerim','<h1>Birlikte kiminle çalışalım?</h1>'+me.children.map(c=>row(c.full_name||c.username,'select-child',({premium_pro:'Premium Pro',pro:'Pro',free:'Free'})[c.plan],'data-id="'+c.id+'"')).join('')+btn('＋ Öğrenci ekle','link')+btn('Mevcut Öğrenciyi Kodla Bağla','link-code','link')+'<p class="pc-saved">İlk çocuk ve bir kardeş ücretsiz.</p>',{back:true});}
+ function childTop(){const child=dashboard.student,scoped=!!me.parent.codeStudentId;return '<div class="pc-top">'+(scoped?'<div class="pc-child-picker">':'<button class="pc-child-picker" data-action="children" aria-label="Öğrenci seç veya ekle" aria-haspopup="dialog">')+'<span class="pc-avatar">'+esc(child.name.trim().slice(0,1).toLocaleUpperCase('tr'))+'</span><span><strong>'+esc(child.name)+'</strong><small>'+(child.classNo?child.classNo+'. sınıf':'Öğrenci hesabı')+'</small></span>'+(scoped?'</div>':'<span class="pc-chevron">⌄</span></button>')+'<button type="button" class="pc-switch-student-btn" data-action="switch-student" aria-label="Öğrenci hesabına geç">🎓 Öğrenciye Geç</button><button class="pc-icon pc-count" data-action="notices" aria-label="Öğretmen bildirimleri">'+icon('bell')+(dashboard.notices.length?'<b>'+Math.min(9,dashboard.notices.length)+(dashboard.notices.length>9?'+':'')+'</b>':'')+'</button></div>';}
+ function childrenView(){render('Öğrencilerim','<h1>Birlikte kiminle çalışalım?</h1>'+me.children.map(c=>row(c.full_name||c.username,'select-child','','data-id="'+c.id+'"')).join('')+btn('＋ Öğrenci ekle','link')+btn('Mevcut Öğrenciyi Kodla Bağla','link-code','link')+'<p class="pc-saved">Tüm özellikler ücretsiz olarak kullanıma açık.</p>',{back:true});}
  function empty(){return '<h1>Çocuğum</h1><div class="pc-empty"><h2>İlk çocuğunu ekle</h2><p>Mevcut öğrenci hesabını kodla bağlayabilir veya çocuğun için hesap oluşturabilirsin.</p></div>'+btn('Öğrenci Ekle','create-child')+btn('Mevcut Öğrenciyi Kodla Bağla','link-code','secondary');}
  function showTab(){
   if(!dashboard){render('Veli Paneli',empty()+btn('Hesap Ayarları','account','link'));return;}
-  if(tab==='home')home();else if(tab==='practice')practiceHome();else if(tab==='growth')growth();else family();
+  if(tab==='home')home();else if(tab==='homework')homeworkView();else if(tab==='practice')practiceHome();else if(tab==='growth')growth();else family();
+ }
+ function homeworkView(){
+  const all=Array.isArray(dashboard?.homeworks)?dashboard.homeworks:[];
+  const doneCount=all.filter(h=>h.done).length,pendingCount=all.length-doneCount;
+  const pct=all.length?Math.round((doneCount/all.length)*100):0;
+  const filtered=hwFilter==='pending'?all.filter(h=>!h.done):hwFilter==='done'?all.filter(h=>h.done):all;
+  const sorted=[...filtered].sort((a,b)=>Number(!!a.done)-Number(!!b.done));
+  const kindLabel=k=>({oyun:'🎮 Oyun',ders:'📚 Konu Anlatımı',hikaye:'📖 Hikâye',diyalog:'💬 Diyalog',test:'📝 Test',etkinlik:'✏️ Etkinlik',parkur:'🗺️ Parkur',video:'🎬 Video'})[k]||'📝 Ödev';
+  const fmtDate=d=>{if(!d)return '';const t=Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(String(d))?d+'T23:59:59+03:00':d);return Number.isFinite(t)?new Date(t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):String(d);};
+  const cards=sorted.length?sorted.map(o=>{
+   const due=fmtDate(o.dueDate),doneAt=fmtDate(o.doneAt);
+   const meta=[];
+   if(o.done&&doneAt)meta.push('Tamamlandı: '+doneAt);
+   else if(due)meta.push('Son tarih: '+due);
+   if(o.done&&o.stars>0)meta.push('⭐ '+o.stars+' yıldız');
+   if(o.done&&o.score>0)meta.push(o.score+' puan');
+   return '<article class="pc-hw-card '+(o.done?'is-done':'is-pending')+'">'+
+    '<div class="pc-hw-top">'+
+     '<span class="pc-hw-kind">'+kindLabel(o.kind)+'</span>'+
+     '<span class="pc-hw-status '+(o.done?'is-done':'is-pending')+'">'+(o.done?'✓ Yapıldı':'⏳ Yapılmadı')+'</span>'+
+    '</div>'+
+    '<h3>'+esc(o.title)+'</h3>'+
+    (o.note?'<p class="pc-hw-note">'+esc(o.note)+'</p>':'')+
+    (meta.length?'<div class="pc-hw-meta">'+meta.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>':'')+
+    '<button type="button" class="'+(o.done?'pc-secondary':'pc-primary')+' pc-hw-btn" data-action="hw-start" data-id="'+esc(o.id)+'">'+(o.done?'🔄 Tekrar Çöz / İncele':'▷ Ödeve Başla')+'</button>'+
+   '</article>';
+  }).join(''):'<div class="pc-empty"><h2>'+(all.length?'Bu filtrede ödev yok':'Henüz atanmış ödev yok')+'</h2><p>'+(all.length?'Diğer sekmeye geçerek tüm ödevleri görebilirsin.':'Öğretmenin ödev verdiğinde burada otomatik görünecek.')+'</p></div>';
+  render('Ödevler',childTop()+
+   '<h1>Öğretmen Ödevleri</h1>'+
+   '<div class="pc-hw-summary">'+
+    '<div class="pc-hw-kpis"><span><b>'+all.length+'</b><small>Toplam</small></span><span class="is-done"><b>'+doneCount+'</b><small>Yapıldı</small></span><span class="is-pending"><b>'+pendingCount+'</b><small>Bekliyor</small></span></div>'+
+    '<div class="pc-progress"><i style="width:'+pct+'%"></i></div>'+
+    '<small class="pc-hw-pct">Tamamlanma oranı: %'+pct+'</small>'+
+   '</div>'+
+   '<div class="pc-segment">'+
+    '<button type="button" data-action="hw-filter" data-filter="all" class="'+(hwFilter==='all'?'active':'')+'">Tümü ('+all.length+')</button>'+
+    '<button type="button" data-action="hw-filter" data-filter="pending" class="'+(hwFilter==='pending'?'active':'')+'">Bekleyen ('+pendingCount+')</button>'+
+    '<button type="button" data-action="hw-filter" data-filter="done" class="'+(hwFilter==='done'?'active':'')+'">Yapılan ('+doneCount+')</button>'+
+   '</div>'+
+   '<div class="pc-hw-list">'+cards+'</div>');
  }
  function audioButton(action='speak',label='Dinle'){return '<button type="button" class="bz-ses rq-listen pc-audio" data-action="'+action+'" aria-label="'+esc(label)+'"><span class="rq-speaker-disc" aria-hidden="true"></span><small>'+esc(label)+'</small></button>';}
  function goalCard(){
@@ -90,18 +133,19 @@
   render('Ana Sayfa',childTop()+'<h1>Bugün birlikte öğrenelim</h1><div class="pc-metrics"><article>'+icon('practice')+'<span>Bugünün özeti<strong>'+count+' etkinlik</strong><small>'+(count?'Birlikte güzel ilerliyorsunuz':'Kısa bir tekrar için hazırsınız')+'</small></span></article><article>'+icon('book')+'<span>Öğrenilenler<strong>'+dashboard.words.length+' kelime</strong><small>Tamamlanan duraklardan</small></span></article></div>'+goalCard()+'<div class="pc-group">'+row('Son çalıştığı ünite','growth',stopLabel)+'</div><div class="pc-papi"><img src="discovery-assets/papi-merhaba.webp" alt="Papi"><p><strong>Papi ile 10 dakika</strong>Birlikte kelime, oyun ve kısa test.</p></div>'+btn('▷ 10 dakikalık pratiğe başla','daily')+'<div class="pc-group">'+row('Papi Bana Anlatsın','summary','Çocuğunun gelişimini sade Türkçe ile gör')+row('Evde Pratik','practice','Öğrendiklerini birlikte pekiştirin')+'</div>');
  }
  function practiceHome(){
-  const free=dashboard.plan==='free',remaining=free?Math.max(0,1-dashboard.usage.tests)+' test hakkı':'Sınırsız test',unfinished=dashboard.history.find(h=>!h.completedAt&&['test','game'].includes(h.kind));
+  const unfinished=dashboard.history.find(h=>!h.completedAt&&['test','game'].includes(h.kind));
   const tile=(title,action,sub,ic)=>'<button class="pc-tile" data-action="'+action+'">'+icon(ic)+'<span><strong>'+title+'</strong><small>'+sub+'</small></span></button>';
-  render('Evde Pratik',childTop()+'<p class="pc-intro">Öğrendiklerini birlikte pekiştirin.</p><button class="pc-feature" data-action="setup">'+icon('book')+'<span><strong>Bana Özel Test</strong><small>Çalıştığı konulardan, seviyesine uygun kısa test.</small><b>Test hazırla ›</b></span></button><div class="pc-tiles">'+tile('Kelime Kartları','cards','Gör, dinle, hatırla','book')+tile('Papi ile Oyna','games','Oyunlarla tekrar et','practice')+tile('Dinle ve Söyle','speaking','Kayıtlı seslerle çalış','bell')+tile('Cümle Kur','patterns','Kelimeleri sırala','book')+'</div>'+(unfinished?'<div class="pc-group">'+row('Yarım kalan çalışma','resume',unfinished.cursor+' / '+unfinished.total+' soru · Kaldığın yerden devam et','data-id="'+unfinished.id+'"')+'</div>':'')+'<div class="pc-group">'+row('Hataları Tekrar Et','weak','Zorlandığı kelimeleri birlikte pekiştirin')+row('Haftalık Program','weekly','Kısa ve düzenli bir çalışma planı')+row('Kaydedilmiş Çalışmalar','history','Sonuçlar ve devam eden çalışmalar')+'</div><p class="pc-saved">'+remaining+' · '+(dashboard.plan==='premium_pro'?'Sınırsız oyun':dashboard.plan==='pro'?'Günde 5 oyun':'Günde 1 oyun')+'</p>');
+  render('Evde Pratik',childTop()+'<p class="pc-intro">Öğrendiklerini birlikte pekiştirin.</p><button class="pc-feature" data-action="setup">'+icon('book')+'<span><strong>Bana Özel Test</strong><small>Çalıştığı konulardan, seviyesine uygun kısa test.</small><b>Test hazırla ›</b></span></button><div class="pc-tiles">'+tile('Kelime Kartları','cards','Gör, dinle, hatırla','book')+tile('Papi ile Oyna','games','Oyunlarla tekrar et','practice')+tile('Dinle ve Söyle','speaking','Kayıtlı seslerle çalış','bell')+tile('Cümle Kur','patterns','Kelimeleri sırala','book')+'</div>'+(unfinished?'<div class="pc-group">'+row('Yarım kalan çalışma','resume',unfinished.cursor+' / '+unfinished.total+' soru · Kaldığın yerden devam et','data-id="'+unfinished.id+'"')+'</div>':'')+'<div class="pc-group">'+row('Hataları Tekrar Et','weak','Zorlandığı kelimeleri birlikte pekiştirin')+row('Haftalık Program','weekly','Kısa ve düzenli bir çalışma planı')+row('Kaydedilmiş Çalışmalar','history','Sonuçlar ve devam eden çalışmalar')+'</div><p class="pc-saved">Tüm evde pratik çalışmaları ücretsiz olarak açık.</p>');
  }
  function growth(previous=false){
   const values=Object.values(dashboard.activity),max=Math.max(1,...values),dates=Object.keys(dashboard.activity);
   const bars=values.map((n,i)=>'<div class="pc-bar" style="height:'+Math.max(2,n/max*115)+'px"><b>'+n+'</b><span>'+esc(new Intl.DateTimeFormat('tr-TR',{weekday:'short'}).format(new Date(dates[i]+'T12:00:00Z')))+'</span></div>').join('');
-  render('Gelişim',childTop()+'<h1>'+esc(dashboard.student.name.split(' ')[0])+' için gelişim</h1>'+'<div class="pc-segment"><button data-action="current" class="'+(!previous?'active':'')+'">Bu hafta</button><button data-action="previous" class="'+(previous?'active':'')+'">Geçen hafta<small>Premium Pro</small></button></div><h2>Günlük tamamlanan çalışmalar</h2><div class="pc-chart" aria-label="Son yedi günün etkinlik sayıları">'+bars+'</div><div class="pc-stats"><span><b>'+dashboard.words.length+'</b>Çalışılan kelime / ifade</span><span><b>'+dashboard.totalStops+'</b>Tamamlanan durak</span></div><p>Kaydedilen oyun süresi '+Math.round(dashboard.gameSeconds/60)+' dakika.</p>'+row('Çalışılan Kelimeler','cards')+row('Evde Pratik Sonuçları','history')+row('Tekrar Önerileri','weak')+row('Aylık Aile Raporu','monthly','Premium Pro'));
+  render('Gelişim',childTop()+'<h1>'+esc(dashboard.student.name.split(' ')[0])+' için gelişim</h1>'+'<div class="pc-segment"><button data-action="current" class="'+(!previous?'active':'')+'">Bu hafta</button><button data-action="previous" class="'+(previous?'active':'')+'">Geçen hafta</button></div><h2>Günlük tamamlanan çalışmalar</h2><div class="pc-chart" aria-label="Son yedi günün etkinlik sayıları">'+bars+'</div><div class="pc-stats"><span><b>'+dashboard.words.length+'</b>Çalışılan kelime / ifade</span><span><b>'+dashboard.totalStops+'</b>Tamamlanan durak</span></div><p>Kaydedilen oyun süresi '+Math.round(dashboard.gameSeconds/60)+' dakika.</p>'+row('Çalışılan Kelimeler','cards')+row('Evde Pratik Sonuçları','history')+row('Tekrar Önerileri','weak')+row('Aylık Aile Raporu','monthly','Son 30 günün özeti'));
  }
  function family(){
   if(me.parent.codeStudentId){render('Ailem',childTop()+'<h1>Ailem</h1><div class="pc-group">'+row('Aile Hedefi','goal')+row('Öğretmen Bilgileri','teacher')+row('Bildirimler','settings')+row('Oturum Ayarları','account')+'</div>');return;}
-render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group">'+me.children.map(c=>row(c.full_name||c.username,'child',({premium_pro:'Premium Pro',pro:'Pro',free:'Free'})[c.plan],'data-id="'+c.id+'"')).join('')+'</div>'+btn('＋ Öğrenci ekle','link','secondary')+'<p class="pc-family-note">İlk çocuk ve bir kardeş ücretsiz.</p><div class="pc-group">'+row('Çocuğum İçin Hesap Oluştur','create-child','Henüz öğrenci hesabı yoksa')+row('Mevcut Öğrenciyi Kodla Bağla','link-code')+row('Aile Hedefi','goal')+row('Öğretmen Bilgileri','teacher')+row('Bildirimler','settings')+row('Hesap Ayarları','account','Hesap değiştir ve güvenli çıkış')+'</div>');}
+  render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group">'+me.children.map(c=>row(c.full_name||c.username,'child','','data-id="'+c.id+'"')).join('')+'</div>'+btn('＋ Öğrenci ekle','link','secondary')+'<p class="pc-family-note">Veli paneli tüm özellikleriyle ücretsizdir.</p><div class="pc-group">'+row('Çocuğum İçin Hesap Oluştur','create-child','Henüz öğrenci hesabı yoksa')+row('Mevcut Öğrenciyi Kodla Bağla','link-code')+row('Aile Hedefi','goal')+row('Öğretmen Bilgileri','teacher')+row('Bildirimler','settings')+row('Hesap Ayarları','account','Hesap değiştir ve güvenli çıkış')+'</div>');
+ }
  function linkView(){render('Çocuğunu Bağla','<h1>Çocuğumu Bağla</h1><p>6 haneli veli bağlama kodunu çocuğunun hesabından alabilirsin.</p><form data-form="link">'+field('Veli bağlama kodu','code','text','','required inputmode="numeric" pattern="[0-9]{6}" minlength="6" maxlength="6" autocomplete="one-time-code"')+'<button class="pc-primary">Çocuğumu Bağla</button></form>'+btn('Çocuğum İçin Hesap Oluştur','create-child','secondary')+'<p>İlk çocuk ve 1 kardeş ücretsiz.</p>',{back:true});}
  function setup(settings=lastSetup,kind='test'){
   tab='practice';
@@ -270,12 +314,23 @@ render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group
   if(name==='notices'){render('Bildirimler','<h1>Öğretmeninden</h1>'+(dashboard.notices.length?dashboard.notices.map(n=>'<article class="pc-row"><span>'+esc(n.message)+'<small>'+new Date(n.created_at).toLocaleDateString('tr-TR')+'</small></span></article>').join(''):'<p>Yeni öğretmen bildirimi yok.</p>')+btn('Bildirim Tercihleri','settings','secondary'),{back:true});return;}
   if(name==='settings'){settingsView();return;}
   if(name==='teacher'){const t=dashboard.teacher;render('Öğretmen Bilgileri',t?'<h1>'+esc(t.full_name||t.display_name)+'</h1><p>'+esc(t.school)+'</p>':'<p>Bu hesaba bağlı öğretmen bulunmuyor.</p>',{back:true});return;}
+  if(name==='hw-filter'){hwFilter=el.dataset.filter||'all';homeworkView();return;}
+  if(name==='hw-start'){
+   const hwId=el.dataset.id;if(!hwId)return;
+   const r=await api('parentSwitchStudent');
+   window.dmSavedParents?.forget(token);localStorage.removeItem(KEY);token='';
+   sessionStorage.setItem('dm_session_handoff_v1',JSON.stringify({token:r.token,name:r.username,role:'ogrenci',google:false,previous:localStorage.getItem('ing_token')||'',at:Date.now()}));
+   sessionStorage.setItem('dm_open_homework_id_v1',String(hwId));
+   localStorage.setItem('dm_last_account_v1',JSON.stringify({kind:'personal'}));
+   location.assign('./?hesap=1&odev='+encodeURIComponent(hwId));
+   return;
+  }
   if(name==='child'){
    childId=el.dataset.id;localStorage.setItem(CHILD,childId);dashboard=await api('parentDashboard');
-   render('Çocuk Hesabı','<h1>'+esc(dashboard.student.name)+'</h1>'+badge(dashboard.plan)+row('Öğretmeni','teacher')+row('Üyelik Durumu','membership')+row('Çocuğumun Hesabına Geç','switch-student')+row('Çocuğun Geçiş Kodu','child-code')+'<p>Özellikler seçili çocuğun üyeliğine göre açılır.</p>'+btn('Veli bağlantısını kaldır','unlink','link'),{back:true});return;
+   render('Çocuk Hesabı','<h1>'+esc(dashboard.student.name)+'</h1>'+row('Öğretmeni','teacher')+row('Çocuğumun Hesabına Geç','switch-student')+row('Çocuğun Geçiş Kodu','child-code')+btn('Veli bağlantısını kaldır','unlink','link'),{back:true});return;
   }
   if(name==='unlink'){if(confirm('Bu çocuğun veli bağlantısı kaldırılsın mı?')){await api('parentUnlink');await load();}return;}
-  if(name==='membership'){premium('Seçili çocuğun üyeliği '+({free:'Free',pro:'Pro',premium_pro:'Premium Pro'})[dashboard.plan]+'.');return;}
+  if(name==='membership'){showTab();return;}
   if(name==='account'){render('Hesap Ayarları','<h1>'+esc(me.parent.name)+'</h1><p>'+esc(me.parent.email)+'</p>'+btn('⇄ Hesap Değiştir','switch-account')+btn('Çıkış Yap','logout','secondary'),{back:true});return;}
   if(name==='pin-mail'){const r=await api('parentPinResend');error(r.mailed?'Yeni geçiş kodun e-postaya gönderildi.':'E-posta gönderimi tamamlanamadı.');return;}
   if(name==='switch-student'){const r=await api('parentSwitchStudent');window.dmSavedParents?.forget(token);localStorage.removeItem(KEY);token='';sessionStorage.setItem('dm_session_handoff_v1',JSON.stringify({token:r.token,name:r.username,role:'ogrenci',google:false,previous:localStorage.getItem('ing_token')||'',at:Date.now()}));localStorage.setItem('dm_last_account_v1',JSON.stringify({kind:'personal'}));location.assign('./?hesap=1');return;}
@@ -286,7 +341,6 @@ render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group
   if(name==='weekly'){await personal('plan','weekly');return;}
   if(name==='daily'||name==='summary'){await personal(name==='daily'?'plan':'summary');return;}
   if(name==='monthly'){
-   if(dashboard.plan!=='premium_pro'){premium('Aylık aile gelişim raporu Premium Pro ile açılır.');return;}
    const r=await api('parentDashboard',{monthly:true});dashboard=r;
    render('Aylık Aile Raporu','<h1>Son 30 gün</h1><div class="pc-summary"><strong>'+Object.values(r.activity).reduce((a,b)=>a+b,0)+' etkinlik</strong><p>'+r.totalStops+' toplam tamamlanan durak</p></div><p>'+Math.round(r.gameSeconds/60)+' dakika kayıtlı oyun süresi</p>'+btn('Bu Haftaya Dön','current','secondary'),{back:true});return;
   }

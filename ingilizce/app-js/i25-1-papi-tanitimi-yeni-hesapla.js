@@ -237,6 +237,31 @@
   }
   window.dmOdevKartCiz = kartCiz;
   window.dmOdevYenile = async () => { await odevleriYukle(true); return kartCiz(); };
+  /* Veli panelindeki Ödevler sekmesinden "Ödeve Başla" ile gelindiyse ilgili ödevi otomatik aç. */
+  let pendingHwLaunch = false;
+  async function velidenGelenOdeviAc() {
+    if (pendingHwLaunch) return;
+    const urlId = new URLSearchParams(location.search).get('odev');
+    const targetId = urlId || sessionStorage.getItem('dm_open_homework_id_v1');
+    if (!targetId || !ogrenciAdi() || kucuk(ogrenciAdi()) === 'teacher') return;
+    pendingHwLaunch = true;
+    try {
+      const liste = await odevleriYukle(true);
+      const found = liste.find(o => String(o.id) === String(targetId));
+      sessionStorage.removeItem('dm_open_homework_id_v1');
+      if (urlId) {
+        const u = new URL(location.href);
+        u.searchParams.delete('odev');
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      }
+      if (found) await odevBaslat(found);
+    } finally {
+      pendingHwLaunch = false;
+    }
+  }
+  document.addEventListener('dm:login', () => setTimeout(velidenGelenOdeviAc, 700));
+  document.addEventListener('dm:boot-ready', () => setTimeout(velidenGelenOdeviAc, 700));
+  setTimeout(velidenGelenOdeviAc, 1800);
   let sonGor = false;
   setInterval(() => {
     const eski = $('tab-sanaozel'), gor = !!(eski && eski.classList.contains('active') && eski.getClientRects().length && getComputedStyle(eski).display !== 'none');

@@ -10,7 +10,7 @@ const day=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).form
 const shuffle=items=>{const out=[...items];for(let i=out.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[out[i],out[j]]=[out[j],out[i]];}return out;};
 const digits=()=>String(100000+crypto.getRandomValues(new Uint32Array(1))[0]%900000);
 const accessAlphabet='23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
-const scopedParentOps=new Set(['parentMe','parentLogout','parentDashboard','parentGoal','parentSettings','parentPool','parentStart','parentResume','parentAnswer']);
+const scopedParentOps=new Set(['parentMe','parentLogout','parentDashboard','parentGoal','parentSettings','parentPool','parentStart','parentResume','parentAnswer','parentSwitchStudent']);
 const asList=result=>{if(result.error)throw result.error;return result.data||[];};
 
 export function parentCenterAPI(d){
@@ -303,9 +303,8 @@ export function parentCenterAPI(d){
    if(op==='parentDashboard'){
     const cacheKey=parent.id+'|'+s.id+'|'+plan+'|'+!!b.previous+'|'+!!b.monthly;
     const cached=dashboards.get(cacheKey);if(cached&&Date.now()-cached.at<20000)return json(cached.body);
-    if((b.previous||b.monthly)&&plan!=='premium_pro')return fail('Geçmiş haftalar için Premium Pro gerekir.',403,{premium:true});
     const offset=b.previous?7:0,end=new Date(Date.now()-offset*864e5),start=new Date(end.getTime()-(b.monthly?30:7)*864e5);
-    const [games,stops,lessons,history,goals,teacher,vocab,notices,events]=await Promise.all([
+    const [games,stops,lessons,history,goals,teacher,vocab,notices,events,assignmentsRes,adminsRes]=await Promise.all([
      db.from('game_scores').select('correct_count,wrong_count,duration_seconds,created_at,unit_name').eq('student_id',s.id).gte('created_at',start.toISOString()).lt('created_at',end.toISOString()).limit(2000),
      db.from('level_completions').select('level_no,class_no,unit_no,completed_at').eq('student_id',s.id).order('completed_at',{ascending:false}).limit(4000),
      db.from('lesson_progress').select('topic_name,completed_at').eq('student_id',s.id).eq('test_success',true).gte('completed_at',start.toISOString()).limit(1000),
@@ -314,8 +313,20 @@ export function parentCenterAPI(d){
      s.teacher_id?db.from('teachers').select('full_name,display_name,school').eq('id',s.teacher_id).limit(1):Promise.resolve({data:[]}),
      vocabulary(s),
      parent.settings?.teacherNotices===false?Promise.resolve({data:[]}):db.from('dm_teacher_student_notices').select('id,message,created_at').eq('student_id',s.id).order('created_at',{ascending:false}).limit(20),
-     parent.settings?.teacherNotices===false?Promise.resolve({data:[]}):db.from('notifications').select('id,title,message,created_at').eq('recipient_student_id',s.id).in('type',['duyuru','gorev']).order('created_at',{ascending:false}).limit(20)
+     parent.settings?.teacherNotices===false?Promise.resolve({data:[]}):db.from('notifications').select('id,title,message,created_at').eq('recipient_student_id',s.id).in('type',['duyuru','gorev']).order('created_at',{ascending:false}).limit(20),
+     Number(s.class_no)>0?db.from('assignments').select('id,kind,title,payload,due_date,note,created_at,branch,teacher_id').eq('active',true).eq('class_no',Number(s.class_no)).order('created_at',{ascending:false}).limit(60):Promise.resolve({data:[]}),
+     db.from('teachers').select('id').eq('is_admin',true).eq('active',true).limit(50)
     ]);
+    const adminIds=new Set(asList(adminsRes).map(x=>x.id));
+    const myAssignments=asList(assignmentsRes).filter(o=>(!o.branch||norm(o.branch)===norm(s.branch))&&(!o.teacher_id||adminIds.has(o.teacher_id)||o.teacher_id===s.teacher_id));
+    const hwIds=myAssignments.map(o=>o.id);
+    const hwStatusRes=hwIds.length?await db.from('assignment_status').select('assignment_id,stars,score,done_at').eq('student_id',s.id).in('assignment_id',hwIds):{data:[]};
+    const hwMap=new Map(asList(hwStatusRes).map(x=>[x.assignment_id,x]));
+    const homeworks=myAssignments.map(o=>{
+     const st=hwMap.get(o.id);
+     const pKind=o.payload?.tur||o.kind;
+     return {id:o.id,kind:pKind,title:o.title,dueDate:o.due_date,note:o.note,assignedAt:o.created_at,done:Boolean(st),stars:st?.stars||0,score:st?.score||0,doneAt:st?.done_at||null};
+    });
     const g=asList(games),allStops=asList(stops).map(normalizeStop),l=asList(lessons),h=asList(history),goal=asList(goals)[0]||{days:4,minutes:10};
     const activity={};
     for(let n=b.monthly?29:6;n>=0;n--){const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date(end.getTime()-n*864e5));activity[date]=0;}
@@ -323,8 +334,9 @@ export function parentCenterAPI(d){
      const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date(row.at));if(date in activity)activity[date]++;
     }
     const today=day(),practiceToday=h.filter(r=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Istanbul'}).format(new Date(r.created_at))===today);
-    const body={ok:true,plan,student:{id:s.id,name:s.full_name||s.username,username:s.username,classNo:s.class_no,streak:s.streak,sameEmail:norm(s.email)===norm(parent.email)},activity,
+    const body={ok:true,plan:'free',student:{id:s.id,name:s.full_name||s.username,username:s.username,classNo:s.class_no,streak:s.streak,sameEmail:norm(s.email)===norm(parent.email)},activity,
      totalStops:allStops.length,lastStop:allStops[0]||null,goal,teacher:asList(teacher)[0]||null,notices:[...asList(notices),...asList(events)].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,30),
+     homeworks,
      gameSeconds:g.reduce((n,r)=>n+Number(r.duration_seconds||0),0),correct:g.reduce((n,r)=>n+Number(r.correct_count||0),0),wrong:g.reduce((n,r)=>n+Number(r.wrong_count||0),0),
      words:vocab.words,history:h.map(publicPractice),usage:{tests:practiceToday.filter(r=>r.kind==='test').length,games:practiceToday.filter(r=>r.kind==='game').length},
      summary:activity[today]?s.username+' bugün '+activity[today]+' kayıtlı etkinlik tamamladı.':s.username+' için bugün henüz tamamlanan etkinlik kaydı yok.'};
