@@ -8,6 +8,7 @@ const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||''
 const norm=x=>String(x||'').trim().toLocaleLowerCase('tr-TR');
 const level=()=>Number(window.dmProgression?.level?.()||1);
 const leagues={sampiyon:{name:'Şampiyonlar Ligi',short:'Şampiyonlar',icon:'🏆',level:15},super:{name:'Süper Lig',short:'Süper',icon:'⭐',level:10},yerel:{name:'Yerel Lig',short:'Yerel',icon:'🌱',level:5}};
+const rankingPreviewSize=8;
 let mode='weekly',selected=null,limit=30,epoch=0,owner=who();
 const empty=()=>({rows:[],visualRows:[],loaded:false,busy:false,error:'',at:0});
 let states={weekly:empty(),alltime:empty()};
@@ -39,7 +40,7 @@ function hydrateFromSwr(account){
   const cached=swrRead(account,scope);
   if(cached){
    states[scope].rows=cached.rows;
-   states[scope].visualRows=cached.visualRows||[];
+   states[scope].visualRows=scope==='weekly'&&Array.isArray(cached.visualRows)?rankWeeklyDisplay(cached.visualRows):[];
    states[scope].loaded=true;
    states[scope].at=0; // Keep at=0 so background revalidation runs immediately
   }
@@ -132,8 +133,8 @@ function openRankingContent(rows, state) {
  const weekly = mode==='weekly';
  const players = weekly?rows.filter(p=>Number(p.xp)>0):rows;
  const idle = weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
- const visible = showRankingAll?players:players.slice(0,8);
- const more = !showRankingAll&&(players.length>8||idle.length>0);
+ const visible = showRankingAll?players:players.slice(0,rankingPreviewSize);
+ const more = !showRankingAll&&(players.length>rankingPreviewSize||idle.length>0);
  let list = openPodium(visible);
  if (visible.length>3) list+='<div class="dm-lig-list">'+visible.slice(3).map(p=>row(p)).join('')+'</div>';
  if (!visible.length&&!state.error) list+='<p class="dm-lig-message">'+(!state.loaded?'Sıralama yükleniyor…':weekly?'Bu hafta henüz XP kazanan yok.':'Henüz sıralanmış öğrenci yok.')+'</p>';
@@ -152,6 +153,15 @@ function journey(rows,me){
  const value=gap!==null?fmt(gap)+' XP':me?.rank===1?'Harika gidiyorsun':'XP kazanmaya başla';
  return '<section class="dm-lig-journey"><h3>Senin zirve yolculuğun</h3><p>'+(me?'Daha yukarısı seninle mümkün!':'Öğren, puan topla, sıralamaya katıl!')+'</p><div class="dm-lig-gap"><span aria-hidden="true">▂▅▇ ↑</span><span><small>'+label+'</small><b>'+value+'</b></span></div>'+ (me?avatar(me.name,100,false,me.membership_tier):'')+'</section>';
 }
+function rankWeeklyDisplay(rows){
+ for(const league of Object.keys(leagues)){
+  const ranked=rows.filter(p=>p.league===league).sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));
+  const leaders=new Set(ranked.filter(p=>!p.is_virtual&&Number(p.xp)>0).slice(0,rankingPreviewSize));
+  const ordered=leaders.size===rankingPreviewSize?[...leaders,...ranked.filter(p=>!leaders.has(p))]:ranked;
+  ordered.forEach((p,i)=>p.displayRank=i+1);
+ }
+ return rows;
+}
 async function dmVirtualLeagueRows(real){
  const uri='https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_virtual_league_entries';
  try{
@@ -166,11 +176,7 @@ async function dmVirtualLeagueRows(real){
    const podiumFloor=Number(qualified[Math.min(2,qualified.length-1)].xp);
    for(const bot of bots.filter(x=>x.league===code))bot.xp=Math.min(bot.xp,Math.max(0,podiumFloor-1));
   }
-  const combined=[...real.map(x=>({...x})),...bots];
-  for(const league of Object.keys(leagues)){
-   combined.filter(x=>x.league===league).sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr')).forEach((p,i)=>p.displayRank=i+1);
-  }
-  return combined;
+  return rankWeeklyDisplay([...real.map(x=>({...x})),...bots]);
  }catch(e){console.warn('[Lig sanal rakip]',e?.message||e);return [];}
 }
 
