@@ -2,11 +2,12 @@
 (()=>{
  'use strict';
  const API='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api';
+ const normalize=value=>value.replace(/[\s\-–—]/g,'').toUpperCase();
  let activePanel=null;
- async function call(token,renew){
+ async function call(body){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
   try{
-   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem:'parentStudentAccessCode',t:token,renew})});
+   const response=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify(body)});
    const result=await response.json();
    if(!response.ok||result.ok===false)throw Error(result.mesaj||'Veli kodu hazırlanamadı.');
    return result;
@@ -18,25 +19,51 @@
   panel.hidden=!expanded;trigger.setAttribute('aria-expanded',String(expanded));
   if(!expanded){panel.replaceChildren();activePanel=null;return;}
   activePanel=panel;
-  panel.innerHTML='<strong>Veli Giriş Kodu</strong><p>Velin kendi cihazında Hesabım Var → Veli Girişi ekranına bu kodu yazabilir. Kodu yalnızca velinle paylaş.</p><div class="dm-parent-code-actions"><output aria-label="Veli giriş kodu"></output><button type="button" data-copy hidden>Kopyala</button><button type="button" data-new-code>Kodu Yenile</button></div><p data-state role="status"></p><a href="veli-paneli.html">Bu cihazda veli girişi</a>';
+  panel.innerHTML='<strong>Veli Giriş Kodu</strong><div class="dm-parent-code-row"><output aria-label="Veli giriş kodu"></output><button type="button" data-copy disabled>Kopyala</button></div><form class="dm-parent-code-row" data-parent-login><input name="code" type="text" aria-label="Veli kodunu yapıştır veya yaz" placeholder="Kodu yapıştır" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled><button type="submit" data-open-parent disabled>Veli Paneline Geç</button></form><div class="dm-parent-code-footer"><p data-state role="status"></p><button type="button" data-new-code>Kodu Yenile</button></div>';
   const status=panel.querySelector('[data-state]'),output=panel.querySelector('output'),copy=panel.querySelector('[data-copy]'),renew=panel.querySelector('[data-new-code]');
-  const current=()=>activePanel===panel&&panel.isConnected&&panel.contains(output);
+  const form=panel.querySelector('[data-parent-login]'),input=form.elements.code,submit=form.querySelector('[data-open-parent]');
+  const token=localStorage.getItem('ing_token')||'';
+  let code='',opening=false;
+  const current=()=>activePanel===panel&&panel.isConnected&&panel.contains(output)&&localStorage.getItem('ing_token')===token;
+  function sync(){submit.disabled=opening||!code||normalize(input.value)!==code;}
   async function load(shouldRenew=false){
-   const token=localStorage.getItem('ing_token')||'';
-   output.textContent='';copy.hidden=true;renew.disabled=true;status.textContent='Veli kodu hazırlanıyor…';
+   code='';output.textContent='';input.value='';copy.disabled=true;input.disabled=true;renew.disabled=true;sync();
+   status.textContent='Veli kodu hazırlanıyor…';
    try{
-    const data=await call(token,shouldRenew);
-    if(!current()||localStorage.getItem('ing_token')!==token)return;
+    const data=await call({islem:'parentStudentAccessCode',t:token,renew:shouldRenew});
+    if(!current())return;
+    code=data.code;
     output.textContent=data.code.match(/.{4}/g).join('-');
-    copy.hidden=!navigator.clipboard?.writeText;
+    copy.disabled=false;input.disabled=false;
     renew.textContent='Kodu Yenile';
-    status.textContent=shouldRenew?'Kod yenilendi. Eski kod artık geçersiz.':'Kod, sen yenileyene kadar geçerli.';
+    status.textContent=shouldRenew?'Kod yenilendi. Eski kod artık geçersiz.':'Yenileyene kadar geçerli.';
    }catch(e){if(current()){renew.textContent='Tekrar Dene';status.textContent=e.name==='AbortError'?'Bağlantı zaman aşımına uğradı. Tekrar dene.':e.message;}}
    finally{if(current())renew.disabled=false;}
   }
   copy.onclick=async()=>{
-   try{await navigator.clipboard.writeText(output.textContent);if(current())status.textContent='Kod kopyalandı.';}
-   catch{if(current())status.textContent='Kod kopyalanamadı. Ekrandan okuyarak girebilirsin.';}
+   try{await navigator.clipboard.writeText(output.textContent);if(current())status.textContent='Kod kopyalandı. Aşağıdaki alana yapıştırabilirsin.';}
+   catch{if(current())status.textContent='Kopyalama bu cihazda kullanılamıyor. Kodu aşağıya yazabilirsin.';}
+  };
+  input.oninput=()=>{
+   sync();
+   status.textContent=normalize(input.value).length>=12&&submit.disabled?'Yukarıdaki kodu kontrol et.':'Yenileyene kadar geçerli.';
+  };
+  form.onsubmit=async event=>{
+   event.preventDefault();
+   if(submit.disabled||!current())return;
+   opening=true;input.disabled=true;copy.disabled=true;renew.disabled=true;sync();
+   status.textContent='Veli paneli açılıyor…';
+   try{
+    const result=await call({islem:'parentCodeLogin',code:normalize(input.value)});
+    if(!current())return;
+    localStorage.setItem('dm_parent_session_v1',result.token);
+    location.assign('veli-paneli.html');
+   }catch(e){
+    if(current()){
+     opening=false;input.disabled=false;copy.disabled=false;renew.disabled=false;sync();
+     status.textContent=e.name==='AbortError'?'Bağlantı zaman aşımına uğradı. Tekrar dene.':e.message;
+    }
+   }
   };
   renew.onclick=()=>void load(Boolean(output.textContent));
   panel.scrollIntoView?.({block:'nearest'});

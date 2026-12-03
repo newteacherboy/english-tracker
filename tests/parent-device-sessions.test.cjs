@@ -1,4 +1,4 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM}=require('jsdom');
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),{JSDOM,VirtualConsole}=require('jsdom');
 const read=name=>fs.readFileSync('ingilizce/'+name,'utf8'),flush=()=>new Promise(r=>setTimeout(r,50));
 test('previous parent sessions join the existing account list without overwriting the personal token',async()=>{
  const dom=new JSDOM('',{url:'https://app.test/ingilizce/',runScripts:'outside-only'}),w=dom.window;try{
@@ -21,13 +21,15 @@ test('profile strips sit above Account and Support; teacher strip requires an ap
  const strips=w.document.querySelector('.dm-profile-role-strips');assert.equal(strips.nextElementSibling.className,'au-account-entry');assert.equal(strips.children[0].dataset.roleStrip,'teacher');assert.equal(strips.children[1].dataset.roleStrip,'parent');w.dmParentBridge.destroy();
  }finally{w.close();}
 });
-test('the student profile shows its parent code inline without leaving the profile',async()=>{
- const dom=new JSDOM('<nav id="bottomNavMobile"><button data-ekran="tab-profile-menu">Profil</button></nav><main id="tab-dunya" class="active"></main>',{url:'https://app.test/ingilizce/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window;
+test('the student can copy and submit the current parent code from the same profile panel',async()=>{
+ const dom=new JSDOM('<nav id="bottomNavMobile"><button data-ekran="tab-profile-menu">Profil</button></nav><main id="tab-dunya" class="active"></main>',{url:'https://app.test/ingilizce/',runScripts:'outside-only',pretendToBeVisual:true,virtualConsole:new VirtualConsole()}),w=dom.window;
  try{
-  const calls=[];
+  const calls=[],copied=[];
+  Object.defineProperty(w.navigator,'clipboard',{value:{writeText:async value=>{copied.push(value);}}});
   w.localStorage.setItem('ing_token','student-token');
   w.fetch=async(_url,request)=>{
    const body=JSON.parse(request.body);calls.push(body);
+   if(body.islem==='parentCodeLogin')return {ok:true,json:async()=>({ok:true,token:'parent-token'})};
    return {ok:true,json:async()=>({ok:true,code:body.renew?'3456ABCDEFGH':'2345ABCDEFGH'})};
   };
   w.eval(read('bottom-nav.js'));w.eval(read('parent-student-bridge.js'));w.dmProfileMenuAc();
@@ -38,10 +40,19 @@ test('the student profile shows its parent code inline without leaving the profi
   assert.equal(panel.previousElementSibling.lastElementChild.dataset.profile,'teacherSwitch');
   assert.equal(trigger.getAttribute('aria-expanded'),'true');
   assert.equal(panel.querySelector('output').textContent,'2345-ABCD-EFGH');
-  const renew=panel.querySelector('[data-new-code]');
+  const form=panel.querySelector('[data-parent-login]'),input=form.elements.code,login=form.querySelector('[data-open-parent]'),renew=panel.querySelector('[data-new-code]');
+  const type=value=>{input.value=value;input.dispatchEvent(new w.Event('input',{bubbles:true}));};
+  assert(login.disabled);login.click();assert.equal(calls.length,1);
+  panel.querySelector('[data-copy]').click();await flush();assert.deepEqual(copied,['2345-ABCD-EFGH']);
+  type('2345-abcd');assert(login.disabled);
+  type('2345 – abcd – efgh');assert(!login.disabled);
   assert.equal(renew.textContent,'Kodu Yenile');renew.click();await flush();
   assert.equal(panel.querySelector('output').textContent,'3456-ABCD-EFGH');
-  assert.deepEqual(calls,[{islem:'parentStudentAccessCode',t:'student-token',renew:false},{islem:'parentStudentAccessCode',t:'student-token',renew:true}]);
+  assert(login.disabled);type('2345-ABCD-EFGH');assert(login.disabled);
+  type('3456 – abcd – efgh');assert(!login.disabled);login.click();await flush();
+  assert.deepEqual(calls,[{islem:'parentStudentAccessCode',t:'student-token',renew:false},{islem:'parentStudentAccessCode',t:'student-token',renew:true},{islem:'parentCodeLogin',code:'3456ABCDEFGH'}]);
+  assert.equal(w.localStorage.getItem('dm_parent_session_v1'),'parent-token');
+  assert.equal(w.localStorage.getItem('ing_token'),'student-token');
   trigger.click();assert(panel.hidden);assert(!panel.querySelector('output'));
  }finally{w.dmParentBridge?.destroy();w.close();}
 });

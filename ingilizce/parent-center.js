@@ -48,10 +48,17 @@
  }
  function nav(){return '<nav class="pc-nav" aria-label="Veli paneli sekmeleri">'+[['home','Ana Sayfa'],['practice','Evde Pratik'],['growth','Gelişim'],['family','Ailem']].map(([key,label])=>'<button type="button" data-action="tab" data-tab="'+key+'" '+(tab===key?'aria-current="page"':'')+'>'+icon(key)+label+'</button>').join('')+'</nav>';}
  function field(label,name,type='text',value='',extra=''){return '<label class="pc-field">'+esc(label)+'<input name="'+name+'" type="'+type+'" value="'+esc(value)+'" '+extra+'></label>';}
+ const normalizeAccessCode=value=>String(value??'').replace(/[\s\-–—]/g,'').toUpperCase();
+ const validAccessCode=code=>/^[2-9A-HJ-NP-Z]{12}$/.test(code);
+ function syncAccessCode(form){
+  const code=normalizeAccessCode(form.elements.code.value);
+  form.querySelector('[data-open-parent]').disabled=!validAccessCode(code);
+  return code;
+ }
  function authForm(){
   const form=legacyLogin
    ? '<form class="pc-auth pc-auth-v2" data-form="auth">'+field('E-posta adresi','email','email','','required maxlength="120" autocomplete="email"')+field('Şifre','password','password','','required maxlength="64" autocomplete="current-password"')+'<button class="pc-primary">Giriş Yap</button></form>'+btn('Şifremi Unuttum','forgot','link')
-   : '<p class="pc-note">Öğrenci hesabında Profil → Veli Hesabına Geç bölümünden aldığın kodu gir.</p><form class="pc-auth pc-auth-v2" data-form="code-login">'+field('Veli giriş kodu','code','text','','required maxlength="24" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"')+'<button class="pc-primary">Veli Panelini Aç</button></form>';
+   : '<p class="pc-note">Öğrenci profilinden aldığın veli kodunu yapıştır veya yaz.</p><form class="pc-auth pc-auth-v2 pc-code-login" data-form="code-login"><div class="pc-code-entry">'+field('Veli giriş kodu','code','text','','required maxlength="24" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false" placeholder="AB23-CD45-EF67"')+btn('Yapıştır','paste-parent-code','secondary')+'</div><button class="pc-primary" type="submit" data-open-parent disabled>Veli Panelini Aç</button></form>';
   render('Veli Girişi',form+btn('← Giriş seçeneklerine dön','auth-back','secondary'),{noNav:true,screen:'login'});
  }
  async function load(){
@@ -189,6 +196,16 @@ render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group
   const result=await api('parentStart',pendingStart);pendingStart=null;practice=result.practice;planView();
  }
  async function action(name,el){
+  if(name==='paste-parent-code'){
+   const form=el.form,input=form.elements.code;
+   try{
+    const code=normalizeAccessCode(await navigator.clipboard.readText());
+    if(!validAccessCode(code)){error('Panoda 12 karakterli bir veli kodu bulunamadı.');input.focus();return;}
+    input.value=code.replace(/.{4}(?=.)/g,'$&-');
+    syncAccessCode(form);document.getElementById('pcError').textContent='';form.querySelector('[data-open-parent]').focus();
+   }catch{error('Kod alanına dokunup cihazının Yapıştır seçeneğini kullanabilirsin.');input.focus();}
+   return;
+  }
   if(studentMode&&['back','practice'].includes(name)){await studentHome();return;}
   if(name==='auth-back'){
    if(embeddedAuth){window.parent.postMessage('dm-parent-auth-back',location.origin);return;}
@@ -280,14 +297,21 @@ render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group
   try{await action(el.dataset.action,el);}catch(e){if(e.premium)premium(e.message);else error(e.message);}
   finally{busy=false;}
  });
+ app.addEventListener('input',event=>{
+  const input=event.target,form=input.form;
+  if(!busy&&form?.dataset.form==='code-login'&&input.name==='code'){syncAccessCode(form);const feedback=document.getElementById('pcError');if(feedback)feedback.textContent='';}
+ });
  app.addEventListener('change',async event=>{if(event.target.closest('[data-form="setup"]')){const form=event.target.closest('form');form.querySelector('[data-start]').disabled=true;document.getElementById('pcPool').textContent='Seçimlerin değişti. Hazır kelimeleri yeniden kontrol et.';return;}if(event.target.id!=='pcChild')return;childId=event.target.value;localStorage.setItem(CHILD,childId);try{dashboard=await api('parentDashboard');showTab();}catch(e){error(e.message);}});
  app.addEventListener('submit',async event=>{
-  event.preventDefault();if(busy)return;const form=event.target;if(!form.reportValidity())return;
+  event.preventDefault();if(busy)return;const form=event.target,type=form.dataset.form;
+  const code=type==='code-login'?syncAccessCode(form):'';
+  if(type==='code-login'&&!validAccessCode(code))return;
+  if(!form.reportValidity())return;
   busy=true;const buttons=[...form.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
   try{
-   const data=new FormData(form),type=form.dataset.form;
+   const data=new FormData(form);
    if(type==='code-login'){
-    const r=await api('parentCodeLogin',{code:data.get('code'),parentToken:''});
+    const r=await api('parentCodeLogin',{code,parentToken:''});
     saveToken(r.token);
     if(embeddedAuth){window.parent.postMessage('dm-parent-auth-ready',location.origin);return;}
     await resumeSession();
@@ -302,7 +326,7 @@ render('Ailem',childTop()+'<h1>Birlikte öğrenen ailem</h1><div class="pc-group
    else if(type==='settings'){await api('parentSettings',{teacherNotices:data.get('teacherNotices')==='on',practiceReminders:data.get('practiceReminders')==='on',progressMail:data.get('progressMail')==='on'});await load();}
    else if(type==='child-code'){await api('parentSetChildCode',{pin:data.get('pin')});await action('child-code');error('Yeni geçiş kodu kaydedildi.');}
   }catch(e){if(e.premium)premium(e.message);else error(e.message);}
-  finally{busy=false;buttons.forEach(b=>b.disabled=false);}
+  finally{busy=false;buttons.forEach(b=>b.disabled=false);if(type==='code-login'&&form.isConnected)syncAccessCode(form);}
  });
  async function studentHome(){
   const r=await api('parentStudentPractice');

@@ -248,44 +248,100 @@
   }
 
   #rtProfileBackdrop .dm-profile-parent-code {
-    padding: 12px;
+    display: grid;
+    gap: 10px;
+    padding: clamp(10px, 3vw, 16px);
     border: 1px solid var(--centre-line);
-    border-radius: 14px;
-    background: var(--pa-soft);
+    border-radius: 16px;
+    background: var(--centre-paper);
     color: var(--pa-ink);
-    font: 700 13px/1.4 Nunito, system-ui, sans-serif;
+    font: 700 13px/1.35 Nunito, system-ui, sans-serif;
   }
 
   #rtProfileBackdrop .dm-profile-parent-code[hidden],
   #rtProfileBackdrop .dm-profile-parent-code [hidden] { display: none !important; }
 
-  #rtProfileBackdrop .dm-profile-parent-code strong { font-size: 16px; }
-  #rtProfileBackdrop .dm-profile-parent-code p { margin: 4px 0 8px; }
-  #rtProfileBackdrop .dm-profile-parent-code a { color: inherit; text-decoration: underline; }
+  #rtProfileBackdrop .dm-profile-parent-code strong { font-size: 18px; font-weight: 850; }
 
-  #rtProfileBackdrop .dm-parent-code-actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
+  #rtProfileBackdrop .dm-parent-code-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: stretch;
+    gap: 8px;
+    margin: 0;
   }
 
-  #rtProfileBackdrop .dm-parent-code-actions output {
-    font: 800 17px/1.35 ui-monospace, monospace;
+  #rtProfileBackdrop .dm-parent-code-row output {
+    display: grid;
+    align-content: center;
+    min-height: 44px;
+    padding: 6px clamp(6px, 2.5vw, 12px);
+    border-radius: 11px;
+    background: var(--pa-soft);
+    font: 800 clamp(13px, 4vw, 20px)/1.3 ui-monospace, monospace;
+    white-space: nowrap;
     user-select: all;
   }
 
-  #rtProfileBackdrop .dm-parent-code-actions output:empty { display: none; }
-
-  #rtProfileBackdrop .dm-parent-code-actions button {
-    min-height: 36px;
-    padding: 4px 10px;
+  #rtProfileBackdrop .dm-parent-code-row input {
+    min-width: 0;
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+    padding: 5px clamp(6px, 2.5vw, 12px);
     border: 1px solid var(--centre-line);
-    border-radius: 9px;
+    border-radius: 11px;
+    background: var(--centre-paper);
+    color: var(--pa-ink);
+    font: 700 16px/1.35 ui-monospace, monospace;
+  }
+
+  #rtProfileBackdrop .dm-profile-parent-code button {
+    min-height: 44px;
+    margin: 0;
+    padding: 5px clamp(7px, 2.4vw, 13px);
+    border: 1px solid var(--centre-line);
+    border-radius: 11px;
     background: var(--centre-paper);
     color: var(--pa-ink);
     font: inherit;
     cursor: pointer;
+  }
+
+  #rtProfileBackdrop .dm-profile-parent-code button[data-open-parent] {
+    max-width: min(40vw, 165px);
+    border-color: #066759;
+    background: #086f60;
+    color: #fff;
+    box-shadow: 0 0 0 2px #13aa8b50, 0 3px 12px #0b917258;
+    transition: background-color .2s, box-shadow .2s;
+  }
+
+  #rtProfileBackdrop .dm-profile-parent-code button:disabled { cursor: default; }
+  #rtProfileBackdrop .dm-profile-parent-code button[data-open-parent]:disabled {
+    border-color: var(--centre-line);
+    background: var(--pa-lip);
+    color: var(--pa-icon-ink);
+    box-shadow: none;
+  }
+
+  #rtProfileBackdrop .dm-profile-parent-code :is(button,input):focus-visible {
+    outline: 2px solid var(--pa-icon-ink);
+    outline-offset: 2px;
+  }
+
+  #rtProfileBackdrop .dm-parent-code-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #rtProfileBackdrop .dm-parent-code-footer p { margin: 0; overflow-wrap: anywhere; }
+  #rtProfileBackdrop .dm-parent-code-footer button { flex-shrink: 0; min-height: 36px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    #rtProfileBackdrop .dm-profile-parent-code button[data-open-parent] { transition: none; }
   }
 
   html body #rtProfileBackdrop .pa-cards :is(.pa-grid, .dm-profile-shop-row)>button {

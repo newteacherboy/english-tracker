@@ -9,3 +9,39 @@ body{overflow:hidden}#parentApp{height:100%;display:flow-root}
 
 .pc-content>[data-action="auth-back"]{display:block;width:100%;min-height:48px;margin-top:10px;justify-content:center;text-align:center;font-weight:750;border:1.5px solid #d2d8dd;border-radius:14px;background:#fff;color:#17283b}
 .pc-content>[data-action="auth-back"]:active{background:#f4f5f7}
+
+.pc-code-login {
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+
+.pc-code-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+.pc-code-entry .pc-field,
+.pc-code-entry .pc-secondary {
+  margin: 0;
+}
+
+.pc-code-entry input {
+  font-family: ui-monospace, monospace;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.pc-code-login .pc-primary {
+  margin-bottom: 0;
+  background: #086b61;
+}
+
+.pc-code-login .pc-primary:disabled {
+  background: #e0e8e5;
+  color: #526561;
+  box-shadow: none;
+  cursor: default;
+}
