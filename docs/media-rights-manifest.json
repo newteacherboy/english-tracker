@@ -628,6 +628,13 @@
       "source": "OpenAI imagegen; approved Dijimedu-Rakip-Araniyor Skor Panosu Papi artwork, converted to WebP"
     },
     {
+      "path": "ingilizce/friends-assets/match-scoreboard-sentence-race.webp",
+      "sha256": "245405b86d45f8d8adb2fc7d27186625e2c3c4c3d01ab9fb8680fdef0868b93c",
+      "bytes": 198172,
+      "status": "ai-generated",
+      "source": "OpenAI ImageGen, 2026-12-04; approved original Cümle Yarışı matchmaking illustration, converted to WebP."
+    },
+    {
       "path": "ingilizce/friends-assets/papi-fencer.webp",
       "sha256": "33f07ef895603906ea94a5b80bd178da43bfe36fcf7a5a14a9c17eca8e1343b5",
       "bytes": 20222,
