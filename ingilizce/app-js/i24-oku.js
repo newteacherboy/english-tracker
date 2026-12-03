@@ -318,7 +318,7 @@
     let B = BOLUM[b], D = durakBilgi(b, d), no = D.no, N = durakSayisi(b), bitti = tamam.has(no), y = yildiz(no), n = bolumTamam(b);
     let ileride = !durakAcik(b, d), kapaliSinif = !sinifAcik(D.sinif);
     // The shared lesson entry is the only start sheet for current school sessions.
-    if(!ileride&&window.dmSchoolLesson&&!checkpointRead(no)){void oyunBaslat(b,d);return;}
+    if(!ileride&&(D.sinif>=9||window.dmSchoolLesson&&!checkpointRead(no))){void oyunBaslat(b,d);return;}
     const returnView=window.dmViewHistory?.capture();let k = document.createElement('div'); k.className = 'bz-alt'; k.setAttribute('role', 'dialog'); k.setAttribute('aria-modal', 'true');
     k.classList.add('sp-entry','sp-adventure-entry');
     const saved=checkpointRead(no);const possibleXp=bitti?0:192;
@@ -365,7 +365,8 @@
     if (!D.kelimeler.length) { toast('Bu durakta word_bank kelimeleri henüz bulunamadı.'); return; }
     // Telaffuz ve yazma doğrulaması yalnızca word_bank İngilizce alanına dayanır.
     if(ownerAtStart!==isim())return;
-    if(window.dmSchoolLesson&&!checkpointRead(D.no)){
+    if(D.sinif>=9&&!window.dmSchoolLesson){toast('Durak yüklenemedi. Uygulamayı yenileyip tekrar dene.');return;}
+    if(window.dmSchoolLesson&&(D.sinif>=9||!checkpointRead(D.no))){
       try{await window.dmSchoolLesson.start({D,b,d,pool:tum,entryMeta:{title:window.dmParkurDurakAdi(b,d),completed:tamam.has(D.no)},onFinish:state=>{O=state;bitir();}});}catch(e){console.warn('[Okul Yolum]',e.message);}
       return;
     }

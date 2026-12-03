@@ -3,12 +3,19 @@ const CORE=require('../ingilizce/learning-core.js'),SCHOOL=require('../ingilizce
 const words=[{en:'book',tr:'kitap'},{en:'good morning',tr:'günaydın'},{en:'classroom',tr:'derslik'},{en:'Friday',tr:'Cuma'}],tasks=SCHOOL.build(words,words,220151),source=fs.readFileSync('ingilizce/thematic-learning.js','utf8');
 const settle=async()=>{for(let i=0;i<6;i++)await new Promise(r=>setTimeout(r,2));};
 function random(){let n=271828;return ()=>{n^=n<<13;n^=n>>>17;n^=n<<5;return (n>>>0)/4294967296;};}
-async function fixture(slot,rng=random(),recovery=false,deck=tasks,stopWords=words){
+async function fixture(slot,rng=random(),recovery=false,deck=tasks,stopWords=words,grade=2){
  const dom=new JSDOM('<button>Parkur</button>',{url:'https://route.test/',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,calls=[];let cursor=slot,version=0;
  w.requestAnimationFrame=()=>1;w.cancelAnimationFrame=()=>{};w.matchMedia=()=>({matches:false});w.aktifOgrenciAdi='Ada';w.localStorage.setItem('ing_token','fixture');w.DMLearningCore={...CORE,presentation:()=>CORE.presentation(rng)};w.apiURL='/api';w.speechSynthesis={cancel(){},speak(){}};const timeout=w.setTimeout.bind(w);w.setTimeout=(fn,ms,...args)=>timeout(fn,ms===650?0:ms,...args);
  const view=extra=>({ok:true,cursor,version,deckVersion:9,finished:cursor>=12,wallet:{energy:25,energyMax:25,gold:0,combo:0},...(recovery?{needsRecovery:true,recovery:{step:0,prompt:'kitap',options:['book','classroom','Friday']}}:{}),...extra});
- const bridge={chapter:{id:220151,number:220151,routeNumber:1,cefr:'2. Sınıf',theme:'1. Ünite',cards:stopWords,examples:[],schoolTasks:deck},session:view(),entryMeta:{title:'Okul Yolum'},async request(action,payload){if(action==='advance'){calls.push(payload.answer);const g=SCHOOL.grade(deck[cursor],payload.answer);assert(g.valid);if(g.correct){cursor++;version++;}return view({accepted:g.correct,correct:g.correct});}return view();},finish(){}};
- w.eval(source);await w.dmThematicLearning.openSchool(bridge);w.document.querySelector('.ml-entry-start').click();await settle();return {w,calls,close:()=>w.close()};
+ const bridge={chapter:{id:220151,number:220151,routeNumber:1,cefr:grade+'. Sınıf',theme:'1. Ünite',cards:stopWords,examples:[],schoolTasks:deck},session:view(),entryMeta:{title:'Okul Yolum'},async request(action,payload){if(action==='advance'){calls.push(payload.answer);const g=SCHOOL.grade(deck[cursor],payload.answer);assert(g.valid);if(g.correct){cursor++;version++;}return view({accepted:g.correct,correct:g.correct});}return view();},finish(){}};
+ try{
+ if(grade>=9){
+  w.eval(fs.readFileSync('ingilizce/route-questions.js','utf8'));
+  for(const method of ['resolve','decorate'])w.DMWordImagePool[method]=()=>{throw Error('Unexpected word image request');};
+  w.dmRoutePracticeFlight={prepare(){},cancel(){},play(){throw Error('Unexpected illustrated transition');}};
+ }
+ w.eval(source);await w.dmThematicLearning.openSchool(bridge);if(grade>=9)assert.equal(w.document.querySelector('.ml-entry img'),null);w.document.querySelector('.ml-entry-start').click();await settle();return {w,calls,close:()=>w.close()};
+ }catch(error){w.close();throw error;}
 }
 test('real choice buttons vary across attempts and still submit canonical answer values',async()=>{const rng=random(),orders=new Set();for(let i=0;i<12;i++){const f=await fixture(2,rng);try{const buttons=[...f.w.document.querySelectorAll('[data-answer]')];assert.equal(buttons.length,tasks[2].options.length);orders.add(buttons.map(b=>b.textContent).join('|'));f.w.document.querySelector('[data-answer="'+tasks[2].options.indexOf(tasks[2].answer)+'"]').click();f.w.document.querySelector('.ml-actions button').click();await settle();assert.equal(f.calls[0],tasks[2].answer);}finally{f.close();}}assert(orders.size>=3);});
 test('fallback order tiles stay stable when redrawn and preserve canonical indices',async()=>{const onlyTarget=words.filter(w=>w.en===tasks[8].answer);const f=await fixture(8,random(),false,tasks,onlyTarget);try{const read=()=>[...f.w.document.querySelectorAll('[data-token]')].map(b=>b.dataset.token);const before=read();f.w.document.querySelector('[data-clear]').click();assert.deepEqual(read(),before);tasks[8].tokens.forEach((_,i)=>f.w.document.querySelector('[data-token="'+i+'"]').click());f.w.document.querySelector('[data-check]').click();await settle();assert.equal(f.calls[0],tasks[8].answer);}finally{f.close();}});
@@ -125,4 +132,28 @@ test('high school uses the same drag interaction for text clues at question seve
   d.querySelector('.ml-actions button').click();await settle();
   assert.equal(f.calls[0],task.answer);
  }finally{f.close();}
+});
+
+test('every high school question and teaching screen renders without pictures',async()=>{
+ const stopWords=[...words,{en:'door',tr:'kapı'}];
+ for(const [grade,stop] of [[9,290151],[10,300151]]){
+  const deck=SCHOOL.build(stopWords,stopWords,stop,true);
+  for(let slot=0;slot<=deck.length;slot++){
+   const f=await fixture(slot,random(),false,deck,stopWords,grade);
+   try{
+    const d=f.w.document;
+    assert(d.querySelector('.ml-task')?.textContent.trim(),grade+' / '+slot);
+    assert.equal(d.querySelector('.ml-task img'),null,grade+' / '+slot);
+    if(slot===12)assert(d.querySelector('[data-speaking-picture]').hidden);
+    if(slot===0){
+     assert.equal(d.querySelector('.rq-teach-progress').textContent,'1 / 5');
+     for(let i=0;i<4;i++)d.querySelector('[data-teach-next]').click();
+     d.querySelector('.rq-teach-start').click();await settle();
+     assert.deepEqual(f.calls,[true,true]);
+     assert.equal(d.querySelector('.ml-task [data-answer] img'),null);
+     assert(d.querySelector('.ml-task [data-answer]'));
+    }
+   }finally{f.close();}
+  }
+ }
 });
