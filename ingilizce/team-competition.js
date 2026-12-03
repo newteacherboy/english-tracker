@@ -12,7 +12,9 @@
   const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
   const portrait = (name, size) => window.karakterSvg?.(name, size) || escaped(name.slice(0, 1));
   let owner = '';
-  let rankingOwner = '', rankingRows = null, rankingError = null, rankingTime = 0, rankingRequest = null;
+  let rankingOwner = '', rankingMode = 'cycle';
+  const freshRankState = () => ({ rows: null, error: null, time: 0, request: null });
+  let rankingStates = { cycle: freshRankState(), all: freshRankState() };
   let snapshot = null;
   let awards = [];
   let bonus = 0;
@@ -435,7 +437,8 @@
   // The ranking tab is a single all-time list; weekly team rewards stay independent.
   function resetRanking(identity=token()) {
     if(rankingOwner===identity)return;
-    rankingOwner=identity;rankingRows=null;rankingError=null;rankingTime=0;rankingRequest=null;
+    rankingOwner=identity;
+    rankingStates = { cycle: freshRankState(), all: freshRankState() };
   }
   /* Altın Kraliyet canlı sayaçları (Takımlar: 15 gün, Ligler: Pazar 23:59 -> Pazartesi 00:01) */
   const IST_OFFSET = 3 * 3600000;
@@ -501,21 +504,33 @@
   setInterval(tickRoyalTimers, 1000);
   window.dmRoyalSeason = { banner: royalSeasonBanner, tick: tickRoyalTimers };
 
+  function rankingTabsHtml() {
+    return '<nav class="dm-team-ranking-tabs" aria-label="Takım sıralaması dönemi">' +
+      '<button type="button" data-team-action="ranking-tab" data-team-id="cycle" aria-pressed="' + (rankingMode === 'cycle') + '">🏆 Yenilmezler</button>' +
+      '<button type="button" data-team-action="ranking-tab" data-team-id="all" aria-pressed="' + (rankingMode === 'all') + '">👑 Tüm Zamanlar</button>' +
+    '</nav>';
+  }
+
   function rankingMarkup() {
     resetRanking();
-    if(!token())return royalSeasonBanner('team')+'<p class="dm-team-ranking-state">Takım sıralamasını görmek için giriş yap.</p>';
-    if(rankingError?.profileField) return royalSeasonBanner('team')+noticeHtml(rankingError,'ranking-refresh','Takım sıralamasını');
-    const failure = rankingError ? '<p class="dm-team-ranking-state" role="status">'+escaped(rankingError.message)+'</p>'+button('ranking-refresh','Tekrar Dene') : '';
-    if(rankingRows===null) return royalSeasonBanner('team')+(failure || '<p class="dm-team-ranking-state" role="status">Takımlar yükleniyor…</p>');
-    if(!rankingRows.length)return royalSeasonBanner('team')+'<p class="dm-team-ranking-state">Henüz sıralamaya giren takım yok.</p>';
+    const isCycle = rankingMode === 'cycle';
+    const st = rankingStates[rankingMode];
+    const header = rankingTabsHtml() + (isCycle
+      ? royalSeasonBanner('team')
+      : '<p class="dm-team-alltime-note"><span aria-hidden="true">👑</span> Tüm zamanların toplam takım puanları · <strong>Sıfırlanmaz</strong></p>');
+    if(!token())return header+'<p class="dm-team-ranking-state">Takım sıralamasını görmek için giriş yap.</p>';
+    if(st.error?.profileField) return header+noticeHtml(st.error,'ranking-refresh','Takım sıralamasını');
+    const failure = st.error ? '<p class="dm-team-ranking-state" role="status">'+escaped(st.error.message)+'</p>'+button('ranking-refresh','Tekrar Dene') : '';
+    if(st.rows===null) return header+(failure || '<p class="dm-team-ranking-state" role="status">Takımlar yükleniyor…</p>');
+    if(!st.rows.length)return header+'<p class="dm-team-ranking-state">'+(isCycle?'Bu 15 günlük Yenilmezler döneminde henüz puan toplayan takım yok. İlk puanı sen kazandır!':'Henüz sıralamaya giren takım yok.')+'</p>';
     const myTeam=owner===token()?snapshot?.team?.id:null;
-    return royalSeasonBanner('team')+failure+
-      '<ol class="dm-team-ranking-list">'+rankingRows.map((row,i)=>{
+    return header+failure+
+      '<ol class="dm-team-ranking-list">'+st.rows.map((row,i)=>{
         const self=myTeam!=null&&String(row.id)===String(myTeam);
         return '<li class="dm-team-ranking-row'+(i===0?' is-leader':'')+(self?' is-own-team':'')+'" data-place="'+(i+1)+'">'+
           '<span class="dm-team-rank-number">'+(i===0?'<span class="dm-team-rank-crown" aria-hidden="true">♛</span>':'')+'<b>'+(i+1)+'</b></span>'+
           image(row.crest)+
-          '<div class="dm-team-rank-name">'+(i===0?'<span class="dm-team-rank-leader-label">LİDER TAKIM</span>':'')+'<b>'+escaped(row.name)+'</b>'+(self?'<small class="dm-team-rank-self">Takımın</small>':'')+'</div>'+
+          '<div class="dm-team-rank-name">'+(i===0?'<span class="dm-team-rank-leader-label">'+(isCycle?'YENİLMEZLER LİDERİ':'LİDER TAKIM')+'</span>':'')+'<b>'+escaped(row.name)+'</b>'+(self?'<small class="dm-team-rank-self">Takımın</small>':'')+'</div>'+
           '<span class="dm-team-rank-points"><strong>'+number(row.points)+'</strong><small>puan</small></span></li>';
       }).join('')+'</ol>';
   }
@@ -525,35 +540,40 @@
   }
   function refreshScores() {
     void load(true);
-    rankingTime=0;
+    rankingStates.cycle.time=0;
+    rankingStates.all.time=0;
     if (document.querySelector('#tab-meduakis [data-team-ranking]')) {
-      if (rankingRequest) {
+      const st = rankingStates[rankingMode];
+      if (st.request) {
         const identity=token();
-        void rankingRequest.catch(()=>{}).then(()=>{
-          if (identity===token()) void loadRanking(true);
+        void st.request.catch(()=>{}).then(()=>{
+          if (identity===token()) void loadRanking(true, rankingMode);
         });
-      } else void loadRanking(true);
+      } else void loadRanking(true, rankingMode);
     }
   }
 
   function rankingHtml() {
     return '<section class="dm-team-ranking" data-team-ranking aria-label="Takım sıralaması">'+rankingMarkup()+'</section>';
   }
-  async function loadRanking(force=false) {
+  async function loadRanking(force=false, mode=rankingMode) {
+    const targetMode = mode === 'all' ? 'all' : 'cycle';
     const identity=token();resetRanking(identity);
     if(!identity)return;
-    if(rankingRequest)return;
-    if(!force&&rankingTime&&Date.now()-rankingTime<60000)return;
-    const request=Promise.resolve().then(()=>manage('ranking',{period:'all'}));
-    rankingRequest=request;rankingError=null;paintRanking();
+    const st = rankingStates[targetMode];
+    if(st.request)return;
+    if(!force&&st.time&&Date.now()-st.time<60000)return;
+    const request=Promise.resolve().then(()=> targetMode === 'cycle' ? rpc('dm_team_cycle_ranking') : manage('ranking',{period:'all'}));
+    st.request=request;st.error=null;if(rankingMode===targetMode)paintRanking();
     try{
       const result=await request;
-      if(rankingOwner!==identity||token()!==identity||rankingRequest!==request)return;
-      rankingRows=Array.isArray(result.rows)?result.rows:[];rankingTime=Date.now();
+      if(rankingOwner!==identity||token()!==identity||st.request!==request)return;
+      if(result && result.ok === false) throw requestError(result, 'Takım sıralaması yüklenemedi.');
+      st.rows=Array.isArray(result.rows)?result.rows:[];st.time=Date.now();
     }catch(failure){
-      if(rankingOwner===identity&&token()===identity&&rankingRequest===request){rankingError=failure;rankingTime=Date.now();}
+      if(rankingOwner===identity&&token()===identity&&st.request===request){st.error=failure;st.time=Date.now();}
     }finally{
-      if(rankingOwner===identity&&token()===identity&&rankingRequest===request){rankingRequest=null;paintRanking();}
+      if(rankingOwner===identity&&token()===identity&&st.request===request){st.request=null;if(rankingMode===targetMode)paintRanking();}
     }
   }
 
@@ -723,7 +743,15 @@
           }
           return;
         }
-        case 'ranking-refresh': return await loadRanking(true);
+        case 'ranking-tab': {
+          const next = id === 'all' ? 'all' : 'cycle';
+          if (rankingMode !== next) {
+            rankingMode = next;
+            paintRanking();
+          }
+          return await loadRanking(false, next);
+        }
+        case 'ranking-refresh': return await loadRanking(true, rankingMode);
         case 'premium': return sheet('Premium Oyunlar',premiumSheetHtml(),'premium');
         case 'team-game': {
           const game=premiumGames[id];

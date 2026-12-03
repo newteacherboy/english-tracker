@@ -611,6 +611,50 @@ dialog.dm-team-sheet :is(.dm-team-premium-card,.dm-team-duel-option):enabled:act
   background:#f4ebfd;
 }
 
+/* Takım Sıralaması Alt Sekmeleri: Yenilmezler (15 günlük) & Tüm Zamanlar */
+#tab-meduakis .dm-team-ranking-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+#tab-meduakis .dm-team-ranking-tabs button {
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #475569;
+  font: 900 13px/1.1 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+#tab-meduakis .dm-team-ranking-tabs button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #172554, #312e81);
+  color: #fde047;
+  box-shadow: 0 3px 10px rgba(23, 37, 84, .22);
+}
+#tab-meduakis .dm-team-alltime-note {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  font: 800 12px/1.3 Nunito, system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#tab-meduakis .dm-team-alltime-note strong {
+  color: #172554;
+  font-weight: 900;
+}
+
 @media (prefers-reduced-motion: reduce) {
   #tab-meduakis.fr-team-view .dm-arena-home [data-team-action]::after { animation: none; }
 }
@@ -1326,6 +1370,50 @@ dialog.dm-royal-reward-modal::backdrop {
 .dm-royal-reward-cta:active {
   transform: translateY(2px);
 }
+/* Takım Sıralaması Alt Sekmeleri: Yenilmezler (15 günlük) & Tüm Zamanlar */
+#tab-meduakis .dm-team-ranking-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 10px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+#tab-meduakis .dm-team-ranking-tabs button {
+  min-height: 38px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  color: #475569;
+  font: 900 13px/1.1 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+#tab-meduakis .dm-team-ranking-tabs button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #172554, #312e81);
+  color: #fde047;
+  box-shadow: 0 3px 10px rgba(23, 37, 84, .22);
+}
+#tab-meduakis .dm-team-alltime-note {
+  margin: 0 0 10px;
+  padding: 9px 12px;
+  border-radius: 13px;
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #78350f;
+  font: 800 12px/1.3 Nunito, system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#tab-meduakis .dm-team-alltime-note strong {
+  color: #172554;
+  font-weight: 900;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .dm-royal-season::after,
   .dm-royal-reward-crown { animation: none; }
