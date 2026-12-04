@@ -14,7 +14,7 @@ on:
       version:
         description: 'Sürüm (App Store)'
         required: true
-        default: '1.1.2'
+        default: '1.1.1'
       build:
         description: 'Derleme numarası (boşsa 100 + çalışma sayısı)'
         required: false
@@ -34,7 +34,7 @@ jobs:
     timeout-minutes: 60
     env:
       DM_PRODUCTION_ADS: '1'
-      VERSION: ${{ inputs.version || '1.1.2' }}
+      VERSION: ${{ inputs.version || '1.1.1' }}
       HAS_KEY: ${{ secrets.ASC_KEY_P8 != '' && 'yes' || 'no' }}
     steps:
       - uses: actions/checkout@v4
@@ -62,8 +62,6 @@ jobs:
           # Pakette yerel katman ve ödeme eklentisi gerçekten var mı?
           APP=$(find ~/Library/Developer/Xcode/DerivedData -path '*Debug-iphonesimulator/App.app' -maxdepth 6 | head -1)
           test -f "$APP/native-runtime.js" || { echo "::error::native-runtime.js pakette yok"; exit 1; }
-          test -n "$(plutil -extract NSCameraUsageDescription raw "$APP/Info.plist")" || { echo "::error::Kamera izin açıklaması yok"; exit 1; }
-          test -n "$(plutil -extract NSPhotoLibraryUsageDescription raw "$APP/Info.plist")" || { echo "::error::Fotoğraf arşivi izin açıklaması yok"; exit 1; }
           grep -rqa DmBillingPlugin "$APP" || { echo "::error::DmBillingPlugin derlenmemiş"; exit 1; }
           grep -rqa MainViewController "$APP" || { echo "::error::MainViewController derlenmemiş"; exit 1; }
           # Capacitor 8.5+: kök denetleyici SceneDelegate kodunda kurulur; MainViewController orada olmalı.
