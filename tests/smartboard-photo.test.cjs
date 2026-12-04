@@ -1,0 +1,25 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const vm=require('node:vm');
+const source=fs.readFileSync('ingilizce/tahta/remote.js','utf8');
+test('smartboard remote parses and exports existing entry points',()=>{
+ const context={window:{}};vm.runInNewContext(source,context);
+ assert.equal(typeof context.window.dmBoardRemote.phone,'function');
+ assert.equal(typeof context.window.dmBoardRemote.board,'function');
+});
+test('photos are limited, use RTC and wait for board confirmation',()=>{
+ assert.match(source,/createDataChannel\('dm-photo'/);
+ assert.match(source,/const LIMIT=1024\*1024, CHUNK=12000/);
+ assert.match(source,/dc\.send\(bytes\.slice/);
+ assert.match(source,/await ack/);
+ assert.match(source,/URL\.revokeObjectURL/);
+ assert.match(source,/photo\.end\(\)/);
+ assert.doesNotMatch(source,/storage\/v1|uploadPhoto|data:image\//);
+});
+test('both remote entry points use the photo release',()=>{
+ for(const path of ['ingilizce/tahta/index.html','ingilizce/teacher-portal.js']){
+  const code=fs.readFileSync(path,'utf8');
+  assert.match(code,/remote\.js\?v=3/);assert.match(code,/remote\.css\?v=3/);
+ }
+});
