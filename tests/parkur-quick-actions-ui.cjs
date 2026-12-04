@@ -24,8 +24,13 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
   await agenda.click();
   const menu=await page.locator('.rt-agenda-actions').boundingBox(),anchor=await agenda.boundingBox(),after=await map.boundingBox();
   assert(menu&&anchor&&before&&after&&menu.y>=anchor.y+anchor.height-1&&after.y>menu.y+menu.height-1&&after.y>before.y);
-  assert(Math.abs(menu.x+menu.width/2-anchor.x-anchor.width/2)<2);
+  const pointer=await page.locator('.rt-agenda-actions').evaluate(e=>parseFloat(getComputedStyle(e,'::before').left)+5);
+  assert(Math.abs(menu.x+pointer-anchor.x-anchor.width/2)<2);
+  assert.equal(await map.evaluate(el=>getComputedStyle(el).maskImage),'none');
   await agenda.click();
+  const quickRow=await page.locator('.rt-quick-actions').boundingBox();
+  const left=await agenda.boundingBox(),right=await page.locator('.zk-parkur').boundingBox();
+  assert(left.x-quickRow.x<4&&quickRow.x+quickRow.width-right.x-right.width<4);
   await page.locator('.zk-parkur').click();assert(await page.evaluate(()=>window.contestClicked));
   await page.evaluate(()=>{window.phase='ended';document.querySelector('.zk-parkur').zkCheckedAt=0;return window.mountParkurBadge();});
   assert.equal(await page.locator('.zk-parkur').count(),0);
@@ -86,6 +91,12 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
  await shortcuts.getByRole('button',{name:'Papi ile Görüntülü Konuş'}).click();
  assert.equal(await page.evaluate(()=>window.papiClicked),true);
  assert.equal(await shortcuts.count(),0);
+ await page.locator('#bottomNavMobile [data-ekran="tab-profile-menu"]').click();
+ await shortcuts.getByRole('button',{name:'Benim Merkezim'}).click();
+ const centre=page.getByRole('dialog',{name:'Benim Merkezim'});
+ assert.deepEqual(await centre.locator('.pa-grid button').allTextContents(),['İlerlemem','Başarılarım','Karnelerim','Ödevlerim']);
+ assert.equal(await centre.locator('[data-profile="shop"],[data-profile="repeat"],[data-profile="route"]').count(),0);
+ assert.equal(await centre.locator('[data-profile="teacherPanel"],[data-profile="parentSwitch"],[data-profile="teacherSwitch"],[data-centre="account"]').count(),4);
  await page.setContent('<div id="tab-dunya"><div class="rt-medal-scroll"><div style="height:800px;padding-top:265px"><button class="rt-medal-stop" data-b="1" data-d="2"><span class="rt-medal-disc" style="display:block;width:56px;height:56px"><span class="rt-medal-stop-number">3</span></span></button></div></div></div><nav id="bottomNavMobile"></nav><div id="dmStoryLesson" class="ml-entry"><section class="ml-entry-card"><small class="ml-entry-badge">343. Durak</small><button class="ml-entry-start">Başla</button></section></div>');
  await page.addStyleTag({content:'#dmStoryLesson{position:fixed;inset:0}#bottomNavMobile{position:fixed;bottom:0;height:56px} .rt-medal-scroll{position:absolute;top:190px;height:480px;overflow-y:auto}'+fs.readFileSync(path.join(dir,'durak-baslat.css'),'utf8')});
  await page.addScriptTag({content:fs.readFileSync(path.join(dir,'durak-baslat.js'),'utf8')});
@@ -93,6 +104,12 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
  assert.equal(await page.locator('.ml-entry-badge').textContent(),'3. Durak');
  const disc=await page.locator('.rt-medal-disc').boundingBox(),start=await page.locator('.ml-entry-card').boundingBox();
  assert(Math.abs(start.y-disc.y-disc.height-14)<=1,JSON.stringify({disc,start}));
+ await page.emulateMedia({reducedMotion:'no-preference'});
+ await page.setContent('<section id="dmDuelHome" class="dm-duel-page dm-duel-layout-b"><div class="dm-duel-page-inner"><div class="dm-duel-hero-stage"></div><div class="dm-duel-live-actions">'+['battle','race','sapan','sentence-race'].map(key=>'<button class="dm-duel-quick dm-duel-b-'+key+'">Düello</button>').join('')+'</div></div></section><section id="tab-meduakis" class="active fr-team-view"><div id="maEkran"><div class="dm-arena-home"><div class="dm-team-summary dm-team-summary-v2"><div class="dm-team-member-actions"><button type="button">Üyeleri Gör</button></div></div><div class="dm-team-buttons"><button type="button" data-team-action="premium">Premium Oyna</button><button type="button" data-team-action="duel">Düello Başlat</button></div></div></div></section>');
+ await page.addStyleTag({content:['duel-arena.css','team-competition.css','student-panels.css'].map(file=>fs.readFileSync(path.join(dir,file),'utf8')).join('\n')});
+ const tiles=await page.locator('.dm-duel-quick').evaluateAll(es=>es.map(e=>({width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height,edge:parseFloat(getComputedStyle(e).borderBottomWidth),shine:getComputedStyle(e,'::before').animationName})));
+ assert(tiles.every(tile=>Math.abs(tile.width-tiles[0].width)<1&&tile.height===tiles[0].height&&tile.edge>=6&&tile.shine==='student-action-sweep'),JSON.stringify(tiles));
+ assert(await page.locator('.dm-team-buttons>button').evaluateAll(es=>es.every(e=>parseFloat(getComputedStyle(e).borderBottomWidth)>=5&&getComputedStyle(e,'::before').animationName==='student-action-sweep')));
  await page.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

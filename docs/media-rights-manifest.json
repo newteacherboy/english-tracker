@@ -3,6 +3,7 @@
   "date": "2026-10-04",
   "notice": "Source records do not establish exclusivity or eliminate infringement risk.",
   "assets": [
+    {"path":"ingilizce/route-assets/student-centre-icons.webp","sha256":"dcf6a67a5f3d083e8806abde03513c462898f0088aedaa960c22d325dbe63795","bytes":16678,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-05. Original Diji-Medu profile artwork cropped from the approved Benim Merkezim design."},
     {"path":"ingilizce/route-assets/student-shortcuts.webp","sha256":"347a7e0958993a01b7d27b553bccd5a58ed85ed6303faa6f0fa8e7b8bc42363f","bytes":6182,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-05. Four original shortcut illustrations extracted from the approved Diji-Medu student UI design."},
     {"path":"ingilizce/route-assets/purple-route-icons.webp","sha256":"1de57529b08eb09bc7c25c4e80f4a6e6f16a6925663e0e5cbffc431b693f46a2","bytes":15652,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-05. Original navigation and coin artwork extracted from the approved Diji-Medu purple route design."},
     {"path":"ingilizce/friends-assets/duel-action-live.webp","sha256":"69cbf5b0478ea3d6233eaa29fe2ab99828b63ce2b8d7049b6de77a80c4000169","bytes":48690,"status":"ai-generated","source":"OpenAI ImageGen, 2026-11-29. Button artwork from the approved Diji-Medu duel and race screen."},
