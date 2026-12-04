@@ -15,6 +15,10 @@ yaz() { # anahtar tür değer  (plutil -replace: varsa değiştirir, yoksa ekler
 yaz NSMicrophoneUsageDescription string "Konuşma alıştırmalarında söylediğin İngilizce kelimeleri dinleyip doğru söyleyip söylemediğini kontrol etmek için mikrofonu kullanır. Sesin Diji Medu sunucularına kaydedilmez."
 yaz NSSpeechRecognitionUsageDescription string "Konuşma alıştırmalarında söylediğin İngilizce kelimeleri yazıya çevirip kontrol etmek için konuşma tanımayı kullanır."
 
+# Öğretmen kumandası: kamera ve fotoğraf seçici iOS gizlilik açıklamalarını ister.
+yaz NSCameraUsageDescription string "Öğretmen akıllı tahta kumandasında defter, kitap ve çalışma kâğıtlarının fotoğrafını çekip eşleştirdiği tahtada göstermek için kamerayı kullanır."
+yaz NSPhotoLibraryUsageDescription string "Öğretmenin seçtiği fotoğrafı akıllı tahtaya yansıtmak için fotoğraf arşivinden seçim yapmasına izin verir."
+
 # Yalnızca standart HTTPS kullanılıyor: her yüklemede şifreleme sorusu çıkmasın.
 yaz ITSAppUsesNonExemptEncryption bool NO
 

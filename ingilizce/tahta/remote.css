@@ -72,3 +72,5 @@ html.dm-smartboard-mode body #tab-derscalis .dc-quiz-q-text{color:#0b3035!import
 .dm-photo-tools button{background:#41495c;color:#fff;border:1px solid #657084;border-radius:12px;min-width:46px;min-height:46px;padding:6px 12px;font:inherit;cursor:pointer}
 .dm-photo-board-image{flex:1;min-height:0;overflow:hidden;display:grid;place-items:center;padding:12px}
 .dm-photo-board-image img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;transform-origin:center;transition:transform .15s ease}
+
+.dm-photo-ios-help{border:1px solid #d9d5ef;border-radius:14px;background:#f0edff;padding:12px;color:#3b2c6e;font-size:13px;display:grid;gap:8px;text-align:left}.dm-photo-ios-help p{margin:0;line-height:1.45}.dm-photo-ios-help small{font-size:12px;line-height:1.4}.dm-photo-ios-help [data-photo-paste]{border:2px dashed #8a76cd;border-radius:10px;padding:12px;background:#fff;text-align:center;color:#46318a;min-height:44px;box-sizing:border-box;user-select:text;-webkit-user-select:text;outline-offset:2px}

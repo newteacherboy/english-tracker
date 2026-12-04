@@ -35,6 +35,14 @@
 
   // RTC first; bounded temporary HTTPS relay when direct transfer fails.
   // Existing remote reads carry only metadata, never photo bytes.
+  // Older iOS shells lack the native privacy descriptions. Never invoke
+  // their WKWebView file picker (even gallery can offer a camera action).
+  function legacyIosPhotoPicker(win=window,nav=navigator){
+    const ios=/iPhone|iPad|iPod/i.test(nav.userAgent||'')||(nav.platform==='MacIntel'&&nav.maxTouchPoints>1);
+    const native=!!(win.dmNativeRuntime||win.Capacitor?.isNativePlatform?.()||win.webkit?.messageHandlers?.bridge);
+    const webview=ios&&!nav.standalone&&!/Safari\//.test(nav.userAgent||'')&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(nav.userAgent||'');
+    return ios&&(native||webview)&&win.dmPhotoPickerSupported!==true;
+  }
   function photoLink(pairId, token, boardSide) {
     const LIMIT=1024*1024, CHUNK=12000;
     const rpc=async(operation,payload)=>{
@@ -246,8 +254,16 @@
     function open(){
       if(dialog)return;
       dialog=document.createElement('section');dialog.className='dm-photo-phone';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-label','Fotoğrafı tahtaya yansıt');
-      const panel=dialog;
+      const panel=dialog,legacyPicker=legacyIosPhotoPicker();
       panel.innerHTML='<div class="dm-photo-card"><header><button data-photo="back" aria-label="Geri">←</button><strong>Fotoğrafı Yansıt</strong><span>● Tahta</span></header><div class="dm-photo-preview"><div class="dm-photo-empty">📷<strong>Bir fotoğraf seç</strong><small>Defter, kitap veya çalışma kâğıdı</small></div><canvas hidden></canvas></div><div class="dm-photo-pick"><button data-photo="camera">📷 Fotoğraf çek</button><button data-photo="gallery">▧ Galeriden seç</button></div><div class="dm-photo-edit"><button data-photo="crop">⌗ Kırp</button><button data-photo="rotate">↻ Döndür</button><button data-photo="pen">✎ Üzerine çiz</button></div><p class="dm-photo-status" role="status">Fotoğraf yalnızca bağlı tahtaya gönderilir.</p><button data-photo="send" class="dm-photo-primary">▣ Tahtaya yansıt</button><div class="dm-photo-edit"><button data-photo="minus">− Uzaklaştır</button><button data-photo="plus">+ Yakınlaştır</button><button data-photo="fit">Sığdır</button></div><button data-photo="stop" class="dm-photo-stop">Yansıtmayı bitir</button><input type="file" accept="image/*" capture="environment" data-input="camera" hidden><input type="file" accept="image/*" data-input="gallery" hidden></div>';
+      if(legacyPicker){
+        const help=document.createElement('div');help.className='dm-photo-ios-help';
+        help.innerHTML='<strong>iPhone için güvenli fotoğraf aktarımı</strong><p>Telefonunun Kamera uygulamasıyla fotoğraf çek. Fotoğraflar uygulamasında resmi aç, Paylaş → Fotoğrafı Kopyala seçeneğine dokun. Sonra buraya dönüp aşağıdaki alana yapıştır.</p><div contenteditable="true" role="textbox" aria-label="Fotoğrafı buraya yapıştır" data-photo-paste tabindex="0">Fotoğrafı buraya yapıştır</div><small>Doğrudan kamera için güncel iOS sürümü gerekir. Alternatif olarak Safari üzerinden kumandayı kullanabilirsin.</small>';
+        panel.querySelector('.dm-photo-pick').after(help);
+        panel.querySelector('[data-photo="camera"]').textContent='📷 Kamera bilgisi';
+        panel.querySelector('[data-photo="gallery"]').textContent='▧ Fotoğraf yapıştır';
+        for(const input of panel.querySelectorAll('input[type=file]'))input.disabled=true;
+      }
       document.body.append(panel);
       const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),empty=panel.querySelector('.dm-photo-empty'),status=panel.querySelector('.dm-photo-status');
       let ready=false,busy=false,shown=false,mode='',origin=null,snapshot=null,selection=0;
@@ -285,7 +301,17 @@
         }catch(e){notice(e.message||'Fotoğraf okunamadı. JPEG veya PNG seç.');}
         finally{if(localUrl)URL.revokeObjectURL(localUrl);busy=false;buttons();}
       }
-      for(const input of panel.querySelectorAll('input'))input.onchange=()=>{void selectFile(input.files?.[0]);input.value='';};
+      for(const input of panel.querySelectorAll('input[type=file]'))input.onchange=()=>{if(!legacyPicker)void selectFile(input.files?.[0]);input.value='';};
+      const pasteArea=panel.querySelector('[data-photo-paste]');
+      if(pasteArea){
+        pasteArea.addEventListener('paste',e=>{
+          e.preventDefault();if(busy)return;
+          const file=[...Array.from(e.clipboardData?.files||[]),...Array.from(e.clipboardData?.items||[]).filter(i=>i.kind==='file').map(i=>i.getAsFile())].find(f=>f&&/^image\//.test(f.type));
+          if(file)void selectFile(file);else notice('Fotoğraflar uygulamasında resmi kopyalayıp tekrar yapıştır.');
+        });
+        pasteArea.addEventListener('beforeinput',e=>{if(e.inputType!=='insertFromPaste')e.preventDefault();});
+        pasteArea.addEventListener('drop',e=>e.preventDefault());
+      }
       async function compress(){
         let result=null;for(const q of [.86,.74,.62,.5,.4]){result=await new Promise(r=>canvas.toBlob(r,'image/jpeg',q));if(result&&result.size<=400*1024)break;}
         if(result&&result.size>409600){const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;copy.getContext('2d').drawImage(canvas,0,0);for(let i=0;i<5&&result.size>409600;i++){const smaller=document.createElement('canvas');smaller.width=Math.max(1,Math.round(copy.width*.8));smaller.height=Math.max(1,Math.round(copy.height*.8));smaller.getContext('2d').drawImage(copy,0,0,smaller.width,smaller.height);copy.width=smaller.width;copy.height=smaller.height;copy.getContext('2d').drawImage(smaller,0,0);result=await new Promise(r=>copy.toBlob(r,'image/jpeg',.72));if(!result)break;}}
@@ -298,7 +324,11 @@
           if(dc?.readyState==='open'&&!relayId)control('close');end();return;
         }
         if(busy)return;
-        if(act==='camera'||act==='gallery'){panel.querySelector('[data-input="'+act+'"]').click();return;}
+        if(act==='camera'||act==='gallery'){
+          if(legacyPicker){notice(act==='camera'?'Kamera uygulamasından fotoğraf çekip kopyalayarak buraya dön.':'Fotoğrafı kopyalayıp aşağıdaki alana yapıştır.');pasteArea?.focus();return;}
+          try{panel.querySelector('[data-input="'+act+'"]').click();}catch{notice('Fotoğraf seçici açılamadı. Tarayıcıdan tekrar dene.');}
+          return;
+        }
         if(act==='crop'||act==='pen'){changeMode(act);return;}
         if(act==='rotate'){
           restore();const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;copy.getContext('2d').drawImage(canvas,0,0);
