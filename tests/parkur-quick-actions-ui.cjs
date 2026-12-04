@@ -82,7 +82,7 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
  await page.addScriptTag({content:fs.readFileSync(path.join(dir,'bottom-nav.js'),'utf8')});
  await page.locator('#bottomNavMobile [data-ekran="tab-profile-menu"]').click();
  const shortcuts=page.getByRole('dialog',{name:'Kısayollar'});
- assert.deepEqual(await shortcuts.locator('[data-shortcut] span').allTextContents(),['Mağaza','Kelime Tekrarı','Papi ile Görüntülü Konuş','Benim Merkezim']);
+ assert.deepEqual(await shortcuts.locator('[data-shortcut] span').allTextContents(),['Mağaza','Kelime Tekrarı','Papi ile Görüntülü Konuş','Premium Paketler','Benim Merkezim']);
  await shortcuts.getByRole('button',{name:'Papi ile Görüntülü Konuş'}).click();
  assert.equal(await page.evaluate(()=>window.papiClicked),true);
  assert.equal(await shortcuts.count(),0);
