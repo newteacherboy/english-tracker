@@ -25,10 +25,11 @@ function syncProfileDock(){
 }
 function close(restore=true){const panel=document.getElementById('rtProfileBackdrop');if(!panel)return;if(restore)restorePrimary();panel.remove();document.getElementById('bottomNavMobile')?.querySelector('[data-ekran="tab-profile-menu"]')?.setAttribute('aria-expanded','false');window.dcBottomNavSenkronize?.();}
 const quickLinks=[
- ['Mağaza',()=>window.magazaAc?.()],
- ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.()],
- ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.')],
- ['Benim Merkezim',()=>window.dmProfileMenuAc()]
+ ['Mağaza',()=>window.magazaAc?.(),0],
+ ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.(),1],
+ ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.'),2],
+ ['Premium Paketler',()=>window.DMSatis?.planlar?.('profil-kisayollar')],
+ ['Benim Merkezim',()=>window.dmProfileMenuAc(),3]
 ];
 function openQuickMenu(button){
  if(document.getElementById('rtProfileBackdrop')){close();button.focus();return;}
@@ -46,7 +47,7 @@ function openQuickMenu(button){
  backdrop.className='rt-profile-backdrop dm-student-shortcuts';
  backdrop.innerHTML='<section class="dm-shortcut-sheet" role="dialog" aria-modal="true" aria-labelledby="dmShortcutTitle">'+
   '<header><h2 id="dmShortcutTitle">Kısayollar</h2><button type="button" data-shortcut-close aria-label="Kısayolları kapat">×</button></header>'+
-  quickLinks.map(([label],index)=>'<button type="button" data-shortcut="'+index+'"><i aria-hidden="true" style="--shortcut-icon:'+(index*100/3)+'%"></i><span>'+label+'</span><b aria-hidden="true">›</b></button>').join('')+'</section>';
+  quickLinks.map(([label,,icon],index)=>'<button type="button" data-shortcut="'+index+'">'+(icon===undefined?'<img width="42" height="37" style="object-fit:contain" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">':'<i aria-hidden="true" style="--shortcut-icon:'+(icon*100/3)+'%"></i>')+'<span>'+label+'</span><b aria-hidden="true">›</b></button>').join('')+'</section>';
  function dismiss(){close();button.focus({preventScroll:true});}
  backdrop.addEventListener('click',event=>{
   if(event.target===backdrop||event.target.closest('[data-shortcut-close]')){dismiss();return;}
