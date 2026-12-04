@@ -126,7 +126,7 @@ function pathMarkup(steps,current,learn){
  return '<section class="rt-path rt-v3-map" data-route-map="'+map.key+'" aria-label="'+esc(level)+' · Öğrenme durakları"><header class="rt-v3-summary"><button type="button" class="rt-v3-level" data-rt="all" aria-label="'+(learn?'Öğrenme Yolum':'Okul Yolum')+' tüm durakları göster">'+icon('book')+'<span><b>'+esc(level)+(learn?'':' · Ünite '+info.unit)+'</b><small>'+done+' / '+total+' durak tamamlandı</small><progress value="'+done+'" max="'+Math.max(1,total)+'" aria-label="'+esc(level)+' ilerlemesi"></progress></span></button><button type="button" class="rt-v3-switch" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('switch')+'</button></header><div class="rt-v3-canvas"><div class="rt-v3-art" aria-hidden="true"></div><div class="rt-v3-scroll" tabindex="0" role="region" aria-label="'+(learn?'Öğrenme Yolu':'Okul Yolum')+' · tüm durakları kaydırarak keşfet"><div class="rt-flow-world" style="height:'+map.height+'px">'+mapRows(map,map.from,map.to)+'</div></div><aside class="rt-v3-tools" aria-label="Parkur araçları"><button type="button" data-rt="plan">'+icon('calendar')+'<span>Planım</span><small>Bugünün dersleri</small></button><button type="button" data-rt="missions">'+icon('tasks')+'<span>Görevler</span><small>Günlük ve haftalık</small></button>'+chestMarkup()+'</aside></div><div class="rt-continue">'+(active?.available?'<button type="button" class="rt-start '+(learn?'':'dm-map-continue')+'" '+(learn?'data-rt="continue"':'data-rt="school-stop" data-b="'+active.b+'" data-d="'+active.d+'"')+'>'+icon('play')+' Devam et</button>':'<span class="rt-v3-empty">Parkurun hazırlanıyor…</span>')+'</div></section>';
 }
 const medalParrot='<svg class="rt-medal-parrot" viewBox="0 0 64 64" aria-hidden="true"><path class="rt-medal-feather" d="M19 24c-7-3-6-9 3-10l9 1c-9-5-5-13 4-11 7 2 13 7 14 14-3 5-11 7-19 8z"/><path class="rt-medal-head" d="M47 20c-10-4-24 1-32 9l-7 9 8-1c-5 6-6 15 0 20l5-3c6 7 19 9 29 3l-4-7 5-14c3-7 1-12-4-16z"/><path class="rt-medal-cheek" d="M43 35c-6 2-8 7-7 12 1 6 5 9 10 12l4-2-4-8 7-10z"/><path class="rt-medal-beak" d="M50 32c9-1 14 7 11 15l-3 7c-2-5-6-7-13-7-2-6 0-12 5-15z"/><circle cx="34" cy="36" r="6"/><circle class="rt-medal-eye" cx="35" cy="36" r="1.4" fill="currentColor" stroke="none"/></svg>';
-function medalLayout(steps,current,learn,top,row){
+function medalLayout(steps,learn,top,row){
  const unitNames=new Map();
  if(!learn)for(const word of window.masterKelimeHavuzu||[]){
   const key=Number(word.sinif)+':'+Number(word.unite),name=String(word.unit_name||word.unit_title||'').trim();
@@ -141,9 +141,9 @@ function medalLayout(steps,current,learn,top,row){
    grade+'. Sınıf · '+(unitNumber?unitNumber+'. Ünite':'Karışık üniteler');
   const boundary=i>0&&key!==previousKey;
   previousKey=key;
-  if(boundary)extra+=60+(i===current?70:i===current+1?38:0);
-  const y=top+i*row+extra+(i>current?30:i<current?-35:0);
-  const dividerY=y-(i===current?116:i===current+1?78:72);
+  if(boundary)extra+=60;
+  const y=top+i*row+extra;
+  const dividerY=y-(row+60)/2;
   return {y,key,divider:boundary?{y:dividerY,section,title}:null};
  });
 }
@@ -211,8 +211,8 @@ function medalRouteMarkup(steps,current,learn){
  const sameStop=(a,b)=>a&&b&&(learn?a.id===b.id:a.b===b.b&&a.d===b.d);
  const completed=previous?.learn===learn&&previous.owner===owner&&prior&&!prior.done
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
- const map={steps,current,learn,owner,key:++mapSerial,top:current===0?125:82,row:94,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
- map.layout=medalLayout(steps,current,learn,map.top,map.row);
+ const map={steps,current,learn,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
+ map.layout=medalLayout(steps,learn,map.top,map.row);
  map.badges=window.dmRouteBadges?.milestones(steps,learn?'learning':'school');
  if(completed>=0&&map.badges){
   map.freshBadge=[...map.badges].find(([end,badge])=>badge.earned&&completed>=badge.first&&completed<=end&&!([...previous.badges?.values()||[]].some(old=>old.id===badge.id&&old.earned)))?.[1];

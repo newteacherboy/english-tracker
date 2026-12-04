@@ -1,6 +1,6 @@
 /* Illustrated student dock. Existing button labels remain available to assistive technology. */
 @layer bilgiIslands {
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
     --menu-surface:#fff;
     --menu-edge:#ded8f2;
     --menu-selected:#efe4ff;
@@ -11,6 +11,10 @@
     box-shadow:0 3px 0 var(--menu-edge)!important;
     overflow:visible!important;
     flex-wrap:nowrap!important;
+    bottom:0!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:2px 5px max(2px,var(--bi-safe-bottom,env(safe-area-inset-bottom,0px)))!important;
   }
   html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
     --menu-surface:#242538;
@@ -21,6 +25,9 @@
     flex:1 1 0!important;
     overflow:visible!important;
     justify-content:center!important;
+    height:48px!important;
+    min-height:48px!important;
+    padding:0!important;
     gap:0!important;
   }
   html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label,
