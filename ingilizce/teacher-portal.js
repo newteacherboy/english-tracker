@@ -554,7 +554,7 @@
     document.documentElement.classList.remove('tp-home-starting');
     teacherDestination('games');
     const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=3';document.head.append(css);
-    const remote=document.createElement('script');remote.src='tahta/remote.js?v=3';
+    const remote=document.createElement('script');remote.src='tahta/remote.js?v=4';
     remote.onload=()=>window.dmBoardRemote.board(state(),route=>teacherDestination(route));
     document.head.append(remote);
     return;

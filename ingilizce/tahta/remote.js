@@ -33,8 +33,8 @@
     return response.json();
   }
 
-  // Photos travel only over the encrypted RTC data channel. Existing remote reads
-  // carry the short-lived offer/answer; no image upload, database or storage.
+  // RTC first; bounded temporary HTTPS relay when direct transfer fails.
+  // Existing remote reads carry only metadata, never photo bytes.
   function photoLink(pairId, token, boardSide) {
     const LIMIT=1024*1024, CHUNK=12000;
     const rpc=async(operation,payload)=>{
@@ -44,6 +44,14 @@
       if(!res.ok)throw Error('Bağlantı kurulamadı.');
       return res.json();
     };
+    const relayRpc=async(operation,payload)=>{
+      const res=await fetch(api.replace('dm_board_remote','dm_board_photo_relay'),{method:'POST',cache:'no-store',signal:AbortSignal.timeout(12000),headers:{'Content-Type':'application/json',apikey:'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF'},body:JSON.stringify({pair_id:pairId,credential:token,operation,payload})});
+      if(!res.ok)throw Error('Geçici aktarım bağlantısı kurulamadı.');return res.json();
+    };
+    let relayPreferred=false,relayId='',relayState=null,relaySeen='',relayFetching=false,relayTries=0,relayRetryAt=0,relayTransform='',relayQueue=Promise.resolve(),relayShown=false;
+    const pause=ms=>new Promise(r=>setTimeout(r,ms));
+    function relayClose(id=relayId){if(!id)return Promise.resolve();return relayRpc('close',{id}).catch(()=>{});}
+    function queueRelay(cmd,id){relayQueue=relayQueue.catch(()=>{}).then(async()=>{const r=await relayRpc('control',{id,cmd});if(!r.ok)throw Error('Tahta kontrolü uygulanamadı.');}).catch(e=>notice(e.message));}
     let pc=null,dc=null,signalId='',lastOffer='',generation=0,dialog=null,view=null,url='',rx=null,waiting=null,connecting=null,zoom=1,rotation=0,notice=()=>{},lastRead=Date.now(),expiryTimer,displayEpoch=0;
     function removeView(){
       displayEpoch++;
@@ -59,6 +67,7 @@
     }
     function end(){
       if(!boardSide&&signalId)void rpc('clear',{id:signalId}).catch(()=>{});
+      const rid=relayId;relayId='';relayShown=false;if(rid)void relayClose(rid);
       signalId='';closePeer();dialog?.remove();dialog=null;notice=()=>{};
     }
     function packet(obj){if(dc?.readyState==='open')dc.send(JSON.stringify(obj));}
@@ -66,11 +75,11 @@
       const img=view?.querySelector('img');
       if(img)img.style.transform='scale('+zoom+') rotate('+rotation+'deg)';
     }
-    function showPhoto(blob,id,gen){
+    function showPhoto(blob,id,gen,viaRelay=false){
       const next=URL.createObjectURL(blob), img=new Image(), epoch=++displayEpoch;
       img.onload=()=>{
-        if(gen!==generation||!pc||epoch!==displayEpoch){URL.revokeObjectURL(next);return;}
-        if(img.naturalWidth>2200||img.naturalHeight>2200){URL.revokeObjectURL(next);packet({type:'failed',id});return;}
+        if((viaRelay?relayId!==id:gen!==generation||!pc)||epoch!==displayEpoch){URL.revokeObjectURL(next);return;}
+        if(img.naturalWidth>2200||img.naturalHeight>2200){URL.revokeObjectURL(next);if(viaRelay)void relayClose(id);else packet({type:'failed',id});return;}
         removeView();url=next;
         view=document.createElement('section');view.className='dm-photo-board';view.setAttribute('aria-label','Tahtaya yansıtılan fotoğraf');
         const top=document.createElement('header');top.innerHTML='<strong>📷 Diji Medu · Fotoğraf</strong>';
@@ -82,14 +91,15 @@
         }
         top.append(tools);view.append(top);const body=document.createElement('div');body.className='dm-photo-board-image';
         img.alt='Öğretmenin yansıttığı fotoğraf';img.draggable=false;body.append(img);view.append(body);
-        (document.fullscreenElement||document.body).append(view);packet({type:'shown',id});
+        (document.fullscreenElement||document.body).append(view);
+        if(viaRelay){relayShown=true;void relayRpc('shown',{id}).then(r=>{if(!r.ok&&relayId===id){removeView();void relayClose(id);}}).catch(()=>{if(relayId===id){removeView();void relayClose(id);}});}else packet({type:'shown',id});
       };
-      img.onerror=()=>{URL.revokeObjectURL(next);if(gen===generation)packet({type:'failed',id});};
+      img.onerror=()=>{URL.revokeObjectURL(next);if(viaRelay)void relayClose(id);else if(gen===generation)packet({type:'failed',id});};
       img.src=next;
     }
     function control(cmd,local=false){
-      if(!boardSide){packet({type:'control',cmd});return;}
-      if(cmd==='close'){rx=null;removeView();if(local)packet({type:'closed'});return;}
+      if(!boardSide){if(relayId){if(cmd==='close')void relayClose();else queueRelay(cmd,relayId);}else packet({type:'control',cmd});return;}
+      if(cmd==='close'){rx=null;removeView();if(relayId){relayShown=false;if(local)void relayClose();}else if(local)packet({type:'closed'});return;}
       if(!view)return;
       if(cmd==='plus')zoom=Math.min(3,zoom+.25);
       else if(cmd==='minus')zoom=Math.max(.5,zoom-.25);
@@ -145,8 +155,24 @@
         const timer=setTimeout(done,3500);peer.addEventListener('icegatheringstatechange',change);
       });
     }
-    async function signal(s){
-      lastRead=Date.now();
+    async function handleRelay(meta){
+      if(!boardSide){relayState=meta||null;if(relayId&&meta?.id===relayId&&meta.state==='closed'&&relayShown){relayShown=false;notice('Tahtada fotoğraf kapatıldı.');}return;}
+      if(!meta||meta.state==='closed'){
+        if(relayId&&(!meta||meta.id===relayId)){relayId='';relayShown=false;removeView();}return;
+      }
+      if(meta.state==='pending'){
+        if(relaySeen!==meta.id){relaySeen=meta.id;relayTries=0;relayRetryAt=0;relayTransform='';closePeer();relayId=meta.id;relayShown=false;}
+        if(relayId!==meta.id||relayShown||relayFetching||relayTries>=2||Date.now()<relayRetryAt)return;
+        relayFetching=true;relayTries++;const id=meta.id;
+        try{const r=await relayRpc('get',{id});if(relayId!==id)return;if(!r.ok){if(r.expired)void relayClose(id);return;}if(typeof r.image!=='string'||r.image.length>546136)throw Error('invalid photo');const raw=atob(r.image),bytes=Uint8Array.from(raw,c=>c.charCodeAt(0));if(bytes.length>409600)throw Error('invalid photo');relayShown=true;showPhoto(new Blob([bytes],{type:'image/jpeg'}),id,generation,true);}
+        catch{relayRetryAt=Date.now()+2000;}finally{relayFetching=false;}
+        return;
+      }
+      if(meta.state==='shown'&&relayId===meta.id&&view){const key=meta.id+'/'+meta.zoom+'/'+meta.rotation;if(key!==relayTransform){relayTransform=key;zoom=Math.max(.5,Math.min(3,Number(meta.zoom)/4||1));rotation=Number(meta.rotation)||0;transform();}}
+    }
+    async function signal(s,meta){
+      lastRead=Date.now();void handleRelay(meta);
+      if(boardSide&&meta&&['pending','shown'].includes(meta.state))return;
       if(!s||typeof s.id!=='string'||typeof s.sdp!=='string'||s.sdp.length>16000)return;
       if(boardSide){
         if(s.id===lastOffer)return;lastOffer=s.id;
@@ -177,7 +203,7 @@
           if(gen!==generation)throw Error('Bağlantı iptal edildi.');
           const res=await rpc('offer',{id,sdp:peer.localDescription.sdp});
           if(!res.ok)throw Error('Tahta bağlantısı hazır değil. Tekrar dene.');
-          const deadline=Date.now()+20000;
+          const deadline=Date.now()+8500;
           while(gen===generation&&dc?.readyState!=='open'&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));
           if(gen!==generation||dc?.readyState!=='open')throw Error('Doğrudan bağlantı kurulamadı. Telefon ve tahtanın ağını kontrol et.');
         }catch(e){if(gen===generation)closePeer();throw e;}
@@ -186,7 +212,7 @@
       connecting=task;
       try{await task;}finally{if(connecting===task)connecting=null;}
     }
-    async function send(blob){
+    async function sendDirect(blob){
       if(!blob||blob.size>LIMIT)throw Error('Fotoğraf çok büyük. Daha küçük bir fotoğraf seç.');
       await connect();if(dc?.readyState!=='open')throw Error('Tahta bağlantısı yok.');
       const id=crypto.randomUUID(),bytes=new Uint8Array(await blob.arrayBuffer());
@@ -201,6 +227,22 @@
         packet({type:'end',id});await ack;
       }finally{clearTimeout(timer);if(waiting?.id===id)waiting=null;}
     }
+    async function sendRelay(blob,panel){
+      if(blob.size>409600)throw Error('Fotoğraf çok büyük. Kırpıp tekrar dene.');
+      const id=crypto.randomUUID();relayId=id;relayShown=false;
+      const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=8192)binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+      if(!panel.isConnected||relayId!==id)return;
+      const r=await relayRpc('put',{id,image:btoa(binary)});
+      if(!panel.isConnected||relayId!==id){void relayClose(id);return;}
+      if(!r.ok)throw Error(r.offline?'Tahta çevrimdışı.':'Geçici aktarım başlatılamadı. Tekrar dene.');
+      const deadline=Date.now()+18000;
+      while(panel.isConnected&&relayId===id&&Date.now()<deadline){if(relayState?.id===id){if(relayState.state==='shown'){relayShown=true;return;}if(relayState.state==='closed')break;}await pause(150);}
+      void relayClose(id);if(panel.isConnected)throw Error('Tahta fotoğrafı doğrulamadı. Tekrar dene.');
+    }
+    async function send(blob,panel){
+      if(!relayPreferred){try{await sendDirect(blob);return;}catch(e){if(!panel.isConnected)return;closePeer();relayPreferred=true;}}
+      if(!panel.isConnected)return;notice('Doğrudan bağlantı yok. Güvenli geçici aktarım kullanılıyor…');await sendRelay(blob,panel);
+    }
     function open(){
       if(dialog)return;
       dialog=document.createElement('section');dialog.className='dm-photo-phone';dialog.setAttribute('role','dialog');dialog.setAttribute('aria-label','Fotoğrafı tahtaya yansıt');
@@ -209,7 +251,7 @@
       document.body.append(panel);
       const canvas=panel.querySelector('canvas'),ctx=canvas.getContext('2d'),empty=panel.querySelector('.dm-photo-empty'),status=panel.querySelector('.dm-photo-status');
       let ready=false,busy=false,shown=false,mode='',origin=null,snapshot=null,selection=0;
-      notice=t=>{if(panel.isConnected)status.textContent=t;};
+      notice=t=>{if(panel.isConnected){status.textContent=t;if(t==='Tahtada fotoğraf kapatıldı.'){shown=false;buttons();}}};
       const button=name=>panel.querySelector('[data-photo="'+name+'"]');
       function buttons(){
         for(const n of ['crop','rotate','pen','send'])button(n).disabled=busy||!ready;
@@ -246,13 +288,14 @@
       for(const input of panel.querySelectorAll('input'))input.onchange=()=>{void selectFile(input.files?.[0]);input.value='';};
       async function compress(){
         let result=null;for(const q of [.86,.74,.62,.5,.4]){result=await new Promise(r=>canvas.toBlob(r,'image/jpeg',q));if(result&&result.size<=400*1024)break;}
-        if(!result||result.size>LIMIT)throw Error('Fotoğraf çok büyük. Kırpıp tekrar dene.');
+        if(result&&result.size>409600){const copy=document.createElement('canvas');copy.width=canvas.width;copy.height=canvas.height;copy.getContext('2d').drawImage(canvas,0,0);for(let i=0;i<5&&result.size>409600;i++){const smaller=document.createElement('canvas');smaller.width=Math.max(1,Math.round(copy.width*.8));smaller.height=Math.max(1,Math.round(copy.height*.8));smaller.getContext('2d').drawImage(copy,0,0,smaller.width,smaller.height);copy.width=smaller.width;copy.height=smaller.height;copy.getContext('2d').drawImage(smaller,0,0);result=await new Promise(r=>copy.toBlob(r,'image/jpeg',.72));if(!result)break;}}
+        if(!result||result.size>409600)throw Error('Fotoğraf çok büyük. Kırpıp tekrar dene.');
         return result;
       }
       panel.onclick=async e=>{
         const act=e.target.closest('[data-photo]')?.dataset.photo;if(!act)return;
         if(act==='back'||act==='stop'){
-          if(dc?.readyState==='open')control('close');end();return;
+          if(dc?.readyState==='open'&&!relayId)control('close');end();return;
         }
         if(busy)return;
         if(act==='camera'||act==='gallery'){panel.querySelector('[data-input="'+act+'"]').click();return;}
@@ -264,7 +307,7 @@
         if(['plus','minus','fit'].includes(act)){control(act);return;}
         if(act==='send'&&ready){
           restore();mode='';busy=true;buttons();notice('Fotoğraf sıkıştırılıyor ve tahtaya gönderiliyor…');
-          try{const blob=await compress();if(!panel.isConnected)return;await send(blob);if(!panel.isConnected)return;shown=true;notice('✓ Fotoğraf tahtada açık.');}
+          try{const blob=await compress();if(!panel.isConnected)return;await send(blob,panel);if(!panel.isConnected)return;shown=true;notice('✓ Fotoğraf tahtada açık.');}
           catch(err){notice(err.message||'Fotoğraf gönderilemedi.');}
           finally{busy=false;buttons();}
         }
@@ -272,9 +315,10 @@
       buttons();
     }
     // Uses existing session polls as the authorization heartbeat. No additional idle polling.
-    function stale(){if(Date.now()-lastRead>30000&&pc)closePeer();}
+    function stale(){if(Date.now()-lastRead>30000){if(pc)closePeer();if(boardSide&&relayId){relayId='';relayShown=false;removeView();}}}
     window.addEventListener('pagehide',()=>{closePeer();},{once:true});
-    return {open,signal,end,stale,removeView};
+    function routeClose(){if(boardSide&&relayId){const id=relayId;relayId='';relayShown=false;void relayClose(id);}removeView();}
+    return {open,signal,end,stale,removeView:routeClose};
   }
 
   function phone(root,id,token,end) {
@@ -338,7 +382,7 @@
     async function read(){
       if(closed)return;
       clearTimeout(timer);
-      try{const s=await call(id,token,'read');if(closed)return;if(s.ended){stop('Tahta oturumu sona erdi.');return;}void photo.signal(s.photoSignal);if(!state||s.seq>state.seq||s.seq===state.seq&&s.seen>=state.seen)state=s;online=true;}
+      try{const s=await call(id,token,'read');if(closed)return;if(s.ended){stop('Tahta oturumu sona erdi.');return;}void photo.signal(s.photoSignal,s.photoRelay);if(!state||s.seq>state.seq||s.seq===state.seq&&s.seen>=state.seen)state=s;online=true;}
       catch{online=false;photo.stale();}
       if(!closed){render();timer=setTimeout(read,document.hidden?6000:1500);}
     }
@@ -507,7 +551,7 @@
       try{
         const s=await call(session.pairingId,session.teacherToken,'read');
         if(s.ended){disposed=true;photo.end();close();closeNative();location.replace('../tahta/?durum=oturum-bitti');return;}
-        void photo.signal(s.photoSignal);
+        void photo.signal(s.photoSignal,s.photoRelay);
         if(!bank().length&&Date.now()-bankAttempt>15000){
           bankAttempt=Date.now();
           await window.dijiKelimeHavuzunuYukle?.();

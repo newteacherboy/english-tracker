@@ -20,6 +20,15 @@ test('photos are limited, use RTC and wait for board confirmation',()=>{
 test('both remote entry points use the photo release',()=>{
  for(const path of ['ingilizce/tahta/index.html','ingilizce/teacher-portal.js']){
   const code=fs.readFileSync(path,'utf8');
-  assert.match(code,/remote\.js\?v=3/);assert.match(code,/remote\.css\?v=3/);
+  assert.match(code,/remote\.js\?v=4/);assert.match(code,/remote\.css\?v=3/);
  }
+});
+
+test('HTTPS fallback is bounded and uses existing poll metadata',()=>{
+ assert.match(source,/dm_board_photo_relay/);
+ assert.match(source,/await sendDirect\(blob\)/);
+ assert.match(source,/await sendRelay\(blob,panel\)/);
+ assert.match(source,/photo\.signal\(s\.photoSignal,s\.photoRelay\)/);
+ assert.match(source,/relayRpc\('shown',\{id\}\)/);
+ assert.match(source,/409600/);
 });
