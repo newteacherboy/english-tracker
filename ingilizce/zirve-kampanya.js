@@ -458,10 +458,9 @@ let parkurRetryAt = 0;
 async function mountParkurBadge() {
   const root = D.querySelector('#tab-dunya.active .rt-medal-route');
   const row = root?.querySelector('.rt-medal-header > .rt-quick-actions');
-  const anchor = row?.querySelector(':scope > .dm-papi-chat-shortcut');
   const tok = studentToken();
   D.querySelectorAll('[data-zk-parkur]').forEach(b => { if (b.parentElement !== row || !tok || b.zkToken !== tok || window.dmTeacherPortalMode) b.remove(); });
-  if (!anchor || !tok || window.dmTeacherPortalMode || parkurBusy || Date.now() < parkurRetryAt) return;
+  if (!row || !tok || window.dmTeacherPortalMode || parkurBusy || Date.now() < parkurRetryAt) return;
   const old = row.querySelector('[data-zk-parkur]');
   if (old && Date.now() - old.zkCheckedAt < 60000) return;
   parkurBusy = true;
@@ -472,7 +471,7 @@ async function mountParkurBadge() {
     const b = old || D.createElement('button');
     b.type = 'button'; b.className = 'zk-parkur'; b.dataset.zkParkur = '1'; b.zkToken = tok; b.zkCheckedAt = Date.now();
     b.setAttribute('aria-label', '24 Kasım Öğretmenimle Zirveye kampanyasını aç');
-    if (!old) { b.innerHTML = '<span class="rt-quick-icon rt-contest-icon" aria-hidden="true"><svg class="rt-quick-trophy" viewBox="0 0 48 48" fill="none"><path d="M14 13H6v5c0 7 5 11 12 11m16-16h8v5c0 7-5 11-12 11" stroke="#c66a03" stroke-width="4.5" stroke-linejoin="round"/><path d="M12 10h24v12c0 8-5 13-12 13s-12-5-12-13z" fill="#ffbc22" stroke="#cb7304" stroke-width="2"/><path d="m24 15 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#fff2a2"/><path d="M24 34v6" stroke="#d57c06" stroke-width="5"/><rect x="13" y="39" width="22" height="6" rx="3" fill="#6931bc"/></svg><i class="rt-quick-spark"></i><i class="rt-quick-spark rt-quick-spark-second"></i></span><span class="rt-quick-label">Yarışma</span>'; b.onclick = () => { layerRole = 'student'; openStudentHub(); }; row.insertBefore(b,anchor); }
+    if (!old) { b.innerHTML = '<span class="rt-quick-icon rt-contest-icon" aria-hidden="true"><svg class="rt-quick-trophy" viewBox="0 0 48 48" fill="none"><path d="M14 13H6v5c0 7 5 11 12 11m16-16h8v5c0 7-5 11-12 11" stroke="#c66a03" stroke-width="4.5" stroke-linejoin="round"/><path d="M12 10h24v12c0 8-5 13-12 13s-12-5-12-13z" fill="#ffbc22" stroke="#cb7304" stroke-width="2"/><path d="m24 15 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#fff2a2"/><path d="M24 34v6" stroke="#d57c06" stroke-width="5"/><rect x="13" y="39" width="22" height="6" rx="3" fill="#6931bc"/></svg><i class="rt-quick-spark"></i><i class="rt-quick-spark rt-quick-spark-second"></i></span><span class="rt-quick-label">Yarışma</span>'; b.onclick = () => { layerRole = 'student'; openStudentHub(); }; row.append(b); }
   } finally { parkurBusy = false; }
 }
 function bannerHtml(s) {

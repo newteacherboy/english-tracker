@@ -264,13 +264,13 @@
       '<div class="dm-team-member-actions">' +
         button('members', peopleIcon + '<span>Üyeleri Gör</span>') +
         (isCaptain && (capacity === null || emptySlots > 0) ? button('invite', '+ Üye Davet Et') : '') +
-      '</div>' +
+      '</div></section>' +
       '<div class="dm-team-score-bar">' +
         '<div class="dm-team-score-progress">' +
           '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + ' puan</strong><small>/ 150 eşik</small></div>' +
           '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
         '</div>' +
-      '</div></section>' +
+      '</div>' +
       '<div class="dm-team-buttons">'+button('premium','<img class="dm-team-action-icon" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt=""><span>Premium Oyna</span>')+button('duel','<span class="dm-team-action-icon" aria-hidden="true">⚔</span><span>Düello Başlat</span>')+'</div>'+
       tasks()+(activity?'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+activity+'</details>':'');
   }
@@ -472,9 +472,9 @@
   function royalSeasonBanner(kind) {
     const isLeague = kind === 'league';
     const t = splitMs(remainingFor(kind));
-    const label = isLeague ? 'Hafta Bitişine' : 'Sezon Bitişine';
+    const label = isLeague ? 'Hafta bitişine' : 'Sezon Bitişine';
     const copy = isLeague
-      ? 'Bu hafta <strong>Şampiyonlar Ligi’ni 1. tamamla</strong>, <strong>Premium Pro</strong> hediyeni kap!'
+      ? '<strong>Şampiyonlar Ligi’ni haftalık 1. bitirene</strong> <strong>Premium Pro</strong> hediye!'
       : 'Süre dolduğunda <strong>1. olan takımın</strong> tüm üyelerine <strong>Premium Pro</strong> hediye!';
     return '<div class="dm-royal-season" data-royal-timer="' + (isLeague ? 'league' : 'team') + '">' +
       '<div class="dm-royal-season-top">' +

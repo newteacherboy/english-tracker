@@ -21,9 +21,44 @@ function syncProfileDock(){
  const panel=document.getElementById('rtProfileBackdrop'),dock=document.getElementById('bottomNavMobile');
  if(!panel||!dock)return;
  const top=dock.getBoundingClientRect().top;
- if(top>0)panel.style.setProperty('--dm-profile-dock-space',Math.ceil(window.innerHeight-top+12)+'px');
+ if(top>0)panel.style.setProperty('--dm-profile-dock-space',Math.ceil(window.innerHeight-top+(panel.classList.contains('dm-student-shortcuts')?7:12))+'px');
 }
 function close(restore=true){const panel=document.getElementById('rtProfileBackdrop');if(!panel)return;if(restore)restorePrimary();panel.remove();document.getElementById('bottomNavMobile')?.querySelector('[data-ekran="tab-profile-menu"]')?.setAttribute('aria-expanded','false');window.dcBottomNavSenkronize?.();}
+const quickLinks=[
+ ['Mağaza',()=>window.magazaAc?.()],
+ ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.()],
+ ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.')],
+ ['Benim Merkezim',()=>window.dmProfileMenuAc()]
+];
+function openQuickMenu(button){
+ if(document.getElementById('rtProfileBackdrop')){close();button.focus();return;}
+ rememberPrimary();
+ const backdrop=document.createElement('div');
+ backdrop.id='rtProfileBackdrop';
+ backdrop.className='rt-profile-backdrop dm-student-shortcuts';
+ backdrop.innerHTML='<section class="dm-shortcut-sheet" role="dialog" aria-modal="true" aria-labelledby="dmShortcutTitle">'+
+  '<header><h2 id="dmShortcutTitle">Kısayollar</h2><button type="button" data-shortcut-close aria-label="Kısayolları kapat">×</button></header>'+
+  quickLinks.map(([label],index)=>'<button type="button" data-shortcut="'+index+'"><i aria-hidden="true" style="--shortcut-icon:'+(index*100/3)+'%"></i><span>'+label+'</span><b aria-hidden="true">›</b></button>').join('')+'</section>';
+ function dismiss(){close();button.focus({preventScroll:true});}
+ backdrop.addEventListener('click',event=>{
+  if(event.target===backdrop||event.target.closest('[data-shortcut-close]')){dismiss();return;}
+  const link=event.target.closest('[data-shortcut]');
+  if(!link)return;
+  close();
+  quickLinks[Number(link.dataset.shortcut)][1]();
+ });
+ backdrop.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();dismiss();return;}
+  if(event.key!=='Tab')return;
+  const items=[...backdrop.querySelectorAll('button')];
+  const next=(items.indexOf(document.activeElement)+(event.shiftKey?-1:1)+items.length)%items.length;
+  event.preventDefault();items[next].focus();
+ });
+ document.body.append(backdrop);
+ button.setAttribute('aria-expanded','true');
+ syncProfileDock();
+ backdrop.querySelector('[data-shortcut="0"]').focus({preventScroll:true});
+}
 let profileReturnPane='main';
 const centreItems=[
  ['İlerlemem','progress'],['Başarılarım','badges'],['Karnelerim','certificates'],['Ödevlerim','daily'],
@@ -170,7 +205,7 @@ function decorate(){const nav=document.getElementById('bottomNavMobile');if(!nav
  nav.querySelectorAll('.bn-item[data-ekran]').forEach(b=>{if(!expected.has(b.dataset.ekran))b.remove();});
  const current=[...nav.querySelectorAll('.bn-item[data-ekran]')].map(b=>b.dataset.ekran);if(current.join('|')!==layout.map(x=>x[0]).filter(id=>current.includes(id)).join('|')){for(const [id] of layout){const b=nav.querySelector('[data-ekran="'+id+'"]');if(b)nav.append(b);}}
 
- nav.querySelectorAll('[data-bc="profil"]').forEach(b=>b.remove());for(const [id,label,icon] of layout){const b=nav.querySelector('[data-ekran="'+id+'"]');if(!b)continue;if(id!=='tab-profile-menu'||!b.dataset.membershipLabel)b.setAttribute('aria-label',label);const l=b.querySelector('.bn-label');if(l&&l.textContent!==label)l.textContent=label;const slot=b.querySelector('.bn-icon');const cell=layout.findIndex(x=>x[0]===id);if(slot&&!slot.querySelector('.dm-nav-art,.tp-nav-image'))slot.innerHTML='<span class="dm-nav-art" aria-hidden="true" style="background-position:'+(cell%3*50)+'% '+(cell<3?0:100)+'%"></span>';b.title=b.dataset.membershipLabel||label;if(id==='tab-duel-home'){b.removeAttribute('onclick');b.onclick=window.dmDuelHomeAc;}if(id==='tab-rankings'){b.onclick=()=>window.dmFriends?.showArena('ranking');}if(id==='tab-profile-menu'){b.removeAttribute('onclick');b.onclick=()=>{if(!document.getElementById('rtProfileBackdrop'))window.dmProfileMenuAc();};b.setAttribute('aria-haspopup','dialog');if(!b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');}if(b.classList.contains('active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
+ nav.querySelectorAll('[data-bc="profil"]').forEach(b=>b.remove());for(const [id,label,icon] of layout){const b=nav.querySelector('[data-ekran="'+id+'"]');if(!b)continue;if(id!=='tab-profile-menu'||!b.dataset.membershipLabel)b.setAttribute('aria-label',label);const l=b.querySelector('.bn-label');if(l&&l.textContent!==label)l.textContent=label;const slot=b.querySelector('.bn-icon');const cell=layout.findIndex(x=>x[0]===id);if(slot&&!slot.querySelector('.dm-nav-art,.tp-nav-image'))slot.innerHTML='<span class="dm-nav-art" aria-hidden="true" style="background-position:'+(cell%3*50)+'% '+(cell<3?0:100)+'%"></span>';b.title=b.dataset.membershipLabel||label;if(id==='tab-duel-home'){b.removeAttribute('onclick');b.onclick=window.dmDuelHomeAc;}if(id==='tab-rankings'){b.onclick=()=>window.dmFriends?.showArena('ranking');}if(id==='tab-profile-menu'){b.removeAttribute('onclick');b.onclick=()=>window.dmTeacherPortalMode?window.dmProfileMenuAc():openQuickMenu(b);b.setAttribute('aria-haspopup','dialog');if(!b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');}if(b.classList.contains('active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
 const duelArtIcon = name => `<svg class="dm-duel-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="friends-assets/icons.svg#${name}"></use></svg>`;
 const duelChevron = duelArtIcon('chevron').replace('dm-duel-icon','dm-duel-chevron');
 const duelStatIcon = name => '<span class="dm-duel-stat-icon dm-duel-stat-'+name+'" aria-hidden="true"></span>';
@@ -194,7 +229,7 @@ window.dmDuelHomeAc=function(){
     <div class="dm-duel-hero-stage">
      <div class="dm-duel-hero-copy">
       <h2>Düello</h2>
-      <p>Rakibini Bul,<br>XP Kazan!</p>
+      <p>Rakibini bul,<br>XP kazan!</p>
      </div>
      <img class="dm-duel-hero-papi" src="friends-assets/duel-b-pointing.webp" width="400" height="430" alt="">
     </div>
@@ -306,7 +341,7 @@ window.dmDuelHomeAc=function(){
 
 };
 window.dmDuelHomeClose=function(){window.dmNotificationCenter?.closeSecondary?.();const el=document.getElementById('dmDuelHome');if(el&&!el.hidden){el.hidden=true;document.dispatchEvent(new Event('dm:duel-home-close'));}const dock=document.getElementById('bottomNavMobile');if(dock&&dock.dataset.duelPreviousZ){const z=dock.dataset.duelPreviousZ;dock.style.zIndex=z==='auto'?'':z;delete dock.dataset.duelPreviousZ;}};
-document.addEventListener('click',e=>{const tab=e.target.closest('#bottomNavMobile [data-ekran]');if(tab&&tab.dataset.ekran!=='tab-duel-home')window.dmDuelHomeClose();},true);
+document.addEventListener('click',e=>{const tab=e.target.closest('#bottomNavMobile [data-ekran]');if(tab&&!['tab-duel-home','tab-profile-menu'].includes(tab.dataset.ekran))window.dmDuelHomeClose();},true);
 window.dmOpenGamesHome=function(){
  const btn=document.querySelector('#bottomNavMobile [data-ekran="tab-aktiviteler"]');if(btn){btn.click();return true;}return false;
 };
