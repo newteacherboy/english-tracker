@@ -24,7 +24,7 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
   await agenda.click();
   const menu=await page.locator('.rt-agenda-actions').boundingBox(),anchor=await agenda.boundingBox(),after=await map.boundingBox();
   assert(menu&&anchor&&before&&after&&menu.y>=anchor.y+anchor.height-1&&after.y>menu.y+menu.height-1&&after.y>before.y);
-  assert(Math.abs(menu.x+menu.width/2-anchor.x-anchor.width/2)<2);
+  assert(Math.abs(menu.x-anchor.x)<2);
   await agenda.click();
   await page.locator('.zk-parkur').click();assert(await page.evaluate(()=>window.contestClicked));
   await page.evaluate(()=>{window.phase='ended';document.querySelector('.zk-parkur').zkCheckedAt=0;return window.mountParkurBadge();});

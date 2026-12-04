@@ -9,9 +9,10 @@ test('Çantam bag module and assets are completely removed',()=>{
  assert.doesNotMatch(store,/bag-inventory|dmBagInventory/);
  assert.doesNotMatch(nav,/data-profile="bag"|Çantam|dmBagInventory/);
 });
-test('Profile replaces Çantam with Veli Hesabına Geç in the Mağaza button row',()=>{
+test('Profile groups teacher and parent actions and keeps the store in shortcuts',()=>{
  const nav=fs.readFileSync('ingilizce/bottom-nav.js','utf8');
- assert.match(nav,/data-profile="shop"[\s\S]*data-profile="parentSwitch"[\s\S]*Veli Hesabına Geç/);
+ assert.doesNotMatch(nav,/data-profile="shop"/);
+ assert.match(nav,/data-profile="teacherPanel"[\s\S]*data-profile="parentSwitch"[\s\S]*Veli Hesabına Geç/);
  assert.match(nav,/data-profile="parentSwitch" aria-haspopup="dialog"/);
  assert.match(nav,/window\.dmParentBridge\.open\(el,b\)/);
 });
