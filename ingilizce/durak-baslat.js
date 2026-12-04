@@ -32,25 +32,33 @@
   const card=modal.querySelector('.ml-entry-card');if(!card)return;
   const a=stopFor(modal._popStop);
   const disc=a?(a.querySelector('.rt-medal-disc')||a):null;
-  modal.classList.remove('ml-pop-anchored','ml-pop-left');card.style.removeProperty('top');card.style.removeProperty('--pop-caret');
-  const gap=18,limit=reserveDockSpace(modal);
+  modal.classList.remove('ml-pop-anchored','ml-pop-above');
+  card.style.removeProperty('top');
+  card.style.removeProperty('--pop-caret');
+  const gap=14,limit=reserveDockSpace(modal);
   if(!disc)return;
   modal.classList.add('ml-pop-anchored');
-  const ch=card.offsetHeight;
-  const box=()=>{const d=disc.getBoundingClientRect(),w=(a.querySelector('.rt-medal-start-label')||a).getBoundingClientRect();return {top:d.top,left:d.left,width:d.width,height:Math.max(d.bottom,w.bottom)-d.top,bottom:Math.max(d.bottom,w.bottom)};};
-  let r=box();
-  if(r.bottom+gap+ch>limit||r.top<64){
-   const sc=scroller(disc),target=Math.max(64,limit-ch-gap-r.height);
-   const want=Math.min(target,Math.max(64,innerHeight*.18));
-   try{sc.scrollTo({top:sc.scrollTop+(r.top-want),behavior:'instant'});}catch{sc.scrollTop+=r.top-want;}
-   r=box();
+  const ch=card.offsetHeight,frame=modal.getBoundingClientRect(),sc=scroller(disc);
+  const viewportTop=window.visualViewport?.offsetTop||0;
+  const screenTop=Math.max(viewportTop+12,frame.top+12);
+  const routeTop=sc.matches('.rt-medal-scroll')?sc.getBoundingClientRect().top:frame.top;
+  const top=Math.max(screenTop,routeTop+10);
+  let r=disc.getBoundingClientRect();
+  const bottomPlacement=limit-ch-gap-r.height;
+  if(bottomPlacement>=top&&(r.top>bottomPlacement||r.top<top)){
+   sc.scrollTop+=r.top-Math.min(bottomPlacement,Math.max(top,r.top));
+   r=disc.getBoundingClientRect();
   }
-  const frame=modal.getBoundingClientRect();
-  if(r.bottom+gap+ch>limit+1||r.bottom<frame.top){modal.classList.remove('ml-pop-anchored');return;}
-  card.style.top=Math.round(r.bottom+gap-frame.top)+'px';
-  const x=Math.max(28,Math.min(card.offsetWidth-28,r.left+r.width/2-(frame.left+(frame.width-card.offsetWidth)/2)));
+  const below=r.bottom+gap+ch<=limit&&r.top>=top-10;
+  const above=r.top-gap-ch>=screenTop&&r.bottom<=limit&&r.top>=top-10;
+  if(!below&&!above){modal.classList.remove('ml-pop-anchored');return;}
+  modal.classList.toggle('ml-pop-above',!below);
+  card.style.top=Math.round((below?r.bottom+gap:r.top-gap-ch)-frame.top)+'px';
+  const x=Math.max(24,Math.min(card.offsetWidth-24,r.left+r.width/2-(frame.left+(frame.width-card.offsetWidth)/2)));
   card.style.setProperty('--pop-caret',Math.round(x)+'px');
-  modal.classList.toggle('ml-pop-left',x>card.offsetWidth*.6);
+  const number=a.querySelector('.rt-medal-stop-number')?.textContent.trim();
+  const badge=card.querySelector('.ml-entry-badge');
+  if(number&&badge)badge.textContent=number+'. Durak';
  }
 
  function place(modal,stop){

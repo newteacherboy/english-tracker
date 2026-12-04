@@ -313,6 +313,7 @@ html, body { touch-action: pan-x pan-y; }
 @media(max-height:660px){#bzPerde>.bz-oyun{gap:3px}#bzPerde #bzAlan .bz-soru{margin:2px 0 4px!important}#bzPerde #bzAlan .bz-kart2{height:60px}#bzPerde #bzAlan .bz-slot{height:31px}}
 </style><link rel="stylesheet" href="harf-adasi.css?v=20261112-secim" media="print" data-dm-later>
 <link rel="stylesheet" href="duel-arena.css?v=20261203-sentence-race" media="print" data-dm-later>
+<link rel="stylesheet" href="student-panels.css?v=20261205-tasarim-seti">
 </head>
         <body>
 <script>/* [12 Kas 2026] Açılış hızı: yalnız oyun ekranlarında kullanılan stiller (data-dm-later) açılış sırasında
@@ -3124,7 +3125,6 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
      </div>
   </div>
   <div class="ma-ekran" id="maEkran"></div>
-  <button type="button" class="fr-back dm-friends-guardian" data-friends-guardian>Veli Kontrolü</button>
 </div>
 </div>
 <div class="ma-toast" id="maToast"></div>
@@ -3137,7 +3137,6 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
 #tab-konusmapratigi.dc-fullscreen-overlay { background:#fef6ff !important; }
 #tab-meduakis.dc-fullscreen-overlay { padding:0 0 100px !important; }
 #tab-meduakis .ma-wrap { min-height:100%; }
-#tab-meduakis .ma-wrap > .dm-friends-guardian { margin:0 16px 16px; }
 #tab-meduakis .akis-baslik { position:sticky; top:0; z-index:5; }
 #tab-meduakis .ma-canli { margin-left:auto; align-self:center; font:900 11px 'Nunito',sans-serif; color:#e0434b; animation:maCanli 1.4s ease-in-out infinite; }
 @keyframes maCanli { 50% { opacity:.35; } }
@@ -7165,8 +7164,8 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="google-login.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="parkur-map-theme-v1.css?v=20261010-levelbadge-fix">
 <script defer src="parkur-map-theme-v1.js?v=20261201-member-gems"></script>
-<link rel="stylesheet" href="papi-feedback.css?v=1"><script defer src="papi-feedback.js?v=20261129-papi-panels"></script><script defer src="papi-haptics.js?v=20261201-duel-parkur"></script><script defer src="papi-wallet.js?v=20261205-mor-parkur"></script>
-<link rel="stylesheet" href="story-path.css?v=3" media="print" data-dm-later><!-- story-curriculum.js (189 KB) açılışta yüklenmez: yalnız eski story-path yedeği kullanır, o da gerekirse kendisi yükler. --><link rel="stylesheet" href="thematic-learning.css?v=20261130-parkur-siralama" media="print" data-dm-later><link rel="stylesheet" href="learning-question-v1.css?v=20261120-question-report" media="print" data-dm-later><script defer src="learning-core.js?v=20261129-spelling-choice"></script><link rel="stylesheet" href="route-practice-flight.css?v=20261126-magic-words"><script defer src="route-practice-flight.js?v=20261126-magic-words"></script><script defer src="papi-mascot.js?v=20261111-2"></script><script defer src="baby-papi-webgl.js?v=20261115-3d-1"></script><script defer src="route-papi-walk-feedback.js?v=20261115-3d-1"></script><script defer src="thematic-learning.js?v=20261204-voice-ai"></script><script defer src="school-curriculum.js?v=20261204-school-flow"></script><script defer src="school-word-art.js?v=20261025-soft-1"></script><script defer src="school-lesson.js?v=20261203-stepwise"></script><link rel="stylesheet" href="school-soft-cards.css?v=20261116-color-art-fix"><script defer src="story-path.js?v=20261203-stepwise"></script>
+<link rel="stylesheet" href="papi-feedback.css?v=1"><script defer src="papi-feedback.js?v=20261129-papi-panels"></script><script defer src="papi-haptics.js?v=20261201-duel-parkur"></script><script defer src="papi-wallet.js?v=20261205-tasarim-seti"></script>
+<link rel="stylesheet" href="story-path.css?v=3" media="print" data-dm-later><!-- story-curriculum.js (189 KB) açılışta yüklenmez: yalnız eski story-path yedeği kullanır, o da gerekirse kendisi yükler. --><link rel="stylesheet" href="thematic-learning.css?v=20261130-parkur-siralama" media="print" data-dm-later><link rel="stylesheet" href="learning-question-v1.css?v=20261120-question-report" media="print" data-dm-later><script defer src="learning-core.js?v=20261129-spelling-choice"></script><link rel="stylesheet" href="route-practice-flight.css?v=20261126-magic-words"><script defer src="route-practice-flight.js?v=20261126-magic-words"></script><script defer src="papi-mascot.js?v=20261111-2"></script><script defer src="baby-papi-webgl.js?v=20261115-3d-1"></script><script defer src="route-papi-walk-feedback.js?v=20261115-3d-1"></script><script defer src="thematic-learning.js?v=20261205-tasarim-seti"></script><script defer src="school-curriculum.js?v=20261204-school-flow"></script><script defer src="school-word-art.js?v=20261025-soft-1"></script><script defer src="school-lesson.js?v=20261203-stepwise"></script><link rel="stylesheet" href="school-soft-cards.css?v=20261116-color-art-fix"><script defer src="story-path.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="medupro.css?v=20261011-hud" media="print" data-dm-later>
 <script defer src="medupro.js?v=20261129-duel-30s"></script>
 <link rel="stylesheet" href="konu-oyunlari.css?v=20261021-konu-a2-1" media="print" data-dm-later>
@@ -7180,7 +7179,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="halat-cekme.css?v=20261203-board-text" media="print" data-dm-later>
 <script defer src="halat-cekme.js?v=20261203-board-text"></script>
 <script defer src="navigation-history.js?v=20261129-after-panels"></script>
-<script defer src="bottom-nav.js?v=20261204-veli-penceresi"></script>
+<script defer src="bottom-nav.js?v=20261205-tasarim-seti"></script>
 <script defer src="profile-badges.js?v=20261022-rozet-1"></script>
 <link rel="stylesheet" href="weekly-ui.css?v=20261201-member-gems">
 <script defer src="feature-catalog.js?v=20261128-retired-final-no-meteor"></script>
@@ -7271,8 +7270,8 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="oyna-v2.js?v=20261205-net-parkur"></script>
 <link rel="stylesheet" href="notification-permission-card.css?v=20261202-papi-invite">
 <script defer src="notification-permission-card.js?v=20261202-papi-invite"></script>
-<script defer src="parkur-live-papi.js?v=20261129-stable-row"></script>
-<script defer src="durak-baslat.js?v=20261201-duel-parkur"></script>
+<script defer src="parkur-live-papi.js?v=20261205-tasarim-seti"></script>
+<script defer src="durak-baslat.js?v=20261205-tasarim-seti"></script>
 <script defer src="question-reports.js?v=2"></script><script defer src="soru-paneli-c.js?v=20261126-visual-questions-3"></script>
 <script defer src="kombo-basamak.js?v=20261113-flip-1"></script>
 <script defer src="sonuc-a.js?v=6bb780912d"></script>
@@ -7288,7 +7287,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="live-duel.js?v=20261204-sentence-race-art"></script>
 <script defer src="live-word-race.js?v=20261203-sentence-race"></script>
 <link rel="stylesheet" href="team-competition.css?v=20261204-team-card" media="print" data-dm-later>
-<script defer src="team-competition.js?v=20261204-team-card"></script>
+<script defer src="team-competition.js?v=20261205-tasarim-seti"></script>
 <script defer src="friends-ui.js?v=20261201-member-gems"></script>
 <link rel="stylesheet" href="league-ui.css?v=20261201-member-gems" media="print" data-dm-later>
 <link rel="stylesheet" href="selected-shine.css?v=1">
@@ -7310,7 +7309,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="games-cat-a.css?v=20261126-frameless">
 <link rel="stylesheet" href="friends-v2.css?v=d0f9f12105">
 <link rel="stylesheet" href="store-v2.css?v=20261112-1" media="print" data-dm-later>
-<link rel="stylesheet" href="durak-baslat.css?v=20261121-mobile-layout" media="print" data-dm-later>
+<link rel="stylesheet" href="durak-baslat.css?v=20261205-tasarim-seti">
 <link rel="stylesheet" href="soru-paneli-c.css?v=20261126-large-visual-match" media="print" data-dm-later>
 <link rel="stylesheet" href="sonuc-a.css?v=20261112-1" media="print" data-dm-later>
 <link rel="stylesheet" href="member-experience.css?v=20261128-signup-v2">
@@ -7390,9 +7389,9 @@ window.dmClassicGameAudio={
 <link rel="stylesheet" href="daily-gift.css?v=20261126-frameless">
 <link rel="stylesheet" href="papi-tuy.css?v=20261129-daily-shield">
 <script defer src="papi-tuy.js?v=20261201-sakin-ilk-giris"></script>
-<link rel="stylesheet" href="notification-center.css?v=20261201-member-gems" media="print" data-dm-later><script defer src="notification-center.js?v=20261203-homework-notice"></script>
+<link rel="stylesheet" href="notification-center.css?v=20261201-member-gems" media="print" data-dm-later><script defer src="notification-center.js?v=20261205-tasarim-seti"></script>
 <link rel="stylesheet" href="zirve-kampanya.css?v=20261129-papi-panels" media="print" data-dm-later>
-<script defer src="zirve-kampanya.js?v=20261205-mor-parkur"></script>
+<script defer src="zirve-kampanya.js?v=20261205-tasarim-seti"></script>
 <link rel="stylesheet" href="premium-skill-games.css?v=20261202-personal-3d" media="print" data-dm-later>
 <script defer src="premium-skill-games.js?v=20261202-team-points"></script>
 <link rel="stylesheet" href="papi-dalga-sorfu.css?v=20261129-personal-plans" media="print" data-dm-later>
