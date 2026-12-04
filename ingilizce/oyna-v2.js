@@ -159,21 +159,22 @@ function medalRow(map,step,i){
  const active=i===current,locked=!step.available,start=active&&!locked,n=routeNumber(step,i,learn);
  // Öğrenme Yolu: her durak yeni başlangıç olarak seçilebilir; Okul Yolum etkilenmez.
  const sectionStart=learn&&!active;
- const offset=i-current,lanes=[47,33,31,43,60,62,52,36],x=lanes[(offset%lanes.length+lanes.length)%lanes.length];
+ const x=i%2===0?63:35;
  const {y,divider}=map.layout[i];
  const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
+ const frame=start?'<span class="rt-medal-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>':'';
  const disc=locked?icon('lock'):start?icon('play'):medalParrot,badge=map.badges?.get(i);
  const collectible=badge?window.dmRouteBadges.mapMarkup(badge,y+5,badge===map.freshBadge):'';
  return medalDivider(divider)+collectible+'<div class="rt-medal-row'+(active?' is-current':'')+(i===map.celebrate?' is-celebrating':'')+'" style="--stop-x:'+x+'%;--stop-y:'+y+'px">'+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
   (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?routeNumber(map.steps[current],current,learn):'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
-  (step.done?starsMarkup(step,learn):'')+'<span class="rt-medal-disc">'+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+
-  (start?'<span class="rt-medal-start-label">'+caption+' <span aria-hidden="true">›</span></span>':'')+'</button>'+
+  (step.done?starsMarkup(step,learn):'')+'<span class="rt-medal-disc">'+frame+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+
+  '</button>'+
   (sectionStart?'<button type="button" class="rt-medal-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
-  (active?img('papi-medal.webp','rt-medal-papi'):'')+'</div>';
+  '</div>';
 }
 function medalRows(map,from,to){
  return map.steps.slice(from,to).map((step,k)=>{
@@ -226,7 +227,7 @@ function medalRouteMarkup(steps,current,learn){
 
  return '<section class="bi-scene rt-medal-route'+(learn?'':' rt-medal-school')+'" data-route-map="'+map.key+'" aria-label="'+title+'">'+
   '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc([title,subtitle,progress?progressLabel+' tamamlandı':'','Tüm durakları göster'].filter(Boolean).join(' · '))+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span>'+progressMarkup+'</span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button><button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button></div>'+
-  '<details class="rt-agenda"><summary>'+icon('calendar')+'Ajandam</summary>'+
+  '<details class="rt-agenda"><summary><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="4" fill="#fff3d8" stroke="#2263a4"/><path d="M4 13h24M9 3v7m14-7v7M9 18h3m5 0h3m-11 5h3m5 0h3" stroke="#2263a4"/><circle cx="24" cy="20" r="2.8" fill="#f86161" stroke="none"/></svg>Ajandam</summary>'+
    '<div class="rt-medal-tools rt-agenda-actions">'+
    '<button type="button" data-rt="plan" aria-label="Planım">'+icon('calendar')+'<span>Plan</span></button>'+
    '<button type="button" data-rt="missions" aria-label="Haftalık Görevler">'+icon('tasks')+'<span>Görevler</span></button>'+

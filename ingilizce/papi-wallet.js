@@ -3,6 +3,7 @@
 const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden';
 const hud=document.createElement('div');hud.className='dm-papi-wallet dm-unified-wallet';hud.setAttribute('aria-label','Enerji, altın, XP, günlük enerji hediyesi ve bildirimler');
 hud.innerHTML='<i class="dm-pw-art dm-pw-papi" aria-hidden="true"></i>'+['energy','gold','xp'].map(key=>'<button type="button" data-pw="'+key+'"><i class="dm-pw-art dm-pw-'+key+'" aria-hidden="true"></i><span class="dm-pw-copy"><b data-pw-value></b>'+'</span></button>').join('');
+hud.querySelector('.dm-pw-energy').innerHTML='<span class="dm-pw-battery-fill"></span>';
 const daily=document.createElement('button');daily.type='button';daily.className='dm-daily-streak-button';daily.dataset.dmDailyStreak='';daily.hidden=true;
 daily.classList.add('dm-dg-button');daily.setAttribute('aria-label','Günlük enerji hediyesi');daily.onclick=()=>window.DijiDailyGift?.open();
 const buttons=Object.fromEntries([...hud.querySelectorAll('[data-pw]')].map(e=>[e.dataset.pw,e]));
@@ -28,11 +29,14 @@ function run(){
  if(!host||(!shopOpen&&friendsOpen&&!friends.classList.contains('fr-home-view'))){detach();return;}
  const mode=shopOpen?'shop':friendsOpen&&friends.classList.contains('fr-team-view')?'compact':'full';
  const compactHud=mode==='compact';
+ const routeHud=host.matches('#tab-dunya .rt-medal-header');
+ hud.classList.toggle('dm-parkur-wallet',routeHud);
  hud.dataset.walletMode=mode;
  hud.classList.toggle('dm-wallet-energy-xp',compactHud);
  hud.setAttribute('aria-label',({shop:'Altın ve enerji',compact:'Enerji ve XP',full:'Enerji, altın, XP, günlük enerji hediyesi ve bildirimler'})[mode]);
+ if(routeHud)hud.setAttribute('aria-label','Enerji, altın, günlük enerji hediyesi ve bildirimler');
  buttons.gold.hidden=compactHud;
- buttons.xp.hidden=mode==='shop';
+ buttons.xp.hidden=mode==='shop'||routeHud;
  if(hud.parentElement!==host){detach();host.prepend(hud);host.classList.add('dm-has-wallet');window.dispatchEvent(new Event('resize'));}
  const dailyVisible=mode==='full'&&!!window.DijiDailyGift&&!window.dmGuestMode&&!['teacher','dijimedu_demo'].includes(String(aktifOgrenciAdi).toLowerCase())&&!window.dmTeacherPortalMode&&(!window.siniftaOynananOgrenci);
  if(dailyVisible){daily.hidden=false;if(daily.parentElement!==hud)hud.append(daily);}else{daily.remove();}
@@ -41,8 +45,14 @@ function run(){
  hud.classList.toggle('dm-has-daily-streak',dailyVisible);hud.classList.toggle('dm-has-center',bellVisible);window.DijiDailyGift?.decorateButton(daily);if(dailyVisible)window.DijiDailyGift?.onParkurVisible();
  const y=typeof yo==='undefined'?{}:yo||{},level=window.dmProgression?.level?.()||1;
  const energy=window.genelEnerjiKalan,held=key=>window.dmRewardFx?.held?.(key)||0;
- const values={energy:energy==null?'—':format(energy-held('energy')),gold:compact(finite(y.altin)-held('gold')),xp:compact(finite(y.totalXp)-held('xp'))};
- const labels={energy:'Enerji paketleri · '+values.energy,gold:'Altınlarım ve mağaza · '+format(y.altin)+' altın',xp:'XP ve ilerlemem · '+format(y.totalXp)+' XP · Seviye '+level};
+ const displayedEnergy=energy==null?null:finite(energy-held('energy'));
+ const capacity=Number(window.genelEnerjiMax)||30;
+ if(routeHud){
+  const charge=Math.min(100,displayedEnergy/capacity*100)+'%';
+  if(hud.style.getPropertyValue('--dm-battery-charge')!==charge)hud.style.setProperty('--dm-battery-charge',charge);
+ }
+ const values={energy:displayedEnergy==null?'—':format(displayedEnergy),gold:compact(finite(y.altin)-held('gold')),xp:compact(finite(y.totalXp)-held('xp'))};
+ const labels={energy:'Enerji paketleri · '+values.energy+(routeHud&&displayedEnergy!=null?' / '+format(capacity):''),gold:'Altınlarım ve mağaza · '+format(y.altin)+' altın',xp:'XP ve ilerlemem · '+format(y.totalXp)+' XP · Seviye '+level};
  for(const [key,value] of Object.entries(values)){
   const button=buttons[key],text=button.querySelector('[data-pw-value]');
   if(text.textContent!==value)text.textContent=value;

@@ -470,102 +470,143 @@ html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route:has(.rt-quick-acti
  outline:2px solid #8294ad!important;outline-offset:-2px!important;
 }
 
-/* White parkur surfaces and progress in the current curriculum section. */
+/* Unit progress and the raised purple route surfaces. */
 .rt-route-progress {
- display:flex;align-items:center;gap:7px;min-width:0;
- color:var(--medal-muted);font:850 10px/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;
+ display:flex;align-items:center;gap:7px;min-width:0;color:var(--medal-muted);
+ font:850 10px/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;
 }
 .rt-route-progress progress {
  appearance:none;width:clamp(27px,11vw,62px);height:5px;flex:none;border:0;border-radius:8px;
- overflow:hidden;background:#dcd6f6;accent-color:#6650d6;
+ overflow:hidden;background:#ffffff40;accent-color:#fff;
 }
-.rt-route-progress progress::-webkit-progress-bar {background:#dcd6f6}
-.rt-route-progress progress::-webkit-progress-value {background:#6650d6;border-radius:8px}
-.rt-route-progress progress::-moz-progress-bar {background:#6650d6;border-radius:8px}
+.rt-route-progress progress::-webkit-progress-bar {background:#ffffff40}
+.rt-route-progress progress::-webkit-progress-value {background:#fff;border-radius:8px}
+.rt-route-progress progress::-moz-progress-bar {background:#fff;border-radius:8px}
 
+body #tab-dunya .rt-medal-route {--rt-purple:#7b32ea;--rt-purple-edge:#431391}
 html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit {
- --medal-muted:#514675;
- min-height:84px!important;margin-bottom:6px!important;
- background:linear-gradient(135deg,#f6f3ff,#e9e3ff)!important;
- border:1px solid #c8baef!important;
- box-shadow:0 5px 0 #c0afea,0 9px 0 -1px #e0d6f9,0 13px 22px -10px #62509675,inset 0 1px #fff!important;
+ --medal-muted:#f4eaff;--medal-ink:#fff;
+ min-height:84px!important;background:var(--rt-purple)!important;
+ border:1px solid #8848ef!important;
+ box-shadow:0 8px 0 var(--rt-purple-edge),0 14px 18px -6px #4a22935c,inset 0 3px #a574f3!important;
 }
 html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit :is(.rt-route-name,.rt-route-subtitle) {
- white-space:normal;overflow-wrap:anywhere;
+ color:#fff!important;-webkit-text-fill-color:#fff!important;white-space:normal;overflow-wrap:anywhere;
 }
 html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {
- flex-shrink:0;border:1px solid #c3b4ef!important;
- background:linear-gradient(#fff,#f4f0ff)!important;color:#44328b!important;
- -webkit-text-fill-color:#44328b!important;box-shadow:0 4px 0 #b4a3e5,inset 0 1px #fff!important;
+ flex-shrink:0;border:1px solid #e6d7fc!important;background:#fff!important;
+ color:#471491!important;-webkit-text-fill-color:#471491!important;
+ box-shadow:0 4px 0 #5823a9,inset 0 1px #fff!important;
 }
 html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"]:active {
- transform:translateY(3px);box-shadow:0 1px 0 #b4a3e5!important;
+ transform:translateY(3px);box-shadow:0 1px 0 #5823a9!important;
 }
 
-/* Independent resource icons on the white header, using the existing wallet artwork. */
-@layer bilgiIslands {
- html[data-dm-theme="day"] body #tab-dunya#tab-dunya .dm-unified-wallet[data-wallet-mode="full"] {
-  --pw-ink:#16294a;--pw-bell-ink:#38459a;
- }
- html[data-dm-theme="day"] body #tab-dunya#tab-dunya .dm-unified-wallet[data-wallet-mode="full"] > button:not([hidden]) {
-  background:transparent!important;border:0!important;box-shadow:none!important;
- }
+body #tab-dunya .rt-medal-route .rt-medal-stop {
+ --rt-face:#d9e4f3;--rt-rim:#b4c5de;--rt-base:#8fa3bf;--rt-depth:5px;
 }
-html[data-dm-theme="day"] body #tab-dunya .dm-unified-wallet :is(.dm-pw-energy,.dm-pw-gold,.dm-pw-xp,.dm-dg-box) {
- filter:drop-shadow(0 2px 1px #35237026);
+body #tab-dunya .rt-medal-route .rt-medal-stop:is(.is-done,.rt-medal-start) {
+ --rt-face:var(--rt-purple);--rt-rim:#8b4cef;--rt-base:var(--rt-purple-edge);--rt-depth:7px;
 }
-
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop {
- --rt-face-top:#edf3fc;--rt-face:#cdd9eb;--rt-rim:#afbed5;--rt-base:#9cacc7;--rt-depth:5px;
+body #tab-dunya .rt-medal-route .rt-medal-stop:is(.is-done,.rt-medal-start,.is-locked) .rt-medal-disc {
+ border:1px solid var(--rt-rim)!important;background:var(--rt-face)!important;
+ box-shadow:0 var(--rt-depth) 0 var(--rt-base),0 calc(var(--rt-depth) + 4px) 11px #29185340,inset 0 2px #ffffff45!important;
 }
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop.is-done {
- --rt-face-top:#9475ef;--rt-face:#6948cd;--rt-rim:#7956d6;--rt-base:#4c2ca1;--rt-depth:6px;
+body #tab-dunya .rt-medal-route .rt-medal-stop:active .rt-medal-disc {
+ translate:0 4px;
+ box-shadow:0 2px 0 var(--rt-base),0 4px 7px #29185340,inset 0 1px #ffffff45!important;
 }
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start {
- --rt-face-top:#a2f8d3;--rt-face:#54dba6;--rt-rim:#54cfa0;--rt-base:#278d70;--rt-depth:7px;
+body #tab-dunya .rt-medal-route .rt-medal-stop.is-locked .rt-medal-disc {color:#32496e!important}
+body #tab-dunya .rt-medal-route .rt-medal-stop:is(.is-done,.rt-medal-start) .rt-medal-stop-number {
+ color:#5521a5!important;border-color:#8951ec!important;
 }
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc {
- border:1px solid var(--rt-rim)!important;
- background:linear-gradient(155deg,var(--rt-face-top),var(--rt-face))!important;
- box-shadow:0 var(--rt-depth) 0 var(--rt-base),0 calc(var(--rt-depth) + 4px) 12px #273e652c,inset 0 2px #ffffff60!important;
-}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop:active .rt-medal-disc {
- transform:translateY(4px);
- box-shadow:0 2px 0 var(--rt-base),0 4px 7px #273e652a,inset 0 1px #ffffff60!important;
-}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop.is-locked .rt-medal-disc {color:#4a6084!important}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop.is-done .rt-medal-stop-number {
- color:#5535ae!important;border-color:#a68ae9!important;
-}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc {color:#154c42!important}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc>svg {
- fill:currentColor;width:27px;height:27px;
-}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-stop-number {
- color:#155c4a!important;border-color:#72cbae!important;
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-parrot {color:#d2d2dd!important;stroke:none}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-feather {fill:#bdbec9}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-head {fill:#d8d9e2}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-cheek {fill:#c3c5d0}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-beak {fill:#aeb0bd}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-parrot circle {fill:#76788d}
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc>svg {
+ color:#fff;fill:currentColor;width:29px;height:29px;
 }
 body #tab-dunya .rt-medal-route .rt-medal-row.is-current {animation:none!important}
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start {gap:14px!important}
-body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc::after {
- content:""!important;inset:-7px -7px calc(-7px - var(--rt-depth, 3px));
- border:2px solid #60cfae;border-radius:50%;opacity:.62;pointer-events:none;
+
+/* Four independent curved corners around the single playable stop. */
+.rt-medal-frame {
+ position:absolute;inset:-11px -11px -15px;pointer-events:none;
+ border-radius:32%;isolation:isolate;
 }
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start-label {
- color:#155647!important;-webkit-text-fill-color:#155647!important;
- background:#e8fbf2!important;border:1px solid #a9ddc9!important;
- box-shadow:0 3px 0 #b4dfcf,0 5px 10px #315b501b!important;animation:none!important;
+.rt-medal-frame i {
+ position:absolute;width:43%;height:43%;box-sizing:border-box;
+ border:0 solid #a76af6;border-top-width:4px;border-left-width:4px;
+ border-radius:85% 13% 0 13%;filter:drop-shadow(0 1px 0 #7531d1);
 }
-html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start-label::after {content:none!important}
+.rt-medal-frame i::before {
+ content:"";position:absolute;left:3%;top:3%;width:45%;height:45%;
+ background:linear-gradient(145deg,#a765ff,#7224df);
+ clip-path:polygon(0 0,100% 24%,24% 100%);
+}
+.rt-medal-frame i:nth-child(1) {top:0;left:0}
+.rt-medal-frame i:nth-child(2) {top:0;right:0;rotate:90deg}
+.rt-medal-frame i:nth-child(3) {bottom:0;right:0;rotate:180deg}
+.rt-medal-frame i:nth-child(4) {bottom:0;left:0;rotate:270deg}
+
+/* The shortcut row stays transparent while each illustration has its own raised square. */
+body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {
+ --rt-quick-ink:#263653;--rt-tile-size:clamp(48px,14vw,63px);padding-top:15px!important;
+}
+html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {--rt-quick-ink:#dae2fa}
+body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut),
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary {
+ gap:11px;min-height:calc(var(--rt-tile-size) + 26px);
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon {
+ width:var(--rt-tile-size);height:var(--rt-tile-size);border-radius:27%;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::before {
+ content:"";position:absolute;top:4px;left:50%;translate:-50% 0;
+ width:var(--rt-tile-size);height:var(--rt-tile-size);border-radius:27%;
+ background:linear-gradient(145deg,#9bd9ff,#47a6f3);
+ box-shadow:0 5px #0868c6,0 8px 10px #123b7450,inset 0 2px #d6efff;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary>svg {
+ position:relative;z-index:1;width:var(--rt-tile-size);height:var(--rt-tile-size);
+ padding:12px;color:#fff!important;filter:drop-shadow(0 2px 0 #176cad)!important;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::after {top:7px;left:calc(50% + 14px)}
+.rt-quick-actions .rt-contest-icon {
+ background:linear-gradient(145deg,#fff6ca,#ffe387);
+ box-shadow:0 5px #c8790d,0 8px 10px #96642655,inset 0 2px #fff9;
+}
+.rt-quick-actions .rt-call-icon {
+ background:linear-gradient(145deg,#e6d1ff,#bc96fa);
+ box-shadow:0 5px #6930bf,0 8px 10px #5027ad55,inset 0 2px #f4e9ff;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-trophy {width:76%;height:76%}
+.rt-quick-actions .rt-call-icon .dm-papi-chat-camera {right:2px;top:2px;background:#6532b4}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-call-icon .rt-quick-spark,
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-spark-second {display:none}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-contest-icon .rt-quick-spark {top:3px;right:4px}
+
 @media(prefers-reduced-motion:no-preference) {
- #tab-dunya.active .rt-medal-route .rt-medal-start .rt-medal-disc::after {
-  animation:dm-parkur-stop-ring 2.15s ease-in-out infinite;
- }
- html[data-dm-theme="day"] #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc,
- html[data-dm-theme="day"] #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {
-  transition:transform .12s ease-out,box-shadow .12s ease-out;
- }
+ #tab-dunya.active .rt-medal-frame {animation:dm-parkur-frame 2.25s ease-in-out infinite}
+ #tab-dunya.active .rt-quick-actions>.rt-agenda>summary>svg {animation:dm-parkur-shortcut-hop 8s 1s ease-in-out infinite}
+ #tab-dunya.active .rt-quick-actions .rt-call-icon .dm-papi-chat-avatar {animation:dm-parkur-shortcut-hop 9s 3s ease-in-out infinite}
+ #tab-dunya.active .rt-quick-actions .rt-contest-icon .rt-quick-spark {animation:dm-parkur-cup-glint 4.4s 1.8s ease-in-out infinite!important}
+ #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc,
+ #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {transition:translate .12s,transform .12s,box-shadow .12s}
 }
-@keyframes dm-parkur-stop-ring {
- 0%,100% {transform:scale(.98);opacity:.8}
- 50% {transform:scale(1.1);opacity:.34}
+@keyframes dm-parkur-frame {
+ 0%,100% {transform:scale(.98);opacity:.96}
+ 50% {transform:scale(1.09);opacity:.65}
+}
+@keyframes dm-parkur-shortcut-hop {
+ 0%,72%,86%,100% {transform:translateY(0)}
+ 78% {transform:translateY(-7px)}
+ 90% {transform:translateY(-2px)}
+}
+@keyframes dm-parkur-cup-glint {
+ 0%,67%,100% {transform:scale(.5);opacity:0}
+ 76% {transform:scale(1.36);opacity:1}
+ 87% {transform:scale(.75);opacity:.25}
 }
