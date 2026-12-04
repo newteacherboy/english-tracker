@@ -358,38 +358,7 @@
   }
 
   function renderApproved(res) {
-    root.innerHTML = `
-      <div class="pp-hero">
-        <img src="../discovery-assets/papi-kutlama.webp" alt="Papi Kutlama" width="96" height="96">
-        <h1>Tahta Açıldı!</h1>
-        <p><strong>${esc(res.boardLabel || 'Akıllı Tahta')}</strong> birkaç saniye içinde Sınıf Oyunları ekranına geçecek.</p>
-      </div>
-      <div class="pp-info-box">
-        <strong>🎓 ${esc(res.teacherName || 'Öğretmen')}</strong>
-        <span>Telefonundaki oturumun normal şekilde devam eder. Dilediğin zaman tahtayı buradan kapatabilirsin.</span>
-      </div>
-      <p id="ppStatus" class="pp-status" role="status"></p>
-      <div class="pp-actions">
-        <button id="ppEndBoardBtn" type="button" class="pp-btn pp-btn-danger">⏹ Bu Tahtanın Oturumunu Bitir</button>
-        <a class="pp-btn pp-btn-teal" href="../">Uygulamaya Dön</a>
-      </div>
-    `;
-
-    const endBtn = document.getElementById('ppEndBoardBtn');
-    const statusEl = document.getElementById('ppStatus');
-    endBtn.onclick = async () => {
-      endBtn.disabled = true;
-      statusEl.textContent = '';
-      try {
-        await api('smartboardRevoke', { pairingId: res.pairingId }, activeToken);
-        endBtn.textContent = '✓ Tahta Oturumu Kapatıldı';
-        statusEl.style.color = '#0a6359';
-        statusEl.textContent = 'Akıllı tahta QR ekranına döndürüldü. Telefon oturumun açık kalmaya devam ediyor.';
-      } catch (err) {
-        statusEl.textContent = err.message || 'Tahta oturumu kapatılamadı.';
-        endBtn.disabled = false;
-      }
-    };
+    window.dmBoardRemote.phone(root,res.pairingId,activeToken,()=>api('smartboardRevoke',{pairingId:res.pairingId},activeToken));
   }
 
   async function inspectFlow() {
@@ -440,6 +409,10 @@
     const pairing = result.pairing || { status: 'not_found' };
     const auth = result.auth || { loggedIn: false, eligible: false };
 
+    if (pairing.id===sessionStorage.getItem('dm_remote_id') && activeToken && ['approved','claimed'].includes(pairing.status)) {
+      renderApproved({pairingId:pairing.id});
+      return;
+    }
     if (pairing.status !== 'pending') {
       renderPairingExpired(pairing.status);
       return;
