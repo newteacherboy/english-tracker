@@ -111,6 +111,41 @@ Deno.serve(async req => {
   let body: any;
   try { const raw = await req.text(); if (raw.length > 8192) return reply({ error: 'Request too large' }, 413); body = JSON.parse(raw); } catch { return reply({ error: 'Invalid request' }, 400); }
   if (!body || typeof body !== 'object') return reply({ error: 'Invalid request' }, 400);
+  if (body.action === 'cronSend') {
+    const secret = req.headers.get('x-papi-worker');
+    if (!secret) return reply({ ok: false }, 401);
+    const auth = await db.rpc('dm_push_cron_auth', { p_secret: secret });
+    if (auth.error || auth.data !== true) return reply({ ok: false }, auth.error ? 503 : 401);
+    const slot = body.slot;
+    if (!['weekday_morning', 'weekday_evening', 'weekend_morning', 'weekend_evening'].includes(slot)) return reply({ ok: false }, 400);
+    const next = await db.rpc('dm_push_cron_next', { p_slot: slot });
+    if (next.error || !next.data) return reply({ ok: false, reason: 'selection_failed' }, 503);
+    if (next.data.already_ran) return reply({ ok: true, skipped: true });
+    const item = next.data.candidate;
+    if (!item) return reply({ ok: false, reason: 'pool_empty' }, 503);
+    const devices: Device[] = [];
+    for (let offset = 0; ; offset += 500) {
+      const page = await db.from('dm_push_tokens').select('token,platform').order('token').range(offset, offset + 499);
+      if (page.error) return reply({ ok: false, reason: 'devices_unavailable' }, 503);
+      devices.push(...page.data as Device[]);
+      if (page.data.length < 500) break;
+    }
+    if (body.dryRun === true) return reply({ ok: true, dryRun: true, devices: devices.length });
+    const claim = await db.rpc('dm_claim_auto_push', { p_date: next.data.run_date_trt, p_slot: slot });
+    if (claim.error) return reply({ ok: false, reason: 'claim_failed' }, 503);
+    if (!claim.data) return reply({ ok: true, skipped: true });
+    try {
+      const result = devices.length ? await sendAll(devices, { title: item.title, body: item.body, tab: item.route_tab }) : { sent: 0, failed: 0, removed: 0 };
+      const recorded = await db.rpc('dm_push_cron_record', {
+        p_slot: slot, p_pool_id: item.id, p_route_tab: item.route_tab, p_feature_tag: item.feature_tag,
+        p_title: item.title, p_body: item.body, p_sent: result.sent, p_failed: result.failed, p_removed: result.removed
+      });
+      if (recorded.error) return reply({ ok: false, reason: 'record_failed' }, 503);
+      return reply({ ok: true, ...result });
+    } catch {
+      return reply({ ok: false, reason: 'push_unavailable' }, 503);
+    }
+  }
   if (body.action === 'socialEvent') {
     const event = body.event;
     if (typeof event !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event)) {
