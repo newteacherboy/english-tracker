@@ -28,3 +28,21 @@ body.remote{background:#f5fbf9}
 .dm-board-game h1,.dm-board-game h2,.dm-board-game p{margin:.25em}.dm-board-game h2{font-size:clamp(38px,5vw,80px)}
 .dm-board-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(90%,1000px)}.dm-board-choices div{display:grid;gap:10px}
 .dm-board-choices button{background:white;border:2px solid #b6ded4;color:#113b39;border-radius:18px;font:inherit;padding:14px;cursor:pointer}.dm-board-choices .selected{background:#027e70;color:white}
+
+/* The portal applies a white foreground to some headings globally. */
+html.dm-smartboard-mode body .dm-board-game{inset:50px 0 0;display:block;background:#eef8f5;color:#102f33}
+html body .dm-board-game .dm-board-panel{width:min(100%,1140px);margin:auto;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,24px);padding:clamp(16px,3vw,40px)}
+html body .dm-board-game .dm-board-prompt{width:100%;margin:0;border:2px solid #b1d8ce;border-radius:24px;background:#fff;padding:clamp(14px,2.6vh,34px);color:#0b3035!important;-webkit-text-fill-color:#0b3035!important;font:900 clamp(30px,5vw,76px)/1.2 Nunito,system-ui;text-wrap:balance;overflow-wrap:anywhere;opacity:1;text-shadow:none}
+html body .dm-board-game .dm-board-panel h1{color:#102f33!important;font-size:clamp(23px,3vw,44px)}
+html body .dm-board-game .dm-board-panel small{color:#365b5f;font-size:clamp(16px,1.8vw,25px)}
+html body .dm-board-game .dm-board-choices button{min-height:clamp(50px,8vh,96px);overflow-wrap:anywhere}
+html body .dm-board-game .dm-board-feedback{min-height:1.4em;color:#145349}
+html.dm-smartboard-mode #dm-app-update{display:none!important}
+.remote .remote-list{display:grid;gap:8px}
+.remote .remote-list>button{text-align:left;display:flex;align-items:center;gap:12px;min-height:58px}
+.remote .remote-list>button[aria-pressed=true]{background:#e5f7f0;border:2px solid #009688}
+.remote .remote-list img{width:40px;height:40px;object-fit:contain;border-radius:9px}
+.remote .remote-list>button span{flex:1}
+.remote .remote-section-title{margin:4px 0 0;text-align:left;font-size:16px}
+.remote .remote-hint{margin:3px 0;color:#45656b;font-size:14px}
+html.dm-smartboard-mode body #tab-derscalis .dc-quiz-q-text{color:#0b3035!important;-webkit-text-fill-color:#0b3035!important}

@@ -553,8 +553,8 @@
     window.tpHomeInitialized=true;
     document.documentElement.classList.remove('tp-home-starting');
     teacherDestination('games');
-    const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=1';document.head.append(css);
-    const remote=document.createElement('script');remote.src='tahta/remote.js?v=1';
+    const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=2';document.head.append(css);
+    const remote=document.createElement('script');remote.src='tahta/remote.js?v=2';
     remote.onload=()=>window.dmBoardRemote.board(state(),route=>teacherDestination(route));
     document.head.append(remote);
     return;
