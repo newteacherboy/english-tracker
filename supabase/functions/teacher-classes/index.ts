@@ -14,18 +14,19 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, key!, { auth: { persistSe
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'content-type,x-diji-token', 'Access-Control-Allow-Methods': 'POST,OPTIONS', 'Access-Control-Max-Age': '86400', 'Cache-Control': 'no-store' };
 const reply = (body: unknown, status = 200) => Response.json(body, { status, headers: cors });
 
-async function teacher(req: Request): Promise<{ id: string } | { restricted: true } | null> {
+async function teacher(req: Request): Promise<{ id: string, personalSession: boolean } | { restricted: true } | null> {
   const token = req.headers.get('x-diji-token') || '';
   if (token.length < 16 || token.length > 1024) return null;
   const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(token)))].map(b => b.toString(16).padStart(2, '0')).join('');
   let { data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at,session_scope').eq('token_hash', hash).maybeSingle();
+  const scopeAvailable = !error;
   if (error && ['42703', 'PGRST204'].includes(error.code)) {
     ({ data: s, error } = await db.from('portal_sessions').select('teacher_id,role,expires_at').eq('token_hash', hash).maybeSingle() as any);
   }
   if (error) throw Error('session_unavailable');
   if (!s || s.role !== 'teacher' || !s.teacher_id || !(Date.parse(s.expires_at) > Date.now())) return null;
   const { data: t } = await db.from('teachers').select('active,frozen_at').eq('id', s.teacher_id).maybeSingle();
-  return t?.active && !t.frozen_at ? { id: s.teacher_id as string } : null;
+  return t?.active && !t.frozen_at ? { id: s.teacher_id as string, personalSession: scopeAvailable && s.session_scope !== 'smartboard' } : null;
 }
 
 async function list(id: string) {
@@ -47,6 +48,17 @@ Deno.serve(async req => {
     const id = authTeacher.id;
 
     if (body.action === 'list') return reply(await list(id));
+    if (body.action === 'roster' || body.action === 'removeFromClass') {
+      if (!authTeacher.personalSession) return reply({ok:false, mesaj:'Telefonundaki öğretmen panelinden aç.'},403);
+      if (!isUuid(body.classId)) return reply({ok:false, mesaj:'Sınıf seçilmeli.'},400);
+      const ids = body.action === 'roster' ? null : body.studentIds;
+      if (body.action === 'removeFromClass' && (!Array.isArray(ids) || !ids.length || ids.length > 75 || !ids.every(isUuid))) {
+        return reply({ok:false, mesaj:'1–75 öğrenci seçin.'},400);
+      }
+      const result = await db.rpc('dm_class_roster', {p_teacher:id, p_class:body.classId, p_remove:ids});
+      if (result.error) return reply({ok:false, ...classError(result.error)},400);
+      return reply({ok:true, students:result.data});
+    }
     if (body.action === 'league') {
       const period = ['week', 'month', 'all'].includes(body.period) ? body.period : 'week';
       const r = await db.rpc('dm_teacher_league', { p_teacher: id, p_period: period });

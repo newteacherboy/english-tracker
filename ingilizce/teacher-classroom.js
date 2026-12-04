@@ -569,16 +569,70 @@
     content.textContent='Paket detayları şu an açılamadı. Sayfayı yenileyip tekrar dene.';
   }
 
+  async function manageRoster(group) {
+    const {d,content}=dialog('Öğrencileri yönet');
+    content.textContent='Sınıf listesi yükleniyor…';
+    const activity=new Map((report?.students || []).map(p=>[p.id,p.lastActivity]));
+    const days=state.days;
+    try {
+      const {students}=await request('roster',{classId:group.id});
+      if(!d.open)return;
+      content.innerHTML='<p><strong>'+esc(classLabel(group))+'</strong></p>'+
+        '<label>Göster <select data-filter><option value="">Tüm öğrenciler</option><option value="mine">Benim oluşturduklarım</option></select></label>'+
+        '<fieldset style="margin:12px 0;padding:0;border:0"><legend>Çıkarılacak kayıtları seçin</legend>'+
+        students.map(s=>'<label data-mine="'+(s.createdByTeacher?'1':'0')+'" style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid #ddd">'+
+          '<input type="checkbox" value="'+esc(s.id)+'"><span><b>'+esc(s.username)+'</b>'+
+          (s.createdByTeacher?' · Sizin oluşturduğunuz kayıt':'')+
+          '<br><small>Son giriş: '+date(s.lastLogin,true)+' · Son '+num(days)+' günde etkinlik: '+date(activity.get(s.id),true)+'</small></span></label>').join('')+
+        '</fieldset><p data-empty hidden>Bu listede öğrenci yok.</p><p role="status"></p>'+
+        '<button class="tcw-primary" data-remove disabled>Sınıftan çıkar</button>';
+      const rows=[...content.querySelectorAll('[data-mine]')], filter=content.querySelector('[data-filter]');
+      const button=content.querySelector('[data-remove]'), message=content.querySelector('[role=status]');
+      const checked=()=>rows.filter(row=>row.querySelector('input').checked);
+      function update() {
+        for(const row of rows){
+          const visible=!filter.value || row.dataset.mine==='1';
+          row.style.display=visible?'flex':'none';
+          if(!visible)row.querySelector('input').checked=false;
+        }
+        content.querySelector('[data-empty]').hidden=rows.some(row=>row.style.display!=='none');
+        const count=checked().length;
+        button.disabled=!count || count>75;
+        button.textContent=count?'Sınıftan çıkar ('+num(count)+')':'Sınıftan çıkar';
+        message.textContent=count>75?'Bir defada en fazla 75 kayıt seçebilirsiniz.':'';
+      }
+      content.onchange=update;
+      update();
+      button.onclick=async()=>{
+        const chosen=checked();
+        if(!window.confirm(chosen.map(row=>row.querySelector('b').textContent).join(', ')+' sınıftan çıkarılsın mı? Hesapları ve çalışmaları korunur.'))return;
+        button.disabled=true;
+        content.querySelector('fieldset').disabled=true;
+        filter.disabled=true;
+        try {
+          await request('removeFromClass',{classId:group.id,studentIds:chosen.map(row=>row.querySelector('input').value)});
+          if(page && owner===session())await load(true);
+        } catch(error) {
+          message.textContent=error.message;
+          filter.disabled=false;
+          content.querySelector('fieldset').disabled=false;
+          button.disabled=false;
+        }
+      };
+    } catch(error) {content.textContent=error.message;}
+  }
+
   function manage() {
     const {content}=dialog('Sınıfı Yönet');
     content.innerHTML='<p class="tcw-muted">'+(current?esc(classLabel(current))+' · '+num(current.students?.length)+' öğrenci':'Henüz sınıf oluşturmadın.')+'</p>'+
       '<div class="tcw-simple-list"><button data-manage="classes"><b>Sınıfları düzenle / oluştur</b><span aria-hidden="true">›</span></button>'+
-      (current?'<button data-manage="invite"><b>Davet bağlantısı ve QR kodu</b><span aria-hidden="true">›</span></button>'+
+      (current?'<button data-manage="roster"><b>Öğrencileri yönet</b><span aria-hidden="true">›</span></button><button data-manage="invite"><b>Davet bağlantısı ve QR kodu</b><span aria-hidden="true">›</span></button>'+
       (current.classNo<=8?'<button data-manage="students"><b>Öğrenci hesabı oluştur</b><span aria-hidden="true">›</span></button>':''):'')+'</div>';
     content.onclick=e=>{
       const action=e.target.closest('[data-manage]')?.dataset.manage;
       if(!action)return;
       detail.close();
+      if(action==='roster')void manageRoster(current);
       if(action==='invite')window.dmTeacherInvites.open(current.code);
       if(action==='classes')window.dmTeacherClassesOpen({classId:current?.id,onClose:changed=>{if(changed&&page)void load(true);}});
       if(action==='students')window.dmTeacherPortal.addStudents(current,()=>{if(page)void load(true);});
