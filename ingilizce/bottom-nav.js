@@ -32,6 +32,11 @@ const quickLinks=[
 ];
 function openQuickMenu(button){
  if(document.getElementById('rtProfileBackdrop')){close();button.focus();return;}
+ if(window.dmProfileReturnPending){
+  window.dmProfileReturnPending=false;
+  primaryId='tab-dunya';
+  window.dunyaAc?.();
+ }
  rememberPrimary();
  const backdrop=document.createElement('div');
  backdrop.id='rtProfileBackdrop';

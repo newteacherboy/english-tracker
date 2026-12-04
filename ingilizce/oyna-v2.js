@@ -265,7 +265,12 @@ function mountScrollable(root){
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(draw);}
  scroll.addEventListener('scroll',schedule,{passive:true});
- const destination=()=>Math.max(0,(map.layout?.[map.current]?.y??top+map.current*row)-scroll.clientHeight*(back ? .34 : .45));
+ const destination=()=>{
+  const target=(map.layout?.[map.current]?.y??top+map.current*row)-scroll.clientHeight*(back ? .34 : .45);
+  const firstStop=map.layout?.[0]?.y??top;
+  // Leave room for the first stop and its stars when starting near the top.
+  return target<firstStop+54?0:target;
+ };
  const focus=()=>{if(!el.isConnected||map!==routeMap)return;scroll.scrollTop=destination();draw();map.celebrate=-1;map.freshBadge=null;};
  if(back)back.onclick=()=>{
   scroll.scrollTo({top:destination(),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
