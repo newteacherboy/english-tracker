@@ -45,6 +45,7 @@ function openQuickMenu(button){
   const link=event.target.closest('[data-shortcut]');
   if(!link)return;
   close();
+  window.dmDuelHomeClose?.();
   quickLinks[Number(link.dataset.shortcut)][1]();
  });
  backdrop.addEventListener('keydown',event=>{
