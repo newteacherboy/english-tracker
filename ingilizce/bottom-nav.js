@@ -32,7 +32,10 @@ const quickLinks=[
 ];
 function openQuickMenu(button){
  if(document.getElementById('rtProfileBackdrop')){close();button.focus();return;}
- if(window.dmProfileReturnPending){
+ const visiblePrimary=layout.slice(0,-1).some(([id])=>document.querySelector('#'+id+'.active:not([data-dm-nav-suspended])')?.getClientRects().length);
+ const duel=document.getElementById('dmDuelHome');
+ if(window.dmViewHistory?.profileDockReturn?.() || window.dmProfileReturnPending || (!visiblePrimary && (!duel || duel.hidden))){
+  window.dmDuelHomeClose?.();
   window.dmProfileReturnPending=false;
   primaryId='tab-dunya';
   window.dunyaAc?.();
