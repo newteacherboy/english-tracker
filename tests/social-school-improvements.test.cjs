@@ -91,7 +91,7 @@ test('school homepage uses the medal route and preserves goal/tasks',()=>{
  assert.match(html,/function pathMarkup\(steps,current,learn\)/);
  assert.match(html,/function medalRouteMarkup/);
  assert.match(html,/rt-medal-tools[^]*data-rt="all"/);
- assert.match(html,/rt-medal-papi/);
+ assert.match(html,/rt-medal-frame/);
  assert.match(html,/function weekly\(/);
  assert.match(html,/function tasks\(/);
  const css=fs.readFileSync('ingilizce/school-adventure-v2.css','utf8');

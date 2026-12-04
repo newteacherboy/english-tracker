@@ -1,141 +1,49 @@
-/* Student dock · Menu B */
+/* Illustrated student dock. Existing button labels remain available to assistive technology. */
 @layer bilgiIslands {
   html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
-    --menu-muted: #666784;
-    --menu-surface: #fff;
-    --menu-edge: #d9d3f4;
-    background: var(--menu-surface) !important;
-    border-color: var(--menu-edge) !important;
-    box-shadow: 0 3px 0 var(--menu-edge) !important;
-    --menu-active: #3547e8;
-    --menu-duel-label: #bf3645;
-    --dm-dock-active-bg: transparent;
-    --dm-dock-active-edge: transparent;
-    overflow: visible !important;
-    flex-wrap: nowrap !important;
+    --menu-surface:#fff;
+    --menu-edge:#ded8f2;
+    --menu-selected:#efe4ff;
+    --dm-dock-active-bg:transparent;
+    --dm-dock-active-edge:transparent;
+    background:var(--menu-surface)!important;
+    border-color:var(--menu-edge)!important;
+    box-shadow:0 3px 0 var(--menu-edge)!important;
+    overflow:visible!important;
+    flex-wrap:nowrap!important;
   }
-
-  html[data-dm-theme="night"]:not(.dm-teacher-portal) #bottomNavMobile#bottomNavMobile.dm-nv2-on {
-    --menu-muted: #b6b8cf;
-    --menu-surface: #242538;
-    --menu-edge: #464561;
-    --menu-active: #aab4ff;
-    --menu-duel-label: #ff9098;
+  html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
+    --menu-surface:#242538;
+    --menu-edge:#464561;
+    --menu-selected:#51357a;
   }
-
-  html:not(.dm-teacher-portal) #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
-    flex: 1 1 0 !important;
-    overflow: visible !important;
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    flex:1 1 0!important;
+    overflow:visible!important;
+    justify-content:center!important;
+    gap:0!important;
   }
-
-  html:not(.dm-teacher-portal) #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item.active {
-    box-shadow: none !important;
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label,
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .nav-akis-rozet {
+    display:none!important;
   }
-
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
-    font-size: clamp(8px, 2.55vw, 12px) !important;
-    letter-spacing: 0 !important;
-    color: var(--menu-label, var(--menu-muted)) !important;
-    -webkit-text-fill-color: currentColor !important;
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-icon {
+    overflow:visible!important;
+    clip-path:none!important;
+    margin:0!important;
   }
-
-  #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] { --menu-label: var(--menu-active); }
-  #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] { --menu-label: var(--menu-duel-label); }
 }
-
-/* Use a real SVG child. Legacy dock styles suppress icon pseudo-elements. */
-#bottomNavMobile .nav-akis-rozet { display: none !important; }
-#bottomNavMobile .dm-nv2 { display: none; }
-#bottomNavMobile.dm-nv2-on .bn-icon:has(> .dm-nv2) { position: relative; }
-#bottomNavMobile.dm-nv2-on .bn-icon:has(> .dm-nv2) > .dm-nav-art { visibility: hidden; }
-
+#bottomNavMobile .dm-nv2 {display:none}
+#bottomNavMobile.dm-nv2-on .bn-icon:has(>.dm-nv2) {position:relative}
+#bottomNavMobile.dm-nv2-on .bn-icon:has(>.dm-nv2)>.dm-nav-art {visibility:hidden}
 #bottomNavMobile.dm-nv2-on .dm-nv2 {
-  position: absolute;
-  z-index: 2;
-  inset: 50% auto auto 50%;
-  translate: -50% -50%;
-  display: grid;
-  place-items: center;
-  width: clamp(32px, 10.5vw, 48px);
-  height: 32px;
-  border-radius: 999px;
-  color: var(--menu-muted);
-  pointer-events: none;
+ position:absolute;z-index:2;inset:50% auto auto 50%;
+ translate:-50% -50%;display:grid;place-items:center;
+ width:clamp(40px,12vw,55px);aspect-ratio:1;border-radius:16px;pointer-events:none;
 }
-
-#bottomNavMobile.dm-nv2-on .dm-nv2 svg { display: block; width: 25px; height: 25px; fill: currentColor; }
-#bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .dm-nv2 { background: #3547e8; color: white; box-shadow: 0 2px 0 #2836b0; }
-
-
-#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2 {
-  translate: -50% -50%;
-  box-sizing: border-box;
-  width: min(100%, 46px);
-  height: min(100%, 46px);
-  border: 2.5px solid #ffd462;
-  border-radius: 14px;
-  color: white;
-  background: linear-gradient(135deg, transparent 23%, #ffffff35 24% 36%, transparent 37%), #f44d57;
-  box-shadow: inset 0 -3.5px 0 #cb273a, 0 0 15px #ffc755c2;
-}
-#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2 svg {
-  width: 66%;
-  height: 66%;
-  overflow: visible;
-}
-
-#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2::after {
-  content: "";
-  position: absolute;
-  inset: 1px 1px auto auto;
-  width: 11px;
-  height: 11px;
-  background: #ffbf29;
-  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
-}
-
-#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2::before {
-  content: "";
-  position: absolute;
-  inset: auto auto 1px 1px;
-  width: 8px;
-  height: 8px;
-  background: #ffe588;
-  clip-path: polygon(50% 0%, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0% 50%, 36% 36%);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2::before {
-    animation: dm-duel-menu-glint 1.8s .55s ease-in-out infinite alternate;
-  }
-  #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2::after {
-    animation: dm-duel-menu-glint 1.8s ease-in-out infinite alternate;
-  }
-}
-
-@keyframes dm-duel-menu-glint {
-  from { opacity: .5; scale: .65; }
-  to { opacity: 1; scale: 1.28; }
-}
-
-/* Keep the student duel emblem inside its own icon box on narrow docks. */
-@layer bilgiIslands {
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
-    overflow: visible !important;
-    clip-path: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  #bottomNavMobile.dm-nv2-on .bn-item[data-menu-enter] .dm-nv2 svg {
-    transform-origin: 50% 90%;
-    animation: dm-menu-icon-enter .36s cubic-bezier(.2,.8,.3,1) both;
-  }
-}
-
-@keyframes dm-menu-icon-enter {
-  0% { transform: translateY(2px) scale(.92); }
-  38% { transform: translateY(-3px) rotate(-7deg) scale(1.11); }
-  72% { transform: translateY(1px) rotate(3deg) scale(.98); }
-  100% { transform: none; }
+#bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .dm-nv2 {background:var(--menu-selected,#efe4ff)}
+#bottomNavMobile.dm-nv2-on .dm-nv2-art {
+ width:93%;aspect-ratio:1;display:block;
+ background:url('route-assets/purple-route-icons.webp') var(--dock-icon-column) 50%/700% 100% no-repeat;
+ transform-origin:50% 85%;
 }

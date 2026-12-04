@@ -152,3 +152,79 @@ html body :is(#tab-dunya#tab-dunya,#tab-meduakis#tab-meduakis,#tab-aktiviteler#t
 }
 
 }
+
+/* Parkur uses the actual balance/capacity in a battery shell. */
+@layer bilgiIslands {
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"].dm-has-daily-streak {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr)!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"].dm-has-center,
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"].dm-has-daily-streak:not(.dm-has-center):has(>.dm-theme-toggle) {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,.9fr) 44px!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"]:not(.dm-has-daily-streak):has(>.dm-theme-toggle) {
+  grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > button:is([data-pw="energy"],[data-pw="gold"]):not([hidden]) {
+  display:flex!important;gap:5px!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-copy {width:auto!important}
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-energy {
+  width:clamp(29px,10vw,46px)!important;height:clamp(15px,5vw,22px)!important;
+  border:2px solid #233e66!important;border-radius:7px!important;
+  margin-right:3px!important;background:#dce3ee!important;overflow:visible!important;
+  box-shadow:0 1px 2px #21436c40,inset 0 1px 1px #788ea380!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-gold {
+  width:clamp(25px,8vw,37px)!important;height:clamp(25px,8vw,37px)!important;
+  background:url('route-assets/purple-route-icons.webp') 100% 50%/700% 100% no-repeat!important;
+  overflow:visible!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"]>.dm-center-bell svg {
+  fill:#8249e7!important;stroke:#4f229c!important;
+  width:25px!important;height:25px!important;
+  filter:drop-shadow(0 2px 0 #38157560);
+ }
+}
+.dm-pw-battery-fill {display:none}
+.dm-parkur-wallet .dm-pw-battery-fill {
+ display:block;position:absolute;inset:0 auto 0 0;isolation:isolate;
+ width:var(--dm-battery-charge,0%);border-radius:4px;overflow:hidden;
+ background:linear-gradient(#42ed76,#16b447);
+}
+.dm-parkur-wallet .dm-pw-energy::before {
+ content:"";position:absolute;z-index:1;inset:18% 35%;
+ background:white;clip-path:polygon(58% 0,12% 59%,48% 59%,41% 100%,91% 40%,52% 40%);
+}
+.dm-parkur-wallet :is(.dm-pw-energy,.dm-pw-gold) {position:relative}
+.dm-parkur-wallet .dm-pw-energy::after {
+ content:"";position:absolute;left:100%;top:27%;width:4px;height:46%;border-radius:0 2px 2px 0;background:#233e66;
+}
+.dm-parkur-wallet .dm-pw-battery-fill {
+ display:block;position:absolute;inset:0 auto 0 0;width:var(--dm-battery-charge,0%);
+ border-radius:4px;overflow:hidden;background:linear-gradient(#64f154,#1bb842 75%,#0a9137);
+}
+.dm-parkur-wallet .dm-pw-battery-fill::after {
+ content:"";position:absolute;inset:0;width:45%;background:linear-gradient(110deg,transparent,#fff9,transparent);
+ transform:translateX(-120%);
+}
+.dm-parkur-wallet .dm-pw-gold::after {
+ content:"";position:absolute;right:2px;top:0;width:13px;height:13px;opacity:0;
+ background:#fff2a0;clip-path:polygon(50% 0,62% 36%,100% 50%,62% 64%,50% 100%,36% 64%,0 50%,36% 36%);
+}
+@media(prefers-reduced-motion:no-preference) {
+ #tab-dunya.active .dm-pw-battery-fill {transition:width .24s ease}
+ #tab-dunya.active .dm-parkur-wallet .dm-pw-battery-fill::after {animation:dm-battery-shine 4.8s ease-in-out infinite}
+ #tab-dunya.active .dm-parkur-wallet .dm-pw-gold::after {animation:dm-wallet-gold-glint 5s 1s ease-in-out infinite}
+}
+@keyframes dm-battery-shine {
+ 0%,69% {transform:translateX(-120%)}
+ 89%,100% {transform:translateX(260%)}
+}
+@keyframes dm-wallet-gold-glint {
+ 0%,68%,92%,100% {opacity:0;transform:scale(.5)}
+ 78% {opacity:1;transform:scale(1.3)}
+}
