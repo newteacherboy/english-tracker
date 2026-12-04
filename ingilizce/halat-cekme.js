@@ -8,7 +8,7 @@
 
   const WIN_LIMIT = 10;
   const COMBO_WINDOW_MS = 2500;
-  const LOCK_MS = 1200;
+  const LOCK_MS = 2000;
 
   let root = null;
   let session = null;
@@ -850,7 +850,7 @@
         `).join('')}
       </div>
 
-      <div class="dm-hc-lock-msg" data-hc-lock hidden>⏳ Yanlış! Kısa bekleme…</div>
+      <div class="dm-hc-lock-msg" data-hc-lock hidden>⏳ 2 saniye bekle</div>
     `;
 
     col.querySelectorAll('.dm-hc-choice').forEach(btn => {
@@ -929,8 +929,17 @@
         col.classList.add('dm-hc-shake');
         const lockEl = col.querySelector('[data-hc-lock]');
         if (lockEl) lockEl.hidden = false;
+        col.querySelector('.dm-hc-prompt-hint').textContent = 'Doğru cevap';
+        const wordEl = col.querySelector('.dm-hc-prompt-word');
+        wordEl.textContent = p.question.answer;
+        wordEl.classList.toggle('is-phrase', p.question.answer.length > 32);
         col.querySelectorAll('.dm-hc-choice').forEach(b => {
-          if (b !== btnEl) b.classList.add('is-dim');
+          b.disabled = true;
+          if (p.question.choices[Number(b.dataset.choiceIdx)] === p.question.answer) {
+            b.classList.add('is-right');
+          } else if (b !== btnEl) {
+            b.classList.add('is-dim');
+          }
         });
       }
 

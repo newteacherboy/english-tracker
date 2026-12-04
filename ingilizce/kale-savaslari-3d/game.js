@@ -546,10 +546,10 @@ const state = {
     red: { score: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } }
   },
   slots: [
-    { id: 0, team: 'blue', role: 'attack', streak: 0, lockedUntil: 0, q: null },
-    { id: 1, team: 'blue', role: 'defense', streak: 0, lockedUntil: 0, q: null },
-    { id: 2, team: 'red', role: 'attack', streak: 0, lockedUntil: 0, q: null },
-    { id: 3, team: 'red', role: 'defense', streak: 0, lockedUntil: 0, q: null }
+    { id: 0, team: 'blue', role: 'attack', streak: 0, q: null },
+    { id: 1, team: 'blue', role: 'defense', streak: 0, q: null },
+    { id: 2, team: 'red', role: 'attack', streak: 0, q: null },
+    { id: 3, team: 'red', role: 'defense', streak: 0, q: null }
   ],
   mistakes: new Map(),
   bannerTimer: null
@@ -640,7 +640,7 @@ function buildQuestion(slot) {
     if (cand.tr.toLowerCase() !== pick.tr.toLowerCase()) distractors.add(cand.tr);
   }
   const options = shuffleArray([pick.tr, ...distractors]);
-  return { en: pick.en, tr: pick.tr, options };
+  return { en: pick.en, tr: pick.tr, options, answered: false };
 }
 
 function renderSlot(slot) {
@@ -690,7 +690,9 @@ function renderSlot(slot) {
 function handleAnswer(slot, chosen, btn) {
   if (!state.running) return;
   const now = performance.now();
-  if (now < slot.lockedUntil) return;
+  const question = slot.q;
+  if (!question || question.answered) return;
+  question.answered = true;
 
   const el = $('station-' + slot.id);
   const team = state.teams[slot.team];
@@ -700,7 +702,6 @@ function handleAnswer(slot, chosen, btn) {
     btn.classList.add('correct');
     slot.streak += 1;
     team.correct += 1;
-    slot.lockedUntil = now + 240;
 
     el.classList.remove('flash-ok', 'flash-bad');
     if (!browserMode) void el.offsetWidth;
@@ -761,13 +762,15 @@ function handleAnswer(slot, chosen, btn) {
     }
 
     updateHud();
-    setTimeout(() => {
-      if (state.running) renderSlot(slot);
-    }, 240);
+
   } else {
     btn.classList.add('wrong');
     slot.streak = 0;
-    slot.lockedUntil = now + 320;
+    el.querySelectorAll('.opt-btn').forEach(option => {
+      option.disabled = true;
+      if (option.textContent === question.tr) option.classList.add('correct');
+    });
+    el.querySelector('[data-word]').textContent = question.tr;
     playSfx('wrong');
 
     const key = `${slot.q.en} = ${slot.q.tr}`;
@@ -778,20 +781,20 @@ function handleAnswer(slot, chosen, btn) {
     el.classList.add('flash-bad');
 
     const streakEl = el.querySelector('[data-streak]');
-    streakEl.textContent = 'Seri: 0';
+    streakEl.textContent = 'Doğru cevap · 2 sn';
     streakEl.classList.remove('hot');
 
-    // No retry on the same question — advance immediately to the next unique word
-    setTimeout(() => {
-      if (state.running) renderSlot(slot);
-    }, 300);
   }
+
+  setTimeout(() => {
+    if (state.running && slot.q === question) renderSlot(slot);
+  }, isCorrect ? 240 : 2000);
 }
 
 function swapRoles() {
   for (const s of state.slots) {
     s.role = s.role === 'attack' ? 'defense' : 'attack';
-    renderSlot(s);
+    if (!s.q?.answered) renderSlot(s);
   }
   playSfx('swap');
   showBanner('🔄 ROL DEĞİŞTİR! Saldırı ↔ Savunma');
@@ -870,7 +873,7 @@ function startMatch() {
   state.slots[1].role = 'defense';
   state.slots[2].role = 'attack';
   state.slots[3].role = 'defense';
-  state.slots.forEach(s => { s.streak = 0; s.lockedUntil = 0; s.q = null; });
+  state.slots.forEach(s => { s.streak = 0; s.q = null; });
   activeSlots().forEach(s => renderSlot(s));
 
   projectiles.forEach(p => scene.remove(p.mesh));
