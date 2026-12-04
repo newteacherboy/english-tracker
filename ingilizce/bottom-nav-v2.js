@@ -13,6 +13,8 @@
 
   const panelIds = ['tab-dunya', 'tab-aktiviteler', 'tab-meduakis', 'dmDuelHome', 'rtProfileBackdrop'];
 
+  let previousTarget = '';
+
   function syncSelection(nav) {
     const profile = document.getElementById('rtProfileBackdrop');
     const duel = document.getElementById('dmDuelHome');
@@ -31,8 +33,12 @@
     }
 
     for (const button of nav.querySelectorAll('.bn-item[data-ekran]')) {
-      button.toggleAttribute('data-menu-selected', button.dataset.ekran === target);
+      const selected = button.dataset.ekran === target;
+      if (button.hasAttribute('data-menu-selected') === selected) continue;
+      button.toggleAttribute('data-menu-selected', selected);
+      button.toggleAttribute('data-menu-enter', selected && Boolean(previousTarget) && target !== previousTarget);
     }
+    if (target) previousTarget = target;
   }
 
   function paint() {

@@ -125,3 +125,17 @@
     clip-path: none !important;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #bottomNavMobile.dm-nv2-on .bn-item[data-menu-enter] .dm-nv2 svg {
+    transform-origin: 50% 90%;
+    animation: dm-menu-icon-enter .36s cubic-bezier(.2,.8,.3,1) both;
+  }
+}
+
+@keyframes dm-menu-icon-enter {
+  0% { transform: translateY(2px) scale(.92); }
+  38% { transform: translateY(-3px) rotate(-7deg) scale(1.11); }
+  72% { transform: translateY(1px) rotate(3deg) scale(.98); }
+  100% { transform: none; }
+}

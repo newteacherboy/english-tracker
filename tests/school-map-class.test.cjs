@@ -33,3 +33,18 @@ test('a saved class change focuses its first stop, preserves prior results, and 
   assert.equal(JSON.stringify(c.yo),before);
  }
 });
+
+test('route card counts completed stops in the displayed unit across the full map',()=>{
+ const {c}=setup({startGrade:6,maxGrade:6});
+ const all=[
+  ...Array.from({length:18},(_,i)=>({b:0,d:i,label:'6. sınıf 1. ünite',done:i<16,available:i<=16})),
+  {b:0,d:18,label:'6. sınıf 2. ünite',done:true,available:true}
+ ];
+ const view=()=>c.dmParkurSahne({steps:all.slice(12,17),allSteps:all,current:4});
+ assert.match(view(),/<progress max="18" value="16">/);
+ assert.match(view(),/16 \/ 18 durak tamamlandı/);
+ all[16].done=true;
+ all[17].available=true;
+ assert.match(view(),/<progress max="18" value="17">/);
+ assert.doesNotMatch(c.dmParkurSahne({steps:[],current:0}),/<progress/);
+});

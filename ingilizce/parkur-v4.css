@@ -469,3 +469,103 @@ html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route:has(.rt-quick-acti
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route:has(.rt-quick-actions)>.rt-medal-scroll:focus-visible{
  outline:2px solid #8294ad!important;outline-offset:-2px!important;
 }
+
+/* White parkur surfaces and progress in the current curriculum section. */
+.rt-route-progress {
+ display:flex;align-items:center;gap:7px;min-width:0;
+ color:var(--medal-muted);font:850 10px/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;
+}
+.rt-route-progress progress {
+ appearance:none;width:clamp(27px,11vw,62px);height:5px;flex:none;border:0;border-radius:8px;
+ overflow:hidden;background:#dcd6f6;accent-color:#6650d6;
+}
+.rt-route-progress progress::-webkit-progress-bar {background:#dcd6f6}
+.rt-route-progress progress::-webkit-progress-value {background:#6650d6;border-radius:8px}
+.rt-route-progress progress::-moz-progress-bar {background:#6650d6;border-radius:8px}
+
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit {
+ --medal-muted:#514675;
+ min-height:84px!important;margin-bottom:6px!important;
+ background:linear-gradient(135deg,#f6f3ff,#e9e3ff)!important;
+ border:1px solid #c8baef!important;
+ box-shadow:0 5px 0 #c0afea,0 9px 0 -1px #e0d6f9,0 13px 22px -10px #62509675,inset 0 1px #fff!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit :is(.rt-route-name,.rt-route-subtitle) {
+ white-space:normal;overflow-wrap:anywhere;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {
+ flex-shrink:0;border:1px solid #c3b4ef!important;
+ background:linear-gradient(#fff,#f4f0ff)!important;color:#44328b!important;
+ -webkit-text-fill-color:#44328b!important;box-shadow:0 4px 0 #b4a3e5,inset 0 1px #fff!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"]:active {
+ transform:translateY(3px);box-shadow:0 1px 0 #b4a3e5!important;
+}
+
+/* Independent resource icons on the white header, using the existing wallet artwork. */
+@layer bilgiIslands {
+ html[data-dm-theme="day"] body #tab-dunya#tab-dunya .dm-unified-wallet[data-wallet-mode="full"] {
+  --pw-ink:#16294a;--pw-bell-ink:#38459a;
+ }
+ html[data-dm-theme="day"] body #tab-dunya#tab-dunya .dm-unified-wallet[data-wallet-mode="full"] > button:not([hidden]) {
+  background:transparent!important;border:0!important;box-shadow:none!important;
+ }
+}
+html[data-dm-theme="day"] body #tab-dunya .dm-unified-wallet :is(.dm-pw-energy,.dm-pw-gold,.dm-pw-xp,.dm-dg-box) {
+ filter:drop-shadow(0 2px 1px #35237026);
+}
+
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop {
+ --rt-face-top:#edf3fc;--rt-face:#cdd9eb;--rt-rim:#afbed5;--rt-base:#9cacc7;--rt-depth:5px;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop.is-done {
+ --rt-face-top:#9475ef;--rt-face:#6948cd;--rt-rim:#7956d6;--rt-base:#4c2ca1;--rt-depth:6px;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start {
+ --rt-face-top:#a2f8d3;--rt-face:#54dba6;--rt-rim:#54cfa0;--rt-base:#278d70;--rt-depth:7px;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc {
+ border:1px solid var(--rt-rim)!important;
+ background:linear-gradient(155deg,var(--rt-face-top),var(--rt-face))!important;
+ box-shadow:0 var(--rt-depth) 0 var(--rt-base),0 calc(var(--rt-depth) + 4px) 12px #273e652c,inset 0 2px #ffffff60!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop:active .rt-medal-disc {
+ transform:translateY(4px);
+ box-shadow:0 2px 0 var(--rt-base),0 4px 7px #273e652a,inset 0 1px #ffffff60!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop.is-locked .rt-medal-disc {color:#4a6084!important}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-stop.is-done .rt-medal-stop-number {
+ color:#5535ae!important;border-color:#a68ae9!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc {color:#154c42!important}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc>svg {
+ fill:currentColor;width:27px;height:27px;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-stop-number {
+ color:#155c4a!important;border-color:#72cbae!important;
+}
+body #tab-dunya .rt-medal-route .rt-medal-row.is-current {animation:none!important}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start {gap:14px!important}
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc::after {
+ content:""!important;inset:-7px -7px calc(-7px - var(--rt-depth, 3px));
+ border:2px solid #60cfae;border-radius:50%;opacity:.62;pointer-events:none;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start-label {
+ color:#155647!important;-webkit-text-fill-color:#155647!important;
+ background:#e8fbf2!important;border:1px solid #a9ddc9!important;
+ box-shadow:0 3px 0 #b4dfcf,0 5px 10px #315b501b!important;animation:none!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-start-label::after {content:none!important}
+@media(prefers-reduced-motion:no-preference) {
+ #tab-dunya.active .rt-medal-route .rt-medal-start .rt-medal-disc::after {
+  animation:dm-parkur-stop-ring 2.15s ease-in-out infinite;
+ }
+ html[data-dm-theme="day"] #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc,
+ html[data-dm-theme="day"] #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {
+  transition:transform .12s ease-out,box-shadow .12s ease-out;
+ }
+}
+@keyframes dm-parkur-stop-ring {
+ 0%,100% {transform:scale(.98);opacity:.8}
+ 50% {transform:scale(1.1);opacity:.34}
+}

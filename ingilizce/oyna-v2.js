@@ -144,7 +144,7 @@ function medalLayout(steps,current,learn,top,row){
   if(boundary)extra+=60+(i===current?70:i===current+1?38:0);
   const y=top+i*row+extra+(i>current?30:i<current?-35:0);
   const dividerY=y-(i===current?116:i===current+1?78:72);
-  return {y,divider:boundary?{y:dividerY,section,title}:null};
+  return {y,key,divider:boundary?{y:dividerY,section,title}:null};
  });
 }
 function medalDivider(divider){
@@ -164,7 +164,7 @@ function medalRow(map,step,i){
  const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
- const disc=locked?icon('lock'):medalParrot,badge=map.badges?.get(i);
+ const disc=locked?icon('lock'):start?icon('play'):medalParrot,badge=map.badges?.get(i);
  const collectible=badge?window.dmRouteBadges.mapMarkup(badge,y+5,badge===map.freshBadge):'';
  return medalDivider(divider)+collectible+'<div class="rt-medal-row'+(active?' is-current':'')+(i===map.celebrate?' is-celebrating':'')+'" style="--stop-x:'+x+'%;--stop-y:'+y+'px">'+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
@@ -195,6 +195,14 @@ function updateMedalWindow(windowEl,map,from,to){
  if(from<start)windowEl.insertAdjacentHTML('afterbegin',medalRows(map,from,start));
  if(end<to)windowEl.insertAdjacentHTML('beforeend',medalRows(map,end,to));
 }
+function medalSectionProgress(map){
+ const section=map.layout[map.current];
+ if(!section)return null;
+ let from=map.current,to=map.current+1;
+ while(map.layout[from-1]?.key===section.key)from--;
+ while(map.layout[to]?.key===section.key)to++;
+ return {total:to-from,done:map.steps.slice(from,to).filter(step=>step.done).length};
+}
 function medalRouteMarkup(steps,current,learn){
  const active=steps[current],title=learn?'Öğrenme Yolum':'Okul Yolum',info=schoolInfo(active);
  const subtitle=learn?[active?.cefr,active?.theme].filter(Boolean).join(' · '):active?info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':info.unit):'';
@@ -211,10 +219,13 @@ function medalRouteMarkup(steps,current,learn){
  }
  map.height=(map.layout.at(-1)?.y??map.top)+map.row+55;
  routeMap=map;
+ const progress=medalSectionProgress(map);
+ const progressLabel=progress?progress.done+' / '+progress.total+' durak':'';
+ const progressMarkup=progress?'<span class="rt-route-progress" aria-hidden="true"><progress max="'+progress.total+'" value="'+progress.done+'"></progress><span>'+progressLabel+'</span></span>':'';
  // [24 Kas 2026] Parkurdaki Sürpriz Yumurta (her 3 durakta çatlayan) tamamen kaldırıldı; sunucuya istek atılmaz.
 
  return '<section class="bi-scene rt-medal-route'+(learn?'':' rt-medal-school')+'" data-route-map="'+map.key+'" aria-label="'+title+'">'+
-  '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc(title+' · '+subtitle+' · Tüm durakları göster')+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span></span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button><button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button></div>'+
+  '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc([title,subtitle,progress?progressLabel+' tamamlandı':'','Tüm durakları göster'].filter(Boolean).join(' · '))+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span>'+progressMarkup+'</span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button><button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button></div>'+
   '<details class="rt-agenda"><summary>'+icon('calendar')+'Ajandam</summary>'+
    '<div class="rt-medal-tools rt-agenda-actions">'+
    '<button type="button" data-rt="plan" aria-label="Planım">'+icon('calendar')+'<span>Plan</span></button>'+
