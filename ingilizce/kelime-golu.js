@@ -249,6 +249,7 @@ function finish(reason,first){const s=session;if(!s||s.phase!=='play')return;s.p
   const winner=reason==='goals'?s.players[first].name+' kazandı!':aValue===bValue?'Berabere!':(aValue>bValue?a.name:b.name)+' kazandı!';
   const summary=s.classroom?(reason==='goals'?'12 gole ulaşıldı!':reason==='time'?'100 saniye doldu. Sonucu gol sayıları belirledi.':'Soru havuzu kullanılamadı. Sonucu gol sayıları belirledi.'):' ';
   root.querySelector('.kg-main').innerHTML=`<div class="kg-results">${!s.classroom&&window.DMPapi?window.DMPapi.tag('alkis','kg-trophy'):'<div class="kg-trophy">🏆</div>'}<h3>${esc(winner)}</h3>${s.classroom?`<p>${esc(summary)}</p>`:''}<div class="kg-result-grid">${s.players.map(p=>`<article><h4>${esc(p.name)}</h4><strong>${p.score} puan</strong><p>${p.correct} gol · ${p.wrong} yanlış</p></article>`).join('')}</div><p>Enerji ve joker harcanmadı. Hesaplara XP veya altın yazılmaz.</p><button type="button" class="kg-primary" data-again>Rövanş ⚽</button><button type="button" data-done>Oyunlara dön</button></div>`;
+  if(s.classroom) window.dmGuardClassroomResult?.(root);
   root.querySelector('[data-again]').onclick=()=>open('duo');root.querySelector('[data-done]').onclick=close;
  }
 }
