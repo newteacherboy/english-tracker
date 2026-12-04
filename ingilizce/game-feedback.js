@@ -155,6 +155,46 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
    }
   }catch{}
  }
+ // Keep the dialogue alive until every sentence has finished on the device.
+ function speakDialogue(u,ticket){
+  const lines=u.text.trim().split(/(?<=[.!?])\s+/);
+  let index=0,retried=false,announced=false;
+  function next(){
+   if(ticket!==voiceGeneration)return;
+   const part=new window.SpeechSynthesisUtterance(lines[index]);
+   for(const key of ['lang','rate','pitch','volume'])part[key]=u[key];
+   if(u.voice)part.voice=u.voice;
+   let active=true;
+   const current=()=>active&&ticket===voiceGeneration;
+   function fail(event){
+    if(!current())return;
+    active=false;
+    clearTimeout(pendingSpeakTimer);
+    if(retried){cancelNativeIfBusy();u.onerror?.(event);return;}
+    retried=true;
+    cancelNativeIfBusy();
+    pendingSpeakTimer=setTimeout(next,120);
+   }
+   part.onstart=()=>{
+    if(!current())return;
+    clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer=setTimeout(()=>fail({error:'synthesis-failed'}),Math.max(6000,part.text.length*180));
+    if(!announced){announced=true;u.onstart?.();}
+   };
+   part.onerror=fail;
+   part.onend=()=>{
+    if(!current())return;
+    active=false;
+    clearTimeout(pendingSpeakTimer);
+    retried=false;
+    if(++index===lines.length){u.onend?.();return;}
+    pendingSpeakTimer=setTimeout(next,0);
+   };
+   pendingSpeakTimer=setTimeout(()=>fail({error:'synthesis-unavailable'}),3500);
+   try{nativeSpeak(part);}catch{fail({error:'synthesis-failed'});}
+  }
+  next();
+ }
  function startNativeSpeak(u,ticket){
   const run=()=>{
    if(ticket!==voiceGeneration)return;
@@ -162,7 +202,8 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
    try{
     if(synth.paused)synth.resume();
     if(u.voice&&u.voice.localService===false&&Number(u.pitch)>1.05)u.pitch=1;
-    nativeSpeak(u);
+    if(u.dmPapiDialogue===true)speakDialogue(u,ticket);
+    else nativeSpeak(u);
    }catch{u.onerror?.({error:'synthesis-failed'});}
   };
   if(synth.speaking||synth.pending||synth.paused)cancelNativeIfBusy();
