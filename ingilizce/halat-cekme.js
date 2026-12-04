@@ -982,6 +982,7 @@
       </div>
     `;
 
+    window.dmGuardClassroomResult?.(root);
     modal.querySelector('[data-hc-again]').onclick = () => startMatch();
     modal.querySelector('[data-hc-setup]').onclick = () => renderSetup();
   }

@@ -947,6 +947,7 @@ function finishMatch(winnerSide, reason = 'time') {
 
   setTimeout(() => {
     $('end-overlay').hidden = false;
+    window.dmGuardClassroomResult?.($('end-overlay'));
   }, 650);
 }
 
