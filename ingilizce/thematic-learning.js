@@ -954,12 +954,13 @@ function renderSpeakingPractice(tasks){
  area.innerHTML='<section class="ml-stop-speaking"><header><h2>İngilizcesini söyle</h2><p data-speaking-count></p><div class="ml-speaking-track" aria-hidden="true">'+cards.map(()=>'<i></i>').join('')+'</div></header>'+
   '<div class="ml-speaking-card"><div data-speaking-picture aria-hidden="true"></div><h3 lang="tr"></h3></div>'+
   '<div class="ml-speaking-status" role="status" aria-live="polite"><strong></strong><span></span></div>'+
-  '<div class="ml-speaking-controls"><div><button type="button" data-speaking-mic aria-pressed="false" aria-label="Konuş"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-4 0h8"/></svg><span class="ml-speaking-stop" aria-hidden="true"></span></button><span data-speaking-mic-label></span></div><button type="button" data-speaking-hint hidden>💡 İpucu</button></div>'+
+  '<div class="ml-speaking-controls"><div><button type="button" data-speaking-mic aria-pressed="false" aria-label="Konuş"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-4 0h8"/></svg><span class="ml-speaking-stop" aria-hidden="true"></span></button><span data-speaking-mic-label></span></div><button type="button" data-speaking-hint hidden>💡 İpucu</button><button type="button" data-speaking-write>Yazarak cevapla</button></div>'+
   '<form class="ml-speaking-form" hidden><label>İngilizcesini yaz <input lang="en" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button type="submit">Kontrol et</button></form></section>';
  const panel=area.firstElementChild;
  const mic=panel.querySelector('[data-speaking-mic]'),micLabel=panel.querySelector('[data-speaking-mic-label]');
  const hint=panel.querySelector('[data-speaking-hint]'),status=panel.querySelector('.ml-speaking-status');
  const form=panel.querySelector('form'),input=form.querySelector('input');
+ const write=panel.querySelector('[data-speaking-write]');
  const Recognition=window.dmPapiSpeechRecognition||window.SpeechRecognition||window.webkitSpeechRecognition;
  const normalize=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  let cardIndex=0,misses=0,listening=false,correcting=false,recognition=null,restart=0,listenGeneration=0;
@@ -977,8 +978,16 @@ function renderSpeakingPractice(tasks){
   paintMic();
  }
  stopSpeakingPractice=stopListening;
+ function setWriting(open){
+  form.hidden=!open;write.hidden=open;scheduleLessonFit();
+ }
+ write.onclick=()=>{
+  if(correcting)return;
+  stopListening();setWriting(true);
+  message('İngilizcesini yaz ve kontrol et.');input.focus();
+ };
  function fallback(reason){
-  stopListening();form.hidden=false;
+  stopListening();setWriting(true);
   message(reason,'Cevabını yazarak devam edebilirsin.','retry');
  }
  function showCard(){
@@ -1012,12 +1021,12 @@ function renderSpeakingPractice(tasks){
   misses++;
   if(misses===1){hint.hidden=false;message('Tekrar dene','Bir hakkın daha var.','retry');paintMic();return;}
   const resume=listening;
-  stopListening();hint.hidden=true;correcting=true;mic.disabled=true;form.querySelector('button').disabled=true;
+  stopListening();hint.hidden=true;correcting=true;mic.disabled=true;write.disabled=true;form.querySelector('button').disabled=true;
   message('Doğrusu',answer,'answer');status.lastElementChild.lang='en';
   const readyAt=Date.now()+1250,resumeGeneration=listenGeneration;
   speech(answer,'en-US',()=>setTimeout(()=>{
    if(!panel.isConnected)return;
-   correcting=false;mic.disabled=false;form.querySelector('button').disabled=false;status.lastElementChild.removeAttribute('lang');
+   correcting=false;mic.disabled=false;write.disabled=false;form.querySelector('button').disabled=false;status.lastElementChild.removeAttribute('lang');
    advance();
    if(resume&&resumeGeneration===listenGeneration&&panel.isConnected&&!document.hidden)startListening();
   },Math.max(0,readyAt-Date.now())));
@@ -1047,7 +1056,7 @@ function renderSpeakingPractice(tasks){
  function startListening(){
   if(!Recognition){fallback('Bu cihazda konuşma tanıma kullanılamıyor.');return;}
   if(correcting)return;
-  stopLessonSpeech();form.hidden=true;listening=true;paintMic();beginRecognition();
+  stopLessonSpeech();setWriting(false);message('Sıra sende');listening=true;paintMic();beginRecognition();
  }
  mic.onclick=()=>{if(listening){stopListening();return;}startListening();};
  hint.onclick=()=>{
