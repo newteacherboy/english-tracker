@@ -43,13 +43,32 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
  }
  const page=await browser.newPage({viewport:{width:320,height:820}});
  await page.emulateMedia({reducedMotion:'no-preference'});
- await page.setContent('<html data-dm-theme="day"><body><section id="tab-dunya" class="dc-fullscreen-overlay active"><header class="rt-medal-header"><h1>Parkur</h1></header></section><nav id="bottomNavMobile"><button class="bn-item" data-ekran="tab-dunya" aria-label="Parkur"><span class="bn-icon"></span><span class="bn-label">Parkur</span></button></nav></body></html>');
- await page.addStyleTag({content:'.bn-item,.bn-icon{position:relative;display:block;width:48px;height:48px}'+['bottom-nav-v2.css','papi-wallet.css'].map(file=>fs.readFileSync(path.join(dir,file),'utf8')).join('\n')});
- await page.addScriptTag({content:"window.aktifOgrenciAdi='student';window.genelEnerjiKalan=10;window.genelEnerjiMax=40;window.yo={altin:345};"});
+ await page.setContent('<html data-dm-theme="day"><body><section id="tab-dunya" class="dc-fullscreen-overlay active"><header class="rt-medal-header"><h1>Parkur</h1></header></section><nav id="bottomNavMobile" class="bottom-nav-mobile"><button class="bn-item active" data-ekran="tab-dunya" aria-label="Parkur"><span class="bn-icon"></span><span class="bn-label">Parkur</span></button></nav></body></html>');
+ await page.addStyleTag({content:'@layer glArcade,dmNoticeSurface,bilgiIslands;body{--bi-safe-bottom:34px}.bn-item,.bn-icon{position:relative;display:block;width:48px;height:48px}'+['bilgi-islands.css','bottom-nav.css','day-night-theme.css','daily-gift.css','notification-center.css','papi-wallet.css','bottom-nav-v2.css'].map(file=>fs.readFileSync(path.join(dir,file),'utf8')).join('\n')});
+ await page.addScriptTag({content:"window.aktifOgrenciAdi='student';window.genelEnerjiKalan=10;window.genelEnerjiMax=40;window.yo={altin:345};window.DijiDailyGift={open(){},onParkurVisible(){},decorateButton(b){if(!b.children.length)b.innerHTML='<span class=dm-dg-box><svg></svg></span><b data-daily-count>✓</b>';}};window.dmNotificationCenter={detach(){},mount(h){if(!h.querySelector('.dm-center-bell'))h.insertAdjacentHTML('beforeend','<button class=dm-center-bell aria-label=Bildirimler><svg></svg><span class=dm-center-count>9</span></button>');}};"});
  for(const file of ['papi-wallet.js','bottom-nav-v2.js'])await page.addScriptTag({content:fs.readFileSync(path.join(dir,file),'utf8')});
  const battery=page.locator('.dm-parkur-wallet .dm-pw-battery-fill');
  assert.equal(await battery.evaluate(el=>el.closest('.dm-parkur-wallet').style.getPropertyValue('--dm-battery-charge')),'25%');
  assert(await page.locator('.dm-parkur-wallet [data-pw="xp"]').isHidden());
+ for(const width of [320,375,430]){
+  await page.setViewportSize({width,height:820});
+  const sizes=await page.locator('.dm-parkur-wallet').evaluate(h=>{
+   const bounds=e=>e.getBoundingClientRect();
+   const keys=['.dm-pw-energy','.dm-pw-gold','.dm-dg-box','.dm-center-bell svg'];
+   const [battery,gold,gift,bell]=keys.map(key=>bounds(h.querySelector(key)).width);
+   const visible=[...h.querySelectorAll('button:not([hidden])')].map(bounds);
+   return {battery,gold,gift,bell,overlap:visible.some((box,i)=>i>0&&visible[i-1].right>box.left+1)};
+  });
+  assert(sizes.battery>=45&&sizes.gold>=32&&sizes.gift>=32&&sizes.bell>=28&&!sizes.overlap,JSON.stringify({width,sizes}));
+ }
+ const dock=await page.locator('#bottomNavMobile').evaluate(el=>({
+  height:el.getBoundingClientRect().height,padding:parseFloat(getComputedStyle(el).paddingBottom),
+  bottom:parseFloat(getComputedStyle(el).bottom)
+ }));
+ assert(dock.height<=89&&dock.padding===34&&dock.bottom===0,JSON.stringify(dock));
+ assert.equal(await page.locator('.dm-center-bell svg').evaluate(e=>getComputedStyle(e).animationName),'dm-parkur-bell-swing');
+ assert.equal(await page.locator('.dm-dg-box svg').evaluate(e=>getComputedStyle(e).animationName),'dm-parkur-gift-lift');
+
  await page.evaluate(()=>{window.genelEnerjiKalan=45;window.DijiMeduPapiWallet.refresh();});
  assert.equal(await battery.evaluate(el=>el.closest('.dm-parkur-wallet').style.getPropertyValue('--dm-battery-charge')),'100%');
  await page.evaluate(()=>{window.genelEnerjiKalan=0;window.DijiMeduPapiWallet.refresh();});

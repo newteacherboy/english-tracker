@@ -610,3 +610,23 @@ body #tab-dunya .rt-medal-route .rt-quick-actions .rt-contest-icon .rt-quick-spa
  76% {transform:scale(1.36);opacity:1}
  87% {transform:scale(.75);opacity:.25}
 }
+
+/* Keep the accents within their own surfaces so the text and stop controls stay clear. */
+body #tab-dunya .rt-medal-route .rt-medal-unit {isolation:isolate}
+body #tab-dunya .rt-medal-route .rt-medal-unit>button {position:relative;z-index:1}
+body #tab-dunya .rt-medal-route .rt-medal-unit::after,
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc::before {
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ opacity:0;background:linear-gradient(116deg,transparent 38%,#f5e0ff9c 47%,#fff9 50%,transparent 61%) no-repeat;
+ background-size:250% 100%;background-position:100% 50%;
+}
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc>svg {position:relative;z-index:1}
+@media(prefers-reduced-motion:no-preference) {
+ #tab-dunya.active .rt-medal-unit::after {animation:dm-parkur-surface-shine 7.8s 1.5s ease-in-out infinite}
+ #tab-dunya.active .rt-medal-start .rt-medal-disc::before {animation:dm-parkur-surface-shine 5s .4s ease-in-out infinite}
+}
+@keyframes dm-parkur-surface-shine {
+ 0%,65% {opacity:0;background-position:100% 50%}
+ 73% {opacity:.36}
+ 88%,100% {opacity:0;background-position:0 50%}
+}
