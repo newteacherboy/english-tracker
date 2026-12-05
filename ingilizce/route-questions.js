@@ -60,6 +60,17 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["boat ride","tekne gezisi","assets/word-images/dec2026-p03/512/kelime-1.webp"],
+ ["fjords","fiyortlar","assets/word-images/dec2026-p03/512/kelime-2.webp"],
+ ["local market","yerel pazar","assets/word-images/dec2026-p03/512/kelime-3.webp"],
+ ["cybersecurity","siber güvenlik","assets/word-images/dec2026-p03/512/kelime-4.webp"],
+ ["go sightseeing","turistik gezi yapmak","assets/word-images/dec2026-p03/512/kelime-5.webp"],
+ ["historical site","tarihî alan","assets/word-images/dec2026-p03/512/kelime-6.webp"],
+ ["pack","çantayı hazırlamak","assets/word-images/dec2026-p03/512/kelime-7.webp"],
+ ["book","rezervasyon yapmak","assets/word-images/dec2026-p03/512/kelime-8.webp"],
+ ["rest","geri kalan","assets/word-images/dec2026-p03/512/kelime-9.webp"],
+ ["historical ruin","tarihî kalıntı","assets/word-images/dec2026-p02/512/kelime-7.webp"],
+ ["destination","varış noktası","0965"],
  ["cook","aşçı","assets/word-images/dec2026-p02/512/kelime-1.webp"],
  ["farm","çiftçilik yapmak","assets/word-images/dec2026-p02/512/kelime-2.webp"],
  ["heat","ısı","assets/word-images/dec2026-p02/512/kelime-3.webp"],
