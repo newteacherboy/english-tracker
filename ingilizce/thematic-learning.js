@@ -142,7 +142,7 @@ async function openAll(){
  }
  paint();
 }
-function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;stopSpeakingPractice?.();stopSpeakingPractice=null;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.();origin=null;}
+function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;window.dmDurakBaslat?.stopAudio(modal);stopSpeakingPractice?.();stopSpeakingPractice=null;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.();origin=null;}
 // School Route supplies its bank-backed tasks and verified session; the view is shared.
 async function openSchool(bridge,prepare){
  return showEntry(bridge.chapter,{bridge,prepare,force:true,parent:window.dmViewHistory?.capture()});
@@ -176,6 +176,7 @@ function showEntry(C,{bridge=null,prepare,force,parent}){
  watchLessonLayout();document.body.classList.add('dm-story-open');
  if(session)wallet(session);
  entry();
+ if(modal.classList.contains('ml-pop'))window.dmDurakBaslat?.startAudio(modal);
  if(!prepare)return true;
  const current=()=>ticket===epoch&&identity()===at&&!!modal;
  const load=async()=>{
@@ -251,6 +252,7 @@ function syncEntry(){
 function startEntry(){
  if(!session||identity()!==lessonOwner||!modal?.classList.contains('ml-entry'))return;
  if(typeof window.genelEnerjiKalan==='number'&&window.genelEnerjiKalan<=0&&!window.dmTeacherPortalMode&&who().toLowerCase()!=='teacher'&&!(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)&&!window.dmOdevEnerjiMuaf?.()){window.DijiMeduPapiFeedback?.energy();return;}
+ window.dmDurakBaslat?.stopAudio(modal);
  modal.classList.remove('ml-entry');render();modal.querySelector('[data-back]')?.focus({preventScroll:true});
 }
 // Approved DijiMedu discovery crew: one character per question, stable for retries.

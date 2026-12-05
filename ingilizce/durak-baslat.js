@@ -4,6 +4,42 @@
    Başlatma işlemi hangi duraktan geldiyse o durağın kimliği haritada yeniden bulunur. */
 (()=>{
  'use strict';
+ const musicStart = 0.38;
+ let audio, audioPanel;
+ const audioEnabled = () => {
+  if(document.hidden || window.dmAnswerAudio?.enabled?.() === false ||
+   window.dmSoundEnabled === false || window.dmSesAcik === false || window.dmSound?.enabled === false) return false;
+  try{return localStorage.getItem('dm_sound_muted') !== '1';}catch{return true;}
+ };
+ function playAudio(){
+  if(!audioPanel?.isConnected || !audioPanel.classList.contains('ml-entry') || !audioEnabled()) return;
+  void audio.play().catch(()=>{});
+ }
+ function startAudio(modal){
+  if(!audioEnabled()) return;
+  if(!audio){
+   audio = new Audio('study-assets/durak-mor-bulutlar-v1.mp3');
+   audio.addEventListener('ended',()=>{
+    // Repeat the music after the one-shot opening chime.
+    audio.currentTime = musicStart;
+    playAudio();
+   });
+  }
+  audioPanel = modal;
+  audio.currentTime = 0;
+  playAudio();
+ }
+ function stopAudio(modal){
+  if(!audioPanel || (modal && modal !== audioPanel)) return;
+  audioPanel = null;
+  audio.pause();
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(!audioPanel) return;
+  if(document.hidden) audio.pause();
+  else playAudio();
+ });
+ window.addEventListener('pagehide',()=>stopAudio());
  function stopFor({b,d,chapter}={}){
   const stops=document.querySelectorAll('#tab-dunya .rt-medal-stop,#tab-dunya .dm-adventure-node');
   return [...stops].find(s=>s.getClientRects().length&&(
@@ -83,5 +119,5 @@
   const m=document.querySelector('#dmStoryLesson.ml-entry.ml-pop');if(m)position(m);
  },120);});
 
- window.dmDurakBaslat={place};
+ window.dmDurakBaslat={place,startAudio,stopAudio};
 })();
