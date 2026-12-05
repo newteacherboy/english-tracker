@@ -363,6 +363,69 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(!hazineLaunchTimer)hazineLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-hazine-launch]')){clearInterval(hazineLaunchTimer);hazineLaunchTimer=null;return}updateHazineLaunch()},1000);
   return card;
  }
+ const kafaLaunchAt=Date.parse('2026-12-08T15:30:00+03:00');
+ let kafaLaunchTimer=null,kafaEntryBusy=false,kafaOverlay=null;
+ async function openKafaKupasi(){
+  if(kafaOverlay||kafaEntryBusy)return;
+  if(Date.now()<kafaLaunchAt){
+   window.yoToast?.('Papi Kafa Kupası 8 Aralık saat 15.30’da açılıyor.');
+   return;
+  }
+  const token=localStorage.getItem('ing_token')||'';
+  if(!token){window.yoToast?.('Oynamak için hesabına giriş yap.');return;}
+  kafaEntryBusy=true;
+  try{
+   const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing',{
+    method:'POST',headers:{'Content-Type':'application/json','x-diji-token':token},
+    body:JSON.stringify({action:'status'})
+   });
+   if(!response.ok)throw new Error('Membership status unavailable');
+   const status=await response.json();
+   if(token!==localStorage.getItem('ing_token')||window.dmTeacherPortalMode)return;
+   if(status.role!=='student'||status.plan!=='premium_pro'){premiumPlans('papi-kafa-kupasi');return;}
+   const opener=document.activeElement;
+   const overlay=document.createElement('dialog');
+   overlay.setAttribute('aria-label','Papi Kafa Kupası');
+   overlay.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#080d19;';
+   const frame=document.createElement('iframe');
+   frame.title='Papi Kafa Kupası';
+   frame.dataset.profile=account();
+   frame.style.cssText='display:block;width:100%;height:100%;border:0';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261208';
+   const closeMessage=event=>{
+    if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
+   };
+   overlay.addEventListener('close',()=>{
+    window.removeEventListener('message',closeMessage);overlay.remove();kafaOverlay=null;opener?.focus();
+   },{once:true});
+   overlay.append(frame);document.body.append(overlay);overlay.showModal();kafaOverlay=overlay;
+   window.addEventListener('message',closeMessage);
+  }catch{window.yoToast?.('Oyun açılamadı. Tekrar dene.');}
+  finally{kafaEntryBusy=false;}
+ }
+ function kafaLaunchCard(){
+  const card=document.createElement('div');
+  card.className='papi-farm-launch launch-exclusive';
+  card.dataset.ggSource='papi-kafa-kupasi';
+  card.setAttribute('role','group');card.setAttribute('aria-label','Papi Kafa Kupası');
+  card.innerHTML='<img alt="" src="papi-kafa-kupasi/cover.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kafa Kupası</strong><span class="farm-launch-caption">Bilgisayara karşı · 5 seviye</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
+  card.querySelector('.farm-launch-play').onclick=openKafaKupasi;
+  card.querySelector('.launch-premium-pro').onclick=openKafaKupasi;
+  const paint=item=>{
+   const remaining=Math.max(0,Math.ceil((kafaLaunchAt-Date.now())/1000));
+   paintLaunchCountdown(item,remaining);
+   item.dataset.playable=String(!remaining);
+   item.querySelector('.farm-launch-tag').textContent=remaining?'8 ARALIK · 15.30':'YENİ OYUN';
+   item.querySelector('.farm-launch-play').textContent=remaining?'Açılış 15.30':'Oyna';
+  };
+  paint(card);
+  if(!kafaLaunchTimer)kafaLaunchTimer=setInterval(()=>{
+   const current=document.querySelector('[data-gg-source="papi-kafa-kupasi"]');
+   if(!current){clearInterval(kafaLaunchTimer);kafaLaunchTimer=null;return;}
+   paint(current);
+  },1000);
+  return card;
+ }
  function featuredGame(card){
   const {ggId:id,ggTitle:title,ggGate:gate}=card.dataset;
   const surf=card.id.startsWith('papiDalgaSorfu');
@@ -417,7 +480,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const launches=[
    showFarm&&farmLaunchCard(),
    showHazineBanner&&hazineLaunchCard(),
-   showDortnalaBanner&&dortnalaLaunchCard()
+   showDortnalaBanner&&dortnalaLaunchCard(),
+   !window.dmTeacherPortalMode&&(unified||party==='premium')&&kafaLaunchCard()
   ].filter(Boolean);
   list.replaceChildren(...(showSapanBanner?[sapanLaunchCard()]:[]),...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
