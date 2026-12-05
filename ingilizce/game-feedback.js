@@ -200,6 +200,11 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
    if(ticket!==voiceGeneration)return;
    pendingSpeakTimer=0;
    try{
+    if(!/^tr/i.test(u.lang||'')){
+     const voice=englishVoice();
+     u.lang=voice?.lang||u.lang||'en-US';
+     u.voice=voice||u.voice||null;
+    }
     if(synth.paused)synth.resume();
     if(u.voice&&u.voice.localService===false&&Number(u.pitch)>1.05)u.pitch=1;
     if(u.dmPapiDialogue===true)speakDialogue(u,ticket);
@@ -229,11 +234,7 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
   voiceGeneration++;clearTimeout(speechTimer);clearTimeout(pendingSpeakTimer);pendingSpeakTimer=0;
   const ticket=voiceGeneration;
   try{
-   if(!/^tr/i.test(u.lang||'')){
-    const voice=englishVoice();
-    u.lang=voice?.lang||u.lang||'en-US';
-    if(voice)u.voice=voice;
-   }
+
    u.volume=Number.isFinite(u.volume)?Math.min(1,Math.max(0,u.volume)):1;
    const onstart=u.onstart,onend=u.onend,onerror=u.onerror;let started=false,fellBackToNative=false;
    const shared=window.dmSharedVoice,turkish=/^tr(?:[-_]|$)/i.test(u.lang||'');
