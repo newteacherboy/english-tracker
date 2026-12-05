@@ -60,6 +60,15 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["take photos","fotoğraf çekmek","assets/word-images/dec2026-p04/512/kelime-1.webp"],
+ ["tourist spots","turistik noktalar","assets/word-images/dec2026-p04/512/kelime-2.webp"],
+ ["traditional clothes","geleneksel kıyafetler","assets/word-images/dec2026-p04/512/kelime-3.webp"],
+ ["travel around the world","dünyayı dolaşmak","assets/word-images/dec2026-p04/512/kelime-4.webp"],
+ ["vlogger","video blog yazarı","assets/word-images/dec2026-p04/512/kelime-5.webp"],
+ ["arrive home","eve varmak","assets/word-images/dec2026-p04/512/kelime-6.webp"],
+ ["day trip","günübirlik gezi","assets/word-images/dec2026-p04/512/kelime-7.webp"],
+ ["attend classes","derslere katılmak","assets/word-images/dec2026-p04/512/kelime-8.webp"],
+ ["head to","bir yere doğru gitmek","assets/word-images/dec2026-p04/512/kelime-9.webp"],
  ["boat ride","tekne gezisi","assets/word-images/dec2026-p03/512/kelime-1.webp"],
  ["fjords","fiyortlar","assets/word-images/dec2026-p03/512/kelime-2.webp"],
  ["local market","yerel pazar","assets/word-images/dec2026-p03/512/kelime-3.webp"],
