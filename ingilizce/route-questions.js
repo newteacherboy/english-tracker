@@ -16,7 +16,8 @@ const norm=x=>String(x??'').normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N
 
 /* Shared, on-demand teaching image pool. Never guess from English alone or stop order. */
 const dmWordImageBase='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/word-images/';
-const dmStylizedWordImageBase='assets/word-images/stylized-v1/';
+const appAsset=path=>wordArtScript?.src?new URL(path,wordArtScript.src).href:path;
+const dmStylizedWordImageBase=appAsset('assets/word-images/stylized-v1/');
 const dmStylizedWordImageIds=new Set([
  '0018','0045','0056','0084','0086','0095','0096','0097',
  '0100','0101','0107','0112','0114','0116','0117','0118',
@@ -729,7 +730,7 @@ let dmWordImageRequest;
 function dmWordImageLoad(){
  if(!dmWordImageRequest){
   const manifest='parkur-word-pool-v1.json?v=20261125-2997';
-  const url=wordArtOnly?new URL(manifest,wordArtScript.src).href:manifest;
+  const url=appAsset(manifest);
   dmWordImageRequest=Promise.resolve().then(()=>root.fetch(url,{cache:'no-cache',credentials:'same-origin'})).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(dmWordImageIndex).catch(()=>{dmWordImageRequest=null;return new Map()});
  }
  return dmWordImageRequest;
@@ -740,7 +741,7 @@ async function dmWordImageResolve(en,tr,size=512){
  const code=index.exactCase?.get(dmWordImageCaseKey(en,tr))||index.get(key)||index.relaxed?.get(dmWordImageRelaxedKey(en,tr))||index.aliases?.get(dmWordImageRelaxedKey(en,tr));
  const asset=dmLearningCardArt.get(key);
  if(!code&&asset){
-  if(!/^\d{4}$/.test(asset))return asset;
+  if(!/^\d{4}$/.test(asset))return appAsset(asset);
   return dmWordImageBase+(size===256?'256':'512')+'/'+asset+'.webp';
  }
  return code?dmWordImagePath(code,size):null;
@@ -764,7 +765,8 @@ async function dmWordImageDecorate(button,en,tr,mode){
  if(button.dataset.dmPoolPending===marker||button.dataset.dmPoolDone===marker)return;
  button.dataset.dmPoolPending=marker;
  const url=await dmWordImageResolve(en,tr);
- if(!url||!button.isConnected||button.dataset.dmPoolPending!==marker){delete button.dataset.dmPoolPending;return;}
+ if(button.dataset.dmPoolPending!==marker)return;
+ if(!url||!button.isConnected){delete button.dataset.dmPoolPending;return;}
  if(button.querySelector('.dm-pool-teach-image')){delete button.dataset.dmPoolPending;return;}
  const img=document.createElement('img');img.alt='';img.decoding='async';img.loading='eager';
  img.className='dm-pool-teach-image';
@@ -800,7 +802,8 @@ function dmWordImageInto(slot,en,tr,kind='question'){
  if(!marker||(slot.dataset.dmWordPicture===marker&&hasImage)||slot.dataset.dmWordPending===marker||slot.dataset.dmWordFailed===marker)return;
  slot.dataset.dmWordPending=marker;
  void dmWordImageResolve(en,tr,256).then(url=>{
-  if(!url||!slot.isConnected||slot.dataset.dmWordPending!==marker){delete slot.dataset.dmWordPending;return;}
+  if(slot.dataset.dmWordPending!==marker)return;
+  if(!url||!slot.isConnected){delete slot.dataset.dmWordPending;return;}
   const img=document.createElement('img');img.alt='';img.decoding='async';img.loading='eager';
   img.width=kind==='question'?76:42;img.height=kind==='question'?76:42;
   img.className=kind==='question'?'dm-route-question-img':'dm-route-option-img';
@@ -864,7 +867,7 @@ function dmWordImagePanel(area,task,read){
 }
 function dmWordLocalArtwork(en,tr){
  const asset=dmLearningCardArt.get(dmWordImageKey(en,tr));
- return asset?.startsWith('assets/')?asset:null;
+ return asset?.startsWith('assets/')?appAsset(asset):null;
 }
 // Game artwork is decorative. Keep the playable question or answer visible
 // while loading, and drop late images when the round has already moved on.
