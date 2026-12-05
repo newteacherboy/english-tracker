@@ -60,6 +60,20 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["orange","turuncu","assets/word-images/dec2026-p01/512/kelime-0001.webp"],
+ ["garden","bahçeyle uğraşmak","assets/word-images/dec2026-p01/512/kelime-0002.webp"],
+ ["plant","bitki","assets/word-images/dec2026-p01/512/kelime-0003.webp"],
+ ["cake","kek, pasta","assets/word-images/dec2026-p01/512/kelime-0004.webp"],
+ ["toast","tost","assets/word-images/dec2026-p01/512/kelime-0005.webp"],
+ ["Turkish","Türk","assets/word-images/dec2026-p01/512/kelime-0006.webp"],
+ ["cool","serin","assets/word-images/dec2026-p01/512/kelime-0007.webp"],
+ ["Want ...?","... ister misin?","assets/word-images/dec2026-p01/512/kelime-0008.webp"],
+ ["thin","ince","assets/word-images/dec2026-p01/512/kelime-0009.webp"],
+ ["close","yakın","assets/word-images/dec2026-p01/512/kelime-0010.webp"],
+ ["fish","balık tutmak","assets/word-images/dec2026-p01/512/kelime-0012.webp"],
+ ["guide","rehberlik etmek","assets/word-images/dec2026-p01/512/kelime-0013.webp"],
+ ["boil","kaynatmak","assets/word-images/dec2026-p01/512/kelime-0014.webp"],
+ ["drink","içecek","assets/word-images/dec2026-p01/512/kelime-0016.webp"],
  ["What is your name?","Senin adın ne?","2916"],
  ["Nice to meet you.","Tanıştığıma memnun oldum.","2182"],
  ["Nice to meet you, Ada.","Tanıştığıma memnun oldum, Ada.","2182"],
@@ -741,7 +755,7 @@ async function dmWordImageResolve(en,tr,size=512){
  const code=index.exactCase?.get(dmWordImageCaseKey(en,tr))||index.get(key)||index.relaxed?.get(dmWordImageRelaxedKey(en,tr))||index.aliases?.get(dmWordImageRelaxedKey(en,tr));
  const asset=dmLearningCardArt.get(key);
  if(!code&&asset){
-  if(!/^\d{4}$/.test(asset))return appAsset(asset);
+  if(!/^\d{4}$/.test(asset))return appAsset(size===256&&asset.startsWith('assets/word-images/dec2026-p01/')?asset.replace('/512/','/256/'):asset);
   return dmWordImageBase+(size===256?'256':'512')+'/'+asset+'.webp';
  }
  return code?dmWordImagePath(code,size):null;
