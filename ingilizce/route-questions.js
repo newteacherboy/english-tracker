@@ -60,6 +60,15 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["keep up with","ayak uydurmak","assets/word-images/dec2026-p08/512/kelime-1.webp"],
+ ["make time for","zaman ayırmak","assets/word-images/dec2026-p08/512/kelime-2.webp"],
+ ["manage time","zamanı yönetmek","assets/word-images/dec2026-p08/512/kelime-3.webp"],
+ ["physical exercise","fiziksel egzersiz","assets/word-images/dec2026-p08/512/kelime-4.webp"],
+ ["run errands","günlük işleri halletmek","assets/word-images/dec2026-p08/512/kelime-5.webp"],
+ ["set goals","hedef belirlemek","assets/word-images/dec2026-p08/512/kelime-6.webp"],
+ ["She reads carefully.","O dikkatlice okur.","assets/word-images/dec2026-p08/512/kelime-7.webp"],
+ ["respond to","yanıt vermek","assets/word-images/dec2026-p08/512/kelime-8.webp"],
+ ["plan","planlamak","1176"],
  ["leave home","evden çıkmak","assets/word-images/dec2026-p07/512/kelime-1.webp"],
  ["leave school","okuldan ayrılmak","assets/word-images/dec2026-p07/512/kelime-2.webp"],
  ["make a mistake","hata yapmak","assets/word-images/dec2026-p07/512/kelime-3.webp"],
