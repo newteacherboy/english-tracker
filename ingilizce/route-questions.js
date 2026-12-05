@@ -60,6 +60,16 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["casual clothes","gündelik kıyafetler","assets/word-images/dec2026-p05/512/kelime-1.webp"],
+ ["charge","şarj etmek","assets/word-images/dec2026-p05/512/kelime-2.webp"],
+ ["check messages","mesajları kontrol etmek","assets/word-images/dec2026-p05/512/kelime-3.webp"],
+ ["clean my face","yüzümü temizlemek","0212"],
+ ["comb my hair","saçımı taramak","assets/word-images/dec2026-p05/512/kelime-5.webp"],
+ ["do household chores","ev işleri yapmak","assets/word-images/dec2026-p05/512/kelime-6.webp"],
+ ["get out of bed","yataktan kalkmak","assets/word-images/dec2026-p05/512/kelime-7.webp"],
+ ["go swimming","yüzmeye gitmek","assets/word-images/dec2026-p05/512/kelime-8.webp"],
+ ["have a break","mola vermek","1139"],
+ ["attend lectures","derslere katılmak","assets/word-images/dec2026-p04/512/kelime-8.webp"],
  ["take photos","fotoğraf çekmek","assets/word-images/dec2026-p04/512/kelime-1.webp"],
  ["tourist spots","turistik noktalar","assets/word-images/dec2026-p04/512/kelime-2.webp"],
  ["traditional clothes","geleneksel kıyafetler","assets/word-images/dec2026-p04/512/kelime-3.webp"],
