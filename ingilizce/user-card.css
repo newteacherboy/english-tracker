@@ -16,8 +16,6 @@ html body #tab-meduakis .fr-tiles.fr-tiles-v2 .fr-tile-people{grid-column:1/-1}
   border-radius: 50%;
 }
 .uc-details > .dm-avatar-label { margin-bottom: 6px; }
-.uc-character[data-dm-avatar-tier] { min-height: 0; width: 100%; aspect-ratio: 1; align-self: center; overflow: hidden; }
-.uc-character[data-dm-avatar-tier] > svg { width: 100% !important; height: 100% !important; }
 
 .dm-user-card .uc-team-gift {
   grid-column: 1 / -1;

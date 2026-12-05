@@ -2,20 +2,21 @@
 :root {--student-purple:#7932e4;--student-base:#461698;--student-tint:#efe5ff;--student-ink:#172044;--student-paper:#fff;--student-line:#ded4f7}
 html[data-dm-theme="night"] {--student-tint:#3b2f57;--student-ink:#f3ecff;--student-paper:#25203b;--student-line:#584974}
 
-/* Agenda expands in its row, keeping the map and other shortcuts clear. */
+/* The agenda menu opens beside its button without resizing the shortcut row. */
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {
  grid-template-columns:repeat(2,minmax(0,1fr));
 }
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>.rt-agenda-actions {
- position:relative!important;inset:auto!important;width:min(190px,100%)!important;
- box-sizing:border-box;margin:10px auto 7px!important;padding:6px!important;gap:0!important;
+ position:absolute!important;inset:0 auto auto calc(var(--rt-tile-size,52px) + 19px)!important;
+ width:min(190px,calc(100% - 10px))!important;
+ box-sizing:border-box;margin:0!important;padding:6px!important;gap:0!important;
  border:1px solid #caaaf8!important;border-radius:14px;
  background:var(--student-paper)!important;box-shadow:0 5px var(--student-base),0 9px 12px #3520672b!important;
  pointer-events:auto;
 }
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda:not([open])>.rt-agenda-actions {display:none!important}
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions::before {
- content:"";position:absolute;top:-5px;left:calc(50% - 5px);width:9px;height:9px;transform:rotate(45deg);
+ content:"";position:absolute;top:24px;left:-5px;width:9px;height:9px;transform:rotate(-45deg);
  background:var(--student-paper);border-top:1px solid #caaaf8;border-left:1px solid #caaaf8;
 }
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions>button {
@@ -189,14 +190,12 @@ html body #tab-meduakis.fr-ranking-view .fr-podium-block::after {
  90%,100% {background-position:0 0;opacity:0}
 }
 
-/* The shortcut panel takes its own row height even when the cup is absent. */
+/* Shortcut tiles stay at the edges even when the cup is absent. */
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur,
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary {
  width:calc(var(--rt-tile-size,52px) + 10px)!important;
 }
 html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur {justify-self:end}
-html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>.rt-agenda-actions {margin-inline:0!important}
-html body #tab-dunya#tab-dunya .rt-medal-route .rt-agenda-actions::before {left:calc(var(--rt-tile-size,52px) / 2)}
 
 html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-page-inner {justify-content:space-between;box-sizing:border-box}
 html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions,

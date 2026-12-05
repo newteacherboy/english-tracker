@@ -4,7 +4,7 @@ const turn=()=>new Promise(r=>setImmediate(r));
 function fixture(handler){
  const dom=new JSDOM('<button id="origin">Oyna</button>',{url:'https://fixture.test',runScripts:'outside-only'}),w=dom.window,d=w.document,calls=[];
  w.eval("var aktifOgrenciAdi='Ada',apiURL='/diji-api';");w.localStorage.setItem('ing_token','fixture-token-long-enough');w.HTMLElement.prototype.getBoundingClientRect=function(){return {left:0,top:0,width:100,height:100}};
- w.setInterval=()=>0;w.dmKelimeGoluArt={ballMarkup:()=>'<svg/>',keeperMarkup:()=>'<svg/>'};w.fetch=async(url,options)=>{const b=JSON.parse(options.body);calls.push(b);return {ok:true,json:async()=>handler(b)}};w.eval(fs.readFileSync('ingilizce/word-goal-teams.js','utf8'));w.dmTeam={premiumTicket:async()=>null};w.eval(source);
+ w.setInterval=()=>0;w.dmKelimeGoluArt={ballMarkup:()=>'<svg/>',keeperMarkup:()=>'<svg/>'};w.fetch=async(url,options)=>{const b=JSON.parse(options.body);calls.push(b);return {ok:true,json:async()=>handler(b)}};w.eval(fs.readFileSync('ingilizce/word-goal-teams.js','utf8'));w.dmTeam={premiumTicket:async()=> 'team-ticket'};w.eval(source);
  return {w,d,calls,close:()=>{w.dmPremiumSkillGames.close();dom.window.close()}};
 }
 function connectScene(f){
@@ -24,7 +24,7 @@ const rounds=Array.from({length:4},(_,i)=>({en:'word'+i,options:['a','b','c','d'
 test('zero quota can resume a server-owned run, without grade/unit selectors',async()=>{
  const id='00000000-0000-4000-8000-000000000001';const f=fixture(b=>b.op==='status'?{ok:true,remaining:0,level:1,activeRunId:id}:{ok:true,runId:id,playedLevel:1,rounds,energy:20,energyMax:25});
  await f.w.dmPremiumSkillGames.open('word-goal',{team:true});f.d.querySelector('[data-team=besiktas]').click();assert.match(f.d.body.textContent,/Kaldığın oyuna devam et/);assert.equal(f.d.querySelectorAll('select').length,0);
- f.d.querySelector('.psg-actions button').click();await turn();assert.equal(f.calls[1].runId,id);assert.deepEqual(Array.from(connectScene(f).messages.find(d=>d.type==='question').options),rounds[0].options);f.close();
+ f.d.querySelector('.psg-actions button').click();await turn();assert.equal(f.calls[1].runId,id);assert.deepEqual(Array.from(connectScene(f).messages.find(d=>d.type==='question').options),['a','b']);f.close();
 });
 test('wrong goal shot moves keeper toward selected corner and pause blocks answers',async()=>{
  const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:1}:{ok:true,runId:b.runId,playedLevel:1,rounds,energy:20,energyMax:25});
@@ -77,26 +77,24 @@ test('saved success and failure use the common Papi result without claiming rewa
  }
 });
 
-test('3D team preference is saved on selection and supplied to a newly opened game',async()=>{
- const f=fixture(()=>({ok:true,remaining:1}));
- try{
-  await f.w.dmPremiumSkillGames.open('word-goal');
-  let frame=f.d.querySelector('#dmWordGoal3D iframe');
-  const emit=(type,teamId)=>f.w.dispatchEvent(new f.w.MessageEvent('message',{
-   origin:f.w.location.origin,source:frame.contentWindow,data:{channel:'dm-word-goal-3d',type,teamId}
-  }));
-  emit('team-selected','fenerbahce');
-  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'fenerbahce');
-  f.w.dmPremiumSkillGames.close();
-  await f.w.dmPremiumSkillGames.open('word-goal');
-  frame=f.d.querySelector('#dmWordGoal3D iframe');
-  const messages=[];
-  frame.contentWindow.postMessage=data=>messages.push(data);
-  emit('ready');
-  assert.equal(messages.find(data=>data.type==='team-preference').teamId,'fenerbahce');
-  emit('team-restored','besiktas');
-  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'fenerbahce');
-  emit('team-selected','besiktas');
-  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'besiktas');
- }finally{f.close();}
+test('both entries use the same intro and two targets while only the team entry requests a ticket',async()=>{
+ for(const team of [false,true]){
+  const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:5}:{ok:true,runId:b.runId,playedLevel:5,rounds:[rounds[3],...rounds]});
+  try{
+   await f.w.dmPremiumSkillGames.open('word-goal',team?{team:true}:undefined);
+   assert.match(f.d.querySelector('.psg-course').textContent,/Seviye 5/);
+   f.d.querySelector('[data-team="fenerbahce"]').click();
+   f.d.querySelector('.psg-actions button').click();await turn();
+   const scene=connectScene(f);
+   assert.deepEqual(Array.from(scene.messages.find(d=>d.type==='question').options),['a','d']);
+   scene.emit('pick',{pick:3});
+   assert(!scene.messages.some(d=>d.type==='shot'));
+   scene.emit('pick',{pick:1});
+   const shot=scene.messages.find(d=>d.type==='shot');
+   assert.equal(shot.pick,1);
+   assert.equal(shot.correct,true);
+   assert.deepEqual(JSON.parse(f.w.localStorage.getItem('dm-premium-skill:word-goal:Ada')).picks,[3]);
+   assert.equal(f.calls[1].teamTicket,team?'team-ticket':undefined);
+  }finally{f.close();}
+ }
 });
