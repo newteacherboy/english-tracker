@@ -60,6 +60,15 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["cook","aşçı","assets/word-images/dec2026-p02/512/kelime-1.webp"],
+ ["farm","çiftçilik yapmak","assets/word-images/dec2026-p02/512/kelime-2.webp"],
+ ["heat","ısı","assets/word-images/dec2026-p02/512/kelime-3.webp"],
+ ["plant","dikmek","assets/word-images/dec2026-p02/512/kelime-4.webp"],
+ ["connect","bağlamak","assets/word-images/dec2026-p02/512/kelime-5.webp"],
+ ["medicine","tıp","assets/word-images/dec2026-p02/512/kelime-6.webp"],
+ ["ancient ruin","antik kalıntı","assets/word-images/dec2026-p02/512/kelime-7.webp"],
+ ["baths","hamamlar","assets/word-images/dec2026-p02/512/kelime-8.webp"],
+ ["art museum","sanat müzesi","assets/word-images/dec2026-p02/512/kelime-9.webp"],
  ["orange","turuncu","assets/word-images/dec2026-p01/512/kelime-0001.webp"],
  ["garden","bahçeyle uğraşmak","assets/word-images/dec2026-p01/512/kelime-0002.webp"],
  ["plant","bitki","assets/word-images/dec2026-p01/512/kelime-0003.webp"],
@@ -755,7 +764,7 @@ async function dmWordImageResolve(en,tr,size=512){
  const code=index.exactCase?.get(dmWordImageCaseKey(en,tr))||index.get(key)||index.relaxed?.get(dmWordImageRelaxedKey(en,tr))||index.aliases?.get(dmWordImageRelaxedKey(en,tr));
  const asset=dmLearningCardArt.get(key);
  if(!code&&asset){
-  if(!/^\d{4}$/.test(asset))return appAsset(size===256&&asset.startsWith('assets/word-images/dec2026-p01/')?asset.replace('/512/','/256/'):asset);
+  if(!/^\d{4}$/.test(asset))return appAsset(size===256&&/^assets\/word-images\/dec2026-p\d+\//.test(asset)?asset.replace('/512/','/256/'):asset);
   return dmWordImageBase+(size===256?'256':'512')+'/'+asset+'.webp';
  }
  return code?dmWordImagePath(code,size):null;

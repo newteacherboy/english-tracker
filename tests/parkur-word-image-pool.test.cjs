@@ -1,1 +1,152 @@
-Y29uc3QgdGVzdD1yZXF1aXJlKCdub2RlOnRlc3QnKSxhc3NlcnQ9cmVxdWlyZSgnbm9kZTphc3NlcnQvc3RyaWN0JyksZnM9cmVxdWlyZSgnbm9kZTpmcycpLHZtPXJlcXVpcmUoJ25vZGU6dm0nKSxwYXRoPXJlcXVpcmUoJ25vZGU6cGF0aCcpOwpjb25zdCBjb2RlPWZzLnJlYWRGaWxlU3luYyhwYXRoLmpvaW4oX19kaXJuYW1lLCcuLi9pbmdpbGl6Y2Uvcm91dGUtcXVlc3Rpb25zLmpzJyksJ3V0ZjgnKTsKZnVuY3Rpb24gZW50cnkoaWQsZW4sdHIpe3JldHVybiB7ZW4sdHIscGF0aDonNTEyLycraWQrJy53ZWJwJyxzbWFsbF9wYXRoOicyNTYvJytpZCsnLndlYnAnfX0KZnVuY3Rpb24gc2V0dXAoZmV0Y2gpe2NvbnN0IHdpbmRvdz17ZmV0Y2h9O3ZtLnJ1bkluTmV3Q29udGV4dChjb2RlLHt3aW5kb3d9KTtyZXR1cm4gd2luZG93LkRNV29yZEltYWdlUG9vbH0KdGVzdCgnVGVhY2hpbmcgdmlzdWFsIHBvb2wgbWF0Y2hlcyBib3RoIGxhbmd1YWdlcywgbmV2ZXIgRW5nbGlzaCBhbG9uZSwgYW5kIGZldGNoZXMgbGF6aWx5IG9uY2UnLGFzeW5jKCk9PnsKIGxldCBjYWxscz0wO2NvbnN0IHA9c2V0dXAoYXN5bmMoKT0+e2NhbGxzKys7cmV0dXJuIHtvazp0cnVlLGpzb246YXN5bmMoKT0+KHsnMDE0Nyc6ZW50cnkoJzAxNDcnLCdhcHBsZScsJ2VsbWEnKSwnMDIyMic6ZW50cnkoJzAyMjInLCdyaWdodCcsJ3NhxJ8nKSwnMDIyMyc6ZW50cnkoJzAyMjMnLCdyaWdodCcsJ2RvxJ9ydScpfSl9fSk7CiBhc3NlcnQuZXF1YWwoY2FsbHMsMCk7CiBjb25zdCByZXN1bHQ9YXdhaXQgUHJvbWlzZS5hbGwoW3AucmVzb2x2ZSgnIEFwcGxlICcsJ0VMTUEnKSxwLnJlc29sdmUoJ3JpZ2h0Jywnc2HEnycpLHAucmVzb2x2ZSgncmlnaHQnLCdkb8SfcnUnLDI1NikscC5yZXNvbHZlKCdyaWdodCcsJ3lhbmzEscWfJykscC5yZXNvbHZlKCdhcHBsZScsJycpXSk7CiBhc3NlcnQub2socmVzdWx0WzBdLmVuZHNXaXRoKCcvNTEyLzAxNDcud2VicCcpKTthc3NlcnQub2socmVzdWx0WzFdLmVuZHNXaXRoKCcvNTEyLzAyMjIud2VicCcpKTthc3NlcnQub2socmVzdWx0WzJdLmVuZHNXaXRoKCcvMjU2LzAyMjMud2VicCcpKTthc3NlcnQuZXF1YWwocmVzdWx0WzNdLG51bGwpO2Fzc2VydC5lcXVhbChyZXN1bHRbNF0sbnVsbCk7YXNzZXJ0LmVxdWFsKGNhbGxzLDEpOwp9KTsKdGVzdCgnVHVya2lzaC1vbmx5IGNob2ljZXMgdXNlIHVuaXF1ZSBhcnR3b3JrIGFuZCBUdXJraXNoIGNhc2UgZm9sZGluZycsYXN5bmMoKT0+ewogY29uc3QgbWFuaWZlc3Q9ewogICcwNzQ5JzplbnRyeSgnMDc0OScsJ3RlY2hub2xvZ3knLCd0ZWtub2xvamknKSwKICAnMDIyMic6ZW50cnkoJzAyMjInLCdyaWdodCcsJ2RvxJ9ydScpLAogICcwMjIzJzplbnRyeSgnMDIyMycsJ2NvcnJlY3QnLCdkb8SfcnUnKSwKICAnMDAyNCc6ZW50cnkoJzAwMjQnLCdydW4nLCfEsXNsYWsnKQogfTsKIGNvbnN0IHBvb2w9c2V0dXAoYXN5bmMoKT0+KHtvazp0cnVlLGpzb246YXN5bmMoKT0+bWFuaWZlc3R9KSk7CiBhc3NlcnQubWF0Y2goYXdhaXQgcG9vbC5yZXNvbHZlVHJhbnNsYXRpb24oJyBURUtOT0xPSsSwICcsMjU2KSwvMjU2XC8wNzQ5XC53ZWJwJC8pOwogYXNzZXJ0Lm1hdGNoKGF3YWl0IHBvb2wucmVzb2x2ZVRyYW5zbGF0aW9uKCdJU0xBSycsMjU2KSwvMjU2XC8wMDI0XC53ZWJwJC8pOwogYXNzZXJ0LmVxdWFsKGF3YWl0IHBvb2wucmVzb2x2ZVRyYW5zbGF0aW9uKCdkb8SfcnUnLDI1NiksbnVsbCk7CiBhc3NlcnQuZXF1YWwoYXdhaXQgcG9vbC5yZXNvbHZlVHJhbnNsYXRpb24oJ2JpbGlubWV5ZW4nLDI1NiksbnVsbCk7CiBhc3NlcnQubWF0Y2goYXdhaXQgcG9vbC5yZXNvbHZlKCdyaWdodCcsJ2RvxJ9ydScsMjU2KSwvMjU2XC8wMjIyXC53ZWJwJC8pOwp9KTsKdGVzdCgnQSBnYW1lIGluIGEgc3ViZGlyZWN0b3J5IGNhbiByZXVzZSB0aGUgcGFyZW50IGNhdGFsb2cgb3IgbG9hZCBpdCBkaXJlY3RseScsYXN5bmMoKT0+ewogY29uc3QgZG9jdW1lbnQ9e2N1cnJlbnRTY3JpcHQ6e3NyYzonaHR0cHM6Ly9leGFtcGxlLnRlc3QvaW5naWxpemNlL3JvdXRlLXF1ZXN0aW9ucy5qcycsaGFzQXR0cmlidXRlOm5hbWU9Pm5hbWU9PT0nZGF0YS13b3JkLWFydC1vbmx5J319OwogY29uc3Qgc2hhcmVkPXNldHVwKCk7CiBjb25zdCBlbWJlZGRlZD17cGFyZW50OntETVdvcmRJbWFnZVBvb2w6c2hhcmVkfX07CiB2bS5ydW5Jbk5ld0NvbnRleHQoY29kZSx7d2luZG93OmVtYmVkZGVkLGRvY3VtZW50LFVSTH0pOwogYXNzZXJ0LmVxdWFsKGVtYmVkZGVkLkRNV29yZEltYWdlUG9vbCxzaGFyZWQpOwogYXNzZXJ0LmVxdWFsKGVtYmVkZGVkLkRNUm91dGVRdWVzdGlvbnMsdW5kZWZpbmVkKTsKCiBjb25zdCBzdGFuZGFsb25lPXtmZXRjaDphc3luYyB1cmw9PnsKICBhc3NlcnQuZXF1YWwodXJsLCdodHRwczovL2V4YW1wbGUudGVzdC9pbmdpbGl6Y2UvcGFya3VyLXdvcmQtcG9vbC12MS5qc29uP3Y9MjAyNjExMjUtMjk5NycpOwogIHJldHVybiB7b2s6dHJ1ZSxqc29uOmFzeW5jKCk9Pih7JzA4MzInOmVudHJ5KCcwODMyJywnZ3Jhdml0eScsJ3llciDDp2VraW1pJyl9KX07CiB9fTsKIHN0YW5kYWxvbmUucGFyZW50PXN0YW5kYWxvbmU7CiB2bS5ydW5Jbk5ld0NvbnRleHQoY29kZSx7d2luZG93OnN0YW5kYWxvbmUsZG9jdW1lbnQsVVJMfSk7CiBhc3NlcnQubWF0Y2goYXdhaXQgc3RhbmRhbG9uZS5ETVdvcmRJbWFnZVBvb2wucmVzb2x2ZVRyYW5zbGF0aW9uKCd5ZXIgw6dla2ltaScsMjU2KSwvMjU2XC8wODMyXC53ZWJwJC8pOwogYXNzZXJ0LmVxdWFsKHN0YW5kYWxvbmUuRE1Sb3V0ZVF1ZXN0aW9ucyx1bmRlZmluZWQpOwp9KTsKdGVzdCgnUmVqZWN0IGNvbmZsaWN0aW5nIHBhaXJzIGFuZCBub25jYW5vbmljYWwgcGF0aHM7IGRpc3Rpbmd1aXNoIHB1bmN0dWF0aW9uJywoKT0+ewogY29uc3QgcD1zZXR1cCgpO2NvbnN0IGluZGV4PXAuaW5kZXgoeycwMDAxJzplbnRyeSgnMDAwMScsJ2NhdCcsJ2tlZGknKSwnMDAwMic6ZW50cnkoJzAwMDInLCdDYXQnLCdrZWRpJyksJzAwMDMnOnsuLi5lbnRyeSgnMDAwMycsJ2RvZycsJ2vDtnBlaycpLHBhdGg6J2h0dHBzOi8vb3RoZXIuZXhhbXBsZS94J30sJzAwMDQnOmVudHJ5KCcwMDA0JywnQ2FuIEk/JywnT2x1ciBtdT8nKX0pOwogYXNzZXJ0LmVxdWFsKGluZGV4LnNpemUsMSk7YXNzZXJ0LmVxdWFsKGluZGV4LmdldChwLmtleSgnQ2FuIEk/JywnT2x1ciBtdT8nKSksJzAwMDQnKTthc3NlcnQuZXF1YWwoaW5kZXguZ2V0KHAua2V5KCdDYW4gSScsJ09sdXIgbXU/JykpLHVuZGVmaW5lZCk7Cn0pOwp0ZXN0KCdNYW5pZmVzdCBuZXR3b3JrIGZhaWx1cmUgZG9lcyBub3QgYnJlYWsgdGVhY2hpbmcgYW5kIGFsbG93cyByZXRyeScsYXN5bmMoKT0+ewogbGV0IGNhbGxzPTA7Y29uc3QgcD1zZXR1cChhc3luYygpPT57aWYoKytjYWxscz09PTEpdGhyb3cgRXJyb3IoJ29mZmxpbmUnKTtyZXR1cm4ge29rOnRydWUsanNvbjphc3luYygpPT4oeycwMTQ3JzplbnRyeSgnMDE0NycsJ2FwcGxlJywnZWxtYScpfSl9fSk7CiBhc3NlcnQuZXF1YWwoYXdhaXQgcC5yZXNvbHZlKCdhcHBsZScsJ2VsbWEnKSxudWxsKTthc3NlcnQub2soKGF3YWl0IHAucmVzb2x2ZSgnYXBwbGUnLCdlbG1hJykpLmVuZHNXaXRoKCcwMTQ3LndlYnAnKSk7Cn0pOwoKdGVzdCgnRnVsbCBidW5kbGVkIG1hbmlmZXN0IHJlc29sdmVzIHJlcG9ydGVkIDh0aCBncmFkZSBjYXJkcyBhbmQgUGxlYXNlIHB1bmN0dWF0aW9uJyxhc3luYygpPT57CiBjb25zdCBtYW5pZmVzdD1KU09OLnBhcnNlKGZzLnJlYWRGaWxlU3luYyhwYXRoLmpvaW4oX19kaXJuYW1lLCcuLi9pbmdpbGl6Y2UvcGFya3VyLXdvcmQtcG9vbC12MS5qc29uJyksJ3V0ZjgnKSk7CiBhc3NlcnQuZXF1YWwoT2JqZWN0LmtleXMobWFuaWZlc3QpLmxlbmd0aCwyOTk3KTsKIGNvbnN0IHA9c2V0dXAoYXN5bmMgdXJsPT57YXNzZXJ0LmVxdWFsKHVybCwncGFya3VyLXdvcmQtcG9vbC12MS5qc29uP3Y9MjAyNjExMjUtMjk5NycpO3JldHVybiB7b2s6dHJ1ZSxqc29uOmFzeW5jKCk9Pm1hbmlmZXN0fX0pOwogZm9yKGNvbnN0IGlkIG9mIFsnMDg2OScsJzA5NDYnLCcwOTUzJywnMDk2MycsJzA5NzgnXSl7CiAgY29uc3Qgdj1tYW5pZmVzdFtpZF07YXNzZXJ0Lm9rKChhd2FpdCBwLnJlc29sdmUodi5lbi5yZXBsYWNlKC9cXC4kLywnJyksdi50ci5yZXBsYWNlKC9cXC4kLywnJykpKS5lbmRzV2l0aChpZCsnLndlYnAnKSk7CiB9CiBhc3NlcnQub2soKGF3YWl0IHAucmVzb2x2ZSgncGxlYXNlJywnbMO8dGZlbicpKS5lbmRzV2l0aCgnMDk3OC53ZWJwJykpOwogYXNzZXJ0Lm9rKChhd2FpdCBwLnJlc29sdmUoJ2ZvdXInLCdkw7ZydCcpKS5lbmRzV2l0aCgnMTY5NC53ZWJwJykpOwogYXNzZXJ0Lm9rKChhd2FpdCBwLnJlc29sdmUoJ3p1Y2NoaW5pJywna2FiYWsnKSkuZW5kc1dpdGgoJzMwMjgud2VicCcpKTsKfSk7CnRlc3QoJ1B1bmN0dWF0aW9uIGZhbGxiYWNrIHJlamVjdHMgYW1iaWd1b3VzIGJpbGluZ3VhbCBjYW5kaWRhdGVzJyxhc3luYygpPT57CiBjb25zdCBwPXNldHVwKGFzeW5jKCk9Pih7b2s6dHJ1ZSxqc29uOmFzeW5jKCk9Pih7JzAwMDEnOmVudHJ5KCcwMDAxJywnUGxlYXNlLicsJ0zDvHRmZW4uJyksJzAwMDInOmVudHJ5KCcwMDAyJywnUGxlYXNlIScsJ0zDvHRmZW4hJyl9KX0pKTsKIGFzc2VydC5lcXVhbChhd2FpdCBwLnJlc29sdmUoJ3BsZWFzZScsJ2zDvHRmZW4nKSxudWxsKTsKfSk7Cgp0ZXN0KCdSZXZpZXdlZCBhbHRlcm5hdGUgdHJhbnNsYXRpb25zIGRvIG5vdCBsZWFrIGFjcm9zcyB3b3JkIHNlbnNlcycsYXN5bmMoKT0+e2NvbnN0IG09SlNPTi5wYXJzZShmcy5yZWFkRmlsZVN5bmMocGF0aC5qb2luKF9fZGlybmFtZSwnLi4vaW5naWxpemNlL3Bhcmt1ci13b3JkLXBvb2wtdjEuanNvbicpLCd1dGY4JykpO2NvbnN0IHA9c2V0dXAoYXN5bmMoKT0+KHtvazp0cnVlLGpzb246YXN5bmMoKT0+bX0pKTtmb3IoY29uc3QgW2VuLHRyLGlkXSBvZiBbWydjbGFzc3Jvb20nLCdzxLFuxLFmJywnMDA0MSddLFsnc29ja3MnLCfDp29yYXBsYXInLCcwMTk2J10sWydieWUnLCdob8Wfw6dhIGthbCcsJzAwMDEnXSxbJ2Rpc2xpa2UnLCdob8WfbGFubWFtYWsnLCcwMjY2J11dKWFzc2VydC5vaygoYXdhaXQgcC5yZXNvbHZlKGVuLHRyKSkuZW5kc1dpdGgoaWQrJy53ZWJwJykpO2Zvcihjb25zdCBbZW4sdHJdIG9mIFtbJ29yYW5nZScsJ3R1cnVuY3UgcmVuZ2l5bGUgYm95YW1hayddLFsnYm9vaycsJ3JlemVydmFzeW9uIHlhcG1hayddLFsnbWVkaWNpbmUnLCd0xLFwJ11dKWFzc2VydC5lcXVhbChhd2FpdCBwLnJlc29sdmUoZW4sdHIpLG51bGwpO30pOwoKdGVzdCgnU2Vjb25kIGF1ZGl0OiByZXZpZXdlZCB2YXJpYW50cyByZXNvbHZlIGFuZCBkaWZmZXJlbnQgc2Vuc2VzIHJlbWFpbiBibG9ja2VkJyxhc3luYygpPT57Y29uc3QgbT1KU09OLnBhcnNlKGZzLnJlYWRGaWxlU3luYyhwYXRoLmpvaW4oX19kaXJuYW1lLCcuLi9pbmdpbGl6Y2UvcGFya3VyLXdvcmQtcG9vbC12MS5qc29uJyksJ3V0ZjgnKSk7Y29uc3QgcD1zZXR1cChhc3luYygpPT4oe29rOnRydWUsanNvbjphc3luYygpPT5tfSkpO2Zvcihjb25zdCBbZW4sdHIsaWRdIG9mIFtbJ0dvb2QgbmlnaHQhJywnxLB5aSBnZWNlbGVyIScsJzAwMzMnXSxbJ2hhdCcsJ8WfYXBrYSAvIGJlcmUnLCcwNDE1J10sWydkZXNrJywnw6dhbMSxxZ9tYSBtYXNhc8SxJywnMDAxNCddLFsndGFrZScsJ2FsbWFrJywnMTA4MiddLFsnYW55JywnaGVyaGFuZ2knLCcwMjIzJ10sWyd2b2x1bnRlZXInLCdnw7Zuw7xsbMO8IG9sbWFrJywnMTI0NCddXSlhc3NlcnQub2soKGF3YWl0IHAucmVzb2x2ZShlbix0cikpLmVuZHNXaXRoKGlkKycud2VicCcpKTtmb3IoY29uc3QgW2VuLHRyXSBvZiBbWydvcmFuZ2UnLCd0dXJ1bmN1IHJlbmdpeWxlIGJveWFtYWsnXSxbJ2Jvb2snLCdyZXplcnZhc3lvbiB5YXBtYWsnXSxbJ2Nvbm5lY3QnLCdiYcSfbGFtYWsnXSxbJ3BsYW50JywnZGlrbWVrJ10sWydtZWRpY2luZScsJ3TEsXAnXV0pYXNzZXJ0LmVxdWFsKGF3YWl0IHAucmVzb2x2ZShlbix0ciksbnVsbCk7fSk7CgoKdGVzdCgnQWxsIDI5OTcgc3RvcmVkIHBhaXJzIHJlc29sdmUgdG8gdGhlaXIgb3duIGNhc2UtY29ycmVjdCBiaWxpbmd1YWwgYXJ0d29yaycsYXN5bmMoKT0+ewogY29uc3QgbWFuaWZlc3Q9SlNPTi5wYXJzZShmcy5yZWFkRmlsZVN5bmMocGF0aC5qb2luKF9fZGlybmFtZSwnLi4vaW5naWxpemNlL3Bhcmt1ci13b3JkLXBvb2wtdjEuanNvbicpLCd1dGY4JykpOwogYXNzZXJ0LmVxdWFsKE9iamVjdC5rZXlzKG1hbmlmZXN0KS5sZW5ndGgsMjk5Nyk7CiBjb25zdCBwb29sPXNldHVwKGFzeW5jKCk9Pih7b2s6dHJ1ZSxqc29uOmFzeW5jKCk9Pm1hbmlmZXN0fSkpOwogY29uc3QgZmFpbHVyZXM9W107CiBmb3IoY29uc3QgW2lkLHdvcmRdIG9mIE9iamVjdC5lbnRyaWVzKG1hbmlmZXN0KSl7CiAgY29uc3QgdXJsPWF3YWl0IHBvb2wucmVzb2x2ZSh3b3JkLmVuLHdvcmQudHIsNTEyKTsKICBpZighdXJsPy5lbmRzV2l0aCgnLzUxMi8nK2lkKycud2VicCcpKWZhaWx1cmVzLnB1c2goW2lkLHVybF0pOwogfQogYXNzZXJ0LmRlZXBFcXVhbChmYWlsdXJlcyxbXSk7CiBmb3IoY29uc3QgW2VuLHRyLGlkXSBvZiBbWyd0aGVyZSBhcmUnLCd2YXIgKMOnb8SfdWwpJywnMjY4MiddLFsnVGhlcmUgYXJlJywndmFyICjDp2/En3VsKScsJzI2ODMnXSxbJ3RoZXJlIGlzJywndmFyICh0ZWtpbCknLCcyNjkwJ10sWydUaGVyZSBpcycsJ3ZhciAodGVraWwpJywnMjY5MSddXSl7CiAgYXNzZXJ0Lm9rKChhd2FpdCBwb29sLnJlc29sdmUoZW4sdHIsMjU2KSkuZW5kc1dpdGgoJy8yNTYvJytpZCsnLndlYnAnKSk7CiB9CiBhc3NlcnQuZXF1YWwoYXdhaXQgcG9vbC5yZXNvbHZlKCd0aGVyZSBhcmUnLCd2YXIgKHRla2lsKScpLG51bGwpOwogYXNzZXJ0LmVxdWFsKGF3YWl0IHBvb2wucmVzb2x2ZSgnVGhlcmUgaXMnLCd2YXIgKMOnb8SfdWwpJyksbnVsbCk7Cn0pOwp0ZXN0KCdTY2hvb2wgYW5kIExlYXJuaW5nIFBhdGggY2FsbCB0aGUgdmVyaWZpZWQgaW1hZ2UgZGVjb3JhdG9yIGZvciBldmVyeSBxdWVzdGlvbiBmYW1pbHknLCgpPT57CiBjb25zdCBzY2hvb2w9ZnMucmVhZEZpbGVTeW5jKHBhdGguam9pbihfX2Rpcm5hbWUsJy4uL2luZ2lsaXpjZS9hcHAtanMvaTI0LW9rdS5qcycpLCd1dGY4Jyk7CiBjb25zdCBsZWFybmluZz1mcy5yZWFkRmlsZVN5bmMocGF0aC5qb2luKF9fZGlybmFtZSwnLi4vaW5naWxpemNlL3RoZW1hdGljLWxlYXJuaW5nLmpzJyksJ3V0ZjgnKTsKIGNvbnN0IHJvdXRlPWZzLnJlYWRGaWxlU3luYyhwYXRoLmpvaW4oX19kaXJuYW1lLCcuLi9pbmdpbGl6Y2Uvcm91dGUtcXVlc3Rpb25zLmpzJyksJ3V0ZjgnKTsKIGFzc2VydC5tYXRjaChzY2hvb2wsL0RNV29yZEltYWdlUG9vbFw/XC5kZWNvcmF0ZVBhbmVsXChhbGFuLHMvKTsKIGFzc2VydC5tYXRjaChzY2hvb2wsL2RtLWZpbmFsLWN1cnJlbnQvKTsKIGFzc2VydC5tYXRjaChsZWFybmluZywvZG1MZWFybmluZ1Nob3dQaWN0dXJlXCh0YXNrLGFyZWFcKS8pOwogYXNzZXJ0LmRvZXNOb3RNYXRjaChsZWFybmluZywvRE1Xb3JkSW1hZ2VQb29sXD9cLmRlY29yYXRlXChiLHBcLmVuLHBcLnRyLCdtYXRjaCdcKS8pOwogYXNzZXJ0Lm1hdGNoKHJvdXRlLC9pZlwobW9kZT09PSdtYXRjaCdcKXJldHVybjsvKTsKIGFzc2VydC5tYXRjaChyb3V0ZSwvaWZcKHRhc2sudGlwPT09J2VzbGVzdGlyJ1x8XHx0YXNrLnRpcD09PSdlcydcKXJldHVybjsvKTsKIGZvcihjb25zdCB0eXBlIG9mIFsnZXNsZXN0aXInLCdlcycsJ3Nlc2xpRmluYWwnLCd0ZWFjaCddKWFzc2VydC5vayhyb3V0ZS5pbmNsdWRlcygidGFzay50aXA9PT0nIit0eXBlKyInIikpOwogYXNzZXJ0Lm1hdGNoKHJvdXRlLC9kbVdvcmRJbWFnZUNhc2VLZXkvKTsKfSk7CgovLyBBdWRpbyBtYXRjaGluZyBtdXN0IG5ldmVyIGZldGNoIG9yIGF0dGFjaCBpbWFnZXMsIGluY2x1ZGluZyBpbiBvbGRlciByb3V0ZSByZW5kZXJlcnMuCnRlc3QoJ01hdGNoaW5nIGNhcmRzIHJlbWFpbiBhdWRpby1vbmx5IGFuZCBkbyBub3QgcmVxdWVzdCBhcnR3b3JrJyxhc3luYygpPT57CiBsZXQgY2FsbHM9MDsKIGNvbnN0IHBvb2w9c2V0dXAoYXN5bmMoKT0+e2NhbGxzKys7cmV0dXJuIHtvazp0cnVlLGpzb246YXN5bmMoKT0+KHsnMDE0Nyc6ZW50cnkoJzAxNDcnLCdhcHBsZScsJ2VsbWEnKX0pfTt9KTsKIGNvbnN0IGJ1dHRvbj17aXNDb25uZWN0ZWQ6dHJ1ZSxkYXRhc2V0Ont9LHF1ZXJ5U2VsZWN0b3I6KCk9Pm51bGx9OwogYXdhaXQgcG9vbC5kZWNvcmF0ZShidXR0b24sJ2FwcGxlJywnZWxtYScsJ21hdGNoJyk7CiBhc3NlcnQuZXF1YWwoY2FsbHMsMCk7CiBhc3NlcnQuZXF1YWwoYnV0dG9uLmRhdGFzZXQuZG1Qb29sUGVuZGluZyx1bmRlZmluZWQpOwogY29uc3QgcGFuZWw9e2lzQ29ubmVjdGVkOnRydWUscXVlcnlTZWxlY3RvckFsbDooKT0+e3Rocm93IEVycm9yKCdtYXRjaGluZyBtdXN0IG5vdCBiZSBkZWNvcmF0ZWQnKTt9fTsKIHBvb2wuZGVjb3JhdGVQYW5lbChwYW5lbCx7dGlwOidlc2xlc3RpcicsbWF0Y2hJdGVtczpbe2VuOidhcHBsZScsdHI6J2VsbWEnfV19LHtlbjp3PT53LmVuLHRyOnc9PncudHJ9KTsKIHBvb2wuZGVjb3JhdGVQYW5lbChwYW5lbCx7dGlwOidlcycsbWF0Y2hJdGVtczpbe2VuOidhcHBsZScsdHI6J2VsbWEnfV19LHtlbjp3PT53LmVuLHRyOnc9PncudHJ9KTsKIGFzc2VydC5lcXVhbChjYWxscywwKTsKfSk7Cgp0ZXN0KCdBbGwgcmVmcmVzaGVkIGlsbHVzdHJhdGlvbnMgcmVzb2x2ZSB0byBleGlzdGluZyB2ZXJzaW9uZWQgYXNzZXRzIGluIGJvdGggc2l6ZXMnLGFzeW5jKCk9PnsKIGNvbnN0IGRpcj1wYXRoLmpvaW4oX19kaXJuYW1lLCcuLi9pbmdpbGl6Y2UnKTsKIGNvbnN0IG1hbmlmZXN0PUpTT04ucGFyc2UoZnMucmVhZEZpbGVTeW5jKHBhdGguam9pbihkaXIsJ3Bhcmt1ci13b3JkLXBvb2wtdjEuanNvbicpLCd1dGY4JykpOwogY29uc3QgbGVhcm5pbmc9ZnMucmVhZEZpbGVTeW5jKHBhdGguam9pbihkaXIsJ3RoZW1hdGljLWxlYXJuaW5nLmpzJyksJ3V0ZjgnKTsKIGNvbnN0IHA9c2V0dXAoYXN5bmMoKT0+KHtvazp0cnVlLGpzb246YXN5bmMoKT0+bWFuaWZlc3R9KSk7CiBjb25zdCBpZHM9WyIwMDE4IiwiMDA0NSIsIjAwNTYiLCIwMDg0IiwiMDA4NiIsIjAwOTUiLCIwMDk2IiwiMDA5NyIsIjAxMDAiLCIwMTAxIiwiMDEwNyIsIjAxMTIiLCIwMTE0IiwiMDExNiIsIjAxMTciLCIwMTE4IiwiMDEzMiIsIjAxNDciLCIwMTQ5IiwiMDE1MSIsIjAxNTIiLCIwMTU0IiwiMDE1NSIsIjAxNTYiLCIwMTU3IiwiMDE1OCIsIjE0NjEiLCIxNTA4IiwiMjE0OCIsIjI5NjMiLCIzMDI4Il07CiBjb25zdCBwaWxvdElkcz1bIjAwMTgiLCIwMDQ1IiwiMDA1NiIsIjAwODQiLCIwMDg2IiwiMDA5NSIsIjAwOTYiLCIwMDk3IiwiMDEwMCIsIjAxMDEiLCIwMTA3IiwiMDExMiIsIjAxMTQiLCIwMTE2IiwiMDExNyIsIjAxMTgiLCIwMTMyIiwiMDE0NyIsIjAxNDkiLCIwMTUxIiwiMDE1MiIsIjAxNTQiLCIwMTU1IiwiMDE1NiIsIjAxNTciLCIwMTU4Il07CiBmb3IoY29uc3QgaWQgb2YgaWRzKXsKICBjb25zdCB7ZW4sdHJ9PW1hbmlmZXN0W2lkXTsKICBmb3IoY29uc3Qgc2l6ZSBvZiBbMjU2LDUxMl0pewogICBjb25zdCB1cmw9YXdhaXQgcC5yZXNvbHZlKGVuLHRyLHNpemUpOwogICBhc3NlcnQuZXF1YWwodXJsLCdhc3NldHMvd29yZC1pbWFnZXMvc3R5bGl6ZWQtdjEvJytzaXplKycvJytpZCsnLndlYnAnKTsKICAgYXNzZXJ0LmVxdWFsKGZzLnJlYWRGaWxlU3luYyhwYXRoLmpvaW4oZGlyLHVybCkpLnRvU3RyaW5nKCdhc2NpaScsOCwxMiksJ1dFQlAnKTsKICB9CiB9CiBmb3IoY29uc3QgaWQgb2YgcGlsb3RJZHMpewogIGFzc2VydC5vayhsZWFybmluZy5pbmNsdWRlcygnYXNzZXRzL3dvcmQtaW1hZ2VzL3N0eWxpemVkLXYxLzUxMi8nK2lkKycud2VicCcpKTsKICBhc3NlcnQub2soIWxlYXJuaW5nLmluY2x1ZGVzKCdhc3NldHMvd29yZC1pbWFnZXMvcGlsb3QvbnVtYmVyZWQvJytpZCsnLnBuZycpKTsKIH0KIGZvcihjb25zdCBpZCBvZiBbJzAwOTQnLCcwMTA4JywnMjE5MSddKXsKICBjb25zdCB7ZW4sdHJ9PW1hbmlmZXN0W2lkXTsKICBhc3NlcnQubWF0Y2goYXdhaXQgcC5yZXNvbHZlKGVuLHRyKSwvXmh0dHBzOlwvXC8vKTsKIH0KfSk7Cgp0ZXN0KCdOZXcgdm9jYWJ1bGFyeSBjYXJkcyB1c2UgdGhlaXIgb3duIGFydHdvcmsgaW4gYm90aCBzaXplcycsIGFzeW5jICgpID0+IHsKIGNvbnN0IG09SlNPTi5wYXJzZShmcy5yZWFkRmlsZVN5bmMocGF0aC5qb2luKF9fZGlybmFtZSwnLi4vaW5naWxpemNlL3Bhcmt1ci13b3JkLXBvb2wtdjEuanNvbicpLCd1dGY4JykpOwogY29uc3QgcG9vbD1zZXR1cChhc3luYygpPT4oe29rOnRydWUsanNvbjphc3luYygpPT5tfSkpOwogZm9yKGNvbnN0IFtlbix0cixpZF0gb2YgW1snb3JhbmdlJywndHVydW5jdScsJzAwMDEnXSxbJ2Nvb2wnLCdzZXJpbicsJzAwMDcnXV0pewogIGZvcihjb25zdCBzaXplIG9mIFsyNTYsNTEyXSl7CiAgIGNvbnN0IGFzc2V0PSdhc3NldHMvd29yZC1pbWFnZXMvZGVjMjAyNi1wMDEvJytzaXplKycva2VsaW1lLScraWQrJy53ZWJwJzsKICAgYXNzZXJ0LmVxdWFsKGF3YWl0IHBvb2wucmVzb2x2ZShlbix0cixzaXplKSxhc3NldCk7CiAgIGFzc2VydC5vayhmcy5leGlzdHNTeW5jKHBhdGguam9pbihfX2Rpcm5hbWUsJy4uL2luZ2lsaXpjZScsYXNzZXQpKSk7CiAgfQogfQp9KTsK
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const code=fs.readFileSync(path.join(__dirname,'../ingilizce/route-questions.js'),'utf8');
+function entry(id,en,tr){return {en,tr,path:'512/'+id+'.webp',small_path:'256/'+id+'.webp'}}
+function setup(fetch){const window={fetch};vm.runInNewContext(code,{window});return window.DMWordImagePool}
+test('Teaching visual pool matches both languages, never English alone, and fetches lazily once',async()=>{
+ let calls=0;const p=setup(async()=>{calls++;return {ok:true,json:async()=>({'0147':entry('0147','apple','elma'),'0222':entry('0222','right','sağ'),'0223':entry('0223','right','doğru')})}});
+ assert.equal(calls,0);
+ const result=await Promise.all([p.resolve(' Apple ','ELMA'),p.resolve('right','sağ'),p.resolve('right','doğru',256),p.resolve('right','yanlış'),p.resolve('apple','')]);
+ assert.ok(result[0].endsWith('/512/0147.webp'));assert.ok(result[1].endsWith('/512/0222.webp'));assert.ok(result[2].endsWith('/256/0223.webp'));assert.equal(result[3],null);assert.equal(result[4],null);assert.equal(calls,1);
+});
+test('Turkish-only choices use unique artwork and Turkish case folding',async()=>{
+ const manifest={
+  '0749':entry('0749','technology','teknoloji'),
+  '0222':entry('0222','right','doğru'),
+  '0223':entry('0223','correct','doğru'),
+  '0024':entry('0024','run','ıslak')
+ };
+ const pool=setup(async()=>({ok:true,json:async()=>manifest}));
+ assert.match(await pool.resolveTranslation(' TEKNOLOJİ ',256),/256\/0749\.webp$/);
+ assert.match(await pool.resolveTranslation('ISLAK',256),/256\/0024\.webp$/);
+ assert.equal(await pool.resolveTranslation('doğru',256),null);
+ assert.equal(await pool.resolveTranslation('bilinmeyen',256),null);
+ assert.match(await pool.resolve('right','doğru',256),/256\/0222\.webp$/);
+});
+test('A game in a subdirectory can reuse the parent catalog or load it directly',async()=>{
+ const document={currentScript:{src:'https://example.test/ingilizce/route-questions.js',hasAttribute:name=>name==='data-word-art-only'}};
+ const shared=setup();
+ const embedded={parent:{DMWordImagePool:shared}};
+ vm.runInNewContext(code,{window:embedded,document,URL});
+ assert.equal(embedded.DMWordImagePool,shared);
+ assert.equal(embedded.DMRouteQuestions,undefined);
+
+ const standalone={fetch:async url=>{
+  assert.equal(url,'https://example.test/ingilizce/parkur-word-pool-v1.json?v=20261125-2997');
+  return {ok:true,json:async()=>({'0832':entry('0832','gravity','yer çekimi')})};
+ }};
+ standalone.parent=standalone;
+ vm.runInNewContext(code,{window:standalone,document,URL});
+ assert.match(await standalone.DMWordImagePool.resolveTranslation('yer çekimi',256),/256\/0832\.webp$/);
+ assert.equal(standalone.DMRouteQuestions,undefined);
+});
+test('Reject conflicting pairs and noncanonical paths; distinguish punctuation',()=>{
+ const p=setup();const index=p.index({'0001':entry('0001','cat','kedi'),'0002':entry('0002','Cat','kedi'),'0003':{...entry('0003','dog','köpek'),path:'https://other.example/x'},'0004':entry('0004','Can I?','Olur mu?')});
+ assert.equal(index.size,1);assert.equal(index.get(p.key('Can I?','Olur mu?')),'0004');assert.equal(index.get(p.key('Can I','Olur mu?')),undefined);
+});
+test('Manifest network failure does not break teaching and allows retry',async()=>{
+ let calls=0;const p=setup(async()=>{if(++calls===1)throw Error('offline');return {ok:true,json:async()=>({'0147':entry('0147','apple','elma')})}});
+ assert.equal(await p.resolve('apple','elma'),null);assert.ok((await p.resolve('apple','elma')).endsWith('0147.webp'));
+});
+
+test('Full bundled manifest resolves reported 8th grade cards and Please punctuation',async()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));
+ assert.equal(Object.keys(manifest).length,2997);
+ const p=setup(async url=>{assert.equal(url,'parkur-word-pool-v1.json?v=20261125-2997');return {ok:true,json:async()=>manifest}});
+ for(const id of ['0869','0946','0953','0963','0978']){
+  const v=manifest[id];assert.ok((await p.resolve(v.en.replace(/\\.$/,''),v.tr.replace(/\\.$/,''))).endsWith(id+'.webp'));
+ }
+ assert.ok((await p.resolve('please','lütfen')).endsWith('0978.webp'));
+ assert.ok((await p.resolve('four','dört')).endsWith('1694.webp'));
+ assert.ok((await p.resolve('zucchini','kabak')).endsWith('3028.webp'));
+});
+test('Punctuation fallback rejects ambiguous bilingual candidates',async()=>{
+ const p=setup(async()=>({ok:true,json:async()=>({'0001':entry('0001','Please.','Lütfen.'),'0002':entry('0002','Please!','Lütfen!')})}));
+ assert.equal(await p.resolve('please','lütfen'),null);
+});
+
+test('Reviewed alternate translations do not leak across word senses',async()=>{const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));const p=setup(async()=>({ok:true,json:async()=>m}));for(const [en,tr,id] of [['classroom','sınıf','0041'],['socks','çoraplar','0196'],['bye','hoşça kal','0001'],['dislike','hoşlanmamak','0266']])assert.ok((await p.resolve(en,tr)).endsWith(id+'.webp'));for(const [en,tr] of [['orange','turuncu rengiyle boyamak'],['book','rezervasyon yapmak'],['medicine','hekimlik bilimi']])assert.equal(await p.resolve(en,tr),null);});
+
+test('Second audit: reviewed variants resolve and different senses remain blocked',async()=>{const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));const p=setup(async()=>({ok:true,json:async()=>m}));for(const [en,tr,id] of [['Good night!','İyi geceler!','0033'],['hat','şapka / bere','0415'],['desk','çalışma masası','0014'],['take','almak','1082'],['any','herhangi','0223'],['volunteer','gönüllü olmak','1244']])assert.ok((await p.resolve(en,tr)).endsWith(id+'.webp'));for(const [en,tr] of [['orange','turuncu rengiyle boyamak'],['book','rezervasyon yapmak'],['connect','birbirine eklemek'],['plant','toprağa yerleştirmek'],['medicine','hekimlik bilimi']])assert.equal(await p.resolve(en,tr),null);});
+
+
+test('All 2997 stored pairs resolve to their own case-correct bilingual artwork',async()=>{
+ const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));
+ assert.equal(Object.keys(manifest).length,2997);
+ const pool=setup(async()=>({ok:true,json:async()=>manifest}));
+ const failures=[];
+ for(const [id,word] of Object.entries(manifest)){
+  const url=await pool.resolve(word.en,word.tr,512);
+  if(!url?.endsWith('/512/'+id+'.webp'))failures.push([id,url]);
+ }
+ assert.deepEqual(failures,[]);
+ for(const [en,tr,id] of [['there are','var (çoğul)','2682'],['There are','var (çoğul)','2683'],['there is','var (tekil)','2690'],['There is','var (tekil)','2691']]){
+  assert.ok((await pool.resolve(en,tr,256)).endsWith('/256/'+id+'.webp'));
+ }
+ assert.equal(await pool.resolve('there are','var (tekil)'),null);
+ assert.equal(await pool.resolve('There is','var (çoğul)'),null);
+});
+test('School and Learning Path call the verified image decorator for every question family',()=>{
+ const school=fs.readFileSync(path.join(__dirname,'../ingilizce/app-js/i24-oku.js'),'utf8');
+ const learning=fs.readFileSync(path.join(__dirname,'../ingilizce/thematic-learning.js'),'utf8');
+ const route=fs.readFileSync(path.join(__dirname,'../ingilizce/route-questions.js'),'utf8');
+ assert.match(school,/DMWordImagePool\?\.decoratePanel\(alan,s/);
+ assert.match(school,/dm-final-current/);
+ assert.match(learning,/dmLearningShowPicture\(task,area\)/);
+ assert.doesNotMatch(learning,/DMWordImagePool\?\.decorate\(b,p\.en,p\.tr,'match'\)/);
+ assert.match(route,/if\(mode==='match'\)return;/);
+ assert.match(route,/if\(task.tip==='eslestir'\|\|task.tip==='es'\)return;/);
+ for(const type of ['eslestir','es','sesliFinal','teach'])assert.ok(route.includes("task.tip==='"+type+"'"));
+ assert.match(route,/dmWordImageCaseKey/);
+});
+
+// Audio matching must never fetch or attach images, including in older route renderers.
+test('Matching cards remain audio-only and do not request artwork',async()=>{
+ let calls=0;
+ const pool=setup(async()=>{calls++;return {ok:true,json:async()=>({'0147':entry('0147','apple','elma')})};});
+ const button={isConnected:true,dataset:{},querySelector:()=>null};
+ await pool.decorate(button,'apple','elma','match');
+ assert.equal(calls,0);
+ assert.equal(button.dataset.dmPoolPending,undefined);
+ const panel={isConnected:true,querySelectorAll:()=>{throw Error('matching must not be decorated');}};
+ pool.decoratePanel(panel,{tip:'eslestir',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
+ pool.decoratePanel(panel,{tip:'es',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
+ assert.equal(calls,0);
+});
+
+test('All refreshed illustrations resolve to existing versioned assets in both sizes',async()=>{
+ const dir=path.join(__dirname,'../ingilizce');
+ const manifest=JSON.parse(fs.readFileSync(path.join(dir,'parkur-word-pool-v1.json'),'utf8'));
+ const learning=fs.readFileSync(path.join(dir,'thematic-learning.js'),'utf8');
+ const p=setup(async()=>({ok:true,json:async()=>manifest}));
+ const ids=["0018","0045","0056","0084","0086","0095","0096","0097","0100","0101","0107","0112","0114","0116","0117","0118","0132","0147","0149","0151","0152","0154","0155","0156","0157","0158","1461","1508","2148","2963","3028"];
+ const pilotIds=["0018","0045","0056","0084","0086","0095","0096","0097","0100","0101","0107","0112","0114","0116","0117","0118","0132","0147","0149","0151","0152","0154","0155","0156","0157","0158"];
+ for(const id of ids){
+  const {en,tr}=manifest[id];
+  for(const size of [256,512]){
+   const url=await p.resolve(en,tr,size);
+   assert.equal(url,'assets/word-images/stylized-v1/'+size+'/'+id+'.webp');
+   assert.equal(fs.readFileSync(path.join(dir,url)).toString('ascii',8,12),'WEBP');
+  }
+ }
+ for(const id of pilotIds){
+  assert.ok(learning.includes('assets/word-images/stylized-v1/512/'+id+'.webp'));
+  assert.ok(!learning.includes('assets/word-images/pilot/numbered/'+id+'.png'));
+ }
+ for(const id of ['0094','0108','2191']){
+  const {en,tr}=manifest[id];
+  assert.match(await p.resolve(en,tr),/^https:\/\//);
+ }
+});
+
+test('New vocabulary cards use their own artwork in both sizes', async () => {
+ const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));
+ const pool=setup(async()=>({ok:true,json:async()=>m}));
+ for(const [en,tr,id] of [['orange','turuncu','0001'],['cool','serin','0007'],['plant','dikmek','4']]){
+  for(const size of [256,512]){
+   const batch=id==='4'?'02':'01';
+   const asset='assets/word-images/dec2026-p'+batch+'/'+size+'/kelime-'+id+'.webp';
+   assert.equal(await pool.resolve(en,tr,size),asset);
+   assert.ok(fs.existsSync(path.join(__dirname,'../ingilizce',asset)));
+  }
+ }
+});
