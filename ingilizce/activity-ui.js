@@ -365,7 +365,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  const kafaLaunchAt=Date.parse('2026-12-08T15:30:00+03:00');
  const kafaEarlyAccess=()=>!window.dmTeacherPortalMode&&
-  account().trim().toLocaleLowerCase('tr-TR').replace(/ı/g,'i')==='irmak';
+  (window.dmHazineAvi?.isIrmakAccount?.()===true||window.dmSapanFirtinasi?.isIrmakAccount?.()===true);
  let kafaLaunchTimer=null,kafaEntryBusy=false,kafaOverlay=null;
  async function openKafaKupasi(){
   if(kafaOverlay||kafaEntryBusy)return;
@@ -412,7 +412,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.className='papi-farm-launch launch-exclusive';
   card.dataset.ggSource='papi-kafa-kupasi';
   card.setAttribute('role','group');card.setAttribute('aria-label','Papi Kafa Kupası');
-  card.innerHTML='<img alt="" src="papi-kafa-kupasi/cover.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kafa Kupası</strong><span class="farm-launch-caption">Bilgisayara karşı · 5 seviye</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
+  card.innerHTML='<img alt="" src="papi-kafa-kupasi/cover.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kafa Kupası</strong><span class="farm-launch-caption">5 seviye</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
   card.querySelector('.farm-launch-play').onclick=openKafaKupasi;
   card.querySelector('.launch-premium-pro').onclick=openKafaKupasi;
   const paint=item=>{
@@ -472,7 +472,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     (party!=='solo'||skill==='Tümü'||gameSkill===skill||skill==='Kelime'&&gameSkill==='Hafıza');
   });
   if(!classroom)cards.sort((a,b)=>unified?unifiedRank(a)-unifiedRank(b)||Number(b.dataset.ggIndex)-Number(a.dataset.ggIndex):Number(a.style.order)-Number(b.style.order));
-  const signature=[account(),!!window.dmTeacherPortalMode,party,skill,surfFreeOk,sapanFreeOk,sapanLaunch,dortnalaFreeOk,dortnalaLaunch,typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,...cards.map(card=>card.dataset.ggId+':'+allowed(card.dataset.ggGate))].join('|');
+  const signature=[account(),!!window.dmTeacherPortalMode,party,skill,kafaEarlyAccess(),surfFreeOk,sapanFreeOk,sapanLaunch,dortnalaFreeOk,dortnalaLaunch,typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,...cards.map(card=>card.dataset.ggId+':'+allowed(card.dataset.ggGate))].join('|');
   if(list.dataset.signature===signature)return;
   list.dataset.signature=signature;
   const focused=document.activeElement?.closest('[data-gg-source]')?.dataset.ggSource;
@@ -485,10 +485,10 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const launches=[
    showFarm&&farmLaunchCard(),
    showHazineBanner&&hazineLaunchCard(),
-   showDortnalaBanner&&dortnalaLaunchCard(),
-   !window.dmTeacherPortalMode&&(unified||party==='premium')&&kafaLaunchCard()
+   showDortnalaBanner&&dortnalaLaunchCard()
   ].filter(Boolean);
-  list.replaceChildren(...(showSapanBanner?[sapanLaunchCard()]:[]),...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
+  const showKafa=!window.dmTeacherPortalMode&&(unified||party==='premium'||(party==='solo'&&kafaEarlyAccess()));
+  list.replaceChildren(...(showKafa?[kafaLaunchCard()]:[]),...(showSapanBanner?[sapanLaunchCard()]:[]),...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
    const title=ggTitle;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';
@@ -672,7 +672,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    new MutationObserver(()=>{key='';install();}).observe(grid,{childList:true});
   }
   if(lastAccount!==account()){lastAccount=account();friendsLoaded=false;party=defaultCategory();skill='Tümü';key='';}
-  const nextKey=[!!window.dmTeacherPortalMode,party,skill,level(),!!window.dmProgression?.earlyAccess?.(),window.dmDalgaSorfu?.hasFreeQuota?.()!==false,window.dmSapanFirtinasi?.hasFreeQuota?.()!==false,window.dmSapanFirtinasi?.launchLabel?.()||'',window.dmDortnala?.hasFreeQuota?.()!==false,window.dmDortnala?.launchLabel?.()||'',typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,host.querySelectorAll('.az-gcard').length,lastGame(),typeof yo!=='undefined'?yo?.altin:0,typeof genelEnerjiKalan==='number'?genelEnerjiKalan:typeof genelEnerjiKalan==='function'?genelEnerjiKalan():0].join('|');if(knownGrid!==grid||key!==nextKey){knownGrid=grid;key=nextKey;render(host,grid);}
+  const nextKey=[!!window.dmTeacherPortalMode,party,skill,kafaEarlyAccess(),level(),!!window.dmProgression?.earlyAccess?.(),window.dmDalgaSorfu?.hasFreeQuota?.()!==false,window.dmSapanFirtinasi?.hasFreeQuota?.()!==false,window.dmSapanFirtinasi?.launchLabel?.()||'',window.dmDortnala?.hasFreeQuota?.()!==false,window.dmDortnala?.launchLabel?.()||'',typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,host.querySelectorAll('.az-gcard').length,lastGame(),typeof yo!=='undefined'?yo?.altin:0,typeof genelEnerjiKalan==='number'?genelEnerjiKalan:typeof genelEnerjiKalan==='function'?genelEnerjiKalan():0].join('|');if(knownGrid!==grid||key!==nextKey){knownGrid=grid;key=nextKey;render(host,grid);}
  }
  // Page tabs must never inherit the viewport lock used by a playing overlay.
  document.querySelectorAll('.dc-fullscreen-overlay[id^="tab-"]').forEach(el=>el.classList.remove('dm-solo-fullstage'));
