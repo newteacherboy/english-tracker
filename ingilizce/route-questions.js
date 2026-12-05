@@ -60,6 +60,17 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["leave home","evden çıkmak","assets/word-images/dec2026-p07/512/kelime-1.webp"],
+ ["leave school","okuldan ayrılmak","assets/word-images/dec2026-p07/512/kelime-2.webp"],
+ ["make a mistake","hata yapmak","assets/word-images/dec2026-p07/512/kelime-3.webp"],
+ ["make an effort","çaba göstermek","assets/word-images/dec2026-p07/512/kelime-4.webp"],
+ ["make my bed","yatağımı toplamak","assets/word-images/dec2026-p07/512/kelime-5.webp"],
+ ["neatly","düzenli biçimde","assets/word-images/dec2026-p07/512/kelime-6.webp"],
+ ["put clothes on","kıyafet giymek","assets/word-images/dec2026-p07/512/kelime-7.webp"],
+ ["set an alarm","alarm kurmak","assets/word-images/dec2026-p07/512/kelime-8.webp"],
+ ["She takes notes in class.","O derste not alır.","assets/word-images/dec2026-p07/512/kelime-9.webp"],
+ ["recharge","yeniden şarj etmek","assets/word-images/dec2026-p05/512/kelime-2.webp"],
+ ["return home","eve dönmek","assets/word-images/dec2026-p04/512/kelime-6.webp"],
  ["have a bath","banyo yapmak","assets/word-images/dec2026-p06/512/kelime-1.webp"],
  ["have a lie-in","geç kalkmak","assets/word-images/dec2026-p06/512/kelime-2.webp"],
  ["jogging","hafif tempolu koşu","assets/word-images/dec2026-p06/512/kelime-3.webp"],
