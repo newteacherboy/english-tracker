@@ -60,6 +60,16 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["have a bath","banyo yapmak","assets/word-images/dec2026-p06/512/kelime-1.webp"],
+ ["have a lie-in","geç kalkmak","assets/word-images/dec2026-p06/512/kelime-2.webp"],
+ ["jogging","hafif tempolu koşu","assets/word-images/dec2026-p06/512/kelime-3.webp"],
+ ["in a hurry","aceleyle","assets/word-images/dec2026-p06/512/kelime-4.webp"],
+ ["get back to","bir işe geri dönmek","assets/word-images/dec2026-p06/512/kelime-5.webp"],
+ ["extracurricular activities","ders dışı etkinlikler","assets/word-images/dec2026-p06/512/kelime-6.webp"],
+ ["check","kontrol etmek","assets/word-images/dec2026-p06/512/kelime-7.webp"],
+ ["do a task","görev yapmak","assets/word-images/dec2026-p06/512/kelime-8.webp"],
+ ["I usually wake up early.","Genellikle erken uyanırım.","assets/word-images/dec2026-p06/512/kelime-9.webp"],
+ ["I need to get back to studying.","Ders çalışmaya geri dönmem gerekiyor.","assets/word-images/dec2026-p06/512/kelime-5.webp"],
  ["casual clothes","gündelik kıyafetler","assets/word-images/dec2026-p05/512/kelime-1.webp"],
  ["charge","şarj etmek","assets/word-images/dec2026-p05/512/kelime-2.webp"],
  ["check messages","mesajları kontrol etmek","assets/word-images/dec2026-p05/512/kelime-3.webp"],
