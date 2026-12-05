@@ -725,7 +725,7 @@
       ['sentence-race','Cümle Yarışı','İlk bitişe ulaş · +10 takım puanı al','games-assets/arena-v1/blue-car.webp'],
       ['papi','Papi’ye Karşı Oyna','Beklemeden hızlı maç','friends-assets/papi-duel-petrol.webp']
     ];
-    return '<p class="dm-team-game-bonus"><span>En az %60 başarıyla bitir, <strong>takımına +10 puan</strong> kazandır. Sapan’da maçı kazan.</span></p>'+
+    return '<p class="dm-team-game-bonus"><span>Klasik düellolarda ve Kelime Yarışı’nda en az %60 başarıyla bitir. Sapan Düellosu’nu kazan veya Cümle Yarışı’nı birinci bitir. <strong>Takımına +10 puan</strong> kazandır.</span></p>'+
       '<div class="dm-team-duel-panel">'+modes.map(([id,title,copy,art])=>
         '<button type="button" class="dm-team-duel-option" data-team-action="'+id+'">'+
         '<img src="'+art+'" alt="" decoding="async"><span><b>'+title+'</b><small>'+copy+'</small></span>'+
