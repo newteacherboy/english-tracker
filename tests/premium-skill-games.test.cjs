@@ -77,24 +77,51 @@ test('saved success and failure use the common Papi result without claiming rewa
  }
 });
 
-test('both entries use the same intro and two targets while only the team entry requests a ticket',async()=>{
- for(const team of [false,true]){
-  const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:5}:{ok:true,runId:b.runId,playedLevel:5,rounds:[rounds[3],...rounds]});
-  try{
-   await f.w.dmPremiumSkillGames.open('word-goal',team?{team:true}:undefined);
-   assert.match(f.d.querySelector('.psg-course').textContent,/Seviye 5/);
-   f.d.querySelector('[data-team="fenerbahce"]').click();
-   f.d.querySelector('.psg-actions button').click();await turn();
-   const scene=connectScene(f);
-   assert.deepEqual(Array.from(scene.messages.find(d=>d.type==='question').options),['a','d']);
-   scene.emit('pick',{pick:3});
-   assert(!scene.messages.some(d=>d.type==='shot'));
-   scene.emit('pick',{pick:1});
-   const shot=scene.messages.find(d=>d.type==='shot');
-   assert.equal(shot.pick,1);
-   assert.equal(shot.correct,true);
-   assert.deepEqual(JSON.parse(f.w.localStorage.getItem('dm-premium-skill:word-goal:Ada')).picks,[3]);
-   assert.equal(f.calls[1].teamTicket,team?'team-ticket':undefined);
-  }finally{f.close();}
- }
+test('Oyunlar uses the standalone 3D game and preserves team preference',async()=>{
+ const f=fixture(()=>({ok:true,remaining:1}));
+ try{
+  f.w.eval(fs.readFileSync('ingilizce/kelime-golu.js','utf8'));
+  await f.w.kelimeGoluAc();
+  let frame=f.d.querySelector('#dmWordGoal3D iframe');
+  assert.match(frame.getAttribute('src'),/word-goal-3d\/index\.html/);
+  assert(!new URL(frame.src).searchParams.has('sahne'));
+  assert.equal(f.d.querySelector('#premiumSkillGame'),null);
+  assert.equal(f.calls.length,0);
+  const emit=(type,teamId)=>f.w.dispatchEvent(new f.w.MessageEvent('message',{
+   origin:f.w.location.origin,source:frame.contentWindow,data:{channel:'dm-word-goal-3d',type,teamId}
+  }));
+  emit('team-selected','fenerbahce');
+  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'fenerbahce');
+  f.w.dmPremiumSkillGames.close();
+  await f.w.dmPremiumSkillGames.open('word-goal');
+  frame=f.d.querySelector('#dmWordGoal3D iframe');
+  const messages=[];
+  frame.contentWindow.postMessage=data=>messages.push(data);
+  emit('ready');
+  assert.equal(messages.find(data=>data.type==='team-preference').teamId,'fenerbahce');
+  emit('team-restored','besiktas');
+  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'fenerbahce');
+  emit('team-selected','besiktas');
+  assert.equal(f.w.dmWordGoalTeams.savedTeam('Ada').id,'besiktas');
+ }finally{f.close();}
+});
+
+test('Takımım keeps its intro, two targets and team ticket',async()=>{
+ const f=fixture(b=>b.op==='status'?{ok:true,remaining:1,level:5}:{ok:true,runId:b.runId,playedLevel:5,rounds:[rounds[3],...rounds]});
+ try{
+  await f.w.dmPremiumSkillGames.open('word-goal',{team:true});
+  assert.match(f.d.querySelector('.psg-course').textContent,/Seviye 5/);
+  f.d.querySelector('[data-team="fenerbahce"]').click();
+  f.d.querySelector('.psg-actions button').click();await turn();
+  const scene=connectScene(f);
+  assert.deepEqual(Array.from(scene.messages.find(d=>d.type==='question').options),['a','d']);
+  scene.emit('pick',{pick:3});
+  assert(!scene.messages.some(d=>d.type==='shot'));
+  scene.emit('pick',{pick:1});
+  const shot=scene.messages.find(d=>d.type==='shot');
+  assert.equal(shot.pick,1);
+  assert.equal(shot.correct,true);
+  assert.deepEqual(JSON.parse(f.w.localStorage.getItem('dm-premium-skill:word-goal:Ada')).picks,[3]);
+  assert.equal(f.calls[1].teamTicket,'team-ticket');
+ }finally{f.close();}
 });
