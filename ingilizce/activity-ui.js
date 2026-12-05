@@ -395,7 +395,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Papi Kafa Kupası';
    frame.dataset.profile=account();
    frame.style.cssText='display:block;width:100%;height:100%;border:0';
-   frame.src='papi-kafa-kupasi/solo.html?v=20261208';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261206-match-controls';
    const closeMessage=event=>{
     if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
    };

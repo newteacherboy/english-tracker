@@ -122,6 +122,27 @@ main[data-mode=duel] #duelPad{bottom:14%;left:auto;right:2%;transform:none}
 #exit-game[hidden]{display:none}
 #commentator{top:13%}
 @media(max-width:540px) and (orientation:portrait){.menu-layout{grid-template-columns:1fr;gap:8px}.menu-hero{padding-left:0;text-align:center}.solo-card{gap:6px}#panel{padding-top:31px}}
+
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+main.is-playing{width:min(100dvw,177.77dvh);max-width:none;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+@media(orientation:portrait){
+ main.is-playing{position:fixed;left:50%;top:50%;width:min(100dvh,177.77dvw);transform:translate(-50%,-50%) rotate(90deg)}
+}
+main.is-playing :is(button,canvas,.hud){touch-action:none;-webkit-tap-highlight-color:transparent}
+.pad{bottom:3.5%;gap:clamp(5px,1.1cqw,14px)}
+main{container-type:inline-size}
+main .pad button,main .pad.right [data-key=lift]{width:clamp(37px,8.3cqw,105px);height:clamp(36px,7.4cqw,85px);padding:0;display:grid;place-items:center;min-width:0;border-radius:clamp(8px,1.6cqw,18px);background:linear-gradient(#3b526d,#1b2b43);border:1px solid #9fb4d264;box-shadow:0 4px 0 #091221,0 6px 13px #070f2060,inset 0 1px 0 #ffffff50;font-size:clamp(18px,4cqw,42px)}
+main .pad.right [data-key=shot]{background:linear-gradient(#ed7766,#b44237);border-color:#ffb4a5;box-shadow:0 4px 0 #732b26,0 6px 13px #070f2060,inset 0 1px #ffffff60}
+main .pad.right [data-key=lift]{background:linear-gradient(#607eb3,#314d79)}
+main .pad button.is-held{transform:translateY(3px);filter:brightness(1.22);box-shadow:0 1px 0 #091221}
+#pause-game{position:absolute;top:3%;left:2%;z-index:2;background:#1b2b43;box-shadow:0 3px #0a1321;padding:5px 9px;font-size:clamp(11px,2cqw,20px)}
+#pause-game[hidden],#pause-panel[hidden]{display:none}
+#pause-panel{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0b1629c9;padding:8px}
+.pause-card{width:min(90%,350px);background:#fffaf5;color:#263246;text-align:center;border-radius:18px;padding:clamp(10px,2cqw,22px);box-shadow:0 5px 0 #dbcfc8,0 12px 32px #0006}
+.pause-card h2{margin:0 0 10px;font-size:clamp(15px,3cqw,28px)}
+.pause-card button{font-size:clamp(11px,1.8cqw,16px);padding:7px 12px}
+#quit-game{background:#eae5e2;color:#273445}
+main.is-playing #exit-game{display:none}
 </style>
 <main><canvas width="960" height="540" aria-label="Papi Kafa Kupası futbol sahası"></canvas>
 <div class="hud"><span><span id="homeTeam">SEN</span> <strong id="home">0</strong></span><b id="clock">0:40</b><span><strong id="away">0</strong> <span id="awayTeam">PAPİ</span></span></div>
@@ -148,6 +169,8 @@ main[data-mode=duel] #duelPad{bottom:14%;left:auto;right:2%;transform:none}
 <section id="quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
 <div class="quiz-card"><p id="quiz-label"></p><h2 id="quiz-title"></h2><p id="quiz-result" role="status"></p><div id="quiz-buttons"></div></div></section>
 <div id="power-status" role="status"></div>
+<button id="pause-game" type="button" hidden aria-label="Oyunu durdur">Ⅱ Durdur</button>
+<section id="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="pause-card"><h2 id="pause-title">Maç durduruldu</h2><button id="resume-game" type="button">Devam et</button> <button id="quit-game" type="button">Çıkış</button></div></section>
 <button id="exit-game" type="button" aria-label="Oyunlara dön">‹ Oyunlar</button><button id="mute" aria-label="Sesi kapat">Ses açık</button></main>
 <script>
 const get=id=>document.getElementById(id);
@@ -234,7 +257,11 @@ const specialGoals={
  equalizer:['They’re level!','Skor eşitlendi!'],
  opener:['The opening goal!','Maçın ilk golü!']
 };
-let goalLine=0,lastGoalLine='',applauseBuffer;
+let goalLine=0,lastGoalLine='',crowdBuffer,crowdSource;
+const crowdUrl='applause.mp3';
+const crowdAudio=new Audio(crowdUrl);
+crowdAudio.preload='auto';crowdAudio.volume=.82;
+let crowdLoad=null;
 async function enableAudio(){
  const AudioEngine=window.AudioContext||window.webkitAudioContext;
  if(!audio&&AudioEngine)audio=new AudioEngine();
@@ -254,32 +281,25 @@ function commentOnGoal(index){
  }
  lastGoalLine=line[0];announce('goal',true,line);
 }
+function prepareCrowd(){
+ if(!audio||crowdLoad)return;
+ crowdLoad=fetch(crowdUrl).then(response=>{
+  if(!response.ok)throw Error('Crowd audio unavailable');
+  return response.arrayBuffer();
+ }).then(data=>audio.decodeAudioData(data)).then(buffer=>{crowdBuffer=buffer;}).catch(()=>{crowdLoad=null;});
+}
+function stopCrowd(){
+ if(crowdSource){try{crowdSource.stop();}catch{}crowdSource=null;}
+ crowdAudio.pause();crowdAudio.currentTime=0;
+}
 function applause(){
- if(!audio||muted)return;
- if(!applauseBuffer){
-  const rate=audio.sampleRate;
-  applauseBuffer=audio.createBuffer(1,Math.ceil(rate*1.85),rate);
-  const samples=applauseBuffer.getChannelData(0);
-  for(let clap=0;clap<105;clap++){
-   const nearby=clap<7;
-   const offset=Math.floor((nearby?clap*.135:Math.random()*1.65)*rate);
-   const strength=nearby?.8:.17+Math.random()*.21;
-   let low=0;
-   for(let i=0;i<rate*.08;i++){
-    const t=i/rate, noise=Math.random()*2-1;
-    low+=.24*(noise-low);
-    const tail=Math.exp(-t*76);
-    const attack=Math.min(1,t*700);
-    samples[offset+i]+=((noise-low)*.56+low+Math.sin(t*2*Math.PI*390)*.18)*strength*attack*tail;
-   }
-  }
-  for(let i=0;i<samples.length;i++){
-   const fade=Math.min(1,(samples.length-i)/(rate*.32));
-   samples[i]=Math.tanh(samples[i]*2.1)*fade;
-  }
- }
- const node=audio.createBufferSource();node.buffer=applauseBuffer;
- node.connect(audio.destination);node.start();
+ if(muted)return;
+ stopCrowd();
+ if(crowdBuffer&&audio?.state==='running'){
+  const source=audio.createBufferSource(),gain=audio.createGain();
+  source.buffer=crowdBuffer;gain.gain.value=.82;
+  source.connect(gain).connect(audio.destination);source.start();crowdSource=source;
+ }else crowdAudio.play().catch(()=>{});
 }
 const quizBank=[
  ['goal','gol','direk','savunma'],
@@ -324,7 +344,7 @@ function askQuiz(){
  const p=player;
  const name=get(p===player?'homeTeam':'awayTeam').textContent;
  const [word,answer,...wrong]=quizDeck[id];
- quizPaused=true;pressed.clear();speech?.cancel();
+ quizPaused=true;clearControls();speech?.cancel();
  get('quiz-label').textContent=(id+1)+' / 2 · '+name;
  get('quiz-title').textContent='“'+word+'” ne demek?';
  get('quiz-result').textContent='';get('quiz-buttons').replaceChildren();
@@ -383,8 +403,27 @@ function kickoff(direction){
  Object.assign(rival,{x:675,y:floor,vx:0,vy:0,shot:0});
  Object.assign(ball,{x:480,y:249,vx:direction*110,vy:-35,spin:0});
 }
+const stage=document.querySelector('main');
+let pausedByPlayer=false;
+function setPaused(paused){
+ pausedByPlayer=paused;clearControls();
+ get('pause-panel').hidden=!paused;
+ if(paused){speech?.cancel();stopCrowd();get('resume-game').focus();}
+ else if(active)get('pause-game').focus();
+}
+function startLandscape(){
+ stage.classList.add('is-playing');
+ get('pause-game').hidden=false;
+ try{Promise.resolve(window.screen?.orientation?.lock?.('landscape')).catch(()=>{});}catch{}
+}
+function endLandscape(){
+ stage.classList.remove('is-playing');
+ get('pause-game').hidden=true;
+ get('pause-panel').hidden=true;pausedByPlayer=false;clearControls();
+ try{window.screen?.orientation?.unlock?.();}catch{}
+}
 function start(){
- enableAudio().catch(()=>{});goalLine=0;lastGoalLine='';scores=[0,0];time=40;active=true;pause=.65;
+ enableAudio().then(prepareCrowd).catch(()=>{});startLandscape();goalLine=0;lastGoalLine='';scores=[0,0];time=40;active=true;pause=.65;
  pressed.clear();sparks.length=0;kickoff(1);get('panel').hidden=true;get('event').textContent='BAŞLA!';tone(920,.2,.07,1320);hud();
  level=Number(get('level').value)||1;
  Object.assign(rival,characters[['tilki','panda','aslan','rakun','penguen'][level-1]]);
@@ -396,7 +435,7 @@ function hud(){
  get('clock').textContent='0:'+String(Math.ceil(time)).padStart(2,'0');
 }
 function finish(){
- active=false;endQuiz();speech?.cancel();
+ active=false;endQuiz();endLandscape();speech?.cancel();
  get('commentator').hidden=true;
  get('event').textContent='';get('panel').hidden=false;
  if(scores[0]>scores[1]&&level===unlockedLevel){
@@ -411,7 +450,7 @@ function finish(){
 function goal(index){
  scores[index]++;hud();get('event').textContent='GOL!';
  for(let i=0;i<65;i++)sparks.push({x:index===0?right:left,y:ball.y,vx:(Math.random()-.5)*470,vy:-Math.random()*220,life:.5+Math.random(),color:i%2?'#ffce7d':'#ff705b'});
- tone(440,.44,.15,880);applause();
+ applause();
  commentOnGoal(index);
  pause=1.3;
 }
@@ -462,7 +501,7 @@ function releaseTrappedBall(dt){
 }
 function physics(dt){
  for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=305*dt;s.life-=dt;}
- if(!active||quizPaused)return;
+ if(!active||quizPaused||pausedByPlayer)return;
  if(countdown>0){
   countdown=Math.max(0,countdown-dt);
   if(countdown>0)get('event').textContent=Math.ceil(countdown);
@@ -480,7 +519,7 @@ function physics(dt){
  time=Math.max(0,time-dt);hud();
  if(!time){finish();return;}
  if(quizIndex<quizTimes.length&&time<=quizTimes[quizIndex]){askQuiz();return;}
- motion(player,Number(pressed.has('right'))-Number(pressed.has('left')),pressed.has('jump'),pressed.has('shot'),dt,pressed.has('lift'));
+ motion(player,Number(held('right'))-Number(held('left')),held('jump'),held('shot'),dt,held('lift'));
   const target=clamp(ball.x+ball.vx*(level*.05)+25,218,818);
   motion(rival,Math.abs(target-rival.x)<17?0:Math.sign(target-rival.x)*(.51+level*.087),
    Math.abs(ball.x-rival.x)<44+level*5&&ball.y<326&&ball.y>205&&ball.vy>0,
@@ -614,14 +653,33 @@ function frame(now){
  c.globalAlpha=1;requestAnimationFrame(frame);
 }
 const keys={KeyA:'left',KeyD:'right',KeyW:'jump',Space:'shot',KeyE:'lift',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump'};
-addEventListener('keydown',e=>{if(active&&!quizPaused&&keys[e.code]){e.preventDefault();pressed.add(keys[e.code]);}});
+addEventListener('keydown',e=>{if(active&&!quizPaused&&!pausedByPlayer&&keys[e.code]){e.preventDefault();pressed.add(keys[e.code]);}});
 addEventListener('keyup',e=>pressed.delete(keys[e.code]));
-addEventListener('blur',()=>pressed.clear());
+const touchKeys=new Map();
+function clearControls(){
+ pressed.clear();
+ for(const {button} of touchKeys.values())button.classList.remove('is-held');
+ touchKeys.clear();
+}
+addEventListener('blur',clearControls);
+stage.addEventListener('contextmenu',event=>{if(active)event.preventDefault();});
+stage.addEventListener('selectstart',event=>{if(active)event.preventDefault();});
 for(const button of document.querySelectorAll('[data-key]')){
  const key=button.dataset.key;
- button.addEventListener('pointerdown',e=>{button.setPointerCapture(e.pointerId);pressed.add(key);});
- for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,()=>pressed.delete(key));
+ button.addEventListener('pointerdown',event=>{
+  if(!active||quizPaused||pausedByPlayer)return;
+  event.preventDefault();
+  button.setPointerCapture(event.pointerId);
+  touchKeys.set(event.pointerId,{key,button});
+  button.classList.add('is-held');
+ });
+ const release=event=>{
+  touchKeys.delete(event.pointerId);
+  if(![...touchKeys.values()].some(pointer=>pointer.button===button))button.classList.remove('is-held');
+ };
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,release);
 }
+const held=key=>pressed.has(key)||[...touchKeys.values()].some(pointer=>pointer.key===key);
 for(const [kind,character] of Object.entries(characters)){
  if(!extraCharacters[kind])continue;
  const button=document.createElement('button');
@@ -675,9 +733,20 @@ function drawSelectedPortrait(){
 }
 const exit=get('exit-game');
 exit.hidden=window.parent===window;
-exit.onclick=()=>window.parent.postMessage({channel:'dm-kafa-kupasi',type:'close'},location.origin);
+function quitGame(){
+ active=false;endQuiz();endLandscape();speech?.cancel();stopCrowd();
+ if(window.parent!==window){
+  window.parent.postMessage({channel:'dm-kafa-kupasi',type:'close'},location.origin);return;
+ }
+ get('panel').hidden=false;get('commentator').hidden=true;get('event').textContent='';
+}
+exit.onclick=quitGame;
+get('quit-game').onclick=quitGame;
+get('pause-game').onclick=()=>{if(active&&!quizPaused)setPaused(true);};
+get('resume-game').onclick=()=>setPaused(false);
+addEventListener('pagehide',()=>{endLandscape();stopCrowd();});
 drawSelectedPortrait();
 get('start').onclick=start;
-get('mute').onclick=()=>{muted=!muted;if(muted)speech?.cancel();get('mute').textContent=muted?'Ses kapalı':'Ses açık';get('mute').ariaLabel=muted?'Sesi aç':'Sesi kapat';};
+get('mute').onclick=()=>{muted=!muted;if(muted){speech?.cancel();stopCrowd();}get('mute').textContent=muted?'Ses kapalı':'Ses açık';get('mute').ariaLabel=muted?'Sesi aç':'Sesi kapat';};
 kickoff(1);updateTeams();requestAnimationFrame(frame);
 </script></html>
