@@ -30,7 +30,12 @@
 
   window.dmParentHomework = function create({ render, api, esc, returnToList }) {
     let root;
-    const stopAudio = () => window.speechSynthesis?.cancel();
+    let audioRun = 0;
+    const stopAudio = () => {
+      audioRun++;
+      window.dmSharedVoice?.cancel();
+      window.speechSynthesis?.cancel();
+    };
     function close() {
       stopAudio();
       root = null;
@@ -62,11 +67,18 @@
           const status = root.querySelector('[data-hw-audio-status]');
           try {
             stopAudio();
-            const message = new SpeechSynthesisUtterance(content.lines.map(line => line[1]).join(' '));
-            message.lang = 'en-GB';
-            message.rate = .85;
-            message.onerror = () => { status.textContent = 'Ses açılamadı. Metni okuyarak devam edebilirsin.'; };
-            window.speechSynthesis.speak(message);
+            const run = audioRun;
+            const lines = content.lines.map(line => line[1]).filter(Boolean);
+            const full = lines.join(' ');
+            const queue = window.dmSharedVoice?.urlFor(full,'en') ? [full] : lines;
+            let i = 0;
+            function next(){
+              if(run !== audioRun || i >= queue.length)return;
+              window.dmPlayEnglishLine(queue[i++],.85,next,()=>{
+                if(run === audioRun)status.textContent = 'Ses açılamadı. Metni okuyarak devam edebilirsin.';
+              });
+            }
+            next();
           } catch {
             status.textContent = 'Ses açılamadı. Metni okuyarak devam edebilirsin.';
           }
