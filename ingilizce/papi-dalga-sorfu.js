@@ -148,6 +148,11 @@
   }
 
   function drawUnique(pool) {
+    for(let n=0;n<12;n++){
+      const picked=pool[Math.floor(Math.random()*pool.length)];
+      const key=picked.en.toLocaleLowerCase('en');
+      if(!sessionUsedEn.has(key)){sessionUsedEn.add(key);return picked;}
+    }
     let avail = pool.filter(w => !sessionUsedEn.has(w.en.toLocaleLowerCase('en')));
     if (!avail.length) {
       for (const w of pool) sessionUsedEn.delete(w.en.toLocaleLowerCase('en'));
@@ -311,25 +316,63 @@
     }
   };
 
+  const surfClips = new Map();
+  let surfVoiceSource = null;
+  function loadSurfClip(text) {
+    const url = window.dmSharedVoice?.urlFor(text,'en');
+    if (!url || !audioCtx || typeof audioCtx.decodeAudioData !== 'function') return null;
+    if (!surfClips.has(url)) {
+      if (surfClips.size >= 12) surfClips.delete(surfClips.keys().next().value);
+      const controller = new AbortController();
+      const timeout = setTimeout(()=>controller.abort(),4000);
+      const clip = fetch(url,{signal:controller.signal}).then(response => {
+        if (!response.ok) throw Error('audio');
+        return response.arrayBuffer();
+      }).then(bytes => audioCtx.decodeAudioData(bytes)).catch(() => {
+        if(surfClips.get(url)===clip) surfClips.delete(url);
+        return null;
+      }).finally(()=>clearTimeout(timeout));
+      surfClips.set(url,clip);
+    }
+    return surfClips.get(url);
+  }
+  function stopSurfVoice(){
+    ++voiceSerial;
+    clearTimeout(voiceTimer);
+    if(surfVoiceSource){
+      surfVoiceSource.onended=null;
+      try{surfVoiceSource.stop();surfVoiceSource.disconnect();}catch{}
+      surfVoiceSource=null;
+    }
+    window.dmSharedVoice?.cancel();
+    if(window.speechSynthesis?.speaking || window.speechSynthesis?.pending)window.speechSynthesis.cancel();
+  }
   function speakWord(text) {
     if (muted || !text) return;
-    const serial = ++voiceSerial;
-    clearTimeout(voiceTimer);
-    const restore = () => { if (serial === voiceSerial && state.running && !state.paused) duckMusic(false); };
-    duckMusic(true);
-    voiceTimer = setTimeout(restore, Math.max(1800, Math.min(4400, text.length * 105)));
-    try {
-      if (typeof window.sharedVoiceSpeak === 'function') { window.sharedVoiceSpeak(text, 'en-US'); return; }
-      if (typeof window.sesliOku === 'function') { window.sesliOku(text); return; }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'en-US'; u.rate = 0.94;
-        u.onend = restore;
-        u.onerror = restore;
-        window.speechSynthesis.speak(u);
-      }
-    } catch {}
+    stopSurfVoice();
+    const serial = voiceSerial;
+    const current = () => serial === voiceSerial && state.running && !state.paused && !muted;
+    const restore = () => { if (current()) duckMusic(false); };
+    // Finish the collision and render this frame before starting audio work.
+    voiceTimer = setTimeout(async () => {
+      if (!current()) return;
+      try {
+        const buffer = await loadSurfClip(text);
+        if (!current()) return;
+        duckMusic(true);
+        if (buffer && audioCtx.state === 'running') {
+          const source = audioCtx.createBufferSource();
+          surfVoiceSource = source;
+          source.buffer = buffer;
+          source.playbackRate.value = .94;
+          source.connect(audioCtx.destination);
+          source.onended = () => {source.disconnect();if(surfVoiceSource===source)surfVoiceSource=null;restore();};
+          source.start();
+        } else {
+          window.dmPlayEnglishLine(text,.94,restore,restore);
+        }
+      } catch { restore(); }
+    },0);
   }
 
   /* ===== DOM OVERLAY BUILDER (GİRİŞ A + SONUÇ A) ===== */
@@ -533,7 +576,7 @@
       muted = !muted;
       if (muted) {
         if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setTargetAtTime(0,audioCtx.currentTime,0.04); }
-        try { window.speechSynthesis?.cancel(); } catch {}
+        stopSurfVoice();
       } else { ensureAudio(); duckMusic(false); if (state.running && !state.paused) speakWord(state.currentWord.en); }
       root.querySelector('#dsMuteIco').style.opacity = muted ? '0.4' : '1';
     };
@@ -764,22 +807,24 @@
 
   const buoyArt = new Map();
 
-  function buoyArtwork(text) {
-    if (!buoyArt.has(text)) {
+  function buoyArtwork(text,en) {
+    const key = JSON.stringify([en || '', text]);
+    if (!buoyArt.has(key)) {
+      if (buoyArt.size >= 48) buoyArt.delete(buoyArt.keys().next().value);
       const art = new Image();
-      buoyArt.set(text, art);
-      window.DMWordImagePool?.resolveTranslation?.(text, 256).then(path => {
-        if (path) art.src = path;
-      }).catch(() => {});
+      art.decoding = 'async';
+      buoyArt.set(key, art);
+      const pool = window.DMWordImagePool;
+      const path = en ? pool?.resolve(en,text,256) : pool?.resolveTranslation(text,256);
+      path?.then(src => { if(src) art.src = src; }).catch(() => {});
     }
-    return buoyArt.get(text);
+    return buoyArt.get(key);
   }
 
   function nextWord(announce = true) {
-    buoyArt.clear();
     if(rewardSession?.question){
       const q=rewardSession.question;state.currentWord={en:q.en,tr:''};state.timeLeft=ROUND_SECONDS;
-      rewardSession.options=q.options.map((text,pick)=>({text,pick,art:buoyArtwork(text)}));
+      rewardSession.options=q.options.map((text,pick)=>({text,pick,art:buoyArtwork(text,pick===q.correctPick?q.en:null)}));
       rewardSession.nextOption=0;rewardSession.spawnCount=0;
       state.spawnTimer=Math.min(state.spawnTimer,.18);
       root.querySelector('#dsWord').textContent=q.en;
@@ -791,7 +836,7 @@
     const useOwn = (levelCycleIndex % 3) < 2;
     levelCycleIndex++;
     state.currentWord = useOwn ? drawUnique(pools.own) : drawUnique(pools.mix);
-    buoyArtwork(state.currentWord.tr);
+    buoyArtwork(state.currentWord.tr,state.currentWord.en);
     state.timeLeft = ROUND_SECONDS;
     state.wrongSinceTarget = 0;
     if (root) {
@@ -803,9 +848,12 @@
 
   function pickDistractor(excludeTr) {
     const pools = buildPools();
-    const avail = pools.all.filter(w => w.tr !== excludeTr && w.tr !== lastDistractorTr);
-    const chosen = (avail.length ? avail : pools.all)[Math.floor(Math.random() * (avail.length || pools.all.length))].tr;
-    lastDistractorTr = chosen;
+    let chosen = pools.all[Math.floor(Math.random()*pools.all.length)];
+    if(chosen.tr===excludeTr || chosen.tr===lastDistractorTr){
+      const options=pools.all.filter(w=>w.tr!==excludeTr && w.tr!==lastDistractorTr);
+      if(options.length)chosen=options[Math.floor(Math.random()*options.length)];
+    }
+    lastDistractorTr = chosen.tr;
     return chosen;
   }
 
@@ -834,7 +882,7 @@
 
     if (!targetActive && (state.wrongSinceTarget >= 2 || (state.wrongSinceTarget >= 1 && Math.random() < 0.52))) {
       state.wrongSinceTarget = 0;
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text: state.currentWord.tr, art: buoyArtwork(state.currentWord.tr), question: state.currentWord, correct: true, hit: false });
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: state.currentWord.tr, art: buoyArtwork(state.currentWord.tr,state.currentWord.en), question: state.currentWord, correct: true, hit: false });
       return;
     }
 
@@ -848,8 +896,8 @@
     const roll = Math.random();
     if (roll < 0.48) {
       state.wrongSinceTarget++;
-      const text = pickDistractor(state.currentWord.tr);
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text, art: buoyArtwork(text), question: state.currentWord, correct: false, hit: false });
+      const word = pickDistractor(state.currentWord.tr);
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: word.tr, art: buoyArtwork(word.tr,word.en), question: state.currentWord, correct: false, hit: false });
     } else if (roll < 0.68) {
       state.objects.push({ type: 'ramp', lane, z: 1.04, hit: false });
     } else if (roll < 0.88) {
@@ -859,8 +907,8 @@
       state.objects.push({ type: 'shield', lane, z: 1.04, hit: false });
     } else {
       state.wrongSinceTarget++;
-      const text = pickDistractor(state.currentWord.tr);
-      state.objects.push({ type: 'buoy', lane, z: 1.05, text, art: buoyArtwork(text), question: state.currentWord, correct: false, hit: false });
+      const word = pickDistractor(state.currentWord.tr);
+      state.objects.push({ type: 'buoy', lane, z: 1.05, text: word.tr, art: buoyArtwork(word.tr,word.en), question: state.currentWord, correct: false, hit: false });
     }
   }
 
@@ -1615,7 +1663,7 @@
     state.paused = !state.paused;
     root?.querySelector('#dsPauseModal')?.classList.toggle('open', state.paused);
     if (state.paused) {
-      clearTimeout(voiceTimer); ++voiceSerial; try { window.speechSynthesis?.cancel(); } catch {}
+      stopSurfVoice();
       if (musicGain && audioCtx) { musicGain.gain.cancelScheduledValues(audioCtx.currentTime); musicGain.gain.setTargetAtTime(0,audioCtx.currentTime,.04); }
     } else if (!muted) { ensureAudio(); duckMusic(false); speakWord(state.currentWord.en); }
   }
@@ -1625,8 +1673,7 @@
     const completedRun=rewardSession;
     finishRewardSession();
     cancelAnimationFrame(rafId);
-    stopMusic(); clearTimeout(voiceTimer); ++voiceSerial;
-    try { window.speechSynthesis?.cancel(); } catch {}
+    stopMusic(); stopSurfVoice();
 
     root.querySelector('#dsEndTitle').textContent = state.wordsCaught >= 5 ? 'Harika sörf yaptın!' : 'Tatlı bir denemeydi!';
     root.querySelector('#dsEndSub').textContent = `${reason} · ${state.wordsCaught} kelime yakaladın!`;
@@ -1692,8 +1739,7 @@
     finishRewardSession();
     state.running = false; state.paused = false;
     cancelAnimationFrame(rafId);
-    stopMusic(); clearTimeout(voiceTimer); ++voiceSerial;
-    try { window.speechSynthesis?.cancel(); } catch {}
+    stopMusic(); stopSurfVoice();
     if (root) {
       root.hidden = true;
       root.querySelector('#dsPauseModal')?.classList.remove('open');
