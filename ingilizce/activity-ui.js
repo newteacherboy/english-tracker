@@ -364,10 +364,12 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   return card;
  }
  const kafaLaunchAt=Date.parse('2026-12-08T15:30:00+03:00');
+ const kafaEarlyAccess=()=>!window.dmTeacherPortalMode&&
+  account().trim().toLocaleLowerCase('tr-TR').replace(/ı/g,'i')==='irmak';
  let kafaLaunchTimer=null,kafaEntryBusy=false,kafaOverlay=null;
  async function openKafaKupasi(){
   if(kafaOverlay||kafaEntryBusy)return;
-  if(Date.now()<kafaLaunchAt){
+  if(Date.now()<kafaLaunchAt&&!kafaEarlyAccess()){
    window.yoToast?.('Papi Kafa Kupası 8 Aralık saat 15.30’da açılıyor.');
    return;
   }
@@ -382,7 +384,9 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(!response.ok)throw new Error('Membership status unavailable');
    const status=await response.json();
    if(token!==localStorage.getItem('ing_token')||window.dmTeacherPortalMode)return;
-   if(status.role!=='student'||status.plan!=='premium_pro'){premiumPlans('papi-kafa-kupasi');return;}
+   const early=Date.now()<kafaLaunchAt&&kafaEarlyAccess();
+   if(Date.now()<kafaLaunchAt&&!early)return;
+   if(status.role!=='student'||(!early&&status.plan!=='premium_pro')){premiumPlans('papi-kafa-kupasi');return;}
    const opener=document.activeElement;
    const overlay=document.createElement('dialog');
    overlay.setAttribute('aria-label','Papi Kafa Kupası');
@@ -412,10 +416,11 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.querySelector('.farm-launch-play').onclick=openKafaKupasi;
   card.querySelector('.launch-premium-pro').onclick=openKafaKupasi;
   const paint=item=>{
-   const remaining=Math.max(0,Math.ceil((kafaLaunchAt-Date.now())/1000));
+   const early=Date.now()<kafaLaunchAt&&kafaEarlyAccess();
+   const remaining=early?0:Math.max(0,Math.ceil((kafaLaunchAt-Date.now())/1000));
    paintLaunchCountdown(item,remaining);
    item.dataset.playable=String(!remaining);
-   item.querySelector('.farm-launch-tag').textContent=remaining?'8 ARALIK · 15.30':'YENİ OYUN';
+   item.querySelector('.farm-launch-tag').textContent=remaining?'8 ARALIK · 15.30':early?'ERKEN ERİŞİM':'YENİ OYUN';
    item.querySelector('.farm-launch-play').textContent=remaining?'Açılış 15.30':'Oyna';
   };
   paint(card);
