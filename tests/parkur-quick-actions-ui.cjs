@@ -80,9 +80,16 @@ const badge=campaign.slice(campaign.indexOf('let parkurBusy = false;'),campaign.
   window.dmPapiChat={open(){window.papiClicked=true;}};
  });
  await page.addScriptTag({content:fs.readFileSync(path.join(dir,'bottom-nav.js'),'utf8')});
- await page.locator('#bottomNavMobile [data-ekran="tab-profile-menu"]').click();
+ const profile=page.locator('#bottomNavMobile [data-ekran="tab-profile-menu"]');
+ await profile.click();
  const shortcuts=page.getByRole('dialog',{name:'Kısayollar'});
+ const centre=page.locator('#rtProfileBackdrop > .pa-cards');
+ assert(await centre.isVisible());
  assert.deepEqual(await shortcuts.locator('[data-shortcut] span').allTextContents(),['Mağaza','Kelime Tekrarı','Papi ile Görüntülü Konuş','Premium Paketler','Benim Merkezim']);
+ await shortcuts.getByRole('button',{name:'Kısayolları kapat'}).click();
+ assert.equal(await shortcuts.count(),0);
+ assert(await page.getByRole('dialog',{name:'Benim Merkezim'}).isVisible());
+ await profile.click();
  await shortcuts.getByRole('button',{name:'Papi ile Görüntülü Konuş'}).click();
  assert.equal(await page.evaluate(()=>window.papiClicked),true);
  assert.equal(await shortcuts.count(),0);

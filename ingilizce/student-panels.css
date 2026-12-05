@@ -68,10 +68,10 @@ html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-footer b
 }
 
 /* Avatar shortcuts sit directly above the bottom dock. */
-html body #rtProfileBackdrop.dm-student-shortcuts {
- position:fixed!important;inset:0!important;display:flex!important;align-items:flex-end!important;
- justify-content:center!important;z-index:2147483540!important;background:#19113766!important;
- padding:10px 8px var(--dm-profile-dock-space,calc(68px + env(safe-area-inset-bottom,0px)))!important;
+html body #rtProfileBackdrop > .dm-student-shortcuts {
+ position:absolute;inset:0;display:flex;align-items:flex-end;
+ justify-content:center;z-index:2;background:#19113766;
+ padding:10px 8px var(--dm-shortcuts-dock-space,var(--dm-profile-dock-space,calc(68px + env(safe-area-inset-bottom,0px))));
  box-sizing:border-box!important;backdrop-filter:none!important;
 }
 .dm-shortcut-sheet {

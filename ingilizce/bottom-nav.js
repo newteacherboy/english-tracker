@@ -3,7 +3,7 @@
 const layout=window.dmTeacherPortalMode?[['tab-aktiviteler','Oyunlar','game'],['tab-derscalis','Ders Çalış','book'],['tab-profile-menu','Profilim','profile'],['tab-teacher-portal','Öğretmen Paneli','teacher']]:[['tab-duel-home','Düello','duel'],['tab-dunya','Parkur','path'],['tab-aktiviteler','Oyunlar','game'],['tab-meduakis','Takımım','friends'],['tab-rankings','Sıralamam','ranking'],['tab-profile-menu','Profil','profile']];
 // A profile dialog always has a real primary destination beneath it.
 let primaryId=window.dmTeacherPortalMode?'tab-aktiviteler':'tab-dunya';
-function rememberPrimary(){const id=layout.slice(0,-1).map(x=>x[0]).find(id=>document.getElementById(id)?.classList.contains('active'));if(id)primaryId=id;}
+function rememberPrimary(){const id=[...layout.slice(0,-1).map(x=>x[0]),'tab-magaza'].find(id=>document.getElementById(id)?.classList.contains('active'));if(id)primaryId=id;}
 function restorePrimary(){
  rememberPrimary();
  if(document.querySelector('.dc-fullscreen-overlay.active'))return;
@@ -21,7 +21,10 @@ function syncProfileDock(){
  const panel=document.getElementById('rtProfileBackdrop'),dock=document.getElementById('bottomNavMobile');
  if(!panel||!dock)return;
  const top=dock.getBoundingClientRect().top;
- if(top>0)panel.style.setProperty('--dm-profile-dock-space',Math.ceil(window.innerHeight-top+(panel.classList.contains('dm-student-shortcuts')?7:12))+'px');
+ if(top<=0)return;
+ panel.style.setProperty('--dm-profile-dock-space',Math.ceil(window.innerHeight-top+12)+'px');
+ const shortcuts=panel.querySelector(':scope > .dm-student-shortcuts');
+ if(shortcuts)shortcuts.style.setProperty('--dm-shortcuts-dock-space',Math.ceil(Math.max(7,panel.getBoundingClientRect().bottom-top+7))+'px');
 }
 function close(restore=true){const panel=document.getElementById('rtProfileBackdrop');if(!panel)return;if(restore)restorePrimary();panel.remove();document.getElementById('bottomNavMobile')?.querySelector('[data-ekran="tab-profile-menu"]')?.setAttribute('aria-expanded','false');window.dcBottomNavSenkronize?.();}
 const quickLinks=[
@@ -29,43 +32,58 @@ const quickLinks=[
  ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.(),1],
  ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.'),2],
  ['Premium Paketler',()=>window.DMSatis?.planlar?.('profil-kisayollar')],
- ['Benim Merkezim',()=>window.dmProfileMenuAc(),3]
+ ['Benim Merkezim',null,3]
 ];
 function openQuickMenu(button){
- if(document.getElementById('rtProfileBackdrop')){close();button.focus();return;}
- const visiblePrimary=layout.slice(0,-1).some(([id])=>document.querySelector('#'+id+'.active:not([data-dm-nav-suspended])')?.getClientRects().length);
- const duel=document.getElementById('dmDuelHome');
- if(window.dmViewHistory?.profileDockReturn?.() || window.dmProfileReturnPending || (!visiblePrimary && (!duel || duel.hidden))){
-  window.dmDuelHomeClose?.();
-  window.dmProfileReturnPending=false;
-  primaryId='tab-dunya';
-  window.dunyaAc?.();
+ let centre=document.getElementById('rtProfileBackdrop');
+ const opened=centre?.querySelector(':scope > .dm-student-shortcuts');
+ if(opened){opened.querySelector('[data-shortcut-close]').click();return;}
+ if(!centre){
+  const visiblePrimary=layout.slice(0,-1).some(([id])=>document.querySelector('#'+id+'.active:not([data-dm-nav-suspended])')?.getClientRects().length);
+  const duel=document.getElementById('dmDuelHome');
+  if(window.dmViewHistory?.profileDockReturn?.()||window.dmProfileReturnPending||(!visiblePrimary&&(!duel||duel.hidden))){
+   window.dmDuelHomeClose?.();
+   window.dmProfileReturnPending=false;
+   primaryId='tab-dunya';
+   window.dunyaAc?.();
+  }
+  window.dmProfileMenuAc();
+  centre=document.getElementById('rtProfileBackdrop');
  }
- rememberPrimary();
+ centre?.querySelector('[data-centre="back"]')?.click();
+ const centreDialog=centre?.querySelector(':scope > .rt-profile');
+ if(!centreDialog)return;
  const backdrop=document.createElement('div');
- backdrop.id='rtProfileBackdrop';
- backdrop.className='rt-profile-backdrop dm-student-shortcuts';
+ backdrop.className='dm-student-shortcuts';
  backdrop.innerHTML='<section class="dm-shortcut-sheet" role="dialog" aria-modal="true" aria-labelledby="dmShortcutTitle">'+
   '<header><h2 id="dmShortcutTitle">Kısayollar</h2><button type="button" data-shortcut-close aria-label="Kısayolları kapat">×</button></header>'+
   quickLinks.map(([label,,icon],index)=>'<button type="button" data-shortcut="'+index+'">'+(icon===undefined?'<img width="42" height="37" style="object-fit:contain" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">':'<i aria-hidden="true" style="--shortcut-icon:'+(icon*100/3)+'%"></i>')+'<span>'+label+'</span><b aria-hidden="true">›</b></button>').join('')+'</section>';
- function dismiss(){close();button.focus({preventScroll:true});}
+ function dismiss(){
+  backdrop.remove();
+  centreDialog.removeAttribute('inert');
+  (centreDialog.querySelector('.rt-close')||button).focus({preventScroll:true});
+ }
  backdrop.addEventListener('click',event=>{
+  event.stopPropagation();
   if(event.target===backdrop||event.target.closest('[data-shortcut-close]')){dismiss();return;}
   const link=event.target.closest('[data-shortcut]');
   if(!link)return;
+  const action=quickLinks[Number(link.dataset.shortcut)][1];
+  if(!action){dismiss();return;}
   close();
   window.dmDuelHomeClose?.();
-  quickLinks[Number(link.dataset.shortcut)][1]();
+  action();
  });
  backdrop.addEventListener('keydown',event=>{
+  event.stopPropagation();
   if(event.key==='Escape'){event.preventDefault();dismiss();return;}
   if(event.key!=='Tab')return;
   const items=[...backdrop.querySelectorAll('button')];
   const next=(items.indexOf(document.activeElement)+(event.shiftKey?-1:1)+items.length)%items.length;
   event.preventDefault();items[next].focus();
  });
- document.body.append(backdrop);
- button.setAttribute('aria-expanded','true');
+ centreDialog.setAttribute('inert','');
+ centre.append(backdrop);
  syncProfileDock();
  backdrop.querySelector('[data-shortcut="0"]').focus({preventScroll:true});
 }
