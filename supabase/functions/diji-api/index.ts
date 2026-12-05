@@ -7,7 +7,6 @@ import {isClassCode,classCodeCheck} from './class-code.mjs';
 import {lessonPayload} from './lesson-payload.mjs';
 import {deltaReads} from './delta-reads.mjs';
 import {wordPayload} from './word-payload.mjs';
-import {teacherChatAPI} from './teacher-chat.mjs';
 import {announcementsAPI} from './announcements-api.mjs';
 import {isClassroomGuest,memberStudents} from './classroom-identity.mjs';
 import {teacherApplicationKey,teacherPortalAPI,portalOps,portalOperationAllowed} from './teacher-portal.mjs';
@@ -1313,6 +1312,9 @@ async function handle(req: Request, proxy: any = null) {
   // KOK was an internal cache label accidentally sent by older clients.
   const requestedOp = String(body.islem || q.get("islem") || "").trim();
   const op = requestedOp === "KOK" ? "" : requestedOp;
+  if (["sohbetGetir", "sohbetMesajGonder", "ogretmenSohbetAc", "ogretmenSohbetListesi", "ogretmenCevapGonder"].includes(op)) {
+    return json({ok:false,status:"error",mesaj:"Öğretmen mesajlaşması kaldırıldı."},410);
+  }
   if (/^(?:meteor|papiMeteor)(?:Baslat|Durum|Cevap|Bitir|Siralama)$/i.test(op)) {
     return json({ok:false,hata:"feature_retired",mesaj:"Meteor Düellosu kaldırıldı."},410);
   }
@@ -1592,13 +1594,11 @@ async function handle(req: Request, proxy: any = null) {
     const {data,error}=await supabase.from('dm_question_reports').select('id,fingerprint,reasons,note,snapshot,status,created_at,student_id').order('created_at',{ascending:false}).limit(500);
     return json(error?{ok:false,mesaj:'Raporlar okunamadı.'}:{ok:true,reports:data},error?500:200);
   }
-  const chat=teacherChatAPI({db:supabase,json,memberStudents,clean:temizMetin,queue:kuyrugaEkle,mailShell:mailKabugu,html:metniHtmlYap,escape:hk});
   const adminMailResponse=await adminEmailAPI({db:supabase,json,welcome:onboarding.welcome,publicParticipant,queue:kuyrugaEkle,brevoKey:Deno.env.get('BREVO_API_KEY')}).handle(op,body,a,req.method);if(adminMailResponse)return adminMailResponse;
-  const memberResponse=await memberToolsAPI({db:supabase,json,chat,welcome:onboarding.welcome,hash:sha256,teacherScope:kapsamda}).handle(op,body,q,a,req.method);if(memberResponse)return memberResponse;
+  const memberResponse=await memberToolsAPI({db:supabase,json,welcome:onboarding.welcome,hash:sha256,teacherScope:kapsamda}).handle(op,body,q,a,req.method);if(memberResponse)return memberResponse;
   if(op==='iletisimDurumu' && !a)return json({ok:false,hata:'oturum',mesaj:'Öğrenci oturumu gerekli.'},401);
   if(op==='iletisimDurumu' && a.role!=='student')return json({ok:true,uygulanmaz:true,eksik:false,donuk:false,uyari:false});
   const contactDeny=isDemo(a)||a?.teacher_portal_access_id?null:await contacts.guard(op,a);if(contactDeny)return contactDeny;
-  const chatResponse=await chat.handle(op,body,q,a,req.method);if(chatResponse)return chatResponse;
   const announcementResponse=await announcements.handle(op,body,a,req.method);if(announcementResponse)return announcementResponse;
   const myWorldResult=await myWorld.handle(op,body,q,a);if(myWorldResult)return myWorldResult;
   const managementResult=await studentManagement.handle(op,body,q,a,req.method);if(managementResult)return managementResult;

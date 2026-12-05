@@ -119,7 +119,7 @@ var supabaseClient = null;
 </script>
 <script src="public-catalog.js?v=20261027-1"></script>
 <script src="rpc-read-transforms.js?v=20261027-kota-4"></script>
-<script src="request-budget.js?v=20261129-personal-plans"></script>
+<script src="request-budget.js?v=20261206-no-teacher-chat"></script>
 <script src="incremental-reads.js?v=20261027-1"></script>
 
             <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -147,7 +147,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="member-avatar.css?v=20261201-member-gems">
 <link rel="preload" as="script" href="public-catalog.js?v=20261027-1">
 <link rel="preload" as="script" href="rpc-read-transforms.js?v=20261027-kota-4">
-<link rel="preload" as="script" href="request-budget.js?v=20261129-personal-plans">
+<link rel="preload" as="script" href="request-budget.js?v=20261206-no-teacher-chat">
 <link rel="preload" as="script" href="incremental-reads.js?v=20261027-1">
 <link rel="preload" as="style" href="portal-base-extracted.css?v=20261015-perf1">
 <link rel="preload" as="style" href="friends-overflow-fix.css?v=20261015-fix1">
@@ -156,12 +156,12 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="papi-loading.css?v=20261112-ust">
 <link rel="preload" as="style" href="bottom-nav.css?v=20261201-member-gems">
 <link rel="preload" as="style" href="portal-secondary-extracted.css?v=20261015-1">
-<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261203-teacher-panels">
+<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261206-no-teacher-chat">
 <link rel="preload" as="script" href="app-js/i02-jokerturubaslat.js?v=41524e631a">
 <link rel="preload" as="script" href="papi-dialogues.js?v=20261203-context">
 <link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261204-papi-audio">
 <link rel="preload" as="script" href="app-js/i04-meduakisac.js?v=20261129-stable-tabs">
-<link rel="preload" as="script" href="app-js/i05-hedefyuzu.js?v=0358fb1ba8">
+<link rel="preload" as="script" href="app-js/i05-hedefyuzu.js?v=20261206-no-teacher-chat">
 <link rel="preload" as="script" href="app-js/i06-renk-yardimcilari.js?v=20261201-member-gems">
 <link rel="preload" as="script" href="app-js/i07-gonder.js?v=20261201-member-gems">
 <link rel="preload" as="script" href="app-js/i08-rgb.js?v=20261129-league-champion">
@@ -403,22 +403,6 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     <div class="yardim-body" id="yardimIcerikAlani"></div>
                 </div>
             </div>
-            <div class="ai-chat-modal" id="aiChatModal">
-                <div class="ai-chat-header">
-                    <span>💬 Öğretmene Mesaj Gönder</span>
-                    <button onclick="aiModalKapat()" style="background:none; border:none; color:white; font-weight:bold; cursor:pointer;">✕</button>
-                </div>
-                <div class="ai-chat-subinfo" id="aiSoruHakInfo">Günlük Soru Hakkı Yükleniyor...</div>
-                <div class="ai-chat-body" id="aiChatBody">
-                   <div class="ai-msg bot">Merhaba! 👋 Buradan Diji Hoca'na doğrudan mesaj bırakabilirsin. Sorunu yazdığında Diji Hoca'ya iletilir, en kısa sürede buradan sana dönüş yapar. Arada sohbeti kontrol etmeyi unutma! 😊</div>
-                </div>
-                <div class="ai-chat-footer" id="aiFooterArea">
-                    <div class="ai-input-row" id="aiInputRow">
-                        <input type="text" id="aiMesajInput" placeholder="Soru sor (Örn: Apple ne demek?)..." onkeypress="if(event.key==='Enter') aiMesajGonder()">
-                        <button onclick="aiMesajGonder()">Gönder</button>
-                    </div>
-                </div>
-            </div>
             <div class="rubric-modal" id="sifreModal">
                 <div class="rubric-content" style="max-width: 300px; text-align: center;">
                     <h3 style="color: #1e293b; margin-bottom: 8px; font-size: 15px;">🔐 Öğretmen Girişi</h3>
@@ -448,29 +432,8 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                         <span>🆕 Bekleyen Kayıtlar</span>
                         <span class="ogretmen-menu-rozet" id="ogretmenMenuBekleyenSayisi" style="display:none;">0</span>
                     </button>
-                    <button class="ogretmen-menu-btn" onclick="ogretmenMenuSohbetAc()">
-                        <span>💬 Öğrenci Sohbetleri</span>
-                        <span class="ogretmen-menu-rozet" id="ogretmenMenuOkunmamis" style="display:none;">0</span>
-                    </button>
                     <a class="ogretmen-menu-btn" href="hesap-sil.html?role=teacher" style="justify-content:center;text-decoration:none;color:#a72134;">Öğretmen hesabımı sil</a>
                     <a class="ogretmen-menu-btn" href="gizlilik.html" style="justify-content:center;text-decoration:none;">Gizlilik Politikası & KVKK</a>
-                </div>
-            </div>
-            <div class="rubric-modal" id="ogretmenSohbetModal">
-                <div class="rubric-content" style="max-width: 420px; display: flex; flex-direction: column;">
-                    <button type="button" class="game-close-btn" aria-label="Kapat" onclick="ogretmenSohbetKapat()">✕</button>
-                    <h3 class="dm-teacher-panel-title"><span aria-hidden="true">💬</span>Öğrenci Sohbetleri</h3>
-                    <div id="ogretmenSohbetListeAlani"></div>
-                    <div id="ogretmenSohbetDetayAlani" style="display: none; flex-direction: column;">
-                        <button class="ogretmen-sohbet-geri-btn" onclick="ogretmenSohbetListesineDon()">← Listeye Dön</button>
-                        <div class="ogretmen-sohbet-baslik" id="ogretmenSohbetBaslikOgrenci">Öğrenci</div>
-                        <div class="ogretmen-sohbet-mesaj-alani" id="ogretmenSohbetMesajAlani"></div>
-                        <div class="ogretmen-cevap-satir">
-                            <input type="text" id="ogretmenCevapInput" placeholder="Cevabınızı yazın..." onkeypress="if(event.key==='Enter') ogretmenCevapGonder()">
-                            <button type="button" id="ogretmenCevapButton" onclick="ogretmenCevapGonder()">Gönder</button>
-                        </div>
-                        <p id="ogretmenCevapDurum" role="status" aria-live="polite" style="margin:6px 0;font-size:12px;"></p>
-                    </div>
                 </div>
             </div>
                 <div class="rubric-modal" id="rubricModal">
@@ -819,7 +782,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                         <button class="header-tool-btn" onclick="sayfayiYenile()" title="Sayfayı Yenile">🔄</button>
                         <button class="header-tool-btn" onclick="duyuruGecmisiniAc()" title="Duyurular">📋</button>
                         <button class="header-tool-btn" onclick="ogretmenPaneliAc()" title="Öğretmen Paneli">
-                            ⚙️<span class="header-tool-badge" id="ogretmenGenelRozet">0</span>
+                            ⚙️
                         </button>
                     </div>
                                 <div class="header-schedule-area" id="takvimAlani">
@@ -2269,7 +2232,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                 </div>
             </div>
-            <script src="app-js/i01-raporlarimac.js?v=20261203-teacher-panels"></script>
+            <script src="app-js/i01-raporlarimac.js?v=20261206-no-teacher-chat"></script>
         <div class="rubric-modal" id="gizlilikModal">
             <div class="rubric-content legal-modal-content">
                 <button class="game-close-btn" aria-label="Gizlilik bilgisini kapat" onclick="document.getElementById('gizlilikModal').style.display='none'">✕</button>
@@ -3360,7 +3323,7 @@ setInterval(async () => {
 <div class="yb-fw" id="ybOyun" role="button" tabindex="0" aria-label="Oyunlar: Büyü Akademisi, Kelime Modu, Papağanla sohbet"><div class="yb-ic" id="ybOyunIc"></div><div class="yb-nokta"></div><div class="yb-ipucu"></div></div>
 <div class="yb-fw" id="ybArac" role="button" tabindex="0" aria-label="Araçlar: Günlük hedef, Yardım, AI Koç"><div class="yb-ic" id="ybAracIc"></div><div class="yb-nokta"></div><div class="yb-ipucu"></div></div>
 <div class="yb-perde" id="ybPerde" role="dialog" aria-modal="true" aria-label="Seçenekler"><div class="yb-perde-ic" id="ybPerdeIc"></div></div>
-<script src="app-js/i05-hedefyuzu.js?v=0358fb1ba8"></script>
+<script src="app-js/i05-hedefyuzu.js?v=20261206-no-teacher-chat"></script>
 <style>
 .ka-av { background:none !important; overflow:hidden; padding:0 !important; }
 .ka-av svg { width:100%; height:100%; display:block; }
@@ -7179,8 +7142,8 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="halat-cekme.css?v=20261203-board-text" media="print" data-dm-later>
 <script defer src="halat-cekme.js?v=20261203-board-text"></script>
 <script defer src="navigation-history.js?v=20261205-profile-dock"></script>
-<script defer src="bottom-nav.js?v=20261205-profil-kisayollar"></script>
-<script defer src="profile-badges.js?v=20261022-rozet-1"></script>
+<script defer src="bottom-nav.js?v=20261206-no-teacher-chat"></script>
+<script defer src="profile-badges.js?v=20261206-no-teacher-chat"></script>
 <link rel="stylesheet" href="weekly-ui.css?v=20261201-member-gems">
 <script defer src="feature-catalog.js?v=20261128-retired-final-no-meteor"></script>
 <link rel="stylesheet" href="league-celebration.css?v=20261130-intro-papi-clap">
@@ -7314,7 +7277,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="sonuc-a.css?v=20261112-1" media="print" data-dm-later>
 <link rel="stylesheet" href="member-experience.css?v=20261128-signup-v2">
 <script defer src="placement-bank.js?v=20261013-1"></script>
-<script defer src="member-experience.js?v=20261201-sakin-ilk-giris"></script><link rel="stylesheet" href="papi-tanitim.css?v=20261201-sakin-ilk-giris" media="print" data-dm-later><script defer src="papi-tanitim.js?v=20261201-sakin-ilk-giris"></script><script defer src="papi-sayfa-turlari.js?v=20261204-profil-kontrol-kaldir"></script><link rel="stylesheet" href="odul-animasyon.css?v=20261201-duel-parkur"><script defer src="odul-animasyon.js?v=20261201-duel-parkur"></script>
+<script defer src="member-experience.js?v=20261206-no-teacher-chat"></script><link rel="stylesheet" href="papi-tanitim.css?v=20261201-sakin-ilk-giris" media="print" data-dm-later><script defer src="papi-tanitim.js?v=20261201-sakin-ilk-giris"></script><script defer src="papi-sayfa-turlari.js?v=20261204-profil-kontrol-kaldir"></script><link rel="stylesheet" href="odul-animasyon.css?v=20261201-duel-parkur"><script defer src="odul-animasyon.js?v=20261201-duel-parkur"></script>
 <link rel="stylesheet" href="start-placement.css?v=20261020-start-test-2" media="print" data-dm-later>
 <script defer src="start-placement-bank.js?v=20261018-1"></script>
 <script defer src="start-placement.js?v=20261201-sakin-ilk-giris"></script>
@@ -7379,9 +7342,8 @@ window.dmClassicGameAudio={
 </script>
 <link rel="stylesheet" href="eight-game-fullscreen.css?v=20261020-fit-v1" media="print" data-dm-later>
 <script defer src="eight-game-fullscreen.js?v=20261025-close-1"></script>
-<link rel="stylesheet" href="teacher-portal.css?v=20261203-teacher-unified" media="print" data-dm-later><script defer src="teacher-school-locations.js?v=20261106"></script><script defer src="teacher-portal.js?v=20261204-remote-clean"></script><script defer src="mobile-app-nudge.js?v=20261204-1"></script><link rel="stylesheet" href="teacher-invites.css?v=20261130-teacher-qr"><script defer src="teacher-invites.js?v=20261130-teacher-qr"></script><script defer src="teacher-classes.js?v=20261202-classroom"></script><link rel="stylesheet" href="teacher-classroom.css?v=20261203-classroom-touch" media="print" data-dm-later><script defer src="teacher-classroom.js?v=20261204-roster"></script><script defer src="teacher-plan-notice.js?v=20261130-teacher-coral"></script><script defer src="admin-gift.js?v=20261115-role-1"></script><script defer src="admin-ads.js?v=20261115-role-1"></script><script defer src="admin-push.js?v=20261115-role-1"></script><script defer src="admin-online.js?v=20261118-1"></script><link rel="stylesheet" href="teacher-splash-control.css?v=20261030-1" media="print" data-dm-later><script defer src="teacher-splash-control.js?v=20261118-zirve-publish"></script>
+<link rel="stylesheet" href="teacher-portal.css?v=20261203-teacher-unified" media="print" data-dm-later><script defer src="teacher-school-locations.js?v=20261106"></script><script defer src="teacher-portal.js?v=20261206-no-teacher-chat"></script><script defer src="mobile-app-nudge.js?v=20261204-1"></script><link rel="stylesheet" href="teacher-invites.css?v=20261130-teacher-qr"><script defer src="teacher-invites.js?v=20261130-teacher-qr"></script><script defer src="teacher-classes.js?v=20261202-classroom"></script><link rel="stylesheet" href="teacher-classroom.css?v=20261203-classroom-touch" media="print" data-dm-later><script defer src="teacher-classroom.js?v=20261204-roster"></script><script defer src="teacher-plan-notice.js?v=20261130-teacher-coral"></script><script defer src="admin-gift.js?v=20261115-role-1"></script><script defer src="admin-ads.js?v=20261115-role-1"></script><script defer src="admin-push.js?v=20261115-role-1"></script><script defer src="admin-online.js?v=20261118-1"></script><link rel="stylesheet" href="teacher-splash-control.css?v=20261030-1" media="print" data-dm-later><script defer src="teacher-splash-control.js?v=20261118-zirve-publish"></script>
 <script defer src="announcements.js?v=20261028-kota-1"></script>
-<script defer src="teacher-message-notices.js?v=20261129-bottom-sheets"></script>
 <link rel="stylesheet" href="word-goal-teams.css?v=1" media="print" data-dm-later>
 <script defer src="word-goal-teams.js?v=2"></script>
 <link rel="stylesheet" href="kelime-golu.css?v=20261201-teacher-art" media="print" data-dm-later>
