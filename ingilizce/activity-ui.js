@@ -402,15 +402,15 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(Date.now()<kelimeAviLaunchAt&&status.plan!=='premium_pro'){
     const dialog=document.createElement('dialog');
     dialog.className='pha-launch-modal pha-premium-dialog';
-    dialog.setAttribute('aria-label','Papi Kelime Avı erken erişim');
-    dialog.innerHTML='<div class="pha-launch-body"><span class="pha-launch-pill">♛ PREMIUM PRO</span><h2>Erken erişim</h2><p>Premium Pro ile Papi Kelime Avı’nı hemen oyna.</p><button type="button" class="pha-launch-cta">Premium Pro ol, şimdi oyna</button><form method="dialog"><button type="submit">Kapat</button></form></div>';
+    dialog.setAttribute('aria-label','Papi Balıkçı erken erişim');
+    dialog.innerHTML='<div class="pha-launch-body"><span class="pha-launch-pill">♛ PREMIUM PRO</span><h2>Erken erişim</h2><p>Premium Pro ile Papi Balıkçı’nı hemen oyna.</p><button type="button" class="pha-launch-cta">Premium Pro ol, şimdi oyna</button><form method="dialog"><button type="submit">Kapat</button></form></div>';
     dialog.querySelector('.pha-launch-cta').onclick=()=>{dialog.close();premiumPlans('papi-kelime-avi-erken-erisim')};
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     document.body.append(dialog);dialog.showModal();return;
    }
    const overlay=document.createElement('div');
    overlay.className='papi-farm-overlay';
-   overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Kelime Avı"></iframe>';
+   overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Balıkçı"></iframe>';
    overlay.querySelector('button').onclick=closeKelimeAvi;
    window.dmKelimeAviSession={
     id:String(status.student_id||id).toLocaleLowerCase('tr'),
@@ -427,7 +427,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    overlay.querySelector('iframe').src='papi-kelime-avi/index.html';
    document.body.append(overlay);
    window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
-  }catch{window.yoToast?.('Kelime Avı açılamadı. Tekrar dene.');}
+  }catch{window.yoToast?.('Papi Balıkçı açılamadı. Tekrar dene.');}
   finally{kelimeAviBusy=false;}
  }
  function kelimeAviLaunchCard(){
@@ -435,8 +435,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.className='papi-farm-launch papi-hazine-launch launch-exclusive';
   card.dataset.ggSource='papi-kelime-avi';
   card.setAttribute('role','group');
-  card.setAttribute('aria-label','Papi Kelime Avı');
-  card.innerHTML='<img alt="" src="papi-kelime-avi/cover.svg" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kelime Avı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button><button type="button" class="launch-premium-pro" data-kelime-early><span aria-hidden="true">♛</span> Erkenden oyna</button></span></span>';
+  card.setAttribute('aria-label','Papi Balıkçı');
+  card.innerHTML='<img alt="" src="papi-kelime-avi/cover.svg" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Balıkçı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button><button type="button" class="launch-premium-pro" data-kelime-early><span aria-hidden="true">♛</span> Erkenden oyna</button></span></span>';
   const play=card.querySelector('.farm-launch-play');
   const early=card.querySelector('[data-kelime-early]');
   play.onclick=()=>openKelimeAvi();
@@ -538,6 +538,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   button.onclick=()=>premiumEntry(card);
   return button;
  }
+ let launchShelfRefresh;
  function renderList(host,all){
   const list=host.querySelector('.gg-overview');
   const surfFreeOk=window.dmDalgaSorfu?.hasFreeQuota?.()!==false;
@@ -549,6 +550,18 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const classroom=window.dmTeacherPortalMode&&party==='free';
   const showSapanBanner=unified;
   const showDortnalaBanner=unified;
+  const now=Date.now();
+  const featuredBanners=[
+   [kafaLaunchAt,true,!window.dmTeacherPortalMode&&(unified||party==='premium'||(party==='solo'&&kafaEarlyAccess())),kafaLaunchCard],
+   [sapanLaunchAt,false,showSapanBanner,sapanLaunchCard],
+   [0,true,unified&&!window.dmTeacherPortalMode&&!!window.dmVincOperatoru,craneLaunchCard],
+   [farmLaunchAt-farmClockOffset,false,unified,farmLaunchCard],
+   [hazineLaunchAt,true,unified&&typeof window.papiHazineAviAc==='function',hazineLaunchCard],
+   [dortnalaLaunchAt,true,showDortnalaBanner,dortnalaLaunchCard],
+   [kelimeAviLaunchAt,false,unified&&!window.dmTeacherPortalMode,kelimeAviLaunchCard]
+  ].filter(([, , visible])=>visible);
+  const pendingBanners=featuredBanners.filter(([at])=>at>now).sort(([a],[b])=>a-b);
+  const openBanners=featuredBanners.filter(([at])=>at<=now);
   const cards=classroom?classroomOrder.map(id=>all.find(card=>card.id===id)).filter(Boolean):all.filter(card=>{
    if(card.id==='papiDalgaSorfuFree'&&!surfFreeOk)return false;
    if(card.id==='papiSapanFirtinasiFree'&&(!sapanFreeOk||showSapanBanner))return false;
@@ -562,25 +575,20 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     (party!=='solo'||skill==='Tümü'||gameSkill===skill||skill==='Kelime'&&gameSkill==='Hafıza');
   });
   if(!classroom)cards.sort((a,b)=>unified?unifiedRank(a)-unifiedRank(b)||Number(b.dataset.ggIndex)-Number(a.dataset.ggIndex):Number(a.style.order)-Number(b.style.order));
-  const signature=[account(),!!window.dmTeacherPortalMode,party,skill,kafaEarlyAccess(),surfFreeOk,sapanFreeOk,sapanLaunch,dortnalaFreeOk,dortnalaLaunch,typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,...cards.map(card=>card.dataset.ggId+':'+allowed(card.dataset.ggGate))].join('|');
+  const signature=[account(),!!window.dmTeacherPortalMode,party,skill,kafaEarlyAccess(),...pendingBanners.map(([at])=>at),featuredBanners.length,surfFreeOk,sapanFreeOk,sapanLaunch,dortnalaFreeOk,dortnalaLaunch,typeof window.dmDortnala?.launchLabel,typeof window.papiDortnalaAc,typeof window.papiHazineAviAc,...cards.map(card=>card.dataset.ggId+':'+allowed(card.dataset.ggGate))].join('|');
   if(list.dataset.signature===signature)return;
   list.dataset.signature=signature;
+  clearTimeout(launchShelfRefresh);
+  if(pendingBanners.length)launchShelfRefresh=setTimeout(()=>install(true),Math.max(1,pendingBanners[0][0]-Date.now()));
   const focused=document.activeElement?.closest('[data-gg-source]')?.dataset.ggSource;
   const featured=unified?[
    cards.find(card=>card.id==='papiDalgaSorfuPremium')||cards.find(card=>card.id==='papiDalgaSorfuFree'),
    cards.find(card=>card.id==='kelimeGoluSolo')||cards.find(card=>card.id==='kelimeGoluDuo')
   ].filter(Boolean):[];
-  const showFarm=unified;
-  const showHazineBanner=unified&&typeof window.papiHazineAviAc==='function';
-  const launches=[
-   unified&&!window.dmTeacherPortalMode&&window.dmVincOperatoru&&craneLaunchCard(),
-   showFarm&&farmLaunchCard(),
-   showHazineBanner&&hazineLaunchCard(),
-   showDortnalaBanner&&dortnalaLaunchCard(),
-   unified&&!window.dmTeacherPortalMode&&kelimeAviLaunchCard()
-  ].filter(Boolean);
-  const showKafa=!window.dmTeacherPortalMode&&(unified||party==='premium'||(party==='solo'&&kafaEarlyAccess()));
-  list.replaceChildren(...(showKafa?[kafaLaunchCard()]:[]),...(showSapanBanner?[sapanLaunchCard()]:[]),...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
+  const launchCards=pendingBanners.map(([,,,build])=>build());
+  const regularBanners=openBanners.filter(([,exclusive])=>!exclusive).map(([,,,build])=>build());
+  const exclusiveBanners=openBanners.filter(([,exclusive])=>exclusive).map(([,,,build])=>build());
+  list.replaceChildren(...launchCards,...featured.map(featuredGame),...regularBanners,...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
    const title=ggTitle;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';
@@ -599,8 +607,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    }
    row.prepend(coverArt(card,true));row.disabled=!ready;row.onclick=()=>{if(ready)premiumEntry(card);};
    return row;
-  }));
-  if(!cards.length&&!launches.length&&!showSapanBanner){
+  }),...exclusiveBanners);
+  if(!list.children.length){
    const empty=document.createElement('p');empty.className='gg-list-empty';empty.setAttribute('role','status');
    empty.textContent='Bu filtrede oyun bulunamadı.';list.append(empty);
   }
