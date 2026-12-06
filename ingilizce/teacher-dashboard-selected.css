@@ -594,85 +594,87 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
 }
 
 /* Teacher home A */
-#dmTeacherDesignV2.dm-teacher-home-a {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a {
  background:#fff;
  color:#191c30;
- display:grid;
- gap:16px;
+ display:flex!important;
+ flex-direction:column;
+ gap:clamp(9px,1.8dvh,16px)!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-hero {
- display:flex;
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-hero {
+ display:flex!important;
  flex-direction:row-reverse;
  align-items:center;
  justify-content:space-between;
  gap:12px;
  padding:0;
- background:transparent;
- border:0;
- box-shadow:none;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-hero > img {
- width:clamp(78px,24vw,150px);
- height:auto;
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-hero > img {
+ width:clamp(78px,24vw,150px)!important;
+ height:auto!important;
  object-fit:contain;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-hero h1 {
- font-size:clamp(24px,5vw,39px);
- line-height:1.03;
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-hero h1 {
+ font-size:clamp(24px,5vw,39px)!important;
+ line-height:1.03!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-home-free {
- color:#ae2442;
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-hero .dm-home-free {
+ display:block!important;
+ color:#ae2442!important;
  font-weight:900;
  margin:8px 0;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-home-stat {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-home-stat {
  display:flex;
  align-items:center;
  gap:5px;
  font-size:13px;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-home-stat b {margin-right:4px}
-#dmTeacherDesignV2.dm-teacher-home-a .dm-home-stat img {width:24px;height:24px}
-#dmTeacherDesignV2.dm-teacher-home-a .dm-home-teacher-code {
- background:transparent;
- border:0;
- box-shadow:none;
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-home-stat b {margin-right:4px}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-home-stat img {width:24px;height:24px}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-home-teacher-code {
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
  padding-inline:0;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-actions {
  display:grid;
- grid-template-columns:1.12fr 1fr;
+ grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;
  grid-template-rows:repeat(2,minmax(54px,auto));
  gap:10px;
  background:none;
- border:0;
- box-shadow:none;
+ border:0!important;
+ box-shadow:none!important;
  padding:0;
 }
-#dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta) {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta) {
  position:relative;
  overflow:hidden;
- border:0;
+ border:0!important;
  border-radius:16px;
- background:linear-gradient(155deg,#fd6472,#dc2e48);
- box-shadow:0 5px 0 #a61d35;
- color:#fff;
+ background:linear-gradient(155deg,#fd6472,#dc2e48)!important;
+ box-shadow:0 5px 0 #a61d35!important;
+ color:#fff!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions button strong {color:inherit}
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions .dm-home-primary {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-actions button strong {color:inherit}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-actions .dm-home-primary {
  grid-row:span 2;
- flex-direction:column;
- justify-content:center;
+ flex-direction:column!important;
+ justify-content:center!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions .dm-home-class {
- background:linear-gradient(155deg,#9463f6,#7145d2);
- box-shadow:0 5px 0 #492f93;
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-actions .dm-home-class {
+ background:linear-gradient(155deg,#9463f6,#7145d2)!important;
+ box-shadow:0 5px 0 #492f93!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta):active {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta):active {
  transform:translateY(4px);
  box-shadow:none!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta)::after {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta)::after {
  content:'';
  position:absolute;
  inset:0;
@@ -685,15 +687,15 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
  14%,100% {transform:translateX(120%)}
 }
 @media(prefers-reduced-motion:reduce) {
- #dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta)::after {animation:none}
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta)::after {animation:none}
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts {
  display:grid;
- grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-template-columns:repeat(4,minmax(0,1fr))!important;
  gap:10px 6px;
  background:none;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts button {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts button {
  display:flex;
  flex-direction:column;
  align-items:center;
@@ -703,29 +705,46 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
  min-height:58px;
  padding:4px 1px;
  text-align:center;
- color:inherit;
- border:0;
- border-radius:0;
- background:transparent;
- box-shadow:none;
+ color:inherit!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts strong {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts strong {
  font-size:clamp(11px,2.8vw,14px);
  line-height:1.17;
- color:inherit;
+ color:inherit!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts i {font-size:24px}
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts img {width:28px;height:28px}
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts [data-zk-teacher-shortcut] {display:contents}
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-home-links {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts i {font-size:24px}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts img {width:28px;height:28px}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts [data-zk-teacher-shortcut] {display:contents}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-home-links {
  display:flex;
  justify-content:flex-end;
 }
-#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-parkur-switch {
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-parkur-switch {
  width:auto;
- background:transparent;
- border:0;
- box-shadow:none;
- color:#a62440;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+ flex:0 0 auto;
+ color:#a62440!important;
 }
-#dmTeacherDesignV2.dm-teacher-home-a [hidden] {display:none!important}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a [hidden] {display:none!important}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-smartboard-cta {
+ background:linear-gradient(135deg,#0f8b7d,#0a6359)!important;
+ box-shadow:0 5px 0 #074740!important;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-parkur-switch strong {
+ color:inherit!important;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-parkur-switch img {
+ display:block;
+ width:23px;
+ height:23px;
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a #dmHomeShortcuts {
+ font:900 clamp(16px,4vw,22px)/1.2 Nunito,system-ui,sans-serif;
+ margin:0 0 8px;
+}
