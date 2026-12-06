@@ -60,6 +60,18 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["outgoing","dışa dönük","assets/word-images/dec2026-p11/512/kelime-1.webp"],
+ ["pirate","korsan","assets/word-images/dec2026-p11/512/kelime-2.webp"],
+ ["principal","okul müdürü","assets/word-images/dec2026-p11/512/kelime-3.webp"],
+ ["shy","utangaç","assets/word-images/dec2026-p11/512/kelime-4.webp"],
+ ["tan","bronz tenli","assets/word-images/dec2026-p11/512/kelime-5.webp"],
+ ["vintage shop","vintage eşya dükkânı","assets/word-images/dec2026-p11/512/kelime-6.webp"],
+ ["worried","endişeli","assets/word-images/dec2026-p11/512/kelime-7.webp"],
+ ["cheerful","neşeli","assets/word-images/dec2026-p11/512/kelime-8.webp"],
+ ["careless","dikkatsiz","assets/word-images/dec2026-p11/512/kelime-9.webp"],
+ ["She is too shy to speak.","Konuşamayacak kadar utangaç.","assets/word-images/dec2026-p11/512/kelime-4.webp"],
+ ["tan skin","bronz ten","assets/word-images/dec2026-p11/512/kelime-5.webp"],
+ ["She looks cheerful.","O neşeli görünüyor.","assets/word-images/dec2026-p11/512/kelime-8.webp"],
  ["confident","özgüvenli","assets/word-images/dec2026-p10/512/kelime-1.webp"],
  ["elderly","ileri yaşta","assets/word-images/dec2026-p10/512/kelime-2.webp"],
  ["fairy","peri","assets/word-images/dec2026-p10/512/kelime-3.webp"],
