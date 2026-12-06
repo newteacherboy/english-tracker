@@ -15,7 +15,7 @@ test('smartboard remote retains original game and lesson controls without photo 
 test('both remote entry points use the cleaned release',()=>{
  for(const path of ['ingilizce/tahta/index.html','ingilizce/teacher-portal.js']){
   const code=fs.readFileSync(path,'utf8');
-  assert.match(code,/remote\.js\?v=7/);assert.match(code,/remote\.css\?v=5/);
+  assert.match(code,/remote\.js\?v=8/);assert.match(code,/remote\.css\?v=6/);
  }
 });
 test('camera-only native changes are reverted',()=>{
