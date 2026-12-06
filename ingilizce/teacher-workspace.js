@@ -219,13 +219,14 @@ function dmOpenActivityStudio(){
  });
  async function assets(){
   await Promise.all(['picture','studio'].map(name=>load('teacher-activity-'+name+'.css?v=2',true)));
-  for(const name of ['generator','vocabulary','content','player','studio','storage'])await load('teacher-activity-'+name+'.js?v=2');
+  for(const name of ['generator','vocabulary','content','player','studio','storage'])await load('teacher-activity-'+name+'.js?v=3');
  }
  dmActivityAssets??=assets().catch(error=>{dmActivityAssets=null;throw error;});
  void dmActivityAssets.then(async()=>{
   await window.dijiKelimeHavuzunuYukle?.();
   if(!dialog.open||!isOwner())return;
-  const repository=window.DMTeacherActivityStorage.open(window.dmTeacherDevice?.storage);
+  const repository=window.DMTeacherActivityStorage.cloud({credential:ownerToken,legacyStorage:window.dmTeacherDevice?.storage,isOwner});
+  void repository.sync().catch(()=>{});
   const list=async()=>{
    if(!isOwner())throw Error('Öğretmen oturumu değişti.');
    return repository.list();

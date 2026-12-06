@@ -65,5 +65,41 @@
    }
   };
  }
- window.DMTeacherActivityStorage={open};
+ function cloud({credential,legacyStorage,isOwner}) {
+  const migrationKey='dm_teacher_activity_cloud_import_v1';
+  const endpoint='https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_teacher_activity_store';
+  let importPromise;
+  async function request(operation,activity){
+   if(!isOwner())throw Error('Öğretmen oturumu değişti.');
+   const response=await fetch(endpoint,{
+    method:'POST',cache:'no-store',signal:AbortSignal.timeout(18000),
+    headers:{'Content-Type':'application/json',apikey:'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF'},
+    body:JSON.stringify({credential,operation,activity})
+   }).catch(()=>{throw Error('Etkinlik sunucusuna ulaşılamadı. Bağlantıyı kontrol edip tekrar dene.');});
+   if(!isOwner())throw Error('Öğretmen oturumu değişti.');
+   const responseData=await response.json().catch(()=>null);
+   if(responseData?.error==='unauthorized')throw Error('Öğretmen oturumunu yeniden aç.');
+   if(responseData?.error==='duplicate')throw Error('Bu soru seti zaten kayıtlı. Yeniden oluştur.');
+   if(responseData?.error==='invalid')throw Error('Etkinlik kaydı geçersiz veya çok büyük.');
+   if(!response.ok||responseData?.ok!==true)throw Error('Etkinlik sunucusu yanıt veremedi. Tekrar dene.');
+   return responseData;
+  }
+  async function importDevice(){
+   try{if(legacyStorage?.getItem(migrationKey)==='1')return;}catch{}
+   const local=open(legacyStorage);
+   const records=await local.list().catch(()=>[]);
+   for(const record of records)await request('import',record);
+   if(records.length)try{legacyStorage?.setItem(migrationKey,'1');}catch{}
+  }
+  function sync(){
+   importPromise??=importDevice().catch(error=>{importPromise=null;throw error;});
+   return importPromise;
+  }
+  return {
+   sync,
+   async list(){await sync();return (await request('list')).items;},
+   async save(activity){await sync();return (await request('save',activity)).item;}
+  };
+ }
+ window.DMTeacherActivityStorage={open,cloud};
 })();

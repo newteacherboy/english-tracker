@@ -127,7 +127,7 @@
    heading.append(node('h1','',mode==='builder'?'Özel Etkinlik Oluştur':mode==='preview'?'Önizleme':'Etkinlikler'));
    if(mode==='catalog'||mode==='saved')heading.append(button('+ Özel Etkinlik Oluştur',()=>open(chosen),'dm-activity-studio-primary'));
    else heading.prepend(button('‹ Geri',()=>open(chosen,mode==='preview'?'builder':'catalog')));
-   page.append(heading,node('small','dm-activity-studio-preview','Önizleme · Kayıtlar bu tarayıcıda saklanır.'));
+   page.append(heading,node('small','dm-activity-studio-preview','Öğretmen hesabına kaydedilir.'));
    if(mode==='catalog'||mode==='saved'){
     const tabs=node('div','dm-activity-studio-tabs');
     const ready=button('Hazır Etkinlikler',()=>open(chosen,'catalog'));
