@@ -60,6 +60,17 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["jungle","tropikal sık orman","2029"],
+ ["audience","izleyici","0804"],
+ ["art club","görsel sanatlar kulübü","1370"],
+ ["bracelet","bileklik","0639"],
+ ["cap","siperlikli şapka","1451"],
+ ["cottage","küçük kır evi","0215"],
+ ["running","koşu","0357"],
+ ["snowboarding","kar sörfü","2570"],
+ ["trekking","uzun doğa yürüyüşü","2769"],
+ ["airport","havaalanı","1353"],
+ ["generation","nesil","0753"],
  ["Where do you come from?","Nerelisin?","0976"],
  ["engage in","katılmak","2263"],
  ["pretty","güzel","0245"],
