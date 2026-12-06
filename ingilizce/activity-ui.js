@@ -386,8 +386,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   delete window.dmKelimeAviSession;
  }
  document.addEventListener('dm:logout',closeKelimeAvi);
- async function openKelimeAvi(){
-  if(kelimeAviBusy||kelimeAviOverlay||Date.now()<kelimeAviLaunchAt)return;
+ async function openKelimeAvi(early=false){
+  if(kelimeAviBusy||kelimeAviOverlay||(!early&&Date.now()<kelimeAviLaunchAt))return;
   const owner=kelimeAviToken(),id=account();
   if(!logged()||!owner||window.dmGuestMode){window.yoToast?.('Oynamak için öğrenci hesabına giriş yap.');return}
   kelimeAviBusy=true;
@@ -399,6 +399,15 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const status=await res.json();
    if(!sameAccount())return;
    if(!res.ok||status.role!=='student')throw Error('Öğrenci hesabı doğrulanamadı.');
+   if(Date.now()<kelimeAviLaunchAt&&status.plan!=='premium_pro'){
+    const dialog=document.createElement('dialog');
+    dialog.className='pha-launch-modal pha-premium-dialog';
+    dialog.setAttribute('aria-label','Papi Kelime Avı erken erişim');
+    dialog.innerHTML='<div class="pha-launch-body"><span class="pha-launch-pill">♛ PREMIUM PRO</span><h2>Erken erişim</h2><p>Premium Pro ile Papi Kelime Avı’nı hemen oyna.</p><button type="button" class="pha-launch-cta">Premium Pro ol, şimdi oyna</button><form method="dialog"><button type="submit">Kapat</button></form></div>';
+    dialog.querySelector('.pha-launch-cta').onclick=()=>{dialog.close();premiumPlans('papi-kelime-avi-erken-erisim')};
+    dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+    document.body.append(dialog);dialog.showModal();return;
+   }
    const overlay=document.createElement('div');
    overlay.className='papi-farm-overlay';
    overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Kelime Avı"></iframe>';
@@ -427,14 +436,17 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.dataset.ggSource='papi-kelime-avi';
   card.setAttribute('role','group');
   card.setAttribute('aria-label','Papi Kelime Avı');
-  card.innerHTML='<img alt="" src="papi-kelime-avi/cover.svg" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kelime Avı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button></span></span>';
+  card.innerHTML='<img alt="" src="papi-kelime-avi/cover.svg" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kelime Avı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button><button type="button" class="launch-premium-pro" data-kelime-early><span aria-hidden="true">♛</span> Erkenden oyna</button></span></span>';
   const play=card.querySelector('.farm-launch-play');
-  play.onclick=openKelimeAvi;
+  const early=card.querySelector('[data-kelime-early]');
+  play.onclick=()=>openKelimeAvi();
+  early.onclick=()=>openKelimeAvi(true);
   const tick=()=>{
    const remaining=Math.max(0,Math.ceil((kelimeAviLaunchAt-Date.now())/1000));
    paintLaunchCountdown(card,remaining);
    card.querySelector('.farm-launch-tag').textContent=remaining?'15 ARALIK · 16:30':'YENİ OYUN';
    play.hidden=remaining>0;
+   early.hidden=remaining<=0;
    return remaining;
   };
   if(kelimeAviTimer)clearInterval(kelimeAviTimer);
