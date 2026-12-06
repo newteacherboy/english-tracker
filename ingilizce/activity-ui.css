@@ -1021,14 +1021,17 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
 @media(max-width:360px){.launch-cta-row{gap:7px}.farm-launch-play{padding-inline:14px}.launch-premium-pro{font-size:10px;padding-inline:8px}}
 
 @layer bilgiIslands {
-  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories[hidden] {display:none!important}
-  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories {
+  #tab-aktiviteler#tab-aktiviteler .gg-game-categories[hidden] {display:none!important}
+  #tab-aktiviteler#tab-aktiviteler .gg-game-categories {
     display:grid;
     grid-template-columns:repeat(3,minmax(0,1fr));
     gap:6px;
     margin:4px 0 12px;
   }
-  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories button {
+  #tab-aktiviteler#tab-aktiviteler .gg-student-categories {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  #tab-aktiviteler#tab-aktiviteler .gg-game-categories button {
     box-sizing:border-box;
     min-width:0;
     min-height:44px;
@@ -1041,13 +1044,13 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
     font:950 clamp(10px,3.1vw,15px)/1.12 Nunito,system-ui,sans-serif;
     cursor:pointer;
   }
-  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories button[aria-pressed="true"] {
+  #tab-aktiviteler#tab-aktiviteler .gg-game-categories button[aria-pressed="true"] {
     color:#fff;
     border-color:#e95b6b;
     background:linear-gradient(#f84d63,#c9213e);
     box-shadow:0 3px 0 #a51c36,inset 0 1px 0 #ffa0aa;
   }
-  #tab-aktiviteler#tab-aktiviteler .gg-teacher-categories button:focus-visible {
+  #tab-aktiviteler#tab-aktiviteler .gg-game-categories button:focus-visible {
     outline:2px solid #a72643;
     outline-offset:3px;
   }

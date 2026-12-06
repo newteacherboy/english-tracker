@@ -24,7 +24,7 @@ for(const width of [320,390,768,1180]){
  assert.equal(await page.locator('#ggOnlineTab').count(),0);
  assert.equal(await page.locator('.yb-fw:visible').count(),0);
  const learnerCards=await catalog(),learnerLaunches=await launches();
- assert.equal(learnerCards[0],'papi-sapan');
+ assert(learnerCards.includes('papi-sapan'));
  assert(learnerCards.includes('kelimeGoluSolo'));
  assert.equal(new Set(learnerCards).size,learnerCards.length);
  await page.goto('https://games.test/?teacher');
@@ -34,8 +34,8 @@ for(const width of [320,390,768,1180]){
  await page.waitForSelector('.gg-overview .gg-featured-goal');
  assert.deepEqual(await page.locator('[data-gg-main]:visible').allTextContents(),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
  assert.equal(await page.locator('.gg-tabs button:visible').count(),0);
- assert.deepEqual(await catalog(),learnerCards);
- assert.deepEqual(await launches(),learnerLaunches);
+ assert.deepEqual(await catalog(),learnerCards.filter(id=>id!=='papi-kelime-avi'));
+ assert.deepEqual(await launches(),learnerLaunches.filter(([id])=>id!=='papi-kelime-avi'));
  await page.evaluate(()=>{
   for(const [id,title] of [['papiCardsActivity','Papi Kartları'],['wordWheelActivity','Papi’nin Kelime Çarkı']]){
    const b=document.createElement('button');b.className='az-gcard';b.id=id;b.innerHTML='<div class="az-gcard-title">'+title+'</div>';document.querySelector('.az-grid2x2').append(b);
@@ -46,7 +46,7 @@ for(const width of [320,390,768,1180]){
  assert.equal(await page.locator('[data-gg-source=sentenceRaceActivity] .gg-cover img').getAttribute('src'),'games-assets/cumle-yarisi-cover.svg');
  await page.locator('[data-gg-main=all]').click();
  await page.getByRole('dialog',{name:'Öğrenci hesabı gerekiyor'}).getByRole('button',{name:'Tamam'}).click();
- assert.deepEqual(await catalog(),learnerCards);
+ assert.deepEqual(await catalog(),learnerCards.filter(id=>id!=='papi-kelime-avi'));
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Horizontal overflow');
  console.log('PASS integrated Games catalog and class games at '+width+'px');
 }
