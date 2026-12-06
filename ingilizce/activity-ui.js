@@ -444,12 +444,16 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    }
    const overlay=document.createElement('div');
    overlay.className='papi-farm-overlay';
-   overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Balıkçı"></iframe>';
+   overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Balıkçı" allow="autoplay"></iframe>';
    overlay.querySelector('button').onclick=closeKelimeAvi;
    window.dmKelimeAviSession={
     id:String(status.student_id||id).toLocaleLowerCase('tr'),
     unlimited:previewFromStatus(status)||status.plan==='premium_pro',
     premium:()=>{if(sameAccount()){closeKelimeAvi();premiumPlans('papi-kelime-avi')}},
+    reward:(child,result)=>{
+     if(sameAccount()&&kelimeAviOverlay===overlay&&overlay.querySelector('iframe').contentWindow===child)
+      window.dmArcadeRewards?.record('balikci',result);
+    },
     rewarded:async()=>{
      if(!sameAccount()||kelimeAviOverlay!==overlay)return false;
      if(!window.dmAndroidAds?.show||window.dmAndroidPlacements?.rewardEnabled?.()===false||window.dmAndroidPlacements?.rewardAllowed?.('energy')===false)return false;
@@ -458,7 +462,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     }
    };
    kelimeAviOverlay=overlay;
-   overlay.querySelector('iframe').src='papi-kelime-avi/index.html';
+   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=2';
    document.body.append(overlay);
    window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
   }catch{window.yoToast?.('Papi Balıkçı açılamadı. Tekrar dene.');}

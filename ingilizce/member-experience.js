@@ -15,7 +15,7 @@ let welcomeTimer=null,welcomeOwner='';
 let gamesEmailShown=false,emailNextAt=0,emailGamesVisited=false,emailPromptBusy=false;
 let noticePolicyBusy=false,noticePolicyReadAt=0;
 async function loadNoticePolicies(){if(!ready()||noticePolicyBusy||Date.now()-noticePolicyReadAt<60000)return;noticePolicyBusy=true;noticePolicyReadAt=Date.now();const owner=who();try{const d=await api('communicationNoticePolicy');if(owner!==who())return;window.dmCommunicationNoticeRules=Object.fromEntries((d.rules||[]).map(r=>[r.key,r]));document.dispatchEvent(new Event('dm:notice-policies'));}catch(e){console.warn('[Duyuru kuralları]',e.message);}finally{noticePolicyBusy=false;}}
-let actor='',status=null,busy=false,lastRead=0,started=Date.now(),examAt=Date.now()+120000+Math.random()*480000,dismissedRoute=false,refreshPending=false;
+let actor='',status=null,busy=false,lastRead=0,dismissedRoute=false,refreshPending=false;
 async function api(islem,data={}){const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);try{const r=await fetch(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({islem,t:localStorage.getItem('ing_token')||'',...data}),signal:controller.signal});const d=await r.json();if(!r.ok||d.ok===false)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');return d;}finally{clearTimeout(timeout);}}
 function sheet(title,content,id='dmMemberDialog'){
  const parent=window.dmViewHistory?.capture();$(id)?.remove();const before=document.activeElement,el=document.createElement('div');el.id=id;el.className='dm-member-overlay';
@@ -74,14 +74,11 @@ function emailPrompt(){
 async function check(force=false,quiet=false){
  if(window.dmTeacherPortalMode){$('dmEmailVerifyBanner')?.remove();$('dmEmailVerification')?.remove();return;}
  if(!ready()||document.hidden||navigator.onLine===false)return;if(busy){if(force)refreshPending=true;return;}
- if(actor!==who()){actor=who();status=null;lastRead=0;started=Date.now();examAt=started+120000+Math.random()*480000;dismissedRoute=false;}
+ if(actor!==who()){actor=who();status=null;lastRead=0;dismissedRoute=false;}
  const owner=actor;busy=true;
  try{
   if(force||!status||Date.now()-lastRead>1800000){const d=await api('memberStatus');   /* [28 Eki 2026] düzenli yenileme 2 dk → 30 dk */if(owner!==who())return;status=d;if(Number.isInteger(d.loginStreak)){localStorage.setItem('ing_girisSerisiSayisi',String(d.loginStreak));localStorage.setItem('dm_login_streak:'+owner.toLowerCase(),String(d.loginStreak));const streak=$('headerStreakNum');if(streak)streak.textContent='🔥 '+d.loginStreak;}streakNotice(d,owner);window.dmMemberBadgeStatus={...d,owner};if(d.welcomeEligible&&!d.welcomeEarned&&welcomeOwner!==owner){clearTimeout(welcomeTimer);welcomeOwner=owner;const delay=Math.max(1000,120000-(Date.parse(d.serverNow)-Date.parse(d.memberFirstSeenAt)));welcomeTimer=setTimeout(()=>{if(who()===owner)check(true,true);},delay);}document.dispatchEvent(new Event('dm:member-status'));lastRead=Date.now();banner();}if(quiet)return;
   if(!chosen())autoRoute(); // never force the route sheet at login; class students get Macera Haritası silently
-  if(window.dmPapiNotices?.quietAnnouncements?.()||window.dmPapiNotices?.blocked()||document.querySelector('#dmRouteChoice,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmEmailVerification,#dmPlacementInvite'))return;
-  // Email verification is triggered by the Games tab; repeats only on safe screens after 1 hour.
-  if(!status.hasPlacement&&Date.now()>=examAt&&window.dmAutoNotices?.can()){const d=await api('memberReminderClaim',{kind:'placement'});if(owner!==who())return;examAt=Date.now()+600000+Math.random()*600000;if(d.show&&!window.dmPapiNotices?.quietAnnouncements?.()&&!window.dmPapiNotices?.blocked()&&window.dmAutoNotices?.take()){const v=sheet('İngilizce seviyeni keşfet','<p>Okuma, dinleme ve dil kullanımı sorularıyla sana uygun başlangıcı belirleyelim. Bu sınav enerji harcamaz.</p><button type="button" class="dm-member-primary" data-exam>Seviye sınavını aç</button><button type="button" data-later>Sonra</button>','dmPlacementInvite');v.el.querySelector('[data-exam]').onclick=()=>{v.close();placement();};v.el.querySelector('[data-later]').onclick=v.close;}}
  }catch(e){console.warn('[Üye araçları]',e.message);}finally{busy=false;if(refreshPending){refreshPending=false;check(true,true);}}
 }
 let pendingOwner='',pending=new Map(),flushTimer=null,flushing=false;
