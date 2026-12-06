@@ -60,6 +60,17 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["architect","mimar","assets/word-images/dec2026-p12/512/kelime-1.webp"],
+ ["architecture firm","mimarlık şirketi","assets/word-images/dec2026-p12/512/kelime-2.webp"],
+ ["bank","banka","assets/word-images/dec2026-p12/512/kelime-3.webp"],
+ ["bank clerk","banka memuru","assets/word-images/dec2026-p12/512/kelime-4.webp"],
+ ["clinic","klinik","assets/word-images/dec2026-p12/512/kelime-5.webp"],
+ ["computer programmer","bilgisayar programcısı","assets/word-images/dec2026-p12/512/kelime-6.webp"],
+ ["conduct research","araştırma yapmak","assets/word-images/dec2026-p12/512/kelime-7.webp"],
+ ["business person","iş insanı","assets/word-images/dec2026-p12/512/kelime-8.webp"],
+ ["accounting firm","muhasebe şirketi","assets/word-images/dec2026-p12/512/kelime-9.webp"],
+ ["design buildings","bina tasarlamak","assets/word-images/dec2026-p12/512/kelime-1.webp"],
+ ["develop software","yazılım geliştirmek","assets/word-images/dec2026-p12/512/kelime-6.webp"],
  ["outgoing","dışa dönük","assets/word-images/dec2026-p11/512/kelime-1.webp"],
  ["pirate","korsan","assets/word-images/dec2026-p11/512/kelime-2.webp"],
  ["principal","okul müdürü","assets/word-images/dec2026-p11/512/kelime-3.webp"],
