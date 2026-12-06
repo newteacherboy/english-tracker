@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Danish","Danimarkalı","assets/word-images/dec2026-p22/512/danish-1f48b40f2136.webp"],
+ ["Dutch","Hollandalı","assets/word-images/dec2026-p22/512/dutch-6cd608e64464.webp"],
+ ["Polish","Polonyalı","assets/word-images/dec2026-p22/512/polish-eaa355dcd394.webp"],
+ ["population","popülasyon","assets/word-images/dec2026-p22/512/population-be7a689a25d4.webp"],
+ ["What are you doing now?","Şu anda ne yapıyorsun?","assets/word-images/dec2026-p22/512/what-are-you-doing-now-c05dc4d1225c.webp"],
  ["clever","akıllı","1472"],
  ["Congratulations on your success!","Başarını kutlarım!","1492"],
  ["Swedish","İsveçli","2639"],
