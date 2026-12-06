@@ -353,6 +353,19 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    card.querySelector('.farm-launch-caption').textContent=remaining?'Açılışa kalan süre · 10 Aralık 19:00':'6 3D Ada · 100 Bölüm İngilizce Macera';
   });
  }
+ function craneLaunchCard(){
+  const card=document.createElement('div');
+  card.className='papi-farm-launch papi-hazine-launch launch-exclusive';
+  card.dataset.ggSource='papi-vinc-operatoru';
+  card.dataset.playable='true';
+  card.setAttribute('role','group');
+  card.setAttribute('aria-label','Papi Vinç Operatörü');
+  card.innerHTML='<img alt="" src="games-assets/launch-vinc-operatoru.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>Papi Vinç Operatörü</strong><span class="farm-launch-caption">Vinç kullan, kelimeleri çöz ve kendi şehrini kur.</span>'+exclusiveLaunchActions()+'<small>13 kıta · 39 inşaat alanı</small></span>';
+  const open=()=>window.dmVincOperatoru?.open();
+  card.querySelector('.farm-launch-play').onclick=open;
+  card.querySelector('.launch-premium-pro').onclick=open;
+  return card;
+ }
  function hazineLaunchCard(){
   const card=document.createElement('div');card.className='papi-farm-launch papi-hazine-launch launch-exclusive';card.dataset.papiHazineLaunch='1';card.dataset.ggSource='papi-hazine-avi';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Hazine Avı');
   card.innerHTML='<img alt="" src="games-assets/launch-hazine.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">10 ARALIK · 19:00</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
@@ -548,6 +561,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const showFarm=unified;
   const showHazineBanner=unified&&typeof window.papiHazineAviAc==='function';
   const launches=[
+   unified&&!window.dmTeacherPortalMode&&window.dmVincOperatoru&&craneLaunchCard(),
    showFarm&&farmLaunchCard(),
    showHazineBanner&&hazineLaunchCard(),
    showDortnalaBanner&&dortnalaLaunchCard(),

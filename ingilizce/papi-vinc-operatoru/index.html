@@ -1,0 +1,901 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Papi Vinç Operatörü — İlk Vardiya</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#11252c;color:#eff8f0;font:600 15px system-ui}main{max-width:1180px;margin:auto;padding:clamp(9px,2vw,22px)}header,footer,.order,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:10px}h1{font-size:clamp(19px,3.7vw,36px);margin:0;line-height:1.1;letter-spacing:-.04em}small{color:#92beb0}.order{background:#203a41;border-radius:15px;padding:8px 13px;margin-bottom:8px}.order strong{font-size:clamp(18px,4vw,30px);color:#ffd57d}.order #say{margin-left:auto}#yard{position:relative;isolation:isolate;background:#c5d9cc;border-radius:17px;overflow:hidden}canvas{display:block;width:100%;height:clamp(260px,57dvh,630px);touch-action:none}#labels{position:absolute;inset:0;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;white-space:nowrap;background:#eff8f0;color:#142b30;font-size:clamp(11px,2.5vw,14px);border-radius:9px;box-shadow:0 3px #243c45aa}.marker.active{background:#ffd270}.marker.goal{background:#b7f5c5}button{appearance:none;border:0;border-radius:10px;background:#38545a;color:white;padding:8px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #ffdc78;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.main{background:#ffd270;color:#282818;box-shadow:0 3px #a77d3f}.actions{margin-top:10px}#status{flex:1;min-width:150px;color:#def0e5}footer{justify-content:space-between;margin-top:10px;color:#b5d0c7;font-size:12px}#intro{position:absolute;inset:0;display:grid;place-items:center;background:#182c35a3;padding:14px}#intro section{width:min(375px,100%);background:#17323a;color:#f8fffa;padding:20px;border-radius:19px;box-shadow:0 12px 45px #0c242777}h2{margin:0;font-size:24px}p{font-weight:500;margin:8px 0 15px;line-height:1.45}[hidden]{display:none!important}
+
+body{background:#151d23}.order{background:#26343d;border-left:4px solid #ffb84f}.order strong{font-size:clamp(17px,4vw,27px)}.main{background:#ffbf59}.marker{border:1px solid #fff8}#yard{border:1px solid #76817b}
+#build{position:absolute;left:8px;top:8px;padding:6px 9px;background:#18262de8;border-radius:8px;font-size:12px;pointer-events:none}
+@media(max-width:600px){main{padding:8px}header{gap:5px;margin-bottom:7px}header small{font-size:11px}.order{gap:5px 9px;padding:6px 9px}.order #request{flex-basis:100%;font-size:11px}.order button{padding:4px 8px;font-size:12px}canvas{height:clamp(250px,calc(100dvh - 215px),570px)}.actions{gap:7px;margin-top:7px}.actions button{min-height:40px}.actions #status{flex-basis:100%;min-height:34px;font-size:12px}footer{font-size:10px;margin-top:4px}}
+
+body{background:radial-gradient(ellipse at top,#224a66,#102135 68%);color:#f9fcff}h1{color:#fff;text-shadow:0 2px #112b49}header small{color:#9eece2}.order{background:linear-gradient(160deg,#294d6b,#172d47);border-left-color:#ffd058;box-shadow:0 4px #102137}.order strong{color:#ffdb73}#yard{border:1px solid #a1eaff;box-shadow:0 10px 28px #07162270}.marker{border:1px solid white;background:linear-gradient(#fff,#d8f2fa);color:#17324b}.marker.active,.main{background:linear-gradient(#ffe586,#ffac31);color:#302509}.marker.goal{background:linear-gradient(#e5ffde,#70eaa5)}.actions button{border-radius:13px}.main{box-shadow:0 4px #af5b20}#intro section{background:linear-gradient(145deg,#274a69,#142d46)}#build{left:auto;right:8px;background:#193c60dc}
+
+html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto auto;max-width:none;padding:6px 12px}header{margin:0 0 4px}h1{font-size:clamp(15px,3.4dvh,27px)}.order{margin:0 0 5px;padding:3px 10px;flex-wrap:nowrap}.order #request{flex-basis:auto}.order strong{font-size:clamp(16px,4dvh,24px)}#yard,canvas{height:100%;min-height:0}canvas{width:100%;touch-action:none}.actions{flex-wrap:nowrap;gap:5px;margin:5px 0 0}.actions button{min-width:38px;min-height:34px;padding:3px 8px;font-size:18px}.actions #status{flex-basis:auto;min-height:0;font-size:11px}footer{margin:3px 0 0}.marker{font-size:clamp(10px,2.7dvh,13px);padding:3px 7px}#start{min-width:52px;font-size:23px}#intro section{padding:11px 16px}#intro h2{font-size:19px}#intro p{font-size:12px;margin:5px 0 9px}#build{font-size:10px}
+@media(orientation:portrait){main{position:fixed;inset:auto;top:50%;left:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);padding:6px 11px}h1{font-size:17px}.order strong{font-size:18px}.marker{font-size:11px}}
+
+#stick{position:absolute;left:14px;bottom:12px;width:clamp(70px,24cqh,118px);aspect-ratio:1;border-radius:50%;border:2px solid #fff9;background:#16354a55;box-shadow:inset 0 0 18px #d4f5ff38,0 5px 14px #10253366;touch-action:none;user-select:none;display:grid;place-items:center;padding:0;z-index:2}
+#yard{container-type:size}#knob{width:53%;height:53%;display:grid;place-items:center;border-radius:50%;background:#d9f8ff75;border:1px solid #fff9;color:#fff;box-shadow:0 3px 9px #12375566;pointer-events:none;font-size:24px}
+#intro{z-index:3}.marker{background:#eafaffc9;padding:7px 12px;min-height:32px}.marker.active{background:#ffd05be3;outline:2px solid #fff6c6}.marker.goal{background:#c3ffdbc7;font-size:19px}.actions #return,.order #say,#start{min-width:48px;min-height:39px;background:#a7d9ed43;color:#fff;border:1px solid #d9f3ff7a}#start{min-width:70px;min-height:47px}
+#operate{position:absolute;right:14px;bottom:12px;width:clamp(70px,24cqh,118px);aspect-ratio:1;border-radius:50%;border:2px solid #fff9;background:#ffc66470;color:#fff4d3;box-shadow:inset 0 0 18px #fff2be55,0 5px 14px #10253366;font-size:clamp(29px,10cqh,47px);padding:0;z-index:2;touch-action:manipulation}#operate:active{background:#ffc664b0;transform:scale(.95)}.marker{pointer-events:none}
+#operate{background:#26384772;color:#f2f7fb;border-color:#e6f0f6aa}#operate:active{background:#607787a0}
+#store{position:absolute;inset:0;z-index:5;background:#101d2bf0;padding:10px;overflow:auto;overscroll-behavior:contain}.storehead{display:flex;gap:9px;align-items:center;justify-content:space-between;position:sticky;top:0;background:#172b3b;z-index:1;padding:5px 8px;border-radius:8px}#shelves{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-top:8px}.product{background:#244155;border:1px solid #ffffff2c;border-radius:10px;padding:7px;font-size:11px}.product strong{display:block;color:#ffe2a6;font-size:13px}.product p{margin:4px 0;line-height:1.3}.product button{width:100%;padding:4px;font-size:11px;background:#587486}#shopOpen{padding:4px 8px;font-size:14px;background:#54728288}
+
+#worldOpen{padding:4px 8px;background:#54728288}#world{position:absolute;inset:0;z-index:6;background:#173249;color:#fff;display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:7px;gap:5px}.worldhead{display:flex;align-items:center;gap:9px;justify-content:space-between}.worldhead button{padding:4px 10px}#map{position:relative;min-height:0;overflow:hidden;border-radius:11px}#worldCanvas{width:100%;height:100%;touch-action:none}#pins{position:absolute;inset:0;pointer-events:none}.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;padding:2px 5px;border-radius:7px;font-size:11px;background:#344b5de0;white-space:nowrap}.pin.done{background:#146447}.pin.current{background:#ffe08c;color:#222}.pin[aria-selected=true]{outline:2px solid #fff}#worldBar{display:flex;align-items:center;gap:8px;font-size:12px}#worldBar button{margin-left:auto;padding:4px 12px}.worldhead strong{font-size:13px}#worldCount{font-size:11px}
+
+#world{background:radial-gradient(ellipse at 50% 25%,#203c61,#0a1425 73%)}#map{background:#081426}#worldCanvas{cursor:grab}#worldCanvas:active{cursor:grabbing}#worldBar{min-height:31px}#mapHint{position:absolute;left:9px;bottom:7px;color:#adc3da;font-size:10px;pointer-events:none}.pin{border:1px solid #bbdbfa88;box-shadow:0 2px 8px #041629;background:#172c49db}.pin.done{background:#216f63}.pin.current{background:#ffe08c}.product canvas{height:56px;width:100%;border-radius:7px;margin-bottom:4px}
+
+#store{z-index:8}#shopOpen{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;color:#232835;font-size:12px;font-weight:800;border:1px solid #fff1b6;border-radius:10px;background:linear-gradient(155deg,#fff0ab,#f0b95a);box-shadow:0 3px 0 #8c622d,0 4px 12px #08142588}#shopOpen span{font-size:14px}.worldhead strong{margin-right:auto}.pin{font-size:clamp(9px,2.5cqh,12px);max-width:114px;overflow:hidden;text-overflow:ellipsis}.pin.current{box-shadow:0 0 9px #ffe08c90}.pin.locked{background:#172c49dc;color:#d2e2f3}
+#xpFlash{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:15px;font-weight:900;white-space:nowrap;color:#113724;background:#9affba;pointer-events:none;box-shadow:0 3px 12px #0006}#xpFlash.loss{background:#ff9b93;color:#581e1c}#xpFlash.bonus{background:#ffe08c;color:#503300}</style>
+<main><header><h1>Papi Vinç Operatörü</h1><small id="stage">İlk Vardiya</small><button id="worldOpen" aria-label="Dünya haritası">🌍</button></header>
+<div class="order"><span id="request">Telsiz · Türkçe karşılığını yükle</span><strong id="word">SHY</strong><button id="say" aria-label="İngilizce kelimeyi dinle">🔊</button></div>
+<div id="yard"><canvas aria-label="Üç boyutlu şantiye"></canvas><div id="labels"></div><div id="xpFlash" hidden role="status"></div><button id="operate" aria-label="Halatı indir veya yükü bırak">🪝</button><button id="stick" aria-label="Sürüş joysticki"><span id="knob">✥</span></button><div id="build">İstasyon · 0/3</div><section id="world" hidden aria-label="Dünya haritası"><div class="worldhead"><button id="shopOpen" aria-label="Mağaza"><span aria-hidden="true">🛒</span> Mağaza</button><strong>Papi’nin Dünyası</strong><span id="worldCount"></span><button id="worldClose" aria-label="Haritayı kapat">✕</button></div><div id="map"><canvas id="worldCanvas" aria-label="Bölgelerin geniş görünümü"></canvas><div id="pins"></div><span id="mapHint">Küreyi sürükle · Kıtaya dokun</span></div><div id="worldBar"><span id="districtInfo"></span></div></section><section id="store" hidden aria-label="Şantiye mağazası"><div class="storehead"><strong>Şantiye Mağazası</strong><span id="gold"></span><button id="shopClose" aria-label="Mağazayı kapat">✕</button></div><div id="shelves"></div><p id="shopNote" role="status"></p></section><div id="intro"><section><h2 id="headline">İlk Vardiya</h2><p id="brief">Doğru yükü kaldır, oku takip et ve parçayı inşaata yerleştir.</p><button class="main" id="start" aria-label="Başlat">▶</button></section></div></div>
+<div class="actions"><button id="return" aria-label="Yükü iade et" disabled>↶</button><span id="status" role="status">Papi vardiyaya hazır.</span></div><footer><span id="progress">0 / 63</span><span>Joystick · Vinç sürüşü</span></footer></main>
+<script>
+'use strict';
+if (location.protocol!=='file:' && (window.parent===window || window.parent.dmVincOperatoru?.authorized(window)!==true)) {
+ document.body.innerHTML='<main style="display:grid;place-items:center;text-align:center">Papi Vinç Operatörü · Premium Pro’ya Özel<br>Oyunu Dijimedu’nun Oyunlar sekmesinden aç.</main>';
+ throw new Error('Dijimedu launcher required');
+}
+const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
+const wordBank=[[["cat","kedi"],["dog","köpek"],["bird","kuş"],["fish","balık"],["sun","güneş"],["moon","ay"],["star","yıldız"],["red","kırmızı"],["blue","mavi"],["green","yeşil"],["apple","elma"],["milk","süt"],["bread","ekmek"],["book","kitap"],["pen","kalem"],["bag","çanta"],["ball","top"],["car","araba"],["one","bir"],["two","iki"],["three","üç"]],[["table","masa"],["chair","sandalye"],["door","kapı"],["window","pencere"],["school","okul"],["home","ev"],["garden","bahçe"],["water","su"],["rain","yağmur"],["snow","kar"],["tree","ağaç"],["flower","çiçek"],["hand","el"],["eye","göz"],["nose","burun"],["foot","ayak"],["mother","anne"],["father","baba"],["sister","kız kardeş"],["brother","erkek kardeş"],["friend","arkadaş"]],[["run","koşmak"],["walk","yürümek"],["read","okumak"],["write","yazmak"],["eat","yemek"],["drink","içmek"],["sleep","uyumak"],["sing","şarkı söylemek"],["dance","dans etmek"],["swim","yüzmek"],["play","oynamak"],["draw","çizmek"],["open","açmak"],["close","kapatmak"],["fast","hızlı"],["slow","yavaş"],["happy","mutlu"],["sad","üzgün"],["tall","uzun"],["short","kısa"],["small","küçük"]],[["street","sokak"],["bridge","köprü"],["park","park"],["beach","plaj"],["forest","orman"],["river","nehir"],["village","köy"],["city","şehir"],["mountain","dağ"],["farm","çiftlik"],["shop","dükkân"],["hospital","hastane"],["library","kütüphane"],["station","istasyon"],["kitchen","mutfak"],["bedroom","yatak odası"],["bathroom","banyo"],["playground","oyun alanı"],["museum","müze"],["theatre","tiyatro"],["pool","havuz"]],[["shy","utangaç"],["brave","cesur"],["polite","kibar"],["loud","gürültülü"],["quiet","sessiz"],["kind","nazik"],["honest","dürüst"],["funny","komik"],["lazy","tembel"],["tired","yorgun"],["hungry","aç"],["thirsty","susamış"],["excited","heyecanlı"],["worried","endişeli"],["friendly","arkadaş canlısı"],["helpful","yardımsever"],["strong","güçlü"],["weak","zayıf"],["careful","dikkatli"],["clean","temiz"],["dirty","kirli"]],[["build","inşa etmek"],["repair","onarmak"],["carry","taşımak"],["lift","kaldırmak"],["drop","düşürmek"],["push","itmek"],["pull","çekmek"],["collect","toplamak"],["choose","seçmek"],["prepare","hazırlamak"],["finish","bitirmek"],["visit","ziyaret etmek"],["travel","seyahat etmek"],["arrive","varmak"],["leave","ayrılmak"],["turn","dönmek"],["cross","karşıya geçmek"],["enter","girmek"],["exit","çıkmak"],["wait","beklemek"],["protect","korumak"]],[["helmet","baret"],["glove","eldiven"],["ladder","merdiven"],["rope","halat"],["cement","çimento"],["steel","çelik"],["wood","ahşap"],["brick","tuğla"],["glass","cam"],["truck","kamyon"],["crane","vinç"],["wheel","tekerlek"],["engine","motor"],["ground","zemin"],["tool","alet"],["roof","çatı"],["fence","çit"],["floor","kat"],["gate","giriş kapısı"],["sign","tabela"],["wall","duvar"]],[["delivery","teslimat"],["material","malzeme"],["equipment","ekipman"],["design","tasarım"],["project","proje"],["worker","işçi"],["engineer","mühendis"],["schedule","iş takvimi"],["shelter","barınak"],["damage","hasar"],["safety","güvenlik"],["danger","tehlike"],["weight","ağırlık"],["height","yükseklik"],["distance","mesafe"],["direction","yön"],["surface","yüzey"],["support","destek"],["supply","tedarik"],["budget","bütçe"],["quality","kalite"]],[["measure","ölçmek"],["connect","bağlamak"],["remove","kaldırıp ayırmak"],["install","kurmak"],["inspect","incelemek"],["replace","değiştirmek"],["improve","iyileştirmek"],["deliver","teslim etmek"],["unpack","paketi açmak"],["assemble","birleştirmek"],["balance","dengelemek"],["prevent","önlemek"],["reduce","azaltmak"],["increase","artırmak"],["complete","tamamlamak"],["require","gerektirmek"],["suggest","önermek"],["decide","karar vermek"],["avoid","kaçınmak"],["accept","kabul etmek"],["refuse","reddetmek"]],[["foundation","temel"],["structure","yapı"],["beam","kiriş"],["column","sütun"],["drain","gider"],["storage","depo"],["entrance","giriş"],["corridor","koridor"],["facility","tesis"],["layout","yerleşim planı"],["access","erişim"],["route","güzergâh"],["boundary","sınır"],["district","semt"],["pavement","kaldırım"],["transport","ulaşım"],["traffic","trafik"],["capacity","kapasite"],["permit","izin belgesi"],["obstacle","engel"],["procedure","işlem adımı"]],[["efficient","verimli"],["affordable","uygun fiyatlı"],["reliable","güvenilir"],["flexible","esnek"],["suitable","uygun"],["visible","görünür"],["durable","dayanıklı"],["remote","uzak"],["temporary","geçici"],["permanent","kalıcı"],["available","mevcut"],["essential","temel gereklilik"],["additional","ek"],["accurate","doğru ölçülmüş"],["stable","istikrarlı"],["uneven","engebeli"],["steep","dik"],["limited","sınırlı"],["detailed","ayrıntılı"],["valuable","değerli"],["urgent","acil"]],[["assessment","değerlendirme"],["improvement","iyileştirme"],["development","gelişim"],["maintenance","bakım"],["renovation","yenileme"],["expansion","genişleme"],["insulation","yalıtım"],["estimate","tahmin"],["allocation","paylaştırma"],["deadline","son tarih"],["shortage","kıtlık"],["survey","anket"],["evidence","kanıt"],["requirement","gereklilik"],["precaution","önlem"],["consequence","sonuç"],["agreement","anlaşma"],["alternative","seçenek"],["priority","öncelik"],["approach","yaklaşım"],["outcome","çıktı"]],[["reinforce","güçlendirmek"],["withstand","direnmek"],["restore","eski hâline getirmek"],["coordinate","eşgüdüm sağlamak"],["accommodate","yer sağlamak"],["implement","uygulamaya koymak"],["verify","doğrulamak"],["resolve","çözüme kavuşturmak"],["exceed","aşmak"],["comply","kurala uymak"],["adapt","uyum sağlamak"],["sustain","sürdürmek"],["preserve","muhafaza etmek"],["allocate","tahsis etmek"],["minimise","en aza indirmek"],["assess","değerlendirmek"],["anticipate","öngörmek"],["secure","sabitlemek"],["justify","gerekçelendirmek"],["maintain","bakımını yapmak"],["undertake","üstlenmek"]]];
+const projects=[
+ ['Mahalle Bahçesi','garden','Mahallenin boş arsasına çocukların oynayacağı bir bahçe kur.',['wood','brick','plant']],
+ ['Mahalle Havuzu','pool','Yaz gelmeden mahalleye bir yüzme havuzu yap.',['stone','tile','pipe']],
+ ['Okul Binası','building','Yeni dönem için okulun sınıflarını tamamla.',['brick','beam','glass']],
+ ['Sahil Stadyumu','stadium','Turnuva başlamadan tribünleri ve sahayı hazırla.',['beam','tile','grass']],
+ ['İstasyon','station','İlk tren gelmeden istasyonu aç.',['stone','glass','beam']],
+ ['Papi Şehri','city','Yeni mahalleyi evler, yollar ve meydanla büyüt.',['brick','beam','crate']]
+];
+const toolsForPhase=['Kıskaç','Elektromıknatıs','Konteyner kilidi'];
+const districtNames=['Fidan Mahallesi','Mavi Kıyı','Çınar Eğitim Kenti','Arena Vadisi','Raylı Liman','Papi Merkez','Zeytin Kent','Mercan Körfezi','Kampüs Tepesi','Şampiyonlar Şehri','Kuzey Garı','Yıldız Metropolü','Gelecek Şehri'];
+const urbanDetails=['Teras evler ve ağaçlı sokaklar','Kıyı evleri ve su kanalları','Okul, avlular ve mahalle','Stadyum ve spor yerleşkesi','Gar ve raylı liman','Meydan ve kuleler','Zeytinlikler ve yamaç evleri','Körfez, kanal ve sahil yolu','Kampüs ve taş avlular','Arena ve tribünler','Kuzey garı ve depolar','Yüksek kuleli şehir merkezi','Cam kuleler ve yeşil koridorlar'];
+const palettes=[['#52baef','#d6f4ba','#d1c493'],['#55c8ee','#d4fbff','#c2cfca'],['#76a9ed','#e1efff','#d4bfaa'],['#72b6ff','#eff6ff','#aabe95'],['#f0a365','#ffedb8','#c5ad8a'],['#847bd6','#ffd1b9','#a8a7b9']];
+let level=0, drive=null, driveSound=0, liftProgress=0;
+const rig={x:-3.78,z:-.05};
+const barriers=[{x:-2.28,z:.1,w:.59,d:1.36},{x:-1.82,z:2.65,w:1.1,d:.44}];
+const stock=[
+ ['cobalt','Vinç','Kobalt 42',65,1,'Mavi gövde, daha uzun kol.'],
+ ['titan','Vinç','Titan Paletli',120,2,'Turuncu gövde, daha hızlı sürüş ve daha uzun kol.'],
+ ['mint','Operatör','Nane Papi',25,0,'Nane yeşili tüyler, mavi baret.'],
+ ['sunset','Operatör','Mango Papi',45,1,'Turuncu tüyler, mor baret.'],
+ ['night','Operatör','Gece Papi',80,2,'Mor tüyler, buz mavisi baret.'],
+ ['stabilizer','Yükseltme','Salınım Dengeleyici',55,1,'Hareket sırasında kanca daha az sallanır.'],
+ ['winch','Yükseltme','Hızlı Makara',75,2,'Halat daha hızlı iner ve kalkar.'],
+ ['pad','Yükseltme','Hizalama Tamponu',45,1,'İnşaatta güvenli bırakma alanını genişletir.'],
+ ['extension','Yükseltme','Teleskopik Uç',85,2,'Takılı vincin erişimini artırır.'],
+ ['grip','Yükseltme','Geniş Kıskaç',38,0,'Kavramada biraz daha geniş hizalama payı sağlar.']
+];
+const shopKey=location.protocol==='file:'?'papi-crane-shop-v1':'papi-crane-shop-v1:'+window.parent.dmVincOperatoru.profileKey(window);
+let wallet={gold:50,unlocked:0,owned:[],crane:null,operator:null,progress:{},cargo:{},xp:0};
+try {const saved=JSON.parse(localStorage.getItem(shopKey));if(saved&&Number.isFinite(saved.gold)&&Array.isArray(saved.owned))wallet={...wallet,...saved}}catch{}
+let shopping=false, worldOpen=false, districtSelected=0, mapDirty=true;
+const owns=id=>wallet.owned.includes(id);
+const reach=()=>4.25+(wallet.crane==='titan'?1.05:wallet.crane==='cobalt'?.65:0)+(owns('extension')?.5:0);
+function saveShop(){try{localStorage.setItem(shopKey,JSON.stringify(wallet))}catch{}}
+function shopView(){
+ $('gold').textContent='🪙 '+wallet.gold+' demo altını';
+ $('shelves').replaceChildren();
+ for(const [id,group,name,price,unlock,description] of stock){
+  const card=document.createElement('article'), preview=document.createElement('canvas'), title=document.createElement('strong'), detail=document.createElement('p'),button=document.createElement('button');
+  card.className='product';title.textContent=name;detail.textContent=group+' · '+description;
+  const equipKey=group==='Vinç'?'crane':group==='Operatör'?'operator':null;
+  const owned=owns(id), active=owned&&(!equipKey||wallet[equipKey]===id);
+  button.textContent=active?(equipKey?'Takılı ✓':'Etkin ✓'):owned?'Kuşan':wallet.unlocked<unlock?(unlock+1)+'. seviyede açılır':'🪙 '+price;
+  button.disabled=active||(!owned&&wallet.unlocked<unlock);
+  button.onclick=()=>{
+   if(!owned&&wallet.gold<price){$('shopNote').textContent='Bu ürün için '+(price-wallet.gold)+' altın daha gerekiyor.';donk();return}
+   if(!owned){wallet.gold-=price;wallet.owned.push(id)}
+   if(equipKey)wallet[equipKey]=id;
+   saveShop();shopView();$('shopNote').textContent=name+' hazır.';rewardSound(false);
+  };
+  preview.width=200;preview.height=78;preview.setAttribute('aria-hidden','true');productArt(preview,id,group);
+  card.append(preview,title,detail,button);$('shelves').append(card);
+ }
+}
+function productArt(canvas,id,group){
+ const c=canvas.getContext('2d'), color=({cobalt:'#55a8e9',titan:'#fa8b57',mint:'#7af0ac',sunset:'#ffae53',night:'#b9a2ff'})[id]||'#ffcb55';
+ const bg=c.createLinearGradient(0,0,0,78);bg.addColorStop(0,'#416789');bg.addColorStop(1,'#19394f');c.fillStyle=bg;c.fillRect(0,0,200,78);
+ const rect=(x,y,w,h,v)=>{c.fillStyle=v;c.fillRect(x,y,w,h)};
+ const dot=(x,y,r,v)=>{c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=v;c.fill()};
+ const line=(x,y,a,b,v,width)=>{c.beginPath();c.moveTo(x,y);c.lineTo(a,b);c.strokeStyle=v;c.lineWidth=width;c.lineCap='round';c.stroke()};
+ if(group==='Vinç'){
+  rect(41,53,84,8,'#253443');for(const x of [53,75,99,117])dot(x,63,7,'#111e2c');
+  rect(57,34,36,19,color);rect(63,39,20,10,'#c8f0ff');line(85,42,137,15,color,10);line(137,15,156,20,color,7);line(155,21,155,53,'#e2f3fa',2);dot(155,56,4,'#ffe48f');
+ }else if(group==='Operatör'){
+  dot(100,50,24,color);dot(100,37,21,color);rect(78,15,44,8,id==='night'?'#7adeff':'#ffd05f');dot(100,16,16,id==='night'?'#7adeff':'#ffd05f');
+  for(const x of [92,109]){dot(x,36,6,'#fff');dot(x+2,37,2.5,'#162d40')}dot(102,45,7,'#ff9c43');
+ }else if(id==='winch'){
+  rect(73,27,52,31,'#a1bdc8');dot(74,42,22,'#cbdde4');dot(124,42,21,'#8ca8b8');dot(124,42,9,'#405a70');line(110,53,154,63,'#ffe483',2);
+ }else if(id==='pad'){
+  rect(56,31,88,20,'#7b99a9');for(let j=0;j<7;j++)line(61+j*12,50,71+j*12,32,'#ffcf69',4);
+ }else if(id==='extension'){
+  line(51,57,139,22,'#d09236',17);line(70,49,151,17,'#ffe085',8);line(132,25,161,13,'#e7f4ff',4);
+ }else{
+  dot(100,34,15,'#c2d7dc');line(89,38,75,57,color,9);line(111,38,125,57,color,9);line(75,57,87,64,'#e7f2fa',5);line(125,57,113,64,'#e7f2fa',5);
+  if(id==='stabilizer')line(68,24,132,24,'#74e4db',5);
+ }
+}
+$('shopOpen').onclick=()=>{shopping=true;drive=null;$('store').hidden=false;$('shopNote').textContent='Demo bakiyesi bu tarayıcıda saklanır.';shopView()};
+$('shopClose').onclick=()=>{shopping=false;$('store').hidden=true};
+let bounce=null;
+function blocked(x,z){
+ return barriers.some(o=>Math.abs(x-o.x)<o.w/2+.58&&Math.abs(z-o.z)<o.d/2+.56);
+}
+function withinReach(p){return Math.hypot(p.x-rig.x,p.z-rig.z)<=reach()+.04}
+function limitAim(){
+ const x=aim.x-rig.x,z=aim.z-rig.z,l=Math.hypot(x,z);
+ if(l>reach()){aim={x:rig.x+x/l*reach(),z:rig.z+z/l*reach()};return true}
+ return false;
+}
+const areaPlans=[
+ [0,2,6],[1,5,6],[2,0,3],[3,6,4],[4,1,5],[5,6,2],[0,4,6],
+ [1,3,5],[2,6,0],[3,2,6],[4,6,1],[5,1,6],[6,5,3]
+];
+const areaCount=3, areaSize=21, citySize=areaCount*areaSize;
+projects.push(['Yüksek Kuleler','tower','Şehrin silüetini yükselt.']);
+const areaIndex=(i=task)=>Math.min(areaCount-1,Math.floor(i/areaSize));
+const activeProject=(i=task)=>projects[areaPlans[level][areaIndex(i)]];
+const nextCityText=()=>districtNames[Math.min(12,level+1)];
+
+const levelName=()=>level===12?'B2':(level+1)+'. sınıf';
+const pickupPads=[[-.72,.72],[.48,.66],[1.71,.64],[2.88,.72],[-.58,2.15],[.7,2.20],[1.95,2.16],[3.01,2.28]];
+const home={x:-.65,z:0};
+let lastPads='';
+function scatterLoads(){
+ const ids=pickupPads.map((_,i)=>i);
+ for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+ if(ids.slice(0,3).sort((a,b)=>a-b).join(',')===lastPads)[ids[0],ids[3]]=[ids[3],ids[0]];
+ lastPads=ids.slice(0,3).sort((a,b)=>a-b).join(',');
+ return ids.slice(0,3).map(i=>({x:pickupPads[i][0]+(Math.random()-.5)*.24,z:pickupPads[i][1]+(Math.random()-.5)*.24}));
+}
+let constructed=0;
+let w,h,scale,time=0,last=0,task=0,score=0,mistakes=0,stage,items=[],selected=-1,held=null,phase='intro',aim={...home},hook={...home,y:4.5},sway={x:0,z:0},motion=0,audio;
+function project(x,y,z){const k=scale;return [w*.51+(x-z*.52)*k,h*.72+(x*.24+z*.44-y*.88)*k]}
+function resize(){const d=Math.min(2,devicePixelRatio||1);w=canvas.clientWidth;h=canvas.clientHeight;scale=Math.min(w/13.5,h/6.85);canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0)}
+function point(x,y,z){return {x,y,z}}
+function shade(hex,m){return '#'+hex.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*m)).toString(16).padStart(2,'0')).join('')}
+let faces=[], depthBias=0;
+function face(vertices,color,bias=0){faces.push({vertices,color,depth:vertices.reduce((a,v)=>a+v.x*.39+v.z*.75+v.y*.48,0)/vertices.length+bias+depthBias})}
+function box(x,y,z,w,h,d,color){
+ const a=x-w/2,b=x+w/2,c=z-d/2,e=z+d/2,k=y+h;
+ face([point(a,k,c),point(b,k,c),point(b,k,e),point(a,k,e)],shade(color,1.17));
+ face([point(a,y,e),point(a,k,e),point(b,k,e),point(b,y,e)],color);
+ face([point(b,y,c),point(b,y,e),point(b,k,e),point(b,k,c)],shade(color,.77));
+}
+function beam(a,b,width,color){
+ const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz)||1, ux=-dz/len*width/2,uz=dx/len*width/2,k=width*.47;
+ for(const side of [-1,1])face([point(a.x+ux*side,a.y-k,a.z+uz*side),point(b.x+ux*side,b.y-k,b.z+uz*side),point(b.x+ux*side,b.y+k,b.z+uz*side),point(a.x+ux*side,a.y+k,a.z+uz*side)],side>0?color:shade(color,.72));
+ face([point(a.x-ux,a.y+k,a.z-uz),point(b.x-ux,b.y+k,b.z-uz),point(b.x+ux,b.y+k,b.z+uz),point(a.x+ux,a.y+k,a.z+uz)],shade(color,1.14));
+}
+function wheel(x,y,z,r,color){
+ const center=point(x,y,z);
+ for(let i=0;i<14;i++){
+  const a=i*Math.PI/7,b=(i+1)*Math.PI/7;
+  face([center,point(x+Math.cos(a)*r,y+Math.sin(a)*r,z),point(x+Math.cos(b)*r,y+Math.sin(b)*r,z)],shade(color,1+i%2*.12));
+ }
+}
+const assembly={
+ garden:[['paver','Yürüyüş taşı',.12],['planter','Çiçeklik',.40],['tree','Fidan',.70]],
+ pool:[['coping','Havuz kenar taşı',.16],['water','Su haznesi modülü',.14],['coping','Havuz kenar taşı',.16]],
+ building:[['concrete','Temel bloğu',.43],['window','Camlı cephe paneli',.49],['roof','Çatı paneli',.18]],
+ stadium:[['seat','Tribün oturağı',.34],['turf','Saha çimi',.10],['seat','Tribün oturağı',.34]],
+ station:[['concrete','Temel bloğu',.43],['steel','Çelik taşıyıcı',.72],['roof','Sundurma paneli',.18]],
+ tower:[['concrete','Beton kaide',.43],['towerglass','Kule gövdesi',.93],['roof','Seyir terası',.18]],
+ city:[['concrete','Zemin kat modülü',.43],['window','Camlı kat modülü',.49],['roof','Çatı paneli',.18]]
+};
+function partAt(i){
+ const [type,name,height]=assembly[activeProject(i)[1]][Math.floor((i%areaSize)/7)];
+ return {type,name,height};
+}
+function load({type},x,y,z){
+ const base=(w,h,d,color,dy=0)=>box(x,y+dy,z,w,h,d,color);
+ switch(type){
+  case 'paver':
+   base(.56,.12,.78,'#b9a898');box(x,y+.122,z,.49,.015,.70,'#e3cfb8');break;
+  case 'planter':
+   base(.52,.27,.66,'#bb734b');base(.45,.033,.57,'#674c39',.27);
+   for(let j=-1;j<=1;j++){box(x+j*.13,y+.30,z,.083,.075,.08,'#4a9959');box(x+j*.13,y+.37,z,.11,.048,.10,j%2?'#ef8b65':'#f8cd64')}break;
+  case 'tree':
+   base(.46,.21,.62,'#996b49');base(.08,.32,.08,'#85603c',.21);
+   base(.35,.24,.31,'#55a464',.46);base(.25,.13,.25,'#78b868',.61);break;
+  case 'coping':
+   base(.56,.16,.79,'#adbbc2');base(.55,.034,.75,'#ede9d9',.14);
+   box(x,y+.175,z,.055,.018,.76,'#c7d5d9');break;
+  case 'water':
+   base(.57,.10,.81,'#566f89');base(.56,.045,.8,'#35a4d5',.1);
+   for(const offset of [-.22,.08,.24])box(x+.055,y+.145,z+offset,.27,.008,.025,'#9be9f0');break;
+  case 'concrete':
+   base(.56,.43,.78,'#a2b1ba');base(.55,.045,.77,'#c5d3d8',.385);
+   for(const side of [-1,1])box(x+side*.16,y+.432,z,.06,.025,.09,'#71808c');break;
+  case 'towerglass': {
+   const hue=['#578eac','#736eae','#458d87','#a87863'][level%4];
+   base(.55,.93,.73,hue);
+   for(let j=0;j<5;j++)box(x,y+.1+j*.161,z+.373,.42,.097,.022,j%2?'#aad2db':'#d7eced');
+   break;
+  }
+  case 'window':
+   base(.56,.49,.76,'#729bad');
+   box(x,y+.09,z+.387,.42,.32,.023,'#92d7e2');
+   box(x,y+.08,z+.407,.038,.35,.025,'#334e65');
+   box(x,y+.38,z+.405,.44,.038,.022,'#d5eff1');break;
+  case 'roof':
+   base(.575,.18,.80,'#ad533f');
+   for(const side of [-1,0,1])box(x+side*.16,y+.18,z,.044,.036,.8,'#ea8a55');break;
+  case 'seat':
+   base(.55,.14,.74,'#8d9baa');
+   box(x,y+.14,z-.11,.5,.11,.45,'#386dab');
+   box(x,y+.25,z-.28,.5,.13,.115,'#4b92c6');break;
+  case 'turf':
+   base(.56,.10,.78,'#4a9a5c');
+   box(x+.22,y+.101,z,.028,.014,.775,'#e2edcc');break;
+  case 'steel':
+   base(.54,.085,.78,'#667f95');base(.52,.075,.76,'#a9bccb',.645);
+   for(const side of [-1,1])box(x+side*.19,y+.078,z,.09,.58,.62,'#778e9f');break;
+ }
+}
+function ellipse(x,y,rx,ry,color){
+ g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=color;g.fill();
+}
+function operatorCab(base){
+ const [x,y]=project(base.x,2.83,base.z+.31),k=scale*Math.max(1,1.06);
+ g.save();g.translate(x,y);g.scale(k,k);
+ function cabinPath(){
+  g.beginPath();g.moveTo(-.91,-.81);g.lineTo(.58,-.81);g.lineTo(1.03,-.42);
+  g.lineTo(1.03,.61);g.lineTo(.75,.83);g.lineTo(-.94,.83);g.closePath();
+ }
+ const metal=g.createLinearGradient(0,-.86,0,.92);
+ metal.addColorStop(0,wallet.crane==='cobalt'?'#adf2ff':'#fff099');metal.addColorStop(.29,wallet.crane==='cobalt'?'#609fda':'#ffcb54');metal.addColorStop(1,wallet.crane==='cobalt'?'#24578a':wallet.crane==='titan'?'#ae4629':'#e78225');
+ cabinPath();g.fillStyle=metal;g.fill();g.lineWidth=.055;g.strokeStyle='#8d4b25';g.stroke();
+ g.fillStyle='#fff3b0';g.fillRect(-.82,-.74,1.38,.085);
+ const window=g.createLinearGradient(0,-.62,0,.61);
+ window.addColorStop(0,'#274e68');window.addColorStop(1,'#102737');
+ g.save();g.beginPath();g.moveTo(-.71,-.57);g.lineTo(.51,-.57);g.lineTo(.84,-.31);
+ g.lineTo(.84,.45);g.lineTo(-.71,.45);g.closePath();g.clip();
+ g.fillStyle=window;g.fillRect(-.8,-.62,1.7,1.2);
+ const playing=phase!=='intro'&&phase!=='end';
+ const cheering=phase==='celebrate';
+ const bob=cheering?-Math.abs(Math.sin(motion*7))*.15:playing?Math.sin(time*7)*.027:0, glance=held||selected===3?.075:0;
+ ellipse(-.17,.39,.37,.32,'#e77c36');
+ ellipse(-.14,.23+bob,.32,.34,'#119c9e');
+ const feathers=g.createLinearGradient(-.4,-.54,.28,.34);
+ feathers.addColorStop(0,'#a0ffe1');feathers.addColorStop(.57,({mint:'#6de2a4',sunset:'#f2964e',night:'#ad8de9'})[wallet.operator]||'#36d4b4');feathers.addColorStop(1,'#087989');
+ ellipse(-.09,-.118+bob,.34,.33,feathers);
+ ellipse(-.08,-.41+bob,.37,.12,({mint:'#64bcff',sunset:'#b38bed',night:'#9eeaff'})[wallet.operator]||'#ffcf48');
+ ellipse(-.1,-.48+bob,.26,.12,'#ffe970');ellipse(.01,-.39+bob,.43,.064,'#ffab2b');
+ const blink=time%3.8>3.66;
+ for(const side of [-1,1]){
+  const ex=-.08+side*.13+glance;
+  ellipse(ex,-.16+bob,.083,blink?.018:.102,'#fff');
+  if(!blink){ellipse(ex+.025,-.154+bob,.037,.056,'#152e45');ellipse(ex+.032,-.18+bob,.012,.017,'#fff')}
+ }
+ ellipse(.04+glance,.018+bob,.15,.082,'#fcac37');ellipse(.065+glance,-.006+bob,.103,.038,'#ffdf72');
+ if(cheering){
+  for(const side of [-1,1]){
+   const flap=Math.sin(motion*12+side*.8)*.055;
+   ellipse(-.13+side*.40,-.12+bob+flap,.14,.21,'#249d9c');
+   ellipse(-.13+side*.45,-.25+bob+flap,.11,.15,'#72e3bd');
+  }
+  ellipse(.045,.041+bob,.095,.048,'#693e37');
+ }
+ const lever=playing?Math.sin(time*9)*.077:0;
+ ellipse(.35,.28+lever,.17,.093,'#40d8bd');
+ g.strokeStyle='#a3cbd7';g.lineWidth=.045;g.beginPath();g.moveTo(.51,.44);g.lineTo(.43,.21+lever);g.stroke();
+ ellipse(.43,.21+lever,.066,.046,'#f5754c');
+ g.fillStyle='#203c50';g.fillRect(-.74,.43,1.6,.16);
+ g.fillStyle='#78f5b5';g.fillRect(.42,.465,.11,.035);
+ g.fillStyle='#fff0a2';g.fillRect(.57,.465,.08,.035);
+ g.fillStyle='#d6f6ff26';g.beginPath();g.moveTo(-.67,-.57);g.lineTo(-.49,-.57);
+ g.lineTo(-.07,.44);g.lineTo(-.25,.44);g.closePath();g.fill();
+ g.restore();
+ g.fillStyle='#6d4e35';g.fillRect(-.53,.63,1.08,.12);
+ g.fillStyle='#ffefbd';g.fillRect(-.47,.664,.96,.037);
+ if(cheering){
+  for(let i=0;i<9;i++){
+   const t=(motion*.85+i*.113)%1;
+   ellipse((i%2?1:-1)*(.28+t*.82),-.8-t*.67,.044,.049,['#ffe27d','#77ffcb','#ff93aa'][i%3]);
+  }
+ }
+ g.restore();
+}
+function districtSite(){
+ const kind=activeProject()[1], count=Math.min(21,Math.floor(liftProgress/areaCount+.15));
+ const themes=['#76aa61','#7abccd','#c49c70','#8aac69','#baa48c','#a9a1bf'];
+ const theme=themes[level%themes.length];
+ for(let i=0;i<count;i++){
+  const side=i%2===0?-1:1, z=-6.25+Math.floor(i/6)*.31, x=side*(2.15+(Math.floor(i/2)%3)*.59);
+  box(x,.02,z,.49,.035,.29,'#d0c0ae');
+  if(kind==='garden'||i%4===0){
+   box(x,.055,z,.055,.24,.055,'#77583a');
+   box(x,.27,z,.22,.19,.19,'#5ca765');
+  }else{
+   const height=.19+(i%5)*.091;
+   box(x,.055,z,.36,height,.22,theme);
+   box(x,.05+height,z,.39,.044,.24,i%2?'#793f35':'#6d8188');
+   box(x,.095,z+.115,.13,.08,.014,'#b9e9f2');
+  }
+ }
+}
+function districtSilhouette(area){
+ const [ground,walls,roof]=districtStyles[level];
+ for(let j=0;j<area;j++){
+  const kind=activeProject(j*areaSize)[1], x=-3.6+j*2.0,z=-5.95;
+  box(x,0,z,1.8,.07,1,ground);
+  if(kind==='pool'||kind==='garden'||kind==='stadium'){
+   box(x,.08,z,1.36,.09,.64,kind==='pool'?'#54bada':'#74ae67');
+   for(const side of [-1,1])box(x+side*.75,.1,z,.13,kind==='stadium'?.35:.17,.72,roof);
+  }else{
+   for(let k=-1;k<=1;k++){
+    const height=(kind==='tower'?.92:.4)+(k+1)*.13+(level%4)*.07;
+    box(x+k*.48,.08,z,.4,height,.54,walls);
+    box(x+k*.48,.08+height,z,.42,.075,.56,roof);
+   }
+  }
+ }
+}
+function station(){
+ const area=areaIndex(phase==='celebrate'||phase==='settle'?Math.max(0,task-1):task);
+ const kind=activeProject(area*areaSize)[1];
+ districtSilhouette(area);
+ depthBias=-7;
+ box(1.25,0,-4.1,4.6,.14,2.65,['garden','stadium'].includes(kind)?'#77a95c':'#b5b5b0');
+ depthBias=0;
+ // Render each confirmed material immediately, independently of settlement animation.
+ for(let i=area*areaSize;i<task;i++){
+  const slot=buildSlot(i);
+  const drop=i===task-1&&phase==='settle'?.065*Math.max(0,1-motion/.22):0;
+  load(partAt(i),slot.x,slot.y+drop,slot.z);
+ }
+}
+function draw(){
+ const sky=g.createLinearGradient(0,0,0,h);
+ const [topSky,air,ground]=palettes[level%palettes.length];
+ sky.addColorStop(0,topSky);sky.addColorStop(.6,air);sky.addColorStop(1,'#fff1c7');
+ g.fillStyle=sky;g.fillRect(0,0,w,h);
+ for(let i=0;i<7;i++){
+  const x=w*(i*.172+.02),y=h*(.12+(i%3)*.079);
+  ellipse(x,y,w*.058,h*.018,'#f4fcffb0');ellipse(x+w*.012,y-h*.012,w*.033,h*.021,'#ffffffb0');
+ }
+ faces=[];
+ face([point(-9,0,-7),point(9,0,-7),point(9,0,6),point(-9,0,6)],ground,-35);
+ for(let i=-7;i<=7;i++){
+  box(i*1.24,0,-5.6,1.21,.16,.54,'#9eb5b7');
+  box(i*1.24,.16,-5.65,.056,1.12,.07,'#838f8b');
+  box(i*1.24,.8,-5.65,1.23,.055,.045,'#a5aa95');
+ }
+ for(let i=0;i<4;i++){
+  box(5.4+i*.71,.0,-4.4,.66,1.25+i%2*.55,1,'#a4a898');
+  box(5.4+i*.71,.12,-3.88,.38,.43,.029,'#727d76');
+  box(-6.5+i*.85,0,-3.9,.79,.49,.62,'#b28563');
+ }
+ for(let i=-5;i<=5;i++)box(i*1.35,.015,-2.35,.64,.018,.065,'#ddd2a1');
+ for(const obj of items){
+  box(obj.x,.016,obj.z,1.48,.024,1.14,selected===obj.index?'#e5bc63':'#d6ac75');
+  if(!obj.done&&obj!==held&&obj!==bounce?.item)load(obj,obj.x,.06,obj.z);
+ }
+ districtSite();
+ station();
+ for(const o of barriers){
+  box(o.x,0,o.z,o.w,.54,o.d,'#ef9c32');
+  for(let i=-1;i<2;i++)box(o.x+i*o.w*.28,.11,o.z+o.d/2+.02,o.w*.10,.31,.045,'#fff3cc');
+ }
+ if(bounce)load(bounce.item,bounce.x,bounce.y,bounce.z);
+ const base=point(rig.x,0,rig.z), paint=wallet.crane==='cobalt'?'#599bd3':wallet.crane==='titan'?'#dc7946':'#efac41';
+ box(base.x,0,base.z,1.77,.39,1.4,'#364756');
+ box(base.x,.39,base.z,1.66,.29,1.28,'#f4a935');
+ const crown=point(base.x,4.45,base.z), trolley=point(hook.x,4.45,hook.z);
+ box(base.x,.65,base.z,.62,3.8,.59,paint);
+ for(let i=0;i<6;i++)box(base.x,.88+i*.58,base.z+.32,.63,.12,.075,'#ae602c');
+ for(const x of [base.x-.49,base.x+.48]){
+  wheel(x,.24,base.z+.73,.215,'#172735');wheel(x,.24,base.z+.75,.1,'#8ba0aa');
+ }
+ beam(crown,trolley,.32,paint);
+ for(let i=1;i<6;i++){
+  const u=i/6;
+  beam(point(crown.x+(trolley.x-crown.x)*(u-.08),4.58,crown.z+(trolley.z-crown.z)*(u-.08)),point(crown.x+(trolley.x-crown.x)*u,4.85,crown.z+(trolley.z-crown.z)*u),.055,'#9c7139');
+ }
+ const lowering=phase==='lowerLoad'||phase==='lowerSite'||phase==='lowerGround';
+ const hx=hook.x+(lowering?0:sway.x),hz=hook.z+(lowering?0:sway.z);
+
+ box(hx,hook.y-.09,hz,.39,.18,.33,'#f1c067');
+ if(stage.tool==='Elektromıknatıs')box(hx,hook.y-.22,hz,.54,.13,.44,'#517d83');
+ else if(stage.tool==='Konteyner kilidi'){
+  box(hx,hook.y-.24,hz,1.2,.1,.91,'#d9a84b');
+  for(const x of [-.52,.52])for(const z of [-.37,.37])box(hx+x,hook.y-.36,hz+z,.105,.15,.105,'#344d55');
+ }
+ else for(const side of [-1,1])beam(point(hx+side*.14,hook.y,hz),point(hx+side*(held?.1:.28),hook.y-.32,hz),.07,'#364e56');
+ if(held)load(held,hx,Math.max(.07,hook.y-.71),hz);
+ faces.sort((a,b)=>a.depth-b.depth);
+ for(const f of faces){
+  g.beginPath();f.vertices.forEach((v,i)=>{const [x,y]=project(v.x,v.y,v.z);if(i)g.lineTo(x,y);else g.moveTo(x,y)});g.closePath();g.fillStyle=f.color;g.fill();
+ }
+ operatorCab(base);
+ if(phase==='settle'&&task>0){
+  const s=buildSlot(task-1),[x,y]=project(s.x,s.y+.20,s.z);
+  g.save();g.globalAlpha=Math.max(0,1-motion/.65);
+  g.strokeStyle='#8affbc';g.lineWidth=2;
+  g.beginPath();g.ellipse(x,y,scale*(.28+motion*.25),scale*.15,0,0,7);g.stroke();
+  g.restore();
+ }
+ const target=contactAt(hook.x,hook.z);
+ const [groundX,groundY]=project(hook.x,target.overSite?buildSlot().y:.045,hook.z);
+ if(held)placementGuide();
+ const signal=target.valid?'#54ff91':'#ff5d61';
+ g.save();g.beginPath();g.ellipse(groundX,groundY,scale*.28,scale*.135,0,0,7);
+ g.fillStyle=target.valid?'#44ff7760':'#ff354b55';g.fill();
+ g.shadowColor=signal;g.shadowBlur=7;g.strokeStyle=signal;g.lineWidth=2.8;g.stroke();g.restore();
+ const [ropeX,ropeY]=project(trolley.x,trolley.y,trolley.z);
+ const [hookX,hookY]=project(hx,hook.y,hz);
+ g.save();g.lineCap='round';g.beginPath();g.moveTo(ropeX,ropeY);g.lineTo(hookX,hookY);
+ g.strokeStyle='#ffdcae';g.lineWidth=4;g.stroke();
+ g.strokeStyle='#243449';g.lineWidth=2;g.stroke();g.restore();
+ for(const obj of items){
+  if(phase==='end')break;
+  const label=$('item'+obj.index);
+  label.hidden=obj.done||obj===held;
+  position(label,project(obj.x,.9,obj.z+.15));
+ }
+
+}
+function position(el,[x,y]){const half=(el.offsetWidth||78)/2+3;el.style.left=Math.max(half,Math.min(w-half,x))+'px';el.style.top=y+'px'}
+function tone(notes){
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});notes.forEach((hz,i)=>{const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime+i*.1;o.frequency.value=hz;v.gain.setValueAtTime(.09,t);v.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(v).connect(audio.destination);o.start(t);o.stop(t+.17)})}catch{}
+}
+function orientation(){
+ const root=document.documentElement;
+ try{
+  if(!document.fullscreenElement&&root.requestFullscreen){
+   const request=root.requestFullscreen();
+   if(request?.then)request.then(()=>screen.orientation?.lock?.('landscape')).catch(()=>{});
+  }else screen.orientation?.lock?.('landscape')?.catch(()=>{});
+ }catch{}
+}
+function report(text){$('status').textContent=text}
+function refresh(){
+ $('operate').disabled=phase!=='ready';
+ $('operate').textContent=held?'⬇':'🪝';
+ $('operate').setAttribute('aria-label',held?'Yükü bırak':'Halatı indir');
+ $('return').disabled=phase!=='ready'||!held;
+ $('progress').textContent=task+' / '+citySize+' şehir parçası · '+score+' XP';
+ for(const obj of items)$('item'+obj.index).classList.toggle('active',selected===obj.index);
+
+}
+function next(){
+ const shift=Math.floor((task%areaSize)/7), q=(task+areaIndex()*7)%areaSize;
+ const [word,answer]=wordBank[level][q];
+ const words=wordBank[level], choices=[answer,words[(q+6)%areaSize][1],words[(q+13)%areaSize][1]];
+ const options=choices.map((label,i)=>({label,correct:i===0}));
+ for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
+ const [name]=activeProject(), part=partAt(task);
+ stage={tool:toolsForPhase[shift]};
+ items=scatterLoads().map((p,index)=>({...p,index,...part,...options[index],done:false}));
+ $('word').textContent=word.toUpperCase();
+ $('request').textContent='EN → TR';
+ $('stage').textContent=districtNames[level]+' · '+(areaIndex()+1)+'/3 · '+name;
+ $('say').disabled=!('speechSynthesis' in window);
+ $('labels').replaceChildren();
+ for(const item of items)marker('item'+item.index,item.label,null);
+
+ selected=-1;held=null;phase='ready';
+ report('Montaj: '+part.name+' · Doğru anlamın olduğu parçayı kaldır.');
+ refresh();
+}
+function marker(id,label,action,cls=''){
+ const button=document.createElement('span');button.id=id;button.className='marker '+cls;button.textContent=label;$('labels').append(button);
+}
+function buildSlot(i=task){
+ const row=Math.floor((i%areaSize)/7),kind=activeProject(i)[1];
+ const x=1.25+(i%7-3)*.59;
+ if(kind==='building'||kind==='city'||kind==='tower')return {x,z:-4.1,y:[.15,.58,kind==='tower'?1.51:1.07][row]};
+ if(kind==='station')return {x,z:-3.35,y:[.15,.58,1.30][row]};
+ const offsets={garden:[.92,.83],pool:[.83,.83],stadium:[.92,.90]};
+ const [near,step]=offsets[kind]||[.9,.83];
+ return {x,z:-4.1+near-row*step,y:.15};
+}
+function placementGuide(){
+ const slot=buildSlot(),[x,y]=project(slot.x,slot.y,slot.z);
+ const reachable=withinReach(slot), hue=reachable?'#7cffab':'#ffe197';
+ const bob=Math.sin(time*5)*3;
+ g.save();g.shadowBlur=11;g.shadowColor=hue;
+ g.fillStyle=reachable?'#7cffab55':'#ffe19755';
+ g.strokeStyle=hue;g.lineWidth=2;
+ g.beginPath();g.ellipse(x,y,scale*.34,scale*.18,0,0,7);g.fill();g.stroke();
+ g.translate(x,y-9+bob);
+ g.beginPath();g.moveTo(0,4);g.lineTo(-11,-9);g.lineTo(-5,-9);g.lineTo(-5,-23);
+ g.lineTo(5,-23);g.lineTo(5,-9);g.lineTo(11,-9);g.closePath();g.fillStyle=hue;g.fill();
+ g.restore();
+}
+function contactAt(x,z){
+ const slot=buildSlot(),dx=Math.abs(x-slot.x),dz=Math.abs(z-slot.z);
+ const overSite=Boolean(held)&&dx<.88&&dz<.77;
+ const load=held?null:items.reduce((best,item)=>{
+  const d=Math.hypot(item.x-x,item.z-z);
+  return !item.done&&d<(owns('grip')?.67:.55)&&(!best||d<Math.hypot(best.x-x,best.z-z))?item:best;
+ },null);
+ return {overSite,load,valid:held?dx<=(owns('pad')?.55:.39)&&dz<=(owns('pad')?.51:.35):Boolean(load)};
+}
+function rewardSound(delivery){
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume().catch(()=>{});
+  const now=audio.currentTime;
+  const melody=delivery?[523.25,659.25,783.99,1046.5]:[392,523.25,659.25];
+  melody.forEach((hz,i)=>{
+   const t=now+i*(delivery?.073:.057);
+   for(const [ratio,volume] of [[1,.085],[2.01,.019]]){
+    const voice=audio.createOscillator(),envelope=audio.createGain();
+    voice.type='sine';voice.frequency.value=hz*ratio;
+    envelope.gain.setValueAtTime(.001,t);
+    envelope.gain.exponentialRampToValueAtTime(volume,t+.013);
+    envelope.gain.exponentialRampToValueAtTime(.001,t+(delivery?.36:.24));
+    voice.connect(envelope).connect(audio.destination);voice.start(t);voice.stop(t+.38);
+   }
+  });
+ }catch{}
+}
+function action(){
+ if(phase!=='ready')return;
+ aim={x:hook.x,z:hook.z};
+ const onSite=contactAt(hook.x,hook.z).overSite;
+ phase=held?(onSite?'lowerSite':'lowerGround'):'lowerLoad';
+ motion=0;tone([190,153]);refresh();
+}
+function lift(){
+ const item=contactAt(hook.x,hook.z).load;
+ if(!item){phase='raising';tone([126]);report('Kanca boşa indi. Halkayı yükün ortasına getir.');return}
+ held=item;phase='raising';rewardSound(false);
+ report(held.name+' · Okun gösterdiği montaj noktasına bırak.');
+}
+function spill(){
+ const x=hook.x+sway.x,z=hook.z+sway.z;
+ const edge=contactAt(x,z).overSite;
+ const to={x:Math.max(-1.2,Math.min(3.2,x)),z:edge?-1.95:Math.max(-2,Math.min(2.2,z))};
+ if(items.some(o=>o!==held&&Math.hypot(o.x-to.x,o.z-to.z)<.72))to.z+=.82;
+ bounce={item:held,x,z,y:Math.max(.04,hook.y-.71),fromX:x,fromZ:z,to,elapsed:0};
+ held=null;phase='bounce';tone(edge?[142,222,112]:[125,87]);refresh();
+ report(edge?'Yük işaretli alanın dışına sekti.':'Yük zemine düştü. Tekrar kaldırabilirsin.');
+}
+function donk(){
+ try{
+  audio??=new (window.AudioContext||window.webkitAudioContext)();
+  audio.resume().catch(()=>{});
+  const t=audio.currentTime;
+  for(const [start,end,volume] of [[160,52,.24],[286,96,.05]]){
+   const o=audio.createOscillator(), amp=audio.createGain();
+   o.type='triangle';o.frequency.setValueAtTime(start,t);o.frequency.exponentialRampToValueAtTime(end,t+.12);
+   amp.gain.setValueAtTime(volume,t);amp.gain.exponentialRampToValueAtTime(.001,t+.29);
+   o.connect(amp).connect(audio.destination);o.start(t);o.stop(t+.30);
+  }
+ }catch{}
+}
+let xpUntil=0,pendingBuildBonus=false;
+function showXp(message,kind='',duration=1.15){
+ const el=$('xpFlash');
+ el.className=kind;el.textContent=message;el.hidden=false;xpUntil=time+duration;
+}
+function unload(){
+ if(!contactAt(hook.x,hook.z).valid){spill();return}
+ if(!held.correct){
+  mistakes++;score-=3;wallet.xp=score;saveShop();phase='returnLift';aim=held;refresh();
+  donk();showXp('−3 XP','loss');report('Yanlış yük · −3 XP');
+  return;
+ }
+ held.done=true;held=null;selected=-1;
+ score+=5;task++;showXp('+5 XP');
+ wallet.progress[level]=Math.max(wallet.progress[level]||0,task);
+
+ if(task%areaSize===0){
+  const awardKey=level+':'+Math.floor(task/areaSize);
+  wallet.buildAwards??={};
+  if(!wallet.buildAwards[awardKey]){
+   wallet.buildAwards[awardKey]=true;score+=30;pendingBuildBonus=true;
+  }
+ }
+ wallet.xp=score;
+ if(task===citySize&&wallet.unlocked<=level){wallet.gold+=45+level*5;wallet.unlocked=level+1}
+ saveShop();mapDirty=true;
+ rewardSound(true);motion=0;phase='settle';refresh();
+ report(task%7===0?'İnşaat etabı tamam · +5 XP':'Parça yerine oturdu · +5 XP');
+}
+function returnLoad(){
+ if(phase!=='ready'||!held)return;
+ phase='returnLift';aim=held;tone([220,165]);refresh();
+}
+function finish(){
+ if(wallet.unlocked<=level){wallet.gold+=45+level*5;wallet.unlocked=level+1;mapDirty=true;saveShop()}
+ phase='end';$('labels').hidden=true;
+ $('intro').hidden=false;$('headline').textContent=districtNames[level]+' tamamlandı';
+ $('brief').textContent=score+' XP · '+mistakes+' yanlış yük. '+(level<12?'Sıradaki şehir: '+nextCityText():'B2 vardiyası tamamlandı.');
+ $('start').textContent=level<12?'▶':'↻';$('start').setAttribute('aria-label',level<12?'Sonraki proje':'Yeniden oyna');$('say').disabled=true;
+}
+function step(dt){
+ if(shopping||worldOpen)return;
+ time+=dt;
+ if(time>=xpUntil)$('xpFlash').hidden=true;
+ liftProgress+=(task-liftProgress)*Math.min(1,dt*4.7);
+ if(drive&&phase==='ready'){
+  const {x:dx,z:dz}=drive;
+  let x=Math.max(-5.15,Math.min(-.25,rig.x+dx*dt*(wallet.crane==='titan'?3.05:2.45))),z=Math.max(-3.1,Math.min(2.45,rig.z+dz*dt*(wallet.crane==='titan'?3.05:2.45)));
+  if(blocked(x,rig.z))x=rig.x;
+  if(blocked(x,z))z=rig.z;
+  if((x!==rig.x||z!==rig.z)&&time>driveSound){tone([76,90]);driveSound=time+.21}
+  aim={x:aim.x+x-rig.x,z:aim.z+z-rig.z};
+  rig.x=x;rig.z=z;
+ }
+ if(bounce){
+  bounce.elapsed+=dt;
+  const t=Math.min(1,bounce.elapsed/.47);
+  bounce.x=bounce.fromX+(bounce.to.x-bounce.fromX)*t;
+  bounce.z=bounce.fromZ+(bounce.to.z-bounce.fromZ)*t;
+  bounce.y=Math.abs(Math.sin(t*Math.PI*2))*(1-t)*.49;
+  if(t===1){Object.assign(bounce.item,bounce.to);bounce=null;phase='raising'}
+ }
+ const moving=['lowerGround','returnLift','raising','ready','lowerLoad','lowerSite','settle'].includes(phase);
+ if(moving){
+  const oldX=hook.x,oldZ=hook.z,travel=Math.min(1,dt*4.2);
+  const lock=phase==='returnLift'&&hook.y<3.3;
+  if(!lock){hook.x+=(aim.x-hook.x)*travel;hook.z+=(aim.z-hook.z)*travel}
+  sway.x+=(Math.max(-.29,Math.min(.29,(oldX-hook.x)*(owns('stabilizer')?.8:2)))-sway.x)*dt*6;
+  sway.z+=(Math.max(-.29,Math.min(.29,(oldZ-hook.z)*(owns('stabilizer')?.8:2)))-sway.z)*dt*6;
+ }
+ const near=Math.hypot(hook.x-aim.x,hook.z-aim.z)<.11;
+ let y=4.08;
+ if(near&&(phase==='lowerLoad'||phase==='lowerGround'))y=.75;
+ if(near&&phase==='lowerSite')y=buildSlot().y+.71;
+ if(phase==='returnDown')y=.77;
+ hook.y+=(y-hook.y)*Math.min(1,dt*(owns('winch')?7.2:5));
+ if(phase==='lowerLoad'&&near&&hook.y<.81)lift();
+ if(phase==='lowerGround'&&near&&hook.y<.81)spill();
+ if(phase==='lowerSite'&&near&&hook.y<buildSlot().y+.78)unload();
+ if(phase==='raising'&&hook.y>3.4){phase='ready';selected=-1;refresh()}
+ if(phase==='returnLift'&&near&&hook.y>3.8)phase='returnDown';
+ if(phase==='returnDown'&&hook.y<.83){held=null;selected=-1;phase='ready';report('Yük yerine döndü. İş emrindeki yükü seçebilirsin.');refresh()}
+ if(phase==='celebrate'){
+  motion+=dt;
+  if(motion>=2.05){
+   if(task===citySize){finish();return}
+   $('build').textContent=activeProject()[0]+' · 0/3';
+   next();report(districtNames[level]+' · Sıradaki arsa: '+activeProject()[0]);
+  }
+  return;
+ }
+ if(phase==='settle'){
+  motion+=dt;
+  if(motion>.65){
+   if(task%7===0){
+    constructed=Math.ceil(((task-1)%areaSize+1)/7);$('build').textContent=activeProject(task-1)[0]+' · '+constructed+'/3';
+    tone([220,330,495]);if(task%areaSize===0){
+     if(pendingBuildBonus)showXp('İnşaat tamamlandı · +30 XP','bonus',2.0);
+     pendingBuildBonus=false;
+     phase='celebrate';motion=0;drive=null;
+     report('Papi kutluyor! Bu arsa tamamlandı.');
+     refresh();return;
+    }
+   }
+   next();
+  }
+ }
+
+}
+$('return').onclick=returnLoad;$('operate').onclick=action;
+$('say').onclick=()=>{
+ if(!('speechSynthesis' in window))return;
+ tone([488]);
+ const utterance=new SpeechSynthesisUtterance($('word').textContent.toLowerCase());
+ utterance.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(utterance);
+};
+$('start').onclick=()=>{
+ if(phase==='end'){openWorld();return}
+ startShift(level);
+};
+function startShift(chosen){
+ drive=null;pendingBuildBonus=false;xpUntil=0;$('xpFlash').hidden=true;level=chosen;
+ orientation();
+ const previous=Math.min(citySize,wallet.progress[level]||0);
+ task=previous===citySize?0:previous;score=wallet.xp||0;
+ constructed=Math.floor((task%areaSize)/7);liftProgress=task;mistakes=0;rig.x=-3.78;rig.z=-.05;
+ $('build').textContent=activeProject()[0]+' · '+constructed+'/3';hook={...home,y:4.08};aim={...home};sway={x:0,z:0};next();
+ $('labels').hidden=false;$('intro').hidden=true;tone([330,440,550]);
+}
+addEventListener('keydown',e=>{
+ if(shopping||worldOpen||e.repeat||phase!=='ready')return;
+
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();action()}
+});
+const drivingKeys={ArrowLeft:{x:-1,z:0},ArrowRight:{x:1,z:0},ArrowUp:{x:0,z:-1},ArrowDown:{x:0,z:1}};
+addEventListener('keydown',e=>{if(!shopping&&!worldOpen&&drivingKeys[e.key]&&phase==='ready'){e.preventDefault();drive=drivingKeys[e.key]}});
+addEventListener('keyup',e=>{if(drivingKeys[e.key]===drive)drive=null});
+const stick=$('stick'),knob=$('knob');
+let stickPointer=null;
+function releaseStick(){stickPointer=null;drive=null;knob.style.transform=''}
+function steer(e){
+ if(e.pointerId!==stickPointer)return;
+ const rect=stick.getBoundingClientRect(),centerX=(rect.left+rect.right)/2,centerY=(rect.top+rect.bottom)/2;
+ const rotated=matchMedia('(orientation: portrait)').matches;
+ const dx=rotated?e.clientY-centerY:e.clientX-centerX, dz=rotated?centerX-e.clientX:e.clientY-centerY;
+ const radius=rect.width*.3, factor=Math.max(radius,Math.hypot(dx,dz));
+ knob.style.transform='translate('+dx/factor*radius+'px,'+dz/factor*radius+'px)';
+ drive=Math.hypot(dx,dz)>radius*.14?{x:dx/factor,z:dz/factor}:null;
+}
+stick.onpointerdown=e=>{if(stickPointer!==null)return;stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)};
+stick.onpointermove=steer;
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickPointer===e.pointerId)releaseStick()};
+addEventListener('blur',releaseStick);
+let gesture=null;
+function dragHook(e){
+ if(gesture?.id!==e.pointerId||phase!=='ready')return;
+ const rotated=matchMedia('(orientation: portrait)').matches;
+ const dx=(rotated?e.clientY-gesture.y:e.clientX-gesture.x)/scale;
+ const dy=(rotated?gesture.x-e.clientX:e.clientY-gesture.y)/scale;
+ const z=(dy-.24*dx)/.564;
+ aim={x:gesture.aim.x+dx+.52*z,z:gesture.aim.z+z};
+ if(limitAim())report('Kolun erişim sınırı. Vinci engelin çevresinden yaklaştır.');
+}
+canvas.onpointerdown=e=>{
+ if(phase!=='ready')return;
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,aim:{...aim}};
+ canvas.setPointerCapture(e.pointerId);
+};
+canvas.onpointermove=dragHook;
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)gesture=null};
+const geo=[
+ [8,8,24,18],[49,27,16,13],[82,-9,18,22],[119,38,22,13],[151,-23,21,13],
+ [177,16,13,17],[-151,46,18,15],[-127,6,16,19],[-97,-32,17,16],[-70,29,15,15],
+ [-47,-13,14,21],[-20,46,15,12],[15,-48,20,12]
+];
+const districtStyles=[
+ ['#83a05e','#e5c08d','#8b563d','terraces'],['#7ca576','#e4eee3','#4fa0bd','canals'],
+ ['#b39764','#f2c986','#bd815e','courts'],['#76995a','#f4e6d6','#7b9dbd','arena'],
+ ['#829384','#dcc2a5','#9d5850','rail'],['#98997c','#b9e5e6','#496887','towers'],
+ ['#8f9961','#ede0bf','#a77751','terraces'],['#a69273','#f6c4ad','#51a6ad','canals'],
+ ['#73926c','#d6d4e4','#75637f','courts'],['#b18e65','#f5dec2','#c66955','arena'],
+ ['#a2b2af','#deeaf0','#6e879a','rail'],['#7b869f','#d4cdfa','#5d6098','towers'],
+ ['#859a91','#c9fff1','#7483b5','towers']
+];
+const rad=Math.PI/180, TAU=Math.PI*2;
+let longitude=9*rad, latitude=8*rad, globeZoom=1, globePointer=null;
+let orbitDirection=Math.random()<.5?-1:1, orbitAge=0, orbitWait=1, orbitDraw=0;
+const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const angle=x=>((x+Math.PI)%TAU+TAU)%TAU-Math.PI;
+const progressAt=i=>Math.min(citySize,wallet.progress[i]||0);
+const sphere=(lon,lat)=>[Math.cos(lat)*Math.sin(lon),Math.sin(lat),Math.cos(lat)*Math.cos(lon)];
+const coast=geo.map(([lon,lat,w,h],i)=>({lon:lon*rad,lat:lat*rad,w:w*rad,h:h*rad,seed:i*2.237}));
+function landAt(lon,lat){
+ let best=0, region=-1;
+ for(let i=0;i<coast.length;i++){
+  const c=coast[i],x=angle(lon-c.lon)/c.w,y=(lat-c.lat)/c.h;
+  if(Math.abs(x)>1.35||Math.abs(y)>1.35)continue;
+  const a=Math.atan2(y,x), edge=1+.15*Math.cos(3*a+c.seed)+.095*Math.sin(7*a-c.seed)+.06*Math.cos(11*a+c.seed);
+  const v=edge-Math.hypot(x,y);
+  if(v>best){best=v;region=i}
+ }
+ return [region,best];
+}
+function mapPanel(){
+ const completed=geo.filter((_,i)=>progressAt(i)===citySize).length, unlocked=Math.min(12,wallet.unlocked);
+ $('worldCount').textContent=completed+'/13 kıta · '+geo.reduce((n,_,i)=>n+progressAt(i),0)+'/'+geo.length*citySize+' parça';
+ $('pins').replaceChildren();
+ geo.forEach((_,i)=>{
+  const button=document.createElement('button');button.id='region'+i;
+  button.className='pin'+(progressAt(i)===citySize?' done':i<=unlocked?' current':' locked');
+  button.textContent=districtNames[i];
+  button.setAttribute('aria-label',districtNames[i]);button.setAttribute('aria-selected',String(i===districtSelected));
+  button.onclick=()=>selectDistrict(i);
+  $('pins').append(button);
+ });
+ $('districtInfo').textContent=districtNames[districtSelected]+' · '+progressAt(districtSelected)+'/'+citySize+' · '+urbanDetails[districtSelected]+(districtSelected>unlocked?' · Kilitli':'');
+
+}
+function selectDistrict(i){
+ districtSelected=i;
+ if(i>wallet.unlocked){mapPanel();mapDirty=true;return}
+ const resume=phase!=='intro'&&phase!=='end'&&level===i;
+ closeWorld();if(!resume)startShift(i);
+}
+function openWorld(){
+ if(shopping){shopping=false;$('store').hidden=true}
+ worldOpen=true;drive=null;
+ districtSelected=phase==='ready'?level:Math.min(12,wallet.unlocked);
+ longitude=geo[districtSelected][0]*rad;latitude=geo[districtSelected][1]*rad;
+ orbitWait=1.1;$('world').hidden=false;mapDirty=true;mapPanel();
+}
+function closeWorld(){worldOpen=false;$('world').hidden=true;globePointer=null}
+$('worldOpen').onclick=openWorld;$('worldClose').onclick=closeWorld;
+const worldCanvas=$('worldCanvas');
+function mapCoords(e){
+ const rect=worldCanvas.getBoundingClientRect();
+ return matchMedia('(orientation: portrait)').matches?[e.clientY-rect.top,rect.right-e.clientX]:[e.clientX-rect.left,e.clientY-rect.top];
+}
+worldCanvas.onpointerdown=e=>{
+ const [x,y]=mapCoords(e);globePointer={id:e.pointerId,x,y,lon:longitude,lat:latitude,drag:false};
+ worldCanvas.setPointerCapture(e.pointerId);
+};
+worldCanvas.onpointermove=e=>{
+ if(globePointer?.id!==e.pointerId)return;
+ const [x,y]=mapCoords(e),dx=x-globePointer.x,dy=y-globePointer.y;
+ if(Math.hypot(dx,dy)<4&&!globePointer.drag)return;
+ globePointer.drag=true;
+ longitude=globePointer.lon-dx*.012/globeZoom;
+ latitude=Math.max(-1.49,Math.min(1.49,globePointer.lat+dy*.012/globeZoom));mapDirty=true;
+};
+function globeDimensions(){
+ const w=worldCanvas.clientWidth,h=worldCanvas.clientHeight;
+ return [w,h,w*.5,h*.5,Math.min(w*.40,h*.46)*globeZoom];
+}
+function unproject(x,y){
+ const z=Math.sqrt(Math.max(0,1-x*x-y*y)),c=Math.cos(latitude),s=Math.sin(latitude);
+ return [angle(longitude+Math.atan2(x,z*c-y*s)),Math.asin(Math.max(-1,Math.min(1,y*c+z*s)))];
+}
+worldCanvas.onpointerup=e=>{
+ if(globePointer?.id!==e.pointerId)return;
+ if(!globePointer.drag){
+  const [x,y]=mapCoords(e),[,,cx,cy,r]=globeDimensions(),nx=(x-cx)/r,ny=(cy-y)/r;
+  if(nx*nx+ny*ny<1){const [lon,lat]=unproject(nx,ny),[i]=landAt(lon,lat);if(i>=0)selectDistrict(i)}
+ }
+ orbitWait=1.35;globePointer=null;
+};
+worldCanvas.onpointercancel=worldCanvas.onlostpointercapture=()=>{if(globePointer)orbitWait=1.35;globePointer=null};
+worldCanvas.onwheel=e=>{e.preventDefault();globeZoom=Math.min(1.48,Math.max(.85,globeZoom-e.deltaY*.001));mapDirty=true};
+const tex=document.createElement('canvas');tex.width=tex.height=480;
+function drawWorld(){
+ const [w,h,cx,cy,r]=globeDimensions();
+ if(!w||!h||(!mapDirty&&worldCanvas.dataset.size===w+'x'+h))return;
+ mapDirty=false;worldCanvas.dataset.size=w+'x'+h;
+ const d=Math.min(2,devicePixelRatio||1);worldCanvas.width=w*d;worldCanvas.height=h*d;
+ const map=worldCanvas.getContext('2d');map.setTransform(d,0,0,d,0,0);
+ const space=map.createRadialGradient(cx,cy,0,cx,cy,Math.max(w,h)*.65);space.addColorStop(0,'#203b60');space.addColorStop(1,'#071120');map.fillStyle=space;map.fillRect(0,0,w,h);
+ for(let i=0;i<105;i++){map.fillStyle=i%8===0?'#c6e8ff':'#82abc077';map.fillRect((i*.618034%1)*w,(i*.414214%1)*h,i%8===0?1.4:.8,i%8===0?1.4:.8)}
+ const ctx=tex.getContext('2d'),n=Math.min(tex.width,Math.max(100,Math.round(r*2))), pixels=ctx.createImageData(n,n),data=pixels.data;
+ const ocean=[24,99,157], sand=[198,184,127], palette=districtStyles.map(([v])=>[1,3,5].map(j=>parseInt(v.slice(j,j+2),16)));
+ const cos=Math.cos(latitude),sin=Math.sin(latitude);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){
+  const x=(i+.5)/n*2-1,y=1-(j+.5)/n*2,t=x*x+y*y;if(t>=1)continue;
+  const z=Math.sqrt(1-t), lon=angle(longitude+Math.atan2(x,z*cos-y*sin)),lat=Math.asin(Math.max(-1,Math.min(1,y*cos+z*sin)));
+  const [region,edge]=landAt(lon,lat);
+  const cloud=Math.max(0,Math.sin(lon*17+Math.sin(lat*11)*2)*Math.sin(lat*29+lon*4)-.68)*38;
+  const light=.52+.5*Math.max(0,-x*.30+y*.42+z*.78), ripple=Math.sin(lat*87+lon*29)*4+Math.cos(lat*127-lon*59)*3;
+  const c=region<0?ocean:edge<.08?sand:palette[region],k=(j*n+i)*4;
+  for(let q=0;q<3;q++)data[k+q]=c[q]*light+ripple+cloud+(1-z)*[6,21,42][q]+(region<0&&edge>0?9:0);
+  data[k+3]=255;
+ }
+ ctx.putImageData(pixels,0,0);map.shadowColor='#58b9ff';map.shadowBlur=14;
+ map.drawImage(tex,0,0,n,n,cx-r,cy-r,r*2,r*2);map.shadowBlur=0;
+ function projectGeo(lon,lat){
+  const [x,y,z]=sphere(angle(lon-longitude),lat);
+  return [cx+x*r,cy-(y*cos-z*sin)*r,y*sin+z*cos];
+ }
+ for(let i=0;i<geo.length;i++){
+  const [lon,lat,bw,bh]=geo[i],p=projectGeo(lon*rad,lat*rad), pin=$('region'+i);
+  pin.hidden=p[2]<.13||p[0]<9||p[0]>w-9||p[1]<9||p[1]>h-9;
+  pin.style.left=p[0]+'px';pin.style.top=(p[1]-9)+'px';
+  const count=Math.ceil(progressAt(i)*8/areaCount);
+  const [,walls,roof,style]=districtStyles[i];
+  const plots=[];
+  for(let j=0;j<count;j++){
+   const col=j%14-6.5,row=Math.floor(j/14)-5.5;
+   const u=col*.057,v=row*.07;
+   const tile=projectGeo((lon+bw*(u+(style==='canals'?Math.sin(row*.7)*.12:0)))*rad,(lat+bh*v)*rad);
+   if(tile[2]>.13)plots.push({tile,j});
+  }
+  plots.sort((a,b)=>a.tile[1]-b.tile[1]);
+  for(const {tile:[x,y,depth],j} of plots){
+   const unit=Math.max(.75,r*.016)*depth, bh=unit*(style==='towers'?2+(j%7)*.45:1+(j%4)*.32);
+   if(j%8===0){map.fillStyle=style==='canals'?'#35b9db':'#cad1a2';map.fillRect(x-unit,y,unit*2.7,unit*.5);continue}
+   if(j%5===0){map.fillStyle='#3e7351';map.beginPath();map.arc(x,y-unit*.5,unit*.73,0,TAU);map.fill();continue}
+   map.fillStyle='#24374c66';map.fillRect(x,y,unit*2,unit*.45);
+   map.fillStyle=walls;map.fillRect(x,y-bh,unit*1.45,bh);
+   map.fillStyle=roof;map.fillRect(x,y-bh,unit*1.45,unit*.38);
+   map.fillStyle='#4b63795c';map.fillRect(x+unit*1.09,y-bh+unit*.38,unit*.36,bh-unit*.38);
+  }
+ }
+}
+function orbit(dt){
+ if(reducedMotion||shopping||globePointer)return;
+ orbitWait=Math.max(0,orbitWait-dt);if(orbitWait>0)return;
+ orbitAge+=dt;orbitDraw+=dt;
+ longitude=angle(longitude+dt*orbitDirection*(.145+Math.sin(orbitAge*.7)*.045));
+ latitude=Math.max(-1.39,Math.min(1.39,latitude+Math.sin(orbitAge*.48)*dt*.019));
+ if(orbitDraw>=.06){mapDirty=true;orbitDraw=0}
+}
+function frame(t){const dt=last?Math.min(.04,(t-last)/1000):0;last=t;step(dt);if(worldOpen){orbit(dt);drawWorld()}else draw();requestAnimationFrame(frame)}
+addEventListener('resize',resize);
+$('brief').textContent=activeProject()[2]+' Her istasyonda 7 kelime çöz. Joystick ile engelleri dolaş. Sahneyi sürükleyerek kancayı yükün üstüne getir. Yükü kaldırdığında oku takip edip parçayı doğrudan inşaat alanına yerleştir.';
+resize();next();phase='intro';$('labels').hidden=true;refresh();openWorld();requestAnimationFrame(frame);
+</script></html>
