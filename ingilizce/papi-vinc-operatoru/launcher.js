@@ -22,10 +22,6 @@
   }
   async function open() {
     if (pending || overlay) return;
-    if (Date.now() < launchAt) {
-      notice('Papi Vinç Operatörü 8 Aralık saat 16.00’da açılıyor.');
-      return;
-    }
     const session = token();
     if (!session) { notice('Oynamak için Dijimedu hesabına giriş yap.'); return; }
     pending = true;
@@ -37,7 +33,9 @@
       });
       const status = await result.json();
       if (token() !== session) return;
-      if (!result.ok || status.role !== 'student' || status.plan !== 'premium_pro') {
+      const preview = result.ok && window.dmGamePreview?.fromStatus(status) === true;
+      if (Date.now() < launchAt && !preview) { notice('Papi Vinç Operatörü 8 Aralık saat 16.00’da açılıyor.'); return; }
+      if (!result.ok || status.role !== 'student' || (!preview && status.plan !== 'premium_pro')) {
         if (result.status >= 500 || result.status === 429) notice('Üyelik şu anda doğrulanamadı. Tekrar dene.');
         else upgrade();
         return;

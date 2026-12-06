@@ -3,6 +3,23 @@
  const m=window.dmMeduPro;if(!m)return;
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const who=()=>typeof aktifOgrenciAdi!=='undefined'?aktifOgrenciAdi:'';
+ const previewToken=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
+ const previewFromStatus=status=>status?.role==='student'&&status.accountRef==='a664509aa7ef595f2ec59963635f0ed2d746556ed5e6898599706b2d55b0da7e';
+ let previewChecked='',previewPending='',previewGranted='';
+ const previewActive=()=>!!previewGranted&&previewGranted===previewToken()&&!window.dmTeacherPortalMode;
+ function refreshGamePreview(){
+  const t=previewToken(),name=String(who()||'').trim().toLowerCase().replace(/ı/g,'i');
+  if(!t||name!=='irmak'||t===previewChecked||t===previewPending||window.dmTeacherPortalMode)return;
+  previewPending=t;
+  fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing',{
+   method:'POST',headers:{'Content-Type':'application/json','x-diji-token':t},body:JSON.stringify({action:'status'})
+  }).then(async r=>{
+   if(t!==previewToken()||!r.ok)return;
+   previewChecked=t;
+   if(previewFromStatus(await r.json())&&t===previewToken()){previewGranted=t;window.dmGamesUI?.refresh?.()}
+  }).catch(()=>{}).finally(()=>{if(previewPending===t)previewPending=''});
+ }
+ window.dmGamePreview={active:previewActive,fromStatus:previewFromStatus};
  const logged=()=>who()&&who().toLowerCase()!=='teacher'&&(!!localStorage.getItem('ing_token')||window.dmPreviewFixtures===true);
  const stamp=new Map();let skew=0,currentAccount='',fetching=false,lastRefresh=0,scheduled,failCount=0,retryAt=0;
  function isOnline(p){const s=stamp.get(p);return !!s?.online&&!!s.seenAt&&Date.now()+skew-Date.parse(s.seenAt)<=300000;}
@@ -288,7 +305,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  const dortnalaLaunchAt=Date.parse('2026-12-15T19:00:00+03:00');
  let dortnalaLaunchTimer=null,dortnalaEntryBusy=false;
  function updateDortnalaLaunch(){
-  const remaining=Math.max(0,Math.ceil((dortnalaLaunchAt-Date.now())/1000));
+  const remaining=previewActive()?0:Math.max(0,Math.ceil((dortnalaLaunchAt-Date.now())/1000));
   document.querySelectorAll('[data-papi-dortnala-launch]').forEach(card=>{
    paintLaunchCountdown(card,remaining);
    card.dataset.playable=String(!remaining);
@@ -325,8 +342,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    });
    const status=await res.json();
    if(owner!==(localStorage.getItem('ing_token')||''))return;
-   if(!res.ok||status.role!=='student'||status.plan!=='premium_pro'){premiumPlans('papi-dortnala');return;}
-   if(Date.now()<dortnalaLaunchAt){showDortnalaLaunch();return;}
+   if(!res.ok||status.role!=='student'||(!previewFromStatus(status)&&status.plan!=='premium_pro')){premiumPlans('papi-dortnala');return;}
+   if(Date.now()<dortnalaLaunchAt&&!previewFromStatus(status)){showDortnalaLaunch();return;}
    if(typeof window.papiDortnalaAc==='function')window.papiDortnalaAc();
    else window.yoToast?.('Papi Dörtnala henüz yüklenemedi. Biraz sonra tekrar dene.');
   }catch{window.yoToast?.('Üyelik kontrol edilemedi. Tekrar dene.');}
@@ -368,7 +385,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.querySelector('.launch-premium-pro').onclick=open;
   const play=card.querySelector('.farm-launch-play');
   const tick=()=>{
-   const remaining=Math.max(0,Math.ceil((craneLaunchAt-Date.now())/1000));
+   const remaining=previewActive()?0:Math.max(0,Math.ceil((craneLaunchAt-Date.now())/1000));
    paintLaunchCountdown(card,remaining);
    card.dataset.playable=String(!remaining);
    card.querySelector('.farm-launch-tag').textContent=remaining?'8 ARALIK · 16:00':'YENİ OYUN';
@@ -404,7 +421,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  document.addEventListener('dm:logout',closeKelimeAvi);
  async function openKelimeAvi(early=false){
-  if(kelimeAviBusy||kelimeAviOverlay||(!early&&Date.now()<kelimeAviLaunchAt))return;
+  if(kelimeAviBusy||kelimeAviOverlay||(!early&&Date.now()<kelimeAviLaunchAt&&!previewActive()))return;
   const owner=kelimeAviToken(),id=account();
   if(!logged()||!owner||window.dmGuestMode){window.yoToast?.('Oynamak için öğrenci hesabına giriş yap.');return}
   kelimeAviBusy=true;
@@ -416,7 +433,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const status=await res.json();
    if(!sameAccount())return;
    if(!res.ok||status.role!=='student')throw Error('Öğrenci hesabı doğrulanamadı.');
-   if(Date.now()<kelimeAviLaunchAt&&status.plan!=='premium_pro'){
+   if(Date.now()<kelimeAviLaunchAt&&!previewFromStatus(status)&&status.plan!=='premium_pro'){
     const dialog=document.createElement('dialog');
     dialog.className='pha-launch-modal pha-premium-dialog';
     dialog.setAttribute('aria-label','Papi Balıkçı erken erişim');
@@ -431,7 +448,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    overlay.querySelector('button').onclick=closeKelimeAvi;
    window.dmKelimeAviSession={
     id:String(status.student_id||id).toLocaleLowerCase('tr'),
-    unlimited:status.plan==='premium_pro',
+    unlimited:previewFromStatus(status)||status.plan==='premium_pro',
     premium:()=>{if(sameAccount()){closeKelimeAvi();premiumPlans('papi-kelime-avi')}},
     rewarded:async()=>{
      if(!sameAccount()||kelimeAviOverlay!==overlay)return false;
@@ -459,7 +476,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   play.onclick=()=>openKelimeAvi();
   early.onclick=()=>openKelimeAvi(true);
   const tick=()=>{
-   const remaining=Math.max(0,Math.ceil((kelimeAviLaunchAt-Date.now())/1000));
+   const remaining=previewActive()?0:Math.max(0,Math.ceil((kelimeAviLaunchAt-Date.now())/1000));
    paintLaunchCountdown(card,remaining);
    card.querySelector('.farm-launch-tag').textContent=remaining?'15 ARALIK · 16:30':'YENİ OYUN';
    play.hidden=remaining>0;
@@ -471,8 +488,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   return card;
  }
  const kafaLaunchAt=Date.parse('2026-12-08T15:30:00+03:00');
- const kafaEarlyAccess=()=>!window.dmTeacherPortalMode&&
-  (window.dmHazineAvi?.isIrmakAccount?.()===true||window.dmSapanFirtinasi?.isIrmakAccount?.()===true);
+ const kafaEarlyAccess=previewActive;
  let kafaLaunchTimer=null,kafaEntryBusy=false,kafaOverlay=null;
  async function openKafaKupasi(){
   if(kafaOverlay||kafaEntryBusy)return;
@@ -491,7 +507,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(!response.ok)throw new Error('Membership status unavailable');
    const status=await response.json();
    if(token!==localStorage.getItem('ing_token')||window.dmTeacherPortalMode)return;
-   const early=Date.now()<kafaLaunchAt&&kafaEarlyAccess();
+   const early=previewFromStatus(status);
    if(Date.now()<kafaLaunchAt&&!early)return;
    if(status.role!=='student'||(!early&&status.plan!=='premium_pro')){premiumPlans('papi-kafa-kupasi');return;}
    const opener=document.activeElement;
@@ -747,7 +763,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const xp=typeof yo!=='undefined'?yo:null;host.querySelector('[data-gg-gold]').textContent=xp?.altin||0;host.querySelector('[data-gg-energy]').textContent=(typeof genelEnerjiKalan==='number'?genelEnerjiKalan:typeof genelEnerjiKalan==='function'?genelEnerjiKalan():'–')+'/'+(typeof genelEnerjiMax==='number'?genelEnerjiMax:typeof genelEnerjiMax==='function'?genelEnerjiMax():30);
  }
  async function loadFriends(host){if(friendsLoaded)return;if(!allowed('takip')){host.querySelector('.gg-friends').textContent='Arkadaşlar '+(window.DijiProgressionCatalog?.gates.takip||15)+'. seviyede açılır.';return;}if(!logged()){host.querySelector('.gg-friends').textContent='Arkadaşlarını görmek için giriş yap.';return;}friendsLoaded=true;const row=host.querySelector('.gg-friends');row.innerHTML='<span role="status">Arkadaşların yükleniyor…</span>';const owner=account();try{const d=await m.api('takipDavetListesi');if(account()!==owner)return;skew=Date.parse(d.serverNow)-Date.now();d.liste.forEach(p=>stamp.set(p.ad,p));row.innerHTML=d.liste.length?d.liste.slice(0,5).map(p=>'<button type="button" data-gg-person="'+esc(p.ad)+'" title="'+esc(p.ad)+'"><span class="gg-avatar" '+(window.dmMemberAvatar?.attrs(p.ad)||'')+'>'+(window.karakterSvg?.(p.ad,38)||esc(p.ad.slice(0,1).toLocaleUpperCase('tr')))+'</span><small>'+esc(p.ad)+'</small><i class="'+(isOnline(p.ad)?'online':'')+'" aria-label="'+(isOnline(p.ad)?'Çevrimiçi':'Çevrimdışı')+'"></i></button>').join(''):'<span>Henüz takip ettiğin arkadaş yok.</span>';row.querySelectorAll('button').forEach(b=>b.onclick=async()=>{await window.meduAkisAc?.();window.maProfilAc?.(b.dataset.ggPerson);});}catch{row.innerHTML='<button type="button">Arkadaşlar yüklenemedi · Tekrar dene</button>';row.querySelector('button').onclick=()=>{friendsLoaded=false;loadFriends(host);};}}
- function install(force=false){if(!force&&(document.hidden||window.dmPerf?.pausePortalUpdates?.()))return;const tab=document.getElementById('tab-aktiviteler');if(!force&&knownGrid&&!tab?.classList.contains('active'))return;const host=document.querySelector('#tab-aktiviteler .dc-focus-card'),grid=host?.querySelector('.az-grid2x2');if(!grid)return;
+ function install(force=false){refreshGamePreview();if(!force&&(document.hidden||window.dmPerf?.pausePortalUpdates?.()))return;const tab=document.getElementById('tab-aktiviteler');if(!force&&knownGrid&&!tab?.classList.contains('active'))return;const host=document.querySelector('#tab-aktiviteler .dc-focus-card'),grid=host?.querySelector('.az-grid2x2');if(!grid)return;
   if(!grid.querySelector('#papiDortnalaPremium')){
    const card=document.createElement('button');card.type='button';card.id='papiDortnalaPremium';card.className='az-gcard';
    card.setAttribute('onclick','papiDortnalaAc()');card.innerHTML='<div class="az-gcard-title">Papi Dörtnala</div>';grid.prepend(card);

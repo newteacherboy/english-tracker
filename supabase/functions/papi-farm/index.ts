@@ -36,7 +36,7 @@ Deno.serve(async(req)=>{
   const [studentRows, earlyRows, plan, farmRows] = await Promise.all([
    db('students?id=eq.'+actor+'&select=id,frozen_at&limit=1'),
    now<LAUNCH ? db('dm_papi_farm_early_access?student_id=eq.'+actor+'&expires_at=gt.'+encodeURIComponent(new Date(now).toISOString())+'&select=student_id&limit=1') : Promise.resolve(null),
-   db('rpc/dm_plan',{actor,account_role:'student'}),
+   db('rpc/dm_game_access',{actor,game_key:'papi-farm'}).then(access=>access.plan),
    db('dm_papi_farms?student_id=eq.'+actor+'&select=state,revision,last_action&limit=1')
   ]);
   const student=studentRows?.[0];
