@@ -60,6 +60,8 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["giant","devasa","assets/word-images/dec2026-p25/512/giant-25ee8e9e6ed2.webp"],
+ ["surf the Net","internette gezinmek","assets/word-images/dec2026-p25/512/surf-the-net-403ab510b9da.webp"],
  ["respect","saygı","assets/word-images/dec2026-p24/512/respect-2e4affdeabf6.webp"],
  ["bitter","acımsı","assets/word-images/dec2026-p24/512/bitter-8a8c142524b0.webp"],
  ["chin","çene ucu","assets/word-images/dec2026-p24/512/chin-9cc47a79b823.webp"],
