@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Ashgabat","Aşkabat","assets/word-images/dec2026-p28/512/ashgabat-4e68a3b4c6f5.webp"],
+ ["Bishkek","Bişkek","assets/word-images/dec2026-p28/512/bishkek-30aa9ae6ab7b.webp"],
+ ["Warsaw","Varşova","assets/word-images/dec2026-p28/512/warsaw-b78780321063.webp"],
+ ["Santiago","Santiago","assets/word-images/dec2026-p28/512/santiago-5f8278ead624.webp"],
  ["Baku","Bakü","assets/word-images/dec2026-p27/512/baku-85521ea67c6f.webp"],
  ["Bangkok","Bangkok","assets/word-images/dec2026-p27/512/bangkok-2bf91a9efc24.webp"],
  ["Budapest","Budapeşte","assets/word-images/dec2026-p27/512/budapest-61619965664f.webp"],
