@@ -60,6 +60,16 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["lessen","azaltmak","0785"],
+ ["intelligent","zeki","1472"],
+ ["smart","zeki","1472"],
+ ["canteen","yemekhane","2099"],
+ ["staffroom","öğretmenler odası","2659"],
+ ["artificial intelligence (AI)","yapay zekâ","0788"],
+ ["courageous","cesur","0939"],
+ ["glove","eldiven","1728"],
+ ["bike","bisiklet","1404"],
+ ["motorbike","motosiklet","0670"],
  ["aubergine","patlıcan","assets/word-images/dec2026-p16/512/kelime-1.webp"],
  ["burger","burger","assets/word-images/dec2026-p16/512/kelime-2.webp"],
  ["cereal","tahıl / kahvaltılık gevrek","assets/word-images/dec2026-p16/512/kelime-3.webp"],
