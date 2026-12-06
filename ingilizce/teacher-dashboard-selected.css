@@ -900,3 +900,7 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
   height:15px!important;
  }
 }
+
+html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock.dm-has-activity-tab {
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}

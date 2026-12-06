@@ -70,13 +70,14 @@
   }
   function chooseTiles(body,items,textOnly=false){
    const options=make('div','dm-activity-picture-options');
+   const q=questions[index];
    for(const [i,item] of items.entries()){
     const id=textOnly?item:item.id;
-    const tile=button(textOnly?item:null,'dm-activity-picture-tile',()=>{state.selected=id;render();});
+    const printable=textOnly||q.showText;
+    const tile=button(textOnly?item:printable?item.en:null,'dm-activity-picture-tile',()=>{state.selected=id;render();});
     tile.disabled=state.checked;
     tile.setAttribute('aria-pressed',String(state.selected===id));
-    if(!textOnly){tile.setAttribute('aria-label',(i+1)+'. görsel');tile.append(image(item.src));}
-    const q=questions[index];
+    if(!printable){tile.setAttribute('aria-label',(i+1)+'. görsel');tile.append(image(item.src));}
     if(state.checked&&id===(q.answerId||q.answer))tile.dataset.result='correct';
     else if(state.checked&&state.selected===id)tile.dataset.result='wrong';
     options.append(tile);
@@ -135,11 +136,11 @@
   function grouping(body,q){
    const cards=make('div','dm-activity-card-bank');
    for(const card of state.cards){
-    const tile=button(null,'',()=>{state.selected=card.id;render();});
+    const tile=button(q.showText?card.en:null,'',()=>{state.selected=card.id;render();});
     tile.disabled=state.checked;
     tile.setAttribute('aria-label',card.en);
     tile.setAttribute('aria-pressed',String(state.selected===card.id));
-    tile.append(image(card.src));
+    if(!q.showText)tile.append(image(card.src));
     if(state.assignments.has(card.id))tile.append(make('small','',state.assignments.get(card.id)));
     cards.append(tile);
    }
@@ -249,17 +250,19 @@
    if(type==='listen')prompt.append(button(state.heard?'🔊 Tekrar':'🔊 Dinle','',()=>sound(q.audio)));
    if(type==='picture')prompt.append(button('🔊','',()=>window.dmListen?.(q.prompt)));
    if(q.prompt&&type!=='listen')prompt.append(make('strong','',q.prompt));
-   if(type==='blank'&&q.hint)prompt.append(make('small','',q.hint));
+   if(['blank','quiz'].includes(type)&&q.hint)prompt.append(make('small','',q.hint));
+   if(type==='groups'&&q.rule)prompt.append(make('small','',q.rule+' grupla.'));
+   if(type==='odd'&&q.rule)prompt.append(make('small','',q.category+' grubuna uymayanı bul.'));
    prompt.hidden=!prompt.children.length;
    const body=make('div','dm-activity-content');
    if(['picture','listen','odd'].includes(type))chooseTiles(body,state.options);
-   if(type==='blank')chooseTiles(body,state.options,true);
+   if(type==='blank'||type==='quiz')chooseTiles(body,state.options,true);
    if(type==='letters'||type==='sentence')sequence(body,q);
    if(type==='pairs')memory(body,q);
    if(type==='groups')grouping(body,q);
    if(type==='scene')scene(body,q);
    if(type==='bingo')bingo(body);
-   const status=make('p','dm-activity-picture-status',state.error||(state.checked?(state.right?'Doğru!':'Doğru cevap: '+answer(q)):''));
+   const status=make('p','dm-activity-picture-status',state.error||(state.checked?(state.right?'Doğru!':'Doğru cevap: '+answer(q)):(activity.unsaved?'Bu tur kalıcı olarak kaydedilemedi.':'')));
    status.setAttribute('role','status');
    const footer=make('footer','dm-activity-picture-footer');
    const action=button(state.error?'Yeniden Dene':state.checked?(index===questions.length-1?'Bitir':'Sonraki ›'):type==='bingo'?'Bingo!':['picture','listen'].includes(type)?'Seç ›':'Kontrol Et','dm-activity-picture-action',()=>{

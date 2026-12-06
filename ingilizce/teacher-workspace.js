@@ -1,7 +1,7 @@
 /* Keep the teacher workspace open while child screens come and go. */
 (()=>{'use strict';
 const style=document.createElement('link');style.rel='stylesheet';style.href='teacher-workspace.css?v=20261110-spacious-home-3';document.head.append(style);
-const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261206-teacher-home-fit2';document.head.append(selectedStyle);
+const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261206-teacher-activities-v2';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
  const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
@@ -204,8 +204,12 @@ function dmOpenActivityStudio(){
  dialog.append(close,root);document.body.append(dialog);
  let dispose,cleanupTimer;
  dialog.addEventListener('close',()=>{clearInterval(cleanupTimer);dispose?.();dialog.remove();},{once:true});
- dialog.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:white;color:#182544;box-sizing:border-box';
+ root.className='dm-activity-preview-body';
+ dialog.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(36px,var(--dm-ios-top-safe,0px),env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border:0;background:white;color:#182544;box-sizing:border-box';
  dialog.showModal();
+ const activeTab=$('tpTeacherDock')?.querySelector('[data-activity-tab]');
+ activeTab?.setAttribute('aria-expanded','true');
+ dialog.addEventListener('close',()=>activeTab?.setAttribute('aria-expanded','false'),{once:true});
  cleanupTimer=setInterval(()=>{if(!isOwner())dialog.close();},500);
  const load=(file,css=false)=>new Promise((resolve,reject)=>{
   const el=document.createElement(css?'link':'script');
@@ -214,28 +218,42 @@ function dmOpenActivityStudio(){
   document.head.append(el);
  });
  async function assets(){
-  await Promise.all(['picture','studio'].map(name=>load('teacher-activity-'+name+'.css?v=1',true)));
-  for(const name of ['generator','vocabulary','content','player','studio'])await load('teacher-activity-'+name+'.js?v=1');
+  await Promise.all(['picture','studio'].map(name=>load('teacher-activity-'+name+'.css?v=2',true)));
+  for(const name of ['generator','vocabulary','content','player','studio','storage'])await load('teacher-activity-'+name+'.js?v=2');
  }
  dmActivityAssets??=assets().catch(error=>{dmActivityAssets=null;throw error;});
  void dmActivityAssets.then(async()=>{
   await window.dijiKelimeHavuzunuYukle?.();
   if(!dialog.open||!isOwner())return;
-  const key='dm_teacher_activity_preview_v1';
-  const list=()=>{
+  const repository=window.DMTeacherActivityStorage.open(window.dmTeacherDevice?.storage);
+  const list=async()=>{
    if(!isOwner())throw Error('Öğretmen oturumu değişti.');
-   return JSON.parse(window.dmTeacherDevice?.storage?.getItem(key)||'[]');
+   return repository.list();
   };
-  const save=activity=>{
-   const store=window.dmTeacherDevice?.storage;
-   if(!store)throw Error('Bu tarayıcıda kayıt alanı kullanılamıyor.');
-   const records=list();
-   if(records.some(item=>item.type===activity.type&&item.signature===activity.signature))throw Error('Bu soru seti zaten kayıtlı. Yeniden oluştur.');
-   store.setItem(key,JSON.stringify([activity,...records]));
-   return activity;
+  const save=async activity=>{
+   if(!isOwner())throw Error('Öğretmen oturumu değişti.');
+   return repository.save(activity);
   };
   dispose=window.DMTeacherActivityStudio.mount(root,{rows:window.masterKelimeHavuzu||[],scenes:[],isOwner,list,save});
  }).catch(error=>{if(dialog.open)root.textContent=error.message;});
+}
+function dmSyncActivityDock(){
+ const dock=$('tpTeacherDock');
+ const button=dock?.querySelector('[data-activity-tab]');
+ const canOpen=window.dmTeacherPortalMode&&!window.dmSmartboardMode&&!!token()&&
+  dmAdminRoleToken===token()&&dmHomeOwner&&dmAdminRoleVerified;
+ if(!canOpen){button?.remove();dock?.classList.remove('dm-has-activity-tab');return;}
+ if(!dock||button)return;
+ const games=dock.querySelector('[data-route="games"]');
+ if(!games)return;
+ const tab=document.createElement('button');
+ tab.type='button';tab.dataset.activityTab='';
+ tab.setAttribute('aria-haspopup','dialog');
+ tab.setAttribute('aria-expanded','false');
+ tab.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/clipboard.svg" width="34" height="34" alt=""><span class="tp-dock-label">Etkinlikler</span>';
+ tab.onclick=dmOpenActivityStudio;
+ games.before(tab);
+ dock.classList.add('dm-has-activity-tab');
 }
 function dmVerifyAdminRole(){
  const current=token();
@@ -553,7 +571,7 @@ function dmMidnightHome(board,openOriginal){
 function dmHome(){
  const portal=$('tpTeacherHome');
  const current=portal?.querySelector('#dmTeacherDesignV2');
- if(current){dmVerifyAdminRole();current.dmSyncAdminTools?.(dmAdminRoleToken===token()&&dmAdminRoleVerified);if(visible(current))dmUpdateTeacherDashboard(current);return;}
+ if(current){dmVerifyAdminRole();dmSyncActivityDock();current.dmSyncAdminTools?.(dmAdminRoleToken===token()&&dmAdminRoleVerified);if(visible(current))dmUpdateTeacherDashboard(current);return;}
  const heading=[...(portal||document).querySelectorAll('h1,h2,h3')].find(h=>dmKey(h.textContent).includes('merhaba öğretmenim')&&visible(h));
  if(!heading)return;
  dmVerifyAdminRole();

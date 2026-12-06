@@ -1,7 +1,7 @@
 /* Teacher-only activity authoring. Persistence and delivery are supplied by the portal. */
 (() => {
  'use strict';
- const art={picture:'🔎',pairs:'🧩',listen:'🎧',letters:'🔤',groups:'🧺',sentence:'💬',blank:'✏️',odd:'🍐',scene:'🖼️',bingo:'🎯'};
+ const art={picture:'🔎',pairs:'🧩',listen:'🎧',letters:'🔤',groups:'🧺',sentence:'💬',blank:'✏️',quiz:'❓',odd:'🍐',scene:'🖼️',bingo:'🎯'};
  function mount(root,{rows,scenes,isOwner,list,save,launch,assign}){
   if(!isOwner())return;
   const {types,create}=window.DMTeacherActivityGenerator;
@@ -63,8 +63,9 @@
     // here and should be retried against freshly loaded history.
     const savedActivity=await save({...activity,grade,units:[...units],title:types[chosen].label});
     if(current===revision&&isOwner()){draft=savedActivity;mode='preview';}
+    if(savedActivity?.unsaved)notice='Tarayıcı kayıt alanı dolu. Bu tur açıldı ancak kalıcı olarak kaydedilemedi.';
    }catch(error){if(current===revision)message(error,'Etkinlik oluşturulamadı.');}
-   finally{if(current===revision){busy=false;render();}}
+   finally{if(current===revision){busy=false;if(mode==='preview'&&draft)preview();else render();}}
   }
   function basicControls(section){
    const gradeLabel=node('label','','Sınıf');
@@ -84,24 +85,30 @@
    const group=node('fieldset','dm-activity-studio-units');
    group.append(node('legend','','Üniteler'));
    const options=plan.find(item=>item.grade===grade)?.units||[];
-   group.append(button('Tümünü Seç',()=>{units=[...options];void refresh();}));
+   const controls=node('div','dm-activity-unit-toolbar');
+   const update=value=>{revision++;units=value;available=[];count=0;busy=false;notice='';render();};
+   controls.append(node('span','',units.length+' ünite seçili'),
+    button(units.length===options.length?'Seçimi Temizle':'Tümünü Seç',()=>update(units.length===options.length?[]:[...options])));
+   const grid=node('div','dm-activity-unit-grid');
+   group.append(controls,grid);
    options.forEach(unit=>{
     const label=node('label','',unit+'. Ünite');
     const check=node('input');
     check.type='checkbox';check.checked=units.includes(unit);
     check.onchange=()=>{
-     units=check.checked?[...units,unit]:units.filter(value=>value!==unit);
-     if(units.length)void refresh();
-     else open(chosen);
+     update(check.checked?[...units,unit]:units.filter(value=>value!==unit));
     };
-    label.prepend(check);group.append(label);
+    label.prepend(check);grid.append(label);
    });
+   const apply=button('İçeriği Hazırla',refresh,'dm-activity-studio-primary');
+   apply.disabled=busy||!units.length;
+   group.append(apply);
    section.append(gradeLabel,group);
   }
   function preview(){
    if(!isOwner()||!draft)return;
    window.DMTeacherActivityPlayer.play(root,draft,{onClose:render,onFinish:({correct,total})=>{
-    notice=correct+'/'+total+' doğru';
+    notice=correct+'/'+total+' doğru'+(draft.unsaved?' · Bu tur kalıcı olarak kaydedilemedi.':'');
     render();
    }});
   }
@@ -148,13 +155,15 @@
     type.value=chosen;type.onchange=()=>open(type.value);
     page.append(node('p','dm-activity-studio-steps','Tür → İçerik → Önizleme'),type);
     basicControls(page);
+    const countPanel=node('section','dm-activity-count-panel');
     const label=node('label','','Soru sayısı');
     const amount=node('input');
     amount.type='number';amount.min=1;amount.max=Math.min(50,available.length);
     amount.value=count||'';amount.disabled=busy||!available.length;
     amount.oninput=()=>{count=Number(amount.value);};
     label.append(amount);
-    page.append(label,node('small','',available.length+' kullanılabilir soru'));
+    countPanel.append(label,node('small','',available.length+' kullanılabilir soru'));
+    page.append(countPanel);
     const createButton=button('Yeni Oluştur',generate,'dm-activity-studio-primary');
     createButton.disabled=busy||!available.length;
     page.append(createButton);

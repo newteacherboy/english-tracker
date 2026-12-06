@@ -14,6 +14,7 @@
   groups: {label:'Grupla', image:true},
   sentence: {label:'Cümleyi Kur'},
   blank: {label:'Boşluğu Doldur'},
+  quiz: {label:'Quiz'},
   odd: {label:'Farklı Olanı Bul', image:true},
   scene: {label:'Sahneyi Etiketle', image:true},
   bingo: {label:'Kelime Bingosu', image:true}

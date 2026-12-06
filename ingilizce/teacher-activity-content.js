@@ -44,6 +44,73 @@
   }
   return [...groups];
  }
+ function textChoices(word,words,field){
+  const meaning=word.tr.toLocaleLowerCase('tr');
+  const answer=word[field];
+  const used=new Set([answer.toLocaleLowerCase(field==='tr'?'tr':'en')]);
+  const choices=[answer];
+  for(const candidate of words){
+   const value=candidate[field];
+   const id=value.toLocaleLowerCase(field==='tr'?'tr':'en');
+   if(candidate.tr.toLocaleLowerCase('tr')===meaning||used.has(id))continue;
+   choices.push(value);used.add(id);
+   if(choices.length===4)break;
+  }
+  return choices.length>=2?choices:null;
+ }
+ function spellingGroups(words){
+  const short=[],long=[];
+  for(const word of words){
+   if(!/^[a-z]+$/i.test(word.en))continue;
+   (word.en.length<=5?short:long).push(word);
+  }
+  return [['En fazla 5 harf',short],['6 veya daha fazla harf',long]];
+ }
+ function alphabetGroups(words){
+  const sorted=words.filter(word=>/^[a-z]/i.test(word.en)).sort((a,b)=>wordKey(a).localeCompare(wordKey(b),'en'));
+  if(sorted.length<4)return [];
+  const middle=Math.ceil(sorted.length/2);
+  const index=sorted.findIndex((word,i)=>i>=middle&&i<=sorted.length-2&&wordKey(word)[0]!==wordKey(sorted[i-1]||word)[0]);
+  if(index<2){
+   const boundary=sorted[middle].en;
+   return [[boundary+' kelimesinden önce',sorted.slice(0,middle)],[boundary+' kelimesi ve sonrası',sorted.slice(middle)]];
+  }
+  const boundary=wordKey(sorted[index])[0].toUpperCase();
+  return [[boundary+' harfinden önce',sorted.slice(0,index)],[boundary+' harfi ve sonrası',sorted.slice(index)]];
+ }
+ function unitGroups(words){
+  const groups=new Map();
+  for(const word of words){
+   const label=word.unit+'. Ünite';
+   if(!groups.has(label))groups.set(label,[]);
+   groups.get(label).push(word);
+  }
+  return [...groups];
+ }
+ function classification(type,buckets,{rule,showText},result,seen){
+  for(const [leftIndex,[label,left]] of buckets.entries()){
+   const size=type==='groups'?2:3;
+   const variants=left.length-size+1;
+   for(let offset=0;offset<variants;offset++){
+    const first=left.slice(offset,offset+size);
+    for(const [rightIndex,[otherLabel,right]] of buckets.entries()){
+     const take=type==='groups'?2:1;
+     if(rightIndex===leftIndex||right.length<take)continue;
+     const start=offset%(right.length-take+1);
+     const group=[...first,...right.slice(start,start+take)];
+     const signature=JSON.stringify(group.map(wordKey).sort());
+     if(seen.has(signature))continue;
+     seen.add(signature);
+     const images=showText?[]:group.map(word=>word.src);
+     const question=type==='groups'?{
+      rule,showText,groups:[label,otherLabel],
+      cards:group.map((word,index)=>({...card(word),group:index<size?label:otherLabel}))
+     }:{rule,showText,category:label,answerId:group.at(-1).id,options:group.map(card)};
+     result.push(row(type,group,question,images));
+    }
+   }
+  }
+ }
  function sentences(words) {
   return words.filter(word=>/[.!?]$/.test(word.en)&&word.en.split(/\s+/u).length>=4&&word.en.length<=140);
  }
@@ -64,7 +131,7 @@
  }
 
  async function pool({type,scenes=[],resolveAudio,verifyAudio,...options}) {
-  const textOnly=type==='sentence'||type==='blank';
+  const textOnly=type==='sentence'||type==='blank'||type==='quiz';
   const words=uniqueWords(await vocabulary.loadWords(textOnly?{...options,resolveImage:null}:options));
   const illustrated=bySource(words);
   if(type==='picture')return vocabulary.pictureQuestions(words);
@@ -86,31 +153,31 @@
   if(type==='letters')return illustrated.filter(word=>/^[a-z]{3,16}$/i.test(word.en)&&new Set(word.en.toLowerCase()).size>1)
    .map(word=>row(type,[word],{word:card(word),letters:[...word.en.toLowerCase()],answer:word.en.toLowerCase()},[word.src]));
   if(type==='sentence')return sentences(words).map(word=>row(type,[word],{parts:sentenceWords(word.en),hint:word.tr,answer:word.en}));
-  if(type==='blank')return sentences(words).map(word=>blankQuestion(word,words)).filter(Boolean);
+  if(type==='blank'||type==='quiz')return words.flatMap((word,index)=>{
+   const alternatives=[...words.slice(index+1),...words.slice(0,index)];
+   if(type==='blank'){
+    const sentence=sentences([word]).length&&blankQuestion(word,alternatives);
+    if(sentence)return [sentence];
+   }
+   const sameMeaning=words.filter(item=>item.tr.toLocaleLowerCase('tr')===word.tr.toLocaleLowerCase('tr')).length>1;
+   const quiz=type==='quiz';
+   if(!quiz&&sameMeaning)return [];
+   const field=quiz?'tr':'en';
+   const choices=textChoices(word,alternatives,field);
+   if(!choices)return [];
+   return [row(type,[word],quiz?{prompt:word.en,hint:'Türkçe karşılığını seç.',choices,answer:word.tr}:
+    {prompt:'___ = '+word.tr,hint:'İngilizce karşılığını seç.',choices,answer:word.en})];
+  });
   if(type==='pairs'||type==='bingo')return chunk(illustrated,type==='pairs'?4:9)
    .map(group=>row(type,group,{cards:group.map(card)},group.map(word=>word.src)));
   if(type==='groups'||type==='odd'){
-   const groups=categoryGroups(illustrated).filter(([,group])=>group.length>=(type==='groups'?2:1));
-   const result=[];
-   for(const [index,[label,left]] of groups.entries()){
-    const other=groups[(index+1)%groups.length];
-    if(!other||other[0]===label)continue;
-    const [otherLabel,right]=other;
-    if(type==='groups'){
-     for(const [offset,a] of chunk(left,2).entries()){
-      const b=chunk(right,2)[offset];
-      if(!b)break;
-      const group=[...a,...b];
-      result.push(row(type,group,{groups:[label,otherLabel],cards:group.map(word=>({...card(word),group:categoryByWord.get(wordKey(word))}))},group.map(word=>word.src)));
-     }
-    }else{
-     for(const [offset,a] of chunk(left,3).entries()){
-      const b=right[offset%right.length];
-      const group=[...a,b];
-      result.push(row(type,group,{category:label,answerId:b.id,options:group.map(card)},group.map(word=>word.src)));
-     }
-    }
-   }
+   const text=uniqueWords(await vocabulary.loadWords({...options,resolveImage:null}));
+   const result=[],seen=new Set();
+   classification(type,categoryGroups(illustrated),{rule:'Anlamına göre',showText:false},result,seen);
+   classification(type,categoryGroups(text),{rule:'Anlamına göre',showText:true},result,seen);
+   classification(type,unitGroups(text),{rule:'Ünitesine göre',showText:true},result,seen);
+   classification(type,spellingGroups(text),{rule:'Harf sayısına göre',showText:true},result,seen);
+   classification(type,alphabetGroups(text),{rule:'Alfabetik sıraya göre',showText:true},result,seen);
    return result;
   }
   if(type==='scene'){
