@@ -1,7 +1,7 @@
 /* Keep the teacher workspace open while child screens come and go. */
 (()=>{'use strict';
 const style=document.createElement('link');style.rel='stylesheet';style.href='teacher-workspace.css?v=20261110-spacious-home-3';document.head.append(style);
-const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261206-teacher-home-a2';document.head.append(selectedStyle);
+const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261206-teacher-home-fit';document.head.append(selectedStyle);
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
  const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
@@ -389,10 +389,9 @@ function dmMidnightHome(board,openOriginal){
     </div>
    </details></header>
   <section class="dm-midnight-hero dm-midnight-raised dm-approved-welcome" aria-labelledby="dmTeacherGreeting">
-   <img src="papi-help-v2.png" alt="">
+   <img src="teacher-dashboard-assets/papi-home-a.webp" alt="">
    <div>
     <h1 id="dmTeacherGreeting">Merhaba Öğretmenim!</h1>
-    <p class="dm-home-free">✦ Öğretmenlerimize tamamen ücretsiz</p>
     <div class="dm-midnight-stats">
      <div class="dm-home-stat"><i aria-hidden="true">${icon('people')}</i><span><b data-v2-students>—</b>Öğrenci</span></div>
      <div class="dm-home-stat"><i aria-hidden="true">${icon('school')}</i><span><b data-v2-classes>—</b>Sınıf</span></div>
@@ -403,13 +402,18 @@ function dmMidnightHome(board,openOriginal){
    <span>Öğretmen Kodu</span><strong data-home-teacher-code>—</strong>
    <button type="button">Kopyala</button>
   </div>
+  <div class="dm-home-command-grid">
   <div class="dm-midnight-actions"></div>
   <div class="dm-midnight-smartboard-row">
   <button type="button" class="dm-midnight-smartboard-cta" data-teacher-smartboard-open aria-label="Papi ile Akıllı Tahtada Aç" style="width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 15px;border:0;border-radius:16px;background:linear-gradient(135deg,#0f8b7d 0%,#0a6359 100%);color:#fff;box-shadow:0 3px 0 #074740;font:900 15px/1.2 Nunito,system-ui,sans-serif;cursor:pointer;text-align:left;box-sizing:border-box">
    <span style="display:flex;align-items:center;gap:10px;min-width:0"><span aria-hidden="true" style="width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px;flex:none">🖥️</span><span style="min-width:0"><strong style="display:block;font-size:15px;color:#fff">Akıllı Tahtada Aç / Yönet</strong><small style="display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.88)">QR veya kodla Sınıf Oyunlarını tahtada başlat</small></span></span><span aria-hidden="true" style="font-size:20px;font-weight:900;flex:none">›</span>
   </button>
   </div>
-  <section aria-labelledby="dmHomeShortcuts">
+  <aside class="dm-home-free" aria-label="Öğretmenlerimize tamamen ücretsiz">
+   <span aria-hidden="true">✦</span><small>Öğretmenlerimize</small><strong>Tamamen<br>Ücretsiz</strong>
+  </aside>
+  </div>
+  <section class="dm-home-tools" aria-labelledby="dmHomeShortcuts">
    <h2 id="dmHomeShortcuts">Araçlar</h2>
    <div class="dm-midnight-shortcuts"></div>
   </section>

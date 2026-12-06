@@ -48,8 +48,8 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
   assert.equal(record.sha256,createHash('sha256').update(svg).digest('hex'));
 
  }
- assert.match(source,/teacher-dashboard-selected\.css\?v=20261206-teacher-home-a2/);
- assert.ok(index.includes('teacher-workspace.js?v=20261206-teacher-home-a2'));
+ assert.match(source,/teacher-dashboard-selected\.css\?v=20261206-teacher-home-fit/);
+ assert.ok(index.includes('teacher-workspace.js?v=20261206-teacher-home-fit'));
  assert.match(css,/\.dm-midnight-actions\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
  assert.match(portal,/\['league','trophy','Sınıfım'\]/);
  assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
@@ -60,9 +60,9 @@ test('design A renders the common actions and the requested role-specific tools'
  try{
   const b=normal.board;
   assert.ok(b.classList.contains('dm-teacher-home-a'));
-  assert.ok(b.querySelector('.dm-approved-welcome>img[src="papi-help-v2.png"]'));
+  assert.ok(b.querySelector('.dm-approved-welcome>img[src="teacher-dashboard-assets/papi-home-a.webp"]'));
   assert.equal(b.querySelectorAll('.dm-home-stat').length,2);
-  assert.equal(b.querySelector('.dm-home-free').textContent.trim(),'✦ Öğretmenlerimize tamamen ücretsiz');
+  assert.equal(b.querySelector('aside.dm-home-free').getAttribute('aria-label'),'Öğretmenlerimize tamamen ücretsiz');
   assert.deepEqual(labels(b,'.dm-midnight-actions>button'),['Öğrenci Ekle','Sınıf Oluştur','Davet Et']);
   const common=['Sözlü Yap','Artı-Eksi Ver','Ödev Ver / Ödevler','Sınıfa Duyuru Yap'];
   const requests=['Öğrenci Talepleri','Öğrenci Şifresi Değiştir'];

@@ -1617,6 +1617,13 @@
       "source": "docs/media-generation-record.json"
     },
     {
+      "path": "ingilizce/teacher-dashboard-assets/papi-home-a.webp",
+      "sha256": "e65665460882a6d068a9d5c22ec6646a85af49b16da4338d85a0cb10982b7ccc",
+      "bytes": 29984,
+      "status": "ai-generated",
+      "source": "OpenAI ImageGen, 2026-12-06. Papi sprite isolated from the approved Diji Medu teacher home A concept; resized and encoded as WebP."
+    },
+    {
       "path": "ingilizce/papi-help-v2.png",
       "sha256": "5b0ddfd58d1bf9002a48a904accea2274c3ed202f23b2cc5a685f7a3b9b2b786",
       "bytes": 51816,
