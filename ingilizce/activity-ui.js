@@ -353,17 +353,34 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    card.querySelector('.farm-launch-caption').textContent=remaining?'Açılışa kalan süre · 10 Aralık 19:00':'6 3D Ada · 100 Bölüm İngilizce Macera';
   });
  }
+ const craneLaunchAt=Date.parse('2026-12-08T16:00:00+03:00');
+ let craneLaunchTimer=null;
  function craneLaunchCard(){
   const card=document.createElement('div');
   card.className='papi-farm-launch papi-hazine-launch launch-exclusive';
   card.dataset.ggSource='papi-vinc-operatoru';
-  card.dataset.playable='true';
+  
   card.setAttribute('role','group');
   card.setAttribute('aria-label','Papi Vinç Operatörü');
-  card.innerHTML='<img alt="" src="games-assets/launch-vinc-operatoru.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>Papi Vinç Operatörü</strong><span class="farm-launch-caption">Vinç kullan, kelimeleri çöz ve kendi şehrini kur.</span>'+exclusiveLaunchActions()+'<small>13 kıta · 39 inşaat alanı</small></span>';
+  card.innerHTML='<img alt="" src="games-assets/launch-vinc-operatoru.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>Papi Vinç Operatörü</strong><span class="farm-launch-caption">Vinç kullan, kelimeleri çöz ve kendi şehrini kur.</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>13 kıta · 39 inşaat alanı</small></span>';
   const open=()=>window.dmVincOperatoru?.open();
   card.querySelector('.farm-launch-play').onclick=open;
   card.querySelector('.launch-premium-pro').onclick=open;
+  const play=card.querySelector('.farm-launch-play');
+  const tick=()=>{
+   const remaining=Math.max(0,Math.ceil((craneLaunchAt-Date.now())/1000));
+   paintLaunchCountdown(card,remaining);
+   card.dataset.playable=String(!remaining);
+   card.querySelector('.farm-launch-tag').textContent=remaining?'8 ARALIK · 16:00':'YENİ OYUN';
+   card.querySelector('.farm-launch-caption').textContent=remaining?'Açılışa kalan süre':'Vinç kullan, kelimeleri çöz ve kendi şehrini kur.';
+   play.hidden=remaining>0;
+   return remaining;
+  };
+  clearInterval(craneLaunchTimer);
+  if(tick())craneLaunchTimer=setInterval(()=>{
+   if(!card.isConnected){clearInterval(craneLaunchTimer);return}
+   if(!tick()){clearInterval(craneLaunchTimer);window.dmGamesUI?.refresh?.()}
+  },1000);
   return card;
  }
  function hazineLaunchCard(){
@@ -554,7 +571,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const featuredBanners=[
    [kafaLaunchAt,true,!window.dmTeacherPortalMode&&(unified||party==='premium'||(party==='solo'&&kafaEarlyAccess())),kafaLaunchCard],
    [sapanLaunchAt,false,showSapanBanner,sapanLaunchCard],
-   [0,true,unified&&!window.dmTeacherPortalMode&&!!window.dmVincOperatoru,craneLaunchCard],
+   [craneLaunchAt,true,unified&&!window.dmTeacherPortalMode&&!!window.dmVincOperatoru,craneLaunchCard],
    [farmLaunchAt-farmClockOffset,false,unified,farmLaunchCard],
    [hazineLaunchAt,true,unified&&typeof window.papiHazineAviAc==='function',hazineLaunchCard],
    [dortnalaLaunchAt,true,showDortnalaBanner,dortnalaLaunchCard],

@@ -23,11 +23,52 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute
 #world{background:radial-gradient(ellipse at 50% 25%,#203c61,#0a1425 73%)}#map{background:#081426}#worldCanvas{cursor:grab}#worldCanvas:active{cursor:grabbing}#worldBar{min-height:31px}#mapHint{position:absolute;left:9px;bottom:7px;color:#adc3da;font-size:10px;pointer-events:none}.pin{border:1px solid #bbdbfa88;box-shadow:0 2px 8px #041629;background:#172c49db}.pin.done{background:#216f63}.pin.current{background:#ffe08c}.product canvas{height:56px;width:100%;border-radius:7px;margin-bottom:4px}
 
 #store{z-index:8}#shopOpen{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;color:#232835;font-size:12px;font-weight:800;border:1px solid #fff1b6;border-radius:10px;background:linear-gradient(155deg,#fff0ab,#f0b95a);box-shadow:0 3px 0 #8c622d,0 4px 12px #08142588}#shopOpen span{font-size:14px}.worldhead strong{margin-right:auto}.pin{font-size:clamp(9px,2.5cqh,12px);max-width:114px;overflow:hidden;text-overflow:ellipsis}.pin.current{box-shadow:0 0 9px #ffe08c90}.pin.locked{background:#172c49dc;color:#d2e2f3}
-#xpFlash{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:15px;font-weight:900;white-space:nowrap;color:#113724;background:#9affba;pointer-events:none;box-shadow:0 3px 12px #0006}#xpFlash.loss{background:#ff9b93;color:#581e1c}#xpFlash.bonus{background:#ffe08c;color:#503300}</style>
-<main><header><h1>Papi Vinç Operatörü</h1><small id="stage">İlk Vardiya</small><button id="worldOpen" aria-label="Dünya haritası">🌍</button></header>
-<div class="order"><span id="request">Telsiz · Türkçe karşılığını yükle</span><strong id="word">SHY</strong><button id="say" aria-label="İngilizce kelimeyi dinle">🔊</button></div>
-<div id="yard"><canvas aria-label="Üç boyutlu şantiye"></canvas><div id="labels"></div><div id="xpFlash" hidden role="status"></div><button id="operate" aria-label="Halatı indir veya yükü bırak">🪝</button><button id="stick" aria-label="Sürüş joysticki"><span id="knob">✥</span></button><div id="build">İstasyon · 0/3</div><section id="world" hidden aria-label="Dünya haritası"><div class="worldhead"><button id="shopOpen" aria-label="Mağaza"><span aria-hidden="true">🛒</span> Mağaza</button><strong>Papi’nin Dünyası</strong><span id="worldCount"></span><button id="worldClose" aria-label="Haritayı kapat">✕</button></div><div id="map"><canvas id="worldCanvas" aria-label="Bölgelerin geniş görünümü"></canvas><div id="pins"></div><span id="mapHint">Küreyi sürükle · Kıtaya dokun</span></div><div id="worldBar"><span id="districtInfo"></span></div></section><section id="store" hidden aria-label="Şantiye mağazası"><div class="storehead"><strong>Şantiye Mağazası</strong><span id="gold"></span><button id="shopClose" aria-label="Mağazayı kapat">✕</button></div><div id="shelves"></div><p id="shopNote" role="status"></p></section><div id="intro"><section><h2 id="headline">İlk Vardiya</h2><p id="brief">Doğru yükü kaldır, oku takip et ve parçayı inşaata yerleştir.</p><button class="main" id="start" aria-label="Başlat">▶</button></section></div></div>
-<div class="actions"><button id="return" aria-label="Yükü iade et" disabled>↶</button><span id="status" role="status">Papi vardiyaya hazır.</span></div><footer><span id="progress">0 / 63</span><span>Joystick · Vinç sürüşü</span></footer></main>
+#xpFlash{position:absolute;z-index:4;top:8px;left:50%;transform:translateX(-50%);padding:6px 14px;border-radius:15px;font-weight:900;white-space:nowrap;color:#113724;background:#9affba;pointer-events:none;box-shadow:0 3px 12px #0006}#xpFlash.loss{background:#ff9b93;color:#581e1c}#xpFlash.bonus{background:#ffe08c;color:#503300}
+#viewport{position:fixed;inset:0;display:block;width:100%;height:100%;height:100dvh;max-width:none;margin:0;padding:0;transform:none;--top:env(safe-area-inset-top,0px);--right:env(safe-area-inset-right,0px);--bottom:env(safe-area-inset-bottom,0px);--left:env(safe-area-inset-left,0px)}
+#yard{width:100%;height:100%;border:0;border-radius:0;box-shadow:none}
+#hud{position:absolute;z-index:3;top:max(8px,var(--top));left:max(10px,var(--left));right:max(10px,var(--right));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(44px,1fr);gap:8px;align-items:start;pointer-events:none}
+#hud button{pointer-events:auto}
+#siteInfo{justify-self:start;display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;border-radius:10px;background:#17314acc;color:#fff;font-size:clamp(10px,2.6cqh,13px)}
+#build{position:static;padding:0;background:none;font-size:inherit}
+#stage{color:#bde2ea}#progress{color:#ffe19c;white-space:nowrap}
+#hud .order{justify-content:center;display:flex;gap:5px;max-width:45cqw;margin:0;padding:4px 5px 4px 10px;background:#17314ae8;border:1px solid #cde8f975;box-shadow:none}
+#word{font-size:clamp(16px,6cqh,25px);overflow-wrap:anywhere;line-height:1.05}
+#hud #say,#pause{min-width:44px;min-height:44px;padding:4px 7px;background:#20425bd6;border:1px solid #a4c3d67c}
+#pause{justify-self:end;font-size:22px}
+#stick,#operate{bottom:max(12px,var(--bottom));width:clamp(64px,23cqh,110px)}
+#stick{left:max(14px,var(--left))}#operate{right:max(14px,var(--right))}
+#labels .marker{min-height:0;font-size:clamp(11px,3.3cqh,14px);padding:4px 7px}
+#xpFlash{top:calc(max(8px,var(--top)) + 58px)}
+#pauseMenu{position:absolute;inset:0;z-index:9;display:grid;place-items:center;background:#0a192ab0}
+#pauseMenu>div{display:grid;gap:6px;width:min(85%,244px);padding:13px;border-radius:15px;background:#20394e;border:1px solid #d5ebff60;text-align:center}
+#pauseMenu strong{font-size:16px}#pauseMenu button{padding:7px 12px;min-height:35px}#resume{background:#ffd47e;color:#1d3040}
+#world,#store{padding:0;background:#081426}
+#world{display:block}.worldhead{position:absolute;z-index:2;top:max(9px,var(--top));left:max(10px,var(--left));right:max(10px,var(--right));gap:8px}.worldhead strong{font-size:clamp(13px,3.7cqw,18px);text-align:center;margin:auto}.worldhead button{min-height:44px}
+#map{position:absolute;inset:0;border-radius:0}#mapHint{bottom:calc(max(12px,var(--bottom)) + 28px);left:50%;transform:translateX(-50%);white-space:nowrap;color:#cedef0}
+#worldBar{position:absolute;left:max(12px,var(--left));right:max(12px,var(--right));bottom:max(9px,var(--bottom));min-height:0;justify-content:center;text-align:center;pointer-events:none;font-size:11px}
+#districtInfo{background:#0c213ad6;border-radius:9px;padding:5px 9px}
+#store{padding:max(10px,var(--top)) max(10px,var(--right)) max(10px,var(--bottom)) max(10px,var(--left))}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(orientation:portrait){#viewport:not(.map-mode){inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);--top:env(safe-area-inset-right,0px);--right:env(safe-area-inset-bottom,0px);--bottom:env(safe-area-inset-left,0px);--left:env(safe-area-inset-top,0px)}}
+</style>
+<main id="viewport" class="map-mode"><div id="yard">
+<canvas aria-label="Üç boyutlu şantiye"></canvas><div id="labels"></div>
+<div id="hud">
+ <div id="siteInfo"><strong id="build">Mahalle Bahçesi</strong><span id="stage"></span><span id="progress">0 XP</span></div>
+ <div class="order"><strong id="word">SHY</strong><button id="say" aria-label="İngilizce kelimeyi dinle">🔊</button></div>
+ <button id="pause" aria-label="Duraklat">Ⅱ</button>
+</div>
+<div id="xpFlash" hidden role="status"></div>
+<button id="operate" aria-label="Halatı indir veya yükü bırak">🪝</button>
+<button id="stick" aria-label="Sürüş joysticki"><span id="knob">✥</span></button>
+<span id="status" class="sr-only" role="status"></span>
+<section id="pauseMenu" hidden aria-label="Oyun duraklatıldı"><div>
+ <strong>Duraklatıldı</strong>
+ <button id="resume">Devam et</button>
+ <button id="return" aria-label="Yükü iade et" disabled>Yükü iade et</button>
+ <button id="worldOpen">Dünya haritası</button><button id="exitGame">Oyundan çık</button>
+</div></section><section id="world" hidden aria-label="Dünya haritası"><div class="worldhead"><button id="shopOpen" aria-label="Mağaza"><span aria-hidden="true">🛒</span> Mağaza</button><strong>Papi’nin Dünyası</strong><button id="worldClose" aria-label="Haritadan çık">✕</button></div><div id="map"><canvas id="worldCanvas" aria-label="Bölgelerin geniş görünümü"></canvas><div id="pins"></div><span id="mapHint">Küreyi sürükle · Kıtaya dokun</span></div><div id="worldBar"><span id="districtInfo"></span></div></section><section id="store" hidden aria-label="Şantiye mağazası"><div class="storehead"><strong>Şantiye Mağazası</strong><span id="gold"></span><button id="shopClose" aria-label="Mağazayı kapat">✕</button></div><div id="shelves"></div><p id="shopNote" role="status"></p></section><div id="intro"><section><h2 id="headline">İlk Vardiya</h2><p id="brief">Doğru yükü kaldır, oku takip et ve parçayı inşaata yerleştir.</p><button class="main" id="start" aria-label="Başlat">▶</button></section></div></div>
+</main>
 <script>
 'use strict';
 if (location.protocol!=='file:' && (window.parent===window || window.parent.dmVincOperatoru?.authorized(window)!==true)) {
@@ -148,8 +189,8 @@ function scatterLoads(){
 }
 let constructed=0;
 let w,h,scale,time=0,last=0,task=0,score=0,mistakes=0,stage,items=[],selected=-1,held=null,phase='intro',aim={...home},hook={...home,y:4.5},sway={x:0,z:0},motion=0,audio;
-function project(x,y,z){const k=scale;return [w*.51+(x-z*.52)*k,h*.72+(x*.24+z*.44-y*.88)*k]}
-function resize(){const d=Math.min(2,devicePixelRatio||1);w=canvas.clientWidth;h=canvas.clientHeight;scale=Math.min(w/13.5,h/6.85);canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0)}
+function project(x,y,z){const k=scale;return [w*.51+(x-z*.52)*k,h*.70+(x*.24+z*.44-y*.88)*k]}
+function resize(){const d=Math.min(2,devicePixelRatio||1);w=canvas.clientWidth;h=canvas.clientHeight;scale=Math.min(w/13.5,h/7.6);canvas.width=w*d;canvas.height=h*d;g.setTransform(d,0,0,d,0,0)}
 function point(x,y,z){return {x,y,z}}
 function shade(hex,m){return '#'+hex.slice(1).match(/../g).map(v=>Math.min(255,Math.round(parseInt(v,16)*m)).toString(16).padStart(2,'0')).join('')}
 let faces=[], depthBias=0;
@@ -453,7 +494,7 @@ function refresh(){
  $('operate').textContent=held?'⬇':'🪝';
  $('operate').setAttribute('aria-label',held?'Yükü bırak':'Halatı indir');
  $('return').disabled=phase!=='ready'||!held;
- $('progress').textContent=task+' / '+citySize+' şehir parçası · '+score+' XP';
+ $('progress').textContent=score+' XP';
  for(const obj of items)$('item'+obj.index).classList.toggle('active',selected===obj.index);
 
 }
@@ -463,12 +504,12 @@ function next(){
  const words=wordBank[level], choices=[answer,words[(q+6)%areaSize][1],words[(q+13)%areaSize][1]];
  const options=choices.map((label,i)=>({label,correct:i===0}));
  for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]]}
- const [name]=activeProject(), part=partAt(task);
+ const part=partAt(task);
  stage={tool:toolsForPhase[shift]};
  items=scatterLoads().map((p,index)=>({...p,index,...part,...options[index],done:false}));
  $('word').textContent=word.toUpperCase();
- $('request').textContent='EN → TR';
- $('stage').textContent=districtNames[level]+' · '+(areaIndex()+1)+'/3 · '+name;
+
+ $('stage').textContent='Arsa '+(areaIndex()+1)+'/3';
  $('say').disabled=!('speechSynthesis' in window);
  $('labels').replaceChildren();
  for(const item of items)marker('item'+item.index,item.label,null);
@@ -531,7 +572,7 @@ function rewardSound(delivery){
  }catch{}
 }
 function action(){
- if(phase!=='ready')return;
+ if(paused||phase!=='ready')return;
  aim={x:hook.x,z:hook.z};
  const onSite=contactAt(hook.x,hook.z).overSite;
  phase=held?(onSite?'lowerSite':'lowerGround'):'lowerLoad';
@@ -606,7 +647,7 @@ function finish(){
  $('start').textContent=level<12?'▶':'↻';$('start').setAttribute('aria-label',level<12?'Sonraki proje':'Yeniden oyna');$('say').disabled=true;
 }
 function step(dt){
- if(shopping||worldOpen)return;
+ if(shopping||worldOpen||paused)return;
  time+=dt;
  if(time>=xpUntil)$('xpFlash').hidden=true;
  liftProgress+=(task-liftProgress)*Math.min(1,dt*4.7);
@@ -674,7 +715,7 @@ function step(dt){
  }
 
 }
-$('return').onclick=returnLoad;$('operate').onclick=action;
+$('return').onclick=()=>{setPaused(false);returnLoad()};$('operate').onclick=action;
 $('say').onclick=()=>{
  if(!('speechSynthesis' in window))return;
  tone([488]);
@@ -695,12 +736,12 @@ function startShift(chosen){
  $('labels').hidden=false;$('intro').hidden=true;tone([330,440,550]);
 }
 addEventListener('keydown',e=>{
- if(shopping||worldOpen||e.repeat||phase!=='ready')return;
+ if(shopping||worldOpen||paused||e.repeat||phase!=='ready')return;
 
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();action()}
 });
 const drivingKeys={ArrowLeft:{x:-1,z:0},ArrowRight:{x:1,z:0},ArrowUp:{x:0,z:-1},ArrowDown:{x:0,z:1}};
-addEventListener('keydown',e=>{if(!shopping&&!worldOpen&&drivingKeys[e.key]&&phase==='ready'){e.preventDefault();drive=drivingKeys[e.key]}});
+addEventListener('keydown',e=>{if(!shopping&&!worldOpen&&!paused&&drivingKeys[e.key]&&phase==='ready'){e.preventDefault();drive=drivingKeys[e.key]}});
 addEventListener('keyup',e=>{if(drivingKeys[e.key]===drive)drive=null});
 const stick=$('stick'),knob=$('knob');
 let stickPointer=null;
@@ -769,8 +810,8 @@ function landAt(lon,lat){
  return [region,best];
 }
 function mapPanel(){
- const completed=geo.filter((_,i)=>progressAt(i)===citySize).length, unlocked=Math.min(12,wallet.unlocked);
- $('worldCount').textContent=completed+'/13 kıta · '+geo.reduce((n,_,i)=>n+progressAt(i),0)+'/'+geo.length*citySize+' parça';
+ const unlocked=Math.min(12,wallet.unlocked);
+
  $('pins').replaceChildren();
  geo.forEach((_,i)=>{
   const button=document.createElement('button');button.id='region'+i;
@@ -780,28 +821,45 @@ function mapPanel(){
   button.onclick=()=>selectDistrict(i);
   $('pins').append(button);
  });
- $('districtInfo').textContent=districtNames[districtSelected]+' · '+progressAt(districtSelected)+'/'+citySize+' · '+urbanDetails[districtSelected]+(districtSelected>unlocked?' · Kilitli':'');
+ $('districtInfo').textContent=districtNames[districtSelected]+' · '+progressAt(districtSelected)+'/'+citySize+(districtSelected>unlocked?' · Kilitli':'');
 
 }
 function selectDistrict(i){
  districtSelected=i;
  if(i>wallet.unlocked){mapPanel();mapDirty=true;return}
  const resume=phase!=='intro'&&phase!=='end'&&level===i;
- closeWorld();if(!resume)startShift(i);
+ closeWorld();if(!resume)startShift(i);else orientation();
 }
 function openWorld(){
  if(shopping){shopping=false;$('store').hidden=true}
- worldOpen=true;drive=null;
+ worldOpen=true;setPaused(false);$('viewport').classList.add('map-mode');drive=null;
+ try{window.screen.orientation?.unlock?.()}catch{}
  districtSelected=phase==='ready'?level:Math.min(12,wallet.unlocked);
  longitude=geo[districtSelected][0]*rad;latitude=geo[districtSelected][1]*rad;
  orbitWait=1.1;$('world').hidden=false;mapDirty=true;mapPanel();
 }
-function closeWorld(){worldOpen=false;$('world').hidden=true;globePointer=null}
-$('worldOpen').onclick=openWorld;$('worldClose').onclick=closeWorld;
+function closeWorld(){worldOpen=false;$('viewport').classList.remove('map-mode');$('world').hidden=true;globePointer=null;resize()}
+function exitGame(){
+ if(window.parent!==window&&window.parent.dmVincOperatoru)window.parent.dmVincOperatoru.close();
+ else if(worldOpen&&phase!=='intro'){closeWorld();orientation()}
+}
+let paused=false;
+function setPaused(value){
+ paused=value;drive=null;
+ $('pauseMenu').hidden=!value;
+ if(value)releaseStick();
+}
+$('pause').onclick=()=>setPaused(true);
+$('resume').onclick=()=>setPaused(false);
+$('exitGame').onclick=exitGame;
+addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&!worldOpen&&!shopping&&phase!=='intro'&&phase!=='end')setPaused(!paused);
+});
+$('worldOpen').onclick=openWorld;$('worldClose').onclick=exitGame;
 const worldCanvas=$('worldCanvas');
 function mapCoords(e){
  const rect=worldCanvas.getBoundingClientRect();
- return matchMedia('(orientation: portrait)').matches?[e.clientY-rect.top,rect.right-e.clientX]:[e.clientX-rect.left,e.clientY-rect.top];
+ return [e.clientX-rect.left,e.clientY-rect.top];
 }
 worldCanvas.onpointerdown=e=>{
  const [x,y]=mapCoords(e);globePointer={id:e.pointerId,x,y,lon:longitude,lat:latitude,drag:false};
@@ -817,7 +875,7 @@ worldCanvas.onpointermove=e=>{
 };
 function globeDimensions(){
  const w=worldCanvas.clientWidth,h=worldCanvas.clientHeight;
- return [w,h,w*.5,h*.5,Math.min(w*.40,h*.46)*globeZoom];
+ return [w,h,w*.5,h*.5,Math.min(w*.465,h*.475)*globeZoom];
 }
 function unproject(x,y){
  const z=Math.sqrt(Math.max(0,1-x*x-y*y)),c=Math.cos(latitude),s=Math.sin(latitude);
@@ -896,6 +954,7 @@ function orbit(dt){
 }
 function frame(t){const dt=last?Math.min(.04,(t-last)/1000):0;last=t;step(dt);if(worldOpen){orbit(dt);drawWorld()}else draw();requestAnimationFrame(frame)}
 addEventListener('resize',resize);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(canvas.clientWidth!==w||canvas.clientHeight!==h)resize()}).observe(canvas);
 $('brief').textContent=activeProject()[2]+' Her istasyonda 7 kelime çöz. Joystick ile engelleri dolaş. Sahneyi sürükleyerek kancayı yükün üstüne getir. Yükü kaldırdığında oku takip edip parçayı doğrudan inşaat alanına yerleştir.';
 resize();next();phase='intro';$('labels').hidden=true;refresh();openWorld();requestAnimationFrame(frame);
 </script></html>

@@ -1,6 +1,7 @@
 (() => {
   'use strict';
   if (window.dmVincOperatoru) return;
+  const launchAt = Date.parse('2026-12-08T16:00:00+03:00');
   const billing = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
   const token = () => sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
   let overlay, frame, approvedToken = '', account = '', pending = false, monitor;
@@ -21,6 +22,10 @@
   }
   async function open() {
     if (pending || overlay) return;
+    if (Date.now() < launchAt) {
+      notice('Papi Vinç Operatörü 8 Aralık saat 16.00’da açılıyor.');
+      return;
+    }
     const session = token();
     if (!session) { notice('Oynamak için Dijimedu hesabına giriş yap.'); return; }
     pending = true;
@@ -51,16 +56,10 @@
       frame.allow = 'autoplay; fullscreen';
       frame.allowFullscreen = true;
       Object.assign(frame.style, { width: '100%', height: '100%', border: '0' });
-      const exit = document.createElement('button');
-      exit.type = 'button';
-      exit.textContent = '×';
-      exit.setAttribute('aria-label', 'Oyundan çık');
-      Object.assign(exit.style, { position: 'absolute', right: 'max(8px, env(safe-area-inset-right))', bottom: 'max(8px, env(safe-area-inset-bottom))', zIndex: '1', width: '34px', height: '34px', borderRadius: '50%', border: '1px solid #7891a3', background: '#1c3952', color: '#fff', fontSize: '20px' });
-      exit.onclick = close;
-      overlay.append(frame, exit);
+      overlay.append(frame);
       document.body.append(overlay);
       document.body.classList.add('dm-solo-fullstage');
-      frame.src = 'papi-vinc-operatoru/index.html?v=1';
+      frame.src = 'papi-vinc-operatoru/index.html?v=2';
       monitor = setInterval(() => { if (token() !== approvedToken) close(); }, 1000);
     } catch {
       close();
@@ -71,5 +70,5 @@
   }
   const authorized = child => Boolean(approvedToken && token() === approvedToken && frame?.contentWindow === child);
   addEventListener('keydown', event => { if (event.key === 'Escape' && overlay) close(); });
-  window.dmVincOperatoru = { open, close, authorized, profileKey: child => authorized(child) ? account : '' };
+  window.dmVincOperatoru = { open, close, authorized, launchAt, profileKey: child => authorized(child) ? account : '' };
 })();
