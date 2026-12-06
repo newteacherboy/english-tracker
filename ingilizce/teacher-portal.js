@@ -161,11 +161,17 @@
     for(const item of items){
      const row=document.createElement('div');
      row.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1.5px solid #c5e3db;border-radius:14px;background:#f2faf7;margin:8px 0';
-     const info=document.createElement('div');
+     const remoteUrl=new URL('./tahta/',location.href);
+     remoteUrl.searchParams.set('web','1');
+     remoteUrl.searchParams.set('kumanda',item.id);
+     if(mode)remoteUrl.searchParams.set('ogretmen','1');
+     const info=document.createElement('a');
+     info.href=remoteUrl.href;
+     info.style.cssText='flex:1;min-width:0;display:block;color:#0a6359;border-radius:8px;padding:6px 0;overflow-wrap:anywhere';
      const title=document.createElement('strong');title.style.display='block';title.textContent=item.boardLabel||'Akıllı Tahta';
      const sub=document.createElement('small');
      const leftMin=item.expiresAt?Math.max(1,Math.ceil((Date.parse(item.expiresAt)-Date.now())/60000)):60;
-     sub.textContent='Kalan süre: ~'+leftMin+' dk';
+     sub.textContent='Kumandayı Aç › · '+(item.status==='approved'?'Tahta açılıyor':'~'+leftMin+' dk kaldı');
      info.append(title,sub);
      const btn=document.createElement('button');btn.type='button';btn.textContent='Tahtayı Kapat';
      btn.style.cssText='flex:none;border:1.5px solid #f7b8c3;background:#fff0f2;color:#a61e35;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer';
@@ -554,7 +560,7 @@
     document.documentElement.classList.remove('tp-home-starting');
     teacherDestination('games');
     const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=5';document.head.append(css);
-    const remote=document.createElement('script');remote.src='tahta/remote.js?v=6';
+    const remote=document.createElement('script');remote.src='tahta/remote.js?v=7';
     remote.onload=()=>window.dmBoardRemote.board(state(),route=>teacherDestination(route));
     document.head.append(remote);
     return;

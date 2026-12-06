@@ -10,6 +10,8 @@
 
   const root = document.getElementById('ppRoot');
   const params = new URLSearchParams(location.search);
+  const teacherMode = params.get('ogretmen') === '1';
+  const panelUrl = teacherMode ? '../?ogretmen=1' : '../';
 
   let currentPairToken = String(params.get('p') || '').trim();
   let currentManualCode = normalizeCode(params.get('kod') || params.get('code') || '');
@@ -358,7 +360,38 @@
   }
 
   function renderApproved(res) {
-    window.dmBoardRemote.phone(root,res.pairingId,activeToken,()=>api('smartboardRevoke',{pairingId:res.pairingId},activeToken));
+    window.dmBoardRemote.phone(root, res.pairingId, activeToken,
+      () => api('smartboardRevoke', { pairingId: res.pairingId }, activeToken), panelUrl);
+  }
+
+  function resumeRemote(id) {
+    // Use the same account as the panel that supplied the active board.
+    try {
+      if (teacherMode) {
+        const session = JSON.parse(sessionStorage.getItem('dm_tp_session') || 'null');
+        if (!session?.smartboard) {
+          activeToken = session?.teacherToken || '';
+          if (!activeToken) {
+            const last = JSON.parse(localStorage.getItem('dm_last_account_v1') || 'null');
+            if (last?.kind === 'teacher') activeToken = last.token || '';
+          }
+        }
+      } else {
+        activeToken = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
+      }
+    } catch {}
+    const validId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
+    if (validId && typeof activeToken === 'string' && activeToken.length >= 16) {
+      renderApproved({ pairingId: id });
+      return;
+    }
+    root.innerHTML = `
+      <div class="pp-hero">
+        <h1>Kumanda açılamadı</h1>
+        <p>${validId ? 'Öğretmen paneline dönüp açık tahtanı tekrar seç.' : 'Tahta bağlantısı geçersiz.'}</p>
+      </div>
+      <div class="pp-actions"><a class="pp-btn pp-btn-teal" href="${panelUrl}">Panele Dön</a></div>
+    `;
   }
 
   async function inspectFlow() {
@@ -409,7 +442,9 @@
     const pairing = result.pairing || { status: 'not_found' };
     const auth = result.auth || { loggedIn: false, eligible: false };
 
-    if (pairing.id===sessionStorage.getItem('dm_remote_id') && activeToken && ['approved','claimed'].includes(pairing.status)) {
+    let previousId;
+    try { previousId = sessionStorage.getItem('dm_remote_id'); } catch {}
+    if (pairing.id === previousId && activeToken && ['approved','claimed'].includes(pairing.status)) {
       renderApproved({pairingId:pairing.id});
       return;
     }
@@ -426,6 +461,11 @@
       return;
     }
     renderConfirm(pairing, auth);
+  }
+
+  if (params.has('kumanda')) {
+    resumeRemote(params.get('kumanda'));
+    return;
   }
 
   // Boot: on iPhone/Android mobile web browser (app not installed), redirect to App Store / Google Play

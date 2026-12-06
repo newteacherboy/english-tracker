@@ -32,12 +32,12 @@
     if(!response.ok) throw Error('Bağlantı bekleniyor');
     return response.json();
   }
-  function phone(root,id,token,end) {
+  function phone(root,id,token,end,panelUrl='../') {
     document.body.classList.add('remote');
     document.querySelector('.pp-brand small').textContent='Tahta Kumandası';
     const badge=document.querySelector('.pp-back');
     badge.removeAttribute('href');
-    let state=null,selected='castle',grade=7,unit=3,busy=false,closed=false,online=false,last='',timer;
+    let state=null,selected='castle',grade=7,unit=3,busy=false,closed=false,online=false,last='',timer,reading=false;
     let lessonList=null,lessonLevel='A1',lessonCategory='grammar',lessonFailed=false,loadingLessons=false;
     const image=name=>'<img alt="" src="art/'+name+'.webp">';
     const button=(action,label,style='')=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
@@ -80,20 +80,45 @@
             '<h2 class="remote-section-title">Hızlı Etkinlikler</h2><div class="remote-list">'+Object.entries(games).map(([key,title])=>choice(key,title,image(key))).join('')+'</div>'+button('open','▣ Tahtada Aç','primary wide');
         }
       }
-      html+=button('end','Oturumu Bitir','end');
+      html+=button('end','Oturumu Bitir','end')+'<a class="pp-btn pp-btn-ghost" href="'+escape(panelUrl)+'">Panele Dön</a>';
       if(html!==last){root.innerHTML=html;last=html;}
       for(const el of root.querySelectorAll('[data-act]')){
         const a=el.dataset.act;
         el.disabled=a!=='end'&&(pending||a==='open'&&!unit||a==='prev'&&t.page<=1||a==='next'&&t.page>=10);
       }
     }
-    function stop(message){closed=true;clearTimeout(timer);sessionStorage.removeItem('dm_remote_id');document.body.classList.remove('remote');root.textContent=message;badge.textContent='Uygulamaya Dön';badge.href='../';}
-    async function read(){
-      if(closed)return;
+    function stop(message){
+      closed=true;
       clearTimeout(timer);
-      try{const s=await call(id,token,'read');if(closed)return;if(s.ended){stop('Tahta oturumu sona erdi.');return;}if(!state||s.seq>state.seq||s.seq===state.seq&&s.seen>=state.seen)state=s;online=true;}
-      catch{online=false;}
-      if(!closed){render();timer=setTimeout(read,document.hidden?6000:1500);}
+      document.removeEventListener('visibilitychange',refresh);
+      window.removeEventListener('pageshow',restore);
+      try{if(sessionStorage.getItem('dm_remote_id')===id)sessionStorage.removeItem('dm_remote_id');}catch{}
+      document.body.classList.remove('remote');
+      root.textContent=message;
+      badge.textContent='Panele Dön';
+      badge.href=panelUrl;
+    }
+    function refresh(){
+      clearTimeout(timer);
+      if(document.hidden){online=false;return;}
+      render();
+      void read();
+    }
+    function restore(event){if(event.persisted)refresh();}
+    async function read(){
+      if(closed||reading||document.hidden)return;
+      reading=true;
+      try{
+        const s=await call(id,token,'read');
+        if(closed)return;
+        if(s.ended){stop('Bu tahta oturumu sona erdi veya bu hesaba bağlı değil.');return;}
+        if(!state||s.seq>state.seq||s.seq===state.seq&&s.seen>=state.seen)state=s;
+        online=true;
+      }catch{online=false;}
+      finally{
+        reading=false;
+        if(!closed&&!document.hidden){render();timer=setTimeout(read,1500);}
+      }
     }
     root.onchange=e=>{
       const {id,value}=e.target;
@@ -125,8 +150,10 @@
         if(Number.isInteger(s.seq))state=s;
       }catch{online=false;}finally{busy=false;if(!closed)render();}
     };
-    sessionStorage.setItem('dm_remote_id',id);
-    render();void read();
+    try{sessionStorage.setItem('dm_remote_id',id);}catch{}
+    document.addEventListener('visibilitychange',refresh);
+    window.addEventListener('pageshow',restore);
+    refresh();
   }
   // The board builds a repeatable round from the selected unit. Returning to a
   // question or reconnecting preserves both the question and its alternatives.
