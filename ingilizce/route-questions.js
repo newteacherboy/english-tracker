@@ -60,6 +60,18 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["aubergine","patlıcan","assets/word-images/dec2026-p16/512/kelime-1.webp"],
+ ["burger","burger","assets/word-images/dec2026-p16/512/kelime-2.webp"],
+ ["cereal","tahıl / kahvaltılık gevrek","assets/word-images/dec2026-p16/512/kelime-3.webp"],
+ ["aromatic herbs","aromatik otlar","assets/word-images/dec2026-p16/512/kelime-4.webp"],
+ ["bakery product","fırın ürünü","assets/word-images/dec2026-p16/512/kelime-5.webp"],
+ ["bean sauce","fasulye sosu","assets/word-images/dec2026-p16/512/kelime-6.webp"],
+ ["shower","duş","assets/word-images/dec2026-p16/512/kelime-7.webp"],
+ ["utility room","hizmet odası","assets/word-images/dec2026-p16/512/kelime-8.webp"],
+ ["Their kitchen is spacious.","Onların mutfağı ferah.","assets/word-images/dec2026-p16/512/kelime-9.webp"],
+ ["spacious","ferah","assets/word-images/dec2026-p16/512/kelime-9.webp"],
+ ["wash the laundry","çamaşır yıkamak","0901"],
+ ["barbecue","barbekü","1385"],
  ["hall","hol","assets/word-images/dec2026-p15/512/kelime-1.webp"],
  ["hoover","elektrikli süpürge","assets/word-images/dec2026-p15/512/kelime-2.webp"],
  ["Is he ironing his shirt?","O gömleğini ütülüyor mu?","assets/word-images/dec2026-p15/512/kelime-3.webp"],
