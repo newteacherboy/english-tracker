@@ -60,6 +60,16 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["confident","özgüvenli","assets/word-images/dec2026-p10/512/kelime-1.webp"],
+ ["elderly","ileri yaşta","assets/word-images/dec2026-p10/512/kelime-2.webp"],
+ ["fairy","peri","assets/word-images/dec2026-p10/512/kelime-3.webp"],
+ ["forgetful","unutkan","assets/word-images/dec2026-p10/512/kelime-4.webp"],
+ ["fur","kürk","assets/word-images/dec2026-p10/512/kelime-5.webp"],
+ ["gentle","yumuşak huylu","assets/word-images/dec2026-p10/512/kelime-6.webp"],
+ ["headband","saç bandı","assets/word-images/dec2026-p10/512/kelime-7.webp"],
+ ["He has curly hair.","Onun kıvırcık saçları var.","assets/word-images/dec2026-p10/512/kelime-8.webp"],
+ ["He is tall enough to reach the shelf.","Rafa ulaşacak kadar uzun boylu.","assets/word-images/dec2026-p10/512/kelime-9.webp"],
+ ["dark hair","koyu saç","assets/word-images/dec2026-p09/512/kelime-9.webp"],
  ["social events","sosyal etkinlikler","assets/word-images/dec2026-p09/512/kelime-1.webp"],
  ["stay focused","odaklanmış kalmak","assets/word-images/dec2026-p09/512/kelime-2.webp"],
  ["take clothes off","kıyafetleri çıkarmak","assets/word-images/dec2026-p09/512/kelime-3.webp"],
