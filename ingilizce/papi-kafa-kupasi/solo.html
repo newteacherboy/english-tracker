@@ -61,14 +61,6 @@ select{font:inherit;color:white;background:#20314d;border:1px solid #576d87;bord
 #characters canvas{width:clamp(29px,6vw,61px)}
 @media(max-width:540px) and (orientation:portrait){#panel{padding:20px 34px}main:has(#panel:not([hidden])){min-height:310px}}
 
-#quiz[hidden]{display:none}
-#quiz{position:absolute;inset:0;display:grid;place-items:center;background:#132138b8;z-index:3;padding:10px}
-.quiz-card{width:min(94%,480px);max-height:100%;overflow:auto;border-radius:15px;background:#fbfaf8;color:#233045;padding:clamp(9px,2vw,23px);text-align:center}
-.quiz-card h2{font-size:clamp(14px,2.8vw,27px);margin:6px 0}
-.quiz-card p{margin:3px 0;color:#4e5b6c}
-#quiz-buttons{display:flex;justify-content:center;flex-wrap:wrap;gap:5px;margin-top:9px}
-#quiz-buttons button{background:#ac3d34;padding:5px 9px;font-size:clamp(10px,1.7vw,15px)}
-#quiz-buttons small{display:block;font-weight:500;margin-top:2px}
 #power-status{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffdea3;font-size:clamp(9px,1.7vw,16px);text-shadow:0 1px 4px #000;pointer-events:none}
 
 #panel{background:radial-gradient(ellipse at 16% 46%,#fff4e6 0%,#faf6ef 33%,#f4f3f8 72%);padding:clamp(9px,2vw,27px);display:block;color:#1d2435}
@@ -97,13 +89,6 @@ select{font:inherit;color:white;background:#20314d;border:1px solid #576d87;bord
 .menu-fold label{display:grid;gap:3px}
 .menu-fold label[hidden]{display:none}
 #keys{display:block;color:#394b61}
-#quiz{background:#08152ac9}
-.quiz-card{width:min(96%,565px);border:1px solid #dfe4ef;border-radius:18px;text-align:left;background:linear-gradient(145deg,#fffdfa,#f1f4fa);box-shadow:0 6px 0 #c8cedb,0 18px 38px #040a1780}
-#quiz-label{display:inline-block;background:#fee7df;color:#823930;border-radius:20px;padding:3px 9px;font-size:clamp(9px,1.5vw,13px)}
-.quiz-card h2{color:#25334a}
-#quiz-buttons{display:grid;gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr))}
-#quiz-buttons button{min-height:30px;background:#fff;color:#293a55;border:1px solid #dce1eb;box-shadow:0 3px 0 #ccd4e3,0 4px 8px #273a5620}
-#quiz-buttons button:hover,#quiz-buttons button:focus-visible{background:#ffece5;color:#8e3830;border-color:#e0b0a5}
 .pad.right [data-key=lift],#duelPad [data-key=p2lift]{background:linear-gradient(#546fa8,#29446e)}
 .pad.right [data-key=lift]{min-width:clamp(27px,5vw,59px)}
 main[data-mode=duel] .pad.right{right:2%}
@@ -124,17 +109,31 @@ main[data-mode=duel] #duelPad{bottom:14%;left:auto;right:2%;transform:none}
 @media(max-width:540px) and (orientation:portrait){.menu-layout{grid-template-columns:1fr;gap:8px}.menu-hero{padding-left:0;text-align:center}.solo-card{gap:6px}#panel{padding-top:31px}}
 
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-main.is-playing{width:min(100dvw,177.77dvh);max-width:none;border-radius:0;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-@media(orientation:portrait){
- main.is-playing{position:fixed;left:50%;top:50%;width:min(100dvh,177.77dvw);transform:translate(-50%,-50%) rotate(90deg)}
+main{container-type:size}
+main.is-playing{width:100dvw;height:100dvh;aspect-ratio:auto;max-width:none;border-radius:0;background:linear-gradient(#10182f,#091624);touch-action:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+main.is-playing > canvas{object-fit:contain}
+@container (min-aspect-ratio:16/9){
+ main.is-playing > canvas{object-fit:cover}
 }
-main.is-playing :is(button,canvas,.hud){touch-action:none;-webkit-tap-highlight-color:transparent}
-.pad{bottom:3.5%;gap:clamp(5px,1.1cqw,14px)}
-main{container-type:inline-size}
-main .pad button,main .pad.right [data-key=lift]{width:clamp(37px,8.3cqw,105px);height:clamp(36px,7.4cqw,85px);padding:0;display:grid;place-items:center;min-width:0;border-radius:clamp(8px,1.6cqw,18px);background:linear-gradient(#3b526d,#1b2b43);border:1px solid #9fb4d264;box-shadow:0 4px 0 #091221,0 6px 13px #070f2060,inset 0 1px 0 #ffffff50;font-size:clamp(18px,4cqw,42px)}
-main .pad.right [data-key=shot]{background:linear-gradient(#ed7766,#b44237);border-color:#ffb4a5;box-shadow:0 4px 0 #732b26,0 6px 13px #070f2060,inset 0 1px #ffffff60}
-main .pad.right [data-key=lift]{background:linear-gradient(#607eb3,#314d79)}
-main .pad button.is-held{transform:translateY(3px);filter:brightness(1.22);box-shadow:0 1px 0 #091221}
+@media(orientation:portrait){
+ main.is-playing{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+}
+main.is-playing :is(button,canvas,.hud){-webkit-tap-highlight-color:transparent}
+.pad{bottom:clamp(9px,4cqh,30px);gap:clamp(6px,1.35cqw,18px)}
+.pad.left{left:max(4%,env(safe-area-inset-left))}
+.pad.right{right:max(4%,env(safe-area-inset-right))}
+main .pad button,main .pad.right [data-key=lift]{
+ width:clamp(45px,min(10.5cqw,23cqh),146px);height:clamp(44px,min(9cqw,20cqh),118px);
+ padding:0;display:grid;place-items:center;align-content:center;gap:2px;min-width:0;
+ border-radius:clamp(10px,1.8cqw,24px);background:linear-gradient(#426584b3,#0c2036a8);border:1px solid #c7e7ff95;
+ box-shadow:0 4px 0 #071423c9,0 7px 16px #05112670,inset 0 1px 0 #ffffff63;
+ color:#fff;text-shadow:0 2px 5px #061424;font-size:clamp(24px,min(5cqw,11cqh),54px);line-height:1
+}
+.pad button small{font-size:clamp(10px,1.3cqw,16px);line-height:1.15}
+main .pad.right [data-key=shot]{background:linear-gradient(#a95527bf,#65331db5);border-color:#ffcf98}
+main .pad.right [data-key=lift]{background:linear-gradient(#345e97b5,#162e52ac)}
+main .pad button.is-held{transform:translateY(3px);filter:brightness(1.25);box-shadow:0 1px 0 #091221}
+.hud{border:1px solid #9eb8d855;background:#0b182de8;font-size:clamp(11px,min(2.15cqw,5cqh),26px)}
 #pause-game{position:absolute;top:3%;left:2%;z-index:2;background:#1b2b43;box-shadow:0 3px #0a1321;padding:5px 9px;font-size:clamp(11px,2cqw,20px)}
 #pause-game[hidden],#pause-panel[hidden]{display:none}
 #pause-panel{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#0b1629c9;padding:8px}
@@ -143,15 +142,81 @@ main .pad button.is-held{transform:translateY(3px);filter:brightness(1.22);box-s
 .pause-card button{font-size:clamp(11px,1.8cqw,16px);padding:7px 12px}
 #quit-game{background:#eae5e2;color:#273445}
 main.is-playing #exit-game{display:none}
+#panel{
+ background:radial-gradient(ellipse at 17% 58%,#1c4b6a77,transparent 52%),linear-gradient(115deg,#08182be8,#0a142ad9 64%,#091329f2);
+ color:#edf6ff;padding:clamp(14px,4cqh,40px) clamp(20px,5cqw,64px)
+}
+.menu-layout{grid-template-columns:1fr .92fr;max-width:1020px}
+#panel h1{color:#f1f7ff}
+#panel h1 span{color:#ffd475}
+#panel :is(#hint,#keys){color:#d1deed}
+.solo-card{background:#0e2039eb;border:1px solid #779dcc60;box-shadow:0 12px 26px #050a19a0}
+#panel #pick-character,.menu-fold summary{background:#1b3554;color:#f1f7ff;box-shadow:0 3px 0 #07192f,inset 0 1px #a4c7ed36}
+#character-name{color:#ffe29c}
+#panel #start{background:linear-gradient(#ffe091,#f6b951);color:#211a11;box-shadow:0 4px 0 #956221,inset 0 1px #fff8cc}
+.rules-title{margin:clamp(12px,3cqh,24px) 0 5px;font-size:clamp(12px,1.65cqw,19px);color:#e7f2ff}
+.rules{margin:0;padding-inline-start:20px;color:#d1deed;text-align:left;font-size:clamp(10px,1.4cqw,17px);line-height:1.55}
+.rules li::marker{color:#ffd475}
+#quiz[hidden]{display:none}
+#quiz{position:absolute;inset:0;display:grid;place-items:center;background:#081529bb;z-index:3;padding:10px;touch-action:pan-y}
+.quiz-card{
+ width:min(94%,740px);max-height:100%;overflow:auto;border-radius:clamp(14px,2.1cqw,28px);
+ padding:clamp(12px,min(3cqw,5cqh),32px);color:#f1f8ff;text-align:center;
+ background:radial-gradient(ellipse at 50% 0%,#223e62,#0e1b33 68%);border:1px solid #6c9bc88a;
+ box-shadow:0 5px 0 #091327,0 15px 40px #050b1680
+}
+#quiz-label{
+ display:inline-block;margin:0;padding:3px 10px;border-radius:20px;background:#213c58;
+ color:#dfedff;font-size:clamp(10px,1.5cqw,15px)
+}
+.quiz-card h2{font-size:clamp(20px,min(4cqw,8cqh),44px);line-height:1.13;margin:7px 0}
+.quiz-card p{color:#d2e2f4;margin:4px 0;font-size:clamp(12px,1.9cqw,19px)}
+#quiz-buttons{display:grid;justify-content:center;gap:clamp(6px,1cqw,12px);margin-top:clamp(9px,2.5cqh,19px)}
+#quiz[data-step=question] #quiz-buttons{grid-template-columns:repeat(3,minmax(0,1fr))}
+#quiz[data-step=joker] #quiz-buttons{grid-template-columns:repeat(2,minmax(0,1fr))}
+#quiz-buttons button{
+ display:grid;align-items:center;justify-items:center;gap:3px;min-height:clamp(42px,11cqh,65px);padding:7px 10px;
+ background:#1b3553;color:#f1f8ff;border:1px solid #6b91ba82;box-shadow:0 3px 0 #090f1e;
+ font-size:clamp(13px,2.1cqw,22px);line-height:1.18;touch-action:manipulation
+}
+#quiz-buttons button:hover{filter:brightness(1.2)}
+#quiz-buttons button:focus-visible{outline:2px solid #ffdc85;outline-offset:2px}
+#quiz-buttons small{color:#e2ecf8;font-weight:500;font-size:clamp(10px,1.55cqw,16px)}
+#quiz[data-step=success] .quiz-card{border-color:#8becb1;background:radial-gradient(ellipse at 50% 0%,#214f44,#101f35 73%)}
+#quiz[data-step=success] #quiz-title{color:#a9ffc9}
+#quiz[data-step=success] #quiz-buttons button{background:#ffd475;color:#211a11;border-color:#fff1bf}
+#quiz-badge{width:clamp(34px,10cqh,70px);aspect-ratio:1;margin:8px auto 0;place-items:center;
+ border-radius:50%;font-size:clamp(20px,7cqh,44px);color:#092d28;background:#a9ffc9;
+ border:2px solid #dcffe4;box-shadow:0 0 26px #91ffab80;animation:quiz-celebrate 450ms ease-out both}
+#quiz-badge:not([hidden]){display:grid}
+@keyframes quiz-celebrate{from{transform:scale(.65);opacity:.3}65%{transform:scale(1.12)}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){#quiz-badge{animation:none}}
+#quiz-buttons .joker-option{
+ background:radial-gradient(ellipse at 50% 0%,var(--joker-tint),#14273d 75%);
+ border-color:var(--joker-accent);padding-bottom:clamp(8px,2cqh,16px)
+}
+.joker-option canvas{width:min(100%,215px);height:clamp(40px,21cqh,112px);object-fit:contain}
+@media(max-width:540px) and (orientation:portrait){
+ .menu-layout{grid-template-columns:1fr;gap:10px}
+ .rules{display:inline-block}
+ #panel{padding-top:31px}
+}
 </style>
 <main><canvas width="960" height="540" aria-label="Papi Kafa Kupası futbol sahası"></canvas>
 <div class="hud"><span><span id="homeTeam">SEN</span> <strong id="home">0</strong></span><b id="clock">0:40</b><span><strong id="away">0</strong> <span id="awayTeam">PAPİ</span></span></div>
 <div id="event" aria-live="polite"></div>
 <div class="pad left"><button data-key="left" aria-label="Sola git">◀</button><button data-key="right" aria-label="Sağa git">▶</button></div>
-<div class="pad right"><button data-key="jump" aria-label="Zıpla">⬆</button><button data-key="shot" aria-label="Normal şut" title="Normal şut">⚽</button><button data-key="lift" aria-label="Havadan şut" title="Havadan şut">⤴</button></div>
+<div class="pad right"><button data-key="jump" aria-label="Zıpla">↑<small>Zıpla</small></button><button data-key="shot" aria-label="Normal şut" title="Normal şut">⚽<small>Şut</small></button><button data-key="lift" aria-label="Havadan şut" title="Havadan şut">⤴<small>Havadan</small></button></div>
 <aside id="commentator" hidden aria-label="Maç spikeri">
 <span class="portrait" aria-hidden="true"><i></i></span><div class="speech" role="status"><strong id="phrase" lang="en">Kick-off!</strong><small id="translation">Maç başlıyor!</small></div></aside>
-<section class="panel" id="panel"><div class="menu-layout"><header class="menu-hero"><h1 id="title">Papi<span>Kafa Kupası</span></h1><p id="hint">40 saniye · Bilgisayara karşı · 5 seviye</p></header><div class="menu-controls">
+<section class="panel" id="panel"><div class="menu-layout"><header class="menu-hero"><h1 id="title">Papi<span>Kafa Kupası</span></h1><p id="hint">40 saniye · Bilgisayara karşı · 5 seviye</p>
+<h2 class="rules-title">Oyun kuralları</h2>
+<ol class="rules">
+<li>40 saniyede rakibinden daha çok gol at.</li>
+<li>Maç sırasında iki İngilizce kelime sorusunu cevapla.</li>
+<li>Doğru cevaptan sonra iki jokerden birini seç.</li>
+<li>Kazanarak sıradaki seviyeyi aç.</li>
+</ol></header><div class="menu-controls">
 <div class="solo-card">
 <button id="pick-character" type="button" aria-haspopup="dialog"><canvas id="selected-portrait" width="80" height="82" aria-hidden="true"></canvas><span>Karakter<br><strong id="character-name">Papi</strong></span><span aria-hidden="true">›</span></button>
 <label class="solo-field">Seviye<select id="level"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
@@ -167,7 +232,7 @@ main.is-playing #exit-game{display:none}
 <button type="button" data-character="panda" aria-pressed="false"><canvas width="80" height="82" aria-hidden="true"></canvas>Bambu</button>
 </div></dialog>
 <section id="quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
-<div class="quiz-card"><p id="quiz-label"></p><h2 id="quiz-title"></h2><p id="quiz-result" role="status"></p><div id="quiz-buttons"></div></div></section>
+<div class="quiz-card"><p id="quiz-label"></p><div id="quiz-badge" aria-hidden="true" hidden>✓</div><h2 id="quiz-title"></h2><p id="quiz-result" role="status"></p><div id="quiz-buttons"></div></div></section>
 <div id="power-status" role="status"></div>
 <button id="pause-game" type="button" hidden aria-label="Oyunu durdur">Ⅱ Durdur</button>
 <section id="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="pause-card"><h2 id="pause-title">Maç durduruldu</h2><button id="resume-game" type="button">Devam et</button> <button id="quit-game" type="button">Çıkış</button></div></section>
@@ -328,45 +393,125 @@ function shuffled(items){
  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];}
  return deck;
 }
-function quizButton(label,choose,detail=''){
+function quizButton(label,choose){
  const button=document.createElement('button');
- button.type='button';button.textContent=label;
- if(detail){
-  const description=document.createElement('small');description.textContent=detail;button.append(description);
- }
- button.onclick=choose;get('quiz-buttons').append(button);
+ button.type='button';button.textContent=label;button.onclick=choose;
+ get('quiz-buttons').append(button);
+ return button;
+}
+function showQuizStep(step,title,result=''){
+ get('quiz').dataset.step=step;
+ get('quiz-title').textContent=title;
+ get('quiz-result').textContent=result;
+ get('quiz-badge').hidden=step!=='success';
+ get('quiz-buttons').replaceChildren();
+}
+function setMatchControlsInert(inert){
+ for(const controls of stage.querySelectorAll('.pad,#pause-game,#mute'))controls.inert=inert;
 }
 function endQuiz(){
+ const wasOpen=quizPaused;
+ setMatchControlsInert(false);
+ if(wasOpen&&active)get('pause-game').focus();
  quizPaused=false;get('quiz').hidden=true;get('quiz-buttons').replaceChildren();pressed.clear();
+}
+const jokerArt={
+ lob:{accent:'#72e8ff',tint:'#1c5774',path:[[23,77],[59,-27],[124,8],[173,47]],ball:[125,24]},
+ blast:{accent:'#ffcb78',tint:'#71442c',path:[[19,69],[59,64],[125,49],[174,45]],ball:[120,53]},
+ sprint:{accent:'#f8e27d',tint:'#63552a',symbol:'ϟ'},
+ jump:{accent:'#95ffbc',tint:'#29634d',path:[[48,83],[59,4],[91,15],[102,38]],ball:[101,37],symbol:'↑'},
+ header:{accent:'#d6a5ff',tint:'#544178',path:[[31,18],[62,63],[90,62],[167,29]],ball:[107,44],symbol:'●'},
+ guard:{accent:'#92b9ff',tint:'#354b78',symbol:'✓'}
+};
+function decorateJoker(button,key,explanation){
+ const artwork=jokerArt[key];
+ button.classList.add('joker-option');
+ button.style.setProperty('--joker-accent',artwork.accent);
+ button.style.setProperty('--joker-tint',artwork.tint);
+ const picture=document.createElement('canvas');
+ picture.width=400;picture.height=200;picture.setAttribute('aria-hidden','true');
+ drawJoker(picture,artwork,key);
+ const detail=document.createElement('small');
+ detail.textContent=explanation;
+ button.prepend(picture);button.append(detail);
+}
+function drawJoker(canvas,{accent,path,ball,symbol},key){
+ const context=canvas.getContext('2d');
+ context.scale(2,2);
+ context.strokeStyle=accent;context.fillStyle=accent;context.lineWidth=2.5;
+ if(key==='guard'){
+  context.beginPath();
+  context.moveTo(100,10);context.lineTo(135,22);context.lineTo(130,57);
+  context.quadraticCurveTo(124,77,100,89);context.quadraticCurveTo(76,77,70,57);
+  context.lineTo(65,22);context.closePath();context.fillStyle='#233d63';context.fill();context.stroke();
+ }
+ if(key==='lob'||key==='blast'||key==='guard'){
+  context.save();context.globalAlpha=.55;
+  context.strokeRect(151,34,37,42);
+  for(let x=158;x<188;x+=7){context.beginPath();context.moveTo(x,34);context.lineTo(x,76);context.stroke();}
+  for(let y=41;y<76;y+=7){context.beginPath();context.moveTo(151,y);context.lineTo(188,y);context.stroke();}
+  context.restore();
+ }
+ if(path){
+  context.beginPath();context.moveTo(...path[0]);context.setLineDash(key==='blast'?[]:[5,5]);
+  context.bezierCurveTo(...path.slice(1).flat());context.stroke();context.setLineDash([]);
+ }
+ if(key==='blast'||key==='sprint'){
+  for(let i=0;i<3;i++){
+   context.beginPath();context.moveTo(23+i*7,42+i*12);context.lineTo(79-i*6,39+i*12);context.stroke();
+  }
+ }
+ if(symbol){
+  context.fillStyle=accent;context.font=key==='sprint'?'bold 76px system-ui':'bold 41px system-ui';
+  context.textAlign='center';context.fillText(symbol,key==='sprint'?108:key==='header'?77:100,key==='header'?80:68);
+ }
+ if(ball){
+  const [x,y]=ball;
+  const light=context.createRadialGradient(x-5,y-6,1,x,y,15);
+  light.addColorStop(0,'#fff');light.addColorStop(.76,'#eef6fd');light.addColorStop(1,'#92a7b9');
+  context.fillStyle=light;context.beginPath();context.arc(x,y,15,0,2*Math.PI);context.fill();
+  context.fillStyle='#142c46';context.beginPath();
+  for(let i=0;i<5;i++){
+   const angle=i*2*Math.PI/5-Math.PI/2;
+   context.lineTo(x+Math.cos(angle)*6,y+Math.sin(angle)*6);
+  }
+  context.closePath();context.fill();
+  for(let i=0;i<5;i++){
+   const angle=i*2*Math.PI/5-Math.PI/2;
+   context.beginPath();context.arc(x+Math.cos(angle)*11,y+Math.sin(angle)*11,2,0,2*Math.PI);context.fill();
+  }
+ }
+}
+function showJokers(id,word,answer){
+ showQuizStep('joker','Jokerini seç',word+' = '+answer);
+ for(const key of powerDeck.slice(id*2,id*2+2)){
+  const [label,explanation]=powers[key];
+  const button=quizButton(label,()=>{
+   if(key==='sprint'||key==='jump')player[key+'Until']=time-6;
+   else player[key]=true;
+   endQuiz();
+  });
+  decorateJoker(button,key,explanation);
+ }
+ get('quiz-buttons').firstElementChild?.focus();
 }
 function askQuiz(){
  const id=quizIndex++;
- const p=player;
- const name=get(p===player?'homeTeam':'awayTeam').textContent;
  const [word,answer,...wrong]=quizDeck[id];
  quizPaused=true;clearControls();speech?.cancel();
- get('quiz-label').textContent=(id+1)+' / 2 · '+name;
- get('quiz-title').textContent='“'+word+'” ne demek?';
- get('quiz-result').textContent='';get('quiz-buttons').replaceChildren();
+ get('quiz-label').textContent=(id+1)+' / '+quizTimes.length+' · '+get('homeTeam').textContent;
+ showQuizStep('question','“'+word+'” ne demek?');
  get('quiz').hidden=false;
+ setMatchControlsInert(true);
  for(const option of shuffled([answer,...wrong]))quizButton(option,()=>{
-  get('quiz-buttons').replaceChildren();
-  if(option!==answer){
-   get('quiz-result').textContent='Doğru cevap: '+answer;
-   quizButton('Maça dön',endQuiz);
+  if(option===answer){
+   correctAnswerSound();
+   showQuizStep('success','Doğru cevap!',word+' = '+answer);
+   quizButton('Jokerini seç',()=>showJokers(id,word,answer)).focus();
   }else{
-   get('quiz-title').textContent='Jokerini seç';
-   get('quiz-result').textContent='Doğru cevap: '+answer;
-   for(const key of powerDeck.slice(id*2,id*2+2)){
-    const [label,explanation]=powers[key];
-    quizButton(label,()=>{
-     if(key==='sprint'||key==='jump')p[key+'Until']=time-6;
-     else p[key]=true;
-     endQuiz();
-    },explanation);
-   }
+   showQuizStep('answer','Maça devam',word+' = '+answer);
+   quizButton('Maça dön',endQuiz).focus();
   }
-  get('quiz-buttons').firstElementChild?.focus();
  });
  get('quiz-buttons').firstElementChild?.focus();
 }
@@ -390,12 +535,20 @@ function checkGoal(index){
 const dots=Array.from({length:1100},(_,i)=>[i*157.39%960,156+i*73.81%142,i%6]);
 const crowd=['#577794','#a67869','#31465e','#b9b6a6','#435e74','#6b6e88'];
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
-function tone(freq,duration,volume=.08,end=freq){
+function tone(freq,duration,volume=.08,end=freq,delay=0){
  if(!audio||muted)return;
- const osc=audio.createOscillator(), gain=audio.createGain(), now=audio.currentTime;
+ const osc=audio.createOscillator(), gain=audio.createGain(), now=audio.currentTime+delay;
  osc.frequency.setValueAtTime(freq,now);osc.frequency.exponentialRampToValueAtTime(end,now+duration);
  gain.gain.setValueAtTime(volume,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
- osc.connect(gain).connect(audio.destination);osc.start();osc.stop(now+duration);
+ osc.connect(gain).connect(audio.destination);osc.start(now);osc.stop(now+duration);
+}
+function correctAnswerSound(){
+ if(muted)return;
+ enableAudio().then(()=>{
+  tone(659,.17,.07,698);
+  tone(784,.19,.07,831,.095);
+  tone(1047,.29,.065,1175,.19);
+ }).catch(()=>{});
 }
 function kickoff(direction){
  lastHead=-Infinity;lastTouch=null;squeezeTime=0;

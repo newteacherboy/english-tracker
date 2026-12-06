@@ -395,7 +395,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Papi Kafa Kupası';
    frame.dataset.profile=account();
    frame.style.cssText='display:block;width:100%;height:100%;border:0';
-   frame.src='papi-kafa-kupasi/solo.html?v=20261206-match-controls';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261206-stadium';
    const closeMessage=event=>{
     if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
    };
@@ -414,7 +414,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.setAttribute('role','group');card.setAttribute('aria-label','Papi Kafa Kupası');
   card.innerHTML='<img alt="" src="papi-kafa-kupasi/cover.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kafa Kupası</strong><span class="farm-launch-caption">5 seviye</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
   card.querySelector('.farm-launch-play').onclick=openKafaKupasi;
-  card.querySelector('.launch-premium-pro').onclick=openKafaKupasi;
+  card.querySelector('.launch-premium-pro').onclick=()=>premiumPlans('papi-kafa-kupasi');
   const paint=item=>{
    const early=Date.now()<kafaLaunchAt&&kafaEarlyAccess();
    const remaining=early?0:Math.max(0,Math.ceil((kafaLaunchAt-Date.now())/1000));
