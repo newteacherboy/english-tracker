@@ -7,7 +7,7 @@
  const nativeFetch=window.fetch.bind(window);
  async function api(islem,data={},token){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
-  try{const response=await nativeFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem,...data,t:token??(mode?state()?.teacherToken:sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'')})});const d=await response.json();if(!response.ok||d.ok===false||d.status==='error'||d.hata)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');return d;}
+  try{const response=await nativeFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem,...data,t:token??(mode?state()?.teacherToken:sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'')})});if(response.status===429&&islem==='teacherPortalLogin')throw Error('Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin.');const d=await response.json();if(!response.ok||d.ok===false||d.status==='error'||d.hata)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');return d;}
   catch(e){
    if(e.name==='AbortError')throw Error('Bağlantı gecikti. Tekrar dene.');
    if(e.name==='TypeError')throw Error('Sunucuya bağlanılamadı. Bağlantını kontrol edip tekrar dene.');
