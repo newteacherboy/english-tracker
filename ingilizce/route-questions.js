@@ -60,6 +60,20 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["He works in a laboratory.","O bir laboratuvarda çalışır.","assets/word-images/dec2026-p13/512/kelime-1.webp"],
+ ["pharmacist","eczacı","assets/word-images/dec2026-p13/512/kelime-2.webp"],
+ ["photographer","fotoğrafçı","assets/word-images/dec2026-p13/512/kelime-3.webp"],
+ ["photography studio","fotoğraf stüdyosu","assets/word-images/dec2026-p13/512/kelime-4.webp"],
+ ["psychologist","psikolog","assets/word-images/dec2026-p13/512/kelime-5.webp"],
+ ["security guard","güvenlik görevlisi","assets/word-images/dec2026-p13/512/kelime-6.webp"],
+ ["She designs buildings.","O binalar tasarlar.","assets/word-images/dec2026-p13/512/kelime-7.webp"],
+ ["law firm","hukuk bürosu","assets/word-images/dec2026-p13/512/kelime-8.webp"],
+ ["report news","haber aktarmak","assets/word-images/dec2026-p13/512/kelime-9.webp"],
+ ["report","haber vermek","assets/word-images/dec2026-p13/512/kelime-9.webp"],
+ ["shoot","fotoğraf çekmek","assets/word-images/dec2026-p04/512/kelime-1.webp"],
+ ["shoot photos","fotoğraf çekmek","assets/word-images/dec2026-p04/512/kelime-1.webp"],
+ ["research","araştırmak","assets/word-images/dec2026-p12/512/kelime-7.webp"],
+ ["She works at a bank.","O bir bankada çalışır.","assets/word-images/dec2026-p12/512/kelime-4.webp"],
  ["architect","mimar","assets/word-images/dec2026-p12/512/kelime-1.webp"],
  ["architecture firm","mimarlık şirketi","assets/word-images/dec2026-p12/512/kelime-2.webp"],
  ["bank","banka","assets/word-images/dec2026-p12/512/kelime-3.webp"],
