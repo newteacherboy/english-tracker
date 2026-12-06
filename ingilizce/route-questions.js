@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["clever","akıllı","1472"],
+ ["Congratulations on your success!","Başarını kutlarım!","1492"],
+ ["Swedish","İsveçli","2639"],
  ["jungle","tropikal sık orman","2029"],
  ["audience","izleyici","0804"],
  ["art club","görsel sanatlar kulübü","1370"],
