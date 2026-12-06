@@ -60,6 +60,17 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["social events","sosyal etkinlikler","assets/word-images/dec2026-p09/512/kelime-1.webp"],
+ ["stay focused","odaklanmış kalmak","assets/word-images/dec2026-p09/512/kelime-2.webp"],
+ ["take clothes off","kıyafetleri çıkarmak","assets/word-images/dec2026-p09/512/kelime-3.webp"],
+ ["take the bus","otobüse binmek","assets/word-images/dec2026-p09/512/kelime-4.webp"],
+ ["walk to school","okula yürümek","assets/word-images/dec2026-p09/512/kelime-5.webp"],
+ ["watch TV series","dizi izlemek","assets/word-images/dec2026-p09/512/kelime-6.webp"],
+ ["well-balanced breakfast","dengeli kahvaltı","assets/word-images/dec2026-p09/512/kelime-7.webp"],
+ ["blond","sarışın","assets/word-images/dec2026-p09/512/kelime-8.webp"],
+ ["brunette","koyu saçlı","assets/word-images/dec2026-p09/512/kelime-9.webp"],
+ ["watch","izlemek","assets/word-images/dec2026-p09/512/kelime-6.webp"],
+ ["take notes","not almak","assets/word-images/dec2026-p07/512/kelime-9.webp"],
  ["keep up with","ayak uydurmak","assets/word-images/dec2026-p08/512/kelime-1.webp"],
  ["make time for","zaman ayırmak","assets/word-images/dec2026-p08/512/kelime-2.webp"],
  ["manage time","zamanı yönetmek","assets/word-images/dec2026-p08/512/kelime-3.webp"],
