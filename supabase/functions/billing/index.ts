@@ -67,7 +67,7 @@ async function session(req: Request) {
     const demo = st.username === 'dijimedu_demo';
     return { role: 'student', id: st.id as string, canBuy: !guest || demo, sandboxOnly: demo };
   }
-  if (s.role === 'teacher' && s.teacher_id) return { role: 'teacher', id: s.teacher_id as string, canBuy: s.session_scope !== 'smartboard' };
+  if (s.role === 'teacher' && s.teacher_id) return { role: 'teacher', id: s.teacher_id as string, canBuy: false };
   return null;
 }
 
@@ -77,7 +77,7 @@ async function status(acct: { role: string; id: string; canBuy: boolean; sandbox
   const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
-  return { ok: true, role: acct.role, plan, purchasePlan: purchasePlanFor(acct, plan, ent), limits, canBuy: acct.canBuy, accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null, products: productsFor(acct.role), entitlements: ent || [] };
+  return { ok: true, role: acct.role, plan, purchasePlan: purchasePlanFor(acct, plan, ent), limits, canBuy: acct.canBuy, accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null, products: acct.role === 'teacher' ? [] : productsFor(acct.role), entitlements: ent || [] };
 }
 
 // Google'dan gelen durumu deftere yazar. account verilmezse (bildirim) mevcut kayıttan bulunur.

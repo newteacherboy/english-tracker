@@ -47,7 +47,7 @@
 
   function quota(d) {
     const lim = d.limit, used = d.used || 0;
-    return `<div class="dmc-quota"><span>Planın: ${esc(PLAN[d.plan] || 'Free')}</span><span class="dmc-bar"><i style="width:${lim ? Math.min(100, used / lim * 100) : 100}%"></i></span><span>${used} / ${lim ?? '∞'} sınıf</span></div>`;
+    return `<div class="dmc-quota"><span>Oluşturulan sınıflar</span><span class="dmc-bar"><i style="width:${lim ? Math.min(100, used / lim * 100) : 100}%"></i></span><span>${used} / ${lim ?? '∞'} sınıf</span></div>`;
   }
 
   function moveSelect(student, currentId) {

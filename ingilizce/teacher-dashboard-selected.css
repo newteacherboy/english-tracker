@@ -592,3 +592,140 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
   border-radius:14px;
   background:#fff5f6;
 }
+
+/* Teacher home A */
+#dmTeacherDesignV2.dm-teacher-home-a {
+ background:#fff;
+ color:#191c30;
+ display:grid;
+ gap:16px;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-hero {
+ display:flex;
+ flex-direction:row-reverse;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+ padding:0;
+ background:transparent;
+ border:0;
+ box-shadow:none;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-hero > img {
+ width:clamp(78px,24vw,150px);
+ height:auto;
+ object-fit:contain;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-hero h1 {
+ font-size:clamp(24px,5vw,39px);
+ line-height:1.03;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-home-free {
+ color:#ae2442;
+ font-weight:900;
+ margin:8px 0;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-home-stat {
+ display:flex;
+ align-items:center;
+ gap:5px;
+ font-size:13px;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-home-stat b {margin-right:4px}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-home-stat img {width:24px;height:24px}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-home-teacher-code {
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ padding-inline:0;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions {
+ display:grid;
+ grid-template-columns:1.12fr 1fr;
+ grid-template-rows:repeat(2,minmax(54px,auto));
+ gap:10px;
+ background:none;
+ border:0;
+ box-shadow:none;
+ padding:0;
+}
+#dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta) {
+ position:relative;
+ overflow:hidden;
+ border:0;
+ border-radius:16px;
+ background:linear-gradient(155deg,#fd6472,#dc2e48);
+ box-shadow:0 5px 0 #a61d35;
+ color:#fff;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions button strong {color:inherit}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions .dm-home-primary {
+ grid-row:span 2;
+ flex-direction:column;
+ justify-content:center;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-actions .dm-home-class {
+ background:linear-gradient(155deg,#9463f6,#7145d2);
+ box-shadow:0 5px 0 #492f93;
+}
+#dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta):active {
+ transform:translateY(4px);
+ box-shadow:none!important;
+}
+#dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta)::after {
+ content:'';
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(110deg,transparent 34%,#ffffff55 50%,transparent 66%);
+ transform:translateX(-120%);
+ animation:dm-teacher-button-shine 7s ease-in-out infinite;
+}
+@keyframes dm-teacher-button-shine {
+ 14%,100% {transform:translateX(120%)}
+}
+@media(prefers-reduced-motion:reduce) {
+ #dmTeacherDesignV2.dm-teacher-home-a :is(.dm-midnight-actions button,.dm-midnight-smartboard-cta)::after {animation:none}
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts {
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:10px 6px;
+ background:none;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts button {
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:flex-start;
+ gap:5px;
+ min-width:0;
+ min-height:58px;
+ padding:4px 1px;
+ text-align:center;
+ color:inherit;
+ border:0;
+ border-radius:0;
+ background:transparent;
+ box-shadow:none;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts strong {
+ font-size:clamp(11px,2.8vw,14px);
+ line-height:1.17;
+ color:inherit;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts i {font-size:24px}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts img {width:28px;height:28px}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-shortcuts [data-zk-teacher-shortcut] {display:contents}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-home-links {
+ display:flex;
+ justify-content:flex-end;
+}
+#dmTeacherDesignV2.dm-teacher-home-a .dm-midnight-parkur-switch {
+ width:auto;
+ background:transparent;
+ border:0;
+ box-shadow:none;
+ color:#a62440;
+}
+#dmTeacherDesignV2.dm-teacher-home-a [hidden] {display:none!important}

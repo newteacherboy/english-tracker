@@ -196,7 +196,9 @@
   void load();
  }
  function openSmartboardSessions(){openSmartboardHub();}
- function openProfile(){const v=sheet('Öğretmen Profilim','<p>Öğretmen alanında enerji harcanmaz ve ödül kazanılmaz. Yalnızca sıralama kaydedilir.</p><p>✅ Kişisel öğretmen hesabının e-posta adresi doğrulanmış. Bu doğrulama, özel kodla giriş için zaten zorunludur.</p><p data-name></p>'+(smartboardMode?'<button type="button" data-exit style="background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;border:0;font-weight:900">Tahtadan Çık</button>':'<button type="button" data-smartboards style="background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;border:0;font-weight:900;box-shadow:0 4px 0 #991830">🖥️ Akıllı Tahtada Aç / Yönet</button><button type="button" data-game-player>🎮 Oyunlarda öğretmen / öğrenci seç</button><button type="button" data-appearance>🎨 Kişisel Karakterimi Düzenle</button><button type="button" data-change class="tp-primary">Giriş Kodumu Değiştir</button><button type="button" data-personal>Kişisel Hesabıma Dön</button><button type="button" data-exit>Öğretmen Alanından Çık</button>'));v.shade.setAttribute('data-dm-theme-profile','');const themeButton=window.dmDayNightTheme?.createButton();if(themeButton)v.form.prepend(themeButton);v.shade.querySelector('[data-name]').textContent=state()?.name||'';const sbBtn=v.shade.querySelector('[data-smartboards]');if(sbBtn)sbBtn.onclick=()=>{v.close();openSmartboardHub();};const gpBtn=v.shade.querySelector('[data-game-player]');if(gpBtn)gpBtn.onclick=()=>{v.close();const s=state();s.playAsSelf=!s.playAsSelf;saveState(s);window.yoToast?.(s.playAsSelf?'Oyunlar öğretmen olarak açılacak.':'Oyun açılırken öğrenci veya misafir seçebilirsin.');};const appBtn=v.shade.querySelector('[data-appearance]');if(appBtn)appBtn.onclick=()=>{v.close();window.dmCharacterBuilder?.open?.();};const perBtn=v.shade.querySelector('[data-personal]');if(perBtn)perBtn.onclick=window.dmTeacherPortalPersonal;v.shade.querySelector('[data-exit]').onclick=async()=>{const s=state();try{await api('cikis',{},s?.teacherToken);await api('cikis',{},s?.participant?.token);}catch{}window.dmTeacherPortalExit();};const chgBtn=v.shade.querySelector('[data-change]');if(chgBtn)chgBtn.onclick=()=>{const c=sheet('Giriş Kodumu Değiştir',codeField('currentCode','Mevcut giriş kodun')+codeField('code','Yeni 6 veya 8 haneli kod')+codeField('confirm','Yeni kodu tekrar yaz')+'<button class="tp-primary">Kodu Değiştir</button>');submit(c,async f=>{if(f.get('code')!==f.get('confirm'))throw Error('Kodlar eşleşmiyor.');await api('teacherPortalChangeCode',Object.fromEntries(f));window.dmTeacherPortalExit();});};}
+ function openProfile(){const v=sheet('Öğretmen Profilim','<p>Öğretmen alanında enerji harcanmaz ve ödül kazanılmaz. Yalnızca sıralama kaydedilir.</p><p>✅ Kişisel öğretmen hesabının e-posta adresi doğrulanmış. Bu doğrulama, özel kodla giriş için zaten zorunludur.</p><p data-name></p>'+(smartboardMode?'<button type="button" data-exit style="background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;border:0;font-weight:900">Tahtadan Çık</button>':'<button type="button" data-smartboards style="background:linear-gradient(180deg,#f54c61,#ca2441);color:#fff;border:0;font-weight:900;box-shadow:0 4px 0 #991830">🖥️ Akıllı Tahtada Aç / Yönet</button><button type="button" data-game-player>🎮 Oyunlarda öğretmen / öğrenci seç</button><button type="button" data-appearance>🎨 Kişisel Karakterimi Düzenle</button><button type="button" data-personal>Kişisel Hesabıma Dön</button><button type="button" data-exit>Öğretmen Alanından Çık</button>'));v.shade.setAttribute('data-dm-theme-profile','');const themeButton=window.dmDayNightTheme?.createButton();if(themeButton)v.form.prepend(themeButton);v.shade.querySelector('[data-name]').textContent=state()?.name||'';const sbBtn=v.shade.querySelector('[data-smartboards]');if(sbBtn)sbBtn.onclick=()=>{v.close();openSmartboardHub();};const gpBtn=v.shade.querySelector('[data-game-player]');if(gpBtn)gpBtn.onclick=()=>{v.close();const s=state();s.playAsSelf=!s.playAsSelf;saveState(s);window.yoToast?.(s.playAsSelf?'Oyunlar öğretmen olarak açılacak.':'Oyun açılırken öğrenci veya misafir seçebilirsin.');};const appBtn=v.shade.querySelector('[data-appearance]');if(appBtn)appBtn.onclick=()=>{v.close();window.dmCharacterBuilder?.open?.();};const perBtn=v.shade.querySelector('[data-personal]');if(perBtn)perBtn.onclick=window.dmTeacherPortalPersonal;v.shade.querySelector('[data-exit]').onclick=async()=>{const s=state();try{await api('cikis',{},s?.teacherToken);await api('cikis',{},s?.participant?.token);}catch{}window.dmTeacherPortalExit();};}
+ function openCodeChange(){const c=sheet('Giriş Kodumu Değiştir',codeField('currentCode','Mevcut giriş kodun')+codeField('code','Yeni 6 veya 8 haneli kod')+codeField('confirm','Yeni kodu tekrar yaz')+'<button class="tp-primary">Kodu Değiştir</button>');submit(c,async f=>{if(f.get('code')!==f.get('confirm'))throw Error('Kodlar eşleşmiyor.');await api('teacherPortalChangeCode',Object.fromEntries(f));window.dmTeacherPortalExit();});}
+
  let choosing=null,replay=false;
  function chooseParticipant(){if(choosing)return choosing;choosing=new Promise(resolve=>{const v=sheet('Bu oyunu kim oynayacak?','<p>Yalnızca oyun puanı ve sıralama kaydedilir. Enerji harcanmaz; XP ve altın kazanılmaz.</p><label>Bağlı öğrencin<select name="studentId"><option value="">Öğrenci seç</option></select></label><p>veya üye olmayan öğrenci için:</p><label>Sıralamada görünecek ad<input name="guestName" minlength="3" maxlength="32" autocomplete="off"></label><button class="tp-primary">Bu öğrenciyle devam et</button>');const guest=v.form.elements.guestName;guest.oninput=()=>{const short=guest.value.trim().length>0&&[...guest.value.trim()].length<3;guest.setCustomValidity(short?'En az 3 harf girin.':'');v.error(short?'En az 3 harf girin.':'');};v.form.elements.studentId.onchange=()=>{if(v.form.elements.studentId.value){guest.value='';guest.setCustomValidity('');v.error('');}};const finish=value=>{v.close();choosing=null;resolve(value);};v.shade.querySelector('.tp-close').onclick=()=>finish(null);v.shade.addEventListener('keydown',e=>{if(e.key==='Escape')finish(null);});api('teacherPortalStudents').then(r=>{for(const s of r.items){const o=document.createElement('option');o.value=s.id;o.textContent=(s.full_name?s.full_name+' · ':'')+s.username+(s.class_no?' · '+s.class_no+'. sınıf':'');v.form.elements.studentId.append(o);}}).catch(e=>v.error(e.message));submit(v,async f=>{const studentId=f.get('studentId'),guestName=String(f.get('guestName')||'').trim();if(!!studentId===!!guestName)throw Error('Bir öğrenci seç veya yalnızca misafir adını yaz.');if(guestName&&[...guestName].length<3)throw Error('En az 3 harf girin.');const r=await api('teacherPortalParticipant',{studentId,guestName});finish(r);});});return choosing;}
  async function beforeGame(target,args=[]){
@@ -536,8 +538,8 @@
   if(nav&&!nav.querySelector('[data-tp-home-nav]')){
    const b=document.createElement('button');b.type='button';b.className='bn-item tp-home-nav';b.dataset.tpHomeNav='1';b.innerHTML='<span class="tp-nav-home-icon">🏠</span><span class="bn-label">Ana Sayfa</span>';b.onclick=()=>teacherHomeShow();nav.prepend(b);
    nav.addEventListener('click',e=>{const target=e.target.closest('.bn-item:not([data-tp-home-nav])');if(!target)return;
-    if(/öğretmen paneli/i.test(target.textContent||'')||target.dataset.tpPanelNav==='1'){e.preventDefault();e.stopImmediatePropagation();teacherDashboardShow();return;}
-    if(target.dataset.ekran==='tab-profile-menu'){e.preventDefault();e.stopImmediatePropagation();teacherDashboardShow();return;}
+    if(/öğretmen paneli/i.test(target.textContent||'')||target.dataset.tpPanelNav==='1'){e.preventDefault();e.stopImmediatePropagation();teacherHomeShow();return;}
+    if(target.dataset.ekran==='tab-profile-menu'){e.preventDefault();e.stopImmediatePropagation();teacherHomeShow();return;}
     if(/oyun/i.test(target.textContent||'')){e.preventDefault();e.stopImmediatePropagation();teacherDestination('games');return;}
     if(/ders çalış/i.test(target.textContent||'')){e.preventDefault();e.stopImmediatePropagation();teacherDestination('study');return;}
     teacherHomeHide();teacherDashboardHide();
@@ -566,8 +568,7 @@
     return;
    }
    // Game and study routes depend on scripts loaded later. Start on a stable page.
-   const route=state()?.route||'home';
-   try{if(route==='panel')teacherDashboardShow();else teacherHomeShow();window.tpHomeInitialized=true;}
+   try{teacherHomeShow();window.tpHomeInitialized=true;}
    catch(error){window.tpHomeInitialized=false;console.error('[Teacher route]',error);teacherHomeShow();}
   }
  }
@@ -897,8 +898,10 @@
   if(action==='logout'){const s=state();Promise.allSettled([api('cikis',{},s?.teacherToken),api('cikis',{},s?.participant?.token)]).finally(()=>window.dmTeacherPortalExit?.());return;}
   if(action==='switchAccount'){window.dmHesapDegistirAc?.();return;}
   if(action==='smartboards'){openSmartboardSessions();return;}
-  if(action==='code'||action==='settings'){openProfile();return;}
-  if(action==='plans'){window.DMSatis?.ogretmenPlanlari('ogretmen-panel');return;}
+  if(action==='code'){openCodeChange();return;}
+  if(action==='settings'){openProfile();return;}
+  if(action==='teacherApprovals'){void management();return;}
+  if(action==='contacts'){window.dmStudentManagement?.openContacts();return;}
   if(action==='students'){openBulkStudents();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}
   if(action==='oral'){void openTeacherOral();return;}
@@ -931,6 +934,7 @@
   if(!mode)return;rememberRoute('home');document.getElementById('tpTeacherEmergency')?.remove();document.getElementById('tpTeacherHome')?.classList.add('is-visible');
   document.body.classList.add('tp-home-active');document.documentElement.classList.remove('tp-home-starting');teacherDock();
   document.querySelector('[data-tp-home-nav]')?.classList.add('active');
+  document.dispatchEvent(new Event('dm:teacher-home-visible'));
  }
  function teacherHomeHide(){document.getElementById('tpTeacherHome')?.classList.remove('is-visible');document.body.classList.remove('tp-home-active');document.querySelector('[data-tp-home-nav]')?.classList.remove('active');}
  async function openTeacherOral(){
@@ -951,7 +955,7 @@
    else window.yoToast?.('Sınıf yönetimi yüklenemedi. Sayfayı yenile.');
    return;
   }
-  if(action==='panel'){teacherDashboardShow();return;}
+  if(action==='panel'){teacherHomeShow();return;}
   if(action==='oral'){void openTeacherOral();return;}
   rememberRoute(action);teacherHomeHide();teacherDashboardHide();teacherDock();
   const id=action==='study'?'tab-derscalis':action==='games'?'tab-aktiviteler':'tab-profile-menu';

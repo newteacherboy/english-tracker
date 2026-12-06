@@ -572,7 +572,8 @@ function teacherShortcutAnchor(content){
   return content.querySelector('[data-teacher-parkur-switch]');
 }
 function teacherShortcutHost(content){
-  return content.closest('#tpDashboard')?.querySelector('.tp-dash-menu') ||
+  return content.querySelector('.dm-teacher-home-a .dm-midnight-shortcuts') ||
+    content.closest('#tpDashboard')?.querySelector('.tp-dash-menu') ||
     teacherShortcutAnchor(content)?.parentElement ||
     content.querySelector('.dm-v2-quick') || content;
 }
@@ -600,14 +601,16 @@ async function mountTeacher() {
     const s = await status(tok);
     if (tok !== teacherToken() || content !== teacherHost() || !content.isConnected) return;
     const previous=target.querySelector(':scope > [data-zk-teacher-shortcut]');
-    if (!isOn(s) || s.role !== 'teacher') {
+    if (!isOn(s) || s.role !== 'teacher' || !['soon','live'].includes(s.campaign?.phase)) {
       previous?.remove(); teacherRetryAt=Date.now()+(s?60000:5000); return;
     }
-    if(!previous){
+    const canManage=s.admin&&(!target.closest('.dm-teacher-home-a')||target.closest('.dm-teacher-home-a').dataset.teacherHomeOwner==='1');
+    if(!previous||previous.children.length!==(canManage?2:1)){
+      previous?.remove();
       const host=D.createElement('div');host.dataset.zkTeacherShortcut='1';host.zkToken=tok;
       const b=D.createElement('button');b.type='button';b.className='zk-teacher-shortcut';
-      b.textContent='🏆 24 Kasım Yarışması';b.onclick=()=>{if(tok===teacherToken())openTeacherHub();};host.append(b);
-      if(s.admin){const a=D.createElement('button');a.type='button';a.className='zk-teacher-shortcut';a.textContent='Yarışma Yönetimi';a.onclick=openAdmin;host.append(a);}
+      b.innerHTML='<i aria-hidden="true">🏆</i><strong>24 Kasım Yarışması</strong>';b.onclick=()=>{if(tok===teacherToken())openTeacherHub();};host.append(b);
+      if(canManage){const a=D.createElement('button');a.type='button';a.className='zk-teacher-shortcut';a.innerHTML='<i aria-hidden="true">🏁</i><strong>Yarışma Yönetimi</strong>';a.onclick=openAdmin;host.append(a);}
       placeTeacherShortcut(content,target,host);
     }else placeTeacherShortcut(content,target,previous);
     if(!blocked())await presentAnnouncement(s,'teacher',tok);
