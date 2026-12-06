@@ -46,3 +46,31 @@ html.dm-smartboard-mode #dm-app-update{display:none!important}
 .remote .remote-section-title{margin:4px 0 0;text-align:left;font-size:16px}
 .remote .remote-hint{margin:3px 0;color:#45656b;font-size:14px}
 html.dm-smartboard-mode body #tab-derscalis .dc-quiz-q-text{color:#0b3035!important;-webkit-text-fill-color:#0b3035!important}
+
+html.dm-smartboard-mode body .dm-board-game,
+html body .dm-board-game{
+  z-index:2147483640;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;
+  justify-items:stretch;align-items:stretch;overflow:hidden;padding:0;
+}
+html body .dm-board-game .dm-board-panel{
+  min-height:0;height:100%;overflow:auto;justify-content:safe center;
+  gap:clamp(5px,1.1vh,16px);padding:clamp(10px,2.4vh,26px) clamp(10px,3vw,35px);
+}
+html body .dm-board-game .dm-board-choices button{
+  min-height:clamp(44px,6.8vh,78px);padding:clamp(7px,1.15vh,14px);
+}
+.dm-board-choices button:focus-visible,.dm-board-actions button:focus-visible{outline:3px solid #154a9b;outline-offset:3px}
+.dm-board-choices button[aria-pressed=true]{border-color:#2475a3;box-shadow:inset 0 0 0 2px #2475a3;background:#e4f4ff}
+html body .dm-board-game button[data-outcome=correct]{background:#dbf7e7;color:#07472c;border-color:#20834e;opacity:1}
+html body .dm-board-game button[data-outcome=wrong]{background:#ffe6e4;color:#831d17;border-color:#bc4038;opacity:1}
+html body .dm-board-game .dm-board-feedback[data-outcome=correct]{color:#08613b}
+html body .dm-board-game .dm-board-feedback[data-outcome=wrong]{color:#9b2520}
+.dm-board-actions{
+  display:flex;justify-content:center;background:#f7fffc;border-top:1px solid #bddfd5;
+  padding:clamp(7px,1.4vh,16px) 14px max(clamp(7px,1.4vh,16px),env(safe-area-inset-bottom));
+}
+.dm-board-actions button{
+  width:min(100%,460px);min-height:48px;padding:10px 24px;border:2px solid #066459;border-radius:14px;
+  background:#08796c;color:white;font:inherit;line-height:1.15;cursor:pointer;
+}
+.dm-board-actions button:disabled{opacity:.62;cursor:wait}

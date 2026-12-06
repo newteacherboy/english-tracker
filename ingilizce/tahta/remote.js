@@ -59,7 +59,7 @@
       const label=pending?'Tahta yanıtı bekleniyor':state.error?'Tahtada açılamadı':'Tahtada açık';
       let html;
       if(playing){
-        html='<img class="board-art" src="art/board.webp" alt=""><div class="check">✓ Tahtada açık</div><h1>'+games[t.game]+'</h1><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p><div class="progress">Soru '+t.page+' / 10<progress max="10" value="'+t.page+'"></progress></div><div class="row">'+button('prev','← Önceki')+button('next','Sonraki →','primary')+'</div>'+button('games','🎮 Oyunlara Dön','wide');
+        html='<img class="board-art" src="art/board.webp" alt=""><div class="check">✓ Tahtada açık</div><h1>'+games[t.game]+'</h1><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p><div class="progress">Soru '+t.page+' / '+roundSize+'<progress max="'+roundSize+'" value="'+t.page+'"></progress></div><div class="row">'+button('prev','← Önceki')+button('next',t.page===roundSize?'Yeni tur →':'Sonraki →','primary')+'</div>'+button('games','🎮 Oyunlara Dön','wide');
       }else if(t.screen==='classroom'&&!pending&&!state.error){
         html='<div class="check">✓ Tahtada açık</div><h1>'+classroom[t.game][0]+'</h1><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p>'+
           button('games','Oyunu Kapat','wide');
@@ -84,7 +84,7 @@
       if(html!==last){root.innerHTML=html;last=html;}
       for(const el of root.querySelectorAll('[data-act]')){
         const a=el.dataset.act;
-        el.disabled=a!=='end'&&(pending||a==='open'&&!unit||a==='prev'&&t.page<=1||a==='next'&&t.page>=10);
+        el.disabled=a!=='end'&&(pending||a==='open'&&!unit||a==='prev'&&t.page<=1);
       }
     }
     function stop(message){
@@ -138,7 +138,12 @@
         let target={screen:a};
         if(a==='open')target=Object.hasOwn(classroom,selected)?{screen:'classroom',game:selected,grade,unit,phase:'start'}:
           {screen:'game',game:selected,grade,unit,page:1,round:crypto.randomUUID()};
-        if(a==='next'||a==='prev')target={...state.target,page:state.target.page+(a==='next'?1:-1)};
+        if(a==='next'||a==='prev'){
+          const current=state.target;
+          target=a==='next'&&current.page===roundSize
+            ?{...current,page:1,round:crypto.randomUUID()}
+            :{...current,page:current.page+(a==='next'?1:-1)};
+        }
         if(a.startsWith('lesson-')){
           const row=lessonList[Number(a.slice(7))];
           if(!row)return;
@@ -164,10 +169,66 @@
     for(let i=copy.length-1;i>0;i--){value=(Math.imul(1664525,value)+1013904223)>>>0;const j=value%(i+1);[copy[i],copy[j]]=[copy[j],copy[i]];}
     return copy;
   }
+  const roundSize=10;
+  function questionWords(rows){
+    const seenEn=new Set(),seenTr=new Set(),words=[];
+    for(const row of rows){
+      const ingilizce=String(row.ingilizce||'').trim(),turkce=String(row.turkce||'').trim();
+      const en=ingilizce.toLocaleLowerCase('en'),tr=turkce.toLocaleLowerCase('tr');
+      if(!en||!tr||seenEn.has(en)||seenTr.has(tr))continue;
+      seenEn.add(en);seenTr.add(tr);words.push({ingilizce,turkce,key:JSON.stringify([en,tr])});
+    }
+    return words.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+  }
+  const pairSignature=group=>JSON.stringify(group.map(word=>word.key).sort());
+  // Prefer the least-used words and try the next combination when a set
+  // already appeared. The search skips at most the ten sets used in a round.
+  function pickPairs(words,count,blocked){
+    const group=[];
+    function visit(from){
+      if(group.length===count)return !blocked.has(pairSignature(group));
+      for(let i=from;i<=words.length-(count-group.length);i++){
+        group.push(words[i]);
+        if(visit(i+1))return true;
+        group.pop();
+      }
+      return false;
+    }
+    return visit(0)?group:null;
+  }
+  function buildRound(words,t,avoid){
+    if(t.game!=='match'){
+      const previous=new Set(avoid);
+      const shuffled=roundWords(words,t.round);
+      const deck=[...shuffled.filter(word=>!previous.has(word.key)),...shuffled.filter(word=>previous.has(word.key))];
+      const first=deck.findIndex(word=>word.key!==avoid[0]&&word.key!==avoid.at(-1));
+      if(first>0)deck.push(...deck.splice(0,first));
+      return Array.from({length:roundSize},(_,i)=>{
+        const word=deck[i%deck.length],field=t.game==='quiz'?'ingilizce':'turkce';
+        const others=roundWords(words.filter(w=>w!==word),t.round+'/options/'+i).slice(0,3);
+        const choices=roundWords([word,...others],t.round+'/order/'+i).map(w=>w[field]);
+        return {word,choices,signature:word.key};
+      });
+    }
+    const count=words.length>=8?4:words.length>=4?3:Math.min(2,words.length);
+    const used=new Map(),seen=new Set(),questions=[];
+    for(let i=0;i<roundSize;i++){
+      const deck=roundWords(words,t.round+'/pairs/'+i).sort((a,b)=>(used.get(a.key)||0)-(used.get(b.key)||0));
+      const group=pickPairs(deck,count,new Set([...seen,...avoid]))||
+        pickPairs(deck,count,i?seen:new Set([avoid[0],avoid.at(-1)]))||
+        pickPairs(deck,count,new Set(questions.length?[questions.at(-1).signature]:avoid.slice(0,1)))||
+        deck.slice(0,count);
+      const signature=pairSignature(group);
+      for(const word of group)used.set(word.key,(used.get(word.key)||0)+1);
+      seen.add(signature);
+      questions.push({signature,left:roundWords(group,t.round+'/left/'+i),right:roundWords(group,t.round+'/right/'+i)});
+    }
+    return questions;
+  }
   function board(session,navigate){
-    let applied=-1,error=false,units={},overlay=null,countdown,currentScreen,activeKey='',disposed=false,lastAck=0,bankAttempt=0,nativeGame=null;
-    const answers=new Map();
-    const close=()=>{clearInterval(countdown);overlay?.remove();overlay=null;activeKey='';};
+    let applied=-1,error=false,units={},overlay=null,countdown,currentScreen,currentRound=null,disposed=false,lastAck=0,bankAttempt=0,nativeGame=null;
+    const answers=new Map(),recentRounds=new Map();
+    const close=()=>{clearInterval(countdown);overlay?.remove();overlay=null;};
     function closeNative(){
       if(!nativeGame)return;
       window[nativeGame[1]]?.close?.();
@@ -250,35 +311,123 @@
       }
       return Object.fromEntries(Object.entries(result).map(([g,s])=>[g,[...s].sort((a,b)=>a-b)]));
     }
-    function showGame(t){
-      const words=roundWords(bank().filter(w=>Number(w.sinif)===t.grade&&Number(w.unite)===t.unit&&w.ingilizce&&w.turkce),t.round);
+    function questionsFor(t){
+      const scope=t.game+'/'+t.grade+'/'+t.unit;
+      if(currentRound?.id===t.round&&currentRound.scope===scope)return currentRound.questions;
+      const words=questionWords(bank().filter(w=>Number(w.sinif)===t.grade&&Number(w.unite)===t.unit));
       if(!words.length)throw Error('Ünite yüklenemedi');
+      const storageKey='dm-board-round/'+scope;
+      let previous=recentRounds.get(scope);
+      if(!previous){
+        try{previous=JSON.parse(sessionStorage.getItem(storageKey)||'null');}catch{}
+      }
+      const stored=previous?.id===t.round?previous.avoid:previous?.signatures;
+      const avoid=Array.isArray(stored)?stored.slice(0,roundSize):[];
+      const questions=buildRound(words,t,avoid);
+      const recent={id:t.round,signatures:questions.map(question=>question.signature),avoid};
+      recentRounds.set(scope,recent);
+      try{sessionStorage.setItem(storageKey,JSON.stringify(recent));}catch{}
+      currentRound={id:t.round,scope,questions};
+      answers.clear();
+      return questions;
+    }
+    function showGame(t,revision){
+      const question=questionsFor(t)[t.page-1];
       close();
       overlay=document.createElement('section');overlay.className='dm-board-game';
       overlay.setAttribute('aria-label',games[t.game]);document.body.append(overlay);
       const panel=document.createElement('div');panel.className='dm-board-panel';overlay.append(panel);
       const el=(tag,text,parent=panel)=>{const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;};
-      el('small',t.grade+'. Sınıf · '+t.unit+'. Ünite · Soru '+t.page+' / 10');
+      el('small',t.grade+'. Sınıf · '+t.unit+'. Ünite · Soru '+t.page+' / '+roundSize);
       el('h1',games[t.game]);
-      const word=words[(t.page-1)%words.length],reverse=t.game==='quiz';
+      const reverse=t.game==='quiz',matching=t.game==='match';
       const front=reverse?'turkce':'ingilizce',back=reverse?'ingilizce':'turkce';
-      el('h2',t.game==='match'?'Kelimeleri eşleştir':word[front]).className='dm-board-prompt';
-      const key=t.round+'/'+t.page;activeKey=key;
-      const area=el('div','');area.className='dm-board-choices';const feedback=el('p','');feedback.className='dm-board-feedback';feedback.setAttribute('role','status');
-      if(t.game==='match'){
-        const list=[word],used=new Set([word.ingilizce]),meanings=new Set([word.turkce]);
-        for(const w of words){if(list.length===4)break;if(!used.has(w.ingilizce)&&!meanings.has(w.turkce)){list.push(w);used.add(w.ingilizce);meanings.add(w.turkce);}}
-        let chosen=null;const matched=answers.get(key)||new Set();answers.set(key,matched);
-        const left=el('div','',area),right=el('div','',area);
-        for(const w of list){const b=el('button',w.ingilizce,left);b.disabled=matched.has(w.ingilizce);b.onclick=()=>{chosen?.classList.remove('selected');chosen=b;b.classList.add('selected');};}
-        for(const w of roundWords(list,key)){const b=el('button',w.turkce,right);b.disabled=matched.has(w.ingilizce);b.onclick=()=>{if(!chosen)return;if(chosen.textContent===w.ingilizce){chosen.disabled=b.disabled=true;matched.add(w.ingilizce);chosen=null;feedback.textContent=matched.size===list.length?'Tüm eşler bulundu!':'Doğru eş!';}else feedback.textContent='Tekrar dene';};}
-      }else{
-        const choices=[...new Set([word[back],...words.map(w=>w[back])])].slice(0,4);
-        const finish=value=>{answers.set(key,value);feedback.textContent=value===word[back]?'Doğru!':('Doğru cevap · '+word[back]);clearInterval(countdown);for(const b of area.children){b.disabled=true;if(b.textContent===word[back])b.classList.add('selected');}};
-        for(const value of roundWords(choices,key)){const b=el('button',value,area);b.onclick=()=>finish(value);}
-        if(answers.has(key))finish(answers.get(key));
-        else if(t.game==='quick'){let time=15;feedback.textContent=time+' saniye';countdown=setInterval(()=>{if(--time<=0)finish(null);else feedback.textContent=time+' saniye';},1000);}
+      el('h2',matching?'Kelimeleri eşleştir':question.word[front]).className='dm-board-prompt';
+      const area=el('div','');area.className='dm-board-choices';
+      const feedback=el('p','');feedback.className='dm-board-feedback';feedback.setAttribute('role','status');
+      function report(kind,message){
+        feedback.dataset.outcome=kind;
+        feedback.textContent=message;
       }
+      if(matching){
+        const left=el('div','',area),right=el('div','',area);
+        const matched=answers.get(t.page)||new Set();
+        answers.set(t.page,matched);
+        let chosen=null,wrong=null;
+        const mark=(node,type)=>{node.dataset.outcome=type;};
+        const rememberMatched=(button,word)=>{
+          button.disabled=matched.has(word.key);
+          if(button.disabled)mark(button,'correct');
+        };
+        function clearWrong(){
+          if(!wrong)return;
+          mark(wrong,'');wrong=null;
+          if(chosen)mark(chosen,'');
+        }
+        for(const word of question.left){
+          const button=el('button',word.ingilizce,left);
+          rememberMatched(button,word);button.setAttribute('aria-pressed','false');
+          button.onclick=()=>{
+            clearWrong();
+            chosen?.setAttribute('aria-pressed','false');
+            chosen=button;chosen.setAttribute('aria-pressed','true');
+            report('','Türkçe karşılığını seç.');
+          };
+        }
+        for(const word of question.right){
+          const button=el('button',word.turkce,right);
+          rememberMatched(button,word);
+          button.onclick=()=>{
+            if(!chosen){report('','Önce İngilizce bir kelime seç.');return;}
+            clearWrong();
+            if(chosen.textContent===word.ingilizce){
+              matched.add(word.key);chosen.setAttribute('aria-pressed','false');
+              mark(chosen,'correct');mark(button,'correct');
+              chosen.disabled=button.disabled=true;chosen=null;
+              report('correct',matched.size===question.left.length?'✓ Tüm eşler bulundu!':'✓ Doğru eş!');
+            }else{
+              wrong=button;mark(chosen,'wrong');mark(wrong,'wrong');
+              report('wrong','✕ Yanlış eş. Aynı kelime için başka bir karşılık seç.');
+            }
+          };
+        }
+        if(matched.size===question.left.length)report('correct','✓ Tüm eşler bulundu!');
+        else report('','Bir İngilizce kelime ve Türkçe karşılığını seç.');
+      }else{
+        const correct=question.word[back];
+        const finish=value=>{
+          answers.set(t.page,value);clearInterval(countdown);
+          if(value===correct)report('correct','✓ Doğru!');
+          else report('wrong',(value===null?'Süre doldu. ':'✕ Yanlış. ')+'Doğru cevap: '+correct);
+          for(const button of area.children){
+            button.disabled=true;
+            if(button.textContent===correct)button.dataset.outcome='correct';
+            else if(button.textContent===value)button.dataset.outcome='wrong';
+          }
+        };
+        for(const value of question.choices){const button=el('button',value,area);button.onclick=()=>finish(value);}
+        if(answers.has(t.page))finish(answers.get(t.page));
+        else if(t.game==='quick'){
+          let time=15;report('',time+' saniye');
+          countdown=setInterval(()=>{if(--time<=0)finish(null);else report('',time+' saniye');},1000);
+        }
+      }
+      const footer=el('div','',overlay);footer.className='dm-board-actions';
+      const nextLabel=t.page===roundSize?'Yeni tur →':'Sonraki soru →';
+      const next=el('button',nextLabel,footer);next.type='button';
+      next.onclick=async()=>{
+        next.disabled=true;next.textContent='Açılıyor…';
+        try{
+          const result=await call(session.pairingId,session.teacherToken,'board_next',revision);
+          if(result.ended||Number.isInteger(result.seq)||result.retry)return;
+          throw Error('Soru açılamadı');
+        }catch{
+          if(!next.isConnected)return;
+          next.textContent=nextLabel;next.disabled=false;
+          next.title='Sonraki soru açılamadı. Tekrar dene.';
+          report('','Sonraki soru açılamadı. Tekrar dene.');
+        }
+      };
     }
     async function poll(){
       if(disposed)return;
@@ -305,7 +454,7 @@
           if(applied!==s.seq){
             error=false;
             try{
-              if(target.screen==='game'){closeNative();if(!activeKey.startsWith(target.round+'/'))answers.clear();showGame(target);}
+              if(target.screen==='game'){closeNative();showGame(target,s.seq);}
               else if(target.screen==='classroom'){close();await openClassroom(target);}
               else if(target.screen==='lesson'){close();closeNative();await openLesson(target);}
               else{close();closeNative();if(target.screen==='study')window.dersCalisTamEkranKapat?.();await navigate(target.screen);const tab=document.getElementById(target.screen==='study'?'tab-derscalis':'tab-aktiviteler');if(!tab||!tab.classList.contains('active'))throw Error('Henüz açılmadı');}
