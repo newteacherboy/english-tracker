@@ -60,6 +60,16 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["hall","hol","assets/word-images/dec2026-p15/512/kelime-1.webp"],
+ ["hoover","elektrikli süpürge","assets/word-images/dec2026-p15/512/kelime-2.webp"],
+ ["Is he ironing his shirt?","O gömleğini ütülüyor mu?","assets/word-images/dec2026-p15/512/kelime-3.webp"],
+ ["penthouse","çatı katı dairesi","assets/word-images/dec2026-p15/512/kelime-4.webp"],
+ ["prepare the table","sofrayı hazırlamak","assets/word-images/dec2026-p15/512/kelime-5.webp"],
+ ["rug","kilim / küçük halı","assets/word-images/dec2026-p15/512/kelime-6.webp"],
+ ["semi-detached house","ikiz ev","assets/word-images/dec2026-p15/512/kelime-7.webp"],
+ ["terraced house","sıra ev","assets/word-images/dec2026-p15/512/kelime-8.webp"],
+ ["tidy up","ortalığı toplamak","assets/word-images/dec2026-p15/512/kelime-9.webp"],
+ ["living room","oturma odası","2544"],
  ["basin","lavabo","2538"],
  ["bathtub","küvet","assets/word-images/dec2026-p14/512/kelime-2.webp"],
  ["bedside table","komodin","assets/word-images/dec2026-p14/512/kelime-3.webp"],
