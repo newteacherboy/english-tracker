@@ -60,6 +60,16 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["coconut","Hindistan cevizi","assets/word-images/dec2026-p18/512/kelime-1.webp"],
+ ["condiment","çeşni","assets/word-images/dec2026-p18/512/kelime-2.webp"],
+ ["corn husk","mısır kabuğu","assets/word-images/dec2026-p18/512/kelime-3.webp"],
+ ["couscous","kuskus","assets/word-images/dec2026-p18/512/kelime-4.webp"],
+ ["crack","kırmak","assets/word-images/dec2026-p18/512/kelime-5.webp"],
+ ["cream","krema","assets/word-images/dec2026-p18/512/kelime-6.webp"],
+ ["curry","köri soslu yemek","assets/word-images/dec2026-p18/512/kelime-7.webp"],
+ ["dumpling","hamur mantısı","assets/word-images/dec2026-p18/512/kelime-8.webp"],
+ ["falafel","falafel","assets/word-images/dec2026-p18/512/kelime-9.webp"],
+ ["herb","aromatik ot","assets/word-images/dec2026-p16/512/kelime-4.webp"],
  ["lessen","azaltmak","0785"],
  ["intelligent","zeki","1472"],
  ["smart","zeki","1472"],
