@@ -60,6 +60,15 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["basin","lavabo","2538"],
+ ["bathtub","küvet","assets/word-images/dec2026-p14/512/kelime-2.webp"],
+ ["bedside table","komodin","assets/word-images/dec2026-p14/512/kelime-3.webp"],
+ ["block of flats","apartman","assets/word-images/dec2026-p14/512/kelime-4.webp"],
+ ["bungalow","tek katlı ev","assets/word-images/dec2026-p14/512/kelime-5.webp"],
+ ["detached house","müstakil ev","assets/word-images/dec2026-p14/512/kelime-6.webp"],
+ ["cooker","ocaklı fırın","assets/word-images/dec2026-p14/512/kelime-7.webp"],
+ ["cushion","minder","assets/word-images/dec2026-p14/512/kelime-8.webp"],
+ ["freezer","dondurucu","assets/word-images/dec2026-p14/512/kelime-9.webp"],
  ["He works in a laboratory.","O bir laboratuvarda çalışır.","assets/word-images/dec2026-p13/512/kelime-1.webp"],
  ["pharmacist","eczacı","assets/word-images/dec2026-p13/512/kelime-2.webp"],
  ["photographer","fotoğrafçı","assets/word-images/dec2026-p13/512/kelime-3.webp"],
