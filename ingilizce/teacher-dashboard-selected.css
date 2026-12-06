@@ -878,3 +878,25 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
 @media(prefers-reduced-motion:reduce) {
  #tpTeacherHome .dm-teacher-home-a .dm-home-free::after {animation:none}
 }
+@media (max-height:550px) and (orientation:portrait) {
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a {gap:3px!important}
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-hero h1 {
+  font-size:clamp(13px,4.1vw,18px)!important;
+ }
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-hero>img:first-child {height:46px!important}
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-actions {grid-template-rows:repeat(2,30px)}
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a #dmHomeShortcuts {
+  position:absolute;
+  width:1px;
+  height:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+ }
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts button {
+  min-height:30px!important;
+ }
+ #tpTeacherHome #dmTeacherDesignV2.dm-approved-home.dm-teacher-home-a .dm-midnight-shortcuts button i {
+  width:15px!important;
+  height:15px!important;
+ }
+}
