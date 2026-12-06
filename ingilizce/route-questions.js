@@ -60,6 +60,14 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Where do you come from?","Nerelisin?","0976"],
+ ["engage in","katılmak","2263"],
+ ["pretty","güzel","0245"],
+ ["chill out","rahatlamak","2394"],
+ ["the Underground","metro","0676"],
+ ["lend a hand","yardım etmek","1149"],
+ ["conduct experiments","deney yapmak","1545"],
+ ["powerful","güçlü","0581"],
  ["coconut","Hindistan cevizi","assets/word-images/dec2026-p18/512/kelime-1.webp"],
  ["condiment","çeşni","assets/word-images/dec2026-p18/512/kelime-2.webp"],
  ["corn husk","mısır kabuğu","assets/word-images/dec2026-p18/512/kelime-3.webp"],
