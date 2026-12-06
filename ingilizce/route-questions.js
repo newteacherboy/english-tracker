@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["annual school fair","yıllık okul şenliği","assets/word-images/dec2026-p26/512/annual-school-fair-133753989bed.webp"],
+ ["accountant","muhasebeci","assets/word-images/dec2026-p26/512/accountant-db539c9db72c.webp"],
+ ["location","konum","assets/word-images/dec2026-p26/512/location-a52f33a43a23.webp"],
+ ["He seems calm.","O sakin görünüyor.","1434"],
  ["giant","devasa","assets/word-images/dec2026-p25/512/giant-25ee8e9e6ed2.webp"],
  ["surf the Net","internette gezinmek","assets/word-images/dec2026-p25/512/surf-the-net-403ab510b9da.webp"],
  ["respect","saygı","assets/word-images/dec2026-p24/512/respect-2e4affdeabf6.webp"],
