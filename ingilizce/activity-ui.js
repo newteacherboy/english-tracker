@@ -395,7 +395,12 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Papi Kafa Kupası';
    frame.dataset.profile=account();
    frame.style.cssText='display:block;width:100%;height:100%;border:0';
-   frame.src='papi-kafa-kupasi/solo.html?v=20261206-stadium';
+   const ios=/(iPhone|iPad|iPod)/.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+   const safeTop=ios?'max(env(safe-area-inset-top, 0px), 36px)':'env(safe-area-inset-top, 0px)';
+   overlay.style.boxSizing='border-box';
+   overlay.style.padding=safeTop+' env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px)';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261206-landscape-reward';
    const closeMessage=event=>{
     if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
    };

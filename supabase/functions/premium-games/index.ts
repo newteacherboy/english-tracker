@@ -2,6 +2,7 @@
 // Mevcut portal oturumunu doğrular; enerji, 3 ücretsiz hak, ödül ve güçlendiriciler
 // yalnızca service_role'e açık dm_pwm_* fonksiyonlarında kilitli olarak işlenir.
 // verify_jwt=false: kimlik doğrulaması portal oturum anahtarı (token) ile yapılır.
+import {replayMatch} from '../../../ingilizce/papi-kafa-kupasi/match-engine.mjs';
 const PROJECT_URL=Deno.env.get('SUPABASE_URL')||'';
 const ADMIN_KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')||'';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -21,6 +22,35 @@ async function db(path:string,body?:unknown){
  }
  return data;
 }
+const kafaLaunch=Date.parse('2026-12-08T15:30:00+03:00');
+async function kafaMatch(req:Request,b:any,s:any){
+ if(s.role!=='student'||s.teacher_portal_access_id||!UUID.test(String(s.student_id||'')))
+  return reply(req,{ok:false,mesaj:'Öğrenci oturumu gerekli.'},403);
+ if(!UUID.test(String(b.runId||'')))
+  return reply(req,{ok:false,mesaj:'Geçersiz maç.'},400);
+ const actor=s.student_id;
+ const student=(await db('students?id=eq.'+actor+'&select=username,status,role,frozen_at,profile&limit=1'))?.[0];
+ if(student?.role!=='student'||student.status!=='approved'||student.frozen_at||student.username==='dijimedu_demo'||String(student.profile?.teacher_portal_guest)==='true')
+  return reply(req,{ok:false,mesaj:'Kişisel öğrenci oturumu gerekli.'},403);
+ const args={actor,match_id:b.runId};
+ if(b.op==='start'){
+  if(!Number.isInteger(b.level)||b.level<1||b.level>5)
+   return reply(req,{ok:false,mesaj:'Geçersiz seviye.'},400);
+  const name=String(student.username||'').toLocaleLowerCase('tr-TR').replace(/ı/g,'i').trim();
+  const early=Date.now()<kafaLaunch&&(name==='irmak'||name.startsWith('irmak '));
+  if(!early&&(Date.now()<kafaLaunch||await db('rpc/dm_plan',{actor,account_role:'student'})!=='premium_pro'))
+   return reply(req,{ok:false,mesaj:'Bu maç için Premium Pro erişimi gerekli.'},403);
+  const seed=crypto.getRandomValues(new Uint32Array(1))[0];
+  return reply(req,await db('rpc/dm_kafa_match_start',{...args,match_level:b.level,match_seed:seed}));
+ }
+ if(b.op==='finish'){
+  const ticket=(await db('dm_kafa_match_runs?student_id=eq.'+actor+'&run_id=eq.'+b.runId+'&select=seed,level&limit=1'))?.[0];
+  const score=ticket?replayMatch(ticket.seed,ticket.level,b.inputs,b.answers):null;
+  const result=await db('rpc/dm_kafa_match_reward',{...args,validated_win:!!score&&score[0]>score[1]});
+  return reply(req,result,result.ok?200:result.retry?503:409);
+ }
+ return reply(req,{ok:false,mesaj:'Geçersiz maç işlemi.'},400);
+}
 Deno.serve(async(req:Request)=>{
  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:headers(req)});
  if(req.method!=='POST')return reply(req,{ok:false,mesaj:'Yalnızca POST desteklenir.'},405);
@@ -34,6 +64,7 @@ Deno.serve(async(req:Request)=>{
   if(token.length<20||token.length>400)return reply(req,{ok:false,mesaj:'Oyun için hesabına giriş yap.'},401);
   const s=(await db('portal_sessions?token_hash=eq.'+await sha256(token)+'&select=student_id,teacher_id,role,expires_at,teacher_portal_access_id,teacher_portal_version&limit=1'))?.[0];
   if(!s||!['student','teacher'].includes(s.role)||Date.parse(s.expires_at)<=Date.now())return reply(req,{ok:false,mesaj:'Oturumun sona erdi. Tekrar giriş yap.'},401);
+  if(game==='papi-kafa-kupasi')return await kafaMatch(req,b,s);
   if(game==='cloud-flight'&&s.role==='student'&&!s.teacher_portal_access_id)return reply(req,{ok:false,hata:'oyun_kaldirildi',mesaj:'Bu oyun artık öğrenci hesabında sunulmuyor.'},410);
   const op=String(b.op||'status');
   if(game==='runners-papi')return reply(req,{ok:false,mesaj:'Runners Papi yayından kaldırıldı.'},410);
