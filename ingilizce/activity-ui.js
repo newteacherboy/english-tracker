@@ -363,6 +363,71 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(!hazineLaunchTimer)hazineLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-hazine-launch]')){clearInterval(hazineLaunchTimer);hazineLaunchTimer=null;return}updateHazineLaunch()},1000);
   return card;
  }
+
+ const kelimeAviLaunchAt=Date.parse('2026-12-15T16:30:00+03:00');
+ let kelimeAviTimer=null,kelimeAviBusy=false,kelimeAviOverlay=null;
+ const kelimeAviToken=()=>localStorage.getItem('ing_token')||'';
+ function closeKelimeAvi(){
+  kelimeAviOverlay?.remove();
+  kelimeAviOverlay=null;
+  delete window.dmKelimeAviSession;
+ }
+ document.addEventListener('dm:logout',closeKelimeAvi);
+ async function openKelimeAvi(){
+  if(kelimeAviBusy||kelimeAviOverlay||Date.now()<kelimeAviLaunchAt)return;
+  const owner=kelimeAviToken(),id=account();
+  if(!logged()||!owner||window.dmGuestMode){window.yoToast?.('Oynamak için öğrenci hesabına giriş yap.');return}
+  kelimeAviBusy=true;
+  const sameAccount=()=>owner===kelimeAviToken()&&id===account();
+  try{
+   const res=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing',{
+    method:'POST',headers:{'Content-Type':'application/json','x-diji-token':owner},body:JSON.stringify({action:'status'})
+   });
+   const status=await res.json();
+   if(!sameAccount())return;
+   if(!res.ok||status.role!=='student')throw Error('Öğrenci hesabı doğrulanamadı.');
+   const overlay=document.createElement('div');
+   overlay.className='papi-farm-overlay';
+   overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Kelime Avı"></iframe>';
+   overlay.querySelector('button').onclick=closeKelimeAvi;
+   window.dmKelimeAviSession={
+    id:String(status.student_id||id).toLocaleLowerCase('tr'),
+    unlimited:status.plan==='premium_pro',
+    premium:()=>{if(sameAccount()){closeKelimeAvi();premiumPlans('papi-kelime-avi')}},
+    rewarded:async()=>{
+     if(!sameAccount()||kelimeAviOverlay!==overlay)return false;
+     if(!window.dmAndroidAds?.show||window.dmAndroidPlacements?.rewardEnabled?.()===false||window.dmAndroidPlacements?.rewardAllowed?.('energy')===false)return false;
+     const result=await window.dmAndroidAds.show('energy');
+     return sameAccount()&&kelimeAviOverlay===overlay&&result?.completed===true&&result.test!==true;
+    }
+   };
+   kelimeAviOverlay=overlay;
+   overlay.querySelector('iframe').src='papi-kelime-avi/index.html';
+   document.body.append(overlay);
+   window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
+  }catch{window.yoToast?.('Kelime Avı açılamadı. Tekrar dene.');}
+  finally{kelimeAviBusy=false;}
+ }
+ function kelimeAviLaunchCard(){
+  const card=document.createElement('div');
+  card.className='papi-farm-launch papi-hazine-launch launch-exclusive';
+  card.dataset.ggSource='papi-kelime-avi';
+  card.setAttribute('role','group');
+  card.setAttribute('aria-label','Papi Kelime Avı');
+  card.innerHTML='<img alt="" src="papi-kelime-avi/cover.svg" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kelime Avı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button></span></span>';
+  const play=card.querySelector('.farm-launch-play');
+  play.onclick=openKelimeAvi;
+  const tick=()=>{
+   const remaining=Math.max(0,Math.ceil((kelimeAviLaunchAt-Date.now())/1000));
+   paintLaunchCountdown(card,remaining);
+   card.querySelector('.farm-launch-tag').textContent=remaining?'15 ARALIK · 16:30':'YENİ OYUN';
+   play.hidden=remaining>0;
+   return remaining;
+  };
+  if(kelimeAviTimer)clearInterval(kelimeAviTimer);
+  if(tick())kelimeAviTimer=setInterval(()=>{if(!card.isConnected||!tick()){clearInterval(kelimeAviTimer);kelimeAviTimer=null}},1000);
+  return card;
+ }
  const kafaLaunchAt=Date.parse('2026-12-08T15:30:00+03:00');
  const kafaEarlyAccess=()=>!window.dmTeacherPortalMode&&
   (window.dmHazineAvi?.isIrmakAccount?.()===true||window.dmSapanFirtinasi?.isIrmakAccount?.()===true);
@@ -485,7 +550,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const launches=[
    showFarm&&farmLaunchCard(),
    showHazineBanner&&hazineLaunchCard(),
-   showDortnalaBanner&&dortnalaLaunchCard()
+   showDortnalaBanner&&dortnalaLaunchCard(),
+   unified&&!window.dmTeacherPortalMode&&kelimeAviLaunchCard()
   ].filter(Boolean);
   const showKafa=!window.dmTeacherPortalMode&&(unified||party==='premium'||(party==='solo'&&kafaEarlyAccess()));
   list.replaceChildren(...(showKafa?[kafaLaunchCard()]:[]),...(showSapanBanner?[sapanLaunchCard()]:[]),...featured.map(featuredGame),...launches,...cards.filter(card=>!featured.includes(card)).map(card=>{
