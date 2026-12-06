@@ -7,7 +7,6 @@ export function memberToolsAPI({db,json,welcome,hash,teacherScope}:any){
  const ops=new Set(['memberStatus','memberReminderClaim','memberEmailResend','wordReviewAdd','wordReviewList','wordReviewAnswer','placementSave','startPlacementSave','startPointChoose','startPlacementFollowup','studyPlacementInvite','teacherNotificationSummary','teacherNotificationRead','teacherPlacementResults','communicationRulesList','communicationRulesSave','communicationStats','communicationNoticePolicy']);
  const fail=(message:string,status=400)=>json({ok:false,mesaj:message},status);
  const day=()=>new Date(Date.now()+10800000).toISOString().slice(0,10);
- function week(){const d=new Date(Date.now()+10800000);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);}
  const parse=(v:any)=>{if(typeof v==='string'){try{return JSON.parse(v);}catch{return {};}}return v||{};};
  async function get(student:string,key:string){const r=await db.from('extra_data').select('value,updated_at').eq('student_id',student).eq('key_name',key).maybeSingle();if(r.error)throw r.error;return r.data;}
  async function handle(op:string,b:any,_q:any,a:any,method:string){
@@ -113,14 +112,13 @@ export function memberToolsAPI({db,json,welcome,hash,teacherScope}:any){
   }
   if(op==='memberReminderClaim'){
    const kind=b.kind==='email'?'email':b.kind==='placement'?'placement':'';if(!kind)return fail('Geçersiz uyarı.');
-   if(kind==='email'&&s.email_verified_at)return json({ok:true,show:false});
-   if(kind==='placement'){const [exam,yo,startExam]=await Promise.all([get(sid,'placement_cefr_v2'),get(sid,'yo'),get(sid,'placement_start_v1')]);if(exam?.value||startExam?.value||parse(yo?.value).seviye)return json({ok:true,show:false});}
-   const prefix='member_notice:'+kind+':'+(kind==='email'?'rolling':week())+':';
-   const r=await db.from('extra_data').select('key_name,updated_at').eq('student_id',sid).like('key_name',prefix+'%').gte('updated_at',new Date(Date.now()-(kind==='email'?86400000:7*86400000)).toISOString());if(r.error)throw r.error;
-   const records=r.data||[];if(kind==='placement'&&records.length>=2)return json({ok:true,show:false});
+   if(kind==='placement'||s.email_verified_at)return json({ok:true,show:false});
+   const prefix='member_notice:email:rolling:';
+   const r=await db.from('extra_data').select('key_name,updated_at').eq('student_id',sid).like('key_name',prefix+'%').gte('updated_at',new Date(Date.now()-86400000).toISOString());if(r.error)throw r.error;
+   const records=r.data||[];
    const recent=Math.max(0,...records.map((x:any)=>Date.parse(x.updated_at)||0));
-   if(recent&&Date.now()-recent<(kind==='email'?10*60000:30*60000))return json({ok:true,show:false});
-   const key=kind==='email'?prefix+String(Math.floor(Date.now()/600000)):prefix+(records.length+1);
+   if(recent&&Date.now()-recent<10*60000)return json({ok:true,show:false});
+   const key=prefix+String(Math.floor(Date.now()/600000));
    const ins=await db.from('extra_data').upsert({student_id:sid,key_name:key,value:{shown:true},updated_at:new Date().toISOString()},{onConflict:'student_id,key_name',ignoreDuplicates:true}).select('id');if(ins.error)throw ins.error;
    return json({ok:true,show:!!ins.data?.length,kind});
   }

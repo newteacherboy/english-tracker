@@ -51,13 +51,13 @@
       Object.assign(overlay.style, { position: 'fixed', inset: '0', zIndex: '2147483000', background: '#101d2b' });
       frame = document.createElement('iframe');
       frame.title = 'Papi Vinç Operatörü';
-      frame.allow = 'autoplay; fullscreen';
-      frame.allowFullscreen = true;
+      frame.allow = 'autoplay';
+      frame.setAttribute('scrolling', 'no');
       Object.assign(frame.style, { width: '100%', height: '100%', border: '0' });
       overlay.append(frame);
       document.body.append(overlay);
       document.body.classList.add('dm-solo-fullstage');
-      frame.src = 'papi-vinc-operatoru/index.html?v=2';
+      frame.src = 'papi-vinc-operatoru/index.html?v=3';
       monitor = setInterval(() => { if (token() !== approvedToken) close(); }, 1000);
     } catch {
       close();
@@ -68,5 +68,11 @@
   }
   const authorized = child => Boolean(approvedToken && token() === approvedToken && frame?.contentWindow === child);
   addEventListener('keydown', event => { if (event.key === 'Escape' && overlay) close(); });
-  window.dmVincOperatoru = { open, close, authorized, launchAt, profileKey: child => authorized(child) ? account : '' };
+  window.dmVincOperatoru = {
+    open, close, authorized, launchAt,
+    profileKey: child => authorized(child) ? account : '',
+    reward: (child, result) => {
+      if (authorized(child)) window.dmArcadeRewards?.record('vinc', result);
+    }
+  };
 })();
