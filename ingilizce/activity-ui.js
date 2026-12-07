@@ -578,6 +578,33 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   return button;
  }
  let launchShelfRefresh;
+
+ function classroomFishingCard(){
+  const card=document.createElement('button');
+  card.type='button';card.className='gg-shelf-card gg-list-row gg-classroom-card';
+  card.dataset.ggSource='papi-balikci-sinif';
+  card.innerHTML='<span aria-hidden="true" style="font-size:2rem">🎣</span><span class="gg-row-copy"><strong>Papi Balıkçı</strong><small>1–3 oyuncu · 15 balık yarışı</small></span><span class="gg-row-action" aria-hidden="true">›</span>';
+  card.onclick=()=>{
+   if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom)return;
+   const dialog=document.createElement('dialog');dialog.setAttribute('aria-label','Papi Balıkçı · Sınıfta Oyna');
+   Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',border:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',background:'#082b41'});
+   const frame=document.createElement('iframe');frame.title='Papi Balıkçı · Sınıfta Oyna';frame.allow='autoplay';
+   Object.assign(frame.style,{width:'100%',height:'100%',border:'0',display:'block'});
+   const close=()=>{if(dialog.open)dialog.close()};
+   const session={close,async words(){
+    if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom!==session)throw Error('Öğretmen oturumu kapalı');
+    if(!(window.masterKelimeHavuzu||[]).length)await window.dijiKelimeHavuzunuYukle?.();
+    if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom!==session)throw Error('Öğretmen oturumu kapalı');
+    return window.masterKelimeHavuzu||[]
+   }};
+   dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);if(window.dmPapiBalikciClassroom===session)delete window.dmPapiBalikciClassroom;dialog.remove();card.focus({preventScroll:true})},{once:true});
+   document.addEventListener('dm:logout',close);
+   window.dmPapiBalikciClassroom=session;
+   frame.src='papi-balikci-sinif/index.html';
+   dialog.append(frame);document.body.append(dialog);dialog.showModal();
+  };
+  return card
+ }
  function renderList(host,all){
   const list=host.querySelector('.gg-overview');
   const surfFreeOk=window.dmDalgaSorfu?.hasFreeQuota?.()!==false;
@@ -642,6 +669,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    row.prepend(coverArt(card,true));row.onclick=()=>premiumEntry(card);
    return row;
   }));
+  if(window.dmTeacherPortalMode&&(classroom||unified))list.append(classroomFishingCard());
   if(!list.children.length){
    const empty=document.createElement('p');empty.className='gg-list-empty';empty.setAttribute('role','status');
    empty.textContent='Bu filtrede oyun bulunamadı.';list.append(empty);
