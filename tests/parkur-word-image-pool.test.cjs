@@ -85,7 +85,7 @@ test('All 2997 stored pairs resolve to their own case-correct bilingual artwork'
  assert.equal(await pool.resolve('there are','var (tekil)'),null);
  assert.equal(await pool.resolve('There is','var (çoğul)'),null);
 });
-test('School and Learning Path call the verified image decorator for every question family',()=>{
+test('School and Learning Path use the verified image decorator for illustrated questions',()=>{
  const school=fs.readFileSync(path.join(__dirname,'../ingilizce/app-js/i24-oku.js'),'utf8');
  const learning=fs.readFileSync(path.join(__dirname,'../ingilizce/thematic-learning.js'),'utf8');
  const route=fs.readFileSync(path.join(__dirname,'../ingilizce/route-questions.js'),'utf8');
@@ -94,13 +94,12 @@ test('School and Learning Path call the verified image decorator for every quest
  assert.match(learning,/dmLearningShowPicture\(task,area\)/);
  assert.doesNotMatch(learning,/DMWordImagePool\?\.decorate\(b,p\.en,p\.tr,'match'\)/);
  assert.match(route,/if\(mode==='match'\)return;/);
- assert.match(route,/if\(task.tip==='eslestir'\|\|task.tip==='es'\)return;/);
- for(const type of ['eslestir','es','sesliFinal','teach'])assert.ok(route.includes("task.tip==='"+type+"'"));
+ for(const type of ['sesliFinal','teach'])assert.ok(route.includes("task.tip==='"+type+"'"));
  assert.match(route,/dmWordImageCaseKey/);
 });
 
-// Audio matching must never fetch or attach images, including in older route renderers.
-test('Matching cards remain audio-only and do not request artwork',async()=>{
+// Include older route renderers when checking text and audio questions.
+test('Matching and Turkish translation questions do not request artwork',async()=>{
  let calls=0;
  const pool=setup(async()=>{calls++;return {ok:true,json:async()=>({'0147':entry('0147','apple','elma')})};});
  const button={isConnected:true,dataset:{},querySelector:()=>null};
@@ -108,8 +107,8 @@ test('Matching cards remain audio-only and do not request artwork',async()=>{
  assert.equal(calls,0);
  assert.equal(button.dataset.dmPoolPending,undefined);
  const panel={isConnected:true,querySelectorAll:()=>{throw Error('matching must not be decorated');}};
- pool.decoratePanel(panel,{tip:'eslestir',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
- pool.decoratePanel(panel,{tip:'es',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
+ const word={en:'apple',tr:'elma'};
+ for(const tip of ['eslestir','es','lab'])pool.decoratePanel(panel,{tip,k:word,matchItems:[word]},{en:w=>w.en,tr:w=>w.tr});
  assert.equal(calls,0);
 });
 
