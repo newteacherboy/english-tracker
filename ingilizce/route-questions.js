@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["street food","sokak lezzetleri","assets/word-images/dec2026-p34/512/street-food-f354f6fb5e6e.webp"],
+ ["duck","ördek eti","assets/word-images/dec2026-p34/512/duck-baa11f9ce88b.webp"],
+ ["fair","fuar","assets/word-images/dec2026-p34/512/fair-889563e45ead.webp"],
+ ["cold","soğuk algınlığı","assets/word-images/dec2026-p34/512/cold-eab00f5ae7d8.webp"],
  ["Azerbaijani","Azerbaycanlı / Azerbaycan Türkçesi","assets/word-images/dec2026-p33/512/azerbaijani-b4e12d6cbdec.webp"],
  ["Kazakh","Kazak / Kazakça","assets/word-images/dec2026-p33/512/kazakh-0ff77d77c8ce.webp"],
  ["Kyrgyz","Kırgız / Kırgızca","assets/word-images/dec2026-p33/512/kyrgyz-3f5a1f219bc8.webp"],
