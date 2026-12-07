@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["mooncake","ay keki","assets/word-images/dec2026-p46/512/mooncake-8c4298237c6a.webp"],
+ ["noodle","erişte","assets/word-images/dec2026-p46/512/noodle-f03b4f65fe17.webp"],
+ ["sweetcorn","tatlı mısır","assets/word-images/dec2026-p46/512/sweetcorn-cb438c26b63c.webp"],
+ ["soy sauce","soya sosu","assets/word-images/dec2026-p46/512/soy-sauce-10408b025d0c.webp"],
  ["mushroom","mantar","assets/word-images/dec2026-p45/512/mushroom-b798ffce9577.webp"],
  ["pineapple","ananas","assets/word-images/dec2026-p45/512/pineapple-10a5446e8560.webp"],
  ["salmon","somon","assets/word-images/dec2026-p45/512/salmon-21d2370d6801.webp"],
