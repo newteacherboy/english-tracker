@@ -939,6 +939,7 @@ html body:not(#dmA) :is(.dm-cs-secondary, #halatCekmeOverlay .dm-hc-mini-btn, #w
   }
   html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-footer,.dm-sr-setup-footer) {
     display:grid!important;
+    grid-template-columns:minmax(0,1fr);
     gap:4px!important;
     margin:3px 0 0!important;
     padding:5px 0 0!important;
@@ -995,6 +996,8 @@ html body:not(#dmA) :is(.dm-cs-secondary, #halatCekmeOverlay .dm-hc-mini-btn, #w
     html.dm-teacher-portal body :is(#halatCekmeOverlay .dm-cs-card,#kelimeGolu .dm-cs-card) .dm-cs-field > span { line-height:1.15; }
   }
   @media (max-width:370px) and (max-height:660px) {
+    html.dm-teacher-portal body :is(#kelimeGolu,#wordWheel,#papiCards,#halatCekmeOverlay,.dm-sr-overlay) .dm-cs-card,
+    #setup-overlay .modal { padding:7px!important; }
     :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-sub { display:none!important; }
     html.dm-teacher-portal body .dm-cs-card .dm-picker-grid[data-kind="mode"]:not([hidden]) {
       grid-template-columns:repeat(4,minmax(0,1fr))!important;
@@ -1029,7 +1032,14 @@ html body:not(#dmA) :is(.dm-cs-secondary, #halatCekmeOverlay .dm-hc-mini-btn, #w
     html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-team-box span { line-height:1.15!important; }
     html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-title { font-size:16px!important; }
     html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card :is(.dm-cs-teams,.dm-cs-grid,.dm-hc-mode-group) { margin:0 0 2px!important; }
-    html.dm-teacher-portal body #halatCekmeOverlay .dm-hc-setup-body { gap:4px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-hc-setup-body { gap:3px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card :is(select,input[type="text"]) {
+      min-height:32px!important;
+      height:32px!important;
+    }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-mode-btn { min-height:32px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-unit-chip { min-height:30px!important; height:30px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-footer { padding-top:3px!important; }
     #setup-overlay .unit-head { gap:4px!important; }
     #setup-overlay .unit-head strong { padding-block:2px!important; }
     #setup-overlay .unit-chip.all-chip { min-height:28px!important; }
