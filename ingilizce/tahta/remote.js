@@ -38,6 +38,7 @@
     const badge=document.querySelector('.pp-back');
     badge.removeAttribute('href');
     let state=null,selected='castle',grade=7,unit=3,busy=false,closed=false,online=false,last='',timer,reading=false;
+    let lastPollView='';
     let lessonList=null,lessonLevel='A1',lessonCategory='grammar',lessonFailed=false,loadingLessons=false;
     const image=name=>'<img alt="" src="art/'+name+'.webp">';
     const button=(action,label,style='')=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
@@ -49,7 +50,8 @@
     function render(){
       const t=state?.target||{}, playing=t.screen==='game'&&state.seen===state.seq&&!state.error;
       const pending=!online||!state?.recent||!state||state.seen!==state.seq||busy;
-      badge.textContent=online&&state?.recent?'● Bağlı':'Bağlanıyor…';
+      const connection=online&&state?.recent?'● Bağlı':'Bağlanıyor…';
+      if(badge.textContent!==connection)badge.textContent=connection;
       const units=state?.units||{};
       const grades=Object.keys(units).map(Number).filter(n=>Number.isInteger(n)&&n>0&&n<=12).sort((a,b)=>a-b);
       if(!grades.includes(grade)&&grades.length)grade=grades[0];
@@ -84,7 +86,8 @@
       if(html!==last){root.innerHTML=html;last=html;}
       for(const el of root.querySelectorAll('[data-act]')){
         const a=el.dataset.act;
-        el.disabled=a!=='end'&&(pending||a==='open'&&!unit||a==='prev'&&t.page<=1);
+        const disabled=a!=='end'&&(pending||a==='open'&&!unit||a==='prev'&&t.page<=1);
+        if(el.disabled!==disabled)el.disabled=disabled;
       }
     }
     function stop(message){
@@ -101,6 +104,7 @@
     function refresh(){
       clearTimeout(timer);
       if(document.hidden){online=false;return;}
+      lastPollView='';
       render();
       void read();
     }
@@ -117,7 +121,12 @@
       }catch{online=false;}
       finally{
         reading=false;
-        if(!closed&&!document.hidden){render();timer=setTimeout(read,1500);}
+        if(!closed&&!document.hidden){
+          // Heartbeats can change server timestamps without changing the controls.
+          const view=JSON.stringify([online,state?.seq,state?.seen,state?.recent,state?.error,state?.target,state?.units]);
+          if(view!==lastPollView){lastPollView=view;render();}
+          timer=setTimeout(read,1500);
+        }
       }
     }
     root.onchange=e=>{
@@ -153,7 +162,7 @@
         if(s.ended){stop('Tahta oturumu sona erdi.');return;}
         if(s.invalid)throw Error('İçerik açılamadı');
         if(Number.isInteger(s.seq))state=s;
-      }catch{online=false;}finally{busy=false;if(!closed)render();}
+      }catch{online=false;}finally{busy=false;lastPollView='';if(!closed)render();}
     };
     try{sessionStorage.setItem('dm_remote_id',id);}catch{}
     document.addEventListener('visibilitychange',refresh);
@@ -179,6 +188,28 @@
       seenEn.add(en);seenTr.add(tr);words.push({ingilizce,turkce,key:JSON.stringify([en,tr])});
     }
     return words.sort((a,b)=>a.key<b.key?-1:a.key>b.key?1:0);
+  }
+  function createBankIndex(readBank){
+    let source,length,index;
+    return ()=>{
+      const rows=readBank();
+      if(index&&source===rows&&length===rows?.length)return index;
+      source=rows;length=rows?.length;
+      const byUnit=new Map(),units={};
+      for(const row of rows||[]){
+        const grade=Number(row.sinif),unit=Number(row.unite);
+        if(!Number.isInteger(grade)||grade<1||grade>12||
+           !Number.isInteger(unit)||unit<1||unit>50||!row.ingilizce||!row.turkce)continue;
+        const key=grade+'/'+unit;
+        if(!byUnit.has(key)){
+          byUnit.set(key,[]);
+          (units[grade]||=[]).push(unit);
+        }
+        byUnit.get(key).push(row);
+      }
+      for(const available of Object.values(units))available.sort((a,b)=>a-b);
+      return index={byUnit,units,signature:JSON.stringify(units)};
+    };
   }
   const pairSignature=group=>JSON.stringify(group.map(word=>word.key).sort());
   // Prefer the least-used words and try the next combination when a set
@@ -226,7 +257,8 @@
     return questions;
   }
   function board(session,navigate){
-    let applied=-1,error=false,units={},overlay=null,countdown,currentScreen,currentRound=null,disposed=false,lastAck=0,bankAttempt=0,nativeGame=null;
+    let applied=-1,error=false,unitsSignature='',overlay=null,countdown,currentScreen,currentRound=null,disposed=false,lastAck=0,bankAttempt=0,nativeGame=null;
+    const readBankIndex=createBankIndex(()=>window.masterKelimeHavuzu);
     const answers=new Map(),recentRounds=new Map();
     const close=()=>{clearInterval(countdown);overlay?.remove();overlay=null;};
     function closeNative(){
@@ -301,20 +333,10 @@
       window.dcKonuAc(target.topic);
       if(!document.getElementById('dcScreenDetail')?.classList.contains('active'))throw Error('Ders açılamadı');
     }
-    function bank(){return window.masterKelimeHavuzu||[];}
-    function catalogue(){
-      const result={};
-      for(const w of bank()){
-        const g=Number(w.sinif),u=Number(w.unite);
-        if(!Number.isInteger(g)||g<1||g>12||!Number.isInteger(u)||u<1||u>50||!w.ingilizce||!w.turkce)continue;
-        const group=result[g]||=new Set();group.add(u);
-      }
-      return Object.fromEntries(Object.entries(result).map(([g,s])=>[g,[...s].sort((a,b)=>a-b)]));
-    }
     function questionsFor(t){
       const scope=t.game+'/'+t.grade+'/'+t.unit;
       if(currentRound?.id===t.round&&currentRound.scope===scope)return currentRound.questions;
-      const words=questionWords(bank().filter(w=>Number(w.sinif)===t.grade&&Number(w.unite)===t.unit));
+      const words=questionWords(readBankIndex().byUnit.get(t.grade+'/'+t.unit)||[]);
       if(!words.length)throw Error('Ünite yüklenemedi');
       const storageKey='dm-board-round/'+scope;
       let previous=recentRounds.get(scope);
@@ -434,11 +456,11 @@
       try{
         const s=await call(session.pairingId,session.teacherToken,'read');
         if(s.ended){disposed=true;close();closeNative();location.replace('../tahta/?durum=oturum-bitti');return;}
-        if(!bank().length&&Date.now()-bankAttempt>15000){
+        if(!window.masterKelimeHavuzu?.length&&Date.now()-bankAttempt>15000){
           bankAttempt=Date.now();
           await window.dijiKelimeHavuzunuYukle?.();
         }
-        const available=catalogue(),target=s.target;
+        const {units:available,signature}=readBankIndex(),target=s.target;
         if(applied===s.seq&&s.seen===s.seq&&!overlay&&!error){
           const nativeClosed=target.screen==='classroom'&&nativeGame&&!document.querySelector(nativeGame[2]);
           const lessonClosed=target.screen==='lesson'&&!document.getElementById('dcScreenDetail')?.classList.contains('active');
@@ -450,7 +472,7 @@
             setTimeout(poll,1200);return;
           }
         }
-        if(applied!==s.seq||s.seen!==s.seq||Date.now()-lastAck>10000||JSON.stringify(available)!==JSON.stringify(units)){
+        if(applied!==s.seq||s.seen!==s.seq||Date.now()-lastAck>10000||signature!==unitsSignature){
           if(applied!==s.seq){
             error=false;
             try{
@@ -462,7 +484,7 @@
             }catch{error=true;closeNative();}
             applied=s.seq;
           }
-          if(!error||applied===s.seq){const ack=await call(session.pairingId,session.teacherToken,'ack',s.seq,{units:available,error});if(!ack.retry){units=available;lastAck=Date.now();}}
+          if(!error||applied===s.seq){const ack=await call(session.pairingId,session.teacherToken,'ack',s.seq,{units:available,error});if(!ack.retry){unitsSignature=signature;lastAck=Date.now();}}
         }
       }catch{}
       if(!disposed)setTimeout(poll,document.hidden?5000:1200);

@@ -5,8 +5,8 @@ const vm=require('node:vm');
 
 const source=fs.readFileSync('ingilizce/tahta/remote.js','utf8');
 const context={window:{}};
-vm.runInNewContext(source.replace('window.dmBoardRemote={phone,board};','window.dmBoardRemote={buildRound,questionWords};'),context);
-const {buildRound,questionWords}=context.window.dmBoardRemote;
+vm.runInNewContext(source.replace('window.dmBoardRemote={phone,board};','window.dmBoardRemote={buildRound,questionWords,createBankIndex};'),context);
+const {buildRound,questionWords,createBankIndex}=context.window.dmBoardRemote;
 const wordBank=count=>Array.from({length:count},(_,n)=>({ingilizce:'Word '+n,turkce:'Kelime '+n}));
 const signatures=round=>Array.from(round,question=>question.signature);
 
@@ -41,4 +41,29 @@ test('quiz, word and quick activities use fresh prompts first and keep exactly o
       assert.equal(question.choices.filter(choice=>choice===answer).length,1);
     }
   }
+});
+
+test('board polls reuse the same word index and refresh on bank replacement',()=>{
+  let scans=0;
+  const words=[
+    {sinif:'7',unite:3,ingilizce:'First',turkce:'İlk'},
+    {sinif:7,unite:1,ingilizce:'Previous',turkce:'Önceki'},
+    {sinif:7,unite:3,ingilizce:'Second',turkce:'İkinci'},
+    {sinif:13,unite:1,ingilizce:'Invalid',turkce:'Geçersiz'}
+  ];
+  words[Symbol.iterator]=function*(){scans++;yield* Array.prototype.values.call(this);};
+  let bank=words;
+  const read=createBankIndex(()=>bank);
+  const original=read();
+  assert.equal(original.signature,'{"7":[1,3]}');
+  assert.deepEqual(Array.from(original.byUnit.get('7/3'),row=>row.ingilizce),['First','Second']);
+  for(let n=0;n<50;n++)assert.equal(read(),original);
+  assert.equal(scans,1);
+
+  words.push({sinif:7,unite:2,ingilizce:'New',turkce:'Yeni'});
+  assert.equal(read().signature,'{"7":[1,2,3]}');
+  assert.equal(scans,2);
+  bank=[{sinif:5,unite:1,ingilizce:'Updated',turkce:'Güncel'}];
+  assert.equal(read().signature,'{"5":[1]}');
+  assert.equal(read().byUnit.get('7/3'),undefined);
 });

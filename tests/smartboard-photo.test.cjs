@@ -15,7 +15,7 @@ test('smartboard remote retains original game and lesson controls without photo 
 test('both remote entry points use the cleaned release',()=>{
  for(const path of ['ingilizce/tahta/index.html','ingilizce/teacher-portal.js']){
   const code=fs.readFileSync(path,'utf8');
-  assert.match(code,/remote\.js\?v=8/);assert.match(code,/remote\.css\?v=6/);
+  assert.match(code,/remote\.js\?v=9/);assert.match(code,/remote\.css\?v=6/);
  }
 });
 test('camera-only native changes are reverted',()=>{
@@ -53,7 +53,8 @@ test('an active board opens its remote without a pairing code or a saved remote 
 
 test('the remote stops polling in the background and resumes its existing board when visible', async () => {
  const timers = new Set();
- const root = {querySelectorAll: () => []};
+ let renders=0;
+ const root = {querySelectorAll: () => { renders++; return []; }};
  const badge = {removeAttribute() {}};
  const document = Object.assign(new EventTarget(), {
   hidden: false, body: {classList: {add() {}, remove() {}}},
@@ -76,6 +77,13 @@ test('the remote stops polling in the background and resumes its existing board 
  assert.match(root.innerHTML, /Soru 4 \/ 10/);
  assert.equal(badge.textContent, '● Bağlı');
  assert.equal(timers.size, 1);
+ const initialRenders=renders;
+ response = {...response, heartbeat:Date.now()};
+ const tick=timers.values().next().value;
+ timers.delete(tick);
+ await tick();
+ assert.equal(renders,initialRenders,'an unchanged state must not touch the controls');
+ assert.equal(timers.size,1);
 
  document.hidden = true;
  document.dispatchEvent(new Event('visibilitychange'));
@@ -87,7 +95,7 @@ test('the remote stops polling in the background and resumes its existing board 
  await flush();
  assert.match(root.innerHTML, /Soru 5 \/ 10/);
  assert.deepEqual(requests.map(item => [item.pair_id, item.operation]), [
-  ['existing-pair', 'read'], ['existing-pair', 'read'],
+  ['existing-pair', 'read'], ['existing-pair', 'read'], ['existing-pair', 'read'],
  ]);
  assert.equal(timers.size, 1);
 
