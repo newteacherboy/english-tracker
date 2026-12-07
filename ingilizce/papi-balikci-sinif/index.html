@@ -1,5 +1,5 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papi Balıkçı · Sınıfta Oyna</title>
-<link rel="stylesheet" href="../classroom-setup.css?v=20261203-cs6"><style>
+<link rel="stylesheet" href="../classroom-setup.css?v=20261207-fit"><style>
 *{box-sizing:border-box}body{margin:0;overflow:hidden;overscroll-behavior:none;background:#082b41;color:white;font:600 clamp(14px,1.7vw,23px) system-ui}main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px}header,.hud{display:flex;justify-content:space-between;align-items:center;gap:8px}h1,p{margin:0}h1{font-size:clamp(20px,3vw,38px)}button,select{font:inherit;border:0;border-radius:12px;padding:.5em .85em;min-height:38px}button{cursor:pointer;color:#082b41;background:#a3f2e1;font-weight:800}button:disabled{opacity:.6;cursor:default}#setup{align-self:center;justify-self:center;width:min(630px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;background:#10435a;border-radius:20px;padding:clamp(14px,3vw,34px)}label{display:grid;gap:4px}[hidden]{display:none!important}#arenas{display:grid;grid-template-columns:repeat(var(--players),minmax(0,1fr));gap:8px;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}.arena{position:relative;overflow:hidden;border-radius:14px;min-height:0;background:linear-gradient(#9ee4ed 0 23%,#1686aa 23.3%,#082942 100%)}.hud,.prompt,.feedback,.result{position:absolute;background:#092c43e8;border-radius:9px;padding:4px 7px}.hud{inset:6px 6px auto;font-size:clamp(11px,1.45vw,20px)}.prompt{top:25%;left:5%;width:90%;text-align:center;overflow-wrap:anywhere}.boat{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:clamp(21px,6vh,62px);pointer-events:none}.feedback{bottom:5px;left:5%;width:90%;text-align:center;font-size:clamp(11px,1.4vw,18px)}.result{inset:36% 9% auto;text-align:center;z-index:3}.fish{position:absolute;transform:translate(-50%,-50%);min-height:26px;max-width:78%;padding:4px 12px;border-radius:65% 45% 45% 65%;background:linear-gradient(140deg,#fff7,var(--fish) 55%,#0a2843);color:#fff;text-shadow:0 1px 4px #000,0 1px 2px #000;font-size:clamp(11px,1.8vw,23px);overflow-wrap:anywhere;touch-action:none}.fish::before{content:'';position:absolute;right:94%;top:20%;width:14px;height:60%;background:var(--fish);clip-path:polygon(0 0,100% 50%,0 100%)}.fish.reverse::before{left:94%;right:auto;transform:scaleX(-1)}.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.flash{position:absolute;inset:0;pointer-events:none;z-index:2}.good,.bad{animation:flash .5s both}.good{background:#30f38a70}.bad{background:#ff334e75}@keyframes flash{to{opacity:0}}@media(max-width:640px) and (orientation:portrait){#arenas{grid-template-columns:1fr;grid-template-rows:repeat(var(--players),minmax(0,1fr))}.boat{font-size:22px}.prompt{top:18%;padding:1px}.fish{font-size:12px;min-height:20px;padding:2px 10px}.feedback{bottom:1px;padding:0 4px}}
 
 body:has(#setup:not([hidden])){background:linear-gradient(180deg,#e7f4f1,#f4faf8)}
@@ -14,6 +14,25 @@ main:has(#setup:not([hidden]))>header{display:none}
 #start{width:100%;margin:13px 0 3px}.dm-cs-icon img{width:100%;height:100%;object-fit:cover;border-radius:11px}.arena canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.fish{height:48px;min-height:0;width:116px;max-width:90%;padding:0;border-radius:14px;background:transparent;color:transparent;text-shadow:none;z-index:1}.fish::before{display:none}.fish:focus-visible{outline:2px solid #fff}.hud,.prompt,.feedback{z-index:1;pointer-events:none}
 
 html body #setup.dm-cs-card[hidden]{display:none!important}.fish{height:62px;transform:translate(-50%,calc(-50% + 8px))}
+
+@media (max-width:370px) and (max-height:660px), (max-height:510px) and (orientation:landscape) {
+  main:has(#setup:not([hidden])){padding:8px;place-items:center}
+  html body #setup.dm-cs-card:not([hidden]){width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:10px!important}
+  #setup .dm-cs-head{margin:0 0 5px;padding:0 0 6px}
+  #setup .dm-cs-head-left{gap:7px}
+  #setup .dm-cs-icon{width:34px;height:34px}
+  #setup .dm-cs-eyebrow>span:not(.dm-cs-badge),#setup .dm-cs-head .dm-cs-sub{display:none}
+  #setup:not([hidden]) .setup-panel{margin:5px 0;padding:6px 8px}
+  .setup-panel h2{margin-bottom:4px}
+  #grade-picks,#unit-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .pick-grid{gap:4px}
+  .pick-grid button{min-height:32px;padding:4px 2px;font-size:11px}
+  #start{margin:5px 0 1px}
+}
+@media (max-height:510px) and (orientation:landscape) {
+  html body #setup.dm-cs-card:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px}
+  #setup>:is(.dm-cs-head,.dm-cs-head + .setup-panel,.dm-cs-sub,#start){grid-column:1/-1}
+}
 </style>
 <main><header><h1>Papi Balıkçı</h1><strong id="clock" role="timer" hidden>45 sn</strong><button id="settings" hidden>Yeni tur</button><button id="close" aria-label="Oyunu kapat">×</button></header>
 <form id="setup" class="dm-cs-card">
