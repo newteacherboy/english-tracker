@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Asian elephant","Asya fili","assets/word-images/dec2026-p50/512/asian-elephant-7d949f28e990.webp"],
+ ["dolphin","yunus","assets/word-images/dec2026-p50/512/dolphin-13deb246ffcd.webp"],
+ ["great white shark","büyük beyaz köpek balığı","assets/word-images/dec2026-p50/512/great-white-shark-fcd432cf3cff.webp"],
+ ["polar bear","kutup ayısı","assets/word-images/dec2026-p50/512/polar-bear-1eb0fbfcbcb5.webp"],
  ["cheetah","çita","assets/word-images/dec2026-p49/512/cheetah-d3ca20efa4a3.webp"],
  ["chimpanzee","şempanze","assets/word-images/dec2026-p49/512/chimpanzee-8850d528088a.webp"],
  ["panda","panda","assets/word-images/dec2026-p49/512/panda-f371a16a972d.webp"],
