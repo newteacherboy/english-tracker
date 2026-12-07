@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["cheetah","çita","assets/word-images/dec2026-p49/512/cheetah-d3ca20efa4a3.webp"],
+ ["chimpanzee","şempanze","assets/word-images/dec2026-p49/512/chimpanzee-8850d528088a.webp"],
+ ["panda","panda","assets/word-images/dec2026-p49/512/panda-f371a16a972d.webp"],
+ ["sea turtle","deniz kaplumbağası","assets/word-images/dec2026-p49/512/sea-turtle-baee9d585c4f.webp"],
  ["rural life","kırsal yaşam","assets/word-images/dec2026-p48/512/rural-life-e427d237a0b1.webp"],
  ["vegetarian","vejetaryen","assets/word-images/dec2026-p48/512/vegetarian-a8e2714d204d.webp"],
  ["air pollution","hava kirliliği","assets/word-images/dec2026-p48/512/air-pollution-63091db9bceb.webp"],
