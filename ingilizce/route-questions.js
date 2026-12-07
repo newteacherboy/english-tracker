@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["fictional character","kurgu karakteri","assets/word-images/dec2026-p38/512/fictional-character-618a449c36c0.webp"],
+ ["good-looking","hoş görünümlü","assets/word-images/dec2026-p38/512/good-looking-c383482e9edb.webp"],
+ ["tongue","dil","assets/word-images/dec2026-p38/512/tongue-44870d473793.webp"],
  ["plump","balık etli","assets/word-images/dec2026-p37/512/plump-800059f91cf7.webp"],
  ["slim","ince yapılı","assets/word-images/dec2026-p37/512/slim-0eb51151907f.webp"],
  ["switch off","kapatmak","assets/word-images/dec2026-p37/512/switch-off-9e39219c2821.webp"],
