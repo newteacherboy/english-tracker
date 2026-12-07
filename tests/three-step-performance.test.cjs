@@ -14,8 +14,29 @@ test('both extracted stylesheets load in the same relative order',()=>{
   assert.ok(css.includes(needle),name+' missing expected CSS');
  }
 });
-test('optional games avoid redundant activation after first successful load',()=>{
- const lazy=fs.readFileSync('ingilizce/lazy-games.js','utf8');
- assert.match(lazy,/readyDone=true/);
- assert.match(lazy,/!readyDone&&tab\?\.classList\.contains\('active'\)/);
+test('returning to Games after initial activation does not reload or repaint the catalog',async()=>{
+ const vm=require('node:vm'),scripts=[];
+ let active=false,activate,refreshes=0;
+ const tab={classList:{contains:()=>active}};
+ const window={dmGamesUI:{refresh(){refreshes++;}}};
+ const document={
+  getElementById:()=>tab,head:{append(script){scripts.push(script);}},
+  createElement:()=>({}),dispatchEvent(){}
+ };
+ const observer=class {
+  constructor(callback){activate=callback;}
+  observe(){}
+ };
+ vm.runInNewContext(fs.readFileSync('ingilizce/lazy-games.js','utf8'),{window,document,Event,MutationObserver:observer});
+ assert.equal(scripts.length,0);
+ active=true;activate();
+ assert.equal(scripts.length,3);
+ for(const script of scripts)script.onload();
+ await window.dmLazyGames.ready();
+ assert.equal(refreshes,1);
+ active=false;activate();
+ active=true;activate();
+ await window.dmLazyGames.ready();
+ assert.equal(refreshes,1);
+ assert.equal(scripts.length,3);
 });
