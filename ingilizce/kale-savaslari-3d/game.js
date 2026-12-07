@@ -956,10 +956,11 @@ function finishMatch(winnerSide, reason = 'time') {
 }
 
 // ===== MAIN 60 FPS ANIMATION LOOP =====
-let lastHudSec = -1;
+let lastHudSec = -1, animationFrame = 0;
 function animate() {
-  requestAnimationFrame(animate);
-  if (document.hidden) { clock.getDelta(); return; }
+  animationFrame = 0;
+  if (document.hidden) return;
+  animationFrame = requestAnimationFrame(animate);
   const elapsed = clock.getDelta();
   const dt = Math.min(elapsed, 0.05);
   const t = clock.elapsedTime;
@@ -1254,4 +1255,10 @@ init3D();
 populateGrades();
 setPlayerMode(4);
 updateHud();
-animate();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    cancelAnimationFrame(animationFrame);
+    animationFrame = 0;
+  } else if (!animationFrame) animationFrame = requestAnimationFrame(animate);
+});
+if (!document.hidden) animate();

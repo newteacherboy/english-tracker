@@ -100,6 +100,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const teacher=!!window.dmTeacherPortalMode;
   if(!teacher&&category!=='tools'&&!studentCategories.some(([id])=>id===category))category='all';
   party=category;skill='Tümü';render(host,grid,topicCategory);
+  if(teacher)window.dmLazyGames?.loadCategory(category)?.catch(error=>window.yoToast?.(error.message));
   host.closest('#tab-aktiviteler').scrollTop=0;
   if(category!=='tools')host.querySelector('[data-gg-'+(teacher?'main':'student')+'="'+category+'"]')?.focus({preventScroll:true});
   if(!window.dmTeacherPortalMode&&category==='free')loadFriends(host);
@@ -601,7 +602,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);if(window.dmPapiBalikciClassroom===session)delete window.dmPapiBalikciClassroom;dialog.remove();card.focus({preventScroll:true})},{once:true});
    document.addEventListener('dm:logout',close);
    window.dmPapiBalikciClassroom=session;
-   frame.src='papi-balikci-sinif/index.html?v=20261207-classroom-fit';
+   frame.src='papi-balikci-sinif/index.html?v=20261207-classroom-perf';
    dialog.append(frame);document.body.append(dialog);dialog.showModal();
   };
   return card
@@ -830,6 +831,24 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const card=document.createElement('button');card.type='button';card.id='premiumCloudFlightActivity';card.className='az-gcard';
    card.setAttribute('onclick','premiumBulutUcusuAc()');card.innerHTML='<div class="az-gcard-title">Kaptan Pilot Papi</div>';grid.append(card);
   }
+  if(window.dmTeacherPortalMode){
+   // Card metadata is enough to render the classroom shelf before a game is selected.
+   for(const [id,title,open] of [
+    ['papiCardsActivity','Papi Kartları',()=>window.dmPapiCards?.open()],
+    ['wordWheelActivity','Papi’nin Kelime Çarkı',()=>window.dmWordWheel?.openFromCard()]
+   ]){
+    if(grid.querySelector('#'+id))continue;
+    const card=document.createElement('button');card.id=id;card.type='button';card.className='az-gcard dm-toy-card';
+    card.dataset.dmParty='free';card.innerHTML='<div class="az-gcard-title">'+title+'</div>';
+    let opening=false;
+    card.onclick=async()=>{
+     if(opening)return;
+     opening=true;
+     try{await open();}finally{opening=false;}
+    };
+    grid.append(card);
+   }
+  }
   if(!grid.querySelector('#castleWarsActivity')){const card=document.createElement('button');card.id='castleWarsActivity';card.type='button';card.className='az-gcard';card.setAttribute('onclick','window.dmCastleWars.open()');card.innerHTML='<div class="az-gcard-title">Kale Savaşları 3D</div>';grid.append(card);}
   if(!grid.querySelector('#tugOfWarActivity')){const card=document.createElement('button');card.id='tugOfWarActivity';card.type='button';card.className='az-gcard';card.setAttribute('onclick','window.dmTugOfWar.open()');card.innerHTML='<div class="az-gcard-title">Halat Çekme Stadyumu</div>';grid.append(card);}
   if(!grid.querySelector('#sentenceRaceActivity')){const card=document.createElement('button');card.id='sentenceRaceActivity';card.type='button';card.className='az-gcard';card.setAttribute('onclick','window.dmSentenceRace.open()');card.innerHTML='<div class="az-gcard-title">Cümle Yarışı</div>';grid.append(card);}
@@ -869,7 +888,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Kale Savaşları 3D';
    frame.allow='autoplay; fullscreen';
    frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0;';
-   frame.src='kale-savaslari-3d/index.html?v=20261207-setup-fit';
+   frame.src='kale-savaslari-3d/index.html?v=20261207-classroom-perf';
    frame.onload=()=>{
     try{
      const rows=Array.isArray(window.masterKelimeHavuzu)?window.masterKelimeHavuzu:[];

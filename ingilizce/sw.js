@@ -2,15 +2,21 @@
    Diji-Medu İngilizce · Service Worker
    Bu dosyayı index.html ile AYNI klasöre yükleyin:  /ingilizce/sw.js
    - Sayfa: önce internetten, yoksa cihazdaki son kopyadan açılır
-   - JS / CSS / JSON: önce internet (her zaman güncel), yoksa cihazdaki kopya
+   - JS / CSS / JSON: önce internet, yalnız bu sürüme sabitlenen sınıf dosyaları önce cihazdan
    - Görseller ve yazı tipleri: cihazdan (hızlı, internetsiz de çalışır)
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v713-durak-akisi-20261207';
+const SURUM = 'diji-v714-classroom-perf-20261207';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
+// Cache-first only for the exact URLs published by this release. Keep teacher
+// navigation, authentication and unversioned links on their existing paths.
+const PINNED_CLASSROOM_FILES = new Set([
+  'activity-ui.js', 'lazy-games.js', 'teacher-classroom.js',
+  'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
+].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
 const DIS_KAYNAK = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
 /* Ana sayfanın çevrimdışı kopyasını ASLA değiştirmemesi gereken sayfalar:
    hukuki / hesap sayfaları, deneme ve doğrulama akışları, şifre yenileme ve tüm tasarım önizlemeleri. */
@@ -37,8 +43,19 @@ self.addEventListener('fetch', e => {
       r.mode === 'cors') {
     e.respondWith(sharedVoiceResponse(r)); return;
   }
-  if (url.origin===self.location.origin && (url.pathname.includes('/papi-farm/')||url.pathname.includes('/word-goal-3d/')||url.pathname.includes('/kale-savaslari-3d/')||url.pathname.includes('/kelime-yarisi/')||url.pathname.includes('/papi-hazine-avi/')||url.pathname.includes('/tahta/'))) return; // Farm, 3D sub-apps & smartboard pairing are never cached as the portal page.
+  if (url.origin===self.location.origin && (url.pathname.includes('/papi-balikci-sinif/')||url.pathname.includes('/papi-farm/')||url.pathname.includes('/word-goal-3d/')||url.pathname.includes('/kale-savaslari-3d/')||url.pathname.includes('/kelime-yarisi/')||url.pathname.includes('/papi-hazine-avi/')||url.pathname.includes('/tahta/'))) return; // Farm, 3D sub-apps & smartboard pairing are never cached as the portal page.
   if (url.hostname.endsWith('supabase.co')) return;                 /* API: dokunma */
+  if (url.origin === self.location.origin && r.mode !== 'navigate' &&
+      PINNED_CLASSROOM_FILES.has(url.pathname + url.search)) {
+    const cache = caches.open(KAYNAK).catch(() => null);
+    const cached = cache.then(c => c?.match(r)).catch(() => null);
+    const network = cached.then(hit => hit ? null : fetch(r));
+    e.respondWith(cached.then(hit => hit || network));
+    e.waitUntil(network.then(async response => {
+      if (response?.ok && !response.redirected) await (await cache)?.put(r,response.clone());
+    }).catch(() => {}));
+    return;
+  }
   // Teacher account transition must not run an older cached authorization/UI script.
   if (url.pathname.endsWith('/teacher-portal-boot.js')) {
     e.respondWith(fetch(r,{cache:'no-store'}).catch(async()=>{

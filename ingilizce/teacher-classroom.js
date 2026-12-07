@@ -27,7 +27,8 @@
   let page, body, owner, classes, report, controller, current, previousFocus, detail, selected, printable, pdfLibrary;
   const desktop=window.matchMedia('(min-width: 1030px)');
   const native=()=>Boolean(window.Capacitor?.isNativePlatform?.());
-  let state;
+  let state, snapshot, refreshPending = false;
+  const snapshotAge = 30000;
 
   async function request(action, data = {}, signal, service = 'teacher-classes') {
     if (!owner || owner !== session()) throw Error('Öğretmen oturumun değişti. Sınıfım ekranını yeniden aç.');
@@ -43,7 +44,7 @@
         signal: requestController.signal
       });
       const result = await response.json().catch(() => ({}));
-      if (!response.ok || !result.ok) throw Error(result.mesaj || 'Veriler alınamadı. Tekrar dene.');
+      if (!response.ok || !result.ok) throw Object.assign(Error(result.mesaj || 'Veriler alınamadı. Tekrar dene.'),{status:response.status});
       return result;
     } finally {
       clearTimeout(timer);
@@ -57,13 +58,17 @@
     page?.remove();
     page = body = detail = null;
     selected = null;
+    refreshPending = false;
     report = classes = current = null;
     document.body.classList.remove('tp-league-active','tcw-mobile-detail');
     window.dmTeacherDockSync?.();
   }
 
   function open(options = {}) {
-    if (page && owner !== session()) close();
+    if (owner !== session()) {
+      if (page) close();
+      snapshot = state = null;
+    }
     if (page && !options.tab && !options.classId) {
       page.scrollTo({ top:0, behavior:'smooth' });
       return;
@@ -77,7 +82,7 @@
       page = document.createElement('main');
       page.id = 'dmTeacherClassroom';
       page.setAttribute('aria-label','Sınıfım');
-      page.innerHTML = '<div class="tcw-wrap"><div data-tcw-head></div><section data-tcw-body></section></div>';
+      page.innerHTML = '<div class="tcw-wrap"><div data-tcw-head></div><p class="tcw-muted" data-tcw-sync role="status" hidden></p><section data-tcw-body></section></div>';
       document.body.append(page);
       document.body.classList.add('tp-league-active');
       window.dmTeacherDockSync?.();
@@ -85,9 +90,21 @@
       page.addEventListener('click', onClick);
       page.addEventListener('change', onChange);
       page.addEventListener('input', onInput);
+      page.addEventListener('focusout',()=>queueMicrotask(paintRefresh));
     }
-    state = {tab:tabs[options.tab] ? options.tab : 'overview', classId:options.classId || state?.classId || '', days:7, search:'', filter:'all', sort:'name'};
-    void load(true);
+    state = {
+      tab:tabs[options.tab] ? options.tab : state?.tab || 'overview',
+      classId:options.classId || state?.classId || '',
+      days:state?.days || 7, search:'', filter:'all', sort:'name'
+    };
+    const cached = snapshot?.owner === owner && snapshot.classId === state.classId &&
+      snapshot.days === state.days && Date.now() - snapshot.time <= snapshotAge && snapshot;
+    if (cached) {
+      ({classes,current,report} = cached);
+      header();
+      render();
+    }
+    void load(true, Boolean(cached));
     page.querySelector('h1')?.focus({preventScroll:true});
   }
 
@@ -104,43 +121,107 @@
       '<nav class="tcw-tabs" aria-label="Sınıfım bölümleri">'+Object.entries(tabs).map(([k,text])=>'<button type="button" data-tab="'+k+'" aria-pressed="'+(state.tab===k)+'">'+text+'</button>').join('')+'</nav>';
   }
 
-  async function load(refreshClasses = false) {
-    detail?.close();
+  function syncMessage(message = '') {
+    const label = page?.querySelector('[data-tcw-sync]');
+    if (!label) return;
+    label.hidden = !message;
+    label.textContent = message;
+  }
+
+  async function load(refreshClasses = false, keepView = false) {
     controller?.abort();
     controller = new AbortController();
     const signal = controller.signal;
-    report = null;
-    current = null;
-    header();
-    body.innerHTML = '<div class="tcw-state" role="status">Sınıf verileri yükleniyor…</div>';
+    const token = owner;
+    const isCurrent = () => !signal.aborted && page && token === session();
+    syncMessage();
+    refreshPending = false;
+    if (!keepView) {
+      detail?.close();
+      report = current = null;
+      header();
+      body.innerHTML = '<div class="tcw-state" role="status">Sınıf verileri yükleniyor…</div>';
+    }
     try {
       const list = refreshClasses || !classes ? await request('list', {}, signal) : classes;
-      if (signal.aborted) return;
-      classes = list;
-      current = list.classes.find(c => c.id === state.classId) || list.classes[0];
-      state.classId = current?.id || '';
-      if (list.plan === 'free') state.days = 7;
-      header();
-      if (!current) {
+      if (!isCurrent()) return;
+      const next = list.classes.find(c => c.id === state.classId) || list.classes[0];
+      if (!next) {
+        snapshot = report = current = null;
+        classes = list;
+        state.classId = '';
+        if (list.plan === 'free') state.days = 7;
+        header();
         body.innerHTML = '<div class="tcw-state">'+icon('school')+'<h2>İlk sınıfını oluştur</h2><p>Şubeni eklediğinde öğrenci listesi ve raporlar burada açılır.</p>'+
           (list.unassigned?.length ? '<p>'+num(list.unassigned.length)+' öğrencinin henüz tanımlı bir sınıfı yok.</p>' : '')+
           '<button class="tcw-primary" data-tcw="manage">Sınıfı Yönet</button></div>';
         return;
       }
-      const data = await request('workspace', {classId:current.id,days:state.days}, signal);
-      if (signal.aborted) return;
+      const days = list.plan === 'free' ? 7 : state.days;
+      const sameScope = next.id === state.classId && days === state.days && list.plan === classes?.plan;
+      if (keepView && !sameScope) {
+        snapshot = report = current = null;
+        detail?.close();
+        keepView = false;
+        body.innerHTML = '<div class="tcw-state" role="status">Sınıf verileri yükleniyor…</div>';
+      }
+      if (!keepView) {
+        classes = list;
+        current = next;
+        state.classId = next.id;
+        state.days = days;
+        header();
+      }
+      const data = await request('workspace', {classId:next.id,days}, signal);
+      if (!isCurrent()) return;
+      const changed = !keepView || JSON.stringify(report) !== JSON.stringify(data) ||
+        JSON.stringify(classes) !== JSON.stringify(list);
+      classes = list;
+      current = next;
       report = data;
       state.days = data.days;
-      header();
-      render();
+      snapshot = {owner:token,classId:next.id,days:data.days,classes:list,current:next,report:data,time:Date.now()};
+      if (changed) {
+        refreshPending = true;
+        paintRefresh();
+      }
     } catch (error) {
-      if (signal.aborted) return;
+      if (!isCurrent()) return;
+      if (keepView && ![401,403,404].includes(error.status)) {
+        syncMessage('Sınıf verileri yenilenemedi. Son alınan veriler gösteriliyor.');
+        return;
+      }
+      snapshot = report = current = null;
+      detail?.close();
       body.innerHTML = '<div class="tcw-state" role="alert"><h2>Sınıf verileri alınamadı</h2><p>'+esc(error.name==='TimeoutError'?'Bağlantı zaman aşımına uğradı.':error.message)+'</p><button class="tcw-primary" data-tcw="refresh">Tekrar dene</button></div>';
     }
   }
 
+  function paintRefresh() {
+    if (!refreshPending || !page || !report || detail) return;
+    const focus = document.activeElement;
+    if (page.contains(focus) && focus.matches('input,select,textarea')) return;
+    refreshPending = false;
+    const tab = focus?.dataset.tab;
+    const action = focus?.dataset.tcw;
+    header();
+    render();
+    if (focus?.tagName === 'H1') page.querySelector('h1')?.focus({preventScroll:true});
+    else if (tab || action) {
+      [...page.querySelectorAll('[data-tab],[data-tcw]')].find(button=>
+        tab ? button.dataset.tab===tab : button.dataset.tcw===action
+      )?.focus({preventScroll:true});
+    }
+  }
+
+  function invalidate() {
+    snapshot = null;
+    if (page && owner === session()) void load(true, Boolean(report));
+  }
+
   const hasPremium = () => classes?.plan === 'premium_pro';
   const hasHistory = () => classes?.plan === 'pro' || hasPremium();
+
   function attention(person) {
     if (!report || !person) return '';
     const cutoff = Date.parse(report.to) - 7 * 86400000;
@@ -284,6 +365,7 @@
       body?.classList.remove('tcw-split');
       body?.querySelector('[aria-current="true"]')?.removeAttribute('aria-current');
       origin?.focus({preventScroll:true});
+      paintRefresh();
     },{once:true});
     detail=d;
     if(inline){
@@ -406,6 +488,7 @@
       try {
         const result=await request('teacherPortalRubric',{studentId:person.id,...Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,Number(v)]))},undefined,'diji-api');
         if(!form.isConnected)return;
+        invalidate();
         form.replaceChildren();
         form.textContent='Değerlendirme kaydedildi. Genel ortalama '+num(result.average)+'.';
         saved();
@@ -611,7 +694,7 @@
         filter.disabled=true;
         try {
           await request('removeFromClass',{classId:group.id,studentIds:chosen.map(row=>row.querySelector('input').value)});
-          if(page && owner===session())await load(true);
+          if(owner===session())invalidate();
         } catch(error) {
           message.textContent=error.message;
           filter.disabled=false;
@@ -634,8 +717,8 @@
       detail.close();
       if(action==='roster')void manageRoster(current);
       if(action==='invite')window.dmTeacherInvites.open(current.code);
-      if(action==='classes')window.dmTeacherClassesOpen({classId:current?.id,onClose:changed=>{if(changed&&page)void load(true);}});
-      if(action==='students')window.dmTeacherPortal.addStudents(current,()=>{if(page)void load(true);});
+      if(action==='classes')window.dmTeacherClassesOpen({classId:current?.id});
+      if(action==='students')window.dmTeacherPortal.addStudents(current);
     };
   }
 
@@ -760,8 +843,18 @@
   document.addEventListener('dm:teacher-performance',e=>{
     const person=report?.students.find(p=>p.id===e.detail?.studentId);
     if(person)person.points=e.detail.points;
+    invalidate();
   });
-  document.addEventListener('dm:login',()=>{if(page&&owner!==session())close();});
+  document.addEventListener('dm:login',()=>{
+    if(owner===session())return;
+    if(page)close();
+    snapshot = state = null;
+  });
+  document.addEventListener('dm:logout',()=>{
+    if(page)close();
+    snapshot = state = null;
+  });
+  document.addEventListener('dm:teacher-classroom-changed',invalidate);
   window.dmTeacherClassroom={open,close};
   window.dmTeacherLeagueOpen=()=>open();
   window.dmTeacherLeagueClose=close;

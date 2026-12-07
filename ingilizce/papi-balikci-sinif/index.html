@@ -104,10 +104,30 @@ function drawFish(f,t){
 }
 
 let portal,pool=[],players=[],frameId=0,matchOver=false,audio;
+const canvasSizes=typeof ResizeObserver==='function'?new ResizeObserver(resizeCanvases):null;
+function resizeCanvases(){
+ if(matchOver)return;
+ for(const p of players){
+  p.width=p.canvas.clientWidth;p.height=p.canvas.clientHeight;
+  const ratio=Math.min(devicePixelRatio,2);
+  const width=Math.round(p.width*ratio),height=Math.round(p.height*ratio);
+  if(!width||!height)continue;
+  if(p.canvas.width!==width||p.canvas.height!==height){p.canvas.width=width;p.canvas.height=height;}
+  p.ctx.setTransform(ratio,0,0,ratio,0,0);
+ }
+}
+function stopDrawing(){
+ cancelAnimationFrame(frameId);frameId=0;
+}
+function resumeDrawing(){
+ if(!frameId&&!document.hidden&&players.length&&!matchOver)frameId=requestAnimationFrame(frame);
+}
+addEventListener('resize',resizeCanvases);
+document.addEventListener('visibilitychange',()=>document.hidden?stopDrawing():resumeDrawing());
 try{if(parent!==window&&parent.dmTeacherPortalMode)portal=parent.dmPapiBalikciClassroom}catch{}
 get('close').onclick=get('setup-close').onclick=()=>portal?.close();
 get('settings').onclick=()=>{
- cancelAnimationFrame(frameId);get('clock').hidden=true;players=[];arenas.replaceChildren();arenas.hidden=true;form.hidden=false;get('settings').hidden=true;
+ stopDrawing();canvasSizes?.disconnect();get('clock').hidden=true;players=[];arenas.replaceChildren();arenas.hidden=true;form.hidden=false;get('settings').hidden=true;
 };
 arenas.oncontextmenu=arenas.ondragstart=event=>event.preventDefault();
 arenas.onpointerdown=event=>{
@@ -179,7 +199,7 @@ function question(p){
  const words=shuffled([p.target,...shuffled(p.words.filter(w=>w!==p.target)).slice(0,3)]);
  p.fish=words.map((word,i)=>{
   const btn=document.createElement('button');btn.type='button';btn.className='fish';btn.textContent=word.en;btn.dataset.player=p.id;btn.dataset.fish=i;
-  btn.style.top=(40+i*15)+'%';
+  btn.style.top=(40+i*15)+'%';btn.style.left='50%';
   return {word,btn,label:word.en,shape:i,hue:palette[i],phase:Math.random()*6.28,speed:.75+Math.random()*.5,y:40+i*15,x:50};
  });
  p.fishLayer.replaceChildren(...p.fish.map(f=>f.btn))
@@ -199,7 +219,7 @@ function answer(p,now){
  if(right&&now<deadline)question(p)
 }
 function finish(){
- matchOver=true;
+ matchOver=true;canvasSizes?.disconnect();
  for(const p of players)if(p.line&&p.line.start+430<=deadline)answer(p,deadline);
  const best=Math.max(...players.map(p=>p.correct));
  const tie=players.filter(p=>p.correct===best).length>1;
@@ -211,21 +231,23 @@ function finish(){
  }
 }
 function frame(now){
+ frameId=0;
  const left=Math.max(0,Math.ceil((deadline-now)/1000))+' sn';
  const clock=get('clock');if(clock.textContent!==left)clock.textContent=left;
  if(now>=deadline){finish();return}
  for(const p of players){
   if(matchOver)break;
-  w=p.canvas.clientWidth;h=p.canvas.clientHeight;
+  w=p.width;h=p.height;
   if(!w||!h)continue;
-  const ratio=Math.min(devicePixelRatio,2);
-  const width=Math.round(w*ratio),height=Math.round(h*ratio);
-  if(p.canvas.width!==width||p.canvas.height!==height){p.canvas.width=width;p.canvas.height=height}
-  ctx=p.canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);
-  scene(now/1000);
+  ctx=p.ctx;
+  const time=now/1000;
+  scene(time);
   for(const f of p.fish){
-   const t=now/1000*f.speed+f.phase;
-   f.x=50+25*Math.sin(t);f.btn.style.left=f.x+'%'; const visual={...f,x:w*f.x/100,y:h*f.y/100,facing:Math.cos(t)<0?-1:1};drawFish(visual,now/1000)
+   const t=time*f.speed+f.phase;
+   f.x=50+25*Math.sin(t);
+   f.btn.style.transform='translate3d(calc(-50% + '+(w*(f.x-50)/100)+'px),calc(-50% + 8px),0)';
+   const visual={...f,x:w*f.x/100,y:h*f.y/100,facing:Math.cos(t)<0?-1:1};
+   drawFish(visual,time);
   }
   if(p.line){
    const progress=Math.min(1,(now-p.line.start)/430),f=p.line.fish;
@@ -236,11 +258,14 @@ function frame(now){
   }
   if(p.lockUntil){
    const remaining=p.lockUntil-now;
-   if(remaining>0)p.feedback.textContent='Yanlış · '+(remaining/1000).toFixed(1)+' sn bekle';
+   if(remaining>0){
+    const label='Yanlış · '+(remaining/1000).toFixed(1)+' sn bekle';
+    if(p.feedback.textContent!==label)p.feedback.textContent=label;
+   }
    else{p.lockUntil=0;p.feedback.textContent='Tekrar olta atabilirsin.'}
   }
  }
- if(!matchOver)frameId=requestAnimationFrame(frame)
+ resumeDrawing();
 }
 form.onsubmit=event=>{
  event.preventDefault();const words=selected(),count=Number(get('players').value);
@@ -251,9 +276,12 @@ form.onsubmit=event=>{
   el.innerHTML='<canvas aria-hidden="true"></canvas><div class="hud"><span>Oyuncu '+(id+1)+'</span><b></b></div><strong class="prompt"></strong><div class="fish-layer"></div><svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="0.6" vector-effect="non-scaling-stroke"/></svg><div class="flash"></div><p class="feedback">Doğru balığa dokun.</p><strong class="result" hidden></strong>';
   arenas.append(el);const find=s=>el.querySelector(s);
   const p={id,canvas:find('canvas'),words,deck:[],fish:[],correct:0,xp:0,lockUntil:0,line:null,prompt:find('.prompt'),score:find('.hud b'),feedback:find('.feedback'),result:find('.result'),fishLayer:find('.fish-layer'),flash:find('.flash'),hook:find('path')};
+  p.ctx=p.canvas.getContext('2d');
   question(p);score(p);return p
  });
- frameId=requestAnimationFrame(frame)
+ resizeCanvases();
+ for(const p of players)canvasSizes?.observe(p.canvas);
+ resumeDrawing();
 };
 void loadWords();
 </script></html>

@@ -11,8 +11,8 @@ const gameStyles = ['classroom-setup', 'cumle-yarisi', 'halat-cekme', 'kelime-go
 const styles = [...site.matchAll(/<link\b[^>]*href="([^"?]+)\.css[^"]*"[^>]*>/g)]
   .map(match => match[1]).filter(name => gameStyles.includes(name))
   .map(name => '<link rel="stylesheet" href="' + name + '.css">').join('');
-const scripts = ['halat-cekme', 'cumle-yarisi', 'kelime-golu', 'word-wheel', 'papi-cards',
-  'activity-ui', 'game-launch', 'game-viewport'];
+const scripts = ['halat-cekme', 'cumle-yarisi', 'kelime-golu',
+  'activity-ui', 'lazy-games', 'game-launch', 'game-viewport'];
 const games = [
   { id:'castleWarsActivity', frame:'#dmCastleWarsOverlay iframe', card:'#setup-overlay .modal', close:'#btn-modal-exit', start:'#btn-start' },
   { id:'tugOfWarActivity', card:'.dm-hc-setup-card', close:'[data-hc-setup-close]', start:'[data-hc-start]' },
@@ -60,7 +60,14 @@ async function bounds(card, closeSelector, startSelector) {
     });
     for (const [width,height,safe] of [[320,568,20],[390,844,47],[667,375,0],[844,390,0],[1180,768,0]]) {
       await page.setViewportSize({width,height});
+      const engines = [];
+      const trackEngine = request => {
+        const file = new URL(request.url()).pathname.slice(1);
+        if (['papi-cards.js','word-wheel.js','solo-arcade.js','mola-vakti.js'].includes(file)) engines.push(file);
+      };
+      page.on('request', trackEngine);
       await page.goto('https://classroom.test/');
+      assert.deepEqual(engines,[],'the classroom shelf must show without game engine requests');
       await page.evaluate(safe => document.documentElement.style.setProperty('--test-safe',safe+'px'),safe);
       for (const game of games) {
         await page.locator('.gg-overview [data-gg-source="'+game.id+'"]').click();
@@ -99,10 +106,25 @@ async function bounds(card, closeSelector, startSelector) {
         assert(layout.close.x>layout.card.x+layout.card.width/2 && layout.close.y<layout.card.y+28,detail);
         assert(layout.scroll.every(value=>value<=1),detail);
         if (game.id === 'sentenceRaceActivity') assert.equal(layout.shadow,'none',detail);
+        if (game.id === 'papi-balikci-sinif' && width === 844) {
+          await card.locator('#grade-picks button').first().click();
+          await card.locator('#unit-picks button').first().click();
+          await card.locator(game.start).click();
+          const fish = context.locator('.arena .fish').first();
+          await fish.waitFor({state:'visible'});
+          assert(await context.locator('.arena canvas').evaluate(canvas=>canvas.width>0&&canvas.height>0));
+          await fish.dispatchEvent('pointerdown',{button:0,pointerType:'touch',bubbles:true});
+          await context.getByText('Olta atıldı…',{exact:true}).waitFor({state:'visible'});
+          await context.locator('#settings').click();
+          await card.waitFor({state:'visible'});
+          assert.equal(await context.locator('.arena canvas').count(),0);
+        }
         await close.click();
         if (game.frame) await page.locator(game.frame).waitFor({state:'detached'});
         else await card.waitFor({state:'detached'});
       }
+      assert.deepEqual(engines,['papi-cards.js','word-wheel.js']);
+      page.off('request',trackEngine);
       console.log('PASS seven teacher game setups at '+width+'×'+height);
     }
   } finally {
