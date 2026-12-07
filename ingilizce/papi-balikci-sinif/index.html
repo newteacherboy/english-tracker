@@ -1,0 +1,139 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papi Balıkçı · Sınıfta Oyna</title>
+<style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;overscroll-behavior:none;background:#082b41;color:white;font:600 clamp(14px,1.7vw,23px) system-ui}main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px}header,.hud{display:flex;justify-content:space-between;align-items:center;gap:8px}h1,p{margin:0}h1{font-size:clamp(20px,3vw,38px)}button,select{font:inherit;border:0;border-radius:12px;padding:.5em .85em;min-height:38px}button{cursor:pointer;color:#082b41;background:#a3f2e1;font-weight:800}button:disabled{opacity:.6;cursor:default}#setup{align-self:center;justify-self:center;width:min(630px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;background:#10435a;border-radius:20px;padding:clamp(14px,3vw,34px)}label{display:grid;gap:4px}[hidden]{display:none!important}#arenas{display:grid;grid-template-columns:repeat(var(--players),minmax(0,1fr));gap:8px;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}.arena{position:relative;overflow:hidden;border-radius:14px;min-height:0;background:linear-gradient(#9ee4ed 0 23%,#1686aa 23.3%,#082942 100%)}.hud,.prompt,.feedback,.result{position:absolute;background:#092c43e8;border-radius:9px;padding:4px 7px}.hud{inset:6px 6px auto;font-size:clamp(11px,1.45vw,20px)}.prompt{top:25%;left:5%;width:90%;text-align:center;overflow-wrap:anywhere}.boat{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:clamp(21px,6vh,62px);pointer-events:none}.feedback{bottom:5px;left:5%;width:90%;text-align:center;font-size:clamp(11px,1.4vw,18px)}.result{inset:36% 9% auto;text-align:center;z-index:3}.fish{position:absolute;transform:translate(-50%,-50%);min-height:26px;max-width:78%;padding:4px 12px;border-radius:65% 45% 45% 65%;background:linear-gradient(140deg,#fff7,var(--fish) 55%,#0a2843);color:#fff;text-shadow:0 1px 4px #000,0 1px 2px #000;font-size:clamp(11px,1.8vw,23px);overflow-wrap:anywhere;touch-action:none}.fish::before{content:'';position:absolute;right:94%;top:20%;width:14px;height:60%;background:var(--fish);clip-path:polygon(0 0,100% 50%,0 100%)}.fish.reverse::before{left:94%;right:auto;transform:scaleX(-1)}.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.flash{position:absolute;inset:0;pointer-events:none;z-index:2}.good,.bad{animation:flash .5s both}.good{background:#30f38a70}.bad{background:#ff334e75}@keyframes flash{to{opacity:0}}@media(max-width:640px) and (orientation:portrait){#arenas{grid-template-columns:1fr;grid-template-rows:repeat(var(--players),minmax(0,1fr))}.boat{font-size:22px}.prompt{top:18%;padding:1px}.fish{font-size:12px;min-height:20px;padding:2px 10px}.feedback{bottom:1px;padding:0 4px}}
+</style>
+<main><header><h1>Papi Balıkçı</h1><button id="settings" hidden>Yeni tur</button><button id="close" aria-label="Oyunu kapat">×</button></header>
+<form id="setup"><label>Sınıf<select id="grade" required></select></label><label>Ünite<select id="unit" required></select></label><label>Oyuncu sayısı<select id="players"><option value="1">1 oyuncu</option><option value="2">2 oyuncu</option><option value="3">3 oyuncu</option></select></label><p id="status" role="status">Kelime havuzu yükleniyor…</p><button id="start" disabled>Avı başlat</button></form>
+<section id="arenas" aria-label="Oyuncuların av alanları" hidden></section></main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const form=get('setup'),grade=get('grade'),unit=get('unit'),arenas=get('arenas'),status=get('status'),start=get('start'),goal=15;
+const colors=['#e66632','#159e83','#a746b7','#ca8c26'];
+let portal,pool=[],players=[],frameId=0,matchOver=false,audio;
+try{if(parent!==window&&parent.dmTeacherPortalMode)portal=parent.dmPapiBalikciClassroom}catch{}
+get('close').onclick=()=>portal?.close();
+get('settings').onclick=()=>{
+ cancelAnimationFrame(frameId);players=[];arenas.replaceChildren();arenas.hidden=true;form.hidden=false;get('settings').hidden=true;
+};
+arenas.oncontextmenu=arenas.ondragstart=event=>event.preventDefault();
+arenas.onpointerdown=event=>{
+ if(event.pointerType==='mouse'&&event.button!==0){event.preventDefault();return}
+ event.preventDefault();
+ const button=event.target.closest('.fish');
+ if(!button)return;
+ const p=players[Number(button.dataset.player)];
+ const f=p?.fish[Number(button.dataset.fish)];
+ if(f)cast(p,f,performance.now());
+};
+arenas.onkeydown=event=>{
+ if(!['Enter',' '].includes(event.key)||event.repeat)return;
+ const button=event.target.closest('.fish');
+ if(!button)return;
+ event.preventDefault();
+ const p=players[Number(button.dataset.player)],f=p?.fish[Number(button.dataset.fish)];
+ if(f)cast(p,f,performance.now());
+};
+const norm=v=>v.toLocaleLowerCase('tr');
+function selected(){
+ const english=new Set(),turkish=new Set();
+ return pool.filter(w=>{
+  if(w.grade!==Number(grade.value)||w.unit!==Number(unit.value)||english.has(norm(w.en))||turkish.has(norm(w.tr)))return false;
+  english.add(norm(w.en));turkish.add(norm(w.tr));return true;
+ });
+}
+function choices(el,values,label){el.replaceChildren(...[...new Set(values)].sort((a,b)=>a-b).map(n=>new Option(n+'. '+label,n)))}
+function sync(){const n=selected().length;start.disabled=n<4;status.textContent=n<4?'Bu ünitede en az 4 farklı kelime gerekiyor.':'15 doğru balık · Yanlışta 2 saniye bekleme'}
+function units(){choices(unit,pool.filter(w=>w.grade===Number(grade.value)).map(w=>w.unit),'ünite');sync()}
+grade.onchange=units;unit.onchange=sync;
+async function loadWords(){
+ if(!portal){status.textContent='Bu oyun öğretmen panelinden açılır.';return}
+ try{
+  pool=(await portal.words()).map(w=>({grade:Number(w.sinif),unit:Number(w.unite),en:String(w.ingilizce||'').trim(),tr:String(w.turkce||'').trim()})).filter(w=>w.grade>0&&w.grade<=12&&w.unit>0&&w.en&&w.tr);
+  choices(grade,pool.map(w=>w.grade),'sınıf');units()
+ }catch{status.textContent='Kelime havuzu yüklenemedi. Oyunu yeniden aç.'}
+}
+function shuffled(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+ return copy
+}
+function sound(type){
+ try{
+  audio??=new AudioContext();audio.resume().catch(()=>{});
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  const frequencies={cast:[370,150],right:[530,860],wrong:[150,65]}[type];
+  o.frequency.setValueAtTime(frequencies[0],t);o.frequency.exponentialRampToValueAtTime(frequencies[1],t+.15);
+  g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.21);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)
+ }catch{}
+}
+function question(p){
+ if(!p.deck.length){
+  p.deck=shuffled(p.words);
+  if(p.deck[0]===p.target)[p.deck[0],p.deck[1]]=[p.deck[1],p.deck[0]];
+ }
+ p.target=p.deck.shift();p.prompt.textContent=p.target.tr;
+ const words=shuffled([p.target,...shuffled(p.words.filter(w=>w!==p.target)).slice(0,3)]);
+ p.fish=words.map((word,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='fish';btn.textContent=word.en;btn.dataset.player=p.id;btn.dataset.fish=i;
+  btn.style.setProperty('--fish',colors[i]);btn.style.top=(40+i*15)+'%';
+  return {word,btn,phase:Math.random()*6.28,speed:.75+Math.random()*.5,y:40+i*15,x:50};
+ });
+ p.fishLayer.replaceChildren(...p.fish.map(f=>f.btn))
+}
+function score(p){p.score.textContent=p.correct+'/'+goal+' · '+p.xp+' XP'}
+function cast(p,f,time){
+ if(matchOver||p.line||time<p.lockUntil)return;
+ p.line={fish:f,start:time};p.feedback.textContent='Olta atıldı…';sound('cast')
+}
+function answer(p,now){
+ const right=p.line.fish.word===p.target;
+ p.line=null;p.hook.setAttribute('d','');
+ p.flash.className='flash';void p.flash.offsetWidth;p.flash.classList.add(right?'good':'bad');
+ if(right){p.correct++;p.xp+=5;p.feedback.textContent='Doğru · +5 XP';sound('right')}
+ else{p.xp-=3;p.lockUntil=now+2000;sound('wrong')}
+ score(p);
+ if(p.correct===goal){
+  matchOver=true;for(const lane of players){
+   lane.line=null;lane.hook.setAttribute('d','');lane.result.hidden=false;
+   lane.result.textContent=(lane===p?'Kazandın!':'Yarış bitti')+' · '+lane.correct+'/'+goal+' balık';
+   lane.fish.forEach(f=>f.btn.disabled=true);
+  }
+ }else if(right)question(p)
+}
+function frame(now){
+ for(const p of players){
+  if(matchOver)break;
+  for(const f of p.fish){
+   const t=now/1000*f.speed+f.phase;
+   f.x=50+25*Math.sin(t);f.btn.style.left=f.x+'%';f.btn.classList.toggle('reverse',Math.cos(t)<0)
+  }
+  if(p.line){
+   const progress=Math.min(1,(now-p.line.start)/430),f=p.line.fish;
+   const x=55+(f.x-55)*progress,y=21+(f.y-21)*progress;
+   p.hook.setAttribute('d','M55 21 Q '+(x+5)+' '+((21+y)/2)+' '+x+' '+y+' q0 4 3 2');
+   if(progress===1)answer(p,now)
+  }
+  if(p.lockUntil){
+   const remaining=p.lockUntil-now;
+   if(remaining>0)p.feedback.textContent='Yanlış · '+(remaining/1000).toFixed(1)+' sn bekle';
+   else{p.lockUntil=0;p.feedback.textContent='Tekrar olta atabilirsin.'}
+  }
+ }
+ if(!matchOver)frameId=requestAnimationFrame(frame)
+}
+form.onsubmit=event=>{
+ event.preventDefault();const words=selected(),count=Number(get('players').value);
+ if(words.length<4||![1,2,3].includes(count))return;
+ matchOver=false;form.hidden=true;arenas.hidden=false;get('settings').hidden=false;arenas.style.setProperty('--players',count);
+ players=Array.from({length:count},(_,id)=>{
+  const el=document.createElement('article');el.className='arena';el.setAttribute('aria-label',(id+1)+'. oyuncu');
+  el.innerHTML='<div class="hud"><span>Oyuncu '+(id+1)+'</span><b></b></div><span class="boat" aria-hidden="true">🦜🛶</span><strong class="prompt"></strong><div class="fish-layer"></div><svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="0.6" vector-effect="non-scaling-stroke"/></svg><div class="flash"></div><p class="feedback">Doğru balığa dokun.</p><strong class="result" hidden></strong>';
+  arenas.append(el);const find=s=>el.querySelector(s);
+  const p={id,words,deck:[],fish:[],correct:0,xp:0,lockUntil:0,line:null,prompt:find('.prompt'),score:find('.hud b'),feedback:find('.feedback'),result:find('.result'),fishLayer:find('.fish-layer'),flash:find('.flash'),hook:find('path')};
+  question(p);score(p);return p
+ });
+ frameId=requestAnimationFrame(frame)
+};
+void loadWords();
+</script></html>
