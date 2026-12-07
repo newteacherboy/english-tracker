@@ -1,7 +1,17 @@
 /* Keep the teacher workspace open while child screens come and go. */
 (()=>{'use strict';
-const style=document.createElement('link');style.rel='stylesheet';style.href='teacher-workspace.css?v=20261110-spacious-home-3';document.head.append(style);
-const selectedStyle=document.createElement('link');selectedStyle.rel='stylesheet';selectedStyle.href='teacher-dashboard-selected.css?v=20261206-teacher-activities-v2';document.head.append(selectedStyle);
+function loadStyle(href){
+ const link=document.createElement('link');link.rel='stylesheet';link.href=href;
+ return new Promise(resolve=>{
+  link.onload=()=>resolve(true);
+  link.onerror=()=>resolve(false);
+  document.head.append(link);
+ });
+}
+const homeStylesReady=Promise.all([
+ loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
+ loadStyle('teacher-dashboard-selected.css?v=20261206-teacher-activities-v2')
+]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
  const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
@@ -702,7 +712,7 @@ function installCatalog(){
  $('dmStudyPracticeCatalog')?.remove();
  const help=$('yardimIcerikAlani');if(visible($('yardimModal'))&&help){const sig=items.map(x=>x.code+'|'+x.name+'|'+x.description).join(';');let box=$('dmFeatureHelp');if(!box){box=document.createElement('section');box.id='dmFeatureHelp';box.className='dm-catalog-help';help.prepend(box);helpSignature='';}if(sig!==helpSignature){helpSignature=sig;box.replaceChildren();for(const f of items){const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=f.name;p.textContent=f.description||f.howTo||guide[f.code]||(f.group==='Oyunlar'?'Oyunlar sekmesinden '+f.name+' oyununu aç; varsa sınıf ve ünite seçip başlat.':f.group+' bölümündeki '+f.name+' özelliğini kullan.');a.append(h,p);box.append(a);}}const q=String($('yardimAramaInput')?.value||'').toLocaleLowerCase('tr');for(const a of box.children)a.hidden=!!q&&!a.textContent.toLocaleLowerCase('tr').includes(q);}
 }
-window.dmTeacherWorkspace={paintBadge,refresh,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
+window.dmTeacherWorkspace={paintBadge,refresh,homeStylesReady,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
 const report=$('yoModal');if(report)watcher.observe(report,{attributes:true,attributeFilter:['class','style']});

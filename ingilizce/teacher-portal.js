@@ -935,10 +935,24 @@
 
  function teacherHomeShow(){
   teacherDashboardHide();
-  if(!mode)return;rememberRoute('home');document.getElementById('tpTeacherEmergency')?.remove();document.getElementById('tpTeacherHome')?.classList.add('is-visible');
-  document.body.classList.add('tp-home-active');document.documentElement.classList.remove('tp-home-starting');teacherDock();
+  if(!mode)return;
+  rememberRoute('home');
+  const home=document.getElementById('tpTeacherHome');
+  home?.classList.add('is-visible');
+  document.body.classList.add('tp-home-active');teacherDock();
   document.querySelector('[data-tp-home-nav]')?.classList.add('active');
   document.dispatchEvent(new Event('dm:teacher-home-visible'));
+  if(!document.documentElement.classList.contains('tp-home-starting'))return;
+  const link=document.querySelector('link[rel="stylesheet"][href*="teacher-portal.css"]');
+  const portalStyleReady=!link||link.sheet?true:new Promise(resolve=>{
+   link.addEventListener('load',()=>resolve(true),{once:true});
+   link.addEventListener('error',()=>resolve(false),{once:true});
+  });
+  Promise.all([portalStyleReady,window.dmTeacherWorkspace?.homeStylesReady??true]).then(styles=>{
+   if(!home?.classList.contains('is-visible')||!styles.every(Boolean))return;
+   document.documentElement.classList.remove('tp-home-starting');
+   document.getElementById('tpTeacherEmergency')?.remove();
+  });
  }
  function teacherHomeHide(){document.getElementById('tpTeacherHome')?.classList.remove('is-visible');document.body.classList.remove('tp-home-active');document.querySelector('[data-tp-home-nav]')?.classList.remove('active');}
  async function openTeacherOral(){
@@ -1112,7 +1126,7 @@
   const title=document.createElement('h2');title.id='dmTeacherPreviewTitle';title.textContent='🎓 Öğretmen Panelim';
   const back=document.createElement('button');back.type='button';back.textContent='← Parkur’a Dön';back.onclick=()=>wrap.close();
   head.append(title,back);
-  const statusText=document.createElement('p');statusText.className='tpv-status';statusText.setAttribute('role','status');statusText.textContent='Öğretmen erişimin kontrol ediliyor…';
+  const statusText=document.createElement('p');statusText.className='tpv-status';statusText.setAttribute('role','status');
   wrap.append(head,statusText);
   wrap.addEventListener('close',()=>{wrap.remove();renderTeacherSwitch();if(previous?.isConnected)previous.focus?.({preventScroll:true});},{once:true});
   document.body.append(wrap);
@@ -1145,32 +1159,37 @@
   statusText.after(hero);
   wrap.append(actions,grid,detail);
  }
+ let openingTeacher=false;
  async function openPersonalTeacherPanel(){
   const current=document.getElementById('dmTeacherPreview');
-  if(current?.open)return;
+  if(openingTeacher||current?.open)return;
   current?.remove();
   const token=teacherToken();
   if(token&&teacherAvailable()&&teacherAccount.branchStatus==='pending'){showBranchDialog(token,true);return;}
-  const view=teacherPanelDialog();
-  if(!token){previewTeacherPanel(view,null,'Öğretmen panelini açmak için kişisel hesabına tekrar giriş yap.');return;}
-  const active=()=>view.wrap.open&&view.wrap.isConnected&&token===teacherToken();
-  let status;
+  const showPreview=(status,message)=>previewTeacherPanel(teacherPanelDialog(),status,message);
+  if(!token){showPreview(null,'Öğretmen panelini açmak için kişisel hesabına tekrar giriş yap.');return;}
+  const active=()=>token===teacherToken();
+  let status,navigating=false;
+  openingTeacher=true;
   try{
    status=await api('teacherPortalStatus',{},token);
    if(!active())return;
    teacherAccount=status;teacherAccountToken=token;publishTeacherAccount();
-   if(!status.teacherAccount){previewTeacherPanel(view,status);return;}
-   if(status.branchStatus==='pending'){view.wrap.remove();showBranchDialog(token,true);return;}
-   if(status.state!=='approved'){previewTeacherPanel(view,status);return;}
-   if(!status.codeReady){previewTeacherPanel(view,status,'Öğretmen giriş kodun henüz hazır değil. E-posta doğrulamanı ve erişim durumunu kontrol et.');return;}
+   if(!status.teacherAccount){showPreview(status);return;}
+   if(status.branchStatus==='pending'){showBranchDialog(token,true);return;}
+   if(status.state!=='approved'){showPreview(status);return;}
+   if(!status.codeReady){showPreview(status,'Öğretmen giriş kodun henüz hazır değil. E-posta doğrulamanı ve erişim durumunu kontrol et.');return;}
    const r=await api('teacherPortalEnter',{},token);
    if(!active())return;
    const participant=await api('teacherPortalParticipant',{self:true},r.token);
    if(!active())return;
    saveState({teacherToken:r.token,name:r.name,participant,playAsSelf:true,route:'home'});
+   navigating=true;
    location.assign('./?ogretmen=1');
-  }catch(error){if(active())previewTeacherPanel(view,status,error.message||'Öğretmen paneline ulaşılamadı.');}
+  }catch(error){navigating=false;if(active())showPreview(status,error.message||'Öğretmen paneline ulaşılamadı.');}
+  finally{if(!navigating)openingTeacher=false;}
  }
+ window.addEventListener('pageshow',event=>{if(event.persisted)openingTeacher=false;});
  function queueTeacherCodeReceipt(code){
   if(!/^\d{6}$/.test(code)||lastTeacherCodeShown===code||teacherCodeReceipt===code)return;
   teacherCodeReceipt=code;
@@ -1262,9 +1281,7 @@
  // First paint must be the private teacher home even if the learner route fails.
  if(mode){
   const bootHome=()=>{try{teacherHome();if(!window.tpHomeInitialized)throw Error('Öğretmen sayfası başlatılamadı.');}catch(err){
-   console.error('[Teacher home]',err);document.documentElement.classList.remove('tp-home-starting');
-   const home=document.getElementById('tpTeacherHome');
-   if(home){home.classList.add('is-visible');document.body.classList.add('tp-home-active');}
+   console.error('[Teacher home]',err);
   }};
   if(document.body)bootHome();else document.addEventListener('DOMContentLoaded',bootHome,{once:true});
  }
