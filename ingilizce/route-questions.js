@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Norwegian","Norveçli / Norveççe","assets/word-images/dec2026-p32/512/norwegian-d93766aace32.webp"],
+ ["Hungarian","Macar / Macarca","assets/word-images/dec2026-p32/512/hungarian-77fe31ad4ebc.webp"],
+ ["Thai","Taylandlı / Tayca","assets/word-images/dec2026-p32/512/thai-abc5d1d775cc.webp"],
+ ["Hungarian","Macar","assets/word-images/dec2026-p32/512/hungarian-77fe31ad4ebc.webp"],
  ["Bulgaria","Bulgaristan","assets/word-images/dec2026-p31/512/bulgaria-b39361f8e36d.webp"],
  ["South Korean","Güney Koreli","assets/word-images/dec2026-p31/512/south-korean-0e233b581e82.webp"],
  ["Chilean","Şilili","assets/word-images/dec2026-p31/512/chilean-2204ca6f37cf.webp"],
