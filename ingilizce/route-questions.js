@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["occasionally","ara sıra","assets/word-images/dec2026-p43/512/occasionally-769a98d169ca.webp"],
+ ["spontaneously","kendiliğinden","assets/word-images/dec2026-p43/512/spontaneously-b4023c15e15f.webp"],
+ ["valuable information","değerli bilgi","assets/word-images/dec2026-p43/512/valuable-information-82471fa78a8f.webp"],
  ["study routine","ders çalışma düzeni","assets/word-images/dec2026-p42/512/study-routine-2c99b0f47319.webp"],
  ["twice a week","haftada iki kez","assets/word-images/dec2026-p42/512/twice-a-week-c7804ac78493.webp"],
  ["well-being","iyi olma hâli","assets/word-images/dec2026-p42/512/well-being-f7d78655c9ea.webp"],
