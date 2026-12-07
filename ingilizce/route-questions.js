@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["at weekends","hafta sonları","assets/word-images/dec2026-p41/512/at-weekends-141fe5e0967d.webp"],
+ ["in the mornings","sabahları","assets/word-images/dec2026-p41/512/in-the-mornings-20b6b7701703.webp"],
+ ["on weekdays","hafta içi","assets/word-images/dec2026-p41/512/on-weekdays-8f246b50f895.webp"],
+ ["every day","her gün","assets/word-images/dec2026-p41/512/every-day-dc06fbfc48a3.webp"],
  ["tourist attraction","turistik cazibe merkezi","assets/word-images/dec2026-p40/512/tourist-attraction-bfbc0a083098.webp"],
  ["academic skills","akademik beceriler","assets/word-images/dec2026-p40/512/academic-skills-f4b6bf4e979d.webp"],
  ["explore","keşfe çıkmak","assets/word-images/dec2026-p40/512/explore-fa3763d09427.webp"],
