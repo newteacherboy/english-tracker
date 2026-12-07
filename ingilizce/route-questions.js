@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["tourist attraction","turistik cazibe merkezi","assets/word-images/dec2026-p40/512/tourist-attraction-bfbc0a083098.webp"],
+ ["academic skills","akademik beceriler","assets/word-images/dec2026-p40/512/academic-skills-f4b6bf4e979d.webp"],
+ ["explore","keşfe çıkmak","assets/word-images/dec2026-p40/512/explore-fa3763d09427.webp"],
  ["go unnoticed","fark edilmemek","assets/word-images/dec2026-p39/512/go-unnoticed-639b888cd63f.webp"],
  ["physical appearance","dış görünüş","assets/word-images/dec2026-p39/512/physical-appearance-2227730d47a8.webp"],
  ["save","kurtarmak","assets/word-images/dec2026-p39/512/save-8256852d437c.webp"],
