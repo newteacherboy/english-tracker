@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["study routine","ders çalışma düzeni","assets/word-images/dec2026-p42/512/study-routine-2c99b0f47319.webp"],
+ ["twice a week","haftada iki kez","assets/word-images/dec2026-p42/512/twice-a-week-c7804ac78493.webp"],
+ ["well-being","iyi olma hâli","assets/word-images/dec2026-p42/512/well-being-f7d78655c9ea.webp"],
+ ["well-being","iyi oluş","assets/word-images/dec2026-p42/512/well-being-f7d78655c9ea.webp"],
+ ["work on","üzerinde çalışmak","assets/word-images/dec2026-p42/512/work-on-288f6d6f7234.webp"],
  ["at weekends","hafta sonları","assets/word-images/dec2026-p41/512/at-weekends-141fe5e0967d.webp"],
  ["in the mornings","sabahları","assets/word-images/dec2026-p41/512/in-the-mornings-20b6b7701703.webp"],
  ["on weekdays","hafta içi","assets/word-images/dec2026-p41/512/on-weekdays-8f246b50f895.webp"],
