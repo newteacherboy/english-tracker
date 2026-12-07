@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["mushroom","mantar","assets/word-images/dec2026-p45/512/mushroom-b798ffce9577.webp"],
+ ["pineapple","ananas","assets/word-images/dec2026-p45/512/pineapple-10a5446e8560.webp"],
+ ["salmon","somon","assets/word-images/dec2026-p45/512/salmon-21d2370d6801.webp"],
+ ["tacos","tako","assets/word-images/dec2026-p45/512/tacos-eef8968399dc.webp"],
  ["I study twice a week.","Haftada iki kez ders çalışırım.","assets/word-images/dec2026-p44/512/i-study-twice-a-week-b22f89c8a8b8.webp"],
  ["We rarely watch television.","Nadiren televizyon izleriz.","assets/word-images/dec2026-p44/512/we-rarely-watch-television-69bb103187d4.webp"],
  ["What time does he get up?","O saat kaçta kalkar?","assets/word-images/dec2026-p44/512/what-time-does-he-get-up-1d1ab18544dc.webp"],
