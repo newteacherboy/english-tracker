@@ -15,9 +15,9 @@ main:has(#setup:not([hidden]))>header{display:none}
 
 html body #setup.dm-cs-card[hidden]{display:none!important}.fish{height:62px;transform:translate(-50%,calc(-50% + 8px))}
 </style>
-<main><header><h1>Papi Balıkçı</h1><button id="settings" hidden>Yeni tur</button><button id="close" aria-label="Oyunu kapat">×</button></header>
+<main><header><h1>Papi Balıkçı</h1><strong id="clock" role="timer" hidden>45 sn</strong><button id="settings" hidden>Yeni tur</button><button id="close" aria-label="Oyunu kapat">×</button></header>
 <form id="setup" class="dm-cs-card">
-<div class="dm-cs-head"><div class="dm-cs-head-left"><div class="dm-cs-icon"><img src="../papi-kelime-avi/cover.svg" alt=""></div><div><div class="dm-cs-eyebrow">Diji Medu · Sınıfta Oyna <span class="dm-cs-badge">15 balık yarışı</span></div><h2 class="dm-cs-title">Papi Balıkçı</h2><p class="dm-cs-sub">Doğru balığı yakala. 15 balığa ilk ulaşan kazanır.</p></div></div><button type="button" id="setup-close" class="dm-cs-close">× Kapat</button></div>
+<div class="dm-cs-head"><div class="dm-cs-head-left"><div class="dm-cs-icon"><img src="../papi-kelime-avi/cover.svg" alt=""></div><div><div class="dm-cs-eyebrow">Diji Medu · Sınıfta Oyna <span class="dm-cs-badge">45 saniye</span></div><h2 class="dm-cs-title">Papi Balıkçı</h2><p class="dm-cs-sub">Doğru balığı yakala. 45 saniyede en çok doğru balığı yakalayan kazanır.</p></div></div><button type="button" id="setup-close" class="dm-cs-close">× Kapat</button></div>
 <div class="setup-panel"><h2>OYUNCU SAYISI</h2><div class="pick-grid" id="mode-picks"></div><select id="players" hidden><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
 <div class="setup-panel"><h2>SINIF</h2><div class="pick-grid" id="grade-picks"></div><select id="grade" hidden></select></div>
 <div class="setup-panel"><h2>ÜNİTE</h2><div class="pick-grid" id="unit-picks"></div><select id="unit" hidden></select></div>
@@ -26,7 +26,8 @@ html body #setup.dm-cs-card[hidden]{display:none!important}.fish{height:62px;tra
 <script>
 'use strict';
 const get=id=>document.getElementById(id);
-const form=get('setup'),grade=get('grade'),unit=get('unit'),arenas=get('arenas'),status=get('status'),start=get('start'),goal=15;
+const form=get('setup'),grade=get('grade'),unit=get('unit'),arenas=get('arenas'),status=get('status'),start=get('start'),duration=45000;
+let deadline=0;
 const palette=[13,163,42,285],water=[['#20aeb4','#0d6b86','#092e52','#061d33']];
 const area=0,boat=.5;
 let ctx,w,h;
@@ -87,7 +88,7 @@ let portal,pool=[],players=[],frameId=0,matchOver=false,audio;
 try{if(parent!==window&&parent.dmTeacherPortalMode)portal=parent.dmPapiBalikciClassroom}catch{}
 get('close').onclick=get('setup-close').onclick=()=>portal?.close();
 get('settings').onclick=()=>{
- cancelAnimationFrame(frameId);players=[];arenas.replaceChildren();arenas.hidden=true;form.hidden=false;get('settings').hidden=true;
+ cancelAnimationFrame(frameId);get('clock').hidden=true;players=[];arenas.replaceChildren();arenas.hidden=true;form.hidden=false;get('settings').hidden=true;
 };
 arenas.oncontextmenu=arenas.ondragstart=event=>event.preventDefault();
 arenas.onpointerdown=event=>{
@@ -116,7 +117,7 @@ function selected(){
  });
 }
 function choices(el,values,label){el.replaceChildren(...[...new Set(values)].sort((a,b)=>a-b).map(n=>new Option(n+'. '+label,n)))}
-function sync(){const n=selected().length;start.disabled=n<4;status.textContent=n<4?'Bu ünitede en az 4 farklı kelime gerekiyor.':'15 doğru balık · Yanlışta 2 saniye bekleme'}
+function sync(){const n=selected().length;start.disabled=n<4;status.textContent=n<4?'Bu ünitede en az 4 farklı kelime gerekiyor.':'45 saniye · Yanlışta 2 saniye bekleme'}
 function units(){choices(unit,pool.filter(w=>w.grade===Number(grade.value)).map(w=>w.unit),'ünite');pills(unit,'unit-picks');sync()}
 function pills(select,container){
  const group=get(container);
@@ -164,9 +165,9 @@ function question(p){
  });
  p.fishLayer.replaceChildren(...p.fish.map(f=>f.btn))
 }
-function score(p){p.score.textContent=p.correct+'/'+goal+' · '+p.xp+' XP'}
+function score(p){p.score.textContent=p.correct+' doğru · '+p.xp+' XP'}
 function cast(p,f,time){
- if(matchOver||p.line||time<p.lockUntil)return;
+ if(matchOver||time>=deadline||p.line||time<p.lockUntil)return;
  p.line={fish:f,start:time};p.feedback.textContent='Olta atıldı…';sound('cast')
 }
 function answer(p,now){
@@ -176,15 +177,24 @@ function answer(p,now){
  if(right){p.correct++;p.xp+=5;p.feedback.textContent='Doğru · +5 XP';sound('right')}
  else{p.xp-=3;p.lockUntil=now+2000;sound('wrong')}
  score(p);
- if(p.correct===goal){
-  matchOver=true;for(const lane of players){
-   lane.line=null;lane.hook.setAttribute('d','');lane.result.hidden=false;
-   lane.result.textContent=(lane===p?'Kazandın!':'Yarış bitti')+' · '+lane.correct+'/'+goal+' balık';
-   lane.fish.forEach(f=>f.btn.disabled=true);
-  }
- }else if(right)question(p)
+ if(right&&now<deadline)question(p)
+}
+function finish(){
+ matchOver=true;
+ for(const p of players)if(p.line&&p.line.start+430<=deadline)answer(p,deadline);
+ const best=Math.max(...players.map(p=>p.correct));
+ const tie=players.filter(p=>p.correct===best).length>1;
+ for(const p of players){
+  p.line=null;p.hook.setAttribute('d','');p.result.hidden=false;
+  p.result.textContent=(p.correct!==best||players.length===1?'Süre doldu':tie?'Berabere!':'Kazandın!')+' · '+p.correct+' doğru';
+  p.feedback.textContent='Süre doldu';
+  p.fish.forEach(f=>f.btn.disabled=true);
+ }
 }
 function frame(now){
+ const left=Math.max(0,Math.ceil((deadline-now)/1000))+' sn';
+ const clock=get('clock');if(clock.textContent!==left)clock.textContent=left;
+ if(now>=deadline){finish();return}
  for(const p of players){
   if(matchOver)break;
   w=p.canvas.clientWidth;h=p.canvas.clientHeight;
@@ -216,7 +226,7 @@ function frame(now){
 form.onsubmit=event=>{
  event.preventDefault();const words=selected(),count=Number(get('players').value);
  if(words.length<4||![1,2,3].includes(count))return;
- matchOver=false;form.hidden=true;arenas.hidden=false;get('settings').hidden=false;arenas.style.setProperty('--players',count);
+ matchOver=false;deadline=performance.now()+duration;get('clock').textContent='45 sn';get('clock').hidden=false;form.hidden=true;arenas.hidden=false;get('settings').hidden=false;arenas.style.setProperty('--players',count);
  players=Array.from({length:count},(_,id)=>{
   const el=document.createElement('article');el.className='arena';el.setAttribute('aria-label',(id+1)+'. oyuncu');
   el.innerHTML='<canvas aria-hidden="true"></canvas><div class="hud"><span>Oyuncu '+(id+1)+'</span><b></b></div><strong class="prompt"></strong><div class="fish-layer"></div><svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="0.6" vector-effect="non-scaling-stroke"/></svg><div class="flash"></div><p class="feedback">Doğru balığa dokun.</p><strong class="result" hidden></strong>';
