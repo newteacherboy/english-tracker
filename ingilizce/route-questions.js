@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["I study twice a week.","Haftada iki kez ders çalışırım.","assets/word-images/dec2026-p44/512/i-study-twice-a-week-b22f89c8a8b8.webp"],
+ ["We rarely watch television.","Nadiren televizyon izleriz.","assets/word-images/dec2026-p44/512/we-rarely-watch-television-69bb103187d4.webp"],
+ ["What time does he get up?","O saat kaçta kalkar?","assets/word-images/dec2026-p44/512/what-time-does-he-get-up-1d1ab18544dc.webp"],
+ ["Do you walk to school every day?","Her gün okula yürür müsün?","assets/word-images/dec2026-p44/512/do-you-walk-to-school-every-day-a4136f1c68cc.webp"],
  ["occasionally","ara sıra","assets/word-images/dec2026-p43/512/occasionally-769a98d169ca.webp"],
  ["spontaneously","kendiliğinden","assets/word-images/dec2026-p43/512/spontaneously-b4023c15e15f.webp"],
  ["valuable information","değerli bilgi","assets/word-images/dec2026-p43/512/valuable-information-82471fa78a8f.webp"],
