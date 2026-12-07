@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Chile","Şili","assets/word-images/dec2026-p30/512/chile-791d58003aa6.webp"],
+ ["Peru","Peru","assets/word-images/dec2026-p30/512/peru-4394a61f7b06.webp"],
+ ["Thailand","Tayland","assets/word-images/dec2026-p30/512/thailand-7ad20bc50433.webp"],
+ ["Hungary","Macaristan","assets/word-images/dec2026-p30/512/hungary-f81b18c5add1.webp"],
  ["Lima","Lima","assets/word-images/dec2026-p29/512/lima-b554c648cf06.webp"],
  ["Tashkent","Taşkent","assets/word-images/dec2026-p29/512/tashkent-5df8bf31f7b0.webp"],
  ["Lefkoşa","Lefkoşa","assets/word-images/dec2026-p29/512/lefkosa-691f0d198eb5.webp"],
