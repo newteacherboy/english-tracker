@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["chick","yavru kuş","assets/word-images/dec2026-p52/512/chick-c5ad4194a25c.webp"],
+ ["deer","geyik","assets/word-images/dec2026-p52/512/deer-69f0e31cd76e.webp"],
+ ["fishing net","balık ağı","assets/word-images/dec2026-p52/512/fishing-net-f8799ac1b06d.webp"],
+ ["woodland","ağaçlık alan","assets/word-images/dec2026-p52/512/woodland-1fdec8ef174c.webp"],
  ["grassland","otlak","assets/word-images/dec2026-p51/512/grassland-0651d4614777.webp"],
  ["icy region","buzlu bölge","assets/word-images/dec2026-p51/512/icy-region-4cf875a3a585.webp"],
  ["rainforest","yağmur ormanı","assets/word-images/dec2026-p51/512/rainforest-8844341c536d.webp"],
