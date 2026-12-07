@@ -583,7 +583,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const card=document.createElement('button');
   card.type='button';card.className='gg-shelf-card gg-list-row gg-classroom-card';
   card.dataset.ggSource='papi-balikci-sinif';
-  card.innerHTML='<span aria-hidden="true" style="font-size:2rem">🎣</span><span class="gg-row-copy"><strong>Papi Balıkçı</strong><small>1–3 oyuncu · 15 balık yarışı</small></span><span class="gg-row-action" aria-hidden="true">›</span>';
+  card.innerHTML='<span class="gg-cover" aria-hidden="true"><img src="papi-kelime-avi/cover.svg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></span><span class="gg-row-copy"><strong>Papi Balıkçı</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
   card.onclick=()=>{
    if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom)return;
    const dialog=document.createElement('dialog');dialog.setAttribute('aria-label','Papi Balıkçı · Sınıfta Oyna');
@@ -600,7 +600,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);if(window.dmPapiBalikciClassroom===session)delete window.dmPapiBalikciClassroom;dialog.remove();card.focus({preventScroll:true})},{once:true});
    document.addEventListener('dm:logout',close);
    window.dmPapiBalikciClassroom=session;
-   frame.src='papi-balikci-sinif/index.html';
+   frame.src='papi-balikci-sinif/index.html?v=20261207-balikci-gorsel';
    dialog.append(frame);document.body.append(dialog);dialog.showModal();
   };
   return card
