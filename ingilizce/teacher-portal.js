@@ -7,7 +7,11 @@
  const nativeFetch=window.fetch.bind(window);
  async function api(islem,data={},token){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000);
-  try{const response=await nativeFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem,...data,t:token??(mode?state()?.teacherToken:sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'')})});if(response.status===429&&islem==='teacherPortalLogin')throw Error('Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin.');const d=await response.json();if(!response.ok||d.ok===false||d.status==='error'||d.hata)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');return d;}
+  try{const response=await nativeFetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem,...data,t:token??(mode?state()?.teacherToken:sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'')})});if(response.status===429&&islem==='teacherPortalLogin')throw Error('Çok fazla giriş denemesi yaptınız. 15 dakika sonra tekrar deneyin.');const d=await response.json();if(!response.ok||d.ok===false||d.status==='error'||d.hata)throw Error(d.mesaj||d.message||'İşlem tamamlanamadı.');
+   if(['ogretmenOgrenciOlustur','teacherPortalSyncStudents','teacherPortalRubric'].includes(islem)){
+    document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+   }
+   return d;}
   catch(e){
    if(e.name==='AbortError')throw Error('Bağlantı gecikti. Tekrar dene.');
    if(e.name==='TypeError')throw Error('Sunucuya bağlanılamadı. Bağlantını kontrol edip tekrar dene.');
@@ -217,7 +221,7 @@
  }
 
  const paths={'mola':['dmMola','open'],'topic':['dmTopicGames','openTopic'],'wheel':['dmWordWheel','open'],'cards':['dmPapiCards','open']};
- async function runPending(){const raw=sessionStorage.getItem('dm_tp_pending');if(!raw)return;sessionStorage.removeItem('dm_tp_pending');try{const next=JSON.parse(raw),path=paths[next.target];await window.dmLazyGames?.ready();wrapGames();replay=true;const object=path?window[path[0]]:window,fn=path?object?.[path[1]]:object[next.target];if(typeof fn!=='function')throw Error('Oyun henüz yüklenemedi. Yeniden aç.');await fn.apply(object,next.args||[]);}catch(e){window.yoToast?.(e.message);}finally{replay=false;}}
+ async function runPending(){const raw=sessionStorage.getItem('dm_tp_pending');if(!raw)return;sessionStorage.removeItem('dm_tp_pending');try{const next=JSON.parse(raw),path=paths[next.target];if(next.target==='mola')await window.dmLazyGames?.prepareMola();wrapGames();replay=true;const object=path?window[path[0]]:window,fn=path?object?.[path[1]]:object[next.target];if(typeof fn!=='function')throw Error('Oyun henüz yüklenemedi. Yeniden aç.');await fn.apply(object,next.args||[]);}catch(e){window.yoToast?.(e.message);}finally{replay=false;}}
  const gameFunctions=['kelimeGoluAc','kelimeYarismasiAc','jpOyunAc','boslukOyunAc','hafizaOyunAc','yagmurOyunAc','asmacaOyunAc','kelimebulOyunAc','esOyunAc','trenOyunAc','dikteAc','cumleAc','harfBahcesiAc','canavarAvcisiAc','ralliOyunAc','dmArenaAc','dmMatchAc','dmInviteAc'];
  function wrapGames(){if(!mode)return;for(const name of gameFunctions){const old=window[name];if(typeof old!=='function'||old.__tp)continue;const fn=async function(...args){if(await beforeGame(name,args))return old.apply(this,args);};Object.assign(fn,old);fn.__tp=true;window[name]=fn;}}
  const applicationTitle='Öğretmen kodunla sınıfına özel paneli aç!';
@@ -1245,9 +1249,16 @@
  window.dmTeacherPortal={runHomeAction,addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openSmartboardHub,openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games')return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
  if(document.body.dataset.teacherReset==='1'){resetPage();return;}
  if(mode){document.body.classList.add('dm-teacher-portal');document.documentElement.classList.add('dm-teacher-portal');document.documentElement.classList.add('tp-home-starting');window.cikisYap=window.dmTeacherPortalExit;window.siniftaOyunModuAc=()=>{document.getElementById('ogretmenMenuModal')?.style.setProperty('display','none');teacherDestination('games');};}
- let scheduled=false;const observe=()=>{if(scheduled||window.dmPerf?.pausePortalUpdates?.())return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(window.dmPerf?.pausePortalUpdates?.())return;decorate();if(mode){suppressPreviewPrompts();hideTeacherHeader();const n=document.getElementById('bottomNavMobile');n?.querySelectorAll('.bn-item').forEach(i=>{if((i.dataset.ekran==='tab-profil'||/^(profil|profilim)$/i.test((i.textContent||'').trim())))i.remove();});}});};new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});decorate();wrapGames();
+ function pauseTeacherUpdates(){
+  if(window.dmPerf?.pausePortalUpdates?.())return true;
+  if(!mode||!document.documentElement.classList.contains('dm-mobile-perf'))return false;
+  return Boolean(window.dmPerf?.isGamePlaying?.()||window.dmPapiBalikciClassroom||
+   document.body.hasAttribute('data-tp-game-open')||
+   document.getElementById('wordWheel')||document.getElementById('papiCards'));
+ }
+ let scheduled=false;const observe=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(pauseTeacherUpdates())return;decorate();if(mode){suppressPreviewPrompts();hideTeacherHeader();const n=document.getElementById('bottomNavMobile');n?.querySelectorAll('.bn-item').forEach(i=>{if((i.dataset.ekran==='tab-profil'||/^(profil|profilim)$/i.test((i.textContent||'').trim())))i.remove();});}});};new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});decorate();wrapGames();
  if(window.dmPerf?.browserMode)document.addEventListener('dm:game-playing',event=>{if(!event.detail.playing)observe();});
- document.addEventListener('dm:state',wrapGames);document.addEventListener('dm:login',wrapGames);if(mode)document.addEventListener('click',()=>{if(window.tpHomeInitialized&&!window.dmPerf?.pausePortalUpdates?.()){teacherHome();suppressPreviewPrompts();}}, {capture:false});
+ document.addEventListener('dm:state',wrapGames);document.addEventListener('dm:login',wrapGames);if(mode)document.addEventListener('click',()=>{if(window.tpHomeInitialized&&!pauseTeacherUpdates()){teacherHome();suppressPreviewPrompts();}}, {capture:false});
  // First paint must be the private teacher home even if the learner route fails.
  if(mode){
   const bootHome=()=>{try{teacherHome();if(!window.tpHomeInitialized)throw Error('Öğretmen sayfası başlatılamadı.');}catch(err){

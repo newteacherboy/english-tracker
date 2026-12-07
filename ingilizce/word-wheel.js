@@ -43,14 +43,24 @@
    const pending=state?.independent?state.players[i]?.pending:state?.pending;
    if(!root||!pending||state.finished||state.runId+':'+i+':'+pending.round!==key){stopQuestionClock(i);return;}
    const now=performance.now(),left=Number.isFinite(pending.deadline)&&Number.isFinite(state.serverNow)?Math.max(0,Math.min(10000,pending.deadline-state.serverNow-Math.max(now-state._clockReceived,Date.now()-state._clockWall))):Math.max(0,clock.end-now);
-   const arena=state.independent?body()?.querySelector('[data-duel-player="'+i+'"]'):body(),counter=arena?.querySelector('.ww-countdown');
-   if(counter){
-    const seconds=counter.querySelector('strong'),remaining=String(Math.ceil(left/1000));
-    if(!desktop||seconds.textContent!==remaining)seconds.textContent=remaining;
-    counter.classList.toggle('ww-urgent',left<=3000);
-    counter.querySelector('em').style.transform='scaleX('+(left/10000)+')';
+   if(!clock.arena?.isConnected||!clock.counter?.isConnected){
+    clock.arena=state.independent?body()?.querySelector('[data-duel-player="'+i+'"]'):body();
+    clock.disabledArena=null;
+    clock.counter=clock.arena?.querySelector('.ww-countdown');
+    clock.seconds=clock.counter?.querySelector('strong');
+    clock.bar=clock.counter?.querySelector('em');
    }
-   if(left>0)return;arena?.querySelectorAll('[data-answer],[data-duel-answer],.ww-typed input,.ww-typed button').forEach(b=>b.disabled=true);
+   if(clock.counter){
+    const remaining=String(Math.ceil(left/1000));
+    if(clock.seconds.textContent!==remaining)clock.seconds.textContent=remaining;
+    clock.counter.classList.toggle('ww-urgent',left<=3000);
+    clock.bar.style.transform='scaleX('+(left/10000)+')';
+   }
+   if(left>0)return;
+   if(clock.disabledArena!==clock.arena){
+    clock.arena?.querySelectorAll('[data-answer],[data-duel-answer],.ww-typed input,.ww-typed button').forEach(b=>b.disabled=true);
+    clock.disabledArena=clock.arena;
+   }
    if(busy||duelLocks.has(i)||clock.sending||now<clock.retryAt||navigator.onLine===false)return;
    clock.sending=true;const task=state.independent?duelAction(i,'answer','',true):answer('',true);
    Promise.resolve(task).finally(()=>{clock.sending=false;clock.retryAt=performance.now()+2000;});
@@ -108,6 +118,11 @@
  if(window.dmTeacherPortalMode) window.dmGuardClassroomResult?.(root);
  b.querySelector('.ww-new').onclick=setup;b.querySelector('.ww-exit').onclick=close;ranking(state,b.querySelector('.ww-ranking'));}
  async function ranking(s,el){try{const d=await request({islem:'kelimeCarkiSiralama',sinif:s.sinif,unite:s.unite,mode:s.mode});el.innerHTML='<h3>'+s.mode+' kişilik · Ünite sıralaması</h3><ol>'+d.liste.map(x=>'<li><span>'+esc(x.isim)+'</span><b>'+x.puan+' puan</b></li>').join('')+'</ol>';if(!d.liste.length)el.innerHTML+='<p>Henüz sonuç yok.</p>';}catch(e){el.textContent='Sıralama yüklenemedi.';const b=document.createElement('button');b.textContent='Tekrar dene';b.onclick=()=>ranking(s,el);el.append(b);}}
- function mount(){const grid=document.querySelector('#tab-aktiviteler .az-grid2x2');if(!grid||grid.querySelector('#wordWheelActivity'))return;const b=document.createElement('button');b.id='wordWheelActivity';b.className='az-gcard dm-toy-card';b.type='button';b.dataset.dmParty='free';b.style.setProperty('--toy-bg','#f6e4ba');b.style.setProperty('--toy-edge','#cda85d');b.innerHTML='<div class="az-gcard-icon">🎡</div><div class="az-gcard-title">Papi’nin Kelime Çarkı</div><div class="ak-acik">Çevir, cevapla, puanını kazan</div><div class="ak-etiket">1 veya 2 kişilik · Ödülsüz</div>';b.onclick=()=>{setupMode=grid.closest('[data-dm-party]')?.dataset.dmParty==='duo'?2:1;open();};grid.append(b);}
- document.addEventListener('keydown',e=>{if(!root)return;if(e.key==='Escape'){e.preventDefault();state&&!state.finished?(duelLocks.size?notice('Devam eden işlemin bitmesini bekle.'):finish()):close();}if(e.key==='Tab'){const items=[...root.querySelectorAll('button:not(:disabled),input,select')].filter(x=>x.getClientRects().length),first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});window.dmWordWheel={open,close};mount();const host=document.getElementById('tab-aktiviteler');if(host)new MutationObserver(mount).observe(host,{childList:true,subtree:true});
+ function openFromCard(){
+  const grid=document.querySelector('#tab-aktiviteler .az-grid2x2');
+  setupMode=grid?.closest('[data-dm-party]')?.dataset.dmParty==='duo'?2:1;
+  return open();
+ }
+ function mount(){const grid=document.querySelector('#tab-aktiviteler .az-grid2x2');if(!grid||grid.querySelector('#wordWheelActivity'))return;const b=document.createElement('button');b.id='wordWheelActivity';b.className='az-gcard dm-toy-card';b.type='button';b.dataset.dmParty='free';b.style.setProperty('--toy-bg','#f6e4ba');b.style.setProperty('--toy-edge','#cda85d');b.innerHTML='<div class="az-gcard-icon">🎡</div><div class="az-gcard-title">Papi’nin Kelime Çarkı</div><div class="ak-acik">Çevir, cevapla, puanını kazan</div><div class="ak-etiket">1 veya 2 kişilik · Ödülsüz</div>';b.onclick=openFromCard;grid.append(b);}
+ document.addEventListener('keydown',e=>{if(!root)return;if(e.key==='Escape'){e.preventDefault();state&&!state.finished?(duelLocks.size?notice('Devam eden işlemin bitmesini bekle.'):finish()):close();}if(e.key==='Tab'){const items=[...root.querySelectorAll('button:not(:disabled),input,select')].filter(x=>x.getClientRects().length),first=items[0],last=items[items.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}});window.dmWordWheel={open,openFromCard,close};mount();const host=document.getElementById('tab-aktiviteler');if(host)new MutationObserver(mount).observe(host,{childList:true,subtree:true});
 })();

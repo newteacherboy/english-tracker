@@ -3,8 +3,8 @@
  'use strict';
  const games={'word-goal':{title:'Kelime Golü',image:'games-assets/kelime-golu-stadium-v1.webp',hint:'Doğru anlamın olduğu köşeye dokun!'}};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const soloGoalFrameUrl='word-goal-3d/index.html?v=20261202-personal-3d';
- const goalFrameUrl='word-goal-3d/index.html?v=20261205-shared-goal&sahne=1';
+ const soloGoalFrameUrl='word-goal-3d/index.html?v=20261207-classroom-perf';
+ const goalFrameUrl='word-goal-3d/index.html?v=20261207-classroom-perf&sahne=1';
  const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');
  const token=()=>window.dmTeacherPortalMode?sessionStorage.getItem('ing_ogr_token')||'':localStorage.getItem('ing_token')||'';
  let root=null,state=null,epoch=0,ticker=null,transition=null,origin=null;

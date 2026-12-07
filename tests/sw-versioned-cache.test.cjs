@@ -60,3 +60,19 @@ test('cached startup resources finish within budget while slow responses refresh
  assert.equal(timers.length,1);timers[0]();assert.equal(await response,cached);
  release(fresh);await Promise.all(wait);assert.equal(await cache.match(request),fresh);
 });
+
+test('only the pinned classroom release uses static cache-first delivery',async()=>{
+ const s=setup();
+ const root='https://app.test/ingilizce/';
+ const version='?v=20261207-classroom-perf';
+ for(const file of ['teacher-classroom.js','teacher-portal.css','lazy-games.js','word-wheel.js']){
+  const first=await s.visit(root+file+version);
+  assert.equal(await s.visit(root+file+version),first);
+ }
+ assert.equal(s.requests,4);
+ for(const file of ['teacher-classroom.js?v=next','teacher-portal-boot.js'+version]){
+  assert.notEqual(await s.visit(root+file),await s.visit(root+file));
+ }
+ assert.equal(s.requests,8);
+ assert.equal(await s.visit(root+'papi-balikci-sinif/index.html'+version,'navigate'),undefined);
+});

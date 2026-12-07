@@ -150,7 +150,7 @@
     let b = $('odVer'); b.disabled = true; b.textContent = 'Gönderiliyor…';
     let d = null; try { let r = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevVer', sinif, sube, odevler, sonTarih: $('odSon').value, not: $('odNot').value }) }); d = await r.json(); } catch (e) {}
     b.disabled = false; b.textContent = '📝 Ödevi ver';
-    if (d && d.ok) { sonuc.className = 'od-sonuc iyi'; sonuc.textContent = `✅ ${d.eklenen} ödev ${d.ogrenciSayisi} öğrenciye verildi. Öğrenciler Sana Özel → Ödevlerim'de görecek.`; window.dmHomeworkSelection.remove(items); }
+    if (d && d.ok) { sonuc.className = 'od-sonuc iyi'; sonuc.textContent = `✅ ${d.eklenen} ödev ${d.ogrenciSayisi} öğrenciye verildi. Öğrenciler Sana Özel → Ödevlerim'de görecek.`; window.dmHomeworkSelection.remove(items); document.dispatchEvent(new Event('dm:teacher-classroom-changed')); }
     else { sonuc.className = 'od-sonuc kotu'; sonuc.textContent = (d && (d.mesaj || d.message)) || 'Ödev verilemedi. Öğretmen oturumunu ve internetini kontrol et.'; }
   };
   async function verilenleriGoster() {
@@ -165,7 +165,10 @@
         <details><summary>Kimler yaptı / yapmadı</summary>✅ ${o.yapanlar.map(kac).join(', ') || '—'}<br>⏳ ${o.yapmayanlar.map(kac).join(', ') || '—'}</details></div>`; }).join('');
     alan.querySelectorAll('[data-sil]').forEach(b => b.onclick = async () => {
       if (!confirm('Bu ödev kaldırılsın mı? Öğrencilerin listesinden de silinir.')) return;
-      try { await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevSil', id: b.dataset.sil }) }); } catch (e) {}
+      try {
+        const response = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevSil', id: b.dataset.sil }) });
+        if (response.ok && (await response.json()).ok) document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+      } catch (e) {}
       verilenleriGoster();
     });
   }
