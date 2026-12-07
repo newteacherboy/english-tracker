@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["fair skin","açık ten","assets/word-images/dec2026-p36/512/fair-skin-a504b5cf1955.webp"],
+ ["look like","benzemek","assets/word-images/dec2026-p36/512/look-like-10f87aea6f20.webp"],
+ ["moody","değişken ruh hâlli","assets/word-images/dec2026-p36/512/moody-5bbc22ce4ecb.webp"],
+ ["pale","soluk","assets/word-images/dec2026-p36/512/pale-4468af63f8bc.webp"],
  ["Turkmen","Türkmen / Türkmence","assets/word-images/dec2026-p35/512/turkmen-366359f017e5.webp"],
  ["medium-height","orta boylu","assets/word-images/dec2026-p35/512/medium-height-92781f55eb9b.webp"],
  ["well-built","yapılı","assets/word-images/dec2026-p35/512/well-built-eef5967a96f7.webp"],
