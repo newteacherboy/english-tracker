@@ -90,6 +90,7 @@ let shakePower = 0;
 
 // ===== MOBILE GPU PERFORMANCE PROFILE =====
 const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
+const portraitPhone = matchMedia('(orientation: portrait) and (max-width: 820px)');
 const IS_MOBILE = IS_ANDROID || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 const IS_LOW_END = IS_ANDROID && ((navigator.hardwareConcurrency || 4) <= 6 || (navigator.deviceMemory || 4) <= 4);
 const browserMode = window.dmPerf?.browserMode === true;
@@ -1141,7 +1142,7 @@ function populateGrades() {
 function updatePoolBadge() {
   const list = getFilteredUniquePool($('opt-grade').value, [...state.selectedUnits]);
   $('pool-count-badge').textContent = `${list.length} benzersiz soru`;
-  $('btn-start').disabled = list.length < 4;
+  $('btn-start').disabled = list.length < 4 || portraitPhone.matches;
 }
 
 function renderUnitChips() {
@@ -1225,6 +1226,7 @@ window.addEventListener('message', e => {
 });
 
 // ===== UI WIRING =====
+portraitPhone.addEventListener('change', updatePoolBadge);
 document.querySelectorAll('.mode-btn').forEach(btn => {
   btn.addEventListener('click', () => setPlayerMode(Number(btn.dataset.players)));
 });

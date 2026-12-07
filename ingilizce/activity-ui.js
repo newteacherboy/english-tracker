@@ -601,7 +601,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);if(window.dmPapiBalikciClassroom===session)delete window.dmPapiBalikciClassroom;dialog.remove();card.focus({preventScroll:true})},{once:true});
    document.addEventListener('dm:logout',close);
    window.dmPapiBalikciClassroom=session;
-   frame.src='papi-balikci-sinif/index.html?v=20261207-balikci-45sn';
+   frame.src='papi-balikci-sinif/index.html?v=20261207-classroom-fit';
    dialog.append(frame);document.body.append(dialog);dialog.showModal();
   };
   return card
@@ -869,7 +869,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Kale Savaşları 3D';
    frame.allow='autoplay; fullscreen';
    frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0;';
-   frame.src='kale-savaslari-3d/index.html?v=20261203-cs5';
+   frame.src='kale-savaslari-3d/index.html?v=20261207-setup-fit';
    frame.onload=()=>{
     try{
      const rows=Array.isArray(window.masterKelimeHavuzu)?window.masterKelimeHavuzu:[];

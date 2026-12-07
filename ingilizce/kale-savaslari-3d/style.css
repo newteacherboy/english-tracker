@@ -791,8 +791,11 @@ html, body {
   color: var(--muted);
 }
 
+.portrait-start-label { display:none; }
 @media (orientation: portrait) and (max-width: 820px) {
-  .rotate-guard {
+  #btn-start > span:first-child { display:none; }
+  #btn-start .portrait-start-label { display:inline; }
+  #setup-overlay[hidden] ~ .rotate-guard {
     display: grid;
   }
 }

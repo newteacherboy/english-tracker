@@ -176,11 +176,12 @@
    select.after(group);select.classList.add('dm-picker-native');
    choiceGroups.set(select,state={group,signature:''});
   }
+  const classroomPlayers=kind==='mode'&&!!select.closest('.dm-sr-class-art');
   const options=[...select.options].filter(option=>option.value!==''&&!option.hidden);
   const choices=options.map(option=>{
    const value=option.value,n=Number(value);
    const title=kind==='unit'?titleFor(grade,n):'';
-   const text=kind==='grade'?String(n):kind==='mode'?(n===1?'Tek Kişilik':n===2?'İki Kişilik':n===3?'3 Kişilik':n===4?'4 Kişilik':option.textContent.trim()):option.textContent.trim();
+   const text=kind==='grade'?String(n):classroomPlayers?n+' Kişi':kind==='mode'?(n===1?'Tek Kişilik':n===2?'İki Kişilik':n===3?'3 Kişilik':n===4?'4 Kişilik':option.textContent.trim()):option.textContent.trim();
    return {value,text,title,disabled:select.disabled||option.disabled};
   });
   const signature=JSON.stringify(choices);
@@ -218,7 +219,7 @@
  }
  function sourceFor(root,kind){
   const candidates=[...root.querySelectorAll(controls[kind])].filter(button=>
-   !button.hidden&&!button.matches('.dm-frame-control')&&(kind==='sound'||!button.closest('[hidden],[inert],[aria-hidden="true"],[style*="display: none"],[style*="display:none"]'))
+   !button.hidden&&!button.matches('.dm-frame-control,.dm-cs-close')&&(kind==='sound'||!button.closest('[hidden],[inert],[aria-hidden="true"],[style*="display: none"],[style*="display:none"]'))
   );
   if(kind==='exit')return [...candidates.filter(button=>button.matches('.dm-vp-exit,[data-exit]')),
    ...candidates.filter(button=>!button.matches('.dm-vp-exit,[data-exit]'))];

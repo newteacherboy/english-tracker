@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
   <title>Diji Medu • Kale Savaşları 3D</title>
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="../classroom-setup.css?v=20261203-cs6">
+  <link rel="stylesheet" href="style.css?v=20261207-setup-fit">
+  <link rel="stylesheet" href="../classroom-setup.css?v=20261207-fit">
 <link rel="stylesheet" href="../perf-mode.css?v=20261202-board">
   <script src="../perf-mode.js?v=20261202-board-context" data-render-profile-only data-classroom-game></script>
 </head>
@@ -130,7 +130,7 @@
               <p class="dm-cs-sub">Akıllı tahtada aynı anda kapışın! Rakip kaleyi yıkan anında kazanır; süre dolarsa en çok puanı toplayan kazanır.</p>
             </div>
           </div>
-          <button type="button" id="btn-modal-exit" class="modal-close-btn" hidden>✕ Kapat</button>
+          <button type="button" id="btn-modal-exit" class="modal-close-btn" aria-label="Oyunu kapat" hidden>✕ Kapat</button>
         </div>
 
         <!-- OYUNCU SAYISI SEÇİMİ (2 KİŞİ / 4 KİŞİ) -->
@@ -186,7 +186,7 @@
           <div class="unit-chips" id="unit-chips"></div>
         </div>
 
-        <button type="button" id="btn-start" class="primary-btn">⚔️ SAVAŞI BAŞLAT</button>
+        <button type="button" id="btn-start" class="primary-btn"><span>⚔️ Savaşı Başlat</span><span class="portrait-start-label">Başlatmak için yatay çevir</span></button>
       </div>
     </section>
 
@@ -221,6 +221,6 @@
     </section>
   </main>
 
-  <script type="module" src="game.js?v=20261204-answer-feedback"></script>
+  <script type="module" src="game.js?v=20261207-setup-fit"></script>
 </body>
 </html>
