@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Azerbaijani","Azerbaycanlı / Azerbaycan Türkçesi","assets/word-images/dec2026-p33/512/azerbaijani-b4e12d6cbdec.webp"],
+ ["Kazakh","Kazak / Kazakça","assets/word-images/dec2026-p33/512/kazakh-0ff77d77c8ce.webp"],
+ ["Kyrgyz","Kırgız / Kırgızca","assets/word-images/dec2026-p33/512/kyrgyz-3f5a1f219bc8.webp"],
+ ["Uzbek","Özbek / Özbekçe","assets/word-images/dec2026-p33/512/uzbek-2e94490f5196.webp"],
  ["Norwegian","Norveçli / Norveççe","assets/word-images/dec2026-p32/512/norwegian-d93766aace32.webp"],
  ["Hungarian","Macar / Macarca","assets/word-images/dec2026-p32/512/hungarian-77fe31ad4ebc.webp"],
  ["Thai","Taylandlı / Tayca","assets/word-images/dec2026-p32/512/thai-abc5d1d775cc.webp"],
