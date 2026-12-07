@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["pastry","hamur işi","assets/word-images/dec2026-p47/512/pastry-ce54481e5247.webp"],
+ ["seafood","deniz ürünleri","assets/word-images/dec2026-p47/512/seafood-acbb965566ff.webp"],
+ ["stew","sulu yemek","assets/word-images/dec2026-p47/512/stew-18067e1b4086.webp"],
+ ["vinegar","sirke","assets/word-images/dec2026-p47/512/vinegar-be1456a182b4.webp"],
+ ["spice","baharat","2600"],
  ["mooncake","ay keki","assets/word-images/dec2026-p46/512/mooncake-8c4298237c6a.webp"],
  ["noodle","erişte","assets/word-images/dec2026-p46/512/noodle-f03b4f65fe17.webp"],
  ["sweetcorn","tatlı mısır","assets/word-images/dec2026-p46/512/sweetcorn-cb438c26b63c.webp"],
