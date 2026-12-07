@@ -142,7 +142,7 @@ async function openAll(){
  }
  paint();
 }
-function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;window.dmDurakBaslat?.stopAudio(modal);stopSpeakingPractice?.();stopSpeakingPractice=null;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.();origin=null;}
+function close(force=false){const wasOpen=!!modal;if(!force&&window.dmPapiFirstPractice?.locked('independent'))return;window.dmDurakBaslat?.stopAudio(modal);stopSpeakingPractice?.();stopSpeakingPractice=null;window.dmRoutePracticeFlight?.cancel();teachingHeard.clear();teachingSpeech++;flightShown=false;if(!force)window.dmPapiFirstPractice?.complete('independent');epoch++;visualDeck=false;answerOrder=core.presentation();layoutObserver?.disconnect();layoutObserver=null;if(fitFrame)cancelAnimationFrame(fitFrame);fitFrame=0;try{speechSynthesis.cancel();}catch{}const closed=modal;modal?.remove();modal=null;window.dmViewHistory?.leave(closed);busy=false;accepted=false;document.body.classList.remove('dm-story-open');if(wasOpen)document.dispatchEvent(new CustomEvent('dm:story-close'));const bridge=schoolBridge;schoolBridge=null;comboBreakPromise=Promise.resolve();comboRewardPromise=Promise.resolve();finalReviewDraft=null;bridge?.onClose?.();origin?.focus?.({preventScroll:true});origin=null;}
 // School Route supplies its bank-backed tasks and verified session; the view is shared.
 async function openSchool(bridge,prepare){
  return showEntry(bridge.chapter,{bridge,prepare,force:true,parent:window.dmViewHistory?.capture()});
@@ -310,7 +310,18 @@ function fitLesson(){
  fitFrame=0;if(!modal||modal.classList.contains('ml-entry'))return;
  const stage=modal.querySelector('.ml-stage'),board=modal.querySelector('.ml-board');if(!stage||!board)return;
  const viewport=window.visualViewport,height=viewport?.height||window.innerHeight;
- modal.style.setProperty('--ml-view-height',Math.floor(height)+'px');modal.classList.remove('ml-scroll-fallback');stage.style.zoom='1';stage.style.height='auto';
+ const editor=modal.querySelector('.ml-speaking-form:not([hidden]) input');
+ const editing=!!editor&&(document.activeElement===editor||height<window.innerHeight*.8);
+ modal.classList.toggle('ml-keyboard',editing);
+ modal.style.setProperty('--ml-view-height',Math.floor(height)+'px');
+ modal.style.setProperty('--ml-view-top',(viewport?.offsetTop||0)+'px');
+ modal.classList.remove('ml-scroll-fallback');stage.style.zoom='1';stage.style.height='auto';
+ if(editing){
+  const form=editor.form.getBoundingClientRect(),frame=modal.getBoundingClientRect();
+  if(form.bottom>frame.bottom-12)modal.scrollTop+=form.bottom-frame.bottom+12;
+  else if(form.top<frame.top)modal.scrollTop+=form.top-frame.top-12;
+  return;
+ }
  const style=getComputedStyle(board),available=Math.max(100,board.clientHeight-(parseFloat(style.paddingTop)||0)-(parseFloat(style.paddingBottom)||0));
  let natural=0;for(let level=0;level<=2;level++){modal.dataset.fit=String(level);natural=stage.scrollHeight;if(natural<=available+1)break;}
  const scale=Math.min(1,available/Math.max(1,natural));
@@ -349,7 +360,10 @@ function paintHud(){const bar=modal?.querySelector('.ml-wallet');if(!bar)return;
 function wallet(r){
  if(r.wallet)economy={...economy,...r.wallet};
  if(r.enerjiKalan!=null)economy.energy=r.enerjiKalan;if(r.enerjiMax!=null)economy.energyMax=r.enerjiMax;if(r.combo!=null)economy.combo=r.combo;
- if(economy.energy!=null){window.genelEnerjiKalan=economy.energy;window.headerEnerjiGoster?.(economy.energy,economy.energyMax);}
+ if(r.wallet?.energy!=null||r.enerjiKalan!=null){
+  if(typeof window.headerEnerjiGoster==='function')window.headerEnerjiGoster(economy.energy,economy.energyMax);
+  else window.genelEnerjiKalan=economy.energy;
+ }
  const state=r.yo||(!r.stale&&!r.alreadyCompleted&&r.finished&&!r.replay?r.reward?.yo:null);if(state)window.dmApplyRewardState?.(state,who());paintHud();
  if(r.comboGain>0&&r.accepted!==false&&!r.stale&&!r.alreadyCompleted&&!r.replay)showComboReward(r);
  if(r.finished){window.dmProgression?.refresh?.(true);window.dmPapiFirstPractice?.complete('independent');}
@@ -840,7 +854,8 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
  const visualTranslation=task.label==='Görselden hatırla'&&task.picture?.tr;
  const isFifthChoice=question===5&&task.kind==='choice';
  const sentenceCompletion=isFifthChoice&&/_{2,}/.test(task.prompt||'');
- const pictureCard=!task.textOnly&&(isFifthChoice&&!sentenceCompletion||question===8&&task.kind==='choice')?pair():null;
+ const selectingTurkish=task.kind==='choice'&&task.language==='en';
+ const pictureCard=!task.textOnly&&!selectingTurkish&&(isFifthChoice&&!sentenceCompletion||question===8&&task.kind==='choice')?pair():null;
  // The fifth question only shows a picture if it illustrates the full answer.
  const pictureOnly=isFifthChoice&&core.norm(pictureCard?.en)!==core.norm(task.answer)?null:pictureCard;
  const prompt=sentenceCompletion&&task.prompt.endsWith('_')?task.prompt+(task.answer.match(/[.!?]+$/)?.[0]||''):task.prompt;
@@ -858,7 +873,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   bindMascotFallback(area);
  }
  const audioArea=area.querySelector('.ml-speech')||area;
- if(!task.textOnly&&!isFifthChoice&&!pictureOnly&&(task.visualFill===true||['İfadeyi tamamla','Cümleyi tamamla','Duruma uygun söyle'].includes(task.label))){
+ if(!task.textOnly&&!selectingTurkish&&!isFifthChoice&&!pictureOnly&&(task.visualFill===true||['İfadeyi tamamla','Cümleyi tamamla','Duruma uygun söyle'].includes(task.label))){
   const picture=task.picture||pair();if(picture)questionPicture(audioArea.appendChild(document.createElement('div')),picture);
  }
  if(pictureOnly){modal.dataset.stopPicture=String(question);questionPicture(area.querySelector('[data-stop-picture]'),pictureOnly,isFifthChoice?useTextClue:null);}
@@ -908,7 +923,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   wrap.querySelectorAll('[data-letter-slot]').forEach(b=>b.onclick=()=>{if(busy||accepted)return;selected[+b.dataset.letterSlot]=null;sync();});
   actions.querySelector('[data-letter-clear]').onclick=()=>{selected.fill(null);sync();};actions.querySelector('[data-letter-check]').onclick=()=>{if(selected.some(x=>x===null))return;const value=[...task.en];task.missing.forEach((p,i)=>value[p]=task.tokens[selected[i]]);submit(value.join(''));};
  }
- if(task.kind==='choice'){const pictures=!task.textOnly&&question===1?pictureChoices(task,[...vocabulary,...(chapter.pictureWords||[])]):null;const visualFirst=!!(pictures&&pictures.length>=2&&pictures.every(Boolean));let indices=optionOrder('choice',task.options);if(visualFirst&&indices.length>3){const answerNorm=core.norm(task.answer);const correctIdx=indices.find(i=>core.norm(task.options[i])===answerNorm);const distractors=indices.filter(i=>i!==correctIdx).slice(0,2);const allowed=new Set(correctIdx===undefined?indices.slice(0,3):[correctIdx,...distractors]);indices=indices.filter(i=>allowed.has(i));}const choices=document.createElement('div');choices.className='ml-choices';choices.innerHTML=indices.map(i=>'<button type="button" data-answer="'+i+'" aria-pressed="false">'+esc(task.options[i])+'</button>').join('');area.append(choices);let chosen=null;const buttons=[...choices.querySelectorAll('button')];if(visualFirst){modal.dataset.visualFirst=String(buttons.length);choices.classList.add('ml-stop-visual-options');buttons.forEach(b=>{const card=pictures[Number(b.dataset.answer)];b.setAttribute('aria-label',card.tr);questionPicture(b,card);});}if(buttons.length===3)choices.classList.add('ml-three-choices');actions.innerHTML='<button type="button" class="ml-primary" disabled>Kontrol et →</button>';const check=actions.querySelector('button');buttons.forEach(b=>b.onclick=()=>{if(busy||accepted)return;chosen=b;buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b));x.style.setProperty('border-color',x===b?'#2687e8':'','important');x.style.setProperty('background',x===b?'#e1f1ff':'','important');x.style.setProperty('color',x===b?'#145ca8':'','important');});check.disabled=false;if(task.language!=='en')speech(task.options[+b.dataset.answer],question===5&&task.options.includes(pictureOnly?.tr)?'tr-TR':'en-US');});check.onclick=()=>{if(chosen){buttons.forEach(x=>['border-color','background','color'].forEach(p=>x.style.removeProperty(p)));submit(task.options[+chosen.dataset.answer],chosen,{alreadySpoken:true});}};}
+ if(task.kind==='choice'){const pictures=!task.textOnly&&!selectingTurkish&&question===1?pictureChoices(task,[...vocabulary,...(chapter.pictureWords||[])]):null;const visualFirst=!!(pictures&&pictures.length>=2&&pictures.every(Boolean));let indices=optionOrder('choice',task.options);if(visualFirst&&indices.length>3){const answerNorm=core.norm(task.answer);const correctIdx=indices.find(i=>core.norm(task.options[i])===answerNorm);const distractors=indices.filter(i=>i!==correctIdx).slice(0,2);const allowed=new Set(correctIdx===undefined?indices.slice(0,3):[correctIdx,...distractors]);indices=indices.filter(i=>allowed.has(i));}const choices=document.createElement('div');choices.className='ml-choices';choices.innerHTML=indices.map(i=>'<button type="button" data-answer="'+i+'" aria-pressed="false">'+esc(task.options[i])+'</button>').join('');area.append(choices);let chosen=null;const buttons=[...choices.querySelectorAll('button')];if(visualFirst){modal.dataset.visualFirst=String(buttons.length);choices.classList.add('ml-stop-visual-options');buttons.forEach(b=>{const card=pictures[Number(b.dataset.answer)];b.setAttribute('aria-label',card.tr);questionPicture(b,card);});}if(buttons.length===3)choices.classList.add('ml-three-choices');actions.innerHTML='<button type="button" class="ml-primary" disabled>Kontrol et →</button>';const check=actions.querySelector('button');buttons.forEach(b=>b.onclick=()=>{if(busy||accepted)return;chosen=b;buttons.forEach(x=>{x.classList.toggle('is-selected',x===b);x.setAttribute('aria-pressed',String(x===b));x.style.setProperty('border-color',x===b?'#2687e8':'','important');x.style.setProperty('background',x===b?'#e1f1ff':'','important');x.style.setProperty('color',x===b?'#145ca8':'','important');});check.disabled=false;if(task.language!=='en')speech(task.options[+b.dataset.answer],question===5&&task.options.includes(pictureOnly?.tr)?'tr-TR':'en-US');});check.onclick=()=>{if(chosen){buttons.forEach(x=>['border-color','background','color'].forEach(p=>x.style.removeProperty(p)));submit(task.options[+chosen.dataset.answer],chosen,{alreadySpoken:true});}};}
  if(task.kind==='match'){
   let selected=null,matched=[],wrong=null,wrongTimer;const done=new Set(),pairs=task.pairs,visual=task.visualMatch===true;
   const wrap=document.createElement('div');wrap.className='ml-matches ml-linked-match'+(visual?' ml-visual-match':'');
@@ -989,7 +1004,7 @@ function renderSpeakingPractice(tasks){
  write.onclick=()=>{
   if(correcting)return;
   stopListening();setWriting(true);
-  message('İngilizcesini yaz ve kontrol et.');input.focus();
+  message('İngilizcesini yaz ve kontrol et.');modal.classList.add('ml-keyboard');input.focus({preventScroll:true});
  };
  function fallback(reason){
   stopListening();setWriting(true);
@@ -1105,6 +1120,10 @@ document.addEventListener('click',event=>{
 },true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSpeakingPractice?.();});
 document.addEventListener('dm:login',()=>{close(true);if(owner!==identity()){owner='';progress=[];loadedAt=0;}economy={energy:null,energyMax:25,gold:null,combo:0};progressRevision++;lastComboReward='';document.getElementById('mlThemeList')?.remove();});
-window.addEventListener('resize',scheduleLessonFit);window.visualViewport?.addEventListener('resize',scheduleLessonFit);document.fonts?.ready?.then(scheduleLessonFit);
+window.addEventListener('resize',scheduleLessonFit);window.visualViewport?.addEventListener('resize',scheduleLessonFit);
+window.visualViewport?.addEventListener('scroll',()=>{if(modal?.dataset.taskKind==='speaking')scheduleLessonFit();});
+document.addEventListener('focusin',event=>{if(event.target.matches?.('.ml-speaking-form input'))scheduleLessonFit();});
+document.addEventListener('focusout',event=>{if(event.target.matches?.('.ml-speaking-form input'))scheduleLessonFit();});
+document.fonts?.ready?.then(scheduleLessonFit);
 setInterval(()=>{if(modal&&identity()!==lessonOwner)close(true);},1000);
 })();

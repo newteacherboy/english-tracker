@@ -5701,16 +5701,24 @@ setTimeout(() => {
             headerEnerjiYukle();
         }
 
+        let headerEnerjiSurumu = 0, headerEnerjiIstegi = null;
         function headerEnerjiYukle() {
-            const owner = aktifOgrenciAdi;
-            if (!owner) return;
-            fetch(`${apiURL}?islem=enerjiDurumuGetir&ogrenci=${encodeURIComponent(owner)}`)
+            const owner = aktifOgrenciAdi, token = localStorage.getItem('ing_token');
+            if (!owner || window.dmSchoolLesson?.hasPendingAnswers()) return;
+            if (headerEnerjiIstegi?.owner === owner && headerEnerjiIstegi.token === token) return headerEnerjiIstegi.promise;
+            const version = headerEnerjiSurumu, request = { owner, token };
+            request.promise = fetch(`${apiURL}?islem=enerjiDurumuGetir&ogrenci=${encodeURIComponent(owner)}`, { signal: AbortSignal.timeout?.(8000) })
             .then(res => res.ok ? res.json() : null)
             .then(d => {
-                if (owner !== aktifOgrenciAdi || !headerEnerjiGoster(d?.enerjiKalan, d?.enerjiMax)) return;
+                if (owner !== aktifOgrenciAdi || token !== localStorage.getItem('ing_token') ||
+                    version !== headerEnerjiSurumu || window.dmSchoolLesson?.hasPendingAnswers() ||
+                    !headerEnerjiGoster(d?.enerjiKalan, d?.enerjiMax)) return;
                 window._kpEnerjiCache = d;
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => { if (headerEnerjiIstegi === request) headerEnerjiIstegi = null; });
+            headerEnerjiIstegi = request;
+            return request.promise;
         }
         function genelEnerjiDegisimGoster(fark) {
             if (!fark) return;
@@ -5740,6 +5748,7 @@ setTimeout(() => {
             }
             let num = document.getElementById('headerEnerjiNum');
             if (num) num.innerText = max === 60 ? '∞' : kalan + '/' + max;
+            headerEnerjiSurumu++;
             window._kpEnerjiCache = { enerjiKalan: kalan, enerjiMax: max };
             window.genelEnerjiKalan = kalan;
             window.genelEnerjiMax = max;

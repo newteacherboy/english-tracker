@@ -8,7 +8,7 @@ export function teacherMode(win) {
 export function createTestAds(admob, win, events, options = {}) {
   const production=options.production===true, rewardClient=options.rewardClient;
   if(production && (!rewardClient || !options.units?.energy || !options.units?.gold))throw Error('Canlı reklam yapılandırması eksik.');
-  let busy = false, initialization = null;
+  let busy = false, initialization = null, loadingReward = null;
   function ensureInitialized() {
     if (!initialization) initialization = (async()=>{
       if(production){
@@ -26,26 +26,54 @@ export function createTestAds(admob, win, events, options = {}) {
     testUnits: options.testUnits || null,
     ensureInitialized,
     get busy() { return busy; },
-    async show(kind = 'energy') {
+    async show(kind = 'energy', isCurrent = () => true) {
       if (!['energy', 'gold', 'shield'].includes(kind)) throw new Error('Geçersiz reklam ödülü.');
       if (teacherMode(win)) throw new Error('Öğretmen modunda reklam gösterilmez.');
-      if (busy || win.dmAndroidFullscreenBusy) throw new Error('Reklam zaten hazırlanıyor.');
+      if (busy || loadingReward || win.dmAndroidFullscreenBusy) throw new Error('Reklam zaten hazırlanıyor.');
       if (win.dmAndroidPlacements?.rewardAllowed(kind) === false) throw new Error('Bugünkü reklam hakkın tamamlandı.');
       busy = true;
+      const token = win.localStorage?.getItem('ing_token');
+      const checkAccount = () => {
+        if (!isCurrent()) throw new Error('Reklam isteği kapatıldı.');
+        if (teacherMode(win) || win.localStorage?.getItem('ing_token') !== token) {
+          throw new Error('Öğrenci oturumu değişti.');
+        }
+      };
       let reward = false, finish, timer, intent;
       const listeners = [];
       try {
-        await win.dmAndroidPlacements?.hideBanner();
-        await ensureInitialized();
+        await Promise.all([
+          win.dmAndroidPlacements?.hideBanner(),
+          ensureInitialized(),
+          kind === 'energy' && production ? win.dmSchoolLesson?.flushEnergy() : null
+        ]);
+        checkAccount();
         const closed = new Promise((resolve, reject) => { finish = { resolve, reject }; });
         closed.catch(() => {}); // Native failure events can arrive before show resolves.
-        // Attach before preparing/showing; dismissal is never treated as a reward.
+        // Attach before showing; dismissal is never treated as a reward.
         listeners.push(await admob.addListener(events.Rewarded, () => { reward = true; }));
         listeners.push(await admob.addListener(events.Dismissed, () => finish.resolve()));
         listeners.push(await admob.addListener(events.FailedToShow, () => finish.reject(new Error('Reklam gösterilemedi.'))));
-        if(production)intent=await rewardClient.create(kind);
-        await admob.prepareRewardVideoAd({ adId: production ? options.units[kind === 'shield' ? 'energy' : kind] : (options.testUnits?.reward || 'ca-app-pub-3940256099942544/5224354917'), isTesting: !production, npa:true, ...(intent ? {ssv:{customData:intent.id}} : {}) });
-        if (teacherMode(win)) throw new Error('Öğretmen modunda reklam gösterilmez.');
+        if (production) intent = await rewardClient.create(kind);
+        checkAccount();
+        loadingReward = Promise.resolve(admob.prepareRewardVideoAd({
+          adId: production ? options.units[kind === 'shield' ? 'energy' : kind] : (options.testUnits?.reward || 'ca-app-pub-3940256099942544/5224354917'),
+          isTesting: !production, npa: true, ...(intent ? { ssv: { customData: intent.id } } : {})
+        })).finally(() => { loadingReward = null; });
+        try {
+          await Promise.race([
+            loadingReward,
+            new Promise((_, reject) => {
+              timer = setTimeout(() => reject(new Error('Video yüklenemedi. Yeniden deneyebilirsin.')), 12000);
+            })
+          ]);
+        } catch (error) {
+          if (!production) throw error;
+          console.warn('[DijiMedu Ads] Rewarded video load failed:', error?.message);
+          throw new Error('Video yüklenemedi. Yeniden deneyebilirsin.');
+        } finally { clearTimeout(timer); }
+        checkAccount();
+        checkAccount();
         timer = setTimeout(() => finish.reject(new Error('Reklam yanıt vermedi. Yeniden deneyebilirsin.')), 180000);
         await Promise.race([admob.showRewardVideoAd(), closed]);
         await closed;
@@ -65,7 +93,7 @@ export function createTestAds(admob, win, events, options = {}) {
         throw error;
       } finally {
         clearTimeout(timer);
-        if(intent && !reward)await rewardClient.cancel(intent.id).catch(()=>{});
+        if(intent && !reward)void rewardClient.cancel(intent.id).catch(()=>{});
         await Promise.allSettled(listeners.map(listener => listener.remove()));
         busy = false;
         win.dmAndroidPlacements?.sync();

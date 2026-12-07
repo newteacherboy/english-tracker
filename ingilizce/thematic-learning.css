@@ -942,3 +942,17 @@
 #dmStoryLesson .ml-spelling-choices>button.is-selected{border-color:#2687e8;background:#e1f1ff;color:#145ca8}
 
 #dmStoryLesson.ml-entry :is(.ml-entry-resume,.ml-entry-notice,.ml-entry-pill)[hidden]{display:none!important}
+
+/* Keep final-answer typing within the portion of the screen above the keyboard. */
+body:has(#dmStoryLesson.ml-keyboard) #tab-dunya{opacity:0;pointer-events:none}
+#dmStoryLesson.ml-lesson.ml-keyboard{
+ top:var(--ml-view-top,0px);bottom:auto;overflow-y:auto;overscroll-behavior:contain;
+}
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson.ml-keyboard:not(.ml-entry) .ml-shell{
+ height:auto!important;max-height:none!important;grid-template-rows:auto auto!important
+}
+#dmStoryLesson.ml-keyboard .ml-stop-speaking{display:flex;gap:6px;margin-top:4px}
+#dmStoryLesson.ml-keyboard [data-speaking-picture]{display:none!important}
+#dmStoryLesson.ml-keyboard button[data-speaking-mic]{width:44px;height:44px;min-height:44px}
+#dmStoryLesson.ml-keyboard .ml-speaking-card h3{font-size:clamp(18px,5vw,26px)}
+html body #dmStoryLesson .ml-speaking-form input{font-size:16px;scroll-margin-block:12px}

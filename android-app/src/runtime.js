@@ -97,9 +97,9 @@ if (!(Capacitor.isNativePlatform() && (platform === 'android' || (ios && Capacit
     let lastBalance;
     const selector = '#ybPerde.acik[data-tur="enerji"] .yb-en-kart,.dm-papi-feedback.is-energy .dm-papi-feedback-card,#dsEnergy,.ds-offer,.ds-joker,.ds-pack';
     // Ödüllü video: göster, sunucu doğrulamasını bekle, cüzdanı ve üst göstergeyi güncelle.
-    async function watchReward(kind) {
+    async function watchReward(kind, isCurrent) {
       const noun = kind === 'gold' ? 'altın' : 'enerji';
-      const result = await ads.show(kind);
+      const result = await ads.show(kind, isCurrent);
       if (result.test) return { ok: result.completed, message: result.completed ? 'Test videosu tamamlandı (ödül verilmez).' : 'Video kapatıldı, ödül verilmedi.' };
       if (!result.claimed) return { ok: false, message: result.pending ? 'Ödül doğrulanıyor, birazdan hesabına geçecek.' : 'Video kapatıldı, ödül verilmedi.' };
       if (typeof headerEnerjiGoster === 'function') headerEnerjiGoster(result.energy, Number(window.dmAndroidPlan?.limits?.energyMax || 25));
@@ -113,13 +113,21 @@ if (!(Capacitor.isNativePlatform() && (platform === 'android' || (ios && Capacit
       const button = document.createElement('button');
       button.type = 'button'; button.dataset.dmTestAd = kind;
       button.className = compact ? 'dmu-mini' : 'dmu-video';
-      const label = kind === 'gold' ? '▶ Video izle, +100 altın' : '▶ Video izle, 7 enerji al';
-      button.textContent = live ? label : label + ' (test)';
+      const offer = kind === 'gold' ? '▶ Video izle, +100 altın' : '▶ Video izle, 7 enerji al';
+      const label = live ? offer : offer + ' (test)';
+      const status = document.createElement('span');
+      status.setAttribute('role','status');
+      status.dataset.dmRewardStatus = kind;
+      status.hidden = true;
+      button.textContent = label;
       button.onclick = async () => {
         button.disabled = true;
-        try { const r = await watchReward(kind); button.textContent = r.ok ? '✓ ' + r.message : r.message; }
-        catch (error) { button.textContent = error.message || 'Video açılamadı.'; }
-        finally { button.disabled = false; }
+        button.textContent = 'Video hazırlanıyor…';
+        status.hidden = true;
+        if(!status.isConnected)button.after(status);
+        try { status.textContent = (await watchReward(kind, () => button.isConnected)).message; }
+        catch (error) { status.textContent = error.message || 'Video açılamadı. Yeniden dene.'; }
+        finally { status.hidden = false; button.textContent = label; button.disabled = false; }
       };
       return button;
     }
@@ -145,12 +153,12 @@ if (!(Capacitor.isNativePlatform() && (platform === 'android' || (ios && Capacit
     function attach() {
       const teacher = teacherMode(window), balance = window.dmAndroidGoldBalance();
       for (const card of document.querySelectorAll(selector)) {
-        if (teacher || !placements.rewardEnabled()) { card.querySelectorAll('[data-dm-test-ad]').forEach(button => button.remove()); if (teacher) continue; }
+        if (teacher || !placements.rewardEnabled()) { card.querySelectorAll('[data-dm-test-ad],[data-dm-reward-status]').forEach(element => element.remove()); if (teacher) continue; }
         if (!card.getClientRects().length) continue;
         const purchaseCard = card.matches('.ds-offer,.ds-joker,.ds-pack');
         const unlimited = window.dmAndroidPlan?.limits?.unlimitedEnergy === true, energyAd = card.querySelector('[data-dm-test-ad="energy"]');
         if (!purchaseCard && !unlimited && !energyAd) addButton(card, 'energy');
-        else if (unlimited && energyAd) energyAd.remove();
+        else if (unlimited && energyAd) { energyAd.remove(); card.querySelector('[data-dm-reward-status="energy"]')?.remove(); }
         const plan = window.dmAndroidPlan?.plan || 'free', offer = card.querySelector('[data-dm-plan-offer]');
         if (!purchaseCard && plan === 'free' && !offer) addPlanOffer(card);
         else if (plan !== 'free' && offer) offer.remove();

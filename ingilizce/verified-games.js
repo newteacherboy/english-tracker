@@ -62,7 +62,7 @@ async function send(s){
   const part=s.events.slice(s.acked,s.acked+MAX_PACK),answers=[];
   for(const event of part){let slot=event.slot;if(slot===undefined)slot=s.slots.findIndex(x=>key(x.en)===key(event.target));if(slot<0)throw Object.assign(Error('Cevap bu oyun oturumuna ait değil.'),{status:409});answers.push({slot,eventId:event.eventId,answer:event.answer});}
   if(who()!==s.owner)throw Object.assign(Error('Hesap değişti. Oyunu yeniden başlat.'),{status:409});
-  const r=await originalFetch(apiURL,{method:'POST',body:JSON.stringify({islem:'verifiedGameAnswers',ogrenci:s.owner,runId:s.runId,answers})});
+  const r=await originalFetch(apiURL,{method:'POST',body:JSON.stringify({islem:'verifiedGameAnswers',ogrenci:s.owner,runId:s.runId,answers}),signal:AbortSignal.timeout?.(8000)});
   let d=null;try{d=await r.json();}catch{}
   if(!d||!Array.isArray(d.results)){if(r.ok||((r.status===400||r.status===404)&&d)){batchUnsupported=true;continue;}throw Object.assign(Error(d?.mesaj||'Cevap kaydedilemedi. Bağlantını kontrol et.'),{status:r.status});}
   for(const result of d.results){s.last=result;s.acked++;}

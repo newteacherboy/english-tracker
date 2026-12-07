@@ -23,14 +23,14 @@ html.dm-teacher-portal.tp-home-starting #login-container { visibility: hidden !i
 
 <meta charset="UTF-8">
 <script src="native-app.js?v=20261201-sakin-ilk-giris"></script>
-<script defer src="odullu-reklam.js?v=20261129-bottom-sheets"></script>
+<script defer src="odullu-reklam.js?v=20261207-durak-akisi"></script>
 <!-- First cascade layer wins important rules over legacy dock layers. -->
 <style>@layer glArcade,dmNoticeSurface,bilgiIslands;</style>
 <script src="friends-feed-model.js?v=20261024-club-1"></script>
 <link rel="stylesheet" href="bilgi-islands.css?v=20261205-student-layout">
 <link rel="stylesheet" href="approved-centre.css?v=20261025-feed-detail-1">
 <link rel="preload" as="image" href="papi-loading.webp" fetchpriority="high">
-<script defer src="verified-games.js?v=20261130-reward-balances"></script>
+<script defer src="verified-games.js?v=20261207-durak-akisi"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://nxfqlutulxqzqgwewssd.supabase.co wss://nxfqlutulxqzqgwewssd.supabase.co https://raw.githubusercontent.com; frame-src https:; object-src 'none'; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script id="dm-account-oauth-return">
@@ -165,7 +165,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="papi-loading.css?v=20261112-ust">
 <link rel="preload" as="style" href="bottom-nav.css?v=20261201-member-gems">
 <link rel="preload" as="style" href="portal-secondary-extracted.css?v=20261015-1">
-<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261206-no-teacher-chat">
+<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=c1a9753c6a">
 <link rel="preload" as="script" href="app-js/i02-jokerturubaslat.js?v=41524e631a">
 <link rel="preload" as="script" href="papi-dialogues.js?v=20261203-context">
 <link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261204-papi-audio">
@@ -191,7 +191,7 @@ var supabaseClient = null;
 <link rel="preload" as="script" href="app-js/i16-eslestirme-oyunu.js?v=5d0618dc6b">
 <link rel="preload" as="script" href="app-js/i17-kelime-treni.js?v=20261126-free-list-clean">
 <link rel="preload" as="script" href="score-rules.js?v=1">
-<link rel="preload" as="script" href="app-js/i18-kullanici.js?v=98bb7b9849">
+<link rel="preload" as="script" href="app-js/i18-kullanici.js?v=b745e57a03">
 <link rel="preload" as="script" href="app-js/i19-verihazirla.js?v=39a3f77579">
 <link rel="preload" as="script" href="app-js/i20-fiyatlar.js?v=20261124-shop-clean">
 <link rel="preload" as="script" href="app-js/i21-sana-ozel-asama-5-geri-yukle.js?v=eb173012c9">
@@ -2246,7 +2246,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                 </div>
             </div>
-            <script src="app-js/i01-raporlarimac.js?v=20261206-no-teacher-chat"></script>
+            <script src="app-js/i01-raporlarimac.js?v=c1a9753c6a"></script>
         <div class="rubric-modal" id="gizlilikModal">
             <div class="rubric-content legal-modal-content">
                 <button class="game-close-btn" aria-label="Gizlilik bilgisini kapat" onclick="document.getElementById('gizlilikModal').style.display='none'">✕</button>
@@ -5504,7 +5504,7 @@ try { sessionStorage.setItem('ing_ka_soruldu', '1'); } catch (e) {}
 .oc-bilgi{font-size:10px;font-weight:700;color:#94a3b8;margin:0 0 4px}
 </style>
 <script src="score-rules.js?v=1"></script>
-<script src="app-js/i18-kullanici.js?v=98bb7b9849"></script>
+<script src="app-js/i18-kullanici.js?v=b745e57a03"></script>
 <style>
 .ek-odul{margin:8px 0 2px;padding:9px 12px;border-radius:14px;background:linear-gradient(135deg,#fef3c7,#fce7f3);text-align:center;font-weight:900;font-size:14px;color:#7c2d12;animation:ekGel .5s cubic-bezier(.2,.9,.3,1.3) both}
 .ek-odul small{display:block;font-size:11px;font-weight:800;color:#9a3412;margin-top:2px}
@@ -7142,7 +7142,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="parkur-map-theme-v1.css?v=20261010-levelbadge-fix">
 <script defer src="parkur-map-theme-v1.js?v=20261201-member-gems"></script>
 <link rel="stylesheet" href="papi-feedback.css?v=1"><script defer src="papi-feedback.js?v=20261129-papi-panels"></script><script defer src="papi-haptics.js?v=20261201-duel-parkur"></script><script defer src="papi-wallet.js?v=20261206-teacher-home-a"></script>
-<link rel="stylesheet" href="story-path.css?v=3" media="print" data-dm-later><!-- story-curriculum.js (189 KB) açılışta yüklenmez: yalnız eski story-path yedeği kullanır, o da gerekirse kendisi yükler. --><link rel="stylesheet" href="thematic-learning.css?v=20261130-parkur-siralama" media="print" data-dm-later><link rel="stylesheet" href="learning-question-v1.css?v=20261120-question-report" media="print" data-dm-later><script defer src="learning-core.js?v=20261129-spelling-choice"></script><link rel="stylesheet" href="route-practice-flight.css?v=20261126-magic-words"><script defer src="route-practice-flight.js?v=20261126-magic-words"></script><script defer src="papi-mascot.js?v=20261111-2"></script><script defer src="baby-papi-webgl.js?v=20261115-3d-1"></script><script defer src="route-papi-walk-feedback.js?v=20261115-3d-1"></script><script defer src="thematic-learning.js?v=20261205-durak-sesi"></script><script defer src="school-curriculum.js?v=20261204-school-flow"></script><script defer src="school-word-art.js?v=20261025-soft-1"></script><script defer src="school-lesson.js?v=20261203-stepwise"></script><link rel="stylesheet" href="school-soft-cards.css?v=20261116-color-art-fix"><script defer src="story-path.js?v=20261203-stepwise"></script>
+<link rel="stylesheet" href="story-path.css?v=3" media="print" data-dm-later><!-- story-curriculum.js (189 KB) açılışta yüklenmez: yalnız eski story-path yedeği kullanır, o da gerekirse kendisi yükler. --><link rel="stylesheet" href="thematic-learning.css?v=20261207-durak-akisi" media="print" data-dm-later><link rel="stylesheet" href="learning-question-v1.css?v=20261120-question-report" media="print" data-dm-later><script defer src="learning-core.js?v=20261129-spelling-choice"></script><link rel="stylesheet" href="route-practice-flight.css?v=20261126-magic-words"><script defer src="route-practice-flight.js?v=20261126-magic-words"></script><script defer src="papi-mascot.js?v=20261111-2"></script><script defer src="baby-papi-webgl.js?v=20261115-3d-1"></script><script defer src="route-papi-walk-feedback.js?v=20261115-3d-1"></script><script defer src="thematic-learning.js?v=20261207-durak-akisi"></script><script defer src="school-curriculum.js?v=20261204-school-flow"></script><script defer src="school-word-art.js?v=20261025-soft-1"></script><script defer src="school-lesson.js?v=20261207-durak-akisi"></script><link rel="stylesheet" href="school-soft-cards.css?v=20261116-color-art-fix"><script defer src="story-path.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="medupro.css?v=20261011-hud" media="print" data-dm-later>
 <script defer src="medupro.js?v=20261129-duel-30s"></script>
 <link rel="stylesheet" href="konu-oyunlari.css?v=20261021-konu-a2-1" media="print" data-dm-later>
@@ -7308,7 +7308,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="notice-sharing.js?v=20261129-bottom-sheets"></script>
 <link rel="stylesheet" href="papi-wallet.css?v=20261205-net-parkur">
 <link rel="stylesheet" href="route-questions.css?v=20261125-word-art-2997" media="print" data-dm-later>
-<script defer src="route-questions.js?v=20261207-vocab-p37"></script>
+<script defer src="route-questions.js?v=20261207-durak-akisi"></script>
 <script defer src="harf-adasi.js?v=20261113-no-jokers"></script>
 <link rel="stylesheet" href="account-switch.css?v=20261020-member-flows-1" media="print" data-dm-later>
 <script defer src="parent-device-sessions.js?v=20261204-sabit-veli-kodu"></script>

@@ -1107,8 +1107,8 @@ function dmWordImageInto(slot,en,tr,kind='question'){
 function dmWordImagePanel(area,task,read){
  dmWordPanelObserver?.disconnect();dmWordPanelObserver=null;
  if(!area||!task||!read)return;
- // Keep matching pairs text/audio-only across the school and learning routes.
- if(task.tip==='eslestir'||task.tip==='es')return;
+ // Matching and choosing the Turkish meaning use text and audio.
+ if(['eslestir','es','lab'].includes(task.tip))return;
  let ownObserver=null;
  const paint=()=>{
   if(!area.isConnected){ownObserver?.disconnect();return;}
