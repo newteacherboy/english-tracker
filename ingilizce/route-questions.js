@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["rural life","kırsal yaşam","assets/word-images/dec2026-p48/512/rural-life-e427d237a0b1.webp"],
+ ["vegetarian","vejetaryen","assets/word-images/dec2026-p48/512/vegetarian-a8e2714d204d.webp"],
+ ["air pollution","hava kirliliği","assets/word-images/dec2026-p48/512/air-pollution-63091db9bceb.webp"],
+ ["stall","satış tezgâhı","assets/word-images/dec2026-p48/512/stall-619c00d8377b.webp"],
  ["pastry","hamur işi","assets/word-images/dec2026-p47/512/pastry-ce54481e5247.webp"],
  ["seafood","deniz ürünleri","assets/word-images/dec2026-p47/512/seafood-acbb965566ff.webp"],
  ["stew","sulu yemek","assets/word-images/dec2026-p47/512/stew-18067e1b4086.webp"],
