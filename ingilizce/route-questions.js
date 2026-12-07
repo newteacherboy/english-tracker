@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["grassland","otlak","assets/word-images/dec2026-p51/512/grassland-0651d4614777.webp"],
+ ["icy region","buzlu bölge","assets/word-images/dec2026-p51/512/icy-region-4cf875a3a585.webp"],
+ ["rainforest","yağmur ormanı","assets/word-images/dec2026-p51/512/rainforest-8844341c536d.webp"],
+ ["rocky area","kayalık alan","assets/word-images/dec2026-p51/512/rocky-area-00ee1f2f9801.webp"],
  ["Asian elephant","Asya fili","assets/word-images/dec2026-p50/512/asian-elephant-7d949f28e990.webp"],
  ["dolphin","yunus","assets/word-images/dec2026-p50/512/dolphin-13deb246ffcd.webp"],
  ["great white shark","büyük beyaz köpek balığı","assets/word-images/dec2026-p50/512/great-white-shark-fcd432cf3cff.webp"],
