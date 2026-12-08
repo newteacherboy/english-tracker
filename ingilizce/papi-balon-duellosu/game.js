@@ -437,6 +437,38 @@ function submit(button,view) {
   if(playerMisses===3) queueBurst(turn,"Üst üste 3 hata",1400);
   else pending=window.setTimeout(pass,1400);
 }
+// Fit the text, not the panel: all four cards keep identical tracks.
+// Only measure at wave setup, on feedback text changes and on viewport resize.
+function fitTeamText(element) {
+  if (!element || !element.clientHeight || !element.clientWidth) return;
+  let copy=element.querySelector(".fit-copy");
+  if(!copy){
+    copy=document.createElement("span");
+    copy.className="fit-copy";
+    copy.textContent=element.textContent;
+    element.replaceChildren(copy);
+  }
+  copy.style.fontSize="";
+  const style=getComputedStyle(element);
+  const room=element.clientHeight-parseFloat(style.paddingTop||0)-parseFloat(style.paddingBottom||0);
+  let size=parseFloat(style.fontSize);
+  while(copy.scrollHeight>room+1 && size>8){
+    size=Math.max(8,size-1);
+    copy.style.fontSize=size+"px";
+  }
+}
+function fitTeamWave() {
+  if(!document.body.classList.contains("team-mode"))return;
+  for(const {panel} of players){
+    for(const element of panel.querySelectorAll(".prompt,.question-meta,.answer"))fitTeamText(element);
+  }
+}
+let teamFitFrame=0;
+window.addEventListener("resize",()=>{
+  if(!document.body.classList.contains("team-mode"))return;
+  cancelAnimationFrame(teamFitFrame);
+  teamFitFrame=requestAnimationFrame(fitTeamWave);
+});
 function nextWave() {
   clearScheduled();
   if(deck.length<players.length){endQuestionPool();return;}
@@ -450,6 +482,7 @@ function nextWave() {
     slot.view=drawQuestion(panel,slot.question,button=>submitTeamAnswer(slot,button),true);
     return slot;
   });
+  fitTeamWave();
   saveHistory();
   setStatus(sample?"Patlama gösterimi · son 3 doğru":"Dört oyuncu da kendi sorusunu cevaplıyor.");
   runClock(wave.map(slot=>slot.clock),expireWave);
@@ -464,6 +497,7 @@ function recordTeamAnswer(slot,button) {
   slot.clock.fill.style.setProperty("--remaining","0");
   slot.clock.timer.setAttribute("aria-valuenow","0");
   const good=revealAnswer(slot.view,button,slot.question.answer);
+  if(!good)fitTeamText(slot.view.detail);
   slot.cue.textContent=good?"✓":"✕";
   slot.area.classList.add(good?"feedback-good":"feedback-bad");
   const {team,player}=slot;

@@ -194,3 +194,33 @@ body.in-game .arena{touch-action:none}
  .team-mode .team-player .prompt{font-size:14px}
  .team-mode .team-player .panel{gap:3px}
 }
+
+/* Same baseline, top edge and internal tracks for all four smartboard players. */
+.team-mode .arena{
+  --question-row:clamp(38px,8vh,72px);
+  --detail-row:clamp(25px,5.5vh,48px);
+  --choice-row:clamp(32px,6.8vh,64px);
+  --player-row:clamp(22px,3.5vh,34px);
+  --panel-gap:clamp(3px,.65vh,7px);
+  align-items:stretch;flex:1 1 0;
+}
+.team-mode .side{align-self:stretch;justify-content:stretch;min-width:0}
+.team-mode .team-players{flex:1 1 auto;min-height:0;grid-template-rows:1fr;align-items:stretch}
+.team-mode .team-player{display:grid;grid-template-rows:var(--player-row) minmax(0,1fr);align-content:stretch;gap:var(--panel-gap);height:100%}
+.team-mode .team-hint{display:grid;grid-template-rows:minmax(0,1fr) 8px;align-items:center;gap:2px;min-width:0}
+.team-mode .team-hint .player{margin:0;line-height:1.1;white-space:nowrap;font-size:clamp(9px,1.15vw,18px)}
+.team-mode .team-player .panel{
+  display:grid;grid-template-rows:var(--question-row) var(--detail-row) auto;
+  gap:var(--panel-gap);min-width:0;min-height:0;padding:0;align-content:stretch;justify-content:stretch;
+}
+.team-mode .team-player .prompt,.team-mode .team-player .question-meta,.team-mode .team-player .answer{
+  display:flex;align-items:center;justify-content:center;text-align:center;min-width:0;min-height:0;line-height:1.12;overflow-wrap:anywhere;
+}
+.team-mode .team-player .prompt,.team-mode .team-player .question-meta{height:100%}
+.team-mode .team-player .options{grid-template-rows:repeat(2,var(--choice-row));grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--panel-gap);align-content:start;min-width:0}
+.team-mode .team-player .answer{width:100%;height:100%;min-height:0;padding:4px;box-shadow:0 2px 0 #131d3e}
+.team-mode .team-player .fit-copy{display:block;max-width:100%;min-width:0;overflow-wrap:anywhere}
+@media(max-height:480px) and (orientation:landscape){
+  .team-mode .arena{--question-row:34px;--detail-row:23px;--choice-row:29px;--player-row:20px;--panel-gap:3px}
+  .team-mode .team-player .answer{padding:2px}
+}
