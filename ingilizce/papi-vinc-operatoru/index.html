@@ -50,6 +50,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute
 #store{padding:max(10px,var(--top)) max(10px,var(--right)) max(10px,var(--bottom)) max(10px,var(--left))}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(orientation:portrait){#viewport:not(.map-mode){inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);--top:env(safe-area-inset-right,0px);--right:env(safe-area-inset-bottom,0px);--bottom:env(safe-area-inset-left,0px);--left:env(safe-area-inset-top,0px)}}
+#yard,#yard *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+#stick,#operate{touch-action:none}
 </style>
 <main id="viewport" class="map-mode"><div id="yard">
 <canvas aria-label="Üç boyutlu şantiye"></canvas><div id="labels"></div>
@@ -60,7 +62,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute
 </div>
 <div id="xpFlash" hidden role="status"></div>
 <button id="operate" aria-label="Halatı indir veya yükü bırak">🪝</button>
-<button id="stick" aria-label="Sürüş joysticki"><span id="knob">✥</span></button>
+<button id="stick" aria-label="Sürüş joysticki"><span id="knob" aria-hidden="true">✥</span></button>
 <span id="status" class="sr-only" role="status"></span>
 <section id="pauseMenu" hidden aria-label="Oyun duraklatıldı"><div>
  <strong>Duraklatıldı</strong>
@@ -69,7 +71,8 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute
  <button id="worldOpen">Dünya haritası</button><button id="exitGame">Oyundan çık</button>
 </div></section><section id="world" hidden aria-label="Dünya haritası"><div class="worldhead"><button id="shopOpen" aria-label="Mağaza"><span aria-hidden="true">🛒</span> Mağaza</button><strong>Papi’nin Dünyası</strong><button id="worldClose" aria-label="Haritadan çık">✕</button></div><div id="map"><canvas id="worldCanvas" aria-label="Bölgelerin geniş görünümü"></canvas><div id="pins"></div><span id="mapHint">Küreyi sürükle · Kıtaya dokun</span></div><div id="worldBar"><span id="districtInfo"></span></div></section><section id="store" hidden aria-label="Şantiye mağazası"><div class="storehead"><strong>Şantiye Mağazası</strong><span id="gold"></span><button id="shopClose" aria-label="Mağazayı kapat">✕</button></div><div id="shelves"></div><p id="shopNote" role="status"></p></section><div id="intro"><section><h2 id="headline">İlk Vardiya</h2><p id="brief">Doğru yükü kaldır, oku takip et ve parçayı inşaata yerleştir.</p><button class="main" id="start" aria-label="Başlat">▶</button></section></div></div>
 </main>
-<script src="../game-sounds/arcade-audio.js"></script>
+<script src="../game-sounds/arcade-audio.js?v=20261208-controls"></script>
+<script src="../shared-voice.js?v=20261205-media"></script>
 <script>
 'use strict';
 if (location.protocol!=='file:' && (window.parent===window || window.parent.dmVincOperatoru?.authorized(window)!==true)) {
@@ -503,7 +506,7 @@ function next(){
  $('word').textContent=word.toUpperCase();
 
  $('stage').textContent='Arsa '+(areaIndex()+1)+'/3';
- $('say').disabled=!('speechSynthesis' in window);
+ $('say').disabled=!window.dmSharedVoice&&!('speechSynthesis' in window);
  $('labels').replaceChildren();
  for(const item of items)marker('item'+item.index,item.label,null);
 
@@ -565,7 +568,8 @@ function rewardSound(delivery){
  }catch{}
 }
 function action(){
- if(paused||phase!=='ready')return;
+ if(!inputReady())return;
+ resetInput();
  aim={x:hook.x,z:hook.z};
  const onSite=contactAt(hook.x,hook.z).overSite;
  phase=held?(onSite?'lowerSite':'lowerGround'):'lowerLoad';
@@ -713,17 +717,18 @@ function step(dt){
 }
 $('return').onclick=()=>{setPaused(false);returnLoad()};$('operate').onclick=action;
 $('say').onclick=()=>{
- if(!('speechSynthesis' in window))return;
- tone([488]);
- const utterance=new SpeechSynthesisUtterance($('word').textContent.toLowerCase());
- soundscape.duck(1000);utterance.lang='en-US';speechSynthesis.cancel();speechSynthesis.speak(utterance);
+ if (window.dmSharedVoice?.speaking || window.dmSharedVoice?.pending ||
+     window.speechSynthesis?.speaking || window.speechSynthesis?.pending) return;
+ const word=$('word').textContent.toLowerCase();
+ soundscape.duck(1800);
+ window.dmPlayEnglishLine?.(word,.95);
 };
 $('start').onclick=()=>{
  if(phase==='end'){openWorld();return}
  startShift(level);
 };
 function startShift(chosen){
- drive=null;pendingBuildBonus=false;xpUntil=0;$('xpFlash').hidden=true;level=chosen;
+ resetInput();pendingBuildBonus=false;xpUntil=0;$('xpFlash').hidden=true;level=chosen;
  soundscape.playMusic(true);
  const previous=Math.min(citySize,wallet.progress[level]||0);
  task=previous===citySize?0:previous;score=wallet.xp||0;
@@ -739,11 +744,25 @@ addEventListener('keydown',e=>{
 const drivingKeys={ArrowLeft:{x:-1,z:0},ArrowRight:{x:1,z:0},ArrowUp:{x:0,z:-1},ArrowDown:{x:0,z:1}};
 addEventListener('keydown',e=>{if(!shopping&&!worldOpen&&!paused&&drivingKeys[e.key]&&phase==='ready'){e.preventDefault();drive=drivingKeys[e.key]}});
 addEventListener('keyup',e=>{if(drivingKeys[e.key]===drive)drive=null});
-const stick=$('stick'),knob=$('knob');
-let stickPointer=null;
-function releaseStick(){stickPointer=null;drive=null;knob.style.transform=''}
+const stick=$('stick'),knob=$('knob'),yard=$('yard');
+let stickPointer=null,gesture=null;
+function releaseStick(){
+ const id=stickPointer;
+ stickPointer=null;drive=null;knob.style.transform='';
+ if(id!==null&&stick.hasPointerCapture(id))stick.releasePointerCapture(id);
+}
+function releaseHook(){
+ const id=gesture?.id;
+ gesture=null;
+ if(id!==undefined&&canvas.hasPointerCapture(id))canvas.releasePointerCapture(id);
+}
+function resetInput(){releaseStick();releaseHook()}
+yard.addEventListener('contextmenu',e=>{e.preventDefault();resetInput()});
+yard.addEventListener('selectstart',e=>e.preventDefault());
+function inputReady(){return phase==='ready'&&!paused&&!shopping&&!worldOpen}
 function steer(e){
  if(e.pointerId!==stickPointer)return;
+ if(!inputReady()||(e.pointerType==='mouse'&&e.buttons===0)){releaseStick();return}
  const rect=stick.getBoundingClientRect(),centerX=(rect.left+rect.right)/2,centerY=(rect.top+rect.bottom)/2;
  const rotated=matchMedia('(orientation: portrait)').matches;
  const dx=rotated?e.clientY-centerY:e.clientX-centerX, dz=rotated?centerX-e.clientX:e.clientY-centerY;
@@ -751,13 +770,20 @@ function steer(e){
  knob.style.transform='translate('+dx/factor*radius+'px,'+dz/factor*radius+'px)';
  drive=Math.hypot(dx,dz)>radius*.14?{x:dx/factor,z:dz/factor}:null;
 }
-stick.onpointerdown=e=>{if(stickPointer!==null)return;stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);steer(e)};
+stick.onpointerdown=e=>{
+ if(e.button!==0||stickPointer!==null||!inputReady())return;
+ e.preventDefault();
+ stick.setPointerCapture(e.pointerId);stickPointer=e.pointerId;
+ steer(e);
+};
 stick.onpointermove=steer;
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickPointer===e.pointerId)releaseStick()};
-addEventListener('blur',releaseStick);
-let gesture=null;
+addEventListener('blur',resetInput);
+addEventListener('pagehide',resetInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()});
 function dragHook(e){
- if(gesture?.id!==e.pointerId||phase!=='ready')return;
+ if(gesture?.id!==e.pointerId)return;
+ if(!inputReady()||(e.pointerType==='mouse'&&e.buttons===0)){releaseHook();return}
  const rotated=matchMedia('(orientation: portrait)').matches;
  const dx=(rotated?e.clientY-gesture.y:e.clientX-gesture.x)/scale;
  const dy=(rotated?gesture.x-e.clientX:e.clientY-gesture.y)/scale;
@@ -766,12 +792,13 @@ function dragHook(e){
  if(limitAim())report('Kolun erişim sınırı. Vinci engelin çevresinden yaklaştır.');
 }
 canvas.onpointerdown=e=>{
- if(phase!=='ready')return;
- gesture={id:e.pointerId,x:e.clientX,y:e.clientY,aim:{...aim}};
+ if(e.button!==0||gesture||!inputReady())return;
+ e.preventDefault();
  canvas.setPointerCapture(e.pointerId);
+ gesture={id:e.pointerId,x:e.clientX,y:e.clientY,aim:{...aim}};
 };
 canvas.onpointermove=dragHook;
-canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)gesture=null};
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(gesture?.id===e.pointerId)releaseHook()};
 const geo=[
  [8,8,24,18],[49,27,16,13],[82,-9,18,22],[119,38,22,13],[151,-23,21,13],
  [177,16,13,17],[-151,46,18,15],[-127,6,16,19],[-97,-32,17,16],[-70,29,15,15],
@@ -844,7 +871,7 @@ function setPaused(value){
  paused=value;drive=null;
  $('pauseMenu').hidden=!value;
  soundscape.playMusic(!value&&!worldOpen&&phase!=='intro'&&phase!=='end');
- if(value)releaseStick();
+ if(value||worldOpen)resetInput();
 }
 $('pause').onclick=()=>setPaused(true);
 $('resume').onclick=()=>setPaused(false);
@@ -950,9 +977,9 @@ function orbit(dt){
  if(orbitDraw>=.06){mapDirty=true;orbitDraw=0}
 }
 function frame(t){const dt=last?Math.min(.04,(t-last)/1000):0;last=t;step(dt);if(worldOpen){orbit(dt);drawWorld()}else draw();requestAnimationFrame(frame)}
-function resizeStage(){releaseStick();gesture=null;resize()}
+function resizeStage(){resetInput();resize()}
 addEventListener('resize',resizeStage);
-if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(canvas.clientWidth!==w||canvas.clientHeight!==h)resize()}).observe(canvas);
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(canvas.clientWidth!==w||canvas.clientHeight!==h)resizeStage()}).observe(canvas);
 $('brief').textContent=activeProject()[2]+' Her istasyonda 7 kelime çöz. Joystick ile engelleri dolaş. Sahneyi sürükleyerek kancayı yükün üstüne getir. Yükü kaldırdığında oku takip edip parçayı doğrudan inşaat alanına yerleştir.';
 resize();next();phase='intro';$('labels').hidden=true;refresh();openWorld();requestAnimationFrame(frame);
 </script></html>

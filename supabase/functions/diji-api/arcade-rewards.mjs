@@ -27,7 +27,7 @@ export function arcadeReceipt(entry) {
   return null;
 }
 
-export async function arcadeRewards(db,json,body,actor) {
+export async function arcadeRewards(db,json,body,actor,rounds) {
   if (actor.teacher_portal_access_id) return json({ok:false,mesaj:'Öğrenci oturumu gerekli.'},403);
   const entries = body.entries;
   if (!Array.isArray(entries) || entries.length < 1 || entries.length > 20) {
@@ -43,7 +43,11 @@ export async function arcadeRewards(db,json,body,actor) {
       ? preview || plan === 'premium_pro' && now >= Date.parse('2026-12-08T16:00:00+03:00')
       : preview || plan === 'premium_pro' || now >= Date.parse('2026-12-15T16:30:00+03:00'));
   }
+  const roundEntries = entries.flatMap((entry,index)=>entry?.game === 'kafa' ? [{entry,index}] : []);
+  const verified = await Promise.all(roundEntries.map(({entry})=>rounds?.validate(entry,actor)));
+  const rejectedIndices=roundEntries.flatMap(({index},i)=>verified[i] ? [] : [index]);
+  receipts.push(...verified.filter(Boolean));
   const {data,error} = await db.rpc('dm_arcade_xp_claim',{p_actor:actor.student_id,p_receipts:receipts});
   if (error) return json({ok:false,mesaj:'Oyun XP’si kaydedilemedi.'},503);
-  return json({ok:true,...data});
+  return json({ok:true,...data, rejectedIndices});
 }

@@ -1,4 +1,5 @@
 import {arcadeRewards} from './arcade-rewards.mjs';
+import {arcadeRounds} from './arcade-rounds.mjs';
 import {outcome} from './solo-levels.mjs';
 import {userCard} from './user-card.mjs';
 import {allTimeLeague} from './league-alltime.mjs';
@@ -9,7 +10,8 @@ import {socialSafetyAPI} from './social-safety.mjs';
 import './progression-catalog.js';
 import items from './progression-shop.json' with {type:'json'};
 const C=(globalThis as any).DijiProgressionCatalog;
-export function progressionAPI(db:any,json:any){
+export function progressionAPI(db:any,json:any,secret:string){
+ const rounds=arcadeRounds(secret);
  async function membershipRows(rows:any[]){
   const plans=new Map<string,string>();
   for(let i=0;i<rows.length;i+=100){
@@ -28,9 +30,10 @@ export function progressionAPI(db:any,json:any){
  }
  const deny=(n:any)=>json({ok:false,status:'kilitli',mesaj:typeof n==='number'?`Bu özellik ${n}. seviyede açılır.`:n},403);
  async function handle(op:string,body:any,q:URLSearchParams,a:any){
-  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim'].includes(op))return null;
+  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart'].includes(op))return null;
   if(a?.role!=='student'||!a.student_id)return json({ok:false,mesaj:'Öğrenci oturumu gerekli.'},401);
-  if(op==='arcadeXpClaim')return arcadeRewards(db,json,body,a);
+  if(op==='arcadeRoundStart')return rounds.start(db,json,body,a);
+  if(op==='arcadeXpClaim')return arcadeRewards(db,json,body,a,rounds);
   if(op==='kullaniciBilgiKarti'){
    const safety=socialSafetyAPI({db,json});
    const result=await userCard(db,{viewer:a.student_id,target:value(body,q,'kullanici'),filterStudents:(rows:any[],viewer:string)=>safety.filterStudents(rows,viewer),publicParticipant,level:(xp:number)=>C.level(xp)});

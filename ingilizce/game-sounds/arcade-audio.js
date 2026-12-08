@@ -2,14 +2,16 @@
   'use strict';
   const assets = new URL('.', document.currentScript.src);
   window.dmArcadeAudio = track => {
-    let context, music, playing = false, duckTimer;
+    let context, resumePending, music, playing = false, duckTimer;
     const musicVolume = .24;
     function unlock() {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) {
           context ??= new AudioContext();
-          if (context.state !== 'running') context.resume().catch(() => {});
+          if (context.state !== 'running' && !resumePending) {
+            resumePending = context.resume().catch(() => {}).finally(() => { resumePending = null; });
+          }
         }
       } catch {}
       return context;
