@@ -981,7 +981,8 @@ function renderSpeakingPractice(tasks){
  const hint=panel.querySelector('[data-speaking-hint]'),status=panel.querySelector('.ml-speaking-status');
  const form=panel.querySelector('form'),input=form.querySelector('input');
  const write=panel.querySelector('[data-speaking-write]');
- const Recognition=window.dmPapiSpeechRecognition||window.SpeechRecognition||window.webkitSpeechRecognition;
+ const getRecognition=()=>window.dmPapiSpeechRecognition||(window.Capacitor?.getPlatform?.()==='android'
+  ? null : window.SpeechRecognition||window.webkitSpeechRecognition);
  const normalize=text=>String(text||'').normalize('NFKC').toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
  let cardIndex=0,misses=0,listening=false,correcting=false,recognition=null,restart=0,listenGeneration=0;
  function message(title,detail='',state=''){
@@ -1054,6 +1055,8 @@ function renderSpeakingPractice(tasks){
  function beginRecognition(){
   if(!listening||!panel.isConnected)return;
   try{
+   const Recognition=getRecognition();
+   if(!Recognition){fallback('Bu cihazda konuşma tanıma kullanılamıyor.');return;}
    const run=new Recognition();recognition=run;
    const current=()=>recognition===run&&listening&&panel.isConnected;
    run.lang='en-US';run.continuous=true;run.interimResults=false;run.maxAlternatives=3;
@@ -1074,7 +1077,6 @@ function renderSpeakingPractice(tasks){
   }catch{fallback('Mikrofon açılamadı.');}
  }
  function startListening(){
-  if(!Recognition){fallback('Bu cihazda konuşma tanıma kullanılamıyor.');return;}
   if(correcting)return;
   stopLessonSpeech();setWriting(false);message('Sıra sende');listening=true;paintMic();beginRecognition();
  }
@@ -1087,7 +1089,7 @@ function renderSpeakingPractice(tasks){
  };
  form.onsubmit=e=>{e.preventDefault();grade([input.value]);input.value='';};
  showCard();
- if(!Recognition)fallback('Bu cihazda konuşma tanıma kullanılamıyor.');
+ if(!getRecognition())fallback('Bu cihazda konuşma tanıma kullanılamıyor.');
 }
 function finish(){
  if(schoolBridge){const bridge=schoolBridge;bridge.finish(session);return;}

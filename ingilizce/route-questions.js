@@ -1272,7 +1272,7 @@ if(wordArtOnly)return;
 const TYPES=['teach','hatirla','soyle','dinleSec','eslestir','eksik','lab','wordOrder','patternOrder','patternComplete','patternListen','patternTranslate'];
 const titles={teach:'Dinle ve öğren',hatirla:'İngilizcesini seç',soyle:'Dinle ve söyle',dinleSec:'Dinle ve seç',eslestir:'Anlamları eşleştir',eksik:'Eksik harfi tamamla',lab:'Türkçesini seç',wordOrder:'Kelimeleri sıraya koy',patternOrder:'İfadeyi sıraya koy',patternComplete:'Eksik kelimeyi tamamla',patternListen:'İfadeyi dinle ve seç',patternTranslate:'Anlamından bul',sesliFinal:'Kelime kartları'};
 let recognition=null,recognitionTimer=null;
-function cancelSpeech(){clearTimeout(recognitionTimer);try{recognition?.abort()}catch{}recognition=null;}
+function cancelSpeech(){clearTimeout(recognitionTimer);const previous=recognition;recognition=null;try{previous?.abort()}catch{}}
 // Rotate supporting matching words across all stops for this learner.
 // The shuffled tie-break keeps a fresh pool random; least-recently-used words get priority.
 const matchingHistory=new Map();
@@ -1370,9 +1370,11 @@ function renderTask(s,area,c){
   const fallback=document.createElement('div');fallback.className='rq-speech-fallback';fallback.hidden=true;
   const values=choices(s.k,pool,en,shuffle);values.forEach(value=>fallback.append(button(value,()=>{if(norm(value)===norm(text)){cancelSpeech();/* Seçerek geçilen konuşma sorusu ilerletir ama ödül ve kombo vermez; kelime Hatırlama Zamanı'na girer. */root.dmWrongWords?.add?.({en:text,tr:meaning,source:'konusma-yardim'});answer(true,text,ASSISTED+value)}else{c.record?.(value);c.feedback(false);status.textContent='Tekrar dene.'}},'bz-sec')));
   const fail=message=>{if(!current())return;cancelSpeech();mic.disabled=false;mic.classList.remove('listening');fallback.hidden=false;status.textContent=message+' Tekrar söyleyebilir ya da aşağıdan seçebilirsin; sesli söylersen tam ödül alırsın.';};
-  const mic=button('🎤',()=>{cancelSpeech();const SR=root.SpeechRecognition||root.webkitSpeechRecognition;if(!SR)return fail('Mikrofon desteklenmiyor.');mic.disabled=true;mic.classList.add('listening');status.textContent='Seni dinliyorum…';let received=false;const r=recognition=new SR();r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;
-   r.onresult=e=>{if(!current())return;received=true;const results=Array.from(e.results?.[0]||[]).map(x=>x.transcript);if(results.some(v=>norm(v)===norm(text))){cancelSpeech();answer(true,text,results.join('|'))}else{c.record?.(results.join('|'));c.feedback(false);fail('Duyduğum kelime eşleşmedi.')}};
-   r.onerror=()=>{received=true;fail('Ses alınamadı.')};r.onend=()=>{if(!received)fail('Ses algılanmadı.')};try{r.start();recognitionTimer=setTimeout(()=>fail('Dinleme süresi doldu.'),8000)}catch{fail('Mikrofon açılamadı.')}
+  const mic=button('🎤',()=>{cancelSpeech();const SR=root.dmPapiSpeechRecognition||(root.Capacitor?.getPlatform?.()==='android'
+   ? null : root.SpeechRecognition||root.webkitSpeechRecognition);
+   if(!SR)return fail('Mikrofon desteklenmiyor.');mic.disabled=true;mic.classList.add('listening');status.textContent='Seni dinliyorum…';let received=false;const r=recognition=new SR();const isListening=()=>recognition===r&&current();r.lang='en-US';r.continuous=false;r.interimResults=false;r.maxAlternatives=3;
+   r.onresult=e=>{if(!isListening())return;const result=e.results?.[0];if(!result||result.isFinal===false)return;received=true;const results=Array.from(result).map(x=>x.transcript);if(results.some(v=>norm(v)===norm(text))){cancelSpeech();answer(true,text,results.join('|'))}else{c.record?.(results.join('|'));c.feedback(false);fail('Duyduğum kelime eşleşmedi.')}};
+   r.onerror=()=>{if(!isListening())return;received=true;fail('Ses alınamadı.')};r.onend=()=>{if(isListening()&&!received)fail('Ses algılanmadı.')};try{r.start();recognitionTimer=setTimeout(()=>fail('Dinleme süresi doldu.'),8000)}catch{fail('Mikrofon açılamadı.')}
   },'rq-microphone');mic.setAttribute('aria-label','Mikrofona konuş');area.append(mic,status,fallback);speak(text);return true;
  }
  const phrase=sentence(s.k,c.targetPool||pool,en),full=en(phrase),translation=tr(phrase);if(s.tip.startsWith('pattern')||s.tip==='wordOrder'){area.dataset.rqEn=full;area.dataset.rqTr=translation;}
