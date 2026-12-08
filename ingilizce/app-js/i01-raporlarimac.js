@@ -3464,7 +3464,8 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
 
         function dcSekmeSec(tab, btn) {
             dcSesDurdur();
-            if (!dcAktifKonuTamamlanmisMi) {
+            const ogretmenDersModu = !!window.dmTeacherPortalMode && !window.dmDersOdevModu?.active?.();
+            if (!dcAktifKonuTamamlanmisMi && !ogretmenDersModu) {
                 if (tab === 'ornek' && !dcAnlatimOnaylandiMi) {
                     dcToastGoster('⏳ Önce Anlatım kısmını oku ve "Okudum, Anladım" butonuna bas!');
                     return;

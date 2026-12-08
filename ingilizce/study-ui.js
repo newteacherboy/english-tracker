@@ -75,8 +75,10 @@
   if(activeScreen()!=='dcScreenCats'&&activeScreen()!=='dcScreenTopics'){dcGecmis=['dcScreenLevels','dcScreenCats'];dcEkranGoster('dcScreenCats');}
   window.dcKonuAc(topic.konuAdi);
  }
+ const teacherDirectStudy=()=>!!window.dmTeacherPortalMode&&!window.dmDersOdevModu?.active?.();
  function paintStages(){
-  const complete=!!dcAktifKonuTamamlanmisMi,readDone=complete||dcAnlatimOnaylandiMi,listened=detailReady&&dcOrnekDinlenenSet.size>=dcOrnekToplamSayisi;
+  const teacherBypass=teacherDirectStudy();
+  const complete=!!dcAktifKonuTamamlanmisMi,readDone=complete||teacherBypass||dcAnlatimOnaylandiMi,listened=detailReady&&(teacherBypass||dcOrnekDinlenenSet.size>=dcOrnekToplamSayisi);
   root.querySelectorAll('.dc-tab-btn').forEach((b,i)=>{
    const code=b.dataset.tab,done=code==='anlatim'?readDone:code==='ornek'?complete||listened:complete;
    const blocked=!detailReady||code==='ornek'&&!readDone||code==='test'&&(!readDone||!complete&&!listened);
@@ -229,10 +231,10 @@
    if(restore&&resumeState.read){dcAnlatimOnaylandiMi=true;clearInterval(dcAnlatimTimerInterval);const b=$('dcOkudumBtn');if(b){b.disabled=true;b.textContent='Anlatımı tamamladın';}}
    if(restore&&Array.isArray(resumeState.listened))dcOrnekDinlenenSet=new Set(resumeState.listened.filter(i=>Number.isInteger(i)&&i>=0&&i<details.length));
    decorateDetail();
-   if(restore&&resumeState.read&&Number(resumeState.stage)>1){const t=Number(resumeState.stage)===3&&dcOrnekDinlenenSet.size>=dcOrnekToplamSayisi?'test':'ornek';window.dcSekmeSec(t,root.querySelector('[data-tab="'+t+'"]'));}
+   if(restore&&resumeState.read&&Number(resumeState.stage)>1){const t=Number(resumeState.stage)===3&&(teacherDirectStudy()||dcOrnekDinlenenSet.size>=dcOrnekToplamSayisi)?'test':'ornek';window.dcSekmeSec(t,root.querySelector('[data-tab="'+t+'"]'));}
    save(restore?resumeState.stage:1);});
   wrap('dcOkudumAnladimOnayla',()=>{paintStages();if(dcAnlatimOnaylandiMi){save(2);window.dcSekmeSec('ornek',root.querySelector('[data-tab="ornek"]'));}});
-  const oldTab=window.dcSekmeSec;window.dcSekmeSec=function(t,b){if(!detailReady||t==='test'&&!dcAktifKonuTamamlanmisMi&&!dcAnlatimOnaylandiMi){window.dcToastGoster?.('Önce anlatımı oku ve onayla.');return;}return oldTab.apply(this,arguments);};
+  const oldTab=window.dcSekmeSec;window.dcSekmeSec=function(t,b){if(!detailReady||t==='test'&&!dcAktifKonuTamamlanmisMi&&!teacherDirectStudy()&&!dcAnlatimOnaylandiMi){window.dcToastGoster?.('Önce anlatımı oku ve onayla.');return;}return oldTab.apply(this,arguments);};
   wrap('dcSekmeSec',function(t){paintStages();if(root.querySelector('[data-tab="'+t+'"]')?.classList.contains('active')){save(t==='anlatim'?1:t==='ornek'?2:3);root.scrollTop=0;}});
   wrap('dcOrnekSesOku',()=>{decorateExamples();save(2);});
   wrap('dcTestCiz',setupQuiz);
