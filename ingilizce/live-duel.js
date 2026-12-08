@@ -1187,26 +1187,33 @@ function result(d, opp, r) {
   const isRace = (d.mode || r.mode) === 'race';
   const win = r.outcome === 'win', draw = r.outcome === 'draw';
   const me = r.me || {}, them = r.them || {};
-  const title = win ? 'ZAFER!' : draw ? 'BERABERE!' : 'YENİLGİ';
   const sub = isRace
-    ? (win ? (me.finished ? '🏁 Bitiş çizgisine ilk sen ulaştın!' : esc(opp) + ' geride kaldı!') : draw ? 'Aynı anda bitiş çizgisinden geçtiniz!' : (opp === 'Papi' ? 'Papi yarışı önde bitirdi. Rövanş?' : esc(opp) + ' bitişe önce ulaştı. Rövanş?'))
-    : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + esc(opp) + ' yenildi.' : draw ? 'Çok çekişmeliydi!' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş?' : esc(opp) + ' bu kez kazandı. Rövanş?'));
+    ? (win ? (me.finished ? 'Bitiş çizgisine ilk sen ulaştın!' : opp + ' geride kaldı!') : draw ? 'Aynı anda bitiş çizgisinden geçtiniz!' : (opp === 'Papi' ? 'Papi yarışı önde bitirdi. Rövanş seni bekliyor!' : opp + ' bitişe önce ulaştı. Rövanş seni bekliyor!'))
+    : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + opp + ' yenildi.' : draw ? 'Başa baş bir mücadele! Rövanşta öne geçebilirsin.' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş seni bekliyor!' : opp + ' bu kez kazandı. Rövanş seni bekliyor!'));
   const total = Number(me.total) || d.questions?.length || 10;
-  const avg = me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) : '-';
-  const el = openLayer('ld-result' + (win ? ' ld-win' : ''), `
-    ${win ? `<i class="ld-sp" style="left:14%;top:12%">${ICON.star}</i><i class="ld-sp" style="right:14%;top:18%;animation-delay:.7s">${ICON.star}</i><i class="ld-sp ld-sp-s" style="left:24%;top:30%;animation-delay:1.3s">${ICON.star}</i>` : ''}
-    <span class="ld-kicker">${isRace ? (d.vsPapi ? '🏁 PAPİ İLE YARIŞ BİTTİ' : '🏁 CÜMLE YARIŞI BİTTİ') : (d.vsPapi ? "PAPİ'YE KARŞI" : 'CANLI DÜELLO') + ' BİTTİ'}</span>
-    <h2 class="ld-title">${title}</h2>
-    <p class="ld-sub">${sub}</p>
-    <img class="ld-result-papi" src="${PAPI}" alt="">
-    ${isRace
-      ? `<div class="ld-hpline"><span>Sen <b class="ld-g">${Number(me.score ?? me.damage ?? 0)} puan</b></span><span>${esc(opp)} <b class="ld-r">${Number(them.score ?? them.damage ?? 0)} puan</b></span></div>`
-      : `<div class="ld-hpline"><span>Sen <b class="ld-g">${Number(me.hp ?? 0)} can</b></span><span>${esc(opp)} <b class="ld-r">${Number(them.hp ?? 0)} can</b></span></div>`}
-    <div class="ld-stats"><div><b>${Number(me.correct || 0)}/${total}</b><span>doğru</span></div><div><b>${avg}${avg === '-' ? '' : ' sn'}</b><span>ort. süre</span></div><div><b>${Number(isRace ? (me.score ?? me.damage ?? 0) : (me.damage || 0))}</b><span>${isRace ? 'yarış puanı' : 'hasar'}</span></div></div>
-    ${Number(me.xp || 0) > 0 ? `<div class="ld-stats ld-reward"><div><b>+${Number(me.xp || 0)} XP</b><span>kazandın</span></div><div><b>+${Number(me.gold || 0)}</b><span>altın</span></div></div>` : `<p class="ld-sub">Bu kez ödül yok. Kazanırsan <b>300 XP + 50 altın</b>!</p>`}
-    <p class="ld-sub" data-team-credit hidden></p>
-    <button type="button" class="ld-primary" data-again>${d.kind === 'papi' ? 'Papi ile Rövanş' : 'Rövanş yap'}</button>
-    <button type="button" class="ld-ghost" data-close>Kapat</button>`, () => done());
+  const avg = me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) + ' sn' : '';
+  const myDetail = `${Number(me.correct || 0)}/${total} doğru` + (avg ? ` · ${avg}` : '');
+  const theirDetail = typeof them.correct === 'number' ? `${Number(them.correct)}/${total} doğru` : '';
+  const markup = window.dmDuelResult
+    ? window.dmDuelResult.markup({
+        outcome: win ? 'win' : draw ? 'draw' : 'lose',
+        gameBadge: isRace ? '💬 Cümle Yarışı' : '⚔️ Canlı Düello',
+        meta: total + ' Soru',
+        subtitle: sub,
+        myName: who() || 'Sen',
+        opponentName: opp || (d.vsPapi ? 'Papi' : 'Rakibin'),
+        myScore: isRace ? `${Number(me.score ?? me.damage ?? 0)} Puan` : `${Number(me.hp ?? 0)} Can`,
+        theirScore: isRace ? `${Number(them.score ?? them.damage ?? 0)} Puan` : `${Number(them.hp ?? 0)} Can`,
+        myDetail,
+        theirDetail,
+        xp: Number(me.xp || 0),
+        gold: Number(me.gold || 0),
+        noRewardNote: 'Kazanırsan 300 XP + 50 altın kazanırsın!',
+        againLabel: d.kind === 'papi' ? '🔄 Papi ile Rövanş' : '🔄 Tekrar Oyna',
+        closeLabel: 'Düelloya Dön'
+      })
+    : `<h2 class="ld-title">${win ? 'KAZANDIN!' : draw ? 'BERABERE!' : 'İYİ MÜCADELE!'}</h2><p class="ld-sub">${esc(sub)}</p><button type="button" class="ld-primary" data-again>Tekrar Oyna</button><button type="button" class="ld-ghost" data-close>Düelloya Dön</button>`;
+  const el = openLayer('ld-result dm-dr-host' + (win ? ' ld-win' : ''), markup, () => done());
   const owner = token();
   const getCredit = () => rpc('dm_team_duel_credit',{p_duel:d.id},owner).then(credit=>credit.ok ? credit : null).catch(()=>null);
   const creditRequest = window.dmTeam ? getCredit() : Promise.resolve({enrolled:false});
@@ -1214,8 +1221,7 @@ function result(d, opp, r) {
     if(!credit?.points||owner!==token())return;
     window.dmTeam.refreshScores();
     if(!el.isConnected)return;
-    const message=el.querySelector('[data-team-credit]');
-    message.hidden=false;message.textContent='Takımına +'+credit.points+' puan';
+    window.dmDuelResult?.applyTeamPoints(el, credit.points);
   });
   sfx(win ? 'kombo' : draw ? 'dogru' : 'yanlis');
   function done() { inDuel = false; closeLayer(); inboxAfter = 0; void checkInbox(); }

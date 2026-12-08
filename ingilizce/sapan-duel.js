@@ -169,28 +169,49 @@
         panel = invite.el;
         s.inviteClock = invite.clock;
       } else if (match.state === 'finished') {
-        const title = match.myXP > match.theirXP ? 'Kazandın!' : match.myXP === match.theirXP ? 'Berabere!' : (match.opponent || 'Rakip') + ' kazandı!';
-        const dialog = showPanel(title, 'Sen ' + match.myXP + ' XP · ' + (match.opponent || 'Rakip') + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
-        if (s.team && !s.practice) void lobby.rpc('dm_team_duel_credit', { p_duel: match.id }, s.owner).then(credit => {
-          if (!credit?.points || s.owner !== lobby.token()) return;
-          window.dmTeam.refreshScores();
-          if (!dialog.isConnected) return;
-          const note = document.createElement('p');
-          note.textContent = 'Takımına +' + credit.points + ' puan kazandırdın!';
-          dialog.querySelector('button').before(note);
-        }).catch(() => {});
-        if (match.reward) {
-          const prize = document.createElement('p');
-          const amount = document.createElement('strong');
-          amount.textContent = '+' + match.reward.xp + ' XP · +' + match.reward.gold + ' altın';
-          prize.append(amount);
-          dialog.querySelector('button').before(prize);
-          if (match.reward.yo) {
-            window.dmApplyRewardState?.(match.reward.yo, lobby.who());
-            window.dmRewardFx?.result(match.reward, 'sapan-duel:' + match.id);
-            window.dmProgression?.refresh?.(true);
-            document.dispatchEvent(new Event('dm:state'));
-          }
+        const outcome = match.myXP > match.theirXP ? 'win' : match.myXP === match.theirXP ? 'draw' : 'lose';
+        const oppName = match.opponent || 'Rakip';
+        const wasPractice = !!s.practice;
+        const wasTeam = !!s.team;
+        hidePanel();
+        if (window.dmDuelResult) {
+          const view = window.dmDuelResult.open({
+            outcome,
+            gameBadge: '🎯 Sapan Düellosu',
+            meta: TOTAL_ROUNDS + ' Soru',
+            myName: lobby.who() || 'Sen',
+            opponentName: oppName,
+            myScore: (match.myXP || 0) + ' XP',
+            theirScore: (match.theirXP || 0) + ' XP',
+            myDetail: (match.myRound ?? TOTAL_ROUNDS) + '/' + TOTAL_ROUNDS + ' soru',
+            theirDetail: (match.theirRound ?? TOTAL_ROUNDS) + '/' + TOTAL_ROUNDS + ' soru',
+            xp: Number(match.reward?.xp || 0),
+            gold: Number(match.reward?.gold || 0),
+            noRewardNote: wasPractice ? 'Canlı Sapan Düellosunu kazanırsan 300 XP + 50 altın kazanırsın!' : 'Kazanırsan 300 XP + 50 altın kazanırsın!',
+            againLabel: wasPractice ? '🔄 Papi ile Tekrar Oyna' : '🔄 Tekrar Oyna',
+            closeLabel: 'Düelloya Dön',
+            onAgain: () => {
+              close();
+              if (wasPractice) startPapi();
+              else void invite(null, { team: wasTeam });
+            },
+            onClose: close
+          });
+          panel = view.el;
+          if (wasTeam && !wasPractice) void lobby.rpc('dm_team_duel_credit', { p_duel: match.id }, s.owner).then(credit => {
+            if (!credit?.points || s.owner !== lobby.token()) return;
+            window.dmTeam.refreshScores();
+            if (view.el.isConnected) view.setTeamPoints(credit.points);
+          }).catch(() => {});
+        } else {
+          const title = outcome === 'win' ? 'Kazandın!' : outcome === 'draw' ? 'Berabere!' : oppName + ' kazandı!';
+          showPanel(title, 'Sen ' + match.myXP + ' XP · ' + oppName + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
+        }
+        if (match.reward?.yo) {
+          window.dmApplyRewardState?.(match.reward.yo, lobby.who());
+          window.dmRewardFx?.result(match.reward, 'sapan-duel:' + match.id);
+          window.dmProgression?.refresh?.(true);
+          document.dispatchEvent(new Event('dm:state'));
         }
       } else {
         const actions = s.waitView && !s.userCancelled

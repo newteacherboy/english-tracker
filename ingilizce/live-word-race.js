@@ -549,7 +549,37 @@ async function finish(session,lanes) {
           window.dmProgression?.refresh?.(true);
           document.dispatchEvent(new Event('dm:state'));
         }
-        if (active(session)) sendFrame(session,'result',{result:d});
+        if (active(session)) {
+          if (window.dmDuelResult) {
+            const wasPapi = session.match?.mode === 'papi' || d.opponent === 'Papi';
+            const wasTeam = !!session.team;
+            const myDist = Math.round(Number(d.me?.distance ?? d.me?.score ?? 0));
+            const theirDist = Math.round(Number(d.them?.distance ?? d.them?.score ?? 0));
+            const myCorr = typeof d.me?.correct === 'number' ? d.me.correct + ' doğru' : '';
+            const theirCorr = typeof d.them?.correct === 'number' ? d.them.correct + ' doğru' : '';
+            close(session);
+            window.dmDuelResult.open({
+              outcome: d.outcome === 'win' ? 'win' : d.outcome === 'draw' ? 'draw' : 'lose',
+              gameBadge: '🏁 Kelime Yarışı',
+              meta: wasPapi ? 'Papi Yarışı' : 'Canlı Yarış',
+              myName: duel.who() || 'Sen',
+              opponentName: d.opponent || (wasPapi ? 'Papi' : 'Rakibin'),
+              myScore: myDist + ' m',
+              theirScore: theirDist + ' m',
+              myDetail: myCorr,
+              theirDetail: theirCorr,
+              xp: Number(d.xp || 0),
+              gold: Number(d.gold || 0),
+              teamPoints: Number(d.teamPoints || 0),
+              noRewardNote: 'Kazanırsan 300 XP + 50 altın kazanırsın!',
+              againLabel: wasPapi ? '🔄 Papi ile Tekrar Yarış' : '🔄 Tekrar Yarış',
+              closeLabel: 'Düelloya Dön',
+              onAgain: () => void start(wasPapi ? 'papi' : 'search', null, null, null, { team: wasTeam })
+            });
+          } else {
+            sendFrame(session,'result',{result:d});
+          }
+        }
         return;
       }
     } else if (d && !d.early) {
