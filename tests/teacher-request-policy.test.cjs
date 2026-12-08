@@ -13,7 +13,7 @@ test('root teacher data and another pupil report are scoped to tools; gameplay k
 });
 function prepareFixture(response,identity=()=>({teacherToken:'owner-token'})){
  const s=fs.readFileSync('ingilizce/teacher-portal.js','utf8'),start=s.indexOf(' async function prepareTeacherTools(){'),end=s.indexOf(' async function legacyTool(',start),saved=new Map();
- const ctx={requestAnimationFrame:f=>f(),paginateDashboard(){},dedupeDashboardTools(){},preparingTools:null,globalDataCache:[{ogrenci:'stale'}],state:identity,api:response,Event,window:{dispatchEvent(){}},sessionStorage:{setItem:(k,v)=>saved.set(k,v)},document:{querySelector:()=>null,getElementById:()=>null}};
+ const ctx={requestAnimationFrame:f=>f(),paginateDashboard(){},dedupeDashboardTools(){},preparingTools:null,globalDataCache:[{ogrenci:'stale'}],state:identity,api:response,nativeFetch:async()=>({json:async()=>null}),Event,window:{dispatchEvent(){}},sessionStorage:{setItem:(k,v)=>saved.set(k,v)},document:{querySelector:()=>null,getElementById:()=>null}};
  vm.runInNewContext(s.slice(start,end),ctx);return {ctx,saved};
 }
 test('fresh teacher lists replace preview data and an empty teacher list clears previous pupils',async()=>{
@@ -32,4 +32,35 @@ test('teacher transfer inbox and decisions use the teacher session only',()=>{
  const p=policy();
  for(const op of ['teacherChangeInbox','teacherChangeDecide'])assert.equal(p.isTeacher(op),true,op);
  for(const op of ['teacherChangeStatus','teacherChangeRequest','teacherChangeCancel'])assert.equal(p.isTeacher(op),false,op);
+});
+
+test('request wrapper keeps teacher credentials for roster reads while a game participant is active',async()=>{
+ const html=fs.readFileSync('ingilizce/index.html','utf8');
+ const start=html.indexOf('(function () {\n  var TOKEN');
+ const end=html.indexOf('  /* Sekme arka plandayken',start);
+ const roleStart=code.indexOf(' window.dmTeacherRequestRole=');
+ const roleEnd=code.indexOf('\n\n',roleStart);
+ assert.ok(start>=0&&end>start&&roleStart>=0&&roleEnd>roleStart);
+ const requests=[];
+ const state={teacherToken:'teacher-token',participant:{name:'Guest',token:'participant-token'}};
+ const context={
+  URL,location:{href:'https://example.test/ingilizce/?ogretmen=1'},
+  state,ss:{getItem:()=>JSON.stringify(state)},
+  localStorage:{getItem:()=>state.participant.token},sessionStorage:{getItem:()=>state.teacherToken},
+  window:{dmTeacherPortalMode:true,fetch:async(_url,options)=>{
+   requests.push(JSON.parse(options.body));
+   return {clone:()=>({json:async()=>({})})};
+  }}
+ };
+ context.window.DMTeacherRequestPolicy=policy();
+ vm.runInNewContext(code.slice(roleStart,roleEnd),context);
+ vm.runInNewContext(html.slice(start,end)+'})();',context);
+ const post=async(islem,t)=>context.window.fetch(
+  'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',
+  {method:'POST',body:JSON.stringify({islem,t})}
+ );
+ await post('yoneticiOgretmenBaglantilari',state.teacherToken);
+ await post('yoneticiIletisimListesi',state.teacherToken);
+ await post('verifiedGameStart',state.participant.token);
+ assert.deepEqual(requests.map(({t})=>t),['teacher-token','teacher-token','participant-token']);
 });
