@@ -1,4 +1,5 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover"><title>Papi Vinç Operatörü — İlk Vardiya</title>
+<link rel="stylesheet" href="../game-result.css?v=20261209-v1"><script src="../game-result.js?v=20261209-v1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#11252c;color:#eff8f0;font:600 15px system-ui}main{max-width:1180px;margin:auto;padding:clamp(9px,2vw,22px)}header,footer,.order,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:10px}h1{font-size:clamp(19px,3.7vw,36px);margin:0;line-height:1.1;letter-spacing:-.04em}small{color:#92beb0}.order{background:#203a41;border-radius:15px;padding:8px 13px;margin-bottom:8px}.order strong{font-size:clamp(18px,4vw,30px);color:#ffd57d}.order #say{margin-left:auto}#yard{position:relative;isolation:isolate;background:#c5d9cc;border-radius:17px;overflow:hidden}canvas{display:block;width:100%;height:clamp(260px,57dvh,630px);touch-action:none}#labels{position:absolute;inset:0;pointer-events:none}.marker{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;padding:5px 9px;white-space:nowrap;background:#eff8f0;color:#142b30;font-size:clamp(11px,2.5vw,14px);border-radius:9px;box-shadow:0 3px #243c45aa}.marker.active{background:#ffd270}.marker.goal{background:#b7f5c5}button{appearance:none;border:0;border-radius:10px;background:#38545a;color:white;padding:8px 13px;font:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #ffdc78;outline-offset:2px}button:disabled{opacity:.45;cursor:default}.main{background:#ffd270;color:#282818;box-shadow:0 3px #a77d3f}.actions{margin-top:10px}#status{flex:1;min-width:150px;color:#def0e5}footer{justify-content:space-between;margin-top:10px;color:#b5d0c7;font-size:12px}#intro{position:absolute;inset:0;display:grid;place-items:center;background:#182c35a3;padding:14px}#intro section{width:min(375px,100%);background:#17323a;color:#f8fffa;padding:20px;border-radius:19px;box-shadow:0 12px 45px #0c242777}h2{margin:0;font-size:24px}p{font-weight:500;margin:8px 0 15px;line-height:1.45}[hidden]{display:none!important}
 
@@ -645,6 +646,30 @@ function finish(){
  $('intro').hidden=false;$('headline').textContent=districtNames[level]+' tamamlandı';
  $('brief').textContent=score+' XP · '+mistakes+' yanlış yük. '+(level<12?'Sıradaki şehir: '+nextCityText():'B2 vardiyası tamamlandı.');
  $('start').textContent=level<12?'▶':'↻';$('start').setAttribute('aria-label',level<12?'Sonraki proje':'Yeniden oyna');$('say').disabled=true;
+ if(window.dmGameResult&&!window.dmGameResult.isTeacherMode()){
+  $('intro').hidden=true;
+  window.dmGameResult.open({
+   game:'vinc',
+   tag:districtNames[level]||'Şehir',
+   title:'USTA İNŞAATÇI!',
+   quote:(level<12?'Sıradaki şehir: '+nextCityText():'Tüm vardiya tamamlandı!'),
+   stats:[
+    {icon:'🧱',value:citySize,label:'Yerleşen Blok'},
+    {icon:'🏙️',value:'Sv. '+(level+1),label:'Şehir'},
+    {icon:'🎯',value:mistakes===0?'Kusursuz':mistakes+' Hata',label:'Doğruluk'}
+   ],
+   highlight:{
+    icon:'🏙️',
+    title:'Yeni Bina Tamamlandı',
+    desc:districtNames[level]+' projesini başarıyla bitirdin!'
+   },
+   rewards:{xp:score,gold:45+level*5},
+   primaryLabel:level<12?'🏗️ Sonraki Projeye Geç':'🔄 Yeniden Oyna',
+   onPrimary:()=>$('start')?.click(),
+   closeLabel:'Kapat',
+   onClose:()=>{$('intro').hidden=false;}
+  });
+ }
 }
 function step(dt){
  if(shopping||worldOpen||paused)return;

@@ -757,6 +757,39 @@ class PapiTreasureGame {
         nextBtn.dataset.nextId = '';
       }
     }
+    if (window.dmGameResult && !window.dmGameResult.isTeacherMode()) {
+      const nextId = nextDef ? nextDef.id : '';
+      const nextIsl = nextDef ? ISLANDS.find((i) => i.id === nextDef.islandId) : null;
+      const needsPro = nextIsl?.requiresPro && !this.bridge.isPremiumPro();
+      const primaryLabel = nextDef
+        ? (needsPro ? '👑 4. Harita (Premium Pro) →' : (nextDef.islandId !== this.currentLevel.islandId ? `🏝️ Yeni Ada: ${nextIsl.name} →` : '🗺️ Sonraki Bölüme Geç →'))
+        : '🗺️ Tekrar Oyna';
+      window.dmGameResult.open({
+        game: 'hazine',
+        tag: `Bölüm ${this.currentLevel.number}`,
+        title: 'HAZİNE SENİN!',
+        quote: breakdown.join(' · ') || 'Gizli sandığı açtın!',
+        stats: [
+          { icon: '🗺️', value: 'Bölüm ' + this.currentLevel.number, label: 'İlerleme' },
+          { icon: '⭐', value: `${this.starsEarned}/${this.currentLevel.missions.length}`, label: 'Yıldız' },
+          { icon: '💎', value: this.mistakes === 0 ? 'Kusursuz' : this.mistakes + ' Hata', label: 'Doğruluk' }
+        ],
+        highlight: {
+          icon: s.earnedBadge ? '🏅' : '⭐',
+          title: s.earnedBadge ? `${s.earnedBadge.badgeName} Rozeti!` : (s.isPerfect ? 'Kusursuz Tamamlama!' : 'Macera Devam Ediyor'),
+          desc: s.isPerfect ? 'Hiç hata yapmadan tüm sandıkları açtın!' : 'Kusursuz bonus için bölümü tekrar deneyebilirsin!'
+        },
+        rewards: { xp: Number(s.xpAwarded || 0) },
+        primaryLabel,
+        onPrimary: () => {
+          if (nextId) this.startLevel(nextId);
+          else if (this.currentLevel) this.startLevel(this.currentLevel.id);
+        },
+        closeLabel: 'Haritaya Dön',
+        onClose: () => this._setScreen('levels')
+      });
+      return;
+    }
     this._setScreen('result');
   }
 

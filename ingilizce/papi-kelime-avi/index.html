@@ -1,4 +1,5 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Papi Balıkçı</title>
+<link rel="stylesheet" href="../game-result.css?v=20261209-v1"><script src="../game-result.js?v=20261209-v1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071c28;color:white;font:600 15px system-ui;overscroll-behavior:none}main{position:relative;margin:auto;max-width:540px;height:100dvh;overflow:hidden;background:#085362}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header strong{font-size:18px;color:#082f3e}header span{background:#093145;color:#fce4a1;border-radius:20px;padding:8px 12px}.target{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#062a40e8;border:1px solid #99f1ec55;border-radius:16px;text-align:center;padding:6px 20px;white-space:nowrap;pointer-events:none}.target small{display:block;color:#a6eee7}.target b{font-size:clamp(16px,3.5vh,26px)}footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:14px;right:14px;text-align:center;pointer-events:none}#notice{min-height:23px;text-shadow:0 2px 5px #001322}button{pointer-events:auto;border:0;border-radius:18px;padding:12px 26px;font:800 15px system-ui;color:#331716;background:#ff9a76;box-shadow:0 4px #a7453d;cursor:pointer}button:disabled{opacity:.65}#end{position:absolute;inset:0;background:#001923cb;display:grid;place-items:center;text-align:center;padding:24px}#end[hidden]{display:none}article{background:#0e3b4a;padding:30px;border-radius:24px}h1{margin:0}
 
@@ -244,7 +245,34 @@ function finish(title,message){
  soundscape.playMusic(false);
  active=false;session=false;special=null;
  get('#endTitle').textContent=title;get('#result').textContent=message;
- end.hidden=false;saveProgress()
+ saveProgress();
+ if(window.dmGameResult&&!window.dmGameResult.isTeacherMode()){
+  end.hidden=true;
+  const won=/tamamland/i.test(title);
+  window.dmGameResult.open({
+   game:'balikci',
+   tag:'Ada '+(area+1),
+   title:won?'BOL AV!':'AV SONA ERDİ!',
+   quote:message,
+   stats:[
+    {icon:'🐟',value:found+'/'+needed,label:'Hedef'},
+    {icon:'🔥',value:best,label:'En İyi Seri'},
+    {icon:'🏝️',value:'Ada '+(area+1),label:'Bölge'}
+   ],
+   highlight:{
+    icon:'⚓',
+    title:won?'Görev Tamamlandı':'Tekrar Olta At',
+    desc:won?'Yeni ada görevine hazırsın!':'Doğru kelimeli balıkları yakalayıp serini büyüt!'
+   },
+   rewards:{xp},
+   primaryLabel:'🎣 Tekrar Olta At',
+   onPrimary:()=>get('#again')?.click(),
+   closeLabel:'Oyunlara Dön',
+   onClose:()=>host?.close?.()
+  });
+ }else{
+  end.hidden=false;
+ }
 }
 function updateLine(){
  if(!line)return;

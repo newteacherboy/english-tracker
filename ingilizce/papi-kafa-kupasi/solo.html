@@ -1,4 +1,5 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Papi Kafa Kupası</title>
+<link rel="stylesheet" href="../game-result.css?v=20261209-v1"><script src="../game-result.js?v=20261209-v1"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080d19;color:#fff;font:700 16px system-ui;display:grid;place-items:center;min-height:100dvh}main{position:relative;width:min(100vw,177dvh,1280px);aspect-ratio:16/9;overflow:hidden;background:#162138;border-radius:16px;touch-action:none}canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:4%;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;white-space:nowrap;background:#10192a;border-radius:12px;padding:8px 16px;font-size:clamp(10px,2vw,19px)}.hud b{color:#ffcb78}.panel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:linear-gradient(90deg,#081224ee,#08122477,#081224dd);padding:12px}.panel[hidden]{display:none}h1{font-size:clamp(26px,7vw,84px);line-height:.9;margin:0;font-weight:1000;letter-spacing:-.06em}h1 span{color:#ff705b}p{font-size:clamp(9px,1.8vw,16px);margin:12px 0;color:#dae4f4}button{font:inherit;color:white;border:0;background:#ec5847;border-radius:12px;padding:9px 17px;cursor:pointer;touch-action:none}button:active{transform:translateY(2px);filter:brightness(1.25)}.pad{position:absolute;bottom:3%;display:flex;gap:7px}.left{left:3%}.right{right:3%}.pad button{min-width:36px;background:#10192adb;font-size:clamp(10px,2vw,16px);padding:clamp(5px,1.4vw,14px)}.right button:last-child{background:#d64c3b}#mute{position:absolute;right:2%;top:3%;background:#10192a;font-size:13px;padding:5px 9px}#event{position:absolute;top:28%;width:100%;text-align:center;font-size:clamp(18px,6vw,68px);font-weight:1000;text-shadow:0 4px 20px #000;pointer-events:none;color:#ffda97}
 
@@ -647,8 +648,34 @@ function finish(){
  get('title').textContent=winner==='Sen'?'Kazandın!':winner?'Bilgisayar kazandı':'Berabere';
  const pending=summary+(earned?' · 150 XP ödülü kaydediliyor':'');
  hint.textContent=pending;
+ let grView=null;
+ if(window.dmGameResult&&!window.dmGameResult.isTeacherMode()){
+  get('panel').hidden=true;
+  grView=window.dmGameResult.open({
+   game:'kafa',
+   tag:'Seviye '+level+' / 5',
+   title:winner==='Sen'?'KUPA ZAFERİ!':winner?'İYİ MÜCADELE!':'BERABERE!',
+   quote:winner==='Sen'?'Harika kafa vuruşlarıyla maçı kazandın!':'Rövanşta sahaya tekrar çıkabilirsin!',
+   stats:[
+    {icon:'⚽',value:scores[0]+' - '+scores[1],label:'Maç Skoru'},
+    {icon:'🏆',value:'Sv. '+level+'/5',label:'Kupa Turu'},
+    {icon:'🔥',value:unlockedLevel+'/5',label:'Açık Seviye'}
+   ],
+   highlight:{
+    icon:'🏆',
+    title:winner==='Sen'&&level<5?'Sonraki Seviye Açıldı!':'Stadyum Maçı',
+    desc:winner==='Sen'?'Rakibini mağlup ettin, harika oynadın!':'Kazanarak sıradaki kupa seviyesini açabilirsin!'
+   },
+   rewards:earned?{pendingText:'150 XP kaydediliyor…'}:null,
+   primaryLabel:winner==='Sen'&&level<5?'🏆 Sonraki Maça Çık':'🔄 Rövanş Yap',
+   onPrimary:()=>get('start')?.click(),
+   closeLabel:'Oyunlara Dön',
+   onClose:()=>window.frameElement?.dmRewardRound?.close?.()||(get('panel').hidden=false)
+  });
+ }
  if(earned)window.frameElement?.dmRewardRound?.complete(round,{controls:matchControls,jokers:matchJokers},saved=>{
   if(!active&&hint.textContent===pending)hint.textContent=summary+(saved?' · +150 XP hesabına eklendi':' · Ödül doğrulanamadı');
+  if(grView)grView.setRewards(saved?{xp:150}:null);
  });
  get('start').textContent=winner==='Sen'&&level<5?'Yeniden oyna':'Rövanş';
  tone(800,.35,.07,420);

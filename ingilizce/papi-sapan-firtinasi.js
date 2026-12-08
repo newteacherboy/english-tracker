@@ -1820,6 +1820,30 @@
     root.querySelector('#sfEndBlocks').textContent = state.blocksSmashed;
     root.querySelector('#sfEndStreak').textContent = state.bestStreak;
     sfxWin();
+    if (!duelTurn && !window.dmTeacherPortalMode && window.dmGameResult) {
+      root.querySelector('#sfEndScreen')?.classList.add('sf-hidden');
+      window.dmGameResult.open({
+        game: 'sapan',
+        tag: state.wordsCorrect + ' Kule',
+        title: state.wordsCorrect >= 5 ? 'KULELERİN KAHRAMANI!' : state.wordsCorrect >= 2 ? 'TAM İSABET!' : 'İYİ DENEMEYDİ!',
+        quote: state.wordsCorrect + ' doğru kelimeyi tam isabetle vurdun!',
+        stats: [
+          { icon: '🏰', value: state.wordsCorrect, label: 'Yıkılan Kule' },
+          { icon: '🔥', value: state.bestStreak, label: 'En İyi Seri' },
+          { icon: '💥', value: state.blocksSmashed, label: 'Blok' }
+        ],
+        highlight: {
+          icon: '💥',
+          title: state.blocksSmashed >= 10 ? 'Kule Yıkıcı' : 'Keskin Nişancı',
+          desc: state.blocksSmashed > 0 ? 'Toplam ' + state.blocksSmashed + ' blok parçaladın!' : 'Sapanı ger, doğru hedefi vur!'
+        },
+        rewards: { xp: state.xp },
+        primaryLabel: '🎯 Yeni Atışa Geç',
+        onPrimary: () => startGame(),
+        closeLabel: 'Oyunlara Dön',
+        onClose: () => close()
+      });
+    }
   }
 
   async function open(options) {

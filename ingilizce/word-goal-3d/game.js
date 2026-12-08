@@ -179,7 +179,35 @@ $('desc').textContent=result?(goals>0?'Harika oynadın, Papi!':'Bir sonraki maç
 $('intro-stats').hidden=result;$('result-stats').hidden=!result;$('back-games').hidden=!result;
 $('correct-count').textContent=goals;$('result-goals').textContent=goals;$('result-xp').textContent='+'+runXp+' XP';
 $('start').textContent=session?'TURA DEVAM ET':result?'TEKRAR OYNA':'MAÇA BAŞLA';$('start').hidden=!session&&remaining<=0&&!premium;$('team-picker').hidden=$('start').hidden;$('start').disabled=!loaded||!selectedTeam;
-$('minor').textContent=result?(q?q.en+' = '+q.tr:'Seviye ilerlemen korunur.'):'Her 5 golde bir seviye. Yanlış cevapta tur sona erer.';offerVisibility();update()}
+$('minor').textContent=result?(q?q.en+' = '+q.tr:'Seviye ilerlemen korunur.'):'Her 5 golde bir seviye. Yanlış cevapta tur sona erer.';offerVisibility();update();
+if(result&&!embeddedScene&&window.dmGameResult&&!window.dmGameResult.isTeacherMode()){
+ $('overlay').hidden=true;
+ const canPlay=!!(session||remaining>0||premium);
+ const canAd=!canPlay&&adAvailable&&!adBusy;
+ window.dmGameResult.open({
+  game:'goal',
+  tag:'Seviye '+level,
+  title:goals>=5?'GOOOOL ŞAMPİYONU!':goals>0?'HARİKA MAÇTI!':'BİR DAHAKİ SEFERE!',
+  quote:q?(q.en+' = '+q.tr):'Seviye ilerlemen korunur.',
+  stats:[
+   {icon:'⚽',value:goals,label:'Atılan Gol'},
+   {icon:'🏆',value:'Sv. '+level,label:'Seviye'},
+   {icon:'🥇',value:best,label:'Rekor'}
+  ],
+  highlight:{
+   icon:'🧤',
+   title:goals>=best&&goals>0?'Yeni Kişisel Rekor!':'Stadyum Performansı',
+   desc:'Her 5 golde yeni seviyeye çıkarsın!'
+  },
+  rewards:{xp:runXp},
+  primaryLabel:'⚽ Tekrar Oyna',
+  onPrimary:canPlay?()=>start():null,
+  extraLabel:'🎬 Reklam İzle (+1 Hak)',
+  onExtra:canAd?()=>$('ad-play').click():null,
+  closeLabel:'Oyunlara Dön',
+  onClose:()=>tellParent('close')
+ });
+}}
 function cue(kind){if(!sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let t=audio.currentTime;if(kind==='kick'||kind==='save'){let n=audio.createBuffer(1,Math.round(audio.sampleRate*.10),audio.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/a.length*6);let source=audio.createBufferSource(),f=audio.createBiquadFilter(),gain=audio.createGain();source.buffer=n;f.type='lowpass';f.frequency.value=kind==='kick'?500:270;gain.gain.value=.45;source.connect(f).connect(gain).connect(audio.destination);source.start()}else{let notes=kind==='goal'?[523,659,784,1047]:[1100,1500];notes.forEach((hz,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;o.type=kind==='goal'?'triangle':'sine';let z=t+i*.09;g.gain.setValueAtTime(.001,z);g.gain.exponentialRampToValueAtTime(.06,z+.02);g.gain.exponentialRampToValueAtTime(.001,z+.18);o.connect(g).connect(audio.destination);o.start(z);o.stop(z+.19)})}}catch{}}
 const crowdAudio={goal:new Audio('assets/crowd-goal.mp3'),save:new Audio('assets/crowd-save.mp3')},crowdBuffers={};let activeCrowd=null,crowdGain=null;
 for(const x of Object.values(crowdAudio)){x.preload='auto';x.volume=.68}

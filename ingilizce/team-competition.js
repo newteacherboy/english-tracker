@@ -701,11 +701,24 @@
     void loadPage(revision);
   }
 
+  const clickGameCard = selector => {
+    const card = document.querySelector(selector);
+    if (!card) return false;
+    const play = card.querySelector('.farm-launch-play:not([hidden]), .launch-premium-pro, button');
+    if (play) { play.click(); return true; }
+    card.click();
+    return true;
+  };
   const premiumGames = {
+    balikci: {title:'Papi Balıkçı', art:'papi-kelime-avi/cover.svg', rule:'Üç ada, kelimeli balıklar', open:()=>{ if(!clickGameCard('[data-gg-source="papi-kelime-avi"]')) window.yoToast?.('Papi Balıkçı yükleniyor.'); }},
+    surf: {title:'Papi Dalga Sörfü', art:'games-assets/launch-surf.webp', rule:'3 doğru kelime', open:options=>window.papiDalgaSorfuAc(options)},
     goal: {title:'Kelime Golü 3D', art:'games-assets/launch-goal.webp', rule:'En az %60 doğru', open:options=>window.dmPremiumSkillGames.open('word-goal',options)},
     slingshot: {title:'Papi Sapan Fırtınası', art:'premium-assets/sapan-firtinasi/cover.webp', rule:'3 doğru kelime', open:options=>window.papiSapanFirtinasiAc(options)},
-    surf: {title:'Papi Dalga Sörfü', art:'games-assets/launch-surf.webp', rule:'3 doğru kelime', open:options=>window.papiDalgaSorfuAc(options)},
-    gallop: {title:'Papi Dörtnala', art:'games-assets/launch-dortnala.webp'}
+    farm: {title:'Papi Farm', art:'games-assets/launch-farm.webp', rule:'Çiftliğini kur ve keşfet', open:()=>{ if(!clickGameCard('[data-papi-farm-launch]')) window.yoToast?.('Papi Farm yükleniyor.'); }},
+    hazine: {title:'Papi Hazine Avı', art:'premium-assets/hazine-avi/cover.webp', rule:'Premium Pro’ya Özel', open:()=>{ if(window.dmPapiHazineAvi?.open) window.dmPapiHazineAvi.open(); else if(!clickGameCard('[data-pha-launch]')) window.yoToast?.('Papi Hazine Avı lansmanı yakında!'); }},
+    gallop: {title:'Papi Dörtnala', art:'games-assets/launch-dortnala.webp', rule:'Premium Pro’ya Özel', open:()=>{ if(!clickGameCard('#papiDortnalaPremium') && !clickGameCard('[data-gg-source="papi-dortnala"]')) window.yoToast?.('Papi Dörtnala yakında!'); }},
+    kafa: {title:'Papi Kafa Kupası', art:'papi-kafa-kupasi/cover.webp', rule:'Premium Pro’ya Özel', open:()=>{ if(!clickGameCard('[data-gg-source="papi-kafa-kupasi"]')) window.yoToast?.('Papi Kafa Kupası yükleniyor.'); }},
+    vinc: {title:'Papi Vinç Operatörü', art:'games-assets/launch-vinc-operatoru.webp', rule:'Premium Pro’ya Özel', open:()=>{ if(window.dmVincOperatoru?.open) window.dmVincOperatoru.open(); else if(!clickGameCard('[data-gg-source="papi-vinc-operatoru"]')) window.yoToast?.('Papi Vinç Operatörü yükleniyor.'); }}
   };
 
   function premiumSheetHtml() {

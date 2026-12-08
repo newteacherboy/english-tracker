@@ -1661,7 +1661,35 @@
     syncButtons();
 
     root.querySelector('#dsGameScreen').classList.add('ds-hidden');
-    root.querySelector('#dsEndScreen').classList.remove('ds-hidden');
+    let grView = null;
+    if (!window.dmTeacherPortalMode && window.dmGameResult) {
+      root.querySelector('#dsEndScreen').classList.add('ds-hidden');
+      const dur = Math.max(1, Math.round(state.elapsed));
+      const maxSpd = (state.speed / BASE_SPEED).toFixed(1) + '×';
+      grView = window.dmGameResult.open({
+        game: 'surf',
+        tag: state.wordsCaught + ' Kelime',
+        title: state.wordsCaught >= 5 ? 'DALGALARIN KRALI!' : 'HARİKA DENEME!',
+        quote: reason + ' · ' + state.wordsCaught + ' kelime yakaladın!',
+        stats: [
+          { icon: '🌊', value: maxSpd, label: 'Max Hız' },
+          { icon: '🔥', value: state.bestStreak, label: 'En İyi Seri' },
+          { icon: '⏱️', value: dur + ' sn', label: 'Süre' }
+        ],
+        highlight: {
+          icon: '🫧',
+          title: state.bestStreak >= 3 ? 'Sörf Seri Ustası' : 'Dalga Macerası',
+          desc: state.bestStreak >= 3 ? 'Üst üste ' + state.bestStreak + ' doğru kelime yakaladın!' : 'Bir sonraki turda daha uzun seri yapabilirsin!'
+        },
+        rewards: completedRun ? { pendingText: 'XP kaydediliyor…' } : { xp: state.xp },
+        primaryLabel: '🌊 Tekrar Sörf Yap',
+        onPrimary: () => startGame(),
+        closeLabel: 'Oyunlara Dön',
+        onClose: () => { void exitWithRewards(); }
+      });
+    } else {
+      root.querySelector('#dsEndScreen').classList.remove('ds-hidden');
+    }
     if(completedRun){
       const resultScreen=root,runEpoch=viewEpoch;
       root.querySelector('#dsEndScore').textContent='XP kaydediliyor…';
@@ -1670,6 +1698,7 @@
         const xp=completedRun.confirmedXp;
         if(root!==resultScreen||viewEpoch!==runEpoch||state.running||root.hidden)return;
         root.querySelector('#dsEndScore').textContent='+'+xp+' XP · '+state.wordsCaught+' KELİME';
+        grView?.setRewards({ xp });
       });
     }
     window.dmGamesUI?.refresh?.();

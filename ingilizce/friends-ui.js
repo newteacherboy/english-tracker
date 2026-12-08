@@ -218,7 +218,7 @@
   function showArena(view) {
     window.dmDuelHomeClose?.();
     arenaView=view;
-    if(view==='ranking'){rankView='individual';window.dmLeagueUI?.setPeriod('weekly');}
+    if(view==='ranking'){rankView='individual';window.dmLeagueUI?.setPeriod('alltime');}
     if(!root.classList.contains('active')) {
       maSekme='hub';maProfilId=null;
       originalOpen.call(window);
@@ -489,7 +489,7 @@
 
     const b=e.target.closest('[data-friend-action]');if(!b)return;
     const action=b.dataset.friendAction;
-    if(action==='lig'&&window.dmLeagueUI?.openWeekly)return window.dmLeagueUI.openWeekly();
+    if(action==='lig'){window.dmLeagueUI?.setPeriod('alltime');return window.maSekmeSec?.('lig');}
     if(['home','akis','vitrin','lig'].includes(action)){window.maSekmeSec(action==='home'?'hub':action);return;}
     if(action==='share')return void shareInvite();
     if(action==='duel-rank')return void window.dmDuelRankingOpen?.();
