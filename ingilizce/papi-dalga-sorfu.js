@@ -631,6 +631,7 @@
   }
   function updateRewardAccess(d,token,owner,syncLocal=true){
     if(surfToken()!==token||who()!==owner||!d||typeof d.premium!=='boolean')return;
+    if(Number.isFinite(d.energy)&&d.energy>=0){window.genelEnerjiKalan=d.energy;window.headerEnerjiGoster?.(d.energy,window.genelEnerjiMax||25);}
     rewardAccess={token,owner,premium:d.premium,plan:d.plan,remaining:Number(d.remaining)||0};
     if(syncLocal&&!d.premium){const q=readQuota();q.used=Math.max(q.used,Number(d.used)||0);q.adGrants=Math.max(q.adGrants,Number(d.adGrants)||0);writeQuota(q);}
   }

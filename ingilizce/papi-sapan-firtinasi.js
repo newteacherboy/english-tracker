@@ -1760,7 +1760,8 @@
   }
 
   function applyQuota(token, access) {
-    if (!access.plan) return;
+    if (!access.plan || sapanToken()!==token) return;
+    if(Number.isFinite(access.energy)&&access.energy>=0){window.genelEnerjiKalan=access.energy;window.headerEnerjiGoster?.(access.energy,window.genelEnerjiMax||25);}
     verifiedPlan = { token, plan: access.plan, pending: null };
     writeQuota({ ...readQuota(), used: access.used, adGrants: access.adGrants });
     syncButtons();

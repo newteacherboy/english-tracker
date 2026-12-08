@@ -3,7 +3,7 @@
  'use strict';
  const games={'word-goal':{title:'Kelime Golü',image:'games-assets/kelime-golu-stadium-v1.webp',hint:'Doğru anlamın olduğu köşeye dokun!'}};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const soloGoalFrameUrl='word-goal-3d/index.html?v=20261207-classroom-perf';
+ const soloGoalFrameUrl='word-goal-3d/index.html?v=20261209-free-energy';
  const goalFrameUrl='word-goal-3d/index.html?v=20261207-classroom-perf&sahne=1';
  const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');
  const token=()=>window.dmTeacherPortalMode?sessionStorage.getItem('ing_ogr_token')||'':localStorage.getItem('ing_token')||'';
@@ -51,6 +51,7 @@
     const teams=window.dmWordGoalTeams;
     if(e.data.type==='team-selected'||!teams.savedTeam(account))teams.rememberTeam(account,teams.byId.get(e.data.teamId));
    }
+   else if(e.data.type==='energy-state'&&Number.isFinite(e.data.energy)&&e.data.energy>=0){window.genelEnerjiKalan=e.data.energy;window.headerEnerjiGoster?.(e.data.energy,window.genelEnerjiMax||25);}
    else if(e.data.type==='reward-state'&&e.data.yo&&typeof e.data.yo==='object'){window.dmApplyRewardState?.(e.data.yo,account);}
    else if(e.data.type==='close'&&!g.busy){const xp=Number(e.data.xp)||0;closeGoal3d();window.dmNoticeSurface?.gameReward?.({game:'Kelime Golü',xp});}
    else if(e.data.type==='ad')ad();
