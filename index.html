@@ -3,10 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <script>
-/* Uygulamanın içinden (Android/iOS kabuğu), ana ekrana eklenmiş web uygulamasından
-   ya da daha önce giriş yapmış biri geldiğinde karşılama ekranı hiç gösterilmez:
-   doğrudan uygulamaya geçilir. Mağaza bağlantıları bu yüzden uygulama içinde asla görünmez.
-   ?kal=1 ile karşılama ekranı her durumda açılır. */
+/* Uygulamanın içinden (Android/iOS kabuğu) ya da ana ekrana eklenmiş web uygulamasından
+   gelindiğinde karşılama ekranı gösterilmez, doğrudan uygulamaya geçilir.
+   Tarayıcıdan app.dijimedu.com açıldığında ise hesap açık kalsa bile önce site açılır. */
 (function(){
   try{
     var q=new URLSearchParams(location.search);
@@ -14,8 +13,7 @@
     var cap=window.Capacitor,native=!!(cap&&(typeof cap.isNativePlatform==='function'?cap.isNativePlatform():cap.isNative));
     var shell=!!window.dmShellBuild;
     var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-    var ls=window.localStorage,member=ls.getItem('ing_oturumAcik')==='true'&&!!ls.getItem('ing_token')&&!!ls.getItem('ing_aktifOgrenci');
-    if(native||shell||standalone||member)location.replace('/ingilizce/'+location.search+location.hash);
+    if(native||shell||standalone)location.replace('/ingilizce/'+location.search+location.hash);
   }catch(e){}
 })();
 </script>
