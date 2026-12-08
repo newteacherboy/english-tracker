@@ -21,6 +21,11 @@ jobs:
         with:
           version: 2.54.11
           github-token: ${{ github.token }}
+      - name: Extract the reviewed WebP packs
+        working-directory: deployment/word-images-20261208
+        run: |
+          shopt -s nullglob
+          for pack in images-*.zip; do unzip -o -q "$pack"; done
       - name: Upload and read back both sizes
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
