@@ -14,7 +14,7 @@ if (!key) throw new Error('Supabase credential cannot upload to Storage');
 
 const catalog = JSON.parse(readFileSync(new URL('batch.json', import.meta.url), 'utf8'));
 const files = catalog.flatMap(({id}) => [256, 512].map(size => {
-  if (!/^60\d{2}$/.test(id)) throw new Error('Unexpected word image ID');
+  if (!/^6[012]\d{2}$/.test(id)) throw new Error('Unexpected word image ID');
   const path = `${size}/${id}.webp`;
   const bytes = readFileSync(new URL(path, import.meta.url));
   if (bytes.length > (size === 256 ? 24000 : 55000) || bytes.toString('ascii', 8, 12) !== 'WEBP') {
