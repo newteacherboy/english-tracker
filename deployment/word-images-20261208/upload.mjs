@@ -25,15 +25,15 @@ const files = catalog.flatMap(({id}) => [256, 512].map(size => {
 if (new Set(files.map(file => file.path)).size !== files.length) throw new Error('Duplicate object paths');
 
 async function check(url, bytes) {
-  const response = await fetch(url, {signal: AbortSignal.timeout(15000)});
+  const response = await fetch(url, {signal: AbortSignal.timeout(30000)});
   if (!response.ok) return response.status;
   if (response.headers.get('content-type')?.split(';')[0] !== 'image/webp' ||
       !Buffer.from(await response.arrayBuffer()).equals(bytes)) throw new Error('Public object differs from the approved image');
   return 200;
 }
 
-async function publish({path, bytes, checksum}) {
-  const publicUrl = `${base}/public/word-images/${path}?verify=${checksum.slice(0, 16)}`;
+async function publish({path, bytes, checksum}, attempt) {
+  const publicUrl = `${base}/public/word-images/${path}?verify=${checksum.slice(0, 16)}&pass=${attempt}`;
   const status = await check(publicUrl, bytes);
   if (![400, 404, 200].includes(status)) throw new Error(`Unexpected read status ${status} for ${path}`);
   if (status !== 200) {
@@ -47,14 +47,27 @@ async function publish({path, bytes, checksum}) {
         'x-upsert': 'false',
       },
       body: bytes,
-      signal: AbortSignal.timeout(15000),
+      signal: AbortSignal.timeout(30000),
     });
     if (!response.ok) throw new Error(`Object upload returned HTTP ${response.status} for ${path}`);
     // Use a fresh query string in case the CDN cached the earlier 404.
     if (await check(publicUrl + '&uploaded=1', bytes) !== 200) throw new Error(`Object verification failed for ${path}`);
   }
 }
-for (let offset = 0; offset < files.length; offset += 6) {
-  await Promise.all(files.slice(offset, offset + 6).map(publish));
+async function publishWithRetry(file) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try {
+      await publish(file, attempt);
+      return;
+    } catch (error) {
+      const transient = error.name === 'TimeoutError' || error.name === 'AbortError' || error.message === 'fetch failed';
+      if (!transient || attempt === 3) throw error;
+      console.log(`Retrying Storage read for ${file.path}`);
+      await new Promise(resolve => setTimeout(resolve, 500 * attempt));
+    }
+  }
+}
+for (let offset = 0; offset < files.length; offset += 3) {
+  await Promise.all(files.slice(offset, offset + 3).map(publishWithRetry));
 }
 console.log(`Verified ${files.length} public WebP files in word-images.`);
