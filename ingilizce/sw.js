@@ -7,16 +7,17 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v709-audit-fixes-20261208';
+const SURUM = 'diji-v710-arcade-controls-20261208';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
 // navigation, authentication and unversioned links on their existing paths.
 const PINNED_CLASSROOM_FILES = new Set([
-  'activity-ui.js', 'lazy-games.js', 'teacher-classroom.js',
+  'lazy-games.js', 'teacher-classroom.js',
   'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
 ].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
+PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261208-arcade-controls');
 const DIS_KAYNAK = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
 /* Ana sayfanın çevrimdışı kopyasını ASLA değiştirmemesi gereken sayfalar:
    hukuki / hesap sayfaları, deneme ve doğrulama akışları, şifre yenileme ve tüm tasarım önizlemeleri. */
