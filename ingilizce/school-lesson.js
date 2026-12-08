@@ -66,7 +66,7 @@
        setEnergy(e);}}
      const accepted=!!result.complete;if(accepted){if(state.cursor>=2)window.OC?.okulCevabiKaydet?.(result.firstCorrect);state.cursor++;state.version++;}persist();return view({accepted,correct:result.correct,comboGain:result.eklenen||0});
     },
-    finish(){if(!current())return;const answers=tasks.slice(2).map((t,i)=>!!state.answers[i+2]?.firstCorrect);const stats={schoolVersion:9,runId:state.runId,bas:state.started,b,d,D:{...D,kelimeler:words},dogru:answers.filter(Boolean).length,yanlis:answers.filter(x=>!x).length,sonuclar:answers.map((a,i)=>i===answers.length-1?true:a),sorular:tasks.slice(2).map((t,i)=>({tip:i===answers.length-1?'sesliFinal':t.kind})),owner,finished:false};localStorage.removeItem(key);window.dmThematicLearning.close(true);onFinish(stats);}
+    finish(){if(!current())return;const answers=tasks.slice(2).map((t,i)=>!!state.answers[i+2]?.firstCorrect);const stats={schoolVersion:9,runId:state.runId,bas:state.started,b,d,D:{...D,kelimeler:words},dogru:answers.filter(Boolean).length,yanlis:answers.filter(x=>!x).length,sonuclar:answers.map((a,i)=>i===answers.length-1?true:a),sorular:tasks.slice(2).map((t,i)=>({tip:i===answers.length-1?'sesliFinal':t.kind})),owner,finished:false};window.dmThematicLearning.close(true);onFinish(stats);localStorage.removeItem(key);}
    };
   };
   return window.dmThematicLearning.openSchool(bridge,prepare);

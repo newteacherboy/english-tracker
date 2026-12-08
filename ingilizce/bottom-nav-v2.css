@@ -54,3 +54,6 @@
  background:url('route-assets/purple-route-icons.webp') var(--dock-icon-column) 50%/700% 100% no-repeat;
  transform-origin:50% 85%;
 }
+#bottomNavMobile.dm-nv2-on [data-ekran="tab-profile-menu"] .dm-nv2-art {
+ background:url('route-assets/profile.svg') center / contain no-repeat;
+}
