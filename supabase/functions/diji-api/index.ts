@@ -753,13 +753,13 @@ async function kuyrukSatiriGonder(id: number, m: any) {
 }
 /* Bekleyen e-postaları gönder (zamanlayıcı 5 dakikada bir çağırır) */
 async function kuyruguIsle(limit = 40) {
-  const { data } = await supabase.from("mail_queue").select("id,student_id,kind,to_email,subject,html,text_body").is("sent_at", null).lt("attempts", 5).lte("send_after", new Date().toISOString()).order("priority",{ascending:false}).order("id").limit(limit);
+  const { data } = await supabase.from("mail_queue").select("id,student_id,kind,to_email,subject,html,text_body").is("sent_at", null).neq("kind", "yeni_ogrenci_yonetici").lt("attempts", 5).lte("send_after", new Date().toISOString()).order("priority",{ascending:false}).order("id").limit(limit);
   let gonderilen = 0, hata = 0, sonHata = "";
   for (const m of data || []) { const g = await kuyrukSatiriGonder(m.id, m); if (g.ok) gonderilen++; else { hata++; sonHata = g.hata || ""; } }
   return { ok: true, bekleyen: (data || []).length, gonderilen, hata, sonHata };
 }
 async function kuyrugaEkle(m: any) {
-  const critical = ["dogrulama","veli_guvenlik","onay","ogretmen_kayit"].includes(m.kind) || (m.kind==="kayit" && /^Şifre (yenileme|değiştirildi) – /.test(String(m.subject||"")));
+  const critical = ["dogrulama","veli_guvenlik","onay","ogretmen_kayit","ogretmen_kayit_yonetici"].includes(m.kind) || (m.kind==="kayit" && /^Şifre (yenileme|değiştirildi) – /.test(String(m.subject||"")));
   if (critical) m={...m,priority:Math.max(200,Number(m.priority)||0)};
   const { data, error } = await supabase.from("mail_queue").insert(m).select("id").single();
   if (error) { console.error("mail_queue", error.message); return false; }
@@ -772,18 +772,18 @@ async function kuyrugaEkle(m: any) {
   return true;
 }
 
-async function yeniOgrenciYoneticiBildirimi(s: {id:string,username:string}, kaynak: 'normal'|'google') {
+async function yeniOgretmenYoneticiBildirimi(s: {id:string,username:string}) {
   try {
-    const admins=[...new Set((await yoneticiler()).epostalar)];
-    for(const address of admins){
-      const queued=await kuyrugaEkle({
-        student_id:s.id,to_email:address,kind:"yeni_ogrenci_yonetici",
-        subject:"Diji-Medu · Yeni öğrenci kaydı",
-        html:mailKabugu("Yeni Öğrenci Kaydı",`<p><b>${hk(s.username)}</b> kullanıcı adıyla yeni bir öğrenci kayıt oldu.</p><p>Kayıt yolu: <b>${kaynak==="google"?"Google":"Standart kayıt"}</b>.</p><p>Öğrencileri yönetmek için yönetici panelini açabilirsiniz.</p>`)
-      });
-      if(!queued)console.error("admin registration notification could not be queued",kaynak);
+    const admins=new Set((await yoneticiler()).epostalar.map(address=>address.toLowerCase()));
+    const subject="Diji-Medu · Yeni öğretmen kaydı";
+    const html=mailKabugu("Yeni öğretmen kaydı",`<p><b>${hk(s.username)}</b> kullanıcı adıyla yeni bir İngilizce öğretmeni kaydoldu.</p><p>Başvuruyu Öğretmen Paneli’ndeki onay bekleyen hesaplardan inceleyebilirsin.</p>`);
+    for (const address of admins) {
+      const queued=await kuyrugaEkle({student_id:s.id,to_email:address,kind:"ogretmen_kayit_yonetici",subject,html});
+      if(!queued)console.error("teacher signup notification could not be queued");
     }
-  }catch(e){console.error("admin registration notification failed",String(e).slice(0,160));}
+  } catch(e) {
+    console.error("teacher signup notification failed",String(e).slice(0,160));
+  }
 }
 async function odevOtomasyonu(deneme: boolean) {
   const simdi = Date.now(), gunMs = 86400000, periyot = ODEV_CEZA_GUN * gunMs;
@@ -917,7 +917,7 @@ async function otomasyonIslem(req: Request, body: any) {
     return json(await epostaGonder({ to_email: alici, subject: "Diji-Medu e-posta testi ✅", html: mailKabugu("E-posta testi", "<p>Bu e-postayı görüyorsan Supabase e-posta gönderimi çalışıyor. 🎉</p>") }));
   }
   if (is === "mailKuyrugu") {
-    const { data, error } = await supabase.from("mail_queue").select("id,student_id,kind,to_email,subject,html,text_body").is("sent_at", null).lt("attempts", 5).lte("send_after", new Date().toISOString()).order("priority",{ascending:false}).order("id").limit(Math.min(80, num(body.limit, 40)));
+    const { data, error } = await supabase.from("mail_queue").select("id,student_id,kind,to_email,subject,html,text_body").is("sent_at", null).neq("kind", "yeni_ogrenci_yonetici").lt("attempts", 5).lte("send_after", new Date().toISOString()).order("priority",{ascending:false}).order("id").limit(Math.min(80, num(body.limit, 40)));
     if (error) return json({ ok: false, mesaj: error.message }, 500);
     return json({ ok: true, liste: data || [] });
   }
@@ -1446,7 +1446,7 @@ async function handle(req: Request, proxy: any = null) {
       if(teacherApplication){try{teacherCode=await teacherPortal.trackSignup(createdId);}catch(err){console.error('oauth teacher signup code',err);}}
       /* Optional, unticked registration checkbox (never a condition of registration): weekly progress / Papi news e-mail. */
       if(body.ilerlemeMailOnay===true){try{const e=String(email||"").trim().toLowerCase();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){const at=new Date().toISOString();const r=await supabase.from("extra_data").upsert({student_id:createdId,key_name:"progress_mail_consent_v1",value:{at,source:op === "appleKayit" ? "registration_checkbox_apple" : "registration_checkbox_google",email:e},updated_at:at},{onConflict:"student_id,key_name"});if(r?.error)console.error("progress mail consent",r.error.message);}}catch(err){console.error("progress mail consent",err);}}
-      await yeniOgrenciYoneticiBildirimi({id:createdId,username},"google");
+      if(teacherCode)await yeniOgretmenYoneticiBildirimi({id:createdId,username});
       try { await onboarding.welcome({id:createdId,username,email}); }
       catch (_) { console.error("Google welcome verification could not be queued"); }
       const { data: createdStudent, error: createdStudentError } = await supabase.from("students")
@@ -2491,7 +2491,7 @@ async function handle(req: Request, proxy: any = null) {
     if(teacherApplication){try{teacherCode=await teacherPortal.trackSignup(saved.data.id);}catch(err){console.error('teacher signup code',err);}}
     /* Optional, unticked registration checkbox (never a condition of registration): weekly progress / Papi news e-mail. */
     if(body.ilerlemeMailOnay===true){try{const e=String(saved.data.email||"").trim().toLowerCase();if(/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)){const at=new Date().toISOString();const r=await supabase.from("extra_data").upsert({student_id:saved.data.id,key_name:"progress_mail_consent_v1",value:{at,source:"registration_checkbox",email:e},updated_at:at},{onConflict:"student_id,key_name"});if(r?.error)console.error("progress mail consent",r.error.message);}}catch(err){console.error("progress mail consent",err);}}
-    await yeniOgrenciYoneticiBildirimi(saved.data,"normal");
+    if(teacherCode)await yeniOgretmenYoneticiBildirimi(saved.data);
     let mailQueued=true;try { await onboarding.welcome(saved.data); }catch(_){mailQueued=false;}
     const token=await issueSession("student",saved.data.id);
     return json({status:"success",token,ogrenci:saved.data.username,emailDogrulamaGerekli:true,mailQueued,...(teacherApplication?{teacherAccount:true,teacherCode}:{}),message:"Hesabın hazır! Uygulamayı kullanabilirsin. E-posta adresini gelen bağlantıyla doğrulamayı unutma."});
