@@ -132,8 +132,8 @@ html body .bd-kutlama.rz-b .rz-ust{margin:0!important;font:900 15px Nunito,syste
 html body .bd-kutlama.rz-b .rz-rozet{width:min(56vw,220px)!important;height:min(56vw,220px)!important;border-radius:50%!important;background:radial-gradient(circle,#FFF4D9 0%,#F1ECFF 70%)!important;display:grid!important;place-items:center!important;margin:0!important;box-shadow:none!important;border:0!important}
 html body .bd-kutlama.rz-b .rz-rozet img{width:78%!important;height:78%!important;object-fit:contain!important;animation:rzPop .6s cubic-bezier(.2,1.4,.4,1) both}
 @keyframes rzPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
-html body .bd-kutlama.rz-b .rz-ad{margin:0!important;font:900 32px/1.05 Nunito,system-ui,sans-serif!important;color:#2C2470!important;-webkit-text-fill-color:#2C2470!important}
-html body .bd-kutlama.rz-b .rz-aciklama{margin:0!important;max-width:340px;font-size:16px!important;font-weight:700!important;color:#5A5390!important}
+html body .bd-kutlama.rz-b .rz-ad{margin:0!important;font:900 32px/1.05 Nunito,system-ui,sans-serif!important;color:#2C2470!important;-webkit-text-fill-color:#2C2470!important;text-shadow:none!important;filter:none!important;-webkit-font-smoothing:antialiased}
+html body .bd-kutlama.rz-b .rz-aciklama{margin:0!important;max-width:340px;font-size:16px!important;font-weight:700!important;color:#5A5390!important;text-shadow:none!important}
 html body .bd-kutlama.rz-b .rz-koleksiyon{width:100%;box-sizing:border-box;background:#fff;border-radius:18px;padding:12px 16px;box-shadow:0 4px 0 #E3DCFB;text-align:left}
 html body .bd-kutlama.rz-b .rz-kol-ust{display:flex;justify-content:space-between;font-size:13px;font-weight:800;color:#6B5AA8}
 html body .bd-kutlama.rz-b .rz-bar{margin-top:8px;height:10px;border-radius:5px;background:#ECE7FB;overflow:hidden}

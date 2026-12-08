@@ -125,10 +125,25 @@ function listeningStatus(message,utterance){
  if(!el){el=document.createElement('p');el.className='dm-listening-status';el.setAttribute('role','status');el.style.cssText='font-size:13px;line-height:1.4;color:inherit;margin:8px 0';target.after(el);}
  el.textContent=message;el.hidden=!message;
 }
-function englishVoice(){
- try{const voices=window.speechSynthesis.getVoices();return voices.find(v=>/^en[-_]US/i.test(v.lang)&&v.localService)||voices.find(v=>/^en/i.test(v.lang)&&v.localService)||voices.find(v=>/^en[-_]US/i.test(v.lang))||voices.find(v=>/^en/i.test(v.lang))||null;}catch{return null;}
+let cachedEnglishVoice=null,englishVoiceResolved=false;
+function refreshEnglishVoice(){
+ try{
+  const voices=window.speechSynthesis?.getVoices?.()||[];
+  if(!voices.length)return cachedEnglishVoice;
+  cachedEnglishVoice=voices.find(v=>/^en[-_]US/i.test(v.lang)&&v.localService)
+   ||voices.find(v=>/^en/i.test(v.lang)&&v.localService)
+   ||voices.find(v=>/^en[-_]US/i.test(v.lang))
+   ||voices.find(v=>/^en/i.test(v.lang))
+   ||null;
+  englishVoiceResolved=true;
+  return cachedEnglishVoice;
+ }catch{return cachedEnglishVoice;}
 }
-if('speechSynthesis'in window){englishVoice();window.speechSynthesis.addEventListener?.('voiceschanged',englishVoice);}
+function englishVoice(){
+ if(englishVoiceResolved)return cachedEnglishVoice;
+ return refreshEnglishVoice();
+}
+if('speechSynthesis'in window){setTimeout(refreshEnglishVoice,0);window.speechSynthesis.addEventListener?.('voiceschanged',refreshEnglishVoice);}
 // Kural (28 Ekim 2026): oyunlarda seslendirme yalnızca Kulak Dedektifi'nde var.
 // Diğer bütün oyunlar açıkken İngilizce kelime/cümle okuması yapılmaz; ses efektleri ve müzik etkilenmez.
 const VOICE_FREE_GAME_ROOTS=['kelimeGolu','kelimeYarismaOverlay','jpOyunOverlay','boslukOyunOverlay','hafizaOyunOverlay','yagmurOyunOverlay','asmacaOyunOverlay','kelimebulOyunOverlay','esOyunOverlay','trenOyunOverlay','baOyunEkrani','rallyGame','kgOverlay','mvOverlay','harfBahcesiOverlay'];
@@ -217,17 +232,24 @@ function installSpeechPlayback(){
     }
     if(synth.paused)synth.resume();
     if(u.voice&&u.voice.localService===false&&Number(u.pitch)>1.05)u.pitch=1;
+    // Keep a strong reference so mobile WebKit never GCs the utterance mid-speech.
+    activePart=u;
     if(u.dmPapiDialogue===true||u.text.length>110){
      clearTimeout(speechTimer);
      speakInParts(u,ticket);
     }else nativeSpeak(u);
    }catch{u.onerror?.({error:'synthesis-failed'});}
   };
-  if(synth.speaking||synth.pending||synth.paused)cancelNativeIfBusy();
+  const wasBusy=!!(synth.speaking||synth.pending||synth.paused);
+  if(wasBusy)cancelNativeIfBusy();
   const elapsed=Date.now()-lastNativeCancelAt;
-  if(lastNativeCancelAt&&elapsed<95){
+  // iOS/Android AVSpeechSynthesizer needs ~180ms after cancel() so the new utterance isn't aborted mid-word.
+  if(wasBusy||(lastNativeCancelAt&&elapsed<180)){
    clearTimeout(pendingSpeakTimer);
-   pendingSpeakTimer=setTimeout(run,Math.max(45,95-elapsed));
+   pendingSpeakTimer=setTimeout(run,wasBusy?180:Math.max(60,180-elapsed));
+  }else if(u.dmSurfPrompt===true){
+   clearTimeout(pendingSpeakTimer);
+   pendingSpeakTimer=setTimeout(run,24);
   }else{
    run();
   }

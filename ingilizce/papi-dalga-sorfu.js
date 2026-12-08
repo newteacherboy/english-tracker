@@ -317,19 +317,23 @@
   };
 
   let surfUtterance = null;
-  function stopSurfVoice() {
+  function stopSurfVoice(deferCancel = false) {
     ++voiceSerial;
     clearTimeout(voiceTimer);
-    if (surfUtterance && window.dmCurrentUtterance === surfUtterance) window.speechSynthesis.cancel();
+    const prev = surfUtterance;
     surfUtterance = null;
+    if (prev && window.dmCurrentUtterance === prev) {
+      if (deferCancel) setTimeout(() => { if (window.dmCurrentUtterance === prev) window.speechSynthesis.cancel(); }, 0);
+      else window.speechSynthesis.cancel();
+    }
     duckMusic(false);
   }
   function speakWord(text) {
     if (muted || !text || !window.SpeechSynthesisUtterance) return;
-    stopSurfVoice();
+    stopSurfVoice(true);
     const serial = voiceSerial;
     const current = () => serial === voiceSerial && state.running && !state.paused && !muted;
-    // Keep the game loop independent from network and device speech.
+    // Defer speech slightly off the game-loop collision frame so mobile TTS never stalls animation.
     voiceTimer = setTimeout(() => {
       if (!current()) return;
       const restore = () => {
@@ -347,7 +351,7 @@
         surfUtterance = line;
         window.speechSynthesis.speak(line);
       } catch { restore(); }
-    }, 0);
+    }, 65);
   }
 
   /* ===== DOM OVERLAY BUILDER (GİRİŞ A + SONUÇ A) ===== */

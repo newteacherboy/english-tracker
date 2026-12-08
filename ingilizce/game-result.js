@@ -146,8 +146,8 @@
     const overlay = document.createElement('div');
     overlay.className = 'dm-gr-overlay';
     overlay.innerHTML = `
-      <section class="dm-gr-card" role="dialog" aria-modal="true" aria-label="${esc(opts.title || 'Tur Tamamlandı')}">
-        <header class="dm-gr-banner" style="background:${theme.banner}">
+      <div class="dm-gr-card" role="dialog" aria-modal="true" aria-label="${esc(opts.title || 'Tur Tamamlandı')}">
+        <div class="dm-gr-banner" style="background:${theme.banner}">
           <div class="dm-gr-banner-inner">
             <div class="dm-gr-top">
               <span class="dm-gr-badge">${esc(opts.badge || theme.badge)}</span>
@@ -157,7 +157,7 @@
             <h2 class="dm-gr-title">${esc(opts.title || 'HARİKA OYUN!')}</h2>
             ${opts.quote ? `<p class="dm-gr-quote">${esc(opts.quote)}</p>` : ''}
           </div>
-        </header>
+        </div>
         <div class="dm-gr-body">
           ${stats.length ? `<div class="dm-gr-stats">${stats.map((st, idx) => `
             <div class="dm-gr-stat ${idx === 1 ? 'is-accent' : ''}">
@@ -187,7 +187,7 @@
             <button type="button" class="dm-gr-secondary" data-gr-close>${esc(opts.closeLabel || 'Oyunlara Dön')}</button>
           </div>
         </div>
-      </section>
+      </div>
     `;
 
     document.body.append(overlay);
