@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Papi Balon Düellosu</title>
+<link rel="stylesheet" href="style.css">
+
+</head>
+<body class="setup-open">
+<section id="setup" class="setup" aria-labelledby="setup-title">
+  <header class="launch-head">
+    <div class="launch-icon" aria-hidden="true">🎈</div>
+    <div><p class="launch-brand">Diji-Medu · Sınıfta Oyna</p><h2 id="setup-title">Papi Balon Düellosu</h2><p>Doğru cevapla rakibin balonunu şişir. Kendi sırasında üst üste üç hata yapan oyuncu balonu kendi tarafında patlatır.</p></div>
+    <button class="launch-close" id="close" type="button">✕ Kapat</button>
+  </header>
+  <div class="launch-modes" role="group" aria-label="Oyuncu sayısı">
+    <button class="mode" id="mode2" type="button" aria-pressed="true"><strong>⚔ 2 Kişi (1v1)</strong><span>Mavi Oyuncu · Turuncu Oyuncu</span></button>
+    <button class="mode" id="mode4" type="button" aria-pressed="false"><strong>👥 4 Kişi (2v2 Takım)</strong><span>Mavi Takım · Turuncu Takım</span></button>
+  </div>
+  <div class="launch-settings">
+    <label>🎓 Sınıf Seçimi <select id="grade"></select></label>
+    <div class="setting">◴ Soru Süresi <strong>5 Saniye</strong></div>
+    <div class="setting">🎯 Şık Sayısı <strong>4 Şık</strong></div>
+    <div class="setting">🎈 Patlama Eşiği <strong id="required">20 toplam doğru cevap</strong></div>
+  </div>
+  <div class="unit-panel" role="group" aria-label="Ünite seçimi">
+    <div class="unit-head"><strong>📚 Üniteler (Birden fazla seçebilirsin)</strong><span id="pool-count" aria-live="polite">Sorular yükleniyor…</span></div>
+    <button id="all-units" type="button" aria-pressed="true">Tüm Üniteler</button>
+    <div id="units" class="units"></div>
+  </div>
+  <button id="start" type="button" disabled>🎈 Oyunu Başlat</button>
+  <button id="retry" class="launch-close" type="button" hidden>Tekrar yükle</button>
+</section>
+
+<main class="app">
+<header><div><p class="brand">Diji-Medu · Sınıfta Oyna</p><h1>Papi Balon Düellosu</h1></div><div class="tools"><button id="sound" class="secondary" aria-pressed="true">Ses açık</button><button id="full" class="secondary">Tam ekran</button></div></header>
+<div class="scoreboard"><div class="score">Mavi <b id="blue">0</b></div><div class="round" id="round">0 / 20 doğru</div><div class="score orange">Turuncu <b id="orange">0</b></div></div>
+<div class="arena" id="arena">
+<section class="side" data-team="0" aria-label="Mavi takım"><div class="side-top" id="hint0"></div><div class="cue" aria-hidden="true"></div><div class="panel" id="panel0"></div></section>
+<div class="center" aria-hidden="true"><div class="mascot" id="papi"><div class="ballpart foot one"></div><div class="ballpart foot two"></div><div class="ballpart body"></div><div class="ballpart head"><div class="crest"></div><div class="eye one"></div><div class="eye two"></div><div class="beak"></div></div><div class="ballpart wing"></div><div class="pump"><div class="pump-rod"></div><div class="pump-barrel"></div></div></div></div>
+<section class="side" data-team="1" aria-label="Turuncu takım"><div class="side-top" id="hint1"></div><div class="cue" aria-hidden="true"></div><div class="panel" id="panel1"></div></section>
+<div id="track" class="balloon-track right" aria-hidden="true"><div class="balloon-place"><div id="balloon" class="balloon"></div></div></div>
+<div id="effects" class="effects" aria-hidden="true"></div>
+</div>
+<div class="status" id="status" role="status">Doğru cevapla rakibin tarafındaki balonu şişir.</div>
+<div class="controls"><button id="settings" class="secondary" type="button">Oyun Ayarları</button><button id="demo" class="secondary" type="button">Patlama Demosu</button><button id="reset" class="primary" type="button">Yeni Maç</button><button id="exit" class="secondary" type="button" hidden>Çık</button></div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
