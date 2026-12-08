@@ -601,7 +601,12 @@ async function startLive(options) {
       lobbySend('taken', {id: d.id});
       return startMatch(p);
     }
-    throw Error('Bağlantı yavaş. Düello başlatılamadı, hakkın geri yüklendi.');
+    // Rakip bulunamadığında otomatik olarak Papi ile düelloya geç.
+    clearInterval(clock); searching = null; inDuel = false;
+    if (duel?.id) rpc('dm_duel_live_cancel', {p_duel: duel.id}, owner).catch(() => {});
+    closeLayer();
+    toast(isRace ? 'Rakip bulunamadı. Papi ile Cümle Yarışı başlıyor!' : 'Rakip bulunamadı. Papi ile düello başlıyor!');
+    return startPapi({ mode, team: options?.team });
   } catch (e) {
     if (stop) return;
     holdListener = null;

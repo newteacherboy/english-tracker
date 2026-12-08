@@ -1,20 +1,15 @@
-/* Sapan Düellosu uses the existing lobby and the solo game's deterministic replay. */
+/* Sapan Düellosu: 5 soruluk eş zamanlı (anlık) XP yarışı + rakip bulunamazsa otomatik Papi. */
 (() => {
   'use strict';
   const lobby = window.dmLiveDuel.raceBridge;
   const game = () => window.dmSapanFirtinasi;
   const name = 'Sapan Düellosu';
+  const TOTAL_ROUNDS = 5;
+  const ROUND_SECONDS = 18;
   const norm = value => String(value || '').trim().toLocaleLowerCase('tr-TR');
   let session, panel, inboxBusy = false, lastInbox = 0, purchase = null;
   const declined = new Map();
   const adOffers = new Map();
-  const papiAim = [
-    [[80, -67], [84, -62], [80, -82]],
-    [[80, -57], [84, -62], [80, -77]],
-    [[80, -77], [80, -72], [80, -87]],
-    [[80, -77], [80, -87], [80, -92]],
-    [[80, -82], [80, -82], [80, -82]]
-  ];
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const otherGame = () => lobby.busy() || window.dmWordRace?.busy?.() ||
     document.body.classList.contains('dm-play-session') || document.body.classList.contains('dm-solo-fullstage') ||
@@ -23,9 +18,9 @@
     lobby.rpc('dm_sapan_duel', { p_op: op, p_id: id || null, p_data: data || {} }, owner, 5000);
 
   async function teamStart(op, id, owner) {
-    const p_ticket=await window.dmTeam.ticket('duel');
-    if(owner!==lobby.token())throw Error('Öğrenci oturumu değişti.');
-    return lobby.rpc('dm_team_sapan_duel_start',{p_op:op,p_id:id,p_ticket},owner,8000);
+    const p_ticket = await window.dmTeam.ticket('duel');
+    if (owner !== lobby.token()) throw Error('Öğrenci oturumu değişti.');
+    return lobby.rpc('dm_team_sapan_duel_start', { p_op: op, p_id: id, p_ticket }, owner, 8000);
   }
 
   function showPanel(title, copy, actions) {
@@ -61,7 +56,7 @@
     panel.className = 'ld-layer dm-sapan-wait';
     panel.innerHTML = board.markup('sapan', match.quick ? 15 : 30, match.opponent,
       match.quick ? 'Rakip aranıyor' : 'Rakibin bekleniyor',
-      match.quick ? 'Çevrimiçi oyunculara Sapan Düellosu daveti gönderildi.' : 'Arkadaşın daveti kabul edince maç açılacak.');
+      match.quick ? 'Rakip bulunamazsa Papi ile Sapan Düellosu başlayacak.' : 'Arkadaşın daveti kabul edince maç açılacak.');
     document.body.append(panel);
     s.waitView = board.bind(panel, lobby.who(), match.opponent, () => leave(s));
     s.waitView.progress(Math.ceil(match.remainingMs / 1000), match.quick ? 15 : 30, false);
@@ -79,14 +74,24 @@
     game()?.closeDuel();
   }
 
+  function fallbackToPapi(s) {
+    if (s !== session || s.practice) return;
+    const oldId = s.id;
+    const owner = s.owner;
+    close();
+    if (oldId) void call('cancel', oldId, null, owner).catch(() => {});
+    lobby.toast('Rakip bulunamadı. Papi ile Sapan Düellosu başlıyor!');
+    startPapi();
+  }
+
   async function change(s, op, data) {
     if (s !== session || s.changing) return;
     s.changing = true;
     s.revision = (s.revision || 0) + 1;
     try {
       const result = s.team && op === 'accept'
-        ? await teamStart(op,s.id,s.owner)
-        : await call(op,s.id,data,s.owner);
+        ? await teamStart(op, s.id, s.owner)
+        : await call(op, s.id, data, s.owner);
       if (session !== s) return;
       if (result.paywall && op === 'accept') {
         showPaywall(s.owner, () => change(s, 'accept'), s);
@@ -97,14 +102,16 @@
         close();
         return lobby.toast('Davet sona erdi. Oyun hakkın duruyor.');
       }
+      if (op === 'round' && s.pendingRound && s.pendingRound.round === data.round) {
+        s.pendingRound = null;
+      }
       paint(s, result.match);
       void lobby.send('sapan-hint', { id: s.id, to: result.match.opponent });
     } catch (error) {
       if (session !== s) return;
-      if (op === 'accept' && lobby.showProfileIssue(error,s.owner)) return close();
-      if (op === 'shot') game()?.retryDuelShot();
+      if (op === 'accept' && lobby.showProfileIssue(error, s.owner)) return close();
       if (op === 'accept' && s.match?.quick && s.inviteUntil <= Date.now()) close();
-      if (op !== 'score') lobby.toast(error.message);
+      if (op !== 'round') lobby.toast(error.message);
       return;
     } finally {
       s.changing = false;
@@ -113,6 +120,7 @@
 
   function leave(s) {
     if (s.practice) return close();
+    s.userCancelled = true;
     void change(s, 'cancel');
   }
 
@@ -124,6 +132,18 @@
     }
   }
 
+  function showWaitingFinish(s, match) {
+    game()?.closeDuel();
+    const copy = '5/5 soruyu tamamladın! Sen ' + match.myXP + ' XP · ' + (match.opponent || 'Rakip') + ' ' + match.theirXP + ' XP (' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ')';
+    if (panel && panel.dataset.waitFinish === '1') {
+      const p = panel.querySelector('p');
+      if (p) p.textContent = copy;
+      return;
+    }
+    showPanel('Rakibin bitirmesi bekleniyor…', copy, [['Çık', () => askExit(s)]]);
+    if (panel) panel.dataset.waitFinish = '1';
+  }
+
   function paint(s, match) {
     if (s !== session) return;
     s.match = match;
@@ -133,29 +153,32 @@
       return;
     }
     if (match.state !== 'playing') {
+      if (match.state === 'cancelled' && s.waitView && match.quick && !s.userCancelled) {
+        return fallbackToPapi(s);
+      }
       game()?.closeDuel();
       if (s.shown === match.state) return;
       s.shown = match.state;
       if (match.state === 'invited') {
         s.inviteUntil = Date.now() + (match.quick ? Math.min(10000, match.remainingMs) : match.remainingMs);
         hidePanel();
-        const invite=lobby.makeInvite({
-          title:'Sapan Düellosu daveti',message:match.opponent+' seni 5 turluk maça çağırıyor.',
-          until:s.inviteUntil,accept:()=>{if(Date.now()<s.inviteUntil)void change(s,'accept');},decline:()=>reject(s)
+        const invite = lobby.makeInvite({
+          title: 'Sapan Düellosu daveti', message: match.opponent + ' seni 5 soruluk anlık maça çağırıyor.',
+          until: s.inviteUntil, accept: () => { if (Date.now() < s.inviteUntil) void change(s, 'accept'); }, decline: () => reject(s)
         });
-        panel=invite.el;
-        s.inviteClock=invite.clock;
+        panel = invite.el;
+        s.inviteClock = invite.clock;
       } else if (match.state === 'finished') {
-        const title = match.myXP > match.theirXP ? 'Kazandın!' : match.myXP === match.theirXP ? 'Berabere!' : match.opponent + ' kazandı!';
-        const dialog = showPanel(title, 'Sen ' + match.myXP + ' XP · ' + match.opponent + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
-        if (s.team) void lobby.rpc('dm_team_duel_credit',{p_duel:match.id},s.owner).then(credit=>{
-          if(!credit?.points||s.owner!==lobby.token())return;
+        const title = match.myXP > match.theirXP ? 'Kazandın!' : match.myXP === match.theirXP ? 'Berabere!' : (match.opponent || 'Rakip') + ' kazandı!';
+        const dialog = showPanel(title, 'Sen ' + match.myXP + ' XP · ' + (match.opponent || 'Rakip') + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
+        if (s.team && !s.practice) void lobby.rpc('dm_team_duel_credit', { p_duel: match.id }, s.owner).then(credit => {
+          if (!credit?.points || s.owner !== lobby.token()) return;
           window.dmTeam.refreshScores();
-          if(!dialog.isConnected)return;
-          const note=document.createElement('p');
-          note.textContent='Takımına +'+credit.points+' puan kazandırdın!';
+          if (!dialog.isConnected) return;
+          const note = document.createElement('p');
+          note.textContent = 'Takımına +' + credit.points + ' puan kazandırdın!';
           dialog.querySelector('button').before(note);
-        }).catch(()=>{});
+        }).catch(() => {});
         if (match.reward) {
           const prize = document.createElement('p');
           const amount = document.createElement('strong');
@@ -164,31 +187,46 @@
           dialog.querySelector('button').before(prize);
           if (match.reward.yo) {
             window.dmApplyRewardState?.(match.reward.yo, lobby.who());
-            window.dmRewardFx?.result(match.reward,'sapan-duel:'+match.id);
+            window.dmRewardFx?.result(match.reward, 'sapan-duel:' + match.id);
             window.dmProgression?.refresh?.(true);
             document.dispatchEvent(new Event('dm:state'));
           }
         }
       } else {
-        showPanel(name, s.waitView ? 'Davet kapandı veya bekleme süresi doldu.' : 'Düello sona erdi.', [['Kapat', close]]);
+        const actions = s.waitView && !s.userCancelled
+          ? [['Papi ile Oyna', () => { close(); startPapi(); }], ['Kapat', close]]
+          : [['Kapat', close]];
+        showPanel(name, s.waitView ? 'Davet kapandı veya bekleme süresi doldu.' : 'Düello sona erdi.', actions);
       }
       return;
     }
 
-    const mine = match.host === (match.turn % 2 === 0);
-    if (s.turn !== match.turn) {
-      const turn = match.turn;
+    // Simultaneous 5-question mode: both players see the exact same 5 questions (turn = myRound * 2, player = 0).
+    const myRound = Math.max(0, Math.min(TOTAL_ROUNDS, Number(match.myRound ?? 0)));
+    if (myRound >= TOTAL_ROUNDS) {
+      showWaitingFinish(s, match);
+      return;
+    }
+
+    if (s.round !== myRound) {
+      const round = myRound;
       const ready = game()?.showDuelTurn({
-        seed: match.seed, course: match.course, turn, mine,
-        canShoot: () => Date.now() < s.turnUntil,
+        seed: match.seed, course: match.course, turn: round * 2, mine: true,
+        canShoot: () => !s.shotFired && Date.now() < s.roundUntil,
         onShot: shot => {
-          if (s.practice) paint(s, { ...s.match, shot });
-          else void change(s, 'shot', { turn, ...shot });
+          if (s !== session || s.round !== round || s.shotFired) return;
+          s.shotFired = true;
+          game()?.playDuelShot(shot);
         },
         onScore: xp => {
-          if (s !== session || s.turn !== turn) return;
-          if (s.practice) advancePractice(s, xp);
-          else s.score = { turn, xp };
+          if (s !== session || s.round !== round) return;
+          if (s.practice) {
+            advancePracticeRound(s, xp);
+          } else {
+            s.pendingRound = { round, xp };
+            s.roundRetryAt = 0;
+            void change(s, 'round', { round, xp });
+          }
         },
         onExit: () => askExit(s)
       });
@@ -200,14 +238,13 @@
         return;
       }
       hidePanel();
-      s.turn = turn;
-      s.turnUntil = Date.now() + match.turnMs;
-      s.score = null;
-      s.scoreRetryAt = 0;
+      s.round = round;
+      s.shotFired = false;
+      s.roundUntil = Date.now() + ROUND_SECONDS * 1000;
+      s.pendingRound = null;
+      s.roundRetryAt = 0;
     }
-    if (!match.shot) s.turnUntil = Math.min(s.turnUntil, Date.now() + match.turnMs);
     paintScore(s);
-    if (match.shot) game()?.playDuelShot(match.shot);
   }
 
   function practiceWords() {
@@ -221,76 +258,109 @@
       .sort((a, b) => a.order - b.order).slice(0, 24).map(item => item.word);
   }
 
+  function buildPapiSchedule(seed) {
+    const scores = [0, 5, 6, 8, 11];
+    const out = [];
+    let t = 0;
+    let st = (seed ^ 0x5f3759df) >>> 0;
+    const next = () => { st = (Math.imul(st, 1664525) + 1013904223) >>> 0; return st / 4294967296; };
+    for (let r = 0; r < TOTAL_ROUNDS; r++) {
+      t += 4500 + Math.floor(next() * 3500);
+      const roll = next();
+      const xp = roll < 0.2 ? 0 : roll < 0.45 ? scores[1] : roll < 0.7 ? scores[2] : roll < 0.9 ? scores[3] : scores[4];
+      out.push({ at: t, xp, done: false });
+    }
+    return out;
+  }
+
   function startPapi() {
     if (session || inviting || purchase || otherGame()) return;
     const owner = lobby.token();
     if (!owner) return lobby.toast('Düello için öğrenci hesabına giriş yapmalısın.');
     if (!game()?.showDuelTurn) return lobby.toast('Sapan Düellosu yükleniyor.');
-    const practice = session = { owner, practice: true };
+    const seed = Math.floor(Math.random() * 2000000000);
+    const practice = session = {
+      owner, practice: true,
+      startedAt: Date.now(),
+      papiPlan: buildPapiSchedule(seed)
+    };
     paint(practice, {
-      state: 'playing', host: true, opponent: 'Papi', turn: 0, turnMs: 10000,
-      seed: Math.floor(Math.random() * 2000000000), course: practiceWords(), myXP: 0, theirXP: 0, shot: null
+      state: 'playing', host: true, opponent: 'Papi', simultaneous: true,
+      myRound: 0, theirRound: 0, seed, course: practiceWords(), myXP: 0, theirXP: 0
     });
   }
 
-  function advancePractice(s, xp) {
+  function advancePracticeRound(s, xp) {
     const match = s.match;
-    const mine = match.turn % 2 === 0;
-    const turn = match.turn + 1;
+    const nextRound = (match.myRound || 0) + 1;
+    let theirXP = match.theirXP || 0;
+    let theirRound = match.theirRound || 0;
+    if (nextRound >= TOTAL_ROUNDS) {
+      // Finish any remaining Papi questions immediately when the player completes question 5/5.
+      for (const step of s.papiPlan || []) {
+        if (!step.done) { step.done = true; theirXP += step.xp; theirRound++; }
+      }
+    }
     paint(s, {
-      ...match, turn, turnMs: 10000, shot: null,
-      state: turn === 10 ? 'finished' : 'playing',
-      myXP: match.myXP + (mine ? xp : 0),
-      theirXP: match.theirXP + (mine ? 0 : xp)
+      ...match,
+      myRound: nextRound,
+      theirRound,
+      myXP: (match.myXP || 0) + xp,
+      theirXP,
+      state: nextRound >= TOTAL_ROUNDS ? 'finished' : 'playing'
     });
   }
 
   function tickPractice(s) {
     const match = s.match;
-    if (window.innerHeight > window.innerWidth && !match.shot) {
-      s.turnUntil = Date.now() + 10000;
-      return;
+    if (match.state !== 'playing') return;
+    const elapsed = Date.now() - s.startedAt;
+    let changed = false;
+    let theirXP = match.theirXP || 0;
+    let theirRound = match.theirRound || 0;
+    for (const step of s.papiPlan || []) {
+      if (!step.done && elapsed >= step.at) {
+        step.done = true;
+        theirXP += step.xp;
+        theirRound++;
+        changed = true;
+      }
     }
-    if (match.state !== 'playing' || match.shot || s.turn !== match.turn) return;
-    const remaining = s.turnUntil - Date.now();
-    if (match.turn % 2 === 0) {
-      if (remaining <= 0) advancePractice(s, 0);
-      return;
+    if (changed) {
+      s.match = { ...match, theirXP, theirRound };
+      paintScore(s);
     }
-    if (remaining > 8750) return;
-    const round = Math.floor(match.turn / 2);
-    const target = (match.seed + round + 1) % 3;
-    const [dx, dy] = ((match.seed >>> (round * 4)) & 3) === 0 ? [90, -17] : papiAim[round][target];
-    paint(s, { ...match, shot: { dx, dy } });
+    if (!s.shotFired && Date.now() >= s.roundUntil) {
+      advancePracticeRound(s, 0);
+    }
   }
 
   function paintScore(s) {
     const match = s.match;
-    if (s.turn !== match.turn) return;
-    const mine = match.host === (match.turn % 2 === 0);
-    const seconds = Math.max(0, Math.ceil((s.turnUntil - Date.now()) / 1000));
-    const status = match.scored ? 'Atış sonucu bekleniyor' : match.shot ? (mine ? 'Atışın' : match.opponent + ' atış yapıyor') : mine ? 'Sıra sende · Papi’yi fırlat' : 'Sıra ' + match.opponent + '’da';
-    const clock = match.shot ? '' : ' · ' + seconds + ' sn';
-    game()?.showDuelStatus((s.practice ? 'Antrenman · ' : '') + status + clock + '   ·   Sen ' + match.myXP + ' XP   ·   ' + match.opponent + ' ' + match.theirXP + ' XP');
+    if (match.state !== 'playing' || s.round == null) return;
+    const seconds = Math.max(0, Math.ceil((s.roundUntil - Date.now()) / 1000));
+    const status = s.shotFired ? 'Atış sonucu hesaplanıyor…' : 'Soru ' + (s.round + 1) + '/' + TOTAL_ROUNDS + ' · Papi’yi fırlat · ' + seconds + ' sn';
+    const rival = (match.opponent || 'Rakip') + ' ' + (match.theirXP || 0) + ' XP (' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ')';
+    game()?.showDuelStatus(status + '   ·   Sen ' + (match.myXP || 0) + ' XP   ·   ' + rival);
   }
 
   function begin(match, owner, team = false) {
     if (session || !match || declined.has(match.id)) return;
-    if(match.state==='invited'&&!match.host&&(lobby.inviteBlocked()||document.querySelector('.dm-top-game-invite')))return;
+    if (match.state === 'invited' && !match.host && (lobby.inviteBlocked() || document.querySelector('.dm-top-game-invite'))) return;
     session = { id: match.id, owner, team, next: 0 };
     paint(session, match);
   }
 
   async function poll(s) {
     if (s !== session || s.polling || s.changing || s === purchase?.session ||
-      ['finished','cancelled'].includes(s.match?.state) || (s.match?.state === 'invited' && !s.match.host)) return;
+      ['finished', 'cancelled'].includes(s.match?.state) || (s.match?.state === 'invited' && !s.match.host)) return;
     const revision = s.revision;
     s.polling = true;
     try {
       const result = await call('state', s.id, null, s.owner);
       if (result.match && s === session && !s.changing && revision === s.revision) paint(s, result.match);
     } catch {
-      // The persisted input lets both devices resume a missed atış.
+      // Recover on next poll tick.
     } finally {
       s.polling = false;
     }
@@ -368,7 +438,7 @@
           ad.textContent = 'Reklam Hakkımı Kontrol Et';
         } catch (error) {
           if (!active()) return;
-          if (lobby.showProfileIssue(error,owner)) dismiss();
+          if (lobby.showProfileIssue(error, owner)) dismiss();
           else message.textContent = error.message;
         } finally {
           if (active()) ad.disabled = false;
@@ -397,14 +467,14 @@
     inviting = true;
     const owner = lobby.token();
     try {
-      const team=options?.team===true;
-      const result=team?await teamStart('search',null,owner):await call(target?'invite':'search',null,target?{target}:null,owner);
-      if (result.paywall) return showPaywall(owner, () => invite(target,options));
+      const team = options?.team === true;
+      const result = team ? await teamStart('search', null, owner) : await call(target ? 'invite' : 'search', null, target ? { target } : null, owner);
+      if (result.paywall) return showPaywall(owner, () => invite(target, options));
       if (!result.ok || !result.match) throw lobby.requestError(result, 'Davet gönderilemedi.');
-      begin(result.match,owner,team);
+      begin(result.match, owner, team);
       if (result.match.host) void lobby.send('sapan-hint', { id: result.match.id, to: result.match.opponent, quick: !target });
     } catch (error) {
-      if (!lobby.showProfileIssue(error,owner)) lobby.toast(error.message);
+      if (!lobby.showProfileIssue(error, owner)) lobby.toast(error.message);
     } finally {
       inviting = false;
     }
@@ -421,7 +491,7 @@
     const owner = lobby.token();
     if (session?.id === id) return true;
     const result = await call('state', id, null, owner);
-    if (lobby.showProfileIssue(result,owner)) return true;
+    if (lobby.showProfileIssue(result, owner)) return true;
     if (!result.match || result.match.host || !['invited', 'playing'].includes(result.match.state)) return false;
     if (session || otherGame() || lobby.inviteBlocked()) {
       lobby.toast('Davetini açmak için önce açık düelloyu kapat.');
@@ -448,10 +518,14 @@
     if (!s) return void inbox();
     if (s === purchase?.session) return;
     if (s.waitView && s.match?.state === 'invited') {
-      s.waitView.progress(Math.max(0, Math.ceil((s.inviteUntil - Date.now()) / 1000)), s.match.quick ? 15 : 30);
+      const rem = Math.max(0, Math.ceil((s.inviteUntil - Date.now()) / 1000));
+      s.waitView.progress(rem, s.match.quick ? 15 : 30);
+      if (rem <= 0 && s.match.quick && !s.changing && !s.userCancelled) {
+        return fallbackToPapi(s);
+      }
     }
     if (s.inviteClock && s.match?.state === 'invited') {
-      if(lobby.inviteBlocked()&&!s.changing)return close();
+      if (lobby.inviteBlocked() && !s.changing) return close();
       const remaining = Math.ceil((s.inviteUntil - Date.now()) / 1000);
       if (remaining <= 0 && !s.changing) {
         if (s.match.quick) return reject(s);
@@ -463,14 +537,20 @@
     if (s.match?.state === 'playing') paintScore(s);
     if (s.practice) return tickPractice(s);
     if (['finished', 'cancelled'].includes(s.match?.state)) return;
-    if (s.score && !s.match?.scored && !s.changing && !s.polling && Date.now() >= (s.scoreRetryAt || 0)) {
-      s.scoreRetryAt = Date.now() + 1500;
-      void change(s, 'score', s.score);
+    // Live simultaneous round timeout -> submit 0 XP and advance to next question.
+    if (s.match?.state === 'playing' && s.round != null && s.round < TOTAL_ROUNDS && !s.shotFired && !s.pendingRound && Date.now() >= s.roundUntil) {
+      s.shotFired = true;
+      s.pendingRound = { round: s.round, xp: 0 };
+      s.roundRetryAt = 0;
+    }
+    if (s.pendingRound && !s.changing && !s.polling && Date.now() >= (s.roundRetryAt || 0)) {
+      s.roundRetryAt = Date.now() + 1500;
+      void change(s, 'round', s.pendingRound);
     } else if (Date.now() >= s.next) {
-      s.next = Date.now() + 1600;
+      s.next = Date.now() + 1400;
       void poll(s);
     }
-  }, 700);
+  }, 500);
 
-  window.dmSapanDuel = { start: options => invite(null,options), startPapi, choose, invite, openInvite, receive, busy: () => !!session || !!inviting || !!purchase };
+  window.dmSapanDuel = { start: options => invite(null, options), startPapi, choose, invite, openInvite, receive, busy: () => !!session || !!inviting || !!purchase };
 })();

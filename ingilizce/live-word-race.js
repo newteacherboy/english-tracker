@@ -289,7 +289,14 @@ async function poll(session) {
       const next = await call('poll',session.id,null,session.owner);
       if (!active(session)) return;
       if (next.state === 'running') return showMatch(session,next);
-      if (next.state === 'cancelled') return close(session);
+      if (next.state === 'cancelled') {
+        if (!session.target && !session.holdPhase) {
+          note(session,'Rakip bulunamadı. Papi piste çıkıyor…');
+          session.seeking = false;
+          return start('papi',null,session);
+        }
+        return close(session);
+      }
       if (next.inviteHold) {
         showHold(session,next.inviteHold,next);
         if (['declined','incomplete'].includes(next.inviteHold.phase)) return;
