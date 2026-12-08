@@ -138,6 +138,7 @@ body:has(#rtProfileBackdrop) #bottomNavMobile#bottomNavMobile{z-index:2147483550
  #bottomNavMobile#bottomNavMobile .bn-label{display:none!important}
  #bottomNavMobile#bottomNavMobile .bn-icon{display:block!important;width:clamp(42px,12vw,54px)!important;height:clamp(42px,12vw,54px)!important;animation:none!important;transform:none!important;pointer-events:none!important}
  #bottomNavMobile#bottomNavMobile .bn-icon .dm-nav-art{display:block!important;width:100%!important;height:100%!important;background-image:url('bottom-nav-adventure-approved-v1.webp')!important;background-size:300% 200%!important;background-repeat:no-repeat!important;filter:none!important}
+ #bottomNavMobile#bottomNavMobile [data-ekran="tab-profile-menu"] .bn-icon .dm-nav-art{background:url('route-assets/profile.svg') center / contain no-repeat!important}
  #bottomNavMobile#bottomNavMobile .bn-icon>img{display:none!important}
  #bottomNavMobile#bottomNavMobile .bn-item::after,#bottomNavMobile#bottomNavMobile .bn-icon::after{content:none!important;display:none!important}
  #bottomNavMobile#bottomNavMobile .bn-item.active{background:linear-gradient(145deg,#eafff3,#d5fbe5)!important;border-color:#bef3d5!important;box-shadow:inset 0 1px 2px #fff!important}

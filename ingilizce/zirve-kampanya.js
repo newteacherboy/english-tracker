@@ -461,10 +461,9 @@ let parkurRetryAt = 0;
 async function mountParkurBadge() {
   const root = D.querySelector('#tab-dunya.active .rt-medal-route');
   const row = root?.querySelector('.rt-medal-header > .rt-quick-actions');
-  const anchor = row?.querySelector(':scope > .dm-papi-chat-shortcut');
   const tok = studentToken();
   D.querySelectorAll('[data-zk-parkur]').forEach(b => { if (b.parentElement !== row || !tok || b.zkToken !== tok || window.dmTeacherPortalMode) b.remove(); });
-  if (!anchor || !tok || window.dmTeacherPortalMode || parkurBusy || Date.now() < parkurRetryAt) return;
+  if (!row || !tok || window.dmTeacherPortalMode || parkurBusy || Date.now() < parkurRetryAt) return;
   const old = row.querySelector('[data-zk-parkur]');
   if (old && Date.now() - old.zkCheckedAt < 60000) return;
   parkurBusy = true;
@@ -475,7 +474,7 @@ async function mountParkurBadge() {
     const b = old || D.createElement('button');
     b.type = 'button'; b.className = 'zk-parkur'; b.dataset.zkParkur = '1'; b.zkToken = tok; b.zkCheckedAt = Date.now();
     b.setAttribute('aria-label', '24 Kasım Öğretmenimle Zirveye kampanyasını aç');
-    if (!old) { b.innerHTML = '<span class="rt-quick-icon rt-contest-icon" aria-hidden="true"><svg class="rt-quick-trophy" viewBox="0 0 48 48" fill="none"><path d="M13 18H6v4c0 7 6 12 14 12m15-16h7v4c0 7-6 12-14 12" fill="#dfe4eb" stroke="currentColor" stroke-width="2"/><path d="M12 9h24v17c0 7-5 12-12 12s-12-5-12-12z" fill="#e9edf2" stroke="currentColor" stroke-width="2"/><rect x="13" y="7" width="22" height="24" rx="4" fill="#f8fafc" stroke="currentColor" stroke-width="2"/><path d="M13 14h22M18 5v5m12-5v5M24 38v5m-9 1h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="24" y="24" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">24</text><text x="24" y="29" text-anchor="middle" font-size="4.5" font-weight="900" fill="currentColor">KASIM</text></svg><i class="rt-quick-spark"></i><i class="rt-quick-spark rt-quick-spark-second"></i></span><span class="rt-quick-label">Yarışma</span>'; b.onclick = () => { layerRole = 'student'; openStudentHub(); }; row.insertBefore(b,anchor); }
+    if (!old) { b.innerHTML = '<span class="rt-quick-icon rt-contest-icon" aria-hidden="true"><svg class="rt-quick-trophy" viewBox="0 0 48 48" fill="none"><path d="M14 13H6v5c0 7 5 11 12 11m16-16h8v5c0 7-5 11-12 11" stroke="#c66a03" stroke-width="4.5" stroke-linejoin="round"/><path d="M12 10h24v12c0 8-5 13-12 13s-12-5-12-13z" fill="#ffbc22" stroke="#cb7304" stroke-width="2"/><path d="m24 15 2.1 4.3 4.7.7-3.4 3.3.8 4.7-4.2-2.2-4.2 2.2.8-4.7-3.4-3.3 4.7-.7z" fill="#fff2a2"/><path d="M24 34v6" stroke="#d57c06" stroke-width="5"/><rect x="13" y="39" width="22" height="6" rx="3" fill="#6931bc"/></svg><i class="rt-quick-spark"></i><i class="rt-quick-spark rt-quick-spark-second"></i></span><span class="rt-quick-label">Yarışma</span>'; b.onclick = () => { layerRole = 'student'; openStudentHub(); }; row.append(b); }
   } finally { parkurBusy = false; }
 }
 function bannerHtml(s) {
@@ -576,7 +575,8 @@ function teacherShortcutAnchor(content){
   return content.querySelector('[data-teacher-parkur-switch]');
 }
 function teacherShortcutHost(content){
-  return content.closest('#tpDashboard')?.querySelector('.tp-dash-menu') ||
+  return content.querySelector('.dm-teacher-home-a .dm-midnight-shortcuts') ||
+    content.closest('#tpDashboard')?.querySelector('.tp-dash-menu') ||
     teacherShortcutAnchor(content)?.parentElement ||
     content.querySelector('.dm-v2-quick') || content;
 }
@@ -604,14 +604,16 @@ async function mountTeacher() {
     const s = await status(tok);
     if (tok !== teacherToken() || content !== teacherHost() || !content.isConnected) return;
     const previous=target.querySelector(':scope > [data-zk-teacher-shortcut]');
-    if (!isOn(s) || s.role !== 'teacher') {
+    if (!isOn(s) || s.role !== 'teacher' || !['soon','live'].includes(s.campaign?.phase)) {
       previous?.remove(); teacherRetryAt=Date.now()+(s?60000:5000); return;
     }
-    if(!previous){
+    const canManage=s.admin&&(!target.closest('.dm-teacher-home-a')||target.closest('.dm-teacher-home-a').dataset.teacherHomeOwner==='1');
+    if(!previous||previous.children.length!==(canManage?2:1)){
+      previous?.remove();
       const host=D.createElement('div');host.dataset.zkTeacherShortcut='1';host.zkToken=tok;
       const b=D.createElement('button');b.type='button';b.className='zk-teacher-shortcut';
-      b.textContent='🏆 24 Kasım Yarışması';b.onclick=()=>{if(tok===teacherToken())openTeacherHub();};host.append(b);
-      if(s.admin){const a=D.createElement('button');a.type='button';a.className='zk-teacher-shortcut';a.textContent='Yarışma Yönetimi';a.onclick=openAdmin;host.append(a);}
+      b.innerHTML='<i aria-hidden="true">🏆</i><strong>24 Kasım Yarışması</strong>';b.onclick=()=>{if(tok===teacherToken())openTeacherHub();};host.append(b);
+      if(canManage){const a=D.createElement('button');a.type='button';a.className='zk-teacher-shortcut';a.innerHTML='<i aria-hidden="true">🏁</i><strong>Yarışma Yönetimi</strong>';a.onclick=openAdmin;host.append(a);}
       placeTeacherShortcut(content,target,host);
     }else placeTeacherShortcut(content,target,previous);
     if(!blocked())await presentAnnouncement(s,'teacher',tok);

@@ -8,7 +8,7 @@
 
   const WIN_LIMIT = 10;
   const COMBO_WINDOW_MS = 2500;
-  const LOCK_MS = 1200;
+  const LOCK_MS = 2000;
 
   let root = null;
   let session = null;
@@ -379,11 +379,11 @@
 
             <div class="dm-cs-teams">
               <label class="dm-cs-team-box is-blue">
-                <span>🔵 Mavi Takım Adı</span>
+                <span>🔵 Mavi takım</span>
                 <input type="text" data-hc-blue maxlength="20" value="${esc(session.blueName || 'Mavi Takım')}" placeholder="Mavi Takım">
               </label>
               <label class="dm-cs-team-box is-red">
-                <span>🔴 Kırmızı Takım Adı</span>
+                <span>🔴 Kırmızı takım</span>
                 <input type="text" data-hc-red maxlength="20" value="${esc(session.redName || 'Kırmızı Takım')}" placeholder="Kırmızı Takım">
               </label>
             </div>
@@ -391,12 +391,15 @@
             <div class="dm-cs-grid">
               <div class="dm-cs-field">
                 <span>🎓 Sınıf</span>
+                <select data-hc-grade-select hidden aria-label="Sınıf seçimi">
+                  ${grades.map(g => `<option value="${g}" ${g === session.classNo ? 'selected' : ''}>${g}. Sınıf</option>`).join('')}
+                </select>
                 <div class="dm-hc-grade-row" role="group" aria-label="Sınıf seçimi">
                   ${grades.map(g => `<button type="button" class="dm-hc-grade-btn" data-hc-grade="${g}" aria-pressed="${g === session.classNo}">${g}. Sınıf</button>`).join('')}
                 </div>
               </div>
               <label class="dm-cs-field is-special">
-                <span>🔁 Soru Yönü (Özel)</span>
+                <span>🔁 Soru yönü</span>
                 <select data-hc-dir aria-label="Soru yönü">
                   <option value="en-tr" ${session.direction === 'en-tr' ? 'selected' : ''}>İngilizce → Türkçe</option>
                   <option value="tr-en" ${session.direction === 'tr-en' ? 'selected' : ''}>Türkçe → İngilizce</option>
@@ -439,16 +442,17 @@
       };
     });
 
-    stage.querySelectorAll('[data-hc-grade]').forEach(btn => {
-      btn.onclick = () => {
-        session.classNo = Number(btn.dataset.hcGrade);
-        session.units = [];
-        stage.querySelectorAll('[data-hc-grade]').forEach(b =>
-          b.setAttribute('aria-pressed', String(Number(b.dataset.hcGrade) === session.classNo))
-        );
-        populateUnits();
-      };
-    });
+    const gradeSelect = stage.querySelector('[data-hc-grade-select]');
+    const gradeButtons = stage.querySelectorAll('[data-hc-grade]');
+    function selectGrade(grade) {
+      session.classNo = grade;
+      session.units = [];
+      gradeSelect.value = String(grade);
+      gradeButtons.forEach(btn => btn.setAttribute('aria-pressed', String(Number(btn.dataset.hcGrade) === grade)));
+      populateUnits();
+    }
+    gradeSelect.onchange = () => selectGrade(Number(gradeSelect.value));
+    gradeButtons.forEach(btn => { btn.onclick = () => selectGrade(Number(btn.dataset.hcGrade)); });
 
     const syncMoreLabel = () => {
       const lbl = stage.querySelector('[data-hc-more-label]');
@@ -492,7 +496,8 @@
 
     box.innerHTML = units.map(u => {
       const checked = session.units.includes(u);
-      return `<label class="dm-hc-unit-chip ${checked ? 'is-checked' : ''}"><input type="checkbox" value="${u}" ${checked ? 'checked' : ''}>${window.DMSchoolCurriculum?.unitLabel(session.classNo,u)||u+'. Ünite'}</label>`;
+      const title = esc(window.DMSchoolCurriculum?.unitLabel(session.classNo, u) || u + '. Ünite');
+      return `<label data-unit="${u}" title="${title}" class="dm-hc-unit-chip ${checked ? 'is-checked' : ''}"><input type="checkbox" value="${u}" aria-label="${title}" ${checked ? 'checked' : ''}>${title}</label>`;
     }).join('');
 
     box.onchange = syncUnits;
@@ -850,7 +855,7 @@
         `).join('')}
       </div>
 
-      <div class="dm-hc-lock-msg" data-hc-lock hidden>⏳ Yanlış! Kısa bekleme…</div>
+      <div class="dm-hc-lock-msg" data-hc-lock hidden>⏳ 2 saniye bekle</div>
     `;
 
     col.querySelectorAll('.dm-hc-choice').forEach(btn => {
@@ -929,8 +934,17 @@
         col.classList.add('dm-hc-shake');
         const lockEl = col.querySelector('[data-hc-lock]');
         if (lockEl) lockEl.hidden = false;
+        col.querySelector('.dm-hc-prompt-hint').textContent = 'Doğru cevap';
+        const wordEl = col.querySelector('.dm-hc-prompt-word');
+        wordEl.textContent = p.question.answer;
+        wordEl.classList.toggle('is-phrase', p.question.answer.length > 32);
         col.querySelectorAll('.dm-hc-choice').forEach(b => {
-          if (b !== btnEl) b.classList.add('is-dim');
+          b.disabled = true;
+          if (p.question.choices[Number(b.dataset.choiceIdx)] === p.question.answer) {
+            b.classList.add('is-right');
+          } else if (b !== btnEl) {
+            b.classList.add('is-dim');
+          }
         });
       }
 
@@ -982,6 +996,7 @@
       </div>
     `;
 
+    window.dmGuardClassroomResult?.(root);
     modal.querySelector('[data-hc-again]').onclick = () => startMatch();
     modal.querySelector('[data-hc-setup]').onclick = () => renderSetup();
   }

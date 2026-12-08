@@ -283,8 +283,6 @@
   function speakWord(text) {
     if (muted || !text) return;
     try {
-      if (typeof window.sharedVoiceSpeak === 'function') { window.sharedVoiceSpeak(text, 'en-US'); return; }
-      if (typeof window.sesliOku === 'function') { window.sesliOku(text); return; }
       if ('speechSynthesis' in window) {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);

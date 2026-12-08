@@ -17,8 +17,10 @@
   };
   const prepare=async()=>{
    if(!current())return null;
+   const balance=practice||Number.isFinite(window.genelEnerjiKalan)?null:window.headerEnerjiYukle?.();
    persist();if(window.OC){OC.basla('ba');Object.assign(OC.aktif,{runId:state.runId,bas:state.started,rewardScope:{classNo:D.sinif,units:[D.unite],stopNo:D.no}});}
    const verified=practice?null:await window.dmVerifiedGames.start('ba',state.runId,{classNo:D.sinif,units:[D.unite],stopNo:D.no,schoolVersion:9},D.kelimeler);state.justStarted=true;
+   if(balance)await balance;
    if(!current())return;
    const words=verified?.words||D.kelimeler.map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce}));
    const tasks=verified?.tasks||window.DMSchoolCurriculum.build(words,pool.map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce})),D.no,true);
@@ -26,17 +28,24 @@
    const pictureChoices=new Set(tasks[2]?.options?.map(window.DMSchoolCurriculum.norm));
    const pictureWords=pool.filter(w=>pictureChoices.has(window.DMSchoolCurriculum.norm(w.tr||w.turkce)))
     .map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce}));
-   state.answers=verified?.answers||{};if(window.OC)for(const [i,a] of Object.entries(state.answers)){if(Number(i)<2||!a.complete)continue;if(a.firstCorrect)OC.dogru(1);else OC.yanlis(false);}
+   state.answers=verified?.answers||{};if(window.OC)for(const [i,a] of Object.entries(state.answers)){if(Number(i)<2||!a.complete)continue;OC.okulCevabiKaydet?.(a.firstCorrect);}
    while(state.answers[state.cursor]?.complete&&state.cursor<tasks.length)state.cursor++;
    const combo=()=>{let n=0;for(let i=Math.min(state.cursor,tasks.length-1);i>=2;i--){const a=state.answers[i];if(!a)continue;if(!a.complete||!a.firstCorrect||a.misses>0)break;n++;}return n;};
-   const view=(extra={})=>({ok:true,chapter:D.no,deckVersion:9,cursor:state.cursor,version:state.version,finished:state.cursor>=tasks.length,replay:false,wallet:{energy:window.genelEnerjiKalan??25,energyMax:window.genelEnerjiMax||25,gold:typeof yo!=='undefined'?yo.altin||0:0,combo:combo()},...extra});
+   const view=(extra={})=>({ok:true,chapter:D.no,deckVersion:9,cursor:state.cursor,version:state.version,finished:state.cursor>=tasks.length,replay:false,wallet:{energy:window.genelEnerjiKalan??null,energyMax:window.genelEnerjiMax||25,gold:typeof yo!=='undefined'?yo.altin||0:0,combo:combo()},...extra});
    /* [Kota 28 Eki 2026] Enerji ayrı istekle düşülmez: sunucu cevap paketini kaydederken soru başına enerjiyi kendisi düşer
       (ilk 2 öğretme adımı ücretsiz). Telefon enerjiyi yerelde takip eder; bitince önce bekleyen cevapları gönderir,
       sunucu da enerji yok derse bugünkü enerji kartı gösterilir. */
-   const energyLeft=()=>Number.isFinite(Number(window.genelEnerjiKalan))?Number(window.genelEnerjiKalan):25;
-   const setEnergy=n=>{const mx=window.genelEnerjiMax||25;window.genelEnerjiKalan=mx===60?Math.max(0,n):Math.min(mx,Math.max(0,n));window.headerEnerjiGoster?.(window.genelEnerjiKalan,mx);};
+   const energyLeft=()=>window.genelEnerjiKalan;
+   const setEnergy=n=>{
+    const mx=window.genelEnerjiMax||25;
+    const remaining=mx===60?Math.max(0,n):Math.min(mx,Math.max(0,n));
+    if(typeof window.headerEnerjiGoster==='function')window.headerEnerjiGoster(remaining,mx);
+    else window.genelEnerjiKalan=remaining;
+   };
    const charge=async()=>{if(practice||state.cursor<2)return;
-    if(energyLeft()<1){try{await window.dmVerifiedGames.flush(state.runId);}catch(e){if(!e.energyEmpty)throw e;}}
+    if(!Number.isFinite(energyLeft()))await window.headerEnerjiYukle?.();
+    if(!Number.isFinite(energyLeft()))throw Error('Enerji bakiyesi yüklenemedi. Tekrar dene.');
+    if(energyLeft()<1)await flushEnergy();
     if(energyLeft()<1)throw Object.assign(Error('Enerji yetersiz'),{energyEmpty:true,enerjiKalan:0,enerjiMax:window.genelEnerjiMax||25});};
    return {
     ...bridge,chapter:{...bridge.chapter,cards:words.map(w=>D.sinif>=9?{en:w.en,tr:w.tr}:({...w,image:window.DMSchoolWordArt?.[w.en.toLowerCase()]})),schoolTasks:tasks,pictureWords},session:view(),
@@ -56,13 +65,19 @@
        // Sunucunun kombo kuralı: 3. adımdan itibaren üst üste 5 ilk-denemede-doğru cevapta +1 enerji.
        if(result.firstCorrect){let n=0;for(let i=state.cursor;i>=2;i--){const x=state.answers[i];if(x?.complete&&x.firstCorrect)n++;else break;}if(n>=5&&n%5===0){e+=1;result.eklenen=1;}}
        setEnergy(e);}}
-     const accepted=!!result.complete;if(accepted){if(state.cursor>=2&&window.OC){if(result.firstCorrect)OC.dogru(1);else OC.yanlis(false);}state.cursor++;state.version++;}persist();return view({accepted,correct:result.correct,comboGain:result.eklenen||0});
+     const accepted=!!result.complete;if(accepted){if(state.cursor>=2)window.OC?.okulCevabiKaydet?.(result.firstCorrect);state.cursor++;state.version++;}persist();return view({accepted,correct:result.correct,comboGain:result.eklenen||0});
     },
-    finish(){if(!current())return;const answers=tasks.slice(2).map((t,i)=>!!state.answers[i+2]?.firstCorrect);const stats={schoolVersion:9,runId:state.runId,bas:state.started,b,d,D:{...D,kelimeler:words},dogru:answers.filter(Boolean).length,yanlis:answers.filter(x=>!x).length,sonuclar:answers.map((a,i)=>i===answers.length-1?true:a),sorular:tasks.slice(2).map((t,i)=>({tip:i===answers.length-1?'sesliFinal':t.kind})),owner,finished:false};localStorage.removeItem(key);window.dmThematicLearning.close(true);onFinish(stats);}
+    finish(){if(!current())return;const answers=tasks.slice(2).map((t,i)=>!!state.answers[i+2]?.firstCorrect);const stats={schoolVersion:9,runId:state.runId,bas:state.started,b,d,D:{...D,kelimeler:words},dogru:answers.filter(Boolean).length,yanlis:answers.filter(x=>!x).length,sonuclar:answers.map((a,i)=>i===answers.length-1?true:a),sorular:tasks.slice(2).map((t,i)=>({tip:i===answers.length-1?'sesliFinal':t.kind})),owner,finished:false};window.dmThematicLearning.close(true);onFinish(stats);localStorage.removeItem(key);}
    };
   };
   return window.dmThematicLearning.openSchool(bridge,prepare);
  }
- window.dmSchoolLesson={start};
+ const hasPendingAnswers=()=>!!active&&active.at===identity()&&window.dmVerifiedGames?.pendingCount(active.runId)>0;
+ async function flushEnergy(){
+  if(!hasPendingAnswers())return;
+  try{await window.dmVerifiedGames.flush(active.runId);}
+  catch(error){if(!error.energyEmpty)throw error;}
+ }
+ window.dmSchoolLesson={start,hasPendingAnswers,flushEnergy};
  document.addEventListener('dm:login',()=>{active=null;});
 })();

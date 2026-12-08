@@ -24,7 +24,6 @@ const checks={
  daily:()=>cached('homework',120000,async()=>{const r=await fetch(API+'?islem=odevlerim&ogrenci='+encodeURIComponent(who())+'&t='+encodeURIComponent(store.get('ing_token'))+'&_='+Date.now());const d=await r.json();return !!(d?.ok&&Array.isArray(d.liste)&&d.liste.some(o=>!o.yapildi));}),
  exam:async()=>{const s=window.dmProgression?.status?.();if(!s)return false;return !(s.studyPlacementLevel||s.startPath?.testLevel);},
  repeat:async()=>{const d=window.dmLearningCompanion?.reviewDue?.();return Number(d)>0;},
- coach:()=>cached('chat',120000,async()=>{const list=await post({islem:'sohbetGetir'});if(!Array.isArray(list))return false;const last=list.filter(m=>m.gonderen==='ogretmen').map(m=>Date.parse(m.tarih)||0).reduce((a,b)=>Math.max(a,b),0);return last>0&&last>(Number(store.get(key('coach')))||0);}),
  safety:async()=>Number(window.dmNotificationCenter?.unread?.())>0,
  help:async()=>{const v=Number(window.DijiPapiGuide?.version)||0;return v>0&&v>(Number(store.get(key('help')))||0);}
 };
@@ -36,7 +35,6 @@ async function paint(){
 // Açılınca "görüldü" sayılan kartlar
 document.addEventListener('click',e=>{const b=e.target.closest?.('#rtProfileBackdrop [data-profile]');if(!b||!member())return;const name=b.dataset.profile;
  if(name==='help')store.set(key('help'),String(Number(window.DijiPapiGuide?.version)||0));
- if(name==='coach'){store.set(key('coach'),String(Date.now()));cache.delete(who()+'|chat');}
  if(name==='profile')cache.delete(who()+'|profile');
  if(name==='daily')cache.delete(who()+'|homework');
 },true);

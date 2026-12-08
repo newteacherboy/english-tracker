@@ -80,10 +80,16 @@ test('production consent failure never initializes or requests an ad', async()=>
  const ads=createTestAds(native,win,{}, {production:true,units:{energy:'energy',gold:'gold'},rewardClient:{create:async()=>{created=true;}}});
  await assert.rejects(ads.show(),/izni/);assert.equal(initialized,false);assert.equal(created,false);
 });
-test('production passes opaque SSV intent and returns server balances only',async()=>{
- const handlers={};let prepared;
- const win={sessionStorage:{getItem:()=>null},document:{documentElement:{matches:()=>false},body:{classList:{contains:()=>false}}}};
+test('energy ads synchronize school answers before creating the SSV intent',async()=>{
+ const handlers={};let prepared,flushSchool;
+ const flushed = new Promise(resolve => { flushSchool = resolve; });
+ let created = false;
+ const win={dmSchoolLesson:{flushEnergy:()=>flushed},sessionStorage:{getItem:()=>null},document:{documentElement:{matches:()=>false},body:{classList:{contains:()=>false}}}};
  const native={requestConsentInfo:async()=>({canRequestAds:true}),initialize:async o=>assert.equal(o.initializeForTesting,false),addListener:async(n,fn)=>{handlers[n]=fn;return{remove:async()=>{}};},prepareRewardVideoAd:async o=>{prepared=o;},showRewardVideoAd:async()=>{handlers.reward();handlers.dismiss();}};
- const ads=createTestAds(native,win,{Rewarded:'reward',Dismissed:'dismiss',FailedToShow:'fail'}, {production:true,units:{energy:'energy',gold:'gold'},rewardClient:{create:async()=>({id:'opaque-intent'}),settle:async()=>({claimed:true,added:3,energy:10,gold:50})}});
- const r=await ads.show();assert.equal(prepared.ssv.customData,'opaque-intent');assert.equal(prepared.isTesting,false);assert.equal(r.energy,10);assert.equal(r.added,3);assert.equal(r.test,false);
+ const ads=createTestAds(native,win,{Rewarded:'reward',Dismissed:'dismiss',FailedToShow:'fail'}, {production:true,units:{energy:'energy',gold:'gold'},rewardClient:{create:async()=>{created=true;return {id:'opaque-intent'};},settle:async()=>({claimed:true,added:3,energy:10,gold:50})}});
+ const showing = ads.show();
+ await new Promise(resolve => setImmediate(resolve));
+ assert.equal(created,false);
+ flushSchool();
+ const r=await showing;assert.equal(prepared.ssv.customData,'opaque-intent');assert.equal(prepared.isTesting,false);assert.equal(r.energy,10);assert.equal(r.added,3);assert.equal(r.test,false);
 });

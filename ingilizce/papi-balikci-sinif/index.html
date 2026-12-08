@@ -1,0 +1,287 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Papi Balıkçı · Sınıfta Oyna</title>
+<link rel="stylesheet" href="../classroom-setup.css?v=20261207-fit"><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;overscroll-behavior:none;background:#082b41;color:white;font:600 clamp(14px,1.7vw,23px) system-ui}main{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:12px}header,.hud{display:flex;justify-content:space-between;align-items:center;gap:8px}h1,p{margin:0}h1{font-size:clamp(20px,3vw,38px)}button,select{font:inherit;border:0;border-radius:12px;padding:.5em .85em;min-height:38px}button{cursor:pointer;color:#082b41;background:#a3f2e1;font-weight:800}button:disabled{opacity:.6;cursor:default}#setup{align-self:center;justify-self:center;width:min(630px,100%);max-height:100%;overflow:auto;display:grid;gap:12px;background:#10435a;border-radius:20px;padding:clamp(14px,3vw,34px)}label{display:grid;gap:4px}[hidden]{display:none!important}#arenas{display:grid;grid-template-columns:repeat(var(--players),minmax(0,1fr));gap:8px;min-height:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none}.arena{position:relative;overflow:hidden;border-radius:14px;min-height:0;background:linear-gradient(#9ee4ed 0 23%,#1686aa 23.3%,#082942 100%)}.hud,.prompt,.feedback,.result{position:absolute;background:#092c43e8;border-radius:9px;padding:4px 7px}.hud{inset:6px 6px auto;font-size:clamp(11px,1.45vw,20px)}.prompt{top:25%;left:5%;width:90%;text-align:center;overflow-wrap:anywhere}.boat{position:absolute;top:10%;left:50%;transform:translateX(-50%);font-size:clamp(21px,6vh,62px);pointer-events:none}.feedback{bottom:5px;left:5%;width:90%;text-align:center;font-size:clamp(11px,1.4vw,18px)}.result{inset:36% 9% auto;text-align:center;z-index:3}.fish{position:absolute;transform:translate(-50%,-50%);min-height:26px;max-width:78%;padding:4px 12px;border-radius:65% 45% 45% 65%;background:linear-gradient(140deg,#fff7,var(--fish) 55%,#0a2843);color:#fff;text-shadow:0 1px 4px #000,0 1px 2px #000;font-size:clamp(11px,1.8vw,23px);overflow-wrap:anywhere;touch-action:none}.fish::before{content:'';position:absolute;right:94%;top:20%;width:14px;height:60%;background:var(--fish);clip-path:polygon(0 0,100% 50%,0 100%)}.fish.reverse::before{left:94%;right:auto;transform:scaleX(-1)}.line{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}.flash{position:absolute;inset:0;pointer-events:none;z-index:2}.good,.bad{animation:flash .5s both}.good{background:#30f38a70}.bad{background:#ff334e75}@keyframes flash{to{opacity:0}}@media(max-width:640px) and (orientation:portrait){#arenas{grid-template-columns:1fr;grid-template-rows:repeat(var(--players),minmax(0,1fr))}.boat{font-size:22px}.prompt{top:18%;padding:1px}.fish{font-size:12px;min-height:20px;padding:2px 10px}.feedback{bottom:1px;padding:0 4px}}
+
+body:has(#setup:not([hidden])){background:linear-gradient(180deg,#e7f4f1,#f4faf8)}
+main:has(#setup:not([hidden])){grid-template-rows:minmax(0,1fr)}
+main:has(#setup:not([hidden]))>header{display:none}
+#setup:not([hidden]) .setup-panel{border:1px solid var(--dm-cs-border-soft);border-radius:14px;background:#fff9;padding:12px;margin:10px 0}
+.setup-panel h2{font-size:13px;margin:0 0 8px;color:var(--dm-cs-muted)}
+.pick-grid{display:flex;flex-wrap:wrap;gap:7px}
+#mode-picks{display:grid;grid-template-columns:repeat(3,1fr)}
+.pick-grid button{background:var(--dm-cs-soft);color:var(--dm-cs-ink);border:1px solid var(--dm-cs-border-soft);min-height:37px;font-size:clamp(12px,1.4vw,15px)}
+.pick-grid button[aria-pressed="true"],#start{background:var(--dm-cs-primary);color:white;box-shadow:0 3px 0 var(--dm-cs-primary-dark)}
+#start{width:100%;margin:13px 0 3px}.dm-cs-icon img{width:100%;height:100%;object-fit:cover;border-radius:11px}.arena canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.fish{height:48px;min-height:0;width:116px;max-width:90%;padding:0;border-radius:14px;background:transparent;color:transparent;text-shadow:none;z-index:1}.fish::before{display:none}.fish:focus-visible{outline:2px solid #fff}.hud,.prompt,.feedback{z-index:1;pointer-events:none}
+
+html body #setup.dm-cs-card[hidden]{display:none!important}.fish{height:62px;transform:translate(-50%,calc(-50% + 8px))}
+
+@media (max-width:370px) and (max-height:660px), (max-height:510px) and (orientation:landscape) {
+  main:has(#setup:not([hidden])){padding:8px;place-items:center}
+  html body #setup.dm-cs-card:not([hidden]){width:100%!important;max-height:none!important;overflow:visible!important;margin:0!important;padding:10px!important}
+  #setup .dm-cs-head{margin:0 0 5px;padding:0 0 6px}
+  #setup .dm-cs-head-left{gap:7px}
+  #setup .dm-cs-icon{width:34px;height:34px}
+  #setup .dm-cs-eyebrow>span:not(.dm-cs-badge),#setup .dm-cs-head .dm-cs-sub{display:none}
+  #setup:not([hidden]) .setup-panel{margin:5px 0;padding:6px 8px}
+  .setup-panel h2{margin-bottom:4px}
+  #grade-picks,#unit-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+  .pick-grid{gap:4px}
+  .pick-grid button{min-height:32px;padding:4px 2px;font-size:11px}
+  #start{margin:5px 0 1px}
+}
+@media (max-height:510px) and (orientation:landscape) {
+  html body #setup.dm-cs-card:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px}
+  #setup>:is(.dm-cs-head,.dm-cs-head + .setup-panel,.dm-cs-sub,#start){grid-column:1/-1}
+}
+</style>
+<main><header><h1>Papi Balıkçı</h1><strong id="clock" role="timer" hidden>45 sn</strong><button id="settings" hidden>Yeni tur</button><button id="close" aria-label="Oyunu kapat">×</button></header>
+<form id="setup" class="dm-cs-card">
+<div class="dm-cs-head"><div class="dm-cs-head-left"><div class="dm-cs-icon"><img src="../papi-kelime-avi/cover.svg" alt=""></div><div><div class="dm-cs-eyebrow">Diji Medu · Sınıfta Oyna <span class="dm-cs-badge">45 saniye</span></div><h2 class="dm-cs-title">Papi Balıkçı</h2><p class="dm-cs-sub">Doğru balığı yakala. 45 saniyede en çok doğru balığı yakalayan kazanır.</p></div></div><button type="button" id="setup-close" class="dm-cs-close">× Kapat</button></div>
+<div class="setup-panel"><h2>OYUNCU SAYISI</h2><div class="pick-grid" id="mode-picks"></div><select id="players" hidden><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
+<div class="setup-panel"><h2>SINIF</h2><div class="pick-grid" id="grade-picks"></div><select id="grade" hidden></select></div>
+<div class="setup-panel"><h2>ÜNİTE</h2><div class="pick-grid" id="unit-picks"></div><select id="unit" hidden></select></div>
+<p class="dm-cs-sub" id="status" role="status">Kelime havuzu yükleniyor…</p><button id="start" disabled>▶ Maçı Başlat</button></form>
+<section id="arenas" aria-label="Oyuncuların av alanları" hidden></section></main>
+<script>
+'use strict';
+const get=id=>document.getElementById(id);
+const form=get('setup'),grade=get('grade'),unit=get('unit'),arenas=get('arenas'),status=get('status'),start=get('start'),duration=45000;
+let deadline=0;
+const palette=[13,163,42,285],water=[['#20aeb4','#0d6b86','#092e52','#061d33']];
+const area=0,boat=.5;
+let ctx,w,h;
+function oval(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,7);ctx.fill()}
+function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill()}
+function gradient(y1,y2,colors){const g=ctx.createLinearGradient(0,y1,0,y2);colors.forEach((color,i)=>g.addColorStop(i/(colors.length-1),color));return g}
+function rodScale(){return Math.min(1,w/390,h/560)}
+function terrain(t){
+ const bottom=h*.91;
+ for(let i=0;i<11;i++){
+  const x=w*i/10, size=12+(i*37%29);
+  if(area===0){
+   for(let j=-1;j<=1;j++){ctx.strokeStyle=i%2?'#fd876768':'#56c7a465';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(x,bottom+30);ctx.quadraticCurveTo(x+j*15,bottom+9,x+j*13+Math.sin(t+i)*4,bottom-size);ctx.stroke()}
+  }else{
+   poly([[x-36,bottom+36],[x-18,bottom-size*.2],[x+4,bottom-size],[x+30,bottom+10],[x+43,bottom+36]],area===1?'#252d45':'#46283a');
+   if(area===2)oval(x+2,bottom-size+3,7,2,'#fa90506c');
+  }
+ }
+}
+function scene(t){
+ const s=h*.225;ctx.fillStyle=gradient(0,s,['#81cee6','#e5f5db']);ctx.fillRect(0,0,w,s);
+ oval(w*.78,s*.49,21,21,'#fff0b0');
+ for(let i=0;i<8;i++)oval(w*((i*.23+.05)%1),s*(.45+.13*(i%3)),19+(i%3)*12,5,'#ffffff49');
+ ctx.fillStyle=gradient(s,h,water[area]);ctx.fillRect(0,s,w,h-s);
+ for(let i=0;i<7;i++){const x=w*(i/6)+Math.sin(t*.5+i)*24;poly([[x-20,s],[x+11,s],[x+w*.25,h],[x+w*.06,h]],'#b2fff408')}
+ for(let i=0;i<52;i++){const y=s+((i*73-t*(8+i%12))%(h-s)+(h-s))%(h-s);oval((i*43%w)+Math.sin(t+i)*8,y,1+i%3*.65,1+i%3*.65,'#a7f3ef29')}
+ terrain(t);
+ for(let i=0;i<45;i++){const x=(i*31+Math.sin(t+i)*12)%w,y=s+Math.sin(i*1.8+t*2)*5;oval(x,y,14+i%4*5,1.5,i%2?'#ddffef80':'#085f7e50')}
+ ctx.save();ctx.translate(w*boat,s+Math.sin(t*2)*2);ctx.scale(rodScale(),rodScale());
+ oval(0,7,103,9,'#d6fff04c');
+ poly([[-92,-21],[86,-24],[69,2],[28,9],[-70,5]],gradient(-24,10,['#f9ba6e','#a44435','#542a30']));
+ poly([[-93,-22],[-68,-31],[62,-33],[86,-24],[59,-17],[-68,-16]],'#f9d195');
+ poly([[-91,-22],[-68,-16],[59,-17],[85,-24],[78,-16],[54,-10],[-72,-10]],'#8c442d');
+ ctx.fillStyle='#ffe3a2';ctx.font='bold 9px system-ui';ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText('PAPİ',-25,0);
+ oval(-26,-34,17,17,'#15666e');oval(-22,-37,16,17,'#25bcb5');oval(-8,-54,20,19,'#149caa');oval(-12,-59,15,14,'#41e0c1');oval(0,-54,9,10,'#e6ffe5');oval(3,-55,3.5,5,'#142d3e');oval(13,-47,10,6,'#ffbf58');oval(-29,-36,9,14,'#168caa');
+ oval(-10,-71,17,7,'#f38c43');oval(1,-68,23,3.5,'#ffb15e');
+ ctx.strokeStyle='#573324';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-13,-27);ctx.quadraticCurveTo(42,-72,99,-53);ctx.stroke();oval(-7,-32,7,5,'#53e7b2');ctx.restore();
+}
+function drawFish(f,t){
+ const size=Math.min(40,w*.095,h*.065),yaw=Math.cos(t*.75+f.phase),width=.47+.53*Math.abs(yaw);
+ ctx.save();ctx.translate(f.x,f.y);ctx.scale(f.facing,1);
+ const forms=[[1,.41],[.76,.62],[1.17,.29],[.83,.47]];
+ const [length,depth]=forms[f.shape],a=size*width*length;
+ poly([[-a*.64,0],[-a-size*.44,-size*.34+Math.sin(t*9+f.phase)*5],[-a-size*.4,size*.36]],'hsl('+f.hue+' 63% 42%)');
+ poly([[-a*.5,-size*.27],[0,-size*.6],[a*.25,-size*.25]],'hsl('+f.hue+' 76% 51%)');
+ oval(0,0,a,size*depth,gradient(-size*depth,size*depth,['hsl('+f.hue+' 93% 81%)','hsl('+f.hue+' 78% 54%)','hsl('+f.hue+' 67% 29%)']));
+ if(f.shape===1){for(let i=-1;i<=1;i++)oval(i*a*.35,0,a*.08,size*.47,'#fff8dc69')}
+ if(f.shape===2)poly([[-a*.35,-size*.18],[-a*.03,-size*.63],[a*.21,-size*.17]],'hsl('+f.hue+' 60% 37%)');
+ if(f.shape===3){for(let i=-1;i<=1;i++)oval(i*a*.32,size*.12,size*.055,size*.055,'#ffefd99f')}
+ oval(a*.61,-size*.09,size*.098,size*.1,'#fff6dd');oval(a*.65,-size*.09,size*.051,size*.057,'#07293a');
+ poly([[0,0],[-a*.36,size*.3],[a*.24,size*.16]],'hsl('+f.hue+' 65% 40%)');ctx.restore();
+ ctx.font='800 15px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+ const labelW=Math.min(108,ctx.measureText(f.label).width+20),y=f.y+size*.44+3;
+ ctx.fillStyle='#052638ed';ctx.beginPath();ctx.roundRect(f.x-labelW/2,y,labelW,23,9);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(f.label,f.x,y+11,labelW-14);
+}
+
+let portal,pool=[],players=[],frameId=0,matchOver=false,audio;
+const canvasSizes=typeof ResizeObserver==='function'?new ResizeObserver(resizeCanvases):null;
+function resizeCanvases(){
+ if(matchOver)return;
+ for(const p of players){
+  p.width=p.canvas.clientWidth;p.height=p.canvas.clientHeight;
+  const ratio=Math.min(devicePixelRatio,2);
+  const width=Math.round(p.width*ratio),height=Math.round(p.height*ratio);
+  if(!width||!height)continue;
+  if(p.canvas.width!==width||p.canvas.height!==height){p.canvas.width=width;p.canvas.height=height;}
+  p.ctx.setTransform(ratio,0,0,ratio,0,0);
+ }
+}
+function stopDrawing(){
+ cancelAnimationFrame(frameId);frameId=0;
+}
+function resumeDrawing(){
+ if(!frameId&&!document.hidden&&players.length&&!matchOver)frameId=requestAnimationFrame(frame);
+}
+addEventListener('resize',resizeCanvases);
+document.addEventListener('visibilitychange',()=>document.hidden?stopDrawing():resumeDrawing());
+try{if(parent!==window&&parent.dmTeacherPortalMode)portal=parent.dmPapiBalikciClassroom}catch{}
+get('close').onclick=get('setup-close').onclick=()=>portal?.close();
+get('settings').onclick=()=>{
+ stopDrawing();canvasSizes?.disconnect();get('clock').hidden=true;players=[];arenas.replaceChildren();arenas.hidden=true;form.hidden=false;get('settings').hidden=true;
+};
+arenas.oncontextmenu=arenas.ondragstart=event=>event.preventDefault();
+arenas.onpointerdown=event=>{
+ if(event.pointerType==='mouse'&&event.button!==0){event.preventDefault();return}
+ event.preventDefault();
+ const button=event.target.closest('.fish');
+ if(!button)return;
+ const p=players[Number(button.dataset.player)];
+ const f=p?.fish[Number(button.dataset.fish)];
+ if(f)cast(p,f,performance.now());
+};
+arenas.onkeydown=event=>{
+ if(!['Enter',' '].includes(event.key)||event.repeat)return;
+ const button=event.target.closest('.fish');
+ if(!button)return;
+ event.preventDefault();
+ const p=players[Number(button.dataset.player)],f=p?.fish[Number(button.dataset.fish)];
+ if(f)cast(p,f,performance.now());
+};
+const norm=v=>v.toLocaleLowerCase('tr');
+function selected(){
+ const english=new Set(),turkish=new Set();
+ return pool.filter(w=>{
+  if(w.grade!==Number(grade.value)||w.unit!==Number(unit.value)||english.has(norm(w.en))||turkish.has(norm(w.tr)))return false;
+  english.add(norm(w.en));turkish.add(norm(w.tr));return true;
+ });
+}
+function choices(el,values,label){el.replaceChildren(...[...new Set(values)].sort((a,b)=>a-b).map(n=>new Option(n+'. '+label,n)))}
+function sync(){const n=selected().length;start.disabled=n<4;status.textContent=n<4?'Bu ünitede en az 4 farklı kelime gerekiyor.':'45 saniye · Yanlışta 2 saniye bekleme'}
+function units(){choices(unit,pool.filter(w=>w.grade===Number(grade.value)).map(w=>w.unit),'ünite');pills(unit,'unit-picks');sync()}
+function pills(select,container){
+ const group=get(container);
+ group.replaceChildren(...Array.from(select.options,option=>{
+  const b=document.createElement('button');b.type='button';b.textContent=select.id==='players'?option.value+' Kişi':option.textContent;
+  b.setAttribute('aria-pressed',String(select.value===option.value));
+  b.onclick=()=>{select.value=option.value;Array.from(group.children).forEach(node=>node.setAttribute('aria-pressed',String(node===b)));select.onchange?.();};
+  return b
+ }))
+}
+grade.onchange=units;unit.onchange=sync;
+pills(get('players'),'mode-picks');
+async function loadWords(){
+ if(!portal){status.textContent='Bu oyun öğretmen panelinden açılır.';return}
+ try{
+  pool=(await portal.words()).map(w=>({grade:Number(w.sinif),unit:Number(w.unite),en:String(w.ingilizce||'').trim(),tr:String(w.turkce||'').trim()})).filter(w=>w.grade>0&&w.grade<=12&&w.unit>0&&w.en&&w.tr);
+  choices(grade,pool.map(w=>w.grade),'sınıf');pills(grade,'grade-picks');units()
+ }catch{status.textContent='Kelime havuzu yüklenemedi. Oyunu yeniden aç.'}
+}
+function shuffled(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
+ return copy
+}
+function sound(type){
+ try{
+  audio??=new AudioContext();audio.resume().catch(()=>{});
+  const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  const frequencies={cast:[370,150],right:[530,860],wrong:[150,65]}[type];
+  o.frequency.setValueAtTime(frequencies[0],t);o.frequency.exponentialRampToValueAtTime(frequencies[1],t+.15);
+  g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.21);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+.22)
+ }catch{}
+}
+function question(p){
+ if(!p.deck.length){
+  p.deck=shuffled(p.words);
+  if(p.deck[0]===p.target)[p.deck[0],p.deck[1]]=[p.deck[1],p.deck[0]];
+ }
+ p.target=p.deck.shift();p.prompt.textContent=p.target.tr;
+ const words=shuffled([p.target,...shuffled(p.words.filter(w=>w!==p.target)).slice(0,3)]);
+ p.fish=words.map((word,i)=>{
+  const btn=document.createElement('button');btn.type='button';btn.className='fish';btn.textContent=word.en;btn.dataset.player=p.id;btn.dataset.fish=i;
+  btn.style.top=(40+i*15)+'%';btn.style.left='50%';
+  return {word,btn,label:word.en,shape:i,hue:palette[i],phase:Math.random()*6.28,speed:.75+Math.random()*.5,y:40+i*15,x:50};
+ });
+ p.fishLayer.replaceChildren(...p.fish.map(f=>f.btn))
+}
+function score(p){p.score.textContent=p.correct+' doğru · '+p.xp+' XP'}
+function cast(p,f,time){
+ if(matchOver||time>=deadline||p.line||time<p.lockUntil)return;
+ p.line={fish:f,start:time};p.feedback.textContent='Olta atıldı…';sound('cast')
+}
+function answer(p,now){
+ const right=p.line.fish.word===p.target;
+ p.line=null;p.hook.setAttribute('d','');
+ p.flash.className='flash';void p.flash.offsetWidth;p.flash.classList.add(right?'good':'bad');
+ if(right){p.correct++;p.xp+=5;p.feedback.textContent='Doğru · +5 XP';sound('right')}
+ else{p.xp-=3;p.lockUntil=now+2000;sound('wrong')}
+ score(p);
+ if(right&&now<deadline)question(p)
+}
+function finish(){
+ matchOver=true;canvasSizes?.disconnect();
+ for(const p of players)if(p.line&&p.line.start+430<=deadline)answer(p,deadline);
+ const best=Math.max(...players.map(p=>p.correct));
+ const tie=players.filter(p=>p.correct===best).length>1;
+ for(const p of players){
+  p.line=null;p.hook.setAttribute('d','');p.result.hidden=false;
+  p.result.textContent=(p.correct!==best||players.length===1?'Süre doldu':tie?'Berabere!':'Kazandın!')+' · '+p.correct+' doğru';
+  p.feedback.textContent='Süre doldu';
+  p.fish.forEach(f=>f.btn.disabled=true);
+ }
+}
+function frame(now){
+ frameId=0;
+ const left=Math.max(0,Math.ceil((deadline-now)/1000))+' sn';
+ const clock=get('clock');if(clock.textContent!==left)clock.textContent=left;
+ if(now>=deadline){finish();return}
+ for(const p of players){
+  if(matchOver)break;
+  w=p.width;h=p.height;
+  if(!w||!h)continue;
+  ctx=p.ctx;
+  const time=now/1000;
+  scene(time);
+  for(const f of p.fish){
+   const t=time*f.speed+f.phase;
+   f.x=50+25*Math.sin(t);
+   f.btn.style.transform='translate3d(calc(-50% + '+(w*(f.x-50)/100)+'px),calc(-50% + 8px),0)';
+   const visual={...f,x:w*f.x/100,y:h*f.y/100,facing:Math.cos(t)<0?-1:1};
+   drawFish(visual,time);
+  }
+  if(p.line){
+   const progress=Math.min(1,(now-p.line.start)/430),f=p.line.fish;
+   const sx=50+99*rodScale()/w*100,sy=(h*.225+Math.sin(now/500)*2-53*rodScale())/h*100;
+   const x=sx+(f.x-sx)*progress,y=sy+(f.y-sy)*progress;
+   p.hook.setAttribute('d','M'+sx+' '+sy+' Q '+(x+5)+' '+((sy+y)/2)+' '+x+' '+y+' q0 4 3 2');
+   if(progress===1)answer(p,now)
+  }
+  if(p.lockUntil){
+   const remaining=p.lockUntil-now;
+   if(remaining>0){
+    const label='Yanlış · '+(remaining/1000).toFixed(1)+' sn bekle';
+    if(p.feedback.textContent!==label)p.feedback.textContent=label;
+   }
+   else{p.lockUntil=0;p.feedback.textContent='Tekrar olta atabilirsin.'}
+  }
+ }
+ resumeDrawing();
+}
+form.onsubmit=event=>{
+ event.preventDefault();const words=selected(),count=Number(get('players').value);
+ if(words.length<4||![1,2,3].includes(count))return;
+ matchOver=false;deadline=performance.now()+duration;get('clock').textContent='45 sn';get('clock').hidden=false;form.hidden=true;arenas.hidden=false;get('settings').hidden=false;arenas.style.setProperty('--players',count);
+ players=Array.from({length:count},(_,id)=>{
+  const el=document.createElement('article');el.className='arena';el.setAttribute('aria-label',(id+1)+'. oyuncu');
+  el.innerHTML='<canvas aria-hidden="true"></canvas><div class="hud"><span>Oyuncu '+(id+1)+'</span><b></b></div><strong class="prompt"></strong><div class="fish-layer"></div><svg class="line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path fill="none" stroke="#fff" stroke-width="0.6" vector-effect="non-scaling-stroke"/></svg><div class="flash"></div><p class="feedback">Doğru balığa dokun.</p><strong class="result" hidden></strong>';
+  arenas.append(el);const find=s=>el.querySelector(s);
+  const p={id,canvas:find('canvas'),words,deck:[],fish:[],correct:0,xp:0,lockUntil:0,line:null,prompt:find('.prompt'),score:find('.hud b'),feedback:find('.feedback'),result:find('.result'),fishLayer:find('.fish-layer'),flash:find('.flash'),hook:find('path')};
+  p.ctx=p.canvas.getContext('2d');
+  question(p);score(p);return p
+ });
+ resizeCanvases();
+ for(const p of players)canvasSizes?.observe(p.canvas);
+ resumeDrawing();
+};
+void loadWords();
+</script></html>

@@ -64,9 +64,9 @@ test('Punctuation fallback rejects ambiguous bilingual candidates',async()=>{
  assert.equal(await p.resolve('please','lütfen'),null);
 });
 
-test('Reviewed alternate translations do not leak across word senses',async()=>{const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));const p=setup(async()=>({ok:true,json:async()=>m}));for(const [en,tr,id] of [['classroom','sınıf','0041'],['socks','çoraplar','0196'],['bye','hoşça kal','0001'],['dislike','hoşlanmamak','0266']])assert.ok((await p.resolve(en,tr)).endsWith(id+'.webp'));for(const [en,tr] of [['orange','turuncu'],['book','rezervasyon yapmak'],['cool','serin'],['medicine','tıp']])assert.equal(await p.resolve(en,tr),null);});
+test('Reviewed alternate translations do not leak across word senses',async()=>{const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));const p=setup(async()=>({ok:true,json:async()=>m}));for(const [en,tr,id] of [['classroom','sınıf','0041'],['socks','çoraplar','0196'],['bye','hoşça kal','0001'],['dislike','hoşlanmamak','0266']])assert.ok((await p.resolve(en,tr)).endsWith(id+'.webp'));for(const [en,tr] of [['orange','turuncu rengiyle boyamak'],['book','rezervasyonu iptal etmek'],['medicine','hekimlik bilimi']])assert.equal(await p.resolve(en,tr),null);});
 
-test('Second audit: reviewed variants resolve and different senses remain blocked',async()=>{const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));const p=setup(async()=>({ok:true,json:async()=>m}));for(const [en,tr,id] of [['Good night!','İyi geceler!','0033'],['hat','şapka / bere','0415'],['desk','çalışma masası','0014'],['take','almak','1082'],['any','herhangi','0223'],['volunteer','gönüllü olmak','1244']])assert.ok((await p.resolve(en,tr)).endsWith(id+'.webp'));for(const [en,tr] of [['orange','turuncu'],['book','rezervasyon yapmak'],['connect','bağlamak'],['plant','dikmek'],['medicine','tıp']])assert.equal(await p.resolve(en,tr),null);});
+test('Second audit: reviewed variants resolve and different senses remain blocked',async()=>{const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));const p=setup(async()=>({ok:true,json:async()=>m}));for(const [en,tr,id] of [['Good night!','İyi geceler!','0033'],['hat','şapka / bere','0415'],['desk','çalışma masası','0014'],['take','almak','1082'],['any','herhangi','0223'],['volunteer','gönüllü olmak','1244']])assert.ok((await p.resolve(en,tr)).endsWith(id+'.webp'));for(const [en,tr] of [['orange','turuncu rengiyle boyamak'],['book','rezervasyonu iptal etmek'],['connect','birbirine eklemek'],['plant','toprağa yerleştirmek'],['medicine','hekimlik bilimi']])assert.equal(await p.resolve(en,tr),null);});
 
 
 test('All 2997 stored pairs resolve to their own case-correct bilingual artwork',async()=>{
@@ -85,7 +85,7 @@ test('All 2997 stored pairs resolve to their own case-correct bilingual artwork'
  assert.equal(await pool.resolve('there are','var (tekil)'),null);
  assert.equal(await pool.resolve('There is','var (çoğul)'),null);
 });
-test('School and Learning Path call the verified image decorator for every question family',()=>{
+test('School and Learning Path use the verified image decorator for illustrated questions',()=>{
  const school=fs.readFileSync(path.join(__dirname,'../ingilizce/app-js/i24-oku.js'),'utf8');
  const learning=fs.readFileSync(path.join(__dirname,'../ingilizce/thematic-learning.js'),'utf8');
  const route=fs.readFileSync(path.join(__dirname,'../ingilizce/route-questions.js'),'utf8');
@@ -94,13 +94,12 @@ test('School and Learning Path call the verified image decorator for every quest
  assert.match(learning,/dmLearningShowPicture\(task,area\)/);
  assert.doesNotMatch(learning,/DMWordImagePool\?\.decorate\(b,p\.en,p\.tr,'match'\)/);
  assert.match(route,/if\(mode==='match'\)return;/);
- assert.match(route,/if\(task.tip==='eslestir'\|\|task.tip==='es'\)return;/);
- for(const type of ['eslestir','es','sesliFinal','teach'])assert.ok(route.includes("task.tip==='"+type+"'"));
+ for(const type of ['sesliFinal','teach'])assert.ok(route.includes("task.tip==='"+type+"'"));
  assert.match(route,/dmWordImageCaseKey/);
 });
 
-// Audio matching must never fetch or attach images, including in older route renderers.
-test('Matching cards remain audio-only and do not request artwork',async()=>{
+// Include older route renderers when checking text and audio questions.
+test('Matching and Turkish translation questions do not request artwork',async()=>{
  let calls=0;
  const pool=setup(async()=>{calls++;return {ok:true,json:async()=>({'0147':entry('0147','apple','elma')})};});
  const button={isConnected:true,dataset:{},querySelector:()=>null};
@@ -108,8 +107,8 @@ test('Matching cards remain audio-only and do not request artwork',async()=>{
  assert.equal(calls,0);
  assert.equal(button.dataset.dmPoolPending,undefined);
  const panel={isConnected:true,querySelectorAll:()=>{throw Error('matching must not be decorated');}};
- pool.decoratePanel(panel,{tip:'eslestir',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
- pool.decoratePanel(panel,{tip:'es',matchItems:[{en:'apple',tr:'elma'}]},{en:w=>w.en,tr:w=>w.tr});
+ const word={en:'apple',tr:'elma'};
+ for(const tip of ['eslestir','es','lab'])pool.decoratePanel(panel,{tip,k:word,matchItems:[word]},{en:w=>w.en,tr:w=>w.tr});
  assert.equal(calls,0);
 });
 
@@ -135,5 +134,18 @@ test('All refreshed illustrations resolve to existing versioned assets in both s
  for(const id of ['0094','0108','2191']){
   const {en,tr}=manifest[id];
   assert.match(await p.resolve(en,tr),/^https:\/\//);
+ }
+});
+
+test('New vocabulary cards use their own artwork in both sizes', async () => {
+ const m=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));
+ const pool=setup(async()=>({ok:true,json:async()=>m}));
+ for(const [en,tr,id] of [['orange','turuncu','0001'],['cool','serin','0007'],['plant','dikmek','4']]){
+  for(const size of [256,512]){
+   const batch=id==='4'?'02':'01';
+   const asset='assets/word-images/dec2026-p'+batch+'/'+size+'/kelime-'+id+'.webp';
+   assert.equal(await pool.resolve(en,tr,size),asset);
+   assert.ok(fs.existsSync(path.join(__dirname,'../ingilizce',asset)));
+  }
  }
 });

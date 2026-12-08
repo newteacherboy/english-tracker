@@ -6,7 +6,11 @@ await page.route('**/premium-games',r=>r.fulfill({json:{ok:true,plan:'free',rema
 const visibleCards=()=>page.locator('.gg-overview [data-gg-source]:visible');
 const classroom=['castleWarsActivity','tugOfWarActivity','papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo'];
 const classroomNames=['Kale Savaşları 3D','Halat Çekme Stadyumu','Papi Kartları','Papi’nin Kelime Çarkı','Cümle Yarışı','Kelime Golü'];
+const fishing='papi-balikci-sinif';
 const ids=()=>visibleCards().evaluateAll(cards=>cards.map(card=>card.dataset.ggSource));
+const launchIds=['papi-kafa-kupasi','papi-vinc-operatoru','papi-hazine-avi','papi-dortnala'];
+const launchNames=['Papi Kafa Kupası','Papi Vinç Operatörü','Papi Hazine Avı','Papi Dörtnala'];
+await page.clock.setFixedTime(new Date('2026-12-07T12:00:00+03:00'));
 for(const [width,height] of [[320,640],[390,844],[768,844],[1180,844]]){
  await page.setViewportSize({width,height});
  await page.goto('https://games.test/');
@@ -21,6 +25,24 @@ for(const [width,height] of [[320,640],[390,844],[768,844],[1180,844]]){
  const student=await ids();
  assert(student.includes('papi-farm'));
  assert(!student.includes('dmUcusteKart'));
+ assert(student.every(id=>!launchIds.includes(id)&&!id.startsWith('papiDortnala')));
+ const studentCategory=id=>page.locator('[data-gg-student="'+id+'"]');
+ assert.equal(await studentCategory('all').getAttribute('aria-pressed'),'true');
+ await studentCategory('launches').click();
+ assert.equal(await studentCategory('launches').getAttribute('aria-pressed'),'true');
+ assert.deepEqual(await ids(),launchIds);
+ assert.deepEqual(await visibleCards().locator('strong').allTextContents(),launchNames);
+ assert.equal(await visibleCards().locator('.launch-countdown:visible').count(),4);
+ await page.evaluate(()=>{
+  window.dmVincOperatoru={open:()=>calls.push('crane-launch')};
+  window.papiHazineAviAc=()=>calls.push('treasure-launch');
+  dmGamesUI.refresh();
+ });
+ await page.locator('[data-gg-source=papi-vinc-operatoru] .launch-premium-pro').click();
+ await page.locator('[data-gg-source=papi-hazine-avi] .launch-premium-pro').click();
+ assert(await page.evaluate(()=>calls.includes('crane-launch')&&calls.includes('treasure-launch')));
+ await studentCategory('all').click();
+ assert.deepEqual(await ids(),student);
  await page.evaluate((entries)=>{
   for(const [id,title] of entries){
    if(document.getElementById(id))continue;
@@ -34,9 +56,10 @@ for(const [width,height] of [[320,640],[390,844],[768,844],[1180,844]]){
   dmGamesUI.enter();
  },classroom.map((id,i)=>[id,classroomNames[i]]));
  assert.deepEqual(await page.locator('[data-gg-main]:visible').allTextContents(),['Oyunlar','Sınıf Oyunları','Konu Oyunları']);
+ assert.equal(await page.locator('[data-gg-student]:visible').count(),0);
  assert.equal(await page.locator('[data-gg-main][aria-pressed=true]').textContent(),'Sınıf Oyunları');
- assert.deepEqual(await ids(),classroom);
- assert.deepEqual(await visibleCards().locator('strong').allTextContents(),classroomNames);
+ assert.deepEqual(await ids(),[...classroom,fishing]);
+ assert.deepEqual(await visibleCards().locator('strong').allTextContents(),[...classroomNames,'Papi Balıkçı']);
  await page.locator('[data-gg-source=papiCardsActivity]').click();
  assert(await page.evaluate(()=>calls.includes('papiCardsActivity')));
  await page.locator('[data-gg-main=all]').click();
@@ -44,7 +67,7 @@ for(const [width,height] of [[320,640],[390,844],[768,844],[1180,844]]){
  await notice.waitFor();
  assert.match(await notice.innerText(),/kendi adlarına üye olup öğrenci hesaplarıyla giriş yapmalı/);
  await notice.getByRole('button',{name:'Tamam'}).click();
- assert.deepEqual(await ids(),student);
+ assert.deepEqual(await ids(),[...student.filter(id=>id!=='papi-kelime-avi'),fishing]);
  const personalGame=page.locator('.gg-overview [data-gg-source=premiumWordMatchActivity]');
  const callsBefore=await page.evaluate(()=>calls.length);
  await personalGame.click();
@@ -53,7 +76,7 @@ for(const [width,height] of [[320,640],[390,844],[768,844],[1180,844]]){
  await page.keyboard.press('Escape');
  await notice.waitFor({state:'detached'});
  await page.evaluate(()=>dmGamesUI.enter());
- assert.deepEqual(await ids(),classroom);
+ assert.deepEqual(await ids(),[...classroom,fishing]);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  console.log('PASS '+width+'×'+height+' teacher categories, classroom actions and student catalog parity');
 }

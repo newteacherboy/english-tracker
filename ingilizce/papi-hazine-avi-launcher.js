@@ -26,14 +26,7 @@
     return '';
   }
 
-  function isIrmakAccount() {
-    const raw = activeStudentName()
-      .toLocaleLowerCase('tr-TR')
-      .replace(/ı/g, 'i')
-      .replace(/i̇/g, 'i')
-      .trim();
-    return raw === 'irmak' || raw.startsWith('irmak ');
-  }
+  function isIrmakAccount() { return window.dmGamePreview?.active() === true; }
 
   function isLaunchOpen() {
     return Date.now() >= LAUNCH_AT_MS || isIrmakAccount();
@@ -161,6 +154,7 @@
 
   async function open() {
     const token = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
+    let preview = false;
     try {
       const response = await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing', {
         method: 'POST',
@@ -169,7 +163,8 @@
       });
       const status = await response.json();
       if (token !== (sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '')) return;
-      if (!response.ok || status.role !== 'student' || status.plan !== 'premium_pro') {
+      preview = response.ok && window.dmGamePreview?.fromStatus(status) === true;
+      if (!response.ok || status.role !== 'student' || (!preview && status.plan !== 'premium_pro')) {
         closeForUpgrade();
         return;
       }
@@ -178,7 +173,7 @@
       return;
     }
 
-    if (!isLaunchOpen()) {
+    if (!preview && !isLaunchOpen()) {
       showLaunchModal();
       return;
     }

@@ -1,0 +1,151 @@
+.dm-activity-picture {
+ color:#15284b;
+ background:#fff;
+ box-sizing:border-box;
+ font:700 18px/1.2 Nunito,system-ui,sans-serif;
+ min-height:0;
+ height:100%;
+ display:grid;
+ grid-template-rows:auto auto minmax(0,1fr) auto;
+ gap:clamp(6px,2vh,24px);
+ padding:clamp(8px,2vw,28px);
+}
+.dm-activity-picture :is(button,h1,p) {margin:0}
+.dm-activity-picture button {
+ color:inherit;
+ font:inherit;
+ border:0;
+ border-radius:13px;
+ background:#e6eff8;
+ cursor:pointer;
+}
+.dm-activity-picture button:focus-visible {outline:3px solid #1959ac;outline-offset:3px}
+.dm-activity-picture-header {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto auto;
+ gap:clamp(5px,1.5vw,19px);
+ align-items:center;
+ text-align:center;
+}
+.dm-activity-picture-header h1 {font-size:clamp(15px,3vw,36px)}
+.dm-activity-picture-brand {color:#b82241;font-size:clamp(13px,2.5vw,26px)}
+.dm-activity-picture-papi {width:clamp(30px,7vw,85px);height:clamp(27px,12vh,85px);object-fit:contain}
+.dm-activity-picture-prompt {
+ justify-self:center;
+ display:flex;
+ align-items:center;
+ max-width:100%;
+ box-sizing:border-box;
+ gap:12px;
+ border-radius:20px;
+ background:#e4f1fd;
+ padding:6px clamp(9px,4vw,40px);
+ font-size:clamp(18px,5vw,52px);
+ overflow-wrap:anywhere;
+}
+.dm-activity-picture-prompt button {background:#1167c0;color:#fff;border-radius:50%;padding:4px 8px;flex:none}
+.dm-activity-picture-options {
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:clamp(4px,1vw,18px);
+ align-items:stretch;
+ min-height:0;
+}
+.dm-activity-picture button.dm-activity-picture-tile {
+ min-width:0;
+ min-height:0;
+ background:#fff;
+ border:2px solid #a5b0c2;
+ padding:5px;
+}
+.dm-activity-picture-tile img {display:block;width:100%;height:100%;min-height:0;object-fit:contain}
+.dm-activity-picture button.dm-activity-picture-tile[aria-pressed="true"] {border-color:#db3856;background:#fff4f6}
+.dm-activity-picture button.dm-activity-picture-tile[data-result="correct"] {border-color:#138345;background:#eafaf0}
+.dm-activity-picture button.dm-activity-picture-tile[data-result="wrong"] {border-color:#bd2445;background:#fff0f3}
+.dm-activity-picture-footer {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.dm-activity-picture-footer button {padding:7px clamp(8px,2vw,24px)}
+.dm-activity-picture-status {font-size:clamp(12px,2.3vw,20px);text-align:center;overflow-wrap:anywhere}
+.dm-activity-picture-footer button.dm-activity-picture-action {color:#fff;background:#d82e4d;box-shadow:0 3px #9d1932}
+.dm-activity-picture-action:disabled {opacity:.58;cursor:default}
+
+.dm-activity-player {grid-template-rows:auto auto minmax(0,1fr) auto}
+.dm-activity-player [hidden] {display:none!important}
+.dm-activity-content {display:grid;min-height:0;min-width:0}
+.dm-activity-content > * {min-width:0;min-height:0}
+.dm-activity-player img {display:block;max-width:100%;object-fit:contain}
+.dm-activity-player .dm-activity-picture-prompt {flex-wrap:wrap;justify-content:center}
+.dm-activity-picture-prompt small {flex-basis:100%;font-size:clamp(12px,2vw,18px);text-align:center}
+.dm-activity-sequence,.dm-activity-grouping,.dm-activity-scene,.dm-activity-bingo {
+ display:grid;
+ grid-template-columns:1fr 2fr;
+ align-items:center;
+ gap:clamp(8px,2vw,24px);
+}
+.dm-activity-sequence > img {width:100%;height:100%;min-height:0;max-height:36vh}
+.dm-activity-sequence-rows {display:grid;gap:12px}
+.dm-activity-chips {display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.dm-activity-player .dm-activity-chips button {
+ min-width:2em;
+ min-height:2em;
+ padding:.25em .5em;
+ font-size:clamp(14px,3vw,30px);
+ background:#ffecc8;
+}
+.dm-activity-player .dm-activity-chips .dm-activity-slot {border:2px dashed #899ab3;background:#f5f8fc}
+.dm-activity-chips button:disabled {opacity:.6}
+.dm-activity-memory,.dm-activity-card-bank,.dm-activity-bingo-grid {
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ grid-auto-rows:minmax(0,1fr);
+ gap:clamp(5px,1vw,14px);
+}
+.dm-activity-memory button,.dm-activity-card-bank button,.dm-activity-bingo-grid button {
+ padding:5px;
+ min-height:0;
+ overflow:hidden;
+ overflow-wrap:anywhere;
+}
+.dm-activity-memory button img,.dm-activity-card-bank button img,.dm-activity-bingo-grid button img {
+ width:100%;height:100%;max-height:28vh;
+}
+.dm-activity-player .dm-activity-memory button[data-open="false"] {
+ background:#7951b8;color:white;font-size:clamp(20px,5vw,56px);
+}
+.dm-activity-player .dm-activity-memory button[data-open="true"] {
+ background:white;border:2px solid #bf3151;
+}
+.dm-activity-grouping {grid-template-columns:1.35fr 1fr}
+.dm-activity-grouping .dm-activity-card-bank {grid-template-columns:repeat(2,minmax(0,1fr));height:100%}
+.dm-activity-card-bank button img {height:75%}
+.dm-activity-baskets {display:grid;gap:10px}
+.dm-activity-player .dm-activity-baskets button {
+ background:#ffe3a3;
+ color:#51330b;
+ min-height:48px;
+ padding:8px;
+ overflow-wrap:anywhere;
+}
+.dm-activity-scene {grid-template-columns:3fr 1fr}
+.dm-activity-scene-art {
+ position:relative;
+ justify-self:center;
+ width:min(100%,68vh);
+}
+.dm-activity-scene-art img {width:100%;height:auto;max-height:53vh;object-fit:fill}
+.dm-activity-player .dm-activity-scene-art button {
+ position:absolute;
+ transform:translate(-50%,-50%);
+ background:white;
+ border:2px dashed #3e597f;
+ padding:4px 6px;
+ white-space:nowrap;
+}
+.dm-activity-bingo {grid-template-columns:1fr 2fr;justify-items:center}
+.dm-activity-bingo-call {display:grid;gap:8px;text-align:center;font-size:clamp(16px,4vw,32px)}
+.dm-activity-bingo-grid {grid-template-columns:repeat(3,minmax(0,1fr));height:100%}
+.dm-activity-player button[aria-pressed="true"]:not(.dm-activity-picture-tile) {outline:2px solid #c22549;background:#ffe8ed}
+@media (orientation:portrait) {
+ .dm-activity-picture-options {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dm-activity-sequence,.dm-activity-grouping,.dm-activity-scene,.dm-activity-bingo {grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}
+ .dm-activity-scene-art {width:min(100%,55vh)}
+}

@@ -558,7 +558,7 @@ async function startLive(options) {
   inDuel = true;
   const owner = token();
   const board = window.dmMatchScoreboard;
-  const el = openLayer('ld-search dm-match-wait', board.markup('duel',SEARCH_MS/1000,'',isRace ? 'Cümle Yarışı · Rakip aranıyor' : 'Rakip aranıyor',isRace ? 'Rakip bulunamazsa Papi ile Cümle Yarışı başlayacak.' : 'Rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Cümle Yarışı · Rakip aranıyor' : 'Rakip aranıyor',isRace ? 'Rakip bulunamazsa Papi ile Cümle Yarışı başlayacak.' : 'Rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
   const view = board.bind(el,who(),'',cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null;
@@ -627,7 +627,7 @@ async function invite(target, options) {
   const board = window.dmMatchScoreboard;
   const actions = `<div data-choices hidden><button type="button" data-papi>Papi ile Oyna</button></div>
     <small data-foot>İptal edersen düello hakkın geri gelir.</small>`;
-  const el = openLayer('ld-search dm-match-wait', board.markup('duel',OFFER_MS/1000,target,target+' bekleniyor',isRace ? 'Cümle Yarışı daveti gönderiliyor…' : 'Davet gönderiliyor…',actions,'Daveti İptal Et'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',OFFER_MS/1000,target,target+' bekleniyor',isRace ? 'Cümle Yarışı daveti gönderiliyor…' : 'Davet gönderiliyor…',actions,'Daveti İptal Et'), () => cancel());
   const view = board.bind(el,who(),target,cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null, expired = false;

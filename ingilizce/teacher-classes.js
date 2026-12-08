@@ -12,9 +12,13 @@
   const label = c => `${c.classNo}-${c.branch}`;
 
   async function call(body) {
-    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'x-diji-token': token() }, body: JSON.stringify(body) });
+    const owner = token();
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json', 'x-diji-token': owner }, body: JSON.stringify(body) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.ok) { const e = Error(j.mesaj || 'İşlem tamamlanamadı.'); e.limit = j.limit; throw e; }
+    if (owner === token() && ['create','update','move'].includes(body.action)) {
+      document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+    }
     return j;
   }
 
@@ -48,9 +52,9 @@
   function quota(d) {
     const lim = d.limit, used = d.used || 0;
     if (lim === null || lim === undefined) {
-      return `<div class="dmc-quota"><span>Planın: ${esc(PLAN[d.plan] || 'Premium Pro')}</span><span class="dmc-unlimited">∞ Sınırsız Sınıf Hakkı</span><span>${used} aktif sınıf</span></div>`;
+      return `<div class="dmc-quota"><span>Oluşturulan sınıflar</span><span class="dmc-unlimited">∞ Sınırsız Sınıf Hakkı</span><span>${used} aktif sınıf</span></div>`;
     }
-    return `<div class="dmc-quota"><span>Planın: ${esc(PLAN[d.plan] || 'Free')}</span><span class="dmc-bar"><i style="width:${Math.min(100, used / Math.max(1, lim) * 100)}%"></i></span><span>${used} / ${lim} sınıf</span></div>`;
+    return `<div class="dmc-quota"><span>Oluşturulan sınıflar</span><span class="dmc-bar"><i style="width:${Math.min(100, used / Math.max(1, lim) * 100)}%"></i></span><span>${used} / ${lim} sınıf</span></div>`;
   }
 
   function studentLabel(s) {

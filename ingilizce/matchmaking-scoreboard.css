@@ -40,6 +40,9 @@ body .ld-layer.dm-match-wait {
   --dm-match-muted: #d9e7f3;
   --dm-arena-art: url('friends-assets/match-scoreboard-race.webp');
 }
+.dm-matchboard-sentence-race {
+  --dm-arena-art: url('friends-assets/match-scoreboard-sentence-race.webp');
+}
 .dm-matchboard::before,
 .dm-matchboard::after {
   position: absolute;

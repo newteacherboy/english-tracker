@@ -81,3 +81,40 @@ test('a code session cannot open another child or create a student session', asy
  }
  assert(reads.every(table => table === 'dm_parent_sessions' || table === 'dm_parents'));
 });
+
+test('a parent homework request returns only the scoped student’s current assignments and completion', async () => {
+ const reads=[];
+ const records={
+  dm_parent_sessions:[{parent_id:'parent',expires_at:'infinity'}],
+  dm_parents:[{id:'parent',code_student_id:studentId,verified_at:new Date().toISOString()}],
+  dm_parent_links:[{student_id:studentId}],
+  students:[{id:studentId,class_no:8,branch:'I',teacher_id:'teacher-1',status:'approved'}],
+  assignments:[
+   {id:1,class_no:8,branch:'ı',teacher_id:'teacher-1',kind:'ders',title:'The Red Scarf',payload:{contentType:'hikaye'},due_date:'2026-12-03'},
+   {id:2,class_no:8,branch:'i',teacher_id:'teacher-1',title:'Another branch'},
+   {id:3,class_no:8,branch:'',teacher_id:'admin',kind:'ders',title:'General assignment'},
+   {id:4,class_no:8,branch:'ı',teacher_id:'teacher-2',title:'Another teacher'},
+  ],
+  assignment_status:[{assignment_id:1,score:80,stars:2,done_at:'2026-12-03T17:45:00Z'}],
+ };
+ const api=parentCenterAPI({
+  db:{from(table){
+   let fields=[];
+   const data=()=>({data:records[table].map(row=>Object.fromEntries(fields.filter(key=>key in row).map(key=>[key,row[key]])))});
+   const q={select:columns=>{fields=columns==='*'?Object.keys(records[table][0]):columns.split(',');return q;},eq:(key,value)=>{reads.push([table,key,value]);return q;},order:()=>q,limit:async()=>data(),in:async(key,values)=>{reads.push([table,key,values]);return data();}};
+   return q;
+  }},
+  getAssignmentAdminIds:async()=>new Set(['admin']),json,hash:async value=>value,secret:'test',
+ });
+ const body={parentToken:'x'.repeat(72),studentId};
+ const result=await api.handle(request,'parentHomeworks',body,rate,'test-ip');
+ assert.equal(result.status,200);
+ assert.deepEqual(result.body.homeworks.map(({id,kind,done})=>({id,kind,done})),[{id:1,kind:'hikaye',done:true},{id:3,kind:'ders',done:false}]);
+ assert.equal(result.body.homeworks[0].stars,2);
+ assert(reads.some(([table,key,value])=>table==='assignments'&&key==='active'&&value===true));
+ assert(reads.some(([table,key,value])=>table==='assignment_status'&&key==='student_id'&&value===studentId));
+ const before=reads.length;
+ const denied=await api.handle(request,'parentHomeworks',{...body,studentId:otherId},rate,'test-ip');
+ assert.match(denied.body.mesaj,/erişim yetkin yok/);
+ assert(!reads.slice(before).some(([table])=>table==='assignments'));
+});

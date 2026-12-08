@@ -390,6 +390,7 @@
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
   async function planlar(source = '', want = '') {
+    if (W.dmTeacherPortalMode || billing()?.status?.role === 'teacher') return;
     style(); closePlans(); closeSheet();
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     const b = billing();
@@ -644,6 +645,6 @@
     D.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
     tick();
   }
-  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari: src => planlar(src || 'ogretmen'), kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
+  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari() {}, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

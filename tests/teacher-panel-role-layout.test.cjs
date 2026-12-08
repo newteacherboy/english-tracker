@@ -22,23 +22,27 @@ test('normal teachers have no all-tools section or administrator buttons, even w
  w.dmAdminGiftOpen=()=>{};w.dmAdminAdsOpen=()=>{};w.dmAdminPushOpen=()=>{};
  w.dmTeacherClassesOpen=()=>{};w.dmTeacherReportsOpen=()=>{};
  const source=extract(workspace,'function dmMidnightHome(','function dmHome(){');
- w.eval("(()=>{const token=()=> 'regularTeacher';let dmAdminRoleToken='',dmAdminRoleVerified=false;"+
-   "const dmStudentList=()=>{},dmOpenCanonicalOral=()=>{},dmReportDialog=()=>{},openOwnedTool=()=>{},dmUseTool=()=>{};"+
-   source+";window.testRenderTeacher=dmMidnightHome;})()");
+ w.eval("(()=>{const token=()=> 'regularTeacher';let dmAdminRoleToken='',dmAdminRoleVerified=false,dmHomeOwner=false,dmTeacherInviteCode='';"+
+   "const dmStudentList=()=>{},dmOpenCanonicalOral=()=>{},dmTeacherChangeInbox=()=>{},openOwnedTool=()=>{};"+
+   source+";window.testRenderTeacher=dmMidnightHome;window.verifyRole=(token,owner)=>{dmAdminRoleToken=token;dmHomeOwner=owner;};})()");
  const board=w.document.createElement('section');w.document.body.append(board);
  w.testRenderTeacher(board,()=>{});
+ const visibleOwnerTools=()=>board.querySelectorAll('[data-owner-only]:not([hidden])').length;
  assert.equal(board.querySelector('.dm-midnight-tools'),null);
- assert.equal(board.textContent.includes('Tüm araçlar'),false);
- assert.equal(board.textContent.includes('Hediye Üyelik'),false);
- board.dmSyncAdminTools(false);
- assert.equal(board.querySelector('.dm-midnight-tools'),null);
- board.dmSyncAdminTools(true); // server-verified admin response
- assert.equal(board.querySelectorAll('.dm-midnight-tools').length,1);
- for(const name of ['Hediye Üyelik','Reklam Ayarları','Bildirim Gönder'])assert.ok(board.textContent.includes(name));
+ assert.equal(visibleOwnerTools(),0);
+ w.verifyRole('anotherTeacher',true);
  board.dmSyncAdminTools(true);
- assert.equal(board.querySelectorAll('.dm-midnight-tools').length,1,'no repeat on refresh');
+ assert.equal(visibleOwnerTools(),0,'owner role from another token is ignored');
+ w.verifyRole('regularTeacher',false);
+ board.dmSyncAdminTools(true);
+ assert.equal(visibleOwnerTools(),0,'admin flag alone is insufficient');
+ w.verifyRole('regularTeacher',true);
+ board.dmSyncAdminTools(true);
+ assert.equal(visibleOwnerTools(),5);
+ board.dmSyncAdminTools(true);
+ assert.equal(visibleOwnerTools(),5,'no repeat on refresh');
  board.dmSyncAdminTools(false);
- assert.equal(board.querySelector('.dm-midnight-tools'),null,'role revoked or account switched');
+ assert.equal(visibleOwnerTools(),0,'revoked role hides owner tools');
  assert.match(workspace,/dmAdminRoleVerified=info\.yonetici===true/);
  assert.match(workspace,/dmAdminRoleToken===current/);
  w.close();
@@ -74,8 +78,8 @@ test('account screen uses the compact layout and preserves code/invite handlers'
  assert.match(css,/\.tp-approved-code>button\{/);
  assert.match(css,/\.tp-account-settings>summary/);
  assert.match(css,/\[data-teacher-identity\] #cogOgretmenKart\[hidden\]/);
- assert.ok(index.includes('teacher-workspace.js?v=20261130-teacher-coral'));
- assert.match(index,/teacher-portal\.css\?v=20261127-teacher-dock-fix/);
+ assert.match(index,/teacher-workspace\.js\?v=[\w-]+/);
+ assert.match(index,/teacher-portal\.css\?v=[\w-]+/);
  assert.match(sw,/const SURUM = 'diji-v\d+-[^']+'/);
 });
 
@@ -206,6 +210,6 @@ test('approved admin teachers purple design preserves real approval, code, creat
  assert.match(source,/data-filter/);
  assert.match(source,/adminStyle/);
  assert.match(source,/email_verified_at/);
- assert.match(html,/teacher-portal\.js\?v=20261130-teacher-coral/);
+ assert.match(html,/teacher-portal\.js\?v=[\w-]+/);
  assert.match(sw,/const SURUM = 'diji-v\d+-[^']+'/);
 });

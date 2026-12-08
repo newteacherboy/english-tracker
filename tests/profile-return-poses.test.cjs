@@ -4,11 +4,21 @@ const read=n=>fs.readFileSync('ingilizce/'+n,'utf8'),html=read('index.html');
 const pause=()=>new Promise(r=>setTimeout(r,35));
 test('profile → progress → profile → X/Escape/backdrop preserves the main destination',async()=>{
  const parsed=new JSDOM(html),nav=parsed.window.document.getElementById('bottomNavMobile').outerHTML;parsed.window.close();
- for(const primary of ['tab-dunya','tab-aktiviteler','tab-magaza'])for(const exit of ['x','escape','backdrop']){
-  const dom=new JSDOM('<body><div id="legacy">Şu anda duyuru yok.</div>'+['tab-dunya','tab-aktiviteler','tab-magaza'].map(id=>'<div id="'+id+'" class="dc-fullscreen-overlay '+(id===primary?'active':'')+'"></div>').join('')+nav+'</body>',{url:'https://fixture.test',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document;
+ const destinations=['tab-dunya','tab-aktiviteler','tab-rankings','tab-magaza'];
+ for(const primary of destinations)for(const exit of ['x','escape','backdrop']){
+  const dom=new JSDOM('<body><div id="legacy">Şu anda duyuru yok.</div>'+destinations.map(id=>'<div id="'+id+'" class="dc-fullscreen-overlay '+(id===primary?'active':'')+'"></div>').join('')+nav+'</body>',{url:'https://fixture.test',runScripts:'outside-only',pretendToBeVisual:true}),w=dom.window,d=w.document;
   w.eval("var aktifOgrenciAdi='Ada',yo={karakter:{s:{},sahip:[]}},apiURL='/api';");w.dcTumTamEkranlariKapat=()=>d.querySelectorAll('.dc-fullscreen-overlay').forEach(el=>el.classList.remove('active'));w.dcBottomNavSenkronize=()=>{};
   w.setInterval=()=>0;w.fetch=async()=>({ok:false,json:async()=>({})});w.eval(read('bottom-nav.js'));w.eval(read('profile-sections.js'));
-  d.querySelector('[data-ekran="tab-profile-menu"]').click();d.querySelector('[data-profile="progress"]').click();assert(d.getElementById('tab-ilerlemem').classList.contains('active'));d.querySelector('.dm-profile-back').click();await pause();assert(d.getElementById(primary).classList.contains('active'));
+  d.querySelector('[data-ekran="tab-profile-menu"]').click();
+  const centre=d.getElementById('rtProfileBackdrop');
+  assert(centre.querySelector('.pa-cards[inert]'));
+  assert(centre.querySelector('.dm-student-shortcuts'));
+  centre.querySelector('[data-shortcut-close]').click();
+  assert.equal(d.getElementById('rtProfileBackdrop'),centre);
+  assert(!centre.querySelector('.dm-student-shortcuts'));
+  assert(!centre.querySelector('.pa-cards').hasAttribute('inert'));
+  assert.equal(d.activeElement,centre.querySelector('.rt-close'));
+  d.querySelector('[data-profile="progress"]').click();assert(d.getElementById('tab-ilerlemem').classList.contains('active'));d.querySelector('.dm-profile-back').click();await pause();assert(d.getElementById(primary).classList.contains('active'));
   const menu=d.getElementById('rtProfileBackdrop');assert(menu);
   if(exit==='x')menu.querySelector('.rt-close').click();else if(exit==='backdrop')menu.click();else menu.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
   assert(!d.getElementById('rtProfileBackdrop'));assert(d.getElementById(primary).classList.contains('active'),primary+' '+exit);assert.equal(d.querySelectorAll('.dc-fullscreen-overlay.active').length,1);dom.window.close();

@@ -307,7 +307,9 @@
  // If a deferred teacher script fails to load, leave usable recovery actions
  // instead of a permanently hidden learner shell and an empty screen.
  const showTeacherRecovery=()=>{
-  if(window.tpHomeInitialized||document.querySelector('#tpTeacherHome.is-visible,#tpDashboard.is-visible,#tpTeacherEmergency'))return;
+  if(document.getElementById('tpTeacherEmergency'))return;
+  const starting=document.documentElement.classList.contains('tp-home-starting');
+  if(!starting&&(window.tpHomeInitialized||document.querySelector('#tpTeacherHome.is-visible,#tpDashboard.is-visible')))return;
   const main=document.createElement('main');main.id='tpTeacherEmergency';
   main.setAttribute('role','alert');
   main.style.cssText='position:fixed;inset:0;z-index:2147483630;display:grid;place-items:center;padding:20px;box-sizing:border-box;background:#f1fcfc;font:16px/1.5 system-ui,sans-serif;color:#163e50;';

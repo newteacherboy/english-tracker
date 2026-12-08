@@ -5,6 +5,49 @@
   'use strict';
   if (window.dmPerf) return;
 
+  // Keep the score visible through the last burst of taps on a classroom board.
+  window.dmGuardClassroomResult = function (root) {
+    const shield = document.createElement('div');
+    shield.style.cssText = 'position:fixed;inset:0;z-index:2147483647;pointer-events:auto;touch-action:none;user-select:none';
+    const notice = document.createElement('span');
+    notice.setAttribute('role', 'status');
+    notice.textContent = 'Sonuçları inceleyin · Düğmeler birazdan açılacak';
+    notice.style.cssText = 'position:absolute;top:8px;left:50%;transform:translateX(-50%);padding:6px 12px;border-radius:16px;background:#172337;color:white;text-align:center;font:600 14px/1.3 system-ui';
+    shield.append(notice);
+    root.append(shield);
+
+    const earliest = performance.now() + 3000;
+    const contacts = new Set();
+    let timer;
+    function scheduleRelease() {
+      clearTimeout(timer);
+      if (!contacts.size) timer = setTimeout(() => {
+        shield.remove();
+        root.removeEventListener('click', block, true);
+      }, Math.max(650, earliest - performance.now()));
+    }
+    function block(event) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      scheduleRelease();
+    }
+    // A finger lifted after the timer would otherwise activate the button under it.
+    shield.addEventListener('pointerdown', event => {
+      contacts.add(event.pointerId);
+      shield.setPointerCapture(event.pointerId);
+      block(event);
+    });
+    function release(event) {
+      contacts.delete(event.pointerId);
+      block(event);
+    }
+    shield.addEventListener('pointerup', release);
+    shield.addEventListener('pointercancel', release);
+    shield.addEventListener('lostpointercapture', release);
+    root.addEventListener('click', block, true);
+    scheduleRelease();
+  };
+
   const docEl = document.documentElement;
   const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
   const isAndroid = /Android/i.test(ua);

@@ -128,7 +128,7 @@
       if(reward)handles.push(await A.addListener('onRewardedVideoAdReward',onReward));
       if(onShown)handles.push(await A.addListener(prefix+'Showed',onShown));
       timer=setTimeout(()=>reject(Error('ad-timeout')),180000);
-      await (reward?A.showRewardVideoAd():A.showInterstitial());
+      await Promise.race([reward?A.showRewardVideoAd():A.showInterstitial(),closed]);
       await closed;
     }finally{clearTimeout(timer);await Promise.allSettled(handles.map(h=>h.remove()));}
   }
@@ -177,7 +177,8 @@
     if(!['enerji','altin'].includes(tur)||busy||!reklamGosterilsinMi())return;
     busy=true;const owner=who(),token=read('ing_token');let earned=false,result;
     try {
-      await setBanner(false);
+      await Promise.all([setBanner(false),tur==='enerji'?window.dmSchoolLesson?.flushEnergy():null]);
+      if(owner!==who()||token!==read('ing_token')||!reklamGosterilsinMi())return;
       const h=await hak(true,urun);
       if(!(h.kalan?.[tur]>0)||h.uygun?.[tur]===false){rights=null;document.querySelectorAll('[data-ios-ad]').forEach(e=>e.remove());tell('Bugünkü haklarını veya bakiyeni kontrol et.');return;}
       await initialize();await A.prepareRewardVideoAd(options(tur==='altin'?IDS.odulluAltin:IDS.odullu));
@@ -195,7 +196,7 @@
       if(tur==='enerji')window.DijiMeduPapiFeedback?.close();
       tell('+'+result.eklenen+' '+tur+' hesabına eklendi.');
       rights=null;document.querySelectorAll('[data-ios-ad]').forEach(e=>e.remove());
-    }catch(e){tell(earned?(e.message||'Ödül kaydedilemedi.'):'Şu an video yok, biraz sonra tekrar dene.');}
+    }catch(e){tell(earned?(e.message||'Ödül kaydedilemedi.'):'Video açılamadı. Biraz sonra tekrar dene.');}
     finally{busy=false;sync();}
     return result;
   }
@@ -204,12 +205,18 @@
     if(!host||!reklamGosterilsinMi()||host.querySelector('[data-ios-ad="'+tur+'"]'))return;
     const owner=who();host.dataset.adPending=tur;
     try {
+      if(tur==='enerji'&&window.dmSchoolLesson?.hasPendingAnswers())await window.dmSchoolLesson.flushEnergy();
       const h=await hak(false,urun);
       if(!host.isConnected||owner!==who()||!reklamGosterilsinMi()||!(h.kalan?.[tur]>0)||h.uygun?.[tur]===false||host.querySelector('[data-ios-ad="'+tur+'"]'))return;
       const card=document.createElement('div');card.dataset.iosAd=tur;card.className='dm-ios-ad-offer';
       const button=document.createElement('button');button.type='button';button.textContent=tur==='enerji'?'🎬 Kısa video izle, +7 enerji':'🎬 Video izle, +100 altın';
       const count=document.createElement('small');count.textContent='Bugün kalan: '+h.kalan[tur];card.append(button,count);host.prepend(card);
-      button.onclick=async()=>{button.disabled=true;await odulluIzle(tur,urun);card.remove();sync();};
+      button.onclick=async()=>{
+        if(busy)return;
+        const label=button.textContent;button.disabled=true;button.textContent='Video hazırlanıyor…';
+        try{await odulluIzle(tur,urun);}
+        finally{button.textContent=label;button.disabled=false;}
+      };
     }catch{}finally{delete host.dataset.adPending;}
   }
   function altinEksik(urun) {

@@ -15,6 +15,7 @@ export function portalOperationAllowed(op,b={}) {
  return /^(verifiedGame(Start|Answer|Status)|mola(Durum|Baslat|Bitir|Siralama|BolumGec)|konuOyun(Baslat|Cevap|Bitir|Durum|Siralama)|papi(Kart|Cards)|wheel|papiWheel|ralli)/.test(op)||/^(kelime|jeopardy|bosluk|hafiza|yagmur|asmaca|kelimebul|eslestirme|tren|dikte|cumle|harfBahcesi|canavar|kule|fener|konusma).*(LiderlikKaydet|LiderlikGetir|LiderlikTumunuGetir|Liderlik)$/.test(op);
 }
 export const ownerTeacher=a=>a?.role==='teacher'&&a.ogretmenKullanici==='teacher'&&a.yonetici===true;
+const profileXp=(totalXp,legacyXp)=>typeof totalXp==='number'&&Number.isFinite(totalXp)&&totalXp>=0?totalXp:Number(legacyXp||0);
 export function teacherPortalAPI(d){
  const {db,json,hash,hashPassword,verifyPassword,issueSession,mailShell,escape,queue,codeKey}=d;
  const fail=(mesaj,status=400)=>json({ok:false,mesaj},status),portal='https://app.dijimedu.com/ingilizce/';
@@ -289,13 +290,14 @@ export function teacherPortalAPI(d){
    if(!/^[a-f0-9-]{36}$/i.test(sid))return fail('Geçerli öğrenci seç.',400);
    const student=await memberStudents(db.from('students').select('id,username,full_name,class_no,teacher_id,xp,points,streak')).eq('id',sid).eq('teacher_id',r.teacher_id).eq('status','approved').is('frozen_at',null).maybeSingle();
    if(student.error)throw student.error;if(!student.data)return fail('Öğrenci sana bağlı değil.',403);
-   const [reports,games]=await Promise.all([
+   const [reports,games,progress]=await Promise.all([
     db.from('teacher_reports').select('report_date,reading_score,writing_score,vocabulary_score,speaking_score,grammar_score,genel_score,exam_score').eq('student_id',sid).order('report_date',{ascending:false}).limit(30),
-    db.from('game_scores').select('game_key,score,correct_count,wrong_count,played_on').eq('student_id',sid).order('played_on',{ascending:false}).limit(100)
+    db.from('game_scores').select('game_key,score,correct_count,wrong_count,played_on').eq('student_id',sid).order('played_on',{ascending:false}).limit(100),
+    db.from('extra_data').select('totalXp:value->totalXp').eq('key_name','yo').eq('student_id',sid).maybeSingle()
    ]);
-   if(reports.error)throw reports.error;if(games.error)throw games.error;
+   if(reports.error)throw reports.error;if(games.error)throw games.error;if(progress.error)throw progress.error;
    const totals=(games.data||[]).reduce((o,g)=>({plays:o.plays+1,correct:o.correct+Number(g.correct_count||0),wrong:o.wrong+Number(g.wrong_count||0)}),{plays:0,correct:0,wrong:0});
-   return json({ok:true,student:{username:student.data.username,fullName:student.data.full_name,classNo:student.data.class_no,xp:student.data.xp,points:student.data.points,streak:student.data.streak},totals,reports:reports.data||[]});
+   return json({ok:true,student:{username:student.data.username,fullName:student.data.full_name,classNo:student.data.class_no,xp:profileXp(progress.data?.totalXp,student.data.xp),points:student.data.points,streak:student.data.streak},totals,reports:reports.data||[]});
   }
 
   if(['teacherPortalClassAnalytics','teacherPortalAnnouncement','teacherPortalRubric','teacherPortalPerformance','teacherPortalStudentContact','teacherPortalAssignment'].includes(op)){
@@ -374,15 +376,18 @@ export function teacherPortalAPI(d){
    const selected=all.filter(p=>Number(p.class_no)===Number(owned.data.class_no)&&String(p.branch||'').trim().toLocaleLowerCase('tr')===String(owned.data.branch||'').trim().toLocaleLowerCase('tr'));
    const ids=selected.map(p=>p.id),since=new Date(Date.now()-7*86400000).toISOString();
    if(!ids.length)return json({ok:true,students:[],inactive:[],summary:{plays:0,correct:0,wrong:0,averageXp:0},rubrics:[]});
-   const [games,reports]=await Promise.all([
+   const [games,reports,progress]=await Promise.all([
     db.from('game_scores').select('student_id,game_key,correct_count,wrong_count,played_on').in('student_id',ids).gte('played_on',since).limit(1000),
-    db.from('teacher_reports').select('student_id,report_date,reading_score,writing_score,vocabulary_score,speaking_score,grammar_score,genel_score,exam_score').in('student_id',ids).order('report_date',{ascending:false}).limit(500)
+    db.from('teacher_reports').select('student_id,report_date,reading_score,writing_score,vocabulary_score,speaking_score,grammar_score,genel_score,exam_score').in('student_id',ids).order('report_date',{ascending:false}).limit(500),
+    db.from('extra_data').select('student_id,totalXp:value->totalXp').eq('key_name','yo').in('student_id',ids)
    ]);
-   if(games.error)throw games.error;if(reports.error)throw reports.error;
+   if(games.error)throw games.error;if(reports.error)throw reports.error;if(progress.error)throw progress.error;
+   const xpByStudent=new Map((progress.data||[]).map(row=>[row.student_id,row.totalXp]));
+   const students=selected.map(p=>({id:p.id,name:p.full_name||p.username,xp:profileXp(xpByStudent.get(p.id),p.xp),points:p.points,plays:(games.data||[]).filter(g=>g.student_id===p.id).length,email:p.email||'',phone:p.phone||''}));
    const rows=games.data||[],active=new Set(rows.map(g=>g.student_id)),wrongByGame={};
    for(const g of rows){const key=String(g.game_key||'Bilinmeyen oyun').slice(0,60);wrongByGame[key]=(wrongByGame[key]||0)+Number(g.wrong_count||0);}
-   const summary={plays:rows.length,correct:rows.reduce((n,g)=>n+Number(g.correct_count||0),0),wrong:rows.reduce((n,g)=>n+Number(g.wrong_count||0),0),averageXp:Math.round(selected.reduce((n,x)=>n+Number(x.xp||0),0)/selected.length),wrongByGame:Object.entries(wrongByGame).sort((a,b)=>b[1]-a[1]).slice(0,8)};
-   return json({ok:true,students:selected.map(p=>({id:p.id,name:p.full_name||p.username,xp:p.xp,points:p.points,plays:rows.filter(g=>g.student_id===p.id).length,email:p.email||'',phone:p.phone||''})),inactive:selected.filter(p=>!active.has(p.id)).map(p=>p.full_name||p.username),summary,rubrics:reports.data||[]});
+   const summary={plays:rows.length,correct:rows.reduce((n,g)=>n+Number(g.correct_count||0),0),wrong:rows.reduce((n,g)=>n+Number(g.wrong_count||0),0),averageXp:Math.round(students.reduce((n,x)=>n+x.xp,0)/students.length),wrongByGame:Object.entries(wrongByGame).sort((a,b)=>b[1]-a[1]).slice(0,8)};
+   return json({ok:true,students,inactive:selected.filter(p=>!active.has(p.id)).map(p=>p.full_name||p.username),summary,rubrics:reports.data||[]});
   }
   if(op==='teacherPortalStudents'){
    let query=memberStudents(db.from('students').select('id,username,full_name,class_no')).eq('role','student').eq('status','approved').is('frozen_at',null);if(!ownerTeacher(a))query=query.eq('teacher_id',r.teacher_id);const out=await query.order('username');if(out.error)throw out.error;

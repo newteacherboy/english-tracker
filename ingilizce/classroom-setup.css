@@ -747,3 +747,407 @@ html body:not(#dmA) :is(.dm-cs-secondary, #halatCekmeOverlay .dm-hc-mini-btn, #w
     min-height: 50px !important;
   }
 }
+
+/* Teacher setup uses the entire safe viewport, including where the play toolbar would sit. */
+@layer bilgiIslands {
+  html.dm-teacher-portal body :is(#kelimeGolu, #wordWheel, #papiCards, #halatCekmeOverlay, .dm-sr-overlay):has(.dm-cs-card) {
+    height:100dvh!important;
+    max-height:100dvh!important;
+    background:linear-gradient(#e7f4f1, #f4faf8)!important;
+  }
+  html.dm-teacher-portal body :is(#kelimeGolu, #wordWheel, #papiCards, #halatCekmeOverlay):has(.dm-cs-card) { padding:0!important; }
+  html.dm-teacher-portal body :is(#wordWheel, #papiCards):has(.dm-cs-card) > :is(.ww-shell, .pc-shell) {
+    display:flex!important;
+    flex-direction:column!important;
+    width:100%!important;
+    max-width:none!important;
+    height:100%!important;
+    min-height:0!important;
+    padding:0!important;
+    margin:0!important;
+    border:0!important;
+    border-radius:0!important;
+    background:transparent!important;
+  }
+  html.dm-teacher-portal body :is(#kelimeGolu .kg-main, #wordWheel .ww-body, #papiCards .pc-body, #halatCekmeOverlay .dm-hc-setup-wrap):has(.dm-cs-card),
+  html.dm-teacher-portal body .dm-sr-overlay:has(.dm-cs-card),
+  #setup-overlay.overlay:not([hidden]) {
+    --cs-top:env(safe-area-inset-top, 0px);
+    --cs-bottom:env(safe-area-inset-bottom, 0px);
+    box-sizing:border-box!important;
+    display:grid!important;
+    align-items:safe center!important;
+    justify-items:center!important;
+    justify-content:stretch!important;
+    grid-template-columns:minmax(0, 1fr)!important;
+    width:100%!important;
+    max-width:none!important;
+    flex:1!important;
+    min-height:0!important;
+    padding:max(8px,var(--cs-top)) max(8px,env(safe-area-inset-right,0px)) max(8px,var(--cs-bottom)) max(8px,env(safe-area-inset-left,0px))!important;
+    overflow:auto!important;
+    overscroll-behavior:contain;
+    background:linear-gradient(#e7f4f1, #f4faf8)!important;
+  }
+  html.dm-native-ios.dm-teacher-portal body :is(#kelimeGolu .kg-main, #wordWheel .ww-body, #papiCards .pc-body, #halatCekmeOverlay .dm-hc-setup-wrap, .dm-sr-overlay):has(.dm-cs-card) {
+    --cs-top:max(env(safe-area-inset-top,0px), var(--dm-ios-top-safe,0px));
+  }
+  html.dm-teacher-portal body :is(#kelimeGolu, #wordWheel, #papiCards, #halatCekmeOverlay, .dm-sr-overlay) .dm-cs-card,
+  #setup-overlay .modal {
+    box-sizing:border-box!important;
+    display:block!important;
+    width:min(100%, 880px)!important;
+    max-width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    min-width:0!important;
+    margin:0!important;
+    padding:clamp(10px, 1.7vw, 18px)!important;
+    overflow:visible!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card .dm-cs-head > button.dm-cs-close,
+  #setup-overlay .modal-close-btn:not([hidden]) {
+    display:inline-flex!important;
+    min-height:36px;
+    white-space:nowrap;
+  }
+  #setup-overlay .modal-close-btn[hidden] { display:none!important; }
+  html.dm-teacher-portal body .dm-sr-setup .dm-cs-title { text-shadow:none!important; }
+  :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-head {
+    align-items:flex-start!important;
+    gap:7px!important;
+    padding:0 0 8px!important;
+    margin:0 0 8px!important;
+  }
+  :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-head-left { gap:8px; }
+  :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-head-left > div { min-width:0; }
+  :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-icon {
+    width:36px;
+    height:36px;
+    font-size:19px;
+  }
+  :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-sub {
+    font-size:12px!important;
+    line-height:1.25!important;
+  }
+  html.dm-teacher-portal body :is(#wordWheel .ww-setup, #papiCards .pc-setup, #kelimeGolu .kg-form, .dm-sr-setup .dm-sr-setup-body, #halatCekmeOverlay .dm-hc-setup-body) {
+    width:100%!important;
+    max-width:none!important;
+    gap:6px!important;
+    overflow:visible!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-grid, .dm-cs-teams, .ww-setup-grid, .pc-setup-grid),
+  #setup-overlay .setup-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px!important;
+    margin:0 0 6px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-field:has([data-kind="grade"]), .dm-cs-field:has(.dm-hc-grade-row), .ww-setup-grid > label:has(.dm-picker-grid), .pc-setup-grid > label:has(.dm-picker-grid)) {
+    grid-column:1/-1!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.ww-setup-grid label[hidden],.pc-setup-grid label[hidden],.dm-picker-grid[hidden]) {
+    display:none!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-field,.dm-cs-team-box,.dm-cs-units-box,.ww-setup-grid label,.pc-setup-grid label),
+  #setup-overlay :is(.field,.unit-section) {
+    box-sizing:border-box!important;
+    min-width:0!important;
+    gap:3px!important;
+    padding:6px 8px!important;
+    border-radius:12px!important;
+    font-size:12px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-units-box,.dm-sr-setting,.dm-cs-units-head,.dm-cs-teams),
+  #setup-overlay :is(.unit-section,.unit-head) {
+    margin:0 0 5px!important;
+    min-width:0!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-units-box,.dm-sr-setting) {
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(input:not([type="checkbox"]), select),
+  #setup-overlay .modal select {
+    min-width:0!important;
+    min-height:34px!important;
+    height:34px!important;
+    line-height:1.2!important;
+    margin:0!important;
+    padding:4px 6px!important;
+    font-size:16px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-picker-grid:not([hidden]), .kg-units, .dm-sr-units, .dm-hc-units-grid, .dm-hc-grade-row),
+  #setup-overlay .unit-chips {
+    display:grid!important;
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    align-content:start!important;
+    gap:5px!important;
+    min-width:0!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    margin:0!important;
+    padding:2px 0!important;
+    overflow:visible!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-picker-grid[data-kind="grade"]:not([hidden]), .dm-hc-grade-row) {
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card .dm-picker-grid[data-kind="mode"]:not([hidden]) {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-picker-grid > button,.kg-unit,.dm-sr-unit,.dm-hc-unit-chip,.dm-hc-grade-btn),
+  #setup-overlay .unit-chip {
+    min-height:32px!important;
+    min-width:0!important;
+    line-height:1.15!important;
+    margin:0!important;
+    padding:4px!important;
+    border-radius:9px!important;
+    white-space:normal!important;
+    font-size:12px!important;
+    overflow-wrap:anywhere;
+  }
+  html.dm-teacher-portal body .dm-cs-card [data-unit-number] {
+    grid-template-columns:18px minmax(0,1fr)!important;
+    gap:4px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card [data-unit-number]::before {
+    width:18px!important;
+    height:18px!important;
+    font-size:11px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card [data-unit-number]::after {
+    font:750 11px/1.12 system-ui!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.ww-mode,.dm-hc-mode-group),
+  #setup-overlay .mode-picker {
+    gap:6px!important;
+    margin:0 0 6px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.ww-mode,.dm-hc-mode-group) button,
+  #setup-overlay .mode-btn {
+    min-width:0!important;
+    min-height:36px!important;
+    padding:5px 7px!important;
+    font-size:12px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.ww-note,.pc-note,.dm-sr-setup-extras) {
+    padding:5px 7px!important;
+    font-size:11px!important;
+    line-height:1.2!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-footer,.dm-sr-setup-footer) {
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr);
+    gap:4px!important;
+    margin:3px 0 0!important;
+    padding:5px 0 0!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.kg-primary,.dm-sr-primary,.dm-hc-start-btn,.ww-main,.pc-start),
+  #setup-overlay .primary-btn {
+    min-height:42px!important;
+    width:100%!important;
+    position:static!important;
+    margin:0!important;
+    padding:7px 9px!important;
+  }
+  html.dm-teacher-portal body .dm-cs-card :is(.ww-setup-actions,.pc-setup-actions) {
+    display:grid!important;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr))!important;
+    gap:5px!important;
+  }
+  #setup-overlay .unit-chip.all-chip { grid-column:1/-1; }
+  html.dm-teacher-portal body .dm-cs-card :is(.pc-ranking,.pc-notice,.dm-cs-status):empty { display:none!important; }
+
+  html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card [data-hc-grade-select] { display:none; }
+
+  @media (max-width:420px), (max-height:510px) {
+    :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-eyebrow > span:not(.dm-cs-badge) { display:none; }
+    :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-head { align-items:center!important; }
+    :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-head > button {
+      align-self:flex-start;
+      width:36px!important;
+      padding:0!important;
+      font-size:0!important;
+    }
+    :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-head > button::before {
+      content:"×";
+      font-size:22px;
+      line-height:1;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-mode,.dm-hc-mode-group) small,
+    #setup-overlay .mode-btn small { display:none!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-units-grid,
+    #setup-overlay .unit-chips { grid-template-columns:repeat(4,minmax(0,1fr))!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card :is(.dm-hc-unit-chip,.dm-hc-grade-btn),
+    #setup-overlay .unit-chip[data-unit] {
+      position:relative;
+      height:32px!important;
+      font-size:0!important;
+      white-space:nowrap!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card .dm-hc-unit-chip::after,
+    #setup-overlay .unit-chip[data-unit]::after { content:attr(data-unit) ". ünite"; font-size:11px; }
+    html.dm-teacher-portal body .dm-cs-card .dm-hc-grade-btn::after { content:attr(data-hc-grade) ". sınıf"; font-size:11px; }
+    html.dm-teacher-portal body .dm-cs-card .dm-hc-grade-row { grid-template-columns:repeat(5,minmax(0,1fr))!important; }
+    html.dm-teacher-portal body .dm-cs-card .dm-sr-setting:has([data-kind="mode"]) { grid-column:1/-1; }
+    html.dm-teacher-portal body .dm-cs-card .dm-sr-setting.is-special { grid-column:1/-1; }
+    html.dm-teacher-portal body :is(#halatCekmeOverlay .dm-cs-card,#kelimeGolu .dm-cs-card) .dm-cs-field > span { line-height:1.15; }
+  }
+  @media (max-width:370px) and (max-height:660px) {
+    html.dm-teacher-portal body :is(#kelimeGolu,#wordWheel,#papiCards,#halatCekmeOverlay,.dm-sr-overlay) .dm-cs-card,
+    #setup-overlay .modal { padding:7px!important; }
+    :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-sub { display:none!important; }
+    html.dm-teacher-portal body .dm-cs-card .dm-picker-grid[data-kind="mode"]:not([hidden]) {
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.pc-note,.ww-note,.kg-rules,.dm-sr-setup-extras) {
+      font-size:10px!important;
+      line-height:1.15!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card .dm-sr-setup-extras { gap:3px!important; }
+    html.dm-teacher-portal body .dm-cs-card .dm-sr-setup-extras .dm-sr-sound-option { font-size:11px!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-field,.dm-cs-team-box,.dm-cs-units-box,.ww-setup-grid label,.pc-setup-grid label),
+    #setup-overlay :is(.field,.unit-section) { padding:4px 6px!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-picker-grid>button,.kg-unit,.dm-sr-unit) { min-height:28px!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-deck-count,.pc-count) { padding-block:1px!important; }
+    html.dm-teacher-portal body .dm-cs-card .pc-setup-grid > label:last-child { grid-column:1/-1; }
+    html.dm-teacher-portal body .dm-cs-card .dm-cs-units-head { margin-bottom:2px!important; }
+    :is(html.dm-teacher-portal body .dm-cs-card,#setup-overlay .modal) .dm-cs-icon { display:none; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-units-grid {
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-units-head {
+      flex-wrap:nowrap!important;
+      gap:3px!important;
+    }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-units-head .dm-cs-pill,
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-mini-btn {
+      padding:3px 6px!important;
+      font-size:11px!important;
+      white-space:nowrap;
+    }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-team-box { gap:2px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-team-box span { line-height:1.15!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-title { font-size:16px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card :is(.dm-cs-teams,.dm-cs-grid,.dm-hc-mode-group) { margin:0 0 2px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-hc-setup-body { gap:3px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card :is(select,input[type="text"]) {
+      min-height:32px!important;
+      height:32px!important;
+    }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-mode-btn { min-height:32px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-unit-chip { min-height:30px!important; height:30px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-footer { padding-top:3px!important; }
+    #setup-overlay .unit-head { gap:4px!important; }
+    #setup-overlay .unit-head strong { padding-block:2px!important; }
+    #setup-overlay .unit-chip.all-chip { min-height:28px!important; }
+    #setup-overlay .setup-grid .field > span { line-height:1.15!important; }
+    #setup-overlay .setup-grid { margin-bottom:3px!important; }
+  }
+
+  @media (max-width:420px), (max-height:490px) {
+    html.dm-teacher-portal body .dm-cs-card [data-unit-number] {
+      display:flex!important;
+      justify-content:center!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card [data-unit-number]::before {
+      content:attr(data-unit-number) ". ünite";
+      width:auto!important;
+      height:auto!important;
+      padding:2px 4px;
+      background:none!important;
+      color:inherit!important;
+      -webkit-text-fill-color:inherit!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card [data-unit-number]::after { display:none!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-picker-grid[data-kind="unit"]:not([hidden]),.kg-units,.dm-sr-units) {
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    }
+  }
+
+  @media (max-width:370px) and (max-height:660px), (min-width:560px) and (max-height:510px) {
+    html.dm-teacher-portal body :is(#wordWheel,#papiCards) .dm-cs-card :is(#wwUnit,#pcUnit),
+    html.dm-teacher-portal body .dm-sr-setup .dm-picker-native[data-class],
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card [data-hc-grade-select] {
+      display:block!important;
+    }
+    html.dm-teacher-portal body :is(#wordWheel,#papiCards) .dm-cs-card .dm-picker-grid[data-kind="unit"],
+    html.dm-teacher-portal body .dm-sr-setup .dm-picker-grid[data-kind="grade"],
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-grade-row { display:none!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-field:has([data-hc-grade-select]) { grid-column:1/-1!important; }
+  }
+
+  @media (min-width:560px) and (max-height:510px) {
+    html.dm-teacher-portal body :is(#kelimeGolu,#wordWheel,#papiCards,#halatCekmeOverlay,.dm-sr-overlay) .dm-cs-card,
+    #setup-overlay .modal { padding:8px!important; }
+    html.dm-teacher-portal body :is(#kelimeGolu,#wordWheel,#papiCards) .dm-cs-card :is([data-grade],#wwGrade,#pcGrade) { display:block!important; }
+    html.dm-teacher-portal body :is(#kelimeGolu,#wordWheel,#papiCards) .dm-cs-card .dm-picker-grid[data-kind="grade"] { display:none!important; }
+    html.dm-teacher-portal body .dm-cs-card .dm-cs-sub,
+    #setup-overlay .modal .dm-cs-sub { display:none!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-setup-grid,.pc-setup-grid,.dm-cs-grid),
+    #setup-overlay .setup-grid {
+      grid-template-columns:repeat(4,minmax(0,1fr))!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-field:has([data-kind="grade"]),.dm-cs-field:has(.dm-hc-grade-row),.ww-setup-grid > label:has(.dm-picker-grid),.pc-setup-grid > label:has(.dm-picker-grid)) {
+      grid-column:span 2!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-picker-grid[data-kind="unit"]:not([hidden]),.kg-units,.dm-sr-units,.dm-hc-units-grid),
+    #setup-overlay .unit-chips {
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-hc-mode-group,.dm-cs-teams) {
+      margin:0!important;
+    }
+    html.dm-teacher-portal body :is(#halatCekmeOverlay .dm-hc-setup-body,#kelimeGolu .kg-form,.dm-sr-setup .dm-sr-setup-body),
+    #setup-overlay .modal {
+      display:grid!important;
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      align-items:start!important;
+      gap:6px!important;
+    }
+    html.dm-teacher-portal body :is(.dm-hc-setup-body,.kg-form) > .dm-cs-footer,
+    #setup-overlay .modal > :is(.dm-cs-head,.mode-picker,.primary-btn) { grid-column:1/-1; }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-hc-setup-body,.dm-sr-setup-body) > .dm-cs-grid,
+    #setup-overlay .setup-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+    html.dm-teacher-portal body .dm-sr-setup-body > .dm-cs-grid { grid-row:span 2; }
+    html.dm-teacher-portal body .dm-cs-card .dm-picker-grid[data-kind="mode"]:not([hidden]) { grid-template-columns:repeat(4,minmax(0,1fr))!important; }
+    html.dm-teacher-portal body .dm-cs-card .dm-sr-setting:has([data-kind="mode"]) { grid-column:1/-1; }
+    html.dm-teacher-portal body #kelimeGolu .dm-cs-card .dm-cs-field:has([data-kind="grade"]) { grid-column:1/-1!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-footer,.dm-sr-setup-footer) {
+      grid-template-columns:minmax(0,1fr) minmax(160px,1fr)!important;
+      align-items:center!important;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-footer,.dm-sr-setup-footer) > button:only-child { grid-column:1/-1; }
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-cs-status,.dm-sr-status) { min-height:0!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-note,.pc-note,.dm-sr-setup-extras) { line-height:1.15!important; }
+
+    html.dm-teacher-portal body .dm-cs-card :is(.dm-hc-unit-chip,.dm-hc-grade-btn,.kg-unit,.dm-sr-unit,.dm-picker-grid>button),
+    #setup-overlay .unit-chip { min-height:29px!important; }
+    html.dm-teacher-portal body :is(#wordWheel .ww-setup,#papiCards .pc-setup) {
+      display:grid!important;
+      grid-template-columns:auto minmax(0,1fr)!important;
+      align-items:center!important;
+    }
+    html.dm-teacher-portal body :is(.ww-setup,.pc-setup) > :is(.ww-setup-grid,.ww-mode,.ww-setup-actions,.pc-setup-grid,.pc-setup-actions,.pc-ranking) { grid-column:1/-1; }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-note,.pc-note,.kg-rules) { padding:4px 6px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-unit-chip { height:29px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-hc-units-grid {
+      grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-teams .dm-cs-team-box { padding:4px 6px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-team-box span { line-height:1.15!important; white-space:nowrap; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card .dm-cs-units-head { flex-wrap:nowrap!important; gap:4px!important; }
+    html.dm-teacher-portal body #halatCekmeOverlay .dm-cs-card :is(.dm-hc-mini-btn,.dm-cs-pill) {
+      padding:3px 6px!important;
+      font-size:11px!important;
+      white-space:nowrap;
+    }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-deck-count,.pc-count) { padding-block:0!important; }
+    html.dm-teacher-portal body #wordWheel .ww-setup { gap:4px!important; }
+    html.dm-teacher-portal body #wordWheel .ww-setup-grid label { padding-block:4px!important; }
+    html.dm-teacher-portal body .dm-cs-card :is(.ww-setup-grid,.pc-setup-grid) > label:not(:has(.dm-picker-grid)) { grid-column:span 2; }
+    #setup-overlay .setup-grid, #setup-overlay .unit-section { margin:0!important; }
+  }
+}

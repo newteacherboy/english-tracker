@@ -126,7 +126,7 @@ function pathMarkup(steps,current,learn){
  return '<section class="rt-path rt-v3-map" data-route-map="'+map.key+'" aria-label="'+esc(level)+' · Öğrenme durakları"><header class="rt-v3-summary"><button type="button" class="rt-v3-level" data-rt="all" aria-label="'+(learn?'Öğrenme Yolum':'Okul Yolum')+' tüm durakları göster">'+icon('book')+'<span><b>'+esc(level)+(learn?'':' · Ünite '+info.unit)+'</b><small>'+done+' / '+total+' durak tamamlandı</small><progress value="'+done+'" max="'+Math.max(1,total)+'" aria-label="'+esc(level)+' ilerlemesi"></progress></span></button><button type="button" class="rt-v3-switch" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('switch')+'</button></header><div class="rt-v3-canvas"><div class="rt-v3-art" aria-hidden="true"></div><div class="rt-v3-scroll" tabindex="0" role="region" aria-label="'+(learn?'Öğrenme Yolu':'Okul Yolum')+' · tüm durakları kaydırarak keşfet"><div class="rt-flow-world" style="height:'+map.height+'px">'+mapRows(map,map.from,map.to)+'</div></div><aside class="rt-v3-tools" aria-label="Parkur araçları"><button type="button" data-rt="plan">'+icon('calendar')+'<span>Planım</span><small>Bugünün dersleri</small></button><button type="button" data-rt="missions">'+icon('tasks')+'<span>Görevler</span><small>Günlük ve haftalık</small></button>'+chestMarkup()+'</aside></div><div class="rt-continue">'+(active?.available?'<button type="button" class="rt-start '+(learn?'':'dm-map-continue')+'" '+(learn?'data-rt="continue"':'data-rt="school-stop" data-b="'+active.b+'" data-d="'+active.d+'"')+'>'+icon('play')+' Devam et</button>':'<span class="rt-v3-empty">Parkurun hazırlanıyor…</span>')+'</div></section>';
 }
 const medalParrot='<svg class="rt-medal-parrot" viewBox="0 0 64 64" aria-hidden="true"><path class="rt-medal-feather" d="M19 24c-7-3-6-9 3-10l9 1c-9-5-5-13 4-11 7 2 13 7 14 14-3 5-11 7-19 8z"/><path class="rt-medal-head" d="M47 20c-10-4-24 1-32 9l-7 9 8-1c-5 6-6 15 0 20l5-3c6 7 19 9 29 3l-4-7 5-14c3-7 1-12-4-16z"/><path class="rt-medal-cheek" d="M43 35c-6 2-8 7-7 12 1 6 5 9 10 12l4-2-4-8 7-10z"/><path class="rt-medal-beak" d="M50 32c9-1 14 7 11 15l-3 7c-2-5-6-7-13-7-2-6 0-12 5-15z"/><circle cx="34" cy="36" r="6"/><circle class="rt-medal-eye" cx="35" cy="36" r="1.4" fill="currentColor" stroke="none"/></svg>';
-function medalLayout(steps,current,learn,top,row){
+function medalLayout(steps,learn,top,row){
  const unitNames=new Map();
  if(!learn)for(const word of window.masterKelimeHavuzu||[]){
   const key=Number(word.sinif)+':'+Number(word.unite),name=String(word.unit_name||word.unit_title||'').trim();
@@ -141,10 +141,10 @@ function medalLayout(steps,current,learn,top,row){
    grade+'. Sınıf · '+(unitNumber?unitNumber+'. Ünite':'Karışık üniteler');
   const boundary=i>0&&key!==previousKey;
   previousKey=key;
-  if(boundary)extra+=60+(i===current?70:i===current+1?38:0);
-  const y=top+i*row+extra+(i>current?30:i<current?-35:0);
-  const dividerY=y-(i===current?116:i===current+1?78:72);
-  return {y,divider:boundary?{y:dividerY,section,title}:null};
+  if(boundary)extra+=60;
+  const y=top+i*row+extra;
+  const dividerY=y-(row+60)/2;
+  return {y,key,divider:boundary?{y:dividerY,section,title}:null};
  });
 }
 function medalDivider(divider){
@@ -159,21 +159,22 @@ function medalRow(map,step,i){
  const active=i===current,locked=!step.available,start=active&&!locked,n=routeNumber(step,i,learn);
  // Öğrenme Yolu: her durak yeni başlangıç olarak seçilebilir; Okul Yolum etkilenmez.
  const sectionStart=learn&&!active;
- const offset=i-current,lanes=[47,33,31,43,60,62,52,36],x=lanes[(offset%lanes.length+lanes.length)%lanes.length];
+ const x=i%2===0?63:35;
  const {y,divider}=map.layout[i];
  const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
- const disc=locked?icon('lock'):medalParrot,badge=map.badges?.get(i);
+ const frame=start?'<span class="rt-medal-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>':'';
+ const disc=locked?icon('lock'):start?icon('play'):medalParrot,badge=map.badges?.get(i);
  const collectible=badge?window.dmRouteBadges.mapMarkup(badge,y+5,badge===map.freshBadge):'';
  return medalDivider(divider)+collectible+'<div class="rt-medal-row'+(active?' is-current':'')+(i===map.celebrate?' is-celebrating':'')+'" style="--stop-x:'+x+'%;--stop-y:'+y+'px">'+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
   (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?routeNumber(map.steps[current],current,learn):'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
-  (step.done?starsMarkup(step,learn):'')+'<span class="rt-medal-disc">'+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+
-  (start?'<span class="rt-medal-start-label">'+caption+' <span aria-hidden="true">›</span></span>':'')+'</button>'+
+  (step.done?starsMarkup(step,learn):'')+'<span class="rt-medal-disc">'+frame+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+
+  '</button>'+
   (sectionStart?'<button type="button" class="rt-medal-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
-  (active?img('papi-medal.webp','rt-medal-papi'):'')+'</div>';
+  '</div>';
 }
 function medalRows(map,from,to){
  return map.steps.slice(from,to).map((step,k)=>{
@@ -195,6 +196,14 @@ function updateMedalWindow(windowEl,map,from,to){
  if(from<start)windowEl.insertAdjacentHTML('afterbegin',medalRows(map,from,start));
  if(end<to)windowEl.insertAdjacentHTML('beforeend',medalRows(map,end,to));
 }
+function medalSectionProgress(map){
+ const section=map.layout[map.current];
+ if(!section)return null;
+ let from=map.current,to=map.current+1;
+ while(map.layout[from-1]?.key===section.key)from--;
+ while(map.layout[to]?.key===section.key)to++;
+ return {total:to-from,done:map.steps.slice(from,to).filter(step=>step.done).length};
+}
 function medalRouteMarkup(steps,current,learn){
  const active=steps[current],title=learn?'Öğrenme Yolum':'Okul Yolum',info=schoolInfo(active);
  const subtitle=learn?[active?.cefr,active?.theme].filter(Boolean).join(' · '):active?info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':info.unit):'';
@@ -202,8 +211,8 @@ function medalRouteMarkup(steps,current,learn){
  const sameStop=(a,b)=>a&&b&&(learn?a.id===b.id:a.b===b.b&&a.d===b.d);
  const completed=previous?.learn===learn&&previous.owner===owner&&prior&&!prior.done
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
- const map={steps,current,learn,owner,key:++mapSerial,top:current===0?125:82,row:94,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
- map.layout=medalLayout(steps,current,learn,map.top,map.row);
+ const map={steps,current,learn,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
+ map.layout=medalLayout(steps,learn,map.top,map.row);
  map.badges=window.dmRouteBadges?.milestones(steps,learn?'learning':'school');
  if(completed>=0&&map.badges){
   map.freshBadge=[...map.badges].find(([end,badge])=>badge.earned&&completed>=badge.first&&completed<=end&&!([...previous.badges?.values()||[]].some(old=>old.id===badge.id&&old.earned)))?.[1];
@@ -211,11 +220,14 @@ function medalRouteMarkup(steps,current,learn){
  }
  map.height=(map.layout.at(-1)?.y??map.top)+map.row+55;
  routeMap=map;
+ const progress=medalSectionProgress(map);
+ const progressLabel=progress?progress.done+' / '+progress.total+' durak':'';
+ const progressMarkup=progress?'<span class="rt-route-progress" aria-hidden="true"><progress max="'+progress.total+'" value="'+progress.done+'"></progress><span>'+progressLabel+'</span></span>':'';
  // [24 Kas 2026] Parkurdaki Sürpriz Yumurta (her 3 durakta çatlayan) tamamen kaldırıldı; sunucuya istek atılmaz.
 
  return '<section class="bi-scene rt-medal-route'+(learn?'':' rt-medal-school')+'" data-route-map="'+map.key+'" aria-label="'+title+'">'+
-  '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc(title+' · '+subtitle+' · Tüm durakları göster')+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span></span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button><button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button></div>'+
-  '<details class="rt-agenda"><summary>'+icon('calendar')+'Ajandam</summary>'+
+  '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc([title,subtitle,progress?progressLabel+' tamamlandı':'','Tüm durakları göster'].filter(Boolean).join(' · '))+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span>'+progressMarkup+'</span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button><button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button></div>'+
+  '<details class="rt-agenda"><summary><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="6" width="26" height="23" rx="4" fill="#fff3d8" stroke="#2263a4"/><path d="M4 13h24M9 3v7m14-7v7M9 18h3m5 0h3m-11 5h3m5 0h3" stroke="#2263a4"/><circle cx="24" cy="20" r="2.8" fill="#f86161" stroke="none"/></svg>Ajandam</summary>'+
    '<div class="rt-medal-tools rt-agenda-actions">'+
    '<button type="button" data-rt="plan" aria-label="Planım">'+icon('calendar')+'<span>Plan</span></button>'+
    '<button type="button" data-rt="missions" aria-label="Haftalık Görevler">'+icon('tasks')+'<span>Görevler</span></button>'+
@@ -253,7 +265,12 @@ function mountScrollable(root){
  }
  function schedule(){if(queued)return;queued=true;requestAnimationFrame(draw);}
  scroll.addEventListener('scroll',schedule,{passive:true});
- const destination=()=>Math.max(0,(map.layout?.[map.current]?.y??top+map.current*row)-scroll.clientHeight*(back ? .34 : .45));
+ const destination=()=>{
+  const target=(map.layout?.[map.current]?.y??top+map.current*row)-scroll.clientHeight*(back ? .34 : .45);
+  const firstStop=map.layout?.[0]?.y??top;
+  // Leave room for the first stop and its stars when starting near the top.
+  return target<firstStop+54?0:target;
+ };
  const focus=()=>{if(!el.isConnected||map!==routeMap)return;scroll.scrollTop=destination();draw();map.celebrate=-1;map.freshBadge=null;};
  if(back)back.onclick=()=>{
   scroll.scrollTo({top:destination(),behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});

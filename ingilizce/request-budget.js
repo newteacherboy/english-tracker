@@ -22,7 +22,7 @@
     'sosyalOgrencilerGetir','ekVeriGetir','seviyeDurumu','seviyeLigListesi',
     'yayinOzellikleri','dersKonulariGetir','akisTumu','duellolarim','sosyalDurum',
     'oyunEslesmelerim','takipDavetListesi','kategorileriGetir','KOK','announcementInbox','teacherNotificationSummary','safetyStatus',
-    'memberStatus','ogretmenBilgim','ogretmenSohbetListesi','sohbetGetir','benimIstatistik',
+    'memberStatus','ogretmenBilgim','benimIstatistik',
     'akisOlaylariGetir','odevlerim','etkinlikleriGetir','videolariGetir','buyuSeviyeIlerlemeGetir']);
   const liveReads=new Set(['oyunEslesmeDurum','aktifDurum']);
   // [18 Kas 2026] Supabase yükü: öğretmen panelinde sınıf (katılımcı) oturumunun sunucunun zaten reddettiği
@@ -57,8 +57,8 @@
     seviyeLigListesi:60000,yayinOzellikleri:300000,dersKonulariGetir:300000,kategorileriGetir:300000,
     duellolarim:30000,akisTumu:15000,KOK:20000,
     sosyalDurum:30000,takipDavetListesi:30000,oyunEslesmelerim:10000,announcementInbox:300000,teacherNotificationSummary:110000,
-    safetyStatus:300000,memberStatus:30000,ogretmenBilgim:60000,ogretmenSohbetListesi:15000,
-    sohbetGetir:10000,benimIstatistik:60000,akisOlaylariGetir:60000,odevlerim:60000,
+    safetyStatus:300000,memberStatus:30000,ogretmenBilgim:60000,
+    benimIstatistik:60000,akisOlaylariGetir:60000,odevlerim:60000,
     etkinlikleriGetir:60000,videolariGetir:60000,buyuSeviyeIlerlemeGetir:30000};
   const memory=new Map(),pending=new Map(),failures=new Map(),queues=new Map();
   const stats={network:0,cacheHits:0,joined:0,batches:0,batchItems:0,backoffHits:0};

@@ -183,7 +183,7 @@ export class DijiMeduBridge {
           body: JSON.stringify({ action: 'status' })
         });
         const status = await response.json();
-        if (response.ok && status.role === 'student' && status.plan === 'premium_pro') this.verifiedProTier = status.plan;
+        if (response.ok && status.role === 'student' && (status.plan === 'premium_pro' || host.dmGamePreview?.fromStatus(status))) this.verifiedProTier = 'premium_pro';
       }
       if (!this.verifiedProTier) return;
 

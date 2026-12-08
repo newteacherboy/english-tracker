@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const {JSDOM}=require('jsdom');
 const code=fs.readFileSync('ingilizce/parent-center.js','utf8');
 const flush=()=>new Promise(r=>setTimeout(r,10));
-function fixture(student=false,questionType="choice",poolCount=1,coded=false,savedCodeSession=false){
+function fixture(student=false,questionType="choice",poolCount=1,coded=false,savedCodeSession=false,homeworkResponse={homeworks:[]}){
  const dom=new JSDOM('<main id="parentApp"></main>',{url:'https://app.test/veli-paneli.html'+(student?'?ogrenci=1':''),runScripts:'outside-only'});
  const w=dom.window,calls=[],sounds=[];w.dmAnswerAudio={play:(...args)=>sounds.push(args)};
  w.HTMLElement.prototype.scrollIntoView=()=>{};
@@ -19,11 +19,17 @@ function fixture(student=false,questionType="choice",poolCount=1,coded=false,sav
  w.fetch=async(_url,options)=>{
   const body=JSON.parse(options.body);calls.push(body);
   if(body.islem==='parentCodeLogin')return {ok:true,json:async()=>({ok:true,token:'code-parent-token'})};
+  if(body.islem==='parentHomeworks')return {ok:true,json:async()=>({ok:true,...homeworkResponse})};
+  if(body.islem==='parentHomeworkOpen')return {ok:true,json:async()=>({ok:true,homework:homeworkResponse.work})};
+  if(body.islem==='parentHomeworkSubmit'){
+   homeworkResponse.homeworks[0].done=true;
+   return {ok:true,json:async()=>({ok:true,saved:true,correct:2,total:2})};
+  }
   if(body.islem==='parentGoal')dashboard.goal={days:body.days,minutes:body.minutes};
   const result=body.islem==='parentStart'?{ok:true,practice:{...practice,kind:body.kind,feature:body.feature,settings:{...body.settings,words:dashboard.words},question:{...practice.question,type:body.settings.types[0]}}}:body.islem==='parentMe'?{ok:true,parent,children:[child]}:body.islem==='parentStudentPractice'?{ok:true,practices:[practice]}:body.islem==='parentResume'||body.islem==='parentStudentResume'?{ok:true,practice}:body.islem==='parentPool'?{ok:true,words:Array.from({length:poolCount},()=>({en:'apple'}))}:body.islem==='parentAnswer'||body.islem==='parentStudentAnswer'?{ok:true,practice:{...practice,cursor:1,correct:1,answers:[{en:'apple',tr:'elma',correct:true}]}}:{ok:true,...dashboard};
   return {ok:true,json:async()=>result};
  };
- w.eval(code);return {w,calls,sounds};
+ w.eval(fs.readFileSync('ingilizce/parent-homework.js','utf8'));w.eval(code);return {w,calls,sounds};
 }
 test('a parent can enter a student code and the workspace opens directly for that child',async()=>{
  const {w,calls}=fixture(false,'choice',1,true);
@@ -54,7 +60,7 @@ test('a parent can enter a student code and the workspace opens directly for tha
   assert.equal(calls[2].parentToken,'code-parent-token');
   assert.match(w.document.querySelector('.pc-child-picker').textContent,/Test Çocuk/);
   w.document.querySelector('[data-tab="family"]').click();await flush();
-  assert(!w.document.querySelector('[data-action="link-code"], [data-action="create-child"], [data-action="switch-student"]'));
+  assert(!w.document.querySelector('[data-action="link-code"], [data-action="create-child"]'));
   assert.equal(w.localStorage.getItem('ing_token'),'student-token');
  }finally{w.close();}
 });
@@ -73,9 +79,43 @@ test('an existing code session resumes without a sign-in prompt and closes on si
   assert(w.document.querySelector('[data-form="code-login"]'));
  }finally{w.close();}
 });
+test('homework tab refreshes assigned work and shows a retry if the list was unavailable',async()=>{
+ const response={};
+ const {w,calls}=fixture(false,'choice',1,true,true,response);
+ try{
+  await flush();w.document.querySelector('[data-tab="homework"]').click();await flush();
+  assert.match(w.document.body.textContent,/Ödevler şu anda yüklenemedi/);
+  assert(!w.document.body.textContent.includes('Henüz atanmış ödev yok'));
+  response.homeworks=[{id:42,kind:'hikaye',title:'The Red Scarf',done:true,dueDate:'2026-12-03'},{id:43,kind:'ders',title:'Alphabet and spelling',done:false}];
+  w.document.querySelector('[data-action="retry-homeworks"]').click();await flush();
+  assert.match(w.document.querySelector('.is-done.pc-hw-card').textContent,/The Red Scarf/);
+  assert.match(w.document.querySelector('.is-pending.pc-hw-card').textContent,/Alphabet and spelling/);
+  assert.deepEqual(calls.slice(-2).map(call=>call.islem),['parentHomeworks','parentHomeworks']);
+ }finally{w.close();}
+});
+test('teacher homework opens, submits and can be replayed without leaving the parent session',async()=>{
+ const homework={id:42,title:'Hikâye ödevi',kind:'hikaye',version:'v1',content:{level:'A1',lines:[['Ada','Hello.']]},questions:[{type:'choice',prompt:'First?',options:['Hello']},{type:'writing',prompt:'Second?'}]};
+ const {w,calls}=fixture(false,'choice',1,true,true,{homeworks:[{id:42,kind:'hikaye',title:homework.title,done:false}],work:homework});
+ const find=selector=>w.document.querySelector(selector);
+ const submit=()=>find('[data-hw-question]').dispatchEvent(new w.Event('submit',{bubbles:true,cancelable:true}));
+ try{
+  await flush();find('[data-tab="homework"]').click();await flush();find('[data-action="hw-start"]').click();await flush();
+  assert.match(find('#pcAssignedHomework').textContent,/Hello/);
+  find('[data-hw-begin]').click();find('[data-hw-option]').click();submit();
+  assert(!calls.some(call=>call.islem==='parentHomeworkSubmit'));
+  const answer=find('[name="answer"]');answer.value='Hello';answer.dispatchEvent(new w.Event('input',{bubbles:true}));submit();await flush();
+  assert.match(find('#pcAssignedHomework').textContent,/Ödev teslim edildi/);
+  const request=calls.find(call=>call.islem==='parentHomeworkSubmit');
+  assert.deepEqual(request.answers,['Hello','Hello']);assert.equal(request.parentToken,'code-parent-token');assert.equal(request.assignmentId,'42');
+  find('[data-hw-return]').click();await flush();assert.match(find('[data-action="hw-start"]').textContent,/Tekrar Çöz/);
+  find('[data-action="hw-start"]').click();await flush();assert(find('[data-hw-begin]'));
+  assert(!calls.some(call=>call.islem==='parentSwitchStudent'));
+  assert.equal(w.localStorage.getItem('ing_token'),'student-token');
+ }finally{w.close();}
+});
 test('parent workspace changes tabs, configures a test and persists a single answer',async()=>{
  const {w,calls}=fixture();try{
-  await flush();assert.equal(w.document.querySelectorAll('.pc-nav button').length,4);
+  await flush();assert.equal(w.document.querySelectorAll('.pc-nav button').length,5);
   w.document.querySelector('[data-tab="practice"]').click();await flush();
   w.document.querySelector('[data-action="setup"]').click();await flush();
   assert(w.document.querySelector('[name="types"][value="image"]'));

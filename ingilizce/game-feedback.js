@@ -86,6 +86,7 @@ function claimFailed(o,status){const f=claimFails.get(o.runId)||{n:0,next:0};f.n
  if([400,403,404,409,422].includes(status)&&f.n>=3){remove(o.runId);claimFails.delete(o.runId);return true;}return false;}
 async function claim(o){if(!student()||inflight.has(o.runId))return;inflight.add(o.runId);const owner=name();let httpStatus=0;try{const r=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'seviyeOyunOdulu',ogrenci:owner,t:localStorage.getItem('ing_token')||'',...o}),keepalive:true});httpStatus=r.status;const d=await r.json();if(!r.ok||!d.ok)throw Error(d.mesaj||'Ödül kaydedilemedi');claimFails.delete(o.runId);if(owner!==name())return;remove(o.runId);if(d.reason==='needs_recovery'){rememberRecovery(o);if(activeRun===o.runId)renderRecovery(o,d);else recoveryReminder();}else if(d.reason!=='incomplete'&&d.reason!=='practice_unavailable')clearRecovery(o);if(d.yo){applyRewardState(d.yo,owner);window.dmProgression?.refresh(true);}if(d.nextStart?.ok)window.dmVerifiedGames?.prefetch?.(owner,d.nextStart);window.dmRewardFx?.result({xp:d.xp,gold:d.gold},'game:'+o.runId);showReward(d,o.runId);document.dispatchEvent(new CustomEvent('dm:reward-result',{detail:{runId:o.runId,game:o.game,stopNo:o.stopNo,ok:true,xp:d.xp,gold:d.gold,reason:d.reason}}));}catch(e){const dropped=claimFailed(o,httpStatus);document.dispatchEvent(new CustomEvent('dm:reward-result',{detail:{runId:o.runId,ok:false,error:e.message,dropped}}));console.warn('[Ödül kaydı]',o.game,o.stopNo||'',e.message);if(activeRun===o.runId)resultStatus('Ödül kaydedilemedi: '+e.message+(dropped?'.':'. Kaydın saklandı; tekrar denenecek.'));}finally{inflight.delete(o.runId);}}
 window.ocOdulVer=function(o){if(!student()||!o?.runId||o.puanSurum!==3)return null;
+if(o.oyunKey==='ba'&&inflight.has(o.runId))return {pending:true,al:0,xp:0};
 // Harf Adasi replaces the old letter-click handlers. Legacy result wrappers can
 // overwrite its correct/incorrect counts with zero, so use the authoritative
 // OC result for the SAME run before sending the server reward claim.
@@ -155,14 +156,60 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
    }
   }catch{}
  }
+ // Keep the dialogue alive until every sentence has finished on the device.
+ function speakDialogue(u,ticket){
+  const lines=u.text.trim().split(/(?<=[.!?])\s+/);
+  let index=0,retried=false,announced=false;
+  function next(){
+   if(ticket!==voiceGeneration)return;
+   const part=new window.SpeechSynthesisUtterance(lines[index]);
+   for(const key of ['lang','rate','pitch','volume'])part[key]=u[key];
+   if(u.voice)part.voice=u.voice;
+   let active=true;
+   const current=()=>active&&ticket===voiceGeneration;
+   function fail(event){
+    if(!current())return;
+    active=false;
+    clearTimeout(pendingSpeakTimer);
+    if(retried){cancelNativeIfBusy();u.onerror?.(event);return;}
+    retried=true;
+    cancelNativeIfBusy();
+    pendingSpeakTimer=setTimeout(next,120);
+   }
+   part.onstart=()=>{
+    if(!current())return;
+    clearTimeout(pendingSpeakTimer);
+    pendingSpeakTimer=setTimeout(()=>fail({error:'synthesis-failed'}),Math.max(6000,part.text.length*180));
+    if(!announced){announced=true;u.onstart?.();}
+   };
+   part.onerror=fail;
+   part.onend=()=>{
+    if(!current())return;
+    active=false;
+    clearTimeout(pendingSpeakTimer);
+    retried=false;
+    if(++index===lines.length){u.onend?.();return;}
+    pendingSpeakTimer=setTimeout(next,0);
+   };
+   pendingSpeakTimer=setTimeout(()=>fail({error:'synthesis-unavailable'}),3500);
+   try{nativeSpeak(part);}catch{fail({error:'synthesis-failed'});}
+  }
+  next();
+ }
  function startNativeSpeak(u,ticket){
   const run=()=>{
    if(ticket!==voiceGeneration)return;
    pendingSpeakTimer=0;
    try{
+    if(!/^tr/i.test(u.lang||'')){
+     const voice=englishVoice();
+     u.lang=voice?.lang||u.lang||'en-US';
+     u.voice=voice||u.voice||null;
+    }
     if(synth.paused)synth.resume();
     if(u.voice&&u.voice.localService===false&&Number(u.pitch)>1.05)u.pitch=1;
-    nativeSpeak(u);
+    if(u.dmPapiDialogue===true)speakDialogue(u,ticket);
+    else nativeSpeak(u);
    }catch{u.onerror?.({error:'synthesis-failed'});}
   };
   if(synth.speaking||synth.pending||synth.paused)cancelNativeIfBusy();
@@ -183,25 +230,27 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
  };
  synth.speak=function(u){
   if(!u||!String(u.text||'').trim())return;
-  if(window.dmGameVoiceBlocked())return;
+  const papiDialogue=u.dmPapiDialogue===true&&!!document.querySelector('#tab-sohbet.active .ys-call');
+  if(!papiDialogue&&window.dmGameVoiceBlocked())return;
   voiceGeneration++;clearTimeout(speechTimer);clearTimeout(pendingSpeakTimer);pendingSpeakTimer=0;
   const ticket=voiceGeneration;
   try{
-   if(!/^tr/i.test(u.lang||'')){
-    const voice=englishVoice();
-    u.lang=voice?.lang||u.lang||'en-US';
-    if(voice)u.voice=voice;
-   }
+
    u.volume=Number.isFinite(u.volume)?Math.min(1,Math.max(0,u.volume)):1;
    const onstart=u.onstart,onend=u.onend,onerror=u.onerror;let started=false,fellBackToNative=false;
    const shared=window.dmSharedVoice,turkish=/^tr(?:[-_]|$)/i.test(u.lang||'');
    u.onstart=function(e){if(ticket===voiceGeneration){started=true;clearTimeout(speechTimer);listeningStatus('');}onstart?.call(this,e);};
    u.onend=function(e){if(ticket===voiceGeneration)clearTimeout(speechTimer);onend?.call(this,e);};
+   function fallBackToNative(){
+    if(fellBackToNative)return;
+    fellBackToNative=true;
+    clearTimeout(speechTimer);
+    shared?.cancel();
+    startNativeSpeak(u,ticket);
+   }
    u.onerror=function(e){
-    if(ticket===voiceGeneration&&!turkish&&!fellBackToNative&&e?.error==='audio-unavailable'){
-     fellBackToNative=true;
-     clearTimeout(speechTimer);
-     startNativeSpeak(u,ticket);
+    if(ticket===voiceGeneration&&!turkish&&!fellBackToNative&&(e?.error==='audio-unavailable'||papiDialogue&&e?.error==='not-allowed')){
+     fallBackToNative();
      return;
     }
     if(ticket===voiceGeneration&&!['canceled','interrupted'].includes(e?.error)){
@@ -216,7 +265,7 @@ if('speechSynthesis'in window&&typeof window.SpeechSynthesisUtterance==='functio
     cancelNativeIfBusy();
     if(!shared.play(u)){shared.cancel();if(turkish){u.onerror?.({error:'audio-unavailable'});return;}fellBackToNative=true;startNativeSpeak(u,ticket);}
    }else{shared?.cancel();if(turkish){cancelNativeIfBusy();u.onerror?.({error:'turkish-recording-missing'});return;}fellBackToNative=true;startNativeSpeak(u,ticket);}
-   if(!started)speechTimer=setTimeout(()=>{if(ticket===voiceGeneration&&!started)listeningStatus('Ses başlamadı. Bağlantını ve medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);},4500);
+   if(!started)speechTimer=setTimeout(()=>{if(ticket!==voiceGeneration||started)return;if(papiDialogue&&!fellBackToNative){fallBackToNative();return;}listeningStatus('Ses başlamadı. Bağlantını ve medya sesini kontrol edip Dinle düğmesine tekrar dokun.',u.text);},4500);
   }catch{listeningStatus('Ses açılamadı. Dinle düğmesine tekrar dokun.',u.text);}
  };
 }

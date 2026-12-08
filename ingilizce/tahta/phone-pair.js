@@ -10,6 +10,8 @@
 
   const root = document.getElementById('ppRoot');
   const params = new URLSearchParams(location.search);
+  const teacherMode = params.get('ogretmen') === '1';
+  const panelUrl = teacherMode ? '../?ogretmen=1' : '../';
 
   let currentPairToken = String(params.get('p') || '').trim();
   let currentManualCode = normalizeCode(params.get('kod') || params.get('code') || '');
@@ -392,38 +394,38 @@
   }
 
   function renderApproved(res) {
+    window.dmBoardRemote.phone(root, res.pairingId, activeToken,
+      () => api('smartboardRevoke', { pairingId: res.pairingId }, activeToken), panelUrl);
+  }
+
+  function resumeRemote(id) {
+    // Use the same account as the panel that supplied the active board.
+    try {
+      if (teacherMode) {
+        const session = JSON.parse(sessionStorage.getItem('dm_tp_session') || 'null');
+        if (!session?.smartboard) {
+          activeToken = session?.teacherToken || '';
+          if (!activeToken) {
+            const last = JSON.parse(localStorage.getItem('dm_last_account_v1') || 'null');
+            if (last?.kind === 'teacher') activeToken = last.token || '';
+          }
+        }
+      } else {
+        activeToken = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
+      }
+    } catch {}
+    const validId = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id);
+    if (validId && typeof activeToken === 'string' && activeToken.length >= 16) {
+      renderApproved({ pairingId: id });
+      return;
+    }
     root.innerHTML = `
       <div class="pp-hero">
-        <img src="../discovery-assets/papi-kutlama.webp" alt="Papi Kutlama" width="96" height="96">
-        <h1>Tahta Açıldı!</h1>
-        <p><strong>${esc(res.boardLabel || 'Akıllı Tahta')}</strong> birkaç saniye içinde Sınıf Oyunları ekranına geçecek.</p>
+        <h1>Kumanda açılamadı</h1>
+        <p>${validId ? 'Öğretmen paneline dönüp açık tahtanı tekrar seç.' : 'Tahta bağlantısı geçersiz.'}</p>
       </div>
-      <div class="pp-info-box">
-        <strong>🎓 ${esc(res.teacherName || 'Öğretmen')}</strong>
-        <span>Telefonundaki oturumun normal şekilde devam eder. Dilediğin zaman tahtayı buradan kapatabilirsin.</span>
-      </div>
-      <p id="ppStatus" class="pp-status" role="status"></p>
-      <div class="pp-actions">
-        <button id="ppEndBoardBtn" type="button" class="pp-btn pp-btn-danger">⏹ Bu Tahtanın Oturumunu Bitir</button>
-        <a class="pp-btn pp-btn-teal" href="../">Uygulamaya Dön</a>
-      </div>
+      <div class="pp-actions"><a class="pp-btn pp-btn-teal" href="${panelUrl}">Panele Dön</a></div>
     `;
-
-    const endBtn = document.getElementById('ppEndBoardBtn');
-    const statusEl = document.getElementById('ppStatus');
-    endBtn.onclick = async () => {
-      endBtn.disabled = true;
-      statusEl.textContent = '';
-      try {
-        await api('smartboardRevoke', { pairingId: res.pairingId }, activeToken);
-        endBtn.textContent = '✓ Tahta Oturumu Kapatıldı';
-        statusEl.style.color = '#0a6359';
-        statusEl.textContent = 'Akıllı tahta QR ekranına döndürüldü. Telefon oturumun açık kalmaya devam ediyor.';
-      } catch (err) {
-        statusEl.textContent = err.message || 'Tahta oturumu kapatılamadı.';
-        endBtn.disabled = false;
-      }
-    };
   }
 
   async function inspectFlow() {
@@ -474,6 +476,12 @@
     const pairing = result.pairing || { status: 'not_found' };
     const auth = result.auth || { loggedIn: false, eligible: false };
 
+    let previousId;
+    try { previousId = sessionStorage.getItem('dm_remote_id'); } catch {}
+    if (pairing.id === previousId && activeToken && ['approved','claimed'].includes(pairing.status)) {
+      renderApproved({pairingId:pairing.id});
+      return;
+    }
     if (pairing.status !== 'pending') {
       renderPairingExpired(pairing.status);
       return;
@@ -487,6 +495,11 @@
       return;
     }
     renderConfirm(pairing, auth);
+  }
+
+  if (params.has('kumanda')) {
+    resumeRemote(params.get('kumanda'));
+    return;
   }
 
   // Boot: on iPhone/Android mobile web browser (app not installed), redirect to App Store / Google Play

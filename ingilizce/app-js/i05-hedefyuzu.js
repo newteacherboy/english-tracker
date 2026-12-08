@@ -16,7 +16,6 @@
   const ARACLAR = [
     { ad:'Günlük hedef', alt:'', html:'', ac:() => { window.yoGomuluHedef = null; yoHedefAc(); } },
     { ad:'Yardım', alt:'Portaldaki her şeyin açıklaması', html:'<div class="yb-yardim"><span>❓</span></div>', ac:() => yardimAc() },
-    { ad:'AI Koç', alt:'Öğretmenine mesaj bırak', html:'<div class="yb-ai"><span>🤖</span></div>', ac:() => aiModalAc() }
   ];
   function aracGuncelle() {
     ARACLAR[0].html = hedefYuzu();

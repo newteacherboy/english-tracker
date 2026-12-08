@@ -937,9 +937,6 @@ async function dijiKelimeHavuzunuYukle() {
                 document.addEventListener('visibilitychange', dcSayacDurumGuncelle);
                 window.addEventListener('blur', dcSayacDurumGuncelle);
                 window.addEventListener('focus', dcSayacDurumGuncelle);
-                let ogrenciSohbetPolling = null;
-                let ogretmenSohbetPolling = null;
-                let ogretmenAktifSohbetOgrenci = null;
                 function oyunIcinAktifIsim() { return siniftaOynananOgrenci || aktifOgrenciAdi; }
                 let gelisimChartInstance = null, kriterChartInstance = null, denemeChartInstance = null;
                          masterKelimeHavuzu = [];
@@ -1046,137 +1043,7 @@ async function dijiKelimeHavuzunuYukle() {
                                ogretmenSelectDoldur();
                     rubricGridleriOlustur();
                     ozellikSecDoldur();
-                   ogretmenMenuOkunmamisGuncelle();
-
-setInterval(() => {
-    if (document.hidden) return;
-    ogretmenMenuOkunmamisGuncelle();
-}, 300000);
                 }, {once:true});
-
-                // --- YEREL AKILLI ASİSTAN & İLETİŞİM KONTROLÜ MİMARİSİ ---
-                        function aiModalAc() { 
-                    document.getElementById('aiChatModal').style.display = 'flex'; 
-                    document.getElementById('aiSoruHakInfo').innerHTML = "💬 DijiMedu'ya doğrudan mesaj bırakabilirsin";
-                    misafirBilgiKontrol();
-                    sohbetGecmisiniYukle();
-                    if (ogrenciSohbetPolling) clearInterval(ogrenciSohbetPolling);
-                    ogrenciSohbetPolling = setInterval(sohbetGecmisiniYukle, 15000);
-                }
-                function aiModalKapat() {
-                    document.getElementById('aiChatModal').style.display = 'none';
-                    if (ogrenciSohbetPolling) clearInterval(ogrenciSohbetPolling);
-                    ogrenciSohbetPolling = null;
-                }
-
-                function misafirBilgiKontrol() {
-                    let footerArea = document.getElementById('aiFooterArea');
-                    let inputRow = document.getElementById('aiInputRow');
-                    let misafirKayit = sessionStorage.getItem("misafirBilgi");
-
-                    if (!aktifOgrenciAdi && !misafirKayit) {
-                        inputRow.style.display = "none";
-                        let formId = "misafirForm";
-                        if(!document.getElementById(formId)) {
-                            footerArea.innerHTML += `
-                                <div id="${formId}" style="display:flex; flex-direction:column; gap:5px; font-size:11px;">
-                                    <span style="color:#5b21b6; font-weight:700;">Soru sormak için lütfen bilgilerinizi yazın:</span>
-                                    <input type="text" id="misafirAd" placeholder="Adınız Soyadınız" style="padding:5px; border:1px solid #cbd5e1; border-radius:4px;">
-                                    <input type="text" id="misafirIletisim" placeholder="Telefon veya E-posta Adresiniz" style="padding:5px; border:1px solid #cbd5e1; border-radius:4px;">
-                                    <button onclick="misafirBilgiKaydet()" style="background:#7c3aed; color:white; border:none; padding:6px; border-radius:4px; font-weight:700; cursor:pointer;">Devam Et</button>
-                                </div>
-                            `;
-                        }
-                    } else {
-                        inputRow.style.display = "flex";
-                    }
-                }
-
-                function misafirBilgiKaydet() {
-                    let ad = document.getElementById('misafirAd').value.trim();
-                    let iletisim = document.getElementById('misafirIletisim').value.trim();
-                    if(!ad || !iletisim) { alert("Lütfen adınızı ve iletişim bilginizi giriniz!"); return; }
-
-                    sessionStorage.setItem("misafirBilgi", JSON.stringify({ad, iletisim}));
-                    document.getElementById('misafirForm').remove();
-                    document.getElementById('aiInputRow').style.display = "flex";
-                }
-
-
-
-                       async function sohbetGecmisiniYukle() {
-                    let body = document.getElementById('aiChatBody');
-                    let ogrenciAdi = aktifOgrenciAdi;
-                    if (!ogrenciAdi) {
-                        let mInfo = JSON.parse(sessionStorage.getItem("misafirBilgi") || "{}");
-                        ogrenciAdi = mInfo.ad || "";
-                    }
-                    if (!ogrenciAdi) return;
-
-                    try {
-                        let cevap = window.dmIncrementalReads ? await window.dmIncrementalReads.chat("sohbetGetir",ogrenciAdi) : await (await fetch(`${apiURL}?islem=sohbetGetir&ogrenci=${encodeURIComponent(ogrenciAdi)}`)).json();
-let mesajlar = Array.isArray(cevap)
-    ? cevap
-    : (cevap.messages || []);
-
-                        let sabitKarsilama = body.querySelector('.ai-msg.bot');
-                        body.innerHTML = "";
-                        if (sabitKarsilama) body.appendChild(sabitKarsilama);
-
-                        mesajlar.forEach(m => {
-                            let sinif = m.gonderen === 'ogretmen' ? 'bot' : 'user';
-                            body.innerHTML += `<div class="ai-msg ${sinif}">${guvenliMetin(m.mesaj)}</div>`;
-                        });
-
-                        body.scrollTop = body.scrollHeight;
-                    } catch (err) {
-                        console.error(err);
-                    }
-                }
-
-                      async function aiMesajGonder() {
-                    let input = document.getElementById('aiMesajInput');
-                    let body = document.getElementById('aiChatBody');
-
-                    let txt = input.value.trim();
-                    if (!txt) return;
-
-                    let ogrenciAdi = aktifOgrenciAdi;
-                    if (!ogrenciAdi) {
-                        let mInfo = JSON.parse(sessionStorage.getItem("misafirBilgi") || "{}");
-                        ogrenciAdi = mInfo.ad || "Misafir Ziyaretçi";
-                    }
-
-                    input.value = "";
-
-                    try {
-                        let response = await fetch(apiURL, {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({islem:"sohbetMesajGonder",ogrenci:ogrenciAdi,mesaj:txt})});
-                        let data = await response.json();
-
-                        if (data.ok === false || data.status === "error") {
-                            input.value = txt;
-                            body.innerHTML += `<div class="ai-msg bot">${guvenliMetin(data.mesaj || data.message || "Mesaj gönderilemedi.")}</div>`;
-                        } else if (data.status === "limit_doldu") {
-                            input.value = txt;
-                            body.innerHTML += `<div class="ai-msg bot" style="color:#b91c1c; background:#fee2e2;">⚠️ Bugünlük mesaj hakkını doldurdun (günlük limit: ${data.limit}). Yarın tekrar deneyebilir ya da rozet kazanarak hakkını artırabilirsin!</div>`;
-                        } else if (data.status === "cooldown") {
-                            input.value = txt;
-                            body.innerHTML += `<div class="ai-msg bot" style="color:#b45309; background:#fef3c7;">⏳ Çok hızlı mesaj gönderiyorsun, lütfen ${data.kalanSaniye} saniye daha bekle.</div>`;
-                        } else if (data.status === "spam") {
-                            body.innerHTML += `<div class="ai-msg user">${guvenliMetin(txt)}</div>`;
-                            body.innerHTML += `<div class="ai-msg bot" style="color:#b91c1c; background:#fee2e2;">⚠️ Anlamsız veya rastgele karakterler algılandı, mesajın DijiMedu'ya iletilmedi. Lütfen düzgün bir mesaj yaz.</div>`;
-                        } else {
-                            body.innerHTML += `<div class="ai-msg user">${guvenliMetin(txt)}</div>`;
-                            body.innerHTML += `<div class="ai-msg bot">✅ Mesajın öğretmenine iletildi, en kısa sürede buradan size dönüş sağlayacaktır. Arada girip sohbet kutusunu kontrol edin!</div>`;
-                        }
-                        body.scrollTop = body.scrollHeight;
-                    } catch (err) {
-                        console.error(err);
-                        input.value = txt;
-                        body.innerHTML += `<div class="ai-msg bot">Bağlantı hatası oluştu.</div>`;
-                    }
-                }
-
 
                 function ogretmenPaneliAc() { document.getElementById('sifreModal').style.display = 'flex'; }
 
@@ -1191,169 +1058,6 @@ let mesajlar = Array.isArray(cevap)
             document.getElementById('rubricModal').style.display = 'none';
             document.getElementById('ogretmenMenuModal').style.display = 'flex';
         }
-
-                function ogretmenMenuSohbetAc() {
-                    document.getElementById('ogretmenMenuModal').style.display = 'none';
-                    document.getElementById('ogretmenSohbetModal').style.display = 'flex';
-                    document.getElementById('ogretmenSohbetListeAlani').style.display = 'block';
-                    document.getElementById('ogretmenSohbetDetayAlani').style.display = 'none';
-                    ogretmenSohbetListesiniYukle();
-                    if (ogretmenSohbetPolling) clearInterval(ogretmenSohbetPolling);
-                    ogretmenSohbetPolling = setInterval(() => {
-                        if (document.getElementById('ogretmenSohbetDetayAlani').style.display === 'none') {
-                            ogretmenSohbetListesiniYukle();
-                        } else if (ogretmenAktifSohbetOgrenci) {
-                            ogretmenSohbetMesajlariYenile();
-                        }
-                    }, 15000);
-                }
-
-                        function ogretmenSohbetKapat() {
-                    document.getElementById('ogretmenSohbetModal').style.display = 'none';
-                    document.getElementById('ogretmenMenuModal').style.display = 'flex';
-                    if (ogretmenSohbetPolling) clearInterval(ogretmenSohbetPolling);
-                    ogretmenSohbetPolling = null;
-                    ogretmenAktifSohbetOgrenci = null;
-                }
-
-                async function ogretmenSohbetListesiniYukle() {
-                    let alan = document.getElementById('ogretmenSohbetListeAlani');
-                    try {
-                       let res = await fetch(`${apiURL}?islem=ogretmenSohbetListesi`);
-let cevap = await res.json();
-let liste = Array.isArray(cevap)
-    ? cevap
-    : (cevap.messages || []);
-
-if (!liste || liste.length === 0) {
-                            alan.innerHTML = `<p style="text-align:center; color:#94a3b8; font-size:12px; padding:20px;">Henüz hiç mesaj yok.</p>`;
-                            return;
-                        }
-
-                        alan.innerHTML = "";
-                        liste.forEach(item => {
-                            let rozetHtml = item.okunmamis > 0 ? `<span class="ogretmen-sohbet-rozet">${item.okunmamis}</span>` : "";
-                            const satir = document.createElement('button');
-                            satir.type = 'button';
-                            satir.className = 'ogretmen-sohbet-liste-satir';
-                            const initial = Array.from(String(item.ogrenci || '').trim())[0] || '?';
-                            satir.innerHTML = `
-                                <span class="dm-chat-initial" aria-hidden="true">${guvenliMetin(initial.toLocaleUpperCase('tr-TR'))}</span>
-                                <span class="dm-chat-preview">
-                                    <span class="ogretmen-sohbet-isim">${guvenliMetin(item.ogrenci)}</span>
-                                    <span class="ogretmen-sohbet-onizleme">${guvenliMetin(String(item.sonMesaj || ""))}</span>
-                                </span>
-                                ${rozetHtml}
-                                <span class="dm-chat-chevron" aria-hidden="true">›</span>
-                            `;
-                            satir.onclick = function () { ogretmenSohbetAc(item.ogrenci); };
-                            alan.appendChild(satir);
-                        });
-
-                        let toplamOkunmamis = liste.reduce((acc, i) => acc + (i.okunmamis || 0), 0);
-                        ogretmenMenuOkunmamisGuncelle(toplamOkunmamis);
-                    } catch (err) {
-                        console.error(err);
-                    }
-                }
-
-                async function ogretmenSohbetAc(ogrenciAdi) {
-                    ogretmenAktifSohbetOgrenci = ogrenciAdi;
-                    document.getElementById('ogretmenSohbetBaslikOgrenci').innerText = ogrenciAdi;
-                    document.getElementById('ogretmenSohbetListeAlani').style.display = 'none';
-                    document.getElementById('ogretmenSohbetDetayAlani').style.display = 'flex';
-                    await ogretmenSohbetMesajlariYenile();
-                }
-
-                async function ogretmenSohbetMesajlariYenile() {
-                    if (!ogretmenAktifSohbetOgrenci) return;
-                    let mesajAlani = document.getElementById('ogretmenSohbetMesajAlani');
-                    try {
-                       let cevap = window.dmIncrementalReads ? await window.dmIncrementalReads.chat("ogretmenSohbetAc",ogretmenAktifSohbetOgrenci) : await (await fetch(`${apiURL}?islem=ogretmenSohbetAc&ogrenci=${encodeURIComponent(ogretmenAktifSohbetOgrenci)}`)).json();
-let mesajlar = Array.isArray(cevap)
-    ? cevap
-    : (cevap.messages || []);
-
-mesajAlani.innerHTML = "";
-mesajlar.forEach(m => {
-                            let sinif = m.gonderen === 'ogretmen' ? 'user' : 'bot';
-                            mesajAlani.innerHTML += `<div class="ai-msg ${sinif}">${guvenliMetin(m.mesaj)}</div>`;
-                        });
-                        mesajAlani.scrollTop = mesajAlani.scrollHeight;
-                    } catch (err) {
-                        console.error(err);
-                    }
-                }
-
-                function ogretmenSohbetListesineDon() {
-                    document.getElementById('ogretmenSohbetDetayAlani').style.display = 'none';
-                    document.getElementById('ogretmenSohbetListeAlani').style.display = 'block';
-                    ogretmenAktifSohbetOgrenci = null;
-                    ogretmenSohbetListesiniYukle();
-                }
-
-                async function ogretmenCevapGonder() {
-                    const input = document.getElementById('ogretmenCevapInput');
-                    const mesaj = input.value.trim();
-                    if (!mesaj || !ogretmenAktifSohbetOgrenci || ogretmenCevapGonder.pending) return;
-                    const ogrenci = ogretmenAktifSohbetOgrenci;
-                    const draft = input.value;
-                    const button = document.getElementById('ogretmenCevapButton');
-                    const status = document.getElementById('ogretmenCevapDurum');
-                    ogretmenCevapGonder.pending = true;
-                    button.disabled = true;
-                    status.textContent = 'Gönderiliyor…';
-                    try {
-                        const response = await fetch(apiURL, {
-                            method: 'POST',
-                            headers: {'Content-Type': 'application/json'},
-                            body: JSON.stringify({islem: 'ogretmenCevapGonder', ogrenci, mesaj}),
-                            signal: AbortSignal.timeout(15000)
-                        });
-                        const result = await response.json();
-                        if (!response.ok || result.ok !== true || result.status !== 'success') {
-                            throw Error(result.mesaj || result.message || 'Mesaj gönderilemedi. Tekrar deneyin.');
-                        }
-                        if (ogretmenAktifSohbetOgrenci === ogrenci) {
-                            if (input.value === draft) input.value = '';
-                            status.textContent = 'Mesaj gönderildi.';
-                            await ogretmenSohbetMesajlariYenile();
-                        }
-                    } catch (err) {
-                        if (ogretmenAktifSohbetOgrenci === ogrenci) {
-                            status.textContent = 'Gönderim doğrulanamadı: ' + (err.message || 'Bağlantıyı kontrol edin.');
-                        }
-                        console.error(err);
-                    } finally {
-                        ogretmenCevapGonder.pending = false;
-                        button.disabled = false;
-                    }
-                }
-
-                function ogretmenMenuOkunmamisGuncelle(sayi) {
-                    let rozetGenel = document.getElementById('ogretmenGenelRozet');
-                    let rozetMenu = document.getElementById('ogretmenMenuOkunmamis');
-                    if (sayi === undefined) {
-                       fetch(`${apiURL}?islem=ogretmenSohbetListesi`).then(r => r.json()).then(cevap => {
-    let liste = Array.isArray(cevap)
-        ? cevap
-        : (cevap.messages || []);
-
-    let toplam = liste.reduce((acc, i) => acc + (i.okunmamis || 0), 0);
-                            ogretmenMenuOkunmamisGuncelle(toplam);
-                        }).catch(() => {});
-                        return;
-                    }
-                    if (sayi > 0) {
-                        rozetGenel.style.display = 'flex';
-                        rozetGenel.innerText = sayi;
-                        rozetMenu.style.display = 'inline-block';
-                        rozetMenu.innerText = sayi;
-                    } else {
-                        rozetGenel.style.display = 'none';
-                        rozetMenu.style.display = 'none';
-                    }
-                }
 
                 function ogretmenSelectDoldur() {
                     let sel = document.getElementById('rubricOgrenciSelect');
@@ -5997,16 +5701,24 @@ setTimeout(() => {
             headerEnerjiYukle();
         }
 
+        let headerEnerjiSurumu = 0, headerEnerjiIstegi = null;
         function headerEnerjiYukle() {
-            const owner = aktifOgrenciAdi;
-            if (!owner) return;
-            fetch(`${apiURL}?islem=enerjiDurumuGetir&ogrenci=${encodeURIComponent(owner)}`)
+            const owner = aktifOgrenciAdi, token = localStorage.getItem('ing_token');
+            if (!owner || window.dmSchoolLesson?.hasPendingAnswers()) return;
+            if (headerEnerjiIstegi?.owner === owner && headerEnerjiIstegi.token === token) return headerEnerjiIstegi.promise;
+            const version = headerEnerjiSurumu, request = { owner, token };
+            request.promise = fetch(`${apiURL}?islem=enerjiDurumuGetir&ogrenci=${encodeURIComponent(owner)}`, { signal: AbortSignal.timeout?.(8000) })
             .then(res => res.ok ? res.json() : null)
             .then(d => {
-                if (owner !== aktifOgrenciAdi || !headerEnerjiGoster(d?.enerjiKalan, d?.enerjiMax)) return;
+                if (owner !== aktifOgrenciAdi || token !== localStorage.getItem('ing_token') ||
+                    version !== headerEnerjiSurumu || window.dmSchoolLesson?.hasPendingAnswers() ||
+                    !headerEnerjiGoster(d?.enerjiKalan, d?.enerjiMax)) return;
                 window._kpEnerjiCache = d;
             })
-            .catch(() => {});
+            .catch(() => {})
+            .finally(() => { if (headerEnerjiIstegi === request) headerEnerjiIstegi = null; });
+            headerEnerjiIstegi = request;
+            return request.promise;
         }
         function genelEnerjiDegisimGoster(fark) {
             if (!fark) return;
@@ -6038,6 +5750,7 @@ setTimeout(() => {
             }
             let num = document.getElementById('headerEnerjiNum');
             if (num) num.innerText = max === 60 ? '∞' : kalan + '/' + max;
+            headerEnerjiSurumu++;
             window._kpEnerjiCache = { enerjiKalan: kalan, enerjiMax: max };
             window.genelEnerjiKalan = kalan;
             window.genelEnerjiMax = max;

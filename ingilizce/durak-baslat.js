@@ -4,6 +4,42 @@
    Başlatma işlemi hangi duraktan geldiyse o durağın kimliği haritada yeniden bulunur. */
 (()=>{
  'use strict';
+ const musicStart = 0.38;
+ let audio, audioPanel;
+ const audioEnabled = () => {
+  if(document.hidden || window.dmAnswerAudio?.enabled?.() === false ||
+   window.dmSoundEnabled === false || window.dmSesAcik === false || window.dmSound?.enabled === false) return false;
+  try{return localStorage.getItem('dm_sound_muted') !== '1';}catch{return true;}
+ };
+ function playAudio(){
+  if(!audioPanel?.isConnected || !audioPanel.classList.contains('ml-entry') || !audioEnabled()) return;
+  void audio.play().catch(()=>{});
+ }
+ function startAudio(modal){
+  if(!audioEnabled()) return;
+  if(!audio){
+   audio = new Audio('study-assets/durak-mor-bulutlar-v1.mp3');
+   audio.addEventListener('ended',()=>{
+    // Repeat the music after the one-shot opening chime.
+    audio.currentTime = musicStart;
+    playAudio();
+   });
+  }
+  audioPanel = modal;
+  audio.currentTime = 0;
+  playAudio();
+ }
+ function stopAudio(modal){
+  if(!audioPanel || (modal && modal !== audioPanel)) return;
+  audioPanel = null;
+  audio.pause();
+ }
+ document.addEventListener('visibilitychange',()=>{
+  if(!audioPanel) return;
+  if(document.hidden) audio.pause();
+  else playAudio();
+ });
+ window.addEventListener('pagehide',()=>stopAudio());
  function stopFor({b,d,chapter}={}){
   const stops=document.querySelectorAll('#tab-dunya .rt-medal-stop,#tab-dunya .dm-adventure-node');
   return [...stops].find(s=>s.getClientRects().length&&(
@@ -32,25 +68,33 @@
   const card=modal.querySelector('.ml-entry-card');if(!card)return;
   const a=stopFor(modal._popStop);
   const disc=a?(a.querySelector('.rt-medal-disc')||a):null;
-  modal.classList.remove('ml-pop-anchored','ml-pop-left');card.style.removeProperty('top');card.style.removeProperty('--pop-caret');
-  const gap=18,limit=reserveDockSpace(modal);
+  modal.classList.remove('ml-pop-anchored','ml-pop-above');
+  card.style.removeProperty('top');
+  card.style.removeProperty('--pop-caret');
+  const gap=14,limit=reserveDockSpace(modal);
   if(!disc)return;
   modal.classList.add('ml-pop-anchored');
-  const ch=card.offsetHeight;
-  const box=()=>{const d=disc.getBoundingClientRect(),w=(a.querySelector('.rt-medal-start-label')||a).getBoundingClientRect();return {top:d.top,left:d.left,width:d.width,height:Math.max(d.bottom,w.bottom)-d.top,bottom:Math.max(d.bottom,w.bottom)};};
-  let r=box();
-  if(r.bottom+gap+ch>limit||r.top<64){
-   const sc=scroller(disc),target=Math.max(64,limit-ch-gap-r.height);
-   const want=Math.min(target,Math.max(64,innerHeight*.18));
-   try{sc.scrollTo({top:sc.scrollTop+(r.top-want),behavior:'instant'});}catch{sc.scrollTop+=r.top-want;}
-   r=box();
+  const ch=card.offsetHeight,frame=modal.getBoundingClientRect(),sc=scroller(disc);
+  const viewportTop=window.visualViewport?.offsetTop||0;
+  const screenTop=Math.max(viewportTop+12,frame.top+12);
+  const routeTop=sc.matches('.rt-medal-scroll')?sc.getBoundingClientRect().top:frame.top;
+  const top=Math.max(screenTop,routeTop+10);
+  let r=disc.getBoundingClientRect();
+  const bottomPlacement=limit-ch-gap-r.height;
+  if(bottomPlacement>=top&&(r.top>bottomPlacement||r.top<top)){
+   sc.scrollTop+=r.top-Math.min(bottomPlacement,Math.max(top,r.top));
+   r=disc.getBoundingClientRect();
   }
-  const frame=modal.getBoundingClientRect();
-  if(r.bottom+gap+ch>limit+1||r.bottom<frame.top){modal.classList.remove('ml-pop-anchored');return;}
-  card.style.top=Math.round(r.bottom+gap-frame.top)+'px';
-  const x=Math.max(28,Math.min(card.offsetWidth-28,r.left+r.width/2-(frame.left+(frame.width-card.offsetWidth)/2)));
+  const below=r.bottom+gap+ch<=limit&&r.top>=top-10;
+  const above=r.top-gap-ch>=screenTop&&r.bottom<=limit&&r.top>=top-10;
+  if(!below&&!above){modal.classList.remove('ml-pop-anchored');return;}
+  modal.classList.toggle('ml-pop-above',!below);
+  card.style.top=Math.round((below?r.bottom+gap:r.top-gap-ch)-frame.top)+'px';
+  const x=Math.max(24,Math.min(card.offsetWidth-24,r.left+r.width/2-(frame.left+(frame.width-card.offsetWidth)/2)));
   card.style.setProperty('--pop-caret',Math.round(x)+'px');
-  modal.classList.toggle('ml-pop-left',x>card.offsetWidth*.6);
+  const number=a.querySelector('.rt-medal-stop-number')?.textContent.trim();
+  const badge=card.querySelector('.ml-entry-badge');
+  if(number&&badge)badge.textContent=number+'. Durak';
  }
 
  function place(modal,stop){
@@ -75,5 +119,5 @@
   const m=document.querySelector('#dmStoryLesson.ml-entry.ml-pop');if(m)position(m);
  },120);});
 
- window.dmDurakBaslat={place};
+ window.dmDurakBaslat={place,startAudio,stopAudio};
 })();

@@ -2,6 +2,7 @@
 <html lang="tr">
 <head>
 <base href="/">
+<script defer src="ingilizce/shared-voice.js?v=20261205-media"></script>
 <script src="ingilizce/holiday-splashes/dates.js?v=20261023-2"></script>
 <script src="ingilizce/holiday-splashes/papi-intro.js?v=20261129-papi-polish"></script><script src="ingilizce/holiday-splashes/splash.js?v=20261111-papi-giris-4"></script>
 <link rel="stylesheet" href="ingilizce/holiday-splashes/splash.css?v=20261111-pending-3">
@@ -2415,8 +2416,9 @@ function dinamikSoruGoster() {
 
     const sKutu = document.getElementById("soruSesKutusu");
     const oynatici = document.getElementById("soruSesOynatici");
+    window.dmSharedVoice?.cancel();
     window.speechSynthesis?.cancel();
-    if(veri.type === "audio") { document.getElementById("soruSesMetni").textContent = veri.speechText; oynatici.onclick = function(){ if(!window.speechSynthesis){ alert("Bu cihazda sesli okuma desteklenmiyor. Dinleme metnini açabilirsin."); return; } speechSynthesis.cancel(); const ses = new SpeechSynthesisUtterance(veri.speechText); ses.lang="en-GB"; ses.rate=.9; speechSynthesis.speak(ses); }; sKutu.style.display="block"; } else { sKutu.style.display="none"; }
+    if(veri.type === "audio") { document.getElementById("soruSesMetni").textContent = veri.speechText; oynatici.onclick = function(){ window.dmSharedVoice?.cancel(); window.speechSynthesis?.cancel(); window.dmPlayEnglishLine(veri.speechText,.9,null,()=>alert("Ses açılamadı. Dinleme metnini açabilirsin.")); }; sKutu.style.display="block"; } else { sKutu.style.display="none"; }
 
     const sAlan = document.getElementById("seceneklerAlani");
     sAlan.innerHTML = "";

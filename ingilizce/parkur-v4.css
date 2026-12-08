@@ -462,10 +462,170 @@ html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions{padding-bottom:8px!important}
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route:has(.rt-quick-actions)>.rt-medal-scroll{
  background:transparent!important;border:0!important;box-shadow:none!important;outline:0!important;border-radius:0!important;
- /* A scrolled stop fades at the top instead of exposing a hard horizontal clipping seam. */
- -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 100%);
- mask-image:linear-gradient(to bottom,transparent 0,#000 14px,#000 100%);
+ -webkit-mask-image:none;
+ mask-image:none;
 }
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route:has(.rt-quick-actions)>.rt-medal-scroll:focus-visible{
  outline:2px solid #8294ad!important;outline-offset:-2px!important;
+}
+
+/* Unit progress and the raised purple route surfaces. */
+.rt-route-progress {
+ display:flex;align-items:center;gap:7px;min-width:0;color:var(--medal-muted);
+ font:850 10px/1.2 Nunito,system-ui,sans-serif;white-space:nowrap;
+}
+.rt-route-progress progress {
+ appearance:none;width:clamp(27px,11vw,62px);height:5px;flex:none;border:0;border-radius:8px;
+ overflow:hidden;background:#ffffff40;accent-color:#fff;
+}
+.rt-route-progress progress::-webkit-progress-bar {background:#ffffff40}
+.rt-route-progress progress::-webkit-progress-value {background:#fff;border-radius:8px}
+.rt-route-progress progress::-moz-progress-bar {background:#fff;border-radius:8px}
+
+body #tab-dunya .rt-medal-route {--rt-purple:#7b32ea;--rt-purple-edge:#431391}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit {
+ --medal-muted:#f4eaff;--medal-ink:#fff;
+ min-height:84px!important;background:var(--rt-purple)!important;
+ border:1px solid #8848ef!important;
+ box-shadow:0 8px 0 var(--rt-purple-edge),0 14px 18px -6px #4a22935c,inset 0 3px #a574f3!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit :is(.rt-route-name,.rt-route-subtitle) {
+ color:#fff!important;-webkit-text-fill-color:#fff!important;white-space:normal;overflow-wrap:anywhere;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {
+ flex-shrink:0;border:1px solid #e6d7fc!important;background:#fff!important;
+ color:#471491!important;-webkit-text-fill-color:#471491!important;
+ box-shadow:0 4px 0 #5823a9,inset 0 1px #fff!important;
+}
+html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"]:active {
+ transform:translateY(3px);box-shadow:0 1px 0 #5823a9!important;
+}
+
+body #tab-dunya .rt-medal-route .rt-medal-stop {
+ --rt-face:#d9e4f3;--rt-rim:#b4c5de;--rt-base:#8fa3bf;--rt-depth:5px;
+}
+body #tab-dunya .rt-medal-route .rt-medal-stop:is(.is-done,.rt-medal-start) {
+ --rt-face:var(--rt-purple);--rt-rim:#8b4cef;--rt-base:var(--rt-purple-edge);--rt-depth:7px;
+}
+body #tab-dunya .rt-medal-route .rt-medal-stop:is(.is-done,.rt-medal-start,.is-locked) .rt-medal-disc {
+ border:1px solid var(--rt-rim)!important;background:var(--rt-face)!important;
+ box-shadow:0 var(--rt-depth) 0 var(--rt-base),0 calc(var(--rt-depth) + 4px) 11px #29185340,inset 0 2px #ffffff45!important;
+}
+body #tab-dunya .rt-medal-route .rt-medal-stop:active .rt-medal-disc {
+ translate:0 4px;
+ box-shadow:0 2px 0 var(--rt-base),0 4px 7px #29185340,inset 0 1px #ffffff45!important;
+}
+body #tab-dunya .rt-medal-route .rt-medal-stop.is-locked .rt-medal-disc {color:#32496e!important}
+body #tab-dunya .rt-medal-route .rt-medal-stop:is(.is-done,.rt-medal-start) .rt-medal-stop-number {
+ color:#5521a5!important;border-color:#8951ec!important;
+}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-parrot {color:#d2d2dd!important;stroke:none}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-feather {fill:#bdbec9}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-head {fill:#d8d9e2}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-cheek {fill:#c3c5d0}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-beak {fill:#aeb0bd}
+body #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-parrot circle {fill:#76788d}
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc>svg {
+ color:#fff;fill:currentColor;width:29px;height:29px;
+}
+body #tab-dunya .rt-medal-route .rt-medal-row.is-current {animation:none!important}
+
+/* Four independent curved corners around the single playable stop. */
+.rt-medal-frame {
+ position:absolute;inset:-11px -11px -15px;pointer-events:none;
+ border-radius:32%;isolation:isolate;
+}
+.rt-medal-frame i {
+ position:absolute;width:43%;height:43%;box-sizing:border-box;
+ border:0 solid #a76af6;border-top-width:4px;border-left-width:4px;
+ border-radius:85% 13% 0 13%;filter:drop-shadow(0 1px 0 #7531d1);
+}
+.rt-medal-frame i::before {
+ content:"";position:absolute;left:3%;top:3%;width:45%;height:45%;
+ background:linear-gradient(145deg,#a765ff,#7224df);
+ clip-path:polygon(0 0,100% 24%,24% 100%);
+}
+.rt-medal-frame i:nth-child(1) {top:0;left:0}
+.rt-medal-frame i:nth-child(2) {top:0;right:0;rotate:90deg}
+.rt-medal-frame i:nth-child(3) {bottom:0;right:0;rotate:180deg}
+.rt-medal-frame i:nth-child(4) {bottom:0;left:0;rotate:270deg}
+
+/* The shortcut row stays transparent while each illustration has its own raised square. */
+body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {
+ --rt-quick-ink:#263653;--rt-tile-size:clamp(48px,14vw,63px);padding-top:15px!important;
+}
+html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {--rt-quick-ink:#dae2fa}
+body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut),
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary {
+ gap:11px;min-height:calc(var(--rt-tile-size) + 26px);
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon {
+ width:var(--rt-tile-size);height:var(--rt-tile-size);border-radius:27%;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::before {
+ content:"";position:absolute;top:4px;left:50%;translate:-50% 0;
+ width:var(--rt-tile-size);height:var(--rt-tile-size);border-radius:27%;
+ background:linear-gradient(145deg,#9bd9ff,#47a6f3);
+ box-shadow:0 5px #0868c6,0 8px 10px #123b7450,inset 0 2px #d6efff;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary>svg {
+ position:relative;z-index:1;width:var(--rt-tile-size);height:var(--rt-tile-size);
+ padding:12px;color:#fff!important;filter:drop-shadow(0 2px 0 #176cad)!important;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::after {top:7px;left:calc(50% + 14px)}
+.rt-quick-actions .rt-contest-icon {
+ background:linear-gradient(145deg,#fff6ca,#ffe387);
+ box-shadow:0 5px #c8790d,0 8px 10px #96642655,inset 0 2px #fff9;
+}
+.rt-quick-actions .rt-call-icon {
+ background:linear-gradient(145deg,#e6d1ff,#bc96fa);
+ box-shadow:0 5px #6930bf,0 8px 10px #5027ad55,inset 0 2px #f4e9ff;
+}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-trophy {width:76%;height:76%}
+.rt-quick-actions .rt-call-icon .dm-papi-chat-camera {right:2px;top:2px;background:#6532b4}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-call-icon .rt-quick-spark,
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-spark-second {display:none}
+body #tab-dunya .rt-medal-route .rt-quick-actions .rt-contest-icon .rt-quick-spark {top:3px;right:4px}
+
+@media(prefers-reduced-motion:no-preference) {
+ #tab-dunya.active .rt-medal-frame {animation:dm-parkur-frame 2.25s ease-in-out infinite}
+ #tab-dunya.active .rt-quick-actions>.rt-agenda>summary>svg {animation:dm-parkur-shortcut-hop 8s 1s ease-in-out infinite}
+ #tab-dunya.active .rt-quick-actions .rt-call-icon .dm-papi-chat-avatar {animation:dm-parkur-shortcut-hop 9s 3s ease-in-out infinite}
+ #tab-dunya.active .rt-quick-actions .rt-contest-icon .rt-quick-spark {animation:dm-parkur-cup-glint 4.4s 1.8s ease-in-out infinite!important}
+ #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc,
+ #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {transition:translate .12s,transform .12s,box-shadow .12s}
+}
+@keyframes dm-parkur-frame {
+ 0%,100% {transform:scale(.98);opacity:.96}
+ 50% {transform:scale(1.09);opacity:.65}
+}
+@keyframes dm-parkur-shortcut-hop {
+ 0%,72%,86%,100% {transform:translateY(0)}
+ 78% {transform:translateY(-7px)}
+ 90% {transform:translateY(-2px)}
+}
+@keyframes dm-parkur-cup-glint {
+ 0%,67%,100% {transform:scale(.5);opacity:0}
+ 76% {transform:scale(1.36);opacity:1}
+ 87% {transform:scale(.75);opacity:.25}
+}
+
+/* Keep the accents within their own surfaces so the text and stop controls stay clear. */
+body #tab-dunya .rt-medal-route .rt-medal-unit {isolation:isolate}
+body #tab-dunya .rt-medal-route .rt-medal-unit>button {position:relative;z-index:1}
+body #tab-dunya .rt-medal-route .rt-medal-unit::after,
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc::before {
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ opacity:0;background:linear-gradient(116deg,transparent 38%,#f5e0ff9c 47%,#fff9 50%,transparent 61%) no-repeat;
+ background-size:250% 100%;background-position:100% 50%;
+}
+body #tab-dunya .rt-medal-route .rt-medal-start .rt-medal-disc>svg {position:relative;z-index:1}
+@media(prefers-reduced-motion:no-preference) {
+ #tab-dunya.active .rt-medal-unit::after {animation:dm-parkur-surface-shine 7.8s 1.5s ease-in-out infinite}
+ #tab-dunya.active .rt-medal-start .rt-medal-disc::before {animation:dm-parkur-surface-shine 5s .4s ease-in-out infinite}
+}
+@keyframes dm-parkur-surface-shine {
+ 0%,65% {opacity:0;background-position:100% 50%}
+ 73% {opacity:.36}
+ 88%,100% {opacity:0;background-position:0 50%}
 }

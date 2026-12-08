@@ -830,11 +830,16 @@
        öğrenci ona geçince ayrı başlatma isteği gönderilmez. */
     let parkurSonraki = null;
     try { const nd = gecti ? d + 1 : d; if (O.schoolVersion === 9 && nd < durakSayisi(b) && durakAcik(b, nd)) { const N = durakBilgi(b, nd); if (N && N.kelimeler && N.kelimeler.length && !checkpointRead(N.no)) parkurSonraki = { classNo: N.sinif, units: [N.unite], stopNo: N.no }; } } catch (e) {}
+    const result = { oyunAdi: `🧙 ${O.D.sinif}. Sınıf ${O.D.unite}. Ünite`, isim: isim(), puan, dogru: O.dogru, yanlis: O.yanlis, sureSaniye: sure, oyunKey: 'ba',
+      rewardScope:{classNo:O.D.sinif,units:[O.D.unite],stopNo:no},parkurStopNo:no,parkurSonraki,parkurIlk,parkurGecti:gecti,parkurYildiz:yil,siralamaYok: true, devamFn: () => goster('harita', b), tekrarFn: () => oyunBaslat(b, d) };
+    if (O.schoolVersion === 9) {
+      Object.assign(result, { runId: O.runId, puanSurum: DijiScoreRules.VERSION });
+      // Persist the verified school route's claim before changing views.
+      window.ocOdulVer?.(result);
+    }
     kapat();                                   /* oyun penceresi kapanır, altta Parkur haritası */
     goster('harita', b);
-    if (typeof genelSonucEkraniGoster === 'function')
-      genelSonucEkraniGoster({ oyunAdi: `🧙 ${durakBilgi(b, d).sinif}. Sınıf ${durakBilgi(b, d).unite}. Ünite`, isim: isim(), puan, dogru: O.dogru, yanlis: O.yanlis, sureSaniye: sure, oyunKey: 'ba',
-        rewardScope:{classNo:O.D.sinif,units:[O.D.unite],stopNo:no},parkurStopNo:no,parkurSonraki,parkurIlk,parkurGecti:gecti,parkurYildiz:yil,siralamaYok: true, devamFn: () => goster('harita', b), tekrarFn: () => oyunBaslat(b, d) });
+    window.genelSonucEkraniGoster?.(result);
     setTimeout(() => toast(gecti ? (yeniAcildi ? `🚪 ${b + 2}. bölümün kapısı açıldı!` : `✨ ${O.d + 1}. durak geçildi! ${'⭐'.repeat(yil)}`) : `💪 ${O.dogru}/${O.sorular.length} doğru. Geçmek için ${GECME} doğru ve kelime kartlarının tamamlanması gerekiyor!`), 700);
   }
 

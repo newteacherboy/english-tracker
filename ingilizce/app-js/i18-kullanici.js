@@ -86,6 +86,10 @@ window.OC = (function () {
     return kazanc;
   }
   function yanlis(korundu) { if (!d || d.bitti) return; if (!korundu) { d.yanlis++; d.seri = 0; } d.puan = puan(); }
+  function okulCevabiKaydet(dogruMu) {
+    if (dogruMu) dogru(1);
+    else yanlis(false);
+  }
   function hataSay() { yanlis(false); }
   function hesapla() { return DijiScoreRules.calculate({base:d.temelPuan, correct:d.dogru, wrong:d.yanlis, seconds:sure()}); }
   function puan() { return d ? (d.bitti ? d.puan : hesapla().puan) : 0; }
@@ -160,6 +164,6 @@ window.OC = (function () {
   function kur() { sonucEkraniniSar(); liderlikSar('oyunLiderlikGoster'); liderlikSar('oyunLiderlikGosterDetayli'); }
   kur(); setTimeout(kur, 1500);
 
-  return { SORU, kelimeSec, basla, dogru, yanlis, hataSay, puan, sure, yildiz, sonlandir,
+  return { SORU, kelimeSec, basla, dogru, yanlis, okulCevabiKaydet, hataSay, puan, sure, yildiz, sonlandir,
            get aktif() { return d; }, sonuc: oyun => sonuclar[oyun] || null };
 })();

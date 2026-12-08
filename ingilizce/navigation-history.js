@@ -1,7 +1,7 @@
 /* View return paths keep live DOM and native cleanup; never clone a running game. */
 (()=>{'use strict';
 const primary=new Set(['tab-dunya','tab-aktiviteler','tab-derscalis','tab-meduakis','tab-magaza']);
-const frames=[];let clearing=false,direct=false,revision=0;
+const frames=[];let clearing=false,direct=false,profileDockReturn=false,revision=0;
 const identity=()=>String(typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi||'')+'|'+(localStorage.getItem('ing_token')||'');
 const visible=el=>!!el?.isConnected&&!el.hidden&&!el.hasAttribute('data-dm-nav-suspended')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden';
 const style=document.createElement('style');style.textContent='[data-dm-nav-suspended]{display:none!important}';document.head.append(style);
@@ -15,11 +15,19 @@ function hasReturn(){const f=frames.at(-1);return !!f?.parent?.el?.isConnected&&
 // Observe only registered views. Native exits still stop clocks, audio and requests first.
 let queued=false;function sync(){queued=false;if(clearing)return;const top=frames.at(-1);if(top&&!visible(top.el)&&!top.el.hasAttribute('data-dm-nav-suspended'))leave(top.el);}
 new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(sync);}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
-document.addEventListener('click',e=>{if(!e.target.closest('#bottomNavMobile [data-ekran]'))return;direct=true;window.dmProfileReturnPending=false;clear();requestAnimationFrame(()=>{direct=false;});},true);
+document.addEventListener('click',event=>{
+ const item=event.target.closest('#bottomNavMobile [data-ekran]');
+ if(!item)return;
+ profileDockReturn=item.dataset.ekran==='tab-profile-menu' && Boolean(window.dmProfileReturnPending);
+ direct=true;
+ window.dmProfileReturnPending=false;
+ clear();
+ requestAnimationFrame(()=>{direct=false;profileDockReturn=false;});
+},true);
 document.addEventListener('dm:login',()=>{clear();});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const f=frames.at(-1);if(!f||!visible(f.el)||!f.close)return;e.preventDefault();e.stopImmediatePropagation();(f.back||f.close)();},true);
 function nativeBack(){const frame=[...frames].reverse().find(f=>visible(f.el));if(!frame||!(frame.back||frame.close))return false;(frame.back||frame.close)();return true;}
-window.dmViewHistory={back:nativeBack,capture,track,leave,clear,hasReturn,hasOpenPanel:()=>frames.some(({el})=>!primary.has(el.id)&&visible(el)),parent:el=>frames.find(f=>f.el===el)?.parent||capture(),isDirect:()=>direct||clearing,ticket:()=>({owner:identity(),revision}),valid:t=>!t||t.owner===identity()&&t.revision===revision};
+window.dmViewHistory={back:nativeBack,capture,track,leave,clear,hasReturn,hasOpenPanel:()=>frames.some(({el})=>!primary.has(el.id)&&visible(el)),parent:el=>frames.find(f=>f.el===el)?.parent||capture(),isDirect:()=>direct||clearing,profileDockReturn:()=>profileDockReturn,ticket:()=>({owner:identity(),revision}),valid:t=>!t||t.owner===identity()&&t.revision===revision};
 // Full-screen destinations and legacy games share the same origin capture.
 const bindings=[['sifreDegistirAc','sifreIslemModal','sifreIslemKapat'],['dmIlerlememAc','tab-ilerlemem'],['dmBasarilarimAc','tab-basarilarim'],['dmDolabimAc','tab-dolabim'],['dersCalisTamEkranAc','tab-derscalis','dersCalisTamEkranKapat'],['sanaOzelTamEkranAc','tab-sanaozel','sanaOzelTamEkranKapat'],['aktivitelerTamEkranAc','tab-aktiviteler','aktivitelerTamEkranKapat'],['hafizaOyunAc','hafizaOyunOverlay','hafizaOyunKapat'],['yagmurOyunAc','yagmurOyunOverlay','yagmurOyunKapat'],['asmacaOyunAc','asmacaOyunOverlay','asmacaOyunKapat'],['kelimebulOyunAc','kelimebulOyunOverlay','kelimebulOyunKapat'],['boslukOyunAc','boslukOyunOverlay','boslukOyunKapat'],['jpOyunAc','jpOyunOverlay','jpOyunKapat'],['kelimeYarismasiAc','kelimeYarismaOverlay','kelimeYarismasiKapat'],['esOyunAc','esOyunOverlay','esOyunKapat'],['trenOyunAc','trenOyunOverlay','trenOyunKapat']];
 function install(){for(const [fn,id,close] of bindings){const original=window[fn];if(typeof original!=='function'||original.dmViewHistoryWrapped)continue;const wrapped=function(...args){const parent=capture(),skip=direct||visible(document.getElementById(id)),owner=identity(),turn=revision;const result=original.apply(this,args);const attach=()=>{const el=document.getElementById(id);if(!skip&&visible(el)&&owner===identity()&&turn===revision)track(el,{parent,close:close?()=>window[close]?.():()=>el.classList.remove('active'),back:()=>{const button=el.querySelector('.dm-profile-back,.dc-exit-btn,.game-close-btn');if(button)button.click();else if(close)window[close]?.();else el.classList.remove('active');}});};attach();if(result?.then)result.then(attach,()=>{});return result;};Object.assign(wrapped,original);wrapped.dmViewHistoryWrapped=true;window[fn]=wrapped;}}

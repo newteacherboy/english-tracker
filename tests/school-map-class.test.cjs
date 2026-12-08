@@ -33,3 +33,27 @@ test('a saved class change focuses its first stop, preserves prior results, and 
   assert.equal(JSON.stringify(c.yo),before);
  }
 });
+
+test('route card counts completed stops in the displayed unit across the full map',()=>{
+ const {c}=setup({startGrade:6,maxGrade:6});
+ const all=[
+  ...Array.from({length:18},(_,i)=>({b:0,d:i,label:'6. sınıf 1. ünite',done:i<16,available:i<=16})),
+  {b:0,d:18,label:'6. sınıf 2. ünite',done:true,available:true}
+ ];
+ const view=()=>c.dmParkurSahne({steps:all.slice(12,17),allSteps:all,current:4});
+ assert.match(view(),/<progress max="18" value="16">/);
+ assert.match(view(),/16 \/ 18 durak tamamlandı/);
+ all[16].done=true;
+ all[17].available=true;
+ assert.match(view(),/<progress max="18" value="17">/);
+ assert.doesNotMatch(c.dmParkurSahne({steps:[],current:0}),/<progress/);
+});
+
+test('stops stay compact and staggered on both sides of the active stop',()=>{
+ const {c}=setup({startGrade:6});
+ const steps=Array.from({length:6},(_,i)=>({b:0,d:i,label:'6. sınıf 1. ünite',done:i<2,available:i<=2}));
+ const markup=c.dmParkurSahne({steps,allSteps:steps,current:2});
+ const positions=[...markup.matchAll(/--stop-x:(\d+)%;--stop-y:(\d+)px/g)].map(([,x,y])=>[Number(x),Number(y)]);
+ assert.equal(positions.length,6);
+ assert(positions.slice(1).every(([x,y],i)=>x!==positions[i][0]&&y-positions[i][1]===80));
+});

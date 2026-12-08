@@ -95,11 +95,11 @@ function locate(){
  if(!layer||!trigger?.isConnected)return;
  const r=trigger.getBoundingClientRect(),panel=layer.firstElementChild,vp=window.visualViewport;
  const width=vp?.width||innerWidth,height=vp?.height||innerHeight,left=vp?.offsetLeft||0,top0=vp?.offsetTop||0;
- const w=Math.min(350,width-24);
- const top=history?top0+Math.max(12,(height-Math.min(260,height*.5))/2):Math.max(top0+12,Math.min(r.bottom+10,top0+height*.25));
+ const w=Math.min(history?350:420,width-24);
+ const top=history?top0+Math.max(12,(height-Math.min(260,height*.5))/2):Math.max(top0+10,r.bottom+10);
  const right=history?innerWidth-left-(width+w)/2:Math.max(innerWidth-left-width+8,Math.min(innerWidth-r.right,innerWidth-left-w-8));
  panel.style.width=w+'px';panel.style.top=top+'px';panel.style.right=right+'px';
- panel.style.maxHeight=Math.max(80,Math.min(history?290:360,height*.55,top0+height-top-12))+'px';
+ panel.style.maxHeight=Math.max(80,Math.min(history?290:464,height*.68,top0+height-top-24))+'px';
 }
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
 function button(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b;}
@@ -169,7 +169,7 @@ function render(){
  else for(const n of rows){
   const style=styles[n.tur]||['🔔','Bildirim'],row=el('div','dm-center-item'+(n.okundu?'':' is-new'));
   const b=el('button','dm-center-row'),icon=el('span','dm-center-icon',style[0]),copy=el('span','dm-center-copy');
-  b.type='button';icon.setAttribute('aria-hidden','true');icon.innerHTML=notificationIcon(n.tur);
+  b.type='button';icon.setAttribute('aria-hidden','true');icon.innerHTML=notificationIcon(n.tur);icon.dataset.kind=n.tur;
   const label=headline(n);b.title=label;
   if(history){
    const opponent=String(n.opponent||n.gonderen||'Papi');
@@ -324,6 +324,7 @@ document.addEventListener('keydown',e=>{
 });
 window.addEventListener('resize',locate);
 window.visualViewport?.addEventListener('resize',locate);
+window.visualViewport?.addEventListener('scroll',locate);
 function mount(hud){reset();if(!eligible())return;if(bell.parentElement!==hud){hud.append(bell);void refresh();}if(layer)requestAnimationFrame(locate);}
 function detach(){if(trigger===bell)close(false);bell.remove();}
 document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{serial++;close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);

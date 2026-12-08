@@ -26,3 +26,22 @@ test('locked actions keep the card open while report and block remain available'
 test('level-locked buttons explain the required and current level without taking an action',async()=>{const f=fixture();try{f.w.dmProgression={allowed:()=>false,require:()=>false,level:()=>24};f.w.DijiProgressionCatalog={gates:{duello:25}};await f.open();const b=f.w.document.querySelector('[data-user-action="duel"]');assert.equal(b.disabled,false);assert.equal(b.getAttribute('aria-disabled'),'true');b.click();await flush();assert.match(f.w.document.querySelector('.uc-notice').textContent,/25.*24/);assert.equal(f.actions.length,0);assert(f.w.document.getElementById('dmUserCard'));}finally{f.close()}});
 
 test('hidden profile can be unblocked only when server confirms own block',async()=>{const f=fixture(async()=>({ok:false,json:async()=>({ok:false,mesaj:'Profil gizli'})}));try{f.w.dmMeduPro.api=async(op,body)=>{f.actions.push([op,body.alici]);return {ok:true,blocked:true,mine:true};};await f.open();const d=f.w.document;assert.match(d.querySelector('[data-user-action="block"]').textContent,/Engeli Kaldır/);assert.equal(d.querySelector('[data-user-action="duel"]').getAttribute('aria-disabled'),'true');d.querySelector('[data-user-action="block"]').click();await flush();assert.deepEqual(f.actions,[['sosyalDurum','Ece'],['ogrenciEngelKaldir','Ece']]);}finally{f.close()}});
+
+test('Pro and Premium Pro show the full-body character and their membership label',async()=>{
+ for(const tier of ['pro','premium_pro']){
+  const f=fixture(async()=>({ok:true,json:async()=>({
+   ok:true,name:'Ece',membership_tier:tier,character:{cins:'k',s:{}}
+  })}));
+  try{
+   f.w.karakterSvg=()=>'<svg aria-label="Küçük profil avatarı"></svg>';
+   f.w.dmMemberAvatar={
+    label:()=>'<span class="dm-avatar-label">'+tier+'</span>',
+    bind:el=>{el.dataset.dmAvatarTier=tier;}
+   };
+   await f.open();
+   assert(f.w.document.querySelector('.uc-character svg[aria-label="Tam boy karakter"]'));
+   assert.equal(f.w.document.querySelector('.uc-character').dataset.dmAvatarTier,undefined);
+   assert.equal(f.w.document.querySelector('.uc-details .dm-avatar-label').textContent,tier);
+  }finally{f.close();}
+ }
+});

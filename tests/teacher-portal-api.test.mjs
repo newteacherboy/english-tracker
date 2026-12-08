@@ -4,11 +4,11 @@ import {DEMO_ID,DEMO_TEACHER_ID} from '../supabase/functions/diji-api/demo-accou
 const hash=async s=>Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s))).toString('hex');
 async function fixture(){const digest=await hash('server-secret|teacher-portal|123456'),calls=[];
  const tables={teacher_portal_access:[{id:'grant',student_id:'personal',teacher_id:'teacher-one',state:'approved',branch_status:'english',version:3,code_digest:digest}],teachers:[{id:'teacher-one',username:'TeacherOne',active:true}],students:[{id:'personal',username:'TeacherOne',email:'one@example.test',email_verified_at:'2026-10-24',status:'approved'},{id:'alice',username:'Alice',teacher_id:'teacher-one',status:'approved'},{id:'bob',username:'Bob',teacher_id:'teacher-two',status:'approved'}],teacher_portal_guests:[],teacher_branch_resume_sessions:[],extra_data:[]};
- const db={from(table){const filters=[];let changes;const result=single=>({data:single?(tables[table]||[]).find(x=>filters.every(f=>f(x)))||null:(tables[table]||[]).filter(x=>filters.every(f=>f(x)))});const q={select(){return this},update(values){changes=values;return this},upsert(values,options){
+ const db={from(table){const filters=[];let changes,columns;const result=single=>{let rows=(tables[table]||[]).filter(x=>filters.every(f=>f(x)));if(columns?.includes('totalXp:value->totalXp'))rows=rows.map(row=>({student_id:row.student_id,totalXp:row.value?.totalXp??null}));return {data:single?rows[0]??null:rows};};const q={select(value){columns=value;return this},update(values){changes=values;return this},upsert(values,options){
  const keys=options.onConflict.split(','),row=tables[table].find(x=>keys.every(k=>x[k]===values[k]));
  if(!row)tables[table].push({...values,...(table==='teacher_portal_access'?{id:'new-grant',state:'pending',version:1}:{})});else if(!options.ignoreDuplicates)Object.assign(row,values);
  return Promise.resolve({data:null,error:null});
- },or(){filters.push(x=>x.profile?.teacher_portal_guest!==true);return this},eq(k,v){filters.push(x=>x[k]===v);return this},is(k,v){filters.push(x=>(x[k]??null)===v);return this},gt(){return this},order(){return this},maybeSingle(){return Promise.resolve(result(true))},then(r,j){const rows=result(false);if(changes)for(const row of rows.data)Object.assign(row,changes);return Promise.resolve({...rows,error:null}).then(r,j)}};return q;},async rpc(name,args){calls.push({name,args});if(name==='dm_teacher_branch_declare'){const row=tables.teacher_portal_access.find(x=>args.p_admin?x.id===args.p_grant:x.student_id===args.p_student);if(!row||!args.p_admin&&row.branch_status&&row.branch_status!=='pending'&&row.branch_status!==args.p_choice)return {error:{message:'invalid'}};row.branch_status=args.p_choice;return {data:{branchStatus:row.branch_status,teacherAccount:row.branch_status!=='other',state:row.state}};}if(name==='dm_teacher_portal_decide'){const row=tables.teacher_portal_access.find(x=>x.id===args.grant_id);if(row)row.state=args.decision;return {data:{studentId:row?.student_id}};}if(name==='dm_teacher_portal_guest'){const id='classroom-self';tables.students.push({id,username:args.guest_alias+' · Öğretmen Denemesi',teacher_id:'teacher-one',status:'approved',profile:{teacher_portal_guest:true}});return {data:id};}return {data:true};}};
+ },or(){filters.push(x=>x.profile?.teacher_portal_guest!==true);return this},eq(k,v){filters.push(x=>x[k]===v);return this},is(k,v){filters.push(x=>(x[k]??null)===v);return this},gt(){return this},gte(){return this},order(){return this},limit(){return this},in(k,values){filters.push(x=>values.includes(x[k]));return this},maybeSingle(){return Promise.resolve(result(true))},then(r,j){const rows=result(false);if(changes)for(const row of rows.data)Object.assign(row,changes);return Promise.resolve({...rows,error:null}).then(r,j)}};return q;},async rpc(name,args){calls.push({name,args});if(name==='dm_teacher_branch_declare'){const row=tables.teacher_portal_access.find(x=>args.p_admin?x.id===args.p_grant:x.student_id===args.p_student);if(!row||!args.p_admin&&row.branch_status&&row.branch_status!=='pending'&&row.branch_status!==args.p_choice)return {error:{message:'invalid'}};row.branch_status=args.p_choice;return {data:{branchStatus:row.branch_status,teacherAccount:row.branch_status!=='other',state:row.state}};}if(name==='dm_teacher_portal_decide'){const row=tables.teacher_portal_access.find(x=>x.id===args.grant_id);if(row)row.state=args.decision;return {data:{studentId:row?.student_id}};}if(name==='dm_teacher_portal_guest'){const id='classroom-self';tables.students.push({id,username:args.guest_alias+' · Öğretmen Denemesi',teacher_id:'teacher-one',status:'approved',profile:{teacher_portal_guest:true}});return {data:id};}return {data:true};}};
  const api=teacherPortalAPI({db,json:(d,status=200)=>new Response(JSON.stringify(d),{status}),hash,hashPassword:async s=>'hash:'+s,verifyPassword:async()=>false,issueSession:async(...args)=>{calls.push({session:args});return 'signed-session'},mailShell:(_,html)=>html,escape:s=>s,queue:async m=>calls.push({mail:m}),codeKey:'server-secret'});
  const teacher={role:'teacher',teacher_id:'teacher-one',teacher_portal_access_id:'grant',teacher_portal_version:3};
  return {api,calls,tables,teacher,async run(op,b={},a=null){const r=await api.handle(op,b,a,'POST');return {status:r.status,data:await r.json()};}};
@@ -201,4 +201,33 @@ test('rejected applicants without a teacher record never receive branch verifica
  g.state='revoked';g.teacher_id=existingTeacher;
  const formerTeacher=await f.run('teacherPortalStatus',{offerOnly:true},actor);
  assert.equal(formerTeacher.data.teacherAccount,true);assert.equal(formerTeacher.data.branchStatus,'pending');
+});
+
+test('owned student and classroom reports use the current account XP, preserving legacy fallback',async()=>{
+ const f=await fixture();
+ const classId='10000000-0000-4000-8000-000000000000';
+ const currentId='10000000-0000-4000-8000-000000000001';
+ const zeroId='10000000-0000-4000-8000-000000000002';
+ const legacyId='10000000-0000-4000-8000-000000000003';
+ const otherId='10000000-0000-4000-8000-000000000004';
+ const pupil={class_no:4,branch:'A',status:'approved',teacher_id:'teacher-one'};
+ f.tables.dm_teacher_classes=[{id:classId,...pupil}];
+ f.tables.students.push(
+  {...pupil,id:currentId,username:'Current',xp:100},
+  {...pupil,id:zeroId,username:'Zero',xp:700},
+  {...pupil,id:legacyId,username:'Legacy',xp:30},
+  {...pupil,id:otherId,username:'Other',xp:500,teacher_id:'teacher-two'}
+ );
+ f.tables.extra_data.push(
+  {student_id:currentId,key_name:'yo',value:{totalXp:450}},
+  {student_id:zeroId,key_name:'yo',value:{totalXp:0}},
+  {student_id:otherId,key_name:'yo',value:{totalXp:500}}
+ );
+ const run=(op,body)=>f.run(op,body,f.teacher);
+ assert.equal((await run('teacherPortalStudentReport',{studentId:currentId})).data.student.xp,450);
+ assert.equal((await run('teacherPortalStudentReport',{studentId:legacyId})).data.student.xp,30);
+ assert.equal((await run('teacherPortalStudentReport',{studentId:otherId})).status,403);
+ const {data}=await run('teacherPortalClassAnalytics',{classId});
+ assert.deepEqual(data.students.map(p=>p.xp),[450,0,30]);
+ assert.equal(data.summary.averageXp,160);
 });

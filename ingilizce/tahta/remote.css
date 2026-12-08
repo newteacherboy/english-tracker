@@ -1,0 +1,76 @@
+body.remote{background:#f5fbf9}
+.remote .pp-wrap{background:white;border:2px solid #cbe8e0;border-radius:28px;margin:8px auto;min-height:calc(100dvh - 16px);padding:clamp(12px,3vw,22px);gap:12px}
+.remote .pp-header{border-bottom:1px solid #e5f1ef;padding-bottom:14px}
+.remote .pp-brand small{display:block}
+.remote .pp-back{color:#087b67;background:white}
+.remote #ppRoot{border:0;box-shadow:none;padding:0;display:flex;flex-direction:column;gap:12px;text-align:center}
+.remote button,.remote select{font:900 clamp(14px,4vw,21px)/1.15 Nunito,system-ui;color:#123338;background:#fff;border:1.5px solid #c4ded9;border-radius:15px;padding:12px;cursor:pointer;min-height:44px}
+.remote button:disabled{opacity:.52;cursor:default}
+.remote .primary{background:linear-gradient(#00a495,#007b71);color:white;border-color:#078b7c}
+.remote .current,.remote .progress{background:linear-gradient(120deg,#fff,#edf9f5);border:1.5px solid #bde2db;border-radius:19px;padding:12px}
+.remote .current{display:flex;align-items:center;text-align:left;gap:18px;font-size:19px;line-height:1.6}
+.remote .current img{width:31%;object-fit:contain;border-right:1px solid #c5ded8;padding-right:12px}
+.remote .row,.remote .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.remote select{min-width:0;text-align:left;padding:8px}
+.remote .tiles button,.remote .tabs button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.remote .tabs button{background-color:#edf8f5}
+.remote .tabs img{height:42px;max-width:84px;object-fit:contain;border-radius:8px}
+.remote .tiles img{height:clamp(48px,8.8dvh,88px);max-width:84%;object-fit:contain;mix-blend-mode:multiply}
+.remote .tiles .selected{background:#effcf8;border:2px solid #00ad9d}
+.remote .tiles i{position:absolute;right:8px;top:8px;border-radius:100%;background:#079984;color:white;font:900 13px/22px Nunito;width:22px}
+.remote .wide{width:100%;font-size:21px}
+.remote .end{border:0;color:#ab163b;background:white}
+.remote .board-art{width:100%;object-fit:contain;border-radius:18px}
+.remote .check{align-self:center;border-radius:30px;background:#effbf6;border:1px solid #c5e4dc;padding:6px 17px;font-weight:900}
+.remote h1{font-size:clamp(32px,8vw,50px);margin:0}.remote .sub{font-size:20px;color:#476a73;margin:0 0 10px}
+.remote .progress{text-align:left;font-weight:900;font-size:18px}.remote progress{width:100%;display:block;accent-color:#009485;margin-top:6px}
+.dm-board-game{position:fixed;inset:50px 0 0;z-index:2147483000;background:#effaf6;color:#113b39;font:800 clamp(20px,2vw,34px)/1.35 Nunito,system-ui;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.8vh;text-align:center;padding:3vh;overflow:auto}
+.dm-board-game h1,.dm-board-game h2,.dm-board-game p{margin:.25em}.dm-board-game h2{font-size:clamp(38px,5vw,80px)}
+.dm-board-choices{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(90%,1000px)}.dm-board-choices div{display:grid;gap:10px}
+.dm-board-choices button{background:white;border:2px solid #b6ded4;color:#113b39;border-radius:18px;font:inherit;padding:14px;cursor:pointer}.dm-board-choices .selected{background:#027e70;color:white}
+
+/* The portal applies a white foreground to some headings globally. */
+html.dm-smartboard-mode body .dm-board-game{inset:50px 0 0;display:block;background:#eef8f5;color:#102f33}
+html body .dm-board-game .dm-board-panel{width:min(100%,1140px);margin:auto;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,24px);padding:clamp(16px,3vw,40px)}
+html body .dm-board-game .dm-board-prompt{width:100%;margin:0;border:2px solid #b1d8ce;border-radius:24px;background:#fff;padding:clamp(14px,2.6vh,34px);color:#0b3035!important;-webkit-text-fill-color:#0b3035!important;font:900 clamp(30px,5vw,76px)/1.2 Nunito,system-ui;text-wrap:balance;overflow-wrap:anywhere;opacity:1;text-shadow:none}
+html body .dm-board-game .dm-board-panel h1{color:#102f33!important;font-size:clamp(23px,3vw,44px)}
+html body .dm-board-game .dm-board-panel small{color:#365b5f;font-size:clamp(16px,1.8vw,25px)}
+html body .dm-board-game .dm-board-choices button{min-height:clamp(50px,8vh,96px);overflow-wrap:anywhere}
+html body .dm-board-game .dm-board-feedback{min-height:1.4em;color:#145349}
+html.dm-smartboard-mode #dm-app-update{display:none!important}
+.remote .remote-list{display:grid;gap:8px}
+.remote .remote-list>button{text-align:left;display:flex;align-items:center;gap:12px;min-height:58px}
+.remote .remote-list>button[aria-pressed=true]{background:#e5f7f0;border:2px solid #009688}
+.remote .remote-list img{width:40px;height:40px;object-fit:contain;border-radius:9px}
+.remote .remote-list>button span{flex:1}
+.remote .remote-section-title{margin:4px 0 0;text-align:left;font-size:16px}
+.remote .remote-hint{margin:3px 0;color:#45656b;font-size:14px}
+html.dm-smartboard-mode body #tab-derscalis .dc-quiz-q-text{color:#0b3035!important;-webkit-text-fill-color:#0b3035!important}
+
+html.dm-smartboard-mode body .dm-board-game,
+html body .dm-board-game{
+  z-index:2147483640;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:0;
+  justify-items:stretch;align-items:stretch;overflow:hidden;padding:0;
+}
+html body .dm-board-game .dm-board-panel{
+  min-height:0;height:100%;overflow:auto;justify-content:safe center;
+  gap:clamp(5px,1.1vh,16px);padding:clamp(10px,2.4vh,26px) clamp(10px,3vw,35px);
+}
+html body .dm-board-game .dm-board-choices button{
+  min-height:clamp(44px,6.8vh,78px);padding:clamp(7px,1.15vh,14px);
+}
+.dm-board-choices button:focus-visible,.dm-board-actions button:focus-visible{outline:3px solid #154a9b;outline-offset:3px}
+.dm-board-choices button[aria-pressed=true]{border-color:#2475a3;box-shadow:inset 0 0 0 2px #2475a3;background:#e4f4ff}
+html body .dm-board-game button[data-outcome=correct]{background:#dbf7e7;color:#07472c;border-color:#20834e;opacity:1}
+html body .dm-board-game button[data-outcome=wrong]{background:#ffe6e4;color:#831d17;border-color:#bc4038;opacity:1}
+html body .dm-board-game .dm-board-feedback[data-outcome=correct]{color:#08613b}
+html body .dm-board-game .dm-board-feedback[data-outcome=wrong]{color:#9b2520}
+.dm-board-actions{
+  display:flex;justify-content:center;background:#f7fffc;border-top:1px solid #bddfd5;
+  padding:clamp(7px,1.4vh,16px) 14px max(clamp(7px,1.4vh,16px),env(safe-area-inset-bottom));
+}
+.dm-board-actions button{
+  width:min(100%,460px);min-height:48px;padding:10px 24px;border:2px solid #066459;border-radius:14px;
+  background:#08796c;color:white;font:inherit;line-height:1.15;cursor:pointer;
+}
+.dm-board-actions button:disabled{opacity:.62;cursor:wait}

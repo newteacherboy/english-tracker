@@ -33,6 +33,7 @@ body.pc-active{overflow:hidden!important}
 #papiCards .pc-word strong{font:600 clamp(27px,8vw,44px)/1.15 Fredoka,Nunito,sans-serif;overflow-wrap:anywhere;word-break:normal;max-width:100%}
 #papiCards .pc-speaker{display:grid;place-items:center;background:#e3ecd8;border:0;margin:0 auto;width:44px;height:44px;border-radius:50%;font-size:22px}
 #papiCards .pc-answer{border-top:1px solid #d2dac8;margin-top:10px;padding-top:16px}
+#papiCards .pc-countdown{margin:0;display:grid;place-items:center;min-height:64px;border-radius:15px;background:#e3efdf;color:#214b37;font-size:clamp(20px,4vw,28px);font-weight:900;font-variant-numeric:tabular-nums}
 #papiCards .pc-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #papiCards .pc-actions button{min-height:72px;border-radius:15px;padding:9px 5px;font-size:13px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;line-height:1.2}
 #papiCards .pc-actions span{font-size:28px;line-height:1}
