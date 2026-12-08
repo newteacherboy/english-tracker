@@ -1,3 +1,5 @@
+import { memberStudents } from './classroom-identity.mjs';
+
 export function adminStudentsAPI(db: any, json: any, hashPassword: any, security: any = {}) {
   const allowed = (a: any) => !!a && a.role === 'teacher' && a.yonetici === true && a.ogretmenKullanici === 'teacher';
   const fields = 'id,username,full_name,school,class_no,branch,status,updated_at';
@@ -20,8 +22,36 @@ export function adminStudentsAPI(db: any, json: any, hashPassword: any, security
       if (r.error) return json({ok:false,mesaj:r.error.code==='23505'?'Bir kullanıcı adı zaten kayıtlı. Bu gruptaki öğrenciler eklenmedi; adları kontrol et.':'Öğrenciler eklenemedi.'},r.error.code==='23505'?409:500);
       return json({ok:true,ogrenciler:r.data,mesaj:'Öğrenciler doğrudan sana bağlı olarak kaydedildi.'});
     }
-    if (!['yoneticiOgrenciler','yoneticiOgrenciKaydet','yoneticiOgrenciSil','yoneticiIletisimListesi'].includes(op)) return null;
+    if (!['yoneticiOgrenciler','yoneticiOgrenciKaydet','yoneticiOgrenciSil','yoneticiIletisimListesi','yoneticiOgretmenBaglantilari'].includes(op)) return null;
     if (!allowed(a)) return json({ok:false,mesaj:'Bu bölüm yalnızca uygulama yöneticisine açık.'},403);
+    if (op === 'yoneticiOgretmenBaglantilari') {
+      if (method !== 'POST') return json({ok:false,mesaj:'POST gerekli.'},405);
+      const teacherId = String(body.ogretmenId ?? '');
+      const search = String(body.arama ?? '').trim().slice(0,80);
+      const page = Math.max(0, Math.min(10000, Math.floor(Number(body.sayfa) || 0)));
+      const pageSize = 25;
+      const from = page * pageSize;
+      if (teacherId) {
+        if (!/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(teacherId)) {
+          return json({ok:false,mesaj:'Geçerli bir öğretmen seç.'},400);
+        }
+        const students = await memberStudents(db.from('students')
+          .select('username,class_no,branch,status',{count:'exact'})
+          .eq('role','student').eq('teacher_id',teacherId)
+          .neq('id','dcde2026-1015-4000-8000-000000000001'))
+          .order('username').order('id').range(from,from + pageSize - 1);
+        if (students.error) return json({ok:false,mesaj:'Bağlı öğrenciler alınamadı.'},503);
+        return json({ok:true,liste:students.data,toplam:students.count ?? 0,boyut:pageSize});
+      }
+      let query = memberStudents(db.from('teachers')
+        .select('id,username,full_name,school,active,members:students!students_teacher_id_fkey(count)',{count:'exact'})
+        .eq('members.role','student').neq('members.id','dcde2026-1015-4000-8000-000000000001'),'members');
+      if (search) query = query.ilike('username','%' + escapeLike(search) + '%');
+      const teachers = await query.order('username').order('id').range(from,from + pageSize - 1);
+      if (teachers.error) return json({ok:false,mesaj:'Öğretmen bağlantıları alınamadı.'},503);
+      const liste = teachers.data.map(({members,...teacher}: any) => ({...teacher,ogrenciSayisi:members[0]?.count ?? 0}));
+      return json({ok:true,liste,toplam:teachers.count ?? 0,boyut:pageSize});
+    }
     if (op === 'yoneticiIletisimListesi') {
       // Bulk contact list (e-mail + phone) of every student account, admin only.
       const search = String(body.arama ?? q.get('arama') ?? '').trim().slice(0,80);

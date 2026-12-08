@@ -51,3 +51,112 @@ test('teacher entry and teacher assets use network-first cache behavior',()=>{
  assert.match(index,/#dmBootSplash,[\s\S]*#oturumYuklemeOverlay \{ display: none !important; \}/);
  assert.ok(index.indexOf("'tp-home-starting'")<index.indexOf('id="dmBootSplash"'));
 });
+
+test('member contact list opens above the active teacher dashboard and closes in place',async t=>{
+ const portalCss=fs.readFileSync('ingilizce/teacher-portal.css','utf8');
+ const management=fs.readFileSync('ingilizce/student-management.js','utf8');
+ const dom=new JSDOM(`<!doctype html><html class="dm-teacher-portal">
+ <head><style>${portalCss}</style></head>
+ <body class="tp-dash-active"><main id="tpDashboard" class="is-visible">
+ <button type="button">Üye İletişim Listesi</button></main>
+ <nav id="tpTeacherDock"></nav></body></html>`,{url:'https://example.test/ingilizce/?ogretmen=1',runScripts:'outside-only'});
+ const w=dom.window;
+ t.after(()=>w.close());
+ w.sessionStorage.setItem('ing_ogr_token','test-teacher-token');
+ w.fetch=async()=>({json:async()=>({ok:true,liste:[],toplam:0,emailSayisi:0,izinliSayisi:0,telefonSayisi:0})});
+ w.eval(management);
+ const dashboard=w.document.getElementById('tpDashboard');
+ const button=dashboard.querySelector('button');
+ let loaded;
+ button.onclick=()=>{loaded=w.dmStudentManagement.openContacts();};
+ button.click();
+ const dialog=w.document.querySelector('.sm-overlay[role="dialog"]');
+ assert.ok(dialog);
+ assert.ok(Number(w.getComputedStyle(dialog).zIndex)>Number(w.getComputedStyle(dashboard).zIndex));
+ await loaded;
+ assert.match(dialog.querySelector('#scTable').textContent,/Öğrenci bulunamadı/);
+ dialog.querySelector('.sm-close').click();
+ assert.equal(w.document.querySelector('.sm-overlay'),null);
+ assert.ok(dashboard.classList.contains('is-visible'));
+});
+
+test('teacher connection panel shows counts, pages the selected roster and returns to teachers',async t=>{
+ const portal=fs.readFileSync('ingilizce/teacher-portal.js','utf8');
+ const end=portal.indexOf(' if(document.body.dataset.teacherReset');
+ const dom=new JSDOM('<!doctype html><body></body>',{url:'https://example.test/ingilizce/?ogretmen=1',runScripts:'outside-only'});
+ const w=dom.window;
+ t.after(()=>w.close());
+ w.dmTeacherPortalMode=true;
+ w.requestAnimationFrame=()=>0;
+ w.sessionStorage.setItem('dm_tp_session',JSON.stringify({teacherToken:'test-teacher'}));
+ const requests=[];
+ const teacher={id:'00000000-0000-4000-8000-000000000001',username:'teacher_one',full_name:'Öğretmen A',ogrenciSayisi:26};
+ w.fetch=async(_url,options)=>{
+  const body=JSON.parse(options.body);
+  requests.push(body);
+  const liste=body.ogretmenId?[{username:body.sayfa?'ogrenci26':'ogrenci01',class_no:5,branch:'A',status:'approved'}]:[teacher];
+  return {ok:true,json:async()=>({ok:true,liste,toplam:body.ogretmenId?26:1,boyut:25})};
+ };
+ w.eval(portal.slice(0,end)+'})();');
+ await w.dmTeacherPortal.runHomeAction('teacherConnections');
+ assert.equal(requests.length,0);
+ w.dmTeacherVerifiedAdmin=true;
+ w.dmTeacherVerifiedAdminToken='test-teacher';
+ await w.dmTeacherPortal.runHomeAction('teacherConnections');
+ const dialog=w.document.querySelector('.tp-shade');
+ const tick=()=>new Promise(resolve=>setImmediate(resolve));
+ await tick();
+ const teacherButton=dialog.querySelector('[data-rows] button');
+ assert.match(teacherButton.textContent,/Öğretmen A.*26 öğrenci/);
+ teacherButton.click();
+ await tick();
+ assert.equal(requests.at(-1).ogretmenId,teacher.id);
+ assert.match(dialog.querySelector('[data-rows]').textContent,/ogrenci01.*5\/A/);
+ dialog.querySelector('[data-next]').click();
+ await tick();
+ assert.equal(requests.at(-1).sayfa,1);
+ assert.match(dialog.querySelector('[data-rows]').textContent,/ogrenci26/);
+ dialog.querySelector('[data-back]').click();
+ await tick();
+ assert.equal(requests.at(-1).ogretmenId,undefined);
+ assert.match(dialog.querySelector('[data-rows]').textContent,/26 öğrenci/);
+});
+
+test('teacher connection API limits reads to the owner and scopes student pages by teacher ID',async()=>{
+ const {adminStudentsAPI}=await import('../supabase/functions/diji-api/admin-students-api.ts');
+ const calls=[];
+ const teacherId='00000000-0000-4000-8000-000000000001';
+ const db={from(table){
+  calls.push(['from',table]);
+  const query={};
+  for(const fn of ['select','eq','neq','or','order','ilike']){
+   query[fn]=(...args)=>{calls.push([fn,...args]);return query;};
+  }
+  query.range=(from,to)=>{
+   calls.push(['range',from,to]);
+   return table==='teachers'
+    ? {data:[{username:'teacher_one',members:[{count:26}]},{username:'empty',members:[{count:0}]}],count:2}
+    : {data:[{username:'ogrenci26',class_no:5,branch:'A',status:'approved'}],count:26};
+  };
+  return query;
+ }};
+ const {handle}=adminStudentsAPI(db,(body,status=200)=>({body,status}),null);
+ const owner={role:'teacher',ogretmenKullanici:'teacher',yonetici:true};
+ const read=(actor,body={},method='POST')=>handle('yoneticiOgretmenBaglantilari',body,new URLSearchParams(),actor,method);
+ for(const actor of [null,{role:'student'},{...owner,yonetici:false},{...owner,ogretmenKullanici:'other'}]){
+  assert.equal((await read(actor)).status,403);
+ }
+ assert.equal((await read(owner,{},'GET')).status,405);
+ assert.equal((await read(owner,{ogretmenId:'invalid'})).status,400);
+ assert.deepEqual(calls,[]);
+ const teachers=await read(owner,{arama:'teacher_one'});
+ assert.deepEqual(teachers.body.liste,[{username:'teacher_one',ogrenciSayisi:26},{username:'empty',ogrenciSayisi:0}]);
+ assert.ok(calls.some(([fn,key])=>fn==='eq'&&key==='members.role'));
+ assert.ok(calls.some(([fn,_filters,options])=>fn==='or'&&options.referencedTable==='members'));
+ calls.length=0;
+ const students=await read(owner,{ogretmenId:teacherId,sayfa:1});
+ assert.deepEqual(students.body,{ok:true,liste:[{username:'ogrenci26',class_no:5,branch:'A',status:'approved'}],toplam:26,boyut:25});
+ assert.ok(calls.some(([fn,key,value])=>fn==='eq'&&key==='teacher_id'&&value===teacherId));
+ assert.ok(calls.some(([fn,from,to])=>fn==='range'&&from===25&&to===49));
+ assert.ok(calls.some(([fn,fields])=>fn==='select'&&fields==='username,class_no,branch,status'));
+});

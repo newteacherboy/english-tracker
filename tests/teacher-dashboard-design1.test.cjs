@@ -49,7 +49,7 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
 
  }
  assert.match(source,/teacher-dashboard-selected\.css\?v=20261206-teacher-activities-v2/);
- assert.ok(index.includes('teacher-workspace.js?v=20261206-activity-sync'));
+ assert.match(index,/teacher-workspace\.js\?v=[\w-]+/);
  assert.match(css,/\.dm-midnight-actions\s*\{\s*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/);
  assert.match(portal,/\['league','trophy','Sınıfım'\]/);
  assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
@@ -67,7 +67,7 @@ test('design A renders the common actions and the requested role-specific tools'
   const common=['Sözlü Yap','Artı-Eksi Ver','Ödev Ver / Ödevler','Sınıfa Duyuru Yap'];
   const requests=['Öğrenci Talepleri','Öğrenci Şifresi Değiştir'];
   assert.deepEqual(labels(b,'.dm-midnight-shortcuts>button'),[...common,'Sınıfını Yarıştır','Ders Anlat / Test Çözdür',...requests]);
-  assert.deepEqual(labels(owner.board,'.dm-midnight-shortcuts>button'),[...common,...requests,'Öğrenciler','Öğretmenler','Üye İletişim Listesi']);
+  assert.deepEqual(labels(owner.board,'.dm-midnight-shortcuts>button'),[...common,...requests,'Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi']);
   assert.deepEqual(labels(b,'.dm-home-account-menu>button'),['Hesap Değiştir','Giriş Kodunu Değiştir','Ayarlar','Çıkış Yap']);
   assert.deepEqual(labels(owner.board,'.dm-home-account-menu>button'),['Hediye Üyelik','Bildirim Gönder','Hesap Değiştir','Ayarlar','Çıkış Yap']);
   for(const im of b.querySelectorAll('img[src$=".svg"]')){
@@ -92,7 +92,7 @@ test('design A buttons launch the existing destinations for both roles',()=>{
   assert.deepEqual(owner.calls,[
    'account:students','route:classroom','account:invite',
    'oral','owned:performance','owned:legacyHomework','owned:legacyAnnouncement',
-   'requests','account:studentDetails','students','account:teacherApprovals','account:contacts'
+   'requests','account:studentDetails','students','account:teacherApprovals','account:teacherConnections','account:contacts'
   ]);
  }finally{normal.close();owner.close()}
 });

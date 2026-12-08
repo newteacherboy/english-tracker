@@ -45,6 +45,8 @@
  .tp-admin-v1 .ta-stats strong{display:block;font-size:22px;font-weight:900}
  .tp-admin-v1 .ta-stats small{display:block;font-size:11px;font-weight:800;color:#5b507f}
  .tp-admin-v1 .ta-search{display:flex;gap:7px;margin:11px 0}
+ .tp-admin-v1 .ta-search[hidden]{display:none}
+ .tp-admin-v1 ul.ta-list{list-style:none;padding:0}
  .tp-admin-v1 .ta-search input{flex:1;min-width:0;border:1.5px solid #dac9fb;background:white;border-radius:13px;padding:12px;font-size:13px;color:#201942}
  .tp-admin-v1 .ta-search select{max-width:112px;border:1.5px solid #dac9fb;background:white;border-radius:13px;padding:7px;font-size:12px;color:#201942}
  .tp-admin-v1 .ta-row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e9e2f7;border-radius:16px;padding:11px;margin:8px 0;box-shadow:0 2px 0 #e7dff6}
@@ -147,6 +149,82 @@
    fillList();
   }
   await reload();
+ }
+ function openTeacherConnections(){
+  const session=state()?.teacherToken;
+  if(!session||!window.dmTeacherVerifiedAdmin||window.dmTeacherVerifiedAdminToken!==session)return;
+  ensureAdminStyle();
+  const v=sheet('Öğretmen–Öğrenci Bağlantıları','<div class="tp-admin-v1"><div data-teacher-search class="ta-search"><input name="teacherSearch" type="search" placeholder="Öğretmen kullanıcı adı" aria-label="Öğretmen kullanıcı adı" maxlength="80"><button type="submit">Ara</button></div><button type="button" data-back hidden>Öğretmenlere dön</button><h2 class="ta-title" data-heading>Öğretmenler</h2><p role="status" data-count></p><ul class="ta-list" data-rows></ul><div class="ta-actions"><button type="button" data-prev>Önceki</button><button type="button" data-next>Sonraki</button></div></div>');
+  const searchArea=v.form.querySelector('[data-teacher-search]');
+  const heading=v.form.querySelector('[data-heading]');
+  const summary=v.form.querySelector('[data-count]');
+  const list=v.form.querySelector('[data-rows]');
+  const back=v.form.querySelector('[data-back]');
+  const prev=v.form.querySelector('[data-prev]');
+  const next=v.form.querySelector('[data-next]');
+  const title=teacher=>teacher.full_name ? teacher.full_name+' (@'+teacher.username+')' : '@'+teacher.username;
+  let selected=null,teacherPage=0,page=0,search='',request=0;
+  async function load(){
+   const seq=++request;
+   list.replaceChildren();
+   summary.textContent='Yükleniyor…';
+   v.error('');
+   prev.disabled=next.disabled=true;
+   back.hidden=!selected;
+   searchArea.hidden=!!selected;
+   heading.textContent=selected?title(selected):'Öğretmenler';
+   try{
+    const data=await api('yoneticiOgretmenBaglantilari',{ogretmenId:selected?.id,arama:search,sayfa:page},session);
+    if(!v.shade.isConnected||seq!==request||session!==state()?.teacherToken)return;
+    summary.textContent=data.toplam
+     ? data.toplam+' '+(selected?'bağlı öğrenci':'öğretmen')+' · Sayfa '+(page+1)+' / '+Math.ceil(data.toplam/data.boyut)
+     : selected?'Bu öğretmene bağlı öğrenci yok.':'Öğretmen bulunamadı.';
+    for(const item of data.liste){
+     const row=document.createElement('li');
+     row.className='ta-details';
+     if(selected){
+      const student=document.createElement('strong');
+      student.textContent=item.username;
+      const detail=document.createElement('p');
+      const status={approved:'Onaylı',pending:'Onay bekliyor',rejected:'Reddedildi'}[item.status];
+      detail.textContent=[item.class_no?[item.class_no,item.branch].filter(Boolean).join('/')+' sınıfı':'Sınıf belirtilmemiş',status].filter(Boolean).join(' · ');
+      row.append(student,detail);
+     }else{
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=title(item)+' · '+item.ogrenciSayisi+' öğrenci';
+      button.onclick=()=>{teacherPage=page;selected=item;page=0;void load();back.focus();};
+      const detail=document.createElement('p');
+      detail.textContent=[item.school,item.active===false?'Pasif':'Aktif'].filter(Boolean).join(' · ');
+      row.append(button,detail);
+     }
+     list.append(row);
+    }
+    prev.disabled=page===0;
+    next.disabled=(page+1)*data.boyut>=data.toplam;
+   }catch(error){
+    if(v.shade.isConnected&&seq===request&&session===state()?.teacherToken){
+     summary.textContent='';
+     v.error(error.message);
+     const retry=document.createElement('button');
+     retry.type='button';
+     retry.textContent='Tekrar dene';
+     retry.onclick=load;
+     summary.append(retry);
+    }
+   }
+  }
+  back.onclick=()=>{selected=null;page=teacherPage;void load();v.form.elements.teacherSearch.focus();};
+  prev.onclick=()=>{page--;void load();};
+  next.onclick=()=>{page++;void load();};
+  v.form.onsubmit=event=>{
+   event.preventDefault();
+   if(selected)return;
+   search=v.form.elements.teacherSearch.value.trim();
+   page=0;
+   void load();
+  };
+  void load();
  }
  function openSmartboardHub(){
   if(smartboardMode)return;
@@ -739,7 +817,17 @@
    const verifiedAdmin=info.yonetici===true;
    window.dmTeacherVerifiedAdmin=verifiedAdmin;window.dmTeacherVerifiedAdminToken=token;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
    if(tiles&&!verifiedAdmin)tiles.querySelectorAll('[data-native-title]').forEach(button=>button.remove());
+   const connections=tiles?.querySelector('[data-dash="teacherConnections"]');
+   const owner=verifiedAdmin&&info.kullanici==='teacher';
+   if(!owner)connections?.remove();
    if(tiles&&verifiedAdmin){
+    if(owner&&!connections){
+     const button=document.createElement('button');
+     button.type='button';
+     button.dataset.dash='teacherConnections';
+     button.innerHTML='<span class="tp-tool-fallback-icon" aria-hidden="true">👥</span><strong>Öğretmen–Öğrenci Bağlantıları</strong><i aria-hidden="true">›</i>';
+     tiles.append(button);
+    }
     await decorate();
     const existing=[...tiles.querySelectorAll('[data-dash]')].map(b=>b.dataset.dash),patterns={league:/^sınıfım$/i,classes:/^sınıflarım$/i,classReports:/sınıf raporları/i,homework:/ödev ver/i,rubric:/rubrik/i,performance:/ders içi performans/i,announcements:/duyurular/i,weak:/zayıf noktalar/i,parent:/veli özetleri/i,studentDetails:/öğrenci şifresi/i,exams:/seviye sınavı/i,oral:/sözlü yap/i};
     for(const target of document.querySelectorAll('#ogretmenMenuModal button.ogretmen-menu-btn')){
@@ -923,6 +1011,7 @@
   if(action==='code'){openCodeChange();return;}
   if(action==='settings'){openProfile();return;}
   if(action==='teacherApprovals'){void management();return;}
+  if(action==='teacherConnections'){openTeacherConnections();return;}
   if(action==='contacts'){window.dmStudentManagement?.openContacts();return;}
   if(action==='students'){openBulkStudents();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}

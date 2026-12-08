@@ -588,6 +588,7 @@ function dmMidnightHome(board,openOriginal){
  if(window.dmTeacherPortalMode)tool('Etkinlikler',icon('clipboard'),dmOpenActivityStudio).dataset.ownerOnly='';
  tool('Öğrenciler',icon('people'),dmStudentList).dataset.ownerOnly='';
  tool('Öğretmenler',icon('cap'),()=>runAccountAction('teacherApprovals')).dataset.ownerOnly='';
+ tool('Öğretmen–Öğrenci Bağlantıları',icon('people'),()=>runAccountAction('teacherConnections')).dataset.ownerOnly='';
  tool('Üye İletişim Listesi','📇',()=>runAccountAction('contacts')).dataset.ownerOnly='';
  const codeChange=account.querySelector('[data-account-action="code"]');
  board.dmSyncAdminTools=verified=>{
