@@ -1,4 +1,4 @@
-/* Papi Sapan Fırtınası — Diji-Medu 3D Angry Birds-Style Word Physics Game */
+/* Papi Sapan Fırtınası — DijiMedu 3D Angry Birds-Style Word Physics Game */
 (() => {
   'use strict';
   if (window.dmSapanFirtinasi) return;

@@ -7,7 +7,8 @@
 .ds-home *{box-sizing:border-box}
 .ds-home button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ds-home button:focus-visible,.ds-back:focus-visible{outline:3px solid #12bfa1;outline-offset:3px}
-.ds-home button:disabled{cursor:default;opacity:.58;filter:saturate(.55)}
+.ds-home button:disabled{cursor:default;opacity:1;filter:none;background:#dce4ec!important;color:#334155!important;-webkit-text-fill-color:#334155!important;border-color:#b8c5d3!important;box-shadow:none!important}
+html[data-dm-theme="night"] .ds-home button:disabled{background:#233a4b!important;color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important;border-color:#3a556a!important}
 .ds-home h1,.ds-home h2,.ds-home p{margin:0}.ds-home h1,.ds-home h2{font-family:'Fredoka','Nunito',sans-serif;font-weight:700;letter-spacing:-.4px}
 .ds-header{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:54px}
 .ds-heading{display:flex;align-items:center;gap:8px;min-width:0}.ds-heading h1{font-size:clamp(29px,5vw,44px);line-height:1}.ds-heading p{font-size:clamp(9px,1.5vw,14px);color:#9378bc;margin-top:6px}

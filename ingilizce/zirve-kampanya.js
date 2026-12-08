@@ -149,7 +149,7 @@ function top(s, title) {
 
 /* ---------- Paylaşım ---------- */
 async function share(text, url) {
-  try { if (navigator.share) { await navigator.share({title: 'Diji Medu · Öğretmenimle Zirveye!', text, url}); return; } } catch (e) { if (e?.name === 'AbortError') return; }
+  try { if (navigator.share) { await navigator.share({title: 'DijiMedu · Öğretmenimle Zirveye!', text, url}); return; } } catch (e) { if (e?.name === 'AbortError') return; }
   try { await navigator.clipboard.writeText(text + ' ' + url); toast('Bağlantı kopyalandı. İstediğin yere yapıştır!'); }
   catch { prompt('Bu bağlantıyı kopyala:', url); }
 }
@@ -168,7 +168,7 @@ function inlineInvite(code, phase) {
     (url?'<div class="zk-inline-url">'+esc(url)+'</div><div class="zk-inline-actions"><button type="button" data-zk="copy-invite">'+I.share+' Linki Kopyala</button><button type="button" data-zk="send-invite">Arkadaşlarına Gönder '+I.go+'</button></div>':'<button type="button" class="zk-btn small" data-zk="retry-invite">Davet bağlantısını oluştur</button>')+
     '</div>';
 }
-const inviteShareText = 'Diji Medu’da Öğretmenimle Zirveye yarışmasına katılıyorum! Benim bağlantımla gel, birlikte İngilizce öğrenelim.';
+const inviteShareText = 'DijiMedu’da Öğretmenimle Zirveye yarışmasına katılıyorum! Benim bağlantımla gel, birlikte İngilizce öğrenelim.';
 function compactGoal(title,count,goal,extra='',detail='') {
   const n=Math.max(0,Number(count)||0),max=Math.max(1,Number(goal)||1),done=n>=max;
   return '<div class="zk-goal zk-compact-goal'+(done?' done':'')+'"><div class="zk-goal-top"><b>'+esc(title)+'</b><span class="zk-goal-state">'+(done?'✓ ':'')+fmt(Math.min(n,max))+' / '+fmt(max)+'</span></div>'+
@@ -223,7 +223,7 @@ async function openStudentHub() {
 }
 
 function shareTeacher() {
-  share('Öğretmenim, Diji Medu\'da "Öğretmenimle Zirveye!" yarışması başladı! Sınıfınızı kurup en az 10 öğrenciyle katılırsanız ilk 2 öğretmene 1 yıl Premium Pro hediye. Birlikte zirveye çıkalım!', APP_URL);
+  share('Öğretmenim, DijiMedu\'da "Öğretmenimle Zirveye!" yarışması başladı! Sınıfınızı kurup en az 10 öğrenciyle katılırsanız ilk 2 öğretmene 1 yıl Premium Pro hediye. Birlikte zirveye çıkalım!', APP_URL);
 }
 
 function openRules() {
@@ -271,7 +271,10 @@ function demoRanking(k) {
   return '<div class="zk-card"><b>🌟 Papi antrenman rakipleri</b><p class="zk-note">Sanal örnekler · Gerçek sıralamayı ve ödülleri etkilemez.</p><ul class="zk-list">' + sample.map(([name, score]) => '<li><span class="nm">' + esc(name) + '<small>Sanal örnek</small></span><span>' + fmt(score) + (k === 'invites' ? ' davet' : k === 'teachers' ? ' ort. XP' : ' XP') + '</span></li>').join('') + '</ul></div>';
 }
 function boardHtml(k, d, s) {
-  const rows = d.rows || [];
+  const rows = [...(d.rows || [])].sort((a, b) => {
+    const score = r => Number(k === 'teachers' ? r.avg : k === 'invites' ? r.count : r.xp) || 0;
+    return score(b) - score(a);
+  }).map((r, i) => ({ ...r, rank: i + 1 }));
   const val = r => k === 'teachers' ? fmt(r.avg) + ' ort. XP' : k === 'invites' ? fmt(r.count) + ' davet' : fmt(r.xp) + ' XP';
   const sub = r => k === 'teachers' ? fmt(r.students) + ' öğrenci' : '';
   const head = k === 'teachers'
@@ -289,8 +292,8 @@ function boardHtml(k, d, s) {
   const list = rows.slice(3).map(r => '<li class="' + (r.me ? 'me ' : '') + (r.rank <= prizeCut ? 'prize' : '') + '"><span class="rk">' + r.rank + '.</span><span class="nm">' + esc(r.name) + (sub(r) ? '<small>' + esc(sub(r)) + '</small>' : '') + '</span><span>' + esc(val(r)) + '</span></li>').join('');
   const mine = d.mine && !rows.some(r => r.me)
     ? '<div class="zk-me"><div class="zk-me-row"><span class="r">' + d.mine.rank + '.</span><span class="n">Sen</span><span class="x">' + esc(val(d.mine)) + '</span></div></div>' : '';
-  return head + podium + examples + (list ? '<div class="zk-card"><ul class="zk-list">' + list + '</ul></div>' : '') +
-    (prizeCut ? '<span class="zk-zone">ÖDÜL BÖLGESİ: 1–' + prizeCut + '. sıra</span>' : '') + mine +
+  return head + podium + (list ? '<div class="zk-card"><ul class="zk-list">' + list + '</ul></div>' : '') +
+    (prizeCut ? '<span class="zk-zone">ÖDÜL BÖLGESİ: 1–' + prizeCut + '. sıra</span>' : '') + mine + examples +
     '<p class="zk-note">Sıralama 15 dakikada bir güncellenir.</p>';
 }
 
@@ -319,7 +322,7 @@ async function openInvite() {
     (code ? '<div class="zk-code"><div><small>Kişisel davet bağlantın</small><b>' + esc(inviteUrl(code).replace('https://', '')) + '</b></div><button type="button" data-copy>Kopyala</button></div>' : '<p class="zk-empty">Davet bağlantısı alınamadı. Tekrar dene.</p>') +
     '<button type="button" class="zk-btn" data-send ' + (code ? '' : 'disabled') + '>' + I.share + 'Arkadaşlarına Gönder</button>' +
     '<button type="button" class="zk-link" data-champs>Davet Şampiyonlarını gör</button>');
-  const text = 'Diji Medu\'da "Öğretmenimle Zirveye!" yarışması başladı! Benim bağlantımla gel, birlikte İngilizce öğrenip zirveye çıkalım. 5 doğrulanmış davetle ödül yarışına katıl; ilk 5\'e Premium Pro, sonraki 15\'e Pro hediye!';
+  const text = 'DijiMedu\'da "Öğretmenimle Zirveye!" yarışması başladı! Benim bağlantımla gel, birlikte İngilizce öğrenip zirveye çıkalım. 5 doğrulanmış davetle ödül yarışına katıl; ilk 5\'e Premium Pro, sonraki 15\'e Pro hediye!';
   el.querySelector('[data-send]')?.addEventListener('click', () => share(text, inviteUrl(code)));
   el.querySelector('[data-copy]')?.addEventListener('click', async () => { try { await navigator.clipboard.writeText(inviteUrl(code)); toast('Bağlantı kopyalandı!'); } catch { prompt('Bağlantını kopyala:', inviteUrl(code)); } });
   el.querySelector('[data-champs]')?.addEventListener('click', () => openRanking('invites'));
@@ -531,7 +534,7 @@ async function openTeacherHub() {
 }
 function addStudents(t) {
   const code = t.code || '';
-  const text = 'Sevgili öğrencilerim, Diji Medu\'da "Öğretmenimle Zirveye!" yarışmasına sınıfımızla katılıyoruz! Özel davet bağlantımdan kayıt olun veya mevcut hesabınızla giriş yapıp öğretmen bağlantısını onaylayın. XP toplayın ve birlikte zirveye çıkalım!';
+  const text = 'Sevgili öğrencilerim, DijiMedu\'da "Öğretmenimle Zirveye!" yarışmasına sınıfımızla katılıyoruz! Özel davet bağlantımdan kayıt olun veya mevcut hesabınızla giriş yapıp öğretmen bağlantısını onaylayın. XP toplayın ve birlikte zirveye çıkalım!';
   const v = veil('<button type="button" class="zk-x" data-zk-close aria-label="Kapat">' + I.close + '</button>' +
     '<h3 class="zk-ribbon">ÖĞRENCİ EKLE</h3>' +
     (code ? '<div class="zk-code"><div><small>Öğretmen kodunuz · özel davet bağlantısı</small><b style="font-size:24px;letter-spacing:2px">' + esc(code) + '</b></div><button type="button" data-copy>Linki Kopyala</button></div>' : '') +

@@ -1,4 +1,4 @@
-/* Diji-Medu · Tasarım 2: Sıcak Sınıf Panosu (Tam Uyumlu & Sıkıştırmasız Sürüm)
+/* DijiMedu · Tasarım 2: Sıcak Sınıf Panosu (Tam Uyumlu & Sıkıştırmasız Sürüm)
    - Tüm 6 Sınıfta Oyna oyununda tek bir temiz başlık (çift/üçlü üst bar yok)
    - Oyun açıkken alt navigasyon çubuğu tamamen gizlenir (Başlat butonunu kapatmaz)
    - game-launch.js sınıf/ünite seçicileri tam genişlikte, kelimeler bölünmeden yerleşir
@@ -33,7 +33,7 @@ html body:has(#kelimeGolu, #halatCekmeOverlay, .dm-sr-overlay, #wordWheel, #papi
 }
 
 /* ===== 2. ÇİFT / ÜÇLÜ ÜST PANELLERİ TEMİZLE (KURULUM EKRANI AÇIKKEN) ===== */
-/* Kurulum kartının kendi üst barı ve sağ üstte X Kapat butonu vardır; yeşil Diji Medu üst şeridi
+/* Kurulum kartının kendi üst barı ve sağ üstte X Kapat butonu vardır; yeşil DijiMedu üst şeridi
    ve eski oyun başlıkları kurulum sırasında gizlenir (oyun başlayınca otomatik geri gelir). */
 html body:not(#dmA) :is(#kelimeGolu:has(.kg-setup), #wordWheel:has(.ww-setup-card), #papiCards:has(.pc-setup-card), .dm-sr-overlay:has(.dm-sr-setup), #halatCekmeOverlay:has(.dm-hc-setup-card)) > .dm-game-frame,
 html body:not(#dmA) #kelimeGolu:has(.kg-setup) .kg-header,

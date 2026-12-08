@@ -21,9 +21,9 @@
   const CSS = `.dmc-veil{position:fixed;inset:0;z-index:2147483643;background:rgba(35,29,54,.6);display:flex;align-items:flex-end;justify-content:center}
 .dmc-sheet{width:min(100%,640px);max-height:94vh;overflow:auto;background:#fffaf8;border:1px solid #e8e0e5;border-bottom:0;border-radius:32px 32px 0 0;color:#211b35;font:600 15px/1.45 system-ui,-apple-system,sans-serif;padding-bottom:env(safe-area-inset-bottom,0px);animation:dmcUp .34s cubic-bezier(.2,.7,.25,1)}
 .dmc-hero{position:relative;padding:22px 20px 18px;background:linear-gradient(125deg,#ffebe6,#f3eafb);border-radius:0 0 28px 28px}
-.dmc-hero h2{margin:0;font:800 22px/1.2 system-ui}.dmc-hero p{margin:4px 0 0;color:#605971;font:600 13px/1.4 system-ui}
+.dmc-hero h2{margin:0;font:800 22px/1.2 system-ui;color:#211b35!important;-webkit-text-fill-color:#211b35!important}.dmc-hero p{margin:4px 0 0;color:#605971;font:600 13px/1.4 system-ui}
 .dmc-x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;border:0;background:#ffffffb0;color:#211b35;font:700 18px system-ui;cursor:pointer}
-.dmc-quota{margin-top:10px;display:flex;align-items:center;gap:10px;font:800 13px system-ui}.dmc-bar{flex:1;height:8px;border-radius:6px;background:#ffffff90;overflow:hidden}.dmc-bar i{display:block;height:100%;background:#a8343b}
+.dmc-quota{margin-top:10px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;font:800 13px system-ui}.dmc-bar{flex:1;height:8px;border-radius:6px;background:#ffffff90;overflow:hidden}.dmc-bar i{display:block;height:100%;background:#a8343b}.dmc-unlimited{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:999px;background:#e3f8f6;border:1px solid #a9e3dc;color:#0b6e74;font:800 12px system-ui}
 .dmc-body{padding:14px 16px 20px}
 .dmc-card{border:1.5px solid #e8e0e5;border-radius:18px;background:#fff;padding:12px 14px;margin-bottom:10px}
 .dmc-head{display:flex;align-items:center;gap:12px}.dmc-badge{min-width:56px;height:56px;border-radius:16px;background:#e3f8f6;color:#0b7f86;display:grid;place-items:center;font:900 19px system-ui;padding:0 6px}
@@ -47,7 +47,19 @@
 
   function quota(d) {
     const lim = d.limit, used = d.used || 0;
-    return `<div class="dmc-quota"><span>Planın: ${esc(PLAN[d.plan] || 'Free')}</span><span class="dmc-bar"><i style="width:${lim ? Math.min(100, used / lim * 100) : 100}%"></i></span><span>${used} / ${lim ?? '∞'} sınıf</span></div>`;
+    if (lim === null || lim === undefined) {
+      return `<div class="dmc-quota"><span>Planın: ${esc(PLAN[d.plan] || 'Premium Pro')}</span><span class="dmc-unlimited">∞ Sınırsız Sınıf Hakkı</span><span>${used} aktif sınıf</span></div>`;
+    }
+    return `<div class="dmc-quota"><span>Planın: ${esc(PLAN[d.plan] || 'Free')}</span><span class="dmc-bar"><i style="width:${Math.min(100, used / Math.max(1, lim) * 100)}%"></i></span><span>${used} / ${lim} sınıf</span></div>`;
+  }
+
+  function studentLabel(s) {
+    const full = String(s.fullName || '').trim();
+    const user = String(s.username || '').trim();
+    if (full && full.toLocaleLowerCase('tr-TR') !== user.toLocaleLowerCase('tr-TR')) {
+      return `${esc(full)} <small style="color:#605971">(@${esc(user)})</small>`;
+    }
+    return esc(full || user || 'Öğrenci');
   }
 
   function moveSelect(student, currentId) {
@@ -61,10 +73,10 @@
  <div class="dmc-head"><span class="dmc-badge">${esc(label(c))}</span><span class="dmc-meta"><b>${esc(c.name || label(c) + ' sınıfı')}</b><small>${c.students.length} öğrenci</small><br>
  <span class="dmc-code" data-copy="${esc(c.code)}" title="Kopyala">${esc(c.code)} <span aria-hidden="true">📋</span></span></span></div>
  <div class="dmc-acts"><button class="dmc-b" data-invite="${esc(c.code)}">QR ve davet</button><button class="dmc-b" data-report="${c.id}">📈 Rapor</button><button class="dmc-b" data-toggle="${c.id}">${openId === c.id ? 'Öğrencileri gizle' : 'Öğrenciler'}</button><button class="dmc-b" data-rename="${c.id}">Adlandır</button><button class="dmc-b" data-newcode="${c.id}">Yeni kod</button><button class="dmc-b red" data-archive="${c.id}">Arşivle</button></div>
- ${openId === c.id ? `<ul class="dmc-list">${c.students.length ? c.students.map(s => `<li><span>${esc(s.username)}${s.fullName ? ` <small style="color:#605971">· ${esc(s.fullName)}</small>` : ''}</span>${moveSelect(s, c.id)}</li>`).join('') : '<li class="dmc-empty">Bu sınıfta henüz öğrenci yok. Kodu öğrencilerinle paylaş.</li>'}</ul>` : ''}
+ ${openId === c.id ? `<ul class="dmc-list">${c.students.length ? c.students.map(s => `<li><span>${studentLabel(s)}</span>${moveSelect(s, c.id)}</li>`).join('') : '<li class="dmc-empty">Bu sınıfta henüz öğrenci yok. Kodu öğrencilerinle paylaş.</li>'}</ul>` : ''}
 </div>`).join('') || '<p class="dmc-empty">Henüz sınıfın yok. Aşağıdan ilk sınıfını oluştur.</p>';
     const un = d.unassigned || [];
-    const unassigned = un.length ? `<div class="dmc-sec">Sınıfı tanımlanmamış öğrenciler (${un.length})</div><div class="dmc-card"><ul class="dmc-list" style="border:0;margin:0">${un.map(s => `<li><span>${esc(s.username)} <small style="color:#605971">· ${s.classNo ? esc(s.classNo + '. sınıf' + (s.branch ? ' / ' + s.branch : '')) : 'sınıf yok'}</small></span>${moveSelect(s, null)}</li>`).join('')}</ul></div>` : '';
+    const unassigned = un.length ? `<div class="dmc-sec">Sınıfı tanımlanmamış öğrenciler (${un.length})</div><div class="dmc-card"><ul class="dmc-list" style="border:0;margin:0">${un.map(s => `<li><span>${studentLabel(s)} <small style="color:#605971">· ${s.classNo ? esc(s.classNo + '. sınıf' + (s.branch ? ' / ' + s.branch : '')) : 'sınıf yok'}</small></span>${moveSelect(s, null)}</li>`).join('')}</ul></div>` : '';
     const full = d.limit !== null && d.limit !== undefined && d.used >= d.limit;
     const grades = Array.from({ length: 12 }, (_, i) => `<option value="${i + 1}"${i + 1 === 5 ? ' selected' : ''}>${i + 1}. sınıf</option>`).join('');
     veil.querySelector('.dmc-sheet').innerHTML = `<div class="dmc-hero"><button class="dmc-x" data-close aria-label="Kapat">✕</button><h2>🏫 Sınıflarım</h2><p>Her sınıfın kendi kodu var. Öğrenciler QR, bağlantı veya Profil’deki sınıfa katılma alanıyla katılabilir.</p>${quota(d)}</div>
@@ -141,6 +153,9 @@ ${unassigned}
     opener?.focus({preventScroll:true});
     const callback = afterClose;
     afterClose = null;
+    if (changed && state) {
+      doc.dispatchEvent(new CustomEvent('dm:teacher-classes-updated', { detail: state }));
+    }
     callback?.(changed);
   }
 

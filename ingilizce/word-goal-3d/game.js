@@ -174,7 +174,7 @@ async function start(){
 function menu(kind='menu',q=null){
 running=false;mode='menu';$('targets').hidden=true;$('targets').replaceChildren();targets=[];$('overlay').hidden=false;
 const result=kind==='wrong';$('overlay').querySelector('.modal').classList.toggle('is-result',result);$('overlay').querySelector('.modal').scrollTop=0;
-$('badge').textContent=result?'🏆':'⚽';$('eyebrow').textContent='WORD GOAL • STADIUM';$('title').innerHTML=result?'Maç tamamlandı!':kind==='limit'?'Bugünlük bu kadar!':'Papi ile<br>gole koş!';
+$('badge').textContent=result?'🏆':'⚽';$('eyebrow').textContent='KELİME GOLÜ • STADYUM';$('title').innerHTML=result?'Maç tamamlandı!':kind==='limit'?'Bugünlük bu kadar!':'Papi ile<br>gole koş!';
 $('desc').textContent=result?(goals>0?'Harika oynadın, Papi!':'Bir sonraki maçta tekrar deneyebilirsin, Papi!'):kind==='limit'?'Bugünkü oyun haklarını kullandın. Haklar yarın yenilenir.':'Kale içindeki doğru anlamı seç. Papi koşsun, şut çeksin ve kaleciyi geçsin!';
 $('intro-stats').hidden=result;$('result-stats').hidden=!result;$('back-games').hidden=!result;
 $('correct-count').textContent=goals;$('result-goals').textContent=goals;$('result-xp').textContent='+'+runXp+' XP';
@@ -230,7 +230,7 @@ function stadium(){const concrete=mat('#243e52'),rail=mat('#7797a6',.36),dark=ma
 
  box(scene,rail,0,7.55,-25.1,62,.12,.15);
  // stadium fascia and decorative signage
- const c=document.createElement('canvas');c.width=1024;c.height=128;let cx=c.getContext('2d');cx.fillStyle='#185e63';cx.fillRect(0,0,1024,128);cx.fillStyle='#f0f9da';cx.font='900 55px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('DIJI-MEDU   •   WORD GOAL',512,64);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;mesh(new T.PlaneGeometry(17,1.75),new T.MeshStandardMaterial({map:texture,emissive:'#234d49',emissiveIntensity:.26}),scene,0,3.05,-15.76);
+ const c=document.createElement('canvas');c.width=1024;c.height=128;let cx=c.getContext('2d');cx.fillStyle='#185e63';cx.fillRect(0,0,1024,128);cx.fillStyle='#f0f9da';cx.font='900 55px Arial';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('DİJİMEDU   •   KELİME GOLÜ',512,64);const texture=new T.CanvasTexture(c);texture.colorSpace=T.SRGBColorSpace;mesh(new T.PlaneGeometry(17,1.75),new T.MeshStandardMaterial({map:texture,emissive:'#234d49',emissiveIntensity:.26}),scene,0,3.05,-15.76);
  for(let x of [-23,23]){let z=-22;limb(scene,rail,[x,0,z],[x,13,z],.13,.09);box(scene,dark,x,13,z,4.2,1.8,.45);for(let ix=0;ix<6;ix++)for(let iy=0;iy<3;iy++)box(scene,mat('#ecfff8',.35,{emissive:'#d6ffea',emissiveIntensity:2}),x-1.68+ix*.67,12.46+iy*.53,z+.28,.52,.37,.10)}
 }
 function makeGoal(){let white=mat('#f5fcff',.27,{metalness:.09}),side=mat('#c8e2df',.38);let r=.075;limb(scene,white,[-W/2,0,GZ],[-W/2,H,GZ],r);limb(scene,white,[W/2,0,GZ],[W/2,H,GZ],r);limb(scene,white,[-W/2,H,GZ],[W/2,H,GZ],r);for(let x of [-W/2,W/2]){limb(scene,side,[x,H,GZ],[x,H-.16,GZ-1.9],.048);limb(scene,side,[x,H-.16,GZ-1.9],[x,0,GZ-2.35],.048);limb(scene,side,[x,0,GZ-2.35],[x,0,GZ],.045)}

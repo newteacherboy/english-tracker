@@ -3,7 +3,7 @@
  const m=window.dmMeduPro;if(!m)return;
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const who=()=>typeof aktifOgrenciAdi!=='undefined'?aktifOgrenciAdi:'';
- const logged=()=>who()&&who().toLowerCase()!=='teacher'&&(!!localStorage.getItem('ing_token')||window.dmPreviewFixtures===true);
+ const logged=()=>!window.dmTeacherPortalMode&&who()&&who().toLowerCase()!=='teacher'&&(!!localStorage.getItem('ing_token')||window.dmPreviewFixtures===true);
  const stamp=new Map();let skew=0,currentAccount='',fetching=false,lastRefresh=0,scheduled,failCount=0,retryAt=0;
  function isOnline(p){const s=stamp.get(p);return !!s?.online&&!!s.seenAt&&Date.now()+skew-Date.parse(s.seenAt)<=300000;}
  function badge(p,compact=false){const b=document.createElement('span');b.className='dm-online-badge'+(compact?' compact':'');b.dataset.onlinePerson=p;return b;}
@@ -92,7 +92,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   dialog.setAttribute('aria-labelledby','ggStudentGamesTitle');
   dialog.setAttribute('aria-describedby','ggStudentGamesDescription');
   dialog.innerHTML='<h2 id="ggStudentGamesTitle">Öğrenci hesabı gerekiyor</h2>'+
-   '<p id="ggStudentGamesDescription">Öğrenciler bu oyunları oynamak için Diji Medu’ya kendi adlarına üye olup öğrenci hesaplarıyla giriş yapmalı. Hesabı olan öğrenciler doğrudan giriş yapabilir.</p>'+
+   '<p id="ggStudentGamesDescription">Öğrenciler bu oyunları oynamak için DijiMedu’ya kendi adlarına üye olup öğrenci hesaplarıyla giriş yapmalı. Hesabı olan öğrenciler doğrudan giriş yapabilir.</p>'+
    '<form method="dialog"><button type="submit" autofocus>Tamam</button></form>';
   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
   document.body.append(dialog);
@@ -356,7 +356,19 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  function hazineLaunchCard(){
   const card=document.createElement('div');card.className='papi-farm-launch papi-hazine-launch launch-exclusive';card.dataset.papiHazineLaunch='1';card.dataset.ggSource='papi-hazine-avi';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Hazine Avı');
   card.innerHTML='<img alt="" src="games-assets/launch-hazine.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">10 ARALIK · 19:00</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
-  const open=()=>window.papiHazineAviAc?.();
+  const open=async()=>{
+   const knownPlan=window.dmAndroidPlan?.plan||window.DMSatis?.plan?.();
+   if(knownPlan==='premium_pro'||window.dmHazineAvi?.isIrmakAccount?.()===true){window.papiHazineAviAc?.();return;}
+   if(knownPlan&&knownPlan!=='premium_pro'){premiumPlans('papi-hazine-avi');return;}
+   const owner=localStorage.getItem('ing_token')||'';
+   try{
+    const res=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing',{method:'POST',headers:{'Content-Type':'application/json','x-diji-token':owner},body:JSON.stringify({action:'status'})});
+    const st=await res.json();
+    if(owner!==(localStorage.getItem('ing_token')||''))return;
+    if(res.ok&&st?.plan==='premium_pro'){window.papiHazineAviAc?.();return;}
+    premiumPlans('papi-hazine-avi');
+   }catch{premiumPlans('papi-hazine-avi');}
+  };
   card.querySelector('.farm-launch-play').onclick=open;
   card.querySelector('.launch-premium-pro').onclick=open;
   queueMicrotask(updateHazineLaunch);
@@ -468,7 +480,6 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    button.setAttribute('aria-controls',id==='konu'?'kgTopicPanel':'ggGameCatalog');
    button.onclick=()=>{
     changeCategory(host,grid,id);
-    if(id==='all'&&window.dmTeacherPortalMode)showStudentGamesNotice();
    };
    groups.append(button);
   }
@@ -553,7 +564,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    host.querySelector('.gg-overview').style.setProperty('display',showTools||showTopics?'none':'grid','important');
    host.querySelector('.gg-heading').hidden=true;
    host.querySelector('.gg-empty').hidden=true;
-   host.querySelector('.gg-shortcuts button').textContent=showTools?'Oyunlara Dön ›':'Çalışma Araçları ›';
+   host.querySelector('.gg-shortcuts button').textContent=showTools?'‹ Oyunlara Dön':'Çalışma Araçları ›';
    host.querySelector('.gg-social').hidden=true;
    grid.hidden=true;
    if(!showTools&&!showTopics)renderList(host,all);

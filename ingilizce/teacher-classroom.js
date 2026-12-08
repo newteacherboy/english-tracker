@@ -74,7 +74,7 @@
       owner = session();
       if (!owner) return window.yoToast?.('Öğretmen oturumunla giriş yap.');
       previousFocus = document.activeElement;
-      page = document.createElement('main');
+      page = document.createElement('section');
       page.id = 'dmTeacherClassroom';
       page.setAttribute('aria-label','Sınıfım');
       page.innerHTML = '<div class="tcw-wrap"><div data-tcw-head></div><section data-tcw-body></section></div>';
@@ -143,8 +143,9 @@
   const hasHistory = () => classes?.plan === 'pro' || hasPremium();
   function attention(person) {
     if (!report || !person) return '';
-    const cutoff = Date.parse(report.to) - 7 * 86400000;
-    if (Date.parse(person.joinedAt) < cutoff && (!person.lastActivity || Date.parse(person.lastActivity) < cutoff)) return 'Son 7 günde etkinlik yok';
+    const days = Number(report.days || state?.days || 7);
+    const cutoff = Date.parse(report.to) - days * 86400000;
+    if (Date.parse(person.joinedAt) < cutoff && (!person.lastActivity || Date.parse(person.lastActivity) < cutoff)) return 'Son ' + num(days) + ' günde etkinlik yok';
     const answers = Number(person.totalCorrect || 0) + Number(person.totalWrong || 0);
     if (answers >= 20 && person.accuracy < 50) return 'Kaydedilen cevaplarda doğruluk '+percent(person.accuracy);
     return '';
@@ -171,12 +172,12 @@
       (report.weakTopics?.length ? '<div class="tcw-simple-list">'+report.weakTopics.slice(0,3).map((t,i)=>'<button type="button" data-topic="'+i+'"><span><b>'+esc(t.topic)+'</b><small>'+num(t.students)+' öğrenci</small></span><span>'+num(t.wrong)+' yanlış</span></button>').join('')+'</div>' : '<p class="tcw-muted">Bu dönem kayıtlı konu verisi yok.</p>')+'</section></div></div>';
   }
 
-  function roster({items, ranks = false}) {
+  function roster({items, ranks = false, hideAttention = false}) {
     if (!items.length) return '<p class="tcw-muted tcw-no-list">Bu görünümde öğrenci bulunamadı.</p>';
     return '<div class="tcw-roster"><div class="tcw-roster-head"><span>Öğrenci</span><span>Doğruluk</span><span>Ödev</span><span>Son etkinlik</span></div>'+
       items.map((p,i)=>'<button type="button" class="tcw-student-row" data-student="'+esc(p.id)+'" '+(selected===p.id?'aria-current="true"':'')+'><span class="tcw-person">'+
         '<span class="tcw-avatar" aria-hidden="true">'+esc(ranks ? i+1 : name(p).slice(0,1).toLocaleUpperCase('tr-TR'))+'</span><span><b>'+esc(name(p))+'</b>'+
-        (attention(p)?'<small>'+esc(attention(p))+'</small>':'')+'</span></span><span class="tcw-score"><span class="tcw-mobile-label">Doğruluk </span>'+percent(p.accuracy)+'</span>'+
+        (!hideAttention && attention(p)?'<small>'+esc(attention(p))+'</small>':'')+'</span></span><span class="tcw-score"><span class="tcw-mobile-label">Doğruluk </span>'+percent(p.accuracy)+'</span>'+
         '<span class="tcw-cell"><span class="tcw-mobile-label">Ödev </span>'+(p.homeworkExpected?num(p.homeworkDone)+'/'+num(p.homeworkExpected):'—')+'</span>'+
         '<span class="tcw-last"><span class="tcw-mobile-label">Son etkinlik </span>'+esc(p.lastActivity?date(p.lastActivity,true):'Bu dönemde yok')+'</span></button>').join('')+'</div>';
   }
@@ -338,10 +339,13 @@
       if(!d.open)return;
       for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.studentTab===tab));
       if(tab==='growth'){
+        const periodActivity = person.lastActivity ? date(person.lastActivity,true) : 'Son ' + num(report.days) + ' günde yok';
+        const loginText = person.lastLogin ? date(person.lastLogin,true) : 'Kayıt yok';
+        const sessionNote = person.lastActivity && person.lastLogin && Date.parse(person.lastActivity) > Date.parse(person.lastLogin) ? ' (açık oturumla devam)' : '';
         panel.innerHTML='<div class="tcw-student-metric"><span>Doğruluk</span><strong>'+percent(person.accuracy)+'</strong>'+trendChart(person)+'</div>'+
           '<div class="tcw-detail-grid"><span>Ödev <b>'+num(person.homeworkDone)+'/'+num(person.homeworkExpected)+'</b></span><span>Oyun süresi <b>'+num(person.minutes)+' dk</b></span><span>Toplam XP <b>'+num(person.xp)+'</b></span><span>Çalışma serisi <b>'+num(person.streak)+' gün</b></span></div>'+
-          '<p class="tcw-muted">Son etkinlik '+esc(date(person.lastActivity,true))+' · Son giriş '+esc(date(person.lastLogin,true))+'</p>'+
-          groups.map(g=>{const [ok,bad]=sourceStats(person,g[0]);return '<details class="tcw-card tcw-disclosure"><summary><b>'+icon(g[2])+' '+g[1]+'</b></summary><div>'+sourceRow(g[1],g[2],ok,bad)+'</div></details>';}).join('')+
+          '<p class="tcw-muted">Dönem içi son etkinlik: <b>'+esc(periodActivity)+'</b> · Hesaba son giriş: <b>'+esc(loginText)+'</b>'+esc(sessionNote)+'</p>'+
+          '<section class="tcw-card tcw-detail-sources"><div class="tcw-card-head"><h3>Çalışma alanları</h3></div><div class="tcw-sources">'+groups.map(g=>{const [ok,bad]=sourceStats(person,g[0]);return sourceRow(g[1],g[2],ok,bad);}).join('')+'</div></section>'+
           (person.weak?.length?'<p class="tcw-muted">Tekrar bekleyen kelimeler · '+esc(person.weak.join(', '))+'</p>':'')+
           '<button type="button" class="tcw-primary tcw-wide" data-parent-preview>Veli özeti hazırla</button>';
       } else if(tab==='parent'){
@@ -497,7 +501,7 @@
         ctx.fillRect(0,0,1000,1414);
         ctx.fillStyle='#332343';
         ctx.font='bold 26px system-ui';
-        ctx.fillText('Diji Medu',58,65);
+        ctx.fillText('DijiMedu',58,65);
         ctx.fillStyle='#676074';
         ctx.font='18px system-ui';
         ctx.fillText(String(pageNumber),910,1360);
@@ -610,7 +614,7 @@
 
   async function openAssessments() {
     const {d,content}=dialog('Sınav ve rubrik sonuçları');
-    const pupils=report.students;
+    const pupils=[...report.students].sort((a,b)=>name(a).localeCompare(name(b),'tr'));
     const classId=current.id;
     content.innerHTML='<p class="tcw-muted" role="status">Sonuçlar yükleniyor…</p>';
     try{
@@ -620,7 +624,9 @@
       content.innerHTML='<p class="tcw-muted">'+esc(classLabel(current))+' · Her öğrencinin son değerlendirmesi</p>'+
         (pupils.length?'<div class="tcw-simple-list">'+pupils.map(p=>{
           const r=byId.get(p.id);
-          const scores=r?[r.exam!=null?'Sınav '+num(r.exam):'',r.rubric!=null?'Rubrik '+num(r.rubric):'',r.level?'Seviye '+r.level:''].filter(Boolean).join(' · '):'';
+          const rawLevel=r?.level?String(r.level).trim():'';
+          const levelText=rawLevel?(/^seviye\b/i.test(rawLevel)?rawLevel:'Seviye: '+rawLevel):'';
+          const scores=r?[r.exam!=null?'Sınav: '+num(r.exam):'',r.rubric!=null?'Rubrik: '+num(r.rubric):'',levelText].filter(Boolean).join(' · '):'';
           return '<button type="button" class="tcw-assessment-row" data-assessment="'+esc(p.id)+'"><span><b>'+esc(name(p))+'</b><small>'+esc(scores||'Kayıt yok')+'</small></span><span>'+esc(date(r?.examDate||r?.rubricDate||r?.placementDate))+'</span></button>';
         }).join('')+'</div>':'<p class="tcw-muted">Bu sınıfta öğrenci yok.</p>');
       content.onclick=e=>{const id=e.target.closest('[data-assessment]')?.dataset.assessment;if(id)openStudent(id,'evaluation');};
@@ -657,17 +663,26 @@
     if(action==='batch')return hasPremium()?preview('Toplu veli özeti',report.students.map(parentLines),{pdf:true,filename:'toplu-veli-ozeti'}):plans();
     if(action==='csv')return hasPremium()?exportCsv():plans();
     if(action==='compare')return compare();
-    if(action==='performance')return window.dmTeacherWorkspace.openOwnedTool('performance');
+    if(action==='performance')return window.dmTeacherWorkspace.openOwnedTool('performance',{classId:current?.id});
     if(action==='assessments')return void openAssessments();
     if(action==='board'){
       const {d,content}=dialog('Tahtaya yansıt · '+classLabel(current));
       d.classList.add('tcw-board');
-      const students=filtered().slice(0,15);
-      const visible=students.map((p,i)=>({...p,fullName:(i+1)+'. '+name(p)}));
-      content.innerHTML=roster({items:visible});
-      for(const row of content.querySelectorAll('button[data-student]')){
-        row.onclick=()=>openStudent(row.dataset.student);
-      }
+      const allStudents=filtered();
+      content.innerHTML='<label class="tcw-board-privacy"><input type="checkbox" data-board-privacy checked><span><b>Gizlilik / Pozitif Görünüm</b><small>Etkinliği olmayan ve takip gereken öğrencileri tahtada gizler</small></span></label><div data-board-list></div>';
+      const toggle=content.querySelector('[data-board-privacy]');
+      const host=content.querySelector('[data-board-list]');
+      const drawBoard=()=>{
+        const positive=toggle.checked;
+        const pool=positive?allStudents.filter(p=>p.lastActivity&&!attention(p)):allStudents;
+        const visible=pool.slice(0,15).map((p,i)=>({...p,fullName:(i+1)+'. '+name(p)}));
+        host.innerHTML=visible.length?roster({items:visible,hideAttention:positive}):'<p class="tcw-muted tcw-no-list">Bu dönemde pozitif görünümde gösterilecek aktif öğrenci yok. Tüm listeyi görmek için yukarıdaki anahtarı kapatabilirsin.</p>';
+        for(const row of host.querySelectorAll('button[data-student]')){
+          row.onclick=()=>openStudent(row.dataset.student);
+        }
+      };
+      toggle.onchange=drawBoard;
+      drawBoard();
     }
   }
 

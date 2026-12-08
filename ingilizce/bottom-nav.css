@@ -151,3 +151,20 @@ body:has(#rtProfileBackdrop) #bottomNavMobile#bottomNavMobile{z-index:2147483550
 }
 /* 11 Kas 2026 · Ders Çalış yalnızca öğretmen panelinde: öğrenci menüsü beş eşit sekme. */
 html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+/* A-04 · Sabit alt menü içeriklerin ve açık modalların üstünü örtmesin (etiketsiz ikon düzeni korunur). */
+#panel-alani .tab-icerik,
+#tab-dunya,
+#tab-aktiviteler,
+#tab-meduakis,
+#tab-magaza,
+#tab-derscalis,
+#dmDuelHome,
+#dmProfileMenu,
+.dm-teacher-page,
+.dm-teacher-shell,
+.dm-account-body{
+  padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))!important;
+}
+body:has(.dm-pomo-overlay:not([hidden]), #dmPomodoroOverlay:not([hidden]), .dm-sb-modal:not([hidden]), #dmTahtaModal:not([hidden]), .dm-tahta-overlay:not([hidden]), .dm-modal-backdrop:not([hidden])) #bottomNavMobile#bottomNavMobile{
+  z-index:20!important;
+}

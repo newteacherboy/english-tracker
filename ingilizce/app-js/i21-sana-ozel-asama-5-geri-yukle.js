@@ -1332,10 +1332,14 @@
 
     try {
 
-      zk =
-        typeof zkVadesiGelen === 'function'
-          ? zkVadesiGelen().length
-          : 0;
+      if (typeof window.dmReviewDueCount === 'number') {
+        zk = Math.max(0, window.dmReviewDueCount);
+      } else {
+        zk =
+          typeof zkVadesiGelen === 'function'
+            ? zkVadesiGelen().length
+            : 0;
+      }
 
     } catch (e) {}
 

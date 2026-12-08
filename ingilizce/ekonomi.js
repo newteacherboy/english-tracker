@@ -1,5 +1,5 @@
 /* =====================================================================
-   Diji-Medu · Ekonomi (v4.8)
+   DijiMedu · Ekonomi (v4.8)
    Altın, joker, seri dondurucu, karakter ve enerji paketi sunucuda tutulur.
    - Kazanılan altın ekranda hemen görünür, birkaç saniye içinde sunucuya yazılır.
    - Satın almaları sunucu yapar; sonuç buraya döner ve ekrana uygulanır.

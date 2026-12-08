@@ -1,5 +1,5 @@
 /* =====================================================================
-   Diji-Medu · Şifre işlemleri (v4.7)
+   DijiMedu · Şifre işlemleri (v4.7)
    - Şifremi unuttum  → veli e-postasına tek kullanımlık bağlantı
    - Şifremi değiştir → mevcut şifre + yeni şifre (giriş yapmışken)
    Eski telefonla sıfırlama penceresinin yerine geçer.

@@ -1,4 +1,4 @@
-/* Diji Medu | Cumle Yarisi. One-screen 1-4 player classroom race; no student rewards. */
+/* DijiMedu | Cumle Yarisi. One-screen 1-4 player classroom race; no student rewards. */
 (function(){
 'use strict';
 if(window.dmSentenceRace)return;

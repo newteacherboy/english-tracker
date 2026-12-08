@@ -49,10 +49,11 @@
     return false;
   }
 
-  function savePending(pairToken, manualCode) {
+  function savePending(pairToken, manualCode, returnToCode = false) {
     const payload = JSON.stringify({
       pairToken: pairToken || '',
       manualCode: manualCode || '',
+      returnToCode: !!returnToCode,
       savedAt: Date.now(),
     });
     try { localStorage.setItem(PENDING_KEY, payload); } catch {}
@@ -135,11 +136,11 @@
     root.innerHTML = `
       <div class="pp-hero">
         <img src="../discovery-assets/papi-merhaba.webp" alt="Papi" width="96" height="96">
-        <h1>Diji Medu Uygulamasını İndir</h1>
-        <p>Akıllı tahtayı tek dokunuşla açmak için Diji Medu uygulamasını telefonuna yükle.</p>
+        <h1>DijiMedu Uygulamasını İndir</h1>
+        <p>Akıllı tahtayı tek dokunuşla açmak için DijiMedu uygulamasını telefonuna yükle.</p>
       </div>
       <div class="pp-warn-box">
-        📱 <strong>Diji Medu’yu yükledikten sonra tahtadaki QR kodu tekrar okutun.</strong>
+        📱 <strong>DijiMedu’yu yükledikten sonra tahtadaki QR kodu tekrar okutun.</strong>
       </div>
       <div class="pp-actions">
         <a id="ppStoreLink" class="pp-btn pp-btn-primary" href="${esc(storeUrl)}">
@@ -168,12 +169,28 @@
   }
 
   function renderManualEntry(errorMsg = '') {
+    const hasSession = candidateTokens().length > 0;
+    if (hasSession && params.get('kodGir') === '1') {
+      clearPending();
+    }
+    const loginBanner = hasSession ? '' : `
+      <div class="pp-warn-box" role="status" style="margin-bottom:14px;text-align:left">
+        🔐 <strong>Akıllı tahtayı eşleştirmek için önce giriş yapmalısın.</strong><br>
+        <span>Öğretmen hesabınla giriş yaptıktan sonra bu tahta kodu ekranı otomatik olarak açılır.</span>
+        <div class="pp-actions" style="margin-top:10px">
+          <button id="ppManualTeacherCode" type="button" class="pp-btn pp-btn-primary">🔑 Öğretmen Koduyla Giriş Yap</button>
+          <button id="ppManualLogin" type="button" class="pp-btn pp-btn-teal">Giriş Yap</button>
+        </div>
+      </div>
+    `;
+
     root.innerHTML = `
       <div class="pp-hero">
         <img src="../discovery-assets/papi-merhaba.webp" alt="Papi" width="96" height="96">
         <h1>Tahta Kodunu Gir</h1>
         <p>Akıllı tahtada görünen 6 karakterli kodu aşağıya yaz.</p>
       </div>
+      ${loginBanner}
       <form id="ppManualForm" class="pp-code-form">
         <input id="ppCodeInput" class="pp-code-input" type="text" maxlength="7" autocomplete="off"
                autocapitalize="characters" spellcheck="false" placeholder="ABC-123"
@@ -184,6 +201,23 @@
     `;
 
     const input = document.getElementById('ppCodeInput');
+    if (hasSession && params.get('kodGir') === '1') {
+      try { input.focus(); } catch {}
+    }
+    const teacherLoginBtn = document.getElementById('ppManualTeacherCode');
+    const normalLoginBtn = document.getElementById('ppManualLogin');
+    if (teacherLoginBtn) {
+      teacherLoginBtn.onclick = () => {
+        savePending('', normalizeCode(input.value), true);
+        location.assign('../?ogretmenGiris=1&tahtaDon=1');
+      };
+    }
+    if (normalLoginBtn) {
+      normalLoginBtn.onclick = () => {
+        savePending('', normalizeCode(input.value), true);
+        location.assign('../?giris=1&tahtaDon=1');
+      };
+    }
     input.addEventListener('input', () => {
       const clean = normalizeCode(input.value);
       input.value = formatCode(clean);

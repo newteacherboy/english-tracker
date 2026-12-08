@@ -34,7 +34,7 @@
       (ilk 2 öğretme adımı ücretsiz). Telefon enerjiyi yerelde takip eder; bitince önce bekleyen cevapları gönderir,
       sunucu da enerji yok derse bugünkü enerji kartı gösterilir. */
    const energyLeft=()=>Number.isFinite(Number(window.genelEnerjiKalan))?Number(window.genelEnerjiKalan):25;
-   const setEnergy=n=>{window.genelEnerjiKalan=Math.max(0,n);window.headerEnerjiGoster?.(window.genelEnerjiKalan,window.genelEnerjiMax||25);};
+   const setEnergy=n=>{const mx=window.genelEnerjiMax||25;window.genelEnerjiKalan=mx===60?Math.max(0,n):Math.min(mx,Math.max(0,n));window.headerEnerjiGoster?.(window.genelEnerjiKalan,mx);};
    const charge=async()=>{if(practice||state.cursor<2)return;
     if(energyLeft()<1){try{await window.dmVerifiedGames.flush(state.runId);}catch(e){if(!e.energyEmpty)throw e;}}
     if(energyLeft()<1)throw Object.assign(Error('Enerji yetersiz'),{energyEmpty:true,enerjiKalan:0,enerjiMax:window.genelEnerjiMax||25});};

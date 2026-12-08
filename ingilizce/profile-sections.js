@@ -32,7 +32,7 @@
   window.dmDolabimAc=()=>openPanel('karakter');
   /* ------------------------------------------------------------------ rozet kataloğu */
   const ROZETLER = [
-    ['hos-geldin','Hoş Geldin','🦜','İlk girişinden 2 dakika sonra Diji-Medu ailesine katıl',c=>c.welcome],
+    ['hos-geldin','Hoş Geldin','🦜','İlk girişinden 2 dakika sonra DijiMedu ailesine katıl',c=>c.welcome],
     ['aktif-5','Meraklı Papi','🌱','5 dakika aktif çalış',c=>c.sure>=300],
     ['aktif-15','Odak Ustası','⏱️','15 dakika aktif çalış',c=>c.sure>=900],
     ['aktif-60','Bir Saatlik Kaşif','🧭','1 saat aktif çalış',c=>c.sure>=3600],

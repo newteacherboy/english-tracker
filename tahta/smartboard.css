@@ -456,6 +456,30 @@ html, body {
   color: var(--sb-muted);
 }
 
+@media (min-width: 901px) and (max-height: 860px) {
+  .sb-shell {
+    padding: 14px 24px;
+    gap: 14px;
+  }
+  .sb-card {
+    padding: 18px 20px;
+  }
+  .sb-qr-frame {
+    width: min(100%, 248px);
+    padding: 12px;
+  }
+  .sb-papi {
+    width: 84px;
+    height: 84px;
+  }
+  .sb-steps li {
+    padding: 9px 12px;
+  }
+  .sb-manual-box {
+    padding: 12px 14px;
+  }
+}
+
 @media (max-width: 900px) {
   .sb-grid {
     grid-template-columns: 1fr;

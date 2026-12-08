@@ -40,7 +40,7 @@
     open(`<div class="dmt-veil" role="dialog" aria-modal="true" aria-label="Öğretmenler Günü hediyen"><div class="dmt-sheet">${hero}
       <div class="dmt-body"><span class="dmt-gift">🎁 Öğretmenler Günü'ne özel</span>
       <p class="dmt-title">İyi ki varsın öğretmenim!</p>
-      <p class="dmt-text">Diji Medu'nun ilk öğretmenlerinden biri olduğun için hesabında <b>Öğretmen Premium Pro</b> ${date ? '<b>' + esc(date) + '</b> tarihine kadar' : ''} hediye olarak açık. Yeni özellikler geldikçe ilk sen kullanacaksın.</p>
+      <p class="dmt-text">DijiMedu'nun ilk öğretmenlerinden biri olduğun için hesabında <b>Öğretmen Premium Pro</b> ${date ? '<b>' + esc(date) + '</b> tarihine kadar' : ''} hediye olarak açık. Yeni özellikler geldikçe ilk sen kullanacaksın.</p>
       <button class="dmt-btn" data-close>Teşekkürler</button></div></div></div>`);
   }
 

@@ -2,7 +2,7 @@
  const $=id=>document.getElementById(id),p=new URLSearchParams(location.search),cl=Number(p.get('sinif')),unit=Number(p.get('unite')),level=Number(p.get('seviye'));
  let words=[],mode=level%3===2?'sec':level%3===0?'yaz':'kart',index=0,revealed=false,answered=false,correct=0,wrong=0;
  const started=Date.now(),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- try{if(parent===window)throw Error();words=parent.masterKelimeHavuzu.filter(w=>Number(w.sinif)===cl&&Number(w.unite)===unit&&w.ingilizce&&w.turkce).map(w=>({en:String(w.ingilizce),tr:String(w.turkce)}));}catch(e){$('card').textContent='Bu etkinliği Diji-Medu içindeki kelime kartlarından açabilirsin.';return;}
+ try{if(parent===window)throw Error();words=parent.masterKelimeHavuzu.filter(w=>Number(w.sinif)===cl&&Number(w.unite)===unit&&w.ingilizce&&w.turkce).map(w=>({en:String(w.ingilizce),tr:String(w.turkce)}));}catch(e){$('card').textContent='Bu etkinliği DijiMedu içindeki kelime kartlarından açabilirsin.';return;}
  words=words.filter((w,i,a)=>a.findIndex(v=>v.en===w.en)===i);if(!words.length){$('card').textContent='Bu sınıf ve ünite için henüz kelime eklenmemiş.';return;}
  const allowed=()=>true;
  function speak(){if(!allowed())return;if(!('speechSynthesis'in window)){$('status').textContent='Bu cihazda sesli okuma desteklenmiyor. Kartın yazılı hâlini inceleyebilirsin.';return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(words[index].en);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u);}

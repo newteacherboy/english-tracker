@@ -155,7 +155,7 @@ ${idle.length && n ? `<div class="dmr-sec"><span>Bu dönemde kayıtlı etkinliğ
   function printReport() {
     const s = data.summary, c = data.class;
     let el = doc.getElementById('dmrPrint'); if (!el) { el = doc.createElement('div'); el.id = 'dmrPrint'; doc.body.appendChild(el); }
-    el.innerHTML = `<h1>Diji Medu · ${esc(label(c))} sınıf raporu</h1><div>${c.name ? esc(c.name) + ' · ' : ''}${date(data.from)} – ${date(data.to)} (${data.days} gün)</div>
+    el.innerHTML = `<h1>DijiMedu · ${esc(label(c))} sınıf raporu</h1><div>${c.name ? esc(c.name) + ' · ' : ''}${date(data.from)} – ${date(data.to)} (${data.days} gün)</div>
 <h2>Sınıf özeti</h2><p>Aktif öğrenci: ${s.active}/${data.studentCount} · Genel doğruluk: ${s.accuracy === null ? '—' : '%' + s.accuracy} · Oyun: ${s.games} · Ders Çalış denemesi: ${s.studyRuns || 0}</p>
 <h2>Kaynaklara göre cevaplar</h2><table><tr><th>Alan</th><th>Doğru</th><th>Yanlış</th></tr>
 <tr><td>Oyun</td><td>${s.gameCorrect||0}</td><td>${s.gameWrong||0}</td></tr>
@@ -182,7 +182,7 @@ ${sorted().map(st=>`<tr><td>${esc(st.username)}</td><td>${st.games}</td><td>${st
     for(const w of data.weakWords)L.push([w.en,w.tr,w.students,w.wrong]);
     const blob = new Blob(['﻿' + L.map(r => r.map(q).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
     const a = doc.createElement('a'); a.href = URL.createObjectURL(blob);
-    a.download = `diji-medu-${label(data.class)}-${data.days}gun-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.download = `dijimedu-${label(data.class)}-${data.days}gun-${new Date().toISOString().slice(0, 10)}.csv`;
     doc.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
   }
 

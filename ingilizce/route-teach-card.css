@@ -44,7 +44,7 @@ html body #bzPerde#bzPerde#bzPerde#bzPerde.rq-approved #bzAlan:has(.rq-teach-car
   box-shadow:0 4px 0 #198547!important;border:0!important;margin-top:auto!important;
 }
 .rq-teach-start:disabled,html body #bzPerde#bzPerde#bzPerde#bzPerde.rq-approved #bzAlan .rq-teach-start:disabled {
- background:#b7c0cc!important;box-shadow:0 4px 0 #98a6b7!important;opacity:1!important;
+ background:#d5dde6!important;color:#334155!important;-webkit-text-fill-color:#334155!important;box-shadow:0 4px 0 #9aa8b8!important;opacity:1!important;
 }
 @media(max-height:630px){.rq-teach-card{gap:5px!important;padding:3px 0!important}.rq-teach-card .rq-teach-picture{width:min(72vw,245px,32dvh)!important;margin-top:3px!important}.rq-teach-label strong{font-size:26px}.rq-teach-label span{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.rq-teach-tap svg,.rq-teach-tap::before,.rq-teach-tap::after{animation:none}}
@@ -57,7 +57,7 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[dat
  flex:1 1 auto!important;justify-content:center!important;
 }
 html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-task-kind="teach"] .ml-actions .rq-teach-start:disabled {
- background:#b7c0cc!important;box-shadow:0 4px 0 #98a6b7!important;color:#fff!important;opacity:1!important;
+ background:#d5dde6!important;box-shadow:0 4px 0 #9aa8b8!important;color:#334155!important;-webkit-text-fill-color:#334155!important;opacity:1!important;
 }
 html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-lesson[data-task-kind="teach"] .ml-actions .rq-teach-start:not(:disabled) {
  background:#29b15f!important;box-shadow:0 4px 0 #198547!important;color:#fff!important;

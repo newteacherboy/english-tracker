@@ -34,7 +34,8 @@ function apply(d){
 }
 async function refresh(force=false){reset();if(!owner||!session||document.hidden||(!force&&!bell.isConnected&&!secondary?.getClientRects().length))return;if(pending)return pending;if(!force&&Date.now()-last<120000)return;const at=serial;const task=(async()=>{try{const d=await rpc();if(at===serial)apply(d);}catch(e){if(at===serial){failed=!items.length;last=Date.now();render();}}})();pending=task;try{await task;}finally{if(pending===task)pending=null;}}
 const styles={canliDuelloDavet:['⚔️','Canlı düello daveti'],sureSandik:['🎁','Öğrenme sandığı'],ogretmen:['👨‍🏫','Öğretmen bildirimi'],canliDuelloSonuc:['⚔️','Düello sonucu'],sanalDuelloSonuc:['⚔️','Düello sonucu'],duello:['⚔️','Düello daveti'],duelloSonuc:['⚔️','Düello sonucu'],duelloYanit:['⚔️','Düello yanıtı'],oyunDavet:['🎮','Oyun daveti'],rozet:['🏅','Yeni rozet'],odul:['🎁','Ödül'],tuy:['🪶','Kuş tüyü'],mesaj:['💬','Yeni mesaj'],takip:['👥','Yeni takipçi'],hediye:['🎁','Hediye'],enerji:['⚡','Enerji hediyesi'],duyuru:['📢','Duyuru'],lig:['🏆','Lig'],gorev:['📋','Görev'],odev:['📚','Ödev'],uyelik:['👑','Üyelik']};
-function date(x){if(!x)return '';try{return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(new Date(x));}catch{return '';}}
+function itemTime(n){return n?.created_at||n?.olusturma_tarihi||n?.tarih||'';}
+function date(x){if(!x)return '';try{const d=new Date(x);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d);}catch{return '';}}
 const resultTypes=new Set(['canliDuelloSonuc','sanalDuelloSonuc','duelloSonuc']);
 
 function duelResult(n){
@@ -177,7 +178,7 @@ function render(){
    if(opponent.toLocaleLowerCase('tr')==='papi')icon.innerHTML='<img src="friends-assets/papi-fencer.webp" alt="" width="27" height="27">';
    if(opponent.toLocaleLowerCase('tr')!=='papi')window.dmMemberAvatar?.bind(icon,opponent);
    copy.append(el('b','',String(n.opponent||n.gonderen||'Papi')));
-   const timestamp=el('time','dm-center-date',date(n.tarih));
+   const timestamp=el('time','dm-center-date',date(itemTime(n)));
    copy.append(timestamp);
    const outcome=duelResult(n),points=score(n),result=el('span','dm-center-result '+outcome.className);
    if(points)result.append(el('b','',points.join(' – ')));
@@ -186,7 +187,7 @@ function render(){
   }else{
    copy.append(el('b','',label));
    const preview=summary(n);if(preview&&preview!==label)copy.append(el('span','dm-center-preview',preview));
-   b.append(icon,copy,el('time','dm-center-date',date(n.tarih)));
+   b.append(icon,copy,el('time','dm-center-date',date(itemTime(n))));
    if(!n.okundu)b.append(el('i','dm-center-dot'));
   }
   b.onclick=()=>choose(n);row.append(b);list.append(row);
@@ -199,9 +200,9 @@ function render(){
 }
 async function mark(action,id=null){const at=serial;try{if(pending)await pending;if(at!==serial)return;const d=await rpc(action,id);if(at===serial)apply(d);}catch{if(at===serial){failed=true;render();}}}
 function detail(n,onAction=null){
- const title=String(n.title||'Diji-Medu bildirimi'),description=String(n.metin||'Bildirimini görüntüledin.');
+ const title=String(n.title||'DijiMedu bildirimi'),description=String(n.metin||'Bildirimini görüntüledin.');
  const host=el('div','dm-center-detail-layer'),box=el('section','dm-center-detail');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
- box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(n.tarih)));
+ box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(itemTime(n))));
  if(onAction){
   const status=el('p','dm-center-date');status.setAttribute('role','status');status.hidden=true;
   const go=button(n.tur==='odev'?'Ödevlerime Git':n.tur==='canliDuelloSonuc'?'Sonucu aç':'İlgili ekranı aç',async()=>{
@@ -326,5 +327,5 @@ window.visualViewport?.addEventListener('resize',locate);
 function mount(hud){reset();if(!eligible())return;if(bell.parentElement!==hud){hud.append(bell);void refresh();}if(layer)requestAnimationFrame(locate);}
 function detach(){if(trigger===bell)close(false);bell.remove();}
 document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{serial++;close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
-window.dmNotificationCenter={mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread};
+window.dmNotificationCenter={mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread,unread:()=>unread};
 })();

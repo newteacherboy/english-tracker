@@ -72,7 +72,7 @@ function shieldSection(d){
    '<button type="button" data-dg-shield="buy">150 altın</button>';
  return '<div class="dm-dg-shield"><div class="dm-dg-shield-row">'+shieldIcon()+
   '<div><b>Seri kalkanı</b><small>'+(count?'Çantanda '+count+' kalkan var':'Çantanda kalkan yok')+'</small></div>'+action+'</div>'+
-  (free&&!count&&!adReady?'<p class="dm-dg-shield-note">Reklamla kalkan kazanmak için Diji-Medu’yu telefon uygulamasından aç.</p>':'')+
+  (free&&!count&&!adReady?'<p class="dm-dg-shield-note">Reklamla kalkan kazanmak için DijiMedu’yu telefon uygulamasından aç.</p>':'')+
   '<details class="dm-dg-shield-rules"><summary>Nasıl alınır?</summary><p>Free hesaplara bir kez 1 kalkan hediye edilir. Çantan boşaldığında tamamladığın her reklam 1 kalkan kazandırır.</p><p>Pro her ay 2, Premium Pro her ay 5 kalkan içerir. Mağazadan 150 altına bir kalkan da alabilirsin.</p><p>Kalkan, kaçırdığın tek bir günü korur. Kalkan kullanmazsan veya iki gün üst üste kaçırırsan enerji serin 1. günden başlar.</p></details>'+
   (canCompare?'<button type="button" class="dm-dg-shield-upgrade" data-dg-plan="'+nextPlan+'"><span>'+(free?'Pro 2 · Premium Pro 5 kalkan / ay':'Premium Pro ile ayda 5 kalkan')+'</span><b>Paketleri incele ›</b></button>':'')+
   (shieldMessage?'<p class="dm-dg-shield-note" role="status">'+esc(shieldMessage)+'</p>':'')+

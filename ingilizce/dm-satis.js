@@ -1,4 +1,4 @@
-/* Diji Medu satış katmanı (web).
+/* DijiMedu satış katmanı (web).
    Enerji molası penceresi, öğrenci ve öğretmen paket ekranları, Mağaza/Oyunlar reklam kartları,
    düşük enerji / başarı / profil teklifleri burada çizilir. Uygulama paketi (Android ve iOS) yalnız
    köprü sağlar: ödüllü video (dmAndroidWatchReward), reklam ayarları (dmAndroidPlacements) ve
@@ -209,7 +209,7 @@
     old?.remove(); style();
     const card = html(p === 'pro'
       ? `<div id="dmsPlanCard" class="dms-profile" data-plan="pro"><img src="${IMG.papi}" alt=""><div><small>Pro planındasın</small><b>Premium Pro'ya geç</b><span>Sınırsız enerji, sınırsız Premium Oyunlar, her gün +75 altın</span></div><button type="button">Planlar</button></div>`
-      : `<div id="dmsPlanCard" class="dms-profile" data-plan="free"><img src="${IMG.papi}" alt=""><div><small>Free plan</small><b>Diji Medu Pro</b><span>Reklamsız, günde 40 enerji, her gün hediye altın</span></div><button type="button">Planlar</button></div>`);
+      : `<div id="dmsPlanCard" class="dms-profile" data-plan="free"><img src="${IMG.papi}" alt=""><div><small>Free plan</small><b>DijiMedu Pro</b><span>Reklamsız, günde 40 enerji, her gün hediye altın</span></div><button type="button">Planlar</button></div>`);
     card.querySelector('button').onclick = () => planlar('profil', p === 'pro' ? 'premium_pro' : 'pro');
     host.prepend(card);
   }
@@ -309,7 +309,7 @@
     plans: [
       { id: 'diji_pro', plan: 'pro', name: 'Pro', list: { aylik: 45, yillik: 380 }, pitch: 'Reklamsız öğren, günde 40 enerjiyle daha uzun oyna.',
         chips: ['⚡ Günde 40 enerji', '🚫 Reklamsız', '🪙 Her gün +30 altın', '🎮 Premium oyun 5 bölüm/gün'] },
-      { id: 'diji_premium_pro', plan: 'premium_pro', name: 'Premium Pro', ribbon: 'En avantajlı', list: { aylik: 79, yillik: 700 }, pitch: 'Seviye kilitleri beklemeden açılır; enerji ve Premium Oyunlar sınırsız. Diji Medu\'nun tamamı.',
+      { id: 'diji_premium_pro', plan: 'premium_pro', name: 'Premium Pro', ribbon: 'En avantajlı', list: { aylik: 79, yillik: 700 }, pitch: 'Seviye kilitleri beklemeden açılır; enerji ve Premium Oyunlar sınırsız. DijiMedu\'nun tamamı.',
         chips: ['⚡ Sınırsız enerji', '🚫 Reklamsız', '🪙 Her gün +75 altın', '🎮 Sınırsız Premium oyun', '🏝️ Papi Hazine Avı', '🏆 Günlük 7.000 lig XP’si', '👥 Sınırsız takım üyesi', '💬 Papi ile canlı sohbet'] },
     ],
     table: [
@@ -451,7 +451,7 @@
     const showTrial = sellOpen && role === 'student' && cur === 'free' && trialPrice.campaign;
     let cta, ctaNote = '', ctaDisabled = false, ctaTeal = role === 'teacher';
     const refresh = async () => role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
-    if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma Diji Medu mobil uygulamasından yapılır.'; ctaDisabled = true; }
+    if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
     else if (cur === ui.pick) { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
     else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && ctx.p) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
     if (trialReady) {
@@ -463,12 +463,21 @@
     const extraRows = role === 'student' ? C.table.filter((_, i) => ![0, 5, 7, 10, 12, 13].includes(i)) : [];
     const rowHtml = rows => rows.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map((x, k) => `<td class="${k === (role === 'teacher' ? 1 : 2) ? 'pre' : ''}">${esc(x)}</td>`).join('')}</tr>`).join('');
     const storeName = iosApp ? 'App Store' : 'Google Play';
+    const pctSave = saving(C.plans[0].list);
+    const pctSuf = (() => {
+      const ones = pctSave % 10;
+      if (ones === 0) return [10, 30, 40, 60, 90].includes(pctSave) ? '’a' : ([20, 50].includes(pctSave) ? '’ye' : '’e');
+      if (ones === 6) return '’ya';
+      if (ones === 9) return '’a';
+      if (ones === 2 || ones === 7) return '’ye';
+      return '’e';
+    })();
     root.innerHTML = `<div class="dmp-in">
-      <div class="dmp-bar"><span>${role === 'teacher' ? 'ÖĞRETMEN PAKETLERİ' : 'DİJİ MEDU PAKETLERİ'}</span><button type="button" class="dmp-x" data-close aria-label="Kapat">${ICON_X}</button></div>
+      <div class="dmp-bar"><span>${role === 'teacher' ? 'ÖĞRETMEN PAKETLERİ' : 'DİJİMEDU PAKETLERİ'}</span><button type="button" class="dmp-x" data-close aria-label="Kapat">${ICON_X}</button></div>
       <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.papi}" alt="" onerror="this.src='${IMG.papi}'"><div><h1>${esc(C.hero.title)}</h1>
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
       ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
-      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${saving(C.plans[0].list)}'e varan indirim</em></button></div>` : ''}
+      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${pctSave}${pctSuf} varan indirim</em></button></div>` : ''}
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}

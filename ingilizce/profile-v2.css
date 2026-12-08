@@ -213,6 +213,15 @@
     font: 800 clamp(11px, 3.1vw, 15px)/1.25 Nunito, system-ui, sans-serif;
   }
   #rtProfileBackdrop .pa-level span { color: #b77b08; }
+  html[data-dm-theme="night"] #rtProfileBackdrop .pa-level {
+    background: #3d2c08 !important;
+    color: #fde68a !important;
+    border: 1px solid #d99b1e;
+  }
+  html[data-dm-theme="night"] #rtProfileBackdrop .pa-level span { color: #fbbf24 !important; }
+  /* C-15: Deduplicate Teacher Panel switcher in Benim Merkezim & hide empty/zero badges */
+  #rtProfileBackdrop:has([data-profile="teacherSwitch"]) [data-profile="teacherPanel"] { display: none !important; }
+  .dm-center-count:empty, .rt-tool-badge[data-count="0"] { display: none !important; }
   #rtProfileBackdrop .pa-xp-row {
     margin-top: 5px;
     color: var(--pa-ink);

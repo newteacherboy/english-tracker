@@ -897,7 +897,12 @@
 #dmStoryLesson .ml-three-choices.ml-image-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 #dmStoryLesson .ml-three-choices.ml-image-choices>button:last-child{grid-column:1/-1;width:calc((100% - 10px)/2);justify-self:center}
 #dmStoryLesson .ml-choices button.is-selected{outline:2px solid #438cf5;outline-offset:1px;background-color:rgba(67,140,245,.13)}
-#dmStoryLesson .ml-actions button:disabled{opacity:.45;cursor:default}
+#dmStoryLesson .ml-actions button:disabled{opacity:1;cursor:default;background:#d5dde6!important;color:#334155!important;-webkit-text-fill-color:#334155!important;border-color:#b2bfce!important;box-shadow:0 3px 0 #9aa8b8!important}
+html[data-dm-theme="night"] #dmStoryLesson .ml-actions button:disabled{background:#243c4c!important;color:#cbd5e1!important;-webkit-text-fill-color:#cbd5e1!important;border-color:#3a5669!important;box-shadow:0 3px 0 #152734!important}
+/* C-11: Constrain desktop option grids to 680px */
+@media(min-width:720px){#dmStoryLesson .ml-choices,#dmStoryLesson .ml-matches,#dmStoryLesson .ml-stop-drop,#dmStoryLesson .ml-tokens{max-width:680px;margin-inline:auto;width:100%}}
+/* C-14: Hide duplicate session-back button on Öğrenme Yolum modal */
+html body #mlThemeList .dm-session-back{display:none!important}
 
 /* Verified bilingual Learning Path pictures. Keep text and listening controls
    clickable and preserve the approved question layout at mobile sizes. */

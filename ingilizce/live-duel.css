@@ -123,7 +123,7 @@ html.ld-open #bottomNavMobile{display:none!important}
 .ld-tip{margin-top:auto;background:rgba(255,255,255,.07);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:12px;line-height:1.4;color:#d8ccf7}
 .ld-tip img{width:36px;height:42px;object-fit:contain}
 .ld-tip b{color:#fff}
-.ld-confirm{position:fixed;inset:0;background:rgba(10,6,30,.6);display:flex;align-items:center;justify-content:center;padding:24px;z-index:2}
+.ld-confirm{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;box-sizing:border-box;background:rgba(10,6,30,.68);display:flex;align-items:center;justify-content:center;padding:24px;z-index:2147483640}
 .ld-confirm>div{background:#fff;color:#102b50;border-radius:22px;padding:20px;max-width:340px;display:grid;gap:10px;text-align:center}
 .ld-confirm b{font-size:18px;color:#102b50}.ld-confirm p{margin:0;font-size:14px;color:#4c5a85}
 .ld-confirm div div{display:flex;gap:10px}

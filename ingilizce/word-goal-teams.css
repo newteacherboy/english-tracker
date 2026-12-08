@@ -10,8 +10,8 @@
   line-height: 1.25; text-align: left; cursor: pointer;
 }
 .wg-team-picker summary::-webkit-details-marker { display: none; }
-.wg-team-picker summary::after { content: '⌄'; margin-left: auto; font-size: 18px; }
-.wg-team-picker details[open] summary::after { transform: rotate(180deg); }
+.wg-team-picker summary::after { content: ''; display: inline-block; width: 7px; height: 7px; margin-left: auto; margin-right: 4px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); transition: transform .15s ease; }
+.wg-team-picker details[open] summary::after { transform: rotate(-135deg); }
 .wg-team-picker .wg-team-options { max-height: min(180px, 32vh); overflow-y: auto; border-top: 1px solid #a8c9b1; }
 .wg-team-picker .wg-team-options button { border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .wg-team-picker .wg-team-options button:hover,

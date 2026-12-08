@@ -30,6 +30,7 @@ html.dm-papi-chat-open,html.dm-papi-chat-open body{overflow:hidden!important}
 #dmPapiChat{background:radial-gradient(ellipse at 55% 30%,#c4a2ff 0,#e0ceff 53%,#f4ecff 100%);color:#142950}
 #dmPapiChat .pc-header{gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 8px;border:0;background:transparent}
 #dmPapiChat .pc-header button{width:36px;height:36px;min-height:36px;background:#fff9;color:#16495b;box-shadow:0 3px 8px #7646b51f}
+#dmPapiChat .pc-header button.pc-back-btn{width:auto;min-width:74px;padding:0 12px;border-radius:999px;font-size:14px;font-weight:800;display:inline-flex;align-items:center;gap:4px}
 #dmPapiChat .pc-header h1{font:950 clamp(16px,4.5vw,20px)/1.2 Nunito,system-ui;margin:0}
 #dmPapiChat .pc-content{display:block;overflow:auto;overscroll-behavior:contain}
 #dmPapiChat .pc-premium.pc-lila{width:min(520px,100%);max-width:100%;margin:0 auto;padding:0;text-align:center}

@@ -1,4 +1,4 @@
-/* Papi Dalga Sörfü — Diji-Medu English 3D Arcade Surfing Word Game */
+/* Papi Dalga Sörfü — DijiMedu English 3D Arcade Surfing Word Game */
 (() => {
   'use strict';
   if (window.dmDalgaSorfu) return;
@@ -1094,7 +1094,8 @@
     c.fillStyle = hasArt ? '#fff' : '#defff5'; c.fillRect(innerX, innerY, innerW, innerH);
     if (hasArt) {
       const artH = captionY - innerY;
-      const fit = Math.min(innerW / art.naturalWidth, artH / art.naturalHeight);
+      const pad = 6;
+      const fit = Math.min(Math.max(10, innerW - pad * 2) / art.naturalWidth, Math.max(10, artH - pad * 2) / art.naturalHeight);
       const width = art.naturalWidth * fit, height = art.naturalHeight * fit;
       c.drawImage(art, -width / 2, innerY + (artH - height) / 2, width, height);
     }

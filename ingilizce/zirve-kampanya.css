@@ -9,7 +9,7 @@ html.zk-open{overflow:hidden}
 .zk-top{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px}
 .zk-back{width:44px;height:44px;border:0;border-radius:14px;background:#7B45EE;color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #4B1FA8;flex:none}
 .zk-back svg{width:22px;height:22px}
-.zk-logo{text-align:center;font:900 22px/.95 Nunito,system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #4B1FA8}
+.zk-logo{text-align:center;font:900 22px/1.15 Nunito,system-ui,sans-serif;padding-top:2px;color:#fff;text-shadow:0 3px 0 #4B1FA8}
 .zk-logo span{display:block;color:#FFD23F}
 .zk-days:empty{visibility:hidden}
 .zk-days{background:rgba(255,255,255,.88);border-radius:14px;padding:7px 10px;font-size:13px;font-weight:900;white-space:nowrap}

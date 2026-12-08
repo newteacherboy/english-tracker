@@ -99,3 +99,7 @@
 html body #lcPlanSheet .dm-member-sheet{margin-top:env(safe-area-inset-top,0px)!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px))!important}
 html body #lcPlanSheet .dm-member-close{top:10px!important;right:10px!important;width:40px!important;height:40px!important;min-width:40px!important;min-height:40px!important;border:0!important;border-radius:50%!important;background:#472274!important;color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:20px!important;box-shadow:0 3px 0 #2d1450!important}
 html body #lcPlanSheet .ap-hero{width:88%!important;margin:10px auto 8px!important;border-radius:20px!important}
+/* C-14: Ensure Bugünkü Planım sprite icons always render clearly */
+.lc-plan .au-passport-icons{display:block!important;background-image:url('route-assets/approved/passport-icons.webp')!important;background-size:200% 200%!important;background-position:var(--au-x,0%) var(--au-y,0%)!important;background-repeat:no-repeat!important}
+/* C-11: Diyalog / Hikâye badge styling */
+.lc-type-badge{display:inline-block;font-style:normal;font-weight:800;font-size:11px;padding:1px 7px;border-radius:999px;background:#e0f2fe;color:#0369a1;vertical-align:middle}

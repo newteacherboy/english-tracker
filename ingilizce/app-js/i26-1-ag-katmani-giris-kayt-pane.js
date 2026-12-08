@@ -104,7 +104,7 @@
     return p;
   }
   window.kayitOlAc = function () {
-    let p = perde(`<div class="dm-auth-mascot"><img src="papi-loading.webp" width="1145" height="1374" alt="Seni karşılayan Diji-Medu papağanı"></div><h3>Aramıza hoş geldin</h3><p class="alt">Portala kim olarak katılıyorsun?</p>
+    let p = perde(`<div class="dm-auth-mascot"><img src="papi-loading.webp" width="1145" height="1374" alt="Seni karşılayan DijiMedu papağanı"></div><h3>Aramıza hoş geldin</h3><p class="alt">Portala kim olarak katılıyorsun?</p>
       <div class="cog-rol"><button type="button" data-r="ogr"><span class="ik">🎒</span><span><b>Öğrenciyim</b><small>Oyunlarla İngilizce öğren, herkesle yarış</small></span></button>
       <button type="button" data-r="ogrt"><span class="ik">👩‍🏫</span><span><b>Öğretmenim</b><small>Kendi öğrencilerini takip et, değerlendir, ödev ver</small></span></button></div>`);
     p.querySelector('[data-r="ogr"]').onclick = () => { p.remove(); kodAlaniEkle(); if (typeof orgKayitAc === 'function') orgKayitAc.apply(this, arguments); setTimeout(kodAlaniEkle, 100); };
@@ -115,7 +115,7 @@
   if (new URLSearchParams(location.search).get('kod')) setTimeout(() => { if (typeof girisli === 'function' ? !girisli() : !localStorage.getItem('ing_token')) { kodAlaniEkle(); if (typeof orgKayitAc === 'function') orgKayitAc(); } }, 1500);
 
   function ogretmenKayit() {
-    let p = perde(`<div class="dm-auth-mascot"><img src="papi-loading.webp" width="1145" height="1374" alt="Öğretmenleri karşılayan Diji-Medu papağanı"></div><h3>Öğretmen kaydı</h3><p class="alt">Hesabın hemen açılır ve sana özel bir öğretmen kodu verilir. Öğrencilerin kayıt olurken bu kodu yazınca sana bağlanır.</p>
+    let p = perde(`<div class="dm-auth-mascot"><img src="papi-loading.webp" width="1145" height="1374" alt="Öğretmenleri karşılayan DijiMedu papağanı"></div><h3>Öğretmen kaydı</h3><p class="alt">Hesabın hemen açılır ve sana özel bir öğretmen kodu verilir. Öğrencilerin kayıt olurken bu kodu yazınca sana bağlanır.</p>
       <div class="cog-alan"><label for="cogAd">Ad Soyad</label><input id="cogAd" autocomplete="name" placeholder="Örn: Ayşe Yılmaz"></div>
       <div class="cog-alan"><label for="cogKul">Kullanıcı adı (girişte kullanacaksın)</label><input id="cogKul" autocomplete="username" autocapitalize="off" placeholder="Örn: ayseogretmen"></div>
       <div class="cog-alan"><label for="cogEposta">E-posta (öğrenci bildirimleri buraya gelir)</label><input id="cogEposta" type="email" autocomplete="email" placeholder="ornek@okul.k12.tr"></div>

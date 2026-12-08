@@ -30,6 +30,10 @@
   grid-template-columns:56px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr) auto auto!important;
   max-height:48dvh!important;column-gap:11px!important;padding-top:32px!important;
 }
+#dm-app-update.dm-notice-sheet .dm-notice-panel {
+  margin-bottom:calc(var(--dm-bottom-nav-h, 82px) + 12px)!important;
+  border-radius:22px!important;
+}
 .dm-notice-sheet .dm-notice-panel::before {
   content:"";position:absolute;top:9px;left:50%;transform:translateX(-50%);width:42px;height:4px;
   height:4px!important;width:42px!important;top:9px!important;left:50%!important;right:auto!important;bottom:auto!important;

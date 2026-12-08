@@ -1057,7 +1057,7 @@ setInterval(() => {
                 // --- YEREL AKILLI ASİSTAN & İLETİŞİM KONTROLÜ MİMARİSİ ---
                         function aiModalAc() { 
                     document.getElementById('aiChatModal').style.display = 'flex'; 
-                    document.getElementById('aiSoruHakInfo').innerHTML = "💬 Diji-Medu'ya doğrudan mesaj bırakabilirsin";
+                    document.getElementById('aiSoruHakInfo').innerHTML = "💬 DijiMedu'ya doğrudan mesaj bırakabilirsin";
                     misafirBilgiKontrol();
                     sohbetGecmisiniYukle();
                     if (ogrenciSohbetPolling) clearInterval(ogrenciSohbetPolling);
@@ -1164,7 +1164,7 @@ let mesajlar = Array.isArray(cevap)
                             body.innerHTML += `<div class="ai-msg bot" style="color:#b45309; background:#fef3c7;">⏳ Çok hızlı mesaj gönderiyorsun, lütfen ${data.kalanSaniye} saniye daha bekle.</div>`;
                         } else if (data.status === "spam") {
                             body.innerHTML += `<div class="ai-msg user">${guvenliMetin(txt)}</div>`;
-                            body.innerHTML += `<div class="ai-msg bot" style="color:#b91c1c; background:#fee2e2;">⚠️ Anlamsız veya rastgele karakterler algılandı, mesajın Diji Medu'ya iletilmedi. Lütfen düzgün bir mesaj yaz.</div>`;
+                            body.innerHTML += `<div class="ai-msg bot" style="color:#b91c1c; background:#fee2e2;">⚠️ Anlamsız veya rastgele karakterler algılandı, mesajın DijiMedu'ya iletilmedi. Lütfen düzgün bir mesaj yaz.</div>`;
                         } else {
                             body.innerHTML += `<div class="ai-msg user">${guvenliMetin(txt)}</div>`;
                             body.innerHTML += `<div class="ai-msg bot">✅ Mesajın öğretmenine iletildi, en kısa sürede buradan size dönüş sağlayacaktır. Arada girip sohbet kutusunu kontrol edin!</div>`;
@@ -1536,7 +1536,7 @@ mesajlar.forEach(m => {
                             tavsiyeBolumu += `\n`;
                         }
 
-                                        let raporMetni = `${E.cap} *Diji-Medu - HAFTALIK İNGİLİZCE GELİŞİM RAPORU* ${E.cap}\n\n` +
+                                        let raporMetni = `${E.cap} *DijiMedu - HAFTALIK İNGİLİZCE GELİŞİM RAPORU* ${E.cap}\n\n` +
                             `Sevgili Velimiz, ${E.star} *${tarih}* tarihli dersimizi geride bıraktık. Öğrencimiz *${ogrenci}*, 'ın bu hafta sergilediği performansın özeti sizlerle. ${E.rocket}\n\n` +
                             `${E.chart} *Haftalık Genel Durumumuz:*\n` +
                             genelDurumCumlesi +
@@ -6019,10 +6019,12 @@ setTimeout(() => {
             badge.appendChild(el);
             setTimeout(() => el.remove(), 1000);
         }
-        function headerEnerjiGoster(kalan, max) {
+        function headerEnerjiGoster(kalan, max, isBonus = false) {
             if (kalan == null || kalan === '' || !Number.isFinite(Number(kalan))) return false;
             // Plan kapasitesi sunucudan gelir: Free 25, Pro 40, Premium Pro 60 (sınırsız).
-            max = [25,40,60].includes(Number(max)) ? Number(max) : 25; kalan = Math.max(0, Number(kalan) || 0);
+            max = [25,40,60].includes(Number(max)) ? Number(max) : 25;
+            kalan = Math.max(0, Number(kalan) || 0);
+            if (!isBonus && max !== 60) kalan = Math.min(kalan, max);
             let pct = max > 0 ? Math.min(100, Math.round((kalan / max) * 100)) : 0;
             let bar = document.getElementById('headerEnerjiBar');
             let onceki = window.genelEnerjiKalan;
@@ -7505,7 +7507,7 @@ function ozellikSecDoldur() {
             document.getElementById('disLinkEngelliUyari').style.display = 'none';
 
             let iframe = document.getElementById('disLinkIframe');
-            iframe.src = "";
+            iframe.removeAttribute('src');
 
             iframe.onload = function () {
                 // about:blank yüklenince de onload tetiklenir, bu yüzden gerçek url atandıktan sonraki
@@ -7535,7 +7537,7 @@ function ozellikSecDoldur() {
         function disLinkKapat() {
             genelSureKontrolEtVeKapat(function() {
                 if (disLinkYuklemeZamanAsimi) clearTimeout(disLinkYuklemeZamanAsimi);
-                document.getElementById('disLinkIframe').src = "";
+                document.getElementById('disLinkIframe').removeAttribute('src');
                 document.getElementById('disLinkOverlay').style.display = 'none';
             });
         }
@@ -7632,7 +7634,7 @@ function ozellikSecDoldur() {
             document.getElementById('seviyeDisLinkEngelliUyari').style.display = 'none';
 
             let iframe = document.getElementById('seviyeDisLinkIframe');
-            iframe.src = "";
+            iframe.removeAttribute('src');
 
             iframe.onload = function () {
                 if (iframe.src && iframe.src !== "about:blank") {
@@ -7673,7 +7675,7 @@ function ozellikSecDoldur() {
             document.getElementById('seviyeSureUyariModal').style.display = 'none';
 
             if (seviyeDisLinkZamanAsimi) clearTimeout(seviyeDisLinkZamanAsimi);
-            document.getElementById('seviyeDisLinkIframe').src = "";
+            document.getElementById('seviyeDisLinkIframe').removeAttribute('src');
             document.getElementById('seviyeDisLinkOverlay').style.display = 'none';
 
             document.getElementById('seviyeHaritaOverlay').style.display = 'flex';
@@ -7684,7 +7686,7 @@ function ozellikSecDoldur() {
             document.getElementById('seviyeOnayModal').style.display = 'none';
 
             if (seviyeDisLinkZamanAsimi) clearTimeout(seviyeDisLinkZamanAsimi);
-            document.getElementById('seviyeDisLinkIframe').src = "";
+            document.getElementById('seviyeDisLinkIframe').removeAttribute('src');
             document.getElementById('seviyeDisLinkOverlay').style.display = 'none';
 
                if (bitirdiMi) {
@@ -7847,7 +7849,7 @@ function ozellikSecDoldur() {
                                // ===== DUYURU SİSTEMİ (öğrenci tarafı) =====
                 let duyuruAktifId = null;
 
-                async function anaPanelDuyuruBildirimleriYukle(){const pa=document.getElementById("panel-alani");if(!pa)return;let box=document.getElementById("anaPanelSosyalOzet");if(!box){box=document.createElement("div");box.id="anaPanelSosyalOzet";const ref=pa.querySelector(".tabs-container");if(ref)pa.insertBefore(box,ref);else pa.prepend(box);}try{const dr=await fetch(apiURL+"?islem=duyurulariGetir&ogrenci="+encodeURIComponent(aktifOgrenciAdi||"")).then(r=>r.json()).catch(()=>null);const nr=await fetch(apiURL+"?islem=bildirimlerim&ogrenci="+encodeURIComponent(aktifOgrenciAdi||"")+"&tumu=1").then(r=>r.json()).catch(()=>({liste:[]}));const d=dr&&dr.baslik?dr:null,n=(nr&&nr.liste)||[];const duyuru=d?'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px"><div style="font-weight:900;color:#334155">📢 '+guvenliMetin(d.baslik)+'</div><div style="font-size:12px;color:#64748b;margin-top:5px;line-height:1.45">'+guvenliMetin(d.mesaj||"")+'</div></div>':'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;color:#64748b">📢 Şu anda duyuru yok.</div>';const bild=n.slice(0,5).map(x=>'<div style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px;color:#475569"><b>'+guvenliMetin(x.gonderen||"Diji-Medu")+'</b> '+guvenliMetin(x.metin||"Yeni bildirimin var")+'</div>').join("");box.innerHTML='<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:10px;margin:0 0 12px">'+duyuru+'<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 14px"><div style="font-weight:900;color:#334155;margin-bottom:5px">🔔 Bildirimlerin</div>'+(bild||'<div style="font-size:12px;color:#94a3b8;padding:6px 0">Yeni bildirim yok.</div>')+'</div></div>';}catch(e){box.innerHTML="";}}function duyuruKontrolEt() {
+                async function anaPanelDuyuruBildirimleriYukle(){const pa=document.getElementById("panel-alani");if(!pa)return;let box=document.getElementById("anaPanelSosyalOzet");if(!box){box=document.createElement("div");box.id="anaPanelSosyalOzet";const ref=pa.querySelector(".tabs-container");if(ref)pa.insertBefore(box,ref);else pa.prepend(box);}try{const dr=await fetch(apiURL+"?islem=duyurulariGetir&ogrenci="+encodeURIComponent(aktifOgrenciAdi||"")).then(r=>r.json()).catch(()=>null);const nr=await fetch(apiURL+"?islem=bildirimlerim&ogrenci="+encodeURIComponent(aktifOgrenciAdi||"")+"&tumu=1").then(r=>r.json()).catch(()=>({liste:[]}));const d=dr&&dr.baslik?dr:null,n=(nr&&nr.liste)||[];const duyuru=d?'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px"><div style="font-weight:900;color:#334155">📢 '+guvenliMetin(d.baslik)+'</div><div style="font-size:12px;color:#64748b;margin-top:5px;line-height:1.45">'+guvenliMetin(d.mesaj||"")+'</div></div>':'<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:12px 14px;color:#64748b">📢 Şu anda duyuru yok.</div>';const bild=n.slice(0,5).map(x=>'<div style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:12px;color:#475569"><b>'+guvenliMetin(x.gonderen||"DijiMedu")+'</b> '+guvenliMetin(x.metin||"Yeni bildirimin var")+'</div>').join("");box.innerHTML='<div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:10px;margin:0 0 12px">'+duyuru+'<div style="background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:10px 14px"><div style="font-weight:900;color:#334155;margin-bottom:5px">🔔 Bildirimlerin</div>'+(bild||'<div style="font-size:12px;color:#94a3b8;padding:6px 0">Yeni bildirim yok.</div>')+'</div></div>';}catch(e){box.innerHTML="";}}function duyuruKontrolEt() {
                     if (!aktifOgrenciAdi || aktifOgrenciAdi.toLowerCase() === "teacher") return;
                     /* [27 Eki 2026] Eski duyuru sistemi kaldırıldı; duyurular yeni duyuru kutusundan (announcements.js) gösterilir. */
                 }
@@ -7880,7 +7882,7 @@ function ozellikSecDoldur() {
                         gorselEl.src = duyuru.gorselLink.trim();
                         gorselEl.style.display = 'block';
                     } else {
-                        gorselEl.src = '';
+                        gorselEl.removeAttribute('src');
                         gorselEl.style.display = 'none';
                     }
 
@@ -8192,7 +8194,7 @@ function ozellikSecDoldur() {
             wrap.innerHTML = `
                 <div class="gek-battery-row">
                     <div class="gek-battery"><div class="gek-fill"></div></div>
-                    <div class="gek-mascot"><img src="papi-reward-v2.png" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan Diji-Medu papağanı" loading="lazy" decoding="async"></div>
+                    <div class="gek-mascot"><img src="papi-reward-v2.png" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
                     <div class="gek-spark" style="top:10%; right:-6px; --sx:14px; --sy:-14px;">✨</div>
                     <div class="gek-spark" style="top:70%; right:-2px; --sx:10px; --sy:16px; animation-delay:.1s;">⭐</div>
                 </div>
@@ -9130,7 +9132,7 @@ function ozellikSecDoldur() {
             let wrap = document.getElementById('kpCardWrap');
             let el = document.createElement('div');
             el.className = 'kp-bonus-parrot';
-            el.innerHTML = '<img src="papi-reward-v2.png" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan Diji-Medu papağanı" loading="lazy" decoding="async"><span class="kp-bonus-parrot-txt">+1 ⚡ Enerji!</span>';
+            el.innerHTML = '<img src="papi-reward-v2.png" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan DijiMedu papağanı" loading="lazy" decoding="async"><span class="kp-bonus-parrot-txt">+1 ⚡ Enerji!</span>';
             wrap.appendChild(el);
             setTimeout(() => el.remove(), 1800);
         }

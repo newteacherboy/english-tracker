@@ -1,5 +1,5 @@
 /* =====================================================================
-   Diji-Medu · Kişisel Bilgiler
+   DijiMedu · Kişisel Bilgiler
    Açmak için: kisiselBilgilerAc()
    index.html'de account-settings.js satırının ALTINA ekleyin:
    <script src="kisisel-bilgiler.js?v=1"></script>
@@ -138,9 +138,12 @@
     header.remove();
     kutu.appendChild(header);
     const actions=document.createElement('div');actions.className='kb-actions';
-    const exitButton=document.createElement('button');exitButton.type='button';exitButton.className='kb-cikis';exitButton.textContent='Çıkış yap';exitButton.onclick=logout;
-    actions.append(saveButton,exitButton);topbar.appendChild(actions);
+    actions.append(saveButton);topbar.appendChild(actions);
     topbar.appendChild(feedback);
+    const exitGroup=document.createElement('div');exitGroup.className='kb-grup kb-cikis-grup';exitGroup.style.cssText='margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center';
+    const exitButton=document.createElement('button');exitButton.type='button';exitButton.className='kb-cikis';exitButton.textContent='Çıkış yap';exitButton.style.cssText='width:100%;max-width:240px';exitButton.onclick=logout;
+    exitGroup.appendChild(exitButton);
+    body.appendChild(exitGroup);
     kutu.appendChild(topbar);
     kutu.appendChild(body);
     kutu.querySelector(".kb-x").onclick = kapat;

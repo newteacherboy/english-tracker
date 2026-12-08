@@ -18,16 +18,18 @@
  const style=document.createElement('style');style.textContent=`
  .dm-owned-veil{position:fixed;inset:0;z-index:2147483646;background:#0c193cb8;display:grid;place-items:center;padding:14px}
  .dm-owned-panel{width:min(100%,540px);max-height:93dvh;overflow-y:auto;background:#fffefa;color:#1a3548;border-radius:21px;padding:19px;box-shadow:0 15px 50px #0003;font:600 14px/1.45 system-ui}
- .dm-owned-panel h2{font-size:20px;margin:0 0 5px}.dm-owned-panel p{font-size:13px;color:#456278;margin:4px 0 12px}
+ .dm-owned-panel h2{font-size:20px;margin:0 0 5px;color:#1a3548!important;-webkit-text-fill-color:#1a3548!important}.dm-owned-panel p{font-size:13px;color:#456278;margin:4px 0 12px}
  .dm-owned-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.dm-owned-close{background:#e9eef3;color:#234;border:0;border-radius:50%;width:36px;height:36px;font-size:23px}
  .dm-owned-panel label{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-size:13px;font-weight:800}
- .dm-owned-panel input,.dm-owned-panel select,.dm-owned-panel textarea{box-sizing:border-box;width:100%;border:1px solid #b8ced5;border-radius:10px;background:#fff;padding:10px;color:#153e4a;font:inherit}
+ .dm-owned-panel input:not([type="checkbox"]),.dm-owned-panel select,.dm-owned-panel textarea{box-sizing:border-box;width:100%;border:1px solid #b8ced5;border-radius:10px;background:#fff;padding:10px;color:#153e4a;font:inherit}
+ .dm-owned-panel input[type="checkbox"]{width:18px!important;height:18px!important;min-height:18px!important;flex:none;margin:0;accent-color:#149888}
+ #odModal{overflow:hidden!important}#odModal .rubric-content{max-height:90dvh!important;overflow-y:auto!important;overscroll-behavior:contain}
  .dm-owned-panel button{cursor:pointer;font:inherit}.dm-owned-action{background:#117d90;color:white;border:0;border-radius:12px;min-height:43px;padding:9px 14px;font-weight:900}
  .dm-owned-action:disabled{opacity:.55;cursor:wait}.dm-owned-outline{background:#eff6f6;border:1px solid #bad2d5;color:#225a68;border-radius:11px;padding:8px 11px;font-weight:800}
  .dm-owned-list{display:flex;flex-direction:column;gap:9px}.dm-owned-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;border-radius:13px;border:1px solid #d8e7e9;background:#f5faf9}
  .dm-owned-row strong{font-size:14px}.dm-owned-row small{display:block;color:#64777e;font-size:11px}.dm-owned-buttons{display:flex;gap:6px}
- .dm-owned-plus{background:#d9f8e7;color:#176843;border:0;border-radius:10px;padding:8px 13px;font-size:18px!important;font-weight:900!important}
- .dm-owned-minus{background:#ffe3e1;color:#a52525;border:0;border-radius:10px;padding:8px 13px;font-size:18px!important;font-weight:900!important}
+ .dm-owned-plus{background:#d9f8e7;color:#176843;border:1px solid #a8e4c5;border-radius:10px;padding:8px 11px;font-size:14px!important;font-weight:900!important;white-space:nowrap}
+ .dm-owned-minus{background:#ffe3e1;color:#a52525;border:1px solid #f4bdb8;border-radius:10px;padding:8px 11px;font-size:14px!important;font-weight:900!important;white-space:nowrap}
  .dm-owned-status{min-height:20px;color:#267462!important;font-size:12px!important}.dm-owned-switches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:10px 0}
  .dm-owned-switches button{background:#ebf7fc;color:#145b7b;border:1px solid #bcd8e7;border-radius:11px;padding:10px}
  .dm-perf-toolbar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;padding:10px 12px;background:#eaf7f4;border-radius:12px;margin-bottom:10px}.dm-perf-toolbar label,.dm-perf-student{display:flex!important;flex-direction:row!important;align-items:center;gap:10px;margin:0!important}.dm-perf-toolbar input,.dm-perf-student input{width:18px!important;height:18px!important;accent-color:#149888;flex-shrink:0}.dm-perf-student span{min-width:0}.dm-perf-toolbar span{font-size:12px;color:#46666d}.dm-perf-bulk{margin-top:15px;padding:15px;background:#f0f9fc;border:1px solid #cce2eb;border-radius:15px}.dm-perf-bulk p{margin:3px 0 12px}.dm-perf-bulk-buttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.dm-perf-bulk-buttons button{min-height:46px;padding:8px;border-radius:11px;font-size:12px!important}.dm-perf-heading{margin:0 0 12px!important}.dm-performance-row{gap:10px}@media(max-width:430px){.dm-perf-bulk-buttons{grid-template-columns:1fr}.dm-performance-row .dm-owned-buttons{flex-shrink:0}}
@@ -55,7 +57,7 @@
  const heading=c=>[c.name||c.classNo+'. Sınıf',c.classNo+'. sınıf / '+c.branch+' şubesi'].join(' · ');
  const selectedClass=()=>classes.find(c=>c.id===$('[data-owned-class]')?.value)||null;
  const classOptions=()=>classes.map(c=>'<option value="'+esc(c.id)+'">'+esc(heading(c))+' ('+(c.students||[]).length+' öğrenci)</option>').join('');
- async function bootstrap(title,desc,render,loadedClasses){
+ async function bootstrap(title,desc,render,loadedClasses,preferredClassId){
   const currentSheet=modal(title,desc),teacherToken=token();
   try{
    const found=loadedClasses??await ownClasses();
@@ -69,15 +71,22 @@
     body().querySelector('[data-owned-create]').onclick=()=>{sheet?.remove();sheet=null;if(window.dmTeacherClassesOpen)window.dmTeacherClassesOpen();else window.yoToast?.('Sınıflarım açılamadı. Sayfayı yenile.');};
     return;}
    body().innerHTML='<label>Benim sınıfım<select data-owned-class>'+classOptions()+'</select></label><div data-owned-extra></div>';
+   const clsSel=$('[data-owned-class]');
+   if(preferredClassId&&classes.some(c=>c.id===preferredClassId))clsSel.value=preferredClassId;
    const draw=()=>{current=selectedClass();if(current)render(current,$('[data-owned-extra]'));};
-   $('[data-owned-class]').onchange=()=>{status('');draw();};draw();
+   clsSel.onchange=()=>{status('');draw();};draw();
   }catch(e){if(sheet===currentSheet)body().textContent=e.message;}
  }
  const roster=c=>(c.students||[]).filter(p=>p&&p.id);
- async function openPerformance(){
+ function studentNameHtml(p){
+  const full=String(p.fullName||'').trim(),user=String(p.username||'').trim();
+  const same=!full||full.toLocaleLowerCase('tr-TR')===user.toLocaleLowerCase('tr-TR');
+  return same?'<strong>'+esc(full||user||'Öğrenci')+'</strong>':'<strong>'+esc(full)+'</strong><small>@'+esc(user)+'</small>';
+ }
+ async function openPerformance(options={}){
   await bootstrap('➕ Artı-Eksi Ver','Önce kendi sınıfını seç. Tek tek veya seçtiğin öğrencilere toplu olarak artı ve eksi verebilirsin.',(c,host)=>{
    const students=roster(c);
-   const row=p=>'<div class="dm-owned-row dm-performance-row"><label class="dm-perf-student"><input type="checkbox" data-perf-select value="'+esc(p.id)+'"><span><strong>'+esc(p.fullName||p.username)+'</strong><small>'+esc(p.username)+'</small></span></label><div class="dm-owned-buttons"><button type="button" class="dm-owned-minus" data-owned-score="-2" data-student="'+esc(p.id)+'" aria-label="'+esc(p.username)+' eksi ver">−</button><button type="button" class="dm-owned-plus" data-owned-score="0.3" data-student="'+esc(p.id)+'" aria-label="'+esc(p.username)+' artı ver">+</button></div></div>';
+   const row=p=>'<div class="dm-owned-row dm-performance-row"><label class="dm-perf-student"><input type="checkbox" data-perf-select value="'+esc(p.id)+'"><span>'+studentNameHtml(p)+'</span></label><div class="dm-owned-buttons"><button type="button" class="dm-owned-plus" data-owned-score="0.3" data-student="'+esc(p.id)+'" aria-label="'+esc(p.username)+' artı (+0,3) ver">+0,3</button><button type="button" class="dm-owned-minus" data-owned-score="-2" data-student="'+esc(p.id)+'" aria-label="'+esc(p.username)+' eksi (−2) ver">−2</button></div></div>';
    host.innerHTML='<p class="dm-perf-heading"><strong>'+esc(c.classNo+'-'+c.branch)+' sınıfı</strong> · '+students.length+' öğrenci</p>'+
     '<div class="dm-perf-toolbar"><label><input type="checkbox" data-perf-all> Tüm öğrencileri seç</label><span data-perf-count>0 öğrenci seçildi</span></div>'+
     '<div class="dm-owned-list" data-perf-list>'+students.map(row).join('')+'</div>'+
@@ -123,7 +132,7 @@
    buttons.forEach(b=>b.onclick=()=>submit([b.dataset.student],Number(b.dataset.ownedScore),false));
    bulk.forEach(b=>b.onclick=()=>submit(chosen(),Number(b.dataset.perfBulk),true));
    sync();
-  });
+  },undefined,options?.classId);
  }
  async function openAnnouncement(loadedClasses){
   await bootstrap('📢 Sınıfına Duyuru Yap','Duyurular yalnızca seçtiğin kendi sınıfına veya içindeki bir öğrenciye gönderilir.',(c,host)=>{

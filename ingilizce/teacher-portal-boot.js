@@ -150,6 +150,7 @@
  // END TEACHER GRADE 7 BANK
 
  document.documentElement.classList.add('dm-teacher-portal');
+ document.title='Öğretmen Paneli · DijiMedu';
 
  // Self-healing teacher visuals. This bootstrap is always requested network-first,
  // even when an older cached index.html / teacher-portal.js is still active on iOS.
@@ -180,6 +181,7 @@
   padding:9px!important;min-height:44px!important;min-width:0!important;margin:0!important;
  }
  html.dm-teacher-portal body #tpDashboard.tp-approved .tp-approved-code>span,
+ html.dm-teacher-portal body #tpDashboard.tp-approved .tp-dash-main>h2,
  html.dm-teacher-portal body #tpDashboard.tp-approved .tp-account-settings summary strong{
   color:#073249!important;-webkit-text-fill-color:#073249!important;opacity:1!important;text-shadow:none!important;
  }

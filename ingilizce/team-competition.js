@@ -564,7 +564,9 @@
       if (panel !== dialog || !host.isConnected) return;
       if (!res?.ok || !res.team) throw Error(res?.message || 'Takım bilgileri alınamadı.');
       const t = res.team;
-      const capText = t.capacity ? (t.memberCount + ' / ' + t.capacity + ' Üye') : (t.memberCount + ' Üye · Sınırsız');
+      const capNum = t.capacity == null ? null : Number(t.capacity);
+      const isFull = !!t.isFull || (capNum !== null && Number(t.memberCount) >= capNum);
+      const capText = capNum ? (t.memberCount + ' / ' + capNum + ' Üye') : (t.memberCount + ' Üye · Sınırsız');
       const membersHtml = (Array.isArray(t.members) && t.members.length)
         ? '<ul class="dm-team-card-members">' + t.members.map(m =>
             '<li><span class="dm-tcm-name">' + (m.captain ? '<span aria-hidden="true">👑</span> ' : '<span aria-hidden="true">👤</span> ') + escaped(m.name) + '</span>' +
@@ -578,7 +580,7 @@
         actionHtml = '<div class="dm-team-card-status is-sent">Katılma isteği gönderildi ✓</div>';
       } else if (t.hasOtherTeam) {
         actionHtml = '<div class="dm-team-card-status">Zaten başka bir takımdasın</div>';
-      } else if (t.isFull) {
+      } else if (isFull) {
         actionHtml = '<div class="dm-team-card-status">Takım şu an dolu (' + capText + ')</div>';
       } else if (t.canJoin) {
         actionHtml = '<button type="button" class="dm-team-card-join" data-team-action="card-join" data-team-id="' + escaped(t.id) + '">🚀 Takıma Katıl</button>';

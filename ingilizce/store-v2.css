@@ -22,7 +22,7 @@ html body #tab-magaza .ds-v2-pro::after{content:"";position:absolute;top:-30%;le
 html body #tab-magaza .ds-v2-crown{width:40px;height:40px;flex:none;background:url('premium-assets/kelime-eslestirme/icon-crown.webp') center/contain no-repeat;animation:dsv2Wiggle 2.6s ease-in-out infinite}
 html body #tab-magaza .ds-v2-pro-copy{flex:1;min-width:0}
 html body #tab-magaza .ds-v2-pro-copy b{display:block;font-size:16px;font-weight:900}
-html body #tab-magaza .ds-v2-pro-copy small{display:block;font-size:12px;font-weight:700;color:#C9D8EA}
+html body #tab-magaza .ds-v2-pro-copy small{display:block;font-size:13px;font-weight:700;color:#C9D8EA}
 html body #tab-magaza .ds-v2-pro-go{flex:none;position:relative;z-index:1;padding:9px 12px;border-radius:13px;background:#FFC531;color:#3A2400;font-size:13px;font-weight:900;animation:dsv2Gold 2s ease-in-out infinite}
 /* büyük Çantam + Günün fırsatı */
 html body #tab-magaza .ds-v2-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -33,7 +33,7 @@ html body #tab-magaza .ds-v2-art{width:92px;height:92px;display:grid;place-items
 html body #tab-magaza .ds-v2-art :is(img,svg){max-width:100%;max-height:100%;object-fit:contain}
 html body #tab-magaza .ds-v2-sprite{width:92px;height:92px;background:url('store-assets/shop-icons.webp') 0 0/300% 200% no-repeat}
 html body #tab-magaza .ds-v2-tile b{font-size:20px;font-weight:900;line-height:1.1}
-html body #tab-magaza .ds-v2-tile small{font-size:12px;font-weight:800;opacity:.85;line-height:1.25}
+html body #tab-magaza .ds-v2-tile small{font-size:13px;font-weight:800;opacity:.88;line-height:1.25}
 html[data-dm-theme="night"] body #tab-magaza .ds-home .ds-energy{background:#1d3157!important}
 html[data-dm-theme="night"] body #tab-magaza .ds-home .ds-pack{background:#25395f!important;box-shadow:0 4px 0 #0f1f3b!important}
 html[data-dm-theme="night"] body #tab-magaza .ds-home .ds-pack>b{color:#F1F6FF}
@@ -52,7 +52,7 @@ html body #tab-magaza .ds-home .ds-energy-intro>.ds-art,html body #tab-magaza .d
 html body #tab-magaza .ds-home .ds-energy-intro>div{display:flex!important;align-items:baseline!important;gap:8px!important;flex-wrap:wrap!important}
 html body #tab-magaza .ds-home .ds-energy-intro h2{margin:0!important;font-size:19px!important;line-height:1.1!important}
 html body #tab-magaza .ds-home .ds-energy-intro p{display:none!important}
-html body #tab-magaza .ds-home .ds-energy-intro small{margin:0!important;font-size:12.5px!important;font-weight:800!important}
+html body #tab-magaza .ds-home .ds-energy-intro small{margin:0!important;font-size:13px!important;font-weight:800!important}
 html body #tab-magaza .ds-home .ds-packs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
 html body #tab-magaza .ds-home .ds-pack{flex-direction:column!important;align-items:stretch!important;gap:5px!important;padding:8px 6px!important;text-align:center!important}
 html body #tab-magaza .ds-home .ds-pack>b{justify-content:center!important;min-width:0!important;font-size:18px!important;gap:2px!important}

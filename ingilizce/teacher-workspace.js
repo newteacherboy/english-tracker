@@ -160,7 +160,7 @@ function openNoticeMailCenter(){
   const invalidate=()=>{epoch++;signature='';current=[];list.replaceChildren();get('confirm').checked=false;send.disabled=true;all.disabled=true;status.textContent='Alıcıları yeniden getir.';renderStatus();};
   ['mode','role','plan','verification','search'].forEach(k=>get(k).addEventListener('input',()=>{invalidate();const verify=get('mode').value==='verify';for(const k of ['subject','message','image','link','schedule','test','template'])get(k).disabled=verify;if(verify){get('schedule').value='';get('verification').value='no';}else if(k==='mode')get('verification').value='all';}));
   ['subject','message','image','link','schedule'].forEach(k=>get(k).addEventListener('input',()=>{get('confirm').checked=false;renderStatus();}));
-  get('template').onchange=()=>{const t={news:['Diji-Medu’dan yeni haberler','Merhaba {{username}}, yeni öğrenme etkinliklerimizi keşfet!'],welcome:['Diji-Medu’ya hoş geldin','Merhaba {{username}}, İngilizce macerana Papi ile devam et!'],event:['Diji-Medu etkinliği','Merhaba {{username}}, yeni etkinliğimizi uygulama üzerinden inceleyebilirsin.']}[get('template').value];if(t){get('subject').value=t[0];get('message').value=t[1];get('confirm').checked=false;renderStatus();}};
+  get('template').onchange=()=>{const t={news:['DijiMedu’dan yeni haberler','Merhaba {{username}}, yeni öğrenme etkinliklerimizi keşfet!'],welcome:['DijiMedu’ya hoş geldin','Merhaba {{username}}, İngilizce macerana Papi ile devam et!'],event:['DijiMedu etkinliği','Merhaba {{username}}, yeni etkinliğimizi uygulama üzerinden inceleyebilirsin.']}[get('template').value];if(t){get('subject').value=t[0];get('message').value=t[1];get('confirm').checked=false;renderStatus();}};
   get('test').onclick=async()=>{if(!window.confirm('Yalnızca kayıtlı yönetici adresine test maili gönderilsin mi?'))return;const button=get('test');button.disabled=true;try{await api('adminEmailTest',{...values(),confirm:true});get('test-result').textContent='Test maili kuyruğa alındı.';}catch(e){get('test-result').textContent=e.message;}finally{button.disabled=get('mode').value==='verify';}};
   get('confirm').onchange=renderStatus;list.onchange=renderStatus;
   get('preview').onclick=async()=>{invalidate();const seq=epoch,params=values();get('preview').disabled=true;try{const d=await api('adminEmailPreview',params);if(!form.isConnected||seq!==epoch)return;signature=audienceKey();current=d.items||[];status.textContent=d.total+' eşleşen hesap · '+d.eligible+' uygun alıcı'+(d.truncated?' · İlk 500 gösteriliyor; aramayı daralt.':'');for(const u of current){const line=document.createElement('label');line.style.cssText='display:flex;gap:8px;align-items:center;padding:8px;border-bottom:1px solid #dbe4e7';const c=document.createElement('input');c.type='checkbox';c.value=u.id;c.disabled=!u.eligible;const info=document.createElement('span');info.style.cssText='overflow-wrap:anywhere;flex:1';info.textContent=u.username+' · '+u.email+' · '+(u.role==='teacher'?'Öğretmen':'Öğrenci')+' · '+u.plan+' · '+(u.eligible?'Uygun':'Gönderilemez');line.append(c,info);list.append(line);}all.disabled=!current.some(u=>u.eligible);}catch(e){status.textContent=e.message;}finally{get('preview').disabled=false;renderStatus();}};
@@ -337,7 +337,10 @@ function dmStudentList(){
   const list=dialog.querySelector('[data-roster-list]');
   for(const item of items){
    const row=document.createElement('article');row.className='dm-v2-student-row';
-   const name=document.createElement('strong');name.textContent=item.username||item.name||item.student||'Öğrenci';
+   const name=document.createElement('strong');
+   const full=String(item.full_name||item.fullName||'').trim();
+   const user=String(item.username||item.name||item.student||'').trim();
+   name.textContent=full&&full.toLocaleLowerCase('tr-TR')!==user.toLocaleLowerCase('tr-TR')?full+' (@'+user+')':(full||user||'Öğrenci');
    const details=document.createElement('span');
    const cls=item.class_no??item.classNo??item.sinif;
    const branch=item.branch??item.sube;
@@ -348,16 +351,31 @@ function dmStudentList(){
  }).catch(e=>{if(dialog.isConnected)dialog.querySelector('[data-roster-status]').textContent='Öğrenciler yüklenemedi: '+e.message;});
  dialog.querySelector('header button').focus();
 }
-async function dmUpdateTeacherDashboard(board){
+function dmCountFromClassesData(d){
+ const cls=Array.isArray(d?.classes)?d.classes:[];
+ const ids=new Set();
+ for(const c of cls){for(const s of (c?.students||[])){if(s?.id)ids.add(s.id);}}
+ for(const s of (d?.unassigned||[])){if(s?.id)ids.add(s.id);}
+ return {classesCount:cls.length,studentsCount:ids.size};
+}
+async function dmUpdateTeacherDashboard(board,preloaded){
  if(!board?.isConnected||!token())return;
  const now=Date.now();
- if(now-Number(board.dataset.rosterCheckedAt||0)<60000)return;
+ if(!preloaded&&now-Number(board.dataset.rosterCheckedAt||0)<60000)return;
  board.dataset.rosterCheckedAt=String(now);
  try{
-  const items=await dmRoster();if(!board.isConnected)return;
-  const classes=new Set(items.map(x=>[x.class_no??x.classNo??x.sinif,x.branch??x.sube??''].join('/')).filter(x=>!x.startsWith('/')));
-  board.querySelector('[data-v2-students]').textContent=String(items.length);
-  board.querySelector('[data-v2-classes]').textContent=String(classes.size);
+  const clsData=preloaded||await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/teacher-classes',{method:'POST',headers:{'content-type':'application/json','x-diji-token':token()},body:JSON.stringify({action:'list'})}).then(r=>r.json()).catch(()=>null);
+  if(!board.isConnected)return;
+  if(clsData?.ok&&Array.isArray(clsData.classes)){
+   const {classesCount,studentsCount}=dmCountFromClassesData(clsData);
+   board.querySelector('[data-v2-students]').textContent=String(studentsCount);
+   board.querySelector('[data-v2-classes]').textContent=String(classesCount);
+  }else{
+   const items=await dmRoster();if(!board.isConnected)return;
+   const classes=new Set(items.map(x=>[x.class_no??x.classNo??x.sinif,String(x.branch??x.sube??'').trim().toLocaleUpperCase('tr-TR')].join('/')).filter(x=>!x.startsWith('/')));
+   board.querySelector('[data-v2-students]').textContent=String(items.length);
+   board.querySelector('[data-v2-classes]').textContent=String(classes.size);
+  }
  }catch(e){
   board.querySelector('[data-v2-students]').textContent='—';
   board.querySelector('[data-v2-classes]').textContent='—';
@@ -366,6 +384,10 @@ async function dmUpdateTeacherDashboard(board){
  const badge=board.querySelector('[data-v2-chat-count]');
  if(badge){badge.textContent=String(messages);badge.hidden=!messages;}
 }
+document.addEventListener('dm:teacher-classes-updated',e=>{
+ const board=$('dmTeacherDesignV2');
+ if(board)void dmUpdateTeacherDashboard(board,e.detail);
+});
 function dmRemoveTeacherBottomTab(){
  if(!window.dmTeacherPortalMode)return;
  const nav=document.getElementById('bottomNavMobile');
@@ -376,7 +398,7 @@ function dmMidnightHome(board,openOriginal){
  const lineIcon=path=>`<svg class="dm-approved-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
  board.className='dm-v2-dashboard dm-midnight-home dm-approved-home';
  board.innerHTML=`
-  <header class="dm-midnight-brand"><span><i aria-hidden="true">${icon('cap')}</i> Diji Medu</span><details class="dm-home-account">
+  <header class="dm-midnight-brand"><span><i aria-hidden="true">${icon('cap')}</i> DijiMedu</span><details class="dm-home-account">
     <summary><span aria-hidden="true">⚙</span> Hesap Ayarları</summary>
     <div class="dm-home-account-menu">
      <button type="button" data-account-action="code">Giriş Kodunu Değiştir</button>
@@ -473,7 +495,7 @@ function dmMidnightHome(board,openOriginal){
  add(actions,'Sınıfına Duyuru Yap',icon('megaphone'),()=>openOwnedTool('legacyAnnouncement'));
  const chat=add(actions,'Öğrenci Sohbetleri',icon('chat'),()=>dmUseTool('öğrenci sohbetleri'));
  const badge=document.createElement('span');badge.className='dm-v2-chat-badge';badge.dataset.v2ChatCount='';badge.hidden=true;chat.querySelector('i').after(badge);
- add(actions,'Öğrenci Şifresi Sıfırla',lineIcon('M14 10a5 5 0 1 0-4-4 5 5 0 0 0 4 4Z M11 9l-8 8v4h4v-3h3v-3l3-3'),()=>runAccountAction('studentDetails'));
+ add(actions,'Öğrenci Şifresi Değiştir',lineIcon('M14 10a5 5 0 1 0-4-4 5 5 0 0 0 4 4Z M11 9l-8 8v4h4v-3h3v-3l3-3'),()=>runAccountAction('studentDetails'));
  add(actions,'Yarışma Yaptır',icon('games'),()=>openOriginal('game'));
  // No "Tüm araçlar" DOM is created for regular teachers.
  board.dmSyncAdminTools=verified=>{
@@ -517,10 +539,10 @@ function dmHome(){
  if(container.closest('#tpTeacherHome'))dmMidnightHome(board,openOriginal);
  else{
  board.innerHTML=`<nav class="dm-v2-sidebar" aria-label="Öğretmen araçları">
-  <strong class="dm-v2-logo">🎓<span>Diji Medu</span></strong>
+  <strong class="dm-v2-logo">🎓<span>DijiMedu</span></strong>
   <div data-v2-nav></div>
- </nav><main class="dm-v2-content">
-  <header class="dm-v2-banner"><div><small>DİJİ MEDU · ÖĞRETMEN PANELİ</small><h2>Sınıfın kontrolünde,<br>gelişim hep takibinde! 🚀</h2><p>Ödev, duyuru ve raporlar tek bir yerde.</p></div><img src="papi-help-v2.png" alt="Papi"></header>
+ </nav><div class="dm-v2-content">
+  <header class="dm-v2-banner"><div><small>DİJİMEDU · ÖĞRETMEN PANELİ</small><h2>Sınıfın kontrolünde,<br>gelişim hep takibinde! 🚀</h2><p>Ödev, duyuru ve raporlar tek bir yerde.</p></div><img src="papi-help-v2.png" alt="Papi"></header>
   <div class="dm-v2-stats" aria-label="Öğretmen özeti">
     <div>👥 <b data-v2-students>—</b><small>Öğrenci</small></div>
     <div>🏫 <b data-v2-classes>—</b><small>Sınıf</small></div>
@@ -532,7 +554,7 @@ function dmHome(){
   <div class="dm-v2-secondary" data-v2-secondary></div>
   <h3>✨ Hızlı Erişim</h3>
   <div class="dm-v2-quick" data-v2-quick></div>
- </main>`;
+ </div>`;
  const add=(target,label,emoji,description,run,cls='')=>{
   const button=document.createElement('button');button.type='button';button.className='dm-v2-action '+cls;
   button.innerHTML='<span aria-hidden="true">'+emoji+'</span><strong>'+label+'</strong><small>'+description+'</small><i aria-hidden="true">›</i>';
@@ -618,7 +640,29 @@ window.dmOpenWordWheel=()=>window.dmWordWheel?.open();window.dmOpenPapiCards=()=
 const keyByFunction={kelimeYarismasiAc:'ky',jpOyunAc:'jp',boslukOyunAc:'bosluk',hafizaOyunAc:'hafiza',yagmurOyunAc:'yagmur',asmacaOyunAc:'asmaca',kelimebulOyunAc:'kelimebul',esOyunAc:'eslestirme',trenOyunAc:'tren',dikteAc:'dikte',cumleAc:'cumle',harfBahcesiAc:'harfbahcesi',kelimeCarkiAc:'kelimecarki',papiKartlariAc:'papi_kartlari'};
 function catalog(){return (window.DM_FEATURE_CATALOG||[]).filter(f=>f.code&&f.name);}
 window.dmAssignmentGames=function(fallback=[]){const items=new Map(fallback.map(x=>[x[0],x]));for(const f of catalog().filter(x=>x.group==='Oyunlar')){const fn=(f.functions||[]).find(x=>typeof window[x]==='function');const key=f.assignmentKey||keyByFunction[fn]||(f.code.startsWith('oyun_')?f.code.slice(5):null);if(key&&fn&&!['aktiviteler','tek_kisilik','iki_kisilik'].includes(f.code))items.set(key,[key,f.icon||'🎮',f.name,fn]);}return [...items.values()];};
-const guide={parkur:'Profilim → Parkur Değiştir ile 1–8. sınıf veya A1–B2 yolunu seç. İlerlemen korunur.',ders:'Seviyeni ve konunu seç; açıklama, kelime ve testlerle çalış. Arama alanıyla konuları bul.',zor_kelimeler:'Yanlış cevapladığın kelimeler hesabına kaydedilir. İki seçenekli tekrar sorusunda doğru bilince listeden silinir.',seviye_tespit:'40 soruluk CEFR odaklı ön değerlendirmede okuma, dinleme ve dil kullanımını ölç. Yazma ve konuşma örneklerini öğretmenine bırak.',ogretmen_sohbet:'Profilim → Öğretmene Mesaj Gönder. Öğretmen koduna bağlıysan kendi öğretmenine, bağımsızsan Diji-Medu öğretmen hesabına ulaşır.',odevler:'Öğretmen panelinde sınıf ve şube seçerek konu veya oyun ödevi ver. Ders konularını arayabilirsin.'};
+const guide={parkur:'Profilim → Parkur Değiştir ile 1–8. sınıf veya A1–B2 yolunu seç. İlerlemen korunur.',ders:'Seviyeni ve konunu seç; açıklama, kelime ve testlerle çalış. Arama alanıyla konuları bul.',zor_kelimeler:'Yanlış cevapladığın kelimeler hesabına kaydedilir. İki seçenekli tekrar sorusunda doğru bilince listeden silinir.',seviye_tespit:'40 soruluk CEFR odaklı ön değerlendirmede okuma, dinleme ve dil kullanımını ölç. Yazma ve konuşma örneklerini öğretmenine bırak.',ogretmen_sohbet:'Profilim → Öğretmene Mesaj Gönder. Öğretmen koduna bağlıysan kendi öğretmenine, bağımsızsan DijiMedu öğretmen hesabına ulaşır.',odevler:'Öğretmen panelinde sınıf ve şube seçerek konu veya oyun ödevi ver. Ders konularını arayabilirsin.'};
+// D-10: Enforce minimum 6 characters and align wording in legacy student password reset modal.
+function hardenStudentPasswordModal(){
+ const modal=$('omSifreModal');if(!modal||modal.dataset.dmMin6Hardened)return;
+ modal.dataset.dmMin6Hardened='1';
+ const title=$('omSifreBaslik');if(title)title.textContent='🔑 Öğrenci Şifresi Değiştir';
+ const lbl=modal.querySelector('label[for="omYeni"]');if(lbl)lbl.textContent='Yeni şifre (en az 6 karakter)';
+ const inp=$('omYeni');if(inp){inp.minLength=6;inp.placeholder='ör. elma4242';}
+ const btn=$('omKaydet');
+ if(btn){
+  btn.addEventListener('click',e=>{
+   const val=String($('omYeni')?.value||'').trim();
+   if(val.length<6){
+    e.preventDefault();e.stopImmediatePropagation();
+    const sonuc=$('omSonuc');
+    if(sonuc){sonuc.className='om-sonuc kotu';sonuc.textContent='Yeni şifre en az 6 karakter olmalı.';}
+    $('omYeni')?.focus();
+   }
+  },true);
+ }
+}
+hardenStudentPasswordModal();
+document.addEventListener('DOMContentLoaded',hardenStudentPasswordModal,{once:true});
 let studySignature='',helpSignature='';
 function installCatalog(){
  const items=catalog();if(!items.length)return;

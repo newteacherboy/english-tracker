@@ -255,7 +255,7 @@ div.dmp.is-teacher .dmp-legal,div.dmp.is-teacher .dmp-foot-note,div.dmp.is-teach
 .dmp-sec{margin:18px 0 8px;font-size:17px}
 .dmp-table{font-size:12px}
 .dmp-table th,.dmp-table td{padding:8px 4px}
-.dmp-table td:first-child,.dmp-table th:first-child{padding-left:10px;width:38%;white-space:nowrap}
+.dmp-table td:first-child,.dmp-table th:first-child{padding-left:10px;width:38%;white-space:normal;overflow-wrap:break-word}
 .dmp-soonline{margin:10px 2px 0;font:700 12px/1.45 "Nunito",system-ui;color:#4d6a90}
 .dmp-soonline .dmp-soon{margin:0 4px 0 0}
 .dmp-legal{margin-top:12px;font-size:10.5px;line-height:1.5}
@@ -308,7 +308,7 @@ div.dmp.dmp-compact{display:flex;flex-direction:column;overflow:hidden}
 .dmp-compact .dmp-toggle{margin:4px auto 15px}.dmp-compact .dmp-toggle button{padding:7px 6px;font-size:13px}
 .dmp-compact .dmp-plans{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.dmp-compact .dmp-plan{padding:11px 9px 9px;border-radius:21px;border-width:2px}.dmp-compact .dmp-plan .dmp-name{font-size:16px;gap:3px;padding-right:16px}.dmp-compact .dmp-name img{width:20px}.dmp-compact .dmp-plan .dmp-radio{width:16px;height:16px;top:10px;right:8px}
 .dmp-compact .dmp-price b{font-size:21px}.dmp-compact .dmp-price small{font-size:10px}.dmp-compact .dmp-keys{margin:6px 0 0;padding-top:6px;gap:5px}.dmp-compact .dmp-keys li{font-size:11px;line-height:1.2;gap:3px}.dmp-compact .dmp-keys li img{width:13px}.dmp-compact .dmp-plan .dmp-tag{font-size:10px;margin-top:6px;padding:3px 7px}
-.dmp-compact .dmp-sec{font-size:14px;margin:10px 0 5px}.dmp-compact .dmp-table{font-size:10px;table-layout:fixed}.dmp-compact .dmp-table td,.dmp-compact .dmp-table th{padding:5px 3px;overflow-wrap:anywhere;white-space:normal}.dmp-compact .dmp-table td:first-child,.dmp-compact .dmp-table th:first-child{width:32%;padding-left:6px;white-space:normal}
+.dmp-compact .dmp-sec{font-size:14px;margin:10px 0 5px}.dmp-compact .dmp-table{font-size:11.5px;table-layout:auto;overflow-x:auto}.dmp-compact .dmp-table td,.dmp-compact .dmp-table th{padding:5px 3px;overflow-wrap:anywhere;white-space:normal}.dmp-compact .dmp-table td:first-child,.dmp-compact .dmp-table th:first-child{width:32%;padding-left:6px;white-space:normal}
 .dmp-details{margin-top:6px;color:#674288;font:700 11px "Nunito",system-ui}.dmp-details summary{cursor:pointer;padding:5px 0}.dmp-details[open]{padding-bottom:6px}.dmp-compact .dmp-legal{font-size:10px;line-height:1.35;margin:6px 1px 0}.dmp-compact .dmp-links{margin-top:3px}.dmp-compact .dmp-links button{padding:4px 0;font-size:11px}
 .dmp-compact .dmp-buy{min-height:54px;font-size:18px}.dmp-compact .dmp-buy small{font-size:11px;line-height:1.25;padding:0 8px}
 @media(max-height:750px){.dmp-compact .dmp-trial-hero{padding:6px 10px;margin-bottom:11px}.dmp-compact .dmp-trial-hero img{width:52px;height:60px}.dmp-compact .dmp-trial-hero b{font-size:17px}.dmp-compact .dmp-hero h1{font-size:20px}.dmp-compact .dmp-keys{gap:4px}.dmp-compact .dmp-keys li{font-size:10.5px}.dmp-compact .dmp-bar{height:32px}}

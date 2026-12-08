@@ -19,7 +19,7 @@ function magicWords(root,words){
  const stage=root.querySelector('.rf-stage');
  const heading=document.createElement('div');heading.className='rf-magic-heading';
  heading.innerHTML='<div class="rf-magic-brand">Diji-Medu</div><div class="rf-magic-ribbon">✦ Sihirli Kelimeler ✦</div><div class="rf-magic-learned"><strong></strong> öğrendin!</div><div class="rf-magic-ready">Haydi,<br><b>pratik zamanı!</b></div>';
- heading.querySelector('.rf-magic-learned strong').textContent=words.length+' yeni kelime';
+ heading.querySelector('.rf-magic-learned strong').textContent=words.length+(words.some(w=>/\s/.test(String(w?.en||'').trim()))?' yeni ifade':' yeni kelime');
  heading.setAttribute('aria-hidden','true');stage.append(heading);
  const orbit=document.createElement('div');orbit.className='rf-magic-orbit';orbit.setAttribute('aria-hidden','true');stage.append(orbit);
  const cards=document.createElement('div');cards.className='rf-magic-cards';cards.setAttribute('aria-hidden','true');

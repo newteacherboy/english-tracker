@@ -66,7 +66,7 @@
   const bootSplash=$('dmBootSplash');
   for(const node of document.body.children)if(node!==root&&node!==bootSplash&&!['SCRIPT','LINK','STYLE'].includes(node.tagName)&&!inerted.has(node)){inerted.set(node,node.inert);node.inert=true;}
   if(bootSplash)root.inert=true;
-  root.hidden=false;document.body.classList.add('dm-discovery-open');root.innerHTML=`<section class="fd-screen ${cls}"><header class="fd-top">${['welcome','teacher-code'].includes(screen)?'':"<button type=\"button\" class=\"fd-back\" data-action=\"back\" aria-label=\"Geri\">←</button>"}${progress?`<div class="fd-progress"><i style="width:${progress}%"></i></div>`:''}${screen==='question'?`<span class="fd-step">${question+1} / 6</span><button type="button" class="fd-skip-signup" data-action="register">Üye Ol</button>`:''}${['login-roles','register'].includes(screen)?'<span class="fd-top-brand">Diji-Medu</span>':''}</header><form class="fd-content" novalidate>${content}<div class="fd-error" role="status" aria-live="polite"></div></form><footer class="fd-actions">${actions}</footer></section>`;
+  root.hidden=false;document.body.classList.add('dm-discovery-open');root.innerHTML=`<section class="fd-screen ${cls}"><header class="fd-top">${['welcome','teacher-code'].includes(screen)?'':"<button type=\"button\" class=\"fd-back\" data-action=\"back\" aria-label=\"Geri\">←</button>"}${progress?`<div class="fd-progress"><i style="width:${progress}%"></i></div>`:''}${screen==='question'?`<span class="fd-step">${question+1} / 6</span><button type="button" class="fd-skip-signup" data-action="register">Üye Ol</button>`:''}${['login-roles','register'].includes(screen)?'<span class="fd-top-brand">DijiMedu</span>':''}</header><form class="fd-content" novalidate>${content}<div class="fd-error" role="status" aria-live="polite"></div></form><footer class="fd-actions">${actions}</footer></section>`;
   if(!root.inert)focusScreen();
  }
  function hide(){if(!root)return;root.hidden=true;document.body.classList.remove('dm-discovery-open');for(const [node,value]of inerted){if(node.isConnected)node.inert=value;}inerted.clear();focusBefore?.isConnected&&focusBefore.focus?.({preventScroll:true});}
@@ -82,7 +82,7 @@
  function roleCard(label,action,key){
   return `<button type="button" class="fd-choice" data-action="${action}" data-role="${key}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${roleIcons[key]}"/></svg><strong>${label}</strong></button>`;
  }
- function welcome(){screen='welcome';const live=window.DMPapi?.html?.('merhaba');const markup=window.dmPapiSplash?.characterMarkup?.();const mascot=markup?'<button type="button" class="fd-welcome-papi" data-action="papi-react" aria-label="Papi’ye dokun, duygusunu değiştir">'+markup.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-merhaba"')+'<span class="fd-papi-speech" role="status">Merhaba!</span></button>':window.DMPapi?'<button type="button" class="fd-welcome-papi" data-action="papi-react" aria-label="Papi’ye dokun, duygusunu değiştir">'+live+'<span class="fd-papi-speech" role="status">Merhaba!</span></button>':image('papi-merhaba');show('<h1 class="fd-wordmark">Diji-Medu</h1>'+mascot,button('Üye Ol','begin')+button('Hesabım Var','login-roles','secondary'),0,'fd-welcome',false);}
+ function welcome(){screen='welcome';const live=window.DMPapi?.html?.('merhaba');const markup=window.dmPapiSplash?.characterMarkup?.();const mascot=markup?'<button type="button" class="fd-welcome-papi" data-action="papi-react" aria-label="Papi’ye dokun, duygusunu değiştir">'+markup.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-merhaba"')+'<span class="fd-papi-speech" role="status">Merhaba!</span></button>':window.DMPapi?'<button type="button" class="fd-welcome-papi" data-action="papi-react" aria-label="Papi’ye dokun, duygusunu değiştir">'+live+'<span class="fd-papi-speech" role="status">Merhaba!</span></button>':image('papi-merhaba');show('<h1 class="fd-wordmark">DijiMedu</h1>'+mascot,button('Üye Ol','begin')+button('Hesabım Var','login-roles','secondary'),0,'fd-welcome',false);}
  function loginRoles(){
   screen='login-roles';
   show('<h1>Hesabım Var</h1>'+roleCard('Öğrenci Girişi','login','school')+roleCard('Veli Girişi','parent-login','parent')+roleCard('İngilizce Öğretmeni Girişi','teacher-login','teacher'),'',0,'fd-role-screen');
@@ -160,7 +160,7 @@
  function invite(expired=false){if(busy)return;lastInvite=Date.now();inviteDue=false;screen='invite';show(`<h1>${demoComplete?'İlk keşfin<br>tamamlandı!':'Keşfin güzel başladı!'}</h1>${demoComplete?'<p>★ 6 soruyu tamamladın</p>':''}${image('papi-kesif-karti')}<p><strong>Sana özel keşif kartını<br>hazırlayalım mı?</strong></p>${expired?'<p class="fd-note">Deneme süren tamamlandı. Yeni etkinlikler için hesabını oluşturabilirsin.</p>':''}`,button('Keşif kartımı oluştur →','register'),0,'fd-success',false);}
  const roles={school:'Öğrenciyim',teacher:'İngilizce Öğretmeniyim',independent:'Kendim için'};
  const asksAge=()=>draft.role!=='teacher';
- const usesGuardianContact=()=>asksAge()&&draft.ageBand!=='adult';
+ const usesGuardianContact=()=>asksAge()&&(draft.ageBand==='under13'||draft.ageBand==='teen');
  /* Seçimlerin sonucunu sunucudaki başlangıç kuralıyla (start-path.mjs) aynı dille anlatır. */
  function startSummary(){
   const school=draft.purpose==='school',stage=draft.educationStage,grade=Number(draft.grade)||0,classStart=school&&(['primary','middle'].includes(stage)&&grade>=1&&grade<=8||stage==='high'&&grade>=9&&grade<=10),whole=school&&(!classStart&&['high','university','graduate'].includes(stage));
@@ -195,12 +195,12 @@
  function renderRegistration(){
   if(parentSignup&&!draft.email)draft.email=parse(ctx.session,'dm_parent_child_signup')?.email||'';
   screen='register';save();
-  if(step===0){show(formMascot()+'<h1>Diji-Medu’ya hoş geldin!</h1>'+Object.entries(roles).map(([key,label])=>roleCard(label,'role',key)).join(''),'',0,'fd-role-screen fd-compact');return;}
+  if(step===0){show(formMascot()+'<h1>DijiMedu’ya hoş geldin!</h1>'+Object.entries(roles).map(([key,label])=>roleCard(label,'role',key)).join(''),'',0,'fd-role-screen fd-compact');return;}
   const teacher=draft.role==='teacher',school=draft.purpose==='school'&&!teacher,guardian=usesGuardianContact();
   let body=formMascot()+'<h1>'+(teacher?'İngilizce Öğretmeni Kaydı':school?'Öğrenci hesabı':'Hesabını oluştur')+'</h1>';
   if(asksAge())body+=`<label class="fd-field">Yaş aralığı<select data-field="ageBand" required>${[['','Seçiniz'],['under13','13 yaş altı'],['teen','13–17 yaş'],['adult','18 yaş ve üzeri']].map(([v,l])=>option(v,l,draft.ageBand)).join('')}</select></label>`;
   if(asksAge())body+='<p class="fd-note" data-fd-guardian-note '+(guardian?'':'hidden')+' >Kayıt işlemini velin veya yasal temsilcinle birlikte tamamla. E-posta alanına onun e-posta adresini gir.</p>';
-  if(teacher)body+='<p class="fd-note">Öğretmen panelimiz İngilizce öğretmenlerine özel olarak hazırlanmıştır. Farklı bir branştaysanız kişisel öğrenme hesabı oluşturabilirsiniz.</p><label class="fd-consent"><input type="checkbox" data-field="englishTeacher" required '+(draft.englishTeacher?'checked':'')+'><span>İngilizce öğretmeniyim.</span></label><button type="button" class="fd-choice" data-action="other-branch">Farklı bir branştayım</button>';
+  if(teacher)body+='<p class="fd-note">Öğretmen panelimiz İngilizce öğretmenlerine özel olarak hazırlanmıştır. Farklı bir branştaysanız kişisel öğrenme hesabı oluşturabilirsiniz.</p><label class="fd-consent fd-teacher-primary-cta"><input type="checkbox" data-field="englishTeacher" required '+(draft.englishTeacher?'checked':'')+'><span>İngilizce Öğretmeniyim</span></label><button type="button" class="fd-link fd-other-branch" data-action="other-branch">Farklı bir branştayım (kişisel hesap aç)</button>';
   if(teacher)body+=field('İsim','first',{max:30,extra:'autocomplete="given-name"'})+field('Soyisim','last',{max:30,extra:'autocomplete="family-name"'});
   body+=field('Kullanıcı adı','username',{max:20,extra:'autocomplete="username" autocapitalize="off" spellcheck="false"'})+'<p class="fd-note">Gerçek adından farklı bir takma ad seç.</p>';
   if(school)body+=educationFields();
@@ -263,7 +263,7 @@
   ctx.raw.setItem('ing_token',registered.token);ctx.raw.setItem('ing_oturumAcik','true');ctx.raw.setItem('ing_aktifOgrenci',registered.ogrenci||draft.username);ctx.raw.setItem('ing_toplamSaniye','0');if(googleSession)ctx.raw.setItem('ing_google_auth','true');
   ctx.session.removeItem(DRAFT);ctx.session.removeItem('dm_discovery_new_session');ctx.session.removeItem('dm_discovery_google');ctx.raw.removeItem(SUMMARY);password='';
   let smartboardReturn='';
-  try{const p=parse(ctx.raw,'dm_pending_smartboard_v1')||parse(ctx.session,'dm_pending_smartboard_v1');if(p&&(p.pairToken||p.manualCode)&&Date.now()-Number(p.savedAt||0)<=600000){const u=new URL('./tahta/',location.href);if(p.pairToken)u.searchParams.set('p',p.pairToken);else if(p.manualCode)u.searchParams.set('kod',p.manualCode);smartboardReturn=u.href;}}catch(_){}
+  try{const p=parse(ctx.raw,'dm_pending_smartboard_v1')||parse(ctx.session,'dm_pending_smartboard_v1');if(p&&(p.pairToken||p.manualCode||p.returnToCode)&&Date.now()-Number(p.savedAt||0)<=600000){const u=new URL('./tahta/',location.href);if(p.pairToken)u.searchParams.set('p',p.pairToken);else if(p.manualCode)u.searchParams.set('kod',p.manualCode);else if(p.returnToCode)u.searchParams.set('kodGir','1');smartboardReturn=u.href;}}catch(_){}
   if(smartboardReturn){location.replace(smartboardReturn);return;}
   if(ctx.navigate)ctx.navigate('./?preview-complete=1');else location.replace(location.pathname);
  }catch(e){error('Hesabın hazır; keşif sonucunu aktarırken bağlantı kesildi. Tekrar deneyebilirsin.');}finally{lock(false);}}

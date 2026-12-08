@@ -159,7 +159,7 @@
     const token=(window.dmTeacherPortalMode?sessionStorage.getItem('ing_ogr_token'):'')||localStorage.getItem('ing_token')||'';
     const base=(typeof apiURL!=='undefined'?apiURL:'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api');
     const [pwm]=await Promise.allSettled([
-      planId()==='premium_pro'?Promise.resolve(null):fetch(base.replace(/diji-api.*$/,'premium-games'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'status',t:token}),cache:'no-store'}).then(r=>r.ok?r.json():null)
+      planId()==='premium_pro'?Promise.resolve(null):fetch(base.replace(/diji-api.*$/,'premium-games'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({op:'status',game:'rally',t:token}),cache:'no-store'}).then(r=>r.ok?r.json():null)
     ]);
     quotaBusy=false;
     if(owner!==who())return;
@@ -396,7 +396,7 @@
       actions.append(button);
     }
     if(!header.querySelector('.fr-invite-top')){
-      const invite=document.createElement('button');invite.type='button';invite.className='fr-invite-top';invite.dataset.friendAction='share';invite.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="7" r="3.8"/><path d="M1 21v-2a8 8 0 0 1 16 0v2z"/><path d="M19 6v8m-4-4h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';invite.setAttribute('aria-label','Arkadaşlarını Diji-Medu’ya davet et');actions.append(invite);
+      const invite=document.createElement('button');invite.type='button';invite.className='fr-invite-top';invite.dataset.friendAction='share';invite.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><circle cx="9" cy="7" r="3.8"/><path d="M1 21v-2a8 8 0 0 1 16 0v2z"/><path d="M19 6v8m-4-4h8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';invite.setAttribute('aria-label','Arkadaşlarını DijiMedu’ya davet et');actions.append(invite);
     }
     // Single notification entry lives in the shared HUD. Do not duplicate it in Friends actions.
     header.querySelectorAll('.fr-notifications-top').forEach(old=>old.remove());
@@ -466,7 +466,7 @@
   async function shareInvite() {
     const url='https://app.dijimedu.com/ingilizce/';
     try{
-      if(navigator.share){await navigator.share({title:'Diji Medu İngilizce',text:'Diji Medu’da birlikte İngilizce öğrenelim!',url});return;}
+      if(navigator.share){await navigator.share({title:'DijiMedu İngilizce',text:'DijiMedu’da birlikte İngilizce öğrenelim!',url});return;}
       if(navigator.clipboard){await navigator.clipboard.writeText(url);window.maToast?.('Davet bağlantısı kopyalandı.');return;}
     }catch(error){if(error.name==='AbortError')return;}
     const sheet=window.dmMeduPro?.sheet?.('Davet et','Bu bağlantıyı arkadaşınla paylaş.');

@@ -23,6 +23,7 @@
 .dm-invite-share-qr {display:grid;justify-items:center;gap:4px;text-align:center;min-width:0}
 .dm-invite-share-qr strong {margin-inline-start:5px;color:#a6223d;letter-spacing:.065em}
 .dm-invite-share-image {width:min(100%,var(--qr-preview));aspect-ratio:1}
+.dm-invite-share-image[hidden] {display:none}
 .dm-invite-share-image img {width:100%;height:100%;object-fit:contain;-webkit-touch-callout:default;user-select:auto}
 .dm-invite-share-image img[hidden] {display:none}
 .dm-invite-share-actions {display:grid;align-content:center;gap:5px;min-width:0}

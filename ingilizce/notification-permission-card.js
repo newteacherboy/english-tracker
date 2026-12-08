@@ -137,8 +137,8 @@
   function state(p) { return String(p && (kind === 'PushNotifications' ? p.receive : p.display) || ''); }
   function helpText() {
     return platform === 'ios'
-      ? 'iPhone Ayarlar → Bildirimler → Diji-Medu → Bildirimlere İzin Ver seçeneğini aç.'
-      : 'Telefon Ayarları → Uygulamalar → Diji-Medu → Bildirimler bölümünden bildirimlere izin ver.';
+      ? 'iPhone Ayarlar → Bildirimler → DijiMedu → Bildirimlere İzin Ver seçeneğini aç.'
+      : 'Telefon Ayarları → Uygulamalar → DijiMedu → Bildirimler bölümünden bildirimlere izin ver.';
   }
   function paint() {
     var headers = document.querySelectorAll('#tab-dunya .rt-medal-header');

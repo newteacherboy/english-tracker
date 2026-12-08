@@ -331,11 +331,13 @@ html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDoc
   height:auto!important;
 }
 #tpTeacherHome .dm-approved-home .dm-midnight-brand {
+  position:relative;
+  z-index:30;
   justify-content:space-between;
 }
 #tpTeacherHome .dm-approved-home .dm-home-account {
   position:relative;
-  z-index:5;
+  z-index:40;
 }
 #tpTeacherHome .dm-approved-home :is(.dm-home-account summary,.dm-home-teacher-code button) {
   border:0;
@@ -359,12 +361,13 @@ html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDoc
 #tpTeacherHome .dm-approved-home .dm-home-account-menu {
   position:absolute;
   inset:calc(100% + 6px) 0 auto auto;
+  z-index:50;
   width:min(260px,85vw);
   padding:6px;
   border:1px solid var(--tp-home-line);
   border-radius:15px;
   background:#fff;
-  box-shadow:0 8px 24px #30223930;
+  box-shadow:0 12px 28px rgba(30,22,48,.24);
 }
 #tpTeacherHome .dm-approved-home .dm-home-account-menu button {
   display:block;

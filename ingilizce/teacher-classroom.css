@@ -21,8 +21,11 @@ html:not(.dm-teacher-portal) #dmTeacherClassroom { z-index:2147483641; padding-b
 #dmTeacherClassroom button,.tcw-dialog button { cursor:pointer; }
 #dmTeacherClassroom button:disabled,.tcw-dialog button:disabled { opacity:.62; cursor:wait; }
 #dmTeacherClassroom :is(button,input,select,summary):focus-visible,.tcw-dialog :is(button,input,select,summary):focus-visible { outline:3px solid #6944a7; outline-offset:3px; }
-#dmTeacherClassroom input,#dmTeacherClassroom select,.tcw-dialog input,.tcw-dialog select {
+#dmTeacherClassroom input:not([type="checkbox"]),#dmTeacherClassroom select,.tcw-dialog input:not([type="checkbox"]),.tcw-dialog select {
   width:100%; border:1px solid #cfc2d5; background:#fff; border-radius:13px; padding:8px 10px;
+}
+#dmTeacherClassroom input[type="checkbox"],.tcw-dialog input[type="checkbox"] {
+  width:18px; height:18px; min-height:18px; flex:none; margin:0; accent-color:var(--tcw-coral);
 }
 .tcw-wrap { width:min(100%,1170px); margin:auto; }
 .tcw-head,.tcw-title,.tcw-head-actions,.tcw-card-head,.tcw-actions { display:flex; align-items:center; gap:12px; }
@@ -79,8 +82,9 @@ html:not(.dm-teacher-portal) #dmTeacherClassroom { z-index:2147483641; padding-b
 .tcw-mobile-label { display:none; }
 .tcw-link { background:none;border:0;font-weight:800!important;padding:8px 4px; }
 .tcw-tools { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,185px); gap:10px; }
-.tcw-filters { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
-.tcw-filters button { padding-inline:10px; background:#f9f5fa; border-color:var(--tcw-line); font-size:.86rem!important; }
+.tcw-filters { display:flex; flex-wrap:nowrap; overflow-x:auto; -webkit-overflow-scrolling:touch; scrollbar-width:none; gap:6px; margin:10px 0; padding-bottom:2px; }
+.tcw-filters::-webkit-scrollbar { display:none; }
+.tcw-filters button { flex:0 0 auto; white-space:nowrap; padding-inline:12px; background:#f9f5fa; border-color:var(--tcw-line); font-size:.86rem!important; }
 .tcw-filters button[aria-pressed="true"] { background:var(--tcw-lilac);border-color:#ad92ca; }
 .tcw-actions { flex-wrap:wrap; margin:13px 0 0; }
 .tcw-sources { display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
@@ -107,7 +111,13 @@ html:not(.dm-teacher-portal) #dmTeacherClassroom { z-index:2147483641; padding-b
 .tcw-dialog::backdrop { background:#231d36a3; }
 .tcw-dialog-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 17px; background:#ffede8; border-bottom:1px solid #f3ddd8; position:sticky; top:0; z-index:2; }
 .tcw-dialog-head h2,.tcw-preview,.tcw-evaluation-list { overflow-wrap:anywhere; }
-.tcw-dialog-content { padding:14px 17px 20px; }
+.tcw-dialog-content { padding:14px 17px 20px; overflow:visible; }
+.tcw-board-privacy { display:flex; align-items:center; gap:10px; padding:10px 12px; margin:0 0 12px; border-radius:13px; background:#edf7f2; border:1px solid #cfe7dc; cursor:pointer; }
+.tcw-board-privacy span { display:grid; gap:2px; }
+.tcw-board-privacy b { font-size:.9rem; color:#184a3c; }
+.tcw-board-privacy small { font-size:.78rem; color:#456c60; }
+.tcw-detail-sources { margin-top:10px; }
+.tcw-detail-sources h3 { margin:0; font-size:1rem; }
 .tcw-dialog-content [data-student-tab] { padding-inline:5px; }
 .tcw-student-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); margin:10px 0 12px; }
 .tcw-student-metric { display:grid; gap:4px; background:var(--tcw-lilac); border:1px solid #e4d9f4; border-radius:16px; padding:10px 14px; }
@@ -206,10 +216,11 @@ html.dm-teacher-portal body.tp-league-active #tpTeacherDock>button.active { back
 
 .tcw-snapshot { display:flex; flex-wrap:wrap; gap:8px 14px; margin:0 0 12px; background:#edf7f2; padding:8px 12px; border-radius:11px; color:#2a5548; font-size:.83rem; }
 @media(min-width:1030px) {
-  html.dm-teacher-portal body.tp-league-active #tpTeacherDock::before { content:"Diji Medu"; display:block; color:#211b35; font:850 1.55rem/1.15 system-ui,sans-serif; letter-spacing:-.04em; padding:0 10px 16px; }
+  html.dm-teacher-portal body.tp-league-active #tpTeacherDock::before { content:"DijiMedu"; display:block; color:#211b35; font:850 1.55rem/1.15 system-ui,sans-serif; letter-spacing:-.04em; padding:0 10px 16px; }
 }
 @media(max-width:480px) {
   .tcw-snapshot { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 9px; }
+  .tcw-tools { grid-template-columns:minmax(0,1fr); gap:8px; }
 }
 
 html.dm-teacher-portal body.tp-league-active .tp-shade { z-index:2147483644!important; bottom:0!important; }

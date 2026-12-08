@@ -70,9 +70,10 @@
 .dm-team-sheet-body,.dm-team-sheet form {display:grid;gap:10px}
 .dm-team-sheet input:not([type="radio"]) {box-sizing:border-box;width:100%;min-height:40px;padding:8px;border:1px solid #d8b5ef;border-radius:9px}
 .dm-team-sheet fieldset {min-width:0;border:1px solid #e5d6f2;border-radius:12px}
-.dm-team-crests {display:grid;gap:4px;grid-template-columns:repeat(5,minmax(0,1fr))}
-.dm-team-crests label {display:grid;justify-items:center}
-.dm-team-crests input {accent-color:#7b22ca;margin:4px}
+.dm-team-crests {display:grid;gap:8px;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+.dm-team-crests label {display:flex;flex-direction:column;align-items:center;gap:6px;padding:4px;border-radius:12px;position:relative;overflow:hidden}
+.dm-team-crests input {accent-color:#7b22ca;margin:0;position:static;flex:none}
+.dm-team-buttons>[data-team-action="premium"],.dm-team-buttons>[data-team-action="duel"],.dm-royal-season{position:relative;overflow:hidden;isolation:isolate}
 .dm-team-list-row {
   display:flex;
   align-items:center;

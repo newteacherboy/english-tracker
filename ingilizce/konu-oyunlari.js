@@ -164,8 +164,8 @@ function showSheet(){
  root.classList.add('kg-sheet');
  const cards=topic.games.map(g=>{
   const left=quota.get(quotaKey(topic,g));
-  const quotaLabel=practice()
-   ?(guest()?'XP kazanmak için giriş yap':'Öğretmen için alıştırma · XP yok')
+  const quotaLabel=(practice()||window.dmTeacherPortalMode)
+   ?(guest()?'XP kazanmak için giriş yap':'Öğretmen için sınıf etkinliği · XP yok')
    :left===undefined?'Günde en fazla 3 XP hakkı · kalan hak oyun açılırken kontrol edilir':'Bugün '+left+' XP hakkın kaldı';
   return `<button type="button" class="kg-game-card" data-game="${esc(g)}">
    <span class="kg-game-art" aria-hidden="true"><svg viewBox="0 0 120 84" focusable="false">${gameArt[g]}</svg></span>

@@ -142,6 +142,7 @@
   margin-bottom:clamp(4px,.7dvh,6px);
 }
 .dm-duel-stats-title {font-size:11.5px; font-weight:800; color:#6e5c94}
+.dm-duel-stats-title::after {content:' · Tüm zamanlar'; font-size:10.5px; font-weight:700; opacity:.78}
 .dm-duel-history {
   display:inline-flex; align-items:center; gap:2px; padding:1px 0;
   border:0; background:transparent; color:#5b2ec4;
@@ -199,7 +200,7 @@
 }
 .dm-duel-champ-empty {margin:4px 0; text-align:center; font-size:12.5px; color:rgba(255,255,255,.8)}
 .dm-duel-champ-row {
-  display:flex; align-items:center; gap:9px; padding:clamp(4px,.6dvh,6px) 2px;
+  display:flex; align-items:center; gap:12px; padding:clamp(4px,.6dvh,6px) 2px;
   border-bottom:1px solid rgba(255,255,255,.11);
 }
 .dm-duel-champ-row:last-child {border-bottom:0}
@@ -1554,3 +1555,6 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page {
 .dm-duel-chooser-options button[data-mode="duel"]>span{
  display:block;width:23px;height:23px;font-size:0;background:url(friends-assets/duel-b-crest.webp) center/contain no-repeat
 }
+.dm-duel-chooser header{grid-template-columns:35px minmax(0,1fr) 34px}
+.dm-duel-chooser [data-close],.dm-duel-chooser .dm-chooser-close{width:32px;height:32px;min-width:32px;min-height:32px;border:1px solid #dce4f1;border-radius:50%;background:#f5f7fc;color:#091438;font-size:18px;font-weight:900;display:grid;place-items:center;cursor:pointer}
+.dm-duel-chooser-options button{min-height:72px;padding:8px 6px}

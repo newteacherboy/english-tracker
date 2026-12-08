@@ -25,6 +25,7 @@ const checks={
  exam:async()=>{const s=window.dmProgression?.status?.();if(!s)return false;return !(s.studyPlacementLevel||s.startPath?.testLevel);},
  repeat:async()=>{const d=window.dmLearningCompanion?.reviewDue?.();return Number(d)>0;},
  coach:()=>cached('chat',120000,async()=>{const list=await post({islem:'sohbetGetir'});if(!Array.isArray(list))return false;const last=list.filter(m=>m.gonderen==='ogretmen').map(m=>Date.parse(m.tarih)||0).reduce((a,b)=>Math.max(a,b),0);return last>0&&last>(Number(store.get(key('coach')))||0);}),
+ safety:async()=>Number(window.dmNotificationCenter?.unread?.())>0,
  help:async()=>{const v=Number(window.DijiPapiGuide?.version)||0;return v>0&&v>(Number(store.get(key('help')))||0);}
 };
 function dot(button,on){if(!button)return;let d=button.querySelector(':scope>.dm-profile-dot');if(!on){d?.remove();return;}if(!d){d=document.createElement('span');d.className='dm-profile-dot';d.setAttribute('aria-hidden','true');button.append(d);}const label=button.querySelector('b')?.textContent||'';button.setAttribute('aria-label',label+' · yapılacak bir şey var');}
@@ -43,5 +44,6 @@ if(!document.getElementById('dmProfileDotStyle')){const st=document.createElemen
 const open=window.dmProfileMenuAc;
 if(typeof open==='function')window.dmProfileMenuAc=function(){const r=open.apply(this,arguments);requestAnimationFrame(()=>paint());return r;};
 document.addEventListener('dm:login',()=>cache.clear());
+document.addEventListener('dm:notifications-updated',()=>{void paint();});
 window.dmProfileBadges={paint,checks};
 })();

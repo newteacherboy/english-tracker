@@ -1,4 +1,4 @@
-/* Diji Medu | Halat Cekme Stadyumu.
+/* DijiMedu | Halat Cekme Stadyumu.
    2v2 (4-player) & 1v1 (2-player) smartboard classroom game.
    Uses window.masterKelimeHavuzu with a shared unique-question queue;
    never touches OC, energy, rewards, or student account endpoints. */

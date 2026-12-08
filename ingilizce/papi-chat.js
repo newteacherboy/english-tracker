@@ -21,7 +21,7 @@ function paywall(){
  document.querySelector('.ys-start-overlay')?.remove();closePaywall();if(document.getElementById('tab-sohbet')?.classList.contains('active'))legacyClose?.();
  const el=document.createElement('div');el.id='dmPapiChat';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','pcTitle');
  const art=(box,cls)=>'<svg class="'+cls+'" viewBox="'+box+'" aria-hidden="true" focusable="false"><image href="design-assets/chat-lila-approved.webp" width="903" height="1741"/></svg>';
- el.innerHTML=`<section class="pc-shell"><header class="pc-header"><button type="button" data-pc-close aria-label="Kapat">‹</button><h1 id="pcTitle">Papi ile canlı sohbet</h1></header>
+ el.innerHTML=`<section class="pc-shell"><header class="pc-header"><button type="button" class="pc-back-btn" data-pc-close aria-label="Geri">← Geri</button><h1 id="pcTitle">Papi ile Sohbet Et</h1></header>
  <main class="pc-content"><section class="pc-premium pc-lila"><div class="pc-stage"><span class="pc-premium-badge">👑 Premium Pro</span><div class="pc-lila-hero" role="img" aria-label="Lila sahnede selam veren üç boyutlu Papi">${art('0 285 903 610','pc-scene-art')}</div></div>
  <div class="pc-lila-copy"><h2>Papi ile İngilizce<br>sohbet et!</h2><p class="pc-lila-sub">Konuş, keşfet, birlikte öğren.</p>
  <div class="pc-benefits"><div>${art('104 1180 143 111','pc-benefit-art')}<b>İngilizce<br>pratik</b></div><div>${art('387 1182 132 108','pc-benefit-art')}<b>Seviyene<br>uygun konular</b></div><div>${art('668 1190 142 100','pc-benefit-art')}<b>Eğlenceli<br>diyaloglar</b></div></div>

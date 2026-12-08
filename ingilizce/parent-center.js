@@ -42,8 +42,8 @@
   screen=options.screen||title;
   window.dmSharedVoice?.cancel();
   if(['question','feedback'].includes(screen))options.noNav=true;
-  app.innerHTML='<div class="pc-shell '+(options.back?'pc-subview':'pc-mainview')+' '+(options.noNav?'pc-no-nav':'')+'" data-screen="'+esc(screen)+'"><header class="pc-header">'+(options.back?'<button class="pc-icon" data-action="back" aria-label="Geri">'+icon('back')+'</button>':'')+'<strong>'+esc(title||'Diji-Medu English')+'</strong></header><div class="pc-content">'+body+'<div id="pcError" class="pc-error" role="alert"></div></div>'+(!options.noNav&&me?.parent.verified?nav():'')+'</div>';
-  document.title=(title||'Veli Paneli')+' · Diji-Medu';
+  app.innerHTML='<div class="pc-shell '+(options.back?'pc-subview':'pc-mainview')+' '+(options.noNav?'pc-no-nav':'')+'" data-screen="'+esc(screen)+'"><header class="pc-header">'+(options.back?'<button class="pc-icon" data-action="back" aria-label="Geri">'+icon('back')+'</button>':'')+'<strong>'+esc(title||'DijiMedu English')+'</strong></header><div class="pc-content">'+body+'<div id="pcError" class="pc-error" role="alert"></div></div>'+(!options.noNav&&me?.parent.verified?nav():'')+'</div>';
+  document.title=(title||'Veli Paneli')+' · DijiMedu';
   const navEl=app.querySelector('.pc-nav');if(!navEl)app.querySelector('.pc-shell').classList.add('pc-no-nav');
  }
  function nav(){
@@ -168,7 +168,7 @@
   const cards=memory?(q.pairs||[]).flatMap((pair,index)=>[{pair:index,text:pair.en},{pair:index,text:pair.tr}]).sort(()=>Math.random()-.5):[];
   const options=memory?'<div class="pc-grid">'+cards.map(c=>'<button class="pc-choice bz-sec" data-action="memory-card" data-pair="'+c.pair+'" data-text="'+esc(c.text)+'" aria-label="Hafıza kartı">?</button>').join('')+'</div>':order?'<div class="pc-built rq-built" id="pcBuilt"></div><div class="rq-token-pool">'+q.tokens.map((t,i)=>'<button class="pc-token bz-cip2" data-action="word" data-index="'+i+'">'+esc(t)+'</button>').join('')+'</div>'+btn('Baştan Diz','reset-order','link'):'<div class="bz-secenekler">'+q.options.map(o=>'<button type="button" class="pc-choice bz-sec" data-action="answer-choice" data-value="'+esc(o)+'" aria-pressed="false">'+esc(o)+'</button>').join('')+'</div>';
   app.innerHTML='<section id="bzPerde" class="rq-approved pc-route '+(innerHeight<740?'rq-compact':'')+'" aria-label="Evde Pratik testi"><header class="rq-hud"><img class="rq-papi" src="route-assets/papi-school.webp" alt="Papi"><span class="rq-wallet"><b>Evde Pratik</b></span><span class="rq-wallet"><small>'+esc(dashboard?.student?.name||'Birlikte öğreniyoruz')+'</small></span></header><div id="bzAlan"><div class="rq-progress"><button class="rq-review" data-action="practice" aria-label="Çalışmadan çık">‹</button><span>Soru '+(practice.cursor+1)+' / '+practice.total+'</span><div><i style="width:'+practice.cursor/practice.total*100+'%"></i></div><button class="rq-close" data-action="practice" aria-label="Kaydet ve kapat">×</button></div><h2 class="bz-etiket">'+esc(prompt)+'</h2>'+(q.type==='image'?'<img id="pcQuestionImage" class="pc-image" alt="Kelime görseli" src="'+esc(q.image)+'">':'')+(listen?audioButton():'')+(!listen&&!memory&&q.type!=='image'?'<div class="pc-question-prompt bz-soru">'+esc(q.tr||q.en)+'</div>':'')+options+(q.type==='speak'?btn('Mikrofona Söyle','mic','secondary'):'')+'<div id="pcFeedback" aria-live="polite"></div><button type="button" class="bz-btn" data-action="check" disabled>Kontrol Et</button><p id="pcSaveStatus" class="pc-saved">Kaldığın yerden devam edebilirsin.</p><div id="pcError" class="pc-error" role="alert"></div></div></section>';
-  document.title='Evde Pratik · Diji-Medu';
+  document.title='Evde Pratik · DijiMedu';
   document.getElementById('pcQuestionImage')?.addEventListener('error',()=>{error('Görsel yüklenemedi. Çalışmanı kaybettirmeden yeniden açabilirsin.');app.querySelector('[data-action="check"]').disabled=true;});
  }
  function feedbackView(){
@@ -193,7 +193,7 @@
   const result=await api('parentAnswer',pendingAnswer);practice=result.practice;pendingAnswer=null;persistPending();feedbackView();
  }
  function results(){
-  screen='results';document.title='Evde Pratik Sonuçları · Diji-Medu';window.dmSharedVoice?.cancel();const wrong=practice.answers.filter(a=>!a.correct),percent=Math.round(practice.correct/practice.total*100),mood=percent>=70?'sevinc':'teselli';
+  screen='results';document.title='Evde Pratik Sonuçları · DijiMedu';window.dmSharedVoice?.cancel();const wrong=practice.answers.filter(a=>!a.correct),percent=Math.round(practice.correct/practice.total*100),mood=percent>=70?'sevinc':'teselli';
   app.innerHTML='<section id="genelSonucOverlay" class="pc-route-result"><div class="gso-kart dm-result-card"><span class="dm-result-papi dm-papi-host">'+(window.DMPapi?.html(mood)||'<img src="discovery-assets/papi-kutlama.webp" alt="Papi">')+'</span><h1 id="gsoBaslik">'+(percent>=70?'Harika bir çalışma!':'Her tekrar bir adım!')+'</h1><p>Evde Pratik tamamlandı</p><div class="pc-result-stats"><span><b>'+practice.correct+'</b>Doğru</span><span><b>'+wrong.length+'</b>Tekrar</span><span><b>%'+percent+'</b>Başarı</span></div>'+(wrong.length?'<div class="pc-note">Tekrar edelim: '+wrong.slice(0,3).map(a=>esc(a.en)).join(', ')+'</div>'+btn('Kelimeleri Birlikte Tekrar Et','review-result'):'<div class="pc-note">Bu çalışmadaki tüm sorular doğru!</div>')+btn('Evde Pratiğe Dön','practice',wrong.length?'secondary':'primary')+'<p class="pc-saved">Sonuç gelişim raporuna eklendi. Parkur puanları değişmez.</p><div id="pcError" class="pc-error" role="alert"></div></div></section>';
  }
  function practiceHistory(){

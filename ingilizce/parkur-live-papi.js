@@ -49,13 +49,12 @@
   let button=route.querySelector('.dm-papi-chat-shortcut');
   if(button){if(button.parentElement!==row)row.append(button);return;}
   button=document.createElement('button');button.type='button';button.className='dm-papi-chat-shortcut';
-  button.setAttribute('aria-label','Papi ile görüntülü konuş');
+  button.setAttribute('aria-label','Papi ile Sohbet Et');
   button.innerHTML=`
    <span class="rt-quick-icon rt-call-icon" aria-hidden="true">
-    <span class="dm-papi-chat-avatar"><img src="oyna-assets/oyna-papi-cta.png" alt="" decoding="async"></span>
-    <svg class="dm-papi-chat-camera" width="12" height="9" viewBox="0 0 20 14" fill="currentColor"><rect width="13" height="14" rx="3"/><path d="m14 5 6-4v12l-6-4z"/></svg>
+    <span class="dm-papi-chat-avatar"><img src="papi-welcome-v2.png" alt="" decoding="async"></span>
     <i class="rt-quick-spark"></i><i class="rt-quick-spark rt-quick-spark-second"></i>
-   </span><span class="rt-quick-label">Papi ile Konuş</span>`;
+   </span><span class="rt-quick-label">Papi ile Sohbet Et</span>`;
   button.onclick=()=>{if(window.dmPapiChat?.open)window.dmPapiChat.open();else window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.');};
   row.append(button);
  }

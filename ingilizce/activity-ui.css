@@ -577,7 +577,8 @@ html[data-dm-theme] #tab-aktiviteler#tab-aktiviteler .gg-redesign.gg-list-view .
   color:#fff;background:var(--gg-list-play);border-radius:50%;
 }
 .gg-list-view .gg-row-action svg{width:19px;height:19px}
-.gg-list-view .gg-list-row[aria-disabled=true] .gg-row-action{background:var(--gg-list-field);color:var(--gg-list-muted)}
+.gg-list-view .gg-list-row[aria-disabled=true] .gg-row-action{background:#e4ebf2;color:#2b4158;font-weight:800;opacity:1}
+html[data-dm-theme="night"] .gg-list-view .gg-list-row[aria-disabled=true] .gg-row-action{background:#1f384a;color:#d5e6f2}
 
 .gg-list-view .gg-tabs>button span,.gg-list-view .gg-row-copy small{min-width:0;white-space:normal;overflow-wrap:anywhere}
 @media (max-width: 375px) {

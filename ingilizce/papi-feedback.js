@@ -4,7 +4,7 @@ let timer=null,root=null,lastCorrectAt=0;
 const PAPI='parkur-map-papi-v1.svg';
 
 const ENERGY_STYLE = `
-/* Approved Diji Medu Energy Pause 01: accessible, responsive reward sheet. */
+/* Approved DijiMedu Energy Pause 01: accessible, responsive reward sheet. */
 .dm-papi-feedback.is-energy{background:rgba(38,17,83,.56)!important;backdrop-filter:blur(5px);display:flex!important;align-items:center!important;justify-content:center!important;padding:calc(env(safe-area-inset-top,0px) + 10px) 12px calc(env(safe-area-inset-bottom,0px) + 10px)!important;box-sizing:border-box!important;inset:0!important}
 .dm-papi-feedback.is-energy .dm-papi-feedback-card{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;width:min(100%,420px)!important;max-width:420px!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;overflow-y:auto!important;overflow-x:hidden!important;box-sizing:border-box!important;padding:140px 16px 14px!important;border:2px solid #e5c9ff!important;border-radius:30px!important;background:linear-gradient(180deg,#bba3ff 0,#f1dcff 29%,#fffaff 58%,#f2e7ff 100%)!important;box-shadow:0 22px 65px rgba(49,18,106,.4)!important;color:#491c84!important;text-align:center!important;gap:7px!important}
 .dm-papi-feedback.is-energy .dm-papi-feedback-card:before{content:"";position:absolute;top:0;left:0;right:0;height:146px;background:radial-gradient(circle at 14% 24%,#fff7ba 0 4px,transparent 6px),radial-gradient(circle at 80% 36%,#fff9d9 0 5px,transparent 7px),linear-gradient(125deg,#7946e8,#ae7eff 60%,#dfb5ff);border-radius:27px 27px 44% 12%/27px 27px 20% 9%}

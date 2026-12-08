@@ -132,7 +132,9 @@ function openRankingFilters(period, code, level) {
 function openRankingContent(rows, state) {
  const weekly = mode==='weekly';
  const royalBanner = weekly && window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
- const players = weekly?rows.filter(p=>Number(p.xp)>0):rows;
+ const rawPlayers = weekly?rows.filter(p=>Number(p.xp)>0):rows;
+ const players = [...rawPlayers].sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));
+ players.forEach((p,i)=>{p.displayRank=i+1;});
  const idle = weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
  const visible = showRankingAll?players:players.slice(0,rankingPreviewSize);
  const more = !showRankingAll&&(players.length>rankingPreviewSize||idle.length>0);
@@ -155,13 +157,13 @@ function journey(rows,me){
  return '<section class="dm-lig-journey"><h3>Senin zirve yolculuğun</h3><p>'+(me?'Daha yukarısı seninle mümkün!':'Öğren, puan topla, sıralamaya katıl!')+'</p><div class="dm-lig-gap"><span aria-hidden="true">▂▅▇ ↑</span><span><small>'+label+'</small><b>'+value+'</b></span></div>'+ (me?avatar(me.name,100,false,me.membership_tier):'')+'</section>';
 }
 function rankWeeklyDisplay(rows){
+ const result=[];
  for(const league of Object.keys(leagues)){
   const ranked=rows.filter(p=>p.league===league).sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));
-  const leaders=new Set(ranked.filter(p=>!p.is_virtual&&Number(p.xp)>0).slice(0,rankingPreviewSize));
-  const ordered=leaders.size===rankingPreviewSize?[...leaders,...ranked.filter(p=>!leaders.has(p))]:ranked;
-  ordered.forEach((p,i)=>p.displayRank=i+1);
+  ranked.forEach((p,i)=>{p.displayRank=i+1;result.push(p);});
  }
- return rows;
+ const rest=rows.filter(p=>!leagues[p.league]);
+ return [...result,...rest];
 }
 async function dmVirtualLeagueRows(real){
  const uri='https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_virtual_league_entries';
@@ -188,7 +190,7 @@ const duelGames=[
  {key:'asmaca',title:'Harf Avı',gate:'oyun_asmaca',min:14,icon:'🔍'},
  {key:'yagmur',title:'Hız Fırtınası',gate:'oyun_yagmur',min:28,icon:'🌪️'}
 ];
-const papiImg='<img src="friends-assets/papi-fencer.webp" alt="Diji Medu maskotu Papi" class="dm-lig-duel-papi">';
+const papiImg='<img src="friends-assets/papi-fencer.webp" alt="DijiMedu maskotu Papi" class="dm-lig-duel-papi">';
 const duelApi='https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
 const duelKey='sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 let duelContext=null,duelSheet=null,duelBusy=false;

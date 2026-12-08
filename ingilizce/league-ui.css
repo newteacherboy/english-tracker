@@ -2,7 +2,9 @@
 #tab-meduakis[data-friends-view="lig"]{background:#fdfcfb!important}
 #tab-meduakis[data-friends-view="lig"] .akis-baslik{display:none}
 #tab-meduakis[data-friends-view="lig"] .ma-wrap{background:#fdfcfb}
-#tab-meduakis .dm-lig{max-width:720px;margin:auto;padding:10px 13px 12px;color:#11224e;font-family:'Nunito',system-ui,sans-serif}
+#tab-meduakis .dm-lig{max-width:720px;width:100%;overflow-x:clip;margin:auto;padding:10px 13px 12px;color:#11224e;font-family:'Nunito',system-ui,sans-serif}
+#tab-meduakis .dm-open-filters button.dm-level-locked::after,#tab-meduakis .dm-open-period button.dm-level-locked::after{content:none!important;display:none!important}
+@media(max-width:420px){#tab-meduakis .dm-lig{padding:10px 10px 12px}#tab-meduakis .dm-open-filters,#tab-meduakis .dm-open-period{max-width:100%;min-width:0;overflow-x:clip}#tab-meduakis .dm-open-filters>button,#tab-meduakis .dm-open-period>button{min-width:0;padding-inline:4px}}
 #tab-meduakis .dm-lig *{box-sizing:border-box}
 #tab-meduakis .dm-lig button{font-family:inherit;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}
 #tab-meduakis .dm-lig-header{display:flex;align-items:center;gap:8px;min-height:49px}
