@@ -428,7 +428,7 @@ body #tab-dunya .bz-ic:has(.rt-medal-route) .dm-unified-wallet.dm-papi-wallet :i
 /* Seamless shortcuts: no framed strip or bottom seam, including the scroll viewport. */
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header,
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions,
-html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur,.dm-papi-chat-shortcut),
+html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur),
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{
  background:transparent!important;background-image:none!important;
  border:0!important;border-image:none!important;border-radius:0!important;
