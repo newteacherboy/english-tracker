@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { recognitionClass } from '../src/speech.js';
+import { installSpeech, recognitionClass } from '../src/speech.js';
 import { createTestAds } from '../src/ads.js';
 const tick = () => new Promise(resolve => setImmediate(resolve));
 
@@ -92,4 +92,33 @@ test('energy ads synchronize school answers before creating the SSV intent',asyn
  assert.equal(created,false);
  flushSchool();
  const r=await showing;assert.equal(prepared.ssv.customData,'opaque-intent');assert.equal(prepared.isTesting,false);assert.equal(r.energy,10);assert.equal(r.added,3);assert.equal(r.test,false);
+});
+
+test('native speech waits for an earlier stop before it starts the replacement',async()=>{
+ const win=new EventTarget();
+ win.EventTarget=EventTarget;
+ const calls=[];
+ let completeFirst,completeStop;
+ installSpeech(win,{},{
+  getSupportedVoices:async()=>({voices:[]}),
+  speak:({text})=>{
+   calls.push(text);
+   return text==='first'?new Promise(resolve=>completeFirst=resolve):Promise.resolve();
+  },
+  stop:()=>new Promise(resolve=>{calls.push('stop');completeStop=resolve;})
+ });
+ const first=new win.SpeechSynthesisUtterance('first');
+ first.onend=()=>calls.push('stale end');
+ win.speechSynthesis.speak(first);
+ await tick();
+ win.speechSynthesis.cancel();
+ win.speechSynthesis.cancel();
+ win.speechSynthesis.speak(new win.SpeechSynthesisUtterance('second'));
+ await tick();
+ assert.deepEqual(calls,['first','stop']);
+ completeStop();
+ await tick();
+ completeFirst();
+ await tick();
+ assert.deepEqual(calls,['first','stop','second']);
 });

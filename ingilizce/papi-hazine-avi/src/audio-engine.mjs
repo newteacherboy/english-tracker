@@ -216,22 +216,27 @@ export class AudioEngine {
     if (!this.sfxEnabled || !text) return;
     try {
       const sv = this._getSharedVoice();
-      if (sv) {
-        const handled = sv.play({ text, lang, rate, volume: 1 });
-        if (handled) return;
-      }
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const utt = new SpeechSynthesisUtterance(text);
-        utt.lang = lang;
-        utt.rate = rate;
-        utt.pitch = 1.04;
-        const voices = window.speechSynthesis.getVoices?.() || [];
-        const prefix = lang.slice(0, 2).toLowerCase();
-        const match = voices.find((v) => String(v.lang || '').toLowerCase().startsWith(prefix));
-        if (match) utt.voice = match;
-        window.speechSynthesis.speak(utt);
-      }
+      if (this.voiceLine) sv?.cancel(this.voiceLine);
+      if (window.speechSynthesis?.speaking || window.speechSynthesis?.pending) window.speechSynthesis.cancel();
+      const line = { text, lang, rate, volume: 1 };
+      this.voiceLine = line;
+      const device = () => {
+        if (this.voiceLine !== line || !this.sfxEnabled || !window.speechSynthesis) return;
+        try {
+          const synth = window.speechSynthesis;
+          const utt = new SpeechSynthesisUtterance(text);
+          utt.lang = lang;
+          utt.rate = rate;
+          utt.pitch = 1.04;
+          const prefix = lang.slice(0, 2).toLowerCase();
+          const voices = (synth.getVoices?.() || []).filter(v => v.lang.toLowerCase().startsWith(prefix));
+          const voice = voices.find(v => v.localService) || voices[0];
+          if (voice) utt.voice = voice;
+          synth.speak(utt);
+        } catch (_) {}
+      };
+      line.onerror = device;
+      if (!sv?.play(line)) device();
     } catch (_) {}
   }
 
@@ -247,6 +252,8 @@ export class AudioEngine {
 
   dispose() {
     if (this.musicTimer) clearInterval(this.musicTimer);
+    if (this.voiceLine) this._getSharedVoice()?.cancel(this.voiceLine);
+    this.voiceLine = null;
     try { window.speechSynthesis?.cancel(); } catch (_) {}
     try { this.ctx?.close(); } catch (_) {}
   }

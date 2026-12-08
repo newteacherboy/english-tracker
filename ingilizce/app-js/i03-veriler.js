@@ -657,7 +657,7 @@ function ysPapiSpeak(text){
  u.onstart=()=>{if(ysSpeech!==playback)return;document.querySelectorAll('.ys-call-character,.ys-ust-kus').forEach(e=>e.dataset.speaking='true');ysCallState('speaking','Papi konuşuyor…');};
  u.onend=()=>done();u.onerror=()=>done(unavailable);
  ysCallState('loading','Papi’nin sesi hazırlanıyor…');
- ysSpeechTimer=setTimeout(()=>{done(unavailable);window.speechSynthesis?.cancel();},Math.max(22000,cleanText.length*160));
+ ysSpeechTimer=setTimeout(()=>{done(unavailable);window.speechSynthesis?.cancel();},Math.max(30000,7000+cleanText.length*300/prefs.rate));
  try{speechSynthesis.speak(u);}catch{done(unavailable);}
 }
 function ysSpeechStop(){

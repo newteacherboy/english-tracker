@@ -316,63 +316,38 @@
     }
   };
 
-  const surfClips = new Map();
-  let surfVoiceSource = null;
-  function loadSurfClip(text) {
-    const url = window.dmSharedVoice?.urlFor(text,'en');
-    if (!url || !audioCtx || typeof audioCtx.decodeAudioData !== 'function') return null;
-    if (!surfClips.has(url)) {
-      if (surfClips.size >= 12) surfClips.delete(surfClips.keys().next().value);
-      const controller = new AbortController();
-      const timeout = setTimeout(()=>controller.abort(),4000);
-      const clip = fetch(url,{signal:controller.signal}).then(response => {
-        if (!response.ok) throw Error('audio');
-        return response.arrayBuffer();
-      }).then(bytes => audioCtx.decodeAudioData(bytes)).catch(() => {
-        if(surfClips.get(url)===clip) surfClips.delete(url);
-        return null;
-      }).finally(()=>clearTimeout(timeout));
-      surfClips.set(url,clip);
-    }
-    return surfClips.get(url);
-  }
-  function stopSurfVoice(){
+  let surfUtterance = null;
+  function stopSurfVoice() {
     ++voiceSerial;
     clearTimeout(voiceTimer);
-    if(surfVoiceSource){
-      surfVoiceSource.onended=null;
-      try{surfVoiceSource.stop();surfVoiceSource.disconnect();}catch{}
-      surfVoiceSource=null;
-    }
-    window.dmSharedVoice?.cancel();
-    if(window.speechSynthesis?.speaking || window.speechSynthesis?.pending)window.speechSynthesis.cancel();
+    if (surfUtterance && window.dmCurrentUtterance === surfUtterance) window.speechSynthesis.cancel();
+    surfUtterance = null;
+    duckMusic(false);
   }
   function speakWord(text) {
-    if (muted || !text) return;
+    if (muted || !text || !window.SpeechSynthesisUtterance) return;
     stopSurfVoice();
     const serial = voiceSerial;
     const current = () => serial === voiceSerial && state.running && !state.paused && !muted;
-    const restore = () => { if (current()) duckMusic(false); };
-    // Finish the collision and render this frame before starting audio work.
-    voiceTimer = setTimeout(async () => {
+    // Keep the game loop independent from network and device speech.
+    voiceTimer = setTimeout(() => {
       if (!current()) return;
-      try {
-        const buffer = await loadSurfClip(text);
+      const restore = () => {
         if (!current()) return;
-        duckMusic(true);
-        if (buffer && audioCtx.state === 'running') {
-          const source = audioCtx.createBufferSource();
-          surfVoiceSource = source;
-          source.buffer = buffer;
-          source.playbackRate.value = .94;
-          source.connect(audioCtx.destination);
-          source.onended = () => {source.disconnect();if(surfVoiceSource===source)surfVoiceSource=null;restore();};
-          source.start();
-        } else {
-          window.dmPlayEnglishLine(text,.94,restore,restore);
-        }
+        surfUtterance = null;
+        duckMusic(false);
+      };
+      try {
+        const line = new window.SpeechSynthesisUtterance(text);
+        line.dmSurfPrompt = true;
+        line.lang = 'en-US';
+        line.rate = .94;
+        line.onstart = () => { if (current()) duckMusic(true); };
+        line.onend = line.onerror = restore;
+        surfUtterance = line;
+        window.speechSynthesis.speak(line);
       } catch { restore(); }
-    },0);
+    }, 0);
   }
 
   /* ===== DOM OVERLAY BUILDER (GİRİŞ A + SONUÇ A) ===== */

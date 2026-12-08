@@ -92,23 +92,6 @@
     return false;
   };
 
-  /* ===== 5) Tüm İngilizce metinler İngiliz/Amerikan sesiyle okunsun ===== */
-  if ('speechSynthesis' in window) {
-    const TR_HARF = /[çğıöşüÇĞİÖŞÜ]/;
-    let enSes = null;
-    const sesSec = () => { let v = speechSynthesis.getVoices(); enSes = v.find(x => /en[-_]US/i.test(x.lang) && /google|samantha|natural|premium/i.test(x.name)) || v.find(x => /en[-_]US/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; };
-    sesSec(); speechSynthesis.addEventListener && speechSynthesis.addEventListener('voiceschanged', sesSec);
-    let orgSpeak = speechSynthesis.speak.bind(speechSynthesis);
-    window.dmNativeSpeechSpeak = orgSpeak; // Shared mobile speech layer uses the native engine.
-    speechSynthesis.speak = function (u) {
-      try {
-        if (u && !TR_HARF.test(u.text || '') && !/^tr/i.test(u.lang || '')) { u.lang = 'en-US'; if (!enSes) sesSec(); if (enSes) u.voice = enSes; }
-        else if (u && !TR_HARF.test(u.text || '') && /^tr/i.test(u.lang || '') && /^[\x00-\x7F\s]+$/.test(u.text || '') && /[a-z]{2,}/i.test(u.text || '')) { u.lang = 'en-US'; if (enSes) u.voice = enSes; }
-      } catch (e) {}
-      return orgSpeak(u);
-    };
-  }
-
   /* ===== 6) Canlı bildirimler + düello daveti ===== */
   const OYUN_AC = { Kelime_Liderlik: 'kelimeYarismasiAc', Jeopardy_Liderlik: 'jpOyunAc', Bosluk_Tablosu: 'boslukOyunAc', Hafiza_Liderlik: 'hafizaOyunAc', Yagmur_Liderlik: 'yagmurOyunAc', Asmaca_Liderlik: 'asmacaOyunAc', KelimeBul_Liderlik: 'kelimeBulOyunAc', "Konusma_Liderlik": "kpModuAc", "Eslesme_Liderlik": "esOyunAc", "Tren_Liderlik": "trenOyunAc", "Dikte_Liderlik": "dikteAc", "Cumle_Liderlik": "cumleAc" };
   const OYUN_AD = { Kelime_Liderlik: '🔬 Kelime Laboratuvarı', Jeopardy_Liderlik: '🎈 Risk Balonları', Bosluk_Tablosu: '✏️ Eksik Harf', Hafiza_Liderlik: '🧠 Hafıza', Yagmur_Liderlik: '🌪️ Hız Fırtınası', Asmaca_Liderlik: '🔤 Harf Avı', KelimeBul_Liderlik: '🔐 Şifre Kırıcı', "Konusma_Liderlik": "🎤 Kelime Modu", "Eslesme_Liderlik": "🔗 Eş Bul", "Tren_Liderlik": "🚂 Kelime Treni", "Dikte_Liderlik": "🎧 Kulak Dedektifi", "Cumle_Liderlik": "🧱 Cümle Ustası" };

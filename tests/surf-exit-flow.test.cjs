@@ -1,12 +1,13 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),{test}=require('node:test');
 const src=fs.readFileSync('ingilizce/papi-dalga-sorfu.js','utf8');
+const surfViewport={surfW:300,surfH:500,surfDpr:1,surfHud:null,surfLast:null};
 test('Surf keeps movement and controls responsive during reward verification while the next question remains playable',async()=>{
  const step=src.slice(src.indexOf('  function step(ts)'),src.indexOf('  function onKeyDown(e)'));
  const close=src.slice(src.indexOf('  function requestExit()'),src.indexOf('  function close()'));
  const state={running:true,paused:false,elapsed:0,lastFrame:0,lane:0,laneX:0,tilt:0,speed:.5,distance:0,timeLeft:20,shieldTime:5,shakeTime:0,landSquash:0,jumpY:0,jumpVy:0,wordsCaught:0,palms:[{z:.5}],objects:[{type:'log',lane:0,z:.14,hit:false}],spawnTimer:.01,ripples:[],spawnsSinceShield:0};
  let frames=0,renderDt=0,spawns=0,ended=0,closed=0,confirm,collisions=0;const notices=[];
  const dom={textContent:'',style:{},classList:{toggle(){},add(){},remove(){}}};
- const ctx={state,root:{querySelector:()=>dom},document:{hidden:false},window:{devicePixelRatio:1,dmConfirmGameExit:c=>confirm=c,dmNoticeSurface:{gameReward:r=>notices.push(r)}},exitPending:false,exitRuns:[{token:'t',owner:'learner',confirmedXp:5,settled:Promise.resolve()}],rewardDrain:Promise.resolve(),surfToken:()=>'t',who:()=>'learner',canvas:{width:300,height:500,getBoundingClientRect:()=>({width:300,height:500})},ctx:{setTransform(){}},rewardSession:{pending:true},BASE_SPEED:.5,MAX_SPEED:1,ROUND_SECONDS:20,requestAnimationFrame:()=>++frames,rafId:0,renderScene:(c,w,h,dt)=>renderDt=dt,project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{carve(){},jump(){},land(){},hit(){collisions++}},spawnNextSingle:()=>spawns++,endGame:()=>ended++,showToast(){},spawnBurst(){},isPremium:()=>false,togglePause:()=>state.paused=!state.paused,close:()=>closed++};
+ const ctx={...surfViewport,state,root:{querySelector:()=>dom},document:{hidden:false},window:{devicePixelRatio:1,dmConfirmGameExit:c=>confirm=c,dmNoticeSurface:{gameReward:r=>notices.push(r)}},exitPending:false,exitRuns:[{token:'t',owner:'learner',confirmedXp:5,settled:Promise.resolve()}],rewardDrain:Promise.resolve(),surfToken:()=>'t',who:()=>'learner',canvas:{width:300,height:500,getBoundingClientRect:()=>({width:300,height:500})},ctx:{setTransform(){}},rewardSession:{pending:true},BASE_SPEED:.5,MAX_SPEED:1,ROUND_SECONDS:20,requestAnimationFrame:()=>++frames,rafId:0,renderScene:(c,w,h,dt)=>renderDt=dt,project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{carve(){},jump(){},land(){},hit(){collisions++}},spawnNextSingle:()=>spawns++,endGame:()=>ended++,showToast(){},spawnBurst(){},isPremium:()=>false,togglePause:()=>state.paused=!state.paused,close:()=>closed++};
  vm.createContext(ctx);vm.runInContext(step+'\n'+close,ctx);
  vm.runInContext('step(16);moveLane(1);triggerJump()',ctx);
  assert(state.distance>0);assert(renderDt>0);assert(state.timeLeft<20);assert(state.shieldTime<5);assert.equal(spawns,1);assert.equal(collisions,0);assert.equal(ended,0);assert.equal(state.lane,1);assert(state.jumpVy>0);
@@ -88,7 +89,7 @@ test('obstacles and current answers still collide while old buoys drift off-scre
  const state={running:true,paused:false,lastFrame:0,lane:0,laneX:0,tilt:0,speed:.5,distance:0,
   elapsed:0,wordsCaught:0,timeLeft:20,shieldTime:5,shakeTime:0,landSquash:0,jumpY:0,jumpVy:0,
   palms:[],objects:[oldBuoy,newBuoy,{type:'log',lane:0,z:.125,hit:false}],spawnTimer:1};
- const ctx={state,rewardSession:{pending:true,waiting:false,question},root:{querySelector:()=>node},document:{hidden:false},
+ const ctx={...surfViewport,state,rewardSession:{pending:true,waiting:false,question},root:{querySelector:()=>node},document:{hidden:false},
   window:{devicePixelRatio:1},canvas:{width:300,height:500,getBoundingClientRect:()=>({width:300,height:500})},
   ctx:{setTransform(){}},BASE_SPEED:.5,MAX_SPEED:1,ROUND_SECONDS:20,requestAnimationFrame(){},rafId:0,
   project:()=>({x:0,y:0,scale:1}),emitBoardSpray(){},sfx:{shieldSave:()=>collisions++},endGame(){},verifyCatch:()=>answers++,spawnBurst(){},showToast(){},
@@ -101,4 +102,28 @@ test('obstacles and current answers still collide while old buoys drift off-scre
  assert.equal(oldBuoy.hit,false);
  for(let ts=32;ts<=700;ts+=16)vm.runInContext(`step(${ts})`,ctx);
  assert(!state.objects.includes(oldBuoy),'the old buoy leaves using the normal off-screen cleanup');
+});
+
+test('Surf schedules voice independently and ignores audio events after pause',()=>{
+ const voice=src.slice(src.indexOf('  let surfUtterance'),src.indexOf('  /* ===== DOM OVERLAY'));
+ const timers=[],ducking=[];
+ let cancels=0;
+ const synth={speak(line){ctx.window.dmCurrentUtterance=line;},cancel(){cancels++;}};
+ const ctx={state:{running:true,paused:false},muted:false,voiceSerial:0,voiceTimer:0,
+  setTimeout:fn=>timers.push(fn),clearTimeout(){},duckMusic:value=>ducking.push(value),
+  window:{SpeechSynthesisUtterance:class{constructor(text){this.text=text;}},speechSynthesis:synth}};
+ vm.createContext(ctx);
+ vm.runInContext(voice,ctx);
+ ctx.speakWord('apple');
+ assert.equal(ctx.window.dmCurrentUtterance,undefined);
+ timers[0]();
+ const line=ctx.window.dmCurrentUtterance;
+ assert.equal(line.text,'apple');
+ line.onstart();
+ assert.equal(ducking.at(-1),true);
+ ctx.state.paused=true;
+ ctx.stopSurfVoice();
+ assert.equal(cancels,1);
+ line.onstart();
+ assert.equal(ducking.at(-1),false);
 });
