@@ -24,9 +24,15 @@ test('dialogue still speaks when an underlying game blocks voice and the recordi
   assert.equal(utterances.length,0);
   w.ysPapiReplay();
   assert.equal(utterances.length,1);
-  assert.equal(utterances[0].text,w.document.getElementById('ysCurrentQuestion').textContent);
-  assert.equal(w.document.querySelector('.ys-call').dataset.voice,'speaking');
-  utterances[0].onend();
+  const prompt=w.document.getElementById('ysCurrentQuestion').textContent;
+  const sentences=prompt.split(/(?<=[.!?])\s+/);
+  for(const [i,sentence] of sentences.entries()){
+   assert.equal(utterances[i].text,sentence);
+   assert.equal(w.document.querySelector('.ys-call').dataset.voice,'speaking');
+   utterances[i].onend();
+   if(i<sentences.length-1)await new Promise(resolve=>w.setTimeout(resolve,0));
+  }
+  assert.equal(utterances.map(u=>u.text).join(' '),prompt);
   assert.equal(w.document.getElementById('ysVoiceStatus').textContent,'Sıra sende');
  }finally{f.close();}
 });

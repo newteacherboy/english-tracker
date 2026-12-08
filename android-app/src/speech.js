@@ -57,29 +57,48 @@ export function recognitionClass(plugin, EventTargetClass = EventTarget) {
 
 export function installSpeech(win, recognition, tts) {
   win.SpeechRecognition = win.webkitSpeechRecognition = recognitionClass(recognition, win.EventTarget);
-  let epoch = 0, tail = Promise.resolve(), speaking = false, pending = 0, voices = [];
+  let epoch = 0, tail = Promise.resolve(), stopping = Promise.resolve();
+  let speaking = false, pending = 0, voices = [];
   const synth = {
     get speaking() { return speaking; }, get pending() { return pending > 0; }, paused: false,
     getVoices: () => voices,
-    cancel() { epoch++; pending = 0; speaking = false; tail = Promise.resolve(); void tts.stop().catch(() => {}); },
+    cancel() {
+      epoch++;
+      const wasSpeaking = speaking;
+      pending = 0;
+      speaking = false;
+      // A late native stop must never cut off the next utterance.
+      if (wasSpeaking) stopping = Promise.resolve().then(() => tts.stop()).catch(() => {});
+      tail = stopping;
+    },
     pause() { this.cancel(); }, resume() {},
     speak(utterance) {
       const ticket = epoch; pending++;
       tail = tail.catch(() => {}).then(async () => {
         if (ticket !== epoch) return;
         pending = Math.max(0, pending - 1); speaking = true;
-        utterance.onstart?.(new Event('start'));
         try {
+          utterance.onstart?.(new Event('start'));
+          if (ticket !== epoch) return;
           await tts.speak({ text: String(utterance.text || ''), lang: utterance.lang || 'en-US', rate: Math.max(0.1, Math.min(2, utterance.rate || 1)), pitch: Math.max(0.1, Math.min(2, utterance.pitch || 1)), volume: utterance.volume ?? 1, category: 'playback' });
-          if (ticket === epoch) utterance.onend?.(new Event('end'));
-        } catch (error) { if (ticket === epoch) utterance.onerror?.(error); }
-        finally { if (ticket === epoch) speaking = false; }
+        } catch (error) {
+          if (ticket === epoch) {
+            speaking = false;
+            utterance.onerror?.(error);
+          }
+          return;
+        }
+        if (ticket === epoch) {
+          speaking = false;
+          utterance.onend?.(new Event('end'));
+        }
       });
     },
     addEventListener() {}, removeEventListener() {}
   };
   Object.defineProperty(win, 'speechSynthesis', { configurable: true, value: synth });
   win.SpeechSynthesisUtterance = class { constructor(text = '') { this.text = text; this.lang = 'en-US'; this.rate = 1; this.pitch = 1; this.volume = 1; } };
+  win.dispatchEvent?.(new Event('dm:native-speech-ready'));
   void tts.getSupportedVoices().then(result => {
     voices = (result.voices || []).map(v => ({ ...v, name: v.name, lang: v.lang, localService: true, default: false, voiceURI: v.voiceURI || v.name }));
     synth.onvoiceschanged?.(new Event('voiceschanged'));

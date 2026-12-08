@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const vm=require('node:vm');
 const source=fs.readFileSync('ingilizce/shared-voice.js','utf8');
 function fixture({reject=false,disabled=false}={}){
- const audio=[];
+ const audio=[],timers=new Map();let nextTimer=0;
  class Audio {
   constructor(){audio.push(this);}
   play(){return reject?Promise.reject(Object.assign(new Error('blocked'),{name:'NotAllowedError'})):Promise.resolve();}
@@ -12,9 +12,11 @@ function fixture({reject=false,disabled=false}={}){
   removeAttribute(){this.src='';}
   load(){}
  }
- const window={Audio,localStorage:{getItem:()=>disabled?'1':null}};
+ const window={Audio,localStorage:{getItem:()=>disabled?'1':null},
+  setTimeout(fn){timers.set(++nextTimer,fn);return nextTimer;},clearTimeout(id){timers.delete(id);}
+ };
  vm.runInNewContext(source,{window});
- return {voice:window.dmSharedVoice,audio};
+ return {voice:window.dmSharedVoice,audio,timers};
 }
 test('known IDs match original inventory, including non-ASCII; unlisted text is not requested',()=>{
  const {voice}=fixture();
@@ -97,4 +99,48 @@ test('all 11913 verified objects are retained, including newly uploaded school T
  assert.ok(voice.urlFor("zorlayıcı",'tr-TR')?.endsWith('/Turkish/tr-a56c6411c78277b9.mp3'));
  assert.equal(voice.play({text:'açmak',lang:'tr-TR',rate:.83}),true);
  assert.equal(audio.at(-1).playbackRate,1);
+});
+
+test('a stalled recording releases playback and ignores late media events',()=>{
+ const {voice,audio,timers}=fixture(),events=[];
+ voice.play({text:'apple',lang:'en-US',onstart:()=>events.push('start'),onend:()=>events.push('end'),onerror:e=>events.push(e.error)});
+ const player=audio[0],lateEnd=player.onended;
+ player.onplaying();
+ const firstWatch=[...timers.keys()][0];
+ player.currentTime=.5;
+ player.ontimeupdate();
+ assert.equal(timers.has(firstWatch),false);
+ [...timers.values()][0]();
+ lateEnd();
+ assert.deepEqual(events,['start','audio-stalled']);
+ assert.equal(player.paused,true);
+ assert.equal(voice.speaking,false);
+ assert.equal(timers.size,0);
+});
+
+test('cold audio ranges reach the player without waiting for the cache write',async()=>{
+ const listeners={},url='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/ses/v1/English/en-3b2ef9185d283176.mp3';
+ let result,cached,unlock,requests=0;
+ const wait=[],cache={match:async()=>cached,put:async(_,response)=>{await new Promise(resolve=>unlock=resolve);cached=response;}};
+ const fetch=async request=>{
+  requests++;
+  assert.equal(request.headers.get('range'),'bytes=0-');
+  return new Response(new Uint8Array([1,2,3,4]),{status:206,headers:{'content-range':'bytes 0-3/4','content-type':'audio/mpeg'}});
+ };
+ vm.runInNewContext(fs.readFileSync('ingilizce/sw.js','utf8'),{URL,Request,Response,fetch,caches:{open:async()=>cache},
+  self:{location:{origin:'https://app.test'},addEventListener:(type,fn)=>listeners[type]=fn}});
+ const request=range=>{
+  listeners.fetch({request:new Request(url,{mode:'cors',headers:{range}}),respondWith:p=>result=p,waitUntil:p=>wait.push(p)});
+  return result;
+ };
+ const first=await request('bytes=0-');
+ assert.equal(first.status,206);
+ assert.equal(cached,undefined);
+ assert.deepEqual([...new Uint8Array(await first.arrayBuffer())],[1,2,3,4]);
+ unlock();
+ await Promise.all(wait);
+ const replay=await request('bytes=1-2');
+ assert.equal(replay.headers.get('content-range'),'bytes 1-2/4');
+ assert.deepEqual([...new Uint8Array(await replay.arrayBuffer())],[2,3]);
+ assert.equal(requests,1);
 });

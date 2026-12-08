@@ -7,7 +7,7 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v710-arcade-controls-20261208';
+const SURUM = 'diji-v721-speech-playback-20261208';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
@@ -25,7 +25,7 @@ const AYRI_SAYFA = /\/(?:veli-paneli|veli-kontrolu|hesap-sil|hesap-dondur|hesap-
 
 self.addEventListener('install', e => {
   // Keep the complete lightweight opening (including the inline SVG game) available offline.
-  const opening=['shared-voice.js?v=20261204-voice-ai','papi-loading.css?v=20261112-ust','papi-loading.webp','holiday-splashes/papi-intro.js?v=20261206-winter','holiday-splashes/splash.js?v=20261125-rank-opening','holiday-splashes/dates.js?v=20261023-2','holiday-splashes/splash.css?v=20261121-karanfil-fullscreen'];
+  const opening=['shared-voice.js?v=20261208-speech','papi-loading.css?v=20261112-ust','papi-loading.webp','holiday-splashes/papi-intro.js?v=20261206-winter','holiday-splashes/splash.js?v=20261125-rank-opening','holiday-splashes/dates.js?v=20261023-2','holiday-splashes/splash.css?v=20261121-karanfil-fullscreen'];
   e.waitUntil(Promise.all([
     caches.open(SAYFA).then(c => c.addAll(['./'])),
     caches.open(KAYNAK).then(c => c.addAll(opening))
@@ -42,7 +42,7 @@ self.addEventListener('fetch', e => {
   if (url.origin === 'https://nxfqlutulxqzqgwewssd.supabase.co' &&
       !url.search && /^\/storage\/v1\/object\/public\/ses\/v1\/(?:English\/en|Turkish\/tr)-[0-9a-f]{16}\.mp3$/.test(url.pathname) &&
       r.mode === 'cors') {
-    e.respondWith(sharedVoiceResponse(r)); return;
+    e.respondWith(sharedVoiceResponse(e)); return;
   }
   if (url.origin===self.location.origin && (url.pathname.includes('/papi-balikci-sinif/')||url.pathname.includes('/papi-farm/')||url.pathname.includes('/word-goal-3d/')||url.pathname.includes('/kale-savaslari-3d/')||url.pathname.includes('/kelime-yarisi/')||url.pathname.includes('/papi-hazine-avi/')||url.pathname.includes('/tahta/'))) return; // Farm, 3D sub-apps & smartboard pairing are never cached as the portal page.
   if (url.hostname.endsWith('supabase.co')) return;                 /* API: dokunma */
@@ -182,22 +182,35 @@ function voiceRange(value,size){
  if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||start>=size||end<start)return false;
  return [start,Math.min(size-1,end)];
 }
-async function sharedVoiceResponse(request){
- try{
-  // Versioned independently of app shell, so already downloaded speech survives app updates.
-  const cache=await caches.open('dm-shared-voice-v1');
-  const key=new Request(request.url,{mode:'cors',credentials:'omit'});
-  let response=await cache.match(key);
-  if(!response){
-   response=await fetch(key);
-   if(response.status!==200||!/^audio\/mpeg\b/i.test(response.headers.get('content-type')||''))return fetch(request);
-   const length=Number(response.headers.get('content-length'));
-   if(length>1048576)return fetch(request);
-   // Await cache writes before replying, rather than scheduling untracked worker work.
-   await cache.put(key,response.clone()).catch(()=>{});
-  }
-  const range=request.headers.get('range');
+function sharedVoiceResponse(event){
+ const request=event.request;
+ const range=request.headers.get('range');
+ const key=new Request(request.url,{mode:'cors',credentials:'omit'});
+ const cached=caches.open('dm-shared-voice-v1').then(async cache=>({cache,response:await cache.match(key)})).catch(()=>({}));
+ const network=cached.then(({response})=>response?null:fetch(request).catch(()=>Response.error()));
+ event.waitUntil(network.then(async response=>{
+  const type=response?.headers.get('content-type')||'';
+  if(!/^audio\/mpeg\b/i.test(type))return;
+  const length=Number(response.headers.get('content-length'));
+  if(length>1048576)return;
+  const contentRange=/^bytes 0-(\d+)\/(\d+)$/.exec(response.headers.get('content-range')||'');
+  const completeRange=response.status===206&&contentRange&&Number(contentRange[1])+1===Number(contentRange[2])
+   &&Number(contentRange[2])<=1048576;
+  if(response.status!==200&&!completeRange)return;
+  const copy=response.clone();
+  const full=completeRange?new Response(copy.body,{headers:{
+   'Content-Type':type,'Content-Length':contentRange[2],'Accept-Ranges':'bytes'
+  }}):copy;
+  const {cache}=await cached;
+  await cache?.put(key,full);
+ }).catch(()=>{}));
+ return cached.then(async ({response})=>{
+  if(!response)return network;
   if(!range)return response;
+  try{return await cachedVoiceRange(response,range);}catch{return fetch(request);}
+ });
+}
+async function cachedVoiceRange(response,range){
   const bytes=await response.arrayBuffer(),size=bytes.byteLength;
   const selected=voiceRange(range,size);
   if(!selected)return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+size}});
@@ -206,5 +219,4 @@ async function sharedVoiceResponse(request){
    'Content-Type':'audio/mpeg','Content-Length':String(end-start+1),'Accept-Ranges':'bytes',
    'Content-Range':'bytes '+start+'-'+end+'/'+size
   }});
- }catch{return fetch(request);}
 }

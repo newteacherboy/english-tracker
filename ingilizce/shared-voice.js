@@ -29,8 +29,18 @@ function createSharedVoice(win,ids){
   }
   return matches.size===1?base+"Turkish/"+[...matches][0]+".mp3":null;
  }
- function dispose(state){try{state.audio.onplaying=state.audio.onended=state.audio.onerror=state.audio.onloadedmetadata=null;state.audio.pause();state.audio.removeAttribute("src");}catch{}}
- function cancel(){const state=active;active=null;if(state)dispose(state);}
+ function dispose(state){
+  win.clearTimeout?.(state.timer);
+  const audio=state.audio;
+  audio.onplaying=audio.ontimeupdate=audio.onended=audio.onerror=audio.onloadedmetadata=null;
+  try{audio.pause();audio.removeAttribute("src");audio.load();}catch{}
+ }
+ function cancel(utterance){
+  const state=active;
+  if(!state||(utterance&&state.u!==utterance))return;
+  active=null;
+  dispose(state);
+ }
  function emit(state,type,error){const fn=state.u["on"+type];if(typeof fn==="function")fn.call(state.u,{type,error,utterance:state.u,charIndex:0});}
  function play(u){
   if(!u)return false;
@@ -39,13 +49,28 @@ function createSharedVoice(win,ids){
   if(!url||typeof win.Audio!=="function")return false;
   cancel();let audio;
   try{audio=new win.Audio();}catch{return false;}
-  const state={audio,u,started:false};active=state;
+  const state={audio,u,started:false,position:0,timer:0};active=state;
   const targetRate=/^tr(?:[-_]|$)/i.test(u.lang||'')?1:Math.min(2,Math.max(.5,Number(u.rate)||1));
   function finish(error){if(active!==state)return;active=null;dispose(state);emit(state,error?"error":"end",error);}
+  function watch(delay){
+   win.clearTimeout?.(state.timer);
+   state.timer=win.setTimeout?.(()=>finish(state.started?"audio-stalled":"audio-unavailable"),delay);
+  }
   audio.onloadedmetadata=()=>{if(active===state){try{audio.playbackRate=targetRate;}catch{}}};
-  audio.onplaying=()=>{if(active===state&&!state.started){state.started=true;try{audio.playbackRate=targetRate;}catch{}emit(state,"start");}};
+  audio.onplaying=()=>{
+   if(active!==state||state.started)return;
+   state.started=true;
+   watch(5000);
+   emit(state,"start");
+  };
+  audio.ontimeupdate=()=>{
+   if(active!==state||!state.started||!(audio.currentTime>state.position))return;
+   state.position=audio.currentTime;
+   watch(5000);
+  };
   audio.onended=()=>finish();
   audio.onerror=()=>finish("audio-unavailable");
+  watch(3500);
   try{
    audio.crossOrigin="anonymous";audio.preload="auto";
    // Turkish recordings play exactly as produced; English keeps the requested teaching speed.

@@ -3,7 +3,7 @@ import { loadGLB, preloadGLBs, disposeGLBCache } from './glb-loader.mjs';
 import { disposePBRMaps } from './pbr-textures.mjs';
 import { IslandWorld, BIOME_CONFIGS } from './island-world.mjs';
 import { PapiController } from './papi-controller.mjs';
-import { AudioEngine } from './audio-engine.mjs';
+import { AudioEngine } from './audio-engine.mjs?v=20261208-speech';
 import {
   ISLANDS, ALL_LEVELS, getLevelsForIsland, getLevelById, getNextLevel, computeExplorerLevel
 } from './levels-data.mjs';
