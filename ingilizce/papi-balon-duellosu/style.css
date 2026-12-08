@@ -164,3 +164,33 @@ body.in-game .arena{touch-action:none}
  .team-player{padding:4px}
  .team-player .answer{min-height:36px;padding:3px}
 }
+
+/* Four-player smartboard: a single reachable answer row, with the show above it. */
+.team-mode .app{height:100svh;min-height:0;max-width:1800px;gap:clamp(4px,1vh,10px);padding:clamp(6px,1.3vh,16px)}
+.team-mode .arena{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;min-height:0;gap:0}
+.team-mode .center{grid-column:1/-1;grid-row:1;padding:4px;align-items:center;min-height:0;overflow:hidden}
+.team-mode .mascot{width:min(16vw,20vh,160px);flex:none}
+.team-mode .side{grid-row:2;min-height:0;padding:4px;justify-content:flex-end;z-index:3}
+.team-mode .side[data-team="0"]{grid-column:1}
+.team-mode .side[data-team="1"]{grid-column:2}
+.team-mode .team-players{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto;gap:clamp(4px,.7vw,10px);flex:none;align-items:stretch}
+.team-mode .team-player{min-width:0;padding:clamp(4px,.7vw,10px);justify-content:flex-start;border-color:var(--team)}
+.team-mode .team-player .panel{flex:1;justify-content:flex-end;min-width:0;padding:2px;gap:clamp(3px,.7vh,8px)}
+.team-mode .team-player .prompt{font-size:clamp(14px,1.8vw,28px);min-height:1.15em}
+.team-mode .team-player .question-meta{font-size:clamp(11px,1.1vw,16px)}
+.team-mode .team-player .answer{font-size:clamp(12px,1.45vw,22px);min-height:clamp(32px,6vh,60px);padding:4px;line-height:1.15;touch-action:manipulation}
+.team-mode .team-hint{font-size:clamp(11px,1.25vw,18px)}
+.team-mode .balloon-place{left:25%;top:23%;width:min(11vw,14vh,115px)}
+.team-mode .balloon-track.right .balloon-place{left:75%}
+.team-mode .status{font-size:clamp(12px,1.6vh,18px);min-height:1.25em}
+.team-mode .controls{gap:5px}
+.team-mode .controls button{padding:clamp(3px,.7vh,8px) 10px}
+@media(max-height:480px) and (orientation:landscape){
+ .team-mode .brand{display:none}
+ .team-mode h1{font-size:18px;margin:0}
+ .team-mode .score{padding:2px 5px}
+ .team-mode .team-player .answer{min-height:28px}
+ .team-mode .team-player .question-meta{font-size:10px}
+ .team-mode .team-player .prompt{font-size:14px}
+ .team-mode .team-player .panel{gap:3px}
+}
