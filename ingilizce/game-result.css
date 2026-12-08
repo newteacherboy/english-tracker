@@ -8,7 +8,7 @@
 .dm-gr-overlay {
   position: fixed !important;
   inset: 0 !important;
-  z-index: 99985 !important;
+  z-index: 2147483000 !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -294,6 +294,25 @@
   font-size: 13px;
   font-weight: 900;
   cursor: pointer;
+}
+
+.dm-gr-premium {
+  width: 100%;
+  min-height: 42px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 52%, #7c3aed 100%);
+  color: #ffffff !important;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #7c2d12, 0 6px 14px rgba(124, 58, 237, 0.24);
+  transition: transform 0.1s ease;
+}
+
+.dm-gr-premium:active {
+  transform: translateY(1.5px);
 }
 
 .dm-gr-secondary {

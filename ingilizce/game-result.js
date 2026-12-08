@@ -72,6 +72,38 @@
     }
   };
 
+  function getHostWindow() {
+    try {
+      if (window.parent && window.parent !== window && window.parent.location.origin === window.location.origin) {
+        return window.parent;
+      }
+    } catch {}
+    return window;
+  }
+
+  function isPremiumPro() {
+    try {
+      const hw = getHostWindow();
+      const st = hw.dmAndroidBilling?.status?.() || hw.dmAndroidBilling?.cached?.();
+      if (st && st.plan === 'premium_pro') return true;
+    } catch {}
+    return false;
+  }
+
+  function openPremiumPanel(source) {
+    const hw = getHostWindow();
+    if (hw.DMSatis?.planlar) {
+      hw.DMSatis.planlar(source || 'oyun-sonuc', 'premium_pro');
+      return true;
+    }
+    if (hw.dmAndroidBilling?.open) {
+      hw.dmAndroidBilling.open(source || 'oyun-sonuc');
+      return true;
+    }
+    hw.yoToast?.('Paketler şu an yüklenemedi. Tekrar dene.');
+    return false;
+  }
+
   function isTeacherMode() {
     try {
       if (window.dmTeacherPortalMode) return true;
@@ -151,6 +183,7 @@
           <div class="dm-gr-actions">
             ${opts.onPrimary ? `<button type="button" class="dm-gr-primary" data-gr-primary style="background:${theme.btnBg};--dm-gr-shadow:${theme.btnShadow}">${esc(opts.primaryLabel || '🔄 Tekrar Oyna')}</button>` : ''}
             ${opts.onExtra ? `<button type="button" class="dm-gr-extra" data-gr-extra>${esc(opts.extraLabel || '🎬 Reklam İzle +1 Hak')}</button>` : ''}
+            ${opts.showPremium !== false && !isPremiumPro() ? `<button type="button" class="dm-gr-premium" data-gr-premium>${esc(opts.premiumLabel || '👑 Premium Pro ile Sınırsız Oyna')}</button>` : ''}
             <button type="button" class="dm-gr-secondary" data-gr-close>${esc(opts.closeLabel || 'Oyunlara Dön')}</button>
           </div>
         </div>
@@ -178,6 +211,18 @@
       extraBtn.onclick = () => {
         close();
         opts.onExtra?.();
+      };
+    }
+    const premiumBtn = overlay.querySelector('[data-gr-premium]');
+    if (premiumBtn) {
+      premiumBtn.onclick = () => {
+        close();
+        if (typeof opts.onPremium === 'function') {
+          opts.onPremium();
+          return;
+        }
+        opts.onClose?.();
+        setTimeout(() => openPremiumPanel('oyun-sonuc-' + (opts.game || 'genel')), 40);
       };
     }
     const closeBtn = overlay.querySelector('[data-gr-close]');

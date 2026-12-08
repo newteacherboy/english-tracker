@@ -62,8 +62,22 @@ function parentText(r){
 window.dmParentReportText=parentText;
 window.dmVeliRaporYukle=async function(cl,area){area.innerHTML='<div class="yo-bos">Zengin rapor hazırlanıyor…</div>';try{const d=await api('haftalikVeliRaporu',{sinif:Number(cl)});if(!area.isConnected)return;area.innerHTML=d.liste.map((r,i)=>`<article class="dm-report-card"><h3>${esc(r.name)}</h3><small>${date(r.weekStart)} – bugün</small><div class="dm-report-stats"><span><b>${r.activeDays}</b>aktif gün</span><span><b>${r.weekXP}</b>haftalık XP</span><span><b>${r.metrics.games}</b>oyun</span></div><details><summary>Raporun tamamını gör</summary><pre>${esc(parentText(r))}</pre></details><div class="dm-report-actions"><button data-copy="${i}">Raporu kopyala</button>${r.phone?`<a target="_blank" rel="noopener" href="https://wa.me/${esc(('90'+r.phone.replace(/\D/g,'').slice(-10)))}?text=${encodeURIComponent(parentText(r))}">WhatsApp ile paylaş</a>`:''}<button data-mail="${i}">E-posta gönder</button></div><small class="dm-report-status" role="status"></small></article>`).join('')||'<div class="yo-bos">Bu sınıfta öğrenci bulunamadı.</div>';area.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(parentText(d.liste[Number(b.dataset.copy)]));b.textContent='Kopyalandı ✓';}catch(e){b.closest('article').querySelector('.dm-report-status').textContent='Raporu açıp metni seçerek kopyalayabilirsin.';}});area.querySelectorAll('[data-mail]').forEach(b=>b.onclick=async()=>{const r=d.liste[Number(b.dataset.mail)],status=b.closest('article').querySelector('.dm-report-status');b.disabled=true;try{const g=await api('raporMail',{ogrenci:r.name,metin:parentText(r)});status.textContent=g.mesaj||'Gönderildi.';}catch(e){status.textContent=e.message;}finally{b.disabled=false;}});}catch(e){area.innerHTML='<div class="yo-bos">'+esc(e.message)+'</div>';}};
 const gold=[500,350,250,180,140,110,90,75,60,50],energy=[0,0,0,0,0,0,0,0,0,0];
-const oldLeague=window.maLigHtml;if(typeof oldLeague==='function')window.maLigHtml=function(){return oldLeague.apply(this,arguments)+`<section class="dm-league-prizes"><details><summary>🎁 Şampiyonlar Ligi haftalık ödülleri</summary><p>Yalnızca haftayı ilk 10’da tamamlayan ve 15. seviyeye ulaşmış ve o hafta en az 1800 yarışma XP’si kazanan öğrenciler hediye alır. Süper Lig’in ilk 2 sırasına 30 ve 20 altın verilir. Yerel Lig’de katılım rozeti kazanılır. Her pazartesi yeni hafta başlar; sonuçlar 00.05’te kesinleşir. Kazandığın hediye ilk girişinde hesabına bir kez eklenir.</p><table><thead><tr><th>Sıra</th><th>Altın</th><th>Enerji</th></tr></thead><tbody>${gold.map((g,i)=>`<tr><td>${i+1}.</td><td>${g} 🪙</td><td>${energy[i]} ⚡</td></tr>`).join('')}</tbody></table></details></section>`;};
+const oldLeague=window.maLigHtml;if(typeof oldLeague==='function')window.maLigHtml=function(){return oldLeague.apply(this,arguments)+`<section class="dm-league-prizes"><details><summary>🎁 Şampiyonlar Ligi haftalık ödülleri</summary><p>Yalnızca haftayı ilk 10’da tamamlayan ve 15. seviyeye ulaşmış ve o hafta en az 1800 yarışma XP’si kazanan öğrenciler hediye alır. Süper Lig’in ilk 2 sırasına 30 ve 20 altın verilir. Yerel Lig’de katılım rozeti kazanılır. Her pazartesi yeni hafta başlar; sonuçlar pazartesi 08.00’de açıklanır. Kazandığın hediye ilk girişinde hesabına bir kez eklenir.</p><table><thead><tr><th>Sıra</th><th>Altın</th><th>Enerji</th></tr></thead><tbody>${gold.map((g,i)=>`<tr><td>${i+1}.</td><td>${g} 🪙</td><td>${energy[i]} ⚡</td></tr>`).join('')}</tbody></table></details></section>`;};
+function isAfterMonday0800Ist(nowMs=Date.now()){
+ const d=new Date(nowMs+3*3600000);
+ const dow=(d.getUTCDay()+6)%7;
+ if(dow>0)return true;
+ return d.getUTCHours()>=8;
+}
+function weekRangeLabel(weekStart){
+ if(!weekStart)return '—';
+ const ms=Date.parse(String(weekStart).slice(0,10)+'T12:00:00Z');
+ if(!Number.isFinite(ms))return date(weekStart)+' haftası';
+ const endStr=new Date(ms+6*86400000).toISOString().slice(0,10);
+ return date(weekStart)+' – '+date(endStr)+' haftası';
+}
 async function weekly(){
+ if(!window.dmWeeklyPreview&&!isAfterMonday0800Ist())return;
  if((typeof window.dmPapiNotices?.blocked === 'function' && window.dmPapiNotices.blocked())||!token()||!who()||who().toLowerCase()==='teacher'||document.hidden||weeklyBusy||$('dmWeeklyPanel')||Date.now()-lastWeekly<300000)return;
  const blocking=[...document.querySelectorAll('.rubric-modal,.game-overlay,.dm-perde,#dmLevelUp')].some(e=>getComputedStyle(e).display!=='none');if(blocking)return;
  weeklyBusy=true;lastWeekly=Date.now();const owner=who();
@@ -75,13 +89,14 @@ async function weekly(){
  const motivation=r.xp>=500?'Harika bir hafta! Bu enerjiyi yeni haftaya taşı, Papi seninle!':r.xp>0?'Her küçük adım seni ileri taşıyor. Bu hafta kendi rekorunu kırmaya var mısın?':'Yeni hafta, yeni fırsat! Bugün kısa bir oyunla başlayalım; Papi seni bekliyor.';
  const seenKey='dm.league.final:'+owner+':'+r.week_start;
  if(localStorage.getItem(seenKey)){api('haftalikPerformansGoruldu',{hafta:r.week_start}).catch(()=>{});return;}
- const winners=Array.isArray(r.winners)?r.winners.slice(0,3):[];
+ const winners=(Array.isArray(r.winners)?r.winners.slice(0,3):[]).map((w,idx)=>({...w,rank:idx+1}));
  if(winners.some(w=>n(w.rank)===1))panel.dataset.noticeCelebration='league';
  const medal=rank=>rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'🏅';
  const winnerAvatar=w=>{
   const name=String(w?.name||'Oyuncu').trim();
-  const profile=w?.karakter&&typeof w.karakter==='object'?{karakter:w.karakter}:undefined;
-  const svg=typeof window.karakterSvg==='function'?window.karakterSvg(name,56,profile):'';
+  const hasProfile=(w?.profilKrk)||(w?.karakter&&typeof w.karakter==='object'&&w.karakter.cins);
+  const profile=hasProfile?{profilKrk:w.profilKrk||'',karakter:w.karakter||null}:undefined;
+  const svg=typeof window.karakterSvg==='function'?(window.karakterSvg(name,56,profile)||window.karakterSvg(name,56)):'';
   const attrs=window.dmMemberAvatar?.attrs(name,w.membership_tier)||'';
   if(svg)return '<span class="dm-final-avatar is-svg" '+attrs+'>'+svg+'</span>';
   const mascot=typeof window.ogrenciMaskotSec==='function'?window.ogrenciMaskotSec(name):'';
@@ -93,11 +108,13 @@ async function weekly(){
   n(r.gold)>0?'<span class="dm-final-reward-pill"><span class="dm-final-reward-icon" aria-hidden="true">🪙</span><b>+'+n(r.gold)+'</b><em>Altın</em></span>':'',
   n(r.energy)>0?'<span class="dm-final-reward-pill"><span class="dm-final-reward-icon" aria-hidden="true">⚡</span><b>+'+n(r.energy)+'</b><em>Enerji</em></span>':''
  ].join('');
- panel.innerHTML=`<div class="dm-weekly-card dm-league-celebration"><button type="button" class="dm-final-close" aria-label="Duyuruyu kapat">×</button><div class="dm-final-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>'<i style="--i:'+i+'"></i>').join('')}</div><div class="dm-final-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><span aria-hidden="true">🏆</span></div><h2 id="dmWeeklyTitle">Haftanın yıldızları!</h2><p class="dm-final-meta">${date(r.week_start)} haftası · ${esc(league||'Lig')}</p><div class="dm-final-rank">Ligi ${n(r.rank_no)}. sırada bitirdin!</div>${podiumHtml}<h3 class="dm-final-rewards-title">Kazandığın ödüller</h3>${rewards?'<div class="dm-final-rewards">'+rewards+'</div><small class="dm-final-credited">Ödüllerin hesabına eklendi.</small>':'<p class="dm-final-meta">Bu hafta lig ödülü kazanmadın. Yeni hafta, yeni bir fırsat!</p>'}<p class="dm-final-motivation">${esc(motivation)}</p><button type="button" class="dm-final-ready">Yeni haftaya hazırım! ✨</button></div>`;
+ panel.innerHTML=`<div class="dm-weekly-card dm-league-celebration"><button type="button" class="dm-final-close" aria-label="Duyuruyu kapat">×</button><div class="dm-final-confetti" aria-hidden="true">${Array.from({length:18},(_,i)=>'<i style="--i:'+i+'"></i>').join('')}</div><div class="dm-final-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><span aria-hidden="true">🏆</span></div><h2 id="dmWeeklyTitle">Haftanın yıldızları!</h2><p class="dm-final-meta">${esc(weekRangeLabel(r.week_start))} · ${esc(league||'Lig')}</p><div class="dm-final-rank">Ligi ${n(r.rank_no)}. sırada bitirdin!</div>${podiumHtml}<h3 class="dm-final-rewards-title">Kazandığın ödüller</h3>${rewards?'<div class="dm-final-rewards">'+rewards+'</div><small class="dm-final-credited">Ödüllerin hesabına eklendi.</small>':'<p class="dm-final-meta">Bu hafta lig ödülü kazanmadın. Yeni hafta, yeni bir fırsat!</p>'}<p class="dm-final-motivation">${esc(motivation)}</p><button type="button" class="dm-final-ready">Yeni haftaya hazırım! ✨</button></div>`;
  const prev=document.activeElement;
- const dismiss=()=>{localStorage.setItem(seenKey,'1');panel.remove();prev?.focus?.();api('haftalikPerformansGoruldu',{hafta:r.week_start}).catch(()=>{});};
+ let acked=false;
+ const markSeen=()=>{if(acked)return;acked=true;localStorage.setItem(seenKey,'1');api('haftalikPerformansGoruldu',{hafta:r.week_start}).catch(()=>{});};
+ const dismiss=()=>{markSeen();panel.remove();prev?.focus?.();};
  panel.querySelectorAll('button').forEach(b=>b.onclick=dismiss);
- const present=()=>{if(owner!==who()||localStorage.getItem(seenKey))return;document.body.append(panel);panel.querySelector('.dm-final-ready').focus();};
+ const present=()=>{if(owner!==who()||localStorage.getItem(seenKey))return;markSeen();document.body.append(panel);panel.querySelector('.dm-final-ready').focus();};
  const queued=window.dmPapiNotices?.defer('weekly:'+owner+':'+r.week_start,present);if(!queued)present();
  panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dismiss();}if(e.key==='Tab'){const b=[...panel.querySelectorAll('button')],i=b.indexOf(document.activeElement);e.preventDefault();b[(i+(e.shiftKey?-1:1)+b.length)%b.length].focus();}});
 

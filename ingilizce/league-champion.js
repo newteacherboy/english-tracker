@@ -50,10 +50,17 @@
     const avatar = get('.dm-champion-avatar');
     avatar.setAttribute('role', 'img');
     avatar.setAttribute('aria-label', notice.name + ' profil avatarı');
-    const markup = window.karakterSvg?.(notice.name, 180, notice.avatar || {});
+    const av = notice.avatar && typeof notice.avatar === 'object' ? notice.avatar : null;
+    const hasAvatarProfile = !!(av && (av.profilKrk || (av.karakter && av.karakter.cins && av.karakter.s)));
+    const markup = (hasAvatarProfile ? window.karakterSvg?.(notice.name, 180, av) : '')
+      || window.karakterSvg?.(notice.name, 180)
+      || '';
     if (markup) avatar.innerHTML = markup;
-    else avatar.textContent = Array.from(notice.name.trim())[0]?.toLocaleUpperCase('tr-TR') || '★';
-    window.dmMemberAvatar?.bind(avatar, notice.name);
+    else {
+      const mascot = typeof window.ogrenciMaskotSec === 'function' ? window.ogrenciMaskotSec(notice.name) : '';
+      avatar.textContent = mascot || Array.from(notice.name.trim())[0]?.toLocaleUpperCase('tr-TR') || '★';
+    }
+    window.dmMemberAvatar?.bind(avatar, notice.name, 'premium_pro');
     get('h2').textContent = notice.winner ? 'Haftanın şampiyonu sensin!' : 'Haftanın şampiyonu ' + notice.name + '!';
     get('.dm-champion-caption').textContent = notice.preview ? 'Sana özel tek seferlik önizleme'
       : notice.winner ? '+500 altın lig ödülü' : 'Şampiyonlar Ligi’ni 1. bitirdi ve Premium Pro kazandı.';

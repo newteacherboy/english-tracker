@@ -11,10 +11,11 @@
 .dm-champion-cup{position:absolute;left:47%;top:28%;z-index:1;width:clamp(43px,10vw,74px);filter:drop-shadow(0 4px 3px #863b3038);animation:dm-champion-lift .75s .27s both}
 .dm-champion-cup svg{display:block;width:100%;height:auto}
 .dm-champion-podium{position:relative;display:grid;justify-items:center;gap:3px;isolation:isolate;width:min(100%,225px);animation:dm-champion-podium-in .7s .27s both}
-.dm-champion-avatar{width:clamp(80px,min(30vw,24vh),175px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e8dcff;border:5px solid #f4c266;box-shadow:0 0 0 4px #fff5d6;color:#50379c;font-size:clamp(26px,10vw,64px);font-weight:900}
-.dm-champion-avatar > *{width:100%;height:100%}
+.dm-champion-avatar{position:relative;width:clamp(92px,min(30vw,24vh),175px);height:clamp(92px,min(30vw,24vh),175px);aspect-ratio:1;flex-shrink:0;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:#e8dcff;border:5px solid #f4c266;box-shadow:0 0 0 4px #fff5d6;color:#50379c;font-size:clamp(26px,10vw,64px);font-weight:900}
+.dm-champion-avatar > svg{width:100%;height:100%;display:block}
+.dm-champion-avatar > .dm-avatar-frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
 .dm-champion-podium b{width:94%;overflow-wrap:anywhere;font-weight:850;border-top:8px solid #f9bead;padding-top:4px}
-.dm-champion-podium span{position:absolute;left:68%;top:55%;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid #fff1a4;color:#663619;background:linear-gradient(145deg,#fff1a4,#edaa35);font-size:20px;font-weight:900}
+.dm-champion-podium > span{position:absolute;left:68%;top:55%;z-index:3;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:2px solid #fff1a4;color:#663619;background:linear-gradient(145deg,#fff1a4,#edaa35);font-size:20px;font-weight:900}
 .dm-champion-reward{position:relative;overflow:hidden;display:grid;gap:4px;width:100%;padding:12px 5px;border:2px solid #ffc875;border-radius:21px;background:linear-gradient(155deg,#92243b,#ba343b 55%,#d04736);box-shadow:0 4px #f7c6bd;color:#fff6da;animation:dm-champion-podium-in .6s .38s both}
 .dm-champion-reward::after{content:"";position:absolute;inset:0;width:35%;background:linear-gradient(90deg,transparent,#fff6c16b,transparent);transform:translateX(-130%) skewX(-16deg);animation:dm-champion-shine .9s .8s both}
 .dm-champion-reward small{text-transform:uppercase;letter-spacing:.16em;color:#fff0ad;font-weight:850}

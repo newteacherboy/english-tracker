@@ -33,16 +33,16 @@ export function releaseAPI(db:any,json:any){
    const {data,error}=await db.rpc('dm_weekly_claim',{actor:a.student_id});if(error)throw error;
    let winners:any[]=[];
    if(data?.week_start){
-    const result=await db.from('dm_weekly_results').select('student_id,rank_no,league,gold,energy,students(username)').eq('week_start',data.week_start).eq('league',data.league).order('rank_no').limit(3);
+    const result=await db.from('dm_weekly_results').select('student_id,rank_no,league,gold,energy,students!inner(username,status,frozen_at)').eq('week_start',data.week_start).eq('league',data.league).eq('students.status','approved').is('students.frozen_at',null).order('rank_no').limit(10);
     if(!result.error){
-     const rows=result.data||[];
+     const rows=(result.data||[]).slice(0,3);
      const ids=rows.map((r:any)=>r.student_id).filter(Boolean);
      const avatars=new Map<string,any>();
      if(ids.length){
-      const extra=await db.from('extra_data').select('student_id,karakter:value->karakter').in('student_id',ids).eq('key_name','yo');
-      if(!extra.error)for(const row of extra.data||[])if(row.karakter)avatars.set(row.student_id,row.karakter);
+      const extra=await db.from('extra_data').select('student_id,karakter:value->karakter,profilKrk:value->profilKrk').in('student_id',ids).eq('key_name','yo');
+      if(!extra.error)for(const row of extra.data||[])avatars.set(row.student_id,{karakter:row.karakter||null,profilKrk:row.profilKrk||''});
      }
-     winners=rows.map((r:any)=>({rank:r.rank_no,name:r.students?.username||'Oyuncu',gold:r.gold,energy:r.energy,karakter:avatars.get(r.student_id)||null}));
+     winners=rows.map((r:any,idx:number)=>{const av=avatars.get(r.student_id);return {rank:idx+1,name:r.students?.username||'Oyuncu',gold:r.gold,energy:r.energy,karakter:av?.karakter||null,profilKrk:av?.profilKrk||''};});
     }
    }
    return json({ok:true,rapor:data?{...data,winners}:data});
