@@ -20,8 +20,7 @@
   justify-content: center !important;
 }
 
-.ld-layer.ld-result.dm-dr-host > .ld-card,
-.ld-layer.ld-result.dm-dr-host > .dm-dr-card {
+.ld-layer.ld-result.dm-dr-host > .ld-card {
   padding: 0 !important;
   background: transparent !important;
   border: none !important;
@@ -31,13 +30,15 @@
 }
 
 .dm-dr-card {
-  width: min(100%, 380px);
+  width: min(100%, 380px) !important;
+  max-width: 380px !important;
   max-height: calc(100dvh - 24px);
   overflow: hidden;
-  border-radius: 28px;
-  background: linear-gradient(180deg, #e7f7fb 0%, #f7fcfe 45%, #ffffff 100%);
-  color: #102d38;
-  box-shadow: 0 24px 60px rgba(6, 26, 36, 0.42), 0 0 0 2px rgba(255, 255, 255, 0.65);
+  border-radius: 28px !important;
+  background: linear-gradient(180deg, #e7f7fb 0%, #f7fcfe 45%, #ffffff 100%) !important;
+  color: #102d38 !important;
+  box-shadow: 0 24px 60px rgba(6, 26, 36, 0.48), 0 0 0 2px rgba(255, 255, 255, 0.78) !important;
+  padding: 0 !important;
   display: flex;
   flex-direction: column;
   animation: dmDrPop 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
