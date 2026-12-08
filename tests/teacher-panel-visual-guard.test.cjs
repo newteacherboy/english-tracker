@@ -90,12 +90,13 @@ test('teacher connection panel shows counts, pages the selected roster and retur
  w.requestAnimationFrame=()=>0;
  w.sessionStorage.setItem('dm_tp_session',JSON.stringify({teacherToken:'test-teacher'}));
  const requests=[];
- const teacher={id:'00000000-0000-4000-8000-000000000001',username:'teacher_one',full_name:'Öğretmen A',ogrenciSayisi:26};
+ const teacher={id:'00000000-0000-4000-8000-000000000001',username:'teacher_one',full_name:'Öğretmen A',il:'İstanbul',ilce:'Kadıköy',school:'Örnek Okul',ogrenciSayisi:26};
  w.fetch=async(_url,options)=>{
   const body=JSON.parse(options.body);
   requests.push(body);
   const liste=body.ogretmenId?[{username:body.sayfa?'ogrenci26':'ogrenci01',class_no:5,branch:'A',status:'approved'}]:[teacher];
-  return {ok:true,json:async()=>({ok:true,liste,toplam:body.ogretmenId?26:1,boyut:25})};
+  return {ok:true,json:async()=>({ok:true,liste,toplam:body.ogretmenId?26:1,boyut:25,
+   iller:[{value:'istanbul',label:'İstanbul'}],ilceler:body.il?[{value:'kadıköy',label:'Kadıköy'}]:[]})};
  };
  w.eval(portal.slice(0,end)+'})();');
  await w.dmTeacherPortal.runHomeAction('teacherConnections');
@@ -106,6 +107,23 @@ test('teacher connection panel shows counts, pages the selected roster and retur
  const dialog=w.document.querySelector('.tp-shade');
  const tick=()=>new Promise(resolve=>setImmediate(resolve));
  await tick();
+ const {city,district,sort}=dialog.querySelector('form').elements;
+ assert.equal(requests.at(-1).siralama,'azalan');
+ assert.equal(district.disabled,true);
+ city.value='istanbul';
+ city.dispatchEvent(new w.Event('change'));
+ await tick();
+ assert.equal(requests.at(-1).il,'istanbul');
+ assert.equal(district.disabled,false);
+ district.value='kadıköy';
+ district.dispatchEvent(new w.Event('change'));
+ sort.value='artan';
+ sort.dispatchEvent(new w.Event('change'));
+ await tick();
+ assert.equal(requests.at(-1).ilce,'kadıköy');
+ assert.equal(requests.at(-1).siralama,'artan');
+ assert.equal(requests.at(-1).sayfa,0);
+ assert.match(dialog.querySelector('[data-rows]').textContent,/İstanbul \/ Kadıköy/);
  const teacherButton=dialog.querySelector('[data-rows] button');
  assert.match(teacherButton.textContent,/Öğretmen A.*26 öğrenci/);
  teacherButton.click();
@@ -126,6 +144,12 @@ test('teacher connection API limits reads to the owner and scopes student pages 
  const {adminStudentsAPI}=await import('../supabase/functions/diji-api/admin-students-api.ts');
  const calls=[];
  const teacherId='00000000-0000-4000-8000-000000000001';
+ const teachersData=[
+  {id:teacherId,username:'teacher_one',school:'İSTANBUL · Kadıköy · Örnek Okul',members:[{count:26}]},
+  {id:'2',username:'empty',school:'Eski Okul Adı',members:[{count:0}]},
+  ...Array.from({length:498},(_,index)=>({id:String(3+index),username:'other_'+index,school:'Ankara · Çankaya · Okul',members:[{count:1}]})),
+  {id:'501',username:'teacher_last',full_name:'Öğretmen Son',school:'İstanbul · Üsküdar · Son Okul',members:[{count:42}]}
+ ];
  const db={from(table){
   calls.push(['from',table]);
   const query={};
@@ -135,7 +159,7 @@ test('teacher connection API limits reads to the owner and scopes student pages 
   query.range=(from,to)=>{
    calls.push(['range',from,to]);
    return table==='teachers'
-    ? {data:[{username:'teacher_one',members:[{count:26}]},{username:'empty',members:[{count:0}]}],count:2}
+    ? {data:teachersData.slice(from,to+1)}
     : {data:[{username:'ogrenci26',class_no:5,branch:'A',status:'approved'}],count:26};
   };
   return query;
@@ -149,8 +173,20 @@ test('teacher connection API limits reads to the owner and scopes student pages 
  assert.equal((await read(owner,{},'GET')).status,405);
  assert.equal((await read(owner,{ogretmenId:'invalid'})).status,400);
  assert.deepEqual(calls,[]);
- const teachers=await read(owner,{arama:'teacher_one'});
- assert.deepEqual(teachers.body.liste,[{username:'teacher_one',ogrenciSayisi:26},{username:'empty',ogrenciSayisi:0}]);
+ const teachers=await read(owner);
+ assert.equal(teachers.body.toplam,501);
+ assert.deepEqual(teachers.body.liste.slice(0,2).map(row=>row.ogrenciSayisi),[42,26]);
+ assert.equal(teachers.body.liste.length,25);
+ assert.equal(teachers.body.iller.length,2);
+ const filtered=await read(owner,{il:'İstanbul',siralama:'artan'});
+ assert.deepEqual(filtered.body.liste.map(row=>row.ogrenciSayisi),[26,42]);
+ assert.deepEqual(filtered.body.ilceler.map(item=>item.label),['Kadıköy','Üsküdar']);
+ assert.equal(filtered.body.liste[0].school,'Örnek Okul');
+ const searched=await read(owner,{il:'istanbul',ilce:'Üsküdar',arama:'Öğretmen Son'});
+ assert.deepEqual(searched.body.liste.map(row=>row.username),['teacher_last']);
+ const legacy=await read(owner,{arama:'empty'});
+ assert.equal(legacy.body.liste[0].il,'');
+ assert.equal(legacy.body.liste[0].school,'Eski Okul Adı');
  assert.ok(calls.some(([fn,key])=>fn==='eq'&&key==='members.role'));
  assert.ok(calls.some(([fn,_filters,options])=>fn==='or'&&options.referencedTable==='members'));
  calls.length=0;

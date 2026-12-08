@@ -47,6 +47,10 @@
  .tp-admin-v1 .ta-search{display:flex;gap:7px;margin:11px 0}
  .tp-admin-v1 .ta-search[hidden]{display:none}
  .tp-admin-v1 ul.ta-list{list-style:none;padding:0}
+ .tp-admin-v1 .ta-roster-filters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+ .tp-admin-v1 .ta-roster-filters[hidden]{display:none}
+ .tp-admin-v1 .ta-roster-filters label{flex:1 1 110px;min-width:0}
+ .tp-admin-v1 .ta-roster-filters select{width:100%;font:inherit}
  .tp-admin-v1 .ta-search input{flex:1;min-width:0;border:1.5px solid #dac9fb;background:white;border-radius:13px;padding:12px;font-size:13px;color:#201942}
  .tp-admin-v1 .ta-search select{max-width:112px;border:1.5px solid #dac9fb;background:white;border-radius:13px;padding:7px;font-size:12px;color:#201942}
  .tp-admin-v1 .ta-row{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #e9e2f7;border-radius:16px;padding:11px;margin:8px 0;box-shadow:0 2px 0 #e7dff6}
@@ -154,8 +158,16 @@
   const session=state()?.teacherToken;
   if(!session||!window.dmTeacherVerifiedAdmin||window.dmTeacherVerifiedAdminToken!==session)return;
   ensureAdminStyle();
-  const v=sheet('Öğretmen–Öğrenci Bağlantıları','<div class="tp-admin-v1"><div data-teacher-search class="ta-search"><input name="teacherSearch" type="search" placeholder="Öğretmen kullanıcı adı" aria-label="Öğretmen kullanıcı adı" maxlength="80"><button type="submit">Ara</button></div><button type="button" data-back hidden>Öğretmenlere dön</button><h2 class="ta-title" data-heading>Öğretmenler</h2><p role="status" data-count></p><ul class="ta-list" data-rows></ul><div class="ta-actions"><button type="button" data-prev>Önceki</button><button type="button" data-next>Sonraki</button></div></div>');
+  const v=sheet('Öğretmen–Öğrenci Bağlantıları','<div class="tp-admin-v1"><div data-teacher-search class="ta-search"><input name="teacherSearch" type="search" placeholder="Öğretmen adı veya kullanıcı adı" aria-label="Öğretmen adı veya kullanıcı adı" maxlength="80"><button type="submit">Ara</button></div><div class="ta-roster-filters"><label>İl<select name="city"><option value="">Tüm iller</option></select></label><label>İlçe<select name="district" disabled><option value="">Tüm ilçeler</option></select></label><label>Sıralama<select name="sort"><option value="azalan">En çok öğrenci</option><option value="artan">En az öğrenci</option></select></label></div><button type="button" data-back hidden>Öğretmenlere dön</button><h2 class="ta-title" data-heading>Öğretmenler</h2><p role="status" data-count></p><ul class="ta-list" data-rows></ul><div class="ta-actions"><button type="button" data-prev>Önceki</button><button type="button" data-next>Sonraki</button></div></div>');
   const searchArea=v.form.querySelector('[data-teacher-search]');
+  const filters=v.form.querySelector('.ta-roster-filters');
+  const {city,district,sort,teacherSearch}=v.form.elements;
+  function fillLocations(select,items,placeholder){
+   const value=select.value;
+   const options=items.map(item=>new Option(item.label,item.value));
+   select.replaceChildren(new Option(placeholder,''),...options);
+   select.value=items.some(item=>item.value===value)?value:'';
+  }
   const heading=v.form.querySelector('[data-heading]');
   const summary=v.form.querySelector('[data-count]');
   const list=v.form.querySelector('[data-rows]');
@@ -171,11 +183,18 @@
    v.error('');
    prev.disabled=next.disabled=true;
    back.hidden=!selected;
-   searchArea.hidden=!!selected;
+   searchArea.hidden=filters.hidden=!!selected;
    heading.textContent=selected?title(selected):'Öğretmenler';
    try{
-    const data=await api('yoneticiOgretmenBaglantilari',{ogretmenId:selected?.id,arama:search,sayfa:page},session);
+    const data=await api('yoneticiOgretmenBaglantilari',{
+     ogretmenId:selected?.id,arama:search,sayfa:page,il:city.value,ilce:district.value,siralama:sort.value
+    },session);
     if(!v.shade.isConnected||seq!==request||session!==state()?.teacherToken)return;
+    if(!selected){
+     fillLocations(city,data.iller||[],'Tüm iller');
+     fillLocations(district,data.ilceler||[],'Tüm ilçeler');
+     district.disabled=!city.value||!data.ilceler?.length;
+    }
     summary.textContent=data.toplam
      ? data.toplam+' '+(selected?'bağlı öğrenci':'öğretmen')+' · Sayfa '+(page+1)+' / '+Math.ceil(data.toplam/data.boyut)
      : selected?'Bu öğretmene bağlı öğrenci yok.':'Öğretmen bulunamadı.';
@@ -195,7 +214,7 @@
       button.textContent=title(item)+' · '+item.ogrenciSayisi+' öğrenci';
       button.onclick=()=>{teacherPage=page;selected=item;page=0;void load();back.focus();};
       const detail=document.createElement('p');
-      detail.textContent=[item.school,item.active===false?'Pasif':'Aktif'].filter(Boolean).join(' · ');
+      detail.textContent=[[item.il,item.ilce].filter(Boolean).join(' / ')||'Konum belirtilmemiş',item.school,item.active===false?'Pasif':'Aktif'].filter(Boolean).join(' · ');
       row.append(button,detail);
      }
      list.append(row);
@@ -214,15 +233,23 @@
     }
    }
   }
-  back.onclick=()=>{selected=null;page=teacherPage;void load();v.form.elements.teacherSearch.focus();};
+  back.onclick=()=>{selected=null;page=teacherPage;void load();teacherSearch.focus();};
   prev.onclick=()=>{page--;void load();};
   next.onclick=()=>{page++;void load();};
-  v.form.onsubmit=event=>{
-   event.preventDefault();
-   if(selected)return;
-   search=v.form.elements.teacherSearch.value.trim();
+  const applyFilters=()=>{
+   search=teacherSearch.value.trim();
    page=0;
    void load();
+  };
+  city.onchange=()=>{
+   fillLocations(district,[],'Tüm ilçeler');
+   district.disabled=true;
+   applyFilters();
+  };
+  district.onchange=sort.onchange=applyFilters;
+  v.form.onsubmit=event=>{
+   event.preventDefault();
+   if(!selected)applyFilters();
   };
   void load();
  }

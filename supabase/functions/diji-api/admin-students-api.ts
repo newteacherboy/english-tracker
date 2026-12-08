@@ -27,7 +27,6 @@ export function adminStudentsAPI(db: any, json: any, hashPassword: any, security
     if (op === 'yoneticiOgretmenBaglantilari') {
       if (method !== 'POST') return json({ok:false,mesaj:'POST gerekli.'},405);
       const teacherId = String(body.ogretmenId ?? '');
-      const search = String(body.arama ?? '').trim().slice(0,80);
       const page = Math.max(0, Math.min(10000, Math.floor(Number(body.sayfa) || 0)));
       const pageSize = 25;
       const from = page * pageSize;
@@ -43,14 +42,36 @@ export function adminStudentsAPI(db: any, json: any, hashPassword: any, security
         if (students.error) return json({ok:false,mesaj:'Bağlı öğrenciler alınamadı.'},503);
         return json({ok:true,liste:students.data,toplam:students.count ?? 0,boyut:pageSize});
       }
-      let query = memberStudents(db.from('teachers')
-        .select('id,username,full_name,school,active,members:students!students_teacher_id_fkey(count)',{count:'exact'})
-        .eq('members.role','student').neq('members.id','dcde2026-1015-4000-8000-000000000001'),'members');
-      if (search) query = query.ilike('username','%' + escapeLike(search) + '%');
-      const teachers = await query.order('username').order('id').range(from,from + pageSize - 1);
-      if (teachers.error) return json({ok:false,mesaj:'Öğretmen bağlantıları alınamadı.'},503);
-      const liste = teachers.data.map(({members,...teacher}: any) => ({...teacher,ogrenciSayisi:members[0]?.count ?? 0}));
-      return json({ok:true,liste,toplam:teachers.count ?? 0,boyut:pageSize});
+      const key = (value: unknown, limit = 200) => String(value ?? '').trim().slice(0,limit).normalize('NFC').toLocaleLowerCase('tr');
+      const search = key(body.arama,80), city = key(body.il,40), district = key(body.ilce,60);
+      const inCity = new Map<string,string>(), inDistrict = new Map<string,string>();
+      const directory = [];
+      const batchSize = 500;
+      for (let offset = 0; ; offset += batchSize) {
+        const teachers = await memberStudents(db.from('teachers')
+          .select('id,username,full_name,school,active,members:students!students_teacher_id_fkey(count)')
+          .eq('members.role','student').neq('members.id','dcde2026-1015-4000-8000-000000000001'),'members')
+          .order('id').range(offset,offset + batchSize - 1);
+        if (teachers.error) return json({ok:false,mesaj:'Öğretmen bağlantıları alınamadı.'},503);
+        for (const {members,...teacher} of teachers.data) {
+          const [il,ilce,...schoolName] = String(teacher.school ?? '').split(' · ').map(part=>part.trim());
+          const hasLocation = Boolean(il && ilce && schoolName.join(' · '));
+          const cityKey = hasLocation ? key(il,40) : '';
+          const districtKey = hasLocation ? key(ilce,60) : '';
+          if (cityKey && !inCity.has(cityKey)) inCity.set(cityKey,il);
+          if (city && city===cityKey && !inDistrict.has(districtKey)) inDistrict.set(districtKey,ilce);
+          if ((city && city!==cityKey) || (district && district!==districtKey)) continue;
+          if (search && ![teacher.username,teacher.full_name].some(value=>key(value).includes(search))) continue;
+          directory.push({...teacher,il:hasLocation?il:'',ilce:hasLocation?ilce:'',
+            school:hasLocation?schoolName.join(' · '):teacher.school,ogrenciSayisi:Number(members?.[0]?.count ?? 0)});
+        }
+        if (teachers.data.length < batchSize) break;
+      }
+      const direction = body.siralama === 'artan' ? 1 : -1;
+      directory.sort((a,b)=>direction*(a.ogrenciSayisi-b.ogrenciSayisi)||a.username.localeCompare(b.username,'tr')||a.id.localeCompare(b.id));
+      const options = (values: Map<string,string>) => [...values].map(([value,label])=>({value,label})).sort((a,b)=>a.label.localeCompare(b.label,'tr'));
+      return json({ok:true,liste:directory.slice(from,from + pageSize),toplam:directory.length,boyut:pageSize,
+        iller:options(inCity),ilceler:options(inDistrict)});
     }
     if (op === 'yoneticiIletisimListesi') {
       // Bulk contact list (e-mail + phone) of every student account, admin only.
