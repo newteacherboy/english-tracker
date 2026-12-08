@@ -1,0 +1,27 @@
+name: Publish verified Diji-Medu word artwork
+on:
+  push:
+    branches: [word-images-20261208]
+    paths: ['deployment/word-images-20261208/**', '.github/workflows/publish-word-images-20261208.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: word-images-20261208
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.54.11
+          github-token: ${{ github.token }}
+      - name: Upload and read back both sizes
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: node deployment/word-images-20261208/upload.mjs
