@@ -43,5 +43,65 @@
     "id": "6009",
     "en": "diploma",
     "tr": "diploma"
+  },
+  {
+    "id": "6010",
+    "en": "anxiety",
+    "tr": "kaygı"
+  },
+  {
+    "id": "6011",
+    "en": "anxious",
+    "tr": "kaygılı"
+  },
+  {
+    "id": "6012",
+    "en": "classwork",
+    "tr": "sınıf içi çalışma"
+  },
+  {
+    "id": "6013",
+    "en": "fine arts school",
+    "tr": "güzel sanatlar okulu"
+  },
+  {
+    "id": "6014",
+    "en": "food technology room",
+    "tr": "gıda teknolojisi dersliği"
+  },
+  {
+    "id": "6015",
+    "en": "forest school",
+    "tr": "orman okulu"
+  },
+  {
+    "id": "6016",
+    "en": "graduate",
+    "tr": "mezun olmak"
+  },
+  {
+    "id": "6017",
+    "en": "academic studies",
+    "tr": "akademik çalışmalar"
+  },
+  {
+    "id": "6018",
+    "en": "extracurricular activity",
+    "tr": "ders dışı etkinlik"
+  },
+  {
+    "id": "6019",
+    "en": "Does your school offer evening classes?",
+    "tr": "Okulunuz akşam dersleri veriyor mu?"
+  },
+  {
+    "id": "6020",
+    "en": "catch up",
+    "tr": "sohbet edip birbirinden haber almak"
+  },
+  {
+    "id": "6021",
+    "en": "global citizen",
+    "tr": "küresel vatandaş"
   }
 ]
