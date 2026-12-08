@@ -133,3 +133,34 @@ body.setup-open{color-scheme:light;background:#e9f4f1}
 body.in-game .arena{touch-action:none}
 .controls .secondary{min-width:7em}
 @media(max-width:550px){.units{grid-template-columns:repeat(2,1fr)}.launch-head{gap:6px}.launch-icon{display:none}.launch-head{grid-template-columns:1fr auto}.launch-close{padding:7px}.unit-head{font-size:.72rem}.setup{border-radius:17px}}
+
+.team-mode .app{gap:8px;padding:clamp(8px,1.5vw,20px)}
+.team-mode .arena{grid-template-columns:minmax(0,1fr) minmax(62px,17%) minmax(0,1fr);min-height:0}
+.team-mode .side{padding:clamp(5px,1vw,16px)}
+.team-players{display:grid;grid-template-rows:1fr 1fr;gap:8px;flex:1}
+.team-player{position:relative;display:flex;flex-direction:column;justify-content:center;min-width:0;padding:6px;border:1px solid #858ecb50;border-radius:15px;background:#101936e8}
+.team-player.active{border-color:var(--team)}
+.team-player .panel{min-height:0;padding:4px;border:0;background:none;gap:4px}
+.team-player .prompt{font-size:clamp(15px,2vw,30px)}
+.team-player .answer{min-width:0;min-height:42px;overflow-wrap:anywhere;font-size:clamp(12px,1.5vw,22px)}
+.team-player .options{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.team-hint{position:relative;z-index:3;text-align:center;color:var(--team);font-size:clamp(12px,1.4vw,19px)}
+.team-hint .player{margin-bottom:3px}
+.team-hint .timer{height:8px}
+.team-player .cue{border-radius:14px;place-items:start end;padding:2px 8px;font-size:clamp(24px,4vw,50px)}
+.team-player.feedback-good .cue{display:grid;background:#25dc793d;color:#9cffb1}
+.team-player.feedback-bad .cue{display:grid;background:#ff315d3d;color:#ffc2c9}
+.team-player.feedback-good .panel,.team-player.feedback-bad .panel{z-index:5}
+.team-mode .balloon-place{left:46%;width:clamp(32px,7vw,94px);top:27%}
+.team-mode .balloon-track.right .balloon-place{left:54%}
+.team-mode .center{padding-bottom:15%;align-items:center}
+@media(max-width:730px),(max-height:650px){
+ .team-mode .app{gap:5px}
+ .team-mode h1{font-size:clamp(18px,3vw,30px)}
+ .team-mode .brand{font-size:.65rem}
+ .team-mode .score,.team-mode .controls button,.team-mode .tools button{padding:4px 7px}
+ .team-mode .side{padding:4px}
+ .team-players{gap:5px}
+ .team-player{padding:4px}
+ .team-player .answer{min-height:36px;padding:3px}
+}
