@@ -32,8 +32,7 @@ async function check(url, bytes) {
   return 200;
 }
 
-let verified = 0;
-for (const {path, bytes, checksum} of files) {
+async function publish({path, bytes, checksum}) {
   const publicUrl = `${base}/public/word-images/${path}?verify=${checksum.slice(0, 16)}`;
   const status = await check(publicUrl, bytes);
   if (![400, 404, 200].includes(status)) throw new Error(`Unexpected read status ${status} for ${path}`);
@@ -54,6 +53,8 @@ for (const {path, bytes, checksum} of files) {
     // Use a fresh query string in case the CDN cached the earlier 404.
     if (await check(publicUrl + '&uploaded=1', bytes) !== 200) throw new Error(`Object verification failed for ${path}`);
   }
-  verified++;
 }
-console.log(`Verified ${verified} public WebP files in word-images.`);
+for (let offset = 0; offset < files.length; offset += 6) {
+  await Promise.all(files.slice(offset, offset + 6).map(publish));
+}
+console.log(`Verified ${files.length} public WebP files in word-images.`);
