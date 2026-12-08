@@ -308,46 +308,6 @@ html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-agenda summary{c
 body #tab-dunya .rt-medal-route .rt-agenda summary svg{width:28px;height:28px;color:currentColor!important;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:none!important}
 .rt-agenda :is(summary,button):focus-visible{outline:2px solid #2674cf;outline-offset:2px}
 
-/* Papi görüşme madalyonu */
-body #tab-dunya .rt-medal-route>.dm-papi-chat-shortcut{
- position:absolute;right:12px;top:52%;z-index:7;display:block;box-sizing:border-box;
- width:52px;height:52px;min-height:0;margin:0;padding:0;border:3px solid transparent;border-radius:50%;
- background:radial-gradient(circle at 35% 23%,#00bdc9,#192c7d 62%,#511ba5) padding-box,
-  linear-gradient(120deg,#aaffff,#08dce8 43%,#e48aff) border-box;
- box-shadow:0 0 0 1px #3f79ef,0 4px 0 #29126d,0 0 10px #34d8ec;
- color:white;cursor:pointer;touch-action:manipulation;overflow:visible;
- animation:rtCallGlow 3s ease-in-out infinite alternate;
-}
-.dm-papi-chat-avatar{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;overflow:hidden}
-.dm-papi-chat-avatar img{
- display:block;width:100%;height:100%;max-width:none;object-fit:contain;transform:translateY(-3px) scale(2.45);
-}
-.dm-papi-chat-camera{
- position:absolute;right:-4px;top:-3px;box-sizing:content-box;padding:3px;
- color:white;background:#4e28a9;border:1px solid #c8a8ff;border-radius:8px;
-}
-.dm-papi-chat-label{
- position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);padding:2px 4px;
- border:1px solid #78ddff;border-radius:5px;background:#322179;color:white;
- font:900 7px/1.05 Nunito,system-ui,sans-serif;text-align:center;white-space:nowrap;
-}
-.dm-papi-chat-hello{
- position:absolute;right:calc(100% + 6px);top:-5px;padding:4px 6px;
- border:1px solid #b4dcff;border-radius:10px 10px 2px 10px;background:#fff;color:#352179;
- font:900 10px/1 Nunito,system-ui,sans-serif;pointer-events:none;opacity:0;
- animation:rtCallHello 14s ease-in-out infinite;
-}
-.dm-papi-chat-shortcut:focus-visible{outline:3px solid #7953e0;outline-offset:5px}
-body #tab-dunya:not(.active) .dm-papi-chat-shortcut,body.dm-play-session #tab-dunya .dm-papi-chat-shortcut{display:none!important}
-@keyframes rtCallGlow{to{box-shadow:0 0 0 1px #6ea6ff,0 4px 0 #29126d,0 0 7px #34d8ec,0 0 12px #c369ff}}
-@keyframes rtCallHello{0%,60%,90%,100%{opacity:0}65%,84%{opacity:1}}
-@media(max-width:355px){
- body #tab-dunya .rt-medal-route>.dm-papi-chat-shortcut{right:8px;width:48px;height:48px}
-}
-@media(prefers-reduced-motion:reduce){
- body #tab-dunya .rt-medal-route>.dm-papi-chat-shortcut,.dm-papi-chat-hello{animation:none}
-}
-
 /* 26 Kasım: nötr rota düğmesi ve Ajandam işaretçisi. */
 html[data-dm-theme="day"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"]{border-color:#c4cad7!important;border-bottom-color:#a2aabd!important;background:#f5f6f8!important;color:#586479!important;-webkit-text-fill-color:#586479!important;box-shadow:0 3px 8px #64748b1a!important}
 html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"]{border-color:#64748b!important;border-bottom-color:#475569!important;background:#27334b!important;color:#d2d9e5!important;-webkit-text-fill-color:#d2d9e5!important;box-shadow:none!important}
@@ -356,20 +316,20 @@ body #tab-dunya .rt-medal-route .rt-agenda summary{position:relative}
 body #tab-dunya .rt-medal-route .rt-agenda summary::after{content:"";position:absolute;top:3px;left:calc(50% + 9px);width:10px;height:10px;box-sizing:border-box;border:1.5px solid #fff;border-radius:50%;background:#ef3450;z-index:2;pointer-events:none}
 html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-agenda summary::after{border-color:#18233b}
 
-/* 26 Kasım · Parkurda üç eşit, çerçevesiz hızlı işlem. Normal akış, harita üzerine binmez. */
+/* Parkurda Ajandam ve Yarışma haritanın üstündeki hızlı işlemlerdir. */
 body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions{
- --rt-quick-ink:#7c879d;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
+ --rt-quick-ink:#7c879d;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;
  gap:6px;width:100%;box-sizing:border-box;padding:8px 0 5px;margin:0;position:relative;
 }
 html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions{--rt-quick-ink:#a6b4cc}
-body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur,.dm-papi-chat-shortcut){
+body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur){
  position:relative!important;inset:auto!important;width:100%!important;min-width:0;max-width:none;
  min-height:64px;height:auto;box-sizing:border-box;margin:0!important;padding:0!important;
  border:0!important;background:transparent!important;box-shadow:none!important;filter:none;
  color:var(--rt-quick-ink)!important;-webkit-text-fill-color:currentColor!important;
  border-radius:12px!important;text-shadow:none!important;animation:none!important;
 }
-body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut),
+body #tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur,
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{
  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
  width:100%;min-height:64px;box-sizing:border-box;padding:4px 1px!important;
@@ -378,7 +338,6 @@ body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{
 /* Keep the side shortcuts in place when the campaign becomes available. */
 .rt-quick-actions>.rt-agenda{grid-column:1;grid-row:1}
 .rt-quick-actions>.zk-parkur{grid-column:2;grid-row:1}
-.rt-quick-actions>.dm-papi-chat-shortcut{grid-column:3;grid-row:1}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{width:100%!important}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary>svg{width:36px;height:36px;padding:3px;box-sizing:border-box}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::after{top:5px;left:calc(50% + 11px)}
@@ -390,21 +349,6 @@ body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon{
  position:relative;display:grid;place-items:center;width:36px;height:36px;flex:none;isolation:isolate;
 }
 .rt-quick-actions .rt-quick-trophy{width:36px;height:36px;color:var(--rt-quick-ink);filter:drop-shadow(0 2px 2px #8b98ae40)}
-.rt-quick-actions .rt-call-icon .dm-papi-chat-avatar{
- position:absolute;inset:0;display:block;border:0!important;border-radius:0!important;
- background:none!important;box-shadow:none!important;overflow:visible!important;
-}
-/* Original 1024px PNG has a centered 400x306px alpha bounds.
-   Render its entire artwork, including both wings; never put it in a crop/mask. */
-.rt-quick-actions .dm-papi-chat-avatar img{
- position:absolute;display:block;left:50%;top:50%;width:126px!important;height:126px!important;
- max-width:none!important;max-height:none!important;object-fit:contain;transform:translate(-50%,-50%);pointer-events:none;
- filter:saturate(.84);border:0!important;border-radius:0!important;clip-path:none!important;
- background:none!important;box-shadow:none!important;
-}
-.rt-quick-actions .dm-papi-chat-camera{
- right:-9px;top:-1px;padding:3px;background:#8995a7;color:#fff;border:1px solid #fff;border-radius:7px;
-}
 .rt-quick-actions .rt-quick-spark{
  position:absolute;top:-3px;right:-12px;width:14px;height:14px;pointer-events:none;z-index:3;
  display:grid;place-items:center;background:none!important;clip-path:none!important;
@@ -422,8 +366,6 @@ body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon{
 @media(prefers-reduced-motion:no-preference){
  #tab-dunya.active .rt-quick-actions .rt-quick-spark{animation:rtQuickTwinkle 2.6s ease-in-out infinite!important}
  #tab-dunya.active .rt-quick-actions .rt-quick-spark-second{animation-delay:-1.3s!important}
- #tab-dunya.active .rt-quick-actions .rt-call-icon .rt-quick-spark{animation-delay:-.6s!important}
- #tab-dunya.active .rt-quick-actions .rt-call-icon .rt-quick-spark-second{animation-delay:-1.9s!important}
 }
 @media(prefers-reduced-motion:reduce){.rt-quick-actions .rt-quick-spark{animation:none!important;opacity:.9}}
 /* The row is not a card. Neutralize shared panel rules without changing the route card or agenda menu. */
@@ -437,23 +379,23 @@ html body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions::before,
 html body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions::after,
 html body #tab-dunya .rt-medal-route .rt-medal-header::before,
 html body #tab-dunya .rt-medal-route .rt-medal-header::after{content:none!important}
-html body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur,.dm-papi-chat-shortcut),
+html body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur),
 html body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{
  background:none!important;background-color:transparent!important;box-shadow:none!important;
  border:0!important;overflow:visible!important;
 }
-html body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut)::before,
-html body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut)::after{content:none!important}
+html body #tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur::before,
+html body #tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur::after{content:none!important}
 body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon{width:44px;height:42px;overflow:visible!important}
 body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-trophy{width:42px;height:42px}
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary>svg{width:44px;height:42px;padding:4px 6px}
 body.dm-play-session #tab-dunya .rt-quick-actions{display:none!important}
-body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut):focus-visible{outline:2px solid #8294ad;outline-offset:2px}
+body #tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur:focus-visible{outline:2px solid #8294ad;outline-offset:2px}
 
 /* Seamless shortcuts: no framed strip or bottom seam, including the scroll viewport. */
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header,
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions,
-html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur,.dm-papi-chat-shortcut),
+html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>:is(.rt-agenda,.zk-parkur),
 html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary{
  background:transparent!important;background-image:none!important;
  border:0!important;border-image:none!important;border-radius:0!important;
@@ -555,7 +497,7 @@ body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {
  --rt-quick-ink:#263653;--rt-tile-size:clamp(48px,14vw,63px);padding-top:15px!important;
 }
 html[data-dm-theme="night"] body #tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {--rt-quick-ink:#dae2fa}
-body #tab-dunya .rt-medal-route .rt-quick-actions>:is(.zk-parkur,.dm-papi-chat-shortcut),
+body #tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur,
 body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary {
  gap:11px;min-height:calc(var(--rt-tile-size) + 26px);
 }
@@ -577,20 +519,13 @@ body #tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary::after {top
  background:linear-gradient(145deg,#fff6ca,#ffe387);
  box-shadow:0 5px #c8790d,0 8px 10px #96642655,inset 0 2px #fff9;
 }
-.rt-quick-actions .rt-call-icon {
- background:linear-gradient(145deg,#e6d1ff,#bc96fa);
- box-shadow:0 5px #6930bf,0 8px 10px #5027ad55,inset 0 2px #f4e9ff;
-}
 body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-trophy {width:76%;height:76%}
-.rt-quick-actions .rt-call-icon .dm-papi-chat-camera {right:2px;top:2px;background:#6532b4}
-body #tab-dunya .rt-medal-route .rt-quick-actions .rt-call-icon .rt-quick-spark,
 body #tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-spark-second {display:none}
 body #tab-dunya .rt-medal-route .rt-quick-actions .rt-contest-icon .rt-quick-spark {top:3px;right:4px}
 
 @media(prefers-reduced-motion:no-preference) {
  #tab-dunya.active .rt-medal-frame {animation:dm-parkur-frame 2.25s ease-in-out infinite}
  #tab-dunya.active .rt-quick-actions>.rt-agenda>summary>svg {animation:dm-parkur-shortcut-hop 8s 1s ease-in-out infinite}
- #tab-dunya.active .rt-quick-actions .rt-call-icon .dm-papi-chat-avatar {animation:dm-parkur-shortcut-hop 9s 3s ease-in-out infinite}
  #tab-dunya.active .rt-quick-actions .rt-contest-icon .rt-quick-spark {animation:dm-parkur-cup-glint 4.4s 1.8s ease-in-out infinite!important}
  #tab-dunya .rt-medal-route .rt-medal-stop .rt-medal-disc,
  #tab-dunya .rt-medal-route .rt-medal-unit button[data-rt="switch-route"] {transition:translate .12s,transform .12s,box-shadow .12s}
