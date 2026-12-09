@@ -33,15 +33,16 @@ test('the new video curriculum shares its five-turn scripts and recorded clips w
  for(const path of ['catalog','audio-index'])vm.runInNewContext(fs.readFileSync('ingilizce/papi-video/'+path+'.js','utf8'),ctx);
  assert.equal(JSON.stringify(ctx.window.DMPapiVideoCatalog),JSON.stringify(video));
  assert.equal(new Set(video.map(scene=>scene.id)).size,32);
+ const validBanks=new Set(['shared',...video.map(scene=>scene.id)]);
  for(const scene of video){
   assert.equal(scene.satirlar.length,5);
   assert(fs.existsSync('ingilizce/papi-video/'+scene.scene));
   for(const turn of scene.satirlar){
    assert.equal(turn.alternatives.length,6);
-   for(const line of [turn.p,turn.ornek,...turn.alternatives.map(option=>option.reply)]){
+   for(const line of [turn.p,turn.ornek,...turn.alternatives.map(option=>option.text),...turn.alternatives.map(option=>option.reply)]){
     const [bank,start,length]=ctx.window.DMPapiVideoAudio[line];
     assert(start>=0&&length>0);
-    assert(fs.existsSync('ingilizce/papi-video/papi-v1-'+bank+'.mp3'));
+    assert(validBanks.has(bank));
    }
   }
  }

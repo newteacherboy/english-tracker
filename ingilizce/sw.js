@@ -7,7 +7,7 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v737-papi-kartopu-20261209';
+const SURUM = 'diji-v738-papi-video-v2-ava-20261209';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
@@ -40,7 +40,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(r.url);
   // Only immutable, public educational speech files; never cache Supabase API/auth responses.
   if (url.origin === 'https://nxfqlutulxqzqgwewssd.supabase.co' &&
-      !url.search && /^\/storage\/v1\/object\/public\/ses\/v1\/(?:English\/en|Turkish\/tr)-[0-9a-f]{16}\.mp3$/.test(url.pathname) &&
+      !url.search && /^\/storage\/v1\/object\/public\/ses\/(?:v1\/(?:English\/en|Turkish\/tr)-[0-9a-f]{16}|papi-video\/v2\/papi-v2-[a-z0-9_-]+)\.mp3$/.test(url.pathname) &&
       r.mode === 'cors') {
     e.respondWith(sharedVoiceResponse(e)); return;
   }

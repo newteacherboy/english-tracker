@@ -797,7 +797,7 @@ function sohbetBasla(i, kaynak) {
     }
   });
   voice?.ring(()=>overlay.isConnected&&!document.hidden);
-  voice?.warm(d.sv);
+  voice?.warm('shared');voice?.warm(d.id);
   const runId=crypto.randomUUID();overlay.querySelector('[data-ys-start]').onclick=async()=>{
    voice?.stopRing();
    voice?.unlock().catch(()=>{});
@@ -854,7 +854,7 @@ function sohbetPapaganSoyle(reaction='') {
     sohbetBalon('p', yoGuvenliMetin(o.spokenLine));
     document.getElementById('ysCurrentQuestion').textContent=o.spokenLine;
     ysPapiSpeak(o.spokenParts);
-    const options=s.alternatives?.map((choice,index)=>`<button type="button" lang="en" onclick="ysOrnekSec(${index})">${yoGuvenliMetin(choice.text)}</button>`).join('')||'';
+    const options=s.alternatives?.map((choice,index)=>`<div class="ys-opt-item"><button type="button" class="ys-opt-choose" lang="en" onclick="ysOrnekSec(${index})">${yoGuvenliMetin(choice.text)}</button><button type="button" class="ys-opt-listen" onclick="ysOrnekDinle(${index})" aria-label="Dinle: ${yoGuvenliMetin(choice.text)}" title="Dinle">🔊</button></div>`).join('')||'';
     document.getElementById('yoSIpucu').innerHTML = `<details><summary>Türkçe ve cevap önerileri</summary><p>${yoGuvenliMetin(s.tr)}</p><div class="ys-options">${options}</div></details>`;
     o.kilit = false;
   }, ysAzHareket() ? 100 : 950);
@@ -862,6 +862,12 @@ function sohbetPapaganSoyle(reaction='') {
 function ysOrnekSec(index){
   const choice=sh?.s.satirlar[sh.i]?.alternatives?.[index];
   if(choice) void sohbetGonder(choice.text);
+}
+function ysOrnekDinle(index){
+  const choice=sh?.s.satirlar[sh.i]?.alternatives?.[index];
+  if(!choice||sh?.finishing)return;
+  window.dmPapiVideoVoice?.unlock().catch(()=>{});
+  ysPapiSpeak(choice.text);
 }
 function ysAnswerReaction(turn,text,step){
   const normalize=value=>value.toLowerCase().replaceAll('’',"'").replace(/[^a-z0-9']+/g,' ').trim();
