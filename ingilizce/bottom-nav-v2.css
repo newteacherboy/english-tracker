@@ -1357,6 +1357,125 @@ html[data-dm-theme="night"] .dm-rf-val {
     padding: 8px 14px 12px !important;
     box-sizing: border-box !important;
   }
+
+  /* ==================== SIRALAMAM: IŞILTILI MERCAN KIRMIZI SEÇİLİ TUŞLAR ==================== */
+  html body #tab-meduakis .dm-arena-ranks button[aria-pressed="true"] {
+    color: #e11d48 !important;
+    -webkit-text-fill-color: #e11d48 !important;
+    border-bottom-color: #f43f5e !important;
+  }
+  html body #tab-meduakis .dm-open-filters button[aria-pressed="true"],
+  html body #tab-meduakis .dm-open-period button[aria-pressed="true"],
+  html body #tab-meduakis .dm-team-ranking-tabs button[aria-pressed="true"] {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(145deg, #ff6467 0%, #f43f5e 58%, #e11d48 100%) !important;
+    border-color: #e11d48 !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 3px 0 #9f1239, 0 6px 14px rgba(225, 29, 72, 0.28) !important;
+  }
+  html body #tab-meduakis .dm-open-filters button[aria-pressed="true"]::after,
+  html body #tab-meduakis .dm-open-period button[aria-pressed="true"]::after,
+  html body #tab-meduakis .dm-team-ranking-tabs button[aria-pressed="true"]::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -45% !important;
+    left: -95% !important;
+    width: 48% !important;
+    height: 190% !important;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent) !important;
+    transform: rotate(24deg) !important;
+    animation: dm-duel-sweep 2.6s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  html body #tab-meduakis .dm-open-filters button[aria-pressed="true"] svg,
+  html body #tab-meduakis .dm-open-period button[aria-pressed="true"] svg {
+    color: #ffffff !important;
+  }
+
+  /* ==================== TAKIMIM: DERİN TURKUAZ KULÜP + PARLAYAN ALTIN + MERCAN ==================== */
+  html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
+    background: linear-gradient(145deg, #178e96 0%, #0d616d 58%, #094550 100%) !important;
+    border: 0 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 5px 0 #062f37, 0 10px 22px rgba(9, 69, 80, 0.22) !important;
+    color: #ffffff !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 .dm-team-crest-stage {
+    border: 2.5px solid #ffd43b !important;
+    border-radius: 18px !important;
+    background: rgba(255, 255, 255, 0.14) !important;
+    box-shadow: 0 4px 12px rgba(6, 47, 55, 0.3) !important;
+    overflow: hidden !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 .dm-team-summary-actions button {
+    border-radius: 13px !important;
+    box-shadow: 0 3px 0 rgba(6, 47, 55, 0.28) !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 .dm-team-summary-actions button[data-team-action="members"] {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 .dm-team-summary-actions button[data-team-action="invite"] {
+    background: #ffffff !important;
+    color: #0d616d !important;
+    -webkit-text-fill-color: #0d616d !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-progress progress::-webkit-progress-value,
+  html body #tab-meduakis.fr-team-view .dm-team-meter-fill {
+    background: linear-gradient(90deg, #f59e0b 0%, #facc15 55%, #ffe066 100%) !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-buttons button[data-team-action="premium"] {
+    position: relative !important;
+    overflow: hidden !important;
+    background: linear-gradient(180deg, #ffe066 0%, #ffd43b 52%, #f59f00 100%) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    color: #1e1b2e !important;
+    -webkit-text-fill-color: #1e1b2e !important;
+    box-shadow: 0 4px 0 #b45309 !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-buttons button[data-team-action="premium"]::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -45% !important;
+    left: -95% !important;
+    width: 48% !important;
+    height: 190% !important;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.78), transparent) !important;
+    transform: rotate(24deg) !important;
+    animation: dm-duel-sweep 2.6s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-buttons button[data-team-action="duel"] {
+    background: linear-gradient(180deg, #ff6467 0%, #f43f5e 58%, #e11d48 100%) !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+    box-shadow: 0 4px 0 #9f1239 !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-buttons .dm-team-action-svg {
+    width: 18px !important;
+    height: 18px !important;
+    flex: none !important;
+  }
+  html body #tab-meduakis.fr-team-view .dm-team-card.dm-team-tasks,
+  html body #tab-meduakis.fr-team-view .dm-team-activity {
+    background: #ffffff !important;
+    border: 1.5px solid #f1e4e6 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 3px 0 #e5d4d8 !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-card.dm-team-tasks,
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-activity {
+    background: #1f1a28 !important;
+    border-color: #382c42 !important;
+    box-shadow: 0 3px 0 #120e18 !important;
+  }
 }
 .dm-bm-wrap {
   display: flex;

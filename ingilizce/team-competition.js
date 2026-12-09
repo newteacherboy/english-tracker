@@ -271,7 +271,7 @@
           '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
         '</div>' +
       '</div>' +
-      '<div class="dm-team-buttons">'+button('premium','<img class="dm-team-action-icon" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt=""><span>Premium Oyna</span>')+button('duel','<span class="dm-team-action-icon" aria-hidden="true">⚔</span><span>Düello Başlat</span>')+'</div>'+
+      '<div class="dm-team-buttons">'+button('premium','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/></svg><span>Premium Oyna</span>')+button('duel','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>Düello Başlat</span>')+'</div>'+
       tasks()+(activity?'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+activity+'</details>':'');
   }
 
