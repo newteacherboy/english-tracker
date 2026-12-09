@@ -636,16 +636,15 @@ function ysCycleSpeed(){
  if(!cur.muted)ysPapiReplay();
 }
 function ysCallState(state,message){const root=document.querySelector('.ys-call');if(!root)return;root.dataset.voice=state;const status=document.getElementById('ysVoiceStatus');if(status)status.textContent=message;const mic=document.getElementById('yoSMik');if(mic){mic.classList.toggle('dinliyor',state==='listening');mic.setAttribute('aria-pressed',String(state==='listening'));mic.querySelector('span').textContent=state==='listening'?'Dinliyorum…':'Konuşmak için dokun';}}
-function ysPapiSpeak(text){
+function ysPapiSpeak(input){
  sohbetMikDur();ysSpeechStop();const owner=sh,step=sh?.i;
- const cleanText=String(text||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim();
+ const rawParts=Array.isArray(input)?input:[input];
+ const parts=rawParts.map(t=>String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim()).filter(Boolean);
  const prefs=ysVoicePrefs();
- if(!cleanText||prefs.muted){ysCallState('idle',prefs.muted?'Ses kapalı · Sıra sende':'Sıra sende');return;}
+ if(!parts.length||prefs.muted){ysCallState('idle',prefs.muted?'Ses kapalı · Sıra sende':'Sıra sende');return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){ysCallState('idle','Sesli okuma bu cihazda kullanılamıyor.');return;}
- const u=new SpeechSynthesisUtterance(cleanText);
  let resolve;const finished=new Promise(r=>{resolve=r;});
  const playback={finished,resolve};ysSpeech=playback;
- u.lang='en-US';u.pitch=1.06;u.rate=prefs.rate;u.volume=1;u.dmPapiDialogue=true;
  const done=(message='Sıra sende')=>{
   if(ysSpeech!==playback)return;
   ysSpeech=null;clearTimeout(ysSpeechTimer);
@@ -654,11 +653,21 @@ function ysPapiSpeak(text){
   resolve();
  };
  const unavailable='Ses açılamadı · Tekrar dinle’ye dokun';
- u.onstart=()=>{if(ysSpeech!==playback)return;document.querySelectorAll('.ys-call-character,.ys-ust-kus').forEach(e=>e.dataset.speaking='true');ysCallState('speaking','Papi konuşuyor…');};
- u.onend=()=>done();u.onerror=()=>done(unavailable);
+ const totalLen=parts.reduce((n,p)=>n+p.length,0);
  ysCallState('loading','Papi’nin sesi hazırlanıyor…');
- ysSpeechTimer=setTimeout(()=>{done(unavailable);window.speechSynthesis?.cancel();},Math.max(30000,7000+cleanText.length*300/prefs.rate));
- try{speechSynthesis.speak(u);}catch{done(unavailable);}
+ ysSpeechTimer=setTimeout(()=>{done(unavailable);window.speechSynthesis?.cancel();},Math.max(30000,7000+totalLen*300/prefs.rate));
+ let idx=0;
+ function speakNext(){
+  if(ysSpeech!==playback)return;
+  if(idx>=parts.length){done();return;}
+  const u=new SpeechSynthesisUtterance(parts[idx++]);
+  u.lang='en-US';u.pitch=1.06;u.rate=prefs.rate;u.volume=1;u.dmPapiDialogue=true;
+  u.onstart=()=>{if(ysSpeech!==playback)return;document.querySelectorAll('.ys-call-character,.ys-ust-kus').forEach(e=>e.dataset.speaking='true');ysCallState('speaking','Papi konuşuyor…');};
+  u.onend=()=>{if(ysSpeech!==playback)return;if(idx<parts.length)setTimeout(speakNext,120);else done();};
+  u.onerror=()=>{if(ysSpeech!==playback)return;if(idx<parts.length)setTimeout(speakNext,60);else done(unavailable);};
+  try{speechSynthesis.speak(u);}catch{done(unavailable);}
+ }
+ speakNext();
 }
 function ysSpeechStop(){
  clearTimeout(ysSpeechTimer);
@@ -673,7 +682,7 @@ function ysPapiReact(button){
  ysPapiReplay();
  setTimeout(()=>button.classList.remove('ys-papi-react'),700);
 }
-function ysPapiReplay(){if(sh&&!sh.finishing&&!sh.promptPending)ysPapiSpeak(sh.spokenLine||sh.s.satirlar[sh.i]?.p||'');}
+function ysPapiReplay(){if(sh&&!sh.finishing&&!sh.promptPending)ysPapiSpeak(sh.spokenParts||sh.spokenLine||sh.s.satirlar[sh.i]?.p||'');}
 function sohbetDurdur(){sohbetMikDur();ysSpeechStop();ysCallState('idle','Durduruldu · Hazır olduğunda devam et');}
 function ysTranscript(open){const panel=document.getElementById('ysTranscript');if(!panel)return;panel.hidden=!open;document.getElementById('ysTranscriptButton')?.setAttribute('aria-expanded',String(open));if(open){panel.querySelector('button')?.focus();const flow=document.getElementById('yoSAkis');flow.scrollTop=flow.scrollHeight;}else document.getElementById('ysTranscriptButton')?.focus();}
 document.addEventListener('keydown',e=>{const panel=document.getElementById('ysTranscript');if(!panel||panel.hidden)return;if(e.key==='Escape'){e.preventDefault();ysTranscript(false);}if(e.key==='Tab'){e.preventDefault();panel.querySelector('button')?.focus();}});
@@ -793,6 +802,7 @@ function sohbetBasla(i, kaynak) {
   overlay.innerHTML='<section class="ys-start-card"><button type="button" class="ys-start-close" aria-label="Kapat">×</button><h2>'+yoGuvenliMetin(d.ad)+'</h2><p>'+d.sv+' · '+(i+1)+'. durak · '+d.satirlar.length+' konuşma adımı</p>'+(trial&&!trial.premium?'<p>'+trial.remaining+' ücretsiz hakkından 1’i kullanılacak.</p>':'')+'<button type="button" class="yo-btn" data-ys-start>Başlat</button><p role="status" class="ys-start-status"></p></section>';
   document.body.append(overlay);const prior=document.activeElement;const close=()=>{overlay.remove();prior?.focus?.();};overlay.querySelector('.ys-start-close').onclick=close;overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const b=[...overlay.querySelectorAll('button:not(:disabled)')];if(b.length){e.preventDefault();b[(b.indexOf(document.activeElement)+(e.shiftKey?-1:1)+b.length)%b.length].focus();}}});overlay.onclick=e=>{if(e.target===overlay)close();};
   const runId=crypto.randomUUID();overlay.querySelector('[data-ys-start]').onclick=async()=>{
+   window.dmSharedVoice?.unlock?.();
    window.dmRoutePracticeFlight?.prepare?.();
    const b=overlay.querySelector('[data-ys-start]');b.disabled=true;const status=overlay.querySelector('.ys-start-status');status.textContent='Sohbet açılıyor…';
    try{const run=await window.dmPapiChat.request('start',{dialogueId:d.id,runId});if(!overlay.isConnected)return;overlay.remove();sohbetDuragiBaslat(i,kaynak,runId,run);}catch(e){if(!overlay.isConnected)return;status.textContent=e.message;b.disabled=false;}
@@ -840,7 +850,8 @@ function sohbetPapaganSoyle(reaction='') {
   o.kilit = true;
   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent='';
   o.promptPending = true;
-  o.spokenLine = [reaction,s.p].filter(Boolean).join(' ');
+  o.spokenParts = [reaction,s.p].filter(Boolean);
+  o.spokenLine = o.spokenParts.join(' ');
   let yaziyor = sohbetBalon('p ys-yaziyor', '<i></i><i></i><i></i>');
   document.getElementById('yoSIpucu').innerHTML = '';
   setTimeout(() => {
@@ -849,7 +860,7 @@ function sohbetPapaganSoyle(reaction='') {
     if (yaziyor) yaziyor.remove();
     sohbetBalon('p', yoGuvenliMetin(o.spokenLine));
     document.getElementById('ysCurrentQuestion').textContent=o.spokenLine;
-    ysPapiSpeak(o.spokenLine);
+    ysPapiSpeak(o.spokenParts);
     const examples=[s.ornek,s.alternatives?.[0]?.text].filter(Boolean).map(yoGuvenliMetin);
     document.getElementById('yoSIpucu').innerHTML = `💡 ${yoGuvenliMetin(s.tr)} <i>${examples.join(' / ')}</i>`;
     o.kilit = false;
