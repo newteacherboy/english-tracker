@@ -56,6 +56,57 @@ function playSfx(good){
  }catch{}
 }
 
+function playSplatSfx(){
+ if(isMuted())return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!sfxCtx)sfxCtx=new AC();
+  if(sfxCtx.state==='suspended')void sfxCtx.resume().catch(()=>{});
+  const t=sfxCtx.currentTime;
+  // Soft snowy impact thud
+  const osc=sfxCtx.createOscillator(),g=sfxCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(150,t);osc.frequency.exponentialRampToValueAtTime(48,t+.16);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.28,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+.18);
+  osc.connect(g);g.connect(sfxCtx.destination);osc.start(t);osc.stop(t+.2);
+  osc.onended=()=>{osc.disconnect();g.disconnect();};
+  // Crisp snow splat noise burst
+  const len=Math.floor(sfxCtx.sampleRate*.22),buf=sfxCtx.createBuffer(1,len,sfxCtx.sampleRate),ch=buf.getChannelData(0);
+  for(let i=0;i<len;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/len,1.6);
+  const src=sfxCtx.createBufferSource();src.buffer=buf;
+  const flt=sfxCtx.createBiquadFilter();flt.type='bandpass';flt.frequency.setValueAtTime(1400,t);flt.Q.setValueAtTime(.8,t);
+  const ng=sfxCtx.createGain();ng.gain.setValueAtTime(.32,t);ng.gain.exponentialRampToValueAtTime(.001,t+.22);
+  src.connect(flt);flt.connect(ng);ng.connect(sfxCtx.destination);src.start(t);
+  src.onended=()=>{src.disconnect();flt.disconnect();ng.disconnect();};
+ }catch{}
+}
+async function playSnowballSplat(s){
+ if(session!==s)return;
+ const layer=document.createElement('div');
+ layer.className='kt-splat-layer';
+ layer.setAttribute('aria-hidden','true');
+ layer.innerHTML='<div class="kt-splat-ball"></div><div class="kt-splat-hit">'+
+  '<svg viewBox="0 0 360 360" class="kt-splat-svg">'+
+   '<defs><radialGradient id="ktSnowGrad" cx="42%" cy="35%" r="65%"><stop offset="0%" stop-color="#ffffff"/><stop offset="72%" stop-color="#edf6ff"/><stop offset="100%" stop-color="#c9e2f8"/></radialGradient></defs>'+
+   '<g fill="url(#ktSnowGrad)" stroke="#d6eafb" stroke-width="4">'+
+    '<path d="M180 56 C206 54 218 88 242 84 C268 79 286 108 274 134 C298 148 310 182 286 202 C298 228 272 258 246 248 C236 278 206 298 182 280 C156 302 122 284 116 254 C86 262 62 232 76 206 C50 188 60 150 86 138 C74 112 96 82 124 90 C142 64 160 58 180 56 Z"/>'+
+    '<circle cx="72" cy="86" r="14"/><circle cx="292" cy="96" r="12"/><circle cx="304" cy="248" r="15"/><circle cx="66" cy="264" r="11"/><circle cx="192" cy="316" r="13"/><circle cx="144" cy="38" r="9"/><circle cx="244" cy="48" r="8"/><circle cx="322" cy="168" r="10"/><circle cx="40" cy="176" r="9"/>'+
+   '</g>'+
+   '<g class="kt-splat-drips" fill="#f4faff">'+
+    '<path d="M138 266 c0 18 14 26 14 40 a7 7 0 0 1-14 0 c0-14 0-22 0-40z"/>'+
+    '<path d="M214 264 c0 22 12 34 12 52 a6 6 0 0 1-12 0 c0-18 0-30 0-52z"/>'+
+    '<path d="M174 278 c0 16 10 24 10 38 a5 5 0 0 1-10 0 c0-14 0-22 0-38z"/>'+
+   '</g>'+
+  '</svg>'+
+ '</div>';
+ s.root.append(layer);
+ await wait(190);
+ if(session!==s)return;
+ layer.classList.add('is-splat');
+ s.root.querySelector('.kt-game')?.classList.add('kt-shake');
+ playSplatSfx();
+ await wait(1050);
+ layer.remove();
+}
 function shuffle(items){
  const copy=items.slice();
  for(let i=copy.length-1;i>0;i--){
@@ -219,7 +270,8 @@ function intro(s,access){
  startButton.focus();
 }
 function renderSolo(s,question){
- s.root.innerHTML=arenaMarkup('<div class="kt-targets"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
+ s.root.innerHTML=arenaMarkup('<div class="kt-xp-hud" data-xp-hud aria-live="polite"><span class="kt-xp-icon" aria-hidden="true">⚡</span><strong data-xp-val>0 XP</strong><span class="kt-xp-float" data-xp-float aria-hidden="true">+3 XP</span></div>'+
+  '<div class="kt-targets"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
   '<div class="kt-prompt"><div><small>ATIŞINDAKİ İNGİLİZCE</small><strong data-word></strong></div><button type="button" data-voice aria-label="İngilizceyi dinle">🔊</button></div>')+
   '<div class="kt-feedback" role="status" data-feedback></div><button type="button" class="kt-main kt-retry" data-retry hidden>Atışı yeniden gönder</button>';
  connectArena(s,1);
@@ -228,13 +280,25 @@ function renderSolo(s,question){
  s.root.querySelector('[data-retry]').onclick=()=>answer(s,s.pendingPick,true);
  showQuestion(s,question);
 }
+function updateSoloXp(s,gained=false){
+ const hud=s.root.querySelector('[data-xp-hud]');
+ const val=s.root.querySelector('[data-xp-val]');
+ if(!hud||!val)return;
+ val.textContent=(s.totals?.runXp||0)+' XP';
+ if(gained){
+  hud.classList.remove('is-pop');
+  void hud.offsetWidth;
+  hud.classList.add('is-pop');
+ }
+}
 function showQuestion(s,question){
  if(!question){soloResult(s,s.totals);return;}
  s.question=question;
  s.locked=false;
  s.shownAt=performance.now();
- const meta=stageName(question.stage)+' · '+s.totals.runXp+' XP · '+(2-s.totals.wrongCount)+' hata hakkı';
+ const meta=stageName(question.stage)+' · '+(2-s.totals.wrongCount)+' hata hakkı';
  s.root.querySelector('[data-meta]').textContent=meta;
+ updateSoloXp(s,false);
  s.root.querySelector('[data-word]').textContent=question.en;
  s.root.querySelector('[data-feedback]').textContent='Türkçe anlamı seç.';
  s.root.querySelectorAll('[data-pick]').forEach((button,i)=>{
@@ -265,6 +329,7 @@ async function answer(s,pick,retry=false){
   playSfx(!!reply.correct);
   if(reply.correct){
    buttons[pick].classList.add('kt-is-correct');
+   updateSoloXp(s,true);
   }else{
    buttons[pick].classList.add('kt-miss');
    buttons.find(button=>button.textContent===reply.answer)?.classList.add('kt-is-correct');
@@ -274,9 +339,13 @@ async function answer(s,pick,retry=false){
   if(session!==s)return;
   if(reply.correct)feedback.textContent='İsabet! +3 XP';
   else feedback.textContent='Doğru cevap: '+reply.answer;
-  await wait(reply.correct?420:1800);
+  await wait(reply.correct?420:1400);
   if(session!==s)return;
-  if(reply.done)soloResult(s,reply);
+  if(reply.done){
+   if(!reply.complete)await playSnowballSplat(s);
+   if(session!==s)return;
+   soloResult(s,reply);
+  }
   else showQuestion(s,reply.question);
  }catch(error){
   if(session!==s)return;
