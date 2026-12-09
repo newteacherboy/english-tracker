@@ -300,7 +300,7 @@ window.dmDuelHomeAc=function(){
       <span class="dm-dv3-cta-shine" aria-hidden="true"></span>
       <span class="dm-dv3-cta-gloss" aria-hidden="true"></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/></svg>
-      <span>Şimdi Savaş</span>
+      <span class="dm-dv3-cta-text">Şimdi Savaş</span>
      </button>
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-a" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>

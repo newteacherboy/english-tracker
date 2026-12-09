@@ -65,7 +65,7 @@
       const index = destinations.indexOf(target);
       if (!icon || index < 0) continue;
 
-      icon.querySelectorAll('.dm-nav-art, > img').forEach(el => {
+      icon.querySelectorAll('.dm-nav-art, img').forEach(el => {
         el.style.setProperty('display', 'none', 'important');
       });
 

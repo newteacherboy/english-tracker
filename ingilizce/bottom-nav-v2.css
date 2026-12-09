@@ -321,11 +321,13 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-page.dm-duel-v3 {
 
 #dmDuelHome.dm-duel-v3 .dm-dv3-inner {
   width: min(100%, 480px);
+  min-height: 100%;
   margin: 0 auto;
-  padding: 14px 14px 20px;
+  padding: 14px 14px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  justify-content: space-between;
+  gap: clamp(12px, 2dvh, 20px);
 }
 
 #dmDuelHome.dm-duel-v3 .dm-dv3-head {
@@ -465,7 +467,7 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-history {
 }
 
 #dmDuelHome.dm-duel-v3 .dm-dv3-cta svg,
-#dmDuelHome.dm-duel-v3 .dm-dv3-cta span {
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-text {
   position: relative;
   z-index: 2;
 }
@@ -473,29 +475,30 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-history {
 #dmDuelHome.dm-duel-v3 .dm-dv3-cta svg {
   width: 19px;
   height: 19px;
+  flex: none;
 }
 
 #dmDuelHome.dm-duel-v3 .dm-dv3-cta-gloss {
-  position: absolute;
+  position: absolute !important;
   left: 14px;
   right: 14px;
   top: 4px;
   height: 8px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.42);
+  background: rgba(255, 255, 255, 0.45);
   pointer-events: none;
   z-index: 1;
 }
 
 #dmDuelHome.dm-duel-v3 .dm-dv3-cta-shine {
-  position: absolute;
-  top: -50%;
-  left: -80%;
-  width: 42%;
-  height: 200%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.68) 50%, rgba(255, 255, 255, 0) 100%);
-  transform: rotate(25deg);
-  animation: dm-duel-sweep 2.8s ease-in-out infinite;
+  position: absolute !important;
+  top: -45%;
+  left: -90%;
+  width: 50%;
+  height: 190%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.82) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(24deg);
+  animation: dm-duel-sweep 2.4s ease-in-out infinite;
   pointer-events: none;
   z-index: 1;
 }
@@ -535,9 +538,10 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-history {
 
 #dmDuelHome.dm-duel-v3 .dm-dv3-card {
   width: 100%;
+  min-height: 76px;
   border: 1.5px solid #f1e4e6;
   border-radius: 18px;
-  padding: 12px;
+  padding: 14px 12px;
   background: #ffffff;
   color: #1e1b2e;
   box-shadow: 0 3px 0 #e5d4d8;
