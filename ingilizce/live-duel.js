@@ -1254,7 +1254,7 @@ function result(d, opp, r) {
         againLabel: d.kind === 'papi' ? '🔄 Papi ile Rövanş' : '🔄 Tekrar Oyna',
         closeLabel: 'Düelloya Dön'
       })
-    : `<h2 class="ld-title">${win ? 'KAZANDIN!' : draw ? 'BERABERE!' : 'İYİ MÜCADELE!'}</h2><p class="ld-sub">${esc(sub)}</p><button type="button" class="ld-primary" data-again>Tekrar Oyna</button><button type="button" class="ld-ghost" data-close>Düelloya Dön</button>`;
+    : `<h2 class="ld-title">${win ? 'KAZANDIN!' : draw ? 'BERABERE!' : 'KAYBETTİN!'}</h2><p class="ld-sub">${esc(sub)}</p><button type="button" class="ld-primary" data-again>Tekrar Oyna</button><button type="button" class="ld-ghost" data-close>Düelloya Dön</button>`;
   const el = openLayer('ld-result dm-dr-host' + (win ? ' ld-win' : ''), markup, () => done());
   const owner = token();
   const getCredit = () => rpc('dm_team_duel_credit',{p_duel:d.id},owner).then(credit=>credit.ok ? credit : null).catch(()=>null);

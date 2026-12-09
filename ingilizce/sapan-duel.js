@@ -122,6 +122,13 @@
   function leave(s) {
     if (s.practice) return close();
     s.userCancelled = true;
+    if (s.waitView) {
+      const oldId = s.id;
+      const owner = s.owner;
+      close();
+      if (oldId) void call('cancel', oldId, null, owner).catch(() => {});
+      return;
+    }
     void change(s, 'cancel');
   }
 
@@ -242,7 +249,8 @@
           document.dispatchEvent(new Event('dm:state'));
         }
       } else {
-        const actions = s.waitView && !s.userCancelled
+        if (s.userCancelled) return close();
+        const actions = s.waitView
           ? [['Papi ile Oyna', () => { close(); startPapi(); }], ['Kapat', close]]
           : [['Kapat', close]];
         showPanel(name, s.waitView ? 'Davet kapandı veya bekleme süresi doldu.' : 'Düello sona erdi.', actions);
@@ -568,7 +576,7 @@
     if (s === purchase?.session) return;
     if (s.waitView && s.match?.state === 'invited') {
       const rem = Math.max(0, Math.ceil((s.inviteUntil - Date.now()) / 1000));
-      s.waitView.progress(rem, s.match.quick ? 15 : 30);
+      s.waitView.progress(rem, s.match.quick ? 10 : 30);
       if (rem <= 0 && s.match.quick && !s.changing && !s.userCancelled) {
         return fallbackToPapi(s);
       }

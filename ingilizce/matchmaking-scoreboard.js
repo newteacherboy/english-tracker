@@ -26,7 +26,7 @@
 
   const DEFAULT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M9.5 17.5 21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/></svg>';
 
-  const PAPI_WARRIOR_SVG = `<svg class="dm-mb-papi-svg" viewBox="20 15 360 355" aria-hidden="true">
+  const PAPI_WARRIOR_SVG = `<svg class="dm-mb-papi-svg" width="88" height="88" viewBox="20 15 360 355" aria-hidden="true">
     <defs>
       <radialGradient id="dmMbBody" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#5FE3D5"/><stop offset=".55" stop-color="#22BFB2"/><stop offset="1" stop-color="#128E8F"/></radialGradient>
       <linearGradient id="dmMbWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1DAFA6"/><stop offset=".7" stop-color="#1688A3"/><stop offset="1" stop-color="#6A47E8"/></linearGradient>
@@ -70,7 +70,7 @@
     <path d="M282 208 C 322 196, 338 224, 328 258 C 322 274, 298 276, 288 260 C 278 244, 274 224, 282 208 Z" fill="url(#dmMbWing)"/>
   </svg>`;
 
-  const PAPI_SILHOUETTE_SVG = `<svg class="dm-mb-sil-svg" viewBox="20 15 360 355" aria-hidden="true">
+  const PAPI_SILHOUETTE_SVG = `<svg class="dm-mb-sil-svg" width="88" height="88" viewBox="20 15 360 355" aria-hidden="true">
     <g fill="#0c2b34" stroke="#2dd4bf" stroke-width="5" stroke-opacity=".58">
       <path d="M186 124 C 168 104, 156 84, 154 64 C 172 72, 190 94, 198 120 Z"/>
       <path d="M214 120 C 226 98, 240 84, 254 76 C 250 96, 236 114, 220 126 Z"/>
@@ -107,7 +107,7 @@
           '<div class="dm-matchboard-player dm-mb-card is-self">' +
             '<div class="dm-mb-papi-stage" aria-hidden="true">' + PAPI_WARRIOR_SVG + '</div>' +
             '<div class="dm-mb-card-body">' +
-              '<div class="dm-mb-card-top"><span class="dm-mb-tag is-self">Sen</span><span data-match-self class="dm-matchboard-avatar dm-mb-mini-avatar"></span></div>' +
+              '<div class="dm-mb-card-top"><span class="dm-mb-tag is-self">Sen</span><span data-match-self class="dm-matchboard-avatar" hidden></span></div>' +
               '<b data-match-self-name>Sen</b>' +
               '<small data-match-self-meta>Hazır</small>' +
             '</div>' +
