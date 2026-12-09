@@ -1,118 +1,168 @@
-/* Coral-red vector student dock (0 raster images, pure SVG + CSS, elevated sparkling Düello tab). */
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
-  --dock-surface: #ffffff;
-  --dock-border: #f1e4e6;
-  --dock-lip: #e7d3d7;
-  --dock-shadow: rgba(190, 18, 60, 0.11);
-  --dock-muted: #94a3b8;
-  --dock-coral: #f43f5e;
-  --dock-coral-top: #ff5e62;
-  --dock-coral-deep: #be123c;
-  --dock-coral-ink: #e11d48;
-  --dm-dock-active-bg: transparent;
-  --dm-dock-active-edge: transparent;
+/* Coral-red vector student dock + Final Düello v3 (0 raster images, pure SVG + CSS).
+   Placed in @layer approvedAdventureDock so !important cleanly beats both bottom-nav.css and @layer bilgiIslands. */
+@layer approvedAdventureDock {
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on,
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on:not(:has(> [data-ekran="tab-dunya"].active)) {
+    --dock-surface: #ffffff;
+    --dock-border: #f1e4e6;
+    --dock-lip: #e7d3d7;
+    --dock-shadow: rgba(190, 18, 60, 0.11);
+    --dock-muted: #94a3b8;
+    --dock-coral: #f43f5e;
+    --dock-coral-top: #ff5e62;
+    --dock-coral-deep: #be123c;
+    --dock-coral-ink: #e11d48;
+    --dm-dock-active-bg: transparent;
+    --dm-dock-active-edge: transparent;
 
-  position: fixed !important;
-  left: 50% !important;
-  right: auto !important;
-  bottom: max(10px, var(--bi-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
-  transform: translateX(-50%) !important;
-  width: min(calc(100% - 16px), 640px) !important;
-  max-width: 640px !important;
-  height: 64px !important;
-  min-height: 64px !important;
-  display: flex !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: space-between !important;
-  gap: 2px !important;
-  padding: 0 6px !important;
-  margin: 0 !important;
-  border: 1.5px solid var(--dock-border) !important;
-  border-radius: 22px !important;
-  background: var(--dock-surface) !important;
-  box-shadow: 0 4px 0 var(--dock-lip), 0 10px 24px var(--dock-shadow) !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  overflow: visible !important;
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: max(10px, var(--bi-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+    transform: translateX(-50%) !important;
+    width: min(calc(100% - 16px), 640px) !important;
+    max-width: 640px !important;
+    height: 64px !important;
+    min-height: 64px !important;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 2px !important;
+    padding: 0 6px !important;
+    margin: 0 !important;
+    border: 1.5px solid var(--dock-border) !important;
+    border-radius: 22px !important;
+    background: var(--dock-surface) !important;
+    box-shadow: 0 4px 0 var(--dock-lip), 0 10px 24px var(--dock-shadow) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    overflow: visible !important;
+  }
+
+  html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on,
+  html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on:not(:has(> [data-ekran="tab-dunya"].active)) {
+    --dock-surface: #1e1a24;
+    --dock-border: #3d2c36;
+    --dock-lip: #120e17;
+    --dock-shadow: rgba(0, 0, 0, 0.42);
+    --dock-muted: #9ca3af;
+    --dock-coral-ink: #fb7185;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    position: relative !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    height: 56px !important;
+    min-height: 56px !important;
+    padding: 2px 0 !important;
+    margin: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 2px !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    color: var(--dock-muted) !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:hover,
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran].active {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:focus-visible {
+    outline: 2.5px solid var(--dock-coral) !important;
+    outline-offset: 2px !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-icon {
+    position: relative !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 38px !important;
+    height: 32px !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    clip-path: none !important;
+    font-size: 0 !important;
+    pointer-events: none !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > .dm-nav-art,
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > img,
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .nav-akis-rozet {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: none !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
+    display: block !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    font: 800 10px/1.15 Nunito, system-ui, sans-serif !important;
+    letter-spacing: -0.01em !important;
+    text-align: center !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    color: var(--dock-muted) !important;
+    -webkit-text-fill-color: var(--dock-muted) !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .bn-label {
+    color: var(--dock-coral-ink) !important;
+    -webkit-text-fill-color: var(--dock-coral-ink) !important;
+  }
+
+  /* 1st tab: Elevated, larger, glossy & sparkling Düello hero button */
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] {
+    justify-content: flex-end !important;
+    padding-bottom: 4px !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+    width: 52px !important;
+    height: 52px !important;
+    margin-top: -24px !important;
+  }
+
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
+    color: var(--dock-coral-ink) !important;
+    -webkit-text-fill-color: var(--dock-coral-ink) !important;
+    font-weight: 900 !important;
+    margin-top: 2px !important;
+  }
+
+  @media (max-width: 360px) {
+    html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
+      width: calc(100% - 10px) !important;
+      padding: 0 3px !important;
+    }
+    html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
+      font-size: 9px !important;
+    }
+    html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+      width: 46px !important;
+      height: 46px !important;
+      margin-top: -20px !important;
+    }
+  }
 }
 
-html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
-  --dock-surface: #1e1a24;
-  --dock-border: #3d2c36;
-  --dock-lip: #120e17;
-  --dock-shadow: rgba(0, 0, 0, 0.42);
-  --dock-muted: #9ca3af;
-  --dock-coral-ink: #fb7185;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
-  position: relative !important;
-  flex: 1 1 0 !important;
-  min-width: 0 !important;
-  height: 56px !important;
-  min-height: 56px !important;
-  padding: 2px 0 !important;
-  margin: 0 !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 2px !important;
-  border: 0 !important;
-  border-radius: 14px !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow: visible !important;
-  color: var(--dock-muted) !important;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:hover {
-  background: transparent !important;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:focus-visible {
-  outline: 2.5px solid var(--dock-coral) !important;
-  outline-offset: 2px !important;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-icon {
-  position: relative !important;
-  display: flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  width: 38px !important;
-  height: 32px !important;
-  margin: 0 !important;
-  overflow: visible !important;
-  clip-path: none !important;
-  font-size: 0 !important;
-  pointer-events: none !important;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > .dm-nav-art,
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > img,
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .nav-akis-rozet {
-  display: none !important;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
-  display: block !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  height: auto !important;
-  min-height: 0 !important;
-  font: 800 10px/1.15 Nunito, system-ui, sans-serif !important;
-  letter-spacing: -0.01em !important;
-  text-align: center !important;
-  white-space: nowrap !important;
-  overflow: hidden !important;
-  text-overflow: ellipsis !important;
-  color: var(--dock-muted) !important;
-  -webkit-text-fill-color: var(--dock-muted) !important;
-}
-
-/* Normal vector icon pill */
+/* Vector icon inner styles */
 #bottomNavMobile .dm-nv2 {
   display: none;
 }
@@ -125,7 +175,7 @@ html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn
   width: 36px;
   height: 30px;
   border-radius: 12px;
-  color: var(--dock-muted);
+  color: var(--dock-muted, #94a3b8);
   transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
 }
 
@@ -135,28 +185,10 @@ html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn
   display: block;
 }
 
-/* Active state for regular 5 tabs */
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .dm-nv2 {
-  background: linear-gradient(180deg, var(--dock-coral-top) 0%, var(--dock-coral) 100%);
+#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .dm-nv2 {
+  background: linear-gradient(180deg, #ff5e62 0%, #f43f5e 100%);
   color: #ffffff;
-  box-shadow: 0 3px 0 var(--dock-coral-deep);
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .bn-label {
-  color: var(--dock-coral-ink) !important;
-  -webkit-text-fill-color: var(--dock-coral-ink) !important;
-}
-
-/* 1st tab: Elevated, larger, glossy & sparkling Düello hero button */
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] {
-  justify-content: flex-end !important;
-  padding-bottom: 4px !important;
-}
-
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
-  width: 52px !important;
-  height: 52px !important;
-  margin-top: -26px !important;
+  box-shadow: 0 3px 0 #be123c;
 }
 
 #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
@@ -245,11 +277,11 @@ html[data-dm-theme="night"] #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
   animation: dm-duel-twinkle 2.1s ease-in-out 0.9s infinite;
 }
 
-html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
-  color: var(--dock-coral-ink) !important;
-  -webkit-text-fill-color: var(--dock-coral-ink) !important;
-  font-weight: 900 !important;
-  margin-top: 2px !important;
+@media (max-width: 360px) {
+  #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
+    width: 46px;
+    height: 46px;
+  }
 }
 
 @keyframes dm-duel-sweep {
@@ -269,28 +301,485 @@ html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn
   50% { filter: brightness(1.07); }
 }
 
-@media (max-width: 360px) {
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
-    width: calc(100% - 10px) !important;
-    padding: 0 3px !important;
-  }
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
-    font-size: 9px !important;
-  }
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon,
-  #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
-    width: 46px !important;
-    height: 46px !important;
-  }
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
-    margin-top: -22px !important;
-  }
+/* ==================== FINAL DÜELLO SAYFASI (dm-duel-v3) ==================== */
+#dmDuelHome.dm-duel-page.dm-duel-v3 {
+  position: fixed;
+  z-index: 100000010;
+  inset: 0;
+  padding: env(safe-area-inset-top, 0px) 0 calc(var(--dm-duel-bottom, 82px) + 12px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: #fffbfb;
+  color: #1e1b2e;
+  font-family: Nunito, system-ui, sans-serif;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-page.dm-duel-v3 {
+  background: #14111a;
+  color: #f8fafc;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-inner {
+  width: min(100%, 480px);
+  margin: 0 auto;
+  padding: 14px 14px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-head h2 {
+  margin: 0;
+  font: 950 24px/1.1 Nunito, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  color: inherit;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-history {
+  border: 0;
+  background: none;
+  padding: 6px 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font: 850 13px/1 Nunito, system-ui, sans-serif;
+  color: #e11d48;
+  cursor: pointer;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-history {
+  color: #fb7185;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-history svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* Mercan Kırmızı Hero Kartı */
+#dmDuelHome.dm-duel-v3 .dm-dv3-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 16px 16px 14px;
+  background: linear-gradient(145deg, #ff6467 0%, #f43f5e 58%, #e11d48 100%);
+  box-shadow: 0 5px 0 #b91c3c, 0 12px 24px rgba(225, 29, 72, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-hero::before,
+#dmDuelHome.dm-duel-v3 .dm-dv3-hero::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-hero::before {
+  width: 170px;
+  height: 170px;
+  right: -40px;
+  top: -45px;
+  background: rgba(255, 228, 230, 0.16);
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-hero::after {
+  width: 150px;
+  height: 150px;
+  left: 48%;
+  bottom: -48px;
+  background: rgba(159, 18, 57, 0.26);
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-hero-top {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-kicker {
+  display: block;
+  font: 900 13px/1.2 Nunito, system-ui, sans-serif;
+  color: #fef08a;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-tagline {
+  margin: 4px 0 0;
+  font: 950 21px/1.15 Nunito, system-ui, sans-serif;
+  color: #ffffff;
+  letter-spacing: -0.01em;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-papi {
+  width: 132px;
+  height: 104px;
+  flex: none;
+  overflow: visible;
+  filter: drop-shadow(0 6px 10px rgba(136, 19, 55, 0.36));
+}
+
+/* Parlak Işıltılı Şimdi Savaş Butonu */
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-wrap {
+  position: relative;
+  z-index: 1;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  border-radius: 16px;
+  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(180deg, #ffe066 0%, #ffd43b 48%, #f59f00 100%);
+  color: #1e1b2e;
+  font: 950 16px/1 Nunito, system-ui, sans-serif;
+  box-shadow:
+    0 4px 0 #b45309,
+    0 6px 18px rgba(255, 212, 59, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.65);
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #b45309, 0 2px 8px rgba(255, 212, 59, 0.35);
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta svg,
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta span {
+  position: relative;
+  z-index: 2;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta svg {
+  width: 19px;
+  height: 19px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-gloss {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  top: 4px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.42);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-shine {
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 42%;
+  height: 200%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.68) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(25deg);
+  animation: dm-duel-sweep 2.8s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-sparkle {
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-sparkle-a {
+  width: 14px;
+  height: 14px;
+  top: -7px;
+  right: 12px;
+  color: #fffbeb;
+  filter: drop-shadow(0 0 5px #ffe066);
+  animation: dm-duel-twinkle 2s ease-in-out infinite;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-sparkle-b {
+  width: 11px;
+  height: 11px;
+  bottom: -6px;
+  left: 16px;
+  color: #fef08a;
+  filter: drop-shadow(0 0 4px #ffe066);
+  animation: dm-duel-twinkle 2s ease-in-out 0.85s infinite;
+}
+
+/* Ön Planda 2x2 Oyun Modu Kartları */
+#dmDuelHome.dm-duel-v3 .dm-dv3-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-card {
+  width: 100%;
+  border: 1.5px solid #f1e4e6;
+  border-radius: 18px;
+  padding: 12px;
+  background: #ffffff;
+  color: #1e1b2e;
+  box-shadow: 0 3px 0 #e5d4d8;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.15s ease;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-card:hover {
+  border-color: #fda4af;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-card:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #e5d4d8;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-card {
+  background: #1f1a28;
+  border-color: #382c42;
+  color: #f8fafc;
+  box-shadow: 0 3px 0 #120e18;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  flex: none;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-quiz { background: #ffe4e6; color: #e11d48; border-color: #fecdd3; }
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-race { background: #e0f2fe; color: #0284c7; border-color: #bae6fd; }
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-sapan { background: #fef3c7; color: #d97706; border-color: #fde68a; }
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-rally { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; }
+#dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-friend { background: #ffd43b; color: #1e1b2e; box-shadow: 0 2px 0 #ca8a04; }
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-copy b {
+  font: 900 14px/1.15 Nunito, system-ui, sans-serif;
+  color: inherit;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-copy small {
+  font: 700 11px/1.2 Nunito, system-ui, sans-serif;
+  color: #7c7582;
+  margin-top: 2px;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-copy small {
+  color: #a1a1aa;
+}
+
+/* Kutusuz Ferah 3'lü İstatistik Satırı */
+#dmDuelHome.dm-duel-v3 .dm-duel-personal {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: 6px 0;
+  text-align: center;
+  font: 700 13px/1.2 Nunito, system-ui, sans-serif;
+  color: #7c7582;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-duel-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  border-right: 1px solid #efe5e7;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-duel-stat:last-child {
+  border-right: 0;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-duel-stat {
+  border-right-color: #2f2639;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-stat-top {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-stat-top svg {
+  width: 15px;
+  height: 15px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-duel-stat b {
+  font: 950 17px/1 Nunito, system-ui, sans-serif;
+  color: #1e1b2e;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-duel-stat b {
+  color: #f8fafc;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-duel-stat small {
+  font: 750 11.5px/1.1 Nunito, system-ui, sans-serif;
+  color: #7c7582;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-stat-win { color: #d97706; }
+#dmDuelHome.dm-duel-v3 .dm-dv3-stat-loss { color: #64748b; }
+#dmDuelHome.dm-duel-v3 .dm-dv3-stat-xp { color: #f43f5e; }
+
+/* Arkadaşına Meydan Oku */
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend {
+  justify-content: space-between;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-chev {
+  width: 18px;
+  height: 18px;
+  color: #e11d48;
+  flex: none;
+}
+
+/* Şimdi Savaş Oyun Seçici Modalı */
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000030;
+  background: rgba(30, 18, 28, 0.48);
+  backdrop-filter: blur(2px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker {
+  width: min(100%, 400px);
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1.5px solid #f3dce0;
+  box-shadow: 0 5px 0 #e11d48, 0 18px 36px rgba(30, 18, 28, 0.24);
+  padding: 14px;
+  color: #1e1b2e;
+}
+
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker {
+  background: #1e1a24;
+  border-color: #3d2c36;
+  color: #f8fafc;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #f43f5e;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker h3 {
+  margin: 0;
+  font: 900 17px/1.2 Nunito, system-ui, sans-serif;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-close {
+  border: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: #ffe4e6;
+  color: #e11d48;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-close svg {
+  width: 16px;
+  height: 16px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub {
+  margin: 6px 0 10px;
+  font: 700 12px/1.3 Nunito, system-ui, sans-serif;
+  color: #7c7582;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-list .dm-dv3-card {
+  padding: 10px 12px;
+  justify-content: space-between;
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-list .dm-dv3-copy {
+  flex: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
   #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel,
   #bottomNavMobile.dm-nv2-on .dm-nv2-shine,
-  #bottomNavMobile.dm-nv2-on .dm-nv2-sparkle {
+  #bottomNavMobile.dm-nv2-on .dm-nv2-sparkle,
+  #dmDuelHome.dm-duel-v3 .dm-dv3-cta-shine,
+  #dmDuelHome.dm-duel-v3 .dm-dv3-sparkle {
     animation: none !important;
   }
 }

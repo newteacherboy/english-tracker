@@ -4,7 +4,7 @@
 if (window.dmWordRace) return;
 const origin = location.origin;
 const gameURL = new URL('kelime-yarisi/index.html?v=20261129-team-race-art-20261202-pist',document.currentScript.src);
-const SEARCH_SECONDS = 15;
+const SEARCH_SECONDS = 10;
 const INVITE_SECONDS = 30;
 const duel = window.dmLiveDuel.raceBridge;
 const sleep = ms => new Promise(resolve => setTimeout(resolve,ms));
@@ -369,7 +369,9 @@ async function start(op = 'search',id = null,session = null,target = null,option
     session.id = response.id;
     session.target = target;
     session.seeking = true;
-    session.deadline = localDeadline(response.deadline,response.serverNow);
+    session.deadline = op === 'search'
+      ? Math.min(localDeadline(response.deadline,response.serverNow), Date.now() + SEARCH_SECONDS * 1000)
+      : localDeadline(response.deadline,response.serverNow);
     session.pollAt = Date.now()+2100;
     session.board?.loadRival(duel.rpc,'race',response.id,target);
     startSearchClock(session,session.deadline,searchSeconds);

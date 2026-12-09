@@ -65,6 +65,10 @@
       const index = destinations.indexOf(target);
       if (!icon || index < 0) continue;
 
+      icon.querySelectorAll('.dm-nav-art, > img').forEach(el => {
+        el.style.setProperty('display', 'none', 'important');
+      });
+
       if (!icon.querySelector('.dm-nv2')) {
         const svg = navSvgs[target] || '';
         const isDuel = target === 'tab-duel-home';

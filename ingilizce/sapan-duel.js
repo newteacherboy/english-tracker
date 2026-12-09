@@ -54,12 +54,13 @@
     const board = window.dmMatchScoreboard;
     panel = document.createElement('div');
     panel.className = 'ld-layer dm-sapan-wait';
-    panel.innerHTML = board.markup('sapan', match.quick ? 15 : 30, match.opponent,
+    panel.innerHTML = board.markup('sapan', match.quick ? 10 : 30, match.opponent,
       match.quick ? 'Rakip aranıyor' : 'Rakibin bekleniyor',
-      match.quick ? 'Rakip bulunamazsa Papi ile Sapan Düellosu başlayacak.' : 'Arkadaşın daveti kabul edince maç açılacak.');
+      match.quick ? '10 saniyede rakip bulunamazsa Papi ile Sapan Düellosu başlayacak.' : 'Arkadaşın daveti kabul edince maç açılacak.');
     document.body.append(panel);
     s.waitView = board.bind(panel, lobby.who(), match.opponent, () => leave(s));
-    s.waitView.progress(Math.ceil(match.remainingMs / 1000), match.quick ? 15 : 30, false);
+    const waitMs = match.quick ? Math.min(10000, match.remainingMs) : match.remainingMs;
+    s.waitView.progress(Math.ceil(waitMs / 1000), match.quick ? 10 : 30, false);
     panel.querySelector('[data-match-close]')?.focus();
   }
 
@@ -172,7 +173,7 @@
     if (s !== session) return;
     s.match = match;
     if (match.state === 'invited' && match.host) {
-      s.inviteUntil = Date.now() + match.remainingMs;
+      s.inviteUntil = Date.now() + (match.quick ? Math.min(10000, match.remainingMs) : match.remainingMs);
       if (!s.waitView) showWaiting(s, match);
       return;
     }

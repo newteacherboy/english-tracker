@@ -10,7 +10,7 @@ const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
 const PUSH_URL = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/push';
 const KEY = 'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 const LOBBY = 'dm-duel-lobby';
-const SEARCH_MS = 15000;
+const SEARCH_MS = 10000;
 const OFFER_MS = 30000;
 const RACE_TARGET = 8;
 const base = new URL('.', document.currentScript?.src || location.href).href;
@@ -558,7 +558,7 @@ async function startLive(options) {
   inDuel = true;
   const owner = token();
   const board = window.dmMatchScoreboard;
-  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Cümle Yarışı · Rakip aranıyor' : 'Rakip aranıyor',isRace ? 'Rakip bulunamazsa Papi ile Cümle Yarışı başlayacak.' : 'Rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Ralli Yap · Rakip aranıyor' : 'Rakip aranıyor',isRace ? '10 saniyede rakip bulunamazsa Papi ile Ralli başlayacak.' : '10 saniyede rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
   const view = board.bind(el,who(),'',cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null;
@@ -593,7 +593,7 @@ async function startLive(options) {
       view.progress(seconds,SEARCH_MS/1000);
       if (!seconds) clearInterval(clock);
     }, 180);
-    const p = await waitMatch(d.id, owner, [3000, 6000, 12000, SEARCH_MS + 600, SEARCH_MS + 3000], () => stop, onHold);
+    const p = await waitMatch(d.id, owner, [2500, 5000, 8000, SEARCH_MS + 400], () => stop, onHold);
     if (stop) return;
     holdListener = null;
     if (p?.ok && p.status === 'matched') {
