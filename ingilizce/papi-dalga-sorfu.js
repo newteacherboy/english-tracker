@@ -43,6 +43,24 @@
   const BASE_SPEED = 0.27;
   const MAX_SPEED = 0.43;
   const ROUND_SECONDS = 14;
+  const TIMED_SURF_SECONDS = 60;
+  const SURF_TARGET = 5;
+  const personalTour = () => !teamEntry && !window.dmTeacherPortalMode;
+  let tourTime = TIMED_SURF_SECONDS, tour = 1, firstTourMistake = false;
+  function nextSurfTour() {
+    if (!personalTour() || state.wordsCaught % SURF_TARGET) return;
+    tour++;
+    tourTime = TIMED_SURF_SECONDS;
+    showToast('Tur tamamlandı! Tur ' + tour, 'good');
+  }
+  function useSurfMistake(reason) {
+    if (!personalTour() || tour !== 1 || firstTourMistake) return false;
+    firstTourMistake = true;
+    state.streak = 0;
+    root.querySelector('#dsStreak').textContent = '0';
+    showToast(reason + ' · Son hata hakkın!', 'bad');
+    return true;
+  }
 
   const sprites = {};
   for (const [k, src] of [
@@ -391,13 +409,13 @@
               <div class="ds-rule-ico" style="background:#e0f2fe;color:#0284c7">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
               </div>
-              <div><b>Tek tek gelen kelimeleri yakala</b><small>Yanlış kelimeye çarparsan oyun biter — yana kay ya da zıpla!</small></div>
+              <div><b>Tek tek gelen kelimeleri yakala</b><small>Kişisel turda 60 saniyede 5 doğru kelime yakala. İlk turda bir hatadan sonra devam edebilirsin.</small></div>
             </div>
             <div class="ds-rule">
               <div class="ds-rule-ico" style="background:#dcfce7;color:#15803d">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2 4 5v6c0 5.5 3.4 10.6 8 12 4.6-1.4 8-6.5 8-12V5l-8-3z"/></svg>
               </div>
-              <div><b>Baloncuk Koruma Kalkanı Topla</b><small>Kalkan seni bir kütük çarpışmasından korur. Yanlış kelime oyunu bitirir.</small></div>
+              <div><b>Baloncuk Koruma Kalkanı Topla</b><small>Kalkan seni bir kütük çarpışmasından korur.</small></div>
             </div>
             <div class="ds-rule">
               <div class="ds-rule-ico" style="background:#fef3c7;color:#d97706">
@@ -461,7 +479,7 @@
               <div class="ds-timer-txt"><b id="dsTimer">14</b><small>sn</small></div>
             </div>
             <div class="ds-word-center">
-              <div class="ds-word-sub" id="dsWordSub">SEVİYEN · DOĞRU NİLÜFERİ YAKALA</div>
+              <div id="dsTour" role="status"></div><div class="ds-word-sub" id="dsWordSub">SEVİYEN · DOĞRU NİLÜFERİ YAKALA</div>
               <div class="ds-word-main" id="dsWord">science lab</div>
             </div>
             <button type="button" class="ds-speak-btn" id="dsSpeakBtn" aria-label="Tekrar dinle">
@@ -667,12 +685,18 @@
     const rect=canvas.getBoundingClientRect(),p=project(state.laneX,.12,rect.width,rect.height);
     sfx.good();spawnBurst(p.x,p.y-35,'#ffe066',18);emitBoardSpray(p.x,p.y,p.scale,2.2,0);
     showToast('Doğru!','good');
+    nextSurfTour();
   }
   function verifyCatch(obj){
     const ses=rewardSession,question=ses?.question;
     if(!ses||ses.waiting||!question||obj.question!==question||ses.answered.has(question.id))return;
-    obj.hit=true;ses.answered.add(question.id);
+    obj.hit=true;
     const correct=obj.pick===question.correctPick;
+    if (!correct && useSurfMistake('Yanlış kelime')) {
+      sfx.wrong();
+      return;
+    }
+    ses.answered.add(question.id);
     // Presentation is immediate. XP is updated only from the ordered server replies.
     if(correct){
       showCorrectCatch();
@@ -1410,7 +1434,8 @@
     if (!state.running) return;
     rafId = requestAnimationFrame(step);
     if (document.hidden) { state.lastFrame = ts; return; }
-    const dt = Math.min(0.05, (ts - state.lastFrame) / 1000 || 0.016);
+    const elapsed = Math.max(0, (ts - state.lastFrame) / 1000);
+    const dt = Math.min(0.05, elapsed || 0.016);
     state.lastFrame = ts;
 
     if (!surfW || !surfH) syncSurfSize();
@@ -1438,7 +1463,14 @@
       if (speedTxt !== surfLast.speed && surfHud.speed) { surfLast.speed = speedTxt; surfHud.speed.textContent = speedTxt; }
 
       state.distance += state.speed * dt;
-      if(!waiting)state.timeLeft -= dt;
+      const timed = personalTour();
+      if (!waiting) {
+        if (timed) tourTime = Math.max(0, tourTime - elapsed);
+        else state.timeLeft -= dt;
+      }
+      const goal = root.querySelector('#dsTour');
+      const goalText = timed ? 'Tur ' + tour + ' · ' + (state.wordsCaught % SURF_TARGET) + '/' + SURF_TARGET + ' doğru' : '';
+      if (goal.textContent !== goalText) goal.textContent = goalText;
 
       if (state.shieldTime > 0) {
         state.shieldTime = Math.max(0, state.shieldTime - dt);
@@ -1455,16 +1487,19 @@
       if (state.shakeTime > 0) state.shakeTime = Math.max(0, state.shakeTime - dt);
       if (state.landSquash > 0) state.landSquash = Math.max(0, state.landSquash - dt * 5);
 
-      const clampedT = Math.max(0, state.timeLeft);
+      const clampedT = timed ? tourTime : Math.max(0, state.timeLeft);
       const tSec = Math.ceil(clampedT);
       if (tSec !== surfLast.timerSec && surfHud.timer) { surfLast.timerSec = tSec; surfHud.timer.textContent = tSec; }
       if (surfHud.timerArc) {
-        surfHud.timerArc.style.strokeDashoffset = String(119.38 * (1 - clampedT / ROUND_SECONDS));
+        surfHud.timerArc.style.strokeDashoffset = String(119.38 * (1 - clampedT / (timed ? TIMED_SURF_SECONDS : ROUND_SECONDS)));
         const col = clampedT <= 4 ? '#ff5668' : '#ffe066';
         if (col !== surfLast.color) { surfLast.color = col; surfHud.timerArc.style.stroke = col; }
       }
 
-      if (!waiting && state.timeLeft <= 0) { endGame('Süre doldu!'); return; }
+      if (!waiting && clampedT <= 0) {
+        endGame(timed ? 'Süre doldu. ' + (SURF_TARGET - state.wordsCaught % SURF_TARGET) + ' doğru kelime daha gerekiyordu.' : 'Süre doldu!');
+        return;
+      }
 
       const diff = state.lane - state.laneX;
       state.laneX += diff * Math.min(1, dt * 13);
@@ -1511,7 +1546,10 @@
               state.shieldTime = 0; root.querySelector('#dsShieldPill').classList.remove('active');
               state.shakeTime = 0.18; sfx.shieldSave(); spawnBurst(playerP.x, playerP.y - 26, '#67e8f9', 18);
               showToast('Baloncuk kalkanı seni korudu!', 'shield');
-            } else { state.shakeTime = 0.28; sfx.hit(); endGame('Kütüğe çarptın!'); return; }
+            } else {
+              state.shakeTime = 0.28;sfx.hit();
+              if (!useSurfMistake('Kütüğe çarptın')) { endGame('Kütüğe çarptın!');return; }
+            }
           } else if (obj.type === 'buoy') {
             // Earlier choices keep floating until they leave the camera, but belong to their original question.
             if (state.jumpY > 42 || !isCurrentBuoy(obj)) continue;
@@ -1528,9 +1566,11 @@
               sfx.good(); spawnBurst(playerP.x, playerP.y - 35, '#ffe066', 18);
               emitBoardSpray(playerP.x, playerP.y, playerP.scale, 2.2, 0);
               showToast('Doğru!', 'good');
+              nextSurfTour();
               nextWord(true);
             } else {
-              sfx.wrong(); endGame('Yanlış kelime! Doğrusu: ' + state.currentWord.tr); return;
+              sfx.wrong();
+              if (!useSurfMistake('Yanlış kelime')) { endGame('Yanlış kelime! Doğrusu: ' + state.currentWord.tr);return; }
             }
           }
         }
@@ -1614,6 +1654,7 @@
     if (!verified&&!isPremium()) {const q=readQuota();q.used++;writeQuota(q);}
     syncButtons();
     state.running = true; state.paused = false;
+    tour=1;tourTime=TIMED_SURF_SECONDS;firstTourMistake=false;
     state.xp = 0; state.wordsCaught = 0; state.streak = 0; state.bestStreak = 0;
     state.elapsed = 0; state.distance = 0; state.slope = 0; state.speed = BASE_SPEED;
     state.lane = 0; state.laneX = 0; state.tilt = 0;
@@ -1672,7 +1713,7 @@
       const maxSpd = (state.speed / BASE_SPEED).toFixed(1) + '×';
       grView = window.dmGameResult.open({
         game: 'surf',
-        tag: state.wordsCaught + ' Kelime',
+        tag: personalTour() ? 'Tur ' + tour : state.wordsCaught + ' Kelime',
         title: state.wordsCaught >= 5 ? 'DALGALARIN KRALI!' : 'HARİKA DENEME!',
         quote: reason + ' · ' + state.wordsCaught + ' kelime yakaladın!',
         stats: [

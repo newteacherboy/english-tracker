@@ -441,6 +441,7 @@ class PapiTreasureGame {
     await this.world.loadBiome(def.islandId, effQ);
 
     this.currentLevel = def;
+    this.chestRound = null;
     this.missionIdx = 0;
     this.missionProgress = 0;
     this.mistakes = 0;
@@ -976,10 +977,81 @@ class PapiTreasureGame {
         this._showDiscoveryFlash({ icon: '🐇', glow: '#ffffff', badge: '⭐ GÖREV TAMAMLANDI!', en: 'White Rabbit', tr: 'Beyaz Tavşan Bulundu!', isMissionClear: true, duration: 1850 });
         this._advanceMission();
       } else if (m.type === 'open_chest') {
-        this.papi.triggerAction('openChest', 1.1);
-        this._advanceMission();
+        this._openChestRound();
       }
     }
+  }
+
+  _openChestRound() {
+    if (this.chestRound?.open) return;
+    const dialog = document.getElementById('chest-round');
+    const prompt = dialog.querySelector('[data-chest-prompt]');
+    const options = dialog.querySelector('[data-chest-options]');
+    const timer = dialog.querySelector('[role="timer"]');
+    const sets = [
+      ['Key', 'Anahtar', 'Köprü', 'Ağaç'],
+      ['Clue', 'İpucu', 'Kapı', 'Kaya'],
+      ['Treasure chest', 'Hazine sandığı', 'Deniz feneri', 'Kayıp harita'],
+      ['Map', 'Harita', 'Anahtar', 'Sandık'],
+      ['Bridge', 'Köprü', 'Kulübe', 'Nehir'],
+      ['Find', 'Bulmak', 'Taşımak', 'Kapatmak']
+    ];
+    const offset = ((this.currentLevel.number || 1) - 1) % sets.length;
+    let count = 0;
+    const deadline = performance.now() + 60000;
+    const cleanup = () => {
+      clearInterval(interval);
+      dialog.close();
+      this.chestRound = null;
+    };
+    const paint = () => {
+      const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
+      timer.textContent = seconds + ' sn · ' + count + '/3 işaret';
+      if (seconds) return true;
+      cleanup();
+      this._showToast('Süre doldu. Eksik işaret: ' + (3 - count) + '. Sandığı tekrar dene.', 'info');
+      return false;
+    };
+    const showSign = () => {
+      const [word, correct, ...distractors] = sets[(offset + count) % sets.length];
+      prompt.textContent = word;
+      const choices = [...distractors];
+      choices.splice(Math.floor(Math.random() * 3), 0, correct);
+      options.replaceChildren(...choices.map(choice => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'btn-ghost';
+        button.textContent = choice;
+        button.onclick = () => {
+          if (!paint()) return;
+          if (choice !== correct) {
+            this.mistakes++;
+            button.disabled = true;
+            dialog.querySelector('[data-chest-feedback]').textContent = 'Bu işaret farklı bir anlama geliyor.';
+            return;
+          }
+          count++;
+          if (count < 3) {
+            paint();
+            showSign();
+            return;
+          }
+          cleanup();
+          this.papi.triggerAction('openChest', 1.1);
+          this._advanceMission();
+        };
+        return button;
+      }));
+      dialog.querySelector('[data-chest-feedback]').textContent = '';
+      options.firstElementChild?.focus();
+    };
+    dialog.oncancel = event => { event.preventDefault();cleanup(); };
+    dialog.querySelector('[data-chest-close]').onclick = cleanup;
+    const interval = setInterval(paint, 200);
+    this.chestRound = dialog;
+    dialog.showModal();
+    paint();
+    showSign();
   }
 
   // ─── Input & UI Event Bindings ─────────────────────────────────────────────

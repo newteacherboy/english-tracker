@@ -537,7 +537,7 @@
             </div>
             <div class="sf-hud-pill">
               <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2 2 7l10 5 10-5-10-5zm0 9L2 6v6l10 5 10-5V6l-10 5zm0 6-10-5v4l10 5 10-5v-4l-10 5z"/></svg>
-              <div><div class="sf-hud-val" id="sfStage">Kule 1</div><div class="sf-hud-lbl">SEVİYE</div></div>
+              <div><div class="sf-hud-val" id="sfStage">Kule 1</div><small id="sfRound" role="timer"></small><div class="sf-hud-lbl">SEVİYE</div></div>
             </div>
             <div class="sf-spacer"></div>
             <button type="button" class="sf-icon-btn" id="sfCamBtn" aria-label="Sapana dön">
@@ -1616,12 +1616,34 @@
   }
 
   let lastTs = 0;
+  let roundTime = 75, roundNumber = 1;
+  function tickRound(seconds) {
+    if (duelTurn || teamEntry || window.dmTeacherPortalMode) return false;
+    const nextRound = Math.floor(state.wordsCorrect / 3) + 1;
+    if (nextRound > roundNumber) {
+      roundNumber = nextRound;
+      roundTime = 75;
+      showToast('Tur tamamlandı! Tur ' + roundNumber, 'good');
+    }
+    if (!state.stageCleared && !soloRun?.waiting) roundTime = Math.max(0, roundTime - seconds);
+    const whole = Math.ceil(roundTime);
+    const display = 'Tur ' + roundNumber + ' · ' + state.wordsCorrect % 3 + '/3 kule · ' + whole + ' sn';
+    const hud = root.querySelector('#sfRound');
+    if (hud.textContent !== display) hud.textContent = display;
+    if (whole === 0) {
+      showEndScreen('Süre doldu. ' + (3 - state.wordsCorrect % 3) + ' kule daha gerekiyordu.');
+      return true;
+    }
+    return false;
+  }
   function loop(ts) {
     if (!state.active) return;
     rafId = requestAnimationFrame(loop);
     if (state.paused || document.hidden) { lastTs = ts; return; }
     const dt = Math.min(0.032, (ts - (lastTs || ts)) / 1000);
+    const elapsed = lastTs ? (ts - lastTs) / 1000 : 0;
     lastTs = ts;
+    if (tickRound(elapsed)) return;
     if (!duelTurn) stepPhysics(dt);
     else if (duelTurn.fired && duelTurn.steps < DUEL_SHOT_STEPS) {
       const deadline = Math.min(DUEL_SHOT_STEPS, Math.floor((ts - duelTurn.firedAt) / (DUEL_STEP * 1000)));
@@ -1791,6 +1813,8 @@
     state.active = true;
     state.paused = false;
     state.stage = 0;
+    roundTime = 75;roundNumber = 1;
+    root.querySelector('#sfRound').textContent = '';
     state.xp = 0;
     state.wordsCorrect = 0;
     state.blocksSmashed = 0;
@@ -1807,14 +1831,14 @@
     rafId = requestAnimationFrame(loop);
   }
 
-  function showEndScreen() {
+  function showEndScreen(reason = '') {
     state.active = false;
     cancelAnimationFrame(rafId);
     syncButtons();
     showScreen('sfEndScreen');
     layoutPlayfield();
     root.querySelector('#sfEndTitle').textContent = state.wordsCorrect >= 5 ? 'Kulelerin Kahramanı!' : state.wordsCorrect >= 2 ? 'Harika Sapan Atışları!' : 'İyi Denemeydi!';
-    root.querySelector('#sfEndSub').textContent = `${state.wordsCorrect} doğru kelimeyi tam isabetle vurdun!`;
+    root.querySelector('#sfEndSub').textContent = `${reason ? reason + ' · ' : ''}${state.wordsCorrect} doğru kelimeyi tam isabetle vurdun!`;
     root.querySelector('#sfEndScore').textContent = `+${state.xp} XP · ${state.wordsCorrect} KELİME`;
     root.querySelector('#sfEndTowers').textContent = state.wordsCorrect;
     root.querySelector('#sfEndBlocks').textContent = state.blocksSmashed;
@@ -1824,9 +1848,9 @@
       root.querySelector('#sfEndScreen')?.classList.add('sf-hidden');
       window.dmGameResult.open({
         game: 'sapan',
-        tag: state.wordsCorrect + ' Kule',
+        tag: teamEntry ? state.wordsCorrect + ' Kule' : 'Tur ' + roundNumber,
         title: state.wordsCorrect >= 5 ? 'KULELERİN KAHRAMANI!' : state.wordsCorrect >= 2 ? 'TAM İSABET!' : 'İYİ DENEMEYDİ!',
-        quote: state.wordsCorrect + ' doğru kelimeyi tam isabetle vurdun!',
+        quote: reason || state.wordsCorrect + ' doğru kelimeyi tam isabetle vurdun!',
         stats: [
           { icon: '🏰', value: state.wordsCorrect, label: 'Yıkılan Kule' },
           { icon: '🔥', value: state.bestStreak, label: 'En İyi Seri' },

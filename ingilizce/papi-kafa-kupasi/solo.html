@@ -204,7 +204,7 @@ main.is-playing #exit-game{display:none}
 }
 </style>
 <main><canvas width="960" height="540" aria-label="Papi Kafa Kupası futbol sahası"></canvas>
-<div class="hud"><span><span id="homeTeam">SEN</span> <strong id="home">0</strong></span><b id="clock">0:40</b><span><strong id="away">0</strong> <span id="awayTeam">PAPİ</span></span></div>
+<div class="hud"><span><span id="homeTeam">SEN</span> <strong id="home">0</strong></span><b id="clock">0:40</b><small id="match-target" style="display:block;text-align:center;color:inherit;font-size:.7em"></small><span><strong id="away">0</strong> <span id="awayTeam">PAPİ</span></span></div>
 <div id="event" aria-live="polite"></div>
 <div class="pad left"><button data-key="left" aria-label="Sola git">◀</button><button data-key="right" aria-label="Sağa git">▶</button></div>
 <div class="pad right"><button data-key="jump" aria-label="Zıpla">↑<small>Zıpla</small></button><button data-key="shot" aria-label="Normal şut" title="Normal şut">⚽<small>Şut</small></button><button data-key="lift" aria-label="Havadan şut" title="Havadan şut">⤴<small>Havadan</small></button></div>
@@ -603,7 +603,7 @@ function endLandscape(){
  get('pause-panel').hidden=true;pausedByPlayer=false;clearControls();
  try{window.screen?.orientation?.unlock?.();}catch{}
 }
-let rewardRound = null;
+let rewardRound = null, wasBehind=false, comeback=false;
 async function start(){
  const button=get('start');
  if(active||button.disabled)return;
@@ -617,9 +617,9 @@ async function start(){
   get('hint').textContent=error.message||'Oyun sunucusuna bağlanılamadı. Tekrar dene.';
   return;
  }finally{button.disabled=false;}
- startLandscape();goalLine=0;lastGoalLine='';lastCall='';scores=[0,0];time=40;active=true;pause=.65;
+ startLandscape();goalLine=0;lastGoalLine='';lastCall='';scores=[0,0];wasBehind=false;comeback=false;time=40;active=true;pause=.65;
  pressed.clear();sparks.length=0;get('panel').hidden=true;get('event').textContent='BAŞLA!';tone(920,.2,.07,1320);hud();
- level=selected;
+ level=selected;hud();
  playedSteps=0;physicsDebt=0;matchControls='';matchJokers=[null,null];
  const seed=rewardRound ? matchSeed(rewardRound.run) : Math.floor(Math.random()*4294967296);
  setupPitch(seed);kickoff(1);
@@ -630,6 +630,9 @@ async function start(){
 function hud(){
  get('home').textContent=scores[0];get('away').textContent=scores[1];
  get('clock').textContent='0:'+String(Math.ceil(time)).padStart(2,'0');
+ const target=get('match-target');
+ target.textContent=level===1?'Hedef: Maçı kazan':wasBehind?'Hedef: Öne geç ve kazan':'Bonus hedef: Geriden gelip kazan';
+ target.dataset.complete=String(comeback);
 }
 function finish(){
  active=false;endQuiz();endLandscape();
@@ -642,7 +645,7 @@ function finish(){
  }
  const winner=scores[0]>scores[1]?'Sen':scores[1]>scores[0]?'Bilgisayar':null;
  const round=rewardRound, hint=get('hint');
- const summary='Maç skoru · '+scores.join(' – ');
+ const summary='Maç skoru · '+scores.join(' – ')+(comeback&&scores[0]>scores[1]?' · Geri dönüş hedefi tamamlandı':'');
  const earned=winner==='Sen'&&round;
  rewardRound=null;
  get('title').textContent=winner==='Sen'?'Kazandın!':winner?'Bilgisayar kazandı':'Berabere';
@@ -655,7 +658,7 @@ function finish(){
    game:'kafa',
    tag:'Seviye '+level+' / 5',
    title:winner==='Sen'?'KUPA ZAFERİ!':winner?'İYİ MÜCADELE!':'BERABERE!',
-   quote:winner==='Sen'?'Harika kafa vuruşlarıyla maçı kazandın!':'Rövanşta sahaya tekrar çıkabilirsin!',
+   quote:summary,
    stats:[
     {icon:'⚽',value:scores[0]+' - '+scores[1],label:'Maç Skoru'},
     {icon:'🏆',value:'Sv. '+level+'/5',label:'Kupa Turu'},
@@ -668,7 +671,7 @@ function finish(){
    },
    rewards:earned?{pendingText:'150 XP kaydediliyor…'}:null,
    primaryLabel:winner==='Sen'&&level<5?'🏆 Sonraki Maça Çık':'🔄 Rövanş Yap',
-   onPrimary:()=>get('start')?.click(),
+   onPrimary:()=>{if(winner==='Sen'&&level<5)get('level').value=String(level+1);get('start')?.click();},
    closeLabel:'Oyunlara Dön',
    onClose:()=>window.frameElement?.dmRewardRound?.close?.()||(get('panel').hidden=false)
   });
@@ -681,7 +684,10 @@ function finish(){
  tone(800,.35,.07,420);
 }
 function goal(index){
- scores[index]++;hud();get('event').textContent='GOL!';
+ scores[index]++;
+ wasBehind ||= scores[1]>scores[0];
+ comeback ||= wasBehind&&scores[0]>scores[1];
+ hud();get('event').textContent='GOL!';
  for(let i=0;i<65;i++)sparks.push({x:index===0?right:left,y:ball.y,vx:(Math.random()-.5)*470,vy:-Math.random()*220,life:.5+Math.random(),color:i%2?'#ffce7d':'#ff705b'});
  applause();
  commentOnGoal(index);

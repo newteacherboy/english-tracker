@@ -153,6 +153,71 @@ function welcomeFarm(){
  const start=actionButton('Rehberliğe başla →',closeSheet);start.dataset.farmIntroStart='1';start.classList.add('farm-intro-start');body.append(start);
  openSheet('PAPI FARM','Çiftlik macerasına hoş geldin!',body,'intro');
 }
+function farmOrder(){
+ const entries=[
+  ['wheat',3,'egg',2],['carrot',3,'milk',2],['tomato',3,'egg',2]
+ ];
+ let orderIndex=0,clock;
+ function start(){
+  const [crop,cropGoal,animal,animalGoal]=entries[orderIndex];
+  const target={[crop]:cropGoal,[animal]:animalGoal};
+  const picked={[crop]:0,[animal]:0};
+  const deadline=performance.now()+90000;
+  const wrap=elem('div'),timer=elem('strong','','90 sn');
+  timer.setAttribute('role','timer');
+  const progress=elem('p','',''),choices=elem('div','seed-grid');
+  const deliver=actionButton('Siparişi teslim et',()=>{
+   if(!tick()||deliver.disabled)return;
+   clearInterval(clock);
+   orderIndex++;
+   if(orderIndex===entries.length){
+    choices.replaceChildren();
+    deliver.remove();
+    progress.textContent='3 sipariş tamamlandı!';
+    openSheet('SİPARİŞ TURU','Siparişler tamamlandı',wrap,'order');
+   }else start();
+  });
+  const update=()=>{
+   progress.textContent=Object.keys(target).map(key=>F.ITEMS[key].name+' '+picked[key]+'/'+target[key]).join(' · ');
+   deliver.disabled=Object.keys(target).some(key=>picked[key]<target[key]);
+  };
+  const tick=()=>{
+   if(sheetType!=='order'||$('modal').hidden){clearInterval(clock);return false;}
+   const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
+   if(timer.textContent!==left+' sn')timer.textContent=left+' sn';
+   if(left)return true;
+   clearInterval(clock);
+   const missing=Object.keys(target).filter(key=>picked[key]<target[key]).map(key=>(target[key]-picked[key])+' '+F.ITEMS[key].name);
+   progress.textContent=missing.length?'Eksik hedef: '+missing.join(', '):'Siparişi teslim etme süresi doldu.';
+   choices.replaceChildren(actionButton('Tekrar dene',start));
+   deliver.remove();
+   return false;
+  };
+  const products=[crop,animal,'corn','strawberry'];
+  for(let i=products.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [products[i],products[j]]=[products[j],products[i]];
+  }
+  for(const key of products){
+   const button=actionButton(F.ITEMS[key].en,()=>{
+    if(!tick())return;
+    if(!(key in target)){notify('Bu ürün siparişte yok.',true);return;}
+    picked[key]=Math.min(target[key],picked[key]+1);
+    update();
+   },'seed');
+   button.prepend(art(key,'seed-art'));
+   choices.append(button);
+  }
+  wrap.append(timer,progress,choices,deliver);
+  update();
+  openSheet('SİPARİŞ TURU','Tur '+(orderIndex+1)+' · Ürünleri kasaya koy',wrap,'order');
+  clock=setInterval(tick,150);
+ }
+ const intro=elem('div');
+ intro.append(elem('p','','90 saniyede siparişteki İngilizce ürünleri seç, kasayı doldur ve teslim et.'),actionButton('Başla', start));
+ openSheet('SİPARİŞ TURU','Çiftlik siparişleri',intro,'order');
+}
+$('farm-order').onclick=farmOrder;
 function settings(){let w=elem('div');for(let [key,label] of [['sound','Sound & English voice'],['music','Farm music']]){let row=elem('label','setting-row',label),check=document.createElement('input');check.type='checkbox';check.checked=state.settings[key];check.onchange=()=>{state.settings[key]=check.checked;if(key==='sound'&&!check.checked&&'speechSynthesis'in window)speechSynthesis.cancel();if(key==='music')syncMusic();save()};row.append(check);w.append(row)}w.append(elem('p','muted','Your farm is saved to your Diji-Medu account. Crops and animals keep growing when you are away.'),elem('p','muted','Farm XP is also added to your personal learning XP. Farm coins remain separate from profile gold.'));openSheet('FARM SETTINGS','Settings',w,'settings')}
 async function guideAction(){if(busy||!FarmScene.meta)return;let g=F.tutorial(state);if(!g)return;if(state.region!=='spring'){await travel('spring');if(state.region!=='spring')return}if(g.type==='structure')buildStructure(g.key);else if(g.type==='field'){modeChange('plant');FarmScene.focusWorld(FarmScene.meta?.plots[g.idx]);selectPlot(g.idx)}else if(g.type==='plant'){let i=g.idx;if(i>=0){modeChange('plant');FarmScene.focusWorld(FarmScene.meta?.plots[i]);selectPlot(i)}else notify('Harvest a crop or build another field to make room.')}else if(g.type==='water'||g.type==='harvest'){let i=g.idx;if(i>=0&&(g.type!=='harvest'||F.ready(state.plots[i]))){modeChange(g.type);FarmScene.focusWorld(FarmScene.meta?.plots[i]);selectPlot(i)}else{modeChange('plant');let j=state.plots.findIndex((p,i)=>i<6&&!p&&F.isPlotOpen(state,i));if(j>=0)selectPlot(j)}}else if(g.type==='sell'){if(state.inventory.wheat>0)sellSheet('wheat');else inventorySheet(true)}else if(g.type==='animal')animalsSheet()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{coach(b.dataset.mode);modeChange(b.dataset.mode)});document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>{coach(b.dataset.panel);return b.dataset.panel==='map'?mapSheet():b.dataset.panel==='animals'?animalsSheet():inventorySheet(b.dataset.panel==='market')});

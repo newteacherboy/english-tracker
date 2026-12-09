@@ -164,7 +164,8 @@ $('shopOpen').onclick=()=>{shopping=true;drive=null;$('store').hidden=false;$('s
 $('shopClose').onclick=()=>{shopping=false;$('store').hidden=true};
 let bounce=null;
 function blocked(x,z){
- return barriers.some(o=>Math.abs(x-o.x)<o.w/2+.58&&Math.abs(z-o.z)<o.d/2+.56);
+ const clearance=.58+Math.min(2,Math.floor(task%areaSize/7))*.06;
+ return barriers.some(o=>Math.abs(x-o.x)<o.w/2+clearance&&Math.abs(z-o.z)<o.d/2+clearance-.02);
 }
 function withinReach(p){return Math.hypot(p.x-rig.x,p.z-rig.z)<=reach()+.04}
 function limitAim(){
@@ -609,30 +610,54 @@ function showXp(message,kind='',duration=1.15){
  const el=$('xpFlash');
  el.className=kind;el.textContent=message;el.hidden=false;xpUntil=time+duration;
 }
+let shiftTime=120,shiftStart=0;
+let shiftRunScore=0;
+const shiftTarget=()=>7-shiftStart%7;
+function updateShiftClock(seconds){
+ if(['intro','end','timeout','settle','celebrate'].includes(phase))return;
+ const count=task-shiftStart;
+ shiftTime=Math.max(0,shiftTime-seconds);
+ const target=shiftTarget();
+ const label='Tur '+(Math.floor(shiftStart/7)+1)+' · '+count+'/'+target+' teslimat · '+Math.ceil(shiftTime)+' sn';
+ const hud=$('shiftClock');
+ if(hud.textContent!==label)hud.textContent=label;
+ if(shiftTime>0)return;
+ phase='timeout';resetInput();soundscape.playMusic(false);$('labels').hidden=true;
+ const missing=target-count, reason='Süre doldu. '+missing+' teslimat daha gerekiyordu.';
+ $('headline').textContent='Süre doldu';$('brief').textContent=reason;$('start').textContent='↻';$('intro').hidden=false;
+ const result=window.dmGameResult?.open({
+  game:'vinc',tag:'Tur '+(Math.floor(shiftStart/7)+1),title:'Süre doldu',quote:reason,
+  stats:[{icon:'🧱',value:count+'/'+target,label:'Teslimat'}],rewards:null,highlight:{title:'Bu vardiyanın inşaat puanı',desc:String(shiftRunScore)},
+  primaryLabel:'Vardiyaya dön',onPrimary:()=>startShift(level),
+  closeLabel:'Haritaya dön',onClose:openWorld
+ });
+ if(result)$('intro').hidden=true;
+}
 function unload(){
  if(!contactAt(hook.x,hook.z).valid){spill();return}
  if(!held.correct){
-  mistakes++;score-=3;wallet.xp=score;saveShop();phase='returnLift';aim=held;refresh();
+  mistakes++;score-=3;shiftRunScore-=3;wallet.xp=score;saveShop();phase='returnLift';aim=held;refresh();
   donk();showXp('−3 XP','loss');report('Yanlış yük · −3 XP');
   return;
  }
  const step=task,answer=held.label;
  held.done=true;held=null;selected=-1;
  if(window.parent!==window)window.parent.dmVincOperatoru?.reward(window,{level,step,answer});
- score+=5;task++;showXp('+5 XP');
+ score+=5;shiftRunScore+=5;task++;showXp('+5 XP');
  wallet.progress[level]=Math.max(wallet.progress[level]||0,task);
 
  if(task%areaSize===0){
   const awardKey=level+':'+Math.floor(task/areaSize);
   wallet.buildAwards??={};
   if(!wallet.buildAwards[awardKey]){
-   wallet.buildAwards[awardKey]=true;score+=30;pendingBuildBonus=true;
+   wallet.buildAwards[awardKey]=true;score+=30;shiftRunScore+=30;pendingBuildBonus=true;
   }
  }
  wallet.xp=score;
  if(task===citySize&&wallet.unlocked<=level){wallet.gold+=45+level*5;wallet.unlocked=level+1}
  saveShop();mapDirty=true;
  rewardSound(true);motion=0;phase='settle';refresh();
+ if(task%7===0&&task<citySize){shiftStart=task;shiftTime=120;}
  report(task%7===0?'İnşaat etabı tamam · +5 XP':'Parça yerine oturdu · +5 XP');
 }
 function returnLoad(){
@@ -756,7 +781,7 @@ function startShift(chosen){
  resetInput();pendingBuildBonus=false;xpUntil=0;$('xpFlash').hidden=true;level=chosen;
  soundscape.playMusic(true);
  const previous=Math.min(citySize,wallet.progress[level]||0);
- task=previous===citySize?0:previous;score=wallet.xp||0;
+ task=previous===citySize?0:previous;score=wallet.xp||0;shiftStart=task;shiftRunScore=0;shiftTime=120;
  constructed=Math.floor((task%areaSize)/7);liftProgress=task;mistakes=0;rig.x=-3.78;rig.z=-.05;
  $('build').textContent=activeProject()[0]+' · '+constructed+'/3';hook={...home,y:4.08};aim={...home};sway={x:0,z:0};next();
  $('labels').hidden=false;$('intro').hidden=true;tone([330,440,550]);
@@ -1001,7 +1026,14 @@ function orbit(dt){
  latitude=Math.max(-1.39,Math.min(1.39,latitude+Math.sin(orbitAge*.48)*dt*.019));
  if(orbitDraw>=.06){mapDirty=true;orbitDraw=0}
 }
-function frame(t){const dt=last?Math.min(.04,(t-last)/1000):0;last=t;step(dt);if(worldOpen){orbit(dt);drawWorld()}else draw();requestAnimationFrame(frame)}
+const shiftClock=document.createElement('strong');
+shiftClock.id='shiftClock';shiftClock.setAttribute('role','timer');
+$('status').before(shiftClock);shiftClock.style.cssText='display:block;color:#fff;text-shadow:0 1px 4px #092231';
+document.addEventListener('visibilitychange',()=>{last=0;});
+function frame(t){const elapsed=last?(t-last)/1000:0,dt=Math.min(.04,elapsed);last=t;
+ shiftClock.hidden=shopping||worldOpen||['intro','end','timeout'].includes(phase);
+ if(!shiftClock.hidden&&!paused&&!document.hidden)updateShiftClock(elapsed);
+ step(dt);if(worldOpen){orbit(dt);drawWorld()}else draw();requestAnimationFrame(frame)}
 function resizeStage(){resetInput();resize()}
 addEventListener('resize',resizeStage);
 if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>{if(canvas.clientWidth!==w||canvas.clientHeight!==h)resizeStage()}).observe(canvas);

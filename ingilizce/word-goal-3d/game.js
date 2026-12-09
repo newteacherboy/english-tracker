@@ -40,6 +40,48 @@ function saveTeam(runId){
 }
 const W=8.1,H=3.6,GZ=-8.8,BZ=4.2,STARTZ=7.2;
 let exitXp=0,exiting=false;
+let goalTime=60,goalTick=0,goalRound=1,goalSecondsShown=-1,goalExpiry='';
+const goalTimeKey=runId=>'dm-goal-round:'+runId;
+function storeGoalTime(){
+ if(!session)return;
+ try{sessionStorage.setItem(goalTimeKey(session.runId),JSON.stringify({goals,time:goalTime}));}catch{}
+}
+function restoreGoalTime(){
+ goalTime=60;goalTick=0;goalRound=Math.floor(goals/5)+1;goalSecondsShown=-1;goalExpiry='';
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(goalTimeKey(session.runId)));
+  if(saved?.goals===goals&&Number.isFinite(saved.time))goalTime=clamp(saved.time,0,60);
+ }catch{}
+}
+function goalClock(now){
+ if(embeddedScene||!running||mode!=='ready'||exiting){goalTick=0;return;}
+ if(goalTick)goalTime=Math.max(0,goalTime-Math.max(0,now-goalTick)/1000);
+ goalTick=now;
+ const seconds=Math.ceil(goalTime);
+ if(seconds!==goalSecondsShown){
+  goalSecondsShown=seconds;
+  $('caption').textContent='Tur '+goalRound+' · '+goals%5+'/5 gol · '+seconds+' sn';
+  storeGoalTime();
+ }
+ if(!seconds)void expireGoal();
+}
+async function expireGoal(){
+ if(requestBusy||!session)return;
+ const runId=session.runId;
+ goalExpiry='Süre doldu. '+(5-goals%5)+' gol daha gerekiyordu.';
+ mode='expired';requestBusy=true;storeGoalTime();
+ $('targets').hidden=true;
+ window.speechSynthesis?.cancel();
+ try{
+  apply(await request('finish',{runId}).catch(()=>request('finish',{runId})));
+  try{sessionStorage.removeItem(goalTimeKey(runId));}catch{}
+  menu('timeout');
+ }catch{
+  $('targets').hidden=false;
+  $('hint').textContent='Süre doldu. Sonucu kaydetmek için bir seçeneğe dokun.';
+  targets.forEach(button=>{button.disabled=false;});
+ }finally{requestBusy=false;}
+}
 let runXp=0,remaining=0,limit=2,premium=false,serverSession=null,requestBusy=false,statusBusy=false,adAvailable=false,adBusy=false,adMessage='';
 let sound=true,audio,renderer,scene,camera,papi,keeper,ball,net,goalLights,targets=[],words=[],question=null,shot=null,mode='menu',running=false,level=1,goals=0,progressGoals=0,used=0,best=0,session=null,loaded=false;
 let positions=[[-1.8,2.1],[1.9,1.2]],crowdMeshes=[],flags=[],crowdMood=0,crowdUntil=0;
@@ -66,7 +108,7 @@ $('plan-info').onclick=()=>tellParent('plans');
 function requestExit(){
  if(exiting)return;if(!running&&!requestBusy)return tellParent('close',{xp:exitXp});
  const message=(premium?'':'Başlatılan oyun hakkı kullanılmıştır. ')+'Kayıtlı turundan daha sonra devam edebilirsin; onaylanan XP korunur.';
- const exit=async()=>{if(exiting)return;exiting=true;while(requestBusy)await new Promise(resolve=>setTimeout(resolve,50));if(shot?.result?.yo)tellParent('reward-state',{yo:shot.result.yo});tellParent('close',{xp:exitXp});};
+ const exit=async()=>{if(exiting)return;storeGoalTime();exiting=true;while(requestBusy)await new Promise(resolve=>setTimeout(resolve,50));if(shot?.result?.yo)tellParent('reward-state',{yo:shot.result.yo});tellParent('close',{xp:exitXp});};
  try{if(parent!==window&&typeof parent.dmConfirmGameExit==='function')return parent.dmConfirmGameExit({message,onExit:exit});}catch{}
  if(window.confirm(message))exit();
 }
@@ -166,29 +208,29 @@ async function start(){
   apply(await request('start'));
   if(!session?.question)throw Error('Tur hazırlanamadı.');
   saveTeam(session.runId);
-  running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle');
+  restoreGoalTime();running=true;$('overlay').hidden=true;showQuestion(session.question);cue('whistle');
  }catch(e){
   $('desc').textContent=e.message||'Tekrar dene.';$('start').textContent='TEKRAR DENE';$('start').hidden=false;$('start').disabled=false;
  }finally{requestBusy=false;teamPicker.lock(false);}
 }
 function menu(kind='menu',q=null){
 running=false;mode='menu';$('targets').hidden=true;$('targets').replaceChildren();targets=[];$('overlay').hidden=false;
-const result=kind==='wrong';$('overlay').querySelector('.modal').classList.toggle('is-result',result);$('overlay').querySelector('.modal').scrollTop=0;
-$('badge').textContent=result?'🏆':'⚽';$('eyebrow').textContent='KELİME GOLÜ • STADYUM';$('title').innerHTML=result?'Maç tamamlandı!':kind==='limit'?'Bugünlük bu kadar!':'Papi ile<br>gole koş!';
+const result=kind==='wrong'||kind==='timeout';$('overlay').querySelector('.modal').classList.toggle('is-result',result);$('overlay').querySelector('.modal').scrollTop=0;
+$('badge').textContent=result?'🏆':'⚽';$('eyebrow').textContent='KELİME GOLÜ • STADYUM';$('title').innerHTML=result?(kind==='timeout'?'Süre doldu!':'Maç tamamlandı!'):kind==='limit'?'Bugünlük bu kadar!':'Papi ile<br>gole koş!';
 $('desc').textContent=result?(goals>0?'Harika oynadın, Papi!':'Bir sonraki maçta tekrar deneyebilirsin, Papi!'):kind==='limit'?'Bugünkü oyun haklarını kullandın. Haklar yarın yenilenir.':'Kale içindeki doğru anlamı seç. Papi koşsun, şut çeksin ve kaleciyi geçsin!';
 $('intro-stats').hidden=result;$('result-stats').hidden=!result;$('back-games').hidden=!result;
 $('correct-count').textContent=goals;$('result-goals').textContent=goals;$('result-xp').textContent='+'+runXp+' XP';
 $('start').textContent=session?'TURA DEVAM ET':result?'TEKRAR OYNA':'MAÇA BAŞLA';$('start').hidden=!session&&remaining<=0&&!premium;$('team-picker').hidden=$('start').hidden;$('start').disabled=!loaded||!selectedTeam;
-$('minor').textContent=result?(q?q.en+' = '+q.tr:'Seviye ilerlemen korunur.'):'Her 5 golde bir seviye. Yanlış cevapta tur sona erer.';offerVisibility();update();
+$('minor').textContent=result?(kind==='timeout'?goalExpiry:q?q.en+' = '+q.tr:'Seviye ilerlemen korunur.'):'Her 5 golde bir seviye. Yanlış cevapta tur sona erer.';offerVisibility();update();
 if(result&&!embeddedScene&&window.dmGameResult&&!window.dmGameResult.isTeacherMode()){
  $('overlay').hidden=true;
  const canPlay=!!(session||remaining>0||premium);
  const canAd=!canPlay&&adAvailable&&!adBusy;
  window.dmGameResult.open({
   game:'goal',
-  tag:'Seviye '+level,
-  title:goals>=5?'GOOOOL ŞAMPİYONU!':goals>0?'HARİKA MAÇTI!':'BİR DAHAKİ SEFERE!',
-  quote:q?(q.en+' = '+q.tr):'Seviye ilerlemen korunur.',
+  tag:'Tur '+goalRound,
+  title:kind==='timeout'?'SÜRE DOLDU!':goals>=5?'GOOOOL ŞAMPİYONU!':goals>0?'HARİKA MAÇTI!':'BİR DAHAKİ SEFERE!',
+  quote:kind==='timeout'?goalExpiry:q?(q.en+' = '+q.tr):'Seviye ilerlemen korunur.',
   stats:[
    {icon:'⚽',value:goals,label:'Atılan Gol'},
    {icon:'🏆',value:'Sv. '+level,label:'Seviye'},
@@ -230,10 +272,15 @@ function startShot(i,correct,q,result){
  mode='shot';$('hint').textContent='Papi şut için koşuyor…';
  shot={time:performance.now(),i,correct,q,result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]};
 }
-async function shoot(i){if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);startShot(i,correct,{...q,tr:result.answer},result)}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
+async function shoot(i){if(mode==='expired'){await expireGoal();return;}if(!embeddedScene&&running&&mode==='ready'){goalClock(performance.now());if(!goalTime)return;}if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);startShot(i,correct,{...q,tr:result.answer},result)}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
 function feedback(text,good){$('feedback').textContent=text;$('feedback').className='show '+(good?'good':'bad')}
 function resolve(){const s=shot;if(!s||s.done)return;s.done=true;if(embeddedScene){feedback(s.correct?'GOOOOL!':'KURTARIŞ!',s.correct);cheer(s.correct);cue(s.correct?'goal':'save');return;}apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);cue('goal');$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
-function finishShot(){const s=shot;if(!s)return;shot=null;if(embeddedScene){mode='checking';resetPose();return;}if(s.correct&&session){showQuestion(session.question)}else{menu('wrong',s.q);resetPose()}}
+function finishShot(){const s=shot;if(!s)return;shot=null;if(embeddedScene){mode='checking';resetPose();return;}if(s.correct&&session){
+ if(goals%5===0){goalRound++;goalTime=60;goalSecondsShown=-1;}
+ storeGoalTime();
+ showQuestion(session.question);
+ if(goals%5===0)$('hint').textContent='Tur tamamlandı! Sonraki tur başladı.';
+ }else{menu('wrong',s.q);resetPose()}}
 const mat=(color,roughness=.62,extra={})=>new T.MeshStandardMaterial({color,roughness,...extra});
 const sphere=new T.SphereGeometry(1,24,18),cube=new T.BoxGeometry(1,1,1);
 const mesh=(geo,material,parent,x,y,z,sx=1,sy=1,sz=1)=>{const m=new T.Mesh(geo,material);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m};
@@ -315,10 +362,10 @@ const crowdDummy=new T.Object3D();let lastCrowd=0;function animateCrowd(ms){if(m
 let animationFrame=0;
 function startDrawing(){if(loaded&&!document.hidden&&!animationFrame)animationFrame=requestAnimationFrame(animation);}
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){cancelAnimationFrame(animationFrame);animationFrame=0;}
+ if(document.hidden){goalTick=0;storeGoalTime();cancelAnimationFrame(animationFrame);animationFrame=0;}
  else startDrawing();
 });
-function animation(ms){animationFrame=0;if(!loaded||document.hidden)return;startDrawing();const t=ms*.001;if(!browserMode)animateCrowd(ms);if(!shot){keeper.root.position.x=Math.sin(t*1.9)*.74;keeper.body.position.y=.025*Math.sin(t*6);keeper.arms[0].rotation.z=-.14+.12*Math.sin(t*3);keeper.arms[1].rotation.z=.14-.12*Math.sin(t*3);if(mode==='ready'||mode==='menu')papi.body.position.y=.025*Math.sin(t*4)}else{const s=shot,elapsed=(ms-s.time)/1000;
+function animation(ms){animationFrame=0;if(!loaded||document.hidden)return;startDrawing();goalClock(ms);const t=ms*.001;if(!browserMode)animateCrowd(ms);if(!shot){keeper.root.position.x=Math.sin(t*(embeddedScene?1.9:Math.min(3.9,1.9+(goalRound-1)*.25)))*.74;keeper.body.position.y=.025*Math.sin(t*6);keeper.arms[0].rotation.z=-.14+.12*Math.sin(t*3);keeper.arms[1].rotation.z=.14-.12*Math.sin(t*3);if(mode==='ready'||mode==='menu')papi.body.position.y=.025*Math.sin(t*4)}else{const s=shot,elapsed=(ms-s.time)/1000;
  const run=clamp(elapsed/1.02);const p=smooth(run);papi.root.position.set(lerp(-.8,-.20,p),0,lerp(STARTZ,BZ+.48,p));papi.root.rotation.y=Math.PI-.12*(1-p);let stride=elapsed*19;
  if(elapsed<1.02){papi.body.position.y=Math.abs(Math.sin(stride))*.11;papi.body.rotation.x=-.14;papi.left.position.set(0,Math.max(0,Math.sin(stride))*.14,Math.sin(stride)*.22);papi.right.position.set(0,Math.max(0,-Math.sin(stride))*.14,-Math.sin(stride)*.22)}else{let k=clamp((elapsed-1.02)/.42);papi.body.position.y=Math.sin(k*Math.PI)*.13;papi.body.rotation.x=-.14+Math.sin(k*Math.PI)*.30;papi.left.position.set(0,.04,0);papi.right.position.set(0,.13*Math.sin(k*Math.PI),-.52*Math.sin(k*Math.PI));papi.right.rotation.x=-.75*Math.sin(k*Math.PI);papi.root.position.z=BZ+.48-.34*k}
  if(elapsed>=1.13&&!s.hit){s.hit=true;$('targets').hidden=true;cue('kick');$('hint').textContent='Şut!'}

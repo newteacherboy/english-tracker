@@ -8,7 +8,7 @@
   if (window.dmHazineAvi) return;
 
   const LAUNCH_AT_MS = Date.parse('2026-12-10T19:00:00+03:00');
-  const GAME_URL = 'papi-hazine-avi/index.html?v=20261209-v3&embedded=1';
+  const GAME_URL = 'papi-hazine-avi/index.html?v=20261209-rounds&embedded=1';
 
   let hostOverlay = null;
   let hostFrame = null;

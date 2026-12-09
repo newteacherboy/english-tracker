@@ -18,7 +18,7 @@ footer{bottom:max(27px,env(safe-area-inset-bottom));left:97px;right:12px}
 #mission b{font-size:inherit}#mission strong{color:#ffe0a2;font-size:1.04em}#mission span{display:flex;gap:10px}#mission .complete{color:#a8ffd7}
 #mission[data-ready="true"]{border-color:#ffcf76;background:#284339}
 </style>
-<main><canvas aria-label="Kelimeli balıkların yüzdüğü oyun alanı"></canvas><header><button id="map">‹ Harita</button><span id="score"></span></header><div class="target"><small id="region"></small><b id="word"></b><div id="mission" role="status"><strong></strong><span><b id="relicGoal"></b><b id="streakGoal"></b></span></div></div><footer><div id="notice" aria-live="polite"></div></footer><button id="stick" aria-label="Tekneyi sola veya sağa sür"><i></i></button>
+<main><canvas aria-label="Kelimeli balıkların yüzdüğü oyun alanı"></canvas><header><button id="map">‹ Harita</button><span id="clock" role="timer"></span><span id="score"></span></header><div class="target"><small id="region"></small><b id="word"></b><div id="mission" role="status"><strong></strong><span><b id="relicGoal"></b><b id="streakGoal"></b></span></div></div><footer><div id="notice" aria-live="polite"></div></footer><button id="stick" aria-label="Tekneyi sola veya sağa sür"><i></i></button>
 <section id="home"><div class="title"><small>DİJİMEDU</small><h1>Papi Balıkçı</h1><p>Avlanacağın adayı seç.</p></div><button class="island" style="--x:29%;--y:32%">Mercan Koyu</button><button class="island" style="--x:71%;--y:48%">Bazalt Burnu</button><button class="island" style="--x:32%;--y:68%">Volkan Adası</button><div id="total"></div></section>
 <section id="brief" hidden><article><h1 id="chapterTitle"></h1><p id="story"></p><p id="goals"></p><button onclick="showMap()">Harita</button> <button id="sail">Denize açıl</button></article></section><section id="quota" hidden><article><h1>Günlük hakların bitti</h1><p id="quotaNote">Ücretsiz hesaplarla günde iki kez oynayabilirsin.</p><button id="watch">Reklam izle oyna</button><button id="premium">Premium ile sınırsız oyna</button><button id="quotaBack">Haritaya dön</button></article></section><section id="end" hidden><article><h1 id="endTitle">Bölge tamamlandı!</h1><p id="result"></p><button id="again">Haritaya dön</button></article></section></main>
 <script src="../game-sounds/arcade-audio.js"></script>
@@ -37,6 +37,7 @@ const chapters=[
  ['B1+','Kraterin anahtarı','Şamandıranın içinden çıkan çizim, volkan kıyısındaki sandığa götürüyor. Sandığın obsidyen parçalarını bul.',2,4],
  ['B2','Kayıp seyir defteri','Fener bekçisinin seyir defteri sandıkta. Üç obsidyen parçasını birleştirip kapağını aç.',3,5]
 ];
+const roundSeconds=[90,90,85,85,80,80];
 const relics=['Sedef','Dişli','Obsidyen'];
 const wordBank=[[["pen","kalem"],["dog","köpek"],["boy","erkek çocuk"],["sad","üzgün"],["bag","çanta"],["cow","inek"],["sit","oturmak"],["eat","yemek yemek"],["run","koşmak"],["yes","evet"],["ten","on"],["two","iki"],["red","kırmızı"],["bye","güle güle"],["cat","kedi"],["six","altı"],["one","bir"],["girl","kız çocuk"],["five","beş"],["duck","ördek"],["walk","yürümek"],["blue","mavi"],["pink","pembe"],["baby","bebek"]],[["field","tarla"],["sports","Spor"],["grass","çimen"],["drink","içmek"],["basket","sepet"],["lazy","tembel"],["clean","temizlemek"],["uncle","amca, dayı"],["music","Müzik"],["child","çocuk"],["teeth","dişler"],["windy","rüzgârlı"],["sheep","koyun"],["skirt","etek"],["light","açık"],["study","ders çalışmak"],["pretty","güzel, hoş"],["bring","getirmek"],["duck","ördek"],["rice","pirinç, pilav"],["aunt","teyze, hala"],["socks","çorap"],["mouse","fare"],["sunny","güneşli"],["swim","yüzmek"],["woman","kadın"],["happy","mutlu"],["ruler","cetvel"]],[["resting","dinlenme"],["tourism","turizm"],["kitchen","mutfak"],["minute","dakika"],["climate","iklim"],["special","özel"],["usual","alışılmış"],["prepare","hazırlamak"],["hobby","hobi"],["bright","aydınlık"],["ordinary","sıradan"],["focus","odak"],["cycling","bisiklet sürme"],["trousers","pantolon"],["party","parti"],["seashell","deniz kabuğu"],["quick","çabuk"],["whale","balina"],["shelf","raf"],["specific","belirli"],["serve","servis etmek"],["handbag","el çantası"],["glasses","gözlük"],["penguin","penguen"],["climb","tırmanmak"],["fridge","buzdolabı"]],[["prefer","tercih etmek"],["argument","tartışma"],["energy","enerji"],["spaceship","uzay gemisi"],["problem","sorun"],["dentist","diş hekimi"],["climate","iklim"],["continent","kıta"],["protect","korumak"],["visitor","ziyaretçi"],["invent","icat etmek"],["compare","karşılaştırmak"],["disagree","aynı fikirde olmamak"],["ecosystem","ekosistem"],["volunteer","gönüllü"],["illness","hastalık"],["celebrate","kutlamak"],["culture","kültür"],["support","desteklemek"],["satellite","uydu"],["solution","çözüm"],["ceremony","tören"],["habitat","yaşam alanı"],["invention","icat"],["heritage","miras"],["talented","yetenekli"]],[["prosperity","refah"],["festivities","kutlamalar"],["symbolise","simgelemek"],["dedicated","kendini adamış"],["legendary","efsanevi"],["outgoing","dışa dönük"],["artificial","yapay"],["documentary","belgesel"],["ingredient","malzeme"],["grassland","otlak"],["thriller","gerilim"],["existence","varoluş"],["population","popülasyon"],["deforestation","ormansızlaşma"],["horrific","dehşet verici"],["vegetarian","vejetaryen"],["ecosystem","ekosistem"],["volunteer","gönüllü"],["harmonious","uyumlu"],["participate","katılmak"],["personality","kişilik"],["immersive","sürükleyici"],["director","yönetmen"],["independence","bağımsızlık"],["futuristic","geleceğe yönelik"],["regional","yöresel"]],[["responsibilities","sorumluluklar"],["sustainability","sürdürülebilirlik"],["deforestation","ormansızlaşma"],["perfectionist","mükemmeliyetçi"],["compassionate","şefkatli"],["qualification","yeterlilik"],["presentation","sunum"],["independence","bağımsızlık"],["urbanisation","kentleşme"],["documentary","belgesel"],["ineffective","etkisiz"],["atmosphere","atmosfer"],["convenient","elverişli"],["affordable","uygun fiyatlı"],["connection","bağlantı"],["literature","edebiyat"],["tournament","turnuva"],["courageous","cesur"],["mysterious","gizemli"],["freshwater","tatlı su"]]];
 function shuffled(items){
@@ -52,6 +53,7 @@ const scope=host?.id||'preview';
 const progressKey='papi-kelime-avi-progress'+(host?':'+scope:'');
 const quotaKey='papi-kelime-avi-quota:'+scope;
 const istanbulDay=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let deadline=0,nextRound=0,runStartScore=0;
 let quota={day:'',used:0,passes:0},session=false,faults=0,special=null,specialAt=0,flash=null;
 function refreshQuota(){
  let saved;
@@ -70,7 +72,7 @@ function takePlay(){
   else{openQuota();return false}
   saveQuota()
  }
- session=true;faults=0;return true
+ session=true;faults=0;runStartScore=xp;return true
 }
 try{
  const saved=JSON.parse(localStorage.getItem(progressKey));
@@ -83,7 +85,7 @@ function resize(){const box=canvas.getBoundingClientRect();w=box.width;h=box.hei
 new ResizeObserver(resize).observe(canvas);resize();
 function hud(){
  const [band,,,needed,chain]=chapters[level];
- score.textContent=round+' / 8 · '+xp+' oyun XP · '+faults+'/3 hata';
+ score.textContent=(round===8?'✓ ':'')+'Balık '+round+'/8 · '+faults+'/3 hata';
  get('#region').textContent=regions[area]+' · '+band;
  const mission=get('#mission'),relicGoal=get('#relicGoal'),streakGoal=get('#streakGoal');
  mission.dataset.ready=String(round===8&&found<needed);
@@ -93,6 +95,7 @@ function hud(){
  relicGoal.classList.toggle('complete',found>=needed);
  streakGoal.classList.toggle('complete',best>=chain);
 }
+function fishSpeed(){return .05+level*.014+Math.random()*.04;}
 function setup(){
  const pool=wordBank[level];
  if(question>0&&question%deck.length===0)deck=shuffled(pool);
@@ -100,7 +103,7 @@ function setup(){
  const wrong=shuffled(pool.filter(([label,meaning])=>label!==en&&meaning!==tr)).slice(0,3);
  const labels=shuffled([[en,tr],...wrong]);
  word.textContent=tr;hud();
- fish=labels.map(([label],i)=>({label,hue:palette[i],shape:i,phase:Math.random()*6.28,lane:(i+question)%4,u:.24+Math.random()*.52,y:0,x:0,facing:Math.random()<.5?-1:1,turn:now+1+Math.random()*2,speed:.08+level*.012+Math.random()*.06}));
+ fish=labels.map(([label],i)=>({label,hue:palette[i],shape:i,phase:Math.random()*6.28,lane:(i+question)%4,u:.24+Math.random()*.52,y:0,x:0,facing:Math.random()<.5?-1:1,turn:now+1+Math.random()*2,speed:fishSpeed()}));
 }
 function brief(index){
  soundscape.playMusic(false);
@@ -109,18 +112,18 @@ function brief(index){
  const [band,title,story,needed,chain]=chapters[index];
  get('#chapterTitle').textContent=title;
  get('#story').textContent=story;
- get('#goals').textContent=band+' · 8 doğru kelime, '+needed+' '+relics[area].toLocaleLowerCase('tr')+' ve '+chain+' doğru balıklık seri. İlk tamamlayışta ödül hesabına ve ligine işlenir.';
+ get('#goals').textContent=band+' · '+roundSeconds[index]+' sn · 8 doğru kelime, '+needed+' '+relics[area].toLocaleLowerCase('tr')+' ve '+chain+' doğru balıklık seri. İlk tamamlayışta ödül hesabına ve ligine işlenir.';
 }
 function play(){
  if(!takePlay())return;
  soundscape.playMusic(true);
  special=null;specialAt=now+9+Math.random()*9;
- active=true;get('#brief').hidden=true;correctAnswers=[];round=0;question=0;deck=shuffled(wordBank[level]);found=0;streak=0;best=0;
- boat=.5;line=null;bonus=null;bonusAt=now+2;notice.textContent='Doğru balığa dokun. Parlayan görev parçasını da yakala.';setup()
+ active=true;deadline=performance.now()+roundSeconds[level]*1000;faults=0;get('#brief').hidden=true;correctAnswers=[];round=0;question=0;deck=shuffled(wordBank[level]);found=0;streak=0;best=0;
+ boat=.5;line=null;bonus=null;bonusAt=now+(level===0?1:2);notice.textContent='Doğru balığa dokun. Parlayan görev parçasını da yakala.';setup()
 }
 function showMap(){
  soundscape.playMusic(false);
- session=false;special=null;flash=null;get('#quota').hidden=true;saveProgress();refreshQuota();
+ clearTimeout(nextRound);session=false;special=null;flash=null;get('#quota').hidden=true;saveProgress();refreshQuota();
  active=false;line=null;bonus=null;stickPointer=null;steer=0;stick.firstElementChild.style.transform='';
  end.hidden=true;get('#brief').hidden=true;home.hidden=false;
  get('#total').textContent=xp+' XP · '+Math.min(unlocked,chapters.length)+' / '+chapters.length+' görev · '+(host?.unlimited?'Sınırsız':Math.max(0,2-quota.used)+quota.passes+' hak');
@@ -243,7 +246,7 @@ function drawSpecial(){
 }
 function finish(title,message){
  soundscape.playMusic(false);
- active=false;session=false;special=null;
+ active=false;session=false;special=null;clearTimeout(nextRound);
  get('#endTitle').textContent=title;get('#result').textContent=message;
  saveProgress();
  if(window.dmGameResult&&!window.dmGameResult.isTeacherMode()){
@@ -252,20 +255,20 @@ function finish(title,message){
   const [,,,needed=0]=chapters[level]||[];
   window.dmGameResult.open({
    game:'balikci',
-   tag:'Ada '+(area+1),
+   tag:'Tur '+(level+1)+' / '+chapters.length,
    title:won?'BOL AV!':'AV SONA ERDİ!',
-   quote:message,
+   quote:message+' · Av puanı '+(xp-runStartScore)+'.',
    stats:[
-    {icon:'🐟',value:found+'/'+needed,label:'Hedef'},
+    {icon:'🐟',value:round+'/8',label:'Doğru Balık'},
+    {icon:'✦',value:found+'/'+needed,label:relics[area]},
     {icon:'🔥',value:best,label:'En İyi Seri'},
     {icon:'🏝️',value:'Ada '+(area+1),label:'Bölge'}
    ],
    highlight:{
     icon:'⚓',
     title:won?'Görev Tamamlandı':'Tekrar Olta At',
-    desc:won?'Yeni ada görevine hazırsın!':'Doğru kelimeli balıkları yakalayıp serini büyüt!'
+    desc:'İlk kez tamamlanan görevlerin XP’si doğrulama sonrası hesaba işlenir.'
    },
-   rewards:{xp},
    primaryLabel:'🎣 Tekrar Olta At',
    onPrimary:()=>get('#again')?.click(),
    closeLabel:'Oyunlara Dön',
@@ -303,14 +306,20 @@ function updateLine(){
  }
  if(reel===1){
   const {correct,failure}=line;line=null;
-  if(failure){finish('Av sona erdi',failure+' · '+xp+' XP');return}
+  if(failure){finish('Av sona erdi',failure);return}
   if(correct&&round<8){correctAnswers.push([targetWord,word.textContent]);round++;}
   const [,,,needed,chain]=chapters[level];
   if(round===8&&found>=needed&&best>=chain){
+   hud();
    host?.reward?.(window,{level,answers:correctAnswers});
    unlocked=Math.max(unlocked,level+1);saveProgress();
-   if(level+1<chapters.length)brief(level+1);
-   else finish('Görev tamamlandı','Papi seyir defterini buldu! · '+xp+' XP');
+   if(level+1<chapters.length){
+    active=false;
+    notice.textContent='Tur tamamlandı! Sıradaki tur başlıyor…';
+    sound('bonus');
+    nextRound=setTimeout(()=>{level++;area=Math.floor(level/2);play()},1500);
+   }
+   else finish('Görev tamamlandı','Papi seyir defterini buldu!');
   }else{
    if(correct){question++;setup()}
    if(round===8&&found<needed)notice.textContent='8 kelime tamam! Parlayan '+relics[area].toLocaleLowerCase('tr')+' parçasına dokun.';
@@ -325,11 +334,23 @@ function frame(ms){
  if(active)boat=clamp(boat+steer*dt*.35,margin,1-margin);
  scene(now);
  if(active){
+  const seconds=Math.max(0,Math.ceil((deadline-ms)/1000));
+  const clock=get('#clock'),clockText=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+  if(clock.textContent!==clockText)clock.textContent=clockText;
+  if(ms>=deadline){
+   const [,,,needed,chain]=chapters[level];
+   const missing=[];
+   if(round<8)missing.push((8-round)+' doğru balık');
+   if(found<needed)missing.push((needed-found)+' '+relics[area].toLocaleLowerCase('tr'));
+   if(best<chain)missing.push(chain+' doğru balıklık seri');
+   finish('Süre doldu','Süre doldu. Eksik hedef: '+missing.join(' · ')+'.');
+   requestAnimationFrame(frame);return;
+  }
   for(const f of fish){
    const edge=Math.min(.24,55/w);
    f.u+=f.facing*f.speed*dt;
    if(f.u<=edge||f.u>=1-edge){f.u=clamp(f.u,edge,1-edge);f.facing=f.u===edge?1:-1;f.turn=now+1+Math.random()*2}
-   else if(now>f.turn){f.facing*=-1;f.speed=.09+Math.random()*.1;f.turn=now+.8+Math.random()*3}
+   else if(now>f.turn){f.facing*=-1;f.speed=fishSpeed();f.turn=now+.8+Math.random()*3}
    f.x=w*f.u;f.y=h*(.385+f.lane*.128)+Math.sin(now*1.7+f.phase)*h*.024;
    if(line?.target!==f||now-line.start<.56)drawFish(f,now)
   }
@@ -351,7 +372,7 @@ function frame(ms){
  requestAnimationFrame(frame)
 }
 canvas.onpointerdown=e=>{
- if(!active||line)return;
+ if(!active||line||performance.now()>=deadline)return;
  const box=canvas.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;
  if(y<h*.31)return;
  const candidates=fish.filter(f=>Math.abs(f.x-x)<Math.min(55,w*.17)&&y>=f.y-25&&y<=f.y+45);

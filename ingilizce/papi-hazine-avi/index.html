@@ -277,6 +277,13 @@
   </div>
 
   <script src="../shared-voice.js?v=20261208-speech" defer></script>
-  <script type="module" src="./src/game-main.mjs?v=20261208-speech"></script>
+  <dialog id="chest-round" aria-labelledby="chest-round-title" style="border:0;border-radius:20px;background:#192743;color:#fff;width:min(90%,380px);padding:24px">
+    <h2 id="chest-round-title">Sandık Turu</h2><p role="timer"></p>
+    <p>İngilizce kelimeye uyan işareti seç.</p><strong data-chest-prompt></strong>
+    <div data-chest-options style="display:grid;gap:8px;margin:12px 0"></div>
+    <p data-chest-feedback role="status"></p>
+    <button type="button" data-chest-close class="btn-ghost">Keşfe dön</button>
+  </dialog>
+  <script type="module" src="./src/game-main.mjs?v=20261209-rounds"></script>
 </body>
 </html>

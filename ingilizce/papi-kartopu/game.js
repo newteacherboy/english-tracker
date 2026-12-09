@@ -318,7 +318,28 @@ function renderSolo(s,question){
  s.root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>answer(s,Number(button.dataset.pick)));
  s.root.querySelector('[data-voice]').onclick=()=>{if(s.question)speakSoloWord(s.question.en);};
  s.root.querySelector('[data-retry]').onclick=()=>answer(s,s.pendingPick,true);
+ s.round=1;s.roundStart=s.totals.correctCount||0;s.roundTime=60;s.clockTick=performance.now();
+ s.clock=setInterval(()=>tickSoloRound(s),100);
  showQuestion(s,question);
+}
+const roundTarget=s=>s.round===1?5:7;
+function soloMeta(s){
+ const count=(s.totals.correctCount||0)-s.roundStart;
+ return 'Tur '+s.round+' · '+count+'/'+roundTarget(s)+' · '+Math.ceil(s.roundTime)+' sn · '+(2-s.totals.wrongCount)+' hata hakkı';
+}
+function tickSoloRound(s){
+ if(session!==s)return;
+ const now=performance.now(),elapsed=(now-s.clockTick)/1000;
+ s.clockTick=now;
+ if(s.paused||s.locked||document.hidden||now<s.listenUntil)return;
+ s.roundTime=Math.max(0,s.roundTime-elapsed);
+ const meta=s.root.querySelector('[data-meta]');
+ const label=soloMeta(s);
+ if(meta.textContent!==label)meta.textContent=label;
+ if(!s.roundTime){
+  const missing=roundTarget(s)-((s.totals.correctCount||0)-s.roundStart);
+  soloResult(s,s.totals,false,'Süre doldu. '+missing+' doğru atış daha gerekiyordu.');
+ }
 }
 function updateSoloXp(s,gained=false){
  const hud=s.root.querySelector('[data-xp-hud]');
@@ -336,7 +357,9 @@ function showQuestion(s,question){
  s.question=question;
  s.locked=false;
  s.shownAt=performance.now();
- const meta=stageName(question.stage)+' · '+(2-s.totals.wrongCount)+' hata hakkı';
+ s.listenUntil=s.shownAt+(isMuted()?0:1250);
+ s.clockTick=s.shownAt;
+ const meta=stageName(question.stage)+' · '+soloMeta(s);
  s.root.querySelector('[data-meta]').textContent=meta;
  updateSoloXp(s,false);
  s.root.querySelector('[data-word]').textContent=question.en;
@@ -347,7 +370,9 @@ function showQuestion(s,question){
  speakSoloWord(question.en);
 }
 async function answer(s,pick,retry=false){
- if(session!==s||!s.question||(s.locked&&!retry))return;
+ if(session!==s||!s.question||s.paused||(s.locked&&!retry))return;
+ if(!retry)tickSoloRound(s);
+ if(session!==s)return;
  s.locked=true;
  s.pendingPick=pick;
  const q=s.question;
@@ -387,7 +412,14 @@ async function answer(s,pick,retry=false){
    if(session!==s)return;
    soloResult(s,reply);
   }
-  else showQuestion(s,reply.question);
+  else {
+   if(reply.correctCount-s.roundStart>=roundTarget(s)){
+    s.round++;s.roundStart=reply.correctCount;s.roundTime=60;
+    feedback.textContent='Tur tamamlandı! Tur '+s.round+' başlıyor…';
+    await wait(850);
+   }
+   if(session===s)showQuestion(s,reply.question);
+  }
  }catch(error){
   if(session!==s)return;
   if(error.final){soloResult(s,s.totals,false,error.message);return;}
@@ -401,10 +433,10 @@ function soloResult(s,reply,blocked=false,message=''){
  const correct=reply.correctCount||0,wrong=reply.wrongCount||0,xp=reply.runXp||0;
  close();
  resultPanel=window.dmGameResult?.open({
-  game:'kartopu',title:blocked?'Bugünkü hakların doldu':reply.complete?'B2 tamamlandı!':'Tur tamamlandı!',
+  game:'kartopu',title:blocked?'Bugünkü hakların doldu':reply.complete?'B2 tamamlandı!':message.startsWith('Süre doldu')?'Süre doldu':'Tur tamamlandı!',
   quote:message||(blocked?'Hakların Türkiye saatiyle gece yarısı yenilenir.':reply.complete?'Tüm kelime seviyelerini tamamladın.':'İlerlemen hesabına kaydedildi.'),
   stats:blocked?[]:[{icon:'🎯',value:correct,label:'Doğru'},{icon:'✕',value:wrong,label:'Yanlış'},
-   {icon:'📌',value:correct+wrong,label:'Toplam cevap'}],
+   {icon:'🏆',value:s.round||1,label:'Ulaşılan Tur'}],
   rewards:{xp},showPremium:limited,premiumLabel:'Premium Pro ile Sınırsız Oyna',
   highlight:{icon:'❄️',title:reply.remaining===null?'Sınırsız oyun':'Bugün '+(reply.remaining??0)+' oyun hakkı kaldı'},
   onPrimary:limited?undefined:()=>openSolo(),onPremium:()=>plans('papi-kartopu-sonuc'),

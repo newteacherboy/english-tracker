@@ -10,6 +10,7 @@ Deno.serve(async(req)=>{if(req.method==='OPTIONS')return new Response(null,{stat
  if(typeof b.t!=='string'||b.t.length<20||b.t.length>400)return out({ok:false,message:'Hesabına giriş yap.'},401);
  const s=(await db('portal_sessions?token_hash=eq.'+await hash(b.t)+'&select=student_id,role,expires_at,teacher_portal_access_id&limit=1'))?.[0];
  if(!s||s.role!=='student'||s.teacher_portal_access_id||!uuid.test(s.student_id)||Date.parse(s.expires_at)<=Date.now())return out({ok:false,message:'Kişisel hesabına giriş yap.'},401);
- if(!['status','start','answer'].includes(b.op)||b.op==='answer'&&(!uuid.test(String(b.questionId||''))||![0,1].includes(b.pick)))return out({ok:false,message:'Geçersiz işlem.'},400);
+ if(!['status','start','answer','finish'].includes(b.op)||b.op==='finish'&&!uuid.test(String(b.runId||''))||b.op==='answer'&&(!uuid.test(String(b.questionId||''))||![0,1].includes(b.pick)))return out({ok:false,message:'Geçersiz işlem.'},400);
+ if(b.op==='finish')return out(await db('rpc/dm_goal3d_finish',{p_actor:s.student_id,p_run:b.runId}));
  return out(await db('rpc/dm_goal3d_play',{p_actor:s.student_id,p_op:b.op,p_question:b.op==='answer'?b.questionId:null,p_pick:b.op==='answer'?b.pick:null}));
  }catch(e){console.error('Word Goal 3D service error',e instanceof Error?e.message:'unknown');return out({ok:false,message:'Bağlantı sorunu. Tekrar dene.'},503)}});

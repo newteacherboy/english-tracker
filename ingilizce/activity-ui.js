@@ -254,7 +254,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const el=document.createElement('section');el.className='papi-farm-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Papi Farm');
   el.dataset.previousOverflow=document.body.style.overflow;
   const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=requestFarmExit;
-  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261130-exit-rewards&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
+  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261209-rounds&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
  }
  function checkFarmLaunch(token){
   if(farmCheckedToken===token&&farmLaunchChecked)return;
@@ -384,9 +384,31 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(!res.ok||status.role!=='student'||(!previewFromStatus(status)&&status.plan!=='premium_pro')){premiumPlans('papi-dortnala');return;}
    if(Date.now()<dortnalaLaunchAt&&!previewFromStatus(status)){showDortnalaLaunch();return;}
    if(typeof window.papiDortnalaAc==='function')window.papiDortnalaAc();
-   else window.yoToast?.('Papi Dörtnala henüz yüklenemedi. Biraz sonra tekrar dene.');
+   else openDortnalaFrame();
+
   }catch{window.yoToast?.('Üyelik kontrol edilemedi. Tekrar dene.');}
   finally{dortnalaEntryBusy=false;}
+ }
+ function openDortnalaFrame(){
+  const dialog=document.createElement('dialog');
+  dialog.setAttribute('aria-label','Papi Dörtnala');
+  Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',border:'0'});
+  const frame=document.createElement('iframe');
+  frame.title='Papi Dörtnala';
+  frame.src='papi-dortnala/index.html?v=1';
+  frame.style.cssText='display:block;width:100%;height:100%;border:0';
+  const origin=document.activeElement;
+  frame.dmDortnalaClose=()=>dialog.close();
+  const logout=()=>dialog.close();
+  dialog.addEventListener('close',()=>{
+   document.removeEventListener('dm:logout',logout);
+   dialog.remove();
+   origin?.focus();
+  },{once:true});
+  document.addEventListener('dm:logout',logout);
+  dialog.append(frame);
+  document.body.append(dialog);
+  dialog.showModal();
  }
  function dortnalaLaunchCard(){
   const card=document.createElement('div');card.className='papi-farm-launch papi-sapan-launch papi-dortnala-launch launch-exclusive';card.dataset.papiDortnalaLaunch='1';card.dataset.ggSource='papi-dortnala';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Dörtnala');
@@ -500,6 +522,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    window.dmKelimeAviSession={
     id:String(status.student_id||id).toLocaleLowerCase('tr'),
     unlimited:previewFromStatus(status)||status.plan==='premium_pro',
+    close:closeKelimeAvi,
     premium:()=>{if(sameAccount()){closeKelimeAvi();premiumPlans('papi-kelime-avi')}},
     reward:(child,result)=>{
      if(sameAccount()&&kelimeAviOverlay===overlay&&overlay.querySelector('iframe').contentWindow===child)
@@ -513,7 +536,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     }
    };
    kelimeAviOverlay=overlay;
-   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=4';
+   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=5-rounds';
    document.body.append(overlay);
    window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
   }catch{window.yoToast?.('Papi Balıkçı açılamadı. Tekrar dene.');}
@@ -577,7 +600,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     start:level=>window.dmArcadeRewards.start('kafa',level),
     complete:(round,result,onSaved)=>window.dmArcadeRewards.complete(round,result,onSaved)
    };
-   frame.src='papi-kafa-kupasi/solo.html?v=20261209-v3';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261209-rounds';
    const closeMessage=event=>{
     if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
    };

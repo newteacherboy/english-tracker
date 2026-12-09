@@ -67,3 +67,6 @@ input:not([type=checkbox]):not([type=radio]):not([type=button]):not([type=range]
 body img{-webkit-user-drag:none}
 
 @media (pointer: coarse) { *, *::before, *::after { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; } }
+
+.farm-order-button{pointer-events:auto;border:0;border-radius:12px;background:#a83d34;color:#fff;font-size:12px;font-weight:800;line-height:1.2;min-height:40px;padding:8px 12px;align-self:center}
+.farm-order-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
