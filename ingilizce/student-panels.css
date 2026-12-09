@@ -68,32 +68,68 @@ html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-footer b
  border-radius:11px!important;box-shadow:0 3px #bfa1e8;
 }
 
-/* Avatar shortcuts sit directly above the bottom dock. */
+/* Avatar shortcuts sit directly above the coral-red bottom dock (pure SVG + CSS). */
 html body #rtProfileBackdrop > .dm-student-shortcuts {
  position:absolute;inset:0;display:flex;align-items:flex-end;
- justify-content:center;z-index:2;background:#19113766;
- padding:10px 8px var(--dm-shortcuts-dock-space,var(--dm-profile-dock-space,calc(68px + env(safe-area-inset-bottom,0px))));
- box-sizing:border-box!important;backdrop-filter:none!important;
+ justify-content:center;z-index:2;background:rgba(31,18,24,.42);
+ padding:10px 10px calc(var(--dm-shortcuts-dock-space,var(--dm-profile-dock-space,calc(78px + env(safe-area-inset-bottom,0px)))) + 10px);
+ box-sizing:border-box!important;backdrop-filter:blur(2px)!important;
 }
 .dm-shortcut-sheet {
  width:min(100%,560px);max-height:100%;overflow:auto;overscroll-behavior:contain;
- padding:10px 12px;border:1px solid var(--student-line);border-radius:22px;background:var(--student-paper);
- color:var(--student-ink);box-shadow:0 6px var(--student-base),0 11px 20px #180d3c5c;
+ padding:0;border:1.5px solid #f3dce0;border-radius:22px;background:#ffffff;
+ color:#1e293b;box-shadow:0 4px 0 #e11d48,0 14px 30px rgba(30,27,46,.18);
 }
-.dm-shortcut-sheet header {display:flex;align-items:center;justify-content:space-between;padding:0 4px 3px}
-.dm-shortcut-sheet h2 {margin:0;font:950 20px/1.2 Nunito,system-ui,sans-serif;color:inherit}
-.dm-shortcut-sheet button {font-family:inherit;color:inherit;background:none;cursor:pointer}
-.dm-shortcut-sheet [data-shortcut-close] {border:0;width:42px;min-height:42px;font-size:23px;border-radius:10px}
+.dm-shortcut-sheet header {
+ display:flex;align-items:center;justify-content:space-between;
+ padding:11px 14px;border-bottom:1px solid #fdf0f2;background:#fff9fa;
+}
+.dm-shortcut-head {display:flex;align-items:center;gap:8px}
+.dm-shortcut-dot {width:10px;height:10px;border-radius:50%;background:#f43f5e;flex:none}
+.dm-shortcut-sheet h2 {margin:0;font:900 17px/1.2 Nunito,system-ui,sans-serif;color:inherit;letter-spacing:-.01em}
+.dm-shortcut-sheet button {font-family:Nunito,system-ui,sans-serif;color:inherit;background:none;cursor:pointer}
+.dm-shortcut-sheet [data-shortcut-close] {
+ border:0;width:34px;height:34px;min-height:34px;border-radius:10px;
+ background:#ffe4e6;color:#e11d48;display:grid;place-items:center;transition:background .14s ease;
+}
+.dm-shortcut-sheet [data-shortcut-close]:hover {background:#fecdd3}
+.dm-shortcut-sheet [data-shortcut-close] svg {width:16px;height:16px}
+.dm-shortcut-list {padding:6px 8px;display:flex;flex-direction:column}
 .dm-shortcut-sheet [data-shortcut] {
- width:100%;display:grid;grid-template-columns:43px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:51px;
- padding:4px;border:0;border-top:1px solid var(--student-line);text-align:left;font:850 15px/1.15 Nunito,system-ui,sans-serif;
+ width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:50px;
+ padding:7px 8px;border:0;border-top:1px solid #f8ecee;border-radius:12px;text-align:left;
+ font:800 14px/1.2 Nunito,system-ui,sans-serif;transition:background .12s ease,transform .1s ease;
 }
-.dm-shortcut-sheet [data-shortcut] i {
- width:42px;aspect-ratio:8/7;background:url('route-assets/student-shortcuts.webp') var(--shortcut-icon) 50%/400% 100% no-repeat;
+.dm-shortcut-sheet [data-shortcut]:first-child {border-top:0}
+.dm-shortcut-sheet [data-shortcut]:hover {background:#fff5f6}
+.dm-shortcut-sheet [data-shortcut]:active {background:#ffe4e6;transform:scale(.99)}
+.dm-shortcut-badge {
+ width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+ border:1px solid transparent;flex:none;
 }
-.dm-shortcut-sheet [data-shortcut] b {color:#854de0;font-size:21px;padding-right:5px}
-.dm-shortcut-sheet button:active {background:var(--student-tint)}
-@media(prefers-reduced-motion:no-preference){.dm-shortcut-sheet {animation:student-sheet-rise .23s ease-out both}}
+.dm-shortcut-badge svg {width:18px;height:18px;display:block}
+.dm-shortcut-sheet [data-shortcut-tone="shop"] .dm-shortcut-badge {background:#fff1f2;color:#e11d48;border-color:#fecdd3}
+.dm-shortcut-sheet [data-shortcut-tone="repeat"] .dm-shortcut-badge {background:#ecfeff;color:#0891b2;border-color:#a5f3fc}
+.dm-shortcut-sheet [data-shortcut-tone="video"] .dm-shortcut-badge {background:#fff7ed;color:#ea580c;border-color:#fed7aa}
+.dm-shortcut-sheet [data-shortcut-tone="premium"] .dm-shortcut-badge {background:#fefce8;color:#ca8a04;border-color:#fef08a}
+.dm-shortcut-sheet [data-shortcut-tone="centre"] .dm-shortcut-badge {background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+.dm-shortcut-label {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.dm-shortcut-pill {
+ font-style:normal;font-size:10px;font-weight:900;line-height:1;letter-spacing:.03em;
+ padding:3px 6px;border-radius:6px;background:#ffe4e6;color:#e11d48;
+}
+.dm-shortcut-arrow {display:grid;place-items:center;color:#fda4af}
+.dm-shortcut-arrow svg {width:17px;height:17px}
+html[data-dm-theme="night"] .dm-shortcut-sheet {
+ background:#1e1a24;border-color:#3d2c36;color:#f8fafc;
+ box-shadow:0 4px 0 #be123c,0 14px 30px rgba(0,0,0,.45);
+}
+html[data-dm-theme="night"] .dm-shortcut-sheet header {background:#261f2d;border-bottom-color:#36293a}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut-close] {background:#3d2230;color:#fb7185}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut] {border-top-color:#2e2536}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut]:hover {background:#2b2233}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut-tone="centre"] .dm-shortcut-badge {background:#2b3040;color:#cbd5e1;border-color:#475569}
+@media(prefers-reduced-motion:no-preference){.dm-shortcut-sheet {animation:student-sheet-rise .22s cubic-bezier(.22,1,.36,1) both}}
 @keyframes student-sheet-rise {from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
 
 /* Keep the real game launchers and team actions while aligning their artwork. */

@@ -1,59 +1,296 @@
-/* Illustrated student dock. Existing button labels remain available to assistive technology. */
-@layer bilgiIslands {
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
-    --menu-surface:#fff;
-    --menu-edge:#ded8f2;
-    --menu-selected:#efe4ff;
-    --dm-dock-active-bg:transparent;
-    --dm-dock-active-edge:transparent;
-    background:var(--menu-surface)!important;
-    border-color:var(--menu-edge)!important;
-    box-shadow:0 3px 0 var(--menu-edge)!important;
-    overflow:visible!important;
-    flex-wrap:nowrap!important;
-    bottom:0!important;
-    height:auto!important;
-    min-height:0!important;
-    padding:2px 5px max(2px,var(--bi-safe-bottom,env(safe-area-inset-bottom,0px)))!important;
-  }
-  html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
-    --menu-surface:#242538;
-    --menu-edge:#464561;
-    --menu-selected:#51357a;
-  }
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
-    flex:1 1 0!important;
-    overflow:visible!important;
-    justify-content:center!important;
-    height:48px!important;
-    min-height:48px!important;
-    padding:0!important;
-    gap:0!important;
-  }
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label,
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .nav-akis-rozet {
-    display:none!important;
-  }
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-icon {
-    overflow:visible!important;
-    clip-path:none!important;
-    margin:0!important;
-  }
+/* Coral-red vector student dock (0 raster images, pure SVG + CSS, elevated sparkling Düello tab). */
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
+  --dock-surface: #ffffff;
+  --dock-border: #f1e4e6;
+  --dock-lip: #e7d3d7;
+  --dock-shadow: rgba(190, 18, 60, 0.11);
+  --dock-muted: #94a3b8;
+  --dock-coral: #f43f5e;
+  --dock-coral-top: #ff5e62;
+  --dock-coral-deep: #be123c;
+  --dock-coral-ink: #e11d48;
+  --dm-dock-active-bg: transparent;
+  --dm-dock-active-edge: transparent;
+
+  position: fixed !important;
+  left: 50% !important;
+  right: auto !important;
+  bottom: max(10px, var(--bi-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
+  transform: translateX(-50%) !important;
+  width: min(calc(100% - 16px), 640px) !important;
+  max-width: 640px !important;
+  height: 64px !important;
+  min-height: 64px !important;
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 2px !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border: 1.5px solid var(--dock-border) !important;
+  border-radius: 22px !important;
+  background: var(--dock-surface) !important;
+  box-shadow: 0 4px 0 var(--dock-lip), 0 10px 24px var(--dock-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  overflow: visible !important;
 }
-#bottomNavMobile .dm-nv2 {display:none}
-#bottomNavMobile.dm-nv2-on .bn-icon:has(>.dm-nv2) {position:relative}
-#bottomNavMobile.dm-nv2-on .bn-icon:has(>.dm-nv2)>.dm-nav-art {visibility:hidden}
+
+html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
+  --dock-surface: #1e1a24;
+  --dock-border: #3d2c36;
+  --dock-lip: #120e17;
+  --dock-shadow: rgba(0, 0, 0, 0.42);
+  --dock-muted: #9ca3af;
+  --dock-coral-ink: #fb7185;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+  position: relative !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 2px 0 !important;
+  margin: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  border: 0 !important;
+  border-radius: 14px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  color: var(--dock-muted) !important;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:hover {
+  background: transparent !important;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:focus-visible {
+  outline: 2.5px solid var(--dock-coral) !important;
+  outline-offset: 2px !important;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-icon {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: 38px !important;
+  height: 32px !important;
+  margin: 0 !important;
+  overflow: visible !important;
+  clip-path: none !important;
+  font-size: 0 !important;
+  pointer-events: none !important;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > .dm-nav-art,
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > img,
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .nav-akis-rozet {
+  display: none !important;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
+  display: block !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  font: 800 10px/1.15 Nunito, system-ui, sans-serif !important;
+  letter-spacing: -0.01em !important;
+  text-align: center !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  color: var(--dock-muted) !important;
+  -webkit-text-fill-color: var(--dock-muted) !important;
+}
+
+/* Normal vector icon pill */
+#bottomNavMobile .dm-nv2 {
+  display: none;
+}
+
 #bottomNavMobile.dm-nv2-on .dm-nv2 {
- position:absolute;z-index:2;inset:50% auto auto 50%;
- translate:-50% -50%;display:grid;place-items:center;
- width:clamp(40px,12vw,55px);aspect-ratio:1;border-radius:16px;pointer-events:none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 30px;
+  border-radius: 12px;
+  color: var(--dock-muted);
+  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease, box-shadow 0.14s ease;
 }
-#bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .dm-nv2 {background:var(--menu-selected,#efe4ff)}
-#bottomNavMobile.dm-nv2-on .dm-nv2-art {
- width:93%;aspect-ratio:1;display:block;
- background:url('route-assets/purple-route-icons.webp') var(--dock-icon-column) 50%/700% 100% no-repeat;
- transform-origin:50% 85%;
+
+#bottomNavMobile.dm-nv2-on .dm-nv2-svg {
+  width: 18px;
+  height: 18px;
+  display: block;
 }
-#bottomNavMobile.dm-nv2-on [data-ekran="tab-profile-menu"] .dm-nv2-art {
- background:url('route-assets/profile.svg') center / contain no-repeat;
+
+/* Active state for regular 5 tabs */
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .dm-nv2 {
+  background: linear-gradient(180deg, var(--dock-coral-top) 0%, var(--dock-coral) 100%);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--dock-coral-deep);
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .bn-label {
+  color: var(--dock-coral-ink) !important;
+  -webkit-text-fill-color: var(--dock-coral-ink) !important;
+}
+
+/* 1st tab: Elevated, larger, glossy & sparkling Düello hero button */
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] {
+  justify-content: flex-end !important;
+  padding-bottom: 4px !important;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+  width: 52px !important;
+  height: 52px !important;
+  margin-top: -26px !important;
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  overflow: hidden;
+  color: #ffffff;
+  background: linear-gradient(145deg, #ff7a59 0%, #ff4655 52%, #e11d48 100%);
+  border: 2.5px solid #ffffff;
+  box-shadow:
+    0 4px 0 #9f1239,
+    0 8px 20px rgba(244, 63, 94, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.45);
+  animation: dm-duel-glow 2.6s ease-in-out infinite;
+}
+
+html[data-dm-theme="night"] #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
+  border-color: #2b2333;
+}
+
+#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"]:is([data-menu-selected], .active) .dm-nv2.dm-nv2-duel {
+  box-shadow:
+    0 4px 0 #881337,
+    0 0 0 3px rgba(255, 94, 98, 0.35),
+    0 10px 24px rgba(244, 63, 94, 0.58),
+    inset 0 2px 4px rgba(255, 255, 255, 0.55);
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel .dm-nv2-svg {
+  position: relative;
+  z-index: 2;
+  width: 24px;
+  height: 24px;
+  filter: drop-shadow(0 1.5px 2px rgba(136, 19, 55, 0.5));
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2-gloss {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  top: 4px;
+  height: 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.26);
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2-shine {
+  position: absolute;
+  top: -50%;
+  left: -85%;
+  width: 55%;
+  height: 200%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  transform: rotate(25deg);
+  animation: dm-duel-sweep 3s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2-sparkle {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2-sparkle-1 {
+  width: 13px;
+  height: 13px;
+  top: -5px;
+  right: -3px;
+  color: #fbbf24;
+  filter: drop-shadow(0 0 4px rgba(251, 191, 36, 0.9));
+  animation: dm-duel-twinkle 2.1s ease-in-out infinite;
+}
+
+#bottomNavMobile.dm-nv2-on .dm-nv2-sparkle-2 {
+  width: 9px;
+  height: 9px;
+  top: 22px;
+  left: -4px;
+  color: #fef08a;
+  filter: drop-shadow(0 0 3px rgba(254, 240, 138, 0.9));
+  animation: dm-duel-twinkle 2.1s ease-in-out 0.9s infinite;
+}
+
+html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
+  color: var(--dock-coral-ink) !important;
+  -webkit-text-fill-color: var(--dock-coral-ink) !important;
+  font-weight: 900 !important;
+  margin-top: 2px !important;
+}
+
+@keyframes dm-duel-sweep {
+  0%, 55% { left: -85%; opacity: 0; }
+  62% { opacity: 1; }
+  88% { left: 135%; opacity: 1; }
+  100% { left: 135%; opacity: 0; }
+}
+
+@keyframes dm-duel-twinkle {
+  0%, 100% { transform: scale(0.65) rotate(0deg); opacity: 0.45; }
+  50% { transform: scale(1.2) rotate(20deg); opacity: 1; }
+}
+
+@keyframes dm-duel-glow {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.07); }
+}
+
+@media (max-width: 360px) {
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.bottom-nav-mobile.dm-nv2-on {
+    width: calc(100% - 10px) !important;
+    padding: 0 3px !important;
+  }
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item .bn-label {
+    font-size: 9px !important;
+  }
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon,
+  #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
+    width: 46px !important;
+    height: 46px !important;
+  }
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+    margin-top: -22px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel,
+  #bottomNavMobile.dm-nv2-on .dm-nv2-shine,
+  #bottomNavMobile.dm-nv2-on .dm-nv2-sparkle {
+    animation: none !important;
+  }
 }

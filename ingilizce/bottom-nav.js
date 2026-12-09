@@ -1,6 +1,6 @@
 /* Five icon-only student destinations (Ders Çalış only in the teacher panel, 11 Kas 2026) and the approved profile popover. */
 (()=>{'use strict';
-const layout=window.dmTeacherPortalMode?[['tab-aktiviteler','Oyunlar','game'],['tab-derscalis','Ders Çalış','book'],['tab-profile-menu','Profilim','profile'],['tab-teacher-portal','Öğretmen Paneli','teacher']]:[['tab-duel-home','Düello','duel'],['tab-dunya','Parkur','path'],['tab-aktiviteler','Oyunlar','game'],['tab-meduakis','Takımım','friends'],['tab-rankings','Sıralamam','ranking'],['tab-profile-menu','Profil','profile']];
+const layout=window.dmTeacherPortalMode?[['tab-aktiviteler','Oyunlar','game'],['tab-derscalis','Ders Çalış','book'],['tab-profile-menu','Profilim','profile'],['tab-teacher-portal','Öğretmen Paneli','teacher']]:[['tab-duel-home','Düello','duel'],['tab-dunya','Yolum','path'],['tab-aktiviteler','Oyunlar','game'],['tab-meduakis','Takımım','friends'],['tab-rankings','Sıralama','ranking'],['tab-profile-menu','Profil','profile']];
 // A profile dialog always has a real primary destination beneath it.
 let primaryId=window.dmTeacherPortalMode?'tab-aktiviteler':'tab-dunya';
 function rememberPrimary(){const id=[...layout.slice(0,-1).map(x=>x[0]),'tab-magaza'].find(id=>document.getElementById(id)?.classList.contains('active'));if(id)primaryId=id;}
@@ -40,12 +40,21 @@ function syncProfileDock(){
  if(shortcuts)shortcuts.style.setProperty('--dm-shortcuts-dock-space',Math.ceil(Math.max(7,panel.getBoundingClientRect().bottom-top+7))+'px');
 }
 function close(restore=true){const panel=document.getElementById('rtProfileBackdrop');if(!panel)return;if(restore)restorePrimary();panel.remove();document.getElementById('bottomNavMobile')?.querySelector('[data-ekran="tab-profile-menu"]')?.setAttribute('aria-expanded','false');window.dcBottomNavSenkronize?.();}
+const shortcutSvgs={
+ shop:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/><path d="M2 7h20"/></svg>',
+ repeat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>',
+ video:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+ premium:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg>',
+ centre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><circle cx="12" cy="11" r="2.5"/></svg>'
+};
+const shortcutCloseSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+const shortcutChevronSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
 const quickLinks=[
- ['Mağaza',()=>window.magazaAc?.(),0],
- ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.(),1],
- ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.'),2],
- ['Premium Paketler',()=>window.DMSatis?.planlar?.('profil-kisayollar')],
- ['Benim Merkezim',null,3]
+ ['Mağaza',()=>window.magazaAc?.(),'shop',''],
+ ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.(),'repeat',''],
+ ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.'),'video','CANLI'],
+ ['Premium Paketler',()=>window.DMSatis?.planlar?.('profil-kisayollar'),'premium',''],
+ ['Benim Merkezim',null,'centre','']
 ];
 function openQuickMenu(button){
  let centre=document.getElementById('rtProfileBackdrop');
@@ -69,8 +78,8 @@ function openQuickMenu(button){
  const backdrop=document.createElement('div');
  backdrop.className='dm-student-shortcuts';
  backdrop.innerHTML='<section class="dm-shortcut-sheet" role="dialog" aria-modal="true" aria-labelledby="dmShortcutTitle">'+
-  '<header><h2 id="dmShortcutTitle">Kısayollar</h2><button type="button" data-shortcut-close aria-label="Kısayolları kapat">×</button></header>'+
-  quickLinks.map(([label,,icon],index)=>'<button type="button" data-shortcut="'+index+'">'+(icon===undefined?'<img width="42" height="37" style="object-fit:contain" src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">':'<i aria-hidden="true" style="--shortcut-icon:'+(icon*100/3)+'%"></i>')+'<span>'+label+'</span><b aria-hidden="true">›</b></button>').join('')+'</section>';
+  '<header><div class="dm-shortcut-head"><span class="dm-shortcut-dot" aria-hidden="true"></span><h2 id="dmShortcutTitle">Kısayollar</h2></div><button type="button" data-shortcut-close aria-label="Kısayolları kapat">'+shortcutCloseSvg+'</button></header>'+
+  '<div class="dm-shortcut-list">'+quickLinks.map(([label,,tone,badge],index)=>'<button type="button" data-shortcut="'+index+'" data-shortcut-tone="'+tone+'"><span class="dm-shortcut-badge" aria-hidden="true">'+(shortcutSvgs[tone]||'')+'</span><span class="dm-shortcut-label">'+label+(badge?'<em class="dm-shortcut-pill">'+badge+'</em>':'')+'</span><b class="dm-shortcut-arrow" aria-hidden="true">'+shortcutChevronSvg+'</b></button>').join('')+'</div></section>';
  function dismiss(){
   backdrop.remove();
   centreDialog.removeAttribute('inert');
