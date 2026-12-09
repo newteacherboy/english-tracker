@@ -157,7 +157,21 @@ function plans(source='papi-kartopu'){
  else if(window.dmAndroidBilling?.open)window.dmAndroidBilling.open(source);
  else window.yoToast?.('Paketler şu anda yüklenemedi.');
 }
+function stopSpeech(){
+ try{window.dmSharedVoice?.cancel?.();}catch{}
+ try{window.speechSynthesis?.cancel?.();}catch{}
+}
+function speakSoloWord(word){
+ if(!word||isMuted())return;
+ stopSpeech();
+ try{
+  if(typeof window.dmPlayEnglishLine==='function'){
+   window.dmPlayEnglishLine(word,.86);
+  }
+ }catch{}
+}
 function close(){
+ stopSpeech();
  resultPanel?.close();
  resultPanel=null;
  if(!session)return;
@@ -277,6 +291,7 @@ function intro(s,access){
  startButton.onclick=async()=>{
   if(startButton.disabled)return;
   startButton.disabled=true;
+  try{window.dmSharedVoice?.unlock?.();}catch{}
   s.runId ||= crypto.randomUUID();
   try {
    const reply=await call('start',s.owner,{runId:s.runId});
@@ -301,7 +316,7 @@ function renderSolo(s,question){
   '<div class="kt-feedback" role="status" data-feedback></div><button type="button" class="kt-main kt-retry" data-retry hidden>Atışı yeniden gönder</button>';
  connectArena(s,1);
  s.root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>answer(s,Number(button.dataset.pick)));
- s.root.querySelector('[data-voice]').onclick=()=>{if(s.question)window.dmPlayEnglishLine?.(s.question.en,.83);};
+ s.root.querySelector('[data-voice]').onclick=()=>{if(s.question)speakSoloWord(s.question.en);};
  s.root.querySelector('[data-retry]').onclick=()=>answer(s,s.pendingPick,true);
  showQuestion(s,question);
 }
@@ -329,6 +344,7 @@ function showQuestion(s,question){
  s.root.querySelectorAll('[data-pick]').forEach((button,i)=>{
   button.disabled=false;button.className='';button.textContent=question.options[i];
  });
+ speakSoloWord(question.en);
 }
 async function answer(s,pick,retry=false){
  if(session!==s||!s.question||(s.locked&&!retry))return;
