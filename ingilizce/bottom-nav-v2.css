@@ -374,7 +374,7 @@
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #fffbfb !important;
-    padding-top: max(var(--bi-safe-top, 0px), env(safe-area-inset-top, 0px), 18px) !important;
+    padding-top: max(var(--bi-safe-top, 0px), env(safe-area-inset-top, 0px), 56px) !important;
     padding-bottom: max(var(--bi-safe-bottom, 0px), env(safe-area-inset-bottom, 0px), 12px) !important;
   }
   html[data-dm-theme="night"] body .dm-center-layer .dm-center-panel {
@@ -1188,29 +1188,39 @@ html[data-dm-theme="night"] .dm-rf-val {
 .dm-rf-badge.is-gold { background: #fef9c3; border: 2px solid #facc15; box-shadow: 0 3px 0 #ca8a04; }
 .dm-rf-badge.is-xp { background: #ffe4e6; border: 2px solid #f43f5e; color: #e11d48; box-shadow: 0 3px 0 #be123c; }
 
-/* ==================== BENİM MERKEZİM — TASARIM B (TEK EKRAN, X YOK, IŞILTILI SARI XP) ==================== */
-html body #rtProfileBackdrop.pa-cards-backdrop {
-  background: #faf6f7 !important;
-  padding: max(var(--bi-safe-top, 0px), env(safe-area-inset-top, 0px), 12px) 12px calc(var(--dm-profile-dock-space, 84px) + 8px) !important;
-  align-items: stretch !important;
-  justify-content: center !important;
-}
-html[data-dm-theme="night"] body #rtProfileBackdrop.pa-cards-backdrop {
-  background: #14111a !important;
-}
-html body #rtProfileBackdrop .rt-profile.dm-bm-sheet {
-  width: min(100%, 480px) !important;
-  max-width: 480px !important;
-  height: auto !important;
-  max-height: 100% !important;
-  margin: 0 auto !important;
-  padding: 0 !important;
-  border: 0 !important;
-  border-radius: 0 !important;
-  background: transparent !important;
-  box-shadow: none !important;
-  overflow-y: auto !important;
-  font-family: Nunito, system-ui, sans-serif !important;
+/* ==================== BENİM MERKEZİM — TASARIM B (TAM GENİŞLİK, ÜSTE HİZALI, X YOK) ==================== */
+@layer approvedAdventureDock {
+  html body #rtProfileBackdrop.pa-cards-backdrop {
+    background: #faf6f7 !important;
+    padding: max(var(--bi-safe-top, 0px), env(safe-area-inset-top, 0px), 54px) 14px calc(var(--dm-profile-dock-space, 84px) + 8px) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop.pa-cards-backdrop {
+    background: #14111a !important;
+  }
+  html body #rtProfileBackdrop .rt-profile.dm-bm-sheet {
+    width: 100% !important;
+    max-width: 480px !important;
+    height: auto !important;
+    max-height: 100% !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow-y: auto !important;
+    font-family: Nunito, system-ui, sans-serif !important;
+  }
+  html body #rtProfileBackdrop .dm-bm-row.au-account-entry {
+    background: transparent !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    padding: 11px 13px !important;
+  }
 }
 .dm-bm-wrap {
   display: flex;
