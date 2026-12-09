@@ -13,6 +13,19 @@
 
   const fmt = n => Math.max(0, Math.round(Number(n) || 0)).toLocaleString('tr-TR');
   const finite = n => (Number.isFinite(Number(n)) ? Math.max(0, Math.floor(Number(n))) : null);
+  const visible = el => !!el && el.isConnected && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden' && getComputedStyle(el).display !== 'none';
+  const BLOCKING_PANELS = '#dmStoryLesson,#bzPerde #bzAlan,.game-modal-overlay,#wordWheel,#papiCards,#harfBahcesiOverlay,#baOyunEkrani,#kpKelimeOyunEkrani,#kmPanel .km-sec,#seviyeDisLinkOverlay,#rtProfileBackdrop,.dm-parkur-subpage,.dg-layer,.dm-center-layer,.dm-member-overlay,.rt-overlay,#dmDuelRanking,#tab-magaza.active,#tab-aktiviteler.active,#tab-meduakis.active';
+
+  function isParkurHomeVisible() {
+    if (document.hidden) return false;
+    const parkur = document.getElementById('tab-dunya');
+    if (!parkur || !parkur.classList.contains('active') || !visible(parkur)) return false;
+    const duel = document.getElementById('dmDuelHome');
+    if (duel && !duel.hidden && visible(duel)) return false;
+    if (document.body.matches('.dm-solo-fullstage,.dm-play-session,.dm-game-viewport,.fg-game-locked')) return false;
+    if ([...document.querySelectorAll(BLOCKING_PANELS)].some(visible)) return false;
+    return true;
+  }
 
   function readSnapshot() {
     const user = typeof aktifOgrenciAdi === 'undefined' ? '' : String(aktifOgrenciAdi || '').trim();
@@ -118,6 +131,16 @@
     }, reduced ? 900 : 1550);
   }
 
+  function flushIfOnParkur() {
+    if (running || !pendingItems.size || !isParkurHomeVisible()) return;
+    const batch = [...pendingItems.values()];
+    pendingItems.clear();
+    if (batch.length) {
+      queue.push(batch);
+      playNext();
+    }
+  }
+
   function enqueue(type, from, to, capacity) {
     const delta = to - from;
     if (!(delta > 0)) return;
@@ -129,14 +152,7 @@
       pendingItems.set(type, { type, from, to, delta, capacity });
     }
     clearTimeout(batchTimer);
-    batchTimer = setTimeout(() => {
-      const batch = [...pendingItems.values()];
-      pendingItems.clear();
-      if (batch.length) {
-        queue.push(batch);
-        playNext();
-      }
-    }, 180);
+    batchTimer = setTimeout(flushIfOnParkur, 220);
   }
 
   function check() {
@@ -161,11 +177,14 @@
       }
       last[key] = next;
     }
+    flushIfOnParkur();
   }
 
   document.addEventListener('dm:login', resetBaseline);
   document.addEventListener('dm:logout', resetBaseline);
   document.addEventListener('dm:state', check);
+  document.addEventListener('dm:view-restored', () => setTimeout(flushIfOnParkur, 220));
+  document.addEventListener('dm:duel-home-close', () => setTimeout(flushIfOnParkur, 220));
   setInterval(check, 500);
   resetBaseline();
 
