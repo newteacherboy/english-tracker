@@ -238,3 +238,17 @@ html body #tab-sohbet .ys-call .yo-s-ipucu details>p{margin:5px;font-size:14px}
   html body #tab-sohbet:not(.ys-keyboard-open) .ys-call>.ys-call-scene{grid-row:3/7!important}
   html body #tab-sohbet:not(.ys-keyboard-open) .ys-call>#yoSIpucu{display:block!important}
 }
+
+/* Incoming Papi video call invite overlay */
+.ys-incoming-call{position:fixed;inset:0;z-index:100020;display:grid;place-items:center;padding:18px;background:rgba(24,14,34,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.ys-incoming-card{width:min(340px,100%);padding:24px 20px 20px;border-radius:26px;background:linear-gradient(165deg,#2a1842 0%,#1a112c 100%);color:#fff;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.14)}
+.ys-incoming-badge{display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(52,211,153,.18);color:#6ee7b7;font-size:12px;font-weight:800;letter-spacing:.03em;margin-bottom:14px}
+.ys-incoming-avatar{width:108px;height:108px;margin:0 auto 14px;border-radius:50%;padding:4px;background:linear-gradient(135deg,#34d399,#38bdf8,#a78bfa);animation:ysCallPulse 1.6s ease-in-out infinite}
+.ys-incoming-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;background:#fff}
+.ys-incoming-card h2{margin:0 0 6px;font-size:22px;font-weight:800;color:#fff}
+.ys-incoming-card p{margin:0 0 20px;font-size:14px;line-height:1.4;color:rgba(255,255,255,.82)}
+.ys-incoming-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ys-incoming-actions button{border:none;border-radius:16px;padding:13px 10px;font-size:15px;font-weight:800;cursor:pointer}
+.ys-incoming-decline{background:rgba(248,113,113,.2);color:#fecaca}
+.ys-incoming-accept{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;box-shadow:0 8px 20px rgba(34,197,94,.38)}
+@keyframes ysCallPulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(52,211,153,.55)}50%{transform:scale(1.04);box-shadow:0 0 0 16px rgba(52,211,153,0)}}

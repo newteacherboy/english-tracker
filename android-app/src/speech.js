@@ -26,7 +26,7 @@ export function recognitionClass(plugin, EventTargetClass = EventTarget) {
         if (p.speechRecognition !== 'granted') throw new Error('Mikrofon izni verilmedi.');
         if (this.cancelled) return;
         this.emit('start');
-        const result = await plugin.start({ language: this.lang, maxResults: this.maxAlternatives, partialResults: false, popup: true, prompt: 'İngilizce söyle' });
+        const result = await plugin.start({ language: this.lang, maxResults: this.maxAlternatives, partialResults: false, popup: false });
         if (this.cancelled) return;
         if (result.matches?.length) {
           const alternatives = result.matches.map(transcript => ({ transcript, confidence: 0 }));
