@@ -134,12 +134,36 @@
 
   function showWaitingFinish(s, match) {
     game()?.closeDuel();
-    const copy = '5/5 soruyu tamamladın! Sen ' + match.myXP + ' XP · ' + (match.opponent || 'Rakip') + ' ' + match.theirXP + ' XP (' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ')';
-    if (panel && panel.dataset.waitFinish === '1') {
-      const p = panel.querySelector('p');
-      if (p) p.textContent = copy;
+    const oppName = match.opponent || 'Rakibin';
+    const nextData = {
+      subtitle: oppName + ' henüz oynuyor. Bitirince sonuç ekranı otomatik açılacak.',
+      myScore: (match.myXP || 0) + ' XP',
+      myDetail: '✓ 5/5 tamamlandı',
+      theirScore: (match.theirXP || 0) + ' XP',
+      theirDetail: '● ' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ' oynuyor'
+    };
+    if (s.waitFinishView && panel && panel.dataset.waitFinish === '1' && panel.isConnected) {
+      s.waitFinishView.update(nextData);
       return;
     }
+    hidePanel();
+    if (window.dmDuelResult?.openWaiting) {
+      const view = window.dmDuelResult.openWaiting({
+        gameBadge: '🎯 Sapan Düellosu',
+        meta: '5/5 Tamamlandı',
+        title: 'SORULARINI TAMAMLADIN!',
+        myName: lobby.who() || 'Sen',
+        opponentName: oppName,
+        ...nextData,
+        actionLabel: 'Düellodan Çık',
+        onAction: () => askExit(s)
+      });
+      s.waitFinishView = view;
+      panel = view.el;
+      panel.dataset.waitFinish = '1';
+      return;
+    }
+    const copy = '5/5 soruyu tamamladın! Sen ' + match.myXP + ' XP · ' + oppName + ' ' + match.theirXP + ' XP (' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ')';
     showPanel('Rakibin bitirmesi bekleniyor…', copy, [['Çık', () => askExit(s)]]);
     if (panel) panel.dataset.waitFinish = '1';
   }
@@ -173,6 +197,9 @@
         const oppName = match.opponent || 'Rakip';
         const wasPractice = !!s.practice;
         const wasTeam = !!s.team;
+        const matchOwner = s.owner;
+        // Release session immediately so duel buttons can never stay permanently blocked.
+        session = null;
         hidePanel();
         if (window.dmDuelResult) {
           const view = window.dmDuelResult.open({
@@ -191,21 +218,21 @@
             againLabel: wasPractice ? '🔄 Papi ile Tekrar Oyna' : '🔄 Tekrar Oyna',
             closeLabel: 'Düelloya Dön',
             onAgain: () => {
-              close();
+              hidePanel();
               if (wasPractice) startPapi();
               else void invite(null, { team: wasTeam });
             },
-            onClose: close
+            onClose: hidePanel
           });
           panel = view.el;
-          if (wasTeam && !wasPractice) void lobby.rpc('dm_team_duel_credit', { p_duel: match.id }, s.owner).then(credit => {
-            if (!credit?.points || s.owner !== lobby.token()) return;
+          if (wasTeam && !wasPractice) void lobby.rpc('dm_team_duel_credit', { p_duel: match.id }, matchOwner).then(credit => {
+            if (!credit?.points || matchOwner !== lobby.token()) return;
             window.dmTeam.refreshScores();
             if (view.el.isConnected) view.setTeamPoints(credit.points);
           }).catch(() => {});
         } else {
           const title = outcome === 'win' ? 'Kazandın!' : outcome === 'draw' ? 'Berabere!' : oppName + ' kazandı!';
-          showPanel(title, 'Sen ' + match.myXP + ' XP · ' + oppName + ' ' + match.theirXP + ' XP', [['Düelloya Dön', close]]);
+          showPanel(title, 'Sen ' + match.myXP + ' XP · ' + oppName + ' ' + match.theirXP + ' XP', [['Düelloya Dön', hidePanel]]);
         }
         if (match.reward?.yo) {
           window.dmApplyRewardState?.(match.reward.yo, lobby.who());

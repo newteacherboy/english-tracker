@@ -34,8 +34,8 @@
     const showAgain = opts.showAgain !== false;
 
     return `
-      <section class="dm-dr-card" role="dialog" aria-modal="true" aria-label="${esc(title)}">
-        <header class="dm-dr-banner ${bannerCls}">
+      <div class="dm-dr-card" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="dm-dr-banner ${bannerCls}">
           <div class="dm-dr-top">
             <span>${esc(opts.gameBadge || '⚔️ Düello')}</span>
             ${opts.meta ? `<span class="dm-dr-meta">${esc(opts.meta)}</span>` : ''}
@@ -43,7 +43,7 @@
           <div class="dm-dr-emblem" aria-hidden="true">${emblem}</div>
           <h2 class="dm-dr-title">${esc(title)}</h2>
           <p class="dm-dr-sub">${esc(sub)}</p>
-        </header>
+        </div>
         <div class="dm-dr-body">
           <div class="dm-dr-podium">
             <div class="dm-dr-player ${outcome === 'win' ? 'is-winner' : ''}">
@@ -78,8 +78,71 @@
             <button type="button" class="dm-dr-secondary" data-close>${esc(closeLabel)}</button>
           </div>
         </div>
-      </section>
+      </div>
     `;
+  }
+
+  function waitingMarkup(opts) {
+    const meName = String(opts.myName || 'Sen');
+    const oppName = String(opts.opponentName || 'Rakibin');
+    const title = opts.title || 'SORULARINI TAMAMLADIN!';
+    const subtitle = opts.subtitle || (oppName + ' henüz oynuyor. Bitirince sonuç ekranı otomatik açılacak.');
+    const showAction = !!opts.actionLabel;
+    return `
+      <div class="dm-dr-card dm-dr-wait-card" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="dm-dr-banner is-wait">
+          <div class="dm-dr-top">
+            <span>${esc(opts.gameBadge || '⚔️ Canlı Düello')}</span>
+            ${opts.meta ? `<span class="dm-dr-meta">${esc(opts.meta)}</span>` : ''}
+          </div>
+          <div class="dm-dr-emblem dm-dr-wait-emblem" aria-hidden="true">${esc(opts.emblem || '⏳')}</div>
+          <h2 class="dm-dr-title">${esc(title)}</h2>
+          <p class="dm-dr-sub" data-dr-wait-sub>${esc(subtitle)}</p>
+        </div>
+        <div class="dm-dr-body">
+          <div class="dm-dr-podium">
+            <div class="dm-dr-player is-done-card">
+              <div class="dm-dr-avatar is-me" aria-hidden="true">${esc(initial(meName))}</div>
+              <div class="dm-dr-name">${esc(meName)}</div>
+              <div class="dm-dr-score" data-dr-my-score>${esc(opts.myScore || 'Tamamlandı')}</div>
+              <div class="dm-dr-detail is-ready" data-dr-my-detail>${esc(opts.myDetail || '✓ Hazır')}</div>
+            </div>
+            <div class="dm-dr-player is-opp-card is-playing-card">
+              <div class="dm-dr-avatar is-opp" aria-hidden="true">${esc(initial(oppName))}</div>
+              <div class="dm-dr-name">${esc(oppName)}</div>
+              <div class="dm-dr-score" data-dr-their-score>${esc(opts.theirScore || '…')}</div>
+              <div class="dm-dr-detail is-live" data-dr-their-detail>${esc(opts.theirDetail || 'Oynuyor…')}</div>
+            </div>
+          </div>
+          <div class="dm-dr-wait-bar" aria-hidden="true"><span></span></div>
+          ${showAction ? `<div class="dm-dr-actions"><button type="button" class="dm-dr-secondary" data-wait-action>${esc(opts.actionLabel)}</button></div>` : ''}
+        </div>
+      </div>
+    `;
+  }
+
+  function openWaiting(opts) {
+    const overlay = document.createElement('div');
+    overlay.className = 'dm-dr-overlay';
+    overlay.innerHTML = waitingMarkup(opts);
+    document.body.append(overlay);
+    const btn = overlay.querySelector('[data-wait-action]');
+    if (btn && typeof opts.onAction === 'function') {
+      btn.onclick = () => opts.onAction();
+    }
+    return {
+      el: overlay,
+      update(next) {
+        if (!overlay.isConnected) return;
+        const set = (sel, val) => { const n = overlay.querySelector(sel); if (n && val != null) n.textContent = String(val); };
+        set('[data-dr-wait-sub]', next.subtitle);
+        set('[data-dr-my-score]', next.myScore);
+        set('[data-dr-my-detail]', next.myDetail);
+        set('[data-dr-their-score]', next.theirScore);
+        set('[data-dr-their-detail]', next.theirDetail);
+      },
+      close() { overlay.remove(); }
+    };
   }
 
   function applyTeamPoints(root, points) {
@@ -123,5 +186,5 @@
     };
   }
 
-  window.dmDuelResult = { markup, open, applyTeamPoints };
+  window.dmDuelResult = { markup, waitingMarkup, open, openWaiting, applyTeamPoints };
 })();

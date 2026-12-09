@@ -895,7 +895,21 @@ function battle(d, opp) {
     if (quit) return;
     quit = true; clearInterval(timer); clearTimeout(flag.t); papiTimers.forEach(clearTimeout);
     for (let i = 0; i < qs.length; i++) if (!answers[i]) answers[i] = {c: -1, ms: qs[i].lim * 1000};
-    const wait = openLayer('ld-wait', `<img src="${PAPI}" alt="" class="ld-wait-papi"><h2>Cevapların kaydediliyor…</h2>`, () => {});
+    const waitMarkup = window.dmDuelResult?.waitingMarkup
+      ? window.dmDuelResult.waitingMarkup({
+          gameBadge: '⚔️ Canlı Düello',
+          meta: qs.length + ' Soru',
+          title: 'CEVAPLARIN KAYDEDİLİYOR…',
+          subtitle: d.vsPapi ? 'Papi ile skorun hesaplanıyor.' : opp + ' henüz oynuyor olabilir. Bitirince sonuç açılacak.',
+          myName: me || 'Sen',
+          opponentName: opp || 'Rakibin',
+          myScore: `${Math.max(0, myHp)} Can`,
+          myDetail: '✓ Tamamlandı',
+          theirScore: `${Math.max(0, oppHp)} Can`,
+          theirDetail: d.vsPapi ? 'Hesaplanıyor…' : '● Oynuyor…'
+        })
+      : `<img src="${PAPI}" alt="" class="ld-wait-papi"><h2>Cevapların kaydediliyor…</h2>`;
+    const wait = openLayer('ld-wait dm-dr-host', waitMarkup, () => {});
     try { if (oppChannel) window.supabaseClient?.removeChannel(oppChannel); } catch {}
     let r = null;
     for (let i = 0; i < 4 && !r && token() === owner && layer === wait; i++) {
@@ -1111,7 +1125,21 @@ function raceBattle(d, opp) {
     if (quit) return;
     quit = true; clearInterval(timer); papiTimers.forEach(clearTimeout);
     for (let i = 0; i < qs.length; i++) if (!answers[i]) answers[i] = {c: -1, ms: 0};
-    const wait = openLayer('ld-wait', `<img src="${RED_CAR}" alt="" class="ld-wait-papi ld-wait-car"><h2>Yarış sonuçları hesaplanıyor…</h2><p data-w>${d.vsPapi ? '' : esc(opp) + ' sonucu bekleniyor.'}</p>`, () => {});
+    const waitMarkup = window.dmDuelResult?.waitingMarkup
+      ? window.dmDuelResult.waitingMarkup({
+          gameBadge: '🏁 Cümle Yarışı',
+          meta: qs.length + ' Soru',
+          title: 'YARIŞI TAMAMLADIN!',
+          subtitle: d.vsPapi ? 'Papi ile yarış sonucu hesaplanıyor.' : esc(opp) + ' yarışı bitirince sonuç ekranı otomatik açılacak.',
+          myName: me || 'Sen',
+          opponentName: opp || 'Rakibin',
+          myScore: `${myScore} Puan`,
+          myDetail: `✓ ${myCorrect}/${target} doğru`,
+          theirScore: `${oppScore} Puan`,
+          theirDetail: d.vsPapi ? 'Hesaplanıyor…' : `● ${oppCorrect}/${target} oynuyor`
+        })
+      : `<img src="${RED_CAR}" alt="" class="ld-wait-papi ld-wait-car"><h2>Yarış sonuçları hesaplanıyor…</h2><p data-w>${d.vsPapi ? '' : esc(opp) + ' sonucu bekleniyor.'}</p>`;
+    const wait = openLayer('ld-wait dm-dr-host', waitMarkup, () => {});
     let r = null;
     try {
       for (let i = 0; i < 4 && !r; i++) { r = await rpc('dm_duel_finish', {p_duel: d.id, p_answers: answers}, owner).catch(() => null); if (!r) await sleep(1500); }
@@ -1124,7 +1152,21 @@ function raceBattle(d, opp) {
       }
     } catch (e) { toast(e.message); }
     try { if (oppChannel) window.supabaseClient?.removeChannel(oppChannel); } catch {}
-    if (!r || r.status !== 'finished') { inDuel = false; closeLayer(); return toast('Sonuç birazdan Geçmiş Düellolar bölümüne yansır.'); }
+    if (!r || r.status !== 'finished') {
+      if (r?.ok) {
+        pendingResults.set(d.id, {
+          owner, duel: d, opponent: opp, lastHint: 0, nextCheck: 0, expiresAt: Date.now() + 300000
+        });
+      }
+      inDuel = false;
+      closeLayer();
+      if (r?.ok) {
+        toast('Cevapların kaydedildi. Rakibin bitirdiğinde sonuç ekranı açılacak.');
+        void checkPendingResults();
+      }
+      return;
+    }
+    if (!d.vsPapi) void lobbySend('result-ready', {id: d.id});
     applyResultState(r, me, d.id);
     result(d, opp, r);
   }

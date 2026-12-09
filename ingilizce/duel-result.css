@@ -1,26 +1,29 @@
 /* DijiMedu · Birleşik Düello Sonuç Ekranı (Prototip B · Ferah Papi Kartı)
    Tüm canlı düellolar ve Papi düelloları için tek standart, kaydırmasız mobil kart. */
 .dm-dr-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 99980;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
-  background: rgba(8, 30, 40, 0.72);
-  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) !important;
+  background: rgba(8, 30, 40, 0.76) !important;
+  font-family: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif !important;
 }
 
-.ld-layer.ld-result.dm-dr-host {
-  background: rgba(8, 30, 40, 0.72) !important;
+.ld-layer.ld-result.dm-dr-host,
+.ld-layer.ld-wait.dm-dr-host {
+  z-index: 2147483000 !important;
+  background: rgba(8, 30, 40, 0.76) !important;
   padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom)) !important;
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
 }
 
-.ld-layer.ld-result.dm-dr-host > .ld-card {
+.ld-layer.ld-result.dm-dr-host > .ld-card,
+.ld-layer.ld-wait.dm-dr-host > .ld-card {
   padding: 0 !important;
   background: transparent !important;
   border: none !important;
@@ -277,6 +280,56 @@
   font-size: 13px;
   font-weight: 800;
   cursor: pointer;
+}
+
+.dm-dr-banner.is-wait {
+  background: linear-gradient(135deg, #0369a1 0%, #0284c7 52%, #0d9488 100%) !important;
+}
+
+.dm-dr-wait-emblem {
+  animation: dmDrWaitPulse 1.6s ease-in-out infinite;
+}
+
+@keyframes dmDrWaitPulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.09); }
+}
+
+.dm-dr-player.is-done-card {
+  border-color: #86efac !important;
+  background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%) !important;
+}
+
+.dm-dr-detail.is-ready {
+  color: #15803d !important;
+  font-weight: 900 !important;
+}
+
+.dm-dr-detail.is-live {
+  color: #0369a1 !important;
+  font-weight: 900 !important;
+}
+
+.dm-dr-wait-bar {
+  position: relative;
+  height: 7px;
+  border-radius: 999px;
+  background: #e0f2fe;
+  overflow: hidden;
+}
+
+.dm-dr-wait-bar > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 42%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7, #14b8a6);
+  animation: dmDrWaitSlide 1.35s ease-in-out infinite;
+}
+
+@keyframes dmDrWaitSlide {
+  0% { transform: translateX(-105%); }
+  100% { transform: translateX(255%); }
 }
 
 @media (max-height: 660px) {
