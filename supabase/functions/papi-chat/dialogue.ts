@@ -29,7 +29,7 @@ export async function dialogueAction(db:any,actor:string,b:any,aiEvaluate?:Dialo
  if(action==='start'){
   const scenes=b.curriculum==='video-v1'?videoCatalog:catalog;
   const i=scenes.findIndex(d=>d.id===b.dialogueId);if(i<0)return {ok:false,code:'invalid'};
-  const script=scenes[i];arg={...arg,script,first:i===0,after:[scenes[i-1]?.id,script.legacyAfter].filter(Boolean)};
+  const script=scenes[i];arg={...arg,script,first:i===0,after:[scenes[i-1]?.id,script.legacyAfter,...scenes.slice(i+1).map(s=>s.id)].filter(Boolean)};
  }
  let aiOutcome:DialogueEvalResult|null=null;
  if(action==='answer'){

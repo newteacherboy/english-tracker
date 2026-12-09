@@ -570,7 +570,7 @@ let ysHaritaSeviyesi = "A1";
 function ysAzHareket() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function ysPanel() { return document.getElementById('kp-panel-sohbet'); }
 function ysYildiz(id) { return (yo && yo.sohbet && yo.sohbet[id]) || 0; }
-function ysAcikMi(i) { const d=YO_SOHBET[i];return !!d&&(i===0||ysYildiz(d.id)>=1||ysYildiz(YO_SOHBET[i-1].id)>=1||d.legacyAfter&&ysYildiz(d.legacyAfter)>=1); }
+function ysAcikMi(i) { const d=YO_SOHBET[i];if(!d)return false;if(i===0||ysYildiz(d.id)>=1||ysYildiz(YO_SOHBET[i-1].id)>=1||(d.legacyAfter&&ysYildiz(d.legacyAfter)>=1))return true;for(let j=i+1;j<YO_SOHBET.length;j++)if(ysYildiz(YO_SOHBET[j].id)>=1)return true;return false; }
 function ysSeviye(kod) { return YO_SOHBET_SEVIYE.find(s => s.kod === kod) || YO_SOHBET_SEVIYE[0]; }
 function ysMerkez(el) { let r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; }
 
@@ -599,9 +599,9 @@ function ysKonfetiYagmuru(adet) {
 }
 function ysPapiMarkup(){return window.dmPapiSplash?.characterMarkup?.() || window.dmLivePapi?.markup?.() || '<img src="daily-gift-assets/papi-streak-3d.webp" alt="Papi" width="60" height="66">';}
 let ysEmotionIndex=0,ysSpeech=null,ysSpeechTimer=null;
-const YS_SPEEDS=[{rate:0.78,label:'🐢 Yavaş'},{rate:0.92,label:'⚡ Normal'},{rate:1.06,label:'🚀 Hızlı'}];
+const YS_SPEEDS=[{rate:0.85,label:'🐢 Yavaş'},{rate:1.0,label:'⚡ Normal'},{rate:1.15,label:'🚀 Hızlı'}];
 function ysVoicePrefs(){
- let muted=false,rate=sh?.s?.sv==='A1'?0.78:0.92;
+ let muted=false,rate=1.0;
  try{
   muted=localStorage.getItem('dm_papi_voice_muted')==='1';
   const saved=Number(localStorage.getItem('dm_papi_voice_rate'));

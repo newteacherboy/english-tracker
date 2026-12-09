@@ -1,65 +1,22 @@
-/* Plays only the pre-rendered Papi video voice (v2) from Supabase Storage with pitch-preserved playback. */
+/* Plays only the pre-rendered Papi video voice (v2) from Supabase Storage.
+ * Uses AudioContext for sample-accurate, zero-seek-bug playback at native 1.0x speed
+ * and pitch-preserved HTMLAudioElement WAV slices when the user selects Slow/Fast speed. */
 (() => {
   const REMOTE_BASE = "https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/ses/papi-video/v2/";
-  const SILENT_WAV = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-  let context, ringTimer, generation = 0;
-  let audioEl = null, activeTimer = 0, activeCleanup = null, audioUnlocked = false;
-  const banks = new Map(); // bankKey -> Promise<string (blob URL)>
-  const blobUrls = new Map(); // bankKey -> string
-
-  function getAudio() {
-    if (audioEl) return audioEl;
-    if (typeof window.Audio !== "function") return null;
-    audioEl = new window.Audio();
-    audioEl.preload = "auto";
-    audioEl.crossOrigin = "anonymous";
-    audioEl.preservesPitch = true;
-    audioEl.mozPreservesPitch = true;
-    audioEl.webkitPreservesPitch = true;
-    return audioEl;
-  }
+  let context, source, activeAudio = null, activeBlobUrl = null, ringTimer, generation = 0;
+  const banks = new Map();
 
   function unlock() {
     const AudioContext = window.AudioContext || window.webkitAudioContext;
-    const ctxPromise = AudioContext
-      ? ((context ??= new AudioContext()), context.resume().catch(() => {}))
-      : Promise.resolve();
-    const a = getAudio();
-    if (a && !audioUnlocked && !activeCleanup) {
-      try {
-        a.muted = true;
-        a.src = SILENT_WAV;
-        const p = a.play();
-        if (p && typeof p.then === "function") {
-          p.then(() => {
-            if (!activeCleanup) { try { a.pause(); a.currentTime = 0; } catch {} a.muted = false; }
-            audioUnlocked = true;
-          }).catch(() => { if (!activeCleanup) a.muted = false; });
-        } else {
-          a.muted = false;
-          audioUnlocked = true;
-        }
-      } catch { try { a.muted = false; } catch {} }
-    }
-    return ctxPromise;
-  }
-
-  function evictOtherBanks(keepKey) {
-    if (keepKey === "shared") return;
-    for (const key of [...banks.keys()]) {
-      if (key !== "shared" && key !== keepKey) {
-        banks.delete(key);
-        const url = blobUrls.get(key);
-        if (url) {
-          blobUrls.delete(key);
-          try { URL.revokeObjectURL(url); } catch {}
-        }
-      }
-    }
+    if (!AudioContext) return Promise.reject(new Error("audio-unsupported"));
+    context ??= new AudioContext();
+    return context.resume();
   }
 
   function bank(bankKey) {
-    evictOtherBanks(bankKey);
+    if (bankKey !== "shared") {
+      for (const key of banks.keys()) if (key !== "shared" && key !== bankKey) banks.delete(key);
+    }
     if (!banks.has(bankKey)) {
       const load = fetch(REMOTE_BASE + "papi-v2-" + bankKey + ".mp3", {
         mode: "cors",
@@ -67,12 +24,14 @@
         signal: AbortSignal.timeout?.(15000)
       }).then(response => {
         if (!response.ok) throw Error("audio-unavailable");
-        return response.blob();
-      }).then(blob => {
-        if (!blob || blob.size < 256) throw Error("audio-unavailable");
-        const url = URL.createObjectURL(blob);
-        blobUrls.set(bankKey, url);
-        return url;
+        return response.arrayBuffer();
+      }).then(bytes => {
+        if (!context) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContext) throw Error("audio-unsupported");
+          context = new AudioContext();
+        }
+        return context.decodeAudioData(bytes);
       }).catch(error => {
         banks.delete(bankKey);
         throw error;
@@ -82,102 +41,125 @@
     return banks.get(bankKey);
   }
 
-  function stop() {
-    generation++;
-    clearTimeout(activeTimer);
-    activeTimer = 0;
-    if (activeCleanup) {
-      const fn = activeCleanup;
-      activeCleanup = null;
-      fn();
+  function clearActiveAudio() {
+    if (activeAudio) {
+      const a = activeAudio;
+      activeAudio = null;
+      a.onplaying = a.onended = a.onerror = null;
+      try { a.pause(); a.removeAttribute("src"); } catch {}
     }
-    if (audioEl) {
-      try { audioEl.pause(); } catch {}
+    if (activeBlobUrl) {
+      const u = activeBlobUrl;
+      activeBlobUrl = null;
+      try { URL.revokeObjectURL(u); } catch {}
     }
   }
 
-  function playSlice(blobUrl, offset, duration, rate, ticket, onClipStart) {
-    const a = getAudio();
-    if (!a) return Promise.reject(Error("audio-unsupported"));
-    const safeRate = Math.min(1.5, Math.max(0.5, Number(rate) || 1));
+  function stop() {
+    generation++;
+    if (source) {
+      try { source.stop(); } catch {}
+      try { source.disconnect(); } catch {}
+      source = null;
+    }
+    clearActiveAudio();
+  }
+
+  function sliceToWavBlob(audioBuffer, offset, duration) {
+    const sr = audioBuffer.sampleRate;
+    const startSample = Math.max(0, Math.floor(offset * sr));
+    const endSample = Math.min(audioBuffer.length, Math.ceil((offset + duration) * sr));
+    const length = Math.max(1, endSample - startSample);
+    const pcm = audioBuffer.getChannelData(0);
+    const buf = new ArrayBuffer(44 + length * 2);
+    const view = new DataView(buf);
+    const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + length * 2, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, sr, true);
+    view.setUint32(28, sr * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, length * 2, true);
+    let pos = 44;
+    for (let i = startSample; i < endSample; i++) {
+      const s = Math.max(-1, Math.min(1, pcm[i] || 0));
+      view.setInt16(pos, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+      pos += 2;
+    }
+    return new Blob([buf], { type: "audio/wav" });
+  }
+
+  function playViaBuffer(audioBuffer, offset, duration, rate, ticket, onClipStart) {
     return new Promise((resolve, reject) => {
-      let settled = false, started = false, endTimer = 0;
-      const targetEnd = offset + duration;
-      const cleanup = () => {
-        clearTimeout(endTimer);
-        clearTimeout(activeTimer);
-        a.onplaying = a.ontimeupdate = a.onended = a.onerror = a.onloadedmetadata = a.onseeked = null;
-        if (activeCleanup === cleanup) activeCleanup = null;
-      };
-      const finish = (err) => {
-        if (settled) return;
-        settled = true;
-        cleanup();
-        try { a.pause(); } catch {}
-        if (err) reject(err); else resolve();
-      };
-      activeCleanup = () => {
-        if (settled) return;
-        settled = true;
-        cleanup();
+      if (generation !== ticket) { resolve(); return; }
+      const next = context.createBufferSource();
+      source = next;
+      next.buffer = audioBuffer;
+      next.playbackRate.value = rate;
+      next.connect(context.destination);
+      next.onended = () => {
+        try { next.disconnect(); } catch {}
+        if (source === next) source = null;
         resolve();
       };
+      try {
+        onClipStart?.();
+        next.start(0, offset, duration);
+      } catch (error) {
+        source = null;
+        try { next.disconnect(); } catch {}
+        reject(error);
+      }
+    });
+  }
 
-      const startPlayback = () => {
-        if (settled || generation !== ticket) { finish(); return; }
-        a.muted = false;
-        a.volume = 1;
-        a.preservesPitch = true;
-        a.mozPreservesPitch = true;
-        a.webkitPreservesPitch = true;
-        a.playbackRate = safeRate;
-        const doPlay = () => {
-          if (settled || generation !== ticket) { finish(); return; }
-          const p = a.play();
-          if (p && typeof p.catch === "function") {
-            p.catch(e => finish(Error(e?.name === "NotAllowedError" ? "not-allowed" : "audio-unavailable")));
-          }
-        };
-        try {
-          if (Math.abs(a.currentTime - offset) > 0.025) {
-            a.onseeked = () => { a.onseeked = null; doPlay(); };
-            a.currentTime = offset;
-          } else {
-            doPlay();
-          }
-        } catch {
-          finish(Error("audio-unavailable"));
-        }
+  function playPitchPreserved(audioBuffer, offset, duration, rate, ticket, onClipStart) {
+    if (typeof window.Audio !== "function" || typeof URL?.createObjectURL !== "function") {
+      return playViaBuffer(audioBuffer, offset, duration, rate, ticket, onClipStart);
+    }
+    return new Promise((resolve, reject) => {
+      if (generation !== ticket) { resolve(); return; }
+      clearActiveAudio();
+      const blob = sliceToWavBlob(audioBuffer, offset, duration);
+      const url = URL.createObjectURL(blob);
+      const a = new window.Audio();
+      activeAudio = a;
+      activeBlobUrl = url;
+      a.preservesPitch = true;
+      a.mozPreservesPitch = true;
+      a.webkitPreservesPitch = true;
+      a.playbackRate = rate;
+      a.volume = 1;
+      let settled = false;
+      const done = (err) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        if (activeAudio === a) clearActiveAudio();
+        if (err) reject(err); else resolve();
       };
-
-      a.onplaying = () => {
-        if (settled || generation !== ticket) { finish(); return; }
-        clearTimeout(activeTimer);
-        if (!started) {
-          started = true;
-          audioUnlocked = true;
-          onClipStart?.();
-        }
-        const remainingMs = Math.max(80, ((targetEnd - a.currentTime) / safeRate) * 1000 + 60);
-        clearTimeout(endTimer);
-        endTimer = setTimeout(() => finish(), remainingMs);
-      };
-      a.ontimeupdate = () => {
-        if (settled || !started) return;
-        if (a.currentTime >= targetEnd - 0.015) finish();
-      };
-      a.onended = () => finish();
-      a.onerror = () => finish(Error("audio-unavailable"));
-
-      activeTimer = setTimeout(() => finish(Error("audio-unavailable")), 5000);
-
-      if (a.getAttribute("data-bank-url") === blobUrl && a.readyState >= 1) {
-        startPlayback();
-      } else {
-        a.onloadedmetadata = () => { a.onloadedmetadata = null; startPlayback(); };
-        a.setAttribute("data-bank-url", blobUrl);
-        a.src = blobUrl;
-        try { a.load(); } catch {}
+      const timer = setTimeout(() => done(Error("audio-unavailable")), Math.max(8000, (duration / rate) * 1000 + 4000));
+      a.onplaying = () => { if (!settled && generation === ticket) onClipStart?.(); };
+      a.onended = () => done();
+      a.onerror = () => done(Error("audio-unavailable"));
+      a.src = url;
+      const p = a.play();
+      if (p && typeof p.catch === "function") {
+        p.catch(() => {
+          if (settled || generation !== ticket) { done(); return; }
+          // Fall back to sample-accurate AudioContext if HTMLAudioElement is blocked by autoplay
+          clearTimeout(timer);
+          settled = true;
+          if (activeAudio === a) clearActiveAudio();
+          playViaBuffer(audioBuffer, offset, duration, rate, ticket, onClipStart).then(resolve, reject);
+        });
       }
     });
   }
@@ -185,18 +167,24 @@
   async function play(parts, rate, onStart) {
     stop();
     const ticket = generation;
+    await unlock();
     const index = window.DMPapiVideoAudio || {};
     const clips = parts.map(text => index[text]);
     if (!clips.length || clips.some(clip => !clip)) throw Error("audio-missing");
     const uniqueBanks = [...new Set(clips.map(([b]) => b))];
     const loadedPairs = await Promise.all(uniqueBanks.map(async b => [b, await bank(b)]));
-    const urlByBank = Object.fromEntries(loadedPairs);
+    const bufferByBank = Object.fromEntries(loadedPairs);
+    const safeRate = Math.min(1.5, Math.max(0.5, Number(rate) || 1));
     let announced = false;
+    const announce = () => { if (!announced) { announced = true; onStart?.(); } };
     for (const [b, offset, duration] of clips) {
       if (generation !== ticket) return;
-      await playSlice(urlByBank[b], offset, duration, rate, ticket, () => {
-        if (!announced) { announced = true; onStart?.(); }
-      });
+      const audioBuffer = bufferByBank[b];
+      if (Math.abs(safeRate - 1) < 0.02) {
+        await playViaBuffer(audioBuffer, offset, duration, 1, ticket, announce);
+      } else {
+        await playPitchPreserved(audioBuffer, offset, duration, safeRate, ticket, announce);
+      }
     }
   }
 
@@ -204,7 +192,7 @@
   function ring(isOpen) {
     stopRing();
     unlock().then(() => {
-      if (!isOpen() || !context) return;
+      if (!isOpen()) return;
       const chime = () => {
         if (!isOpen()) { stopRing(); return; }
         [440, 660, 523].forEach((frequency, index) => {
@@ -231,7 +219,7 @@
     ring,
     stopRing,
     warm: bankKey => {
-      if (bankKey) void bank(bankKey).catch(() => {});
+      if (bankKey && context) void bank(bankKey).catch(() => {});
     }
   };
 })();
