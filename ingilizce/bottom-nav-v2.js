@@ -129,7 +129,16 @@
     paint();
     const nav = document.getElementById('bottomNavMobile');
     if (nav) {
-      nav.addEventListener('click', animatePress, true);
+      nav.addEventListener('click', e => {
+        animatePress(e);
+        const btn = e.target.closest('.bn-item[data-ekran]');
+        if (btn && !btn.disabled && btn.getAttribute('aria-disabled') !== 'true') {
+          for (const other of nav.querySelectorAll('.bn-item[data-ekran]')) {
+            other.toggleAttribute('data-menu-selected', other === btn);
+          }
+          schedule();
+        }
+      }, true);
       new MutationObserver(records => {
         const navigationChanged = records.some(record =>
           [...record.addedNodes, ...record.removedNodes].some(node =>

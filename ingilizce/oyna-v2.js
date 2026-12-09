@@ -171,7 +171,7 @@ function medalRow(map,step,i){
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
   (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?routeNumber(map.steps[current],current,learn):'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
-  (step.done?starsMarkup(step,learn):'')+'<span class="rt-medal-disc">'+frame+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+
+  starsMarkup(step,learn)+'<span class="rt-medal-disc">'+frame+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+
   '</button>'+
   (sectionStart?'<button type="button" class="rt-medal-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
   '</div>';

@@ -155,12 +155,13 @@ function render(){
  if(!layer)return;
  const panel=layer.firstElementChild,previous=panel.querySelector('.dm-center-list')?.scrollTop||0;
  panel.replaceChildren();
- const top=el('header','dm-center-top'),x=button('×',()=>close());
- x.className='dm-center-close';x.setAttribute('aria-label','Kapat');
- top.append(el('h2','',history?'Geçmiş Düellolar':'Bildirimler'));
+ const top=el('header','dm-center-top'),x=button('',()=>close());
+ x.className='dm-center-close dm-center-back';x.setAttribute('aria-label','Geri dön');
+ x.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>';
+ top.append(x,el('h2','',history?'Geçmiş Düellolar':'Bildirimler'));
  if(history)top.append(el('small','dm-center-period','Son 30 gün'));
  else if(unread)top.append(el('small','dm-center-unread',unread+' yeni'));
- top.append(x);panel.append(top);
+ panel.append(top);
  panel.classList.toggle('is-history',history);
  const list=el('div','dm-center-list');panel.append(list);
  const rows=history?items.filter(n=>resultTypes.has(n.tur)):items;

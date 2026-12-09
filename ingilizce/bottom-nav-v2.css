@@ -122,7 +122,7 @@
     -webkit-text-fill-color: var(--dock-muted) !important;
   }
 
-  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .bn-label {
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
     color: var(--dock-coral-ink) !important;
     -webkit-text-fill-color: var(--dock-coral-ink) !important;
   }
@@ -160,6 +160,284 @@
       margin-top: -20px !important;
     }
   }
+
+  /* ==================== PARKUR (OKUL YOLUM) MERCAN & SİMETRİK YENİLEME ==================== */
+  /* 1. Parlayan Telefon Pili Enerji + Parlak Hediye + Yeni Dolgulu Bildirim Zili */
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw="energy"] .dm-pw-energy {
+    position: relative !important;
+    border: 2px solid #1e293b !important;
+    border-radius: 7px !important;
+    background: #f1f5f9 !important;
+    padding: 2px !important;
+    box-shadow: 0 2px 6px rgba(30, 41, 59, 0.12) !important;
+    overflow: visible !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw="energy"] .dm-pw-energy::after {
+    content: "" !important;
+    position: absolute !important;
+    right: -5.5px !important;
+    top: 50% !important;
+    transform: translateY(-50%) !important;
+    width: 3.5px !important;
+    height: 10px !important;
+    border-radius: 0 3px 3px 0 !important;
+    background: #1e293b !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] .dm-pw-battery-fill {
+    position: relative !important;
+    display: block !important;
+    width: var(--dm-battery-charge, 60%) !important;
+    height: 100% !important;
+    border-radius: 4px !important;
+    background: linear-gradient(90deg, #22c55e 0%, #4ade80 55%, #16a34a 100%) !important;
+    overflow: hidden !important;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] .dm-pw-battery-fill::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -45% !important;
+    left: -95% !important;
+    width: 55% !important;
+    height: 190% !important;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent) !important;
+    transform: rotate(24deg) !important;
+    animation: dm-duel-sweep 2.4s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+
+  /* Parlak Hediye Butonu */
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak] {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 12px !important;
+    background: linear-gradient(145deg, #ff6b6b 0%, #f43f5e 60%, #e11d48 100%) !important;
+    box-shadow: 0 3px 0 #9f1239, 0 4px 12px rgba(244, 63, 94, 0.3) !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    padding: 0 8px !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak]::after {
+    content: "" !important;
+    position: absolute !important;
+    top: -45% !important;
+    left: -95% !important;
+    width: 50% !important;
+    height: 190% !important;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.72), transparent) !important;
+    transform: rotate(24deg) !important;
+    animation: dm-duel-sweep 2.6s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak] [data-daily-count] {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-color: rgba(255, 255, 255, 0.35) !important;
+    color: #ffffff !important;
+    -webkit-text-fill-color: #ffffff !important;
+  }
+
+  /* Yeni Dolgulu Sıcak Kehribar Bildirim Zili */
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > .dm-center-bell {
+    width: 40px !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #fed7aa !important;
+    background: linear-gradient(180deg, #fff7ed 0%, #ffedd5 100%) !important;
+    box-shadow: 0 3px 0 #fdba74 !important;
+    color: #b45309 !important;
+    -webkit-text-fill-color: #b45309 !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > .dm-center-bell svg {
+    fill: #f59e0b !important;
+    stroke: #b45309 !important;
+    stroke-width: 1.8 !important;
+  }
+  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > .dm-center-bell .dm-center-count {
+    top: -5px !important;
+    right: -5px !important;
+    background: #e11d48 !important;
+    border: 2px solid #ffffff !important;
+  }
+
+  /* 2. Mercan Kırmızı Ünite Kartı */
+  html body #tab-dunya .rt-medal-route .rt-medal-unit {
+    background: linear-gradient(135deg, #ff6467 0%, #f43f5e 58%, #e11d48 100%) !important;
+    border: 0 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 5px 0 #b91c3c, 0 10px 22px rgba(225, 29, 72, 0.2) !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-unit [data-rt="switch-route"] {
+    background: #ffffff !important;
+    color: #be123c !important;
+    -webkit-text-fill-color: #be123c !important;
+    box-shadow: 0 3px 0 rgba(159, 18, 57, 0.28) !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-route-progress progress::-webkit-progress-value {
+    background: #ffd43b !important;
+  }
+
+  /* 3. Tam Simetrik Durak Çemberleri, Yıldızlar ve Eşmerkezli Daralıp Genişleyen Halka */
+  html body #tab-dunya .rt-medal-route .rt-medal-stop {
+    position: relative !important;
+    overflow: visible !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop .rt-v3-stars {
+    position: absolute !important;
+    bottom: calc(100% + 6px) !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 2px !important;
+    z-index: 4 !important;
+    pointer-events: none !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop .rt-v3-stars i {
+    font-style: normal !important;
+    font-size: 13px !important;
+    line-height: 1 !important;
+    color: #cbd5e1 !important;
+    text-shadow: 0 1px 0 #ffffff !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop .rt-v3-stars i.on {
+    color: #facc15 !important;
+    text-shadow: 0 1px 0 #ca8a04 !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop .rt-v3-stars i:nth-child(2) {
+    font-size: 16px !important;
+    transform: translateY(-2px) !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop.is-done .rt-medal-disc {
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 30%, #ff787a 0%, #f43f5e 65%, #d91d48 100%) !important;
+    border: 3px solid #ffffff !important;
+    box-shadow: 0 0 0 2px #fecdd3, 0 5px 12px rgba(225, 29, 72, 0.25) !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop.rt-medal-start .rt-medal-disc {
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 28%, #ff7275 0%, #f43f5e 58%, #be123c 100%) !important;
+    border: 3.5px solid #ffffff !important;
+    box-shadow: 0 6px 16px rgba(225, 29, 72, 0.38) !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop.is-locked .rt-medal-disc {
+    border-radius: 50% !important;
+    background: radial-gradient(circle at 35% 30%, #f1f5f9 0%, #e2e8f0 70%, #cbd5e1 100%) !important;
+    border: 3px solid #ffffff !important;
+    box-shadow: 0 0 0 1.5px #e2e8f0, 0 4px 10px rgba(100, 116, 139, 0.16) !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-frame {
+    position: absolute !important;
+    inset: -11px !important;
+    border-radius: 50% !important;
+    border: 3px solid #f43f5e !important;
+    background: radial-gradient(circle, rgba(244, 63, 94, 0.16) 55%, rgba(244, 63, 94, 0) 100%) !important;
+    animation: dm-parkur-pulse 1.85s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-frame i {
+    display: none !important;
+  }
+  html body #tab-dunya .rt-medal-route .rt-medal-stop.rt-medal-start .rt-medal-stop-number {
+    background: #ffd43b !important;
+    color: #1e1b2e !important;
+    border: 1.5px solid #ca8a04 !important;
+  }
+
+  /* ==================== TAM SAYFA BİLDİRİMLER (SOL ÜSTTE GERİ BUTONU) ==================== */
+  html body .dm-center-layer {
+    position: fixed !important;
+    inset: 0 !important;
+    background: #fffbfb !important;
+    backdrop-filter: none !important;
+    padding: 0 !important;
+    z-index: 2147483580 !important;
+  }
+  html[data-dm-theme="night"] body .dm-center-layer {
+    background: #14111a !important;
+  }
+  html body .dm-center-layer .dm-center-panel {
+    position: fixed !important;
+    inset: 0 !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    max-width: none !important;
+    height: 100% !important;
+    max-height: none !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    background: #fffbfb !important;
+    padding-top: env(safe-area-inset-top, 0px) !important;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+  }
+  html[data-dm-theme="night"] body .dm-center-layer .dm-center-panel {
+    background: #14111a !important;
+  }
+  html body .dm-center-layer .dm-center-top {
+    width: min(100%, 540px) !important;
+    margin: 0 auto !important;
+    padding: 12px 14px !important;
+    border-bottom: 1px solid #f2e6e9 !important;
+    background: transparent !important;
+    gap: 12px !important;
+  }
+  html[data-dm-theme="night"] body .dm-center-layer .dm-center-top {
+    border-bottom-color: #2f2639 !important;
+  }
+  html body .dm-center-layer .dm-center-close.dm-center-back {
+    width: 38px !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #f1e4e6 !important;
+    background: #ffffff !important;
+    color: #1e1b2e !important;
+    -webkit-text-fill-color: #1e1b2e !important;
+    box-shadow: 0 3px 0 #e5d4d8 !important;
+    display: grid !important;
+    place-items: center !important;
+    padding: 0 !important;
+  }
+  html[data-dm-theme="night"] body .dm-center-layer .dm-center-close.dm-center-back {
+    background: #1f1a28 !important;
+    border-color: #382c42 !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    box-shadow: 0 3px 0 #120e18 !important;
+  }
+  html body .dm-center-layer .dm-center-close.dm-center-back svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  html body .dm-center-layer .dm-center-list,
+  html body .dm-center-layer .dm-center-footer {
+    width: min(100%, 540px) !important;
+    margin: 0 auto !important;
+  }
+  html body .dm-center-layer .dm-center-unread {
+    background: #ffe4e6 !important;
+    color: #e11d48 !important;
+  }
+  html body .dm-center-layer .dm-center-dot {
+    background: #f43f5e !important;
+  }
+  html body .dm-center-layer .dm-center-footer button {
+    color: #e11d48 !important;
+    background: #ffe4e6 !important;
+    box-shadow: 0 3px 0 #fda4af !important;
+  }
+}
+
+@keyframes dm-parkur-pulse {
+  0%, 100% { transform: scale(0.90); opacity: 0.95; }
+  50% { transform: scale(1.12); opacity: 0.35; }
 }
 
 /* Vector icon inner styles */
@@ -185,7 +463,7 @@
   display: block;
 }
 
-#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .dm-nv2 {
+#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .dm-nv2 {
   background: linear-gradient(180deg, #ff5e62 0%, #f43f5e 100%);
   color: #ffffff;
   box-shadow: 0 3px 0 #be123c;
@@ -210,7 +488,7 @@ html[data-dm-theme="night"] #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
   border-color: #2b2333;
 }
 
-#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"]:is([data-menu-selected], .active) .dm-nv2.dm-nv2-duel {
+#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] .dm-nv2.dm-nv2-duel {
   box-shadow:
     0 4px 0 #881337,
     0 0 0 3px rgba(255, 94, 98, 0.35),
@@ -777,6 +1055,138 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker {
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker-list .dm-dv3-copy {
   flex: 1;
 }
+
+/* ==================== GLOBAL MERKEZ ÖDÜL ANİMASYONU (reward-fly.js) ==================== */
+.dm-rf-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483640;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(30, 20, 28, 0.24);
+  backdrop-filter: blur(1.5px);
+  transition: opacity 0.24s ease;
+  font-family: Nunito, system-ui, sans-serif;
+}
+.dm-rf-layer.is-open {
+  opacity: 1;
+}
+.dm-rf-card {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  min-width: 196px;
+  max-width: min(92vw, 380px);
+  padding: 16px 22px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 2px solid #f3dce0;
+  box-shadow: 0 6px 0 #e11d48, 0 18px 40px rgba(30, 27, 46, 0.26);
+  transition: transform 0.36s cubic-bezier(0.22, 1.25, 0.36, 1), opacity 0.26s ease;
+}
+html[data-dm-theme="night"] .dm-rf-card {
+  background: #1e1a24;
+  border-color: #3d2c36;
+  color: #f8fafc;
+}
+.dm-rf-card.is-enter {
+  transform: translateY(-120px) scale(0.45);
+  opacity: 0;
+}
+.dm-rf-card.is-center {
+  transform: translateY(0) scale(1);
+  opacity: 1;
+}
+.dm-rf-card.is-return {
+  transform: translateY(-150px) scale(0.32);
+  opacity: 0;
+}
+.dm-rf-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+.dm-rf-delta {
+  padding: 3px 10px;
+  border-radius: 999px;
+  font: 900 12px/1.1 Nunito, system-ui, sans-serif;
+  white-space: nowrap;
+}
+.dm-rf-delta.is-energy { background: #dcfce7; color: #15803d; }
+.dm-rf-delta.is-gold { background: #fef9c3; color: #b45309; }
+.dm-rf-delta.is-xp { background: #ffe4e6; color: #e11d48; }
+.dm-rf-val {
+  font: 950 22px/1 Nunito, system-ui, sans-serif;
+  color: #1e1b2e;
+  font-variant-numeric: tabular-nums;
+}
+html[data-dm-theme="night"] .dm-rf-val {
+  color: #f8fafc;
+}
+.dm-rf-bat {
+  position: relative;
+  width: 68px;
+  height: 32px;
+  border-radius: 9px;
+  border: 2.5px solid #1e293b;
+  background: #f1f5f9;
+  padding: 3px;
+  display: flex;
+  align-items: center;
+}
+.dm-rf-bat-tip {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 4px;
+  height: 12px;
+  border-radius: 0 3px 3px 0;
+  background: #1e293b;
+}
+.dm-rf-bat-fill {
+  position: relative;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #22c55e 0%, #4ade80 55%, #16a34a 100%);
+  overflow: hidden;
+  transition: width 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.dm-rf-shine {
+  position: absolute;
+  top: -45%;
+  left: -95%;
+  width: 55%;
+  height: 190%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  transform: rotate(24deg);
+  animation: dm-duel-sweep 1.8s ease-in-out infinite;
+}
+.dm-rf-bat-bolt {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 15px;
+  height: 15px;
+  color: #ffffff;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+}
+.dm-rf-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+}
+.dm-rf-badge svg { width: 26px; height: 26px; display: block; }
+.dm-rf-badge.is-gold { background: #fef9c3; border: 2px solid #facc15; box-shadow: 0 3px 0 #ca8a04; }
+.dm-rf-badge.is-xp { background: #ffe4e6; border: 2px solid #f43f5e; color: #e11d48; box-shadow: 0 3px 0 #be123c; }
 
 @media (prefers-reduced-motion: reduce) {
   #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel,
