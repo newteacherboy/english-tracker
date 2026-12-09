@@ -1208,7 +1208,7 @@ html[data-dm-theme="night"] .dm-rf-val {
   html body #rtProfileBackdrop .rt-profile.dm-bm-sheet {
     width: 100% !important;
     max-width: 520px !important;
-    height: auto !important;
+    height: 100% !important;
     max-height: 100% !important;
     margin: 0 auto !important;
     padding: 0 !important;
@@ -1222,7 +1222,18 @@ html[data-dm-theme="night"] .dm-rf-val {
   }
   html body #rtProfileBackdrop .dm-bm-wrap {
     width: 100% !important;
+    min-height: 100% !important;
     box-sizing: border-box !important;
+    justify-content: space-between !important;
+  }
+  html body #rtProfileBackdrop .dm-bm-head {
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  html body #rtProfileBackdrop .dm-bm-toolbar {
+    margin-left: auto !important;
   }
   html body #rtProfileBackdrop .dm-bm-row.au-account-entry {
     background: transparent !important;
@@ -1350,8 +1361,9 @@ html[data-dm-theme="night"] .dm-rf-val {
 .dm-bm-wrap {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-bottom: 6px;
+  justify-content: space-between;
+  gap: clamp(14px, 2.2dvh, 22px);
+  padding-bottom: 10px;
 }
 .dm-bm-head {
   display: flex;
@@ -1517,8 +1529,8 @@ html[data-dm-theme="night"] .dm-bm-xp-meta { color: #a1a1aa; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 10px 4px;
+  gap: 7px;
+  padding: 14px 4px;
   border-radius: 16px;
   border: 1.5px solid #f1e4e6;
   background: #ffffff;
@@ -1566,7 +1578,7 @@ html[data-dm-theme="night"] .dm-bm-list { background: #1f1a28; border-color: #38
   grid-template-columns: 34px minmax(0, 1fr) auto;
   align-items: center;
   gap: 11px;
-  padding: 11px 13px;
+  padding: 14px 14px;
   border: 0;
   border-top: 1px solid #f5ebed;
   background: transparent;
