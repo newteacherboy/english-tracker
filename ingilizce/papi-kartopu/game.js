@@ -1,0 +1,407 @@
+(() => {
+'use strict';
+const launchAt=Date.parse('2026-12-13T16:00:00+03:00');
+const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-kartopu';
+const title='Papi Kartopu Düellosu';
+const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
+const teacherToken=()=>{
+ try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||'';}
+ catch{return '';}
+};
+const username=()=>typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const normal=value=>String(value??'').trim().replace(/\s+/g,' ').toLowerCase();
+const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stages=['A1','A2','B1','B2'];
+const stageName=stage=>stage<=10?stage+'. Sınıf':stages[stage-11];
+const playerColors=['#335eb1','#b23d43','#6646ab','#23735f'];
+let session=null, season='winter', resultPanel=null, clockOffset=0;
+const now=()=>Date.now()+clockOffset;
+
+function shuffle(items){
+ const copy=items.slice();
+ for(let i=copy.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+function classroomBank(rows){
+ return rows.map(row=>({grade:Number(row.sinif),unit:Number(row.unite),
+  en:String(row.ingilizce||row.en||'').trim(),tr:String(row.turkce||row.tr||'').trim()}))
+  .filter(row=>row.en&&row.tr&&row.grade>=1&&row.grade<=10&&row.unit>0);
+}
+function deckFor(bank,grade,units){
+ const entries=bank.filter(word=>word.grade===grade&&units.includes(word.unit));
+ const meanings=new Map();
+ for(const word of entries){
+  const key=normal(word.en);
+  if(!meanings.has(key))meanings.set(key,new Set());
+  meanings.get(key).add(normal(word.tr));
+ }
+ const choices=new Map();
+ const shuffled=shuffle(entries);
+ for(const [i,word] of shuffled.entries()){
+  const key=normal(word.en);
+  if(choices.has(key))continue;
+  let distractor;
+  for(let offset=1;offset<shuffled.length;offset++){
+   const other=shuffled[(i+offset)%shuffled.length];
+   if(!meanings.get(key).has(normal(other.tr))){distractor=other;break;}
+  }
+  if(distractor)choices.set(key,{en:word.en,tr:word.tr,options:shuffle([word.tr,distractor.tr])});
+ }
+ return [...choices.values()];
+}
+async function call(op,owner,data={}){
+ const started=Date.now();
+ const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({t:owner,op,...data}),signal:AbortSignal.timeout(10000),keepalive:op==='answer'});
+ const result=await response.json();
+ if(owner!==(op==='classroom'?teacherToken():token()))throw Error('Oturum değişti.');
+ if(result.serverNow)clockOffset=Date.parse(result.serverNow)-(started+Date.now())/2;
+ if(!response.ok)throw Error(result.message||'Oyun sunucusuna ulaşılamadı.');
+ return result;
+}
+function plans(source='papi-kartopu'){
+ if(window.DMSatis?.planlar)window.DMSatis.planlar(source,'premium_pro');
+ else if(window.dmAndroidBilling?.open)window.dmAndroidBilling.open(source);
+ else window.yoToast?.('Paketler şu anda yüklenemedi.');
+}
+function close(){
+ resultPanel?.close();
+ resultPanel=null;
+ if(!session)return;
+ const {root,arena,clock,origin}=session;
+ session=null;
+ clearInterval(clock);
+ arena?.stop();
+ root.remove();
+ window.dmViewHistory?.leave?.(root);
+ origin?.focus?.({preventScroll:true});
+}
+function requestClose(s){
+ if(s!==session)return;
+ if(!s.question)return close();
+ const message='Bu tur sona erecek. Onaylanan XP hesabında kalır ve başlattığın oyun hakkı kullanılmış sayılır.';
+ if(window.dmConfirmGameExit)window.dmConfirmGameExit({message,onExit:close});
+ else if(window.confirm(message))close();
+}
+function mount(classroom){
+ close();
+ const root=document.createElement('section');
+ root.id='dmKartopu';
+ root.className='game-modal-overlay kt-overlay'+(classroom?' kt-classroom':'');
+ root.setAttribute('role','dialog');
+ root.setAttribute('aria-modal','true');
+ root.setAttribute('aria-label',title);
+ const s={root,classroom,origin:document.activeElement,owner:token(),user:username()};
+ session=s;
+ document.body.append(root);
+ window.dmViewHistory?.track?.(root,{close:()=>requestClose(s)});
+ root.addEventListener('keydown',event=>{
+  if(event.key==='Escape'){event.preventDefault();requestClose(s);return;}
+  if(!s.classroom&&(event.key==='1'||event.key==='2')&&!event.repeat&&s.question){
+   event.preventDefault();void answer(s,Number(event.key)-1);
+  }
+ });
+ return s;
+}
+const seasonControls=()=>'<div class="kt-season" role="group" aria-label="Mevsim"><button type="button" data-season="winter">❄️ Kış</button><button type="button" data-season="summer">☀️ Yaz</button></div>';
+function bindSeason(s){
+ const update=()=>{
+  s.arena?.season(season);
+  s.root.classList.toggle('kt-warm',season==='summer');
+  s.root.querySelectorAll('[data-season]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.season===season)));
+ };
+ s.root.querySelectorAll('[data-season]').forEach(button=>button.onclick=()=>{season=button.dataset.season;update();});
+ update();
+}
+function arenaMarkup(extra){
+ return '<div class="kt-game"><header class="kt-game-head"><button type="button" data-close aria-label="Oyunu kapat">✕</button>'+
+  '<div class="kt-heading"><strong>'+title+'</strong><small data-meta></small></div>'+seasonControls()+'</header>'+
+  '<div class="kt-stage"><canvas aria-hidden="true"></canvas>'+extra+'</div></div>';
+}
+function connectArena(s,count){
+ s.arena?.stop();
+ s.arena=window.dmKartopuArena(s.root.querySelector('canvas'));
+ s.arena.players(count,s.classroom);
+ bindSeason(s);
+ s.root.querySelector('[data-close]').onclick=()=>requestClose(s);
+}
+function intro(s,access){
+ s.root.innerHTML='<div class="kt-intro"><button type="button" data-close class="kt-intro-close" aria-label="Oyunu kapat">✕</button>'+
+  '<img src="games-assets/launch-kartopu.webp" alt=""><div><h2>'+title+'</h2>'+
+  '<p>Türkçe anlamı seç, hedefi vur. Her doğru cevap 3 XP kazandırır. İkinci yanlışta tur biter.</p>'+
+  '<p data-status role="status"></p><button class="kt-main" type="button" data-start>Oyuna Başla</button></div></div>';
+ s.root.querySelector('[data-close]').onclick=close;
+ s.root.querySelector('[data-status]').textContent=access.remaining===null?'Sınırsız oyun hakkı':'Bugün kalan oyun hakkı: '+access.remaining;
+ const startButton=s.root.querySelector('[data-start]');
+ startButton.onclick=async()=>{
+  if(startButton.disabled)return;
+  startButton.disabled=true;
+  s.runId ||= crypto.randomUUID();
+  try {
+   const reply=await call('start',s.owner,{runId:s.runId});
+   if(session!==s)return;
+   if(reply.code==='limit'){soloResult(s,reply,true);return;}
+   if(reply.code==='early'){close();plans('papi-kartopu-erken-erisim');return;}
+   if(!reply.ok)throw Error(reply.message);
+   s.totals=reply;
+   renderSolo(s,reply.question);
+  }catch(error){
+   if(session!==s)return;
+   s.root.querySelector('[data-status]').textContent=error.message;
+   startButton.disabled=false;
+  }
+ };
+ startButton.focus();
+}
+function renderSolo(s,question){
+ s.root.innerHTML=arenaMarkup('<div class="kt-targets"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
+  '<div class="kt-prompt"><div><small>ATIŞINDAKİ İNGİLİZCE</small><strong data-word></strong></div><button type="button" data-voice aria-label="İngilizceyi dinle">🔊</button></div>')+
+  '<div class="kt-feedback" role="status" data-feedback></div><button type="button" class="kt-main kt-retry" data-retry hidden>Atışı yeniden gönder</button>';
+ connectArena(s,1);
+ s.root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>answer(s,Number(button.dataset.pick)));
+ s.root.querySelector('[data-voice]').onclick=()=>{if(s.question)window.dmPlayEnglishLine?.(s.question.en,.83);};
+ s.root.querySelector('[data-retry]').onclick=()=>answer(s,s.pendingPick,true);
+ showQuestion(s,question);
+}
+function showQuestion(s,question){
+ if(!question){soloResult(s,s.totals);return;}
+ s.question=question;
+ s.locked=false;
+ s.shownAt=performance.now();
+ const meta=stageName(question.stage)+' · '+s.totals.runXp+' XP · '+(2-s.totals.wrongCount)+' hata hakkı';
+ s.root.querySelector('[data-meta]').textContent=meta;
+ s.root.querySelector('[data-word]').textContent=question.en;
+ s.root.querySelector('[data-feedback]').textContent='Türkçe anlamı seç.';
+ s.root.querySelectorAll('[data-pick]').forEach((button,i)=>{
+  button.disabled=false;button.className='';button.textContent=question.options[i];
+ });
+}
+async function answer(s,pick,retry=false){
+ if(session!==s||!s.question||(s.locked&&!retry))return;
+ s.locked=true;
+ s.pendingPick=pick;
+ const q=s.question;
+ const buttons=[...s.root.querySelectorAll('[data-pick]')];
+ const retryButton=s.root.querySelector('[data-retry]');
+ retryButton.hidden=true;
+ buttons.forEach(button=>button.disabled=true);
+ const feedback=s.root.querySelector('[data-feedback]');
+ feedback.textContent='Atış hazırlanıyor…';
+ try{
+  await wait(Math.max(0,680-(performance.now()-s.shownAt)));
+  if(session!==s)return;
+  const payload={runId:s.runId,questionId:q.id,pick};
+  let reply=await call('answer',s.owner,payload);
+  if(reply.code==='wait'){await wait(650);reply=await call('answer',s.owner,payload);}
+  if(!reply.ok){const error=Error(reply.message);error.final=reply.code!=='wait';throw error;}
+  if(reply.yo)window.dmApplyRewardState?.(reply.yo,s.user);
+  if(session!==s)return;
+  s.totals=reply;
+  const duration=s.arena.throw(0,pick,reply.correct);
+  if(reply.correct)buttons.forEach(button=>button.classList.add('kt-fly'));
+  await wait(duration);
+  if(session!==s)return;
+  if(reply.correct)feedback.textContent='İsabet! +3 XP';
+  else{
+   buttons[pick].classList.add('kt-miss');
+   buttons.find(button=>button.textContent===reply.answer)?.classList.add('kt-is-correct');
+   feedback.textContent='Doğru cevap: '+reply.answer;
+  }
+  await wait(reply.correct?270:2000);
+  if(session!==s)return;
+  if(reply.done)soloResult(s,reply);
+  else showQuestion(s,reply.question);
+ }catch(error){
+  if(session!==s)return;
+  if(error.final){soloResult(s,s.totals,false,error.message);return;}
+  feedback.textContent='Atış doğrulanamadı. Aynı cevabı yeniden gönder.';
+  retryButton.hidden=false;
+ }
+}
+function soloResult(s,reply,blocked=false,message=''){
+ if(session!==s)return;
+ const limited=reply.remaining===0;
+ const correct=reply.correctCount||0,wrong=reply.wrongCount||0,xp=reply.runXp||0;
+ close();
+ resultPanel=window.dmGameResult?.open({
+  game:'kartopu',title:blocked?'Bugünkü hakların doldu':reply.complete?'B2 tamamlandı!':'Tur tamamlandı!',
+  quote:message||(blocked?'Hakların Türkiye saatiyle gece yarısı yenilenir.':reply.complete?'Tüm kelime seviyelerini tamamladın.':'İlerlemen hesabına kaydedildi.'),
+  stats:blocked?[]:[{icon:'🎯',value:correct,label:'Doğru'},{icon:'✕',value:wrong,label:'Yanlış'},
+   {icon:'📌',value:correct+wrong,label:'Toplam cevap'}],
+  rewards:{xp},showPremium:limited,premiumLabel:'Premium Pro ile Sınırsız Oyna',
+  highlight:{icon:'❄️',title:reply.remaining===null?'Sınırsız oyun':'Bugün '+(reply.remaining??0)+' oyun hakkı kaldı'},
+  onPrimary:limited?undefined:()=>openSolo(),onPremium:()=>plans('papi-kartopu-sonuc'),
+  onClose:()=>s.origin?.focus?.({preventScroll:true})
+ });
+}
+async function openSolo(earlyClick=false){
+ if(window.dmTeacherPortalMode||session)return;
+ const owner=token();
+ if(!owner){
+  if(earlyClick)plans('papi-kartopu-erken-erisim');
+  else window.yoToast?.('Kişisel öğrenci hesabına giriş yap.');
+  return;
+ }
+ const s=mount(false);
+ s.root.innerHTML='<div class="kt-intro"><div><button type="button" data-close aria-label="Kapat">✕</button><p role="status">Oyun hakkın kontrol ediliyor…</p></div></div>';
+ s.root.querySelector('[data-close]').onclick=close;
+ try{
+  const reply=await call('status',owner);
+  if(session!==s)return;
+  if(reply.code==='early'){close();plans('papi-kartopu-erken-erisim');return;}
+  if(!reply.ok)throw Error(reply.message);
+  if(reply.remaining===0){soloResult(s,reply,true);return;}
+  intro(s,reply);
+ }catch(error){
+  if(session===s){close();window.yoToast?.(error.message||'Oyun açılmadı. Tekrar dene.');}
+ }
+}
+
+async function openClassroom(scope={}){
+ if(!window.dmTeacherPortalMode||now()<launchAt||session)return;
+ const s=mount(true);
+ s.root.innerHTML='<div class="dm-cs-card"><button type="button" class="dm-cs-close" data-close>✕ Kapat</button><p role="status">Sınıf kelimeleri yükleniyor…</p></div>';
+ s.root.querySelector('[data-close]').onclick=close;
+ try{
+  const cached=window.masterKelimeHavuzu||[];
+  const [rows,teacher]=await Promise.all([
+   cached.length?cached:window.dijiKelimeHavuzunuYukle?.(),
+   call('classroom',teacherToken())
+  ]);
+  if(session!==s||!window.dmTeacherPortalMode)return;
+  const school=classroomBank(rows||[]);
+  if(!school.length)throw Error('Okul kelimeleri yüklenemedi. Tekrar dene.');
+  const gradeSeven=(teacher.words||[]).map(row=>({sinif:row.class_no,unite:row.unit_no,en:row.english,tr:row.turkish}));
+  s.bank=gradeSeven.length?[...school.filter(word=>word.grade!==7),...classroomBank(gradeSeven)]:school;
+  if(!s.bank.length)throw Error('Kelime havuzu yüklenemedi. Bağlantıyı kontrol edip tekrar dene.');
+  s.scope=scope;
+  setupClassroom(s);
+ }catch(error){
+  if(session===s)s.root.querySelector('[role="status"]').textContent=error.message;
+ }
+}
+function setupClassroom(s){
+ const grades=[...new Set(s.bank.map(row=>row.grade))].sort((a,b)=>a-b);
+ s.root.innerHTML='<form class="dm-cs-card kt-setup"><div class="dm-cs-head"><div class="dm-cs-head-left">'+
+  '<div class="dm-cs-icon" aria-hidden="true">❄️</div><div><div class="dm-cs-eyebrow">DİJİ MEDU · SINIFTA OYNA</div>'+
+  '<h2 class="dm-cs-title">'+title+'</h2><p class="dm-cs-sub">45 saniyede en çok doğru cevabı veren kazanır.</p></div></div>'+
+  '<button type="button" class="dm-cs-close" data-close>✕ Kapat</button></div>'+
+  '<div class="dm-cs-grid"><label class="dm-cs-field"><span>🎓 Sınıf</span><select name="grade">'+
+  grades.map(n=>'<option value="'+n+'">'+n+'. Sınıf</option>').join('')+'</select></label>'+
+  '<label class="dm-cs-field"><span>Oyuncu sayısı</span><select name="players"><option value="1">1 oyuncu</option><option value="2" selected>2 oyuncu</option><option value="3">3 oyuncu</option><option value="4">4 oyuncu</option></select></label></div>'+
+  '<fieldset class="dm-cs-units-box"><legend class="dm-cs-units-head">📚 Üniteler</legend><div class="kt-units" data-units></div></fieldset>'+
+  '<div class="dm-cs-teams" data-names></div>'+seasonControls()+
+  '<p class="dm-cs-note">Yanlış cevapta doğru seçenek 2 saniye gösterilir. Diğer oyuncular o sırada atış yapabilir.</p>'+
+  '<div class="dm-cs-footer"><p class="dm-cs-status" role="status" data-status></p><button class="kt-main" type="submit">Maçı Başlat</button></div></form>';
+ const form=s.root.querySelector('form');
+ const grade=form.elements.grade, players=form.elements.players;
+ const preferred=Number(s.scope.classNo);
+ if(grades.includes(preferred))grade.value=String(preferred);
+ if([1,2,3,4].includes(Number(s.scope.players)))players.value=String(s.scope.players);
+ function fillUnits(selected=[]){
+  const units=[...new Set(s.bank.filter(word=>word.grade===Number(grade.value)).map(word=>word.unit))].sort((a,b)=>a-b);
+  form.querySelector('[data-units]').innerHTML=units.map((unit,i)=>'<label><input type="checkbox" name="unit" value="'+unit+'" '+((selected.length?selected.includes(unit):i===0)?'checked':'')+'> '+unit+'. Ünite</label>').join('');
+ }
+ function fillNames(saved=[]){
+  const previous=[...form.querySelectorAll('[data-name]')].map(input=>input.value);
+  form.querySelector('[data-names]').innerHTML=Array.from({length:Number(players.value)},(_,i)=>
+   '<label class="dm-cs-team-box"><span>'+(i+1)+'. Oyuncu</span><input type="text" data-name maxlength="24" placeholder="'+(i+1)+'. Oyuncu" value="'+escape(previous[i]||saved[i]||'')+'"></label>').join('');
+ }
+ fillUnits(s.scope.units||[]);fillNames(s.scope.names||[]);
+ grade.onchange=()=>fillUnits();
+ players.onchange=()=>fillNames();
+ bindSeason(s);
+ form.querySelector('[data-close]').onclick=close;
+ form.onsubmit=event=>{
+  event.preventDefault();
+  const units=new FormData(form).getAll('unit').map(Number),count=Number(players.value);
+  const names=[...form.querySelectorAll('[data-name]')].map((input,i)=>input.value.trim()||(i+1)+'. Oyuncu');
+  const deck=deckFor(s.bank,Number(grade.value),units);
+  if(!units.length||deck.length<count*2){
+   form.querySelector('[data-status]').textContent='Bu maç için en az '+count*2+' farklı kelime içeren üniteler seç.';
+   return;
+  }
+  s.scope={classNo:Number(grade.value),units,names,players:count};
+  startClassroom(s,deck,names);
+ };
+ grade.focus();
+}
+function startClassroom(s,deck,names){
+ s.deck=deck;s.finished=false;
+ s.players=names.map(name=>({name,correct:0,wrong:0,locked:false}));
+ s.root.innerHTML=arenaMarkup('<div class="kt-lanes" style="--players:'+names.length+'">'+names.map((name,i)=>
+  '<section class="kt-lane" style="--team:'+playerColors[i]+'" aria-label="'+escape(name)+'">'+
+  '<header><strong>'+escape(name)+'</strong><b data-score>0</b></header><strong data-word></strong>'+
+  '<div class="kt-options"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
+  '<small data-comment role="status"></small></section>').join('')+'</div>');
+ connectArena(s,names.length);
+ s.lanes=[...s.root.querySelectorAll('.kt-lane')];
+ s.lanes.forEach((lane,i)=>{
+  lane.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>classAnswer(s,i,Number(button.dataset.pick)));
+  assignQuestion(s,i);
+ });
+ s.endsAt=performance.now()+45000;
+ const tick=()=>{
+  const left=Math.max(0,Math.ceil((s.endsAt-performance.now())/1000));
+  s.root.querySelector('[data-meta]').textContent=left+' sn';
+  if(!left)classResult(s);
+ };
+ tick();s.clock=setInterval(tick,80);
+}
+function assignQuestion(s,i){
+ const player=s.players[i],lane=s.lanes[i];
+ player.question=s.deck.shift()||null;
+ player.locked=false;
+ lane.querySelector('[data-word]').textContent=player.question?.en||'Kelimeler tamamlandı';
+ lane.querySelector('[data-comment]').textContent='';
+ lane.querySelectorAll('[data-pick]').forEach((button,pick)=>{
+  button.disabled=!player.question;button.textContent=player.question?.options[pick]||'—';button.className='';
+ });
+}
+function classAnswer(s,i,pick){
+ if(session!==s||s.finished)return;
+ if(performance.now()>=s.endsAt){classResult(s);return;}
+ const player=s.players[i],q=player.question,lane=s.lanes[i];
+ if(player.locked||!q)return;
+ player.locked=true;
+ const buttons=[...lane.querySelectorAll('[data-pick]')];
+ buttons.forEach(button=>button.disabled=true);
+ const good=q.options[pick]===q.tr;
+ const duration=s.arena.throw(i,pick,good);
+ if(good){
+  lane.querySelector('[data-score]').textContent=++player.correct;
+  buttons[pick].classList.add('kt-is-correct');
+  lane.querySelector('[data-comment]').textContent='İsabet!';
+ }else{
+  player.wrong++;
+  buttons[pick].classList.add('kt-miss');
+  buttons[1-pick].classList.add('kt-is-correct');
+  lane.querySelector('[data-comment]').textContent='Doğru: '+q.tr;
+ }
+ setTimeout(()=>{
+  if(session===s&&!s.finished&&performance.now()<s.endsAt)assignQuestion(s,i);
+ },good?duration:2000);
+}
+function classResult(s){
+ if(s.finished)return;
+ s.finished=true;
+ clearInterval(s.clock);s.arena.stop();s.arena=null;
+ const ranking=[...s.players].sort((a,b)=>b.correct-a.correct);
+ const leaders=ranking.filter(player=>player.correct===ranking[0].correct);
+ s.root.innerHTML='<div class="dm-cs-card kt-end"><h2 class="dm-cs-title">'+
+  escape(leaders.length===1?leaders[0].name+' kazandı!':'Berabere!')+'</h2><p>45 saniye doldu.</p><ol>'+
+  ranking.map(p=>'<li><strong>'+escape(p.name)+'</strong><span>'+p.correct+' doğru · '+p.wrong+' yanlış</span></li>').join('')+
+  '</ol><button type="button" class="kt-main" data-again>Rövanş</button> <button type="button" data-close>Oyunlara Dön</button></div>';
+ s.root.querySelector('[data-again]').onclick=()=>setupClassroom(s);
+ s.root.querySelector('[data-close]').onclick=close;
+ window.dmGuardClassroomResult?.(s.root);
+}
+
+document.addEventListener('dm:logout',close);
+document.addEventListener('dm:teacher-classroom-changed',()=>{if(session&&session.classroom!==!!window.dmTeacherPortalMode)close();});
+window.dmKartopu={launchAt,now,openSolo,openClassroom,close};
+})();

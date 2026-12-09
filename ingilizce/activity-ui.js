@@ -61,7 +61,7 @@
  };
  const defs=[['papiFeneriAc',27,'Kelime','oyun_fener'],['canavarAvcisiAc',20,'Kelime','oyun_canavar'],
  ['pomodoroAc',2,'Odaklanma','pomodoro'],['kelimeYarismasiAc',0,'Kelime','oyun_kelime'],['hafizaOyunAc',1,'Hafıza','oyun_hafiza'],['okumaStudyosunuAc',2,'Okuma','okuma_hizi'],['boslukOyunAc',3,'Kelime','oyun_bosluk'],['asmacaOyunAc',4,'Kelime','oyun_asmaca'],['jpOyunAc',5,'Kelime','oyun_jeopardy'],['yagmurOyunAc',6,'Kelime','oyun_yagmur'],['kelimebulOyunAc',7,'Kelime','oyun_kelimebul'],['esOyunAc',8,'Kelime','oyun_eslestirme'],['trenOyunAc',9,'Cümle','oyun_tren'],['dikteAc',10,'Dinleme','oyun_dikte'],['cumleAc',11,'Cümle','oyun_cumle'],['harfBahcesiAc',15,'Kelime','oyun_harfbahcesi'],['ralliOyunAc',16,'Kelime','oyun_ralli'],['kelimeGoluAc',18,'Kelime','oyun_kelime']];
- const free={papiBalonActivity:[31,'2 veya 4 kişi · 5 saniyede cevapla ve rakibin balonunu şişir.','Oyunu Başlat'],castleWarsActivity:[31,'2v2 (4 kişi) veya 1v1 · 3D ortaçağ kale savaşı, çoklu ünite seçimi ve 100 sn puan yarışı. Enerji harcanmaz.','Savaşı Başlat'],tugOfWarActivity:[31,'2v2 (4 kişi) veya 1v1 · okul stadyumunda 3 şıklı halat çekme. Enerji harcanmaz.','Stadyuma Çık'],kelimeGoluDuo:[19,'İki kale, dört köşe; doğru anlamı seç ve golünü at. Enerji harcanmaz.','Maçı Başlat'],papiCardsActivity:[12,'Kelime kartlarını dinle ve öğren.','Kartları Aç'],wordWheelActivity:[14,'Çarkı çevir, doğru kelimeyi bul.','Çarkı Aç'],sentenceRaceActivity:[17,'İki takım · farklı sorular · 12 tur · süre bonusu.','Yarışı Başlat']};
+ const free={papiKartopuClassroom:[32,'45 saniye · 1–4 oyuncu','Oyunu Başlat'],papiBalonActivity:[31,'2 veya 4 kişi · 5 saniyede cevapla ve rakibin balonunu şişir.','Oyunu Başlat'],castleWarsActivity:[31,'2v2 (4 kişi) veya 1v1 · 3D ortaçağ kale savaşı, çoklu ünite seçimi ve 100 sn puan yarışı. Enerji harcanmaz.','Savaşı Başlat'],tugOfWarActivity:[31,'2v2 (4 kişi) veya 1v1 · okul stadyumunda 3 şıklı halat çekme. Enerji harcanmaz.','Stadyuma Çık'],kelimeGoluDuo:[19,'İki kale, dört köşe; doğru anlamı seç ve golünü at. Enerji harcanmaz.','Maçı Başlat'],papiCardsActivity:[12,'Kelime kartlarını dinle ve öğren.','Kartları Aç'],wordWheelActivity:[14,'Çarkı çevir, doğru kelimeyi bul.','Çarkı Aç'],sentenceRaceActivity:[17,'İki takım · farklı sorular · 12 tur · süre bonusu.','Yarışı Başlat']};
  const icon=name=>'<svg class="gg-icon" aria-hidden="true"><use href="games-assets/ui-icons.svg#'+name+'"></use></svg>';
  const defaultCategory=()=>window.dmTeacherPortalMode?'free':'all';
  let party=defaultCategory(),skill='Tümü',lastAccount='',friendsLoaded=false,knownGrid=null,key='';
@@ -70,7 +70,7 @@
  const retiredPremiumCard=b=>['towerActivity','premiumWordBlocksActivity'].includes(b.id)||/\b(dengesizKuleAc|premiumKelimeBloklariAc)\s*\(/.test(b.getAttribute('onclick')||'');
  const outsideStudentCatalog=b=>b.dataset.ggCategory==='break'||retiredStudentCard(b)||retiredGates.has(b.dataset.ggGate)||retiredGates.has(game(b)[3]);
  const retiredCard=b=>retiredPremiumCard(b)||!window.dmTeacherPortalMode&&outsideStudentCatalog(b);
- const classroomOrder=['papiBalonActivity','castleWarsActivity','tugOfWarActivity','papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo'];
+ const classroomOrder=['papiKartopuClassroom','papiBalonActivity','castleWarsActivity','tugOfWarActivity','papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo'];
  const teacherCategories=[['all','Oyunlar'],['free','Sınıf Oyunları'],['konu','Konu Oyunları']];
  const studentCategories=[['all','Oyunlar'],['launches','Lansmanlar']];
  const categories={solo:'Tek Kişilik',free:'Sınıfta Oyna',konu:'Konu Oyunları',break:'Mola Vakti',premium:'Premium Oyunlar'};
@@ -158,6 +158,10 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  };
  function coverArt(card,compact=false){
   const art=document.createElement('span');art.className='gg-cover';art.setAttribute('aria-hidden','true');
+  if(card.id==='papiKartopuClassroom'){
+   art.innerHTML='<img src="games-assets/launch-kartopu.webp" alt="" loading="lazy" decoding="async">';
+   return art;
+  }
   if(card.id==='papiBalonActivity'){
    art.textContent='🎈';
    art.style.cssText='display:grid;place-items:center;background:radial-gradient(circle at 45% 40%,#7059ae,#242651);font-size:32px;';
@@ -287,6 +291,33 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(window.DMSatis?.planlar)window.DMSatis.planlar(source,'premium_pro');
   else if(window.dmAndroidBilling?.open)window.dmAndroidBilling.open(source);
   else window.yoToast?.('Paketler şu an yüklenemedi. Tekrar dene.');
+ }
+ function kartopuLaunchCard(){
+  const game=window.dmKartopu;
+  const card=document.createElement('div');
+  card.className='papi-farm-launch papi-hazine-launch launch-exclusive';
+  card.dataset.ggSource='papi-kartopu';
+  card.setAttribute('role','group');card.setAttribute('aria-label','Papi Kartopu Düellosu');
+  card.innerHTML='<img alt="" src="games-assets/launch-kartopu.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span>'+
+   '<span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kartopu Düellosu</strong>'+
+   '<span class="farm-launch-caption"></span>'+launchCountdownMarkup()+
+   '<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button>'+
+   '<button type="button" class="launch-premium-pro">Erken Erişim</button></span></span>';
+  const play=card.querySelector('.farm-launch-play'),early=card.querySelector('.launch-premium-pro');
+  play.onclick=()=>game.openSolo();early.onclick=()=>game.openSolo(true);
+  const tick=()=>{
+   const remaining=Math.max(0,Math.ceil((game.launchAt-game.now())/1000));
+   paintLaunchCountdown(card,remaining);
+   card.dataset.playable=String(!remaining);
+   card.querySelector('.farm-launch-tag').textContent=remaining?'13 ARALIK · 16:00':'YENİ OYUN';
+   card.querySelector('.farm-launch-caption').textContent=remaining?'Açılışa kalan süre':'Doğru kelimeyi seç, kartopunu fırlat!';
+   play.hidden=remaining>0;early.hidden=remaining===0;
+   return remaining;
+  };
+  if(tick()){
+   const timer=setInterval(()=>{if(!card.isConnected||!tick())clearInterval(timer);},1000);
+  }
+  return card;
  }
  const sapanLaunchAt=Date.parse('2026-11-30T17:00:00+03:00');
  let sapanLaunchTimer=null;
@@ -672,11 +703,12 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ]:unified?[
    [sapanLaunchAt,sapanLaunchCard],
    [farmLaunchAt-farmClockOffset,farmLaunchCard],
-   ...(!window.dmTeacherPortalMode?[[kelimeAviLaunchAt,kelimeAviLaunchCard]]:[])
+   ...(!window.dmTeacherPortalMode?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
   ]:[]);
   const pendingBanners=featuredBanners.filter(([at])=>at>now).sort(([a],[b])=>a-b);
   const openBanners=featuredBanners.filter(([at])=>at<=now);
-  const cards=classroom?classroomOrder.map(id=>all.find(card=>card.id===id)).filter(Boolean):all.filter(card=>{
+  const kartopuClassroomOpen=window.dmKartopu&&window.dmKartopu.now()>=window.dmKartopu.launchAt;
+  const cards=classroom?classroomOrder.filter(id=>id!=='papiKartopuClassroom'||kartopuClassroomOpen).map(id=>all.find(card=>card.id===id)).filter(Boolean):all.filter(card=>{
    if(card.id==='papiDalgaSorfuFree'&&!surfFreeOk)return false;
    if(card.id==='papiSapanFirtinasiFree'&&(!sapanFreeOk||showSapanBanner))return false;
    if(card.id==='papiSapanFirtinasiPremium'&&showSapanBanner)return false;
@@ -692,7 +724,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(list.dataset.signature===signature)return;
   list.dataset.signature=signature;
   clearTimeout(launchShelfRefresh);
-  if(pendingBanners.length)launchShelfRefresh=setTimeout(()=>install(true),Math.max(1,pendingBanners[0][0]-Date.now()));
+  const nextLaunch=pendingBanners[0]?.[0]||(classroom&&!kartopuClassroomOpen?window.dmKartopu?.launchAt:0);
+  if(nextLaunch)launchShelfRefresh=setTimeout(()=>install(true),Math.max(1,nextLaunch-(window.dmKartopu?.now()||Date.now())));
   const focused=document.activeElement?.closest('[data-gg-source]')?.dataset.ggSource;
   const featured=unified?[
    cards.find(card=>card.id==='papiDalgaSorfuPremium')||cards.find(card=>card.id==='papiDalgaSorfuFree'),
@@ -880,6 +913,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(window.dmTeacherPortalMode){
    // Card metadata is enough to render the classroom shelf before a game is selected.
    for(const [id,title,open] of [
+    ['papiKartopuClassroom','Papi Kartopu Düellosu',()=>window.dmKartopu?.openClassroom()],
     ['papiBalonActivity','Papi Balon Düellosu',openPapiBalon],
     ['papiCardsActivity','Papi Kartları',()=>window.dmPapiCards?.open()],
     ['wordWheelActivity','Papi’nin Kelime Çarkı',()=>window.dmWordWheel?.openFromCard()]

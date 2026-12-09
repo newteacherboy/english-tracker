@@ -7,6 +7,15 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   const THEMES = {
+    kartopu: {
+      badge: '❄️ Papi Kartopu Düellosu',
+      emblem: '☃️',
+      banner: 'linear-gradient(135deg, #183b75, #2864a3 58%, #3779ac)',
+      btnBg: 'linear-gradient(180deg, #3479b9, #23568c)',
+      btnShadow: '#1b3b61',
+      stripBg: '#eff6ff',
+      stripBorder: '#c8def5'
+    },
     surf: {
       badge: '🌊 Papi Dalga Sörfü',
       emblem: '🏄‍♂️',
