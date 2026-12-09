@@ -613,10 +613,10 @@ function showXp(message,kind='',duration=1.15){
 let shiftTime=120,shiftStart=0;
 let shiftRunScore=0;
 const shiftTarget=()=>7-shiftStart%7;
-function updateShiftClock(seconds){
+function updateShiftClock(elapsed){
  if(['intro','end','timeout','settle','celebrate'].includes(phase))return;
  const count=task-shiftStart;
- shiftTime=Math.max(0,shiftTime-seconds);
+ shiftTime=Math.max(0,shiftTime-elapsed);
  const target=shiftTarget();
  const seconds=Math.ceil(shiftTime);
  const label='Tur '+(Math.floor(shiftStart/7)+1)+' · '+count+'/'+target+' teslimat';
