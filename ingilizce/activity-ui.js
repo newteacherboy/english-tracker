@@ -637,7 +637,6 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.type='button';card.className='gg-shelf-card gg-list-row gg-classroom-card';
   card.dataset.ggSource='papi-balikci-sinif';
   card.innerHTML='<span class="gg-cover" aria-hidden="true"><img src="papi-kelime-avi/cover.svg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></span><span class="gg-row-copy"><strong>Papi Balıkçı</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
-  card.querySelector('.gg-row-action').style.cssText='width:50px!important;height:50px!important;min-width:0!important;border:0!important;border-bottom:4px solid #d49806!important;border-radius:50%!important;background:#ffc82d!important;color:#543600!important;box-shadow:none!important';
   card.onclick=()=>{
    if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom)return;
    const dialog=document.createElement('dialog');dialog.setAttribute('aria-label','Papi Balıkçı · Sınıfta Oyna');
@@ -707,7 +706,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ]:[]);
   const pendingBanners=featuredBanners.filter(([at])=>at>now).sort(([a],[b])=>a-b);
   const openBanners=featuredBanners.filter(([at])=>at<=now);
-  const kartopuClassroomOpen=window.dmKartopu&&window.dmKartopu.now()>=window.dmKartopu.launchAt;
+  const kartopuClassroomOpen=!!window.dmKartopu;
   const cards=classroom?classroomOrder.filter(id=>id!=='papiKartopuClassroom'||kartopuClassroomOpen).map(id=>all.find(card=>card.id===id)).filter(Boolean):all.filter(card=>{
    if(card.id==='papiDalgaSorfuFree'&&!surfFreeOk)return false;
    if(card.id==='papiSapanFirtinasiFree'&&(!sapanFreeOk||showSapanBanner))return false;

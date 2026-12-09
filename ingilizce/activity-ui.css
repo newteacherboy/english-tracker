@@ -902,7 +902,7 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.g
 @layer bilgiIslands{
 html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified.gg-selected-cards:not(.gg-teacher-list) :is(.gg-main-categories,.gg-tabs,.gg-category-question,.gg-filters,.gg-v2-pro){display:none!important}
 html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified.gg-selected-cards:not(.gg-teacher-list) .gg-overview:not([hidden]){display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px 10px!important}
-html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified.gg-selected-cards:not(.gg-teacher-list) .gg-overview>:is(.papi-farm-launch,.gg-list-empty){grid-column:1/-1!important}
+html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified.gg-selected-cards:not(.gg-teacher-list) .gg-overview>:is(.papi-farm-launch,.gg-list-empty,.gg-classroom-card){grid-column:1/-1!important}
 html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-unified .gg-approved-card .gg-row-copy strong{overflow-wrap:anywhere!important;white-space:normal!important}
 }
 

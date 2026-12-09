@@ -130,12 +130,35 @@ function connectArena(s,count){
  s.root.querySelector('[data-close]').onclick=()=>requestClose(s);
 }
 function intro(s,access){
- s.root.innerHTML='<div class="kt-intro"><button type="button" data-close class="kt-intro-close" aria-label="Oyunu kapat">✕</button>'+
-  '<img src="games-assets/launch-kartopu.webp" alt=""><div><h2>'+title+'</h2>'+
-  '<p>Türkçe anlamı seç, hedefi vur. Her doğru cevap 3 XP kazandırır. İkinci yanlışta tur biter.</p>'+
-  '<p data-status role="status"></p><button class="kt-main" type="button" data-start>Oyuna Başla</button></div></div>';
+ const quotaText=access.remaining===null?'✨ Sınırsız oyun hakkı':'❄️ Bugün kalan oyun hakkın: '+access.remaining;
+ s.root.innerHTML='<div class="kt-intro">'+
+  '<div class="kt-intro-hero">'+
+   '<img src="games-assets/launch-kartopu.webp" alt="">'+
+   '<div class="kt-intro-shade" aria-hidden="true"></div>'+
+   '<div class="kt-intro-snow" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>'+
+   '<button type="button" data-close class="kt-intro-close" aria-label="Oyunu kapat">✕</button>'+
+   '<div class="kt-intro-hero-copy">'+
+    '<span class="kt-intro-badge">❄️ KIŞ ARENASI · KELİME DÜELLOSU</span>'+
+    '<h2>'+title+'</h2>'+
+   '</div>'+
+  '</div>'+
+  '<div class="kt-intro-body">'+
+   '<p class="kt-intro-lead">İngilizce kelimeyi dinle, doğru Türkçe anlamı seç ve kartopunu hedefe fırlat!</p>'+
+   '<div class="kt-intro-rules" aria-label="Oyun kuralları">'+
+    '<div class="kt-rule-card"><span aria-hidden="true">🎯</span><strong>+3 XP</strong><small>Her doğru atış</small></div>'+
+    '<div class="kt-rule-card"><span aria-hidden="true">❤️</span><strong>2 Hak</strong><small>Hata limiti</small></div>'+
+    '<div class="kt-rule-card"><span aria-hidden="true">🔊</span><strong>Sesli</strong><small>Telaffuz desteği</small></div>'+
+   '</div>'+
+   '<div class="kt-intro-row">'+
+    '<span class="kt-intro-quota" data-status role="status"></span>'+
+    seasonControls()+
+   '</div>'+
+   '<button class="kt-main kt-intro-cta" type="button" data-start>❄️ Oyuna Başla <span aria-hidden="true">▶</span></button>'+
+  '</div>'+
+ '</div>';
  s.root.querySelector('[data-close]').onclick=close;
- s.root.querySelector('[data-status]').textContent=access.remaining===null?'Sınırsız oyun hakkı':'Bugün kalan oyun hakkı: '+access.remaining;
+ s.root.querySelector('[data-status]').textContent=quotaText;
+ bindSeason(s);
  const startButton=s.root.querySelector('[data-start]');
  startButton.onclick=async()=>{
   if(startButton.disabled)return;
@@ -262,7 +285,7 @@ async function openSolo(earlyClick=false){
 }
 
 async function openClassroom(scope={}){
- if(!window.dmTeacherPortalMode||now()<launchAt||session)return;
+ if(!window.dmTeacherPortalMode||session)return;
  const s=mount(true);
  s.root.innerHTML='<div class="dm-cs-card"><button type="button" class="dm-cs-close" data-close>✕ Kapat</button><p role="status">Sınıf kelimeleri yükleniyor…</p></div>';
  s.root.querySelector('[data-close]').onclick=close;
@@ -287,7 +310,7 @@ async function openClassroom(scope={}){
 function setupClassroom(s){
  const grades=[...new Set(s.bank.map(row=>row.grade))].sort((a,b)=>a-b);
  s.root.innerHTML='<form class="dm-cs-card kt-setup"><div class="dm-cs-head"><div class="dm-cs-head-left">'+
-  '<div class="dm-cs-icon" aria-hidden="true">❄️</div><div><div class="dm-cs-eyebrow">DİJİ MEDU · SINIFTA OYNA</div>'+
+  '<div class="dm-cs-icon" aria-hidden="true">❄️</div><div><div class="dm-cs-eyebrow">DİJİMEDU · SINIFTA OYNA</div>'+
   '<h2 class="dm-cs-title">'+title+'</h2><p class="dm-cs-sub">45 saniyede en çok doğru cevabı veren kazanır.</p></div></div>'+
   '<button type="button" class="dm-cs-close" data-close>✕ Kapat</button></div>'+
   '<div class="dm-cs-grid"><label class="dm-cs-field"><span>🎓 Sınıf</span><select name="grade">'+

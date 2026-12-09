@@ -45,7 +45,6 @@ Deno.serve(async (request: Request) => {
     if (op === 'classroom') {
       if (session?.role !== 'teacher' || !uuid.test(session.teacher_id) ||
           !(Date.parse(session.expires_at) > Date.now())) return invalid('Öğretmen oturumuna giriş yap.', 401);
-      if (Date.now() < launchAt) return invalid('Sınıf oyunu 13 Aralık saat 16.00’da açılır.', 403);
       const words = await rest('teacher_grade7_word_bank?active=eq.true&class_no=eq.7' +
         '&select=class_no,unit_no,english,turkish&order=unit_no,english&limit=1000');
       return json({ok: true, words, serverNow: new Date().toISOString()});
