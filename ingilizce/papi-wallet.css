@@ -199,10 +199,16 @@ html body :is(#tab-dunya#tab-dunya,#tab-meduakis#tab-meduakis,#tab-aktiviteler#t
   min-width:20px!important;min-height:20px!important;margin-left:-6px;
   position:relative;z-index:1;box-shadow:0 2px 0 #349b76;
  }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"]>.dm-center-bell {
+  width:40px!important;height:36px!important;min-height:36px!important;
+  border-radius:12px!important;border:1.5px solid #fed7aa!important;
+  background:linear-gradient(180deg,#fff7ed 0%,#ffedd5 100%)!important;
+  box-shadow:0 3px 0 #fdba74!important;
+ }
  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"]>.dm-center-bell svg {
-  fill:#8249e7!important;stroke:#4f229c!important;
-  width:30px!important;height:30px!important;
-  filter:drop-shadow(0 2px 0 #38157560);
+  fill:#f59e0b!important;stroke:#b45309!important;stroke-width:1.8!important;
+  width:21px!important;height:21px!important;
+  filter:none!important;
  }
 }
 /* Recolor the existing gift illustration independently of its live claim badge. */
@@ -242,7 +248,7 @@ html body :is(#tab-dunya#tab-dunya,#tab-meduakis#tab-meduakis,#tab-aktiviteler#t
  #tab-dunya.active .dm-parkur-wallet .dm-dg-box::after {animation:dm-wallet-gold-glint 6.6s .9s ease-in-out infinite}
  #tab-dunya.active .dm-parkur-wallet>.dm-center-bell svg {transform-origin:50% 22%;animation:dm-parkur-bell-swing 7.8s 1.8s ease-in-out infinite}
  #tab-dunya.active .dm-pw-battery-fill {transition:width .24s ease}
- #tab-dunya.active .dm-parkur-wallet .dm-pw-battery-fill::after {animation:dm-battery-shine 4.8s ease-in-out infinite}
+ #tab-dunya.active .dm-parkur-wallet .dm-pw-battery-fill::after {animation:dm-battery-shine 2.5s ease-in-out infinite}
  #tab-dunya.active .dm-parkur-wallet .dm-pw-gold::after {animation:dm-wallet-gold-glint 5s 1s ease-in-out infinite}
 }
 @keyframes dm-battery-shine {

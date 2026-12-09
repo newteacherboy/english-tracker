@@ -374,8 +374,8 @@
     border-radius: 0 !important;
     box-shadow: none !important;
     background: #fffbfb !important;
-    padding-top: env(safe-area-inset-top, 0px) !important;
-    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    padding-top: max(var(--bi-safe-top, 0px), env(safe-area-inset-top, 0px), 18px) !important;
+    padding-bottom: max(var(--bi-safe-bottom, 0px), env(safe-area-inset-bottom, 0px), 12px) !important;
   }
   html[data-dm-theme="night"] body .dm-center-layer .dm-center-panel {
     background: #14111a !important;
