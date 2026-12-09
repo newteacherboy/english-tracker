@@ -15,8 +15,46 @@ const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const stages=['A1','A2','B1','B2'];
 const stageName=stage=>stage<=10?stage+'. Sınıf':stages[stage-11];
 const playerColors=['#335eb1','#b23d43','#6646ab','#23735f'];
-let session=null, season='winter', resultPanel=null, clockOffset=0;
+let session=null, season='winter', resultPanel=null, clockOffset=0, sfxCtx=null;
 const now=()=>Date.now()+clockOffset;
+function isMuted(){
+ return window.dmSoundEnabled===false||window.dmSesAcik===false||localStorage.getItem('dm_sound_muted')==='1';
+}
+function playSfx(good){
+ if(isMuted())return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!sfxCtx)sfxCtx=new AC();
+  if(sfxCtx.state==='suspended')void sfxCtx.resume().catch(()=>{});
+  const t=sfxCtx.currentTime;
+  if(good){
+   // Crisp "tik / ding" positive chime
+   [[880,0,.09,.18],[1318.5,.065,.18,.2]].forEach(([freq,delay,dur,vol])=>{
+    const osc=sfxCtx.createOscillator(),gain=sfxCtx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(freq,t+delay);
+    gain.gain.setValueAtTime(.0001,t+delay);
+    gain.gain.exponentialRampToValueAtTime(vol,t+delay+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);
+    osc.connect(gain);gain.connect(sfxCtx.destination);
+    osc.start(t+delay);osc.stop(t+delay+dur+.02);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
+   });
+  }else{
+   // Distinct low "dong" wrong answer tone
+   [[245,0,.16,.2],[165,.09,.28,.22]].forEach(([freq,delay,dur,vol])=>{
+    const osc=sfxCtx.createOscillator(),gain=sfxCtx.createGain();
+    osc.type='triangle';osc.frequency.setValueAtTime(freq,t+delay);
+    osc.frequency.exponentialRampToValueAtTime(freq*.88,t+delay+dur);
+    gain.gain.setValueAtTime(.0001,t+delay);
+    gain.gain.exponentialRampToValueAtTime(vol,t+delay+.015);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+delay+dur);
+    osc.connect(gain);gain.connect(sfxCtx.destination);
+    osc.start(t+delay);osc.stop(t+delay+dur+.02);
+    osc.onended=()=>{osc.disconnect();gain.disconnect();};
+   });
+  }
+ }catch{}
+}
 
 function shuffle(items){
  const copy=items.slice();
@@ -224,17 +262,19 @@ async function answer(s,pick,retry=false){
   if(reply.yo)window.dmApplyRewardState?.(reply.yo,s.user);
   if(session!==s)return;
   s.totals=reply;
+  playSfx(!!reply.correct);
+  if(reply.correct){
+   buttons[pick].classList.add('kt-is-correct');
+  }else{
+   buttons[pick].classList.add('kt-miss');
+   buttons.find(button=>button.textContent===reply.answer)?.classList.add('kt-is-correct');
+  }
   const duration=s.arena.throw(0,pick,reply.correct);
-  if(reply.correct)buttons.forEach(button=>button.classList.add('kt-fly'));
   await wait(duration);
   if(session!==s)return;
   if(reply.correct)feedback.textContent='İsabet! +3 XP';
-  else{
-   buttons[pick].classList.add('kt-miss');
-   buttons.find(button=>button.textContent===reply.answer)?.classList.add('kt-is-correct');
-   feedback.textContent='Doğru cevap: '+reply.answer;
-  }
-  await wait(reply.correct?270:2000);
+  else feedback.textContent='Doğru cevap: '+reply.answer;
+  await wait(reply.correct?420:1800);
   if(session!==s)return;
   if(reply.done)soloResult(s,reply);
   else showQuestion(s,reply.question);
@@ -351,12 +391,11 @@ function setupClassroom(s){
   s.scope={classNo:Number(grade.value),units,names,players:count};
   startClassroom(s,deck,names);
  };
- grade.focus();
 }
 function startClassroom(s,deck,names){
  s.deck=deck;s.finished=false;
  s.players=names.map(name=>({name,correct:0,wrong:0,locked:false}));
- s.root.innerHTML=arenaMarkup('<div class="kt-lanes" style="--players:'+names.length+'">'+names.map((name,i)=>
+ s.root.innerHTML=arenaMarkup('<div class="kt-timer-badge" data-timer aria-live="off">⏱ 45 sn</div><div class="kt-lanes" style="--players:'+names.length+'">'+names.map((name,i)=>
   '<section class="kt-lane" style="--team:'+playerColors[i]+'" aria-label="'+escape(name)+'">'+
   '<header><strong>'+escape(name)+'</strong><b data-score>0</b></header><strong data-word></strong>'+
   '<div class="kt-options"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
@@ -368,18 +407,38 @@ function startClassroom(s,deck,names){
   assignQuestion(s,i);
  });
  s.endsAt=performance.now()+45000;
+ const timerEl=s.root.querySelector('[data-timer]');
+ const metaEl=s.root.querySelector('[data-meta]');
  const tick=()=>{
   const left=Math.max(0,Math.ceil((s.endsAt-performance.now())/1000));
-  s.root.querySelector('[data-meta]').textContent=left+' sn';
+  if(metaEl)metaEl.textContent=left+' sn';
+  if(timerEl){
+   timerEl.textContent='⏱ '+left+' sn';
+   timerEl.classList.toggle('is-urgent',left<=10);
+  }
   if(!left)classResult(s);
  };
  tick();s.clock=setInterval(tick,80);
 }
+function nextClassroomQuestion(s,playerIndex){
+ if(!s.deck.length&&s.bank&&s.scope){
+  const fresh=deckFor(s.bank,s.scope.classNo,s.scope.units);
+  const activeWords=new Set((s.players||[]).map(p=>p.question?.en).filter(Boolean));
+  const nonDup=fresh.filter(q=>!activeWords.has(q.en));
+  const dup=fresh.filter(q=>activeWords.has(q.en));
+  s.deck=[...nonDup,...dup];
+ }
+ const prevWord=s.players?.[playerIndex]?.question?.en;
+ if(s.deck.length>1&&prevWord&&s.deck[0].en===prevWord){
+  s.deck.push(s.deck.shift());
+ }
+ return s.deck.shift()||null;
+}
 function assignQuestion(s,i){
  const player=s.players[i],lane=s.lanes[i];
- player.question=s.deck.shift()||null;
+ player.question=nextClassroomQuestion(s,i);
  player.locked=false;
- lane.querySelector('[data-word]').textContent=player.question?.en||'Kelimeler tamamlandı';
+ lane.querySelector('[data-word]').textContent=player.question?.en||'Kelime hazırlanıyor…';
  lane.querySelector('[data-comment]').textContent='';
  lane.querySelectorAll('[data-pick]').forEach((button,pick)=>{
   button.disabled=!player.question;button.textContent=player.question?.options[pick]||'—';button.className='';
@@ -394,6 +453,7 @@ function classAnswer(s,i,pick){
  const buttons=[...lane.querySelectorAll('[data-pick]')];
  buttons.forEach(button=>button.disabled=true);
  const good=q.options[pick]===q.tr;
+ playSfx(good);
  const duration=s.arena.throw(i,pick,good);
  if(good){
   lane.querySelector('[data-score]').textContent=++player.correct;

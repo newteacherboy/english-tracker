@@ -124,8 +124,30 @@
 #dmKartopu .kt-lane [data-word] {margin:5px 0;font-size:clamp(.74rem,2vw,1.13rem);line-height:1.12}
 #dmKartopu .kt-options {display:grid;grid-template-columns:1fr 1fr;gap:4px}
 #dmKartopu .kt-options button {background:#edf4fb;border:1px solid #c8daeb;border-radius:9px;padding:4px;color:#173655;font-weight:800;font-size:clamp(.72rem,1.5vw,1.04rem)}
-#dmKartopu [data-pick].kt-is-correct {background:#107654;color:#fff}
-#dmKartopu [data-pick].kt-miss {background:#9a283b;color:#fff}
+#dmKartopu [data-pick].kt-is-correct,#dmKartopu .kt-targets button.kt-is-correct {
+ background:linear-gradient(180deg,#22c55e,#15803d)!important;border-color:#dcfce7!important;
+ color:#fff!important;box-shadow:0 5px 0 #14532d,0 0 18px rgba(34,197,94,.55)!important;opacity:1!important;
+}
+#dmKartopu [data-pick].kt-miss,#dmKartopu .kt-targets button.kt-miss {
+ background:linear-gradient(180deg,#ef4444,#b91c1c)!important;border-color:#fee2e2!important;
+ color:#fff!important;box-shadow:0 5px 0 #7f1d1d,0 0 18px rgba(239,68,68,.55)!important;opacity:1!important;
+}
+#dmKartopu .kt-timer-badge {
+ position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:6;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ padding:7px 20px;border-radius:999px;
+ background:rgba(15,38,68,.88);color:#fff;border:2.5px solid #fff;
+ font-size:clamp(1.1rem,4vw,1.55rem);font-weight:950;font-variant-numeric:tabular-nums;
+ letter-spacing:.02em;box-shadow:0 8px 22px rgba(10,28,54,.36);pointer-events:none;
+}
+#dmKartopu .kt-timer-badge.is-urgent {
+ background:linear-gradient(180deg,#ef4444,#b91c1c);border-color:#fef08a;
+ animation:ktTimerPulse .7s ease-in-out infinite alternate;
+}
+@keyframes ktTimerPulse {
+ from{transform:translateX(-50%) scale(1)}
+ to{transform:translateX(-50%) scale(1.08)}
+}
 #dmKartopu [data-comment] {display:block;min-height:1.3em;font-size:.75rem;overflow-wrap:anywhere}
 #dmKartopu .kt-end li {display:flex;justify-content:space-between;gap:6px;padding:8px;border-bottom:1px solid #bedad3}
 @media(max-width:680px) {
