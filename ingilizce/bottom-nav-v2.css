@@ -1230,6 +1230,122 @@ html[data-dm-theme="night"] .dm-rf-val {
     box-shadow: none !important;
     padding: 11px 13px !important;
   }
+
+  /* ==================== PARKUR ALT PANELLERİ: KESİNTİSİZ TAM SAYFA + SOL ÜST GERİ BUTONU ==================== */
+  html body .dm-parkur-subpage:not(.rt-jump-overlay),
+  html body .dg-layer {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: max(env(safe-area-inset-top, 0px), 56px) 0 max(env(safe-area-inset-bottom, 0px), 16px) !important;
+    margin: 0 !important;
+    background: #fffbfb !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    overflow-y: auto !important;
+    box-sizing: border-box !important;
+  }
+  html[data-dm-theme="night"] body .dm-parkur-subpage:not(.rt-jump-overlay),
+  html[data-dm-theme="night"] body .dg-layer {
+    background: #14111a !important;
+  }
+  html body .dm-parkur-subpage:not(.rt-jump-overlay) > :is(.rt-dialog, .dm-member-sheet, .ml-theme-panel, .oy-sheet-card),
+  html body .dg-layer > .dg-dialog {
+    position: relative !important;
+    width: min(100%, 560px) !important;
+    max-width: 560px !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    margin: 0 auto !important;
+    padding: 0 14px 28px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible !important;
+    box-sizing: border-box !important;
+  }
+  html body .dm-subpage-bar {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    width: 100% !important;
+    padding: 10px 0 12px !important;
+    margin: 0 0 10px !important;
+    border-bottom: 1px solid #f2e6e9 !important;
+    background: #fffbfb !important;
+  }
+  html[data-dm-theme="night"] body .dm-subpage-bar {
+    background: #14111a !important;
+    border-bottom-color: #2f2639 !important;
+  }
+  html body .dm-subpage-bar h2 {
+    margin: 0 !important;
+    font: 950 20px/1.15 Nunito, system-ui, sans-serif !important;
+    color: #1e1b2e !important;
+    -webkit-text-fill-color: #1e1b2e !important;
+    text-align: left !important;
+  }
+  html[data-dm-theme="night"] body .dm-subpage-bar h2 {
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+  }
+  html body .dm-subpage-back {
+    position: static !important;
+    inset: auto !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    border: 1.5px solid #f1e4e6 !important;
+    background: #ffffff !important;
+    color: #1e1b2e !important;
+    -webkit-text-fill-color: #1e1b2e !important;
+    box-shadow: 0 3px 0 #e5d4d8 !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: none !important;
+    cursor: pointer !important;
+  }
+  html[data-dm-theme="night"] body .dm-subpage-back {
+    background: #1f1a28 !important;
+    border-color: #382c42 !important;
+    color: #f8fafc !important;
+    -webkit-text-fill-color: #f8fafc !important;
+    box-shadow: 0 3px 0 #120e18 !important;
+  }
+  html body .dm-subpage-back svg {
+    width: 20px !important;
+    height: 20px !important;
+    display: block !important;
+  }
+  html body .dg-layer > .dg-dialog > .dg-close.dm-subpage-back {
+    margin: 4px 0 10px !important;
+  }
+  html body #tab-magaza.dm-magaza-subpage {
+    padding-top: max(env(safe-area-inset-top, 0px), 56px) !important;
+    background: #fffbfb !important;
+  }
+  html[data-dm-theme="night"] body #tab-magaza.dm-magaza-subpage {
+    background: #14111a !important;
+  }
+  html body #tab-magaza.dm-magaza-subpage .dm-magaza-bar {
+    width: min(100%, 560px) !important;
+    margin: 0 auto 8px !important;
+    padding: 8px 14px 12px !important;
+    box-sizing: border-box !important;
+  }
 }
 .dm-bm-wrap {
   display: flex;

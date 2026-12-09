@@ -81,11 +81,10 @@ function open(rows,gradeHint){
  const active=Number(gradeHint)||parse(first).grade||1;
  const done=steps.filter(s=>s.done).length,total=steps.length,pct=Math.round(done/Math.max(total,1)*100);
  document.getElementById('mlThemeList')?.remove();
- const el=document.createElement('div');el.id='mlThemeList';el.className='ml-overlay rt-school-modal';el.dataset.schoolAppearance=theme();
+ const el=document.createElement('div');el.id='mlThemeList';el.className='ml-overlay rt-school-modal dm-parkur-subpage';el.dataset.schoolAppearance=theme();
  el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Okul Yolum sınıf ve ünite haritası');
- el.innerHTML='<section class="ml-theme-panel"><header class="ml-theme-cover"><div class="ml-theme-cover-copy"><small>DİJİMEDU · MACERA</small><h2>Okul Yolum</h2><p>10 sınıflık macera! Üniteleri aç, kelimeleri öğren, her durakta güçlen.</p></div>'+
- art(active*11,'rt-school-cover-mascot')+
- '<button type="button" data-school-close data-close aria-label="Haritayı kapat">×</button></header>'+
+ el.innerHTML='<section class="ml-theme-panel"><header class="dm-subpage-bar"><button type="button" class="dm-subpage-back" data-school-close data-close aria-label="Parkura dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button><h2>Okul Yolum</h2></header><div class="ml-theme-cover"><div class="ml-theme-cover-copy"><small>DİJİMEDU · MACERA</small><h2>Okul Yolum</h2><p>10 sınıflık macera! Üniteleri aç, kelimeleri öğren, her durakta güçlen.</p></div>'+
+ art(active*11,'rt-school-cover-mascot')+'</div>'+
  '<div class="ml-summary-card"><div class="ml-summary-ring" role="progressbar" aria-label="Tüm macera ilerlemesi" aria-valuemin="0" aria-valuemax="'+total+'" aria-valuenow="'+done+'" style="--ml-done:'+pct+'%"><div><b>'+done+'</b><small>/ '+total+'</small></div></div><div class="ml-summary-info"><strong>10 sınıf · Tam yolculuğun</strong><p>Her ünitede yeni bir macera, her durakta yeni kelimeler.</p>'+
  '<div class="ml-summary-track"><span style="width:'+pct+'%"></span></div><small>%'+pct+' tamamlandı</small></div></div>'+
  '<h3 class="ml-theme-list-heading">Sınıflarım <small>10 sınıf</small></h3>'+
