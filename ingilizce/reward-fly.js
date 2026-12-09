@@ -169,6 +169,40 @@
   setInterval(check, 500);
   resetBaseline();
 
+  // Hook into window.dmRewardFx.result so EVERY game, quiz, duel, and gift triggers the center animation reliably.
+  function hookRewardFx() {
+    const fx = window.dmRewardFx;
+    if (!fx || fx._dmCenterHooked || typeof fx.result !== 'function') return false;
+    const orig = fx.result.bind(fx);
+    fx._dmCenterHooked = true;
+    fx.result = function (reward, key) {
+      try {
+        if (reward && typeof reward === 'object') {
+          const snap = readSnapshot();
+          const cap = snap?.capacity || 30;
+          for (const type of ['energy', 'gold', 'xp']) {
+            const delta = Math.floor(Number(reward[type]) || 0);
+            if (delta > 0) {
+              const cur = snap?.[type] ?? last[type] ?? delta;
+              const from = Math.max(0, cur - delta);
+              const to = from + delta;
+              last[type] = Math.max(last[type] || 0, to);
+              enqueue(type, from, to, cap);
+            }
+          }
+        }
+      } catch {}
+      return orig(reward, key);
+    };
+    return true;
+  }
+  if (!hookRewardFx()) {
+    let tries = 0;
+    const h = setInterval(() => {
+      if (hookRewardFx() || ++tries > 30) clearInterval(h);
+    }, 250);
+  }
+
   window.dmRewardFly = {
     show(items) {
       if (Array.isArray(items) && items.length) {

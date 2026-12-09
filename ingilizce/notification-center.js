@@ -92,14 +92,16 @@ function close(restoreFocus=true){
  trigger=null;
 }
 function locate(){
- if(!layer||!trigger?.isConnected)return;
- const r=trigger.getBoundingClientRect(),panel=layer.firstElementChild,vp=window.visualViewport;
- const width=vp?.width||innerWidth,height=vp?.height||innerHeight,left=vp?.offsetLeft||0,top0=vp?.offsetTop||0;
- const w=Math.min(history?350:420,width-24);
- const top=history?top0+Math.max(12,(height-Math.min(260,height*.5))/2):Math.max(top0+10,r.bottom+10);
- const right=history?innerWidth-left-(width+w)/2:Math.max(innerWidth-left-width+8,Math.min(innerWidth-r.right,innerWidth-left-w-8));
- panel.style.width=w+'px';panel.style.top=top+'px';panel.style.right=right+'px';
- panel.style.maxHeight=Math.max(80,Math.min(history?290:464,height*.68,top0+height-top-24))+'px';
+ if(!layer)return;
+ const panel=layer.firstElementChild;
+ if(!panel)return;
+ panel.style.setProperty('top','0px','important');
+ panel.style.setProperty('left','0px','important');
+ panel.style.setProperty('right','0px','important');
+ panel.style.setProperty('bottom','0px','important');
+ panel.style.setProperty('width','100%','important');
+ panel.style.setProperty('max-height','none','important');
+ panel.style.setProperty('padding-top','max(env(safe-area-inset-top, 0px), 58px)','important');
 }
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
 function button(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b;}

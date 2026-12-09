@@ -179,19 +179,33 @@ html body :is(#tab-dunya#tab-dunya,#tab-meduakis#tab-meduakis,#tab-aktiviteler#t
  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-copy {width:auto!important}
  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-energy {
   flex:0 0 auto!important;max-width:none!important;max-height:none!important;
-  width:clamp(47px,13vw,60px)!important;height:clamp(24px,6.5vw,30px)!important;
-  border:2.5px solid #203959!important;border-radius:9px!important;
-  margin-right:3px!important;background:#dce3ee!important;overflow:visible!important;
-  box-shadow:0 1px 2px #21436c40,inset 0 1px 1px #788ea380!important;
+  width:clamp(44px,12.5vw,54px)!important;height:clamp(22px,6vw,26px)!important;
+  border:2px solid #1e293b!important;border-radius:7px!important;
+  padding:2px!important;margin-right:4px!important;background:#f1f5f9!important;overflow:visible!important;
+  box-shadow:0 2px 6px rgba(30,41,59,.14)!important;
  }
  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-gold {
   flex:0 0 auto!important;max-width:none!important;max-height:none!important;
-  width:clamp(34px,9.5vw,43px)!important;height:clamp(34px,9.5vw,43px)!important;
-  background:url('route-assets/purple-route-icons.webp') 100% 50%/700% 100% no-repeat!important;
+  width:24px!important;height:24px!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 30%,#fef08a 0%,#facc15 58%,#ca8a04 100%)!important;
+  border:2px solid #b45309!important;box-shadow:0 2px 0 #92400e!important;
   overflow:visible!important;
  }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak] {
+  position:relative!important;overflow:hidden!important;
+  height:36px!important;min-height:36px!important;max-height:36px!important;
+  border-radius:12px!important;padding:0 8px!important;gap:4px!important;
+  background:linear-gradient(145deg,#ff6b6b 0%,#f43f5e 60%,#e11d48 100%)!important;
+  box-shadow:0 3px 0 #9f1239,0 4px 12px rgba(244,63,94,.3)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+ }
+ html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak] [data-daily-count] {
+  background:rgba(255,255,255,.22)!important;border-color:rgba(255,255,255,.4)!important;
+  color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+  min-height:20px!important;padding:1px 6px!important;border-radius:8px!important;
+ }
  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] .dm-dg-box {
-  width:clamp(34px,9.5vw,43px)!important;height:clamp(34px,9.5vw,43px)!important;
+  width:22px!important;height:22px!important;
  }
  html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] .is-claimed [data-daily-count] {
   color:#0a644a!important;-webkit-text-fill-color:#0a644a!important;
