@@ -120,39 +120,53 @@ function profileIcon(action){
  const cell=profileIcons.indexOf(action);
  return '<i class="pa-card-icon" aria-hidden="true" style="background-position:'+cell%3*50+'% '+Math.floor(cell/3)*50+'%"></i>';
 }
-function paintProfileCards(level,xp,progress,closeButton,hasTeacher){
+const centreCardSvgs={
+ progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
+ badges:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
+ certificates:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h3"/></svg>',
+ daily:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+ teacherPanel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+ parentSwitch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>',
+ switchAccount:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
+ support:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>'
+};
+function paintProfileCards(level,xp,progress){
  const levelXp=Math.max(0,xp-(progress?.start||0)).toLocaleString('tr-TR');
  const goalXp=Math.max(1,(progress?.next||40)-(progress?.start||0)).toLocaleString('tr-TR');
  const progressLabel=progress?.next===null?'En yüksek seviye':levelXp+' / '+goalXp+' XP';
  const ratio=Math.max(0,Math.min(1,Number(progress?.ratio)||0));
- const teacherAttrs=hasTeacher?'':' disabled aria-disabled="true" title="Öğretmen hesabı bağlı değil"';
- return `<header class="pa-hero">
-   <span class="pa-hero-papi" aria-hidden="true">${profileIcon('papi')}</span>
-   <div class="pa-hero-copy"><h2 id="rtProfileTitle">Benim Merkezim</h2></div>
-   <div class="pa-toolbar">${closeButton}</div>
+ const stripItems=[['İlerlemem','progress'],['Başarılar','badges'],['Karneler','certificates'],['Ödevler','daily']];
+ return `<div class="dm-bm-wrap">
+  <header class="dm-bm-head">
+   <div class="dm-bm-title"><span class="dm-bm-dot" aria-hidden="true"></span><h2 id="rtProfileTitle">Benim Merkezim</h2></div>
+   <div class="pa-toolbar dm-bm-toolbar"></div>
   </header>
-  <div class="pa-body">
-   <div class="pa-user">
-    <div class="pa-portrait">
-     <div class="pa-avatar-frame">
-      <span class="pa-avatar" aria-hidden="true"></span>
-      <button type="button" class="pa-edit" data-profile="profile" aria-label="Profilimi düzenle">✎</button>
-     </div>
-    </div>
-    <div class="pa-user-copy"><div class="pa-name-row"><strong></strong><small class="pa-level"><span aria-hidden="true">★</span> Seviye ${level}</small></div>
-     <div class="pa-xp-track" role="progressbar" aria-label="Seviye ilerlemen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}" style="--pa-progress:${ratio*100}%"><span class="pa-xp-fill"></span><b class="pa-xp-row">${progressLabel}</b></div>
+  <div class="pa-user dm-bm-profile">
+   <div class="pa-portrait dm-bm-portrait">
+    <div class="pa-avatar-frame dm-bm-avatar-box">
+     <span class="pa-avatar" aria-hidden="true"></span>
+     <button type="button" class="pa-edit dm-bm-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
     </div>
    </div>
-   <div class="pa-grid">${centreItems.map(([label,action])=>`<button type="button" data-profile="${action}">${profileIcon(action)}<span><b>${label}</b></span></button>`).join('')}</div>
-   <div class="dm-profile-shop-row">
-    <button type="button" data-profile="teacherPanel">${profileIcon('teacherPanel')}<b>Öğretmen Paneli</b><em aria-hidden="true">›</em></button>
-    <button type="button" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode">${profileIcon('parentSwitch')}<b>Veli Hesabına Geç</b><em aria-hidden="true">›</em></button>
-    <button type="button" data-profile="teacherSwitch"${teacherAttrs}>${profileIcon('teacherSwitch')}<b>Öğretmen Hesabına Geç</b><em aria-hidden="true">›</em></button>
+   <div class="pa-user-copy dm-bm-copy">
+    <div class="pa-name-row dm-bm-namerow">
+     <strong></strong>
+     <span class="pa-level dm-bm-level"><span class="dm-bm-shine" aria-hidden="true"></span><span class="dm-bm-level-txt">★ Seviye ${level}</span></span>
+    </div>
+    <div class="pa-xp-track dm-bm-xp-track" role="progressbar" aria-label="Seviye ilerlemen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}" style="--pa-progress:${ratio*100}%">
+     <span class="pa-xp-fill dm-bm-xp-fill"><span class="dm-bm-shine" aria-hidden="true"></span></span>
+    </div>
+    <div class="dm-bm-xp-meta">${progressLabel}</div>
    </div>
   </div>
-  <div class="dm-profile-shop-row pa-support-row">
-   <button type="button" class="au-account-entry" data-centre="account">${profileIcon('support')}<b>Hesap ve Destek</b><em aria-hidden="true">›</em></button>
-  </div>`;
+  <div class="dm-bm-strip">${stripItems.map(([label,action])=>`<button type="button" class="dm-bm-tile" data-profile="${action}"><span class="dm-bm-ico is-${action}" aria-hidden="true">${centreCardSvgs[action]}</span><b>${label}</b></button>`).join('')}</div>
+  <div class="dm-bm-list">
+   <button type="button" class="dm-bm-row" data-profile="teacherPanel"><span class="dm-bm-ico is-teacher" aria-hidden="true">${centreCardSvgs.teacherPanel}</span><b>Öğretmen Paneli</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   <button type="button" class="dm-bm-row" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode"><span class="dm-bm-ico is-parent" aria-hidden="true">${centreCardSvgs.parentSwitch}</span><b>Veli Hesabına Geç</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   <button type="button" class="dm-bm-row" data-profile="switchAccount"><span class="dm-bm-ico is-switch" aria-hidden="true">${centreCardSvgs.switchAccount}</span><b>Hesap Değiştir</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   <button type="button" class="dm-bm-row au-account-entry" data-centre="account"><span class="dm-bm-ico is-support" aria-hidden="true">${centreCardSvgs.support}</span><b>Hesap ve Destek</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+  </div>
+ </div>`;
 }
 window.dmProfileMenuAc=function(initial='main'){
  if(window.dmTeacherPortalMode)return window.dmTeacherPortal?.openProfile();
@@ -170,14 +184,13 @@ window.dmProfileMenuAc=function(initial='main'){
    '<div class="rt-profile-grid au-centre-grid">'+accountItems.map(([label,note,action,cell])=>
     '<button type="button" data-profile="'+action+'">'+centreArt('account-icons',cell)+'<span><b>'+label+'</b><small>'+note+'</small></span><em aria-hidden="true">›</em></button>'
    ).join('')+'</div>';
-  const hasTeacher=Boolean(window.dmTeacherSwitch?.available?.()||window.dmTeacherPortalMode||name.toLowerCase()==='teacher');
-  el.innerHTML='<section class="rt-profile au-centre '+(account?'au-account':'pa-reference pa-cards')+
+  el.innerHTML='<section class="rt-profile au-centre '+(account?'au-account':'pa-reference pa-cards dm-bm-sheet')+
    '" role="dialog" aria-modal="true" aria-labelledby="rtProfileTitle">'+
-   (account?closeButton+accountPane:paintProfileCards(level,xp,progress,closeButton,hasTeacher))+'</section>';
+   (account?closeButton+accountPane:paintProfileCards(level,xp,progress))+'</section>';
   const themeButton=window.dmDayNightTheme?.createButton();
-  if(themeButton)el.querySelector(account?'.rt-profile':'.pa-toolbar').prepend(themeButton);
+  if(themeButton)el.querySelector(account?'.rt-profile':'.pa-toolbar')?.prepend(themeButton);
   if(!account){el.querySelector('.pa-user strong').textContent=name;const avatar=el.querySelector('.pa-avatar');const art=window.karakterSvg?.(name,88);if(art)avatar.innerHTML=art;else avatar.innerHTML='<img src="route-assets/papi-profile.png" alt="">';window.dmMemberAvatar?.bind(avatar,name);}
-  window.dmTeacherWorkspace?.paintBadge();el.querySelector(account?'.au-back':'.rt-close').focus({preventScroll:true});
+  window.dmTeacherWorkspace?.paintBadge();(el.querySelector(account?'.au-back':'.dm-bm-edit')||el.querySelector('button'))?.focus({preventScroll:true});
  }
  el.onclick=e=>{if(e.target===el||e.target.closest('.rt-close')){close();last.focus();return;}const local=e.target.closest('[data-centre]');if(local){pane=local.dataset.centre==='account'?'account':'main';paint();return;}const b=e.target.closest('[data-profile]');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;if(b.dataset.profile==='parentSwitch'){if(typeof window.dmParentBridge?.open==='function')window.dmParentBridge.open(el,b);else location.assign('veli-paneli.html');return;}profileReturnPane=pane;close();window.dmProfileReturnPending=b.dataset.profile!=='logout';({shop:()=>window.magazaAc?.(),teacherSwitch:()=>{if(window.dmTeacherSwitch?.available?.())return window.dmTeacherSwitch.open();if(typeof window.ogretmenPaneliAc==='function'&&name.toLowerCase()==='teacher')return window.ogretmenPaneliAc();},certificates:()=>window.dmGraduations?.openLibrary(),profile:()=>window.kisiselBilgilerAc?.(),daily:()=>window.sanaOzelTamEkranAc?.(),progress:()=>window.dmIlerlememAc?.(),badges:()=>window.dmBasarilarimAc?.(),teacher:()=>{if(!window.dmTeacherPortalMode&&name.toLowerCase()!=='teacher'){window.dmTeacherPortal?.openLogin();return;}if(typeof window.ogretmenPaneliAc==='function')window.ogretmenPaneliAc();else window.yoToast?.('Öğretmen paneli yüklenemedi.');},exam:()=>{if(typeof window.seviyeTestAc==='function')window.seviyeTestAc();else window.sanaOzelTamEkranAc?.();},repeat:()=>{if(typeof window.yoZkAc==='function')window.yoZkAc();else window.sanaOzelTamEkranAc?.();},route:()=>window.dmMemberExperience?.chooseRoute(true),safety:()=>window.dmSocialSafety?.help(),settings:()=>window.dmHesapAyarlariAc?.(),help:()=>window.yardimAc?.(),switchAccount:()=>window.dmHesapDegistirAc?.(),logout:()=>{if(window.confirm('Çıkış yapmak istiyor musun?'))window.cikisYap?.();},pro:()=>window.DMSatis?.planlar?.('profil'),teacherPanel:()=>{if(window.dmTeacherSwitch?.available?.())return window.dmTeacherSwitch.open();if(typeof window.ogretmenPaneliAc==='function'&&name.toLowerCase()==='teacher')return window.ogretmenPaneliAc();window.dmTeacherPortal?.openLogin?.();}})[b.dataset.profile]?.();};
  el.onkeydown=e=>{if(e.target.closest('#dmProfileParentCode'))return;if(e.key==='Escape'){e.preventDefault();if(pane==='account'){pane='main';paint();}else{close();last.focus();}}if(e.key==='Tab'){const buttons=[...el.querySelectorAll('button, input, a[href]')].filter(b=>!b.disabled&&b.getClientRects().length),i=buttons.indexOf(document.activeElement);e.preventDefault();buttons[(i+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}};
