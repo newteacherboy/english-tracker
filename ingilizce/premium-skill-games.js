@@ -3,8 +3,8 @@
  'use strict';
  const games={'word-goal':{title:'Kelime Golü',image:'games-assets/kelime-golu-stadium-v1.webp',hint:'Doğru anlamın olduğu köşeye dokun!'}};
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const soloGoalFrameUrl='word-goal-3d/index.html?v=20261209-hud';
- const goalFrameUrl='word-goal-3d/index.html?v=20261207-classroom-perf&sahne=1';
+ const soloGoalFrameUrl='word-goal-3d/index.html?v=20261209-silent';
+ const goalFrameUrl='word-goal-3d/index.html?v=20261209-silent&sahne=1';
  const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');
  const token=()=>window.dmTeacherPortalMode?sessionStorage.getItem('ing_ogr_token')||'':localStorage.getItem('ing_token')||'';
  let root=null,state=null,epoch=0,ticker=null,transition=null,origin=null;
@@ -219,7 +219,7 @@
   const s=state;if(s?.phase!=='play'||s.locked||s.paused)return;s.locked=true;
   const q=s.rounds[s.picks.length],good=n===q.answer;s.picks.push(n);save();
   root.querySelectorAll('[data-answer]').forEach(b=>{b.disabled=true;b.classList.toggle('psg-correct',Number(b.dataset.answer)===q.answer);b.classList.toggle('psg-wrong',Number(b.dataset.answer)===n&&!good);});
-  if(s.sound)window.genelSesEfektiCal?.(good?'dogru':'yanlis');
+  if(s.sound&&(!s.scene||n<0))window.genelSesEfektiCal?.(good?'dogru':'yanlis');
   const feedback=root.querySelector('.psg-feedback');feedback.textContent=good?(s.key==='tower'?'Harika! Blok yerleşti.':'GOOOL!'):(n<0?'Süre doldu. ':s.key==='tower'?'Tekrar deneyebilirsin. ':'Kurtarış! ')+q.en+' = '+q.options[q.answer];
   if(s.scene)sendScene(s,'shot',{pick:s.sceneChoices.indexOf(n),correct:good});
   else if(s.key==='tower')root.querySelector('.psg-tower-scene').classList.add(good?'psg-drop':'psg-wobble');

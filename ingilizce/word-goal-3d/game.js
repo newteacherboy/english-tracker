@@ -74,7 +74,6 @@ async function expireGoal(){
  goalExpiry='Süre doldu. '+(5-goals%5)+' gol daha gerekiyordu.';
  mode='expired';requestBusy=true;storeGoalTime();
  $('targets').hidden=true;
- window.speechSynthesis?.cancel();
  try{
   apply(await request('finish',{runId}).catch(()=>request('finish',{runId})));
   try{sessionStorage.removeItem(goalTimeKey(runId));}catch{}
@@ -132,12 +131,11 @@ if(embeddedScene)window.addEventListener('message',e=>{
    if(mode==='ready'||mode==='paused'){
     mode=d.paused?'paused':'ready';
     targets.forEach(button=>{button.disabled=!!d.paused;});
-    if(d.paused)window.speechSynthesis?.cancel();
    }
    break;
   case 'sound':
    sound=d.enabled===true;
-   if(!sound){window.speechSynthesis?.cancel();stopCrowd();}
+   if(!sound)stopCrowd();
    break;
   case 'shot':
    if(d.pick>=0&&targets[d.pick])startShot(d.pick,d.correct,question);
@@ -195,7 +193,7 @@ function showQuestion(q){
   return button;
  });
  board.replaceChildren(...targets);
- updateProjection();update();mode='ready';resetPose();if(!embeddedScene)speak();
+ updateProjection();update();mode='ready';resetPose();
 }
 async function start(){
  if(!loaded||running||requestBusy||statusBusy)return;
@@ -253,14 +251,33 @@ if(result&&!embeddedScene&&window.dmGameResult&&!window.dmGameResult.isTeacherMo
   onClose:()=>tellParent('close')
  });
 }}
-function cue(kind){if(!sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let t=audio.currentTime;if(kind==='kick'||kind==='save'){let n=audio.createBuffer(1,Math.round(audio.sampleRate*.10),audio.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/a.length*6);let source=audio.createBufferSource(),f=audio.createBiquadFilter(),gain=audio.createGain();source.buffer=n;f.type='lowpass';f.frequency.value=kind==='kick'?500:270;gain.gain.value=.45;source.connect(f).connect(gain).connect(audio.destination);source.start()}else{let notes=kind==='goal'?[523,659,784,1047]:[1100,1500];notes.forEach((hz,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;o.type=kind==='goal'?'triangle':'sine';let z=t+i*.09;g.gain.setValueAtTime(.001,z);g.gain.exponentialRampToValueAtTime(.06,z+.02);g.gain.exponentialRampToValueAtTime(.001,z+.18);o.connect(g).connect(audio.destination);o.start(z);o.stop(z+.19)})}}catch{}}
-const crowdAudio={goal:new Audio('assets/crowd-goal.mp3'),save:new Audio('assets/crowd-save.mp3')},crowdBuffers={};let activeCrowd=null,crowdGain=null;
+function cue(kind){if(!sound)return;try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();let t=audio.currentTime;if(kind==='kick'||kind==='save'){let n=audio.createBuffer(1,Math.round(audio.sampleRate*.10),audio.sampleRate),a=n.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=(Math.random()*2-1)*Math.exp(-i/a.length*6);let source=audio.createBufferSource(),f=audio.createBiquadFilter(),gain=audio.createGain();source.buffer=n;f.type='lowpass';f.frequency.value=kind==='kick'?500:270;gain.gain.value=.45;source.connect(f).connect(gain).connect(audio.destination);source.start()}else{[1100,1500].forEach((hz,i)=>{let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=hz;o.type='sine';let z=t+i*.09;g.gain.setValueAtTime(.001,z);g.gain.exponentialRampToValueAtTime(.06,z+.02);g.gain.exponentialRampToValueAtTime(.001,z+.18);o.connect(g).connect(audio.destination);o.start(z);o.stop(z+.19)})}}catch{}}
+const crowdAudio={goal:new Audio('assets/crowd-goal.mp3'),save:new Audio('assets/crowd-save.mp3')},crowdBuffers={};let activeCrowd=null,crowdPlayback=0;
 for(const x of Object.values(crowdAudio)){x.preload='auto';x.volume=.68}
 function primeCrowd(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});for(const name of ['goal','save'])if(!crowdBuffers[name]){crowdBuffers[name]=fetch('assets/crowd-'+name+'.mp3').then(r=>{if(!r.ok)throw Error('Crowd sound');return r.arrayBuffer()}).then(b=>audio.decodeAudioData(b)).catch(()=>null)}}catch{}}
-function stopCrowd(){try{activeCrowd?.stop()}catch{}activeCrowd=null;for(const x of Object.values(crowdAudio)){x.pause();x.currentTime=0}}
-function cheer(good){crowdMood=good?1:-1;crowdUntil=performance.now()+2200;if(!sound)return;stopCrowd();for(const x of Object.values(crowdAudio))x.volume=.68;primeCrowd();const name=good?'goal':'save';Promise.resolve(crowdBuffers[name]).then(buffer=>{if(!sound)return;if(buffer&&audio?.state==='running'){const src=audio.createBufferSource(),gain=audio.createGain();src.buffer=buffer;gain.gain.value=.58;src.connect(gain).connect(audio.destination);src.start();activeCrowd=src;crowdGain=gain}else crowdAudio[name].play().catch(()=>{})})}
-function speak(){if(!question||!sound||!window.speechSynthesis)return;try{if(crowdGain&&audio){crowdGain.gain.setTargetAtTime(.22,audio.currentTime,.10)}for(const x of Object.values(crowdAudio))x.volume=.35;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(question.en);u.lang='en-US';u.rate=.85;speechSynthesis.speak(u)}catch{}}
-$('listen').onclick=speak;$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'◖))':'×';if(!sound){if(window.speechSynthesis)speechSynthesis.cancel();stopCrowd()}};$('start').onclick=start;
+function stopCrowd(){crowdPlayback++;try{activeCrowd?.stop()}catch{}activeCrowd=null;for(const x of Object.values(crowdAudio)){x.pause();x.currentTime=0}}
+function cheer(good){
+ crowdMood=good?1:-1;
+ crowdUntil=performance.now()+2200;
+ if(!sound)return;
+ stopCrowd();
+ const playback=crowdPlayback,name=good?'goal':'save';
+ primeCrowd();
+ Promise.resolve(crowdBuffers[name]).then(buffer=>{
+  if(!sound||playback!==crowdPlayback)return;
+  if(buffer&&audio?.state==='running'){
+   const source=audio.createBufferSource(),gain=audio.createGain();
+   source.buffer=buffer;
+   gain.gain.value=.58;
+   source.connect(gain).connect(audio.destination);
+   source.start();
+   activeCrowd=source;
+  }else{
+   crowdAudio[name].play().catch(()=>{});
+  }
+ });
+}
+$('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'◖))':'×';if(!sound)stopCrowd();};$('start').onclick=start;
 function tellSceneParent(type,extra={}){parent.postMessage({channel:'dm-word-goal-scene',type,...extra},location.origin);}
 function choose(i){
  if(mode!=='ready'||!targets[i])return;
@@ -269,15 +286,14 @@ function choose(i){
 }
 document.addEventListener('keydown',e=>{if(['1','2','3','4'].includes(e.key))choose(Number(e.key)-1)});
 function startShot(i,correct,q,result){
- window.speechSynthesis?.cancel();
  targets.forEach((button,index)=>{button.disabled=true;button.classList.toggle('chosen',index===i);});
  if(sound)primeCrowd();
  mode='shot';$('hint').textContent='Papi şut için koşuyor…';
  shot={time:performance.now(),i,correct,q,result,hit:false,done:false,keeperX:keeper.root.position.x,ax:positions[i][0],ay:positions[i][1]};
 }
-async function shoot(i){if(mode==='expired'){await expireGoal();return;}if(!embeddedScene&&running&&mode==='ready'){goalClock(performance.now());if(!goalTime)return;}if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';if(window.speechSynthesis)speechSynthesis.cancel();targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);startShot(i,correct,{...q,tr:result.answer},result)}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
+async function shoot(i){if(mode==='expired'){await expireGoal();return;}if(!embeddedScene&&running&&mode==='ready'){goalClock(performance.now());if(!goalTime)return;}if(exiting||mode!=='ready'||!session||!question||!targets[i]||requestBusy)return;requestBusy=true;mode='checking';targets.forEach((b,k)=>{b.disabled=true;if(k===i)b.classList.add('chosen')});$('hint').textContent='Şut hazırlanıyor…';const q=question;try{const payload={questionId:q.id,pick:i};const result=await request('answer',payload).catch(()=>request('answer',payload));const correct=result.correct===true;if(correct)exitXp+=Math.max(0,(Number(result.runXp)||0)-runXp);startShot(i,correct,{...q,tr:result.answer},result)}catch(e){$('hint').textContent=e.message||'Bağlantı sorunu.';mode='ready';targets.forEach(b=>{b.disabled=false;b.classList.remove('chosen')})}finally{requestBusy=false}}
 function feedback(text,good){$('feedback').textContent=text;$('feedback').className='show '+(good?'good':'bad')}
-function resolve(){const s=shot;if(!s||s.done)return;s.done=true;if(embeddedScene){feedback(s.correct?'GOOOOL!':'KURTARIŞ!',s.correct);cheer(s.correct);cue(s.correct?'goal':'save');return;}apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);cue('goal');$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
+function resolve(){const s=shot;if(!s||s.done)return;s.done=true;if(embeddedScene){feedback(s.correct?'GOOOOL!':'KURTARIŞ!',s.correct);cheer(s.correct);if(!s.correct)cue('save');return;}apply(s.result);if(s.correct){feedback(progressGoals%5===0?'LEVEL '+(1+Math.floor(progressGoals/5))+'!':'GOOOOL!',true);cheer(true);$('hint').textContent='Harika şut!'}else{feedback('KURTARIŞ!',false);cheer(false);cue('save');$('hint').textContent=s.q.en+' = '+s.q.tr}}
 function finishShot(){const s=shot;if(!s)return;shot=null;if(embeddedScene){mode='checking';resetPose();return;}if(s.correct&&session){
  if(goals%5===0){goalRound++;goalTime=60;goalSecondsShown=-1;}
  storeGoalTime();

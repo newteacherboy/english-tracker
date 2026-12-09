@@ -296,8 +296,8 @@ function intro(s,access){
 }
 function renderSolo(s,question){
  s.root.innerHTML=arenaMarkup('<div class="kt-personal-meters"><div class="kt-xp-hud" data-xp-hud aria-live="polite"><span class="kt-xp-icon" aria-hidden="true">⚡</span><strong data-xp-val>0 XP</strong><span class="kt-xp-float" data-xp-float aria-hidden="true">+3 XP</span></div><div class="dm-round-hud" data-round><span data-round-goal></span><b class="dm-round-time" data-round-time role="timer"></b></div></div>'+
-  '<div class="kt-targets"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
-  '<div class="kt-prompt"><div><small>ATIŞINDAKİ İNGİLİZCE</small><strong data-word></strong></div></div>')+
+  '<strong class="kt-prompt" data-word lang="en"></strong>'+
+  '<div class="kt-targets"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>')+
   '<div class="kt-feedback" role="status" data-feedback></div><button type="button" class="kt-main kt-retry" data-retry hidden>Atışı yeniden gönder</button>';
  connectArena(s,1);
  s.root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>answer(s,Number(button.dataset.pick)));
