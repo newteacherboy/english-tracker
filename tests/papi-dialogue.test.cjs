@@ -26,4 +26,29 @@ test('starting a dialogue returns the same trusted curriculum used to score the 
  assert.deepEqual(result.dialogue,scored);
  assert.match(result.dialogue.satirlar[1].p,/need anything else today/);
 });
-test('plan comparison advertises one trial and unlimited Premium Pro chat',()=>{const s=fs.readFileSync('ingilizce/dm-satis.js','utf8');assert(s.includes("['💬 Papi ile canlı sohbet', '1 ücretsiz sohbet', '1 ücretsiz sohbet', 'Sınırsız']"));assert.match(s,/Seviye kilitlerine erken erişim', '💬 Papi ile canlı sohbet'/);});
+test('plan comparison advertises two trials and unlimited Premium Pro chat',()=>{const s=fs.readFileSync('ingilizce/dm-satis.js','utf8');assert(s.includes("['💬 Papi ile canlı sohbet', '2 ücretsiz oturum', '2 ücretsiz oturum', 'Sınırsız']"));});
+
+test('the new video curriculum shares its five-turn scripts and recorded clips with clients',async()=>{
+ const video=require('../supabase/functions/papi-chat/video-dialogues.json'),vm=require('node:vm'),ctx={window:{}};
+ for(const path of ['catalog','audio-index'])vm.runInNewContext(fs.readFileSync('ingilizce/papi-video/'+path+'.js','utf8'),ctx);
+ assert.equal(JSON.stringify(ctx.window.DMPapiVideoCatalog),JSON.stringify(video));
+ assert.equal(new Set(video.map(scene=>scene.id)).size,32);
+ for(const scene of video){
+  assert.equal(scene.satirlar.length,5);
+  assert(fs.existsSync('ingilizce/papi-video/'+scene.scene));
+  for(const turn of scene.satirlar){
+   assert.equal(turn.alternatives.length,6);
+   for(const line of [turn.p,turn.ornek,...turn.alternatives.map(option=>option.reply)]){
+    const [bank,start,length]=ctx.window.DMPapiVideoAudio[line];
+    assert(start>=0&&length>0);
+    assert(fs.existsSync('ingilizce/papi-video/papi-v1-'+bank+'.mp3'));
+   }
+  }
+ }
+ let start;
+ const db={rpc:async(_name,args)=>{start=args.arg;return {data:{ok:true,step:0}};}};
+ const result=await dialogueAction(db,'actor',{action:'dialogue_start',curriculum:'video-v1',runId:'12345678-1234-4123-8123-123456789012',dialogueId:'tanisma',script:{satirlar:[]}});
+ assert.deepEqual(result.dialogue,video[0]);
+ assert.equal(start.first,true);
+ assert.equal(result.dialogue.satirlar[0].k.includes('hi'),true);
+});

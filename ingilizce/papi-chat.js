@@ -36,8 +36,8 @@ async function open(){
  const task=(async()=>{try{await request('status');accessOwner=who();accessToken=token();closePaywall();if(typeof legacyOpen==='function')legacyOpen();else throw Error('Sohbet haritası hazırlanıyor.');}catch(e){if(e.code!=='premium')window.yoToast?.(e.message||'Bağlantı kurulamadı.');}})();opening=task;
  try{await task;}finally{if(opening===task)opening=null;}
 }
-function reset(){entitlement=null;epoch++;accessOwner='';accessToken='';opening=null;closePaywall();document.querySelector('.ys-start-overlay')?.remove();if(document.getElementById('tab-sohbet')?.classList.contains('active'))legacyClose?.();}
-function close(){closePaywall();document.querySelector('.ys-start-overlay')?.remove();legacyClose?.();}
+function reset(){window.dmPapiVideoVoice?.stopRing();entitlement=null;epoch++;accessOwner='';accessToken='';opening=null;closePaywall();document.querySelector('.ys-start-overlay')?.remove();if(document.getElementById('tab-sohbet')?.classList.contains('active'))legacyClose?.();}
+function close(){window.dmPapiVideoVoice?.stopRing();closePaywall();document.querySelector('.ys-start-overlay')?.remove();legacyClose?.();}
 window.dmPapiChat={open,close,request,access,trial:()=>entitlement};window.sohbetEkraniAc=open;window.sohbetEkraniKapat=close;
 document.addEventListener('click',e=>{if(e.target.closest('[data-mode="sh"],#pkSekmeler [data-p="sh"]')){e.preventDefault();e.stopImmediatePropagation();void open();}},true);
 document.addEventListener('dm:login',reset);window.addEventListener('dm:plan',()=>{epoch++;accessOwner='';accessToken='';});

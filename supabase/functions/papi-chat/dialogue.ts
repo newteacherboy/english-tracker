@@ -1,4 +1,5 @@
 import catalog from './dialogues.json' with {type:'json'};
+import videoCatalog from './video-dialogues.json' with {type:'json'};
 const uuid=(v:unknown)=>typeof v==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
 const norm=(s:string)=>String(s||'').toLowerCase().replaceAll('’',"'").replace(/[^a-z0-9']+/g,' ').trim();
 
@@ -26,8 +27,9 @@ export async function dialogueAction(db:any,actor:string,b:any,aiEvaluate?:Dialo
   if(!uuid(b.runId))return {ok:false,code:'invalid'};arg.runId=b.runId;
  }
  if(action==='start'){
-  const i=catalog.findIndex(d=>d.id===b.dialogueId);if(i<0)return {ok:false,code:'invalid'};
-  const script=catalog[i];arg={...arg,script,first:i===0,after:[catalog[i-1]?.id,(script as any).legacyAfter].filter(Boolean)};
+  const scenes=b.curriculum==='video-v1'?videoCatalog:catalog;
+  const i=scenes.findIndex(d=>d.id===b.dialogueId);if(i<0)return {ok:false,code:'invalid'};
+  const script=scenes[i];arg={...arg,script,first:i===0,after:[scenes[i-1]?.id,script.legacyAfter].filter(Boolean)};
  }
  let aiOutcome:DialogueEvalResult|null=null;
  if(action==='answer'){

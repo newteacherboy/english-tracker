@@ -68,7 +68,7 @@
   { kod:'B1', ad:'Orta', ikon:'🌳', renk:'#8b5cf6' },
   { kod:'B2', ad:'Orta-Üstü', ikon:'🏔️', renk:'#f43f5e' }
 ];
-const YO_SOHBET = window.DMPapiDialogueCatalog;
+const YO_SOHBET = window.DMPapiVideoCatalog;
 
         /* ========== DURUM VE KAYIT ========== */
         let yo = null, yoIsim = null, yoKayitZaman = null, yoModalKapaninca = null;
@@ -566,7 +566,7 @@ const YO_SOHBET = window.DMPapiDialogueCatalog;
 
         /* ========== 9) SOHBET MODU — SEVİYELİ HARİTA ========== */
 let sh = null, yoSR = null;
-const YS_KONUM = [50, 76, 50, 24];
+let ysHaritaSeviyesi = "A1";
 function ysAzHareket() { return !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches); }
 function ysPanel() { return document.getElementById('kp-panel-sohbet'); }
 function ysYildiz(id) { return (yo && yo.sohbet && yo.sohbet[id]) || 0; }
@@ -597,15 +597,11 @@ function ysKonfetiYagmuru(adet) {
     document.body.appendChild(s); setTimeout(() => s.remove(), 5000);
   }
 }
-function ysNoktalar(x1, x2) {
-  return '<div class="ys-noktalar">' + [0.25, 0.5, 0.75].map(t => `<i style="left:${x1 + (x2 - x1) * t}%; top:${t * 100}%"></i>`).join('') + '</div>';
-}
-
 function ysPapiMarkup(){return window.dmPapiSplash?.characterMarkup?.() || window.dmLivePapi?.markup?.() || '<img src="daily-gift-assets/papi-streak-3d.webp" alt="Papi" width="60" height="66">';}
 let ysEmotionIndex=0,ysSpeech=null,ysSpeechTimer=null;
 const YS_SPEEDS=[{rate:0.78,label:'🐢 Yavaş'},{rate:0.92,label:'⚡ Normal'},{rate:1.06,label:'🚀 Hızlı'}];
 function ysVoicePrefs(){
- let muted=false,rate=0.92;
+ let muted=false,rate=sh?.s?.sv==='A1'?0.78:0.92;
  try{
   muted=localStorage.getItem('dm_papi_voice_muted')==='1';
   const saved=Number(localStorage.getItem('dm_papi_voice_rate'));
@@ -637,44 +633,38 @@ function ysCycleSpeed(){
 }
 function ysCallState(state,message){const root=document.querySelector('.ys-call');if(!root)return;root.dataset.voice=state;const status=document.getElementById('ysVoiceStatus');if(status)status.textContent=message;const mic=document.getElementById('yoSMik');if(mic){mic.classList.toggle('dinliyor',state==='listening');mic.setAttribute('aria-pressed',String(state==='listening'));mic.querySelector('span').textContent=state==='listening'?'Dinliyorum…':'Konuşmak için dokun';}}
 function ysPapiSpeak(input){
- sohbetMikDur();ysSpeechStop();const owner=sh,step=sh?.i;
- const rawParts=Array.isArray(input)?input:[input];
- const parts=rawParts.map(t=>String(t||'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').replace(/\s+/g,' ').trim()).filter(Boolean);
- const prefs=ysVoicePrefs();
- if(!parts.length||prefs.muted){ysCallState('idle',prefs.muted?'Ses kapalı · Sıra sende':'Sıra sende');return;}
- if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){ysCallState('idle','Sesli okuma bu cihazda kullanılamıyor.');return;}
- let resolve;const finished=new Promise(r=>{resolve=r;});
- const playback={finished,resolve};ysSpeech=playback;
- const done=(message='Sıra sende')=>{
-  if(ysSpeech!==playback)return;
-  ysSpeech=null;clearTimeout(ysSpeechTimer);
-  document.querySelectorAll('.ys-call-character[data-speaking],.ys-ust-kus[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));
-  if(sh===owner&&sh?.i===step)ysCallState('idle',message);
-  resolve();
- };
- const unavailable='Ses açılamadı · Tekrar dinle’ye dokun';
- const totalLen=parts.reduce((n,p)=>n+p.length,0);
- ysCallState('loading','Papi’nin sesi hazırlanıyor…');
- ysSpeechTimer=setTimeout(()=>{done(unavailable);window.speechSynthesis?.cancel();},Math.max(30000,7000+totalLen*300/prefs.rate));
- let idx=0;
- function speakNext(){
-  if(ysSpeech!==playback)return;
-  if(idx>=parts.length){done();return;}
-  const u=new SpeechSynthesisUtterance(parts[idx++]);
-  u.lang='en-US';u.pitch=1.06;u.rate=prefs.rate;u.volume=1;u.dmPapiDialogue=true;
-  u.onstart=()=>{if(ysSpeech!==playback)return;document.querySelectorAll('.ys-call-character,.ys-ust-kus').forEach(e=>e.dataset.speaking='true');ysCallState('speaking','Papi konuşuyor…');};
-  u.onend=()=>{if(ysSpeech!==playback)return;if(idx<parts.length)setTimeout(speakNext,120);else done();};
-  u.onerror=()=>{if(ysSpeech!==playback)return;if(idx<parts.length)setTimeout(speakNext,60);else done(unavailable);};
-  try{speechSynthesis.speak(u);}catch{done(unavailable);}
- }
- speakNext();
+  sohbetMikDur();
+  ysSpeechStop();
+  const owner=sh,step=sh?.i,parts=(Array.isArray(input)?input:[input]).filter(Boolean);
+  const prefs=ysVoicePrefs(),voice=window.dmPapiVideoVoice;
+  if(!parts.length||prefs.muted){ysCallState('idle',prefs.muted?'Ses kapalı · Sıra sende':'Sıra sende');return;}
+  const unavailable='Ses açılamadı · Tekrar dinle’ye dokun';
+  if(!voice){ysCallState('idle',unavailable);return;}
+  let resolve;
+  const finished=new Promise(r=>{resolve=r;});
+  const playback={finished,resolve};
+  ysSpeech=playback;
+  const done=(message='Sıra sende')=>{
+    if(ysSpeech!==playback)return;
+    ysSpeech=null;clearTimeout(ysSpeechTimer);
+    document.querySelectorAll('.ys-call-character[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));
+    if(sh===owner&&sh?.i===step)ysCallState('idle',message);
+    resolve();
+  };
+  ysCallState('loading','Papi’nin sesi hazırlanıyor…');
+  ysSpeechTimer=setTimeout(()=>{voice.stop();done(unavailable);},30000);
+  voice.play(parts,prefs.rate,()=>{
+    if(ysSpeech!==playback)return;
+    document.querySelector('.ys-call-character')?.setAttribute('data-speaking','true');
+    ysCallState('speaking','Papi konuşuyor…');
+  }).then(()=>done(),()=>done(unavailable));
 }
 function ysSpeechStop(){
- clearTimeout(ysSpeechTimer);
- const playback=ysSpeech;ysSpeech=null;
- if(playback||window.dmSharedVoice?.speaking||window.dmSharedVoice?.pending||window.speechSynthesis?.speaking||window.speechSynthesis?.pending)window.speechSynthesis?.cancel();
- document.querySelectorAll('.ys-call-character[data-speaking],.ys-ust-kus[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));
- playback?.resolve();
+  clearTimeout(ysSpeechTimer);
+  const playback=ysSpeech;ysSpeech=null;
+  if(playback)window.dmPapiVideoVoice?.stop();
+  document.querySelectorAll('.ys-call-character[data-speaking]').forEach(e=>e.removeAttribute('data-speaking'));
+  playback?.resolve();
 }
 function ysPapiReact(button){
  const emotions=['happy','curious','love','surprised','cool'];button.dataset.emotion=emotions[ysEmotionIndex++%emotions.length];
@@ -682,51 +672,41 @@ function ysPapiReact(button){
  ysPapiReplay();
  setTimeout(()=>button.classList.remove('ys-papi-react'),700);
 }
-function ysPapiReplay(){if(sh&&!sh.finishing&&!sh.promptPending)ysPapiSpeak(sh.spokenParts||sh.spokenLine||sh.s.satirlar[sh.i]?.p||'');}
+function ysPapiReplay(){if(sh&&!sh.finishing&&!sh.promptPending){window.dmPapiVideoVoice?.unlock().catch(()=>{});ysPapiSpeak(sh.spokenParts||sh.s.satirlar[sh.i]?.p||'');}}
 function sohbetDurdur(){sohbetMikDur();ysSpeechStop();ysCallState('idle','Durduruldu · Hazır olduğunda devam et');}
 function ysTranscript(open){const panel=document.getElementById('ysTranscript');if(!panel)return;panel.hidden=!open;document.getElementById('ysTranscriptButton')?.setAttribute('aria-expanded',String(open));if(open){panel.querySelector('button')?.focus();const flow=document.getElementById('yoSAkis');flow.scrollTop=flow.scrollHeight;}else document.getElementById('ysTranscriptButton')?.focus();}
 document.addEventListener('keydown',e=>{const panel=document.getElementById('ysTranscript');if(!panel||panel.hidden)return;if(e.key==='Escape'){e.preventDefault();ysTranscript(false);}if(e.key==='Tab'){e.preventDefault();panel.querySelector('button')?.focus();}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)sohbetDurdur();});
 /* ---- Harita ---- */
 function sohbetListeCiz(acilis) {
-  let p = ysPanel(); if (!p) return;
-  ysViewportStop();sohbetDurdur(); sh = null;
-  if (yo && !yo.sohbet) yo.sohbet = {};
-  const trial=window.dmPapiChat?.trial?.();
-  let toplam = YO_SOHBET.length;
-  let tamam = YO_SOHBET.filter(d => ysYildiz(d.id) >= 1).length;
-  let yildizTop = YO_SOHBET.reduce((t, d) => t + ysYildiz(d.id), 0);
-  let html = `<div class="ys-harita">
-    <div class="ys-ust"><button type="button" class="ys-ust-kus dm-lp" onclick="ysPapiReact(this)" aria-label="Papi’ye dokun">${ysPapiMarkup()}</button><div class="ys-ust-metin"><b>Papi ile sohbet</b>
-      <span>${tamam}/${toplam} diyalog · ⭐ ${yildizTop}/${toplam * 3}</span>
-      <div class="ys-ust-bar"><i style="width:${Math.round(tamam / toplam * 100)}%"></i></div></div></div>
-    ${trial&&!trial.premium?'<div class="ys-trial-note">'+trial.remaining+' ücretsiz sohbet hakkın var · Premium Pro ile sınırsız</div>':''}
-    <div class="ys-aciklama">En az %60 doğru cevapla, sıradaki sohbetin kilidi açılsın. Hepsini ilk denemede bilirsen 3 yıldız!</div>`;
-  YO_SOHBET_SEVIYE.forEach(sv => {
-    let grup = YO_SOHBET.map((d, i) => ({ d, i })).filter(x => x.d.sv === sv.kod);
-    if (!grup.length) return;
-    let svAcik = ysAcikMi(grup[0].i) && !(acilis && acilis.yeniSeviye === sv.kod);
-    let svTamam = grup.filter(x => ysYildiz(x.d.id) >= 1).length;
-    html += `<div class="ys-bant${svAcik ? '' : ' kilitli'}" id="ysBant${sv.kod}" style="--sr:${sv.renk}"><span class="ys-bant-ikon">${sv.ikon}</span>
-      <span><b>${sv.kod} · ${sv.ad}</b><small>${svTamam}/${grup.length} tamamlandı</small></span>${svAcik ? '' : '<span class="ys-bant-kilit">🔒</span>'}</div>`;
-    grup.forEach((x, j) => {
-      let konum = YS_KONUM[x.i % 4];
-      if (j > 0) html += ysNoktalar(YS_KONUM[(x.i - 1) % 4], konum);
-      let y = ysYildiz(x.d.id), acik = ysAcikMi(x.i);
-      let acilacak = acilis && acilis.yeniIdx === x.i;
-      let durum = acilacak ? 'kilitli' : (y >= 1 ? 'bitti' : (acik ? 'aktif' : 'kilitli'));
-      let kilit = durum === 'kilitli' ? '<span class="ys-kilit">🔒</span>' : '';
-      let tik = acik ? `sohbetBasla(${x.i}, this)` : 'ysKilitliTik(this)';
-      html += `<div class="ys-satir" style="--x:${konum}%">
-        <button class="ys-dugum ${durum}" id="ysDugum${x.i}" style="--sr:${sv.renk}" onclick="${tik}" aria-label="${x.d.ad}${acik ? '' : ', kilitli'}">
-          <span class="ys-dugum-ic">${x.d.ikon}</span>${kilit}</button>
-        <div class="ys-yildizlar">${[1, 2, 3].map(n => `<span class="${n <= y ? 'dolu' : ''}">★</span>`).join('')}</div>
-        <div class="ys-ad">${x.d.ad}</div></div>`;
-    });
+  const panel=ysPanel();
+  if(!panel)return;
+  ysViewportStop();sohbetDurdur();sh=null;
+  if(yo&&!yo.sohbet)yo.sohbet={};
+  const trial=window.dmPapiChat?.trial?.(),total=YO_SOHBET.length;
+  const completed=YO_SOHBET.filter(scene=>ysYildiz(scene.id)>0).length;
+  if(acilis)ysHaritaSeviyesi=YO_SOHBET[acilis.yeniIdx].sv;
+  panel.innerHTML=`<div class="ys-harita ys-video-map">
+    <div class="ys-video-hero"><div><b>Papi ile Görüntülü Konuş</b><p>Gündelik sohbetlerle İngilizce konuş.</p></div>
+      <img src="papi-video/papi-school.webp" alt="Papi"></div>
+    <div class="ys-video-stats"><b>${completed}/${total} tamamlandı</b><span>A1–B2 · Her sohbet 5 tur</span></div>
+    <div class="ys-ust-bar" role="progressbar" aria-label="Sohbet ilerlemesi" aria-valuenow="${completed}" aria-valuemax="${total}"><i style="width:${100*completed/total}%"></i></div>
+    ${trial&&!trial.premium?`<p class="ys-trial-note">${trial.remaining} ücretsiz sohbet hakkın var · Premium Pro ile sınırsız</p>`:''}
+    <nav class="ys-video-levels" aria-label="İngilizce seviyeleri">${YO_SOHBET_SEVIYE.map(level=>
+      `<button type="button" data-ys-level="${level.kod}" aria-pressed="${level.kod===ysHaritaSeviyesi}">${level.kod}</button>`).join('')}</nav>
+    <div class="ys-video-lessons">${YO_SOHBET.map((scene,index)=>({scene,index})).filter(({scene})=>scene.sv===ysHaritaSeviyesi).map(({scene,index},rank)=>{
+      const stars=ysYildiz(scene.id),unlocked=ysAcikMi(index),status=stars?'Tamamlandı':unlocked?'5 tur':'Kilitli';
+      return `<div class="ys-video-lesson ${unlocked&&!stars?'ys-video-current':''}">
+        <img class="ys-map-scene" src="papi-video/${scene.scene}" loading="lazy" alt="">
+        <div><b>${rank+1}. ${yoGuvenliMetin(scene.ad)}</b><small>${status}${stars?' · '+'★'.repeat(stars):''}</small></div>
+        <button type="button" id="ysDugum${index}" class="${unlocked?'aktif':'kilitli'}" onclick="${unlocked?`sohbetBasla(${index},this)`:'ysKilitliTik(this)'}">${stars?'Tekrarla':unlocked?'Başla':'Kilitli'}</button></div>`;
+    }).join('')}</div></div>`;
+  panel.querySelectorAll('[data-ys-level]').forEach(button=>button.onclick=()=>{
+    ysHaritaSeviyesi=button.dataset.ysLevel;
+    sohbetListeCiz();
+    panel.querySelector('[data-ys-level][aria-pressed="true"]')?.focus();
   });
-  html += '</div>';
-  p.innerHTML = html;
-  if (acilis) setTimeout(() => ysKilitAcAnimasyonu(acilis), 300);
+  if(acilis)setTimeout(()=>ysKilitAcAnimasyonu(acilis),300);
 }
 function ysKilitliTik(btn) {
   btn.classList.remove('ys-salla'); void btn.offsetWidth; btn.classList.add('ys-salla');
@@ -774,13 +754,6 @@ function ysSeviyeKutla(kod, sonra) {
   setTimeout(() => { let b = k.querySelector('button'); if (b) b.focus(); }, 900);
 }
 
-/* ---- Portal geçişi ---- */
-function ysPortal(kaynak,renk,sonra,isCurrent=()=>true){
- const flight=window.dmRoutePracticeFlight;
- if(!flight?.play){if(isCurrent())sonra();return;}
- flight.prepare?.();
- Promise.resolve(flight.play({isCurrent,onExit:()=>{if(isCurrent())sohbetListeCiz();}})).then(done=>{if(done&&isCurrent())sonra();});
-}
 let ysViewportCleanup=null;
 function ysViewportStop(){ysViewportCleanup?.();ysViewportCleanup=null;const root=document.getElementById('tab-sohbet');root?.style.removeProperty('--ys-viewport-height');root?.style.removeProperty('--ys-viewport-top');root?.classList.remove('ys-keyboard-open');}
 function ysViewportStart(){
@@ -799,28 +772,49 @@ function sohbetBasla(i, kaynak) {
   document.querySelector('.ys-start-overlay')?.remove();
   const overlay=document.createElement('div');overlay.className='ys-start-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label',d.ad);
   const trial=window.dmPapiChat?.trial?.();
-  overlay.innerHTML='<section class="ys-start-card"><button type="button" class="ys-start-close" aria-label="Kapat">×</button><h2>'+yoGuvenliMetin(d.ad)+'</h2><p>'+d.sv+' · '+(i+1)+'. durak · '+d.satirlar.length+' konuşma adımı</p>'+(trial&&!trial.premium?'<p>'+trial.remaining+' ücretsiz hakkından 1’i kullanılacak.</p>':'')+'<button type="button" class="yo-btn" data-ys-start>Başlat</button><p role="status" class="ys-start-status"></p></section>';
-  document.body.append(overlay);const prior=document.activeElement;const close=()=>{overlay.remove();prior?.focus?.();};overlay.querySelector('.ys-start-close').onclick=close;overlay.addEventListener('keydown',e=>{if(e.key==='Escape')close();if(e.key==='Tab'){const b=[...overlay.querySelectorAll('button:not(:disabled)')];if(b.length){e.preventDefault();b[(b.indexOf(document.activeElement)+(e.shiftKey?-1:1)+b.length)%b.length].focus();}}});overlay.onclick=e=>{if(e.target===overlay)close();};
+  overlay.innerHTML=`<section class="ys-start-card ys-incoming">
+    <img class="ys-incoming-image" src="papi-video/${d.scene}" alt="">
+    <div class="ys-incoming-info"><span>Gelen görüntülü arama · Yapay zekâ</span><h2>Papi</h2>
+      <p>${yoGuvenliMetin(d.ad)} · ${d.sv} · 5 tur</p>
+      ${trial&&!trial.premium?'<p>Yanıtlarsan 1 ücretsiz sohbet hakkı kullanılır.</p>':''}
+      <div class="ys-incoming-actions">
+        <button type="button" class="ys-start-close">Reddet</button>
+        <button type="button" data-ys-start>Yanıtla</button>
+      </div><button type="button" class="ys-ring-mute">Zili sustur</button>
+      <p class="ys-start-status" role="status"></p>
+    </div></section>`;
+  document.body.append(overlay);
+  const prior=document.activeElement;
+  const voice=window.dmPapiVideoVoice;
+  const close=()=>{voice?.stopRing();overlay.remove();prior?.focus?.();};
+  overlay.querySelector('.ys-start-close').onclick=close;
+  overlay.querySelector('.ys-ring-mute').onclick=event=>{voice?.stopRing();event.currentTarget.hidden=true;};
+  overlay.addEventListener('keydown',e=>{
+    if(e.key==='Escape')close();
+    if(e.key==='Tab'){
+      const buttons=[...overlay.querySelectorAll('button:not(:disabled):not([hidden])')];
+      if(buttons.length){e.preventDefault();buttons[(buttons.indexOf(document.activeElement)+(e.shiftKey?-1:1)+buttons.length)%buttons.length].focus();}
+    }
+  });
+  voice?.ring(()=>overlay.isConnected&&!document.hidden);
+  voice?.warm(d.sv);
   const runId=crypto.randomUUID();overlay.querySelector('[data-ys-start]').onclick=async()=>{
-   window.dmSharedVoice?.unlock?.();
-   window.dmRoutePracticeFlight?.prepare?.();
+   voice?.stopRing();
+   voice?.unlock().catch(()=>{});
    const b=overlay.querySelector('[data-ys-start]');b.disabled=true;const status=overlay.querySelector('.ys-start-status');status.textContent='Sohbet açılıyor…';
-   try{const run=await window.dmPapiChat.request('start',{dialogueId:d.id,runId});if(!overlay.isConnected)return;overlay.remove();sohbetDuragiBaslat(i,kaynak,runId,run);}catch(e){if(!overlay.isConnected)return;status.textContent=e.message;b.disabled=false;}
+   try{const run=await window.dmPapiChat.request('start',{dialogueId:d.id,runId,curriculum:'video-v1'});if(!overlay.isConnected)return;overlay.remove();sohbetDuragiBaslat(i,runId,run);}catch(e){if(!overlay.isConnected)return;status.textContent=e.message;b.disabled=false;}
   };overlay.querySelector('[data-ys-start]').focus();
 }
-function sohbetDuragiBaslat(i,kaynak,runId,run){
+function sohbetDuragiBaslat(i,runId,run){
   let d=run.dialogue?.id===YO_SOHBET[i].id?run.dialogue:YO_SOHBET[i],sv=ysSeviye(d.sv);
   sohbetMikDur();
   sh = { runId, owner:typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi, idx: i, s: d, i: run.step, d: run.correctCount, y: run.wrongCount, ilk: run.firstCount, deneme: run.attempts, bas: Date.now(), kilit: true };
-  let o = sh;
-  ysPortal(kaynak, sv.renk, () => {
-    if (sh !== o) return;
-    let p = ysPanel();
+  let p = ysPanel();
     p.innerHTML = `<div class="yo-sohbet ys-sohbet ys-call" data-voice="idle" style="--sr:${sv.renk}">
       <div class="yo-s-ust"><button class="yo-s-geri" onclick="sohbetListeCiz()">← Harita</button><b>${d.ikon} ${d.ad}</b><span class="ys-rozet">${d.sv}</span></div>
       <div class="ys-adimlar" id="ysAdimlar">${d.satirlar.map(() => '<i></i>').join('')}</div>
-      <section class="ys-call-scene"><span class="ys-touch-hint">Papi’ye dokun ✨</span>
-      <button type="button" class="ys-call-character dm-lp" data-emotion="neutral" onclick="ysPapiReact(this)" aria-label="Papi’ye dokun, konuşsun ve duygusu değişsin">${ysPapiMarkup().replace('viewBox="0 0 400 440"','viewBox="60 20 280 345" preserveAspectRatio="xMidYMid slice"')}</button>
+      <section class="ys-call-scene"><span class="ys-touch-hint">Papi · Yapay zekâ</span>
+      <button type="button" class="ys-call-character" data-emotion="neutral" onclick="ysPapiReact(this)" aria-label="Papi’yi tekrar dinle"><img src="papi-video/${d.scene}" alt="Papi"></button>
       <div class="ys-voice-pill"><span class="ys-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span id="ysVoiceStatus" role="status">Papi hazırlanıyor…</span></div></section>
       <div class="ys-question"><span class="ys-question-label">Papi</span><p id="ysCurrentQuestion"></p><div class="ys-question-actions"><button type="button" onclick="ysPapiReplay()">◖)) Tekrar dinle</button><button type="button" id="ysSpeedBtn" class="ys-voice-ctrl" onclick="ysCycleSpeed()" aria-label="Papi konuşma hızını değiştir">⚡ Normal</button><button type="button" id="ysMuteBtn" class="ys-voice-ctrl" onclick="ysToggleMute()" aria-label="Papi sesini aç veya kapat" aria-pressed="false">🔊 Ses Açık</button></div></div>
       <div class="yo-s-ipucu" id="yoSIpucu"></div><p id="ysAnswerStatus" role="status"></p>
@@ -830,8 +824,7 @@ function sohbetDuragiBaslat(i,kaynak,runId,run){
       <div class="yo-s-giris ys-text-fallback"><input id="yoSInput" aria-label="Yazarak cevap ver" placeholder="İstersen yaz…" maxlength="400" autocomplete="off" onkeydown="if(event.key==='Enter')sohbetGonder()"><button type="button" onclick="sohbetGonder()" aria-label="Gönder">➤</button></div>
       <section class="ys-transcript" id="ysTranscript" role="dialog" aria-modal="true" aria-labelledby="ysTranscriptTitle" hidden><div class="ys-transcript-card"><header><h2 id="ysTranscriptTitle">Konuşmanın tamamı</h2><button type="button" onclick="ysTranscript(false)" aria-label="Konuşma metnini kapat">×</button></header><div class="yo-s-akis" id="yoSAkis" role="log" aria-label="Papi ve senin konuşmaların"></div></div></section></div>`;
     ysViewportStart();ysSyncVoiceButtons();document.getElementById('tab-sohbet').scrollTop=0;
-    sohbetPapaganSoyle();
-  },()=>sh===o);
+  sohbetPapaganSoyle();
 }
 function ysAdimGuncelle() {
   let a = document.getElementById('ysAdimlar'); if (!a || !sh) return;
@@ -861,18 +854,22 @@ function sohbetPapaganSoyle(reaction='') {
     sohbetBalon('p', yoGuvenliMetin(o.spokenLine));
     document.getElementById('ysCurrentQuestion').textContent=o.spokenLine;
     ysPapiSpeak(o.spokenParts);
-    const examples=[s.ornek,s.alternatives?.[0]?.text].filter(Boolean).map(yoGuvenliMetin);
-    document.getElementById('yoSIpucu').innerHTML = `💡 ${yoGuvenliMetin(s.tr)} <i>${examples.join(' / ')}</i>`;
+    const options=s.alternatives?.map((choice,index)=>`<button type="button" lang="en" onclick="ysOrnekSec(${index})">${yoGuvenliMetin(choice.text)}</button>`).join('')||'';
+    document.getElementById('yoSIpucu').innerHTML = `<details><summary>Türkçe ve cevap önerileri</summary><p>${yoGuvenliMetin(s.tr)}</p><div class="ys-options">${options}</div></details>`;
     o.kilit = false;
   }, ysAzHareket() ? 100 : 950);
+}
+function ysOrnekSec(index){
+  const choice=sh?.s.satirlar[sh.i]?.alternatives?.[index];
+  if(choice) void sohbetGonder(choice.text);
 }
 function ysAnswerReaction(turn,text,step){
   const normalize=value=>value.toLowerCase().replaceAll('’',"'").replace(/[^a-z0-9']+/g,' ').trim();
   const answer=normalize(text);
-  for(const option of turn.alternatives||[]){
-    if(answer===normalize(option.text)||(option.match||[]).some(phrase=>(' '+answer+' ').includes(' '+normalize(phrase)+' ')))return option.reply;
-  }
-  return ['I see.','Got it.','Thanks for explaining.','All right.'][step%4];
+  const options=turn.alternatives||[];
+  const exact=options.find(option=>answer===normalize(option.text));
+  const matching=options.filter(option=>(option.match||[]).some(phrase=>(' '+answer+' ').includes(' '+normalize(phrase)+' ')));
+  return exact?.reply||(matching.length===1?matching[0].reply:step%2?'Got it!':'Okay!');
 }
 async function sohbetGonder(metin) {
   const o=sh;if(!o||o.kilit)return;
@@ -883,17 +880,18 @@ async function sohbetGonder(metin) {
    const r=await window.dmPapiChat.request('answer',o.pending);if(sh!==o)return;o.pending=null;
    if(inp)inp.value='';const benBalon=sohbetBalon('ben',yoGuvenliMetin(metin));
    o.d=r.correctCount;o.y=r.wrongCount;o.ilk=r.firstCount;o.deneme=r.attempts;
-   const reaction=r.accepted?(r.aiReply||ysAnswerReaction(s,metin,o.i)):(r.aiReply||'');
-   const feedback=document.getElementById('ysAnswerStatus');if(feedback)feedback.textContent=r.tooShort?'En az '+r.minimum+' kelimeyle anlat.':(r.aiTip||(r.accepted?'Cevabın uygun.':r.advance?'Örnek cevaba göz at.':'İpucuna bakıp kendi cevabını ver.'));
-   document.querySelector('.ys-call-character')?.setAttribute('data-emotion',r.accepted?'happy':'curious');ysCallState('idle',r.accepted?'Cevabını anladım.':'Sıra sende');
-   if(r.tooShort){sohbetBalon('hata','✍️ Güzel başlangıç! En az '+r.minimum+' kelimeyle anlat.');if(r.aiReply)ysPapiSpeak(r.aiReply);o.kilit=false;return;}
-   if(r.accepted){benBalon?.classList.add('parla');ysPatlat(benBalon,['✨','⭐','🎉'],10);yoSes('dogru');}
+   const reaction=r.accepted?ysAnswerReaction(s,metin,o.i):'';
+   const feedback=document.getElementById('ysAnswerStatus');
+   const correction='Seni anlıyorum. Şunu mu demek istedin? '+s.ornek;
+   if(feedback)feedback.textContent=r.accepted?(r.aiTip||'Cevabını anladım.'):correction;
+   document.querySelector('.ys-call-character')?.setAttribute('data-emotion',r.accepted?'happy':'curious');
+   ysCallState('idle',r.accepted?'Cevabını anladım.':'Sıra sende');
+   if(r.accepted){benBalon?.classList.add('parla');ysPatlat(benBalon,['✨','⭐','🎉'],10);}
    else {
-    yoSes('yanlis');benBalon?.classList.add('ys-salla');
-    const model=r.aiReply||('For example: '+s.ornek);
-    sohbetBalon('hata',r.advance?yoGuvenliMetin(model):yoGuvenliMetin(r.aiTip||s.tr)+' '+yoGuvenliMetin(s.ornek));
-    if(r.advance){o.spokenLine=model;document.getElementById('ysCurrentQuestion').textContent=model;ysPapiSpeak(model);}
-    else if(r.aiReply){sohbetBalon('p',yoGuvenliMetin(r.aiReply));ysPapiSpeak(r.aiReply);}
+     const details=document.querySelector('#yoSIpucu details');
+     if(details)details.open=true;
+     sohbetBalon('p',yoGuvenliMetin(correction));
+     ysPapiSpeak(['I think I understand. Did you mean:',s.ornek]);
    }
    if(r.advance)sohbetIleri(r.accepted?550:2600,r.accepted?reaction:'');else o.kilit=false;
   }catch(e){if(sh===o){sohbetBalon('hata',yoGuvenliMetin(e.message)+' Aynı cevabı yeniden gönderebilirsin.');ysCallState('idle',e.message+' Yeniden deneyebilirsin.');o.kilit=false;}}
@@ -903,11 +901,12 @@ async function sohbetIleri(ms,reaction='') {
   sh.deneme = 0;
   let o = sh;
   if(reaction&&o.i===o.s.satirlar.length-1){
-    const closing=reaction+' Thanks for practising with me!';
+    const parts=[reaction,'Thanks for practising with me!'];
+    const closing=parts.join(' ');
     o.spokenLine=closing;
     document.getElementById('ysCurrentQuestion').textContent=closing;
     sohbetBalon('p',yoGuvenliMetin(closing));
-    ysPapiSpeak(closing);
+    ysPapiSpeak(parts);
     ms=0;
   }
   const step=o.i;
@@ -929,7 +928,7 @@ async function sohbetBitir() {
    const baslik=!gecti?'Biraz daha pratik!':yildiz===3?'Mükemmel sohbet!':'Harika sohbet!';
    if(!window.dmSonucA?.showSaved)throw Error('Sonuç ekranı hazırlanamadı. Yeniden dene.');
    ysViewportStop();
-   window.dmSonucA.showSaved({oyunAdi:'Papi ile sohbet · '+o.s.ad,baslik,oyunKey:'papi-sohbet',dogru:r.correctCount,yanlis:r.wrongCount,
+   window.dmSonucA.showSaved({oyunAdi:'Papi ile Görüntülü Konuş · '+o.s.ad,baslik,oyunKey:'papi-sohbet',dogru:r.correctCount,yanlis:r.wrongCount,
     sureSaniye:Math.max(1,Math.round((Date.now()-o.bas)/1000)),siralamaYok:true,parkurGecti:gecti,parkurYildiz:yildiz,
     savedReward:{xp:r.xp,gold:r.gold},resultNote:gecti?(acilis?'Yeni bir sohbetin kilidi açıldı!':'İlerlemen sohbet haritana kaydedildi.'):'Biraz daha pratik yap. Sonraki sohbet için en az %60 doğru gerekiyor.',
     devamFn:()=>sohbetListeCiz(acilis),tekrarFn:()=>{sohbetListeCiz();sohbetBasla(o.idx);}});
@@ -940,7 +939,7 @@ async function sohbetBitir() {
 /* ---- Mikrofon ---- */
 function sohbetMik() {
  const o=sh;if(!o||o.kilit||o.finishing)return;
- if(yoSR){sohbetDurdur();return;}
+ if(yoSR){try{yoSR.stop();}catch{sohbetDurdur();}return;}
  const SR=window.dmPapiSpeechRecognition||window.SpeechRecognition||window.webkitSpeechRecognition;
  const fallback=message=>{ysCallState('idle',message);yoToast(message);document.getElementById('yoSInput')?.focus();};
  if(!SR){fallback('Mikrofon bu cihazda desteklenmiyor. Cevabını yazabilirsin.');return;}

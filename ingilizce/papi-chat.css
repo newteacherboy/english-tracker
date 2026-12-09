@@ -184,3 +184,49 @@ html body #tab-sohbet.ys-keyboard-open .ys-call>.ys-text-fallback{grid-column:1!
  html body #tab-sohbet .ys-call-controls .yo-s-mik{width:54px;height:54px;font-size:7px;padding:4px}html body #tab-sohbet .ys-call-controls .yo-s-mik svg{width:20px;height:20px}
  html body #tab-sohbet .ys-call-controls .ys-side-control{width:48px;height:48px;font-size:7px;padding:4px}html body #tab-sohbet .ys-call-controls .ys-side-control svg{width:18px;height:18px}
 }
+
+/* Papi video calls */
+#tab-sohbet .ys-harita{color:#332421}
+#tab-sohbet .ys-harita .ys-ust,#tab-sohbet .ys-harita .ys-bant{background:#fff2ed;color:#432623;border-color:#f0d5cb}
+#tab-sohbet .ys-harita .ys-ust-bar i{background:#bd473a}
+#tab-sohbet .ys-map-scene{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+#tab-sohbet .ys-harita .ys-dugum{padding:0;overflow:hidden}
+#tab-sohbet .ys-harita .ys-dugum.kilitli img{opacity:.58}
+#tab-sohbet .ys-ad small{display:block;color:#674f48;font-size:12px;margin-top:3px}
+.ys-start-overlay .ys-start-card.ys-incoming{isolation:isolate;overflow:hidden;position:relative;display:flex;flex-direction:column;justify-content:flex-end;box-sizing:border-box;width:min(420px,94vw);max-width:none;min-height:min(565px,81vh);padding:18px;border-radius:28px;background:#211412;color:white;text-align:center}
+.ys-incoming-image{position:absolute;inset:0;z-index:-3;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.ys-incoming::before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(transparent 28%,#1b121050 44%,#1b1210 100%)}
+.ys-incoming-info>span{display:inline-block;background:#2a1b1b99;border:1px solid #ffffff65;border-radius:50px;padding:6px 11px;font-size:13px}
+.ys-start-overlay .ys-incoming h2{margin:5px 0 2px;color:#fff;font-size:42px;line-height:1}
+.ys-start-overlay .ys-incoming p{margin:5px auto;color:#fff;font-size:14px}
+.ys-incoming-actions{display:flex;justify-content:center;gap:16px;margin-top:12px}
+.ys-start-overlay .ys-incoming .ys-start-close,.ys-start-overlay .ys-incoming [data-ys-start]{position:static;min-width:106px;min-height:49px;border-radius:25px;padding:0 15px;color:#fff;border:1px solid #ffffff70;background:#a9352be0;backdrop-filter:blur(8px);font-size:15px;font-weight:800}
+.ys-start-overlay .ys-incoming [data-ys-start]{background:#237752e8}
+.ys-start-overlay .ys-incoming .ys-ring-mute{min-height:38px;margin-top:7px;padding:0 13px;border:1px solid #ffffff65;border-radius:20px;background:#2017168d;color:#fff;font-weight:700}
+.ys-start-overlay .ys-incoming .ys-start-status{min-height:18px}
+html body #tab-sohbet .ys-call .ys-call-scene{position:relative;isolation:isolate;background:#412823;overflow:hidden}
+html body #tab-sohbet .ys-call-scene .ys-call-character{position:absolute;inset:0;width:100%;height:100%;min-width:0;min-height:0;border:0;border-radius:0;padding:0;background:transparent}
+html body #tab-sohbet .ys-call-character img{width:100%;height:100%;max-width:none;display:block;object-fit:cover;object-position:center 43%}
+html body #tab-sohbet .ys-call-scene .ys-touch-hint,html body #tab-sohbet .ys-call-scene .ys-voice-pill{z-index:1;background:#281917a0;color:#fff;border:1px solid #ffffff65;backdrop-filter:blur(8px)}
+html body #tab-sohbet .ys-call-controls .ys-side-control{background:#653b3540;color:#382423;border:1px solid #a25b4c7a;backdrop-filter:blur(8px)}
+html body #tab-sohbet .ys-call-controls .yo-s-mik{background:#b33026d6;color:#fff;border:1px solid #d17d6e;box-shadow:0 0 0 5px #f4ddd8}
+html body #tab-sohbet .ys-call .yo-s-ipucu{position:relative;max-height:none;overflow:visible;background:#fff3ee;color:#4e2d25}
+html body #tab-sohbet .ys-call .yo-s-ipucu summary{cursor:pointer;padding:3px 4px;font-size:14px;font-weight:700}
+html body #tab-sohbet .ys-call .yo-s-ipucu details[open]{position:absolute;inset:auto 0 100%;max-height:min(50vh,330px);overflow:auto;z-index:5;border:1px solid #ebd0c6;border-radius:14px;background:#fffaf7;padding:8px;box-shadow:0 6px 22px #31110730}
+html body #tab-sohbet .ys-call .yo-s-ipucu details>p{margin:5px;font-size:14px}
+.ys-options{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.ys-options button{cursor:pointer;text-align:left;padding:7px;border:1px solid #eed6cd;border-radius:9px;background:#fff;color:#3c2721;font-size:14px;line-height:1.26}
+#tab-sohbet .ys-video-map{max-width:660px;margin:0 auto;background:#fff;border-radius:23px;padding:18px}
+.ys-video-hero{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:20px;padding:15px;background:#fff0e9}
+.ys-video-hero b{line-height:1.02;font-size:clamp(24px,6vw,47px);letter-spacing:-.045em;color:#492520}
+.ys-video-hero p{margin:7px 0 0;color:#684b44;font-size:14px}
+.ys-video-hero>img{width:clamp(70px,20vw,124px);height:auto;aspect-ratio:1;object-fit:cover;border-radius:17px}
+.ys-video-stats{display:flex;justify-content:space-between;gap:8px;margin:15px 0 6px;font-size:13px;color:#61453e}
+.ys-video-levels{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:14px 0}
+.ys-video-levels button,.ys-video-lesson button{border:1px solid #efdbd4;border-radius:12px;padding:10px;background:#fff4ef;color:#902c23;font-weight:800;cursor:pointer}
+.ys-video-levels button[aria-pressed=true],.ys-video-current button{background:#a83027;color:white;border-color:#a83027}
+.ys-video-lesson{display:grid;grid-template-columns:50px minmax(0,1fr) auto;align-items:center;gap:10px;border:1px solid #f3e5df;border-radius:15px;margin:7px 0;padding:8px;text-align:left;line-height:1.25}
+.ys-video-lesson.ys-video-current{background:#fff7f3;border-color:#efc9bd}
+.ys-video-lesson .ys-map-scene{width:50px;height:50px;border-radius:11px}
+.ys-video-lesson small{display:block;margin-top:3px;color:#654e47}
+.ys-video-lesson button.kilitli{background:#f3eeeb;color:#63534d}
