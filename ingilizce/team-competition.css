@@ -1159,12 +1159,12 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 #tab-meduakis .dm-team-ranking{width:100%;min-width:0;color:#142746}
 #tab-meduakis .dm-team-ranking-list{list-style:none;display:grid;gap:8px;padding:0;margin:2px 0 14px}
 #tab-meduakis .dm-team-ranking-row{
- display:grid;grid-template-columns:27px 44px minmax(0,1fr) minmax(56px,auto);
+ display:grid;grid-template-columns:38px 44px minmax(0,1fr) minmax(56px,auto);
  align-items:center;gap:9px;min-width:0;min-height:64px;padding:8px 10px;box-sizing:border-box;
  background:#fff;border:1px solid #d5e0ed;border-radius:15px;color:#142746;box-shadow:0 2px 5px #18375908;
 }
 #tab-meduakis .dm-team-ranking-row>.dm-team-crest{width:100%;max-width:100%;height:auto;aspect-ratio:1;object-fit:contain;margin:0;border-radius:0}
-#tab-meduakis .dm-team-rank-number{display:grid;place-items:center;gap:1px;border-inline-end:1px solid #dbe3ed;padding-inline-end:5px;font:900 19px/1.15 Nunito,system-ui,sans-serif;color:#142746;font-variant-numeric:tabular-nums}
+#tab-meduakis .dm-team-rank-number{display:grid;place-items:center;gap:1px;min-width:34px;border-inline-end:1px solid #dbe3ed;padding-inline-end:6px;font:900 17px/1.15 Nunito,system-ui,sans-serif;color:#142746;font-variant-numeric:tabular-nums;white-space:nowrap;text-align:center}
 #tab-meduakis .dm-team-ranking-row[data-place="2"] .dm-team-rank-number{color:#73859b}
 #tab-meduakis .dm-team-ranking-row[data-place="3"] .dm-team-rank-number{color:#b9652e}
 #tab-meduakis .dm-team-rank-name{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;text-align:left}
@@ -1182,7 +1182,7 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 #tab-meduakis .dm-team-ranking-row.is-leader .dm-team-rank-points>strong{font-size:clamp(15px,4.5vw,21px)}
 #tab-meduakis .dm-team-ranking-row.is-leader.is-own-team{outline:2px solid #ffb6a3;outline-offset:2px}
 #tab-meduakis .dm-team-ranking-state{padding:16px 12px;margin:8px 0;border:1px solid #d5e0ed;border-radius:14px;background:#fff;color:#607790;text-align:center;font:800 14px/1.4 Nunito,system-ui,sans-serif}
-@media(max-width:355px){#tab-meduakis .dm-team-ranking-row{grid-template-columns:22px 36px minmax(0,1fr) minmax(49px,auto);gap:6px;padding:8px}#tab-meduakis .dm-team-ranking-row.is-leader{grid-template-columns:25px 48px minmax(0,1fr) minmax(54px,auto);gap:7px;padding:10px 7px;min-height:90px}}
+@media(max-width:355px){#tab-meduakis .dm-team-ranking-row{grid-template-columns:34px 36px minmax(0,1fr) minmax(49px,auto);gap:6px;padding:8px}#tab-meduakis .dm-team-ranking-row.is-leader{grid-template-columns:34px 48px minmax(0,1fr) minmax(54px,auto);gap:7px;padding:10px 7px;min-height:90px}}
 
 #tab-meduakis.fr-team-view .dm-arena-home:has(.dm-team-summary-v2) {
  gap:clamp(5px,1dvh,10px);

@@ -123,8 +123,12 @@
   }
 
   html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
-    color: var(--dock-coral-ink) !important;
-    -webkit-text-fill-color: var(--dock-coral-ink) !important;
+    color: #0d6e78 !important;
+    -webkit-text-fill-color: #0d6e78 !important;
+  }
+  html[data-dm-theme="night"]:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
+    color: #5fe3d5 !important;
+    -webkit-text-fill-color: #5fe3d5 !important;
   }
 
   /* 1st tab: Elevated, larger, glossy & sparkling Düello hero button */
@@ -464,9 +468,9 @@
 }
 
 #bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .dm-nv2 {
-  background: linear-gradient(180deg, #ff5e62 0%, #f43f5e 100%);
+  background: linear-gradient(180deg, #1aa3ad 0%, #0d6e78 100%);
   color: #ffffff;
-  box-shadow: 0 3px 0 #be123c;
+  box-shadow: 0 3px 0 #07444b;
 }
 
 #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
@@ -1203,7 +1207,7 @@ html[data-dm-theme="night"] .dm-rf-val {
   }
   html body #rtProfileBackdrop .rt-profile.dm-bm-sheet {
     width: 100% !important;
-    max-width: 480px !important;
+    max-width: 520px !important;
     height: auto !important;
     max-height: 100% !important;
     margin: 0 auto !important;
@@ -1212,8 +1216,13 @@ html[data-dm-theme="night"] .dm-rf-val {
     border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
+    align-items: stretch !important;
     overflow-y: auto !important;
     font-family: Nunito, system-ui, sans-serif !important;
+  }
+  html body #rtProfileBackdrop .dm-bm-wrap {
+    width: 100% !important;
+    box-sizing: border-box !important;
   }
   html body #rtProfileBackdrop .dm-bm-row.au-account-entry {
     background: transparent !important;
@@ -1457,6 +1466,23 @@ html[data-dm-theme="night"] .dm-bm-row:hover { background: #292235; }
 .dm-bm-row b { font: 850 14px/1.2 Nunito, system-ui, sans-serif; }
 .dm-bm-chev { display: grid; place-items: center; color: #fda4af; }
 .dm-bm-chev svg { width: 17px; height: 17px; }
+
+/* En iyi 30 kullanıcı bilgi notu */
+.dm-lig-top30-note {
+  margin: 12px 4px 6px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #475569;
+  text-align: center;
+  font: 800 12px/1.35 Nunito, system-ui, sans-serif;
+}
+html[data-dm-theme="night"] .dm-lig-top30-note {
+  background: #1f1a28;
+  border-color: #382c42;
+  color: #cbd5e1;
+}
 
 @media (prefers-reduced-motion: reduce) {
   #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel,

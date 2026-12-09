@@ -95,16 +95,17 @@
     const box=document.querySelector('#dmDuelRanking .fr-duel-ranking-content');if(!box)return;
     const note=document.querySelector('#dmDuelRanking .fr-duel-ranking-note');
     note.textContent='G = Galibiyet · M = Mağlubiyet';
-    box.innerHTML=duelLeaders.map((p,i)=>{
+    const topDuel=duelLeaders.slice(0,30);
+    box.innerHTML=(topDuel.length?topDuel.map((p,i)=>{
       const self=norm(p.player_name)===norm(who());
       return '<div class="fr-duel-ranking-row'+(self?' is-self':'')+'"><span class="fr-duel-rank">'+(i+1)+'</span>'+avatar(p.player_name,36,p.membership_tier)+'<div class="fr-duel-rank-copy"><b>'+esc(p.player_name)+(self?' · Sen':'')+'</b>'+memberLabel(p.player_name,p.membership_tier)+'</div><span class="fr-duel-rank-record">'+xp(p.wins)+' / '+xp(p.losses)+'</span><strong>'+xp(p.duel_xp)+'</strong></div>';
-    }).join('')||'<p class="fr-duel-ranking-status" role="status">'+(duelLeadersBusy?'Sıralama yükleniyor…':duelLeadersError?'Sıralama alınamadı. Yenile düğmesiyle tekrar deneyebilirsin.':'Henüz tamamlanmış düello yok.')+'</p>';
+    }).join('')+'<p class="dm-lig-top30-note">En iyi 30 kullanıcı hesabı listede görünür.</p>':'<p class="fr-duel-ranking-status" role="status">'+(duelLeadersBusy?'Sıralama yükleniyor…':duelLeadersError?'Sıralama alınamadı. Yenile düğmesiyle tekrar deneyebilirsin.':'Henüz tamamlanmış düello yok.')+'</p>');
   }
   window.dmDuelRankingOpen=function(){
     document.getElementById('dmDuelRanking')?.remove();
     const previous=document.activeElement;
     const layer=document.createElement('div');layer.id='dmDuelRanking';layer.className='fr-duel-ranking-layer';
-    layer.innerHTML='<section class="fr-duel-ranking-panel" role="dialog" aria-modal="true" aria-label="Düello Şampiyonları"><header><h2>Düello Şampiyonları</h2><button type="button" aria-label="Kapat">×</button></header><p class="fr-duel-ranking-scope">Tüm zamanlar · İlk 50 oyuncu</p><div class="fr-duel-ranking-labels"><span>Sıra / Oyuncu</span><span>G / M</span><span>XP</span></div><div class="fr-duel-ranking-content"></div><div class="fr-duel-ranking-tools"><p class="fr-duel-ranking-note"></p><button type="button" data-rank-refresh>Yenile</button></div></section>';
+    layer.innerHTML='<section class="fr-duel-ranking-panel" role="dialog" aria-modal="true" aria-label="Düello Şampiyonları"><header><h2>Düello Şampiyonları</h2><button type="button" aria-label="Kapat">×</button></header><p class="fr-duel-ranking-scope">Tüm zamanlar · En iyi 30 oyuncu</p><div class="fr-duel-ranking-labels"><span>Sıra / Oyuncu</span><span>G / M</span><span>XP</span></div><div class="fr-duel-ranking-content"></div><div class="fr-duel-ranking-tools"><p class="fr-duel-ranking-note"></p><button type="button" data-rank-refresh>Yenile</button></div></section>';
     const close=()=>{document.removeEventListener('keydown',keys);layer.remove();if(previous?.isConnected)previous.focus({preventScroll:true});};
     const keys=e=>{
       if(e.key==='Escape')close();

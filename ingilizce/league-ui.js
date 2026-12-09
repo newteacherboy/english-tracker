@@ -132,7 +132,8 @@ function openRankingContent(rows, state) {
  const weekly = mode==='weekly';
  const royalBanner = weekly && window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
  const rawPlayers = weekly?rows.filter(p=>Number(p.xp)>0):rows;
- const players = [...rawPlayers].sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));
+ const sortedPlayers = [...rawPlayers].sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));
+ const players = weekly ? sortedPlayers : sortedPlayers.slice(0, 30);
  players.forEach((p,i)=>{p.displayRank=i+1;});
  const idle = weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
  const visible = showRankingAll?players:players.slice(0,rankingPreviewSize);
@@ -143,6 +144,7 @@ function openRankingContent(rows, state) {
  if (!state.loaded&&state.error) list+='<p class="dm-lig-message" role="alert">Sıralama yüklenemedi. <button type="button" data-lig-retry>Yeniden dene</button></p>';
  if (showRankingAll&&idle.length) list+='<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(p=>row(p)).join('')+'</div></div>';
  if (more) list+='<button type="button" class="dm-lig-more dm-open-more" data-lig-more>Tümünü Gör <span aria-hidden="true">›</span></button>';
+ if (!weekly&&(showRankingAll||!more)&&visible.length) list+='<p class="dm-lig-top30-note">En iyi 30 kullanıcı hesabı listede görünür.</p>';
  if (weekly&&(showRankingAll||!more)) list+=leagueRules;
  return list;
 }
