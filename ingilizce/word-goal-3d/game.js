@@ -60,7 +60,10 @@ function goalClock(now){
  const seconds=Math.ceil(goalTime);
  if(seconds!==goalSecondsShown){
   goalSecondsShown=seconds;
-  $('caption').textContent='Tur '+goalRound+' · '+goals%5+'/5 gol · '+seconds+' sn';
+  const hud=$('goal-round');
+  hud.hidden=false;hud.toggleAttribute('data-urgent',seconds<=10);
+  $('goal-round-count').textContent='Tur '+goalRound+' · '+goals%5+'/5 gol';
+  $('goal-round-time').textContent=seconds+' sn';
   storeGoalTime();
  }
  if(!seconds)void expireGoal();
@@ -214,7 +217,7 @@ async function start(){
  }finally{requestBusy=false;teamPicker.lock(false);}
 }
 function menu(kind='menu',q=null){
-running=false;mode='menu';$('targets').hidden=true;$('targets').replaceChildren();targets=[];$('overlay').hidden=false;
+running=false;mode='menu';$('goal-round').hidden=true;$('targets').hidden=true;$('targets').replaceChildren();targets=[];$('overlay').hidden=false;
 const result=kind==='wrong'||kind==='timeout';$('overlay').querySelector('.modal').classList.toggle('is-result',result);$('overlay').querySelector('.modal').scrollTop=0;
 $('badge').textContent=result?'🏆':'⚽';$('eyebrow').textContent='KELİME GOLÜ • STADYUM';$('title').innerHTML=result?(kind==='timeout'?'Süre doldu!':'Maç tamamlandı!'):kind==='limit'?'Bugünlük bu kadar!':'Papi ile<br>gole koş!';
 $('desc').textContent=result?(goals>0?'Harika oynadın, Papi!':'Bir sonraki maçta tekrar deneyebilirsin, Papi!'):kind==='limit'?'Bugünkü oyun haklarını kullandın. Haklar yarın yenilenir.':'Kale içindeki doğru anlamı seç. Papi koşsun, şut çeksin ve kaleciyi geçsin!';

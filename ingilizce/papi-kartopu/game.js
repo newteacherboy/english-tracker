@@ -157,21 +157,7 @@ function plans(source='papi-kartopu'){
  else if(window.dmAndroidBilling?.open)window.dmAndroidBilling.open(source);
  else window.yoToast?.('Paketler şu anda yüklenemedi.');
 }
-function stopSpeech(){
- try{window.dmSharedVoice?.cancel?.();}catch{}
- try{window.speechSynthesis?.cancel?.();}catch{}
-}
-function speakSoloWord(word){
- if(!word||isMuted())return;
- stopSpeech();
- try{
-  if(typeof window.dmPlayEnglishLine==='function'){
-   window.dmPlayEnglishLine(word,.86);
-  }
- }catch{}
-}
 function close(){
- stopSpeech();
  resultPanel?.close();
  resultPanel=null;
  if(!session)return;
@@ -271,11 +257,10 @@ function intro(s,access){
    '</div>'+
   '</div>'+
   '<div class="kt-intro-body">'+
-   '<p class="kt-intro-lead">İngilizce kelimeyi dinle, doğru Türkçe anlamı seç ve kartopunu hedefe fırlat!</p>'+
+   '<p class="kt-intro-lead">İngilizce kelimeyi oku, doğru Türkçe anlamı seç ve kartopunu hedefe fırlat!</p>'+
    '<div class="kt-intro-rules" aria-label="Oyun kuralları">'+
     '<div class="kt-rule-card"><span aria-hidden="true">🎯</span><strong>+3 XP</strong><small>Her doğru atış</small></div>'+
     '<div class="kt-rule-card"><span aria-hidden="true">❤️</span><strong>2 Hak</strong><small>Hata limiti</small></div>'+
-    '<div class="kt-rule-card"><span aria-hidden="true">🔊</span><strong>Sesli</strong><small>Telaffuz desteği</small></div>'+
    '</div>'+
    '<div class="kt-intro-row">'+
     '<span class="kt-intro-quota" data-status role="status"></span>'+
@@ -310,32 +295,37 @@ function intro(s,access){
  startButton.focus();
 }
 function renderSolo(s,question){
- s.root.innerHTML=arenaMarkup('<div class="kt-xp-hud" data-xp-hud aria-live="polite"><span class="kt-xp-icon" aria-hidden="true">⚡</span><strong data-xp-val>0 XP</strong><span class="kt-xp-float" data-xp-float aria-hidden="true">+3 XP</span></div>'+
+ s.root.innerHTML=arenaMarkup('<div class="kt-personal-meters"><div class="kt-xp-hud" data-xp-hud aria-live="polite"><span class="kt-xp-icon" aria-hidden="true">⚡</span><strong data-xp-val>0 XP</strong><span class="kt-xp-float" data-xp-float aria-hidden="true">+3 XP</span></div><div class="dm-round-hud" data-round><span data-round-goal></span><b class="dm-round-time" data-round-time role="timer"></b></div></div>'+
   '<div class="kt-targets"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
-  '<div class="kt-prompt"><div><small>ATIŞINDAKİ İNGİLİZCE</small><strong data-word></strong></div><button type="button" data-voice aria-label="İngilizceyi dinle">🔊</button></div>')+
+  '<div class="kt-prompt"><div><small>ATIŞINDAKİ İNGİLİZCE</small><strong data-word></strong></div></div>')+
   '<div class="kt-feedback" role="status" data-feedback></div><button type="button" class="kt-main kt-retry" data-retry hidden>Atışı yeniden gönder</button>';
  connectArena(s,1);
  s.root.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>answer(s,Number(button.dataset.pick)));
- s.root.querySelector('[data-voice]').onclick=()=>{if(s.question)speakSoloWord(s.question.en);};
  s.root.querySelector('[data-retry]').onclick=()=>answer(s,s.pendingPick,true);
  s.round=1;s.roundStart=s.totals.correctCount||0;s.roundTime=60;s.clockTick=performance.now();
  s.clock=setInterval(()=>tickSoloRound(s),100);
  showQuestion(s,question);
 }
 const roundTarget=s=>s.round===1?5:7;
-function soloMeta(s){
+function paintSoloRound(s){
  const count=(s.totals.correctCount||0)-s.roundStart;
- return 'Tur '+s.round+' · '+count+'/'+roundTarget(s)+' · '+Math.ceil(s.roundTime)+' sn · '+(2-s.totals.wrongCount)+' hata hakkı';
+ const seconds=Math.ceil(s.roundTime);
+ const goal=s.root.querySelector('[data-round-goal]');
+ const timer=s.root.querySelector('[data-round-time]');
+ const label='Tur '+s.round+' · '+count+'/'+roundTarget(s)+' doğru';
+ if(goal.textContent!==label)goal.textContent=label;
+ if(timer.textContent!==seconds+' sn'){
+  timer.textContent=seconds+' sn';
+  s.root.querySelector('[data-round]').toggleAttribute('data-urgent',seconds<=10);
+ }
 }
 function tickSoloRound(s){
  if(session!==s)return;
  const now=performance.now(),elapsed=(now-s.clockTick)/1000;
  s.clockTick=now;
- if(s.paused||s.locked||document.hidden||now<s.listenUntil)return;
+ if(s.paused||s.locked||document.hidden)return;
  s.roundTime=Math.max(0,s.roundTime-elapsed);
- const meta=s.root.querySelector('[data-meta]');
- const label=soloMeta(s);
- if(meta.textContent!==label)meta.textContent=label;
+ paintSoloRound(s);
  if(!s.roundTime){
   const missing=roundTarget(s)-((s.totals.correctCount||0)-s.roundStart);
   soloResult(s,s.totals,false,'Süre doldu. '+missing+' doğru atış daha gerekiyordu.');
@@ -357,9 +347,9 @@ function showQuestion(s,question){
  s.question=question;
  s.locked=false;
  s.shownAt=performance.now();
- s.listenUntil=s.shownAt+(isMuted()?0:1250);
  s.clockTick=s.shownAt;
- const meta=stageName(question.stage)+' · '+soloMeta(s);
+ const meta=stageName(question.stage)+' · '+(2-s.totals.wrongCount)+' hata hakkı';
+ paintSoloRound(s);
  s.root.querySelector('[data-meta]').textContent=meta;
  updateSoloXp(s,false);
  s.root.querySelector('[data-word]').textContent=question.en;
@@ -367,7 +357,6 @@ function showQuestion(s,question){
  s.root.querySelectorAll('[data-pick]').forEach((button,i)=>{
   button.disabled=false;button.className='';button.textContent=question.options[i];
  });
- speakSoloWord(question.en);
 }
 async function answer(s,pick,retry=false){
  if(session!==s||!s.question||s.paused||(s.locked&&!retry))return;

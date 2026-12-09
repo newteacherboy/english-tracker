@@ -988,6 +988,8 @@ class PapiTreasureGame {
     const prompt = dialog.querySelector('[data-chest-prompt]');
     const options = dialog.querySelector('[data-chest-options]');
     const timer = dialog.querySelector('[role="timer"]');
+    const goal = dialog.querySelector('[data-chest-goal]');
+    const meter = dialog.querySelector('[data-chest-meter]');
     const sets = [
       ['Key', 'Anahtar', 'Köprü', 'Ağaç'],
       ['Clue', 'İpucu', 'Kapı', 'Kaya'],
@@ -1006,7 +1008,9 @@ class PapiTreasureGame {
     };
     const paint = () => {
       const seconds = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-      timer.textContent = seconds + ' sn · ' + count + '/3 işaret';
+      if(timer.textContent!==seconds+' sn')timer.textContent=seconds+' sn';
+      if(goal.textContent!==count+'/3 işaret')goal.textContent=count+'/3 işaret';
+      meter.toggleAttribute('data-urgent',seconds<=10);
       if (seconds) return true;
       cleanup();
       this._showToast('Süre doldu. Eksik işaret: ' + (3 - count) + '. Sandığı tekrar dene.', 'info');

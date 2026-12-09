@@ -537,7 +537,7 @@
             </div>
             <div class="sf-hud-pill">
               <svg viewBox="0 0 24 24" fill="#0284c7"><path d="M12 2 2 7l10 5 10-5-10-5zm0 9L2 6v6l10 5 10-5V6l-10 5zm0 6-10-5v4l10 5 10-5v-4l-10 5z"/></svg>
-              <div><div class="sf-hud-val" id="sfStage">Kule 1</div><small id="sfRound" role="timer"></small><div class="sf-hud-lbl">SEVİYE</div></div>
+              <div><div class="sf-hud-val" id="sfStage">Kule 1</div><small id="sfRound" class="dm-round-hud" role="timer" hidden></small><div class="sf-hud-lbl">SEVİYE</div></div>
             </div>
             <div class="sf-spacer"></div>
             <button type="button" class="sf-icon-btn" id="sfCamBtn" aria-label="Sapana dön">
@@ -1629,7 +1629,8 @@
     const whole = Math.ceil(roundTime);
     const display = 'Tur ' + roundNumber + ' · ' + state.wordsCorrect % 3 + '/3 kule · ' + whole + ' sn';
     const hud = root.querySelector('#sfRound');
-    if (hud.textContent !== display) hud.textContent = display;
+    hud.hidden=false;
+    if (hud.textContent !== display) {hud.textContent=display;hud.toggleAttribute('data-urgent',whole<=10);}
     if (whole === 0) {
       showEndScreen('Süre doldu. ' + (3 - state.wordsCorrect % 3) + ' kule daha gerekiyordu.');
       return true;
@@ -1814,7 +1815,7 @@
     state.paused = false;
     state.stage = 0;
     roundTime = 75;roundNumber = 1;
-    root.querySelector('#sfRound').textContent = '';
+    root.querySelector('#sfRound').hidden = true;
     state.xp = 0;
     state.wordsCorrect = 0;
     state.blocksSmashed = 0;

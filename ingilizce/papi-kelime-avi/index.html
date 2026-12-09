@@ -1,9 +1,10 @@
 <!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Papi Balıkçı</title>
 <link rel="stylesheet" href="../game-result.css?v=20261209-v3"><script src="../game-result.js?v=20261209-v3"></script>
+<link rel="stylesheet" href="../round-hud.css?v=1">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#071c28;color:white;font:600 15px system-ui;overscroll-behavior:none}main{position:relative;margin:auto;max-width:540px;height:100dvh;overflow:hidden;background:#085362}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header strong{font-size:18px;color:#082f3e}header span{background:#093145;color:#fce4a1;border-radius:20px;padding:8px 12px}.target{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#062a40e8;border:1px solid #99f1ec55;border-radius:16px;text-align:center;padding:6px 20px;white-space:nowrap;pointer-events:none}.target small{display:block;color:#a6eee7}.target b{font-size:clamp(16px,3.5vh,26px)}footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:14px;right:14px;text-align:center;pointer-events:none}#notice{min-height:23px;text-shadow:0 2px 5px #001322}button{pointer-events:auto;border:0;border-radius:18px;padding:12px 26px;font:800 15px system-ui;color:#331716;background:#ff9a76;box-shadow:0 4px #a7453d;cursor:pointer}button:disabled{opacity:.65}#end{position:absolute;inset:0;background:#001923cb;display:grid;place-items:center;text-align:center;padding:24px}#end[hidden]{display:none}article{background:#0e3b4a;padding:30px;border-radius:24px}h1{margin:0}
+*{box-sizing:border-box}body{margin:0;background:#071c28;color:white;font:600 15px system-ui;overscroll-behavior:none}main{position:relative;margin:auto;max-width:540px;height:100dvh;overflow:hidden;background:#085362}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header{z-index:3;gap:6px;inset-inline:8px}header .dm-round-hud{gap:4px;padding:3px 5px;font-size:clamp(10px,2.7vw,13px)}header .dm-round-hud[hidden]{display:none}.target{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#062a40e8;border:1px solid #99f1ec55;border-radius:16px;text-align:center;padding:6px 20px;white-space:nowrap;pointer-events:none}.target small{display:block;color:#a6eee7}.target b{font-size:clamp(16px,3.5vh,26px)}footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:14px;right:14px;text-align:center;pointer-events:none}#notice{min-height:23px;text-shadow:0 2px 5px #001322}button{pointer-events:auto;border:0;border-radius:18px;padding:12px 26px;font:800 15px system-ui;color:#331716;background:#ff9a76;box-shadow:0 4px #a7453d;cursor:pointer}button:disabled{opacity:.65}#end{position:absolute;inset:0;background:#001923cb;display:grid;place-items:center;text-align:center;padding:24px}#end[hidden]{display:none}article{background:#0e3b4a;padding:30px;border-radius:24px}h1{margin:0}
 
-header button{padding:7px 12px;font-size:13px;background:#062e43;color:#fff;box-shadow:none}
+header button{flex:none;min-height:38px;padding:6px 9px;font-size:12px;background:#062e43;color:#fff;box-shadow:none}
 footer{bottom:max(27px,env(safe-area-inset-bottom));left:97px;right:12px}
 #stick{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:12px;border-radius:50%;width:72px;height:72px;padding:0;display:grid;place-items:center;background:#b9f6ed23;border:1px solid #e4fffc4d;box-shadow:inset 0 0 14px #d9fff422;touch-action:none}
 #stick i{width:29px;height:29px;border-radius:50%;background:#dcfff76b;box-shadow:0 2px 8px #00283680}
@@ -14,13 +15,11 @@ footer{bottom:max(27px,env(safe-area-inset-bottom));left:97px;right:12px}
 .title small{letter-spacing:.18em;color:#b7ffed;font-weight:800}.title h1{font:800 clamp(35px,10vw,58px) Georgia,serif}.title p{margin:5px}
 .island{position:absolute;top:var(--y);left:var(--x);transform:translate(-50%,-50%);padding:9px 12px;white-space:nowrap;background:#082c3bd9;color:#fff7e3;border:1px solid #a8e1d074;box-shadow:0 4px 12px #012b3e90}
 #total{position:absolute;bottom:5%;width:100%;text-align:center;color:#fff0b2;text-shadow:0 2px 7px #001a29}
-#brief{position:absolute;inset:0;background:#001923c9;display:grid;place-items:center;padding:22px;text-align:center}#brief[hidden]{display:none}#brief article{max-width:340px}#mission{font-size:11px}.island:disabled{opacity:.85;color:#d4e3e3}#quota{position:absolute;inset:0;background:#001923e5;display:grid;place-items:center;padding:20px;text-align:center}#quota[hidden]{display:none}#quota button{display:block;margin:12px auto}#quota article{max-width:360px}#mission{display:grid;justify-items:center;gap:5px;margin:6px -10px 2px;padding:7px 10px;background:#123c53;border:1px solid #8ae5de7a;border-radius:10px;color:#e3fffb;font-size:clamp(10px,2.8vw,13px)}
-#mission b{font-size:inherit}#mission strong{color:#ffe0a2;font-size:1.04em}#mission span{display:flex;gap:10px}#mission .complete{color:#a8ffd7}
-#mission[data-ready="true"]{border-color:#ffcf76;background:#284339}
+#brief{position:absolute;inset:0;background:#001923c9;display:grid;place-items:center;padding:22px;text-align:center}#brief[hidden]{display:none}#brief article{max-width:340px}.island:disabled{opacity:.85;color:#d4e3e3}#quota{position:absolute;inset:0;background:#001923e5;display:grid;place-items:center;padding:20px;text-align:center}#quota[hidden]{display:none}#quota button{display:block;margin:12px auto}#quota article{max-width:360px}#fish-round .complete{color:#a8ffd7}.target{width:max-content;padding:5px 14px;max-width:calc(100% - 16px);white-space:normal}.target[hidden]{display:none}
 </style>
-<main><canvas aria-label="Kelimeli balıkların yüzdüğü oyun alanı"></canvas><header><button id="map">‹ Harita</button><span id="clock" role="timer"></span><span id="score"></span></header><div class="target"><small id="region"></small><b id="word"></b><div id="mission" role="status"><strong></strong><span><b id="relicGoal"></b><b id="streakGoal"></b></span></div></div><footer><div id="notice" aria-live="polite"></div></footer><button id="stick" aria-label="Tekneyi sola veya sağa sür"><i></i></button>
+<main><canvas aria-label="Kelimeli balıkların yüzdüğü oyun alanı"></canvas><header><button id="map" type="button">‹ Harita</button><div id="fish-round" class="dm-round-hud" hidden><b id="clock" class="dm-round-time" role="timer"></b><span id="score"></span><span class="dm-round-divider" aria-hidden="true"></span><span id="relicGoal"></span><span id="streakGoal"></span><span id="faultGoal"></span></div></header><div class="target" hidden><small id="region"></small><b id="word"></b></div><footer><div id="notice" aria-live="polite"></div></footer><button id="stick" aria-label="Tekneyi sola veya sağa sür"><i></i></button>
 <section id="home"><div class="title"><small>DİJİMEDU</small><h1>Papi Balıkçı</h1><p>Avlanacağın adayı seç.</p></div><button class="island" style="--x:29%;--y:32%">Mercan Koyu</button><button class="island" style="--x:71%;--y:48%">Bazalt Burnu</button><button class="island" style="--x:32%;--y:68%">Volkan Adası</button><div id="total"></div></section>
-<section id="brief" hidden><article><h1 id="chapterTitle"></h1><p id="story"></p><p id="goals"></p><button onclick="showMap()">Harita</button> <button id="sail">Denize açıl</button></article></section><section id="quota" hidden><article><h1>Günlük hakların bitti</h1><p id="quotaNote">Ücretsiz hesaplarla günde iki kez oynayabilirsin.</p><button id="watch">Reklam izle oyna</button><button id="premium">Premium ile sınırsız oyna</button><button id="quotaBack">Haritaya dön</button></article></section><section id="end" hidden><article><h1 id="endTitle">Bölge tamamlandı!</h1><p id="result"></p><button id="again">Haritaya dön</button></article></section></main>
+<section id="brief" hidden><article><h1 id="chapterTitle"></h1><p id="story"></p><p id="goals"></p><button id="sail">Denize açıl</button></article></section><section id="quota" hidden><article><h1>Günlük hakların bitti</h1><p id="quotaNote">Ücretsiz hesaplarla günde iki kez oynayabilirsin.</p><button id="watch">Reklam izle oyna</button><button id="premium">Premium ile sınırsız oyna</button><button id="quotaBack">Haritaya dön</button></article></section><section id="end" hidden><article><h1 id="endTitle">Bölge tamamlandı!</h1><p id="result"></p><button id="again">Haritaya dön</button></article></section></main>
 <script src="../game-sounds/arcade-audio.js"></script>
 <script>
 const soundscape=dmArcadeAudio('fishing-cove');
@@ -85,12 +84,11 @@ function resize(){const box=canvas.getBoundingClientRect();w=box.width;h=box.hei
 new ResizeObserver(resize).observe(canvas);resize();
 function hud(){
  const [band,,,needed,chain]=chapters[level];
- score.textContent=(round===8?'✓ ':'')+'Balık '+round+'/8 · '+faults+'/3 hata';
+ score.textContent=(round===8?'✓ ':'')+'Balık '+round+'/8';
+ get('#faultGoal').textContent=faults+'/3 hata';
  get('#region').textContent=regions[area]+' · '+band;
- const mission=get('#mission'),relicGoal=get('#relicGoal'),streakGoal=get('#streakGoal');
- mission.dataset.ready=String(round===8&&found<needed);
- mission.querySelector('strong').textContent=found<needed?'Görev · '+relics[area]+' topla':best<chain?'Görev · Doğru balık serisi yap':'Görev hedefleri hazır';
- relicGoal.textContent=(found>=needed?'✓ ':'✦ ')+relics[area]+' '+Math.min(found,needed)+'/'+needed;
+ const relicGoal=get('#relicGoal'),streakGoal=get('#streakGoal');
+ relicGoal.textContent=(found>=needed?'✓ ':'')+relics[area]+' '+Math.min(found,needed)+'/'+needed;
  streakGoal.textContent=(best>=chain?'✓ ':'')+'Seri '+Math.min(best,chain)+'/'+chain;
  relicGoal.classList.toggle('complete',found>=needed);
  streakGoal.classList.toggle('complete',best>=chain);
@@ -105,7 +103,15 @@ function setup(){
  word.textContent=tr;hud();
  fish=labels.map(([label],i)=>({label,hue:palette[i],shape:i,phase:Math.random()*6.28,lane:(i+question)%4,u:.24+Math.random()*.52,y:0,x:0,facing:Math.random()<.5?-1:1,turn:now+1+Math.random()*2,speed:fishSpeed()}));
 }
+function setFishHud(state){
+ const onMap=state==='map',map=get('#map');
+ map.textContent=onMap?'×':'‹ Harita';
+ map.setAttribute('aria-label',onMap?'Oyundan çık':'Haritaya dön');
+ get('#fish-round').hidden=state!=='playing';
+ get('.target').hidden=state!=='playing';
+}
 function brief(index){
+ setFishHud('brief');
  soundscape.playMusic(false);
  active=false;home.hidden=true;end.hidden=true;get('#brief').hidden=false;
  level=index;area=Math.floor(index/2);
@@ -117,11 +123,13 @@ function brief(index){
 function play(){
  if(!takePlay())return;
  soundscape.playMusic(true);
+ setFishHud('playing');
  special=null;specialAt=now+9+Math.random()*9;
  active=true;deadline=performance.now()+roundSeconds[level]*1000;faults=0;get('#brief').hidden=true;correctAnswers=[];round=0;question=0;deck=shuffled(wordBank[level]);found=0;streak=0;best=0;
  boat=.5;line=null;bonus=null;bonusAt=now+(level===0?1:2);notice.textContent='Doğru balığa dokun. Parlayan görev parçasını da yakala.';setup()
 }
 function showMap(){
+ setFishHud('map');
  soundscape.playMusic(false);
  clearTimeout(nextRound);session=false;special=null;flash=null;get('#quota').hidden=true;saveProgress();refreshQuota();
  active=false;line=null;bonus=null;stickPointer=null;steer=0;stick.firstElementChild.style.transform='';
@@ -245,6 +253,7 @@ function drawSpecial(){
  ctx.restore()
 }
 function finish(title,message){
+ setFishHud('end');
  soundscape.playMusic(false);
  active=false;session=false;special=null;clearTimeout(nextRound);
  get('#endTitle').textContent=title;get('#result').textContent=message;
@@ -336,7 +345,7 @@ function frame(ms){
  if(active){
   const seconds=Math.max(0,Math.ceil((deadline-ms)/1000));
   const clock=get('#clock'),clockText=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
-  if(clock.textContent!==clockText)clock.textContent=clockText;
+  if(clock.textContent!==clockText){clock.textContent=clockText;get('#fish-round').toggleAttribute('data-urgent',seconds<=10);}
   if(ms>=deadline){
    const [,,,needed,chain]=chapters[level];
    const missing=[];
@@ -385,7 +394,13 @@ stick.onpointerdown=e=>{if(stickPointer!==null)return;stickPointer=e.pointerId;s
 stick.onpointermove=e=>{if(e.pointerId===stickPointer)steerTo(e)};
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(e.pointerId!==stickPointer)return;stickPointer=null;steer=0;stick.firstElementChild.style.transform=''};
 document.querySelectorAll('.island').forEach((button,i)=>button.onclick=()=>brief(Math.min(i*2+1,Math.max(i*2,unlocked))));
-get('#map').onclick=get('#again').onclick=showMap;
+get('#again').onclick=showMap;
+get('#map').onclick=()=>{
+ if(!home.hidden){
+  if(host?.close)host.close();
+  else location.href='../';
+ }else showMap();
+};
 get('#sail').onclick=play;
 get('#quotaBack').onclick=showMap;
 get('#watch').onclick=async()=>{

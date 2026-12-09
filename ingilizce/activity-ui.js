@@ -254,7 +254,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const el=document.createElement('section');el.className='papi-farm-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Papi Farm');
   el.dataset.previousOverflow=document.body.style.overflow;
   const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=requestFarmExit;
-  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261209-rounds&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
+  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261209-hud&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
  }
  function checkFarmLaunch(token){
   if(farmCheckedToken===token&&farmLaunchChecked)return;
@@ -392,10 +392,10 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  function openDortnalaFrame(){
   const dialog=document.createElement('dialog');
   dialog.setAttribute('aria-label','Papi Dörtnala');
-  Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',border:'0'});
+  Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',border:'0',boxSizing:'border-box',paddingTop:'max(36px, env(safe-area-inset-top))',background:'#fff6e5'});
   const frame=document.createElement('iframe');
   frame.title='Papi Dörtnala';
-  frame.src='papi-dortnala/index.html?v=1';
+  frame.src='papi-dortnala/index.html?v=2&embedded=1';
   frame.style.cssText='display:block;width:100%;height:100%;border:0';
   const origin=document.activeElement;
   frame.dmDortnalaClose=()=>dialog.close();
@@ -517,8 +517,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    }
    const overlay=document.createElement('div');
    overlay.className='papi-farm-overlay';
-   overlay.innerHTML='<button class="papi-farm-close" aria-label="Oyuna son ver">×</button><iframe title="Papi Balıkçı" allow="autoplay"></iframe>';
-   overlay.querySelector('button').onclick=closeKelimeAvi;
+   overlay.innerHTML='<iframe title="Papi Balıkçı" allow="autoplay"></iframe>';
    window.dmKelimeAviSession={
     id:String(status.student_id||id).toLocaleLowerCase('tr'),
     unlimited:previewFromStatus(status)||status.plan==='premium_pro',
@@ -536,7 +535,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     }
    };
    kelimeAviOverlay=overlay;
-   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=5-rounds';
+   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=6-hud';
    document.body.append(overlay);
    window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
   }catch{window.yoToast?.('Papi Balıkçı açılamadı. Tekrar dene.');}
@@ -600,7 +599,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     start:level=>window.dmArcadeRewards.start('kafa',level),
     complete:(round,result,onSaved)=>window.dmArcadeRewards.complete(round,result,onSaved)
    };
-   frame.src='papi-kafa-kupasi/solo.html?v=20261209-rounds';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261209-hud';
    const closeMessage=event=>{
     if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
    };

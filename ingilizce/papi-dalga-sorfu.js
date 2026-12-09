@@ -479,7 +479,7 @@
               <div class="ds-timer-txt"><b id="dsTimer">14</b><small>sn</small></div>
             </div>
             <div class="ds-word-center">
-              <div id="dsTour" role="status"></div><div class="ds-word-sub" id="dsWordSub">SEVİYEN · DOĞRU NİLÜFERİ YAKALA</div>
+              <div id="dsTour" class="dm-round-hud" hidden></div><div class="ds-word-sub" id="dsWordSub">SEVİYEN · DOĞRU NİLÜFERİ YAKALA</div>
               <div class="ds-word-main" id="dsWord">science lab</div>
             </div>
             <button type="button" class="ds-speak-btn" id="dsSpeakBtn" aria-label="Tekrar dinle">
@@ -1470,6 +1470,7 @@
       }
       const goal = root.querySelector('#dsTour');
       const goalText = timed ? 'Tur ' + tour + ' · ' + (state.wordsCaught % SURF_TARGET) + '/' + SURF_TARGET + ' doğru' : '';
+      goal.hidden=!timed;
       if (goal.textContent !== goalText) goal.textContent = goalText;
 
       if (state.shieldTime > 0) {

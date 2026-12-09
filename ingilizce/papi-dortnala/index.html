@@ -3,19 +3,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Papi Dörtnala</title>
-<link rel="stylesheet" href="../game-result.css?v=20261209-v3">
+<link rel="stylesheet" href="../game-result.css?v=20261209-v3"><link rel="stylesheet" href="../round-hud.css?v=1">
 <script defer src="../game-result.js?v=20261209-kartopu"></script>
-<script defer src="game.js?v=1"></script>
+<script defer src="game.js?v=2"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#fff6e5;color:#472923;font:600 17px system-ui}
-main{width:min(100%,680px);margin:auto;padding:16px max(18px,env(safe-area-inset-left)) max(18px,env(safe-area-inset-bottom))}
+main{width:min(100%,680px);margin:auto;padding:calc(16px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+html.embedded main{padding-top:10px}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px}
-h1{font-size:clamp(22px,6vw,34px);margin:4px 0 12px}
+h1{font-size:clamp(22px,6vw,34px);margin:0;line-height:1.08}
+header{margin-bottom:12px}
+#close{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:14px;background:#f2dfce;color:#572922;font-size:25px;line-height:1}
+#intro{padding:14px 15px 16px;background:#fffdf6;border:1px solid #ebd8bc;border-radius:18px;text-align:center}
+#intro p{margin:10px auto 14px;max-width:35ch;font-size:15px;line-height:1.45}
+#start{width:min(100%,350px);min-height:46px}
+#progress{margin-bottom:8px}
 button{border:0;border-radius:13px;background:#b84034;color:white;font:inherit;padding:12px 18px;cursor:pointer}
 button:disabled{opacity:.48;cursor:default}
 button:focus-visible{outline:3px solid #164f67;outline-offset:4px}
-#track{position:relative;overflow:hidden;display:grid;place-items:center;min-height:210px;max-height:42vh;aspect-ratio:16/9;border-radius:22px;background:#315c38 url('../games-assets/launch-dortnala.webp') center/cover}
+#track{position:relative;overflow:hidden;display:grid;place-items:center;width:100%;min-height:0;max-height:42dvh;aspect-ratio:16/9;border-radius:22px;background:#315c38 url('../games-assets/launch-dortnala.webp') center/cover}
 #track.running::after{content:'';position:absolute;inset:74% -40% 0;background:repeating-linear-gradient(90deg,#c69665 0 9%,#ba8353 9% 11%);transform:perspective(110px) rotateX(22deg);animation:run-track .75s linear infinite}
 @keyframes run-track{to{background-position:124px 0}}
 #rider{position:absolute;z-index:1;bottom:8%;font-size:clamp(32px,12vw,62px);filter:drop-shadow(0 4px 4px #442718a0);transition:transform .2s}
@@ -31,10 +38,10 @@ button:focus-visible{outline:3px solid #164f67;outline-offset:4px}
 </style>
 <main>
 <header><h1>Papi Dörtnala</h1><button id="close" type="button" aria-label="Oyunu kapat">×</button></header>
+<div id="progress" class="dm-round-hud" hidden><span id="gate-count"></span><b id="gate-time" class="dm-round-time" role="timer"></b></div>
 <div id="track" aria-hidden="true"><span id="rider" hidden>🏇</span></div>
-<section id="intro"><p>60 saniyede 5 doğru kelime kapısından geç ve bitişe ulaş. İkinci turdan itibaren engellerin üstünden zıpla.</p><button type="button" id="start">Parkura çık</button></section>
+<section id="intro"><div class="dm-round-hud">5 doğru kapı <span class="dm-round-divider" aria-hidden="true"></span><b class="dm-round-time">60 sn</b></div><p>Doğru kelime kapılarından geçip bitişe ulaş. İkinci turda engellerin üstünden zıpla.</p><button type="button" id="start">Parkura çık</button></section>
 <section id="race" hidden>
- <strong id="progress" role="timer"></strong>
  <h2 id="prompt" lang="en"></h2>
  <div id="action"></div>
  <p id="feedback" role="status"></p>

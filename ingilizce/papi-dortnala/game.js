@@ -1,5 +1,7 @@
 'use strict';
 
+if(new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('embedded');
+
 const get = id => document.getElementById(id);
 const gates = [
   ['Horse', 'At', 'Kedi'], ['Jump', 'Zıpla', 'Dur'], ['Road', 'Yol', 'Nehir'],
@@ -23,8 +25,10 @@ function button(label, action) {
 function tick() {
   if (!running) return false;
   const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-  const progress = 'Tur ' + turn + ' · ' + cleared + '/' + target + ' kapı · ' + left + ' sn';
-  if (get('progress').textContent !== progress) get('progress').textContent = progress;
+  const goal='Tur '+turn+' · '+cleared+'/'+target+' kapı';
+  if(get('gate-count').textContent!==goal)get('gate-count').textContent=goal;
+  if(get('gate-time').textContent!==left+' sn')get('gate-time').textContent=left+' sn';
+  get('progress').toggleAttribute('data-urgent',left<=10);
   if (left) return true;
   finish();
   return false;
@@ -83,6 +87,7 @@ function beginTurn(next) {
   running = true;
   get('intro').hidden = true;
   get('race').hidden = false;
+  get('progress').hidden = false;
   get('rider').hidden = false;
   get('track').classList.add('running');
   get('feedback').textContent = '';

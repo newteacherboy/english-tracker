@@ -1,0 +1,40 @@
+/* Compact round information placed in each game's existing HUD. */
+.dm-round-hud {
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ max-width:100%;min-width:0;padding:4px 8px;border:1px solid #bbeced54;border-radius:999px;
+ background:#0c2f47;color:#f3fbff;font:800 clamp(11px,2.9vw,14px)/1.25 system-ui;
+ white-space:nowrap;font-variant-numeric:tabular-nums;pointer-events:none;
+}
+.dm-round-hud[hidden]{display:none!important}
+.dm-round-hud .dm-round-time {color:#ffe396}
+.dm-round-hud[data-urgent] {border-color:#ffb3a9}
+.dm-round-hud[data-urgent] .dm-round-time,
+.dm-round-hud.dm-round-time[data-urgent] {color:#ffd5cd;background-color:#742e35}
+.dm-round-hud .dm-round-time {padding:2px 5px;border-radius:8px}
+.dm-round-hud .dm-round-divider {width:1px;align-self:stretch;background:#bbeced54}
+.ds-word-center .dm-round-hud {padding:2px 8px;margin:0 auto 3px;background:#092a43}
+.sf-hud-pill:has(#sfRound:not([hidden])) {padding-block:4px}
+.sf-hud-pill #sfRound {margin-top:2px;padding:2px 6px;font-size:11px}
+.sf-hud-pill:has(#sfRound:not([hidden])) .sf-hud-lbl {display:none}
+#goal-round {margin-left:auto;padding:3px 7px}
+#game .question-top :is(#goal-listen-wrap,#goal-round) {display:inline-flex;align-items:center}
+#game .question-top #goal-listen-wrap {gap:5px}
+#game .question-top #goal-round[hidden] {display:none!important}
+#game .question-top .dm-round-hud span {font:inherit;letter-spacing:0;text-transform:none;color:inherit}
+#game .question-top .dm-round-hud .dm-round-time {color:#ffe396}
+#game .question-top .dm-round-hud[data-urgent] .dm-round-time {color:#ffd5cd}
+#game .question-top #goal-instruction {min-width:0;margin-right:6px;font-size:clamp(9px,2.65vw,12px)}
+#game:has(#goal-round:not([hidden])) #caption {display:none}
+#dmKartopu .kt-personal-meters {position:absolute;z-index:4;top:8px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:7px;pointer-events:none}
+#dmKartopu .kt-personal-meters .kt-xp-hud {position:relative;top:auto;left:auto;transform:none;margin:0;padding:4px 9px;min-width:0;font-size:1rem}
+#dmKartopu .kt-personal-meters .dm-round-hud {gap:4px}
+@media(max-width:350px){#game .question-top #goal-instruction{letter-spacing:0}
+ #goal-round,.dm-round-hud{gap:4px}
+}
+#dmKartopu .kt-personal-meters .kt-xp-hud.is-pop {animation-name:dmRoundXpPop}
+@keyframes dmRoundXpPop {40%{transform:scale(1.16);box-shadow:0 4px 0 #b45309,0 0 22px #facc15aa}}
+#match-target {text-align:center;white-space:normal}
+#shiftClock {justify-self:start;align-self:center}
+#chest-round .dm-round-hud {margin:2px 0 10px}
+#chest-round .dm-round-hud [role=timer] {min-width:43px;text-align:center}
+.dm-farm-order-meter {display:flex;width:max-content;margin:0 auto 8px}

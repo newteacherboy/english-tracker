@@ -163,8 +163,10 @@ function farmOrder(){
   const target={[crop]:cropGoal,[animal]:animalGoal};
   const picked={[crop]:0,[animal]:0};
   const deadline=performance.now()+90000;
-  const wrap=elem('div'),timer=elem('strong','','90 sn');
-  timer.setAttribute('role','timer');
+  const wrap=elem('div'),meter=elem('div','dm-round-hud dm-farm-order-meter');
+  const turn=elem('span','','Tur '+(orderIndex+1));
+  const timer=elem('strong','dm-round-time','90 sn');
+  timer.setAttribute('role','timer');meter.append(turn,timer);
   const progress=elem('p','',''),choices=elem('div','seed-grid');
   const deliver=actionButton('Siparişi teslim et',()=>{
    if(!tick()||deliver.disabled)return;
@@ -184,7 +186,7 @@ function farmOrder(){
   const tick=()=>{
    if(sheetType!=='order'||$('modal').hidden){clearInterval(clock);return false;}
    const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));
-   if(timer.textContent!==left+' sn')timer.textContent=left+' sn';
+   if(timer.textContent!==left+' sn'){timer.textContent=left+' sn';meter.toggleAttribute('data-urgent',left<=10);}
    if(left)return true;
    clearInterval(clock);
    const missing=Object.keys(target).filter(key=>picked[key]<target[key]).map(key=>(target[key]-picked[key])+' '+F.ITEMS[key].name);
@@ -208,7 +210,7 @@ function farmOrder(){
    button.prepend(art(key,'seed-art'));
    choices.append(button);
   }
-  wrap.append(timer,progress,choices,deliver);
+  wrap.append(meter,progress,choices,deliver);
   update();
   openSheet('SİPARİŞ TURU','Tur '+(orderIndex+1)+' · Ürünleri kasaya koy',wrap,'order');
   clock=setInterval(tick,150);
