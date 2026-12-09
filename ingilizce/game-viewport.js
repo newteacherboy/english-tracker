@@ -232,8 +232,8 @@
   return button.getAttribute('aria-pressed')==='false';
  }
  function frame(root){
-  // Premium skill games already own one safe-area-aware toolbar.
-  if(root.id==='premiumSkillGame')return;
+  // Premium skill games and Kartopu already own one safe-area-aware toolbar.
+  if(root.id==='premiumSkillGame'||root.id==='dmKartopu')return;
   let strip=root.querySelector(':scope > .dm-game-frame');
   if(!strip){
    strip=document.createElement('div');strip.className='dm-game-frame';

@@ -207,16 +207,41 @@ function bindSeason(s){
  update();
 }
 function arenaMarkup(extra){
- return '<div class="kt-game"><header class="kt-game-head"><button type="button" data-close aria-label="Oyunu kapat">✕</button>'+
+ return '<div class="kt-game"><header class="kt-game-head"><button type="button" data-pause class="kt-pause-btn" aria-label="Oyunu duraklat">⏸</button>'+
   '<div class="kt-heading"><strong>'+title+'</strong><small data-meta></small></div>'+seasonControls()+'</header>'+
   '<div class="kt-stage"><canvas aria-hidden="true"></canvas>'+extra+'</div></div>';
+}
+function togglePause(s){
+ if(session!==s||s.finished)return;
+ const existing=s.root.querySelector('.kt-pause-overlay');
+ if(existing){
+  existing.remove();
+  if(s.pausedLeft!=null){
+   s.endsAt=performance.now()+s.pausedLeft;
+   s.pausedLeft=null;
+  }
+  s.paused=false;
+  return;
+ }
+ s.paused=true;
+ if(s.classroom&&s.endsAt)s.pausedLeft=Math.max(0,s.endsAt-performance.now());
+ const overlay=document.createElement('div');
+ overlay.className='kt-pause-overlay';
+ overlay.setAttribute('role','dialog');
+ overlay.setAttribute('aria-modal','true');
+ overlay.setAttribute('aria-label','Oyun duraklatıldı');
+ overlay.innerHTML='<div class="kt-pause-card"><h3>⏸ Oyun Duraklatıldı</h3><p>Hazır olduğunda kaldığın yerden devam edebilirsin.</p><div class="kt-pause-actions"><button type="button" class="kt-main" data-resume>▶ Devam Et</button><button type="button" class="kt-pause-exit" data-exit>Oyundan Çık</button></div></div>';
+ overlay.querySelector('[data-resume]').onclick=()=>togglePause(s);
+ overlay.querySelector('[data-exit]').onclick=()=>{overlay.remove();s.paused=false;requestClose(s);};
+ s.root.append(overlay);
 }
 function connectArena(s,count){
  s.arena?.stop();
  s.arena=window.dmKartopuArena(s.root.querySelector('canvas'));
  s.arena.players(count,s.classroom);
  bindSeason(s);
- s.root.querySelector('[data-close]').onclick=()=>requestClose(s);
+ const pauseBtn=s.root.querySelector('[data-pause]');
+ if(pauseBtn)pauseBtn.onclick=()=>togglePause(s);
 }
 function intro(s,access){
  const quotaText=access.remaining===null?'✨ Sınırsız oyun hakkı':'❄️ Bugün kalan oyun hakkın: '+access.remaining;
@@ -479,6 +504,7 @@ function startClassroom(s,deck,names){
  const timerEl=s.root.querySelector('[data-timer]');
  const metaEl=s.root.querySelector('[data-meta]');
  const tick=()=>{
+  if(s.paused)return;
   const left=Math.max(0,Math.ceil((s.endsAt-performance.now())/1000));
   if(metaEl)metaEl.textContent=left+' sn';
   if(timerEl){
