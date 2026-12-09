@@ -210,14 +210,7 @@
 }
 
 body .ld-layer.dm-sapan-wait { z-index: 100000147; }
-.dm-matchboard.dm-matchboard-sapan {
-  --dm-match-accent: #ffd087;
-  --dm-match-alt: #c3a0ff;
-  --dm-match-back: #58267f;
-  --dm-match-night: #190d32;
-  --dm-match-muted: #f5e8ff;
-  --dm-arena-art: url('friends-assets/match-scoreboard-sapan.png');
-}
+/* Sapan Düellosu da ortak Papi vs Gölge eşleştirme ekranını (matchmaking-scoreboard.css) kullanır. */
 /* Keep the three arena actions on the same frame. */
 #dmDuelHome.dm-duel-page {
   height: 100dvh;
