@@ -171,7 +171,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="bottom-nav.css?v=20261208-xp-profile">
 <link rel="preload" as="style" href="student-panels.css?v=20261210-duel-chat-team">
 <link rel="preload" as="style" href="portal-secondary-extracted.css?v=20261015-1">
-<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261210-centre-streak">
+<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261211-game-notices">
 <link rel="preload" as="script" href="app-js/i02-jokerturubaslat.js?v=41524e631a">
 <link rel="preload" as="script" href="papi-video/catalog.js?v=1">
 <link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261209-papi-automic">
@@ -695,6 +695,11 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                     <hr style="border:0; border-top:1px solid #e2e8f0; margin:12px 0;">
                     <h4 class="dm-teacher-form-title">Yeni Duyuru Oluştur</h4>
+                    <div class="rubric-field" id="dmGameNoticeFields" hidden>
+                        <label for="dmGameNoticeSelect">Tam ekran oyun duyurusu</label>
+                        <select id="dmGameNoticeSelect"><option value="">Standart duyuru</option></select>
+                        <button type="button" id="dmGameNoticePreview" hidden>Önizle</button>
+                    </div>
                     <div class="rubric-field">
                         <label>Başlık:</label>
                         <input type="text" id="duyuruBaslikInput" placeholder="Örn: Yeni Özellik Eklendi!">
@@ -2265,7 +2270,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                 </div>
             </div>
-            <script src="app-js/i01-raporlarimac.js?v=20261210-centre-streak"></script>
+            <script src="app-js/i01-raporlarimac.js?v=20261211-game-notices"></script>
         <div class="rubric-modal" id="gizlilikModal">
             <div class="rubric-content legal-modal-content">
                 <button class="game-close-btn" aria-label="Gizlilik bilgisini kapat" onclick="document.getElementById('gizlilikModal').style.display='none'">✕</button>
@@ -7174,7 +7179,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="papi-kartopu/game.css?v=20261210-exit-fix">
 <script defer src="papi-kartopu/arena.js?v=2-duel"></script>
 <script defer src="papi-kartopu/game.js?v=20261210-exit-fix"></script>
-<script defer src="activity-ui.js?v=20261211-papi-dortnala"></script>
+<script defer src="activity-ui.js?v=20261211-game-notices"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3-4p-fit" media="print" data-dm-later>
 <link rel="stylesheet" href="classroom-setup.css?v=20261207-fit">
 <script defer src="cumle-yarisi.js?v=20261207-classroom-fit"></script>
@@ -7182,7 +7187,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="halat-cekme.js?v=20261210-centre-streak"></script>
 <script defer src="navigation-history.js?v=20261205-profile-dock"></script>
 <script defer src="phone-orientation.js?v=20261210-1"></script>
-<script defer src="bottom-nav.js?v=20261211-duel-shelf"></script>
+<script defer src="bottom-nav.js?v=20261211-game-notices"></script>
 <script defer src="profile-badges.js?v=20261206-no-teacher-chat"></script>
 <link rel="stylesheet" href="weekly-ui.css?v=20261201-member-gems">
 <script defer src="feature-catalog.js?v=20261128-retired-final-no-meteor"></script>
@@ -7256,7 +7261,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 @media(max-height:680px){#bzPerde:has(> .bz-oyun.dm-question-panel) #bzAlan .bz-kart2{height:clamp(44px,9vh,65px)!important}#bzPerde:has(> .bz-oyun.dm-question-panel) #bzAlan .bz-ipucu{margin:2px 0 5px!important}#bzPerde:has(> .bz-oyun.dm-question-panel)>#bzJokerler .bz-jk{padding:2px!important}}
 </style>
 <link rel="stylesheet" href="account-settings.css?v=20261025-energy-menu-1"><script defer src="account-settings.js?v=20261114-plans"></script><script defer src="kisisel-bilgiler.js?v=20261210-teacher-invite-fix"></script><script defer src="student-management.js?v=20261208-teacher-dialog-layer"></script><script defer src="contact-policy.js?v=20261118-hiz"></script><script defer src="sifre-islem.js?v=20261027-password-6"></script><script defer src="ekonomi.js?v=20261113-no-jokers"></script>
-<link rel="stylesheet" href="goal-announcements.css?v=1"><script defer src="goal-announcements.js?v=3"></script>
+<link rel="stylesheet" href="goal-announcements.css?v=1"><script defer src="goal-announcements.js?v=20261211-game-notices"></script>
 <link rel="stylesheet" href="progress-ui.css?v=1">
 <link rel="stylesheet" href="progression-ui.css?v=20261210-duel-level"><script defer src="progression-ui.js?v=20261210-duel-level"></script>
 <link rel="stylesheet" href="game-feedback.css?v=1"><script defer src="shared-voice.js?v=20261210-reunlock"></script><script defer src="game-feedback.js?v=20261209-tts-fix"></script>
@@ -7392,8 +7397,9 @@ window.dmClassicGameAudio={
 </script>
 <link rel="stylesheet" href="eight-game-fullscreen.css?v=20261020-fit-v1" media="print" data-dm-later>
 <script defer src="eight-game-fullscreen.js?v=20261025-close-1"></script>
-<link rel="stylesheet" href="teacher-portal.css?v=20261207-classroom-perf" media="print" data-dm-later><script defer src="teacher-school-locations.js?v=20261106"></script><script defer src="teacher-portal.js?v=20261208-teacher-connections"></script><script defer src="mobile-app-nudge.js?v=20261204-1"></script><link rel="stylesheet" href="teacher-invites.css?v=20261130-teacher-qr"><script defer src="teacher-invites.js?v=20261130-teacher-qr"></script><script defer src="teacher-classes.js?v=20261207-classroom-perf"></script><link rel="stylesheet" href="teacher-classroom.css?v=20261207-classroom-perf" media="print" data-dm-later><script defer src="teacher-classroom.js?v=20261207-classroom-perf"></script><script defer src="admin-gift.js?v=20261115-role-1"></script><script defer src="admin-ads.js?v=20261115-role-1"></script><script defer src="admin-push.js?v=20261115-role-1"></script><script defer src="admin-online.js?v=20261118-1"></script><link rel="stylesheet" href="teacher-splash-control.css?v=20261030-1" media="print" data-dm-later><script defer src="teacher-splash-control.js?v=20261118-zirve-publish"></script>
-<script defer src="announcements.js?v=20261028-kota-1"></script>
+<link rel="stylesheet" href="teacher-portal.css?v=20261207-classroom-perf" media="print" data-dm-later><script defer src="teacher-school-locations.js?v=20261106"></script><script defer src="teacher-portal.js?v=20261211-game-notices"></script><script defer src="mobile-app-nudge.js?v=20261204-1"></script><link rel="stylesheet" href="teacher-invites.css?v=20261130-teacher-qr"><script defer src="teacher-invites.js?v=20261130-teacher-qr"></script><script defer src="teacher-classes.js?v=20261207-classroom-perf"></script><link rel="stylesheet" href="teacher-classroom.css?v=20261207-classroom-perf" media="print" data-dm-later><script defer src="teacher-classroom.js?v=20261207-classroom-perf"></script><script defer src="admin-gift.js?v=20261115-role-1"></script><script defer src="admin-ads.js?v=20261115-role-1"></script><script defer src="admin-push.js?v=20261115-role-1"></script><script defer src="admin-online.js?v=20261118-1"></script><link rel="stylesheet" href="teacher-splash-control.css?v=20261030-1" media="print" data-dm-later><script defer src="teacher-splash-control.js?v=20261118-zirve-publish"></script>
+<link rel="stylesheet" href="game-notices.css?v=1"><script defer src="game-notices.js?v=1"></script>
+<script defer src="announcements.js?v=20261211-game-notices"></script>
 <link rel="stylesheet" href="word-goal-teams.css?v=1" media="print" data-dm-later>
 <script defer src="word-goal-teams.js?v=2"></script>
 <link rel="stylesheet" href="kelime-golu.css?v=20261201-teacher-art" media="print" data-dm-later>

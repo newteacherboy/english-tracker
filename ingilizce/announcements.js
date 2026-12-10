@@ -11,16 +11,28 @@ function account(){
 }
 const ready=()=>!!document.querySelector('#tpTeacherHome.is-visible,#tpDashboard.is-visible')||document.getElementById('panel-alani')?.style.display==='block';
 let nextShowAt=0;
+let gameDialog=null, gameReceiptRetry=0;
 let owner='',since=Date.now(),lastPoll=0,loading=false,shown=null,elapsed=0,clock=Date.now(),queue=[],seen=new Set(),receipts=new Set();
 async function request(op,t,data={}){
  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
  try{const r=await fetch(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({islem:op,t,...data})});const d=await r.json();if(!r.ok||!d.ok)throw Error(d.mesaj||'Duyuru alınamadı.');return d;}finally{clearTimeout(timeout);}
 }
-function reset(){owner=account();since=Date.now();nextShowAt=since+3500;lastPoll=0;loading=false;shown=null;elapsed=0;queue=[];seen=new Set();receipts=new Set();const el=overlay();if(el){el.style.display='none';el.classList.remove('dm-papi-held');delete el.dataset.teacherAdminAnnouncement;}}
+function reset(){const previous=gameDialog;gameDialog=null;previous?.close();owner=account();since=Date.now();nextShowAt=since+3500;lastPoll=0;loading=false;shown=null;elapsed=0;queue=[];seen=new Set();receipts=new Set();const el=overlay();if(el){el.style.display='none';el.classList.remove('dm-papi-held');delete el.dataset.teacherAdminAnnouncement;}}
 async function saveReceipts(t){for(const id of [...receipts]){if(t!==account()||t!==owner)return;try{await request('announcementRead',t,{id});if(t===owner)receipts.delete(id);}catch{return;}}}
 function present(d,t){
- if(t!==owner||t!==account()||seen.has(d.id)||shown||!ready()||document.hidden||Date.now()<nextShowAt)return;
+ if(t!==owner||t!==account()||seen.has(d.id)||shown||gameDialog||!ready()||document.hidden||Date.now()<nextShowAt)return;
  if(window.dmPapiNotices?.defer('announcement:'+d.id,()=>present(d,t)))return;
+ const game=window.dmGameNotices?.parse(d.gorselLink);
+ if(game){
+  if(window.dmTeacherPortalMode){queue=queue.filter(x=>x.id!==d.id);return;}
+  gameDialog=window.dmGameNotices.show(d,game,()=>{
+   if(t!==owner||t!==account())return;
+   gameDialog=null;nextShowAt=Date.now()+3000;
+  });
+  seen.add(d.id);queue=queue.filter(x=>x.id!==d.id);
+  receipts.add(d.id);gameReceiptRetry=Date.now()+12000;void saveReceipts(t);
+  return;
+ }
  const el=overlay();if(!el)return;
  // Teacher shell suppresses learner promotions, but allows these real-account notices.
  el.dataset.teacherAdminAnnouncement='true';nativeShow(d);window.dmNoticeSurface?.adopt(el);
@@ -44,8 +56,9 @@ window.dmAnnouncements={check:poll};
 setInterval(()=>{
  const now=Date.now(),delta=Math.min(1000,now-clock);clock=now;
  if(owner!==account())reset();
+ if(receipts.size&&now>=gameReceiptRetry&&owner&&!loading){gameReceiptRetry=now+12000;void saveReceipts(owner);}
  if(shown){const el=overlay();if(window.dmNoticeSurface?window.dmNoticeSurface.isVisible(el):!document.hidden&&!el?.classList.contains('dm-papi-held')&&el?.style.display==='flex'&&!window.dmPapiNotices?.inActivity()){elapsed+=delta;window.dmNoticeSurface?.progress(el,1-elapsed/10000);if(elapsed>=10000)window.duyuruKapat();}}
- else if(queue.length)present(queue[0],owner);
+ else if(!gameDialog&&queue.length)present(queue[0],owner);
  void poll();
 },500);
 document.addEventListener('dm:login',reset);

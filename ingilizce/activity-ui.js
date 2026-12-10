@@ -699,6 +699,32 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   frame.src='papi-balon-duellosu/index.html';
   dialog.append(frame);document.body.append(dialog);dialog.showModal();
  }
+ function launchBanners(launches,unified,now,student){
+  return (launches?[
+   [kafaLaunchAt,kafaLaunchCard],
+   [craneLaunchAt,craneLaunchCard],
+   [hazineLaunchAt,hazineLaunchCard],
+   [dortnalaLaunchAt,dortnalaLaunchCard]
+  ]:unified?[
+   [sapanLaunchAt,sapanLaunchCard],
+   [farmLaunchAt-farmClockOffset,farmLaunchCard],
+   ...(student?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(now>=dortnalaLaunchAt?[[dortnalaLaunchAt,dortnalaLaunchCard]]:[]),...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
+  ]:[]);
+
+ }
+ const personalGame=card=>!outsideStudentCatalog(card)&&!duplicateStudentCards.has(card.id)&&
+  ['solo','premium'].includes(card.dataset.ggCategory)&&!['papiSapanFirtinasiPremium','papiDortnalaPremium'].includes(card.id);
+ let announcementCards=[];
+ window.dmGameAnnouncementCatalog=()=>{
+  const now=Date.now();
+  const banners=[...launchBanners(true,false,now,true),...launchBanners(false,true,now,true)];
+  const games=banners.map(([at,build])=>{
+   const card=build();
+   return {id:card.dataset.ggSource,label:card.querySelector('.farm-launch-copy strong')?.textContent,
+    art:card.querySelector('img')?.getAttribute('src'),at};
+  });
+  return [...new Map([...games,...announcementCards].filter(game=>game.id&&game.label).map(game=>[game.id,game])).values()];
+ };
  function renderList(host,all){
   const list=host.querySelector('.gg-overview');
   const surfFreeOk=window.dmDalgaSorfu?.hasFreeQuota?.()!==false;
@@ -709,16 +735,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const classroom=window.dmTeacherPortalMode&&party==='free';
   const showSapanBanner=unified;
   const now=Date.now();
-  const featuredBanners=(launches?[
-   [kafaLaunchAt,kafaLaunchCard],
-   [craneLaunchAt,craneLaunchCard],
-   [hazineLaunchAt,hazineLaunchCard],
-   [dortnalaLaunchAt,dortnalaLaunchCard]
-  ]:unified?[
-   [sapanLaunchAt,sapanLaunchCard],
-   [farmLaunchAt-farmClockOffset,farmLaunchCard],
-   ...(!window.dmTeacherPortalMode?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(now>=dortnalaLaunchAt?[[dortnalaLaunchAt,dortnalaLaunchCard]]:[]),...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
-  ]:[]);
+  const featuredBanners=launchBanners(launches,unified,now,!window.dmTeacherPortalMode);
   const pendingBanners=featuredBanners.filter(([at])=>at>now).sort(([a],[b])=>a-b);
   const openBanners=featuredBanners.filter(([at])=>at<=now);
   const kartopuClassroomOpen=!!window.dmKartopu;
@@ -728,7 +745,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(card.id==='papiSapanFirtinasiPremium'&&showSapanBanner)return false;
    if(launches||card.id==='papiDortnalaFree'||card.id==='papiDortnalaPremium')return false;
    // Launch banners already provide entry; do not repeat their games in the student shelf.
-   if(unified)return !outsideStudentCatalog(card)&&!duplicateStudentCards.has(card.id)&&['solo','premium'].includes(card.dataset.ggCategory);
+   if(unified)return personalGame(card);
    const {ggCategory:category,ggTitle:title,ggGameSkill:gameSkill}=card.dataset;
    return categories[category]&&(!window.dmTeacherPortalMode||category!=='duo')&&(party==='all'||party===category)&&
     (party!=='solo'||skill==='Tümü'||gameSkill===skill||skill==='Kelime'&&gameSkill==='Hafıza');
@@ -843,6 +860,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const candidates=[...grid.querySelectorAll('.az-gcard'),...host.querySelectorAll('.gg-tools .az-gcard')];
   for(const b of candidates)if(retiredCard(b)){b.hidden=true;b.style.setProperty('display','none','important');}
   const all=candidates.filter(b=>!routeCard(b)&&!retiredCard(b));all.forEach(prepare);
+  announcementCards=all.filter(personalGame).map(card=>({id:card.dataset.ggId,label:card.dataset.ggTitle,art:gameCovers[card.id]||coverArt(card).querySelector('img')?.getAttribute('src')}));
   let tools=host.querySelector('.gg-tools');if(!tools){tools=document.createElement('section');tools.className='gg-tools';tools.setAttribute('aria-labelledby','ggToolsTitle');tools.innerHTML='<h2 id="ggToolsTitle">Çalışma Araçları</h2><p>Odaklanmak ve okuma becerini geliştirmek için yardımcı araçlar.</p><div class="gg-tools-grid"></div>';grid.after(tools);}all.filter(b=>b.dataset.ggCategory==='tools').forEach(b=>{if(b.parentElement!==tools.querySelector('.gg-tools-grid'))tools.querySelector('.gg-tools-grid').append(b);});const redesigned=host.classList.contains('gg-redesign');tools.hidden=party!==(redesigned?'tools':'solo');
   const teacher=!!window.dmTeacherPortalMode;
   if(teacher&&party==='launches')party='free';

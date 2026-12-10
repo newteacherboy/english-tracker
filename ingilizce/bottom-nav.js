@@ -298,7 +298,7 @@ function registerDuelGame({id, label, art, icon, hue, launch}) {
  if(previous)previous.replaceWith(button);
  else shelf.append(button);
 }
-window.dmDuelShelf={register:registerDuelGame};
+window.dmDuelShelf={register:registerDuelGame,catalog:()=>Array.from(duelShelf.values(),({id,label,art,hue})=>({id,label,art,hue}))};
 
 const startLiveDuel=mode=>{
  playDuelEntry();

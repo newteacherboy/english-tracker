@@ -1043,6 +1043,10 @@
   if(action==='students'){openBulkStudents();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}
   if(action==='oral'){void openTeacherOral();return;}
+  if(action==='announcements'&&window.dmTeacherVerifiedAdmin&&window.dmTeacherVerifiedAdminToken===state()?.teacherToken&&typeof window.ogretmenMenuDuyuruAc==='function'){
+   window.ogretmenMenuDuyuruAc();
+   return;
+  }
   if(['performance','homework','announcements'].includes(action)){
    const tool={performance:'performance',homework:'legacyHomework',announcements:'legacyAnnouncement'}[action]||'reports';
    const launch=window.dmTeacherWorkspace?.openOwnedTool;
