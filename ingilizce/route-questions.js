@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["full moon", "dolunay", "assets/word-images/dec2026-p54/512/full-moon-c9b73baa1e63.webp"],
+ ["lentil", "mercimek", "assets/word-images/dec2026-p54/512/lentil-cbe71bb68fad.webp"],
+ ["lamb chop", "kuzu pirzola", "assets/word-images/dec2026-p54/512/lamb-chop-49a33939224b.webp"],
+ ["kebab", "kebap", "assets/word-images/dec2026-p54/512/kebab-a2fe73610258.webp"],
  ["marine pollution", "deniz kirliliği", "assets/word-images/dec2026-p53/512/marine-pollution.webp"],
  ["overfishing", "aşırı balık avlama", "assets/word-images/dec2026-p53/512/overfishing.webp"],
  ["fingerprint", "parmak izi", "assets/word-images/dec2026-p53/512/fingerprint.webp"],
