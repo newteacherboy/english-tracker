@@ -173,8 +173,10 @@ function requestClose(s){
  if(s!==session)return;
  if(!s.question)return close();
  const message='Bu tur sona erecek. Onaylanan XP hesabında kalır ve başlattığın oyun hakkı kullanılmış sayılır.';
- if(window.dmConfirmGameExit)window.dmConfirmGameExit({message,onExit:close});
+ const retrack=()=>{if(s===session&&s.root?.isConnected)window.dmViewHistory?.track?.(s.root,{close:()=>requestClose(s)});};
+ if(window.dmConfirmGameExit)window.dmConfirmGameExit({message,onExit:close,onStay:retrack});
  else if(window.confirm(message))close();
+ else retrack();
 }
 function mount(classroom){
  close();
@@ -207,7 +209,7 @@ function bindSeason(s){
  update();
 }
 function arenaMarkup(extra){
- return '<div class="kt-game"><header class="kt-game-head"><button type="button" data-pause class="kt-pause-btn" aria-label="Oyunu duraklat">⏸</button>'+
+ return '<div class="kt-game"><header class="kt-game-head"><div class="kt-head-left"><button type="button" data-kartopu-exit class="kt-back-btn" aria-label="Oyundan çık">‹</button><button type="button" data-pause class="kt-pause-btn" aria-label="Oyunu duraklat">⏸</button></div>'+
   '<div class="kt-heading"><strong>'+title+'</strong><small data-meta></small></div>'+seasonControls()+'</header>'+
   '<div class="kt-stage"><canvas aria-hidden="true"></canvas>'+extra+'</div></div>';
 }
@@ -240,6 +242,8 @@ function connectArena(s,count){
  s.arena=window.dmKartopuArena(s.root.querySelector('canvas'));
  s.arena.players(count,s.classroom);
  bindSeason(s);
+ const backBtn=s.root.querySelector('[data-kartopu-exit]');
+ if(backBtn)backBtn.onclick=()=>requestClose(s);
  const pauseBtn=s.root.querySelector('[data-pause]');
  if(pauseBtn)pauseBtn.onclick=()=>togglePause(s);
 }

@@ -68,7 +68,7 @@
   root.append(button);
  }
  function decorate(root){
-  if(root.id==='premiumSkillGame'||root.id==='kelimeGolu'||root.id==='mvOverlay'&&root.querySelector('.mv-header [data-exit]')||
+  if(root.id==='premiumSkillGame'||root.id==='kelimeGolu'||root.id==='dmKartopu'||root.id==='mvOverlay'&&root.querySelector('.mv-header [data-exit]')||
      root.id==='kgOverlay'&&root.querySelector('.kg-shell header [data-close]')){if(!root.classList.contains('dm-vp-root'))root.classList.add('dm-vp-root');return;}
   if(!native(root)&&!classics[root.id]&&!modern[root.id])return;
   if(!root.classList.contains('dm-vp-root'))root.classList.add('dm-vp-root');

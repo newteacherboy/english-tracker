@@ -22,10 +22,13 @@ body:has(#dmKartopu) #bottomNavMobile#bottomNavMobile {display:none!important}
 #dmKartopu .kt-game .kt-feedback {
  flex:none;padding:8px 14px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e4eef9;
 }
+#dmKartopu .kt-head-left {display:flex;align-items:center;gap:6px;flex:none}
+#dmKartopu .kt-back-btn,
 #dmKartopu .kt-pause-btn {
- width:42px;height:42px;display:grid;place-items:center;padding:0;border-radius:12px;
- border:1.5px solid #c6d9ef;background:#eef5ff;color:#173655;font-size:1.1rem;font-weight:900;flex:none;
+ width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:12px;
+ border:1.5px solid #c6d9ef;background:#eef5ff;color:#173655;font-size:1.15rem;font-weight:900;flex:none;
 }
+#dmKartopu .kt-back-btn {font-size:1.5rem;line-height:1}
 #dmKartopu .kt-pause-overlay {
  position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;
  background:rgba(12,30,56,.62);backdrop-filter:blur(6px);
@@ -270,8 +273,8 @@ body:has(#dmKartopu) #bottomNavMobile#bottomNavMobile {display:none!important}
 #dmKartopu .kt-end li {display:flex;justify-content:space-between;gap:6px;padding:8px;border-bottom:1px solid #bedad3}
 @media(max-width:680px) {
  #dmKartopu {padding:8px}
- #dmKartopu .kt-game-head {padding:7px}
- #dmKartopu .kt-season button {padding:7px 4px;font-size:.75rem}
+ #dmKartopu .kt-game .kt-game-head {padding:max(10px,env(safe-area-inset-top)) 8px 8px}
+ #dmKartopu .kt-season button {padding:7px 5px;font-size:.75rem}
  #dmKartopu .kt-lanes {gap:3px;padding:3px}
  #dmKartopu .kt-lane {padding:3px}
  #dmKartopu .kt-options {grid-template-columns:1fr;gap:3px}
