@@ -183,6 +183,7 @@
      ------------------------------------------------------------------------ */
   let pendingRankUp = null;
   let stateCheckTimer = 0;
+  let weeklyEvalTimer = 0;
 
   function rankKey(account) {
     const a = norm(account);
@@ -357,29 +358,32 @@
     const myRank = Number(preview.me.displayRank ?? preview.me.rank ?? 0);
     if (!myRank || myRank <= 0) return;
 
-    const prevRank = readSavedRank(account);
-    if (!prevRank) {
+    const bestRank = readSavedRank(account);
+    const celebrated = readCelebratedRanks(account);
+
+    // İlk kayıt: sadece mevcut en iyi sırayı kaydet, kutlama açma
+    if (!bestRank) {
       writeSavedRank(account, myRank);
       markCelebratedRank(account, myRank);
       return;
     }
 
-    if (myRank < prevRank) {
+    // Yalnızca bu hafta daha önce ulaşılmamış YENİ ve DAHA İYİ bir sıraya çıkınca 1 kez kutla
+    if (myRank < bestRank) {
       writeSavedRank(account, myRank);
-      const celebrated = readCelebratedRanks(account);
       if (allowCelebrate && !celebrated.has(myRank)) {
         markCelebratedRank(account, myRank);
         const rows = Array.isArray(preview.rows) ? preview.rows : [];
         const passed = rows
           .filter((r) => {
             const rk = Number(r.displayRank ?? r.rank ?? 0);
-            return rk > myRank && rk <= prevRank && norm(r.name) !== norm(account);
+            return rk > myRank && rk <= bestRank && norm(r.name) !== norm(account);
           })
           .slice(0, 3)
           .map((r) => ({ name: r.name, rank: Number(r.displayRank ?? r.rank ?? 0) }));
 
         showRankUp({
-          oldRank: prevRank,
+          oldRank: bestRank,
           newRank: myRank,
           myName: account,
           leagueName: preview.title || 'Lig Yükselişi',
@@ -388,12 +392,15 @@
       } else {
         markCelebratedRank(account, myRank);
       }
-    } else if (myRank > prevRank) {
-      // Sıra düştüyse yeni referansı kaydet; ancak daha önce kutlanan sıralar tekrar gösterilmez
-      writeSavedRank(account, myRank);
     } else if (!allowCelebrate) {
       markCelebratedRank(account, myRank);
     }
+  }
+
+  function scheduleWeeklyEval(allowCelebrate) {
+    clearTimeout(weeklyEvalTimer);
+    // Sanal rakipler (visualRows) eklendikten sonraki kesin sırayı beklemek için 650ms debounce
+    weeklyEvalTimer = setTimeout(() => evaluateWeeklyRank(allowCelebrate), 650);
   }
 
   function flushPending() {
@@ -549,13 +556,13 @@
   const meduRoot = document.getElementById('tab-meduakis');
   if (meduRoot) {
     meduRoot.addEventListener('dm:weekly-league', () => {
-      evaluateWeeklyRank(true);
+      scheduleWeeklyEval(true);
     });
   }
 
   document.addEventListener('dm:login', () => {
     setTimeout(() => {
-      evaluateWeeklyRank(false); // ilk girişte sadece referans sırayı kaydet
+      scheduleWeeklyEval(false); // ilk girişte sadece referans sırayı kaydet
       checkWelcomeBackOnLogin();
     }, 1100);
   });
@@ -567,7 +574,7 @@
     stateCheckTimer = setTimeout(() => {
       if (isStudentMode()) {
         window.dmLeagueUI?.refreshWeekly?.();
-        evaluateWeeklyRank(true);
+        scheduleWeeklyEval(true);
         flushPending();
       }
     }, 1400);
