@@ -6,7 +6,7 @@
 
 @layer bilgiIslands {
 
-  /* Student navigation: mint selection and an elevated violet Düello jewel. */
+  /* One dock position and icon row for every student destination. */
   html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
     --student-dock-surface: #fff;
     --student-dock-edge: #e4d7fa;
@@ -14,14 +14,16 @@
     --student-dock-icon: #6e5892;
     --student-dock-mint: #c5f6e4;
     --student-dock-selected: #095943;
-    --student-dock-gem: clamp(46px, 14vw, 56px);
+    --student-dock-gem: clamp(42px, 12vw, 48px);
+    position: fixed !important;
+    bottom: max(8px, var(--bi-safe-bottom, env(safe-area-inset-bottom, 0px))) !important;
     display: grid !important;
     grid-template-columns: 1.15fr repeat(5, minmax(0, 1fr)) !important;
     align-items: center !important;
     gap: 2px !important;
     height: auto !important;
-    min-height: 64px !important;
-    padding: 5px 6px !important;
+    min-height: 0 !important;
+    padding: 6px !important;
     overflow: visible !important;
     background: var(--student-dock-surface) !important;
     border: 1.5px solid var(--student-dock-edge) !important;
@@ -40,15 +42,14 @@
 
   #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
     position: relative !important;
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: flex-end !important;
-    align-items: center !important;
+    display: grid !important;
+    grid-template-rows: var(--student-dock-gem) 14px;
+    place-items: center !important;
     gap: 4px !important;
     min-width: 0 !important;
-    height: 52px !important;
-    min-height: 52px !important;
-    padding: 4px 0 9px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0 !important;
     margin: 0 !important;
     box-sizing: border-box !important;
     border: 0 !important;
@@ -79,9 +80,8 @@
     display: grid !important;
     place-items: center !important;
     position: relative !important;
-    flex: 0 0 24px !important;
-    width: 24px !important;
-    height: 24px !important;
+    width: 34px !important;
+    height: 32px !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
@@ -108,8 +108,11 @@
   }
 
   #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] {
-    background: var(--student-dock-mint) !important;
     color: var(--student-dock-selected) !important;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-icon > .dm-nv2 {
+    background: var(--student-dock-mint) !important;
   }
 
   #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
@@ -118,7 +121,6 @@
   }
 
   #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
-    flex: 0 0 var(--student-dock-gem) !important;
     width: var(--student-dock-gem) !important;
     height: var(--student-dock-gem) !important;
     box-sizing: border-box !important;
@@ -152,20 +154,7 @@
   }
 
   #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] .bn-icon {
-    box-shadow: inset 0 0 0 1px #fff4ba, 0 3px 0 #946026, 0 0 15px #f5b235b3 !important;
-  }
-
-  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected]::after {
-    content: "" !important;
-    display: block !important;
-    position: absolute !important;
-    inset: auto auto 3px 50% !important;
-    width: 24px !important;
-    height: 3px !important;
-    margin: 0 !important;
-    border-radius: 999px !important;
-    transform: translateX(-50%) !important;
-    background: linear-gradient(90deg, #ffe292, #bd7b19) !important;
+    box-shadow: inset 0 0 0 1px #fff4ba, 0 0 0 3px var(--student-dock-mint), 0 3px 0 #946026, 0 0 15px #f5b235b3 !important;
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -775,18 +764,6 @@
   html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler .az-gcard .az-gcard-title {
     color: #F8FAFC !important;
   }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .az-gcard .gg-play,
-  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .farm-launch-play {
-    background: linear-gradient(135deg, #6EE7B7 0%, #4ADEA8 100%) !important;
-    color: #133B30 !important;
-    -webkit-text-fill-color: #133B30 !important;
-    border: 0 !important;
-    border-radius: 999px !important;
-    padding: 6px 18px !important;
-    font-weight: 950 !important;
-    box-shadow: 0 3px 10px rgba(74, 222, 168, 0.28) !important;
-  }
-
   /* ===================================================================
      3. TAKIMIM SEKMESİ — KOYU MOR KART + NANE HEDEF + LAVANTA GÖREVLER
      =================================================================== */
@@ -910,9 +887,8 @@
 
 /* =====================================================================
    2026-12-10 · Kesin Hizalama & Düzeltme Paketi (diji-v772)
-   - Alt menü: 6 sekme tam hizalı, büyük ışıltılı 56x56 Düello, aktif sekme net #C6F6E2
    - Parkur: Yarışma & Ajandam aynı yatay çizgide
-   - Oyunlar: Tüm Oyna butonları aynı nane hap + Lavanta aktif sekme
+   - Oyunlar: Mercan Oyna butonları ve lavanta aktif sekme
    - Görevler geri tuşu solda, Tüm Duraklar çift geri tuşu kaldırıldı, Mağaza üst boşluk daraltıldı
    ===================================================================== */
 @layer bilgiIslands {
@@ -921,7 +897,7 @@
   html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header > .rt-quick-actions {
     display: flex !important;
     flex-direction: row !important;
-    align-items: center !important;
+    align-items: flex-start !important;
     justify-content: space-between !important;
     padding: 8px 4px 10px !important;
   }
@@ -934,10 +910,10 @@
     left: auto !important;
     margin: 0 !important;
     transform: none !important;
-    align-self: center !important;
+    align-self: flex-start !important;
   }
 
-  /* 3. OYUNLAR — TÜM OYNA BUTONLARI AYNI NANE HAP + LAVANTA AKTİF SEKME */
+  /* 3. OYUNLAR — MERCAN OYNA BUTONLARI VE LAVANTA AKTİF SEKME */
   html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .gg-tabs button:is([aria-selected="true"], [aria-pressed="true"], .active) {
     background: #D6CAFD !important;
     background-image: none !important;
@@ -945,21 +921,31 @@
     -webkit-text-fill-color: #231B54 !important;
     box-shadow: none !important;
   }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler :is(.gg-play, .farm-launch-play, .psg-play, .az-gcard .gg-play, .gg-game .gg-play) {
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler :is(.gg-play, .farm-launch-play, .psg-play) {
     display: inline-flex !important;
     align-items: center !important;
     justify-content: center !important;
-    min-height: 36px !important;
-    height: 36px !important;
-    padding: 0 20px !important;
-    border-radius: 999px !important;
-    border: 0 !important;
-    background: linear-gradient(135deg, #6EE7B7 0%, #4ADEA8 100%) !important;
-    color: #133B30 !important;
-    -webkit-text-fill-color: #133B30 !important;
-    font: 950 13.5px/1 Nunito, system-ui, sans-serif !important;
-    box-shadow: 0 3px 10px rgba(74, 222, 168, 0.28) !important;
+    gap: 6px !important;
+    box-sizing: border-box !important;
+    min-height: clamp(25px, 3.5dvh, 36px) !important;
+    min-width: 78px !important;
+    padding: 4px 12px !important;
+    border-radius: 9px !important;
+    border: 1px solid #ff9f91 !important;
+    background: linear-gradient(#ee655d, #cc4148) !important;
+    color: #fff !important;
+    -webkit-text-fill-color: #fff !important;
+    font: 900 14px/1.15 Nunito, system-ui, sans-serif !important;
+    text-shadow: 0 1px 2px #8c242c !important;
+    box-shadow: inset 0 1px #ffffff52, 0 2px #a6333f !important;
     align-self: flex-start !important;
+  }
+
+  #tab-aktiviteler .papi-farm-launch:is([data-playable="true"], [data-gg-source="papi-kartopu"]) .farm-launch-play::before {
+    content: "";
+    border: solid transparent;
+    border-width: 4px 0 4px 6px;
+    border-left-color: currentColor;
   }
 
   /* 4. GÖREVLER GERİ TUŞU SOLDA + TÜM DURAKLAR ÇİFT GERİ TUŞU KALDIRILDI */
