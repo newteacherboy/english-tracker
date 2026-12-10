@@ -93,7 +93,7 @@
         <div class="kb-alan"><label for="kbAge">Yaş aralığım</label><select id="kbAge" aria-describedby="kbAgeHelp"><option value="">Seç</option><option value="under13">13 yaş altı</option><option value="teen">13–17 yaş</option><option value="adult">18 yaş ve üzeri</option></select><p class="kb-ipucu" id="kbAgeHelp">Profilimde paylaşılmaz.</p></div>
         <div class="kb-alan"><label for="kbGoal">Öğrenme hedefim</label><select id="kbGoal"><option value="daily">Günlük yaşam</option><option value="travel">Seyahat</option><option value="school">Derslerime destek</option><option value="exam">Sınava hazırlık</option></select></div>
       </div>
-      <div class="kb-grup kb-teacher-link"><h4 id="kbTeacherHeading">🎒 Sınıfıma katıl</h4><p id="kbTeacherStatus" class="kb-ipucu" role="status"></p><p class="kb-ipucu">Öğretmeninin öğrenci davet kodunu gir veya davet bağlantısını yapıştır. Değişiklik için yeni öğretmeninin öğrencilere verdiği davet kodunu kullan.</p><div class="kb-alan"><label for="kbTeacherCode">Öğretmen davet kodu</label><input id="kbTeacherCode" maxlength="200" autocapitalize="characters" autocomplete="off" placeholder="Kod veya davet bağlantısı"></div><label class="kb-alan">QR kod okut<input id="kbInviteQR" type="file" accept="image/*" capture="environment"></label><button type="button" id="kbTeacherConnect" class="kb-kaydet" style="margin-top:10px;background:#087f73">Öğretmenime bağlan</button><button type="button" id="kbTeacherCancel" class="kb-kaydet" hidden>İsteği geri çek</button></div>
+      <div class="kb-grup kb-teacher-link"><h4 id="kbTeacherHeading">🎒 Sınıfıma katıl</h4><p id="kbTeacherStatus" class="kb-ipucu" role="status"></p><p class="kb-ipucu">Öğretmeninin öğrenci davet kodunu gir veya davet bağlantısını yapıştır. Değişiklik için yeni öğretmeninin öğrencilere verdiği davet kodunu kullan.</p><div class="kb-alan"><label for="kbTeacherCode">Öğretmen davet kodu</label><input id="kbTeacherCode" maxlength="200" autocapitalize="characters" autocomplete="off" placeholder="Kod veya davet bağlantısı"></div><label class="kb-alan" id="kbInviteQRWrap">QR kod görseli seç<input id="kbInviteQR" type="file" accept="image/*"></label><button type="button" id="kbTeacherConnect" class="kb-kaydet" style="margin-top:10px;background:#087f73">Öğretmenime bağlan</button><button type="button" id="kbTeacherCancel" class="kb-kaydet" hidden>İsteği geri çek</button></div>
       <div class="kb-grup" id="kbEducation"><h4>Eğitim bilgilerim</h4>
         <div class="kb-alan"><label for="kbStage">Eğitim kademem</label><select id="kbStage"><option value="">Seç</option><option value="primary">İlkokul</option><option value="middle">Ortaokul</option><option value="high">Lise</option><option value="university">Üniversite</option><option value="graduate">Mezun</option></select></div>
         <div class="kb-alan"><label for="kbOkul">Okul adı <span style="font-weight:600;color:#8a7cb8">(isteğe bağlı)</span></label><input id="kbOkul" maxlength="120"></div>
@@ -201,6 +201,8 @@
     doldur(d);
     if (d.ogretmenBagli) void refreshTeacherChange();
 
+    const isIosNative = Boolean((window.dmNativeRuntime || window.Capacitor?.isNativePlatform?.()) && (/iPad|iPhone|iPod/.test(navigator.userAgent) || window.Capacitor?.getPlatform?.() === 'ios'));
+    if (isIosNative && $("kbInviteQRWrap")) $("kbInviteQRWrap").hidden = true;
     const mesaj = (t, tur) => { const m = $("kbMesaj"); m.textContent = t || ""; m.className = "kb-mesaj" + (tur ? " " + tur : ""); };
     $("kbInviteQR").onchange=async e=>{try{if(!window.dmTeacherInvites)throw Error("QR aracı yüklenemedi.");const code=await window.dmTeacherInvites.decode(e.target.files?.[0]);if(perde.isConnected){$("kbTeacherCode").value=code;mesaj("QR kod okundu. Bağlan düğmesine dokun.","tamam");}}catch(err){if(perde.isConnected)mesaj(err.message,"hata");}finally{e.target.value="";}};
     async function changeTeacher(islem, data) {
@@ -219,12 +221,35 @@
       mesaj(result.ok ? (islem === 'teacherChangeCancel' ? 'İstek geri çekildi.' : 'Bağlanma isteği gönderildi.') : result.mesaj, result.ok ? 'tamam' : 'hata');
     }
     $("kbTeacherCancel").onclick = () => changeTeacher('teacherChangeCancel', {id:teacherRequest?.id});
-    $("kbTeacherConnect").onclick = () => {
+    $("kbTeacherConnect").onclick = async () => {
+      if (!sameAccount() || teacherBusy) return;
       const code=window.dmTeacherInvites?.parse($("kbTeacherCode").value)||$("kbTeacherCode").value.trim().toUpperCase();
-      if(!/^[A-Z0-9]{1,10}$/.test(code))return mesaj("Öğretmen davet kodunu kontrol et.", "hata");
+      if(!/^[A-Z0-9]{1,10}$/.test(code)){
+        $("kbTeacherStatus").textContent = "Öğretmen davet kodunu kontrol et.";
+        return mesaj("Öğretmen davet kodunu kontrol et.", "hata");
+      }
       if(mevcut.ogretmenBagli) return changeTeacher("teacherChangeRequest", {code});
-      $("kbTeacherCode").value=code;
-      $("kbKaydet").click();
+      teacherBusy = true;
+      renderTeacherChange();
+      $("kbTeacherConnect").textContent = "Bağlanıyor…";
+      const result = await istek({ islem: "ogretmenKoduBagla", ogrenci: mevcut.kullaniciAdi || "", kod: code });
+      if (!sameAccount()) return;
+      teacherBusy = false;
+      if (result.ok) {
+        mevcut.ogretmenBagli = true;
+        $("kbTeacherCode").value = "";
+        renderTeacherChange();
+        const okMsg = result.ogretmen ? `${result.ogretmen} adlı öğretmenin sınıfına bağlandın!` : "Öğretmenine bağlandın!";
+        $("kbTeacherStatus").textContent = okMsg;
+        mesaj(okMsg, "tamam");
+        document.dispatchEvent(new CustomEvent("dm:kisisel-bilgiler", { detail: { ...mevcut, gradeChanged: false } }));
+        document.dispatchEvent(new Event("dm:state"));
+      } else {
+        renderTeacherChange();
+        const errMsg = result.mesaj || "Öğretmene bağlanılamadı.";
+        $("kbTeacherStatus").textContent = errMsg;
+        mesaj(errMsg, "hata");
+      }
     };
     $("kbKaydet").onclick = async () => {
       if((localStorage.getItem('ing_token')||'')!==ownerToken){forceClose();return;}
