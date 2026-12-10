@@ -27,10 +27,15 @@ Deno.serve(async (request) => {
     const streak = typeof body?.streak === "string" && /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(body.streak)
       ? body.streak : null;
     if (!token) return reply({ ok: false, message: "Önce giriş yap." }, 401);
-    if (!["status", "invite", "accept", "decline", "claim"].includes(action)) return reply({ ok: false }, 400);
-    const { data, error } = await db.rpc("dm_friend_streak_request", {
-      p_token: token, p_action: action, p_username: username, p_streak: streak,
-    });
+    if (!["status", "invite", "accept", "decline", "claim", "directory"].includes(action)) return reply({ ok: false }, 400);
+    const offset = Number.isSafeInteger(body.offset) ? Math.max(0, Math.min(body.offset, 2147483622)) : 0;
+    const { data, error } = action === "directory"
+      ? await db.rpc("dm_friend_streak_directory", {
+        p_token: token, p_search: typeof body.search === "string" ? body.search.slice(0, 64) : "", p_offset: offset,
+      })
+      : await db.rpc("dm_friend_streak_request", {
+        p_token: token, p_action: action, p_username: username, p_streak: streak,
+      });
     if (error) {
       console.error("Friend streak RPC failed", error.code);
       return reply({ ok: false, message: "Arkadaş Serisi şu anda yüklenemedi." }, 503);

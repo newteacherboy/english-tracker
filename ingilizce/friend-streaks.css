@@ -11,26 +11,6 @@
   .dm-streak-card:focus-visible,.dm-streak-dialog :is(button,input):focus-visible {outline:2px solid #7950c0;outline-offset:2px}
   html[data-dm-theme="night"] #rtProfileBackdrop .dm-streak-card {background:#302349;border-color:#584375;color:#f4ebff}
   html[data-dm-theme="night"] .dm-streak-shield {background:#4a356d}
-  .dm-streak-dialog {width:min(calc(100% - 24px),440px);max-height:85dvh;box-sizing:border-box;padding:0;border:1px solid #e4d8fa;border-radius:20px;background:white;color:#271b4b}
-  .dm-streak-dialog::backdrop {background:#22144380}
-  .dm-streak-dialog>header {display:flex;justify-content:space-between;align-items:center;padding:10px 16px;border-bottom:1px solid #e4d8fa}
-  .dm-streak-dialog>header h2 {margin:0!important;font-size:21px!important}
-  .dm-streak-dialog>header button {background:#f4edff;color:#352065}
-  .dm-streak-dialog-body {padding:14px 16px;overflow-wrap:anywhere}
-  .dm-streak-dialog-body>p {margin:0 0 12px}
-  .dm-streak-prizes {display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-  .dm-streak-prizes b {padding:5px 8px;border-radius:8px;background:#f4edff}
-  .dm-streak-score {padding:10px;margin-bottom:12px;background:#f7f3ff;border-radius:12px}
-  .dm-streak-score ol {margin:7px 0;padding-left:23px}
-  .dm-streak-score li {padding:4px}
-  .dm-streak-score li b {float:right}
-  .dm-streak-invite {display:flex;gap:8px;align-items:center;margin-top:6px}
-  .dm-streak-invite input {width:0;flex:1;padding:8px;border:1px solid #c8b9df;border-radius:8px;font:inherit;min-height:44px;box-sizing:border-box}
-  .dm-streak-dialog button {min-height:44px;min-width:44px;padding:6px 12px;border:0;border-radius:8px;background:#c9374e;color:white;font:inherit;cursor:pointer}
-  .dm-streak-dialog button:disabled {opacity:.55;cursor:wait}
-  .dm-streak-dialog [data-status]:not(:empty) {margin:8px 0 0}
-  html[data-dm-theme="night"] .dm-streak-dialog {background:#201934;color:#f4ebff}
-  html[data-dm-theme="night"] .dm-streak-dialog :is(.dm-streak-score,.dm-streak-prizes b) {background:#39294e}
   @media (max-height:735px) {
     html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .rt-profile.dm-bm-sheet {
       padding-top: max(8px, env(safe-area-inset-top, 0px)) !important;
@@ -45,3 +25,54 @@
     html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-head {min-height:36px!important}
   }
 }
+
+/* The global portal reset clears dialog margins and paddings. The top-layer panel
+   owns its viewport geometry and scroll area independently of the profile. */
+dialog.dm-streak-dialog {
+  --streak-top: max(12px, calc(env(safe-area-inset-top,0px) + 8px));
+  --streak-bottom: max(12px, calc(env(safe-area-inset-bottom,0px) + 8px));
+  position: fixed;
+  inset: var(--streak-top) 0 var(--streak-bottom);
+  margin: auto;
+  width: min(calc(100% - 24px), 460px);
+  height: min(680px, calc(100dvh - var(--streak-top) - var(--streak-bottom)));
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid #e4d8fa;
+  border-radius: 21px;
+  background: #fff;
+  color: #271b4b;
+}
+dialog.dm-streak-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.dm-streak-dialog::backdrop {background:#22144380}
+.dm-streak-dialog>header {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;border-bottom:1px solid #e4d8fa}
+.dm-streak-dialog>header h2 {margin:0!important;font-size:21px!important}
+.dm-streak-dialog>header button[data-close] {background:#f4edff;color:#352065;font-size:23px}
+.dm-streak-dialog .dm-streak-dialog-body {min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px 14px 16px;overflow-wrap:anywhere}
+.dm-streak-dialog-body>p {margin:0 0 12px}
+.dm-streak-prizes {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.dm-streak-prizes b {padding:4px 7px;border-radius:8px;background:#f4edff}
+.dm-streak-score {padding:10px;margin-bottom:12px;background:#f7f3ff;border-radius:12px}
+.dm-streak-score ol {margin:7px 0;padding-left:23px}
+.dm-streak-score li {padding:4px}
+.dm-streak-score li b {float:right}
+.dm-streak-invite {display:flex;gap:8px;align-items:center;margin-top:6px}
+.dm-streak-dialog button {min-height:44px;min-width:44px;padding:6px 11px;border:0;border-radius:9px;background:#c9374e;color:white;font:inherit;font-weight:800;cursor:pointer}
+.dm-streak-dialog button:disabled {background:#f1ebfa;color:#625079;cursor:default}
+.dm-streak-dialog [hidden] {display:none!important}
+.dm-streak-directory label {display:block;font-weight:900;margin-bottom:6px}
+.dm-streak-directory input {display:block;width:100%;height:44px;padding:8px 10px;box-sizing:border-box;border:1px solid #d4c6e8;border-radius:9px;background:#fff;color:#271b4b;font:inherit;font-size:16px}
+.dm-streak-directory ul {list-style:none;margin:8px 0;padding:0}
+.dm-streak-directory li {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #e9e1f2}
+.dm-streak-directory li b,.dm-streak-directory li small {display:block}
+.dm-streak-directory li small {color:#665480}
+.dm-streak-directory [data-more] {width:100%;margin-top:8px;background:#eee6fb;color:#352065}
+.dm-streak-dialog .dm-streak-action-status:not(:empty) {margin:0;padding:8px 14px;border-top:1px solid #e4d8fa}
+.dm-streak-action-status:empty {display:none}
+html[data-dm-theme="night"] dialog.dm-streak-dialog {background:#201934;color:#f4ebff}
+html[data-dm-theme="night"] .dm-streak-dialog :is(.dm-streak-score,.dm-streak-prizes b) {background:#39294e}
+html[data-dm-theme="night"] .dm-streak-directory input {background:#30253f;color:#f4ebff}
+html[data-dm-theme="night"] .dm-streak-directory li small {color:#cdbde1}

@@ -25,6 +25,7 @@
       return;
     }
     let state = null;
+    let visibleDialog = null;
 
     function update(data) {
       if (!host.isConnected || owner !== token()) return;
@@ -37,22 +38,76 @@
     }
 
     function open() {
-      if (host.querySelector('dialog')) return;
+      if (visibleDialog) return;
       const modal = document.createElement('dialog');
       modal.className = 'dm-streak-dialog';
       modal.setAttribute('aria-labelledby','dmStreakTitle');
-      modal.innerHTML = '<header><h2 id="dmStreakTitle">Arkadaş Serisi</h2><button type="button" data-close aria-label="Kapat">×</button></header>'+
-        '<div class="dm-streak-dialog-body"><p>7 gün boyunca her gün bir durak tamamla veya bir kelimeyi doğru tekrar et. Günde en fazla 1 puan.</p>'+
-        '<p class="dm-streak-prizes">Kazananın ödülü <b>500 XP</b><b>+300 Altın</b></p>'+
-        '<div data-scoreboard></div><form><label for="dmStreakFriend">Arkadaşının kullanıcı adı</label>'+
-        '<div class="dm-streak-invite"><input id="dmStreakFriend" name="username" required maxlength="64" autocomplete="off" autocapitalize="none">'+
-        '<button type="submit">Davet et</button></div></form><p data-status role="status"></p></div>';
-      host.append(modal);
+      modal.innerHTML = '<header><h2 id="dmStreakTitle">Arkadaş Serisi</h2><button type="button" data-close aria-label="Kapat" autofocus>×</button></header>'+
+        '<div class="dm-streak-dialog-body"><p class="dm-streak-prizes">Kazananın ödülü <b>500 XP</b><b>+300 Altın</b></p>'+
+        '<p>Bir durak tamamla veya bir kelimeyi doğru tekrar et. 7 gün boyunca günde en fazla 1 puan.</p>'+
+        '<div data-scoreboard></div><section class="dm-streak-directory" aria-label="Üye davetleri">'+
+        '<label for="dmStreakFriend">Arkadaş davet et</label><input id="dmStreakFriend" type="search" placeholder="Kullanıcı adı ara" maxlength="64" autocomplete="off" autocapitalize="none">'+
+        '<ul data-members></ul><p data-list-status role="status"></p><button type="button" data-more hidden>Daha fazla göster</button></section></div>'+
+        '<p class="dm-streak-action-status" data-status role="status"></p>';
+      visibleDialog = modal;
+      document.body.append(modal);
       const scoreboard = modal.querySelector('[data-scoreboard]');
       const status = modal.querySelector('[data-status]');
-      const form = modal.querySelector('form');
-      const submit = form.querySelector('button');
+      const search = modal.querySelector('#dmStreakFriend');
+      const list = modal.querySelector('[data-members]');
+      const listStatus = modal.querySelector('[data-list-status]');
+      const more = modal.querySelector('[data-more]');
+      const invited = new Set();
+      const shown = new Set();
+      const xpFormat = new Intl.NumberFormat('tr-TR');
+      const labels = {available:'Davet et', invited:'Davet edildi', joined:'Katıldı', declined:'Reddetti'};
+      let offset = 0;
+      let revision = 0;
+      let searchTimer;
       let busy = false;
+
+      async function loadDirectory() {
+        const currentRevision = revision;
+        const start = offset;
+        more.hidden = true;
+        listStatus.textContent = 'Üyeler yükleniyor…';
+        try {
+          const page = await request('directory', {search:search.value.trim(), offset:start}, owner);
+          if (!modal.isConnected || token() !== owner || currentRevision !== revision) return;
+          for (const member of page.members) {
+            if (shown.has(member.name)) continue;
+            shown.add(member.name);
+            const row = document.createElement('li');
+            const info = document.createElement('span');
+            const name = document.createElement('b');
+            name.textContent = member.name;
+            info.append(name);
+            if (member.xp > 0) {
+              const points = document.createElement('small');
+              points.textContent = 'Bu hafta ' + xpFormat.format(member.xp) + ' XP';
+              info.append(points);
+            }
+            const invite = document.createElement('button');
+            invite.type = 'button';
+            invite.dataset.invite = member.name;
+            invite.dataset.inviteState = invited.has(member.name) ? 'invited' : member.state;
+            invite.textContent = labels[invite.dataset.inviteState];
+            invite.disabled = busy || invite.dataset.inviteState !== 'available';
+            invite.setAttribute('aria-label', member.name + ' · ' + invite.textContent);
+            row.append(info, invite);
+            list.append(row);
+          }
+          offset = page.next;
+          listStatus.textContent = shown.size ? '' : 'Uygun üye bulunamadı.';
+          more.textContent = 'Daha fazla göster';
+          more.hidden = offset === null;
+        } catch (error) {
+          if (!modal.isConnected || currentRevision !== revision) return;
+          listStatus.textContent = error.message;
+          more.textContent = 'Tekrar dene';
+          more.hidden = false;
+        }
+      }
 
       function render() {
         const items = state?.streaks || [];
@@ -73,7 +128,7 @@
       async function send(action, fields) {
         if (busy || token() !== owner) return;
         busy = true;
-        submit.disabled = true;
+        list.querySelectorAll('button').forEach(button => {button.disabled = true;});
         status.textContent = 'Yükleniyor…';
         try {
           const result = await request(action, fields, owner);
@@ -84,15 +139,37 @@
           render();
           const messages = {invite:'Davet gönderildi.',claim:'Ödül hesabına eklendi.',accept:'Yarışa katıldın.',decline:'Davet reddedildi.'};
           status.textContent = messages[action] || '';
-          if (action==='invite') form.reset();
+          if (action==='invite') {
+            invited.add(fields.username);
+            for (const button of list.querySelectorAll('button')) {
+              if (button.dataset.invite!==fields.username) continue;
+              button.dataset.inviteState = 'invited';
+              button.textContent = labels.invited;
+              button.setAttribute('aria-label', fields.username + ' · ' + labels.invited);
+            }
+          }
         } catch (error) {
           if (modal.isConnected && token() === owner) status.textContent = error.message;
-        } finally { busy = false; submit.disabled = false; }
+        } finally {
+          busy = false;
+          list.querySelectorAll('button').forEach(button => {
+            button.disabled = button.dataset.inviteState !== 'available';
+          });
+        }
       }
 
-      modal.addEventListener('keydown', event => event.stopPropagation());
       modal.querySelector('[data-close]').onclick = () => modal.close();
-      modal.addEventListener('close', () => { modal.remove(); host.querySelector('button')?.focus({preventScroll:true}); });
+      const ownerObserver = new MutationObserver(() => {
+        if (!host.isConnected || token() !== owner) modal.close();
+      });
+      ownerObserver.observe(document.body,{childList:true,subtree:true});
+      modal.addEventListener('close', () => {
+        ownerObserver.disconnect();
+        clearTimeout(searchTimer);
+        visibleDialog = null;
+        modal.remove();
+        host.querySelector('button')?.focus({preventScroll:true});
+      });
       modal.addEventListener('click', event => {
         const button = event.target.closest('[data-action]');
         if (!button) return;
@@ -104,14 +181,25 @@
         }
         void send(button.dataset.action, {streak:button.dataset.streak});
       });
-      form.onsubmit = event => {
-        event.preventDefault();
-        const username = new FormData(form).get('username').trim();
-        if (username) void send('invite', {username});
-      };
+      list.addEventListener('click', event => {
+        const button = event.target.closest('[data-invite]');
+        if (button) void send('invite', {username:button.dataset.invite});
+      });
+      search.addEventListener('input', () => {
+        revision++;
+        offset = 0;
+        shown.clear();
+        list.replaceChildren();
+        more.hidden = true;
+        listStatus.textContent = 'Aranıyor…';
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(loadDirectory, 220);
+      });
+      more.onclick = loadDirectory;
       modal.showModal();
       render();
       if (!state) void send('status', {});
+      void loadDirectory();
     }
 
     host.innerHTML = '<button class="dm-streak-card" type="button" aria-haspopup="dialog">'+
