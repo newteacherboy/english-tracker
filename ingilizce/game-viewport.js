@@ -7,6 +7,7 @@
  // Observe the base IDs as well: when .acik is removed the element no longer
  // matches the active selector, so watching only active selectors leaves the
  // old dm-game-viewport body class set and hides the six-tab menu forever.
+ const personalSurfaces='#dmKartopu:not(.kt-classroom):has(.kt-game),#dmDalgaSorfuOverlay,#dmSapanFirtinasiOverlay,#dmWordGoal3D,#dmCastleWarsOverlay,#halatCekmeOverlay,.papi-farm-overlay,.pha-host-overlay,.dm-sr-overlay:has(.dm-sr-play),dialog[data-personal-game][open]';
  const watchSelector=selector.replace('#yoModal.acik[data-dm-selected-game]','#yoModal').replace('#genelSonucOverlay.acik','#genelSonucOverlay');
  const nativeSelector='.game-close-btn,.yo-kapat,.hb-card header [data-close],.mt-exit,.ww-close,.pc-close,.mv-close,.kg-close,[data-exit],[data-close],.kp-close-x,.ba-close,.kart-oyun-kapat,.dm-x,[data-ia-close],#gsoDevamBtn';
  const shown=e=>{
@@ -76,7 +77,7 @@
    let b=root.querySelector(':scope > .dm-vp-'+kind);if(!b){b=document.createElement('button');b.type='button';b.className='dm-vp-'+kind;b.setAttribute('aria-label',label);b.textContent=text;b.onclick=e=>{e.preventDefault();e.stopPropagation();void navigate(root,kind==='back');};root.append(b);}
   }
  }
- let scheduled=0,recheck=0;
+ let scheduled=0,recheck=0,lastPersonal=[];
  function sync(){
   scheduled=0;
   const view=window.visualViewport,height=(view?.height||window.innerHeight)+'px',top=(view?.offsetTop||0)+'px';
@@ -94,6 +95,13 @@
    }
    decorate(root);classicPause(root);active=active||root.classList.contains('dm-vp-root');
   }
+  const inClassroom=window.dmTeacherPortalMode||document.documentElement.classList.contains('dm-teacher-portal')||
+   (typeof siniftaOynananOgrenci!=='undefined'&&!!siniftaOynananOgrenci);
+  const personal=inClassroom?[]:[...document.querySelectorAll(personalSurfaces)].filter(shown);
+  for(const root of lastPersonal)if(!personal.includes(root))root.classList.remove('dm-personal-game-stage');
+  for(const root of personal)if(!root.classList.contains('dm-personal-game-stage'))root.classList.add('dm-personal-game-stage');
+  lastPersonal=personal;
+  active=active||personal.length>0;
   document.body.classList.toggle('dm-game-viewport',active);
   // Teacher pages are independent foreground surfaces. Do not inherit a learner
   // game lock from a Parkur/setup node left mounted behind the teacher dashboard.
@@ -105,10 +113,11 @@
   if(active)recheck=setTimeout(schedule,1200);
  }
  function schedule(){if(!scheduled)scheduled=requestAnimationFrame(sync);}
+ const watched=watchSelector+','+personalSurfaces+',.dm-personal-game-stage,.dm-sr-play,.kt-game';
  const watchChange=r=>r.type==='childList'
-   ?[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(watchSelector+','+nativeSelector)||n.querySelector(watchSelector+','+nativeSelector)))
-   :r.target.matches?.(watchSelector)||!!r.target.closest?.(watchSelector)||r.target===document.body;
- new MutationObserver(records=>{if(records.some(watchChange))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden','aria-hidden','inert','data-dm-nav-suspended']});
+   ?r.target.matches?.(watched)||[...r.addedNodes,...r.removedNodes].some(n=>n.nodeType===1&&(n.matches(watched+','+nativeSelector)||n.querySelector(watched+','+nativeSelector)))
+   :r.target.matches?.(watched)||!!r.target.closest?.(watched)||r.target===document.body;
+ new MutationObserver(records=>{if(records.some(watchChange))schedule();}).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden','open','aria-hidden','inert','data-dm-nav-suspended']});
  window.addEventListener('resize',schedule);window.visualViewport?.addEventListener('resize',schedule);window.visualViewport?.addEventListener('scroll',schedule);
  // Native keyboard handling should invoke the same cleanup as the visible X.
  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.target.closest?.('.dm-game-pause-sheet'))return;const root=[...document.querySelectorAll('.dm-vp-root')].filter(shown).at(-1);if(root){e.preventDefault();e.stopImmediatePropagation();void navigate(root,false);}},true);

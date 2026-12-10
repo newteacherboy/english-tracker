@@ -37,7 +37,6 @@ select{font:inherit;color:white;background:#20314d;border:1px solid #576d87;bord
 #duelPad{position:absolute;display:flex;gap:4px;bottom:4%;left:50%;transform:translateX(-50%)}
 #duelPad[hidden]{display:none}
 #duelPad button{background:#175788;padding:4px;font-size:clamp(10px,2vw,20px)}
-@media (max-width:540px) and (orientation:portrait){main:has(#panel:not([hidden])){min-height:390px}#characters{grid-template-columns:repeat(5,minmax(0,1fr))}}
 
 #panel{color:#202938;background:#fbfaf8;gap:clamp(5px,1.2vh,15px);padding:14px 48px}
 #panel h1{color:#222b39;font-size:clamp(23px,4.2vw,56px);line-height:1}
@@ -60,7 +59,6 @@ select{font:inherit;color:white;background:#20314d;border:1px solid #576d87;bord
 #characters button{width:100%;min-height:43px;background:#f0ede8;color:#283443;padding:3px}
 #characters button[aria-pressed=true]{background:#fbe5df;color:#87362d;border-color:#d45b4d}
 #characters canvas{width:clamp(29px,6vw,61px)}
-@media(max-width:540px) and (orientation:portrait){#panel{padding:20px 34px}main:has(#panel:not([hidden])){min-height:310px}}
 
 #power-status{position:absolute;bottom:17%;left:50%;transform:translateX(-50%);white-space:nowrap;color:#ffdea3;font-size:clamp(9px,1.7vw,16px);text-shadow:0 1px 4px #000;pointer-events:none}
 
@@ -94,7 +92,6 @@ select{font:inherit;color:white;background:#20314d;border:1px solid #576d87;bord
 .pad.right [data-key=lift]{min-width:clamp(27px,5vw,59px)}
 main[data-mode=duel] .pad.right{right:2%}
 main[data-mode=duel] #duelPad{bottom:14%;left:auto;right:2%;transform:none}
-@media(max-width:540px) and (orientation:portrait){.menu-layout{grid-template-columns:1fr;gap:12px;min-height:0}.menu-controls{gap:6px}#panel h1 span{display:inline;margin-left:.23em}}
 
 #panel{background:linear-gradient(112deg,#f6e9e5,#fff 53%,#fff);padding:clamp(12px,3vw,34px)}
 .menu-layout{grid-template-columns:.85fr 1fr;max-width:750px;gap:clamp(12px,5vw,58px)}
@@ -107,17 +104,15 @@ main[data-mode=duel] #duelPad{bottom:14%;left:auto;right:2%;transform:none}
 #exit-game{position:absolute;top:3%;left:2%;z-index:4;background:#18273e;padding:4px 8px;font-size:clamp(9px,1.45vw,14px)}
 #exit-game[hidden]{display:none}
 #commentator{top:13%}
-@media(max-width:540px) and (orientation:portrait){.menu-layout{grid-template-columns:1fr;gap:8px}.menu-hero{padding-left:0;text-align:center}.solo-card{gap:6px}#panel{padding-top:31px}}
 
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-main{container-type:size}
-main.is-playing{width:100dvw;height:100dvh;aspect-ratio:auto;max-width:none;border-radius:0;background:linear-gradient(#10182f,#091624);touch-action:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+main{width:100dvw;height:100dvh;aspect-ratio:auto;max-width:none;border-radius:0;container-type:size;background:linear-gradient(#10182f,#091624);touch-action:auto;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 main.is-playing > canvas{object-fit:contain}
 @container (min-aspect-ratio:16/9){
  main.is-playing > canvas{object-fit:cover}
 }
 @media(orientation:portrait){
- main.is-playing{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+ main{position:fixed;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
 }
 main.is-playing :is(button,canvas,.hud){-webkit-tap-highlight-color:transparent}
 .pad{bottom:clamp(9px,4cqh,30px);gap:clamp(6px,1.35cqw,18px)}
@@ -197,10 +192,18 @@ main.is-playing #exit-game{display:none}
  border-color:var(--joker-accent);padding-bottom:clamp(8px,2cqh,16px)
 }
 .joker-option canvas{width:min(100%,215px);height:clamp(40px,21cqh,112px);object-fit:contain}
-@media(max-width:540px) and (orientation:portrait){
- .menu-layout{grid-template-columns:1fr;gap:10px}
- .rules{display:inline-block}
- #panel{padding-top:31px}
+#panel{padding-block:max(44px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-bottom))}
+#panel h1{font-size:clamp(28px,6cqw,72px)}
+#panel #hint{font-size:clamp(12px,1.65cqw,18px)}
+#panel button:not([data-character]),.menu-fold summary{
+ font-size:clamp(12px,1.55cqw,16px);min-height:36px
+}
+#exit-game{left:max(2%,env(safe-area-inset-left));top:max(3%,env(safe-area-inset-top))}
+#mute{right:max(2%,env(safe-area-inset-right));top:max(3%,env(safe-area-inset-top))}
+@container (max-height:350px){
+ #panel{padding-top:34px}
+ .menu-layout{gap:12px}
+ .rules-title{margin-top:7px}
 }
 </style>
 <main><canvas width="960" height="540" aria-label="Papi Kafa Kupası futbol sahası"></canvas>
@@ -595,13 +598,13 @@ function setPaused(paused){
 function startLandscape(){
  stage.classList.add('is-playing');
  get('pause-game').hidden=false;
- try{if(!parent.dmPhoneOrientation?.setGame(window.frameElement,true))Promise.resolve(screen.orientation?.lock?.('landscape')).catch(()=>{});}catch{}
+ if(window===parent)Promise.resolve(screen.orientation?.lock?.('landscape')).catch(()=>{});
 }
 function endLandscape(){
  stage.classList.remove('is-playing');
  get('pause-game').hidden=true;
  get('pause-panel').hidden=true;pausedByPlayer=false;clearControls();
- try{if(!parent.dmPhoneOrientation?.setGame(window.frameElement,false))screen.orientation?.unlock?.();}catch{}
+ if(window===parent)screen.orientation?.unlock?.();
 }
 let rewardRound = null, wasBehind=false, comeback=false;
 async function start(){

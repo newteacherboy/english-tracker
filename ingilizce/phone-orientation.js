@@ -6,12 +6,12 @@
   if (!capacitor?.isPluginAvailable?.('DmOrientation')) return;
 
   const plugin = capacitor.Plugins.DmOrientation;
-  let managed = false;
+  let managed;
   let surface = null;
   let landscape = false;
   let request = plugin.setLandscape({ enabled: false }).then(result => {
     managed = result.managed === true;
-  }).catch(() => {});
+  }).catch(() => { managed = false; });
 
   function sync() {
     if (surface && !surface.isConnected) {
@@ -21,14 +21,16 @@
     const enabled = !!surface && !surface.closest('[hidden], [inert], [data-dm-nav-suspended]');
     if (enabled === landscape) return;
     landscape = enabled;
-    request = request.then(() => plugin.setLandscape({ enabled })).catch(() => {});
+    request = request.then(() => {
+      if (managed && enabled === landscape) return plugin.setLandscape({ enabled });
+    }).catch(() => {});
   }
 
   const observer = new MutationObserver(sync);
   window.dmPhoneOrientation = {
-    available: () => managed,
+    available: () => managed === true,
     setGame(owner, active) {
-      if (!managed || !owner) return false;
+      if (!owner || (managed === false && active)) return false;
       if (active) {
         surface = owner;
         observer.observe(document.body, {
