@@ -6,127 +6,178 @@
 
 @layer bilgiIslands {
 
-  /* ===================================================================
-     1. ORTAK ALT MENÜ — 6 EŞİT SEKME, NANE YEŞİLİ AKTİF KAPSÜL (#D8F5E8)
-     =================================================================== */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on {
+  /* Student navigation: mint selection and an elevated violet Düello jewel. */
+  html:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
+    --student-dock-surface: #fff;
+    --student-dock-edge: #e4d7fa;
+    --student-dock-text: #291650;
+    --student-dock-icon: #6e5892;
+    --student-dock-mint: #c5f6e4;
+    --student-dock-selected: #095943;
+    --student-dock-gem: clamp(46px, 14vw, 56px);
     display: grid !important;
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    grid-template-columns: 1.15fr repeat(5, minmax(0, 1fr)) !important;
     align-items: center !important;
     gap: 2px !important;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-    background: #FFFFFF !important;
-    border: 1px solid #EAEAF2 !important;
-    border-radius: 24px !important;
-    box-shadow: 0 6px 24px rgba(30, 27, 75, 0.08) !important;
+    height: auto !important;
+    min-height: 64px !important;
+    padding: 5px 6px !important;
+    overflow: visible !important;
+    background: var(--student-dock-surface) !important;
+    border: 1.5px solid var(--student-dock-edge) !important;
+    border-radius: 25px !important;
+    box-shadow: 0 3px 0 var(--student-dock-edge), 0 7px 18px #35207822 !important;
   }
 
-  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on {
-    background: #141927 !important;
-    border-color: #273047 !important;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.36) !important;
+  html[data-dm-theme="night"] body #bottomNavMobile#bottomNavMobile.dm-nv2-on {
+    --student-dock-surface: #201934;
+    --student-dock-edge: #4b386b;
+    --student-dock-text: #f1e9ff;
+    --student-dock-icon: #c4b4df;
+    --student-dock-mint: #204b41;
+    --student-dock-selected: #a8f5da;
   }
 
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    position: relative !important;
     display: flex !important;
     flex-direction: column !important;
+    justify-content: flex-end !important;
     align-items: center !important;
-    justify-content: center !important;
-    gap: 3px !important;
-    min-height: 54px !important;
-    height: 54px !important;
-    padding: 6px 2px !important;
+    gap: 4px !important;
+    min-width: 0 !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    padding: 4px 0 9px !important;
     margin: 0 !important;
+    box-sizing: border-box !important;
     border: 0 !important;
-    border-radius: 16px !important;
+    border-radius: 14px !important;
     background: transparent !important;
+    color: var(--student-dock-icon) !important;
     box-shadow: none !important;
-    color: #4A5568 !important;
-    -webkit-text-fill-color: #4A5568 !important;
     transform: none !important;
     overflow: visible !important;
   }
 
-  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
-    color: #94A3B8 !important;
-    -webkit-text-fill-color: #94A3B8 !important;
-  }
-
-  /* Düello sekmesi de diğer 5 sekme ile BİREBİR aynı ölçüde ve etiketli! */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-label {
     display: block !important;
-    opacity: 1 !important;
     visibility: visible !important;
+    opacity: 1 !important;
+    flex: none !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    color: var(--student-dock-text) !important;
+    -webkit-text-fill-color: var(--student-dock-text) !important;
+    font: 850 clamp(9px, 2.7vw, 11px)/1.1 Nunito, system-ui, sans-serif !important;
+    white-space: nowrap !important;
+    text-align: center !important;
   }
 
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-icon {
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-icon {
+    display: grid !important;
+    place-items: center !important;
+    position: relative !important;
+    flex: 0 0 24px !important;
     width: 24px !important;
     height: 24px !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: transparent !important;
     border: 0 !important;
-    box-shadow: none !important;
-    transform: none !important;
-    display: grid !important;
-    place-items: center !important;
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .dm-nv2,
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
-    width: 24px !important;
-    height: 24px !important;
-    margin: 0 !important;
-    padding: 0 !important;
-    border: 0 !important;
-    border-radius: 0 !important;
     background: transparent !important;
     box-shadow: none !important;
+    overflow: visible !important;
     transform: none !important;
-    color: inherit !important;
-    display: grid !important;
-    place-items: center !important;
     animation: none !important;
   }
 
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .dm-nv2-svg {
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-icon > .dm-nv2 {
+    display: grid !important;
+    place-items: center !important;
+    width: 100% !important;
+    height: 100% !important;
+    color: inherit !important;
+    background: none !important;
+    box-shadow: none !important;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .dm-nv2-svg {
     width: 21px !important;
     height: 21px !important;
-    stroke: currentColor !important;
-    color: inherit !important;
   }
 
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-label {
-    font: 800 10.5px/1.1 Nunito, system-ui, sans-serif !important;
-    color: inherit !important;
-    -webkit-text-fill-color: inherit !important;
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] {
+    background: var(--student-dock-mint) !important;
+    color: var(--student-dock-selected) !important;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
+    color: var(--student-dock-selected) !important;
+    -webkit-text-fill-color: var(--student-dock-selected) !important;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+    flex: 0 0 var(--student-dock-gem) !important;
+    width: var(--student-dock-gem) !important;
+    height: var(--student-dock-gem) !important;
+    box-sizing: border-box !important;
+    pointer-events: auto !important;
+    border: 2.5px solid transparent !important;
+    border-radius: 29% !important;
+    background:
+      linear-gradient(147deg, #ffffff59 0 19%, transparent 20%) padding-box,
+      conic-gradient(from 240deg at 38% 38%, #3c0870, #7f0fa9 17%, #c13ef3 18% 30%, #57098a 31% 47%, #8626b0 48% 61%, #40096c 62% 79%, #6b13a2 80%, #3c0870) padding-box,
+      linear-gradient(145deg, #fff6bb, #f7c04a 28%, #99601a 55%, #ffe691 77%, #bd7720) border-box !important;
+    box-shadow: inset 0 0 0 1px #fff3b687, 0 3px 0 #76512c, 0 4px 10px #44207750 !important;
+    color: #fff4ce !important;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2-svg {
+    width: 64% !important;
+    height: 64% !important;
+    filter: drop-shadow(0 2px 1px #27094c);
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: -5px -3px auto auto !important;
+    width: 17px !important;
+    height: 17px !important;
+    background: radial-gradient(circle, #fff 10%, #fff5bb 42%, #f8b738 82%) !important;
+    clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+    pointer-events: none;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] .bn-icon {
+    box-shadow: inset 0 0 0 1px #fff4ba, 0 3px 0 #946026, 0 0 15px #f5b235b3 !important;
+  }
+
+  #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected]::after {
+    content: "" !important;
+    display: block !important;
+    position: absolute !important;
+    inset: auto auto 3px 50% !important;
+    width: 24px !important;
+    height: 3px !important;
     margin: 0 !important;
-    white-space: nowrap !important;
+    border-radius: 999px !important;
+    transform: translateX(-50%) !important;
+    background: linear-gradient(90deg, #ffe292, #bd7b19) !important;
   }
 
-  /* YALNIZCA AKTİF SEKME: Yumuşak Nane Yeşili Kapsül (#D8F5E8) + Koyu Zümrüt (#0F7659) */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] {
-    background: #D8F5E8 !important;
-    color: #0F7659 !important;
-    -webkit-text-fill-color: #0F7659 !important;
-    box-shadow: none !important;
+  @media (prefers-reduced-motion: no-preference) {
+    #bottomNavMobile#bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] .bn-icon::after {
+      animation: dmDuelCornerGlint 550ms ease-out both !important;
+    }
   }
 
-  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] {
-    background: #14392E !important;
-    color: #5EEAD4 !important;
-    -webkit-text-fill-color: #5EEAD4 !important;
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .dm-nv2 {
-    background: transparent !important;
-    box-shadow: none !important;
-    color: inherit !important;
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .bn-label {
-    font-weight: 900 !important;
-    color: inherit !important;
+  @keyframes dmDuelCornerGlint {
+    0% { transform: scale(.7); opacity: .6; }
+    45% { transform: scale(1.3); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
   }
 
   /* ===================================================================
@@ -667,106 +718,6 @@
     z-index: 2147483645 !important;
   }
 
-  /* 1. ALT MENÜ — ALTIN ÇERÇEVELİ MOR DÜELLO + NANE YEŞİLİ AKTİF KAPSÜL */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on {
-    border: 1.5px solid #DDD6FA !important;
-    border-radius: 28px !important;
-    padding: 5px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-    box-shadow: 0 8px 26px rgba(59, 32, 128, 0.1) !important;
-    overflow: visible !important;
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
-    color: #6B618F !important;
-    -webkit-text-fill-color: #6B618F !important;
-    position: relative !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-label {
-    color: #231B54 !important;
-    -webkit-text-fill-color: #231B54 !important;
-    font-weight: 850 !important;
-  }
-  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-label {
-    color: #CBD5E1 !important;
-    -webkit-text-fill-color: #CBD5E1 !important;
-  }
-
-  /* Diğer 5 sekme aktifken: Yumuşak Nane Yeşili Kare Kapsül (#C6F6E2) */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"])[data-menu-selected] {
-    background: #C6F6E2 !important;
-    color: #1A1446 !important;
-    -webkit-text-fill-color: #1A1446 !important;
-    border-radius: 16px !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
-    color: #0F5C45 !important;
-    -webkit-text-fill-color: #0F5C45 !important;
-    font-weight: 950 !important;
-  }
-  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"])[data-menu-selected] {
-    background: #143D31 !important;
-    color: #6EE7B7 !important;
-    -webkit-text-fill-color: #6EE7B7 !important;
-  }
-
-  /* 1. SEKME (DÜELLO): Altın Çerçeveli Parlak Mor Mücevher + Altında "Düello" Etiketi */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] {
-    background: transparent !important;
-    overflow: visible !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
-    width: 44px !important;
-    height: 44px !important;
-    margin-top: -14px !important;
-    margin-bottom: 1px !important;
-    border-radius: 15px !important;
-    background: linear-gradient(145deg, #9333EA 0%, #5B21B6 55%, #3B1278 100%) !important;
-    border: 2.5px solid #FACC15 !important;
-    box-shadow: 0 0 0 1.5px rgba(254, 240, 138, 0.7), 0 4px 14px rgba(147, 51, 234, 0.42), 0 0 16px rgba(250, 204, 21, 0.45) !important;
-    color: #FFFFFF !important;
-    -webkit-text-fill-color: #FFFFFF !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2 {
-    width: 24px !important;
-    height: 24px !important;
-    color: #FFFFFF !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2-svg {
-    width: 22px !important;
-    height: 22px !important;
-    stroke: #FFFFFF !important;
-    filter: drop-shadow(0 1px 2px rgba(250, 204, 21, 0.55));
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
-    color: #2E1065 !important;
-    -webkit-text-fill-color: #2E1065 !important;
-    font-weight: 950 !important;
-  }
-  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
-    color: #FDE047 !important;
-    -webkit-text-fill-color: #FDE047 !important;
-  }
-
-  /* Düello açıkken: Daha güçlü altın parıltı + "Düello" altında altın çizgi (yeşil kapsül yok!) */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] {
-    background: transparent !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] .bn-icon {
-    box-shadow: 0 0 0 2px #FEF08A, 0 0 22px rgba(250, 204, 21, 0.78), 0 6px 16px rgba(91, 33, 182, 0.5) !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected]::after {
-    content: "" !important;
-    position: absolute !important;
-    bottom: 1px !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
-    width: 32px !important;
-    height: 3.5px !important;
-    border-radius: 999px !important;
-    background: linear-gradient(90deg, #FDE047, #F59E0B) !important;
-    box-shadow: 0 1px 4px rgba(245, 158, 11, 0.45) !important;
-  }
-
   /* ===================================================================
      2. OYUNLAR SEKMESİ — LAVANTA SEKME + BEYAZ KART + NANE "OYNA" HAPI
      =================================================================== */
@@ -965,92 +916,6 @@
    - Görevler geri tuşu solda, Tüm Duraklar çift geri tuşu kaldırıldı, Mağaza üst boşluk daraltıldı
    ===================================================================== */
 @layer bilgiIslands {
-
-  /* 1. ALT MENÜ — KUSURSUZ HİZA + BÜYÜK IŞILTILI DÜELLO + NET AKTİF RENK */
-  @keyframes dmDuelGemShine {
-    0% { transform: translateX(-140%) skewX(-24deg); }
-    48%, 100% { transform: translateX(260%) skewX(-24deg); }
-  }
-  @keyframes dmDuelGemGlow {
-    0%, 100% { box-shadow: 0 0 0 2px #FEF08A, 0 0 18px rgba(250, 204, 21, 0.62), 0 6px 16px rgba(91, 33, 182, 0.48); }
-    50% { box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 26px rgba(250, 204, 21, 0.92), 0 8px 20px rgba(147, 51, 234, 0.62); }
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on {
-    display: grid !important;
-    grid-template-columns: 1.15fr repeat(5, 1fr) !important;
-    align-items: end !important;
-    height: auto !important;
-    min-height: 62px !important;
-    padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
-    display: flex !important;
-    flex-direction: column !important;
-    align-items: center !important;
-    justify-content: flex-end !important;
-    gap: 3px !important;
-    min-height: 52px !important;
-    height: 52px !important;
-    padding: 5px 2px 5px !important;
-    margin: 0 !important;
-    box-sizing: border-box !important;
-    vertical-align: bottom !important;
-  }
-
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]) .bn-icon {
-    width: 24px !important;
-    height: 24px !important;
-    margin: 0 !important;
-    flex: 0 0 24px !important;
-  }
-
-  /* Aktif sekme (hem [data-menu-selected] hem .active ile %100 görünür!) */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) {
-    background: #C6F6E2 !important;
-    color: #0F5C45 !important;
-    -webkit-text-fill-color: #0F5C45 !important;
-    border-radius: 15px !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .dm-nv2-svg {
-    stroke: #0F5C45 !important;
-    stroke-width: 2.5 !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .bn-label {
-    color: #0F5C45 !important;
-    -webkit-text-fill-color: #0F5C45 !important;
-    font-weight: 950 !important;
-  }
-
-  /* Büyük ve Işıltılı 56x56 Altın Çerçeveli Mor Düello Butonu */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
-    position: relative !important;
-    overflow: hidden !important;
-    width: 56px !important;
-    height: 56px !important;
-    flex: 0 0 56px !important;
-    margin-top: -24px !important;
-    margin-bottom: 2px !important;
-    border-radius: 18px !important;
-    background: linear-gradient(145deg, #A855F7 0%, #6D28D9 48%, #3B0764 100%) !important;
-    border: 3px solid #FACC15 !important;
-    animation: dmDuelGemGlow 2.4s ease-in-out infinite !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon::after {
-    content: "" !important;
-    position: absolute !important;
-    inset: 0 !important;
-    width: 48% !important;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent) !important;
-    animation: dmDuelGemShine 2.3s ease-in-out infinite !important;
-    pointer-events: none !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2-svg {
-    width: 28px !important;
-    height: 28px !important;
-    stroke-width: 2.5 !important;
-  }
 
   /* 2. PARKUR — YARIŞMA & AJANDAM BİREBİR AYNI YATAY HİZADA */
   html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header > .rt-quick-actions {
