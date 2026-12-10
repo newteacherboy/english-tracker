@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["cartoon", "çizgi film", "2840"],
+ ["comedy", "komedi", "assets/word-images/dec2026-p61/512/comedy.webp"],
+ ["detective film", "polisiye film", "assets/word-images/dec2026-p61/512/detective-film.webp"],
  ["IT company", "bilişim şirketi", "assets/word-images/dec2026-p60/512/it-company-853d7fb0748f.webp"],
  ["news agency", "haber ajansı", "assets/word-images/dec2026-p60/512/news-agency-6e625fcbe94e.webp"],
  ["organise emails", "e-postaları düzenlemek", "assets/word-images/dec2026-p60/512/organise-emails-4fdf5a9d1ff9.webp"],
