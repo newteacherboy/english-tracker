@@ -224,7 +224,7 @@
             gold: Number(match.reward?.gold || 0),
             noRewardNote: wasPractice ? 'Canlı Sapan Düellosunu kazanırsan 300 XP + 50 altın kazanırsın!' : 'Kazanırsan 300 XP + 50 altın kazanırsın!',
             againLabel: wasPractice ? '🔄 Papi ile Tekrar Oyna' : '🔄 Tekrar Oyna',
-            closeLabel: 'Düelloya Dön',
+            closeLabel: (document.getElementById('dmDuelHome') && !document.getElementById('dmDuelHome').hidden) ? 'Düelloya Dön' : 'Kaldığın Yere Dön',
             onAgain: () => {
               hidePanel();
               if (wasPractice) startPapi();

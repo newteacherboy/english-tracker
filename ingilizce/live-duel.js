@@ -453,7 +453,7 @@ function showBanner(p) {
   banner = {id: p.id, el, tick};
   el.querySelector('.ld-invite-no').onclick = hideBanner;
   el.querySelector('.ld-invite-yes').onclick = async e => {
-    const btn = e.currentTarget; if (busyScreen()) { hideBanner(); return; } btn.disabled = true;
+    const btn = e.currentTarget; btn.disabled = true;
     const owner = token();
     try {
       const d = await rpc('dm_duel_live_accept', {p_duel: p.id}, owner);
@@ -1252,7 +1252,7 @@ function result(d, opp, r) {
         gold: Number(me.gold || 0),
         noRewardNote: 'Kazanırsan 300 XP + 50 altın kazanırsın!',
         againLabel: d.kind === 'papi' ? '🔄 Papi ile Rövanş' : '🔄 Tekrar Oyna',
-        closeLabel: 'Düelloya Dön'
+        closeLabel: (document.getElementById('dmDuelHome') && !document.getElementById('dmDuelHome').hidden) ? 'Düelloya Dön' : 'Kaldığın Yere Dön'
       })
     : `<h2 class="ld-title">${win ? 'KAZANDIN!' : draw ? 'BERABERE!' : 'KAYBETTİN!'}</h2><p class="ld-sub">${esc(sub)}</p><button type="button" class="ld-primary" data-again>Tekrar Oyna</button><button type="button" class="ld-ghost" data-close>Düelloya Dön</button>`;
   const el = openLayer('ld-result dm-dr-host' + (win ? ' ld-win' : ''), markup, () => done());

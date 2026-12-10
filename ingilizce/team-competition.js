@@ -267,7 +267,8 @@
       '</div></section>' +
       '<div class="dm-team-score-bar">' +
         '<div class="dm-team-score-progress">' +
-          '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + ' puan</strong><small>/ 150 eşik</small></div>' +
+          '<div class="dm-team-goal-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M18 6 12 12"/></svg><span>Takım hedefi</span></div>' +
+          '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + '</strong><small>/ 150 puan</small></div>' +
           '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
         '</div>' +
       '</div>' +

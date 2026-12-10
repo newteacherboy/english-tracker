@@ -647,3 +647,311 @@
     color: #6D4AE8 !important;
   }
 }
+
+
+/* =====================================================================
+   2026-12-10 · Birebir Alt Menü (Altın Çerçeveli Mor Düello + Nane Aktif)
+   + Oyunlar + Takımım + Düello Daveti Her Ekranın Üstünde Açılır
+   ===================================================================== */
+@layer bilgiIslands {
+
+  /* 0. DÜELLO DAVETİ KABUL EDİLİNCE HER EKRANIN (PARKUR/OYUN/PROFİL) ÜSTÜNDE AÇILSIN */
+  html body .ld-layer,
+  html body .ld-layer.dm-sapan-wait,
+  html body #dmSapanFirtinasiOverlay.sf-online {
+    z-index: 2147483640 !important;
+  }
+  html body .dm-dr-overlay,
+  html body .ld-layer.ld-result.dm-dr-host,
+  html body .ld-layer.ld-wait.dm-dr-host {
+    z-index: 2147483645 !important;
+  }
+
+  /* 1. ALT MENÜ — ALTIN ÇERÇEVELİ MOR DÜELLO + NANE YEŞİLİ AKTİF KAPSÜL */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on {
+    border: 1.5px solid #DDD6FA !important;
+    border-radius: 28px !important;
+    padding: 5px 8px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    box-shadow: 0 8px 26px rgba(59, 32, 128, 0.1) !important;
+    overflow: visible !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    color: #6B618F !important;
+    -webkit-text-fill-color: #6B618F !important;
+    position: relative !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-label {
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    font-weight: 850 !important;
+  }
+  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-label {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+  }
+
+  /* Diğer 5 sekme aktifken: Yumuşak Nane Yeşili Kare Kapsül (#C6F6E2) */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"])[data-menu-selected] {
+    background: #C6F6E2 !important;
+    color: #1A1446 !important;
+    -webkit-text-fill-color: #1A1446 !important;
+    border-radius: 16px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"])[data-menu-selected] .bn-label {
+    color: #0F5C45 !important;
+    -webkit-text-fill-color: #0F5C45 !important;
+    font-weight: 950 !important;
+  }
+  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"])[data-menu-selected] {
+    background: #143D31 !important;
+    color: #6EE7B7 !important;
+    -webkit-text-fill-color: #6EE7B7 !important;
+  }
+
+  /* 1. SEKME (DÜELLO): Altın Çerçeveli Parlak Mor Mücevher + Altında "Düello" Etiketi */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] {
+    background: transparent !important;
+    overflow: visible !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+    width: 44px !important;
+    height: 44px !important;
+    margin-top: -14px !important;
+    margin-bottom: 1px !important;
+    border-radius: 15px !important;
+    background: linear-gradient(145deg, #9333EA 0%, #5B21B6 55%, #3B1278 100%) !important;
+    border: 2.5px solid #FACC15 !important;
+    box-shadow: 0 0 0 1.5px rgba(254, 240, 138, 0.7), 0 4px 14px rgba(147, 51, 234, 0.42), 0 0 16px rgba(250, 204, 21, 0.45) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2 {
+    width: 24px !important;
+    height: 24px !important;
+    color: #FFFFFF !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2-svg {
+    width: 22px !important;
+    height: 22px !important;
+    stroke: #FFFFFF !important;
+    filter: drop-shadow(0 1px 2px rgba(250, 204, 21, 0.55));
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
+    color: #2E1065 !important;
+    -webkit-text-fill-color: #2E1065 !important;
+    font-weight: 950 !important;
+  }
+  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
+    color: #FDE047 !important;
+    -webkit-text-fill-color: #FDE047 !important;
+  }
+
+  /* Düello açıkken: Daha güçlü altın parıltı + "Düello" altında altın çizgi (yeşil kapsül yok!) */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] {
+    background: transparent !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected] .bn-icon {
+    box-shadow: 0 0 0 2px #FEF08A, 0 0 22px rgba(250, 204, 21, 0.78), 0 6px 16px rgba(91, 33, 182, 0.5) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"][data-menu-selected]::after {
+    content: "" !important;
+    position: absolute !important;
+    bottom: 1px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: 32px !important;
+    height: 3.5px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #FDE047, #F59E0B) !important;
+    box-shadow: 0 1px 4px rgba(245, 158, 11, 0.45) !important;
+  }
+
+  /* ===================================================================
+     2. OYUNLAR SEKMESİ — LAVANTA SEKME + BEYAZ KART + NANE "OYNA" HAPI
+     =================================================================== */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler {
+    background: #FAF9FF !important;
+  }
+  html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler {
+    background: #0F1422 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .gg-tabs {
+    background: #FFFFFF !important;
+    border: 1.5px solid #EAE6FA !important;
+    border-radius: 999px !important;
+    padding: 4px !important;
+    box-shadow: 0 3px 12px rgba(35, 27, 84, 0.06) !important;
+  }
+  html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler .gg-tabs {
+    background: #171D30 !important;
+    border-color: #2B3352 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .gg-tabs button {
+    border-radius: 999px !important;
+    color: #231B54 !important;
+    font-weight: 900 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .gg-tabs button[aria-selected="true"],
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .gg-tabs button.active {
+    background: #D6CAFD !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+  }
+  html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler .gg-tabs button[aria-selected="true"],
+  html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler .gg-tabs button.active {
+    background: #3E2D80 !important;
+    color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .az-gcard {
+    background: #FFFFFF !important;
+    border: 1.5px solid #ECEAF6 !important;
+    border-radius: 20px !important;
+    box-shadow: 0 4px 14px rgba(35, 27, 84, 0.06) !important;
+  }
+  html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler .az-gcard {
+    background: #171D30 !important;
+    border-color: #2B3352 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .az-gcard .az-gcard-title {
+    color: #231B54 !important;
+    font-weight: 950 !important;
+  }
+  html[data-dm-theme="night"] body #tab-aktiviteler#tab-aktiviteler .az-gcard .az-gcard-title {
+    color: #F8FAFC !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .az-gcard .gg-play,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .farm-launch-play {
+    background: linear-gradient(135deg, #6EE7B7 0%, #4ADEA8 100%) !important;
+    color: #133B30 !important;
+    -webkit-text-fill-color: #133B30 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    padding: 6px 18px !important;
+    font-weight: 950 !important;
+    box-shadow: 0 3px 10px rgba(74, 222, 168, 0.28) !important;
+  }
+
+  /* ===================================================================
+     3. TAKIMIM SEKMESİ — KOYU MOR KART + NANE HEDEF + LAVANTA GÖREVLER
+     =================================================================== */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view {
+    background: #FAF9FF !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view {
+    background: #0F1422 !important;
+  }
+
+  /* Koyu Kraliyet Moru Kulüp Kartı */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
+    background: linear-gradient(145deg, #4B2D96 0%, #331B75 100%) !important;
+    border: 1.5px solid rgba(255, 255, 255, 0.14) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 10px 26px rgba(51, 27, 117, 0.26) !important;
+    color: #FFFFFF !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-crest-stage {
+    border: 2.5px solid #FACC15 !important;
+    border-radius: 18px !important;
+    box-shadow: 0 0 14px rgba(250, 204, 21, 0.35) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-member-actions button {
+    background: #F4F0FF !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    border: 0 !important;
+    border-radius: 14px !important;
+    font-weight: 900 !important;
+    box-shadow: 0 3px 10px rgba(24, 14, 62, 0.18) !important;
+  }
+
+  /* Nane Yeşili "Takım hedefi" Kartı */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-score-bar {
+    background: #DDF9EE !important;
+    border: 1.5px solid #B7F0D9 !important;
+    border-radius: 20px !important;
+    padding: 13px 15px !important;
+    box-shadow: none !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-score-bar {
+    background: #11352B !important;
+    border-color: #1E5747 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-goal-head {
+    display: flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    color: #0F7659 !important;
+    font: 950 15px/1.15 Nunito, system-ui, sans-serif !important;
+    margin-bottom: 4px !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-goal-head {
+    color: #6EE7B7 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-goal-head svg {
+    width: 18px !important;
+    height: 18px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-score-nums {
+    color: #1E293B !important;
+    font: 850 13px/1.2 Nunito, system-ui, sans-serif !important;
+    margin-bottom: 8px !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-score-nums {
+    color: #E2E8F0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-threshold-bar {
+    height: 10px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.72) !important;
+    border: 1px solid #8CE0BE !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-threshold-bar i {
+    background: linear-gradient(90deg, #10B981, #34D399) !important;
+  }
+
+  /* İki Aksiyon Butonu: Lavanta "Premium Oyna" + Koyu Mor "Düello Başlat" */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-buttons button[data-team-action="premium"] {
+    background: linear-gradient(135deg, #D9CBFE 0%, #C6B2FC 100%) !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 3px 0 #A78BFA !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-buttons button[data-team-action="duel"] {
+    background: linear-gradient(135deg, #4B2D96 0%, #331B75 100%) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    box-shadow: 0 3px 0 #211052 !important;
+  }
+
+  /* Yumuşak Lavanta "Günlük Görevler" & "Takım Hareketleri" */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-tasks {
+    background: #EDE7FE !important;
+    border: 1.5px solid #DDD3FC !important;
+    border-radius: 20px !important;
+    padding: 13px !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-tasks {
+    background: #1C1736 !important;
+    border-color: #32285C !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-activity {
+    background: #E6DDFD !important;
+    border: 1.5px solid #D6C8FB !important;
+    border-radius: 16px !important;
+    color: #231B54 !important;
+  }
+  html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-activity {
+    background: #1C1736 !important;
+    border-color: #32285C !important;
+    color: #F8FAFC !important;
+  }
+}

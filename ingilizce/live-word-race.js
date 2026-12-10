@@ -585,7 +585,7 @@ async function finish(session,lanes) {
               teamPoints: Number(d.teamPoints || 0),
               noRewardNote: 'Kazanırsan 300 XP + 50 altın kazanırsın!',
               againLabel: wasPapi ? '🔄 Papi ile Tekrar Yarış' : '🔄 Tekrar Yarış',
-              closeLabel: 'Düelloya Dön',
+              closeLabel: (document.getElementById('dmDuelHome') && !document.getElementById('dmDuelHome').hidden) ? 'Düelloya Dön' : 'Kaldığın Yere Dön',
               onAgain: () => void start(wasPapi ? 'papi' : 'search', null, null, null, { team: wasTeam })
             });
           } else {
