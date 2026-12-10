@@ -1,121 +1,309 @@
 'use strict';
 
-if(new URLSearchParams(location.search).has('embedded')) document.documentElement.classList.add('embedded');
+const $ = id => document.getElementById(id);
+const goal = 12;
+const maxErrors = 2;
+const levels = [...Array.from({length:8},(_,i)=>(i+1)+'. Sınıf'),'A1','A2','B1','B2'];
+const racers = [
+  {name:'Sen', silk:'#f37358', light:'#bf7749', dark:'#62361f'},
+  {name:'MaviPapi', silk:'#2c9bb6', light:'#6f5143', dark:'#292324'},
+  {name:'YıldızPapi', silk:'#ce8d21', light:'#e1af62', dark:'#9c5d33'},
+  {name:'RüzgârPapi', silk:'#8765b9', light:'#a8a8a3', dark:'#52504d'}
+].map(racer => ({...racer,progress:0,shown:0}));
+const segments = Array.from({length:goal}, () => document.createElement('i'));
+$('segments').append(...segments);
 
-const get = id => document.getElementById(id);
-const gates = [
-  ['Horse', 'At', 'Kedi'], ['Jump', 'Zıpla', 'Dur'], ['Road', 'Yol', 'Nehir'],
-  ['Fast', 'Hızlı', 'Yavaş'], ['Tree', 'Ağaç', 'Çiçek'], ['Bridge', 'Köprü', 'Ev'],
-  ['Fence', 'Çit', 'Kapı'], ['Hill', 'Tepe', 'Vadi'], ['Field', 'Tarla', 'Göl'],
-  ['Forest', 'Orman', 'Şehir'], ['Turn', 'Dön', 'Otur'], ['Ahead', 'İleride', 'Geride'],
-  ['River', 'Nehir', 'Dağ'], ['Across', 'Karşıya', 'Yukarı'], ['Finish', 'Bitiş', 'Başlangıç']
-];
-const target = 5;
-let turn, cleared, gateIndex, deadline, clock, transition, running;
-const controls = get('action');
+const host = window.frameElement;
+const request = (action, fields={}) => {
+  if (!host?.dmDortnalaRequest) return Promise.reject(Error('Oynamak için Diji Medu hesabından Oyunlar’ı aç.'));
+  return host.dmDortnalaRequest({action,...fields});
+};
+const close = () => {
+  if (host?.dmDortnalaClose) host.dmDortnalaClose();
+  else location.assign('../');
+};
+if (host?.dataset.safeTop) document.documentElement.style.setProperty('--safe-top', 'max(env(safe-area-inset-top,0px), '+host.dataset.safeTop+')');
+if (host?.dataset.sound === 'off') effects.set(false);
 
-function button(label, action) {
-  const el = document.createElement('button');
-  el.type = 'button';
-  el.textContent = label;
-  el.onclick = action;
-  return el;
+let pendingRun, latest, choicePending;
+let phase = 'intro';
+let busy = false;
+let paused = false;
+let nextAt = 0;
+let syncAt = 0;
+let raceTime = 0;
+let previous = performance.now();
+
+function feedback(message, kind='') {
+  $('feedback').textContent = message;
+  $('feedback').dataset.kind = kind;
 }
-
-function tick() {
-  if (!running) return false;
-  const left = Math.max(0, Math.ceil((deadline - performance.now()) / 1000));
-  const goal='Tur '+turn+' · '+cleared+'/'+target+' kapı';
-  if(get('gate-count').textContent!==goal)get('gate-count').textContent=goal;
-  if(get('gate-time').textContent!==left+' sn')get('gate-time').textContent=left+' sn';
-  get('progress').toggleAttribute('data-urgent',left<=10);
-  if (left) return true;
-  finish();
-  return false;
+function updateLevel(index) {
+  $('round').textContent = 'Tur ' + (index+1) + ' / ' + levels.length + ' · ' + levels[index];
 }
-
-function nextGate() {
-  if (!tick()) return;
-  const [word, answer, distractor] = gates[gateIndex % gates.length];
-  get('prompt').textContent = word;
-  const choices = Math.random() < .5 ? [answer, distractor] : [distractor, answer];
-  controls.replaceChildren(...choices.map(choice => button(choice, () => {
-    if (!tick()) return;
-    if (choice !== answer) {
-      get('feedback').textContent = 'Bu kapı yanlış. Diğer kapıyı dene.';
-      [...controls.children].find(el => el.textContent === choice).disabled = true;
-      return;
-    }
-    cleared++;
-    gateIndex++;
-    get('feedback').textContent = 'Doğru kapı!';
-    if (cleared === target) {
-      get('prompt').textContent = 'Bitiş çizgisi';
-      controls.replaceChildren(button('Bitişe ulaş', () => {
-        if (!tick()) return;
-        clearInterval(clock);
-        running = false;
-        controls.replaceChildren();
-        get('feedback').textContent = 'Tur tamamlandı! Sıradaki parkur hazırlanıyor…';
-        transition = setTimeout(() => beginTurn(turn + 1), 1000);
-      }));
-    } else if (turn >= 2 && cleared % 2 === 0) showObstacle();
-    else nextGate();
-  })));
+function paintQuota(data) {
+  if (!data) return;
+  const remaining = data.limit===null ? Infinity : Math.max(0,data.limit-data.used);
+  const quota = remaining===Infinity ? 'Bugün sınırsız yarış hakkın var.'
+    : remaining ? 'Bugün ' + remaining + ' / ' + data.limit + ' yarış hakkın var.' : 'Bugünkü yarış hakların bitti.';
+  $('quota').textContent = $('resultQuota').textContent = quota;
+  $('start').disabled = $('again').disabled = !remaining;
+  $('retry').hidden = true;
+  for (const plan of document.querySelectorAll('[data-plan]')) plan.toggleAttribute('data-current',plan.dataset.plan===data.plan);
 }
-
-function showObstacle() {
-  get('prompt').textContent = 'Önünde bir çit var';
-  controls.replaceChildren(button('Zıpla', () => {
-    if (!tick()) return;
-    controls.replaceChildren();
-    get('rider').classList.add('jump');
-    transition = setTimeout(() => {
-      get('rider').classList.remove('jump');
-      nextGate();
-    }, 420);
-  }));
+async function loadStatus() {
+  $('start').disabled = true;
+  $('retry').hidden = true;
+  $('quota').textContent = 'Günlük yarış hakların yükleniyor…';
+  try {
+    const data = await request('status');
+    updateLevel(data.nextLevel);
+    paintQuota(data);
+  } catch (error) {
+    $('quota').textContent = error.message;
+    $('retry').hidden = !host?.dmDortnalaRequest;
+  }
 }
-
-function beginTurn(next) {
-  clearTimeout(transition);
-  clearInterval(clock);
-  turn = next;
-  cleared = 0;
-  if (turn === 1) gateIndex = Math.floor(Math.random() * gates.length);
-  deadline = performance.now() + 60000;
-  running = true;
-  get('intro').hidden = true;
-  get('race').hidden = false;
-  get('progress').hidden = false;
-  get('rider').hidden = false;
-  get('track').classList.add('running');
-  get('feedback').textContent = '';
-  clock = setInterval(tick, 150);
-  nextGate();
-}
-
-function finish() {
-  clearTimeout(transition);
-  clearInterval(clock);
-  running = false;
-  get('track').classList.remove('running');
-  get('rider').classList.remove('jump');
-  const reason = cleared === target
-    ? 'Bitiş çizgisine ulaşmadan süre doldu.'
-    : 'Süre doldu. ' + (target - cleared) + ' doğru kapı daha gerekiyordu.';
-  get('feedback').textContent = reason;
-  controls.replaceChildren(button('Tekrar oyna', () => beginTurn(1)));
-  window.dmGameResult?.open({
-    game:'dortnala', badge:'🏇 Papi Dörtnala', emblem:'🏇', tag:'Tur '+turn, title:'Süre doldu', quote:reason,
-    stats:[{icon:'🏇',value:cleared+'/'+target,label:'Doğru kapı'}],
-    primaryLabel:'Tekrar oyna', onPrimary:()=>beginTurn(1),
-    closeLabel:'Oyunlara dön', onClose:closeGame
+function positionRivals() {
+  if (!latest?.rivals) return false;
+  let finishReached = false;
+  latest.rivals.forEach(([start,gap],index) => {
+    const earned = Math.max(0,1+Math.floor((raceTime-start)/gap));
+    racers[index+1].progress = Math.min(latest.wrong ? goal : goal-1,earned);
+    finishReached ||= earned>=goal;
   });
+  return finishReached;
 }
-function closeGame() {
-  if (window.frameElement?.dmDortnalaClose) window.frameElement.dmDortnalaClose();
-  else location.href = '../';
+function updateBoard() {
+  const correct = racers[0].progress;
+  $('count').textContent = correct + ' / ' + goal;
+  $('missCount').textContent = (latest?.wrong||0) + ' / ' + maxErrors + ' hata';
+  segments.forEach((segment,index) => segment.classList.toggle('filled',index<correct));
+  const rank = 1 + racers.slice(1).filter(racer => racer.progress>correct).length;
+  $('racePosition').textContent = phase==='intro' ? '4 yarışçı' : rank + '. sıra / 4';
 }
-get('close').onclick = closeGame;
-get('start').onclick = () => beginTurn(1);
+function showQuestion() {
+  if (phase!=='play' || !latest?.question) return;
+  $('word').textContent = latest.question.word;
+  $('answers').replaceChildren(...latest.question.choices.map((word,index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    const key = document.createElement('b');
+    key.setAttribute('aria-hidden','true');
+    key.textContent = 'ABCD'[index];
+    button.append(key,word);
+    button.onclick = () => void submitAnswer(index);
+    return button;
+  }));
+  feedback('');
+}
+function paintRound(data) {
+  latest = data;
+  raceTime = data.elapsed;
+  racers[0].progress = data.correct;
+  positionRivals();
+  updateBoard();
+}
+async function beginRace() {
+  if (busy || phase==='play') return;
+  effects.unlock();
+  pendingRun ||= crypto.randomUUID();
+  busy = true;
+  $('start').disabled = $('again').disabled = true;
+  const notice = phase==='intro' ? $('quota') : $('resultQuota');
+  notice.textContent = 'Yarış hazırlanıyor…';
+  try {
+    const data = await request('start',{run:pendingRun});
+    pendingRun = null;
+    busy = false;
+    paintQuota(data);
+    if (data.limited) return;
+    racers.forEach(racer => {racer.progress=0;racer.shown=0;});
+    phase = 'play';
+    paused = false;
+    nextAt = syncAt = 0;
+    choicePending = null;
+    $('intro').hidden = $('result').hidden = $('pauseSheet').hidden = true;
+    $('console').inert = false;
+    $('pause').disabled = false;
+    updateLevel(data.level);
+    paintRound(data);
+    if (data.result) showResult(data);
+    else showQuestion();
+  } catch (error) {
+    notice.textContent = error.message + ' Yeniden dene.';
+    $('start').disabled = $('again').disabled = false;
+  } finally { busy = false; }
+}
+function gradeChoices(previousQuestion, graded) {
+  for (const [index,button] of [...$('answers').children].entries()) {
+    if (previousQuestion.choices[index]===graded.answer) button.dataset.result='correct';
+    else if (index===graded.choice) button.dataset.result='wrong';
+  }
+  effects.play(graded.right?'correct':'wrong');
+  feedback(graded.right?'Doğru! Atın hızlandı.':'Doğru cevap: '+graded.answer,graded.right?'correct':'wrong');
+}
+async function submitAnswer(index) {
+  if (phase!=='play' || paused || busy || nextAt || !latest?.question) return;
+  const question = latest.question;
+  choicePending ??= index;
+  busy = true;
+  $('pause').disabled = true;
+  for (const button of $('answers').children) button.disabled = true;
+  try {
+    const data = await request('answer',{run:latest.run,step:latest.step,choice:choicePending});
+    choicePending = null;
+    paintRound(data);
+    if (data.graded) gradeChoices(question,data.graded);
+    if (data.result==='win') nextAt=performance.now()+700;
+    else if (data.result) showResult(data);
+    else nextAt=performance.now()+(data.graded?.right?440:1350);
+  } catch (error) {
+    feedback(error.message+' Aynı şıkla yeniden dene.');
+    const retry = $('answers').children[choicePending];
+    if (retry) retry.disabled = false;
+  } finally {
+    busy = false;
+    $('pause').disabled = phase!=='play' || Boolean(latest?.result);
+  }
+}
+function showResult(data) {
+  const won = data.result==='win';
+  const correction = data.graded?.right===false ? data.graded.answer
+    : $('feedback').dataset.kind==='wrong' ? $('feedback').textContent.replace('Doğru cevap: ','') : '';
+  phase = 'result';
+  nextAt = 0;
+  $('console').inert = true;
+  $('pause').disabled = true;
+  $('pauseSheet').hidden = true;
+  $('place').textContent = won ? 'Birincisin!' : 'Yarışı kaybettin';
+  $('resultSign').textContent = won?'🏆':'⚑';
+  $('resultSign').toggleAttribute('data-lost',!won);
+  $('resultText').textContent = won ? '12 doğruyla finişi ilk geçen sen oldun.'
+    : (data.result==='errors'?'2 yanlış yaptın.':data.result==='quit'?'Bu yarış sona erdi.':(racers[data.winner]?.name||'Rakibin')+' finişi senden önce geçti.')+' '+data.correct+' / '+goal+' doğru.';
+  $('correction').hidden = !correction;
+  $('correction').textContent = correction ? 'Doğru cevap: ' + correction : '';
+  $('reward').hidden = !won;
+  $('again').textContent = won ? (data.nextLevel===0?'Baştan yarış':'Sonraki tur · '+levels[data.nextLevel]) : 'Tekrar yarış';
+  $('result').hidden = false;
+  paintQuota(data);
+  ($('again').disabled ? $('home') : $('again')).focus({preventScroll:true});
+  effects.play(won?'win':'loss', data.result==='errors'?.36:0);
+}
+function showMenu() {
+  phase = 'intro';
+  latest = null;
+  paused = false;
+  $('intro').hidden = false;
+  $('console').inert = true;
+  $('pause').disabled = true;
+  $('result').hidden = $('pauseSheet').hidden = true;
+  $('word').textContent = '–';
+  $('answers').replaceChildren();
+  feedback('');
+  racers.forEach(racer => {racer.progress=0;racer.shown=0;});
+  updateBoard();
+  void loadStatus();
+}
+async function changePause(action) {
+  if (phase!=='play' || busy || latest?.result) return;
+  busy = true;
+  $('pause').disabled = $('resume').disabled = $('quit').disabled = true;
+  $('console').inert = true;
+  try {
+    const data = await request(action,{run:latest.run});
+    paintRound(data);
+    if (data.result) {showResult(data);return;}
+    paused = data.paused;
+    $('pauseSheet').hidden = !paused;
+    (paused?$('resume'):$('pause')).focus({preventScroll:true});
+  } catch (error) {
+    if (paused) $('pauseStatus').textContent = error.message;
+    else feedback(error.message);
+  } finally {
+    if (phase==='play') $('console').inert = paused;
+    $('pause').disabled = phase!=='play';
+    $('resume').disabled = $('quit').disabled = false;
+    busy = false;
+  }
+}
+async function syncRace() {
+  busy = true;
+  syncAt = performance.now()+1400;
+  try {
+    const data = await request('sync',{run:latest.run});
+    paintRound(data);
+    if (data.result) showResult(data);
+  } catch {}
+  finally { busy = false; }
+}
+async function quitRace() {
+  if (busy || !paused) return;
+  busy = true;
+  $('resume').disabled = $('quit').disabled = true;
+  try { await request('quit',{run:latest.run}); }
+  catch (error) { $('pauseStatus').textContent = error.message;return; }
+  finally {
+    busy = false;
+    $('resume').disabled = $('quit').disabled = false;
+  }
+  showMenu();
+}
+function updateSound() {
+  const enabled = effects.enabled;
+  $('sound').setAttribute('aria-pressed',String(enabled));
+  $('sound').setAttribute('aria-label',enabled?'Sesi kapat':'Sesi aç');
+  $('sound').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z'+(enabled?'m12-1a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14':'m4-9 5 6m0-6-5 6')+'"/></svg>';
+}
+$('sound').onclick = () => {effects.set(!effects.enabled);updateSound();};
+$('start').onclick = $('again').onclick = () => void beginRace();
+$('retry').onclick = () => void loadStatus();
+$('pause').onclick = () => void changePause('pause');
+$('resume').onclick = () => {
+  effects.unlock();
+  $('pauseStatus').textContent='';
+  void changePause('resume');
+};
+$('quit').onclick = () => void quitRace();
+$('home').onclick = showMenu;
+$('close').onclick = close;
+window.dmDortnalaBack = () => {
+  if (phase==='intro' || phase==='result') close();
+  else if (paused) void changePause('resume');
+  else void changePause('pause');
+};
+document.addEventListener('keydown',event => {
+  if (event.key==='Escape') {event.preventDefault();window.dmDortnalaBack();return;}
+  if (event.repeat || phase!=='play' || paused || busy || nextAt || event.key.length!==1) return;
+  const index = 'abcd'.indexOf(event.key.toLowerCase());
+  if (index>=0) $('answers').children[index]?.click();
+});
+document.addEventListener('visibilitychange',() => {
+  if (document.hidden && !paused && phase==='play' && !busy && !latest.result) void changePause('pause');
+});
+
+function step(now) {
+  const elapsed = Math.min(.065,(now-previous)/1000);
+  previous = now;
+  if (phase==='play' && !paused && !document.hidden) {
+    raceTime += elapsed;
+    if (!latest.result) effects.hoof();
+    if (nextAt && now>=nextAt && !busy) {
+      nextAt=0;
+      if (latest.result) showResult(latest);
+      else showQuestion();
+    }
+    if (phase==='play' && !latest.result && positionRivals() && latest.wrong && !busy && now>=syncAt) void syncRace();
+    updateBoard();
+  }
+  if (!paused && !document.hidden && phase!=='intro') {
+    for (const racer of racers) racer.shown += (reducedMotion.matches?1:Math.min(1,elapsed*9))*(racer.progress-racer.shown);
+  }
+  render();
+  requestAnimationFrame(step);
+}
+$('console').inert = true;
+updateBoard();
+updateSound();
+void loadStatus();
+requestAnimationFrame(step);
