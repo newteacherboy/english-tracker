@@ -1744,94 +1744,106 @@ html[data-dm-theme="night"] .dm-lig-top30-note {
 
 /* Parkur: Yeni Ajandam & Yarışma 3D Hap Butonları (SVG + Pastel Rozet) */
 @layer approvedAdventureDock {
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions {
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    gap: 10px !important;
-    padding: 8px 4px 10px !important;
+    gap: 12px !important;
+    padding: 8px 4px 12px !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda {
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda {
     width: auto !important;
     flex: 0 0 auto !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > summary,
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .zk-parkur {
+  /* Eski mavi kare ::before tamamen kaldır */
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > summary::before,
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .zk-parkur::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > summary,
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .zk-parkur {
     display: inline-flex !important;
     flex-direction: row !important;
     align-items: center !important;
     justify-content: center !important;
-    gap: 8px !important;
+    gap: 9px !important;
     width: auto !important;
-    min-height: 42px !important;
-    padding: 6px 13px 6px 7px !important;
-    border-radius: 16px !important;
+    min-height: 46px !important;
+    height: 46px !important;
+    padding: 6px 16px 6px 8px !important;
+    border-radius: 18px !important;
     background: #ffffff !important;
     border: 1.5px solid #e2e8f0 !important;
-    box-shadow: 0 3px 0 #e2e8f0, 0 6px 14px rgba(15, 23, 42, 0.08) !important;
-    color: #1e1b2e !important;
-    font: 900 12.5px/1 Nunito, system-ui, sans-serif !important;
+    box-shadow: 0 3px 0 #e2e8f0, 0 6px 16px rgba(15, 23, 42, 0.08) !important;
+    color: #0f172a !important;
+    font: 900 14px/1 Nunito, system-ui, sans-serif !important;
     cursor: pointer !important;
     position: relative !important;
   }
 
   html[data-dm-theme="night"] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > summary,
   html[data-dm-theme="night"] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .zk-parkur {
-    background: #1f1a28 !important;
-    border-color: #382c42 !important;
-    box-shadow: 0 3px 0 #120e18, 0 6px 14px rgba(0, 0, 0, 0.28) !important;
+    background: #1f2738 !important;
+    border-color: #34405a !important;
+    box-shadow: 0 3px 0 #101522, 0 6px 16px rgba(0, 0, 0, 0.3) !important;
     color: #f8fafc !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon {
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon {
     position: relative !important;
-    width: 28px !important;
-    height: 28px !important;
-    border-radius: 10px !important;
+    width: 32px !important;
+    height: 32px !important;
+    border-radius: 11px !important;
+    border: 0 !important;
+    box-shadow: none !important;
     display: grid !important;
     place-items: center !important;
     flex: none !important;
     overflow: visible !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-icon {
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-icon {
     background: #e0f2fe !important;
     color: #0284c7 !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-contest-icon {
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-contest-icon {
     background: #fef3c7 !important;
     color: #d97706 !important;
+    box-shadow: none !important;
+    border: 0 !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon svg,
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-trophy {
-    width: 16px !important;
-    height: 16px !important;
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-icon svg,
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-trophy {
+    width: 19px !important;
+    height: 19px !important;
     padding: 0 !important;
     color: currentColor !important;
     filter: none !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > summary::after {
-    top: 4px !important;
-    left: 28px !important;
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > summary::after {
+    top: 5px !important;
+    left: 33px !important;
     width: 9px !important;
     height: 9px !important;
     background: #e11d48 !important;
     border: 1.5px solid #ffffff !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-label {
-    font: 900 12.5px/1 Nunito, system-ui, sans-serif !important;
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-quick-label {
+    font: 900 14px/1 Nunito, system-ui, sans-serif !important;
     color: inherit !important;
     white-space: nowrap !important;
   }
 
-  html[data-dm-theme] body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > .rt-agenda-actions {
-    width: 132px !important;
+  html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda > .rt-agenda-actions {
+    width: 146px !important;
     margin-top: 6px !important;
     border-radius: 16px !important;
   }
