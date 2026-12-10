@@ -955,3 +955,219 @@
     color: #F8FAFC !important;
   }
 }
+
+
+/* =====================================================================
+   2026-12-10 · Kesin Hizalama & Düzeltme Paketi (diji-v772)
+   - Alt menü: 6 sekme tam hizalı, büyük ışıltılı 56x56 Düello, aktif sekme net #C6F6E2
+   - Parkur: Yarışma & Ajandam aynı yatay çizgide
+   - Oyunlar: Tüm Oyna butonları aynı nane hap + Lavanta aktif sekme
+   - Görevler geri tuşu solda, Tüm Duraklar çift geri tuşu kaldırıldı, Mağaza üst boşluk daraltıldı
+   ===================================================================== */
+@layer bilgiIslands {
+
+  /* 1. ALT MENÜ — KUSURSUZ HİZA + BÜYÜK IŞILTILI DÜELLO + NET AKTİF RENK */
+  @keyframes dmDuelGemShine {
+    0% { transform: translateX(-140%) skewX(-24deg); }
+    48%, 100% { transform: translateX(260%) skewX(-24deg); }
+  }
+  @keyframes dmDuelGemGlow {
+    0%, 100% { box-shadow: 0 0 0 2px #FEF08A, 0 0 18px rgba(250, 204, 21, 0.62), 0 6px 16px rgba(91, 33, 182, 0.48); }
+    50% { box-shadow: 0 0 0 2.5px #FFFFFF, 0 0 26px rgba(250, 204, 21, 0.92), 0 8px 20px rgba(147, 51, 234, 0.62); }
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on {
+    display: grid !important;
+    grid-template-columns: 1.15fr repeat(5, 1fr) !important;
+    align-items: end !important;
+    height: auto !important;
+    min-height: 62px !important;
+    padding: 5px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+    gap: 3px !important;
+    min-height: 52px !important;
+    height: 52px !important;
+    padding: 5px 2px 5px !important;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+    vertical-align: bottom !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]) .bn-icon {
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    flex: 0 0 24px !important;
+  }
+
+  /* Aktif sekme (hem [data-menu-selected] hem .active ile %100 görünür!) */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) {
+    background: #C6F6E2 !important;
+    color: #0F5C45 !important;
+    -webkit-text-fill-color: #0F5C45 !important;
+    border-radius: 15px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .dm-nv2-svg {
+    stroke: #0F5C45 !important;
+    stroke-width: 2.5 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran]:not([data-ekran="tab-duel-home"]):is([data-menu-selected], .active) .bn-label {
+    color: #0F5C45 !important;
+    -webkit-text-fill-color: #0F5C45 !important;
+    font-weight: 950 !important;
+  }
+
+  /* Büyük ve Işıltılı 56x56 Altın Çerçeveli Mor Düello Butonu */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon {
+    position: relative !important;
+    overflow: hidden !important;
+    width: 56px !important;
+    height: 56px !important;
+    flex: 0 0 56px !important;
+    margin-top: -24px !important;
+    margin-bottom: 2px !important;
+    border-radius: 18px !important;
+    background: linear-gradient(145deg, #A855F7 0%, #6D28D9 48%, #3B0764 100%) !important;
+    border: 3px solid #FACC15 !important;
+    animation: dmDuelGemGlow 2.4s ease-in-out infinite !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-icon::after {
+    content: "" !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 48% !important;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.62), transparent) !important;
+    animation: dmDuelGemShine 2.3s ease-in-out infinite !important;
+    pointer-events: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .dm-nv2-svg {
+    width: 28px !important;
+    height: 28px !important;
+    stroke-width: 2.5 !important;
+  }
+
+  /* 2. PARKUR — YARIŞMA & AJANDAM BİREBİR AYNI YATAY HİZADA */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header > .rt-quick-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    padding: 8px 4px 10px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .rt-agenda,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions > .zk-parkur {
+    position: relative !important;
+    top: 0 !important;
+    bottom: auto !important;
+    right: auto !important;
+    left: auto !important;
+    margin: 0 !important;
+    transform: none !important;
+    align-self: center !important;
+  }
+
+  /* 3. OYUNLAR — TÜM OYNA BUTONLARI AYNI NANE HAP + LAVANTA AKTİF SEKME */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler .gg-tabs button:is([aria-selected="true"], [aria-pressed="true"], .active) {
+    background: #D6CAFD !important;
+    background-image: none !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    box-shadow: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-aktiviteler#tab-aktiviteler :is(.gg-play, .farm-launch-play, .psg-play, .az-gcard .gg-play, .gg-game .gg-play) {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    padding: 0 20px !important;
+    border-radius: 999px !important;
+    border: 0 !important;
+    background: linear-gradient(135deg, #6EE7B7 0%, #4ADEA8 100%) !important;
+    color: #133B30 !important;
+    -webkit-text-fill-color: #133B30 !important;
+    font: 950 13.5px/1 Nunito, system-ui, sans-serif !important;
+    box-shadow: 0 3px 10px rgba(74, 222, 168, 0.28) !important;
+    align-self: flex-start !important;
+  }
+
+  /* 4. GÖREVLER GERİ TUŞU SOLDA + TÜM DURAKLAR ÇİFT GERİ TUŞU KALDIRILDI */
+  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-subpage-bar {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+    padding: max(env(safe-area-inset-top, 0px), 52px) 16px 12px !important;
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 20 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-subpage-bar .dm-subpage-back,
+  html:is([data-dm-theme], :not([data-dm-theme])) body .rt-dialog .dm-subpage-bar .rt-close.dm-subpage-back {
+    position: static !important;
+    left: auto !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: auto !important;
+    margin: 0 !important;
+    order: -1 !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 999px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #E2E8F0 !important;
+    color: #231B54 !important;
+    display: grid !important;
+    place-items: center !important;
+    flex: 0 0 40px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-subpage-bar .dm-subpage-back svg {
+    width: 20px !important;
+    height: 20px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-parkur-subpage .dm-nav-back,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #mlThemeList .dm-nav-back {
+    display: none !important;
+  }
+
+  /* 5. MAĞAZA ÜST BOŞLUK DARALTILDI */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-magaza.dm-magaza-subpage {
+    padding-top: 0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-magaza.dm-magaza-subpage .dm-magaza-bar {
+    padding: max(env(safe-area-inset-top, 0px), 14px) 16px 10px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-magaza.dm-magaza-subpage .mg-kap {
+    padding-top: 4px !important;
+    margin-top: 0 !important;
+  }
+
+  /* 6. PAPİ İLE GÖRÜNTÜLÜ KONUŞ SOL ÜST GERİ TUŞU */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-sohbet .dm-sohbet-back {
+    position: fixed !important;
+    top: max(env(safe-area-inset-top, 0px), 16px) !important;
+    left: 14px !important;
+    right: auto !important;
+    z-index: 9999 !important;
+    width: 42px !important;
+    height: 42px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.94) !important;
+    border: 1.5px solid #E2E8F0 !important;
+    color: #231B54 !important;
+    display: grid !important;
+    place-items: center !important;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-sohbet .dm-sohbet-back svg {
+    width: 22px !important;
+    height: 22px !important;
+  }
+}

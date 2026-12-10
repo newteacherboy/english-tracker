@@ -11,34 +11,32 @@
    window.dmSoundEnabled === false || window.dmSesAcik === false || window.dmSound?.enabled === false) return false;
   try{return localStorage.getItem('dm_sound_muted') !== '1';}catch{return true;}
  };
- function playAudio(){
-  if(!audioPanel?.isConnected || !audioPanel.classList.contains('ml-entry') || !audioEnabled()) return;
-  void audio.play().catch(()=>{});
+ function playChime(){
+  if(!audioEnabled()) return;
+  try{
+   const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
+   const ctx=new Ctx(),now=ctx.currentTime;
+   [[587.33,0,0.09],[880,0.065,0.14]].forEach(([freq,off,dur])=>{
+    const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine';o.frequency.setValueAtTime(freq,now+off);
+    g.gain.setValueAtTime(0.0001,now+off);
+    g.gain.exponentialRampToValueAtTime(0.09,now+off+0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001,now+off+dur);
+    o.connect(g);g.connect(ctx.destination);
+    o.start(now+off);o.stop(now+off+dur+0.02);
+   });
+   setTimeout(()=>{try{ctx.close();}catch{}},420);
+  }catch{}
  }
  function startAudio(modal){
-  if(!audioEnabled()) return;
-  if(!audio){
-   audio = new Audio('study-assets/durak-mor-bulutlar-v1.mp3');
-   audio.addEventListener('ended',()=>{
-    // Repeat the music after the one-shot opening chime.
-    audio.currentTime = musicStart;
-    playAudio();
-   });
-  }
   audioPanel = modal;
-  audio.currentTime = 0;
-  playAudio();
+  playChime();
  }
  function stopAudio(modal){
   if(!audioPanel || (modal && modal !== audioPanel)) return;
   audioPanel = null;
-  audio.pause();
  }
- document.addEventListener('visibilitychange',()=>{
-  if(!audioPanel) return;
-  if(document.hidden) audio.pause();
-  else playAudio();
- });
+ document.addEventListener('visibilitychange',()=>{});
  window.addEventListener('pagehide',()=>stopAudio());
  function stopFor({b,d,chapter}={}){
   const stops=document.querySelectorAll('#tab-dunya .rt-medal-stop,#tab-dunya .dm-adventure-node');

@@ -315,7 +315,10 @@ async function poll(session) {
       if (left === 0) {
         note(session,'Rakip bulunamadı. Papi piste çıkıyor…');
         session.seeking = false;
-        return start('papi',session.id,session);
+        const oldId = session.id;
+        session.id = null;
+        if (oldId) void call('cancel', oldId, null, session.owner).catch(() => {});
+        return start('papi', null, session);
       }
     } catch (error) {
       if (!active(session)) return;

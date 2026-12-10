@@ -186,7 +186,7 @@ window.dmProfileMenuAc=function(initial='main'){
    ).join('')+'</div>';
   el.innerHTML='<section class="rt-profile au-centre '+(account?'au-account':'pa-reference pa-cards dm-bm-sheet')+
    '" role="dialog" aria-modal="true" aria-labelledby="rtProfileTitle">'+
-   (account?closeButton+accountPane:paintProfileCards(level,xp,progress))+'</section>';
+   (account?accountPane:paintProfileCards(level,xp,progress))+'</section>';
   const themeButton=window.dmDayNightTheme?.createButton();
   if(themeButton)el.querySelector(account?'.rt-profile':'.pa-toolbar')?.prepend(themeButton);
   if(!account){el.querySelector('.pa-user strong').textContent=name;const avatar=el.querySelector('.pa-avatar');const art=window.karakterSvg?.(name,88);if(art)avatar.innerHTML=art;else avatar.innerHTML='<img src="route-assets/papi-profile.png" alt="">';window.dmMemberAvatar?.bind(avatar,name);}

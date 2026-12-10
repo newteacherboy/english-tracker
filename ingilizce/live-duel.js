@@ -383,8 +383,8 @@ async function checkInbox() {
   const owner = token();
   if (!owner || busyScreen() || inviteBlocked() || banner || inboxBusy || Date.now() < inboxAfter) return;
   inboxBusy = true;
-  // Realtime lobby already pushes live invites via onSeek(); poll every 45s when connected, 15s as fallback.
-  inboxAfter = Date.now() + (lobbyReady ? 45000 : 15000);
+  // Realtime lobby pushes live invites via onSeek(); poll every 6s when connected, 4s as fallback so online users never miss a 10s invite.
+  inboxAfter = Date.now() + (lobbyReady ? 6000 : 4000);
   try {
     const r = await rpc('dm_duel_inbox', {}, owner);
     if (r?.ok && r.raceOffer && token() === owner && !busyScreen() && !banner &&

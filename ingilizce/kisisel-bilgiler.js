@@ -71,13 +71,12 @@
     perde.className = "kb-perde";
     if(secenek.zorunlu) perde.style.zIndex='100000001';
     perde.setAttribute("role", "dialog"); perde.setAttribute("aria-modal", "true"); perde.setAttribute("aria-labelledby", "kbBaslik");
-    perde.innerHTML = `<div class="kb-kutu"><div class="kb-bas"><h3 id="kbBaslik">👤 Kişisel bilgiler</h3><button class="kb-cikis" type="button">Çıkış yap</button><button class="kb-x" aria-label="Kapat">✕</button></div><div class="kb-yukleniyor">Bilgilerin yükleniyor…</div></div>`;
+    perde.innerHTML = `<div class="kb-kutu"><div class="kb-bas"><h3 id="kbBaslik">👤 Kişisel bilgiler</h3><button class="kb-x" aria-label="Kapat">✕</button></div><div class="kb-yukleniyor">Bilgilerin yükleniyor…</div></div>`;
     document.body.appendChild(perde);
     const kapat = (force=false) => { if(force!==true && secenek.zorunlu && window.dmContactFrozen)return; perde.remove();window.dmViewHistory?.leave(perde); document.removeEventListener("keydown", esc);document.removeEventListener('dm:contact-exit',forceClose); };
     const forceClose=()=>kapat(true);
     const logout=()=>{if((localStorage.getItem('ing_token')||'')!==ownerToken){forceClose();return;}if(!window.dmContactPolicy?.logout(ownerToken))window.cikisYap?.();};
     document.addEventListener('dm:contact-exit',forceClose);
-    perde.querySelector('.kb-cikis').onclick=logout;
     const esc = e => { if (e.key === "Escape") kapat(); if(e.key==='Tab' && secenek.zorunlu && window.dmContactFrozen){const list=[...perde.querySelectorAll('button:not([hidden]):not([disabled]),input:not([readonly]),select')];const first=list[0],last=list[list.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}} };
     window.dmViewHistory?.track(perde,{parent:returnView,close:kapat});document.addEventListener("keydown", esc);
     perde.addEventListener("click", e => { if (e.target === perde) kapat(); });
@@ -140,12 +139,9 @@
     const actions=document.createElement('div');actions.className='kb-actions';
     actions.append(saveButton);topbar.appendChild(actions);
     topbar.appendChild(feedback);
-    const exitGroup=document.createElement('div');exitGroup.className='kb-grup kb-cikis-grup';exitGroup.style.cssText='margin-top:18px;padding-top:14px;border-top:1px solid #e2e8f0;text-align:center';
-    const exitButton=document.createElement('button');exitButton.type='button';exitButton.className='kb-cikis';exitButton.textContent='Çıkış yap';exitButton.style.cssText='width:100%;max-width:240px';exitButton.onclick=logout;
-    exitGroup.appendChild(exitButton);
-    body.appendChild(exitGroup);
     kutu.appendChild(topbar);
     kutu.appendChild(body);
+    try { document.activeElement?.blur?.(); } catch {}
     kutu.querySelector(".kb-x").onclick = kapat;
     if(secenek.zorunlu)kutu.querySelector('.kb-x').hidden=true;
 
