@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["alien invasion", "uzaylı istilası", "assets/word-images/dec2026-p63/512/alien-invasion-eb0e5921fb69.webp"],
+ ["clue", "ipucu", "assets/word-images/dec2026-p63/512/clue-3e298926fd04.webp"],
+ ["film genre", "film türü", "assets/word-images/dec2026-p63/512/film-genre-0d3279023062.webp"],
+ ["historical film", "tarihî film", "assets/word-images/dec2026-p63/512/historical-film-a10bb21f19d2.webp"],
  ["family film", "aile filmi", "assets/word-images/dec2026-p62/512/family-film-55f71041d79b.webp"],
  ["film cast", "oyuncu kadrosu", "assets/word-images/dec2026-p62/512/film-cast-f570d1c28a9b.webp"],
  ["film-maker", "film yapımcısı", "assets/word-images/dec2026-p62/512/film-maker-e1da773b5db6.webp"],
