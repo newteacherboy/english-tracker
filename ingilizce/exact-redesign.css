@@ -1047,4 +1047,58 @@
   html body #tab-sohbet .dm-sohbet-back {
     margin: max(env(safe-area-inset-top, 0px), 16px) 0 4px 14px !important;
   }
+
+  /* 6. DÜELLO ŞAMPİYONLARI (#dmDuelRanking) — KONTRAST & ÜST BAR DÜZELTMESİ */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking {
+    background: transparent !important;
+    padding: 4px 14px 20px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking > header.dm-dv3-ranking-nav {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    background: transparent !important;
+    padding: 4px 2px 12px !important;
+    margin: 0 !important;
+    gap: 10px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking > header.dm-dv3-ranking-nav [data-rank-back] {
+    width: 40px !important;
+    height: 40px !important;
+    min-height: 40px !important;
+    border-radius: 50% !important;
+    background: #FFFFFF !important;
+    border: 1px solid #E5DFFA !important;
+    color: #2B1F5C !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 3px 10px rgba(43, 31, 92, 0.08) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking > header.dm-dv3-ranking-nav [data-rank-refresh] {
+    width: auto !important;
+    height: auto !important;
+    min-height: 36px !important;
+    padding: 7px 15px !important;
+    border-radius: 999px !important;
+    background: #EFEAFF !important;
+    border: 1px solid #DDD2FD !important;
+    color: #432C8C !important;
+    -webkit-text-fill-color: #432C8C !important;
+    font: 800 13px/1 Nunito, system-ui, sans-serif !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking h2.fr-arena-title {
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    font: 900 18px/1.2 Nunito, system-ui, sans-serif !important;
+    padding: 14px 16px !important;
+    background: rgba(24, 10, 66, 0.28) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking .dm-dv3-rank-note {
+    color: #EDE4FF !important;
+    -webkit-text-fill-color: #EDE4FF !important;
+    font-size: 12.5px !important;
+    font-weight: 700 !important;
+    margin: 12px 10px 6px !important;
+  }
 }

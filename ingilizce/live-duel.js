@@ -1204,8 +1204,11 @@ function arcadeBattle(duel, opponent, startAt) {
   }
 
   function score(side, data) {
-    $(`[data-${side}-score]`).textContent = data.correct;
-    $(`[data-${side}-errors]`).textContent = data.errors + '/3 hata';
+    if (!data) return;
+    const scoreEl = $(`[data-${side}-score]`);
+    const errEl = $(`[data-${side}-errors]`);
+    if (scoreEl && data.correct != null) scoreEl.textContent = data.correct;
+    if (errEl && data.errors != null) errEl.textContent = data.errors + '/3 hata';
   }
 
   function renderQuestion(next) {
@@ -1229,20 +1232,31 @@ function arcadeBattle(duel, opponent, startAt) {
   }
 
   async function showFinal(next) {
+    if (done) return;
     done = true;
     clearTimeout(poll);
+    notice.hidden = true;
     el.querySelector('[data-leave-panel]')?.remove();
-    if (next.me) score('my', next.me);
-    if (next.them) score('their', next.them);
+    try {
+      if (next.me) score('my', next.me);
+      if (next.them) score('their', next.them);
+    } catch {}
     if (next.outcome === 'lose') {
       el.classList.add('ld-snow-loss');
       sfx('yanlis');
       await sleep(matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 750);
     }
-    stop();
+    try { stop(); } catch {}
     if (layer !== el || token() !== owner) return;
-    applyResultState(next, who(), duel.id);
-    result(duel, opponent, next);
+    try { applyResultState(next, who(), duel.id); } catch (e) { console.warn('[arcade] applyResultState', e); }
+    try {
+      result(duel, opponent, next);
+    } catch (e) {
+      console.warn('[arcade] result', e);
+      inDuel = false;
+      closeLayer();
+      toast(next.outcome === 'win' ? 'Düelloyu kazandın!' : next.outcome === 'draw' ? 'Düello berabere bitti!' : 'Düelloyu kaybettin.');
+    }
   }
 
   async function play(choice = null) {
@@ -1251,10 +1265,11 @@ function arcadeBattle(duel, opponent, startAt) {
     busy = true;
     const answering = choice != null;
     if (answering) for (const btn of answers.children) btn.disabled = true;
+    let finishedNext = null;
     try {
       const args = {p_duel: duel.id};
       if (answering) Object.assign(args, {p_index: index, p_choice: choice});
-      const next = await rpc('dm_duel_arcade_play', args, owner, 4000);
+      const next = await rpc('dm_duel_arcade_play', args, owner, 7000);
       if (layer !== el || token() !== owner) return;
       if (!next.ok) throw Error(next.message || 'Düelloya bağlanılıyor…');
       notice.hidden = true;
@@ -1265,32 +1280,38 @@ function arcadeBattle(duel, opponent, startAt) {
         closeLayer();
         return toast('Düello iptal edildi.');
       }
-      if (next.status === 'finished') return await showFinal(next);
-      if (typeof next.remainingMs === 'number') {
-        endsAt = Date.now() + next.remainingMs;
-        paintClock();
+      if (next.status === 'finished') {
+        finishedNext = next;
+      } else {
+        if (typeof next.remainingMs === 'number') {
+          endsAt = Date.now() + next.remainingMs;
+          paintClock();
+        }
+        score('my', next.myScore);
+        score('their', next.theirScore);
+        if (!isFish && next.theirScore.correct > theirs) arena?.incoming();
+        theirs = next.theirScore.correct;
+        if (typeof next.correct === 'boolean') {
+          answers.children[choice]?.classList.add(next.correct ? 'ld-snow-correct' : 'ld-snow-wrong');
+          sfx(next.correct ? 'dogru' : 'yanlis');
+          arena?.throw(0, choice, next.correct);
+          await sleep(560);
+        }
+        if (layer === el && token() === owner) renderQuestion(next);
       }
-      score('my', next.myScore);
-      score('their', next.theirScore);
-      if (!isFish && next.theirScore.correct > theirs) arena?.incoming();
-      theirs = next.theirScore.correct;
-      if (typeof next.correct === 'boolean') {
-        answers.children[choice]?.classList.add(next.correct ? 'ld-snow-correct' : 'ld-snow-wrong');
-        sfx(next.correct ? 'dogru' : 'yanlis');
-        arena?.throw(0, choice, next.correct);
-        await sleep(560);
-      }
-      if (layer === el && token() === owner) renderQuestion(next);
     } catch (error) {
-      notice.textContent = Date.now() >= endsAt ? 'Sonuç bekleniyor…' : 'Bağlantı kontrol ediliyor…';
-      notice.hidden = false;
+      if (!done) {
+        notice.textContent = Date.now() >= endsAt ? 'Sonuç bekleniyor…' : 'Bağlantı kontrol ediliyor…';
+        notice.hidden = false;
+      }
     } finally {
       busy = false;
-      if (!done && layer === el && token() === owner) {
+      if (!done && !finishedNext && layer === el && token() === owner) {
         if (Date.now() < endsAt) for (const btn of answers.children) btn.disabled = false;
         poll = setTimeout(play, 1250);
       }
     }
+    if (finishedNext) await showFinal(finishedNext);
   }
 
   $('[data-quit]').onclick = askQuit;
