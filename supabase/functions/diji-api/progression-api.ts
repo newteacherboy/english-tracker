@@ -1,5 +1,6 @@
 import {arcadeRewards} from './arcade-rewards.mjs';
 import {arcadeRounds} from './arcade-rounds.mjs';
+import {dortnala} from './dortnala-api.mjs';
 import {outcome} from './solo-levels.mjs';
 import {userCard} from './user-card.mjs';
 import {allTimeLeague} from './league-alltime.mjs';
@@ -30,8 +31,9 @@ export function progressionAPI(db:any,json:any,secret:string){
  }
  const deny=(n:any)=>json({ok:false,status:'kilitli',mesaj:typeof n==='number'?`Bu özellik ${n}. seviyede açılır.`:n},403);
  async function handle(op:string,body:any,q:URLSearchParams,a:any){
-  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart'].includes(op))return null;
+  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart','dortnala'].includes(op))return null;
   if(a?.role!=='student'||!a.student_id)return json({ok:false,mesaj:'Öğrenci oturumu gerekli.'},401);
+  if(op==='dortnala')return dortnala(db,json,body,a);
   if(op==='arcadeRoundStart')return rounds.start(db,json,body,a);
   if(op==='arcadeXpClaim')return arcadeRewards(db,json,body,a,rounds);
   if(op==='kullaniciBilgiKarti'){
