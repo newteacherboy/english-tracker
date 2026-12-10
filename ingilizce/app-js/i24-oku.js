@@ -167,7 +167,7 @@
       if(!Array.isArray(l))throw new Error('Parkur yanıtı geçersiz');
       completed=new Set(l.map(Number));
     } finally { clearTimeout(deadline); }
-    const status=await statusResult;if(owner!==isim())return;if(status.error)throw status.error;
+    const status=await statusResult;if(owner!==isim())return;if(status.error)console.warn('Parkur seviye durumu geçici olarak alınamadı',status.error);
     try { (JSON.parse(localStorage.getItem('bz_bekleyen_' + owner.toLowerCase()) || '[]')).forEach(n => completed.add(Number(n))); } catch (e) {}
     const canonical=window.dmProgression?.status?.();if(Array.isArray(canonical?.done))canonical.done.forEach(n=>completed.add(Number(n)));
     hamTamam=completed;aktar(); aktarImza = havuzTum().length;
@@ -863,12 +863,23 @@
     if(window.dmLearningRoute?.purpose()==='independent')return harita(0);
     const sameAccount=yuklendi&&schoolProgressOwner===owner;
     const draw=()=>harita(gorunum.ad==='koridor'||gorunum.b===null?aktifBolum():gorunum.b);
-    if(sameAccount)draw();
-    else {host.replaceChildren();delete host.dataset.routeSignature;}
+    if(sameAccount&&havuzTum().length>0)draw();
+    else {
+      host.innerHTML='<div class="bz-ic dm-parkur-loading"><div class="dm-papi-loading"><strong>Parkur hazırlanıyor…</strong></div></div>';
+      delete host.dataset.routeSignature;
+    }
     const stillOpen=()=>owner===isim()&&window.dmLearningRoute?.purpose()!=='independent'&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
+    async function waitWordPool(){
+      if(havuzTum().length>0)return;
+      if(typeof window.kelimeHavuzuYukle==='function'){try{await window.kelimeHavuzuYukle();}catch{}}
+      const deadline=Date.now()+6500;
+      while(havuzTum().length===0&&Date.now()<deadline&&stillOpen()){
+        await new Promise(resolve=>setTimeout(resolve,180));
+      }
+    }
     try {
-      try { await ilerlemeYukle(); }
-      catch(error){if(sameAccount||!stillOpen())return;await new Promise(resolve=>setTimeout(resolve,1500));if(!stillOpen())return;await ilerlemeYukle();}
+      try { await Promise.all([ilerlemeYukle(), waitWordPool()]); }
+      catch(error){if(sameAccount||!stillOpen())return;await new Promise(resolve=>setTimeout(resolve,1200));if(!stillOpen())return;await Promise.all([ilerlemeYukle(), waitWordPool()]);}
       if(stillOpen()&&schoolProgressOwner===owner)draw();
     } catch(error) {
       if(!stillOpen()||schoolProgressOwner===owner)return;
@@ -876,6 +887,15 @@
       host.querySelector('.dm-parkur-retry').onclick=()=>window.dunyaAc();
     }
   };
+  document.addEventListener('dm:login',()=>{
+    setTimeout(()=>{
+      if(window.dmTeacherPortalMode)return;
+      const tab=$('tab-dunya'),host=$('bzParkur');
+      if(!tab?.classList.contains('active'))return;
+      const hasStops=host?.querySelector('.rt-medal-stop,.dm-adventure-node,.rt-english');
+      if(!hasStops&&typeof window.dunyaAc==='function')void window.dunyaAc();
+    },650);
+  });
   /* Oyunlar'deki Büyü Akademisi kartı ve eski çağrılar: Parkur'u kapılarla açar */
   let eskiAc = window.baModuAc;
   window.baModuAc = async function () {

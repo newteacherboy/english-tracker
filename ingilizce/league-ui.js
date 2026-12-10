@@ -128,14 +128,15 @@ function openRankingFilters(period, code, level) {
  return '<nav class="dm-open-filters" aria-label="Haftalık ligler">'+leaguesHtml+'</nav>'+periods;
 }
 
-function openRankingContent(rows, state) {
+function openRankingContent(rows, state, code) {
  const weekly = mode==='weekly';
+ const isYerel = weekly && code==='yerel';
  const royalBanner = weekly && window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
  const rawPlayers = weekly?rows.filter(p=>Number(p.xp)>0):rows;
  const sortedPlayers = [...rawPlayers].sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));
- const players = weekly ? sortedPlayers : sortedPlayers.slice(0, 30);
+ const players = (!weekly || isYerel) ? sortedPlayers.slice(0, 30) : sortedPlayers;
  players.forEach((p,i)=>{p.displayRank=i+1;});
- const idle = weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
+ const idle = (weekly && !isYerel)?rows.filter(p=>!(Number(p.xp)>0)):[];
  const visible = showRankingAll?players:players.slice(0,rankingPreviewSize);
  const more = !showRankingAll&&(players.length>rankingPreviewSize||idle.length>0);
  let list = royalBanner + openPodium(visible);
@@ -144,6 +145,7 @@ function openRankingContent(rows, state) {
  if (!state.loaded&&state.error) list+='<p class="dm-lig-message" role="alert">Sıralama yüklenemedi. <button type="button" data-lig-retry>Yeniden dene</button></p>';
  if (showRankingAll&&idle.length) list+='<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(p=>row(p)).join('')+'</div></div>';
  if (more) list+='<button type="button" class="dm-lig-more dm-open-more" data-lig-more>Tümünü Gör <span aria-hidden="true">›</span></button>';
+ if (isYerel&&(showRankingAll||!more)&&visible.length) list+='<p class="dm-lig-top30-note">En iyi 30 kullanıcıdan sonrası gösterilmez.</p>';
  if (!weekly&&(showRankingAll||!more)&&visible.length) list+='<p class="dm-lig-top30-note">En iyi 30 kullanıcı hesabı listede görünür.</p>';
  if (weekly&&(showRankingAll||!more)) list+=leagueRules;
  return list;
@@ -449,7 +451,7 @@ function render(open=false){reset();
  const lockedMessage='<p class="dm-lig-message" role="status">Tüm Zamanlar sıralaması 15. seviyede açılır. <button type="button" data-lig-mode="weekly">Haftalık sıralamayı gör</button></p>';
  if (open) {
   return '<section class="dm-lig dm-open-ranking" aria-label="'+title+'">'
-   +openRankingFilters(mode,code,accessLevel())+(locked?lockedMessage:openRankingContent(rows,state))
+   +openRankingFilters(mode,code,accessLevel())+(locked?lockedMessage:openRankingContent(rows,state,code))
    +(state.error&&state.loaded?'<p class="dm-lig-message" role="status">Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+'</section>';
  }
  const tabs='<nav class="dm-lig-period" aria-label="Sıralama dönemi"><button type="button" data-lig-mode="alltime" aria-pressed="'+(mode==='alltime')+'">Tüm Zamanlar</button><button type="button" data-lig-mode="weekly" aria-pressed="'+(mode==='weekly')+'">Haftalık</button></nav>';
@@ -462,8 +464,9 @@ function render(open=false){reset();
   // [18 Kas 2026] Haftalık ligde XP kazanan herkes açıkça listelenir ("Diğerlerini göster" yok);
   // bu hafta henüz XP kazanmamış olanlar bulanık görünür.
   const royalBanner = window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
-  const earned=rows.filter(p=>Number(p.xp)>0),idle=rows.filter(p=>!(Number(p.xp)>0));
-  content=royalBanner+journey(state.rows,me)+(rows.length?(earned.length?podium(earned,false)+'<div class="dm-lig-list">'+earned.slice(3).map(p=>row(p)).join('')+'</div>':'<p class="dm-lig-message">Bu hafta henüz XP kazanan yok. İlk sen ol!</p>')
+  const isYerel = code==='yerel';
+  const earnedRaw=rows.filter(p=>Number(p.xp)>0),earned=isYerel?earnedRaw.slice(0,30):earnedRaw,idle=isYerel?[]:rows.filter(p=>!(Number(p.xp)>0));
+  content=royalBanner+journey(state.rows,me)+(rows.length?(earned.length?podium(earned,false)+'<div class="dm-lig-list">'+earned.slice(3).map(p=>row(p)).join('')+'</div>'+(isYerel?'<p class="dm-lig-top30-note">En iyi 30 kullanıcıdan sonrası gösterilmez.</p>':''):'<p class="dm-lig-message">Bu hafta henüz XP kazanan yok. İlk sen ol!</p>')
    +(idle.length?'<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(p=>row(p)).join('')+'</div></div>':'')
    :'<p class="dm-lig-message">Bu ligde henüz öğrenci yok.</p>');
  }
