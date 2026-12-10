@@ -94,6 +94,7 @@ const cues={
  daily:[[523,0,.13,'sine'],[659,.09,.14,'sine'],[784,.18,.14,'sine'],[1047,.27,.23,'triangle']],
  xp:[[523,0,.12,'sine'],[784,.08,.14,'sine'],[1047,.16,.20,'sine']],
  gold:[[1397,0,.12,'triangle'],[2093,.07,.11,'sine'],[1568,.13,.20,'triangle']],
+ tap:[[660,0,.055,'sine']],
  matchmakingTick:[[740,0,.065,'sine']],
  matchmakingUrgent:[[940,0,.086,'triangle'],[1190,.09,.08,'sine']],
  raceAccept:[[330,0,.11,'triangle'],[495,.07,.13,'triangle'],[740,.18,.17,'sine']],

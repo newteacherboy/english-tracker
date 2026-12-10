@@ -6,7 +6,7 @@ window.dmKartopuArena=function(canvas){
  const playerPanels=canvas.parentElement.querySelector('.kt-lanes');
  const compact=matchMedia('(prefers-reduced-motion: reduce)');
  const snow=Array.from({length:26},(_,i)=>[(i*43%109)/109,(i*71%113)/113,1+i%3*.65,1+i%4]);
- let shot=null, warm=false, frame=0, stopped=false, lanes=1, board=false, impacts=[];
+ let shot=null, warm=false, frame=0, stopped=false, lanes=1, board=false, duel=false, impacts=[];
 function oval(x,y,rx,ry,color){ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
 function shape(points,color){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill();}
 function box(x,y,w,h,r,color){ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fillStyle=color;ctx.fill();}
@@ -109,14 +109,14 @@ function draw(now){
  oval(w*.5,h*.725,w*.49,h*.14,warm?'#fff3cc22':'#edf9ff40');
 
  const s=Math.min(board?.83:1.18,h/345,w/(lanes*150));
- const ground=h*(board?.39:.45);
- const playerY=board?Math.max(ground+48*s,h-playerPanels.offsetHeight-8):h*.91;
+ const ground=h*(duel?.43:board?.39:.45);
+ const playerY=board?Math.max(ground+48*s,h-playerPanels.offsetHeight-8):h*(duel?.89:.91);
  const laneWidth=w/lanes;
  for(let i=0;i<lanes;i++){
   const center=laneWidth*(i+.5);
-  const targets=board?[center]:[w*.28,w*.72];
+  const targets=board||duel?[center]:[w*.28,w*.72];
   targets.forEach((x,index)=>{
-   const impact=impacts.find(hit=>hit.lane===i&&hit.side===index&&hit.correct);
+   const impact=impacts.find(hit=>hit.lane===i&&hit.side===index&&hit.correct&&!hit.incoming);
    child(x,ground,s*.82,(i+index+1)%3,false,warm,impact?Math.sin((now-impact.end)/38)*.13:0);
   });
   const spinning=impacts.find(hit=>hit.lane===i&&now<hit.end);
@@ -129,11 +129,11 @@ function draw(now){
  impacts=impacts.filter(hit=>now<hit.end+450);
  for(const hit of impacts){
   const center=laneWidth*(hit.lane+.5);
-  const endX=board?center:w*(hit.side===0?.28:.72);
-  const endY=hit.correct?ground-42*s:h*.53;
+  const endX=board||duel?center:w*(hit.side===0?.28:.72);
+  const endY=hit.incoming?playerY-55*s:hit.correct?ground-42*s:h*.53;
   const p=Math.min(1,Math.max(0,(now-hit.start)/(hit.end-hit.start)));
   if(p<1){
-   const left=center+36*s, top=playerY-37*s;
+   const left=center+36*s, top=hit.incoming?ground-37*s:playerY-37*s;
    for(let j=3;j>=0;j--){
     const t=Math.max(0,p-j*.047);
     const aimY=h*.55;
@@ -158,9 +158,14 @@ frame=requestAnimationFrame(draw);
 return {
  season(value){warm=value==='summer';},
  players(count,classroom){lanes=count;board=classroom;impacts=[];},
+ duel(){duel=true;},
+ incoming(){
+  const start=performance.now();
+  impacts.push({lane:0,side:0,correct:true,incoming:true,start,end:start+(compact.matches?160:480)});
+ },
  throw(lane,side,correct){
   const start=performance.now(),duration=compact.matches?160:correct?590:460;
-  impacts.push({lane,side:board?0:side,correct,start,end:start+duration});
+  impacts.push({lane,side:board||duel?0:side,correct,start,end:start+duration});
   return duration;
  },
  stop(){stopped=true;cancelAnimationFrame(frame);}

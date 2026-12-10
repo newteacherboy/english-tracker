@@ -13,6 +13,7 @@ const LOBBY = 'dm-duel-lobby';
 const SEARCH_MS = 10000;
 const OFFER_MS = 30000;
 const RACE_TARGET = 8;
+const ARCADE_GAMES = {snow: 'Papi Kartopu Düellosu', fish: 'Papi Balık Düellosu'};
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
 const RED_CAR = base + 'games-assets/arena-v1/red-car.webp';
@@ -114,7 +115,7 @@ function showProfileIssue(failure, owner) {
 
 async function startRpc(kind, owner, target, mode) {
   const p_ticket=await window.dmTeam.ticket('duel');
-  return rpc('dm_team_duel_start',{p_kind:kind,p_ticket,p_target:target||null,p_mode:mode==='race'?'race':'classic'},owner);
+  return rpc('dm_team_duel_start',{p_kind:kind,p_ticket,p_target:target||null,p_mode:mode},owner);
 }
 
 function sendInvitePush(duelId, owner) {
@@ -445,8 +446,9 @@ function showBanner(p) {
   for (const [id, expiry] of seenOffers) if (expiry < now) seenOffers.delete(id);
   seenOffers.set(p.id, now+60000);
   const isRace = p.mode === 'race';
+  const arcadeName = ARCADE_GAMES[p.mode];
   const {el,update} = makeInvite({
-    title: isRace ? '🏁 Cümle Yarışı daveti' : 'Canlı Düello daveti',
+    title: arcadeName ? arcadeName + ' daveti' : isRace ? '🏁 Cümle Yarışı daveti' : 'Canlı Düello daveti',
     message: isRace ? p.name + ' seni Cümle Yarışı düellosuna çağırıyor.' : p.name + ' seni düelloya çağırıyor.',
     until,
     decline: hideBanner
@@ -571,7 +573,7 @@ let searching = null;
 async function startLive(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
-  const mode = options?.mode === 'race' ? 'race' : 'classic';
+  const mode = ['race', 'snow', 'fish'].includes(options?.mode) ? options.mode : 'classic';
   const isRace = mode === 'race';
   inDuel = true;
   const owner = token();
@@ -643,7 +645,7 @@ async function invite(target, options) {
   if (inDuel || !target || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   if (norm(target) === norm(who())) return toast('Kendinle düello yapamazsın.');
-  const mode = options?.mode === 'race' ? 'race' : 'classic';
+  const mode = ['race', 'snow', 'fish'].includes(options?.mode) ? options.mode : 'classic';
   const isRace = mode === 'race';
   inDuel = true;
   const owner = token();
@@ -744,7 +746,7 @@ async function startPapi(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
   const owner = token();
   if (!owner) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
-  const mode = options?.mode === 'race' ? 'race' : 'classic';
+  const mode = ['race', 'snow', 'fish'].includes(options?.mode) ? options.mode : 'classic';
   inDuel = true;
   try {
     const d = options?.team ? await startRpc('papi',owner,null,mode) : await rpc('dm_duel_papi_start',{p_mode:mode},owner);
@@ -767,23 +769,25 @@ function avatarHtml(name, cls) {
 }
 function startMatch(d) {
   inDuel = true;
-  if (!Array.isArray(d.questions) || ![6, 10].includes(d.questions.length)) { inDuel = false; closeLayer(); return toast('Düello soruları alınamadı. Tekrar dene.'); }
+  const arcadeName = d.mode === 'snow' || d.mode === 'fish' ? ARCADE_GAMES[d.mode] : '';
+  if (!arcadeName && (!Array.isArray(d.questions) || ![6, 10].includes(d.questions.length))) { inDuel = false; closeLayer(); return toast('Düello soruları alınamadı. Tekrar dene.'); }
   const isRace = d.mode === 'race';
   const opp = d.vsPapi ? 'Papi' : (d.opponent || 'Rakip');
   const owner=token();
   const el = openLayer('ld-vs' + (isRace ? ' ld-vs-race' : ''), `
     ${d.vsPapi?`<button type="button" class="ld-vs-cancel" data-papi-cancel aria-label="Düelloyu iptal et">${ICON.close}<span>İptal</span></button>`:''}
-    <span class="ld-kicker">${d.vsPapi && d.kind === 'live' ? 'ŞU AN KİMSE MÜSAİT DEĞİL · PAPİ SENİNLE YARIŞIYOR!' : isRace ? '🏁 CÜMLE YARIŞI · RAKİP BULUNDU!' : 'RAKİP BULUNDU!'}</span>
+    <span class="ld-kicker">${d.vsPapi && d.kind === 'live' ? 'ŞU AN KİMSE MÜSAİT DEĞİL · PAPİ SENİNLE YARIŞIYOR!' : arcadeName ? arcadeName : isRace ? '🏁 CÜMLE YARIŞI · RAKİP BULUNDU!' : 'RAKİP BULUNDU!'}</span>
     <div class="ld-vs-row">
       <div class="ld-vs-p">${avatarHtml(who(), 'ld-me')}<b>Sen</b></div>
       <span class="ld-vs-badge">VS</span>
       <div class="ld-vs-p">${avatarHtml(opp, 'ld-them')}<b>${esc(opp)}</b>${d.opponentLevel ? `<small>Sv. ${esc(d.opponentLevel)}</small>` : ''}</div>
     </div>
-    ${isRace
-      ? `<div class="ld-facts"><div><b>${Math.min(RACE_TARGET, d.questions.length)}</b><span>doğru = bitiş</span></div><div><b>+100</b><span>hız bonusu</span></div><div><b>300</b><span>XP ödülü</span></div></div>`
+    ${arcadeName
+      ? '<div class="ld-facts"><div><b>45</b><span>saniye</span></div><div><b>3</b><span>hatada biter</span></div><div><b>300</b><span>XP ödülü</span></div></div>'
+      : isRace ? `<div class="ld-facts"><div><b>${Math.min(RACE_TARGET, d.questions.length)}</b><span>doğru = bitiş</span></div><div><b>+100</b><span>hız bonusu</span></div><div><b>300</b><span>XP ödülü</span></div></div>`
       : `<div class="ld-facts"><div><b>${d.questions.length}</b><span>soru</span></div><div><b>100</b><span>can</span></div><div><b>x2</b><span>final</span></div></div>`}
     <div class="ld-go"><span>Başlıyor</span><b data-n>3</b></div>
-    <p class="ld-vs-note">${isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi)void cancelPapi();});
+    <p class="ld-vs-note">${arcadeName ? 'Doğru karşılığı seç. Üçüncü hatada maç biter.' : isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi)void cancelPapi();});
   if (!d.vsPapi) duelCue('duelAccept', d.id);
   if (!d.vsPapi && d.opponent) {
     void rpc('dm_matchmaking_avatar',{p_game:'duel',p_match:d.id},owner).then(profile=>{
@@ -795,9 +799,9 @@ function startMatch(d) {
     }).catch(()=>{});
   }
   const n=el.querySelector('[data-n]'), button=el.querySelector('[data-papi-cancel]');
-  const deadline=d.vsPapi?Date.now()+3000:Number.isFinite(d.clientStartAt)?d.clientStartAt:Date.now()+3000;
+  const deadline=d.vsPapi&&!arcadeName?Date.now()+3000:Number.isFinite(d.clientStartAt)?d.clientStartAt:Date.now()+3000;
   let t=null,cancelling=false,finished=false;
-  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return isRace?raceBattle(d,opp):battle(d,opp);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
+  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return arcadeName ? arcadeBattle(d, opp, deadline) : isRace ? raceBattle(d,opp) : battle(d,opp);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
   async function cancelPapi(){
     if(!d.vsPapi||finished||cancelling||layer!==el)return;cancelling=true;clearInterval(t);if(button)button.disabled=true;
     try{const res=await rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500).catch(()=>rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500));if(!res?.ok||!res.cancelled)throw Error(res?.message||'Düello iptal edilemedi.');if(layer!==el||token()!==owner)return;finished=true;rights=null;inDuel=false;closeLayer();toast('Düello iptal edildi. Hakkın korundu.');}
@@ -1139,6 +1143,162 @@ function raceBattle(d, opp) {
   paintRace(false, false); show();
 }
 
+function arcadeBattle(duel, opponent, startAt) {
+  const isFish = duel.mode === 'fish';
+  duelCue('duelStart', duel.id);
+  const owner = token();
+  const el = openLayer('ld-battle ld-snow' + (isFish ? ' ld-fish' : ''), `
+    <header class="ld-snow-head">
+      <button type="button" data-quit aria-label="Düellodan çık">‹</button>
+      <h2>${ARCADE_GAMES[duel.mode]}</h2>
+    </header>
+    <div class="ld-snow-scores">
+      <div class="ld-snow-side">${avatarHtml(who(), 'ld-me ld-sm')}<span>Sen<strong data-my-score>0</strong><small data-my-errors>0/3 hata</small></span></div>
+      <div class="ld-snow-count"><b data-seconds>45 sn</b><small data-round>1. kelime</small></div>
+      <div class="ld-snow-side ld-snow-rival"><span>${esc(opponent)}<strong data-their-score>0</strong><small data-their-errors>0/3 hata</small></span>${avatarHtml(opponent, 'ld-them ld-sm')}</div>
+    </div>
+    <section class="ld-snow-field">
+      <canvas aria-hidden="true"></canvas>
+      <p class="ld-snow-word" role="status" data-word>Hazırlanıyor…</p>
+      <div class="ld-snow-answers" data-answers></div>
+      <p class="ld-snow-notice" role="status" data-notice hidden></p>
+      <div class="ld-snow-impact" aria-hidden="true"></div>
+    </section>`, askQuit);
+  const $ = selector => el.querySelector(selector);
+  const arena = isFish ? window.dmFishDuelArena?.($('canvas')) : window.dmKartopuArena?.($('canvas'));
+  if (!isFish) arena?.duel();
+  const answers = $('[data-answers]');
+  const notice = $('[data-notice]');
+  let index = -1;
+  let endsAt = startAt + 45000;
+  let theirs = 0;
+  let busy = false;
+  let done = false;
+  let timer;
+  let poll;
+
+  function paintClock() {
+    if (layer !== el || token() !== owner) {
+      stop();
+      return;
+    }
+    $('[data-seconds]').textContent = Math.min(45, Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))) + ' sn';
+    if (Date.now() >= endsAt) for (const btn of answers.children) btn.disabled = true;
+  }
+
+  function stop() {
+    clearTimeout(poll);
+    clearInterval(timer);
+    arena?.stop();
+  }
+
+  function askQuit() {
+    if (busy || done || index < 0 || el.querySelector('[data-leave-panel]')) return;
+    const box = document.createElement('div');
+    box.className = 'ld-snow-leave';
+    box.dataset.leavePanel = '';
+    box.innerHTML = '<p>Düellodan çıkarsan maçı kaybedersin.</p><button type="button" data-continue>Devam Et</button><button type="button" data-leave>Çık</button>';
+    el.append(box);
+    box.querySelector('[data-continue]').onclick = () => box.remove();
+    box.querySelector('[data-leave]').onclick = () => { box.remove(); void play(-1); };
+  }
+
+  function score(side, data) {
+    $(`[data-${side}-score]`).textContent = data.correct;
+    $(`[data-${side}-errors]`).textContent = data.errors + '/3 hata';
+  }
+
+  function renderQuestion(next) {
+    if (next.index === index || !next.question) return;
+    index = next.index;
+    $('[data-round]').textContent = (index + 1) + '. kelime';
+    $('[data-word]').textContent = next.question.p;
+    answers.replaceChildren(...next.question.o.map((label, choice) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      const text = document.createElement('span');
+      text.textContent = label;
+      button.append(text);
+      button.onclick = () => {
+        if (busy || done || Date.now() >= endsAt) return;
+        window.dmAnswerAudio?.cue?.('tap');
+        void play(choice);
+      };
+      return button;
+    }));
+  }
+
+  async function showFinal(next) {
+    done = true;
+    clearTimeout(poll);
+    el.querySelector('[data-leave-panel]')?.remove();
+    if (next.me) score('my', next.me);
+    if (next.them) score('their', next.them);
+    if (next.outcome === 'lose') {
+      el.classList.add('ld-snow-loss');
+      sfx('yanlis');
+      await sleep(matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 750);
+    }
+    stop();
+    if (layer !== el || token() !== owner) return;
+    applyResultState(next, who(), duel.id);
+    result(duel, opponent, next);
+  }
+
+  async function play(choice = null) {
+    if (busy || done || layer !== el || token() !== owner) return;
+    clearTimeout(poll);
+    busy = true;
+    const answering = choice != null;
+    if (answering) for (const btn of answers.children) btn.disabled = true;
+    try {
+      const args = {p_duel: duel.id};
+      if (answering) Object.assign(args, {p_index: index, p_choice: choice});
+      const next = await rpc('dm_duel_arcade_play', args, owner, 4000);
+      if (layer !== el || token() !== owner) return;
+      if (!next.ok) throw Error(next.message || 'Düelloya bağlanılıyor…');
+      notice.hidden = true;
+      if (next.status === 'cancelled') {
+        done = true;
+        stop();
+        inDuel = false;
+        closeLayer();
+        return toast('Düello iptal edildi.');
+      }
+      if (next.status === 'finished') return await showFinal(next);
+      if (typeof next.remainingMs === 'number') {
+        endsAt = Date.now() + next.remainingMs;
+        paintClock();
+      }
+      score('my', next.myScore);
+      score('their', next.theirScore);
+      if (!isFish && next.theirScore.correct > theirs) arena?.incoming();
+      theirs = next.theirScore.correct;
+      if (typeof next.correct === 'boolean') {
+        answers.children[choice]?.classList.add(next.correct ? 'ld-snow-correct' : 'ld-snow-wrong');
+        sfx(next.correct ? 'dogru' : 'yanlis');
+        arena?.throw(0, choice, next.correct);
+        await sleep(560);
+      }
+      if (layer === el && token() === owner) renderQuestion(next);
+    } catch (error) {
+      notice.textContent = Date.now() >= endsAt ? 'Sonuç bekleniyor…' : 'Bağlantı kontrol ediliyor…';
+      notice.hidden = false;
+    } finally {
+      busy = false;
+      if (!done && layer === el && token() === owner) {
+        if (Date.now() < endsAt) for (const btn of answers.children) btn.disabled = false;
+        poll = setTimeout(play, 1250);
+      }
+    }
+  }
+
+  $('[data-quit]').onclick = askQuit;
+  timer = setInterval(paintClock, 150);
+  paintClock();
+  void play();
+}
+
 /* ---------- Sonuç ---------- */
 const pendingResults = new Map();
 
@@ -1239,26 +1399,28 @@ async function checkPendingResults() {
 
 function result(d, opp, r) {
   inDuel = true;
-  const isRace = (d.mode || r.mode) === 'race';
+  const mode = d.mode || r.mode || 'classic';
+  const isRace = mode === 'race';
+  const arcadeName = ARCADE_GAMES[mode];
   const win = r.outcome === 'win', draw = r.outcome === 'draw';
   const me = r.me || {}, them = r.them || {};
   const sub = isRace
     ? (win ? (me.finished ? 'Bitiş çizgisine ilk sen ulaştın!' : opp + ' geride kaldı!') : draw ? 'Aynı anda bitiş çizgisinden geçtiniz!' : (opp === 'Papi' ? 'Papi yarışı önde bitirdi. Rövanş seni bekliyor!' : opp + ' bitişe önce ulaştı. Rövanş seni bekliyor!'))
     : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + opp + ' yenildi.' : draw ? 'Başa baş bir mücadele! Rövanşta öne geçebilirsin.' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş seni bekliyor!' : opp + ' bu kez kazandı. Rövanş seni bekliyor!'));
   const total = Number(me.total) || d.questions?.length || 10;
-  const avg = me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) + ' sn' : '';
-  const myDetail = `${Number(me.correct || 0)}/${total} doğru` + (avg ? ` · ${avg}` : '');
-  const theirDetail = typeof them.correct === 'number' ? `${Number(them.correct)}/${total} doğru` : '';
+  const avg = !arcadeName && me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) + ' sn' : '';
+  const myDetail = `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '');
+  const theirDetail = typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` : '';
   const markup = window.dmDuelResult
     ? window.dmDuelResult.markup({
         outcome: win ? 'win' : draw ? 'draw' : 'lose',
-        gameBadge: isRace ? '💬 Cümle Yarışı' : '⚔️ Canlı Düello',
-        meta: total + ' Soru',
+        gameBadge: arcadeName ? arcadeName : isRace ? '💬 Cümle Yarışı' : '⚔️ Canlı Düello',
+        meta: arcadeName ? '45 saniye' : total + ' Soru',
         subtitle: sub,
         myName: who() || 'Sen',
         opponentName: opp || (d.vsPapi ? 'Papi' : 'Rakibin'),
-        myScore: isRace ? `${Number(me.score ?? me.damage ?? 0)} Puan` : `${Number(me.hp ?? 0)} Can`,
-        theirScore: isRace ? `${Number(them.score ?? them.damage ?? 0)} Puan` : `${Number(them.hp ?? 0)} Can`,
+        myScore: arcadeName ? `${Number(me.correct || 0)} Doğru` : isRace ? `${Number(me.score ?? me.damage ?? 0)} Puan` : `${Number(me.hp ?? 0)} Can`,
+        theirScore: arcadeName ? `${Number(them.correct || 0)} Doğru` : isRace ? `${Number(them.score ?? them.damage ?? 0)} Puan` : `${Number(them.hp ?? 0)} Can`,
         myDetail,
         theirDetail,
         xp: Number(me.xp || 0),
@@ -1278,7 +1440,7 @@ function result(d, opp, r) {
     if(!el.isConnected)return;
     window.dmDuelResult?.applyTeamPoints(el, credit.points);
   });
-  sfx(win ? 'kombo' : draw ? 'dogru' : 'yanlis');
+  if (!arcadeName || win || draw) sfx(win ? 'kombo' : draw ? 'dogru' : 'yanlis');
   function done() { inDuel = false; closeLayer(); inboxAfter = 0; void checkInbox(); }
   el.querySelector('[data-close]').onclick = done;
   el.querySelector('[data-again]').onclick = async event => {
@@ -1292,7 +1454,7 @@ function result(d, opp, r) {
     }
     inDuel=false;
     closeLayer();
-    const options={team:credit.enrolled===true,mode:isRace?'race':'classic'};
+    const options={team:credit.enrolled===true,mode};
     if(d.kind==='papi')return startPapi(options);
     return opp&&opp!=='Rakibin'?invite(opp,options):startLive(options);
   };

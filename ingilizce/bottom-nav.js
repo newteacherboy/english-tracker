@@ -340,6 +340,8 @@ window.dmDuelHomeAc=function(){
      <button type="button" class="dm-dv3-card" data-pick="race"><span class="dm-dv3-badge is-race" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-4l2-5h9l4 5h3v4h-2"/><circle cx="7.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="17.5" r="2.2"/><path d="M9.7 17.5h4.6"/></svg></span><span class="dm-dv3-copy"><b>Canlı Yarış</b><small>Rakip bul</small></span><span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span></button>
      <button type="button" class="dm-dv3-card" data-pick="sapan"><span class="dm-dv3-badge is-sapan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13L6.5 4.5"/><path d="M12 13l5.5-8.5"/><path d="M7 5.5c3 3 7 3 10 0" stroke-dasharray="2 2"/><circle cx="12" cy="7.5" r="1.8" fill="currentColor"/></svg></span><span class="dm-dv3-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span><span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span></button>
      <button type="button" class="dm-dv3-card" data-pick="sentence-race"><span class="dm-dv3-badge is-rally" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg></span><span class="dm-dv3-copy"><b>Ralli Yap</b><small>İlk bitişe ulaş</small></span><span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span></button>
+     <button type="button" class="dm-dv3-card" data-pick="snow"><span class="dm-dv3-badge is-sapan" aria-hidden="true">❄️</span><span class="dm-dv3-copy"><b>Papi Kartopu Düellosu</b><small>45 saniyelik kelime maçı</small></span><span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span></button>
+     <button type="button" class="dm-dv3-card" data-pick="fish"><span class="dm-dv3-badge is-sapan" aria-hidden="true">🐟</span><span class="dm-dv3-copy"><b>Papi Balık Düellosu</b><small>45 saniyelik kelime maçı</small></span><span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span></button>
     </div>
    </section>`;
    const launch=mode=>{
@@ -347,6 +349,7 @@ window.dmDuelHomeAc=function(){
     if(mode==='live'){playDuelEntry();window.dmLiveDuel?.startLive?.();}
     if(mode==='race')window.dmWordRace?.start?.();
     if(mode==='sapan')window.dmSapanDuel?.start();
+    if(mode==='snow'||mode==='fish'){playDuelEntry();window.dmLiveDuel?.startLive?.({mode});}
     if(mode==='sentence-race'){playDuelEntry();window.dmLiveDuel?.startLive?.({mode:'race'});}
    };
    bd.addEventListener('click',ev=>{

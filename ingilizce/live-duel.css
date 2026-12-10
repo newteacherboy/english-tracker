@@ -295,3 +295,181 @@ html body #tab-meduakis .fr-dz-live svg{width:14px;height:14px}
 .ld-race-car.ld-car-win{transform:translateY(-50%) scale(1.12)}
 .ld-race-banner{position:absolute;inset:0;display:grid;place-items:center;padding:10px 14px;border-radius:16px;background:rgba(15,23,42,.88);color:#fde047;font-size:16px;font-weight:900;text-align:center;letter-spacing:.02em;z-index:4;animation:ldHoldIn .28s ease-out}
 .ld-race-banner[hidden]{display:none!important}
+
+/* Kartopu uses the shared match dialogs and its own full-screen arena. */
+.ld-layer.ld-snow {
+  background: #fff;
+  color: #153654;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  padding: env(safe-area-inset-top) 0 0;
+  overflow: hidden;
+  text-align: center;
+}
+.ld-snow-head {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 48px;
+  padding: 0 48px;
+}
+.ld-snow-head h2 { margin: 0; font-size: clamp(16px, 4.5vw, 23px); font-weight: 850; }
+.ld-snow-head button {
+  position: absolute;
+  inset: 0 auto 0 5px;
+  width: 44px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font-size: 34px;
+  cursor: pointer;
+}
+.ld-snow-scores {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  padding: 5px 12px 12px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.ld-snow-side {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+}
+.ld-snow-side > span:nth-child(2), .ld-snow-rival > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ld-snow-side .ld-big.ld-sm { width: 35px; height: 35px; flex: 0 0 35px; }
+.ld-snow-side strong { display: block; line-height: 1; font-size: 26px; color: #3666ce; }
+.ld-snow-rival { justify-content: flex-end; }
+.ld-snow-rival strong { color: #c64d41; }
+.ld-snow-count { min-width: 65px; }
+.ld-snow-count b { display: block; padding: 4px 8px; border-radius: 99px; background: #103851; color: #ffe697; }
+.ld-snow-count small, .ld-snow-side small { display: block; color: #284965; font-size: 10px; }
+.ld-snow-field { position: relative; flex: 1; min-height: 0; background: linear-gradient(#85c4f5,#cce6f9); }
+.ld-snow-field canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ld-snow-word {
+  position: absolute;
+  inset: 11% 0 auto;
+  width: fit-content;
+  max-width: 90%;
+  margin: auto;
+  padding: 8px 20px;
+  border-radius: 17px;
+  background: #f7fcff;
+  box-shadow: 0 4px #7199b9;
+  font-size: clamp(20px, 6vw, 34px);
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+.ld-snow-answers {
+  position: absolute;
+  inset: 47% 12px auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  max-width: 560px;
+  margin: auto;
+}
+.ld-snow-answers button {
+  min-height: 54px;
+  padding: 9px 5px;
+  border: 2px solid #fff;
+  border-radius: 17px;
+  box-shadow: 0 5px #102643;
+  background: #173959;
+  color: #fff;
+  font: inherit;
+  font-size: clamp(15px, 4.4vw, 24px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.ld-snow-answers button.ld-snow-correct { background: #18704c; }
+.ld-snow-answers button.ld-snow-wrong { background: #a83535; }
+.ld-snow-notice { position: absolute; inset: 64% 0 auto; margin: 0; font-weight: 700; }
+.ld-snow-impact { display: none; pointer-events: none; }
+.ld-snow-loss .ld-snow-impact {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: radial-gradient(circle at 48% 47%, white 4%, #e6f7ff 7%, transparent 49%);
+  animation: ld-snow-hit .75s ease-out both;
+}
+@keyframes ld-snow-hit {
+  0% { transform: translateY(-28%) scale(.08); opacity: .4; }
+  68% { transform: scale(2.8); opacity: 1; }
+  100% { transform: scale(3.2); opacity: .92; }
+}
+.ld-snow-leave {
+  position: absolute;
+  inset: auto 12px max(18px, env(safe-area-inset-bottom));
+  z-index: 3;
+  border-radius: 18px;
+  padding: 14px;
+  background: #fff;
+  box-shadow: 0 4px 20px #14304c42;
+  font-weight: 700;
+}
+.ld-snow-leave p { margin: 0 0 8px; }
+.ld-snow-leave button {
+  border: 0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin: 3px;
+  background: #163954;
+  color: #fff;
+  font: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-snow-loss .ld-snow-impact { animation: none; }
+}
+
+.ld-fish .ld-snow-field { background: linear-gradient(#82cfe5 22%, #127d8f 23%, #061d33); }
+.ld-fish .ld-snow-word {
+  inset-block-start: 25%;
+  background: #092e47;
+  box-shadow: none;
+  color: #fff;
+}
+.ld-fish .ld-snow-answers {
+  inset: 39% 12px 10%;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 6px 12px;
+}
+.ld-fish .ld-snow-answers button {
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding-bottom: 8%;
+}
+.ld-fish .ld-snow-answers button span {
+  display: block;
+  max-width: 100%;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: #06283e;
+}
+.ld-fish .ld-snow-answers .ld-snow-correct span { background: #18704c; }
+.ld-fish .ld-snow-answers .ld-snow-wrong span { background: #a83535; }
+.ld-fish .ld-snow-notice { inset: auto 7px 3%; color: white; }
+.ld-fish.ld-snow-loss .ld-snow-impact {
+  background: radial-gradient(ellipse at 49% 56%, #e8ffff, #69d9ed 25%, transparent 55%);
+}
+.ld-snow .ld-snow-head, .ld-snow .ld-snow-scores { align-self: center; }
+.ld-snow .ld-snow-field { max-width: none; }
