@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["brush my hair", "saçımı fırçalamak", "assets/word-images/dec2026-p57/512/brush-my-hair-27a210acd1f4.webp"],
+ ["decorative item", "dekoratif eşya", "assets/word-images/dec2026-p57/512/decorative-item-cb860b5039fd.webp"],
+ ["brush my teeth", "dişlerimi fırçalamak", "0240"],
  ["appliance", "ev aleti", "assets/word-images/dec2026-p56/512/appliance-9772f8fcc4d5.webp"],
  ["family reunion", "aile buluşması", "assets/word-images/dec2026-p56/512/family-reunion-07d5b1fae403.webp"],
  ["feast", "ziyafet", "assets/word-images/dec2026-p56/512/feast-9ffa06d9c077.webp"],
