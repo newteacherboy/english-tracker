@@ -445,15 +445,18 @@ function render(open=false){reset();
  let code=selected||me?.league||'yerel';if(!leagues[code]||accessLevel()<leagues[code].level)code='yerel';
  const rows=mode==='alltime'?state.rows:[...(state.visualRows.length?state.visualRows:state.rows)].filter(p=>p.league===code).sort((a,b)=>(a.displayRank??a.rank)-(b.displayRank??b.rank));
  const title=mode==='alltime'?'Efsaneler Ligi':leagues[code].name;
+ const locked=mode==='alltime'&&accessLevel()<15;
+ const lockedMessage='<p class="dm-lig-message" role="status">Tüm Zamanlar sıralaması 15. seviyede açılır. <button type="button" data-lig-mode="weekly">Haftalık sıralamayı gör</button></p>';
  if (open) {
   return '<section class="dm-lig dm-open-ranking" aria-label="'+title+'">'
-   +openRankingFilters(mode,code,accessLevel())+openRankingContent(rows,state)
+   +openRankingFilters(mode,code,accessLevel())+(locked?lockedMessage:openRankingContent(rows,state))
    +(state.error&&state.loaded?'<p class="dm-lig-message" role="status">Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+'</section>';
  }
  const tabs='<nav class="dm-lig-period" aria-label="Sıralama dönemi"><button type="button" data-lig-mode="alltime" aria-pressed="'+(mode==='alltime')+'">Tüm Zamanlar</button><button type="button" data-lig-mode="weekly" aria-pressed="'+(mode==='weekly')+'">Haftalık</button></nav>';
  const choices=mode==='weekly'?'<nav class="dm-lig-choices" aria-label="Haftalık ligler">'+Object.entries(leagues).reverse().map(([k,l])=>'<button type="button" data-lig-code="'+k+'" data-dm-league-level="'+l.level+'" aria-disabled="'+(accessLevel()<l.level)+'" aria-pressed="'+(k===code)+'">'+l.icon+' '+l.short+(accessLevel()<l.level?'<small>🔒 '+l.level+'. seviye</small>':'')+'</button>').join('')+'</nav>':'';
  let content='';
- if(!state.loaded&&state.busy)content='<p class="dm-lig-message" role="status">Sıralama yükleniyor…</p>';
+ if(locked)content=lockedMessage;
+ else if(!state.loaded&&state.busy)content='<p class="dm-lig-message" role="status">Sıralama yükleniyor…</p>';
  else if(state.error&&!state.loaded)content='<p class="dm-lig-message" role="alert">Sıralama yüklenemedi. <button type="button" data-lig-retry>Yeniden dene</button></p>';
  else if(mode==='weekly'){
   // [18 Kas 2026] Haftalık ligde XP kazanan herkes açıkça listelenir ("Diğerlerini göster" yok);
@@ -481,8 +484,11 @@ function draw(){
  }
 }
 async function load(force=false,scope=mode){reset();const state=states[scope];if(state.busy||!force&&Date.now()-state.at<60000)return;
- if(scope==='alltime'&&accessLevel()<15)return;const ticket=epoch,account=who();state.busy=true;state.error='';draw();
- try{const result=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'seviyeLigListesi',kapsam:scope,ogrenci:account,t:localStorage.getItem('ing_token')||'',...(force?{_:Date.now()}:{})})});const d=await result.json();
+ if(!who()||scope==='alltime'&&accessLevel()<15)return;
+ const ticket=epoch,account=who(),controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ state.busy=true;state.error='';
+ try{draw();const result=await fetch(apiURL,{method:'POST',signal:controller.signal,body:JSON.stringify({islem:'seviyeLigListesi',kapsam:scope,ogrenci:account,t:localStorage.getItem('ing_token')||'',...(force?{_:Date.now()}:{})})});const d=await result.json();
   if(!result.ok||d.ok===false||!Array.isArray(d.liste)||scope==='alltime'&&d.kapsam!=='alltime')throw Error('Lig verisi alınamadı.');
   if(account!==who()||ticket!==epoch)return;
   state.rows=d.liste;state.visualRows=[];state.loaded=true;state.at=Date.now();
@@ -497,7 +503,7 @@ async function load(force=false,scope=mode){reset();const state=states[scope];if
    swrWrite(account,scope,d.liste,visualRows);
   }
  }catch(e){if(account===who()&&ticket===epoch)state.error=String(e.message||'Güncellenemedi');}
- finally{if(account===who()&&ticket===epoch){state.busy=false;draw();if(scope==='weekly')root.dispatchEvent(new Event('dm:weekly-league'));}}
+ finally{clearTimeout(timer);if(account===who()&&ticket===epoch){state.busy=false;draw();if(scope==='weekly')root.dispatchEvent(new Event('dm:weekly-league'));}}
 }
 window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-states[mode].at>=60000)queueMicrotask(()=>{if(onScreen())load();});return render(open===true);};
 root.addEventListener('click',e=>{
@@ -518,7 +524,12 @@ root.addEventListener('click',e=>{
 document.addEventListener('dm:login',()=>{owner='';reset();});
 document.addEventListener('dm:logout',()=>{swrPurge();owner='';states={weekly:empty(),alltime:empty()};});
 hydrateFromSwr(owner);
-document.addEventListener('dm:progression-status',()=>{if(onScreen())draw();});
+document.addEventListener('dm:progression-status',()=>{
+ if(!onScreen())return;
+ draw();
+ const state=states[mode];
+ if(!state.loaded&&!state.error)void load();
+});
 document.addEventListener('dm:state',()=>{for(const state of Object.values(states))state.at=0;if(onScreen())void load();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&onScreen())void load();});
 setInterval(()=>{if(!document.hidden&&onScreen())void load();},180000); // [Kota] 1 dk -> 3 dk
