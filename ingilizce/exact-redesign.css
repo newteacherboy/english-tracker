@@ -1,0 +1,649 @@
+/* =====================================================================
+   DijiMedu · Birebir 1:1 Yeni Tasarım (Yolum + Düello + Benim Merkezim + Alt Menü)
+   Tüm kurallar @layer bilgiIslands içinde ve en sonda yüklendiği için
+   eski kırmızı/mor/çakışan stilleri eksiksiz ezer.
+   ===================================================================== */
+
+@layer bilgiIslands {
+
+  /* ===================================================================
+     1. ORTAK ALT MENÜ — 6 EŞİT SEKME, NANE YEŞİLİ AKTİF KAPSÜL (#D8F5E8)
+     =================================================================== */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    align-items: center !important;
+    gap: 2px !important;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+    background: #FFFFFF !important;
+    border: 1px solid #EAEAF2 !important;
+    border-radius: 24px !important;
+    box-shadow: 0 6px 24px rgba(30, 27, 75, 0.08) !important;
+  }
+
+  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on {
+    background: #141927 !important;
+    border-color: #273047 !important;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.36) !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    min-height: 54px !important;
+    height: 54px !important;
+    padding: 6px 2px !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 16px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #4A5568 !important;
+    -webkit-text-fill-color: #4A5568 !important;
+    transform: none !important;
+    overflow: visible !important;
+  }
+
+  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] {
+    color: #94A3B8 !important;
+    -webkit-text-fill-color: #94A3B8 !important;
+  }
+
+  /* Düello sekmesi de diğer 5 sekme ile BİREBİR aynı ölçüde ve etiketli! */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran="tab-duel-home"] .bn-label {
+    display: block !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-ekran] .bn-icon {
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    transform: none !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .dm-nv2,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel {
+    width: 24px !important;
+    height: 24px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    transform: none !important;
+    color: inherit !important;
+    display: grid !important;
+    place-items: center !important;
+    animation: none !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .dm-nv2-svg {
+    width: 21px !important;
+    height: 21px !important;
+    stroke: currentColor !important;
+    color: inherit !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-label {
+    font: 800 10.5px/1.1 Nunito, system-ui, sans-serif !important;
+    color: inherit !important;
+    -webkit-text-fill-color: inherit !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* YALNIZCA AKTİF SEKME: Yumuşak Nane Yeşili Kapsül (#D8F5E8) + Koyu Zümrüt (#0F7659) */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] {
+    background: #D8F5E8 !important;
+    color: #0F7659 !important;
+    -webkit-text-fill-color: #0F7659 !important;
+    box-shadow: none !important;
+  }
+
+  html[data-dm-theme="night"] body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] {
+    background: #14392E !important;
+    color: #5EEAD4 !important;
+    -webkit-text-fill-color: #5EEAD4 !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .dm-nv2 {
+    background: transparent !important;
+    box-shadow: none !important;
+    color: inherit !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #bottomNavMobile.dm-nv2-on .bn-item[data-menu-selected] .bn-label {
+    font-weight: 900 !important;
+    color: inherit !important;
+  }
+
+  /* ===================================================================
+     2. YOLUM (PARKUR) — ÜST BAR, LAVANTA ÜNİTE KARTI, MOR & YEŞİL DURAKLAR
+     =================================================================== */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya {
+    background: #FAF9FF !important;
+  }
+  html[data-dm-theme="night"] body #tab-dunya#tab-dunya {
+    background: #0F1422 !important;
+  }
+
+  /* Üst Bar: Hediye koyu mor-indigo (#4C3585 -> #3B286D) + altın hediye kutusu */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak] {
+    background: linear-gradient(145deg, #543C94 0%, #3A256E 100%) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 4px 12px rgba(58, 37, 110, 0.28) !important;
+    padding: 0 11px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode="full"] > [data-dm-daily-streak] [data-daily-count] {
+    display: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-energy {
+    background: #10B981 !important;
+    border-color: #059669 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode="full"] [data-pw] .dm-pw-energy::after {
+    background: #059669 !important;
+  }
+
+  /* Okul Yolum Ünite Kartı: Yumuşak Lavanta + Sağda Tepe & Altın Bayrak */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit {
+    position: relative !important;
+    overflow: hidden !important;
+    border-radius: 22px !important;
+    border: 1.5px solid #DFD7FA !important;
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 110' preserveAspectRatio='none'%3E%3Cpath d='M0 95 Q95 62 180 86 T360 54 L360 110 L0 110Z' fill='%23C9BBF8' fill-opacity='.45'/%3E%3Cpath d='M210 110 Q278 44 360 66 L360 110Z' fill='%23B4A1F2' fill-opacity='.42'/%3E%3Cline x1='308' y1='42' x2='308' y2='68' stroke='%238B6F2E' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M308 42 L326 48 L308 55Z' fill='%23F5B81A'/%3E%3C/svg%3E") right bottom / cover no-repeat,
+      linear-gradient(135deg, #F4F1FF 0%, #E1D8FE 62%, #D0C3FC 100%) !important;
+    box-shadow: 0 6px 18px rgba(99, 71, 199, 0.1) !important;
+    color: #231B54 !important;
+  }
+  html[data-dm-theme="night"] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit {
+    background: linear-gradient(135deg, #241E46 0%, #312661 100%) !important;
+    border-color: #443682 !important;
+    color: #F8FAFC !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit .rt-route-name {
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    font: 950 21px/1.12 Nunito, system-ui, sans-serif !important;
+    text-shadow: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit .rt-route-subtitle {
+    color: #3B2E7A !important;
+    -webkit-text-fill-color: #3B2E7A !important;
+    font-weight: 850 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit .rt-route-progress span {
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    font-weight: 850 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit .rt-route-progress progress {
+    height: 7px !important;
+    background: rgba(255, 255, 255, 0.78) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit .rt-route-progress progress::-webkit-progress-bar {
+    background: rgba(255, 255, 255, 0.78) !important;
+    border-radius: 999px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit .rt-route-progress progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #F59E0B, #FBBF24) !important;
+    border-radius: 999px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit [data-rt="switch-route"] {
+    background: #FFFFFF !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    border: 1px solid #E2DCF8 !important;
+    box-shadow: 0 3px 10px rgba(35, 27, 84, 0.08) !important;
+  }
+  html[data-dm-theme="night"] body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-unit :is(.rt-route-name, .rt-route-subtitle, .rt-route-progress span) {
+    color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+  }
+
+  /* Tamamlanan Duraklar (52, 53): Parlak Mor Çember (#8B72E8 -> #6347C7) + Beyaz Numara Rozeti */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.is-done .rt-medal-disc {
+    background: linear-gradient(145deg, #8E75EA 0%, #6347C7 100%) !important;
+    border: 3px solid #E5DDFB !important;
+    box-shadow: 0 4px 0 #4B32A3, 0 8px 18px rgba(99, 71, 199, 0.25) !important;
+    color: #FFFFFF !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.is-done .rt-medal-stop-number {
+    background: #FFFFFF !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    border: 2px solid #D9CEF9 !important;
+    box-shadow: 0 2px 6px rgba(35, 27, 84, 0.14) !important;
+  }
+
+  /* Aktif Durak (54): Canlı Zümrüt Yeşili (#2EC98A -> #169C6B) + Nane Halka + Altın 54 + "Devam et" */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.rt-medal-start .rt-medal-disc {
+    background: linear-gradient(145deg, #2EC98A 0%, #149668 100%) !important;
+    border: 3.5px solid #FFFFFF !important;
+    box-shadow: 0 0 0 8px rgba(46, 201, 138, 0.22), 0 6px 18px rgba(20, 150, 104, 0.32) !important;
+    color: #FFFFFF !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.rt-medal-start .rt-medal-disc::before,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.rt-medal-start .rt-medal-disc::after {
+    border-color: rgba(46, 201, 138, 0.42) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.rt-medal-start .rt-medal-stop-number {
+    background: #FACC15 !important;
+    color: #1E1B4B !important;
+    -webkit-text-fill-color: #1E1B4B !important;
+    border: 2px solid #FFFFFF !important;
+  }
+
+  /* Aktif Durak Altındaki "Devam et" Yeşil Hapı */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-cta {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    margin-top: 8px !important;
+    padding: 5px 18px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, #1EB07B 0%, #138A5F 100%) !important;
+    color: #FFFFFF !important;
+    -webkit-text-fill-color: #FFFFFF !important;
+    font: 900 12.5px/1.1 Nunito, system-ui, sans-serif !important;
+    box-shadow: 0 3px 0 #0D6B49, 0 5px 12px rgba(19, 138, 95, 0.28) !important;
+    white-space: nowrap !important;
+  }
+
+  /* Kilitli Duraklar (55, 56): Nötr Açık Gri */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.is-locked .rt-medal-disc {
+    background: #EAECEF !important;
+    border: 3px solid #FFFFFF !important;
+    box-shadow: 0 3px 10px rgba(30, 41, 59, 0.08) !important;
+    color: #475569 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-dunya#tab-dunya .rt-medal-stop.is-locked .rt-medal-stop-number {
+    background: #FFFFFF !important;
+    color: #475569 !important;
+    -webkit-text-fill-color: #475569 !important;
+    border: 1.5px solid #CBD5E1 !important;
+  }
+
+  /* ===================================================================
+     3. DÜELLO — KOYU İNDİGO-MOR KART + ALTIN "RAKİP BUL" + MOR ELMAS XP
+     =================================================================== */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 {
+    background: #FAF9FF !important;
+  }
+  html[data-dm-theme="night"] body #dmDuelHome.dm-duel-v3 {
+    background: #0F1422 !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-head h2 {
+    color: #231B54 !important;
+    font: 950 24px/1.1 Nunito, system-ui, sans-serif !important;
+  }
+  html[data-dm-theme="night"] body #dmDuelHome.dm-duel-v3 .dm-dv3-head h2 {
+    color: #F8FAFC !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-history {
+    color: #5B3FD9 !important;
+  }
+  html[data-dm-theme="night"] body #dmDuelHome.dm-duel-v3 .dm-dv3-history {
+    color: #C4B5FD !important;
+  }
+
+  /* Koyu Kraliyet İndigo-Mor Hero Kartı */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-hero {
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 180' preserveAspectRatio='none'%3E%3Cpath d='M0 148 Q90 112 185 135 T360 118 L360 180 L0 180Z' fill='%23231654' fill-opacity='.7'/%3E%3Cpath d='M180 18 L183 25 L190 28 L183 31 L180 38 L177 31 L170 28 L177 25Z' fill='%23FDE047'/%3E%3Cpath d='M328 36 L330 41 L335 43 L330 45 L328 50 L326 45 L321 43 L326 41Z' fill='%23FDE047'/%3E%3Ccircle cx='30' cy='102' r='2' fill='%23A78BFA' fill-opacity='.6'/%3E%3C/svg%3E") center / cover no-repeat,
+      linear-gradient(145deg, #473096 0%, #2D1E68 58%, #221652 100%) !important;
+    border-radius: 24px !important;
+    box-shadow: 0 5px 0 #1A1042, 0 12px 26px rgba(34, 22, 82, 0.28) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-kicker {
+    color: #FDE047 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-cta {
+    background: linear-gradient(180deg, #FFE268 0%, #F5B81A 100%) !important;
+    color: #1E1B4B !important;
+    -webkit-text-fill-color: #1E1B4B !important;
+    box-shadow: 0 4px 0 #C48206, 0 8px 18px rgba(245, 184, 26, 0.34) !important;
+    border-radius: 18px !important;
+  }
+
+  /* 2x2 Oyun Kartları & Arkadaşına Meydan Oku */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-card {
+    background: #FFFFFF !important;
+    border: 1.5px solid #EAE7F5 !important;
+    box-shadow: 0 3px 10px rgba(35, 27, 84, 0.05) !important;
+    border-radius: 18px !important;
+    color: #231B54 !important;
+  }
+  html[data-dm-theme="night"] body #dmDuelHome.dm-duel-v3 .dm-dv3-card {
+    background: #171D30 !important;
+    border-color: #2B3352 !important;
+    color: #F8FAFC !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-quiz {
+    background: #EFEAFF !important;
+    color: #6D4AE8 !important;
+    border-color: #DFD5FF !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-race {
+    background: #E0F2FE !important;
+    color: #0284C7 !important;
+    border-color: #BAE6FD !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-sapan {
+    background: #FEF3C7 !important;
+    color: #D97706 !important;
+    border-color: #FDE68A !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-rally {
+    background: #DCFCE7 !important;
+    color: #16A34A !important;
+    border-color: #BBF7D0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-badge.is-friend {
+    background: #EFEAFF !important;
+    color: #6D4AE8 !important;
+    border-color: #DFD5FF !important;
+    box-shadow: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-stat-xp {
+    color: #7C3AED !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-dv3-chev {
+    color: #6D4AE8 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelHome.dm-duel-v3 .dm-duel-stat {
+    border-right-color: #E6E3F2 !important;
+  }
+
+  /* ===================================================================
+     4. BENİM MERKEZİM — LAVANTA PROFİL KARTI, 4 KARE, LAVANTA DESTEK SATIRI
+     =================================================================== */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop.pa-cards-backdrop {
+    background: #FAF9FF !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop.pa-cards-backdrop {
+    background: #0F1422 !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-wrap.dm-bm-exact {
+    width: min(100%, 460px) !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    gap: 16px !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-head {
+    width: 100% !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    padding: 0 2px !important;
+    margin: 0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-head h2 {
+    margin: 0 !important;
+    font: 950 24px/1.15 Nunito, system-ui, sans-serif !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    white-space: nowrap !important;
+    text-align: left !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-head h2 {
+    color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-toolbar button {
+    position: static !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    border-radius: 14px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #E6E4F0 !important;
+    box-shadow: 0 2px 8px rgba(35, 27, 84, 0.05) !important;
+    color: #334155 !important;
+    -webkit-text-fill-color: #334155 !important;
+    display: grid !important;
+    place-items: center !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-toolbar button {
+    background: #171D30 !important;
+    border-color: #2B3352 !important;
+    color: #E2E8F0 !important;
+    -webkit-text-fill-color: #E2E8F0 !important;
+  }
+
+  /* Yumuşak Lavanta Profil Kartı */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-profile {
+    position: relative !important;
+    overflow: hidden !important;
+    width: 100% !important;
+    box-sizing: border-box !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 15px !important;
+    padding: 16px !important;
+    margin: 0 !important;
+    border-radius: 22px !important;
+    background: linear-gradient(135deg, #F4F1FF 0%, #E1D8FE 65%, #CFC2FC 100%) !important;
+    border: 1.5px solid #DFD7FA !important;
+    box-shadow: 0 6px 18px rgba(99, 71, 199, 0.1) !important;
+    text-align: left !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-profile {
+    background: linear-gradient(135deg, #241E46 0%, #312661 100%) !important;
+    border-color: #443682 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-sp {
+    position: absolute !important;
+    pointer-events: none !important;
+    color: #9C87EE !important;
+    opacity: 0.65 !important;
+    line-height: 1 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-sp-a {
+    top: 14px !important;
+    right: 42px !important;
+    font-size: 13px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-sp-b {
+    top: 18px !important;
+    right: 18px !important;
+    font-size: 18px !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-avatar-box {
+    width: 66px !important;
+    height: 66px !important;
+    border-radius: 20px !important;
+    background: #FFFFFF !important;
+    border: 2.5px solid #C4B5FD !important;
+    box-shadow: 0 4px 12px rgba(99, 71, 199, 0.16) !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-edit {
+    width: 26px !important;
+    height: 26px !important;
+    right: -6px !important;
+    bottom: -6px !important;
+    background: #FFFFFF !important;
+    color: #231B54 !important;
+    border: 1.5px solid #DDD6FE !important;
+    box-shadow: 0 3px 8px rgba(35, 27, 84, 0.14) !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-copy {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 6px !important;
+    text-align: left !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-username {
+    font: 950 19px/1.1 Nunito, system-ui, sans-serif !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-username {
+    color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-level {
+    padding: 4px 11px !important;
+    border-radius: 999px !important;
+    background: linear-gradient(180deg, #FFE066 0%, #F5B81A 100%) !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    box-shadow: 0 2px 0 #C48206 !important;
+    border: 0 !important;
+    font: 950 12px/1 Nunito, system-ui, sans-serif !important;
+    margin: 0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-xp-track {
+    width: 100% !important;
+    height: 9px !important;
+    border-radius: 999px !important;
+    background: rgba(255, 255, 255, 0.85) !important;
+    border: 0 !important;
+    padding: 0 !important;
+    margin: 2px 0 0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-xp-fill {
+    display: block !important;
+    width: var(--pa-progress, 0%) !important;
+    height: 100% !important;
+    border-radius: 999px !important;
+    background: linear-gradient(90deg, #F59E0B, #FBBF24) !important;
+    box-shadow: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-xp-meta {
+    font: 850 12px/1 Nunito, system-ui, sans-serif !important;
+    color: #3B2E7A !important;
+    -webkit-text-fill-color: #3B2E7A !important;
+    margin: 0 !important;
+    text-align: left !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-xp-meta {
+    color: #CBD5E1 !important;
+    -webkit-text-fill-color: #CBD5E1 !important;
+  }
+
+  /* 4'lü Beyaz Kısayol Kartları */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-strip {
+    width: 100% !important;
+    display: grid !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-tile {
+    min-height: 86px !important;
+    padding: 12px 4px !important;
+    border-radius: 18px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #ECEAF5 !important;
+    box-shadow: 0 3px 10px rgba(35, 27, 84, 0.05) !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-tile {
+    background: #171D30 !important;
+    border-color: #2B3352 !important;
+    color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+  }
+
+  /* 4 Satırlı Beyaz Kart + Altta Yumuşak Lavanta "Hesap ve Destek" Satırı */
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-list {
+    width: 100% !important;
+    border-radius: 20px !important;
+    background: #FFFFFF !important;
+    border: 1.5px solid #ECEAF5 !important;
+    box-shadow: 0 4px 14px rgba(35, 27, 84, 0.05) !important;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-list {
+    background: #171D30 !important;
+    border-color: #2B3352 !important;
+  }
+
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-row {
+    width: 100% !important;
+    min-height: 56px !important;
+    height: 56px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    border-top: 1px solid #F2F0FA !important;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    color: #231B54 !important;
+    -webkit-text-fill-color: #231B54 !important;
+    display: grid !important;
+    grid-template-columns: 36px minmax(0, 1fr) 18px !important;
+    align-items: center !important;
+    gap: 12px !important;
+    text-align: left !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-row:first-child {
+    border-top: 0 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-row.au-account-entry {
+    background: linear-gradient(90deg, #F3EEFF 0%, #E7DDFE 100%) !important;
+    border-top: 1px solid #E5DCFA !important;
+    min-height: 56px !important;
+    height: 56px !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-row {
+    border-top-color: #262E4A !important;
+    color: #F8FAFC !important;
+    -webkit-text-fill-color: #F8FAFC !important;
+  }
+  html[data-dm-theme="night"] body #rtProfileBackdrop .dm-bm-exact .dm-bm-row.au-account-entry {
+    background: linear-gradient(90deg, #241E46 0%, #2E255C 100%) !important;
+    border-top-color: #3D3175 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-row b,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-row.au-account-entry b {
+    font: 900 15px/1.2 Nunito, system-ui, sans-serif !important;
+    color: inherit !important;
+    -webkit-text-fill-color: inherit !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-chev {
+    color: #6D4AE8 !important;
+  }
+}

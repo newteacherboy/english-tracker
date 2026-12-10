@@ -136,40 +136,35 @@ function paintProfileCards(level,xp,progress){
  const progressLabel=progress?.next===null?'En yüksek seviye':levelXp+' / '+goalXp+' XP';
  const ratio=Math.max(0,Math.min(1,Number(progress?.ratio)||0));
  const stripItems=[['İlerlemem','progress'],['Başarılar','badges'],['Karneler','certificates'],['Ödevler','daily']];
- return `<div class="dm-bm-wrap dm-bm-v2b">
-  <div class="dm-bm-hero-card">
-   <header class="dm-bm-head">
-    <h2 id="rtProfileTitle">Benim Merkezim</h2>
-    <div class="pa-toolbar dm-bm-toolbar"></div>
-   </header>
-   <div class="pa-user dm-bm-profile">
-    <div class="pa-portrait dm-bm-portrait">
-     <div class="pa-avatar-frame dm-bm-avatar-box">
-      <span class="pa-avatar" aria-hidden="true"></span>
-      <button type="button" class="pa-edit dm-bm-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
-     </div>
+ return `<div class="dm-bm-wrap dm-bm-exact">
+  <header class="dm-bm-head">
+   <h2 id="rtProfileTitle">Benim Merkezim</h2>
+   <div class="pa-toolbar dm-bm-toolbar"></div>
+  </header>
+  <div class="pa-user dm-bm-profile">
+   <span class="dm-bm-sp dm-bm-sp-a" aria-hidden="true">✦</span>
+   <span class="dm-bm-sp dm-bm-sp-b" aria-hidden="true">✦</span>
+   <div class="pa-portrait dm-bm-portrait">
+    <div class="pa-avatar-frame dm-bm-avatar-box">
+     <span class="pa-avatar" aria-hidden="true"></span>
+     <button type="button" class="pa-edit dm-bm-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
     </div>
-    <div class="pa-user-copy dm-bm-copy">
-     <div class="pa-name-row dm-bm-namerow">
-      <strong></strong>
-      <span class="pa-level dm-bm-level"><span class="dm-bm-level-txt">★ Sv. ${level}</span></span>
-     </div>
-     <div class="pa-xp-track dm-bm-xp-track" role="progressbar" aria-label="Seviye ilerlemen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}" style="--pa-progress:${ratio*100}%">
-      <span class="pa-xp-fill dm-bm-xp-fill"></span>
-     </div>
-     <div class="dm-bm-xp-meta">${progressLabel}</div>
+   </div>
+   <div class="pa-user-copy dm-bm-copy">
+    <strong class="dm-bm-username"></strong>
+    <span class="pa-level dm-bm-level"><span class="dm-bm-level-txt">★ Seviye ${level}</span></span>
+    <div class="pa-xp-track dm-bm-xp-track" role="progressbar" aria-label="Seviye ilerlemen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}" style="--pa-progress:${ratio*100}%">
+     <span class="pa-xp-fill dm-bm-xp-fill"></span>
     </div>
+    <div class="dm-bm-xp-meta">${progressLabel}</div>
    </div>
   </div>
   <div class="dm-bm-strip">${stripItems.map(([label,action])=>`<button type="button" class="dm-bm-tile" data-profile="${action}"><span class="dm-bm-ico is-${action}" aria-hidden="true">${centreCardSvgs[action]}</span><b>${label}</b></button>`).join('')}</div>
-  <div class="dm-bm-section">
-   <div class="dm-bm-sec-label">HESAP VE DESTEK</div>
-   <div class="dm-bm-list">
-    <button type="button" class="dm-bm-row" data-profile="teacherPanel"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.teacherPanel}</span><b>Öğretmen Paneli</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-    <button type="button" class="dm-bm-row" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.parentSwitch}</span><b>Veli Hesabına Geç</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-    <button type="button" class="dm-bm-row" data-profile="switchAccount"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.switchAccount}</span><b>Hesap Değiştir</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-    <button type="button" class="dm-bm-row au-account-entry" data-centre="account"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.support}</span><b>Hesap ve Destek</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-   </div>
+  <div class="dm-bm-list">
+   <button type="button" class="dm-bm-row" data-profile="teacherPanel"><span class="dm-bm-ico is-teacher" aria-hidden="true">${centreCardSvgs.teacherPanel}</span><b>Öğretmen Paneli</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   <button type="button" class="dm-bm-row" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode"><span class="dm-bm-ico is-parent" aria-hidden="true">${centreCardSvgs.parentSwitch}</span><b>Veli Hesabına Geç</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   <button type="button" class="dm-bm-row" data-profile="switchAccount"><span class="dm-bm-ico is-switch" aria-hidden="true">${centreCardSvgs.switchAccount}</span><b>Hesap Değiştir</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   <button type="button" class="dm-bm-row au-account-entry" data-centre="account"><span class="dm-bm-ico is-support" aria-hidden="true">${centreCardSvgs.support}</span><b>Hesap ve Destek</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
   </div>
  </div>`;
 }
@@ -283,7 +278,7 @@ const duelV3PapiSvg = `<svg class="dm-dv3-papi" viewBox="20 15 360 355" aria-hid
 const duelV3StatSvgs = {
  win: '<svg class="dm-dv3-stat-win" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
  loss: '<svg class="dm-dv3-stat-loss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
- xp: '<svg class="dm-dv3-stat-xp" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.5 3.5-2 5.5-2 8.5a4 4 0 0 0 8 0c0-3-2-5.5-2-8.5 3.5 2 6 6 6 10a10 10 0 1 1-20 0c0-4 2.5-8 6-10 0 2 1 3.5 2 4.5 0-2 1-3.5 2-4.5z"/></svg>'
+ xp: '<svg class="dm-dv3-stat-xp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3" fill="currentColor" fill-opacity=".18"/><path d="M2 9h20M12 22 8 9l4-6 4 6-4 13Z"/></svg>'
 };
 let duelEntryAudio;
 function playDuelEntry() {
@@ -317,8 +312,8 @@ window.dmDuelHomeAc=function(){
      <button type="button" class="dm-dv3-cta" data-duel="choose-live" aria-haspopup="dialog">
       <span class="dm-dv3-cta-shine" aria-hidden="true"></span>
       <span class="dm-dv3-cta-gloss" aria-hidden="true"></span>
-      <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg>
-      <span class="dm-dv3-cta-text">Şimdi Savaş</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/></svg>
+      <span class="dm-dv3-cta-text">Rakip Bul</span>
      </button>
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-a" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>

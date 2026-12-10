@@ -71,11 +71,7 @@
 
       if (!icon.querySelector('.dm-nv2')) {
         const svg = navSvgs[target] || '';
-        const isDuel = target === 'tab-duel-home';
-        const inner = isDuel
-          ? '<span class="dm-nv2-shine" aria-hidden="true"></span><span class="dm-nv2-gloss" aria-hidden="true"></span>' + svg
-          : svg;
-        icon.insertAdjacentHTML('beforeend', '<span class="dm-nv2' + (isDuel ? ' dm-nv2-duel' : '') + '" aria-hidden="true">' + inner + '</span>' + (isDuel ? duelSparkles : ''));
+        icon.insertAdjacentHTML('beforeend', '<span class="dm-nv2" aria-hidden="true">' + svg + '</span>');
       }
       if (target === 'tab-profile-menu') {
         const plan = String(window.dmAndroidPlan?.plan || window.dmSubscription?.plan || window.dmMembership?.plan || '').toLowerCase();
