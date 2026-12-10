@@ -1674,9 +1674,10 @@ async function handle(req: Request, proxy: any = null) {
       const { data, error } = await supabase.rpc("dm_request_teacher_change", { p_student: actor, p_code: code });
       if (error) throw error;
       if (data === "pending") return json({ ok: true });
-      const message = data === "same_teacher" ? "Bu öğretmene zaten bağlısın."
+      const message = data === "same_teacher" ? "Zaten bu öğretmene bağlısınız."
+        : data === "class_mismatch" ? "Bu davet kodu farklı bir sınıf seviyesine ait. Sınıf bilgini veya davet kodunu kontrol et."
         : data === "invalid_code" ? "Öğretmen kodu bulunamadı." : "Öğretmen değişikliği şu anda yapılamıyor.";
-      return json({ ok: false, mesaj: message }, 400);
+      return json({ ok: false, alreadyLinked: data === "same_teacher", mesaj: message }, 400);
     }
     const decision = teacherOp ? body.decision : "cancelled";
     const id = String(body.id || "");
@@ -1703,9 +1704,10 @@ async function handle(req: Request, proxy: any = null) {
     const profileRecord=await supabase.from("extra_data").select("value").eq("student_id",s.id).eq("key_name","learner_profile_v1").maybeSingle();
     if(profileRecord.error)throw profileRecord.error;
     let learnerProfile=profileRecord.data?.value||normalizeLearnerProfile(undefined,s.class_no);
+    const teacherInfo = s.teacher_id ? (await supabase.from("teachers").select("full_name,display_name,username").eq("id",s.teacher_id).maybeSingle()).data : null;
     const bilgi = (x: any) => ({
       ok: true, kullaniciAdi: x.username, adSoyad: x.full_name || "", telefon: x.phone || "", email: x.email || "",
-      sinif: x.class_no || "", sube: x.branch || "", okul: x.school || "", ogretmenBagli: !!x.teacher_id, googleBagli, learnerProfile
+      sinif: x.class_no || "", sube: x.branch || "", okul: x.school || "", ogretmenBagli: !!x.teacher_id, ogretmenAdi: teacherInfo?.full_name || teacherInfo?.display_name || teacherInfo?.username || "", googleBagli, learnerProfile
     });
     if (op === "kisiselBilgilerim") return json(bilgi(s));
 
@@ -1734,14 +1736,7 @@ async function handle(req: Request, proxy: any = null) {
       if (selectedClass !== s.class_no) { patch.class_no = selectedClass; degisen.push("sınıf"); }
       if (encName(sube) !== encName(s.branch)) { patch.branch = sube; degisen.push("şube"); }
     }
-    if(String(body.ogretmenKodu||'').trim()){
-      const code=String(body.ogretmenKodu).trim().toUpperCase();if(!/^[A-Z0-9]{1,10}$/.test(code))return hata("Öğretmen kodunu kontrol et.");
-      const {ogretmen:found,sinif:kodSinif}=await kodlaOgretmen(code,"id,active");if(!found||found.active===false)return hata("Öğretmen kodu bulunamadı.");
-      if(s.teacher_id&&s.teacher_id!==found.id)return hata("Mevcut öğretmen bağlantını değiştirmek için destek al.");
-      const sinifKontrol=classCodeCheck(kodSinif,patch.class_no!==undefined?patch.class_no:s.class_no);if(!sinifKontrol.ok)return hata(sinifKontrol.mesaj);
-      if(!s.teacher_id){patch.teacher_id=found.id;degisen.push("öğretmen bağlantısı");}
-      if(sinifKontrol.branch&&encName(sinifKontrol.branch)!==encName(patch.branch!==undefined?patch.branch:s.branch)){patch.branch=sinifKontrol.branch;if(!degisen.includes("şube"))degisen.push("şube");}
-    }
+    // Öğretmen bağlantısı yalnız ayrı davet işlemleriyle yapılır; profil kaydetme kodu doğrulamaz.
     let telDegisti = false, mailDegisti = false;
     if (isDemo(a) && ((var_("email") && String(body.email).trim().toLowerCase() !== String(s.email || "").trim().toLowerCase()) || (var_("telefon") && String(body.telefon).replace(/\D/g, "") !== String(s.phone || "").replace(/\D/g, "")))) return hata("Demo hesabında e-posta ve telefon değiştirilemez.");
     if (var_("telefon")) {
@@ -2424,7 +2419,7 @@ async function handle(req: Request, proxy: any = null) {
     const kod = String(body.kod || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
     const { ogretmen: t, sinif: kodSinif } = await kodlaOgretmen(kod, "id,full_name,username,email,active,frozen_at");
     if (!t || t.active !== true || t.frozen_at) return json({ ok: false, mesaj: "Öğretmen kodu bulunamadı." });
-    if (s.teacher_id) return json({ ok: false, alreadyLinked: s.teacher_id === t.id, otherTeacher: s.teacher_id !== t.id, mesaj: "Zaten bir öğretmene bağlısın." });
+    if (s.teacher_id) return json({ ok: false, alreadyLinked: s.teacher_id === t.id, otherTeacher: s.teacher_id !== t.id, mesaj: s.teacher_id === t.id ? "Zaten bu öğretmene bağlısınız." : "Zaten bir öğretmene bağlısın." });
     const sinifKontrol = classCodeCheck(kodSinif, s.class_no);
     if (!sinifKontrol.ok) return json({ ok: false, mesaj: sinifKontrol.mesaj });
     if (op === "ogretmenDavetOnizle") return json({ ok: true, ogretmen: t.full_name || t.username });
