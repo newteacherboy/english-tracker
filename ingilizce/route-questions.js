@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["marine pollution", "deniz kirliliği", "assets/word-images/dec2026-p53/512/marine-pollution.webp"],
+ ["overfishing", "aşırı balık avlama", "assets/word-images/dec2026-p53/512/overfishing.webp"],
+ ["fingerprint", "parmak izi", "assets/word-images/dec2026-p53/512/fingerprint.webp"],
  ["independence","bağımsızlık","6061"],
  ["Ankara","Ankara","6062"],
  ["Can we visit the palace?","Sarayı ziyaret edebilir miyiz?","6063"],
