@@ -229,9 +229,13 @@
   }
 
   function openRankingsTab() {
-    const navBtn = document.querySelector('[data-nav-target="tab-rankings"], #dmBottomNav [data-tab="tab-rankings"]');
+    const navBtn = document.querySelector('[data-ekran="tab-rankings"]');
     if (navBtn) {
       navBtn.click();
+      return;
+    }
+    if (typeof window.dmFriends?.showArena === 'function') {
+      window.dmFriends.showArena('ranking');
       return;
     }
     window.dmLeagueUI?.openWeekly?.();
@@ -402,7 +406,7 @@
   function goParkurAndOpenActiveStop() {
     try {
       if (typeof window.dunyaAc === 'function') window.dunyaAc();
-      else document.querySelector('[data-nav-target="tab-dunya"]')?.click();
+      else document.querySelector('[data-ekran="tab-dunya"]')?.click();
     } catch {}
 
     setTimeout(() => {
