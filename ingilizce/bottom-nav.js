@@ -136,35 +136,40 @@ function paintProfileCards(level,xp,progress){
  const progressLabel=progress?.next===null?'En yüksek seviye':levelXp+' / '+goalXp+' XP';
  const ratio=Math.max(0,Math.min(1,Number(progress?.ratio)||0));
  const stripItems=[['İlerlemem','progress'],['Başarılar','badges'],['Karneler','certificates'],['Ödevler','daily']];
- return `<div class="dm-bm-wrap">
-  <header class="dm-bm-head">
-   <div class="dm-bm-title"><span class="dm-bm-dot" aria-hidden="true"></span><h2 id="rtProfileTitle">Benim Merkezim</h2></div>
-   <div class="pa-toolbar dm-bm-toolbar"></div>
-  </header>
-  <div class="pa-user dm-bm-profile">
-   <div class="pa-portrait dm-bm-portrait">
-    <div class="pa-avatar-frame dm-bm-avatar-box">
-     <span class="pa-avatar" aria-hidden="true"></span>
-     <button type="button" class="pa-edit dm-bm-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+ return `<div class="dm-bm-wrap dm-bm-v2b">
+  <div class="dm-bm-hero-card">
+   <header class="dm-bm-head">
+    <h2 id="rtProfileTitle">Benim Merkezim</h2>
+    <div class="pa-toolbar dm-bm-toolbar"></div>
+   </header>
+   <div class="pa-user dm-bm-profile">
+    <div class="pa-portrait dm-bm-portrait">
+     <div class="pa-avatar-frame dm-bm-avatar-box">
+      <span class="pa-avatar" aria-hidden="true"></span>
+      <button type="button" class="pa-edit dm-bm-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+     </div>
     </div>
-   </div>
-   <div class="pa-user-copy dm-bm-copy">
-    <div class="pa-name-row dm-bm-namerow">
-     <strong></strong>
-     <span class="pa-level dm-bm-level"><span class="dm-bm-shine" aria-hidden="true"></span><span class="dm-bm-level-txt">★ Seviye ${level}</span></span>
+    <div class="pa-user-copy dm-bm-copy">
+     <div class="pa-name-row dm-bm-namerow">
+      <strong></strong>
+      <span class="pa-level dm-bm-level"><span class="dm-bm-level-txt">★ Sv. ${level}</span></span>
+     </div>
+     <div class="pa-xp-track dm-bm-xp-track" role="progressbar" aria-label="Seviye ilerlemen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}" style="--pa-progress:${ratio*100}%">
+      <span class="pa-xp-fill dm-bm-xp-fill"></span>
+     </div>
+     <div class="dm-bm-xp-meta">${progressLabel}</div>
     </div>
-    <div class="pa-xp-track dm-bm-xp-track" role="progressbar" aria-label="Seviye ilerlemen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(ratio*100)}" style="--pa-progress:${ratio*100}%">
-     <span class="pa-xp-fill dm-bm-xp-fill"><span class="dm-bm-shine" aria-hidden="true"></span></span>
-    </div>
-    <div class="dm-bm-xp-meta">${progressLabel}</div>
    </div>
   </div>
   <div class="dm-bm-strip">${stripItems.map(([label,action])=>`<button type="button" class="dm-bm-tile" data-profile="${action}"><span class="dm-bm-ico is-${action}" aria-hidden="true">${centreCardSvgs[action]}</span><b>${label}</b></button>`).join('')}</div>
-  <div class="dm-bm-list">
-   <button type="button" class="dm-bm-row" data-profile="teacherPanel"><span class="dm-bm-ico is-teacher" aria-hidden="true">${centreCardSvgs.teacherPanel}</span><b>Öğretmen Paneli</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-   <button type="button" class="dm-bm-row" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode"><span class="dm-bm-ico is-parent" aria-hidden="true">${centreCardSvgs.parentSwitch}</span><b>Veli Hesabına Geç</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-   <button type="button" class="dm-bm-row" data-profile="switchAccount"><span class="dm-bm-ico is-switch" aria-hidden="true">${centreCardSvgs.switchAccount}</span><b>Hesap Değiştir</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
-   <button type="button" class="dm-bm-row au-account-entry" data-centre="account"><span class="dm-bm-ico is-support" aria-hidden="true">${centreCardSvgs.support}</span><b>Hesap ve Destek</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+  <div class="dm-bm-section">
+   <div class="dm-bm-sec-label">HESAP VE DESTEK</div>
+   <div class="dm-bm-list">
+    <button type="button" class="dm-bm-row" data-profile="teacherPanel"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.teacherPanel}</span><b>Öğretmen Paneli</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+    <button type="button" class="dm-bm-row" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.parentSwitch}</span><b>Veli Hesabına Geç</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+    <button type="button" class="dm-bm-row" data-profile="switchAccount"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.switchAccount}</span><b>Hesap Değiştir</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+    <button type="button" class="dm-bm-row au-account-entry" data-centre="account"><span class="dm-bm-ico is-row" aria-hidden="true">${centreCardSvgs.support}</span><b>Hesap ve Destek</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
+   </div>
   </div>
  </div>`;
 }
