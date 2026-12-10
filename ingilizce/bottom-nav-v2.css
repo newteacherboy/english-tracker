@@ -953,96 +953,116 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-duel-stat b {
   flex: none;
 }
 
-/* Şimdi Savaş Oyun Seçici Modalı */
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker-backdrop {
+/* Rakip Bul — üç sütunlu oyun rafı */
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker {
+  box-sizing: border-box;
   position: fixed;
   inset: 0;
-  z-index: 100000030;
-  background: rgba(30, 18, 28, 0.48);
+  width: min(calc(100% - 24px), 420px);
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 24px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  margin: auto;
+  border-radius: 27px;
+  border: 2px solid #f9f2ff;
+  padding: clamp(12px, 3.8vw, 20px);
+  background: linear-gradient(150deg, #fbf7ff 0%, #efe2fb 58%, #e8d6fa 100%);
+  box-shadow: inset 0 0 0 2px #fff6, 0 8px 0 #a083bd, 0 20px 50px #21113c52;
+  color: #17133d;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker::backdrop {
+  background: #37234eb3;
   backdrop-filter: blur(2px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
 }
-
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker {
-  width: min(100%, 400px);
-  border-radius: 22px;
-  background: #ffffff;
-  border: 1.5px solid #f3dce0;
-  box-shadow: 0 5px 0 #e11d48, 0 18px 36px rgba(30, 18, 28, 0.24);
-  padding: 14px;
-  color: #1e1b2e;
-}
-
 html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker {
-  background: #1e1a24;
-  border-color: #3d2c36;
-  color: #f8fafc;
+  background: linear-gradient(150deg, #2d214a, #281943);
+  border-color: #63468e;
+  box-shadow: inset 0 0 0 2px #b896e819, 0 8px 0 #160c2b, 0 20px 50px #13091e8c;
+  color: #fbf6ff;
 }
-
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker header,
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker-head {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
 }
-
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker header { justify-content: space-between }
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker-dot {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
+  flex: none;
   border-radius: 50%;
-  background: #f43f5e;
+  background: #f6536a;
 }
-
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker h3 {
   margin: 0;
-  font: 900 17px/1.2 Nunito, system-ui, sans-serif;
+  font: 950 clamp(15px, 5vw, 23px)/1.15 Nunito, system-ui, sans-serif;
 }
-
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker-close {
-  border: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 10px;
-  background: #ffe4e6;
-  color: #e11d48;
   display: grid;
   place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 11px;
+  background: #ffdeea;
+  color: #cd2148;
   cursor: pointer;
 }
-
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker-close svg {
-  width: 16px;
-  height: 16px;
-}
-
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker-close svg { width: 19px; height: 19px }
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub {
-  margin: 6px 0 10px;
-  font: 700 12px/1.3 Nunito, system-ui, sans-serif;
-  color: #7c7582;
+  margin: 6px 0 clamp(12px, 4vw, 23px);
+  color: #595271;
+  font: 800 clamp(11px, 3.35vw, 14px)/1.3 Nunito, system-ui, sans-serif;
 }
-
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub { color: #e3d4f1 }
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker-list {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: clamp(8px, 2.4vw, 14px) 2px;
 }
-
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker-list .dm-dv3-card {
-  padding: 10px 12px;
-  justify-content: space-between;
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 1px;
+  border: 0;
+  border-radius: 15px;
+  background: transparent;
+  color: inherit;
+  font: 950 clamp(12px, 3.9vw, 16px)/1.08 Nunito, system-ui, sans-serif;
+  letter-spacing: -.02em;
+  cursor: pointer;
 }
-
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker-list .dm-dv3-copy {
-  flex: 1;
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game b { overflow-wrap: anywhere; text-wrap: balance; text-align: center }
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-emblem {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, clamp(54px, 20vw, 87px));
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 20%, hsl(var(--duel-game-hue) 96% 95%), hsl(var(--duel-game-hue) 85% 70%) 48%, hsl(var(--duel-game-hue) 80% 51%));
+  box-shadow: inset 0 2px 3px #fffe, inset 0 -3px 5px #50276b60, 0 4px 9px hsl(var(--duel-game-hue) 60% 40% / .33);
+  color: #221542;
+  font-size: clamp(22px, 8vw, 36px);
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-emblem img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game:active .dm-dv3-shelf-emblem { transform: scale(.94) }
+#dmDuelHome.dm-duel-v3 .dm-dv3-picker button:focus-visible { outline: 2px solid #6f3aba; outline-offset: 1px }
+@media(max-height:450px) {
+  #dmDuelHome.dm-duel-v3 .dm-dv3-shelf-emblem { width: 52px }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub { margin-bottom: 8px }
 }
 
 /* ==================== GLOBAL MERKEZ ÖDÜL ANİMASYONU (reward-fly.js) ==================== */
