@@ -392,10 +392,11 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  function openDortnalaFrame(){
   const dialog=document.createElement('dialog');
   dialog.setAttribute('aria-label','Papi Dörtnala');
+  dialog.dataset.personalGame='dortnala';
   Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',border:'0',boxSizing:'border-box',paddingTop:'max(36px, env(safe-area-inset-top))',background:'#fff6e5'});
   const frame=document.createElement('iframe');
   frame.title='Papi Dörtnala';
-  frame.src='papi-dortnala/index.html?v=2&embedded=1';
+  frame.src='papi-dortnala/index.html?v=20261210-fullstage&embedded=1';
   frame.style.cssText='display:block;width:100%;height:100%;border:0';
   const origin=document.activeElement;
   frame.dmDortnalaClose=()=>dialog.close();
@@ -535,7 +536,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     }
    };
    kelimeAviOverlay=overlay;
-   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=6-hud';
+   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=20261210-fullstage';
    document.body.append(overlay);
    window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
   }catch{window.yoToast?.('Papi Balıkçı açılamadı. Tekrar dene.');}
@@ -590,6 +591,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const opener=document.activeElement;
    const overlay=document.createElement('dialog');
    overlay.setAttribute('aria-label','Papi Kafa Kupası');
+   overlay.dataset.personalGame='kafa';
    overlay.style.cssText='position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;padding:0;background:#080d19;';
    const frame=document.createElement('iframe');
    frame.title='Papi Kafa Kupası';
@@ -599,14 +601,19 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     start:level=>window.dmArcadeRewards.start('kafa',level),
     complete:(round,result,onSaved)=>window.dmArcadeRewards.complete(round,result,onSaved)
    };
-   frame.src='papi-kafa-kupasi/solo.html?v=20261210-phone-round';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261210-landscape-entry';
+   const close=()=>{if(overlay.open)overlay.close();};
    const closeMessage=event=>{
-    if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
+    if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')close();
    };
    overlay.addEventListener('close',()=>{
-    window.removeEventListener('message',closeMessage);overlay.remove();kafaOverlay=null;opener?.focus();
+    window.dmPhoneOrientation?.setGame(overlay,false);
+    document.removeEventListener('dm:logout',close);
+    window.removeEventListener('message',closeMessage);overlay.remove();kafaOverlay=null;opener?.focus({preventScroll:true});
    },{once:true});
    overlay.append(frame);document.body.append(overlay);overlay.showModal();kafaOverlay=overlay;
+   window.dmPhoneOrientation?.setGame(overlay,true);
+   document.addEventListener('dm:logout',close);
    window.addEventListener('message',closeMessage);
   }catch{window.yoToast?.('Oyun açılamadı. Tekrar dene.');}
   finally{kafaEntryBusy=false;}
