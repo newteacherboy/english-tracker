@@ -341,82 +341,74 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(!sapanLaunchTimer)sapanLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-sapan-launch]')){clearInterval(sapanLaunchTimer);sapanLaunchTimer=null;return}updateSapanLaunch()},1000);
   return card;
  }
- const dortnalaLaunchAt=Date.parse('2026-12-15T19:00:00+03:00');
- let dortnalaLaunchTimer=null,dortnalaEntryBusy=false;
- function updateDortnalaLaunch(){
-  const remaining=previewActive()?0:Math.max(0,Math.ceil((dortnalaLaunchAt-Date.now())/1000));
-  document.querySelectorAll('[data-papi-dortnala-launch]').forEach(card=>{
-   paintLaunchCountdown(card,remaining);
-   card.dataset.playable=String(!remaining);
-   card.querySelector('.farm-launch-tag').textContent=remaining?'15 ARALIK · 19:00':'YENİ OYUN';
-   card.querySelector('.farm-launch-caption').textContent=remaining?'Açılışa kalan süre · 15 Aralık 19:00':'Papi ile maceraya dört nala!';
-  });
- }
- function showDortnalaLaunch(){
-  if(document.querySelector('.gg-dortnala-countdown'))return;
-  const modal=document.createElement('dialog');
-  modal.className='pha-launch-modal pha-premium-dialog gg-dortnala-countdown';
-  modal.setAttribute('aria-labelledby','dortnalaLaunchTitle');
-  modal.innerHTML='<div class="pha-launch-hero"><img src="games-assets/launch-dortnala.webp" alt=""></div><div class="pha-launch-body"><span class="pha-launch-pill">15 ARALIK · 19:00</span><h2 id="dortnalaLaunchTitle">Papi Dörtnala Başlıyor!</h2><p>Premium Pro’ya özel macera 15 Aralık 2026, saat 19.00’da açılıyor.</p>'+launchCountdownMarkup()+'<form method="dialog"><button type="submit" class="pha-launch-cta">Tamam, Lansmanı Bekliyorum!</button></form></div>';
-  document.body.append(modal);modal.showModal();
-  const action=modal.querySelector('.pha-launch-cta');
-  action.onclick=event=>{
-   if(Date.now()>=dortnalaLaunchAt){event.preventDefault();modal.close();void openDortnalaLaunch();}
-  };
-  const tick=()=>{
-   const remaining=Math.max(0,Math.ceil((dortnalaLaunchAt-Date.now())/1000));
-   paintLaunchCountdown(modal,remaining);
-   action.textContent=remaining?'Tamam, Lansmanı Bekliyorum!':'Oyna';
-  };
-  tick();const timer=setInterval(tick,1000);
-  modal.addEventListener('close',()=>{clearInterval(timer);modal.remove();},{once:true});
- }
- async function openDortnalaLaunch(){
-  if(dortnalaEntryBusy)return;
-  dortnalaEntryBusy=true;
-  const owner=localStorage.getItem('ing_token')||'';
-  try{
-   const res=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing',{
-    method:'POST',headers:{'Content-Type':'application/json','x-diji-token':owner},body:JSON.stringify({action:'status'})
-   });
-   const status=await res.json();
-   if(owner!==(localStorage.getItem('ing_token')||''))return;
-   if(!res.ok||status.role!=='student'||(!previewFromStatus(status)&&status.plan!=='premium_pro')){premiumPlans('papi-dortnala');return;}
-   if(Date.now()<dortnalaLaunchAt&&!previewFromStatus(status)){showDortnalaLaunch();return;}
-   if(typeof window.papiDortnalaAc==='function')window.papiDortnalaAc();
-   else openDortnalaFrame();
-
-  }catch{window.yoToast?.('Üyelik kontrol edilemedi. Tekrar dene.');}
-  finally{dortnalaEntryBusy=false;}
- }
- function openDortnalaFrame(){
-  const dialog=document.createElement('dialog');
+ const dortnalaLaunchAt=Date.parse('2026-12-11T00:00:00+03:00');
+ let dortnalaOverlay=null;
+ function openDortnala(){
+  if(dortnalaOverlay?.open)return;
+  const token=localStorage.getItem('ing_token')||'', owner=who();
+  const sameAccount=()=>token===localStorage.getItem('ing_token')&&owner===who()&&!window.dmTeacherPortalMode;
+  if(!token||!logged()||window.dmGuestMode){window.yoToast?.('Oynamak için kişisel öğrenci hesabına giriş yap.');return;}
+  if(Date.now()<dortnalaLaunchAt){window.yoToast?.('Papi Dörtnala 11 Aralık’ta açılıyor.');return;}
+  const dialog=document.createElement('dialog'),frame=document.createElement('iframe'),origin=document.activeElement;
   dialog.setAttribute('aria-label','Papi Dörtnala');
-  Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',border:'0',boxSizing:'border-box',paddingTop:'max(36px, env(safe-area-inset-top))',background:'#fff6e5'});
-  const frame=document.createElement('iframe');
-  frame.title='Papi Dörtnala';
-  frame.src='papi-dortnala/index.html?v=2&embedded=1';
+  dialog.style.cssText='position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#102b21;overflow:hidden';
+  frame.title='Papi Dörtnala';frame.allow='autoplay';
   frame.style.cssText='display:block;width:100%;height:100%;border:0';
-  const origin=document.activeElement;
-  frame.dmDortnalaClose=()=>dialog.close();
-  const logout=()=>dialog.close();
+  if(document.documentElement.classList.contains('dm-native-ios')) {
+   frame.dataset.safeTop=getComputedStyle(document.documentElement).getPropertyValue('--dm-ios-top-safe').trim();
+  }
+  if(window.dmSesAcik===false||window.dmSoundEnabled===false)frame.dataset.sound='off';
+  let lastRun=null;
+  const api=async(fields,closing=false)=>{
+   if(!sameAccount()||(!closing&&!dialog.open))throw Error('Hesabına tekrar giriş yap.');
+   const response=await fetch(apiURL,{
+    method:'POST',body:JSON.stringify({...fields,islem:'dortnala',ogrenci:owner,t:token}),signal:AbortSignal.timeout(7000)
+   });
+   const data=await response.json();
+   if(!sameAccount()||(!closing&&!dialog.open))throw Error('Hesap değişti. Oyunu yeniden aç.');
+   if(!response.ok||data.ok===false)throw Error(data.mesaj||'Yarışa bağlanılamadı.');
+   if(data.yo)window.dmApplyRewardState?.(data.yo,owner);
+   const {yo,...race}=data;
+   return race;
+  };
+  frame.dmDortnalaRequest=fields=>{
+   // Keep the run key even when start's response does not arrive.
+   if(fields.action==='start')lastRun=fields.run;
+   return api(fields).then(race=>{
+    if(race.result||race.limited)lastRun=null;
+    return race;
+   });
+  };
+  const close=()=>{if(dialog.open)dialog.close();};
+  const back=()=>{if(frame.contentWindow?.dmDortnalaBack)frame.contentWindow.dmDortnalaBack();else close();};
+  frame.dmDortnalaClose=close;
+  frame.src='papi-dortnala/index.html?v=3';
+  dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
+  const guard=setInterval(()=>{if(!sameAccount())close();},1000);
   dialog.addEventListener('close',()=>{
-   document.removeEventListener('dm:logout',logout);
-   dialog.remove();
-   origin?.focus();
+   if(lastRun&&sameAccount())void api({action:'quit',run:lastRun},true).catch(()=>{});
+   clearInterval(guard);
+   document.removeEventListener('dm:logout',close);
+   dialog.remove();dortnalaOverlay=null;
+   window.dmViewHistory?.leave(dialog);
+   origin?.focus({preventScroll:true});
   },{once:true});
-  document.addEventListener('dm:logout',logout);
-  dialog.append(frame);
-  document.body.append(dialog);
-  dialog.showModal();
+  document.addEventListener('dm:logout',close);
+  dialog.append(frame);document.body.append(dialog);dialog.showModal();
+  dortnalaOverlay=dialog;
+  window.dmViewHistory?.track(dialog,{close,back});
  }
+ window.papiDortnalaAc=openDortnala;
  function dortnalaLaunchCard(){
-  const card=document.createElement('div');card.className='papi-farm-launch papi-sapan-launch papi-dortnala-launch launch-exclusive';card.dataset.papiDortnalaLaunch='1';card.dataset.ggSource='papi-dortnala';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Dörtnala');
-  card.innerHTML='<img alt="" src="games-assets/launch-dortnala.webp" loading="lazy" decoding="async"><span class="farm-launch-shade" style="background:linear-gradient(90deg,rgba(62,34,18,.97),rgba(87,48,23,.73) 45%,rgba(87,48,23,.03) 80%)"></span><span class="farm-launch-copy"><span class="farm-launch-tag">15 ARALIK · 19:00</span><strong>Papi Dörtnala</strong><span class="farm-launch-caption">Açılışa kalan süre · 15 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
-  card.querySelector('.farm-launch-play').onclick=openDortnalaLaunch;
-  card.querySelector('.launch-premium-pro').onclick=openDortnalaLaunch;
-  queueMicrotask(updateDortnalaLaunch);
-  if(!dortnalaLaunchTimer)dortnalaLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-dortnala-launch]')){clearInterval(dortnalaLaunchTimer);dortnalaLaunchTimer=null;return}updateDortnalaLaunch()},1000);
+  const card=document.createElement('div');
+  const remaining=Math.max(0,Math.ceil((dortnalaLaunchAt-Date.now())/1000));
+  card.className='papi-farm-launch papi-sapan-launch papi-dortnala-launch';
+  card.dataset.papiDortnalaLaunch='1';card.dataset.ggSource='papi-dortnala';card.dataset.playable=String(!remaining);
+  card.setAttribute('role','group');card.setAttribute('aria-label','Papi Dörtnala');
+  card.innerHTML='<img alt="" src="games-assets/launch-dortnala.webp" loading="lazy" decoding="async"><span class="farm-launch-shade" style="background:linear-gradient(90deg,rgba(62,34,18,.97),rgba(87,48,23,.73) 45%,rgba(87,48,23,.03) 80%)"></span><span class="farm-launch-copy"><span class="farm-launch-tag">'+(remaining?'11 ARALIK':'YENİ OYUN')+'</span><strong>Papi Dörtnala</strong><span class="farm-launch-caption">4 at yarışıyor · Finiş için 12 doğru</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button></span></span>';
+  paintLaunchCountdown(card,remaining);
+  card.querySelector('.farm-launch-play').disabled=Boolean(remaining);
+  card.querySelector('.farm-launch-play').onclick=openDortnala;
   return card;
  }
  const hazineLaunchAt=Date.parse('2026-12-10T19:00:00+03:00');
@@ -725,7 +717,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ]:unified?[
    [sapanLaunchAt,sapanLaunchCard],
    [farmLaunchAt-farmClockOffset,farmLaunchCard],
-   ...(!window.dmTeacherPortalMode?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
+   ...(!window.dmTeacherPortalMode?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(now>=dortnalaLaunchAt?[[dortnalaLaunchAt,dortnalaLaunchCard]]:[]),...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
   ]:[]);
   const pendingBanners=featuredBanners.filter(([at])=>at>now).sort(([a],[b])=>a-b);
   const openBanners=featuredBanners.filter(([at])=>at<=now);
