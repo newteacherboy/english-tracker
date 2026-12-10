@@ -13,7 +13,7 @@ function ensureAudio() {
   if (!soundOn) return null;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (audioCtx.state !== 'running') void audioCtx.resume().catch(() => {});
     return audioCtx;
   } catch {
     return null;
@@ -91,6 +91,15 @@ let shakePower = 0;
 // ===== MOBILE GPU PERFORMANCE PROFILE =====
 const IS_ANDROID = /Android/i.test(navigator.userAgent || '');
 const portraitPhone = matchMedia('(orientation: portrait) and (max-width: 820px)');
+function nativeOrientation() {
+  try { return window.frameElement && parent.dmPhoneOrientation; } catch { return null; }
+}
+function matchOrientation(playing) {
+  document.body.classList.toggle('is-match-playing', playing);
+  nativeOrientation()?.setGame(window.frameElement, playing);
+}
+if (nativeOrientation()?.available()) document.body.classList.add('native-phone-orientation');
+window.addEventListener('pagehide', () => matchOrientation(false));
 const IS_MOBILE = IS_ANDROID || /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
 const IS_LOW_END = IS_ANDROID && ((navigator.hardwareConcurrency || 4) <= 6 || (navigator.deviceMemory || 4) <= 4);
 const browserMode = window.dmPerf?.browserMode === true;
@@ -885,6 +894,7 @@ function startMatch() {
   $('stations').hidden = false;
 
   state.running = true;
+  matchOrientation(true);
   state.elapsed = 0;
   updateHud();
   playSfx('combo');
@@ -893,6 +903,7 @@ function startMatch() {
 
 function finishMatch(winnerSide, reason = 'time') {
   state.running = false;
+  matchOrientation(false);
   $('stations').hidden = true;
   playSfx('victory');
 
@@ -966,7 +977,7 @@ function animate() {
   const t = clock.elapsedTime;
 
   // Match timer & role swap
-  if (state.running) {
+  if (state.running && !(nativeOrientation()?.available() && portraitPhone.matches)) {
     const timerDelta = browserMode ? elapsed : dt;
     state.elapsed += timerDelta;
     if (state.timeLimit > 0) {
@@ -1143,7 +1154,7 @@ function populateGrades() {
 function updatePoolBadge() {
   const list = getFilteredUniquePool($('opt-grade').value, [...state.selectedUnits]);
   $('pool-count-badge').textContent = `${list.length} benzersiz soru`;
-  $('btn-start').disabled = list.length < 4 || portraitPhone.matches;
+  $('btn-start').disabled = list.length < 4 || (portraitPhone.matches && !nativeOrientation()?.available());
 }
 
 function renderUnitChips() {
@@ -1209,6 +1220,7 @@ function setPlayerMode(count) {
 }
 
 function closeEmbedded() {
+  matchOrientation(false);
   if (window.parent && window.parent !== window) {
     window.parent.postMessage({ channel: 'dm-kale-savaslari', type: 'close' }, location.origin);
   }
@@ -1242,6 +1254,7 @@ $('btn-back-setup').addEventListener('click', () => {
 });
 $('btn-setup').addEventListener('click', () => {
   state.running = false;
+  matchOrientation(false);
   $('stations').hidden = true;
   $('end-overlay').hidden = true;
   $('setup-overlay').hidden = false;

@@ -18,6 +18,10 @@ yaz NSSpeechRecognitionUsageDescription string "Konuşma alıştırmalarında s�
 # Yalnızca standart HTTPS kullanılıyor: her yüklemede şifreleme sorusu çıkmasın.
 yaz ITSAppUsesNonExemptEncryption bool NO
 
+# iPhone: UIKit, yatay oyun için desteklenen yön maskesini çalışma anında değiştirir.
+# iPad yönleri ayrı plist anahtarında, Capacitor varsayılanlarında kalır.
+plutil -replace UISupportedInterfaceOrientations -json '["UIInterfaceOrientationPortrait","UIInterfaceOrientationLandscapeLeft","UIInterfaceOrientationLandscapeRight"]' "$PLIST"
+
 # Ana ekrandaki ad.
 yaz CFBundleDisplayName string "Diji Medu"
 

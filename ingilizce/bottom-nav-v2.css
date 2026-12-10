@@ -332,18 +332,6 @@
     border: 3px solid #ffffff !important;
     box-shadow: 0 0 0 1.5px #e2e8f0, 0 4px 10px rgba(100, 116, 139, 0.16) !important;
   }
-  html body #tab-dunya .rt-medal-route .rt-medal-frame {
-    position: absolute !important;
-    inset: -11px !important;
-    border-radius: 50% !important;
-    border: 3px solid #f43f5e !important;
-    background: radial-gradient(circle, rgba(244, 63, 94, 0.16) 55%, rgba(244, 63, 94, 0) 100%) !important;
-    animation: dm-parkur-pulse 1.85s ease-in-out infinite !important;
-    pointer-events: none !important;
-  }
-  html body #tab-dunya .rt-medal-route .rt-medal-frame i {
-    display: none !important;
-  }
   html body #tab-dunya .rt-medal-route .rt-medal-stop.rt-medal-start .rt-medal-stop-number {
     background: #ffd43b !important;
     color: #1e1b2e !important;
@@ -439,10 +427,7 @@
   }
 }
 
-@keyframes dm-parkur-pulse {
-  0%, 100% { transform: scale(0.90); opacity: 0.95; }
-  50% { transform: scale(1.12); opacity: 0.35; }
-}
+
 
 /* Vector icon inner styles */
 #bottomNavMobile .dm-nv2 {

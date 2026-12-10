@@ -135,9 +135,17 @@
     if (el) el.textContent = text || '';
   }
 
+  function gameOrientation(active) {
+    if (window.dmPhoneOrientation?.setGame(root, active)) return;
+    try {
+      if (active) screen.orientation?.lock?.('landscape')?.catch?.(() => {});
+      else screen.orientation?.unlock?.();
+    } catch (_) {}
+  }
+
   function close() {
     clearAllTimers();
-    try { screen.orientation?.unlock?.(); } catch (_) {}
+    gameOrientation(false);
     document.documentElement.classList.remove('dm-hc-active');
     document.body.classList.remove('dm-hc-active');
     document.body.removeAttribute('data-tp-game-open');
@@ -336,6 +344,7 @@
 
   function renderSetup() {
     clearAllTimers();
+    window.dmPhoneOrientation?.setGame(root, false);
     session.phase = 'setup';
     session.paused = false;
     session.finished = false;
@@ -710,7 +719,7 @@
     `;
 
     stage.querySelector('[data-hc-rotate-back]').onclick = () => renderSetup();
-    try { screen.orientation?.lock?.('landscape')?.catch?.(() => {}); } catch (_) {}
+    gameOrientation(true);
 
     session.players.forEach((_, idx) => {
       session.players[idx].question = drawUniqueQuestion(idx);
@@ -722,7 +731,7 @@
   }
 
   function syncOrientationGuard() {
-    if (!root || !session || session.phase !== 'play') return;
+    if (!root || !session || session.finished || session.phase !== 'play') return;
     const guard = root.querySelector('[data-hc-rotate-guard]');
     if (!guard) return;
     const needsLandscape = window.innerHeight > window.innerWidth && window.innerWidth < 1024;
@@ -960,6 +969,7 @@
 
   function finishMatch(winnerTeam, reason) {
     session.finished = true;
+    if (window.dmPhoneOrientation?.setGame(root, false)) root.querySelector('[data-hc-rotate-guard]').hidden = true;
     clearInterval(timerId);
     timerId = null;
     playTone('win', winnerTeam);

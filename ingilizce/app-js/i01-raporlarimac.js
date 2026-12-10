@@ -7887,6 +7887,10 @@ function ozellikSecDoldur() {
             document.getElementById('tab-sanaozel').classList.remove('active');
             dcBottomNavSenkronize();
         }
+        function odevlerimGeriDon() {
+            sanaOzelTamEkranKapat();
+            if (window.dmProfileMenuGeriDon) window.dmProfileMenuGeriDon('main');
+        }
 
                 function dcTumTamEkranlariKapat() {
             document.querySelectorAll('.dc-fullscreen-overlay').forEach(el => el.classList.remove('active'));

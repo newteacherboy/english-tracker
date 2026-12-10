@@ -595,13 +595,13 @@ function setPaused(paused){
 function startLandscape(){
  stage.classList.add('is-playing');
  get('pause-game').hidden=false;
- try{Promise.resolve(window.screen?.orientation?.lock?.('landscape')).catch(()=>{});}catch{}
+ try{if(!parent.dmPhoneOrientation?.setGame(window.frameElement,true))Promise.resolve(screen.orientation?.lock?.('landscape')).catch(()=>{});}catch{}
 }
 function endLandscape(){
  stage.classList.remove('is-playing');
  get('pause-game').hidden=true;
  get('pause-panel').hidden=true;pausedByPlayer=false;clearControls();
- try{window.screen?.orientation?.unlock?.();}catch{}
+ try{if(!parent.dmPhoneOrientation?.setGame(window.frameElement,false))screen.orientation?.unlock?.();}catch{}
 }
 let rewardRound = null, wasBehind=false, comeback=false;
 async function start(){
@@ -927,7 +927,7 @@ exit.onclick=quitGame;
 get('quit-game').onclick=quitGame;
 get('pause-game').onclick=()=>{if(active&&!quizPaused)setPaused(true);};
 get('resume-game').onclick=()=>setPaused(false);
-addEventListener('pagehide',()=>{stopCommentary();stopCrowd();});
+addEventListener('pagehide',()=>{endLandscape();stopCommentary();stopCrowd();});
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)return;
  clearControls();stopCommentary();stopCrowd();

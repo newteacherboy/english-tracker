@@ -1,6 +1,6 @@
 /* Shared answer effects and coin artwork; no scoring or reward mutations. */
 (()=>{'use strict';
-let context,resuming,lastSound='',soundTurn=0;const played=new Set();
+let context,resuming,lastSound='',soundTurn=0;const played=new Set(),pendingAnswers=new Set();
 const effectEnabled=()=>{if(window.dmSoundEnabled===false||window.dmSesAcik===false||window.dmSound?.enabled===false||document.hidden)return false;try{return localStorage.getItem('dm_sound_muted')!=='1';}catch{return true;}};
 function prepareAnswerAudio(event){
  try{
@@ -15,13 +15,32 @@ function prepareAnswerAudio(event){
   return context;
  }catch{return null;}
 }
-function whenAudioRuns(ctx,play){
- if(ctx.state==='running'){try{return play();}catch{return false;}}
- if(!resuming)return false;
- const started=Date.now();
- void resuming.then(()=>{
-  if(ctx.state==='running'&&effectEnabled()&&Date.now()-started<900)play();
- }).catch(()=>{});
+function whenAudioRuns(ctx,play,expired=()=>{}){
+ const render=()=>{
+  if(!effectEnabled())return false;
+  try{return play();}catch{return false;}
+ };
+ if(ctx.state==='running'){
+  const ok=render();
+  if(!ok)expired();
+  return ok;
+ }
+ if(!resuming){expired();return false;}
+ let settled=false;
+ const cleanup=()=>{
+  settled=true;
+  clearTimeout(timer);
+  ctx.removeEventListener?.('statechange',check);
+ };
+ const check=()=>{
+  if(settled||ctx.state!=='running')return;
+  cleanup();
+  if(!render())expired();
+ };
+ const timer=setTimeout(()=>{cleanup();expired();},900);
+ ctx.addEventListener?.('statechange',check);
+ void resuming.then(check);
+ check();
  return true;
 }
 window.dmPrepareAnswerAudio=prepareAnswerAudio;
@@ -31,12 +50,18 @@ document.addEventListener('keydown',prepareAnswerAudio,{capture:true});
 // Safari/WebView can require touchend or click rather than pointerdown to unlock.
 document.addEventListener('touchend',prepareAnswerAudio,{capture:true,passive:true});
 document.addEventListener('click',prepareAnswerAudio,{capture:true});
+function restoreAnswerAudio(){
+ if(context&&!document.hidden)prepareAnswerAudio({isTrusted:true});
+}
+document.addEventListener('visibilitychange',restoreAnswerAudio);
+window.addEventListener('pageshow',restoreAnswerAudio);
+window.addEventListener('focus',restoreAnswerAudio);
 function playAnswer(correct,kind,options={}){
  if(typeof correct!=='boolean'||options.muted||options.silent||!effectEnabled())return false;
  const key=options.eventId?String(options.eventId):correct+':'+(kind||'answer');
- if(options.eventId?played.has(key):lastSound===key)return false;
+ if(options.eventId?(played.has(key)||pendingAnswers.has(key)):lastSound===key)return false;
  const ctx=prepareAnswerAudio();if(!ctx)return false;
- if(options.eventId){if(played.size>=256)played.delete(played.values().next().value);played.add(key);}
+ if(options.eventId)pendingAnswers.add(key);
  else {lastSound=key;const turn=++soundTurn;queueMicrotask(()=>{if(turn===soundTurn)lastSound='';});}
  return whenAudioRuns(ctx,()=>{
   const now=ctx.currentTime+.01;
@@ -54,8 +79,13 @@ function playAnswer(correct,kind,options={}){
    oscillator.start(at);oscillator.stop(at+.18);
    oscillator.onended=()=>{oscillator.disconnect();gain.disconnect();};
   });
+  if(options.eventId){
+   pendingAnswers.delete(key);
+   if(played.size>=256)played.delete(played.values().next().value);
+   played.add(key);
+  }
   return true;
- });
+ },()=>{if(options.eventId)pendingAnswers.delete(key);});
 }
 // Small, original synthesized cues, using the same gesture-unlocked audio context.
 const cues={

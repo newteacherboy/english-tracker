@@ -57,7 +57,7 @@
       overlay.append(frame);
       document.body.append(overlay);
       document.body.classList.add('dm-solo-fullstage');
-      frame.src = 'papi-vinc-operatoru/index.html?v=20261209-hud2';
+      frame.src = 'papi-vinc-operatoru/index.html?v=20261210-phone-round';
       monitor = setInterval(() => { if (token() !== approvedToken) close(); }, 1000);
     } catch {
       close();

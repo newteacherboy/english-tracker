@@ -164,14 +164,13 @@ function medalRow(map,step,i){
  const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
- const frame=start?'<span class="rt-medal-frame" aria-hidden="true"><i></i><i></i><i></i><i></i></span>':'';
  const disc=locked?icon('lock'):start?icon('play'):medalParrot,badge=map.badges?.get(i);
  const collectible=badge?window.dmRouteBadges.mapMarkup(badge,y+5,badge===map.freshBadge):'';
  return medalDivider(divider)+collectible+'<div class="rt-medal-row'+(active?' is-current':'')+(i===map.celebrate?' is-celebrating':'')+'" style="--stop-x:'+x+'%;--stop-y:'+y+'px">'+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
   (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?routeNumber(map.steps[current],current,learn):'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
-  starsMarkup(step,learn)+'<span class="rt-medal-disc">'+frame+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+(start?'<span class="rt-medal-cta" aria-hidden="true">Devam et</span>':'')+
+  starsMarkup(step,learn)+'<span class="rt-medal-disc">'+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+(start?'<span class="rt-medal-cta" aria-hidden="true">Devam et</span>':'')+
   '</button>'+
   (sectionStart?'<button type="button" class="rt-medal-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
   '</div>';

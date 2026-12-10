@@ -8,45 +8,39 @@
   const API = "https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api";
 
   const css = `
-  .kb-perde{box-sizing:border-box;position:fixed;inset:0;z-index:100000;background:rgba(30,20,60,.55);display:flex;align-items:flex-end;justify-content:center;padding:0;font-family:inherit}
-  @media(min-width:640px){.kb-perde{align-items:center;padding:20px}}
-  .kb-kutu{box-sizing:border-box;background:#fff;width:100%;max-width:460px;height:min(92dvh,920px);max-height:92dvh;display:flex;flex-direction:column;min-height:0;overflow:hidden;border-radius:22px 22px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom,0px));color:#2d2350;box-shadow:0 -8px 30px rgba(60,30,120,.25)}
-  @media(min-width:640px){.kb-kutu{border-radius:22px}}
-  .kb-icerik{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:12px}
-  .kb-altbar{flex:0 0 auto;position:relative;z-index:5;background:#fff;padding:10px 0 max(8px,env(safe-area-inset-bottom,0px));box-shadow:0 -10px 16px #fff}
-  .kb-bas{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px;flex:0 0 auto}
-  .kb-ustbar{flex:0 0 auto;display:flex;flex-direction:column;gap:5px;padding:8px 0;background:#fff;position:relative;z-index:8;border-bottom:1px solid #ece6ff}
-  .kb-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
-  .kb-actions>button{box-sizing:border-box;min-width:0;width:100%}
-  .kb-cikis{border:2px solid #9bbdb4;background:#edf6f2;color:#174839;border-radius:14px;padding:10px;font:800 15px system-ui;min-height:48px;cursor:pointer;touch-action:manipulation}
-  .kb-perde button[hidden]{display:none!important}
-  .kb-ustbar .kb-mesaj{margin:0;min-height:0}
-  .kb-ustbar .kb-mesaj:empty{display:none}
-  .kb-ustbar .kb-kaydet{margin:0!important;min-height:48px;box-shadow:none!important}
-  @media(max-height:530px){.kb-kutu{height:100dvh;max-height:100dvh}.kb-ustbar{padding:4px 0}}
-  .kb-bas h3{margin:0;font-size:19px;font-weight:900}
-  .kb-x{border:0;background:#f3efff;color:#5b3fb5;width:36px;height:36px;border-radius:50%;font-size:17px;cursor:pointer}
-  .kb-alt{margin:0 0 14px;font-size:12.5px;color:#7a6ca8}
-  .kb-grup{border:1px solid #ece6ff;border-radius:16px;padding:12px 14px;margin-bottom:12px}
-  .kb-grup h4{margin:0 0 8px;font-size:13px;color:#5b3fb5}
+  .kb-perde{--kb-paper:white;--kb-ink:#271b4b;--kb-muted:#655b7a;--kb-line:#e7e0f3;--kb-soft:#f6f2fd;box-sizing:border-box;position:fixed;inset:0;z-index:2147483605;background:#21164088;display:grid;place-items:center;font-family:inherit}
+  .kb-kutu{box-sizing:border-box;background:var(--kb-paper);width:min(100%,490px);height:100%;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;padding:max(12px,env(safe-area-inset-top,0px)) 18px 0;color:var(--kb-ink)}
+  @media(min-width:640px){.kb-kutu{height:min(90dvh,880px);border-radius:22px}}
+  .kb-bas{display:flex;align-items:center;gap:9px;flex:none;padding:2px 0 10px;border-bottom:1px solid var(--kb-line)}
+  .kb-bas h3{margin:0;font:900 22px/1.15 Nunito,system-ui,sans-serif;color:var(--kb-ink)}
+  .kb-x{order:-1;display:grid;place-items:center;flex:none;border:0;background:none;color:var(--kb-ink);width:44px;height:44px;border-radius:10px;cursor:pointer}
+  .kb-icerik{flex:auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 2px 16px}
+  .kb-altbar{flex:none;padding:9px 0 max(10px,env(safe-area-inset-bottom,0px));background:var(--kb-paper);border-top:1px solid var(--kb-line)}
+  .kb-actions{display:flex;gap:8px}
+  .kb-actions>button{flex:1;min-width:0}
+  .kb-perde button[hidden],.kb-grup[hidden],.kb-iki[hidden]{display:none!important}
+  .kb-mesaj{margin:0 0 7px;font-size:13px;font-weight:700}
+  .kb-mesaj:empty{display:none}
+  .kb-mesaj.hata{color:#bb263e}.kb-mesaj.tamam{color:#087050}
+  .kb-grup{border:0;border-bottom:1px solid var(--kb-line);padding:0 0 14px;margin-bottom:14px}
+  .kb-grup h4{margin:0 0 12px;font:900 16px/1.2 Nunito,system-ui,sans-serif;color:var(--kb-ink)}
   .kb-alan{margin-bottom:10px}
   .kb-alan:last-child{margin-bottom:0}
-  .kb-alan label{display:block;font-size:12px;font-weight:800;margin-bottom:4px;color:#4b3f72}
-  .kb-alan input,.kb-alan select{width:100%;box-sizing:border-box;border:1.5px solid #ddd3ff;border-radius:12px;padding:11px 12px;font-size:16px;font-family:inherit;color:#2d2350;background:#fff}
-  .kb-alan input:focus,.kb-alan select:focus{outline:none;border-color:#7c3aed;box-shadow:0 0 0 3px rgba(124,58,237,.18)}
-  .kb-alan input[readonly]{background:#f6f4fb;color:#7a6ca8}
-  .kb-ipucu{font-size:11.5px;color:#8a7cb8;margin-top:4px}
+  .kb-alan label{display:block;font-size:13px;font-weight:800;margin-bottom:4px;color:var(--kb-ink)}
+  .kb-alan input,.kb-alan select{width:100%;min-height:44px;box-sizing:border-box;border:1px solid var(--kb-line);border-radius:10px;padding:8px 11px;font:inherit;font-size:16px;color:var(--kb-ink);background:var(--kb-paper)}
+  .kb-alan :is(input,select):focus-visible,.kb-kaydet:focus-visible,.kb-x:focus-visible{outline:2px solid #8051c5;outline-offset:1px}
+  .kb-alan input[readonly]{background:var(--kb-soft);color:var(--kb-muted)}
+  .kb-ipucu{font-size:12px;color:var(--kb-muted);margin:4px 0}
   .kb-iki{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .kb-sifre{display:none;background:#fff8e6;border-color:#f6dc9b}
-  .kb-sifre.acik{display:block}
-  .kb-mesaj{min-height:18px;font-size:13px;font-weight:700;margin:4px 0 10px}
-  .kb-mesaj.hata{color:#dc2626}.kb-mesaj.tamam{color:#15803d}
-  .kb-kaydet{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:900;color:#fff;background:#7c3aed;cursor:pointer;font-family:inherit}
-  .kb-kaydet#kbKaydet{position:relative;z-index:6;box-shadow:0 -8px 14px rgba(255,255,255,.95);margin-top:8px;min-height:52px;touch-action:manipulation}
+  .kb-sifre{display:none}.kb-sifre.acik{display:block}
+  .kb-kaydet,.kb-cikis,.kb-placement{min-height:46px;border-radius:12px;padding:8px 11px;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+  .kb-kaydet{border:0;background:#c9374e;color:white}
+  .kb-cikis,.kb-placement{border:1px solid var(--kb-line);background:var(--kb-soft);color:var(--kb-ink)}
   .kb-kaydet:disabled{opacity:.55;cursor:default}
-  .kb-kaydet:focus-visible,.kb-x:focus-visible{outline:3px solid #f0abfc;outline-offset:2px}
-  .kb-everyone-art{width:100%;border-radius:16px;margin:0 0 14px}.kb-kutu{background:#fffdf3;color:#102d52}.kb-kaydet{background:#00a4a7}.kb-grup{border-color:#cce4de}.kb-grup h4{color:#0b666b;font-size:16px}.kb-alan label{font-size:14px;color:#193b53}.kb-ipucu,.kb-alt{color:#41606b;font-size:13px}.kb-placement{border:1px solid #00a4a7;color:#07656b;background:#e6faf6;border-radius:12px;padding:12px;font-weight:800;width:100%}.kb-grup[hidden]{display:none}.kb-iki[hidden]{display:none}
-  .kb-yukleniyor{padding:30px 0;text-align:center;color:#7a6ca8}`;
+  .kb-yukleniyor{padding:24px 0;color:var(--kb-muted)}
+  html[data-dm-theme="night"] .kb-perde{--kb-paper:#221a33;--kb-ink:#f4ebff;--kb-muted:#d4c5e5;--kb-line:#514264;--kb-soft:#302443;color-scheme:dark}
+  html[data-dm-theme="night"] .kb-mesaj.hata{color:#ff9aa8}
+  html[data-dm-theme="night"] .kb-mesaj.tamam{color:#85e7bb}`;
 
   function stilEkle() {
     if (document.getElementById("kbStil")) return;
@@ -69,9 +63,9 @@
     document.querySelectorAll(".kb-perde").forEach(x => x.remove());
     const perde = document.createElement("div");
     perde.className = "kb-perde";
-    if(secenek.zorunlu) perde.style.zIndex='100000001';
     perde.setAttribute("role", "dialog"); perde.setAttribute("aria-modal", "true"); perde.setAttribute("aria-labelledby", "kbBaslik");
-    perde.innerHTML = `<div class="kb-kutu"><div class="kb-bas"><h3 id="kbBaslik">👤 Kişisel bilgiler</h3><button class="kb-x" aria-label="Kapat">✕</button></div><div class="kb-yukleniyor">Bilgilerin yükleniyor…</div></div>`;
+    const headerMarkup = '<header class="kb-bas"><h3 id="kbBaslik" tabindex="-1">Kişisel Bilgiler</h3><button type="button" class="kb-x" aria-label="Geri dön"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></header>';
+    perde.innerHTML = '<div class="kb-kutu">'+headerMarkup+'<div class="kb-yukleniyor">Bilgilerin yükleniyor…</div></div>';
     document.body.appendChild(perde);
     const kapat = (force=false) => { if(force!==true && secenek.zorunlu && window.dmContactFrozen)return; perde.remove();window.dmViewHistory?.leave(perde); document.removeEventListener("keydown", esc);document.removeEventListener('dm:contact-exit',forceClose); };
     const forceClose=()=>kapat(true);
@@ -89,16 +83,14 @@
     if (!d.ok) { kutu.querySelector(".kb-yukleniyor").textContent = d.mesaj || "Bilgiler alınamadı."; const tekrar=document.createElement('button');tekrar.className='kb-kaydet';tekrar.textContent='Tekrar dene';tekrar.onclick=()=>window.kisiselBilgilerAc(secenek);kutu.appendChild(tekrar);return; }
 
     kutu.innerHTML = `
-      <div class="kb-bas"><h3 id="kbBaslik">👤 Kişisel bilgiler</h3><button class="kb-x" aria-label="Kapat">✕</button></div>
-      <p class="kb-alt">Kullanıcı adın giriş için kullanılır ve değiştirilemez.</p>
-      <div class="kb-grup"><h4>Ben</h4>
-        <div class="kb-alan"><label for="kbKul">Kullanıcı adı</label><input id="kbKul" readonly></div>
+      ${headerMarkup}
+      <div class="kb-grup"><h4>Hesap bilgileri</h4>
+        <div class="kb-alan"><label for="kbKul">Kullanıcı adı</label><input id="kbKul" readonly aria-describedby="kbKulHelp"><p class="kb-ipucu" id="kbKulHelp">Giriş için kullanılır.</p></div>
         <div class="kb-alan"><label for="kbAd">Ad soyad <span style="font-weight:600;color:#8a7cb8">(isteğe bağlı)</span></label><input id="kbAd" maxlength="60" autocomplete="name"></div>
       </div>
-      <img class="kb-everyone-art" src="discovery-assets/her-yasta-ogren.webp" alt="Her yaşta öğrenenler ve Papi">
       <div class="kb-grup"><h4>Öğrenme tercihlerim</h4>
         <div class="kb-alan"><label for="kbPurpose">Öğrenme amacım</label><select id="kbPurpose"><option value="school">Okul derslerim için</option><option value="independent">Kendim için</option></select></div>
-        <div class="kb-alan"><label for="kbAge">Yaş aralığım (profilimde paylaşılmaz)</label><select id="kbAge"><option value="">Seç</option><option value="under13">13 yaş altı</option><option value="teen">13–17 yaş</option><option value="adult">18 yaş ve üzeri</option></select></div>
+        <div class="kb-alan"><label for="kbAge">Yaş aralığım</label><select id="kbAge" aria-describedby="kbAgeHelp"><option value="">Seç</option><option value="under13">13 yaş altı</option><option value="teen">13–17 yaş</option><option value="adult">18 yaş ve üzeri</option></select><p class="kb-ipucu" id="kbAgeHelp">Profilimde paylaşılmaz.</p></div>
         <div class="kb-alan"><label for="kbGoal">Öğrenme hedefim</label><select id="kbGoal"><option value="daily">Günlük yaşam</option><option value="travel">Seyahat</option><option value="school">Derslerime destek</option><option value="exam">Sınava hazırlık</option></select></div>
       </div>
       <div class="kb-grup kb-teacher-link"><h4 id="kbTeacherHeading">🎒 Sınıfıma katıl</h4><p id="kbTeacherStatus" class="kb-ipucu" role="status"></p><p class="kb-ipucu">Öğretmeninin öğrenci davet kodunu gir veya davet bağlantısını yapıştır. Değişiklik için yeni öğretmeninin öğrencilere verdiği davet kodunu kullan.</p><div class="kb-alan"><label for="kbTeacherCode">Öğretmen davet kodu</label><input id="kbTeacherCode" maxlength="200" autocapitalize="characters" autocomplete="off" placeholder="Kod veya davet bağlantısı"></div><label class="kb-alan">QR kod okut<input id="kbInviteQR" type="file" accept="image/*" capture="environment"></label><button type="button" id="kbTeacherConnect" class="kb-kaydet" style="margin-top:10px;background:#087f73">Öğretmenime bağlan</button><button type="button" id="kbTeacherCancel" class="kb-kaydet" hidden>İsteği geri çek</button></div>
@@ -126,21 +118,23 @@
         <div class="kb-ipucu" id="kbSifreIpucu">Telefon veya e-postayı değiştirmek için şifreni yaz.</div>
       </div>
       <div class="kb-mesaj" id="kbMesaj" role="status" aria-live="polite"></div>
-      <button class="kb-kaydet" id="kbKaydet">Kaydet</button>`;
-    // The action and feedback stay ABOVE the scrollable fields on every viewport.
+      <button class="kb-kaydet" id="kbKaydet">Değişiklikleri kaydet</button>`;
     const saveButton = kutu.querySelector('#kbKaydet');
     const feedback = kutu.querySelector('#kbMesaj');
     const header = kutu.querySelector('.kb-bas');
-    const topbar = document.createElement('div'); topbar.className='kb-ustbar';
-    const body = document.createElement('div'); body.className='kb-icerik';
-    while(kutu.firstChild)body.appendChild(kutu.firstChild);
-    header.remove();
-    kutu.appendChild(header);
-    const actions=document.createElement('div');actions.className='kb-actions';
-    actions.append(saveButton);topbar.appendChild(actions);
-    topbar.appendChild(feedback);
-    kutu.appendChild(topbar);
-    kutu.appendChild(body);
+    const footer = document.createElement('footer');
+    footer.className = 'kb-altbar';
+    const actions = document.createElement('div');
+    actions.className = 'kb-actions';
+    const body = document.createElement('div');
+    body.className = 'kb-icerik';
+    for (const element of [...kutu.children]) {
+      if (element!==header && element!==saveButton && element!==feedback) body.appendChild(element);
+    }
+    body.insertBefore(body.querySelector('#kbEducation'),body.querySelector('.kb-teacher-link'));
+    actions.append(saveButton);
+    footer.append(feedback,actions);
+    kutu.append(body,footer);
     try { document.activeElement?.blur?.(); } catch {}
     kutu.querySelector(".kb-x").onclick = kapat;
     if(secenek.zorunlu)kutu.querySelector('.kb-x').hidden=true;
@@ -253,7 +247,7 @@
       const b = $("kbKaydet"); b.disabled = true; b.textContent = "Kaydediliyor…"; mesaj("");
       const r = await istek(govde);
       if(!perde.isConnected||(localStorage.getItem('ing_token')||'')!==ownerToken)return;
-      b.disabled = false; b.textContent = "Kaydet";
+      b.disabled = false; b.textContent = "Değişiklikleri kaydet";
       if (!r.ok) { if (r.sifreGerekli) { $("kbSifre").value = ""; sifreIste(); } return mesaj(r.mesaj || "Kaydedilemedi.", "hata"); }
       const oldPurpose=mevcut.learnerProfile?.purpose,oldStage=mevcut.learnerProfile?.educationStage;
       const oldGrade = Number(mevcut.sinif || 0);
@@ -270,6 +264,6 @@
       if (!perde.isConnected || (localStorage.getItem('ing_token')||'') !== ownerToken) return;
       if(secenek.zorunlu) { window.dmContactFrozen=false; kapat(); }
     };
-    $("kbAd").focus();
+    $("kbBaslik").focus({preventScroll:true});
   };
 })();

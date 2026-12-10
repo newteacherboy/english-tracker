@@ -4,13 +4,15 @@
   window.dmArcadeAudio = track => {
     let context, resumePending, music, playing = false, duckTimer;
     const musicVolume = .24;
-    function unlock() {
+    function unlock(event) {
       try {
         const AudioContext = window.AudioContext || window.webkitAudioContext;
         if (AudioContext) {
-          context ??= new AudioContext();
-          if (context.state !== 'running' && !resumePending) {
-            resumePending = context.resume().catch(() => {}).finally(() => { resumePending = null; });
+          if (!context || context.state === 'closed') context = new AudioContext();
+          if (context.state !== 'running' && (!resumePending || event?.isTrusted)) {
+            const attempt = Promise.resolve(context.resume()).catch(() => {});
+            resumePending = attempt;
+            void attempt.then(() => { if (resumePending === attempt) resumePending = null; });
           }
         }
       } catch {}
@@ -36,13 +38,17 @@
       clearTimeout(duckTimer);
       duckTimer = setTimeout(() => { music.volume = musicVolume; }, duration);
     }
-    addEventListener('pointerdown', () => {
-      unlock();
+    function resumeAudio(event) {
+      if (document.hidden) return music?.pause();
+      if (context || playing) unlock(event);
       if (playing && music?.paused) syncMusic();
-    }, {capture:true, passive:true});
-    document.addEventListener('visibilitychange', syncMusic);
+    }
+    for (const event of ['pointerdown', 'touchend', 'click', 'keydown']) {
+      addEventListener(event, resumeAudio, {capture:true, passive:true});
+    }
+    document.addEventListener('visibilitychange', resumeAudio);
     addEventListener('pagehide', () => music?.pause());
-    addEventListener('pageshow', syncMusic);
+    addEventListener('pageshow', resumeAudio);
     return {unlock, playMusic, duck};
   };
 })();

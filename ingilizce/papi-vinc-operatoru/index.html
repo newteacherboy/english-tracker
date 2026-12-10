@@ -50,7 +50,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute
 #districtInfo{background:#0c213ad6;border-radius:9px;padding:5px 9px}
 #store{padding:max(10px,var(--top)) max(10px,var(--right)) max(10px,var(--bottom)) max(10px,var(--left))}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-@media(orientation:portrait){#viewport:not(.map-mode){inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);--top:env(safe-area-inset-right,0px);--right:env(safe-area-inset-bottom,0px);--bottom:env(safe-area-inset-left,0px);--left:env(safe-area-inset-top,0px)}}
+@media(orientation:portrait){#viewport:not(.map-mode):not(.portrait-menu){inset:auto;left:50%;top:50%;width:100dvh;height:100dvw;transform:translate(-50%,-50%) rotate(90deg);--top:env(safe-area-inset-right,0px);--right:env(safe-area-inset-bottom,0px);--bottom:env(safe-area-inset-left,0px);--left:env(safe-area-inset-top,0px)}}
 #yard,#yard *{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 #stick,#operate{touch-action:none}
 </style>
@@ -72,7 +72,7 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden}main{position:absolute
  <button id="worldOpen">Dünya haritası</button><button id="exitGame">Oyundan çık</button>
 </div></section><section id="world" hidden aria-label="Dünya haritası"><div class="worldhead"><button id="shopOpen" aria-label="Mağaza"><span aria-hidden="true">🛒</span> Mağaza</button><strong>Papi’nin Dünyası</strong><button id="worldClose" aria-label="Haritadan çık">✕</button></div><div id="map"><canvas id="worldCanvas" aria-label="Bölgelerin geniş görünümü"></canvas><div id="pins"></div><span id="mapHint">Küreyi sürükle · Kıtaya dokun</span></div><div id="worldBar"><span id="districtInfo"></span></div></section><section id="store" hidden aria-label="Şantiye mağazası"><div class="storehead"><strong>Şantiye Mağazası</strong><span id="gold"></span><button id="shopClose" aria-label="Mağazayı kapat">✕</button></div><div id="shelves"></div><p id="shopNote" role="status"></p></section><div id="intro"><section><h2 id="headline">İlk Vardiya</h2><p id="brief">Doğru yükü kaldır, oku takip et ve parçayı inşaata yerleştir.</p><button class="main" id="start" aria-label="Başlat">▶</button></section></div></div>
 </main>
-<script src="../game-sounds/arcade-audio.js?v=20261208-controls"></script>
+<script src="../game-sounds/arcade-audio.js?v=20261210-resume"></script>
 <script src="../shared-voice.js?v=20261205-media"></script>
 <script>
 'use strict';
@@ -81,6 +81,11 @@ if (location.protocol!=='file:' && (window.parent===window || window.parent.dmVi
  throw new Error('Dijimedu launcher required');
 }
 const soundscape=dmArcadeAudio('crane-workshop');
+function gameOrientation(active){
+ try {
+  if(parent.dmPhoneOrientation?.setGame(window.frameElement,active))document.getElementById('viewport').classList.toggle('portrait-menu',!active);
+ } catch {}
+}
 const $=id=>document.getElementById(id), canvas=document.querySelector('canvas'), g=canvas.getContext('2d');
 const wordBank=[[["cat","kedi"],["dog","köpek"],["bird","kuş"],["fish","balık"],["sun","güneş"],["moon","ay"],["star","yıldız"],["red","kırmızı"],["blue","mavi"],["green","yeşil"],["apple","elma"],["milk","süt"],["bread","ekmek"],["book","kitap"],["pen","kalem"],["bag","çanta"],["ball","top"],["car","araba"],["one","bir"],["two","iki"],["three","üç"]],[["table","masa"],["chair","sandalye"],["door","kapı"],["window","pencere"],["school","okul"],["home","ev"],["garden","bahçe"],["water","su"],["rain","yağmur"],["snow","kar"],["tree","ağaç"],["flower","çiçek"],["hand","el"],["eye","göz"],["nose","burun"],["foot","ayak"],["mother","anne"],["father","baba"],["sister","kız kardeş"],["brother","erkek kardeş"],["friend","arkadaş"]],[["run","koşmak"],["walk","yürümek"],["read","okumak"],["write","yazmak"],["eat","yemek"],["drink","içmek"],["sleep","uyumak"],["sing","şarkı söylemek"],["dance","dans etmek"],["swim","yüzmek"],["play","oynamak"],["draw","çizmek"],["open","açmak"],["close","kapatmak"],["fast","hızlı"],["slow","yavaş"],["happy","mutlu"],["sad","üzgün"],["tall","uzun"],["short","kısa"],["small","küçük"]],[["street","sokak"],["bridge","köprü"],["park","park"],["beach","plaj"],["forest","orman"],["river","nehir"],["village","köy"],["city","şehir"],["mountain","dağ"],["farm","çiftlik"],["shop","dükkân"],["hospital","hastane"],["library","kütüphane"],["station","istasyon"],["kitchen","mutfak"],["bedroom","yatak odası"],["bathroom","banyo"],["playground","oyun alanı"],["museum","müze"],["theatre","tiyatro"],["pool","havuz"]],[["shy","utangaç"],["brave","cesur"],["polite","kibar"],["loud","gürültülü"],["quiet","sessiz"],["kind","nazik"],["honest","dürüst"],["funny","komik"],["lazy","tembel"],["tired","yorgun"],["hungry","aç"],["thirsty","susamış"],["excited","heyecanlı"],["worried","endişeli"],["friendly","arkadaş canlısı"],["helpful","yardımsever"],["strong","güçlü"],["weak","zayıf"],["careful","dikkatli"],["clean","temiz"],["dirty","kirli"]],[["build","inşa etmek"],["repair","onarmak"],["carry","taşımak"],["lift","kaldırmak"],["drop","düşürmek"],["push","itmek"],["pull","çekmek"],["collect","toplamak"],["choose","seçmek"],["prepare","hazırlamak"],["finish","bitirmek"],["visit","ziyaret etmek"],["travel","seyahat etmek"],["arrive","varmak"],["leave","ayrılmak"],["turn","dönmek"],["cross","karşıya geçmek"],["enter","girmek"],["exit","çıkmak"],["wait","beklemek"],["protect","korumak"]],[["helmet","baret"],["glove","eldiven"],["ladder","merdiven"],["rope","halat"],["cement","çimento"],["steel","çelik"],["wood","ahşap"],["brick","tuğla"],["glass","cam"],["truck","kamyon"],["crane","vinç"],["wheel","tekerlek"],["engine","motor"],["ground","zemin"],["tool","alet"],["roof","çatı"],["fence","çit"],["floor","kat"],["gate","giriş kapısı"],["sign","tabela"],["wall","duvar"]],[["delivery","teslimat"],["material","malzeme"],["equipment","ekipman"],["design","tasarım"],["project","proje"],["worker","işçi"],["engineer","mühendis"],["schedule","iş takvimi"],["shelter","barınak"],["damage","hasar"],["safety","güvenlik"],["danger","tehlike"],["weight","ağırlık"],["height","yükseklik"],["distance","mesafe"],["direction","yön"],["surface","yüzey"],["support","destek"],["supply","tedarik"],["budget","bütçe"],["quality","kalite"]],[["measure","ölçmek"],["connect","bağlamak"],["remove","kaldırıp ayırmak"],["install","kurmak"],["inspect","incelemek"],["replace","değiştirmek"],["improve","iyileştirmek"],["deliver","teslim etmek"],["unpack","paketi açmak"],["assemble","birleştirmek"],["balance","dengelemek"],["prevent","önlemek"],["reduce","azaltmak"],["increase","artırmak"],["complete","tamamlamak"],["require","gerektirmek"],["suggest","önermek"],["decide","karar vermek"],["avoid","kaçınmak"],["accept","kabul etmek"],["refuse","reddetmek"]],[["foundation","temel"],["structure","yapı"],["beam","kiriş"],["column","sütun"],["drain","gider"],["storage","depo"],["entrance","giriş"],["corridor","koridor"],["facility","tesis"],["layout","yerleşim planı"],["access","erişim"],["route","güzergâh"],["boundary","sınır"],["district","semt"],["pavement","kaldırım"],["transport","ulaşım"],["traffic","trafik"],["capacity","kapasite"],["permit","izin belgesi"],["obstacle","engel"],["procedure","işlem adımı"]],[["efficient","verimli"],["affordable","uygun fiyatlı"],["reliable","güvenilir"],["flexible","esnek"],["suitable","uygun"],["visible","görünür"],["durable","dayanıklı"],["remote","uzak"],["temporary","geçici"],["permanent","kalıcı"],["available","mevcut"],["essential","temel gereklilik"],["additional","ek"],["accurate","doğru ölçülmüş"],["stable","istikrarlı"],["uneven","engebeli"],["steep","dik"],["limited","sınırlı"],["detailed","ayrıntılı"],["valuable","değerli"],["urgent","acil"]],[["assessment","değerlendirme"],["improvement","iyileştirme"],["development","gelişim"],["maintenance","bakım"],["renovation","yenileme"],["expansion","genişleme"],["insulation","yalıtım"],["estimate","tahmin"],["allocation","paylaştırma"],["deadline","son tarih"],["shortage","kıtlık"],["survey","anket"],["evidence","kanıt"],["requirement","gereklilik"],["precaution","önlem"],["consequence","sonuç"],["agreement","anlaşma"],["alternative","seçenek"],["priority","öncelik"],["approach","yaklaşım"],["outcome","çıktı"]],[["reinforce","güçlendirmek"],["withstand","direnmek"],["restore","eski hâline getirmek"],["coordinate","eşgüdüm sağlamak"],["accommodate","yer sağlamak"],["implement","uygulamaya koymak"],["verify","doğrulamak"],["resolve","çözüme kavuşturmak"],["exceed","aşmak"],["comply","kurala uymak"],["adapt","uyum sağlamak"],["sustain","sürdürmek"],["preserve","muhafaza etmek"],["allocate","tahsis etmek"],["minimise","en aza indirmek"],["assess","değerlendirmek"],["anticipate","öngörmek"],["secure","sabitlemek"],["justify","gerekçelendirmek"],["maintain","bakımını yapmak"],["undertake","üstlenmek"]]];
 const projects=[
@@ -671,7 +676,7 @@ function returnLoad(){
 function finish(){
  if(wallet.unlocked<=level){wallet.gold+=45+level*5;wallet.unlocked=level+1;mapDirty=true;saveShop()}
  soundscape.playMusic(false);
- phase='end';$('labels').hidden=true;
+ phase='end';gameOrientation(false);$('labels').hidden=true;
  $('intro').hidden=false;$('headline').textContent=districtNames[level]+' tamamlandı';
  $('brief').textContent=score+' XP · '+mistakes+' yanlış yük. '+(level<12?'Sıradaki şehir: '+nextCityText():'B2 vardiyası tamamlandı.');
  $('start').textContent=level<12?'▶':'↻';$('start').setAttribute('aria-label',level<12?'Sonraki proje':'Yeniden oyna');$('say').disabled=true;
@@ -782,6 +787,7 @@ $('start').onclick=()=>{
  startShift(level);
 };
 function startShift(chosen){
+ gameOrientation(true);
  resetInput();pendingBuildBonus=false;xpUntil=0;$('xpFlash').hidden=true;level=chosen;
  soundscape.playMusic(true);
  const previous=Math.min(citySize,wallet.progress[level]||0);
@@ -833,7 +839,7 @@ stick.onpointerdown=e=>{
 stick.onpointermove=steer;
 stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickPointer===e.pointerId)releaseStick()};
 addEventListener('blur',resetInput);
-addEventListener('pagehide',resetInput);
+addEventListener('pagehide',()=>{resetInput();gameOrientation(false);});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()});
 function dragHook(e){
  if(gesture?.id!==e.pointerId)return;
@@ -905,9 +911,10 @@ function selectDistrict(i){
  districtSelected=i;
  if(i>wallet.unlocked){mapPanel();mapDirty=true;return}
  const resume=phase!=='intro'&&phase!=='end'&&level===i;
- closeWorld();if(!resume)startShift(i);else soundscape.playMusic(true);
+ closeWorld();if(!resume)startShift(i);else {gameOrientation(true);soundscape.playMusic(true);}
 }
 function openWorld(){
+ gameOrientation(false);
  if(shopping){shopping=false;$('store').hidden=true}
  worldOpen=true;setPaused(false);$('viewport').classList.add('map-mode');drive=null;
  soundscape.playMusic(false);
@@ -918,7 +925,7 @@ function openWorld(){
 function closeWorld(){worldOpen=false;$('viewport').classList.remove('map-mode');$('world').hidden=true;globePointer=null;resize()}
 function exitGame(){
  if(window.parent!==window&&window.parent.dmVincOperatoru)window.parent.dmVincOperatoru.close();
- else if(worldOpen&&phase!=='intro'){closeWorld();soundscape.playMusic(true)}
+ else if(worldOpen&&phase!=='intro'){closeWorld();gameOrientation(phase!=='end');soundscape.playMusic(true)}
 }
 let paused=false;
 function setPaused(value){

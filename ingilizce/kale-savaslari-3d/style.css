@@ -793,9 +793,10 @@ html, body {
 
 .portrait-start-label { display:none; }
 @media (orientation: portrait) and (max-width: 820px) {
-  #btn-start > span:first-child { display:none; }
-  #btn-start .portrait-start-label { display:inline; }
-  #setup-overlay[hidden] ~ .rotate-guard {
+  body:not(.native-phone-orientation) #btn-start > span:first-child { display:none; }
+  body:not(.native-phone-orientation) #btn-start .portrait-start-label { display:inline; }
+  body:not(.native-phone-orientation) #setup-overlay[hidden] ~ .rotate-guard,
+  body.is-match-playing #setup-overlay[hidden] ~ .rotate-guard {
     display: grid;
   }
 }

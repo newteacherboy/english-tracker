@@ -44,7 +44,7 @@
     tryResume();
   }
 
-  ['pointerdown', 'touchstart', 'keydown', 'click'].forEach(ev => {
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => {
     try { window.addEventListener(ev, onGesture, { capture: true, passive: true }); } catch {}
   });
   try {
@@ -61,6 +61,7 @@
   function createPooledHandle() {
     const first = ensureContext();
     if (!first) return new NativeAC();
+    if (!document.hidden) tryResume();
     const target = Object.create(NativeAC.prototype);
     return new Proxy(target, {
       get(_t, prop) {
