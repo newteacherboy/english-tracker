@@ -382,7 +382,13 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const close=()=>{if(dialog.open)dialog.close();};
   const back=()=>{if(frame.contentWindow?.dmDortnalaBack)frame.contentWindow.dmDortnalaBack();else close();};
   frame.dmDortnalaClose=close;
-  frame.src='papi-dortnala/index.html?v=3';
+  frame.dmDortnalaPlans=plan=>{
+   if(!sameAccount()||!dialog.open)return;
+   close();
+   if(window.DMSatis?.planlar)window.DMSatis.planlar('papi-dortnala',plan);
+   else window.dmAndroidBilling?.open?.('papi-dortnala');
+  };
+  frame.src='papi-dortnala/index.html?v=4';
   dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
   const guard=setInterval(()=>{if(!sameAccount())close();},1000);
   dialog.addEventListener('close',()=>{

@@ -87,4 +87,13 @@ canvas{display:block;position:absolute;inset:0;width:100%;height:100%}
 .plan{min-height:51px;display:grid;gap:1px;place-content:center;border:1px solid #d3ded4;background:#fff;color:#324e3d;border-radius:12px;font-weight:880}
 .plan[data-current]{border-color:#427957;background:#e5f0e5;box-shadow:inset 0 0 0 1px #427957}
 .hero{position:relative}
-.menu-close{position:absolute;right:14px;bottom:100%;margin-bottom:12px}
+
+
+.play-header{position:relative;z-index:4;grid-template-columns:max-content minmax(0,1fr) 42px}
+.header-actions{display:flex;gap:5px}
+#close{font-size:25px}
+.plan:disabled{opacity:1;cursor:default}
+.plan:enabled{cursor:pointer}
+.upgrade{width:min(420px,calc(100% - 28px));padding:0;border:0;border-radius:20px;background:var(--paper);color:var(--forest)}
+.upgrade .sheet{max-width:none;border-radius:20px}
+.upgrade::backdrop{background:#10271bc9}

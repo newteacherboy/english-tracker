@@ -25,13 +25,15 @@ const close = () => {
 if (host?.dataset.safeTop) document.documentElement.style.setProperty('--safe-top', 'max(env(safe-area-inset-top,0px), '+host.dataset.safeTop+')');
 if (host?.dataset.sound === 'off') effects.set(false);
 
-let pendingRun, latest, choicePending;
+let pendingRun, latest, choicePending, pauseRequested;
+let membership, offeredPlan;
 let phase = 'intro';
 let busy = false;
 let paused = false;
 let nextAt = 0;
 let syncAt = 0;
 let raceTime = 0;
+let pauseStartedAt = 0;
 let previous = performance.now();
 
 function feedback(message, kind='') {
@@ -49,7 +51,11 @@ function paintQuota(data) {
   $('quota').textContent = $('resultQuota').textContent = quota;
   $('start').disabled = $('again').disabled = !remaining;
   $('retry').hidden = true;
-  for (const plan of document.querySelectorAll('[data-plan]')) plan.toggleAttribute('data-current',plan.dataset.plan===data.plan);
+  membership = data.plan;
+  for (const plan of document.querySelectorAll('[data-plan]')) {
+    plan.toggleAttribute('data-current',plan.dataset.plan===membership);
+    if (plan instanceof HTMLButtonElement) plan.disabled = membership!=='free';
+  }
 }
 async function loadStatus() {
   $('start').disabled = true;
@@ -148,7 +154,7 @@ async function submitAnswer(index) {
   const question = latest.question;
   choicePending ??= index;
   busy = true;
-  $('pause').disabled = true;
+  effects.unlock();
   for (const button of $('answers').children) button.disabled = true;
   try {
     const data = await request('answer',{run:latest.run,step:latest.step,choice:choicePending});
@@ -165,6 +171,7 @@ async function submitAnswer(index) {
   } finally {
     busy = false;
     $('pause').disabled = phase!=='play' || Boolean(latest?.result);
+    flushPause();
   }
 }
 function showResult(data) {
@@ -205,8 +212,24 @@ function showMenu() {
   updateBoard();
   void loadStatus();
 }
+function flushPause() {
+  if (!pauseRequested) return;
+  pauseRequested = false;
+  void changePause('pause');
+}
 async function changePause(action) {
-  if (phase!=='play' || busy || latest?.result) return;
+  if (phase!=='play' || latest?.result) return;
+  if (busy) {
+    if (action==='pause') pauseRequested = true;
+    return;
+  }
+  const wasPaused = paused;
+  const requestedAt = performance.now();
+  if (action==='pause') {
+    paused = true;
+    $('pauseStatus').textContent = 'Yarış duraklatılıyor…';
+    $('pauseSheet').hidden = false;
+  }
   busy = true;
   $('pause').disabled = $('resume').disabled = $('quit').disabled = true;
   $('console').inert = true;
@@ -215,9 +238,13 @@ async function changePause(action) {
     paintRound(data);
     if (data.result) {showResult(data);return;}
     paused = data.paused;
+    if (wasPaused && !paused && nextAt) nextAt += performance.now()-pauseStartedAt;
+    if (!wasPaused && paused) pauseStartedAt = requestedAt;
+    $('pauseStatus').textContent = '';
     $('pauseSheet').hidden = !paused;
-    (paused?$('resume'):$('pause')).focus({preventScroll:true});
   } catch (error) {
+    paused = wasPaused;
+    $('pauseSheet').hidden = !paused;
     if (paused) $('pauseStatus').textContent = error.message;
     else feedback(error.message);
   } finally {
@@ -225,6 +252,7 @@ async function changePause(action) {
     $('pause').disabled = phase!=='play';
     $('resume').disabled = $('quit').disabled = false;
     busy = false;
+    if (phase==='play') (paused?$('resume'):$('pause')).focus({preventScroll:true});
   }
 }
 async function syncRace() {
@@ -235,7 +263,7 @@ async function syncRace() {
     paintRound(data);
     if (data.result) showResult(data);
   } catch {}
-  finally { busy = false; }
+  finally { busy = false; flushPause(); }
 }
 async function quitRace() {
   if (busy || !paused) return;
@@ -266,13 +294,30 @@ $('resume').onclick = () => {
 };
 $('quit').onclick = () => void quitRace();
 $('home').onclick = showMenu;
-$('close').onclick = close;
+$('close').onclick = () => {
+  if (phase==='play' && !paused) void changePause('pause');
+  else if (phase!=='play') close();
+};
+for (const plan of document.querySelectorAll('button[data-plan]')) {
+  plan.onclick = () => {
+    if (membership!=='free') return;
+    offeredPlan = plan.dataset.plan;
+    $('upgradeTitle').textContent = offeredPlan==='pro' ? 'Pro ile daha çok yarış' : 'Premium ile sınırsız yarış';
+    $('upgradeDescription').textContent = offeredPlan==='pro' ? 'Pro ile günde 5 yarış hakkın olur.' : 'Premium ile Papi Dörtnala’yı sınırsız oyna.';
+    $('upgrade').showModal();
+  };
+}
+$('plansLink').onclick = () => {
+  $('upgrade').close();
+  host?.dmDortnalaPlans?.(offeredPlan);
+};
 window.dmDortnalaBack = () => {
   if (phase==='intro' || phase==='result') close();
   else if (paused) void changePause('resume');
   else void changePause('pause');
 };
 document.addEventListener('keydown',event => {
+  if ($('upgrade').open) return;
   if (event.key==='Escape') {event.preventDefault();window.dmDortnalaBack();return;}
   if (event.repeat || phase!=='play' || paused || busy || nextAt || event.key.length!==1) return;
   const index = 'abcd'.indexOf(event.key.toLowerCase());
