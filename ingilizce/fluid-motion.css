@@ -1,0 +1,300 @@
+/* DijiMedu · Akışkan Geçişler & Soft Animasyon Katmanı (fluid-motion.css)
+   iOS tarzı sağdan sola sayfa geçişleri, yumuşak sekme belirmeleri,
+   yaylanan dokunma hissi ve tatlı çıkış onay paneli. */
+
+:root {
+  --dm-ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+  --dm-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+
+/* ================================================================
+   1. SAĞDAN SOLA KAYAN SAYFA GEÇİŞLERİ (iOS Push Feel)
+   ================================================================ */
+@keyframes dmSlideInRight {
+  from {
+    opacity: 0.88;
+    transform: translate3d(26%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dmTabReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes dmSoftPop {
+  from {
+    opacity: 0;
+    transform: scale(0.91) translate3d(0, 12px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+/* Alt sayfalar sağdan yumuşakça kayarak açılır */
+.dm-parkur-subpage,
+#dmNotifPanel.dm-nc-open,
+#tab-magaza.active,
+.dm-member-overlay:not([data-dm-nav-suspended]),
+.rt-overlay:not([data-dm-nav-suspended]),
+.ml-overlay {
+  animation: dmSlideInRight 0.32s var(--dm-ease-fluid) both;
+  will-change: transform, opacity;
+}
+
+/* Ana sekmeler arası yumuşak belirme + hafif yükselme */
+#tab-dunya.active,
+#tab-aktiviteler.active,
+#tab-derscalis.active,
+#tab-meduakis.active,
+#dmDuelHome:not([hidden]) {
+  animation: dmTabReveal 0.24s var(--dm-ease-fluid) both;
+}
+
+/* ================================================================
+   2. YUMUŞAK DOKUNMA & YAYLANMA FİZİĞİ (Micro-Interactions)
+   ================================================================ */
+.dm-subpage-back,
+.dm-dv3-card,
+.dm-dv3-cta,
+.dm-dv3-friend,
+.dm-bm-tile,
+.dm-bm-row,
+.dm-team-buttons button,
+.dm-open-filters button,
+.dm-open-period button,
+.dm-team-ranking-tabs button,
+.dm-arena-ranks button,
+#bottomNavMobile .bn-item,
+.rt-node {
+  transition: transform 0.16s var(--dm-ease-fluid), box-shadow 0.18s var(--dm-ease-fluid), background-color 0.18s ease, border-color 0.18s ease !important;
+}
+
+.dm-subpage-back:active,
+.dm-dv3-card:active,
+.dm-dv3-friend:active,
+.dm-bm-tile:active,
+.dm-bm-row:active,
+.dm-team-buttons button:active,
+.dm-open-filters button:active,
+.dm-open-period button:active,
+.dm-team-ranking-tabs button:active,
+#bottomNavMobile .bn-item:active {
+  transform: scale(0.96) !important;
+}
+
+/* ================================================================
+   3. TATLI SOFT ÇIKIŞ ONAY PANELİ (game-pause.js & live-duel.js)
+   ================================================================ */
+dialog.dm-game-exit-confirm {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: auto !important;
+  width: min(calc(100% - 36px), 344px) !important;
+  max-width: calc(100% - 36px) !important;
+  box-sizing: border-box !important;
+  padding: 24px 20px 20px !important;
+  border: 1px solid rgba(226, 232, 240, 0.9) !important;
+  border-radius: 28px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+  font-family: 'Nunito', system-ui, -apple-system, sans-serif !important;
+  text-align: center !important;
+  z-index: 2147483647 !important;
+  animation: dmSoftPop 0.28s var(--dm-ease-fluid) both !important;
+  overflow: visible !important;
+}
+
+dialog.dm-game-exit-confirm::backdrop {
+  background: rgba(15, 23, 42, 0.46) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+dialog.dm-game-exit-confirm .dm-exit-ico {
+  width: 54px;
+  height: 54px;
+  margin: 0 auto 14px;
+  border-radius: 18px;
+  background: #fff1f2;
+  color: #e11d48;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 16px rgba(225, 29, 72, 0.12);
+}
+
+dialog.dm-game-exit-confirm .dm-exit-ico svg {
+  width: 26px;
+  height: 26px;
+}
+
+dialog.dm-game-exit-confirm h2 {
+  margin: 0 0 8px !important;
+  font-size: 20px !important;
+  font-weight: 950 !important;
+  color: #0f172a !important;
+  letter-spacing: -0.015em;
+}
+
+dialog.dm-game-exit-confirm p {
+  margin: 0 0 20px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.45 !important;
+  color: #64748b !important;
+}
+
+dialog.dm-game-exit-confirm .dm-exit-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+dialog.dm-game-exit-confirm [data-exit-stay] {
+  width: 100% !important;
+  min-height: 50px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, #169da7 0%, #0d6e78 100%) !important;
+  color: #ffffff !important;
+  font: 900 15px/1 Nunito, system-ui, sans-serif !important;
+  box-shadow: 0 4px 0 #07444b, 0 8px 18px rgba(13, 110, 120, 0.28) !important;
+  cursor: pointer !important;
+  transition: transform 0.14s var(--dm-ease-fluid) !important;
+}
+
+dialog.dm-game-exit-confirm [data-exit-stay]:active {
+  transform: translateY(2px) scale(0.98) !important;
+}
+
+dialog.dm-game-exit-confirm [data-exit-confirm] {
+  width: 100% !important;
+  min-height: 46px !important;
+  border: 1.5px solid #fecdd3 !important;
+  border-radius: 16px !important;
+  background: #fff1f2 !important;
+  color: #e11d48 !important;
+  font: 900 14.5px/1 Nunito, system-ui, sans-serif !important;
+  cursor: pointer !important;
+  transition: transform 0.14s var(--dm-ease-fluid), background 0.14s ease !important;
+}
+
+dialog.dm-game-exit-confirm [data-exit-confirm]:active {
+  transform: scale(0.98) !important;
+  background: #ffe4e6 !important;
+}
+
+/* Canlı Düello içi çıkış onay kartı (.ld-confirm) da aynı tatlı tasarımda */
+.ld-layer .ld-confirm {
+  background: rgba(15, 23, 42, 0.48) !important;
+  backdrop-filter: blur(6px) !important;
+  -webkit-backdrop-filter: blur(6px) !important;
+}
+
+.ld-layer .ld-confirm > div {
+  width: min(calc(100% - 36px), 344px) !important;
+  border-radius: 28px !important;
+  background: #ffffff !important;
+  color: #0f172a !important;
+  padding: 24px 20px 20px !important;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28) !important;
+  text-align: center !important;
+  animation: dmSoftPop 0.28s var(--dm-ease-fluid) both !important;
+}
+
+.ld-layer .ld-confirm > div b {
+  display: block;
+  font-size: 20px !important;
+  font-weight: 950 !important;
+  color: #0f172a !important;
+  margin-bottom: 8px;
+}
+
+.ld-layer .ld-confirm > div p {
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  color: #64748b !important;
+  margin: 0 0 18px !important;
+}
+
+.ld-layer .ld-confirm > div > div {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 10px !important;
+}
+
+.ld-layer .ld-confirm [data-stay] {
+  width: 100% !important;
+  min-height: 48px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  background: linear-gradient(135deg, #169da7 0%, #0d6e78 100%) !important;
+  color: #ffffff !important;
+  font-weight: 900 !important;
+  box-shadow: 0 4px 0 #07444b !important;
+}
+
+.ld-layer .ld-confirm [data-leave] {
+  width: 100% !important;
+  min-height: 44px !important;
+  border: 1.5px solid #fecdd3 !important;
+  border-radius: 16px !important;
+  background: #fff1f2 !important;
+  color: #e11d48 !important;
+  font-weight: 900 !important;
+}
+
+/* Gece modu uyumu */
+body.gece-modu dialog.dm-game-exit-confirm,
+body.gece-modu .ld-layer .ld-confirm > div {
+  background: #141c2b !important;
+  border-color: rgba(148, 163, 184, 0.24) !important;
+  color: #f8fafc !important;
+}
+body.gece-modu dialog.dm-game-exit-confirm h2,
+body.gece-modu .ld-layer .ld-confirm > div b { color: #f8fafc !important; }
+body.gece-modu dialog.dm-game-exit-confirm p,
+body.gece-modu .ld-layer .ld-confirm > div p { color: #94a3b8 !important; }
+body.gece-modu dialog.dm-game-exit-confirm .dm-exit-ico {
+  background: rgba(244, 63, 94, 0.16);
+  color: #fda4af;
+}
+body.gece-modu dialog.dm-game-exit-confirm [data-exit-confirm],
+body.gece-modu .ld-layer .ld-confirm [data-leave] {
+  background: rgba(244, 63, 94, 0.15) !important;
+  border-color: rgba(251, 113, 133, 0.4) !important;
+  color: #fda4af !important;
+}
+
+/* Hareket azaltma tercihi olan cihazlarda animasyonları kapat */
+@media (prefers-reduced-motion: reduce) {
+  .dm-parkur-subpage,
+  #dmNotifPanel.dm-nc-open,
+  #tab-magaza.active,
+  .dm-member-overlay,
+  .rt-overlay,
+  .ml-overlay,
+  #tab-dunya.active,
+  #tab-aktiviteler.active,
+  #tab-derscalis.active,
+  #tab-meduakis.active,
+  #dmDuelHome,
+  dialog.dm-game-exit-confirm,
+  .ld-layer .ld-confirm > div {
+    animation: none !important;
+    transition: none !important;
+  }
+}

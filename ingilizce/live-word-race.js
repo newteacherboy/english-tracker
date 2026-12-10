@@ -35,13 +35,23 @@ function close(session = current) {
   if (!document.querySelector('.ld-layer')) document.documentElement.classList.remove('ld-open');
 }
 
-function stop(session) {
-  if (!active(session)) return close(session);
-  if (session.openingMatch) return;
-  if (session.frame && !session.finished && !window.confirm('Yarıştan çıkmak istiyor musun?')) return;
+function finishStop(session) {
   if (session.finished && !session.result && session.lanes) duel.toast('Sonucun arka planda doğrulanıyor.');
   close(session);
   if (session.seeking && session.id) void call('cancel',session.id,null,session.owner).catch(() => {});
+}
+
+function stop(session) {
+  if (!active(session)) return close(session);
+  if (session.openingMatch) return;
+  if (session.frame && !session.finished) {
+    if (window.dmConfirmGameExit) {
+      window.dmConfirmGameExit({ title: 'Yarıştan çık?', message: 'Çıkarsan bu yarış turu sona erecek.', onExit: () => finishStop(session) });
+      return;
+    }
+    if (!window.confirm('Yarıştan çıkmak istiyor musun?')) return;
+  }
+  finishStop(session);
 }
 
 function layer() {
