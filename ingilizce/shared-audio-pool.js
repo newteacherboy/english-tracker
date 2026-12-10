@@ -9,16 +9,33 @@
 
   let shared = null;
   let resumeTimer = 0;
+  let needsKick = true;
+
+  function kickOutput(ctx) {
+    if (!ctx || ctx.state === 'closed') return;
+    try {
+      const buf = ctx.createBuffer(1, 1, 22050);
+      const src = ctx.createBufferSource();
+      src.buffer = buf;
+      src.connect(ctx.destination);
+      src.start(0);
+    } catch {}
+  }
 
   function ensureContext() {
     if (shared && shared.state !== 'closed') return shared;
     try {
       shared = new NativeAC();
+      needsKick = true;
       if (typeof shared.addEventListener === 'function') {
         shared.addEventListener('statechange', () => {
-          if (shared && (shared.state === 'interrupted' || shared.state === 'suspended') && !document.hidden) {
-            clearTimeout(resumeTimer);
-            resumeTimer = setTimeout(tryResume, 120);
+          if (!shared) return;
+          if (shared.state === 'interrupted' || shared.state === 'suspended') {
+            needsKick = true;
+            if (!document.hidden) {
+              clearTimeout(resumeTimer);
+              resumeTimer = setTimeout(tryResume, 120);
+            }
           }
         });
       }
@@ -28,20 +45,51 @@
     return shared;
   }
 
-  function tryResume() {
-    if (!shared || shared.state === 'closed') return;
+  function tryResume(fromGesture = false) {
+    if (!shared || shared.state === 'closed') {
+      if (fromGesture) ensureContext();
+      else return;
+    }
+    if (!shared) return;
+    if (shared.state === 'interrupted' && fromGesture) {
+      // iOS WKWebView sometimes stays permanently stuck in 'interrupted' after TTS/video/ads
+      try {
+        const p = shared.resume();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (shared && shared.state === 'running') { kickOutput(shared); needsKick = false; }
+          }).catch(() => {
+            try { shared.close?.(); } catch {}
+            shared = null;
+            const fresh = ensureContext();
+            if (fresh) { fresh.resume?.().catch?.(() => {}); kickOutput(fresh); needsKick = false; }
+          });
+        }
+      } catch {}
+      return;
+    }
     if (shared.state === 'suspended' || shared.state === 'interrupted') {
       try {
         const p = shared.resume();
-        if (p && typeof p.catch === 'function') p.catch(() => {});
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (fromGesture && shared && shared.state === 'running') {
+              kickOutput(shared);
+              needsKick = false;
+            }
+          }).catch(() => {});
+        }
       } catch {}
+    } else if (fromGesture && needsKick && shared.state === 'running') {
+      kickOutput(shared);
+      needsKick = false;
     }
   }
 
   function onGesture() {
-    if (!shared) return;
-    if (shared.state === 'closed') ensureContext();
-    tryResume();
+    if (document.hidden) return;
+    if (!shared || shared.state === 'closed') ensureContext();
+    tryResume(true);
   }
 
   ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => {
@@ -49,13 +97,16 @@
   });
   try {
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden) {
+      if (document.hidden) {
+        needsKick = true;
+      } else {
         if (shared && shared.state === 'closed') ensureContext();
-        tryResume();
+        needsKick = true;
+        tryResume(false);
       }
     });
-    window.addEventListener('pageshow', () => { if (!document.hidden) tryResume(); });
-    window.addEventListener('focus', () => { if (!document.hidden) tryResume(); });
+    window.addEventListener('pageshow', () => { if (!document.hidden) { needsKick = true; tryResume(false); } });
+    window.addEventListener('focus', () => { if (!document.hidden) { needsKick = true; tryResume(false); } });
   } catch {}
 
   function createPooledHandle() {

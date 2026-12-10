@@ -525,18 +525,54 @@
     timers.push(setTimeout(() => setMood('joy'), 2850));
   }
 
+  function readServerLastActivity(account) {
+    try {
+      const y = typeof yo !== 'undefined' && yo ? yo : null;
+      const ts = Number(y?.guncelleme || 0);
+      if (ts > 1700000000000) return ts;
+      const raw = localStorage.getItem('ing_yo_' + account);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        const pts = Number(parsed?.guncelleme || 0);
+        if (pts > 1700000000000) return pts;
+      }
+      const dayStr = String(y?.xpGun?.tarih || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(dayStr)) {
+        const dayMs = Date.parse(dayStr + 'T12:00:00Z');
+        if (Number.isFinite(dayMs)) return dayMs;
+      }
+    } catch {}
+    return 0;
+  }
+
+  function welcomeDayKey(account) {
+    const a = norm(account);
+    const today = new Date(Date.now() + 10800000).toISOString().slice(0, 10);
+    return a ? `dm.welcome.shown.v1:${encodeURIComponent(a)}:${today}` : '';
+  }
+
   function checkWelcomeBackOnLogin() {
     if (!isStudentMode()) return;
     const account = who();
     const key = norm(account);
     if (!key || welcomeShownAccount === key) return;
 
+    const dayKey = welcomeDayKey(account);
+    try {
+      if (dayKey && localStorage.getItem(dayKey) === '1') {
+        touchLastVisit(account);
+        return;
+      }
+    } catch {}
+
     const now = Date.now();
-    const last = readLastVisit(account);
+    const localLast = readLastVisit(account);
+    const last = localLast > 0 ? localLast : readServerLastActivity(account);
     touchLastVisit(account);
 
     if (last > 0 && now - last >= AWAY_MS) {
       welcomeShownAccount = key;
+      try { if (dayKey) localStorage.setItem(dayKey, '1'); } catch {}
       const hoursAway = (now - last) / (60 * 60 * 1000);
       const waitAndShow = (tries = 0) => {
         if (tries > 20) return;

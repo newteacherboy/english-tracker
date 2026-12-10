@@ -22,8 +22,9 @@ function createSharedVoice(win,ids){
   }catch{try{a.muted=false;}catch{}}
  }
  if(typeof win.addEventListener==="function"){
-  const onGesture=()=>{unlock();if(unlocked){for(const ev of ["pointerdown","touchstart","click","keydown"])win.removeEventListener(ev,onGesture,true);}};
+  const onGesture=()=>{if(!unlocked&&!active)unlock();};
   for(const ev of ["pointerdown","touchstart","click","keydown"])win.addEventListener(ev,onGesture,{capture:true,passive:true});
+  win.document?.addEventListener?.("visibilitychange",()=>{if(!win.document.hidden&&!active)unlocked=false;});
  }
  function audioId(text,language){
   const lang=/^tr(?:[-_]|$)/i.test(language||"")?"tr":/^en(?:[-_]|$)/i.test(language||"en")?"en":null;
@@ -100,7 +101,7 @@ function createSharedVoice(win,ids){
    audio.playbackRate=targetRate;
    audio.volume=Math.min(1,Math.max(0,Number.isFinite(u.volume)?u.volume:1));audio.preservesPitch=true;
    audio.src=url;
-   const promise=audio.play();if(promise&&typeof promise.catch==="function")promise.catch(e=>finish(e?.name==="NotAllowedError"?"not-allowed":"audio-unavailable"));
+   const promise=audio.play();if(promise&&typeof promise.catch==="function")promise.catch(e=>{if(e?.name==="NotAllowedError")unlocked=false;finish(e?.name==="NotAllowedError"?"not-allowed":"audio-unavailable");});
   }catch{finish("audio-unavailable");}
   return true;
  }
