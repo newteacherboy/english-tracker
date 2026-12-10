@@ -269,6 +269,7 @@ body #tab-meduakis.fr-ranking-view .akis-baslik > h2 {
   border-radius: 0;
   background: transparent;
 }
+#tab-meduakis.fr-ranking-view .dm-arena-ranks { grid-template-columns: repeat(2, minmax(0,1fr)); }
 #tab-meduakis.fr-ranking-view :is(.dm-arena-ranks,.dm-open-filters,.dm-open-period) button,
 #tab-meduakis.fr-ranking-view .dm-open-more {
   position: relative;

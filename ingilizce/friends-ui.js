@@ -78,67 +78,88 @@
     </section>`;
   }
   function tilesHtml(){return '';}
-  let duelLeaders=[],duelLeadersAt=0,duelLeadersBusy=false,duelLeadersError=false;
-  async function loadDuelLeaders(){
-    if(duelLeadersBusy||Date.now()-duelLeadersAt<120000)return;
-    const sb=window.supabaseClient;
-    duelLeadersBusy=true;
-    try{
-      const {data,error}=sb?.rpc?await sb.rpc('dm_duel_champions_v1',{p_limit:50}):await (async()=>{const response=await fetch(SUPABASE_URL+'/rest/v1/rpc/dm_duel_champions_v1',{method:'POST',headers:{apikey:SUPABASE_ANON_KEY,'Content-Type':'application/json'},body:JSON.stringify({p_limit:50})});return {data:response.ok?await response.json():null,error:response.ok?null:new Error('Sıralama sunucusu yanıt vermedi')};})();
-      if(error)throw error;
-      duelLeaders=Array.isArray(data)?data:[];duelLeadersError=false;duelLeadersAt=Date.now();
-      if(maSekme==='hub'&&!maProfilId){const panel=root.querySelector('.fr-duel-league');if(panel)panel.outerHTML=duelLeagueHtml();}
-    }catch(e){duelLeadersError=true;duelLeadersAt=Date.now();console.warn('Düello ligi yüklenemedi',e);}
-    finally{duelLeadersBusy=false;renderDuelRanking();if(arenaView==='ranking'&&rankView==='duel')renderHome();}
+  function rankSession() { try { return localStorage.getItem('ing_token') || ''; } catch { return ''; } }
+  let duelRank = {session:null};
+  const rankStatus = state => state.busy ? 'Sıralama yükleniyor…' : state.error ? 'Sıralama alınamadı. Yenile ile tekrar deneyebilirsin.' : 'Henüz tamamlanmış düello yok.';
+  function ownDuelRow(state) {
+    if (!state.data || !who()) return '';
+    const me=state.data.me;
+    return `<div class="dm-dv3-rank-row dm-dv3-rank-self">
+      <span aria-label="${me ? xp(me.place)+'. sıra' : 'Henüz sıralamada değilsin'}">${me?xp(me.place):'—'}</span>
+      ${avatar(who(),32)}<div><b>Sen</b><small>${xp(me?.wins)} galibiyet · ${xp(me?.losses)} mağlubiyet</small></div>
+      <strong>${xp(me?.duel_xp)} XP</strong>
+    </div>`;
   }
-  function renderDuelRanking(){
-    const box=document.querySelector('#dmDuelRanking .fr-duel-ranking-content');if(!box)return;
-    const note=document.querySelector('#dmDuelRanking .fr-duel-ranking-note');
-    note.textContent='G = Galibiyet · M = Mağlubiyet';
-    const topDuel=duelLeaders.slice(0,30);
-    box.innerHTML=(topDuel.length?topDuel.map((p,i)=>{
-      const self=norm(p.player_name)===norm(who());
-      return '<div class="fr-duel-ranking-row'+(self?' is-self':'')+'"><span class="fr-duel-rank">'+(i+1)+'</span>'+avatar(p.player_name,36,p.membership_tier)+'<div class="fr-duel-rank-copy"><b>'+esc(p.player_name)+(self?' · Sen':'')+'</b>'+memberLabel(p.player_name,p.membership_tier)+'</div><span class="fr-duel-rank-record">'+xp(p.wins)+' / '+xp(p.losses)+'</span><strong>'+xp(p.duel_xp)+'</strong></div>';
-    }).join('')+'<p class="dm-lig-top30-note">En iyi 30 kullanıcı hesabı listede görünür.</p>':'<p class="fr-duel-ranking-status" role="status">'+(duelLeadersBusy?'Sıralama yükleniyor…':duelLeadersError?'Sıralama alınamadı. Yenile düğmesiyle tekrar deneyebilirsin.':'Henüz tamamlanmış düello yok.')+'</p>');
+  function paintDuelRanking(state) {
+    if (state !== duelRank || state.session !== rankSession()) return;
+    const leaders=state.data?.leaders || [];
+    const status=() => `<p class="dm-dv3-rank-status" role="status">${rankStatus(state)}</p>`;
+    const personal=ownDuelRow(state);
+    const preview=document.querySelector('#dmDuelHome [data-duel-ranking-preview]');
+    if (preview) preview.innerHTML=(leaders.length?leaders.slice(0,3).map(p=>
+      `<div class="dm-dv3-rank-row" data-place="${xp(p.place)}"><span>${xp(p.place)}</span>${avatar(p.player_name,32)}
+        <b title="${esc(p.player_name)}">${esc(p.player_name)}</b><strong>${xp(p.duel_xp)} XP</strong></div>`
+    ).join(''):status())+personal;
+    const full=document.querySelector('#dmDuelRanking [data-duel-ranking-full]');
+    if (!full) return;
+    full.innerHTML=(leaders.length?`<div class="fr-arena-leaders">${leaders.map((p,index)=>{
+      const name=esc(p.player_name);
+      const record=index===0?`<small>${xp(p.wins)} G / ${xp(p.losses)} M</small>`:'';
+      return `<div class="fr-arena-player fr-arena-player-${index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
+        ${avatar(p.player_name,index===0?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></div>`;
+    }).join('')}</div>`:status())+personal;
+    document.querySelector('#dmDuelRanking [data-rank-refresh]').disabled=state.busy;
   }
-  window.dmDuelRankingOpen=function(){
-    document.getElementById('dmDuelRanking')?.remove();
-    const previous=document.activeElement;
-    const layer=document.createElement('div');layer.id='dmDuelRanking';layer.className='fr-duel-ranking-layer';
-    layer.innerHTML='<section class="fr-duel-ranking-panel" role="dialog" aria-modal="true" aria-label="Düello Şampiyonları"><header><h2>Düello Şampiyonları</h2><button type="button" aria-label="Kapat">×</button></header><p class="fr-duel-ranking-scope">Tüm zamanlar · En iyi 30 oyuncu</p><div class="fr-duel-ranking-labels"><span>Sıra / Oyuncu</span><span>G / M</span><span>XP</span></div><div class="fr-duel-ranking-content"></div><div class="fr-duel-ranking-tools"><p class="fr-duel-ranking-note"></p><button type="button" data-rank-refresh>Yenile</button></div></section>';
-    const close=()=>{document.removeEventListener('keydown',keys);layer.remove();if(previous?.isConnected)previous.focus({preventScroll:true});};
-    const keys=e=>{
-      if(e.key==='Escape')close();
-      if(e.key==='Tab'){
-        const controls=[...layer.querySelectorAll('button')],first=controls[0],last=controls.at(-1);
-        if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
-        else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
-      }
+  async function loadDuelRanking(force=false) {
+    const session=rankSession();
+    if (session!==duelRank.session) duelRank={session};
+    const state=duelRank;
+    if (state.busy || (!force && Date.now()-(state.at||0)<30000)) { paintDuelRanking(state); return; }
+    state.busy=true; state.error=false; paintDuelRanking(state);
+    try {
+      const {data,error}=await window.supabaseClient.rpc('dm_duel_champions_home',{p_token:session});
+      if (error || !Array.isArray(data?.leaders)) throw error || Error('Sıralama alınamadı');
+      state.data=data; state.at=Date.now();
+    } catch { state.error=true; }
+    finally {state.busy=false; paintDuelRanking(state);}
+  }
+  window.dmDuelRanking={load:loadDuelRanking};
+  document.addEventListener('dm:state',()=>{duelRank.at=0;});
+  let closeDuelRanking;
+  window.dmDuelRankingOpen=function(anchor=document.activeElement){
+    const home=$('dmDuelHome');
+    if (!home || home.hidden || $('dmDuelRanking')) return;
+    const contents=home.querySelector('[data-duel-home-content]');
+    const page=document.createElement('section');page.id='dmDuelRanking';
+    page.className='dm-dv3-inner dm-dv3-ranking-page';
+    page.innerHTML=`<header class="dm-dv3-ranking-nav">
+      <button type="button" data-rank-back aria-label="Geri dön">${icon('chevron')}</button>
+      <button type="button" data-rank-refresh>Yenile</button>
+    </header><section class="fr-arena-league" aria-labelledby="dmDuelChampionsTitle">
+      <h2 id="dmDuelChampionsTitle" class="fr-arena-title">${icon('swords')} Düello Şampiyonları</h2>
+      <div data-duel-ranking-full></div>
+    </section>`;
+    const scroll=home.scrollTop;
+    const close=()=>{
+      closeDuelRanking=null;
+      page.remove();
+      contents.hidden=false;
+      window.dmViewHistory?.leave?.(page);
+      home.scrollTop=scroll;
+      if (!home.hidden) anchor?.focus({preventScroll:true});
     };
-    layer.onclick=e=>{if(e.target===layer||e.target.closest('header button'))close();};
-    layer.querySelector('[data-rank-refresh]').onclick=async e=>{
-      if(duelLeadersBusy)return;
-      const button=e.currentTarget;button.disabled=true;
-      duelLeadersAt=0;await loadDuelLeaders();button.disabled=false;
-    };
-    document.body.append(layer);document.addEventListener('keydown',keys);
-    void loadDuelLeaders();renderDuelRanking();layer.querySelector('header button').focus();
+    closeDuelRanking=close;
+    page.querySelector('[data-rank-back]').onclick=close;
+    page.querySelector('[data-rank-refresh]').onclick=()=>void loadDuelRanking(true);
+    home.append(page);
+    window.dmViewHistory?.track?.(page,{parent:null,close});
+    contents.hidden=true;
+    home.scrollTop=0;
+    page.querySelector('[data-rank-back]').focus({preventScroll:true});
+    void loadDuelRanking();
   };
-  function duelLeagueHtml(){
-    const leaders=duelLeaders.slice(0,12).map((player,index)=>{
-      const rank=index+1, name=esc(player.player_name);
-      const record=index===0?'<small aria-label="'+xp(player.wins)+' galibiyet, '+xp(player.losses)+' mağlubiyet">'+xp(player.wins)+' G / '+xp(player.losses)+' M</small>':'';
-      return '<div class="fr-arena-player fr-arena-player-'+rank+'"><span class="fr-arena-rank" aria-label="'+rank+'. sıra">'+rank+'</span>'+
-        avatar(player.player_name,index===0?64:28,player.membership_tier)+'<div class="fr-arena-player-data"><strong title="'+name+'">'+name+
-        '</strong><b>'+xp(player.duel_xp)+' XP</b>'+record+'</div></div>';
-    }).join('');
-    const mine=duelLeaders.find(p=>norm(p.player_name)===norm(who()));
-    const status=duelLeadersError?'Düello ligi şu anda alınamadı.':duelLeadersAt?'Henüz tamamlanmış düello yok.':'Sıralama yükleniyor…';
-    return '<section class="fr-duel-league fr-arena-league" aria-label="Düello Şampiyonları"><h3 class="fr-arena-title">'+icon('swords')+
-      ' Düello Şampiyonları</h3>'+(leaders?'<div class="fr-arena-leaders">'+leaders+'</div>':'<p class="fr-arena-status" role="status">'+status+'</p>')+
-      '<div class="fr-arena-footer">'+(mine?'<small>Sen · '+xp(mine.wins)+' G / '+xp(mine.losses)+' M · '+xp(mine.duel_xp)+' XP</small>':'')+
-      '<button type="button" data-friend-action="duel-rank">Sıralamayı gör '+icon('chevron')+'</button></div></section>';
-  }
+  document.addEventListener('dm:duel-home-close',()=>closeDuelRanking?.());
+  for(const event of ['dm:login','dm:logout'])document.addEventListener(event,()=>{duelRank={session:null};});
   /* Bugünkü Durumun: Premium oyun hakları 10 dakikada en fazla bir kez sorulur. */
   const CROWN = '<svg class="fr-crown" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18 5 7l4.5 4L12 5l2.5 6L19 7l2 11z" fill="currentColor"/></svg>';
   const PLAN = {
@@ -210,9 +231,8 @@
     return `<div class="fr-home dm-arena-home">
       ${ranking ? `<nav class="dm-arena-tabs dm-arena-ranks" aria-label="Sıralama türü">
         <button type="button" data-rank-view="individual" aria-pressed="${rankView==='individual'}">${window.dmLeagueUI?.rankingIcon?.('trophy','fr-icon')||''} <span>Ligler</span></button>
-        <button type="button" data-rank-view="duel" aria-pressed="${rankView==='duel'}">${icon('swords')} <span>Düello</span></button>
         <button type="button" data-rank-view="teams" aria-pressed="${rankView==='teams'}">${icon('people')} <span>Takımlar</span></button>
-      </nav>${rankView==='individual'?'<div data-embedded-league>'+ (window.dmLeagueUI?.embedded()||'')+'</div>':rankView==='duel'?duelLeagueHtml(): (window.dmTeam?.rankingHtml()||'<p role="status">Takımlar yükleniyor…</p>')}` : (window.dmTeam?.html() || '')}
+      </nav>${rankView==='individual'?'<div data-embedded-league>'+ (window.dmLeagueUI?.embedded()||'')+'</div>': (window.dmTeam?.rankingHtml()||'<p role="status">Takımlar yükleniyor…</p>')}` : (window.dmTeam?.html() || '')}
       <div id="frInvitation">${invitationHtml()}</div>
     </div>`;
   }
@@ -225,7 +245,6 @@
       originalOpen.call(window);
     }
     window.maSekmeSec('hub');
-    if(view==='ranking'&&rankView==='duel')void loadDuelLeaders();
   }
   function fullFeedHtml() {
     return `<div class="fr-home">${clubHeader()}${filters()}<section class="fr-feed" aria-label="Medu Akış"><div id="maAkisListe">${window.maAkisListeHtml()}</div></section><div id="frInvitation">${invitationHtml()}</div></div>`;
@@ -483,7 +502,6 @@
       rankView=rank.dataset.rankView;
       renderHome();
       root.querySelector('[data-rank-view="'+rankView+'"]')?.focus();
-      if(rankView==='duel')void loadDuelLeaders();
       return;
     }
     const link=e.target.closest('[data-club-open]');if(link){const event=maAkisVeri.find(x=>String(x.k)===link.dataset.clubOpen),meta=event&&window.DMFriendsFeed.classify(event);if(!meta)return;if(meta.kind==='game'){if(!window.dmTeacherPortalMode&&['oyun_jeopardy','oyun_kelimebul','oyun_dikte','oyun_canavar'].includes(meta.game[2]))return;if(!requireFeature(meta.game[2]))return;const fn=window[meta.game[1]]||(meta.game[1]==='kelimebulOyunAc'?window.kelimeBulOyunAc:null);if(typeof fn==='function')fn();else window.aktivitelerTamEkranAc?.();}else if(meta.kind==='route')window.dmLearningRoute?.continue?.();else if(meta.kind==='story'){if(/hikâye|hikaye/i.test(event.metin))window.dmLearningCompanion?.nextStory?.();else window.dmLearningCompanion?.nextDialogue?.();}else if(meta.kind==='mission')window.dmLearningCompanion?.openMissions?.(/hafta/i.test(event.metin)?'weekly':'daily');else if(meta.kind==='league')window.maSekmeSec('lig');else if(meta.kind==='badge')window.dmBasarilarimAc?.();else if(meta.kind==='streak')window.dmLearningCompanion?.report?.();else window.dmIlerlememAc?.();return;}
@@ -493,7 +511,6 @@
     if(action==='lig'){window.dmLeagueUI?.setPeriod('alltime');return window.maSekmeSec?.('lig');}
     if(['home','akis','vitrin','lig'].includes(action)){window.maSekmeSec(action==='home'?'hub':action);return;}
     if(action==='share')return void shareInvite();
-    if(action==='duel-rank')return void window.dmDuelRankingOpen?.();
     if(action==='notifications')return void window.dmNotificationCenter?.open?.();
     if(action==='status-go'){
       const go=b.dataset.go;

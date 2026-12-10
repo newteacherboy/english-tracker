@@ -2186,3 +2186,151 @@ html[data-dm-theme="night"] .dm-lig-top30-note {
     background: none !important;
   }
 }
+
+/* Düello ana ekranı ve aynı sekmedeki şampiyonlar listesi. */
+#dmDuelHome.dm-duel-v3 [data-duel-home-content] {
+  box-sizing: border-box;
+  justify-content: flex-start;
+  gap: clamp(8px, 1.7dvh, 17px);
+}
+#dmDuelHome.dm-duel-v3 [data-duel-home-content][hidden] { display: none }
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend { min-height: 46px }
+#dmDuelHome.dm-duel-v3 .dm-dv3-ranking {
+  --rank-surface: #fff;
+  --rank-ink: #231747;
+  --rank-accent: #6528b0;
+  --rank-muted: #635a70;
+  --rank-line: #e4daf4;
+  --rank-self: #f1e9fb;
+  border: 1px solid var(--rank-line);
+  border-radius: 20px;
+  padding: 8px 11px;
+  background: var(--rank-surface);
+  color: var(--rank-ink);
+  box-shadow: 0 6px 15px #42247312;
+}
+html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-ranking {
+  --rank-surface: #251c36;
+  --rank-ink: #f9f3ff;
+  --rank-accent: #dfbaff;
+  --rank-muted: #d3c4e2;
+  --rank-line: #513b70;
+  --rank-self: #3f2b5e;
+}
+.dm-dv3-ranking header,.dm-dv3-ranking-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.dm-dv3-ranking h3 {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  font: 950 clamp(14px,4.2vw,20px)/1.15 Nunito,system-ui,sans-serif;
+}
+.dm-dv3-ranking h3 svg,.dm-dv3-ranking header button svg { width: 1em; height: 1em; flex: none }
+.dm-dv3-ranking h3 svg { color: var(--rank-accent) }
+.dm-dv3-ranking header button,.dm-dv3-ranking-nav button {
+  min-height: 40px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--rank-accent,#6333ab);
+  font: 900 clamp(11px,3.1vw,14px) Nunito,system-ui,sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.dm-dv3-ranking header button { display: flex; align-items: center }
+.dm-dv3-rank-row {
+  display: grid;
+  grid-template-columns: minmax(20px,auto) auto minmax(0,1fr) auto;
+  gap: clamp(4px,1.5vw,9px);
+  min-height: 43px;
+  align-items: center;
+  border-bottom: 1px solid var(--rank-line,#ffffff55);
+  padding: 3px 2px;
+  font: 900 clamp(12px,3.6vw,16px)/1.15 Nunito,system-ui,sans-serif;
+}
+#dmDuelHome :is(.dm-dv3-rank-row,.fr-arena-player) > .fr-avatar {
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--avatar-size);
+  height: var(--avatar-size);
+  border-radius: 50%;
+  overflow: hidden;
+  background: #eee7fb;
+  border: 2px solid #f8f1ff;
+}
+#dmDuelHome :is(.dm-dv3-rank-row,.fr-arena-player) > .fr-avatar svg { display: block; width: 100%; height: 100% }
+.dm-dv3-rank-row > span:first-child { text-align: center; color: var(--rank-accent,#dfc1ff) }
+.dm-dv3-rank-row[data-place="1"] > span:first-child { color: #93610a }
+.dm-dv3-rank-row[data-place="2"] > span:first-child { color: #696079 }
+.dm-dv3-rank-row[data-place="3"] > span:first-child { color: #99501d }
+html[data-dm-theme="night"] .dm-dv3-rank-row[data-place] > span:first-child { color: var(--rank-accent) }
+.dm-dv3-rank-row > b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.dm-dv3-rank-row > strong { color: var(--rank-accent,#fff); white-space: nowrap }
+.dm-dv3-rank-row small { display: block; font-size: clamp(9px,2.65vw,12px); color: var(--rank-muted,#f5e8ff) }
+.dm-dv3-rank-self { background: var(--rank-self,#ffffff23); border: 0; border-radius: 12px; margin-top: 5px; padding-inline: 4px }
+.dm-dv3-rank-status { margin: 6px 0; font-size: 13px }
+#dmDuelHome.dm-duel-v3 .dm-dv3-ranking-page { min-height: 0; justify-content: flex-start; gap: 8px; box-sizing: border-box }
+.dm-dv3-ranking-nav [data-rank-back] { display: grid; place-items: center; width: 42px }
+.dm-dv3-ranking-nav [data-rank-back] svg { width: 20px; height: 20px; transform: rotate(180deg) }
+html[data-dm-theme="night"] .dm-dv3-ranking-nav button { color: #dfbaff }
+#dmDuelRanking .fr-arena-league {
+  overflow: hidden;
+  border: 2px solid #ab83f6;
+  border-radius: 22px;
+  background: linear-gradient(#8638df,#5120a7);
+  color: #fff;
+}
+#dmDuelRanking .fr-arena-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 14px;
+  background: #422078;
+  font: 950 clamp(18px,4.8vw,24px)/1.15 Nunito,system-ui,sans-serif;
+}
+#dmDuelRanking .fr-arena-title svg { width: 24px; height: 24px }
+#dmDuelRanking .fr-arena-player {
+  display: grid;
+  grid-template-columns: 30px auto minmax(0,1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-bottom: 1px solid #e5d1ff55;
+}
+#dmDuelRanking .fr-arena-player-1 { padding-block: 12px; background: radial-gradient(ellipse at 50% 110%,transparent 57%,#d2b8ff77 58%,transparent 60%) }
+#dmDuelRanking .fr-arena-rank { color: #eddfff; text-align: center; font: 950 18px Nunito,system-ui,sans-serif }
+#dmDuelRanking .fr-arena-player-1 .fr-arena-rank { color: #ffd666; font-size: 28px }
+#dmDuelRanking .fr-arena-player-1 .fr-avatar { border: 2px solid #ffde7b }
+#dmDuelRanking .fr-arena-player-3 .fr-arena-rank { color: #ffcd98 }
+#dmDuelRanking .fr-arena-player-data { display: flex; align-items: center; justify-content: space-between; gap: 5px; min-width: 0 }
+#dmDuelRanking .fr-arena-player-1 .fr-arena-player-data { display: grid; justify-items: start }
+#dmDuelRanking .fr-arena-player-data strong { min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+#dmDuelRanking .fr-arena-player-data b { flex: none; border-radius: 999px; padding: 3px 6px; background: #bceef7; color: #173b54; font-size: 12px; white-space: nowrap }
+#dmDuelRanking .fr-arena-player-data small { color: #f5e8ff }
+#dmDuelRanking :is(.dm-dv3-rank-self,.dm-dv3-rank-status) { margin: 8px }
+@media (max-height: 700px) {
+  #dmDuelHome.dm-duel-v3 .dm-dv3-hero { gap: 5px; padding: 8px 10px }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-hero-top .dm-dv3-papi { height: clamp(53px,11dvh,82px); width: auto }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-inner { padding-block: 8px }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-rank-row { min-height: 39px }
+}
+@media (min-height: 740px) and (max-width: 600px) {
+  #dmDuelHome.dm-duel-v3 [data-duel-home-content] {
+    min-height: calc(100dvh - var(--dm-duel-bottom,82px) - env(safe-area-inset-top,0px) - 13px);
+    justify-content: space-between;
+  }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-rank-row { min-height: 49px }
+}
+@media (max-height: 620px) {
+  #dmDuelHome.dm-duel-page.dm-duel-v3 { padding-bottom: calc(var(--dm-duel-bottom,82px) + 4px) }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-friend { padding: 5px 9px }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-friend .dm-dv3-badge { width: 34px; height: 34px }
+}

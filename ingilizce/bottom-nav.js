@@ -277,11 +277,6 @@ const duelV3PapiSvg = `<svg class="dm-dv3-papi" viewBox="20 15 360 355" aria-hid
  <path d="M118 208 C 78 196, 62 224, 72 258 C 78 274, 102 276, 112 260 C 122 244, 126 224, 118 208 Z" fill="url(#dmDv3Wing)"/>
  <path d="M282 208 C 322 196, 338 224, 328 258 C 322 274, 298 276, 288 260 C 278 244, 274 224, 282 208 Z" fill="url(#dmDv3Wing)"/>
 </svg>`;
-const duelV3StatSvgs = {
- win: '<svg class="dm-dv3-stat-win" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>',
- loss: '<svg class="dm-dv3-stat-loss" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>',
- xp: '<svg class="dm-dv3-stat-xp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3" fill="currentColor" fill-opacity=".18"/><path d="M2 9h20M12 22 8 9l4-6 4 6-4 13Z"/></svg>'
-};
 let duelEntryAudio;
 function playDuelEntry() {
  try {
@@ -297,7 +292,7 @@ window.dmDuelHomeAc=function(){
  let el=document.getElementById('dmDuelHome');
  if(!el){
   el=document.createElement('section');el.id='dmDuelHome';el.className='dm-duel-page dm-duel-v3';el.setAttribute('aria-label','Düello arenası');
-  el.innerHTML=`<div class="dm-dv3-inner">
+  el.innerHTML=`<div class="dm-dv3-inner" data-duel-home-content>
    <header class="dm-dv3-head">
     <h2>Düello</h2>
     <button type="button" class="dm-dv3-history" data-duel="history">Geçmiş düellolar ${shortcutChevronSvg}</button>
@@ -305,7 +300,6 @@ window.dmDuelHomeAc=function(){
    <div class="dm-dv3-hero">
     <div class="dm-dv3-hero-top">
      <div>
-      <span class="dm-dv3-kicker">Hazır mısın?</span>
       <p class="dm-dv3-tagline">Rakibini bul,<br>XP kazan!</p>
      </div>
      ${duelV3PapiSvg}
@@ -321,32 +315,18 @@ window.dmDuelHomeAc=function(){
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
     </div>
    </div>
-   <div class="dm-dv3-grid">
-    <button type="button" class="dm-dv3-card" data-duel="live">
-     <span class="dm-dv3-badge is-quiz" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg></span>
-     <span class="dm-dv3-copy"><b>Canlı Quiz</b><small>Rakip bul</small></span>
-    </button>
-    <button type="button" class="dm-dv3-card" data-duel="race">
-     <span class="dm-dv3-badge is-race" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17H3v-4l2-5h9l4 5h3v4h-2"/><circle cx="7.5" cy="17.5" r="2.2"/><circle cx="16.5" cy="17.5" r="2.2"/><path d="M9.7 17.5h4.6"/></svg></span>
-     <span class="dm-dv3-copy"><b>Canlı Yarış</b><small>Rakip bul</small></span>
-    </button>
-    <button type="button" class="dm-dv3-card" data-duel="sapan">
-     <span class="dm-dv3-badge is-sapan" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21v-8"/><path d="M12 13L6.5 4.5"/><path d="M12 13l5.5-8.5"/><path d="M7 5.5c3 3 7 3 10 0" stroke-dasharray="2 2"/><circle cx="12" cy="7.5" r="1.8" fill="currentColor"/></svg></span>
-     <span class="dm-dv3-copy"><b>Sapan Düellosu</b><small>Rakip bul</small></span>
-    </button>
-    <button type="button" class="dm-dv3-card" data-duel="sentence-race">
-     <span class="dm-dv3-badge is-rally" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/></svg></span>
-     <span class="dm-dv3-copy"><b>Ralli Yap</b><small>İlk bitişe ulaş</small></span>
-    </button>
-   </div>
-   <div class="dm-duel-personal" role="status">Düello istatistikleri yükleniyor…</div>
    <button type="button" class="dm-dv3-card dm-dv3-friend" data-duel="friend" aria-haspopup="dialog" aria-expanded="false">
     <span class="dm-dv3-friend-left">
      <span class="dm-dv3-badge is-friend" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-     <span class="dm-dv3-copy"><b>Arkadaşına meydan oku</b><small>Bu kez rakibini sen seç.</small></span>
+     <span class="dm-dv3-copy"><b>Arkadaşına meydan oku</b></span>
     </span>
     <span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span>
    </button>
+   <section class="dm-dv3-ranking" aria-labelledby="dmDuelRankingTitle">
+    <header><h3 id="dmDuelRankingTitle"><svg aria-hidden="true"><use href="friends-assets/icons.svg#trophy"></use></svg>Düello Sıralaması</h3>
+    <button type="button" data-duel="ranking">Tümünü gör ${shortcutChevronSvg}</button></header>
+    <div data-duel-ranking-preview aria-live="polite">Sıralama yükleniyor…</div>
+   </section>
   </div>`;
   const openFightPicker=()=>{
    el.querySelector('.dm-dv3-picker-backdrop')?.remove();
@@ -382,17 +362,8 @@ window.dmDuelHomeAc=function(){
   el.addEventListener('click',e=>{
    const action=e.target.closest('[data-duel]')?.dataset.duel;
    if(action==='choose-live'){openFightPicker();return;}
-   if(action==='live'){
-    playDuelEntry();
-    window.dmLiveDuel?.startLive?.();
-   }
-   if(action==='race')window.dmWordRace?.start?.();
-   if(action==='sentence-race'){
-    playDuelEntry();
-    window.dmLiveDuel?.startLive?.({mode:'race'});
-   }
    const anchor=e.target.closest('button');
-   if(action==='sapan')window.dmSapanDuel?.start();
+   if(action==='ranking'){window.dmDuelRankingOpen?.(anchor);return;}
    if(action==='friend'){
     if(window.dmWordRace)window.dmWordRace.choose('friend',anchor);
     else window.dmFriends?.chooseDuelFriend?.(anchor);
@@ -410,45 +381,7 @@ window.dmDuelHomeAc=function(){
  }
  syncDuelDock();
  document.querySelectorAll('#bottomNavMobile .bn-item').forEach(b=>{const yes=b.dataset.ekran==='tab-duel-home';b.classList.toggle('active',yes);if(yes)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
- const owner=typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';
- const normOwner=owner.trim().toLocaleLowerCase('tr');
- const target=el.querySelector('.dm-duel-personal');
- const renderDuelStats=me=>{
-  const wins=Number(me?.wins||0).toLocaleString('tr-TR');
-  const losses=Number(me?.losses||0).toLocaleString('tr-TR');
-  const xp=Number(me?.duel_xp||0).toLocaleString('tr-TR');
-  target.innerHTML=[['win','Galibiyet',wins],['loss','Mağlubiyet',losses],['xp','Düello XP',xp]].map(([icon,label,value])=>'<span class="dm-duel-stat"><span class="dm-dv3-stat-top" aria-hidden="true">'+duelV3StatSvgs[icon]+'<b>'+value+'</b></span><small>'+label+'</small></span>').join('');
- };
- const swrKey=normOwner?'dm.swr.duel-stats.v1:'+encodeURIComponent(normOwner):'';
- let hydrated=false;
- if(target.dataset.owner!==owner){
-  target.dataset.owner=owner;
-  try{
-   const cached=swrKey&&typeof localStorage?.getItem==='function'?JSON.parse(localStorage.getItem(swrKey)||'null'):null;
-   if(cached&&cached.v===1&&Date.now()-Number(cached.at||0)<600000){renderDuelStats(cached.me);hydrated=true;}
-  }catch{}
-  if(!hydrated)target.textContent='Düello istatistikleri yükleniyor…';
- }else{
-  hydrated=Boolean(target.querySelector('.dm-duel-stat'));
- }
- const now=Date.now();
- if(hydrated&&window._dmDuelStatsCacheOwner===normOwner&&now-Number(window._dmDuelStatsCacheAt||0)<30000)return;
- const request=window.supabaseClient?.rpc?.('dm_duel_champions_v1',{p_limit:50});
- const current=()=>el.isConnected&&!el.hidden&&target.dataset.owner===owner&&String(typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi||'')===owner;
- const fail=()=>{if(current()&&!hydrated){target.textContent='İstatistikler şu anda yüklenemedi.';}};
- if(!request){fail();return;}
- request.then(({data,error})=>{
-  if(error){fail();return;}
-  if(!current())return;
-  const rows=Array.isArray(data)?data:[];
-  const myIndex=rows.findIndex(p=>String(p.player_name||'').trim().toLocaleLowerCase('tr')===normOwner);
-  const me=myIndex>=0?rows[myIndex]:null;
-  window._dmDuelStatsCacheOwner=normOwner;
-  window._dmDuelStatsCacheAt=Date.now();
-  try{if(swrKey&&typeof localStorage?.setItem==='function')localStorage.setItem(swrKey,JSON.stringify({v:1,at:Date.now(),me}));}catch{}
-  renderDuelStats(me);
- }).catch(fail);
-
+ window.dmDuelRanking?.load();
 };
 window.dmDuelHomeClose=function(){window.dmNotificationCenter?.closeSecondary?.();const el=document.getElementById('dmDuelHome');if(el&&!el.hidden){el.hidden=true;document.dispatchEvent(new Event('dm:duel-home-close'));}};
 document.addEventListener('click',e=>{const tab=e.target.closest('#bottomNavMobile [data-ekran]');if(tab&&!['tab-duel-home','tab-profile-menu'].includes(tab.dataset.ekran))window.dmDuelHomeClose();},true);
@@ -458,7 +391,7 @@ window.dmOpenGamesHome=function(){
 
 document.addEventListener('click',e=>{if(!e.isTrusted)return;const b=e.target.closest('#bottomNavMobile [data-ekran]');if(!b||b.disabled||b.classList.contains('active')||b.getAttribute('aria-disabled')==='true')return;if(navigator.userActivation&&!navigator.userActivation.hasBeenActive)return;try{navigator.vibrate?.(20);}catch{}},true);
 decorate();const nav=document.getElementById('bottomNavMobile');if(nav){const syncDock=()=>{syncProfileDock();syncDuelDock();};if(window.ResizeObserver)new ResizeObserver(syncDock).observe(nav);window.addEventListener('resize',syncDock);new MutationObserver(decorate).observe(nav,{childList:true,subtree:true,attributes:true,attributeFilter:['class','data-ekran']});nav.addEventListener('click',e=>{const b=e.target.closest('[data-ekran]');if(b&&b.dataset.ekran!=='tab-profile-menu'){window.dmProfileReturnPending=false;close();}});}
-document.addEventListener('dm:logout',()=>{close(false);window.dmDuelHomeClose();window._dmDuelStatsCacheOwner='';window._dmDuelStatsCacheAt=0;try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('dm.swr.duel-stats.v1:'))localStorage.removeItem(k);}}catch{}});
+document.addEventListener('dm:logout',()=>{close(false);window.dmDuelHomeClose();try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('dm.swr.duel-stats.v1:'))localStorage.removeItem(k);}}catch{}});
 document.addEventListener('dm:login',()=>{window.dmDuelHomeClose();window.dmProfileReturnPending=false;primaryId=window.dmTeacherPortalMode?'tab-aktiviteler':'tab-dunya';close(false);});
 document.addEventListener('click',e=>{
  if(!window.dmProfileReturnPending||e.target.closest('#rtProfileBackdrop,.dm-teacher-child,#dmWordReview,#dmPlacementExam'))return;
