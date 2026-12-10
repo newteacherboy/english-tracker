@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["cultural heritage", "kültürel miras", "assets/word-images/dec2026-p59/512/cultural-heritage-f510795f7d9d.webp"],
+ ["filling", "iç harç", "assets/word-images/dec2026-p59/512/filling-05a1ce3dcd6c.webp"],
+ ["food festival", "yemek festivali", "assets/word-images/dec2026-p59/512/food-festival-636d23798e7c.webp"],
+ ["harvest festival", "hasat festivali", "assets/word-images/dec2026-p59/512/harvest-festival-74602e512247.webp"],
  ["My room is upstairs.", "Odam üst katta.", "assets/word-images/dec2026-p58/512/my-room-is-upstairs-eb79173620bf.webp"],
  ["Our sofa is new.", "Kanepemiz yeni.", "assets/word-images/dec2026-p58/512/our-sofa-is-new-4da9aab79ade.webp"],
  ["She is washing the dishes.", "O bulaşıkları yıkıyor.", "assets/word-images/dec2026-p58/512/she-is-washing-the-dishes-d160387c0920.webp"],
