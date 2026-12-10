@@ -15,6 +15,7 @@
   const AWAY_MS = 24 * 60 * 60 * 1000; // 24 saat
   const VISIT_PREFIX = 'dm.lastvisit.v1:';
   const RANK_PREFIX = 'dm.rankup.v1:';
+  const RANK_SEEN_PREFIX = 'dm.rankup.seen.v1:';
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const who = () => (typeof aktifOgrenciAdi === 'undefined' ? '' : String(aktifOgrenciAdi || '').trim());
@@ -324,6 +325,30 @@
     playHeroChime();
   }
 
+  function rankSeenKey(account) {
+    const a = norm(account);
+    return a ? `${RANK_SEEN_PREFIX}${encodeURIComponent(a)}:${weekStamp()}` : '';
+  }
+
+  function readCelebratedRanks(account) {
+    try {
+      const k = rankSeenKey(account);
+      if (!k) return new Set();
+      const arr = JSON.parse(localStorage.getItem(k) || '[]');
+      return new Set(Array.isArray(arr) ? arr.map(Number).filter((n) => n > 0) : []);
+    } catch { return new Set(); }
+  }
+
+  function markCelebratedRank(account, rank) {
+    try {
+      const k = rankSeenKey(account);
+      if (!k || !(rank > 0)) return;
+      const set = readCelebratedRanks(account);
+      set.add(Number(rank));
+      localStorage.setItem(k, JSON.stringify([...set]));
+    } catch {}
+  }
+
   function evaluateWeeklyRank(allowCelebrate) {
     if (!isStudentMode() || !window.dmLeagueUI?.weeklyPreview) return;
     const preview = window.dmLeagueUI.weeklyPreview();
@@ -335,12 +360,15 @@
     const prevRank = readSavedRank(account);
     if (!prevRank) {
       writeSavedRank(account, myRank);
+      markCelebratedRank(account, myRank);
       return;
     }
 
     if (myRank < prevRank) {
       writeSavedRank(account, myRank);
-      if (allowCelebrate) {
+      const celebrated = readCelebratedRanks(account);
+      if (allowCelebrate && !celebrated.has(myRank)) {
+        markCelebratedRank(account, myRank);
         const rows = Array.isArray(preview.rows) ? preview.rows : [];
         const passed = rows
           .filter((r) => {
@@ -357,10 +385,14 @@
           leagueName: preview.title || 'Lig Yükselişi',
           passed,
         });
+      } else {
+        markCelebratedRank(account, myRank);
       }
     } else if (myRank > prevRank) {
-      // Başkaları seni geçip sıran düştüyse yeni referansı kaydet ki tekrar yükselince kutlasın
+      // Sıra düştüyse yeni referansı kaydet; ancak daha önce kutlanan sıralar tekrar gösterilmez
       writeSavedRank(account, myRank);
+    } else if (!allowCelebrate) {
+      markCelebratedRank(account, myRank);
     }
   }
 
