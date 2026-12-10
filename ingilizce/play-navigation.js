@@ -28,6 +28,7 @@
  function decorate(root){
   if(root.id==='kelimeGolu')return;
   if(!root.classList.contains('dm-session-surface'))root.classList.add('dm-session-surface');
+  if(root.id==='mlThemeList' && root.querySelector('.dm-subpage-back'))return;
   // These eight games have two DIFFERENT controls: the separate fullscreen
   // left arrow (previous setup screen) and the native right X (quit game).
   // Never rewrite the native X into a left-arrow session back button.

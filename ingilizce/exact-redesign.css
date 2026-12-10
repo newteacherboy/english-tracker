@@ -894,7 +894,7 @@
    2026-12-10 · Kesin Hizalama & Düzeltme Paketi (diji-v772)
    - Parkur: Yarışma & Ajandam aynı yatay çizgide
    - Oyunlar: Mercan Oyna butonları ve lavanta aktif sekme
-   - Görevler geri tuşu solda, Tüm Duraklar çift geri tuşu kaldırıldı, Mağaza üst boşluk daraltıldı
+   - Öğrenci alt panellerinde geri dönüş ve Mağaza üst boşluğu
    ===================================================================== */
 @layer bilgiIslands {
 
@@ -953,44 +953,58 @@
     border-left-color: currentColor;
   }
 
-  /* 4. GÖREVLER GERİ TUŞU SOLDA + TÜM DURAKLAR ÇİFT GERİ TUŞU KALDIRILDI */
-  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-subpage-bar {
-    display: flex !important;
-    align-items: center !important;
-    gap: 12px !important;
-    padding: max(env(safe-area-inset-top, 0px), 52px) 16px 12px !important;
-    position: sticky !important;
-    top: 0 !important;
-    z-index: 20 !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-subpage-bar .dm-subpage-back,
-  html:is([data-dm-theme], :not([data-dm-theme])) body .rt-dialog .dm-subpage-bar .rt-close.dm-subpage-back {
+  /* Student panel navigation stays in the first row of the scrollable content. */
+  html body .dm-subpage-bar {
     position: static !important;
-    left: auto !important;
-    right: auto !important;
-    top: auto !important;
-    bottom: auto !important;
+    justify-content: flex-start !important;
+    box-sizing: border-box !important;
+    padding: 0 0 4px !important;
+    margin: 0 0 6px !important;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body .dm-subpage-bar .dm-subpage-back,
+  html body #tab-sohbet .dm-sohbet-back,
+  html body #rtProfileBackdrop .au-account .au-back {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    min-height: 44px !important;
+    min-width: 44px !important;
     margin: 0 !important;
-    order: -1 !important;
-    width: 40px !important;
-    height: 40px !important;
-    min-width: 40px !important;
-    min-height: 40px !important;
-    border-radius: 999px !important;
-    background: #FFFFFF !important;
-    border: 1.5px solid #E2E8F0 !important;
-    color: #231B54 !important;
-    display: grid !important;
-    place-items: center !important;
-    flex: 0 0 40px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    color: #231b54 !important;
+    -webkit-text-fill-color: currentColor !important;
   }
-  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-subpage-bar .dm-subpage-back svg {
-    width: 20px !important;
-    height: 20px !important;
+
+  html[data-dm-theme="night"] body :is(.dm-subpage-bar .dm-subpage-back, #tab-sohbet .dm-sohbet-back, #rtProfileBackdrop .au-account .au-back) {
+    color: #f1e9ff !important;
   }
-  html:is([data-dm-theme], :not([data-dm-theme])) body .dm-parkur-subpage .dm-nav-back,
-  html:is([data-dm-theme], :not([data-dm-theme])) body #mlThemeList .dm-nav-back {
-    display: none !important;
+
+  html body :is(.dm-subpage-bar .dm-subpage-back, #tab-sohbet .dm-sohbet-back, #rtProfileBackdrop .au-account .au-back):focus-visible {
+    outline: 2px solid currentColor !important;
+    outline-offset: -2px !important;
+  }
+
+  html body #rtProfileBackdrop .au-account {
+    grid-template-rows: 44px auto minmax(0, 1fr) !important;
+  }
+  html body #rtProfileBackdrop .au-account .au-back {
+    display: inline-flex !important;
+    justify-self: start !important;
+    align-items: center !important;
+    gap: 4px !important;
+    padding-inline: 2px 10px !important;
+  }
+  html body #rtProfileBackdrop .au-account .au-back svg {
+    width: 22px;
+    height: 22px;
   }
 
   /* 5. MAĞAZA ÜST BOŞLUK DARALTILDI */
@@ -1005,25 +1019,7 @@
     margin-top: 0 !important;
   }
 
-  /* 6. PAPİ İLE GÖRÜNTÜLÜ KONUŞ SOL ÜST GERİ TUŞU */
-  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-sohbet .dm-sohbet-back {
-    position: fixed !important;
-    top: max(env(safe-area-inset-top, 0px), 16px) !important;
-    left: 14px !important;
-    right: auto !important;
-    z-index: 9999 !important;
-    width: 42px !important;
-    height: 42px !important;
-    border-radius: 999px !important;
-    background: rgba(255, 255, 255, 0.94) !important;
-    border: 1.5px solid #E2E8F0 !important;
-    color: #231B54 !important;
-    display: grid !important;
-    place-items: center !important;
-    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14) !important;
-  }
-  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-sohbet .dm-sohbet-back svg {
-    width: 22px !important;
-    height: 22px !important;
+  html body #tab-sohbet .dm-sohbet-back {
+    margin: max(env(safe-area-inset-top, 0px), 16px) 0 4px 14px !important;
   }
 }

@@ -179,7 +179,7 @@ window.dmProfileMenuAc=function(initial='main'){
   const account=pane==='account';
   el.className='rt-profile-backdrop au-centre-backdrop'+(account?'':' pa-cards-backdrop');
   const closeButton='<button type="button" class="rt-close" aria-label="Profil menüsünü kapat">×</button>';
-  const accountPane='<button class="au-back" type="button" data-centre="back">‹ Benim Merkezim</button>'+
+  const accountPane='<button class="au-back" type="button" data-centre="back" aria-label="Benim Merkezim’e dön"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>Benim Merkezim</button>'+
    '<header class="au-account-head">'+centreArt('center-icons',8)+'<h2 id="rtProfileTitle">Hesap ve Destek</h2><p>Tüm hesap işlemlerin ve destek seçeneklerin burada!</p></header>'+
    '<div class="rt-profile-grid au-centre-grid">'+accountItems.map(([label,note,action,cell])=>
     '<button type="button" data-profile="'+action+'">'+centreArt('account-icons',cell)+'<span><b>'+label+'</b><small>'+note+'</small></span><em aria-hidden="true">›</em></button>'
