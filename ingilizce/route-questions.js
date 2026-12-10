@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["appliance", "ev aleti", "assets/word-images/dec2026-p56/512/appliance-9772f8fcc4d5.webp"],
+ ["family reunion", "aile buluşması", "assets/word-images/dec2026-p56/512/family-reunion-07d5b1fae403.webp"],
+ ["feast", "ziyafet", "assets/word-images/dec2026-p56/512/feast-9ffa06d9c077.webp"],
+ ["zero-energy building", "sıfır enerjili bina", "assets/word-images/dec2026-p56/512/zero-energy-building-938b0116e6d0.webp"],
  ["science lab", "bilim laboratuvarı", "assets/word-images/dec2026-p55/512/science-lab-685eca83b024.webp"],
  ["shopping centre", "alışveriş merkezi", "assets/word-images/dec2026-p55/512/shopping-centre-8d035e1ce887.webp"],
  ["villa", "villa", "assets/word-images/dec2026-p55/512/villa-a5c10fd8d9fe.webp"],
