@@ -1743,7 +1743,7 @@ html[data-dm-theme="night"] .dm-lig-top30-note {
 
 
 /* Parkur: Yeni Ajandam & Yarışma 3D Hap Butonları (SVG + Pastel Rozet) */
-@layer approvedAdventureDock {
+@layer bilgiIslands {
   html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions {
     display: flex !important;
     align-items: center !important;

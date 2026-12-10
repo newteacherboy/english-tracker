@@ -290,7 +290,7 @@ html body :is(#tab-dunya#tab-dunya,#tab-meduakis#tab-meduakis,#tab-aktiviteler#t
    2026-12-10 · Set B · Tek Şerit Ada Barı (Ultra Sade, 38px)
    Enerji + Altın tek beyaz adada, sağda Mercan Hediye (+4) & Zil.
    ===================================================================== */
-@layer approvedAdventureDock {
+@layer bilgiIslands {
   html body #tab-dunya#tab-dunya .dm-unified-wallet.dm-parkur-wallet[data-wallet-mode="full"] {
     display: flex !important;
     flex-wrap: nowrap !important;
