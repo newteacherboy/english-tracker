@@ -700,11 +700,21 @@
    ===================================================================== */
 @layer bilgiIslands {
 
+  html.ld-open:not(.dm-teacher-portal) body #bottomNavMobile#bottomNavMobile.dm-nv2-on,
+  html:not(.dm-teacher-portal) body:has(#tab-sohbet.active .ys-call) #bottomNavMobile#bottomNavMobile.dm-nv2-on,
+  html:not(.dm-teacher-portal) body:has(#genelSonucOverlay.acik[data-source="papi"]) #bottomNavMobile#bottomNavMobile.dm-nv2-on {
+    display: none !important;
+  }
+  html.ld-open body #pkSekmeler,
+  html body #tab-sohbet.active:has(.ys-call) > .dm-sohbet-back {
+    display: none !important;
+  }
+
   /* 0. DÜELLO DAVETİ KABUL EDİLİNCE HER EKRANIN (PARKUR/OYUN/PROFİL) ÜSTÜNDE AÇILSIN */
   html body .ld-layer,
   html body .ld-layer.dm-sapan-wait,
   html body #dmSapanFirtinasiOverlay.sf-online {
-    z-index: 2147483640 !important;
+    z-index: 2147483647 !important;
   }
   html body .dm-dr-overlay,
   html body .ld-layer.ld-result.dm-dr-host,
@@ -773,6 +783,8 @@
      3. TAKIMIM SEKMESİ — KOYU MOR KART + NANE HEDEF + LAVANTA GÖREVLER
      =================================================================== */
   html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view {
+    padding-bottom: 0 !important;
+    overflow: hidden !important;
     background: #FAF9FF !important;
   }
   html[data-dm-theme="night"] body #tab-meduakis.fr-team-view {
@@ -807,8 +819,16 @@
     background: #DDF9EE !important;
     border: 1.5px solid #B7F0D9 !important;
     border-radius: 20px !important;
-    padding: 13px 15px !important;
+    padding: clamp(5px, 1dvh, 9px) 12px !important;
     box-shadow: none !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-score-progress {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 8px;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-score-progress .dm-team-threshold-bar {
+    grid-column: 1 / -1;
   }
   html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-score-bar {
     background: #11352B !important;
@@ -820,7 +840,7 @@
     gap: 6px !important;
     color: #0F7659 !important;
     font: 950 15px/1.15 Nunito, system-ui, sans-serif !important;
-    margin-bottom: 4px !important;
+    margin: 0 !important;
   }
   html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-goal-head {
     color: #6EE7B7 !important;
@@ -832,7 +852,7 @@
   html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-score-nums {
     color: #1E293B !important;
     font: 850 13px/1.2 Nunito, system-ui, sans-serif !important;
-    margin-bottom: 8px !important;
+    margin: 0 !important;
   }
   html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-score-nums {
     color: #E2E8F0 !important;
@@ -870,7 +890,12 @@
     background: #EDE7FE !important;
     border: 1.5px solid #DDD3FC !important;
     border-radius: 20px !important;
-    padding: 13px !important;
+    padding: clamp(6px, 1dvh, 10px) !important;
+  }
+  @media (max-height: 610px) {
+    html:is([data-dm-theme], :not([data-dm-theme])) body #tab-meduakis.fr-team-view .dm-team-tasks {
+      padding: 3px 5px !important;
+    }
   }
   html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-tasks {
     background: #1C1736 !important;

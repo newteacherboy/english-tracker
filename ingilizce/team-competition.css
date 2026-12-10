@@ -1185,11 +1185,12 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 @media(max-width:355px){#tab-meduakis .dm-team-ranking-row{grid-template-columns:34px 36px minmax(0,1fr) minmax(49px,auto);gap:6px;padding:8px}#tab-meduakis .dm-team-ranking-row.is-leader{grid-template-columns:34px 48px minmax(0,1fr) minmax(54px,auto);gap:7px;padding:10px 7px;min-height:90px}}
 
 #tab-meduakis.fr-team-view .dm-arena-home:has(.dm-team-summary-v2) {
- gap:clamp(5px,1dvh,10px);
+ gap:clamp(4px,.75dvh,8px);
+ padding-block:2px 4px;
 }
 #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {gap:4px}
 #tab-meduakis.fr-team-view .dm-team-crest-stage {
- width:min(36%,clamp(64px,13dvh,112px));
+ width:min(33%,clamp(62px,11dvh,105px));
  border-radius:24px;
 }
 #tab-meduakis.fr-team-view .dm-team-summary-v2 h2 {font-size:clamp(17px,5vw,24px)}
@@ -1207,7 +1208,7 @@ dialog.dm-team-request-sheet .dm-team-request-card button[data-team-action="reje
 }
 .dm-team-activity[open] > summary {margin-bottom:6px}
 .dm-team-activity > :not(summary) {margin:5px 0}
-@media (max-height:650px) {
+@media (max-height:740px) {
  #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;text-align:left;
  }
