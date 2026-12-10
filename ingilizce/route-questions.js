@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["science lab", "bilim laboratuvarı", "assets/word-images/dec2026-p55/512/science-lab-685eca83b024.webp"],
+ ["shopping centre", "alışveriş merkezi", "assets/word-images/dec2026-p55/512/shopping-centre-8d035e1ce887.webp"],
+ ["villa", "villa", "assets/word-images/dec2026-p55/512/villa-a5c10fd8d9fe.webp"],
+ ["grain", "tahıl", "assets/word-images/dec2026-p55/512/grain-8e2603e36688.webp"],
  ["full moon", "dolunay", "assets/word-images/dec2026-p54/512/full-moon-c9b73baa1e63.webp"],
  ["lentil", "mercimek", "assets/word-images/dec2026-p54/512/lentil-cbe71bb68fad.webp"],
  ["lamb chop", "kuzu pirzola", "assets/word-images/dec2026-p54/512/lamb-chop-49a33939224b.webp"],
