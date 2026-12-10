@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["My room is upstairs.", "Odam üst katta.", "assets/word-images/dec2026-p58/512/my-room-is-upstairs-eb79173620bf.webp"],
+ ["Our sofa is new.", "Kanepemiz yeni.", "assets/word-images/dec2026-p58/512/our-sofa-is-new-4da9aab79ade.webp"],
+ ["She is washing the dishes.", "O bulaşıkları yıkıyor.", "assets/word-images/dec2026-p58/512/she-is-washing-the-dishes-d160387c0920.webp"],
+ ["We live in a cottage.", "Bir kır evinde yaşıyoruz.", "assets/word-images/dec2026-p58/512/we-live-in-a-cottage-f7d3bc137435.webp"],
  ["brush my hair", "saçımı fırçalamak", "assets/word-images/dec2026-p57/512/brush-my-hair-27a210acd1f4.webp"],
  ["decorative item", "dekoratif eşya", "assets/word-images/dec2026-p57/512/decorative-item-cb860b5039fd.webp"],
  ["brush my teeth", "dişlerimi fırçalamak", "0240"],
