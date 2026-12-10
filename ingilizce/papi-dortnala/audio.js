@@ -22,7 +22,7 @@ const effects = (() => {
           samples[i] = damp * ((Math.random()*2-1)*.59+Math.sin(i/audio.sampleRate*2*Math.PI*135)*.41);
         }
       }
-      if (audio.state === 'suspended') void audio.resume().catch(() => {});
+      if (audio.state !== 'running' && audio.state !== 'closed') void audio.resume().catch(() => {});
     } catch {}
   }
   function tone(frequency,time,length,volume,shape='sine') {
@@ -59,7 +59,7 @@ const effects = (() => {
     landing.playbackRate.value = .83+Math.random()*.28;
     filter.type = 'lowpass';
     filter.frequency.value = 420+Math.random()*440;
-    level.gain.value = hoofIndex===0?.058:.043;
+    level.gain.value = hoofIndex===0?.17:.12;
     landing.connect(filter).connect(level).connect(output);
     landing.start();
     nextHoof = audio.currentTime+beatGaps[hoofIndex];

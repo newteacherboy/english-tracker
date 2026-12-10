@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#153929">
 <title>Papi Dörtnala</title>
-<link rel="stylesheet" href="game.css?v=1">
+<link rel="stylesheet" href="game.css?v=2">
 
 </head>
 <body>
 <main id="stage" aria-label="Papi Dörtnala">
  <header class="play-header">
-  <button id="pause" class="icon-button" type="button" aria-label="Yarışı duraklat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button>
+  <div class="header-actions"><button type="button" class="icon-button" id="close" aria-label="Oyunlara dön">×</button><button id="pause" class="icon-button" type="button" aria-label="Yarışı duraklat" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg></button></div>
   <div class="head-title"><strong>Papi Dörtnala</strong><small id="round">Tur 1 / 12 · 1. Sınıf</small></div>
   <button id="sound" class="icon-button" type="button" aria-label="Sesi kapat" aria-pressed="true"></button>
  </header>
@@ -27,20 +27,23 @@
   <p class="feedback" id="feedback" role="status"></p>
  </section>
  <section class="overlay intro-cover" id="intro" aria-labelledby="intro-title">
-  <div class="hero"><button type="button" class="icon-button menu-close" id="close" aria-label="Oyunlara dön">×</button><small>Diji Medu Hipodromu</small><h1 id="intro-title">Papi Dörtnala</h1><p>4 at yan yana. Finiş için 12 doğru.</p></div>
+  <div class="hero"><small>Diji Medu Hipodromu</small><h1 id="intro-title">Papi Dörtnala</h1><p>4 at yan yana. Finiş için 12 doğru.</p></div>
   <div class="sheet">
    <div class="rule-pills"><span>2 yanlışta elenirsin</span><span>300 XP + 50 Altın</span></div>
    <b class="plans-label">Günlük yarış hakları</b>
    <div class="plans" role="group" aria-label="Üyelik">
     <div class="plan" data-plan="free">Free<small>2 yarış / gün</small></div>
-    <div class="plan" data-plan="pro">Pro<small>5 yarış / gün</small></div>
-    <div class="plan" data-plan="premium_pro">Premium<small>Sınırsız</small></div>
+    <button type="button" class="plan" data-plan="pro" disabled>Pro<small>5 yarış / gün</small></button>
+    <button type="button" class="plan" data-plan="premium_pro" disabled>Premium<small>Sınırsız</small></button>
    </div>
    <p class="quota" id="quota" role="status"></p>
    <button type="button" class="primary" id="start" disabled>Yarışa başla</button>
    <button type="button" class="secondary" id="retry" hidden>Tekrar bağlan</button>
   </div>
  </section>
+ <dialog class="upgrade" id="upgrade" aria-labelledby="upgradeTitle">
+  <form method="dialog" class="sheet"><h2 id="upgradeTitle"></h2><p id="upgradeDescription"></p><div class="sheet-actions"><button type="button" class="primary" id="plansLink">Paketleri incele</button><button class="secondary" value="close">Kapat</button></div></form>
+ </dialog>
  <section class="overlay" id="result" role="dialog" aria-modal="true" aria-labelledby="place" hidden>
   <div class="sheet">
    <div class="result-sign" id="resultSign" aria-hidden="true">🏆</div>
@@ -58,8 +61,8 @@
   <div class="sheet"><h2 id="pause-title">Yarış duraklatıldı</h2><p>Menüye dönersen kullandığın yarış hakkı geri gelmez.</p><p role="status" id="pauseStatus"></p><div class="sheet-actions"><button class="primary" type="button" id="resume">Devam et</button><button class="secondary" type="button" id="quit">Yarıştan çık</button></div></div>
  </section>
 </main>
-<script defer src="audio.js?v=1"></script>
-<script defer src="game.js?v=3"></script>
+<script defer src="audio.js?v=2"></script>
+<script defer src="game.js?v=4"></script>
 <script defer src="track.js?v=1"></script>
 </body>
 </html>
