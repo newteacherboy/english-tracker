@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["IT company", "bilişim şirketi", "assets/word-images/dec2026-p60/512/it-company-853d7fb0748f.webp"],
+ ["news agency", "haber ajansı", "assets/word-images/dec2026-p60/512/news-agency-6e625fcbe94e.webp"],
+ ["organise emails", "e-postaları düzenlemek", "assets/word-images/dec2026-p60/512/organise-emails-4fdf5a9d1ff9.webp"],
+ ["virtual assistant", "sanal asistan", "assets/word-images/dec2026-p60/512/virtual-assistant-fe9d164cbeb3.webp"],
  ["cultural heritage", "kültürel miras", "assets/word-images/dec2026-p59/512/cultural-heritage-f510795f7d9d.webp"],
  ["filling", "iç harç", "assets/word-images/dec2026-p59/512/filling-05a1ce3dcd6c.webp"],
  ["food festival", "yemek festivali", "assets/word-images/dec2026-p59/512/food-festival-636d23798e7c.webp"],
