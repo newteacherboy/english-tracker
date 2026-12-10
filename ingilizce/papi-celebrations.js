@@ -100,10 +100,6 @@
           <path d="M181 207 C 188 197, 212 197, 219 207 C 227 220, 220 240, 204 250 C 199 253, 195 249, 197 243 C 192 232, 183 221, 181 207 Z" fill="url(#dmSpik)"/>
           <path d="M190 206 C 196 202, 206 202, 210 206" stroke="#FFE2A8" stroke-width="4" stroke-linecap="round" fill="none"/>
         </g>
-        <g transform="rotate(-132 278 214)">
-          <path d="M278 210 C 314 214, 336 262, 326 308 C 320 330, 294 330, 284 312 C 274 286, 270 246, 278 210 Z" fill="url(#dmSpiw)"/>
-          <path d="M302 258 q-8 12 -18 10 M308 284 q-8 10 -18 8" stroke="#A6FFF0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".65"/>
-        </g>
         <path d="M332 72 l9 20 20 9 -20 9 -9 20 -9 -20 -20 -9 20 -9 Z" fill="#FFE670"/>
       </g>
     </svg>`;
