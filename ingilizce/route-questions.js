@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["time machine", "zaman makinesi", "assets/word-images/dec2026-p69/512/time-machine-efbfa5bf9c72.webp"],
+ ["werewolf", "kurt adam", "assets/word-images/dec2026-p69/512/werewolf-821dc88a7d53.webp"],
+ ["vampire", "vampir", "assets/word-images/dec2026-p69/512/vampire-bd8795a4397f.webp"],
+ ["prayer room", "ibadet odası", "assets/word-images/dec2026-p69/512/prayer-room-3fb274495fb1.webp"],
  ["hide", "saklanmak", "assets/word-images/dec2026-p68/512/hide-b4541e963e8b.webp"],
  ["robotic camera", "robotik kamera", "assets/word-images/dec2026-p68/512/robotic-camera-f34362c2ed66.webp"],
  ["satellite imagery", "uydu görüntüleri", "assets/word-images/dec2026-p68/512/satellite-imagery-fbba7eefc210.webp"],
