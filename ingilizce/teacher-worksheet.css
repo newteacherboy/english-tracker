@@ -1,0 +1,89 @@
+.dm-worksheet,.dm-ws-sheet {
+ --ws-ink:#2a202e;
+ --ws-border:#e7dce4;
+ --ws-accent:#bc392f;
+ --ws-peach:#fff1ed;
+ color:var(--ws-ink);
+ background:#fff;
+ font:500 15px/1.42 Nunito,system-ui,sans-serif;
+ box-sizing:border-box;
+}
+.dm-worksheet {
+ display:grid;
+ align-content:start;
+ gap:13px;
+ max-width:620px;
+ min-height:100%;
+ margin:auto;
+ padding:8px clamp(10px,4vw,28px) 0;
+}
+.dm-worksheet :is(h1,h2,p,fieldset),.dm-ws-sheet :is(h2,p,fieldset) {margin:0}
+.dm-worksheet h1 {font-size:clamp(22px,5.8vw,31px);line-height:1.13}
+.dm-worksheet h2,.dm-ws-sheet h2 {font-size:17px}
+.dm-ws-head,.dm-ws-sheet header {display:flex;align-items:center;gap:12px}
+.dm-ws-sheet header {justify-content:space-between}
+.dm-worksheet :is(button,input,select),.dm-ws-sheet button {
+ min-height:44px;
+ box-sizing:border-box;
+ border:1px solid var(--ws-border);
+ border-radius:12px;
+ padding:8px 12px;
+ color:inherit;
+ background:#fff;
+ font:700 14px/1.23 Nunito,system-ui,sans-serif;
+}
+.dm-worksheet :is(button,select),.dm-ws-sheet button {cursor:pointer}
+.dm-worksheet button:disabled,.dm-ws-sheet button:disabled {opacity:.5;cursor:default}
+.dm-worksheet :focus-visible,.dm-ws-sheet :focus-visible {outline:2px solid var(--ws-accent);outline-offset:2px}
+.dm-worksheet h1:focus {outline:none}
+.dm-worksheet button[aria-pressed="true"] {border-color:var(--ws-accent);background:var(--ws-peach);color:#8d251f}
+.dm-worksheet button.dm-ws-primary,.dm-ws-sheet button.dm-ws-primary {
+ background:var(--ws-accent);border-color:var(--ws-accent);color:#fff;
+}
+.dm-ws-field {display:grid;gap:5px;font-weight:800}
+.dm-ws-field :is(select,button) {width:100%;text-align:left}
+.dm-worksheet fieldset,.dm-ws-sheet fieldset {padding:0;border:0;min-width:0}
+.dm-worksheet legend,.dm-ws-sheet legend {padding:0;margin-bottom:5px;font-weight:800}
+.dm-ws-choices,.dm-ws-footer {display:flex;gap:7px}
+.dm-ws-choices button,.dm-ws-footer button {flex:1;min-width:0;padding-inline:5px}
+.dm-ws-custom {display:flex;align-items:center;gap:10px;margin-top:7px;font-size:13px}
+.dm-ws-custom input {width:80px;padding:7px 8px}
+.dm-ws-summary {background:var(--ws-peach);padding:8px 12px;border-radius:11px;text-align:center;font-weight:800}
+.dm-ws-distribution,.dm-ws-status {font-size:13px;color:#604f61;overflow-wrap:anywhere}
+.dm-ws-status:not(:empty) {padding:7px 9px;background:#f8f2f5;border-radius:8px}
+.dm-ws-status:empty {display:none}
+.dm-ws-footer {
+ position:sticky;bottom:0;background:#fff;z-index:1;
+ margin-top:auto;padding:8px 0 max(8px,env(safe-area-inset-bottom)); 
+}
+.dm-ws-issue {background:#fff4df;color:#623b14;border-radius:12px;padding:12px}
+.dm-ws-issue p {margin:3px 0 9px}
+.dm-ws-options,.dm-ws-unit-list {display:grid;gap:7px}
+.dm-ws-options small {display:block;color:#604f61;margin-top:4px;font-size:12px}
+.dm-ws-options button {text-align:left}
+.dm-ws-viewer {max-width:455px;width:100%;box-sizing:border-box;margin:auto;background:#f4f0f2;padding:8px;border-radius:9px}
+.dm-ws-paper {display:block;width:100%;height:auto;background:white;box-shadow:0 1px 5px #0002}
+.dm-ws-pager {display:flex;justify-content:center;align-items:center;gap:12px}
+.dm-ws-pager button {min-width:44px;font-size:20px}
+.dm-ws-edit-item {
+ display:grid;gap:6px;padding:12px;border:1px solid var(--ws-border);border-radius:12px;overflow-wrap:anywhere;
+}
+.dm-ws-edit-item img {max-width:108px;max-height:80px;object-fit:contain}
+.dm-ws-edit-item button {justify-self:start}
+.dm-ws-sheet {
+ position:fixed;inset:auto 0 0;
+ width:min(100%,580px);max-width:100%;max-height:78dvh;
+ overflow:auto;margin:0 auto;border:0;border-radius:20px 20px 0 0;
+ padding:14px 16px max(16px,env(safe-area-inset-bottom));
+ box-shadow:0 0 30px #0003;
+}
+.dm-ws-sheet[open] {display:grid;gap:10px}
+.dm-ws-sheet::backdrop {background:rgb(26 19 26 / 50%)}
+.dm-ws-unit-list label {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:3px 5px;border-bottom:1px solid var(--ws-border);cursor:pointer}
+.dm-ws-unit-list input {width:22px;height:22px;flex:none;accent-color:var(--ws-accent)}
+.dm-activity-studio .dm-ws-entry {
+ background:#fff1ed;border-radius:16px;color:#2a202e;padding:15px;display:grid;gap:7px;
+}
+.dm-activity-studio .dm-ws-entry h2 {font-size:clamp(18px,4vw,23px)}
+.dm-activity-studio .dm-ws-entry p {font-weight:600}
+.dm-activity-studio .dm-ws-entry button {justify-self:start;background:#bc392f;color:white}

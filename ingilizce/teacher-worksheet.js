@@ -1,0 +1,388 @@
+/* Worksheet authoring lives inside the verified owner-only activity dialog. */
+(() => {
+ 'use strict';
+ const quickCounts=[10,15,20];
+ const maximum=50;
+ const {makePool,takeBalanced}=window.DMTeacherWorksheetQuestions;
+ const pdf=window.DMTeacherWorksheetPDF;
+
+ async function openImage(src,signal){
+  const image=new Image();
+  image.crossOrigin='anonymous';
+  const stop=()=>image.removeAttribute('src');
+  signal.throwIfAborted();
+  signal.addEventListener('abort',stop,{once:true});
+  const timer=setTimeout(stop,6500);
+  try{
+   image.src=src;
+   await image.decode();
+   signal.throwIfAborted();
+   if(!image.naturalWidth||!image.naturalHeight)throw Error('Görsel yüklenemedi.');
+   return image;
+  }finally{
+   clearTimeout(timer);
+   signal.removeEventListener('abort',stop);
+  }
+ }
+
+ function printableImage(image){
+  const canvas=document.createElement('canvas');
+  const scale=Math.min(1,420/Math.max(image.naturalWidth,image.naturalHeight));
+  canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=canvas.getContext('2d');
+  context.fillStyle='#fff';
+  context.fillRect(0,0,canvas.width,canvas.height);
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const pixels=context.getImageData(0,0,canvas.width,canvas.height);
+  for(let index=0;index<pixels.data.length;index+=4){
+   const tone=.2126*pixels.data[index]+.7152*pixels.data[index+1]+.0722*pixels.data[index+2];
+   const gray=(tone-128)*1.08+128;
+   pixels.data[index]=gray;
+   pixels.data[index+1]=gray;
+   pixels.data[index+2]=gray;
+  }
+  context.putImageData(pixels,0,0);
+  return {value:canvas.toDataURL('image/jpeg',.83),width:canvas.width,height:canvas.height};
+ }
+
+ function mount(root,{rows,isOwner,onBack}){
+  if(!isOwner())return ()=>{};
+  const vocab=window.DMTeacherActivityVocabulary;
+  const catalog=vocab.catalog(rows);
+  const titles=new Map();
+  for(const row of rows){
+   const name=String(row.unit_name||row.unit_title||'').trim();
+   if(name)titles.set(Number(row.sinif)+':'+Number(row.unite),name);
+  }
+  let grade=catalog[0]?.grade,units=[],count=10,custom=false,illustrated=true;
+  let view='setup',tab='student',page=0,issue=null,notice='',operation=null,disposed=false;
+  let questions=[],pool=[],images=new Map(),layout,createPDF;
+  const valid=()=>!disposed&&isOwner();
+  const title=unit=>titles.get(grade+':'+unit)||unit+'. Ünite';
+  const refreshLayout=()=>{layout=pdf.compose({grade,unitTitle:title,questions,images},createPDF);};
+  const cancelled=()=>{operation?.abort();operation=null;};
+  const close=()=>{disposed=true;cancelled();root.replaceChildren();};
+  const back=()=>{close();onBack();};
+  const reset=()=>{cancelled();issue=null;notice='';layout=null;questions=[];pool=[];images=new Map();};
+  const node=(tag,className,text)=>{
+   const el=document.createElement(tag);
+   if(className)el.className=className;
+   if(text!=null)el.textContent=text;
+   return el;
+  };
+  const button=(label,action,style='')=>{
+   const el=node('button',style,label);
+   el.type='button';
+   el.onclick=()=>{if(valid())action();};
+   return el;
+  };
+  function sheet(title,build){
+   const dialog=node('dialog','dm-ws-sheet');
+   dialog.setAttribute('aria-label',title);
+   const heading=node('header');
+   const close=button('Kapat',()=>dialog.close());
+   heading.append(node('h2','',title),close);
+   dialog.append(heading);
+   build(dialog);
+   dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+   root.append(dialog);
+   dialog.showModal();
+   return dialog;
+  }
+  function chooseUnits(){
+   const pending=new Set(units);
+   sheet('Üniteleri Seç',dialog=>{
+    const list=node('fieldset','dm-ws-unit-list');
+    list.append(node('legend','',grade+'. sınıf'));
+    const apply=button('',()=>{
+     units=[...pending].sort((a,b)=>a-b);
+     dialog.close();reset();render(true);
+    },'dm-ws-primary');
+    const update=()=>{
+     apply.textContent=pending.size?pending.size+' Üniteyi Onayla':'Seçimi Kaydet';
+    };
+    for(const unit of catalog.find(item=>item.grade===grade)?.units||[]){
+     const label=node('label','',titles.has(grade+':'+unit)?unit+'. '+title(unit):title(unit));
+     const check=node('input');check.type='checkbox';check.checked=pending.has(unit);
+     check.onchange=()=>{if(check.checked)pending.add(unit);else pending.delete(unit);update();};
+     label.append(check);
+     list.append(label);
+    }
+    update();
+    dialog.append(list,apply);
+   });
+  }
+  async function prepare(available,amount,signal){
+   const selected=takeBalanced(available,units,amount).sort((a,b)=>a.unit-b.unit);
+   const fonts=await pdf.engine();
+   signal.throwIfAborted();
+   const selectedImages=new Map();
+   for(let offset=0;offset<selected.length;offset+=8){
+    await Promise.all(selected.slice(offset,offset+8).map(async q=>{
+     if(q.src){
+      const image=await openImage(q.src,signal);
+      selectedImages.set(q.src,printableImage(image));
+     }
+    }));
+   }
+   signal.throwIfAborted();
+   if(!valid())return;
+   questions=selected;images=selectedImages;pool=available;createPDF=fonts;
+   refreshLayout();
+   view='preview';tab='student';page=0;issue=null;
+  }
+  async function create(reuse){
+   if(operation||!valid()||!units.length||!Number.isInteger(count)||count<1||count>maximum)return;
+   const request=new AbortController();
+   operation=request;notice='';issue=null;render();
+   try{
+    const {signal}=request;
+    let available=reuse?.available;
+    if(!available){
+     const options={rows,grade,units};
+     const words=(await vocab.loadWords(options)).filter(q=>q.en.length<=180&&q.tr.length<=180);
+     if(illustrated){
+      const resolver=window.DMWordImagePool;
+      if(!resolver?.resolve)throw Error('Görsel havuzu yüklenemedi. Tekrar dene.');
+      for(let start=0;start<words.length;start+=12){
+       signal.throwIfAborted();
+       await Promise.all(words.slice(start,start+12).map(async word=>{
+        try{
+         const src=await resolver.resolve(word.en,word.tr,256);
+         if(!src)return;
+         await openImage(src,signal);
+         word.src=src;
+        }catch{signal.throwIfAborted();}
+       }));
+      }
+     }
+     const blanks=illustrated?[]:await window.DMTeacherActivityContent.pool({type:'blank',...options});
+     signal.throwIfAborted();
+     available=makePool(words,{illustrated,blanks});
+    }
+    if(!valid()||request!==operation)return;
+    if(available.length<count)issue={available};
+    else await prepare(available,count,signal);
+   }catch(error){
+    if(!request.signal.aborted&&valid())notice=error.message||'Önizleme hazırlanamadı. Tekrar dene.';
+   }finally{
+    if(request===operation){
+     operation=null;
+     if(valid())render(true);
+    }
+   }
+  }
+  async function replace(index,alternative){
+   if(operation||!valid())return;
+   const request=new AbortController();
+   operation=request;notice='';render();
+   try{
+    const updated=[...questions];
+    updated[index]=alternative;
+    const nextImages=new Map(images);
+    const previous=questions[index];
+    if(alternative.src){
+     const image=await openImage(alternative.src,request.signal);
+     nextImages.set(alternative.src,printableImage(image));
+    }
+    if(previous.src)nextImages.delete(previous.src);
+    if(!valid()||request.signal.aborted)return;
+    const nextLayout=pdf.compose({grade,unitTitle:title,questions:updated,images:nextImages},createPDF);
+    questions=updated;images=nextImages;layout=nextLayout;
+    notice=(index+1)+'. soru değiştirildi.';
+   }catch(error){
+    if(!request.signal.aborted&&valid())notice='Soru değiştirilemedi. Mevcut soru korunuyor.';
+   }finally{
+    if(request===operation){
+     operation=null;
+     if(valid())render(true);
+    }
+   }
+  }
+  function download(dialog,kind,share){
+   if(!valid()||!layout)return;
+   const status=dialog.querySelector('[role="status"]');
+   try{
+    const blob=layout.blob(layout[kind]);
+    const filename='Diji-Medu-'+grade+'-Sinif-'+(kind==='key'?'Cevap-Anahtari':'Calisma-Kagidi')+'.pdf';
+    const file=new File([blob],filename,{type:'application/pdf'});
+    if(share&&navigator.canShare?.({files:[file]})){
+     void navigator.share({files:[file]}).catch(error=>{
+      if(error.name!=='AbortError')status.textContent='PDF paylaşılamadı. İndirme seçeneğini kullanabilirsin.';
+     });
+     return;
+    }
+    const url=URL.createObjectURL(blob);
+    const link=node('a');link.href=url;link.download=filename;
+    dialog.append(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    status.textContent='PDF indirme işlemi başlatıldı.';
+   }catch{
+    status.textContent='PDF hazırlanamadı. Tekrar dene.';
+   }
+  }
+  function pdfOptions(){
+   sheet('PDF Seçenekleri',dialog=>{
+    const lines=node('div','dm-ws-options');
+    for(const [kind,label] of [['student','Öğrenci PDF’sini İndir'],['key','Cevap Anahtarını İndir']]){
+     const item=button(label,()=>download(dialog,kind,false));
+     item.append(node('small','','A4 · '+layout[kind].pages.length+' sayfa'));
+     lines.append(item);
+    }
+    const share=button(tab==='key'?'Cevap Anahtarını Paylaş':'Öğrenci PDF’sini Paylaş',()=>download(dialog,tab,true));
+    if(navigator.share&&navigator.canShare)lines.append(share);
+    const status=node('p','dm-ws-status');status.setAttribute('role','status');
+    dialog.append(lines,status);
+   });
+  }
+  function setup(section){
+   const gradeLabel=node('label','dm-ws-field','Sınıf düzeyi');
+   const select=node('select');
+   for(const {grade} of catalog){
+    const item=node('option','',grade+'. sınıf');item.value=grade;select.append(item);
+   }
+   select.value=grade??'';
+   select.disabled=!catalog.length;
+   select.onchange=()=>{grade=Number(select.value);units=[];reset();render(true);};
+   gradeLabel.append(select);
+   const unitField=node('div','dm-ws-field');
+   const choose=button(units.length?units.length+' ünite seçili  ›':'Ünite seç  ›',chooseUnits);
+   choose.setAttribute('aria-haspopup','dialog');
+   choose.disabled=!grade;
+   unitField.append(node('span','','Üniteler'),choose);
+   const counts=node('fieldset'),options=node('div','dm-ws-choices');
+   counts.append(node('legend','','Soru sayısı'),options);
+   for(const value of [...quickCounts,'Özel']){
+    const pressed=value==='Özel'?custom:!custom&&value===count;
+    const choice=button(String(value),()=>{
+     custom=value==='Özel';
+     if(!custom)count=value;
+     reset();render();
+     if(custom)root.querySelector('.dm-ws-custom input')?.focus();
+    });
+    choice.setAttribute('aria-pressed',String(pressed));options.append(choice);
+   }
+   if(custom){
+    const label=node('label','dm-ws-custom','Özel soru sayısı (1–50)');
+    const input=node('input');input.type='number';input.inputMode='numeric';
+    input.min=1;input.max=maximum;input.step=1;input.value=count||'';
+    input.oninput=()=>{
+     count=input.valueAsNumber;reset();
+     const action=section.querySelector('[data-generate]');
+     if(action)action.disabled=!units.length||!input.validity.valid||!Number.isInteger(count)||count<1;
+     const summary=section.querySelector('.dm-ws-summary');
+     if(summary)summary.textContent=selectionSummary();
+     section.querySelector('.dm-ws-issue')?.remove();
+     if(action)action.hidden=false;
+    };
+    label.append(input);counts.append(label);
+   }
+   const visuals=node('fieldset'),visualOptions=node('div','dm-ws-choices');
+   visuals.append(node('legend','','Görsel tercihi'),visualOptions);
+   for(const value of [true,false]){
+    const control=button(value?'Görselli':'Görselsiz',()=>{illustrated=value;reset();render();});
+    control.setAttribute('aria-pressed',String(illustrated===value));visualOptions.append(control);
+   }
+   if(operation)for(const control of [select,choose,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
+   section.append(gradeLabel,unitField,counts,visuals,node('p','dm-ws-summary',selectionSummary()));
+   if(!catalog.length)section.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. Etkinlikler’i yeniden aç.'));
+   if(issue){
+    const {available}=issue;
+    const box=node('section','dm-ws-issue');
+    const alternatives=node('div','dm-ws-options');
+    box.append(node('h2','',available.length
+     ?available.length+' '+(illustrated?'görselli':'uygun')+' soru var'
+     :'Seçili ünitelerde '+(illustrated?'uygun görselli ':'uygun ')+'soru yok'),
+    node('p','',illustrated?'Ünite ekleyebilir veya görselsiz devam edebilirsin.':'Ünite ekleyebilir veya soru sayısını değiştirebilirsin.'));
+    if(available.length)alternatives.append(button(available.length+' Soruyla Devam Et',()=>{
+     const previous=issue;
+     count=available.length;custom=!quickCounts.includes(count);
+     void create(previous);
+    },'dm-ws-primary'));
+    alternatives.append(button('Ünite Ekle',chooseUnits));
+    if(illustrated)alternatives.append(button('Görselsize Geç',()=>{illustrated=false;reset();void create();}));
+    box.append(alternatives);
+    section.append(box);
+   }
+   const footer=node('footer','dm-ws-footer');
+   const generate=button(operation?'Hazırlanıyor…':'Önizleme Oluştur',()=>void create(),'dm-ws-primary');
+   generate.dataset.generate='';
+   generate.hidden=!!issue;
+   generate.disabled=!!operation||!units.length||!Number.isInteger(count)||count<1||count>maximum;
+   footer.append(generate);section.append(footer);
+  }
+  function selectionSummary(){
+   const amount=Number.isInteger(count)&&count>0&&count<=maximum?count+' soru':'1–50 soru seç';
+   return amount+' · '+units.length+' ünite';
+  }
+  function preview(section){
+   const buttons=node('div','dm-ws-choices');
+   for(const [kind,label] of [['student','Öğrenci PDF’si'],['key','Cevap Anahtarı']]){
+    const choice=button(label,()=>{tab=kind;page=0;render();});
+    choice.setAttribute('aria-pressed',String(tab===kind));buttons.append(choice);
+   }
+   const edition=layout[tab];
+   const viewer=node('div','dm-ws-viewer');
+   const total=edition.pages.length;
+   page=Math.min(page,total-1);
+   viewer.append(pdf.pageElement(edition.pages[page],edition.title+' · '+(page+1)+'. sayfa'));
+   const pager=node('div','dm-ws-pager');
+   const previous=button('‹',()=>{page--;render();}),next=button('›',()=>{page++;render();});
+   previous.setAttribute('aria-label','Önceki sayfa');next.setAttribute('aria-label','Sonraki sayfa');
+   previous.disabled=page===0;next.disabled=page===total-1;
+   pager.append(previous,node('span','',(page+1)+' / '+total),next);
+   const footer=node('footer','dm-ws-footer');
+   footer.append(button('Soruları Düzenle',()=>{view='edit';notice='';render(true);}),
+    button('PDF Seçenekleri',pdfOptions,'dm-ws-primary'));
+   section.append(buttons,viewer,pager,footer);
+  }
+  function edit(section){
+   const used=new Set(questions.map(q=>q.id));
+   for(const [index,item] of questions.entries()){
+    const card=node('article','dm-ws-edit-item');
+    card.append(node('h2','',(index+1)+'. '+item.en),node('p','',title(item.unit)));
+    if(item.src){
+     const image=node('img');image.alt='Soru görseli';image.src=images.get(item.src).value;card.append(image);
+    }
+    const alternative=pool.find(q=>q.unit===item.unit&&!used.has(q.id));
+    const control=button('Soruyu Değiştir',()=>void replace(index,alternative));
+    control.disabled=!alternative||!!operation;
+    card.append(control);
+    if(!alternative)card.append(node('small','','Bu ünitede kullanılmamış uygun soru yok.'));
+    section.append(card);
+   }
+   const footer=node('footer','dm-ws-footer');
+   const done=button('Önizlemeye Dön',()=>{view='preview';page=0;notice='';render(true);},'dm-ws-primary');
+   done.disabled=!!operation;footer.append(done);section.append(footer);
+  }
+  function render(focus=false){
+   if(!valid())return;
+   const section=node('section','dm-worksheet');
+   const header=node('header','dm-ws-head');
+   const exit=button('‹ Geri',()=>{
+    if(view==='setup'){back();return;}
+    cancelled();notice='';view=view==='edit'?'preview':'setup';render(true);
+   });
+   const heading=node('h1','',view==='setup'?'Çalışma Kâğıdı':view==='edit'?'Soruları Düzenle':'PDF Önizleme');
+   heading.tabIndex=-1;
+   header.append(exit,heading);
+   section.append(header);
+   if(view!=='setup'){
+    const distribution=units.map(unit=>[unit,questions.filter(q=>q.unit===unit).length]).filter(([,total])=>total);
+    section.append(node('p','dm-ws-summary',questions.length+' soru · '+distribution.length+' ünite'));
+    section.append(node('p','dm-ws-distribution',distribution.map(([unit,total])=>title(unit)+' ('+total+')').join(' · ')));
+   }
+   const status=node('p','dm-ws-status',operation?'İçerik hazırlanıyor…':notice);
+   status.setAttribute('role','status');section.append(status);
+   if(view==='setup')setup(section);
+   else if(view==='preview')preview(section);
+   else edit(section);
+   root.replaceChildren(section);
+   if(focus)heading.focus({preventScroll:true});
+  }
+  render(true);
+  return close;
+ }
+ window.DMTeacherWorksheet={mount};
+})();

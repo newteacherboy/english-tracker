@@ -8,6 +8,7 @@
   const vocab=window.DMTeacherActivityVocabulary;
   const content=window.DMTeacherActivityContent;
   const document=root.ownerDocument;
+  let disposeWorksheet;
   const plan=vocab.catalog(rows);
   let revision=0,notice='',mode='catalog',chosen='picture',grade=plan[0]?.grade,units=[],draft,available=[],count=0,busy=false,records=[];
   const node=(tag,className,text)=>{
@@ -129,6 +130,19 @@
    else heading.prepend(button('‹ Geri',()=>open(chosen,mode==='preview'?'builder':'catalog')));
    page.append(heading,node('small','dm-activity-studio-preview','Öğretmen hesabına kaydedilir.'));
    if(mode==='catalog'||mode==='saved'){
+    const worksheet=node('section','dm-ws-entry');
+    const startWorksheet=button('Hazırla',()=>{
+     if(!isOwner())return;
+     revision++;
+     disposeWorksheet=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack(){
+      disposeWorksheet=null;
+      render();
+     }});
+    });
+    startWorksheet.setAttribute('aria-label','Çalışma Kâğıdı Hazırla');
+    worksheet.append(node('h2','','Çalışma Kâğıdı Oluştur'),
+     node('p','','Sınıfına uygun, yazdırılabilir PDF hazırla.'),startWorksheet);
+    page.append(worksheet);
     const tabs=node('div','dm-activity-studio-tabs');
     const ready=button('Hazır Etkinlikler',()=>open(chosen,'catalog'));
     const own=button('Etkinliklerim',saved);
@@ -182,7 +196,7 @@
    root.replaceChildren(page);
   }
   render();
-  return ()=>{revision++;root.replaceChildren();};
+  return ()=>{revision++;disposeWorksheet?.();root.replaceChildren();};
  }
  window.DMTeacherActivityStudio={mount};
 })();

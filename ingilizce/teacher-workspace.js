@@ -228,8 +228,12 @@ function dmOpenActivityStudio(){
   document.head.append(el);
  });
  async function assets(){
-  await Promise.all(['picture','studio'].map(name=>load('teacher-activity-'+name+'.css?v=2',true)));
-  for(const name of ['generator','vocabulary','content','player','studio','storage'])await load('teacher-activity-'+name+'.js?v=3');
+  await Promise.all([
+   ...['picture','studio'].map(name=>load('teacher-activity-'+name+'.css?v=2',true)),
+   load('teacher-worksheet.css?v=1',true)
+  ]);
+  for(const name of ['generator','vocabulary','content','player','storage'])await load('teacher-activity-'+name+'.js?v=3');
+  for(const name of ['teacher-worksheet-questions','teacher-worksheet-pdf','teacher-worksheet','teacher-activity-studio'])await load(name+'.js?v=worksheet-1');
  }
  dmActivityAssets??=assets().catch(error=>{dmActivityAssets=null;throw error;});
  void dmActivityAssets.then(async()=>{
