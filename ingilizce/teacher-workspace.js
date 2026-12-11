@@ -215,19 +215,33 @@ function dmOpenWorksheet(){
  const heading=document.createElement('h1');
  heading.textContent='İçerik Oluştur';
  const close=document.createElement('button');
- close.type='button';close.textContent='‹ Geri';close.onclick=()=>dialog.close();
+ close.type='button';close.textContent='‹';close.className='dm-ws-back';close.setAttribute('aria-label','Geri');close.onclick=()=>dialog.close();
  const status=document.createElement('p');
  status.setAttribute('role','status');
  status.textContent='Çalışma kâğıdı yükleniyor…';
- section.append(close,heading,status);root.append(section);
+ const header=document.createElement('header');header.className='dm-ws-head';header.append(close,heading);
+ status.className='dm-ws-content';
+ section.append(header,status);root.append(section);
  dialog.append(root);document.body.append(dialog);
  dialog.showModal();
+ const viewport=window.visualViewport;
+ const fitViewport=()=>{
+  dialog.style.setProperty('--ws-viewport-top',(viewport?.offsetTop||0)+'px');
+  dialog.style.setProperty('--ws-viewport-height',(viewport?.height||window.innerHeight)+'px');
+ };
+ fitViewport();
+ viewport?.addEventListener('resize',fitViewport);
+ viewport?.addEventListener('scroll',fitViewport);
+ window.addEventListener('resize',fitViewport);
  const tab=$('tpTeacherDock')?.querySelector('[data-content-tab]');
  tab?.setAttribute('aria-expanded','true');
  let dispose;
  const checkAccess=setInterval(()=>{if(!isOwner())dialog.close();},500);
  dialog.addEventListener('close',()=>{
   clearInterval(checkAccess);
+  viewport?.removeEventListener('resize',fitViewport);
+  viewport?.removeEventListener('scroll',fitViewport);
+  window.removeEventListener('resize',fitViewport);
   dispose?.();
   dialog.remove();
   tab?.setAttribute('aria-expanded','false');
@@ -244,12 +258,12 @@ function dmOpenWorksheet(){
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
    load('teacher-worksheet-questions.js?v=worksheet-1'),
-   load('teacher-worksheet.css?v=content-creation'),
+   load('teacher-worksheet.css?v=worksheet-layout-2',true),
    load('teacher-worksheet-pdf.js?v=worksheet-1')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=content-creation')
+   load('teacher-worksheet.js?v=worksheet-layout-2')
   ]);
  }
  dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});

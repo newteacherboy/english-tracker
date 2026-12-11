@@ -1,91 +1,187 @@
-#dmWorksheetDialog {
- position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
- margin:0;border:0;background:#fff;box-sizing:border-box;overflow:auto;
- padding:max(12px,var(--dm-ios-top-safe,0px),env(safe-area-inset-top))
-  max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));
-}
-#dmWorksheetDialog > div {min-height:100%}
-.dm-worksheet .dm-ws-tool-heading {font-size:17px}
-.dm-worksheet,.dm-ws-sheet {
- --ws-ink:#2a202e;
- --ws-border:#e7dce4;
- --ws-accent:#bc392f;
- --ws-peach:#fff1ed;
+#dmWorksheetDialog,
+#dmWorksheetDialog .dm-ws-sheet {
+ --ws-ink:#17151b;
+ --ws-border:#d5d5dc;
+ --ws-accent:#c4313b;
+ --ws-tint:#fdebea;
+ --ws-gutter:clamp(16px,4vw,28px);
+ box-sizing:border-box;
  color:var(--ws-ink);
  background:#fff;
- font:500 15px/1.42 Nunito,system-ui,sans-serif;
- box-sizing:border-box;
+ font:500 15px/1.4 system-ui,sans-serif;
 }
-.dm-worksheet {
+#dmWorksheetDialog {
+ position:fixed;
+ inset:var(--ws-viewport-top,0px) 0 auto;
+ width:100%;
+ height:var(--ws-viewport-height,100dvh);
+ max-width:none;
+ max-height:none;
+ margin:0;
+ padding:max(var(--dm-ios-top-safe,0px),env(safe-area-inset-top))
+  env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+ border:0;
+ overflow:hidden;
+}
+#dmWorksheetDialog > div {height:100%;min-height:0}
+#dmWorksheetDialog .dm-worksheet {
+ display:grid;
+ grid-template-rows:auto minmax(0,1fr) auto;
+ width:min(100%,620px);
+ height:100%;
+ margin:0 auto;
+}
+#dmWorksheetDialog :is(h1,h2,p,fieldset,ul) {margin:0}
+#dmWorksheetDialog .dm-ws-head {
+ display:flex;
+ align-items:center;
+ gap:8px;
+ min-width:0;
+ padding:8px var(--ws-gutter) 6px;
+}
+#dmWorksheetDialog .dm-ws-head h1 {
+ font-size:clamp(21px,5vw,27px);
+ font-weight:800;
+ line-height:1.2;
+}
+#dmWorksheetDialog .dm-ws-tool-heading {font-size:clamp(21px,5.4vw,28px);line-height:1.18}
+#dmWorksheetDialog h2 {font-size:18px}
+#dmWorksheetDialog .dm-ws-content {
  display:grid;
  align-content:start;
- gap:13px;
- max-width:620px;
- min-height:100%;
- margin:auto;
- padding:8px clamp(10px,4vw,28px) 0;
+ gap:clamp(12px,2vh,19px);
+ min-width:0;
+ min-height:0;
+ padding:10px var(--ws-gutter) 14px;
+ overflow:auto;
+ overscroll-behavior:contain;
 }
-.dm-worksheet :is(h1,h2,p,fieldset),.dm-ws-sheet :is(h2,p,fieldset) {margin:0}
-.dm-worksheet h1 {font-size:clamp(22px,5.8vw,31px);line-height:1.13}
-.dm-worksheet h2,.dm-ws-sheet h2 {font-size:17px}
-.dm-ws-head,.dm-ws-sheet header {display:flex;align-items:center;gap:12px}
-.dm-ws-sheet header {justify-content:space-between}
-.dm-worksheet :is(button,input,select),.dm-ws-sheet button {
- min-height:44px;
+#dmWorksheetDialog :is(button,input,select) {
+ min-height:46px;
  box-sizing:border-box;
  border:1px solid var(--ws-border);
- border-radius:12px;
+ border-radius:10px;
  padding:8px 12px;
  color:inherit;
  background:#fff;
- font:700 14px/1.23 Nunito,system-ui,sans-serif;
+ font:700 15px/1.25 system-ui,sans-serif;
 }
-.dm-worksheet :is(button,select),.dm-ws-sheet button {cursor:pointer}
-.dm-worksheet button:disabled,.dm-ws-sheet button:disabled {opacity:.5;cursor:default}
-.dm-worksheet :focus-visible,.dm-ws-sheet :focus-visible {outline:2px solid var(--ws-accent);outline-offset:2px}
-.dm-worksheet h1:focus {outline:none}
-.dm-worksheet button[aria-pressed="true"] {border-color:var(--ws-accent);background:var(--ws-peach);color:#8d251f}
-.dm-worksheet button.dm-ws-primary,.dm-ws-sheet button.dm-ws-primary {
- background:var(--ws-accent);border-color:var(--ws-accent);color:#fff;
+#dmWorksheetDialog :is(button,select) {cursor:pointer;touch-action:manipulation}
+#dmWorksheetDialog :is(button,select):disabled {opacity:.5;cursor:default}
+#dmWorksheetDialog :focus-visible {outline:2px solid var(--ws-accent);outline-offset:2px}
+#dmWorksheetDialog h1:focus {outline:none}
+#dmWorksheetDialog :is(.dm-ws-back,.dm-ws-unit-trigger)::after {
+ content:"";
+ display:inline-block;
+ width:8px;
+ height:8px;
+ border:solid currentColor;
+ border-width:0 2px 2px 0;
+ transform:rotate(-45deg);
 }
-.dm-ws-field {display:grid;gap:5px;font-weight:800}
-.dm-ws-field :is(select,button) {width:100%;text-align:left}
-.dm-worksheet fieldset,.dm-ws-sheet fieldset {padding:0;border:0;min-width:0}
-.dm-worksheet legend,.dm-ws-sheet legend {padding:0;margin-bottom:5px;font-weight:800}
-.dm-ws-choices,.dm-ws-footer {display:flex;gap:7px}
-.dm-ws-choices button,.dm-ws-footer button {flex:1;min-width:0;padding-inline:5px}
-.dm-ws-custom {display:flex;align-items:center;gap:10px;margin-top:7px;font-size:13px}
-.dm-ws-custom input {width:80px;padding:7px 8px}
-.dm-ws-summary {background:var(--ws-peach);padding:8px 12px;border-radius:11px;text-align:center;font-weight:800}
-.dm-ws-distribution,.dm-ws-status {font-size:13px;color:#604f61;overflow-wrap:anywhere}
-.dm-ws-status:not(:empty) {padding:7px 9px;background:#f8f2f5;border-radius:8px}
-.dm-ws-status:empty {display:none}
-.dm-ws-footer {
- position:sticky;bottom:0;background:#fff;z-index:1;
- margin-top:auto;padding:8px 0 max(8px,env(safe-area-inset-bottom)); 
+#dmWorksheetDialog .dm-ws-back {
+ width:44px;
+ min-width:44px;
+ min-height:44px;
+ padding:0;
+ border-color:transparent;
+ font-size:0;
+ margin-left:-8px;
 }
-.dm-ws-issue {background:#fff4df;color:#623b14;border-radius:12px;padding:12px}
-.dm-ws-issue p {margin:3px 0 9px}
-.dm-ws-options,.dm-ws-unit-list {display:grid;gap:7px}
-.dm-ws-options small {display:block;color:#604f61;margin-top:4px;font-size:12px}
-.dm-ws-options button {text-align:left}
-.dm-ws-viewer {max-width:455px;width:100%;box-sizing:border-box;margin:auto;background:#f4f0f2;padding:8px;border-radius:9px}
-.dm-ws-paper {display:block;width:100%;height:auto;background:white;box-shadow:0 1px 5px #0002}
-.dm-ws-pager {display:flex;justify-content:center;align-items:center;gap:12px}
-.dm-ws-pager button {min-width:44px;font-size:20px}
-.dm-ws-edit-item {
+#dmWorksheetDialog .dm-ws-back::after {transform:rotate(135deg)}
+#dmWorksheetDialog .dm-ws-unit-trigger {display:flex;justify-content:space-between;align-items:center;gap:10px}
+#dmWorksheetDialog button:where([aria-pressed="true"],.dm-ws-primary) {
+ border-color:var(--ws-accent);
+ color:#fff;
+ background:var(--ws-accent);
+}
+#dmWorksheetDialog .dm-ws-secondary {border-color:var(--ws-accent);color:var(--ws-accent)}
+#dmWorksheetDialog .dm-ws-field {display:grid;min-width:0;gap:6px;font-weight:750}
+#dmWorksheetDialog .dm-ws-field :is(select,button) {width:100%;text-align:left;font-size:16px}
+#dmWorksheetDialog .dm-ws-selected-units {
+ display:flex;
+ flex-wrap:wrap;
+ gap:6px;
+ padding:0;
+ list-style:none;
+}
+#dmWorksheetDialog .dm-ws-selected-units li {
+ max-width:100%;
+ padding:3px 10px;
+ border-radius:20px;
+ background:var(--ws-tint);
+ font:600 13px/1.4 system-ui,sans-serif;
+ overflow-wrap:anywhere;
+}
+#dmWorksheetDialog fieldset {padding:0;border:0;min-width:0}
+#dmWorksheetDialog legend {padding:0;margin-bottom:6px;font-weight:750}
+#dmWorksheetDialog :is(.dm-ws-choices,.dm-ws-footer) {display:flex;gap:7px}
+#dmWorksheetDialog :is(.dm-ws-choices,.dm-ws-footer) button {
+ flex:1 1 0;
+ min-width:0;
+ padding-inline:5px;
+ font-size:clamp(13px,3.6vw,16px);
+}
+#dmWorksheetDialog .dm-ws-custom {display:flex;align-items:center;gap:10px;margin-top:7px;font-size:13px}
+#dmWorksheetDialog .dm-ws-custom input {width:84px;font-size:16px}
+#dmWorksheetDialog :is(.dm-ws-summary,.dm-ws-status) {font-size:14px;color:#54525d;overflow-wrap:anywhere}
+#dmWorksheetDialog .dm-ws-status:not(:empty) {padding:7px 9px;background:#f4f3f5;border-radius:8px}
+#dmWorksheetDialog .dm-ws-status:empty {display:none}
+#dmWorksheetDialog .dm-ws-footer {
+ border-top:1px solid #ececf0;
+ padding:10px var(--ws-gutter) 12px;
+ background:#fff;
+}
+#dmWorksheetDialog .dm-ws-footer:not(:has(button:not([hidden]))) {display:none}
+#dmWorksheetDialog .dm-ws-footer button {min-height:50px}
+#dmWorksheetDialog .dm-ws-issue {background:#fff4df;color:#623b14;border-radius:12px;padding:12px}
+#dmWorksheetDialog .dm-ws-issue p {margin:3px 0 9px}
+#dmWorksheetDialog :is(.dm-ws-options,.dm-ws-unit-list) {display:grid;gap:7px}
+#dmWorksheetDialog .dm-worksheet[data-view="preview"] .dm-ws-content {
+ align-content:stretch;
+ grid-template-rows:auto minmax(164px,1fr) auto;
+ gap:10px;
+}
+#dmWorksheetDialog .dm-worksheet[data-view="preview"] .dm-ws-content > .dm-ws-status {grid-row:3}
+#dmWorksheetDialog .dm-ws-viewer {
+ display:grid;
+ grid-template-rows:minmax(0,1fr) auto;
+ gap:8px;
+ min-height:0;
+ padding:8px;
+ background:#eeeef2;
+ border-radius:10px;
+}
+#dmWorksheetDialog .dm-ws-viewport {display:grid;place-items:center;container-type:size;min-height:0}
+#dmWorksheetDialog .dm-ws-paper {
+ display:block;
+ width:min(100%,455px,70.7cqh);
+ height:auto;
+ aspect-ratio:210/297;
+ background:#fff;
+ box-shadow:0 1px 5px #0002;
+}
+#dmWorksheetDialog .dm-ws-pager {display:flex;justify-content:center;align-items:center;gap:12px}
+#dmWorksheetDialog .dm-ws-pager button {min-width:44px;min-height:44px;font-size:20px}
+#dmWorksheetDialog .dm-ws-edit-item {
  display:grid;gap:6px;padding:12px;border:1px solid var(--ws-border);border-radius:12px;overflow-wrap:anywhere;
 }
-.dm-ws-edit-item img {max-width:108px;max-height:80px;object-fit:contain}
-.dm-ws-edit-item button {justify-self:start}
-.dm-ws-sheet {
+#dmWorksheetDialog .dm-ws-edit-item img {max-width:108px;max-height:80px;object-fit:contain}
+#dmWorksheetDialog .dm-ws-edit-item button {justify-self:start}
+#dmWorksheetDialog .dm-ws-sheet {
  position:fixed;inset:auto 0 0;
- width:min(100%,580px);max-width:100%;max-height:78dvh;
- overflow:auto;margin:0 auto;border:0;border-radius:20px 20px 0 0;
+ width:min(100%,580px);max-width:100%;max-height:75dvh;
+ margin:0 auto;border:0;border-radius:20px 20px 0 0;
  padding:14px 16px max(16px,env(safe-area-inset-bottom));
  box-shadow:0 0 30px #0003;
+ overflow:hidden;
 }
-.dm-ws-sheet[open] {display:grid;gap:10px}
-.dm-ws-sheet::backdrop {background:rgb(26 19 26 / 50%)}
-.dm-ws-unit-list label {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:3px 5px;border-bottom:1px solid var(--ws-border);cursor:pointer}
-.dm-ws-unit-list input {width:22px;height:22px;flex:none;accent-color:var(--ws-accent)}
+#dmWorksheetDialog .dm-ws-sheet[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px}
+#dmWorksheetDialog .dm-ws-sheet::backdrop {background:rgb(26 19 26 / 50%)}
+#dmWorksheetDialog .dm-ws-sheet header {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#dmWorksheetDialog .dm-ws-unit-list {overflow:auto;overscroll-behavior:contain}
+#dmWorksheetDialog .dm-ws-unit-list label {
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ min-height:46px;padding:3px 5px;border-bottom:1px solid var(--ws-border);cursor:pointer;
+}
+#dmWorksheetDialog .dm-ws-unit-list input {width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ws-accent)}

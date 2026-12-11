@@ -244,8 +244,8 @@
     exporting=false;
    }
   }
-  function setup(section){
-   const gradeLabel=node('label','dm-ws-field','Sınıf düzeyi');
+  function setup(content,footer){
+   const gradeLabel=node('label','dm-ws-field','Sınıf');
    const select=node('select');
    for(const {grade} of catalog){
     const item=node('option','',grade+'. sınıf');item.value=grade;select.append(item);
@@ -255,10 +255,16 @@
    select.onchange=()=>{grade=Number(select.value);units=[];reset();render(true);};
    gradeLabel.append(select);
    const unitField=node('div','dm-ws-field');
-   const choose=button(units.length?units.length+' ünite seçili  ›':'Ünite seç  ›',chooseUnits);
+   const choose=button(units.length?units.length+' ünite seçili':'Ünite seç',chooseUnits,'dm-ws-unit-trigger');
    choose.setAttribute('aria-haspopup','dialog');
    choose.disabled=!grade;
    unitField.append(node('span','','Üniteler'),choose);
+   if(units.length){
+    const selected=node('ul','dm-ws-selected-units');
+    selected.setAttribute('aria-label','Seçili üniteler');
+    for(const unit of units)selected.append(node('li','',title(unit)));
+    unitField.append(selected);
+   }
    const counts=node('fieldset'),options=node('div','dm-ws-choices');
    counts.append(node('legend','','Soru sayısı'),options);
    for(const value of [...quickCounts,'Özel']){
@@ -277,11 +283,11 @@
     input.min=1;input.max=maximum;input.step=1;input.value=count||'';
     input.oninput=()=>{
      count=input.valueAsNumber;reset();
-     const action=section.querySelector('[data-generate]');
+     const action=footer.querySelector('[data-generate]');
      if(action)action.disabled=!units.length||!input.validity.valid||!Number.isInteger(count)||count<1;
-     const summary=section.querySelector('.dm-ws-summary');
+     const summary=content.querySelector('.dm-ws-summary');
      if(summary)summary.textContent=selectionSummary();
-     section.querySelector('.dm-ws-issue')?.remove();
+     content.querySelector('.dm-ws-issue')?.remove();
      if(action)action.hidden=false;
     };
     label.append(input);counts.append(label);
@@ -293,8 +299,8 @@
     control.setAttribute('aria-pressed',String(illustrated===value));visualOptions.append(control);
    }
    if(operation)for(const control of [select,choose,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
-   section.append(gradeLabel,unitField,counts,visuals,node('p','dm-ws-summary',selectionSummary()));
-   if(!catalog.length)section.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
+   content.append(gradeLabel,unitField,counts,visuals,node('p','dm-ws-summary',selectionSummary()));
+   if(!catalog.length)content.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
    if(issue){
     const {available}=issue;
     const box=node('section','dm-ws-issue');
@@ -311,20 +317,19 @@
     alternatives.append(button('Ünite Ekle',chooseUnits));
     if(illustrated)alternatives.append(button('Görselsize Geç',()=>{illustrated=false;reset();void create();}));
     box.append(alternatives);
-    section.append(box);
+    content.append(box);
    }
-   const footer=node('footer','dm-ws-footer');
    const generate=button(operation?'Hazırlanıyor…':'Önizleme Oluştur',()=>void create(),'dm-ws-primary');
    generate.dataset.generate='';
    generate.hidden=!!issue;
    generate.disabled=!!operation||!units.length||!Number.isInteger(count)||count<1||count>maximum;
-   footer.append(generate);section.append(footer);
+   footer.append(generate);
   }
   function selectionSummary(){
    const amount=Number.isInteger(count)&&count>0&&count<=maximum?count+' soru':'1–50 soru seç';
-   return amount+' · '+units.length+' ünite';
+   return [grade&&grade+'. sınıf',units.length+' ünite',amount].filter(Boolean).join(' · ');
   }
-  function preview(section){
+  function preview(content,footer){
    const buttons=node('div','dm-ws-choices');
    for(const [kind,label] of [['student','Öğrenci PDF’si'],['key','Cevap Anahtarı']]){
     const choice=button(label,()=>{tab=kind;page=0;render();});
@@ -334,20 +339,21 @@
    const viewer=node('div','dm-ws-viewer');
    const total=edition.pages.length;
    page=Math.min(page,total-1);
-   viewer.append(pdf.pageElement(edition.pages[page],edition.title+' · '+(page+1)+'. sayfa'));
+   const paper=node('div','dm-ws-viewport');
+   paper.append(pdf.pageElement(edition.pages[page],edition.title+' · '+(page+1)+'. sayfa'));
    const pager=node('div','dm-ws-pager');
    const previous=button('‹',()=>{page--;render();}),next=button('›',()=>{page++;render();});
    previous.setAttribute('aria-label','Önceki sayfa');next.setAttribute('aria-label','Sonraki sayfa');
    previous.disabled=page===0;next.disabled=page===total-1;
    pager.append(previous,node('span','',(page+1)+' / '+total),next);
-   const footer=node('footer','dm-ws-footer');
+   viewer.append(paper,pager);
    const status=node('p','dm-ws-status');
    status.setAttribute('role','status');
-   footer.append(button('Soruları Düzenle',()=>{view='edit';notice='';render(true);}),
+   footer.append(button('Soruları Düzenle',()=>{view='edit';notice='';render(true);},'dm-ws-secondary'),
     button(tab==='key'?'Cevap Anahtarını İndir':'PDF’yi İndir',()=>void download(tab,status),'dm-ws-primary'));
-   section.append(buttons,viewer,pager,status,footer);
+   content.append(buttons,viewer,status);
   }
-  function edit(section){
+  function edit(content,footer){
    const used=new Set(questions.map(q=>q.id));
    for(const [index,item] of questions.entries()){
     const card=node('article','dm-ws-edit-item');
@@ -360,38 +366,40 @@
     control.disabled=!alternative||!!operation;
     card.append(control);
     if(!alternative)card.append(node('small','','Bu ünitede kullanılmamış uygun soru yok.'));
-    section.append(card);
+    content.append(card);
    }
-   const footer=node('footer','dm-ws-footer');
    const done=button('Önizlemeye Dön',()=>{view='preview';page=0;notice='';render(true);},'dm-ws-primary');
-   done.disabled=!!operation;footer.append(done);section.append(footer);
+   done.disabled=!!operation;footer.append(done);
   }
   function render(focus=false){
    if(!valid())return;
+   const previousContent=root.querySelector('.dm-ws-content');
+   const scrollTop=root.firstElementChild?.dataset.view===view?previousContent?.scrollTop??0:0;
    const section=node('section','dm-worksheet');
+   section.dataset.view=view;
+   const content=node('div','dm-ws-content');
+   const footer=node('footer','dm-ws-footer');
    const header=node('header','dm-ws-head');
-   const exit=button('‹ Geri',()=>{
+   const exit=button('',()=>{
     if(view==='setup'){back();return;}
     cancelled();notice='';view=view==='edit'?'preview':'setup';render(true);
-   });
+   },'dm-ws-back');
+   exit.setAttribute('aria-label','Geri');
    const heading=node('h1','',view==='setup'?'İçerik Oluştur':view==='edit'?'Soruları Düzenle':'PDF Önizleme');
    heading.tabIndex=-1;
    header.append(exit,heading);
-   section.append(header);
-   if(view!=='setup'){
-    const distribution=units.map(unit=>[unit,questions.filter(q=>q.unit===unit).length]).filter(([,total])=>total);
-    section.append(node('p','dm-ws-summary',questions.length+' soru · '+distribution.length+' ünite'));
-    section.append(node('p','dm-ws-distribution',distribution.map(([unit,total])=>title(unit)+' ('+total+')').join(' · ')));
-   }
    const status=node('p','dm-ws-status',operation?'İçerik hazırlanıyor…':notice);
-   status.setAttribute('role','status');section.append(status);
+   status.setAttribute('role','status');content.append(status);
    if(view==='setup'){
-    section.append(node('h2','dm-ws-tool-heading','Çalışma Kâğıdı Oluştur'));
-    setup(section);
+    content.append(node('h2','dm-ws-tool-heading','Çalışma Kâğıdı Oluştur'));
+    setup(content,footer);
    }
-   else if(view==='preview')preview(section);
-   else edit(section);
+   else if(view==='preview')preview(content,footer);
+   else edit(content,footer);
+   section.append(header,content,footer);
    root.replaceChildren(section);
+   content.scrollTop=scrollTop;
+   if(issue&&view==='setup')content.scrollTop=content.scrollHeight;
    if(focus)heading.focus({preventScroll:true});
   }
   render(true);
