@@ -37,6 +37,20 @@
   return {value:canvas.toDataURL('image/jpeg',.83),width:canvas.width,height:canvas.height};
  }
 
+ async function officialPapi(signal){
+  const markup=window.dmPapiSplash?.characterMarkup?.();
+  if(!markup)throw Error('Giriş Papi görseli yüklenemedi. İçerik Oluştur’u yeniden aç.');
+  // Parse with the SVG namespace, then remove alternative animated facial layers.
+  const parsed=new DOMParser().parseFromString(markup.replace('<svg ','<svg xmlns="http://www.w3.org/2000/svg" '),'image/svg+xml');
+  const svg=parsed.documentElement;
+  if(svg.localName!=='svg')throw Error('Papi görseli hazırlanamadı.');
+  svg.setAttribute('viewBox','70 30 260 360');
+  svg.setAttribute('width','520');svg.setAttribute('height','720');
+  for(const el of svg.querySelectorAll('.p-lid,.p-eyeHappy,.p-eyeClosed,.p-fx,.p-glasses,.p-mouth'))el.remove();
+  const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
+  try{return printableImage(await openImage(url,signal));}finally{URL.revokeObjectURL(url);}
+ }
+
  function mount(root,{rows,isOwner,onBack,assignmentApi,classes}){
   if(!isOwner())return ()=>{};
   const vocab=window.DMTeacherActivityVocabulary;
@@ -117,7 +131,7 @@
      }
     }));
    }
-   const brand=printableImage(await openImage('papi-loading.webp',signal));
+   const brand=await officialPapi(signal);
    signal.throwIfAborted();
    if(!valid())return;
    brandImage=brand;

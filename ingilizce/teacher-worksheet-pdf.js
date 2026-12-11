@@ -1,7 +1,7 @@
 /* A single paginated layout supplies both the on-screen proof and the vector PDF. */
 (() => {
  'use strict';
- const width=210,height=297,left=15,right=195,footer=251,pt=72/25.4;
+ const width=210,height=297,left=12,right=198,gap=7,columnWidth=(right-left-gap)/2,pt=72/25.4;
  const family='Worksheet Noto';
  const weights={normal:'Regular',bold:'Bold'};
  const requested=(file)=>fetch(file,{signal:AbortSignal.timeout(12000)}).then(response=>{
@@ -45,98 +45,113 @@
  function compose({grade,unitTitle,questions,images,brandImage},createPDF){
   const {labels,printable}=window.DMTeacherWorksheetQuestions;
   const {blocks,answers}=printable(questions);
-  const measure=createPDF(), size=grade<=3?4.6:4.15;
+  const measure=createPDF(), size=grade<=3?3.9:3.6;
   const units=[...new Set(questions.map(question=>question.unit))];
   const titles=units.map(unitTitle).join(' / ');
   const subtitle=grade+'. sınıf · '+(titles.length<=170?titles:units.length+' ünite');
   function layout(key){
    const title=key?'Cevap Anahtarı':'İngilizce Çalışma Kâğıdı';
-   const pages=[];
-   let page,y;
-   const text=(value,x,y,size=4.15,style='normal',color='#20222b')=>page.push({type:'text',value,x,y,size,style,color});
-   const line=(x,y,x2,y2=y)=>page.push({type:'line',x,y,x2,y2});
+   const pages=[],items=key?answers:blocks;
+   let page,y,top,col,x,edge;
+   const text=(value,x,y,size=3.6,style='normal',color='#20222b')=>page.push({type:'text',value,x,y,size,style,color});
+   const line=(x,y,x2,y2=y,color='#c9cbd0')=>page.push({type:'line',x,y,x2,y2,color});
    function wrap(value,space,em,style='normal'){
     measure.setFont('WorksheetNoto',style).setFontSize(em*pt);
-    return measure.splitTextToSize(value,space);
+    return measure.splitTextToSize(String(value),space);
    }
    function paragraph(value,x,y,space,em,style='normal'){
     const lines=wrap(value,space,em,style);
-    for(const [index,value] of lines.entries())text(value,x,y+index*(em+1.2),em,style);
-    return y+lines.length*(em+1.2);
+    for(const [index,value] of lines.entries())text(value,x,y+index*(em+.85),em,style);
+    return y+lines.length*(em+.85);
    }
-   function newPage(){
-    page=[];pages.push(page);
-    text('Diji-Medu',left,13,3.5,'bold','#c4313b');
-    text(title,left,24,6.2,'bold','#224e57');
-    y=paragraph(subtitle,left,32,right-left,3.7)+2;
-    if(!key&&pages.length===1){
-     text('Ad Soyad',left,y);line(40,y,112,y);
-     text('Sınıf',119,y);line(131,y,146,y);
-     text('Tarih',153,y);line(166,y,right,y);
-     y+=7;
+   function column(index){col=index;x=left+col*(columnWidth+gap);edge=x+columnWidth;y=top;}
+   function newPage(first){
+    page=[];
+    text('Diji-Medu',left,10,3.4,'bold','#c4313b');
+    text(title,left,18,5.2,'bold','#224e57');
+    y=paragraph(subtitle,left,24,right-left,3.2)+1;
+    if(!key&&first){
+     text('Ad Soyad',left,y,3.4);line(35,y,106,y);
+     text('Sınıf',113,y,3.4);line(125,y,146,y);
+     text('Tarih',152,y,3.4);line(165,y,right,y);y+=6;
     }
-    line(left,y,right);y+=9;
+    line(left,y,right);top=y+6;column(0);
    }
-   function place(draw){
-    const start=y, limit=page.length;
-    draw();
-    if(y<=footer)return;
-    page.length=limit;y=start;
-    newPage();draw();
-   }
-   function image(question,x,y,w,h){
+   function image(question,ix,iy,w,h){
     const media=images.get(question.src);
     if(!media)throw Error('Bir soru görseli hazırlanamadı. Önizlemeyi yeniden oluştur.');
-    const scale=Math.min(w/media.width,h/media.height);
-    const width=media.width*scale,height=media.height*scale;
-    page.push({type:'image',value:media.value,x:x+(w-width)/2,y:y+(h-height)/2,width,height});
+    const scale=Math.min(w/media.width,h/media.height),iw=media.width*scale,ih=media.height*scale;
+    page.push({type:'image',value:media.value,x:ix+(w-iw)/2,y:iy+(h-ih)/2,width:iw,height:ih});
    }
-   newPage();
-   if(key){
-    for(const item of answers)place(()=>{
-     y=paragraph(item.number+'.  '+item.letter+' · '+item.answer,left,y,right-left,size)+2;
-    });
-   }else for(const item of blocks)place(()=>{
-    const step=size+1.2;
+   function options(choices,startX,available,allowPairs){
+    const values=choices.map((choice,i)=>labels[i]+') '+choice);
+    const em=size-.15,half=(available-3)/2;
+    if(allowPairs&&values.every(value=>wrap(value,half,em).length===1)){
+     for(let i=0;i<values.length;i+=2){
+      text(values[i],startX,y,em);
+      if(i+1<values.length)text(values[i+1],startX+half+3,y,em);
+      y+=em+1.2;
+     }
+    }else for(const value of values)y=paragraph(value,startX,y,available,em);
+   }
+   function draw(item){
+    if(key){y=paragraph(item.number+'. '+item.letter+' · '+item.answer,x,y,columnWidth,size)+1.4;return;}
     if(item.kind==='match'){
-     y=paragraph('Görselleri sözcüklerle eşleştir.',left,y,right-left,size,'bold');
+     y=paragraph('Görselleri sözcüklerle eşleştir.',x,y,columnWidth,size,'bold')+1;
+     const tile=columnWidth/3;
      for(const [index,q] of item.questions.entries()){
-      const x=left+index*60;
-      image(q,x,y,48,29);
-      text(q.number+'.',x,y+37,size,'bold');line(x+10,y+37,x+37,y+37);
+      const ix=x+index*tile;
+      image(q,ix+1,y,tile-3,22);
+      text(q.number+'.',ix+1,y+27,size,'bold');line(ix+9,y+27,ix+tile-3,y+27);
      }
-     y+=46;
-     for(const [index,choice] of item.choices.entries())y=paragraph(labels[index]+') '+choice,left+2,y,right-left-2,size);
+     y+=33;options(item.choices,x+1,columnWidth-1,true);
     }else{
-     const heading=item.kind==='quiz'?'Türkçe karşılığını işaretle.':item.kind==='blank'?'Boşluğu tamamla.':item.prompt;
-     y=paragraph(item.number+'.  '+heading,left,y,right-left,size,'bold')+1;
-     if(item.kind!=='picture')y=paragraph(item.prompt,left+4,y,right-left-4,size)+1;
-     if(item.hint)y=paragraph(item.hint,left+4,y,right-left-4,size-.45)+1;
-     const pictured=item.kind==='picture';
-     const x=pictured?left+46:left+4;
-     if(pictured)image(item,left,y-3,37,30);
-     const start=y;
-     for(const [index,choice] of item.choices.entries()){
-      y=paragraph(labels[index]+')  '+choice,x,y,right-x,size);
-     }
-     if(pictured)y=Math.max(y,start+32);
-     y+=step-4;
+     const heading=item.kind==='quiz'?item.prompt+' – Türkçesini seç.':item.prompt;
+     y=paragraph(item.number+'. '+heading,x,y,columnWidth,size,'bold')+1;
+     if(item.hint)y=paragraph(item.hint,x+1,y,columnWidth-1,size-.35)+.5;
+     if(item.kind==='picture'){
+      const imageW=25,start=y;image(item,x,y-2,imageW,24);
+      options(item.choices,x+imageW+3,columnWidth-imageW-3,false);
+      y=Math.max(y,start+25);
+     }else options(item.choices,x+1,columnWidth-1,true);
     }
-    line(left,y-1,right);y+=7;
-   });
+    line(x,y,edge);y+=4.5;
+   }
+   function fill(from,limit,stopBeforeLast=false){
+    const target=items.length-(stopBeforeLast?1:0);let i=from;
+    while(i<target){
+     const savedLength=page.length,savedY=y;draw(items[i]);
+     if(y<=limit){i++;continue;}
+     page.length=savedLength;y=savedY;
+     if(col===0){column(1);continue;}
+     break;
+    }
+    return i;
+   }
+   let index=0;
+   do{
+    const first=pages.length===0;
+    newPage(first);let next=fill(index,251);
+    const last=next===items.length;
+    if(!last){
+     newPage(first);next=fill(index,278,true);
+     if(next===index)throw Error('Bir soru iki sütunlu sayfaya sığmıyor. Soruyu değiştirip tekrar dene.');
+    }
+    line(left+columnWidth+gap/2,top-3,left+columnWidth+gap/2,last?251:278,'#e0e1e5');
+    pages.push(page);index=next;
+   }while(index<items.length);
    const last=pages[pages.length-1];
-   last.push({type:'line',x:left,y:258,x2:right,y2:258,color:'#c4313b'},
-    {type:'text',value:'Diji-Medu',x:left,y:266,size:5.2,style:'bold',color:'#c4313b'},
-    {type:'text',value:'Oyunlarla İngilizce öğren!',x:left,y:272,size:3.7,style:'normal',color:'#224e57'},
-    {type:'text',value:'dijimedu.com',x:left,y:279,size:4,style:'bold',color:'#224e57'});
+   last.push({type:'line',x:left,y:257,x2:right,y2:257,color:'#c4313b'},
+    {type:'text',value:'Diji-Medu',x:left,y:265,size:5.4,style:'bold',color:'#c4313b'},
+    {type:'text',value:'Oyunlarla İngilizce Öğren',x:left,y:271,size:3.6,style:'normal',color:'#224e57'},
+    {type:'text',value:'dijimedu.com',x:left,y:279,size:4.3,style:'bold',color:'#224e57'},
+    {type:'text',value:'app.dijimedu.com',x:67,y:279,size:3.4,style:'normal',color:'#224e57'});
    if(brandImage){
-    const scale=Math.min(27/brandImage.width,25/brandImage.height);
+    const scale=Math.min(34/brandImage.width,30/brandImage.height);
     const w=brandImage.width*scale,h=brandImage.height*scale;
-    last.push({type:'image',value:brandImage.value,x:right-w,y:259+(25-h)/2,width:w,height:h});
+    last.push({type:'image',value:brandImage.value,x:right-w,y:255+(30-h)/2,width:w,height:h});
    }
-   for(const [index,items] of pages.entries()){
-    items.push({type:'text',value:(index+1)+' / '+pages.length,x:181,y:287,size:3.5,style:'normal'});
-   }
+   for(const [index,items] of pages.entries())items.push({type:'text',value:(index+1)+' / '+pages.length,x:181,y:290,size:3.2,style:'normal'});
    return {title,pages};
   }
 
