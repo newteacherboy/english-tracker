@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["water pollution", "su kirliliği", "assets/word-images/dec2026-p87/512/water-pollution-4a91802d8f53.webp"],
+ ["overpopulation", "aşırı nüfus artışı", "assets/word-images/dec2026-p87/512/overpopulation-ae79eeac515c.webp"],
+ ["industrialisation", "sanayileşme", "assets/word-images/dec2026-p87/512/industrialisation-5ed50983e891.webp"],
+ ["urbanisation", "kentleşme", "assets/word-images/dec2026-p87/512/urbanisation-cf60095d435f.webp"],
  ["habitat destruction", "yaşam alanlarının tahribi", "assets/word-images/dec2026-p86/512/habitat-destruction-b387cefef970.webp"],
  ["soil pollution", "toprak kirliliği", "assets/word-images/dec2026-p86/512/soil-pollution-0c953646e3fd.webp"],
  ["geothermal energy", "jeotermal enerji", "assets/word-images/dec2026-p86/512/geothermal-energy-d0f8a1b10106.webp"],
