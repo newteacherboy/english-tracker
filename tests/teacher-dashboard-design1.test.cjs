@@ -52,11 +52,14 @@ test('approved visual uses 21 separate safe, valid SVG assets, all referenced ar
   assert.equal(record.sha256,createHash('sha256').update(svg).digest('hex'));
 
  }
- assert.match(source,/teacher-dashboard-selected\.css\?v=20261211-teacher-console/);
+ assert.match(source,/teacher-dashboard-selected\.css\?v=[\w-]+/);
  assert.match(index,/teacher-workspace\.js\?v=[\w-]+/);
  assert.match(css,/\.dm-console-tiles\s*\{[^}]*grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(portal,/\['league','trophy','Sınıfım'\]/);
  assert.ok(portal.includes('teacher-dashboard-assets/${icon}.svg'));
+});
+test('worksheet panel loads its versioned CSS as a stylesheet',()=>{
+ assert.match(source,/load\('teacher-worksheet\.css\?v=[\w-]+',\s*true\)/);
 });
 const labels=(board,selector)=>[...board.querySelectorAll(selector+':not([hidden])')].map(b=>(b.querySelector('strong')||b).textContent.trim());
 test('teacher console keeps dock tabs out of the left management list',()=>{
