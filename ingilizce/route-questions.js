@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["asteroid", "asteroit", "assets/word-images/dec2026-p82/512/asteroid-16cff5531502.webp"],
+ ["comet", "kuyruklu yıldız", "assets/word-images/dec2026-p82/512/comet-9cc69fa7d2be.webp"],
+ ["crystal", "kristal", "assets/word-images/dec2026-p82/512/crystal-20eb988f07a3.webp"],
+ ["go on a spacewalk", "uzay yürüyüşüne çıkmak", "assets/word-images/dec2026-p82/512/go-on-a-spacewalk-3c2318799f53.webp"],
  ["solar energy", "güneş enerjisi", "assets/word-images/dec2026-p81/512/solar-energy-6d0863d2bc60.webp"],
  ["wind energy", "rüzgâr enerjisi", "assets/word-images/dec2026-p81/512/wind-energy-20168cb15930.webp"],
  ["plastic pollution", "plastik kirliliği", "assets/word-images/dec2026-p81/512/plastic-pollution-f4e946288db9.webp"],
