@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["endangered animal", "nesli tehlikede olan hayvan", "0838"],
+ ["destruction", "yıkım", "assets/word-images/dec2026-p67/512/destruction-b42b9d65ec5c.webp"],
+ ["food source", "besin kaynağı", "assets/word-images/dec2026-p67/512/food-source-d5d72db9b1e3.webp"],
  ["conservationist", "doğa korumacısı", "assets/word-images/dec2026-p66/512/conservationist-9d1e31bcbf21.webp"],
  ["ecologist", "ekolog", "assets/word-images/dec2026-p66/512/ecologist-02349dc14bb0.webp"],
  ["donate", "bağış yapmak", "assets/word-images/dec2026-p66/512/donate-af87103bbe46.webp"],
