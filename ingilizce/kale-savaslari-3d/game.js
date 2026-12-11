@@ -539,21 +539,23 @@ function launchBoulder(fromSide, damage, kind = 'normal') {
 }
 
 // ===== GAME STATE =====
+const MATCH_SECONDS = 45;
+const COLLAPSE_CORRECT = 25;
 const state = {
   running: false,
   playerMode: 4, // 2 (1v1) or 4 (2v2)
   grade: '7',
   selectedUnits: new Set(), // empty = all units of grade
-  timeLimit: 100,
-  timeLeft: 100,
+  timeLimit: MATCH_SECONDS,
+  timeLeft: MATCH_SECONDS,
   choiceCount: 3,
   swapInterval: 50,
   nextSwapAt: 50,
   pool: [],
   deck: [], // Fisher-Yates shuffled unique deck
   teams: {
-    blue: { score: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } },
-    red: { score: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } }
+    blue: { score: 0, damage: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } },
+    red: { score: 0, damage: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } }
   },
   slots: [
     { id: 0, team: 'blue', role: 'attack', streak: 0, q: null },
@@ -622,7 +624,7 @@ function showBanner(text, tone = '') {
 function updateHud() {
   for (const side of ['blue', 'red']) {
     const t = state.teams[side];
-    $(side + '-score').textContent = `${t.score} PUAN`;
+    $(side + '-score').textContent = `${t.damage} HASAR`;
     $(side + '-hp-text').textContent = `${Math.max(0, Math.round(t.hp))}`;
     $(side + '-hp-fill').style.width = `${clamp(t.hp / 100) * 100}%`;
 
@@ -631,7 +633,7 @@ function updateHud() {
     sp.classList.toggle('active', t.shield > 0);
 
     $(side + '-buff-pill').hidden = !t.buff;
-    $(side + '-razed-pill').textContent = `🏰 Yıkım: ${t.razed}`;
+    $(side + '-razed-pill').textContent = `✓ ${t.correct}/${COLLAPSE_CORRECT}`;
   }
 
   const secs = Math.max(0, Math.ceil(state.timeLeft));
@@ -712,6 +714,10 @@ function handleAnswer(slot, chosen, btn) {
     btn.classList.add('correct');
     slot.streak += 1;
     team.correct += 1;
+    if (team.correct === COLLAPSE_CORRECT) {
+      collapseCastle(slot.team);
+      return;
+    }
 
     el.classList.remove('flash-ok', 'flash-bad');
     if (!browserMode) void el.offsetWidth;
@@ -815,7 +821,8 @@ function applyImpact(p) {
   const targetTeam = state.teams[p.targetSide];
   const targetCastle = castles[p.targetSide];
 
-  if (targetTeam.rebuilding) return;
+  if (!state.running || targetTeam.rebuilding) return;
+  let damage = p.damage;
 
   if (targetTeam.shield > 0) {
     targetTeam.shield -= 1;
@@ -824,39 +831,45 @@ function applyImpact(p) {
     playSfx('shield-block');
     spawnParticles(p.end, '#38bdf8', 18, 6.5, 0.22);
     shakePower = Math.max(shakePower, 0.22);
-    if (p.kind === 'super') {
-      targetTeam.hp = Math.max(0, targetTeam.hp - Math.round(p.damage * 0.4));
-    }
+    damage = p.kind === 'super' ? Math.round(damage * 0.4) : 0;
   } else {
-    targetTeam.hp = Math.max(0, targetTeam.hp - p.damage);
     targetCastle.hitFlash = 1.0;
     playSfx('impact');
     spawnParticles(p.end, p.isFire ? '#fb923c' : '#cbd5e1', p.kind === 'super' ? 28 : 16, 7.5, 0.26);
     shakePower = Math.max(shakePower, p.kind === 'super' ? 0.65 : 0.36);
   }
 
-  // Castle collapsed -> attacker wins immediately!
-  if (targetTeam.hp <= 0 && state.running) {
-    attackerTeam.razed += 1;
-    attackerTeam.score += 100;
-    shakePower = 0.9;
-    const burstPos = targetCastle.root.position.clone().add(new T.Vector3(0, 4.5, 0));
-    spawnParticles(burstPos, '#fbbf24', 34, 9.5, 0.3);
-    spawnParticles(burstPos, '#cbd5e1', 28, 8.0, 0.28);
-    const label = p.fromSide === 'blue' ? '🏰 KIRMIZI KALE ÇÖKTÜ! MAVİ KAZANDI!' : '🏰 MAVİ KALE ÇÖKTÜ! KIRMIZI KAZANDI!';
-    showBanner(label, p.fromSide);
-    updateHud();
-    finishMatch(p.fromSide, 'collapse');
-    return;
-  }
-
+  // A castle can only be destroyed by reaching the answer target.
+  const appliedDamage = Math.min(damage, Math.max(0, targetTeam.hp - 1));
+  targetTeam.hp -= appliedDamage;
+  attackerTeam.damage += appliedDamage;
   updateHud();
+}
+
+function collapseCastle(winner) {
+  const loser = winner === 'blue' ? 'red' : 'blue';
+  const team = state.teams[winner];
+  state.teams[loser].hp = 0;
+  team.razed += 1;
+  team.score += 100;
+  shakePower = 0.9;
+  const burstPos = castles[loser].root.position.clone().add(new T.Vector3(0, 4.5, 0));
+  spawnParticles(burstPos, '#fbbf24', 34, 9.5, 0.3);
+  spawnParticles(burstPos, '#cbd5e1', 28, 8.0, 0.28);
+  updateHud();
+  finishMatch(winner, 'collapse');
+}
+
+function damageWinner() {
+  const {blue, red} = state.teams;
+  if (blue.damage === red.damage) return 'draw';
+  return blue.damage > red.damage ? 'blue' : 'red';
 }
 
 function startMatch() {
   ensureAudio();
   state.grade = $('opt-grade').value;
-  state.timeLimit = Math.min(100, Math.max(30, Number($('opt-time').value) || 100));
+  state.timeLimit = MATCH_SECONDS;
   state.timeLeft = state.timeLimit;
   state.choiceCount = Number($('opt-choices').value);
   state.swapInterval = state.playerMode === 4 ? Number($('opt-swap').value) : 0;
@@ -872,7 +885,7 @@ function startMatch() {
   $('stations').classList.toggle('mode-2p', state.playerMode === 2);
 
   for (const side of ['blue', 'red']) {
-    state.teams[side] = { score: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } };
+    state.teams[side] = { score: 0, damage: 0, hp: 100, shield: 0, buff: false, razed: 0, comboCount: 0, correct: 0, blocked: 0, rebuilding: false, lastRoleOk: { attack: 0, defense: 0 } };
     const c = castles[side];
     c.structure.position.y = 0;
     c.structure.rotation.z = 0;
@@ -898,7 +911,7 @@ function startMatch() {
   state.elapsed = 0;
   updateHud();
   playSfx('combo');
-  showBanner(`⚔️ ${state.timeLimit} SANİYE BAŞLADI! EN ÇOK PUANI TOPLA!`);
+  showBanner(`⚔️ ${state.timeLimit} SANİYE BAŞLADI! 25 DOĞRUYA ULAŞ!`);
 }
 
 function finishMatch(winnerSide, reason = 'time') {
@@ -913,17 +926,17 @@ function finishMatch(winnerSide, reason = 'time') {
   $('end-eyebrow').textContent = reason === 'collapse' ? '🏰 KALE ÇÖKTÜ!' : '⏱️ SÜRE DOLDU';
 
   let title = '🤝 BERABERE!';
-  let desc = `İki takım da ${b.score} puanla başa baş bitirdi!`;
+  let desc = `İki takım da ${b.damage} hasar verdi.`;
   if (winnerSide === 'blue') {
     title = '🏆 MAVİ TAKIM KAZANDI!';
     desc = reason === 'collapse'
-      ? `Mavi Takım Kırmızı Kale'yi yıkarak ${b.score} puanla anında zafere ulaştı!`
-      : `Mavi Takım ${b.score} puanla (${b.score - r.score} puan farkla) zaferi kazandı!`;
+      ? `Mavi Takım ${COLLAPSE_CORRECT} doğru cevapla rakip kaleyi yıktı!`
+      : `Mavi Takım ${b.damage} hasarla (${b.damage - r.damage} farkla) kazandı!`;
   } else if (winnerSide === 'red') {
     title = '🏆 KIRMIZI TAKIM KAZANDI!';
     desc = reason === 'collapse'
-      ? `Kırmızı Takım Mavi Kale'yi yıkarak ${r.score} puanla anında zafere ulaştı!`
-      : `Kırmızı Takım ${r.score} puanla (${r.score - b.score} puan farkla) zaferi kazandı!`;
+      ? `Kırmızı Takım ${COLLAPSE_CORRECT} doğru cevapla rakip kaleyi yıktı!`
+      : `Kırmızı Takım ${r.damage} hasarla (${r.damage - b.damage} farkla) kazandı!`;
   }
 
   if (winnerSide === 'blue' || winnerSide === 'red') {
@@ -937,12 +950,12 @@ function finishMatch(winnerSide, reason = 'time') {
 
   $('end-stats').innerHTML = `
     <div class="stat-card blue">
-      <h4>🔵 Mavi Takım — ${b.score} PUAN</h4>
+      <h4>🔵 Mavi Takım — ${b.damage} HASAR</h4>
       <p>Toplam Doğru: <strong>${b.correct}</strong> · Yıkılan Kale: <strong>${b.razed}</strong></p>
       <p>Süper Kuşatma: <strong>${b.comboCount}</strong> · Engellenen: <strong>${b.blocked}</strong></p>
     </div>
     <div class="stat-card red">
-      <h4>🔴 Kırmızı Takım — ${r.score} PUAN</h4>
+      <h4>🔴 Kırmızı Takım — ${r.damage} HASAR</h4>
       <p>Toplam Doğru: <strong>${r.correct}</strong> · Yıkılan Kale: <strong>${r.razed}</strong></p>
       <p>Süper Kuşatma: <strong>${r.comboCount}</strong> · Engellenen: <strong>${r.blocked}</strong></p>
     </div>
@@ -978,7 +991,7 @@ function animate() {
 
   // Match timer & role swap
   if (state.running && !(nativeOrientation()?.available() && portraitPhone.matches)) {
-    const timerDelta = browserMode ? elapsed : dt;
+    const timerDelta = elapsed;
     state.elapsed += timerDelta;
     if (state.timeLimit > 0) {
       state.timeLeft -= timerDelta;
@@ -988,9 +1001,7 @@ function animate() {
       }
       if (state.timeLeft <= 0) {
         state.timeLeft = 0;
-        const winner = state.teams.blue.score > state.teams.red.score ? 'blue'
-          : state.teams.red.score > state.teams.blue.score ? 'red' : 'draw';
-        finishMatch(winner);
+        finishMatch(damageWinner());
       }
       const secNow = Math.ceil(state.timeLeft);
       if (secNow !== lastHudSec) { lastHudSec = secNow; updateHud(); }

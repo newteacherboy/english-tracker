@@ -674,7 +674,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);if(window.dmPapiBalikciClassroom===session)delete window.dmPapiBalikciClassroom;dialog.remove();card.focus({preventScroll:true})},{once:true});
    document.addEventListener('dm:logout',close);
    window.dmPapiBalikciClassroom=session;
-   frame.src='papi-balikci-sinif/index.html?v=20261207-classroom-perf';
+   frame.src='papi-balikci-sinif/index.html?v=20261211-board-results';
    dialog.append(frame);document.body.append(dialog);dialog.showModal();
   };
   return card
@@ -702,7 +702,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   },{once:true});
   document.addEventListener('dm:logout',close);
   window.dmPapiBalonClassroom=session;
-  frame.src='papi-balon-duellosu/index.html';
+  frame.src='papi-balon-duellosu/index.html?v=20261211-team-turn';
   dialog.append(frame);document.body.append(dialog);dialog.showModal();
  }
  function launchBanners(launches,unified,now,student){
@@ -1007,7 +1007,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Kale Savaşları 3D';
    frame.allow='autoplay; fullscreen';
    frame.style.cssText='width:100%;height:100%;border:0;flex:1;min-height:0;';
-   frame.src='kale-savaslari-3d/index.html?v=20261210-phone-round';
+   frame.src='kale-savaslari-3d/index.html?v=20261211-castle-rules';
    frame.onload=()=>{
     try{
      const rows=Array.isArray(window.masterKelimeHavuzu)?window.masterKelimeHavuzu:[];

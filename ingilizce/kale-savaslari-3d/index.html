@@ -21,7 +21,7 @@
         <div class="castle-meta">
           <div class="castle-head">
             <span class="team-name">MAVİ TAKIM</span>
-            <span class="score-badge" id="blue-score">0 PUAN</span>
+            <span class="score-badge" id="blue-score">0 HASAR</span>
           </div>
           <div class="hp-row">
             <div class="hp-track"><div class="hp-fill" id="blue-hp-fill"></div></div>
@@ -30,14 +30,14 @@
           <div class="status-row">
             <span class="pill shield-pill" id="blue-shield-pill">🛡️ Kalkan: 0</span>
             <span class="pill buff-pill" id="blue-buff-pill" hidden>⚡ 2x Güç</span>
-            <span class="pill combo-pill" id="blue-razed-pill">🏰 Yıkım: 0</span>
+            <span class="pill combo-pill" id="blue-razed-pill">✓ 0/25</span>
           </div>
         </div>
       </div>
 
       <div class="center-hud">
         <div class="brand-tag" id="brand-tag">KALE SAVAŞLARI 3D • 2v2</div>
-        <div class="timer-box" id="timer-box">100 sn</div>
+        <div class="timer-box" id="timer-box">45 sn</div>
         <div class="top-controls">
           <button type="button" id="btn-sound" class="icon-btn" title="Sesi Aç/Kapat">🔊</button>
           <button type="button" id="btn-setup" class="icon-btn" title="Maç Ayarları">⚙️</button>
@@ -48,7 +48,7 @@
       <div class="castle-bar red">
         <div class="castle-meta">
           <div class="castle-head">
-            <span class="score-badge" id="red-score">0 PUAN</span>
+            <span class="score-badge" id="red-score">0 HASAR</span>
             <span class="team-name">KIRMIZI TAKIM</span>
           </div>
           <div class="hp-row">
@@ -56,7 +56,7 @@
             <div class="hp-track"><div class="hp-fill" id="red-hp-fill"></div></div>
           </div>
           <div class="status-row">
-            <span class="pill combo-pill" id="red-razed-pill">🏰 Yıkım: 0</span>
+            <span class="pill combo-pill" id="red-razed-pill">✓ 0/25</span>
             <span class="pill buff-pill" id="red-buff-pill" hidden>⚡ 2x Güç</span>
             <span class="pill shield-pill" id="red-shield-pill">🛡️ Kalkan: 0</span>
           </div>
@@ -127,7 +127,7 @@
                 <span class="dm-cs-badge">3D Kuşatma</span>
               </div>
               <h1 class="dm-cs-title">Kale Savaşları 3D</h1>
-              <p class="dm-cs-sub">Akıllı tahtada aynı anda kapışın! Rakip kaleyi yıkan anında kazanır; süre dolarsa en çok puanı toplayan kazanır.</p>
+              <p class="dm-cs-sub">25 doğruya ulaşan takım rakip kaleyi yıkar. 45 saniye dolarsa en çok hasar veren takım kazanır.</p>
             </div>
           </div>
           <button type="button" id="btn-modal-exit" class="modal-close-btn" aria-label="Oyunu kapat" hidden>✕ Kapat</button>
@@ -149,15 +149,6 @@
           <label class="field">
             <span>🎓 Sınıf Seçimi</span>
             <select id="opt-grade"></select>
-          </label>
-
-          <label class="field">
-            <span>⏱️ Oyun Süresi (Maks 100 sn)</span>
-            <select id="opt-time">
-              <option value="60">60 Saniye (Turbo)</option>
-              <option value="80">80 Saniye (Hızlı)</option>
-              <option value="100" selected>100 Saniye (Standart)</option>
-            </select>
           </label>
 
           <label class="field">
@@ -221,6 +212,6 @@
     </section>
   </main>
 
-  <script type="module" src="game.js?v=20261210-phone-round"></script>
+  <script type="module" src="game.js?v=20261211-castle-rules"></script>
 </body>
 </html>

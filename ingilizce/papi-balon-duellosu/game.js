@@ -471,11 +471,20 @@ window.addEventListener("resize",()=>{
 });
 function nextWave() {
   clearScheduled();
-  if(deck.length<players.length){endQuestionPool();return;}
+  const active=players.filter(player=>player.team===turn);
+  if(deck.length<active.length){endQuestionPool();return;}
   phase="playing"; advanceAfter=0;
-  wave=players.map(player=>{
+  for(const player of players){
+    const {area,panel,hint,cue}=player;
+    area.classList.remove("feedback-good","feedback-bad","active");
+    cue.textContent="";
+    if(player.team!==turn){
+      hint.textContent=colors[player.team]+" · Oyuncu "+(player.player+1);
+      writePanel(panel,"Sıranızı bekleyin",colors[turn]+" takımı oynuyor.");
+    }
+  }
+  wave=active.map(player=>{
     const {team,area,panel,hint}=player;
-    area.classList.remove("feedback-good","feedback-bad");
     area.classList.add("active");
     const name=colors[team]+" · Oyuncu "+(player.player+1);
     const slot={...player,question:takeQuestion(),clock:createClock(hint,name,wrongRuns[team][player.player],7)};
@@ -484,7 +493,7 @@ function nextWave() {
   });
   fitTeamWave();
   saveHistory();
-  setStatus(sample?"Patlama gösterimi · son 3 doğru":"Dört oyuncu da kendi sorusunu cevaplıyor.");
+  setStatus(sample?"Patlama gösterimi · son 3 doğru":colors[turn]+" takımı cevaplıyor. İlk hatada balon karşıya geçer.");
   runClock(wave.map(slot=>slot.clock),expireWave);
   if(sample){
     pending=window.setTimeout(()=>{
@@ -508,39 +517,43 @@ function recordTeamAnswer(slot,button) {
   } else {
     wrongRuns[team][player]++;
   }
-  return !good && wrongRuns[team][player]===7;
+  return good;
 }
 function submitTeamAnswer(slot,button) {
   if(phase!=="playing" || slot.clock.resolved || !wave.includes(slot)) return;
   if(!sample && performance.now()>=deadline){expireWave();return;}
-  if(recordTeamAnswer(slot,button)){
+  resolveTeamAnswer(slot,button);
+}
+function resolveTeamAnswer(slot,button) {
+  const good=recordTeamAnswer(slot,button);
+  if(!good && wrongRuns[slot.team][slot.player]===7){
     queueTeamLoss(slot);
+  } else if(!good){
+    completeWave(true);
   } else if(air===limit){
     phase="feedback"; clearScheduled();
+    for(const current of wave) current.view.buttons.forEach(button=>button.disabled=true);
     pending=window.setTimeout(()=>finishMatch(1-slot.team),480);
   } else if(wave.every(player=>player.clock.resolved)){
-    completeWave();
+    completeWave(false);
   }
 }
 function expireWave() {
-  const losses=[];
-  for(const slot of wave){
-    if(!slot.clock.resolved && recordTeamAnswer(slot,null)) losses.push(slot);
-  }
-  if(losses.some(slot=>slot.team===0) && losses.some(slot=>slot.team===1)){
-    phase="feedback"; clearScheduled();
-    pending=window.setTimeout(()=>finishMatch(null),1400);
-  } else if(losses.length){
-    queueTeamLoss(losses[0]);
-  } else {
-    completeWave();
-  }
+  const slot=wave.find(player=>!player.clock.resolved);
+  if(slot)resolveTeamAnswer(slot,null);
 }
-function completeWave() {
+function completeWave(switchTeam) {
   phase="feedback"; clearScheduled();
+  for(const slot of wave) slot.view.buttons.forEach(button=>button.disabled=true);
+  if(switchTeam){
+    turn=1-turn;
+    placeBalloon();
+    setStatus(colors[turn]+" takımının sırası.");
+  }
   pending=window.setTimeout(nextWave,Math.max(0,advanceAfter-performance.now()));
 }
 function queueTeamLoss(slot) {
+  for(const current of wave) current.view.buttons.forEach(button=>button.disabled=true);
   queueBurst(slot.team,"Oyuncu "+(slot.player+1)+" · Üst üste 7 hata",1400);
 }
 function queueBurst(loser,reason,delay) {
@@ -586,27 +599,16 @@ function scatter(loser) {
 
 function finishMatch(loser, reason="") {
   phase="finished"; clearScheduled();
-  const tied=loser===null;
-  if(tied){scatter(0);scatter(1);}
-  else scatter(loser);
+  scatter(loser);
   track.classList.add("burst"); track.classList.remove("danger");
   clearSides(); setTeamLayout(false);
-  if(tied){
-    for(let i=0;i<2;i++){
-      sides[i].classList.add("lost");
-      hints[i].textContent="Balon patladı";
-      simplePanel(i,"Berabere","İki takım da aynı anda 7 hata sınırına ulaştı.");
-    }
-    setStatus("Maç berabere bitti.");
-  } else {
-    const winner=1-loser;
-    sides[loser].classList.add("lost");
-    hints[loser].textContent="Balon patladı";
-    hints[winner].textContent="Kazanan";
-    simplePanel(loser,"Balon patladı!",reason||"Balon parçaları bu tarafta.");
-    simplePanel(winner,colors[winner]+" kazandı!",air+" toplam doğru cevap");
-    setStatus(colors[winner]+" tarafı maçı kazandı!");
-  }
+  const winner=1-loser;
+  sides[loser].classList.add("lost");
+  hints[loser].textContent="Balon patladı";
+  hints[winner].textContent="Kazanan";
+  simplePanel(loser,"Balon patladı!",reason||"Balon parçaları bu tarafta.");
+  simplePanel(winner,colors[winner]+" kazandı!",air+" toplam doğru cevap");
+  setStatus(colors[winner]+" tarafı maçı kazandı!");
   soundPop();
   settings.textContent="Oyun Ayarları";
   reset.hidden=false; demo.hidden=false;
