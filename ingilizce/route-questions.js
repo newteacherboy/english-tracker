@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["houseboat", "tekne ev", "assets/word-images/dec2026-p75/512/houseboat-9e7a1bb144e8.webp"],
+ ["hut", "kulübe", "assets/word-images/dec2026-p75/512/hut-f635ecfa5a0a.webp"],
+ ["igloo", "iglo", "assets/word-images/dec2026-p75/512/igloo-1fb244d4020d.webp"],
+ ["treehouse", "ağaç ev", "assets/word-images/dec2026-p75/512/treehouse-7e3e224f9acb.webp"],
  ["leather", "deri", "assets/word-images/dec2026-p74/512/leather-ace032495b1d.webp"],
  ["tie", "kravat", "assets/word-images/dec2026-p74/512/tie-d5543380fb4f.webp"],
  ["lips", "dudaklar", "assets/word-images/dec2026-p74/512/lips-0eb70bbca35d.webp"],
