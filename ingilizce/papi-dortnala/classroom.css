@@ -18,7 +18,7 @@ main:has(#setup:not([hidden])) {place-items:center;background:linear-gradient(#e
 #start:disabled {opacity:.55}
 .status {min-height:1.25em;color:var(--dm-cs-muted);font-size:.85rem}
 
-#race {display:grid;grid-template-rows:auto minmax(180px,1fr) auto;gap:10px;min-height:0}
+#race {display:grid;grid-template-rows:auto minmax(180px,1fr) auto;gap:10px;min-height:0;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .race-head,.station header {display:flex;align-items:center;justify-content:space-between;gap:6px}
 .race-head h1 {font-size:clamp(21px,3vw,38px);line-height:1.12}
 #race-topic {font-size:.85rem;color:#684525}

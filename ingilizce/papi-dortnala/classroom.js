@@ -2,6 +2,7 @@
 
 const $ = id => document.getElementById(id);
 const goal = 15;
+const doubleTapWindow = 500;
 const horses = [
   {silk:'#f37358', light:'#bf7749', dark:'#62361f'},
   {silk:'#2c9bb6', light:'#6f5143', dark:'#292324'},
@@ -149,7 +150,9 @@ function nextQuestion(racer) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = answer;
-    button.onclick = () => choose(racer,button);
+    button.onclick = event => {
+      if (event.detail < 2) choose(racer,button);
+    };
     return button;
   }));
   if (hadFocus) racer.choices.firstElementChild.focus({preventScroll:true});
@@ -172,7 +175,7 @@ function makeRacer(horse, index) {
 }
 
 function choose(racer, button) {
-  if (phase!=='play' || racer.blocked) return;
+  if (phase!=='play' || racer.blocked || !button.isConnected || button.parentElement!==racer.choices) return;
   racer.blocked = true;
   const right = racer.question.tr;
   const correct = button.textContent===right;
@@ -201,7 +204,7 @@ function choose(racer, button) {
     if (phase!=='play') return;
     nextQuestion(racer);
     racer.blocked = false;
-  },correct ? 220 : 1000);
+  },correct ? doubleTapWindow : 1000);
 }
 
 function stopQuestions() {
