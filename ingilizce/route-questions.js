@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["sleep in", "geç kalkmak", "assets/word-images/dec2026-p06/512/kelime-2.webp"],
+ ["note-taking", "not alma", "assets/word-images/dec2026-p07/512/kelime-9.webp"],
+ ["classroom technology", "sınıf teknolojisi", "assets/word-images/dec2026-p71/512/classroom-technology-a68f5af5c7ba.webp"],
+ ["record a video", "video kaydetmek", "assets/word-images/dec2026-p71/512/record-a-video-8bf29e161857.webp"],
  ["rise and shine", "uyanıp güne başlamak", "assets/word-images/dec2026-p70/512/rise-and-shine-adc22ba2bf88.webp"],
  ["folder", "klasör", "assets/word-images/dec2026-p70/512/folder-b0f4a9f7a8a0.webp"],
  ["delete", "silmek", "assets/word-images/dec2026-p70/512/delete-5f3a877152d4.webp"],
