@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const art={picture:'🔎',pairs:'🧩',listen:'🎧',letters:'🔤',groups:'🧺',sentence:'💬',blank:'✏️',quiz:'❓',odd:'🍐',scene:'🖼️',bingo:'🎯'};
- function mount(root,{rows,scenes,isOwner,list,save,launch,assign}){
+ function mount(root,{rows,scenes,isOwner,list,save,launch,assign,initialWorksheet=false}){
   if(!isOwner())return;
   const {types,create}=window.DMTeacherActivityGenerator;
   const vocab=window.DMTeacherActivityVocabulary;
@@ -121,6 +121,14 @@
    catch(error){if(current===revision)message(error,'İşlem tamamlanamadı.');}
    finally{if(current===revision){busy=false;render();}}
   }
+  function openWorksheet(){
+   if(!isOwner())return;
+   revision++;
+   disposeWorksheet=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack(){
+    disposeWorksheet=null;
+    render();
+   }});
+  }
   function render(){
    if(!isOwner()){root.replaceChildren();return;}
    const page=node('section','dm-activity-studio');
@@ -131,14 +139,7 @@
    page.append(heading,node('small','dm-activity-studio-preview','Öğretmen hesabına kaydedilir.'));
    if(mode==='catalog'||mode==='saved'){
     const worksheet=node('section','dm-ws-entry');
-    const startWorksheet=button('Hazırla',()=>{
-     if(!isOwner())return;
-     revision++;
-     disposeWorksheet=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack(){
-      disposeWorksheet=null;
-      render();
-     }});
-    });
+    const startWorksheet=button('Hazırla',openWorksheet);
     startWorksheet.setAttribute('aria-label','Çalışma Kâğıdı Hazırla');
     worksheet.append(node('h2','','Çalışma Kâğıdı Oluştur'),
      node('p','','Sınıfına uygun, yazdırılabilir PDF hazırla.'),startWorksheet);
@@ -195,7 +196,7 @@
    page.append(status);
    root.replaceChildren(page);
   }
-  render();
+  if(initialWorksheet)openWorksheet();else render();
   return ()=>{revision++;disposeWorksheet?.();root.replaceChildren();};
  }
  window.DMTeacherActivityStudio={mount};

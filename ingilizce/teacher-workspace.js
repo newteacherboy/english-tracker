@@ -197,11 +197,14 @@ function openNoticeMailCenter(){
 // Verify role for this teacher token, never from a possibly stale device flag.
 let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
-let dmActivityAssets;
-function dmOpenActivityStudio(){
- const ownerToken=token();
- const isOwner=()=>!!ownerToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&
+let dmActivityAssets,dmAdminRoleRetryAt=0;
+function dmActivityOwner(ownerToken=token()){
+ return !!ownerToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&
   token()===ownerToken&&dmAdminRoleToken===ownerToken&&dmHomeOwner&&dmAdminRoleVerified;
+}
+function dmOpenActivityStudio({worksheet=false}={}){
+ const ownerToken=token();
+ const isOwner=()=>dmActivityOwner(ownerToken);
  if(!isOwner()||$('dmActivityPreview'))return;
  const dialog=document.createElement('dialog');
  dialog.id='dmActivityPreview';
@@ -233,7 +236,8 @@ function dmOpenActivityStudio(){
    load('teacher-worksheet.css?v=1',true)
   ]);
   for(const name of ['generator','vocabulary','content','player','storage'])await load('teacher-activity-'+name+'.js?v=3');
-  for(const name of ['teacher-worksheet-questions','teacher-worksheet-pdf','teacher-worksheet','teacher-activity-studio'])await load(name+'.js?v=worksheet-1');
+  for(const name of ['teacher-worksheet-questions','teacher-worksheet-pdf','teacher-worksheet'])await load(name+'.js?v=worksheet-1');
+  await load('teacher-activity-studio.js?v=worksheet-entry-2');
  }
  dmActivityAssets??=assets().catch(error=>{dmActivityAssets=null;throw error;});
  void dmActivityAssets.then(async()=>{
@@ -249,46 +253,61 @@ function dmOpenActivityStudio(){
    if(!isOwner())throw Error('Öğretmen oturumu değişti.');
    return repository.save(activity);
   };
-  dispose=window.DMTeacherActivityStudio.mount(root,{rows:window.masterKelimeHavuzu||[],scenes:[],isOwner,list,save});
+  dispose=window.DMTeacherActivityStudio.mount(root,{rows:window.masterKelimeHavuzu||[],scenes:[],isOwner,list,save,initialWorksheet:worksheet});
  }).catch(error=>{if(dialog.open)root.textContent=error.message;});
 }
-function dmSyncActivityDock(){
- const dock=$('tpTeacherDock');
- const button=dock?.querySelector('[data-activity-tab]');
- const canOpen=window.dmTeacherPortalMode&&!window.dmSmartboardMode&&!!token()&&
-  dmAdminRoleToken===token()&&dmHomeOwner&&dmAdminRoleVerified;
- if(!canOpen){button?.remove();dock?.classList.remove('dm-has-activity-tab');return;}
- if(!dock||button)return;
- const games=dock.querySelector('[data-route="games"]');
- if(!games)return;
- const tab=document.createElement('button');
- tab.type='button';tab.dataset.activityTab='';
- tab.setAttribute('aria-haspopup','dialog');
- tab.setAttribute('aria-expanded','false');
- tab.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/clipboard.svg" width="34" height="34" alt=""><span class="tp-dock-label">Etkinlikler</span>';
- tab.onclick=dmOpenActivityStudio;
- games.before(tab);
- dock.classList.add('dm-has-activity-tab');
+function dmSyncActivityLinks(){
+ const allowed=dmActivityOwner();
+ const dock=$('tpTeacherDock'),games=dock?.querySelector('[data-route="games"]');
+ const tab=dock?.querySelector('[data-activity-tab]');
+ if(!allowed){
+  tab?.remove();
+  dock?.classList.remove('dm-has-activity-tab');
+ }else if(games&&!tab){
+  const button=document.createElement('button');
+  button.type='button';button.dataset.activityTab='';
+  button.setAttribute('aria-haspopup','dialog');
+  button.setAttribute('aria-expanded','false');
+  button.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/clipboard.svg" width="34" height="34" alt=""><span class="tp-dock-label">Etkinlikler</span>';
+  button.onclick=()=>dmOpenActivityStudio();
+  games.before(button);
+  dock.classList.add('dm-has-activity-tab');
+ }
+ for(const target of document.querySelectorAll('#dmTeacherDesignV2 [data-console-admin], #tpDashboard .tp-real-tools')){
+  const current=target.querySelector('[data-teacher-worksheet-open]');
+  if(!allowed){current?.remove();continue;}
+  if(current)continue;
+  const button=document.createElement('button');
+  button.type='button';button.dataset.teacherWorksheetOpen='';
+  button.setAttribute('aria-haspopup','dialog');
+  button.innerHTML='<img class="dm-approved-icon" src="teacher-dashboard-assets/clipboard.svg" alt="" width="23" height="23"><strong>Çalışma Kâğıdı Oluştur</strong>';
+  button.onclick=()=>dmOpenActivityStudio({worksheet:true});
+  target.prepend(button);
+ }
+}
+function dmRefreshActivityAccess(){
+ if(!document.hidden)dmVerifyAdminRole();
+ dmSyncActivityLinks();
 }
 function dmVerifyAdminRole(){
  const current=token();
- if(!window.dmTeacherPortalMode||!current)return;
- if(dmAdminRoleToken===current||dmAdminRolePendingToken===current)return;
+ if(!window.dmTeacherPortalMode||window.dmSmartboardMode||!current)return;
+ if(dmAdminRoleToken===current||dmAdminRolePendingToken===current||Date.now()<dmAdminRoleRetryAt)return;
  dmAdminRolePendingToken=current;
  dmTeacherInviteCode='';
  $('dmTeacherDesignV2')?.dmSyncTeacherCode?.();
  void api('ogretmenBilgim').then(info=>{
   if(token()!==current)return;
   dmTeacherInviteCode=typeof info.kod==='string'?info.kod:'';
-  dmAdminRoleVerified=info.yonetici===true;dmHomeOwner=dmAdminRoleVerified&&info.kullanici==='teacher';dmAdminRoleToken=current;window.dmTeacherVerifiedAdmin=dmAdminRoleVerified;window.dmTeacherVerifiedAdminToken=current;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
+  dmAdminRoleVerified=info.yonetici===true;dmHomeOwner=dmAdminRoleVerified&&info.kullanici==='teacher';dmAdminRoleToken=current;dmAdminRoleRetryAt=0;window.dmTeacherVerifiedAdmin=dmAdminRoleVerified;window.dmTeacherVerifiedAdminToken=current;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
   $('dmTeacherDesignV2')?.dmSyncAdminTools?.(dmAdminRoleVerified);
   $('dmTeacherDesignV2')?.dmSyncTeacherCode?.();
  }).catch(()=>{
   if(token()!==current)return;
-  dmAdminRoleVerified=false;dmAdminRoleToken=current;
-  window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken=current;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
+  dmAdminRoleVerified=false;dmHomeOwner=false;dmAdminRoleToken='';dmAdminRoleRetryAt=Date.now()+12000;
+  window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken='';window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
   $('dmTeacherDesignV2')?.dmSyncAdminTools?.(false);
- }).finally(()=>{if(dmAdminRolePendingToken===current)dmAdminRolePendingToken='';});
+ }).finally(()=>{if(dmAdminRolePendingToken===current)dmAdminRolePendingToken='';dmSyncActivityLinks();});
 }
 const dmTeacherPremiumGames=[
  ['Kaptan Pilot Papi','✈️','premiumBulutUcusuAc']
@@ -644,10 +663,9 @@ function dmMidnightHome(board,openOriginal){
 function dmHome(){
  const portal=$('tpTeacherHome');
  const current=portal?.querySelector('#dmTeacherDesignV2');
- if(current){dmVerifyAdminRole();dmSyncActivityDock();current.dmSyncAdminTools?.(dmAdminRoleToken===token()&&dmAdminRoleVerified);if(visible(current))dmUpdateTeacherDashboard(current);return;}
+ if(current){current.dmSyncAdminTools?.(dmAdminRoleToken===token()&&dmAdminRoleVerified);if(visible(current))dmUpdateTeacherDashboard(current);return;}
  const heading=[...(portal||document).querySelectorAll('h1,h2,h3')].find(h=>dmKey(h.textContent).includes('merhaba öğretmenim')&&visible(h));
  if(!heading)return;
- dmVerifyAdminRole();
  const originalCards=[...(portal||document).querySelectorAll('button,a,[role="button"],article,div')]
   .filter(el=>el.children.length<12&&dmKey(el.textContent).includes('yeni bir konu anlat')&&dmKey(el.textContent).length<180)
   .sort((a,b)=>a.querySelectorAll('*').length-b.querySelectorAll('*').length);
@@ -800,16 +818,18 @@ window.dmTeacherWorkspace={paintBadge,refresh,homeStylesReady,openOwnedTool,prep
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
 const report=$('yoModal');if(report)watcher.observe(report,{attributes:true,attributeFilter:['class','style']});
-document.addEventListener('dm:teacher-home-visible',dmHome);
+document.addEventListener('dm:teacher-home-visible',()=>{dmHome();dmRefreshActivityAccess();});
+window.addEventListener('pageshow',dmRefreshActivityAccess);
+window.addEventListener('online',()=>{dmAdminRoleRetryAt=0;dmRefreshActivityAccess();});
 document.addEventListener('dm:teacher-classroom-changed',()=>{
  const board=$('tpTeacherHome')?.querySelector('#dmTeacherDesignV2');
  if(!board)return;
  delete board.dataset.rosterCheckedAt;
  if(visible(board))void dmUpdateTeacherDashboard(board);
 });
-if(window.dmTeacherPortalMode)dmHome();
-setInterval(()=>{if(document.hidden||window.dmPerf?.pausePortalUpdates?.())return;maintain();dmHome();if(window.dmTeacherPortalMode)window.dmDayNightTheme?.updateHint();dmRemoveTeacherBottomTab();refresh();installCatalog();},1200);
-document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSeen=false;dmAdminRoleToken='';dmAdminRoleVerified=false;dmAdminRolePendingToken='';window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken='';window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));$('dmTeacherDesignV2')?.dmSyncAdminTools?.(false);refresh(true);});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh(true);});
+if(window.dmTeacherPortalMode){dmHome();dmRefreshActivityAccess();}
+setInterval(()=>{if(document.hidden)return;if(window.dmTeacherPortalMode)dmRefreshActivityAccess();if(window.dmPerf?.pausePortalUpdates?.())return;maintain();dmHome();if(window.dmTeacherPortalMode)window.dmDayNightTheme?.updateHint();dmRemoveTeacherBottomTab();refresh();installCatalog();},1200);
+document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSeen=false;dmAdminRoleToken='';dmAdminRoleVerified=false;dmAdminRolePendingToken='';dmAdminRoleRetryAt=0;dmHomeOwner=false;dmSyncActivityLinks();window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken='';window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));$('dmTeacherDesignV2')?.dmSyncAdminTools?.(false);refresh(true);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshActivityAccess();refresh(true);}});
 refresh(true);
 })();
