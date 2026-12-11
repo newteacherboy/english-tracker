@@ -13,7 +13,7 @@ const LOBBY = 'dm-duel-lobby';
 const SEARCH_MS = 10000;
 const OFFER_MS = 30000;
 const RACE_TARGET = 8;
-const ARCADE_GAMES = {snow: 'Papi Kartopu Düellosu', fish: 'Papi Balık Düellosu'};
+const ARCADE_GAMES = {snow: 'Papi Kartopu Düellosu', fish: 'Papi Balık Düellosu', gallop: 'Papi Dörtnala Düellosu'};
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
 const RED_CAR = base + 'games-assets/arena-v1/red-car.webp';
@@ -573,7 +573,7 @@ let searching = null;
 async function startLive(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
-  const mode = ['race', 'snow', 'fish'].includes(options?.mode) ? options.mode : 'classic';
+  const mode = (options?.mode === 'race' || Object.hasOwn(ARCADE_GAMES,options?.mode)) ? options.mode : 'classic';
   const isRace = mode === 'race';
   inDuel = true;
   const owner = token();
@@ -645,7 +645,7 @@ async function invite(target, options) {
   if (inDuel || !target || window.dmSapanDuel?.busy()) return;
   if (!token()) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
   if (norm(target) === norm(who())) return toast('Kendinle düello yapamazsın.');
-  const mode = ['race', 'snow', 'fish'].includes(options?.mode) ? options.mode : 'classic';
+  const mode = (options?.mode === 'race' || Object.hasOwn(ARCADE_GAMES,options?.mode)) ? options.mode : 'classic';
   const isRace = mode === 'race';
   inDuel = true;
   const owner = token();
@@ -746,7 +746,7 @@ async function startPapi(options) {
   if (inDuel || window.dmSapanDuel?.busy()) return;
   const owner = token();
   if (!owner) return toast('Düello için öğrenci hesabına giriş yapmalısın.');
-  const mode = ['race', 'snow', 'fish'].includes(options?.mode) ? options.mode : 'classic';
+  const mode = (options?.mode === 'race' || Object.hasOwn(ARCADE_GAMES,options?.mode)) ? options.mode : 'classic';
   inDuel = true;
   try {
     const d = options?.team ? await startRpc('papi',owner,null,mode) : await rpc('dm_duel_papi_start',{p_mode:mode},owner);
@@ -805,7 +805,7 @@ async function prepareQuizImages(duel, owner, deadline, active) {
 
 function startMatch(d) {
   inDuel = true;
-  const arcadeName = d.mode === 'snow' || d.mode === 'fish' ? ARCADE_GAMES[d.mode] : '';
+  const arcadeName = d.mode && ARCADE_GAMES[d.mode];
   if (!arcadeName && (!Array.isArray(d.questions) || ![6, 10].includes(d.questions.length))) { inDuel = false; closeLayer(); return toast('Düello soruları alınamadı. Tekrar dene.'); }
   const isRace = d.mode === 'race';
   const opp = d.vsPapi ? 'Papi' : (d.opponent || 'Rakip');
@@ -1197,9 +1197,13 @@ function raceBattle(d, opp) {
 
 function arcadeBattle(duel, opponent, startAt) {
   const isFish = duel.mode === 'fish';
+  const isGallop = duel.mode === 'gallop';
+  const prompt = `<p class="ld-snow-word" role="status" data-word>Hazırlanıyor…</p>
+    <div class="ld-snow-answers" data-answers></div>
+    <p class="ld-snow-notice" role="status" data-notice hidden></p>`;
   duelCue('duelStart', duel.id);
   const owner = token();
-  const el = openLayer('ld-battle ld-snow' + (isFish ? ' ld-fish' : ''), `
+  const el = openLayer('ld-battle ld-snow' + (isFish ? ' ld-fish' : isGallop ? ' ld-gallop' : ''), `
     <header class="ld-snow-head">
       <button type="button" data-quit aria-label="Düellodan çık">‹</button>
       <h2>${ARCADE_GAMES[duel.mode]}</h2>
@@ -1210,15 +1214,16 @@ function arcadeBattle(duel, opponent, startAt) {
       <div class="ld-snow-side ld-snow-rival"><span>${esc(opponent)}<strong data-their-score>0</strong><small data-their-errors>0/3 hata</small></span>${avatarHtml(opponent, 'ld-them ld-sm')}</div>
     </div>
     <section class="ld-snow-field">
-      <canvas aria-hidden="true"></canvas>
-      <p class="ld-snow-word" role="status" data-word>Hazırlanıyor…</p>
-      <div class="ld-snow-answers" data-answers></div>
-      <p class="ld-snow-notice" role="status" data-notice hidden></p>
+      ${isGallop
+        ? `<div class="ld-gallop-track" aria-label="Ortak hipodrom"><canvas aria-hidden="true"></canvas><span>● Sen</span><span>● Rakip</span></div>
+           <div class="ld-gallop-console"><small>Türkçe karşılığını seç</small>${prompt}</div>`
+        : `<canvas aria-hidden="true"></canvas>${prompt}`}
       <div class="ld-snow-impact" aria-hidden="true"></div>
     </section>`, askQuit);
   const $ = selector => el.querySelector(selector);
-  const arena = isFish ? window.dmFishDuelArena?.($('canvas')) : window.dmKartopuArena?.($('canvas'));
-  if (!isFish) arena?.duel();
+  const arena = isGallop ? window.dmGallopDuelArena?.($('canvas'))
+    : isFish ? window.dmFishDuelArena?.($('canvas')) : window.dmKartopuArena?.($('canvas'));
+  if (!isFish && !isGallop) arena?.duel();
   const answers = $('[data-answers]');
   const notice = $('[data-notice]');
   let index = -1;
@@ -1273,6 +1278,12 @@ function arcadeBattle(duel, opponent, startAt) {
       button.type = 'button';
       const text = document.createElement('span');
       text.textContent = label;
+      if (isGallop) {
+        const letter = document.createElement('b');
+        letter.setAttribute('aria-hidden','true');
+        letter.textContent = 'ABCD'[choice];
+        button.append(letter);
+      }
       button.append(text);
       button.onclick = () => {
         if (busy || done || Date.now() >= endsAt) return;
@@ -1293,7 +1304,8 @@ function arcadeBattle(duel, opponent, startAt) {
       if (next.me) score('my', next.me);
       if (next.them) score('their', next.them);
     } catch {}
-    if (next.outcome === 'lose') {
+    if (isGallop) arena?.score(next.me?.correct,next.them?.correct);
+    if (next.outcome === 'lose' && !isGallop) {
       el.classList.add('ld-snow-loss');
       sfx('yanlis');
       await sleep(matchMedia('(prefers-reduced-motion: reduce)').matches ? 250 : 750);
@@ -1332,6 +1344,19 @@ function arcadeBattle(duel, opponent, startAt) {
         closeLayer();
         return toast('Düello iptal edildi.');
       }
+      if (isGallop && typeof next.correct === 'boolean' && Number.isInteger(next.answerIndex)) {
+        const right = answers.children[next.answerIndex];
+        right?.classList.add('ld-snow-correct');
+        if (!next.correct) answers.children[choice]?.classList.add('ld-snow-wrong');
+        notice.textContent = next.correct ? 'Doğru! Atın ilerledi.' : 'Doğru cevap: ' + (right?.querySelector('span')?.textContent || '');
+        notice.hidden = false;
+        sfx(next.correct ? 'dogru' : 'yanlis');
+        const scores = next.status==='finished' ? [next.me,next.them] : [next.myScore,next.theirScore];
+        score('my',scores[0]);score('their',scores[1]);
+        arena?.score(scores[0]?.correct,scores[1]?.correct);
+        await sleep(next.correct ? 560 : 1150);
+        notice.hidden = true;
+      }
       if (next.status === 'finished') {
         finishedNext = next;
       } else {
@@ -1341,9 +1366,10 @@ function arcadeBattle(duel, opponent, startAt) {
         }
         score('my', next.myScore);
         score('their', next.theirScore);
-        if (!isFish && next.theirScore.correct > theirs) arena?.incoming();
+        if (isGallop) arena?.score(next.myScore?.correct,next.theirScore?.correct);
+        else if (!isFish && next.theirScore.correct > theirs) arena?.incoming();
         theirs = next.theirScore.correct;
-        if (typeof next.correct === 'boolean') {
+        if (!isGallop && typeof next.correct === 'boolean') {
           answers.children[choice]?.classList.add(next.correct ? 'ld-snow-correct' : 'ld-snow-wrong');
           sfx(next.correct ? 'dogru' : 'yanlis');
           arena?.throw(0, choice, next.correct);
@@ -1482,8 +1508,8 @@ function result(d, opp, r) {
     : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + opp + ' yenildi.' : draw ? 'Başa baş bir mücadele! Rövanşta öne geçebilirsin.' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş seni bekliyor!' : opp + ' bu kez kazandı. Rövanş seni bekliyor!'));
   const total = Number(me.total) || d.questions?.length || 10;
   const avg = !arcadeName && me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) + ' sn' : '';
-  const myDetail = `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '');
-  const theirDetail = typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` : '';
+  const myDetail = `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '') + (mode==='gallop' ? ` · ${Number(me.errors||0)} yanlış` : '');
+  const theirDetail = typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` + (mode==='gallop' ? ` · ${Number(them.errors||0)} yanlış` : '') : '';
   const markup = window.dmDuelResult
     ? window.dmDuelResult.markup({
         outcome: win ? 'win' : draw ? 'draw' : 'lose',
