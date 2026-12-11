@@ -149,8 +149,8 @@
   },loadedClasses);
  }
  async function openReports(){
-  await bootstrap('📊 Raporlar','Dört raporu da ayrı ayrı oluşturabilirsin. Önce kendi sınıfını seç.',(c,host)=>{
-   const types=[['performance','📊','Ders İçi Performans','Puan ve katılım'],['weak','🎯','Sınıfın Zayıf Noktaları','Yanlışlar ve eksikler'],['parent','👨‍👩‍👧','Haftalık Veli Özetleri','Öğrenciye özel haftalık rapor'],['exam','📝','Seviye Sınavı Sonuçları','Öğrenci sınav sonuçları']];
+  await bootstrap('📊 Raporlar','Raporları ayrı ayrı oluşturabilirsin. Önce kendi sınıfını seç.',(c,host)=>{
+   const types=[['performance','📊','Ders İçi Performans','Puan ve katılım'],['weak','🎯','Sınıfın Zayıf Noktaları','Yanlışlar ve eksikler'],['parent','👨‍👩‍👧','Haftalık Veli Özetleri','Öğrenciye özel haftalık rapor'],['exam','📝','Seviye Sınavı Sonuçları','Öğrenci sınav sonuçları'],['worksheet','📄','Çalışma Kâğıdı Sonuçları','Teslim ve başarı puanları']];
    host.innerHTML='<div class="dm-owned-switches">'+types.map(([k,emoji,label,description])=>'<button type="button" data-report="'+k+'" aria-pressed="false"><span>'+emoji+'</span><strong>'+esc(label)+'</strong><small>'+esc(description)+'</small></button>').join('')+'</div><section class="dm-owned-report-output" data-report-output aria-live="polite"><p>Oluşturmak istediğin rapora bas.</p></section>';
    // Preserve direct access to the original detailed class reporting tool.
    if(typeof window.dmTeacherReportsOpen==='function'){
@@ -174,6 +174,15 @@
     const current=++generation;host.querySelectorAll('[data-report]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
     out.textContent='Seçilen rapor oluşturuluyor…';
     try{
+     if(btn.dataset.report==='worksheet'){
+      const d=await call('odevListesiOgretmen',{});
+      if(current!==generation||!out.isConnected)return;
+      const worksheets=(d.liste||[]).filter(o=>o.tur==='worksheet'&&Number(o.sinif)===Number(c.classNo)&&String(o.sube||'').toLocaleLowerCase('tr')===String(c.branch||'').toLocaleLowerCase('tr'));
+      display('Çalışma Kâğıdı Sonuçları',worksheets.length?worksheets.map(o=>{
+       const results=o.sonuclar||[],avg=results.length?Math.round(results.reduce((sum,r)=>sum+Number(r.puan||0),0)/results.length):null;
+       return '<article class="dm-report-student"><h4>'+esc(o.baslik)+'</h4><p>'+results.length+'/'+Number(o.hedef)+' teslim · '+(avg===null?'Henüz puan yok':'Ortalama: '+avg+'/100')+'</p><ul>'+results.map(r=>item(r.ogrenci,Number(r.puan)+'/100 · '+Math.round(Number(r.puan)*Number(o.soruSayisi)/100)+'/'+Number(o.soruSayisi)+' doğru')).join('')+'</ul><p>Bekleyen: '+esc((o.yapmayanlar||[]).join(', ')||'—')+'</p></article>';
+      }).join(''):'<p>Bu sınıfa henüz çalışma kâğıdı gönderilmemiş.</p>');return;
+     }
      const d=await call('teacherPortalClassAnalytics',{classId:c.id});
      if(current!==generation||!out.isConnected)return;
      const students=d.students||[],summary=d.summary||{},kind=btn.dataset.report;

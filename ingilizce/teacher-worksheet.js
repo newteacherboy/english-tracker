@@ -37,7 +37,7 @@
   return {value:canvas.toDataURL('image/jpeg',.83),width:canvas.width,height:canvas.height};
  }
 
- function mount(root,{rows,isOwner,onBack}){
+ function mount(root,{rows,isOwner,onBack,assignmentApi,classes}){
   if(!isOwner())return ()=>{};
   const vocab=window.DMTeacherActivityVocabulary;
   const catalog=vocab.catalog(rows);
@@ -322,6 +322,41 @@
    const amount=Number.isInteger(count)&&count>0&&count<=maximum?count+' soru':'1–50 soru seç';
    return [grade&&grade+'. sınıf',units.length+' ünite',amount].filter(Boolean).join(' · ');
   }
+  function assignWorksheet(){
+   const {blocks}=window.DMTeacherWorksheetQuestions.printable(questions);
+   const deck=blocks.flatMap(q=>q.kind==='match'?q.questions.map(m=>({
+    kind:'match',prompt:'Görseli doğru sözcükle eşleştir.',hint:'',image:m.src,choices:q.choices,correct:q.choices.indexOf(m.en)
+   })):[{kind:q.kind,prompt:q.kind==='quiz'?'Türkçe karşılığını seç: '+q.prompt:q.prompt,hint:q.hint||'',image:q.src||'',choices:q.choices,correct:q.choices.indexOf(q.answer)}]);
+   const dialog=sheet('Ödev Olarak Gönder',d=>{
+    const form=node('div','dm-ws-assignment-form');
+    const status=node('p','dm-ws-status','Sınıflar yükleniyor…');status.setAttribute('role','status');
+    const label=node('label','dm-ws-field','Bağlı sınıf / şube'),select=node('select');label.append(select);
+    const dueLabel=node('label','dm-ws-field','Son teslim tarihi (isteğe bağlı)'),due=node('input');due.type='date';dueLabel.append(due);
+    const noteLabel=node('label','dm-ws-field','Öğretmen notu'),note=node('input');note.maxLength=300;note.placeholder='İsteğe bağlı';noteLabel.append(note);
+    const send=button('Ödevi Gönder',async()=>{
+     if(send.disabled||!valid()||!d.open)return;
+     send.disabled=true;select.disabled=true;due.disabled=true;note.disabled=true;
+     status.textContent='Gönderiliyor…';
+     try{
+      const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:'worksheet',grade,questions:deck,dueDate:due.value,note:note.value});
+      if(!valid()||!d.open)return;
+      status.textContent='✓ '+result.studentCount+' öğrenciye gönderildi. Öğrenciler Benim Merkezim → Ödevlerim’den çözebilir.';
+      send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+     }catch(e){if(valid()&&d.open){status.textContent=e.message||'Ödev gönderilemedi.';send.disabled=false;select.disabled=false;due.disabled=false;note.disabled=false;}}
+    },'dm-ws-primary');
+    send.disabled=true;select.disabled=true;
+    form.append(node('p','',deck.length+' soru · PDF ile aynı soru ve seçenekler'),label,dueLabel,noteLabel,status);
+    d.append(form,send);
+    void Promise.resolve().then(()=>classes()).then(list=>{
+     if(!valid()||!d.open)return;
+     const eligible=list.filter(c=>Number(c.classNo)===grade&&(c.students||[]).length);
+     for(const c of eligible){const option=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');option.value=c.id;select.append(option);}
+     select.disabled=!eligible.length;send.disabled=!eligible.length;
+     status.textContent=eligible.length?'':'Bu seviyede öğrenci bulunan bağlı sınıf yok.';
+    }).catch(e=>{if(d.open)status.textContent=e.message||'Sınıflar yüklenemedi.';});
+   });
+   dialog.addEventListener('cancel',e=>{if(dialog.querySelector('.dm-ws-primary')?.textContent==='Gönderiliyor…')e.preventDefault();});
+  }
   function preview(content,footer){
    const buttons=node('div','dm-ws-choices');
    for(const [kind,label] of [['student','Öğrenci PDF’si'],['key','Cevap Anahtarı']]){
@@ -344,6 +379,7 @@
    status.setAttribute('role','status');
    footer.append(button('Soruları Düzenle',()=>{view='edit';notice='';render(true);},'dm-ws-secondary'),
     button(tab==='key'?'Cevap Anahtarını İndir':'PDF’yi İndir',()=>void download(tab,status),'dm-ws-primary'));
+   if(assignmentApi&&classes)footer.append(button('Ödev Olarak Gönder',assignWorksheet,'dm-ws-secondary dm-ws-send'));
    content.append(buttons,viewer,status);
   }
   function edit(content,footer){

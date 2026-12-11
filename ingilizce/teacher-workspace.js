@@ -14,7 +14,7 @@ const homeStylesReady=Promise.all([
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
- const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261203-icerik-odevi';
+ const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261212-worksheet-reports';
  script.onload=()=>resolve(true);script.onerror=()=>resolve(false);document.head.append(script);
 });
 async function openOwnedTool(key,options){
@@ -258,12 +258,12 @@ function dmOpenWorksheet(){
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
    load('teacher-worksheet-questions.js?v=worksheet-1'),
-   load('teacher-worksheet.css?v=worksheet-layout-2',true),
+   load('teacher-worksheet.css?v=worksheet-homework-4',true),
    load('teacher-worksheet-pdf.js?v=worksheet-color-3')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=worksheet-color-3')
+   load('teacher-worksheet.js?v=worksheet-homework-4')
   ]);
  }
  dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});
@@ -272,7 +272,8 @@ function dmOpenWorksheet(){
   if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
   if(!dialog.open||!isOwner())return;
   dispose=window.DMTeacherWorksheet.mount(root,{
-   rows:window.masterKelimeHavuzu||[],isOwner,onBack:()=>dialog.close()
+   rows:window.masterKelimeHavuzu||[],isOwner,onBack:()=>dialog.close(),
+   assignmentApi:api,classes:async()=>{await ownedToolReady;if(!isOwner())throw Error('Oturum değişti.');return window.dmTeacherOwnedTools.classes();}
   });
  }).catch(error=>{if(dialog.open)status.textContent=error.message;});
 }

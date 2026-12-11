@@ -5,7 +5,10 @@ const bank = globalThis.DMLearningDialogues;
 const storyKind = entry => entry.type === 'story' ? 'hikaye' : 'diyalog';
 export const storyById = id => bank.find(entry => entry.id === id);
 
-export function contentAssignment({ kind, level, category, topic, storyId }) {
+import {worksheetAssignment} from './worksheet-homework.mjs';
+export function contentAssignment(b) {
+  const {kind,level,category,topic,storyId}=b;
+  if(kind==='worksheet')return worksheetAssignment(b);
   if (kind === 'ders') {
     const name = String(topic || '').trim();
     if (!['A1', 'A2', 'B1', 'B2'].includes(level)

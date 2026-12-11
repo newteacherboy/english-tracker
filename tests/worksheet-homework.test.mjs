@@ -1,0 +1,26 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {worksheetAssignment,worksheetPublic,gradeWorksheet} from '../supabase/functions/diji-api/worksheet-homework.mjs';
+import {assignmentBelongs} from '../supabase/functions/diji-api/assignment-completion.mjs';
+const q={kind:'quiz',prompt:'Choose: book',choices:['kitap','elma','kalem'],correct:0};
+test('worksheet validation and key stripping',()=>{
+ const a=worksheetAssignment({grade:3,questions:[q]});assert(a);assert.equal(a.payload.contentType,'worksheet');
+ assert(!('correct' in worksheetPublic(a.payload).questions[0]));
+ assert.equal(worksheetAssignment({grade:3,questions:[{...q,correct:3}]}),null);
+ assert.equal(worksheetAssignment({grade:3,questions:[{...q,kind:'picture',image:'https://example.org/p.png'}]}),null);
+ assert.equal(worksheetAssignment({grade:3,questions:Array(51).fill(q)}),null);
+});
+test('grading ignores client score and validates every choice',()=>{
+ const a=worksheetAssignment({grade:3,questions:[q,q]});
+ assert.equal(gradeWorksheet(a.payload,[0,1]).score,50);
+ assert.equal(gradeWorksheet(a.payload,[1,1]).score,0);
+ assert.equal(gradeWorksheet(a.payload,[0]),null);
+ assert.equal(gradeWorksheet(a.payload,[0,8]),null);
+});
+test('administrator worksheet cannot cross teacher boundary',()=>{
+ const o={class_no:3,branch:'A',teacher_id:'owner',payload:{contentType:'worksheet'}};
+ const s={class_no:3,branch:'A',teacher_id:'other'};
+ assert(!assignmentBelongs(o,s,new Set(['owner'])));
+ assert(assignmentBelongs(o,{...s,teacher_id:'owner'},new Set(['owner'])));
+ assert(!assignmentBelongs(o,{...s,teacher_id:'owner',branch:'B'},new Set(['owner'])));
+});

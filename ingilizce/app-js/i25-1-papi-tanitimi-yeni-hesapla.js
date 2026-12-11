@@ -162,7 +162,7 @@
       return `<div class="od-verilen-kart"><button type="button" data-sil="${o.id}" aria-label="Ödevi kaldır">🗑️ Kaldır</button><b>${kac(o.baslik)}</b>
         ${o.sinif}. sınıf ${o.sube ? kac(o.sube) + ' şubesi' : '· tüm şubeler'} · ${kisaTarih(o.atandi)}${o.sonTarih ? ' · son: ' + kisaTarih(o.sonTarih) : ''}
         <div class="ilerleme"><i style="width:${p}%"></i></div>✅ ${y}/${h} öğrenci yaptı
-        <details><summary>Kimler yaptı / yapmadı</summary>✅ ${o.yapanlar.map(kac).join(', ') || '—'}<br>⏳ ${o.yapmayanlar.map(kac).join(', ') || '—'}</details></div>`; }).join('');
+        <details><summary>Kimler yaptı / yapmadı</summary>✅ ${o.yapanlar.map(kac).join(', ') || '—'}${o.tur==='worksheet'?(o.sonuclar||[]).map(r=>'<br>'+kac(r.ogrenci)+' · '+Number(r.puan)+'/100').join(''):''}<br>⏳ ${o.yapmayanlar.map(kac).join(', ') || '—'}</details></div>`; }).join('');
     alan.querySelectorAll('[data-sil]').forEach(b => b.onclick = async () => {
       if (!confirm('Bu ödev kaldırılsın mı? Öğrencilerin listesinden de silinir.')) return;
       try {
@@ -229,7 +229,7 @@
     let bekleyen = l.filter(o => !o.yapildi).length;
     k.innerHTML = `<h3>Öğretmenimin Ödevleri <small>${bekleyen ? bekleyen + ' bekliyor' : 'Hepsi tamamlandı'}</small></h3>` + [...l].sort((a,b) => Number(!!a.yapildi) - Number(!!b.yapildi)).map(o => {
       const bitis = odevBitis(o);
-      const durum = o.yapildi ? '✓ Tamamlandı' : bitis !== null ? `<span class="odo-sayac" data-od-bitis="${bitis}" role="timer" aria-label="Ödev teslimine kalan süre"></span>` : 'Son tarih belirtilmedi';
+      const durum = o.yapildi ? ('✓ Tamamlandı'+(o.tur==='worksheet'&&o.puan!=null?' · '+Number(o.puan)+'/100':'')) : bitis !== null ? `<span class="odo-sayac" data-od-bitis="${bitis}" role="timer" aria-label="Ödev teslimine kalan süre"></span>` : 'Son tarih belirtilmedi';
       return `<div class="odo-satir${o.yapildi ? ' bitti' : ''}"><span class="m"><b>${kac(o.baslik)}</b><small>${durum}</small>${o.not ? '<small class="odo-not">' + kac(o.not) + '</small>' : ''}</span><button type="button" data-od="${kac(o.id)}">${o.yapildi ? 'Tekrar' : 'Başla'}</button></div>`;
     }).join('');
     odevSayaclariniGuncelle();
@@ -292,8 +292,54 @@
     if (!m.uyarildi) { m.uyarildi = true; toast('📝 Ödev oyunu: enerji harcanmaz'); }
     return true;
   };
+  function worksheetOpen(o){
+    if(document.getElementById('dmWorksheetStudent'))return;
+    const qs=o.veri?.questions,account=ogrenciAdi(),token=localStorage.getItem('ing_token');
+    if(!Array.isArray(qs)||!qs.length){toast('Çalışma kâğıdı yüklenemedi.');return;}
+    const dialog=document.createElement('dialog');dialog.id='dmWorksheetStudent';dialog.setAttribute('aria-label','Çalışma kâğıdı');
+    const style=document.createElement('style');style.textContent='#dmWorksheetStudent{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;background:#fff;color:#182b36;border:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));font:600 16px/1.5 system-ui;overflow:auto}#dmWorksheetStudent>section{max-width:620px;margin:auto;display:grid;gap:14px}#dmWorksheetStudent h2,#dmWorksheetStudent p{margin:0;color:inherit}#dmWorksheetStudent button{width:100%;min-height:48px;border:1px solid #d9e1e4;border-radius:12px;padding:12px;background:#fff;color:#182b36;text-align:left;font:700 16px system-ui;white-space:normal;overflow-wrap:anywhere}#dmWorksheetStudent button[aria-pressed=true],#dmWorksheetStudent .ws-main{background:#c4313b;border-color:#c4313b;color:white;text-align:center}#dmWorksheetStudent button:disabled{opacity:.55}#dmWorksheetStudent img{max-width:100%;max-height:210px;object-fit:contain;margin:auto}#dmWorksheetStudent article{border:1px solid #dde4e6;padding:12px;border-radius:12px;overflow-wrap:anywhere}#dmWorksheetStudent header,#dmWorksheetStudent footer{display:flex;gap:10px;align-items:center}#dmWorksheetStudent header button{width:auto}#dmWorksheetStudent progress{width:100%;accent-color:#c4313b}';
+    const root=document.createElement('section');dialog.append(style,root);document.body.append(dialog);
+    const answers=Array(qs.length).fill(null);let cursor=0,busy=false,result=null;
+    const valid=()=>dialog.open&&account===ogrenciAdi()&&token===localStorage.getItem('ing_token');
+    const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
+    const button=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.onclick=()=>{if(valid()&&!busy)fn();};return b;};
+    const leave=()=>{if(!result&&answers.some(a=>a!==null)&&!confirm('Cevapların henüz gönderilmedi. Çıkmak istiyor musun?'))return;dialog.close();};
+    dialog.addEventListener('cancel',e=>{e.preventDefault();if(!busy)leave();});
+    const watch=setInterval(()=>{if(!valid()&&dialog.open)dialog.close();},500);
+    dialog.addEventListener('close',()=>{clearInterval(watch);dialog.remove();if(account===ogrenciAdi()&&token===localStorage.getItem('ing_token'))void kartCiz();},{once:true});
+    const status=node('p','');status.setAttribute('role','status');
+    async function submit(){
+      if(busy||answers.some(a=>a===null))return;
+      busy=true;draw();status.textContent='Cevaplar değerlendiriliyor…';
+      try{
+       const response=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'odevTamamla',ogrenci:account,id:o.id,answers})});
+       const data=await response.json();if(!response.ok||!data.ok)throw Error(data.mesaj||'Ödev kaydedilemedi.');
+       if(!valid())return;
+       result=data;o.yapildi=true;o.puan=data.recordedScore;
+       status.textContent='';void odevleriYukle(true);
+      }catch(e){if(valid())status.textContent=e.message||'Bağlantı hatası. Tekrar dene.';}
+      finally{busy=false;if(valid())draw();}
+    }
+    function draw(){
+     root.replaceChildren();const header=node('header');const back=button('‹ Geri',leave);back.disabled=busy;header.append(back,node('h2',result?'Çalışma Kâğıdı Sonucun':'Çalışma Kâğıdı'));root.append(header);
+     if(result){
+      root.append(node('h2',result.score+' / 100'),node('p',result.correct+' doğru · '+result.wrong+' yanlış'),node('p','Öğretmen raporundaki ilk teslim puanı: '+result.recordedScore+' / 100'));
+      for(const r of result.review||[]){const q=qs[r.number-1],card=node('article');card.append(node('p',r.number+'. '+q.prompt));if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';card.append(img);}card.append(node('p',(r.ok?'✓ Doğru':'✕ Yanlış')+' · Cevabın: '+q.choices[r.selected]),node('p','Doğru cevap: '+q.choices[r.correct]));root.append(card);}
+      root.append(button('Ödevlerime Dön',()=>dialog.close(),'ws-main'));return;
+     }
+     const q=qs[cursor],progress=node('progress');progress.max=qs.length;progress.value=answers.filter(a=>a!==null).length;
+     root.append(node('p',(cursor+1)+' / '+qs.length+' soru · '+answers.filter(a=>a!==null).length+' cevaplandı'),progress,node('h2',q.prompt));
+     if(q.hint)root.append(node('p',q.hint));
+     if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';root.append(img);}
+     for(const [i,choice] of q.choices.entries()){const b=button('ABCD'[i]+') '+choice,()=>{answers[cursor]=i;draw();});b.setAttribute('aria-pressed',String(answers[cursor]===i));b.disabled=busy;root.append(b);}
+     const foot=node('footer'),prev=button('Önceki',()=>{cursor--;draw();}),next=button(cursor===qs.length-1?'Ödevi Teslim Et':'Sonraki',()=>{if(cursor===qs.length-1)void submit();else{cursor++;draw();}},'ws-main');
+     prev.disabled=busy||cursor===0;next.disabled=busy||answers[cursor]===null||(cursor===qs.length-1&&answers.some(a=>a===null));foot.append(prev,next);root.append(foot,status);
+    }
+    dialog.showModal();draw();
+  }
   async function odevBaslat(o) {
     if (!o) return;
+    if(o.tur==='worksheet')return worksheetOpen(o);
     if (o.tur === 'hikaye' || o.tur === 'diyalog') {
       const openStory = window.dmLearningCompanion?.openStory;
       if (!openStory) { toast('Bu içerik şu an açılamadı. Sayfayı yenileyip tekrar dene.'); return; }

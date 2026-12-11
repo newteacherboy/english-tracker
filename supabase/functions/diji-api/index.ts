@@ -1,4 +1,5 @@
 import {assignmentKind,contentAssignment,storyAssignmentCompleted,studentAssignments} from './homework-content.mjs';
+import {worksheetPublic,gradeWorksheet} from './worksheet-homework.mjs';
 import {parentCenterAPI} from './parent-center.mjs';
 import {adminEmailAPI} from './admin-email.mjs';
 import {iosAdRewards} from './ios-ad-rewards.mjs';
@@ -2601,16 +2602,17 @@ async function handle(req: Request, proxy: any = null) {
   }
   if (op === "odevListesiOgretmen") {
     const deny = await requireTeacher(a); if (deny) return deny;
-    const { data: odevler } = await ogrFiltre(supabase.from("assignments").select("*").eq("active", true).order("created_at", { ascending: false }).limit(150));
+    const { data: foundAssignments } = await ogrFiltre(supabase.from("assignments").select("*").eq("active", true).order("created_at", { ascending: false }).limit(150));
+    const odevler=(foundAssignments||[]).filter((o:any)=>assignmentKind(o)!=='worksheet'||o.teacher_id===a.teacher_id);
     const ids = (odevler || []).map((x: any) => x.id);
-    const { data: durum } = ids.length ? await supabase.from("assignment_status").select("assignment_id,student_id,stars").in("assignment_id", ids) : { data: [] };
+    const { data: durum } = ids.length ? await supabase.from("assignment_status").select("assignment_id,student_id,stars,score").in("assignment_id", ids) : { data: [] };
     const { data: ogr } = await ogrFiltre(memberStudents(supabase.from("students").select("id,username,branch,class_no,teacher_id")).eq("status", "approved"));
     const Yo = await yoneticiler();
     const yapan = new Map<string, any>(); (durum || []).forEach((x: any) => yapan.set(x.assignment_id + "|" + x.student_id, x));
     return json({ ok: true, liste: (odevler || []).map((o: any) => {
-      const hedef = (ogr || []).filter((s: any) => Number(s.class_no) === Number(o.class_no) && (!o.branch || encName(s.branch) === encName(o.branch)) && (!o.teacher_id || Yo.ids.has(o.teacher_id) || s.teacher_id === o.teacher_id));
+      const hedef = (ogr || []).filter((s: any) => Number(s.class_no) === Number(o.class_no) && (!o.branch || encName(s.branch) === encName(o.branch)) && (assignmentKind(o)==='worksheet'?s.teacher_id===o.teacher_id:(!o.teacher_id || Yo.ids.has(o.teacher_id) || s.teacher_id === o.teacher_id)));
       const yapti = hedef.filter((s: any) => yapan.has(o.id + "|" + s.id)).map((s: any) => s.username);
-      return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)) };
+      return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)), ...(assignmentKind(o)==='worksheet'?{soruSayisi:o.payload.questions.length,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}) };
     }) });
   }
   if (op === "odevSil") {
@@ -2625,8 +2627,8 @@ async function handle(req: Request, proxy: any = null) {
     try {
       const records = await studentAssignments(supabase, s, async () => (await yoneticiler()).ids);
       return json({ ok: true, liste: records.map(({assignment:o, completion}) => ({
-        id: o.id, tur: assignmentKind(o), baslik: o.title, veri: o.payload, sonTarih: o.due_date,
-        not: o.note, atandi: o.created_at, yapildi: Boolean(completion), yildiz: completion?.stars || 0
+        id: o.id, tur: assignmentKind(o), baslik: o.title, veri: assignmentKind(o)==='worksheet'?worksheetPublic(o.payload):o.payload, sonTarih: o.due_date,
+        not: o.note, atandi: o.created_at, yapildi: Boolean(completion), yildiz: completion?.stars || 0, puan:completion?.score??null
       })) });
     } catch {
       return json({ok:false,mesaj:"Ödevler yüklenemedi. Tekrar dene."},503);
@@ -2640,6 +2642,16 @@ async function handle(req: Request, proxy: any = null) {
     if (!o || Number(o.class_no) !== Number(s.class_no) || (o.branch && encName(o.branch) !== encName(s.branch)) || (o.teacher_id && !Yt.ids.has(o.teacher_id) && o.teacher_id !== s.teacher_id)) return json({ ok: false, mesaj: "Bu ödev sana ait değil." }, 403);
     if (o.kind === "oyun" && num(body.yildiz) < num(o.payload?.hedefYildiz, 1)) return json({ ok: false, mesaj: "Hedef yıldıza ulaşılmadı." });
     const kind = assignmentKind(o);
+    if(kind==='worksheet'){
+      if(a.role!=='student'||a.teacher_portal_access_id||!o.teacher_id||o.teacher_id!==s.teacher_id)return json({ok:false,mesaj:'Bu çalışma kâğıdı sana ait değil.'},403);
+      const result=gradeWorksheet(o.payload,body.answers);
+      if(!result)return json({ok:false,mesaj:'Tüm sorulara geçerli cevap ver.'},400);
+      const saved=await supabase.from('assignment_status').upsert({assignment_id:o.id,student_id:s.id,score:result.score},{onConflict:'assignment_id,student_id',ignoreDuplicates:true});
+      if(saved.error)return json({ok:false,mesaj:'Ödev kaydedilemedi. Tekrar dene.'},503);
+      const stored=await supabase.from('assignment_status').select('score').eq('assignment_id',o.id).eq('student_id',s.id).single();
+      if(stored.error)return json({ok:false,mesaj:'Ödev sonucu okunamadı. Tekrar dene.'},503);
+      return json({ok:true,...result,recordedScore:stored.data.score});
+    }
     if (kind === "hikaye" || kind === "diyalog") {
       if (a.role !== "student" || a.teacher_portal_access_id) return json({ ok: false, mesaj: "Öğrenci oturumu gerekli." }, 403);
       if (!await storyAssignmentCompleted(supabase, s.id, o)) return json({ ok: false, mesaj: "Önce metnin tüm sorularını tamamla." }, 400);

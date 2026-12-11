@@ -349,6 +349,7 @@ export function teacherPortalAPI(d){
     if(!recipients.length)return fail('Bu sınıfta kayıtlı öğrenci yok.',400);
     if(op==='teacherPortalAssignment'){
      if(studentId)return fail('Ödevleri yalnızca kendi sınıfına gönder.',400);
+     if(b.kind==='worksheet'&&(!ownerTeacher(a)||Number(b.grade)!==Number(c.data.class_no)))return fail('Çalışma kâğıdı için yetkili hesabı ve uygun sınıfı seç.',403);
      const assignment=contentAssignment(b);
      if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
      const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,500);

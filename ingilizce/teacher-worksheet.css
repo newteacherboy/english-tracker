@@ -185,3 +185,8 @@
  min-height:46px;padding:3px 5px;border-bottom:1px solid var(--ws-border);cursor:pointer;
 }
 #dmWorksheetDialog .dm-ws-unit-list input {width:22px;height:22px;min-height:0;flex:none;accent-color:var(--ws-accent)}
+
+#dmWorksheetDialog .dm-ws-footer:has(.dm-ws-send){flex-wrap:wrap}
+#dmWorksheetDialog .dm-ws-footer .dm-ws-send{flex:1 0 100%}
+#dmWorksheetDialog .dm-ws-assignment-form{display:grid;gap:12px;overflow:auto;min-height:0;padding:3px}
+#dmWorksheetDialog .dm-ws-assignment-form input{width:100%;min-width:0}

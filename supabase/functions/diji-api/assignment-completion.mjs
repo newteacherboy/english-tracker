@@ -5,6 +5,7 @@ const norm = v => String(v ?? '').trim().toLocaleLowerCase('tr');
 
 /* Same ownership rule as odevlerim / odevTamamla: class, optional branch, own teacher or an admin's. */
 export function assignmentBelongs(o, s, adminIds) {
+  if(o.payload?.contentType==='worksheet'&&(!o.teacher_id||o.teacher_id!==s.teacher_id))return false;
   return Number(o.class_no) === Number(s.class_no)
     && (!o.branch || norm(o.branch) === norm(s.branch))
     && (!o.teacher_id || adminIds.has(o.teacher_id) || o.teacher_id === s.teacher_id);
