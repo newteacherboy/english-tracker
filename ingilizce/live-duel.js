@@ -767,6 +767,42 @@ function avatarHtml(name, cls) {
   const attrs = window.dmMemberAvatar?.attrs(name)||'';
   return `<span class="ld-big ${cls}" ${attrs}>${avatar||esc(String(name || '?').slice(0,1).toLocaleUpperCase('tr-TR'))}</span>`;
 }
+async function prepareQuizImages(duel, owner, deadline, active) {
+  const loaded = new Map();
+  const lead = duel.vsPapi ? 200 : 2800;
+  const cutoff = deadline - lead;
+  const tasks = duel.questions.map(async (q, index) => {
+    const options = q.t === 'reverse' ? q.o : q.imageOptions;
+    if (!Array.isArray(options) || options.length !== 4 || options.some(word => typeof word !== 'string' || !word)) return;
+    const en = options[q.a];
+    const tr = q.t === 'reverse' ? q.p : q.o[q.a];
+    const url = await window.DMWordImagePool.resolve(en, tr, 256);
+    if (!url || Date.now() >= cutoff || !active()) return;
+    const image = new Image();
+    image.className = 'ld-quiz-image';
+    image.alt = 'Soru görseli';
+    image.src = url;
+    await image.decode();
+    if (Date.now() < cutoff && active()) loaded.set(index, {image, options});
+  });
+  await Promise.race([Promise.allSettled(tasks), sleep(Math.max(0, cutoff - Date.now()))]);
+  if (!active() || !loaded.size || duel.vsPapi) return loaded;
+
+  const p_duel = duel.id;
+  const p_ready = Array.from(loaded.keys()).reduce((mask, index) => mask | (1 << index), 0);
+  let state = await rpc('dm_duel_quiz_images', {p_duel, p_ready}, owner, 800).catch(() => null);
+  if (!state?.ready) {
+    await sleep(Math.max(0, deadline - Date.now() - 1650));
+    while (active() && deadline - Date.now() > 250) {
+      state = await rpc('dm_duel_quiz_images', {p_duel}, owner, Math.min(850, deadline - Date.now() - 100)).catch(() => null);
+      if (state?.ready || state?.ok === false) break;
+      await sleep(120);
+    }
+  }
+  if (!state?.ready) return new Map();
+  return new Map([...loaded].filter(([index]) => state.images & (1 << index)));
+}
+
 function startMatch(d) {
   inDuel = true;
   const arcadeName = d.mode === 'snow' || d.mode === 'fish' ? ARCADE_GAMES[d.mode] : '';
@@ -801,7 +837,15 @@ function startMatch(d) {
   const n=el.querySelector('[data-n]'), button=el.querySelector('[data-papi-cancel]');
   const deadline=d.vsPapi&&!arcadeName?Date.now()+3000:Number.isFinite(d.clientStartAt)?d.clientStartAt:Date.now()+3000;
   let t=null,cancelling=false,finished=false;
-  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return arcadeName ? arcadeBattle(d, opp, deadline) : isRace ? raceBattle(d,opp) : battle(d,opp);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
+  let quizImages;
+  if (!arcadeName && !isRace && d.questions.some(q => q.t === 'reverse' || q.imageOptions)
+      && window.DMWordImagePool?.resolve) {
+    const active = () => !finished && !cancelling && layer === el && token() === owner;
+    void prepareQuizImages(d, owner, deadline, active).then(images => {
+      if (active()) quizImages = images;
+    }).catch(() => {});
+  }
+  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return arcadeName ? arcadeBattle(d, opp, deadline) : isRace ? raceBattle(d,opp) : battle(d,opp,quizImages);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
   async function cancelPapi(){
     if(!d.vsPapi||finished||cancelling||layer!==el)return;cancelling=true;clearInterval(t);if(button)button.disabled=true;
     try{const res=await rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500).catch(()=>rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500));if(!res?.ok||!res.cancelled)throw Error(res?.message||'Düello iptal edilemedi.');if(layer!==el||token()!==owner)return;finished=true;rights=null;inDuel=false;closeLayer();toast('Düello iptal edildi. Hakkın korundu.');}
@@ -814,7 +858,7 @@ function startMatch(d) {
 /* ---------- Savaş paneli ---------- */
 // Sunucudaki dm_private.duel_score ile aynı: 10 soruda 8 + hız bonusu (en fazla 5), 6 soruda 12 + 8; son soru 2 kat.
 const hitFor = (q, i, ms, n) => { const lim = q.lim * 1000, t = Math.min(lim, Math.max(0, ms)); let h = n <= 6 ? 12 + Math.round(8 * (lim - t) / lim) : 8 + Math.round(5 * (lim - t) / lim); if (i === n - 1) h *= 2; return h; };
-function battle(d, opp) {
+function battle(d, opp, images) {
   duelCue('duelStart',d.id);
   const owner = token(), me = who();
   const qs = d.questions, answers = [];
@@ -832,7 +876,7 @@ function battle(d, opp) {
       <span class="ld-dmg ld-dmg-me" data-mydmg></span>
     </div>
     <div class="ld-dots" data-dots>${qs.map((_, i) => `<span class="${i === qs.length - 1 ? 'ld-dot-final' : ''}"></span>`).join('')}</div>
-    <section class="ld-card">
+    <section class="ld-card ld-quiz-card">
       <div class="ld-timer"><svg viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="23" class="ld-tr"/><circle cx="28" cy="28" r="23" class="ld-tf" data-ring/></svg><b data-sec>10</b></div>
       <span class="ld-qtype" data-type></span>
       <p class="ld-q" data-q></p>
@@ -873,12 +917,20 @@ function battle(d, opp) {
     locked = false;
     $('[data-round]').textContent = 'Tur ' + (idx + 1) + '/' + qs.length;
     el.querySelectorAll('[data-dots] span').forEach((s, i) => s.classList.toggle('ld-now', i === idx));
-    $('[data-type]').textContent = q.t === 'final' ? TYPE_LABEL.final : (q.ask === 'meaning' ? TYPE_LABEL.meaning : TYPE_LABEL[q.t] || '');
-    const p = esc(q.p).replace('___', '<span class="ld-blank">___</span>');
-    $('[data-q]').innerHTML = q.t === 'meaning' || (q.t === 'final' && q.ask === 'meaning') ? `“${p}”` : p;
+    const art = images?.get(idx);
+    const prompt = $('[data-q]');
+    const options = art?.options || q.o;
+    $('[data-type]').textContent = art ? 'GÖRSELDE NE VAR?' : q.t === 'final' ? TYPE_LABEL.final : (q.ask === 'meaning' ? TYPE_LABEL.meaning : TYPE_LABEL[q.t] || '');
+    prompt.parentElement.classList.toggle('ld-quiz-card-image', !!art);
+    if (art) {
+      prompt.replaceChildren(art.image);
+    } else {
+      const p = esc(q.p).replace('___', '<span class="ld-blank">___</span>');
+      prompt.innerHTML = q.t === 'meaning' || (q.t === 'final' && q.ask === 'meaning') ? `“${p}”` : p;
+    }
     el.classList.toggle('ld-is-final', idx === qs.length - 1);
-    opts.className = 'ld-opts' + (q.o.length === 2 ? ' ld-opts-2' : '') + (q.t === 'pair' ? ' ld-opts-pair' : '');
-    opts.innerHTML = q.o.map((o, i) => `<button type="button" class="ld-opt-btn${q.o.length === 2 ? (i === 0 ? ' ld-true' : ' ld-false') : ''}" data-i="${i}">${esc(o)}</button>`).join('');
+    opts.className = 'ld-opts' + (options.length === 2 ? ' ld-opts-2' : '') + (q.t === 'pair' ? ' ld-opts-pair' : '');
+    opts.innerHTML = options.map((o, i) => `<button type="button" class="ld-opt-btn${options.length === 2 ? (i === 0 ? ' ld-true' : ' ld-false') : ''}" data-i="${i}">${esc(o)}</button>`).join('');
     opts.querySelectorAll('[data-i]').forEach(b => b.onclick = () => pick(Number(b.dataset.i)));
     qStart = performance.now();
     const lim = q.lim * 1000, C = 144.5;

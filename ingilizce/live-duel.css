@@ -473,3 +473,16 @@ html body #tab-meduakis .fr-dz-live svg{width:14px;height:14px}
 }
 .ld-snow .ld-snow-head, .ld-snow .ld-snow-scores { align-self: center; }
 .ld-snow .ld-snow-field { max-width: none; }
+
+.ld-quiz-card-image {
+  padding-block: 35px 11px;
+  gap: 5px;
+}
+.ld-quiz-image {
+  display: block;
+  width: 76px;
+  height: 76px;
+  border-radius: 13px;
+  object-fit: contain;
+  background: #eae3ff;
+}
