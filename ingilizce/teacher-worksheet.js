@@ -1,4 +1,4 @@
-/* Worksheet authoring lives inside the verified owner-only activity dialog. */
+/* Worksheet authoring in the teacher content dialog. */
 (() => {
  'use strict';
  const quickCounts=[10,15,20];
@@ -200,41 +200,49 @@
     }
    }
   }
-  function download(dialog,kind,share){
-   if(!valid()||!layout)return;
-   const status=dialog.querySelector('[role="status"]');
+  let exporting=false;
+  async function download(kind,status){
+   if(!valid()||!layout||exporting)return;
+   exporting=true;
+   status.textContent='';
    try{
     const blob=layout.blob(layout[kind]);
     const filename='Diji-Medu-'+grade+'-Sinif-'+(kind==='key'?'Cevap-Anahtari':'Calisma-Kagidi')+'.pdf';
-    const file=new File([blob],filename,{type:'application/pdf'});
-    if(share&&navigator.canShare?.({files:[file]})){
-     void navigator.share({files:[file]}).catch(error=>{
-      if(error.name!=='AbortError')status.textContent='PDF paylaşılamadı. İndirme seçeneğini kullanabilirsin.';
-     });
+    const capacitor=window.Capacitor;
+    if(capacitor?.isNativePlatform?.()){
+     if(capacitor.isPluginAvailable?.('DmPdfExport')){
+      const data=await new Promise((resolve,reject)=>{
+       const reader=new FileReader();
+       reader.onload=()=>resolve(reader.result.split(',')[1]);
+       reader.onerror=()=>reject(reader.error);
+       reader.readAsDataURL(blob);
+      });
+      if(!valid())return;
+      const result=await capacitor.Plugins.DmPdfExport.save({filename,data});
+      status.textContent=result.saved?'PDF kaydedildi.':
+       result.cancelled?'':'PDF dışa aktarıldı.';
+      return;
+     }
+     const file=new File([blob],filename,{type:'application/pdf'});
+     if(navigator.share&&navigator.canShare?.({files:[file]})){
+      status.textContent='Açılan menüden PDF’yi dosyalarına kaydedebilirsin.';
+      await navigator.share({files:[file]});
+      return;
+     }
+     status.textContent='PDF’yi indirmek için öğretmen panelini cihazının tarayıcısında aç.';
      return;
     }
     const url=URL.createObjectURL(blob);
-    const link=node('a');link.href=url;link.download=filename;
-    dialog.append(link);link.click();link.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
-    status.textContent='PDF indirme işlemi başlatıldı.';
-   }catch{
-    status.textContent='PDF hazırlanamadı. Tekrar dene.';
+    const link=node('a');
+    link.href=url;link.download=filename;link.hidden=true;
+    root.append(link);link.click();
+    setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
+    status.textContent='PDF tarayıcının indirmelerine gönderildi.';
+   }catch(error){
+    status.textContent=error.name==='AbortError'?'':'PDF kaydedilemedi. Tekrar dene.';
+   }finally{
+    exporting=false;
    }
-  }
-  function pdfOptions(){
-   sheet('PDF Seçenekleri',dialog=>{
-    const lines=node('div','dm-ws-options');
-    for(const [kind,label] of [['student','Öğrenci PDF’sini İndir'],['key','Cevap Anahtarını İndir']]){
-     const item=button(label,()=>download(dialog,kind,false));
-     item.append(node('small','','A4 · '+layout[kind].pages.length+' sayfa'));
-     lines.append(item);
-    }
-    const share=button(tab==='key'?'Cevap Anahtarını Paylaş':'Öğrenci PDF’sini Paylaş',()=>download(dialog,tab,true));
-    if(navigator.share&&navigator.canShare)lines.append(share);
-    const status=node('p','dm-ws-status');status.setAttribute('role','status');
-    dialog.append(lines,status);
-   });
   }
   function setup(section){
    const gradeLabel=node('label','dm-ws-field','Sınıf düzeyi');
@@ -286,7 +294,7 @@
    }
    if(operation)for(const control of [select,choose,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
    section.append(gradeLabel,unitField,counts,visuals,node('p','dm-ws-summary',selectionSummary()));
-   if(!catalog.length)section.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. Etkinlikler’i yeniden aç.'));
+   if(!catalog.length)section.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
    if(issue){
     const {available}=issue;
     const box=node('section','dm-ws-issue');
@@ -333,9 +341,11 @@
    previous.disabled=page===0;next.disabled=page===total-1;
    pager.append(previous,node('span','',(page+1)+' / '+total),next);
    const footer=node('footer','dm-ws-footer');
+   const status=node('p','dm-ws-status');
+   status.setAttribute('role','status');
    footer.append(button('Soruları Düzenle',()=>{view='edit';notice='';render(true);}),
-    button('PDF Seçenekleri',pdfOptions,'dm-ws-primary'));
-   section.append(buttons,viewer,pager,footer);
+    button(tab==='key'?'Cevap Anahtarını İndir':'PDF’yi İndir',()=>void download(tab,status),'dm-ws-primary'));
+   section.append(buttons,viewer,pager,status,footer);
   }
   function edit(section){
    const used=new Set(questions.map(q=>q.id));
@@ -364,7 +374,7 @@
     if(view==='setup'){back();return;}
     cancelled();notice='';view=view==='edit'?'preview':'setup';render(true);
    });
-   const heading=node('h1','',view==='setup'?'Çalışma Kâğıdı':view==='edit'?'Soruları Düzenle':'PDF Önizleme');
+   const heading=node('h1','',view==='setup'?'İçerik Oluştur':view==='edit'?'Soruları Düzenle':'PDF Önizleme');
    heading.tabIndex=-1;
    header.append(exit,heading);
    section.append(header);
@@ -375,7 +385,10 @@
    }
    const status=node('p','dm-ws-status',operation?'İçerik hazırlanıyor…':notice);
    status.setAttribute('role','status');section.append(status);
-   if(view==='setup')setup(section);
+   if(view==='setup'){
+    section.append(node('h2','dm-ws-tool-heading','Çalışma Kâğıdı Oluştur'));
+    setup(section);
+   }
    else if(view==='preview')preview(section);
    else edit(section);
    root.replaceChildren(section);

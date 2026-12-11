@@ -904,7 +904,7 @@ html body :is(#dmTeacherChangeInbox,#duyuruYonetimModal,#ogretmenSohbetModal)
  }
 }
 
-html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock.dm-has-activity-tab {
+html.dm-teacher-portal body:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock.dm-has-content-tab {
  grid-template-columns:repeat(5,minmax(0,1fr))!important;
 }
 

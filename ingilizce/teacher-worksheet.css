@@ -1,3 +1,11 @@
+#dmWorksheetDialog {
+ position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;
+ margin:0;border:0;background:#fff;box-sizing:border-box;overflow:auto;
+ padding:max(12px,var(--dm-ios-top-safe,0px),env(safe-area-inset-top))
+  max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left));
+}
+#dmWorksheetDialog > div {min-height:100%}
+.dm-worksheet .dm-ws-tool-heading {font-size:17px}
 .dm-worksheet,.dm-ws-sheet {
  --ws-ink:#2a202e;
  --ws-border:#e7dce4;
@@ -81,9 +89,3 @@
 .dm-ws-sheet::backdrop {background:rgb(26 19 26 / 50%)}
 .dm-ws-unit-list label {display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;padding:3px 5px;border-bottom:1px solid var(--ws-border);cursor:pointer}
 .dm-ws-unit-list input {width:22px;height:22px;flex:none;accent-color:var(--ws-accent)}
-.dm-activity-studio .dm-ws-entry {
- background:#fff1ed;border-radius:16px;color:#2a202e;padding:15px;display:grid;gap:7px;
-}
-.dm-activity-studio .dm-ws-entry h2 {font-size:clamp(18px,4vw,23px)}
-.dm-activity-studio .dm-ws-entry p {font-weight:600}
-.dm-activity-studio .dm-ws-entry button {justify-self:start;background:#bc392f;color:white}

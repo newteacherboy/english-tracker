@@ -10,7 +10,7 @@ function loadStyle(href){
 }
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
- loadStyle('teacher-dashboard-selected.css?v=20261211-teacher-console')
+ loadStyle('teacher-dashboard-selected.css?v=20261212-content-creation')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -197,97 +197,93 @@ function openNoticeMailCenter(){
 // Verify role for this teacher token, never from a possibly stale device flag.
 let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
-let dmActivityAssets,dmAdminRoleRetryAt=0;
-function dmActivityOwner(ownerToken=token()){
+let dmWorksheetAssets,dmAdminRoleRetryAt=0;
+function dmWorksheetOwner(ownerToken=token()){
  return !!ownerToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&
   token()===ownerToken&&dmAdminRoleToken===ownerToken&&dmHomeOwner&&dmAdminRoleVerified;
 }
-function dmOpenActivityStudio({worksheet=false}={}){
+function dmOpenWorksheet(){
  const ownerToken=token();
- const isOwner=()=>dmActivityOwner(ownerToken);
- if(!isOwner()||$('dmActivityPreview'))return;
+ const isOwner=()=>dmWorksheetOwner(ownerToken);
+ if(!isOwner()||$('dmWorksheetDialog'))return;
  const dialog=document.createElement('dialog');
- dialog.id='dmActivityPreview';
- dialog.setAttribute('aria-label','Etkinlikler önizlemesi');
- const close=document.createElement('button');
- close.type='button';close.textContent='Kapat';close.className='dm-activity-preview-close';
- close.onclick=()=>dialog.close();
+ dialog.id='dmWorksheetDialog';
+ dialog.setAttribute('aria-label','İçerik Oluştur');
  const root=document.createElement('div');
- root.textContent='Etkinlikler yükleniyor…';
- dialog.append(close,root);document.body.append(dialog);
- let dispose,cleanupTimer;
- dialog.addEventListener('close',()=>{clearInterval(cleanupTimer);dispose?.();dialog.remove();},{once:true});
- root.className='dm-activity-preview-body';
- dialog.style.cssText='position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:max(36px,var(--dm-ios-top-safe,0px),env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));border:0;background:white;color:#182544;box-sizing:border-box';
+ const section=document.createElement('section');
+ section.className='dm-worksheet';
+ const heading=document.createElement('h1');
+ heading.textContent='İçerik Oluştur';
+ const close=document.createElement('button');
+ close.type='button';close.textContent='‹ Geri';close.onclick=()=>dialog.close();
+ const status=document.createElement('p');
+ status.setAttribute('role','status');
+ status.textContent='Çalışma kâğıdı yükleniyor…';
+ section.append(close,heading,status);root.append(section);
+ dialog.append(root);document.body.append(dialog);
  dialog.showModal();
- const activeTab=$('tpTeacherDock')?.querySelector('[data-activity-tab]');
- activeTab?.setAttribute('aria-expanded','true');
- dialog.addEventListener('close',()=>activeTab?.setAttribute('aria-expanded','false'),{once:true});
- cleanupTimer=setInterval(()=>{if(!isOwner())dialog.close();},500);
+ const tab=$('tpTeacherDock')?.querySelector('[data-content-tab]');
+ tab?.setAttribute('aria-expanded','true');
+ let dispose;
+ const checkAccess=setInterval(()=>{if(!isOwner())dialog.close();},500);
+ dialog.addEventListener('close',()=>{
+  clearInterval(checkAccess);
+  dispose?.();
+  dialog.remove();
+  tab?.setAttribute('aria-expanded','false');
+ },{once:true});
+
  const load=(file,css=false)=>new Promise((resolve,reject)=>{
   const el=document.createElement(css?'link':'script');
-  el.onload=resolve;el.onerror=()=>{el.remove();reject(Error('Etkinlik ekranı yüklenemedi.'));};
+  el.onload=resolve;
+  el.onerror=()=>{el.remove();reject(Error('Çalışma kâğıdı paneli yüklenemedi. Tekrar dene.'));};
   if(css){el.rel='stylesheet';el.href=file;}else el.src=file;
   document.head.append(el);
  });
  async function assets(){
   await Promise.all([
-   ...['picture','studio'].map(name=>load('teacher-activity-'+name+'.css?v=2',true)),
-   load('teacher-worksheet.css?v=1',true)
+   load('teacher-activity-vocabulary.js?v=3'),
+   load('teacher-worksheet-questions.js?v=worksheet-1'),
+   load('teacher-worksheet.css?v=content-creation'),
+   load('teacher-worksheet-pdf.js?v=worksheet-1')
   ]);
-  for(const name of ['generator','vocabulary','content','player','storage'])await load('teacher-activity-'+name+'.js?v=3');
-  for(const name of ['teacher-worksheet-questions','teacher-worksheet-pdf','teacher-worksheet'])await load(name+'.js?v=worksheet-1');
-  await load('teacher-activity-studio.js?v=worksheet-entry-2');
+  await Promise.all([
+   load('teacher-activity-content.js?v=3'),
+   load('teacher-worksheet.js?v=content-creation')
+  ]);
  }
- dmActivityAssets??=assets().catch(error=>{dmActivityAssets=null;throw error;});
- void dmActivityAssets.then(async()=>{
-  await window.dijiKelimeHavuzunuYukle?.();
+ dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});
+ void dmWorksheetAssets.then(async()=>{
   if(!dialog.open||!isOwner())return;
-  const repository=window.DMTeacherActivityStorage.cloud({credential:ownerToken,legacyStorage:window.dmTeacherDevice?.storage,isOwner});
-  void repository.sync().catch(()=>{});
-  const list=async()=>{
-   if(!isOwner())throw Error('Öğretmen oturumu değişti.');
-   return repository.list();
-  };
-  const save=async activity=>{
-   if(!isOwner())throw Error('Öğretmen oturumu değişti.');
-   return repository.save(activity);
-  };
-  dispose=window.DMTeacherActivityStudio.mount(root,{rows:window.masterKelimeHavuzu||[],scenes:[],isOwner,list,save,initialWorksheet:worksheet});
- }).catch(error=>{if(dialog.open)root.textContent=error.message;});
+  if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
+  if(!dialog.open||!isOwner())return;
+  dispose=window.DMTeacherWorksheet.mount(root,{
+   rows:window.masterKelimeHavuzu||[],isOwner,onBack:()=>dialog.close()
+  });
+ }).catch(error=>{if(dialog.open)status.textContent=error.message;});
 }
-function dmSyncActivityLinks(){
- const allowed=dmActivityOwner();
- const dock=$('tpTeacherDock'),games=dock?.querySelector('[data-route="games"]');
- const tab=dock?.querySelector('[data-activity-tab]');
- if(!allowed){
-  tab?.remove();
-  dock?.classList.remove('dm-has-activity-tab');
- }else if(games&&!tab){
-  const button=document.createElement('button');
-  button.type='button';button.dataset.activityTab='';
-  button.setAttribute('aria-haspopup','dialog');
-  button.setAttribute('aria-expanded','false');
-  button.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/clipboard.svg" width="34" height="34" alt=""><span class="tp-dock-label">Etkinlikler</span>';
-  button.onclick=()=>dmOpenActivityStudio();
-  games.before(button);
-  dock.classList.add('dm-has-activity-tab');
+function dmSyncContentTab(){
+ const dock=$('tpTeacherDock');
+ const current=dock?.querySelector('[data-content-tab]');
+ if(!dmWorksheetOwner()){
+  current?.remove();
+  dock?.classList.remove('dm-has-content-tab');
+  return;
  }
- for(const target of document.querySelectorAll('#dmTeacherDesignV2 [data-console-admin], #tpDashboard .tp-real-tools')){
-  const current=target.querySelector('[data-teacher-worksheet-open]');
-  if(!allowed){current?.remove();continue;}
-  if(current)continue;
-  const button=document.createElement('button');
-  button.type='button';button.dataset.teacherWorksheetOpen='';
-  button.setAttribute('aria-haspopup','dialog');
-  button.innerHTML='<img class="dm-approved-icon" src="teacher-dashboard-assets/clipboard.svg" alt="" width="23" height="23"><strong>Çalışma Kâğıdı Oluştur</strong>';
-  button.onclick=()=>dmOpenActivityStudio({worksheet:true});
-  target.prepend(button);
- }
+ const games=dock?.querySelector('[data-route="games"]');
+ if(!games||current)return;
+ const tab=document.createElement('button');
+ tab.type='button';tab.dataset.contentTab='';
+ tab.setAttribute('aria-haspopup','dialog');
+ tab.setAttribute('aria-expanded','false');
+ tab.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/clipboard.svg" width="34" height="34" alt=""><span class="tp-dock-label">İçerik Oluştur</span>';
+ tab.onclick=dmOpenWorksheet;
+ games.before(tab);
+ dock.classList.add('dm-has-content-tab');
 }
-function dmRefreshActivityAccess(){
+function dmRefreshContentAccess(){
  if(!document.hidden)dmVerifyAdminRole();
- dmSyncActivityLinks();
+ dmSyncContentTab();
 }
 function dmVerifyAdminRole(){
  const current=token();
@@ -307,7 +303,7 @@ function dmVerifyAdminRole(){
   dmAdminRoleVerified=false;dmHomeOwner=false;dmAdminRoleToken='';dmAdminRoleRetryAt=Date.now()+12000;
   window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken='';window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
   $('dmTeacherDesignV2')?.dmSyncAdminTools?.(false);
- }).finally(()=>{if(dmAdminRolePendingToken===current)dmAdminRolePendingToken='';dmSyncActivityLinks();});
+ }).finally(()=>{if(dmAdminRolePendingToken===current)dmAdminRolePendingToken='';dmSyncContentTab();});
 }
 const dmTeacherPremiumGames=[
  ['Kaptan Pilot Papi','✈️','premiumBulutUcusuAc']
@@ -818,18 +814,18 @@ window.dmTeacherWorkspace={paintBadge,refresh,homeStylesReady,openOwnedTool,prep
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
 const report=$('yoModal');if(report)watcher.observe(report,{attributes:true,attributeFilter:['class','style']});
-document.addEventListener('dm:teacher-home-visible',()=>{dmHome();dmRefreshActivityAccess();});
-window.addEventListener('pageshow',dmRefreshActivityAccess);
-window.addEventListener('online',()=>{dmAdminRoleRetryAt=0;dmRefreshActivityAccess();});
+document.addEventListener('dm:teacher-home-visible',()=>{dmHome();dmRefreshContentAccess();});
+window.addEventListener('pageshow',dmRefreshContentAccess);
+window.addEventListener('online',()=>{dmAdminRoleRetryAt=0;dmRefreshContentAccess();});
 document.addEventListener('dm:teacher-classroom-changed',()=>{
  const board=$('tpTeacherHome')?.querySelector('#dmTeacherDesignV2');
  if(!board)return;
  delete board.dataset.rosterCheckedAt;
  if(visible(board))void dmUpdateTeacherDashboard(board);
 });
-if(window.dmTeacherPortalMode){dmHome();dmRefreshActivityAccess();}
-setInterval(()=>{if(document.hidden)return;if(window.dmTeacherPortalMode)dmRefreshActivityAccess();if(window.dmPerf?.pausePortalUpdates?.())return;maintain();dmHome();if(window.dmTeacherPortalMode)window.dmDayNightTheme?.updateHint();dmRemoveTeacherBottomTab();refresh();installCatalog();},1200);
-document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSeen=false;dmAdminRoleToken='';dmAdminRoleVerified=false;dmAdminRolePendingToken='';dmAdminRoleRetryAt=0;dmHomeOwner=false;dmSyncActivityLinks();window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken='';window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));$('dmTeacherDesignV2')?.dmSyncAdminTools?.(false);refresh(true);});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshActivityAccess();refresh(true);}});
+if(window.dmTeacherPortalMode){dmHome();dmRefreshContentAccess();}
+setInterval(()=>{if(document.hidden)return;if(window.dmTeacherPortalMode)dmRefreshContentAccess();if(window.dmPerf?.pausePortalUpdates?.())return;maintain();dmHome();if(window.dmTeacherPortalMode)window.dmDayNightTheme?.updateHint();dmRemoveTeacherBottomTab();refresh();installCatalog();},1200);
+document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSeen=false;dmAdminRoleToken='';dmAdminRoleVerified=false;dmAdminRolePendingToken='';dmAdminRoleRetryAt=0;dmHomeOwner=false;dmSyncContentTab();window.dmTeacherVerifiedAdmin=false;window.dmTeacherVerifiedAdminToken='';window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));$('dmTeacherDesignV2')?.dmSyncAdminTools?.(false);refresh(true);});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshContentAccess();refresh(true);}});
 refresh(true);
 })();
