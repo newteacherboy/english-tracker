@@ -534,7 +534,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     }
    };
    kelimeAviOverlay=overlay;
-   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=6-hud';
+   overlay.querySelector('iframe').src='papi-kelime-avi/index.html?v=7-exit-btn';
    document.body.append(overlay);
    window.dmHistory?.track?.(overlay,{close:closeKelimeAvi});
   }catch{window.yoToast?.('Papi Balıkçı açılamadı. Tekrar dene.');}

@@ -4,7 +4,11 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#071c28;color:white;font:600 15px system-ui;overscroll-behavior:none}main{position:relative;margin:auto;max-width:540px;height:100dvh;overflow:hidden;background:#085362}canvas{width:100%;height:100%;display:block;touch-action:none}header{position:absolute;inset:max(12px,env(safe-area-inset-top)) 14px auto;display:flex;justify-content:space-between;align-items:center;pointer-events:none}header{z-index:3;gap:6px;inset-inline:8px}header .dm-round-hud{gap:4px;padding:3px 5px;font-size:clamp(10px,2.7vw,13px)}header .dm-round-hud[hidden]{display:none}.target{position:absolute;top:24%;left:50%;transform:translateX(-50%);background:#062a40e8;border:1px solid #99f1ec55;border-radius:16px;text-align:center;padding:6px 20px;white-space:nowrap;pointer-events:none}.target small{display:block;color:#a6eee7}.target b{font-size:clamp(16px,3.5vh,26px)}footer{position:absolute;bottom:max(10px,env(safe-area-inset-bottom));left:14px;right:14px;text-align:center;pointer-events:none}#notice{min-height:23px;text-shadow:0 2px 5px #001322}button{pointer-events:auto;border:0;border-radius:18px;padding:12px 26px;font:800 15px system-ui;color:#331716;background:#ff9a76;box-shadow:0 4px #a7453d;cursor:pointer}button:disabled{opacity:.65}#end{position:absolute;inset:0;background:#001923cb;display:grid;place-items:center;text-align:center;padding:24px}#end[hidden]{display:none}article{background:#0e3b4a;padding:30px;border-radius:24px}h1{margin:0}
 
-header button{flex:none;min-height:38px;padding:6px 9px;font-size:12px;background:#062e43;color:#fff;box-shadow:none}
+header button{flex:none;min-height:38px;padding:7px 13px;font-size:13px;border-radius:999px;background:rgba(6,46,67,.88);color:#f0fffd;border:1.5px solid rgba(183,255,237,.45);box-shadow:0 4px 12px rgba(0,18,30,.35);backdrop-filter:blur(8px);transition:transform .14s ease,background .14s ease,box-shadow .14s ease}
+header button:active{transform:scale(.94)}
+header button.is-exit{width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:50%;background:linear-gradient(180deg,#ffffff 0%,#e5f9f6 100%);color:#0a3548;border:2px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(2,24,37,.46),0 2px 0 rgba(8,52,72,.28);font-size:20px;font-weight:900;line-height:1}
+header button.is-exit:hover{background:#ffffff;transform:scale(1.06);box-shadow:0 8px 22px rgba(2,24,37,.54),0 2px 0 rgba(8,52,72,.32)}
+header button.is-exit svg{width:20px;height:20px;display:block;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}
 footer{bottom:max(27px,env(safe-area-inset-bottom));left:97px;right:12px}
 #stick{position:absolute;bottom:max(14px,env(safe-area-inset-bottom));left:12px;border-radius:50%;width:72px;height:72px;padding:0;display:grid;place-items:center;background:#b9f6ed23;border:1px solid #e4fffc4d;box-shadow:inset 0 0 14px #d9fff422;touch-action:none}
 #stick i{width:29px;height:29px;border-radius:50%;background:#dcfff76b;box-shadow:0 2px 8px #00283680}
@@ -105,7 +109,8 @@ function setup(){
 }
 function setFishHud(state){
  const onMap=state==='map',map=get('#map');
- map.textContent=onMap?'×':'‹ Harita';
+ map.classList.toggle('is-exit',onMap);
+ map.innerHTML=onMap?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>':'‹ Harita';
  map.setAttribute('aria-label',onMap?'Oyundan çık':'Haritaya dön');
  get('#fish-round').hidden=state!=='playing';
  get('.target').hidden=state!=='playing';

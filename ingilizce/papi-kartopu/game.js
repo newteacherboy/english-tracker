@@ -248,7 +248,7 @@ function connectArena(s,count){
  if(pauseBtn)pauseBtn.onclick=()=>togglePause(s);
 }
 function intro(s,access){
- const quotaText=access.remaining===null?'✨ Sınırsız oyun hakkı':'❄️ Bugün kalan oyun hakkın: '+access.remaining;
+ const quotaText=access.remaining===null?'✨ Sınırsız oyun hakkı':'❄️ Bugün kalan hak: '+access.remaining;
  s.root.innerHTML='<div class="kt-intro">'+
   '<div class="kt-intro-hero">'+
    '<img src="games-assets/launch-kartopu.webp" alt="">'+
@@ -263,8 +263,9 @@ function intro(s,access){
   '<div class="kt-intro-body">'+
    '<p class="kt-intro-lead">İngilizce kelimeyi oku, doğru Türkçe anlamı seç ve kartopunu hedefe fırlat!</p>'+
    '<div class="kt-intro-rules" aria-label="Oyun kuralları">'+
-    '<div class="kt-rule-card"><span aria-hidden="true">🎯</span><strong>+3 XP</strong><small>Her doğru atış</small></div>'+
-    '<div class="kt-rule-card"><span aria-hidden="true">❤️</span><strong>2 Hak</strong><small>Hata limiti</small></div>'+
+    '<div class="kt-rule-card"><span class="kt-rule-icon" aria-hidden="true">🎯</span><strong>+3 XP</strong><small>Her doğru atış</small></div>'+
+    '<div class="kt-rule-card"><span class="kt-rule-icon" aria-hidden="true">❤️</span><strong>2 Hak</strong><small>Hata limiti</small></div>'+
+    '<div class="kt-rule-card"><span class="kt-rule-icon" aria-hidden="true">⏱️</span><strong>60 sn</strong><small>Tur süresi</small></div>'+
    '</div>'+
    '<div class="kt-intro-row">'+
     '<span class="kt-intro-quota" data-status role="status"></span>'+
@@ -445,7 +446,7 @@ async function openSolo(earlyClick=false){
   return;
  }
  const s=mount(false);
- s.root.innerHTML='<div class="kt-intro"><div><button type="button" data-close aria-label="Kapat">✕</button><p role="status">Oyun hakkın kontrol ediliyor…</p></div></div>';
+ s.root.innerHTML='<div class="kt-intro"><div class="kt-intro-loading"><button type="button" data-close class="kt-intro-close" aria-label="Kapat">✕</button><p role="status">❄️ Oyun hakkın kontrol ediliyor…</p></div></div>';
  s.root.querySelector('[data-close]').onclick=close;
  try{
   const reply=await call('status',owner);
