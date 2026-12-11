@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["rise and shine", "uyanıp güne başlamak", "assets/word-images/dec2026-p70/512/rise-and-shine-adc22ba2bf88.webp"],
+ ["folder", "klasör", "assets/word-images/dec2026-p70/512/folder-b0f4a9f7a8a0.webp"],
+ ["delete", "silmek", "assets/word-images/dec2026-p70/512/delete-5f3a877152d4.webp"],
+ ["homepage", "ana sayfa", "assets/word-images/dec2026-p70/512/homepage-6f5d891ffdda.webp"],
  ["time machine", "zaman makinesi", "assets/word-images/dec2026-p69/512/time-machine-efbfa5bf9c72.webp"],
  ["werewolf", "kurt adam", "assets/word-images/dec2026-p69/512/werewolf-821dc88a7d53.webp"],
  ["vampire", "vampir", "assets/word-images/dec2026-p69/512/vampire-bd8795a4397f.webp"],
