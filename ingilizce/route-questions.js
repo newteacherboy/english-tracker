@@ -60,6 +60,9 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["cashier", "kasiyer", "assets/word-images/dec2026-p79/512/cashier-ae0573a4976a.webp"],
+ ["trolley", "alışveriş arabası", "assets/word-images/dec2026-p79/512/trolley-3c3c0da306a0.webp"],
+ ["coal", "kömür", "assets/word-images/dec2026-p79/512/coal-cdca30be19b5.webp"],
  ["French fries", "patates kızartması", "assets/word-images/dec2026-p78/512/french-fries-9e3241a7a2d4.webp"],
  ["steak", "biftek", "assets/word-images/dec2026-p78/512/steak-0103d9e997c7.webp"],
  ["sushi", "suşi", "assets/word-images/dec2026-p78/512/sushi-6385cf3c5764.webp"],
