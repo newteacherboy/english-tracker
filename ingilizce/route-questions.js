@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["conservationist", "doğa korumacısı", "assets/word-images/dec2026-p66/512/conservationist-9d1e31bcbf21.webp"],
+ ["ecologist", "ekolog", "assets/word-images/dec2026-p66/512/ecologist-02349dc14bb0.webp"],
+ ["donate", "bağış yapmak", "assets/word-images/dec2026-p66/512/donate-af87103bbe46.webp"],
+ ["shelter", "barınak", "assets/word-images/dec2026-p66/512/shelter-77f8c2425579.webp"],
  ["high-tech gadget", "ileri teknoloji cihazı", "assets/word-images/dec2026-p65/512/high-tech-gadget-74c68f045b65.webp"],
  ["energy consumption", "enerji tüketimi", "assets/word-images/dec2026-p65/512/energy-consumption-5d01c798f119.webp"],
  ["injured wildlife", "yaralı yaban hayvanları", "assets/word-images/dec2026-p65/512/injured-wildlife-9e20e95be97c.webp"],
