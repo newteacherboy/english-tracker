@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["space capsule", "uzay kapsülü", "assets/word-images/dec2026-p83/512/space-capsule-a88b56a1ad3c.webp"],
+ ["space colony", "uzay kolonisi", "assets/word-images/dec2026-p83/512/space-colony-1af0aec1ff50.webp"],
+ ["space junk", "uzay çöpü", "assets/word-images/dec2026-p83/512/space-junk-030109f3ed0d.webp"],
+ ["space shuttle", "uzay mekiği", "assets/word-images/dec2026-p83/512/space-shuttle-86ee768ce155.webp"],
  ["asteroid", "asteroit", "assets/word-images/dec2026-p82/512/asteroid-16cff5531502.webp"],
  ["comet", "kuyruklu yıldız", "assets/word-images/dec2026-p82/512/comet-9cc69fa7d2be.webp"],
  ["crystal", "kristal", "assets/word-images/dec2026-p82/512/crystal-20eb988f07a3.webp"],
