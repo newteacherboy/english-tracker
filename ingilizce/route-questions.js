@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["high-tech gadget", "ileri teknoloji cihazı", "assets/word-images/dec2026-p65/512/high-tech-gadget-74c68f045b65.webp"],
+ ["energy consumption", "enerji tüketimi", "assets/word-images/dec2026-p65/512/energy-consumption-5d01c798f119.webp"],
+ ["injured wildlife", "yaralı yaban hayvanları", "assets/word-images/dec2026-p65/512/injured-wildlife-9e20e95be97c.webp"],
+ ["workplace", "iş yeri", "assets/word-images/dec2026-p65/512/workplace-7540c498f90f.webp"],
  ["crew", "ekip", "assets/word-images/dec2026-p64/512/crew-8b7679444a4a.webp"],
  ["film industry", "film endüstrisi", "assets/word-images/dec2026-p64/512/film-industry-02f7bac1690f.webp"],
  ["filming technique", "çekim tekniği", "assets/word-images/dec2026-p64/512/filming-technique-8eb563b4668c.webp"],
