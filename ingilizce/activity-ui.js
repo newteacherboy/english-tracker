@@ -710,7 +710,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   openClassroomArcade('Papi Balon Düellosu','papi-balon-duellosu/index.html?v=20261211-team-turn','dmPapiBalonClassroom');
  }
  function openPapiDortnalaClassroom(){
-  openClassroomArcade('Papi Dörtnala','papi-dortnala/classroom.html?v=2','dmPapiDortnalaClassroom');
+  openClassroomArcade('Papi Dörtnala','papi-dortnala/classroom.html?v=3','dmPapiDortnalaClassroom');
  }
  function launchBanners(launches,unified,now,student){
   return (launches?[

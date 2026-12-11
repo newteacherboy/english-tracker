@@ -150,8 +150,14 @@ function nextQuestion(racer) {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = answer;
+    // Browsers can skip click events for additional fingers on a shared board.
+    button.onpointerdown = event => {
+      if (event.pointerType!=='touch' || event.button!==0) return;
+      event.preventDefault();
+      choose(racer,button);
+    };
     button.onclick = event => {
-      if (event.detail < 2) choose(racer,button);
+      if (event.detail===0 || (event.pointerType!=='touch' && event.detail===1)) choose(racer,button);
     };
     return button;
   }));
