@@ -36,94 +36,155 @@ export function matchQuiz(seed) {
  return {questions:shuffle(quizBank),powers:shuffle(powerKeys)};
 }
 
-export function createPitch({player,rival,ball,level,seed,effects={}}){
+export const marketPowers = {
+ quick:['Hız Patlaması',5,'5. saniyeden itibaren 8 saniye daha hızlı koş.'],
+ spring:['Süper Zıplama',10,'5. saniyeden itibaren 8 saniye daha yükseğe zıpla.'],
+ chip:['Altın Aşırtma',15,'İlk şutun yüksek bir kavisle gider.'],
+ shield:['Kale Kalkanı',22,'Kalene giden ilk golü engeller.'],
+ smallGoal:['Kale Küçültme',30,'5. saniyeden itibaren kendi kalen 12 saniye küçülür.'],
+ bigGoal:['Kale Büyütme',36,'5. saniyeden itibaren rakip kale 12 saniye büyür.'],
+ rocket:['Roket Şut',44,'İlk şutun çok hızlı ve havadan gider.'],
+ freeze:['Rakibi Dondur',50,'5. saniyede rakibin hareketi 4 saniye durur.']
+};
+const marketAt=matchSteps-5*120;
+const inMarketWindow=(remaining,duration)=>remaining<=marketAt&&remaining>marketAt-duration*120;
+
+export function createPitch({player,rival,ball,level,seed,marketPower=null,effects={}}){
  const random=randomFor(seed);
  const tone=(...args)=>effects.tone?.(...args);
- const announce=(...args)=>effects.announce?.(...args);
- const goal=index=>effects.goal?.(index);
-function kickoff(direction){
- squeezeTime=0;
- effects.touch?.(null,false);
- Object.assign(player,{x:285,y:floor,vx:0,vy:0,shot:0});
- Object.assign(rival,{x:675,y:floor,vx:0,vy:0,shot:0});
- Object.assign(ball,{x:480,y:249,vx:direction*110,vy:-35,spin:0});
-}
-function checkGoal(index){
- const defender=index===0?rival:player;
- if(!defender.guard){goal(index);return;}
- defender.guard=false;ball.x=index===0?right-radius:left+radius;
- ball.vx=(index===0?-1:1)*Math.max(220,Math.abs(ball.vx));ball.vy=-180;
- announce('save',true);tone(460,.18,.12,720);
-}
-function motion(p,dir,jump,shot,dt,time,lift=false){
- p.vx+=(dir*(time>p.sprintUntil?350:265)-p.vx)*Math.min(dt*13,1);
- p.x=clamp(p.x+p.vx*dt,left+13,right-13);
- if(jump&&p.y===floor){p.vy=time>p.jumpUntil?-605:-525;if(p===player)tone(270,.11,.055,510);}
- p.vy+=1370*dt;p.y=Math.min(floor,p.y+p.vy*dt);if(p.y===floor)p.vy=0;
- p.shot=Math.max(0,p.shot-dt);if((shot||lift)&&p.shot===0){p.shot=.27;p.liftShot=lift;}
-}
-function contact(p){
- const dx=ball.x-p.x, dy=ball.y-(p.y-53);
- const kick=p.shot>.12&&Math.abs(dx)<49&&ball.y>p.y-43&&ball.y<p.y+12;
- if(kick){effects.touch?.(p,false);p.shot=.12;
- const lifted=p.lob||p.liftShot;
- ball.vx=p.side*(p.blast&&!p.lob?660:lifted?320:510)+p.vx*.25;
- ball.vy=lifted?-470:-155;
- if(p.lob)p.lob=false;else if(p.blast)p.blast=false;tone(125,.13,.16,49);announce('shot');return;}
- const distance=Math.hypot(dx,dy);
- if(distance>42)return;
- const nx=distance>.01?dx/distance:p.side, ny=distance>.01?dy/distance:0;
- ball.x=p.x+nx*42;ball.y=p.y-53+ny*42;
- const inward=(ball.vx-p.vx)*nx+(ball.vy-p.vy)*ny;
- if(inward>=0)return;
- const goalThreat=(p===player?ball.vx< -130&&p.x<220:ball.vx>130&&p.x>740)&&ball.y>bar;
- effects.touch?.(p,p.y<floor-10);
- ball.vx-=inward*1.48*nx;ball.vy-=inward*1.48*ny;
- const aerial=p.y<floor-10;
- ball.vx+=p.side*(aerial?(p.header?300:145):55);
- if(aerial&&p.header){ball.vy=Math.min(ball.vy,-150);p.header=false;}tone(145,.1,.11,68);
- if(goalThreat&&(p===player?ball.vx>0:ball.vx<0))announce('save');
- else if(p.y<floor-10)announce('aerial');
-}
-let squeezeTime=0;
-function releaseTrappedBall(dt){
- const midpoint=(player.x+rival.x)/2;
- const between=ball.x>=Math.min(player.x,rival.x)-10&&ball.x<=Math.max(player.x,rival.x)+10;
- const nearPlayers=Math.abs(ball.y-(player.y-46))<44&&Math.abs(ball.y-(rival.y-46))<44;
- if(Math.abs(player.x-rival.x)<84&&between&&nearPlayers&&Math.abs(ball.vy)<235){
-  squeezeTime+=dt;
-  if(squeezeTime>.25){
-   ball.x=midpoint;ball.y=Math.min(ball.y,player.y-92,rival.y-92);
-   ball.vx=(random()<.5?-1:1)*(95+random()*135);
-   ball.vy=-250-random()*100;
-   squeezeTime=0;tone(175,.1,.07,300);
+ let stepIndex=0, rocket=marketPower==='rocket', chip=marketPower==='chip', shield=marketPower==='shield';
+ let bars=[bar,bar];
+ const goalBars=()=>bars;
+ function kickoff(direction){
+  Object.assign(player,{x:285,y:floor,vx:0,vy:0,shot:0});
+  Object.assign(rival,{x:675,y:floor,vx:0,vy:0,shot:0});
+  Object.assign(ball,{x:480,y:249,vx:direction*110,vy:-35,spin:0});
+ }
+ function checkGoal(index){
+  const defender=index===0?rival:player;
+  if(!defender.guard&&!(index===1&&shield)){effects.goal?.(index);return;}
+  if(defender.guard)defender.guard=false;else shield=false;
+  ball.x=index===0?right-radius:left+radius;
+  ball.vx=(index===0?-1:1)*Math.max(245,Math.abs(ball.vx));ball.vy=-245;
+  tone(460,.18,.12,720);
+ }
+ function motion(p,dir,jump,shot,dt,time,lift=false,boost=1){
+  p.vx+=(dir*(time>(p.sprintUntil??Infinity)?365:282)*boost-p.vx)*Math.min(dt*20,1);
+  p.x=clamp(p.x+p.vx*dt,left+14,right-14);
+  if(jump&&p.y===floor){p.vy=(time>(p.jumpUntil??Infinity)?-650:-555)*(boost>1.25?1.08:1);if(p===player)tone(270,.11,.055,510);}
+  p.vy+=1370*dt;
+  p.y=Math.min(floor,p.y+p.vy*dt);
+  if(p.y===floor)p.vy=0;
+  p.shot=Math.max(0,p.shot-dt);
+  if((shot||lift)&&p.shot===0){p.shot=.25;p.liftShot=lift;}
+  if(lift&&p.shot>.09)p.liftShot=true;
+ }
+ function separatePlayers(){
+  if(Math.abs(player.y-rival.y)>=57||Math.abs(player.x-rival.x)>=62)return;
+  const first=player.x<=rival.x?player:rival, other=first===player?rival:player;
+  first.x=clamp((first.x+other.x-62)/2,left+14,right-76);
+  other.x=first.x+62;
+  if(first.vx>0)first.vx=0;
+  if(other.vx<0)other.vx=0;
+ }
+ function kick(p){
+  const facing=p.side*(ball.x-p.x);
+  if(p.shot<=.09||facing< -12||facing>62||ball.y<p.y-76||ball.y>p.y+10)return false;
+  p.shot=.09;
+  const marketRocket=p===player&&rocket;
+  const marketChip=p===player&&chip&&!marketRocket;
+  const lifted=p.lob||p.liftShot||marketChip;
+  ball.x=p.x+p.side*Math.max(41,facing);
+  ball.y=Math.min(ball.y,floor-radius-2);
+  ball.vx=p.side*(marketRocket?720:lifted?365:p.blast?660:535)+p.vx*.18;
+  ball.vy=marketRocket?-255:lifted?-495:-260;
+  if(marketRocket)rocket=false;
+  else if(marketChip)chip=false;
+  else if(p.lob)p.lob=false;
+  else if(p.blast)p.blast=false;
+  tone(137,.13,.15,51);
+  return true;
+ }
+ function contact(p,offset,minDistance){
+  const dx=ball.x-p.x,dy=ball.y-(p.y-offset);
+  const distance=Math.hypot(dx,dy);
+  if(distance>=minDistance)return;
+  const nx=distance>.01?dx/distance:p.side,ny=distance>.01?dy/distance:0;
+  ball.x=p.x+nx*minDistance;
+  ball.y=p.y-offset+ny*minDistance;
+  const inward=(ball.vx-p.vx)*nx+(ball.vy-p.vy)*ny;
+  if(inward>=0)return;
+  ball.vx-=inward*1.45*nx;
+  ball.vy-=inward*1.45*ny;
+  if(offset===53&&p.y<floor-10){
+   ball.vx+=p.side*(p.header?275:125);
+   ball.vy=Math.min(ball.vy,p.header?-265:-155);
+   p.header=false;
+  }else if(Math.abs(p.vx)>70&&ball.y>=floor-radius-12){
+   ball.vy=Math.min(ball.vy,-150);
   }
- }else squeezeTime=0;
-}
-
+  if(inward<-90)tone(145,.1,.1,68);
+ }
+ function releaseTrappedBall(){
+  const x1=Math.min(player.x,rival.x),x2=Math.max(player.x,rival.x);
+  if(x2-x1>86||ball.x<x1||ball.x>x2||Math.abs(player.y-rival.y)>33||
+     ball.y<Math.max(player.y,rival.y)-76||ball.vy<-275)return false;
+  ball.x=(x1+x2)/2;
+  ball.y=Math.min(ball.y,player.y-83,rival.y-83);
+  ball.vx=(random()<.5?-1:1)*(84+random()*100);
+  ball.vy=-365;
+  tone(175,.1,.07,300);
+  return true;
+ }
  function step(controls,time){
-  const dt=stepSeconds;
- motion(player,Number(!!(controls&2))-Number(!!(controls&1)),controls&4,controls&8,dt,time,controls&16);
+  const dt=stepSeconds,remaining=matchSteps-stepIndex++;
+  const speed=marketPower==='quick'&&inMarketWindow(remaining,8)?1.32:1;
+  const highJump=marketPower==='spring'&&inMarketWindow(remaining,8);
+  if(highJump&&player.y===floor&&controls&4){
+   player.y-=.01;player.vy=-705;tone(270,.11,.055,560);
+  }
+  motion(player,Number(!!(controls&2))-Number(!!(controls&1)),controls&4,controls&8,dt,time,controls&16,speed);
   const target=clamp(ball.x+ball.vx*(level*.05)+25,218,818);
-  motion(rival,Math.abs(target-rival.x)<17?0:Math.sign(target-rival.x)*(.51+level*.087),
-   Math.abs(ball.x-rival.x)<44+level*5&&ball.y<326&&ball.y>205&&ball.vy>0,
-   Math.abs(ball.x-rival.x)<33+level*3&&ball.y>floor-38,dt,time);
- ball.vy+=710*dt;ball.vx=clamp(ball.vx,-720,720);
- ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.spin+=ball.vx*dt/28;
- releaseTrappedBall(dt);contact(player);contact(rival);
- if(ball.y>floor-radius){ball.y=floor-radius;if(ball.vy>95){ball.vy*=-.69;tone(84,.09,.05,44);}else ball.vy=0;ball.vx*=Math.pow(.45,dt);}
- if(ball.y<103){ball.y=103;ball.vy=Math.abs(ball.vy)*.73;}
- for(const edge of [left,right]){
-  const dx=ball.x-edge,dy=ball.y-bar,dist=Math.hypot(dx,dy);
-  if(dist>0&&dist<radius+7){const nx=dx/dist,ny=dy/dist;ball.x=edge+nx*22;ball.y=bar+ny*22;
-   const dot=ball.vx*nx+ball.vy*ny;if(dot<0){ball.vx-=1.86*dot*nx;ball.vy-=1.86*dot*ny;tone(560,.18,.13,210);announce('bar');}
+  const frozen=marketPower==='freeze'&&inMarketWindow(remaining,4);
+  if(frozen){rival.vx=0;rival.shot=0;}
+  motion(rival,frozen||Math.abs(target-rival.x)<17?0:Math.sign(target-rival.x)*(.51+level*.087),
+   !frozen&&Math.abs(ball.x-rival.x)<44+level*5&&ball.y<326&&ball.y>205&&ball.vy>0,
+   !frozen&&Math.abs(ball.x-rival.x)<33+level*3&&ball.y>floor-38,dt,time);
+  separatePlayers();
+  ball.vy+=710*dt;
+  ball.vx=clamp(ball.vx,-760,760);
+  ball.x+=ball.vx*dt;
+  ball.y+=ball.vy*dt;
+  ball.spin+=ball.vx*dt/28;
+  if(!releaseTrappedBall()){
+   if(!kick(player)&&!kick(rival)){
+    for(const p of [player,rival]){contact(p,53,42);contact(p,20,34);}
+   }
+  }
+  if(ball.y>floor-radius){
+   ball.y=floor-radius;
+   if(ball.vy>88){ball.vy*=-.72;tone(84,.09,.05,44);}else ball.vy=0;
+   ball.vx*=Math.pow(.45,dt);
+  }
+  if(ball.y<103){ball.y=103;ball.vy=Math.abs(ball.vy)*.73;}
+  bars=[
+   marketPower==='smallGoal'&&inMarketWindow(remaining,12)?bar+26:bar,
+   marketPower==='bigGoal'&&inMarketWindow(remaining,12)?bar-26:bar
+  ];
+  for(const [i,edge] of [left,right].entries()){
+   const crossbar=bars[i],dx=ball.x-edge,dy=ball.y-crossbar,dist=Math.hypot(dx,dy);
+   if(dist>0&&dist<radius+7){
+    const nx=dx/dist,ny=dy/dist;
+    ball.x=edge+nx*22;ball.y=crossbar+ny*22;
+    const dot=ball.vx*nx+ball.vy*ny;
+    if(dot<0){ball.vx-=1.86*dot*nx;ball.vy-=1.86*dot*ny;tone(560,.18,.13,210);}
+   }
+   if(i===0?ball.x>=left:ball.x<=right)continue;
+   if(ball.y<=crossbar+radius){ball.x=edge;ball.vx*=-.77;continue;}
+   if(i===0?ball.x<left-radius:ball.x>right+radius)checkGoal(1-i);
   }
  }
- if(ball.y>bar+radius){if(ball.x<left-radius)checkGoal(1);else if(ball.x>right+radius)checkGoal(0);}
- else if(ball.x<left||ball.x>right){ball.x=clamp(ball.x,left,right);ball.vx*=-.77;}
-
- }
- return {kickoff,step};
+ return {kickoff,step,goalBars};
 }
 
 export function applyPower(player,power,time) {
@@ -135,12 +196,12 @@ export function matchSeed(run) {
  return parseInt(run.slice(0,8),16)>>>0;
 }
 
-export function replayKafa(level,run,{controls,jokers}){
+export function replayKafa(level,run,{controls,jokers},marketPower=null){
  if(typeof controls!=='string'||controls.length!==matchSteps
    ||!Array.isArray(jokers)||jokers.length!==quizSteps.length) return null;
  const player={side:1},rival={side:-1},ball={},scores=[0,0];
  const seed=matchSeed(run), quizDeck=matchQuiz(seed);
- const pitch=createPitch({player,rival,ball,level,seed,effects:{
+ const pitch=createPitch({player,rival,ball,level,seed,marketPower,effects:{
   goal(index){
    scores[index]++;
    pitch.kickoff((scores[0]+scores[1])%2 ? -1 : 1);

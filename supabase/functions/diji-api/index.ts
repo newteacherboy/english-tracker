@@ -68,7 +68,9 @@ const topicGames = topicGamesAPI(supabase,json);
 const breakGames = breakGamesAPI(supabase,json);
 const papiCards = papiCardsAPI(supabase,json);
 const release = releaseAPI(supabase,json);
-const progression = progressionAPI(supabase,json,adminKey);
+const progression = progressionAPI(supabase,json,adminKey,{
+  updateEconomy:ekonomiGuncelle, readWallet:async (id:string)=>(await yoOku(id)).y
+});
 const cachedContent = contentCache(json);
 const transferDelta=deltaReads();
 const transferScope=(a:any)=>[a.role,a.student_id||a.teacher_id,a.teacher_portal_access_id||''].join(':');
@@ -985,6 +987,8 @@ function ekonomiKoru(value: any, e: any) {
   value.dondurucu = s.dondurucu;
   delete value.jokerEnv; delete value.jokerStok; delete value.dmExtraJoker;
   value.krkSatin = s.krkSatin;
+  if (Array.isArray(e?.kafaPurchases)) value.kafaPurchases=e.kafaPurchases;
+  else delete value.kafaPurchases;
   value.ekoSurum = s.ekoSurum;
   if (e && e.dmAltinGun) value.dmAltinGun = e.dmAltinGun; else delete value.dmAltinGun;
 }
@@ -1523,10 +1527,10 @@ async function handle(req: Request, proxy: any = null) {
   if(a?.teacher_portal_access_id&&a.role==="student"&&!portalOperationAllowed(op,{...Object.fromEntries(q),...body}))return json({ok:false,mesaj:"Bu işlem için kişisel hesabına geç."},403);
   authSeen.set(req, a);
   if(['konuOyunBaslat','konuOyunBitir'].includes(op)&&a){const denied=await rate('account:'+op,a.student_id||a.teacher_id,op==='konuOyunBaslat'?30:40,300);if(denied)return denied;}
-  if(['arcadeXpClaim','arcadeRoundStart','dortnala'].includes(op)&&req.method!=='POST')return json({ok:false,mesaj:'POST gerekli.'},405);
+  if(['arcadeXpClaim','arcadeRoundStart','kafaMarket','kafaDuelFinish','dortnala'].includes(op)&&req.method!=='POST')return json({ok:false,mesaj:'POST gerekli.'},405);
   if(a?.student_id){
     if(op==='dortnala'){const denied=await rate('student:dortnala',a.student_id,150,60);if(denied)return denied;}
-    if(['arcadeXpClaim','arcadeRoundStart'].includes(op)){const denied=await rate('student:'+op,a.student_id,op==='arcadeXpClaim'?90:30,300);if(denied)return denied;}
+    if(['arcadeXpClaim','arcadeRoundStart','kafaMarket','kafaDuelFinish'].includes(op)){const denied=await rate('student:'+op,a.student_id,op==='arcadeXpClaim'?90:30,300);if(denied)return denied;}
     for(const p of authenticatedBudgets(op,a.student_id,body)){
       const denied=await rate(p.scope,p.value,p.max,p.seconds);
       if(denied)return denied;

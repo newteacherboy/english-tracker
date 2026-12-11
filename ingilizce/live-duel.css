@@ -548,3 +548,6 @@ html body #tab-meduakis .fr-dz-live svg{width:14px;height:14px}
   position:static;min-height:20px;margin:4px auto 0;color:#364d3e;font-size:12px;
 }
 .ld-gallop .ld-snow-notice[hidden] { display:block;visibility:hidden; }
+
+.ld-layer.ld-kafa {padding:0;overflow:hidden;background:#080d19}
+.ld-kafa iframe {display:block;width:100%;height:100%;max-width:none;border:0}

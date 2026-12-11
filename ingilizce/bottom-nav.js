@@ -315,6 +315,7 @@ const shelfArt='friends-assets/duel-shelf/';
  {id:'fish',label:'Papi Balık Düellosu',art:'fish',icon:'🐟',hue:323,launch:()=>startLiveDuel('fish')}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 registerDuelGame({id:'gallop',label:'Papi Dörtnala Düellosu',art:'games-assets/launch-dortnala.webp',icon:'🏇',hue:153,launch:()=>startLiveDuel('gallop')});
+registerDuelGame({id:'kafa',label:'Papi Kafa Kupası Düellosu',art:'papi-kafa-kupasi/cover.webp',icon:'⚽',hue:210,launch:()=>startLiveDuel('kafa')});
 
 function duelShelfButton(game) {
  const button=document.createElement('button');

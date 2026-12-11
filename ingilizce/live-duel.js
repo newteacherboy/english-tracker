@@ -7,13 +7,14 @@
 'use strict';
 if (window.dmLiveDuel) return;
 const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
+const DUEL_DATA_API = API.replace('/rest/v1/rpc/', '/functions/v1/diji-api');
 const PUSH_URL = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/push';
 const KEY = 'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 const LOBBY = 'dm-duel-lobby';
 const SEARCH_MS = 10000;
 const OFFER_MS = 30000;
 const RACE_TARGET = 8;
-const ARCADE_GAMES = {snow: 'Papi Kartopu Düellosu', fish: 'Papi Balık Düellosu', gallop: 'Papi Dörtnala Düellosu'};
+const ARCADE_GAMES = {snow: 'Papi Kartopu Düellosu', fish: 'Papi Balık Düellosu', gallop: 'Papi Dörtnala Düellosu', kafa: 'Papi Kafa Kupası Düellosu'};
 const base = new URL('.', document.currentScript?.src || location.href).href;
 const PAPI = base + 'friends-assets/papi-fencer.webp';
 const RED_CAR = base + 'games-assets/arena-v1/red-car.webp';
@@ -43,7 +44,7 @@ async function studentSessionIssue(owner, fallback = STUDENT_SESSION_REQUIRED) {
     const check = {owner};
     pendingSessionCheck = check;
     check.result = (async () => {
-      const endpoint = API.replace('/rest/v1/rpc/', '/functions/v1/diji-api');
+      const endpoint = DUEL_DATA_API;
       const read = islem => fetch(endpoint,{
         method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',
         body:JSON.stringify({islem,t:owner}),signal:AbortSignal.timeout(5000)
@@ -187,7 +188,8 @@ function adAvailable() {
 const HOLD_WAIT_S = 45, VERIFY_GRACE_S = 15; // Reklam izleyen rakip için en fazla bekleme (sunucudaki dm_duel_live_hold ile aynı)
 function paywall(kind, message, retry, hold) {
   const owner = token();
-  const live = kind === 'live';
+  const kafa = kind === 'kafa';
+  const live = kind === 'live' || kafa;
   // hold = {duel, host, leftMs}: davet kabul edildi ama hak yok; düello bu oyuncuya ayrıldı.
   let held = hold?.duel ? {duel: hold.duel, host: String(hold.host || 'Rakibin'), until: Date.now() + (Number(hold.leftMs) || 20000), started: false} : null;
   const invited=!!held; const active=()=>layer===el&&el.isConnected&&token()===owner;
@@ -198,7 +200,7 @@ function paywall(kind, message, retry, hold) {
       <h2>Kılıcını kınına koyma!</h2>
       ${held ? `<span class="ld-hold-chip" data-chip>⏳ <b>${esc(held.host)}</b> seni bekliyor · <span data-hleft>${Math.ceil((held.until - Date.now()) / 1000)}</span> sn</span>` : ''}
       <p>${esc(message || (live ? 'Bugünkü ücretsiz Canlı Düello hakkını kullandın.' : "Bugünkü 2 ücretsiz Papi düellonu kullandın."))} ${held ? 'Reklamı izle, düello hemen başlasın:' : 'Yeni bir düello için:'}</p>
-      <button type="button" class="ld-opt ld-opt-ad" data-ad><span class="ld-opt-ic">${ICON.play}</span><span><b>Reklam izle · +1 düello</b><small>${held ? 'Bitince ' + esc(held.host) + ' ile kapışırsın' : 'Kısa bir video, hemen başla'}</small></span></button>
+      <button type="button" class="ld-opt ld-opt-ad" data-ad${kafa?' hidden style="display:none"':''}><span class="ld-opt-ic">${ICON.play}</span><span><b>Reklam izle · +1 düello</b><small>${held ? 'Bitince ' + esc(held.host) + ' ile kapışırsın' : 'Kısa bir video, hemen başla'}</small></span></button>
       <button type="button" class="ld-opt ld-opt-pro" data-pro><span class="ld-opt-ic">${ICON.crown}</span><span><b>Premium Pro · sınırsız düello</b><small>Paketleri gör</small></span></button>
       <p class="ld-sheet-note" role="status">Yarın yeni ücretsiz hakkın gelir.</p>
       <button type="button" class="ld-text-btn" data-close>Kapat</button>
@@ -237,7 +239,8 @@ function paywall(kind, message, retry, hold) {
     else toast('Paketleri uygulamanın Mağaza bölümünden görebilirsin.');
   };
   const ad = el.querySelector('[data-ad]'), note = el.querySelector('.ld-sheet-note');
-  if (!adAvailable()) {
+  if(kafa){ad.disabled=true;note.textContent='Free günde 1 · Pro günde 3 · Premium Pro sınırsız';}
+  else if (!adAvailable()) {
     ad.disabled = true; note.textContent = 'Ödüllü reklam şu an kullanılamıyor. Yarın yeni ücretsiz hakkın gelir.';
     if (held) { release('noad'); el.querySelector('[data-chip]')?.remove(); }
   }
@@ -474,7 +477,7 @@ function showBanner(p) {
       if (token() !== owner) return;
       hideBanner();
       // Hakkı yoksa düello ona ayrılır: reklam izlerken rakip bekler, bitince "Şimdi Başla".
-      if (d.paywall) { if(d.hold)duelCue('duelAccept',d.duel||p.id);if(d.hold)void lobbySend('hold',{id:d.duel||p.id,name:who(),ad:false,leftMs:d.holdLeftMs});return paywall('live', d.message, null, d.hold ? {duel: d.duel || p.id, host: d.host || p.name, leftMs: d.holdLeftMs} : null); }
+      if (d.paywall) { if(d.hold)duelCue('duelAccept',d.duel||p.id);if(d.hold)void lobbySend('hold',{id:d.duel||p.id,name:who(),ad:false,leftMs:d.holdLeftMs});return paywall(d.mode==='kafa'?'kafa':'live', d.message, null, d.hold ? {duel: d.duel || p.id, host: d.host || p.name, leftMs: d.holdLeftMs} : null); }
       if (!d.ok) {
         if (!showProfileIssue(d,owner)) toast(d.message || 'Bu düelloyu başkası kaptı.');
         return;
@@ -578,7 +581,7 @@ async function startLive(options) {
   inDuel = true;
   const owner = token();
   const board = window.dmMatchScoreboard;
-  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Ralli Yap · Rakip aranıyor' : 'Rakip aranıyor',isRace ? '10 saniyede rakip bulunamazsa Papi ile Ralli başlayacak.' : '10 saniyede rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Ralli Yap · Rakip aranıyor' : 'Rakip aranıyor',isRace ? '10 saniyede rakip bulunamazsa Papi ile Ralli başlayacak.' : mode==='kafa'?'İki oyuncu da kendi maçını ayrı oynar.':'10 saniyede rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
   const view = board.bind(el,who(),'',cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null;
@@ -598,9 +601,9 @@ async function startLive(options) {
   }
   searching = {cancel};
   try {
-    const d = options?.team ? await startRpc('live',owner,null,mode) : await rpc('dm_duel_live_search', {p_mode: mode}, owner);
+    const d = options?.team && mode!=='kafa' ? await startRpc('live',owner,null,mode) : await rpc('dm_duel_live_search', {p_mode: mode}, owner);
     if (stop) return;
-    if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => startLive(options)); }
+    if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall(mode==='kafa'?'kafa':'live', d.message, () => startLive(options)); }
     if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
     duel = d; rights = null;
     if (d.status === 'matched') { searching = null;void lobbySend('matched',{id:d.id});return startMatch(d); }
@@ -625,6 +628,7 @@ async function startLive(options) {
     clearInterval(clock); searching = null; inDuel = false;
     if (duel?.id) rpc('dm_duel_live_cancel', {p_duel: duel.id}, owner).catch(() => {});
     closeLayer();
+    if(mode==='kafa')return toast('Kafa Kupası rakibi bulunamadı. Düello hakkın duruyor.');
     toast(isRace ? 'Rakip bulunamadı. Papi ile Cümle Yarışı başlıyor!' : 'Rakip bulunamadı. Papi ile düello başlıyor!');
     return startPapi({ mode, team: options?.team });
   } catch (e) {
@@ -670,7 +674,8 @@ async function invite(target, options) {
     searching = null; inDuel = false; rights = null; closeLayer();
   }
   function showExpired() {
-    if (stop || expired) return; expired = true; clearInterval(clock); holdListener = null;
+    if (stop || expired) return;
+    if(mode==='kafa'){void cancel();return toast('Rakip daveti kabul etmedi. Düello hakkın duruyor.');} expired = true; clearInterval(clock); holdListener = null;
     lobbySend('taken', {id: duel.id});
     el.classList.remove('ld-holding');
     const gone = hv.ended();
@@ -690,7 +695,7 @@ async function invite(target, options) {
     try {
       const d = await rpc('dm_duel_live_to_papi', {p_duel: duel.id}, owner);
       if (stop) return;
-      if (d.paywall) { stop = true; searching = null; inDuel = false; closeLayer(); return paywall('live', d.message, () => invite(target,options)); }
+      if (d.paywall) { stop = true; searching = null; inDuel = false; closeLayer(); return paywall(mode==='kafa'?'kafa':'live', d.message, () => invite(target,options)); }
       if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
       stop = true; searching = null; rights = null;
       startMatch(d);
@@ -702,9 +707,9 @@ async function invite(target, options) {
   };
   searching = {cancel};
   try {
-    const d = options?.team ? await startRpc('invite',owner,target,mode) : await rpc('dm_duel_live_invite', {p_target: target, p_mode: mode}, owner);
+    const d = options?.team && mode!=='kafa' ? await startRpc('invite',owner,target,mode) : await rpc('dm_duel_live_invite', {p_target: target, p_mode: mode}, owner);
     if (stop) return;
-    if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall('live', d.message, () => invite(target,options)); }
+    if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall(mode==='kafa'?'kafa':'live', d.message, () => invite(target,options)); }
     if (!d.ok) throw requestError(d, 'Davet gönderilemedi.');
     duel = d; rights = null; t0 = Date.now();
     void sendInvitePush(d.id, owner);
@@ -806,6 +811,7 @@ async function prepareQuizImages(duel, owner, deadline, active) {
 function startMatch(d) {
   inDuel = true;
   const arcadeName = d.mode && ARCADE_GAMES[d.mode];
+  const kafa = d.mode==='kafa';
   if (!arcadeName && (!Array.isArray(d.questions) || ![6, 10].includes(d.questions.length))) { inDuel = false; closeLayer(); return toast('Düello soruları alınamadı. Tekrar dene.'); }
   const isRace = d.mode === 'race';
   const opp = d.vsPapi ? 'Papi' : (d.opponent || 'Rakip');
@@ -818,12 +824,13 @@ function startMatch(d) {
       <span class="ld-vs-badge">VS</span>
       <div class="ld-vs-p">${avatarHtml(opp, 'ld-them')}<b>${esc(opp)}</b>${d.opponentLevel ? `<small>Sv. ${esc(d.opponentLevel)}</small>` : ''}</div>
     </div>
-    ${arcadeName
+    ${kafa ? '<div class="ld-facts"><div><b>40</b><span>saniye</span></div><div><b>300</b><span>XP</span></div><div><b>50</b><span>altın</span></div></div>'
+      : arcadeName
       ? '<div class="ld-facts"><div><b>45</b><span>saniye</span></div><div><b>3</b><span>hatada biter</span></div><div><b>300</b><span>XP ödülü</span></div></div>'
       : isRace ? `<div class="ld-facts"><div><b>${Math.min(RACE_TARGET, d.questions.length)}</b><span>doğru = bitiş</span></div><div><b>+100</b><span>hız bonusu</span></div><div><b>300</b><span>XP ödülü</span></div></div>`
       : `<div class="ld-facts"><div><b>${d.questions.length}</b><span>soru</span></div><div><b>100</b><span>can</span></div><div><b>x2</b><span>final</span></div></div>`}
     <div class="ld-go"><span>Başlıyor</span><b data-n>3</b></div>
-    <p class="ld-vs-note">${arcadeName ? 'Doğru karşılığı seç. Üçüncü hatada maç biter.' : isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi)void cancelPapi();});
+    <p class="ld-vs-note">${kafa ? 'Aynı bilgisayar rakibine karşı ayrı ayrı oyna. En iyi gol farkı kazanır.' : arcadeName ? 'Doğru karşılığı seç. Üçüncü hatada maç biter.' : isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi)void cancelPapi();});
   if (!d.vsPapi) duelCue('duelAccept', d.id);
   if (!d.vsPapi && d.opponent) {
     void rpc('dm_matchmaking_avatar',{p_game:'duel',p_match:d.id},owner).then(profile=>{
@@ -845,7 +852,7 @@ function startMatch(d) {
       if (active()) quizImages = images;
     }).catch(() => {});
   }
-  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return arcadeName ? arcadeBattle(d, opp, deadline) : isRace ? raceBattle(d,opp) : battle(d,opp,quizImages);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
+  const paint=()=>{if(finished||cancelling)return;if(layer!==el||token()!==owner){clearInterval(t);return;}const left=Math.ceil((deadline-Date.now())/1000);if(left<=0){finished=true;clearInterval(t);return kafa ? startKafaBattle(d,opp,owner) : arcadeName ? arcadeBattle(d, opp, deadline) : isRace ? raceBattle(d,opp) : battle(d,opp,quizImages);}const label=left>3?'…':String(left);if(n.textContent!==label){n.textContent=label;n.classList?.remove('ld-pop');void n.offsetWidth;n.classList?.add('ld-pop');}};
   async function cancelPapi(){
     if(!d.vsPapi||finished||cancelling||layer!==el)return;cancelling=true;clearInterval(t);if(button)button.disabled=true;
     try{const res=await rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500).catch(()=>rpc('dm_duel_papi_cancel',{p_duel:d.id},owner,3500));if(!res?.ok||!res.cancelled)throw Error(res?.message||'Düello iptal edilemedi.');if(layer!==el||token()!==owner)return;finished=true;rights=null;inDuel=false;closeLayer();toast('Düello iptal edildi. Hakkın korundu.');}
@@ -853,6 +860,50 @@ function startMatch(d) {
   }
   if(button)button.onclick=cancelPapi;
   t=setInterval(paint,200);paint();
+}
+
+async function startKafaBattle(duel,opponent,owner){
+  const intro=layer;
+  try{
+    const turn=await rpc('dm_kafa_duel_turn',{p_duel:duel.id},owner,6500);
+    if(layer!==intro||token()!==owner)return;
+    if(!turn.ok||!['matched','finished'].includes(turn.status))throw requestError(turn,'Maç artık açık değil.');
+    if(turn.status==='finished'){applyResultState(turn,who(),duel.id);return result(duel,opponent,turn);}
+    const waiting=score=>window.dmDuelResult?.waitingMarkup?.({
+      gameBadge:ARCADE_GAMES.kafa,meta:'40 saniye',title:'MAÇ SONUCU BEKLENİYOR',
+      subtitle:'İki tur da bitince sonuç açıklanır.',myName:who()||'Sen',opponentName:opponent,
+      myScore:score?score.join(' – '):'Tamamlandı',myDetail:'Bilgisayara karşı',
+      theirScore:'—',theirDetail:'Rakibin turu bekleniyor'
+    })||'<h2>Maç sonucu bekleniyor…</h2>';
+    if(turn.kafaMyDone)return waitForResult(duel,opponent,owner,null,waiting());
+    const el=openLayer('ld-battle ld-kafa','',()=>frame.contentWindow?.document.getElementById('pause-game')?.click());
+    const frame=document.createElement('iframe');
+    frame.title='Papi Kafa Kupası Düellosu';
+    frame.dmKafaDuel={
+      id:duel.id,opponent,opponentDone:turn.kafaTheirDone,
+      complete(entry,score){
+        if(layer!==el||token()!==owner)return;
+        waitForResult(duel,opponent,owner,entry,waiting(score));
+      },
+      close(){
+        if(layer!==el)return;
+        inDuel=false;closeLayer();toast('Maçtan çıktın. Turun tamamlanmadı.');
+      }
+    };
+    frame.src='papi-kafa-kupasi/solo.html?v=20261212-kafa-duel';
+    el.append(frame);
+    duelCue('duelStart',duel.id);
+  }catch(error){
+    if(layer===intro){inDuel=false;closeLayer();toast(error.message);}
+  }
+}
+
+async function submitKafaResult(owner,id,entry){
+  const response=await fetch(DUEL_DATA_API,{
+    method:'POST',body:JSON.stringify({islem:'kafaDuelFinish',t:owner,duel:id,...entry}),
+    signal:AbortSignal.timeout(8000)
+  });
+  return response.json();
 }
 
 /* ---------- Savaş paneli ---------- */
@@ -1463,9 +1514,10 @@ async function checkPendingResults() {
     pending.checking = true;
     pending.nextCheck = Date.now() + 5000;
     const submitting = !!pending.answers;
-    const r = await rpc(submitting ? 'dm_duel_finish' : 'dm_duel_result', {
+    const sendingKafa=submitting&&pending.duel.mode==='kafa';
+    const r = await (sendingKafa ? submitKafaResult(owner,id,pending.answers) : rpc(submitting ? 'dm_duel_finish' : 'dm_duel_result', {
       p_duel: id, ...(submitting ? {p_answers: pending.answers} : {})
-    }, owner, 4500).catch(() => null);
+    }, owner, 4500)).catch(() => null);
     pending.checking = false;
     if (pendingResults.get(id) !== pending || token() !== owner) continue;
     if (r?.ok && r.status === 'finished') {
@@ -1476,7 +1528,7 @@ async function checkPendingResults() {
       pending.answers = null;
       pending.failures = 0;
       pending.retry.hidden = true;
-      pending.leave.hidden = true;
+      pending.leave.hidden = pending.duel.mode!=='kafa';
       pending.status.textContent = pending.duel.vsPapi
         ? 'Sonucun hesaplanıyor…'
         : pending.opponent + ' henüz oynuyor. Bitirince sonuç ekranı otomatik açılacak.';
@@ -1500,26 +1552,27 @@ function result(d, opp, r) {
   inDuel = true;
   const mode = d.mode || r.mode || 'classic';
   const isRace = mode === 'race';
+  const kafa = mode === 'kafa';
   const arcadeName = ARCADE_GAMES[mode];
   const win = r.outcome === 'win', draw = r.outcome === 'draw';
   const me = r.me || {}, them = r.them || {};
-  const sub = isRace
+  const sub = kafa ? (draw?'Kafa Kupası berabere bitti.':win?'Kafa Kupası düellosunu kazandın!':'Kafa Kupası düellosunu rakibin kazandı.') : isRace
     ? (win ? (me.finished ? 'Bitiş çizgisine ilk sen ulaştın!' : opp + ' geride kaldı!') : draw ? 'Aynı anda bitiş çizgisinden geçtiniz!' : (opp === 'Papi' ? 'Papi yarışı önde bitirdi. Rövanş seni bekliyor!' : opp + ' bitişe önce ulaştı. Rövanş seni bekliyor!'))
     : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + opp + ' yenildi.' : draw ? 'Başa baş bir mücadele! Rövanşta öne geçebilirsin.' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş seni bekliyor!' : opp + ' bu kez kazandı. Rövanş seni bekliyor!'));
   const total = Number(me.total) || d.questions?.length || 10;
   const avg = !arcadeName && me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) + ' sn' : '';
-  const myDetail = `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '') + (mode==='gallop' ? ` · ${Number(me.errors||0)} yanlış` : '');
-  const theirDetail = typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` + (mode==='gallop' ? ` · ${Number(them.errors||0)} yanlış` : '') : '';
+  const myDetail = kafa ? 'Bilgisayara karşı · Gol farkı '+Number(me.difference||0) : `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '') + (mode==='gallop' ? ` · ${Number(me.errors||0)} yanlış` : '');
+  const theirDetail = kafa ? 'Bilgisayara karşı · Gol farkı '+Number(them.difference||0) : typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` + (mode==='gallop' ? ` · ${Number(them.errors||0)} yanlış` : '') : '';
   const markup = window.dmDuelResult
     ? window.dmDuelResult.markup({
         outcome: win ? 'win' : draw ? 'draw' : 'lose',
         gameBadge: arcadeName ? arcadeName : isRace ? '💬 Cümle Yarışı' : '⚔️ Canlı Düello',
-        meta: arcadeName ? '45 saniye' : total + ' Soru',
+        meta: kafa ? '40 saniye' : arcadeName ? '45 saniye' : total + ' Soru',
         subtitle: sub,
         myName: who() || 'Sen',
         opponentName: opp || (d.vsPapi ? 'Papi' : 'Rakibin'),
-        myScore: arcadeName ? `${Number(me.correct || 0)} Doğru` : isRace ? `${Number(me.score ?? me.damage ?? 0)} Puan` : `${Number(me.hp ?? 0)} Can`,
-        theirScore: arcadeName ? `${Number(them.correct || 0)} Doğru` : isRace ? `${Number(them.score ?? them.damage ?? 0)} Puan` : `${Number(them.hp ?? 0)} Can`,
+        myScore: kafa ? `${Number(me.goals||0)} – ${Number(me.conceded||0)}` : arcadeName ? `${Number(me.correct || 0)} Doğru` : isRace ? `${Number(me.score ?? me.damage ?? 0)} Puan` : `${Number(me.hp ?? 0)} Can`,
+        theirScore: kafa ? `${Number(them.goals||0)} – ${Number(them.conceded||0)}` : arcadeName ? `${Number(them.correct || 0)} Doğru` : isRace ? `${Number(them.score ?? them.damage ?? 0)} Puan` : `${Number(them.hp ?? 0)} Can`,
         myDetail,
         theirDetail,
         xp: Number(me.xp || 0),

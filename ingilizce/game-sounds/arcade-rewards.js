@@ -26,14 +26,18 @@
     if (!response.ok || !result.ok) throw Error(result.mesaj || 'Oyun ödülü kaydedilemedi.');
     return result;
   }
-  async function start(game,level) {
+  async function start(game,level,options={}) {
     const owner = account(), session = token();
     if (!owner || !session || window.dmGuestMode || window.dmTeacherPortalMode) {
       throw Error('Ödüllü oyun için öğrenci hesabına giriş yap.');
     }
-    const data = await request('arcadeRoundStart',session,{game,level});
+    const data = await request('arcadeRoundStart',session,{...options,game,level});
     if (owner!==account() || session!==token()) throw Error('Öğrenci oturumu değişti.');
     if (typeof data.ticket!=='string' || !data.run) throw Error('Oyun oturumu doğrulanamadı.');
+    if(data.yo&&Number.isFinite(data.gold)){
+      window.dmApplyRewardState?.(data.yo,owner);
+      document.dispatchEvent(new Event('dm:state'));
+    }
     return {...data,owner,game};
   }
   function schedule(delay = 800) {
@@ -101,7 +105,14 @@
     if (!inFlight && due <= Date.now()) void flush();
     else schedule(0);
   }
-  window.dmArcadeRewards = {record,start,complete};
+  async function kafaWallet() {
+    const owner=account(),session=token();
+    if(!owner||!session||window.dmGuestMode||window.dmTeacherPortalMode)throw Error('Kişisel hesabına giriş yap.');
+    const data=await request('kafaMarket',session,{});
+    if(owner!==account()||session!==token())throw Error('Öğrenci oturumu değişti.');
+    return data.gold;
+  }
+  window.dmArcadeRewards = {record,start,complete,kafaWallet};
   addEventListener('online', () => schedule(0));
   addEventListener('pageshow', () => schedule());
   document.addEventListener('dm:login', () => { due = 0; schedule(); });

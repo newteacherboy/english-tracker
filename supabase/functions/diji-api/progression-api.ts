@@ -1,5 +1,6 @@
 import {arcadeRewards} from './arcade-rewards.mjs';
 import {arcadeRounds} from './arcade-rounds.mjs';
+import {submitKafaDuel} from './kafa-duel.mjs';
 import {dortnala} from './dortnala-api.mjs';
 import {outcome} from './solo-levels.mjs';
 import {userCard} from './user-card.mjs';
@@ -11,8 +12,8 @@ import {socialSafetyAPI} from './social-safety.mjs';
 import './progression-catalog.js';
 import items from './progression-shop.json' with {type:'json'};
 const C=(globalThis as any).DijiProgressionCatalog;
-export function progressionAPI(db:any,json:any,secret:string){
- const rounds=arcadeRounds(secret);
+export function progressionAPI(db:any,json:any,secret:string,arcadeEconomy:any={}){
+ const rounds=arcadeRounds(secret,arcadeEconomy);
  async function membershipRows(rows:any[]){
   const plans=new Map<string,string>();
   for(let i=0;i<rows.length;i+=100){
@@ -31,10 +32,12 @@ export function progressionAPI(db:any,json:any,secret:string){
  }
  const deny=(n:any)=>json({ok:false,status:'kilitli',mesaj:typeof n==='number'?`Bu özellik ${n}. seviyede açılır.`:n},403);
  async function handle(op:string,body:any,q:URLSearchParams,a:any){
-  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart','dortnala'].includes(op))return null;
+  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart','kafaMarket','kafaDuelFinish','dortnala'].includes(op))return null;
   if(a?.role!=='student'||!a.student_id)return json({ok:false,mesaj:'Öğrenci oturumu gerekli.'},401);
   if(op==='dortnala')return dortnala(db,json,body,a);
   if(op==='arcadeRoundStart')return rounds.start(db,json,body,a);
+  if(op==='kafaDuelFinish')return submitKafaDuel(db,json,body,a);
+  if(op==='kafaMarket')return rounds.market(json,a);
   if(op==='arcadeXpClaim')return arcadeRewards(db,json,body,a,rounds);
   if(op==='kullaniciBilgiKarti'){
    const safety=socialSafetyAPI({db,json});

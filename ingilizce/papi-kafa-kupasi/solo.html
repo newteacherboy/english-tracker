@@ -3,12 +3,6 @@
 <style>
 *{box-sizing:border-box}body{margin:0;background:#080d19;color:#fff;font:700 16px system-ui;display:grid;place-items:center;min-height:100dvh}main{position:relative;width:min(100vw,177dvh,1280px);aspect-ratio:16/9;overflow:hidden;background:#162138;border-radius:16px;touch-action:none}canvas{width:100%;height:100%;display:block}.hud{position:absolute;top:4%;left:50%;transform:translateX(-50%);display:flex;gap:12px;align-items:center;white-space:nowrap;background:#10192a;border-radius:12px;padding:8px 16px;font-size:clamp(10px,2vw,19px)}.hud b{color:#ffcb78}.panel{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;background:linear-gradient(90deg,#081224ee,#08122477,#081224dd);padding:12px}.panel[hidden]{display:none}h1{font-size:clamp(26px,7vw,84px);line-height:.9;margin:0;font-weight:1000;letter-spacing:-.06em}h1 span{color:#ff705b}p{font-size:clamp(9px,1.8vw,16px);margin:12px 0;color:#dae4f4}button{font:inherit;color:white;border:0;background:#ec5847;border-radius:12px;padding:9px 17px;cursor:pointer;touch-action:none}button:active{transform:translateY(2px);filter:brightness(1.25)}.pad{position:absolute;bottom:3%;display:flex;gap:7px}.left{left:3%}.right{right:3%}.pad button{min-width:36px;background:#10192adb;font-size:clamp(10px,2vw,16px);padding:clamp(5px,1.4vw,14px)}.right button:last-child{background:#d64c3b}#mute{position:absolute;right:2%;top:3%;background:#10192a;font-size:13px;padding:5px 9px}#event{position:absolute;top:28%;width:100%;text-align:center;font-size:clamp(18px,6vw,68px);font-weight:1000;text-shadow:0 4px 20px #000;pointer-events:none;color:#ffda97}
 
-#commentator{position:absolute;top:4%;left:2%;display:flex;align-items:center;gap:6px;max-width:35%;pointer-events:none}
-#commentator[hidden]{display:none}
-.portrait{display:grid;place-items:center;flex:none;width:clamp(26px,5.2vw,56px);aspect-ratio:1;border-radius:50%;background:linear-gradient(145deg,#447794,#15243e);box-shadow:0 0 0 2px #ffffff29;font-size:clamp(13px,2.9vw,29px)}
-.portrait i{position:relative;display:block;width:47%;height:52%;border-radius:48% 48% 44% 44%;background:linear-gradient(145deg,#ffd8a4,#b47355);border-top:.18em solid #332938;box-shadow:0 .37em 0 -.11em #ec5847}.portrait i:before{content:"";position:absolute;inset:-15% -20% 20%;border:.10em solid #151e32;border-radius:55% 55% 32% 32%;border-bottom:0}.portrait i:after{content:"";position:absolute;right:-21%;top:57%;width:48%;height:27%;border-right:.07em solid #161d2d;border-bottom:.07em solid #161d2d;border-radius:0 0 50% 0}.speech{position:relative;background:#f9f6ee;color:#172337;border-radius:9px;padding:5px 8px;font-size:clamp(8px,1.55vw,17px);box-shadow:0 3px 10px #0005}
-.speech:before{content:'';position:absolute;left:-4px;top:40%;width:8px;height:8px;background:inherit;transform:rotate(45deg)}
-.speech small{display:block;color:#45536a;font-size:.8em}
 #panel{gap:clamp(3px,1vh,10px);align-content:center}
 #panel h1{font-size:clamp(19px,5.7vw,67px)}
 #panel p{margin:0}
@@ -106,7 +100,6 @@ main[data-mode=duel] #duelPad{bottom:14%;left:auto;right:2%;transform:none}
 .solo-field{display:flex;justify-content:space-between;align-items:center;font-size:clamp(11px,1.45vw,15px);padding:0 6px}
 #exit-game{position:absolute;top:3%;left:2%;z-index:4;background:#18273e;padding:4px 8px;font-size:clamp(9px,1.45vw,14px)}
 #exit-game[hidden]{display:none}
-#commentator{top:13%}
 @media(max-width:540px) and (orientation:portrait){.menu-layout{grid-template-columns:1fr;gap:8px}.menu-hero{padding-left:0;text-align:center}.solo-card{gap:6px}#panel{padding-top:31px}}
 
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -202,14 +195,26 @@ main.is-playing #exit-game{display:none}
  .rules{display:inline-block}
  #panel{padding-top:31px}
 }
+#match-market{width:min(92%,620px);max-height:86dvh;overflow:auto;border:1px solid #7fa7c7;border-radius:18px;background:#132a42;color:#fff;padding:14px;box-shadow:0 12px 50px #0009}
+#match-market::backdrop{background:#06101cbd}
+#match-market p{font-size:13px;margin:6px 0 10px}
+#market-balance{color:#ffdb82;font-weight:900}
+#market-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+#market-items button{display:grid;text-align:left;gap:3px;background:#203e5b;border:1px solid #7fa7c7;padding:8px;font-size:13px}
+#market-items button[aria-pressed="true"]{border-color:#ffe397;background:#604824}
+#market-items button:disabled{opacity:.65;cursor:default}
+#market-items small{font-size:11px}
+#market-items b{color:#ffdb82}
+#panel #open-market,#clear-market{background:#294e6a;color:#fff;border:1px solid #91b8d3}
+#kafa-duel-label{position:absolute;top:2%;left:50%;transform:translateX(-50%);color:#fff3d5;text-align:center;font-size:clamp(9px,2cqw,17px);white-space:nowrap;line-height:1.05}
+#kafa-duel-label small{display:block;color:#b9eed4;font-size:.68em;margin-top:2px}
+main.is-kafa-duel .hud{top:12%}
 </style>
 <main><canvas width="960" height="540" aria-label="Papi Kafa Kupası futbol sahası"></canvas>
-<div class="hud"><span><span id="homeTeam">SEN</span> <strong id="home">0</strong></span><div class="dm-round-hud"><b id="clock" class="dm-round-time" role="timer">0:40</b><small id="match-target"></small></div><span><strong id="away">0</strong> <span id="awayTeam">PAPİ</span></span></div>
+<div id="kafa-duel-label" hidden>KAFA KUPASI DÜELLOSU <small id="kafa-duel-status"></small></div><div class="hud"><span><span id="homeTeam">SEN</span> <strong id="home">0</strong></span><div class="dm-round-hud"><b id="clock" class="dm-round-time" role="timer">0:40</b><small id="match-target"></small></div><span><strong id="away">0</strong> <span id="awayTeam">PAPİ</span></span></div>
 <div id="event" aria-live="polite"></div>
 <div class="pad left"><button data-key="left" aria-label="Sola git">◀</button><button data-key="right" aria-label="Sağa git">▶</button></div>
 <div class="pad right"><button data-key="jump" aria-label="Zıpla">↑<small>Zıpla</small></button><button data-key="shot" aria-label="Normal şut" title="Normal şut">⚽<small>Şut</small></button><button data-key="lift" aria-label="Havadan şut" title="Havadan şut">⤴<small>Havadan</small></button></div>
-<aside id="commentator" hidden aria-label="Maç spikeri">
-<span class="portrait" aria-hidden="true"><i></i></span><div class="speech" role="status"><strong id="phrase" lang="en">Kick-off!</strong><small id="translation">Maç başlıyor!</small></div></aside>
 <section class="panel" id="panel"><div class="menu-layout"><header class="menu-hero"><h1 id="title">Papi<span>Kafa Kupası</span></h1><p id="hint" role="status">40 saniye · Bilgisayara karşı · 5 seviye</p>
 <h2 class="rules-title">Oyun kuralları</h2>
 <ol class="rules">
@@ -222,6 +227,7 @@ main.is-playing #exit-game{display:none}
 <button id="pick-character" type="button" aria-haspopup="dialog"><canvas id="selected-portrait" width="80" height="82" aria-hidden="true"></canvas><span>Karakter<br><strong id="character-name">Papi</strong></span><span aria-hidden="true">›</span></button>
 <label class="solo-field">Seviye<select id="level"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 <details class="menu-fold"><summary>Takım ayarları</summary><div class="setup"><label>Takımın <select id="team"></select></label><label>Rakip takım <select id="opposition"></select></label></div></details>
+<button id="open-market" type="button" aria-haspopup="dialog">🪙 Market</button>
 <button id="start" type="button">Maça başla</button>
 <details class="menu-fold"><summary>Kontroller</summary><p id="keys">A / D hareket · W zıpla · Boşluk şut · E havadan şut</p></details>
 </div></div></div></section>
@@ -232,6 +238,13 @@ main.is-playing #exit-game{display:none}
 <button type="button" data-character="tilki" aria-pressed="false"><canvas width="80" height="82" aria-hidden="true"></canvas>Kıvıl</button>
 <button type="button" data-character="panda" aria-pressed="false"><canvas width="80" height="82" aria-hidden="true"></canvas>Bambu</button>
 </div></dialog>
+<dialog id="match-market" aria-labelledby="market-title">
+ <div class="picker-header"><h2 id="market-title">Kafa Kupası Marketi</h2><form method="dialog"><button type="submit" aria-label="Marketi kapat">✕</button></form></div>
+ <p id="market-balance" role="status"></p>
+ <p>Bir maç için en fazla bir güç seçebilirsin. Altın maça başlarken harcanır.</p>
+ <div id="market-items"></div>
+ <button id="clear-market" type="button">Güçsüz oyna</button>
+</dialog>
 <section id="quiz" role="dialog" aria-modal="true" aria-labelledby="quiz-title" hidden>
 <div class="quiz-card"><p id="quiz-label"></p><div id="quiz-badge" aria-hidden="true" hidden>✓</div><h2 id="quiz-title"></h2><p id="quiz-result" role="status"></p><div id="quiz-buttons"></div></div></section>
 <div id="power-status" role="status"></div>
@@ -239,13 +252,12 @@ main.is-playing #exit-game{display:none}
 <section id="pause-panel" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div class="pause-card"><h2 id="pause-title">Maç durduruldu</h2><button id="resume-game" type="button">Devam et</button> <button id="quit-game" type="button">Çıkış</button></div></section>
 <button id="exit-game" type="button" aria-label="Oyunlara dön">‹ Oyunlar</button><button id="mute" aria-label="Sesi kapat">Ses açık</button></main>
 <script type="module">
-import {applyPower,createPitch,matchQuiz,matchSeed,matchSteps,quizSteps,stepSeconds} from './pitch.mjs?v=20261208-kafa';
-import {clips} from './commentary-clips.mjs';
+import {applyPower,createPitch,marketPowers,matchQuiz,matchSeed,matchSteps,quizSteps,stepSeconds} from './pitch.mjs?v=20261212-kafa-market';
 const get=id=>document.getElementById(id);
 const canvas=document.querySelector('main > canvas');
 let c=canvas.getContext('2d');
 const floor=405, left=90, right=870, bar=298, radius=15;
-const pressed=new Set(), sparks=[];
+const pressed=new Set(), taps=new Set(), sparks=[];
 const characters={
  papi:{kind:'papi',color:'#f46650',dark:'#922938',coat:['#fff4cf','#dfaa70','#855344']},
  tilki:{kind:'tilki',color:'#f0a23b',dark:'#922f30',coat:['#ffebae','#ed833c','#963421']},
@@ -278,112 +290,15 @@ const teams={
 let level=1,countdown=0,homeColors,awayColors;
 const ball={};
 let active=false, time=40, pause=0, scores=[0,0], last=0, tick=0, audio, muted=false;
-const calls={
- kickoff:['Kick-off!','Maç başlıyor!'],
- goal:['What a goal!','Ne gol ama!'],
- header:['What a header!','Ne kafa vuruşu ama!'],
- bar:['Off the crossbar!','Üst direkten döndü!'],
- save:['What a save!','Ne kurtarış ama!']
-};
-let callUntil=0,lastCall='',lastHead=-Infinity,lastTouch=null;
-function announce(key,force=false,line=calls[key]){
- if(!force&&lastCall===key&&tick<callUntil)return;
- if(commentarySource){
-  if(key==='goal')nextGoalLine=line;
-  return;
- }
- lastCall=key;callUntil=tick+2.7;
- const variants={
- kickoff:[calls.kickoff,['And we’re underway!','Maç başladı!']],
- bar:[calls.bar,['The bar keeps it out!','Üst direk gole izin vermedi!'],['It rattles the crossbar!','Top üst direği sarstı!']],
- save:[calls.save,['Denied on the line!','Top çizgiden çıkarıldı!'],['A crucial stop!','Kritik bir kurtarış!']],
- shot:[['He takes the shot!','Şutunu çekiyor!'],['A low drive!','Yerden sert şut!'],['Hit with power!','Çok sert vurdu!']],
- aerial:[['Up for the header!','Kafa vuruşu için yükseldi!'],['Won in the air!','Hava topunu kazandı!']]
- };
- const pool=variants[key];
- if(pool){
-  const next=(announce.rotation[key]??0)%pool.length;
-  announce.rotation[key]=next+1;line=pool[next];
- }
- const [english,turkish]=line;
- get('phrase').textContent=english;get('translation').textContent=turkish;
- get('commentator').hidden=false;
- playCommentary(english);
-}
-announce.rotation={};
-const goalLines=[
- ['What a goal!','Ne gol ama!'],['Top corner!','Top köşeye gitti!'],
- ['Into the net!','Top ağlarda!'],['And it’s in!','Ve gol!'],
- ['That’s a beauty!','Harika bir gol!'],['The crowd goes wild!','Tribünler coşuyor!'],
- ['Count it!','Gol geçerli!'],['Straight into the net!','Doğruca ağlara!']
-];
-const specialGoals={
- header:['A brilliant header!','Harika bir kafa golü!'],
- equalizer:['They’re level!','Skor eşitlendi!'],
- opener:['The opening goal!','Maçın ilk golü!']
-};
-let goalLine=0,lastGoalLine='',crowdBuffer,crowdSource;
+let crowdBuffer,crowdSource;
 const crowdUrl='applause.mp3';
 const crowdAudio=new Audio(crowdUrl);
 crowdAudio.preload='auto';crowdAudio.volume=.38;
 let crowdLoad=null;
-let commentaryBuffer,commentarySource,nextGoalLine,commentaryLoad;
-const commentaryUrl='commentary-v1.mp3';
-function loadCommentary(){
- return fetch(commentaryUrl).then(response=>{
-  if(!response.ok)throw Error('Commentary audio unavailable');
-  return response.arrayBuffer();
- });
-}
-let commentaryDownload=loadCommentary().catch(()=>null);
-function prepareCommentary(){
- if(!audio||commentaryLoad)return;
- commentaryLoad=commentaryDownload.then(data=>data||loadCommentary())
-  .then(data=>audio.decodeAudioData(data))
-  .then(buffer=>{commentaryBuffer=buffer;commentaryDownload=null;})
-  .catch(()=>{commentaryLoad=null;});
-}
-function stopCommentary(){
- nextGoalLine=null;
- if(!commentarySource)return;
- const source=commentarySource;
- commentarySource=null;
- source.onended=null;source.stop();
-}
-function playCommentary(english){
- const clip=clips[english];
- if(muted||!clip||!commentaryBuffer||audio?.state!=='running')return;
- const source=audio.createBufferSource();
- source.buffer=commentaryBuffer;
- source.connect(audio.destination);
- commentarySource=source;
- source.onended=()=>{
-  if(commentarySource!==source)return;
-  commentarySource=null;
-  const line=nextGoalLine;
-  nextGoalLine=null;
-  if(line&&active&&!pausedByPlayer&&!document.hidden)announce('goal',true,line);
- };
- source.start(0,...clip);
-}
 async function enableAudio(){
  const AudioEngine=window.AudioContext||window.webkitAudioContext;
  if(!audio&&AudioEngine)audio=new AudioEngine();
  if(audio?.state==='suspended')await audio.resume();
-}
-function commentOnGoal(index){
- const scorer=index===0?player:rival;
- const situation=scores[0]===scores[1]?'equalizer':
-  lastTouch===scorer&&tick-lastHead<2.4?'header':
-  scores[0]+scores[1]===1?'opener':null;
- const special=specialGoals[situation];
- let line=special&&special[0]!==lastGoalLine?special:null;
- if(!line&&ball.y<bar+34&&lastGoalLine!=='Top corner!')line=goalLines[1];
- while(!line){
-  const candidate=goalLines[goalLine++%goalLines.length];
-  if(candidate[0]!==lastGoalLine&&candidate!==goalLines[1])line=candidate;
- }
- lastGoalLine=line[0];announce('goal',true,line);
 }
 function prepareCrowd(){
  if(!audio||crowdLoad)return;
@@ -575,21 +490,15 @@ let pitch,playedSteps=0,physicsDebt=0,matchControls='',matchJokers=[];
 function kickoff(direction){
  pitch?.kickoff(direction);
 }
-function setupPitch(seed){
- pitch=createPitch({player,rival,ball,level,seed,effects:{
-  goal,tone,
-  announce:(name,...args)=>{
-   if(!['shot','aerial'].includes(name)||!lastCall||tick>callUntil-.8)announce(name,...args);
-  },
-  touch(p,aerial){lastTouch=p;lastHead=aerial?tick:-Infinity;}
- }});
+function setupPitch(seed,marketPower){
+ pitch=createPitch({player,rival,ball,level,seed,marketPower,effects:{goal,tone}});
 }
 const stage=document.querySelector('main');
 let pausedByPlayer=false;
 function setPaused(paused){
  pausedByPlayer=paused;clearControls();
  get('pause-panel').hidden=!paused;
- if(paused){stopCommentary();stopCrowd();get('resume-game').focus();}
+ if(paused){stopCrowd();get('resume-game').focus();}
  else if(active)get('pause-game').focus();
 }
 function startLandscape(){
@@ -603,26 +512,69 @@ function endLandscape(){
  get('pause-panel').hidden=true;pausedByPlayer=false;clearControls();
  try{if(!parent.dmPhoneOrientation?.setGame(window.frameElement,false))screen.orientation?.unlock?.();}catch{}
 }
+const ranked=window.frameElement?.dmKafaDuel;
+const bridge=()=>window.frameElement?.dmRewardRound;
+let selectedPower=null,marketGold=null,purchaseAttempt=null;
+function paintMarket(){
+ get('open-market').textContent=selectedPower?'🪙 '+marketPowers[selectedPower][0]:'🪙 Market';
+ get('start').textContent=selectedPower?'Maça başla · '+marketPowers[selectedPower][1]+' altın':'Maça başla';
+ get('market-balance').textContent=marketGold===null?'Altın bakiyesi yüklenemedi.':marketGold+' altın';
+ for(const button of get('market-items').querySelectorAll('button')){
+  button.setAttribute('aria-pressed',String(button.dataset.power===selectedPower));
+  button.disabled=marketGold===null||marketGold<marketPowers[button.dataset.power][1];
+ }
+}
+for(const [key,[name,price,description]] of Object.entries(marketPowers)){
+ const button=document.createElement('button');
+ button.type='button';button.dataset.power=key;
+ const title=document.createElement('strong'),detail=document.createElement('small'),cost=document.createElement('b');
+ title.textContent=name;detail.textContent=description;cost.textContent=price+' altın';
+ button.append(title,detail,cost);
+ button.onclick=()=>{selectedPower=key;paintMarket();get('match-market').close();};
+ get('market-items').append(button);
+}
+get('open-market').onclick=async()=>{
+ if(get('start').disabled)return;
+ marketGold=null;paintMarket();get('match-market').showModal();
+ get('market-balance').textContent='Altın bakiyesi yükleniyor…';
+ try{marketGold=await bridge()?.wallet?.()??null;}catch{}
+ paintMarket();
+};
+get('clear-market').onclick=()=>{selectedPower=null;paintMarket();get('match-market').close();};
 let rewardRound = null, wasBehind=false, comeback=false;
 async function start(){
  const button=get('start');
  if(active||button.disabled)return;
- stopCommentary();
- enableAudio().then(()=>{prepareCrowd();prepareCommentary()}).catch(()=>{});
- const selected=Number(get('level').value)||1;
+ enableAudio().then(prepareCrowd).catch(()=>{});
+ const selected=ranked?1:Number(get('level').value)||1;
  try{
   button.disabled=true;
-  rewardRound=await (window.frameElement?.dmRewardRound?.start(selected) ?? null);
+  const options={physicsVersion:2,power:selectedPower};
+  if(selectedPower){
+   if(purchaseAttempt?.power!==selectedPower||purchaseAttempt.level!==selected){
+    purchaseAttempt={power:selectedPower,level:selected,purchaseId:crypto.randomUUID(),purchaseAt:Date.now()};
+   }
+   if(Date.now()-purchaseAttempt.purchaseAt>10*60000){
+    purchaseAttempt=null;
+    throw Error('Satın alma süresi doldu. Marketten gücü yeniden seç.');
+   }
+   Object.assign(options,purchaseAttempt);
+  }
+  rewardRound=await (bridge()?.start(selected,options) ?? null);
+  if(bridge()&&rewardRound?.physicsVersion!==2)throw Error('Yeni maç sürümü hazırlanıyor. Birazdan tekrar dene.');
+  if(selectedPower&&rewardRound?.power!==selectedPower)throw Error('Market işlemi doğrulanamadı.');
+  if(Number.isFinite(rewardRound?.gold))marketGold=rewardRound.gold;
  }catch(error){
   get('hint').textContent=error.message||'Oyun sunucusuna bağlanılamadı. Tekrar dene.';
   return;
  }finally{button.disabled=false;}
- startLandscape();goalLine=0;lastGoalLine='';lastCall='';scores=[0,0];wasBehind=false;comeback=false;time=40;active=true;pause=.65;
- pressed.clear();sparks.length=0;get('panel').hidden=true;get('event').textContent='BAŞLA!';tone(920,.2,.07,1320);hud();
+ startLandscape();scores=[0,0];wasBehind=false;comeback=false;time=40;active=true;pause=.65;
+ clearControls();sparks.length=0;get('panel').hidden=true;get('event').textContent='BAŞLA!';tone(920,.2,.07,1320);hud();
  level=selected;hud();
  playedSteps=0;physicsDebt=0;matchControls='';matchJokers=[null,null];
- const seed=rewardRound ? matchSeed(rewardRound.run) : Math.floor(Math.random()*4294967296);
- setupPitch(seed);kickoff(1);
+ const seed=ranked?matchSeed(ranked.id):rewardRound?matchSeed(rewardRound.run):Math.floor(Math.random()*4294967296);
+ setupPitch(seed,rewardRound?.power);kickoff(1);
+ selectedPower=null;purchaseAttempt=null;paintMarket();
  Object.assign(rival,characters[['tilki','panda','aslan','rakun','penguen'][level-1]]);
  updateTeams();countdown=3;get('event').textContent='3';
  resetQuiz(seed);
@@ -636,7 +588,7 @@ function hud(){
 }
 function finish(){
  active=false;endQuiz();endLandscape();
- get('commentator').hidden=true;
+ if(ranked){ranked.complete({controls:matchControls,jokers:matchJokers},scores.slice());return;}
  get('event').textContent='';get('panel').hidden=false;
  if(scores[0]>scores[1]&&level===unlockedLevel){
   unlockedLevel=Math.min(5,level+1);
@@ -690,7 +642,8 @@ function goal(index){
  hud();get('event').textContent='GOL!';
  for(let i=0;i<65;i++)sparks.push({x:index===0?right:left,y:ball.y,vx:(Math.random()-.5)*470,vy:-Math.random()*220,life:.5+Math.random(),color:i%2?'#ffce7d':'#ff705b'});
  applause();
- commentOnGoal(index);
+ tone(550,.16,.08,800);
+ tone(800,.23,.08,1140,.12);
  pause=1.3;
 }
 function physics(dt){
@@ -699,7 +652,7 @@ function physics(dt){
  if(countdown>0){
   countdown=Math.max(0,countdown-dt);
   if(countdown>0)get('event').textContent=Math.ceil(countdown);
-  else{get('event').textContent='';pause=0;announce('kickoff',true);}
+  else{get('event').textContent='';pause=0;tone(880,.12,.07,1060);}
   return;
  }
  if(pause>0){
@@ -716,6 +669,7 @@ function physics(dt){
  if(get('clock').textContent!==clock){get('clock').textContent=clock;get('clock').parentElement.toggleAttribute('data-urgent',time<=10);}
  if(quizIndex<quizTimes.length&&playedSteps===quizTimes[quizIndex]){askQuiz();return;}
  const controls=Number(held('left'))+2*Number(held('right'))+4*Number(held('jump'))+8*Number(held('shot'))+16*Number(held('lift'));
+ taps.clear();
  matchControls+=String.fromCharCode(65+controls);
  playedSteps++;
  pitch.step(controls,time);
@@ -756,14 +710,17 @@ function arena(){
  for(let i=0;i<1600;i++){const x=i*147.44%960,y=332+i*39.43%150;c.fillStyle=i%2?'#ffffff0a':'#00000017';c.fillRect(x,y,2,1);}
  line(76,344,884,344,'#bddcca88',2);line(38,454,922,454,'#d8ecdaaa',3);
  line(480,344,480,454,'#cfe7cebb',2);c.beginPath();c.ellipse(480,401,91,25,0,0,Math.PI*2);c.strokeStyle='#cfe7cebb';c.lineWidth=2;c.stroke();
- for(const [x,d] of [[left,-1],[right,1]]){
-  const back=x+d*53;
+ sky.getContext('2d').drawImage(canvas,0,0);
+}
+function drawGoals(){
+ const bars=pitch?.goalBars()||[bar,bar];
+ for(const [i,x] of [left,right].entries()){
+  const bar=bars[i],back=x+(i===0?-53:53);
   poly([[x,bar],[back,bar+16],[back,floor-14],[x,floor]],'#b5d5e32b');
   for(let i=0;i<=7;i++){const a=i/7;line(x,bar+a*(floor-bar),back,bar+16+a*(floor-bar-30),'#d9eff67c');}
   for(let i=0;i<=6;i++){let a=i/6;line(x+(back-x)*a,bar+16*a,x+(back-x)*a,floor-14*a,'#d9eff67c');}
   line(back,bar+16,back,floor-14,'#c2d3e0',3);line(x,bar,back,bar+16,'#ffffff',5);line(x,bar,x,floor,'#e1eaf4',6);
  }
- sky.getContext('2d').drawImage(canvas,0,0);
 }
 function mascot(p,shadow=true){
  const {x,y,side,color,dark,kind,coat=characters.papi.coat}=p;
@@ -821,13 +778,10 @@ function frame(now){
  const dt=Math.min((now-(last||now))/1000,.05);last=now;tick+=dt;
  physicsDebt+=dt;
  while(physicsDebt>=stepSeconds){physicsDebt-=stepSeconds;physics(stepSeconds);}
- if(!get('commentator').hidden&&tick>=callUntil){
-  get('phrase').textContent='Match commentary';get('translation').textContent='Canlı anlatım';lastCall='';callUntil=Infinity;
- }
  const names=active?[activePowerNames(player),activePowerNames(rival)]:[[],[]];
  const status=names.map((list,i)=>list.length?get(i?'awayTeam':'homeTeam').textContent+' · '+list.join(', '):'').filter(Boolean).join(' | ');
  const powerStatus=get('power-status');if(powerStatus.textContent!==status)powerStatus.textContent=status;
- c.drawImage(sky,0,0);fanFlags();mascot(player);mascot(rival);
+ c.drawImage(sky,0,0);drawGoals();fanFlags();mascot(player);mascot(rival);
  oval(ball.x,floor+2,16,4,'#071b2669');sphere(ball.x,ball.y,radius,'#ffffff','#f3f2e5','#647889');
  c.save();c.translate(ball.x,ball.y);c.rotate(ball.spin);
  for(let i=0;i<5;i++){const a=i*Math.PI*2/5;oval(Math.cos(a)*10,Math.sin(a)*10,3,2.5,'#263653');}
@@ -836,11 +790,11 @@ function frame(now){
  c.globalAlpha=1;requestAnimationFrame(frame);
 }
 const keys={KeyA:'left',KeyD:'right',KeyW:'jump',Space:'shot',KeyE:'lift',ArrowLeft:'left',ArrowRight:'right',ArrowUp:'jump'};
-addEventListener('keydown',e=>{if(active&&!quizPaused&&!pausedByPlayer&&keys[e.code]){e.preventDefault();pressed.add(keys[e.code]);}});
+addEventListener('keydown',e=>{if(active&&!quizPaused&&!pausedByPlayer&&keys[e.code]){e.preventDefault();if(!e.repeat&&!countdown&&pause<=0)taps.add(keys[e.code]);pressed.add(keys[e.code]);}});
 addEventListener('keyup',e=>pressed.delete(keys[e.code]));
 const touchKeys=new Map();
 function clearControls(){
- pressed.clear();
+ pressed.clear();taps.clear();
  for(const {button} of touchKeys.values())button.classList.remove('is-held');
  touchKeys.clear();
 }
@@ -852,8 +806,11 @@ for(const button of document.querySelectorAll('[data-key]')){
  button.addEventListener('pointerdown',event=>{
   if(!active||quizPaused||pausedByPlayer)return;
   event.preventDefault();
-  button.setPointerCapture(event.pointerId);
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  if(audio?.state!=='running')void enableAudio().catch(()=>{});
+  if(!countdown&&pause<=0)taps.add(key);
   touchKeys.set(event.pointerId,{key,button});
+  try{button.setPointerCapture(event.pointerId);}catch{}
   button.classList.add('is-held');
  });
  const release=event=>{
@@ -862,7 +819,7 @@ for(const button of document.querySelectorAll('[data-key]')){
  };
  for(const type of ['pointerup','pointercancel','lostpointercapture'])button.addEventListener(type,release);
 }
-const held=key=>pressed.has(key)||[...touchKeys.values()].some(pointer=>pointer.key===key);
+const held=key=>taps.has(key)||pressed.has(key)||[...touchKeys.values()].some(pointer=>pointer.key===key);
 for(const [kind,character] of Object.entries(characters)){
  if(!extraCharacters[kind])continue;
  const button=document.createElement('button');
@@ -917,23 +874,29 @@ function drawSelectedPortrait(){
 const exit=get('exit-game');
 exit.hidden=window.parent===window;
 function quitGame(){
- active=false;endQuiz();endLandscape();stopCommentary();stopCrowd();
+ active=false;endQuiz();endLandscape();stopCrowd();
  if(window.parent!==window){
-  window.parent.postMessage({channel:'dm-kafa-kupasi',type:'close'},location.origin);return;
+  if(ranked)ranked.close();else window.parent.postMessage({channel:'dm-kafa-kupasi',type:'close'},location.origin);return;
  }
- get('panel').hidden=false;get('commentator').hidden=true;get('event').textContent='';
+ get('panel').hidden=false;get('event').textContent='';
 }
 exit.onclick=quitGame;
 get('quit-game').onclick=quitGame;
 get('pause-game').onclick=()=>{if(active&&!quizPaused)setPaused(true);};
 get('resume-game').onclick=()=>setPaused(false);
-addEventListener('pagehide',()=>{endLandscape();stopCommentary();stopCrowd();});
+addEventListener('pagehide',()=>{endLandscape();stopCrowd();});
 document.addEventListener('visibilitychange',()=>{
  if(!document.hidden)return;
- clearControls();stopCommentary();stopCrowd();
+ clearControls();stopCrowd();
 });
 drawSelectedPortrait();
 get('start').onclick=start;
-get('mute').onclick=()=>{muted=!muted;if(muted){stopCommentary();stopCrowd();}else{enableAudio().then(prepareCommentary).catch(()=>{});}get('mute').textContent=muted?'Ses kapalı':'Ses açık';get('mute').ariaLabel=muted?'Sesi aç':'Sesi kapat';};
+get('mute').onclick=()=>{muted=!muted;if(muted){stopCrowd();}else{enableAudio().then(prepareCrowd).catch(()=>{});}get('mute').textContent=muted?'Ses kapalı':'Ses açık';get('mute').ariaLabel=muted?'Sesi aç':'Sesi kapat';};
 setupPitch(0);kickoff(1);updateTeams();requestAnimationFrame(frame);
+if(ranked){
+ stage.classList.add('is-kafa-duel');
+ get('kafa-duel-label').hidden=false;
+ get('kafa-duel-status').textContent=ranked.opponentDone?'Rakip turunu tamamladı':'Senin turun · Turlar ayrı oynanır';
+ void start();
+}
 </script></html>

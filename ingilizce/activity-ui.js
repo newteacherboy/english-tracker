@@ -595,10 +595,11 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.dataset.profile=account();
    frame.style.cssText='display:block;width:100%;height:100%;border:0';
    frame.dmRewardRound={
-    start:level=>window.dmArcadeRewards.start('kafa',level),
+    start:(level,options)=>window.dmArcadeRewards.start('kafa',level,options),
+    wallet:()=>window.dmArcadeRewards.kafaWallet(),
     complete:(round,result,onSaved)=>window.dmArcadeRewards.complete(round,result,onSaved)
    };
-   frame.src='papi-kafa-kupasi/solo.html?v=20261210-phone-round';
+   frame.src='papi-kafa-kupasi/solo.html?v=20261212-kafa-market';
    const closeMessage=event=>{
     if(event.origin===location.origin&&event.source===frame.contentWindow&&event.data?.channel==='dm-kafa-kupasi'&&event.data.type==='close')overlay.close();
    };
