@@ -847,7 +847,15 @@
    const connections=tiles?.querySelector('[data-dash="teacherConnections"]');
    const owner=verifiedAdmin&&info.kullanici==='teacher';
    if(!owner)connections?.remove();
+   if(!verifiedAdmin)tiles?.querySelector('[data-dash="gameNotices"]')?.remove();
    if(tiles&&verifiedAdmin){
+    if(!tiles.querySelector('[data-dash="gameNotices"]')){
+     const button=document.createElement('button');
+     button.type='button';
+     button.dataset.dash='gameNotices';
+     button.innerHTML='<span class="tp-tool-fallback-icon" aria-hidden="true">🎮</span><strong>Oyun Duyuruları</strong><i aria-hidden="true">›</i>';
+     tiles.append(button);
+    }
     if(owner&&!connections){
      const button=document.createElement('button');
      button.type='button';
@@ -1043,10 +1051,7 @@
   if(action==='students'){openBulkStudents();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}
   if(action==='oral'){void openTeacherOral();return;}
-  if(action==='announcements'&&window.dmTeacherVerifiedAdmin&&window.dmTeacherVerifiedAdminToken===state()?.teacherToken&&typeof window.ogretmenMenuDuyuruAc==='function'){
-   window.ogretmenMenuDuyuruAc();
-   return;
-  }
+  if(action==='gameNotices'){window.dmGameNotices?.openPublisher();return;}
   if(['performance','homework','announcements'].includes(action)){
    const tool={performance:'performance',homework:'legacyHomework',announcements:'legacyAnnouncement'}[action]||'reports';
    const launch=window.dmTeacherWorkspace?.openOwnedTool;

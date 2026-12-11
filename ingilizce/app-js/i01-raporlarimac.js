@@ -7659,7 +7659,6 @@ function ozellikSecDoldur() {
                     document.getElementById('duyuruYonetimModal').style.display = 'flex';
                     duyuruListesiniYukle();
                     duyuruOgrenciChecklistDoldur();
-                    window.dmGameNotices?.fill();
                     document.getElementById('duyuruHerkesCb').checked = true;
                     document.getElementById('duyuruHedefSecimAlani').style.display = 'none';
                 }
@@ -7744,10 +7743,8 @@ function ozellikSecDoldur() {
                     let baslik = document.getElementById('duyuruBaslikInput').value.trim();
                     let mesaj = document.getElementById('duyuruMesajInput').value.trim();
                     let gorselLink = document.getElementById('duyuruGorselInput').value.trim();
-                    const gameNotice = window.dmGameNotices?.selection();
-                    if (gameNotice) gorselLink = gameNotice;
                     let tema = document.getElementById('duyuruTemaSelect').value;
-                    let gosterimSinir = gameNotice ? '1' : document.getElementById('duyuruGosterimSelect').value;
+                    let gosterimSinir = document.getElementById('duyuruGosterimSelect').value;
                     let herkesMi = document.getElementById('duyuruHerkesCb').checked;
                     let mesajDiv = document.getElementById('duyuruEkleSonucMesaj');
 
@@ -7788,8 +7785,6 @@ function ozellikSecDoldur() {
                             document.getElementById('duyuruHerkesCb').checked = true;
                             duyuruHerkesToggle();
                             document.querySelectorAll('.duyuru-ogr-cb').forEach(cb => cb.checked = false);
-                            if (document.getElementById("dmGameNoticeSelect")) document.getElementById("dmGameNoticeSelect").value = "";
-                            window.dmGameNotices?.fill();
                             duyuruListesiniYukle();
                         } else {
                             mesajDiv.style.color = "#dc2626";

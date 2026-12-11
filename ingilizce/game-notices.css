@@ -13,3 +13,10 @@
 @keyframes dm-notice-scene{from{transform:scale(1.08)}to{transform:scale(1)}}
 @keyframes dm-notice-panel{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dm-game-notice *{animation:none!important}}
+
+#dmGamePublisher{width:min(480px,calc(100% - 28px));max-height:90dvh;padding:22px;border:0;border-radius:20px;color:#192234;background:#fff}
+#dmGamePublisher::backdrop{background:#10182ab8}
+#dmGamePublisher label{display:grid;gap:5px;margin:12px 0;font-weight:700}
+#dmGamePublisher :is(select,input,textarea){width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+#dmGamePublisher button{margin:3px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#192234;font-weight:750}
+#dmGamePublisher button[type=submit]{background:#ff8b7d;border-color:#ff8b7d}

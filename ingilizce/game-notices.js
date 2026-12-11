@@ -1,6 +1,4 @@
 (()=>{'use strict';
-const select=()=>document.getElementById('dmGameNoticeSelect');
-const admin=()=>window.dmTeacherVerifiedAdmin===true||sessionStorage.getItem('ing_ogr_yonetici')==='1';
 const catalog=()=>[
  ['Oyunlar',window.dmGameAnnouncementCatalog?.()||[]],
  ['Düello',window.dmDuelShelf?.catalog?.()||[]]
@@ -16,17 +14,18 @@ function parse(value){
   return {area:match[1],id:match[2],art:url.href};
  }catch{return null;}
 }
-function selection(){
- if(!admin())return '';
- return select()?.value||'';
-}
-function fill(){
- const field=document.getElementById('dmGameNoticeFields'), menu=select();
- if(!field||!menu)return;
- field.hidden=!admin();
- if(field.hidden)return;
- const old=menu.value;
- menu.replaceChildren(new Option('Standart duyuru',''));
+function openPublisher(){
+ const token=window.dmTeacherPortalSession?.teacherToken;
+ const authorized=()=>token&&window.dmTeacherPortalSession?.teacherToken===token&&
+  window.dmTeacherVerifiedAdmin===true&&window.dmTeacherVerifiedAdminToken===token;
+ if(!authorized()||document.getElementById('dmGamePublisher'))return;
+ const dialog=document.createElement('dialog');
+ dialog.id='dmGamePublisher';
+ dialog.setAttribute('aria-labelledby','dmGamePublisherTitle');
+ dialog.innerHTML='<form><h2 id="dmGamePublisherTitle">Oyun Duyuruları</h2><p>Tüm kişisel hesaplarda bir kez gösterilir.</p><label>Oyun<select name="game" required></select></label><label>Başlık<input name="title" required maxlength="120"></label><label>Mesaj<textarea name="message" required maxlength="2000" rows="3"></textarea></label><div><button type="button" data-preview>Önizle</button><button type="submit">Herkese yayınla</button><button type="button" data-close>Kapat</button></div><p role="status"></p></form>';
+ const form=dialog.querySelector('form'),{game:menu,title,message}=form.elements,status=form.querySelector('[role="status"]');
+ const submit=form.querySelector('[type="submit"]');
+ menu.add(new Option('Oyun seç',''));
  for(const [group,games] of catalog()){
   const options=document.createElement('optgroup');
   options.label=group;
@@ -39,21 +38,34 @@ function fill(){
   }
   if(options.children.length)menu.append(options);
  }
- if([...menu.options].some(item=>item.value===old))menu.value=old;
- const preview=document.getElementById('dmGameNoticePreview');
- const update=()=>{preview.hidden=!selection();};
- menu.onfocus=()=>{if(menu.options.length<=1)fill();};
- menu.onchange=()=>{
-  update();
-  const title=document.getElementById('duyuruBaslikInput');
-  if(selection()&&!title.value.trim())title.value=menu.selectedOptions[0].textContent;
+ const draft=()=>({baslik:title.value.trim(),mesaj:message.value.trim()});
+ menu.onchange=()=>{if(!title.value.trim())title.value=menu.selectedOptions[0]?.value?menu.selectedOptions[0].textContent:'';};
+ form.querySelector('[data-preview]').onclick=()=>{
+  const game=parse(menu.value);
+  if(game&&form.reportValidity())show(draft(),game,null,true);
  };
- update();
- preview.onclick=()=>{
-  const game=parse(selection());
-  if(game)show({baslik:document.getElementById('duyuruBaslikInput').value||menu.selectedOptions[0].textContent,
-   mesaj:document.getElementById('duyuruMesajInput').value},game,null,true);
+ form.querySelector('[data-close]').onclick=()=>dialog.close();
+ form.onsubmit=async event=>{
+  event.preventDefault();
+  if(!authorized()||submit.disabled||!parse(menu.value))return;
+  const data=draft();
+  if(!data.baslik||!data.mesaj){status.textContent='Başlık ve mesaj gerekli.';return;}
+  submit.disabled=true;status.textContent='Yayınlanıyor…';
+  try{
+   // Use a separate request so the class announcement form cannot supply its target.
+   const request=new Request(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+    islem:'duyuruEkle',t:token,...data,gorselLink:menu.value,hedefTipi:'all',hedefListesi:[],gosterimSinir:1,tema:'mavi'
+   })});
+   const response=await fetch(request);
+   const result=await response.json();
+   if(!response.ok||result.status!=='success')throw Error(result.message||result.mesaj||'Duyuru yayınlanamadı.');
+   form.reset();status.textContent='Duyuru tüm kişisel hesaplar için yayınlandı.';
+  }catch(error){status.textContent=error.message;}
+  finally{submit.disabled=false;}
  };
+ dialog.addEventListener('close',()=>{dialog.remove();window.dmViewHistory?.leave?.(dialog);},{once:true});
+ document.body.append(dialog);dialog.showModal();
+ window.dmViewHistory?.track?.(dialog,{close:()=>dialog.close()});
 }
 function show(notice,game,onClose,preview=false){
  const dialog=document.createElement('dialog');
@@ -79,5 +91,5 @@ function show(notice,game,onClose,preview=false){
  window.dmViewHistory?.track?.(dialog,{close:()=>dialog.close()});
  return dialog;
 }
-window.dmGameNotices={parse,fill,selection,show};
+window.dmGameNotices={parse,openPublisher,show};
 })();
