@@ -480,11 +480,19 @@ html body #tab-meduakis .fr-dz-live svg{width:14px;height:14px}
 }
 .ld-quiz-image {
   display: block;
-  width: 76px;
-  height: 76px;
+  width: clamp(88px, min(42vw, calc(28vh - 84px)), 152px);
+  width: clamp(88px, min(42vw, calc(28dvh - 84px)), 152px);
+  height: auto;
+  aspect-ratio: 1;
   border-radius: 13px;
   object-fit: contain;
   background: #eae3ff;
+}
+
+@media (max-height: 620px) {
+  .ld-battle:has(.ld-quiz-card-image) { gap: 11px; }
+  .ld-quiz-card-image { min-height: 128px; padding-block: 32px 9px; }
+  .ld-quiz-card-image + .ld-opts .ld-opt-btn { min-height: 50px; font-size: 16px; }
 }
 
 /* Dörtnala's shared track and personal four-choice panel. */
