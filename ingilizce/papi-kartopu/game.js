@@ -624,10 +624,41 @@ function classResult(s){
  clearInterval(s.clock);s.arena.stop();s.arena=null;
  const ranking=[...s.players].sort((a,b)=>b.correct-a.correct);
  const leaders=ranking.filter(player=>player.correct===ranking[0].correct);
- s.root.innerHTML='<div class="dm-cs-card kt-end"><h2 class="dm-cs-title">'+
-  escape(leaders.length===1?leaders[0].name+' kazandı!':'Berabere!')+'</h2><p>45 saniye doldu.</p><ol>'+
-  ranking.map(p=>'<li><strong>'+escape(p.name)+'</strong><span>'+p.correct+' doğru · '+p.wrong+' yanlış</span></li>').join('')+
-  '</ol><button type="button" class="kt-main" data-again>Rövanş</button> <button type="button" data-close>Oyunlara Dön</button></div>';
+ const winner=leaders.length===1?leaders[0]:null;
+ const resultTitle=winner?escape(winner.name)+' kazandı!':'Berabere!';
+ const rows=ranking.map(player=>{
+  const rank=ranking.findIndex(other=>other.correct===player.correct)+1;
+  const color=playerColors[s.players.indexOf(player)];
+  return `<tr class="${rank===1?'kt-board-leader':''}" style="--team:${color}">
+   <td><span class="kt-board-place">${rank}</span></td>
+   <th scope="row">${escape(player.name)}</th>
+   <td class="kt-board-correct">${player.correct}</td>
+   <td class="kt-board-wrong">${player.wrong}</td>
+  </tr>`;
+ }).join('');
+ s.root.innerHTML=`<section class="kt-board-result" aria-labelledby="kt-board-title">
+  <header class="kt-board-hero">
+   <div class="kt-board-hero-copy">
+    <p>Papi Kartopu</p>
+    <span class="kt-board-trophy" aria-hidden="true">${winner?'🏆':'❄️'}</span>
+    <h2 id="kt-board-title" tabindex="-1">${resultTitle}</h2>
+    <p class="kt-board-best">${ranking[0].correct} doğru cevap</p>
+   </div>
+  </header>
+  <div class="kt-board-standings">
+   <h3>Maç Sonuçları</h3>
+   <table aria-label="Oyuncu sıralaması">
+    <thead><tr><th scope="col"><span aria-label="Sıra">#</span></th><th scope="col">Oyuncu</th><th scope="col">Doğru</th><th scope="col">Yanlış</th></tr></thead>
+    <tbody>${rows}</tbody>
+   </table>
+   <div class="kt-board-actions">
+    <button type="button" class="kt-main" data-again>Rövanş</button>
+    <button type="button" data-close>Oyunlara Dön</button>
+   </div>
+  </div>
+ </section>`;
+ s.root.querySelector('.kt-board-result').addEventListener('contextmenu',event=>event.preventDefault());
+ s.root.querySelector('#kt-board-title').focus({preventScroll:true});
  s.root.querySelector('[data-again]').onclick=()=>setupClassroom(s);
  s.root.querySelector('[data-close]').onclick=close;
  window.dmGuardClassroomResult?.(s.root);
