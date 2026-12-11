@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["solar energy", "güneş enerjisi", "assets/word-images/dec2026-p81/512/solar-energy-6d0863d2bc60.webp"],
+ ["wind energy", "rüzgâr enerjisi", "assets/word-images/dec2026-p81/512/wind-energy-20168cb15930.webp"],
+ ["plastic pollution", "plastik kirliliği", "assets/word-images/dec2026-p81/512/plastic-pollution-f4e946288db9.webp"],
+ ["groundwater", "yer altı suyu", "assets/word-images/dec2026-p81/512/groundwater-f1b51ea6c1af.webp"],
  ["parcel", "paket", "assets/word-images/dec2026-p80/512/parcel-9204cd49cc73.webp"],
  ["swimming pool", "yüzme havuzu", "assets/word-images/dec2026-p80/512/swimming-pool-80b2280c4778.webp"],
  ["traffic jam", "trafik sıkışıklığı", "assets/word-images/dec2026-p80/512/traffic-jam-484ed1603377.webp"],
