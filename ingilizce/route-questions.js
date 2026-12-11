@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["crew", "ekip", "assets/word-images/dec2026-p64/512/crew-8b7679444a4a.webp"],
+ ["film industry", "film endüstrisi", "assets/word-images/dec2026-p64/512/film-industry-02f7bac1690f.webp"],
+ ["filming technique", "çekim tekniği", "assets/word-images/dec2026-p64/512/filming-technique-8eb563b4668c.webp"],
+ ["digital footprint", "dijital ayak izi", "assets/word-images/dec2026-p64/512/digital-footprint-1a274841a293.webp"],
  ["alien invasion", "uzaylı istilası", "assets/word-images/dec2026-p63/512/alien-invasion-eb0e5921fb69.webp"],
  ["clue", "ipucu", "assets/word-images/dec2026-p63/512/clue-3e298926fd04.webp"],
  ["film genre", "film türü", "assets/word-images/dec2026-p63/512/film-genre-0d3279023062.webp"],
