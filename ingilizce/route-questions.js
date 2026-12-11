@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["hairband", "saç bandı", "assets/word-images/dec2026-p10/512/kelime-7.webp"],
+ ["bow tie", "papyon", "assets/word-images/dec2026-p72/512/bow-tie-95079274d469.webp"],
+ ["denim", "kot kumaşı", "assets/word-images/dec2026-p72/512/denim-723ef7c97a99.webp"],
+ ["backache", "sırt ağrısı", "assets/word-images/dec2026-p72/512/backache-b79009da04ca.webp"],
+ ["floral", "çiçek desenli", "assets/word-images/dec2026-p72/512/floral-8ab9772d2904.webp"],
  ["sleep in", "geç kalkmak", "assets/word-images/dec2026-p06/512/kelime-2.webp"],
  ["note-taking", "not alma", "assets/word-images/dec2026-p07/512/kelime-9.webp"],
  ["classroom technology", "sınıf teknolojisi", "assets/word-images/dec2026-p71/512/classroom-technology-a68f5af5c7ba.webp"],
