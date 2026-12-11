@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["parcel", "paket", "assets/word-images/dec2026-p80/512/parcel-9204cd49cc73.webp"],
+ ["swimming pool", "yüzme havuzu", "assets/word-images/dec2026-p80/512/swimming-pool-80b2280c4778.webp"],
+ ["traffic jam", "trafik sıkışıklığı", "assets/word-images/dec2026-p80/512/traffic-jam-484ed1603377.webp"],
+ ["taxi", "taksi", "assets/word-images/dec2026-p80/512/taxi-cd1508957b24.webp"],
  ["cashier", "kasiyer", "assets/word-images/dec2026-p79/512/cashier-ae0573a4976a.webp"],
  ["trolley", "alışveriş arabası", "assets/word-images/dec2026-p79/512/trolley-3c3c0da306a0.webp"],
  ["coal", "kömür", "assets/word-images/dec2026-p79/512/coal-cdca30be19b5.webp"],
