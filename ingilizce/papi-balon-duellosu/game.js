@@ -429,7 +429,7 @@ function submit(button,view) {
     addCorrect(turn);
     setStatus("Doğru cevap · "+air+" / "+limit);
     if(air===limit) pending=window.setTimeout(()=>finishMatch(1-turn),480);
-    else pending=window.setTimeout(streak===3?pass:nextQuestion,450);
+    else pending=window.setTimeout(nextQuestion,450);
     return;
   }
   setStatus((button?"Yanlış cevap.":"Süre doldu.")+" Doğru cevap: "+question.answer);
