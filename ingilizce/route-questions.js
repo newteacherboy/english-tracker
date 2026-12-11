@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["ferry", "feribot", "assets/word-images/dec2026-p76/512/ferry-c9c202e683aa.webp"],
+ ["bandage", "bandaj", "assets/word-images/dec2026-p76/512/bandage-e135f20a4ed6.webp"],
+ ["first-aid kit", "ilk yardım çantası", "assets/word-images/dec2026-p76/512/first-aid-kit-ba85861ce09e.webp"],
+ ["e-scooter", "elektrikli skuter", "assets/word-images/dec2026-p76/512/e-scooter-b4e9dd90c508.webp"],
  ["houseboat", "tekne ev", "assets/word-images/dec2026-p75/512/houseboat-9e7a1bb144e8.webp"],
  ["hut", "kulübe", "assets/word-images/dec2026-p75/512/hut-f635ecfa5a0a.webp"],
  ["igloo", "iglo", "assets/word-images/dec2026-p75/512/igloo-1fb244d4020d.webp"],
