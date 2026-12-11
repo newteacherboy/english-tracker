@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["popcorn", "patlamış mısır", "assets/word-images/dec2026-p77/512/popcorn-bb6ce45ea7d8.webp"],
+ ["baklava", "baklava", "assets/word-images/dec2026-p77/512/baklava-c345f92253a7.webp"],
+ ["croissant", "kruvasan", "assets/word-images/dec2026-p77/512/croissant-ca09c7795d88.webp"],
+ ["chopsticks", "yemek çubukları", "assets/word-images/dec2026-p77/512/chopsticks-1215b9372eb9.webp"],
  ["ferry", "feribot", "assets/word-images/dec2026-p76/512/ferry-c9c202e683aa.webp"],
  ["bandage", "bandaj", "assets/word-images/dec2026-p76/512/bandage-e135f20a4ed6.webp"],
  ["first-aid kit", "ilk yardım çantası", "assets/word-images/dec2026-p76/512/first-aid-kit-ba85861ce09e.webp"],
