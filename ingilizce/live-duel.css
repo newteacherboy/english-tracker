@@ -486,3 +486,57 @@ html body #tab-meduakis .fr-dz-live svg{width:14px;height:14px}
   object-fit: contain;
   background: #eae3ff;
 }
+
+/* Dörtnala's shared track and personal four-choice panel. */
+.ld-layer.ld-gallop {
+  color:#182f25;
+  background:#142f25;
+  padding-top:max(env(safe-area-inset-top,0px),var(--dm-ios-top-safe,0px));
+}
+.ld-gallop .ld-snow-head,.ld-gallop .ld-snow-scores {
+  width:min(100%,560px);
+  color:#fff8ec;
+}
+.ld-gallop .ld-snow-scores { padding-bottom:8px; }
+.ld-gallop .ld-snow-side strong { color:#ffa38b; }
+.ld-gallop .ld-snow-rival strong { color:#9fecc4; }
+.ld-gallop .ld-snow-side small,.ld-gallop .ld-snow-count small { color:#e6eee6; }
+.ld-gallop .ld-snow-count b { color:#32261b;background:#ffe5aa; }
+.ld-gallop .ld-snow-field {
+  display:flex;flex-direction:column;
+  background:#c99864;
+}
+.ld-gallop-track { position:relative;flex:1;min-height:0;overflow:hidden; }
+.ld-gallop-track span {
+  position:absolute;top:8px;left:10px;
+  padding:5px 8px;border-radius:8px;
+  background:#172f25ed;color:#ffb89e;font-size:12px;font-weight:850;
+}
+.ld-gallop-track span:last-child { left:auto;right:10px;color:#aeeece; }
+.ld-gallop-console {
+  flex:none;z-index:1;margin-top:-10px;padding:7px 12px max(8px,env(safe-area-inset-bottom,0px));
+  border-radius:20px 20px 0 0;background:#fffbf3;
+  box-shadow:0 -3px 12px #25120933;
+}
+.ld-gallop-console>small { color:#4c6456;font-size:10px;font-weight:850; }
+.ld-gallop .ld-snow-word {
+  position:static;max-width:100%;padding:2px 3px 7px;border:0;border-radius:0;
+  background:transparent;box-shadow:none;color:#173329;line-height:1.12;
+}
+.ld-gallop .ld-snow-answers { position:static;gap:7px; }
+.ld-gallop .ld-snow-answers button {
+  display:flex;min-width:0;align-items:center;gap:6px;text-align:left;
+  min-height:44px;padding:5px 8px;color:#173329;background:#fff;
+  border:1px solid #cbd8c8;border-radius:11px;box-shadow:0 3px #ccd9cb;
+  font-size:clamp(12px,3.8vw,16px);line-height:1.16;
+}
+.ld-gallop .ld-snow-answers button b {
+  display:grid;place-items:center;flex:0 0 23px;height:24px;
+  border-radius:6px;background:#ecf2e8;color:#314c3d;font-size:11px;
+}
+.ld-gallop .ld-snow-answers button.ld-snow-correct { color:#194d30;background:#dff5df;border-color:#80b58a; }
+.ld-gallop .ld-snow-answers button.ld-snow-wrong { color:#842d25;background:#ffe2d8;border-color:#d68a7c; }
+.ld-gallop .ld-snow-notice {
+  position:static;min-height:20px;margin:4px auto 0;color:#364d3e;font-size:12px;
+}
+.ld-gallop .ld-snow-notice[hidden] { display:block;visibility:hidden; }
