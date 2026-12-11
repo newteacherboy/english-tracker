@@ -163,7 +163,7 @@ ${unassigned}
     callback?.(changed);
   }
 
-  async function open({classId, onClose} = {}) {
+  async function open({classId, onClose, create = false} = {}) {
     if (veil) return;
     opener = doc.activeElement;
     afterClose = onClose;
@@ -174,7 +174,7 @@ ${unassigned}
     veil.addEventListener('click', onClick); veil.addEventListener('change', onChange); doc.addEventListener('keydown', onKey);
     doc.body.appendChild(veil);
     veil.querySelector('[data-close]').focus();
-    try { const opened = veil; const result = await call({ action: 'list' }); if(veil!==opened)return; state=result; openId=classId||null; render(); veil.querySelector('[data-close]').focus(); }
+    try { const opened = veil; const result = await call({ action: 'list' }); if(veil!==opened)return; state=result; openId=classId||null; render(); (veil.querySelector(create?'[data-grade]':'[data-close]')||veil.querySelector('[data-close]')).focus(); }
     catch (e) { if (veil) veil.querySelector('.dmc-hero p').textContent = e.message; }
   }
 

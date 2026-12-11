@@ -3,6 +3,8 @@
   "date": "2026-10-04",
   "notice": "Source records do not establish exclusivity or eliminate infringement risk.",
   "assets": [
+    {"path":"ingilizce/teacher-dashboard-assets/teacher-console-board.webp","sha256":"b43ec2f9a57cbd30ef57f8b8c56eb7391c94bb969dc13fb8e1df28cfed213240","bytes":12640,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-11. Cropped artwork from the approved DijiMedu teacher home mockup."},
+    {"path":"ingilizce/teacher-dashboard-assets/teacher-console-tools.webp","sha256":"004ca58cdfc8917cf6d7fe90a75005d3f80cbcadc8ac2e804e415945b82a5379","bytes":32522,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-11. Cropped artwork from the approved DijiMedu teacher home mockup."},
     {"path":"ingilizce/assets/word-images/dec2026-p18/256/kelime-1.webp","sha256":"042b419af580401077fa8a700389eb72b6715b2e697e06e1e468ee2de5fe2473","bytes":25206,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-06. Original Dijimedu bilingual vocabulary illustration."},
     {"path":"ingilizce/assets/word-images/dec2026-p18/512/kelime-1.webp","sha256":"83a050e2761302e1f6c591f066bd389d5321c44ca58dbd2e575fa8666b96bf60","bytes":84988,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-06. Original Dijimedu bilingual vocabulary illustration."},
     {"path":"ingilizce/assets/word-images/dec2026-p18/256/kelime-2.webp","sha256":"d6a2af9f5d10fa777e63860040357334805342098f0c8fe5cbfb63e741bcd76c","bytes":23508,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-06. Original Dijimedu bilingual vocabulary illustration."},
