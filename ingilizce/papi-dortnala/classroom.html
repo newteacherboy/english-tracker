@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Papi Dörtnala · Sınıfta Oyna</title>
+  <link rel="stylesheet" href="../classroom-setup.css?v=20261207-fit">
+  <link rel="stylesheet" href="classroom.css?v=1">
+  <script defer src="audio.js?v=1"></script>
+  <script defer src="classroom.js?v=1"></script>
+  <script defer src="track.js?v=2"></script>
+</head>
+<body>
+<main>
+  <form id="setup" class="dm-cs-card">
+    <div class="dm-cs-head">
+      <div class="dm-cs-head-left">
+        <img class="dm-cs-icon" src="../games-assets/launch-dortnala.webp" alt="">
+        <div>
+          <div class="dm-cs-eyebrow">Diji Medu · Sınıfta Oyna <span class="dm-cs-badge">15 doğru</span></div>
+          <h1 class="dm-cs-title">Papi Dörtnala</h1>
+          <p class="dm-cs-sub">Doğru cevabı seç, atını ilerlet. 15 doğruya ilk ulaşan kazanır.</p>
+        </div>
+      </div>
+      <button type="button" id="setup-close" class="dm-cs-close">× Kapat</button>
+    </div>
+    <fieldset><legend>Oyuncu sayısı</legend><div id="player-picks" class="picks"></div></fieldset>
+    <fieldset><legend>Sınıf</legend><div id="grade-picks" class="picks"></div></fieldset>
+    <fieldset><legend>Ünite</legend><div id="unit-picks" class="picks"></div></fieldset>
+    <p id="setup-status" class="status" role="status"></p>
+    <button type="submit" id="start" disabled>Yarışı Başlat</button>
+    <button type="button" id="retry" hidden>Tekrar Yükle</button>
+  </form>
+
+  <section id="race" hidden aria-label="Papi Dörtnala yarışı">
+    <header class="race-head">
+      <div><h1>Papi Dörtnala</h1><span id="race-topic"></span></div>
+      <div class="race-actions">
+        <button type="button" id="sound" aria-pressed="true">Ses açık</button>
+        <button type="button" id="race-close">Çık</button>
+      </div>
+    </header>
+    <canvas id="arena" role="img" aria-label="Öğrencilerin atları ve finiş çizgisi"></canvas>
+    <div id="stations"></div>
+  </section>
+
+  <section id="summary" hidden aria-labelledby="winner">
+    <div class="summary-grid">
+      <div class="winner">
+        <p>Yarışın kazananı</p>
+        <span aria-hidden="true">🏆</span>
+        <h2 id="winner" tabindex="-1"></h2>
+        <strong id="winner-score"></strong>
+      </div>
+      <div class="results">
+        <h2>Finiş Tablosu</h2>
+        <p id="result-topic"></p>
+        <table>
+          <thead><tr><th scope="col">Sıra</th><th scope="col">Oyuncu</th><th scope="col">Doğru</th><th scope="col">Yanlış</th></tr></thead>
+          <tbody id="ranking"></tbody>
+        </table>
+        <div class="result-actions">
+          <button type="button" id="again">Tekrar Yarış</button>
+          <button type="button" id="settings">Ayarları Değiştir</button>
+          <button type="button" id="result-close">Oyunlara Dön</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<template id="station">
+  <article class="station">
+    <header><strong class="name"></strong><strong class="score"></strong></header>
+    <div class="prompt" lang="en"></div>
+    <div class="choices"></div>
+    <p class="feedback" aria-live="polite"></p>
+  </article>
+</template>
+</body>
+</html>
