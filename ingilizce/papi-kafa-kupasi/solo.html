@@ -575,7 +575,7 @@ async function start(){
  const seed=ranked?matchSeed(ranked.id):rewardRound?matchSeed(rewardRound.run):Math.floor(Math.random()*4294967296);
  setupPitch(seed,rewardRound?.power);kickoff(1);
  selectedPower=null;purchaseAttempt=null;paintMarket();
- Object.assign(rival,characters[['tilki','panda','aslan','rakun','penguen'][level-1]]);
+ Object.assign(rival,characters[ranked?.vsPapi?'papi':['tilki','panda','aslan','rakun','penguen'][level-1]]);
  updateTeams();countdown=3;get('event').textContent='3';
  resetQuiz(seed);
 }
@@ -896,7 +896,7 @@ setupPitch(0);kickoff(1);updateTeams();requestAnimationFrame(frame);
 if(ranked){
  stage.classList.add('is-kafa-duel');
  get('kafa-duel-label').hidden=false;
- get('kafa-duel-status').textContent=ranked.opponentDone?'Rakip turunu tamamladı':'Senin turun · Turlar ayrı oynanır';
+ get('kafa-duel-status').textContent=ranked.vsPapi?'Papi’ye karşı':ranked.opponentDone?'Rakip turunu tamamladı':'Senin turun · Turlar ayrı oynanır';
  void start();
 }
 </script></html>

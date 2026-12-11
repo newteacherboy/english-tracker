@@ -581,7 +581,7 @@ async function startLive(options) {
   inDuel = true;
   const owner = token();
   const board = window.dmMatchScoreboard;
-  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Ralli Yap · Rakip aranıyor' : 'Rakip aranıyor',isRace ? '10 saniyede rakip bulunamazsa Papi ile Ralli başlayacak.' : mode==='kafa'?'İki oyuncu da kendi maçını ayrı oynar.':'10 saniyede rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
+  const el = openLayer('ld-search dm-match-wait', board.markup(isRace ? 'sentence-race' : 'duel',SEARCH_MS/1000,'',isRace ? 'Ralli Yap · Rakip aranıyor' : 'Rakip aranıyor',isRace ? '10 saniyede rakip bulunamazsa Papi ile Ralli başlayacak.' : '10 saniyede rakip bulunamazsa Papi ile düello başlayacak.'), () => cancel());
   const view = board.bind(el,who(),'',cancel);
   const count = view.clock;
   let stop = false, duel = null, t0 = Date.now(), clock = null;
@@ -624,11 +624,23 @@ async function startLive(options) {
       lobbySend('taken', {id: d.id});
       return startMatch(p);
     }
+    if(mode==='kafa'){
+      const fallback=()=>rpc('dm_kafa_duel_fallback',{p_duel:d.id},owner);
+      const next=await fallback().catch(()=>stop?null:fallback());
+      if(stop)return;
+      if(next?.paywall){
+        await cancel();
+        return paywall('kafa',next.message,()=>startLive(options));
+      }
+      if(!next?.ok||next.status!=='matched')throw requestError(next||{},'Papi maçı başlatılamadı.');
+      clearInterval(clock); searching=null; rights=null;
+      void lobbySend('taken',{id:d.id});
+      return startMatch(next);
+    }
     // Rakip bulunamadığında otomatik olarak Papi ile düelloya geç.
     clearInterval(clock); searching = null; inDuel = false;
     if (duel?.id) rpc('dm_duel_live_cancel', {p_duel: duel.id}, owner).catch(() => {});
     closeLayer();
-    if(mode==='kafa')return toast('Kafa Kupası rakibi bulunamadı. Düello hakkın duruyor.');
     toast(isRace ? 'Rakip bulunamadı. Papi ile Cümle Yarışı başlıyor!' : 'Rakip bulunamadı. Papi ile düello başlıyor!');
     return startPapi({ mode, team: options?.team });
   } catch (e) {
@@ -817,7 +829,7 @@ function startMatch(d) {
   const opp = d.vsPapi ? 'Papi' : (d.opponent || 'Rakip');
   const owner=token();
   const el = openLayer('ld-vs' + (isRace ? ' ld-vs-race' : ''), `
-    ${d.vsPapi?`<button type="button" class="ld-vs-cancel" data-papi-cancel aria-label="Düelloyu iptal et">${ICON.close}<span>İptal</span></button>`:''}
+    ${d.vsPapi&&!kafa?`<button type="button" class="ld-vs-cancel" data-papi-cancel aria-label="Düelloyu iptal et">${ICON.close}<span>İptal</span></button>`:''}
     <span class="ld-kicker">${d.vsPapi && d.kind === 'live' ? 'ŞU AN KİMSE MÜSAİT DEĞİL · PAPİ SENİNLE YARIŞIYOR!' : arcadeName ? arcadeName : isRace ? '🏁 CÜMLE YARIŞI · RAKİP BULUNDU!' : 'RAKİP BULUNDU!'}</span>
     <div class="ld-vs-row">
       <div class="ld-vs-p">${avatarHtml(who(), 'ld-me')}<b>Sen</b></div>
@@ -830,7 +842,7 @@ function startMatch(d) {
       : isRace ? `<div class="ld-facts"><div><b>${Math.min(RACE_TARGET, d.questions.length)}</b><span>doğru = bitiş</span></div><div><b>+100</b><span>hız bonusu</span></div><div><b>300</b><span>XP ödülü</span></div></div>`
       : `<div class="ld-facts"><div><b>${d.questions.length}</b><span>soru</span></div><div><b>100</b><span>can</span></div><div><b>x2</b><span>final</span></div></div>`}
     <div class="ld-go"><span>Başlıyor</span><b data-n>3</b></div>
-    <p class="ld-vs-note">${kafa ? 'Aynı bilgisayar rakibine karşı ayrı ayrı oyna. En iyi gol farkı kazanır.' : arcadeName ? 'Doğru karşılığı seç. Üçüncü hatada maç biter.' : isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi)void cancelPapi();});
+    <p class="ld-vs-note">${kafa ? (d.vsPapi?'40 saniyede Papi’den daha çok gol at.':'Aynı bilgisayar rakibine karşı ayrı ayrı oyna. En iyi gol farkı kazanır.') : arcadeName ? 'Doğru karşılığı seç. Üçüncü hatada maç biter.' : isRace ? 'Doğru cevapla arabanı ilerlet! Bitiş çizgisine ilk ulaşan kazanır.' : 'Doğru ve hızlı cevap rakibinin canını azaltır. Son soru 2 kat hasar verir.'}</p>`, () => {if(d.vsPapi&&!kafa)void cancelPapi();});
   if (!d.vsPapi) duelCue('duelAccept', d.id);
   if (!d.vsPapi && d.opponent) {
     void rpc('dm_matchmaking_avatar',{p_game:'duel',p_match:d.id},owner).then(profile=>{
@@ -871,16 +883,16 @@ async function startKafaBattle(duel,opponent,owner){
     if(turn.status==='finished'){applyResultState(turn,who(),duel.id);return result(duel,opponent,turn);}
     const waiting=score=>window.dmDuelResult?.waitingMarkup?.({
       gameBadge:ARCADE_GAMES.kafa,meta:'40 saniye',title:'MAÇ SONUCU BEKLENİYOR',
-      subtitle:'İki tur da bitince sonuç açıklanır.',myName:who()||'Sen',opponentName:opponent,
-      myScore:score?score.join(' – '):'Tamamlandı',myDetail:'Bilgisayara karşı',
-      theirScore:'—',theirDetail:'Rakibin turu bekleniyor'
+      subtitle:duel.vsPapi?'Papi maçının sonucu doğrulanıyor.':'İki tur da bitince sonuç açıklanır.',myName:who()||'Sen',opponentName:opponent,
+      myScore:score?score.join(' – '):'Tamamlandı',myDetail:duel.vsPapi?'Papi’ye karşı':'Bilgisayara karşı',
+      theirScore:'—',theirDetail:duel.vsPapi?'Hesaplanıyor…':'Rakibin turu bekleniyor'
     })||'<h2>Maç sonucu bekleniyor…</h2>';
     if(turn.kafaMyDone)return waitForResult(duel,opponent,owner,null,waiting());
     const el=openLayer('ld-battle ld-kafa','',()=>frame.contentWindow?.document.getElementById('pause-game')?.click());
     const frame=document.createElement('iframe');
     frame.title='Papi Kafa Kupası Düellosu';
     frame.dmKafaDuel={
-      id:duel.id,opponent,opponentDone:turn.kafaTheirDone,
+      id:duel.id,opponent,vsPapi:duel.vsPapi,opponentDone:turn.kafaTheirDone,
       complete(entry,score){
         if(layer!==el||token()!==owner)return;
         waitForResult(duel,opponent,owner,entry,waiting(score));
@@ -890,7 +902,7 @@ async function startKafaBattle(duel,opponent,owner){
         inDuel=false;closeLayer();toast('Maçtan çıktın. Turun tamamlanmadı.');
       }
     };
-    frame.src='papi-kafa-kupasi/solo.html?v=20261212-kafa-duel';
+    frame.src='papi-kafa-kupasi/solo.html?v=20261212-kafa-papi';
     el.append(frame);
     duelCue('duelStart',duel.id);
   }catch(error){
@@ -1561,8 +1573,8 @@ function result(d, opp, r) {
     : (win ? (Number(them.hp) === 0 ? 'Nakavt! ' : '') + opp + ' yenildi.' : draw ? 'Başa baş bir mücadele! Rövanşta öne geçebilirsin.' : (opp === 'Papi' ? 'Papi bu kez kazandı. Rövanş seni bekliyor!' : opp + ' bu kez kazandı. Rövanş seni bekliyor!'));
   const total = Number(me.total) || d.questions?.length || 10;
   const avg = !arcadeName && me.correct ? (Number(me.ms || 0) / Math.max(1, Number(me.correct)) / 1000).toFixed(1) + ' sn' : '';
-  const myDetail = kafa ? 'Bilgisayara karşı · Gol farkı '+Number(me.difference||0) : `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '') + (mode==='gallop' ? ` · ${Number(me.errors||0)} yanlış` : '');
-  const theirDetail = kafa ? 'Bilgisayara karşı · Gol farkı '+Number(them.difference||0) : typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` + (mode==='gallop' ? ` · ${Number(them.errors||0)} yanlış` : '') : '';
+  const myDetail = kafa ? 'Gol farkı '+Number(me.difference||0) : `${Number(me.correct || 0)}/${arcadeName ? Number(me.total || 0) : total} doğru` + (avg ? ` · ${avg}` : '') + (mode==='gallop' ? ` · ${Number(me.errors||0)} yanlış` : '');
+  const theirDetail = kafa ? 'Gol farkı '+Number(them.difference||0) : typeof them.correct === 'number' ? `${Number(them.correct)}/${arcadeName ? Number(them.total || 0) : total} doğru` + (mode==='gallop' ? ` · ${Number(them.errors||0)} yanlış` : '') : '';
   const markup = window.dmDuelResult
     ? window.dmDuelResult.markup({
         outcome: win ? 'win' : draw ? 'draw' : 'lose',
@@ -1607,6 +1619,7 @@ function result(d, opp, r) {
     inDuel=false;
     closeLayer();
     const options={team:credit.enrolled===true,mode};
+    if(kafa&&d.vsPapi)return startLive(options);
     if(d.kind==='papi')return startPapi(options);
     return opp&&opp!=='Rakibin'?invite(opp,options):startLive(options);
   };
