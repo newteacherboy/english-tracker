@@ -111,14 +111,14 @@ function background() {
   line([[0,height*.36],[width,height*.36]],'#fff0ca',4);
 }
 function render() {
-  if (!width || !height) return;
+  if (!width || !height || !racers.length) return;
   background();
   const top = height*(scenery.complete && scenery.naturalWidth ? .505 : .36);
-  const lane = (height-top-14)/4;
+  const lane = (height-top-14)/racers.length;
   const scale = Math.min(lane/54,width/425,1.25);
   const start = 25 + scale*49;
   const finish = width-20;
-  for (let i=0;i<4;i++) {
+  for (let i=0;i<racers.length;i++) {
     const y = top+i*lane;
     ctx.fillStyle = i===0 ? '#ffcd9850' : i%2 ? '#3a240e15' : '#ffffff12';
     ctx.fillRect(0,y,width,lane);
@@ -133,7 +133,7 @@ function render() {
     ctx.fillText(i+1,17,y+lane*.5+4);
   }
   const square = Math.max(4,lane*.12);
-  for (let i=0;i<Math.floor(lane*4/square);i++) {
+  for (let i=0;i<Math.floor(lane*racers.length/square);i++) {
     for (let j=0;j<2;j++) {
       ctx.fillStyle = (i+j)%2 ? '#322f23' : '#fcf3d8';
       ctx.fillRect(finish+square*j-square,top+i*square,square,square);
@@ -151,6 +151,6 @@ function render() {
       }
     }
     const pose = phase === 'intro' ? 1.5+i : raceTime*(18+i*.65)+i*1.6;
-    horse(x,y,scale,racer,pose,racer.shown>=11.97 ? 0 : 1);
+    horse(x,y,scale,racer,pose,racer.shown>=goal-.03 ? 0 : 1);
   }
 }

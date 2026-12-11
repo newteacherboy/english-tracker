@@ -43,7 +43,7 @@ for(const width of [320,390,768,1180]){
   }
  });
  await page.locator('[data-gg-main=free]').click();
- assert.deepEqual(await shelfIds(),['castleWarsActivity','tugOfWarActivity','papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo',fishing]);
+ assert.deepEqual(await shelfIds(),['papiDortnalaClassroom','papiBalonActivity','castleWarsActivity','tugOfWarActivity','papiCardsActivity','wordWheelActivity','sentenceRaceActivity','kelimeGoluDuo',fishing]);
  assert.equal(await page.locator('[data-gg-source=sentenceRaceActivity] .gg-cover img').getAttribute('src'),'games-assets/cumle-yarisi-cover.svg');
  await page.locator('[data-gg-main=all]').click();
  await page.getByRole('dialog',{name:'Öğrenci hesabı gerekiyor'}).getByRole('button',{name:'Tamam'}).click();

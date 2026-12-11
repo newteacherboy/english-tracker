@@ -1,0 +1,67 @@
+* {box-sizing:border-box}
+body {margin:0;background:#f8ecda;color:#392719;font:650 16px system-ui,sans-serif}
+[hidden],#setup.dm-cs-card[hidden] {display:none!important}
+h1,h2,p {margin:0}
+button {font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible {outline:3px solid #186f8e;outline-offset:2px}
+button:disabled {cursor:default}
+main {min-height:100dvh;padding:clamp(10px,2vw,24px);display:grid}
+main:has(#setup:not([hidden])) {place-items:center;background:linear-gradient(#edf7f1,#f7fbf8)}
+#setup {width:min(100%,650px)}
+#setup img {object-fit:cover}
+#setup fieldset {min-width:0;margin:10px 0;padding:8px;border:1px solid var(--dm-cs-border-soft);border-radius:12px}
+#setup legend {padding:0 5px;color:var(--dm-cs-muted);font-size:.85rem;font-weight:800}
+.picks {display:flex;flex-wrap:wrap;gap:6px}
+.picks button,#start,#retry {min-height:38px;padding:6px 12px;border:1px solid var(--dm-cs-border-soft);border-radius:9px;background:var(--dm-cs-soft);color:var(--dm-cs-ink)}
+.picks button[aria-pressed="true"],#start {background:var(--dm-cs-primary);color:white}
+#start,#retry {width:100%;margin-top:8px}
+#start:disabled {opacity:.55}
+.status {min-height:1.25em;color:var(--dm-cs-muted);font-size:.85rem}
+
+#race {display:grid;grid-template-rows:auto minmax(180px,1fr) auto;gap:10px;min-height:0}
+.race-head,.station header {display:flex;align-items:center;justify-content:space-between;gap:6px}
+.race-head h1 {font-size:clamp(21px,3vw,38px);line-height:1.12}
+#race-topic {font-size:.85rem;color:#684525}
+.race-actions {display:flex;gap:6px}
+.race-actions button,.result-actions button {min-height:40px;padding:5px 10px;border:1px solid #d9b98f;border-radius:10px;background:#fff9ec;font-weight:800}
+#arena {display:block;width:100%;height:100%;min-height:0;border-radius:clamp(12px,2vw,26px);background:#ae8b66}
+#stations {display:grid;grid-template-columns:repeat(var(--players),minmax(0,1fr));gap:8px}
+.station {display:grid;align-content:start;gap:6px;padding:8px;border:1px solid #ead5b5;border-top:5px solid var(--silk);border-radius:12px;background:#fffaed;min-width:0}
+.station header {font-size:clamp(.74rem,1.4vw,1.2rem)}
+.name,.score {white-space:nowrap}
+.score {padding:2px 5px;border-radius:8px;background:#f4e7cb;color:#62411e;font-variant-numeric:tabular-nums}
+.prompt {font-size:clamp(1rem,2.2vw,2rem);font-weight:900;line-height:1.15;overflow-wrap:anywhere}
+.choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.choices button {min-height:42px;padding:4px 3px;background:#fbf0dc;border:1px solid #e1c99f;border-bottom-width:3px;border-radius:8px;font-weight:800;font-size:clamp(.73rem,1.35vw,1.15rem);overflow-wrap:anywhere}
+.choices button[data-state="correct"] {background:#cfeac7;border-color:#397a46;color:#21472c}
+.choices button[data-state="wrong"] {background:#f8d4cc;border-color:#b75c4b;color:#842f25}
+.feedback {min-height:1.2em;font-size:clamp(.7rem,1.1vw,.96rem);color:#684525;overflow-wrap:anywhere}
+
+main:has(#summary:not([hidden])) {background:radial-gradient(ellipse at 10% 0%,#e4bc81,#3c2b21 73%);place-items:center}
+#summary {width:min(100%,1120px)}
+.summary-grid {display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:14px}
+.winner,.results {padding:clamp(14px,3vw,40px);border-radius:clamp(16px,3vw,32px)}
+.winner {display:grid;align-content:center;justify-items:center;text-align:center;min-height:180px;color:#fff6dd;background:linear-gradient(#4c30277a,#372619ed),url('hipodrom.webp') center/cover}
+.winner span {font-size:clamp(2.6rem,7vw,5.2rem)}
+.winner h2 {font-size:clamp(1.8rem,4vw,3.5rem);line-height:1.1}
+.winner strong {margin-top:6px;color:#ffe0a0}
+.results {background:#fff8e8}
+.results table {width:100%;text-align:left;border-spacing:0 6px;margin:5px 0}
+.results th,.results td {padding:6px}
+.results tbody tr {background:#f5e7d0}
+.results tbody tr:first-child {background:#ffe4a1}
+.results tbody th {border-left:4px solid var(--silk)}
+.result-actions {display:flex;flex-wrap:wrap;gap:6px}
+.result-actions button {flex:1 1 auto}
+#again {background:#864537;color:#fff8ec;border-color:#864537}
+@media (max-width:700px) and (orientation:portrait) {
+  #race {grid-template-rows:auto minmax(150px,36dvh) auto}
+  #stations {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .summary-grid {grid-template-columns:1fr}
+}
+@media (max-height:550px) and (orientation:landscape) {
+  main {padding:7px}
+  #race {grid-template-rows:auto minmax(115px,1fr) auto;gap:5px}
+  .station {padding:5px;gap:3px}
+  .choices button {min-height:34px}
+}
