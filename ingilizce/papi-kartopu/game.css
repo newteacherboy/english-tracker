@@ -281,4 +281,44 @@ body:has(#dmKartopu) #bottomNavMobile#bottomNavMobile {display:none!important}
  #dmKartopu .kt-options button {min-height:43px;font-size:.66rem}
 }
 
+
+#dmKartopu.kt-classroom .kt-stage {
+ touch-action:none;
+ -webkit-user-select:none;
+ user-select:none;
+}
+
+@media (min-width:681px) {
+ #dmKartopu.kt-classroom .kt-lanes {
+  gap:clamp(6px,.65vw,14px);
+  padding:clamp(6px,.65vw,14px);
+ }
+ #dmKartopu.kt-classroom .kt-lane {padding:clamp(8px,.75vw,16px)}
+ #dmKartopu.kt-classroom .kt-lane header {font-size:clamp(1rem,1.15vw,1.375rem)}
+ #dmKartopu.kt-classroom .kt-lane [data-word] {
+  margin:8px 0 10px;
+  font-size:clamp(1.625rem,2.1vw,2.5rem);
+  line-height:1.15;
+ }
+ #dmKartopu.kt-classroom .kt-options {
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+  gap:10px;
+ }
+ #dmKartopu.kt-classroom .kt-options button {
+  min-width:0;
+  min-height:clamp(60px,8vh,86px);
+  padding:8px 10px;
+  font-size:clamp(1.25rem,1.6vw,1.875rem);
+  line-height:1.2;
+  white-space:normal;
+  overflow-wrap:anywhere;
+ }
+ #dmKartopu.kt-classroom .kt-lane [data-comment] {
+  margin-top:8px;
+  min-height:2.4em;
+  font-size:clamp(.875rem,1.08vw,1.25rem);
+  line-height:1.2;
+ }
+}
+
 [data-gg-source=papi-kartopu] button[hidden]{display:none!important}

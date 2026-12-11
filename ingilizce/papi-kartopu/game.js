@@ -536,6 +536,19 @@ function startClassroom(s,deck,names){
   '<div class="kt-options"><button type="button" data-pick="0"></button><button type="button" data-pick="1"></button></div>'+
   '<small data-comment role="status"></small></section>').join('')+'</div>');
  connectArena(s,names.length);
+ const controls=s.root.querySelector('.kt-lanes');
+ s.root.querySelector('.kt-game').addEventListener('contextmenu',event=>event.preventDefault());
+ controls.addEventListener('touchend',event=>{
+  for(const touch of event.changedTouches){
+   const button=touch.target.closest('[data-pick]');
+   if(!button||!controls.contains(button))continue;
+   event.preventDefault();
+   const area=button.getBoundingClientRect();
+   if(touch.clientX>=area.left&&touch.clientX<=area.right&&touch.clientY>=area.top&&touch.clientY<=area.bottom){
+    button.click();
+   }
+  }
+ },{passive:false});
  s.lanes=[...s.root.querySelectorAll('.kt-lane')];
  s.lanes.forEach((lane,i)=>{
   lane.querySelectorAll('[data-pick]').forEach(button=>button.onclick=()=>classAnswer(s,i,Number(button.dataset.pick)));
