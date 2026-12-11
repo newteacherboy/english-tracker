@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["habitat destruction", "yaşam alanlarının tahribi", "assets/word-images/dec2026-p86/512/habitat-destruction-b387cefef970.webp"],
+ ["soil pollution", "toprak kirliliği", "assets/word-images/dec2026-p86/512/soil-pollution-0c953646e3fd.webp"],
+ ["geothermal energy", "jeotermal enerji", "assets/word-images/dec2026-p86/512/geothermal-energy-d0f8a1b10106.webp"],
+ ["food shortage", "gıda kıtlığı", "assets/word-images/dec2026-p86/512/food-shortage-96b9c9f08e1d.webp"],
  ["collect samples", "numune toplamak", "assets/word-images/dec2026-p85/512/collect-samples-1bb9e15a6627.webp"],
  ["take off", "havalanmak", "assets/word-images/dec2026-p85/512/take-off-85f5117994c0.webp"],
  ["human body", "insan bedeni", "assets/word-images/dec2026-p85/512/human-body-657b67ef5903.webp"],
