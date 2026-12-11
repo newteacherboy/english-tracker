@@ -9,6 +9,8 @@ test('worksheet validation and key stripping',()=>{
  assert.equal(worksheetAssignment({grade:3,questions:[{...q,correct:3}]}),null);
  assert.equal(worksheetAssignment({grade:3,questions:[{...q,kind:'picture',image:'https://example.org/p.png'}]}),null);
  assert.equal(worksheetAssignment({grade:3,questions:Array(51).fill(q)}),null);
+ const picture=worksheetAssignment({grade:3,questions:[{...q,kind:'picture',image:'https://localhost/assets/word-images/dec2026-p86/256/habitat-destruction-b387cefef970.webp'}]});
+ assert.equal(picture.payload.questions[0].image,'https://app.dijimedu.com/ingilizce/assets/word-images/dec2026-p86/256/habitat-destruction-b387cefef970.webp');
 });
 test('grading ignores client score and validates every choice',()=>{
  const a=worksheetAssignment({grade:3,questions:[q,q]});

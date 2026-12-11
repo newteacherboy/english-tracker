@@ -13,8 +13,13 @@ export function worksheetAssignment(b){
   if(choices.some(c=>!c)||new Set(choices.map(c=>c.normalize('NFC').toLocaleLowerCase('tr'))).size!==choices.length||!Number.isInteger(q.correct)||q.correct<0||q.correct>=choices.length)return null;
   let image='';
   if(q.kind==='picture'||q.kind==='match'){
-   if(typeof q.image!=='string'||!q.image.startsWith(imageRoot)||!/^(256|512)\/\d{4}\.webp$/.test(q.image.slice(imageRoot.length)))return null;
-   image=q.image;
+   if(typeof q.image!=='string'||q.image.length>500)return null;
+   if(q.image.startsWith(imageRoot)&&/^(256|512)\/\d{4}\.webp$/.test(q.image.slice(imageRoot.length)))image=q.image;
+   else{
+    const asset=q.image.match(/(?:^|\/)(assets\/word-images\/(?:stylized-v1\/(?:256|512)\/\d{4}|dec2026-p\d+\/(?:256|512)\/[a-z0-9-]+|learning-v1\/[a-z0-9-]+)\.webp)$/);
+    if(!asset)return null;
+    image='https://app.dijimedu.com/ingilizce/'+asset[1];
+   }
   }
   questions.push({kind:q.kind,prompt,hint,choices,image,correct:q.correct});
  }

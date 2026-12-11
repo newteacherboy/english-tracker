@@ -336,13 +336,13 @@
     const send=button('Ödevi Gönder',async()=>{
      if(send.disabled||!valid()||!d.open)return;
      send.disabled=true;select.disabled=true;due.disabled=true;note.disabled=true;
-     status.textContent='Gönderiliyor…';
+     status.textContent='Gönderiliyor…';send.textContent='Gönderiliyor…';
      try{
       const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:'worksheet',grade,questions:deck,dueDate:due.value,note:note.value});
       if(!valid()||!d.open)return;
       status.textContent='✓ '+result.studentCount+' öğrenciye gönderildi. Öğrenciler Benim Merkezim → Ödevlerim’den çözebilir.';
       send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
-     }catch(e){if(valid()&&d.open){status.textContent=e.message||'Ödev gönderilemedi.';send.disabled=false;select.disabled=false;due.disabled=false;note.disabled=false;}}
+     }catch(e){if(valid()&&d.open){status.textContent=e.message||'Ödev gönderilemedi.';send.disabled=false;send.textContent='Ödevi Gönder';select.disabled=false;due.disabled=false;note.disabled=false;}}
     },'dm-ws-primary');
     send.disabled=true;select.disabled=true;
     form.append(node('p','',deck.length+' soru · PDF ile aynı soru ve seçenekler'),label,dueLabel,noteLabel,status);
