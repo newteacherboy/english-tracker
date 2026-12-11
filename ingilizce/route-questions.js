@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["collect samples", "numune toplamak", "assets/word-images/dec2026-p85/512/collect-samples-1bb9e15a6627.webp"],
+ ["take off", "havalanmak", "assets/word-images/dec2026-p85/512/take-off-85f5117994c0.webp"],
+ ["human body", "insan bedeni", "assets/word-images/dec2026-p85/512/human-body-657b67ef5903.webp"],
+ ["water shortage", "su kıtlığı", "assets/word-images/dec2026-p85/512/water-shortage-cc0744c92ec9.webp"],
  ["Earth", "Dünya", "assets/word-images/dec2026-p84/512/earth-64681ca04046.webp"],
  ["meteor", "gök taşı", "assets/word-images/dec2026-p84/512/meteor-c3afd0d1f374.webp"],
  ["Milky Way", "Samanyolu", "assets/word-images/dec2026-p84/512/milky-way-c54657b6880e.webp"],
