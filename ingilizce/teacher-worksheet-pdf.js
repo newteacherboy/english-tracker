@@ -1,7 +1,7 @@
 /* A single paginated layout supplies both the on-screen proof and the vector PDF. */
 (() => {
  'use strict';
- const width=210,height=297,left=15,right=195,footer=277,pt=72/25.4;
+ const width=210,height=297,left=15,right=195,footer=251,pt=72/25.4;
  const family='Worksheet Noto';
  const weights={normal:'Regular',bold:'Bold'};
  const requested=(file)=>fetch(file,{signal:AbortSignal.timeout(12000)}).then(response=>{
@@ -42,7 +42,7 @@
   return enginePromise;
  }
 
- function compose({grade,unitTitle,questions,images},createPDF){
+ function compose({grade,unitTitle,questions,images,brandImage},createPDF){
   const {labels,printable}=window.DMTeacherWorksheetQuestions;
   const {blocks,answers}=printable(questions);
   const measure=createPDF(), size=grade<=3?4.6:4.15;
@@ -53,7 +53,7 @@
    const title=key?'Cevap Anahtarı':'İngilizce Çalışma Kâğıdı';
    const pages=[];
    let page,y;
-   const text=(value,x,y,size=4.15,style='normal')=>page.push({type:'text',value,x,y,size,style});
+   const text=(value,x,y,size=4.15,style='normal',color='#20222b')=>page.push({type:'text',value,x,y,size,style,color});
    const line=(x,y,x2,y2=y)=>page.push({type:'line',x,y,x2,y2});
    function wrap(value,space,em,style='normal'){
     measure.setFont('WorksheetNoto',style).setFontSize(em*pt);
@@ -66,8 +66,8 @@
    }
    function newPage(){
     page=[];pages.push(page);
-    text('Diji-Medu',left,13,3.5,'bold');
-    text(title,left,24,6.2,'bold');
+    text('Diji-Medu',left,13,3.5,'bold','#c4313b');
+    text(title,left,24,6.2,'bold','#224e57');
     y=paragraph(subtitle,left,32,right-left,3.7)+2;
     if(!key&&pages.length===1){
      text('Ad Soyad',left,y);line(40,y,112,y);
@@ -124,6 +124,16 @@
     }
     line(left,y-1,right);y+=7;
    });
+   const last=pages[pages.length-1];
+   last.push({type:'line',x:left,y:258,x2:right,y2:258,color:'#c4313b'},
+    {type:'text',value:'Diji-Medu',x:left,y:266,size:5.2,style:'bold',color:'#c4313b'},
+    {type:'text',value:'Oyunlarla İngilizce öğren!',x:left,y:272,size:3.7,style:'normal',color:'#224e57'},
+    {type:'text',value:'dijimedu.com',x:left,y:279,size:4,style:'bold',color:'#224e57'});
+   if(brandImage){
+    const scale=Math.min(27/brandImage.width,25/brandImage.height);
+    const w=brandImage.width*scale,h=brandImage.height*scale;
+    last.push({type:'image',value:brandImage.value,x:right-w,y:259+(25-h)/2,width:w,height:h});
+   }
    for(const [index,items] of pages.entries()){
     items.push({type:'text',value:(index+1)+' / '+pages.length,x:181,y:287,size:3.5,style:'normal'});
    }
@@ -138,8 +148,8 @@
     for(const item of page){
      const {type,value,x,y}=item;
      if(type==='image')pdf.addImage(value,'JPEG',x,y,item.width,item.height,undefined,'FAST');
-     else if(type==='line')pdf.setDrawColor(132).setLineWidth(.18).line(x,y,item.x2,item.y2);
-     else pdf.setFont('WorksheetNoto',item.style).setFontSize(item.size*pt).text(value,x,y);
+     else if(type==='line')pdf.setDrawColor(item.color||'#848484').setLineWidth(.18).line(x,y,item.x2,item.y2);
+     else pdf.setTextColor(item.color||'#20222b').setFont('WorksheetNoto',item.style).setFontSize(item.size*pt).text(value,x,y);
     }
    });
    return pdf.output('blob');
@@ -159,9 +169,9 @@
   for(const item of items){
    const {type,value,x,y}=item;
    if(type==='image')svg.append(node('image',{href:value,x,y,width:item.width,height:item.height}));
-   else if(type==='line')svg.append(node('line',{x1:x,y1:y,x2:item.x2,y2:item.y2,stroke:'#848484','stroke-width':'.18'}));
+   else if(type==='line')svg.append(node('line',{x1:x,y1:y,x2:item.x2,y2:item.y2,stroke:item.color||'#848484','stroke-width':'.18'}));
    else{
-    const text=node('text',{x,y,'font-size':item.size,'font-family':family,'font-weight':item.style==='bold'?700:400});
+    const text=node('text',{x,y,'font-size':item.size,'font-family':family,fill:item.color||'#20222b','font-weight':item.style==='bold'?700:400});
     text.textContent=value;svg.append(text);
    }
   }

@@ -259,11 +259,11 @@ function dmOpenWorksheet(){
    load('teacher-activity-vocabulary.js?v=3'),
    load('teacher-worksheet-questions.js?v=worksheet-1'),
    load('teacher-worksheet.css?v=worksheet-layout-2',true),
-   load('teacher-worksheet-pdf.js?v=worksheet-1')
+   load('teacher-worksheet-pdf.js?v=worksheet-color-3')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=worksheet-layout-2')
+   load('teacher-worksheet.js?v=worksheet-color-3')
   ]);
  }
  dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});

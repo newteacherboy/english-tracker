@@ -34,15 +34,6 @@
   context.fillStyle='#fff';
   context.fillRect(0,0,canvas.width,canvas.height);
   context.drawImage(image,0,0,canvas.width,canvas.height);
-  const pixels=context.getImageData(0,0,canvas.width,canvas.height);
-  for(let index=0;index<pixels.data.length;index+=4){
-   const tone=.2126*pixels.data[index]+.7152*pixels.data[index+1]+.0722*pixels.data[index+2];
-   const gray=(tone-128)*1.08+128;
-   pixels.data[index]=gray;
-   pixels.data[index+1]=gray;
-   pixels.data[index+2]=gray;
-  }
-  context.putImageData(pixels,0,0);
   return {value:canvas.toDataURL('image/jpeg',.83),width:canvas.width,height:canvas.height};
  }
 
@@ -57,10 +48,10 @@
   }
   let grade=catalog[0]?.grade,units=[],count=10,custom=false,illustrated=true;
   let view='setup',tab='student',page=0,issue=null,notice='',operation=null,disposed=false;
-  let questions=[],pool=[],images=new Map(),layout,createPDF;
+  let questions=[],pool=[],images=new Map(),layout,createPDF,brandImage;
   const valid=()=>!disposed&&isOwner();
   const title=unit=>titles.get(grade+':'+unit)||unit+'. Ünite';
-  const refreshLayout=()=>{layout=pdf.compose({grade,unitTitle:title,questions,images},createPDF);};
+  const refreshLayout=()=>{layout=pdf.compose({grade,unitTitle:title,questions,images,brandImage},createPDF);};
   const cancelled=()=>{operation?.abort();operation=null;};
   const close=()=>{disposed=true;cancelled();root.replaceChildren();};
   const back=()=>{close();onBack();};
@@ -126,8 +117,10 @@
      }
     }));
    }
+   const brand=printableImage(await openImage('papi-loading.webp',signal));
    signal.throwIfAborted();
    if(!valid())return;
+   brandImage=brand;
    questions=selected;images=selectedImages;pool=available;createPDF=fonts;
    refreshLayout();
    view='preview';tab='student';page=0;issue=null;
@@ -188,7 +181,7 @@
     }
     if(previous.src)nextImages.delete(previous.src);
     if(!valid()||request.signal.aborted)return;
-    const nextLayout=pdf.compose({grade,unitTitle:title,questions:updated,images:nextImages},createPDF);
+    const nextLayout=pdf.compose({grade,unitTitle:title,questions:updated,images:nextImages,brandImage},createPDF);
     questions=updated;images=nextImages;layout=nextLayout;
     notice=(index+1)+'. soru değiştirildi.';
    }catch(error){
