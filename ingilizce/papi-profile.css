@@ -90,3 +90,39 @@ html[data-dm-theme="night"] body #rtProfileBackdrop .pa-cards .pa-user.dm-bm-pro
 .dm-papi-character-choice{align-self:center}
 .dm-papi-first .dm-papi-preview img{width:clamp(85px,19dvh,160px)}
 .dm-papi-first .dm-papi-grid img{width:clamp(42px,9dvh,76px)}
+
+/* Benim Merkezim, approved lavender layout. */
+html body #rtProfileBackdrop .pa-cards .dm-bm-profile {
+  isolation:isolate;
+  overflow:hidden;
+  background:radial-gradient(ellipse at 50% 3%,#f8f2ff 0,#eee4ff 49%,#dfd1fd 100%)!important;
+}
+html[data-dm-theme="night"] body #rtProfileBackdrop .pa-cards .dm-bm-profile {
+  background:radial-gradient(ellipse at 50% 3%,#49396b,#302449 75%)!important;
+}
+html body #rtProfileBackdrop .pa-cards .dm-bm-portrait { margin:2px 0 0; }
+html body #rtProfileBackdrop .pa-cards .dm-bm-copy .dm-bm-xp-track {
+  position:relative;
+  height:24px!important;
+  border:2px solid #fff!important;
+  border-radius:999px!important;
+  background:#e8dff8!important;
+}
+html body #rtProfileBackdrop .pa-cards .dm-bm-xp-fill { background:linear-gradient(#ffde70,#f5aa23)!important; }
+.dm-bm-xp-text{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(10px,3.5vw,14px);font-weight:900;color:#1c1740;white-space:nowrap;}
+#rtProfileBackdrop .dm-bm-toolbar{display:flex;align-items:center;gap:7px;flex:none;}
+#rtProfileBackdrop .dm-bm-gear{display:grid;place-items:center;width:37px;height:37px;border:1px solid #e3dbf5;border-radius:13px;color:#261953;background:#f5f1fd;cursor:pointer;box-shadow:0 2px 4px #39247325;}
+.dm-bm-story-cta{display:flex;align-items:center;justify-content:center;gap:8px;width:min(100%,360px);min-height:44px;padding:10px 16px;border:1px solid #ffded8;border-radius:999px;background:linear-gradient(#ff6a5e,#e7453c);box-shadow:0 3px 0 #cd3e36,0 0 12px #ff6f6c70;color:#fff;font:900 16px Nunito,system-ui,sans-serif;cursor:pointer;}
+dialog.dm-weekly-story{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100%,520px);max-width:100%;max-height:94dvh;overflow:auto;border:0;border-radius:26px 26px 0 0;padding:10px 18px max(17px,env(safe-area-inset-bottom));box-sizing:border-box;background:#fff;color:#151337;text-align:center}
+.dm-weekly-story::backdrop{background:#15102c99}
+.dm-weekly-story header{position:relative;padding:10px 32px 4px}
+.dm-story-handle{position:absolute;top:0;left:50%;transform:translateX(-50%);width:42px;height:4px;border-radius:8px;background:#d6d0e2}
+.dm-weekly-story h2{font:900 22px Nunito,system-ui,sans-serif;margin:6px 0}
+.dm-weekly-story [data-close]{position:absolute;right:0;top:8px;border:0;background:transparent;color:inherit;font-size:27px;cursor:pointer}
+.dm-story-themes{display:flex;justify-content:center;gap:8px;margin:4px 0 10px}
+.dm-story-themes button{padding:7px 12px;border:1px solid #e9d9ef;border-radius:999px;background:#f7f1fc;color:#3e2857;font-weight:800;cursor:pointer}
+.dm-story-themes button[aria-pressed=true]{background:#ffe4df;border-color:#d9574b;color:#8b2c23}
+.dm-story-preview{display:block;margin:auto;width:min(72vw,calc(53dvh * 9 / 16),280px);aspect-ratio:9/16;object-fit:cover;border-radius:16px;background:#ede7f7}
+.dm-weekly-story [role=status]{margin:5px 0;color:#8b2c23;font-size:13px}
+.dm-weekly-story [data-share]{margin:9px auto 0}
+.dm-weekly-story [data-share]:disabled{opacity:.55}
