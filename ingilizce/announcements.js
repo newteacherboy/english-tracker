@@ -24,7 +24,6 @@ function present(d,t){
  if(window.dmPapiNotices?.defer('announcement:'+d.id,()=>present(d,t)))return;
  const game=window.dmGameNotices?.parse(d.gorselLink);
  if(game){
-  if(window.dmTeacherPortalMode){queue=queue.filter(x=>x.id!==d.id);return;}
   gameDialog=window.dmGameNotices.show(d,game,()=>{
    if(t!==owner||t!==account())return;
    gameDialog=null;nextShowAt=Date.now()+3000;

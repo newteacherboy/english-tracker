@@ -1,3 +1,4 @@
+import {canManageAnnouncements} from './announcements-api.mjs';
 import {contentAssignment} from './homework-content.mjs';
 import {validateRegistrationEmail} from './registration-email.mjs';
 import {memberStudents,isClassroomGuest} from './classroom-identity.mjs';
@@ -67,6 +68,7 @@ export function teacherPortalAPI(d){
  }
  return {ensureCode,trackSignup:createSignupCode,async apply(studentId,teacherId=null){const r=await db.from('teacher_portal_access').upsert({student_id:studentId,...(teacherId?{teacher_id:teacherId}:{})},{onConflict:'student_id',ignoreDuplicates:true});if(r.error)throw r.error;},async handle(op,b,a,method){
   if(!portalOps.has(op))return null;if(method!=='POST')return fail('POST gerekli.',405);
+  if(op==='teacherPortalAnnouncement'&&!canManageAnnouncements(a))return fail('Duyuru gönderimi için teacher yönetici hesabı gerekli.',403);
   if(op==='teacherPortalBranchResume'){
    if(a?.role==='teacher')return json({ok:true,personal:false});
    if(typeof b.t!=='string'||!b.t)return fail('Oturum gerekli.',401);

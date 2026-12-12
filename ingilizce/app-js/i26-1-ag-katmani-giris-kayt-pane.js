@@ -26,12 +26,6 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(ep)) return jsonYanit({ status: 'error', message: 'Geçerli bir veli e-posta adresi yaz. Onay ve gelişim raporları bu adrese gelecek.' });
       opt = Object.assign({}, opt, { body: JSON.stringify(govde) });
     }
-    /* Duyuru: sınıf / şube hedefi */
-    if (islem === 'duyuruEkle' && govde && (duyuruHedef.tip === 'sinif' || duyuruHedef.tip === 'sube')) {
-      if (!duyuruHedef.liste.length) return jsonYanit({ status: 'error', message: duyuruHedef.tip === 'sinif' ? 'En az bir sınıf seç.' : 'En az bir şube seç.' });
-      govde.hedefTipi = duyuruHedef.tip; govde.hedefListesi = duyuruHedef.liste.slice();
-      opt = Object.assign({}, opt, { body: JSON.stringify(govde) });
-    }
     /* Panel şifresi: başka bir öğretmen kullanıcı adı yazdıysa */
     if (islem === 'ogretmenGiris' && govde) {
       let k = $('cogPanelKullanici'); if (k && k.value.trim()) { govde.kullanici = k.value.trim(); opt = Object.assign({}, opt, { body: JSON.stringify(govde) }); }
@@ -255,41 +249,6 @@
     if (!duyuruIlk) { duyuruIlk = true; duyuruSon = Date.now(); setTimeout(() => window.duyuruKontrolEt(), 3500); return; }
     if (Date.now() - duyuruSon > 5 * 60000) { duyuruSon = Date.now(); window.duyuruKontrolEt(); }
   }, 1500);
-
-  /* =====================================================================
-     7) DUYURU HEDEFİ: yönetici → herkes / sınıf / şube / seçili
-                       öğretmen → tüm öğrencilerim / sınıf / şube / seçili
-     ===================================================================== */
-  const duyuruHedef = { tip: 'herkes', liste: [] };
-  const yoneticiMi = () => { try { return sessionStorage.getItem('ing_ogr_yonetici') === '1'; } catch (e) { return false; } };
-  function duyuruHedefCiz() {
-    let cb = $('duyuruHerkesCb'); if (!cb) return;
-    let kutu = $('cogDuyuruHedef');
-    if (!kutu) {
-      kutu = document.createElement('div'); kutu.id = 'cogDuyuruHedef'; kutu.style.cssText = 'margin:6px 0 10px;text-align:left';
-      let yer = cb.closest('label') || cb.parentElement; yer.parentNode.insertBefore(kutu, yer); yer.style.display = 'none';
-    }
-    let ogr = (Array.isArray(globalDataCache) ? globalDataCache : []).filter(u => u && u.ogrenci && kucuk(u.ogrenci) !== 'teacher');
-    let siniflar = [...new Set(ogr.map(u => String(u.Sinif || u.sinif || '')).filter(Boolean))].sort((a, b) => a - b);
-    let subeler = [...new Set(ogr.map(u => `${u.Sinif || u.sinif || ''}|${String(u.sube || u.Sube || '').trim()}`).filter(x => !/^\||\|$/.test(x)))].sort();
-    const SEC = [['herkes', yoneticiMi() ? '🌍 Herkes (tüm portal)' : '👩‍🏫 Tüm öğrencilerim'], ['sinif', '🏫 Sınıf'], ['sube', '🚪 Şube'], ['secili', '🙋 Seçili öğrenciler']];
-    let imza = duyuruHedef.tip + '|' + duyuruHedef.liste.join(',') + '|' + siniflar.join(',') + '|' + subeler.join(',') + '|' + yoneticiMi();
-    if (kutu.dataset.imza === imza) return; kutu.dataset.imza = imza;
-    const cip = (deger, etiket, secili, veri) => `<button type="button" ${veri}="${kac(deger)}" style="border:1.5px solid ${secili ? '#7c3aed' : '#e2e8f0'};background:${secili ? '#7c3aed' : '#fff'};color:${secili ? '#fff' : '#334155'};border-radius:999px;padding:6px 11px;font:800 12px Nunito,system-ui,sans-serif;margin:0 5px 5px 0;cursor:pointer">${etiket}</button>`;
-    kutu.innerHTML = `<div style="font:800 11.5px Nunito,system-ui,sans-serif;color:#475569;margin-bottom:5px">Kime gönderilsin?</div>` + SEC.map(([k, e]) => cip(k, e, duyuruHedef.tip === k, 'data-tip')).join('') +
-      (duyuruHedef.tip === 'sinif' ? `<div style="margin-top:4px">${siniflar.map(x => cip(x, x + '. sınıf', duyuruHedef.liste.includes(x), 'data-deger')).join('') || '<small>Öğrenci yok</small>'}</div>` : '') +
-      (duyuruHedef.tip === 'sube' ? `<div style="margin-top:4px">${subeler.map(x => cip(x, x.replace('|', '/') + ' şubesi', duyuruHedef.liste.includes(x), 'data-deger')).join('') || '<small>Şube bilgisi olan öğrenci yok</small>'}</div>` : '') +
-      (!yoneticiMi() && duyuruHedef.tip === 'herkes' ? '<div style="font:700 11px Nunito,system-ui,sans-serif;color:#64748b">Genel (tüm portal) duyuruyu sadece yönetici yapabilir.</div>' : '');
-    kutu.querySelectorAll('[data-tip]').forEach(b => b.onclick = () => { duyuruHedef.tip = b.dataset.tip; duyuruHedef.liste = []; uygula(); });
-    kutu.querySelectorAll('[data-deger]').forEach(b => b.onclick = () => { let v = b.dataset.deger, i = duyuruHedef.liste.indexOf(v); i >= 0 ? duyuruHedef.liste.splice(i, 1) : duyuruHedef.liste.push(v); uygula(); });
-    function uygula() {
-      /* "Seçili öğrenciler" dışındaki seçimlerde sayfanın kendi "Herkes" kutusu işaretli kalır (doğrulama geçsin), hedef gönderirken değiştirilir */
-      cb.checked = duyuruHedef.tip !== 'secili';
-      cb.dispatchEvent(new Event('change', { bubbles: true })); try { if (typeof cb.onchange === 'function') cb.onchange(); } catch (e) {}
-      kutu.dataset.imza = ''; duyuruHedefCiz();
-    }
-  }
-  setInterval(duyuruHedefCiz, 1000);
 
   /* =====================================================================
      8) ÖĞRETMENİN GERÇEK ADI: sayfa içinde öğretmen "teacher" kimliğiyle çalışır; ekranda gerçek adı görünür

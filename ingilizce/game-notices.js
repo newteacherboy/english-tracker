@@ -63,68 +63,214 @@ function parse(value){
   return {area:match[1],id:match[2],art:url.href,crop:parseCrop(match[3]),poster:url.searchParams.get('noticePoster')};
  }catch{return null;}
 }
-function openPublisher(){
- const token=window.dmTeacherPortalSession?.teacherToken;
- const authorized=()=>token&&window.dmTeacherPortalSession?.teacherToken===token&&
-  window.dmTeacherVerifiedAdmin===true&&window.dmTeacherVerifiedAdminToken===token;
- if(!authorized()||document.getElementById('dmGamePublisher'))return;
+function teacherToken(){
+ return window.dmTeacherPortalSession?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';
+}
+function canPublish(token=teacherToken()){
+ return !!token&&teacherToken()===token&&!window.dmSmartboardMode&&
+  window.dmTeacherVerifiedAdmin===true&&window.dmTeacherVerifiedAdminToken===token&&
+  window.dmTeacherAnnouncementOwner===true;
+}
+async function publisherRequest(token,islem,data={}){
+ if(!canPublish(token))throw Error('Duyuru yönetimi için teacher hesabına gir.');
+ const request=new Request(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({islem,t:token,...data})});
+ const response=await fetch(request);
+ const result=await response.json();
+ if(!response.ok||result.status==='error')throw Error(result.message||result.mesaj||'Duyuru işlemi yapılamadı.');
+ return result;
+}
+function gameOptions(menu,kind){
+ menu.replaceChildren(new Option(kind==='duel'?'Düello seç':'Oyun seç',''));
+ const [group,games]=catalog()[kind==='duel'?1:0];
+ for(const game of games){
+  if(!validId(game.id))continue;
+  let art=new URL(game.art||'papi-loading.webp',location.href);
+  if(art.origin!==location.origin)art=new URL('papi-loading.webp',location.href);
+  const crop=parseCrop(game.crop);
+  art.hash='dm-game-notice='+kind+':'+game.id+(crop?':'+crop.join(','):'');
+  menu.add(new Option(group==='Oyunlar'&&game.id==='papi-kartopu'?'Papi Kartopu':game.label,art.href));
+  if(kind==='solo'&&game.id==='papi-kelime-avi'){
+   art.searchParams.set('noticePoster','night');
+   menu.add(new Option('Gece Seferi',art.href));
+  }
+ }
+}
+const targetLabels={herkes:'Herkes',all:'Herkes',students_only:'Yalnızca öğrenciler',teachers_only:'Yalnızca öğretmenler',
+ secili:'Seçili öğrenciler',sinif:'Sınıf',sube:'Şube',ogretmen:'Bağlı öğrenciler'};
+function openPublisher(initial='general'){
+ const token=teacherToken();
+ if(!canPublish(token)||document.getElementById('dmGamePublisher'))return;
  const dialog=document.createElement('dialog');
  dialog.id='dmGamePublisher';
  dialog.setAttribute('aria-labelledby','dmGamePublisherTitle');
- dialog.innerHTML='<form><h2 id="dmGamePublisherTitle">Oyun Duyuruları</h2><p>Tüm kişisel hesaplarda bir kez gösterilir.</p><label>Oyun<select name="game" required></select></label><label>Başlık<input name="title" required maxlength="120"></label><label>Mesaj<textarea name="message" required maxlength="2000" rows="3"></textarea></label><div><button type="button" data-preview>Önizle</button><button type="submit">Herkese yayınla</button><button type="button" data-close>Kapat</button></div><p role="status"></p></form>';
- const form=dialog.querySelector('form'),{game:menu,title,message}=form.elements,status=form.querySelector('[role="status"]');
- const submit=form.querySelector('[type="submit"]');
- menu.add(new Option('Oyun seç',''));
- for(const [group,games] of catalog()){
-  const options=document.createElement('optgroup');
-  options.label=group;
-  for(const game of games){
-   if(!validId(game.id))continue;
-   let art=new URL(game.art||'papi-loading.webp',location.href);
-   if(art.origin!==location.origin)art=new URL('papi-loading.webp',location.href);
-   const crop=parseCrop(game.crop);
-   art.hash='dm-game-notice='+(group==='Düello'?'duel':'solo')+':'+game.id+(crop?':'+crop.join(','):'');
-   options.append(new Option(group==='Oyunlar'&&game.id==='papi-kartopu'?'Papi Kartopu':game.label,art.href));
-   if(group==='Oyunlar'&&game.id==='papi-kelime-avi'){
-    art.searchParams.set('noticePoster','night');
-    options.append(new Option('Gece Seferi',art.href));
-   }
-  }
-  if(options.children.length)menu.append(options);
- }
+ dialog.innerHTML=`
+  <header><h2 id="dmGamePublisherTitle">Duyuru Yönetimi</h2><button type="button" data-close aria-label="Kapat">×</button></header>
+  <nav aria-label="Duyuru bölümleri">
+   <button type="button" data-mode="general">Genel</button><button type="button" data-mode="solo">Oyunlar</button>
+   <button type="button" data-mode="duel">Düellolar</button><button type="button" data-mode="history">Geçmiş</button>
+  </nav>
+  <form>
+   <label data-game hidden>Oyun<select name="game"></select></label>
+   <label>Alıcılar<select name="audience" required>
+    <option value="">Alıcı grubunu seç</option><option value="all">Herkes</option>
+    <option value="students_only">Yalnızca öğrenciler</option><option value="teachers_only">Yalnızca öğretmenler</option>
+    <option value="sinif">Seçili sınıflar</option><option value="sube">Seçili şubeler</option>
+    <option value="secili">Seçili öğrenciler</option>
+   </select></label>
+   <label data-students hidden><span></span><select name="students" multiple size="4"></select></label>
+   <label>Başlık<input name="title" required maxlength="120"></label>
+   <label>Mesaj<textarea name="message" required maxlength="2000" rows="3"></textarea></label>
+   <div data-general>
+    <label>Görsel bağlantısı (isteğe bağlı)<input name="image" type="url" maxlength="2048" placeholder="https://"></label>
+    <label>Renk teması<select name="theme"><option value="mavi">Mavi</option><option value="yesil">Yeşil</option>
+     <option value="mor">Mor</option><option value="turuncu">Turuncu</option><option value="kirmizi">Kırmızı</option></select></label>
+   </div>
+   <div class="dm-publisher-actions"><button type="button" data-preview hidden>Önizle</button><button type="submit">Duyuruyu yayınla</button></div>
+  </form>
+  <section data-history hidden aria-label="Duyuru geçmişi"></section>
+  <p role="status"></p>`;
+ const form=dialog.querySelector('form'),history=dialog.querySelector('[data-history]'),status=dialog.querySelector('[role="status"]');
+ const {game:menu,title,message,audience,students,image,theme}=form.elements;
+ const buttons=[...dialog.querySelectorAll('[data-mode]')];
+ const submit=form.querySelector('[type="submit"]'),preview=form.querySelector('[data-preview]');
+ const gameLabel=dialog.querySelector('[data-game]');
+ const gameName=gameLabel.firstChild;
+ const studentLabel=dialog.querySelector('[data-students]');
+ const general=dialog.querySelector('[data-general]');
  const draft=()=>({baslik:title.value.trim(),mesaj:message.value.trim()});
- let suggestedTitle='';
+ const close=()=>dialog.close();
+ let suggestedTitle='',mode='',busy=false,historyRequest=0;
+ const roster=typeof globalDataCache!=='undefined'&&Array.isArray(globalDataCache)?globalDataCache:[];
+ const names=[...new Set(roster.map(row=>String(row.ogrenci||'').trim()).filter(name=>name&&name.toLowerCase()!=='teacher'))];
+ const classes=[...new Set(roster.map(row=>String(row.Sinif||row.sinif||'').trim()).filter(Boolean))].sort((a,b)=>Number(a)-Number(b));
+ const branches=[...new Set(roster.flatMap(row=>{
+  const grade=String(row.Sinif||row.sinif||'').trim();
+  const branch=String(row.Sube||row.sube||row.SinifSube||'').trim();
+  return grade&&branch?[grade+'|'+branch]:[];
+ }))].sort((a,b)=>a.localeCompare(b,'tr',{numeric:true}));
+ const selections={
+  secili:{label:'Öğrenciler',options:names.sort((a,b)=>a.localeCompare(b,'tr')).map(value=>[value,value])},
+  sinif:{label:'Sınıflar',options:classes.map(value=>[value,value+'. sınıf'])},
+  sube:{label:'Şubeler',options:branches.map(value=>[value,value.replace('|','-')])}
+ };
+ for(const [target,group] of Object.entries(selections)){
+  audience.querySelector('option[value="'+target+'"]').disabled=!group.options.length;
+ }
+ function syncAudience(){
+  const group=selections[audience.value];
+  studentLabel.hidden=!group;
+  students.required=!!group;
+  students.disabled=!group;
+  studentLabel.querySelector('span').textContent=group?.label||'';
+  students.replaceChildren(...(group?.options||[]).map(([value,label])=>new Option(label,value)));
+ }
+ audience.onchange=syncAudience;
+ function syncAudienceLabel(){
+  const chosen=audience.selectedOptions[0]?.textContent;
+  submit.textContent=audience.value?chosen+' için yayınla':'Duyuruyu yayınla';
+ }
+ audience.addEventListener('change',syncAudienceLabel);
+ async function loadHistory(){
+  const request=++historyRequest;
+  history.textContent='Yükleniyor…';
+  try{
+   const items=await publisherRequest(token,'duyuruListesiGetir');
+   if(request!==historyRequest||mode!=='history'||!dialog.open)return;
+   history.replaceChildren();
+   if(!items.length){history.textContent='Henüz duyuru yok.';return;}
+   for(const item of items){
+    const card=document.createElement('article'),heading=document.createElement('strong'),details=document.createElement('small');
+    const game=parse(item.gorselLink);
+    const active=item.aktif==='evet';
+    heading.textContent=item.baslik;
+    details.textContent=[game?(game.area==='duel'?'Düello':'Oyun'):'Genel',
+     targetLabels[item.hedefTipi]||item.hedefTipi,active?'Yayında':'Durduruldu',
+     new Date(item.tarih).toLocaleDateString('tr-TR')].join(' · ');
+    card.append(heading,details);
+    for(const [label,action] of [[active?'Durdur':'Yayına al','duyuruAktifPasif'],['Sil','duyuruSil']]){
+     const button=document.createElement('button');
+     button.type='button';button.textContent=label;
+     button.onclick=async()=>{
+      if(busy||action==='duyuruSil'&&!window.confirm('Bu duyuru silinsin mi?'))return;
+      setBusy(true);
+      try{
+       await publisherRequest(token,action,{duyuruId:item.id,durum:!active});
+       await loadHistory();
+      }catch(error){status.textContent=error.message;}
+      finally{setBusy(false);}
+     };
+     card.append(button);
+    }
+    history.append(card);
+   }
+  }catch(error){if(request===historyRequest&&mode==='history')history.textContent=error.message;}
+ }
+ function setBusy(state){
+  busy=state;
+  submit.disabled=state;
+  buttons.forEach(button=>{button.disabled=state;});
+ }
+ function selectMode(next){
+  if(busy||next===mode)return;
+  mode=next;
+  const isGame=mode==='solo'||mode==='duel';
+  buttons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));
+  form.hidden=mode==='history';
+  history.hidden=mode!=='history';
+  status.textContent='';
+  if(mode==='history'){void loadHistory();return;}
+  gameName.textContent=mode==='duel'?'Düello':'Oyun';
+  gameLabel.hidden=!isGame;
+  menu.required=isGame;
+  menu.disabled=!isGame;
+  general.hidden=isGame;
+  image.disabled=isGame;
+  theme.disabled=isGame;
+  preview.hidden=!isGame;
+  if(isGame&&menu.dataset.kind!==mode){gameOptions(menu,mode);menu.dataset.kind=mode;}
+ }
+ buttons.forEach(button=>{button.onclick=()=>selectMode(button.dataset.mode);});
  menu.onchange=()=>{
   const nextTitle=menu.value?menu.selectedOptions[0]?.textContent||'':'';
   if(!title.value.trim()||title.value===suggestedTitle)title.value=nextTitle;
   suggestedTitle=nextTitle;
  };
- form.querySelector('[data-preview]').onclick=()=>{
+ preview.onclick=()=>{
   const game=parse(menu.value);
-  if(game&&form.reportValidity())show(draft(),game,null,true);
+  if(!game){menu.reportValidity();return;}
+  show(draft(),game,null,true);
  };
- form.querySelector('[data-close]').onclick=()=>dialog.close();
+ dialog.querySelector('[data-close]').onclick=close;
  form.onsubmit=async event=>{
   event.preventDefault();
-  if(!authorized()||submit.disabled||!parse(menu.value))return;
+  if(busy||!canPublish(token)||!form.reportValidity())return;
   const data=draft();
   if(!data.baslik||!data.mesaj){status.textContent='Başlık ve mesaj gerekli.';return;}
-  submit.disabled=true;status.textContent='Yayınlanıyor…';
+  const isGame=mode==='solo'||mode==='duel';
+  if(isGame&&!parse(menu.value))return;
+  const target=audience.value;
+  const selected=selections[target]?[...students.selectedOptions].map(option=>option.value):[];
+  setBusy(true);status.textContent='Yayınlanıyor…';
   try{
-   // Use a separate request so the class announcement form cannot supply its target.
-   const request=new Request(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-    islem:'duyuruEkle',t:token,...data,gorselLink:menu.value,hedefTipi:'all',hedefListesi:[],gosterimSinir:1,tema:'mavi'
-   })});
-   const response=await fetch(request);
-   const result=await response.json();
-   if(!response.ok||result.status!=='success')throw Error(result.message||result.mesaj||'Duyuru yayınlanamadı.');
-   form.reset();status.textContent='Duyuru tüm kişisel hesaplar için yayınlandı.';
+   await publisherRequest(token,'duyuruEkle',{
+    ...data,gorselLink:isGame?menu.value:image.value.trim(),hedefTipi:target,
+    hedefListesi:selected,gosterimSinir:1,tema:isGame?'mavi':theme.value
+   });
+   form.reset();syncAudience();syncAudienceLabel();suggestedTitle='';
+   status.textContent=(targetLabels[target]||'Seçili alıcılar')+' için duyuru yayınlandı.';
   }catch(error){status.textContent=error.message;}
-  finally{submit.disabled=false;}
+  finally{setBusy(false);}
  };
- dialog.addEventListener('close',()=>{dialog.remove();window.dmViewHistory?.leave?.(dialog);},{once:true});
+ const verify=()=>{if(!canPublish(token))close();};
+ window.addEventListener('dm:teacher-admin-role-verified',verify);
+ dialog.addEventListener('close',()=>{
+  window.removeEventListener('dm:teacher-admin-role-verified',verify);
+  dialog.remove();window.dmViewHistory?.leave?.(dialog);
+ },{once:true});
  document.body.append(dialog);dialog.showModal();
- window.dmViewHistory?.track?.(dialog,{close:()=>dialog.close()});
+ syncAudience();selectMode(['solo','duel','history'].includes(initial)?initial:'general');
+ window.dmViewHistory?.track?.(dialog,{close});
 }
 function appearance(game){
  const duel=game.area==='duel';
@@ -156,7 +302,7 @@ function useApprovedPoster(dialog,game,title,message){
   dialog.dataset.approvedPoster=theme;
   close.className='dm-poster-close';
   action.className='dm-poster-play';
-  action.hidden=false;
+  action.hidden=!!window.dmTeacherPortalMode&&dialog.dataset.preview!=='true';
   action.disabled=dialog.dataset.preview==='true';
   frame.append(close,action);
   scene.hidden=true;
@@ -226,7 +372,7 @@ function show(notice,game,onClose,preview=false){
  message.textContent=notice.mesaj||'';
  message.hidden=!message.textContent;
  const action=dialog.querySelector('[data-games]');
- action.hidden=preview&&!illustrationArt;
+ action.hidden=preview?!illustrationArt:!!window.dmTeacherPortalMode;
  action.disabled=preview;
  action.textContent=game.area==='duel'?'Düelloya git':'Oyunlara git';
  action.onclick=()=>{if(preview)return;dialog.close();if(game.area==='duel')window.dmDuelHomeAc?.();else document.querySelector('#bottomNavMobile [data-ekran="tab-aktiviteler"]')?.click();};
@@ -238,5 +384,5 @@ function show(notice,game,onClose,preview=false){
  window.dmViewHistory?.track?.(dialog,{close:()=>dialog.close()});
  return dialog;
 }
-window.dmGameNotices={parse,openPublisher,show};
+window.dmGameNotices={parse,canPublish,openPublisher,show};
 })();

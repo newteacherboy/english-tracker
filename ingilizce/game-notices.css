@@ -167,11 +167,60 @@ body > dialog#dmGamePublisher[open] {
   color:#192234;
   background:#fff;
 }
-#dmGamePublisher::backdrop{background:#10182ab8}
-#dmGamePublisher label{display:grid;gap:5px;margin:12px 0;font-weight:700}
-#dmGamePublisher :is(select,input,textarea){width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
-#dmGamePublisher button{margin:3px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#192234;font-weight:750}
-#dmGamePublisher button[type=submit]{background:#ff8b7d;border-color:#ff8b7d}
+#dmGamePublisher::backdrop { background: #10182ab8; }
+#dmGamePublisher [hidden] { display: none !important; }
+#dmGamePublisher header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#dmGamePublisher h2 { margin: 0; font-size: clamp(19px, 5vw, 25px); }
+#dmGamePublisher nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 4px;
+  margin: 14px 0;
+  padding: 4px;
+  border-radius: 12px;
+  background: #f3effa;
+}
+#dmGamePublisher label { display: grid; gap: 5px; margin: 12px 0; font-weight: 700; }
+#dmGamePublisher :is(select,input,textarea) {
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  padding: 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #192234;
+  font: inherit;
+}
+#dmGamePublisher button {
+  min-height: 40px;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #fff;
+  color: #192234;
+  font-weight: 750;
+}
+#dmGamePublisher nav button {
+  min-width: 0;
+  padding-inline: 2px;
+  border-color: transparent;
+  background: transparent;
+  font-size: clamp(11px, 3.3vw, 14px);
+}
+#dmGamePublisher nav button[aria-pressed="true"] { background: #5c32a4; color: #fff; }
+#dmGamePublisher button[type=submit] { background: #ff8b7d; border-color: #ff8b7d; }
+#dmGamePublisher .dm-publisher-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+#dmGamePublisher [data-history] article {
+  padding: 10px;
+  margin: 8px 0;
+  border: 1px solid #e0e4ec;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+#dmGamePublisher [data-history] small { display: block; margin: 4px 0 9px; }
+#dmGamePublisher [data-history] button { margin-inline-end: 6px; }
+#dmGamePublisher [role=status]:empty { display: none; }
 
 .dm-game-notice[data-approved-poster] {
   display:grid;

@@ -231,3 +231,13 @@ test('owned student and classroom reports use the current account XP, preserving
  assert.deepEqual(data.students.map(p=>p.xp),[450,0,30]);
  assert.equal(data.summary.averageXp,160);
 });
+
+test('the former classroom announcement endpoint rejects ordinary teachers and other administrators',async()=>{
+ const f=await fixture();
+ const body={classId:'00000000-0000-4000-8000-000000000001',title:'Duyuru',message:'Ders saati değişti',ogretmenKullanici:'teacher',yonetici:true};
+ for(const account of [f.teacher,{...f.teacher,yonetici:true,ogretmenKullanici:'OtherAdmin'}]){
+  const result=await f.run('teacherPortalAnnouncement',body,account);
+  assert.equal(result.status,403);
+  assert.match(result.data.mesaj,/teacher yönetici/);
+ }
+});

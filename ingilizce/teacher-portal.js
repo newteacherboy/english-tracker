@@ -740,7 +740,7 @@
   if(!panel){
    panel=document.createElement('section');panel.id='tpDashboard';panel.setAttribute('aria-label','Öğretmen Paneli');
    panel.classList.add('tp-approved');
-   panel.innerHTML='<div class="tp-dash-wrap"><header class="tp-dash-hero"><button type="button" data-dash="home" class="tp-approved-brand" aria-label="Ana sayfaya dön">🎓 DijiMedu</button><h1>Öğretmen Paneli</h1><button type="button" data-dash="sync" class="tp-approved-sync" aria-label="Verileri yenile" title="Verileri yenile">↻</button></header><section class="tp-approved-welcome"><div class="tp-approved-intro"><div><h2>Merhaba <span data-approved-name>Öğretmenim</span>!</h2><p>Sınıflarını yönet, öğrencilerinle etkileşimde bulun, öğrenme sürecini birlikte ilerletelim.</p><div class="tp-dash-metrics"><span>👥 <b data-dash-students>—</b> Öğrenci</span><span>🏫 <b data-dash-classes>—</b> Sınıf</span></div></div><span class="tp-approved-art tp-approved-papi" role="img" aria-label="Papi öğretmen maskotu"></span></div><div class="tp-approved-code"><span>Öğretmen kodun:</span><b data-approved-code>—</b><button type="button" data-dash="copyCode">▢ Kopyala</button></div><div class="tp-approved-invite"><button type="button" data-dash="invite">🔗 Davet Linki</button><button type="button" data-dash="students">♟ Öğrenci Ekle</button></div><p role="status" class="tp-dash-status">Öğretmen bilgileri yükleniyor…</p></section><nav class="tp-approved-shortcuts" aria-label="Sınıf etkinlikleri"><button type="button" data-dash="games"><span class="tp-approved-art tp-art-game" aria-hidden="true"></span>Oyunlar <span>›</span></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-clipboard" aria-hidden="true"></span>Ödevler <span>›</span></button><button type="button" data-dash="tools"><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span>Araçlar</button></nav><section class="tp-dash-main"><h2><span aria-hidden="true">▣</span> Araçlar</h2><div class="tp-dash-tiles tp-real-tools"><button type="button" data-dash="league"><span class="tp-tool-fallback-icon" aria-hidden="true">🏆</span><strong>Sınıfım</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-pencil" aria-hidden="true"></span><strong>Ödev Ver</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="announcements"><span class="tp-approved-art tp-art-megaphone" aria-hidden="true"></span><strong>Sınıfına Duyuru Yap</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="studentDetails"><span class="tp-approved-art tp-art-key" aria-hidden="true"></span><strong>Öğrenci Şifresi Değiştir</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="oral"><span class="tp-approved-art tp-art-mic" aria-hidden="true"></span><strong>Sözlü Yap</strong><i aria-hidden="true">›</i></button></div></section><details class="tp-account-settings"><summary><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span><strong>Hesap ve Ayarlar</strong><span class="tp-settings-chevron" aria-hidden="true">⌄</span></summary><div class="tp-dash-menu"><button type="button" data-dash="smartboards">🖥️ Akıllı Tahtada Aç / Yönet</button><button type="button" data-dash="code">Giriş Kodunu Değiştir</button><button type="button" data-dash="studentDetails">Öğrenci Şifresi Değiştir</button><button type="button" data-dash="switchAccount">Hesap Değiştir</button><button type="button" data-dash="settings">Ayarlar</button><button type="button" data-dash="plans">Öğretmen Paketleri</button><button type="button" data-dash="logout" class="tp-dash-logout">Çıkış Yap</button></div><div data-teacher-identity></div></details></div>';
+   panel.innerHTML='<div class="tp-dash-wrap"><header class="tp-dash-hero"><button type="button" data-dash="home" class="tp-approved-brand" aria-label="Ana sayfaya dön">🎓 DijiMedu</button><h1>Öğretmen Paneli</h1><button type="button" data-dash="sync" class="tp-approved-sync" aria-label="Verileri yenile" title="Verileri yenile">↻</button></header><section class="tp-approved-welcome"><div class="tp-approved-intro"><div><h2>Merhaba <span data-approved-name>Öğretmenim</span>!</h2><p>Sınıflarını yönet, öğrencilerinle etkileşimde bulun, öğrenme sürecini birlikte ilerletelim.</p><div class="tp-dash-metrics"><span>👥 <b data-dash-students>—</b> Öğrenci</span><span>🏫 <b data-dash-classes>—</b> Sınıf</span></div></div><span class="tp-approved-art tp-approved-papi" role="img" aria-label="Papi öğretmen maskotu"></span></div><div class="tp-approved-code"><span>Öğretmen kodun:</span><b data-approved-code>—</b><button type="button" data-dash="copyCode">▢ Kopyala</button></div><div class="tp-approved-invite"><button type="button" data-dash="invite">🔗 Davet Linki</button><button type="button" data-dash="students">♟ Öğrenci Ekle</button></div><p role="status" class="tp-dash-status">Öğretmen bilgileri yükleniyor…</p></section><nav class="tp-approved-shortcuts" aria-label="Sınıf etkinlikleri"><button type="button" data-dash="games"><span class="tp-approved-art tp-art-game" aria-hidden="true"></span>Oyunlar <span>›</span></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-clipboard" aria-hidden="true"></span>Ödevler <span>›</span></button><button type="button" data-dash="tools"><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span>Araçlar</button></nav><section class="tp-dash-main"><h2><span aria-hidden="true">▣</span> Araçlar</h2><div class="tp-dash-tiles tp-real-tools"><button type="button" data-dash="league"><span class="tp-tool-fallback-icon" aria-hidden="true">🏆</span><strong>Sınıfım</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="homework"><span class="tp-approved-art tp-art-pencil" aria-hidden="true"></span><strong>Ödev Ver</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="studentDetails"><span class="tp-approved-art tp-art-key" aria-hidden="true"></span><strong>Öğrenci Şifresi Değiştir</strong><i aria-hidden="true">›</i></button><button type="button" data-dash="oral"><span class="tp-approved-art tp-art-mic" aria-hidden="true"></span><strong>Sözlü Yap</strong><i aria-hidden="true">›</i></button></div></section><details class="tp-account-settings"><summary><span class="tp-approved-art tp-art-gear" aria-hidden="true"></span><strong>Hesap ve Ayarlar</strong><span class="tp-settings-chevron" aria-hidden="true">⌄</span></summary><div class="tp-dash-menu"><button type="button" data-dash="smartboards">🖥️ Akıllı Tahtada Aç / Yönet</button><button type="button" data-dash="code">Giriş Kodunu Değiştir</button><button type="button" data-dash="studentDetails">Öğrenci Şifresi Değiştir</button><button type="button" data-dash="switchAccount">Hesap Değiştir</button><button type="button" data-dash="settings">Ayarlar</button><button type="button" data-dash="plans">Öğretmen Paketleri</button><button type="button" data-dash="logout" class="tp-dash-logout">Çıkış Yap</button></div><div data-teacher-identity></div></details></div>';
    document.body.append(panel);
    panel.addEventListener('click',e=>{const b=e.target.closest('[data-dash]');if(b)teacherDashboardAction(b.dataset.dash);});
    // Existing admin student-management controls use the same class-creation workspace.
@@ -872,20 +872,21 @@
    await window.dmRefreshTeacherIdentity?.(info);
    const tiles=document.querySelector('#tpDashboard .tp-real-tools');
    const verifiedAdmin=info.yonetici===true;
+   const owner=verifiedAdmin&&info.kullanici==='teacher';
+   window.dmTeacherAnnouncementOwner=owner&&!smartboardMode;
    window.dmTeacherVerifiedAdmin=verifiedAdmin;window.dmTeacherVerifiedAdminToken=token;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
    if(tiles&&!verifiedAdmin)tiles.querySelectorAll('[data-native-title]').forEach(button=>button.remove());
    const connections=tiles?.querySelector('[data-dash="teacherConnections"]');
-   const owner=verifiedAdmin&&info.kullanici==='teacher';
    boardOwnerToken=owner&&!smartboardMode?token:null;
    teacherDock();
    if(!owner)connections?.remove();
-   if(!verifiedAdmin)tiles?.querySelector('[data-dash="gameNotices"]')?.remove();
+   if(!boardOwnerToken)tiles?.querySelector('[data-dash="announcements"]')?.remove();
    if(tiles&&verifiedAdmin){
-    if(!tiles.querySelector('[data-dash="gameNotices"]')){
+    if(boardOwnerToken&&!tiles.querySelector('[data-dash="announcements"]')){
      const button=document.createElement('button');
      button.type='button';
-     button.dataset.dash='gameNotices';
-     button.innerHTML='<span class="tp-tool-fallback-icon" aria-hidden="true">🎮</span><strong>Oyun Duyuruları</strong><i aria-hidden="true">›</i>';
+     button.dataset.dash='announcements';
+     button.innerHTML='<span class="tp-tool-fallback-icon" aria-hidden="true">📣</span><strong>Duyuru Yap</strong><i aria-hidden="true">›</i>';
      tiles.append(button);
     }
     if(owner&&!connections){
@@ -1004,46 +1005,6 @@
    submit(v,async form=>{const values={studentId:student.id};fields.forEach(([k])=>values[k]=Number(form.get(k)));const r=await api('teacherPortalRubric',values);v.form.textContent='Değerlendirme kaydedildi. Genel ortalama: '+r.average;});
   });
  }
- function teacherAnnouncement(){
-  // Reuse the original teacher-portal sheet. Only the missing own-class and
-  // individual recipient controls are inserted; original copy and flow remain.
-  const v=sheet('📢 Duyuru Oluştur','<p>Yalnızca sana bağlı öğrencilere gösterilir. Tüm platform duyurusu gönderilemez.</p>'+
-   '<label>Sınıf / Şube<select name="classId" required><option value="">Sınıf yükleniyor…</option></select></label>'+
-   '<label>Alıcı<select name="studentId"><option value="">Sınıfın tamamı</option></select></label>'+
-   '<label>Başlık<input name="title" maxlength="120" required></label>'+
-   '<label>Duyuru<textarea name="message" maxlength="2000" required rows="5"></textarea></label>'+
-   '<button class="tp-primary" type="submit">Duyuruyu Yayınla</button>');
-  let classes=[];
-  const gradeSelect=v.form.elements.classId,studentSelect=v.form.elements.studentId;
-  const refreshPupils=()=>{
-   const selected=classes.find(x=>x.id===gradeSelect.value);
-   studentSelect.replaceChildren(new Option('Sınıfın tamamı',''));
-   for(const pupil of selected?.students||[]){
-    studentSelect.add(new Option(pupil.fullName||pupil.username,pupil.id));
-   }
-  };
-  gradeSelect.onchange=refreshPupils;
-  (async()=>{
-   try{
-    if(typeof window.dmTeacherOwnedTools?.classes!=='function')throw Error('Sınıf listesi yüklenemedi.');
-    classes=await window.dmTeacherOwnedTools.classes();
-    if(!v.shade.isConnected)return;
-    gradeSelect.replaceChildren(new Option('Sınıf seç',''));
-    for(const c of classes)gradeSelect.add(new Option((c.name?c.name+' · ':'')+c.classNo+'. sınıf / '+c.branch+' şubesi',c.id));
-    if(classes.length===1){gradeSelect.value=classes[0].id;refreshPupils();}
-    if(!classes.length)v.error('Önce Sınıflarım bölümünden sınıf oluştur.');
-   }catch(e){if(v.shade.isConnected)v.error(e.message);}
-  })();
-  submit(v,async form=>{
-   const selected=classes.find(x=>x.id===form.get('classId'));
-   if(!selected)throw Error('Önce kendi oluşturduğun sınıfı seç.');
-   const response=await api('teacherPortalAnnouncement',{
-    classId:selected.id,studentId:form.get('studentId')||'',
-    title:form.get('title'),message:form.get('message')});
-   v.form.textContent='Duyuru '+response.studentCount+' öğrenciye gönderildi.';
-  });
- }
- window.dmTeacherLegacyAnnouncementOpen=teacherAnnouncement;
  function teacherStudentDetails(){
   chooseTeacherStudent('Öğrenci Bilgilerini Değiştir',async student=>{
    const info=await api('teacherPortalStudentContact',{studentId:student.id});
@@ -1083,9 +1044,12 @@
   if(action==='students'){openBulkStudents();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}
   if(action==='oral'){void openTeacherOral();return;}
-  if(action==='gameNotices'){window.dmGameNotices?.openPublisher();return;}
-  if(['performance','homework','announcements'].includes(action)){
-   const tool={performance:'performance',homework:'legacyHomework',announcements:'legacyAnnouncement'}[action]||'reports';
+  if(action==='announcements'||action==='gameNotices'){
+   window.dmGameNotices?.openPublisher(action==='gameNotices'?'solo':'general');
+   return;
+  }
+  if(['performance','homework'].includes(action)){
+   const tool={performance:'performance',homework:'legacyHomework'}[action]||'reports';
    const launch=window.dmTeacherWorkspace?.openOwnedTool;
    if(launch)void launch(tool);
    else void Promise.resolve().then(()=>window.dmTeacherOwnedTools[tool]()).catch(()=>window.yoToast?.('Sınıf aracı açılamadı.'));
@@ -1096,7 +1060,6 @@
    individual:/bireysel rapor|öğrenci ilerleme|öğrenci rapor/i,
    weak:/sınıfın zayıf noktaları|zayıf noktalar/i,
    parent:/haftalık veli özetleri|veli özetleri/i,
-   announcements:/duyurular|duyuru oluştur/i,
    rubric:/rubrik/i,
    studentDetails:/öğrenci şifresi sıfırla|öğrenci bilgileri/i,
    summary:/sınıfımın öğrenme özeti|öğrenme özeti/i,

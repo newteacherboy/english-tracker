@@ -65,7 +65,7 @@
    if(token()!==teacherToken){currentSheet.remove();sheet=null;return;}
    classes=found;
    if(!classes.length){
-    // Ödev, duyuru ve artı-eksi yalnız öğretmenin kendi oluşturduğu sınıflara gider.
+    // Ödev ve artı-eksi yalnız öğretmenin kendi oluşturduğu sınıflara gider.
     // Eski sistemden kalan öğrenciler varsa da önce sınıf açılmalı (öğrenciler sonra o sınıfa taşınır).
     body().innerHTML='<p>Bu işlem yalnızca <b>kendi oluşturduğun sınıflara</b> yapılabilir ve henüz sınıfın yok.</p><p>Önce sınıf ve şubeni oluştur; sınıfı tanımlanmamış öğrencilerini de oradan sınıfına taşıyabilirsin.</p><button type="button" class="dm-owned-action" data-owned-create>🏫 Sınıf Oluştur</button>';
     body().querySelector('[data-owned-create]').onclick=()=>{sheet?.remove();sheet=null;if(window.dmTeacherClassesOpen)window.dmTeacherClassesOpen();else window.yoToast?.('Sınıflarım açılamadı. Sayfayı yenile.');};
@@ -133,20 +133,6 @@
    bulk.forEach(b=>b.onclick=()=>submit(chosen(),Number(b.dataset.perfBulk),true));
    sync();
   },undefined,options?.classId);
- }
- async function openAnnouncement(loadedClasses){
-  await bootstrap('📢 Sınıfına Duyuru Yap','Duyurular yalnızca seçtiğin kendi sınıfına veya içindeki bir öğrenciye gönderilir.',(c,host)=>{
-   host.innerHTML='<form data-owned-form><label>Alıcı<select name="studentId"><option value="">Tüm '+esc(c.classNo+'-'+c.branch)+' sınıfı</option>'+roster(c).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.fullName||p.username)+'</option>').join('')+'</select></label>'+
-    '<label>Başlık<input name="title" maxlength="120" minlength="3" required></label><label>Duyuru<textarea name="message" maxlength="2000" minlength="3" rows="5" required></textarea></label>'+
-    '<div class="dm-owned-ann-options"><label>🎨 Duyuru rengi<select name="theme"><option value="yesil">🟢 Yeşil</option><option value="mavi">🔵 Mavi</option><option value="turuncu">🟠 Turuncu</option><option value="kirmizi">🔴 Kırmızı</option><option value="mor">🟣 Mor</option></select></label><label>🔁 Gösterim sıklığı<select name="displayLimit"><option value="1">Bir kez göster</option><option value="3">3 kez göster</option><option value="5">5 kez göster</option><option value="0">Sınırsız</option></select></label></div>'+
-    '<label>🖼️ Görsel bağlantısı (isteğe bağlı)<input name="imageLink" type="url" placeholder="https://..."></label>'+
-    '<button class="dm-owned-action" type="submit">Duyuru Gönder</button></form>';
-   const form=host.querySelector('form');form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;
-    try{const d=await call('teacherPortalAnnouncement',{classId:c.id,studentId:form.elements.studentId.value,title:form.elements.title.value,message:form.elements.message.value,theme:form.elements.theme.value,displayLimit:Number(form.elements.displayLimit.value),imageLink:form.elements.imageLink.value});
-     status('Duyuru '+d.studentCount+' öğrenciye gönderildi.');form.reset();
-    }catch(error){status(error.message);}finally{b.disabled=false;}
-   };
-  },loadedClasses);
  }
  async function openReports(){
   await bootstrap('📊 Raporlar','Raporları ayrı ayrı oluşturabilirsin. Önce kendi sınıfını seç.',(c,host)=>{
@@ -306,70 +292,5 @@
  }
 
 
- // Original announcement management dialog; keep theme, image, frequency and list.
- // Only the audience choices come from the current teacher's real classrooms.
- let announced=null;
- function legacyAnnouncement(){
-  const nativeModal=document.getElementById('duyuruYonetimModal');
-  return openLegacy('📢 Sınıfına Duyuru Yap',nativeModal,openAnnouncement,owned=>showLegacyAnnouncement(nativeModal,owned));
- }
- function showLegacyAnnouncement(modal,classes){
-  if(typeof window.ogretmenMenuDuyuruAc==='function')window.ogretmenMenuDuyuruAc();
-  else{document.getElementById('ogretmenMenuModal')?.style.setProperty('display','none');modal.style.display='flex';}
-  modal.classList.add('dm-own-class-announcements');
-  const targetArea=document.getElementById('duyuruHedefSecimAlani');
-  const originalEvery=document.getElementById('duyuruHerkesCb')?.closest('label');
-  if(originalEvery)originalEvery.style.display='none';
-  if(targetArea)targetArea.style.display='none';
-  // The legacy extension re-draws target chips every second. They must never
-  // expose a platform-wide selection to a regular classroom teacher.
-  if(!document.getElementById('dmOwnAnnouncementStyle')){
-   const st=document.createElement('style');st.id='dmOwnAnnouncementStyle';
-   st.textContent='#duyuruYonetimModal.dm-own-class-announcements #cogDuyuruHedef,#duyuruYonetimModal.dm-own-class-announcements #duyuruHedefSecimAlani{display:none!important}';
-   document.head.append(st);
-  }
-  let pick=document.getElementById('dmLegacyOwnAnnouncementSelects');
-  if(!pick){
-   pick=document.createElement('div');pick.id='dmLegacyOwnAnnouncementSelects';pick.className='rubric-field';
-   pick.innerHTML='<label for="dmOwnAnnClass">Sınıf / Şube</label><select id="dmOwnAnnClass" required></select><label for="dmOwnAnnStudent" style="margin-top:8px">Alıcı</label><select id="dmOwnAnnStudent"></select>';
-   const message=document.getElementById('duyuruMesajInput');
-   if(!message)throw Error('Duyuru alanı bulunamadı.');
-   message.closest('.rubric-field')?.insertAdjacentElement('afterend',pick);
-  }
-  const cls=pick.querySelector('#dmOwnAnnClass'),stu=pick.querySelector('#dmOwnAnnStudent');
-  cls.replaceChildren(new Option('Sınıf / şube seç',''),...classes.map(c=>new Option((c.name?c.name+' · ':'')+c.classNo+'. sınıf / '+c.branch+' şubesi',c.id)));
-  const fill=()=>{
-   const selected=classes.find(c=>c.id===cls.value);
-   stu.replaceChildren(new Option('Sınıfın tamamına',''),...(selected?.students||[]).map(p=>new Option(p.fullName||p.username,p.id)));
-  };
-  cls.onchange=fill;if(classes.length===1)cls.value=classes[0].id;fill();
-  // Capture the original publish button before its inline onclick can send
-  // an old unscoped 'duyuruEkle' request.
-  const publish=[...modal.querySelectorAll('button')].find(b=>b.getAttribute('onclick')?.includes('duyuruEkleGonder'));
-  if(!publish)throw Error('Eski Duyuruyu Yayınla butonu bulunamadı.');
-  if(announced?.button===publish){announced.classes=classes;return;}
-  announced={button:publish,classes};
-  publish.addEventListener('click',async e=>{
-   e.preventDefault();e.stopImmediatePropagation();
-   const chosen=(announced.classes||[]).find(c=>c.id===cls.value);
-   const msg=document.getElementById('duyuruEkleSonucMesaj');
-   const say=x=>{if(msg)msg.textContent=x;};
-   if(!chosen){say('Önce kendi sınıfını seç.');return;}
-   const title=document.getElementById('duyuruBaslikInput')?.value?.trim()||'';
-   const message=document.getElementById('duyuruMesajInput')?.value?.trim()||'';
-   if(title.length<3||message.length<3){say('Başlık ve mesaj en az üç karakter olmalı.');return;}
-   publish.disabled=true;
-   try{
-    const d=await call('teacherPortalAnnouncement',{classId:chosen.id,studentId:stu.value,title,message,
-     imageLink:document.getElementById('duyuruGorselInput')?.value||'',
-     theme:document.getElementById('duyuruTemaSelect')?.value||'mavi',
-     displayLimit:Number(document.getElementById('duyuruGosterimSelect')?.value||0)});
-    say('Duyuru '+d.studentCount+' öğrenciye gönderildi.');
-    document.getElementById('duyuruBaslikInput').value='';
-    document.getElementById('duyuruMesajInput').value='';
-   }catch(err){say(err.message||'Duyuru gönderilemedi.');}
-   finally{publish.disabled=false;}
-  },true);
- }
- window.dmTeacherOwnedTools={performance:openPerformance,announcements:openAnnouncement,homework:legacyHomework,legacyHomework,legacyAnnouncement,reports:openReports,classes:ownClasses};
+ window.dmTeacherOwnedTools={performance:openPerformance,homework:legacyHomework,legacyHomework,reports:openReports,classes:ownClasses};
 })();

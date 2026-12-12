@@ -8,7 +8,7 @@ import {isClassCode,classCodeCheck} from './class-code.mjs';
 import {lessonPayload} from './lesson-payload.mjs';
 import {deltaReads} from './delta-reads.mjs';
 import {wordPayload} from './word-payload.mjs';
-import {announcementsAPI} from './announcements-api.mjs';
+import {announcementsAPI,announcementTargets} from './announcements-api.mjs';
 import {isClassroomGuest,memberStudents} from './classroom-identity.mjs';
 import {teacherApplicationKey,teacherPortalAPI,portalOps,portalOperationAllowed} from './teacher-portal.mjs';
 import {smartboardAPI,smartboardOps,smartboardOperationAllowed} from './smartboard.mjs';
@@ -2085,37 +2085,13 @@ async function handle(req: Request, proxy: any = null) {
     const { data } = await ogrFiltre(memberStudents(supabase.from("students").select("username,full_name,phone,class_no,branch,email,created_at,teacher_id")).eq("status", "pending").order("created_at"));
     return json({ liste: (data || []).map((x: any) => ({ ogrenciAdi: x.username, adSoyad: x.full_name || "", sinif: x.class_no || "", sube: x.branch || "", telefon: x.phone || "", email: x.email || "", tarih: x.created_at, bagimsiz: !x.teacher_id })) });
   }
-  if (op === "duyuruListesiGetir") {
-    const deny = await requireTeacher(a); if (deny) return deny;
-    const { data } = await ogrFiltre(supabase.from("announcements").select("*").order("created_at", { ascending: false }));
-    return json((data || []).map((d: any) => ({ id: d.id, baslik: d.title, mesaj: d.message, hedefTipi: ["all", "tumogrenciler", "herkes"].includes(d.target_type) ? "herkes" : d.target_type, gosterimSinir: d.display_limit || 0, tema: d.theme || "mavi", aktif: d.active ? "evet" : "hayir", tarih: d.created_at, gorselLink: d.image_link || "" })));
-  }
-  if (op === "duyuruEkle") {
-    const deny = await requireTeacher(a); if (deny) return deny;
-    /* [v4.1] "herkes": yöneticide tüm portal, öğretmende sadece kendi öğrencileri */
-    let tip = String(body.hedefTipi || "");
-    if (["herkes", "all", "tumogrenciler", ""].includes(tip)) tip = a.yonetici ? "all" : "ogretmen";
-    else if (!["ogretmen", "sinif", "sube", "secili"].includes(tip)) tip = "secili";
-    const ek = await supabase.from("announcements").insert({ title: temizMetin(body.baslik, 120), message: temizMetin(body.mesaj, 2000), image_link: body.gorselLink || null, target_type: tip, target_list: arr(body.hedefListesi).map((x: any) => String(x)).slice(0, 500), display_limit: num(body.gosterimSinir) || null, theme: body.tema || null, active: true, teacher_id: a.teacher_id || null });
-    if (ek.error) console.error("duyuruEkle", ek.error);
-    return json(ek.error ? { status: "error", message: "Duyuru kaydedilemedi." } : { status: "success" });
-  }
   if (op === "duyurulariGetir") {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     const s = await hedefOgrenci(a, name); if (!s) return json(null);
     const [{ data }, { data: ok }] = await Promise.all([supabase.from("announcements").select("*").eq("active", true).order("created_at", { ascending: false }), supabase.from("announcement_reads").select("announcement_id").eq("student_id", s.id)]);
     const gordu = new Set((ok || []).map((x: any) => x.announcement_id));
     const Y = await yoneticiler();
-    const hedefte = (x: any) => {
-      const L = arr(x.target_list).map((v: any) => String(v)), yon = !x.teacher_id || Y.ids.has(x.teacher_id);
-      if (!yon && x.teacher_id !== s.teacher_id) return false;              /* başka öğretmenin duyurusu */
-      if (["all", "tumogrenciler", "herkes"].includes(x.target_type)) return true;
-      if (x.target_type === "ogretmen") return true;
-      if (x.target_type === "sinif") return L.includes(String(s.class_no || ""));
-      if (x.target_type === "sube") return L.map(encName).includes(encName(`${s.class_no || ""}|${s.branch || ""}`));
-      return L.map(encName).includes(encName(s.username));
-    };
-    const d = (data || []).find((x: any) => !gordu.has(x.id) && hedefte(x));
+    const d = (data || []).find((x: any) => !gordu.has(x.id) && announcementTargets(x,{role:"student",student:s},Y.ids));
     return json(d ? { id: d.id, baslik: d.title, mesaj: d.message, hedefTipi: d.target_type, gosterimSinir: d.display_limit || 0, tema: d.theme || "mavi", aktif: "evet", tarih: d.created_at, gorselLink: d.image_link || "" } : null);
   }
   if (op === "etkinlikTanimlariGetir" || op === "tumVideolariGetir") {
@@ -3142,24 +3118,20 @@ async function handle(req: Request, proxy: any = null) {
   if (op === "duyuruGecmisiGetir") {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     const s = await hedefOgrenci(a, name); if (!s) return json([]);
-    const { data } = await supabase.from("announcement_reads").select("announcement_id,seen_at,announcements(title,message,theme,created_at)").eq("student_id", s.id).order("seen_at", { ascending: false });
-    return json((data || []).map((x: any) => ({ announcement_id: x.announcement_id, seen_at: x.seen_at, baslik: x.announcements?.title, mesaj: x.announcements?.message, tema: x.announcements?.theme, tarih: x.announcements?.created_at })));
+    const { data } = await supabase.from("announcement_reads").select("announcement_id,seen_at,announcements(title,message,theme,created_at,target_type)").eq("student_id", s.id).order("seen_at", { ascending: false });
+    return json((data || []).filter((x: any) => x.announcements && x.announcements.target_type !== "teachers_only").map((x: any) => ({ announcement_id: x.announcement_id, seen_at: x.seen_at, baslik: x.announcements?.title, mesaj: x.announcements?.message, tema: x.announcements?.theme, tarih: x.announcements?.created_at })));
   }
   if (op === "duyuruGorulduIsaretle") {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     const s = await hedefOgrenci(a, name); if (!s) return bulunamadi();
-    await supabase.from("announcement_reads").upsert({ announcement_id: val(body, q, "duyuruId"), student_id: s.id }, { onConflict: "announcement_id,student_id" });
+    const announcementId = val(body, q, "duyuruId");
+    const notice = await supabase.from("announcements").select("teacher_id,active,target_type,target_list").eq("id", announcementId).maybeSingle();
+    if (notice.error) return json({status:"error",message:"Duyuru doğrulanamadı."},503);
+    if (!notice.data || !announcementTargets(notice.data,{role:"student",student:s},(await yoneticiler()).ids)) return bulunamadi();
+    const receipt = await supabase.from("announcement_reads").upsert({ announcement_id: announcementId, student_id: s.id }, { onConflict: "announcement_id,student_id" });
+    if (receipt.error) return json({status:"error",message:"Okunma bilgisi kaydedilemedi."},503);
     return json({ status: "success" });
   }
-  if (op === "duyuruAktifPasif") {
-    const deny = await requireTeacher(a); if (deny) return deny;
-    await ogrFiltre(supabase.from("announcements").update({ active: bool(body.durum) }).eq("id", body.duyuruId)); return json({ status: "success" });
-  }
-  if (op === "duyuruSil") {
-    const deny = await requireTeacher(a); if (deny) return deny;
-    await ogrFiltre(supabase.from("announcements").delete().eq("id", body.duyuruId)); return json({ status: "success" });
-  }
-
   // ============================================================ ETKİNLİK / VİDEO
   if (op === "etkinlikleriGetir") {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;

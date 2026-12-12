@@ -34,3 +34,35 @@ test('unauthenticated requests, classroom participants and GET writes are reject
  assert.equal((await api.handle('announcementInbox',{}, {role:'student',student_id:'s',teacher_portal_access_id:'grant'},'POST')).status,403);
  assert.equal((await api.handle('announcementRead',{}, {role:'teacher',teacher_id:'t'},'GET')).status,405);
 });
+
+test('teacher-only notices reach teacher accounts and stay out of student inboxes and receipts',async()=>{
+ const only=row({id:'teacher-only',target_type:'teachers_only',target_list:['Ada']});
+ const studentsOnly=row({id:'student-only',target_type:'students_only'});
+ const api=announcementsAPI(database(fixture({announcements:[only,studentsOnly]})),json);
+ const teacher={role:'teacher',teacher_id:'t'};
+ const learner={role:'student',student_id:'s'};
+ assert.deepEqual((await api.handle('announcementInbox',{},teacher,'POST')).data.liste.map(x=>x.id),['teacher-only']);
+ assert.deepEqual((await api.handle('announcementInbox',{},learner,'POST')).data.liste.map(x=>x.id),['student-only']);
+ assert.equal((await api.handle('announcementRead',{id:only.id},learner,'POST')).status,404);
+ assert(!announcementTargets({...only,teacher_id:'t'},teacher,admins));
+});
+
+test('announcement management requires the teacher administrator and uses the authenticated author',async()=>{
+ const db=database(fixture()),api=announcementsAPI(db,json);
+ const owner={role:'teacher',teacher_id:'admin',ogretmenKullanici:'teacher',yonetici:true};
+ const body={baslik:'Yeni özellik',mesaj:'Duyuru metni',hedefTipi:'teachers_only',hedefListesi:['Ada'],teacher_id:'other'};
+ for(const account of [null,{...owner,role:'student'},{...owner,yonetici:false},
+  {...owner,ogretmenKullanici:'other-admin'},{...owner,session_scope:'smartboard'}]){
+  for(const op of ['duyuruEkle','duyuruListesiGetir','duyuruAktifPasif','duyuruSil']){
+   assert.equal((await api.handle(op,body,account,'POST')).status,403);
+  }
+ }
+ assert.equal(db.writes.length,0);
+ assert.equal((await api.handle('duyuruEkle',body,owner,'GET')).status,405);
+ assert.equal((await api.handle('duyuruEkle',{...body,hedefTipi:'wrong'},owner,'POST')).status,400);
+ assert.equal((await api.handle('duyuruEkle',body,owner,'POST')).data.status,'success');
+ const [{value}]=db.writes;
+ assert.equal(value.teacher_id,'admin');
+ assert.equal(value.target_type,'teachers_only');
+ assert.deepEqual(value.target_list,[]);
+});
