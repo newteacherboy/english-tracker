@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["mind mapping", "zihin haritası oluşturma", "assets/word-images/dec2026-p101/512/mind-mapping-6442e9cfb677.webp"],
+ ["You should draw a mind map before revising.", "Tekrar yapmadan önce bir zihin haritası çizmelisin.", "assets/word-images/dec2026-p101/512/mind-mapping-6442e9cfb677.webp"],
+ ["check progress", "ilerlemeyi kontrol etmek", "assets/word-images/dec2026-p101/512/check-progress-12083206b25b.webp"],
+ ["step by step", "adım adım", "assets/word-images/dec2026-p101/512/step-by-step-d3c5be20a97a.webp"],
+ ["visualise", "zihninde canlandırmak", "assets/word-images/dec2026-p101/512/visualise-02de587c04a6.webp"],
  ["PC", "kişisel bilgisayar", "0833"],
  ["mobile device", "mobil cihaz", "2566"],
  ["digital resources", "dijital kaynaklar", "assets/word-images/dec2026-p100/512/digital-resources-c83dfd7db8cc.webp"],
