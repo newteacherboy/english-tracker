@@ -304,65 +304,48 @@ footer a:hover{text-decoration:underline}
   .games-grid,.quiz-opts{grid-template-columns:1fr}
 }
 </style>
+<link rel="stylesheet" href="/landing/oyun-vitrini.css">
 </head>
 <body>
-  <div class="hero-band">
-    <div class="wrap">
-      <header class="top">
-        <a class="brand" href="/" aria-label="DijiMedu ana sayfa"><img src="/landing/papi-logo-96.webp" alt="" width="42" height="42">DijiMedu</a>
-        <nav class="nav" aria-label="Üst menü">
-          <a class="tahta-cta" href="/tahta/">🖥️ Akıllı Tahta</a>
-          <a class="hide-sm" href="https://dijimedu.com/blog/">Blog</a>
-          <a class="hide-sm" href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a>
-          <a class="ghost" href="/ingilizce/?baslangic=1">Giriş yap</a>
-        </nav>
-      </header>
-
-      <section class="hero-grid">
-        <div class="hero-copy">
-          <span class="kicker">🏆 A1–B2 Genel İngilizce &amp; 1–10. Sınıf (İlkokul · Ortaokul · Lise)</span>
-          <h1>Her Gün 5 Dakika Oyna, <em>İngilizcede Zirveye</em> Çık!</h1>
-          <p class="lead">Sıkıcı ezberleri bırak. Papi ile 3D oyunlarda yarış, haftalık ligde kupa kaldır ve İngilizceyi oynayarak kalıcı öğren — ister kendin için (A1–B2), ister okul destekli (1–10. sınıf)!</p>
-
-          <div class="stat-strip">
-            <div class="stat-card"><strong>A1–B2 &amp; 1–10</strong><span>Herkese Uygun Seviyeler</span></div>
-            <div class="stat-card"><strong>3D Oyunlar</strong><span>Eğlenceli &amp; Hızlı Pratik</span></div>
-            <div class="stat-card"><strong>3 Saniye</strong><span>QR ile Akıllı Tahta</span></div>
-          </div>
-
-          <div class="hero-actions">
-            <a id="heroPrimaryCta" class="btn-coral" href="/ingilizce/">▶ Hemen Tarayıcıda Başla</a>
-            <a id="heroSecondaryCta" class="btn-outline" href="/tahta/">🖥️ Akıllı Tahta</a>
-          </div>
-
-          <div class="mobile-sub-links" id="mobileSubLinks">
-            <a href="/ingilizce/">Tarayıcıda Oyna</a>
-            <a href="/ingilizce/?ogretmenGiris=1">Öğretmen Girişi</a>
-            <a href="/tahta/">Akıllı Tahta</a>
-          </div>
-        </div>
-
-        <div class="hero-side">
-          <div class="papi-wrap">
-            <span class="papi-bubble" aria-hidden="true">Merhaba!</span>
-            <div class="papi-slot" data-mood="merhaba"><img src="/landing/papi-256.webp" alt="DijiMedu maskotu Papi" width="256" height="256"></div>
-          </div>
-
-          <div class="qr-card" aria-label="Uygulamayı indir">
-            <h2>📱 Uygulamayı İndir</h2>
-            <img src="/landing/indir-qr.svg" alt="DijiMedu indirme QR kodu" width="240" height="240">
-            <p>Kamerayla okut, telefonuna uygun mağaza açılsın.</p>
-            <div class="qr-stores">
-              <a href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce" rel="noopener">Google Play</a>
-              <a href="https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078" rel="noopener">App Store</a>
-            </div>
-          </div>
-        </div>
-      </section>
+  <section class="vitrin" aria-labelledby="vitrin-baslik">
+    <nav class="v-nav" aria-label="Üst menü">
+      <a class="v-anchor v-brand" style="--x:4%;--y:1%;--w:17%;--h:6%" href="/"><span class="v-caption">DijiMedu</span></a>
+      <a class="v-anchor" style="--x:27%;--y:1%;--w:9%;--h:6%" href="/ingilizce/"><span class="v-caption">Parkur</span></a>
+      <a class="v-anchor" style="--x:39%;--y:1%;--w:11%;--h:6%" href="#oyunlarBaslik"><span class="v-caption">Oyunlar</span></a>
+      <a class="v-anchor" style="--x:53%;--y:1%;--w:13%;--h:6%" href="#akilliTahtaBaslik"><span class="v-caption">Öğretmenler</span></a>
+      <a class="v-anchor v-board" style="--x:70.65%;--y:1.1%;--w:13.3%;--h:5.85%" href="/tahta/"><span class="v-caption">Akıllı Tahta</span></a>
+      <a class="v-anchor v-signup" style="--x:85.43%;--y:1.12%;--w:11.14%;--h:5.85%" href="/ingilizce/?kayit=1">Üye ol</a>
+    </nav>
+    <h1 id="vitrin-baslik" class="v-caption v-heading">DijiMedu ile Öğrenmek Daha Eğlenceli</h1>
+    <div class="v-stage">
+      <a class="v-anchor v-play" style="--x:33.4%;--y:54.3%;--w:23.15%;--h:7%" href="#papi-balikci"><span class="v-caption">Papi Balıkçı’yı Oyna</span></a>
+      <a class="v-anchor v-football" style="--x:62.3%;--y:13.2%;--w:16.3%;--h:19.5%" href="#kelime-golu"><span class="v-caption">Kelime Golü</span></a>
+      <a class="v-anchor v-duel" style="--x:62.3%;--y:34%;--w:16.3%;--h:20%" href="#canli-duello"><span class="v-caption">Canlı Düello</span></a>
     </div>
-  </div>
+    <div class="v-download" aria-label="Telefonuna indir">
+      <a class="v-anchor v-qr" style="--x:83.85%;--y:23.8%;--w:10.9%;--h:19.55%" href="/indir/"><img src="/landing/indir-qr.svg" alt="DijiMedu indirme QR kodu"></a>
+      <a class="v-anchor v-store" id="v-google" style="--x:82.35%;--y:45.6%;--w:13.9%;--h:5%" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce"><span class="v-caption">Google Play’den indir</span></a>
+      <a class="v-anchor v-store" id="v-apple" style="--x:82.35%;--y:51.8%;--w:13.9%;--h:5%" href="https://apps.apple.com/tr/app/id6828143078"><span class="v-caption">App Store’dan indir</span></a>
+      <a class="v-anchor v-download-mobile" id="v-device" href="/indir/" hidden>Hemen indir</a>
+    </div>
+    <nav class="v-panels" aria-label="Ürün özellikleri">
+      <a class="v-anchor" style="--x:2.55%;--y:77.05%;--w:18.6%;--h:20.5%" href="/ingilizce/"><span class="v-caption">Parkur</span></a>
+      <a class="v-anchor" style="--x:21.9%;--y:77.05%;--w:18.2%;--h:20.5%" href="#papi-balikci"><span class="v-caption">Papi Balıkçı</span></a>
+      <a class="v-anchor" style="--x:41%;--y:77.05%;--w:18.2%;--h:20.5%" href="#canli-duello"><span class="v-caption">Canlı Düello</span></a>
+      <a class="v-anchor v-league" style="--x:59.9%;--y:77.05%;--w:18.45%;--h:20.5%" href="#siralamalar"><span>🏆 Sıralama Ligleri</span><img src="/ingilizce/league-assets/summit.webp" alt="" width="1200" height="400"></a>
+      <a class="v-anchor" style="--x:79%;--y:77.05%;--w:18.6%;--h:20.5%" href="#online-test-pdf"><span class="v-caption">Online Test ve PDF</span></a>
+    </nav>
+  </section>
 
   <main class="wrap">
+    <section class="sec" aria-label="DijiMedu içerikleri">
+      <div class="role-panel">
+        <article id="papi-balikci"><h2>Papi Balıkçı</h2><p>Doğru kelimeyi taşıyan balığı yakala ve ilerle.</p><a class="btn-coral" href="/ingilizce/">DijiMedu’yu aç</a></article>
+        <article id="canli-duello"><h2>Canlı Düello</h2><p>Arkadaşına davet gönder ve İngilizce sorularında yarış.</p><a class="btn-coral" href="/ingilizce/">DijiMedu’yu aç</a></article>
+        <article id="siralamalar"><h2>Sıralama Ligleri</h2><p>XP kazan, haftalık liginde yüksel ve zirve için yarış.</p><a class="btn-coral" href="/ingilizce/">DijiMedu’yu aç</a></article>
+        <article id="online-test-pdf"><h2>Online Test ve PDF</h2><p>Öğretmen panelinde online test ve konu anlatımı PDF’si oluştur.</p><a class="btn-coral" href="/ingilizce/?ogretmenGiris=1">Öğretmen girişi</a></article>
+      </div>
+    </section>
     <!-- Herkes İçin Tasarlandı -->
     <section class="sec" aria-labelledby="kimIcin">
       <h2 id="kimIcin" class="sec-title">Herkes İçin Tasarlandı: Kim İçin Bakıyorsun?</h2>
@@ -396,7 +379,7 @@ footer a:hover{text-decoration:underline}
         </article>
         <article class="game-card">
           <img src="/ingilizce/games-assets/kelime-golu-stadium-v1.webp" alt="Kelime Golü" loading="lazy">
-          <div class="game-card-body"><span class="game-tag">⚽ Stadyum Düellosu</span><h3>Kelime Golü</h3><p>Soruyu doğru yanıtla, şutu çek ve galibiyeti kutla!</p></div>
+          <div class="game-card-body"><span class="game-tag">⚽ Stadyum Düellosu</span><h3 id="kelime-golu">Kelime Golü</h3><p>Soruyu doğru yanıtla, şutu çek ve galibiyeti kutla!</p></div>
         </article>
       </div>
     </section>
@@ -450,25 +433,16 @@ footer a:hover{text-decoration:underline}
 
 <script>
 (function(){
-  /* Cihaz algılama: iPhone/iPad -> App Store, Android -> Google Play, Masaüstü -> Tarayıcıda Başla */
-  try{
-    var ua=navigator.userAgent||'';
-    var isIOS=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-    var isAndroid=/Android/i.test(ua);
-    var primary=document.getElementById('heroPrimaryCta');
-    var secondary=document.getElementById('heroSecondaryCta');
-    if(primary&&isIOS){
-      primary.textContent=' Hemen İndir (App Store)';
-      primary.href='https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078';
-      primary.rel='noopener';
-      if(secondary){secondary.textContent='▶ Tarayıcıda Oyna';secondary.href='/ingilizce/';}
-    }else if(primary&&isAndroid){
-      primary.textContent='▶ Hemen İndir (Google Play)';
-      primary.href='https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce';
-      primary.rel='noopener';
-      if(secondary){secondary.textContent='▶ Tarayıcıda Oyna';secondary.href='/ingilizce/';}
-    }
-  }catch(e){}
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
+    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var android=/Android/i.test(navigator.userAgent);
+  var store=ios?'v-apple':android?'v-google':null;
+  if(store){
+    var download=document.getElementById('v-device');
+    download.href=document.getElementById(store).href;
+    download.textContent=ios?'App Store’dan hemen indir':'Google Play’den hemen indir';
+    download.hidden=false;
+  }
 
   /* Herkes İçin Tasarlandı rol sekmeleri */
   var roles={
