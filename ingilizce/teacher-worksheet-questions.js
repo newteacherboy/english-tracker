@@ -101,7 +101,27 @@
   return {blocks,answers};
  }
 
- const api={makePool,takeBalanced,printable,labels};
+ const levels=['A1','A2','B1','B2'];
+ function levelThemes(data,level){
+  if(!levels.includes(level)||!Array.isArray(data?.themes))return [];
+  return data.themes.filter(t=>t.cefr===level&&Number.isInteger(t.id)&&typeof t.title==='string').map(t=>({id:t.id,title:t.title}));
+ }
+ function levelWords(data,level,units){
+  const selected=new Set(levelThemes(data,level).filter(t=>units.includes(t.id)).map(t=>t.id));
+  const seen=new Set(),words=[];
+  for(const chapter of data?.chapters||[]){
+   if(chapter.cefr!==level||!selected.has(chapter.themeId))continue;
+   for(const entry of [...(chapter.cards||[]),...(chapter.examples||[]),...(chapter.reference||[])]){
+    const en=typeof entry.en==='string'?entry.en.normalize('NFC').trim():'',tr=typeof entry.tr==='string'?entry.tr.normalize('NFC').trim():'';
+    if(!en||!tr||en.length>180||tr.length>180)continue;
+    const id=JSON.stringify([key(en),key(tr,'tr')]);
+    if(seen.has(id))continue;
+    seen.add(id);words.push({id,en,tr,unit:chapter.themeId,level});
+   }
+  }
+  return words;
+ }
+ const api={makePool,takeBalanced,printable,labels,levels,levelThemes,levelWords};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else window.DMTeacherWorksheetQuestions=api;
 })();

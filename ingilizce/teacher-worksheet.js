@@ -3,7 +3,7 @@
  'use strict';
  const quickCounts=[10,15,20];
  const maximum=50;
- const {makePool,takeBalanced}=window.DMTeacherWorksheetQuestions;
+ const {makePool,takeBalanced,levels,levelThemes,levelWords}=window.DMTeacherWorksheetQuestions;
  const pdf=window.DMTeacherWorksheetPDF;
 
  async function openImage(src,signal){
@@ -55,6 +55,7 @@
   if(!isOwner())return ()=>{};
   const vocab=window.DMTeacherActivityVocabulary;
   const catalog=vocab.catalog(rows);
+  let curriculum=null,curriculumRequest=null,levelLoading=false,levelError='';
   const titles=new Map();
   for(const row of rows){
    const name=String(row.unit_name||row.unit_title||'').trim();
@@ -64,7 +65,19 @@
   let view='setup',tab='student',page=0,issue=null,notice='',operation=null,disposed=false;
   let questions=[],pool=[],images=new Map(),layout,createPDF,brandImage;
   const valid=()=>!disposed&&isOwner();
-  const title=unit=>titles.get(grade+':'+unit)||unit+'. Ünite';
+  const isLevel=()=>levels.includes(grade);
+  const label=()=>isLevel()?grade+' seviyesi':grade+'. sınıf';
+  const unitList=()=>isLevel()?levelThemes(curriculum,grade).map(t=>t.id):catalog.find(item=>item.grade===grade)?.units||[];
+  const title=unit=>isLevel()?(levelThemes(curriculum,grade).find(t=>t.id===unit)?.title||'Tema '+unit):(titles.get(grade+':'+unit)||unit+'. Ünite');
+  async function loadLevels(){
+   if(curriculum||!valid())return;
+   levelLoading=true;levelError='';render();
+   try{
+    curriculumRequest??=fetch('thematic-curriculum.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('Seviye havuzu yüklenemedi.');return r.json();}).then(data=>{if(!Array.isArray(data.themes)||!Array.isArray(data.chapters))throw Error('Seviye havuzu okunamadı.');return data;}).catch(e=>{curriculumRequest=null;throw e;});
+    curriculum=await curriculumRequest;
+   }catch(e){levelError=e.message||'Seviye havuzu yüklenemedi.';}
+   finally{levelLoading=false;if(valid())render();}
+  }
   const refreshLayout=()=>{layout=pdf.compose({grade,unitTitle:title,questions,images,brandImage},createPDF);};
   const cancelled=()=>{operation?.abort();operation=null;};
   const close=()=>{disposed=true;cancelled();root.replaceChildren();};
@@ -97,18 +110,18 @@
   }
   function chooseUnits(){
    const pending=new Set(units);
-   sheet('Üniteleri Seç',dialog=>{
+   sheet(isLevel()?'Temaları Seç':'Üniteleri Seç',dialog=>{
     const list=node('fieldset','dm-ws-unit-list');
-    list.append(node('legend','',grade+'. sınıf'));
+    list.append(node('legend','',label()));
     const apply=button('',()=>{
      units=[...pending].sort((a,b)=>a-b);
      dialog.close();reset();render(true);
     },'dm-ws-primary');
     const update=()=>{
-     apply.textContent=pending.size?pending.size+' Üniteyi Onayla':'Seçimi Kaydet';
+     apply.textContent=pending.size?pending.size+(isLevel()?' Temayı Onayla':' Üniteyi Onayla'):'Seçimi Kaydet';
     };
-    for(const unit of catalog.find(item=>item.grade===grade)?.units||[]){
-     const label=node('label','',titles.has(grade+':'+unit)?unit+'. '+title(unit):title(unit));
+    for(const unit of unitList()){
+     const label=node('label','',!isLevel()&&titles.has(grade+':'+unit)?unit+'. '+title(unit):title(unit));
      const check=node('input');check.type='checkbox';check.checked=pending.has(unit);
      check.onchange=()=>{if(check.checked)pending.add(unit);else pending.delete(unit);update();};
      label.append(check);
@@ -148,7 +161,7 @@
     let available=reuse?.available;
     if(!available){
      const options={rows,grade,units};
-     const words=(await vocab.loadWords(options)).filter(q=>q.en.length<=180&&q.tr.length<=180);
+     const words=(isLevel()?levelWords(curriculum,grade,units):await vocab.loadWords(options)).filter(q=>q.en.length<=180&&q.tr.length<=180);
      if(illustrated){
       const resolver=window.DMWordImagePool;
       if(!resolver?.resolve)throw Error('Görsel havuzu yüklenemedi. Tekrar dene.');
@@ -164,7 +177,7 @@
        }));
       }
      }
-     const blanks=illustrated?[]:await window.DMTeacherActivityContent.pool({type:'blank',...options});
+     const blanks=illustrated||isLevel()?[]:await window.DMTeacherActivityContent.pool({type:'blank',...options});
      signal.throwIfAborted();
      available=makePool(words,{illustrated,blanks});
     }
@@ -214,7 +227,7 @@
    status.textContent='';
    try{
     const blob=layout.blob(layout[kind]);
-    const filename='Diji-Medu-'+grade+'-Sinif-'+(kind==='key'?'Cevap-Anahtari':'Calisma-Kagidi')+'.pdf';
+    const filename='Diji-Medu-'+grade+(isLevel()?'-Seviye-':'-Sinif-')+(kind==='key'?'Cevap-Anahtari':'Calisma-Kagidi')+'.pdf';
     const capacitor=window.Capacitor;
     if(capacitor?.isNativePlatform?.()){
      if(capacitor.isPluginAvailable?.('DmPdfExport')){
@@ -252,20 +265,26 @@
    }
   }
   function setup(content,footer){
-   const gradeLabel=node('label','dm-ws-field','Sınıf');
+   const gradeLabel=node('label','dm-ws-field','Sınıf veya İngilizce seviyesi');
    const select=node('select');
-   for(const {grade} of catalog){
-    const item=node('option','',grade+'. sınıf');item.value=grade;select.append(item);
-   }
-   select.value=grade??'';
-   select.disabled=!catalog.length;
-   select.onchange=()=>{grade=Number(select.value);units=[];reset();render(true);};
+   const school=node('optgroup');school.label='Okul Yolum · Sınıflar';
+   for(const {grade} of catalog){const item=node('option','',grade+'. sınıf');item.value=grade;school.append(item);}
+   const learning=node('optgroup');learning.label='Öğrenme Yolum · CEFR';
+   for(const level of levels){const item=node('option','',level+' seviyesi');item.value=level;learning.append(item);}
+   select.append(school,learning);
+   if(!grade)grade=levels[0];
+   select.value=grade;
+   select.onchange=()=>{grade=levels.includes(select.value)?select.value:Number(select.value);units=[];reset();render(true);if(isLevel())void loadLevels();};
    gradeLabel.append(select);
    const unitField=node('div','dm-ws-field');
-   const choose=button(units.length?units.length+' ünite seçili':'Ünite seç',chooseUnits,'dm-ws-unit-trigger');
+   const choose=button(units.length?units.length+(isLevel()?' tema seçili':' ünite seçili'):(isLevel()?'Tema seç':'Ünite seç'),chooseUnits,'dm-ws-unit-trigger');
    choose.setAttribute('aria-haspopup','dialog');
-   choose.disabled=!grade;
-   unitField.append(node('span','','Üniteler'),choose);
+   choose.disabled=!grade||isLevel()&&!curriculum;
+   unitField.append(node('span','',isLevel()?'Temalar':'Üniteler'),choose);
+   if(isLevel()&&levelLoading)unitField.append(node('p','dm-ws-status','Temalar yükleniyor…'));
+   if(isLevel()&&levelError)unitField.append(node('p','dm-ws-status',levelError),button('Tekrar dene',()=>void loadLevels()));
+   if(isLevel()&&!levelLoading&&!levelError&&!curriculum)queueMicrotask(()=>{if(valid()&&isLevel()&&!levelLoading&&!curriculum)void loadLevels();});
+   if(isLevel()&&curriculum)unitField.append(button('Tüm temaları seç',()=>{units=unitList();reset();render(true);}));
    if(units.length){
     const selected=node('ul','dm-ws-selected-units');
     selected.setAttribute('aria-label','Seçili üniteler');
@@ -307,7 +326,7 @@
    }
    if(operation)for(const control of [select,choose,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
    content.append(gradeLabel,unitField,counts,visuals,node('p','dm-ws-summary',selectionSummary()));
-   if(!catalog.length)content.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
+   if(!catalog.length&&!isLevel())content.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
    if(issue){
     const {available}=issue;
     const box=node('section','dm-ws-issue');
@@ -321,7 +340,7 @@
      count=available.length;custom=!quickCounts.includes(count);
      void create(previous);
     },'dm-ws-primary'));
-    alternatives.append(button('Ünite Ekle',chooseUnits));
+    alternatives.append(button(isLevel()?'Tema Ekle':'Ünite Ekle',chooseUnits));
     if(illustrated)alternatives.append(button('Görselsize Geç',()=>{illustrated=false;reset();void create();}));
     box.append(alternatives);
     content.append(box);
@@ -334,7 +353,7 @@
   }
   function selectionSummary(){
    const amount=Number.isInteger(count)&&count>0&&count<=maximum?count+' soru':'1–50 soru seç';
-   return [grade&&grade+'. sınıf',units.length+' ünite',amount].filter(Boolean).join(' · ');
+   return [grade&&label(),units.length+(isLevel()?' tema':' ünite'),amount].filter(Boolean).join(' · ');
   }
   function assignWorksheet(){
    const {blocks}=window.DMTeacherWorksheetQuestions.printable(questions);
@@ -352,7 +371,8 @@
      send.disabled=true;select.disabled=true;due.disabled=true;note.disabled=true;
      status.textContent='Gönderiliyor…';send.textContent='Gönderiliyor…';
      try{
-      const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:'worksheet',grade,questions:deck,dueDate:due.value,note:note.value});
+      const targetGrade=Number(select.selectedOptions[0]?.dataset.grade);
+      const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:'worksheet',grade:targetGrade,...(isLevel()?{level:grade}:{}),questions:deck,dueDate:due.value,note:note.value});
       if(!valid()||!d.open)return;
       status.textContent='✓ '+result.studentCount+' öğrenciye gönderildi. Öğrenciler Benim Merkezim → Ödevlerim’den çözebilir.';
       send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
@@ -363,10 +383,10 @@
     d.append(form,send);
     void Promise.resolve().then(()=>classes()).then(list=>{
      if(!valid()||!d.open)return;
-     const eligible=list.filter(c=>Number(c.classNo)===grade&&(c.students||[]).length);
-     for(const c of eligible){const option=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');option.value=c.id;select.append(option);}
+     const eligible=list.filter(c=>(isLevel()||Number(c.classNo)===grade)&&(c.students||[]).length&&Number(c.classNo)>=1&&Number(c.classNo)<=8);
+     for(const c of eligible){const option=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');option.value=c.id;option.dataset.grade=String(c.classNo);select.append(option);}
      select.disabled=!eligible.length;send.disabled=!eligible.length;
-     status.textContent=eligible.length?'':'Bu seviyede öğrenci bulunan bağlı sınıf yok.';
+     status.textContent=eligible.length?(isLevel()?grade+' içeriğini göndermek istediğin bağlı sınıfı seç.':''):'Öğrenci bulunan uygun bağlı sınıf yok.';
     }).catch(e=>{if(d.open)status.textContent=e.message||'Sınıflar yüklenemedi.';});
    });
    dialog.addEventListener('cancel',e=>{if(dialog.querySelector('.dm-ws-primary')?.textContent==='Gönderiliyor…')e.preventDefault();});

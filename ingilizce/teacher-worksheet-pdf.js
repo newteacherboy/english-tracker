@@ -48,7 +48,8 @@
   const measure=createPDF(), size=grade<=3?3.9:3.6;
   const units=[...new Set(questions.map(question=>question.unit))];
   const titles=units.map(unitTitle).join(' / ');
-  const subtitle=grade+'. sınıf · '+(titles.length<=170?titles:units.length+' ünite');
+  const level=['A1','A2','B1','B2'].includes(grade);
+  const subtitle=(level?grade+' seviyesi':grade+'. sınıf')+' · '+(titles.length<=170?titles:units.length+(level?' tema':' ünite'));
   function layout(key){
    const title=key?'Cevap Anahtarı':'İngilizce Çalışma Kâğıdı';
    const pages=[],items=key?answers:blocks;

@@ -2,7 +2,8 @@
 const imageRoot='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/word-images/';
 const clean=(v,max)=>typeof v==='string'&&v.trim()&&v.length<=max?v.trim():null;
 export function worksheetAssignment(b){
- const grade=Number(b.grade),deck=b.questions;
+ const grade=Number(b.grade),deck=b.questions,level=b.level==null?'':b.level;
+ if(level!==''&&!['A1','A2','B1','B2'].includes(level))return null;
  if(!Number.isInteger(grade)||grade<1||grade>8||!Array.isArray(deck)||deck.length<1||deck.length>50)return null;
  const questions=[];
  for(const q of deck){
@@ -23,10 +24,10 @@ export function worksheetAssignment(b){
   }
   questions.push({kind:q.kind,prompt,hint,choices,image,correct:q.correct});
  }
- return {kind:'ders',title:grade+'. Sınıf · İngilizce Çalışma Kâğıdı',payload:{contentType:'worksheet',grade,questions}};
+ return {kind:'ders',title:(level?level+' Seviyesi':grade+'. Sınıf')+' · İngilizce Çalışma Kâğıdı',payload:{contentType:'worksheet',grade,...(level?{level}:{}),questions}};
 }
 export function worksheetPublic(payload){
- return {grade:payload.grade,questions:payload.questions.map(({correct,...q})=>q)};
+ return {grade:payload.grade,...(payload.level?{level:payload.level}:{}),questions:payload.questions.map(({correct,...q})=>q)};
 }
 export function gradeWorksheet(payload,answers){
  const qs=payload?.questions;
