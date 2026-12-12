@@ -128,7 +128,7 @@
   {id:'picture',label:'Görseli tanı',description:'Resme uygun İngilizce sözcüğü seç.',visual:true},
   {id:'matchText',label:'Kelime – anlam eşleştirme',description:'Karşılıklı iki listede doğru anlamları eşleştir.',matching:true},
   {id:'matchImage',label:'Görsel – kelime eşleştirme',description:'Resimlerle karşılarındaki sözcükleri eşleştir.',visual:true,matching:true},
-  {id:'missing',label:'Eksik harfleri tamamla',description:'Türkçe anlamdan yararlanarak eksik harfi bul.'},
+  {id:'missing',label:'Eksik harfleri tamamla',description:'Eksik harfi doğru seçenekle tamamla.'},
   {id:'scramble',label:'Kelimeyi kur',description:'Karışık harflerin doğru sıralanmış biçimini seç.'},
   {id:'sentence',label:'Cümle çevirisi',description:'Kaynak cümleyi oku ve Türkçe karşılığını seç.'},
   {id:'blank',label:'Cümlede boşluk doldurma',description:'Hazır ve doğrulanmış cümle kalıplarını tamamla.'}
@@ -174,7 +174,7 @@
     const tc=choicesFor(word,'tr',lexical),ec=choicesFor(word,'en',lexical);
     emit(word,'enTr','quiz',en,'Türkçe karşılığını seç.',tr,tc);
     if(trCounts.get(key(tr,'tr'))===1){
-     emit(word,'trEn','quiz',tr,'İngilizce karşılığını seç.',en,ec);
+     emit(word,'trEn','quiz','___ = '+tr,'',en,ec);
      if(en.length<=75&&tr.length<=75)emit(word,'matchText','quiz',en,'Türkçe anlamıyla eşleştir.',tr,tc);
     }
     if(word.src&&imageCounts.get(word.src)===1&&en.length<=75){
@@ -185,15 +185,15 @@
      const chars=[...en],index=1+Math.floor(random()*(chars.length-2)),letter=chars[index],lower=letter.toLowerCase();
      const alternatives=shuffle([...('aeiou'.includes(lower)?'aeiou':'bcdfghjklmnpqrstvwxyz')].filter(c=>c!==lower),random).slice(0,3);
      const adapt=c=>letter===letter.toUpperCase()?c.toUpperCase():c;
-     const masked=en.slice(0,index)+'__'+en.slice(index+1);
-     emit(word,'missing','blank',masked,'Eksik harfi seç.',letter,[letter,...alternatives.map(adapt)],tr);
+     const masked=en.slice(0,index)+'_'+en.slice(index+1);
+     emit(word,'missing','blank',masked,'Eksik harfi seç.',letter,[letter,...alternatives.map(adapt)]);
      if(new Set(chars.map(c=>c.toLowerCase())).size>=3){
       const variations=new Set([en]);
       for(let k=0;k<32&&variations.size<5;k++)variations.add(shuffle(chars,random).join(''));
       const wrong=[...variations].filter(s=>key(s,'tr')!==key(en,'tr'));
       if(wrong.length>=3){
-       const prompt=wrong[0].split('').join(' · ');
-       emit(word,'scramble','quiz',prompt,'Harfleri doğru sırala.',en,[en,...wrong.slice(1,4)],tr);
+       const prompt=wrong[0].split('').join('  ');
+       emit(word,'scramble','quiz',prompt,'Harfleri doğru sırala.',en,[en,...wrong.slice(1,4)]);
       }
      }
     }
@@ -242,12 +242,7 @@
     const amount=remaining===5?3:remaining>4?4:remaining;
     const group=questions.slice(i,i+amount),values=group.map(q=>q.answer);
     if(new Set(values.map(v=>key(v,'tr'))).size!==values.length)throw Error('Eşleştirme seçenekleri tekrarlanıyor.');
-    if(amount===2){
-     const extra=group.flatMap(q=>q.choices).find(v=>!values.some(a=>key(a,'tr')===key(v,'tr')));
-     if(!extra)throw Error('Eşleştirme için yeterli seçenek yok.');
-     values.push(extra);
-    }
-    const choices=[...values.slice(1),values[0]];
+     const choices=[...values.slice(1),values[0]];
     const entries=group.map((q,j)=>({...q,number:i+j+1,letter:labels[choices.indexOf(q.answer)]}));
     blocks.push({kind:'match',type:first.type,questions:entries,choices});answers.push(...entries);i+=amount;
    }else{
@@ -260,7 +255,7 @@
  function assignmentDeck(questions){
   const {blocks}=printable(questions);
   return blocks.flatMap(q=>q.kind==='match'?q.questions.map(m=>({
-   kind:q.type==='matchText'?'quiz':'match',
+   kind:q.type==='matchText'?'matchText':'match',
    prompt:q.type==='matchText'?'Türkçe anlamıyla eşleştir: '+m.en:'Görseli doğru sözcükle eşleştir.',
    hint:'',image:q.type==='matchText'?'':m.src,choices:q.choices,correct:q.choices.indexOf(m.answer)
   })):[{kind:q.kind,prompt:q.instruction?q.instruction+' '+q.prompt:q.kind==='quiz'&&!q.type?'Türkçe karşılığını seç: '+q.prompt:q.prompt,hint:q.hint||'',image:q.src||'',choices:q.choices,correct:q.choices.indexOf(q.answer)}]);

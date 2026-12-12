@@ -40,7 +40,8 @@ function normalize(topic,data,selected){
 }
 function compose({topics,level,category,selected,bilingual,compact,brandImage},factory){
  const measure=factory(),pt=72/25.4,left=13,right=197,gap=8,cw=(right-left-gap)/2,pages=[],pageSections=[];
- const title=level+' · '+categories[category]+' Ders Anlatım Föyü',size=compact?3.9:4.25;
+ const title=level+' · '+categories[category]+' Ders Anlatım Föyü';
+ let size=compact?3.85:4.1;
  const themes={
   contents:{name:'İçindekiler',tag:'DERS KİTABI',ink:'#225e65',tint:'#edf7f6'},
   lesson:{name:'Konu Anlatımı',tag:'01  /  ÖĞREN',ink:'#a8323e',tint:'#fff0ed'},
@@ -49,7 +50,7 @@ function compose({topics,level,category,selected,bilingual,compact,brandImage},f
   key:{name:'Cevap Anahtarı',tag:'04  /  KONTROL ET',ink:'#285c86',tint:'#eef5fa'}
  };
  let page,y,top,col,x,edge,mode='wide',section,topic='',continued=false;
- const bottom=250;
+ const bottom=273;
  function text(value,x,y,em=size,style='normal',color='#233044'){page.push({type:'text',value:String(value),x,y,size:em,style,color});}
  function line(x,y,x2,y2=y,color='#dce2e6'){page.push({type:'line',x,y,x2,y2,color});}
  function rect(x,y,width,height,fill,stroke){page.push({type:'rect',x,y,width,height,fill,stroke});}
@@ -60,95 +61,135 @@ function compose({topics,level,category,selected,bilingual,compact,brandImage},f
   text('Diji-Medu',left,11,4.3,'bold','#c4313b');
   text(level+'  ·  '+categories[category],left+42,11,3.6,'bold','#4e5c69');
   line(left,16,right,16,'#e1e4e8');
-  const topicLines=wrap(topic||title,right-left-14,6,'bold');
-  const panelH=26+topicLines.length*7.3;
-  rect(left,20,right-left,panelH,theme.tint);rect(left,20,2.5,panelH,theme.ink);
-  text(theme.tag,left+7,27.5,3.5,'bold',theme.ink);
-  text(theme.name+(continued?' · Devam':''),left+7,37,7,'bold',theme.ink);
-  for(const [i,row] of topicLines.entries())text(row,left+7,45+i*7.3,6,'bold','#233044');
-  top=20+panelH+8;column(0);
+  const topicLines=wrap(topic||title,right-left-12,5.2,'bold');
+  const panelH=13+topicLines.length*6;
+  rect(left,19,right-left,panelH,theme.tint);rect(left,19,2,panelH,theme.ink);
+  text(theme.name+(continued?' · Devam':''),left+6,26,5.2,'bold',theme.ink);
+  text(theme.tag,right-47,25.7,3,'bold',theme.ink);
+  for(const [i,row] of topicLines.entries())text(row,left+6,33+i*6,5.2,'bold','#233044');
+  top=19+panelH+5;column(0);
   if(mode==='columns')line(left+cw+gap/2,top-4,left+cw+gap/2,bottom,'#e1e4e8');
  }
  function begin(kind,name,columns=false){section=kind;topic=name;mode=columns?'columns':'wide';continued=false;newPage();continued=true;}
  function advance(){if(mode==='columns'&&col===0)column(1);else newPage();}
  function ensure(h){if(h>bottom-top)throw Error('Bir içerik bloğu sayfaya sığmadı.');if(y+h>bottom)advance();}
- function para(v,em=size,style='normal',color='#233044',after=2){
-  for(const row of wrap(v,edge-x,em,style)){ensure(em+1.6);text(row,x,y+em,em,style,color);y+=em+1.6;}y+=after;
+ function para(v,em=size,style='normal',color='#233044',after=1.2){
+  for(const row of wrap(v,edge-x,em,style)){ensure(em+.95);text(row,x,y+em,em,style,color);y+=em+.95;}y+=after;
  }
  function heading(v){
-  const em=size+1.6,rows=wrap(v,edge-x-10,em,'bold'),h=rows.length*(em+1.1)+7;
-  ensure(h+size+2);rect(x,y,3,h-2,themes[section].ink);
-  rows.forEach((row,i)=>text(row,x+7,y+em+1+i*(em+1.1),em,'bold',themes[section].ink));y+=h;
+  const em=size+1.15,rows=wrap(v,edge-x-6,em,'bold'),h=rows.length*(em+.8)+3;
+  ensure(h+size+1);rect(x,y+1,1.5,h-2,themes[section].ink);
+  rows.forEach((row,i)=>text(row,x+4,y+em+.6+i*(em+.8),em,'bold',themes[section].ink));y+=h;
  }
  function example(e,i){
-  const en=wrap(e.en,edge-x-22,size+.45,'bold'),tr=bilingual&&e.tr?wrap(e.tr,edge-x-22,size,'normal'):[];
-  const h=8+en.length*(size+2)+tr.length*(size+1.7);
-  if(h>bottom-top){para((i+1)+'. '+e.en,size+.45,'bold');if(tr.length)para(e.tr);return;}
-  ensure(h+4);rect(x,y,edge-x,h,i%2===0?themes.examples.tint:'#f7f9fa');
-  rect(x+3,y+3,11,9,'#12695e');text(String(i+1).padStart(2,'0'),x+4.5,y+9,3.7,'bold','#ffffff');
-  let yy=y+3+size+.45;for(const row of en){text(row,x+18,yy,size+.45,'bold','#1d514d');yy+=size+2;}
-  for(const row of tr){text(row,x+18,yy,size,'normal','#4e5c69');yy+=size+1.7;}y+=h+4;
+  const en=wrap(e.en,edge-x-15,size+.25,'bold'),tr=bilingual&&e.tr?wrap(e.tr,edge-x-15,size-.15,'normal'):[];
+  const h=4+en.length*(size+1)+tr.length*(size+.75);
+  if(h+2>bottom-top){para((i+1)+'. '+e.en,size+.25,'bold');if(tr.length)para(e.tr);return;}
+  ensure(h+2);rect(x,y,edge-x,h,i%2===0?themes.examples.tint:'#f7f9fa');
+  text(String(i+1).padStart(2,'0'),x+2,y+size+1.2,size-.15,'bold','#12695e');
+  let yy=y+size+1.3;for(const row of en){text(row,x+12,yy,size+.25,'bold','#1d514d');yy+=size+1;}
+  for(const row of tr){text(row,x+12,yy,size-.15,'normal','#4e5c69');yy+=size+.75;}y+=h+2;
  }
  function questionCard(q,i){
-  const theme=themes.test,em=compact?3.65:3.95,w=edge-x-8;
-  const prompt=wrap(q.prompt,w,em+.45,'bold'),hint=bilingual&&q.hint?wrap(q.hint,w,em-.25):[];
-  const body=q.tokens?wrap(q.tokens.join('  /  '),w,em):q.choices.flatMap((v,j)=>wrap('ABCDEF'[j]+') '+v,w,em));
-  const h=13+prompt.length*(em+1.7)+hint.length*(em+1.4)+body.length*(em+1.4)+(q.tokens?13:0);
-  ensure(h+4);
-  rect(x,y,edge-x,h,'#ffffff','#d9dce9');rect(x,y,edge-x,10,theme.tint);
-  text('SORU '+String(i+1).padStart(2,'0'),x+4,y+6.7,3.5,'bold',theme.ink);
-  let yy=y+12;
-  for(const row of prompt){text(row,x+4,yy+em+.45,em+.45,'bold');yy+=em+1.7;}
-  for(const row of hint){text(row,x+4,yy+em-.25,em-.25,'normal','#546270');yy+=em+1.4;}
-  for(const row of body){text(row,x+4,yy+em,em);yy+=em+1.4;}
-  if(q.tokens){line(x+4,yy+9,edge-4,yy+9,'#9da9b7');}
-  y+=h+4;
+  const theme=themes.test,em=size-.1,w=edge-x-5;
+  const prompt=wrap((i+1)+'. '+q.prompt,w,em+.3,'bold'),hint=bilingual&&q.hint?wrap(q.hint,w,em-.3):[];
+  const opts=q.choices?.map((v,j)=>'ABCDEF'[j]+') '+v)||[];
+  const pair=!q.tokens&&opts.every(v=>wrap(v,(w-3)/2,em).length===1);
+  const body=q.tokens?wrap(q.tokens.join(' / '),w,em):pair?Array.from({length:Math.ceil(opts.length/2)},(_,j)=>[opts[j*2],opts[j*2+1]]):opts.flatMap(v=>wrap(v,w,em));
+  const h=4+prompt.length*(em+1.2)+hint.length*(em+.8)+body.length*(em+1)+(q.tokens?7:0);
+  if(h+2>bottom-top){
+   para((i+1)+'. '+q.prompt,em+.3,'bold',theme.ink);
+   if(bilingual&&q.hint)para(q.hint,em-.3);
+   if(q.tokens){para(q.tokens.join(' / '),em);ensure(7);line(x,y+5,edge,y+5);y+=7;}
+   else opts.forEach(v=>para(v,em,'normal','#233044',.4));
+   return;
+  }
+  ensure(h+2);
+  rect(x,y,edge-x,h,'#ffffff','#e1ddeb');
+  let yy=y+2;
+  for(const row of prompt){text(row,x+2.5,yy+em+.3,em+.3,'bold',theme.ink);yy+=em+1.2;}
+  for(const row of hint){text(row,x+2.5,yy+em-.3,em-.3,'normal','#546270');yy+=em+.8;}
+  for(const row of body){
+   if(pair){text(row[0],x+2.5,yy+em,em);if(row[1])text(row[1],x+2.5+(w+3)/2,yy+em,em);}
+   else text(row,x+2.5,yy+em,em);
+   yy+=em+1;
+  }
+  if(q.tokens)line(x+2.5,yy+4,edge-2.5,yy+4,'#9da9b7');
+  y+=h+2;
  }
  function table(rows){
   for(const [i,row] of rows.entries()){
    if(!row.length)continue;
    const cell=(edge-x)/row.length;
    const content=row.map(v=>wrap(v,Math.max(2,cell-5),size-.25,i===0?'bold':'normal'));
-   const h=Math.max(...content.map(c=>c.length))*(size+1.25)+5;
+   const h=Math.max(...content.map(c=>c.length))*(size+.8)+2.5;
    if(h>bottom-top){para(row.join(' | '));continue;}
    ensure(h);rect(x,y,edge-x,h,i===0?themes.lesson.ink:i%2?themes.lesson.tint:'#f8f9fa');
    for(let j=0;j<content.length;j++){
     if(j)line(x+j*cell,y,x+j*cell,y+h,i===0?'#ffffff':'#e2e5e8');
-    for(let k=0;k<content[j].length;k++)text(content[j][k],x+j*cell+2.5,y+size+1.5+k*(size+1.25),size-.25,i===0?'bold':'normal',i===0?'#ffffff':'#233044');
+    for(let k=0;k<content[j].length;k++)text(content[j][k],x+j*cell+2.5,y+size+.4+k*(size+.8),size-.25,i===0?'bold':'normal',i===0?'#ffffff':'#233044');
    }
    y+=h;
-  }y+=4;
+  }y+=2;
+ }
+ // Try a readable font and both column modes before allowing a continuation page.
+ // No question, translation, table row, or explanation is truncated.
+ function fitSection(kind,name,preferredColumns,draw){
+  const initial=pages.length;let best=null;
+  const sizes=compact?[3.85,3.6,3.35,3.15]:[4.1,3.85,3.6,3.35,3.15];
+  const modes=[preferredColumns,!preferredColumns];
+  for(const em of sizes){
+   for(const columns of modes){
+    pages.length=initial;pageSections.length=initial;size=em;
+    try{
+     begin(kind,name,columns);draw();
+     const result={pages:pages.slice(initial),sections:pageSections.slice(initial),em};
+     if(!best||result.pages.length<best.pages.length)best=result;
+     if(result.pages.length===1){best=result;break;}
+    }catch(e){if(!/sığmadı/.test(e.message))throw e;}
+   }
+   if(best?.pages.length===1)break;
+  }
+  if(!best)throw Error('Bu bölüm okunabilir biçimde yerleştirilemedi: '+name);
+  pages.length=initial;pageSections.length=initial;pages.push(...best.pages);pageSections.push(...best.sections);
  }
  if(topics.length>1){
-  begin('contents','Ders Kitabı');
-  para(topics.length+' konu · '+level+' seviyesi',5,'bold','#225e65',7);
-  topics.forEach((t,i)=>{heading(String(i+1).padStart(2,'0')+'  '+t.konuAdi);});
+  fitSection('contents','Ders Kitabı',false,()=>{
+   para(topics.length+' konu · '+level+' seviyesi',size+.5,'bold','#225e65',3);
+   topics.forEach((t,i)=>para(String(i+1).padStart(2,'0')+'  '+t.konuAdi,size,'bold','#225e65'));
+  });
  }
  for(const [index,t] of topics.entries()){
   const name=(index+1)+'. '+t.konuAdi;
   if(selected.has('lesson')||selected.has('rules')){
-   begin('lesson',name);
-   for(const b of t.blocks){
-    if(b.kind==='table'){if(selected.has('rules'))table(b.rows);}
-    else if(selected.has('lesson')){if(b.kind==='heading')heading(b.text);else para(b.text);}
-   }
+   fitSection('lesson',name,false,()=>{
+    for(const b of t.blocks){
+     if(b.kind==='table'){if(selected.has('rules'))table(b.rows);}
+     else if(selected.has('lesson')){if(b.kind==='heading')heading(b.text);else para(b.text);}
+    }
+   });
   }
   if(selected.has('examples')&&t.examples.length){
-   begin('examples',name);
-   para('Cümleleri oku, anlamlarını incele ve kendi örneğini kur.',size,'normal','#4e5c69',4);
-   t.examples.forEach(example);
+   fitSection('examples',name,true,()=>{t.examples.forEach(example);});
   }
-  if(selected.has('test')&&t.questions.length){begin('test',name,compact);t.questions.forEach(questionCard);}
+  if(selected.has('test')&&t.questions.length){
+   fitSection('test',name,true,()=>{t.questions.forEach(questionCard);});
+  }
  }
  if(selected.has('key')){
-  begin('key','Öğretmen ve öğrenci kontrol sayfası',compact);
-  for(const t of topics){heading(t.konuAdi);t.questions.forEach((q,i)=>{para((i+1)+'. '+q.answer,size,'bold',themes.key.ink,1);if(bilingual&&q.explanation)para(q.explanation,size-.4,'normal','#4e5c69',3);});}
+  // A single topic's answer key is one page whenever the source can fit legibly.
+  for(const [index,t] of topics.entries()){
+   if(!t.questions.length)continue;
+   fitSection('key',(index+1)+'. '+t.konuAdi,true,()=>{
+    t.questions.forEach((q,i)=>{
+     para((i+1)+'. '+q.answer,size,'bold',themes.key.ink,.6);
+     if(bilingual&&q.explanation)para(q.explanation,size-.35,'normal','#4e5c69',1.2);
+    });
+   });
+  }
  }
  if(!pages.length)throw Error('Seçilen bölümlerde yazdırılabilir içerik yok.');
- const last=pages.at(-1);page=last;
- line(left,257,right,257,'#c4313b');text('Diji-Medu',left,265,5.4,'bold','#c4313b');text('Oyunlarla İngilizce Öğren',left,271,3.6,'normal','#224e57');text('dijimedu.com',left,279,4.3,'bold','#224e57');text('app.dijimedu.com',67,279,3.4,'normal','#224e57');
- if(brandImage){const scale=Math.min(34/brandImage.width,30/brandImage.height),width=brandImage.width*scale,height=brandImage.height*scale;last.push({type:'image',value:brandImage.value,x:right-width,y:255+(30-height)/2,width,height});}
- pages.forEach((p,i)=>p.push({type:'text',value:(i+1)+' / '+pages.length,x:181,y:290,size:3.2,style:'normal'}));
+ for(const [i,p] of pages.entries())window.DMTeacherWorksheetPDF.compactFooter(p,i,pages.length,brandImage);
  function blob(){
   const doc=factory();doc.setProperties({title,author:'Diji-Medu'});
   pages.forEach((p,i)=>{if(i)doc.addPage();for(const a of p){
@@ -247,7 +288,7 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
   }else{
    content.append(node('h2','','Ders kitabını hazırla'),node('p','','İngilizce seviyesi'),controls(levels.map(v=>[v,v]),level,v=>{level=v;chosen.clear();reset();}),node('p','','Kategori'),controls(Object.entries(categories),category,v=>{category=v;chosen.clear();reset();}));
    content.append(picker('Konular',current().map(t=>[t.konuAdi,t.konuAdi]),chosen,set=>{chosen=set;},true),picker('PDF içeriği',parts,selected,set=>{selected=set;},false));
-   content.append(node('p','','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur.'),node('p','','Sayfa düzeni'),controls([['compact','Kompakt test (2 sütun)'],['book','Geniş test (1 sütun)']],compact?'compact':'book',v=>{compact=v==='compact';reset();}),status);
+   content.append(node('p','','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur.'),node('p','','Sayfa düzeni'),controls([['compact','Tek sayfaya sığdır'],['book','Daha büyük yazı']],compact?'compact':'book',v=>{compact=v==='compact';reset();}),status);
    if(!catalog.length&&!loading)content.append(button('Tekrar dene',()=>void load()));
    const gen=button('Önizleme Oluştur',()=>void generate(),'dm-ws-primary');gen.disabled=loading||!chosen.size||!selected.size;footer.append(gen);
   }

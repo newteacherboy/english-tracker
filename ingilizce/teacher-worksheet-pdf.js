@@ -127,9 +127,17 @@
      }
      y+=33;options(item.choices,x+1,columnWidth-1,true);
     }else{
-     const heading=item.instruction?item.instruction+' '+item.prompt:item.kind==='quiz'?item.prompt+' – Türkçesini seç.':item.prompt;
-     y=paragraph(item.number+'. '+heading,x,y,columnWidth,size,'bold')+1;
-     if(item.hint)y=paragraph(item.hint,x+1,y,columnWidth-1,size-.35)+.5;
+     const typed=!!item.type;
+     if(typed&&item.kind!=='picture'){
+      const prominent=['missing','scramble','enTr','trEn'].includes(item.type)?size+1.15:size+.55;
+      const prompt=item.type==='scramble'?item.prompt.toUpperCase():item.prompt;
+      y=paragraph(item.number+'. '+prompt,x,y,columnWidth,prominent,'bold')+.8;
+      if(item.instruction)y=paragraph(item.instruction,x+1,y,columnWidth-1,size-.5)+.6;
+     }else{
+      const heading=item.instruction?item.instruction+' '+item.prompt:item.kind==='quiz'?item.prompt+' – Türkçesini seç.':item.prompt;
+      y=paragraph(item.number+'. '+heading,x,y,columnWidth,size,'bold')+1;
+     }
+     if(item.hint&&!['missing','scramble'].includes(item.type))y=paragraph(item.hint,x+1,y,columnWidth-1,size-.35)+.5;
      if(item.kind==='picture'){
       const imageW=25,start=y;image(item,x,y-2,imageW,24);
       options(item.choices,x+imageW+3,columnWidth-imageW-3,false);
@@ -152,27 +160,13 @@
    let index=0;
    do{
     const first=pages.length===0;
-    newPage(first);let next=fill(index,251);
-    const last=next===items.length;
-    if(!last){
-     newPage(first);next=fill(index,278,true);
-     if(next===index)throw Error('Bir soru iki sütunlu sayfaya sığmıyor. Soruyu değiştirip tekrar dene.');
-    }
-    line(left+columnWidth+gap/2,top-3,left+columnWidth+gap/2,last?251:278,'#e0e1e5');
+    newPage(first);
+    const next=fill(index,273);
+    if(next===index&&index<items.length)throw Error('Bir soru iki sütunlu sayfaya sığmıyor. Soruyu değiştirip tekrar dene.');
+    line(left+columnWidth+gap/2,top-3,left+columnWidth+gap/2,273,'#e0e1e5');
     pages.push(page);index=next;
    }while(index<items.length);
-   const last=pages[pages.length-1];
-   last.push({type:'line',x:left,y:257,x2:right,y2:257,color:'#c4313b'},
-    {type:'text',value:'Diji-Medu',x:left,y:265,size:5.4,style:'bold',color:'#c4313b'},
-    {type:'text',value:'Oyunlarla İngilizce Öğren',x:left,y:271,size:3.6,style:'normal',color:'#224e57'},
-    {type:'text',value:'dijimedu.com',x:left,y:279,size:4.3,style:'bold',color:'#224e57'},
-    {type:'text',value:'app.dijimedu.com',x:67,y:279,size:3.4,style:'normal',color:'#224e57'});
-   if(brandImage){
-    const scale=Math.min(34/brandImage.width,30/brandImage.height);
-    const w=brandImage.width*scale,h=brandImage.height*scale;
-    last.push({type:'image',value:brandImage.value,x:right-w,y:255+(30-h)/2,width:w,height:h});
-   }
-   for(const [index,items] of pages.entries())items.push({type:'text',value:(index+1)+' / '+pages.length,x:181,y:290,size:3.2,style:'normal'});
+   for(const [index,items] of pages.entries())compactFooter(items,index,pages.length,brandImage);
    return {title,pages};
   }
 
@@ -193,6 +187,16 @@
   return {student:layout(false),key:layout(true),blob};
  }
 
+ function compactFooter(items,index,total,brandImage){
+  items.push({type:'line',x:12,y:279,x2:198,y2:279,color:'#e2b4b8'},
+   {type:'text',value:'Diji-Medu',x:12,y:285,size:3.3,style:'bold',color:'#c4313b'},
+   {type:'text',value:'dijimedu.com  ·  app.dijimedu.com',x:37,y:285,size:3,style:'normal',color:'#224e57'},
+   {type:'text',value:(index+1)+' / '+total,x:178,y:285,size:3,style:'normal',color:'#546270'});
+  if(brandImage){
+   const scale=Math.min(12/brandImage.width,12/brandImage.height),w=brandImage.width*scale,h=brandImage.height*scale;
+   items.push({type:'image',value:brandImage.value,x:165-w,y:280+(12-h)/2,width:w,height:h});
+  }
+ }
  function pageElement(items,label){
   const ns='http://www.w3.org/2000/svg';
   const node=(tag,attrs)=>{
@@ -215,5 +219,5 @@
   return svg;
  }
 
- window.DMTeacherWorksheetPDF={engine,compose,pageElement};
+ window.DMTeacherWorksheetPDF={engine,compose,pageElement,compactFooter};
 })();

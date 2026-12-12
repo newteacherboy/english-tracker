@@ -257,14 +257,14 @@ function dmOpenWorksheet(){
  async function assets(){
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
-   load('teacher-worksheet-questions.js?v=worksheet-types-8'),
+   load('teacher-worksheet-questions.js?v=worksheet-compact-9'),
    load('teacher-worksheet.css?v=worksheet-types-8',true),
-   load('teacher-worksheet-pdf.js?v=worksheet-types-8')
+   load('teacher-worksheet-pdf.js?v=worksheet-compact-9')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
    load('teacher-worksheet.js?v=worksheet-types-8'),
-   load('teacher-lesson-book.js?v=lesson-book-design-3')
+   load('teacher-lesson-book.js?v=lesson-book-compact-4')
   ]);
  }
  dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});

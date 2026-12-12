@@ -7,9 +7,9 @@ export function worksheetAssignment(b){
  if(!Number.isInteger(grade)||grade<1||grade>8||!Array.isArray(deck)||deck.length<1||deck.length>50)return null;
  const questions=[];
  for(const q of deck){
-  if(!q||!['quiz','blank','picture','match'].includes(q.kind))return null;
+  if(!q||!['quiz','blank','picture','match','matchText'].includes(q.kind))return null;
   const prompt=clean(q.prompt,250),hint=q.hint?clean(q.hint,250):'';
-  if(!prompt||hint===null||!Array.isArray(q.choices)||q.choices.length<3||q.choices.length>4)return null;
+  if(!prompt||hint===null||!Array.isArray(q.choices)||q.choices.length<(['match','matchText'].includes(q.kind)?2:3)||q.choices.length>4)return null;
   const choices=q.choices.map(c=>clean(c,250));
   if(choices.some(c=>!c)||new Set(choices.map(c=>c.normalize('NFC').toLocaleLowerCase('tr'))).size!==choices.length||!Number.isInteger(q.correct)||q.correct<0||q.correct>=choices.length)return null;
   let image='';
