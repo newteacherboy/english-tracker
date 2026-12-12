@@ -245,3 +245,50 @@ html[data-dm-theme="night"] #rtProfileBackdrop .dm-centre-b-hero {
   border-color:#594179;
   color:#fff7ff;
 }
+
+/* Leave only a slim rim of the membership artwork around the portrait. */
+#rtProfileBackdrop .dm-centre-b-avatar[data-dm-avatar-tier="pro"] {
+  --dm-gem-ring:polygon(evenodd,32% 0%,68% 0%,86% 14%,100% 32%,100% 68%,86% 86%,68% 100%,32% 100%,14% 86%,0% 68%,0% 32%,14% 14%,33% 4%,17% 17%,4% 33%,4% 67%,17% 83%,33% 96%,67% 96%,83% 83%,96% 67%,96% 33%,83% 17%,67% 4%,33% 4%);
+}
+#rtProfileBackdrop .dm-centre-b-avatar[data-dm-avatar-tier="premium_pro"] {
+  --dm-gem-ring:polygon(evenodd,29% 0%,71% 0%,100% 29%,100% 71%,71% 100%,29% 100%,0% 71%,0% 29%,30% 4%,4% 30%,4% 70%,30% 96%,70% 96%,96% 70%,96% 30%,70% 4%,30% 4%);
+}
+#rtProfileBackdrop .dm-centre-b-avatar[data-dm-avatar-tier] > .dm-avatar-frame::after { inset-inline:45%;height:12%; }
+
+@layer approvedAdventureDock {
+  @media (max-width:760px) {
+    html body #rtProfileBackdrop.pa-cards-backdrop:has(.dm-centre-b-hero) {
+      inset:0!important;
+      min-height:0!important;
+      padding:max(6px,env(safe-area-inset-top,0px)) 10px var(--dm-profile-dock-space,76px)!important;
+      box-sizing:border-box!important;
+    }
+    html body #rtProfileBackdrop.pa-cards-backdrop .rt-profile.dm-bm-sheet:has(.dm-centre-b-hero) {
+      height:100%!important;
+      max-height:100%!important;
+      min-height:0!important;
+      padding:0 0 5px!important;
+      overflow-y:auto!important;
+      overscroll-behavior:contain;
+    }
+    html body #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) {
+      min-height:0!important;
+      justify-content:flex-start!important;
+      gap:8px!important;
+    }
+  }
+}
+@media (max-width:760px) {
+  #rtProfileBackdrop .dm-centre-b-hero { gap:6px;padding:9px 12px 11px; }
+  #rtProfileBackdrop .dm-centre-b-portrait { padding:0 6px 2px; }
+  #rtProfileBackdrop .dm-centre-b-frame { width:clamp(100px,min(42vw,calc(44dvh - 130px)),180px);padding:2px; }
+  #rtProfileBackdrop .dm-centre-b-copy { gap:3px; }
+  #rtProfileBackdrop .dm-centre-b-name { font-size:clamp(21px,5.5vw,30px); }
+  #rtProfileBackdrop .dm-centre-b-level { padding:2px 12px; }
+  #rtProfileBackdrop .dm-centre-b-progress { height:23px; }
+  #rtProfileBackdrop .dm-centre-b-hero .dm-bm-story-cta { min-height:39px;padding:5px 12px; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-strip { gap:6px; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-tile { min-height:49px!important;padding:3px 2px!important;gap:3px!important; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-row { min-height:40px!important;padding:3px 9px!important; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-ico { width:29px!important;height:29px!important; }
+}
