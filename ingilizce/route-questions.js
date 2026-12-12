@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["creamy", "kremalı", "assets/word-images/dec2026-p89/512/creamy-44a495befbd2.webp"],
+ ["grilled", "ızgara edilmiş", "assets/word-images/dec2026-p89/512/grilled-6a00d0f1ed67.webp"],
+ ["grilled", "ızgarada pişirilmiş", "assets/word-images/dec2026-p89/512/grilled-6a00d0f1ed67.webp"],
+ ["juicy", "sulu", "assets/word-images/dec2026-p89/512/juicy-2206e363fe9f.webp"],
+ ["outer space", "uzay", "assets/word-images/dec2026-p89/512/outer-space-c48d7e373fd2.webp"],
  ["blood pressure", "kan basıncı", "assets/word-images/dec2026-p88/512/blood-pressure-1a177ce0ffa2.webp"],
  ["mind map", "zihin haritası", "assets/word-images/dec2026-p88/512/mind-map-3d91f5e651ae.webp"],
  ["digital detox", "dijital detoks", "assets/word-images/dec2026-p88/512/digital-detox-e1598ee5769d.webp"],
