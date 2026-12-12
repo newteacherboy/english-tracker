@@ -192,6 +192,9 @@ footer a:hover{text-decoration:underline}
 <link rel="stylesheet" href="/landing/oyun-vitrini-layout.css?v=parkur">
 <link rel="stylesheet" href="/landing/parkur-vitrini.css">
 <style>
+.v-mobile-store .v-download[hidden]{display:none!important}
+.v-mobile-store .v-play{max-width:100%;white-space:normal;line-height:1.25;min-height:44px}
+@media(min-width:1001px){.v-mobile-store .v-stage{grid-template-columns:minmax(0,2.75fr) minmax(0,1fr)}}
 .v-role-papi.is-speaking .p-jaw{animation:rolePapiJaw .23s ease-in-out infinite alternate}
 .v-role-papi.is-speaking .p-mouth{animation:rolePapiMouth .23s ease-in-out infinite alternate}
 @keyframes rolePapiJaw{from{transform:translateY(1px)}to{transform:translateY(10px)}}
@@ -231,7 +234,7 @@ footer a:hover{text-decoration:underline}
                 <li><b>🏆</b><span>Üniteyi tamamla</span></li>
               </ol>
             </div>
-            <a class="btn-coral v-play" id="v-join" href="/ingilizce/">▶ Hemen Katıl</a>
+            <a class="btn-coral v-play" id="v-join" href="/ingilizce/">Tarayıcıda Oyna</a>
           </div>
           <div class="v-side-games" aria-label="Öne çıkan oyunlar">
             <a class="v-tile" href="#kelime-golu"><img src="/landing/vitrin-kelime-golu.webp" alt="" width="900" height="600"><span>Kelime <strong>Golü</strong></span></a>
@@ -242,7 +245,6 @@ footer a:hover{text-decoration:underline}
             <a class="v-qr" href="/indir/"><img src="/landing/indir-qr.svg" alt="DijiMedu indirme QR kodu" width="180" height="180"></a>
             <a class="v-store" id="v-google" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce">Google Play’den indir</a>
             <a class="v-store" id="v-apple" href="https://apps.apple.com/tr/app/id6828143078">App Store’dan indir</a>
-            <a class="v-store v-device" id="v-device" href="/indir/" hidden>Hemen indir</a>
           </aside>
         </div>
         <h1 id="vitrin-baslik">DijiMedu ile öğrenmek <em>daha eğlenceli</em></h1>
@@ -365,12 +367,14 @@ footer a:hover{text-decoration:underline}
     (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var android=/Android/i.test(navigator.userAgent);
   var store=ios?'v-apple':android?'v-google':null;
+  var join=document.getElementById('v-join');
   if(store){
-    var download=document.getElementById('v-device');
-    download.href=document.getElementById(store).href;
-    document.getElementById('v-join').href=download.href;
-    download.textContent=ios?'App Store’dan hemen indir':'Google Play’den hemen indir';
-    download.hidden=false;
+    join.href=document.getElementById(store).href;
+    join.textContent=ios?"Hemen App Store'dan İndir":"Hemen Play Store'dan İndir";
+    document.documentElement.classList.add('v-mobile-store');
+    document.querySelector('.v-download').hidden=true;
+  }else{
+    join.textContent='Tarayıcıda Oyna';
   }
 
   /* Herkes İçin Tasarlandı rol sekmeleri */
