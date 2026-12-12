@@ -176,7 +176,7 @@
   scrollbar-width: thin;
   color: #101e3a;
 }
-.tb-grade-library:focus-visible { outline-offset: -3px; }
+.teacher-board .tb-grade-library[tabindex="-1"]:focus { outline: none; }
 .tb-library h1, .tb-library h2, .tb-library p { margin: 0; }
 .tb-library h1 { font-size: clamp(30px,4.4vw,74px); font-weight: 900; line-height: 1.04; letter-spacing: -.049em; }
 .tb-library .tb-art { width: 100%; height: 100%; display: block; overflow: hidden; pointer-events: none; }
@@ -197,10 +197,10 @@
 .tb-grade-banner > div { position: relative; width: 68%; }
 .teacher-board .tb-grade-papi {
   position: absolute;
-  inset: auto 0 0 auto;
-  width: min(53%,690px);
+  inset: auto 5% 0 auto;
+  width: min(43%,650px);
   height: 110%;
-  mask-image: linear-gradient(to right,transparent,#000 30%);
+  mask-image: linear-gradient(to right,transparent,#000 24%,#000 91%,transparent);
   border-radius: 0 0 clamp(22px,3vw,48px) 0;
   z-index: -1;
 }

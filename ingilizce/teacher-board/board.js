@@ -1,8 +1,14 @@
 const grades = Array.from({ length: 12 }, (_, index) => index + 1);
 const themeArt = ['60 269 506 216', '586 269 499 216', '1106 269 505 216',
   '60 594 506 222', '586 594 499 216', '1106 594 505 222'];
-const art = (asset, bounds, css = '') => `<svg class="tb-art ${css}" viewBox="${bounds}" preserveAspectRatio="${css === 'tb-grade-papi' ? 'xMaxYMax meet' : 'xMidYMid slice'}" aria-hidden="true" focusable="false"><image href="${new URL(`./art/${asset}-reference.webp`, import.meta.url).href}" width="1672" height="941"/></svg>`;
-
+const art = (asset, bounds, css = '') => {
+  const [x, y, width, height] = bounds.split(' ');
+  const ratio = css === 'tb-grade-papi' ? 'xMaxYMax meet' : 'xMidYMid slice';
+  return `<svg class="tb-art ${css}" viewBox="${bounds}" preserveAspectRatio="${ratio}" aria-hidden="true" focusable="false">
+    <svg x="${x}" y="${y}" width="${width}" height="${height}" viewBox="${bounds}" overflow="hidden">
+      <image href="${new URL(`./art/${asset}-reference.webp`, import.meta.url).href}" width="1672" height="941"/>
+    </svg></svg>`;
+};
 const tools = [
   ['focus', 'target', 'Etkinlik'], ['hand', 'hand', 'Kaydır'],
   ['pen', 'pen', 'Kalem'], ['marker', 'marker', 'Vurgu'], ['erase', 'erase', 'Silgi'],
@@ -36,7 +42,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261212-board-library', import.meta.url).href;
+    const css = new URL('./board.css?v=20261212-board-library-v2', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -143,7 +149,7 @@ export async function openBoard({ request, isCurrent }) {
     dialog.classList.remove('tb-presenting');
     shell.innerHTML = libraryHeader() + `<main class="tb-library tb-grade-library" tabindex="-1" autofocus>
       <section class="tb-grade-banner">
-        ${art('class', '985 34 665 349', 'tb-grade-papi')}
+        ${art('class', '1154 34 406 348', 'tb-grade-papi')}
         <div><h1>Sınıfını seç</h1><p>İngilizce ders kitapları</p></div>
       </section>
       <div class="tb-grade-grid">${grades.map((grade) => `<button type="button" data-grade="${grade}" aria-label="${grade}. Sınıf" ${grade === 2 ? '' : 'disabled'}>
