@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["blood pressure", "kan basıncı", "assets/word-images/dec2026-p88/512/blood-pressure-1a177ce0ffa2.webp"],
+ ["mind map", "zihin haritası", "assets/word-images/dec2026-p88/512/mind-map-3d91f5e651ae.webp"],
+ ["digital detox", "dijital detoks", "assets/word-images/dec2026-p88/512/digital-detox-e1598ee5769d.webp"],
+ ["freshwater", "tatlı su", "assets/word-images/dec2026-p88/512/freshwater-dbfebf072585.webp"],
  ["water pollution", "su kirliliği", "assets/word-images/dec2026-p87/512/water-pollution-4a91802d8f53.webp"],
  ["overpopulation", "aşırı nüfus artışı", "assets/word-images/dec2026-p87/512/overpopulation-ae79eeac515c.webp"],
  ["industrialisation", "sanayileşme", "assets/word-images/dec2026-p87/512/industrialisation-5ed50983e891.webp"],
