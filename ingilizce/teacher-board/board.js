@@ -1,7 +1,7 @@
 const grades = ['1', '2', '3', '4', '5', '5c', '6', '7', '7c', '8', '9', '10', '11', '12'];
 const gradeTitle = key => key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
-  const enabled = ['2','3','4','5','5c','6','7','7c','8'].includes(key);
+  const enabled = ['2','3','4','5','5c','6','7','7c','8','9','10'].includes(key);
   const target = key === '5c' ? 'data-action="volumes"' : `data-grade="${key}"`;
   return `<button type="button" ${target} class="${key.endsWith('c') ? 'tb-cyd' : ''}" aria-label="${gradeTitle(key)}" ${enabled ? '' : 'disabled'}>
     <span><strong>${parseInt(key, 10)}.</strong> Sınıf${key.endsWith('c') ? ' ÇYD' : ''}</span>${icon(enabled ? 'arrow' : 'lock')}</button>`;
@@ -48,7 +48,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261212-books-v4', import.meta.url).href;
+    const css = new URL('./board.css?v=20261213-books-v5', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -243,7 +243,7 @@ export async function openBoard({ request, isCurrent }) {
     const bottom = mappedBottom > .94 ? 1 : Math.min(1, mappedBottom + .016);
     const cropHeight = bottom - top;
     // Only split columns when the book defines side-by-side activities.
-    const column = bookKey === '6' && area && area.rect[2] < 1;
+    const column = ['6', '9', '10'].includes(bookKey) && area && area.rect[2] < 1;
     const left = column ? Math.max(0, area.rect[0] - .008) : 0;
     const cropWidth = column ? Math.min(1, area.rect[0] + area.rect[2] + .008) - left : 1;
     const scale = zoomLevels[zoomIndex] * Math.min((space.clientWidth - 24) / (width * cropWidth), (space.clientHeight - 24) / (height * cropHeight));
@@ -413,7 +413,7 @@ export async function openBoard({ request, isCurrent }) {
       try {
         const catalog = catalogs.get(key) ?? await request('teacherBoardCatalog', { book: key });
         if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-        if (!catalog.themes?.length || Number(catalog.grade) !== Number(key[0])) throw Error('Kitap yüklenemedi.');
+        if (!catalog.themes?.length || Number(catalog.grade) !== parseInt(key, 10)) throw Error('Kitap yüklenemedi.');
         catalogs.set(key, catalog);
         book = catalog;
         bookKey = key;
