@@ -716,7 +716,7 @@
       return;
     }
     const panel = sheet(isDuel ? 'Takım Düelloları' : 'Takımın İçin Oyna',
-      '<p class="dm-team-game-bonus">Takım puanı işaretli oyunlarda gerekli sonucu aldığında takımına <strong>+10 puan</strong> kazandırırsın.</p>'+
+      '<p class="dm-team-game-bonus"><span>Takım puanı işaretli oyunlarda hedefi tamamla ve takımına <strong>+10 puan</strong> kazandır.</span></p>'+
       '<div class="dm-team-game-shelf"><div class="dm-dv3-picker-list"></div></div>',isDuel ? 'duel' : 'premium');
     const list = panel.querySelector('.dm-dv3-picker-list');
     for (const game of games) {
