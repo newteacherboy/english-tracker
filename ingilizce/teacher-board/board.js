@@ -1,5 +1,8 @@
 const grades = Array.from({ length: 12 }, (_, index) => index + 1);
-const colors = ['#ffe8e5', '#e2f3ff', '#ebe5ff', '#e0f6ea', '#fff0cc', '#ffe5f2'];
+const themeArt = ['60 269 506 216', '586 269 499 216', '1106 269 505 216',
+  '60 594 506 222', '586 594 499 216', '1106 594 505 222'];
+const art = (asset, bounds, css = '') => `<svg class="tb-art ${css}" viewBox="${bounds}" preserveAspectRatio="${css === 'tb-grade-papi' ? 'xMaxYMax meet' : 'xMidYMid slice'}" aria-hidden="true" focusable="false"><image href="${new URL(`./art/${asset}-reference.webp`, import.meta.url).href}" width="1672" height="941"/></svg>`;
+
 const tools = [
   ['focus', 'target', 'Etkinlik'], ['hand', 'hand', 'Kaydır'],
   ['pen', 'pen', 'Kalem'], ['marker', 'marker', 'Vurgu'], ['erase', 'erase', 'Silgi'],
@@ -11,6 +14,9 @@ const glyphs = {
   marker: '<path d="m4 15 10-10 5 5L9 20l-5 1 1-5m7-9 5 5M3 22h10"/>',
   erase: '<path d="m8 19-4-4a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 7H8Zm-2-9 9 9m-2 0h8"/>',
   undo: '<path d="m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-2"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  book: '<path d="M12 5C9 2 5 2 2 4v15c4-2 7-2 10 1 3-3 6-3 10-1V4c-3-2-7-2-10 1Zm0 0v15"/>',
+  lock: '<rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/>',
   left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
@@ -30,7 +36,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261212-board-tools', import.meta.url).href;
+    const css = new URL('./board.css?v=20261212-board-library', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -69,6 +75,23 @@ export async function openBoard({ request, isCurrent }) {
       <button type="button" data-action="close" aria-label="Sunumları kapat">${icon('close')}</button></header>`;
   }
 
+  function libraryHeader(returnToPage = false) {
+    return `<header class="tb-library-header">
+      <div class="tb-brand">${icon('book')}<strong>Diji<b>Medu</b></strong></div>
+      <span class="tb-library-name">Akıllı Tahta Sunumları</span>
+      ${returnToPage ? `<button type="button" class="tb-library-return" data-action="back">${icon('left')}<span>Sunuma dön</span></button>` : ''}
+      <button type="button" data-action="close" aria-label="Sunumları kapat">${icon('close')}</button>
+    </header>`;
+  }
+
+  function breadcrumb(title) {
+    return `<nav class="tb-crumb" aria-label="Konum">
+      <button type="button" data-action="grades">Sınıflar</button>${icon('right')}
+      ${title ? `<button type="button" data-action="themes">2. Sınıf</button>${icon('right')}<span aria-current="page">${escapeText(title)}</span>`
+        : '<span aria-current="page">2. Sınıf</span>'}
+    </nav>`;
+  }
+
   function rememberPage() {
     positions[theme.id] = getPage().number;
     positions.lastTheme = theme.id;
@@ -83,14 +106,24 @@ export async function openBoard({ request, isCurrent }) {
     const savedIndex = theme.pages.findIndex(page => page.number === saved);
     const pageButton = (page, index) => `<button type="button" data-jump="${index}" ${page.number === saved ? 'class="tb-saved-page"' : ''} aria-label="${page.supplement ? 'Kesme sayfası' : 'Sayfa'} ${page.number}">${page.number}</button>`;
     dialog.classList.remove('tb-presenting');
-    shell.innerHTML = header(`2. Sınıf · ${theme.title}`, true) + `<main class="tb-menu tb-page-menu">
-      <div class="tb-picker-top">
-        <div><p class="tb-kicker">Tema ${theme.id}</p><h2>Sayfa seç</h2></div>
-        ${savedIndex >= 0 ? `<button type="button" class="tb-resume" data-jump="${savedIndex}"><span>Kaldığın yerden devam et</span><strong>Sayfa ${saved} ${icon('right')}</strong></button>` : ''}
-      </div>
-      <div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? '' : pageButton(page, index)).join('')}</div>
-      ${theme.pages.some(page => page.supplement) ? `<h3>Kesme sayfaları</h3><div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? pageButton(page, index) : '').join('')}</div>` : ''}
-    </main>`;
+    shell.innerHTML = libraryHeader(fromPresentation) + `<main class="tb-library tb-page-library">
+      ${breadcrumb(theme.title)}
+      <div class="tb-page-layout">
+        <section class="tb-page-panel">
+          <div class="tb-page-title">${art('page', '66 200 275 216', 'tb-page-papi')}
+            <div><h1>Sayfa seç</h1><p>${escapeText(theme.title)}</p></div>
+          </div>
+          <div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? '' : pageButton(page, index)).join('')}</div>
+          ${theme.pages.some(page => page.supplement) ? `<div class="tb-supplements"><h2>Kesme sayfaları</h2><div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? pageButton(page, index) : '').join('')}</div></div>` : ''}
+        </section>
+        <aside class="tb-page-resume">
+          ${theme.id === 1 ? art('page', '1205 233 425 242', 'tb-resume-art') : art('theme', themeArt[theme.id - 1], 'tb-resume-art tb-resume-theme')}
+          ${savedIndex >= 0 ? `<h2>Kaldığın yer</h2><p>Sayfa ${saved}</p>
+            <button type="button" data-jump="${savedIndex}" aria-label="Kaldığın yerden devam et · Sayfa ${saved}">Devam et ${icon('arrow')}</button>`
+          : `<h2>İlk sayfa</h2><p>Sayfa ${theme.pages[0].number}</p>
+            <button type="button" data-jump="0" aria-label="İlk sayfadan başla">Başla ${icon('arrow')}</button>`}
+        </aside>
+      </div></main>`;
     dialog.dataset.fromPresentation = String(fromPresentation);
   }
 
@@ -103,11 +136,19 @@ export async function openBoard({ request, isCurrent }) {
 
   function showGrades(error = '') {
     theme = null;
+    showingPages = false;
+    area = null;
+    pageLoad++;
+    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
     dialog.classList.remove('tb-presenting');
-    shell.innerHTML = header('Akıllı Tahta Sunumları', false) + `<main class="tb-menu">
-      <div><h2>Sınıfını seç</h2><p>İngilizce ders kitabı</p></div>
-      <div class="tb-grid">${grades.map(grade => `<button type="button" data-grade="${grade}" style="--card:${colors[(grade-1)%colors.length]}" ${grade === 2 ? '' : 'disabled'}>${grade}. Sınıf</button>`).join('')}</div>
-      <p role="status">${escapeText(error)}</p></main>`;
+    shell.innerHTML = libraryHeader() + `<main class="tb-library tb-grade-library" tabindex="-1" autofocus>
+      <section class="tb-grade-banner">
+        ${art('class', '985 34 665 349', 'tb-grade-papi')}
+        <div><h1>Sınıfını seç</h1><p>İngilizce ders kitapları</p></div>
+      </section>
+      <div class="tb-grade-grid">${grades.map((grade) => `<button type="button" data-grade="${grade}" aria-label="${grade}. Sınıf" ${grade === 2 ? '' : 'disabled'}>
+        <span><strong>${grade}.</strong> Sınıf</span>${icon(grade === 2 ? 'arrow' : 'lock')}</button>`).join('')}</div>
+      <p class="tb-library-status" role="status">${escapeText(error)}</p></main>`;
   }
 
   function showThemes() {
@@ -121,11 +162,17 @@ export async function openBoard({ request, isCurrent }) {
     dialog.classList.remove('tb-presenting');
     const last = book.themes.find(item => item.id === positions.lastTheme);
     const savedPage = last?.pages.find(item => item.number === positions[last.id]);
-    shell.innerHTML = header('2. Sınıf · Akıllı Tahta Sunumları', true) + `<main class="tb-menu">
-      <div class="tb-picker-top"><h2>Tema seç</h2>
-        ${savedPage ? `<button type="button" class="tb-resume" data-action="resume"><span>Kaldığın yerden devam et</span><strong>${escapeText(last.title)} · Sayfa ${savedPage.number} ${icon('right')}</strong></button>` : ''}
-      </div><div class="tb-grid tb-themes">${book.themes.map((item, index) =>
-        `<button type="button" data-theme="${index}" style="--card:${colors[index]}"><span>Tema ${item.id}</span>${escapeText(item.title)} <span aria-hidden="true">▶</span></button>`).join('')}</div></main>`;
+    shell.innerHTML = libraryHeader() + `<main class="tb-library tb-theme-library">
+      ${breadcrumb()}
+      <div class="tb-theme-title"><div><h1>Tema seç</h1><p>2. Sınıf İngilizce</p></div>
+        ${savedPage ? `<button type="button" class="tb-theme-resume" data-action="resume">Kaldığın yerden devam et ${icon('arrow')}</button>` : ''}
+      </div>
+      <div class="tb-theme-grid">${book.themes.map((item, index) =>
+        `<button type="button" data-theme="${index}">
+          ${art('theme', themeArt[index], 'tb-theme-art')}
+          <span class="tb-theme-info"><span><small>Tema ${item.id}</small><strong>${escapeText(item.title)}</strong></span><span class="tb-theme-arrow">${icon('arrow')}</span></span>
+        </button>`).join('')}</div>
+      </main>`;
   }
 
   function renderInk() {
@@ -353,6 +400,8 @@ export async function openBoard({ request, isCurrent }) {
     }
     switch (button.dataset.action) {
       case 'close': dialog.close(); break;
+      case 'grades': showGrades(); break;
+      case 'themes': showThemes(); break;
       case 'back':
         if (showingPages && dialog.dataset.fromPresentation === 'true') void showPage();
         else if (theme && showingPages) showThemes();
