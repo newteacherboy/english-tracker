@@ -377,7 +377,7 @@ html[data-dm-theme="night"] body #tab-meduakis.fr-team-view .dm-team-tasks h3 {
   color:#142746!important;
   -webkit-text-fill-color:#142746!important;
 }
-html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-team-rank-points small {
+html[data-dm-theme="night"] body #tab-meduakis .dm-team-ranking .dm-team-rank-points small {
   color:#526780!important;
   -webkit-text-fill-color:#526780!important;
 }

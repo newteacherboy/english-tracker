@@ -254,8 +254,31 @@ body #tab-meduakis.fr-team-view .akis-baslik h2 {
   color: var(--team-ink);
   gap: clamp(10px, 2dvh, 20px);
 }
+#tab-meduakis .dm-team-categories {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid #d5e0ed;
+  border-radius: 14px;
+  background: #f5f2fc;
+}
+#tab-meduakis .dm-team-categories button {
+  min-height: 40px;
+  padding: 4px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #423564;
+  font: 850 clamp(12px, 3.5vw, 15px)/1.2 Nunito, system-ui, sans-serif;
+  cursor: pointer;
+}
+#tab-meduakis .dm-team-categories button[aria-pressed="true"] {
+  background: #5a2cb0;
+  color: #fff;
+}
 #tab-meduakis.fr-team-view .dm-arena-home :is(.dm-team-card,.dm-team-info),
-#tab-meduakis.fr-team-view .dm-arena-home [data-team-action] {
+#tab-meduakis.fr-team-view .dm-arena-home [data-team-action]:not(.dm-team-ranking *) {
   background: #fff;
   color: var(--team-ink);
   border: 1px solid var(--team-line);
