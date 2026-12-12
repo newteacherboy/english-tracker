@@ -60,6 +60,13 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["advise on finances", "mali konularda tavsiye vermek", "assets/word-images/dec2026-p98/512/advise-on-finances-3f86ad110c7c.webp"],
+ ["counsel", "danışmanlık yapmak", "assets/word-images/dec2026-p98/512/counsel-1ece70dc20ac.webp"],
+ ["counsel people", "insanlara danışmanlık yapmak", "assets/word-images/dec2026-p98/512/counsel-1ece70dc20ac.webp"],
+ ["manage a business", "işletme yönetmek", "assets/word-images/dec2026-p98/512/manage-a-business-b89967f045f2.webp"],
+ ["manage", "yönetmek", "assets/word-images/dec2026-p98/512/manage-a-business-b89967f045f2.webp"],
+ ["promote products", "ürünleri tanıtmak", "assets/word-images/dec2026-p98/512/promote-products-2e0a31e79106.webp"],
+ ["promote", "tanıtmak", "assets/word-images/dec2026-p98/512/promote-products-2e0a31e79106.webp"],
  ["Our choir practises in the hall every Tuesday.", "Koromuz her salı salonda prova yapar.", "assets/word-images/dec2026-p97/512/our-choir-practises-in-the-hall-every-tuesday-9b4b003545e8.webp"],
  ["There are two labs on the first floor.", "Birinci katta iki laboratuvar var.", "assets/word-images/dec2026-p97/512/there-are-two-labs-on-the-first-floor-4bdec5effac1.webp"],
  ["STEM school", "fen, teknoloji, mühendislik ve matematik odaklı okul", "assets/word-images/dec2026-p97/512/stem-school-b5cfca817137.webp"],
