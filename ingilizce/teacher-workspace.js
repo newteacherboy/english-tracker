@@ -10,7 +10,7 @@ function loadStyle(href){
 }
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
- loadStyle('teacher-dashboard-selected.css?v=20261212-console-shortcuts')
+ loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{

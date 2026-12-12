@@ -1226,3 +1226,11 @@ html.dm-native-ios.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visib
   .dm-console-board strong {font-size:24px}
   .dm-console-lesson .dm-console-tiles {grid-template-rows:repeat(2,minmax(32px,1fr))}
 }
+
+html.dm-teacher-portal body:not(.tp-league-active):not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock:has([data-route="presentations"]) {
+ grid-template-columns:repeat(5,minmax(0,1fr))!important;
+}
+html.dm-teacher-portal body:not(.tp-league-active):not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock.dm-has-content-tab:has([data-route="presentations"]) {
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;
+}
+#tpTeacherDock [data-route="presentations"] .tp-dock-label { overflow-wrap:anywhere; }

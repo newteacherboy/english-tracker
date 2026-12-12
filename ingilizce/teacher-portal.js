@@ -616,8 +616,17 @@
     `<button type="button" data-route="${route}"><img class="tp-dock-icon" src="teacher-dashboard-assets/${icon}.svg" alt="" width="34" height="34"><span class="tp-dock-label">${label}</span></button>`
    ).join('');
    document.body.append(dock);
-   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else teacherDestination(route);});
+   const token=state()?.teacherToken;
+   if(token&&!smartboardMode){
+    void api('ogretmenBilgim',{},token).then(info=>{
+     if(token!==state()?.teacherToken)return;
+     boardOwnerToken=info.yonetici===true&&info.kullanici==='teacher'?token:null;
+     syncBoardTab(dock);
+    }).catch(()=>{});
+   }
+   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='presentations'){void openTeacherBoard();return;}if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else teacherDestination(route);});
   }
+  syncBoardTab(dock);
   dock.hidden=false;
   for(const name of ['display','visibility','opacity'])if(dock.style.getPropertyValue(name))dock.style.removeProperty(name);
   window.dmGameViewport?.sync?.();
@@ -795,6 +804,27 @@
   });
  }
  let preparingTools=null;
+ let boardOwnerToken=null;
+ function syncBoardTab(dock){
+  const enabled=!smartboardMode&&!!boardOwnerToken&&boardOwnerToken===state()?.teacherToken;
+  const old=dock.querySelector('[data-route="presentations"]');
+  if(!enabled){old?.remove();return;}
+  if(old)return;
+  const button=document.createElement('button');
+  button.type='button';
+  button.dataset.route='presentations';
+  button.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/book.svg" alt="" width="34" height="34"><span class="tp-dock-label">Akıllı Tahta Sunumları</span>';
+  dock.append(button);
+ }
+ async function openTeacherBoard(){
+  const token=boardOwnerToken;
+  const isCurrent=()=>!!token&&token===boardOwnerToken&&token===state()?.teacherToken&&!smartboardMode;
+  if(!isCurrent())return;
+  try{
+   const {openBoard}=await import('./teacher-board/board.js?v=20261212-1');
+   await openBoard({request:(action,data)=>api(action,data,token),isCurrent});
+  }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
+ }
  const teacherChildren='.rubric-modal,.cog-perde,.sm-overlay,.dm-member-overlay,.dm-account-overlay,.dm-perde,.yo-modal,.yo-perde,#yoModalPerde,#omSifreModal,#odModal,.game-modal-overlay,.gso-overlay,#dmTeacherOral,.dm-teacher-child';
  function teacherToolVisible(){
   return [...document.querySelectorAll(teacherChildren)].some(el=>{
@@ -846,6 +876,8 @@
    if(tiles&&!verifiedAdmin)tiles.querySelectorAll('[data-native-title]').forEach(button=>button.remove());
    const connections=tiles?.querySelector('[data-dash="teacherConnections"]');
    const owner=verifiedAdmin&&info.kullanici==='teacher';
+   boardOwnerToken=owner&&!smartboardMode?token:null;
+   teacherDock();
    if(!owner)connections?.remove();
    if(!verifiedAdmin)tiles?.querySelector('[data-dash="gameNotices"]')?.remove();
    if(tiles&&verifiedAdmin){

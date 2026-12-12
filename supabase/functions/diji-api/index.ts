@@ -2391,6 +2391,26 @@ async function handle(req: Request, proxy: any = null) {
     return json({ok:false,mesaj:"İngilizce öğretmeni kaydı için güncel üyelik ekranını kullan."},410);
   }
   /* [v4.0] Öğretmenin kendi bilgileri (kodunu panelde görmek için) ve yöneticinin öğretmen listesi */
+  if (op === "teacherBoardCatalog" || op === "teacherBoardPage") {
+    const deny = await requireTeacher(a);
+    if (deny) return deny;
+    if (a.ogretmenKullanici !== "teacher" || a.yonetici !== true) {
+      return json({ ok: false, mesaj: "Bu sunumlara erişim yetkin yok." }, 403);
+    }
+    const storage = supabase.storage.from("teacher-board-books");
+    if (op === "teacherBoardCatalog") {
+      const { data, error } = await storage.download("grade-2/index.json");
+      if (!data || error) return json({ ok: false, mesaj: "2. sınıf kitabı şu anda yüklenemedi." }, 503);
+      return json(JSON.parse(await data.text()));
+    }
+    const page = Number(body.page);
+    if (!Number.isInteger(page) || page < 11 || page > 127 || (page > 106 && page % 2 === 0)) {
+      return json({ ok: false, mesaj: "Kitap sayfası bulunamadı." }, 404);
+    }
+    const { data, error } = await storage.createSignedUrl(`grade-2/pages/${page}.webp`, 90);
+    if (!data || error) return json({ ok: false, mesaj: "Kitap sayfası yüklenemedi." }, 503);
+    return json({ ok: true, url: data.signedUrl });
+  }
   if (op === "ogretmenBilgim") {
     const deny = await requireTeacher(a); if (deny) return deny;
     const [{ data: t }, { count }] = await Promise.all([supabase.from("teachers").select("username,full_name,email,school,invite_code,is_admin").eq("id", a.teacher_id).maybeSingle(),
