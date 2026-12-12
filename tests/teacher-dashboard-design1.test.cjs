@@ -63,18 +63,24 @@ test('worksheet panel loads its versioned CSS as a stylesheet',()=>{
  assert.match(source,/load\('teacher-worksheet\.css\?v=[\w-]+',\s*true\)/);
 });
 const labels=(board,selector)=>[...board.querySelectorAll(selector+':not([hidden])')].map(b=>(b.querySelector('strong')||b).textContent.trim());
-test('teacher console keeps dock tabs out of the left management list',()=>{
+test('teacher console groups tools by access level',()=>{
  const normal=mount(),owner=mount(true);
  try{
   const b=normal.board;
-  const common=['Artı / Eksi','Duyuru Yap','Davet Et','Öğrenci Talepleri','Öğrenci Şifresi'];
+  const common=['Artı / Eksi','Duyuru Yap','Öğrenci Şifresi'];
   const admin=['Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi'];
-  assert.ok(b.classList.contains('dm-teacher-console'));
-  assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle']);
+  assert.ok(b.classList.contains('dc-home'));
+  assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Davet Et','Öğrenci Talepleri']);
   for(const fixture of [normal,owner]){
-   assert.deepEqual(labels(fixture.board,'[data-console-lesson]>button'),['Sözlü Yap','Ödev Ver','Ders Anlat','Oyun Oynat']);
+   const board=fixture.board;
+   assert.equal(board.querySelector('[data-slides]').hidden,fixture!==owner);
+   for(const btn of board.querySelectorAll('.dc-group:not([hidden])>button')){
+    btn.click();
+    assert.equal(board.querySelectorAll('.dc-group>button[aria-expanded=true]').length,1);
+    assert.equal(btn.nextElementSibling.hidden,false);
+   }
    assert.deepEqual(labels(fixture.board,'[data-console-tools]>button'),fixture===owner
-    ? [...common.slice(0,2),'Oyun Duyuruları',...common.slice(2)] : common);
+    ? [...common,'Oyun Duyuruları'] : common);
   }
   assert.equal(b.querySelector('[data-console-admin]').hidden,true);
   assert.deepEqual(labels(owner.board,'[data-console-admin]>button'),admin);
@@ -89,21 +95,24 @@ test('teacher console keeps dock tabs out of the left management list',()=>{
  }finally{normal.close();owner.close()}
 });
 
-test('teacher console defaults to the first class without a header selector and opens the existing destinations',()=>{
+test('teacher console defaults to the first class with a header selector and opens the existing destinations',()=>{
  const f=mount(true);
  const classrooms=[{id:'first',classNo:5,branch:'A',students:[{}]},{id:'second',classNo:6,branch:'B',students:[{},{}]}];
  try{
-  assert.equal(f.board.querySelector('.dm-console-class'),null);
-  assert.equal(f.board.querySelector('[data-console-content] button').textContent,'PDF Oluştur');
-  f.board.querySelector('[data-console-content] button').click();
+  assert.equal(f.board.querySelector('select').hidden,true);
+  assert.equal(f.board.querySelector('[data-console-content]').textContent,'İçerikOluştur');
+  f.board.querySelector('[data-console-content]').click();
   f.board.dmSyncClassrooms(classrooms,3);
   f.board.querySelector('[data-teacher-smartboard-open]').click();
-  f.board.querySelectorAll('[data-console-classes]>button,[data-console-lesson]>button,.dm-console-side button:not([hidden])').forEach(button=>button.click());
+  f.board.querySelectorAll('[data-play],[data-study],[data-oral],[data-homework],.dc-group>div>button:not([hidden])').forEach(button=>button.click());
   assert.deepEqual(f.calls,[
-   'content','board','owned:performance','owned:legacyAnnouncement','account:gameNotices','account:invite','requests','account:studentDetails',
-   'students','account:teacherApprovals','account:teacherConnections','account:contacts',
-   'newClass','studentsFor:first','oral','owned:legacyHomework:first','account:library','account:games'
+   'content','board','account:games','account:library','oral','owned:legacyHomework:first',
+   'newClass','studentsFor:first','account:invite','requests','owned:performance','owned:legacyAnnouncement',
+   'account:studentDetails','account:gameNotices','students','account:teacherApprovals','account:teacherConnections','account:contacts'
   ]);
+  f.board.querySelector('select').selectedIndex=1;
+  f.board.querySelector('[data-homework]').click();
+  assert.equal(f.calls.at(-1),'owned:legacyHomework:second');
  }finally{f.close()}
 });
 
@@ -114,7 +123,7 @@ test('account settings and teacher code use the home actions',()=>{
   account.open=true;
   account.querySelector('[data-account-action="code"]').click();
   assert.equal(account.open,false);
-  f.board.querySelector('.dm-home-teacher-code button').click();
+  f.board.querySelector('.dc-code button').click();
   assert.deepEqual(f.calls,['account:code','account:copyCode']);
   assert.doesNotMatch(portal,/\['panel','cap','Öğretmen Paneli'\]/);
  }finally{f.close()}

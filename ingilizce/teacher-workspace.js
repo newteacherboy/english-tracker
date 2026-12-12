@@ -10,7 +10,8 @@ function loadStyle(href){
 }
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
- loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock')
+ loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock'),
+ loadStyle('teacher-dynamic.css?v=1')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -294,8 +295,60 @@ function dmOpenWorksheet(){
   menu();
  }).catch(error=>{if(dialog.open)status.textContent=error.message;});
 }
+// Native modal dialogs make the rest of the page inert. Mirror the dock inside
+// those dialogs and forward to the original controls after closing the dialog.
+function dmInstallDock(dock){
+ if(!dock||dock.dataset.dynamicDock||window.dmSmartboardMode)return;
+ dock.dataset.dynamicDock='1';
+ const paths={
+  home:'M2 11 12 3l10 8M5 10v11h5v-7h4v7h5V10',
+  content:'M13 21H4V3h11l4 4v4M14 3v5h5M8 11h4M8 15h2M18 14v8m-4-4h8',
+  games:'M7 5h10q3 0 4 6l1 6q0 5-5 0l-2-2H9l-2 2q-5 5-5 0l1-6q1-6 4-6M8 9v4m-2-2h4m5 1h.1M18 9h.1',
+  study:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9h3m-3 4h3m8-4h3m-3 4h3',
+  league:'M6 3h12v6a6 6 0 0 1-12 0ZM6 5H2q0 7 5 7m11-7h4q0 7-5 7m-5 3v6m-4 0h8',
+  presentations:'M2 4h20v13H2ZM12 17v4m-5 0h10'
+ };
+ const decorate=()=>{
+  for(const b of dock.querySelectorAll('button')){
+   const img=b.querySelector('img.tp-dock-icon');
+   const path=paths[b.dataset.route||'content'];
+   if(!img||!path)continue;
+   img.outerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
+   if(b.dataset.route==='presentations')b.querySelector('.tp-dock-label').textContent='Akıllı Tahta';
+  }
+ };
+ decorate();
+ new MutationObserver(decorate).observe(dock,{childList:true});
+ const mirror=dialog=>{
+  if(dialog.querySelector('[data-dynamic-dock]'))return;
+  const nav=dock.cloneNode(true);
+  nav.removeAttribute('id');
+  nav.hidden=false;
+  for(const b of nav.querySelectorAll('button')){
+   const route=b.dataset.route;
+   const active=dialog.id==='dmWorksheetDialog'?!route:route==='presentations';
+   b.classList.toggle('active',active);
+   b.removeAttribute('aria-expanded');
+   if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+   b.onclick=event=>{
+    event.stopPropagation();
+    if(active)return;
+    const target=dock.querySelector(route?'[data-route="'+route+'"]':'[data-content-tab]');
+    if(target){dialog.close();target.click();}
+   };
+  }
+  dialog.append(nav);
+ };
+ new MutationObserver(records=>{
+  if(!dock.isConnected)return;
+  for(const record of records)for(const el of record.addedNodes){
+   if(el.matches?.('dialog.teacher-board,dialog#dmWorksheetDialog'))mirror(el);
+  }
+ }).observe(document.body,{childList:true});
+}
 function dmSyncContentTab(){
  const dock=$('tpTeacherDock');
+ dmInstallDock(dock);
  const current=dock?.querySelector('[data-content-tab]');
  if(!dmCanCreateContent()){
   current?.remove();
@@ -531,13 +584,18 @@ function dmRemoveTeacherBottomTab(){
  nav?.querySelectorAll('[data-ekran="tab-teacher-portal"]').forEach(x=>{x.hidden=true;x.style.display='none';});
 }
 function dmMidnightHome(board,openOriginal){
- const icon=name=>`<img class="dm-approved-icon" src="teacher-dashboard-assets/${name}.svg" alt="" aria-hidden="true">`;
- const lineIcon=path=>`<svg class="dm-approved-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
- board.className='dm-approved-home dm-teacher-console';
+ const art=i=>`<i class="dc-art" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></i>`;
+ const group=(id,title,i,owner=false)=>`
+  <section class="dc-group" ${owner?'data-owner-only hidden':''}>
+   <button type="button" aria-expanded="${id==='classes'}" aria-controls="dc-${id}">${art(i)}${title}</button>
+   <div id="dc-${id}" data-console-${id} ${id==='classes'?'':'hidden'}></div>
+  </section>`;
+ board.className='dc-home';
  board.innerHTML=`
-  <header class="dm-console-header">
-   <div class="dm-console-brand"><span>${icon('cap')} DijiMedu <img class="dm-console-papi" src="teacher-dashboard-assets/papi-home-a.webp" alt=""></span>
-    <details class="dm-home-account">
+  <header>
+   <strong>${art(10)}DijiMedu${art(11)}</strong><b>Öğretmen Paneli</b>
+   <select aria-label="Sınıf seç" hidden></select>
+   <details class="dm-home-account">
      <summary aria-label="Hesap Ayarları" title="Hesap Ayarları"><span aria-hidden="true">⚙</span></summary>
      <div class="dm-home-account-menu">
       <button type="button" data-account-action="gift" data-owner-only hidden>Hediye Üyelik</button>
@@ -548,46 +606,35 @@ function dmMidnightHome(board,openOriginal){
       <button type="button" data-account-action="logout">Çıkış Yap</button>
      </div>
     </details>
-   </div>
-   <div class="dm-console-heading">
-    <h1>Öğretmen Paneli</h1>
-   </div>
   </header>
-  <div class="dm-console-layout">
-   <aside class="dm-console-side" aria-label="Yönetim araçları">
-    <div data-console-tools></div>
-    <div data-console-admin hidden></div>
-   </aside>
-   <div class="dm-console-main">
-    <div class="dm-console-heroes">
-    <button type="button" class="dm-console-board" data-teacher-smartboard-open aria-label="Akıllı Tahtada Aç">
-     <strong>Akıllı<br> Tahta</strong>
-     <small>Oyun, ders ve etkinlik</small>
-     <span class="dm-console-board-cta">Tahtada Aç <span aria-hidden="true">→</span></span>
-     <img src="teacher-dashboard-assets/teacher-console-board.webp" alt="">
-    </button>
-    <section class="dm-console-board dm-console-content" data-console-content hidden>
-     <h2>Online Test<br>Konu Anlatımı</h2>
-     <button type="button" class="dm-console-board-cta">PDF Oluştur</button>
-    </section>
-    </div>
-    <section class="dm-console-group" aria-labelledby="dmConsoleClasses">
-     <h2 id="dmConsoleClasses">Sınıf Yönetimi</h2>
-     <div class="dm-console-tiles" data-console-classes></div>
-    </section>
-    <section class="dm-console-group dm-console-lesson" aria-labelledby="dmConsoleLesson">
-     <h2 id="dmConsoleLesson">Ders İşlemleri</h2>
-     <div class="dm-console-tiles" data-console-lesson></div>
-    </section>
-    <div class="dm-home-teacher-code">
-     <span>Öğretmen Kodu</span><strong data-home-teacher-code>—</strong>
-     <button type="button">Kopyala</button>
-    </div>
-    <button type="button" class="dm-midnight-parkur-switch" data-teacher-parkur-switch aria-label="Kişisel Parkur hesabıma geç">
-     ${icon('leaf')} <strong>Kişisel Parkur’a Geç</strong><span aria-hidden="true">→</span>
-    </button>
-   </div>
+  <div class="dc-code">
+   <span>Öğretmen Kodu</span><strong data-home-teacher-code>—</strong>
+   <button type="button">Kopyala</button>
+   <button type="button" class="dm-midnight-parkur-switch" data-teacher-parkur-switch aria-label="Kişisel Parkur’a Geç">Parkur →</button>
+  </div>
+  <div class="dc-cards">
+   <button type="button" data-teacher-smartboard-open><strong>Akıllı Tahta<br>Bağlantısı</strong>${art(0)}</button>
+   <button type="button" data-owner-only data-slides hidden><strong>Akıllı Tahta<br>Sunumları</strong>${art(1)}</button>
+   <button type="button" data-play><strong>Oyun<br>Oynat</strong>${art(2)}</button>
+   <button type="button" data-console-content hidden><strong>İçerik<br>Oluştur</strong>${art(3)}</button>
+   <button type="button" data-study><strong>Ders Anlat</strong>${art(4)}</button>
+   <button type="button" data-oral>${art(5)}Sözlü Yap</button>
+   <button type="button" data-homework>${art(6)}Ödev Ver</button>
+  </div>
+  <div class="dc-groups">
+   ${group('classes','Sınıf İşlemleri',7)}
+   ${group('tools','Ders ve İletişim',8)}
+   ${group('admin','Yönetici İşlemleri',9,true)}
   </div>`;
+ const triggers=board.querySelectorAll('.dc-group>button');
+ const expand=selected=>{
+  for(const button of triggers){
+   const active=button===selected;
+   button.setAttribute('aria-expanded',String(active));
+   button.nextElementSibling.hidden=!active;
+  }
+ };
+ for(const button of triggers)button.onclick=()=>expand(button);
  const runAccountAction=action=>{
   if(action==='gift'||action==='push'){
    if(dmAdminRoleToken===token()&&dmHomeOwner){
@@ -622,56 +669,62 @@ function dmMidnightHome(board,openOriginal){
   code.textContent=dmAdminRoleToken===token()&&dmTeacherInviteCode?dmTeacherInviteCode:'—';
  };
  board.dmSyncTeacherCode();
- board.querySelector('.dm-home-teacher-code button').onclick=()=>runAccountAction('copyCode');
+ board.querySelector('.dc-code button').onclick=()=>runAccountAction('copyCode');
  // The active V2 homepage replaces the legacy teacher home, so its own
  // switch is needed. The boot layer restores the real personal learner session.
  const personalParkur=board.querySelector('[data-teacher-parkur-switch]');
  personalParkur.onclick=()=>window.dmTeacherPortalParkur?.();
  board.querySelector('[data-teacher-smartboard-open]').onclick=()=>window.dmTeacherPortal?.openSmartboardHub?.();
  const content=board.querySelector('[data-console-content]');
- content.querySelector('button').onclick=dmOpenWorksheet;
+ content.onclick=dmOpenWorksheet;
+ const pick=board.querySelector('select');
  let classrooms=[];
- board.dmSyncClassrooms=next=>{classrooms=next;};
- const selectedClass=()=>classrooms[0];
- const add=(target,label,art,run)=>{
+ board.dmSyncClassrooms=next=>{
+  const previous=pick.value;
+  classrooms=next;
+  pick.replaceChildren(...next.map(c=>new Option([c.classNo,c.branch].filter(Boolean).join('/')||c.name||'Sınıf',c.id??[c.classNo,c.branch].join('/'))));
+  if(previous&&Array.from(pick.options).some(o=>o.value===previous))pick.value=previous;
+  pick.hidden=!next.length;
+ };
+ const selectedClass=()=>classrooms[Math.max(0,pick.selectedIndex)];
+ board.querySelector('[data-slides]').onclick=()=>{
+  const tab=document.getElementById('tpTeacherDock')?.querySelector('[data-route="presentations"]');
+  if(tab)tab.click();else window.yoToast?.('Sunumlar henüz hazır değil.');
+ };
+ board.querySelector('[data-oral]').onclick=dmOpenCanonicalOral;
+ board.querySelector('[data-homework]').onclick=()=>openOwnedTool('legacyHomework',selectedClass());
+ board.querySelector('[data-study]').onclick=()=>runAccountAction('library');
+ board.querySelector('[data-play]').onclick=()=>runAccountAction('games');
+ const add=(target,label,run)=>{
   const button=document.createElement('button');
   button.type='button';
-  button.innerHTML=`${art}<strong>${label}</strong>`;
+  button.textContent=label;
   button.onclick=run;
   target.append(button);
   return button;
  };
- const art=name=>`<span aria-hidden="true" class="dm-console-tile-art" data-art="${name}"></span>`;
  const classes=board.querySelector('[data-console-classes]');
- add(classes,'Sınıf Oluştur',art('school'),()=>{
+ add(classes,'Sınıf Oluştur',()=>{
   if(window.dmTeacherClassesOpen)window.dmTeacherClassesOpen({create:true});
   else openOriginal('classroom');
  });
- add(classes,'Öğrenci Ekle',art('student'),()=>{
+ add(classes,'Öğrenci Ekle',()=>{
   if(window.dmTeacherPortal?.addStudents)window.dmTeacherPortal.addStudents(selectedClass());
   else runAccountAction('students');
  });
- const lessons=board.querySelector('[data-console-lesson]');
- add(lessons,'Sözlü Yap',art('oral'),dmOpenCanonicalOral);
- add(lessons,'Ödev Ver',art('homework'),()=>openOwnedTool('legacyHomework',selectedClass()));
- add(lessons,'Ders Anlat',art('lesson'),()=>runAccountAction('library'));
- add(lessons,'Oyun Oynat',art('game'),()=>runAccountAction('games'));
+ add(classes,'Davet Et',()=>runAccountAction('invite'));
+ add(classes,'Öğrenci Talepleri',dmTeacherChangeInbox);
  const tools=board.querySelector('[data-console-tools]');
- const link=lineIcon('M10 13a4 4 0 0 0 6 .4l4-4a4 4 0 0 0-6-6l-2 2 M14 11a4 4 0 0 0-6-.4l-4 4a4 4 0 0 0 6 6l2-2');
- const key=lineIcon('M14 10a5 5 0 1 0-4-4 5 5 0 0 0 4 4Z M11 9l-8 8v4h4v-3h3v-3l3-3');
- add(tools,'Artı / Eksi',icon('plus-minus'),()=>openOwnedTool('performance'));
- add(tools,'Duyuru Yap',icon('megaphone'),()=>openOwnedTool('legacyAnnouncement'));
- const gameNotices=add(tools,'Oyun Duyuruları',icon('megaphone'),()=>runAccountAction('gameNotices'));
+ add(tools,'Artı / Eksi',()=>openOwnedTool('performance'));
+ add(tools,'Duyuru Yap',()=>openOwnedTool('legacyAnnouncement'));
+ add(tools,'Öğrenci Şifresi',()=>runAccountAction('studentDetails'));
+ const gameNotices=add(tools,'Oyun Duyuruları',()=>runAccountAction('gameNotices'));
  gameNotices.hidden=true;
- add(tools,'Davet Et',link,()=>runAccountAction('invite'));
- add(tools,'Öğrenci Talepleri',icon('people-add'),dmTeacherChangeInbox);
- const password=add(tools,'Öğrenci Şifresi',key,()=>runAccountAction('studentDetails'));
- password.setAttribute('aria-label','Öğrenci Şifresi Değiştir');
  const admin=board.querySelector('[data-console-admin]');
- add(admin,'Öğrenciler',icon('people'),dmStudentList).dataset.ownerOnly='';
- add(admin,'Öğretmenler',icon('cap'),()=>runAccountAction('teacherApprovals')).dataset.ownerOnly='';
- add(admin,'Öğretmen–Öğrenci Bağlantıları',icon('people'),()=>runAccountAction('teacherConnections')).dataset.ownerOnly='';
- add(admin,'Üye İletişim Listesi',icon('report'),()=>runAccountAction('contacts')).dataset.ownerOnly='';
+ add(admin,'Öğrenciler',dmStudentList);
+ add(admin,'Öğretmenler',()=>runAccountAction('teacherApprovals'));
+ add(admin,'Öğretmen–Öğrenci Bağlantıları',()=>runAccountAction('teacherConnections'));
+ add(admin,'Üye İletişim Listesi',()=>runAccountAction('contacts'));
  const codeChange=account.querySelector('[data-account-action="code"]');
  board.dmSyncAdminTools=verified=>{
   const owner=verified&&dmAdminRoleToken===token()&&dmHomeOwner;
@@ -681,7 +734,7 @@ function dmMidnightHome(board,openOriginal){
   if(board.dataset.teacherHomeOwner===role)return;
   board.dataset.teacherHomeOwner=role;
   board.querySelectorAll('[data-owner-only]').forEach(button=>{button.hidden=!owner;});
-  admin.hidden=!owner;
+  if(!owner&&!admin.hidden)expand(triggers[0]);
   codeChange.hidden=owner;
  };
  board.dmSyncAdminTools(dmAdminRoleToken===token()&&dmAdminRoleVerified);

@@ -1,0 +1,163 @@
+/* Teacher dashboard. The available height excludes system insets and the dock. */
+html.dm-teacher-portal {
+ --dc-nav:clamp(52px,8.6dvh,76px);
+ --dc-bottom:calc(var(--dc-nav) + env(safe-area-inset-bottom,0px) + 6px);
+ --dc-font:Nunito,"Arial Rounded MT Bold",system-ui,sans-serif;
+ --dc-night:radial-gradient(ellipse at 70% -15%,#5721a2,transparent 46%),linear-gradient(130deg,#191043,#0e0728 70%,#23105b);
+ --dc-edge:#6543ac;
+ --dc-gold:#ffdc24;
+}
+html.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visible:has(#dmTeacherDesignV2.dc-home){
+ inset:0 0 var(--dc-bottom)!important;height:auto!important;overflow:clip!important;
+ padding:0!important;background:var(--dc-night)!important;
+}
+html.dm-teacher-portal body.tp-home-active:has(.dc-home){background:#12082f!important}
+html.dm-native-ios {--dc-ios:var(--dm-ios-top-safe,48px)}
+#tpTeacherHome .tp-home-inner.dm-v2-host:has(#dmTeacherDesignV2.dc-home){
+ width:min(100%,1280px)!important;height:100%!important;min-height:0!important;
+ box-sizing:border-box;margin:auto;
+ padding:calc(4px + max(env(safe-area-inset-top,0px),var(--dc-ios,0px),var(--dm-android-top-safe,0px))) max(2vw,env(safe-area-inset-right)) 3px max(2vw,env(safe-area-inset-left))!important;
+ container-type:size;
+}
+#dmTeacherDesignV2.dc-home{
+ --gap:clamp(3px,.8cqh,11px);
+ --line:1px solid var(--dc-edge);
+ --round:clamp(11px,2cqh,24px);
+ --glass:linear-gradient(150deg,#392972,#1b1244);
+ display:grid;grid-template-rows:6fr 5fr 55fr 34fr;gap:var(--gap);
+ grid-template-columns:minmax(0,1fr)!important;height:100%;width:100%;color:white;
+ font:850 clamp(11px,min(3.5cqw,2.05cqh),20px)/1.12 var(--dc-font);
+}
+#dmTeacherDesignV2.dc-home *{box-sizing:border-box;min-width:0;min-height:0;margin:0}
+#dmTeacherDesignV2.dc-home [hidden]{display:none!important}
+#dmTeacherDesignV2.dc-home :is(button,summary,select){
+ appearance:none;cursor:pointer;touch-action:manipulation;color:inherit;font:inherit;
+ background:none;box-shadow:none;padding:0;border:none;letter-spacing:normal;
+}
+#dmTeacherDesignV2.dc-home :is(button,summary):active{filter:brightness(.88)}
+.dc-home .dc-art{display:block;height:100%;aspect-ratio:1;flex:none;background:url(dynamic-icons.webp) no-repeat;background-size:400% 300%;pointer-events:none}
+.dc-home header,.dc-home header strong,.dc-home .dc-code{display:flex;align-items:center;gap:1.3cqw}
+.dc-home header strong{height:100%;gap:.4cqw;font-size:1.42em;font-weight:1000}
+.dc-home header b{font-size:1.25em;border-left:1px solid #a58ede;padding-left:1em}
+.dc-home header strong:first-child{margin-right:auto!important}
+.dc-home header strong i:last-child{height:75%}
+#dmTeacherDesignV2.dc-home header select,#dmTeacherDesignV2.dc-home summary{
+ height:100%;max-width:22cqw;border:var(--line);border-radius:10px;background:#221546;padding:0 .8em;
+ text-align:center;color:white;appearance:auto;
+}
+.dc-home details{position:relative;height:100%;z-index:4}
+#dmTeacherDesignV2.dc-home summary{display:grid;place-items:center;aspect-ratio:1;padding:0;font-size:1.4em;list-style:none}
+.dc-home summary::-webkit-details-marker{display:none}
+.dc-home .dm-home-account-menu{
+ position:absolute;right:0;top:110%;width:min(80cqw,290px);border:var(--line);border-radius:16px;
+ background:#24164d;padding:6px;box-shadow:0 10px 40px #080020ad;
+}
+#dmTeacherDesignV2.dc-home .dm-home-account-menu button{display:block;width:100%;padding:.85em;text-align:left;border-bottom:1px solid #ffffff24}
+.dc-home .dc-code{background:var(--glass);border:var(--line);border-radius:999px;padding:0 1.8%;font-size:.88em;gap:1.4%;justify-content:space-between}
+.dc-home .dc-code strong{color:var(--dc-gold);font-size:1.17em;text-overflow:ellipsis;overflow:hidden;white-space:nowrap;user-select:text}
+.dc-home .dc-code span,.dc-home .dc-code button{flex:none}
+#dmTeacherDesignV2.dc-home .dc-code button{border:1px solid #b9a3f5;border-radius:8px;padding:.22em .55em}
+#dmTeacherDesignV2.dc-home .dc-code [data-teacher-parkur-switch]{border:0;color:#ffe558}
+.dc-cards,.dc-groups{display:grid;gap:var(--gap)}
+.dc-cards{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:34fr 32fr 21fr 13fr;container-type:size}
+#dmTeacherDesignV2.dc-home .dc-cards button{
+ position:relative;isolation:isolate;display:flex;align-items:center;justify-content:center;gap:.45em;
+ border:var(--line);border-radius:var(--round);background:var(--glass);box-shadow:inset 0 1px 1px #ffffff25;
+ font-size:clamp(12px,min(4.1cqw,5.3cqh),25px);
+}
+#dmTeacherDesignV2.dc-home .dc-cards button:has(strong){
+ padding:2.2% 4%;align-items:flex-start;justify-content:flex-start;border:1px solid #ffffff6e;
+ color:#100929;font-size:clamp(14px,min(5.1cqw,6.25cqh),42px);text-align:left;
+}
+.dc-cards strong{font-weight:1000;line-height:1.15;padding-block:.15em;letter-spacing:-.035em;z-index:1}
+#dmTeacherDesignV2.dc-home .dc-cards [data-teacher-smartboard-open]{background:linear-gradient(135deg,#ffed45,#ffa900)}
+#dmTeacherDesignV2.dc-home .dc-cards [data-slides]{background:linear-gradient(135deg,#85fbff,#05d6cc)}
+#dmTeacherDesignV2.dc-home .dc-cards [data-play]{background:linear-gradient(135deg,#e9bdff,#9453fa)}
+#dmTeacherDesignV2.dc-home .dc-cards [data-console-content]{background:linear-gradient(135deg,#ffaabb,#ff536f)}
+#dmTeacherDesignV2.dc-home .dc-cards [data-study]{background:linear-gradient(125deg,#adeaff,#36a5fa);grid-column:1/-1;align-items:center;font-size:min(6.7cqw,8cqh)}
+.dc-cards strong+i{position:absolute;right:1%;bottom:0;height:min(80%,25cqw);filter:drop-shadow(0 4px 3px #2a115336)}
+.dc-cards :is([data-slides],[data-teacher-smartboard-open]) i{height:min(69%,28cqw);right:50%;transform:translateX(50%)}
+.dc-cards [data-study] i{height:min(100%,39cqw);bottom:0;right:6%}
+.dc-cards:has([data-slides][hidden]) [data-teacher-smartboard-open]{grid-column:1/-1;align-items:center!important;font-size:min(7cqw,8cqh)!important}
+.dc-cards:has([data-slides][hidden]) [data-teacher-smartboard-open] i{height:96%;right:7%;bottom:2%;transform:none}
+.dc-groups{grid-auto-flow:row;grid-template-columns:1fr;container-type:size}
+.dc-groups{grid-template-rows:repeat(5,minmax(0,1fr))}
+.dc-groups:has([data-owner-only][hidden]){grid-template-rows:repeat(4,minmax(0,1fr))}
+.dc-group{display:grid;border:var(--line);border-radius:var(--round);background:var(--glass)}
+.dc-group:has([aria-expanded=true]){grid-row:span 3;grid-template-rows:1fr 2fr}
+#dmTeacherDesignV2.dc-home .dc-group>button{
+ display:flex;align-items:center;gap:2%;padding:0 5%;font-size:clamp(13px,min(4.5cqw,9cqh),25px);border-radius:inherit;
+}
+#dmTeacherDesignV2.dc-home .dc-group>button[aria-expanded=true]{background:linear-gradient(110deg,#7652da,#382267);border-radius:var(--round) var(--round) 0 0}
+.dc-group>button::after{content:'';margin-left:auto;width:.54em;height:.54em;transform:rotate(45deg);border:solid;border-width:0 .16em .16em 0}
+.dc-group>button[aria-expanded=true]::after{transform:rotate(225deg)}
+.dc-group>div{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding:0 3%}
+#dmTeacherDesignV2.dc-home .dc-group>div button{text-align:left;padding:0 5%;font-size:clamp(10px,min(3.45cqw,7.1cqh),20px)}
+.dc-group>div button:hover{color:var(--dc-gold)!important}
+@media(max-width:660px){.dc-home header b{display:none}}
+@media(min-aspect-ratio:11/10){
+ #dmTeacherDesignV2.dc-home{grid-template-columns:1.65fr 1fr!important;grid-template-rows:9fr 7fr 84fr}
+ .dc-home header,.dc-home .dc-code{grid-column:1/-1}
+ .dc-home .dc-code{justify-content:flex-start;gap:2em;font-size:1.03em}
+ #dmTeacherDesignV2.dc-home .dc-code button:last-child{margin-left:auto}
+ .dc-cards{grid-template-rows:31fr 30fr 22fr 17fr}
+ .dc-home header strong{margin-right:0}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #dmTeacherDesignV2.dc-home{grid-template-columns:1fr 1fr!important;grid-template-rows:12fr 88fr}
+ .dc-home header,.dc-home .dc-code{grid-column:auto}
+ .dc-home header b{display:none}
+ .dc-home .dc-code{font-size:.9em;gap:1%}
+}
+@container (min-aspect-ratio:11/10){
+ .dc-cards :is([data-slides],[data-teacher-smartboard-open]) i{right:0;bottom:50%;transform:translateY(50%);height:min(85%,19cqw)}
+ #dmTeacherDesignV2.dc-home .dc-cards button:has(strong){align-items:center;font-size:min(4.25cqw,7cqh)}
+ .dc-cards strong+i{height:min(86%,22cqw)}
+}
+/* The same navigation rail in normal pages and native dialog top layers. */
+html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-dynamic-dock]{
+ position:fixed!important;inset:auto 0 0!important;display:grid!important;grid-template-columns:none!important;
+ grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:1px!important;
+ margin:0!important;height:var(--dc-bottom)!important;
+ padding:3px max(4px,env(safe-area-inset-right),calc((100% - 1040px)/2)) calc(3px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left),calc((100% - 1040px)/2))!important;
+ background:linear-gradient(180deg,#352069,#160d3b)!important;border:1px solid #623eb0!important;
+ border-radius:22px 22px 0 0!important;box-shadow:none!important;box-sizing:border-box;
+}
+html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-dynamic-dock]>button{
+ display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px!important;
+ min-width:0!important;min-height:0!important;margin:0!important;padding:0 1px!important;
+ font:850 clamp(9px,min(2.64vw,1.85dvh),14px)/1.07 var(--dc-font)!important;color:#fff!important;
+ border:none!important;border-radius:18px!important;background:transparent!important;box-shadow:none!important;
+}
+html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-dynamic-dock]>button.active{
+ background:linear-gradient(#ffe333,#ffbc07)!important;color:#170935!important;
+}
+html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-dynamic-dock] .tp-dock-label{
+ font:inherit!important;align-self:center!important;color:inherit!important;text-align:center;white-space:normal;
+}
+[data-dynamic-dock] svg{height:clamp(18px,3.2dvh,30px);width:auto;flex:none}
+html.dm-teacher-portal .dml-page{bottom:var(--dc-bottom)!important}
+#dmWorksheetDialog:has(nav[data-dynamic-dock]),dialog.teacher-board:not(.tb-presenting):has(nav[data-dynamic-dock]){
+ padding-bottom:var(--dc-bottom)!important;
+}
+.teacher-board.tb-presenting nav[data-dynamic-dock]{visibility:hidden!important;pointer-events:none}
+#dmWorksheetDialog:has(.dm-ws-category){background:var(--dc-night);color:white}
+#dmWorksheetDialog:has(.dm-ws-category) .dm-ws-back{color:#21113d}
+#dmWorksheetDialog .dm-ws-content:has(.dm-ws-category){align-content:center;gap:clamp(6px,1.4dvh,16px)}
+#dmWorksheetDialog .dm-ws-content button.dm-ws-category{color:#21113d;background:linear-gradient(135deg,#ffe95b,#ffbd28);border:none;min-height:min(22dvh,150px)}
+#dmWorksheetDialog .dm-ws-content button.dm-ws-category+button{background:linear-gradient(135deg,#e5d0ff,#be9afb)}
+#dmWorksheetDialog button.dm-ws-category small{color:#342149}
+#tpTeacherHome #dmTeacherDesignV2.dc-home{min-height:0!important;max-height:none!important;background:transparent!important;box-shadow:none!important;border:none!important;border-radius:0!important;overflow:visible!important}
+#dmTeacherDesignV2.dc-home header strong{margin-right:0!important}
+#dmTeacherDesignV2.dc-home header select{margin-left:auto}
+#dmTeacherDesignV2.dc-home header strong:has(~select[hidden]){margin-right:auto!important}
+#tpTeacherHome #dmTeacherDesignV2.dc-home .dc-code button[data-teacher-parkur-switch]{min-height:0!important;height:auto!important;padding:0!important;width:auto!important;line-height:1.2!important}
+#dmTeacherDesignV2.dc-home .dc-code strong{line-height:1.3}
+#dmTeacherDesignV2.dc-home summary{line-height:1.3}
+#dmTeacherDesignV2.dc-home header b{line-height:1.3}
+@container (max-aspect-ratio:11/10){
+ .dc-cards :is([data-teacher-smartboard-open],[data-slides]) strong{font-size:.96em}
+}
+@media(max-height:620px) and (orientation:portrait){
+ #dmTeacherDesignV2.dc-home .dc-code{font-size:clamp(9px,2.8vw,12px)}
+}

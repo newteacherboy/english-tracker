@@ -3357,6 +3357,13 @@
       "bytes": 188692,
       "status": "ai-generated",
       "source": "OpenAI ImageGen, 2026-10-11; generated from the user-approved Benim Dünyam design 1"
+    },
+    {
+      "path": "ingilizce/dynamic-icons.webp",
+      "sha256": "3ac15c9a79d403bd1dd8f072a828e08bfff6088cc6660fd1e1089ee5e2489ded",
+      "bytes": 204054,
+      "status": "ai-generated",
+      "source": "OpenAI ImageGen, 2026-12-12, teacher dashboard C mobile icon sheet"
     }
   ]
 }
