@@ -1017,13 +1017,13 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker {
   font: 800 clamp(11px, 3.35vw, 14px)/1.3 Nunito, system-ui, sans-serif;
 }
 html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub { color: #e3d4f1 }
-#dmDuelHome.dm-duel-v3 .dm-dv3-picker-list {
+:is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-picker-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-auto-rows: 1fr;
   gap: clamp(8px, 2.4vw, 14px) 2px;
 }
-#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game {
+:is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-shelf-game {
   display: grid;
   justify-items: center;
   align-content: start;
@@ -1038,8 +1038,8 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub { color: #
   letter-spacing: -.02em;
   cursor: pointer;
 }
-#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game b { overflow-wrap: anywhere; text-wrap: balance; text-align: center }
-#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-emblem {
+:is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-shelf-game b { overflow-wrap: anywhere; text-wrap: balance; text-align: center }
+:is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-shelf-emblem {
   position: relative;
   display: grid;
   place-items: center;
@@ -1051,17 +1051,18 @@ html[data-dm-theme="night"] #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub { color: #
   color: #221542;
   font-size: clamp(22px, 8vw, 36px);
 }
-#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-emblem img {
+:is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-shelf-emblem img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   border-radius: inherit;
+  object-fit: cover;
 }
-#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game:active .dm-dv3-shelf-emblem { transform: scale(.94) }
+:is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-shelf-game:active .dm-dv3-shelf-emblem { transform: scale(.94) }
 #dmDuelHome.dm-duel-v3 .dm-dv3-picker button:focus-visible { outline: 2px solid #6f3aba; outline-offset: 1px }
 @media(max-height:450px) {
-  #dmDuelHome.dm-duel-v3 .dm-dv3-shelf-emblem { width: 52px }
+  :is(#dmDuelHome.dm-duel-v3,.dm-team-game-shelf) .dm-dv3-shelf-emblem { width: 52px }
   #dmDuelHome.dm-duel-v3 .dm-dv3-picker-sub { margin-bottom: 8px }
 }
 

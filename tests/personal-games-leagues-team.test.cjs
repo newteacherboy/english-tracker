@@ -49,8 +49,8 @@ test('League rankings default to All-Time first and allow switching to Weekly', 
   assert.match(friends, /setPeriod\('alltime'\)/);
 });
 
-test('Team Premium Oyunlar modal lists all 9 personal games with valid openers', () => {
-  const team = fs.readFileSync('ingilizce/team-competition.js', 'utf8');
+test('Team game shelf uses the personal game launchers', () => {
+  const team = fs.readFileSync('ingilizce/activity-ui.js', 'utf8');
   for (const title of [
     'Papi Balıkçı',
     'Papi Dalga Sörfü',
@@ -60,8 +60,9 @@ test('Team Premium Oyunlar modal lists all 9 personal games with valid openers',
     'Papi Hazine Avı',
     'Papi Dörtnala',
     'Papi Kafa Kupası',
-    'Papi Vinç Operatörü'
+    'Papi Vinç Operatörü',
+    'Papi Kartopu'
   ]) {
-    assert.ok(team.includes(title), 'Missing team premium game: ' + title);
+    assert.ok(team.includes('label:\'' + title + '\''), 'Missing team premium game: ' + title);
   }
 });

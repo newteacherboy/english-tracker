@@ -460,10 +460,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   },1000);
   return card;
  }
- function hazineLaunchCard(){
-  const card=document.createElement('div');card.className='papi-farm-launch papi-hazine-launch launch-exclusive';card.dataset.papiHazineLaunch='1';card.dataset.ggSource='papi-hazine-avi';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Hazine Avı');
-  card.innerHTML='<img alt="" src="games-assets/launch-hazine.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">10 ARALIK · 19:00</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
-  const open=async()=>{
+ async function openHazine(){
    const knownPlan=window.dmAndroidPlan?.plan||window.DMSatis?.plan?.();
    if(knownPlan==='premium_pro'||window.dmHazineAvi?.isIrmakAccount?.()===true){window.papiHazineAviAc?.();return;}
    if(knownPlan&&knownPlan!=='premium_pro'){premiumPlans('papi-hazine-avi');return;}
@@ -475,9 +472,12 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     if(res.ok&&st?.plan==='premium_pro'){window.papiHazineAviAc?.();return;}
     premiumPlans('papi-hazine-avi');
    }catch{premiumPlans('papi-hazine-avi');}
-  };
-  card.querySelector('.farm-launch-play').onclick=open;
-  card.querySelector('.launch-premium-pro').onclick=open;
+ }
+ function hazineLaunchCard(){
+  const card=document.createElement('div');card.className='papi-farm-launch papi-hazine-launch launch-exclusive';card.dataset.papiHazineLaunch='1';card.dataset.ggSource='papi-hazine-avi';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Hazine Avı');
+  card.innerHTML='<img alt="" src="games-assets/launch-hazine.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">10 ARALIK · 19:00</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
+  card.querySelector('.farm-launch-play').onclick=openHazine;
+  card.querySelector('.launch-premium-pro').onclick=openHazine;
   queueMicrotask(updateHazineLaunch);
   if(!hazineLaunchTimer)hazineLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-hazine-launch]')){clearInterval(hazineLaunchTimer);hazineLaunchTimer=null;return}updateHazineLaunch()},1000);
   return card;
@@ -729,6 +729,22 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  const personalGame=card=>!outsideStudentCatalog(card)&&!duplicateStudentCards.has(card.id)&&
   ['solo','premium'].includes(card.dataset.ggCategory)&&!['papiSapanFirtinasiPremium','papiDortnalaPremium'].includes(card.id);
  let announcementCards=[];
+ const teamSoloGames=[
+  {id:'papi-dalga-sorfu',label:'Papi Dalga Sörfü',art:'games-assets/launch-surf.webp',teamPoints:true,launch:options=>window.papiDalgaSorfuAc(options)},
+  {id:'kelime-golu',label:'Kelime Golü 3D',art:'games-assets/launch-goal.webp',teamPoints:true,launch:options=>window.dmPremiumSkillGames.open('word-goal',options)},
+  {id:'papi-sapan',label:'Papi Sapan Fırtınası',art:'premium-assets/sapan-firtinasi/cover.webp',teamPoints:true,launch:options=>window.papiSapanFirtinasiAc(options)},
+  {id:'papi-dortnala',label:'Papi Dörtnala',art:'games-assets/launch-dortnala.webp',launch:openDortnala},
+  {id:'papi-kafa-kupasi',label:'Papi Kafa Kupası',art:'papi-kafa-kupasi/cover.webp',launch:openKafaKupasi},
+  {id:'papi-farm',label:'Papi Farm',art:'games-assets/launch-farm.webp',launch:openFarm},
+  {id:'papi-vinc-operatoru',label:'Papi Vinç Operatörü',art:'games-assets/launch-vinc-operatoru.webp',launch:()=>window.dmVincOperatoru.open()},
+  {id:'papi-hazine-avi',label:'Papi Hazine Avı',art:'games-assets/launch-hazine.webp',launch:openHazine},
+  {id:'papi-kelime-avi',label:'Papi Balıkçı',art:'papi-kelime-avi/cover.svg',launch:()=>openKelimeAvi(true)}
+ ];
+ window.dmTeamSoloGames=()=>[
+  ...teamSoloGames,
+  ...(window.dmKartopu?[{id:'papi-kartopu',label:'Papi Kartopu',art:'games-assets/launch-kartopu.webp',
+   launch:()=>window.dmKartopu.openSolo(window.dmKartopu.now()<window.dmKartopu.launchAt)}]:[])
+ ];
  window.dmGameAnnouncementCatalog=()=>{
   const now=Date.now();
   const banners=[...launchBanners(true,false,now,true),...launchBanners(false,true,now,true)];

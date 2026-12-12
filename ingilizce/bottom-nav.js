@@ -287,11 +287,11 @@ function playDuelEntry() {
 }
 // New duel modes register once here or via dmDuelShelf.register in their controller.
 const duelShelf = new Map();
-function registerDuelGame({id, label, shortLabel, art, icon, hue, launch}) {
+function registerDuelGame({id, label, shortLabel, art, icon, hue, teamPoints=false, launch}) {
  if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id)||typeof label!=='string'||!label.trim()||typeof launch!=='function')throw new TypeError('Düello oyunu için kimlik, ad ve başlatıcı gerekli.');
- const game={id,label:label.trim(),shortLabel:(shortLabel||label).trim(),art,icon,hue,launch};
+ const game={id,label:label.trim(),shortLabel:(shortLabel||label).trim(),art,icon,hue,teamPoints,launch};
  duelShelf.set(id,game);
- document.querySelectorAll('.dm-dv3-picker-list, .dm-dv3-inline-grid').forEach(shelf=>{
+ document.querySelectorAll('#dmDuelHome .dm-dv3-picker-list, #dmDuelHome .dm-dv3-inline-grid').forEach(shelf=>{
   const compact=shelf.classList.contains('dm-dv3-inline-grid');
   const previous=shelf.querySelector('[data-pick="'+id+'"]');
   const button=duelShelfButton(game,{compact});
@@ -299,23 +299,27 @@ function registerDuelGame({id, label, shortLabel, art, icon, hue, launch}) {
   else shelf.append(button);
  });
 }
-window.dmDuelShelf={register:registerDuelGame,catalog:()=>Array.from(duelShelf.values(),({id,label,art,hue})=>({id,label,art,hue}))};
+window.dmDuelShelf={
+ register:registerDuelGame,
+ catalog:()=>Array.from(duelShelf.values(),({id,label,art,icon,hue,teamPoints})=>({id,label,art,icon,hue,teamPoints})),
+ button:duelShelfButton,
+ launch:(id,options)=>duelShelf.get(id)?.launch(options)
+};
 
-const startLiveDuel=mode=>{
+const startLiveDuel=(mode,options)=>{
  playDuelEntry();
- if(mode)window.dmLiveDuel?.startLive?.({mode});
- else window.dmLiveDuel?.startLive?.();
+ return window.dmLiveDuel?.startLive?.(mode||options?{...options,...(mode&&{mode})}:undefined);
 };
 const shelfArt='friends-assets/duel-shelf/';
 [
- {id:'live',label:'Canlı Quiz',shortLabel:'Canlı Quiz',art:'quiz',icon:'?',hue:271,launch:()=>startLiveDuel()},
- {id:'race',label:'Canlı Yarış',shortLabel:'Canlı Yarış',art:'race',icon:'🏎️',hue:197,launch:()=>window.dmWordRace?.start?.()},
- {id:'sapan',label:'Sapan Düellosu',shortLabel:'Sapan',art:'sapan',icon:'Y',hue:42,launch:()=>window.dmSapanDuel?.start?.()},
- {id:'sentence-race',label:'Ralli Yap',shortLabel:'Ralli Yap',art:'rally',icon:'🏁',hue:135,launch:()=>startLiveDuel('race')},
- {id:'snow',label:'Papi Kartopu Düellosu',shortLabel:'Kartopu',art:'snow',icon:'❄️',hue:190,launch:()=>startLiveDuel('snow')},
- {id:'fish',label:'Papi Balık Düellosu',shortLabel:'Balık',art:'fish',icon:'🐟',hue:323,launch:()=>startLiveDuel('fish')},
- {id:'gallop',label:'Papi Dörtnala Düellosu',shortLabel:'Dörtnala',art:'gallop',icon:'🏇',hue:18,launch:()=>startLiveDuel('gallop')},
- {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,launch:()=>startLiveDuel('kafa')}
+ {id:'live',label:'Canlı Quiz',shortLabel:'Canlı Quiz',art:'quiz',icon:'?',hue:271,teamPoints:true,launch:options=>startLiveDuel(null,options)},
+ {id:'race',label:'Canlı Yarış',shortLabel:'Canlı Yarış',art:'race',icon:'🏎️',hue:197,teamPoints:true,launch:options=>window.dmWordRace?.start?.(options)},
+ {id:'sapan',label:'Sapan Düellosu',shortLabel:'Sapan',art:'sapan',icon:'Y',hue:42,teamPoints:true,launch:options=>window.dmSapanDuel?.start?.(options)},
+ {id:'sentence-race',label:'Ralli Yap',shortLabel:'Ralli Yap',art:'rally',icon:'🏁',hue:135,teamPoints:true,launch:options=>startLiveDuel('race',options)},
+ {id:'snow',label:'Papi Kartopu Düellosu',shortLabel:'Kartopu',art:'snow',icon:'❄️',hue:190,teamPoints:true,launch:options=>startLiveDuel('snow',options)},
+ {id:'fish',label:'Papi Balık Düellosu',shortLabel:'Balık',art:'fish',icon:'🐟',hue:323,teamPoints:true,launch:options=>startLiveDuel('fish',options)},
+ {id:'gallop',label:'Papi Dörtnala Düellosu',shortLabel:'Dörtnala',art:'gallop',icon:'🏇',hue:18,teamPoints:true,launch:options=>startLiveDuel('gallop',options)},
+ {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,launch:options=>startLiveDuel('kafa',options)}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 
 function duelShelfButton(game, {compact=false}={}) {

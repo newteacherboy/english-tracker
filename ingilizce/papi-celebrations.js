@@ -6,8 +6,7 @@
       - Butonlar: "Sıralamayı Gör" & "Zirveye Devam"
    2) Tam Ekran 3D Papi Karşılama (Prototip C — Ferah Parkur Gökyüzü)
       - 0 sunucu yükü (%100 localStorage)
-      - Yayına alındıktan sonra giriş yapan herkese 1 kez çıkar
-      - Ardından düzenli olarak 10+ saat girmeyenlere farklı mimik & cümleyle çıkar
+      - Yalnızca 10 saatlik bir aradan sonra, dönüş başına bir kez çıkar
       - "Hadi Isınalım" -> Kaldığı parkur durağını doğrudan başlatır
    ========================================================================== */
 (() => {
@@ -16,7 +15,6 @@
 
   const AWAY_MS = 10 * 60 * 60 * 1000; // 10 saat
   const VISIT_PREFIX = 'dm.lastvisit.v2:';
-  const ROLLOUT_PREFIX = 'dm.welcome.rollout.v2:';
   const ROTATION_PREFIX = 'dm.welcome.idx.v2:';
   const RANK_PREFIX = 'dm.rankup.v1:';
   const RANK_SEEN_PREFIX = 'dm.rankup.seen.v1:';
@@ -487,7 +485,7 @@
   ];
 
   let welcomeQueuedFor = '';
-  let lastTouchAt = 0;
+  const lastTouches = new Map();
 
   function storageKey(prefix, account) {
     const a = norm(account);
@@ -497,36 +495,22 @@
   function readLastVisit(account) {
     try {
       const k = storageKey(VISIT_PREFIX, account);
-      return k ? Number(localStorage.getItem(k) || 0) : 0;
-    } catch { return 0; }
+      return k ? Math.max(Number(localStorage.getItem(k)) || 0, lastTouches.get(k) || 0) : 0;
+    } catch { return lastTouches.get(storageKey(VISIT_PREFIX, account)) || 0; }
   }
 
   function touchLastVisit(account, force = false) {
     const now = Date.now();
-    if (!force && now - lastTouchAt < 60000) return;
-    lastTouchAt = now;
+    const k = storageKey(VISIT_PREFIX, account);
+    if (!k || (!force && now - (lastTouches.get(k) || 0) < 60000)) return;
+    lastTouches.set(k, now);
     try {
-      const k = storageKey(VISIT_PREFIX, account);
-      if (k) localStorage.setItem(k, String(now));
-    } catch {}
-  }
-
-  function hasSeenRollout(account) {
-    try {
-      const k = storageKey(ROLLOUT_PREFIX, account);
-      return Boolean(k && localStorage.getItem(k) === '1');
-    } catch { return false; }
-  }
-
-  function markRolloutSeen(account) {
-    try {
-      const k = storageKey(ROLLOUT_PREFIX, account);
-      if (k) localStorage.setItem(k, '1');
+      localStorage.setItem(k, String(now));
     } catch {}
   }
 
   function nextRotationScenario(account) {
-    let idx = 1; // 0 = ilk rollout senaryosu, 10 saatlik dönüşler 1'den başlayıp döner
+    let idx = 0;
     try {
       const k = storageKey(ROTATION_PREFIX, account);
       const saved = Number(localStorage.getItem(k) || 0);
@@ -643,19 +627,22 @@
       if (subEl) subEl.textContent = step.sub;
     };
 
+    const account = who();
+    let closing = false;
     const onKeyDown = (e) => {
       if (e.key === 'Escape') close(false);
     };
 
     const close = (openStop) => {
+      if (closing) return;
+      closing = true;
       timers.forEach(clearTimeout);
       document.removeEventListener('keydown', onKeyDown);
-      const account = who();
       if (account) touchLastVisit(account, true);
       overlay.classList.add('dm-pc-closing');
       setTimeout(() => {
         overlay.remove();
-        if (openStop) void goParkurAndStartActiveStop();
+        if (openStop && norm(who()) === norm(account)) void goParkurAndStartActiveStop();
       }, 220);
     };
 
@@ -672,26 +659,19 @@
   }
 
   function checkWelcomeOnEntry() {
-    if (!isStudentMode()) return;
+    if (document.hidden || !isStudentMode()) return;
     const account = who();
     const key = norm(account);
     if (!key) return;
 
-    const now = Date.now();
-    const rolloutPending = !hasSeenRollout(account);
     const lastVisit = readLastVisit(account);
-    const awayLongEnough = lastVisit > 0 && (now - lastVisit >= AWAY_MS);
-
-    if (!rolloutPending && !awayLongEnough) {
-      touchLastVisit(account, lastVisit === 0);
-      return;
-    }
-
-    if (welcomeQueuedFor === key) return;
+    const returning = lastVisit > 0 && Date.now() - lastVisit >= AWAY_MS;
+    touchLastVisit(account, !lastVisit || returning);
+    if (!returning || welcomeQueuedFor === key) return;
     welcomeQueuedFor = key;
 
     const waitAndShow = (tries = 0) => {
-      if (tries > 24 || !isStudentMode() || norm(who()) !== key) {
+      if (tries > 24 || document.hidden || !isStudentMode() || norm(who()) !== key) {
         if (welcomeQueuedFor === key) welcomeQueuedFor = '';
         return;
       }
@@ -699,12 +679,8 @@
         setTimeout(() => waitAndShow(tries + 1), 600);
         return;
       }
-      const isRollout = !hasSeenRollout(account);
-      const scenario = isRollout ? WELCOME_SCENARIOS[0] : nextRotationScenario(account);
-      if (isRollout) markRolloutSeen(account);
-      touchLastVisit(account, true);
       welcomeQueuedFor = '';
-      showWelcomeScreen(scenario);
+      showWelcomeScreen(nextRotationScenario(account));
     };
     setTimeout(() => waitAndShow(0), 850);
   }
@@ -722,13 +698,13 @@
   document.addEventListener('dm:login', () => {
     setTimeout(() => {
       scheduleWeeklyEval(false); // ilk girişte sadece referans sırayı kaydet
-      checkWelcomeOnEntry();
     }, 1100);
+    checkWelcomeOnEntry();
   });
 
   document.addEventListener('dm:state', () => {
     const account = who();
-    if (account) touchLastVisit(account);
+    if (account && !document.hidden && isStudentMode()) checkWelcomeOnEntry();
     clearTimeout(stateCheckTimer);
     stateCheckTimer = setTimeout(() => {
       if (isStudentMode()) {
@@ -742,14 +718,10 @@
   document.addEventListener('dm:story-close', () => setTimeout(flushPending, 450));
   document.addEventListener('dm:duel-home-close', () => setTimeout(flushPending, 450));
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && isStudentMode()) {
-      const account = who();
-      const last = readLastVisit(account);
-      if (!hasSeenRollout(account) || (last > 0 && Date.now() - last >= AWAY_MS)) {
-        checkWelcomeOnEntry();
-      } else if (account) {
-        touchLastVisit(account);
-      }
+    if (!isStudentMode()) return;
+    if (document.hidden) touchLastVisit(who(), true);
+    else {
+      checkWelcomeOnEntry();
       flushPending();
     }
   });
