@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Our choir practises in the hall every Tuesday.", "Koromuz her salı salonda prova yapar.", "assets/word-images/dec2026-p97/512/our-choir-practises-in-the-hall-every-tuesday-9b4b003545e8.webp"],
+ ["There are two labs on the first floor.", "Birinci katta iki laboratuvar var.", "assets/word-images/dec2026-p97/512/there-are-two-labs-on-the-first-floor-4bdec5effac1.webp"],
+ ["STEM school", "fen, teknoloji, mühendislik ve matematik odaklı okul", "assets/word-images/dec2026-p97/512/stem-school-b5cfca817137.webp"],
+ ["school facilities", "okul olanakları", "assets/word-images/dec2026-p97/512/school-facilities-8746de198714.webp"],
  ["Our team is practising indoors today.", "Takımımız bugün kapalı alanda antrenman yapıyor.", "assets/word-images/dec2026-p96/512/our-team-is-practising-indoors-today-ad20b8471d55.webp"],
  ["Someone left a violin in the staffroom.", "Biri öğretmenler odasında bir keman bıraktı.", "assets/word-images/dec2026-p96/512/someone-left-a-violin-in-the-staffroom-e80bea82f5fb.webp"],
  ["time management", "zaman yönetimi", "assets/word-images/dec2026-p96/512/time-management-456882291ebf.webp"],
