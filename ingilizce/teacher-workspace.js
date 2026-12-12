@@ -255,7 +255,7 @@ function dmOpenWorksheet(fromHome=false){
   if(css){el.rel='stylesheet';el.href=file;}else el.src=file;
   document.head.append(el);
  });
- dmWorksheetStyle??=load('teacher-worksheet.css?v=worksheet-types-8',true).catch(error=>{
+ dmWorksheetStyle??=load('teacher-worksheet.css?v=worksheet-live-11',true).catch(error=>{
   dmWorksheetStyle=null;
   if(dialog.open)status.textContent=error.message;
   return false;
@@ -264,13 +264,13 @@ function dmOpenWorksheet(fromHome=false){
   if(!await dmWorksheetStyle)throw Error('Tasarım yüklenemedi. Lütfen paneli yeniden açın.');
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
-   load('teacher-worksheet-questions.js?v=worksheet-sections-10'),
-   load('teacher-worksheet-pdf.js?v=worksheet-sections-10')
+   load('teacher-worksheet-questions.js?v=worksheet-live-11'),
+   load('teacher-worksheet-pdf.js?v=worksheet-live-11')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=worksheet-sections-10'),
-   load('teacher-lesson-book.js?v=lesson-book-compact-4')
+   load('teacher-worksheet.js?v=worksheet-live-11'),
+   load('teacher-lesson-book.js?v=lesson-templates-5')
   ]);
  }
  {

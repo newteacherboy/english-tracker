@@ -396,26 +396,49 @@
     const label=node('label','dm-ws-field','Bağlı sınıf / şube'),select=node('select');label.append(select);
     const dueLabel=node('label','dm-ws-field','Son teslim tarihi (isteğe bağlı)'),due=node('input');due.type='date';dueLabel.append(due);
     const noteLabel=node('label','dm-ws-field','Öğretmen notu'),note=node('input');note.maxLength=300;note.placeholder='İsteğe bağlı';noteLabel.append(note);
+    const audience=node('fieldset','dm-ws-audience'),pupils=node('div','dm-ws-pupils'),mode=node('select');
+    for(const value of ['Sınıfın tamamı','Öğrenci seç'])mode.append(node('option','',value));
+    const who=node('label','dm-ws-field','Kimler çözecek?');who.append(mode);audience.append(who,pupils);
+    const ids=()=>Array.from(pupils.querySelectorAll('input:checked'),el=>el.value);
+    const refresh=()=>{
+     pupils.hidden=mode.selectedIndex!==1;
+     const count=pupils.hidden?Number(select.selectedOptions[0]?.dataset.count||0):ids().length;
+     send.disabled=!count;send.textContent=count?count+' öğrenciye gönder':'Öğrenci seç';
+    };
+    audience.disabled=true;mode.onchange=refresh;pupils.onchange=refresh;
     const send=button('Ödevi Gönder',async()=>{
      if(send.disabled||!valid()||!d.open)return;
+     const targeted=mode.selectedIndex===1,recipientIds=ids();
+     if(targeted&&!recipientIds.length)return;
+     audience.disabled=true;d.querySelector('header button').disabled=true;
      send.disabled=true;select.disabled=true;due.disabled=true;note.disabled=true;
      status.textContent='Gönderiliyor…';send.textContent='Gönderiliyor…';
      try{
       const targetGrade=Number(select.selectedOptions[0]?.dataset.grade);
-      const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:'worksheet',grade:targetGrade,...(isLevel()?{level:grade}:{}),questions:deck,dueDate:due.value,note:note.value});
+      const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:targeted?'worksheetSelected':'worksheet',...(targeted?{recipientIds}:{}),topic:units.map(title).join(' / '),grade:targetGrade,...(isLevel()?{level:grade}:{}),questions:deck,dueDate:due.value,note:note.value});
       if(!valid()||!d.open)return;
       status.textContent='✓ '+result.studentCount+' öğrenciye gönderildi. Öğrenciler Benim Merkezim → Ödevlerim’den çözebilir.';
       send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
-     }catch(e){if(valid()&&d.open){status.textContent=e.message||'Ödev gönderilemedi.';send.disabled=false;send.textContent='Ödevi Gönder';select.disabled=false;due.disabled=false;note.disabled=false;}}
+     }catch(e){if(valid()&&d.open){status.textContent=e.message||'Ödev gönderilemedi.';send.disabled=false;send.textContent='Ödevi Gönder';select.disabled=false;due.disabled=false;note.disabled=false;audience.disabled=false;refresh();}}finally{d.querySelector('header button').disabled=false;}
     },'dm-ws-primary');
     send.disabled=true;select.disabled=true;
-    form.append(node('p','',deck.length+' soru · PDF ile aynı soru ve seçenekler'),label,dueLabel,noteLabel,status);
+    form.append(node('p','',deck.length+' soru · Tam ekran etkileşimli çalışma'),label,audience,dueLabel,noteLabel,status);
     d.append(form,send);
     void Promise.resolve().then(()=>classes()).then(list=>{
      if(!valid()||!d.open)return;
      const eligible=list.filter(c=>(isLevel()||Number(c.classNo)===grade)&&(c.students||[]).length&&Number(c.classNo)>=1&&Number(c.classNo)<=8);
-     for(const c of eligible){const option=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');option.value=c.id;option.dataset.grade=String(c.classNo);select.append(option);}
-     select.disabled=!eligible.length;send.disabled=!eligible.length;
+     for(const c of eligible){const option=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');option.value=c.id;option.dataset.grade=String(c.classNo);option.dataset.count=c.students.length;select.append(option);}
+     select.disabled=audience.disabled=!eligible.length;
+     select.onchange=()=>{
+      pupils.replaceChildren();
+      for(const p of eligible[select.selectedIndex]?.students||[]){
+       if(!p.id)continue;
+       const line=node('label'),check=node('input');check.type='checkbox';check.value=p.id;
+       line.append(check,document.createTextNode(p.fullName?p.fullName+' · '+p.username:p.username));pupils.append(line);
+      }
+      refresh();
+     };
+     select.onchange();
      status.textContent=eligible.length?(isLevel()?grade+' içeriğini göndermek istediğin bağlı sınıfı seç.':''):'Öğrenci bulunan uygun bağlı sınıf yok.';
     }).catch(e=>{if(d.open)status.textContent=e.message||'Sınıflar yüklenemedi.';});
    });
@@ -514,5 +537,5 @@
   }
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.hidden=true;document.body.append(link);link.click();setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
  }
- window.DMTeacherWorksheet={mount,officialPapi,exportBlob};
+ window.DMTeacherWorksheet={mount,officialPapi,exportBlob,openImage,printableImage};
 })();

@@ -216,7 +216,7 @@
   }
   async function kartCiz() {
     const kisi = ogrenciAdi();
-    const p = $('soPanel'); if (!p) return;
+    const p = document.querySelector('#tab-sanaozel .dc-focus-card') || $('soPanel'); if (!p) return;
     let k = $('odoKart');
     if (!k) { k = document.createElement('div'); k.id = 'odoKart'; k.className = 'odo-kart'; k.hidden = true; p.prepend(k); }
     else if (k.parentElement !== p) p.prepend(k);
@@ -230,7 +230,7 @@
     k.innerHTML = `<h3>Öğretmenimin Ödevleri <small>${bekleyen ? bekleyen + ' bekliyor' : 'Hepsi tamamlandı'}</small></h3>` + [...l].sort((a,b) => Number(!!a.yapildi) - Number(!!b.yapildi)).map(o => {
       const bitis = odevBitis(o);
       const durum = o.yapildi ? ('✓ Tamamlandı'+(o.tur==='worksheet'&&o.puan!=null?' · '+Number(o.puan)+'/100':'')) : bitis !== null ? `<span class="odo-sayac" data-od-bitis="${bitis}" role="timer" aria-label="Ödev teslimine kalan süre"></span>` : 'Son tarih belirtilmedi';
-      return `<div class="odo-satir${o.yapildi ? ' bitti' : ''}"><span class="m"><b>${kac(o.baslik)}</b><small>${durum}</small>${o.not ? '<small class="odo-not">' + kac(o.not) + '</small>' : ''}</span><button type="button" data-od="${kac(o.id)}">${o.yapildi ? 'Tekrar' : 'Başla'}</button></div>`;
+      return `<div class="odo-satir${o.yapildi ? ' bitti' : ''}"><span class="m"><b>${kac(o.baslik)}</b><small>${o.tur==='worksheet'?Number(o.veri?.questions?.length||0)+' soru · ':''}${durum}</small>${o.not ? '<small class="odo-not">' + kac(o.not) + '</small>' : ''}</span><button type="button" data-od="${kac(o.id)}">${o.yapildi ? 'Tekrar' : o.tur==='worksheet'?'Çöz':'Başla'}</button></div>`;
     }).join('');
     odevSayaclariniGuncelle();
     k.querySelectorAll('[data-od]').forEach(b => b.onclick = async () => {
@@ -269,7 +269,7 @@
   setInterval(() => {
     const eski = $('tab-sanaozel'), gor = !!(eski && eski.classList.contains('active') && eski.getClientRects().length && getComputedStyle(eski).display !== 'none');
     if (gor) {
-      if (!sonGor || !$('odoKart') || Date.now() - odevZaman >= 30000) kartCiz();
+      if (!sonGor) void window.dmOdevYenile(); else if (!$('odoKart') || Date.now() - odevZaman >= 30000) void kartCiz();
       odevSayaclariniGuncelle();
     }
     sonGor = gor;
@@ -298,8 +298,31 @@
     if(!Array.isArray(qs)||!qs.length){toast('Çalışma kâğıdı yüklenemedi.');return;}
     const dialog=document.createElement('dialog');dialog.id='dmWorksheetStudent';dialog.setAttribute('aria-label','Çalışma kâğıdı');
     const style=document.createElement('style');style.textContent='#dmWorksheetStudent{position:fixed;inset:0;margin:0;box-sizing:border-box;width:100%;height:100dvh;max-width:none;max-height:none;background:#fff;color:#182b36;border:0;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));font:600 16px/1.5 system-ui;overflow:auto}#dmWorksheetStudent>section{max-width:620px;margin:auto;display:grid;gap:14px}#dmWorksheetStudent h2,#dmWorksheetStudent p{margin:0;color:inherit}#dmWorksheetStudent button{width:100%;min-height:48px;border:1px solid #d9e1e4;border-radius:12px;padding:12px;background:#fff;color:#182b36;text-align:left;font:700 16px system-ui;white-space:normal;overflow-wrap:anywhere}#dmWorksheetStudent button[aria-pressed=true],#dmWorksheetStudent .ws-main{background:#c4313b;border-color:#c4313b;color:white;text-align:center}#dmWorksheetStudent button:disabled{opacity:.55}#dmWorksheetStudent img{max-width:100%;max-height:210px;object-fit:contain;margin:auto}#dmWorksheetStudent article{border:1px solid #dde4e6;padding:12px;border-radius:12px;overflow-wrap:anywhere}#dmWorksheetStudent header,#dmWorksheetStudent footer{display:flex;gap:10px;align-items:center}#dmWorksheetStudent header button{width:auto}#dmWorksheetStudent progress{width:100%;accent-color:#c4313b}';
+    style.textContent+=`
+     html:has(#dmWorksheetStudent[open]),body:has(#dmWorksheetStudent[open]){overflow:hidden}
+     #dmWorksheetStudent{height:100vh;height:100dvh;overscroll-behavior:contain;overflow-wrap:anywhere}
+     #dmWorksheetStudent>section{min-height:100%;grid-template-columns:minmax(0,1fr);align-content:start;gap:12px}
+     #dmWorksheetStudent h2{font:800 20px/1.35 system-ui}
+     #dmWorksheetStudent header h2{font-size:16px;flex:1}
+     #dmWorksheetStudent .ws-jump{display:flex;gap:6px;overflow:auto;padding:2px}
+     #dmWorksheetStudent .ws-jump button{flex:0 0 39px;min-height:39px;padding:5px;text-align:center;border-radius:50%}
+     #dmWorksheetStudent .ws-jump button.done{background:#def6ef;color:#126450}
+     #dmWorksheetStudent .ws-jump button[aria-current=true]{border:2px solid #c4313b}
+     #dmWorksheetStudent footer{position:sticky;bottom:0;background:white;padding:8px 0}
+     #dmWorksheetStudent img{max-height:min(25dvh,210px)}
+     #dmWorksheetStudent article[data-ok=true]{border-left:5px solid #198168}
+     #dmWorksheetStudent article[data-ok=false]{border-left:5px solid #c4313b}
+    `;
     const root=document.createElement('section');dialog.append(style,root);document.body.append(dialog);
     const answers=Array(qs.length).fill(null);let cursor=0,busy=false,result=null;
+    const draftKey=JSON.stringify(['dmWS',account,o.id,o.atandi]);
+    try{
+     const draft=JSON.parse(sessionStorage.getItem(draftKey));
+     if(Array.isArray(draft?.answers)&&draft.answers.length===qs.length&&draft.answers.every((a,i)=>a===null||Number.isInteger(a)&&a>=0&&a<qs[i].choices.length)){
+      answers.splice(0,qs.length,...draft.answers);
+      if(Number.isInteger(draft.cursor)&&qs[draft.cursor])cursor=draft.cursor;
+     }
+    }catch{}
     const valid=()=>dialog.open&&account===ogrenciAdi()&&token===localStorage.getItem('ing_token');
     const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
     const button=(label,fn,cls)=>{const b=node('button',label,cls);b.type='button';b.onclick=()=>{if(valid()&&!busy)fn();};return b;};
@@ -315,25 +338,36 @@
        const response=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'odevTamamla',ogrenci:account,id:o.id,answers})});
        const data=await response.json();if(!response.ok||!data.ok)throw Error(data.mesaj||'Ödev kaydedilemedi.');
        if(!valid())return;
-       result=data;o.yapildi=true;o.puan=data.recordedScore;
-       status.textContent='';void odevleriYukle(true);
+       result=data;try{sessionStorage.removeItem(draftKey);}catch{}dialog.scrollTop=0;o.yapildi=true;o.puan=data.recordedScore;
+       status.textContent='';void window.dmOdevYenile();
       }catch(e){if(valid())status.textContent=e.message||'Bağlantı hatası. Tekrar dene.';}
       finally{busy=false;if(valid())draw();}
     }
     function draw(){
-     root.replaceChildren();const header=node('header');const back=button('‹ Geri',leave);back.disabled=busy;header.append(back,node('h2',result?'Çalışma Kâğıdı Sonucun':'Çalışma Kâğıdı'));root.append(header);
+     root.replaceChildren();const header=node('header');const back=button('‹ Geri',leave);back.disabled=busy;header.append(back,node('h2',result?'Çalışma Kâğıdı Sonucun':o.baslik||'Çalışma Kâğıdı'));root.append(header);
      if(result){
       root.append(node('h2',result.score+' / 100'),node('p',result.correct+' doğru · '+result.wrong+' yanlış'),node('p','Öğretmen raporundaki ilk teslim puanı: '+result.recordedScore+' / 100'));
-      for(const r of result.review||[]){const q=qs[r.number-1],card=node('article');card.append(node('p',r.number+'. '+q.prompt));if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';card.append(img);}card.append(node('p',(r.ok?'✓ Doğru':'✕ Yanlış')+' · Cevabın: '+q.choices[r.selected]),node('p','Doğru cevap: '+q.choices[r.correct]));root.append(card);}
+      for(const r of result.review||[]){const q=qs[r.number-1],card=node('article');card.dataset.ok=String(r.ok);card.append(node('p',r.number+'. '+q.prompt));if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';card.append(img);}card.append(node('p',(r.ok?'✓ Doğru':'✕ Yanlış')+' · Cevabın: '+q.choices[r.selected]),node('p','Doğru cevap: '+q.choices[r.correct]));root.append(card);}
       root.append(button('Ödevlerime Dön',()=>dialog.close(),'ws-main'));return;
      }
      const q=qs[cursor],progress=node('progress');progress.max=qs.length;progress.value=answers.filter(a=>a!==null).length;
+     if(answers.some(a=>a!==null))try{sessionStorage.setItem(draftKey,JSON.stringify({answers,cursor}));}catch{}
+     const jump=node('nav',undefined,'ws-jump');jump.setAttribute('aria-label','Sorular');
+     const go=i=>{cursor=i;status.textContent='';draw();dialog.scrollTop=0;};
+     answers.forEach((a,i)=>{
+      const b=button(String(i+1),()=>go(i),a===null?'':'done');
+      b.setAttribute('aria-current',String(i===cursor));b.setAttribute('aria-label',(i+1)+'. soru, '+(a===null?'boş':'yanıtlandı'));jump.append(b);
+     });
+     root.append(jump);jump.scrollLeft=Math.max(0,jump.children[cursor].offsetLeft-jump.clientWidth/2);
      root.append(node('p',(cursor+1)+' / '+qs.length+' soru · '+answers.filter(a=>a!==null).length+' cevaplandı'),progress,node('h2',q.prompt));
      if(q.hint)root.append(node('p',q.hint));
      if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';root.append(img);}
-     for(const [i,choice] of q.choices.entries()){const b=button('ABCD'[i]+') '+choice,()=>{answers[cursor]=i;draw();});b.setAttribute('aria-pressed',String(answers[cursor]===i));b.disabled=busy;root.append(b);}
-     const foot=node('footer'),prev=button('Önceki',()=>{cursor--;draw();}),next=button(cursor===qs.length-1?'Ödevi Teslim Et':'Sonraki',()=>{if(cursor===qs.length-1)void submit();else{cursor++;draw();}},'ws-main');
-     prev.disabled=busy||cursor===0;next.disabled=busy||answers[cursor]===null||(cursor===qs.length-1&&answers.some(a=>a===null));foot.append(prev,next);root.append(foot,status);
+     for(const [i,choice] of q.choices.entries()){const b=button('ABCD'[i]+') '+choice,()=>{answers[cursor]=i;status.textContent="";draw();});b.setAttribute('aria-pressed',String(answers[cursor]===i));b.disabled=busy;root.append(b);}
+     const missing=answers.indexOf(null),last=cursor===qs.length-1;
+     const foot=node('footer'),prev=button('Önceki',()=>go(cursor-1)),next=button(last?(missing<0?'Ödevi Teslim Et':'Boş soruya dön'):'Sonraki',()=>{if(!last)go(cursor+1);else if(missing>=0)go(missing);else void submit();},'ws-main');
+     prev.disabled=busy||cursor===0;next.disabled=busy||(last&&missing===cursor);foot.append(prev,next);
+     if(!last&&missing<0)root.append(button('Ödevi Teslim Et',()=>void submit(),'ws-main'));
+     root.append(status,foot);
     }
     dialog.showModal();draw();
   }
