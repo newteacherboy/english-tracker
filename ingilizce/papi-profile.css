@@ -292,3 +292,28 @@ html[data-dm-theme="night"] #rtProfileBackdrop .dm-centre-b-hero {
   #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-row { min-height:40px!important;padding:3px 9px!important; }
   #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-ico { width:29px!important;height:29px!important; }
 }
+
+/* Papi portraits use the same full circular crop throughout the app. */
+:is([data-dm-avatar],.dm-lig-avatar,.dm-centre-b-avatar,.uc-character):has(> .dm-papi-avatar) {
+  background:transparent!important;
+  border:0!important;
+  border-radius:50%!important;
+  box-shadow:none!important;
+  clip-path:none!important;
+  padding:0!important;
+}
+:is([data-dm-avatar],.dm-lig-avatar,.dm-centre-b-avatar,.uc-character) > .dm-papi-avatar {
+  display:block;
+  width:100%!important;
+  height:auto!important;
+  max-width:100%;
+  aspect-ratio:1;
+  border-radius:50%!important;
+  object-fit:cover!important;
+}
+[data-dm-avatar]:has(> .dm-papi-avatar) > .dm-avatar-frame { display:none!important; }
+#rtProfileBackdrop .dm-centre-b-frame:has(.dm-papi-avatar) {
+  padding:0;
+  background:none;
+  box-shadow:none;
+}
