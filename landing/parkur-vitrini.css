@@ -1,0 +1,32 @@
+.v-parkur-scene { width:100%;aspect-ratio:1.75;position:relative;isolation:isolate;overflow:hidden;border:2px solid #65ebfa;border-radius:clamp(16px,1.8vw,30px);background:#236e57 url('/landing/vitrin-parkur.webp') center/cover;box-shadow:0 0 12px #7feeff,0 0 28px #29c9fa77 }
+.v-parkur-scene h2 { position:absolute;top:4%;left:5%;margin:0;padding:.35em .7em;border:1px solid #8df6ec;border-radius:.7em;background:#073d56e8;color:#fff;font-size:clamp(18px,2.4vw,38px);text-shadow:0 2px #042a42 }
+.v-route-stops { list-style:none;margin:0;padding:0 }
+.v-route-stops li { position:absolute;display:grid;justify-items:center;gap:4px;text-align:center;transform:translate(-50%,-50%) }
+.v-route-stops li:nth-child(1) { left:31%;top:70% }
+.v-route-stops li:nth-child(2) { left:39%;top:44% }
+.v-route-stops li:nth-child(3) { left:73%;top:37% }
+.v-route-stops li:nth-child(4) { left:87%;top:19% }
+.v-route-stops b { display:grid;place-items:center;width:clamp(30px,4.2vw,66px);aspect-ratio:1;border-radius:50%;border:2px solid #aaffed;background:linear-gradient(#36e0ce,#08768a);box-shadow:0 5px #034a55,0 0 14px #abfff7aa;color:white;font-size:clamp(15px,2.1vw,34px) }
+.v-route-stops li:nth-child(2) b { border-color:#ffe6a6;background:linear-gradient(#ffd75f,#bc6818);box-shadow:0 5px #87501a,0 0 16px #fff0a7 }
+.v-route-stops span { padding:.12em .6em;background:#082c46ef;border-radius:20px;color:white;font-size:clamp(10px,1.05vw,16px);font-weight:900;line-height:1.2 }
+.v-panels .v-tile:nth-child(1) img { object-position:center 60% }
+.v-panels .v-tile:nth-child(3) img { object-fit:cover;object-position:center 72% }
+.v-panels .v-podium { display:flex;align-items:end;justify-content:center;gap:5%;aspect-ratio:2.45;padding:7% 9% 0;border-radius:11px;background:radial-gradient(ellipse at 50% 18%,#a56cf6,#343481 60%,#17234f);overflow:hidden }
+.v-podium b { width:27%;display:grid;place-content:center;text-align:center;background:linear-gradient(140deg,#e5eeff,#819fce);border:1px solid #eef3ff;border-radius:9px 9px 0 0;color:#192f6a;height:52%;box-shadow:0 0 15px #0004 }
+.v-podium b:nth-child(2) { height:92%;background:linear-gradient(140deg,#fff0a1,#e49825);border-color:#fff0a1;color:#623500 }
+.v-podium b:last-child { height:40%;background:linear-gradient(140deg,#ffd2a4,#cd794e);border-color:#ffd2a4;color:#50242a }
+.v-role-visual { display:grid;place-items:center;min-width:0 }
+.v-role-image { width:min(100%,250px);height:auto;border-radius:20px }
+.v-role-papi { position:relative;width:min(100%,300px);height:240px;border:0;background:radial-gradient(ellipse at 50% 58%,#279c9880,transparent 68%);cursor:pointer;touch-action:manipulation }
+.v-role-papi svg { display:block;width:100%;height:100%;overflow:visible }
+.v-role-papi span { position:absolute;right:0;top:8%;border-radius:16px 16px 16px 4px;padding:8px 12px;background:#f4ffff;color:#07505b;font:900 14px/1.15 Nunito,system-ui,sans-serif;box-shadow:0 4px 14px #062b4388 }
+.v-board-preview { min-width:0;padding:clamp(10px,2vw,30px) 0;filter:drop-shadow(0 14px 14px #00122688) }
+.v-board-screen { border:clamp(5px,.9vw,12px) solid #173557;border-radius:18px;background:radial-gradient(ellipse at 70% 0,#207c87,#0a3854 65%);box-shadow:0 0 0 1px #669ab2,0 0 30px #25e4eb33;padding:clamp(10px,1.5vw,20px);text-align:center }
+.v-board-screen>strong { display:block;font-size:clamp(17px,2vw,26px);margin-bottom:12px }
+.v-board-games { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px }
+.v-board-games span { display:grid;align-content:center;gap:6px;min-height:78px;padding:5px;border-radius:10px;background:#384788;font-size:clamp(18px,2vw,30px) }
+.v-board-games span:nth-child(2) { background:#067967 }
+.v-board-games span:nth-child(3) { background:#713c84 }
+.v-board-games b { font-size:clamp(10px,1.05vw,14px);overflow-wrap:anywhere }
+.v-board-ready { display:block;margin-top:12px;color:#abffef;font-size:clamp(10px,1.05vw,14px);font-weight:900 }
+@media(max-width:680px){.v-parkur-scene{min-height:210px}.v-route-stops li:last-child span{max-width:78px}.v-role-papi{height:205px}}

@@ -189,7 +189,10 @@ footer a:hover{text-decoration:underline}
   .sec{padding-top:36px}
 }
 </style>
-<link rel="stylesheet" href="/landing/oyun-vitrini-layout.css">
+<link rel="stylesheet" href="/landing/oyun-vitrini-layout.css?v=parkur">
+<link rel="stylesheet" href="/landing/parkur-vitrini.css">
+<script src="/ingilizce/holiday-splashes/papi-intro.js?v=20261206-winter"></script>
+<script src="/ingilizce/papi-mascot.js"></script>
 </head>
 <body>
   <header class="v-header">
@@ -212,24 +215,16 @@ footer a:hover{text-decoration:underline}
         <div class="v-stage">
           <div class="v-featured">
             <img class="v-mascot-cutout" src="/landing/vitrin-papi.webp" alt="" width="821" height="960" fetchpriority="high">
-            <div class="v-fishing">
-              <div class="v-fishing-bar">
-                <div class="v-bar-group"><button class="v-control" id="v-pause" aria-label="Duraklat" type="button">Ⅱ</button><span id="v-hearts" class="v-hearts" aria-label="3 can">♥ ♥ ♥</span></div>
-                <h2>Papi <strong>Balıkçı</strong></h2>
-                <div class="v-bar-group"><span class="v-score" id="v-score">★ 0 XP</span><button class="v-control" id="v-speak" aria-label="Kelimeyi sesli dinle" type="button">◖))</button></div>
-              </div>
-              <div class="v-fishing-copy">
-                <p class="v-word" id="v-prompt">“Book” kelimesini yakala.</p>
-                <div class="v-fish-options" aria-label="Cevap seçenekleri">
-                  <button type="button" data-fish="correct">Kitap</button>
-                  <button type="button" data-fish="wrong">Okul</button>
-                  <button type="button" data-fish="wrong">Arkadaş</button>
-                </div>
-                <p class="v-fish-result" id="v-fish-result" role="status"></p>
-                <button type="button" class="v-restart" id="v-restart" hidden>Tekrar oyna</button>
-              </div>
+            <div class="v-parkur-scene" aria-labelledby="v-parkur-title">
+              <h2 id="v-parkur-title">İngilizce Parkuru</h2>
+              <ol class="v-route-stops" aria-label="Örnek parkur durakları">
+                <li><b>✓</b><span>Dinle</span></li>
+                <li><b>★</b><span>Kelimeyi öğren</span></li>
+                <li><b>✦</b><span>Konuş</span></li>
+                <li><b>🏆</b><span>Üniteyi tamamla</span></li>
+              </ol>
             </div>
-            <a class="btn-coral v-play" href="#v-prompt">▶ Papi Balıkçı’yı Oyna</a>
+            <a class="btn-coral v-play" id="v-join" href="/ingilizce/">▶ Hemen Katıl</a>
           </div>
           <div class="v-side-games" aria-label="Öne çıkan oyunlar">
             <a class="v-tile" href="#kelime-golu"><img src="/landing/vitrin-kelime-golu.webp" alt="" width="900" height="600"><span>Kelime <strong>Golü</strong></span></a>
@@ -246,10 +241,10 @@ footer a:hover{text-decoration:underline}
         <h1 id="vitrin-baslik">DijiMedu ile öğrenmek <em>daha eğlenceli</em></h1>
         <p class="v-features-label">Ürün Özellikleri</p>
         <nav class="v-panels" aria-label="Ürün özellikleri">
-          <a class="v-tile" href="/ingilizce/"><span>🏁 Parkur</span><img src="/ingilizce/parkur-landscape-v2.webp" alt="" width="1024" height="1536"></a>
+          <a class="v-tile" href="/ingilizce/"><span>🏁 Parkur</span><img src="/landing/vitrin-parkur.webp" alt="" width="1672" height="941"></a>
           <a class="v-tile" href="#papi-balikci"><span>🐟 Papi Balıkçı</span><img src="/landing/vitrin-balikci.webp" alt="" width="1672" height="941"></a>
           <a class="v-tile v-purple" href="#canli-duello"><span>🏆 Canlı Düello</span><img src="/landing/vitrin-duello.webp" alt="" width="900" height="600"></a>
-          <a class="v-tile v-purple" href="#siralamalar"><span>🏅 Sıralama Ligleri</span><img src="/ingilizce/league-assets/summit.webp" alt="" width="1200" height="400"></a>
+          <a class="v-tile v-purple" href="#siralamalar"><span>🏅 Sıralama Ligleri</span><span class="v-podium" aria-hidden="true"><b>2</b><b>🏆<br>1</b><b>3</b></span></a>
           <a class="v-tile" href="#online-test-pdf"><span>▤ Online Test ve PDF</span><span class="v-paper" aria-hidden="true"><i></i><i></i><i></i><b>PDF</b></span></a>
         </nav>
       </div>
@@ -330,8 +325,16 @@ footer a:hover{text-decoration:underline}
         </div>
         <a class="btn-coral" href="/tahta/">🖥️ Akıllı Tahta Ekranını Aç</a>
       </div>
-      <div style="text-align:center">
-        <img src="/ingilizce/school-assets/teacher-invite-board.webp" alt="Papi ile Akıllı Tahta" style="width:100%;max-width:340px;border-radius:22px" loading="lazy">
+      <div class="v-board-preview" aria-label="Akıllı Tahta sınıf oyunları önizlemesi">
+        <div class="v-board-screen">
+          <strong>Sınıf Oyunları</strong>
+          <div class="v-board-games">
+            <span>🎯<b>Kelime Bingosu</b></span>
+            <span>🧩<b>Eşini Bul</b></span>
+            <span>🔤<b>Harfleri Diz</b></span>
+          </div>
+          <span class="v-board-ready">✓ Akıllı tahtada oynamaya hazır</span>
+        </div>
       </div>
     </section>
     </div>
@@ -358,77 +361,10 @@ footer a:hover{text-decoration:underline}
   if(store){
     var download=document.getElementById('v-device');
     download.href=document.getElementById(store).href;
+    document.getElementById('v-join').href=download.href;
     download.textContent=ios?'App Store’dan hemen indir':'Google Play’den hemen indir';
     download.hidden=false;
   }
-
-  var fishButtons=document.querySelectorAll('[data-fish]');
-  var fishResult=document.getElementById('v-fish-result');
-  var fishHearts=document.getElementById('v-hearts');
-  var fishScore=document.getElementById('v-score');
-  var fishRestart=document.getElementById('v-restart');
-  var fishLives=3;
-  var fishDone=false;
-  var fishPaused=false;
-  var pause=document.getElementById('v-pause');
-  var speak=document.getElementById('v-speak');
-  pause.addEventListener('click',function(){
-    if(fishDone)return;
-    fishPaused=!fishPaused;
-    pause.textContent=fishPaused?'▶':'Ⅱ';
-    pause.setAttribute('aria-label',fishPaused?'Devam et':'Duraklat');
-    fishButtons.forEach(function(option){option.disabled=fishPaused;});
-    fishResult.textContent=fishPaused?'Oyun duraklatıldı.':'';
-  });
-  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
-    speak.addEventListener('click',function(){
-      var word=new SpeechSynthesisUtterance('Book');
-      word.lang='en-US';
-      speechSynthesis.speak(word);
-    });
-  }else{
-    speak.hidden=true;
-  }
-  document.querySelector('.v-play').addEventListener('click',function(){
-    if(fishDone)fishRestart.click();
-    if(fishPaused)pause.click();
-    fishButtons[0].focus({preventScroll:true});
-  });
-  function updateFishHearts(){
-    fishHearts.textContent='♥ '.repeat(fishLives)+'♡ '.repeat(3-fishLives);
-    fishHearts.setAttribute('aria-label',fishLives+' can');
-  }
-  fishButtons.forEach(function(button){
-    button.addEventListener('click',function(){
-      var correct=button.dataset.fish==='correct';
-      if(correct){
-        fishScore.textContent='★ 5 XP';
-        button.classList.add('v-caught');
-      }else{
-        fishLives-=1;
-        updateFishHearts();
-      }
-      fishResult.textContent=correct?'Doğru! Book, kitap demek.':
-        fishLives?'Bir daha dene.':'Canların bitti. Yeniden deneyebilirsin.';
-      if(correct||!fishLives){
-        fishDone=true;
-        pause.disabled=true;
-        fishButtons.forEach(function(option){option.disabled=true;});
-        fishRestart.hidden=false;
-      }
-    });
-  });
-  fishRestart.addEventListener('click',function(){
-    fishLives=3;
-    fishDone=false;
-    pause.disabled=false;
-    updateFishHearts();
-    fishScore.textContent='★ 0 XP';
-    fishResult.textContent='';
-    fishButtons.forEach(function(option){option.disabled=false;option.classList.remove('v-caught');});
-    fishRestart.hidden=true;
-    fishButtons[0].focus();
-  });
 
   /* Herkes İçin Tasarlandı rol sekmeleri */
   var roles={
@@ -440,7 +376,7 @@ footer a:hover{text-decoration:underline}
         '✅ 1–10. sınıf okul müfredatına birebir uyumlu parkurlar',
         '✅ Sesli telaffuz, akıllı tekrar, haftalık lig ve 3D oyunlar'
       ],
-      cta:'Ücretsiz Hemen Başla →',href:'/ingilizce/?baslangic=1',img:'/ingilizce/oyna-assets/oyna-papi-fly.png'
+      cta:'Ücretsiz Hemen Başla →',href:'/ingilizce/?baslangic=1'
     },
     ogretmen:{
       title:'👩‍🏫 İngilizce Öğretmenleri: Akıllı Tahtada 3 Saniyede Ders Başlat!',
@@ -450,7 +386,7 @@ footer a:hover{text-decoration:underline}
         '✅ Kale Savaşları 3D, Halat Çekme, Cümle Yarışı, Kelime Golü',
         '✅ Tek tıkla ödev verme, sözlü yapma ve sınıf gelişim raporları'
       ],
-      cta:'🖥️ Akıllı Tahta Ekranını Aç',href:'/tahta/',img:'/ingilizce/school-assets/teacher-invite-board.webp'
+      cta:'🖥️ Akıllı Tahta Ekranını Aç',href:'/tahta/'
     },
     veli:{
       title:'👨‍👩‍👧 Veliler: Ekran Süresi Oyuna Değil İngilizceye Dönüşsün!',
@@ -463,14 +399,34 @@ footer a:hover{text-decoration:underline}
       cta:'Veli Panelini İncele →',href:'/ingilizce/veli-paneli.html',img:'/ingilizce/discovery-assets/papi-kutlama.webp'
     }
   };
+  var rolePapiMood=0;
   function renderRole(key){
     var d=roles[key]||roles.ogrenci;
+    var papi=key==='ogrenci'&&(window.dmPapiSplash?.characterMarkup?.()||window.DMPapi?.html?.('merhaba'));
+    var visual=papi?
+      '<button type="button" class="v-role-papi" aria-label="Papi’ye dokun">'+papi.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-merhaba"')+'<span aria-live="polite">Merhaba!</span></button>':
+      key==='ogretmen'?document.querySelector('.sb-showcase .v-board-preview').outerHTML:
+      '<img class="v-role-image" src="'+(d.img||'/landing/vitrin-papi.webp')+'" alt="" loading="lazy">';
     document.getElementById('rolePanel').innerHTML=
       '<div><h3 style="margin:0 0 8px;font-size:clamp(21px,2.5vw,25px);font-weight:900">'+d.title+'</h3>'+
       '<p style="margin:0;color:var(--soft);font-weight:700;font-size:15.5px;line-height:1.5">'+d.desc+'</p>'+
       '<ul class="checklist">'+d.list.map(function(i){return '<li>'+i+'</li>';}).join('')+'</ul>'+
-      '<a class="btn-main" href="'+d.href+'">'+d.cta+'</a></div>'+
-      '<div style="text-align:center"><img src="'+d.img+'" alt="" style="width:100%;max-width:260px;object-fit:contain;border-radius:20px" loading="lazy"></div>';
+      '<a class="btn-coral" href="'+d.href+'">'+d.cta+'</a></div>'+
+      '<div class="v-role-visual">'+visual+'</div>';
+    var button=document.querySelector('.v-role-papi');
+    if(button)button.onclick=function(){
+      var moods=['sevinc','saskin','teselli','cosku','havali','merhaba'];
+      var labels=['Birlikte öğrenelim!','Vay canına!','Yanındayım!','Harikasın!','Hazırım!','Merhaba!'];
+      var index=rolePapiMood++%moods.length;
+      window.DMPapi?.react(button,moods[index],0);
+      button.querySelector('span').textContent=labels[index];
+      if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+        var message=new SpeechSynthesisUtterance(labels[index]);
+        message.lang='tr-TR';
+        speechSynthesis.cancel();
+        speechSynthesis.speak(message);
+      }
+    };
   }
   document.querySelectorAll('#roleTabs .rtab').forEach(function(btn){
     btn.onclick=function(){
