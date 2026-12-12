@@ -73,7 +73,10 @@ function applyRewardState(server,owner=name()){
  if(incoming<current)return false;
  window.dmRewardFx?.capture();
  for(const k of ['altin','totalXp','guncelleme','dmRewardVersion','xpGun','log','lig'])if(server[k]!==undefined)yo[k]=server[k];
- DijiProgressRules.migrate(yo);localStorage.setItem('ing_yo_'+owner,JSON.stringify(yo));
+ DijiProgressRules.migrate(yo);
+ // The server already committed this state. A full device cache must not turn it into a failed save.
+ try { localStorage.setItem('ing_yo_'+owner,JSON.stringify(yo)); }
+ catch (error) { if (error?.name!=='QuotaExceededError') throw error; }
  window.yoArayuzTazele?.();window.dmProgressPanel?.paint?.();window.dmRewardFx?.capture();return true;
 }
 window.dmApplyRewardState=applyRewardState;
