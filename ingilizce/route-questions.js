@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["social connection", "sosyal bağ", "1703"],
+ ["empathy", "empati", "assets/word-images/dec2026-p105/512/empathy-af51c788970d.webp"],
+ ["feel dizzy", "başı dönmek", "assets/word-images/dec2026-p105/512/feel-dizzy-d8c554fd64a9.webp"],
+ ["forehead", "alın", "assets/word-images/dec2026-p105/512/forehead-feace7cb62bd.webp"],
+ ["You should drink more water today.", "Bugün daha çok su içmelisin.", "assets/word-images/dec2026-p105/512/you-should-drink-more-water-today-76d71212d3e0.webp"],
  ["sustainability", "sürdürülebilirlik", "1274"],
  ["balanced lifestyle", "dengeli yaşam tarzı", "assets/word-images/dec2026-p104/512/balanced-lifestyle-ee4f1142bb15.webp"],
  ["healthy habits", "sağlıklı alışkanlıklar", "assets/word-images/dec2026-p104/512/healthy-habits-bf93646b93f9.webp"],
