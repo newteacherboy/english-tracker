@@ -16,7 +16,7 @@
   const level = () => window.dmProgression?.level?.() || 1;
   const money = n => n.toLocaleString('tr-TR') + ' altın';
   const markup = (id, size, lazy = false) => byId.has(id) ? `<img class="dm-papi-avatar" src="avatar-assets/papi/${id}.webp" width="${Math.max(1, Math.min(512, Number(size) || 48))}" alt="" decoding="async"${lazy ? ' loading="lazy"' : ''}>` : '';
-  let dialog;
+  let dialog, preparingOwner = '', nextPreparation = 0;
 
   function open(mode = 'profile') {
     if (!state() || !account() || window.dmGuestMode || window.dmTeacherPortalMode || account().toLowerCase() === 'teacher' || (typeof siniftaOynananOgrenci !== 'undefined' && siniftaOynananOgrenci)) return;
@@ -69,10 +69,18 @@
       try {
         await window.dmMemberSaveReady?.(owner);
         if (owner !== account()) { panel.close(); return; }
-        const response = await fetch(apiURL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
+        const request = () => fetch(apiURL, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({
           islem:'papiAvatar', ogrenci:owner, t:localStorage.getItem('ing_token') || '', action, avatar:selected
         })});
-        const data = await response.json();
+        let response = await request();
+        let data = await response.json();
+        // A first account can legitimately have no wallet row yet.
+        if (first && response.status === 409 && data.mesaj === 'Önce hesabının yüklenmesini bekle.' && window.yoHemenKaydet) {
+          await window.yoHemenKaydet(true);
+          if (owner !== account()) { panel.close(); return; }
+          response = await request();
+          data = await response.json();
+        }
         if (owner !== account()) { panel.close(); return; }
         if (!response.ok || !data.ok || !data.yo?.karakter) throw Error(data.mesaj || 'Papi işlemi tamamlanamadı.');
         const character = state().karakter || {};
@@ -101,14 +109,21 @@
     panel.showModal();
   }
 
+  const blocked = () => document.querySelector('#dmRouteChoice,#dmEmailVerification,#dmEmailGuide,#dmStartPlacement,.duy3-overlay,.game-modal-overlay,#dmPlacementExam');
   function start() {
-    if (dialog?.open || current() || !state() || !account()) return;
-    if (typeof yoHazirMi === 'function' && !yoHazirMi()) return;
-    if (document.getElementById('panel-alani')?.style.display !== 'block') return;
-    if (document.querySelector('#dmRouteChoice,#dmEmailVerification,#dmEmailGuide,#dmStartPlacement,.duy3-overlay,.game-modal-overlay,#dmPlacementExam')) return;
-    open('start');
+    const owner = account();
+    if (dialog?.open || current() || !state() || !owner || window.dmGuestMode || window.dmTeacherPortalMode || owner.toLowerCase() === 'teacher') return;
+    if (typeof siniftaOynananOgrenci !== 'undefined' && siniftaOynananOgrenci) return;
+    if (document.getElementById('panel-alani')?.style.display !== 'block' || blocked() || preparingOwner === owner || Date.now() < nextPreparation) return;
+    preparingOwner = owner;
+    Promise.resolve(window.dmMemberSaveReady?.(owner)).then(() => {
+      if (owner === account() && !current() && !blocked()) open('start');
+    }).catch(() => { nextPreparation = Date.now() + 15000; }).finally(() => {
+      if (preparingOwner === owner) preparingOwner = '';
+    });
   }
   document.addEventListener('dm:login', () => {
+    nextPreparation = 0;
     if (dialog?.open && dialog.dataset.owner !== account()) dialog.close();
   });
   document.addEventListener('dm:logout', () => { if (dialog?.open) dialog.close(); });

@@ -10,7 +10,7 @@
   const button = (action, label, data = '') => '<button type="button" data-team-action="' + action + '"' +
     (data ? ' data-team-id="' + escaped(data) + '"' : '') + '>' + label + '</button>';
   const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
-  const portrait = (name, size) => window.karakterSvg?.(name, size) || escaped(name.slice(0, 1));
+  const portrait = (name, size, papi) => window.dmPapiProfile?.markup(papi, size) || window.karakterSvg?.(name, size) || escaped(name.slice(0, 1));
   let owner = '';
   let rankingOwner = '', rankingMode = 'cycle';
   const freshRankState = () => ({ rows: null, error: null, time: 0, request: null });
@@ -98,7 +98,7 @@
   function memberAvatar(member, size) {
     return '<button type="button" class="dm-team-roster-avatar" data-team-action="member-card" data-team-id="' +
       escaped(member.id) + '" aria-haspopup="dialog" aria-label="' + escaped(member.name) + ' bilgi kartı" ' +
-      (window.dmMemberAvatar?.attrs(member.name) || '') + '>' + portrait(member.name,size) + '</button>';
+      (window.dmMemberAvatar?.attrs(member.name) || '') + '>' + portrait(member.name,size,member.papi) + '</button>';
   }
 
   const refreshHome = () => { window.dmFriends?.redrawArena?.(); paintRanking(); };
@@ -570,7 +570,7 @@
       const capText = capNum ? (t.memberCount + ' / ' + capNum + ' Üye') : (t.memberCount + ' Üye · Sınırsız');
       const membersHtml = (Array.isArray(t.members) && t.members.length)
         ? '<ul class="dm-team-card-members">' + t.members.map(m =>
-            '<li><span class="dm-tcm-name">' + (m.captain ? '<span aria-hidden="true">👑</span> ' : '<span aria-hidden="true">👤</span> ') + escaped(m.name) + '</span>' +
+            '<li><span class="dm-tcm-name">' + (window.dmPapiProfile?.markup(m.papi, 28) || (m.captain ? '<span aria-hidden="true">👑</span> ' : '<span aria-hidden="true">👤</span> ')) + escaped(m.name) + '</span>' +
             (m.captain ? '<small class="dm-tcm-role">Kaptan</small>' : '') + '</li>'
           ).join('') + '</ul>'
         : '<p class="dm-team-card-empty">Henüz üye bilgisi yok.</p>';
