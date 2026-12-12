@@ -1,18 +1,156 @@
-.dm-game-notice{--accent:hsl(var(--notice-hue) 80% 80%);position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:0;overflow:auto;color:#fff;background:radial-gradient(ellipse at 58% 30%,hsl(var(--notice-hue) 58% 33%),#081322 68%);isolation:isolate}
-.dm-game-notice[open]{display:grid;align-content:space-between}
-.dm-game-notice-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;z-index:-2;animation:dm-notice-scene 8s ease-out both}
-.dm-game-notice::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:linear-gradient(#08132290,transparent 35%,#081322df)}
-.dm-game-notice header{display:flex;justify-content:space-between;align-items:center;padding:max(16px,env(safe-area-inset-top)) 18px 0;font-weight:800}
-.dm-game-notice header button{width:44px;height:44px;border-radius:50%;border:1px solid #fff7;background:#111b2bbb;color:white;font-size:24px}
-.dm-game-notice section{width:min(530px,calc(100% - 28px));margin:120px auto max(16px,env(safe-area-inset-bottom));padding:22px;border:1px solid #fff5;border-radius:23px;background:#111e2bdc;backdrop-filter:blur(14px);animation:dm-notice-panel .5s ease-out both}
-.dm-game-notice small{font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
-.dm-game-notice h2{font-size:clamp(32px,8vw,60px);line-height:1.02;margin:10px 0;overflow-wrap:anywhere}
-.dm-game-notice p{color:#eef2fa;white-space:pre-wrap;overflow-wrap:anywhere}
-.dm-game-notice [data-games]{width:100%;padding:13px;border:0;border-radius:14px;background:var(--accent);color:#161c26;font-weight:800}
-#dmGameNoticeFields[hidden],.dm-game-notice [hidden]{display:none!important}
-@keyframes dm-notice-scene{from{transform:scale(1.08)}to{transform:scale(1)}}
-@keyframes dm-notice-panel{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.dm-game-notice *{animation:none!important}}
+.dm-game-notice {
+  --accent:hsl(var(--notice-hue) 84% 76%);
+  --base:hsl(var(--notice-hue) 45% 12%);
+  --ink:#fff;
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  margin:0;
+  border:0;
+  padding:0;
+  overflow:auto;
+  overscroll-behavior:contain;
+  isolation:isolate;
+  color:var(--ink);
+  background:var(--base);
+  font-family:Nunito,system-ui,sans-serif;
+}
+.dm-game-notice[open] {display:grid;grid-template-rows:auto 1fr auto}
+.dm-game-notice-scene {position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.dm-game-notice-scene::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(#07101cb3,transparent 26%,transparent 46%,var(--base) 89%);
+}
+.dm-game-notice-scene :is(img,svg) {position:absolute;display:block}
+.dm-game-notice-atmosphere {
+  inset:-6%;
+  width:112%;
+  height:112%;
+  object-fit:cover;
+  filter:blur(25px) saturate(1.25) brightness(.7);
+}
+.dm-game-notice-art {
+  top:5%;
+  left:0;
+  width:100%;
+  height:70%;
+  object-fit:cover;
+  object-position:center;
+  animation:dm-notice-scene .8s ease-out both;
+}
+.dm-game-notice header {
+  grid-row:1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left));
+  color:white;
+  font-size:clamp(20px,4vw,32px);
+  font-weight:950;
+  text-shadow:0 2px 12px #07101c;
+}
+.dm-game-notice header button {
+  width:44px;
+  height:44px;
+  border-radius:50%;
+  border:1px solid #fff8;
+  background:#07101cbf;
+  color:white;
+  font-size:26px;
+  cursor:pointer;
+}
+.dm-game-notice section {
+  grid-row:3;
+  box-sizing:border-box;
+  width:min(100%,780px);
+  margin:0 auto;
+  padding:24px max(22px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));
+  text-align:center;
+  background:linear-gradient(transparent,var(--base) 24%);
+}
+.dm-game-notice small {color:var(--accent);font-weight:850}
+.dm-game-notice h2 {
+  color:var(--ink);
+  font-size:clamp(34px,9vw,72px);
+  font-weight:1000;
+  line-height:1;
+  letter-spacing:-.045em;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  margin:7px 0 12px;
+}
+.dm-game-notice p {
+  max-width:52ch;
+  max-height:24dvh;
+  margin:0 auto 18px;
+  padding:2px;
+  overflow:auto;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.4;
+}
+.dm-game-notice [data-games] {
+  width:min(100%,420px);
+  min-height:48px;
+  padding:12px 20px;
+  border:0;
+  border-radius:999px;
+  background:linear-gradient(#ffffff69,transparent 70%),var(--accent);
+  color:#141a26;
+  box-shadow:inset 0 -4px #0002,0 8px 22px #0004;
+  font:900 clamp(16px,3vw,21px)/1.1 Nunito,system-ui,sans-serif;
+  cursor:pointer;
+}
+.dm-game-notice[data-layout="stadium"] {
+  --accent:#ff9775;
+  --base:#221337;
+}
+.dm-game-notice[data-layout="stadium"] h2 {
+  font-style:italic;
+  text-shadow:3px 4px #7736b6,0 7px 20px #110b1e;
+}
+.dm-game-notice[data-layout="coast"] {
+  --accent:#ff9775;
+  --base:#fff1d7;
+  --ink:#12434a;
+}
+.dm-game-notice[data-layout="coast"] section {
+  background:var(--base);
+  border-radius:48% 48% 0 0 / 26px 26px 0 0;
+  padding-top:28px;
+}
+.dm-game-notice[data-layout="coast"] small {color:#914030}
+.dm-game-notice[data-layout="duel"] {
+  --base:#141329;
+  background:linear-gradient(140deg,#471e43,var(--base) 45%,#173565);
+}
+.dm-game-notice[data-layout="duel"] .dm-game-notice-art {
+  top:12%;
+  left:5%;
+  width:90%;
+  height:57%;
+  object-fit:contain;
+  filter:drop-shadow(0 12px 28px #090d1ac2);
+}
+.dm-game-notice[data-layout="duel"] section {border-top:2px solid var(--accent)}
+.dm-game-notice [hidden] {display:none!important}
+@keyframes dm-notice-scene {from{transform:scale(1.045)}to{transform:scale(1)}}
+@media (min-width:760px) {
+  .dm-game-notice-art {top:0;height:83%;object-fit:contain}
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .dm-game-notice section {width:min(55%,620px);margin-right:0;padding-block:10px}
+  .dm-game-notice h2 {font-size:clamp(30px,6vw,49px)}
+  .dm-game-notice-art,.dm-game-notice[data-layout="duel"] .dm-game-notice-art {
+    left:0;top:10%;width:47%;height:86%;object-fit:contain;
+  }
+}
+@media (prefers-reduced-motion:reduce) {.dm-game-notice * {animation:none!important}}
 
 body > dialog#dmGamePublisher[open] {
   position:fixed;

@@ -874,7 +874,14 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const candidates=[...grid.querySelectorAll('.az-gcard'),...host.querySelectorAll('.gg-tools .az-gcard')];
   for(const b of candidates)if(retiredCard(b)){b.hidden=true;b.style.setProperty('display','none','important');}
   const all=candidates.filter(b=>!routeCard(b)&&!retiredCard(b));all.forEach(prepare);
-  announcementCards=all.filter(personalGame).map(card=>({id:card.dataset.ggId,label:card.dataset.ggTitle,art:gameCovers[card.id]||coverArt(card).querySelector('img')?.getAttribute('src')}));
+  announcementCards=all.filter(personalGame).map(card=>{
+   const cover=coverArt(card);
+   const sprite=cover.querySelector('svg image');
+   const viewBox=sprite?.closest('svg')?.getAttribute('viewBox');
+   const crop=viewBox?[...viewBox.split(/\s+/),sprite.getAttribute('width'),sprite.getAttribute('height')].join(','):'';
+   const art=sprite?.getAttribute('href')||cover.querySelector('img')?.getAttribute('src')||gameCovers[card.id];
+   return {id:card.dataset.ggId,label:card.dataset.ggTitle,art,crop};
+  });
   let tools=host.querySelector('.gg-tools');if(!tools){tools=document.createElement('section');tools.className='gg-tools';tools.setAttribute('aria-labelledby','ggToolsTitle');tools.innerHTML='<h2 id="ggToolsTitle">Çalışma Araçları</h2><p>Odaklanmak ve okuma becerini geliştirmek için yardımcı araçlar.</p><div class="gg-tools-grid"></div>';grid.after(tools);}all.filter(b=>b.dataset.ggCategory==='tools').forEach(b=>{if(b.parentElement!==tools.querySelector('.gg-tools-grid'))tools.querySelector('.gg-tools-grid').append(b);});const redesigned=host.classList.contains('gg-redesign');tools.hidden=party!==(redesigned?'tools':'solo');
   const teacher=!!window.dmTeacherPortalMode;
   if(teacher&&party==='launches')party='free';
