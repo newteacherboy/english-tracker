@@ -586,7 +586,7 @@ function dmRemoveTeacherBottomTab(){
 function dmMidnightHome(board,openOriginal){
  const art=i=>`<i class="dc-art" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></i>`;
  const group=(id,title,i,owner=false)=>`
-  <section class="dc-group" ${owner?'data-owner-only hidden':''}>
+  <section class="dc-group" ${owner?'data-owner-group hidden':''}>
    <button type="button" aria-expanded="${id==='classes'}" aria-controls="dc-${id}">${art(i)}${title}</button>
    <div id="dc-${id}" data-console-${id} ${id==='classes'?'':'hidden'}></div>
   </section>`;
@@ -614,7 +614,7 @@ function dmMidnightHome(board,openOriginal){
   </div>
   <div class="dc-cards">
    <button type="button" data-teacher-smartboard-open><strong>Akıllı Tahta<br>Bağlantısı</strong>${art(0)}</button>
-   <button type="button" data-owner-only data-slides hidden><strong>Akıllı Tahta<br>Sunumları</strong>${art(1)}</button>
+   <button type="button" data-slides hidden><strong>Akıllı Tahta<br>Sunumları</strong>${art(1)}</button>
    <button type="button" data-play><strong>Oyun<br>Oynat</strong>${art(2)}</button>
    <button type="button" data-console-content hidden><strong>İçerik<br>Oluştur</strong>${art(3)}</button>
    <button type="button" data-study><strong>Ders Anlat</strong>${art(4)}</button>
@@ -725,6 +725,7 @@ function dmMidnightHome(board,openOriginal){
  add(admin,'Öğretmenler',()=>runAccountAction('teacherApprovals'));
  add(admin,'Öğretmen–Öğrenci Bağlantıları',()=>runAccountAction('teacherConnections'));
  add(admin,'Üye İletişim Listesi',()=>runAccountAction('contacts'));
+ for(const action of admin.children)action.dataset.ownerOnly='';
  const codeChange=account.querySelector('[data-account-action="code"]');
  board.dmSyncAdminTools=verified=>{
   const owner=verified&&dmAdminRoleToken===token()&&dmHomeOwner;
@@ -733,7 +734,7 @@ function dmMidnightHome(board,openOriginal){
   const role=owner?'1':'0';
   if(board.dataset.teacherHomeOwner===role)return;
   board.dataset.teacherHomeOwner=role;
-  board.querySelectorAll('[data-owner-only]').forEach(button=>{button.hidden=!owner;});
+  board.querySelectorAll('[data-owner-only],[data-owner-group],[data-slides]').forEach(button=>{button.hidden=!owner;});
   if(!owner&&!admin.hidden)expand(triggers[0]);
   codeChange.hidden=owner;
  };
