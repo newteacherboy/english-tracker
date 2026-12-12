@@ -60,6 +60,12 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["serve", "hizmet etmek", "0865"],
+ ["We should protect wildlife.", "Yaban hayatını korumalıyız.", "assets/word-images/learning-v1/protect-wildlife-63f219c6.webp"],
+ ["preserve traditions", "gelenekleri korumak", "assets/word-images/dec2026-p92/512/preserve-traditions-9783ca26a2a8.webp"],
+ ["human impact", "insan etkisi", "assets/word-images/dec2026-p92/512/human-impact-66da5e53c8ea.webp"],
+ ["People should not pollute rivers.", "İnsanlar nehirleri kirletmemeli.", "assets/word-images/dec2026-p92/512/people-should-not-pollute-rivers-b662f41b334a.webp"],
+ ["We can donate to conservation projects.", "Koruma projelerine bağış yapabiliriz.", "assets/word-images/dec2026-p92/512/we-can-donate-to-conservation-projects-441b865200b5.webp"],
  ["taste", "tat / tadına bakmak", "2655"],
  ["festivities", "kutlamalar", "1462"],
  ["abundance", "bolluk", "assets/word-images/dec2026-p91/512/abundance-35d1c4f36a7a.webp"],
