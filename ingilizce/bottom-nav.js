@@ -312,10 +312,10 @@ const shelfArt='friends-assets/duel-shelf/';
  {id:'sapan',label:'Sapan Düellosu',art:'sapan',icon:'Y',hue:42,launch:()=>window.dmSapanDuel?.start?.()},
  {id:'sentence-race',label:'Ralli Yap',art:'rally',icon:'🏁',hue:135,launch:()=>startLiveDuel('race')},
  {id:'snow',label:'Papi Kartopu Düellosu',art:'snow',icon:'❄️',hue:190,launch:()=>startLiveDuel('snow')},
- {id:'fish',label:'Papi Balık Düellosu',art:'fish',icon:'🐟',hue:323,launch:()=>startLiveDuel('fish')}
+ {id:'fish',label:'Papi Balık Düellosu',art:'fish',icon:'🐟',hue:323,launch:()=>startLiveDuel('fish')},
+ {id:'gallop',label:'Papi Dörtnala Düellosu',art:'gallop',icon:'🏇',hue:18,launch:()=>startLiveDuel('gallop')},
+ {id:'kafa',label:'Papi Kafa Kupası Düellosu',art:'kafa',icon:'⚽',hue:174,launch:()=>startLiveDuel('kafa')}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
-registerDuelGame({id:'gallop',label:'Papi Dörtnala Düellosu',art:'games-assets/launch-dortnala.webp',icon:'🏇',hue:153,launch:()=>startLiveDuel('gallop')});
-registerDuelGame({id:'kafa',label:'Papi Kafa Kupası Düellosu',art:'papi-kafa-kupasi/cover.webp',icon:'⚽',hue:210,launch:()=>startLiveDuel('kafa')});
 
 function duelShelfButton(game) {
  const button=document.createElement('button');
