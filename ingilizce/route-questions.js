@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Which ingredients do you need?", "Hangi malzemelere ihtiyacın var?", "2874"],
+ ["How do you make this sauce?", "Bu sosu nasıl yaparsın?", "assets/word-images/dec2026-p93/512/how-do-you-make-this-sauce-6d057f4e1ae2.webp"],
+ ["She usually cooks fish.", "O genellikle balık pişirir.", "assets/word-images/dec2026-p93/512/she-usually-cooks-fish-4c731c12cef3.webp"],
+ ["Today she is preparing a stew.", "Bugün sulu bir yemek hazırlıyor.", "assets/word-images/dec2026-p93/512/today-she-is-preparing-a-stew-a4812aacbc85.webp"],
+ ["hot", "acı / sıcak", "assets/word-images/dec2026-p93/512/hot-cbb4c2858486.webp"],
  ["serve", "hizmet etmek", "0865"],
  ["We should protect wildlife.", "Yaban hayatını korumalıyız.", "assets/word-images/learning-v1/protect-wildlife-63f219c6.webp"],
  ["preserve traditions", "gelenekleri korumak", "assets/word-images/dec2026-p92/512/preserve-traditions-9783ca26a2a8.webp"],
