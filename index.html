@@ -189,20 +189,20 @@ footer a:hover{text-decoration:underline}
   .sec{padding-top:36px}
 }
 </style>
-<link rel="stylesheet" href="/landing/oyun-vitrini-components.css">
+<link rel="stylesheet" href="/landing/oyun-vitrini-scene.css">
 </head>
 <body>
   <header class="v-header">
     <nav class="v-nav" aria-label="Üst menü">
-      <a class="v-brand" href="/"><img src="/landing/papi-logo-96.webp" width="42" height="42" alt="">DijiMedu</a>
+      <a class="v-brand" href="/"><span class="v-logo" aria-hidden="true"></span>DijiMedu</a>
       <div class="v-nav-middle">
-        <a href="/ingilizce/">Parkur</a>
-        <a href="#oyunlarBaslik">Oyunlar</a>
-        <a href="#akilliTahtaBaslik">Öğretmenler</a>
+        <a href="/ingilizce/"><span aria-hidden="true">🏁</span> Parkur</a>
+        <a href="#oyunlarBaslik"><span aria-hidden="true">🎮</span> Oyunlar</a>
+        <a href="#akilliTahtaBaslik"><span aria-hidden="true">♧</span> Öğretmenler</a>
       </div>
       <div class="v-nav-actions">
-        <a class="btn-coral" href="/tahta/">Akıllı Tahta</a>
-        <a class="btn-coral" href="/ingilizce/?kayit=1">Üye ol</a>
+        <a class="btn-coral" href="/tahta/"><span aria-hidden="true">▣</span> Akıllı Tahta</a>
+        <a class="btn-coral" href="/ingilizce/?kayit=1"><span aria-hidden="true">●</span> Üye ol</a>
       </div>
     </nav>
   </header>
@@ -212,27 +212,30 @@ footer a:hover{text-decoration:underline}
         <div class="v-stage">
           <div class="v-featured">
             <div class="v-fishing">
-              <img class="v-fishing-art" src="/ingilizce/papi-kelime-avi/cover.svg" alt="" width="540" height="960" fetchpriority="high">
+              <div class="v-fishing-bar">
+                <span id="v-hearts" class="v-hearts" aria-label="3 can">♥ ♥ ♥</span>
+                <h2>Papi <strong>Balıkçı</strong></h2>
+                <span class="v-score" id="v-score">★ 0 XP</span>
+              </div>
               <div class="v-fishing-copy">
-                <h2>Papi Balıkçı</h2>
-                <p>“Book” kelimesini yakala.</p>
+                <p class="v-word">“Book” kelimesini yakala.</p>
                 <div class="v-fish-options" aria-label="Cevap seçenekleri">
-                  <button type="button" data-fish="wrong">Okul</button>
                   <button type="button" data-fish="correct">Kitap</button>
+                  <button type="button" data-fish="wrong">Okul</button>
                   <button type="button" data-fish="wrong">Arkadaş</button>
                 </div>
                 <p class="v-fish-result" id="v-fish-result" role="status"></p>
+                <button type="button" class="v-restart" id="v-restart" hidden>Tekrar oyna</button>
               </div>
             </div>
-            <img class="v-mascot" src="/ingilizce/oyna-assets/oyna-papi-fly.png" width="1024" height="1024" alt="">
-            <a class="btn-coral v-play" href="#papi-balikci">▶ Papi Balıkçı’yı keşfet</a>
+            <a class="btn-coral v-play" href="#papi-balikci">▶ Papi Balıkçı’yı Oyna</a>
           </div>
           <div class="v-side-games" aria-label="Öne çıkan oyunlar">
             <a class="v-tile" href="#kelime-golu"><img src="/ingilizce/games-assets/kelime-golu-stadium-v1.webp" alt="" width="1536" height="1024"><span>Kelime Golü</span></a>
             <a class="v-tile v-purple" href="#canli-duello"><img src="/ingilizce/friends-assets/duel-action-live.webp" alt="" width="852" height="240"><span>Canlı Düello</span></a>
           </div>
           <aside class="v-download" aria-labelledby="v-download-title">
-            <h2 id="v-download-title">Telefonuna indir</h2>
+            <h2 id="v-download-title"><span aria-hidden="true">↓</span>Telefonuna indir</h2>
             <a class="v-qr" href="/indir/"><img src="/landing/indir-qr.svg" alt="DijiMedu indirme QR kodu" width="180" height="180"></a>
             <a class="v-store" id="v-google" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce">Google Play’den indir</a>
             <a class="v-store" id="v-apple" href="https://apps.apple.com/tr/app/id6828143078">App Store’dan indir</a>
@@ -240,6 +243,7 @@ footer a:hover{text-decoration:underline}
           </aside>
         </div>
         <h1 id="vitrin-baslik">DijiMedu ile öğrenmek <em>daha eğlenceli</em></h1>
+        <p class="v-features-label">Ürün Özellikleri</p>
         <nav class="v-panels" aria-label="Ürün özellikleri">
           <a class="v-tile" href="/ingilizce/"><span>Parkur</span><img src="/ingilizce/parkur-landscape-v2.webp" alt="" width="1024" height="1536"></a>
           <a class="v-tile" href="#papi-balikci"><span>Papi Balıkçı</span><img src="/ingilizce/papi-kelime-avi/cover.svg" alt="" width="540" height="960"></a>
@@ -359,15 +363,40 @@ footer a:hover{text-decoration:underline}
 
   var fishButtons=document.querySelectorAll('[data-fish]');
   var fishResult=document.getElementById('v-fish-result');
+  var fishHearts=document.getElementById('v-hearts');
+  var fishScore=document.getElementById('v-score');
+  var fishRestart=document.getElementById('v-restart');
+  var fishLives=3;
+  function updateFishHearts(){
+    fishHearts.textContent='♥ '.repeat(fishLives)+'♡ '.repeat(3-fishLives);
+    fishHearts.setAttribute('aria-label',fishLives+' can');
+  }
   fishButtons.forEach(function(button){
     button.addEventListener('click',function(){
       var correct=button.dataset.fish==='correct';
-      fishResult.textContent=correct?'Doğru! Book, kitap demek.':'Bir daha dene.';
       if(correct){
+        fishScore.textContent='★ 5 XP';
         button.classList.add('v-caught');
+      }else{
+        fishLives-=1;
+        updateFishHearts();
+      }
+      fishResult.textContent=correct?'Doğru! Book, kitap demek.':
+        fishLives?'Bir daha dene.':'Canların bitti. Yeniden deneyebilirsin.';
+      if(correct||!fishLives){
         fishButtons.forEach(function(option){option.disabled=true;});
+        fishRestart.hidden=false;
       }
     });
+  });
+  fishRestart.addEventListener('click',function(){
+    fishLives=3;
+    updateFishHearts();
+    fishScore.textContent='★ 0 XP';
+    fishResult.textContent='';
+    fishButtons.forEach(function(option){option.disabled=false;option.classList.remove('v-caught');});
+    fishRestart.hidden=true;
+    fishButtons[0].focus();
   });
 
   /* Herkes İçin Tasarlandı rol sekmeleri */
