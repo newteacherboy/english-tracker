@@ -13,7 +13,7 @@ test('root teacher data and another pupil report are scoped to tools; gameplay k
 });
 function prepareFixture(response,identity=()=>({teacherToken:'owner-token'})){
  const s=fs.readFileSync('ingilizce/teacher-portal.js','utf8'),start=s.indexOf(' async function prepareTeacherTools(){'),end=s.indexOf(' async function legacyTool(',start),saved=new Map();
- const ctx={requestAnimationFrame:f=>f(),paginateDashboard(){},dedupeDashboardTools(){},preparingTools:null,globalDataCache:[{ogrenci:'stale'}],state:identity,api:response,nativeFetch:async()=>({json:async()=>null}),Event,window:{dispatchEvent(){}},sessionStorage:{setItem:(k,v)=>saved.set(k,v)},document:{querySelector:()=>null,getElementById:()=>null}};
+ const ctx={requestAnimationFrame:f=>f(),paginateDashboard(){},dedupeDashboardTools(){},teacherDock(){},boardOwnerToken:null,smartboardMode:false,preparingTools:null,globalDataCache:[{ogrenci:'stale'}],state:identity,api:response,nativeFetch:async()=>({json:async()=>null}),Event,window:{dispatchEvent(){}},sessionStorage:{setItem:(k,v)=>saved.set(k,v)},document:{querySelector:()=>null,getElementById:()=>null}};
  vm.runInNewContext(s.slice(start,end),ctx);return {ctx,saved};
 }
 test('fresh teacher lists replace preview data and an empty teacher list clears previous pupils',async()=>{
@@ -34,7 +34,7 @@ test('teacher transfer inbox and decisions use the teacher session only',()=>{
  for(const op of ['teacherChangeStatus','teacherChangeRequest','teacherChangeCancel'])assert.equal(p.isTeacher(op),false,op);
 });
 
-test('request wrapper keeps teacher credentials for roster reads while a game participant is active',async()=>{
+test('request wrapper keeps teacher credentials for roster and smartboard reads with an active game participant',async()=>{
  const html=fs.readFileSync('ingilizce/index.html','utf8');
  const start=html.indexOf('(function () {\n  var TOKEN');
  const end=html.indexOf('  /* Sekme arka plandayken',start);
@@ -61,6 +61,8 @@ test('request wrapper keeps teacher credentials for roster reads while a game pa
  );
  await post('yoneticiOgretmenBaglantilari',state.teacherToken);
  await post('yoneticiIletisimListesi',state.teacherToken);
+ await post('teacherBoardCatalog',state.teacherToken);
+ await post('teacherBoardPage',state.teacherToken);
  await post('verifiedGameStart',state.participant.token);
- assert.deepEqual(requests.map(({t})=>t),['teacher-token','teacher-token','participant-token']);
+ assert.deepEqual(requests.map(({t})=>t),['teacher-token','teacher-token','teacher-token','teacher-token','participant-token']);
 });
