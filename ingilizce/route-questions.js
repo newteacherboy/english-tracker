@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["science fiction", "bilim kurgu", "assets/word-images/dec2026-p95/512/science-fiction-6a9ec2a1f536.webp"],
+ ["space explorations", "uzay keşifleri", "assets/word-images/dec2026-p95/512/space-explorations-775ab00983c4.webp"],
+ ["space programme", "uzay programı", "assets/word-images/dec2026-p95/512/space-programme-505ac657bd9a.webp"],
+ ["visual effects", "görsel efektler", "assets/word-images/dec2026-p95/512/visual-effects-429b3934ce71.webp"],
  ["I think robots will help us.", "Bence robotlar bize yardım edecek.", "0839"],
  ["futuristic", "geleceğe yönelik", "assets/word-images/dec2026-p94/512/futuristic-b5e3d5b74f4c.webp"],
  ["time travel", "zaman yolculuğu", "assets/word-images/dec2026-p94/512/time-travel-198e14002600.webp"],
