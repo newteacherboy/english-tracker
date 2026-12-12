@@ -185,6 +185,7 @@
   for(const item of items){
    const {type,value,x,y}=item;
    if(type==='image')svg.append(node('image',{href:value,x,y,width:item.width,height:item.height}));
+   else if(type==='rect')svg.append(node('rect',{x,y,width:item.width,height:item.height,fill:item.fill||'#fff',stroke:item.stroke||'none','stroke-width':'.22'}));
    else if(type==='line')svg.append(node('line',{x1:x,y1:y,x2:item.x2,y2:item.y2,stroke:item.color||'#848484','stroke-width':'.18'}));
    else{
     const text=node('text',{x,y,'font-size':item.size,'font-family':family,fill:item.color||'#20222b','font-weight':item.style==='bold'?700:400});

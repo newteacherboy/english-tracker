@@ -196,3 +196,13 @@
 #dmWorksheetDialog .dm-ws-category strong,#dmWorksheetDialog .dm-ws-category small{display:block}
 #dmWorksheetDialog .dm-ws-category small{font-weight:500;color:#53666f;margin-top:6px}
 #dmWorksheetDialog .dm-ws-unit-list{max-height:38dvh;overflow:auto}
+
+#dmWorksheetDialog .dm-lesson-trigger::after{transform:rotate(45deg);margin-right:4px}
+#dmWorksheetDialog .dm-lesson-selection{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmWorksheetDialog .dm-lesson-picker{max-height:min(86dvh,700px)}
+#dmWorksheetDialog .dm-lesson-picker-body{display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:9px;min-height:0;overflow:hidden}
+#dmWorksheetDialog .dm-lesson-picker-body:not(:has(input[type=search])){grid-template-rows:auto auto minmax(0,1fr)}
+#dmWorksheetDialog .dm-lesson-picker-body .dm-ws-unit-list{max-height:none;min-height:0;overflow:auto}
+#dmWorksheetDialog .dm-lesson-picker-tools{display:flex;gap:8px}
+#dmWorksheetDialog .dm-lesson-picker-tools button{flex:1}
+#dmWorksheetDialog .dm-lesson-picker input[type=search]{width:100%}

@@ -39,79 +39,129 @@ function normalize(topic,data,selected){
  return {...topic,blocks:selected.has('lesson')||selected.has('rules')?explanation(data.anlatimHTML):[],examples:selected.has('examples')?array(data.ornekler).map(e=>({en:clean(e.en),tr:clean(e.tr)})).filter(e=>e.en):[],questions:selected.has('test')||selected.has('key')?array(data.testJSON??data.test).map(question):[]};
 }
 function compose({topics,level,category,selected,bilingual,compact,brandImage},factory){
- const measure=factory(),pt=72/25.4,left=12,right=198,gap=7,cw=(right-left-gap)/2,pages=[];
- const title=level+' · '+categories[category]+' Ders Anlatım Föyü',size=compact?3.65:4.05;
- let page,y,top,col,x,edge,mode='wide';
- function text(value,x,y,size=3.65,style='normal',color='#20222b'){page.push({type:'text',value:String(value),x,y,size,style,color});}
- function line(x,y,x2,y2=y,color='#c9cbd0'){page.push({type:'line',x,y,x2,y2,color});}
+ const measure=factory(),pt=72/25.4,left=13,right=197,gap=8,cw=(right-left-gap)/2,pages=[],pageSections=[];
+ const title=level+' · '+categories[category]+' Ders Anlatım Föyü',size=compact?3.9:4.25;
+ const themes={
+  contents:{name:'İçindekiler',tag:'DERS KİTABI',ink:'#225e65',tint:'#edf7f6'},
+  lesson:{name:'Konu Anlatımı',tag:'01  /  ÖĞREN',ink:'#a8323e',tint:'#fff0ed'},
+  examples:{name:'Örnek Cümleler',tag:'02  /  İNCELE',ink:'#12695e',tint:'#eaf7f3'},
+  test:{name:'Konu Sonu Testi',tag:'03  /  PEKİŞTİR',ink:'#50419c',tint:'#f2effb'},
+  key:{name:'Cevap Anahtarı',tag:'04  /  KONTROL ET',ink:'#285c86',tint:'#eef5fa'}
+ };
+ let page,y,top,col,x,edge,mode='wide',section,topic='',continued=false;
+ const bottom=250;
+ function text(value,x,y,em=size,style='normal',color='#233044'){page.push({type:'text',value:String(value),x,y,size:em,style,color});}
+ function line(x,y,x2,y2=y,color='#dce2e6'){page.push({type:'line',x,y,x2,y2,color});}
+ function rect(x,y,width,height,fill,stroke){page.push({type:'rect',x,y,width,height,fill,stroke});}
  function wrap(v,width,em,style='normal'){measure.setFont('WorksheetNoto',style).setFontSize(em*pt);return measure.splitTextToSize(String(v),width);}
- function newPage(nextMode=mode){
-  mode=nextMode;page=[];pages.push(page);text('Diji-Medu',left,10,3.5,'bold','#c4313b');text(title,left,18,4.7,'bold','#224e57');line(left,23,right);top=30;column(0);
- }
  function column(i){col=i;x=left+(mode==='columns'?i*(cw+gap):0);edge=mode==='columns'?x+cw:right;y=top;}
- function advance(){if(mode==='columns'&&col===0)column(1);else newPage(mode);}
- function ensure(h){while(y+h>252)advance();}
- function para(v,em=size,style='normal',color='#20222b',after=1){
-  const rows=wrap(v,edge-x,em,style);
-  for(const r of rows){ensure(em+1);text(r,x,y,em,style,color);y+=em+1;}
-  y+=after;
+ function newPage(){
+  const theme=themes[section];page=[];pages.push(page);pageSections.push({section,topic,continued});
+  text('Diji-Medu',left,11,4.3,'bold','#c4313b');
+  text(level+'  ·  '+categories[category],left+42,11,3.6,'bold','#4e5c69');
+  line(left,16,right,16,'#e1e4e8');
+  const topicLines=wrap(topic||title,right-left-14,6,'bold');
+  const panelH=26+topicLines.length*7.3;
+  rect(left,20,right-left,panelH,theme.tint);rect(left,20,2.5,panelH,theme.ink);
+  text(theme.tag,left+7,27.5,3.5,'bold',theme.ink);
+  text(theme.name+(continued?' · Devam':''),left+7,37,7,'bold',theme.ink);
+  for(const [i,row] of topicLines.entries())text(row,left+7,45+i*7.3,6,'bold','#233044');
+  top=20+panelH+8;column(0);
+  if(mode==='columns')line(left+cw+gap/2,top-4,left+cw+gap/2,bottom,'#e1e4e8');
  }
- function heading(v){ensure(size*3+5);para(v,size+1,'bold','#224e57',2);}
- function switchMode(next){if(mode===next)return;if(next==='columns'){mode=next;top=y+2;column(0);if(top>225)newPage(next);}else newPage(next);}
- function testQuestion(q,i){
-  const em=size-.15,w=edge-x,rows=[...wrap((i+1)+'. '+q.prompt,w,size,'bold')];
-  const lines=(bilingual&&q.hint?wrap(q.hint,w,em):[]);
-  const body=q.tokens?wrap(q.tokens.join(' / '),w,em):q.choices.flatMap((v,j)=>wrap('ABCDEF'[j]+') '+v,w,em));
-  const height=rows.length*(size+1)+lines.length*(em+1)+body.length*(em+1)+(q.tokens?10:0)+5;
-  if(height>222)throw Error('Bir test sorusu çok uzun: '+q.prompt.slice(0,70));
-  ensure(height);
-  for(const r of rows){text(r,x,y,size,'bold');y+=size+1;}
-  for(const r of lines){text(r,x,y,em,'normal','#586875');y+=em+1;}
-  for(const r of body){text(r,x,y,em);y+=em+1;}
-  if(q.tokens){y+=6;line(x,y,edge);y+=4;}
-  line(x,y,edge);y+=5;
+ function begin(kind,name,columns=false){section=kind;topic=name;mode=columns?'columns':'wide';continued=false;newPage();continued=true;}
+ function advance(){if(mode==='columns'&&col===0)column(1);else newPage();}
+ function ensure(h){if(h>bottom-top)throw Error('Bir içerik bloğu sayfaya sığmadı.');if(y+h>bottom)advance();}
+ function para(v,em=size,style='normal',color='#233044',after=2){
+  for(const row of wrap(v,edge-x,em,style)){ensure(em+1.6);text(row,x,y+em,em,style,color);y+=em+1.6;}y+=after;
+ }
+ function heading(v){
+  const em=size+1.6,rows=wrap(v,edge-x-10,em,'bold'),h=rows.length*(em+1.1)+7;
+  ensure(h+size+2);rect(x,y,3,h-2,themes[section].ink);
+  rows.forEach((row,i)=>text(row,x+7,y+em+1+i*(em+1.1),em,'bold',themes[section].ink));y+=h;
+ }
+ function example(e,i){
+  const en=wrap(e.en,edge-x-22,size+.45,'bold'),tr=bilingual&&e.tr?wrap(e.tr,edge-x-22,size,'normal'):[];
+  const h=8+en.length*(size+2)+tr.length*(size+1.7);
+  if(h>bottom-top){para((i+1)+'. '+e.en,size+.45,'bold');if(tr.length)para(e.tr);return;}
+  ensure(h+4);rect(x,y,edge-x,h,i%2===0?themes.examples.tint:'#f7f9fa');
+  rect(x+3,y+3,11,9,'#12695e');text(String(i+1).padStart(2,'0'),x+4.5,y+9,3.7,'bold','#ffffff');
+  let yy=y+3+size+.45;for(const row of en){text(row,x+18,yy,size+.45,'bold','#1d514d');yy+=size+2;}
+  for(const row of tr){text(row,x+18,yy,size,'normal','#4e5c69');yy+=size+1.7;}y+=h+4;
+ }
+ function questionCard(q,i){
+  const theme=themes.test,em=compact?3.65:3.95,w=edge-x-8;
+  const prompt=wrap(q.prompt,w,em+.45,'bold'),hint=bilingual&&q.hint?wrap(q.hint,w,em-.25):[];
+  const body=q.tokens?wrap(q.tokens.join('  /  '),w,em):q.choices.flatMap((v,j)=>wrap('ABCDEF'[j]+') '+v,w,em));
+  const h=13+prompt.length*(em+1.7)+hint.length*(em+1.4)+body.length*(em+1.4)+(q.tokens?13:0);
+  ensure(h+4);
+  rect(x,y,edge-x,h,'#ffffff','#d9dce9');rect(x,y,edge-x,10,theme.tint);
+  text('SORU '+String(i+1).padStart(2,'0'),x+4,y+6.7,3.5,'bold',theme.ink);
+  let yy=y+12;
+  for(const row of prompt){text(row,x+4,yy+em+.45,em+.45,'bold');yy+=em+1.7;}
+  for(const row of hint){text(row,x+4,yy+em-.25,em-.25,'normal','#546270');yy+=em+1.4;}
+  for(const row of body){text(row,x+4,yy+em,em);yy+=em+1.4;}
+  if(q.tokens){line(x+4,yy+9,edge-4,yy+9,'#9da9b7');}
+  y+=h+4;
  }
  function table(rows){
   for(const [i,row] of rows.entries()){
+   if(!row.length)continue;
    const cell=(edge-x)/row.length;
-   const content=row.map(v=>wrap(v,cell-3,size-.25,i===0?'bold':'normal'));
-   const h=Math.max(...content.map(c=>c.length))*(size+.75)+3;
-   if(h>220){para(row.join(' | '));continue;}
-   ensure(h);
-   for(let j=0;j<content.length;j++)for(let k=0;k<content[j].length;k++)text(content[j][k],x+j*cell+1,y+k*(size+.75),size-.25,i===0?'bold':'normal');
-   y+=h;line(x,y-2,edge, y-2,'#a9c5c4');
-  }
+   const content=row.map(v=>wrap(v,Math.max(2,cell-5),size-.25,i===0?'bold':'normal'));
+   const h=Math.max(...content.map(c=>c.length))*(size+1.25)+5;
+   if(h>bottom-top){para(row.join(' | '));continue;}
+   ensure(h);rect(x,y,edge-x,h,i===0?themes.lesson.ink:i%2?themes.lesson.tint:'#f8f9fa');
+   for(let j=0;j<content.length;j++){
+    if(j)line(x+j*cell,y,x+j*cell,y+h,i===0?'#ffffff':'#e2e5e8');
+    for(let k=0;k<content[j].length;k++)text(content[j][k],x+j*cell+2.5,y+size+1.5+k*(size+1.25),size-.25,i===0?'bold':'normal',i===0?'#ffffff':'#233044');
+   }
+   y+=h;
+  }y+=4;
  }
- newPage('wide');
- if(topics.length>1){heading('Ders Kitabı');para(level+' · '+categories[category],5,'bold','#224e57');para(topics.length+' konu',4.5,'normal','#586875');heading('İçindekiler');topics.forEach((t,i)=>para((i+1)+'. '+t.konuAdi));newPage('wide');}
+ if(topics.length>1){
+  begin('contents','Ders Kitabı');
+  para(topics.length+' konu · '+level+' seviyesi',5,'bold','#225e65',7);
+  topics.forEach((t,i)=>{heading(String(i+1).padStart(2,'0')+'  '+t.konuAdi);});
+ }
  for(const [index,t] of topics.entries()){
-  if(mode==='columns')switchMode('wide');
-  else if(index&&!compact)newPage('wide');
-  heading((index+1)+'. '+t.konuAdi);
-  for(const b of t.blocks){
-   if(b.kind==='table'){if(selected.has('rules'))table(b.rows);}
-   else if(selected.has('lesson')){if(b.kind==='heading')heading(b.text);else para(b.text);}
+  const name=(index+1)+'. '+t.konuAdi;
+  if(selected.has('lesson')||selected.has('rules')){
+   begin('lesson',name);
+   for(const b of t.blocks){
+    if(b.kind==='table'){if(selected.has('rules'))table(b.rows);}
+    else if(selected.has('lesson')){if(b.kind==='heading')heading(b.text);else para(b.text);}
+   }
   }
   if(selected.has('examples')&&t.examples.length){
-   heading('Örnek cümleler');for(const [i,e] of t.examples.entries()){para((i+1)+'. '+e.en,size,'bold','#224e57',0);if(bilingual&&e.tr)para(e.tr,size-.25,'normal','#586875');}
+   begin('examples',name);
+   para('Cümleleri oku, anlamlarını incele ve kendi örneğini kur.',size,'normal','#4e5c69',4);
+   t.examples.forEach(example);
   }
-  if(selected.has('test')&&t.questions.length){heading('Konu sonu testi');if(compact)switchMode('columns');t.questions.forEach(testQuestion);}
+  if(selected.has('test')&&t.questions.length){begin('test',name,compact);t.questions.forEach(questionCard);}
  }
  if(selected.has('key')){
-  newPage(compact?'columns':'wide');heading('Cevap anahtarı');
-  for(const t of topics){heading(t.konuAdi);t.questions.forEach((q,i)=>{para((i+1)+'. '+q.answer,size,'bold');if(bilingual&&q.explanation)para(q.explanation,size-.35);});}
+  begin('key','Öğretmen ve öğrenci kontrol sayfası',compact);
+  for(const t of topics){heading(t.konuAdi);t.questions.forEach((q,i)=>{para((i+1)+'. '+q.answer,size,'bold',themes.key.ink,1);if(bilingual&&q.explanation)para(q.explanation,size-.4,'normal','#4e5c69',3);});}
  }
+ if(!pages.length)throw Error('Seçilen bölümlerde yazdırılabilir içerik yok.');
  const last=pages.at(-1);page=last;
  line(left,257,right,257,'#c4313b');text('Diji-Medu',left,265,5.4,'bold','#c4313b');text('Oyunlarla İngilizce Öğren',left,271,3.6,'normal','#224e57');text('dijimedu.com',left,279,4.3,'bold','#224e57');text('app.dijimedu.com',67,279,3.4,'normal','#224e57');
  if(brandImage){const scale=Math.min(34/brandImage.width,30/brandImage.height),width=brandImage.width*scale,height=brandImage.height*scale;last.push({type:'image',value:brandImage.value,x:right-width,y:255+(30-height)/2,width,height});}
  pages.forEach((p,i)=>p.push({type:'text',value:(i+1)+' / '+pages.length,x:181,y:290,size:3.2,style:'normal'}));
  function blob(){
   const doc=factory();doc.setProperties({title,author:'Diji-Medu'});
-  pages.forEach((p,i)=>{if(i)doc.addPage();for(const a of p){if(a.type==='image')doc.addImage(a.value,'JPEG',a.x,a.y,a.width,a.height,undefined,'FAST');else if(a.type==='line')doc.setDrawColor(a.color||'#848484').setLineWidth(.18).line(a.x,a.y,a.x2,a.y2);else doc.setTextColor(a.color||'#20222b').setFont('WorksheetNoto',a.style).setFontSize(a.size*pt).text(a.value,a.x,a.y);}});
+  pages.forEach((p,i)=>{if(i)doc.addPage();for(const a of p){
+   if(a.type==='image')doc.addImage(a.value,'JPEG',a.x,a.y,a.width,a.height,undefined,'FAST');
+   else if(a.type==='rect'){doc.setFillColor(a.fill);if(a.stroke)doc.setDrawColor(a.stroke).setLineWidth(.22);doc.rect(a.x,a.y,a.width,a.height,a.stroke?'FD':'F');}
+   else if(a.type==='line')doc.setDrawColor(a.color||'#848484').setLineWidth(.18).line(a.x,a.y,a.x2,a.y2);
+   else doc.setTextColor(a.color||'#233044').setFont('WorksheetNoto',a.style).setFontSize(a.size*pt).text(a.value,a.x,a.y);
+  }});
   return doc.output('blob');
  }
- return {title,pages,blob};
+ return {title,pages,pageSections,blob};
 }
+
 function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
  let disposed=false,loading=false,level='A1',category='grammar',catalog=[],chosen=new Set(),selected=new Set(parts.map(x=>x[0])),bilingual=true,compact=true,layout=null,page=0,view='setup',notice='',op=null,prepared=null;
  const valid=()=>!disposed&&isOwner();
@@ -152,6 +202,38 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
   },'dm-ws-primary');send.disabled=true;d.append(form,send);root.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
   try{const list=await classes();if(!valid()||!d.open)return;for(const c of list.filter(c=>c.students?.length)){const o=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');o.value=c.id;select.append(o);}send.disabled=!select.options.length;status.textContent=send.disabled?'Öğrenci bulunan bağlı sınıf yok.':'';}catch(e){status.textContent=e.message;}
  }
+ function picker(label,items,values,apply,searchable){
+  const field=node('div','dm-ws-field');field.append(node('span','',label));
+  const trigger=button(values.size?values.size+' / '+items.length+' seçili':label+' seç',()=>{
+   const pending=new Set(values),dialog=node('dialog','dm-ws-sheet dm-lesson-picker');
+   dialog.setAttribute('aria-label',label+' seçimi');
+   const head=node('header');head.append(node('h2','',label+' seçimi'),button('Kapat',()=>dialog.close()));dialog.append(head);
+   const body=node('div','dm-lesson-picker-body'),tools=node('div','dm-lesson-picker-tools'),list=node('fieldset','dm-ws-unit-list'),summary=node('p','dm-ws-summary');
+   const search=node('input');search.type='search';search.placeholder='Konu ara…';search.setAttribute('aria-label','Konu ara');
+   const selectAll=button('Tümünü seç',()=>{for(const [id] of items)pending.add(id);draw();});
+   const clear=button('Temizle',()=>{pending.clear();draw();});
+   tools.append(selectAll,clear);
+   if(searchable){body.append(search);search.oninput=()=>draw();}
+   body.append(tools,summary,list);
+   const confirm=button('Seçimi Kaydet',()=>{apply(new Set(pending));dialog.close();reset();render();},'dm-ws-primary');
+   function draw(){
+    const query=searchable?search.value.trim().toLocaleLowerCase('tr'):'';
+    list.replaceChildren();summary.textContent=pending.size+' / '+items.length+' seçili';confirm.textContent=pending.size+' seçimi kaydet';
+    selectAll.disabled=pending.size===items.length;clear.disabled=!pending.size;
+    for(const [id,name] of items){if(query&&!name.toLocaleLowerCase('tr').includes(query))continue;
+     const row=node('label','',name),check=node('input');check.type='checkbox';check.checked=pending.has(id);
+     check.onchange=()=>{check.checked?pending.add(id):pending.delete(id);summary.textContent=pending.size+' / '+items.length+' seçili';confirm.textContent=pending.size+' seçimi kaydet';selectAll.disabled=pending.size===items.length;clear.disabled=!pending.size;};
+     row.append(check);list.append(row);
+    }
+    if(!list.children.length)list.append(node('p','','Eşleşen seçenek bulunamadı.'));
+   }
+   dialog.append(body,confirm);root.append(dialog);dialog.addEventListener('close',()=>dialog.remove(),{once:true});draw();dialog.showModal();
+  },'dm-ws-unit-trigger dm-lesson-trigger');
+  trigger.setAttribute('aria-haspopup','dialog');trigger.disabled=loading||!items.length;field.append(trigger);
+  if(values.size){const names=items.filter(([id])=>values.has(id)).map(([,name])=>name);field.append(node('p','dm-ws-summary dm-lesson-selection',names.slice(0,2).join(' · ')+(names.length>2?' + '+(names.length-2)+' daha':'')));}
+  else if(!items.length&&!loading)field.append(node('p','dm-ws-summary','Bu kategoride seçenek yok.'));
+  return field;
+ }
  function render(){
   if(!valid())return;
   const section=node('section','dm-worksheet');section.dataset.view=view==='preview'?'preview':'setup';
@@ -161,16 +243,11 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
    const viewer=node('div','dm-ws-viewer'),paper=node('div','dm-ws-viewport'),pager=node('div','dm-ws-pager');
    paper.append(window.DMTeacherWorksheetPDF.pageElement(layout.pages[page],layout.title+' · '+(page+1)));
    const prev=button('‹',()=>{page--;render();}),next=button('›',()=>{page++;render();});prev.disabled=page===0;next.disabled=page===layout.pages.length-1;pager.append(prev,node('span','',(page+1)+' / '+layout.pages.length),next);viewer.append(paper,pager);
-   content.append(node('p','',layout.title),viewer,status);footer.append(button('PDF’yi İndir',()=>void download(),'dm-ws-primary'),button('Ödev Olarak Gönder',()=>void assign(),'dm-ws-secondary'));if(loading)for(const b of footer.children)b.disabled=true;
+   content.append(node('p','',layout.title+' · '+({contents:'İçindekiler',lesson:'Konu anlatımı',examples:'Örnek cümleler',test:'Test',key:'Cevap anahtarı'}[layout.pageSections[page]?.section]||'')),viewer,status);footer.append(button('PDF’yi İndir',()=>void download(),'dm-ws-primary'),button('Ödev Olarak Gönder',()=>void assign(),'dm-ws-secondary'));if(loading)for(const b of footer.children)b.disabled=true;
   }else{
    content.append(node('h2','','Ders kitabını hazırla'),node('p','','İngilizce seviyesi'),controls(levels.map(v=>[v,v]),level,v=>{level=v;chosen.clear();reset();}),node('p','','Kategori'),controls(Object.entries(categories),category,v=>{category=v;chosen.clear();reset();}));
-   const list=node('fieldset','dm-ws-unit-list');list.append(node('legend','','Konular · '+chosen.size+' seçili'));
-   const selectAll=button(chosen.size===current().length?'Seçimi temizle':'Tüm konuları seç',()=>{chosen=chosen.size===current().length?new Set():new Set(current().map(t=>t.konuAdi));reset();render();});selectAll.disabled=loading||!current().length;list.append(selectAll);
-   for(const t of current()){const label=node('label','',t.konuAdi),check=node('input');check.type='checkbox';check.checked=chosen.has(t.konuAdi);check.disabled=loading;check.onchange=()=>{check.checked?chosen.add(t.konuAdi):chosen.delete(t.konuAdi);reset();render();};label.append(check);list.append(label);}
-   if(!current().length&&!loading)list.append(node('p','','Bu kategoride konu bulunamadı.'));content.append(list);
-   const opts=node('fieldset','dm-ws-unit-list');opts.append(node('legend','','PDF içeriği'));
-   for(const [id,title] of parts){const label=node('label','',title),check=node('input');check.type='checkbox';check.checked=selected.has(id);check.disabled=loading;check.onchange=()=>{check.checked?selected.add(id):selected.delete(id);reset();render();};label.append(check);opts.append(label);}
-   content.append(opts,node('p','','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur.'),node('p','','Sayfa düzeni'),controls([['compact','Kompakt'],['book','Ders kitabı']],compact?'compact':'book',v=>{compact=v==='compact';reset();}),status);
+   content.append(picker('Konular',current().map(t=>[t.konuAdi,t.konuAdi]),chosen,set=>{chosen=set;},true),picker('PDF içeriği',parts,selected,set=>{selected=set;},false));
+   content.append(node('p','','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur.'),node('p','','Sayfa düzeni'),controls([['compact','Kompakt test (2 sütun)'],['book','Geniş test (1 sütun)']],compact?'compact':'book',v=>{compact=v==='compact';reset();}),status);
    if(!catalog.length&&!loading)content.append(button('Tekrar dene',()=>void load()));
    const gen=button('Önizleme Oluştur',()=>void generate(),'dm-ws-primary');gen.disabled=loading||!chosen.size||!selected.size;footer.append(gen);
   }
