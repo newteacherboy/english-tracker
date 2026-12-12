@@ -189,7 +189,7 @@ footer a:hover{text-decoration:underline}
   .sec{padding-top:36px}
 }
 </style>
-<link rel="stylesheet" href="/landing/oyun-vitrini-scene.css">
+<link rel="stylesheet" href="/landing/oyun-vitrini-layout.css">
 </head>
 <body>
   <header class="v-header">
@@ -211,14 +211,15 @@ footer a:hover{text-decoration:underline}
       <div class="v-wrap">
         <div class="v-stage">
           <div class="v-featured">
+            <img class="v-mascot-cutout" src="/landing/vitrin-papi.webp" alt="" width="821" height="960" fetchpriority="high">
             <div class="v-fishing">
               <div class="v-fishing-bar">
-                <span id="v-hearts" class="v-hearts" aria-label="3 can">♥ ♥ ♥</span>
+                <div class="v-bar-group"><button class="v-control" id="v-pause" aria-label="Duraklat" type="button">Ⅱ</button><span id="v-hearts" class="v-hearts" aria-label="3 can">♥ ♥ ♥</span></div>
                 <h2>Papi <strong>Balıkçı</strong></h2>
-                <span class="v-score" id="v-score">★ 0 XP</span>
+                <div class="v-bar-group"><span class="v-score" id="v-score">★ 0 XP</span><button class="v-control" id="v-speak" aria-label="Kelimeyi sesli dinle" type="button">◖))</button></div>
               </div>
               <div class="v-fishing-copy">
-                <p class="v-word">“Book” kelimesini yakala.</p>
+                <p class="v-word" id="v-prompt">“Book” kelimesini yakala.</p>
                 <div class="v-fish-options" aria-label="Cevap seçenekleri">
                   <button type="button" data-fish="correct">Kitap</button>
                   <button type="button" data-fish="wrong">Okul</button>
@@ -228,11 +229,11 @@ footer a:hover{text-decoration:underline}
                 <button type="button" class="v-restart" id="v-restart" hidden>Tekrar oyna</button>
               </div>
             </div>
-            <a class="btn-coral v-play" href="#papi-balikci">▶ Papi Balıkçı’yı Oyna</a>
+            <a class="btn-coral v-play" href="#v-prompt">▶ Papi Balıkçı’yı Oyna</a>
           </div>
           <div class="v-side-games" aria-label="Öne çıkan oyunlar">
-            <a class="v-tile" href="#kelime-golu"><img src="/ingilizce/games-assets/kelime-golu-stadium-v1.webp" alt="" width="1536" height="1024"><span>Kelime Golü</span></a>
-            <a class="v-tile v-purple" href="#canli-duello"><img src="/ingilizce/friends-assets/duel-action-live.webp" alt="" width="852" height="240"><span>Canlı Düello</span></a>
+            <a class="v-tile" href="#kelime-golu"><img src="/landing/vitrin-kelime-golu.webp" alt="" width="900" height="600"><span>Kelime <strong>Golü</strong></span></a>
+            <a class="v-tile v-purple" href="#canli-duello"><img src="/landing/vitrin-duello.webp" alt="" width="900" height="600"><span>🏆 Canlı <strong>Düello</strong></span></a>
           </div>
           <aside class="v-download" aria-labelledby="v-download-title">
             <h2 id="v-download-title"><span aria-hidden="true">↓</span>Telefonuna indir</h2>
@@ -245,11 +246,11 @@ footer a:hover{text-decoration:underline}
         <h1 id="vitrin-baslik">DijiMedu ile öğrenmek <em>daha eğlenceli</em></h1>
         <p class="v-features-label">Ürün Özellikleri</p>
         <nav class="v-panels" aria-label="Ürün özellikleri">
-          <a class="v-tile" href="/ingilizce/"><span>Parkur</span><img src="/ingilizce/parkur-landscape-v2.webp" alt="" width="1024" height="1536"></a>
-          <a class="v-tile" href="#papi-balikci"><span>Papi Balıkçı</span><img src="/ingilizce/papi-kelime-avi/cover.svg" alt="" width="540" height="960"></a>
-          <a class="v-tile v-purple" href="#canli-duello"><span>Canlı Düello</span><img src="/ingilizce/friends-assets/duel-action-live.webp" alt="" width="852" height="240"></a>
-          <a class="v-tile v-purple" href="#siralamalar"><span>Sıralama Ligleri</span><img src="/ingilizce/league-assets/summit.webp" alt="" width="1200" height="400"></a>
-          <a class="v-tile" href="#online-test-pdf"><span>Online Test ve PDF</span><span class="v-paper" aria-hidden="true"><i></i><i></i><i></i><b>PDF</b></span></a>
+          <a class="v-tile" href="/ingilizce/"><span>🏁 Parkur</span><img src="/ingilizce/parkur-landscape-v2.webp" alt="" width="1024" height="1536"></a>
+          <a class="v-tile" href="#papi-balikci"><span>🐟 Papi Balıkçı</span><img src="/landing/vitrin-balikci.webp" alt="" width="1672" height="941"></a>
+          <a class="v-tile v-purple" href="#canli-duello"><span>🏆 Canlı Düello</span><img src="/landing/vitrin-duello.webp" alt="" width="900" height="600"></a>
+          <a class="v-tile v-purple" href="#siralamalar"><span>🏅 Sıralama Ligleri</span><img src="/ingilizce/league-assets/summit.webp" alt="" width="1200" height="400"></a>
+          <a class="v-tile" href="#online-test-pdf"><span>▤ Online Test ve PDF</span><span class="v-paper" aria-hidden="true"><i></i><i></i><i></i><b>PDF</b></span></a>
         </nav>
       </div>
     </section>
@@ -367,6 +368,32 @@ footer a:hover{text-decoration:underline}
   var fishScore=document.getElementById('v-score');
   var fishRestart=document.getElementById('v-restart');
   var fishLives=3;
+  var fishDone=false;
+  var fishPaused=false;
+  var pause=document.getElementById('v-pause');
+  var speak=document.getElementById('v-speak');
+  pause.addEventListener('click',function(){
+    if(fishDone)return;
+    fishPaused=!fishPaused;
+    pause.textContent=fishPaused?'▶':'Ⅱ';
+    pause.setAttribute('aria-label',fishPaused?'Devam et':'Duraklat');
+    fishButtons.forEach(function(option){option.disabled=fishPaused;});
+    fishResult.textContent=fishPaused?'Oyun duraklatıldı.':'';
+  });
+  if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
+    speak.addEventListener('click',function(){
+      var word=new SpeechSynthesisUtterance('Book');
+      word.lang='en-US';
+      speechSynthesis.speak(word);
+    });
+  }else{
+    speak.hidden=true;
+  }
+  document.querySelector('.v-play').addEventListener('click',function(){
+    if(fishDone)fishRestart.click();
+    if(fishPaused)pause.click();
+    fishButtons[0].focus({preventScroll:true});
+  });
   function updateFishHearts(){
     fishHearts.textContent='♥ '.repeat(fishLives)+'♡ '.repeat(3-fishLives);
     fishHearts.setAttribute('aria-label',fishLives+' can');
@@ -384,6 +411,8 @@ footer a:hover{text-decoration:underline}
       fishResult.textContent=correct?'Doğru! Book, kitap demek.':
         fishLives?'Bir daha dene.':'Canların bitti. Yeniden deneyebilirsin.';
       if(correct||!fishLives){
+        fishDone=true;
+        pause.disabled=true;
         fishButtons.forEach(function(option){option.disabled=true;});
         fishRestart.hidden=false;
       }
@@ -391,6 +420,8 @@ footer a:hover{text-decoration:underline}
   });
   fishRestart.addEventListener('click',function(){
     fishLives=3;
+    fishDone=false;
+    pause.disabled=false;
     updateFishHearts();
     fishScore.textContent='★ 0 XP';
     fishResult.textContent='';
