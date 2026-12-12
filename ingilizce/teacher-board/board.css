@@ -346,7 +346,7 @@
   .tb-library-name { padding-left: 8px; }
 }
 
-.tb-grade-grid button[data-action="volumes"] {
+.tb-grade-grid button.tb-cyd {
   background: linear-gradient(145deg,#8876f7,#584bc7);
   box-shadow: 0 6px 0 #4837ae, 0 8px 13px #5146b235;
   padding-inline: 5%;
@@ -359,14 +359,19 @@
   .tb-grade-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .tb-grade-grid button { padding-inline: 6%; font-size: min(2.2vw,37px); }
   .tb-grade-grid button strong { font-size: min(4vw,67px); }
-  .tb-grade-grid button[data-action="volumes"] { grid-column: span 2; padding-inline: 10%; }
+  .tb-grade-grid button.tb-cyd { padding-inline: 4%; font-size: min(1.75vw,29px); }
 }
 @media (max-width: 900px) {
-  .tb-grade-grid button[data-action="volumes"] { grid-column: span 2; font-size: clamp(18px,3vw,30px); }
+  .tb-grade-grid button.tb-cyd { font-size: clamp(13px,2.15vw,21px); }
 }
 @media (max-width: 520px) {
   .tb-grade-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .tb-grade-grid button { min-height: clamp(60px,8dvh,82px); font-size: 18px; }
-  .tb-grade-grid button[data-action="volumes"] { grid-column: auto; padding-inline: 5%; font-size: clamp(12px,3.65vw,17px); }
+  .tb-grade-grid button.tb-cyd { grid-column: auto; padding-inline: 5%; font-size: clamp(12px,3.65vw,17px); }
   .tb-grade-banner { min-height: 108px; height: 17dvh; }
+}
+.tb-grade-grid button.tb-cyd strong { font-size: clamp(21px,3.6vw,60px); }
+.tb-grade-grid button.tb-cyd svg { width: clamp(13px,2vw,34px); }
+@media (max-width:760px) {
+  .tb-supplements { align-items: flex-start; flex-direction: column; }
 }

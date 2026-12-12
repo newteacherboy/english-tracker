@@ -1,4 +1,11 @@
-const grades = Array.from({ length: 12 }, (_, index) => index + 1);
+const grades = ['1', '2', '3', '4', '5', '5c', '6', '7', '7c', '8', '9', '10', '11', '12'];
+const gradeTitle = key => key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
+function gradeButton(key) {
+  const enabled = ['2','3','4','5','5c','6','7','7c','8'].includes(key);
+  const target = key === '5c' ? 'data-action="volumes"' : `data-grade="${key}"`;
+  return `<button type="button" ${target} class="${key.endsWith('c') ? 'tb-cyd' : ''}" aria-label="${gradeTitle(key)}" ${enabled ? '' : 'disabled'}>
+    <span><strong>${parseInt(key, 10)}.</strong> Sınıf${key.endsWith('c') ? ' ÇYD' : ''}</span>${icon(enabled ? 'arrow' : 'lock')}</button>`;
+}
 const themeArt = ['60 269 506 216', '586 269 499 216', '1106 269 505 216',
   '60 594 506 222', '586 594 499 216', '1106 594 505 222'];
 const art = (asset, bounds, css = '') => {
@@ -41,7 +48,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261212-books-v3', import.meta.url).href;
+    const css = new URL('./board.css?v=20261212-books-v4', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -66,7 +73,9 @@ export async function openBoard({ request, isCurrent }) {
   let positions, positionKey, bookKey;
   const catalogs = new Map();
   const volume = () => bookKey === '5a' ? '1. Kitap' : bookKey === '5b' ? '2. Kitap' : '';
-  const bookTitle = () => volume() ? '5. Sınıf ÇYD · ' + volume() : bookKey + '. Sınıf';
+  const bookTitle = () => volume() ? '5. Sınıf ÇYD · ' + volume() : gradeTitle(bookKey);
+  const sectionName = () => ['4', '7', '8'].includes(bookKey) ? 'Ünite' : 'Tema';
+  const supplementTitle = () => bookKey === '4' ? 'Alıştırma ve kartlar' : ['7', '8'].includes(bookKey) ? 'Alıştırmalar' : 'Kesme sayfaları';
   const cardArt = (item, css) => item.cover
     ? `<img alt="" class="tb-art ${css}" src="data:image/webp;base64,${item.cover}">`
     : art('theme', themeArt[(item.id - 1) % themeArt.length], css);
@@ -127,7 +136,7 @@ export async function openBoard({ request, isCurrent }) {
             <div><h1>Sayfa seç</h1><p>${escapeText(theme.title)}</p></div>
           </div>
           <div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? '' : pageButton(page, index)).join('')}</div>
-          ${theme.pages.some(page => page.supplement) ? `<div class="tb-supplements"><h2>${bookKey === '4' ? 'Alıştırma ve kartlar' : 'Kesme sayfaları'}</h2><div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? pageButton(page, index) : '').join('')}</div></div>` : ''}
+          ${theme.pages.some(page => page.supplement) ? `<div class="tb-supplements"><h2>${supplementTitle()}</h2><div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? pageButton(page, index) : '').join('')}</div></div>` : ''}
         </section>
         <aside class="tb-page-resume">
           ${bookKey === '2' && theme.id === 1 ? art('page', '1205 233 425 242', 'tb-resume-art') : cardArt(theme, 'tb-resume-art tb-resume-theme')}
@@ -159,10 +168,7 @@ export async function openBoard({ request, isCurrent }) {
         ${art('class', '1154 34 406 348', 'tb-grade-papi')}
         <div><h1>Sınıfını seç</h1><p>İngilizce ders kitapları</p></div>
       </section>
-      <div class="tb-grade-grid">${grades.flatMap(n => n === 5 ? [5, 'cyd'] : [n]).map(grade => grade === 'cyd'
-        ? `<button type="button" data-action="volumes"><span><strong>5.</strong> Sınıf ÇYD</span>${icon('arrow')}</button>`
-        : `<button type="button" data-grade="${grade}" aria-label="${grade}. Sınıf" ${grade >= 2 && grade <= 5 ? '' : 'disabled'}>
-        <span><strong>${grade}.</strong> Sınıf</span>${icon(grade >= 2 && grade <= 5 ? 'arrow' : 'lock')}</button>`).join('')}</div>
+      <div class="tb-grade-grid">${grades.map(gradeButton).join('')}</div>
       <p class="tb-library-status" role="status">${escapeText(error)}</p></main>`;
   }
 
@@ -193,13 +199,13 @@ export async function openBoard({ request, isCurrent }) {
     const savedPage = last?.pages.find(item => item.number === positions[last.id]);
     shell.innerHTML = libraryHeader() + `<main class="tb-library tb-theme-library">
       ${breadcrumb()}
-      <div class="tb-theme-title"><div><h1>${bookKey === '4' ? 'Ünite' : 'Tema'} seç</h1><p>${bookTitle()} İngilizce</p></div>
+      <div class="tb-theme-title"><div><h1>${sectionName()} seç</h1><p>${bookTitle()} İngilizce</p></div>
         ${savedPage ? `<button type="button" class="tb-theme-resume" data-action="resume">Kaldığın yerden devam et ${icon('arrow')}</button>` : ''}
       </div>
       <div class="tb-theme-grid">${book.themes.map((item, index) =>
         `<button type="button" data-theme="${index}">
           ${cardArt(item, 'tb-theme-art')}
-          <span class="tb-theme-info"><span><small>${item.label ? escapeText(item.label) : (bookKey === '4' ? 'Ünite ' : 'Tema ') + item.id}</small><strong>${escapeText(item.title)}</strong></span><span class="tb-theme-arrow">${icon('arrow')}</span></span>
+          <span class="tb-theme-info"><span><small>${item.label ? escapeText(item.label) : sectionName() + ' ' + item.id}</small><strong>${escapeText(item.title)}</strong></span><span class="tb-theme-arrow">${icon('arrow')}</span></span>
         </button>`).join('')}</div>
       </main>`;
   }
@@ -236,12 +242,16 @@ export async function openBoard({ request, isCurrent }) {
     const mappedBottom = area ? area.rect[1] + area.rect[3] : 1;
     const bottom = mappedBottom > .94 ? 1 : Math.min(1, mappedBottom + .016);
     const cropHeight = bottom - top;
-    const scale = zoomLevels[zoomIndex] * Math.min((space.clientWidth - 24) / width, (space.clientHeight - 24) / (height * cropHeight));
+    // Only split columns when the book defines side-by-side activities.
+    const column = bookKey === '6' && area && area.rect[2] < 1;
+    const left = column ? Math.max(0, area.rect[0] - .008) : 0;
+    const cropWidth = column ? Math.min(1, area.rect[0] + area.rect[2] + .008) - left : 1;
+    const scale = zoomLevels[zoomIndex] * Math.min((space.clientWidth - 24) / (width * cropWidth), (space.clientHeight - 24) / (height * cropHeight));
     if (scale <= 0) return;
-    Object.assign(view.style, { width: `${width * scale}px`, height: `${height * cropHeight * scale}px` });
+    Object.assign(view.style, { width: `${width * cropWidth * scale}px`, height: `${height * cropHeight * scale}px` });
     Object.assign(view.firstElementChild.style, {
       width: `${width * scale}px`, height: `${height * scale}px`,
-      left: '0px', top: `${-top * height * scale}px`,
+      left: `${-left * width * scale}px`, top: `${-top * height * scale}px`,
     });
   }
 

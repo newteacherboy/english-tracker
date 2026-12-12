@@ -2376,6 +2376,7 @@ async function handle(req: Request, proxy: any = null) {
     const books = new Map<string, [number, number]>([
       ["2", [11, 127]], ["3", [11, 155]], ["4", [9, 190]],
       ["5", [15, 171]], ["5a", [15, 201]], ["5b", [12, 180]],
+      ["6", [15, 167]], ["7", [9, 192]], ["7c", [16, 200]], ["8", [9, 172]],
     ]);
     const key = body.book ?? "2";
     const range = books.get(key);
