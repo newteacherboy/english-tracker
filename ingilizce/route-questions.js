@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["Our team is practising indoors today.", "Takımımız bugün kapalı alanda antrenman yapıyor.", "assets/word-images/dec2026-p96/512/our-team-is-practising-indoors-today-ad20b8471d55.webp"],
+ ["Someone left a violin in the staffroom.", "Biri öğretmenler odasında bir keman bıraktı.", "assets/word-images/dec2026-p96/512/someone-left-a-violin-in-the-staffroom-e80bea82f5fb.webp"],
+ ["time management", "zaman yönetimi", "assets/word-images/dec2026-p96/512/time-management-456882291ebf.webp"],
+ ["auditory learners", "işitsel öğrenenler", "assets/word-images/dec2026-p96/512/auditory-learners-666a5f171e7a.webp"],
  ["science fiction", "bilim kurgu", "assets/word-images/dec2026-p95/512/science-fiction-6a9ec2a1f536.webp"],
  ["space explorations", "uzay keşifleri", "assets/word-images/dec2026-p95/512/space-explorations-775ab00983c4.webp"],
  ["space programme", "uzay programı", "assets/word-images/dec2026-p95/512/space-programme-505ac657bd9a.webp"],
