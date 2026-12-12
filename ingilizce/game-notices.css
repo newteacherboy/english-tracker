@@ -172,3 +172,62 @@ body > dialog#dmGamePublisher[open] {
 #dmGamePublisher :is(select,input,textarea){width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
 #dmGamePublisher button{margin:3px;padding:9px 12px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:#192234;font-weight:750}
 #dmGamePublisher button[type=submit]{background:#ff8b7d;border-color:#ff8b7d}
+
+.dm-game-notice[data-approved-poster] {
+  display:grid;
+  grid-template-rows:1fr;
+  place-items:center;
+  background:#071021;
+}
+.dm-game-notice[data-approved-poster="goal"] {background:#26163d}
+.dm-game-notice[data-approved-poster="fish"] {background:#075778}
+.dm-notice-poster {
+  position:relative;
+  width:min(100%,calc(100dvh * var(--poster-width) / 941));
+}
+.dm-notice-poster > svg {display:block;width:100%;height:auto}
+.dm-notice-poster > button {
+  position:absolute;
+  display:block;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:transparent;
+  box-shadow:none;
+  text-shadow:none;
+}
+.dm-notice-poster > button:focus-visible {outline:3px solid #fff;outline-offset:3px}
+.dm-notice-poster > .dm-poster-close {
+  top:0;
+  right:1%;
+  width:12%;
+  height:9%;
+  min-width:44px;
+  min-height:44px;
+}
+.dm-game-notice .dm-notice-poster > .dm-poster-play {
+  left:var(--poster-action-x);
+  top:var(--poster-action-y);
+  width:var(--poster-action-width);
+  height:var(--poster-action-height);
+  min-height:0;
+  background:transparent;
+  color:transparent;
+  box-shadow:none;
+}
+.dm-notice-poster details {
+  position:absolute;
+  left:50%;
+  bottom:1%;
+  width:max-content;
+  max-width:92%;
+  transform:translateX(-50%);
+  color:#fff;
+  background:#10182aee;
+  border-radius:14px;
+  font-size:13px;
+}
+.dm-notice-poster summary {padding:5px 10px;cursor:pointer;text-align:center}
+.dm-notice-poster details[open] {width:min(92%,420px);bottom:12%}
+.dm-notice-poster details > div {padding:0 12px 10px}
+.dm-notice-poster details p {margin:4px 0;max-height:36dvh}

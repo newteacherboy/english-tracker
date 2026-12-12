@@ -3,6 +3,12 @@ const catalog=()=>[
  ['Oyunlar',window.dmGameAnnouncementCatalog?.()||[]],
  ['Düello',window.dmDuelShelf?.catalog?.()||[]]
 ];
+const posterAsset='games-assets/approved-launch-posters.webp';
+const posters={
+ night:{title:'Gece Seferi',x:0,width:550,action:[16,87,68,9]},
+ goal:{title:'Kelime Golü',x:563,width:545,action:[14,86.5,72,10]},
+ fish:{title:'Papi Balıkçı',x:1125,width:547,action:[13,87,75,10]}
+};
 const validId=id=>/^[a-z0-9_-]{1,100}$/i.test(id);
 function parseCrop(value){
  const parts=value?.split(',').map(Number);
@@ -17,7 +23,7 @@ function parse(value){
   const match=url.hash.match(/^#dm-game-notice=(solo|duel):([a-z0-9_-]{1,100})(?::([0-9.,]{1,72}))?$/i);
   if(!match||url.origin!==location.origin)return null;
   url.hash='';
-  return {area:match[1],id:match[2],art:url.href,crop:parseCrop(match[3])};
+  return {area:match[1],id:match[2],art:url.href,crop:parseCrop(match[3]),poster:url.searchParams.get('noticePoster')};
  }catch{return null;}
 }
 function openPublisher(){
@@ -42,6 +48,10 @@ function openPublisher(){
    const crop=parseCrop(game.crop);
    art.hash='dm-game-notice='+(group==='Düello'?'duel':'solo')+':'+game.id+(crop?':'+crop.join(','):'');
    options.append(new Option(game.label,art.href));
+   if(group==='Oyunlar'&&game.id==='papi-kelime-avi'){
+    art.searchParams.set('noticePoster','night');
+    options.append(new Option('Gece Seferi',art.href));
+   }
   }
   if(options.children.length)menu.append(options);
  }
@@ -82,11 +92,59 @@ function appearance(game){
  const hue=entry?.hue??(key==='papi-kelime-avi'?169:[...key].reduce((n,c)=>(n*31+c.charCodeAt(0))%360,0));
  return {layout,hue,label:entry?.label||'',duel};
 }
+function useApprovedPoster(dialog,game,title,message){
+ if(game.area!=='solo')return;
+ const key=game.id.toLowerCase();
+ const theme=key==='kelimegolusolo'?'goal':
+  key==='papi-kelime-avi'?(game.poster==='night'||/gece seferi/i.test(title)?'night':'fish'):null;
+ if(!theme)return;
+ const poster=posters[theme];
+ const scene=dialog.querySelector('.dm-game-notice-scene');
+ const header=dialog.querySelector('header');
+ const section=dialog.querySelector('section');
+ const close=header.querySelector('button');
+ const action=section.querySelector('[data-games]');
+ const frame=document.createElement('div');
+ frame.className='dm-notice-poster';
+ frame.style.setProperty('--poster-width',poster.width);
+ ['x','y','width','height'].forEach((key,i)=>frame.style.setProperty('--poster-action-'+key,poster.action[i]+'%'));
+ frame.innerHTML='<svg aria-hidden="true" viewBox="'+poster.x+' 0 '+poster.width+' 941"><image href="'+posterAsset+'" width="1672" height="941"/></svg>';
+ const art=frame.querySelector('image');
+ art.addEventListener('load',()=>{
+  dialog.dataset.approvedPoster=theme;
+  close.className='dm-poster-close';
+  action.className='dm-poster-play';
+  action.hidden=false;
+  action.disabled=dialog.dataset.preview==='true';
+  frame.append(close,action);
+  scene.hidden=true;
+  header.hidden=true;
+  section.hidden=true;
+  if(message||title!==poster.title){
+   const details=document.createElement('details');
+   const summary=document.createElement('summary');
+   summary.textContent='Duyuru metni';
+   const content=document.createElement('div');
+   const heading=document.createElement('strong');
+   heading.textContent=title;
+   const text=document.createElement('p');
+   text.textContent=message;
+   content.append(heading,text);
+   details.append(summary,content);
+   frame.append(details);
+  }
+  frame.hidden=false;
+  close.focus({preventScroll:true});
+ },{once:true});
+ frame.hidden=true;
+ dialog.append(frame);
+}
 function show(notice,game,onClose,preview=false){
  const dialog=document.createElement('dialog');
  const {layout,hue,label,duel}=appearance(game);
  dialog.className='dm-game-notice';
  dialog.dataset.layout=layout;
+ dialog.dataset.preview=String(preview);
  dialog.setAttribute('aria-label',notice.baslik?.trim()||label||(duel?'Düello':'Oyun duyurusu'));
  dialog.innerHTML='<div class="dm-game-notice-scene" aria-hidden="true"><img class="dm-game-notice-atmosphere" alt=""><img class="dm-game-notice-art" alt=""></div><header><span>Dijimedu</span><button type="button" aria-label="Kapat" autofocus>×</button></header><section><small></small><h2></h2><p></p><button type="button" data-games></button></section>';
  const scene=dialog.querySelector('.dm-game-notice-scene');
@@ -121,8 +179,9 @@ function show(notice,game,onClose,preview=false){
  const action=dialog.querySelector('[data-games]');
  action.hidden=preview;
  action.textContent=game.area==='duel'?'Düelloya git':'Oyunlara git';
- action.onclick=()=>{dialog.close();if(game.area==='duel')window.dmDuelHomeAc?.();else document.querySelector('#bottomNavMobile [data-ekran="tab-aktiviteler"]')?.click();};
+ action.onclick=()=>{if(preview)return;dialog.close();if(game.area==='duel')window.dmDuelHomeAc?.();else document.querySelector('#bottomNavMobile [data-ekran="tab-aktiviteler"]')?.click();};
  dialog.querySelector('header button').onclick=()=>dialog.close();
+ useApprovedPoster(dialog,game,title,message.textContent);
  dialog.addEventListener('close',()=>{dialog.remove();window.dmViewHistory?.leave?.(dialog);onClose?.();},{once:true});
  document.body.append(dialog);
  dialog.showModal();

@@ -198,13 +198,12 @@ function openNoticeMailCenter(){
 let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
 let dmWorksheetAssets,dmAdminRoleRetryAt=0;
-function dmWorksheetOwner(ownerToken=token()){
- return !!ownerToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&
-  token()===ownerToken&&dmAdminRoleToken===ownerToken&&dmHomeOwner&&dmAdminRoleVerified;
+function dmCanCreateContent(teacherToken=token()){
+ return !!teacherToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&token()===teacherToken;
 }
 function dmOpenWorksheet(){
  const ownerToken=token();
- const isOwner=()=>dmWorksheetOwner(ownerToken);
+ const isOwner=()=>dmCanCreateContent(ownerToken);
  if(!isOwner()||$('dmWorksheetDialog'))return;
  const dialog=document.createElement('dialog');
  dialog.id='dmWorksheetDialog';
@@ -298,7 +297,7 @@ function dmOpenWorksheet(){
 function dmSyncContentTab(){
  const dock=$('tpTeacherDock');
  const current=dock?.querySelector('[data-content-tab]');
- if(!dmWorksheetOwner()){
+ if(!dmCanCreateContent()){
   current?.remove();
   dock?.classList.remove('dm-has-content-tab');
   return;
@@ -677,7 +676,7 @@ function dmMidnightHome(board,openOriginal){
  board.dmSyncAdminTools=verified=>{
   const owner=verified&&dmAdminRoleToken===token()&&dmHomeOwner;
   gameNotices.hidden=!(verified&&dmAdminRoleToken===token());
-  content.hidden=!dmWorksheetOwner();
+  content.hidden=!dmCanCreateContent();
   const role=owner?'1':'0';
   if(board.dataset.teacherHomeOwner===role)return;
   board.dataset.teacherHomeOwner=role;

@@ -350,7 +350,6 @@ export function teacherPortalAPI(d){
     if(op==='teacherPortalAssignment'){
      if(studentId)return fail('Ödevleri yalnızca kendi sınıfına gönder.',400);
      if(b.kind==='lessonBook'){
-      if(!ownerTeacher(a))return fail('Bu işlem yalnızca teacher yöneticisine açıktır.',403);
       const level=String(b.level||''),category=String(b.category||''),topics=Array.isArray(b.topics)?[...new Set(b.topics)]:[];
       if(!['A1','A2','B1','B2'].includes(level)||!['grammar','vocab','comm','pron'].includes(category)||!topics.length||topics.length>100||topics.some(t=>typeof t!=='string'||!t.trim()||t.length>160))return fail('Geçerli konuları seç.',400);
       const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,300);
@@ -362,7 +361,7 @@ export function teacherPortalAPI(d){
       const saved=await db.from('assignments').insert(rows).select('id');if(saved.error)throw saved.error;
       return json({ok:true,count:saved.data.length,studentCount:recipients.length});
      }
-     if(b.kind==='worksheet'&&(!ownerTeacher(a)||Number(b.grade)!==Number(c.data.class_no)))return fail('Çalışma kâğıdı için yetkili hesabı ve uygun sınıfı seç.',403);
+     if(b.kind==='worksheet'&&Number(b.grade)!==Number(c.data.class_no))return fail('Çalışma kâğıdı için uygun sınıfı seç.',403);
      const assignment=contentAssignment(b);
      if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
      const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,500);

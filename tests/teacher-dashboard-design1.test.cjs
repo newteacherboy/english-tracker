@@ -26,7 +26,7 @@ function mount(owner=false){
  const start=source.indexOf('function dmMidnightHome('),end=source.indexOf('\nfunction dmHome(){',start);
  assert.ok(start>=0&&end>start,'mount function preserved');
  w.eval('(()=>{const token=()=>\'teacher-test-token\';let dmAdminRoleToken=\'teacher-test-token\',dmAdminRoleVerified='+owner+',dmHomeOwner='+owner+',dmTeacherInviteCode=\'\';'+
-  'const dmWorksheetOwner=()=>dmHomeOwner,dmOpenWorksheet=()=>window.__calls.push(\'content\');'+
+  'const dmCanCreateContent=()=>true,dmOpenWorksheet=()=>window.__calls.push(\'content\');'+
   'const dmTeacherChangeInbox=()=>window.__calls.push(\'requests\'),'+
   'dmStudentList=()=>window.__calls.push(\'students\'),'+
   'dmOpenCanonicalOral=()=>window.__calls.push(\'oral\'),'+
