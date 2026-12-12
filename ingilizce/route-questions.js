@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["sustainability", "sürdürülebilirlik", "1274"],
+ ["balanced lifestyle", "dengeli yaşam tarzı", "assets/word-images/dec2026-p104/512/balanced-lifestyle-ee4f1142bb15.webp"],
+ ["healthy habits", "sağlıklı alışkanlıklar", "assets/word-images/dec2026-p104/512/healthy-habits-bf93646b93f9.webp"],
+ ["regular exercise", "düzenli egzersiz", "assets/word-images/dec2026-p104/512/regular-exercise-3a43067f170d.webp"],
+ ["relaxation methods", "gevşeme yöntemleri", "assets/word-images/dec2026-p104/512/relaxation-methods-8eb8272e83aa.webp"],
  ["patterned", "desenli", "assets/word-images/dec2026-p103/512/patterned-c62a22e12753.webp"],
  ["vintage", "eski dönem tarzında", "assets/word-images/dec2026-p103/512/vintage-b1795253b0a3.webp"],
  ["smart casual", "şık ve rahat giyim", "assets/word-images/dec2026-p103/512/smart-casual-477a0e661a4d.webp"],
