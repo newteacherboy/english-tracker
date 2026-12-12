@@ -225,23 +225,29 @@
   }
   function clubHeader(){return `<header class="club-hero"><button type="button" class="club-back" data-friend-action="home" aria-label="Arkadaşlar ana ekranına dön">‹</button><h2>Medu Akış</h2><button type="button" data-friend-action="share" aria-label="Davet et">＋</button></header>`;}
   let arenaView = 'team';
-  let rankView = 'individual';
-  window.dmArenaTabs = active => `<nav class="dm-arena-tabs" aria-label="Takımım bölümleri">${[['team','Takımım'],['ranking','Sıralamam']].map(([value,label])=>`<button type="button" data-arena-view="${value}" aria-pressed="${value===active}">${label}</button>`).join('')}</nav>`;
+  let teamView = 'overview';
+  function teamCategories() {
+    return `<nav class="dm-team-categories" aria-label="Takımım kategorileri">
+      <button type="button" data-team-view="overview" aria-pressed="${teamView==='overview'}">Takımım</button>
+      <button type="button" data-team-view="ranking" aria-pressed="${teamView==='ranking'}">Takım Sıralaması</button>
+    </nav>`;
+  }
 
   function homeHtml() {
-    const ranking = arenaView === 'ranking';
+    const content = arenaView === 'ranking'
+      ? '<div data-embedded-league>' + (window.dmLeagueUI?.embedded() || '') + '</div>'
+      : teamCategories() + (teamView === 'ranking'
+        ? (window.dmTeam?.rankingHtml() || '<p role="status">Takımlar yükleniyor…</p>')
+        : (window.dmTeam?.html() || ''));
     return `<div class="fr-home dm-arena-home">
-      ${ranking ? `<nav class="dm-arena-tabs dm-arena-ranks" aria-label="Sıralama türü">
-        <button type="button" data-rank-view="individual" aria-pressed="${rankView==='individual'}">${window.dmLeagueUI?.rankingIcon?.('trophy','fr-icon')||''} <span>Ligler</span></button>
-        <button type="button" data-rank-view="teams" aria-pressed="${rankView==='teams'}">${icon('people')} <span>Takımlar</span></button>
-      </nav>${rankView==='individual'?'<div data-embedded-league>'+ (window.dmLeagueUI?.embedded()||'')+'</div>': (window.dmTeam?.rankingHtml()||'<p role="status">Takımlar yükleniyor…</p>')}` : (window.dmTeam?.html() || '')}
+      ${content}
       <div id="frInvitation">${invitationHtml()}</div>
     </div>`;
   }
   function showArena(view) {
     window.dmDuelHomeClose?.();
     arenaView=view;
-    if(view==='ranking'){rankView='individual';window.dmLeagueUI?.setPeriod('alltime');}
+    if(view==='ranking')window.dmLeagueUI?.setPeriod('alltime');
     if(!root.classList.contains('active')) {
       maSekme='hub';maProfilId=null;
       originalOpen.call(window);
@@ -290,8 +296,10 @@
     const scroll = screen.scrollTop;
     screen.innerHTML=homeHtml();
     viewHeader();paintLocks();dockSpace();screen.scrollTop=scroll;
-    if(arenaView==='team')void window.dmTeam?.load();
-    else if(arenaView==='ranking'&&rankView==='teams'){void window.dmTeam?.loadRanking();void window.dmTeam?.load();}
+    if(arenaView==='team'){
+      if(teamView==='ranking')void window.dmTeam?.loadRanking();
+      void window.dmTeam?.load();
+    }
   }
   function paintLocks() {
     root.querySelectorAll('[data-friends-gate]').forEach(b=>{
@@ -497,13 +505,14 @@
   root.addEventListener('click',e=>{
     const team=e.target.closest('[data-team-action]');
     if(team){void window.dmTeam?.act(team);return;}
-    const arena=e.target.closest('[data-arena-view]');
-    if(arena){showArena(arena.dataset.arenaView);return;}
-    const rank=e.target.closest('[data-rank-view]');
-    if(rank){
-      rankView=rank.dataset.rankView;
+    const category = e.target.closest('[data-team-view]');
+    if(category){
+      const next = category.dataset.teamView;
+      if(next===teamView)return;
+      teamView=next;
       renderHome();
-      root.querySelector('[data-rank-view="'+rankView+'"]')?.focus();
+      $('maEkran').scrollTop=0;
+      root.querySelector('[data-team-view="'+next+'"]')?.focus({preventScroll:true});
       return;
     }
     const link=e.target.closest('[data-club-open]');if(link){const event=maAkisVeri.find(x=>String(x.k)===link.dataset.clubOpen),meta=event&&window.DMFriendsFeed.classify(event);if(!meta)return;if(meta.kind==='game'){if(!window.dmTeacherPortalMode&&['oyun_jeopardy','oyun_kelimebul','oyun_dikte','oyun_canavar'].includes(meta.game[2]))return;if(!requireFeature(meta.game[2]))return;const fn=window[meta.game[1]]||(meta.game[1]==='kelimebulOyunAc'?window.kelimeBulOyunAc:null);if(typeof fn==='function')fn();else window.aktivitelerTamEkranAc?.();}else if(meta.kind==='route')window.dmLearningRoute?.continue?.();else if(meta.kind==='story'){if(/hikâye|hikaye/i.test(event.metin))window.dmLearningCompanion?.nextStory?.();else window.dmLearningCompanion?.nextDialogue?.();}else if(meta.kind==='mission')window.dmLearningCompanion?.openMissions?.(/hafta/i.test(event.metin)?'weekly':'daily');else if(meta.kind==='league')window.maSekmeSec('lig');else if(meta.kind==='badge')window.dmBasarilarimAc?.();else if(meta.kind==='streak')window.dmLearningCompanion?.report?.();else window.dmIlerlememAc?.();return;}
@@ -552,7 +561,7 @@
   // Only observe structure. Badge text/attribute updates must not cause a render loop.
   observer.observe($('maEkran'),{childList:true,subtree:true});
   setInterval(()=>{if(root.classList.contains('active')&&!document.hidden){resetAccount();paintLocks();if(maSekme==='hub'&&!maProfilId)void loadHome();}},180000);
-  window.dmFriends={showArena,redrawArena:()=>{if(arenaView==='team')renderHome();},open:()=>window.meduAkisAc(),home:()=>window.maSekmeSec('hub'),detail:s=>window.maSekmeSec(s),chooseDuelFriend:(anchor,onInvite)=>{if(anchor&&requireFeature('duello')){openPeople(anchor,onInvite);void loadHome().then(()=>{if(peopleView?.duel)drawPeople();});}},refresh:()=>loadHome(true)};
+  window.dmFriends={showArena,redrawArena:()=>{if(arenaView==='team'&&teamView==='overview')renderHome();},open:()=>window.meduAkisAc(),home:()=>window.maSekmeSec('hub'),detail:s=>window.maSekmeSec(s),chooseDuelFriend:(anchor,onInvite)=>{if(anchor&&requireFeature('duello')){openPeople(anchor,onInvite);void loadHome().then(()=>{if(peopleView?.duel)drawPeople();});}},refresh:()=>loadHome(true)};
   function dockSpace(){
     const dock=$('bottomNavMobile');
     if(!dock)return;

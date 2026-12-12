@@ -41,7 +41,7 @@
     } else {
       const screen = document.querySelector('.dc-fullscreen-overlay.active:not([hidden])');
       target = screen?.id || '';
-      if (target === 'tab-meduakis' && screen.querySelector('.dm-arena-ranks')) {
+      if (target === 'tab-meduakis' && screen.classList.contains('fr-ranking-view')) {
         target = 'tab-rankings';
       }
     }
