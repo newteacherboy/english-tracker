@@ -445,19 +445,60 @@ async function openInvite(id) {
   return showOffer(r.offer);
 }
 
+const CHALLENGE_GAMES = [
+  { mode: 'duel', label: 'Canlı Quiz', full: 'Canlı Quiz', art: 'friends-assets/duel-shelf/quiz.webp', glyph: '?' },
+  { mode: 'race', label: 'Canlı Yarış', full: 'Canlı Yarış', art: 'friends-assets/duel-shelf/race.webp', glyph: '🏎️' },
+  { mode: 'sapan', label: 'Sapan', full: 'Sapan Düellosu', art: 'friends-assets/duel-shelf/sapan.webp', glyph: 'Y' },
+  { mode: 'sentence-race', label: 'Ralli Yap', full: 'Ralli Yap', art: 'friends-assets/duel-shelf/rally.webp', glyph: '🏁' },
+  { mode: 'snow', label: 'Kartopu', full: 'Papi Kartopu Düellosu', art: 'friends-assets/duel-shelf/snow.webp', glyph: '❄️' },
+  { mode: 'fish', label: 'Balık', full: 'Papi Balık Düellosu', art: 'friends-assets/duel-shelf/fish.webp', glyph: '🐟' },
+  { mode: 'gallop', label: 'Dörtnala', full: 'Papi Dörtnala Düellosu', art: 'friends-assets/duel-shelf/gallop.webp', glyph: '🏇' },
+  { mode: 'kafa', label: 'Kafa Kupası', full: 'Papi Kafa Kupası Düellosu', art: 'friends-assets/duel-shelf/kafa.webp', glyph: '⚽' },
+];
+
+function makeOrbOption(game, onClick) {
+  const option = document.createElement('button');
+  option.type = 'button';
+  option.className = 'dm-chooser-orb-btn';
+  option.dataset.mode = game.mode;
+  option.setAttribute('aria-label', game.full);
+  option.title = game.full;
+  const wrap = document.createElement('span');
+  wrap.className = 'dm-chooser-orb';
+  wrap.setAttribute('aria-hidden', 'true');
+  const img = document.createElement('img');
+  img.alt = '';
+  img.src = game.art;
+  img.addEventListener('error', () => { img.remove(); wrap.textContent = game.glyph; }, { once: true });
+  wrap.append(img);
+  const label = document.createElement('b');
+  label.textContent = game.label;
+  option.append(wrap, label);
+  option.onclick = onClick;
+  return option;
+}
+
 function chooseTarget(target) {
   if (!target || current || duel.busy() || window.dmSapanDuel?.busy() || !token()) return;
   const session = layer();
-  const actions = panel(session,'Davet türünü seç',target+' adlı oyuncuya hangi daveti göndermek istiyorsun?');
+  const actions = panel(session,'Davet türünü seç',target+' adlı oyuncuya hangi oyunda meydan okumak istiyorsun?');
   const select = send => {
     if (!active(session)) return;
     close(session);
     void send();
   };
-  button(actions,'Canlı Düello',() => select(() => window.dmLiveDuel.invite(target)));
-  button(actions,'Canlı Yarış',() => select(() => start('challenge',null,null,target)));
-  button(actions,'Sapan Düellosu',() => select(() => window.dmSapanDuel?.invite(target)));
-  button(actions,'Cümle Yarışı',() => select(() => window.dmLiveDuel.invite(target,{mode:'race'})));
+  const grid = document.createElement('div');
+  grid.className = 'dm-duel-chooser-options dm-duel-target-grid';
+  for (const game of CHALLENGE_GAMES) {
+    grid.append(makeOrbOption(game, () => {
+      if (game.mode === 'race') select(() => start('challenge',null,null,target));
+      else if (game.mode === 'sapan') select(() => window.dmSapanDuel?.invite(target));
+      else if (game.mode === 'sentence-race') select(() => window.dmLiveDuel.invite(target,{mode:'race'}));
+      else if (game.mode === 'duel') select(() => window.dmLiveDuel.invite(target));
+      else select(() => window.dmLiveDuel.invite(target,{mode:game.mode}));
+    }));
+  }
+  actions.append(grid);
   button(actions,'Vazgeç',() => close(session),'secondary');
 }
 
@@ -481,13 +522,14 @@ function choose(kind,anchor) {
 
   const title = kind === 'papi' ? 'Papi’ye Karşı Meydan Oku' : 'Arkadaşına Meydan Oku';
   const el = document.createElement('section');
-  el.className = 'dm-duel-chooser';
+  el.className = 'dm-duel-chooser dm-duel-chooser-orbs';
   el.id = 'dmDuelChallengeChooser';
   el.setAttribute('role','dialog');
   el.setAttribute('aria-labelledby','dmDuelChallengeTitle');
-  el.innerHTML = '<header><span class="dm-duel-chooser-badge" aria-hidden="true"></span><h2 id="dmDuelChallengeTitle"></h2><i aria-hidden="true"></i></header><div class="dm-duel-chooser-options"></div>';
+  el.innerHTML = '<header><span class="dm-duel-chooser-badge" aria-hidden="true"></span><h2 id="dmDuelChallengeTitle"></h2><button type="button" class="dm-chooser-close" aria-label="Kapat">×</button></header><div class="dm-duel-chooser-options"></div>';
   el.querySelector('h2').textContent = title;
   el.querySelector('.dm-duel-chooser-badge').textContent = kind === 'papi' ? '🦜' : '👥';
+  el.querySelector('.dm-chooser-close').onclick = () => closeChooser(true);
   const choices = el.querySelector('.dm-duel-chooser-options');
   const listeners = new AbortController();
   const {signal} = listeners;
@@ -502,20 +544,16 @@ function choose(kind,anchor) {
       if (mode === 'sapan') window.dmSapanDuel?.startPapi();
       else if (mode === 'race') void start('papi');
       else if (mode === 'sentence-race') void window.dmLiveDuel?.startPapi?.({mode:'race'});
-      else void window.dmLiveDuel?.startPapi?.();
+      else if (mode === 'duel') void window.dmLiveDuel?.startPapi?.();
+      else void window.dmLiveDuel?.startPapi?.({mode});
     } else if (mode === 'sapan') window.dmSapanDuel?.choose(anchor);
     else if (mode === 'sentence-race') window.dmFriends?.chooseDuelFriend?.(anchor,name => window.dmLiveDuel?.invite?.(name,{mode:'race'}));
-    else window.dmFriends?.chooseDuelFriend?.(anchor,mode === 'race' ? name => start('challenge',null,null,name) : undefined);
+    else if (mode === 'race') window.dmFriends?.chooseDuelFriend?.(anchor,name => start('challenge',null,null,name));
+    else if (mode === 'duel') window.dmFriends?.chooseDuelFriend?.(anchor);
+    else window.dmFriends?.chooseDuelFriend?.(anchor,name => window.dmLiveDuel?.invite?.(name,{mode}));
   }
-  for (const [mode,label,glyph] of [['duel','Düello','⚔️'],['race','Kelime Yarışı','🔤'],['sapan','Sapan Düellosu','🪃'],['sentence-race','Cümle Yarışı','🏁']]) {
-    const option = document.createElement('button');
-    option.type = 'button';
-    option.dataset.mode = mode;
-    option.innerHTML = '<span aria-hidden="true"></span><b></b>';
-    option.firstElementChild.textContent = glyph;
-    option.lastElementChild.textContent = label;
-    option.onclick = () => select(mode);
-    choices.append(option);
+  for (const game of CHALLENGE_GAMES) {
+    choices.append(makeOrbOption(game, () => select(game.mode)));
   }
 
   function position() {
