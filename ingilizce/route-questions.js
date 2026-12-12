@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["daily routines", "günlük rutinler", "0961"],
+ ["attached house", "bitişik ev", "assets/word-images/dec2026-p106/512/attached-house-5d0449c9a5e1.webp"],
+ ["childhood hobbies", "çocukluk hobileri", "assets/word-images/dec2026-p106/512/childhood-hobbies-fca213a07f97.webp"],
+ ["commute", "işe ya da okula gidip gelmek", "assets/word-images/dec2026-p106/512/commute-4d287bbaf300.webp"],
+ ["Did your brother feed the dog yesterday?", "Erkek kardeşin dün köpeği besledi mi?", "assets/word-images/dec2026-p106/512/did-your-brother-feed-the-dog-yesterday-8b01d8da19ce.webp"],
  ["social connection", "sosyal bağ", "1703"],
  ["empathy", "empati", "assets/word-images/dec2026-p105/512/empathy-af51c788970d.webp"],
  ["feel dizzy", "başı dönmek", "assets/word-images/dec2026-p105/512/feel-dizzy-d8c554fd64a9.webp"],
