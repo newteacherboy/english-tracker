@@ -317,3 +317,28 @@ html[data-dm-theme="night"] #rtProfileBackdrop .dm-centre-b-hero {
   background:none;
   box-shadow:none;
 }
+
+#rtProfileBackdrop .dm-centre-b-head .dm-bm-toolbar {
+  position:static!important;
+  inset:auto!important;
+  margin-inline-start:auto!important;
+  justify-content:flex-end!important;
+}
+@media (max-width:760px) {
+  #rtProfileBackdrop .dm-centre-b-hero { gap:5px;padding-block:7px 9px; }
+  #rtProfileBackdrop .dm-centre-b-frame { width:clamp(80px,min(39vw,calc(38dvh - 123px)),156px); }
+  #rtProfileBackdrop .dm-centre-b-head .dm-bm-toolbar button {
+    width:36px!important;height:36px!important;min-height:36px!important;min-width:36px!important;
+  }
+  #rtProfileBackdrop .dm-centre-b-copy { gap:3px; }
+  #rtProfileBackdrop .dm-centre-b-hero .dm-bm-story-cta { min-height:36px; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-tile { min-height:46px!important; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-row { min-height:38px!important; }
+}
+@media (max-width:760px) and (max-height:650px) {
+  #rtProfileBackdrop .dm-centre-b-hero { gap:4px; }
+  #rtProfileBackdrop .dm-centre-b-name { font-size:20px; }
+  #rtProfileBackdrop .dm-centre-b-level { padding-block:1px; }
+  #rtProfileBackdrop .dm-centre-b-progress { height:21px; }
+  #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) .dm-bm-ico { width:25px!important;height:25px!important; }
+}
