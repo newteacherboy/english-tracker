@@ -402,7 +402,8 @@ footer a:hover{text-decoration:underline}
   var rolePapiMood=0;
   function renderRole(key){
     var d=roles[key]||roles.ogrenci;
-    var papi=key==='ogrenci'&&(window.dmPapiSplash?.characterMarkup?.()||window.DMPapi?.html?.('merhaba'));
+    var live=key==='ogrenci'&&window.DMPapi?.html?.('merhaba');
+    var papi=key==='ogrenci'&&(window.dmPapiSplash?.characterMarkup?.()||live);
     var visual=papi?
       '<button type="button" class="v-role-papi" aria-label="Papi’ye dokun">'+papi.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-merhaba"')+'<span aria-live="polite">Merhaba!</span></button>':
       key==='ogretmen'?document.querySelector('.sb-showcase .v-board-preview').outerHTML:
