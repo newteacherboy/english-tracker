@@ -67,7 +67,7 @@ test('teacher console groups tools by access level',()=>{
  const normal=mount(),owner=mount(true);
  try{
   const b=normal.board;
-  const common=['Duyuru Yap','Öğrenci Şifresi'];
+  const common=['Öğrenci Şifresi'];
   const admin=['Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi'];
   assert.ok(b.classList.contains('dc-home'));
   assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Öğrenci Talepleri']);
@@ -80,7 +80,7 @@ test('teacher console groups tools by access level',()=>{
     assert.equal(btn.nextElementSibling.hidden,false);
    }
    assert.deepEqual(labels(fixture.board,'[data-console-tools]>button'),fixture===owner
-    ? [...common,'Oyun Duyuruları'] : common);
+    ? ['Duyuru Yap',...common] : common);
   }
   assert.equal(b.querySelector('[data-console-admin]').hidden,true);
   assert.deepEqual(labels(owner.board,'[data-console-admin]>button'),admin);
@@ -107,8 +107,8 @@ test('teacher console defaults to the first class with a header selector and ope
   f.board.querySelectorAll('[data-invite-teacher],[data-play],[data-study],[data-oral],[data-performance],[data-homework],.dc-group>div>button:not([hidden])').forEach(button=>button.click());
   assert.deepEqual(f.calls,[
    'content','board','account:invite','account:games','account:library','oral','owned:performance','owned:legacyHomework:first',
-   'newClass','studentsFor:first','requests','owned:legacyAnnouncement',
-   'account:studentDetails','account:gameNotices','students','account:teacherApprovals','account:teacherConnections','account:contacts'
+   'newClass','studentsFor:first','requests','account:announcements',
+   'account:studentDetails','students','account:teacherApprovals','account:teacherConnections','account:contacts'
   ]);
   f.board.querySelector('select').selectedIndex=1;
   f.board.querySelector('[data-homework]').click();
