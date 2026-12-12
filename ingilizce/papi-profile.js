@@ -82,7 +82,7 @@
           data = await response.json();
         }
         if (owner !== account()) { panel.close(); return; }
-        if (!response.ok || !data.ok || !data.yo?.karakter) throw Error(data.mesaj || 'Papi işlemi tamamlanamadı.');
+        if (!response.ok || !data.ok || !data.yo?.karakter || action === 'select' && data.yo.karakter.papi !== selected || action === 'start' && !data.yo.karakter.papi) throw Error(data.mesaj || 'Papi işlemi tamamlanamadı.');
         const character = state().karakter || {};
         character.papi = data.yo.karakter.papi;
         character.papiOwned = data.yo.karakter.papiOwned;

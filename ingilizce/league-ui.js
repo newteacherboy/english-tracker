@@ -75,7 +75,7 @@ function virtualMemberAvatar(bot,size=44,kind='modal'){
  const tier=virtualTier(bot),cls=kind==='friends'?'fr-avatar fr-papi-leader':kind==='league'?'dm-lig-avatar dm-lig-papi':'dm-virtual-member-avatar';
  return '<span class="'+cls+'" '+avatarAttrs('',tier)+' style="--size:'+size+'px;--avatar-size:'+size+'px;--virtual-member-size:'+size+'px">'+virtualAvatar(bot,size)+'</span>';
 }
-function avatar(name,size=38,virtual=false,tier,papi){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=(norm(name)===norm(who()) && window.dmPapiProfile?.markup(window.dmPapiProfile.current(),size))||window.dmPapiProfile?.markup(papi,size)||window.karakterSvg?.(name,size)||'';}catch{}
+function avatar(name,size=38,virtual=false,tier,papi){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=(norm(name)===norm(who()) && window.dmPapiProfile?.markup(window.dmPapiProfile.current?.(),size))||window.dmPapiProfile?.markup(papi,size)||window.karakterSvg?.(name,size)||'';}catch{}
  if(!html){const icon=window.ogrenciMaskotSec?.(name)||'🦜';html='<span aria-hidden="true">'+esc(icon)+'</span>';}
  return '<span class="dm-lig-avatar" '+avatarAttrs(name,tier)+' style="--size:'+size+'px">'+html+'</span>';
 }
@@ -111,7 +111,7 @@ function openPodium(rows) {
    +(player.is_virtual?' data-virtual-rival="true"':'')
    +' aria-label="'+(i+1)+'. '+esc(player.name)+', '+fmt(player.xp)+' XP">'
    +(i===0?rankingIcon('sampiyon','dm-open-crown'):'')
-   +avatar(player.name,i===0?72:57,player.is_virtual?player:false,player.membership_tier,player.papi)
+   +avatar(player.name,i===0?156:128,player.is_virtual?player:false,player.membership_tier,player.papi)
    +'<span class="dm-open-name">'+esc(player.name)+'</span>'+memberLabel(player)+'<strong class="dm-open-xp">'+fmt(player.xp)+' XP</strong>'+step+'</button>';
  });
  return '<div class="dm-lig-podium dm-open-podium">'+names.join('')+'</div>';

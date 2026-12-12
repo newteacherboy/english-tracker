@@ -52,3 +52,34 @@ html body #rtProfileBackdrop .pa-cards .pa-avatar-frame.dm-bm-avatar-box {
 }
 .dm-user-card .uc-character { align-self:center; min-height:0; }
 .dm-user-card .uc-character > .dm-papi-avatar { width:100%; height:auto; object-fit:cover; }
+
+/* The centre keeps the portrait above the name, level and XP. */
+html body #rtProfileBackdrop .pa-cards .pa-user.dm-bm-profile {
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr)!important;
+  justify-items:center!important;
+  align-items:center!important;
+  gap:10px!important;
+  padding:16px 22px 18px!important;
+  border-radius:24px!important;
+  background:linear-gradient(145deg,#f5edff,#dbcbff)!important;
+  border:1px solid #d9c9f5!important;
+  box-shadow:0 5px 14px #7050a22b!important;
+}
+html body #rtProfileBackdrop .pa-cards .pa-avatar-frame.dm-bm-avatar-box {
+  width:clamp(135px,54vw,238px)!important;
+}
+html body #rtProfileBackdrop .pa-cards .dm-bm-copy {
+  width:100%!important;
+  align-items:center!important;
+  text-align:center;
+}
+html body #rtProfileBackdrop .pa-cards .dm-bm-copy .dm-bm-xp-track { width:min(100%,360px)!important; margin-inline:auto; }
+html body #rtProfileBackdrop .pa-cards .dm-bm-username { font-size:clamp(19px,6vw,28px)!important; }
+html[data-dm-theme="night"] body #rtProfileBackdrop .pa-cards .pa-user.dm-bm-profile {
+  background:linear-gradient(145deg,#302448,#433160)!important;
+  border-color:#544071!important;
+}
+#tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place .dm-lig-avatar { --size:clamp(82px,28vw,150px)!important; }
+#tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place-1 .dm-lig-avatar { --size:clamp(94px,31vw,172px)!important; }
+.dm-user-card .uc-identity { grid-template-columns:minmax(0,45%) minmax(0,1fr); }

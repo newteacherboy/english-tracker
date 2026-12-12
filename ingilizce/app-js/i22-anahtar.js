@@ -11,7 +11,7 @@
     enerjiDegistir: ['enerjiDurumuGetir'],
     seviyeOyunOdulu: ['enerjiDurumuGetir','ekVeriGetir'], storyAdvance: ['enerjiDurumuGetir','ekVeriGetir'],
     buyuSeviyeTamamla: ['enerjiDurumuGetir','ekVeriGetir'], ekVeriKaydet: ['ekVeriGetir'],
-    seviyeUrunAl: ['enerjiDurumuGetir','ekVeriGetir'], seviyeSandikAc: ['ekVeriGetir'],
+    papiAvatar: ['ekVeriGetir','sosyalOgrencilerGetir','seviyeLigListesi','kullaniciBilgiKarti'], seviyeUrunAl: ['enerjiDurumuGetir','ekVeriGetir'], seviyeSandikAc: ['ekVeriGetir'],
     enerjiPaketAl: ['enerjiDurumuGetir','ekVeriGetir'], altinKazan: ['ekVeriGetir'], akisOlayToggle: ['sosyalOgrencilerGetir'], dersTestSonucKaydet: ['dersKonulariGetir','enerjiDurumuGetir','ekVeriGetir']
   };
   const KUYRUK = /^(\w+LiderlikKaydet|dersTestSonucKaydet|etkinlikYapildiIsaretle|videoIzlendiIsaretle|dersBilmiyordumToggle|enerjiDegistir|okumaKaydet)$/;
