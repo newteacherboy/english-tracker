@@ -2373,17 +2373,24 @@ async function handle(req: Request, proxy: any = null) {
     if (a.ogretmenKullanici !== "teacher" || a.yonetici !== true) {
       return json({ ok: false, mesaj: "Bu sunumlara erişim yetkin yok." }, 403);
     }
+    const books = new Map<string, [number, number]>([
+      ["2", [11, 127]], ["3", [11, 155]], ["4", [9, 190]],
+      ["5", [15, 171]], ["5a", [15, 201]], ["5b", [12, 180]],
+    ]);
+    const key = body.book ?? "2";
+    const range = books.get(key);
+    if (!range) return json({ ok: false, mesaj: "Kitap bulunamadı." }, 404);
     const storage = supabase.storage.from("teacher-board-books");
     if (op === "teacherBoardCatalog") {
-      const { data, error } = await storage.download("grade-2/index.json");
-      if (!data || error) return json({ ok: false, mesaj: "2. sınıf kitabı şu anda yüklenemedi." }, 503);
+      const { data, error } = await storage.download(`grade-${key}/index.json`);
+      if (!data || error) return json({ ok: false, mesaj: "Ders kitabı şu anda yüklenemedi." }, 503);
       return json(JSON.parse(await data.text()));
     }
     const page = Number(body.page);
-    if (!Number.isInteger(page) || page < 11 || page > 127 || (page > 106 && page % 2 === 0)) {
+    if (!Number.isInteger(page) || page < range[0] || page > range[1] || (key === "2" && page > 106 && page % 2 === 0)) {
       return json({ ok: false, mesaj: "Kitap sayfası bulunamadı." }, 404);
     }
-    const { data, error } = await storage.createSignedUrl(`grade-2/pages/${page}.webp`, 90);
+    const { data, error } = await storage.createSignedUrl(`grade-${key}/${key === "2" ? "pages/" : ""}${page}.webp`, 90);
     if (!data || error) return json({ ok: false, mesaj: "Kitap sayfası yüklenemedi." }, 503);
     return json({ ok: true, url: data.signedUrl });
   }
