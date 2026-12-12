@@ -2354,3 +2354,196 @@ html[data-dm-theme="night"] .dm-dv3-ranking-nav button { color: #dfbaff }
   #dmDuelHome.dm-duel-v3 .dm-dv3-friend { padding: 5px 9px }
   #dmDuelHome.dm-duel-v3 .dm-dv3-friend .dm-dv3-badge { width: 34px; height: 34px }
 }
+
+/* ==========================================================================
+   Düello Sekmesi — Tasarım B: Mor Arena İçinde Doğrudan 4+4 Oyun Grid'i
+   + Işıltılı Parlayan Rastgele Düello & Arkadaşına Meydan Oku Satırı
+   ========================================================================== */
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-hero {
+  padding: 14px 13px 13px;
+  gap: 10px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-hero .dm-dv3-hero-top {
+  align-items: center;
+  gap: 8px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-title-wrap {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fde047;
+  box-shadow: 0 0 10px rgba(253, 224, 71, 0.85);
+  flex: none;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-hero .dm-dv3-tagline {
+  margin: 0;
+  font: 950 clamp(15.5px, 4.3vw, 18.5px)/1.15 Nunito, system-ui, sans-serif;
+  color: #ffffff;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-sub {
+  margin: 3px 0 0;
+  font: 700 clamp(11px, 3vw, 12px)/1.25 Nunito, system-ui, sans-serif;
+  color: #ddd6fe;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-arena-hero .dm-dv3-papi {
+  width: 66px;
+  height: 58px;
+  flex: none;
+  filter: drop-shadow(0 5px 8px rgba(17, 10, 48, 0.42));
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-inline-grid-wrap {
+  position: relative;
+  z-index: 1;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 18px;
+  padding: 10px 6px 8px;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-inline-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px 4px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game.is-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  padding: 2px 1px;
+  border: 0;
+  background: transparent;
+  color: #ffffff;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.14s ease;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game.is-inline:active {
+  transform: scale(0.92);
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game.is-inline .dm-dv3-shelf-emblem {
+  width: clamp(50px, 14.5vw, 62px);
+  height: clamp(50px, 14.5vw, 62px);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  position: relative;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 5px 10px rgba(15, 8, 46, 0.36));
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game.is-inline .dm-dv3-shelf-emblem img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game.is-inline b {
+  font: 850 clamp(10.5px, 2.85vw, 12px)/1.12 Nunito, system-ui, sans-serif;
+  color: #ffffff;
+  text-align: center;
+  text-shadow: 0 1px 4px rgba(15, 8, 46, 0.45);
+  max-width: 100%;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* İkili Aksiyon Satırı: Işıltılı Rastgele Düello + Arkadaşına Meydan Oku */
+#dmDuelHome.dm-duel-v3 .dm-dv3-action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-wrap.is-random {
+  display: flex;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-wrap.is-random .dm-dv3-cta {
+  min-height: 50px;
+  padding: 10px 10px;
+  gap: 6px;
+  font-size: clamp(12.5px, 3.4vw, 14.5px);
+  animation: dmDv3RandomGlow 2.2s ease-in-out infinite;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-wrap.is-random .dm-dv3-cta svg {
+  width: 17px;
+  height: 17px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-cta-wrap.is-random .dm-dv3-cta-shine {
+  width: 60%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.92) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: dm-duel-sweep 1.85s ease-in-out infinite;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-sparkle-c {
+  width: 12px;
+  height: 12px;
+  top: -6px;
+  left: 22%;
+  color: #ffffff;
+  filter: drop-shadow(0 0 6px #fde047);
+  animation: dm-duel-twinkle 1.65s ease-in-out 0.65s infinite;
+}
+@keyframes dmDv3RandomGlow {
+  0%, 100% {
+    filter: brightness(1) drop-shadow(0 0 4px rgba(254, 240, 138, 0.35));
+    box-shadow:
+      0 4px 0 #b45309,
+      0 6px 16px rgba(255, 212, 59, 0.42),
+      inset 0 2px 3px rgba(255, 255, 255, 0.72);
+  }
+  50% {
+    filter: brightness(1.07) drop-shadow(0 0 14px rgba(254, 240, 138, 0.85));
+    box-shadow:
+      0 4px 0 #b45309,
+      0 8px 24px rgba(255, 212, 59, 0.78),
+      inset 0 2px 4px rgba(255, 255, 255, 0.88);
+  }
+}
+
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend.is-compact {
+  min-height: 50px;
+  padding: 8px 10px;
+  justify-content: center;
+  gap: 6px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend.is-compact .dm-dv3-friend-left {
+  gap: 8px;
+  min-width: 0;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend.is-compact .dm-dv3-badge {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex: none;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend.is-compact .dm-dv3-badge svg {
+  width: 17px;
+  height: 17px;
+}
+#dmDuelHome.dm-duel-v3 .dm-dv3-friend.is-compact .dm-dv3-copy b {
+  font-size: clamp(11.5px, 3.1vw, 13px);
+  line-height: 1.15;
+  text-align: left;
+  display: block;
+}
+
+@media (max-height: 700px) {
+  #dmDuelHome.dm-duel-v3 .dm-dv3-arena-hero { padding: 10px 10px 9px; gap: 7px; }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-arena-hero .dm-dv3-papi { width: 52px; height: 46px; }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-inline-grid-wrap { padding: 8px 4px 6px; }
+  #dmDuelHome.dm-duel-v3 .dm-dv3-shelf-game.is-inline .dm-dv3-shelf-emblem { width: 48px; height: 48px; }
+}

@@ -288,16 +288,17 @@ function playDuelEntry() {
 }
 // New duel modes register once here or via dmDuelShelf.register in their controller.
 const duelShelf = new Map();
-function registerDuelGame({id, label, art, icon, hue, launch}) {
+function registerDuelGame({id, label, shortLabel, art, icon, hue, launch}) {
  if(typeof id!=='string'||!/^[a-z0-9-]+$/.test(id)||typeof label!=='string'||!label.trim()||typeof launch!=='function')throw new TypeError('Düello oyunu için kimlik, ad ve başlatıcı gerekli.');
- const game={id,label:label.trim(),art,icon,hue,launch};
+ const game={id,label:label.trim(),shortLabel:(shortLabel||label).trim(),art,icon,hue,launch};
  duelShelf.set(id,game);
- const shelf=document.querySelector('.dm-dv3-picker-list');
- if(!shelf)return;
- const previous=shelf.querySelector('[data-pick="'+id+'"]');
- const button=duelShelfButton(game);
- if(previous)previous.replaceWith(button);
- else shelf.append(button);
+ document.querySelectorAll('.dm-dv3-picker-list, .dm-dv3-inline-grid').forEach(shelf=>{
+  const compact=shelf.classList.contains('dm-dv3-inline-grid');
+  const previous=shelf.querySelector('[data-pick="'+id+'"]');
+  const button=duelShelfButton(game,{compact});
+  if(previous)previous.replaceWith(button);
+  else shelf.append(button);
+ });
 }
 window.dmDuelShelf={register:registerDuelGame,catalog:()=>Array.from(duelShelf.values(),({id,label,art,hue})=>({id,label,art,hue}))};
 
@@ -308,21 +309,23 @@ const startLiveDuel=mode=>{
 };
 const shelfArt='friends-assets/duel-shelf/';
 [
- {id:'live',label:'Canlı Quiz',art:'quiz',icon:'?',hue:271,launch:()=>startLiveDuel()},
- {id:'race',label:'Canlı Yarış',art:'race',icon:'🏎️',hue:197,launch:()=>window.dmWordRace?.start?.()},
- {id:'sapan',label:'Sapan Düellosu',art:'sapan',icon:'Y',hue:42,launch:()=>window.dmSapanDuel?.start?.()},
- {id:'sentence-race',label:'Ralli Yap',art:'rally',icon:'🏁',hue:135,launch:()=>startLiveDuel('race')},
- {id:'snow',label:'Papi Kartopu Düellosu',art:'snow',icon:'❄️',hue:190,launch:()=>startLiveDuel('snow')},
- {id:'fish',label:'Papi Balık Düellosu',art:'fish',icon:'🐟',hue:323,launch:()=>startLiveDuel('fish')},
- {id:'gallop',label:'Papi Dörtnala Düellosu',art:'gallop',icon:'🏇',hue:18,launch:()=>startLiveDuel('gallop')},
- {id:'kafa',label:'Papi Kafa Kupası Düellosu',art:'kafa',icon:'⚽',hue:174,launch:()=>startLiveDuel('kafa')}
+ {id:'live',label:'Canlı Quiz',shortLabel:'Canlı Quiz',art:'quiz',icon:'?',hue:271,launch:()=>startLiveDuel()},
+ {id:'race',label:'Canlı Yarış',shortLabel:'Canlı Yarış',art:'race',icon:'🏎️',hue:197,launch:()=>window.dmWordRace?.start?.()},
+ {id:'sapan',label:'Sapan Düellosu',shortLabel:'Sapan',art:'sapan',icon:'Y',hue:42,launch:()=>window.dmSapanDuel?.start?.()},
+ {id:'sentence-race',label:'Ralli Yap',shortLabel:'Ralli Yap',art:'rally',icon:'🏁',hue:135,launch:()=>startLiveDuel('race')},
+ {id:'snow',label:'Papi Kartopu Düellosu',shortLabel:'Kartopu',art:'snow',icon:'❄️',hue:190,launch:()=>startLiveDuel('snow')},
+ {id:'fish',label:'Papi Balık Düellosu',shortLabel:'Balık',art:'fish',icon:'🐟',hue:323,launch:()=>startLiveDuel('fish')},
+ {id:'gallop',label:'Papi Dörtnala Düellosu',shortLabel:'Dörtnala',art:'gallop',icon:'🏇',hue:18,launch:()=>startLiveDuel('gallop')},
+ {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,launch:()=>startLiveDuel('kafa')}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 
-function duelShelfButton(game) {
+function duelShelfButton(game, {compact=false}={}) {
  const button=document.createElement('button');
  button.type='button';
- button.className='dm-dv3-shelf-game';
+ button.className=compact?'dm-dv3-shelf-game is-inline':'dm-dv3-shelf-game';
  button.dataset.pick=game.id;
+ button.setAttribute('aria-label',game.label);
+ button.title=game.label;
  const hue=Number.isFinite(game.hue)?game.hue:[...game.id].reduce((hash,c)=>(hash*31+c.charCodeAt(0))%360,0);
  button.style.setProperty('--duel-game-hue',hue);
  const emblem=document.createElement('span');
@@ -337,7 +340,7 @@ function duelShelfButton(game) {
   emblem.append(image);
  }
  const label=document.createElement('b');
- label.textContent=game.label;
+ label.textContent=compact?(game.shortLabel||game.label):game.label;
  button.append(emblem,label);
  return button;
 }
@@ -382,40 +385,62 @@ window.dmDuelHomeAc=function(){
     <h2>Düello</h2>
     <button type="button" class="dm-dv3-history" data-duel="history">Geçmiş düellolar ${shortcutChevronSvg}</button>
    </header>
-   <div class="dm-dv3-hero">
+   <div class="dm-dv3-hero dm-dv3-arena-hero">
     <div class="dm-dv3-hero-top">
-     <div>
-      <p class="dm-dv3-tagline">Rakibini bul,<br>XP kazan!</p>
+     <div class="dm-dv3-arena-title-wrap">
+      <div class="dm-dv3-arena-head"><span class="dm-dv3-arena-dot" aria-hidden="true"></span><p class="dm-dv3-tagline">Hangi oyunda savaşalım?</p></div>
+      <p class="dm-dv3-arena-sub">10 saniyede rakip bulunmazsa Papi ile başlar.</p>
      </div>
      ${duelV3PapiSvg}
     </div>
-    <div class="dm-dv3-cta-wrap">
-     <button type="button" class="dm-dv3-cta" data-duel="choose-live" aria-haspopup="dialog">
+    <div class="dm-dv3-inline-grid-wrap">
+     <div class="dm-dv3-inline-grid" role="group" aria-label="Düello oyunları"></div>
+    </div>
+   </div>
+   <div class="dm-dv3-action-row">
+    <div class="dm-dv3-cta-wrap is-random">
+     <button type="button" class="dm-dv3-cta" data-duel="random-live">
       <span class="dm-dv3-cta-shine" aria-hidden="true"></span>
       <span class="dm-dv3-cta-gloss" aria-hidden="true"></span>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="14.5 17.5 3 6 3 3 6 3 17.5 14.5"/><line x1="13" x2="19" y1="19" y2="13"/><line x1="16" x2="20" y1="16" y2="20"/><polyline points="14.5 6.5 18 3 21 3 21 6 17.5 9.5"/><line x1="5" x2="9" y1="14" y2="18"/><line x1="7" x2="4" y1="17" y2="20"/></svg>
-      <span class="dm-dv3-cta-text">Rakip Bul</span>
+      <span class="dm-dv3-cta-text">Rastgele Düello</span>
      </button>
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-a" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
      <svg class="dm-dv3-sparkle dm-dv3-sparkle-b" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
+     <svg class="dm-dv3-sparkle dm-dv3-sparkle-c" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 0L14.8 9.2L24 12L14.8 14.8L12 24L9.2 14.8L0 12L9.2 9.2Z"/></svg>
     </div>
+    <button type="button" class="dm-dv3-card dm-dv3-friend is-compact" data-duel="friend" aria-haspopup="dialog" aria-expanded="false">
+     <span class="dm-dv3-friend-left">
+      <span class="dm-dv3-badge is-friend" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
+      <span class="dm-dv3-copy"><b>Arkadaşına meydan oku</b></span>
+     </span>
+    </button>
    </div>
-   <button type="button" class="dm-dv3-card dm-dv3-friend" data-duel="friend" aria-haspopup="dialog" aria-expanded="false">
-    <span class="dm-dv3-friend-left">
-     <span class="dm-dv3-badge is-friend" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>
-     <span class="dm-dv3-copy"><b>Arkadaşına meydan oku</b></span>
-    </span>
-    <span class="dm-dv3-chev" aria-hidden="true">${shortcutChevronSvg}</span>
-   </button>
    <section class="dm-dv3-ranking" aria-labelledby="dmDuelRankingTitle">
     <header><h3 id="dmDuelRankingTitle"><svg aria-hidden="true"><use href="friends-assets/icons.svg#trophy"></use></svg>Düello Sıralaması</h3>
     <button type="button" data-duel="ranking">Tümünü gör ${shortcutChevronSvg}</button></header>
     <div data-duel-ranking-preview aria-live="polite">Sıralama yükleniyor…</div>
    </section>
   </div>`;
+  const inlineGrid=el.querySelector('.dm-dv3-inline-grid');
+  if(inlineGrid)inlineGrid.append(...Array.from(duelShelf.values(),game=>duelShelfButton(game,{compact:true})));
   el.addEventListener('click',e=>{
+   const picked=e.target.closest('.dm-dv3-inline-grid [data-pick]')?.dataset.pick;
+   if(picked){
+    const game=duelShelf.get(picked);
+    if(game)game.launch();
+    return;
+   }
    const action=e.target.closest('[data-duel]')?.dataset.duel;
    if(action==='choose-live'){openFightPicker(el,e.target.closest('button'));return;}
+   if(action==='random-live'){
+    const games=Array.from(duelShelf.values());
+    if(games.length){
+     const chosen=games[Math.floor(Math.random()*games.length)];
+     chosen.launch();
+    }
+    return;
+   }
    const anchor=e.target.closest('button');
    if(action==='ranking'){window.dmDuelRankingOpen?.(anchor);return;}
    if(action==='friend'){
