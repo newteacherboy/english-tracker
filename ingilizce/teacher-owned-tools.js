@@ -150,7 +150,7 @@
  }
  async function openReports(){
   await bootstrap('📊 Raporlar','Raporları ayrı ayrı oluşturabilirsin. Önce kendi sınıfını seç.',(c,host)=>{
-   const types=[['performance','📊','Ders İçi Performans','Puan ve katılım'],['weak','🎯','Sınıfın Zayıf Noktaları','Yanlışlar ve eksikler'],['parent','👨‍👩‍👧','Haftalık Veli Özetleri','Öğrenciye özel haftalık rapor'],['exam','📝','Seviye Sınavı Sonuçları','Öğrenci sınav sonuçları'],['worksheet','📄','Çalışma Kâğıdı Sonuçları','Teslim ve başarı puanları']];
+   const types=[['performance','📊','Ders İçi Performans','Puan ve katılım'],['weak','🎯','Sınıfın Zayıf Noktaları','Yanlışlar ve eksikler'],['parent','👨‍👩‍👧','Haftalık Veli Özetleri','Öğrenciye özel haftalık rapor'],['exam','📝','Seviye Sınavı Sonuçları','Öğrenci sınav sonuçları'],['worksheet','📄','Çalışma Kâğıdı Sonuçları','Teslim ve başarı puanları'],['lessonBook','📚','Ders Anlatım Föyü Sonuçları','Konu bazlı başarı ve teslim']];
    host.innerHTML='<div class="dm-owned-switches">'+types.map(([k,emoji,label,description])=>'<button type="button" data-report="'+k+'" aria-pressed="false"><span>'+emoji+'</span><strong>'+esc(label)+'</strong><small>'+esc(description)+'</small></button>').join('')+'</div><section class="dm-owned-report-output" data-report-output aria-live="polite"><p>Oluşturmak istediğin rapora bas.</p></section>';
    // Preserve direct access to the original detailed class reporting tool.
    if(typeof window.dmTeacherReportsOpen==='function'){
@@ -174,6 +174,15 @@
     const current=++generation;host.querySelectorAll('[data-report]').forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));
     out.textContent='Seçilen rapor oluşturuluyor…';
     try{
+     if(btn.dataset.report==='lessonBook'){
+      const d=await call('odevListesiOgretmen',{});
+      if(current!==generation||!out.isConnected)return;
+      const books=(d.liste||[]).filter(o=>o.lessonBook===true&&Number(o.sinif)===Number(c.classNo)&&String(o.sube||'').toLocaleLowerCase('tr')===String(c.branch||'').toLocaleLowerCase('tr'));
+      display('Ders Anlatım Föyü Sonuçları',books.length?books.map(o=>{
+       const scored=(o.sonuclar||[]).filter(r=>r.puan!==null&&r.puan!==undefined),avg=scored.length?Math.round(scored.reduce((s,r)=>s+Number(r.puan),0)/scored.length):null;
+       return '<article class="dm-report-student"><h4>'+esc(o.seviye+' · '+o.baslik)+'</h4><p>'+Number(o.yapanlar.length)+'/'+Number(o.hedef)+' tamamladı · '+(avg===null?'Henüz puan yok':'İlk test ortalaması: '+avg+'/100')+'</p><ul>'+scored.map(r=>item(r.ogrenci,Number(r.puan)+'/100')).join('')+'</ul><p>Bekleyen: '+esc((o.yapmayanlar||[]).join(', ')||'—')+'</p></article>';
+      }).join(''):'<p>Bu sınıfa henüz ders föyü ödevi gönderilmemiş.</p>');return;
+     }
      if(btn.dataset.report==='worksheet'){
       const d=await call('odevListesiOgretmen',{});
       if(current!==generation||!out.isConnected)return;

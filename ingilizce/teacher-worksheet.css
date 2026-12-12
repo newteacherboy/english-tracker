@@ -190,3 +190,9 @@
 #dmWorksheetDialog .dm-ws-footer .dm-ws-send{flex:1 0 100%}
 #dmWorksheetDialog .dm-ws-assignment-form{display:grid;gap:12px;overflow:auto;min-height:0;padding:3px}
 #dmWorksheetDialog .dm-ws-assignment-form input{width:100%;min-width:0}
+
+#dmWorksheetDialog .dm-ws-category{display:flex;align-items:center;gap:15px;padding:18px;text-align:left;min-height:108px;border-radius:16px;background:#fff}
+#dmWorksheetDialog .dm-ws-category-icon{font-size:30px;background:#fbeae8;border-radius:14px;padding:12px}
+#dmWorksheetDialog .dm-ws-category strong,#dmWorksheetDialog .dm-ws-category small{display:block}
+#dmWorksheetDialog .dm-ws-category small{font-weight:500;color:#53666f;margin-top:6px}
+#dmWorksheetDialog .dm-ws-unit-list{max-height:38dvh;overflow:auto}

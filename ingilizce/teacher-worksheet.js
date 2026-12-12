@@ -468,5 +468,19 @@
   render(true);
   return close;
  }
- window.DMTeacherWorksheet={mount};
+ async function exportBlob(blob,filename,valid){
+  if(!valid())throw Error('Oturum değişti.');
+  const capacitor=window.Capacitor;
+  if(capacitor?.isNativePlatform?.()){
+   if(capacitor.isPluginAvailable?.('DmPdfExport')){
+    const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result.split(',')[1]);r.onerror=()=>reject(r.error);r.readAsDataURL(blob);});
+    if(!valid())throw Error('Oturum değişti.');
+    const result=await capacitor.Plugins.DmPdfExport.save({filename,data});if(result.cancelled)throw Error('PDF kaydetme iptal edildi.');return;
+   }
+   const file=new File([blob],filename,{type:'application/pdf'});if(navigator.share&&navigator.canShare?.({files:[file]})){await navigator.share({files:[file]});return;}
+   throw Error('PDF’yi indirmek için öğretmen panelini tarayıcıda aç.');
+  }
+  const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.hidden=true;document.body.append(link);link.click();setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
+ }
+ window.DMTeacherWorksheet={mount,officialPapi,exportBlob};
 })();

@@ -349,6 +349,19 @@ export function teacherPortalAPI(d){
     if(!recipients.length)return fail('Bu sınıfta kayıtlı öğrenci yok.',400);
     if(op==='teacherPortalAssignment'){
      if(studentId)return fail('Ödevleri yalnızca kendi sınıfına gönder.',400);
+     if(b.kind==='lessonBook'){
+      if(!ownerTeacher(a))return fail('Bu işlem yalnızca teacher yöneticisine açıktır.',403);
+      const level=String(b.level||''),category=String(b.category||''),topics=Array.isArray(b.topics)?[...new Set(b.topics)]:[];
+      if(!['A1','A2','B1','B2'].includes(level)||!['grammar','vocab','comm','pron'].includes(category)||!topics.length||topics.length>100||topics.some(t=>typeof t!=='string'||!t.trim()||t.length>160))return fail('Geçerli konuları seç.',400);
+      const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,300);
+      if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))return fail('Geçerli bitiş tarihi gir.',400);
+      const source=await db.from('lesson_topics').select('topic_name').eq('active',true).eq('level',level).eq('category',category).in('topic_name',topics);
+      if(source.error)throw source.error;
+      if((source.data||[]).length!==topics.length)return fail('Bazı ders konuları artık yayında değil.',400);
+      const rows=topics.map(topic=>({teacher_id:r.teacher_id,class_no:c.data.class_no,branch:c.data.branch,kind:'ders',title:topic,payload:{seviye:level,kategori:category,konu:topic,lessonBook:true},due_date:due||null,note,active:true}));
+      const saved=await db.from('assignments').insert(rows).select('id');if(saved.error)throw saved.error;
+      return json({ok:true,count:saved.data.length,studentCount:recipients.length});
+     }
      if(b.kind==='worksheet'&&(!ownerTeacher(a)||Number(b.grade)!==Number(c.data.class_no)))return fail('Çalışma kâğıdı için yetkili hesabı ve uygun sınıfı seç.',403);
      const assignment=contentAssignment(b);
      if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);

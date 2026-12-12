@@ -14,7 +14,7 @@ const homeStylesReady=Promise.all([
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
- const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261212-worksheet-reports';
+ const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261212-lesson-book';
  script.onload=()=>resolve(true);script.onerror=()=>resolve(false);document.head.append(script);
 });
 async function openOwnedTool(key,options){
@@ -258,23 +258,41 @@ function dmOpenWorksheet(){
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
    load('teacher-worksheet-questions.js?v=worksheet-cefr-6'),
-   load('teacher-worksheet.css?v=worksheet-homework-4',true),
+   load('teacher-worksheet.css?v=lesson-book-7',true),
    load('teacher-worksheet-pdf.js?v=worksheet-cefr-6')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=worksheet-cefr-6')
+   load('teacher-worksheet.js?v=lesson-book-7'),
+   load('teacher-lesson-book.js?v=lesson-book-2')
   ]);
  }
  dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});
  void dmWorksheetAssets.then(async()=>{
   if(!dialog.open||!isOwner())return;
-  if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
-  if(!dialog.open||!isOwner())return;
-  dispose=window.DMTeacherWorksheet.mount(root,{
-   rows:window.masterKelimeHavuzu||[],isOwner,onBack:()=>dialog.close(),
-   assignmentApi:api,classes:async()=>{await ownedToolReady;if(!isOwner())throw Error('Oturum değişti.');return window.dmTeacherOwnedTools.classes();}
-  });
+  const classes=async()=>{await ownedToolReady;if(!isOwner())throw Error('Oturum değişti.');return window.dmTeacherOwnedTools.classes();};
+  const readLesson=async(op,args,signal)=>{
+   if(!isOwner())throw Error('Oturum değişti.');
+   const url=new URL(apiURL,location.href);url.searchParams.set('islem',op);for(const [k,v] of Object.entries(args))url.searchParams.set(k,v);
+   const response=await fetch(url.href,{signal});const data=await response.json();if(!response.ok||data?.ok===false)throw Error(data?.mesaj||'Ders içeriği alınamadı.');return data;
+  };
+  const menu=()=>{
+   if(!dialog.open||!isOwner())return;
+   const section=document.createElement('section');section.className='dm-worksheet';
+   const head=document.createElement('header');head.className='dm-ws-head';
+   const back=document.createElement('button');back.type='button';back.className='dm-ws-back';back.setAttribute('aria-label','Geri');back.onclick=()=>dialog.close();
+   const title=document.createElement('h1');title.textContent='İçerik Oluştur';head.append(back,title);
+   const content=document.createElement('div');content.className='dm-ws-content';
+   const card=(name,desc,icon,action)=>{const b=document.createElement('button');b.type='button';b.className='dm-ws-category';const i=document.createElement('span');i.className='dm-ws-category-icon';i.textContent=icon;const t=document.createElement('span');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=desc;t.append(h,p);b.append(i,t);b.onclick=action;return b;};
+   content.append(card('Çalışma Kâğıdı','Okul sınıfları ve A1–B2 · kelime, görsel ve eşleştirme soruları','📝',async()=>{
+    for(const b of content.querySelectorAll('button'))b.disabled=true;
+    try{if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();if(!dialog.open||!isOwner())return;
+     dispose=window.DMTeacherWorksheet.mount(root,{rows:window.masterKelimeHavuzu||[],isOwner,onBack:menu,assignmentApi:api,classes});
+    }catch(e){if(dialog.open){for(const b of content.querySelectorAll('button'))b.disabled=false;const p=document.createElement('p');p.textContent=e.message||'Kelime havuzu yüklenemedi.';content.append(p);}}
+   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson});}));
+   section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
+  };
+  menu();
  }).catch(error=>{if(dialog.open)status.textContent=error.message;});
 }
 function dmSyncContentTab(){
