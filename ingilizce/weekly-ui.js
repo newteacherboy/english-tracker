@@ -94,7 +94,7 @@ async function weekly(){
  const medal=rank=>rank===1?'🥇':rank===2?'🥈':rank===3?'🥉':'🏅';
  const winnerAvatar=w=>{
   const name=String(w?.name||'Oyuncu').trim();
-  const hasProfile=(w?.profilKrk)||(w?.karakter&&typeof w.karakter==='object'&&w.karakter.cins);
+  const hasProfile=(w?.profilKrk)||(w?.karakter&&typeof w.karakter==='object'&&(w.karakter.papi || w.karakter.cins));
   const profile=hasProfile?{profilKrk:w.profilKrk||'',karakter:w.karakter||null}:undefined;
   const svg=typeof window.karakterSvg==='function'?(window.karakterSvg(name,56,profile)||window.karakterSvg(name,56)):'';
   const attrs=window.dmMemberAvatar?.attrs(name,w.membership_tier)||'';

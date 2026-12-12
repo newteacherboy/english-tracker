@@ -16,10 +16,10 @@ function firstLogin(){
  try{
   if(sessionStorage.getItem(quietKey(o))==='1')return true;
   if(!y||window.yoHazirMi&&!window.yoHazirMi())return false;
-  if(y.dmPapiIlkTanitim||y.karakter?.cins||localStorage.getItem('dm_papi_tanitim_v1:'+o.toLowerCase())==='1')return false;
+  if(y.dmPapiIlkTanitim||(y.karakter?.cins||y.karakter?.papi)||localStorage.getItem('dm_papi_tanitim_v1:'+o.toLowerCase())==='1')return false;
   sessionStorage.setItem(quietKey(o),'1');
   return true;
- }catch{return !!y&&!y.dmPapiIlkTanitim&&!y.karakter?.cins;}
+ }catch{return !!y&&!y.dmPapiIlkTanitim&&!y.karakter?.cins&&!y.karakter?.papi;}
 }
 const parkur=()=>visible(document.querySelector('#tab-dunya.active'))&&!visible(document.querySelector('#dmDuelHome:not([hidden])'));
 const protectedScreen=()=>exercise()||parkur()||document.body.matches('.dm-game-viewport,.fg-game-locked,.dm-play-session,.dm-solo-fullstage');

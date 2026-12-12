@@ -51,6 +51,7 @@ const shortcutCloseSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColo
 const shortcutChevronSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
 const quickLinks=[
  ['Mağaza',()=>window.magazaAc?.(),'shop',''],
+ ['Profil resmini değiştir',()=>window.dmPapiProfile?.open(),'centre',''],
  ['Kelime Tekrarı',()=>typeof window.yoZkAc==='function'?window.yoZkAc():window.sanaOzelTamEkranAc?.(),'repeat',''],
  ['Papi ile Görüntülü Konuş',()=>window.dmPapiChat?.open?window.dmPapiChat.open():window.yoToast?.('Sohbet hazırlanıyor. Birazdan tekrar dene.'),'video','CANLI'],
  ['Premium Paketler',()=>window.DMSatis?.planlar?.('profil-kisayollar'),'premium',''],

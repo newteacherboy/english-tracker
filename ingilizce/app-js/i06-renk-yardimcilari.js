@@ -185,11 +185,12 @@ function avatarSVG(s, stil, px, cins) {
 
   function kaKarakter(isim) {
     let a = kucuk(isim);
-    if (a && a === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '')) return (yoVar() && yo.karakter && yo.karakter.cins) ? yo.karakter : null;
+    if (a && a === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '')) return (yoVar() && yo.karakter && (yo.karakter.papi || yo.karakter.cins)) ? yo.karakter : null;
     return kaHarita[a] || null;
   }
   window.karakterSvg = function (isim, px, profile) {
     const k = profile ? profile.karakter : kaKarakter(isim);
+    if (k?.papi) return window.dmPapiProfile?.markup(k.papi, px) || '';
     if (!k || !['k', 'e'].includes(k.cins) || !k.s) return '';
     const settings = { ...VARSAYILAN[k.cins] };
     for (const key of Object.keys(settings)) {
@@ -224,7 +225,7 @@ function avatarSVG(s, stil, px, cins) {
       let degisti = false;
       Object.keys(h || {}).forEach(k => {
         let kr = h[k] && h[k].karakter;
-        if (kr && kr.cins) { kaHarita[k] = { cins: kr.cins, s: kr.s }; degisti = true; }
+        if (kr && (kr.cins || kr.papi)) { kaHarita[k] = { cins: kr.cins, s: kr.s, papi:kr.papi }; degisti = true; }
       });
       if (degisti) {
         try { localStorage.setItem('ing_ka_harita', JSON.stringify(kaHarita)); } catch (e) {}
@@ -374,28 +375,5 @@ function avatarSVG(s, stil, px, cins) {
     atolyeCiz();
   };
 
-  /* ---- İlk girişte karakter seçimi ---- */
-  let sorulduZaman = 0;
-  setInterval(() => {
-    if (window.dmGuestMode) return;   /* misafir denemesinde karakter penceresi açılmaz */
-    if (!yoVar() || sessionStorage.getItem('ing_ka_soruldu')) return;
-    let panel = document.getElementById('panel-alani');
-    if (!panel || panel.style.display !== 'block') return;
-    if (typeof aktifOgrenciAdi === 'undefined' || !aktifOgrenciAdi || kucuk(aktifOgrenciAdi) === 'teacher') return;
-    if (typeof siniftaOynananOgrenci !== 'undefined' && siniftaOynananOgrenci) return;
-    if (yo.karakter && yo.karakter.cins) { window.yoAvatarUygula(); sessionStorage.setItem('ing_ka_soruldu', '1'); return; }
-    if (!sorulduZaman) { sorulduZaman = Date.now(); return; }
-    if (Date.now() - sorulduZaman < 6000) return;
-    let mesgul = ['.duy3-overlay', '#genelSonucOverlay', '#yoModal', '.game-modal-overlay', '.yo-davet'].some(s => [...document.querySelectorAll(s)].some(el => getComputedStyle(el).display !== 'none'));
-    if (mesgul) return;
-    sessionStorage.setItem('ing_ka_soruldu', '1');
-    let p = document.createElement('div');
-    p.className = 'ka-perde';
-    p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
-    p.innerHTML = `<div class="ka-wrap">${cinsSecimHtml(true)}</div>`;
-    document.body.appendChild(p);
-    let kapat = () => p.remove();
-    cinsBagla(p, () => { kapat(); if (typeof meduAkisAc === 'function') { maSekme = 'magaza'; meduAkisAc(); } });
-    p.querySelector('#kaSonra').onclick = () => { kapat(); document.dispatchEvent(new CustomEvent('dm:first-character-skipped')); };
-  }, 1000);
+  setInterval(() => window.dmPapiProfile?.start(), 1000);
 })();

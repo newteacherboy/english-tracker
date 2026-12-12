@@ -285,9 +285,11 @@ function odulUret(k, o) {
   let orgKsvg = window.karakterSvg;
   window.karakterSvg = function (isim, px, profile) {
     let ad = kucuk(isim), secim = profile ? profile.profilKrk : ad === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '') ? (yoVar() ? yo.profilKrk : '') : profilHarita[ad];
+    const portrait = typeof orgKsvg === 'function' ? orgKsvg(isim, px, profile) : '';
+    if (portrait.startsWith('<img class="dm-papi-avatar"')) return portrait;
     let k = secim && KRK.find(x => x.ad === secim);
     if (k) return krkSVG(k, px).replace('<svg ', `<svg style="background:radial-gradient(circle at 50% 35%,#fff,${OYUNLAR[k.oyun][2]})" `);
-    return typeof orgKsvg === 'function' ? orgKsvg(isim, px, profile) : '';
+    return portrait;
   };
   let orgHar = window.maTumVeriHaritasi;
   if (typeof orgHar === 'function') window.maTumVeriHaritasi = async function () {

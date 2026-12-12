@@ -75,14 +75,14 @@ function virtualMemberAvatar(bot,size=44,kind='modal'){
  const tier=virtualTier(bot),cls=kind==='friends'?'fr-avatar fr-papi-leader':kind==='league'?'dm-lig-avatar dm-lig-papi':'dm-virtual-member-avatar';
  return '<span class="'+cls+'" '+avatarAttrs('',tier)+' style="--size:'+size+'px;--avatar-size:'+size+'px;--virtual-member-size:'+size+'px">'+virtualAvatar(bot,size)+'</span>';
 }
-function avatar(name,size=38,virtual=false,tier){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=window.karakterSvg?.(name,size)||'';}catch{}
+function avatar(name,size=38,virtual=false,tier,papi){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=window.dmPapiProfile?.markup(papi,size)||window.karakterSvg?.(name,size)||'';}catch{}
  if(!html){const icon=window.ogrenciMaskotSec?.(name)||'🦜';html='<span aria-hidden="true">'+esc(icon)+'</span>';}
  return '<span class="dm-lig-avatar" '+avatarAttrs(name,tier)+' style="--size:'+size+'px">'+html+'</span>';
 }
-function row(p){return '<button type="button" class="dm-lig-row'+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+'><span class="dm-lig-rank">'+fmt(p.displayRank??p.rank)+'</span>'+avatar(p.name,38,p.is_virtual?p:false,p.membership_tier)+'<span class="dm-lig-person"><b>'+esc(p.name)+'</b>'+memberLabel(p)+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span><strong>'+fmt(p.xp)+' XP</strong>'+'</button>';}
+function row(p){return '<button type="button" class="dm-lig-row'+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+'><span class="dm-lig-rank">'+fmt(p.displayRank??p.rank)+'</span>'+avatar(p.name,38,p.is_virtual?p:false,p.membership_tier,p.papi)+'<span class="dm-lig-person"><b>'+esc(p.name)+'</b>'+memberLabel(p)+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span><strong>'+fmt(p.xp)+' XP</strong>'+'</button>';}
 function podium(rows,large){const top=rows.slice(0,3);return '<div class="dm-lig-podium '+(large?'dm-lig-podium-large':'dm-lig-podium-cards')+'">'+(large?[1,0,2]:[0,1,2]).map(i=>{
  const p=top[i];if(!p)return '<div class="dm-lig-podium-empty" aria-hidden="true"></div>';
- return '<button type="button" class="dm-lig-place dm-lig-place-'+(i+1)+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+' aria-label="'+(i+1)+'. '+esc(p.name)+', '+fmt(p.xp)+' XP">'+(!large?'<span class="dm-lig-medal">'+['👑','🥈','🥉'][i]+'</span>':'')+avatar(p.name,large?128:60,p.is_virtual?p:false,p.membership_tier)+(large?'<span class="dm-lig-step"><b>'+ (i+1)+'</b></span>':'')+'<span class="dm-lig-winner"><b>'+esc(p.name)+'</b>'+memberLabel(p)+'<strong>'+fmt(p.xp)+' XP</strong>'+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span></button>';
+ return '<button type="button" class="dm-lig-place dm-lig-place-'+(i+1)+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+' aria-label="'+(i+1)+'. '+esc(p.name)+', '+fmt(p.xp)+' XP">'+(!large?'<span class="dm-lig-medal">'+['👑','🥈','🥉'][i]+'</span>':'')+avatar(p.name,large?128:60,p.is_virtual?p:false,p.membership_tier,p.papi)+(large?'<span class="dm-lig-step"><b>'+ (i+1)+'</b></span>':'')+'<span class="dm-lig-winner"><b>'+esc(p.name)+'</b>'+memberLabel(p)+'<strong>'+fmt(p.xp)+' XP</strong>'+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span></button>';
 }).join('')+'</div>';}
 const leagueRules = '<details class="dm-lig-rules"><summary>Lig kuralları ve haftalık ödüller</summary><p>Yerel Lig 5. seviyede açılır. Süper Lig için 10. seviye ve haftalık 750 yarışma XP’si; Şampiyonlar Ligi için 15. seviye ve haftalık 1800 yarışma XP’si gerekir. Joker ve günlük çarpanlar yarışma XP’sine eklenmez. Katılım her hafta yeniden değerlendirilir.</p><p>Şampiyonlar Ligi birincisine mevcut altın ödülüne ek olarak pazartesi 00.01’den salı 00.01’e kadar Premium Pro hediye edilir. İlk 10 altın ödülleri: 500, 350, 250, 180, 140, 110, 90, 75, 60, 50. Süper Lig ilk iki: 30 ve 20 altın. Yerel Lig: katılım rozeti. Sonuçlar her hafta pazartesi 00.01’de yenilenir; ödül ilk girişte bir kez eklenir.</p></details>';
 let showRankingAll = false;
@@ -111,7 +111,7 @@ function openPodium(rows) {
    +(player.is_virtual?' data-virtual-rival="true"':'')
    +' aria-label="'+(i+1)+'. '+esc(player.name)+', '+fmt(player.xp)+' XP">'
    +(i===0?rankingIcon('sampiyon','dm-open-crown'):'')
-   +avatar(player.name,i===0?72:57,player.is_virtual?player:false,player.membership_tier)
+   +avatar(player.name,i===0?72:57,player.is_virtual?player:false,player.membership_tier,player.papi)
    +'<span class="dm-open-name">'+esc(player.name)+'</span>'+memberLabel(player)+'<strong class="dm-open-xp">'+fmt(player.xp)+' XP</strong>'+step+'</button>';
  });
  return '<div class="dm-lig-podium dm-open-podium">'+names.join('')+'</div>';

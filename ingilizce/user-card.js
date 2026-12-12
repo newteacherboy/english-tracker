@@ -30,6 +30,7 @@
  }
  function character(data){
   const k=data.character;
+  if(k?.papi)return window.dmPapiProfile?.markup(k.papi,124)||'';
   try{if(k?.cins&&k.s&&window.dolapTamBoySVG)return window.dolapTamBoySVG({...window.KA_VARSAYILAN?.[k.cins],...k.s},k.cins,124);
    if(k?.cins&&window.dmAdventureAvatar)return window.dmAdventureAvatar.render(k.s||{},{cins:k.cins,px:124,full:true});
   }catch{}
@@ -79,7 +80,7 @@
   close(false);
   const account=who()+'|'+token();if(cacheOwner!==account){cache.clear();cacheOwner=account;}
   const el=document.createElement('section');el.id='dmUserCard';el.className='dm-user-card';el.setAttribute('role','dialog');el.setAttribute('aria-modal','false');el.setAttribute('aria-labelledby','dmUserCardName');
-  el.innerHTML='<button type="button" class="uc-close" aria-label="Bilgi kartını kapat">×</button><div class="uc-identity"><div class="uc-character" aria-label="Boydan karakter"></div><div class="uc-details"><h2 id="dmUserCardName">'+esc(id)+'</h2><div class="uc-stats" aria-live="polite">Yükleniyor…</div></div></div><div class="uc-actions">'+button('congratulate','🎉 Tebrik Et','uc-congratulate')+button('duel','Düelloya Davet Et','uc-primary')+button('follow','Takip Et','uc-follow')+'</div><footer>'+button('block','Engelle')+button('report','Kullanıcıyı Bildir')+'</footer><p class="uc-notice" role="status" hidden></p>';
+  el.innerHTML='<button type="button" class="uc-close" aria-label="Bilgi kartını kapat">×</button><div class="uc-identity"><div class="uc-character" aria-label="Profil resmi"></div><div class="uc-details"><h2 id="dmUserCardName">'+esc(id)+'</h2><div class="uc-stats" aria-live="polite">Yükleniyor…</div></div></div><div class="uc-actions">'+button('congratulate','🎉 Tebrik Et','uc-congratulate')+button('duel','Düelloya Davet Et','uc-primary')+button('follow','Takip Et','uc-follow')+'</div><footer>'+button('block','Engelle')+button('report','Kullanıcıyı Bildir')+'</footer><p class="uc-notice" role="status" hidden></p>';
   const v={el,anchorEl,rect,origin,owner:who(),token:token(),id,controller:new AbortController(),data:null,error:'',teamMember};view=v;(anchorEl?.closest('dialog[open]')||document.body).append(el);anchorEl?.setAttribute('aria-expanded','true');
   el.querySelector('.uc-close').onclick=()=>close();el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-user-action]');if(b)void act(v,b);});
   paintActions(v);place(v);el.querySelector('.uc-close').focus({preventScroll:true});

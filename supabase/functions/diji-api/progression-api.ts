@@ -15,14 +15,18 @@ const C=(globalThis as any).DijiProgressionCatalog;
 export function progressionAPI(db:any,json:any,secret:string,arcadeEconomy:any={}){
  const rounds=arcadeRounds(secret,arcadeEconomy);
  async function membershipRows(rows:any[]){
-  const plans=new Map<string,string>();
+  const plans=new Map<string,string>(), avatars=new Map<string,string>();
   for(let i=0;i<rows.length;i+=100){
    const ids=rows.slice(i,i+100).map(r=>r.id).filter(Boolean);
    if(!ids.length)continue;
-   const {data,error}=await db.rpc('dm_member_badge_plans',{p_ids:ids});
+   const [{data,error},portraitRows]=await Promise.all([
+    db.rpc('dm_member_badge_plans',{p_ids:ids}),
+    db.from('extra_data').select('student_id,papi:value->karakter->>papi').eq('key_name','yo').in('student_id',ids)
+   ]);
+   if(!portraitRows.error)for(const row of portraitRows.data||[])if(row.papi)avatars.set(row.student_id,row.papi);
    if(!error)for(const p of data||[])plans.set(p.id,p.tier);
   }
-  return rows.map(r=>({...r,membership_tier:plans.get(r.id)||'free'}));
+  return rows.map(r=>({...r,membership_tier:plans.get(r.id)||'free',papi:avatars.get(r.id)||undefined}));
  }
  const value=(body:any,q:URLSearchParams,k:string)=>body[k]??q.get(k)??'';
  async function context(a:any,includeStudy=false){
@@ -32,8 +36,13 @@ export function progressionAPI(db:any,json:any,secret:string,arcadeEconomy:any={
  }
  const deny=(n:any)=>json({ok:false,status:'kilitli',mesaj:typeof n==='number'?`Bu özellik ${n}. seviyede açılır.`:n},403);
  async function handle(op:string,body:any,q:URLSearchParams,a:any){
-  if(!['kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart','kafaMarket','kafaDuelFinish','dortnala'].includes(op))return null;
+  if(!['papiAvatar','kullaniciBilgiKarti','haftalikHedefSec','haftalikHedefOdulAl','seviyeDurumu','seviyeEnerjiDoldur','seviyeSandikAc','seviyeUrunAl','seviyeLigListesi','seviyeOyunOdulu','seviyeParkurPekistirme','arcadeXpClaim','arcadeRoundStart','kafaMarket','kafaDuelFinish','dortnala'].includes(op))return null;
   if(a?.role!=='student'||!a.student_id)return json({ok:false,mesaj:'Öğrenci oturumu gerekli.'},401);
+  if(op==='papiAvatar'){
+   if(a.teacher_portal_access_id)return deny('Papi seçimi öğrenci hesabında yapılabilir.');
+   const {data,error}=await db.rpc('dm_papi_avatar',{actor:a.student_id,avatar_id:String(body.avatar||''),action:String(body.action||'')});
+   return error?json({ok:false,mesaj:error.code==='P0001'?error.message:'Papi işlemi tamamlanamadı. Tekrar dene.'},error.code==='P0001'?409:503):json({ok:true,yo:data});
+  }
   if(op==='dortnala')return dortnala(db,json,body,a);
   if(op==='arcadeRoundStart')return rounds.start(db,json,body,a);
   if(op==='kafaDuelFinish')return submitKafaDuel(db,json,body,a);

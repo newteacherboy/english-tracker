@@ -15,7 +15,7 @@
   const allowed = code => window.dmProgression?.allowed(code) !== false;
   function button(label, attrs = '', disabled = false) { return `<button type="button" class="ds-buy" ${attrs} ${disabled && !(label === 'Altın eksik' && window.DijiReklam?.reklamGosterilsinMi()) ? 'disabled' : ''} ${label === 'Altın eksik' ? 'data-ad-shortage' : ''}>${label}</button>`; }
   function header() {
-    return `<header class="ds-header"><div class="ds-heading">${art('bag')}<div><h1>Mağaza</h1><p>Karakterini giydir, enerjini al, macerana renk kat!</p></div></div><button type="button" class="ds-wallet" data-ds="energy" aria-label="Altın bakiyen ${gold()} · enerji paketlerine git">${money(gold())}<span class="ds-plus">+</span></button></header>`;
+    return `<header class="ds-header"><div class="ds-heading">${art('bag')}<div><h1>Mağaza</h1><p>Papi avatarlarını keşfet, enerjini yenile.</p></div></div><button type="button" class="ds-wallet" data-ds="energy" aria-label="Altın bakiyen ${gold()} · enerji paketlerine git">${money(gold())}<span class="ds-plus">+</span></button></header>`;
   }
   function energy() {
     const current = Number(window.genelEnerjiKalan || 0), capacity = Number(window.genelEnerjiMax || 30);
@@ -42,9 +42,7 @@
     return `${pro ? '<button type="button" class="ds-v2-pro" data-ds="plans"><span class="ds-v2-crown" aria-hidden="true"></span><span class="ds-v2-pro-copy"><b>Paketler ve abonelikler</b><small>Pro ve Premium Pro · Aylık / Yıllık</small></span><span class="ds-v2-pro-go">İncele</span></button>' : ''}`;
   }
   function home() {
-    const character = wardrobe()?.character(240) || '<img src="profile-assets/papi-selam.png" alt="Papi">';
-    const ready = wardrobe()?.ready();
-    return `<main class="ds-home">${header()}<section class="ds-room" aria-label="Karakterinin giyinme odası"><div class="ds-wardrobe-shortcuts"><button type="button" data-category="sapka" aria-label="Şapka ve gözlükleri incele">🧢</button><button type="button" data-category="ust" aria-label="Üst giyimi incele">🧥</button><button type="button" data-category="aks" aria-label="Aksesuarları incele">🎒</button></div><div class="ds-character">${character}</div><div class="ds-character-actions"><button type="button" class="ds-character-label" data-ds="builder"><b>${ready ? 'Karakterin' : 'Papi seni bekliyor'}</b><span>✎ ${ready ? 'Tipimi tasarla' : 'Karakterini oluştur'}</span></button><button type="button" class="ds-shop-cta" data-ds="clothing" aria-label="Alışveriş Yap: karakterin için kıyafet ve aksesuarları aç"><span aria-hidden="true">🛍️</span><span>Alışveriş Yap</span><span aria-hidden="true">›</span></button></div></section>${energy()}${v2Extras()}<section class="ds-discover-grid" aria-label="Sandıklar"><button type="button" class="ds-chests" data-ds="chests">${art('chest')}<span><b>Sandıklar</b><small>Sürpriz ödüllerini keşfet!</small></span>${arrow}</button></section></main>`;
+    return `<main class="ds-home">${header()}<button type="button" class="dm-papi-shop-card" data-ds="papi"><span><strong>Altın Papi Koleksiyonu</strong><small>30 Papi avatarını keşfet</small></span>${window.dmPapiProfile?.markup('gold-1',66) || ''}${arrow}</button>${energy()}${v2Extras()}<section class="ds-discover-grid" aria-label="Sandıklar"><button type="button" class="ds-chests" data-ds="chests">${art('chest')}<span><b>Sandıklar</b><small>Sürpriz ödüllerini keşfet!</small></span>${arrow}</button></section></main>`;
   }
   function root() {
     const overlay = $('tab-magaza'), cap = overlay?.querySelector('.mg-kap');
@@ -90,7 +88,7 @@
   }
   function bind(r) {
     r.querySelectorAll('[data-ds]').forEach(btn => btn.onclick = () => {
-      if (btn.dataset.ds === 'builder') { window.dmCharacterBuilder?.open(); return; }
+      if (btn.dataset.ds === 'papi') { window.dmPapiProfile?.open('shop'); return; }
       if (btn.dataset.ds === 'energy') { $('dsEnergy')?.scrollIntoView({block:'center',behavior:'smooth'}); return; }
       if (btn.dataset.ds === 'chests') { window.dmProgression?.chests(); return; }
       if (btn.dataset.ds === 'plans') { window.DMSatis?.planlar?.('magaza'); return; }

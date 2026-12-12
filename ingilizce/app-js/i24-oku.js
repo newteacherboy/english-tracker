@@ -302,15 +302,6 @@
       label:D.sinif+'. sınıf '+(D.karisik?'Karışık üniteler':D.unite+'. ünite')+' · '+D.parca+'/'+D.parcaToplam+' · '+D.kelimeler.length+' kelime',
       short:D.sinif+'. sınıf',done:tamam.has(D.no),available:!!progress?.[section].open&&durakAcik(section,d)})));
   }
-  window.dmSchoolBadgeRows = async function () {
-    const owner=isim();
-    if(!owner)return [];
-    if(schoolProgressOwner!==owner)await ilerlemeYukle();
-    if(owner!==isim()||schoolProgressOwner!==owner)return [];
-    aktarGerekirse();duraklariKur();
-    return schoolBadgeRows();
-  };
-
   window.dmSchoolStopOpen = (b,d) => durakKarti(b,d);
   /* ================= 3) DURAK KARTI ================= */
   function durakKarti(b, d) {

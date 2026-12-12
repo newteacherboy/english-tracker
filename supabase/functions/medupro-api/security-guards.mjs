@@ -85,6 +85,14 @@ export function protectStudentState(incoming,stored,now=Date.now()){
   const incomingOwned=Array.isArray(result.karakter.sahip)?result.karakter.sahip:[];
   result.karakter={...result.karakter,sahip:[...new Set([...owned,...incomingOwned])]};
  }
+ const avatarKeys=['papi','papiOwned'];
+ if(result.karakter&&typeof result.karakter==='object'||avatarKeys.some(key=>Object.hasOwn(stored?.karakter||{},key))){
+  result.karakter={...result.karakter};
+  for(const key of avatarKeys){
+   if(Object.hasOwn(stored?.karakter||{},key))result.karakter[key]=structuredClone(stored.karakter[key]);
+   else delete result.karakter[key];
+  }
+ }
  result.guncelleme=Math.max(now,Number(stored?.guncelleme||0)+1);
  return result;
 }

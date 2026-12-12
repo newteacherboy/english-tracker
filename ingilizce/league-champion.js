@@ -51,7 +51,7 @@
     avatar.setAttribute('role', 'img');
     avatar.setAttribute('aria-label', notice.name + ' profil avatarı');
     const av = notice.avatar && typeof notice.avatar === 'object' ? notice.avatar : null;
-    const hasAvatarProfile = !!(av && (av.profilKrk || (av.karakter && av.karakter.cins && av.karakter.s)));
+    const hasAvatarProfile = !!(av && (av.profilKrk || (av.karakter && (av.karakter.papi || av.karakter.cins && av.karakter.s))));
     const markup = (hasAvatarProfile ? window.karakterSvg?.(notice.name, 180, av) : '')
       || window.karakterSvg?.(notice.name, 180)
       || '';

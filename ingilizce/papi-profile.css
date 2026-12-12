@@ -1,0 +1,26 @@
+.dm-papi-avatar{display:inline-block;aspect-ratio:1;object-fit:cover;max-width:100%;border-radius:50%;vertical-align:middle}
+dialog.dm-papi-profile{position:fixed;inset:0;margin:auto;width:min(100%,480px);max-width:100%;height:min(100dvh,850px);max-height:100dvh;padding:max(16px,env(safe-area-inset-top)) 18px max(14px,env(safe-area-inset-bottom));box-sizing:border-box;border:0;border-radius:24px;background:#fff;color:#14284e;z-index:100000014;font-family:inherit}
+dialog.dm-papi-profile[open]{display:flex;flex-direction:column;gap:10px}
+dialog.dm-papi-profile::backdrop{background:#10203895}
+.dm-papi-profile header{text-align:center;position:relative;padding-inline:28px}
+.dm-papi-profile h2{font-size:clamp(21px,5vw,31px);margin:0;color:#bd392f}
+.dm-papi-profile p{margin:4px 0}
+.dm-papi-profile button{font:inherit;cursor:pointer}
+.dm-papi-profile [data-close]{position:absolute;right:0;top:0;border:0;background:#fff0ed;color:#822e27;border-radius:50%;width:34px;height:34px}
+.dm-papi-preview{display:grid;justify-items:center;gap:5px;font-weight:800}
+.dm-papi-first .dm-papi-preview img{width:clamp(95px,23dvh,176px)}
+.dm-papi-profile nav{display:flex;gap:6px;justify-content:center}
+.dm-papi-profile nav button{border:0;border-radius:20px;padding:8px 14px;background:#fff0ed;color:#842c24}
+.dm-papi-profile nav button[aria-pressed=true]{background:#ffe2bb;color:#57350e;font-weight:800}
+.dm-papi-grid{overflow:auto;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-content:start;gap:8px;text-align:center;padding:3px}
+.dm-papi-grid button{border:0;background:#fff;color:inherit;border-radius:15px;display:grid;justify-items:center;align-content:start;gap:4px;padding:4px;font-size:13px;min-width:0}
+.dm-papi-grid small,.dm-papi-preview small{color:#71502d}
+.dm-papi-grid button[aria-pressed=true] img{outline:3px solid #e85143;outline-offset:2px}
+.dm-papi-first .dm-papi-grid img{width:clamp(48px,11dvh,90px)}
+.dm-papi-profile footer{margin-top:auto;text-align:center}
+.dm-papi-profile footer p:not(:empty){color:#842c24;padding:3px}
+.dm-papi-profile [data-save]{width:100%;padding:13px;border:0;border-radius:24px;background:#cc3d31;color:#fff;font-weight:900;box-shadow:0 5px 14px #d94b4330}
+.dm-papi-profile [data-save]:disabled{opacity:.58}
+.dm-papi-shop-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #f4cc83;border-radius:20px;background:linear-gradient(120deg,#fff3d5,#fffaf1);color:#50330b;width:100%;text-align:left;font:inherit;cursor:pointer}
+.dm-papi-shop-card strong,.dm-papi-shop-card small{display:block}
+@media(max-width:500px){dialog.dm-papi-profile{border-radius:0;height:100dvh}}

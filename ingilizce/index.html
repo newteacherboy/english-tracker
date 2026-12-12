@@ -177,9 +177,9 @@ var supabaseClient = null;
 <link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261209-papi-automic">
 <link rel="preload" as="script" href="app-js/i04-meduakisac.js?v=20261129-stable-tabs">
 <link rel="preload" as="script" href="app-js/i05-hedefyuzu.js?v=20261206-no-teacher-chat">
-<link rel="preload" as="script" href="app-js/i06-renk-yardimcilari.js?v=20261201-member-gems">
+<link rel="preload" as="script" href="app-js/i06-renk-yardimcilari.js?v=20261212-papi-collection">
 <link rel="preload" as="script" href="app-js/i07-gonder.js?v=20261201-member-gems">
-<link rel="preload" as="script" href="app-js/i08-rgb.js?v=20261129-league-champion">
+<link rel="preload" as="script" href="app-js/i08-rgb.js?v=20261212-papi-collection">
 <link rel="preload" as="style" href="portal-world-extracted.css?v=20261015-1">
 <link rel="preload" as="script" href="app-js/i09-1-alt-menu-arkadaslar-dunya-.js?v=20261208-speech">
 <link rel="preload" as="script" href="app-js/i10-1-oyun-ust-bari.js?v=629087881e">
@@ -188,7 +188,7 @@ var supabaseClient = null;
 <link rel="preload" as="script" href="papi-guide-content.js?v=20261129-duel-30s">
 <link rel="preload" as="script" href="app-js/i13-1-mikrofon-durumu.js?v=e933689744">
 <link rel="preload" as="style" href="papi-onboarding.css?v=3">
-<link rel="preload" as="script" href="papi-flow.js?v=20261201-sakin-ilk-giris">
+<link rel="preload" as="script" href="papi-flow.js?v=20261212-papi-collection">
 <link rel="preload" as="style" href="notice-surface.css?v=20261203-homework-notice">
 <link rel="preload" as="script" href="notice-surface.js?v=20261203-homework-notice">
 <link rel="preload" as="script" href="papi-onboarding.js?v=20261013-member-1">
@@ -203,7 +203,7 @@ var supabaseClient = null;
 <link rel="preload" as="script" href="app-js/i21-sana-ozel-asama-5-geri-yukle.js?v=eb173012c9">
 <link rel="preload" as="script" href="app-js/i22-anahtar.js?v=20261126-daily-gift15">
 <link rel="preload" as="script" href="app-js/i23-kap.js?v=a1bea4da3d">
-<link rel="preload" as="script" href="app-js/i24-oku.js?v=20261211-parkur-boot-fix">
+<link rel="preload" as="script" href="app-js/i24-oku.js?v=20261212-route-cleanup">
 <link rel="preload" as="script" href="app-js/i25-1-papi-tanitimi-yeni-hesapla.js?v=20261212-worksheet-homework">
 <link rel="preload" as="script" href="app-js/i26-1-ag-katmani-giris-kayt-pane.js?v=20261128-signup-v2">
 <link rel="preload" as="script" href="app-js/i27-yenidenyukle.js?v=6790ce2cd6">
@@ -3412,7 +3412,7 @@ setInterval(async () => {
 @keyframes kaParca { from { opacity:1; transform:translate(0,0) scale(.6); } to { opacity:0; transform:translate(var(--tx),var(--ty)) rotate(var(--tr)) scale(1.1); } }
 @media (prefers-reduced-motion: reduce) { .ka-buyuk, .ka-urun, .ka-cins, .ka-deneme, .ka-parca { animation:none !important; } }
 </style>
-<script src="app-js/i06-renk-yardimcilari.js?v=20261201-member-gems"></script>
+<script src="app-js/i06-renk-yardimcilari.js?v=20261212-papi-collection"></script>
 <style>
 /* Mağaza kategorileri alt alta sarılsın (hepsi görünsün) */
 .ka-kat { flex-wrap:wrap !important; overflow:visible !important; }
@@ -4038,7 +4038,7 @@ const seriCarpani = () => seri() >= 7 ? 2 : (seri() >= 3 ? 1.5 : 1);
 @media (prefers-reduced-motion: reduce) { .bc-perde *, .bc-perde, #tab-dunya *, .bc-krk svg, .bc-mini { animation:none !important; } .bc-parca { display:none; } }
 </style>
 <div id="tab-dunya" class="dc-fullscreen-overlay"><div id="dunyaAlan"></div></div>
-<script src="app-js/i08-rgb.js?v=20261129-league-champion"></script>
+<script src="app-js/i08-rgb.js?v=20261212-papi-collection"></script>
 <link rel="stylesheet" href="portal-world-extracted.css?v=20261015-1">
 <script src="app-js/i09-1-alt-menu-arkadaslar-dunya-.js?v=20261208-speech"></script>
 <style>
@@ -4466,7 +4466,7 @@ body.pk-sekmeli #dunyaAlan { padding-top:78px !important; }
 </style>
 <script src="app-js/i13-1-mikrofon-durumu.js?v=e933689744"></script>
 <link rel="stylesheet" href="papi-onboarding.css?v=3">
-<script src="papi-flow.js?v=20261201-sakin-ilk-giris"></script>
+<script src="papi-flow.js?v=20261212-papi-collection"></script>
 <link rel="stylesheet" href="notice-surface.css?v=20261203-homework-notice">
 <script src="notice-surface.js?v=20261203-homework-notice"></script>
 <script src="papi-onboarding.js?v=20261013-member-1"></script>
@@ -6649,7 +6649,7 @@ button.bz-kapi,.bz-tas,.bz-btn,.bz-sec,.bz-cip2,.bz-kart2{font-family:inherit}
 @media (max-width:380px){.bz-kapilar{gap:10px}.bz-kapi{min-height:176px}.bz-tipler{grid-template-columns:repeat(3,1fr)}}
 @media (prefers-reduced-motion:reduce){.bz-perde *{animation:none!important;transition:none!important}}
 </style>
-<script src="app-js/i24-oku.js?v=20261211-parkur-boot-fix"></script>
+<script src="app-js/i24-oku.js?v=20261212-route-cleanup"></script>
 <script>
 (function () {
   /* ---- Uygulama kimliği ve simgeler (sayfanın başına eklenir) ---- */
@@ -7182,7 +7182,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="halat-cekme.js?v=20261210-centre-streak"></script>
 <script defer src="navigation-history.js?v=20261205-profile-dock"></script>
 <script defer src="phone-orientation.js?v=20261210-1"></script>
-<script defer src="bottom-nav.js?v=20261212-duel-orb-icons"></script>
+<script defer src="bottom-nav.js?v=20261212-papi-collection"></script>
 <script defer src="profile-badges.js?v=20261206-no-teacher-chat"></script>
 <link rel="stylesheet" href="weekly-ui.css?v=20261201-member-gems">
 <script defer src="feature-catalog.js?v=20261128-retired-final-no-meteor"></script>
@@ -7190,7 +7190,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="league-celebration.js?v=20261130-intro-papi-clap"></script>
 <link rel="stylesheet" href="papi-celebrations.css?v=20261212-welcome-sky-10h">
 <script defer src="papi-celebrations.js?v=20261212-welcome-sky-10h"></script>
-<script defer src="weekly-ui.js?v=20261209-monday-0800"></script>
+<script defer src="weekly-ui.js?v=20261212-papi-collection"></script>
 <script defer src="pro-promo-sheet.js?v=20261201-parkur-uyelik"></script>
 <style>body{flex-direction:column;align-items:center}#login-container{flex-shrink:0}</style>
 <link rel="stylesheet" href="experience-ui.css?v=20261113-no-auto-nudges-1">
@@ -7267,12 +7267,11 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="ders-vadi.css?v=6" media="print" data-dm-later><script defer src="ders-vadi.js?v=4"></script>
 <link rel="stylesheet" href="ders-test.css?v=2"><script defer src="ders-test.js?v=3"></script>
 <link rel="stylesheet" href="papi-cards.css?v=20261206-countdown" media="print" data-dm-later>
-<link rel="stylesheet" href="profile-sections.css?v=20261209-crisp-badge" media="print" data-dm-later><script defer src="profile-sections.js?v=20261126-daily-gift15"></script>
+<link rel="stylesheet" href="profile-sections.css?v=20261209-crisp-badge" media="print" data-dm-later><script defer src="profile-sections.js?v=20261212-route-cleanup"></script>
 <link rel="stylesheet" href="word-wheel.css?v=20261016-ten-seconds-teacher-art-board" media="print" data-dm-later>
 <link rel="stylesheet" href="oyna-v2.css?v=20261016-layout-1" media="print" data-dm-later>
 <script defer src="route-missions.js?v=20261024-passport-3"></script>
-<script defer src="parkur-badges.js?v=20261118-once"></script>
-<script defer src="oyna-v2.js?v=20261210-centre-streak"></script>
+<script defer src="oyna-v2.js?v=20261212-route-cleanup"></script>
 <link rel="stylesheet" href="notification-permission-card.css?v=20261202-papi-invite">
 <script defer src="notification-permission-card.js?v=20261202-papi-invite"></script>
 <script defer src="parkur-live-papi.js?v=20261209-yarisma"></script>
@@ -7301,15 +7300,16 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="friends-ui.js?v=20261210-duel-rank-top30"></script>
 <link rel="stylesheet" href="league-ui.css?v=20261210-duel-rank-home" media="print" data-dm-later>
 <link rel="stylesheet" href="selected-shine.css?v=1">
-<script defer src="league-ui.js?v=20261211-yerel-top30"></script>
+<script defer src="league-ui.js?v=20261212-papi-collection"></script>
 <link rel="stylesheet" href="league-champion.css?v=20261209-avatar-fix">
-<script defer src="league-champion.js?v=20261209-avatar-fix"></script>
+<script defer src="league-champion.js?v=20261212-papi-collection"></script>
 <link rel="stylesheet" href="study-ui.css?v=20261019-learn-play-1" media="print" data-dm-later>
 <script defer src="study-ui.js?v=20261209-ogretmen-ornek"></script>
 <script defer src="ders-odev-modu.js?v=20261111-1"></script>
 <link rel="stylesheet" href="storefront.css?v=20261113-no-collection" media="print" data-dm-later>
 <script defer src="boutique-art.js?v=20261014-legend-1"></script>
-<script defer src="storefront.js?v=20261124-shop-clean"></script><link rel="stylesheet" href="dm-satis.css?v=20261129-daily-shield" media="print" data-dm-later><script defer src="dm-satis.js?v=20261206-teacher-home-a"></script><script defer src="dm-uygulama.js?v=20261129-papi-panels"></script>
+<link rel="stylesheet" href="papi-profile.css?v=1"><script defer src="papi-profile.js?v=1"></script>
+<script defer src="storefront.js?v=20261212-papi-collection"></script><link rel="stylesheet" href="dm-satis.css?v=20261129-daily-shield" media="print" data-dm-later><script defer src="dm-satis.js?v=20261206-teacher-home-a"></script><script defer src="dm-uygulama.js?v=20261129-papi-panels"></script>
 <link rel="stylesheet" href="selected-play.css?v=20261011-simple-resume" media="print" data-dm-later><script defer src="selected-play.js?v=20261019-step-back-1"></script><script defer src="start-spotlight.js?v=20261203-no-bgm"></script>
 <link rel="stylesheet" href="day-night-theme.css?v=20261129-papi-polish">
 <link rel="stylesheet" href="parkur-v4.css?v=20261209-yarisma">
@@ -7361,7 +7361,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="social-safety.css?v=20261018-readable-study-1" media="print" data-dm-later>
 <script defer src="social-safety.js?v=20261204-arkadas-guvenlik"></script>
 <link rel="stylesheet" href="user-card.css?v=20261205-full-avatar" media="print" data-dm-later>
-<script defer src="user-card.js?v=20261205-full-avatar"></script>
+<script defer src="user-card.js?v=20261212-papi-collection"></script>
 <script defer src="apple-login.js?v=20261028-ios-1"></script>
 <link rel="stylesheet" href="learning-companion.css?v=20261112-sade" media="print" data-dm-later>
 <script defer src="learning-dialogues.js?v=20261019-1"></script>
