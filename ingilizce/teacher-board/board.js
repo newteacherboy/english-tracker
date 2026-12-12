@@ -96,13 +96,17 @@ export async function openBoard({ request, isCurrent }) {
     const { width, height } = getPage();
     const view = dialog.querySelector('.tb-paper');
     const space = dialog.querySelector('.tb-stage');
-    const [x, y, w, h] = area?.rect ?? [0, 0, 1, 1];
-    const scale = Math.min((space.clientWidth - 16) / (width * w), (space.clientHeight - 16) / (height * h));
+    // Keep outer illustrations and QR codes inside the zoomed activity.
+    const top = area ? Math.max(0, area.rect[1] - .012) : 0;
+    const mappedBottom = area ? area.rect[1] + area.rect[3] : 1;
+    const bottom = mappedBottom > .94 ? 1 : Math.min(1, mappedBottom + .016);
+    const cropHeight = bottom - top;
+    const scale = Math.min((space.clientWidth - 16) / width, (space.clientHeight - 16) / (height * cropHeight));
     if (scale <= 0) return;
-    Object.assign(view.style, { width: `${width * w * scale}px`, height: `${height * h * scale}px` });
+    Object.assign(view.style, { width: `${width * scale}px`, height: `${height * cropHeight * scale}px` });
     Object.assign(view.firstElementChild.style, {
       width: `${width * scale}px`, height: `${height * scale}px`,
-      left: `${-x * width * scale}px`, top: `${-y * height * scale}px`,
+      left: '0px', top: `${-top * height * scale}px`,
     });
   }
 
