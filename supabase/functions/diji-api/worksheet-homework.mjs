@@ -36,3 +36,11 @@ export function gradeWorksheet(payload,answers){
  const correct=review.filter(x=>x.ok).length;
  return {correct,wrong:qs.length-correct,total:qs.length,score:Math.round(100*correct/qs.length),review};
 }
+
+// A stale roster must never turn a private selection into a whole-class assignment.
+export function worksheetRecipients(ids, roster){
+ if(!Array.isArray(ids)||!ids.length||ids.length>roster.length)return null;
+ const allowed=new Set(roster.map(s=>String(s.id)));
+ if(ids.some(id=>typeof id!=='string'||!allowed.has(id)))return null;
+ return [...new Set(ids)];
+}

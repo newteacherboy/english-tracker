@@ -14,7 +14,7 @@ import {teacherApplicationKey,teacherPortalAPI,portalOps,portalOperationAllowed}
 import {smartboardAPI,smartboardOps,smartboardOperationAllowed} from './smartboard.mjs';
 import {routeExplorationAPI} from './route-exploration.mjs';
 import {routeGraduationsAPI} from './route-graduations.mjs';
-import {completeLessonAssignments} from './assignment-completion.mjs';
+import {completeLessonAssignments,assignmentBelongs} from './assignment-completion.mjs';
 import graduationCatalog from './graduation-catalog.json' with {type:'json'};
 import {moderationIssue} from './content-moderation.mjs';
 import {socialSafetyAPI} from './social-safety.mjs';
@@ -2606,7 +2606,7 @@ async function handle(req: Request, proxy: any = null) {
     const Yo = await yoneticiler();
     const yapan = new Map<string, any>(); (durum || []).forEach((x: any) => yapan.set(x.assignment_id + "|" + x.student_id, x));
     return json({ ok: true, liste: (odevler || []).map((o: any) => {
-      const hedef = (ogr || []).filter((s: any) => Number(s.class_no) === Number(o.class_no) && (!o.branch || encName(s.branch) === encName(o.branch)) && ((assignmentKind(o)==='worksheet'||o.payload?.lessonBook===true)?s.teacher_id===o.teacher_id:(!o.teacher_id || Yo.ids.has(o.teacher_id) || s.teacher_id === o.teacher_id)));
+      const hedef = (ogr || []).filter((s: any) => assignmentKind(o)==='worksheet'?assignmentBelongs(o,s,Yo.ids):Number(s.class_no) === Number(o.class_no) && (!o.branch || encName(s.branch) === encName(o.branch)) && ((assignmentKind(o)==='worksheet'||o.payload?.lessonBook===true)?s.teacher_id===o.teacher_id:(!o.teacher_id || Yo.ids.has(o.teacher_id) || s.teacher_id === o.teacher_id)));
       const yapti = hedef.filter((s: any) => yapan.has(o.id + "|" + s.id)).map((s: any) => s.username);
       return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)), ...(o.payload?.lessonBook===true?{lessonBook:true,seviye:o.payload.seviye,kategori:o.payload.kategori,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}), ...(assignmentKind(o)==='worksheet'?{soruSayisi:o.payload.questions.length,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}) };
     }) });
@@ -2640,7 +2640,7 @@ async function handle(req: Request, proxy: any = null) {
     const kind = assignmentKind(o);
     if(o.payload?.lessonBook===true)return json({ok:false,mesaj:'Bu ödevi tamamlamak için dersin testini uygulama içinden bitir.'},403);
     if(kind==='worksheet'){
-      if(a.role!=='student'||a.teacher_portal_access_id||!o.teacher_id||o.teacher_id!==s.teacher_id)return json({ok:false,mesaj:'Bu çalışma kâğıdı sana ait değil.'},403);
+      if(a.role!=='student'||a.teacher_portal_access_id||!assignmentBelongs(o,s,Yt.ids))return json({ok:false,mesaj:'Bu çalışma kâğıdı sana ait değil.'},403);
       const result=gradeWorksheet(o.payload,body.answers);
       if(!result)return json({ok:false,mesaj:'Tüm sorulara geçerli cevap ver.'},400);
       const saved=await supabase.from('assignment_status').upsert({assignment_id:o.id,student_id:s.id,score:result.score},{onConflict:'assignment_id,student_id',ignoreDuplicates:true});

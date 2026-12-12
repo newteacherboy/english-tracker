@@ -1,3 +1,4 @@
+import {worksheetRecipients} from './worksheet-homework.mjs';
 import {canManageAnnouncements} from './announcements-api.mjs';
 import {contentAssignment} from './homework-content.mjs';
 import {validateRegistrationEmail} from './registration-email.mjs';
@@ -351,6 +352,10 @@ export function teacherPortalAPI(d){
     if(!recipients.length)return fail('Bu sınıfta kayıtlı öğrenci yok.',400);
     if(op==='teacherPortalAssignment'){
      if(studentId)return fail('Ödevleri yalnızca kendi sınıfına gönder.',400);
+     const targeted=b.kind==='worksheetSelected';
+     const ids=targeted?worksheetRecipients(b.recipientIds,recipients):null;
+     if(targeted&&!ids||!targeted&&b.recipientIds!==undefined)return fail('Seçili öğrencileri kontrol et. Sınıf listesi değişmiş olabilir.',403);
+     const request=targeted?{...b,kind:'worksheet'}:b;
      if(b.kind==='lessonBook'){
       const level=String(b.level||''),category=String(b.category||''),topics=Array.isArray(b.topics)?[...new Set(b.topics)]:[];
       if(!['A1','A2','B1','B2'].includes(level)||!['grammar','vocab','comm','pron'].includes(category)||!topics.length||topics.length>100||topics.some(t=>typeof t!=='string'||!t.trim()||t.length>160))return fail('Geçerli konuları seç.',400);
@@ -363,14 +368,16 @@ export function teacherPortalAPI(d){
       const saved=await db.from('assignments').insert(rows).select('id');if(saved.error)throw saved.error;
       return json({ok:true,count:saved.data.length,studentCount:recipients.length});
      }
-     if(b.kind==='worksheet'&&Number(b.grade)!==Number(c.data.class_no))return fail('Çalışma kâğıdı için uygun sınıfı seç.',403);
-     const assignment=contentAssignment(b);
+     if(request.kind==='worksheet'&&Number(b.grade)!==Number(c.data.class_no))return fail('Çalışma kâğıdı için uygun sınıfı seç.',403);
+     const assignment=contentAssignment(request);
      if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
+     if(ids)assignment.payload.recipientIds=ids;
+     if(request.kind==='worksheet'&&typeof b.topic==='string'&&b.topic.trim())assignment.title=b.topic.trim().slice(0,90)+' · Çalışma Kâğıdı';
      const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,500);
      if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))return fail('Geçerli bitiş tarihi gir.',400);
      const saved=await db.from('assignments').insert({teacher_id:r.teacher_id,class_no:c.data.class_no,branch:c.data.branch,...assignment,due_date:due||null,note,active:true}).select('id').single();
      if(saved.error)throw saved.error;
-     return json({ok:true,id:saved.data.id,studentCount:recipients.length,classNo:c.data.class_no,branch:c.data.branch});
+     return json({ok:true,id:saved.data.id,studentCount:ids?.length??recipients.length,classNo:c.data.class_no,branch:c.data.branch});
     }
     if(studentId&&!recipients.some(x=>x.id===studentId))return fail('Bu öğrenci seçilen sınıfta değil.',403);
     const title=String(b.title||'').trim(),message=String(b.message||'').trim();

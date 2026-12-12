@@ -26,3 +26,17 @@ test('administrator worksheet cannot cross teacher boundary',()=>{
  assert(assignmentBelongs(o,{...s,teacher_id:'owner'},new Set(['owner'])));
  assert(!assignmentBelongs(o,{...s,teacher_id:'owner',branch:'B'},new Set(['owner'])));
 });
+
+test('selected worksheets restrict classmates and keep the roster private',async()=>{
+ const {worksheetRecipients}=await import('../supabase/functions/diji-api/worksheet-homework.mjs');
+ const roster=[{id:'a'},{id:'b'}];
+ for(const ids of [[],null,['a','outside'],['outside']])assert.equal(worksheetRecipients(ids,roster),null);
+ const a=worksheetAssignment({grade:3,questions:[q]});
+ a.payload.recipientIds=worksheetRecipients(['a'],roster);
+ a.teacher_id='t';a.class_no=3;a.branch='A';
+ const s={id:'a',class_no:3,branch:'a',teacher_id:'t'};
+ assert(assignmentBelongs(a,s,new Set()));
+ assert(!assignmentBelongs(a,{...s,id:'b'},new Set(['t'])));
+ assert(!assignmentBelongs(a,{...s,teacher_id:'other'},new Set(['t'])));
+ assert(!('recipientIds' in worksheetPublic(a.payload)));
+});
