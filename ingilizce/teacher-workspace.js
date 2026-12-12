@@ -10,7 +10,7 @@ function loadStyle(href){
 }
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
- loadStyle('teacher-dashboard-selected.css?v=20261212-content-creation')
+ loadStyle('teacher-dashboard-selected.css?v=20261212-console-shortcuts')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -552,7 +552,6 @@ function dmMidnightHome(board,openOriginal){
    </div>
    <div class="dm-console-heading">
     <h1>Öğretmen Paneli</h1>
-    <select class="dm-console-class" aria-label="Seçili sınıf" disabled><option value="">Sınıflar yükleniyor</option></select>
    </div>
   </header>
   <div class="dm-console-layout">
@@ -561,12 +560,18 @@ function dmMidnightHome(board,openOriginal){
     <div data-console-admin hidden></div>
    </aside>
    <div class="dm-console-main">
+    <div class="dm-console-heroes">
     <button type="button" class="dm-console-board" data-teacher-smartboard-open aria-label="Akıllı Tahtada Aç">
      <strong>Akıllı<br> Tahta</strong>
      <small>Oyun, ders ve etkinlik</small>
      <span class="dm-console-board-cta">Tahtada Aç <span aria-hidden="true">→</span></span>
      <img src="teacher-dashboard-assets/teacher-console-board.webp" alt="">
     </button>
+    <section class="dm-console-board dm-console-content" data-console-content hidden>
+     <h2>Online Test<br>Konu Anlatımı</h2>
+     <button type="button" class="dm-console-board-cta">PDF Oluştur</button>
+    </section>
+    </div>
     <section class="dm-console-group" aria-labelledby="dmConsoleClasses">
      <h2 id="dmConsoleClasses">Sınıf Yönetimi</h2>
      <div class="dm-console-tiles" data-console-classes></div>
@@ -624,22 +629,11 @@ function dmMidnightHome(board,openOriginal){
  const personalParkur=board.querySelector('[data-teacher-parkur-switch]');
  personalParkur.onclick=()=>window.dmTeacherPortalParkur?.();
  board.querySelector('[data-teacher-smartboard-open]').onclick=()=>window.dmTeacherPortal?.openSmartboardHub?.();
- const selector=board.querySelector('.dm-console-class');
+ const content=board.querySelector('[data-console-content]');
+ content.querySelector('button').onclick=dmOpenWorksheet;
  let classrooms=[];
- board.dmSyncClassrooms=(next,studentsCount)=>{
-  const selected=selector.value;
-  classrooms=next;
-  const options=next.map(c=>new Option(c.classNo+'/'+c.branch+' · '+(c.students?.length||0)+' öğrenci',c.id));
-  if(!options.length)options.push(new Option(studentsCount&&studentsCount!=='—'?studentsCount+' öğrenci':'Sınıf yok',''));
-  const signature=JSON.stringify(options.map(o=>[o.text,o.value]));
-  if(selector.dataset.options!==signature){
-   selector.replaceChildren(...options);
-   selector.dataset.options=signature;
-  }
-  if(next.some(c=>String(c.id)===selected))selector.value=selected;
-  selector.disabled=next.length<2;
- };
- const selectedClass=()=>classrooms.find(c=>String(c.id)===selector.value);
+ board.dmSyncClassrooms=next=>{classrooms=next;};
+ const selectedClass=()=>classrooms[0];
  const add=(target,label,art,run)=>{
   const button=document.createElement('button');
   button.type='button';
@@ -668,6 +662,8 @@ function dmMidnightHome(board,openOriginal){
  const key=lineIcon('M14 10a5 5 0 1 0-4-4 5 5 0 0 0 4 4Z M11 9l-8 8v4h4v-3h3v-3l3-3');
  add(tools,'Artı / Eksi',icon('plus-minus'),()=>openOwnedTool('performance'));
  add(tools,'Duyuru Yap',icon('megaphone'),()=>openOwnedTool('legacyAnnouncement'));
+ const gameNotices=add(tools,'Oyun Duyuruları',icon('megaphone'),()=>runAccountAction('gameNotices'));
+ gameNotices.hidden=true;
  add(tools,'Davet Et',link,()=>runAccountAction('invite'));
  add(tools,'Öğrenci Talepleri',icon('people-add'),dmTeacherChangeInbox);
  const password=add(tools,'Öğrenci Şifresi',key,()=>runAccountAction('studentDetails'));
@@ -680,6 +676,8 @@ function dmMidnightHome(board,openOriginal){
  const codeChange=account.querySelector('[data-account-action="code"]');
  board.dmSyncAdminTools=verified=>{
   const owner=verified&&dmAdminRoleToken===token()&&dmHomeOwner;
+  gameNotices.hidden=!(verified&&dmAdminRoleToken===token());
+  content.hidden=!dmWorksheetOwner();
   const role=owner?'1':'0';
   if(board.dataset.teacherHomeOwner===role)return;
   board.dataset.teacherHomeOwner=role;

@@ -979,20 +979,6 @@ html.dm-native-ios.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visib
   letter-spacing:-.035em;
   color:var(--console-ink)!important;
 }
-.dm-console-class {
-  width:auto;
-  max-width:47%;
-  min-width:0;
-  min-height:32px;
-  padding:3px 6px;
-  border:1px solid #ccd0dd;
-  border-radius:9px;
-  background:#fff;
-  color:var(--console-ink);
-  font:900 clamp(10px,2.9vw,14px)/1.15 Nunito,system-ui,sans-serif;
-  text-overflow:ellipsis;
-}
-.dm-console-class:disabled {opacity:1;color:var(--console-ink)}
 .dm-console-layout {
   min-width:0;
   display:grid;
@@ -1041,6 +1027,21 @@ html.dm-native-ios.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visib
   gap:var(--console-gap);
   min-width:0;
 }
+.dm-console-heroes {
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:minmax(0,1fr);
+  gap:var(--console-gap);
+  min-width:0;
+}
+.dm-console-heroes > [hidden], .dm-console-side button[hidden] {display:none}
+.dm-console-content h2 {
+  margin:0;
+  color:#fff;
+  font:1000 clamp(14px,3vw,32px)/1.12 Nunito,system-ui,sans-serif;
+}
+.dm-console-content button {border:0;cursor:pointer}
+.dm-console-heroes:has(.dm-console-content:not([hidden])) .dm-console-board img {width:38%;height:68%}
 .dm-console-board {
   isolation:isolate;
   position:relative;
@@ -1205,7 +1206,7 @@ html.dm-native-ios.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visib
     grid-template-rows:minmax(min-content,1fr) minmax(min-content,1.8fr) auto auto;
     gap:3px;
   }
-  .dm-console-board {grid-area:1/1/3/2}
+  .dm-console-heroes {grid-area:1/1/3/2;grid-auto-flow:row;grid-auto-rows:minmax(0,1fr)}
   .dm-console-group {grid-column:2}
   .dm-console-main>.dm-home-teacher-code,.dm-console-main>.dm-midnight-parkur-switch {grid-column:1/-1}
   .dm-console-header {display:flex;justify-content:space-between;gap:5px}
@@ -1215,7 +1216,6 @@ html.dm-native-ios.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visib
   .dm-console-brand .dm-home-account summary {min-height:28px!important}
   .dm-console-tiles button {font-size:clamp(10px,1.75vw,14px)}
   .dm-console-side button {font-size:clamp(10px,1.65vw,13px)}
-  .dm-console-class {min-height:26px}
   .dm-console-board {min-height:64px;padding-block:3px;gap:2px}
   .dm-console-board strong br {display:none}
   .dm-console-board small {display:none}

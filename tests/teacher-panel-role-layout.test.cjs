@@ -23,7 +23,7 @@ test('normal teachers have no all-tools section or administrator buttons, even w
  w.dmTeacherClassesOpen=()=>{};w.dmTeacherReportsOpen=()=>{};
  const source=extract(workspace,'function dmMidnightHome(','function dmHome(){');
  w.eval("(()=>{const token=()=> 'regularTeacher';let dmAdminRoleToken='',dmAdminRoleVerified=false,dmHomeOwner=false,dmTeacherInviteCode='';"+
-   "const dmStudentList=()=>{},dmOpenCanonicalOral=()=>{},dmTeacherChangeInbox=()=>{},openOwnedTool=()=>{};"+
+   "const dmWorksheetOwner=()=>dmHomeOwner,dmOpenWorksheet=()=>{},dmStudentList=()=>{},dmOpenCanonicalOral=()=>{},dmTeacherChangeInbox=()=>{},openOwnedTool=()=>{};"+
    source+";window.testRenderTeacher=dmMidnightHome;window.verifyRole=(token,owner)=>{dmAdminRoleToken=token;dmHomeOwner=owner;};})()");
  const board=w.document.createElement('section');w.document.body.append(board);
  w.testRenderTeacher(board,()=>{});

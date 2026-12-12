@@ -26,6 +26,7 @@ function mount(owner=false){
  const start=source.indexOf('function dmMidnightHome('),end=source.indexOf('\nfunction dmHome(){',start);
  assert.ok(start>=0&&end>start,'mount function preserved');
  w.eval('(()=>{const token=()=>\'teacher-test-token\';let dmAdminRoleToken=\'teacher-test-token\',dmAdminRoleVerified='+owner+',dmHomeOwner='+owner+',dmTeacherInviteCode=\'\';'+
+  'const dmWorksheetOwner=()=>dmHomeOwner,dmOpenWorksheet=()=>window.__calls.push(\'content\');'+
   'const dmTeacherChangeInbox=()=>window.__calls.push(\'requests\'),'+
   'dmStudentList=()=>window.__calls.push(\'students\'),'+
   'dmOpenCanonicalOral=()=>window.__calls.push(\'oral\'),'+
@@ -72,7 +73,8 @@ test('teacher console keeps dock tabs out of the left management list',()=>{
   assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle']);
   for(const fixture of [normal,owner]){
    assert.deepEqual(labels(fixture.board,'[data-console-lesson]>button'),['Sözlü Yap','Ödev Ver','Ders Anlat','Oyun Oynat']);
-   assert.deepEqual(labels(fixture.board,'[data-console-tools]>button'),common);
+   assert.deepEqual(labels(fixture.board,'[data-console-tools]>button'),fixture===owner
+    ? [...common.slice(0,2),'Oyun Duyuruları',...common.slice(2)] : common);
   }
   assert.equal(b.querySelector('[data-console-admin]').hidden,true);
   assert.deepEqual(labels(owner.board,'[data-console-admin]>button'),admin);
@@ -87,28 +89,21 @@ test('teacher console keeps dock tabs out of the left management list',()=>{
  }finally{normal.close();owner.close()}
 });
 
-test('teacher console follows the selected class and opens the existing destinations',()=>{
+test('teacher console defaults to the first class without a header selector and opens the existing destinations',()=>{
  const f=mount(true);
  const classrooms=[{id:'first',classNo:5,branch:'A',students:[{}]},{id:'second',classNo:6,branch:'B',students:[{},{}]}];
  try{
-  const cls=f.board.querySelector('.dm-console-class');
-  assert.equal(cls.disabled,true);
+  assert.equal(f.board.querySelector('.dm-console-class'),null);
+  assert.equal(f.board.querySelector('[data-console-content] button').textContent,'PDF Oluştur');
+  f.board.querySelector('[data-console-content] button').click();
   f.board.dmSyncClassrooms(classrooms,3);
-  assert.equal(cls.disabled,false);
-  cls.value='second';
-  f.board.dmSyncClassrooms(classrooms.slice().reverse(),3);
-  assert.equal(cls.value,'second');
-  assert.equal(cls.selectedOptions[0].textContent,'6/B · 2 öğrenci');
   f.board.querySelector('[data-teacher-smartboard-open]').click();
   f.board.querySelectorAll('[data-console-classes]>button,[data-console-lesson]>button,.dm-console-side button:not([hidden])').forEach(button=>button.click());
   assert.deepEqual(f.calls,[
-   'board','owned:performance','owned:legacyAnnouncement','account:invite','requests','account:studentDetails',
+   'content','board','owned:performance','owned:legacyAnnouncement','account:gameNotices','account:invite','requests','account:studentDetails',
    'students','account:teacherApprovals','account:teacherConnections','account:contacts',
-   'newClass','studentsFor:second','oral','owned:legacyHomework:second','account:library','account:games'
+   'newClass','studentsFor:first','oral','owned:legacyHomework:first','account:library','account:games'
   ]);
-  f.board.dmSyncClassrooms([classrooms[0]],1);
-  assert.equal(cls.value,'first');
-  assert.equal(cls.disabled,true);
  }finally{f.close()}
 });
 
