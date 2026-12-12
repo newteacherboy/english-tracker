@@ -3,7 +3,7 @@
  'use strict';
  const quickCounts=[10,15,20];
  const maximum=50;
- const {makePool,takeBalanced,levels,levelThemes,levelWords}=window.DMTeacherWorksheetQuestions;
+ const {types,makeTypedPool,takeTyped,assignmentDeck,levels,levelThemes,levelWords}=window.DMTeacherWorksheetQuestions;
  const pdf=window.DMTeacherWorksheetPDF;
 
  async function openImage(src,signal){
@@ -61,7 +61,8 @@
    const name=String(row.unit_name||row.unit_title||'').trim();
    if(name)titles.set(Number(row.sinif)+':'+Number(row.unite),name);
   }
-  let grade=catalog[0]?.grade,units=[],count=10,custom=false,illustrated=true;
+  let grade=catalog[0]?.grade,units=[],count=10,custom=false;
+  let selectedTypes=['enTr','trEn','matchText','picture','matchImage'];
   let view='setup',tab='student',page=0,issue=null,notice='',operation=null,disposed=false;
   let questions=[],pool=[],images=new Map(),layout,createPDF,brandImage;
   const valid=()=>!disposed&&isOwner();
@@ -132,7 +133,7 @@
    });
   }
   async function prepare(available,amount,signal){
-   const selected=takeBalanced(available,units,amount).sort((a,b)=>a.unit-b.unit);
+   const selected=takeTyped(available,units,amount,selectedTypes);
    const fonts=await pdf.engine();
    signal.throwIfAborted();
    const selectedImages=new Map();
@@ -150,10 +151,12 @@
    brandImage=brand;
    questions=selected;images=selectedImages;pool=available;createPDF=fonts;
    refreshLayout();
+   const missing=selectedTypes.filter(type=>!selected.some(q=>q.type===type));
+   if(missing.length)notice='Bu sette yer almayan seçili türler: '+types.filter(t=>missing.includes(t.id)).map(t=>t.label).join(', ')+'. Soru sayısını veya konuları artırarak tekrar deneyebilirsin.';
    view='preview';tab='student';page=0;issue=null;
   }
   async function create(reuse){
-   if(operation||!valid()||!units.length||!Number.isInteger(count)||count<1||count>maximum)return;
+   if(operation||!valid()||!units.length||!selectedTypes.length||!Number.isInteger(count)||count<1||count>maximum)return;
    const request=new AbortController();
    operation=request;notice='';issue=null;render();
    try{
@@ -162,7 +165,7 @@
     if(!available){
      const options={rows,grade,units};
      const words=(isLevel()?levelWords(curriculum,grade,units):await vocab.loadWords(options)).filter(q=>q.en.length<=180&&q.tr.length<=180);
-     if(illustrated){
+     if(types.some(t=>t.visual&&selectedTypes.includes(t.id))){
       const resolver=window.DMWordImagePool;
       if(!resolver?.resolve)throw Error('Görsel havuzu yüklenemedi. Tekrar dene.');
       for(let start=0;start<words.length;start+=12){
@@ -177,12 +180,13 @@
        }));
       }
      }
-     const blanks=illustrated||isLevel()?[]:await window.DMTeacherActivityContent.pool({type:'blank',...options});
+     const blanks=selectedTypes.includes('blank')?await window.DMTeacherActivityContent.pool({type:'blank',...(isLevel()?{rows:words.map(w=>({sinif:1,unite:w.unit,ingilizce:w.en,turkce:w.tr})),grade:1,units}:options)}):[];
      signal.throwIfAborted();
-     available=makePool(words,{illustrated,blanks});
+     available=makeTypedPool(words,{selectedTypes,blanks});
     }
     if(!valid()||request!==operation)return;
-    if(available.length<count)issue={available};
+    const possible=takeTyped(available,units,count,selectedTypes).length;
+    if(possible<count)issue={available,possible};
     else await prepare(available,count,signal);
    }catch(error){
     if(!request.signal.aborted&&valid())notice=error.message||'Önizleme hazırlanamadı. Tekrar dene.';
@@ -206,7 +210,7 @@
      const image=await openImage(alternative.src,request.signal);
      nextImages.set(alternative.src,printableImage(image));
     }
-    if(previous.src)nextImages.delete(previous.src);
+    if(previous.src&&!updated.some(q=>q.src===previous.src))nextImages.delete(previous.src);
     if(!valid()||request.signal.aborted)return;
     const nextLayout=pdf.compose({grade,unitTitle:title,questions:updated,images:nextImages,brandImage},createPDF);
     questions=updated;images=nextImages;layout=nextLayout;
@@ -264,6 +268,19 @@
     exporting=false;
    }
   }
+  function chooseTypes(){
+   const pending=new Set(selectedTypes);
+   sheet('Soru türlerini seç',dialog=>{
+    const body=node('div','dm-lesson-picker-body dm-ws-type-body'),tools=node('div','dm-lesson-picker-tools'),list=node('fieldset','dm-ws-unit-list dm-ws-type-list'),summary=node('p','dm-ws-summary');
+    const apply=button('',()=>{selectedTypes=types.filter(t=>pending.has(t.id)).map(t=>t.id);dialog.close();reset();render(true);},'dm-ws-primary');
+    const update=()=>{summary.textContent=pending.size+' / '+types.length+' tür seçili';apply.textContent=pending.size+' türü onayla';apply.disabled=!pending.size;};
+    const draw=()=>{list.replaceChildren();for(const type of types){
+     const label=node('label','dm-ws-type-row'),copy=node('span'),name=node('strong','',type.label),desc=node('small','',type.description),check=node('input');
+     copy.append(name,desc);check.type='checkbox';check.checked=pending.has(type.id);check.onchange=()=>{check.checked?pending.add(type.id):pending.delete(type.id);update();};label.append(copy,check);list.append(label);
+    }update();};
+    tools.append(button('Tümünü seç',()=>{types.forEach(t=>pending.add(t.id));draw();}),button('Temizle',()=>{pending.clear();draw();}));body.append(tools,summary,list);dialog.append(body,apply);draw();
+   }).classList.add('dm-lesson-picker');
+  }
   function setup(content,footer){
    const gradeLabel=node('label','dm-ws-field','Sınıf veya İngilizce seviyesi');
    const select=node('select');
@@ -319,36 +336,32 @@
     label.append(input);counts.append(label);
    }
    const visuals=node('fieldset'),visualOptions=node('div','dm-ws-choices');
-   visuals.append(node('legend','','Görsel tercihi'),visualOptions);
-   for(const value of [true,false]){
-    const control=button(value?'Görselli':'Görselsiz',()=>{illustrated=value;reset();render();});
-    control.setAttribute('aria-pressed',String(illustrated===value));visualOptions.append(control);
+   visuals.append(node('legend','','Soru türü hazır seçimleri'),visualOptions);
+   const presets=[['Karma',['enTr','trEn','matchText','picture','matchImage','missing','scramble','sentence','blank']],['Görselsiz',types.filter(t=>!t.visual).map(t=>t.id)],['Görselli',types.filter(t=>t.visual).map(t=>t.id)]];
+   for(const [name,preset] of presets){
+    const control=button(name,()=>{selectedTypes=[...preset];reset();render();});
+    control.setAttribute('aria-pressed',String(preset.length===selectedTypes.length&&preset.every(t=>selectedTypes.includes(t))));visualOptions.append(control);
    }
-   if(operation)for(const control of [select,choose,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
-   content.append(gradeLabel,unitField,counts,visuals,node('p','dm-ws-summary',selectionSummary()));
+   const typeField=node('div','dm-ws-field'),chooseType=button(selectedTypes.length+' soru türü seçili',chooseTypes,'dm-ws-unit-trigger dm-lesson-trigger');
+   chooseType.setAttribute('aria-haspopup','dialog');typeField.append(node('span','','Soru çeşitleri'),chooseType);
+   const selectedLabels=types.filter(t=>selectedTypes.includes(t.id)).map(t=>t.label);
+   typeField.append(node('p','dm-ws-summary',selectedLabels.slice(0,3).join(' · ')+(selectedLabels.length>3?' + '+(selectedLabels.length-3)+' daha':'')),node('p','dm-ws-summary','Soru sayısı her eşleştirme çiftini bir soru olarak sayar. Türler seçilen içerik ve mevcut havuza göre dengelenir.'));
+   if(operation)for(const control of [select,choose,chooseType,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
+   content.append(gradeLabel,unitField,counts,visuals,typeField,node('p','dm-ws-summary',selectionSummary()));
    if(!catalog.length&&!isLevel())content.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
    if(issue){
-    const {available}=issue;
-    const box=node('section','dm-ws-issue');
-    const alternatives=node('div','dm-ws-options');
-    box.append(node('h2','',available.length
-     ?available.length+' '+(illustrated?'görselli':'uygun')+' soru var'
-     :'Seçili ünitelerde '+(illustrated?'uygun görselli ':'uygun ')+'soru yok'),
-    node('p','',illustrated?'Ünite ekleyebilir veya görselsiz devam edebilirsin.':'Ünite ekleyebilir veya soru sayısını değiştirebilirsin.'));
-    if(available.length)alternatives.append(button(available.length+' Soruyla Devam Et',()=>{
-     const previous=issue;
-     count=available.length;custom=!quickCounts.includes(count);
-     void create(previous);
-    },'dm-ws-primary'));
-    alternatives.append(button(isLevel()?'Tema Ekle':'Ünite Ekle',chooseUnits));
-    if(illustrated)alternatives.append(button('Görselsize Geç',()=>{illustrated=false;reset();void create();}));
+    const {available,possible}=issue;
+    const box=node('section','dm-ws-issue'),alternatives=node('div','dm-ws-options');
+    box.append(node('h2','',possible?possible+' uygun soru hazırlanabiliyor':'Seçilen türlerde yeterli soru yok'),node('p','','Konu/tema ekle, soru türlerini değiştir veya soru sayısını azalt. Eşleştirmeler en az iki çift gerektirir.'));
+    if(possible)alternatives.append(button(possible+' Soruyla Devam Et',()=>{const previous=issue;count=possible;custom=!quickCounts.includes(count);void create(previous);},'dm-ws-primary'));
+    alternatives.append(button(isLevel()?'Tema Ekle':'Ünite Ekle',chooseUnits),button('Soru Türlerini Değiştir',chooseTypes));
     box.append(alternatives);
     content.append(box);
    }
    const generate=button(operation?'Hazırlanıyor…':'Önizleme Oluştur',()=>void create(),'dm-ws-primary');
    generate.dataset.generate='';
    generate.hidden=!!issue;
-   generate.disabled=!!operation||!units.length||!Number.isInteger(count)||count<1||count>maximum;
+   generate.disabled=!!operation||!units.length||!selectedTypes.length||!Number.isInteger(count)||count<1||count>maximum;
    footer.append(generate);
   }
   function selectionSummary(){
@@ -356,10 +369,7 @@
    return [grade&&label(),units.length+(isLevel()?' tema':' ünite'),amount].filter(Boolean).join(' · ');
   }
   function assignWorksheet(){
-   const {blocks}=window.DMTeacherWorksheetQuestions.printable(questions);
-   const deck=blocks.flatMap(q=>q.kind==='match'?q.questions.map(m=>({
-    kind:'match',prompt:'Görseli doğru sözcükle eşleştir.',hint:'',image:m.src,choices:q.choices,correct:q.choices.indexOf(m.en)
-   })):[{kind:q.kind,prompt:q.kind==='quiz'?'Türkçe karşılığını seç: '+q.prompt:q.prompt,hint:q.hint||'',image:q.src||'',choices:q.choices,correct:q.choices.indexOf(q.answer)}]);
+   const deck=assignmentDeck(questions);
    const dialog=sheet('Ödev Olarak Gönder',d=>{
     const form=node('div','dm-ws-assignment-form');
     const status=node('p','dm-ws-status','Sınıflar yükleniyor…');status.setAttribute('role','status');
@@ -414,17 +424,19 @@
    footer.append(button('Soruları Düzenle',()=>{view='edit';notice='';render(true);},'dm-ws-secondary'),
     button(tab==='key'?'Cevap Anahtarını İndir':'PDF’yi İndir',()=>void download(tab,status),'dm-ws-primary'));
    if(assignmentApi&&classes)footer.append(button('Ödev Olarak Gönder',assignWorksheet,'dm-ws-secondary dm-ws-send'));
+   const distribution=types.map(t=>({label:t.label,n:questions.filter(q=>q.type===t.id).length})).filter(t=>t.n).map(t=>t.n+' '+t.label).join(' · ');
+   buttons.append(node('span','dm-ws-type-distribution',distribution));
    content.append(buttons,viewer,status);
   }
   function edit(content,footer){
-   const used=new Set(questions.map(q=>q.id));
+   const used=new Set(questions.map(q=>q.targetId));
    for(const [index,item] of questions.entries()){
     const card=node('article','dm-ws-edit-item');
-    card.append(node('h2','',(index+1)+'. '+item.en),node('p','',title(item.unit)));
+    card.append(node('h2','',(index+1)+'. '+item.en),node('p','',title(item.unit)+' · '+(types.find(t=>t.id===item.type)?.label||'')));
     if(item.src){
      const image=node('img');image.alt='Soru görseli';image.src=images.get(item.src).value;card.append(image);
     }
-    const alternative=pool.find(q=>q.unit===item.unit&&!used.has(q.id));
+    const alternative=pool.find(q=>q.unit===item.unit&&q.type===item.type&&!used.has(q.targetId)&&(!types.find(t=>t.id===item.type)?.matching||!questions.some(other=>other!==item&&other.type===item.type&&other.answer.toLocaleLowerCase('tr')===q.answer.toLocaleLowerCase('tr'))));
     const control=button('Soruyu Değiştir',()=>void replace(index,alternative));
     control.disabled=!alternative||!!operation;
     card.append(control);

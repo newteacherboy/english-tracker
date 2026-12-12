@@ -257,13 +257,13 @@ function dmOpenWorksheet(){
  async function assets(){
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
-   load('teacher-worksheet-questions.js?v=worksheet-cefr-6'),
-   load('teacher-worksheet.css?v=lesson-book-design-3',true),
-   load('teacher-worksheet-pdf.js?v=lesson-book-design-3')
+   load('teacher-worksheet-questions.js?v=worksheet-types-8'),
+   load('teacher-worksheet.css?v=worksheet-types-8',true),
+   load('teacher-worksheet-pdf.js?v=worksheet-types-8')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=lesson-book-7'),
+   load('teacher-worksheet.js?v=worksheet-types-8'),
    load('teacher-lesson-book.js?v=lesson-book-design-3')
   ]);
  }

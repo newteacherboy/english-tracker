@@ -97,7 +97,27 @@
    }
    function draw(item){
     if(key){y=paragraph(item.number+'. '+item.letter+' · '+item.answer,x,y,columnWidth,size)+1.4;return;}
-    if(item.kind==='match'){
+    if(item.kind==='match'&&item.type){
+     const pictured=item.type==='matchImage',em=size-.2,side=(columnWidth-17)/2,rx=edge-side;
+     y=paragraph(pictured?'Görselleri sözcüklerle eşleştir.':'Sözcükleri anlamlarıyla eşleştir.',x,y,columnWidth,size,'bold')+3;
+     // Each pair bank is printed in two opposing lists, with free space for hand-drawn lines.
+     const rowCount=Math.max(item.questions.length,item.choices.length);
+     for(let i=0;i<rowCount;i++){
+      const q=item.questions[i],choice=item.choices[i],ll=q&&!pictured?wrap(q.number+'. '+q.en,side-4,em):[],rr=choice?wrap(labels[i]+') '+choice,side-4,em):[];
+      const rowH=Math.max(pictured&&q?22:0,ll.length*(em+1),rr.length*(em+1),8)+4;
+      if(q){
+       if(pictured){image(q,x+7,y-3,side-12,20);text(q.number+'.',x,y+8,em,'bold');}
+       else ll.forEach((r,j)=>text(r,x,y+3+j*(em+1),em,'bold'));
+       text('•',x+side,y+rowH/2-1,em,'bold','#224e57');
+      }
+      if(choice){
+       text('•',rx-4,y+rowH/2-1,em,'bold','#224e57');
+       rr.forEach((r,j)=>text(r,rx,y+3+j*(em+1),em));
+      }
+      y+=rowH;
+     }
+     y+=1;
+    }else if(item.kind==='match'){
      y=paragraph('Görselleri sözcüklerle eşleştir.',x,y,columnWidth,size,'bold')+1;
      const tile=columnWidth/3;
      for(const [index,q] of item.questions.entries()){
@@ -107,7 +127,7 @@
      }
      y+=33;options(item.choices,x+1,columnWidth-1,true);
     }else{
-     const heading=item.kind==='quiz'?item.prompt+' – Türkçesini seç.':item.prompt;
+     const heading=item.instruction?item.instruction+' '+item.prompt:item.kind==='quiz'?item.prompt+' – Türkçesini seç.':item.prompt;
      y=paragraph(item.number+'. '+heading,x,y,columnWidth,size,'bold')+1;
      if(item.hint)y=paragraph(item.hint,x+1,y,columnWidth-1,size-.35)+.5;
      if(item.kind==='picture'){

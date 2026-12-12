@@ -206,3 +206,10 @@
 #dmWorksheetDialog .dm-lesson-picker-tools{display:flex;gap:8px}
 #dmWorksheetDialog .dm-lesson-picker-tools button{flex:1}
 #dmWorksheetDialog .dm-lesson-picker input[type=search]{width:100%}
+
+#dmWorksheetDialog .dm-ws-type-list .dm-ws-type-row{align-items:center;padding:10px 4px;min-height:60px}
+#dmWorksheetDialog .dm-ws-type-row span{display:grid;gap:4px}
+#dmWorksheetDialog .dm-ws-type-row small{font-size:12px;font-weight:500;line-height:1.4;color:#53666f}
+#dmWorksheetDialog .dm-ws-type-body{grid-template-rows:auto auto minmax(0,1fr)}
+#dmWorksheetDialog .dm-ws-choices:has(.dm-ws-type-distribution){flex-wrap:wrap}
+#dmWorksheetDialog .dm-ws-type-distribution{flex:1 0 100%;font-size:12px;color:#53666f;max-height:2.8em;overflow:auto}

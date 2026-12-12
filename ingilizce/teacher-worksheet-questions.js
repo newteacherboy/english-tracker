@@ -68,6 +68,7 @@
 
  // Three same-unit images share one choice bank. Each image keeps its own question number.
  function printable(questions){
+  if(questions.some(q=>q.type))return typedPrintable(questions);
   const matchable=new Map(), matches=new Map();
   for(const [index,question] of questions.entries()){
    if(question.kind!=='picture'||question.en.length>35)continue;
@@ -121,7 +122,150 @@
   }
   return words;
  }
- const api={makePool,takeBalanced,printable,labels,levels,levelThemes,levelWords};
+ const types=[
+  {id:'enTr',label:'İngilizceden Türkçeye',description:'İngilizce kelimeyi oku, Türkçe karşılığını seç.'},
+  {id:'trEn',label:'Türkçeden İngilizceye',description:'Türkçe anlamdan doğru İngilizce kelimeyi bul.'},
+  {id:'picture',label:'Görseli tanı',description:'Resme uygun İngilizce sözcüğü seç.',visual:true},
+  {id:'matchText',label:'Kelime – anlam eşleştirme',description:'Karşılıklı iki listede doğru anlamları eşleştir.',matching:true},
+  {id:'matchImage',label:'Görsel – kelime eşleştirme',description:'Resimlerle karşılarındaki sözcükleri eşleştir.',visual:true,matching:true},
+  {id:'missing',label:'Eksik harfleri tamamla',description:'Türkçe anlamdan yararlanarak eksik harfi bul.'},
+  {id:'scramble',label:'Kelimeyi kur',description:'Karışık harflerin doğru sıralanmış biçimini seç.'},
+  {id:'sentence',label:'Cümle çevirisi',description:'Kaynak cümleyi oku ve Türkçe karşılığını seç.'},
+  {id:'blank',label:'Cümlede boşluk doldurma',description:'Hazır ve doğrulanmış cümle kalıplarını tamamla.'}
+ ];
+ const typeMap=new Map(types.map(t=>[t.id,t]));
+ const sentenceWord=w=>/[.!?]$/u.test(w.en)||w.en.split(/\s+/u).length>=5;
+ const wordOnly=w=>/^[a-z]{3,18}$/i.test(w.en);
+ const matching=t=>!!typeMap.get(t)?.matching;
+ function makeTypedPool(words,{selectedTypes,blanks=[],random=Math.random}={}){
+  const enabled=new Set(selectedTypes||types.map(t=>t.id)),enCounts=new Map(),trCounts=new Map(),imageCounts=new Map();
+  for(const word of words){
+   const en=key(word.en),tr=key(word.tr,'tr');
+   enCounts.set(en,(enCounts.get(en)||0)+1);trCounts.set(tr,(trCounts.get(tr)||0)+1);
+   if(word.src)imageCounts.set(word.src,(imageCounts.get(word.src)||0)+1);
+  }
+  const unique=shuffle(words.filter(w=>enCounts.get(key(w.en))===1),random);
+  const lexical=unique.filter(w=>!sentenceWord(w));
+  const sentences=unique.filter(sentenceWord);
+  const blankMap=new Map();
+  for(const item of blanks){
+   const b=item.question;
+   if(b&&typeof b.prompt==='string'&&b.prompt.includes('___')&&b.hint&&b.choices?.includes(b.answer)&&b.choices.length>=3&&b.choices.length<=4&&new Set(b.choices.map(c=>key(c,'tr'))).size===b.choices.length&&typeof item.targets?.[0]==='string')blankMap.set(key(item.targets[0]),b);
+  }
+  const out=[];
+  function emit(w,type,kind,prompt,instruction,answer,choices,hint='',src=''){
+   if(!enabled.has(type)||choices.length<3||choices.length>4||new Set(choices.map(c=>key(c,'tr'))).size!==choices.length||!choices.includes(answer))return;
+   out.push({...w,id:w.id+'|'+type,targetId:w.id,type,kind,prompt,instruction,answer,choices:shuffle(choices,random),hint,src});
+  }
+  function choicesFor(w,field,bank){
+   const answer=w[field],seen=new Set([key(answer,'tr')]),choices=[answer];
+   const local=shuffle(bank.filter(o=>o.unit===w.unit),random),rest=shuffle(bank,random);
+   for(const o of [...local,...rest]){
+    if(choices.length===4)break;
+    const value=o[field],k=key(value,'tr');
+    if(key(o.en)===key(w.en)||key(o.tr,'tr')===key(w.tr,'tr')||seen.has(k))continue;
+    seen.add(k);choices.push(value);
+   }
+   return choices;
+  }
+  for(const word of unique){
+   const {en,tr}=word;
+   if(!sentenceWord(word)){
+    const tc=choicesFor(word,'tr',lexical),ec=choicesFor(word,'en',lexical);
+    emit(word,'enTr','quiz',en,'Türkçe karşılığını seç.',tr,tc);
+    if(trCounts.get(key(tr,'tr'))===1){
+     emit(word,'trEn','quiz',tr,'İngilizce karşılığını seç.',en,ec);
+     if(en.length<=75&&tr.length<=75)emit(word,'matchText','quiz',en,'Türkçe anlamıyla eşleştir.',tr,tc);
+    }
+    if(word.src&&imageCounts.get(word.src)===1&&en.length<=75){
+     emit(word,'picture','picture','Görsele uygun İngilizce sözcüğü seç.','',en,ec,'',word.src);
+     emit(word,'matchImage','picture','Görseli sözcükle eşleştir.','',en,ec,'',word.src);
+    }
+    if(wordOnly(word)){
+     const chars=[...en],index=1+Math.floor(random()*(chars.length-2)),letter=chars[index],lower=letter.toLowerCase();
+     const alternatives=shuffle([...('aeiou'.includes(lower)?'aeiou':'bcdfghjklmnpqrstvwxyz')].filter(c=>c!==lower),random).slice(0,3);
+     const adapt=c=>letter===letter.toUpperCase()?c.toUpperCase():c;
+     const masked=en.slice(0,index)+'__'+en.slice(index+1);
+     emit(word,'missing','blank',masked,'Eksik harfi seç.',letter,[letter,...alternatives.map(adapt)],tr);
+     if(new Set(chars.map(c=>c.toLowerCase())).size>=3){
+      const variations=new Set([en]);
+      for(let k=0;k<32&&variations.size<5;k++)variations.add(shuffle(chars,random).join(''));
+      const wrong=[...variations].filter(s=>key(s,'tr')!==key(en,'tr'));
+      if(wrong.length>=3){
+       const prompt=wrong[0].split('').join(' · ');
+       emit(word,'scramble','quiz',prompt,'Harfleri doğru sırala.',en,[en,...wrong.slice(1,4)],tr);
+      }
+     }
+    }
+   }else emit(word,'sentence','quiz',en,'Cümlenin Türkçe karşılığını seç.',tr,choicesFor(word,'tr',sentences));
+   const blank=blankMap.get(key(en));
+   if(blank)emit(word,'blank','blank',blank.prompt,'Boşluğu tamamla.',blank.answer,blank.choices,blank.hint);
+  }
+  return out;
+ }
+ // Select distinct targets, balancing types and units; matching needs at least two prompts.
+ function takeTyped(pool,units,count,selectedTypes){
+  const wanted=types.filter(t=>selectedTypes.includes(t.id)),used=new Set(),selected=[],counts=new Map(),unitCounts=new Map();
+  const candidates=type=>pool.filter(q=>q.type===type&&units.includes(q.unit)&&!used.has(q.targetId));
+  function best(type,exclude=[]){
+   const taken=selected.filter(q=>q.type===type);
+   const options=candidates(type).filter(q=>!exclude.some(o=>o.targetId===q.targetId)&&(!matching(type)||![...taken,...exclude].some(o=>key(o.answer,'tr')===key(q.answer,'tr'))));
+   options.sort((a,b)=>(unitCounts.get(a.unit)||0)-(unitCounts.get(b.unit)||0));
+   return options[0];
+  }
+  function add(q){selected.push(q);used.add(q.targetId);counts.set(q.type,(counts.get(q.type)||0)+1);unitCounts.set(q.unit,(unitCounts.get(q.unit)||0)+1);}
+  while(selected.length<count){
+   const order=[...wanted].sort((a,b)=>(counts.get(a.id)||0)-(counts.get(b.id)||0));
+   let progress=false;
+   for(const t of order){
+    const first=best(t.id);if(!first)continue;
+    if(t.matching&&!counts.get(t.id)){
+     if(count-selected.length<2)continue;
+     const second=best(t.id,[first]);if(!second)continue;
+     add(first);add(second);
+    }else add(first);
+    progress=true;break;
+   }
+   if(!progress)break;
+  }
+  // Keep all matching prompts adjacent for printable groups; unit ordering stays within each type.
+  return selected.sort((a,b)=>types.findIndex(t=>t.id===a.type)-types.findIndex(t=>t.id===b.type)||a.unit-b.unit);
+ }
+ function typedPrintable(questions){
+  const blocks=[],answers=[];
+  for(let i=0;i<questions.length;){
+   const first=questions[i];
+   if(matching(first.type)){
+    let end=i+1;while(end<questions.length&&questions[end].type===first.type)end++;
+    const remaining=end-i;
+    if(remaining<2)throw Error('Eşleştirme için en az iki soru gerekir.');
+    const amount=remaining===5?3:remaining>4?4:remaining;
+    const group=questions.slice(i,i+amount),values=group.map(q=>q.answer);
+    if(new Set(values.map(v=>key(v,'tr'))).size!==values.length)throw Error('Eşleştirme seçenekleri tekrarlanıyor.');
+    if(amount===2){
+     const extra=group.flatMap(q=>q.choices).find(v=>!values.some(a=>key(a,'tr')===key(v,'tr')));
+     if(!extra)throw Error('Eşleştirme için yeterli seçenek yok.');
+     values.push(extra);
+    }
+    const choices=[...values.slice(1),values[0]];
+    const entries=group.map((q,j)=>({...q,number:i+j+1,letter:labels[choices.indexOf(q.answer)]}));
+    blocks.push({kind:'match',type:first.type,questions:entries,choices});answers.push(...entries);i+=amount;
+   }else{
+    const entry={...first,number:i+1,letter:labels[first.choices.indexOf(first.answer)]};
+    blocks.push(entry);answers.push(entry);i++;
+   }
+  }
+  return {blocks,answers};
+ }
+ function assignmentDeck(questions){
+  const {blocks}=printable(questions);
+  return blocks.flatMap(q=>q.kind==='match'?q.questions.map(m=>({
+   kind:q.type==='matchText'?'quiz':'match',
+   prompt:q.type==='matchText'?'Türkçe anlamıyla eşleştir: '+m.en:'Görseli doğru sözcükle eşleştir.',
+   hint:'',image:q.type==='matchText'?'':m.src,choices:q.choices,correct:q.choices.indexOf(m.answer)
+  })):[{kind:q.kind,prompt:q.instruction?q.instruction+' '+q.prompt:q.kind==='quiz'&&!q.type?'Türkçe karşılığını seç: '+q.prompt:q.prompt,hint:q.hint||'',image:q.src||'',choices:q.choices,correct:q.choices.indexOf(q.answer)}]);
+ }
+ const api={makePool,takeBalanced,printable,labels,levels,levelThemes,levelWords,types,makeTypedPool,takeTyped,assignmentDeck};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else window.DMTeacherWorksheetQuestions=api;
 })();
