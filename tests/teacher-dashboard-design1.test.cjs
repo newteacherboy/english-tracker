@@ -67,10 +67,10 @@ test('teacher console groups tools by access level',()=>{
  const normal=mount(),owner=mount(true);
  try{
   const b=normal.board;
-  const common=['Artı / Eksi','Duyuru Yap','Öğrenci Şifresi'];
+  const common=['Duyuru Yap','Öğrenci Şifresi'];
   const admin=['Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi'];
   assert.ok(b.classList.contains('dc-home'));
-  assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Davet Et','Öğrenci Talepleri']);
+  assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Öğrenci Talepleri']);
   for(const fixture of [normal,owner]){
    const board=fixture.board;
    assert.equal(board.querySelector('[data-slides]').hidden,fixture!==owner);
@@ -104,10 +104,10 @@ test('teacher console defaults to the first class with a header selector and ope
   f.board.querySelector('[data-console-content]').click();
   f.board.dmSyncClassrooms(classrooms,3);
   f.board.querySelector('[data-teacher-smartboard-open]').click();
-  f.board.querySelectorAll('[data-play],[data-study],[data-oral],[data-homework],.dc-group>div>button:not([hidden])').forEach(button=>button.click());
+  f.board.querySelectorAll('[data-invite-teacher],[data-play],[data-study],[data-oral],[data-performance],[data-homework],.dc-group>div>button:not([hidden])').forEach(button=>button.click());
   assert.deepEqual(f.calls,[
-   'content','board','account:games','account:library','oral','owned:legacyHomework:first',
-   'newClass','studentsFor:first','account:invite','requests','owned:performance','owned:legacyAnnouncement',
+   'content','board','account:invite','account:games','account:library','oral','owned:performance','owned:legacyHomework:first',
+   'newClass','studentsFor:first','requests','owned:legacyAnnouncement',
    'account:studentDetails','account:gameNotices','students','account:teacherApprovals','account:teacherConnections','account:contacts'
   ]);
   f.board.querySelector('select').selectedIndex=1;

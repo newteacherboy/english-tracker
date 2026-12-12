@@ -20,7 +20,7 @@
     let islem = (govde && govde.islem) || (u.match(/[?&]islem=(\w+)/) || [])[1] || '';
     /* Öğrenci kaydı: isteğe bağlı öğretmen kodu */
     if (islem === 'kayitOl' && govde) {
-      let k = $('kayitOlOgretmenKodu'); govde.ogretmenKodu = k ? k.value.trim() : '';
+      let k = $('kayitOlOgretmenKodu'); if(govde.registrationVersion!==2)govde.ogretmenKodu = k ? k.value.trim() : '';
       let tl = String(govde.telefon || '').replace(/\D/g, ''), ep = String(govde.email || '').trim();
       if (!/^(0?5\d{9}|905\d{9})$/.test(tl)) return jsonYanit({ status: 'error', message: 'Geçerli bir veli cep telefonu yaz (05XX XXX XX XX).' });
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(ep)) return jsonYanit({ status: 'error', message: 'Geçerli bir veli e-posta adresi yaz. Onay ve gelişim raporları bu adrese gelecek.' });
@@ -139,7 +139,7 @@
       b.disabled = false; b.textContent = 'Öğretmen hesabımı aç';
       if (!d || !d.ok) return hata((d && d.mesaj) || 'Sunucuya ulaşılamadı, internetini kontrol et.');
       p.remove();
-      let link = `${PORTAL}?kod=${d.kod}`;
+      let link = `https://app.dijimedu.com/ingilizce/?kod=${encodeURIComponent(d.kod)}&sinifaKatil=1`;
       let p2 = perde(`<h3>${d.onayBekliyor ? '📨 Başvurun alındı!' : '🎉 Hesabın hazır!'}</h3><p class="alt">${d.onayBekliyor ? 'Hesabın yönetici onayından sonra açılacak; onaylanınca e-posta alacaksın. Onaydan sonra öğrencilerin kayıt olurken bu kodu yazınca sana bağlanır.' : 'Öğrencilerin kayıt olurken bu kodu yazınca sana bağlanır. Kod e-posta adresine de gönderildi.'}</p>
         <div class="cog-kod" aria-label="Öğretmen kodun">${kac(d.kod)}</div>
         <button type="button" class="cog-btn" id="cogKodKopya">📋 Kodu kopyala</button>
@@ -170,9 +170,9 @@
     k.innerHTML = '<small>Öğretmen bilgilerin yükleniyor…</small>';
     let d = preloaded?.ok?preloaded:null; if(!d)try { let r = await fetch(`${apiURL}?islem=ogretmenBilgim&_=${Date.now()}`); d = await r.json(); } catch (e) {}
     if (!d || !d.ok) { k.innerHTML = '<small>Öğretmen bilgileri alınamadı.</small>'; return; }
-    let link = `${PORTAL}?kod=${d.kod}`;
+    let link = `https://app.dijimedu.com/ingilizce/?kod=${encodeURIComponent(d.kod)}&sinifaKatil=1`;
     k.innerHTML = `<b>👩‍🏫 ${kac(d.adSoyad || d.kullanici)}${d.yonetici ? ' · Yönetici' : ''}</b>${d.kurum ? `<small>${kac(d.kurum)}</small>` : ''}
-      <div><span class="kod" aria-label="Öğretmen kodun">${kac(d.kod || '—')}</span><button type="button" id="cogK1">📋 Kodu kopyala</button><button type="button" id="cogK2">🔗 QR ve davet</button>${d.yonetici ? '<button type="button" id="cogK3">👥 Öğretmenler</button>' : ''}<button type="button" id="cogCreateStudents">🎒 Öğrenci hesabı ekle</button>${d.ogrenciYonetimi ? '<button type="button" id="cogManageStudents">🔐 Öğrenci hesaplarını yönet</button>' : ''}${d.ogrenciYonetimi ? '<button type="button" id="cogContacts">📇 Üye iletişim listesi</button>' : ''}</div>
+      <div><span class="kod" aria-label="Öğretmen kodun">${kac(d.kod || '—')}</span><button type="button" id="cogK1">📋 Kodu kopyala</button><button type="button" id="cogK2">🔗 Davet Et</button>${d.yonetici ? '<button type="button" id="cogK3">👥 Öğretmenler</button>' : ''}<button type="button" id="cogCreateStudents">🎒 Öğrenci hesabı ekle</button>${d.ogrenciYonetimi ? '<button type="button" id="cogManageStudents">🔐 Öğrenci hesaplarını yönet</button>' : ''}${d.ogrenciYonetimi ? '<button type="button" id="cogContacts">📇 Üye iletişim listesi</button>' : ''}</div>
       <small>${d.yonetici ? 'Yönetici olarak tüm öğrencileri görüyorsun' : `${d.ogrenciSayisi} öğrencin var · sadece sana kayıtlı öğrencileri görürsün`}${d.email ? ' · bildirimler: ' + kac(d.email) : ''}</small>`;
     $('cogK1').onclick = e => kopyala(d.kod, e.target);
     $('cogK2').onclick = e => window.dmTeacherInvites?window.dmTeacherInvites.open(d.kod):kopyala(link,e.target);

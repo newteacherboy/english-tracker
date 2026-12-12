@@ -143,29 +143,14 @@ html body.tp-league-active :is(#tpTeacherHome.is-visible,#tpDashboard.is-visible
   pointer-events:none!important;
 }
 
-@media(width < 1030px) {
-  html.dm-teacher-portal #dmTeacherClassroom {
-    bottom:calc(78px + env(safe-area-inset-bottom,0px));
-    padding-bottom:30px;
-  }
+/* The classroom always shares the horizontal teacher dock. */
+html.dm-teacher-portal body.tp-league-active #dmTeacherClassroom {
+ left:0;right:0;bottom:var(--dc-bottom,calc(78px + env(safe-area-inset-bottom,0px)));
+ padding-bottom:16px;scrollbar-gutter:stable both-edges;
 }
-
-@media(min-width:1030px) {
-  /* Keep the classroom sidebar taller than the shared bottom dock. */
-  html.dm-teacher-portal body.tp-league-active:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock {
-    width:190px!important;height:auto!important;top:0!important;right:auto!important;bottom:0!important;
-    padding:50px 12px 18px!important;grid-template-columns:1fr!important;align-content:start!important;
-    overflow-y:auto;background:#fff7f1!important;box-shadow:inset -1px 0 #eadfe5!important;
-  }
-  html.dm-teacher-portal body.tp-league-active:not([data-tp-game-open]) #tpTeacherDock#tpTeacherDock>button {
-    display:flex!important;flex-direction:row!important;justify-content:flex-start!important;
-    gap:10px!important;min-height:53px!important;padding-inline:8px!important;color:#392840!important;
-  }
-  html.dm-teacher-portal body.tp-league-active #tpTeacherDock>button>span { font-size:.85rem!important; }
-  html.dm-teacher-portal #dmTeacherClassroom { left:190px; padding:26px 26px 35px; }
+html.dm-teacher-portal body.tp-league-active #tpTeacherDock {
+ width:100%!important;max-width:none!important;overflow:visible;align-content:stretch!important;
 }
-html.dm-teacher-portal body.tp-league-active #tpTeacherDock>button.active { background:#ffe0dc!important;color:#7e2631!important; }
-
 @media(max-width:730px) {
   #dmTeacherClassroom { padding-inline:12px; }
   .tcw-overview,.tcw-share,.tcw-sources { grid-template-columns:minmax(0,1fr); }
@@ -215,9 +200,6 @@ html.dm-teacher-portal body.tp-league-active #tpTeacherDock>button.active { back
 }
 
 .tcw-snapshot { display:flex; flex-wrap:wrap; gap:8px 14px; margin:0 0 12px; background:#edf7f2; padding:8px 12px; border-radius:11px; color:#2a5548; font-size:.83rem; }
-@media(min-width:1030px) {
-  html.dm-teacher-portal body.tp-league-active #tpTeacherDock::before { content:"DijiMedu"; display:block; color:#211b35; font:850 1.55rem/1.15 system-ui,sans-serif; letter-spacing:-.04em; padding:0 10px 16px; }
-}
 @media(max-width:480px) {
   .tcw-snapshot { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 9px; }
   .tcw-tools { grid-template-columns:minmax(0,1fr); gap:8px; }

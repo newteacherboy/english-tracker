@@ -713,7 +713,7 @@
     const {content}=dialog('Sınıfı Yönet');
     content.innerHTML='<p class="tcw-muted">'+(current?esc(classLabel(current))+' · '+num(current.students?.length)+' öğrenci':'Henüz sınıf oluşturmadın.')+'</p>'+
       '<div class="tcw-simple-list"><button data-manage="classes"><b>Sınıfları düzenle / oluştur</b><span aria-hidden="true">›</span></button>'+
-      (current?'<button data-manage="roster"><b>Öğrencileri yönet</b><span aria-hidden="true">›</span></button><button data-manage="invite"><b>Davet bağlantısı ve QR kodu</b><span aria-hidden="true">›</span></button>'+
+      (current?'<button data-manage="roster"><b>Öğrencileri yönet</b><span aria-hidden="true">›</span></button><button data-manage="invite"><b>Davet bağlantısı</b><span aria-hidden="true">›</span></button>'+
       (current.classNo<=8?'<button data-manage="students"><b>Öğrenci hesabı oluştur</b><span aria-hidden="true">›</span></button>':''):'')+'</div>';
     content.onclick=e=>{
       const action=e.target.closest('[data-manage]')?.dataset.manage;

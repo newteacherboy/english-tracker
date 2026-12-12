@@ -161,3 +161,62 @@ html.dm-teacher-portal .dml-page{bottom:var(--dc-bottom)!important}
 @media(max-height:620px) and (orientation:portrait){
  #dmTeacherDesignV2.dc-home .dc-code{font-size:clamp(9px,2.8vw,12px)}
 }
+
+/* Maintain the two large columns and give the last row three equal actions. */
+.dc-home .dc-cards{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dc-cards>button{grid-column:span 3}
+.dc-cards>button:is([data-oral],[data-performance],[data-homework]){grid-column:span 2}
+#dmTeacherDesignV2.dc-home .dc-cards button:is([data-oral],[data-performance],[data-homework]){
+ font-size:clamp(10px,min(3.38cqw,4.4cqh),22px);gap:.2em;white-space:nowrap
+}
+.dc-cards [data-performance] img{display:block;object-fit:contain;width:min(27%,5.8cqh);height:90%}
+.dc-cards :is([data-oral],[data-homework]) i{height:min(93%,8cqw)}
+.dc-home .dc-group>div{padding:var(--gap);gap:var(--gap)}
+#dmTeacherDesignV2.dc-home .dc-group>div>button{
+ border:1px solid #7556bf;background:linear-gradient(145deg,#433184,#271c58);
+ border-radius:clamp(7px,3cqh,15px);text-align:center;padding:0 3%;
+ line-height:1.13;font-size:clamp(10px,min(3.6cqw,6.5cqh),20px)
+}
+.dc-group>div button:first-child:nth-last-child(2){grid-row:span 2}
+.dc-group>div button:nth-child(2):last-child{grid-row:span 2}
+.dc-group>div button:nth-child(3):last-child:not([hidden]){grid-column:1/-1}
+.dc-group>div:has(>button:nth-child(3)[hidden]){grid-template-rows:1fr}
+.dc-group>button i{height:min(95%,17cqw)}
+#dmTeacherDesignV2.dc-home .dc-code{gap:1.2%;justify-content:flex-start}
+#dmTeacherDesignV2.dc-home .dc-code button[data-invite-teacher]{color:#baf9ff;border-color:#74d4ee;background:#2d266a}
+#tpTeacherHome #dmTeacherDesignV2.dc-home .dc-code button[data-teacher-parkur-switch]{
+ margin:0 0 0 auto!important;border:0!important;border-radius:999px!important;
+ background:linear-gradient(#ffe853,#ffbe18)!important;color:#1b103a!important;
+ font:900 1em/1.05 var(--dc-font)!important;padding:.35em .8em!important
+}
+@media(max-width:620px){
+ #dmTeacherDesignV2.dc-home{position:relative}
+ #dmTeacherDesignV2.dc-home .dc-code{font-size:clamp(10px,3.2cqw,15px);gap:1%;justify-content:space-between}
+ #tpTeacherHome #dmTeacherDesignV2.dc-home .dc-code button[data-teacher-parkur-switch]{
+  position:absolute;top:0;right:0;height:calc((100% - 3 * var(--gap)) * .06)!important;
+  width:25%!important;white-space:normal;padding:0 .4em!important;border-radius:10px!important
+ }
+ #dmTeacherDesignV2.dc-home header{padding-right:26.4%}
+ #dmTeacherDesignV2.dc-home header strong{font-size:1.28em}
+ #dmTeacherDesignV2.dc-home header select{padding:0 .3em}
+ .dc-home header strong i:last-child{display:none}
+}
+@media(max-height:490px) and (orientation:landscape){
+ #dmTeacherDesignV2.dc-home .dc-code{font-size:clamp(9px,1.24vw,12px)}
+ #dmTeacherDesignV2.dc-home .dc-code span{display:none}
+}
+@media(max-width:620px) and (orientation:landscape){
+ #dmTeacherDesignV2.dc-home header{padding-right:0}
+ #tpTeacherHome #dmTeacherDesignV2.dc-home .dc-code button[data-teacher-parkur-switch]{position:static;height:auto!important;width:27%!important}
+}
+#dmWorksheetDialog[data-home-picker]:has(.dm-ws-category){
+ width:min(96vw,520px);height:fit-content;max-height:calc(100dvh - var(--dc-bottom) - 10px);
+ inset:0 0 var(--dc-bottom);margin:auto;padding:6px 0 12px!important;
+ border:1px solid #896ada;border-radius:22px;box-shadow:0 18px 65px #08012080;
+ --ws-gutter:14px;
+}
+#dmWorksheetDialog[data-home-picker]:has(.dm-ws-category)::backdrop{background:#090423a8}
+#dmWorksheetDialog[data-home-picker]:has(.dm-ws-category) :is(.dm-worksheet,.dm-ws-content){height:auto;grid-template-rows:auto}
+#dmWorksheetDialog[data-home-picker] .dm-ws-content button.dm-ws-category{min-height:min(14dvh,110px);padding:12px}
+#dmWorksheetDialog[data-home-picker] .dm-ws-category strong{font-size:1.08rem}
+#dmWorksheetDialog[data-home-picker] .dm-ws-category small{margin-top:3px}

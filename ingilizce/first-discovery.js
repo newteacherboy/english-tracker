@@ -17,12 +17,32 @@
  const image=(name,cls='fd-art',alt='Papi')=>`<img class="${cls}" src="${A+name}.webp" alt="${escape(alt)}" decoding="async">`;
  let root,screen='',step=0,busy=false,password='',googleReady=false,googleSession=null,registered=null,verified=false,placementHandled=false,question=0,selected='',correct=0,startedAt=0;
  let activeMs=0,lastTick=performance.now(),inviteDue=false,lastInvite=0,homeHidden=false,visited=new Set(),demoComplete=false;
- let draft={role:'student',purpose:'',ageBand:'',educationStage:'',goal:'daily',startChoice:'new',knownLevel:'A1',first:'',last:'',username:'',grade:'',branch:'',school:'',schoolCity:'',schoolDistrict:'',code:new URLSearchParams(location.search).get('kod')||'',phone:'',email:'',method:'email',consent:false};
+ let draft={role:'student',purpose:'',ageBand:'',educationStage:'',goal:'daily',startChoice:'new',knownLevel:'A1',first:'',last:'',username:'',grade:'',branch:'',school:'',schoolCity:'',schoolDistrict:'',phone:'',email:'',method:'email',consent:false};
  const parse=(storage,key)=>{try{return JSON.parse(storage.getItem(key)||'null');}catch(_){return null;}};
  const saved=parse(ctx.session,DRAFT);if(saved&&Date.now()-saved.savedAt<3600000){draft={...draft,...saved.values,consent:false,progressMail:false};if(draft.startChoice==='some')draft.startChoice='new';if(draft.role==='parent')draft.role='student';}else ctx.session.removeItem(DRAFT);
  const inviteParams=new URLSearchParams(location.search);
+ const inviteKey='dm_zk_teacher_invite';
  const incomingTeacher=(inviteParams.get('zirveOgretmen')==='1'||inviteParams.get('sinifaKatil')==='1')?(inviteParams.get('kod')||'').trim().toUpperCase():'';
- if(/^[A-Z0-9]{1,10}$/.test(incomingTeacher)){draft.role='student';draft.code=incomingTeacher;ctx.session.setItem('dm_zk_teacher_invite',JSON.stringify({code:incomingTeacher,at:Date.now(),general:inviteParams.get('sinifaKatil')==='1'}));save();}
+ const validInvite=code=>/^[A-Z0-9]{1,10}$/.test(code);
+ if(validInvite(incomingTeacher)&&!ctx.member){
+  draft.role='student';
+  ctx.session.setItem(inviteKey,JSON.stringify({code:incomingTeacher,at:Date.now(),general:inviteParams.get('sinifaKatil')==='1'}));
+  save();
+ }
+ function signupInvite(){
+  const pending=parse(ctx.session,inviteKey);
+  if(ctx.member||draft.role==='teacher'||parentSignup||!pending||!validInvite(pending.code))return '';
+  const age=Date.now()-pending.at;
+  return age>=0&&age<86400000?pending.code:'';
+ }
+ function clearSignupInvite(){
+  ctx.session.removeItem(inviteKey);
+  const u=new URL(location.href);
+  if(u.searchParams.has('sinifaKatil')||u.searchParams.has('zirveOgretmen')){
+   for(const key of ['kod','sinifaKatil','zirveOgretmen'])u.searchParams.delete(key);
+   history.replaceState(history.state,'',u.pathname+u.search+u.hash);
+  }
+ }
  const parentSignup=new URLSearchParams(location.search).get('veliCocuk')==='1'&&!!ctx.raw.getItem('dm_parent_session_v1')&&Date.now()-(parse(ctx.session,'dm_parent_child_signup')?.at||0)<3600000;
  if(parentSignup){const parentEmail=parse(ctx.session,'dm_parent_child_signup')?.email||'';if(draft.parentSignupOwner!==parentEmail)draft={...draft,parentSignupOwner:parentEmail,role:'student',purpose:'',ageBand:'',educationStage:'',grade:'',first:'',last:'',username:'',email:parentEmail,phone:'',consent:false};}
  let welcomeMood=0;
@@ -198,6 +218,7 @@
   if(step===0){show(formMascot()+'<h1>DijiMedu’ya hoş geldin!</h1>'+Object.entries(roles).map(([key,label])=>roleCard(label,'role',key)).join(''),'',0,'fd-role-screen fd-compact');return;}
   const teacher=draft.role==='teacher',school=draft.purpose==='school'&&!teacher,guardian=usesGuardianContact();
   let body=formMascot()+'<h1>'+(teacher?'İngilizce Öğretmeni Kaydı':school?'Öğrenci hesabı':'Hesabını oluştur')+'</h1>';
+  if(signupInvite())body+=`<p class="fd-note">Kaydolduğunda <b>${escape(signupInvite())}</b> kodlu öğretmene bağlanacaksın. <button type="button" data-action="remove-teacher-invite">Daveti kaldır</button></p>`;
   if(asksAge())body+=`<label class="fd-field">Yaş aralığı<select data-field="ageBand" required>${[['','Seçiniz'],['under13','13 yaş altı'],['teen','13–17 yaş'],['adult','18 yaş ve üzeri']].map(([v,l])=>option(v,l,draft.ageBand)).join('')}</select></label>`;
   if(asksAge())body+='<p class="fd-note" data-fd-guardian-note '+(guardian?'':'hidden')+' >Kayıt işlemini velin veya yasal temsilcinle birlikte tamamla. E-posta alanına onun e-posta adresini gir.</p>';
   if(teacher)body+='<p class="fd-note">Öğretmen panelimiz İngilizce öğretmenlerine özel olarak hazırlanmıştır. Farklı bir branştaysanız kişisel öğrenme hesabı oluşturabilirsiniz.</p><label class="fd-consent fd-teacher-primary-cta"><input type="checkbox" data-field="englishTeacher" required '+(draft.englishTeacher?'checked':'')+'><span>İngilizce Öğretmeniyim</span></label><button type="button" class="fd-link fd-other-branch" data-action="other-branch">Farklı bir branştayım (kişisel hesap aç)</button>';
@@ -231,8 +252,8 @@
  function next(){if(!busy&&screen==='register'&&step>0)void submit();}
  async function submit(){if(busy||screen!=='register'||step===0)return;collect();if(!validate())return;if(!googleSession)password=$('fdPassword').value;lock(true);try{
   const teacher=draft.role==='teacher',school=draft.purpose==='school'&&!teacher;
-  const body={registrationVersion:2,ogrenciAdi:draft.username,adSoyad:teacher?(draft.first+' '+draft.last).trim():'',sinif:school&&['primary','middle','high'].includes(draft.educationStage)?draft.grade:'',sube:'',okul:teacher?draft.school:'',telefon:teacher?draft.phone:'',email:draft.email,ogretmenKodu:'',learnerProfile:learnerProfile(),kvkkOnay:true,kvkkOnayTarihi:new Date().toISOString(),ilerlemeMailOnay:draft.progressMail===true};
-  registered=await ctx.request({...body,requestTeacherAccess:teacher,...(teacher?{englishTeacher:draft.englishTeacher===true,okulIl:draft.schoolCity,okulIlce:draft.schoolDistrict}:{}),islem:googleSession?(oauthProvider==='apple'?'appleKayit':'googleKayit'):'kayitOl',...(googleSession?{}:{sifre:password})},googleSession?.access_token);if(!registered.token)throw Error(registered.message||registered.mesaj||'Kayıt oturumu alınamadı.');ctx.session.setItem('dm_discovery_new_session',JSON.stringify({token:registered.token,student:registered.ogrenci||draft.username,created:true,at:Date.now()}));password='';if(registered.teacherAccount&&/^\d{6}$/.test(registered.teacherCode||''))teacherCodeScreen();else verification();
+  const body={registrationVersion:2,ogrenciAdi:draft.username,adSoyad:teacher?(draft.first+' '+draft.last).trim():'',sinif:school&&['primary','middle','high'].includes(draft.educationStage)?draft.grade:'',sube:'',okul:teacher?draft.school:'',telefon:teacher?draft.phone:'',email:draft.email,ogretmenKodu:signupInvite(),learnerProfile:learnerProfile(),kvkkOnay:true,kvkkOnayTarihi:new Date().toISOString(),ilerlemeMailOnay:draft.progressMail===true};
+  registered=await ctx.request({...body,requestTeacherAccess:teacher,...(teacher?{englishTeacher:draft.englishTeacher===true,okulIl:draft.schoolCity,okulIlce:draft.schoolDistrict}:{}),islem:googleSession?(oauthProvider==='apple'?'appleKayit':'googleKayit'):'kayitOl',...(googleSession?{}:{sifre:password})},googleSession?.access_token);if(!registered.token)throw Error(registered.message||registered.mesaj||'Kayıt oturumu alınamadı.');if(body.ogretmenKodu||teacher)clearSignupInvite();ctx.session.setItem('dm_discovery_new_session',JSON.stringify({token:registered.token,student:registered.ogrenci||draft.username,created:true,at:Date.now()}));password='';if(registered.teacherAccount&&/^\d{6}$/.test(registered.teacherCode||''))teacherCodeScreen();else verification();
  }catch(e){error(e.name==='AbortError'?'Bağlantı zaman aşımına uğradı. Tekrar denemeden önce giriş ekranından hesabını kontrol edebilirsin.':e.message);}finally{lock(false);}}
  function teacherCodeScreen(){
   window.dmTeacherSignupCodeHandled=true;
@@ -271,6 +292,7 @@
  async function receiveGoogle(force=false){if(!ctx.oauth&&!force)return;googleReady=true;step=draft.purpose?1:0;renderRegistration();lock(true);try{const {data,error:e}=await window.supabaseClient.auth.getSession();if(e||!data.session)throw Error('Google oturumu alınamadı. E-posta ile devam edebilirsin.');googleSession=data.session;const r=await ctx.request({islem:oauthProvider==='apple'?'appleGiris':'googleGiris'},googleSession.access_token);if(r.ok&&r.token){registered=r;verified=!!r.emailVerified;success();return;}if(r.baglantiGerekli){draft.method='google';step=draft.purpose?1:0;renderRegistration();return;}throw Error(r.mesaj||'Google bağlantısı tamamlanamadı.');}catch(e){googleSession=null;step=draft.purpose?1:0;renderRegistration();error(e.message);}finally{lock(false);history.replaceState(null,'',location.pathname);}}
  async function readiness(){if(window.dmAndroidUygulama||!window.supabaseClient?.auth)return;try{const r={hazir:true};/* [Kota] googleDurum her açılışta sorulmaz */googleReady=!!r.hazir&&await ctx.googleAvailable(typeof SUPABASE_ANON_KEY!=='undefined'?SUPABASE_ANON_KEY:'');}catch(_){googleReady=false;}}
  function onClick(e){const el=e.target.closest('[data-action]');if(!el||busy)return;const a=el.dataset.action;
+  if(a==='remove-teacher-invite'){collect();clearSignupInvite();el.closest('p').remove();return;}
   if(a==='parent-cancel'){ctx.session.removeItem(DRAFT);ctx.session.removeItem('dm_parent_child_signup');password='';navigate('veli-paneli.html');return;}else if(a==='papi-react'){const moods=['sevinc','saskin','teselli','cosku','havali','merhaba'];const labels=['Birlikte öğrenelim!','Vay canına!','Yanındayım!','Harikasın!','Hazırım!','Merhaba!'];const i=welcomeMood++%moods.length;window.DMPapi?.react(el,moods[i],0);const bubble=el.querySelector('.fd-papi-speech');if(bubble)bubble.textContent=labels[i];return;}else if(a==='begin'){step=0;renderRegistration();}else if(a==='demo-intro')demoIntro();
   else if(a==='login-roles')loginRoles();else if(a==='login')login();else if(a==='parent-login')parentEntry();else if(a==='demo')demo();else if(a==='audio')speak();else if(a==='answer')choose(el.dataset.word);
   else if(a==='question-next'){selected='';question++;if(question===6){setSummary();demoResult();}else renderQuestion();}
@@ -301,7 +323,7 @@
   if(!ctx.member&&!ctx.guest&&!location.search&&!location.hash&&ctx.raw.getItem('dm_parent_session_v1')){navigate('veli-paneli.html');return;}
   if(parentSignup){step=0;renderRegistration();return;}
   if(ctx.member){document.addEventListener('dm:login',()=>{const tab=ctx.raw.getItem('dm_discovery_return_tab');ctx.raw.removeItem('dm_discovery_return_tab');if(tab==='0'){setTimeout(()=>{if(!window.dmTeacherPortalMode&&document.getElementById('panel-alani')?.style.display==='block')window.dunyaAc?.();},300);}else if(tab){const fns=['dunyaAc','aktivitelerTamEkranAc','sanaOzelTamEkranAc','profilAc'];window[fns[Number(tab)]]?.();}},{once:true});return;}
-  const pending=parse(ctx.session,'dm_discovery_new_session');const urlParams=new URLSearchParams(location.search);if(pending?.token&&Date.now()-pending.at<3600000&&!ctx.member){registered={token:pending.token,ogrenci:pending.student,status:pending.created?'success':undefined};success();}else if(urlParams.get('rol')==='ogretmen'&&!ctx.member){draft.role='teacher';draft.purpose='independent';step=1;renderRegistration();}else if(urlParams.get('rolSec')==='1'){showHome();}else if(urlParams.get('girisSecenekleri')==='1'){loginRoles();}else if(ctx.welcome){welcome();}else if(ctx.oauth){receiveGoogle();}else if(urlParams.get('giris')==='1'){login();}else if(urlParams.get('kayit')==='1'&&!ctx.member){step=0;renderRegistration();}
+  const pending=parse(ctx.session,'dm_discovery_new_session');const urlParams=new URLSearchParams(location.search);if(pending?.token&&Date.now()-pending.at<3600000&&!ctx.member){registered={token:pending.token,ogrenci:pending.student,status:pending.created?'success':undefined};success();}else if(!ctx.oauth&&inviteParams.get('sinifaKatil')==='1'&&signupInvite()){draft.role='student';draft.purpose='school';step=1;renderRegistration();}else if(urlParams.get('rol')==='ogretmen'&&!ctx.member){draft.role='teacher';draft.purpose='independent';step=1;renderRegistration();}else if(urlParams.get('rolSec')==='1'){showHome();}else if(urlParams.get('girisSecenekleri')==='1'){loginRoles();}else if(ctx.welcome){welcome();}else if(ctx.oauth){receiveGoogle();}else if(urlParams.get('giris')==='1'){login();}else if(urlParams.get('kayit')==='1'&&!ctx.member){step=0;renderRegistration();}
 
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',initialize,{once:true});else initialize();

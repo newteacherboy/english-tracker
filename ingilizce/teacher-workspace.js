@@ -11,7 +11,7 @@ function loadStyle(href){
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
  loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock'),
- loadStyle('teacher-dynamic.css?v=1')
+ loadStyle('teacher-dynamic.css?v=2')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -198,16 +198,17 @@ function openNoticeMailCenter(){
 // Verify role for this teacher token, never from a possibly stale device flag.
 let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
-let dmWorksheetAssets,dmAdminRoleRetryAt=0;
+let dmWorksheetStyle,dmWorksheetAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
  return !!teacherToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&token()===teacherToken;
 }
-function dmOpenWorksheet(){
+function dmOpenWorksheet(fromHome=false){
  const ownerToken=token();
  const isOwner=()=>dmCanCreateContent(ownerToken);
  if(!isOwner()||$('dmWorksheetDialog'))return;
  const dialog=document.createElement('dialog');
  dialog.id='dmWorksheetDialog';
+ if(fromHome===true)dialog.dataset.homePicker='';
  dialog.setAttribute('aria-label','İçerik Oluştur');
  const root=document.createElement('div');
  const section=document.createElement('section');
@@ -249,16 +250,21 @@ function dmOpenWorksheet(){
 
  const load=(file,css=false)=>new Promise((resolve,reject)=>{
   const el=document.createElement(css?'link':'script');
-  el.onload=resolve;
+  el.onload=()=>resolve(true);
   el.onerror=()=>{el.remove();reject(Error('Çalışma kâğıdı paneli yüklenemedi. Tekrar dene.'));};
   if(css){el.rel='stylesheet';el.href=file;}else el.src=file;
   document.head.append(el);
  });
+ dmWorksheetStyle??=load('teacher-worksheet.css?v=worksheet-types-8',true).catch(error=>{
+  dmWorksheetStyle=null;
+  if(dialog.open)status.textContent=error.message;
+  return false;
+ });
  async function assets(){
+  if(!await dmWorksheetStyle)throw Error('Tasarım yüklenemedi. Lütfen paneli yeniden açın.');
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
    load('teacher-worksheet-questions.js?v=worksheet-compact-9'),
-   load('teacher-worksheet.css?v=worksheet-types-8',true),
    load('teacher-worksheet-pdf.js?v=worksheet-compact-9')
   ]);
   await Promise.all([
@@ -267,8 +273,8 @@ function dmOpenWorksheet(){
    load('teacher-lesson-book.js?v=lesson-book-compact-4')
   ]);
  }
- dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});
- void dmWorksheetAssets.then(async()=>{
+ {
+  const prepare=()=>dmWorksheetAssets??=assets().catch(error=>{dmWorksheetAssets=null;throw error;});
   if(!dialog.open||!isOwner())return;
   const classes=async()=>{await ownedToolReady;if(!isOwner())throw Error('Oturum değişti.');return window.dmTeacherOwnedTools.classes();};
   const readLesson=async(op,args,signal)=>{
@@ -283,7 +289,19 @@ function dmOpenWorksheet(){
    const back=document.createElement('button');back.type='button';back.className='dm-ws-back';back.setAttribute('aria-label','Geri');back.onclick=()=>dialog.close();
    const title=document.createElement('h1');title.textContent='İçerik Oluştur';head.append(back,title);
    const content=document.createElement('div');content.className='dm-ws-content';
-   const card=(name,desc,icon,action)=>{const b=document.createElement('button');b.type='button';b.className='dm-ws-category';const i=document.createElement('span');i.className='dm-ws-category-icon';i.textContent=icon;const t=document.createElement('span');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=desc;t.append(h,p);b.append(i,t);b.onclick=action;return b;};
+   const card=(name,desc,icon,action)=>{const b=document.createElement('button');b.type='button';b.className='dm-ws-category';const i=document.createElement('span');i.className='dm-ws-category-icon';i.textContent=icon;const t=document.createElement('span');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=desc;t.append(h,p);b.append(i,t);b.onclick=async()=>{
+     for(const btn of content.querySelectorAll('button'))btn.disabled=true;
+     status.textContent='Hazırlanıyor…';content.append(status);
+     try{
+      await prepare();
+      if(!dialog.open||!isOwner())return;
+      status.remove();
+      await action();
+     }catch(e){
+      status.textContent=e.message;content.append(status);
+      for(const btn of content.querySelectorAll('button'))btn.disabled=false;
+     }
+    };return b;};
    content.append(card('Çalışma Kâğıdı','Okul sınıfları ve A1–B2 · kelime, görsel ve eşleştirme soruları','📝',async()=>{
     for(const b of content.querySelectorAll('button'))b.disabled=true;
     try{if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();if(!dialog.open||!isOwner())return;
@@ -293,7 +311,7 @@ function dmOpenWorksheet(){
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
   menu();
- }).catch(error=>{if(dialog.open)status.textContent=error.message;});
+ }
 }
 // Native modal dialogs make the rest of the page inert. Mirror the dock inside
 // those dialogs and forward to the original controls after closing the dialog.
@@ -610,7 +628,8 @@ function dmMidnightHome(board,openOriginal){
   <div class="dc-code">
    <span>Öğretmen Kodu</span><strong data-home-teacher-code>—</strong>
    <button type="button">Kopyala</button>
-   <button type="button" class="dm-midnight-parkur-switch" data-teacher-parkur-switch aria-label="Kişisel Parkur’a Geç">Parkur →</button>
+   <button type="button" data-invite-teacher>Davet Et</button>
+   <button type="button" class="dm-midnight-parkur-switch" data-teacher-parkur-switch aria-label="Kişisel Parkur’a Geç">Kişisel Parkura Geç</button>
   </div>
   <div class="dc-cards">
    <button type="button" data-teacher-smartboard-open><strong>Akıllı Tahta<br>Bağlantısı</strong>${art(0)}</button>
@@ -619,6 +638,7 @@ function dmMidnightHome(board,openOriginal){
    <button type="button" data-console-content hidden><strong>İçerik<br>Oluştur</strong>${art(3)}</button>
    <button type="button" data-study><strong>Ders Anlat</strong>${art(4)}</button>
    <button type="button" data-oral>${art(5)}Sözlü Yap</button>
+   <button type="button" data-performance><img src="teacher-dashboard-assets/plus-minus.svg" alt="">Artı / Eksi</button>
    <button type="button" data-homework>${art(6)}Ödev Ver</button>
   </div>
   <div class="dc-groups">
@@ -676,7 +696,7 @@ function dmMidnightHome(board,openOriginal){
  personalParkur.onclick=()=>window.dmTeacherPortalParkur?.();
  board.querySelector('[data-teacher-smartboard-open]').onclick=()=>window.dmTeacherPortal?.openSmartboardHub?.();
  const content=board.querySelector('[data-console-content]');
- content.onclick=dmOpenWorksheet;
+ content.onclick=()=>dmOpenWorksheet(true);
  const pick=board.querySelector('select');
  let classrooms=[];
  board.dmSyncClassrooms=next=>{
@@ -712,10 +732,14 @@ function dmMidnightHome(board,openOriginal){
   if(window.dmTeacherPortal?.addStudents)window.dmTeacherPortal.addStudents(selectedClass());
   else runAccountAction('students');
  });
- add(classes,'Davet Et',()=>runAccountAction('invite'));
+ board.querySelector('[data-invite-teacher]').onclick=()=>{
+  if(dmAdminRoleToken===token()&&dmTeacherInviteCode&&window.dmTeacherInvites){
+   window.dmTeacherInvites.open(dmTeacherInviteCode);
+  }else runAccountAction('invite');
+ };
  add(classes,'Öğrenci Talepleri',dmTeacherChangeInbox);
  const tools=board.querySelector('[data-console-tools]');
- add(tools,'Artı / Eksi',()=>openOwnedTool('performance'));
+ board.querySelector('[data-performance]').onclick=()=>openOwnedTool('performance');
  add(tools,'Duyuru Yap',()=>openOwnedTool('legacyAnnouncement'));
  add(tools,'Öğrenci Şifresi',()=>runAccountAction('studentDetails'));
  const gameNotices=add(tools,'Oyun Duyuruları',()=>runAccountAction('gameNotices'));
