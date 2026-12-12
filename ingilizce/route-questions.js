@@ -60,6 +60,13 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["taste", "tat / tadına bakmak", "2655"],
+ ["festivities", "kutlamalar", "1462"],
+ ["abundance", "bolluk", "assets/word-images/dec2026-p91/512/abundance-35d1c4f36a7a.webp"],
+ ["chewy", "çiğnenebilir / çiğnemesi gereken", "assets/word-images/dec2026-p91/512/chewy-0882c9d85920.webp"],
+ ["savoury", "tatlı olmayan / tuzlu", "assets/word-images/dec2026-p91/512/savoury-ccc8b79e140e.webp"],
+ ["savoury", "tatlı olmayan, tuzlu", "assets/word-images/dec2026-p91/512/savoury-ccc8b79e140e.webp"],
+ ["tender", "yumuşak", "assets/word-images/dec2026-p91/512/tender-2d39d5ab6d67.webp"],
  ["hospitality", "misafirperverlik", "assets/word-images/dec2026-p90/512/hospitality-1d1e2ef82215.webp"],
  ["lunar", "Ay ile ilgili", "assets/word-images/dec2026-p90/512/lunar-5cb9e2e6710c.webp"],
  ["tropical", "tropikal", "assets/word-images/dec2026-p90/512/tropical-53694eb9eaa8.webp"],
