@@ -31,10 +31,14 @@ STARTS = [
 
 def render_page(page, number, areas, pages_dir):
     path = pages_dir / f'{number}.webp'
-    pixels = page.get_pixmap(matrix=fitz.Matrix(2.35, 2.35), alpha=False)
-    Image.frombytes('RGB', (pixels.width, pixels.height), pixels.samples).save(
-        path, 'WEBP', quality=84, method=4)
-    return {'number': number, 'width': pixels.width, 'height': pixels.height, 'areas': areas}
+    pixels = page.get_pixmap(matrix=fitz.Matrix(4.5, 4.5), alpha=False)
+    image = Image.frombytes('RGB', (pixels.width, pixels.height), pixels.samples)
+    image.save(path, 'WEBP', quality=89, method=4)
+    if path.stat().st_size > 1_048_576:
+        image.save(path, 'WEBP', quality=82, method=5)
+    # Keep the drawing surface lightweight while serving a sharper book image.
+    canvas = (page.rect * fitz.Matrix(2.35, 2.35)).irect
+    return {'number': number, 'width': canvas.width, 'height': canvas.height, 'areas': areas}
 
 
 def build(source, destination):

@@ -1,16 +1,36 @@
 const grades = Array.from({ length: 12 }, (_, index) => index + 1);
 const colors = ['#ffe8e5', '#e2f3ff', '#ebe5ff', '#e0f6ea', '#fff0cc', '#ffe5f2'];
 const tools = [
-  ['focus', '↗', 'Etkinliği büyüt'], ['pen', '✎', 'Kalem'],
-  ['marker', '▰', 'Fosforlu kalem'], ['erase', '◇', 'Silgi'],
+  ['focus', 'target', 'Etkinlik'], ['hand', 'hand', 'Kaydır'],
+  ['pen', 'pen', 'Kalem'], ['marker', 'marker', 'Vurgu'], ['erase', 'erase', 'Silgi'],
 ];
+const glyphs = {
+  target: '<path d="M8 3H5a2 2 0 0 0-2 2v3m13-5h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3m8 0h3a2 2 0 0 0 2-2v-3"/><circle cx="12" cy="12" r="3"/>',
+  hand: '<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-1c-2 0-4-1-5-3l-4-5a1.5 1.5 0 0 1 2-2l2 2Z"/>',
+  pen: '<path d="m4 20 4-1 11-11-3-3L5 16l-1 4Zm10-13 3 3m-1-5 2-2 3 3-2 2"/>',
+  marker: '<path d="m4 15 10-10 5 5L9 20l-5 1 1-5m7-9 5 5M3 22h10"/>',
+  erase: '<path d="m8 19-4-4a2 2 0 0 1 0-3l8-8a2 2 0 0 1 3 0l5 5a2 2 0 0 1 0 3l-7 7H8Zm-2-9 9 9m-2 0h8"/>',
+  undo: '<path d="m8 5-5 5 5 5m-5-5h11a5 5 0 0 1 0 10h-2"/>',
+  left: '<path d="m15 5-7 7 7 7"/>', right: '<path d="m9 5 7 7-7 7"/>',
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', minus: '<path d="M5 12h14"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  full: '<path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/>',
+};
+const icon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${glyphs[name]}</svg>`;
+const positionKey = 'dm_teacher_board_grade2_position_v1';
+function readPositions() {
+  try { return JSON.parse(localStorage.getItem(positionKey) || '{}') || {}; }
+  catch { return {}; }
+}
+const zoomLevels = [.75, 1, 1.25, 1.5, 2, 2.5, 3];
 const escapeText = value => String(value).replace(/[&<>"']/g,
   char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css', import.meta.url).href;
+    const css = new URL('./board.css?v=20261212-board-tools', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -30,7 +50,9 @@ export async function openBoard({ request, isCurrent }) {
   dialog.append(shell);
   document.body.append(dialog);
   let book, theme, pageIndex = 0, area, tool = 'focus', color = '#e83942', thickness = 4;
-  let pageLoad = 0, currentStroke, erasing = false;
+  let pageLoad = 0, currentStroke, erasing = false, showingPages = false;
+  let zoomIndex = 1;
+  const positions = { ...readPositions() };
   const annotations = new Map();
   const pageUrls = new Map();
   const getPage = () => theme.pages[pageIndex];
@@ -41,10 +63,42 @@ export async function openBoard({ request, isCurrent }) {
   };
 
   function header(title, back) {
-    return `<header class="tb-header">${back ? '<button type="button" data-action="back">‹ Geri</button>' : ''}
+    return `<header class="tb-header">${back ? `<button type="button" data-action="back" aria-label="Geri">${icon('left')}<span>Geri</span></button>` : ''}
       <h1>${escapeText(title)}</h1>
-      ${theme && book ? '<button type="button" data-action="fullscreen" aria-label="Tam ekranı değiştir">⛶</button>' : ''}
-      <button type="button" data-action="close" aria-label="Sunumları kapat">✕</button></header>`;
+      ${theme && !showingPages ? `<button type="button" data-action="fullscreen" aria-label="Tam ekranı değiştir">${icon('full')}</button>` : ''}
+      <button type="button" data-action="close" aria-label="Sunumları kapat">${icon('close')}</button></header>`;
+  }
+
+  function rememberPage() {
+    positions[theme.id] = getPage().number;
+    positions.lastTheme = theme.id;
+    try { localStorage.setItem(positionKey, JSON.stringify(positions)); } catch {}
+  }
+
+  function showPagePicker(fromPresentation = false) {
+    showingPages = true;
+    pageLoad++;
+    currentStroke = null;
+    const saved = positions[theme.id];
+    const savedIndex = theme.pages.findIndex(page => page.number === saved);
+    const pageButton = (page, index) => `<button type="button" data-jump="${index}" ${page.number === saved ? 'class="tb-saved-page"' : ''} aria-label="${page.supplement ? 'Kesme sayfası' : 'Sayfa'} ${page.number}">${page.number}</button>`;
+    dialog.classList.remove('tb-presenting');
+    shell.innerHTML = header(`2. Sınıf · ${theme.title}`, true) + `<main class="tb-menu tb-page-menu">
+      <div class="tb-picker-top">
+        <div><p class="tb-kicker">Tema ${theme.id}</p><h2>Sayfa seç</h2></div>
+        ${savedIndex >= 0 ? `<button type="button" class="tb-resume" data-jump="${savedIndex}"><span>Kaldığın yerden devam et</span><strong>Sayfa ${saved} ${icon('right')}</strong></button>` : ''}
+      </div>
+      <div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? '' : pageButton(page, index)).join('')}</div>
+      ${theme.pages.some(page => page.supplement) ? `<h3>Kesme sayfaları</h3><div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? pageButton(page, index) : '').join('')}</div>` : ''}
+    </main>`;
+    dialog.dataset.fromPresentation = String(fromPresentation);
+  }
+
+  function moveTo(index) {
+    pageIndex = index;
+    area = null;
+    zoomIndex = 1;
+    void showPage();
   }
 
   function showGrades(error = '') {
@@ -58,14 +112,19 @@ export async function openBoard({ request, isCurrent }) {
 
   function showThemes() {
     theme = null;
+    showingPages = false;
     area = null;
     currentStroke = null;
     erasing = false;
     pageLoad++;
     if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
     dialog.classList.remove('tb-presenting');
+    const last = book.themes.find(item => item.id === positions.lastTheme);
+    const savedPage = last?.pages.find(item => item.number === positions[last.id]);
     shell.innerHTML = header('2. Sınıf · Akıllı Tahta Sunumları', true) + `<main class="tb-menu">
-      <h2>Tema seç</h2><div class="tb-grid tb-themes">${book.themes.map((item, index) =>
+      <div class="tb-picker-top"><h2>Tema seç</h2>
+        ${savedPage ? `<button type="button" class="tb-resume" data-action="resume"><span>Kaldığın yerden devam et</span><strong>${escapeText(last.title)} · Sayfa ${savedPage.number} ${icon('right')}</strong></button>` : ''}
+      </div><div class="tb-grid tb-themes">${book.themes.map((item, index) =>
         `<button type="button" data-theme="${index}" style="--card:${colors[index]}"><span>Tema ${item.id}</span>${escapeText(item.title)} <span aria-hidden="true">▶</span></button>`).join('')}</div></main>`;
   }
 
@@ -101,13 +160,31 @@ export async function openBoard({ request, isCurrent }) {
     const mappedBottom = area ? area.rect[1] + area.rect[3] : 1;
     const bottom = mappedBottom > .94 ? 1 : Math.min(1, mappedBottom + .016);
     const cropHeight = bottom - top;
-    const scale = Math.min((space.clientWidth - 16) / width, (space.clientHeight - 16) / (height * cropHeight));
+    const scale = zoomLevels[zoomIndex] * Math.min((space.clientWidth - 24) / width, (space.clientHeight - 24) / (height * cropHeight));
     if (scale <= 0) return;
     Object.assign(view.style, { width: `${width * scale}px`, height: `${height * cropHeight * scale}px` });
     Object.assign(view.firstElementChild.style, {
       width: `${width * scale}px`, height: `${height * scale}px`,
       left: '0px', top: `${-top * height * scale}px`,
     });
+  }
+
+  function changeZoom(next) {
+    const stage = dialog.querySelector('.tb-stage');
+    const paper = dialog.querySelector('.tb-paper');
+    if (!stage || !paper) return;
+    const box = stage.getBoundingClientRect();
+    const before = paper.getBoundingClientRect();
+    const anchorX = (box.x + box.width / 2 - before.x) / before.width;
+    const anchorY = (box.y + box.height / 2 - before.y) / before.height;
+    zoomIndex = Math.max(0, Math.min(zoomLevels.length - 1, next));
+    layoutPage();
+    const after = paper.getBoundingClientRect();
+    stage.scrollLeft += after.x + after.width * anchorX - (box.x + box.width / 2);
+    stage.scrollTop += after.y + after.height * anchorY - (box.y + box.height / 2);
+    dialog.querySelector('[data-action="fit"]').textContent = `${Math.round(zoomLevels[zoomIndex] * 100)}%`;
+    dialog.querySelector('[data-action="zoom-out"]').disabled = zoomIndex === 0;
+    dialog.querySelector('[data-action="zoom-in"]').disabled = zoomIndex === zoomLevels.length - 1;
   }
 
   function syncTool() {
@@ -119,6 +196,7 @@ export async function openBoard({ request, isCurrent }) {
 
   async function showPage() {
     if (!isCurrent()) return dialog.close();
+    showingPages = false;
     const loadId = ++pageLoad;
     currentStroke = null;
     erasing = false;
@@ -127,37 +205,60 @@ export async function openBoard({ request, isCurrent }) {
     dialog.classList.add('tb-presenting');
     shell.innerHTML = header(title, true) + `<main class="tb-workspace">
       <aside class="tb-tools" aria-label="Tahta araçları">
-        ${tools.map(([id, icon, label]) => `<button type="button" data-tool="${id}" title="${label}" aria-label="${label}">${icon}</button>`).join('')}
-        <label title="Kalem rengi"><input type="color" data-color aria-label="Kalem rengi" value="${color}"></label>
-        <select data-thickness aria-label="Kalem kalınlığı"><option value="4">İnce</option><option value="8">Orta</option><option value="14">Kalın</option></select>
-        <button type="button" data-action="undo" title="Geri al" aria-label="Son çizimi geri al">↶</button>
+        <div class="tb-tool-bank">
+          ${tools.map(([id, glyph, label]) => `<button type="button" data-tool="${id}" title="${label}" aria-label="${label}">${icon(glyph)}<span>${label}</span></button>`).join('')}
+          <button type="button" data-action="undo" aria-label="Son çizimi geri al">${icon('undo')}<span>Geri al</span></button>
+        </div>
+        <div class="tb-pen-settings">
+          <label title="Kalem rengi"><input type="color" data-color aria-label="Kalem rengi" value="${color}"></label>
+          <select data-thickness aria-label="Kalem kalınlığı"><option value="4">İnce</option><option value="8">Orta</option><option value="14">Kalın</option></select>
+        </div>
       </aside>
-      <section class="tb-stage" aria-label="Kitap sayfası">
-        <div class="tb-paper"><div class="tb-original">
+      <section class="tb-stage" aria-label="Kitap sayfası" tabindex="0">
+        <div class="tb-paper-space"><div class="tb-paper"><div class="tb-original">
           <img draggable="false" alt="Ders kitabı, sayfa ${page.number}">
           <canvas width="${page.width}" height="${page.height}" aria-label="Çizim alanı"></canvas>
           ${area ? '' : page.areas.map((item, index) => {
             const [x, y, w, h] = item.rect.map(value => value * 100);
-            return `<button class="tb-area" type="button" data-area="${index}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${escapeText(item.label)} · büyüt"><span>${escapeText(item.label)} ↗</span></button>`;
+            return `<button class="tb-area" type="button" data-area="${index}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%" aria-label="${escapeText(item.label)} · büyüt"></button>`;
           }).join('')}
-        </div></div>
-        <p class="tb-page-status" role="status">Sayfa yükleniyor…</p>
+        </div></div></div>
       </section>
+      <p class="tb-page-status" role="status">Sayfa yükleniyor…</p>
     </main>
     <footer class="tb-footer">
-      ${area ? `<button type="button" data-action="whole">‹ Sayfaya dön</button>
-        <span>${escapeText(area.label)} · Sayfa ${page.number}</span>
-        ${theme.pages[pageIndex+1]?.areas.some(item => item.id === area.id) ? '<button type="button" data-action="continued">Etkinliğin devamı ›</button>' : ''}` :
-        `<button type="button" data-action="prev" ${pageIndex ? '' : 'disabled'}>‹ Önceki</button>
-        <select data-page aria-label="Sayfaya git">${theme.pages.map((item, index) =>
-          `<option value="${index}" ${index === pageIndex ? 'selected' : ''}>${item.supplement ? 'Kesme sayfası' : 'Sayfa'} ${item.number} · ${index+1}/${theme.pages.length}</option>`).join('')}</select>
-        <button type="button" data-action="next" ${pageIndex + 1 < theme.pages.length ? '' : 'disabled'}>Sonraki ›</button>`}
+      <nav class="tb-navigation" aria-label="Sayfa gezinme">
+        ${area ? `<button type="button" class="tb-nav-step" data-action="whole">${icon('left')}<span>Sayfaya dön</span></button>
+          <button type="button" class="tb-page-pill" data-action="pages">${icon('grid')}<span>Sayfa ${page.number}</span></button>
+          ${theme.pages[pageIndex+1]?.areas.some(item => item.id === area.id) ? `<button type="button" class="tb-nav-step" data-action="continued"><span>Devamı</span>${icon('right')}</button>` : ''}` :
+          `<button type="button" class="tb-nav-step" data-action="prev" ${pageIndex ? '' : 'disabled'}>${icon('left')}<span>Önceki</span></button>
+          <button type="button" class="tb-page-pill" data-action="pages" aria-label="Sayfa seç">${icon('grid')}<span>Sayfa ${page.number}</span></button>
+          <button type="button" class="tb-nav-step" data-action="next" ${pageIndex + 1 < theme.pages.length ? '' : 'disabled'}><span>Sonraki</span>${icon('right')}</button>`}
+      </nav>
+      <div class="tb-zoom" aria-label="Yakınlaştırma">
+        <button type="button" data-action="zoom-out" aria-label="Uzaklaştır" ${zoomIndex === 0 ? 'disabled' : ''}>${icon('minus')}</button>
+        <button type="button" data-action="fit" aria-label="Ekrana sığdır" title="Ekrana sığdır">${Math.round(zoomLevels[zoomIndex] * 100)}%</button>
+        <button type="button" data-action="zoom-in" aria-label="Yakınlaştır" ${zoomIndex === zoomLevels.length - 1 ? 'disabled' : ''}>${icon('plus')}</button>
+      </div>
     </footer>`;
     dialog.querySelector('[data-thickness]').value = String(thickness);
     syncTool();
     layoutPage();
     renderInk();
     const canvas = dialog.querySelector('canvas');
+    const stage = dialog.querySelector('.tb-stage');
+    let pan;
+    stage.onpointerdown = e => {
+      if (tool !== 'hand' || e.pointerType === 'touch' || e.button !== 0) return;
+      pan = [e.clientX + stage.scrollLeft, e.clientY + stage.scrollTop];
+      stage.setPointerCapture(e.pointerId);
+    };
+    stage.onpointermove = e => {
+      if (!pan) return;
+      stage.scrollLeft = pan[0] - e.clientX;
+      stage.scrollTop = pan[1] - e.clientY;
+    };
+    stage.onlostpointercapture = () => { pan = null; };
     const point = e => {
       const rect = canvas.getBoundingClientRect();
       return [(e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height];
@@ -168,7 +269,7 @@ export async function openBoard({ request, isCurrent }) {
       if (hit >= 0) list.splice(hit, 1);
     }
     canvas.onpointerdown = e => {
-      if (tool === 'focus' || !e.isPrimary || e.button !== 0) return;
+      if (['focus', 'hand'].includes(tool) || !e.isPrimary || e.button !== 0) return;
       canvas.setPointerCapture(e.pointerId);
       if (tool === 'erase') {
         erasing = true;
@@ -198,7 +299,10 @@ export async function openBoard({ request, isCurrent }) {
       if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
       img.src = signedPage.url;
       await img.decode();
-      if (loadId === pageLoad) status.hidden = true;
+      if (loadId === pageLoad && dialog.open && isCurrent()) {
+        status.hidden = true;
+        rememberPage();
+      }
     } catch {
       pageUrls.delete(page.number);
       if (loadId === pageLoad) status.innerHTML = '<button type="button" data-action="retry">Sayfa açılamadı · Tekrar dene</button>';
@@ -227,14 +331,18 @@ export async function openBoard({ request, isCurrent }) {
     }
     if (button.dataset.theme !== undefined) {
       theme = book.themes[Number(button.dataset.theme)];
-      pageIndex = 0;
       tool = 'focus';
-      void showPage();
-      fullscreen();
+      showPagePicker();
+      return;
+    }
+    if (button.dataset.jump !== undefined) {
+      moveTo(Number(button.dataset.jump));
+      if (!document.fullscreenElement) fullscreen();
       return;
     }
     if (button.dataset.area !== undefined) {
       area = getPage().areas[Number(button.dataset.area)];
+      zoomIndex = 1;
       void showPage();
       return;
     }
@@ -245,14 +353,35 @@ export async function openBoard({ request, isCurrent }) {
     }
     switch (button.dataset.action) {
       case 'close': dialog.close(); break;
-      case 'back': theme ? showThemes() : showGrades(); break;
+      case 'back':
+        if (showingPages && dialog.dataset.fromPresentation === 'true') void showPage();
+        else if (theme && showingPages) showThemes();
+        else if (theme) showPagePicker(true);
+        else showGrades();
+        break;
       case 'fullscreen': fullscreen(); break;
-      case 'prev': pageIndex--; void showPage(); break;
-      case 'next': pageIndex++; void showPage(); break;
-      case 'whole': area = null; void showPage(); break;
+      case 'resume': {
+        const last = book.themes.find(item => item.id === positions.lastTheme);
+        const saved = last?.pages.findIndex(item => item.number === positions[last.id]);
+        if (last && saved >= 0) {
+          theme = last;
+          tool = 'focus';
+          moveTo(saved);
+          if (!document.fullscreenElement) fullscreen();
+        }
+        break;
+      }
+      case 'prev': moveTo(pageIndex - 1); break;
+      case 'next': moveTo(pageIndex + 1); break;
+      case 'pages': showPagePicker(true); break;
+      case 'whole': moveTo(pageIndex); break;
+      case 'zoom-out': changeZoom(zoomIndex - 1); break;
+      case 'zoom-in': changeZoom(zoomIndex + 1); break;
+      case 'fit': changeZoom(1); break;
       case 'continued': {
         const id = area.id;
         pageIndex++;
+        zoomIndex = 1;
         area = getPage().areas.find(item => item.id === id);
         void showPage();
         break;
@@ -265,7 +394,6 @@ export async function openBoard({ request, isCurrent }) {
     const input = event.target;
     if (input.matches('[data-color]')) color = input.value;
     if (input.matches('[data-thickness]')) thickness = Number(input.value);
-    if (input.matches('[data-page]')) { pageIndex = Number(input.value); void showPage(); }
   });
   const resize = new ResizeObserver(layoutPage);
   resize.observe(shell);
