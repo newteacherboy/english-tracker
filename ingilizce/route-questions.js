@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["I think robots will help us.", "Bence robotlar bize yardım edecek.", "0839"],
+ ["futuristic", "geleceğe yönelik", "assets/word-images/dec2026-p94/512/futuristic-b5e3d5b74f4c.webp"],
+ ["time travel", "zaman yolculuğu", "assets/word-images/dec2026-p94/512/time-travel-198e14002600.webp"],
+ ["high-resolution", "yüksek çözünürlüklü", "assets/word-images/dec2026-p94/512/high-resolution-e84abbeceee0.webp"],
+ ["superhero", "süper kahraman", "assets/word-images/dec2026-p94/512/superhero-a7dffd527b83.webp"],
  ["Which ingredients do you need?", "Hangi malzemelere ihtiyacın var?", "2874"],
  ["How do you make this sauce?", "Bu sosu nasıl yaparsın?", "assets/word-images/dec2026-p93/512/how-do-you-make-this-sauce-6d057f4e1ae2.webp"],
  ["She usually cooks fish.", "O genellikle balık pişirir.", "assets/word-images/dec2026-p93/512/she-usually-cooks-fish-4c731c12cef3.webp"],
