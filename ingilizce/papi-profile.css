@@ -126,3 +126,122 @@ dialog.dm-weekly-story{position:fixed;inset:auto 0 0;margin:0 auto;width:min(100
 .dm-weekly-story [role=status]{margin:5px 0;color:#8b2c23;font-size:13px}
 .dm-weekly-story [data-share]{margin:9px auto 0}
 .dm-weekly-story [data-share]:disabled{opacity:.55}
+
+/* This profile card owns its layout without the legacy horizontal card classes. */
+#rtProfileBackdrop .dm-centre-b-hero {
+  box-sizing:border-box;
+  position:relative;
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-content:start;
+  gap:11px;
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+  padding:14px clamp(12px,4vw,23px) 20px;
+  border:1px solid #ded0f5;
+  border-radius:25px;
+  background:radial-gradient(ellipse at 50% 0%,#f8f3ff 0%,#efe5fd 50%,#dfd0fb 100%);
+  box-shadow:0 4px 10px #68509f22;
+  color:#1c1740;
+}
+#rtProfileBackdrop .dm-centre-b-head {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:6px;
+}
+#rtProfileBackdrop .dm-centre-b-head h2 {
+  margin:0;
+  color:inherit;
+  font:950 clamp(17px,5vw,26px)/1.1 Nunito,system-ui,sans-serif;
+}
+#rtProfileBackdrop .dm-centre-b-portrait {
+  display:grid;
+  place-items:center;
+  padding:2px 9px 3px;
+}
+#rtProfileBackdrop .dm-centre-b-frame {
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:clamp(138px,min(48vw,28dvh),226px);
+  aspect-ratio:1;
+  border-radius:50%;
+  padding:4px;
+  background:linear-gradient(145deg,#fff0a8,#efad32 72%,#be761f);
+  box-shadow:0 4px 0 #c59133,0 6px 15px #5240933b;
+}
+#rtProfileBackdrop .dm-centre-b-frame .dm-centre-b-avatar {
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:100%;
+  border-radius:50%;
+  background:#b9e9fa;
+}
+#rtProfileBackdrop .dm-centre-b-avatar > :is(img,svg) { width:100%;height:100%;aspect-ratio:1;object-fit:cover;border-radius:50%; }
+#rtProfileBackdrop .dm-centre-b-frame .dm-centre-b-edit {
+  position:absolute;
+  right:1px;
+  bottom:0;
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  color:#24174b;
+  background:#fff;
+  border:2px solid #eadff8;
+  border-radius:50%;
+  z-index:2;
+  box-shadow:0 2px 6px #36266632;
+}
+#rtProfileBackdrop .dm-centre-b-edit svg { width:18px;height:18px; }
+#rtProfileBackdrop .dm-centre-b-copy {
+  display:grid;
+  justify-items:center;
+  gap:6px;
+  width:min(100%,370px);
+  min-width:0;
+  text-align:center;
+}
+#rtProfileBackdrop .dm-centre-b-name {
+  display:block;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  font:950 clamp(24px,7vw,35px)/1.1 Nunito,system-ui,sans-serif;
+}
+#rtProfileBackdrop .dm-centre-b-level {
+  display:inline-flex;
+  align-items:center;
+  padding:4px 14px;
+  border-radius:999px;
+  background:#fff0cb;
+  color:#241a43;
+  font:900 14px Nunito,system-ui,sans-serif;
+}
+#rtProfileBackdrop .dm-centre-b-progress {
+  position:relative;
+  box-sizing:border-box;
+  width:100%;
+  height:28px;
+  border:2px solid #fff;
+  border-radius:999px;
+  overflow:hidden;
+  background:#e9dff8;
+}
+#rtProfileBackdrop .dm-centre-b-progress-fill {
+  position:absolute;
+  inset:0 auto 0 0;
+  width:var(--pa-progress);
+  border-radius:inherit;
+  background:linear-gradient(#ffdf70,#f6a525);
+}
+#rtProfileBackdrop .dm-centre-b-hero .dm-bm-story-cta { width:min(100%,345px); }
+html[data-dm-theme="night"] #rtProfileBackdrop .dm-centre-b-hero {
+  background:radial-gradient(ellipse at 50% 0%,#49396b,#302449 80%);
+  border-color:#594179;
+  color:#fff7ff;
+}
