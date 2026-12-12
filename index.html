@@ -191,6 +191,13 @@ footer a:hover{text-decoration:underline}
 </style>
 <link rel="stylesheet" href="/landing/oyun-vitrini-layout.css?v=parkur">
 <link rel="stylesheet" href="/landing/parkur-vitrini.css">
+<style>
+.v-role-papi.is-speaking .p-jaw{animation:rolePapiJaw .23s ease-in-out infinite alternate}
+.v-role-papi.is-speaking .p-mouth{animation:rolePapiMouth .23s ease-in-out infinite alternate}
+@keyframes rolePapiJaw{from{transform:translateY(1px)}to{transform:translateY(10px)}}
+@keyframes rolePapiMouth{from{transform:scaleY(.2)}to{transform:scaleY(1.1)}}
+@media(prefers-reduced-motion:reduce){.v-role-papi.is-speaking .p-jaw,.v-role-papi.is-speaking .p-mouth{animation:none}}
+</style>
 <script src="/ingilizce/holiday-splashes/papi-intro.js?v=20261206-winter"></script>
 <script src="/ingilizce/papi-mascot.js"></script>
 </head>
@@ -400,7 +407,16 @@ footer a:hover{text-decoration:underline}
     }
   };
   var rolePapiMood=0;
+  var roleSpeech=null,roleSpeechTimer=0;
+  function stopRoleSpeech(){
+    var active=roleSpeech;
+    roleSpeech=null;
+    clearTimeout(roleSpeechTimer);
+    document.querySelector('.v-role-papi')?.classList.remove('is-speaking');
+    if(active&&window.speechSynthesis)window.speechSynthesis.cancel();
+  }
   function renderRole(key){
+    stopRoleSpeech();
     var d=roles[key]||roles.ogrenci;
     var live=key==='ogrenci'&&window.DMPapi?.html?.('merhaba');
     var papi=key==='ogrenci'&&(window.dmPapiSplash?.characterMarkup?.()||live);
@@ -421,11 +437,26 @@ footer a:hover{text-decoration:underline}
       var index=rolePapiMood++%moods.length;
       window.DMPapi?.react(button,moods[index],0);
       button.querySelector('span').textContent=labels[index];
+      stopRoleSpeech();
+      button.classList.add('is-speaking');
+      roleSpeechTimer=setTimeout(function(){button.classList.remove('is-speaking');},1800);
       if(window.speechSynthesis&&window.SpeechSynthesisUtterance){
         var message=new SpeechSynthesisUtterance(labels[index]);
         message.lang='tr-TR';
-        speechSynthesis.cancel();
-        speechSynthesis.speak(message);
+        roleSpeech=message;
+        message.onstart=function(){
+          if(roleSpeech!==message)return;
+          clearTimeout(roleSpeechTimer);
+          button.classList.add('is-speaking');
+          roleSpeechTimer=setTimeout(function(){button.classList.remove('is-speaking');},6000);
+        };
+        message.onend=message.onerror=function(){
+          if(roleSpeech!==message)return;
+          roleSpeech=null;
+          clearTimeout(roleSpeechTimer);
+          button.classList.remove('is-speaking');
+        };
+        try{window.speechSynthesis.speak(message);}catch(e){roleSpeech=null;}
       }
     };
   }
