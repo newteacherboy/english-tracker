@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["patterned", "desenli", "assets/word-images/dec2026-p103/512/patterned-c62a22e12753.webp"],
+ ["vintage", "eski dönem tarzında", "assets/word-images/dec2026-p103/512/vintage-b1795253b0a3.webp"],
+ ["smart casual", "şık ve rahat giyim", "assets/word-images/dec2026-p103/512/smart-casual-477a0e661a4d.webp"],
+ ["elegant", "zarif görünümlü", "assets/word-images/dec2026-p103/512/elegant-1c3967d9064d.webp"],
+ ["well-dressed", "iyi giyimli", "assets/word-images/dec2026-p103/512/elegant-1c3967d9064d.webp"],
  ["acne", "akne", "assets/word-images/dec2026-p102/512/acne-65832dd383ed.webp"],
  ["allergic reaction", "alerjik tepki", "assets/word-images/dec2026-p102/512/allergic-reaction-ab18572477f8.webp"],
  ["allergy", "alerji", "assets/word-images/dec2026-p102/512/allergic-reaction-ab18572477f8.webp"],
