@@ -14,7 +14,21 @@
 @keyframes dm-notice-panel{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dm-game-notice *{animation:none!important}}
 
-#dmGamePublisher{width:min(480px,calc(100% - 28px));max-height:90dvh;padding:22px;border:0;border-radius:20px;color:#192234;background:#fff}
+body > dialog#dmGamePublisher[open] {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  box-sizing:border-box;
+  width:min(480px,calc(100% - 28px));
+  max-height:calc(100dvh - 28px);
+  overflow:auto;
+  overscroll-behavior:contain;
+  padding:22px;
+  border:0;
+  border-radius:20px;
+  color:#192234;
+  background:#fff;
+}
 #dmGamePublisher::backdrop{background:#10182ab8}
 #dmGamePublisher label{display:grid;gap:5px;margin:12px 0;font-weight:700}
 #dmGamePublisher :is(select,input,textarea){width:100%;padding:9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
