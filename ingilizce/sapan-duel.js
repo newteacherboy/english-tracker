@@ -144,7 +144,9 @@
     game()?.closeDuel();
     const oppName = match.opponent || 'Rakibin';
     const nextData = {
-      subtitle: oppName + ' henüz oynuyor. Bitirince sonuç ekranı otomatik açılacak.',
+      subtitle: match.opponentAway
+        ? oppName + ' oyundan ayrıldı! 5 sn içinde dönmezse sen kazanacaksın…'
+        : oppName + ' henüz oynuyor. Bitirince sonuç ekranı otomatik açılacak.',
       myScore: (match.myXP || 0) + ' XP',
       myDetail: '✓ 5/5 tamamlandı',
       theirScore: (match.theirXP || 0) + ' XP',
@@ -201,8 +203,15 @@
         panel = invite.el;
         s.inviteClock = invite.clock;
       } else if (match.state === 'finished') {
-        const outcome = match.myXP > match.theirXP ? 'win' : match.myXP === match.theirXP ? 'draw' : 'lose';
+        const outcome = match.outcome || (match.myXP > match.theirXP ? 'win' : match.myXP === match.theirXP ? 'draw' : 'lose');
         const oppName = match.opponent || 'Rakip';
+        const forfeitSub = match.forfeit
+          ? (match.forfeitBy === 'opponent' && outcome === 'win'
+              ? oppName + ' oyundan ayrıldığı için hükmen kazandın!'
+              : match.forfeitBy === 'me' && outcome !== 'win'
+                ? 'Oyundan ayrıldığın için hükmen kaybettin.'
+                : '')
+          : '';
         const wasPractice = !!s.practice;
         const wasTeam = !!s.team;
         const matchOwner = s.owner;
@@ -214,6 +223,7 @@
             outcome,
             gameBadge: '🎯 Sapan Düellosu',
             meta: TOTAL_ROUNDS + ' Soru',
+            ...(forfeitSub ? { subtitle: forfeitSub } : {}),
             myName: lobby.who() || 'Sen',
             opponentName: oppName,
             myScore: (match.myXP || 0) + ' XP',
@@ -397,7 +407,7 @@
     if (match.state !== 'playing' || s.round == null) return;
     const seconds = Math.max(0, Math.ceil((s.roundUntil - Date.now()) / 1000));
     const status = s.shotFired ? 'Atış sonucu hesaplanıyor…' : 'Soru ' + (s.round + 1) + '/' + TOTAL_ROUNDS + ' · Papi’yi fırlat · ' + seconds + ' sn';
-    const rival = (match.opponent || 'Rakip') + ' ' + (match.theirXP || 0) + ' XP (' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ')';
+    const rival = (match.opponent || 'Rakip') + ' ' + (match.theirXP || 0) + ' XP (' + (match.theirRound || 0) + '/' + TOTAL_ROUNDS + ')' + (match.opponentAway ? ' · ayrıldı (5 sn)' : '');
     game()?.showDuelStatus(status + '   ·   Sen ' + (match.myXP || 0) + ' XP   ·   ' + rival);
   }
 
@@ -608,6 +618,18 @@
       void poll(s);
     }
   }, 500);
+
+  function sendSapanAway() {
+    const s = session;
+    if (!s || s.practice || !s.id || s.match?.state !== 'playing' || (s.match.myRound || 0) >= TOTAL_ROUNDS) return;
+    lobby.keepaliveRpc?.('dm_sapan_duel', { p_op: 'presence', p_id: s.id, p_data: { away: true } }, s.owner);
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) sendSapanAway();
+    else if (session && !session.practice && session.match?.state === 'playing') { session.next = 0; void poll(session); }
+  });
+  window.addEventListener('pagehide', sendSapanAway);
+  window.addEventListener('beforeunload', sendSapanAway);
 
   window.dmSapanDuel = { start: options => invite(null, options), startPapi, choose, invite, openInvite, receive, busy: () => !!session || !!inviting || !!purchase };
 })();

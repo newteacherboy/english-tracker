@@ -1,6 +1,6 @@
 (()=>{'use strict';
  const endpoint='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api',mode=!!window.dmTeacherPortalMode,smartboardMode=!!window.dmSmartboardMode;
- function saveState(s){sessionStorage.setItem('dm_tp_session',JSON.stringify(s));if(mode)window.dmTeacherGrade7Games=smartboardMode||s.route==='games';if(!s?.smartboard){try{window.dmTeacherDevice?.remember(s);}catch(error){if(error.name!=='QuotaExceededError')throw error;}}}
+ function saveState(s){const raw=JSON.stringify(s);try{sessionStorage.setItem('dm_tp_session',raw);}catch(error){if(error.name!=='QuotaExceededError')throw error;for(const k of Object.keys(sessionStorage))if(k.startsWith('dm_tp_data:'))sessionStorage.removeItem(k);sessionStorage.setItem('dm_tp_session',raw);}if(mode)window.dmTeacherGrade7Games=smartboardMode||s.route==='games';if(!s?.smartboard){try{window.dmTeacherDevice?.remember(s);}catch(error){if(error.name!=='QuotaExceededError')throw error;}}}
  function rememberRoute(route){const s=state();if(s){s.route=route;saveState(s);}}
  const state=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null');}catch{return null;}};
  // Direct calls keep owner, participant and personal tokens explicit.

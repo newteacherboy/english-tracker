@@ -9,10 +9,11 @@
  const storage=window.localStorage,ss=window.sessionStorage,KEY='dm_teacher_sessions_v1',ACTIVE='dm_last_account_v1';
  const valid=s=>s&&typeof s.teacherToken==='string'&&s.teacherToken&&typeof s.name==='string'&&s.participant?.token&&s.participant?.name;
  const read=()=>{try{const a=JSON.parse(storage.getItem(KEY)||'[]');return Array.isArray(a)?a.filter(valid):[];}catch{return [];}};
- const write=a=>storage.setItem(KEY,JSON.stringify(a));
- function remember(s,active=true){if(!valid(s))return;write([s,...read().filter(x=>x.teacherToken!==s.teacherToken&&x.name!==s.name)]);if(active)storage.setItem(ACTIVE,JSON.stringify({kind:'teacher',token:s.teacherToken}));}
+ const safeSet=(k,v)=>{try{storage.setItem(k,v);return true;}catch(e){if(e?.name==='QuotaExceededError')return false;throw e;}};
+ const write=a=>safeSet(KEY,JSON.stringify(a));
+ function remember(s,active=true){if(!valid(s))return;write([s,...read().filter(x=>x.teacherToken!==s.teacherToken&&x.name!==s.name)]);if(active)safeSet(ACTIVE,JSON.stringify({kind:'teacher',token:s.teacherToken}));}
  function forget(token){write(read().filter(x=>x.teacherToken!==token));try{const last=JSON.parse(storage.getItem(ACTIVE)||'null');if(last?.token===token)storage.removeItem(ACTIVE);}catch{}}
- function personal(){storage.setItem(ACTIVE,JSON.stringify({kind:'personal'}));}
+ function personal(){safeSet(ACTIVE,JSON.stringify({kind:'personal'}));}
  function leave(){
   personal();const old=ss.getItem('dm_tp_previous_teacher');if(old)ss.setItem('ing_ogr_token',old);else ss.removeItem('ing_ogr_token');
   for(const k of ['dm_tp_previous_teacher_saved','dm_tp_previous_teacher','dm_tp_session','dm_tp_pending'])ss.removeItem(k);
@@ -126,7 +127,7 @@
   window.dmSmartboardMode=true;
   document.documentElement.classList.add('dm-smartboard-mode');
  }else{
-  window.dmTeacherDevice.remember(state);
+  try{window.dmTeacherDevice.remember(state);}catch(error){if(error?.name!=='QuotaExceededError')throw error;}
  }
  // Classroom game checks use a virtual allowance; the real wallet is never changed.
  Object.defineProperty(window,'genelEnerjiKalan',{configurable:true,get:()=>25,set:()=>{}});

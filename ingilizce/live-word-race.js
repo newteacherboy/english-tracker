@@ -27,6 +27,8 @@ function releaseInvite(session) {
 function close(session = current) {
   if (!session || session !== current) return;
   current = null;
+  session.presenceStop?.();
+  session.presenceStop = null;
   releaseInvite(session);
   clearInterval(session.clock);
   clearTimeout(session.frameTimer);
@@ -37,8 +39,10 @@ function close(session = current) {
 
 function finishStop(session) {
   if (session.finished && !session.result && session.lanes) duel.toast('Sonucun arka planda doğrulanıyor.');
+  const forfeitingLive = !session.seeking && !session.finished && session.id && session.match?.mode === 'live';
   close(session);
   if (session.seeking && session.id) void call('cancel',session.id,null,session.owner).catch(() => {});
+  else if (forfeitingLive) void call('cancel',session.id,null,session.owner).catch(() => {});
 }
 
 function stop(session) {
@@ -227,6 +231,57 @@ function scheduleFrame(session,match,canvasOnly = false) {
     if (!session.ready) frameFailed(session,frame);
   },12000);
   session.el.append(frame);
+  if (match.mode === 'live' && session.id) startRacePresence(session, match);
+}
+
+function startRacePresence(session, match) {
+  session.presenceStop?.();
+  let stopped = false, busy = false, lastAway = false;
+  const sendAway = () => {
+    if (stopped || session.finished) return;
+    duel.keepaliveRpc?.('dm_word_race', {p_op:'presence', p_race:session.id, p_data:{away:true}}, session.owner);
+  };
+  const ping = async () => {
+    if (stopped || busy || document.hidden || !active(session) || session.finished) return;
+    busy = true;
+    try {
+      const d = await call('presence', session.id, {away:false}, session.owner);
+      if (stopped || !active(session) || session.finished) return;
+      if (d?.ok && d.state === 'finished') {
+        session.finished = true;
+        stopPresence();
+        await presentRaceResult(session, d);
+        return;
+      }
+      const away = !!d?.opponentAway;
+      if (away !== lastAway) {
+        lastAway = away;
+        if (away) duel.toast((match.opponent || 'Rakibin') + ' oyundan ayrıldı! 5 sn içinde dönmezse kazanacaksın…');
+      }
+    } catch {} finally {
+      busy = false;
+    }
+  };
+  const onVis = () => {
+    if (stopped) return;
+    if (document.hidden) sendAway();
+    else void ping();
+  };
+  const onUnload = () => sendAway();
+  document.addEventListener('visibilitychange', onVis);
+  window.addEventListener('pagehide', onUnload);
+  window.addEventListener('beforeunload', onUnload);
+  const tick = setInterval(() => { void ping(); }, 2000);
+  void ping();
+  function stopPresence() {
+    if (stopped) return;
+    stopped = true;
+    clearInterval(tick);
+    document.removeEventListener('visibilitychange', onVis);
+    window.removeEventListener('pagehide', onUnload);
+    window.removeEventListener('beforeunload', onUnload);
+  }
+  session.presenceStop = stopPresence;
 }
 
 async function showMatch(session,match) {
@@ -578,9 +633,67 @@ function choose(kind,anchor) {
   document.addEventListener('dm:logout',()=>closeChooser(),{signal});
 }
 
+async function presentRaceResult(session, d) {
+  session.result = d;
+  if (session.team) {
+    const credit = await duel.rpc('dm_team_duel_credit',{p_duel:session.id},session.owner,8000).catch(() => null);
+    if (token() !== session.owner) return;
+    d.teamPoints = Number(credit?.points) || 0;
+    if (d.teamPoints) window.dmTeam?.refreshScores?.();
+  }
+  if (d.yo) {
+    window.dmApplyRewardState?.(d.yo,duel.who());
+    window.dmRewardFx?.result(d,'race:'+session.id);
+    window.dmProgression?.refresh?.(true);
+    document.dispatchEvent(new Event('dm:state'));
+  }
+  if (active(session)) {
+    if (window.dmDuelResult) {
+      const wasPapi = session.match?.mode === 'papi' || d.opponent === 'Papi';
+      const wasTeam = !!session.team;
+      const myDist = Math.round(Number(d.me?.distance ?? d.me?.score ?? 0));
+      const theirDist = Math.round(Number(d.them?.distance ?? d.them?.score ?? 0));
+      const myCorr = typeof d.me?.correct === 'number' ? d.me.correct + ' doğru' : '';
+      const theirCorr = typeof d.them?.correct === 'number' ? d.them.correct + ' doğru' : '';
+      const oppName = d.opponent || (wasPapi ? 'Papi' : 'Rakibin');
+      const subtitle = d.forfeit
+        ? (d.forfeitBy === 'opponent' && d.outcome === 'win'
+            ? oppName + ' oyundan ayrıldığı için hükmen kazandın!'
+            : d.forfeitBy === 'me' && d.outcome !== 'win'
+              ? 'Oyundan ayrıldığın için hükmen kaybettin.'
+              : undefined)
+        : undefined;
+      close(session);
+      window.dmDuelResult.open({
+        outcome: d.outcome === 'win' ? 'win' : d.outcome === 'draw' ? 'draw' : 'lose',
+        gameBadge: '🏁 Kelime Yarışı',
+        meta: wasPapi ? 'Papi Yarışı' : 'Canlı Yarış',
+        ...(subtitle ? { subtitle } : {}),
+        myName: duel.who() || 'Sen',
+        opponentName: oppName,
+        myScore: myDist + ' m',
+        theirScore: theirDist + ' m',
+        myDetail: myCorr,
+        theirDetail: theirCorr,
+        xp: Number(d.xp || 0),
+        gold: Number(d.gold || 0),
+        teamPoints: Number(d.teamPoints || 0),
+        noRewardNote: 'Kazanırsan 300 XP + 50 altın kazanırsın!',
+        againLabel: wasPapi ? '🔄 Papi ile Tekrar Yarış' : '🔄 Tekrar Yarış',
+        closeLabel: (document.getElementById('dmDuelHome') && !document.getElementById('dmDuelHome').hidden) ? 'Düelloya Dön' : 'Kaldığın Yere Dön',
+        onAgain: () => void start(wasPapi ? 'papi' : 'search', null, null, null, { team: wasTeam })
+      });
+    } else {
+      sendFrame(session,'result',{result:d});
+    }
+  }
+}
+
 async function finish(session,lanes) {
   if (session.finished) return;
   session.finished = true;
+  session.presenceStop?.();
+  session.presenceStop = null;
   session.lanes = lanes;
   const stopAt = Date.now()+125000;
   let submitted = false;
@@ -589,50 +702,7 @@ async function finish(session,lanes) {
     if (d?.ok) {
       submitted = !!d.me?.played;
       if (d.state === 'finished') {
-        session.result = d;
-        if (session.team) {
-          const credit = await duel.rpc('dm_team_duel_credit',{p_duel:session.id},session.owner,8000).catch(() => null);
-          if (token() !== session.owner) return;
-          d.teamPoints = Number(credit?.points) || 0;
-          if (d.teamPoints) window.dmTeam?.refreshScores?.();
-        }
-        if (d.yo) {
-          window.dmApplyRewardState?.(d.yo,duel.who());
-          window.dmRewardFx?.result(d,'race:'+session.id);
-          window.dmProgression?.refresh?.(true);
-          document.dispatchEvent(new Event('dm:state'));
-        }
-        if (active(session)) {
-          if (window.dmDuelResult) {
-            const wasPapi = session.match?.mode === 'papi' || d.opponent === 'Papi';
-            const wasTeam = !!session.team;
-            const myDist = Math.round(Number(d.me?.distance ?? d.me?.score ?? 0));
-            const theirDist = Math.round(Number(d.them?.distance ?? d.them?.score ?? 0));
-            const myCorr = typeof d.me?.correct === 'number' ? d.me.correct + ' doğru' : '';
-            const theirCorr = typeof d.them?.correct === 'number' ? d.them.correct + ' doğru' : '';
-            close(session);
-            window.dmDuelResult.open({
-              outcome: d.outcome === 'win' ? 'win' : d.outcome === 'draw' ? 'draw' : 'lose',
-              gameBadge: '🏁 Kelime Yarışı',
-              meta: wasPapi ? 'Papi Yarışı' : 'Canlı Yarış',
-              myName: duel.who() || 'Sen',
-              opponentName: d.opponent || (wasPapi ? 'Papi' : 'Rakibin'),
-              myScore: myDist + ' m',
-              theirScore: theirDist + ' m',
-              myDetail: myCorr,
-              theirDetail: theirCorr,
-              xp: Number(d.xp || 0),
-              gold: Number(d.gold || 0),
-              teamPoints: Number(d.teamPoints || 0),
-              noRewardNote: 'Kazanırsan 300 XP + 50 altın kazanırsın!',
-              againLabel: wasPapi ? '🔄 Papi ile Tekrar Yarış' : '🔄 Tekrar Yarış',
-              closeLabel: (document.getElementById('dmDuelHome') && !document.getElementById('dmDuelHome').hidden) ? 'Düelloya Dön' : 'Kaldığın Yere Dön',
-              onAgain: () => void start(wasPapi ? 'papi' : 'search', null, null, null, { team: wasTeam })
-            });
-          } else {
-            sendFrame(session,'result',{result:d});
-          }
-        }
+        await presentRaceResult(session, d);
         return;
       }
     } else if (d && !d.early) {

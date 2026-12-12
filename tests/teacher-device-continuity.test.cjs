@@ -121,3 +121,16 @@ test('a previously signed-in teacher whose branch is pending resumes only the li
  assert.equal(reopened.w.dmTeacherDevice.list().length,0);assert.equal(reopened.session.getItem('dm_tp_session'),null);
  assert.deepEqual(reopened.calls.at(-1),['replace','./']);
 });
+test('teacher code login still enters teacher portal when localStorage is full (QuotaExceededError)',()=>{
+ const quotaError=()=>{const err=new Error('quota exceeded');err.name='QuotaExceededError';return err;};
+ const fullNative=storage({ing_token:'personal-token',ing_aktifOgrenci:'Ada'});
+ fullNative.setItem=()=>{throw quotaError();};
+ const session=storage({dm_tp_session:JSON.stringify(portal)});
+ const opened=page(fullNative,session,'?ogretmen=1');
+ assert.equal(opened.w.dmTeacherPortalMode,true);
+ assert.equal(opened.w.dmTeacherPortalSession.teacherToken,'owner-token');
+ assert.equal(opened.w.localStorage.getItem('ing_token'),'preview-token');
+ assert.equal(fullNative.getItem('ing_token'),'personal-token');
+ opened.w.dmTeacherDevice.leave();
+ assert.equal(opened.session.getItem('dm_tp_session'),null);
+});
