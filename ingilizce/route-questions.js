@@ -60,6 +60,10 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["hospitality", "misafirperverlik", "assets/word-images/dec2026-p90/512/hospitality-1d1e2ef82215.webp"],
+ ["lunar", "Ay ile ilgili", "assets/word-images/dec2026-p90/512/lunar-5cb9e2e6710c.webp"],
+ ["tropical", "tropikal", "assets/word-images/dec2026-p90/512/tropical-53694eb9eaa8.webp"],
+ ["texture", "doku", "assets/word-images/dec2026-p90/512/texture-f140c6b1b8f9.webp"],
  ["creamy", "kremalı", "assets/word-images/dec2026-p89/512/creamy-44a495befbd2.webp"],
  ["grilled", "ızgara edilmiş", "assets/word-images/dec2026-p89/512/grilled-6a00d0f1ed67.webp"],
  ["grilled", "ızgarada pişirilmiş", "assets/word-images/dec2026-p89/512/grilled-6a00d0f1ed67.webp"],
