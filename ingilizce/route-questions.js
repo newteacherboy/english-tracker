@@ -60,6 +60,11 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["acne", "akne", "assets/word-images/dec2026-p102/512/acne-65832dd383ed.webp"],
+ ["allergic reaction", "alerjik tepki", "assets/word-images/dec2026-p102/512/allergic-reaction-ab18572477f8.webp"],
+ ["allergy", "alerji", "assets/word-images/dec2026-p102/512/allergic-reaction-ab18572477f8.webp"],
+ ["breathe", "nefes almak", "assets/word-images/dec2026-p102/512/breathe-11afae2d7b03.webp"],
+ ["A short walk can improve your mood.", "Kısa bir yürüyüş moralini düzeltebilir.", "assets/word-images/dec2026-p102/512/a-short-walk-can-improve-your-mood-cde51aee0079.webp"],
  ["mind mapping", "zihin haritası oluşturma", "assets/word-images/dec2026-p101/512/mind-mapping-6442e9cfb677.webp"],
  ["You should draw a mind map before revising.", "Tekrar yapmadan önce bir zihin haritası çizmelisin.", "assets/word-images/dec2026-p101/512/mind-mapping-6442e9cfb677.webp"],
  ["check progress", "ilerlemeyi kontrol etmek", "assets/word-images/dec2026-p101/512/check-progress-12083206b25b.webp"],
