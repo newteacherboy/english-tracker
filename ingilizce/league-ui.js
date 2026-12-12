@@ -75,7 +75,7 @@ function virtualMemberAvatar(bot,size=44,kind='modal'){
  const tier=virtualTier(bot),cls=kind==='friends'?'fr-avatar fr-papi-leader':kind==='league'?'dm-lig-avatar dm-lig-papi':'dm-virtual-member-avatar';
  return '<span class="'+cls+'" '+avatarAttrs('',tier)+' style="--size:'+size+'px;--avatar-size:'+size+'px;--virtual-member-size:'+size+'px">'+virtualAvatar(bot,size)+'</span>';
 }
-function avatar(name,size=38,virtual=false,tier,papi){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=window.dmPapiProfile?.markup(papi,size)||window.karakterSvg?.(name,size)||'';}catch{}
+function avatar(name,size=38,virtual=false,tier,papi){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=(norm(name)===norm(who()) && window.dmPapiProfile?.markup(window.dmPapiProfile.current(),size))||window.dmPapiProfile?.markup(papi,size)||window.karakterSvg?.(name,size)||'';}catch{}
  if(!html){const icon=window.ogrenciMaskotSec?.(name)||'🦜';html='<span aria-hidden="true">'+esc(icon)+'</span>';}
  return '<span class="dm-lig-avatar" '+avatarAttrs(name,tier)+' style="--size:'+size+'px">'+html+'</span>';
 }

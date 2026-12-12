@@ -24,3 +24,31 @@ dialog.dm-papi-profile::backdrop{background:#10203895}
 .dm-papi-shop-card{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;border:1px solid #f4cc83;border-radius:20px;background:linear-gradient(120deg,#fff3d5,#fffaf1);color:#50330b;width:100%;text-align:left;font:inherit;cursor:pointer}
 .dm-papi-shop-card strong,.dm-papi-shop-card small{display:block}
 @media(max-width:500px){dialog.dm-papi-profile{border-radius:0;height:100dvh}}
+
+/* Profile portraits share the existing membership frames. */
+html body #rtProfileBackdrop .pa-cards .pa-avatar-frame.dm-bm-avatar-box {
+  width:clamp(100px,30vw,160px)!important;
+  height:auto!important;
+  aspect-ratio:1;
+  flex:none;
+}
+#rtProfileBackdrop .pa-avatar > .dm-papi-avatar { object-fit:cover; }
+#tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place .dm-lig-avatar {
+  --size:clamp(65px,22vw,128px)!important;
+  width:min(92%,var(--size));
+}
+#tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place-1 .dm-lig-avatar {
+  --size:clamp(77px,26vw,151px)!important;
+  width:min(98%,var(--size));
+}
+#tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place .dm-papi-avatar {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.dm-user-card .uc-identity {
+  grid-template-columns:minmax(0,42%) minmax(0,1fr);
+  align-items:center;
+}
+.dm-user-card .uc-character { align-self:center; min-height:0; }
+.dm-user-card .uc-character > .dm-papi-avatar { width:100%; height:auto; object-fit:cover; }

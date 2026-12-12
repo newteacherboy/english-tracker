@@ -95,6 +95,9 @@
           drawGrid();
         } else {
           panel.close();
+          const centre = document.querySelector('#rtProfileBackdrop .pa-avatar');
+          if (centre) centre.innerHTML = markup(current(), 160);
+          if (document.querySelector('#tab-meduakis.active.fr-ranking-view')) window.dmLeagueUI?.refresh?.();
           if (first && needsIntro) document.dispatchEvent(new CustomEvent('dm:first-character-chosen'));
         }
       } catch (error) {
@@ -127,5 +130,5 @@
     if (dialog?.open && dialog.dataset.owner !== account()) dialog.close();
   });
   document.addEventListener('dm:logout', () => { if (dialog?.open) dialog.close(); });
-  window.dmPapiProfile = {open, start, markup};
+  window.dmPapiProfile = {open, start, markup, current};
 })();
