@@ -190,7 +190,8 @@ function avatarSVG(s, stil, px, cins) {
   }
   window.karakterSvg = function (isim, px, profile) {
     const k = profile ? profile.karakter : kaKarakter(isim);
-    if (k?.papi) return window.dmPapiProfile?.markup(k.papi, px) || '';
+    const papiPortrait = window.dmPapiProfile?.markup(k?.papi, px);
+    if (papiPortrait) return papiPortrait;
     if (!k || !['k', 'e'].includes(k.cins) || !k.s) return '';
     const settings = { ...VARSAYILAN[k.cins] };
     for (const key of Object.keys(settings)) {

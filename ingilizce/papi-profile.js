@@ -25,13 +25,15 @@
     const owner = account();
     const needsIntro = !state()?.karakter?.cins && !state()?.dmPapiIlkTanitim;
     let group = mode === 'profile' ? 'gold' : mode === 'start' ? 'free' : 'gold';
-    let selected = first ? 'free-1' : current() || 'free-1';
+    let selected = first && !byId.has(current()) ? 'free-1' : current() || 'free-1';
+    let gender = state()?.karakter?.cins || '';
+    if (first && selected !== 'character' && !selected.startsWith('free-')) selected = 'free-1';
     let busy = false;
     const panel = document.createElement('dialog');
     dialog = panel;
     panel.className = 'dm-papi-profile' + (first ? ' ka-perde dm-papi-first' : '');
     panel.setAttribute('aria-labelledby', 'dmPapiProfileTitle');
-    panel.innerHTML = `<header><h2 id="dmPapiProfileTitle">${first ? 'Papi avatarını seç' : mode === 'shop' ? 'Altın Papi Koleksiyonu' : 'Profil resmi'}</h2>${first ? '<p>Profilinde görünecek Papi’yi seç.</p>' : '<button type="button" data-close aria-label="Kapat">✕</button>'}</header><div class="dm-papi-preview"></div>${mode === 'profile' ? '<nav aria-label="Papi koleksiyonları"><button data-group="gold">Altın</button><button data-group="level">Seviye</button><button data-group="free">Başlangıç</button></nav>' : ''}<div class="dm-papi-grid"></div><footer><p role="status"></p><button type="button" data-save></button></footer>`;
+    panel.innerHTML = `<header><h2 id="dmPapiProfileTitle">${first ? 'Profil görünümünü seç' : mode === 'shop' ? 'Altın Papi Koleksiyonu' : 'Profil resmi'}</h2>${first ? '<p>Karakterini ve profilinde görünecek resmi seç.</p>' : '<button type="button" data-close aria-label="Kapat">✕</button>'}</header>${first ? '<fieldset class="dm-papi-gender"><legend>Karakter seçimi (zorunlu)</legend><button type="button" data-gender="k">Kız karakter</button><button type="button" data-gender="e">Erkek karakter</button></fieldset>' : ''}${mode !== 'shop' ? '<button type="button" class="dm-papi-character-choice" data-character>Giydirilebilir karakterimi göster</button>' : ''}<div class="dm-papi-preview"></div>${mode === 'profile' ? '<nav aria-label="Papi koleksiyonları"><button data-group="gold">Altın</button><button data-group="level">Seviye</button><button data-group="free">Başlangıç</button></nav>' : ''}<div class="dm-papi-grid"></div><footer><p role="status"></p><button type="button" data-save></button></footer>`;
     const grid = panel.querySelector('.dm-papi-grid');
     const preview = panel.querySelector('.dm-papi-preview');
     const save = panel.querySelector('[data-save]');
@@ -44,10 +46,13 @@
     }
     function drawSelection() {
       const item = byId.get(selected) || byId.get('free-1');
-      preview.innerHTML = markup(item.id, first ? 176 : 116) + (first ? '' : `<b>${item.name}</b><small>Bakiyen · ${money(Number(state()?.altin || 0))}</small>`);
+      const showCharacter = selected === 'character';
+      panel.querySelector('[data-character]')?.setAttribute('aria-pressed', String(showCharacter));
+      panel.querySelectorAll('[data-gender]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.gender === gender)));
+      preview.innerHTML = showCharacter ? (gender ? window.avatarSVG?.({...window.KA_VARSAYILAN?.[gender],...(!first || gender === state()?.karakter?.cins ? state()?.karakter?.s : {})},'c',116,gender) || '' : '<small>Önce karakterini seç.</small>') : markup(item.id, first ? 176 : 116) + (first ? '' : `<b>${item.name}</b><small>Bakiyen · ${money(Number(state()?.altin || 0))}</small>`);
       grid.querySelectorAll('[data-avatar]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.avatar === selected)));
-      const buy = item.group === 'gold' && !owned(item);
-      save.disabled = busy || item.group === 'level' && level() < item.level || buy && Number(state()?.altin || 0) < item.price;
+      const buy = !showCharacter && item.group === 'gold' && !owned(item);
+      save.disabled = busy || (first || showCharacter) && !gender || item.group === 'level' && level() < item.level || buy && Number(state()?.altin || 0) < item.price;
       save.textContent = busy ? 'Kaydediliyor…' : first ? 'Seç ve başla' : buy ? money(item.price) + ' ile al' : 'Profilimde kullan';
     }
     drawGrid();
@@ -60,10 +65,12 @@
       if (!button || busy) return;
       if (button.hasAttribute('data-close')) { panel.close(); return; }
       if (button.dataset.group) { group = button.dataset.group; drawGrid(); grid.scrollTop = 0; return; }
+      if (button.dataset.gender) { gender = button.dataset.gender; drawSelection(); return; }
+      if (button.hasAttribute('data-character')) { selected = 'character'; status.textContent = ''; drawSelection(); return; }
       if (button.dataset.avatar) { selected = button.dataset.avatar; status.textContent = ''; drawSelection(); return; }
       if (button !== save || save.disabled) return;
       const item = byId.get(selected);
-      const action = first ? 'start' : item.group === 'gold' && !owned(item) ? 'buy' : 'select';
+      const action = first ? 'start_' + gender : item?.group === 'gold' && !owned(item) ? 'buy' : 'select';
       busy = true;
       drawSelection();
       try {
@@ -82,11 +89,9 @@
           data = await response.json();
         }
         if (owner !== account()) { panel.close(); return; }
-        if (!response.ok || !data.ok || !data.yo?.karakter || action === 'select' && data.yo.karakter.papi !== selected || action === 'start' && !data.yo.karakter.papi) throw Error(data.mesaj || 'Papi işlemi tamamlanamadı.');
-        const character = state().karakter || {};
-        character.papi = data.yo.karakter.papi;
-        character.papiOwned = data.yo.karakter.papiOwned;
-        state().karakter = character;
+        if (!response.ok || !data.ok || !data.yo?.karakter || action === 'select' && data.yo.karakter.papi !== selected || first && (!data.yo.karakter.papi || !data.yo.karakter.cins)) throw Error(data.mesaj || 'Papi işlemi tamamlanamadı.');
+        state().karakter = data.yo.karakter;
+        if (data.yo.karakter.papi === 'character') state().profilKrk = '';
         window.dmApplyRewardState?.(data.yo, owner);
         window.yoAvatarUygula?.();
         window.dmStoreFront?.refresh?.();
@@ -96,7 +101,7 @@
         } else {
           panel.close();
           const centre = document.querySelector('#rtProfileBackdrop .pa-avatar');
-          if (centre) centre.innerHTML = markup(current(), 160);
+          if (centre) centre.innerHTML = window.karakterSvg?.(owner,160) || markup(current(),160);
           if (document.querySelector('#tab-meduakis.active.fr-ranking-view')) window.dmLeagueUI?.refresh?.();
           if (first && needsIntro) document.dispatchEvent(new CustomEvent('dm:first-character-chosen'));
         }
@@ -115,12 +120,12 @@
   const blocked = () => document.querySelector('#dmRouteChoice,#dmEmailVerification,#dmEmailGuide,#dmStartPlacement,.duy3-overlay,.game-modal-overlay,#dmPlacementExam');
   function start() {
     const owner = account();
-    if (dialog?.open || current() || !state() || !owner || window.dmGuestMode || window.dmTeacherPortalMode || owner.toLowerCase() === 'teacher') return;
+    if (dialog?.open || current() && state()?.karakter?.cins || !state() || !owner || window.dmGuestMode || window.dmTeacherPortalMode || owner.toLowerCase() === 'teacher') return;
     if (typeof siniftaOynananOgrenci !== 'undefined' && siniftaOynananOgrenci) return;
     if (document.getElementById('panel-alani')?.style.display !== 'block' || blocked() || preparingOwner === owner || Date.now() < nextPreparation) return;
     preparingOwner = owner;
     Promise.resolve(window.dmMemberSaveReady?.(owner)).then(() => {
-      if (owner === account() && !current() && !blocked()) open('start');
+      if (owner === account() && (!current() || !state()?.karakter?.cins) && !blocked()) open('start');
     }).catch(() => { nextPreparation = Date.now() + 15000; }).finally(() => {
       if (preparingOwner === owner) preparingOwner = '';
     });

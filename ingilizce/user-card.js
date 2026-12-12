@@ -30,7 +30,8 @@
  }
  function character(data){
   const k=data.character;
-  if(k?.papi)return window.dmPapiProfile?.markup(k.papi,124)||'';
+  const papi=window.dmPapiProfile?.markup(k?.papi,124);
+  if(papi)return papi;
   try{if(k?.cins&&k.s&&window.dolapTamBoySVG)return window.dolapTamBoySVG({...window.KA_VARSAYILAN?.[k.cins],...k.s},k.cins,124);
    if(k?.cins&&window.dmAdventureAvatar)return window.dmAdventureAvatar.render(k.s||{},{cins:k.cins,px:124,full:true});
   }catch{}

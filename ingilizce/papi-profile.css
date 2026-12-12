@@ -83,3 +83,10 @@ html[data-dm-theme="night"] body #rtProfileBackdrop .pa-cards .pa-user.dm-bm-pro
 #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place .dm-lig-avatar { --size:clamp(82px,28vw,150px)!important; }
 #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-open-place-1 .dm-lig-avatar { --size:clamp(94px,31vw,172px)!important; }
 .dm-user-card .uc-identity { grid-template-columns:minmax(0,45%) minmax(0,1fr); }
+.dm-papi-gender{margin:0;padding:4px 0 0;min-width:0;display:flex;justify-content:center;gap:8px;border:0;text-align:center}
+.dm-papi-gender legend{font-weight:800;margin:auto;font-size:14px}
+.dm-papi-gender button,.dm-papi-character-choice{padding:7px 12px;border:1px solid #ead6e7;border-radius:14px;background:#fff5f3;color:#722719;font-weight:800}
+.dm-papi-gender button[aria-pressed=true],.dm-papi-character-choice[aria-pressed=true]{background:#ffe0d8;border-color:#d94c3c}
+.dm-papi-character-choice{align-self:center}
+.dm-papi-first .dm-papi-preview img{width:clamp(85px,19dvh,160px)}
+.dm-papi-first .dm-papi-grid img{width:clamp(42px,9dvh,76px)}
