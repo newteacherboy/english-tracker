@@ -26,7 +26,7 @@
   inset:0;
   background:linear-gradient(#07101cb3,transparent 26%,transparent 46%,var(--base) 89%);
 }
-.dm-game-notice-scene :is(img,svg) {position:absolute;display:block}
+.dm-game-notice-scene :is(img,svg) {position:absolute;display:block;overflow:hidden}
 .dm-game-notice-atmosphere {
   inset:-6%;
   width:112%;
@@ -231,3 +231,43 @@ body > dialog#dmGamePublisher[open] {
 .dm-notice-poster details[open] {width:min(92%,420px);bottom:12%}
 .dm-notice-poster details > div {padding:0 12px 10px}
 .dm-notice-poster details p {margin:4px 0;max-height:36dvh}
+
+.dm-game-notice[data-illustrated] {
+  --base:hsl(var(--notice-hue) 48% 10%);
+  --accent:hsl(var(--notice-hue) 86% 73%);
+  --ink:#fff;
+}
+.dm-game-notice[data-illustrated] .dm-game-notice-scene::after {
+  background:linear-gradient(#060a17b3,transparent 22%,transparent 42%,var(--base) 94%);
+}
+.dm-game-notice[data-illustrated] .dm-game-notice-art {
+  top:0;
+  left:50%;
+  width:min(100%,calc(100dvh * .84 * var(--notice-art-ratio)));
+  height:auto;
+  aspect-ratio:var(--notice-art-ratio);
+  mask-image:linear-gradient(#000 78%,transparent);
+  transform:translateX(-50%);
+  filter:none;
+  animation:none;
+}
+.dm-game-notice[data-illustrated] section {
+  border:0;
+  border-radius:0;
+  background:linear-gradient(transparent,var(--base) 35%);
+}
+.dm-game-notice[data-illustrated] h2 {
+  color:#fff;
+  text-shadow:0 2px 0 var(--base),0 6px 26px #0009;
+}
+.dm-game-notice[data-illustrated] small {color:var(--accent)}
+.dm-game-notice[data-illustrated][data-layout="duel"] .dm-game-notice-scene::after {
+  background:linear-gradient(#060a17b0,transparent 23%,transparent 46%,var(--base) 94%);
+}
+.dm-game-notice[data-illustrated] [data-games] {
+  background:linear-gradient(#fff5,transparent 68%),var(--accent);
+}
+@media (max-height:520px) and (orientation:landscape) {
+  .dm-game-notice[data-illustrated] .dm-game-notice-art {left:0;width:48%;height:100%;transform:none}
+  .dm-game-notice[data-illustrated] section {background:linear-gradient(90deg,transparent,var(--base) 24%)}
+}
