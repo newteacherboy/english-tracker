@@ -60,6 +60,12 @@ function dmWordImageIndex(manifest){
 }
 // Additional artwork uses the entire bilingual card as its identity.
 const dmLearningCardArt=new Map([
+ ["PC", "kişisel bilgisayar", "0833"],
+ ["mobile device", "mobil cihaz", "2566"],
+ ["digital resources", "dijital kaynaklar", "assets/word-images/dec2026-p100/512/digital-resources-c83dfd7db8cc.webp"],
+ ["interactive activity", "etkileşimli etkinlik", "assets/word-images/dec2026-p100/512/interactive-activity-08fc0833394e.webp"],
+ ["role-play", "rol yapma etkinliği", "assets/word-images/dec2026-p100/512/role-play-69c1e76b6f17.webp"],
+ ["share ideas", "fikir paylaşmak", "assets/word-images/dec2026-p100/512/share-ideas-f92a6120610d.webp"],
  ["crack open a book", "kitabı açıp okumaya başlamak", "0295"],
  ["self-assessment", "öz değerlendirme", "assets/word-images/dec2026-p99/512/self-assessment-beb97ca08255.webp"],
  ["kinaesthetic learners", "yaparak ve hareket ederek öğrenenler", "assets/word-images/dec2026-p99/512/kinaesthetic-learners-6c89386cf034.webp"],
