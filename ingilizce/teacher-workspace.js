@@ -264,12 +264,12 @@ function dmOpenWorksheet(fromHome=false){
   if(!await dmWorksheetStyle)throw Error('Tasarım yüklenemedi. Lütfen paneli yeniden açın.');
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
-   load('teacher-worksheet-questions.js?v=worksheet-compact-9'),
-   load('teacher-worksheet-pdf.js?v=worksheet-compact-9')
+   load('teacher-worksheet-questions.js?v=worksheet-sections-10'),
+   load('teacher-worksheet-pdf.js?v=worksheet-sections-10')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=worksheet-types-8'),
+   load('teacher-worksheet.js?v=worksheet-sections-10'),
    load('teacher-lesson-book.js?v=lesson-book-compact-4')
   ]);
  }

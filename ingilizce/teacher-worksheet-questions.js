@@ -137,7 +137,7 @@
  const sentenceWord=w=>/[.!?]$/u.test(w.en)||w.en.split(/\s+/u).length>=5;
  const wordOnly=w=>/^[a-z]{3,18}$/i.test(w.en);
  const matching=t=>!!typeMap.get(t)?.matching;
- function makeTypedPool(words,{selectedTypes,blanks=[],random=Math.random}={}){
+ function makeTypedPool(words,{grade,selectedTypes,blanks=[],random=Math.random}={}){
   const enabled=new Set(selectedTypes||types.map(t=>t.id)),enCounts=new Map(),trCounts=new Map(),imageCounts=new Map();
   for(const word of words){
    const en=key(word.en),tr=key(word.tr,'tr');
@@ -155,7 +155,8 @@
   const out=[];
   function emit(w,type,kind,prompt,instruction,answer,choices,hint='',src=''){
    if(!enabled.has(type)||choices.length<3||choices.length>4||new Set(choices.map(c=>key(c,'tr'))).size!==choices.length||!choices.includes(answer))return;
-   out.push({...w,id:w.id+'|'+type,targetId:w.id,type,kind,prompt,instruction,answer,choices:shuffle(choices,random),hint,src});
+   if(grade>=1&&grade<=4&&choices.length>3)choices=[answer,...shuffle(choices.filter(v=>v!==answer),random).slice(0,2)];
+   out.push({...w,matchOrder:matching(type)?random():0,id:w.id+'|'+type,targetId:w.id,type,kind,prompt,instruction,answer,choices:shuffle(choices,random),hint,src});
   }
   function choicesFor(w,field,bank){
    const answer=w[field],seen=new Set([key(answer,'tr')]),choices=[answer];
@@ -204,8 +205,8 @@
   return out;
  }
  // Select distinct targets, balancing types and units; matching needs at least two prompts.
- function takeTyped(pool,units,count,selectedTypes){
-  const wanted=types.filter(t=>selectedTypes.includes(t.id)),used=new Set(),selected=[],counts=new Map(),unitCounts=new Map();
+ function takeTyped(pool,units,count,selectedTypes,orderTypes=types){
+  const wanted=orderTypes.filter(t=>selectedTypes.includes(t.id)),used=new Set(),selected=[],counts=new Map(),unitCounts=new Map();
   const candidates=type=>pool.filter(q=>q.type===type&&units.includes(q.unit)&&!used.has(q.targetId));
   function best(type,exclude=[]){
    const taken=selected.filter(q=>q.type===type);
@@ -242,7 +243,8 @@
     const amount=remaining===5?3:remaining>4?4:remaining;
     const group=questions.slice(i,i+amount),values=group.map(q=>q.answer);
     if(new Set(values.map(v=>key(v,'tr'))).size!==values.length)throw Error('Eşleştirme seçenekleri tekrarlanıyor.');
-     const choices=[...values.slice(1),values[0]];
+     const choices=[...group].sort((a,b)=>a.matchOrder-b.matchOrder).map(q=>q.answer);
+    if(amount>2&&choices.every((v,index)=>v===values[index]))choices.push(choices.shift());
     const entries=group.map((q,j)=>({...q,number:i+j+1,letter:labels[choices.indexOf(q.answer)]}));
     blocks.push({kind:'match',type:first.type,questions:entries,choices});answers.push(...entries);i+=amount;
    }else{
@@ -260,7 +262,27 @@
    hint:'',image:q.type==='matchText'?'':m.src,choices:q.choices,correct:q.choices.indexOf(m.answer)
   })):[{kind:q.kind,prompt:q.instruction?q.instruction+' '+q.prompt:q.kind==='quiz'&&!q.type?'Türkçe karşılığını seç: '+q.prompt:q.prompt,hint:q.hint||'',image:q.src||'',choices:q.choices,correct:q.choices.indexOf(q.answer)}]);
  }
- const api={makePool,takeBalanced,printable,labels,levels,levelThemes,levelWords,types,makeTypedPool,takeTyped,assignmentDeck};
+ // Rank recent targets last within each unit. The chosen order is kept for grading and reprinting.
+ function freshSets(pool,units,count,selectedTypes,history){
+  const recent=new Map(),pairs=new Map();
+  for(const [index,previous] of history.entries()){
+   for(const [id,type] of previous){
+    recent.set(id,index+1);
+    pairs.set(id+'|'+type,index+1);
+   }
+  }
+  const rank=q=>(recent.get(q.targetId)||0)*5+(pairs.get(q.id)||0);
+  const variants=[];
+  for(let attempt=0;attempt<4;attempt++){
+   const ordered=shuffle(pool).sort((a,b)=>rank(a)-rank(b));
+   const set=takeTyped(ordered,units,count,selectedTypes,shuffle(types));
+   if(set.length!==count)continue;
+   const score=set.reduce((total,q)=>total+rank(q),0);
+   variants.push({set,score});
+  }
+  return variants.sort((a,b)=>a.score-b.score);
+ }
+ const api={freshSets,makePool,takeBalanced,printable,labels,levels,levelThemes,levelWords,types,makeTypedPool,takeTyped,assignmentDeck};
  if(typeof module==='object'&&module.exports)module.exports=api;
  else window.DMTeacherWorksheetQuestions=api;
 })();

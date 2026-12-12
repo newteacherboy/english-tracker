@@ -79,7 +79,7 @@
    }catch(e){levelError=e.message||'Seviye havuzu yüklenemedi.';}
    finally{levelLoading=false;if(valid())render();}
   }
-  const refreshLayout=()=>{layout=pdf.compose({grade,unitTitle:title,questions,images,brandImage},createPDF);};
+  const refreshLayout=()=>{layout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions,images,brandImage},createPDF);};
   const cancelled=()=>{operation?.abort();operation=null;};
   const close=()=>{disposed=true;cancelled();root.replaceChildren();};
   const back=()=>{close();onBack();};
@@ -132,10 +132,28 @@
     dialog.append(list,apply);
    });
   }
+  const historyKey='dm_worksheet_recent_v1';
+  function recentSets(){
+   try{
+    const sets=JSON.parse(sessionStorage.getItem(historyKey));
+    if(Array.isArray(sets)&&sets.every(set=>Array.isArray(set)&&set.every(Array.isArray)))return sets;
+   }catch{}
+   return [];
+  }
   async function prepare(available,amount,signal){
-   const selected=takeTyped(available,units,amount,selectedTypes);
+   const history=recentSets();
+   const variants=window.DMTeacherWorksheetQuestions.freshSets(available,units,amount,selectedTypes,history);
+   if(!variants.length)variants.push({set:takeTyped(available,units,amount,selectedTypes),score:0});
    const fonts=await pdf.engine();
    signal.throwIfAborted();
+   // Measure equally fresh alternatives before downloading the full artwork.
+   const placeholder=new Map(available.filter(q=>q.src).map(q=>[q.src,{width:1,height:1}]));
+   let selected,lowest=Infinity;
+   for(const {set,score} of variants){
+    if(score>variants[0].score)break;
+    const proof=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions:set,images:placeholder},fonts);
+    if(proof.cost<lowest){lowest=proof.cost;selected=set;}
+   }
    const selectedImages=new Map();
    for(let offset=0;offset<selected.length;offset+=8){
     await Promise.all(selected.slice(offset,offset+8).map(async q=>{
@@ -151,6 +169,8 @@
    brandImage=brand;
    questions=selected;images=selectedImages;pool=available;createPDF=fonts;
    refreshLayout();
+   history.push(selected.map(q=>[q.targetId,q.type]));
+   try{sessionStorage.setItem(historyKey,JSON.stringify(history.slice(-4)));}catch{}
    const missing=selectedTypes.filter(type=>!selected.some(q=>q.type===type));
    if(missing.length)notice='Bu sette yer almayan seçili türler: '+types.filter(t=>missing.includes(t.id)).map(t=>t.label).join(', ')+'. Soru sayısını veya konuları artırarak tekrar deneyebilirsin.';
    view='preview';tab='student';page=0;issue=null;
@@ -182,7 +202,7 @@
      }
      const blanks=selectedTypes.includes('blank')?await window.DMTeacherActivityContent.pool({type:'blank',...(isLevel()?{rows:words.map(w=>({sinif:1,unite:w.unit,ingilizce:w.en,turkce:w.tr})),grade:1,units}:options)}):[];
      signal.throwIfAborted();
-     available=makeTypedPool(words,{selectedTypes,blanks});
+     available=makeTypedPool(words,{grade,selectedTypes,blanks});
     }
     if(!valid()||request!==operation)return;
     const possible=takeTyped(available,units,count,selectedTypes).length;
@@ -212,7 +232,7 @@
     }
     if(previous.src&&!updated.some(q=>q.src===previous.src))nextImages.delete(previous.src);
     if(!valid()||request.signal.aborted)return;
-    const nextLayout=pdf.compose({grade,unitTitle:title,questions:updated,images:nextImages,brandImage},createPDF);
+    const nextLayout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions:updated,images:nextImages,brandImage},createPDF);
     questions=updated;images=nextImages;layout=nextLayout;
     notice=(index+1)+'. soru değiştirildi.';
    }catch(error){

@@ -30,3 +30,17 @@ test('validated sentence blanks use the original correct option',()=>{
  const deck=Q.assignmentDeck(pool);
  assert.equal(deck[0].choices[deck[0].correct],'apples');
 });
+
+test('fresh sets prefer unused targets and retain the answer among three primary school options',()=>{
+ const selectedTypes=['enTr'];
+ const words=Array.from({length:24},(_,i)=>({unit:1,id:String(i),en:'word'+i,tr:'anlam'+i}));
+ const pool=Q.makeTypedPool(words,{grade:3,selectedTypes});
+ const previous=Q.takeTyped(pool,[1],10,selectedTypes).map(q=>[q.targetId,q.type]);
+ const variants=Q.freshSets(pool,[1],10,selectedTypes,[previous]);
+ assert.equal(variants.length,4);
+ for(const {set,score} of variants){
+  assert.equal(score,0);
+  assert.equal(new Set(set.map(q=>q.targetId)).size,10);
+  assert(set.every(q=>q.choices.length===3&&q.choices.includes(q.answer)));
+ }
+});
