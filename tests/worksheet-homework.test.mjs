@@ -40,3 +40,11 @@ test('selected worksheets restrict classmates and keep the roster private',async
  assert(!assignmentBelongs(a,{...s,teacher_id:'other'},new Set(['t'])));
  assert(!('recipientIds' in worksheetPublic(a.payload)));
 });
+
+test('lesson booklet tracks only students belonging to the sending teacher and class',()=>{
+ const o={class_no:3,branch:'A',teacher_id:'owner',payload:{lessonBook:true}};
+ const s={class_no:3,branch:'a',teacher_id:'owner'};
+ assert(assignmentBelongs(o,s,new Set(['owner'])));
+ assert(!assignmentBelongs(o,{...s,teacher_id:'other'},new Set(['owner'])));
+ assert(!assignmentBelongs(o,{...s,branch:'B'},new Set(['owner'])));
+});

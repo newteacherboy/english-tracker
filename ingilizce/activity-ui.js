@@ -804,7 +804,18 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ].filter(Boolean):[];
   const launchCards=pendingBanners.map(([,build])=>build());
   const regularBanners=openBanners.map(([,build])=>build());
-  list.replaceChildren(...launchCards,...featured.map(featuredGame),...regularBanners,...cards.filter(card=>!featured.includes(card)).map(card=>{
+  // Teacher browsing is a catalog, not a launch promotion. Preserve all titles
+  // and artwork while routing personal games to the existing student notice.
+  const compactBanner=source=>{
+   if(!window.dmTeacherPortalMode)return source;
+   const title=source.querySelector('.farm-launch-copy strong')?.textContent||source.querySelector('strong')?.textContent||'Oyun';
+   const row=document.createElement('button');row.type='button';row.className='gg-shelf-card gg-list-row';
+   row.dataset.ggSource=source.dataset.ggSource;
+   const image=source.querySelector('img')?.cloneNode();const cover=document.createElement('span');cover.className='gg-cover';cover.setAttribute('aria-hidden','true');if(image){image.alt='';cover.append(image);}
+   row.innerHTML='<span class="gg-row-copy"><strong>'+esc(title)+'</strong><small>Öğrenci hesabıyla oyna</small></span>';
+   row.prepend(cover);row.onclick=showStudentGamesNotice;return row;
+  };
+  list.replaceChildren(...launchCards.map(compactBanner),...featured.map(featuredGame).map(compactBanner),...regularBanners.map(compactBanner),...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
    const title=ggTitle;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';

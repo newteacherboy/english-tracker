@@ -269,3 +269,52 @@ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-d
 html.dm-teacher-portal body:has(#tab-derscalis.active[data-study-screen="dcScreenDetail"]) .portal-back-btn {display:none}
 html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #suTeacherActions #suAssignLesson {width:auto!important;min-width:155px}
 #odModal[data-teacher-page] > nav button > svg {display:block;width:clamp(18px,3.2dvh,30px);height:clamp(18px,3.2dvh,30px)}
+
+/* Wide teacher screens: expose the complete curriculum without a nested scroll. */
+#dmWorksheetDialog .dm-page-desktop-only{display:none}
+@media(min-width:768px){
+ #dmWorksheetDialog .dm-page-mobile-picker{display:none!important}
+ #dmWorksheetDialog .dm-page-desktop-only{display:flex;align-items:center;justify-content:space-between}
+ #dmWorksheetDialog .dm-page-options:is(.unit,.topics){max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:767px){
+ #dmWorksheetDialog .dm-page-options:is(.unit,.topics){display:none!important}
+}
+
+/* Catalog only: the topic-games hub and student game screens keep their layouts. */
+@layer bilgiIslands {
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]){
+ max-width:min(1500px,100%)!important;width:100%!important;
+}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-top{max-width:none}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-overview:not([hidden]){
+ display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:clamp(6px,1vw,15px)!important;align-items:stretch;
+}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-overview>.gg-list-row{
+ grid-column:auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:center!important;
+ gap:5px!important;min-width:0!important;min-height:0!important;height:auto!important;max-height:none!important;
+ padding:clamp(5px,0.8vw,12px)!important;background:transparent!important;border:1px solid #e7e1ef!important;border-radius:18px!important;box-shadow:none!important;
+}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-list-row .gg-cover{
+ display:block!important;flex:none!important;width:clamp(46px,min(10vw,10dvh),92px)!important;height:clamp(46px,min(10vw,10dvh),92px)!important;min-width:0!important;max-width:100%!important;aspect-ratio:1!important;
+ border-radius:50%!important;overflow:hidden!important;margin:0!important;border:2px solid #e1d8f4!important;box-shadow:0 3px 0 #cec3e5!important;
+}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-list-row .gg-cover :is(img,svg,.gg-art){width:100%!important;height:100%!important;object-fit:cover!important}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-list-row .gg-row-copy{
+ display:block!important;flex:none!important;padding:0!important;margin:0!important;text-align:center!important;min-width:0!important;width:100%!important;
+}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-list-row .gg-row-copy strong{
+ font:850 clamp(11px,1.25vw,16px)/1.16 Nunito,system-ui,sans-serif!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#231438!important;
+}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-list-row :is(.gg-row-action,.gg-row-copy small,.gg-sapan-launch-pill){display:none!important}
+html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-list-row:focus-visible{outline:3px solid #7950ce!important;outline-offset:2px}
+@media(max-width:767px){
+ html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-page.gg-redesign.gg-list-view[data-gg-party]:not([data-gg-party="konu"]) .gg-overview:not([hidden]){grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+
+}
+#odModal .od-type-label{display:block;color:#6842a3;font-size:12px;font-weight:800;margin-bottom:4px}
+
+html.dm-teacher-portal [data-dynamic-dock] :is([data-route="homework"],[data-route="presentations"]) .tp-dock-label{
+ white-space:normal!important;overflow-wrap:anywhere;line-height:1.05!important;
+}

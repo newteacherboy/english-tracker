@@ -2604,15 +2604,34 @@ async function handle(req: Request, proxy: any = null) {
   }
   if (op === "odevListesiOgretmen") {
     const deny = await requireTeacher(a); if (deny) return deny;
-    const { data: foundAssignments } = await ogrFiltre(supabase.from("assignments").select("*").eq("active", true).order("created_at", { ascending: false }).limit(150));
-    const odevler=(foundAssignments||[]).filter((o:any)=>(assignmentKind(o)!=='worksheet'&&o.payload?.lessonBook!==true)||o.teacher_id===a.teacher_id);
-    const ids = (odevler || []).map((x: any) => x.id);
-    const { data: durum } = ids.length ? await supabase.from("assignment_status").select("assignment_id,student_id,stars,score").in("assignment_id", ids) : { data: [] };
-    const { data: ogr } = await ogrFiltre(memberStudents(supabase.from("students").select("id,username,branch,class_no,teacher_id")).eq("status", "approved"));
+    // Portal teachers see only their own assignments, including both PDF types.
+    const ownScope = (query: any) => a.teacher_portal_access_id ? query.eq("teacher_id", a.teacher_id) : ogrFiltre(query);
+    const loadAll = async (query: () => any) => {
+      const rows: any[] = [];
+      for (let offset = 0;; offset += 500) {
+        const {data,error} = await query().range(offset,offset+499);
+        if(error||!data)throw error||Error("Ödevler yüklenemedi.");
+        rows.push(...data);
+        if(data.length<500)return rows;
+      }
+    };
+    let odevler: any[], durum: any[] = [], ogr: any[];
+    try {
+      const queryAssignments=()=>ownScope(supabase.from("assignments").select("*").eq("active",true)).order("created_at",{ascending:false}).order("id",{ascending:false});
+      const foundAssignments=a.teacher_portal_access_id||yoneticiOlmayan(a) ? await loadAll(queryAssignments) : await (async()=>{const {data,error}=await queryAssignments().limit(150);if(error)throw error;return data||[];})();
+      odevler=foundAssignments.filter((o:any)=>(assignmentKind(o)!=="worksheet"&&o.payload?.lessonBook!==true)||o.teacher_id===a.teacher_id);
+      const ids=odevler.map((x:any)=>x.id);
+      for(let offset=0;offset<ids.length;offset+=50){
+        durum.push(...await loadAll(()=>supabase.from("assignment_status").select("assignment_id,student_id,stars,score").in("assignment_id",ids.slice(offset,offset+50)).order("assignment_id").order("student_id")));
+      }
+      ogr=ids.length?await loadAll(()=>ownScope(memberStudents(supabase.from("students").select("id,username,branch,class_no,teacher_id")).eq("status","approved")).order("id")):[];
+    } catch {
+      return json({ok:false,mesaj:"Ödevler yüklenemedi. Tekrar dene."},503);
+    }
     const Yo = await yoneticiler();
     const yapan = new Map<string, any>(); (durum || []).forEach((x: any) => yapan.set(x.assignment_id + "|" + x.student_id, x));
     return json({ ok: true, liste: (odevler || []).map((o: any) => {
-      const hedef = (ogr || []).filter((s: any) => assignmentKind(o)==='worksheet'?assignmentBelongs(o,s,Yo.ids):Number(s.class_no) === Number(o.class_no) && (!o.branch || encName(s.branch) === encName(o.branch)) && ((assignmentKind(o)==='worksheet'||o.payload?.lessonBook===true)?s.teacher_id===o.teacher_id:(!o.teacher_id || Yo.ids.has(o.teacher_id) || s.teacher_id === o.teacher_id)));
+      const hedef = ogr.filter((s: any) => assignmentBelongs(o,s,Yo.ids));
       const yapti = hedef.filter((s: any) => yapan.has(o.id + "|" + s.id)).map((s: any) => s.username);
       return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)), ...(o.payload?.lessonBook===true?{lessonBook:true,seviye:o.payload.seviye,kategori:o.payload.kategori,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}), ...(assignmentKind(o)==='worksheet'?{soruSayisi:o.payload.questions.length,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}) };
     }) });

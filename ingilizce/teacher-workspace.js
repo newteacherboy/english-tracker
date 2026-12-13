@@ -15,7 +15,7 @@ const homeStylesReady=Promise.all([
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
- const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261214-teacher-pages';
+ const script=document.createElement('script');script.src='teacher-owned-tools.js?v=20261214-teacher-grid';
  script.onload=()=>resolve(true);script.onerror=()=>resolve(false);document.head.append(script);
 });
 async function openOwnedTool(key,options){
@@ -272,8 +272,8 @@ function dmOpenWorksheet(fromHome=false,book=null){
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=20261214-teacher-pages'),
-   load('teacher-lesson-book.js?v=20261214-teacher-pages')
+   load('teacher-worksheet.js?v=20261214-teacher-grid'),
+   load('teacher-lesson-book.js?v=20261214-teacher-grid')
   ]);
  }
  {
@@ -337,7 +337,8 @@ function dmInstallDock(dock){
    const path=paths[b.dataset.route||'content'];
    if(!img||!path)continue;
    img.outerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
-   if(b.dataset.route==='presentations')b.querySelector('.tp-dock-label').textContent='Akıllı Tahta';
+   if(b.dataset.route==='presentations')b.querySelector('.tp-dock-label').textContent='Akıllı Tahta Sunumları';
+   if(b.dataset.route==='homework')b.querySelector('.tp-dock-label').textContent='Ödev Ver/Verilenler';
   }
  };
  decorate();
@@ -449,7 +450,7 @@ function dmOpenTeacherPremium(fn){
 
 /* Teacher home shortcuts reuse the existing working panel actions. */
 const dmHomeActions=[
- ['Ödev Ver','📝','Sınıfına ödev ve etkinlik gönder','ödev ver'],
+ ['Ödev Ver/Verilenler','📝','Sınıfına ödev ve etkinlik gönder','ödev ver'],
  ['Öğrenci Sohbetleri','💬','Öğrencilerinden gelen mesajları yanıtla','öğrenci sohbetleri'],
  ['Sınıfım','📊','Sınıfın ve öğrencilerin gelişimini takip et',null]
 ];
@@ -667,7 +668,7 @@ function dmMidnightHome(board,openOriginal){
    <button type="button" data-study><strong>Ders Anlat</strong>${art(4)}</button>
    <button type="button" data-oral>${art(5)}Sözlü Yap</button>
    <button type="button" data-performance><img src="teacher-dashboard-assets/plus-minus.svg" alt="">Artı / Eksi</button>
-   <button type="button" data-homework>${art(6)}Ödev Ver</button>
+   <button type="button" data-homework>${art(6)}Ödev Ver/Verilenler</button>
   </div>
   <div class="dc-groups">
    ${group('classes','Sınıf İşlemleri',7)}
@@ -838,7 +839,7 @@ function dmHome(){
   button.addEventListener('click',run);target.append(button);
  };
  const actions=board.querySelector('[data-v2-actions]');
- add(actions,'Ödev Ver','📋','Sınıfına yeni ödev gönder',()=>openOwnedTool('legacyHomework'),'v2-mint');
+ add(actions,'Ödev Ver/Verilenler','📋','Sınıfına yeni ödev gönder',()=>openOwnedTool('legacyHomework'),'v2-mint');
  add(actions,'Öğrenci Sohbetleri','💬','Mesajları oku ve yanıtla',()=>dmUseTool('öğrenci sohbetleri'),'v2-pink');
  const chatBadge=document.createElement('span');chatBadge.className='dm-v2-chat-badge';chatBadge.dataset.v2ChatCount='';chatBadge.hidden=true;actions.lastElementChild.append(chatBadge);
  const secondary=board.querySelector('[data-v2-secondary]');

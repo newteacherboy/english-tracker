@@ -353,7 +353,7 @@
    }).classList.add('dm-lesson-picker');
   }
   function inlineChoices(items,values,change,group){
-   const list=node('div','dm-page-options');
+   const list=node('div','dm-page-options '+group);
    for(const [index,[value,label]] of items.entries()){
     const row=node('label','dm-page-choice');
     const input=node('input');input.type='checkbox';input.checked=values.includes(value);input.disabled=!!operation;
@@ -380,6 +380,7 @@
    gradeLabel.append(select);
    const unitField=node('div','dm-ws-field');
    const choose=button(units.length?units.length+(isLevel()?' tema seçili':' ünite seçili'):(isLevel()?'Tema seç':'Ünite seç'),chooseUnits,'dm-ws-unit-trigger');
+   choose.classList.add('dm-page-mobile-picker');
    choose.setAttribute('aria-haspopup','dialog');
    choose.disabled=!grade||isLevel()&&!curriculum;
    const unitHeading=node('div','dm-page-unit-heading');
@@ -389,12 +390,11 @@
    if(isLevel()&&levelError)unitField.append(node('p','dm-ws-status',levelError),button('Tekrar dene',()=>void loadLevels()));
    if(isLevel()&&!levelLoading&&!levelError&&!curriculum)queueMicrotask(()=>{if(valid()&&isLevel()&&!levelLoading&&!curriculum)void loadLevels();});
    const availableUnits=unitList();
-   const firstUnits=availableUnits.slice(0,4);
-   if(firstUnits.length){
+   if(availableUnits.length){
     const all=button(isLevel()?'Tüm temaları seç':'Tümünü seç',()=>{units=availableUnits;reset();render(true);},'dm-page-text-button');
     all.disabled=!!operation||units.length===availableUnits.length;
     unitHeading.append(all);
-    unitField.append(inlineChoices(firstUnits.map(unit=>[unit,title(unit)]),units,(unit,checked)=>{
+    unitField.append(inlineChoices(availableUnits.map(unit=>[unit,title(unit)]),units,(unit,checked)=>{
      units=checked?[...units,unit]:units.filter(value=>value!==unit);
     },'unit'));
    }
@@ -491,7 +491,7 @@
       const targetGrade=Number(select.selectedOptions[0]?.dataset.grade);
       const result=await assignmentApi('teacherPortalAssignment',{classId:select.value,kind:targeted?'worksheetSelected':'worksheet',...(targeted?{recipientIds}:{}),topic:units.map(title).join(' / '),grade:targetGrade,...(isLevel()?{level:grade}:{}),questions:deck,dueDate:due.value,note:note.value});
       if(!valid()||!d.open)return;
-      status.textContent='✓ '+result.studentCount+' öğrenciye gönderildi. Öğrenciler Benim Merkezim → Ödevlerim’den çözebilir.';
+      status.textContent='✓ '+result.studentCount+' öğrenciye gönderildi. Öğrenciler Benim Merkezim → Ödevlerim’den çözebilir. Takip: Ödev Ver/Verilenler → Verilen ödevler.';
       send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
      }catch(e){if(valid()&&d.open){status.textContent=e.message||'Ödev gönderilemedi.';send.disabled=false;send.textContent='Ödevi Gönder';select.disabled=false;due.disabled=false;note.disabled=false;audience.disabled=false;refresh();}}finally{d.querySelector('header button').disabled=false;}
     },'dm-ws-primary');

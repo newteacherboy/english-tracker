@@ -610,7 +610,7 @@
    dock=document.createElement('nav');dock.id='tpTeacherDock';dock.setAttribute('aria-label','Öğretmen menüsü');
    const tabs=[
     ['home','home','Ana Sayfa'],['games','games','Oyunlar'],['study','book','Konu Anlat'],
-    ...(!smartboardMode?[['homework','clipboard','Ödev Ver']]:[]),['league','trophy','Sınıfım'],
+    ...(!smartboardMode?[['homework','clipboard','Ödev Ver/Verilenler']]:[]),['league','trophy','Sınıfım'],
     ...(canOpenBoard()?[['presentations','book','Akıllı Tahta Sunumları']]:[])
    ];
    dock.innerHTML=tabs.map(([route,icon,label])=>
@@ -1235,7 +1235,7 @@
   ['🎮','Yarışma Yaptır','Öğrencilerinle kelime ve bilgi oyunları oynat, sınıf sonuçlarını gör.'],
   ['🏫','Sınıf Oluştur','Sınıfını düzenle ve öğrencilerini güvenli şekilde bağla.'],
   ['🎤','Sözlü Yap','Öğrencilerin kelime bilgisini değerlendir.'],
-  ['📝','Ödev Ver','Ödevleri planla ve tamamlanma durumlarını takip et.'],
+  ['📝','Ödev Ver/Verilenler','Ödevleri planla ve tamamlanma durumlarını takip et.'],
   ['📊','Raporlar','Öğrencilerinin güçlü ve gelişecek yönlerini incele.']
  ];
  let teacherAccountToken='',teacherAccount=null,teacherStatusLoading=false,teacherCodeReceipt=null,lastTeacherCodeShown='';

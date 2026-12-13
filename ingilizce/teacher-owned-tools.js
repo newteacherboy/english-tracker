@@ -263,10 +263,10 @@
   const nativeModal=typeof window.odevEkraniAc==='function'?document.getElementById('odModal'):null;
   const fallback=owned=>{
    if(!owned){window.yoToast?.('Ödev ekranı yüklenemedi. Sayfayı yenile.');return;}
-   return bootstrap('📝 Ödev Ver','Kendi oluşturduğun sınıflara ödev verebilirsin.',()=>{},owned);
+   return bootstrap('📝 Ödev Ver/Verilenler','Kendi oluşturduğun sınıflara ödev verebilirsin.',()=>{},owned);
   };
   if(nativeModal?.style.display==='flex'||document.getElementById('odVer')?.hasAttribute('data-sending'))return;
-  return openLegacy('📝 Ödev Ver',nativeModal,fallback,owned=>showLegacyHomework(owned,options),{allowEmpty:!!window.dmTeacherPortalMode});
+  return openLegacy('📝 Ödev Ver/Verilenler',nativeModal,fallback,owned=>showLegacyHomework(owned,options),{allowEmpty:!!window.dmTeacherPortalMode});
  }
  async function showLegacyHomework(owned,options){
   legacyClassList=owned;

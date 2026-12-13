@@ -332,12 +332,12 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
   const status=node('p','dm-ws-status','Sınıflar yükleniyor…');form.append(node('p','',prepared.length+' konu ayrı ödev olarak gönderilecek. Öğrenciler uygulamadaki tam konu anlatımı ve testleri kullanır.'),label,dl,nl,status);
   const send=button('Dersleri Gönder',async()=>{
    if(send.disabled||!d.open)return;send.disabled=true;select.disabled=true;
-   try{const result=await assignmentApi('teacherPortalAssignment',{kind:'lessonBook',classId:select.value,level,category,topics:prepared.map(t=>t.konuAdi),dueDate:due.value,note:note.value});if(valid()&&d.open){status.textContent=result.count+' konu · '+result.studentCount+' öğrenciye gönderildi.';send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));}}catch(e){if(d.open){status.textContent=e.message||'Gönderilemedi.';send.disabled=false;select.disabled=false;}}
+   try{const result=await assignmentApi('teacherPortalAssignment',{kind:'lessonBook',classId:select.value,level,category,topics:prepared.map(t=>t.konuAdi),dueDate:due.value,note:note.value});if(valid()&&d.open){status.textContent=result.count+' konu · '+result.studentCount+' öğrenciye gönderildi. Takip: Ödev Ver/Verilenler → Verilen ödevler.';send.textContent='Gönderildi';document.dispatchEvent(new Event('dm:teacher-classroom-changed'));}}catch(e){if(d.open){status.textContent=e.message||'Gönderilemedi.';send.disabled=false;select.disabled=false;}}
   },'dm-ws-primary');send.disabled=true;d.append(form,send);root.append(d);d.addEventListener('close',()=>d.remove(),{once:true});d.showModal();
   try{const list=await classes();if(!valid()||!d.open)return;for(const c of list.filter(c=>c.students?.length)){const o=node('option','',c.classNo+'-'+c.branch+' · '+c.students.length+' öğrenci');o.value=c.id;select.append(o);}send.disabled=!select.options.length;status.textContent=send.disabled?'Öğrenci bulunan bağlı sınıf yok.':'';}catch(e){status.textContent=e.message;}
  }
  function picker(label,items,values,apply,searchable){
-  const field=node('div','dm-ws-field');field.append(node('span','',label));
+  const field=node('div','dm-ws-field'+(searchable?' dm-page-mobile-picker':''));field.append(node('span','',label));
   const trigger=button(values.size?values.size+' / '+items.length+' seçili':label+' seç',()=>{
    const pending=new Set(values),dialog=node('dialog','dm-ws-sheet dm-lesson-picker');
    dialog.setAttribute('aria-label',label+' seçimi');
@@ -406,7 +406,11 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
     }
     return list;
    }
-   topics.append(picker('Konular',allTopics,chosen,set=>{chosen=set;},true),shortcuts(allTopics.slice(0,3),chosen,'topics'));
+   const topicHeading=node('div','dm-page-unit-heading dm-page-desktop-only');
+   const selectAll=button('Tümünü seç',()=>{for(const [id] of allTopics)chosen.add(id);reset();render();},'dm-page-text-button');
+   selectAll.disabled=loading||chosen.size===allTopics.length;
+   topicHeading.append(node('span','','Konular'),selectAll);
+   topics.append(topicHeading,picker('Konular',allTopics,chosen,set=>{chosen=set;},true),shortcuts(allTopics,chosen,'topics'));
    pdf.append(node('h2','','PDF ayarları'),picker('PDF içeriği',parts,selected,set=>{selected=set;},false),shortcuts(parts,selected,'parts'));
    pdf.append(node('p','dm-page-label','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur. Şablon seçilen kategoriye göre değişir.'),node('p','dm-page-label','Sayfa düzeni'),controls([['compact','Kompakt'],['book','Daha büyük yazı']],compact?'compact':'book',v=>{compact=v==='compact';reset();}));
    grid.append(topics,pdf);content.append(grid,status);

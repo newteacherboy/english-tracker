@@ -156,23 +156,42 @@
     if (d && d.ok) { sonuc.className = 'od-sonuc iyi'; sonuc.textContent = `✅ ${d.eklenen} ödev ${d.ogrenciSayisi} öğrenciye verildi. Öğrenciler Sana Özel → Ödevlerim'de görecek.`; window.dmHomeworkSelection.remove(items); document.dispatchEvent(new Event('dm:teacher-classroom-changed')); }
     else { sonuc.className = 'od-sonuc kotu'; sonuc.textContent = (d && (d.mesaj || d.message)) || 'Ödev verilemedi. Öğretmen oturumunu ve internetini kontrol et.'; }
   };
+  let homeworkListGeneration=0;
   async function verilenleriGoster() {
-    let alan = $('odListe'); alan.innerHTML = '<div class="od-etiket">Yükleniyor…</div>';
-    let d = null; try { let r = await fetch(`${apiURL}?islem=odevListesiOgretmen&_=${Date.now()}`); d = await r.json(); } catch (e) {}
-    let l = (d && d.liste) || [];
-    if (!l.length) { alan.innerHTML = '<div class="od-etiket" style="padding:10px">Henüz verilmiş aktif ödev yok.</div>'; return; }
-    alan.innerHTML = l.map(o => { let y = o.yapanlar.length, h = o.hedef || 0, p = h ? Math.round(y / h * 100) : 0;
-      return `<div class="od-verilen-kart"><button type="button" data-sil="${o.id}" aria-label="Ödevi kaldır">🗑️ Kaldır</button><b>${kac(o.baslik)}</b>
-        ${o.sinif}. sınıf ${o.sube ? kac(o.sube) + ' şubesi' : '· tüm şubeler'} · ${kisaTarih(o.atandi)}${o.sonTarih ? ' · son: ' + kisaTarih(o.sonTarih) : ''}
+    const generation=++homeworkListGeneration, alan=$('odListe'), teacherToken=OGRT();
+    const current=()=>generation===homeworkListGeneration&&teacherToken===OGRT();
+    alan.innerHTML='<div class="od-etiket">Yükleniyor…</div>';
+    let d;
+    try {
+      const r=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'odevListesiOgretmen',t:teacherToken})});
+      d=await r.json();
+      if(!r.ok||!d.ok||!Array.isArray(d.liste))throw Error(d.mesaj||'Ödevler yüklenemedi.');
+    } catch(e) {
+      if(!current())return;
+      alan.textContent=e.message||'Ödevler yüklenemedi.';
+      const retry=document.createElement('button');retry.type='button';retry.textContent='Tekrar dene';retry.onclick=verilenleriGoster;alan.append(retry);return;
+    }
+    if(!current())return;
+    const l=d.liste;
+    if(!l.length){alan.innerHTML='<div class="od-etiket" style="padding:10px">Henüz verilmiş aktif ödev yok.</div>';return;}
+    const type=o=>o.tur==='worksheet'?'Çalışma Kâğıdı (PDF)':o.lessonBook?'Ders Anlatım Föyü (PDF)':({ders:'Konu Anlatımı',hikaye:'Hikâye',diyalog:'Diyalog'}[o.tur]||'Ödev');
+    alan.innerHTML=l.map(o=>{
+      const y=o.yapanlar.length,h=o.hedef||0,p=h?Math.round(y/h*100):0;
+      const scores=new Map((o.sonuclar||[]).map(r=>[r.ogrenci,r.puan]));
+      const done=o.yapanlar.map(name=>kac(name)+(scores.get(name)!=null?' · '+Number(scores.get(name))+'/100':'')).join('<br>')||'—';
+      return `<div class="od-verilen-kart"><button type="button" data-sil="${kac(o.id)}" aria-label="Ödevi kaldır">🗑️ Kaldır</button><small class="od-type-label">${kac(type(o))}</small><b>${kac(o.baslik)}</b>
+        ${kac(o.sinif)}. sınıf ${o.sube?kac(o.sube)+' şubesi':'· tüm şubeler'} · ${kisaTarih(o.atandi)}${o.sonTarih?' · son: '+kisaTarih(o.sonTarih):''}
         <div class="ilerleme"><i style="width:${p}%"></i></div>✅ ${y}/${h} öğrenci yaptı
-        <details><summary>Kimler yaptı / yapmadı</summary>✅ ${o.yapanlar.map(kac).join(', ') || '—'}${o.tur==='worksheet'?(o.sonuclar||[]).map(r=>'<br>'+kac(r.ogrenci)+' · '+Number(r.puan)+'/100').join(''):''}<br>⏳ ${o.yapmayanlar.map(kac).join(', ') || '—'}</details></div>`; }).join('');
-    alan.querySelectorAll('[data-sil]').forEach(b => b.onclick = async () => {
-      if (!confirm('Bu ödev kaldırılsın mı? Öğrencilerin listesinden de silinir.')) return;
-      try {
-        const response = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'odevSil', id: b.dataset.sil }) });
-        if (response.ok && (await response.json()).ok) document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
-      } catch (e) {}
-      verilenleriGoster();
+        <details><summary>Kimler yaptı / yapmadı</summary>✅ Tamamlayanlar:<br>${done}<br>⏳ Bekleyenler: ${o.yapmayanlar.map(kac).join(', ')||'—'}</details></div>`;
+    }).join('');
+    alan.querySelectorAll('[data-sil]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('Bu ödev kaldırılsın mı? Öğrencilerin listesinden de silinir.'))return;
+      try{
+        const response=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'odevSil',t:teacherToken,id:b.dataset.sil})});
+        const result=await response.json();if(!response.ok||!result.ok)throw Error(result.mesaj||'Ödev kaldırılamadı.');
+        document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+      }catch(e){toast(e.message||'Ödev kaldırılamadı.');}
+      if(current())verilenleriGoster();
     });
   }
 
