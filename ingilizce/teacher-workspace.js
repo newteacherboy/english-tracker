@@ -269,7 +269,7 @@ function dmOpenWorksheet(fromHome=false){
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=worksheet-live-12'),
+   load('teacher-worksheet.js?v=20261214-board-v806'),
    load('teacher-lesson-book.js?v=lesson-templates-5')
   ]);
  }

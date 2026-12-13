@@ -923,7 +923,7 @@
   try{
    const parked=document.querySelector('dialog.teacher-board:not([open])');
    if(parked?.resumeLesson){parked.resumeLesson();return;}
-   const {openBoard}=await import('./teacher-board/board.js?v=20261213-tools-v6');
+   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v806');
    await openBoard({openLesson,request:(action,data)=>api(action,data,token),isCurrent});
   }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
  }

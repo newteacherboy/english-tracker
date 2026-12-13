@@ -48,7 +48,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261213-tools-v6', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v806', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -472,7 +472,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
             }
           }
         } else {
-          import('./grade2.js?v=20261213-4').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v806').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
