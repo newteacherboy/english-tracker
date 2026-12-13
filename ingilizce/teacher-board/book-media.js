@@ -152,10 +152,10 @@ export function mountActivityAnswers(shell, state, sound) {
   const workspace = shell.querySelector('.tb-workspace');
   if (!footer || !workspace) return;
   const group = document.createElement('div');
-  group.className = 'g2-actions g2-single';
+  group.className = 'g2-actions g2-single tb-page-answer-actions';
   group.setAttribute('aria-label', 'Sayfa cevapları ve örnekler');
   const output = document.createElement('div');
-  output.className = 'g2-note tb-answer-note';
+  output.className = 'g2-note tb-answer-note tb-page-answer-output';
   output.setAttribute('aria-live', 'polite');
   let notice = '';
   const reveal = button('Cevabı göster', () => {
