@@ -80,6 +80,9 @@ function stopLessonSpeech(){
  window.dmSharedVoice?.cancel();window.speechSynthesis?.cancel();previous?.();
 }
 const tasksAreTextOnly=()=>chapter?.schoolTasks?.[0]?.textOnly===true||['9. Sınıf','10. Sınıf'].includes(chapter?.cefr);
+// Preserve the five-card high-school deck, grading, voice and mascot rules; artwork is a separate UI concern.
+const highSchoolArtwork=()=>['9. Sınıf','10. Sınıf'].includes(chapter?.cefr);
+const useTextClueOnly=task=>task?.textOnly===true&&!highSchoolArtwork();
 function speech(text,lang='en-US',after){
  stopLessonSpeech();
  let finished=false;const done=()=>{if(finished)return;finished=true;clearTimeout(timer);if(activeLessonSpeech===done)activeLessonSpeech=null;after?.();};
@@ -691,7 +694,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   const cards=teachingCards(task),ticket=epoch,at=identity(),cursor=session.cursor;
   const current=()=>ticket===epoch&&identity()===at&&!!modal&&session.cursor===cursor&&!busy&&area.isConnected;
   const rendered=window.DMRouteQuestions?.renderTask({tip:'teach',k:cards[0],l:cards},area,{
-   en:c=>c?.en||'',tr:c=>c?.tr||'',pool:cards,shuffle:values=>values,textOnly:task.textOnly===true,
+   en:c=>c?.en||'',tr:c=>c?.tr||'',pool:cards,shuffle:values=>values,textOnly:useTextClueOnly(task),
    speak:english=>{if(current()){window.dmRoutePracticeFlight?.prepare();speech(english,'en-US');}},
    answer:()=>{if(current())void startQuestions();},current
   });
@@ -735,7 +738,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   if(en&&tr&&alternatives.length){
    const distractors=optionOrder('drag-images',alternatives).slice(0,2).map(i=>alternatives[i]);
    const audioButton=speaker(target.en,'en-US','İngilizce ifadeyi dinle');
-   stopDropQuestion({area,actions,cards:[target,...distractors],targets:[target],pictures:true,textClues:task.textOnly===true,audioButton,complete:()=>task.answer});return;
+   stopDropQuestion({area,actions,cards:[target,...distractors],targets:[target],pictures:true,textClues:useTextClueOnly(task),audioButton,complete:()=>task.answer});return;
   }
   setInstruction('İngilizce ifadeyi oluşturmak için parçalara sırayla dokun.');
  }
@@ -774,7 +777,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
   function draw(){
    if(!current())return;
    stage.innerHTML=
-    (task.textOnly?'<p class="ml-papi-error-picture is-text-fallback" lang="tr" data-papi-clue>'+esc(target.tr)+'</p>':
+    (useTextClueOnly(task)?'<p class="ml-papi-error-picture is-text-fallback" lang="tr" data-papi-clue>'+esc(target.tr)+'</p>':
      '<div class="ml-papi-error-picture" data-papi-picture role="img" aria-label="'+esc(target.tr)+'"></div>')+
     arenaHero('<p class="ml-papi-error-intro">Papi diyor ki…</p><h2 lang="en" data-papi-guess>'+esc(guess)+'</h2>','ml-papi-error-hero')+
     '<div class="ml-choices ml-papi-error-vote"><button type="button" data-papi-vote="true">✓ Doğru söylüyor!</button><button type="button" data-papi-vote="false">✕ Papi yanılıyor!</button></div>'+
@@ -1020,7 +1023,7 @@ function renderSpeakingPractice(tasks){
   panel.querySelector('h3').textContent=card.tr;
   const picture=document.createElement('div');picture.dataset.speakingPicture='';picture.setAttribute('aria-hidden','true');
   panel.querySelector('[data-speaking-picture]').replaceWith(picture);
-  if(tasksAreTextOnly())picture.hidden=true;else questionPicture(picture,card,()=>{
+  if(tasksAreTextOnly()&&!highSchoolArtwork())picture.hidden=true;else questionPicture(picture,card,()=>{
    picture.innerHTML='<span class="ml-speaking-picture-placeholder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m4 17 5-4 3 2 4-5 4 4"/></svg></span>';
   });
   message(form.hidden?(listening?'Sıra sende':'Mikrofona dokun ve İngilizcesini söyle.'):'İngilizcesini yaz ve kontrol et.');
