@@ -1,4 +1,5 @@
-import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage } from './book-media.js?v=808';
+import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage } from './book-media.js?v=809';
+import { getAnswerSupport } from './answer-support.js?v=809';
 const grades = ['1', '2', '3', '4', '5', '5c', '6', '6c', '7', '8', '9', '10', '11', '12'];
 const gradeTitle = key => key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
@@ -466,12 +467,17 @@ export async function openBoard({ request, isCurrent, openLesson }) {
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
           mountBookMedia(shell, bookMedia, theme, page, area);
-          if (area) {
-            const activityKey = bookKey + '/' + page.number + '/' + page.areas.indexOf(area);
-            if (!teacherAnswers.has(activityKey)) teacherAnswers.set(activityKey, {lines: [], example: '', shown: 0, exampleVisible: false});
+          if (!page.supplement) {
+            // Use printed page numbers and distinct book/cilt keys. The initial
+            // prepared content is page-level, not an inferred activity index.
+            const answerKey = bookKey + '/' + page.number;
+            if (!teacherAnswers.has(answerKey)) {
+              const support = getAnswerSupport(bookKey, page.number);
+              teacherAnswers.set(answerKey, {...support, page: page.number, shown: 0, exampleVisible: false, exampleIndex: 0});
+            }
             const sound = await import('./grade2.js?v=20261214-board-v808').then(module => module.playAnswerCue).catch(()=>()=>{});
             if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-            mountActivityAnswers(shell, teacherAnswers.get(activityKey), sound);
+            mountActivityAnswers(shell, teacherAnswers.get(answerKey), sound);
           }
         }
         if (bookKey !== '2' || page.supplement || page.number < 11 || page.number > 106) {
