@@ -2370,9 +2370,6 @@ async function handle(req: Request, proxy: any = null) {
   if (op === "teacherBoardCatalog" || op === "teacherBoardPage") {
     const deny = await requireTeacher(a);
     if (deny) return deny;
-    if (a.ogretmenKullanici !== "teacher" || a.yonetici !== true) {
-      return json({ ok: false, mesaj: "Bu sunumlara erişim yetkin yok." }, 403);
-    }
     const books = new Map<string, [number, number]>([
       ["2", [11, 127]], ["3", [11, 155]], ["4", [9, 190]],
       ["5", [15, 171]], ["5a", [15, 201]], ["5b", [12, 180]],

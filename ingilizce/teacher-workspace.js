@@ -782,10 +782,11 @@ function dmMidnightHome(board,openOriginal){
   const owner=verified&&dmAdminRoleToken===token()&&dmHomeOwner;
   announcement.hidden=!owner;
   content.hidden=!dmCanCreateContent();
+  board.querySelector('[data-slides]').hidden=!window.dmTeacherPortal?.canOpenBoard?.();
   const role=owner?'1':'0';
   if(board.dataset.teacherHomeOwner===role)return;
   board.dataset.teacherHomeOwner=role;
-  board.querySelectorAll('[data-owner-only],[data-owner-group],[data-slides]').forEach(button=>{button.hidden=!owner;});
+  board.querySelectorAll('[data-owner-only],[data-owner-group]').forEach(button=>{button.hidden=!owner;});
   if(!owner&&!admin.hidden)expand(triggers[0]);
   codeChange.hidden=owner;
  };

@@ -10,12 +10,13 @@ const portal=fs.readFileSync('ingilizce/teacher-portal.js','utf8');
 const css=fs.readFileSync('ingilizce/teacher-dashboard-selected.css','utf8');
 const index=fs.readFileSync('ingilizce/index.html','utf8');
 const assets='ingilizce/teacher-dashboard-assets';
-function mount(owner=false){
+function mount(owner=false,{boardAccess=true}={}){
  const dom=new JSDOM('<!doctype html><html><head></head><body><main id="tpTeacherHome"><div class="tp-home-inner"><section id="mount"></section></div></main></body></html>',{url:'https://app.dijimedu.com/ingilizce/',runScripts:'outside-only'});
  const w=dom.window,calls=[];w.__calls=calls;
  w.dmTeacherPortal={
   runHomeAction:action=>calls.push('account:'+action),
   openSmartboardHub:()=>calls.push('board'),
+  canOpenBoard:()=>boardAccess,
   addStudents:classroom=>calls.push('studentsFor:'+(classroom?.id||''))
  };
  w.dmTeacherPortalParkur=()=>calls.push('parkur');
@@ -73,7 +74,7 @@ test('teacher console groups tools by access level',()=>{
   assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Öğrenci Talepleri']);
   for(const fixture of [normal,owner]){
    const board=fixture.board;
-   assert.equal(board.querySelector('[data-slides]').hidden,fixture!==owner);
+   assert.equal(board.querySelector('[data-slides]').hidden,false);
    for(const btn of board.querySelectorAll('.dc-group:not([hidden])>button')){
     btn.click();
     assert.equal(board.querySelectorAll('.dc-group>button[aria-expanded=true]').length,1);
@@ -93,6 +94,12 @@ test('teacher console groups tools by access level',()=>{
   b.querySelector('[data-teacher-parkur-switch]').click();
   assert.deepEqual(normal.calls,['parkur']);
  }finally{normal.close();owner.close()}
+});
+
+test('teacher console hides the presentation shortcut when the current session does not open presentations',()=>{
+ const fixture=mount(false,{boardAccess:false});
+ try{assert.equal(fixture.board.querySelector('[data-slides]').hidden,true);}
+ finally{fixture.close();}
 });
 
 test('teacher console defaults to the first class with a header selector and opens the existing destinations',()=>{
