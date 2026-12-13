@@ -48,7 +48,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v806', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v807', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -108,7 +108,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
   function lessonTools() {
     return `<aside class="tb-lesson${folded?' tb-folded':''}" aria-label="Ders araçları">
       <div><strong>Ders araçları</strong><button type="button" data-action="fold" aria-label="Araç menüsünü değiştir">${icon(folded?'left':'right')}</button></div>
-      ${[['games','🎮','Sınıfta Oyna','Sınıf oyunları'],['study','📚','Ders Çalış','Konu anlatımı'],['print','🖨️','PDF Çıktı','İçerik Oluştur']].map(([key,art,text,sub])=>
+      ${[['games','🎮','Sınıfta Oyna','Sınıf oyunları'],['study','📚','Ders Çalış','Konu anlatımı'],['print','🖨️','PDF Çıktı','20 karma soru']].map(([key,art,text,sub])=>
       `<button type="button" data-lesson="${key}" aria-label="${text}" title="${text}"><i aria-hidden="true">${art}</i><span>${text}<small>${sub}</small></span></button>`).join('')}
       <section><b data-clock></b><button type="button" data-action="timer"></button><button type="button" data-action="timer-reset" aria-label="Süreyi sıfırla">${icon('undo')}</button></section>
     </aside>`;
@@ -136,7 +136,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
     if (!isCurrent() || !dialog.open) return;
     dialog.close();
     try {
-      cleanupTool = openLesson(route,{grade:2,unit:1,page:getPage().number,resume,isCurrent});
+      cleanupTool = openLesson(route,{grade:parseInt(bookKey,10),unit:Number(theme.id),page:getPage().number,resume,isCurrent});
     } catch (err) {
       resume();
       const note = shell.querySelector('.g2-note');
@@ -372,7 +372,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
           }).join('')}
         </div></div></div>
       </section>
-      ${openLesson && bookKey === '2' && !page.supplement && page.number >= 14 && page.number <= 18 ? lessonTools() : ''}
+      ${openLesson && bookKey === '2' && !page.supplement && page.number >= 11 && page.number <= 106 ? lessonTools() : ''}
       <p class="tb-page-status"  role="status">Sayfa yükleniyor…</p>
     </main>
     <footer class="tb-footer">
@@ -472,7 +472,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v806').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v807').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }

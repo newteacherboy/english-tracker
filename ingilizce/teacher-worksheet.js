@@ -3,6 +3,7 @@
  'use strict';
  const quickCounts=[10,15,20];
  const maximum=50;
+ const mixedTypes=['enTr','trEn','matchText','picture','matchImage','missing','scramble','sentence','blank'];
  const {types,makeTypedPool,takeTyped,assignmentDeck,levels,levelThemes,levelWords}=window.DMTeacherWorksheetQuestions;
  const pdf=window.DMTeacherWorksheetPDF;
 
@@ -51,6 +52,46 @@
   try{return printableImage(await openImage(url,signal));}finally{URL.revokeObjectURL(url);}
  }
 
+ function addFullScreen(pager,edition,start,onReturn){
+  const make=(text,action,label=text)=>{
+   const b=document.createElement('button');
+   b.type='button';b.textContent=text;b.onclick=action;b.setAttribute('aria-label',label);return b;
+  };
+  pager.append(make('Tam ekran',()=>{
+   const host=pager.closest('#dmWorksheetDialog');
+   const dialog=document.createElement('dialog');
+   dialog.className='dm-ws-full';
+   dialog.setAttribute('aria-label',edition.title);
+   dialog.innerHTML='<div><div class="dm-full-body"></div><div class="dm-full-tools"></div></div>';
+   const screen=dialog.firstChild,body=screen.firstChild,tools=screen.lastChild;
+   let current=start,scale=1;
+   const counter=document.createElement('span');
+   const prev=make('‹',()=>move(-1),'Önceki sayfa'),next=make('›',()=>move(1),'Sonraki sayfa');
+   const zoom=n=>{scale=Math.min(4,Math.max(1,scale+n));body.style.setProperty('--paper-scale',scale);};
+   function move(delta){
+    current=Math.max(0,Math.min(current+delta,edition.pages.length-1));
+    body.replaceChildren(pdf.pageElement(edition.pages[current],edition.title+' · '+(current+1)));
+    body.scrollTop=0;body.scrollLeft=0;
+    prev.disabled=current===0;next.disabled=current===edition.pages.length-1;
+    counter.textContent=(current+1)+' / '+edition.pages.length;
+   }
+   const exit=()=>dialog.close();
+   tools.append(prev,counter,next,make('−',()=>zoom(-.5),'Uzaklaştır'),make('+',()=>zoom(.5),'Yakınlaştır'),make('Kapat ×',exit));
+   dialog.onkeydown=e=>{
+    e.stopPropagation();
+    if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();move(e.key==='ArrowLeft'?-1:1);}
+   };
+   dialog.onclose=()=>{
+    host.removeEventListener('close',exit);
+    dialog.remove();
+    if(host.open&&pager.isConnected)onReturn(current);
+   };
+   host.addEventListener('close',exit,{once:true});
+   host.append(dialog);dialog.showModal();move(0);
+   screen.requestFullscreen?.().catch(()=>{});
+  }));
+ }
+
  function mount(root,{rows,isOwner,onBack,assignmentApi,classes}){
   if(!isOwner())return ()=>{};
   const vocab=window.DMTeacherActivityVocabulary;
@@ -68,7 +109,9 @@
    grade=preset.grade;
    units=[Number(book.bookUnit)];
   }
-  let selectedTypes=['enTr','trEn','matchText','picture','matchImage'];
+  let openingBook=!!units.length;
+  if(openingBook)count=20;
+  let selectedTypes=units.length?[...mixedTypes]:['enTr','trEn','matchText','picture','matchImage'];
   let view='setup',tab='student',page=0,issue=null,notice='',operation=null,disposed=false;
   let questions=[],pool=[],images=new Map(),layout,createPDF,brandImage;
   const valid=()=>!disposed&&isOwner();
@@ -206,7 +249,9 @@
        }));
       }
      }
-     const blanks=selectedTypes.includes('blank')?await window.DMTeacherActivityContent.pool({type:'blank',...(isLevel()?{rows:words.map(w=>({sinif:1,unite:w.unit,ingilizce:w.en,turkce:w.tr})),grade:1,units}:options)}):[];
+     let blanks=[];
+     try{if(selectedTypes.includes('blank'))blanks=await window.DMTeacherActivityContent.pool({type:'blank',...(isLevel()?{rows:words.map(w=>({sinif:1,unite:w.unit,ingilizce:w.en,turkce:w.tr})),grade:1,units}:options)});}
+     catch(error){if(!openingBook)throw error;}
      signal.throwIfAborted();
      available=makeTypedPool(words,{grade,selectedTypes,blanks});
     }
@@ -218,7 +263,7 @@
     if(!request.signal.aborted&&valid())notice=error.message||'Önizleme hazırlanamadı. Tekrar dene.';
    }finally{
     if(request===operation){
-     operation=null;
+     operation=null;openingBook=false;
      if(valid())render(true);
     }
    }
@@ -363,7 +408,7 @@
    }
    const visuals=node('fieldset'),visualOptions=node('div','dm-ws-choices');
    visuals.append(node('legend','','Soru türü hazır seçimleri'),visualOptions);
-   const presets=[['Karma',['enTr','trEn','matchText','picture','matchImage','missing','scramble','sentence','blank']],['Görselsiz',types.filter(t=>!t.visual).map(t=>t.id)],['Görselli',types.filter(t=>t.visual).map(t=>t.id)]];
+   const presets=[['Karma',mixedTypes],['Görselsiz',types.filter(t=>!t.visual).map(t=>t.id)],['Görselli',types.filter(t=>t.visual).map(t=>t.id)]];
    for(const [name,preset] of presets){
     const control=button(name,()=>{selectedTypes=[...preset];reset();render();});
     control.setAttribute('aria-pressed',String(preset.length===selectedTypes.length&&preset.every(t=>selectedTypes.includes(t))));visualOptions.append(control);
@@ -467,6 +512,7 @@
    previous.setAttribute('aria-label','Önceki sayfa');next.setAttribute('aria-label','Sonraki sayfa');
    previous.disabled=page===0;next.disabled=page===total-1;
    pager.append(previous,node('span','',(page+1)+' / '+total),next);
+   addFullScreen(pager,edition,page,k=>{page=k;render();});
    viewer.append(paper,pager);
    const status=node('p','dm-ws-status');
    status.setAttribute('role','status');
@@ -514,7 +560,9 @@
    header.append(exit,heading);
    const status=node('p','dm-ws-status',operation?'İçerik hazırlanıyor…':notice);
    status.setAttribute('role','status');content.append(status);
-   if(view==='setup'){
+   if(openingBook&&operation){
+    content.append(node('h2','dm-ws-tool-heading',title(units[0])+' · 20 karma soru'));
+   }else if(view==='setup'){
     content.append(node('h2','dm-ws-tool-heading','Çalışma Kâğıdı Oluştur'));
     setup(content,footer);
    }
@@ -526,7 +574,7 @@
    if(issue&&view==='setup')content.scrollTop=content.scrollHeight;
    if(focus)heading.focus({preventScroll:true});
   }
-  render(true);
+  if(units.length)void create();else render(true);
   return close;
  }
  async function exportBlob(blob,filename,valid){
@@ -543,5 +591,5 @@
   }
   const url=URL.createObjectURL(blob),link=document.createElement('a');link.href=url;link.download=filename;link.hidden=true;document.body.append(link);link.click();setTimeout(()=>{link.remove();URL.revokeObjectURL(url);},60000);
  }
- window.DMTeacherWorksheet={mount,officialPapi,exportBlob,openImage,printableImage};
+ window.DMTeacherWorksheet={mount,addFullScreen,officialPapi,exportBlob,openImage,printableImage};
 })();

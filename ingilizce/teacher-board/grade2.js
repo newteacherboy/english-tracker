@@ -234,6 +234,53 @@ const qrByPage = {
 };
 
 const button=(id,label)=>'<button type="button" data-g2="'+id+'">'+label+'</button>';
+// Book QR codes paired with the publisher's listed alternatives.
+// https://www.ingilizcedilbilgisi.net/2-sinif-ingilizce-dinleme-metinleri/
+const mediaByCode=new Map();
+for(const [title,video,drive,codes] of [
+ ["1. Tema · Dijital hikâye", "poE1LNcC8Qg", "1r9epgZw2om9sGVLcED3_wPCGWo0WoSCE", ["UEX1ceb69ca", "UEX1e539e02", "UEX1ef46456", "UEX2c8eaf64"]],
+ ["Dinleme 1.1", "QMkyCWI3Xt0", "1jsVwdCJrpzCRDfAb7Oz43UoeuFoelfiY", ["UEX2a5594aa"]],
+ ["Days of the Week", "tJuus2TbdBE", "1Z2-718_GzpTxuIYXYqXkob5TS7Fqhu5y", ["UEX2f93060b"]],
+ ["2. Tema · Dijital hikâye", "-wCF3LYe8rQ", "19RjvFdJ6qKfDQbvLwigCLeQb57CnOf8F", ["UEX7c33275d", "UEX7d7d0fd3", "UEX7e07aed8"]],
+ ["Dinleme 2.1", "fhG5vwPbCx0", "1gs2VAYIjppc-26RUlZj39cOHzXYW4pm7", ["UEX8a9f66d3"]],
+ ["Colours", "Nj5REstvRvw", "1jOhzhw7L5shGksB5EPURXj8OWXD8sl_g", ["UEX8cd88aa2"]],
+ ["Dinleme 2.2", "8GIwXuCtPLU", "1sUCKIZiC_p4bVjFeNKbyXtePxhPCdrMW", ["UEX9acd3287"]],
+ ["3. Tema · Dijital hikâye", "RJU-AuYp_0E", "194rxIO4kj8OkcZoIWi5TAJOEXzhm8Ou_", ["UEX43e33296", "UEX48db1124", "UEX66a88ca1", "UEX86d72782"]],
+ ["Dinleme 3.1", "h7Spj-PvmRY", "1z5-Pbi-cYQ8KI2YbIfyalic6L6clJzrz", ["UEX75f590fe"]],
+ ["Dinleme 3.2", "qjBAQNbX9Og", "1xJCcwrlHKLLT-WD0nYdmWdO9Iqnr5w-W", ["UEX96cb68ba"]],
+ ["4. Tema · Dijital hikâye", "FioIukbWgbk", "1PDzn5XMHHw6GeEBvl76ADoYrl0Y2bZy8", ["UEX583a3c32", "UEX684a5776", "UEX703f67b4", "UEX946a6680"]],
+ ["Dinleme 4.1", "Fgg-rpokKq0", "1i-sNnnG1vtfZNIPmOCmwXgma3qK3jk0L", ["UEX925d9f51"]],
+ ["5. Tema · Dijital hikâye", "7iB7bveS_kk", "1aL19ZHofReKDpOGzlLqQxZt_6Wv2w71m", ["UEX875503ba", "UEX938729db", "UEX977846b3", "UEX37625295"]],
+ ["Dinleme 5.1", "0OWyiqFESno", "1JeKKqgPVBkY1TBU0VfBgQyZpZLQUe9yz", ["UEX34314721"]],
+ ["Dinleme 5.2", "FS8UgvASejc", "1TYy3nahWyJstUZg-vaKeG3CMSa6nI-if", ["UEX96447984"]],
+ ["6. Tema · Dijital hikâye", "bnmHiCkQ14w", "1NWFICw2PrRdHNvXwIpT_H68c5VEpiERK", ["UEXb9b107d8", "UEXb10a244d", "UEXb15c80ca"]],
+ ["Dinleme 6.1", "SaMX4KOo_mI", "17YvkM9GYETtGyoK_ynkURVovFYXiVHDB", ["UEXb37fcd15"]]
+])for(const code of codes)mediaByCode.set(code,{title,video,drive});
+
+function playMaterial(link,{title,video,drive}){
+ const panel=document.createElement('dialog');
+ panel.className='g2-player';
+ panel.setAttribute('aria-label',title);
+ panel.innerHTML='<header><strong></strong><button type="button" autofocus>Kitaba dön ×</button></header><iframe allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><footer><button type="button"></button><a target="_blank" rel="noopener">YouTube’da aç ↗</a><a target="_blank" rel="noopener">EBA ↗</a></footer>';
+ const frame=panel.querySelector('iframe'),swap=panel.querySelector('footer button');
+ const [yt,eba]=panel.querySelectorAll('a');
+ yt.href='https://www.youtube.com/watch?v='+video;
+ eba.href=link.href;
+ frame.title=panel.querySelector('strong').textContent=title;
+ function show(alternate){
+  frame.src=alternate?'https://drive.google.com/file/d/'+drive+'/preview':'https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&rel=0&autoplay=1';
+  swap.textContent=alternate?'YouTube ile izle':'Drive ile izle';
+  swap.onclick=()=>show(!alternate);
+ }
+ panel.querySelector('header button').onclick=()=>panel.close();
+ panel.onclick=e=>e.stopPropagation();
+ panel.onkeydown=e=>e.stopPropagation();
+ panel.onclose=()=>{panel.remove();link.focus({preventScroll:true});};
+ link.closest('.tb-shell').append(panel);
+ panel.showModal();
+ show(false);
+}
+
 function linkMaterials(original,page,area){
  const tracks={15:'1.1',31:'2.1',32:'2.2',47:'3.1',50:'3.2',63:'4.1',79:'5.1',82:'5.2',95:'6.1'};
  for(const [x,y,size,code] of qrByPage[page.number]||[]){
@@ -251,6 +298,16 @@ function linkMaterials(original,page,area){
      song?'Şarkı':audio?'Dinleme '+tracks[page.number]:story?'Dijital hikâye':game?'Oyun':'Etkinlik';
    a.title=label+' · EBA’da aç';
    a.setAttribute('aria-label',a.title+' · Yeni sekme');
+   const media=mediaByCode.get(code);
+   if(media){
+    a.dataset.media=media.video;
+    a.title=media.title+' · Burada oynat';
+    a.setAttribute('aria-label',a.title);
+    a.onclick=e=>{
+     if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+     e.preventDefault();e.stopPropagation();playMaterial(a,media);
+    };
+   }
    Object.assign(a.style,{left:100*(x-size/2-2)/617+'%',top:100*(y-size/2-2)/871+'%',width:100*(size+4)/617+'%',height:100*(size+4)/871+'%'});
    original.append(a);
  }
@@ -311,7 +368,8 @@ export function attachGrade2({shell,page,area,layoutPage,request,isCurrent,activ
  controls.innerHTML=button('reset','Sıfırla')+(area?button('hint','İpucu')+button('edit','Yanıt ekle'):'')+
  (n===14&&(!area||area===page.areas[1])?button('source','12–13'):'');
  footer.insertBefore(controls,footer.querySelector('.tb-zoom'));
- space.classList.add('g2-ready');space.append(actions);
+ space.classList.add('g2-ready');if(area)footer.insertBefore(actions,footer.querySelector('.tb-zoom'));
+ else space.append(actions);
  const note=document.createElement('div');
  note.className='g2-note';note.setAttribute('role','status');note.onclick=()=>note.textContent='';
  workspace.append(note);

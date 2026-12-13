@@ -377,6 +377,7 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
    const viewer=node('div','dm-ws-viewer'),paper=node('div','dm-ws-viewport'),pager=node('div','dm-ws-pager');
    paper.append(window.DMTeacherWorksheetPDF.pageElement(layout.pages[page],layout.title+' · '+(page+1)));
    const prev=button('‹',()=>{page--;render();}),next=button('›',()=>{page++;render();});prev.disabled=page===0;next.disabled=page===layout.pages.length-1;pager.append(prev,node('span','',(page+1)+' / '+layout.pages.length),next);viewer.append(paper,pager);
+   window.DMTeacherWorksheet.addFullScreen(pager,layout,page,k=>{page=k;render();});
    content.append(node('p','',layout.title+' · '+({contents:'İçindekiler',lesson:'Konu anlatımı',examples:'Örnek cümleler',test:'Test',key:'Cevap anahtarı'}[layout.pageSections[page]?.section]||'')),viewer,status);footer.append(button('PDF’yi İndir',()=>void download(),'dm-ws-primary'),button('Ödev Olarak Gönder',()=>void assign(),'dm-ws-secondary'));if(loading)for(const b of footer.children)b.disabled=true;
   }else{
    const pack=button('Hazır A1 seti · 4 föy indir',async()=>{

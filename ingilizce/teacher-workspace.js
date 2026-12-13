@@ -202,12 +202,16 @@ let dmWorksheetStyle,dmWorksheetAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
  return !!teacherToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&token()===teacherToken;
 }
-function dmOpenWorksheet(fromHome=false){
+function dmOpenWorksheet(fromHome=false,book=null){
  const ownerToken=token();
  const isOwner=()=>dmCanCreateContent(ownerToken);
  if(!isOwner()||$('dmWorksheetDialog'))return;
  const dialog=document.createElement('dialog');
  dialog.id='dmWorksheetDialog';
+ if(book){
+  dialog.dataset.bookGrade=String(book.grade);
+  dialog.dataset.bookUnit=String(book.unit);
+ }
  if(fromHome===true)dialog.dataset.homePicker='';
  dialog.setAttribute('aria-label','İçerik Oluştur');
  const root=document.createElement('div');
@@ -255,7 +259,7 @@ function dmOpenWorksheet(fromHome=false){
   if(css){el.rel='stylesheet';el.href=file;}else el.src=file;
   document.head.append(el);
  });
- dmWorksheetStyle??=load('teacher-worksheet.css?v=worksheet-live-11',true).catch(error=>{
+ dmWorksheetStyle??=load('teacher-worksheet.css?v=20261214-board-v807',true).catch(error=>{
   dmWorksheetStyle=null;
   if(dialog.open)status.textContent=error.message;
   return false;
@@ -269,8 +273,8 @@ function dmOpenWorksheet(fromHome=false){
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=20261214-board-v806'),
-   load('teacher-lesson-book.js?v=lesson-templates-5')
+   load('teacher-worksheet.js?v=20261214-board-v807'),
+   load('teacher-lesson-book.js?v=20261214-board-v807')
   ]);
  }
  {
@@ -311,6 +315,7 @@ function dmOpenWorksheet(fromHome=false){
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
   menu();
+  if(book)root.querySelector('.dm-ws-category')?.click();
  }
 }
 // Native modal dialogs make the rest of the page inert. Mirror the dock inside
@@ -915,7 +920,7 @@ function installCatalog(){
  $('dmStudyPracticeCatalog')?.remove();
  const help=$('yardimIcerikAlani');if(visible($('yardimModal'))&&help){const sig=items.map(x=>x.code+'|'+x.name+'|'+x.description).join(';');let box=$('dmFeatureHelp');if(!box){box=document.createElement('section');box.id='dmFeatureHelp';box.className='dm-catalog-help';help.prepend(box);helpSignature='';}if(sig!==helpSignature){helpSignature=sig;box.replaceChildren();for(const f of items){const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=f.name;p.textContent=f.description||f.howTo||guide[f.code]||(f.group==='Oyunlar'?'Oyunlar sekmesinden '+f.name+' oyununu aç; varsa sınıf ve ünite seçip başlat.':f.group+' bölümündeki '+f.name+' özelliğini kullan.');a.append(h,p);box.append(a);}}const q=String($('yardimAramaInput')?.value||'').toLocaleLowerCase('tr');for(const a of box.children)a.hidden=!!q&&!a.textContent.toLocaleLowerCase('tr').includes(q);}
 }
-window.dmTeacherWorkspace={paintBadge,refresh,homeStylesReady,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
+window.dmTeacherWorkspace={openBookWorksheet:book=>dmOpenWorksheet(false,book),paintBadge,refresh,homeStylesReady,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
 const report=$('yoModal');if(report)watcher.observe(report,{attributes:true,attributeFilter:['class','style']});

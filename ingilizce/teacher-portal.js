@@ -818,46 +818,55 @@
  }
  // Apply the book defaults once per setup, before the teacher makes a selection.
  function watchLessonGames(grade,unit,isCurrent){
-  const completed=new WeakSet(),frames=new Map();
+  const completed=new WeakSet(),started=new WeakSet(),frames=new Map();
+  const chosen=b=>b.checked||b.getAttribute('aria-pressed')==='true';
   function preset(root,gradeKey,unitKey){
-   if(!root||completed.has(root))return;
+   if(!root)return;
    const pills=root.querySelector('#grade-picks');
-   const select=root.querySelector(gradeKey);
-   if(pills){
-    const choice=Array.from(pills.children).find(b=>parseInt(b.textContent,10)===grade);
-    if(!choice)return;
-    completed.add(root);
-    if(choice.getAttribute('aria-pressed')!=='true')choice.click();
-    const u=Array.from(root.querySelectorAll('#unit-picks button')).find(b=>parseInt(b.textContent,10)===unit);
-    if(u&&u.getAttribute('aria-pressed')!=='true')u.click();
-    return;
-   }
-   if(select?.options){
-    if(!Array.from(select.options).some(o=>Number(o.value)===grade))return;
-    completed.add(root);
-    select.value=String(grade);
-    select.dispatchEvent(new Event('change',{bubbles:true}));
-   }else{
-    const b=root.querySelector('[data-hc-grade="'+grade+'"]');
-    if(!b)return;
-    completed.add(root);b.click();
-   }
-   const units=Array.from(root.querySelectorAll(unitKey));
-   const first=units[0];
-   if(first?.options){
-    if(Array.from(first.options).some(o=>Number(o.value)===unit)){
-     first.value=String(unit);first.dispatchEvent(new Event('change',{bubbles:true}));
+   const select=pills||root.querySelector(gradeKey);
+   const key=select?.hasAttribute('data-hc-grade')?root:select;
+   if(!key||completed.has(key)||select.disabled)return;
+   if(!started.has(key)){
+    if(pills){
+     const choice=Array.from(pills.children).find(b=>parseInt(b.textContent,10)===grade);
+     if(!choice||choice.disabled)return;
+     started.add(key);
+     if(!chosen(choice))choice.click();
+    }else if(select.options){
+     if(!Array.from(select.options).some(o=>Number(o.value)===grade))return;
+     started.add(key);
+     select.value=String(grade);
+     select.dispatchEvent(new Event('change',{bubbles:true}));
+    }else{
+     const b=root.querySelector('[data-hc-grade="'+grade+'"]');
+     if(!b||b.disabled)return;
+     started.add(key);b.click();
     }
+   }
+   const choices=()=>Array.from(root.querySelectorAll(pills?'#unit-picks button':unitKey));
+   const units=choices(),first=units[0];
+   if(!first||first.disabled)return;
+   if(first.options){
+    if(!Array.from(first.options).some(o=>Number(o.value)===unit))return;
+    completed.add(key);
+    first.value=String(unit);first.dispatchEvent(new Event('change',{bubbles:true}));
     return;
    }
-   const target=units.find(b=>Number(b.value||b.dataset.unit)===unit);
-   if(!target)return;
-   const chosen=b=>b.checked||b.getAttribute('aria-pressed')==='true';
-   if(root.querySelector('#unit-chips .all-chip')){
-    root.querySelector('#unit-chips .all-chip').click();target.click();
-   }else{
-    if(!chosen(target))target.click();
-    for(const other of units)if(other!==target&&chosen(other)&&other.isConnected)other.click();
+   const number=b=>pills?parseInt(b.textContent,10):Number(b.dataset.unit||b.value);
+   const target=units.find(b=>number(b)===unit);
+   if(!target||target.disabled)return;
+   completed.add(key);
+   const all=root.querySelector('#unit-chips .all-chip');
+   if(all){all.click();target.click();return;}
+   if(root.querySelector('#units button[data-unit]')&&units.length>1&&units.every(chosen)){
+    target.click();return;
+   }
+   if(!chosen(target))target.click();
+   // Some games rebuild their unit buttons after each selection.
+   for(const b of units){
+    if(number(b)===unit)continue;
+    const other=choices().find(x=>number(x)===number(b));
+    if(other&&chosen(other))other.click();
    }
   }
   function scan(){
@@ -876,8 +885,8 @@
     const apply=()=>{
      const doc=frame.contentDocument;
      if(!doc||!isCurrent())return;
-     preset(doc,'#opt-grade','#unit-chips [data-unit]');
-     if(completed.has(doc))watch.disconnect();
+     preset(doc,'#opt-grade,#grade','#unit-chips [data-unit],#units button[data-unit]');
+     if(completed.has(doc.querySelector('#grade-picks')||doc.querySelector('#opt-grade,#grade')))watch.disconnect();
     };
     const load=()=>{
      if(!frames.has(frame)||!frame.contentDocument)return;
@@ -887,7 +896,7 @@
    }
   }
   // Skip score, countdown and canvas updates during the game.
-  const controls='select,option,iframe,[data-hc-grade]';
+  const controls='select,option,iframe,[data-hc-grade],input[name=unit],[data-unit],input[type=checkbox]';
   const observer=new MutationObserver(records=>{
    if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(controls)||n.querySelector(controls)))))scan();
   });
@@ -896,13 +905,11 @@
  }
  function openLesson(route,{grade,unit,page,resume,isCurrent}){
   if(route==='print'){
-   const tab=document.querySelector('#tpTeacherDock [data-content-tab]');
-   if(!tab)throw Error('İçerik Oluştur henüz yüklenmedi.');
-   tab.click();
+   const workspace=window.dmTeacherWorkspace;
+   if(!workspace?.openBookWorksheet)throw Error('İçerik Oluştur henüz yüklenmedi. Sayfayı yenile.');
+   workspace.openBookWorksheet({grade,unit});
    const picker=document.getElementById('dmWorksheetDialog');
    if(!picker?.open)throw Error('İçerik Oluştur açılamadı.');
-   picker.dataset.bookGrade=String(grade);
-   picker.dataset.bookUnit=String(unit);
    picker.addEventListener('close',resume,{once:true});
    return ()=>picker.removeEventListener('close',resume);
   }
@@ -923,7 +930,7 @@
   try{
    const parked=document.querySelector('dialog.teacher-board:not([open])');
    if(parked?.resumeLesson){parked.resumeLesson();return;}
-   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v806');
+   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v807');
    await openBoard({openLesson,request:(action,data)=>api(action,data,token),isCurrent});
   }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
  }

@@ -490,3 +490,43 @@ body[data-tp-game-open] .tb-back-to-book,body:has(.game-modal-overlay:not([hidde
 }
 dialog.teacher-board:not([open]) { display:none!important; }
 #dmWorksheetDialog[data-book-grade] nav[data-dynamic-dock] { display:none!important; }
+
+/* In focus mode the action belongs to the footer; full-page actions stay beside their tasks. */
+.teacher-board .tb-footer .g2-actions.g2-single { position:static; width:auto; flex:none; }
+.teacher-board .tb-footer .g2-single .g2-step {
+ position:relative; inset:auto; display:inline-flex; width:auto; margin:0; align-items:center;
+ min-height:46px; padding:0 17px; gap:9px; isolation:isolate; overflow:hidden;
+ background:linear-gradient(115deg,#b91248,#db3457); color:#fff; border:1px solid #ffafbc;
+ box-shadow:0 3px 0 #941839,0 0 13px #f23f6866; font-size:16px;
+}
+.teacher-board .tb-footer .g2-single .g2-example {
+ background:linear-gradient(115deg,#243fa2,#6541c0); border-color:#bcb2ff;
+ box-shadow:0 3px 0 #252576,0 0 14px #866bff80;
+}
+.tb-footer .g2-single .g2-step small { border-radius:20px; padding:4px 7px; background:#0002; margin:0; white-space:nowrap; }
+.tb-footer .g2-single .g2-step::before { content:'✦'; color:#ffeb91; text-shadow:0 0 8px #ffec8a; font-size:22px; }
+.tb-footer .g2-single .g2-step:not(:disabled)::after {
+ content:''; position:absolute; top:-60%; bottom:-60%; left:-40%; width:30%; pointer-events:none;
+ background:linear-gradient(90deg,transparent,#fff7,transparent); transform:skewX(-20deg);
+ animation:tb-reveal-shine 3.6s ease-in-out infinite;
+}
+@keyframes tb-reveal-shine { 0%,62%{left:-40%} 97%,100%{left:125%} }
+.teacher-board .tb-footer .g2-single .g2-step:disabled { background:#19664f; border-color:#92c9b7; box-shadow:0 2px 0 #0c4737; }
+@media(prefers-reduced-motion:reduce){.tb-footer .g2-single .g2-step::after{animation:none!important}}
+@media(max-width:960px),(max-height:500px){
+ .teacher-board .tb-footer .g2-single .g2-step{min-height:40px;padding:0 9px;font-size:14px;gap:4px}
+ .tb-footer:has(.g2-single){gap:6px;padding:5px}
+ .tb-footer:has(.g2-single) .g2-controls{order:4}
+}
+@media(max-width:560px){
+ .tb-footer:has(.g2-single) .tb-zoom{order:3}
+ .tb-footer:has(.g2-single) .g2-controls{gap:2px}
+ .tb-footer:has(.g2-single) .g2-controls button{padding:0 5px}
+}
+.g2-qr[data-media]::after{content:'▶';background:#d63255;color:white;text-align:center;width:22px;height:22px;font:12px/22px Arial;box-shadow:0 0 0 2px white}
+dialog.g2-player[open]{margin:auto;padding:0;border:none;border-radius:18px;width:min(1100px,96vw);height:min(740px,94dvh);max-width:none;max-height:none;background:#132342;color:white;display:flex;flex-direction:column;overflow:hidden;font:600 16px system-ui}
+.g2-player::backdrop{background:#071633b8}
+.g2-player header,.g2-player footer{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;flex-wrap:wrap}
+.g2-player iframe{flex:1;min-height:0;width:100%;background:black;border:0}
+.g2-player button,.g2-player a{border:none;border-radius:12px;padding:11px;background:#243e68;color:white;font:600 14px system-ui;cursor:pointer;text-decoration:none}
+.g2-player header button{background:#c6294c}
