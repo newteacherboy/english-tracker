@@ -16,7 +16,7 @@ const portal = window.parent !== window ? window.parent.dmPapiDortnalaClassroom 
 
 let playerCount = 2;
 let grade;
-let unit;
+let selectedUnits;
 let pool = [];
 let racers = [];
 let phase = 'setup';
@@ -56,7 +56,7 @@ function registerWords(rows) {
 
 function updatePool() {
   const units = bank.get(grade);
-  const selected = units.get(unit);
+  const selectedWords = [...selectedUnits].flatMap(unit => units.get(unit).words);
   const words = [...units.values()].flatMap(entry => entry.words);
   const translations = new Map(words.map(word => [word.trKey,word.tr]));
   const meanings = new Map();
@@ -64,8 +64,8 @@ function updatePool() {
     if (!meanings.has(enKey)) meanings.set(enKey,new Set());
     meanings.get(enKey).add(trKey);
   }
-  const uniquePrompts = new Map(selected.words.map(word => [word.enKey,word]));
-  const unitOptions = new Map(selected.words.map(word => [word.trKey,word.tr]));
+  const uniquePrompts = new Map(selectedWords.map(word => [word.enKey,word]));
+  const unitOptions = new Map(selectedWords.map(word => [word.trKey,word.tr]));
   pool = [...uniquePrompts.values()].flatMap(word => {
     const accepted = meanings.get(word.enKey);
     const primary = [...unitOptions].filter(([key]) => !accepted.has(key)).map(([,text]) => text);
@@ -73,42 +73,45 @@ function updatePool() {
     return primary.length+reserve.length >= 3 ? [{...word,primary,reserve}] : [];
   });
   $('start').disabled = !pool.length;
-  $('setup-status').textContent = pool.length ? '' : 'Bu ünite için dört seçenekli soru hazırlamaya yetecek kelime bulunamadı. Başka bir ünite seç.';
+  $('setup-status').textContent = pool.length ? '' : selectedUnits.size
+    ? 'Seçili ünitelerde dört seçenekli soru hazırlamaya yetecek kelime bulunamadı.'
+    : 'Yarışı başlatmak için en az bir ünite seç.';
 }
 
-function pickButtons(id, values, current, label, select) {
+function pickButtons(id, values, isSelected, label, select) {
   const container = $(id);
-  container.replaceChildren(...values.map(value => {
+  container.replaceChildren(...values.map((value,index) => {
     const button = document.createElement('button');
     button.type = 'button';
     button.textContent = label(value);
-    button.setAttribute('aria-pressed',String(current===value));
+    button.setAttribute('aria-pressed',String(isSelected(value)));
     button.onclick = () => {
       select(value);
-      [...container.children].find(button => button.getAttribute('aria-pressed')==='true')?.focus({preventScroll:true});
+      container.children[index]?.focus({preventScroll:true});
     };
     return button;
   }));
 }
 
 function showPicks() {
-  pickButtons('player-picks',[2,3,4],playerCount,value => value+' kişi',value => {
+  pickButtons('player-picks',[2,3,4],value => value===playerCount,value => value+' kişi',value => {
     playerCount = value;
     showPicks();
   });
   const grades = [...bank.keys()].sort(orderNumbers);
   if (!grades.length) return;
-  pickButtons('grade-picks',grades,grade,value => value+'. Sınıf',value => {
+  pickButtons('grade-picks',grades,value => value===grade,value => value+'. Sınıf',value => {
     if (grade!==value) {
       grade = value;
-      unit = undefined;
+      selectedUnits = undefined;
     }
     showPicks();
   });
   const units = [...bank.get(grade).keys()].sort(orderNumbers);
-  unit ??= units[0];
-  pickButtons('unit-picks',units,unit,value => value+'. Ünite',value => {
-    unit = value;
+  selectedUnits ??= new Set([units[0]]);
+  pickButtons('unit-picks',units,value => selectedUnits.has(value),value => value+'. Ünite',value => {
+    if (selectedUnits.has(value)) selectedUnits.delete(value);
+    else selectedUnits.add(value);
     showPicks();
   });
   updatePool();
@@ -124,7 +127,7 @@ async function loadWords() {
     }
     registerWords(await portal.words());
     grade = Math.min(...bank.keys());
-    unit = undefined;
+    selectedUnits = undefined;
     if (!Number.isFinite(grade)) throw Error('Kelime havuzu boş');
     showPicks();
   } catch {
@@ -239,8 +242,10 @@ function draw(now) {
 }
 
 function topicLabel() {
-  const title = bank.get(grade).get(unit).title;
-  return grade+'. Sınıf · '+unit+'. Ünite'+(title ? ' · '+title : '');
+  const units = [...selectedUnits].sort(orderNumbers);
+  const scope = grade+'. Sınıf · '+units.map(unit => unit+'.').join(', ')+' Ünite';
+  const title = units.length===1 ? bank.get(grade).get(units[0]).title : '';
+  return scope+(title ? ' · '+title : '');
 }
 
 function showScreen(id) {

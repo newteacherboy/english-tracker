@@ -623,12 +623,13 @@ function classResult(s){
  if(s.finished)return;
  s.finished=true;
  clearInterval(s.clock);s.arena.stop();s.arena=null;
- const ranking=[...s.players].sort((a,b)=>b.correct-a.correct);
- const leaders=ranking.filter(player=>player.correct===ranking[0].correct);
+ const compareScores=(a,b)=>b.correct-a.correct||a.wrong-b.wrong;
+ const ranking=[...s.players].sort(compareScores);
+ const leaders=ranking.filter(player=>compareScores(player,ranking[0])===0);
  const winner=leaders.length===1?leaders[0]:null;
  const resultTitle=winner?escape(winner.name)+' kazandı!':'Berabere!';
  const rows=ranking.map(player=>{
-  const rank=ranking.findIndex(other=>other.correct===player.correct)+1;
+  const rank=ranking.findIndex(other=>compareScores(player,other)===0)+1;
   const color=playerColors[s.players.indexOf(player)];
   return `<tr class="${rank===1?'kt-board-leader':''}" style="--team:${color}">
    <td><span class="kt-board-place">${rank}</span></td>
