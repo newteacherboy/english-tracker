@@ -11,7 +11,13 @@ async function fixture(slot,rng=random(),recovery=false,deck=tasks,stopWords=wor
  try{
  if(grade>=9){
   w.eval(fs.readFileSync('ingilizce/route-questions.js','utf8'));
-  for(const method of ['resolve','decorate'])w.DMWordImagePool[method]=()=>{throw Error('Unexpected word image request');};
+  const manifest=require('../ingilizce/parkur-word-pool-v1.json');
+  w.fetch=async()=>({ok:true,json:async()=>manifest});
+  // Simulate successful browser decoding; the catalog and teaching resolver are real.
+  const src=Object.getOwnPropertyDescriptor(w.HTMLImageElement.prototype,'src');
+  Object.defineProperty(w.HTMLImageElement.prototype,'src',{...src,set(value){src.set.call(this,value);w.queueMicrotask(()=>this.dispatchEvent(new w.Event('load')));}});
+  // A shared pool can return an absolute URL when the script is loaded from the CDN.
+  w.DMWordImagePool.localArt=(en,tr)=>en&&tr?'https://route.test/ingilizce/assets/word-images/fixture.webp':null;
   w.dmRoutePracticeFlight={prepare(){},cancel(){},play(){throw Error('Unexpected illustrated transition');}};
  }
  w.eval(source);await w.dmThematicLearning.openSchool(bridge);if(grade>=9)assert.equal(w.document.querySelector('.ml-entry img'),null);w.document.querySelector('.ml-entry-start').click();await settle();return {w,calls,close:()=>w.close()};
@@ -83,13 +89,14 @@ test("Papi's mistake draws its clue and corrections from each stop's vocabulary"
  assert.notEqual(guesses[0],guesses[1]);
 });
 
-test("high school keeps Papi's vote with a Turkish text clue in place of the picture",async()=>{
+test("high school restores Papi's illustrated clue without changing the graded vote",async()=>{
  const stopWords=[...words,{en:'door',tr:'kapı'}];
- const deck=SCHOOL.build(stopWords,stopWords,290151,true),f=await fixture(5,random(),false,deck,stopWords);
+ const deck=SCHOOL.build(stopWords,stopWords,290151,true),f=await fixture(5,random(),false,deck,stopWords,9);
  try{
   const d=f.w.document;
-  assert.equal(d.querySelector('[data-papi-picture]'),null);
-  const target=stopWords.find(w=>w.tr===d.querySelector('[data-papi-clue]').textContent);
+  const picture=d.querySelector('[data-papi-picture]');assert(picture);
+  assert.equal(picture.querySelector('img').src,'https://route.test/ingilizce/assets/word-images/fixture.webp');
+  const target=stopWords.find(w=>w.tr===picture.getAttribute('aria-label'));
   assert(target);
   const truth=d.querySelector('[data-papi-guess]').textContent===target.en;
   d.querySelector('[data-papi-vote="'+truth+'"]').click();
@@ -102,7 +109,7 @@ test("high school keeps Papi's vote with a Turkish text clue in place of the pic
 
 test('high school final review matches all five phrases before opening the microphone',async()=>{
  const stopWords=[...words,{en:'door',tr:'kapı'}];
- const deck=SCHOOL.build(stopWords,stopWords,300151),f=await fixture(11,random(),false,deck,stopWords);
+ const deck=SCHOOL.build(stopWords,stopWords,300151),f=await fixture(11,random(),false,deck,stopWords,10);
  try{
   const d=f.w.document;
   const cards=[...d.querySelectorAll('[data-drag-card]')],targets=[...d.querySelectorAll('[data-drop-target]')];
@@ -118,23 +125,23 @@ test('high school final review matches all five phrases before opening the micro
  }finally{f.close();}
 });
 
-test('high school uses the same drag interaction for text clues at question seven',async()=>{
+test('high school uses illustrated drag cards at question seven with the same answer',async()=>{
  const stopWords=[...words,{en:'door',tr:'kapı'}];
- const deck=SCHOOL.build(stopWords,stopWords,300151),f=await fixture(8,random(),false,deck,stopWords);
+ const deck=SCHOOL.build(stopWords,stopWords,300151),f=await fixture(8,random(),false,deck,stopWords,10);
  try{
   const d=f.w.document,task=deck[8];
   const cards=[...d.querySelectorAll('[data-drag-card]')],target=d.querySelector('[data-drop-target]');
   assert.equal(cards.length,3);
-  assert(cards.every(card=>!card.querySelector('img')));
+  assert(cards.every(card=>card.querySelector('img')));
   assert.equal(target.querySelector('b').textContent,task.answer);
-  cards.find(card=>card.textContent===task.prompt).click();
+  cards.find(card=>card.getAttribute('aria-label')===task.prompt).click();
   target.click();
   d.querySelector('.ml-actions button').click();await settle();
   assert.equal(f.calls[0],task.answer);
  }finally{f.close();}
 });
 
-test('every high school question and teaching screen renders without pictures',async()=>{
+test('high school screens render with vocabulary artwork where appropriate',async()=>{
  const stopWords=[...words,{en:'door',tr:'kapı'}];
  for(const [grade,stop] of [[9,290151],[10,300151]]){
   const deck=SCHOOL.build(stopWords,stopWords,stop,true);
@@ -143,8 +150,10 @@ test('every high school question and teaching screen renders without pictures',a
    try{
     const d=f.w.document;
     assert(d.querySelector('.ml-task')?.textContent.trim(),grade+' / '+slot);
-    assert.equal(d.querySelector('.ml-task img'),null,grade+' / '+slot);
-    if(slot===12)assert(d.querySelector('[data-speaking-picture]').hidden);
+    if(slot===0)assert(d.querySelector('.rq-teach-card img'),grade+' teaching picture');
+    if(slot===5)assert(d.querySelector('[data-papi-picture] img'),grade+' Papi clue');
+    if(slot===8)assert(d.querySelector('[data-drag-card] img'),grade+' drag picture');
+    if(slot===12)assert(d.querySelector('[data-speaking-picture] img'),grade+' speaking picture');
     if(slot===0){
      assert.equal(d.querySelector('.rq-teach-progress').textContent,'1 / 5');
      for(let i=0;i<4;i++)d.querySelector('[data-teach-next]').click();
