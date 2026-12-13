@@ -610,7 +610,7 @@
    dock=document.createElement('nav');dock.id='tpTeacherDock';dock.setAttribute('aria-label','Öğretmen menüsü');
    const tabs=[
     ['home','home','Ana Sayfa'],['games','games','Oyunlar'],['study','book','Konu Anlat'],
-    ['league','trophy','Sınıfım']
+    ...(!smartboardMode?[['homework','clipboard','Ödev Ver']]:[]),['league','trophy','Sınıfım']
    ];
    dock.innerHTML=tabs.map(([route,icon,label])=>
     `<button type="button" data-route="${route}"><img class="tp-dock-icon" src="teacher-dashboard-assets/${icon}.svg" alt="" width="34" height="34"><span class="tp-dock-label">${label}</span></button>`
@@ -624,7 +624,7 @@
      syncBoardTab(dock);
     }).catch(()=>{});
    }
-   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='presentations'){void openTeacherBoard();return;}if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else teacherDestination(route);});
+   dock.addEventListener('click',e=>{const b=e.target.closest('[data-route]');if(!b)return;e.preventDefault();e.stopPropagation();const route=b.dataset.route;if(route==='homework'){void window.dmTeacherWorkspace?.openOwnedTool('legacyHomework');return;}if(route==='presentations'){void openTeacherBoard();return;}if(route==='league'){if(window.dmTeacherLeagueOpen)window.dmTeacherLeagueOpen();else window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.');return;}window.dmTeacherLeagueClose?.();if(route==='home')teacherHomeShow();else teacherDestination(route);});
   }
   syncBoardTab(dock);
   dock.hidden=false;

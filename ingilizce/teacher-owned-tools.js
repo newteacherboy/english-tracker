@@ -23,7 +23,7 @@
  .dm-owned-panel label{display:flex;flex-direction:column;gap:5px;margin:10px 0;font-size:13px;font-weight:800}
  .dm-owned-panel input:not([type="checkbox"]),.dm-owned-panel select,.dm-owned-panel textarea{box-sizing:border-box;width:100%;border:1px solid #b8ced5;border-radius:10px;background:#fff;padding:10px;color:#153e4a;font:inherit}
  .dm-owned-panel input[type="checkbox"]{width:18px!important;height:18px!important;min-height:18px!important;flex:none;margin:0;accent-color:#149888}
- #odModal{overflow:hidden!important}#odModal .rubric-content{max-height:90dvh!important;overflow-y:auto!important;overscroll-behavior:contain}
+ #odModal{overflow:hidden!important}#odModal:not([data-teacher-page]) .rubric-content{max-height:90dvh!important;overflow-y:auto!important;overscroll-behavior:contain}
  .dm-owned-panel button{cursor:pointer;font:inherit}.dm-owned-action{background:#117d90;color:white;border:0;border-radius:12px;min-height:43px;padding:9px 14px;font-weight:900}
  .dm-owned-action:disabled{opacity:.55;cursor:wait}.dm-owned-outline{background:#eff6f6;border:1px solid #bad2d5;color:#225a68;border-radius:11px;padding:8px 11px;font-weight:800}
  .dm-owned-list{display:flex;flex-direction:column;gap:9px}.dm-owned-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px;border-radius:13px;border:1px solid #d8e7e9;background:#f5faf9}
@@ -204,6 +204,17 @@
   const branch=String(document.getElementById('odSube')?.value||'');
   return legacyClassList.find(c=>Number(c.classNo)===grade&&String(c.branch||'')===branch)||null;
  }
+ function updateHomeworkAudience(){
+  const selected=legacyClassFromForm(),count=selected?.students?.length||0;
+  document.getElementById('odHedefSayi').textContent=selected
+   ? 'Bu ödev '+count+' öğrenciye gidecek.'
+   : 'Ödev vermek için önce bir sınıf ve şube oluştur.';
+  const jobs=window.dmHomeworkSelection.items().length;
+  document.getElementById('odSayfaOzet').textContent=selected
+   ? selected.classNo+'/'+selected.branch+' · '+count+' öğrenci · '+jobs+' içerik'
+   : '';
+  document.getElementById('odVer').disabled=!selected||!count||!jobs;
+ }
  function setLegacyHomeworkClasses({classNo,branch}={}){
   const gradeSelect=document.getElementById('odSinif'),branchSelect=document.getElementById('odSube');
   if(!gradeSelect||!branchSelect)return;
@@ -216,21 +227,20 @@
    const grade=Number(gradeSelect.value),choices=legacyClassList.filter(c=>Number(c.classNo)===grade);
    branchSelect.replaceChildren(...choices.map(c=>new Option(c.branch+' şubesi'+(c.name?' · '+c.name:''),c.branch)));
    if(choices.some(c=>c.branch===preferredBranch))branchSelect.value=preferredBranch;
-   const count=legacyClassFromForm()?.students?.length||0;
-   const label=document.getElementById('odHedefSayi');if(label)label.textContent='👥 Bu ödev '+count+' öğrenciye gidecek';
+   updateHomeworkAudience();
   };
   gradeSelect.onchange=()=>fillBranch();
-  branchSelect.onchange=()=>{document.getElementById('odHedefSayi').textContent='👥 Bu ödev '+(legacyClassFromForm()?.students?.length||0)+' öğrenciye gidecek';};
+  branchSelect.onchange=updateHomeworkAudience;
   fillBranch(branch);
  }
- async function openLegacy(title,nativeModal,fallback,show){
+ async function openLegacy(title,nativeModal,fallback,show,{allowEmpty=false}={}){
   if(!nativeModal)return fallback();
   const teacherToken=token(),loading=modal(title,'');
   try{
    const owned=await ownClasses();
    if(sheet!==loading)return;
    if(token()!==teacherToken){loading.remove();sheet=null;return;}
-   if(!owned.length)return fallback(owned);
+   if(!owned.length&&!allowEmpty)return fallback(owned);
    if(nativeModal.parentElement!==document.body)document.body.append(nativeModal);
    nativeModal.style.position='fixed';
    nativeModal.style.inset='0';
@@ -255,17 +265,38 @@
    if(!owned){window.yoToast?.('Ödev ekranı yüklenemedi. Sayfayı yenile.');return;}
    return bootstrap('📝 Ödev Ver','Kendi oluşturduğun sınıflara ödev verebilirsin.',()=>{},owned);
   };
-  return openLegacy('📝 Ödev Ver',nativeModal,fallback,owned=>showLegacyHomework(owned,options));
+  if(nativeModal?.style.display==='flex'||document.getElementById('odVer')?.hasAttribute('data-sending'))return;
+  return openLegacy('📝 Ödev Ver',nativeModal,fallback,owned=>showLegacyHomework(owned,options),{allowEmpty:!!window.dmTeacherPortalMode});
  }
  async function showLegacyHomework(owned,options){
   legacyClassList=owned;
+  const modal=document.getElementById('odModal'),workspace=window.dmTeacherWorkspace;
+  if(window.dmTeacherPortalMode){
+   modal.dataset.teacherPage='';
+   if(!modal.querySelector('.dm-teacher-page-brand')){
+    const brand=workspace?.teacherPageBrand('homework');
+    if(brand)modal.firstElementChild.prepend(brand);
+   }
+  }
   await window.odevEkraniAc({ownedClasses:true,content:options.content});
   setLegacyHomeworkClasses(options);
   if(options.note)document.getElementById('odNot').value=options.note;
   const button=document.getElementById('odVer');
   if(!button)throw Error('Ödev Ver butonu bulunamadı.');
+  if(modal.hasAttribute('data-teacher-page')){
+   const close=document.getElementById('odKapat');
+   const closeOriginal=close.onclick;
+   close.onclick=()=>{if('sending' in button.dataset)return;closeOriginal();};
+   workspace?.mountTeacherPageDock(modal,'homework',()=>{
+    if('sending' in button.dataset)return false;
+    modal.style.display='none';
+   });
+  }
   if(legacyHomeworkSaveInstalled)return;
   legacyHomeworkSaveInstalled=true;
+  document.getElementById('odModal').addEventListener('dm:homework-selection',()=>{
+   if(modal.dataset.ownedClasses==='true'&&!('sending' in button.dataset))updateHomeworkAudience();
+  });
   button.addEventListener('click',async event=>{
    if(document.getElementById('odModal').dataset.ownedClasses!=='true')return;
    event.preventDefault();event.stopImmediatePropagation();
@@ -275,7 +306,7 @@
    const selection=window.dmHomeworkSelection,jobs=selection.items();
    if(!jobs.length){report('En az bir konu anlatımı, hikâye veya diyalog seç.');return;}
    if(!window.confirm(selected.classNo+'. sınıf '+selected.branch+' şubesi için '+jobs.length+' ödev verilsin mi?'))return;
-   button.disabled=true;button.textContent='Gönderiliyor…';
+   button.dataset.sending='';button.disabled=true;button.textContent='Gönderiliyor…';
    const submitted=[],dueDate=document.getElementById('odSon').value,note=document.getElementById('odNot').value;
    const teacherToken=token();
    try{
@@ -287,7 +318,7 @@
     }
     report(submitted.length+' ödev '+(selected.students||[]).length+' öğrenciye gönderildi. ✅',true);
    }catch(e){report(submitted.length+' ödev gönderildi. Kalanlar gönderilemedi. '+e.message);}
-   finally{selection.remove(submitted);button.disabled=false;button.textContent='📝 Ödevi ver';}
+   finally{delete button.dataset.sending;selection.remove(submitted);updateHomeworkAudience();button.textContent='Ödevi ver';}
   },true);
  }
 

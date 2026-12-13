@@ -370,8 +370,8 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
  }
  function render(){
   if(!valid())return;
-  const section=node('section','dm-worksheet');section.dataset.view=view==='preview'?'preview':'setup';
-  const header=node('header','dm-ws-head'),back=button('‹',()=>{if(loading)return;if(view==='preview'){view='setup';render();}else{dispose();onBack();}},'dm-ws-back');back.setAttribute('aria-label','Geri');header.append(back,node('h1','','Ders Anlatım Föyü'));
+  const section=node('section','dm-worksheet dm-page-lesson-book');section.dataset.view=view==='preview'?'preview':'setup';
+  const header=node('header','dm-ws-head'),back=button('‹',()=>{if(loading)return;if(view==='preview'){view='setup';render();}else{dispose();onBack();}},'dm-ws-back');back.setAttribute('aria-label','Geri');const titles=node('div','dm-page-heading');titles.append(node('h1','','Ders Anlatım Föyü'));if(view!=='preview')titles.append(node('p','','Seçtiğin konulardan yazdırılabilir bir PDF hazırla.'));header.append(back,titles);
   const content=node('div','dm-ws-content'),footer=node('footer','dm-ws-footer'),status=node('p','dm-ws-status',notice||(loading?'Hazırlanıyor…':''));status.dataset.lessonStatus='';status.setAttribute('role','status');
   if(view==='preview'){
    const viewer=node('div','dm-ws-viewer'),paper=node('div','dm-ws-viewport'),pager=node('div','dm-ws-pager');
@@ -389,11 +389,29 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
      if(valid())await window.DMTeacherWorksheet.exportBlob(blob,'Diji-Medu-A1-Foyleri.pdf',valid);
     }catch(e){notice=e.message;}finally{loading=false;if(valid())render();}
    },'dm-ws-secondary');pack.disabled=loading;
-   content.append(pack,node('h2','','Ders föyünü hazırla'),node('p','','İngilizce seviyesi'),controls(levels.map(v=>[v,v]),level,v=>{level=v;chosen.clear();reset();}),node('p','','Kategori'),controls(Object.entries(categories),category,v=>{category=v;chosen.clear();reset();}));
-   content.append(picker('Konular',current().map(t=>[t.konuAdi,t.konuAdi]),chosen,set=>{chosen=set;},true),picker('PDF içeriği',parts,selected,set=>{selected=set;},false));
-   content.append(node('p','','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur. Şablon seçilen kategoriye göre değişir.'),node('p','','Sayfa düzeni'),controls([['compact','Kompakt'],['book','Daha büyük yazı']],compact?'compact':'book',v=>{compact=v==='compact';reset();}),status);
+   pack.classList.add('dm-page-download');header.append(pack);
+   const grid=node('div','dm-page-columns'),topics=node('section','dm-page-card'),pdf=node('section','dm-page-card');
+   topics.append(node('h2','','Konu seçimi'),node('p','dm-page-label','İngilizce seviyesi'),controls(levels.map(v=>[v,v]),level,v=>{level=v;chosen.clear();reset();}),node('p','dm-page-label','Kategori'),controls(Object.entries(categories),category,v=>{category=v;chosen.clear();reset();}));
+   const allTopics=current().map(t=>[t.konuAdi,t.konuAdi]);
+   function shortcuts(items,values,group){
+    const list=node('div','dm-page-options '+group);
+    for(const [index,[id,title]] of items.entries()){
+     const row=node('label','dm-page-choice'),input=node('input');input.type='checkbox';input.checked=values.has(id);input.disabled=loading;
+     input.id='dm-book-'+group+'-'+index;
+     input.onchange=()=>{
+      if(input.checked)values.add(id);else values.delete(id);
+      reset();render();root.querySelector('#'+input.id)?.focus({preventScroll:true});
+     };
+     row.append(input,node('span','',title));list.append(row);
+    }
+    return list;
+   }
+   topics.append(picker('Konular',allTopics,chosen,set=>{chosen=set;},true),shortcuts(allTopics.slice(0,3),chosen,'topics'));
+   pdf.append(node('h2','','PDF ayarları'),picker('PDF içeriği',parts,selected,set=>{selected=set;},false),shortcuts(parts,selected,'parts'));
+   pdf.append(node('p','dm-page-label','Örnek ve test çevirileri'),controls([['both','İngilizce + Türkçe'],['en','Çevirisiz']],bilingual?'both':'en',v=>{bilingual=v==='both';reset();}),node('p','dm-ws-summary','Konu anlatımı kaynak dilinde korunur. Şablon seçilen kategoriye göre değişir.'),node('p','dm-page-label','Sayfa düzeni'),controls([['compact','Kompakt'],['book','Daha büyük yazı']],compact?'compact':'book',v=>{compact=v==='compact';reset();}));
+   grid.append(topics,pdf);content.append(grid,status);
    if(!catalog.length&&!loading)content.append(button('Tekrar dene',()=>void load()));
-   const gen=button('Önizleme Oluştur',()=>void generate(),'dm-ws-primary');gen.disabled=loading||!chosen.size||!selected.size;footer.append(gen);
+   const gen=button('Önizleme Oluştur',()=>void generate(),'dm-ws-primary');gen.disabled=loading||!chosen.size||!selected.size;footer.append(node('p','dm-page-summary',level+' · '+chosen.size+' konu · '+selected.size+' PDF bölümü'),gen);
   }
   section.append(header,content,footer);const scroll=root.querySelector('.dm-ws-content')?.scrollTop||0;root.replaceChildren(section);if(view==='setup')content.scrollTop=scroll;
  }

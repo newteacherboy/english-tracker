@@ -1,0 +1,271 @@
+/* Responsive presentation shared by the teacher worksheet, lesson and homework pages. */
+html.dm-teacher-portal {
+ --dm-page-bg:#f8f6fa;
+ --dm-page-ink:#231438;
+ --dm-page-muted:#554862;
+ --dm-page-border:#e8e0ee;
+ --dm-page-edge:clamp(12px,2.2vw,44px);
+ --dm-page-dock:var(--dc-bottom,calc(66px + env(safe-area-inset-bottom,0px)));
+}
+html.dm-teacher-portal .dm-teacher-page-brand {
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
+ background:#fff;color:var(--dm-page-ink);box-sizing:border-box;
+ padding:6px var(--dm-page-edge);border-bottom:1px solid var(--dm-page-border);min-height:61px;
+ font:650 13px/1.2 system-ui,sans-serif;
+}
+.dm-teacher-page-brand > div {display:flex;align-items:center;gap:9px;min-width:0}
+.dm-teacher-page-brand i {display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:10px;background:#261640;color:white}
+.dm-teacher-page-brand strong {font-size:23px;letter-spacing:-.07em;white-space:nowrap}
+.dm-teacher-page-brand strong b {color:#ad2b46}
+.dm-teacher-page-brand small {border-left:1px solid var(--dm-page-border);padding-left:10px;color:#655774;font-size:12px;line-height:1.15}
+.dm-teacher-page-brand svg {width:19px;height:19px;flex:none}
+html.dm-teacher-portal .dm-teacher-page-brand button {
+ display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;color:#524263;
+ min-height:44px;border:1px solid var(--dm-page-border);border-radius:10px;padding:5px 12px;
+ font:700 13px/1.2 system-ui,sans-serif;cursor:pointer;
+}
+html.dm-teacher-portal .dm-page-card {
+ min-width:0;border:1px solid var(--dm-page-border);border-radius:16px;background:#fff;
+ padding:clamp(12px,1.5vw,25px);box-sizing:border-box;overflow-wrap:anywhere;
+}
+html.dm-teacher-portal .dm-page-card :is(h2,h3,h4) {
+ color:var(--dm-page-ink);margin:0 0 13px;font:780 clamp(18px,1.7vw,28px)/1.16 system-ui,sans-serif;letter-spacing:-.027em;
+}
+html.dm-teacher-portal #dmWorksheetDialog {
+ --ws-accent:#b82743;--ws-tint:#fff0f0;--ws-border:#e3dbe9;--ws-ink:var(--dm-page-ink);
+ --ws-gutter:var(--dm-page-edge);
+ background:var(--dm-page-bg);color:var(--dm-page-ink);
+}
+html.dm-teacher-portal #dmWorksheetDialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr)}
+html.dm-teacher-portal #dmWorksheetDialog > div.dm-teacher-page-brand {height:auto}
+html.dm-teacher-portal #dmWorksheetDialog .dm-worksheet {width:100%;height:100%}
+html.dm-teacher-portal #dmWorksheetDialog .dm-ws-head {padding-top:16px;padding-bottom:8px;gap:10px;flex-wrap:wrap}
+html.dm-teacher-portal #dmWorksheetDialog .dm-ws-head h1 {font-size:clamp(25px,3vw,46px);letter-spacing:-.055em}
+.dm-page-heading {min-width:0;flex:1 1 220px}
+html.dm-teacher-portal #dmWorksheetDialog .dm-page-heading p {color:var(--dm-page-muted);margin-top:5px}
+html.dm-teacher-portal #dmWorksheetDialog .dm-ws-head .dm-ws-back {align-self:flex-start}
+#dmWorksheetDialog .dm-page-download {color:#a31f3a;background:#fff0f0;border-color:#efbcc4}
+#dmWorksheetDialog .dm-page-columns {display:grid;align-items:start;gap:16px;min-width:0;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+#dmWorksheetDialog .dm-page-lesson-book .dm-page-columns {grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#dmWorksheetDialog .dm-page-card {display:grid;align-content:start;gap:9px}
+#dmWorksheetDialog .dm-page-card h2 {margin-bottom:2px}
+#dmWorksheetDialog .dm-page-card :is(.dm-ws-field,.dm-ws-summary,.dm-ws-choices,fieldset) {min-width:0}
+#dmWorksheetDialog .dm-page-card .dm-ws-choices {flex-wrap:wrap}
+#dmWorksheetDialog .dm-page-card .dm-ws-choices button {flex:1 1 auto;min-width:0;white-space:normal;overflow-wrap:anywhere}
+#dmWorksheetDialog .dm-page-card .dm-page-label,#dmWorksheetDialog .dm-page-card legend {font-weight:750;color:#49395a}
+#dmWorksheetDialog .dm-page-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;max-height:280px;overflow:auto}
+#dmWorksheetDialog .dm-page-options.topics {grid-template-columns:minmax(0,1fr)}
+#dmWorksheetDialog .dm-page-choice {
+ display:flex;gap:8px;align-items:center;min-width:0;min-height:46px;box-sizing:border-box;
+ background:#fcfafe;border:1px solid #ebe4ef;border-radius:9px;padding:7px 8px;color:#352444;cursor:pointer;
+}
+#dmWorksheetDialog .dm-page-choice:has(:checked) {background:#fff0f0;border-color:#edb8c1;color:#a31f3a}
+#dmWorksheetDialog .dm-page-choice input {flex:none;min-height:0;width:18px;height:18px;padding:0;margin:0;accent-color:var(--ws-accent)}
+#dmWorksheetDialog .dm-page-text-button {justify-self:end;min-height:44px;padding:4px 10px;color:#a31f3a;border-color:transparent}
+#dmWorksheetDialog .dm-page-card button[aria-pressed="true"] {color:#a31f3a;background:#fff0f0;border-color:#edb8c1}
+#dmWorksheetDialog .dm-ws-footer:has(.dm-page-summary) {align-items:center;justify-content:space-between;background:#fff}
+#dmWorksheetDialog .dm-ws-footer .dm-page-summary {font-size:14px;font-weight:700;color:var(--dm-page-muted)}
+#dmWorksheetDialog .dm-ws-footer:has(.dm-page-summary) button {flex:none;min-width:min(230px,100%)}
+#dmWorksheetDialog .dm-ws-content:has(.dm-ws-category) {grid-template-columns:repeat(2,minmax(0,1fr))}
+#dmWorksheetDialog .dm-ws-content:has(.dm-ws-category) [role="status"] {grid-column:1/-1}
+#odModal:not([data-teacher-page]) :is(.dm-homework-intro,.dm-homework-recipients h4,.dm-homework-delivery h4,.dm-teacher-page-brand,#odSayfaOzet,nav[data-dynamic-dock]) {display:none}
+#odModal [hidden] {display:none!important}
+html.dm-teacher-portal #odModal[data-teacher-page] {
+ box-sizing:border-box;width:100%;height:100dvh;background:var(--dm-page-bg);color:var(--dm-page-ink);
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) var(--dm-page-dock) env(safe-area-inset-left);
+ align-items:stretch;justify-content:stretch;overflow:hidden;
+}
+html.dm-teacher-portal #odModal[data-teacher-page] .rubric-content {
+ box-sizing:border-box;position:relative;display:flex;flex-direction:column;
+ width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;overflow:hidden;
+ border:0;border-radius:0;background:transparent;box-shadow:none;text-align:left;
+ font:600 15px/1.35 system-ui,sans-serif;
+}
+#odModal[data-teacher-page] #odKapat {
+ position:absolute;left:auto;right:var(--dm-page-edge);top:72px;width:44px;height:44px;
+ background:white;border:1px solid var(--dm-page-border);color:var(--dm-page-muted);border-radius:11px;
+}
+#odModal[data-teacher-page] #odBaslik {
+ margin:14px var(--dm-page-edge) 0!important;color:var(--dm-page-ink)!important;
+ padding-right:55px;font:800 clamp(25px,3vw,46px)/1.12 system-ui,sans-serif!important;letter-spacing:-.055em;
+}
+#odModal[data-teacher-page] .dm-homework-intro {margin:5px var(--dm-page-edge) 14px;padding-right:45px;color:var(--dm-page-muted)}
+#odModal[data-teacher-page] .od-sekmeler {margin:0 var(--dm-page-edge) 12px}
+#odModal[data-teacher-page] .od-sekmeler button {min-height:48px;font:750 15px/1.2 system-ui,sans-serif;border:1px solid #e3dbe9;border-radius:9px}
+#odModal[data-teacher-page] .od-sekmeler .aktif {color:#5832a3;background:#f1eafb;border-color:#c8b5e8}
+#odModal[data-teacher-page] #odYeni {flex:1;min-height:0;display:flex;flex-direction:column}
+#odModal[data-teacher-page] .dm-homework-columns {
+ display:grid;align-content:start;align-items:start;gap:12px 16px;flex:1;min-height:0;
+ grid-template-columns:minmax(0,.85fr) minmax(0,1.45fr);overflow:auto;overscroll-behavior:contain;
+ padding:0 var(--dm-page-edge) 12px;
+}
+#odModal[data-teacher-page] .dm-homework-recipients {grid-column:1;grid-row:1}
+#odModal[data-teacher-page] .dm-homework-content {grid-column:2;grid-row:1/span 2;margin:0}
+#odModal[data-teacher-page] .dm-homework-delivery {grid-column:1;grid-row:2}
+#odModal[data-teacher-page] .od-satir {grid-template-columns:repeat(2,minmax(0,1fr))}
+#odModal[data-teacher-page] .dm-homework-delivery .od-satir {grid-template-columns:minmax(0,1fr);margin:0}
+#odModal[data-teacher-page] .dm-homework-filters {grid-template-columns:minmax(0,1.15fr) minmax(0,.75fr) minmax(0,1fr)}
+#odModal[data-teacher-page] .od-etiket {font-size:13px;color:#49395a;min-width:0}
+#odModal[data-teacher-page] #odHedefSayi {margin:0!important;padding:5px 0 0;color:#5832a3}
+#odModal[data-teacher-page] .od-sec,#odModal[data-teacher-page] .od-girdi {
+ display:block;min-width:0;width:100%;min-height:47px;padding:8px 10px;
+ background:#fcfafe;color:var(--dm-page-ink);border:1px solid #e3dbe9;font-size:15px;border-radius:9px;
+}
+#odModal[data-teacher-page] .od-satir .od-etiket > select {margin-top:4px}
+#odModal[data-teacher-page] .od-liste {max-height:clamp(158px,36dvh,460px);gap:6px;margin-top:8px;padding:0 3px 0 0}
+#odModal[data-teacher-page] .od-cb {min-height:46px;box-sizing:border-box;font-size:15px;border:1px solid #ebe4ef;background:#fcfafe}
+#odModal[data-teacher-page] .od-cb.sec {color:#5832a3;background:#f1eafb;border-color:#c8b5e8}
+#odModal[data-teacher-page] .dm-homework-action {
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,26%);align-items:center;gap:0 10px;
+ background:#fff;border-top:1px solid var(--dm-page-border);padding:7px var(--dm-page-edge);
+}
+#odModal[data-teacher-page] #odSayfaOzet {font-size:14px;color:#504263}
+#odModal[data-teacher-page] .od-sonuc {grid-column:1/-1;margin:0 0 6px}
+#odModal[data-teacher-page] .od-ver {grid-column:2;min-height:48px;background:#5832a3;box-shadow:0 2px 0 #2a174c33;border-radius:9px}
+#odModal[data-teacher-page] #odListe {min-height:0;overflow:auto;padding:0 var(--dm-page-edge) 16px}
+#odModal[data-teacher-page] .od-verilen-kart {padding:15px;font-size:15px;overflow-wrap:anywhere}
+#odModal[data-teacher-page] .od-verilen-kart b {font-size:17px}
+#odModal[data-teacher-page] .od-verilen-kart button {min-height:44px;font-size:14px}
+html.dm-teacher-portal body #odModal[data-teacher-page] > nav[data-dynamic-dock] {
+ position:fixed;display:grid;inset:auto 0 0;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);
+ height:var(--dm-page-dock);box-sizing:border-box;gap:2px;
+ padding:3px max(4px,env(safe-area-inset-right),calc((100% - 1040px)/2)) calc(3px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left),calc((100% - 1040px)/2));
+ background:linear-gradient(180deg,#352069,#160d3b);border-radius:16px 16px 0 0;color:white;
+}
+#odModal[data-teacher-page] > nav button {
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:0;
+ padding:0 1px;color:inherit;font:800 clamp(8px,min(2.6vw,1.9dvh),14px)/1.05 system-ui,sans-serif;
+ text-align:center;background:transparent;border:0;border-radius:10px;cursor:pointer;
+}
+#odModal[data-teacher-page] > nav button.active {background:#ffda54;color:#261640}
+#odModal[data-teacher-page] > nav button img {width:22px;height:22px;object-fit:contain}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] {
+ background:#f7f5fb!important;color:var(--dm-page-ink)!important;
+ padding:0 var(--dm-page-edge) calc(var(--dm-page-dock) + 14px)!important;
+ scroll-padding-bottom:calc(var(--dm-page-dock) + 14px);
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] .dc-focus-card {
+ width:100%!important;max-width:none!important;min-width:0!important;
+}
+#tab-derscalis:not([data-study-screen="dcScreenDetail"]) > .dm-teacher-page-brand {display:none}
+html.dm-teacher-portal #tab-derscalis > .dm-teacher-page-brand {margin:0 calc(-1 * var(--dm-page-edge)) 9px}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] .dc-topbar {padding:2px 46px 7px 0!important}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] :is(.dc-exit-btn,#dcBackBtn) {width:44px!important;height:44px!important}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] .dc-exit-btn {top:69px!important}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcTopicHeader {
+ display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:3px 12px;
+ padding:2px 0 14px!important;min-height:0!important;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcTopicHeader::before {display:none!important}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcThTitle {
+ padding:0!important;color:var(--dm-page-ink)!important;font-size:clamp(25px,3vw,48px)!important;
+ letter-spacing:-.055em;
+}
+#suTeacherSubtitle {grid-column:1;color:var(--dm-page-muted);margin:0;font:600 15px/1.35 system-ui,sans-serif}
+#suTeacherActions {grid-column:2;grid-row:2/span 2;justify-self:end;display:flex;align-items:center;gap:8px}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #suTeacherActions #dcBilmiyordumBtn {
+ position:static!important;display:flex!important;align-items:center;gap:6px;min-height:44px;height:auto!important;width:auto!important;
+ padding:7px 11px!important;background:white!important;border:1px solid var(--dm-page-border)!important;color:#523968!important;font-size:14px!important;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #suTeacherActions #dcBilmiyordumBtn.aktif {background:#fff1c8!important}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #suAssignLesson {
+ min-height:46px;margin:0;background:#086653!important;color:white!important;border-radius:10px;padding:7px 16px;font-size:15px!important
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] .dc-tab-btn {
+ font-size:clamp(13px,1.1vw,18px)!important;height:auto!important;min-height:50px!important;
+ background:white!important;border-color:var(--dm-page-border)!important;white-space:normal!important;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] .dc-tab-btn.active {
+ background:#e6f7f0!important;border-color:#94d0be!important;color:#086653!important;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcTab-anlatim.active {
+ display:grid!important;align-items:start;gap:12px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+}
+html.dm-teacher-portal #dcTab-anlatim.active > :not(#suTeacherLessonAside) {grid-column:1}
+#suTeacherLessonAside {grid-column:2;grid-row:1/span 3;min-width:0}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis #suTeacherLessonAside .su-lesson-hero {
+ display:flex;align-items:center;justify-content:flex-start;min-height:72px;height:auto;gap:8px;
+ margin:0 0 10px;padding:5px 10px;background:#eeebfa;border:1px solid #e8e0ee;border-radius:13px;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis #suTeacherLessonAside .su-lesson-hero .su-papi {width:clamp(46px,7vw,100px);height:auto;max-height:90px;object-fit:contain}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis #suTeacherLessonAside .su-lesson-hero p {
+ padding:0;margin:0;background:none;box-shadow:none;color:#3c2b53;font-size:clamp(13px,1.2vw,19px);
+}
+#suTeacherLessonAside .dm-page-card button {
+ display:block;min-height:44px;width:100%;padding:5px;text-align:left;color:#56348a;background:transparent;
+ border:0;border-bottom:1px solid var(--dm-page-border);font:650 15px/1.3 system-ui,sans-serif;cursor:pointer;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcAnlatimIcerik {
+ margin:0!important;min-width:0;overflow-wrap:anywhere;font-size:clamp(15px,1.35vw,24px)!important;line-height:1.5!important;
+}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcAnlatimIcerik :is(h2,h3) {
+ font-size:clamp(19px,1.8vw,32px)!important;color:var(--dm-page-ink)!important;
+}
+html.dm-teacher-portal #dcAnlatimIcerik pre {white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}
+html.dm-teacher-portal #dcAnlatimIcerik table {width:100%;font-size:inherit}
+html.dm-teacher-portal #dcAnlatimIcerik table tbody {display:table;width:100%}
+html.dm-teacher-portal #dcAnlatimIcerik :is(th,td) {overflow-wrap:anywhere}
+html.dm-teacher-portal #dcAnlatimIcerik :is(h2,h3,h4) {scroll-margin-top:10px}
+#suAssignLessonMobile {display:none}
+@media(max-width:700px){
+ html.dm-teacher-portal .dm-teacher-page-brand {min-height:49px;padding-block:3px}
+ .dm-teacher-page-brand > div {gap:6px}
+ .dm-teacher-page-brand i {width:29px;height:29px;border-radius:8px}
+ .dm-teacher-page-brand strong {font-size:19px}
+ .dm-teacher-page-brand small {padding-left:6px;font-size:10px}
+ html.dm-teacher-portal .dm-teacher-page-brand button {min-width:44px;padding:3px}
+ .dm-teacher-page-brand button span {display:none}
+ #dmWorksheetDialog :is(.dm-page-columns,.dm-page-lesson-book .dm-page-columns,.dm-ws-content:has(.dm-ws-category)) {grid-template-columns:minmax(0,1fr);gap:10px}
+ #dmWorksheetDialog .dm-page-heading {flex-basis:150px}
+ #dmWorksheetDialog .dm-page-download {width:100%}
+ #dmWorksheetDialog .dm-page-options.parts {display:none}
+ #dmWorksheetDialog .dm-page-lesson-book .dm-page-card:first-child .dm-ws-choices {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #dmWorksheetDialog .dm-page-lesson-book .dm-page-card:first-child .dm-ws-choices:first-of-type {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #dmWorksheetDialog .dm-ws-footer:has(.dm-page-summary) {flex-direction:column;gap:3px;padding-top:5px;padding-bottom:6px}
+ #dmWorksheetDialog .dm-ws-footer:has(.dm-page-summary) button {width:100%;min-height:44px}
+ #dmWorksheetDialog .dm-ws-footer .dm-page-summary {font-size:12px}
+ #odModal[data-teacher-page] #odKapat {top:54px}
+ #odModal[data-teacher-page] #odBaslik {margin-top:10px!important}
+ #odModal[data-teacher-page] .dm-homework-intro {margin-bottom:8px;font-size:13px}
+ #odModal[data-teacher-page] .dm-homework-columns {grid-template-columns:minmax(0,1fr);gap:8px}
+ #odModal[data-teacher-page] .dm-homework-columns > section {grid-column:1;grid-row:auto}
+ #odModal[data-teacher-page] .od-sekmeler {margin-bottom:8px}
+ #odModal[data-teacher-page] .od-sekmeler button {font-size:13px;min-height:44px}
+ #odModal[data-teacher-page] .od-sec,#odModal[data-teacher-page] .od-girdi {font-size:14px}
+ #odModal[data-teacher-page] .dm-homework-filters .od-sec {padding-inline:4px;font-size:12px}
+ #odModal[data-teacher-page] .od-liste {max-height:145px}
+ #odModal[data-teacher-page] .od-cb {font-size:13px}
+ #odModal[data-teacher-page] .dm-homework-action {grid-template-columns:minmax(0,1fr);gap:3px}
+ #odModal[data-teacher-page] #odSayfaOzet {text-align:center;font-size:11px}
+ #odModal[data-teacher-page] .od-ver {grid-column:1;min-height:44px}
+ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] .dc-exit-btn {top:51px!important}
+ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcTab-anlatim.active {grid-template-columns:minmax(0,1fr)}
+ #suTeacherLessonAside {grid-column:1;grid-row:1}
+ #suTeacherLessonAside .dm-page-card {display:none}
+ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis #suTeacherLessonAside .su-lesson-hero {min-height:52px;margin:0}
+ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcTopicHeader {grid-template-columns:minmax(0,1fr)}
+ #suTeacherActions {grid-column:1;grid-row:auto;justify-content:flex-end}
+ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"]:has(#suAssignLesson) {padding-bottom:calc(var(--dm-page-dock) + 68px)!important}
+ html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #suAssignLesson {display:none!important}
+ html.dm-teacher-portal body:not(.tp-home-active,.tp-dash-active,.tp-league-active):has(#tab-derscalis.active[data-study-screen="dcScreenDetail"]) #suAssignLessonMobile {
+ display:block;position:fixed;inset:auto 0 var(--dm-page-dock);width:100%;z-index:2147483200;border-radius:0;
+ min-height:48px;border:3px solid white;color:#fff;background:#086653;font:750 15px/1.2 system-ui,sans-serif;cursor:pointer;
+ }
+}
+@media(min-width:701px) and (max-height:540px){
+ html.dm-teacher-portal .dm-teacher-page-brand {min-height:48px}
+ #odModal[data-teacher-page] #odKapat{top:53px}
+ #odModal[data-teacher-page] .dm-homework-intro {margin-bottom:5px}
+}
+#dmWorksheetDialog .dm-page-unit-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:750;color:#49395a}
+#dmWorksheetDialog .dm-page-unit-heading .dm-page-text-button {padding-inline:4px;font-size:13px}
+#odModal[data-teacher-page] #odSecilenler {max-height:96px;overflow:auto}
+#odModal[data-teacher-page] .od-cip {min-height:36px;max-width:100%;overflow-wrap:anywhere}
+#dmWorksheetDialog .dm-page-unit-heading > span {white-space:nowrap}
+#dmWorksheetDialog .dm-page-unit-heading .dm-page-text-button {width:auto;text-align:right}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #dcScreenDetail {
+ width:100%!important;max-width:none!important;margin:0!important;
+}
+html.dm-teacher-portal body:has(#tab-derscalis.active[data-study-screen="dcScreenDetail"]) .portal-back-btn {display:none}
+html.dm-teacher-portal body.dm-study-design:has(#tab-derscalis.su-active) #tab-derscalis.su-active[data-study-screen="dcScreenDetail"] #suTeacherActions #suAssignLesson {width:auto!important;min-width:155px}
+#odModal[data-teacher-page] > nav button > svg {display:block;width:clamp(18px,3.2dvh,30px);height:clamp(18px,3.2dvh,30px)}

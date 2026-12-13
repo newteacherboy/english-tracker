@@ -55,6 +55,7 @@
     return konuIstek;
   }
   function secimleriGoster() {
+    $('odModal').dispatchEvent(new Event('dm:homework-selection'));
     $('odKonuSay').textContent = secilenler.size ? `${secilenler.size} içerik seçili` : '';
     $('odSecilenler').replaceChildren(...[...secilenler].map(([key, item]) => {
       const button = document.createElement('button');
@@ -70,7 +71,7 @@
     const render = ++renderNumber, alan = $('odKonular');
     const kind = $('odIcerik').value, level = $('odSeviye').value, category = $('odKategori').value;
     const search = kucuk($('odKonuAra').value);
-    $('odKategori').hidden = kind !== 'ders';
+    $('odKategoriAlan').hidden = kind !== 'ders';
     secimleriGoster();
     let items;
     if (kind === 'ders') {
@@ -113,6 +114,7 @@
       $('odSinif').onchange = subeleriDoldur; $('odSube').onchange = hedefSay;
       subeleriDoldur();
     }
+    if (!ownedClasses) delete $('odModal').dataset.teacherPage;
     $('odModal').dataset.ownedClasses = String(ownedClasses);
     $('odIcerik').value = content?.kind || 'ders';
     if (content?.level) $('odSeviye').value = content.level;
@@ -134,6 +136,7 @@
   function gorunum(g) {
     $('odModal').querySelectorAll('.od-sekmeler button').forEach(b => b.classList.toggle('aktif', b.dataset.g === g));
     $('odYeni').style.display = g === 'yeni' ? '' : 'none'; $('odListe').style.display = g === 'liste' ? '' : 'none';
+    $('odModal').dataset.view = g;
     if (g === 'liste') verilenleriGoster();
   }
   $('odModal').querySelectorAll('.od-sekmeler button').forEach(b => b.onclick = () => gorunum(b.dataset.g));

@@ -352,6 +352,20 @@
     tools.append(button('Tümünü seç',()=>{types.forEach(t=>pending.add(t.id));draw();}),button('Temizle',()=>{pending.clear();draw();}));body.append(tools,summary,list);dialog.append(body,apply);draw();
    }).classList.add('dm-lesson-picker');
   }
+  function inlineChoices(items,values,change,group){
+   const list=node('div','dm-page-options');
+   for(const [index,[value,label]] of items.entries()){
+    const row=node('label','dm-page-choice');
+    const input=node('input');input.type='checkbox';input.checked=values.includes(value);input.disabled=!!operation;
+    input.id='dm-ws-'+group+'-'+index;
+    input.onchange=()=>{
+     change(value,input.checked);reset();render();
+     root.querySelector('#'+input.id)?.focus({preventScroll:true});
+    };
+    row.append(input,node('span','',label));list.append(row);
+   }
+   return list;
+  }
   function setup(content,footer){
    const gradeLabel=node('label','dm-ws-field','Sınıf veya İngilizce seviyesi');
    const select=node('select');
@@ -368,16 +382,21 @@
    const choose=button(units.length?units.length+(isLevel()?' tema seçili':' ünite seçili'):(isLevel()?'Tema seç':'Ünite seç'),chooseUnits,'dm-ws-unit-trigger');
    choose.setAttribute('aria-haspopup','dialog');
    choose.disabled=!grade||isLevel()&&!curriculum;
-   unitField.append(node('span','',isLevel()?'Temalar':'Üniteler'),choose);
+   const unitHeading=node('div','dm-page-unit-heading');
+   unitHeading.append(node('span','',isLevel()?'Temalar':'Üniteler'));
+   unitField.append(unitHeading,choose);
    if(isLevel()&&levelLoading)unitField.append(node('p','dm-ws-status','Temalar yükleniyor…'));
    if(isLevel()&&levelError)unitField.append(node('p','dm-ws-status',levelError),button('Tekrar dene',()=>void loadLevels()));
    if(isLevel()&&!levelLoading&&!levelError&&!curriculum)queueMicrotask(()=>{if(valid()&&isLevel()&&!levelLoading&&!curriculum)void loadLevels();});
-   if(isLevel()&&curriculum)unitField.append(button('Tüm temaları seç',()=>{units=unitList();reset();render(true);}));
-   if(units.length){
-    const selected=node('ul','dm-ws-selected-units');
-    selected.setAttribute('aria-label','Seçili üniteler');
-    for(const unit of units)selected.append(node('li','',title(unit)));
-    unitField.append(selected);
+   const availableUnits=unitList();
+   const firstUnits=availableUnits.slice(0,4);
+   if(firstUnits.length){
+    const all=button(isLevel()?'Tüm temaları seç':'Tümünü seç',()=>{units=availableUnits;reset();render(true);},'dm-page-text-button');
+    all.disabled=!!operation||units.length===availableUnits.length;
+    unitHeading.append(all);
+    unitField.append(inlineChoices(firstUnits.map(unit=>[unit,title(unit)]),units,(unit,checked)=>{
+     units=checked?[...units,unit]:units.filter(value=>value!==unit);
+    },'unit'));
    }
    const counts=node('fieldset'),options=node('div','dm-ws-choices');
    counts.append(node('legend','','Soru sayısı'),options);
@@ -399,7 +418,7 @@
      count=input.valueAsNumber;reset();
      const action=footer.querySelector('[data-generate]');
      if(action)action.disabled=!units.length||!input.validity.valid||!Number.isInteger(count)||count<1;
-     const summary=content.querySelector('.dm-ws-summary');
+     const summary=footer.querySelector('.dm-page-summary');
      if(summary)summary.textContent=selectionSummary();
      content.querySelector('.dm-ws-issue')?.remove();
      if(action)action.hidden=false;
@@ -415,10 +434,14 @@
    }
    const typeField=node('div','dm-ws-field'),chooseType=button(selectedTypes.length+' soru türü seçili',chooseTypes,'dm-ws-unit-trigger dm-lesson-trigger');
    chooseType.setAttribute('aria-haspopup','dialog');typeField.append(node('span','','Soru çeşitleri'),chooseType);
-   const selectedLabels=types.filter(t=>selectedTypes.includes(t.id)).map(t=>t.label);
-   typeField.append(node('p','dm-ws-summary',selectedLabels.slice(0,3).join(' · ')+(selectedLabels.length>3?' + '+(selectedLabels.length-3)+' daha':'')),node('p','dm-ws-summary','Soru sayısı her eşleştirme çiftini bir soru olarak sayar. Türler seçilen içerik ve mevcut havuza göre dengelenir.'));
+   typeField.append(inlineChoices(types.map(type=>[type.id,type.label]),selectedTypes,(value,checked)=>{
+    selectedTypes=checked?[...selectedTypes,value]:selectedTypes.filter(type=>type!==value);
+   },'type'));
    if(operation)for(const control of [select,choose,chooseType,...counts.querySelectorAll('input,button'),...visualOptions.children])control.disabled=true;
-   content.append(gradeLabel,unitField,counts,visuals,typeField,node('p','dm-ws-summary',selectionSummary()));
+   const grid=node('div','dm-page-columns'),source=node('section','dm-page-card'),questions=node('section','dm-page-card');
+   source.append(node('h2','',isLevel()?'Seviye ve temalar':'Sınıf ve üniteler'),gradeLabel,unitField);
+   questions.append(node('h2','','Soru ayarları'),counts,visuals,typeField,node('p','dm-ws-summary','Her eşleştirme çifti bir soru sayılır.'));
+   grid.append(source,questions);content.append(grid);
    if(!catalog.length&&!isLevel())content.append(node('p','dm-ws-status','Kelime havuzu yüklenemedi. İçerik Oluştur’u yeniden aç.'));
    if(issue){
     const {available,possible}=issue;
@@ -433,7 +456,7 @@
    generate.dataset.generate='';
    generate.hidden=!!issue;
    generate.disabled=!!operation||!units.length||!selectedTypes.length||!Number.isInteger(count)||count<1||count>maximum;
-   footer.append(generate);
+   footer.append(node('p','dm-page-summary',selectionSummary()),generate);
   }
   function selectionSummary(){
    const amount=Number.isInteger(count)&&count>0&&count<=maximum?count+' soru':'1–50 soru seç';
@@ -557,13 +580,14 @@
    exit.setAttribute('aria-label','Geri');
    const heading=node('h1','',view==='setup'?'İçerik Oluştur':view==='edit'?'Soruları Düzenle':'PDF Önizleme');
    heading.tabIndex=-1;
-   header.append(exit,heading);
+   const titles=node('div','dm-page-heading');titles.append(heading);
+   if(view==='setup')titles.append(node('p','','Sınıfını, üniteleri ve soru türlerini seç.'));
+   header.append(exit,titles);
    const status=node('p','dm-ws-status',operation?'İçerik hazırlanıyor…':notice);
    status.setAttribute('role','status');content.append(status);
    if(openingBook&&operation){
     content.append(node('h2','dm-ws-tool-heading',title(units[0])+' · 20 karma soru'));
    }else if(view==='setup'){
-    content.append(node('h2','dm-ws-tool-heading','Çalışma Kâğıdı Oluştur'));
     setup(content,footer);
    }
    else if(view==='preview')preview(content,footer);

@@ -103,16 +103,58 @@
   if(!$('suExampleNext')){const footer=document.createElement('div');footer.className='su-example-footer';footer.innerHTML='<button id="suExampleNext" class="su-primary" data-su="test">Testi aç →</button><small id="suExampleHint">Önce tüm örnekleri dinle.</small>';$('dcTab-ornek').append(footer);}
   paintStages();
  }
- function decorateDetail(){
-  if(!$('suLessonHero')){const hero=document.createElement('div');hero.id='suLessonHero';hero.className='su-lesson-hero';hero.innerHTML=art('explain')+'<p>Hadi bu konuyu<br>birlikte keşfedelim!</p>';$('dcAnlatimIcerik').before(hero);}
-  if(window.dmTeacherPortalMode&&!$('suAssignLesson')){
+ function decorateTeacherLesson(){
+  const top=$('dcTopicHeader'),panel=$('dcTab-anlatim'),article=$('dcAnlatimIcerik');
+  if(!root.querySelector('.dm-teacher-page-brand')){
+   const brand=window.dmTeacherWorkspace?.teacherPageBrand('study');
+   if(brand)root.prepend(brand);
+  }
+  const title=$('dcThTitle'),[english,...translated]=title.textContent.split(/ [—–] /);
+  let subtitle=$('suTeacherSubtitle');
+  if(translated.length){
+   title.textContent=english;
+   if(!subtitle){
+    subtitle=document.createElement('p');subtitle.id='suTeacherSubtitle';title.after(subtitle);
+   }
+   subtitle.textContent=translated.join(' — ');subtitle.hidden=false;
+  }else if(subtitle)subtitle.hidden=true;
+  let actions=$('suTeacherActions');
+  if(!actions){
+   actions=document.createElement('div');actions.id='suTeacherActions';
+   const save=$('dcBilmiyordumBtn');
+   save.setAttribute('aria-label','Konuyu tekrar çalışmak için kaydet');
+   save.replaceChildren(save.firstElementChild,document.createTextNode('Kaydet'));
    const assign=document.createElement('button');
-   assign.id='suAssignLesson';assign.className='su-primary';assign.type='button';assign.textContent='📝 Ödev olarak ver';
+   assign.id='suAssignLesson';assign.className='su-primary';assign.type='button';assign.textContent='Ödev olarak ver';
    assign.onclick=()=>window.dmTeacherWorkspace?.openOwnedTool('legacyHomework',{
     content:{kind:'ders',level:dcAktifSeviye,category:dcAktifKategori,topic:dcAktifKonu,label:dcAktifKonu}
    });
-   $('suLessonHero').after(assign);
+   actions.append(save,assign);top.append(actions);
+   const mobile=assign.cloneNode(true);mobile.id='suAssignLessonMobile';mobile.onclick=()=>assign.click();
+   document.body.append(mobile);
   }
+  let sidebar=$('suTeacherLessonAside');
+  if(!sidebar){
+   sidebar=document.createElement('aside');sidebar.id='suTeacherLessonAside';panel.append(sidebar);
+   const hero=$('suLessonHero');hero.querySelector('p').innerHTML='<strong>Papi ile dene</strong><br>Konuyu örneklerle pekiştir.';
+   sidebar.append(hero);
+  }
+  sidebar.querySelector('.dm-page-card')?.remove();
+  const headings=[...article.querySelectorAll('h2,h3,h4')].slice(0,6);
+  if(headings.length){
+   const card=document.createElement('div');card.className='dm-page-card';
+   const heading=document.createElement('h3');heading.textContent='Bu derste';card.append(heading);
+   for(const topic of headings){
+    const jump=document.createElement('button');jump.type='button';jump.textContent=topic.textContent;
+    jump.onclick=()=>{topic.tabIndex=-1;topic.focus({preventScroll:true});topic.scrollIntoView({block:'start'});};
+    card.append(jump);
+   }
+   sidebar.append(card);
+  }
+ }
+ function decorateDetail(){
+  if(!$('suLessonHero')){const hero=document.createElement('div');hero.id='suLessonHero';hero.className='su-lesson-hero';hero.innerHTML=art('explain')+'<p>Hadi bu konuyu<br>birlikte keşfedelim!</p>';$('dcAnlatimIcerik').before(hero);}
+  if(window.dmTeacherPortalMode)decorateTeacherLesson();
   if(!$('suRewardHint')&&!window.dmTeacherPortalMode){const hint=document.createElement('p');hint.id='suRewardHint';hint.className='su-word-hint';hint.textContent='İlk başarılı tamamlamada en fazla 300 XP + 80 altın. Ödül, ilk cevap başarına göre hesaplanır.';$('suLessonHero').after(hint);}
   if(!$('suWordHint')){const hint=document.createElement('p');hint.id='suWordHint';hint.className='su-word-hint';hint.textContent='Kelimeye dokun, anlamını öğren.';$('dcAnlatimIcerik').after(hint);}
   root.querySelectorAll('.dc-word').forEach(w=>{w.tabIndex=0;w.setAttribute('role','button');w.setAttribute('aria-label',w.textContent+': '+(w.dataset.tr||'anlamını öğren'));});
