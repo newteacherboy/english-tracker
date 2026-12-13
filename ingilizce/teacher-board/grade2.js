@@ -128,37 +128,172 @@ function activity(page,index,area){
  }else if(support[n])title='Birlikte çalışalım';
  return {title,hint,examples,targets:[],mode:'guide'};
 }
-export function attachGrade2({shell,page,area,layoutPage,request,isCurrent}){
+// QR positions and EBA identifiers read from the printed Year 2 edition (617 × 871).
+const qrByPage = {
+  11: [[120, 66, 63, "U21107_e7960b05"], [515, 712, 47, "UEX1aa48813"]],
+  12: [[355, 187, 47, "UEX1ceb69ca"]],
+  14: [[330, 87, 48, "UEX1e539e02"], [454, 504, 47, "UEX1ef46456"], [108, 816, 48, "UEX2a21ffa2"]],
+  15: [[530, 546, 47, "UEX2a5594aa"]],
+  16: [[464, 72, 47, "UEX2c8eaf64"], [518, 802, 47, "UEX2d9191d0"]],
+  17: [[525, 801, 47, "UEX2ec7b633"]],
+  19: [[506, 92, 48, "UEX2f93060b"]],
+  20: [[504, 88, 48, "UEX1e539e02"]],
+  22: [[488, 801, 47, "UEX4f511e48"]],
+  25: [[496, 809, 47, "UEX5e393d9c"]],
+  26: [[546, 750, 47, "UEX6c4a3ca3"]],
+  27: [[120, 65, 62, "U21106_17ceb184"], [515, 712, 47, "UEX7b878cb5"]],
+  28: [[429, 145, 47, "UEX7c33275d"]],
+  30: [[478, 60, 47, "UEX7d7d0fd3"], [372, 235, 47, "UEX7e07aed8"], [534, 780, 47, "UEX07ef2235"]],
+  31: [[530, 560, 47, "UEX8a9f66d3"]],
+  32: [[309, 131, 47, "UEX8cd88aa2"], [456, 425, 47, "UEX9acd3287"]],
+  33: [[493, 112, 47, "UEX9b512c59"], [525, 787, 48, "UEX9e873f49"]],
+  34: [[455, 71, 47, "UEX9e031747"], [534, 796, 47, "UEX10d5096d"]],
+  36: [[516, 93, 47, "UEX7c33275d"]],
+  37: [[423, 91, 47, "UEX16db4581"]],
+  41: [[565, 773, 47, "UEX17e356b5"]],
+  42: [[546, 750, 47, "UEX35cd882e"]],
+  43: [[120, 66, 63, "U21105_63e46b49"], [515, 715, 49, "UEX41d9dd17"]],
+  44: [[520, 95, 47, "UEX43e33296"]],
+  46: [[453, 88, 47, "UEX48db1124"], [532, 222, 48, "UEX66a88ca1"], [534, 796, 47, "UEX66d286d3"]],
+  47: [[538, 498, 47, "UEX75f590fe"]],
+  48: [[475, 72, 48, "UEX86d72782"]],
+  49: [[426, 87, 47, "UEX94f22a01"]],
+  50: [[571, 412, 48, "UEX98cc73f7"], [428, 489, 47, "UEX96cb68ba"]],
+  51: [[528, 798, 48, "UEX138b444f"]],
+  52: [[506, 95, 47, "UEX43e33296"]],
+  53: [[535, 768, 47, "UEX139ad258"]],
+  55: [[516, 817, 47, "UEX362f54bd"]],
+  57: [[519, 797, 47, "UEX417bed19"]],
+  58: [[545, 749, 47, "UEXa7319a34"]],
+  59: [[120, 66, 63, "U21104_2719ec11"], [515, 713, 49, "UEX551bb620"]],
+  60: [[448, 144, 47, "UEX583a3c32"]],
+  62: [[518, 89, 47, "UEX684a5776"], [410, 565, 48, "UEX703f67b4"], [534, 788, 47, "UEX892cb41d"]],
+  63: [[528, 509, 47, "UEX925d9f51"]],
+  64: [[499, 73, 47, "UEX946a6680"]],
+  65: [[536, 765, 47, "UEX4091ba72"]],
+  67: [[520, 605, 48, "UEX488a86e5"]],
+  68: [[501, 80, 47, "UEX583a3c32"]],
+  70: [[477, 568, 48, "UEX8609fd81"]],
+  73: [[535, 790, 47, "UEX50465f45"]],
+  74: [[473, 750, 47, "UEX63332d41"]],
+  75: [[120, 65, 62, "U21103_9feb1b1d"], [515, 716, 49, "UEX705001e9"]],
+  76: [[525, 102, 47, "UEX875503ba"]],
+  78: [[510, 62, 48, "UEX938729db"], [472, 409, 47, "UEX977846b3"], [534, 764, 47, "UEX2454433b"]],
+  79: [[536, 503, 47, "UEX34314721"]],
+  80: [[506, 76, 47, "UEX37625295"], [509, 783, 47, "UEX78992556"]],
+  81: [[476, 98, 48, "UEX83681123"]],
+  82: [[502, 67, 48, "UEX96447984"]],
+  84: [[501, 92, 47, "UEX875503ba"]],
+  85: [[515, 806, 47, "UEXa4c14e74"]],
+  87: [[541, 477, 47, "UEXa6d07460"]],
+  89: [[527, 806, 47, "UEXa99096dd"]],
+  90: [[546, 749, 47, "UEXac6b1bf7"]],
+  91: [[120, 65, 62, "U21102_ca964ad1"], [515, 715, 49, "UEXb1dd5fbf"]],
+  92: [[444, 144, 48, "UEXb9b107d8"]],
+  94: [[464, 65, 48, "UEXb10a244d"], [379, 569, 47, "UEXb15c80ca"], [534, 796, 47, "UEXb24f8369"]],
+  95: [[538, 553, 48, "UEXb37fcd15"]],
+  97: [[543, 660, 47, "UEXb631838b"]],
+  98: [[400, 135, 47, "UEXb9b107d8"]],
+  100: [[90, 359, 47, "UEXbca268d2"]],
+  102: [[528, 768, 47, "UEXc0bc4cd4"]],
+  105: [[524, 802, 47, "UEXc38c4cf0"]],
+  106: [[546, 749, 47, "UEXc469c9dd"]],
+};
+
+const button=(id,label)=>'<button type="button" data-g2="'+id+'">'+label+'</button>';
+function linkMaterials(original,page,area){
+ const tracks={15:'1.1',31:'2.1',32:'2.2',47:'3.1',50:'3.2',63:'4.1',79:'5.1',82:'5.2',95:'6.1'};
+ for(const [x,y,size,code] of qrByPage[page.number]||[]){
+   if(area && (y/871<area.rect[1]-.012||y/871>area.rect[1]+area.rect[3]+.016))continue;
+   const a=document.createElement('a');
+   const song=page.number===19||page.number===32&&y<200;
+   const audio=tracks[page.number]&&!(page.number===50&&y<450);
+   a.className='g2-qr';
+   a.href='https://www.eba.gov.tr/c?q='+encodeURIComponent(code);
+   a.target='_blank';a.rel='noopener noreferrer';a.draggable=false;
+   const offset=(page.number-11)%16;
+   const story=offset===1||(offset===3&&y<650)||[20,36,48,52,64,68,84,98].includes(page.number)||page.number===80&&y<400;
+   const game=[17,55,81,85,87,102].includes(page.number)||[16,33,80].includes(page.number)&&y>500;
+   const label=offset===0?(y<200?'Tema':'Tema özeti'):offset===15?'Pekiştirme':
+     song?'Şarkı':audio?'Dinleme '+tracks[page.number]:story?'Dijital hikâye':game?'Oyun':'Etkinlik';
+   a.title=label+' · EBA’da aç';
+   a.setAttribute('aria-label',a.title+' · Yeni sekme');
+   Object.assign(a.style,{left:100*(x-size/2-2)/617+'%',top:100*(y-size/2-2)/871+'%',width:100*(size+4)/617+'%',height:100*(size+4)/871+'%'});
+   original.append(a);
+ }
+}
+
+export function attachGrade2({shell,page,area,layoutPage,request,isCurrent,activityStates}){
  const n=page.number;
- if(!area||n<11||n>106||page.supplement)return;
- const index=page.areas.indexOf(area),task=activity(page,index,area);
- const {title,hint,targets,mode,examples}=task;
- const panel=document.createElement('aside'),original=shell.querySelector('.tb-original');
- panel.className='g2-panel';
+ if(n<11||n>106||page.supplement)return;
+ const original=shell.querySelector('.tb-original'),workspace=shell.querySelector('.tb-workspace');
+ linkMaterials(original,page,area);
+ if(!page.areas.length)return;
+ const space=shell.querySelector('.tb-paper-space'),footer=shell.querySelector('.tb-footer');
+ const actions=document.createElement('div'),controls=document.createElement('div');
+ actions.className='g2-actions'+(area?' g2-single':'');
+ controls.className='g2-controls';
+ controls.innerHTML=button('reset','Sıfırla')+(area?button('hint','İpucu')+button('edit','Yanıt ekle'):'')+
+ (n===14&&(!area||area===page.areas[1])?button('source','12–13'):'');
+ footer.insertBefore(controls,footer.querySelector('.tb-zoom'));
+ space.classList.add('g2-ready');space.append(actions);
+ const note=document.createElement('div');
+ note.className='g2-note';note.setAttribute('role','status');note.onclick=()=>note.textContent='';
+ workspace.append(note);
+ const message=s=>{note.textContent=s};
+ const list=area?[area]:page.areas;
+ const tasks=list.map((item,i)=>{
+   const index=page.areas.indexOf(item),key=n+'/'+index;
+   if(!activityStates.has(key))activityStates.set(key,{done:new Set(),example:0,userMarks:[]});
+   const state=activityStates.get(key);
+   const step=document.createElement('button');
+   step.type='button';step.className='g2-step';
+   actions.append(step);
+   return mount({page,area:item,index,step,state,original,workspace,shell,request,isCurrent,message,focused:!!area});
+ });
+ function position(){
+   if(area)return;
+   let next=0;
+   const buttons=[...actions.children];
+   buttons.forEach((b,i)=>{
+     const y=Math.max(next,Math.min(list[i].rect[1]*actions.offsetHeight,actions.offsetHeight-(buttons.length-i)*59));
+     b.style.top=Math.max(0,y)+'px';next=y+59;
+   });
+ }
+ controls.onclick=e=>{
+   const key=e.target.closest('button')?.dataset.g2;
+   if(!isCurrent()||!key)return;
+   if(key==='reset')tasks.forEach(t=>t.reset());
+   else if(key==='source')tasks[0].source();
+   else if(area)tasks[0].action(key);
+ };
+ actions.positionSteps=position;
+ layoutPage();position();
+}
+function mount({page,area,index,step,state,original,workspace,shell,request,isCurrent,message,focused}){
+ const n=page.number;
+ const {hint,targets,mode,examples}=activity(page,index,area);
  const guide=mode==='guide',talk=mode==='talk';
- const intro=guide?'İpucunu aç veya sınıfla bir örnek incele.':talk?'Bir yer seç. Sırayla soru sorup cevapla.':mode==='match'?'Önce sözcüğe, sonra resme dokun.':mode==='cross'?'Kelimenin ilk karesine veya sağdaki numarasına dokun.':'Etkinlik aracıyla bir alana dokun. Tekrar dokunarak gizle.';
- const button=(id,label)=>'<button type="button" data-g2="'+id+'">'+label+'</button>';
- panel.innerHTML='<div class="g2-top"><small>2. SINIF · '+n+'</small>'+button('collapse','Daralt')+'</div><div class="g2-body"><strong>'+title+'</strong><p>'+intro+'</p><div role="status" aria-live="polite"></div><div class="g2-actions">'+
- (n===14&&index===1?button('source','12–13. sayfaları aç'):'')+
- (mode==='cross'?'<div class="g2-nums">'+targets.map((_,i)=>button(i,i+1)).join('')+'</div>':'')+
- button('hint','İpucu')+button('reset','Sıfırla')+button('reveal',guide||talk?'Örnek göster':n===96||n===94?'Örnekleri göster':'Tümünü göster')+'</div></div>';
- shell.querySelector('.tb-workspace').append(panel);
+ const sample=guide||talk||n===94&&index===1||n===96;
+ const total=guide?examples.length:targets.filter(t=>t[2]).length;
+ const label=sample?'Örnek göster':'Cevabı göster';
+ if(sample)step.classList.add('g2-example');
+ step.innerHTML=label+'<small></small>';
+ step.setAttribute('aria-label',area.label+' · '+label);
  const editor=document.createElement('div');
- editor.className='g2-editor';
- editor.innerHTML=button('edit','Kendi yanıtımı ekle')+'<div hidden><input type="text" maxlength="35" aria-label="Tahtaya yazılacak yanıt" placeholder="Sözcük veya kısa cümle">'+button('place','Yerleştir')+button('check','✓ Tik')+button('back','Geri al')+'</div>';
- panel.querySelector('.g2-body').append(editor);
- const input=editor.querySelector('input'),form=editor.querySelector('div');
+ editor.className='g2-editor';editor.hidden=true;
+ editor.innerHTML='<input type="text" maxlength="35" aria-label="Tahtaya yazılacak yanıt" placeholder="Sözcük veya kısa cümle"><div>'+button('place','Yerleştir')+button('check','✓ Tik')+button('back','Geri al')+button('close','Kapat')+'</div>';
+ if(focused)workspace.append(editor);
+ const input=editor.querySelector('input'),userMarks=state.userMarks;
  let pending='';
- const userMarks=[];
- const note=panel.querySelector('[role=status]');
  const layer=document.createElementNS('http://www.w3.org/2000/svg','svg');
  layer.setAttribute('viewBox','0 0 308 435');
  layer.setAttribute('preserveAspectRatio','none');
  layer.classList.add('g2-layer');
  original.append(layer);
- const done=new Set();
- let selected=-1,example=0,word=0;
- const message=s=>{note.textContent=s};
+ const done=state.done;
+ let selected=-1,word=0;
+
  const text=(x,y,v,size=9,width=50)=>'<text x="'+x+'" y="'+y+'" font-size="'+Math.min(size,width/(String(v).length*.62))+'" text-anchor="middle" dominant-baseline="central">'+v+'</text>';
  function hotspot(k,x,y,w,h,on=false){
    return '<rect role="button" tabindex="0" aria-label="Alan '+(k+1)+'" data-hit="'+k+'" x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="3" class="'+(on?'g2-active':'')+'"/>';
@@ -197,7 +332,11 @@ export function attachGrade2({shell,page,area,layoutPage,request,isCurrent}){
      ink+=text(centre,y,v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),10,width);
    }
    layer.classList.toggle('g2-placing',!!pending);
-   layer.innerHTML=ink+hits;
+   layer.innerHTML=ink+(focused?hits:'');
+   original.classList.toggle('g2-placing-active',!!pending);
+   const progress=guide||talk?state.example:done.size;
+   step.querySelector('small').textContent=progress+' / '+total;
+   step.disabled=!guide&&!talk&&progress>=total;
  }
  function hit(k){
    if(k>=100){word=k-99;message('Seçilen numara · '+word+'\nŞimdi resmi bul.');render();return}
@@ -205,7 +344,7 @@ export function attachGrade2({shell,page,area,layoutPage,request,isCurrent}){
    if(!v){message('Resimleri tekrar incele.');return}
    if(mode==='match'&&!done.has(k)&&word!==v){message(word?'Tekrar dene.':'Önce üstteki sözcüğü seç.');return}
    word=0;
-   if(talk){done.clear();done.add(k);message('Örnek\nIs it a '+(k?'library':'garden')+'?\nNo, it isn’t.\nIs it a '+v+'?\nYes, it is.');}
+   if(talk){state.example=k+1;done.clear();done.add(k);message('Örnek\nIs it a '+(k?'library':'garden')+'?\nNo, it isn’t.\nIs it a '+v+'?\nYes, it is.');}
    else if(done.has(k)){done.delete(k);selected=-1;message('');}
    else{done.add(k);selected=k;message(mode==='days'&&k<7?signs[k][4]:mode==='tick'?'İşaret gösterildi.':mode==='match'?'Numara · '+v:mode==='cross'&&k===6?'lunch hall':String(v))}
    render();
@@ -228,7 +367,7 @@ export function attachGrade2({shell,page,area,layoutPage,request,isCurrent}){
    const box=document.createElement('div');
    box.className='g2-source';
    box.innerHTML='<div>Sayfalar yükleniyor…</div>'+button('return','Soruya dön');
-   panel.parentElement.append(box);
+   workspace.append(box);
    box.querySelector('button').onclick=()=>box.remove();
    try{
      const pics=await Promise.all([12,13].map(async number=>{
@@ -238,27 +377,39 @@ export function attachGrade2({shell,page,area,layoutPage,request,isCurrent}){
      if(box.isConnected&&isCurrent())box.firstChild.replaceChildren(...pics);
    }catch{box.firstChild.textContent='Sayfalar açılamadı. Tekrar deneyin.'}
  }
- panel.onclick=e=>{
-   const b=e.target.closest('[data-g2]');if(!b||!isCurrent())return;
-   const key=b.dataset.g2;
-   if(key==='edit'){form.hidden=!form.hidden;pending='';message('');render();return}
+
+ function reset(){
+   userMarks.length=0;input.value='';editor.hidden=true;pending='';done.clear();selected=-1;
+   word=state.example=0;message('');render();
+ }
+ function action(key){
+   if(key==='edit'||key==='close'){
+     editor.hidden=key==='close'||!editor.hidden;
+     pending='';message('');render();return;
+   }
    if(key==='back'){userMarks.pop();pending='';message('');render();return}
    if(key==='place'||key==='check'){
      pending=key==='check'?'✓':input.value.trim();
      if(!pending)return message('Önce yanıtını yaz.');
+     editor.hidden=true;
      shell.querySelector('[data-tool="focus"]').click();
      message('Yanıtı koymak istediğin yere dokun.');render();return;
    }
-   if(pending){pending='';render()}
-   if(key==='collapse'){b.textContent=panel.classList.toggle('g2-small')?'Etkinlik':'Daralt';layoutPage();return}
-   if(key==='source')return void source();
-   if(key==='hint')return message(hint);
-   if(key==='reset'){userMarks.length=0;input.value='';done.clear();selected=-1;word=example=0;message('');render();return}
-   if(key!=='reveal')return hit(Number(key));
-   if(guide)return message('Örnek · '+(example%examples.length+1)+' / '+examples.length+'\n'+examples[example++%examples.length]);
-   if(talk)return hit(example++%targets.length);
-   targets.forEach((t,k)=>{if(t[2])done.add(k)});
-   selected=-1;word=0;render();message('Tek tek gizlemek için işaretlere dokun.');
+   if(key==='hint')message(hint);
+ }
+ editor.onclick=e=>action(e.target.closest('button')?.dataset.g2);
+ step.onclick=()=>{
+   if(!isCurrent())return;
+   pending='';editor.hidden=true;word=0;
+   if(guide){
+     state.example=state.example%total+1;
+     message(examples[state.example-1]);render();return;
+   }
+   if(talk)return hit(state.example%total);
+   const next=targets.findIndex((t,i)=>t[2]&&!done.has(i));
+   if(next<0)return;
+   done.add(next);selected=next;message(mode==='ring'&&n===33?targets[next][2]:'');render();
  };
- render();layoutPage();
+ render();
+ return {reset,source,action};
 }

@@ -48,7 +48,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261213-year2-v1', import.meta.url).href;
+    const css = new URL('./board.css?v=20261213-year2-v2', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -81,6 +81,7 @@ export async function openBoard({ request, isCurrent }) {
     : art('theme', themeArt[(item.id - 1) % themeArt.length], css);
   const annotations = new Map();
   const pageUrls = new Map();
+  const activityStates = new Map();
   const getPage = () => theme.pages[pageIndex];
   const strokes = () => {
     const number = bookKey + "/" + getPage().number;
@@ -150,6 +151,7 @@ export async function openBoard({ request, isCurrent }) {
   }
 
   function moveTo(index) {
+    activityStates.clear();
     pageIndex = index;
     area = null;
     zoomIndex = 1;
@@ -246,8 +248,14 @@ export async function openBoard({ request, isCurrent }) {
     const column = ['6', '9', '10'].includes(bookKey) && area && area.rect[2] < 1;
     const left = column ? Math.max(0, area.rect[0] - .008) : 0;
     const cropWidth = column ? Math.min(1, area.rect[0] + area.rect[2] + .008) - left : 1;
-    const scale = zoomLevels[zoomIndex] * Math.min((space.clientWidth - 24) / (width * cropWidth), (space.clientHeight - 24) / (height * cropHeight));
+    const actions = space.querySelector('.g2-actions');
+    const reserve = actions?.offsetWidth || 0;
+    const scale = zoomLevels[zoomIndex] * Math.min((space.clientWidth - 24 - reserve) / (width * cropWidth), (space.clientHeight - 24) / (height * cropHeight));
     if (scale <= 0) return;
+    if (actions) {
+      actions.style.height = Math.max(1, height * cropHeight * scale) + 'px';
+      actions.positionSteps?.();
+    }
     Object.assign(view.style, { width: `${width * cropWidth * scale}px`, height: `${height * cropHeight * scale}px` });
     Object.assign(view.firstElementChild.style, {
       width: `${width * scale}px`, height: `${height * scale}px`,
@@ -389,10 +397,10 @@ export async function openBoard({ request, isCurrent }) {
       if (loadId === pageLoad && dialog.open && isCurrent()) {
         status.hidden = true;
         rememberPage();
-        if (bookKey === '2' && area && !page.supplement) {
-          import('./grade2.js?v=20261213-1').then(({attachGrade2}) => {
+        if (bookKey === '2' && !page.supplement) {
+          import('./grade2.js?v=20261213-2').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
-              attachGrade2({shell, page, area, layoutPage, request, isCurrent});
+              attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
           }).catch(error => console.warn('Etkinlik desteği yüklenemedi', error));
         }
@@ -514,4 +522,3 @@ export async function openBoard({ request, isCurrent }) {
   showGrades();
   dialog.showModal();
 }
-
