@@ -530,3 +530,18 @@ dialog.g2-player[open]{margin:auto;padding:0;border:none;border-radius:18px;widt
 .g2-player iframe{flex:1;min-height:0;width:100%;background:black;border:0}
 .g2-player button,.g2-player a{border:none;border-radius:12px;padding:11px;background:#243e68;color:white;font:600 14px system-ui;cursor:pointer;text-decoration:none}
 .g2-player header button{background:#c6294c}
+.teacher-board .tb-footer .tb-media-button {background:#234b91;color:white;box-shadow:0 2px 0 #142d5b;font-weight:750}
+.tb-media-player select {min-height:42px;max-width:min(380px,75vw);border-radius:9px;background:white;color:#152541;padding:6px 10px;font:600 14px system-ui}
+.teacher-board .tb-footer .g2-single [hidden]{display:none}
+.tb-footer .g2-single{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}
+.teacher-board .tb-answer-note {max-width:min(620px,80vw);padding:14px 20px;white-space:pre-wrap;cursor:default}
+.teacher-board .tb-answer-note:empty{display:none}
+dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px,90vw);color:#172d4e;background:#fff}
+.tb-answer-editor::backdrop{background:#071633b8}
+.tb-answer-editor label{display:grid;gap:5px;margin-bottom:12px;font:600 15px system-ui}
+.tb-answer-editor textarea{font:400 17px system-ui;resize:vertical;padding:9px;border:1px solid #899fb9;border-radius:8px}
+.tb-answer-editor div{display:flex;gap:8px;justify-content:flex-end}
+.tb-answer-editor button{min-height:42px;padding:8px 14px;border:0;border-radius:9px;background:#e7edf7;color:#172d4e;cursor:pointer}
+.tb-answer-editor button:last-child{background:#a61e46;color:white}
+.teacher-board .tb-footer .g2-single button{pointer-events:auto}
+.tb-page-status a {display:block;margin:12px 0 0;color:#24528e}

@@ -2,7 +2,7 @@
 // Each target is [centreX, centreY, answer, width, height, font size].
 // A short, mellow upward interval. One cue per reveal, even on multi-touch boards.
 let answerAudio, quietUntil = 0;
-function playAnswerCue(){
+export function playAnswerCue(){
   try {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio || document.hidden) return;

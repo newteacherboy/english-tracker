@@ -1,7 +1,8 @@
-const grades = ['1', '2', '3', '4', '5', '5c', '6', '7', '7c', '8', '9', '10', '11', '12'];
+import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage } from './book-media.js?v=808';
+const grades = ['1', '2', '3', '4', '5', '5c', '6', '6c', '7', '8', '9', '10', '11', '12'];
 const gradeTitle = key => key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
-  const enabled = ['2','3','4','5','5c','6','7','7c','8','9','10'].includes(key);
+  const enabled = ['2','3','4','5','5c','6','6c','7','8','9','10'].includes(key);
   const target = key === '5c' ? 'data-action="volumes"' : `data-grade="${key}"`;
   return `<button type="button" ${target} class="${key.endsWith('c') ? 'tb-cyd' : ''}" aria-label="${gradeTitle(key)}" ${enabled ? '' : 'disabled'}>
     <span><strong>${parseInt(key, 10)}.</strong> Sınıf${key.endsWith('c') ? ' ÇYD' : ''}</span>${icon(enabled ? 'arrow' : 'lock')}</button>`;
@@ -48,7 +49,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v807', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v808', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -72,15 +73,17 @@ export async function openBoard({ request, isCurrent, openLesson }) {
   let zoomIndex = 1;
   let positions, positionKey, bookKey;
   const catalogs = new Map();
-  const volume = () => bookKey === '5a' ? '1. Kitap' : bookKey === '5b' ? '2. Kitap' : '';
+  const volume = () => ({'5a':'1. Kitap','5b':'2. Kitap'})[bookKey] || '';
+  let bookMedia;
   const bookTitle = () => volume() ? '5. Sınıf ÇYD · ' + volume() : gradeTitle(bookKey);
   const sectionName = () => ['4', '7', '8'].includes(bookKey) ? 'Ünite' : 'Tema';
   const supplementTitle = () => bookKey === '4' ? 'Alıştırma ve kartlar' : ['7', '8'].includes(bookKey) ? 'Alıştırmalar' : 'Kesme sayfaları';
   const cardArt = (item, css) => item.cover
     ? `<img alt="" class="tb-art ${css}" src="data:image/webp;base64,${item.cover}">`
-    : art('theme', themeArt[(item.id - 1) % themeArt.length], css);
+    : art('theme', themeArt[Math.max(0, item.id - 1) % themeArt.length], css);
   const annotations = new Map();
   const pageUrls = new Map();
+  const teacherAnswers = new Map();
   const activityStates = new Map();
   const getPage = () => theme.pages[pageIndex];
   const strokes = () => {
@@ -123,7 +126,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
     const stage = shell.querySelector('.tb-stage');
     stage.scrollTo(...savedScroll);
     if (wasFull && !document.fullscreenElement) fullscreen();
-    if (!shell.querySelector('img')?.naturalWidth || !shell.querySelector('.g2-actions')) void showPage();
+    if (!shell.querySelector('img')?.naturalWidth || bookKey === '2' && !shell.querySelector('.g2-actions')) void showPage();
   }
   dialog.resumeLesson = resume;
   async function visit(route) {
@@ -372,7 +375,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
           }).join('')}
         </div></div></div>
       </section>
-      ${openLesson && bookKey === '2' && !page.supplement && page.number >= 11 && page.number <= 106 ? lessonTools() : ''}
+      ${openLesson && Number(theme.id) > 0 && !page.supplement ? lessonTools() : ''}
       <p class="tb-page-status"  role="status">Sayfa yükleniyor…</p>
     </main>
     <footer class="tb-footer">
@@ -447,7 +450,10 @@ export async function openBoard({ request, isCurrent, openLesson }) {
     try {
       let signedPage = pageUrls.get(cacheKey);
       if (!signedPage || signedPage.expires < Date.now()) {
-        const { url } = await request('teacherBoardPage', { book: bookKey, page: page.number });
+        const url = bookMedia?.pdf ? await renderBookPage(bookMedia.pdf, page) :
+          (await request('teacherBoardPage', { book: bookKey, page: page.number })).url;
+        if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
+        if (bookMedia?.pdf && pageUrls.size >= 8) pageUrls.delete(pageUrls.keys().next().value);
         signedPage = { url, expires: Date.now() + 60000 };
         pageUrls.set(cacheKey, signedPage);
       }
@@ -458,6 +464,16 @@ export async function openBoard({ request, isCurrent, openLesson }) {
         status.hidden = true;
         rememberPage();
         // Year 2 has custom boundaries for shared illustrations and QR codes.
+        if (bookKey !== '2') {
+          mountBookMedia(shell, bookMedia, theme, page, area);
+          if (area) {
+            const activityKey = bookKey + '/' + page.number + '/' + page.areas.indexOf(area);
+            if (!teacherAnswers.has(activityKey)) teacherAnswers.set(activityKey, {lines: [], example: '', shown: 0, exampleVisible: false});
+            const sound = await import('./grade2.js?v=20261214-board-v808').then(module => module.playAnswerCue).catch(()=>()=>{});
+            if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
+            mountActivityAnswers(shell, teacherAnswers.get(activityKey), sound);
+          }
+        }
         if (bookKey !== '2' || page.supplement || page.number < 11 || page.number > 106) {
           if (area) {
             shell.querySelector('.tb-paper').classList.add('tb-focused-frame');
@@ -472,7 +488,7 @@ export async function openBoard({ request, isCurrent, openLesson }) {
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v807').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v808').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -481,7 +497,17 @@ export async function openBoard({ request, isCurrent, openLesson }) {
       }
     } catch {
       pageUrls.delete(cacheKey);
-      if (loadId === pageLoad) status.innerHTML = '<button type="button" data-action="retry">Sayfa açılamadı · Tekrar dene</button>';
+      if (loadId === pageLoad) {
+        status.innerHTML = '<button type="button" data-action="retry">Sayfa açılamadı · Tekrar dene</button>';
+        if (bookMedia?.pdf) {
+          const fallback = document.createElement('a');
+          fallback.href = bookMedia.pdf + '#page=' + page.number;
+          fallback.target = '_blank';
+          fallback.rel = 'noopener noreferrer';
+          fallback.textContent = 'PDF’yi MEB’de aç ↗';
+          status.append(fallback);
+        }
+      }
     }
   }
 
@@ -514,11 +540,15 @@ export async function openBoard({ request, isCurrent, openLesson }) {
       const status = dialog.querySelector('[role="status"]');
       status.textContent = 'Kitap yükleniyor…';
       try {
-        const catalog = catalogs.get(key) ?? await request('teacherBoardCatalog', { book: key });
+        const source = key === '2' ? undefined : await mediaForBook(key).catch(error => {
+          if (key === '6c') throw error;
+        });
+        const catalog = catalogs.get(key) ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
         if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
         if (!catalog.themes?.length || Number(catalog.grade) !== parseInt(key, 10)) throw Error('Kitap yüklenemedi.');
         catalogs.set(key, catalog);
         book = catalog;
+        bookMedia = source;
         bookKey = key;
         positionKey = `dm_teacher_board_grade${key}_position_v1`;
         positions = { ...readPositions(positionKey) };
