@@ -429,3 +429,13 @@
  .tb-footer:has(.g2-controls) .tb-navigation { gap:3px; }
  .tb-footer:has(.g2-controls) .tb-nav-step span { display:none; }
 }
+
+.teacher-board .g2-frames { position:absolute; inset:0; pointer-events:none; }
+.teacher-board .g2-frame {
+ position:absolute; left:4px; right:4px; border-radius:10px;
+ --edge:#cf3854; border:2px solid var(--edge);
+ box-shadow:0 0 0 1px #ffffffbc; transition:box-shadow .15s;
+}
+.teacher-board .g2-sample-frame { --edge:#3066a4; }
+.teacher-board .g2-frame.g2-highlight { box-shadow:0 0 0 1px white,inset 0 0 0 1px var(--edge); }
+.teacher-board .g2-focused-frame { outline:2px solid var(--edge,#cf3854); outline-offset:1px; }

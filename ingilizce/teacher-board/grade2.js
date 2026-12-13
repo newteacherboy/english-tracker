@@ -256,6 +256,48 @@ function linkMaterials(original,page,area){
  }
 }
 
+// Printed headings and shared illustrations sometimes extend beyond the zoom crop.
+// These separators follow the gaps on the same 617 × 871 reference as the QR codes.
+const dividers={
+ 15:[471],21:[536],31:[491],33:[507],47:[420],50:[451],63:[429],79:[421],83:[361],95:[470]
+};
+function frameActivities(original,page,area,actions){
+ const layer=document.createElement('div');
+ layer.className='g2-frames';
+ layer.setAttribute('aria-hidden','true');
+ if(area){
+   const paper=original.closest('.tb-paper');
+   paper.classList.add('g2-focused-frame');
+   if(actions.firstElementChild.classList.contains('g2-example'))paper.classList.add('g2-sample-frame');
+   return;
+ }
+ const cuts=dividers[page.number]||page.areas.slice(1).map(a=>a.rect[1]*871);
+ const edges=[0,...cuts,871];
+ // Keep both the printed code and its quiet zone clear even in drawing mode.
+ const holes=[];
+ for(const [x,y,size] of qrByPage[page.number]||[]){
+   const r=size/2+12;
+   if(!cuts.some(c=>Math.abs(c-y)<r+6))continue;
+   const l=(x-r)*100/617+'%',right=(x+r)*100/617+'%',t=(y-r)*100/871+'%',b=(y+r+10)*100/871+'%';
+   holes.push(`${l} ${t},${right} ${t},${right} ${b},${l} ${b},${l} ${t},0 0`);
+ }
+ if(holes.length)layer.style.clipPath='polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,'+holes.join(',')+')';
+ for(const [i,step] of [...actions.children].entries()){
+   const frame=document.createElement('div');
+   frame.className='g2-frame'+(step.classList.contains('g2-example')?' g2-sample-frame':'');
+   frame.style.top=i?'calc('+edges[i]*100/871+'% + 1px)':'4px';
+   frame.style.bottom=i<cuts.length?'calc('+(871-edges[i+1])*100/871+'% + 1px)':'4px';
+   layer.append(frame);
+   for(const target of [step,original.querySelector('.tb-area[data-area="'+i+'"]')]){
+     if(!target)continue;
+     for(const event of ['pointerenter','pointerleave','focus','blur']){
+       target.addEventListener(event,()=>frame.classList.toggle('g2-highlight',target.matches(':hover,:focus-visible')));
+     }
+   }
+ }
+ original.append(layer);
+}
+
 export function attachGrade2({shell,page,area,layoutPage,request,isCurrent,activityStates}){
  const n=page.number;
  if(n<11||n>106||page.supplement)return;
@@ -284,6 +326,7 @@ export function attachGrade2({shell,page,area,layoutPage,request,isCurrent,activ
    actions.append(step);
    return mount({page,area:item,index,step,state,original,workspace,shell,request,isCurrent,message,focused:!!area});
  });
+ frameActivities(original,page,area,actions);
  function position(){
    if(area)return;
    let next=0;
