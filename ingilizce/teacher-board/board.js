@@ -45,10 +45,10 @@ const zoomLevels = [.75, 1, 1.25, 1.5, 2, 2.5, 3];
 const escapeText = value => String(value).replace(/[&<>"']/g,
   char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export async function openBoard({ request, isCurrent }) {
+export async function openBoard({ request, isCurrent, openLesson }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261213-frames-v5', import.meta.url).href;
+    const css = new URL('./board.css?v=20261213-tools-v6', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -89,6 +89,60 @@ export async function openBoard({ request, isCurrent }) {
     return annotations.get(number);
   };
 
+  // Keep the same paper, canvas and answer state while the native tabs are active.
+  let away = false, cleanupTool, savedScroll, wasFull, folded = false;
+  let remaining = 300, until = 0, tick;
+  function paintClock() {
+    const clock = shell.querySelector('[data-clock]');
+    if (!clock) return;
+    if (until) {
+      remaining = Math.max(0,Math.ceil((until-Date.now())/1000));
+      if (!remaining) until = 0;
+    }
+    const value = [Math.floor(remaining/60),remaining%60].map(v=>String(v).padStart(2,'0')).join(':');
+    if (clock.textContent !== value) clock.textContent = value;
+    const toggle = shell.querySelector('[data-action="timer"]');
+    const label = until ? 'Duraklat' : 'Başlat';
+    if (toggle.textContent !== label) toggle.textContent = label;
+  }
+  function lessonTools() {
+    return `<aside class="tb-lesson${folded?' tb-folded':''}" aria-label="Ders araçları">
+      <div><strong>Ders araçları</strong><button type="button" data-action="fold" aria-label="Araç menüsünü değiştir">${icon(folded?'left':'right')}</button></div>
+      ${[['games','🎮','Sınıfta Oyna','Sınıf oyunları'],['study','📚','Ders Çalış','Konu anlatımı'],['print','🖨️','PDF Çıktı','İçerik Oluştur']].map(([key,art,text,sub])=>
+      `<button type="button" data-lesson="${key}" aria-label="${text}" title="${text}"><i aria-hidden="true">${art}</i><span>${text}<small>${sub}</small></span></button>`).join('')}
+      <section><b data-clock></b><button type="button" data-action="timer"></button><button type="button" data-action="timer-reset" aria-label="Süreyi sıfırla">${icon('undo')}</button></section>
+    </aside>`;
+  }
+  function resume() {
+    if (!away || !isCurrent() || !dialog.isConnected) return;
+    away = false;
+    cleanupTool?.();
+    cleanupTool = null;
+    dialog.showModal();
+    layoutPage();
+    const stage = shell.querySelector('.tb-stage');
+    stage.scrollTo(...savedScroll);
+    if (wasFull && !document.fullscreenElement) fullscreen();
+    if (!shell.querySelector('img')?.naturalWidth || !shell.querySelector('.g2-actions')) void showPage();
+  }
+  dialog.resumeLesson = resume;
+  async function visit(route) {
+    if (away || !openLesson || !shell.querySelector('.tb-lesson')) return;
+    const stage = shell.querySelector('.tb-stage');
+    savedScroll = [stage.scrollLeft,stage.scrollTop];
+    wasFull = document.fullscreenElement === shell;
+    away = true;
+    if (wasFull) await document.exitFullscreen().catch(()=>{});
+    if (!isCurrent() || !dialog.open) return;
+    dialog.close();
+    try {
+      cleanupTool = openLesson(route,{grade:2,unit:1,page:getPage().number,resume,isCurrent});
+    } catch (err) {
+      resume();
+      const note = shell.querySelector('.g2-note');
+      if (note) note.textContent = err.message;
+    }
+  }
   function header(title, back) {
     return `<header class="tb-header">${back ? `<button type="button" data-action="back" aria-label="Geri">${icon('left')}<span>Geri</span></button>` : ''}
       <h1>${escapeText(title)}</h1>
@@ -235,7 +289,7 @@ export async function openBoard({ request, isCurrent }) {
   }
 
   function layoutPage() {
-    if (!theme || !dialog.querySelector('.tb-paper')) return;
+    if (!dialog.open || !theme || !dialog.querySelector('.tb-paper')) return;
     const { width, height } = getPage();
     const view = dialog.querySelector('.tb-paper');
     const space = dialog.querySelector('.tb-stage');
@@ -318,7 +372,8 @@ export async function openBoard({ request, isCurrent }) {
           }).join('')}
         </div></div></div>
       </section>
-      <p class="tb-page-status" role="status">Sayfa yükleniyor…</p>
+      ${openLesson && bookKey === '2' && !page.supplement && page.number >= 14 && page.number <= 18 ? lessonTools() : ''}
+      <p class="tb-page-status"  role="status">Sayfa yükleniyor…</p>
     </main>
     <footer class="tb-footer">
       <nav class="tb-navigation" aria-label="Sayfa gezinme">
@@ -335,6 +390,11 @@ export async function openBoard({ request, isCurrent }) {
         <button type="button" data-action="zoom-in" aria-label="Yakınlaştır" ${zoomIndex === zoomLevels.length - 1 ? 'disabled' : ''}>${icon('plus')}</button>
       </div>
     </footer>`;
+    clearInterval(tick);
+    if (shell.querySelector('.tb-lesson')) {
+      paintClock();
+      tick = setInterval(paintClock, 500);
+    }
     dialog.querySelector('[data-thickness]').value = String(thickness);
     syncTool();
     layoutPage();
@@ -434,6 +494,20 @@ export async function openBoard({ request, isCurrent }) {
     const button = event.target.closest('button');
     if (!button) return;
     if (!isCurrent()) return dialog.close();
+    if (button.dataset.lesson) return visit(button.dataset.lesson);
+    if (button.dataset.action === 'timer') {
+      until = until ? 0 : Date.now() + (remaining || 300)*1000;
+      paintClock(); return;
+    }
+    if (button.dataset.action === 'timer-reset') {
+      remaining = 300; until = 0; paintClock(); return;
+    }
+    if (button.dataset.action === 'fold') {
+      folded = !folded;
+      shell.querySelector('.tb-lesson').classList.toggle('tb-folded',folded);
+      button.innerHTML = icon(folded?'left':'right');
+      layoutPage(); return;
+    }
     if (button.dataset.grade) {
       const key = button.dataset.grade;
       const loadId = ++pageLoad;
@@ -525,14 +599,24 @@ export async function openBoard({ request, isCurrent }) {
   });
   const resize = new ResizeObserver(layoutPage);
   resize.observe(shell);
-  const guard = setInterval(() => { if (!isCurrent()) dialog.close(); }, 1000);
-  dialog.addEventListener('close', () => {
+  const guard = setInterval(() => {
+    if (!isCurrent()) {
+      if (dialog.open) dialog.close();
+      else destroy();
+    }
+  }, 1000);
+  function destroy() {
     clearInterval(guard);
+    clearInterval(tick);
+    cleanupTool?.();
     resize.disconnect();
     if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
     dialog.remove();
     previousFocus?.focus();
-  }, { once: true });
+  }
+  dialog.addEventListener('close', () => {
+    if (!away && !dialog.open) destroy();
+  });
   showGrades();
   dialog.showModal();
 }

@@ -816,13 +816,115 @@
   button.innerHTML='<img class="tp-dock-icon" src="teacher-dashboard-assets/book.svg" alt="" width="34" height="34"><span class="tp-dock-label">Akıllı Tahta Sunumları</span>';
   dock.append(button);
  }
+ // Apply the book defaults once per setup, before the teacher makes a selection.
+ function watchLessonGames(grade,unit,isCurrent){
+  const completed=new WeakSet(),frames=new Map();
+  function preset(root,gradeKey,unitKey){
+   if(!root||completed.has(root))return;
+   const pills=root.querySelector('#grade-picks');
+   const select=root.querySelector(gradeKey);
+   if(pills){
+    const choice=Array.from(pills.children).find(b=>parseInt(b.textContent,10)===grade);
+    if(!choice)return;
+    completed.add(root);
+    if(choice.getAttribute('aria-pressed')!=='true')choice.click();
+    const u=Array.from(root.querySelectorAll('#unit-picks button')).find(b=>parseInt(b.textContent,10)===unit);
+    if(u&&u.getAttribute('aria-pressed')!=='true')u.click();
+    return;
+   }
+   if(select?.options){
+    if(!Array.from(select.options).some(o=>Number(o.value)===grade))return;
+    completed.add(root);
+    select.value=String(grade);
+    select.dispatchEvent(new Event('change',{bubbles:true}));
+   }else{
+    const b=root.querySelector('[data-hc-grade="'+grade+'"]');
+    if(!b)return;
+    completed.add(root);b.click();
+   }
+   const units=Array.from(root.querySelectorAll(unitKey));
+   const first=units[0];
+   if(first?.options){
+    if(Array.from(first.options).some(o=>Number(o.value)===unit)){
+     first.value=String(unit);first.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    return;
+   }
+   const target=units.find(b=>Number(b.value||b.dataset.unit)===unit);
+   if(!target)return;
+   const chosen=b=>b.checked||b.getAttribute('aria-pressed')==='true';
+   if(root.querySelector('#unit-chips .all-chip')){
+    root.querySelector('#unit-chips .all-chip').click();target.click();
+   }else{
+    if(!chosen(target))target.click();
+    for(const other of units)if(other!==target&&chosen(other)&&other.isConnected)other.click();
+   }
+  }
+  function scan(){
+   if(!isCurrent())return;
+   for(const [selector,field,units] of [
+    ['.kt-classroom .kt-setup','select[name=grade]','input[name=unit]'],
+    ['#halatCekmeOverlay','[data-hc-grade]','[data-hc-units] input'],
+    ['#papiCards','#pcGrade','#pcUnit'],['#wordWheel','#wwGrade','#wwUnit'],
+    ['.dm-sr-overlay','select[data-class]','[data-units] input,[data-units] button'],
+    ['#kelimeGolu','select[data-grade]','[data-units] input']
+   ])preset(document.querySelector(selector),field,units);
+   for(const [frame,watch] of frames)if(!frame.isConnected){watch.disconnect();frames.delete(frame);}
+   for(const frame of document.querySelectorAll('#dmCastleWarsOverlay iframe,dialog iframe[src*="papi-dortnala/"],dialog iframe[src*="papi-balikci-sinif/"],dialog iframe[src*="papi-balon-duellosu/"]')){
+    if(frames.has(frame))continue;
+    const watch=new MutationObserver(()=>apply());
+    const apply=()=>{
+     const doc=frame.contentDocument;
+     if(!doc||!isCurrent())return;
+     preset(doc,'#opt-grade','#unit-chips [data-unit]');
+     if(completed.has(doc))watch.disconnect();
+    };
+    const load=()=>{
+     if(!frames.has(frame)||!frame.contentDocument)return;
+     watch.disconnect();watch.observe(frame.contentDocument,{childList:true,subtree:true});apply();
+    };
+    frames.set(frame,watch);frame.addEventListener('load',load,{once:true});load();
+   }
+  }
+  // Skip score, countdown and canvas updates during the game.
+  const controls='select,option,iframe,[data-hc-grade]';
+  const observer=new MutationObserver(records=>{
+   if(records.some(r=>Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(controls)||n.querySelector(controls)))))scan();
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+  return ()=>{observer.disconnect();for(const watch of frames.values())watch.disconnect();frames.clear();};
+ }
+ function openLesson(route,{grade,unit,page,resume,isCurrent}){
+  if(route==='print'){
+   const tab=document.querySelector('#tpTeacherDock [data-content-tab]');
+   if(!tab)throw Error('İçerik Oluştur henüz yüklenmedi.');
+   tab.click();
+   const picker=document.getElementById('dmWorksheetDialog');
+   if(!picker?.open)throw Error('İçerik Oluştur açılamadı.');
+   picker.dataset.bookGrade=String(grade);
+   picker.dataset.bookUnit=String(unit);
+   picker.addEventListener('close',resume,{once:true});
+   return ()=>picker.removeEventListener('close',resume);
+  }
+  if(!['games','study'].includes(route))throw Error('Araç bulunamadı.');
+  const back=document.createElement('button');
+  back.type='button';back.className='tb-back-to-book';
+  back.textContent='Kitaba dön · '+page;
+  back.onclick=resume;
+  document.body.append(back);
+  const stop=route==='games'?watchLessonGames(grade,unit,isCurrent):null;
+  teacherDestination(route);
+  return ()=>{stop?.();back.remove();};
+ }
  async function openTeacherBoard(){
   const token=boardOwnerToken;
   const isCurrent=()=>!!token&&token===boardOwnerToken&&token===state()?.teacherToken&&!smartboardMode;
   if(!isCurrent())return;
   try{
-   const {openBoard}=await import('./teacher-board/board.js?v=20261213-frames-v5');
-   await openBoard({request:(action,data)=>api(action,data,token),isCurrent});
+   const parked=document.querySelector('dialog.teacher-board:not([open])');
+   if(parked?.resumeLesson){parked.resumeLesson();return;}
+   const {openBoard}=await import('./teacher-board/board.js?v=20261213-tools-v6');
+   await openBoard({openLesson,request:(action,data)=>api(action,data,token),isCurrent});
   }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
  }
  const teacherChildren='.rubric-modal,.cog-perde,.sm-overlay,.dm-member-overlay,.dm-account-overlay,.dm-perde,.yo-modal,.yo-perde,#yoModalPerde,#omSifreModal,#odModal,.game-modal-overlay,.gso-overlay,#dmTeacherOral,.dm-teacher-child';

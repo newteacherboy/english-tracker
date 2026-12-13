@@ -62,6 +62,12 @@
    if(name)titles.set(Number(row.sinif)+':'+Number(row.unite),name);
   }
   let grade=catalog[0]?.grade,units=[],count=10,custom=false;
+  const book=root.closest('#dmWorksheetDialog')?.dataset;
+  const preset=catalog.find(item=>item.grade===Number(book?.bookGrade));
+  if(preset?.units.includes(Number(book.bookUnit))){
+   grade=preset.grade;
+   units=[Number(book.bookUnit)];
+  }
   let selectedTypes=['enTr','trEn','matchText','picture','matchImage'];
   let view='setup',tab='student',page=0,issue=null,notice='',operation=null,disposed=false;
   let questions=[],pool=[],images=new Map(),layout,createPDF,brandImage;

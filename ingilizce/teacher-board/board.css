@@ -449,3 +449,44 @@
   border-color:#cf3854; box-shadow:0 0 0 1px white,inset 0 0 0 1px #cf3854;
 }
 .tb-paper.tb-focused-frame { outline:2px solid #3066a4; outline-offset:1px; }
+
+.teacher-board .tb-lesson {
+  flex:none; width:clamp(184px,17vw,248px); padding:14px; display:flex; flex-direction:column;
+  align-self:center; gap:12px; margin:0 12px 0 0; max-height:96%; overflow:auto;
+  background:white; border-radius:22px; box-shadow:0 5px 22px #17295514;
+}
+.tb-lesson>div,.tb-lesson section,.teacher-board .tb-lesson button { display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.tb-lesson>div button,.tb-lesson section button { padding:5px; min-width:32px; justify-content:center; }
+.teacher-board .tb-lesson [data-lesson] { padding:13px 8px; min-height:78px; text-align:left; justify-content:flex-start; font-size:clamp(15px,1.25vw,18px); }
+.tb-lesson [data-lesson] i { font:normal 29px/1.3 system-ui; }
+.tb-lesson [data-lesson] small { display:block; margin-top:4px; font-size:13px; font-weight:500; }
+.teacher-board [data-lesson="games"] { background:#ede8ff; color:#503596; }
+.teacher-board [data-lesson="study"] { background:#daf6ee; color:#085f50; }
+.teacher-board [data-lesson="print"] { background:#ffebda; color:#923913; }
+.tb-lesson button:hover { filter:brightness(.95); }
+.tb-lesson section { font-size:13px; }
+.tb-lesson b { font-size:17px; font-variant-numeric:tabular-nums; }
+.teacher-board .tb-lesson.tb-folded { width:66px; padding:8px; }
+.tb-lesson.tb-folded :is(section,strong,span) { display:none; }
+.teacher-board .tb-lesson.tb-folded button { min-height:48px; justify-content:center; width:100%; }
+body .tb-back-to-book {
+ position:fixed; bottom:calc(90px + env(safe-area-inset-bottom)); right:14px; z-index:2147483000;
+ display:block; border:2px solid white; border-radius:26px; padding:12px 17px; background:#be2945; color:white;
+ font:bold 16px/1.2 system-ui; box-shadow:0 4px 18px #15213d30; cursor:pointer;
+}
+body[data-tp-game-open] .tb-back-to-book,body:has(.game-modal-overlay:not([hidden]):not([style*="display: none"]),#papiCards,#wordWheel) .tb-back-to-book { display:none; }
+@media (max-width:900px) and (min-width:641px) and (min-height:441px) {
+ .teacher-board .tb-lesson { width:102px; padding:6px; margin-right:4px; }
+ .teacher-board .tb-lesson [data-lesson] { flex-direction:column; font-size:13px; text-align:center; justify-content:center; }
+ .tb-lesson :is(strong,small,section) { display:none; }
+ .tb-lesson>div button { margin:auto; }
+}
+@media (max-width:640px),(max-height:440px) {
+ .teacher-board .tb-lesson,.teacher-board .tb-lesson.tb-folded { flex-direction:row; align-self:stretch; width:auto; padding:4px; gap:4px; margin:0 5px; border-radius:12px; }
+ .tb-lesson>div,.tb-lesson section,.tb-lesson small { display:none!important; }
+ .teacher-board .tb-lesson [data-lesson],.teacher-board .tb-lesson.tb-folded button { flex:1; min-height:40px; font-size:12px; text-align:center; padding:4px; gap:3px; justify-content:center; }
+ .tb-lesson [data-lesson] i { font-size:17px; }
+ .tb-lesson.tb-folded span { display:block; }
+}
+dialog.teacher-board:not([open]) { display:none!important; }
+#dmWorksheetDialog[data-book-grade] nav[data-dynamic-dock] { display:none!important; }
