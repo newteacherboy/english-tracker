@@ -721,13 +721,12 @@
     const list = panel.querySelector('.dm-dv3-picker-list');
     for (const game of games) {
       const button = shelf.button(game);
-      if (game.teamPoints) {
-        const points = document.createElement('small');
-        points.className = 'dm-team-game-points';
-        points.textContent = 'Takım puanı';
-        button.setAttribute('aria-label',game.label+' · Takım puanı');
-        button.append(points);
-      }
+      const points = document.createElement('small');
+      points.className = 'dm-team-game-points';
+      points.textContent = game.teamPoints ? 'Takım puanı' : 'Takım puanı yok';
+      if(!game.teamPoints)points.style.opacity='.72';
+      button.setAttribute('aria-label',game.label+' · '+points.textContent);
+      button.append(points);
       button.onclick=async()=>{
         if (!panel.open) return;
         const options = {team:true};

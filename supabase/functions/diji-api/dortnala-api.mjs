@@ -22,5 +22,18 @@ export async function dortnala(db,json,body,actor) {
     return json({ok:false,mesaj:'Yarışa bağlanılamadı. Tekrar dene.'},503);
   }
   const {status=200,...result} = data;
+  if (status===200 && action==='start' && result.run===run && !result.result && uuid.test(body.teamTicket||'')) {
+    const bound=await db.rpc('dm_team_premium_bind',{actor:actor.student_id,ticket:body.teamTicket,game_key:'dortnala',run_key:run});
+    result.teamEnrolled=!bound.error&&bound.data===true;
+  }
+  if (status===200 && result.result==='win') {
+    const [reward,team]=await Promise.all([
+      db.from('dm_game_reward_runs').select('xp,gold').eq('student_id',actor.student_id).eq('run_id','arcade:dortnala:'+run).maybeSingle(),
+      db.rpc('dm_team_premium_points',{actor:actor.student_id,game_key:'dortnala',run_key:run})
+    ]);
+    result.xp=Number(reward.data?.xp)||0;
+    result.gold=Number(reward.data?.gold)||0;
+    result.teamPoints=Number(team.data)||0;
+  }
   return json(result,status);
 }

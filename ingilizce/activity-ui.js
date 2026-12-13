@@ -344,7 +344,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  const dortnalaLaunchAt=Date.parse('2026-12-11T00:00:00+03:00');
  let dortnalaOverlay=null;
- function openDortnala(){
+ function openDortnala(options){
   if(dortnalaOverlay?.open)return;
   const token=localStorage.getItem('ing_token')||'', owner=who();
   const sameAccount=()=>token===localStorage.getItem('ing_token')&&owner===who()&&!window.dmTeacherPortalMode;
@@ -360,6 +360,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   }
   if(window.dmSesAcik===false||window.dmSoundEnabled===false)frame.dataset.sound='off';
   let lastRun=null;
+  const creditedRuns=new Set();
+  const team=options?.team===true;
   const api=async(fields,closing=false)=>{
    if(!sameAccount()||(!closing&&!dialog.open))throw Error('Hesabına tekrar giriş yap.');
    const response=await fetch(apiURL,{
@@ -372,13 +374,21 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const {yo,...race}=data;
    return race;
   };
-  frame.dmDortnalaRequest=fields=>{
+  frame.dmDortnalaRequest=async fields=>{
    // Keep the run key even when start's response does not arrive.
-   if(fields.action==='start')lastRun=fields.run;
-   return api(fields).then(race=>{
-    if(race.result||race.limited)lastRun=null;
-    return race;
-   });
+   if(fields.action==='start'){
+    lastRun=fields.run;
+    if(team)fields={...fields,teamTicket:await window.dmTeam.premiumTicket(fields.run)};
+   }
+   const race=await api(fields);
+   if(team&&fields.action==='start'&&race.teamEnrolled===false)
+    window.yoToast?.('Takım kaydı açılamadı. Yarış kişisel ödül kazandırır.');
+   if(race.result||race.limited)lastRun=null;
+   if(race.teamPoints&&!creditedRuns.has(race.run)){
+    creditedRuns.add(race.run);
+    window.dmTeam?.credited(race.teamPoints);
+   }
+   return race;
   };
   const close=()=>{if(dialog.open)dialog.close();};
   const back=()=>{if(frame.contentWindow?.dmDortnalaBack)frame.contentWindow.dmDortnalaBack();else close();};
@@ -389,7 +399,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    if(window.DMSatis?.planlar)window.DMSatis.planlar('papi-dortnala',plan);
    else window.dmAndroidBilling?.open?.('papi-dortnala');
   };
-  frame.src='papi-dortnala/index.html?v=4';
+  frame.src='papi-dortnala/index.html?v=5';
   dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
   const guard=setInterval(()=>{if(!sameAccount())close();},1000);
   dialog.addEventListener('close',()=>{
@@ -733,7 +743,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   {id:'papi-dalga-sorfu',label:'Papi Dalga Sörfü',art:'games-assets/launch-surf.webp',teamPoints:true,launch:options=>window.papiDalgaSorfuAc(options)},
   {id:'kelime-golu',label:'Kelime Golü 3D',art:'games-assets/launch-goal.webp',teamPoints:true,launch:options=>window.dmPremiumSkillGames.open('word-goal',options)},
   {id:'papi-sapan',label:'Papi Sapan Fırtınası',art:'premium-assets/sapan-firtinasi/cover.webp',teamPoints:true,launch:options=>window.papiSapanFirtinasiAc(options)},
-  {id:'papi-dortnala',label:'Papi Dörtnala',art:'games-assets/launch-dortnala.webp',launch:openDortnala},
+  {id:'papi-dortnala',label:'Papi Dörtnala',art:'games-assets/launch-dortnala.webp',teamPoints:true,launch:openDortnala},
   {id:'papi-kafa-kupasi',label:'Papi Kafa Kupası',art:'papi-kafa-kupasi/cover.webp',launch:openKafaKupasi},
   {id:'papi-farm',label:'Papi Farm',art:'games-assets/launch-farm.webp',launch:openFarm},
   {id:'papi-vinc-operatoru',label:'Papi Vinç Operatörü',art:'games-assets/launch-vinc-operatoru.webp',launch:()=>window.dmVincOperatoru.open()},

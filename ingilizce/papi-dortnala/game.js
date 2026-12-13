@@ -191,6 +191,11 @@ function showResult(data) {
   $('correction').hidden = !correction;
   $('correction').textContent = correction ? 'Doğru cevap: ' + correction : '';
   $('reward').hidden = !won;
+  $('rewardXp').textContent = data.xp>0 ? '+'+data.xp+' XP' : 'XP kaydı doğrulanamadı';
+  $('rewardGold').hidden = !(data.gold>0);
+  $('rewardGold').textContent = '+'+(data.gold||0)+' Altın';
+  $('rewardTeam').hidden = !(data.teamPoints>0);
+  $('rewardTeam').textContent = '+'+(data.teamPoints||0)+' Takım Puanı';
   $('again').textContent = won ? (data.nextLevel===0?'Baştan yarış':'Sonraki tur · '+levels[data.nextLevel]) : 'Tekrar yarış';
   $('result').hidden = false;
   paintQuota(data);
