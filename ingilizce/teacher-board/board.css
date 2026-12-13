@@ -439,3 +439,13 @@
 .teacher-board .g2-sample-frame { --edge:#3066a4; }
 .teacher-board .g2-frame.g2-highlight { box-shadow:0 0 0 1px white,inset 0 0 0 1px var(--edge); }
 .teacher-board .g2-focused-frame { outline:2px solid var(--edge,#cf3854); outline-offset:1px; }
+
+.tb-activity-frame { position:absolute; pointer-events:none; }
+.tb-activity-frame::before {
+  content:''; position:absolute; inset:2px; border:2px solid #3066a4;
+  border-radius:10px; box-shadow:0 0 0 1px #ffffffbc;
+}
+.tb-area:is(:hover,:focus-visible,:active) + .tb-activity-frame::before {
+  border-color:#cf3854; box-shadow:0 0 0 1px white,inset 0 0 0 1px #cf3854;
+}
+.tb-paper.tb-focused-frame { outline:2px solid #3066a4; outline-offset:1px; }

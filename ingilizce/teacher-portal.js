@@ -821,7 +821,7 @@
   const isCurrent=()=>!!token&&token===boardOwnerToken&&token===state()?.teacherToken&&!smartboardMode;
   if(!isCurrent())return;
   try{
-   const {openBoard}=await import('./teacher-board/board.js?v=20261213-year2-v4');
+   const {openBoard}=await import('./teacher-board/board.js?v=20261213-frames-v5');
    await openBoard({request:(action,data)=>api(action,data,token),isCurrent});
   }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
  }

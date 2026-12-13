@@ -48,7 +48,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261213-year2-v4', import.meta.url).href;
+    const css = new URL('./board.css?v=20261213-frames-v5', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -397,7 +397,21 @@ export async function openBoard({ request, isCurrent }) {
       if (loadId === pageLoad && dialog.open && isCurrent()) {
         status.hidden = true;
         rememberPage();
-        if (bookKey === '2' && !page.supplement) {
+        // Year 2 has custom boundaries for shared illustrations and QR codes.
+        if (bookKey !== '2' || page.supplement || page.number < 11 || page.number > 106) {
+          if (area) {
+            shell.querySelector('.tb-paper').classList.add('tb-focused-frame');
+          } else {
+            for (const button of shell.querySelectorAll('.tb-area')) {
+              const frame = document.createElement('span');
+              frame.className = 'tb-activity-frame';
+              frame.setAttribute('aria-hidden', 'true');
+              // Mirror the exact hit region, including side-by-side columns.
+              frame.style.cssText = button.style.cssText;
+              button.after(frame);
+            }
+          }
+        } else {
           import('./grade2.js?v=20261213-4').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
