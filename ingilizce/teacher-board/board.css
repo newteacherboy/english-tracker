@@ -547,8 +547,8 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .tb-page-status a {display:block;margin:12px 0 0;color:#24528e}
 
 /* Page answer controls can wrap without covering the book or zoom controls. */
-.teacher-board .tb-footer:has(.g2-single){flex-wrap:wrap;min-width:0}
-.teacher-board .tb-footer .g2-actions.g2-single{flex:1 1 320px;min-width:0;max-width:100%}
-.teacher-board .tb-footer .g2-single a.tb-media-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;min-height:40px;padding:0 9px;font-size:13px;white-space:normal;text-align:center}
-.teacher-board .tb-answer-note{max-height:40%;overflow:auto;overflow-wrap:anywhere}
-@media(max-width:700px){.teacher-board .tb-footer .g2-actions.g2-single{flex-basis:100%;order:5}.teacher-board .tb-footer .g2-single .g2-step{font-size:12px;min-height:34px;padding:0 6px}.teacher-board .tb-footer .g2-single a.tb-media-button{min-height:34px;font-size:11px}}
+.teacher-board .tb-footer:has(.tb-page-answer-actions){flex-wrap:wrap;min-width:0}
+.teacher-board .tb-footer .g2-actions.tb-page-answer-actions{flex:1 1 320px;min-width:0;max-width:100%}
+.teacher-board .tb-footer .tb-page-answer-actions a.tb-media-button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:10px;min-height:40px;padding:0 9px;font-size:13px;white-space:normal;text-align:center}
+.teacher-board .tb-page-answer-output{max-height:40%;overflow:auto;overflow-wrap:anywhere}
+@media(max-width:700px){.teacher-board .tb-footer .g2-actions.tb-page-answer-actions{flex-basis:100%;order:5}.teacher-board .tb-footer .tb-page-answer-actions .g2-step{font-size:12px;min-height:34px;padding:0 6px}.teacher-board .tb-footer .tb-page-answer-actions a.tb-media-button{min-height:34px;font-size:11px}}
