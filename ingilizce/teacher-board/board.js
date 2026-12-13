@@ -398,7 +398,7 @@ export async function openBoard({ request, isCurrent }) {
         status.hidden = true;
         rememberPage();
         if (bookKey === '2' && !page.supplement) {
-          import('./grade2.js?v=20261213-2').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261213-3').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
