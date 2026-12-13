@@ -45,6 +45,7 @@ const pages = {
   "3": {
     "15": {
       "lines": [
+        "4 · A-3, B-1, C-2",
         "5 · 1. She is seven years old.",
         "5 · 2. Yes, she is.",
         "5 · 3. She has got blue eyes.",
