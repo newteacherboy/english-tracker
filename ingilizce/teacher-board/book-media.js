@@ -149,53 +149,72 @@ export function mountBookMedia(shell, data, theme, page, area) {
 
 export function mountActivityAnswers(shell, state, sound) {
   const footer = shell.querySelector('.tb-footer');
+  const workspace = shell.querySelector('.tb-workspace');
+  if (!footer || !workspace) return;
   const group = document.createElement('div');
   group.className = 'g2-actions g2-single';
+  group.setAttribute('aria-label', 'Sayfa cevapları ve örnekler');
   const output = document.createElement('div');
   output.className = 'g2-note tb-answer-note';
   output.setAttribute('aria-live', 'polite');
+  let notice = '';
   const reveal = button('Cevabı göster', () => {
-    if (state.shown >= state.lines.length) return;
-    state.shown++;
-    sound();
+    if (!state.lines.length) {
+      notice = 'Bu sayfanın hazır cevapları henüz eklenmedi.';
+    } else if (state.shown < state.lines.length) {
+      state.shown++;
+      notice = '';
+      sound();
+    }
     refresh();
   });
   reveal.className = 'g2-step';
   const example = button('Örnek göster', () => {
-    state.exampleVisible = !state.exampleVisible;
-    if (state.exampleVisible) sound();
+    if (!state.examples.length) {
+      notice = 'Bu sayfaya hazır örnek henüz eklenmedi.';
+    } else {
+      notice = '';
+      if (state.exampleVisible) state.exampleIndex = (state.exampleIndex + 1) % state.examples.length;
+      state.exampleVisible = true;
+      sound();
+    }
     refresh();
   });
   example.className = 'g2-step g2-example';
   const reset = button('Sıfırla', () => {
     state.shown = 0;
     state.exampleVisible = false;
+    state.exampleIndex = 0;
+    notice = '';
     refresh();
   });
   function refresh() {
-    reveal.hidden = !state.lines.length;
-    reveal.disabled = state.shown >= state.lines.length;
-    reveal.textContent = 'Cevabı göster ' + state.shown + '/' + state.lines.length;
-    example.hidden = !state.example;
-    reset.hidden = !(state.shown || state.exampleVisible);
+    reveal.disabled = state.lines.length > 0 && state.shown >= state.lines.length;
+    reveal.textContent = 'Cevabı göster' + (state.lines.length ? ' ' + state.shown + '/' + state.lines.length : '');
+    example.textContent = 'Örnek göster' + (state.examples.length > 1 && state.exampleVisible ? ' ' + (state.exampleIndex + 1) + '/' + state.examples.length : '');
+    reset.hidden = !(state.shown || state.exampleVisible || notice);
     const answers = state.lines.slice(0, state.shown);
-    if (state.exampleVisible) answers.push('Örnek · ' + state.example);
-    output.textContent = answers.join('\n');
+    if (state.exampleVisible && state.examples.length) answers.push('Örnek · ' + state.examples[state.exampleIndex]);
+    if (notice) answers.push(notice);
+    output.textContent = answers.length ? 'Sayfa ' + state.page + ' · ' + (state.edited ? 'Öğretmen notları' : 'Kitaba göre hazırlanan kısmi çözümler') + '\n' + answers.join('\n') : '';
   }
-  const editor = button('Yanıt ekle', () => {
+  const editor = button('Yanıt düzenle', () => {
     const dialog = document.createElement('dialog');
     dialog.className = 'tb-answer-editor';
-    dialog.setAttribute('aria-label', 'Yanıt ve örnek ekle');
-    dialog.innerHTML = '<label>Yanıtlar · Her satıra bir yanıt<textarea rows="5" maxlength="1500"></textarea></label><label>Örnek<textarea rows="2" maxlength="400"></textarea></label>';
+    dialog.setAttribute('aria-label', 'Yanıt ve örnek düzenle');
+    dialog.innerHTML = '<label>Yanıtlar · Her satıra bir yanıt<textarea rows="5" maxlength="3000"></textarea></label><label>Örnekler · Her satıra bir örnek<textarea rows="3" maxlength="1500"></textarea></label>';
     const [answers, sample] = dialog.querySelectorAll('textarea');
     answers.value = state.lines.join('\n');
-    sample.value = state.example;
+    sample.value = state.examples.join('\n');
     const actions = document.createElement('div');
     actions.append(button('Vazgeç', () => dialog.close()),button('Kaydet', () => {
       state.lines = answers.value.split('\n').map(line => line.trim()).filter(Boolean);
-      state.example = sample.value.trim();
+      state.examples = sample.value.split('\n').map(line => line.trim()).filter(Boolean);
       state.shown = 0;
+      state.exampleIndex = 0;
       state.exampleVisible = false;
+      state.edited = true;
+      notice = '';
       refresh();
       dialog.close();
     }));
@@ -207,7 +226,17 @@ export function mountActivityAnswers(shell, state, sound) {
     dialog.showModal();
   });
   group.append(reveal,example,editor,reset);
+  if (state.source) {
+    const source = document.createElement('a');
+    source.className = 'tb-media-button';
+    source.href = state.source;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    source.textContent = 'EBA cevap anahtarı ↗';
+    source.title = 'Kitabın basılı ' + state.sourcePage + '. sayfasındaki cevap anahtarı bağlantısı';
+    group.append(source);
+  }
   footer.insertBefore(group,footer.querySelector('.tb-zoom'));
-  shell.querySelector('.tb-workspace').append(output);
+  workspace.append(output);
   refresh();
 }
