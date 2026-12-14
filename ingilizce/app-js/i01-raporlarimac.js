@@ -3273,9 +3273,9 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
         }
 
         let dcDetayIstekNo = 0;
-        function dcKonuAc(konuAdi) {
-            if (genelOyunGirisEngelliMi()) return;
-            genelEnerjiHarca(-1);
+        function dcKonuAc(konuAdi, {homework = false} = {}) {
+            if (!homework && genelOyunGirisEngelliMi()) return;
+            if (!homework) genelEnerjiHarca(-1);
             dcSesDurdur();
             dcAktifKonu = konuAdi;
             const detayIstekNo = ++dcDetayIstekNo, detayOgrenci = aktifOgrenciAdi;
@@ -7738,7 +7738,9 @@ function ozellikSecDoldur() {
         }
         function sanaOzelTamEkranAc() {
             dcTumTamEkranlariKapat();
-            document.getElementById('tab-sanaozel').classList.add('active');
+            const homeworkPanel = document.getElementById('tab-sanaozel');
+            homeworkPanel.style.removeProperty('display');
+            homeworkPanel.classList.add('active');
             if (typeof gununKonusuYukle === 'function') gununKonusuYukle();
             dcBottomNavSenkronize();
         }

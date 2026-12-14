@@ -105,7 +105,8 @@ function locate(){
 }
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n;}
 function button(txt,fn){const b=el('button','',txt);b.type='button';b.onclick=fn;return b;}
-function openHomework(){
+function openHomework(assignmentId){
+ if(typeof window.dmOdevAc==='function')return window.dmOdevAc(assignmentId);
  if(typeof window.sanaOzelTamEkranAc!=='function')return false;
  window.sanaOzelTamEkranAc();
  void window.dmOdevYenile?.();
@@ -146,7 +147,7 @@ function showHomeworkNotice(){
   if(homeworkNotice===notice)homeworkNotice=null;
   if(previous?.isConnected)previous.focus({preventScroll:true});
  };
- const go=button('Ödevlerime Git',()=>{dismiss();openHomework();});
+ const go=button('Ödevlerime Git',()=>{dismiss();void openHomework(assigned.length===1?assigned[0].assignmentId:undefined);});
  go.dataset.noticePrimary='';
  const later=button('Daha Sonra',dismiss);later.dataset.noticeKeepClose='';later.dataset.noticeClose='';
  notice.append(heading,preview,path,go,later);
@@ -255,7 +256,7 @@ async function choose(n){
  return detail({...item,title:headline(item)},action);
 }
 async function navigate(item){
- if(item.tur==='odev')return openHomework();
+ if(item.tur==='odev')return openHomework(item.assignmentId);
  const kind=requestKind(item);
  if(kind){
   if(await call(window.dmTeam,'navigateRequests',kind))return true;

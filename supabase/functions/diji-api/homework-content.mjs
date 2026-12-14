@@ -28,16 +28,30 @@ export function assignmentKind({ kind, payload }) {
   return kind === 'ders' ? payload?.contentType || kind : kind;
 }
 
-export async function studentAssignments(db, student, getAdminIds) {
+export function publicAssignmentPayload(payload) {
+  if (!payload || !('assignedStudentIds' in payload)) return payload;
+  const {assignedStudentIds, ...content} = payload;
+  return content;
+}
+
+export async function studentAssignments(db, student, getAdminIds, assignmentId) {
   const classNo = Number(student.class_no);
   if (!classNo) return [];
-  const [result, adminIds] = await Promise.all([
-    db.from('assignments').select('id,kind,title,payload,due_date,note,created_at,class_no,branch,teacher_id')
-      .eq('active', true).eq('class_no', classNo).order('created_at', { ascending: false }).limit(60),
-    getAdminIds(),
-  ]);
-  if (result.error) throw result.error;
-  const assignments = (result.data || []).filter(assignment => assignmentBelongs(assignment, student, adminIds));
+  const adminIds = await getAdminIds();
+  const teacherIds = [...new Set([student.teacher_id, ...adminIds].filter(Boolean))];
+  const teacherScope = ['teacher_id.is.null', ...teacherIds.map(id => 'teacher_id.eq.' + id)];
+  const assignments = [];
+  for (let offset = 0; assignments.length < 60; offset += 60) {
+    const query = db.from('assignments')
+      .select('id,kind,title,payload,due_date,note,created_at,class_no,branch,teacher_id')
+      .eq('active', true).eq('class_no', classNo).or(teacherScope.join(','))
+      .order('created_at', {ascending: false}).order('id', {ascending: false});
+    const {data, error} = await (assignmentId ? query.eq('id',assignmentId) : query.range(offset, offset + 59));
+    if (error) throw error;
+    assignments.push(...(data || []).filter(assignment => assignmentBelongs(assignment, student, adminIds)));
+    if (!data || data.length < 60) break;
+  }
+  assignments.length = Math.min(assignments.length, 60);
   if (!assignments.length) return [];
   const status = await db.from('assignment_status').select('assignment_id,stars,score,done_at')
     .eq('student_id', student.id).in('assignment_id', assignments.map(assignment => assignment.id));

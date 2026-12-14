@@ -198,21 +198,34 @@
   /* ===================================================================
      3) ÖĞRENCİ: Ödevlerim + otomatik tamamlama
      =================================================================== */
-  let odevler = [], odevZaman = 0, odevKisi = '', odevIstek = null;
+  let odevler = [], odevZaman = 0, odevKisi = '', odevIstek = null, odevHatasi = '';
   const ogrenciAdi = () => (typeof aktifOgrenciAdi !== 'undefined' && aktifOgrenciAdi) || '';
+  async function odevIstegi(kisi, token, assignmentId) {
+    const args = new URLSearchParams({islem:'odevlerim', ogrenci:kisi, t:token});
+    if (assignmentId) args.set('assignmentId', assignmentId);
+    const response = await fetch(apiURL + '?' + args, {cache:'no-store'});
+    const result = await response.json();
+    if (!response.ok || !result.ok || !Array.isArray(result.liste)) throw Error(result.mesaj || 'Ödevler yüklenemedi.');
+    return result.liste;
+  }
   /* [Kota 29 Eki 2026] Oyun sonu ödev otomatik tamamlama kontrolü 10 dk'lık listeyi kullanır (her oyunda yeni istek yok). */
   async function odevleriYukle(zorla, sure = 30000) {
-    const kisi = ogrenciAdi();
-    if (kisi !== odevKisi) { odevKisi = kisi; odevler = []; odevZaman = 0; odevIstek = null; $('odoKart')?.remove(); }
-    if (!kisi || kucuk(kisi) === 'teacher') return [];
+    const kisi = ogrenciAdi(), token = localStorage.getItem('ing_token');
+    const hesap = kisi + '|' + token;
+    const guncel = () => hesap === odevKisi && kisi === ogrenciAdi() && token === localStorage.getItem('ing_token');
+    if (hesap !== odevKisi) { odevKisi = hesap; odevler = []; odevZaman = 0; odevIstek = null; odevHatasi = ''; $('odoKart')?.remove(); }
+    if (!kisi || !token || kucuk(kisi) === 'teacher') return [];
     if (!zorla && Date.now() - odevZaman < sure) return odevler;
     if (odevIstek) return odevIstek;
     const istek = (async () => {
       try {
-        let r = await fetch(`${apiURL}?islem=odevlerim&ogrenci=${encodeURIComponent(kisi)}&_=${Date.now()}`), d = await r.json();
-        if (kisi === odevKisi && kisi === ogrenciAdi()) { if (r.ok && d && d.ok) odevler = Array.isArray(d.liste) ? d.liste : []; odevZaman = Date.now(); }
-      } catch (e) { if (kisi === odevKisi) odevZaman = Date.now(); }
-      return kisi === ogrenciAdi() ? odevler : [];
+        const liste = await odevIstegi(kisi, token);
+        if (guncel()) { odevler = liste; odevHatasi = ''; }
+      } catch (error) {
+        if (guncel()) odevHatasi = error.message || 'Ödevler yüklenemedi.';
+      }
+      if (guncel()) odevZaman = Date.now();
+      return guncel() ? odevler : [];
     })();
     odevIstek = istek;
     try { return await istek; } finally { if (odevIstek === istek) odevIstek = null; }
@@ -237,23 +250,34 @@
     });
   }
   async function kartCiz() {
-    const kisi = ogrenciAdi();
+    const kisi = ogrenciAdi(), token = localStorage.getItem('ing_token');
     const p = document.querySelector('#tab-sanaozel .dc-focus-card') || $('soPanel'); if (!p) return;
     let k = $('odoKart');
     if (!k) { k = document.createElement('div'); k.id = 'odoKart'; k.className = 'odo-kart'; k.hidden = true; p.prepend(k); }
     else if (k.parentElement !== p) p.prepend(k);
     let l = await odevleriYukle();
-    if (kisi !== ogrenciAdi()) return;
+    if (kisi !== ogrenciAdi() || token !== localStorage.getItem('ing_token')) return;
     // Hesap değişimi önbelleği temizlerken eski kart da kaldırılmış olabilir.
     if (!k.isConnected) { k = $('odoKart'); if (!k) { k = document.createElement('div'); k.id = 'odoKart'; k.className = 'odo-kart'; p.prepend(k); } }
-    k.hidden = !l.length;
-    if (!l.length) { k.replaceChildren(); return; }
+    k.hidden = false;
+    if (!l.length || odevHatasi) {
+      k.innerHTML = '<p role="status">' + kac(odevHatasi || 'Henüz atanmış ödevin yok.') + '</p>';
+      if (odevHatasi) {
+        const retry = document.createElement('button');
+        retry.type = 'button'; retry.textContent = 'Tekrar dene';
+        retry.onclick = () => window.dmOdevYenile();
+        k.append(retry);
+      }
+      if (!l.length) return;
+    } else {
+      k.replaceChildren();
+    }
     let bekleyen = l.filter(o => !o.yapildi).length;
-    k.innerHTML = `<h3>Öğretmenimin Ödevleri <small>${bekleyen ? bekleyen + ' bekliyor' : 'Hepsi tamamlandı'}</small></h3>` + [...l].sort((a,b) => Number(!!a.yapildi) - Number(!!b.yapildi)).map(o => {
+    k.insertAdjacentHTML('beforeend', `<h3>Öğretmenimin Ödevleri <small>${bekleyen ? bekleyen + ' bekliyor' : 'Hepsi tamamlandı'}</small></h3>` + [...l].sort((a,b) => Number(!!a.yapildi) - Number(!!b.yapildi)).map(o => {
       const bitis = odevBitis(o);
       const durum = o.yapildi ? ('✓ Tamamlandı'+(o.tur==='worksheet'&&o.puan!=null?' · '+Number(o.puan)+'/100':'')) : bitis !== null ? `<span class="odo-sayac" data-od-bitis="${bitis}" role="timer" aria-label="Ödev teslimine kalan süre"></span>` : 'Son tarih belirtilmedi';
       return `<div class="odo-satir${o.yapildi ? ' bitti' : ''}"><span class="m"><b>${kac(o.baslik)}</b><small>${o.tur==='worksheet'?Number(o.veri?.questions?.length||0)+' soru · ':''}${durum}</small>${o.not ? '<small class="odo-not">' + kac(o.not) + '</small>' : ''}</span><button type="button" data-od="${kac(o.id)}">${o.yapildi ? 'Tekrar' : o.tur==='worksheet'?'Çöz':'Başla'}</button></div>`;
-    }).join('');
+    }).join(''));
     odevSayaclariniGuncelle();
     k.querySelectorAll('[data-od]').forEach(b => b.onclick = async () => {
       b.disabled = true;
@@ -262,31 +286,53 @@
   }
   window.dmOdevKartCiz = kartCiz;
   window.dmOdevYenile = async () => { await odevleriYukle(true); return kartCiz(); };
-  /* Veli panelindeki Ödevler sekmesinden "Ödeve Başla" ile gelindiyse ilgili ödevi otomatik aç. */
+  window.dmOdevAc = async function (targetId) {
+    const kisi = ogrenciAdi(), token = localStorage.getItem('ing_token');
+    if (!kisi || !token || kucuk(kisi) === 'teacher' || window.dmTeacherPortalMode) return false;
+    window.sanaOzelTamEkranAc?.();
+    const liste = await odevleriYukle(true);
+    if (kisi !== ogrenciAdi() || token !== localStorage.getItem('ing_token')) return false;
+    await kartCiz();
+    if (!targetId) return !odevHatasi;
+    const ayniOdev = o => String(o.id) === String(targetId);
+    let found = liste.find(ayniOdev);
+    if (!found && !odevHatasi) {
+      try { found = (await odevIstegi(kisi, token, targetId)).find(ayniOdev); }
+      catch (error) { toast(error.message); return false; }
+    }
+    if (kisi !== ogrenciAdi() || token !== localStorage.getItem('ing_token')) return false;
+    if (!found) {
+      toast(odevHatasi || 'Bu ödev artık hesabında görünmüyor.');
+      return false;
+    }
+    await odevBaslat(found);
+    return true;
+  };
+  // Veli paneli ve cihaz bildirimi aynı ödev açılışını kullanır.
   let pendingHwLaunch = false;
-  async function velidenGelenOdeviAc() {
-    if (pendingHwLaunch) return;
+  async function gelenOdeviAc() {
+    if (pendingHwLaunch || !ogrenciAdi() || !localStorage.getItem('ing_token') || window.dmTeacherPortalMode) return;
     const urlId = new URLSearchParams(location.search).get('odev');
-    const targetId = urlId || sessionStorage.getItem('dm_open_homework_id_v1');
-    if (!targetId || !ogrenciAdi() || kucuk(ogrenciAdi()) === 'teacher') return;
+    const storedId = sessionStorage.getItem('dm_open_homework_id_v1');
+    const targetId = urlId || storedId;
+    if (!/^\d+$/.test(targetId || '')) return;
     pendingHwLaunch = true;
     try {
-      const liste = await odevleriYukle(true);
-      const found = liste.find(o => String(o.id) === String(targetId));
-      sessionStorage.removeItem('dm_open_homework_id_v1');
+      if (storedId === targetId) sessionStorage.removeItem('dm_open_homework_id_v1');
       if (urlId) {
         const u = new URL(location.href);
         u.searchParams.delete('odev');
         history.replaceState(null, '', u.pathname + u.search + u.hash);
       }
-      if (found) await odevBaslat(found);
+      await window.dmOdevAc(targetId);
     } finally {
       pendingHwLaunch = false;
     }
   }
-  document.addEventListener('dm:login', () => setTimeout(velidenGelenOdeviAc, 700));
-  document.addEventListener('dm:boot-ready', () => setTimeout(velidenGelenOdeviAc, 700));
-  setTimeout(velidenGelenOdeviAc, 1800);
+  document.addEventListener('dm:homework-push', gelenOdeviAc);
+  document.addEventListener('dm:login', () => setTimeout(gelenOdeviAc, 700));
+  document.addEventListener('dm:boot-ready', () => setTimeout(gelenOdeviAc, 700));
+  setTimeout(gelenOdeviAc, 1800);
   let sonGor = false;
   setInterval(() => {
     const eski = $('tab-sanaozel'), gor = !!(eski && eski.classList.contains('active') && eski.getClientRects().length && getComputedStyle(eski).display !== 'none');
@@ -417,15 +463,11 @@
       if (typeof dersCalisTamEkranAc === 'function') dersCalisTamEkranAc();
       /* Ders Çalış öğrencide yalnızca ödevden açılır: geri/çıkış Ödevlerim'e döner (ders-odev-modu.js). */
       window.dmDersOdevModu?.start();
-      for (let i = 0; i < 30 && !(typeof dcTumKonularCache !== 'undefined' && dcTumKonularCache.length); i++) await bekle(200);
       try {
-        dcAktifSeviye = v.seviye; dcAktifKategori = v.kategori;
         if (typeof dcSeviyeSec === 'function') dcSeviyeSec(v.seviye, v.seviye);
-        await bekle(250);
         if (typeof dcKategoriSec === 'function') await dcKategoriSec(v.kategori, KAT_AD[v.kategori] || v.kategori);
-        await bekle(250);
-        if (typeof dcKonuAc === 'function') dcKonuAc(v.konu);
-      } catch (e) { toast(`📘 Ödev konusu: ${v.konu} (${v.seviye} · ${KAT_AD[v.kategori] || v.kategori})`); }
+        if (window.__aktifOdev === o && $('tab-derscalis')?.classList.contains('active')) dcKonuAc(v.konu, {homework:true});
+      } catch (e) { toast('Ödev konusu yüklenemedi. Tekrar dene.'); }
       return;
     }
     let v = o.veri || {}, oy = (window.dmAssignmentGames?.(OYUN)||OYUN).find(x => x[0] === v.oyun);

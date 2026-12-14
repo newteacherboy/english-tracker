@@ -8,6 +8,7 @@ import {allTimeLeague} from './league-alltime.mjs';
 import {publicParticipant} from './demo-account.ts';
 import {loadStartPath} from './start-path-access.mjs';
 import {schoolStopProblem,studyAccess} from './start-path.mjs';
+import {assignmentBelongs,lessonAssignmentMatches} from './assignment-completion.mjs';
 import {socialSafetyAPI} from './social-safety.mjs';
 import './progression-catalog.js';
 import items from './progression-shop.json' with {type:'json'};
@@ -144,7 +145,7 @@ export function progressionAPI(db:any,json:any,secret:string,arcadeEconomy:any={
  async function guard(op:string,body:any,q:URLSearchParams,a:any){
   if(a?.teacher_portal_access_id&&op!=='ekVeriKaydet')return null;
   if(a?.role!=='student'||!a.student_id)return null;
-  if(['dersKonulariGetir','akisTumu'].includes(op))return null;
+  if(['dersKonulariGetir','akisTumu','odevlerim','odevTamamla'].includes(op))return null;
   let code=C.features.find((f:any)=>f.ops.includes(op))?.code;
   if(['akisOlayToggle','bildirimGonder'].includes(op)){const t=String(value(body,q,'tur'));code=t==='takip'?'takip':['begeni','tebrik','like','congrats'].includes(t)?'tebrik':undefined;}
   if(['duelloKabul','duelloRed','duelloSonuc','duelloYanit','duelloSonucKaydet','duelloGonder'].includes(op))code='duello';
@@ -163,7 +164,29 @@ export function progressionAPI(db:any,json:any,secret:string,arcadeEconomy:any={
     // A direct client completion must never create a pass before the verified claim.
     if(!ctx.done.includes(no))return deny('Önce parkur sorularını başarıyla tamamla.');
    }
-  if(lesson){const ce=String(value(body,q,'seviye')).toUpperCase(),n=({A1:1,A2:9,B1:16,B2:23} as any)[ce];if(!n)return deny('Geçerli ders seviyesi gerekli.');if(!ctx.studyAccess[ce])return deny(ce+' konuları, '+ctx.startPath.maxCefr+' konularının tamamı bitince veya başlangıç testiyle açılır.');const topic=String(value(body,q,op==='dersKonuDetayGetir'?'konu':'konuAdi'));const cat=String(value(body,q,'kategori'));const check=await db.from('lesson_topics').select('id').eq('active',true).eq('level',ce).eq('category',cat).eq('topic_name',topic).limit(1);if(check.error)throw check.error;if(!check.data?.length)return deny('Yayımlanmış ders konusu gerekli.');}
+  if (lesson) {
+   const ce = String(value(body,q,'seviye')).toUpperCase();
+   if (!['A1','A2','B1','B2'].includes(ce)) return deny('Geçerli ders seviyesi gerekli.');
+   const topic = String(value(body,q,op==='dersKonuDetayGetir'?'konu':'konuAdi'));
+   const cat = String(value(body,q,'kategori'));
+   if (!ctx.studyAccess[ce]) {
+    const [student, admins, assignments] = await Promise.all([
+     db.from('students').select('id,class_no,branch,teacher_id').eq('id',a.student_id).single(),
+     db.from('teachers').select('id').eq('active',true).eq('is_admin',true),
+     db.from('assignments').select('kind,payload,class_no,branch,teacher_id')
+      .eq('active',true).eq('kind','ders').eq('payload->>konu',topic)
+    ]);
+    if (student.error || admins.error || assignments.error) throw student.error || admins.error || assignments.error;
+    const adminIds = new Set(admins.data.map((teacher:any) => teacher.id));
+    if (!assignments.data.some((assignment:any) => assignmentBelongs(assignment,student.data,adminIds)
+     && lessonAssignmentMatches(assignment,ce,cat,topic))) {
+     return deny(ce+' konuları, '+ctx.startPath.maxCefr+' konularının tamamı bitince veya başlangıç testiyle açılır.');
+    }
+   }
+   const check = await db.from('lesson_topics').select('id').eq('active',true).eq('level',ce).eq('category',cat).eq('topic_name',topic).limit(1);
+   if (check.error) throw check.error;
+   if (!check.data?.length) return deny('Yayımlanmış ders konusu gerekli.');
+  }
   if(save){let incoming=body.deger;try{if(typeof incoming==='string')incoming=JSON.parse(incoming);}catch{return deny('Geçersiz veri.');}
    const before=ctx.yo||{};
    if(incoming?.karakter?.cins&&!['k','e'].includes(incoming.karakter.cins))return deny('Geçerli karakter seçimi gerekli.');

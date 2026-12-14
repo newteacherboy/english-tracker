@@ -28,11 +28,21 @@ export function createPush({ plugin, platform = 'android', win, endpoint, isTeac
     await plugin.addListener('registrationError', () => {});
     // Uygulama açıkken gelen bildirim: Papi'nin küçük duyurusu.
     await plugin.addListener('pushNotificationReceived', n => {
+      if (n?.data?.tab === 'gorev') {
+        void win.dmNotificationCenter?.refresh?.(true);
+        if (doc.getElementById('tab-sanaozel')?.classList.contains('active')) void win.dmOdevYenile?.();
+        return;
+      }
       const text = [n?.title, n?.body].filter(Boolean).join(' · ');
       if (text) win.DijiMeduPapiFeedback?.notice?.(text);
     });
     await plugin.addListener('pushNotificationActionPerformed', a => {
       const data = a?.notification?.data;
+      if (data?.tab === 'gorev' && /^\d+$/.test(data.assignmentId || '')) {
+        win.sessionStorage.setItem('dm_open_homework_id_v1', String(data.assignmentId));
+        doc.dispatchEvent(new Event('dm:homework-push'));
+        return;
+      }
       const screen = TAB_TO_SCREEN[data?.tab];
       if (!screen) return;
       const go = () => {

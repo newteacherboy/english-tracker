@@ -1,4 +1,4 @@
-import {assignmentKind,contentAssignment,storyAssignmentCompleted,studentAssignments} from './homework-content.mjs';
+import {assignmentKind,contentAssignment,publicAssignmentPayload,storyAssignmentCompleted,studentAssignments} from './homework-content.mjs';
 import {worksheetPublic,gradeWorksheet} from './worksheet-homework.mjs';
 import {parentCenterAPI} from './parent-center.mjs';
 import {adminEmailAPI} from './admin-email.mjs';
@@ -2580,8 +2580,8 @@ async function handle(req: Request, proxy: any = null) {
 
   // Ödevler
   const hedefOgrenciler = async (sinifNo: number, sube: string) => {
-    const { data } = await ogrFiltre(memberStudents(supabase.from("students").select("id,username,branch,class_no")).eq("status", "approved").eq("class_no", sinifNo));
-    return (data || []).filter((x: any) => !sube || encName(x.branch) === encName(sube));
+    const data = await hepsiniGetir(() => ogrFiltre(memberStudents(supabase.from("students").select("id,branch")).eq("status", "approved").eq("class_no", sinifNo)).order("id"));
+    return data.filter((x: any) => !sube || encName(x.branch) === encName(sube));
   };
   if (op === "odevVer") {
     const deny = await requireTeacher(a); if (deny) return deny;
@@ -2596,9 +2596,13 @@ async function handle(req: Request, proxy: any = null) {
       satirlar.push(assignment);
     }
     const ortak = { teacher_id: a.teacher_id || null, class_no: sinifNo, branch: sube, due_date: String(body.sonTarih || "").slice(0, 10) || null, note: String(body.not || "").slice(0, 300) || null, active: true };
-    const { error } = await supabase.from("assignments").insert(satirlar.map(x => ({ ...ortak, ...x })));
-    if (error) return json({ ok: false, mesaj: error.message }, 500);
     const ogr = await hedefOgrenciler(sinifNo, sube);
+    if (!ogr.length) return json({ok:false,mesaj:"Bu sınıfta kayıtlı öğrenci yok."},400);
+    const assignedStudentIds = ogr.map((student:any) => student.id);
+    const { error } = await supabase.from("assignments").insert(satirlar.map(x => ({
+      ...ortak, ...x, payload: {...x.payload, assignedStudentIds}
+    })));
+    if (error) return json({ ok: false, mesaj: error.message }, 500);
     await audit(a, "odevVer", `${sinifNo}${sube ? "/" + sube : ""}`, { adet: satirlar.length });
     return json({ ok: true, eklenen: satirlar.length, ogrenciSayisi: ogr.length });
   }
@@ -2646,9 +2650,11 @@ async function handle(req: Request, proxy: any = null) {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     const s = await hedefOgrenci(a, name); if (!s) return json({ ok: true, liste: [] });
     try {
-      const records = await studentAssignments(supabase, s, async () => (await yoneticiler()).ids);
+      const rawId = String(q.get("assignmentId") || "");
+      if (rawId && !/^[1-9][0-9]{0,17}$/.test(rawId)) return json({ok:false,mesaj:"Geçersiz ödev."},400);
+      const records = await studentAssignments(supabase, s, async () => (await yoneticiler()).ids, rawId || undefined);
       return json({ ok: true, liste: records.map(({assignment:o, completion}) => ({
-        id: o.id, tur: assignmentKind(o), baslik: o.title, veri: assignmentKind(o)==='worksheet'?worksheetPublic(o.payload):o.payload, sonTarih: o.due_date,
+        id: o.id, tur: assignmentKind(o), baslik: o.title, veri: assignmentKind(o)==='worksheet'?worksheetPublic(o.payload):publicAssignmentPayload(o.payload), sonTarih: o.due_date,
         not: o.note, atandi: o.created_at, yapildi: Boolean(completion), yildiz: completion?.stars || 0, puan:completion?.score??null
       })) });
     } catch {
@@ -2660,7 +2666,7 @@ async function handle(req: Request, proxy: any = null) {
     const s = await hedefOgrenci(a, name); if (!s) return bulunamadi();
     const { data: o } = await supabase.from("assignments").select("*").eq("id", num(body.id)).eq("active", true).maybeSingle();
     const Yt = await yoneticiler();
-    if (!o || Number(o.class_no) !== Number(s.class_no) || (o.branch && encName(o.branch) !== encName(s.branch)) || (o.teacher_id && !Yt.ids.has(o.teacher_id) && o.teacher_id !== s.teacher_id)) return json({ ok: false, mesaj: "Bu ödev sana ait değil." }, 403);
+    if (!o || !assignmentBelongs(o, s, Yt.ids)) return json({ ok: false, mesaj: "Bu ödev sana ait değil." }, 403);
     if (o.kind === "oyun" && num(body.yildiz) < num(o.payload?.hedefYildiz, 1)) return json({ ok: false, mesaj: "Hedef yıldıza ulaşılmadı." });
     const kind = assignmentKind(o);
     if(o.payload?.lessonBook===true)return json({ok:false,mesaj:'Bu ödevi tamamlamak için dersin testini uygulama içinden bitir.'},403);

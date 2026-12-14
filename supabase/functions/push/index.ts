@@ -64,7 +64,7 @@ async function isAdmin(s: any) {
 }
 
 type Device = { token: string; platform: string };
-async function sendAll(devices: Device[], msg: { title: string; body: string; tab?: string; expiresAt?: number; duelId?: string }) {
+async function sendAll(devices: Device[], msg: { title: string; body: string; tab?: string; expiresAt?: number; duelId?: string; assignmentId?: string }) {
   let sent = 0, failed = 0, missing = 0; const dead: string[] = [];
   const android = devices.filter(d => d.platform !== 'ios').map(d => d.token), ios = devices.filter(d => d.platform === 'ios').map(d => d.token);
   // Bir platformun anahtarı eksikse diğeri yine gönderilir.
@@ -146,6 +146,42 @@ Deno.serve(async req => {
       return reply({ ok: false, reason: 'push_unavailable' }, 503);
     }
   }
+  if (body.action === 'homeworkEvent') {
+    const event = body.event;
+    if (typeof event !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event)) {
+      return reply({ ok: false }, 400);
+    }
+    const { data: devices, error } = await db.rpc('dm_take_homework_push', { p_event: event });
+    if (error) return reply({ ok: false }, 503);
+    if (!devices) return reply({ ok: false }, 403);
+    if (!devices.length) return reply({ ok: true, sent: 0 });
+
+    const grouped = new Map<string, Device[]>();
+    for (const device of devices) {
+      const id = String(device.assignmentId);
+      if (!grouped.has(id)) grouped.set(id, []);
+      grouped.get(id)!.push(device);
+    }
+    const message = { title: 'Öğretmeninden yeni ödev', body: 'Ödevini Diji Medu’da açabilirsin.', tab: 'gorev' };
+    const result = { sent: 0, failed: 0, removed: 0 };
+    for (const [assignmentId, targets] of grouped) {
+      try {
+        const delivery = await sendAll(targets, { ...message, assignmentId, expiresAt: Date.now() + 86400000 });
+        result.sent += delivery.sent;
+        result.failed += delivery.failed;
+        result.removed += delivery.removed;
+      } catch {
+        result.failed += targets.length;
+      }
+    }
+    const log = await db.from('dm_push_log').insert({
+      sent_by: 'homework', target: 'homework:' + event, title: message.title, body: message.body,
+      route_tab: message.tab, ...result
+    });
+    if (log.error) console.error('Homework push log failed', log.error.code);
+    return reply({ ok: result.failed === 0, ...result });
+  }
+
   if (body.action === 'socialEvent') {
     const event = body.event;
     if (typeof event !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event)) {

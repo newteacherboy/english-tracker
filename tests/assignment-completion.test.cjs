@@ -32,3 +32,12 @@ test('the lesson result endpoint completes homework after the award and reports 
  assert.match(body,/odevTamamlandi:odevler/);
  assert.match(require('fs').readFileSync('ingilizce/study-ui.js','utf8'),/data\.odevTamamlandi[\s\S]{0,200}dmOdevYenile/);
 });
+
+test('a homework recipient keeps access after switching sections with the same teacher', async () => {
+  const {assignmentBelongs} = await import('../supabase/functions/diji-api/assignment-completion.mjs');
+  const assignment = {teacher_id:'teacher',class_no:6,branch:'A',payload:{assignedStudentIds:['recipient']}};
+  const pupil = {id:'recipient',teacher_id:'teacher',class_no:6,branch:'B'};
+  assert.equal(assignmentBelongs(assignment,pupil,new Set()), true);
+  assert.equal(assignmentBelongs(assignment,{...pupil,id:'other',branch:'A'},new Set()), false);
+  assert.equal(assignmentBelongs(assignment,{...pupil,teacher_id:'other'},new Set()), false);
+});

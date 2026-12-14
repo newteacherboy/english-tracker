@@ -364,7 +364,7 @@ export function teacherPortalAPI(d){
       const source=await db.from('lesson_topics').select('topic_name').eq('active',true).eq('level',level).eq('category',category).in('topic_name',topics);
       if(source.error)throw source.error;
       if((source.data||[]).length!==topics.length)return fail('Bazı ders konuları artık yayında değil.',400);
-      const rows=topics.map(topic=>({teacher_id:r.teacher_id,class_no:c.data.class_no,branch:c.data.branch,kind:'ders',title:topic,payload:{seviye:level,kategori:category,konu:topic,lessonBook:true},due_date:due||null,note,active:true}));
+      const rows=topics.map(topic=>({teacher_id:r.teacher_id,class_no:c.data.class_no,branch:c.data.branch,kind:'ders',title:topic,payload:{seviye:level,kategori:category,konu:topic,lessonBook:true,assignedStudentIds:recipients.map(student=>student.id)},due_date:due||null,note,active:true}));
       const saved=await db.from('assignments').insert(rows).select('id');if(saved.error)throw saved.error;
       return json({ok:true,count:saved.data.length,studentCount:recipients.length});
      }
@@ -372,6 +372,7 @@ export function teacherPortalAPI(d){
      const assignment=contentAssignment(request);
      if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
      if(ids)assignment.payload.recipientIds=ids;
+     assignment.payload.assignedStudentIds=ids??recipients.map(student=>student.id);
      if(request.kind==='worksheet'&&typeof b.topic==='string'&&b.topic.trim())assignment.title=b.topic.trim().slice(0,90)+' · Çalışma Kâğıdı';
      const due=String(b.dueDate||''),note=String(b.note||'').trim().slice(0,500);
      if(due&&!/^\d{4}-\d{2}-\d{2}$/.test(due))return fail('Geçerli bitiş tarihi gir.',400);

@@ -40,3 +40,10 @@ test('targeted live duels carry a short lifetime and the invite identifier', () 
   assert.equal(apnsMessage(push).duelId, 'invite-123');
   assert.equal(fcmMessage('token', { ...push, tab: 'parkur' }).message.data.duelId, undefined);
 });
+
+test('homework taps carry the assignment ID on both platforms', () => {
+  const homework = {title:'Öğretmeninden yeni ödev',body:'Ödevini aç',tab:'gorev',assignmentId:'33'};
+  assert.deepEqual(fcmMessage('token', homework).message.data, {kaynak:'dm',tab:'gorev',assignmentId:'33'});
+  assert.equal(apnsMessage(homework).assignmentId, '33');
+  assert.equal(apnsMessage({...homework,tab:'profil'}).assignmentId, undefined);
+});

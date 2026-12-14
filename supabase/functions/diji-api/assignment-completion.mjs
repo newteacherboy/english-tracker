@@ -8,9 +8,12 @@ export function assignmentBelongs(o, s, adminIds) {
   if((o.payload?.contentType==='worksheet'||o.payload?.lessonBook===true)&&(!o.teacher_id||o.teacher_id!==s.teacher_id))return false;
   if(o.payload?.contentType==='worksheet' && 'recipientIds' in o.payload &&
      (!Array.isArray(o.payload.recipientIds)||!o.payload.recipientIds.includes(String(s.id))))return false;
-  return Number(o.class_no) === Number(s.class_no)
-    && (!o.branch || norm(o.branch) === norm(s.branch))
-    && (!o.teacher_id || adminIds.has(o.teacher_id) || o.teacher_id === s.teacher_id);
+  if (Number(o.class_no) !== Number(s.class_no)) return false;
+  if (o.teacher_id && o.teacher_id !== s.teacher_id && !adminIds.has(o.teacher_id)) return false;
+  if ('assignedStudentIds' in (o.payload || {})) {
+    return Array.isArray(o.payload.assignedStudentIds) && o.payload.assignedStudentIds.includes(String(s.id));
+  }
+  return !o.branch || norm(o.branch) === norm(s.branch);
 }
 
 export function lessonAssignmentMatches(o, level, category, topic) {
