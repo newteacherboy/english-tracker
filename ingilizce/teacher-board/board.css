@@ -617,6 +617,9 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .tb-answer-layer{position:absolute;inset:0;z-index:4;pointer-events:none;container-type:inline-size}
 .teacher-board .tb-answer-marker{position:absolute;transform:translate(-50%,-50%);font:800 clamp(10px,2.2cqw,24px)/1 system-ui;display:grid;place-items:center;min-width:4.1cqw;min-height:3.7cqw;padding:0 .5cqw;border:0;border-radius:5px;background:transparent;color:#073c54}
 .teacher-board .tb-answer-marker.is-shown{background:#bdeffc;box-shadow:0 0 0 1px #247594;pointer-events:none}
-.teacher-board .tb-answer-marker.is-ring{border:2px solid #168755;border-radius:50%;background:transparent;box-shadow:none;min-height:3.1cqw;min-width:3.1cqw}
+.teacher-board .tb-answer-marker.is-shown.is-ring{border:2px solid #168755;border-radius:50%;background:transparent;box-shadow:none;min-height:3.1cqw;min-width:3.1cqw}
+.teacher-board .tb-answer-marker.is-blank {font-size:1.55cqw;min-height:1.8cqw;white-space:nowrap}
+.teacher-board .tb-answer-marker.is-shown.is-underline {min-width:0;min-height:0;height:0;padding:0;border-bottom:2px solid #168755;background:none;box-shadow:none}
+.tb-answer-line {position:sticky;top:0;z-index:5;padding:7px 12px;margin:0 auto;width:fit-content;max-width:100%;border:1px solid #b6d7ed;border-radius:0 0 9px 9px;background:#f3fbff;color:#17345b;font-size:clamp(14px,1.4vw,20px);font-weight:700;overflow-wrap:anywhere}
 .teacher-board[data-tool=focus] button.tb-answer-marker:not(.is-shown){pointer-events:auto;cursor:pointer}
 .teacher-board[data-tool=focus] button.tb-answer-marker:not(.is-shown):is(:hover,:focus-visible){outline:2px dashed #168755;background:#bdeffc55}

@@ -1,4 +1,4 @@
-import { answerSteps } from './answer-steps.js?v=818';
+import { answerSteps } from './answer-steps.js?v=819';
 let catalogPromise;
 export const boardEditions = {
   '4': [['4m','MEB Kitabı'], ['4','Pasifik Yayınları']],
@@ -13,7 +13,7 @@ let pdfEngine;
 
 export async function mediaForBook(book) {
   if (['8','11','11y','12','4m','7m','8m','7c'].includes(book)) {
-    const response=await fetch(new URL('./edition-'+(book==='8'?'8bk':book)+'.json?v=818',import.meta.url));
+    const response=await fetch(new URL('./edition-'+(book==='8'?'8bk':book)+'.json?v=819',import.meta.url));
     if(!response.ok)throw Error('Kitap dizini yüklenemedi.');
     return {...await response.json(),edition:book!=='7c'};
   }
@@ -359,7 +359,6 @@ const answers = {
   '5/17':['2 · Emily — Art Club / Drama / new words / Art','2 · Nick — plays and 19 May / talent show / stories in English / Science','3 · 1-c, 2-b, 3-h, 4-e, 5-a, 6-—, 7-d, 8-g, 9-f'],
   '6/16':['1 · b (school routines)','2 · ✓ 1, 2, 3, 4, 5   × 6'],
   '7c/17':['1a · 1-e, 2-a, 3-f, 4-b, 5-c','2a · Ali–f, Mrs Acar–b, Fatma–c, Mr Göktürk–a, Tuba–e'],
-  '9/15':['a · 2','b · 1-d, 2-a, 3-f, 4-b, 5-c'],
   '10/17':['d · 1-B, 2-C, 3-A, 4-C, 5-B'],
   '10/18':['e · F, T, T, T, T, NM'],
   '10/19':['j · 2','k · 1-b, 2-d, 3-a, 4-e, 5-c']
@@ -381,13 +380,18 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   const group=document.createElement('div');
   group.className='g2-actions g2-single tb-practice';
   const note=document.createElement('div');
-  note.className='g2-note tb-answer-note';
+  note.className='g2-note';
   note.setAttribute('role','status');
   const clearMask=()=>shell.querySelector('.tb-blank')?.remove();
   note.onclick=()=>{clearMask();note.replaceChildren()};
   footer.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('details'))clearMask()},true);
   if(bookKey!=='5a')void hideWord(shell,bookKey,theme,page,area,note,sound);
   workspace.append(note);
+  const answerLine=document.createElement('div');
+  answerLine.className='tb-answer-line';
+  answerLine.setAttribute('role','status');
+  answerLine.hidden=true;
+  shell.querySelector('.tb-stage').prepend(answerLine);
   const examples=models.find(([re])=>re.test(theme.title))[1].split('|');
   const url=reference(bookKey,page.number);
   function stateFor(i){
@@ -398,13 +402,29 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   const state=stateFor(index);
   const sample=(s,i)=>s.sample||examples[(page.number+i+1+s.example)%examples.length];
   const seeded = answerSteps[id] || [];
+  const activityCode = item => {
+    if (item?.number != null) return String(item.number).toLowerCase();
+    return /^(?:etkinlik\s+)?(\d+[a-z]?|[a-z])(?=\s|[.:)]|$)/i.exec(item?.label?.trim() || '')?.[1].toLowerCase();
+  };
+  const seedOwner = entry => {
+    if(entry.areaId)return page.areas.findIndex(item=>item.id===entry.areaId);
+    if(entry.areaNumber!=null){
+      const code=String(entry.areaNumber).toLowerCase();
+      const matches=page.areas.filter(item=>activityCode(item)===code);
+      if(matches.length===1)return page.areas.indexOf(matches[0]);
+    }
+    const points=entry.steps.flatMap(step=>step.parts||[step]).filter(step=>step.x!=null);
+    if(!points.length)return -1;
+    const regions=page.areas.filter(({rect:[x,y,w,h]})=>
+      points.every(point=>point.x>=x && point.x<=x+w && point.y>=y && point.y<=y+h));
+    return regions.length===1?page.areas.indexOf(regions[0]):-1;
+  };
+  const entriesWithOwner=seeded.map(entry=>({entry,owner:seedOwner(entry)}));
   function dataFor(item, i) {
     const s=stateFor(i);
     if(s.lines.length) return s.lines.map(value=>({value}));
-    const matched=seeded.filter(entry=>entry.areaId===item?.id ||
-      entry.areaNumber && (entry.areaNumber===item?.number || new RegExp('^'+entry.areaNumber+'(?:\\s|[.:]|$)').test(item?.label || '')));
-    if(matched.length) return matched.flatMap(entry=>entry.steps);
-    return [];
+    return entriesWithOwner.filter(({entry,owner})=>owner===i && (i>=0 || !entry.areaId))
+      .flatMap(({entry})=>entry.steps);
   }
   function splitSteps(values) {
     return values.flatMap(value=>{
@@ -415,33 +435,36 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   function stepsFor(item,i){
     const matched=dataFor(item,i);
     if(matched.length)return matched;
-    if(i>=0 && item && id==='3/24' && seeded.length===1 && page.areas.length===1)return seeded[0].steps;
     const custom=stateFor(-1).lines;
     if(i<0 && custom.length)return custom.map(value=>({value}));
     const rows=answers[id]||[];
-    if(i<0 || page.areas.length===1)return splitSteps(rows);
-    const number=item?.number||/^\d+/.exec(item?.label||'')?.[0];
-    const matching=number==null?[]:rows.filter(row=>row.startsWith(number+' ·'));
-    return splitSteps(matching);
+    if(i<0)return splitSteps(rows);
+    const code=activityCode(item);
+    const matching=rows.filter(row=>{
+      const prefix=/^(\d+[a-z]?|[a-z]) · /i.exec(row);
+      if(!prefix)return page.areas.length===1 && rows.every(value=>!value.includes(' · '));
+      return prefix[1].toLowerCase()===code && page.areas.filter(candidate=>activityCode(candidate)===code).length===1;
+    });
+    return splitSteps(matching.map(row=>row.replace(/^(\d+[a-z]?|[a-z]) · /i,'')));
   }
-  const sectionIndex=index>=0?index:-1;
   const visibleEntries=area?[{item:area,index}]:page.areas.map((item,index)=>({item,index}));
   const renderEntries=visibleEntries.length?visibleEntries:[{item:null,index:-1}];
   const flat=()=>{
     if(!area && stateFor(-1).lines.length)return stepsFor(null,-1).map((step,k)=>({step,k,i:-1}));
     const perRegion=renderEntries.flatMap(({item,index:i})=>stepsFor(item,i).map((step,k)=>({step,k,i})));
-    if(perRegion.length)return perRegion;
-    if(!area && seeded.length)return seeded.flatMap(entry=>entry.steps).map((step,k)=>({step,k,i:-1}));
-    return stepsFor(area,sectionIndex).map((step,k)=>({step,k,i:sectionIndex}));
+    if(!area && page.areas.length)perRegion.push(...dataFor(null,-1).map((step,k)=>({step,k,i:-1})));
+    return perRegion;
   };
   const paper=shell.querySelector('.tb-original');
   const layer=document.createElement('div');
   layer.className='tb-answer-layer';
   paper?.append(layer);
   const shownFor=i=>(stateFor(i).revealed??=new Set());
+  let lastAnswer;
   function unlock(entry){
     if(!entry || shownFor(entry.i).has(entry.k))return;
     shownFor(entry.i).add(entry.k);
+    lastAnswer=entry;
     sound();refresh();
   }
   function advance(entries){
@@ -450,25 +473,36 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   function paint(){
     const entries=flat();
     layer.replaceChildren();
-    const lines=[];
     for(const entry of entries){
       const {step,k,i}=entry;
       const shown=shownFor(i).has(k);
-      if(step.x==null){if(shown)lines.push(step.value);continue;}
-      // Tap a printed answer box in section view. In full-page view the
-      // existing section hit targets remain available for zooming.
-      const marker=area?button(shown?(step.style==='ring'?'':step.value):'',e=>{e.stopPropagation();unlock(entry)}):
-        document.createElement('span');
-      marker.className='tb-answer-marker '+(shown?'is-shown':'')+(step.style==='ring'?' is-ring':'');
-      marker.style.left=step.x*100+'%';
-      marker.style.top=step.y*100+'%';
-      if(shown&&step.style!=='ring')marker.textContent=step.value;
-      if(area)marker.setAttribute('aria-label',shown?step.value:(k+1)+'. yanıtı göster');
-      if(shown||area)layer.append(marker);
+      for(const part of step.parts || [step]){
+        const ring=part.style==='ring';
+        const underline=part.style==='underline';
+        if(part.x==null || !shown && (!area || ring || underline))continue;
+        // A blank can be tapped. A multiple-choice answer has no hit target
+        // until it is revealed, so focus and hover cannot give it away.
+        const marker=shown?document.createElement('span'):button('',e=>{e.stopPropagation();unlock(entry)});
+        marker.classList.add('tb-answer-marker');
+        marker.classList.toggle('is-shown',shown);
+        marker.classList.toggle('is-ring',ring && shown);
+        marker.classList.toggle('is-blank',part.style==='blank');
+        marker.classList.toggle('is-underline',underline && shown);
+        marker.style.left=part.x*100+'%';
+        marker.style.top=part.y*100+'%';
+        if(shown&&!ring&&!underline)marker.textContent=part.value;
+        if(ring||underline)marker.setAttribute('aria-label',part.value);
+        if(underline)marker.style.width=(.72*String(part.value).length)+'cqw';
+        if(!shown)marker.setAttribute('aria-label',(k+1)+'. yanıtı göster');
+        layer.append(marker);
+      }
     }
-    if(lines.length)note.textContent=lines.join('\n');
-    else if(note.dataset.answers)note.replaceChildren();
-    note.dataset.answers=lines.length?'shown':'';
+    const plain=lastAnswer?.step.x==null && !lastAnswer?.step.parts && lastAnswer?.step.value;
+    answerLine.hidden=!plain;
+    if(plain){
+      const label=page.areas[lastAnswer.i]?.label || 'Sayfa '+page.number;
+      answerLine.textContent=label+' · '+(lastAnswer.k+1)+'. yanıt: '+plain;
+    } else answerLine.replaceChildren();
   }
   const reveal=button('',()=>advance(flat()));
   reveal.className='g2-step';
@@ -494,6 +528,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
       s.shown=s.example=0;
       s.revealed?.clear();
     }
+    lastAnswer=undefined;
     clearMask();note.replaceChildren();refresh();
   });
   const editor=button('Yanıt ekle',()=>{
