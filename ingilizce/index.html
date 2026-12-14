@@ -7356,5 +7356,27 @@ window.dmClassicGameAudio={
 <link rel="stylesheet" href="papi-hazine-avi-launcher.css?v=20261129-premium-dialog" media="print" data-dm-later>
 <script defer src="papi-hazine-avi-launcher.js?v=20261209-hud"></script>
 <link rel="stylesheet" href="solo-levels.css?v=20261115-student-hero2" media="print" data-dm-later><script defer src="solo-levels.js?v=20261126-free-list-clean"></script>
+<script>
+if (new URLSearchParams(location.search).get('kayit') === '1') {
+  window.addEventListener('DOMContentLoaded', () => {
+    const login = document.getElementById('login-container');
+    const form = document.getElementById('kayitOlModal');
+    const submit = document.getElementById('girisBtn');
+    const started = Date.now();
+    function openRegistration() {
+      if (!login || !form || form.getClientRects().length || Date.now()-started > 15000) return;
+      if (!login.getClientRects().length || submit?.disabled || typeof window.kayitOlAc !== 'function') {
+        setTimeout(openRegistration, 200);
+        return;
+      }
+      window.kayitOlAc();
+      const url = new URL(location.href);
+      url.searchParams.delete('kayit');
+      history.replaceState(history.state, '', url);
+    }
+    openRegistration();
+  }, {once:true});
+}
+</script>
 </body>      
         </html>
