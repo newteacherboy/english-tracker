@@ -913,8 +913,22 @@
   try{
    const parked=document.querySelector('dialog.teacher-board:not([open])');
    if(parked?.resumeLesson){parked.resumeLesson();return;}
-   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v808');
-   await openBoard({openLesson,request:(action,data)=>api(action,data,token),isCurrent});
+   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v815');
+   await openBoard({openLesson,editionPage:async(book,page)=>{
+    if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
+    const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,page,t:token}),
+      signal:AbortSignal.timeout(23000)
+    });
+    if(!response.ok||!isCurrent()||!response.headers.get('content-type')?.startsWith('image/webp'))throw Error('Sayfa açılamadı.');
+    const blob=await response.blob();
+    return new Promise((resolve,reject)=>{
+      const reader=new FileReader();
+      reader.onload=()=>resolve(reader.result);
+      reader.onerror=()=>reject(reader.error);
+      reader.readAsDataURL(blob);
+    });
+   },request:(action,data)=>api(action,data,token),isCurrent});
   }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
  }
  const teacherChildren='.rubric-modal,.cog-perde,.sm-overlay,.dm-member-overlay,.dm-account-overlay,.dm-perde,.yo-modal,.yo-perde,#yoModalPerde,#omSifreModal,#odModal,.game-modal-overlay,.gso-overlay,#dmTeacherOral,.dm-teacher-child';

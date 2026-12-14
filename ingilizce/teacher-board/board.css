@@ -545,3 +545,38 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .tb-answer-editor button:last-child{background:#a61e46;color:white}
 .teacher-board .tb-footer .g2-single button{pointer-events:auto}
 .tb-page-status a {display:block;margin:12px 0 0;color:#24528e}
+
+.tb-footer .tb-forward{order:10;margin-left:auto;white-space:nowrap}
+.tb-footer:has(.tb-forward) .tb-navigation{margin-right:auto}
+.tb-books{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px auto 14px}
+.teacher-board :is(.tb-books,.tb-practice) a,.teacher-board .tb-listen,.tb-practice summary{font:650 14px system-ui;pointer-events:auto;display:inline-flex;min-height:42px;align-items:center;border-radius:12px;text-decoration:none;color:#214780;background:#e7effb;padding:0 10px;cursor:pointer}
+.teacher-board .tb-practice{max-width:100%;align-items:center;pointer-events:auto}
+.tb-practice details{position:relative}
+.tb-practice details>div{position:absolute;z-index:20;bottom:110%;right:0;width:180px;padding:9px;border-radius:16px;background:white;box-shadow:0 6px 30px #0b1e4050;display:grid;gap:5px;max-height:55dvh;overflow:auto}
+.tb-practice details>div>*{justify-content:center}
+.tb-words{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.teacher-board .tb-words button{padding:6px 12px;background:#e6eeff}
+.teacher-board .tb-words button:disabled{background:#baf4d4;color:#075e39;opacity:1}
+.teacher-board .tb-words .tb-wrong{background:#ffc1c5;color:#a1213a}
+.tb-reference select{padding-inline:20px;color:#142443}
+.tb-reference div img:first-child{object-position:center;width:100%}
+.tb-step-list{overflow-y:auto;pointer-events:auto}
+.teacher-board .tb-answer-note{cursor:pointer;overflow-wrap:anywhere}
+@media(max-width:1500px){
+ .teacher-board .tb-footer:has(.tb-practice){gap:6px;padding:6px}
+ .teacher-board .tb-footer:has(.tb-practice) :is(button,a,summary){padding-inline:8px;font-size:14px}
+}
+@media(max-width:1050px){
+ .teacher-board .tb-footer:has(.tb-practice) .tb-practice{order:11;width:100%}
+ .teacher-board .tb-footer:has(.tb-practice){max-height:38dvh;overflow:auto}
+ .teacher-board .tb-practice details[open]>div{position:fixed;right:12px;bottom:64px}
+}
+.teacher-board .tb-books button{background:#23468c;color:white;padding:0 16px;font-size:15px}
+.tb-blank{position:absolute;z-index:4;pointer-events:none;background:#2548ac;color:white;display:grid;place-content:center;border-radius:4px;font-size:12px;overflow:hidden}
+.tb-senior{position:absolute;inset:0;z-index:18;display:flex;align-items:center;flex-direction:column;gap:12px;padding:14px;background:#f4f8ff;overflow:auto}
+.tb-senior-body{text-align:center;background:white;border-radius:20px;padding:20px;max-width:94%;font-size:20px}
+.tb-senior-body h2{font-size:clamp(24px,4vw,50px);color:#25468e}
+.tb-senior-body section h2{font-size:20px}
+.tb-senior .tb-words{justify-content:center}
+.teacher-board .tb-senior button{padding:8px 18px}
+.teacher-board .tb-senior>button{background:#d33857;color:white}
