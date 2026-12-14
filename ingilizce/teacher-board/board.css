@@ -614,3 +614,26 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
   .teacher-board .tb-section-nav button {font-size:clamp(10px,3.2vw,13px)}
   .teacher-board .tb-section-nav .tb-page-pill svg {display:none}
 }
+
+.tb-original { container-type: inline-size; }
+.teacher-board .tb-answer-mark {
+  position: absolute;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: .3em;
+  background: transparent;
+  color: #073745;
+  font: 750 max(9px, 2cqw)/1.05 system-ui, sans-serif;
+  cursor: pointer;
+}
+.teacher-board .tb-answer-mark.tb-answer-visible {
+  background: #d6fae9;
+  box-shadow: 0 0 0 1px #158663;
+}
+.teacher-board .tb-answer-mark:focus-visible { outline: 2px solid #158663; }
+.teacher-board:not([data-tool="focus"]) .tb-answer-mark { pointer-events: none; }
