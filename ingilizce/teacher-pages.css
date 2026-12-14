@@ -66,7 +66,9 @@ html.dm-teacher-portal #dmWorksheetDialog .dm-ws-head .dm-ws-back {align-self:fl
 #dmWorksheetDialog .dm-ws-footer:has(.dm-page-summary) {align-items:center;justify-content:space-between;background:#fff}
 #dmWorksheetDialog .dm-ws-footer .dm-page-summary {font-size:14px;font-weight:700;color:var(--dm-page-muted)}
 #dmWorksheetDialog .dm-ws-footer:has(.dm-page-summary) button {flex:none;min-width:min(230px,100%)}
-#dmWorksheetDialog .dm-ws-content:has(.dm-ws-category) {grid-template-columns:repeat(2,minmax(0,1fr))}
+#dmWorksheetDialog .dm-ws-content:has(.dm-ws-category) {grid-template-columns:repeat(3,minmax(0,1fr))}
+#dmWorksheetDialog .dm-ws-content button.dm-ws-category:nth-of-type(3){background:linear-gradient(135deg,#d5f7e9,#75d9c0);color:#123c3c}
+#dmWorksheetDialog .dm-ws-content button.dm-ws-category:nth-of-type(3) .dm-ws-category-icon{background:#eafff8}
 #dmWorksheetDialog .dm-ws-content:has(.dm-ws-category) [role="status"] {grid-column:1/-1}
 #odModal:not([data-teacher-page]) :is(.dm-homework-intro,.dm-homework-recipients h4,.dm-homework-delivery h4,.dm-teacher-page-brand,#odSayfaOzet,nav[data-dynamic-dock]) {display:none}
 #odModal [hidden] {display:none!important}
