@@ -198,7 +198,7 @@ function openNoticeMailCenter(){
 // Verify role for this teacher token, never from a possibly stale device flag.
 let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
-let dmWorksheetStyle,dmWorksheetAssets,dmAdminRoleRetryAt=0;
+let dmWorksheetStyle,dmWorksheetAssets,dmThemePackAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
  return !!teacherToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&token()===teacherToken;
 }
@@ -310,7 +310,10 @@ function dmOpenWorksheet(fromHome=false,book=null){
     try{if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();if(!dialog.open||!isOwner())return;
      dispose=window.DMTeacherWorksheet.mount(root,{rows:window.masterKelimeHavuzu||[],isOwner,onBack:menu,assignmentApi:api,classes});
     }catch(e){if(dialog.open){for(const b of content.querySelectorAll('button'))b.disabled=false;const p=document.createElement('p');p.textContent=e.message||'Kelime havuzu yüklenemedi.';content.append(p);}}
-   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson});}));
+   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson});}),card('Görselli Tema Föyü','2–8. sınıf · üniteye özel renkli sözlük, konu anlatımı, etkinlikler ve PDF','🎨',async()=>{
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261214-theme-pack-1'),load('teacher-theme-pack.css?v=20261214-theme-pack-1',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu});
+   }));
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
   menu();

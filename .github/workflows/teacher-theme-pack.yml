@@ -1,0 +1,22 @@
+name: Teacher theme pack QA
+on:
+  pull_request:
+    paths: ['ingilizce/teacher-theme-pack.*','ingilizce/theme-pack/**','ingilizce/teacher-workspace.js','ingilizce/teacher-pages.css','ingilizce/vendor/pdf-lib*','tests/teacher-theme-pack*','.github/workflows/teacher-theme-pack.yml']
+  push:
+    paths: ['ingilizce/teacher-theme-pack.*','ingilizce/theme-pack/**','ingilizce/teacher-workspace.js','ingilizce/teacher-pages.css','ingilizce/vendor/pdf-lib*','tests/teacher-theme-pack*','.github/workflows/teacher-theme-pack.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check ingilizce/teacher-theme-pack.js
+      - run: node --test tests/teacher-theme-pack.test.cjs tests/teacher-content-catalog.test.cjs tests/teacher-lesson-book.test.cjs
+      - run: npm install --prefix /tmp/theme-qa --no-audit --no-fund playwright@1.58.2
+      - run: /tmp/theme-qa/node_modules/.bin/playwright install --with-deps chromium
+      - run: NODE_PATH=/tmp/theme-qa/node_modules node tests/teacher-theme-pack-ui.cjs

@@ -1,0 +1,37 @@
+/* School theme pack UI, isolated to the existing teacher-content dialog. */
+#dmWorksheetDialog .dm-theme-pack{--theme-ink:#332954;--theme-purple:#6541b8;--theme-mint:#def7ed}
+#dmWorksheetDialog .dm-theme-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px;align-items:start;min-width:0}
+#dmWorksheetDialog .dm-theme-card{padding:16px;border:1px solid #e4dfef;border-radius:20px;background:white;color:var(--theme-ink);min-width:0}
+#dmWorksheetDialog .dm-theme-card h2{font-size:clamp(17px,2vw,23px)}
+#dmWorksheetDialog .dm-theme-units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#dmWorksheetDialog .dm-theme-units button{min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:49px;text-align:left;padding:9px 11px;font-weight:700}
+#dmWorksheetDialog .dm-theme-card button[aria-pressed=true]{background:#EEE5FF;border:2px solid #9071d5;color:#4d298c}
+#dmWorksheetDialog .dm-theme-mobile{display:none}
+#dmWorksheetDialog .dm-theme-source{background:#E5F7EC;padding:13px;border-radius:13px;color:#165d53}
+#dmWorksheetDialog .dm-theme-source p{margin:6px 0;font-weight:650;font-size:13px;line-height:1.4}
+#dmWorksheetDialog .dm-theme-source small{font-size:11px}
+#dmWorksheetDialog .dm-theme-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#dmWorksheetDialog .dm-theme-sections .dm-page-choice{min-height:43px;font-size:13px;white-space:normal;overflow-wrap:anywhere}
+#dmWorksheetDialog .dm-theme-sections .dm-page-choice:has(:checked){background:#eee5ff;border-color:#b69ce5;color:#4d298c}
+#dmWorksheetDialog .dm-theme-sections input{accent-color:#6541b8}
+#dmWorksheetDialog .dm-theme-presets{display:flex;gap:7px}
+#dmWorksheetDialog .dm-theme-presets button{flex:1;min-height:40px}
+#dmWorksheetDialog .dm-theme-hint{padding:11px;border-radius:10px;background:#f4f0ff;color:#4d3a70;font-size:12px;line-height:1.5}
+#dmWorksheetDialog .dm-theme-pack .dm-ws-primary{background:#6541b8;color:white;border-color:#4c299b}
+#dmWorksheetDialog .dm-theme-pack .dm-ws-primary:disabled{opacity:.55}
+#dmWorksheetDialog .dm-theme-preview-title{font-weight:700;color:#49395a}
+@media(max-width:760px){
+ #dmWorksheetDialog .dm-ws-content:has(.dm-ws-category){grid-template-columns:minmax(0,1fr);gap:8px}
+ #dmWorksheetDialog .dm-ws-content button.dm-ws-category{min-height:min(16dvh,105px)}
+ #dmWorksheetDialog .dm-theme-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+ #dmWorksheetDialog .dm-theme-card{padding:12px}
+ #dmWorksheetDialog .dm-theme-mobile{display:block;width:100%;min-height:45px;font:inherit}
+ #dmWorksheetDialog .dm-theme-units{display:none}
+ #dmWorksheetDialog .dm-theme-sections{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #dmWorksheetDialog .dm-theme-sections .dm-page-choice{font-size:12px}
+}
+@media(min-width:761px) and (max-height:560px){
+ #dmWorksheetDialog .dm-ws-content button.dm-ws-category{min-height:100px}
+}
+#dmWorksheetDialog .dm-theme-pack[data-view="preview"] .dm-ws-viewer{min-height:0;height:100%}
+#dmWorksheetDialog .dm-theme-pack[data-view="preview"] .dm-ws-paper{width:min(100%,540px,70.7cqh)}
