@@ -623,3 +623,8 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .tb-answer-line {position:sticky;top:0;z-index:5;padding:7px 12px;margin:0 auto;width:fit-content;max-width:100%;border:1px solid #b6d7ed;border-radius:0 0 9px 9px;background:#f3fbff;color:#17345b;font-size:clamp(14px,1.4vw,20px);font-weight:700;overflow-wrap:anywhere}
 .teacher-board[data-tool=focus] button.tb-answer-marker:not(.is-shown){pointer-events:auto;cursor:pointer}
 .teacher-board[data-tool=focus] button.tb-answer-marker:not(.is-shown):is(:hover,:focus-visible){outline:2px dashed #168755;background:#bdeffc55}
+
+/* Reserve the answer line before revealing a step so the page stays aligned. */
+.tb-guide-page { position:relative; padding-top:42px; }
+.tb-guide-page .tb-answer-line { position:sticky; top:-42px; height:42px; margin-top:-42px; overflow:auto; line-height:1.2; }
+.teacher-board .tb-step-list .tb-current-guide { outline:3px solid #f4c345; outline-offset:-3px; }

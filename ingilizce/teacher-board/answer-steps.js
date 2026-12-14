@@ -137,3 +137,114 @@ export const answerSteps = {
     ['g',126,418],['e',126,437],['a',126,455],['f',126,475],['b',126,494],['c',126,513]
   ],397,566)}]
 };
+// Bilim ve Kültür unit tests, matched to the student PDF.
+Object.assign(answerSteps, {
+  '8/23': [
+    {"areaId": "23-test-1", "steps": [{"value": "C", "x": 0.140235, "y": 0.252655, "style": "ring"}]},
+    {"areaId": "23-test-2", "steps": [{"value": "D", "x": 0.71055, "y": 0.470933, "style": "ring"}]},
+    {"areaId": "23-test-3", "steps": [{"value": "A", "x": 0.14032, "y": 0.631378, "style": "ring"}]},
+    {"areaId": "23-test-4", "steps": [{"value": "D", "x": 0.71055, "y": 0.889884, "style": "ring"}]},
+  ],
+  '8/24': [
+    {"areaId": "24-test-5", "steps": [{"value": "C", "x": 0.158931, "y": 0.273725, "style": "ring"}]},
+    {"areaId": "24-test-6", "steps": [{"value": "B", "x": 0.57841, "y": 0.515062, "style": "ring"}]},
+    {"areaId": "24-test-7", "steps": [{"value": "B", "x": 0.57841, "y": 0.706986, "style": "ring"}]},
+  ],
+  '8/39': [
+    {"areaId": "39-test-1", "steps": [{"value": "B", "x": 0.139908, "y": 0.210928, "style": "ring"}]},
+    {"areaId": "39-test-2", "steps": [{"value": "B", "x": 0.326872, "y": 0.416182, "style": "ring"}]},
+    {"areaId": "39-test-3", "steps": [{"value": "A", "x": 0.139573, "y": 0.57992, "style": "ring"}]},
+    {"areaId": "39-test-4", "steps": [{"value": "C", "x": 0.524005, "y": 0.797643, "style": "ring"}]},
+  ],
+  '8/40': [
+    {"areaId": "40-test-5", "steps": [{"value": "C", "x": 0.550513, "y": 0.200738, "style": "ring"}]},
+    {"areaId": "40-test-6", "steps": [{"value": "A", "x": 0.165333, "y": 0.430848, "style": "ring"}]},
+    {"areaId": "40-test-7", "steps": [{"value": "D", "x": 0.735563, "y": 0.686358, "style": "ring"}]},
+  ],
+  '8/55': [
+    {"areaId": "55-test-1", "steps": [{"value": "D", "x": 0.55207, "y": 0.230025, "style": "ring"}]},
+    {"areaId": "55-test-2", "steps": [{"value": "B", "x": 0.35763, "y": 0.329992, "style": "ring"}]},
+    {"areaId": "55-test-3", "steps": [{"value": "A", "x": 0.138826, "y": 0.648382, "style": "ring"}]},
+    {"areaId": "55-test-4", "steps": [{"value": "A", "x": 0.138826, "y": 0.840182, "style": "ring"}]},
+  ],
+  '8/56': [
+    {"areaId": "56-test-5", "steps": [{"value": "C", "x": 0.165233, "y": 0.257489, "style": "ring"}]},
+    {"areaId": "56-test-6", "steps": [{"value": "C", "x": 0.549761, "y": 0.464341, "style": "ring"}]},
+    {"areaId": "56-test-7", "steps": [{"value": "B", "x": 0.577657, "y": 0.646845, "style": "ring"}]},
+  ],
+  '8/71': [
+    {"areaId": "71-test-1", "steps": [{"value": "C", "x": 0.14511, "y": 0.296777, "style": "ring"}]},
+    {"areaId": "71-test-2", "steps": [{"value": "A", "x": 0.144457, "y": 0.469056, "style": "ring"}]},
+    {"areaId": "71-test-3", "steps": [{"value": "C", "x": 0.529638, "y": 0.668815, "style": "ring"}]},
+    {"areaId": "71-test-4", "steps": [{"value": "D", "x": 0.140826, "y": 0.877092, "style": "ring"}]},
+  ],
+  '8/72': [
+    {"areaId": "72-test-5", "steps": [{"value": "D", "x": 0.734811, "y": 0.257028, "style": "ring"}]},
+    {"areaId": "72-test-6", "steps": [{"value": "A", "x": 0.164581, "y": 0.45748, "style": "ring"}]},
+    {"areaId": "72-test-7", "steps": [{"value": "B", "x": 0.351879, "y": 0.714673, "style": "ring"}]},
+  ],
+  '8/87': [
+    {"areaId": "87-test-1", "steps": [{"value": "C", "x": 0.140238, "y": 0.266349, "style": "ring"}]},
+    {"areaId": "87-test-2", "steps": [{"value": "B", "x": 0.139911, "y": 0.584233, "style": "ring"}]},
+    {"areaId": "87-test-3", "steps": [{"value": "C", "x": 0.528258, "y": 0.843135, "style": "ring"}]},
+  ],
+  '8/88': [
+    {"areaId": "88-test-4", "steps": [{"value": "D", "x": 0.578579, "y": 0.238796, "style": "ring"}]},
+    {"areaId": "88-test-5", "steps": [{"value": "A", "x": 0.165335, "y": 0.416286, "style": "ring"}]},
+    {"areaId": "88-test-6", "steps": [{"value": "A", "x": 0.165333, "y": 0.677023, "style": "ring"}]},
+  ],
+  '8/103': [
+    {"areaId": "103-test-1", "steps": [{"value": "B", "x": 0.326885, "y": 0.223835, "style": "ring"}]},
+    {"areaId": "103-test-2", "steps": [{"value": "D", "x": 0.709061, "y": 0.523232, "style": "ring"}]},
+    {"areaId": "103-test-3", "steps": [{"value": "D", "x": 0.139325, "y": 0.854434, "style": "ring"}]},
+  ],
+  '8/104': [
+    {"areaId": "104-test-4", "steps": [{"value": "A", "x": 0.16457, "y": 0.275594, "style": "ring"}]},
+    {"areaId": "104-test-5", "steps": [{"value": "C", "x": 0.165223, "y": 0.515582, "style": "ring"}]},
+    {"areaId": "104-test-6", "steps": [{"value": "B", "x": 0.351869, "y": 0.698729, "style": "ring"}]},
+  ],
+  '8/119': [
+    {"areaId": "119-test-1", "steps": [{"value": "D", "x": 0.552073, "y": 0.22674, "style": "ring"}]},
+    {"areaId": "119-test-2", "steps": [{"value": "B", "x": 0.139155, "y": 0.443234, "style": "ring"}]},
+    {"areaId": "119-test-3", "steps": [{"value": "C", "x": 0.139481, "y": 0.689028, "style": "ring"}]},
+    {"areaId": "119-test-4", "steps": [{"value": "A", "x": 0.138829, "y": 0.896969, "style": "ring"}]},
+  ],
+  '8/120': [
+    {"areaId": "120-test-5", "steps": [{"value": "B", "x": 0.164908, "y": 0.210142, "style": "ring"}]},
+    {"areaId": "120-test-6", "steps": [{"value": "A", "x": 0.164578, "y": 0.435949, "style": "ring"}]},
+    {"areaId": "120-test-7", "steps": [{"value": "C", "x": 0.165231, "y": 0.614393, "style": "ring"}]},
+  ],
+  '8/135': [
+    {"areaId": "135-test-1", "steps": [{"value": "B", "x": 0.552657, "y": 0.208289, "style": "ring"}]},
+    {"areaId": "135-test-2", "steps": [{"value": "C", "x": 0.524761, "y": 0.401128, "style": "ring"}]},
+    {"areaId": "135-test-3", "steps": [{"value": "B", "x": 0.326885, "y": 0.61339, "style": "ring"}]},
+    {"areaId": "135-test-4", "steps": [{"value": "C", "x": 0.140233, "y": 0.886835, "style": "ring"}]},
+  ],
+  '8/136': [
+    {"areaId": "136-test-5", "steps": [{"value": "D", "x": 0.735567, "y": 0.203214, "style": "ring"}]},
+    {"areaId": "136-test-6", "steps": [{"value": "A", "x": 0.164588, "y": 0.492678, "style": "ring"}]},
+    {"areaId": "136-test-7", "steps": [{"value": "B", "x": 0.351886, "y": 0.702835, "style": "ring"}]},
+  ],
+  '8/151': [
+    {"areaId": "151-test-1", "steps": [{"value": "B", "x": 0.552657, "y": 0.225975, "style": "ring"}]},
+    {"areaId": "151-test-2", "steps": [{"value": "D", "x": 0.143567, "y": 0.534562, "style": "ring"}]},
+    {"areaId": "151-test-3", "steps": [{"value": "D", "x": 0.556317, "y": 0.710617, "style": "ring"}]},
+    {"areaId": "151-test-4", "steps": [{"value": "B", "x": 0.330372, "y": 0.902491, "style": "ring"}]},
+  ],
+  '8/152': [
+    {"areaId": "152-test-5", "steps": [{"value": "C", "x": 0.550573, "y": 0.240773, "style": "ring"}]},
+    {"areaId": "152-test-6", "steps": [{"value": "C", "x": 0.166045, "y": 0.479511, "style": "ring"}]},
+    {"areaId": "152-test-7", "steps": [{"value": "B", "x": 0.5784, "y": 0.69907, "style": "ring"}]},
+  ],
+  '8/167': [
+    {"areaId": "167-test-1", "steps": [{"value": "A", "x": 0.13884, "y": 0.229669, "style": "ring"}]},
+    {"areaId": "167-test-2", "steps": [{"value": "D", "x": 0.70907, "y": 0.481416, "style": "ring"}]},
+    {"areaId": "167-test-3", "steps": [{"value": "A", "x": 0.13884, "y": 0.66668, "style": "ring"}]},
+    {"areaId": "167-test-4", "steps": [{"value": "C", "x": 0.525517, "y": 0.831284, "style": "ring"}]},
+  ],
+  '8/168': [
+    {"areaId": "168-test-5", "steps": [{"value": "C", "x": 0.165987, "y": 0.309679, "style": "ring"}]},
+    {"areaId": "168-test-6", "steps": [{"value": "B", "x": 0.165661, "y": 0.505947, "style": "ring"}]},
+    {"areaId": "168-test-7", "steps": [{"value": "B", "x": 0.352633, "y": 0.715584, "style": "ring"}]},
+  ],
+});

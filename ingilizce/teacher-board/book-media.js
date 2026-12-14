@@ -1,4 +1,5 @@
-import { answerSteps } from './answer-steps.js?v=819';
+import { answerSteps } from './answer-steps.js?v=821';
+import { guideAnswers, pageBlanks } from './guide-answers.js?v=821';
 let catalogPromise;
 export const boardEditions = {
   '4': [['4m','MEB Kitabı'], ['4','Pasifik Yayınları']],
@@ -13,7 +14,7 @@ let pdfEngine;
 
 export async function mediaForBook(book) {
   if (['8','11','11y','12','4m','7m','8m','7c'].includes(book)) {
-    const response=await fetch(new URL('./edition-'+(book==='8'?'8bk':book)+'.json?v=819',import.meta.url));
+    const response=await fetch(new URL('./edition-'+(book==='8'?'8bk':book)+'.json?v=821',import.meta.url));
     if(!response.ok)throw Error('Kitap dizini yüklenemedi.');
     return {...await response.json(),edition:book!=='7c'};
   }
@@ -346,8 +347,6 @@ const officialKeys={
   "12": "https://www.eba.gov.tr/c?q=UEX65b3ddf2"
 };
 const answers = {
-  '11/13':['3 · 1-b, 2-e, 3-a, 4-c, 5-d'],
-  '12/12':['2 · 1-e, 2-a, 3-f, 4-c, 5-b, 6-g, 7-h'],
   '7/10':['1 · a-4, b-3, c-5, d-2, e-1','2 · honest / smart / generous / outgoing / easy-going / stubborn'],
   '7/11':['1 · tall / slim / beautiful / curly / younger / outgoing / better','2 · b, a, b, a','3 · Robert / Janet / Emma / Peter'],
   '7/14':['a-2, b-4, c-3, d-1'],'7/16':['1-a, 2-a, 3-b, 4-a'],'7/20':['1-d, 2-b, 3-a, 5-c'],
@@ -401,7 +400,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   }
   const state=stateFor(index);
   const sample=(s,i)=>s.sample||examples[(page.number+i+1+s.example)%examples.length];
-  const seeded = answerSteps[id] || [];
+  const seeded = pageBlanks[id] || answerSteps[id] || [];
   const activityCode = item => {
     if (item?.number != null) return String(item.number).toLowerCase();
     return /^(?:etkinlik\s+)?(\d+[a-z]?|[a-z])(?=\s|[.:)]|$)/i.exec(item?.label?.trim() || '')?.[1].toLowerCase();
@@ -420,9 +419,24 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     return regions.length===1?page.areas.indexOf(regions[0]):-1;
   };
   const entriesWithOwner=seeded.map(entry=>({entry,owner:seedOwner(entry)}));
+  // The number in a generated "Bölüm" label is not the printed exercise number.
+  // Bind each guide entry to the crop containing its printed heading.
+  const guides=(guideAnswers[id] || []).map(guide=>{
+    const anchor=guide.top+.006;
+    const candidates=page.areas.filter(({rect:[x,y,w,h]})=>
+      x<=.15 && x+w>=.15 && anchor>=y && anchor<y+h);
+    const owner=candidates.length===1?page.areas.indexOf(candidates[0]):-1;
+    return {...guide,owner};
+  });
+  if(guides.some(guide=>!area || guide.owner===index)){
+    shell.querySelector('.tb-stage').classList.add('tb-guide-page');
+  }
   function dataFor(item, i) {
     const s=stateFor(i);
     if(s.lines.length) return s.lines.map(value=>({value}));
+    const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
+      guide.values.map(value=>({value,exercise:guide.exercise,top:guide.top})));
+    if(guideSteps.length)return guideSteps;
     return entriesWithOwner.filter(({entry,owner})=>owner===i && (i>=0 || !entry.areaId))
       .flatMap(({entry})=>entry.steps);
   }
@@ -460,7 +474,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   layer.className='tb-answer-layer';
   paper?.append(layer);
   const shownFor=i=>(stateFor(i).revealed??=new Set());
-  let lastAnswer;
+  let lastAnswer=flat().filter(({i,k})=>shownFor(i).has(k)).at(-1);
   function unlock(entry){
     if(!entry || shownFor(entry.i).has(entry.k))return;
     shownFor(entry.i).add(entry.k);
@@ -500,8 +514,10 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     const plain=lastAnswer?.step.x==null && !lastAnswer?.step.parts && lastAnswer?.step.value;
     answerLine.hidden=!plain;
     if(plain){
+      const exercise=lastAnswer.step.exercise;
       const label=page.areas[lastAnswer.i]?.label || 'Sayfa '+page.number;
-      answerLine.textContent=label+' · '+(lastAnswer.k+1)+'. yanıt: '+plain;
+      answerLine.textContent=exercise ? 'Etkinlik '+exercise+'   ›   '+plain :
+        label+' · '+(lastAnswer.k+1)+'. yanıt: '+plain;
     } else answerLine.replaceChildren();
   }
   const reveal=button('',()=>advance(flat()));
@@ -520,6 +536,18 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     reveal.textContent='Cevabı göster '+shown+'/'+entries.length;
     reveal.setAttribute('aria-label',reveal.textContent);
     paint();
+    for(const control of shell.querySelectorAll('[data-guide-step]')){
+      const i=Number(control.dataset.guideStep);
+      const steps=entries.filter(entry=>entry.i===i);
+      const next=steps.find(entry=>!shownFor(i).has(entry.k));
+      const completed=steps.filter(entry=>shownFor(i).has(entry.k)).length;
+      control.disabled=!next;
+      control.classList.toggle('tb-current-guide',lastAnswer?.i===i);
+      control.textContent=next?'Etkinlik '+next.step.exercise+' · Göster':'Tamamlandı';
+      const count=document.createElement('small');
+      count.textContent=completed+' / '+steps.length;
+      control.append(count);
+    }
     editor.textContent=state.lines.length||state.sample?'Düzenle':'Yanıt ekle';
     layoutPage();
   }
@@ -656,6 +684,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
       });
       step.textContent=(i+1)+' · '+(entries.length?'Cevabı göster':'Örnek göster');
       step.className='g2-step'+(entries.length?'':' g2-example');
+      if(entries[0]?.step.exercise)step.dataset.guideStep=String(i);
       side.append(step);
     });
     space.append(side);
