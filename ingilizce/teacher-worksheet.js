@@ -38,7 +38,7 @@
   return {value:canvas.toDataURL('image/jpeg',.83),width:canvas.width,height:canvas.height};
  }
 
- async function officialPapi(signal){
+ async function officialPapi(signal,{transparent=false}={}){
   const markup=window.dmPapiSplash?.characterMarkup?.();
   if(!markup)throw Error('Giriş Papi görseli yüklenemedi. İçerik Oluştur’u yeniden aç.');
   // Parse with the SVG namespace, then remove alternative animated facial layers.
@@ -49,7 +49,14 @@
   svg.setAttribute('width','520');svg.setAttribute('height','720');
   for(const el of svg.querySelectorAll('.p-lid,.p-eyeHappy,.p-eyeClosed,.p-fx,.p-glasses,.p-mouth'))el.remove();
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml;charset=utf-8'}));
-  try{return printableImage(await openImage(url,signal));}finally{URL.revokeObjectURL(url);}
+  try{
+   const image=await openImage(url,signal);
+   if(!transparent)return printableImage(image);
+   const canvas=document.createElement('canvas');
+   canvas.width=260;canvas.height=360;
+   canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
+   return {value:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height};
+  }finally{URL.revokeObjectURL(url);}
  }
 
  function addFullScreen(pager,edition,start,onReturn){

@@ -64,6 +64,28 @@ function questions(theme,data,count){
 function referencePages(selected){return SECTIONS.filter(([id])=>selected.has(id)&&id!=='key').flatMap(([id])=>REFERENCE[id]);}
 function keyEnabled(s){return ['reading','practice','assessment'].some(id=>s.has(id));}
 function documentName(t){return 'Diji-Medu-'+t.grade+'-Sinif-'+String(t.unit).padStart(2,'0')+'-'+t.title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/-$/,'')+'.pdf';}
+function brandItems(papi,{x=10,y=2,height=16,color=WHITE,labelSize=7.1}={}){
+ const width=papi?height*papi.width/papi.height:0;
+ const items=papi?[{type:'image',value:papi.value,width,height,x,y}]:[];
+ items.push({type:'text',value:'DijiMedu',x:x+(papi?width+3:0),y:y+height*.69,size:labelSize,style:'bold',color});
+ return items;
+}
+function headerItems(theme,papi,accent){
+ const label=theme.grade+'. SINIF  •  '+(theme.source==='2018'?'ÜNİTE ':'TEMA ')+theme.unit;
+ return [
+  {type:'rect',x:0,y:0,width:210,height:20,fill:accent},
+  ...brandItems(papi),
+  {type:'text',value:label,x:145,y:12,size:3.6,style:'bold',color:WHITE}
+ ];
+}
+function referenceHeader(theme,papi,cover){
+ if(!cover)return headerItems(theme,papi,PURPLE);
+ return [
+  {type:'rect',x:16.5,y:14.4,width:57.5,height:14.2,fill:'#6441b8'},
+  {type:'rect',x:164,y:16,width:32,height:12,fill:'#fffbf2'},
+  ...brandItems(papi,{x:18.5,y:15,height:13,labelSize:6.3})
+ ];
+}
 function footerItems(page,papi,mono){
  const ink=mono?'#333333':MUTED;
  const footer=[
@@ -108,10 +130,9 @@ function compose({theme,selected,data,images=new Map(),paper='color',questionCou
  function centered(s,x,y,w,size=base,style='normal',col=INK){measure.setFont('WorksheetNoto',style).setFontSize(size*pt);text(s,x+(w-measure.getTextWidth(s))/2,y,size,style,col);}
  function newPage(id,title,sub){
   part=id;partTitle=title;p=[];pages.push(p);sections.push({section:id,sections:[id]});
-  box(0,0,W,H,paper==='mono'?WHITE:CREAM);box(0,0,W,20,accent);
-  white('diji-medu',L,12,7.1);white('ENGLISH',55,12,3.7);
-  white(theme.grade+'. SINIF  •  '+(theme.source==='2018'?'ÜNİTE ':'TEMA ')+theme.unit,R-55,12,3.6);
-  text(sectionList(theme).find(([k])=>k===id)?.[1]?.toLocaleUpperCase('tr')||'DİJİ-MEDU ENGLISH',L,28,3.3,'bold',GREEN);
+  box(0,0,W,H,paper==='mono'?WHITE:CREAM);
+  p.push(...headerItems(theme,papi,accent));
+  text(sectionList(theme).find(([k])=>k===id)?.[1]?.toLocaleUpperCase('tr')||'DijiMedu',L,28,3.3,'bold',GREEN);
   const titleLines=wrap(title,span,6.1,'bold');titleLines.forEach((v,i)=>text(v,L,39+i*7,6.1,'bold'));
   y=43+(titleLines.length-1)*7;
   if(sub){for(const v of wrap(sub,span,3.55,'bold')){text(v,L,y+4,3.55,'bold',MUTED);y+=5;} }
@@ -403,25 +424,18 @@ async function pdfLib(){
 }
 async function referenceLayout(theme,selected,factory,papi){
  const ids=referencePages(selected);
- const footers=ids.map((_,i)=>footerItems(i+1,papi,false));
- const pages=ids.map((n,i)=>[{type:'image',value:BASE+'family-life/page-'+String(n).padStart(2,'0')+'.jpg',x:0,y:0,width:210,height:297},...footers[i]]);
+ const branding=ids.map((n,i)=>[...referenceHeader(theme,papi,n===1),...footerItems(i+1,papi,false)]);
+ const pages=ids.map((n,i)=>[{type:'image',value:BASE+'family-life/page-'+String(n).padStart(2,'0')+'.jpg',x:0,y:0,width:210,height:297},...branding[i]]);
  const pageSections=ids.map(n=>({section:SECTIONS.find(([k])=>REFERENCE[k].includes(n))?.[0]}));
  return {title:theme.grade+'. Sınıf · '+theme.title,pages,pageSections,async blob(){
   const res=await fetch(BASE+'family-life/book.pdf',{signal:AbortSignal.timeout(25000)});if(!res.ok)throw Error('Yayın PDF’si yüklenemedi.');
   const {PDFDocument}=await pdfLib(),source=await PDFDocument.load(await res.arrayBuffer()),target=await PDFDocument.create();
   const originals=await target.copyPages(source,ids.map(n=>n-1));
-  const footerPDF=await PDFDocument.load(await toBlob(footers,factory).arrayBuffer());
-  const overlays=await target.embedPdf(footerPDF,footerPDF.getPageIndices());
+  const brandPDF=await PDFDocument.load(await toBlob(branding,factory).arrayBuffer());
+  const overlays=await target.embedPdf(brandPDF,brandPDF.getPageIndices());
   originals.forEach((page,i)=>{target.addPage(page);page.drawPage(overlays[i],page.getSize());});
   return new Blob([await target.save()],{type:'application/pdf'});
  }};
-}
-async function loadPapi(signal){
- const image=await root.DMTeacherWorksheet.openImage('papi-loading.webp',signal);
- const canvas=document.createElement('canvas');
- canvas.height=240;canvas.width=Math.round(canvas.height*image.naturalWidth/image.naturalHeight);
- canvas.getContext('2d').drawImage(image,0,0,canvas.width,canvas.height);
- return {value:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height};
 }
 async function findImages(words,signal,onProgress,mono){
  const result=new Map(),resolver=root.DMWordImagePool;
@@ -508,7 +522,7 @@ function mount(rootEl,{isOwner,onBack}){
   keyLayout=null;
   request=new AbortController();const my=request;loading=true;notice='';render();
   try{
-   const [factory,papi]=await Promise.all([root.DMTeacherWorksheetPDF.engine(),loadPapi(my.signal)]);
+   const [factory,papi]=await Promise.all([root.DMTeacherWorksheetPDF.engine(),root.DMTeacherWorksheet.officialPapi(my.signal,{transparent:true})]);
    my.signal.throwIfAborted();
    if(isReference(theme)&&paper==='color'){
     layout=await referenceLayout(theme,chosen,factory,papi);
@@ -555,7 +569,7 @@ function mount(rootEl,{isOwner,onBack}){
   if(!valid())return;
   const section=el('section','dm-worksheet dm-theme-pack');section.dataset.view=view;
   const head=el('header','dm-ws-head'),back=button('‹',()=>{if(loading&&view==='setup'){request?.abort();dispose();onBack();return;}if(view==='preview'){view='setup';notice='';render();}else{dispose();onBack();}},'dm-ws-back');back.setAttribute('aria-label','Geri');
-  const title=el('div','dm-page-heading');title.append(el('h1','','Görselli Tema Föyü'),el('p','','Diji-Medu English • '+YEAR+' • 2–8. sınıf'));head.append(back,title);
+  const title=el('div','dm-page-heading');title.append(el('h1','','Görselli Tema Föyü'),el('p','','DijiMedu • '+YEAR+' • 2–8. sınıf'));head.append(back,title);
   const content=el('div','dm-ws-content'),footer=el('footer','dm-ws-footer'),status=el('p','dm-ws-status',notice||(loading?'Hazırlanıyor…':''));status.dataset.themeStatus='';status.setAttribute('role','status');
   if(view==='preview'){
    const viewer=el('div','dm-ws-viewer'),viewport=el('div','dm-ws-viewport'),pager=el('div','dm-ws-pager');

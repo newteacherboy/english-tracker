@@ -54,6 +54,8 @@ test('Classroom Rules balances dictionary cards, flows compatible sections and e
  const pdf=await PDFDocument.load(await full.blob().arrayBuffer());
  assert.equal(pdf.getPageCount(),full.pages.length);
  for(const page of full.pages){
+  assert(page.some(item=>item.value==='DijiMedu'));
+  assert(!page.some(item=>item.value==='ENGLISH'));
   assert(page.some(item=>item.value==='DijiMedu - App Store/Play Store'));
   assert(page.some(item=>/^dijimedu\.com - \d{4}-\d{4}$/.test(item.value)));
   for(const item of page){

@@ -6,14 +6,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   const p=await browser.newPage({viewport,acceptDownloads:true});p.on('pageerror',e=>errors.push(e.message));
   await p.route('https://theme.test/**',async r=>{
    const url=new URL(r.request().url());
-   if(url.pathname==='/')return r.fulfill({contentType:'text/html',body:`<!doctype html><html class="dm-teacher-portal"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="teacher-worksheet.css"><link rel="stylesheet" href="teacher-pages.css"><link rel="stylesheet" href="teacher-theme-pack.css"><dialog id="dmWorksheetDialog"><div class="dm-teacher-page-brand" style="min-height:42px">Diji-Medu Öğretmen Paneli</div><div id="host"></div></dialog><script src="teacher-activity-vocabulary.js"></script><script src="teacher-worksheet-questions.js"></script><script src="teacher-worksheet-pdf.js"></script><script src="teacher-worksheet.js"></script><script src="teacher-theme-pack.js"></script><script>document.getElementById('dmWorksheetDialog').showModal();window.DMWordImagePool={resolve:async(en,tr)=>en==='can'?null:'theme-pack/family-life/page-01.jpg'};DMTeacherThemePack.mount(document.getElementById('host'),{isOwner:()=>true,onBack:()=>{}})</script></html>`});
+   if(url.pathname==='/')return r.fulfill({contentType:'text/html',body:`<!doctype html><html class="dm-teacher-portal"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="teacher-pages.css"><nav id="tpTeacherDock"><button data-route="games">Oyunlar</button></nav><script>sessionStorage.setItem('ing_ogr_token','fixture-teacher');window.dmTeacherPortalMode=true;window.apiURL='/fixture-api';window.DMWordImagePool={resolve:async(en)=>en==='can'?null:'theme-pack/family-life/page-01.jpg'};</script><script src="holiday-splashes/papi-intro.js"></script><script src="teacher-workspace.js"></script></html>`});
+   if(url.pathname==='/fixture-api')return r.fulfill({json:{ok:true}});
    const f=path.resolve(base,'.'+url.pathname);if(!f.startsWith(base+path.sep)||!fs.existsSync(f))return r.fulfill({status:404,body:''});return r.fulfill({path:f});
   });
-  await p.goto('https://theme.test/');await p.getByRole('button',{name:'Föyü Oluştur'}).waitFor();await p.waitForFunction(()=>!document.querySelector('.dm-theme-pack .dm-ws-primary').disabled);
+  await p.goto('https://theme.test/');await p.getByRole('button',{name:'İçerik Oluştur'}).click();await p.getByRole('button',{name:/Görselli Tema Föyü/}).click();await p.getByRole('button',{name:'Föyü Oluştur'}).waitFor();await p.waitForFunction(()=>!document.querySelector('.dm-theme-pack .dm-ws-primary').disabled);
   await p.screenshot({path:'/tmp/theme-pack-setup-'+viewport.width+'.png'});
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByText('1 / 12',{exact:true}).waitFor();
   await p.screenshot({path:'/tmp/theme-pack-preview-'+viewport.width+'.png'});
+  const artwork=await p.evaluate(async()=>{
+   const expected=await window.DMTeacherWorksheet.officialPapi(new AbortController().signal,{transparent:true});
+   const images=[...document.querySelectorAll('.dm-ws-paper image')];
+   const mascot=images.filter(image=>image.getAttribute('href')===expected.value);
+   return {count:mascot.length,header:document.querySelector('.dm-ws-paper text')?.textContent,png:expected.value};
+  });
+  assert.equal(artwork.count,2);
+  assert.equal(artwork.header,'DijiMedu');
+  if(viewport.width===1280)fs.writeFileSync('/tmp/dijimedu-theme-intro-papi.png',Buffer.from(artwork.png.split(',')[1],'base64'));
   if(viewport.width===1280){
    let dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();let d=await dl;const full=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(full.getPageCount(),12);
    await p.getByRole('button',{name:'İçeriği Düzenle'}).click();await p.getByRole('button',{name:'Temel özet'}).click();await p.locator('#dm-theme-reading').check();await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByRole('button',{name:'PDF’yi İndir'}).waitFor();
@@ -33,6 +43,10 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await fullScreen.getByRole('button',{name:'Sonraki sayfa'}).click();
   await fullScreen.getByRole('button',{name:'Kapat ×'}).click();
   await p.waitForFunction(()=>document.querySelector('.dm-theme-pack .dm-ws-pager span')?.textContent.startsWith('2 / '));
+  const paper=p.locator('.dm-ws-viewport .dm-ws-paper');
+  await paper.getByText('DijiMedu',{exact:true}).waitFor();
+  assert.equal(await paper.locator('image[href^="data:image/png"]').count(),2);
+  assert.equal(await paper.getByText('ENGLISH',{exact:true}).count(),0);
   const pilotDownload=p.waitForEvent('download');
   await p.getByRole('button',{name:'PDF’yi İndir'}).click();
   const pilotFile=await (await pilotDownload).path();
