@@ -1,0 +1,675 @@
+{
+  "version": 1,
+  "grade": 4,
+  "unit": 1,
+  "cover": "editions/classroom-rules-cover-v1.jpg",
+  "subtitle": "Sınıf Kuralları",
+  "topics": "İzin isteme • Rica etme • Sınıf yönergeleri • 1–50 arası sayılar",
+  "sources": [
+    {
+      "title": "MEB İngilizce Dersi Öğretim Programı (2018), 4. sınıf, Classroom Rules",
+      "url": "https://mufredat.meb.gov.tr/Dosyalar/201812411191321-İNGİLİZCE%20ÖĞRETİM%20PROGRAMI%20Klasörü.pdf#page=41"
+    }
+  ],
+  "outcomes": [
+    "E4.1.L1–L3 · Kısa ricaları, izin ifadelerini ve basit sınıf yönergelerini anlayabilme.",
+    "E4.1.L4 · 1–50 arası sayıları duyduğunda tanıyabilme.",
+    "E4.1.S1–S3 · İzin isteyip verebilme, basit ricada bulunabilme ve sınıf yönergelerine sözlü karşılık verebilme.",
+    "E4.1.S4 · Elli sayısına kadar sayabilme."
+  ],
+  "priority": [
+    "board",
+    "book",
+    "chair",
+    "crayon",
+    "desk",
+    "dictionary",
+    "door",
+    "eraser",
+    "glue",
+    "map",
+    "notebook",
+    "pen",
+    "pencil",
+    "pencil case",
+    "pencil sharpener",
+    "ruler",
+    "school bag",
+    "scissors",
+    "table",
+    "window"
+  ],
+  "phraseGroups": [
+    {
+      "title": "İzin iste / Ask for permission",
+      "examples": [
+        [
+          "May I come in?",
+          "İçeri girebilir miyim?"
+        ],
+        [
+          "Can I open the window?",
+          "Pencereyi açabilir miyim?"
+        ],
+        [
+          "Yes, you can.",
+          "Evet, açabilirsin."
+        ],
+        [
+          "Sorry, not right now.",
+          "Üzgünüm, şu anda olmaz."
+        ]
+      ]
+    },
+    {
+      "title": "Rica et / Make a request",
+      "examples": [
+        [
+          "Give me the ruler, please.",
+          "Cetveli verir misin, lütfen?"
+        ],
+        [
+          "The glue, please.",
+          "Yapıştırıcıyı alabilir miyim, lütfen?"
+        ],
+        [
+          "Here you are.",
+          "Buyur."
+        ],
+        [
+          "Say that again, please.",
+          "Bir daha söyler misin, lütfen?"
+        ]
+      ]
+    },
+    {
+      "title": "Yönerge ver / Give an instruction",
+      "examples": [
+        [
+          "Look at the board, please.",
+          "Lütfen tahtaya bak."
+        ],
+        [
+          "Turn off the lights, please.",
+          "Lütfen ışıkları kapat."
+        ],
+        [
+          "Go back to your place, please.",
+          "Lütfen yerine dön."
+        ],
+        [
+          "Be quiet, please.",
+          "Lütfen sessiz ol."
+        ]
+      ]
+    }
+  ],
+  "grammar": [
+    {
+      "title": "Can I …? / May I …?",
+      "intro": "Bir şeyi kendin yapmak için izin isterken Can I veya May I ile başla. Ardından eylemin yalın hâlini kullan. May I nazik bir izin isteme kalıbıdır.",
+      "rows": [
+        [
+          "Can I + open + the door?",
+          "Kapıyı açabilir miyim?"
+        ],
+        [
+          "May I + join + the game?",
+          "Oyuna katılabilir miyim?"
+        ],
+        [
+          "Yes, you can. / Of course.",
+          "Evet, yapabilirsin. / Elbette."
+        ],
+        [
+          "Sorry, not right now.",
+          "Üzgünüm, şu anda olmaz."
+        ]
+      ],
+      "tip": "Can I open the door? sorusunda kapıyı açmak isteyen kişi konuşandır. Can I to open …? yerine Can I open …? de."
+    },
+    {
+      "title": "Open the window, please.",
+      "intro": "Basit bir yönergeye fiille başla. Rica ederken please kullan. Olumsuz yönergeyi Don’t + fiilin yalın hâliyle kur.",
+      "rows": [
+        [
+          "Open your book, please.",
+          "Lütfen kitabını aç."
+        ],
+        [
+          "Please turn on the lights.",
+          "Lütfen ışıkları aç."
+        ],
+        [
+          "Don’t run in the classroom.",
+          "Sınıfta koşma."
+        ],
+        [
+          "Give me the eraser, please. — Here you are.",
+          "Silgiyi verir misin, lütfen? — Buyur."
+        ]
+      ],
+      "tip": "May I open the window? izin ister. Open the window, please. pencereyi açması için karşındakine söylenir."
+    },
+    {
+      "title": "Say it and count it",
+      "intro": "Sayıları gruplar hâlinde söyle. 21–49 arasındaki birleşik sayıların onlar ve birler kısmı arasına kısa çizgi gelir.",
+      "rows": [
+        [
+          "13 thirteen / 30 thirty",
+          "On üç / otuz"
+        ],
+        [
+          "14 fourteen / 40 forty",
+          "On dört / kırk"
+        ],
+        [
+          "26 twenty-six / 38 thirty-eight",
+          "Yirmi altı / otuz sekiz"
+        ],
+        [
+          "49 forty-nine / 50 fifty",
+          "Kırk dokuz / elli"
+        ]
+      ],
+      "tip": "13 ve 30’u dinlerken son bölüme dikkat et: thirteen ve thirty."
+    }
+  ],
+  "dialogues": [
+    {
+      "title": "Kapıda / At the door",
+      "lines": [
+        "Ada: May I come in?",
+        "Teacher: Yes, you can. Open your book, please.",
+        "Ada: Of course. What page?",
+        "Teacher: Page twenty-four."
+      ]
+    },
+    {
+      "title": "Resim masasında / At the art table",
+      "lines": [
+        "Bora: Give me the scissors, please.",
+        "Deniz: Here you are.",
+        "Bora: Thank you. Can I take the glue, too?",
+        "Deniz: Of course."
+      ]
+    }
+  ],
+  "reading": {
+    "title": "The class poster",
+    "illustration": "editions/classroom-rules-reading-v1.jpg",
+    "text": "Today is poster day. Ada is at the door. “May I come in?” she asks. “Of course,” says the teacher. Ada sits next to Bora. “Give me the glue, please,” says Bora. Ada hands him the glue. The teacher says, “Look at the board, please. Write your rule and draw a picture.” Ada writes “Don’t run in the classroom.” Bora draws a picture. The teacher puts the poster next to number thirty-four.",
+    "questions": [
+      [
+        "Who asks for permission to come in?",
+        "Ada."
+      ],
+      [
+        "What does Bora ask Ada for?",
+        "The glue."
+      ],
+      [
+        "What rule does Ada write?",
+        "Don’t run in the classroom."
+      ],
+      [
+        "What number is next to the poster?",
+        "Thirty-four (34)."
+      ]
+    ]
+  },
+  "listening": {
+    "title": "A message for the class",
+    "text": "Teacher: Open your book at page forty, please. / Ece: May I take my pencil case? / Teacher: Yes, you can. / Ece: Give me the ruler, please, Ali. / Ali: Here you are. / Teacher: Look at the board. There are thirteen words.",
+    "questions": [
+      [
+        "Which page? A) 14  B) 40",
+        "B · 40"
+      ],
+      [
+        "What does Ece ask to take? A) Her school bag  B) Her pencil case",
+        "B · Her pencil case"
+      ],
+      [
+        "What does Ece ask Ali for? A) A ruler  B) An eraser",
+        "A · A ruler"
+      ],
+      [
+        "How many words? A) 13  B) 30",
+        "A · 13"
+      ]
+    ]
+  },
+  "speaking": {
+    "title": "Pair work / Eşli konuşma",
+    "task": "A: Derse geç kaldın. İçeri girmek için izin iste. Sonra arkadaşından bir kalem rica et. B: Önce izin ver, sonra kalemi uzat ve karşılık ver. Rolleri değiştirin. Son turda öğretmen rastgele bir sayı söylesin. Arkadaşın sayıyı İngilizce tekrar etsin.",
+    "model": "May I come in? — Yes, you can. / Give me the pencil, please. — Here you are."
+  },
+  "writing": {
+    "title": "Make a class poster",
+    "task": "Sınıf posteri için iki kısa olumlu ve bir olumsuz yönerge yaz. Olumlu yönergelerden birinde please kullan. Son satırda sınıfındaki bir eşyayı say ve sayıyı İngilizce yaz.",
+    "model": "Open your book, please. / Look at the board. / Don’t run in the classroom. / Twenty chairs."
+  },
+  "practice": {
+    "title": "Vocabulary & language practice",
+    "questions": [
+      [
+        "Put the words in order: I / May / in / come / ?",
+        "May I come in?"
+      ],
+      [
+        "Complete the reply: “Give me the ruler, please.” — “Here ___ are.”",
+        "you"
+      ],
+      [
+        "Make it negative: Run in the classroom.",
+        "Don’t run in the classroom."
+      ],
+      [
+        "Complete with open or close: It is hot. ___ the window, please.",
+        "Open"
+      ],
+      [
+        "Write 43 in words.",
+        "forty-three"
+      ],
+      [
+        "What do you use to sharpen a pencil?",
+        "a pencil sharpener"
+      ],
+      [
+        "The room is dark. Complete: Turn ___ the lights, please.",
+        "on"
+      ],
+      [
+        "Write one polite request for an eraser.",
+        "Give me the eraser, please. (Örnek)"
+      ]
+    ]
+  },
+  "assessment": {
+    "title": "Classroom Rules / Unit check",
+    "questions": [
+      [
+        "You are outside your classroom. Which question asks for permission?",
+        "B · May I come in?",
+        [
+          "Open the door.",
+          "May I come in?",
+          "Here you are."
+        ]
+      ],
+      [
+        "Mina asks, “Give me the glue, please.” Which answer fits as you hand it to her?",
+        "A · Here you are.",
+        [
+          "Here you are.",
+          "Be quiet.",
+          "Come in."
+        ]
+      ],
+      [
+        "The class poster says “Don’t run.” Which rule does this express?",
+        "C · Walk in the classroom.",
+        [
+          "Open the door.",
+          "Sit at your desk.",
+          "Walk in the classroom."
+        ]
+      ],
+      [
+        "There are fourteen books and thirteen pencils. How many items are there in total?",
+        "A · twenty-seven",
+        [
+          "twenty-seven",
+          "thirty",
+          "forty"
+        ]
+      ],
+      [
+        "The teacher says, “Look at the board.” What should you look at?",
+        "B · The board.",
+        [
+          "Your ruler.",
+          "The board.",
+          "Your book."
+        ]
+      ],
+      [
+        "Which pair is about permission?",
+        "C · Can I go out? — Sorry, not right now.",
+        [
+          "Close the door. — Here you are.",
+          "Give me the book. — Here you are.",
+          "Can I go out? — Sorry, not right now."
+        ]
+      ]
+    ]
+  },
+  "glossary": [
+    {
+      "title": "Sınıf eşyaları",
+      "entries": [
+        [
+          "board",
+          "tahta"
+        ],
+        [
+          "book",
+          "kitap"
+        ],
+        [
+          "chair",
+          "sandalye"
+        ],
+        [
+          "crayon",
+          "boya kalemi"
+        ],
+        [
+          "desk",
+          "sıra"
+        ],
+        [
+          "dictionary",
+          "sözlük"
+        ],
+        [
+          "door",
+          "kapı"
+        ],
+        [
+          "eraser",
+          "silgi"
+        ],
+        [
+          "glue",
+          "yapıştırıcı"
+        ],
+        [
+          "map",
+          "harita"
+        ],
+        [
+          "notebook",
+          "defter"
+        ],
+        [
+          "pen",
+          "tükenmez kalem"
+        ],
+        [
+          "pencil",
+          "kurşun kalem"
+        ],
+        [
+          "pencil case",
+          "kalemlik"
+        ],
+        [
+          "pencil sharpener",
+          "kalemtıraş"
+        ],
+        [
+          "ruler",
+          "cetvel"
+        ],
+        [
+          "school bag",
+          "okul çantası"
+        ],
+        [
+          "scissors",
+          "makas"
+        ],
+        [
+          "table",
+          "masa"
+        ],
+        [
+          "window",
+          "pencere"
+        ]
+      ]
+    },
+    {
+      "title": "Sınıf eylemleri",
+      "entries": [
+        [
+          "join",
+          "katılmak"
+        ],
+        [
+          "leave",
+          "ayrılmak"
+        ],
+        [
+          "stay",
+          "kalmak"
+        ],
+        [
+          "take",
+          "almak"
+        ],
+        [
+          "turn on",
+          "açmak"
+        ],
+        [
+          "turn off",
+          "kapatmak"
+        ]
+      ]
+    },
+    {
+      "title": "1–25 arası sayılar",
+      "entries": [
+        [
+          "1. one",
+          "bir"
+        ],
+        [
+          "2. two",
+          "iki"
+        ],
+        [
+          "3. three",
+          "üç"
+        ],
+        [
+          "4. four",
+          "dört"
+        ],
+        [
+          "5. five",
+          "beş"
+        ],
+        [
+          "6. six",
+          "altı"
+        ],
+        [
+          "7. seven",
+          "yedi"
+        ],
+        [
+          "8. eight",
+          "sekiz"
+        ],
+        [
+          "9. nine",
+          "dokuz"
+        ],
+        [
+          "10. ten",
+          "on"
+        ],
+        [
+          "11. eleven",
+          "on bir"
+        ],
+        [
+          "12. twelve",
+          "on iki"
+        ],
+        [
+          "13. thirteen",
+          "on üç"
+        ],
+        [
+          "14. fourteen",
+          "on dört"
+        ],
+        [
+          "15. fifteen",
+          "on beş"
+        ],
+        [
+          "16. sixteen",
+          "on altı"
+        ],
+        [
+          "17. seventeen",
+          "on yedi"
+        ],
+        [
+          "18. eighteen",
+          "on sekiz"
+        ],
+        [
+          "19. nineteen",
+          "on dokuz"
+        ],
+        [
+          "20. twenty",
+          "yirmi"
+        ],
+        [
+          "21. twenty-one",
+          "yirmi bir"
+        ],
+        [
+          "22. twenty-two",
+          "yirmi iki"
+        ],
+        [
+          "23. twenty-three",
+          "yirmi üç"
+        ],
+        [
+          "24. twenty-four",
+          "yirmi dört"
+        ],
+        [
+          "25. twenty-five",
+          "yirmi beş"
+        ]
+      ]
+    },
+    {
+      "title": "26–50 arası sayılar",
+      "entries": [
+        [
+          "26. twenty-six",
+          "yirmi altı"
+        ],
+        [
+          "27. twenty-seven",
+          "yirmi yedi"
+        ],
+        [
+          "28. twenty-eight",
+          "yirmi sekiz"
+        ],
+        [
+          "29. twenty-nine",
+          "yirmi dokuz"
+        ],
+        [
+          "30. thirty",
+          "otuz"
+        ],
+        [
+          "31. thirty-one",
+          "otuz bir"
+        ],
+        [
+          "32. thirty-two",
+          "otuz iki"
+        ],
+        [
+          "33. thirty-three",
+          "otuz üç"
+        ],
+        [
+          "34. thirty-four",
+          "otuz dört"
+        ],
+        [
+          "35. thirty-five",
+          "otuz beş"
+        ],
+        [
+          "36. thirty-six",
+          "otuz altı"
+        ],
+        [
+          "37. thirty-seven",
+          "otuz yedi"
+        ],
+        [
+          "38. thirty-eight",
+          "otuz sekiz"
+        ],
+        [
+          "39. thirty-nine",
+          "otuz dokuz"
+        ],
+        [
+          "40. forty",
+          "kırk"
+        ],
+        [
+          "41. forty-one",
+          "kırk bir"
+        ],
+        [
+          "42. forty-two",
+          "kırk iki"
+        ],
+        [
+          "43. forty-three",
+          "kırk üç"
+        ],
+        [
+          "44. forty-four",
+          "kırk dört"
+        ],
+        [
+          "45. forty-five",
+          "kırk beş"
+        ],
+        [
+          "46. forty-six",
+          "kırk altı"
+        ],
+        [
+          "47. forty-seven",
+          "kırk yedi"
+        ],
+        [
+          "48. forty-eight",
+          "kırk sekiz"
+        ],
+        [
+          "49. forty-nine",
+          "kırk dokuz"
+        ],
+        [
+          "50. fifty",
+          "elli"
+        ]
+      ]
+    }
+  ]
+}

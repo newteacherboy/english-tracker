@@ -35,3 +35,6 @@
 }
 #dmWorksheetDialog .dm-theme-pack[data-view="preview"] .dm-ws-viewer{min-height:0;height:100%}
 #dmWorksheetDialog .dm-theme-pack[data-view="preview"] .dm-ws-paper{width:min(100%,540px,70.7cqh)}
+#dmWorksheetDialog .dm-theme-presets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#dmWorksheetDialog .dm-theme-presets button{white-space:normal}
+.dm-theme-print-frame{position:fixed;left:-9999px;width:1px;height:1px;border:0}
