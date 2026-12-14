@@ -928,15 +928,24 @@
     else if(previousTab==='home')teacherHomeShow();
     else teacherDestination(previousTab);
    };
-   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v817');
-   await openBoard({openLesson,onClose,editionPage:async(book,page)=>{
+   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v818');
+   async function editionAsset(book,page,kind,signal){
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
+    const timeout=AbortSignal.timeout(23000);
+    const requestSignal=signal ? AbortSignal.any([signal,timeout]) : timeout;
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
-      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,page,t:token}),
-      signal:AbortSignal.timeout(23000)
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,page,kind,t:token}),
+      signal:requestSignal
     });
-    if(!response.ok||!isCurrent()||!response.headers.get('content-type')?.startsWith('image/webp'))throw Error('Sayfa açılamadı.');
-    const blob=await response.blob();
+    const mime=kind==='audio'?'audio/mpeg':'image/webp';
+    if(!response.ok||!isCurrent()||!response.headers.get('content-type')?.startsWith(mime)){
+      throw Error(kind==='audio'?'Kayıt açılamadı.':'Sayfa açılamadı.');
+    }
+    return response.blob();
+   }
+   await openBoard({openLesson,onClose,editionAudio:(book,track,signal)=>editionAsset(book,track,'audio',signal),
+    editionPage:async(book,page)=>{
+    const blob=await editionAsset(book,page,'page');
     return new Promise((resolve,reject)=>{
       const reader=new FileReader();
       reader.onload=()=>resolve(reader.result);

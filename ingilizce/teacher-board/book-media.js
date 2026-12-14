@@ -1,3 +1,5 @@
+import {answerPlacements, stepsInArea} from './answer-placements.js?v=818';
+
 let catalogPromise;
 export const boardEditions = {
   '4': [['4m','MEB Kitabı'], ['4','Pasifik Yayınları']],
@@ -11,8 +13,8 @@ const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let pdfEngine;
 
 export async function mediaForBook(book) {
-  if (['11','11y','12','4m','7m','8m','7c'].includes(book)) {
-    const response=await fetch(new URL('./edition-'+book+'.json?v=815',import.meta.url));
+  if (['11','11y','12','4m','7m','8','8m','7c'].includes(book)) {
+    const response=await fetch(new URL('./edition-'+book+'.json?v=818',import.meta.url));
     if(!response.ok)throw Error('Kitap dizini yüklenemedi.');
     return {...await response.json(),edition:book!=='7c'};
   }
@@ -106,22 +108,46 @@ export function viewMedia(shell, records, trigger) {
     link.textContent = label;
     return link;
   };
-  function show(record, source = record.url) {
+  let playbackRequest;
+  let objectUrl;
+  function clearPlayback() {
+    playbackRequest?.abort();
+    if (objectUrl) URL.revokeObjectURL(objectUrl);
+    objectUrl = undefined;
+  }
+  function show(record, source = record.url, useBookAudio = true) {
+    clearPlayback();
     title.textContent = record.title;
     const media = /\.(mp3|m4a|ogg|wav|mp4|webm)(?:[?#]|$)/i.exec(source)?.[1]?.toLowerCase();
-    if (media) {
+    if (media || (useBookAudio && record.loadAudio)) {
       const element = document.createElement(['mp4','webm'].includes(media) ? 'video' : 'audio');
       element.controls = true;
       element.autoplay = true;
       element.playsInline = true;
       element.setAttribute('aria-label', record.title);
-      element.src = source;
       const message = document.createElement('p');
       message.setAttribute('role','status');
       element.addEventListener('error', () => {
         message.textContent = 'Kayıt yüklenemedi. Diğer oynatıcıyı veya EBA bağlantısını deneyin.';
       }, {once:true});
       player.replaceChildren(element, message);
+      if (useBookAudio && record.loadAudio) {
+        playbackRequest = new AbortController();
+        const {signal} = playbackRequest;
+        message.textContent = 'Kayıt yükleniyor…';
+        record.loadAudio(signal).then(blob => {
+          if (signal.aborted) return;
+          objectUrl = URL.createObjectURL(blob);
+          element.src = objectUrl;
+          message.textContent = '';
+        }).catch(() => {
+          if (signal.aborted) return;
+          message.textContent = 'Kayıt yüklenemedi.';
+          player.append(button('Alternatif kaydı aç', () => show(record, record.url, false)));
+        });
+      } else {
+        element.src = source;
+      }
     } else {
       const frame = document.createElement('iframe');
       frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
@@ -159,6 +185,7 @@ export function viewMedia(shell, records, trigger) {
   };
   dialog.dismiss = (restoreFocus = true) => {
     shell.inert = false;
+    clearPlayback();
     dialog.remove();
     if (restoreFocus && trigger?.isConnected) trigger.focus({preventScroll:true});
   };
@@ -168,7 +195,7 @@ export function viewMedia(shell, records, trigger) {
   setCompact(false);
 }
 
-export function mountBookMedia(shell, data, theme, page, area) {
+export function mountBookMedia(shell, data, theme, page, area, editionAudio) {
   const current = page.mediaPage || data?.pages?.[page.number];
   const paper = shell.querySelector('.tb-original');
   const footer = shell.querySelector('.tb-footer');
@@ -207,7 +234,10 @@ export function mountBookMedia(shell, data, theme, page, area) {
     const candidates = (current?.media ?? []).filter(item => caption && captionKey(item.title) === caption);
     const matching = new Map(candidates.map(item => [item.url, item]));
     const replacement = material.url === material.eba && matching.size === 1 ? candidates[0] : null;
-    const record = replacement ? {...material,...replacement} : material;
+    const record = replacement ? {...material,...replacement} : {...material};
+    if (data?.assetBook && record.track && editionAudio) {
+      record.loadAudio = signal => editionAudio(data.assetBook, record.track, signal);
+    }
     const clickableCaption = record.listenRect && isInArea(record.listenRect);
     if (isInArea(record.rect)) materialLink(record, record.rect, 'g2-qr');
     if (clickableCaption) materialLink(record, record.listenRect, 'g2-qr tb-listen-target');
@@ -247,11 +277,13 @@ const editions = {
   '12':[['Notifier','1BnPrNKAveDSjnijtgRd9ICTP_K5q_QiY']],
   4:[['Pasifik','18Zj6Yf-SIaisXB1XvQ4s80oVLNYXDpLr'],['MEB','1-pJZzd5D03v6IKIoLl3ebFVSFhJme5hn']],
   7:[['Bilim ve Kültür','1s2ml38XTbxcdbSWnLfkcWv19MfJgSPn4'],['MEB 2025–26','1SSC4_qpWFqBMc6xLWwQSk4otEMFRd3ot']],
-  8:[['MEB','1VcNjQGQQBzhkgFDBsI-SkiRGVtMe9HaK'],['Bilim ve Kültür 2025–26','1BNo5sFOfuXbp6Z7H_Cze7qyKiCAEOrTo']],
+  8:[['MEB','1VcNjQGQQBzhkgFDBsI-SkiRGVtMe9HaK'],['Bilim ve Kültür 2025–26','1SXdk_3FU-GUOz5XcWV3f6z64F3vuCp1e']],
   '7c':[['ÇYDEM 7','1T9CVKmhjAX4HUSDiZUotuNgR2zFQIbLg']]
 };
 function listening(key) {
+  if (key === '8m') return 'https://www.ingilizcedilbilgisi.net/8-sinif-ingilizce-dinleme-metinleri/';
   key=key.replace(/[my]$/,'');
+  if (key === '8') return 'https://drive.google.com/file/d/1iHTKHhDeD-Jq683jRbu8tqRuZxOz_2Wt/view';
   const slug = ['5a','5b'].includes(key) ? '-cydem-5' : /^\d+$/.test(key) ? key : '';
   return slug && 'https://www.ingilizcedilbilgisi.net/'+slug+'-sinif-ingilizce-dinleme-metinleri/';
 }
@@ -360,6 +392,16 @@ function reference(key,n){
   if(key==='8' && [9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,2,3,4,5,6,7,8].includes(n))return 'https://www.testyurdu.com/8-sinif-ingilizce-ders-kitabi-cevaplari-bilim-ve-kultur-yayinlari/sayfa-'+n+'/';
   return grouped[key]?.find(([a,b])=>n>=a&&n<=b)?.[2];
 }
+function expandAnswerLines(lines) {
+  return lines.flatMap(line=>{
+    const [body]=line.split(' · ').slice(-1);
+    const entries=body.split(/,\s*/);
+    if(entries.length<2||!entries.every(value=>/^([a-z]|\d+)[-–](?:[a-z]|\d+)$/i.test(value)))return [line];
+    const prefix=line.slice(0,line.length-body.length);
+    return entries.map(value=>prefix+value);
+  });
+}
+
 export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswers,layoutPage,sound,source}){
   const footer=shell.querySelector('.tb-footer'), workspace=shell.querySelector('.tb-workspace');
   const id=bookKey+'/'+page.number, index=page.areas.indexOf(area);
@@ -381,29 +423,92 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     return teacherAnswers.get(key);
   }
   const state=stateFor(index);
+  const placement=answerPlacements[id];
+  const pageState=stateFor(-1);
+  const revealed=pageState.revealed ??= new Set();
+  const shownExamples=pageState.shownExamples ??= new Set();
+  const placedAnswers=stepsInArea(placement?.answers ?? [],area);
+  const placedExamples=stepsInArea(placement?.examples ?? [],area);
+  const paper=shell.querySelector('.tb-original');
+  const targets=new Map();
+
+  function paintPlacements() {
+    for (const [step,nodes] of targets) {
+      const show=revealed.has(step)||shownExamples.has(step);
+      nodes.forEach(({node,text})=>{
+        node.textContent=show?text:'';
+        node.classList.toggle('tb-answer-visible',show);
+        node.setAttribute('aria-label',step.label+(show?' · '+text:' · Cevabı göster'));
+      });
+    }
+  }
+  function mountPlacements(steps,example) {
+    for (const step of steps) {
+      const nodes=step.marks.map(({text,rect:[x,y,w,h]})=>{
+        const node=button('',event=>{
+          event.stopPropagation();
+          if (!(example?shownExamples:revealed).has(step)) {
+            (example?shownExamples:revealed).add(step);
+            sound();
+          }
+          refresh();
+        });
+        node.className='tb-answer-mark';
+        Object.assign(node.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});
+        paper.append(node);
+        return {node,text};
+      });
+      targets.set(step,nodes);
+    }
+  }
   const sample=(s,i)=>s.sample||examples[(page.number+i+1+s.example)%examples.length];
-  const lines=()=>state.lines.length?state.lines:stateFor(-1).lines.length?stateFor(-1).lines:answers[id]||[];
+  const originalLines=expandAnswerLines(answers[id] ?? []);
+  const lines=()=>state.lines.length?state.lines:
+    (!area||page.areas.length===1)?originalLines:[];
+  const usePlacements=()=>!state.lines.length&&placedAnswers.length>0;
   const reveal=button('',()=>{
-    if(!lines().length)return;
-    state.shown=state.shown%lines().length+1;
-    note.textContent=(state.lines.length&&area?'Bölüm':'Sayfa '+page.number)+'\n'+lines().slice(0,state.shown).join('\n');
+    if(usePlacements()){
+      const next=placedAnswers.find(step=>!revealed.has(step));
+      if(!next)return;
+      revealed.add(next);
+      note.replaceChildren();
+    } else {
+      if(state.shown>=lines().length)return;
+      state.shown++;
+      note.textContent=(area?'Bölüm':'Sayfa '+page.number)+'\n'+lines().slice(0,state.shown).join('\n');
+    }
     sound();refresh();
   });
   reveal.className='g2-step';
   const example=button('Örnek göster',()=>showExample(state,index));
   function showExample(s,i){
-    clearMask();note.textContent=(s.sample?'Örnek':'Tema örneği')+'\n'+sample(s,i);
+    clearMask();
+    const placed=stepsInArea(placement?.examples ?? [],page.areas[i]);
+    if (!s.sample && placed.length) {
+      const next=placed.find(step=>!shownExamples.has(step));
+      if (!next) return;
+      shownExamples.add(next);
+      note.replaceChildren();
+      refresh();
+    } else {
+      note.textContent=(s.sample?'Örnek':'Tema örneği')+'\n'+sample(s,i);
+    }
     s.example++;sound();
   }
   example.className='g2-step g2-example';
   function refresh(){
-    reveal.hidden=!lines().length;
-    reveal.textContent='Cevabı göster '+state.shown+'/'+lines().length;
+    const total=usePlacements()?placedAnswers.length:lines().length;
+    const count=usePlacements()?placedAnswers.filter(step=>revealed.has(step)).length:Math.min(state.shown,total);
+    reveal.hidden=!total;
+    reveal.disabled=count>=total;
+    reveal.textContent='Cevapları göster '+count+'/'+total;
+    paintPlacements();
     editor.textContent=state.lines.length||state.sample?'Düzenle':'Yanıt ekle';
     layoutPage();
   }
   const reset=button('Sıfırla',()=>{
     for(const [key,s] of teacherAnswers)if(key.startsWith(id+'/'))s.shown=s.example=0;
+    revealed.clear();shownExamples.clear();
     clearMask();note.replaceChildren();refresh();
   });
   const editor=button('Yanıt ekle',()=>{
@@ -495,7 +600,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     last.className='g2-step';group.append(last);
   }
   if(keyUrl) {
-    const keyButton=button('Cevapları göster',()=>{
+    const keyButton=button('Cevap anahtarı',()=>{
       viewMedia(shell,[{title:'Cevap anahtarı · Sayfa '+page.number,url:keyUrl}],keyButton);
     });
     keyButton.className='g2-step';
@@ -518,6 +623,8 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   panel.onclick=()=>more.open=false;
   group.append(example,more);
   footer.insertBefore(group,footer.querySelector('.tb-zoom'));
+  mountPlacements(placedAnswers,false);
+  mountPlacements(placedExamples,true);
   if(!area&&page.areas.length){
     const space=shell.querySelector('.tb-paper-space');
     space.classList.add('g2-ready');
@@ -525,13 +632,26 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     side.className='g2-actions tb-step-list';
     page.areas.forEach((item,i)=>{
       const s=stateFor(i);
+      const items=stepsInArea(placement?.answers ?? [],item);
       const step=button('',()=>{
-        if(!s.lines.length)return showExample(s,i);
-        s.shown=s.shown%s.lines.length+1;
-        note.textContent=s.lines.slice(0,s.shown).join('\n');sound();
+        if(s.lines.length){
+          if(s.shown>=s.lines.length)return;
+          s.shown++;
+          note.textContent=s.lines.slice(0,s.shown).join('\n');
+          sound();
+        } else if(items.length){
+          const next=items.find(answer=>!revealed.has(answer));
+          if(!next)return;
+          revealed.add(next);
+          note.replaceChildren();
+          refresh();
+          sound();
+        } else {
+          showExample(s,i);
+        }
       });
-      step.textContent=(i+1)+' · '+(s.lines.length?'Cevabı göster':'Örnek göster');
-      step.className='g2-step'+(s.lines.length?'':' g2-example');
+      step.textContent=(i+1)+' · '+(s.lines.length||items.length?'Cevapları göster':'Örnek göster');
+      step.className='g2-step'+(s.lines.length||items.length?'':' g2-example');
       side.append(step);
     });
     space.append(side);
