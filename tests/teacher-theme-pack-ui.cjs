@@ -12,12 +12,15 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await p.goto('https://theme.test/');await p.getByRole('button',{name:'Föyü Oluştur'}).waitFor();await p.waitForFunction(()=>!document.querySelector('.dm-theme-pack .dm-ws-primary').disabled);
   await p.screenshot({path:'/tmp/theme-pack-setup-'+viewport.width+'.png'});
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByText('1 / 14',{exact:true}).waitFor();
+  await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByText('1 / 12',{exact:true}).waitFor();
   await p.screenshot({path:'/tmp/theme-pack-preview-'+viewport.width+'.png'});
   if(viewport.width===1280){
-   let dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();let d=await dl;const full=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(full.getPageCount(),14);
-   await p.getByRole('button',{name:'İçeriği Düzenle'}).click();await p.getByRole('button',{name:'Temel özet'}).click();await p.locator('#dm-theme-reading').check();await p.locator('#dm-theme-key').check();await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByRole('button',{name:'PDF’yi İndir'}).waitFor();
-   dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();d=await dl;const part=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(part.getPageCount(),10); // 1+2+1+4+1+1
+   let dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();let d=await dl;const full=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(full.getPageCount(),12);
+   await p.getByRole('button',{name:'İçeriği Düzenle'}).click();await p.getByRole('button',{name:'Temel özet'}).click();await p.locator('#dm-theme-reading').check();await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByRole('button',{name:'PDF’yi İndir'}).waitFor();
+   dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();d=await dl;const part=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(part.getPageCount(),9);
+   dl=p.waitForEvent('download');await p.getByRole('button',{name:'Cevap Anahtarını İndir'}).click();d=await dl;
+   assert.match(d.suggestedFilename(),/-Cevap-Anahtari\.pdf$/);
+   const key=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(key.getPageCount(),1);
   }
   await p.getByRole('button',{name:'İçeriği Düzenle'}).click();await p.getByRole('button',{name:'4. sınıf',exact:true}).click();
   await p.getByRole('button',{name:'Tam kapsamlı kitapçık'}).click();
@@ -34,7 +37,12 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
   await p.getByRole('button',{name:'PDF’yi İndir'}).click();
   const pilotFile=await (await pilotDownload).path();
   const pilotPdf=await PDFDocument.load(fs.readFileSync(pilotFile));
-  assert(pilotPdf.getPageCount()>=14&&pilotPdf.getPageCount()<=20);
+  assert.equal(pilotPdf.getPageCount(),12);
+  const keyDownload=p.waitForEvent('download');
+  await p.getByRole('button',{name:'Cevap Anahtarını İndir'}).click();
+  const keyFile=await keyDownload;
+  assert.match(keyFile.suggestedFilename(),/-Cevap-Anahtari\.pdf$/);
+  assert.equal((await PDFDocument.load(fs.readFileSync(await keyFile.path()))).getPageCount(),1);
   fs.copyFileSync(pilotFile,'/tmp/theme-pack-classroom-'+viewport.width+'.pdf');
   await p.getByRole('button',{name:'İçeriği Düzenle'}).click();
   if(viewport.width>760)await p.getByRole('button',{name:'3. Cartoon Characters'}).click();else await p.locator('.dm-theme-mobile').selectOption('3');

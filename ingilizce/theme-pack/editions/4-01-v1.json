@@ -291,28 +291,58 @@
     "title": "Classroom Rules / Unit check",
     "questions": [
       [
-        "You are outside your classroom. Which question asks for permission? A) Open the door. B) May I come in? C) Here you are.",
-        "B · May I come in?"
+        "You are outside your classroom. Which question asks for permission?",
+        "B · May I come in?",
+        [
+          "Open the door.",
+          "May I come in?",
+          "Here you are."
+        ]
       ],
       [
-        "Mina asks, “Give me the glue, please.” Which answer fits as you hand it to her? A) Here you are. B) Be quiet. C) Come in.",
-        "A · Here you are."
+        "Mina asks, “Give me the glue, please.” Which answer fits as you hand it to her?",
+        "A · Here you are.",
+        [
+          "Here you are.",
+          "Be quiet.",
+          "Come in."
+        ]
       ],
       [
-        "The class poster says “Don’t run.” Which rule does this express? A) Open the door. B) Sit at your desk. C) Walk in the classroom.",
-        "C · Walk in the classroom."
+        "The class poster says “Don’t run.” Which rule does this express?",
+        "C · Walk in the classroom.",
+        [
+          "Open the door.",
+          "Sit at your desk.",
+          "Walk in the classroom."
+        ]
       ],
       [
-        "There are fourteen books and thirteen pencils. How many items are there in total? A) twenty-seven B) thirty C) forty",
-        "A · twenty-seven"
+        "There are fourteen books and thirteen pencils. How many items are there in total?",
+        "A · twenty-seven",
+        [
+          "twenty-seven",
+          "thirty",
+          "forty"
+        ]
       ],
       [
-        "The teacher says, “Look at the board.” What should you look at? A) Your ruler. B) The board. C) Your book.",
-        "B · The board."
+        "The teacher says, “Look at the board.” What should you look at?",
+        "B · The board.",
+        [
+          "Your ruler.",
+          "The board.",
+          "Your book."
+        ]
       ],
       [
-        "Which pair is about permission? A) Close the door. — Here you are. B) Give me the book. — Here you are. C) Can I go out? — Sorry, not right now.",
-        "C · Can I go out? — Sorry, not right now."
+        "Which pair is about permission?",
+        "C · Can I go out? — Sorry, not right now.",
+        [
+          "Close the door. — Here you are.",
+          "Give me the book. — Here you are.",
+          "Can I go out? — Sorry, not right now."
+        ]
       ]
     ]
   },

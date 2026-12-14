@@ -36,31 +36,41 @@ test('workspace retains first two content producers and registers third',()=>{
  const source=fs.readFileSync('ingilizce/teacher-workspace.js','utf8');
  assert.match(source,/card\('Çalışma Kâğıdı'/);assert.match(source,/card\('Ders Anlatım Föyü'/);assert.match(source,/card\('Görselli Tema Föyü'/);
 });
-test('Classroom Rules pilot has a selectable reading passage, listening script and unit test',async()=>{
+test('Classroom Rules balances dictionary cards, flows compatible sections and exports a separate answer key',async()=>{
  const theme=catalog.find(t=>t.grade===4&&t.unit===1);
  const edition=require('../ingilizce/theme-pack/editions/4-01-v1.json');
  const data=core.selection(theme,25,edition);
  assert.equal(data.words.length,25);
  assert.equal(data.words[0].en,'board');
  assert.equal(data.words.findIndex(w=>w.en==='window'),19);
- const labels=core.EDITORIAL_SECTIONS.map(([id])=>id);
- const render=ids=>core.compose({theme,edition,selected:new Set(ids),data},factory);
+ const labels=core.EDITORIAL_SECTIONS.map(([id])=>id).filter(id=>id!=='key');
+ const render=(ids,answerOnly=false)=>core.compose({theme,edition,selected:new Set(ids),data,answerOnly},factory);
  const full=render(labels);
- assert.deepEqual([...new Set(full.pageSections.map(p=>p.section))],labels);
- assert(full.pages.length>=14&&full.pages.length<=20);
+ assert.deepEqual([...new Set(full.pageSections.flatMap(p=>p.sections))],labels);
+ assert(full.pageSections.some(p=>p.sections.join(',')==='examples,dialogues'));
+ assert.equal(full.pageSections.filter(p=>p.section==='assessment').length,1);
+ const words=full.pages.filter((_,i)=>full.pageSections[i].section==='words');
+ assert.deepEqual(words.map(page=>page.filter(item=>item.size===2.8&&/^\d+$/.test(item.value)).length),[13,12]);
  const pdf=await PDFDocument.load(await full.blob().arrayBuffer());
  assert.equal(pdf.getPageCount(),full.pages.length);
- for(const page of full.pages)for(const item of page){
-  assert(item.x>=0&&item.y>=0);
-  assert(item.x+(item.width||0)<=210.01);
-  assert(item.y+(item.height||0)<=297.01);
+ for(const page of full.pages){
+  assert(page.some(item=>item.value==='DijiMedu - App Store/Play Store'));
+  assert(page.some(item=>/^dijimedu\.com - \d{4}-\d{4}$/.test(item.value)));
+  for(const item of page){
+   assert(item.x>=0&&item.y>=0);
+   assert(item.x+(item.width||0)<=210.01);
+   assert(item.y+(item.height||0)<=297.01);
+  }
  }
  const content=r=>r.pages.flatMap(p=>p.map(i=>i.value)).filter(Boolean).join(' ');
- const student=render(['reading','listening','assessment']);
- assert.match(content(student),/Today is poster day/);
- assert.doesNotMatch(content(student),/Teacher: Open your book at page forty/);
- const teacher=render(['listening','key']);
- assert.match(content(teacher),/Teacher: Open your book at page forty/);
- assert.doesNotMatch(content(teacher),/The class poster|Unit check/);
- assert.deepEqual([...new Set(teacher.pageSections.map(p=>p.section))],['listening','key']);
+ assert.match(content(full),/Today is poster day/);
+ assert.doesNotMatch(content(full),/Answer key|Dinleme metni|Listen, Speak/);
+ const paper=render(['assessment']);
+ const choices=paper.pages[0].filter(item=>item.type==='text'&&/^[ABC]\)/.test(item.value));
+ assert.equal(choices.length,18);
+ assert(choices[0].y<choices[1].y&&choices[1].y<choices[2].y);
+ const key=render(['assessment'],true);
+ assert.deepEqual([...new Set(key.pageSections.map(p=>p.section))],['key']);
+ assert.match(content(key),/Answer key/);
+ assert.doesNotMatch(content(key),/The class poster|Vocabulary & language practice/);
 });
