@@ -1,3 +1,4 @@
+import { viewMedia } from './book-media.js?v=816';
 // English Year 2, 136-page edition. Positions use the full page, never the viewport.
 // Each target is [centreX, centreY, answer, width, height, font size].
 // A short, mellow upward interval. One cue per reveal, even on multi-touch boards.
@@ -258,27 +259,12 @@ for(const [title,video,drive,codes] of [
 ])for(const code of codes)mediaByCode.set(code,{title,video,drive});
 
 function playMaterial(link,{title,video,drive}){
- const panel=document.createElement('dialog');
- panel.className='g2-player';
- panel.setAttribute('aria-label',title);
- panel.innerHTML='<header><strong></strong><button type="button" autofocus>Kitaba dön ×</button></header><iframe allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><footer><button type="button"></button><a target="_blank" rel="noopener">YouTube’da aç ↗</a><a target="_blank" rel="noopener">EBA ↗</a></footer>';
- const frame=panel.querySelector('iframe'),swap=panel.querySelector('footer button');
- const [yt,eba]=panel.querySelectorAll('a');
- yt.href='https://www.youtube.com/watch?v='+video;
- eba.href=link.href;
- frame.title=panel.querySelector('strong').textContent=title;
- function show(alternate){
-  frame.src=alternate?'https://drive.google.com/file/d/'+drive+'/preview':'https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&rel=0&autoplay=1';
-  swap.textContent=alternate?'YouTube ile izle':'Drive ile izle';
-  swap.onclick=()=>show(!alternate);
- }
- panel.querySelector('header button').onclick=()=>panel.close();
- panel.onclick=e=>e.stopPropagation();
- panel.onkeydown=e=>e.stopPropagation();
- panel.onclose=()=>{panel.remove();link.focus({preventScroll:true});};
- link.closest('.tb-shell').append(panel);
- panel.showModal();
- show(false);
+ viewMedia(link.closest('.tb-shell'), [{
+  title,
+  url:'https://www.youtube-nocookie.com/embed/'+video+'?playsinline=1&rel=0&autoplay=1',
+  alt:'https://drive.google.com/file/d/'+drive+'/preview',
+  eba:link.href,
+ }],link);
 }
 
 function linkMaterials(original,page,area){

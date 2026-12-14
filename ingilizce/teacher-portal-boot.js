@@ -121,9 +121,9 @@
   location.replace(next);return;
  }
  const isSmartboard=!!state.smartboard;
+ state.route='home';
+ sessionStorage.setItem('dm_tp_session',JSON.stringify(state));
  if(isSmartboard){
-  state.route='games';
-  sessionStorage.setItem('dm_tp_session',JSON.stringify(state));
   window.dmSmartboardMode=true;
   document.documentElement.classList.add('dm-smartboard-mode');
  }else{
@@ -321,3 +321,4 @@
  };
  document.addEventListener('DOMContentLoaded',()=>{setTimeout(showTeacherRecovery,4000);},{once:true});
 })();
+

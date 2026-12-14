@@ -668,8 +668,7 @@
   if(!window.tpHomeInitialized){
    if(smartboardMode){
     window.tpHomeInitialized=true;
-    document.documentElement.classList.remove('tp-home-starting');
-    teacherDestination('games');
+    teacherHomeShow();
     const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=6';document.head.append(css);
     const remote=document.createElement('script');remote.src='tahta/remote.js?v=9';
     remote.onload=()=>window.dmBoardRemote.board(state(),route=>teacherDestination(route));
@@ -906,15 +905,31 @@
   teacherDestination(route);
   return ()=>{stop?.();back.remove();};
  }
+ function currentTeacherTab(){
+  if(document.body.classList.contains('tp-league-active'))return 'league';
+  if(document.body.classList.contains('tp-home-active'))return 'home';
+  return state()?.route==='study'?'study':state()?.route==='games'?'games':'home';
+ }
+ let openingBoard=false;
  async function openTeacherBoard(){
   const token=state()?.teacherToken;
   const isCurrent=()=>canOpenBoard()&&token===state()?.teacherToken;
-  if(!isCurrent())return;
+  if(!isCurrent()||openingBoard)return;
+  openingBoard=true;
   try{
    const parked=document.querySelector('dialog.teacher-board:not([open])');
    if(parked?.resumeLesson){parked.resumeLesson();return;}
-   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v815');
-   await openBoard({openLesson,editionPage:async(book,page)=>{
+   if(document.querySelector('dialog.teacher-board[open]'))return;
+   const previousTab=currentTeacherTab();
+   const onClose=()=>{
+    if(currentTeacherTab()===previousTab)return;
+    window.dmTeacherLeagueClose?.();
+    if(previousTab==='league')window.dmTeacherLeagueOpen?.();
+    else if(previousTab==='home')teacherHomeShow();
+    else teacherDestination(previousTab);
+   };
+   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v816');
+   await openBoard({openLesson,onClose,editionPage:async(book,page)=>{
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,page,t:token}),
@@ -930,6 +945,7 @@
     });
    },request:(action,data)=>api(action,data,token),isCurrent});
   }catch(error){window.yoToast?.(error.message||'Sunumlar açılamadı.');}
+  finally{openingBoard=false;}
  }
  const teacherChildren='.rubric-modal,.cog-perde,.sm-overlay,.dm-member-overlay,.dm-account-overlay,.dm-perde,.yo-modal,.yo-perde,#yoModalPerde,#omSifreModal,#odModal,.game-modal-overlay,.gso-overlay,#dmTeacherOral,.dm-teacher-child';
  function teacherToolVisible(){
@@ -1509,7 +1525,7 @@
    }
   }catch(error){showTeacherToolError(error);}
  }
- window.dmTeacherPortal={canOpenBoard,runHomeAction,addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openSmartboardHub,openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games')return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
+ window.dmTeacherPortal={canOpenBoard,runHomeAction,addStudents:openBulkStudents,teacherAvailable,openPersonalTeacherPanel,openSmartboardHub,openLogin,openProfile,beforeGame,management,prepareTools:prepareTeacherTools,returnToGames:()=>{if(!mode||state()?.route!=='games'||document.querySelector('dialog.teacher-board[open]'))return;window.dmViewHistory?.clear?.();teacherDestination('games');}};
  if(document.body.dataset.teacherReset==='1'){resetPage();return;}
  if(mode){
   document.title='Öğretmen Paneli · DijiMedu';

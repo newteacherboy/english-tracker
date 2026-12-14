@@ -1,9 +1,9 @@
-import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, preparePdf, scanCodes } from './book-media.js?v=815';
+import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, preparePdf, scanCodes, boardEditions } from './book-media.js?v=816';
 const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '8c', '9', '10', '11', '12'];
 const gradeTitle = key => ({'4m':'4. Sınıf · MEB','7m':'7. Sınıf · MEB','8m':'8. Sınıf · MEB','11y':'11. Sınıf · Yıldırım','11':'11. Sınıf · Spice Up','12':'12. Sınıf · Notifier'})[key] || key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
   const enabled = ['2','3','4','5','5c','6','6c','7','7c','8','8c','9','10','11','12'].includes(key);
-  const target = key === '5c' ? 'data-action="volumes"' : `data-grade="${key}"`;
+  const target = boardEditions[key] ? `data-book-picker="${key}" aria-haspopup="dialog"` : `data-grade="${key}"`;
   return `<button type="button" ${target} class="${key.endsWith('c') ? 'tb-cyd' : ''}" aria-label="${gradeTitle(key)}" ${enabled ? '' : 'disabled'}>
     <span><strong>${parseInt(key, 10)}.</strong> Sınıf${key.endsWith('c') ? ' ÇYD' : ''}</span>${icon(enabled ? 'arrow' : 'lock')}</button>`;
 }
@@ -46,10 +46,10 @@ const zoomLevels = [.75, 1, 1.25, 1.5, 2, 2.5, 3];
 const escapeText = value => String(value).replace(/[&<>"']/g,
   char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export async function openBoard({ request, isCurrent, openLesson, editionPage }) {
+export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v815', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v816', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -66,7 +66,10 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
   const previousFocus = document.activeElement;
   const shell = document.createElement('div');
   shell.className = 'tb-shell';
-  dialog.append(shell);
+  const surface = document.createElement('div');
+  surface.className = 'tb-board-surface';
+  surface.append(shell);
+  dialog.append(surface);
   document.body.append(dialog);
   let book, theme, pageIndex = 0, area, tool = 'focus', color = '#e83942', thickness = 4;
   let pageLoad = 0, currentStroke, erasing = false, showingPages = false;
@@ -134,7 +137,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
     if(parseInt(bookKey,10)>=11)return seniorLesson(shell,bookKey,theme,route);
     const stage = shell.querySelector('.tb-stage');
     savedScroll = [stage.scrollLeft,stage.scrollTop];
-    wasFull = document.fullscreenElement === shell;
+    wasFull = document.fullscreenElement === surface;
     away = true;
     if (wasFull) await document.exitFullscreen().catch(()=>{});
     if (!isCurrent() || !dialog.open) return;
@@ -167,7 +170,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
     const label = volume() || bookTitle();
     return `<nav class="tb-crumb" aria-label="Konum">
       <button type="button" data-action="grades">Sınıflar</button>${icon('right')}
-      ${volume() ? `<button type="button" data-action="volumes">5. Sınıf ÇYD</button>${icon('right')}` : ''}
+      ${volume() ? `<button type="button" data-book-picker="5c" aria-haspopup="dialog">5. Sınıf ÇYD</button>${icon('right')}` : ''}
       ${title ? `<button type="button" data-action="themes">${label}</button>${icon('right')}<span aria-current="page">${escapeText(title)}</span>`
         : `<span aria-current="page">${label}</span>`}
     </nav>`;
@@ -234,7 +237,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
     showingPages = false;
     area = null;
     pageLoad++;
-    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement === surface) document.exitFullscreen().catch(() => {});
     dialog.classList.remove('tb-presenting');
     shell.innerHTML = libraryHeader() + `<main class="tb-library tb-grade-library" tabindex="-1" autofocus>
       <section class="tb-grade-banner">
@@ -245,18 +248,24 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
       <p class="tb-library-status" role="status">${escapeText(error)}</p></main>`;
   }
 
-  function showVolumes() {
-    pageLoad++;
-    theme = null;
-    shell.innerHTML = libraryHeader() + `<main class="tb-library tb-theme-library">
-      <nav class="tb-crumb"><button type="button" data-action="grades">Sınıflar</button>${icon('right')}<span aria-current="page">5. Sınıf ÇYD</span></nav>
-      <div class="tb-theme-title"><h1>Kitap seç</h1></div>
-      <div class="tb-theme-grid tb-volumes">${['5a','5b'].map((key, i) =>
-        `<button type="button" data-grade="${key}">
-          ${art('theme', themeArt[i ? 5 : 0], 'tb-theme-art')}
-          <span class="tb-theme-info"><span><small>Temalar ${i ? '9–16' : '1–8'}</small><strong>${i+1}. Kitap</strong></span><span class="tb-theme-arrow">${icon('arrow')}</span></span>
-        </button>`).join('')}</div>
-      <p class="tb-library-status" role="status"></p></main>`;
+  function showBookPicker(grade, trigger) {
+    const picker = document.createElement('dialog');
+    picker.className = 'tb-edition-picker';
+    picker.setAttribute('aria-label', gradeTitle(grade) + ' kitap seçimi');
+    picker.innerHTML = `<header><h2>${gradeTitle(grade)} · Kitap seç</h2><button type="button" data-dismiss aria-label="Kapat">×</button></header>
+      <div class="tb-edition-options">${boardEditions[grade].map(([key, label, subtitle]) =>
+        `<button type="button" data-edition="${key}"><strong>${label}</strong>${subtitle ? `<small>${subtitle}</small>` : ''}</button>`
+      ).join('')}</div>`;
+    picker.onclick = event => {
+      event.stopPropagation();
+      const option = event.target.closest('button');
+      if (!option) return;
+      picker.close();
+      if (option.dataset.edition) void selectBook(option.dataset.edition);
+    };
+    picker.addEventListener('close', () => { picker.remove(); if (trigger?.isConnected) trigger.focus(); }, {once:true});
+    surface.append(picker);
+    picker.showModal();
   }
 
   function showThemes() {
@@ -266,7 +275,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
     currentStroke = null;
     erasing = false;
     pageLoad++;
-    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement === surface) document.exitFullscreen().catch(() => {});
     dialog.classList.remove('tb-presenting');
     const last = book.themes.find(item => item.id === positions.lastTheme);
     const savedPage = last?.pages.find(item => item.number === positions[last.id]);
@@ -493,7 +502,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
           mountBookMedia(shell, bookMedia, theme, page, area);
-          const sound = await import('./grade2.js?v=20261214-board-v815').then(module => module.playAnswerCue).catch(()=>()=>{});
+          const sound = await import('./grade2.js?v=20261214-board-v816').then(module => module.playAnswerCue).catch(()=>()=>{});
           if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
           mountActivityAnswers(shell, {bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
             source: number => pageSource({number,width:page.width})});
@@ -513,7 +522,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v815').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v816').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -538,8 +547,40 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
   }
 
   function fullscreen() {
-    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
-    else if (!document.fullscreenElement) shell.requestFullscreen?.().catch(() => {});
+    if (document.fullscreenElement === surface) document.exitFullscreen().catch(() => {});
+    else if (!document.fullscreenElement) surface.requestFullscreen?.().catch(() => {});
+  }
+
+  async function selectBook(key) {
+    const loadId = ++pageLoad;
+    let status = dialog.querySelector('[role="status"]');
+    if (!status) {
+      status = document.createElement('div');
+      status.setAttribute('role','status');
+      (shell.querySelector('.tb-books') || shell.querySelector('main') || shell).append(status);
+    }
+    status.textContent = 'Kitap yükleniyor…';
+    try {
+      const source = key === '2' ? undefined : await mediaForBook(key).catch(error => {
+        if (['6c','8c','11','11y','12','4m','7m','8m'].includes(key)) throw error;
+      });
+      if (key === '8c' && !source?.catalog) throw Error('Kitap yüklenemedi.');
+      const catalog = catalogs.get(key) ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
+      if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
+      if (!catalog.themes?.length || Number(catalog.grade) !== parseInt(key, 10)) throw Error('Kitap yüklenemedi.');
+      catalogs.set(key, catalog);
+      book = catalog;
+      bookMedia = source;
+      bookKey = key;
+      positionKey = `dm_teacher_board_grade${key}_position_v1`;
+      positions = { ...readPositions(positionKey) };
+      showThemes();
+    } catch (error) {
+      if (loadId === pageLoad && dialog.open) {
+        status.textContent = error.message;
+        status.insertAdjacentHTML('beforeend',extraBooks(key));
+      }
+    }
   }
 
   dialog.addEventListener('click', async event => {
@@ -560,39 +601,8 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
       button.innerHTML = icon(folded?'left':'right');
       layoutPage(); return;
     }
-    if (button.dataset.grade) {
-      const key = button.dataset.grade;
-      const loadId = ++pageLoad;
-      let status = dialog.querySelector('[role="status"]');
-      if (!status) {
-        status = document.createElement('div');
-        status.setAttribute('role','status');
-        shell.querySelector('.tb-books').after(status);
-      }
-      status.textContent = 'Kitap yükleniyor…';
-      try {
-        const source = key === '2' ? undefined : await mediaForBook(key).catch(error => {
-          if (['6c','8c','11','11y','12','4m','7m','8m'].includes(key)) throw error;
-        });
-        if (key === '8c' && !source?.catalog) throw Error('Kitap yüklenemedi.');
-        const catalog = catalogs.get(key) ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
-        if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-        if (!catalog.themes?.length || Number(catalog.grade) !== parseInt(key, 10)) throw Error('Kitap yüklenemedi.');
-        catalogs.set(key, catalog);
-        book = catalog;
-        bookMedia = source;
-        bookKey = key;
-        positionKey = `dm_teacher_board_grade${key}_position_v1`;
-        positions = { ...readPositions(positionKey) };
-        showThemes();
-      } catch (error) {
-        if (loadId === pageLoad && dialog.open) {
-          status.textContent = error.message;
-          status.insertAdjacentHTML('beforeend',extraBooks(key));
-        }
-      }
-      return;
-    }
+    if (button.dataset.bookPicker) return showBookPicker(button.dataset.bookPicker, button);
+    if (button.dataset.grade) return selectBook(button.dataset.grade);
     if (button.dataset.theme !== undefined) {
       theme = book.themes[Number(button.dataset.theme)];
       tool = 'focus';
@@ -617,7 +627,6 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
     }
     switch (button.dataset.action) {
       case 'close': dialog.close(); break;
-      case 'volumes': showVolumes(); break;
       case 'grades': showGrades(); break;
       case 'themes': showThemes(); break;
       case 'back':
@@ -679,8 +688,9 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage })
     clearInterval(tick);
     cleanupTool?.();
     resize.disconnect();
-    if (document.fullscreenElement === shell) document.exitFullscreen().catch(() => {});
+    if (document.fullscreenElement === surface) document.exitFullscreen().catch(() => {});
     dialog.remove();
+    if (isCurrent()) onClose?.();
     previousFocus?.focus();
   }
   dialog.addEventListener('close', () => {

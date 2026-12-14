@@ -1,4 +1,11 @@
 let catalogPromise;
+export const boardEditions = {
+  '4': [['4m','MEB Kitabı'], ['4','Pasifik Yayınları']],
+  '5c': [['5a','1. Kitap','Temalar 1–8'], ['5b','2. Kitap','Temalar 9–16']],
+  '7': [['7m','MEB Kitabı'], ['7','Bilim ve Kültür Yayınları']],
+  '8': [['8m','MEB Kitabı'], ['8','Bilim ve Kültür Yayınları']],
+  '11': [['11','Spice Up · MEB'], ['11y','Yıldırım Yayınları']]
+};
 const pdfDocuments = new Map();
 const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let pdfEngine;
@@ -10,7 +17,7 @@ export async function mediaForBook(book) {
     if(!response.ok)throw Error('Kitap dizini yüklenemedi.');
     return {...await response.json(),edition:book!=='7c'};
   }
-  catalogPromise ??= fetch(new URL('./book-media-index.json?v=808', import.meta.url))
+  catalogPromise ??= fetch(new URL('./book-media-index.json?v=816', import.meta.url))
     .then(response => {
       if (!response.ok) throw Error('Kitap kaynakları yüklenemedi.');
       return response.json();
@@ -68,18 +75,29 @@ function button(label, action) {
   return node;
 }
 
-function viewMedia(shell, records, trigger) {
-  const dialog = document.createElement('dialog');
+export function viewMedia(shell, records, trigger) {
+  const surface = shell.closest('.tb-board-surface') || shell;
+  surface.querySelector(':scope > .tb-media-player')?.dismiss(false);
+  const dialog = document.createElement('section');
   dialog.className = 'g2-player tb-media-player';
+  dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-label', 'Kitap içeriği');
   const header = document.createElement('header');
   const title = document.createElement('strong');
-  const exit = button('Kitaba dön ×', () => dialog.close());
-  exit.autofocus = true;
-  header.append(title, exit);
-  const frame = document.createElement('iframe');
-  frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
-  frame.referrerPolicy = 'strict-origin-when-cross-origin';
+  const tools = document.createElement('div');
+  const minimize = button('Küçült', () => setCompact(!dialog.classList.contains('tb-media-compact')));
+  const exit = button('Kapat ×', () => dialog.dismiss());
+  tools.append(minimize, exit);
+  header.append(title, tools);
+  const player = document.createElement('div');
+  player.className = 'tb-media-content';
+  function setCompact(compact) {
+    dialog.classList.toggle('tb-media-compact', compact);
+    dialog.setAttribute('aria-modal', String(!compact));
+    if (surface !== shell) shell.inert = !compact;
+    minimize.textContent = compact ? 'Büyüt' : 'Küçült';
+    (compact && trigger?.isConnected ? trigger : minimize).focus({preventScroll:true});
+  }
   const footer = document.createElement('footer');
   const openLink = (label, href) => {
     const link = document.createElement('a');
@@ -91,8 +109,28 @@ function viewMedia(shell, records, trigger) {
   };
   function show(record, source = record.url) {
     title.textContent = record.title;
-    frame.title = record.title;
-    frame.src = source;
+    const media = /\.(mp3|m4a|ogg|wav|mp4|webm)(?:[?#]|$)/i.exec(source)?.[1]?.toLowerCase();
+    if (media) {
+      const element = document.createElement(['mp4','webm'].includes(media) ? 'video' : 'audio');
+      element.controls = true;
+      element.autoplay = true;
+      element.playsInline = true;
+      element.setAttribute('aria-label', record.title);
+      element.src = source;
+      const message = document.createElement('p');
+      message.setAttribute('role','status');
+      element.addEventListener('error', () => {
+        message.textContent = 'Kayıt yüklenemedi. Diğer oynatıcıyı veya EBA bağlantısını deneyin.';
+      }, {once:true});
+      player.replaceChildren(element, message);
+    } else {
+      const frame = document.createElement('iframe');
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.title = record.title;
+      frame.src = source;
+      player.replaceChildren(frame);
+    }
     footer.replaceChildren();
     if (records.length > 1) {
       const list = document.createElement('select');
@@ -112,12 +150,23 @@ function viewMedia(shell, records, trigger) {
     if (record.eba && record.eba !== source) footer.append(openLink('EBA ↗', record.eba));
   }
   dialog.onclick = event => event.stopPropagation();
-  dialog.onkeydown = event => event.stopPropagation();
-  dialog.onclose = () => { dialog.remove(); trigger.focus({preventScroll:true}); };
-  dialog.append(header, frame, footer);
-  shell.append(dialog);
-  dialog.showModal();
+  dialog.onkeydown = event => {
+    event.stopPropagation();
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      if (dialog.classList.contains('tb-media-compact')) dialog.dismiss();
+      else setCompact(true);
+    }
+  };
+  dialog.dismiss = (restoreFocus = true) => {
+    shell.inert = false;
+    dialog.remove();
+    if (restoreFocus && trigger?.isConnected) trigger.focus({preventScroll:true});
+  };
+  dialog.append(header, player, footer);
+  surface.append(dialog);
   show(records[0]);
+  setCompact(false);
 }
 
 export function mountBookMedia(shell, data, theme, page, area) {
@@ -126,27 +175,44 @@ export function mountBookMedia(shell, data, theme, page, area) {
   const footer = shell.querySelector('.tb-footer');
   if (!paper || !footer) return;
   const records = [];
-  for (const material of current?.qr ?? []) {
-    const [x, y, w, h] = material.rect;
-    if (area && (x+w/2 < area.rect[0]-.012 || x+w/2 > area.rect[0]+area.rect[2]+.012 ||
-      y+h/2 < area.rect[1]-.012 || y+h/2 > area.rect[1]+area.rect[3]+.016)) continue;
+  const captionKey = label => {
+    const track = /\b(?:Track|Audio|Dinleme)\s+(R?\.?\d+(?:\.\d+)?)\b/i.exec(label);
+    const video = /\b(?:Digital Story|Story|Clip)\s+\d+\b/i.exec(label);
+    if (track) return 'track:' + track[1].toLowerCase();
+    return video?.[0].toLowerCase().replace(/^digital /,'');
+  };
+  const isInArea = ([x, y, w, h]) => !area ||
+    (x+w/2 >= area.rect[0]-.012 && x+w/2 <= area.rect[0]+area.rect[2]+.012 &&
+      y+h/2 >= area.rect[1]-.012 && y+h/2 <= area.rect[1]+area.rect[3]+.016);
+  function materialLink(record, rect, className) {
+    const [x, y, w, h] = rect;
     const link = document.createElement('a');
-    link.className = 'g2-qr';
+    link.className = className;
     link.dataset.media = '';
-    link.href = material.eba;
-    link.title = material.title;
+    link.href = record.url;
+    link.title = record.title;
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
-    link.setAttribute('aria-label', material.title + ' · Aç');
+    link.setAttribute('aria-label', record.title + ' · Aç');
     Object.assign(link.style, {left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});
     link.onclick = event => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       event.stopPropagation();
-      viewMedia(shell, [material], link);
+      viewMedia(shell, [record], link);
     };
     paper.append(link);
-    records.push(material);
+  }
+  for (const material of current?.qr ?? []) {
+    const caption = captionKey(material.title);
+    const candidates = (current?.media ?? []).filter(item => caption && captionKey(item.title) === caption);
+    const matching = new Map(candidates.map(item => [item.url, item]));
+    const replacement = material.url === material.eba && matching.size === 1 ? candidates[0] : null;
+    const record = replacement ? {...material,...replacement} : material;
+    const clickableCaption = record.listenRect && isInArea(record.listenRect);
+    if (isInArea(record.rect)) materialLink(record, record.rect, 'g2-qr');
+    if (clickableCaption) materialLink(record, record.listenRect, 'g2-qr tb-listen-target');
+    if (isInArea(record.rect) || clickableCaption) records.push(record);
   }
   records.unshift(...current?.media ?? []);
   const folders={'11':'1GUX-sZlDmSSMisf18E-6OYilS_dEtRXW','11y':'1yJCcTFMXE5A8L3UjCK3FJx8tm75ZPalj','12':'1ZmZuhxp5397qFX2yRZSI8Ujy1YBA--xM'};
@@ -168,7 +234,7 @@ export function mountBookMedia(shell, data, theme, page, area) {
       footer.insertBefore(link,footer.querySelector('.tb-zoom'));
     }
   }
-  if (!records.length) return;
+  if (!records.length || footer.querySelector('.tb-media-button')) return;
   const unique = [...new Map(records.map(entry=>[entry.url,entry])).values()];
   const entry = button('Dinle / İzle', () => viewMedia(shell, unique, entry));
   entry.className = 'tb-media-button';
@@ -193,8 +259,7 @@ function listening(key) {
 }
 export function extraBooks(key) {
   const base=key.replace(/[my]$/,'');
-  const toggle={'4':['4m','MEB'],'4m':['4','Pasifik'],'7':['7m','MEB'],'7m':['7','Bilim ve Kültür'],'8':['8m','MEB'],'8m':['8','Bilim ve Kültür'],'11':['11y','Yıldırım'],'11y':['11','Spice Up']}[key];
-  const change=toggle?'<button type="button" data-grade="'+toggle[0]+'">'+toggle[1]+' kitabına geç</button>':'';
+  const change=boardEditions[base]?'<button type="button" data-book-picker="'+base+'" aria-haspopup="dialog">Kitap değiştir</button>':'';
   const items = (editions[base]||[]).map(([label,id])=>[label+' · PDF','https://drive.google.com/file/d/'+id+'/view']);
   if (listening(key)) items.push(['Dinleme arşivi',listening(key)]);
   return items.length ? '<div class="tb-books">'+change+items.map(([label,url])=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+label+' ↗</a>').join('')+'</div>' : '';
