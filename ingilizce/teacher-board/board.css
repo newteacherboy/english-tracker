@@ -546,8 +546,6 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .teacher-board .tb-footer .g2-single button{pointer-events:auto}
 .tb-page-status a {display:block;margin:12px 0 0;color:#24528e}
 
-.tb-footer .tb-forward{order:10;margin-left:auto;white-space:nowrap}
-.tb-footer:has(.tb-forward) .tb-navigation{margin-right:auto}
 .tb-books{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px auto 14px}
 .teacher-board :is(.tb-books,.tb-practice) a,.teacher-board .tb-listen,.tb-practice summary{font:650 14px system-ui;pointer-events:auto;display:inline-flex;min-height:42px;align-items:center;border-radius:12px;text-decoration:none;color:#214780;background:#e7effb;padding:0 10px;cursor:pointer}
 .teacher-board .tb-practice{max-width:100%;align-items:center;pointer-events:auto}
@@ -582,8 +580,8 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .teacher-board .tb-senior>button{background:#d33857;color:white}
 .tb-board-surface {position:relative;width:100%;height:100%;background:var(--tb-paper)}
 .tb-board-surface:fullscreen {width:100%;height:100%}
-.tb-edition-picker {width:min(480px,calc(100% - 32px));max-width:none;border:1px solid #d7e0f0;border-radius:20px;padding:18px;background:white;color:#172f55}
-.tb-edition-picker::backdrop {background:#11284e99}
+.tb-edition-picker {position:fixed;inset:auto;margin:0;box-sizing:border-box;max-width:none;overflow:auto;border:1px solid #d7e0f0;border-radius:16px;padding:12px;background:white;color:#172f55;box-shadow:0 8px 32px #172f5538}
+.tb-edition-picker::backdrop {background:#11284e22}
 .tb-edition-picker header {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
 .tb-edition-picker h2 {font-size:20px;margin:0}
 .tb-edition-picker header button {padding:9px 13px;border-radius:10px}
@@ -607,4 +605,12 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
 .tb-media-content p:empty {display:none}
 @media (max-width:650px) {
   .tb-board-surface > .tb-media-compact {inset:70px 8px auto auto;height:142px;width:min(250px,calc(100% - 16px))}
+}
+
+.teacher-board .tb-footer .tb-section-nav {flex:0 0 100%;justify-content:center;gap:clamp(3px,1.3vw,9px)}
+.teacher-board .tb-section-nav button {min-width:0;white-space:nowrap;padding-inline:clamp(5px,1.8vw,12px)}
+.teacher-board .tb-section-nav .tb-nav-step span {display:inline}
+@media (max-width:420px) {
+  .teacher-board .tb-section-nav button {font-size:clamp(10px,3.2vw,13px)}
+  .teacher-board .tb-section-nav .tb-page-pill svg {display:none}
 }

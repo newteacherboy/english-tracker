@@ -24,13 +24,23 @@ Deno.serve(async req=>{
     const auth=await gate.json();
     if(auth.ok===false || typeof auth.url!=='string' || !auth.url) return fail(403);
     const response=await fetch(base+'/rest/v1/teacher_board_edition_pages?select=webp&book=eq.'+book+'&page=eq.'+page,{
-      headers:{apikey:service,Authorization:'Bearer '+service,Accept:'application/octet-stream'},
+      headers:{apikey:service,Authorization:'Bearer '+service,Accept:'application/json'},
       signal:AbortSignal.timeout(9000)
     });
-    if(!response.ok)return fail(502);
-    const bytes=new Uint8Array(await response.arrayBuffer());
-    if(bytes.length<64||String.fromCharCode(...bytes.slice(8,12))!=='WEBP')return fail(404);
+    if(!response.ok){
+      console.error('Edition page database read failed', {book,page,status:response.status});
+      return fail(502);
+    }
+    // The Data API serializes bytea as a PostgreSQL hex string in a JSON row.
+    const rows=await response.json();
+    if(!Array.isArray(rows))return fail(502);
+    if(rows.length===0)return fail(404);
+    const encoded=rows[0]?.webp;
+    if(typeof encoded!=='string'||!encoded.startsWith('\\x'))return fail(502);
+    const hex=encoded.slice(2);
+    if(hex.length<128||hex.length%2||!/^52494646[0-9a-f]{8}57454250[0-9a-f]*$/i.test(hex))return fail(502);
+    const bytes=new Uint8Array(hex.length/2);
+    for(let index=0;index<bytes.length;index++) bytes[index]=Number.parseInt(hex.slice(index*2,index*2+2),16);
     return new Response(bytes,{headers:{...headers,'Content-Type':'image/webp'}});
   }catch{return fail(503);}
 });
-

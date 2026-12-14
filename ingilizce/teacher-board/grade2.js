@@ -1,4 +1,4 @@
-import { viewMedia } from './book-media.js?v=816';
+import { viewMedia } from './book-media.js?v=817';
 // English Year 2, 136-page edition. Positions use the full page, never the viewport.
 // Each target is [centreX, centreY, answer, width, height, font size].
 // A short, mellow upward interval. One cue per reveal, even on multi-touch boards.

@@ -1,9 +1,9 @@
-import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, preparePdf, scanCodes, boardEditions } from './book-media.js?v=816';
-const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '8c', '9', '10', '11', '12'];
+import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, scanCodes, boardEditions } from './book-media.js?v=817';
+const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '9', '10', '11', '12'];
 const gradeTitle = key => ({'4m':'4. Sınıf · MEB','7m':'7. Sınıf · MEB','8m':'8. Sınıf · MEB','11y':'11. Sınıf · Yıldırım','11':'11. Sınıf · Spice Up','12':'12. Sınıf · Notifier'})[key] || key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
-  const enabled = ['2','3','4','5','5c','6','6c','7','7c','8','8c','9','10','11','12'].includes(key);
-  const target = boardEditions[key] ? `data-book-picker="${key}" aria-haspopup="dialog"` : `data-grade="${key}"`;
+  const enabled = ['2','3','4','5','5c','6','6c','7','7c','8','9','10','11','12'].includes(key);
+  const target = boardEditions[key] ? `data-book-picker="${key}" aria-haspopup="dialog" aria-expanded="false"` : `data-grade="${key}"`;
   return `<button type="button" ${target} class="${key.endsWith('c') ? 'tb-cyd' : ''}" aria-label="${gradeTitle(key)}" ${enabled ? '' : 'disabled'}>
     <span><strong>${parseInt(key, 10)}.</strong> Sınıf${key.endsWith('c') ? ' ÇYD' : ''}</span>${icon(enabled ? 'arrow' : 'lock')}</button>`;
 }
@@ -49,7 +49,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v816', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v817', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -263,9 +263,39 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       picker.close();
       if (option.dataset.edition) void selectBook(option.dataset.edition);
     };
-    picker.addEventListener('close', () => { picker.remove(); if (trigger?.isConnected) trigger.focus(); }, {once:true});
+    const listeners = new AbortController();
+    function positionPicker() {
+      const anchor = trigger.getBoundingClientRect();
+      const width = document.documentElement.clientWidth;
+      const height = document.documentElement.clientHeight;
+      const margin = 10;
+      const gap = 7;
+      const panelWidth = Math.min(width - 2 * margin, Math.max(224, anchor.width));
+      const left = Math.max(margin, Math.min(anchor.left + (anchor.width - panelWidth) / 2, width - panelWidth - margin));
+      const above = anchor.top - gap - margin;
+      const below = height - anchor.bottom - gap - margin;
+      Object.assign(picker.style, {left: left + 'px', width: panelWidth + 'px'});
+      const openAbove = above >= picker.scrollHeight || above >= below;
+      picker.style.maxHeight = Math.max(0, openAbove ? above : below) + 'px';
+      picker.style.top = (openAbove ? Math.max(margin, anchor.top - gap - picker.offsetHeight) : anchor.bottom + gap) + 'px';
+    }
+    trigger.setAttribute('aria-expanded','true');
+    picker.addEventListener('close', () => {
+      listeners.abort();
+      picker.remove();
+      trigger.setAttribute('aria-expanded','false');
+      if (trigger.isConnected) trigger.focus({preventScroll:true});
+    }, {once:true});
+    picker.addEventListener('click', event => {
+      if (event.target !== picker) return;
+      const bounds = picker.getBoundingClientRect();
+      if (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom) picker.close();
+    });
     surface.append(picker);
     picker.showModal();
+    positionPicker();
+    window.addEventListener('resize', positionPicker, {signal:listeners.signal});
   }
 
   function showThemes() {
@@ -381,13 +411,6 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     currentStroke = null;
     erasing = false;
     const page = getPage();
-    if (bookKey === '8c' && !page.ready) {
-      const prior=shell.querySelector('.tb-page-status');
-      if(prior){prior.hidden=false;prior.textContent='Sayfa yükleniyor…';}
-      await preparePdf(bookMedia.pdf,page).catch(()=>{});
-      if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-      if (area) area = page.areas[0];
-    }
     const title = `${bookTitle()} · ${theme.title}`;
     dialog.classList.add('tb-presenting');
     shell.innerHTML = header(title, true) + `<main class="tb-workspace">
@@ -415,10 +438,10 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       <p class="tb-page-status"  role="status">Sayfa yükleniyor…</p>
     </main>
     <footer class="tb-footer">
-      <nav class="tb-navigation" aria-label="Sayfa gezinme">
+      <nav class="tb-navigation${area ? ' tb-section-nav' : ''}" aria-label="Sayfa gezinme">
         ${area ? `<button type="button" class="tb-nav-step" data-action="whole">${icon('left')}<span>Sayfaya dön</span></button>
           <button type="button" class="tb-page-pill" data-action="pages">${icon('grid')}<span>Sayfa ${page.number}</span></button>
-          ` :
+          <button class="tb-nav-step" type="button" data-action="continued" ${nextSection() ? '' : 'disabled'}><span>Sonraki bölüm</span>${icon('right')}</button>` :
           `<button type="button" class="tb-nav-step" data-action="prev" ${pageIndex ? '' : 'disabled'}>${icon('left')}<span>Önceki</span></button>
           <button type="button" class="tb-page-pill" data-action="pages" aria-label="Sayfa seç">${icon('grid')}<span>Sayfa ${page.number}</span></button>
           <button type="button" class="tb-nav-step" data-action="next" ${pageIndex + 1 < theme.pages.length ? '' : 'disabled'}><span>Sonraki</span>${icon('right')}</button>`}
@@ -428,7 +451,6 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         <button type="button" data-action="fit" aria-label="Ekrana sığdır" title="Ekrana sığdır">${Math.round(zoomLevels[zoomIndex] * 100)}%</button>
         <button type="button" data-action="zoom-in" aria-label="Yakınlaştır" ${zoomIndex === zoomLevels.length - 1 ? 'disabled' : ''}>${icon('plus')}</button>
       </div>
-      ${area ? `<button class="tb-nav-step tb-forward" type="button" data-action="continued" ${nextSection() ? '' : 'disabled'}><span>Sonraki bölüm</span>${icon('right')}</button>` : ''}
     </footer>`;
     clearInterval(tick);
     if (shell.querySelector('.tb-lesson')) {
@@ -502,11 +524,11 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
           mountBookMedia(shell, bookMedia, theme, page, area);
-          const sound = await import('./grade2.js?v=20261214-board-v816').then(module => module.playAnswerCue).catch(()=>()=>{});
+          const sound = await import('./grade2.js?v=20261214-board-v817').then(module => module.playAnswerCue).catch(()=>()=>{});
           if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
           mountActivityAnswers(shell, {bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
             source: number => pageSource({number,width:page.width})});
-          if ((bookKey==='8c' && !page.mediaPage?.qr?.length) || (bookKey==='12' && !bookMedia.pages[page.number]?.qr?.length)) void scanCodes(shell,img,page,theme,area);
+          if (bookKey==='12' && !bookMedia.pages[page.number]?.qr?.length) void scanCodes(shell,img,page,theme,area);
         }
         if (bookKey !== '2' || page.supplement || page.number < 11 || page.number > 106) {
           if (area) {
@@ -522,7 +544,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v816').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v817').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -562,9 +584,8 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     status.textContent = 'Kitap yükleniyor…';
     try {
       const source = key === '2' ? undefined : await mediaForBook(key).catch(error => {
-        if (['6c','8c','11','11y','12','4m','7m','8m'].includes(key)) throw error;
+        if (['6c','11','11y','12','4m','7m','8m'].includes(key)) throw error;
       });
-      if (key === '8c' && !source?.catalog) throw Error('Kitap yüklenemedi.');
       const catalog = catalogs.get(key) ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
       if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
       if (!catalog.themes?.length || Number(catalog.grade) !== parseInt(key, 10)) throw Error('Kitap yüklenemedi.');
@@ -689,6 +710,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     cleanupTool?.();
     resize.disconnect();
     if (document.fullscreenElement === surface) document.exitFullscreen().catch(() => {});
+    surface.querySelector('.tb-edition-picker[open]')?.close();
     dialog.remove();
     if (isCurrent()) onClose?.();
     previousFocus?.focus();

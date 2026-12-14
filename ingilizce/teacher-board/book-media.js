@@ -11,7 +11,6 @@ const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let pdfEngine;
 
 export async function mediaForBook(book) {
-  if (book === '8c') return multiEight();
   if (['11','11y','12','4m','7m','8m','7c'].includes(book)) {
     const response=await fetch(new URL('./edition-'+book+'.json?v=815',import.meta.url));
     if(!response.ok)throw Error('Kitap dizini yüklenemedi.');
@@ -242,15 +241,14 @@ export function mountBookMedia(shell, data, theme, page, area) {
 }
 
 const bundles = {"3":["ENrpwgxuulk","MsuEJhQebu8","ilYTr8r1JfA"],"4":[null,null,null,null,null,"1FfKvmZwi0hrWpfn6ySu6wldwoSHyelng","1mgfbpwvD7dKqW2ttX0JxP_GwcUbTosmM","1YcGw6D5y_iXhzkRy1dEimjpjWYlBQnFo","1x-eHjZBtSRQ3nv2000An3h8gSE1xIjFa","1l1fU7UM6mg9PgYK-PsmaD-U74u7E5Yxb"],"5":["v6WaQHaV3ew","uvpvxru2zsI","OreUpsZJRmo","0cgHf2yWpoY","FQPIBN4Uahg","E_0BCoOuI3o",null,"3ZYiP4lkkL0"],"6":["SSCOYPHaII0","22vC7KtRTRU","rA12bKJPJ9Q"],"7":["kfjjEsMT95s","2faEzpBeqWI","94JsEXvYvPI"],"8":["1ca0g5EL2n3tMMpWhJYE2a88G32kl9aZn","1N62lVYdouMgMZWe05M4kfg6H1u_I6Cb9","1iVsm2ojGDulM0f4D2d9eeM8XqaziWZTf","1MGqAMhRAo79QjzJ0wXr-Sty1x4S0pRfM","IUuJl-CNh_s","_GCUmHJ72k4","VcM4NMt1orw","5r4SCLHCCUY","6256ieBX8MI","UCqssEhEj-g"]};
-const pageRefs = {"5":[17,18,19,20,23,24,25,26,28,30,31,32,33,34,35,36,37,38,39,40,42,44,45,46,47,48,49,50,51,52,53,54,56,58,59,60,61,62,63,64,65,66,67,68,70,72,73,74,75,76,77,78,79,80,81,82,84,86,87,88,89,90,91,92,93,94,95,96,98,100,101,102,103,104,105,106,107,108,109,110,112,114,115,116,117,118,119,120,121,122,123,124,126,128,129,130,131,132,133,134,135,136,137,138],"6":[16,17,18,19,20,22,23,24,25,26,30,31,32,33,34,35,36,37,38,39,40,44,45,46,47,48,49,50,51,52,53,54,58,59,60,61,62,63,64,65,66,67,68,72,73,74,75,76,77,78,79,80,81,82,86,87,88,89,90,91,92,93,94,95,96,100,101,102,103,104,105,106,107,108,109,110,114,115,116,117,118,119,120,121,122,123,124,128,129,130,131,132,133,134,135,136,137,138],"9":[15,16,17,18,19,20,21,22,26,27,28,29,30,31,32,33,34,35,36,40,41,42,43,44,45,46,47,48,50,54,55,56,57,58,59,60,61,62,63,64,68,69,70,71,72,73,74,75,76,78,83,84,85,86,87,88,89,90,91,92,96,97,98,99,100,101,102,103,104,105,106,110,111,112,113,114,115,116,117,118,119,120,124,125,126,127,128,129,130,131,132,133,134],"7c":[17,18,19,20,22,23,24,25,28,30,31,32,33,34,35,36,37,38,39,40,41,42,44,46,47,48,49,50,51,52,53,54,55,56,57,58,60,62,63,64,65,67,68,70,71,72,73,74,76,78,79,80,81,82,83,84,85,86,87,88,89,90,92,94,95,96,97,98,99,100,101,102,103,104,105,106,108,110,111,112,113,115,116,118,119,120,121,122,124,126,127,128,129,130,131,132,133,134,135,136,137,138,140,142,143,144,145,147,148,150,151,152,153,154],"8c":[16,17,18,19,22,23,24,25,28,30,31,32,33,34,35,36,37,38,39,40,41,42,44,46,47,48,49,50,51,52,53,54,55,56,57,58,60,62,63,64,65,66,67,68,69,70,71,72,73,74,76,78,79,80,81,82,83,84,85,86,87,88,89,90,92,94,95,96,97,98,99,100,101,102,103,104,105,106,108,110,111,112,113,114,115,116,117,118,119,120,121,122,124,126,127,128,129,130,131,132,133,134,135,136,137,138,140,142,143,144,145,146,147,148,149,150,151,152,153,154]};
+const pageRefs = {"5":[17,18,19,20,23,24,25,26,28,30,31,32,33,34,35,36,37,38,39,40,42,44,45,46,47,48,49,50,51,52,53,54,56,58,59,60,61,62,63,64,65,66,67,68,70,72,73,74,75,76,77,78,79,80,81,82,84,86,87,88,89,90,91,92,93,94,95,96,98,100,101,102,103,104,105,106,107,108,109,110,112,114,115,116,117,118,119,120,121,122,123,124,126,128,129,130,131,132,133,134,135,136,137,138],"6":[16,17,18,19,20,22,23,24,25,26,30,31,32,33,34,35,36,37,38,39,40,44,45,46,47,48,49,50,51,52,53,54,58,59,60,61,62,63,64,65,66,67,68,72,73,74,75,76,77,78,79,80,81,82,86,87,88,89,90,91,92,93,94,95,96,100,101,102,103,104,105,106,107,108,109,110,114,115,116,117,118,119,120,121,122,123,124,128,129,130,131,132,133,134,135,136,137,138],"9":[15,16,17,18,19,20,21,22,26,27,28,29,30,31,32,33,34,35,36,40,41,42,43,44,45,46,47,48,50,54,55,56,57,58,59,60,61,62,63,64,68,69,70,71,72,73,74,75,76,78,83,84,85,86,87,88,89,90,91,92,96,97,98,99,100,101,102,103,104,105,106,110,111,112,113,114,115,116,117,118,119,120,124,125,126,127,128,129,130,131,132,133,134],"7c":[17,18,19,20,22,23,24,25,28,30,31,32,33,34,35,36,37,38,39,40,41,42,44,46,47,48,49,50,51,52,53,54,55,56,57,58,60,62,63,64,65,67,68,70,71,72,73,74,76,78,79,80,81,82,83,84,85,86,87,88,89,90,92,94,95,96,97,98,99,100,101,102,103,104,105,106,108,110,111,112,113,115,116,118,119,120,121,122,124,126,127,128,129,130,131,132,133,134,135,136,137,138,140,142,143,144,145,147,148,150,151,152,153,154]};
 const editions = {
   '11':[['Spice Up','1PqlqKt7CXEED2lIWQW1BhjTicplhqBgz'],['Yıldırım','1P-izaqgpbSwZ4c0-5NHLf5TzZlqbSBvp']],
   '12':[['Notifier','1BnPrNKAveDSjnijtgRd9ICTP_K5q_QiY']],
   4:[['Pasifik','18Zj6Yf-SIaisXB1XvQ4s80oVLNYXDpLr'],['MEB','1-pJZzd5D03v6IKIoLl3ebFVSFhJme5hn']],
   7:[['Bilim ve Kültür','1s2ml38XTbxcdbSWnLfkcWv19MfJgSPn4'],['MEB 2025–26','1SSC4_qpWFqBMc6xLWwQSk4otEMFRd3ot']],
   8:[['MEB','1VcNjQGQQBzhkgFDBsI-SkiRGVtMe9HaK'],['Bilim ve Kültür 2025–26','1BNo5sFOfuXbp6Z7H_Cze7qyKiCAEOrTo']],
-  '7c':[['ÇYDEM 7','1T9CVKmhjAX4HUSDiZUotuNgR2zFQIbLg']],
-  '8c':[['ÇYDEM 8','1Kd3mVio3YNUi5CJjrwq9Dc1MKpJez8OT']]
+  '7c':[['ÇYDEM 7','1T9CVKmhjAX4HUSDiZUotuNgR2zFQIbLg']]
 };
 function listening(key) {
   key=key.replace(/[my]$/,'');
@@ -263,35 +261,6 @@ export function extraBooks(key) {
   const items = (editions[base]||[]).map(([label,id])=>[label+' · PDF','https://drive.google.com/file/d/'+id+'/view']);
   if (listening(key)) items.push(['Dinleme arşivi',listening(key)]);
   return items.length ? '<div class="tb-books">'+change+items.map(([label,url])=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+label+' ↗</a>').join('')+'</div>' : '';
-}
-const full = () => ({id:'page',label:'Sayfa',rect:[0,0,1,1]});
-async function multiEight() {
-  const pdf='https://cdn.eba.gov.tr/temel-egitim/yayin/2026-2027/ktp/ingilizce8dkckl.pdf';
-  const doc=await openPdf(pdf);
-  const titles=['Giriş ve tekrar','School Life & Education','Classroom Life & Learning','Personal Life & Well-Being','Family Life & Home','City & Social Life','World & Culture','Life in Nature & Global Problems','Life in the Universe & the Future','Kitap ekleri'];
-  const starts=[1,27,43,59,75,91,107,123,139,155];
-  const themes=titles.map((title,i)=>({id:i===9?100:i,title,pages:Array.from({length:Math.min(doc.numPages+1,starts[i+1]||Infinity)-starts[i]},(_,j)=>({number:starts[i]+j,width:1400,height:1978,areas:[full()]}))})).filter(t=>t.pages.length);
-  return {pdf,book:'8c',catalog:{grade:8,themes},pages:{},units:{}};
-}
-export async function preparePdf(pdf,page) {
-  const p=await (await openPdf(pdf)).getPage(page.number);
-  const view=p.getViewport({scale:1});
-  page.height=Math.round(page.width*view.height/view.width);
-  const lines=(await p.getTextContent()).items.filter(t=>t.str && /^(?:[1-9][0-9]?[.)]?\s*|[a-h][.)]\s*)(?:$|listen|look|read|write|match|choose|talk|watch|complete|work|answer)/i.test(t.str.trim()));
-  const cuts=[0];
-  for(const y of lines.filter(t=>t.transform[4]<view.width*.2).map(t=>1-t.transform[5]/view.height-.025).sort((a,b)=>a-b)){
-    if(y-cuts.at(-1)>.13 && y<.86) cuts.push(y);
-  }
-  page.areas=cuts.map((y,i)=>({id:'item'+i,label:'Bölüm '+(i+1),rect:[0,y,1,(cuts[i+1]??1)-y]}));
-  const qr=[];
-  for (const a of await p.getAnnotations()) {
-    if(!a.url || !/^https:\/\/([a-z0-9-]+\.)*(eba|meb)\.gov\.tr\//i.test(a.url) || !a.rect)continue;
-    const [x,y,r,b]=view.convertToViewportRectangle(a.rect);
-    qr.push({title:'EBA · '+page.number+' / '+(qr.length+1),url:a.url,eba:a.url,
-      rect:[Math.min(x,r)/view.width,Math.min(y,b)/view.height,Math.abs(r-x)/view.width,Math.abs(b-y)/view.height]});
-  }
-  page.mediaPage={qr};
-  page.ready=true;
 }
 export async function scanCodes(shell,img,page,theme,area) {
   if(!window.BarcodeDetector)return;
@@ -375,7 +344,6 @@ const answers = {
   '5/17':['2 · Emily — Art Club / Drama / new words / Art','2 · Nick — plays and 19 May / talent show / stories in English / Science','3 · 1-c, 2-b, 3-h, 4-e, 5-a, 6-—, 7-d, 8-g, 9-f'],
   '6/16':['1 · b (school routines)','2 · ✓ 1, 2, 3, 4, 5   × 6'],
   '7c/17':['1a · 1-e, 2-a, 3-f, 4-b, 5-c','2a · Ali–f, Mrs Acar–b, Fatma–c, Mr Göktürk–a, Tuba–e'],
-  '8c/16':['2 · 1-c, 2-b, 3-c','3 · a-F, b-T, c-F, d-T, e-F'],
   '9/15':['a · 2','b · 1-d, 2-a, 3-f, 4-b, 5-c'],
   '10/17':['d · 1-B, 2-C, 3-A, 4-C, 5-B'],
   '10/18':['e · F, T, T, T, T, NM'],
@@ -403,7 +371,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   const clearMask=()=>shell.querySelector('.tb-blank')?.remove();
   note.onclick=()=>{clearMask();note.replaceChildren()};
   footer.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('details'))clearMask()},true);
-  if(!['5a','8c'].includes(bookKey))void hideWord(shell,bookKey,theme,page,area,note,sound);
+  if(bookKey!=='5a')void hideWord(shell,bookKey,theme,page,area,note,sound);
   workspace.append(note);
   const examples=models.find(([re])=>re.test(theme.title))[1].split('|');
   const url=reference(bookKey,page.number);

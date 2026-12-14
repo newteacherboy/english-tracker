@@ -928,7 +928,7 @@
     else if(previousTab==='home')teacherHomeShow();
     else teacherDestination(previousTab);
    };
-   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v816');
+   const {openBoard}=await import('./teacher-board/board.js?v=20261214-board-v817');
    await openBoard({openLesson,onClose,editionPage:async(book,page)=>{
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
