@@ -22,7 +22,7 @@
 <meta name="description" content="DijiMedu ile İngilizceyi oynayarak öğren: A1–B2 genel İngilizce ve 1–10. sınıf (İlkokul, Ortaokul, Lise) için kısa dersler, 3D kelime oyunları, haftalık lig ve Papi ile Akıllı Tahta.">
 <link rel="canonical" href="https://app.dijimedu.com/">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0b2430">
+<meta name="theme-color" content="#faf9ff">
 <meta name="google-site-verification" content="Wq3bbtsUpo7Q0YEeFgCui0tViMi3vlfvSDkX2pdG0Sc" />
 <meta name="apple-itunes-app" content="app-id=6828143078">
 <meta property="og:type" content="website">
@@ -203,62 +203,77 @@ footer a:hover{text-decoration:underline}
 </style>
 <script src="/ingilizce/holiday-splashes/papi-intro.js?v=20261206-winter"></script>
 <script src="/ingilizce/papi-mascot.js"></script>
-</head>
+<style>
+:root{--ink:#161747;--soft:#4c4d6c;--accent:#6730d7;--coral:#8139ee;--coral-dark:#5618ca;--line:#e5dcfa;--bg:#fff}
+body{background:#faf9ff;color:var(--ink);font-family:Nunito,system-ui,-apple-system,sans-serif}
+[hidden]{display:none!important}
+.dm-header{position:relative;z-index:5;background:#fff;border-bottom:1px solid #eee8fa}
+.dm-nav{max-width:1500px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:13px clamp(18px,4.8vw,75px)}
+.dm-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#171747;font-size:clamp(25px,2.8vw,42px);font-weight:900;letter-spacing:-1.5px;white-space:nowrap}
+.dm-brand img{width:45px;height:45px;border-radius:12px}
+.dm-links,.dm-actions{display:flex;gap:clamp(13px,2vw,30px);align-items:center}
+.dm-links a,.dm-menu a{color:#171747;text-decoration:none;font-weight:800;white-space:nowrap;font-size:15px}
+.dm-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;border-radius:999px;padding:10px 23px;color:white;background:linear-gradient(180deg,#a23bf5,#6515d2);font-weight:900;text-decoration:none;border:1px solid transparent;box-shadow:0 7px 18px #7426d526;line-height:1.2;text-align:center}
+.dm-outline{background:white;color:#4213ac;border-color:#7835ed;box-shadow:none}
+.dm-menu{display:none;position:absolute;top:100%;right:16px;width:min(300px,calc(100vw - 32px));background:#fff;padding:16px;border:1px solid #e8e1f8;border-radius:18px;box-shadow:0 12px 30px #20104420}
+.dm-menu:not([hidden]){display:grid;gap:0}
+.dm-menu a{padding:12px;white-space:normal}
+.dm-toggle{display:none;background:white;border:0;color:#4213ac;font-size:27px;cursor:pointer;min-width:44px;min-height:44px;border-radius:12px}
+.dm-hero{position:relative;overflow:hidden;background:linear-gradient(115deg,#fff 0%,#f8f4ff 39%,#e7d8ff 56%,#a26cf4 100%)}
+.dm-hero-inner{max-width:1500px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:0;padding-left:clamp(20px,5vw,80px)}
+.dm-copy{position:relative;z-index:2;padding:34px 0 24px;min-width:0}
+.dm-kicker{display:inline-flex;background:#e9d8ff;color:#4b17ae;padding:5px 15px;border-radius:999px;font-weight:900;font-size:clamp(12px,1.15vw,16px)}
+.dm-copy h1{font-size:clamp(35px,4.35vw,70px);font-weight:900;line-height:1.04;letter-spacing:-.045em;margin:13px 0 20px;color:#171747}
+.dm-copy h1 em{font-style:normal;color:#7018d5;display:block}
+.dm-copy p{font-size:clamp(16px,1.5vw,23px);font-weight:700;line-height:1.4;margin:0 0 22px;max-width:560px}
+.dm-hero-art{width:100%;display:block;align-self:stretch;min-width:0;height:100%;object-fit:cover;aspect-ratio:736/535;overflow:hidden}
+.dm-convert{display:flex;flex-wrap:wrap;gap:18px;align-items:center}
+.dm-main-cta{min-height:58px;font-size:clamp(16px,1.45vw,23px);padding:15px 28px}
+.dm-download{display:flex;gap:12px;align-items:center;border-left:1px solid #ddcef6;padding-left:16px}
+.dm-qr{background:white;color:#171747;text-decoration:none;text-align:center;padding:9px;border-radius:14px;box-shadow:0 4px 20px #49358b1b;font-size:11px;line-height:1.25;font-weight:900;flex:none}
+.dm-qr img{width:81px;height:81px;display:block;margin:0 auto 4px}
+.dm-stores{display:grid;gap:6px}
+.dm-store{display:flex;align-items:center;gap:8px;border-radius:9px;background:#101010;color:white;text-decoration:none;min-height:39px;padding:6px 10px;font-weight:800;font-size:12px;line-height:1.15}
+.dm-store svg{width:24px;height:24px;flex:none}
+.dm-browser{min-height:32px;padding:6px 10px;font-size:12px;border-radius:9px}
+.dm-features{max-width:1500px;margin:auto;padding:16px clamp(20px,5vw,80px) 24px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:linear-gradient(90deg,#faf9ff,#faf9ffcc);gap:0}
+.dm-feature{display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 10px;color:#171747;text-decoration:none;font-weight:900;font-size:clamp(12px,1.15vw,17px);line-height:1.2;border-right:1px solid #ddd0f5;min-width:0}
+.dm-feature:last-child{border:0}
+.dm-feature svg{width:34px;height:34px;flex:none}
+.dm-goals{max-width:1500px;margin:auto;padding:22px clamp(20px,3.3vw,50px) 35px}
+.dm-goals h2{font-size:clamp(23px,2.4vw,37px);font-weight:900;text-align:center;letter-spacing:-.025em;margin:0 0 27px}
+.dm-goals h2 em{font-style:normal;color:#7018d5}
+.dm-goal-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.dm-goal{display:grid;grid-template-columns:43% 57%;min-height:145px;align-items:stretch;text-decoration:none;border-radius:24px;overflow:hidden;color:#12334c;background:var(--card);position:relative;box-shadow:0 4px 12px #2e176609;transition:transform .16s;min-width:0}
+.dm-goal:hover{transform:translateY(-3px)}
+.dm-goal svg{width:100%;height:100%;min-height:145px;display:block}
+.dm-goal-copy{padding:16px 13px 32px;min-width:0;align-self:center}
+.dm-goal strong{font-size:clamp(17px,1.4vw,24px);font-weight:900;line-height:1.1;display:block;letter-spacing:-.02em}
+.dm-goal p{font-size:clamp(12px,1.05vw,15px);font-weight:700;line-height:1.32;margin:7px 0 0}
+.dm-arrow{position:absolute;right:10px;bottom:9px;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--circle);color:white;font-weight:900;font-size:20px}
+.dm-proof{background:linear-gradient(115deg,#9b5af1,#6f25df 55%,#5320c8);color:white;padding:28px clamp(20px,4vw,70px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center;gap:0}
+.dm-proof div{border-right:1px solid #ffffff65;padding:3px 10px}
+.dm-proof div:last-child{border:0}
+.dm-proof strong{display:block;font-size:clamp(18px,2vw,30px);font-weight:900;line-height:1.1}
+.dm-proof span{font-weight:700;font-size:clamp(12px,1.2vw,17px)}
+.dm-more{margin:20px auto 0;border:1px solid #e6dff8;background:white;border-radius:18px;padding:0 18px}
+.dm-more summary{padding:16px 0;cursor:pointer;font-weight:900;color:#4d20ae}
+.dm-more .sec{padding-top:24px}
+.dm-more .v-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.dm-more .v-details article{padding:18px;background:#f5f1ff;border-radius:16px}
+.dm-more .v-details h2{font-size:20px}
+.dm-more .games-grid{margin-bottom:20px}
+.dm-more .challenge,.dm-more .sb-showcase{margin-bottom:18px}
+.dm-mobile-store .dm-qr,.dm-mobile-store .dm-browser,.dm-ios #v-google,.dm-android #v-apple{display:none!important}
+.dm-mobile-store .dm-download{border:0;padding:0}
+.dm-mobile-store .dm-stores{grid-template-columns:1fr}
+@media(min-width:1000px) and (max-width:1250px){.dm-nav{gap:12px;padding-inline:24px}.dm-links{gap:13px}.dm-actions{gap:8px}.dm-actions .dm-button{padding-inline:14px}.dm-brand{font-size:30px}.dm-brand img{width:36px;height:36px}}
+@media(max-width:999px){.dm-links{display:none}.dm-toggle{display:inline-grid;place-items:center}.dm-nav{padding:12px 20px}.dm-actions{gap:8px}.dm-actions .dm-button{padding:10px 16px}.dm-goal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dm-goal{min-height:145px}.dm-hero-inner{padding-left:20px}.dm-hero-art{align-self:center;height:auto}.dm-convert{gap:10px}.dm-main-cta{min-height:48px;padding:12px 18px}.dm-features{padding-inline:10px}.dm-feature{flex-direction:column;text-align:center;gap:5px}.dm-feature svg{width:28px;height:28px}}
+@media(max-width:600px){.dm-nav{padding:10px 14px;gap:8px}.dm-brand{font-size:26px;gap:7px;letter-spacing:-1px}.dm-brand img{width:34px;height:34px}.dm-actions .dm-top-start{display:none}.dm-actions .dm-login{font-size:12px;padding:8px 13px;min-height:40px}.dm-hero-inner{grid-template-columns:minmax(0,1fr) minmax(0,.8fr);padding:0 0 0 16px;align-items:start;position:relative}.dm-copy{padding:18px 0 14px}.dm-copy h1{font-size:clamp(26px,6.2vw,38px);margin:10px 0 10px;line-height:1.07}.dm-copy p{font-size:13px;margin-bottom:12px;line-height:1.4}.dm-kicker{font-size:10px;padding:5px 8px;white-space:normal}.dm-hero-art{height:auto;align-self:start;margin-top:24px;aspect-ratio:736/535;transform:scale(1.15);transform-origin:right center}.dm-convert{grid-column:1/-1;display:grid;gap:9px;position:relative}.dm-main-cta{font-size:13px;padding:10px 12px;min-height:44px}.dm-download{padding-left:0;border:0;gap:7px}.dm-qr,.dm-browser{display:none!important}.dm-stores{width:100%;grid-template-columns:1fr;gap:6px}.dm-store{font-size:11px;min-height:38px;padding:6px 8px}.dm-store svg{width:18px;height:18px}.dm-features{padding:12px 6px 16px;gap:0}.dm-feature{font-size:10px;padding:5px 3px;overflow-wrap:anywhere}.dm-feature svg{width:24px;height:24px}.dm-goals{padding:17px 12px 22px}.dm-goals h2{font-size:21px;margin-bottom:16px}.dm-goal-grid{gap:9px}.dm-goal{border-radius:14px;min-height:112px;grid-template-columns:40% 60%}.dm-goal svg{min-height:112px}.dm-goal-copy{padding:9px 6px 25px}.dm-goal strong{font-size:13px}.dm-goal p{font-size:11px;margin-top:5px}.dm-arrow{width:22px;height:22px;font-size:16px;bottom:5px;right:6px}.dm-proof{padding:16px 6px;gap:0}.dm-proof div{padding:2px 4px}.dm-proof strong{font-size:13px}.dm-proof span{font-size:10px;display:block;line-height:1.3}.dm-more .v-details{grid-template-columns:1fr}.dm-more{padding-inline:12px}.dm-more .games-grid{gap:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.dm-goal{transition:none}.dm-goal:hover{transform:none}}
+</style></head>
 <body>
-  <header class="v-header">
-    <nav class="v-nav" aria-label="Üst menü">
-      <a class="v-brand" href="/"><span class="v-logo" aria-hidden="true"></span>DijiMedu</a>
-      <div class="v-nav-middle">
-        <a href="/ingilizce/"><span aria-hidden="true">🏁</span> Parkur</a>
-        <a href="#oyunlarBaslik"><span aria-hidden="true">🎮</span> Oyunlar</a>
-        <a href="#akilliTahtaBaslik"><span aria-hidden="true">♧</span> Öğretmenler</a>
-      </div>
-      <div class="v-nav-actions">
-        <a class="btn-coral" href="/tahta/"><span aria-hidden="true">▣</span> Akıllı Tahta</a>
-        <a class="btn-coral" href="/ingilizce/?kayit=1"><span aria-hidden="true">●</span> Üye ol</a>
-      </div>
-    </nav>
-  </header>
-  <main>
-    <section class="vitrin" aria-labelledby="vitrin-baslik">
-      <div class="v-wrap">
-        <div class="v-stage">
-          <div class="v-featured">
-            <img class="v-mascot-cutout" src="/landing/vitrin-papi.webp" alt="" width="821" height="960" fetchpriority="high">
-            <div class="v-parkur-scene" aria-labelledby="v-parkur-title">
-              <h2 id="v-parkur-title">İngilizce Parkuru</h2>
-              <ol class="v-route-stops" aria-label="Örnek parkur durakları">
-                <li><b>✓</b><span>Dinle</span></li>
-                <li><b>★</b><span>Kelimeyi öğren</span></li>
-                <li><b>✦</b><span>Konuş</span></li>
-                <li><b>🏆</b><span>Üniteyi tamamla</span></li>
-              </ol>
-            </div>
-            <a class="btn-coral v-play" id="v-join" href="/ingilizce/">Tarayıcıda Oyna</a>
-          </div>
-          <div class="v-side-games" aria-label="Öne çıkan oyunlar">
-            <a class="v-tile" href="#kelime-golu"><img src="/landing/vitrin-kelime-golu.webp" alt="" width="900" height="600"><span>Kelime <strong>Golü</strong></span></a>
-            <a class="v-tile v-purple" href="#canli-duello"><img src="/landing/vitrin-duello.webp" alt="" width="900" height="600"><span>🏆 Canlı <strong>Düello</strong></span></a>
-          </div>
-          <aside class="v-download" aria-labelledby="v-download-title">
-            <h2 id="v-download-title"><span aria-hidden="true">↓</span>Telefonuna indir</h2>
-            <a class="v-qr" href="/indir/"><img src="/landing/indir-qr.svg" alt="DijiMedu indirme QR kodu" width="180" height="180"></a>
-            <a class="v-store" id="v-google" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce">Google Play’den indir</a>
-            <a class="v-store" id="v-apple" href="https://apps.apple.com/tr/app/id6828143078">App Store’dan indir</a>
-          </aside>
-        </div>
-        <h1 id="vitrin-baslik">DijiMedu ile öğrenmek <em>daha eğlenceli</em></h1>
-        <p class="v-features-label">Ürün Özellikleri</p>
-        <nav class="v-panels" aria-label="Ürün özellikleri">
-          <a class="v-tile" href="/ingilizce/"><span>🏁 Parkur</span><img src="/landing/vitrin-parkur.webp" alt="" width="1672" height="941"></a>
-          <a class="v-tile" href="#papi-balikci"><span>🐟 Papi Balıkçı</span><img src="/landing/vitrin-balikci.webp" alt="" width="1672" height="941"></a>
-          <a class="v-tile v-purple" href="#canli-duello"><span>🏆 Canlı Düello</span><img src="/landing/vitrin-duello.webp" alt="" width="900" height="600"></a>
-          <a class="v-tile v-purple" href="#siralamalar"><span>🏅 Sıralama Ligleri</span><span class="v-podium" aria-hidden="true"><b>2</b><b>🏆<br>1</b><b>3</b></span></a>
-          <a class="v-tile" href="#online-test-pdf"><span>▤ Online Test ve PDF</span><span class="v-paper" aria-hidden="true"><i></i><i></i><i></i><b>PDF</b></span></a>
-        </nav>
-      </div>
-    </section>
-    <div class="wrap v-body">
+<header class="dm-header"><nav class="dm-nav" aria-label="Üst menü"><a class="dm-brand" href="/"><img src="/ingilizce/papagan-app-icon-512.png" alt="" width="45" height="45">DijiMedu</a><div class="dm-links"><a href="#dm-goals">Keşfet</a><a href="#oyunlarBaslik">Oyunlar</a><a href="#kimIcin">Eğitim Araçları</a><a href="/tahta/">Akıllı Tahta</a><a href="https://dijimedu.com/iletisim/">Destek</a></div><div class="dm-actions"><a class="dm-button dm-outline dm-login" href="/ingilizce/">Giriş Yap</a><a class="dm-button dm-top-start" data-dm-start href="/ingilizce/?kayit=1">Ücretsiz Başla</a><button class="dm-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="dm-menu">☰</button></div><div id="dm-menu" class="dm-menu" hidden><a href="#dm-goals">Keşfet</a><a href="#oyunlarBaslik">Oyunlar</a><a href="/ingilizce/?ogretmenGiris=1">Öğretmen girişi</a><a href="/ingilizce/veli-paneli.html">Veli paneli</a><a href="/tahta/">Akıllı Tahta</a><a href="https://dijimedu.com/iletisim/">Destek</a></div></nav></header><main><section class="dm-hero" aria-labelledby="dm-title"><div class="dm-hero-inner"><div class="dm-copy"><span class="dm-kicker">🏆 Yeni Nesil İngilizce Platformu</span><h1 id="dm-title">İngilizceyi<br>öğrenmenin<em>en eğlenceli yolu!</em></h1><p>Oyna, öğren, geliş ve hedeflerine ulaş.<br>Her yaşta ve her seviyede İngilizce.</p><div class="dm-convert"><a class="dm-button dm-main-cta" data-dm-start href="/ingilizce/?kayit=1">Hemen Ücretsiz Başla <span aria-hidden="true">→</span></a><div class="dm-download"><a class="dm-qr" href="/indir/"><img src="/landing/indir-qr.svg" width="81" height="81" alt="Telefonunla tarayabileceğin indirme QR kodu">Uygulamayı<br>indir!</a><div class="dm-stores"><a id="v-apple" class="dm-store" href="https://apps.apple.com/tr/app/id6828143078"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.1 12.5c0-2 1.1-3.5 2.7-4.5-1-1.4-2.6-2.3-4.3-2.3-1.5 0-2.6.8-3.5.8-.9 0-2.2-.8-3.6-.8C5.5 5.8 3 8 3 11.5c0 2.2.9 4.8 2.1 6.5 1 1.5 2 2.8 3.5 2.8 1.4 0 1.8-.8 3.6-.8 1.7 0 2.1.8 3.6.8 1.5 0 2.4-1.3 3.3-2.7.7-1.1 1-1.7 1.5-3.2-2.1-.9-3.5-2.6-3.5-4.4v2zM14.8 4.3c.8-.9 1.3-2.1 1.2-3.3-1.2.1-2.5.8-3.3 1.7-.7.8-1.3 2-1.2 3.2 1.2.1 2.5-.7 3.3-1.6z"/></svg><span>App Store’dan<br>indir</span></a><a id="v-google" class="dm-store" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#27dba1" d="M3 2v20l11-10Z"/><path fill="#40a8ff" d="m3 2 15 8-4 2z"/><path fill="#ffce43" d="m14 12 4-2 3 2-3 2z"/><path fill="#ff5e6e" d="m3 22 15-8-4-2z"/></svg><span>Google Play’den<br>indir</span></a><a class="dm-button dm-outline dm-browser" href="/ingilizce/">Tarayıcıda Kullan</a></div></div></div></div><svg class="dm-hero-art" viewBox="800 78 736 535" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg></div></section><nav class="dm-features" aria-label="Öne çıkan özellikler"><a class="dm-feature" href="#oyunlarBaslik"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M13 10h14c7 0 10 7 11 16 1 8-5 9-10 3l-3-3H15l-3 3C7 35 1 34 2 26c1-9 4-16 11-16Z" fill="#1cd2b1"/><path d="M12 15v10m-5-5h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="17" r="2" fill="white"/><circle cx="33" cy="22" r="2" fill="white"/></svg><span>Eğlenceli Oyunlar</span></a><a class="dm-feature" href="#kimIcin"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="m20 4 17 9-17 9-17-9 17-9Zm-16 18 16 9 16-9M4 30l16 9 16-9" stroke="#8234e8" stroke-width="4" stroke-linejoin="round"/></svg><span>Kademeli Öğrenme</span></a><a class="dm-feature" href="#dm-goals"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="24" width="8" height="13" rx="2" fill="#ad62fa"/><rect x="15" y="15" width="8" height="22" rx="2" fill="#8934ee"/><rect x="27" y="4" width="8" height="33" rx="2" fill="#6a13d9"/></svg><span>Gerçek İlerleme</span></a><a class="dm-feature" href="#canli-duello"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 5h16v10c0 7-4 11-8 11s-8-4-8-11V5Zm0 4H4v5c0 6 5 9 10 9M28 9h8v5c0 6-5 9-10 9M20 26v8m-8 2h16" stroke="#edaf00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 8 2 4 4 .5-3 3 .7 4-3.7-2-3.7 2 .7-4-3-3 4-.5z" fill="#ffcf38"/></svg><span>Ligler ve Düellolar</span></a><a class="dm-feature" href="#siralamalar"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 2 5 23h13l-3 15 20-23H22z" fill="#ffc51b"/></svg><span>Ödüller ve Motivasyon</span></a></nav><section class="dm-goals" id="dm-goals"><h2>Her yaş. Her hedef. <em>Tek platform.</em></h2><div class="dm-goal-grid"><a href="#kimIcin" class="dm-goal" style="--card:#c9faee;--circle:#00bfa5"><svg class="" viewBox="51 708 156 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>İngilizceni Geliştir</strong><p>Kendi hızında öğren, pratik yap.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a><a href="#kimIcin" class="dm-goal" style="--card:#ead9fb;--circle:#7418db"><svg class="" viewBox="414 708 158 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>Hedefine Ulaş</strong><p>Genel İngilizce ve gerçek hayat kullanımı.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a><a href="/ingilizce/?ogretmenGiris=1" class="dm-goal" style="--card:#dcecff;--circle:#168aff"><svg class="" viewBox="778 708 158 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>Derslerini Zenginleştir</strong><p>Öğretmenler için güçlü eğitim araçları.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a><a href="/ingilizce/veli-paneli.html" class="dm-goal" style="--card:#ffeddf;--circle:#f87c25"><svg class="" viewBox="1140 708 156 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>Gelişimi Takip Et</strong><p>Veliler için öğrenme raporları ve ödev takibi.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a></div></section><section class="dm-proof" aria-label="Programlar ve erişim"><div><strong>3D</strong><span>Eğlenceli Oyunlar</span></div><div><strong>A1–B2</strong><span>Seviye Programları</span></div><div><strong>Okul İngilizcesi</strong><span>Müfredata Uygun</span></div><div><strong>Her Yerde</strong><span>Mobil, Web ve Akıllı Tahta</span></div></section>    <div class="wrap v-body"><details class="dm-more" id="dm-more"><summary>Dijimedu’yu daha yakından keşfet</summary>
     <section class="sec" aria-label="DijiMedu içerikleri">
       <div class="v-details">
         <article id="papi-balikci"><h2>Papi Balıkçı</h2><p>Doğru kelimeyi taşıyan balığı yakala ve ilerle.</p><a class="btn-coral" href="/ingilizce/">DijiMedu’yu aç</a></article>
@@ -346,7 +361,7 @@ footer a:hover{text-decoration:underline}
         </div>
       </div>
     </section>
-    </div>
+    </details></div>
   </main>
 
   <footer class="wrap">
@@ -363,28 +378,30 @@ footer a:hover{text-decoration:underline}
 
 <script>
 (function(){
-  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||
-    (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
   var android=/Android/i.test(navigator.userAgent);
-  var store=ios?'v-apple':android?'v-google':null;
-  var join=document.getElementById('v-join');
-  if(store){
-    join.href=document.getElementById(store).href;
-    join.textContent=ios?"Hemen App Store'dan İndir":"Hemen Play Store'dan İndir";
-    document.documentElement.classList.add('v-mobile-store');
-    document.querySelector('.v-download').hidden=true;
-  }else{
-    join.textContent='Tarayıcıda Oyna';
+  if(ios||android){
+    document.documentElement.classList.add('dm-mobile-store',ios?'dm-ios':'dm-android');
+    document.querySelectorAll('[data-dm-start]').forEach(function(a){a.href=document.getElementById(ios?'v-apple':'v-google').href;});
   }
-
+  var toggle=document.querySelector('.dm-toggle'), menu=document.getElementById('dm-menu');
+  function closeMenu(){menu.hidden=true;toggle.setAttribute('aria-expanded','false');}
+  toggle.addEventListener('click',function(){menu.hidden=!menu.hidden;toggle.setAttribute('aria-expanded',String(!menu.hidden));});
+  menu.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!menu.hidden){closeMenu();toggle.focus();}});
+  document.addEventListener('click',function(e){if(!e.target.closest('.dm-menu')&&!e.target.closest('.dm-toggle'))closeMenu();});
+  function expandAnchor(hash){if(!hash||hash.length<2)return;var target=document.getElementById(hash.slice(1));if(target){var d=target.closest('details');if(d)d.open=true;}}
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(a)expandAnchor(a.hash);});
+  window.addEventListener('hashchange',function(){expandAnchor(location.hash);});
+  expandAnchor(location.hash);
   /* Herkes İçin Tasarlandı rol sekmeleri */
   var roles={
     ogrenci:{
       title:'🚀 Kendi Hızında Öğren, Oynayarak Zirveye Çık!',
-      desc:'İster sıfırdan başla ister İngilizceni ileri taşı! A1–B2 genel İngilizce ve 1–10. sınıf (İlkokul · Ortaokul · Lise) parkurlarıyla her gün 5 dakikada fark yarat.',
+      desc:'İster sıfırdan başla ister İngilizceni ileri taşı! A1–B2 genel İngilizce ve okul İngilizcesi (İlkokul · Ortaokul · Lise) parkurlarıyla her gün 5 dakikada fark yarat.',
       list:[
         '✅ A1, A2, B1, B2 genel İngilizce + 24 soruluk seviye tespiti',
-        '✅ 1–10. sınıf okul müfredatına birebir uyumlu parkurlar',
+        '✅ Okul müfredatına uygun parkurlar',
         '✅ Sesli telaffuz, akıllı tekrar, haftalık lig ve 3D oyunlar'
       ],
       cta:'Ücretsiz Hemen Başla →',href:'/ingilizce/?baslangic=1'
@@ -485,12 +502,15 @@ footer a:hover{text-decoration:underline}
     document.getElementById('qStep').textContent=cur.step;
     document.getElementById('qText').textContent=cur.q;
     var box=document.getElementById('qOpts');
-    box.innerHTML='';
+    box.innerHTML='';box.dataset.answered='0';
     cur.opts.forEach(function(pair){
       var b=document.createElement('button');
       b.type='button';b.className='quiz-opt';b.textContent=pair[0];
       b.onclick=function(){
         if(pair[1]){
+          if(box.dataset.answered==='1')return;
+          box.dataset.answered='1';
+          box.querySelectorAll('button').forEach(function(el){el.disabled=true;});
           b.classList.add('ok');
           xp+=10;
           document.getElementById('xpPill').textContent='⚡ Kazanılan XP: '+xp+' / 30 XP';
