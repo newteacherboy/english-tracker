@@ -49,20 +49,20 @@ export function teacherPortalAPI(d){
  async function ensureCode(studentId,{returnCode=false}={}){const r=await byStudent(studentId);if(!r||r.state!=='approved'||r.branch_status==='other'||r.code_digest)return null;const code=randomCode();const sent=await codeMail(r,code,null,true);return sent&&returnCode?code:null;}
  async function grant(a){if(a?.role!=='teacher'||!a.teacher_portal_access_id)return null;const r=await db.from('teacher_portal_access').select('*').eq('id',a.teacher_portal_access_id).eq('state','approved').maybeSingle();if(r.error)throw r.error;return branchAllowed(r.data)?r.data:null;}
  async function session(r,role,sid){const token=await issueSession(role,sid,role==='teacher'?r.teacher_id:undefined,{teacher_portal_access_id:r.id,teacher_portal_version:r.version});return token;}
- // Registration issues a recovery/login code without granting teacher privileges.
+ // Registration atomically queues the login code without granting teacher privileges.
  // The owner must approve access, and the personal email must be verified.
  async function createSignupCode(studentId){
   await saveApplicationProgress(studentId,true);
   const inserted=await db.from('teacher_portal_access').upsert({student_id:studentId,branch_status:'english',branch_declared_at:new Date().toISOString()},{onConflict:'student_id',ignoreDuplicates:true});
   if(inserted.error)throw inserted.error;
   const grant=await byStudent(studentId);
-  if(!grant||grant.state!=='pending'||grant.code_digest)return null;
+  if(!grant||!['pending','approved'].includes(grant.state)||grant.code_digest)return null;
   for(let attempt=0;attempt<8;attempt++){
    const code=randomCode();
-   const saved=await db.from('teacher_portal_access').update({code_digest:await digest(code)})
-     .eq('id',grant.id).eq('state','pending').is('code_digest',null).select('id');
+   const text='Diji-Medu’ya hoş geldiniz! Öğretmen paneli giriş kodunuz: '+code+'. Bu kodu kimseyle paylaşmayın. Lütfen e-posta adresinizi mutlaka doğrulayın: gelen doğrulama e-postasındaki bağlantıya tıklayın; bulamazsanız spam klasörünü veya kişisel hesap ayarlarınızı kontrol edin. Öğretmen paneli erişiminiz mevcut yönetici onayı ve e-posta doğrulaması tamamlandığında kullanılabilir. Öğrenci bağlama kodunuz farklıdır.';
+   const saved=await db.rpc('dm_teacher_signup_code',{grant_id:grant.id,new_digest:await digest(code),mail_title:'Diji-Medu · Öğretmen paneli giriş kodun',mail_html:mailShell('Öğretmen giriş kodunuz',`<p>${escape(text)}</p><p><a href="${portal}?ogretmenGiris=1">Öğretmen girişini aç</a></p>`),mail_text:text});
    if(saved.error){if(saved.error.code==='23505')continue;throw saved.error;}
-   if(saved.data?.length===1)return code;
+   if(saved.data===true)return code;
    return null;
   }
   throw new Error('Unique teacher code could not be allocated');
