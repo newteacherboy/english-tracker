@@ -2,7 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 (async()=>{
  const browser=await chromium.launch({headless:true,...(process.env.RALLY_CHROMIUM?{executablePath:process.env.RALLY_CHROMIUM}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
  const base=path.resolve('ingilizce'),errors=[];
- for(const viewport of [{width:1280,height:800},{width:390,height:844}]){
+ for(const viewport of [{width:1280,height:800},{width:1024,height:600},{width:390,height:844}]){
   const p=await browser.newPage({viewport,acceptDownloads:true});p.on('pageerror',e=>errors.push(e.message));
   await p.route('https://theme.test/**',async r=>{
    const url=new URL(r.request().url());
@@ -20,7 +20,24 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
    dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();d=await dl;const part=await PDFDocument.load(fs.readFileSync(await d.path()));assert.equal(part.getPageCount(),10); // 1+2+1+4+1+1
   }
   await p.getByRole('button',{name:'İçeriği Düzenle'}).click();await p.getByRole('button',{name:'4. sınıf',exact:true}).click();
-  if(viewport.width===1280)await p.getByRole('button',{name:'3. Cartoon Characters'}).click();else await p.locator('.dm-theme-mobile').selectOption('3');
+  await p.getByRole('button',{name:'Tam kapsamlı kitapçık'}).click();
+  await p.getByRole('button',{name:'25 kelime'}).click();
+  await p.getByRole('button',{name:'Föyü Oluştur'}).click();
+  await p.getByRole('button',{name:'PDF’yi İndir'}).waitFor();
+  await p.getByRole('button',{name:'Tam ekran'}).click();
+  const fullScreen=p.locator('.dm-ws-full');
+  await fullScreen.getByRole('button',{name:'Yakınlaştır'}).click();
+  await fullScreen.getByRole('button',{name:'Sonraki sayfa'}).click();
+  await fullScreen.getByRole('button',{name:'Kapat ×'}).click();
+  await p.waitForFunction(()=>document.querySelector('.dm-theme-pack .dm-ws-pager span')?.textContent.startsWith('2 / '));
+  const pilotDownload=p.waitForEvent('download');
+  await p.getByRole('button',{name:'PDF’yi İndir'}).click();
+  const pilotFile=await (await pilotDownload).path();
+  const pilotPdf=await PDFDocument.load(fs.readFileSync(pilotFile));
+  assert(pilotPdf.getPageCount()>=14&&pilotPdf.getPageCount()<=20);
+  fs.copyFileSync(pilotFile,'/tmp/theme-pack-classroom-'+viewport.width+'.pdf');
+  await p.getByRole('button',{name:'İçeriği Düzenle'}).click();
+  if(viewport.width>760)await p.getByRole('button',{name:'3. Cartoon Characters'}).click();else await p.locator('.dm-theme-mobile').selectOption('3');
   await p.getByRole('button',{name:'Temel özet'}).click();await p.getByRole('button',{name:'25 kelime'}).click();await p.getByRole('button',{name:'Föyü Oluştur'}).click();await p.getByRole('button',{name:'PDF’yi İndir'}).waitFor();
   const dl=p.waitForEvent('download');await p.getByRole('button',{name:'PDF’yi İndir'}).click();const d=await dl;const pdf=await PDFDocument.load(fs.readFileSync(await d.path()));assert(pdf.getPageCount()>=4);
   console.log('PASS setup, configurable reference PDF and dynamic PDF '+viewport.width+'px');
