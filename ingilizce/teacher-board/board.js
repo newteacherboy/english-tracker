@@ -49,7 +49,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v819', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v820', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -533,7 +533,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
           mountBookMedia(shell, bookMedia, theme, page, area, track=>editionPage(bookMedia.assetBook,track,'audio'));
-          const sound = await import('./grade2.js?v=20261214-board-v819').then(module => module.playAnswerCue).catch(()=>()=>{});
+          const sound = await import('./grade2.js?v=20261214-board-v820').then(module => module.playAnswerCue).catch(()=>()=>{});
           if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
           mountActivityAnswers(shell, {bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
             source: number => pageSource({number,width:page.width})});
@@ -553,7 +553,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v819').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v820').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }

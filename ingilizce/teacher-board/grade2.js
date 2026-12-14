@@ -423,6 +423,10 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
    if(mode==='match')for(let k=1;k<9;k++)hits+=hotspot(100+k,[59,141,238][k%3],73+Math.floor(k/3)*16.5,[73,82,91][k%3],16,word===k+1);
    targets.forEach(([x,y,v,w=24,h=18,size=9],k)=>{
      const on=done.has(k);
+     if(mode==='ring'&&n!==33){
+       if(on)ink+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="3" class="g2-active"/>';
+       return;
+     }
      if(mode==='letters'){
        const step=14.35;
        hits+=hotspot(k,x+(v.length-1)*step/2,y,v.length*step,25);
