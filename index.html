@@ -314,32 +314,96 @@ main:has(.launch){background:white}
 .install>a{display:none}.install .dm-stores{width:100%}.install .dm-store{justify-content:center;background:linear-gradient(#9324ff,#660dc8);font-size:19px;border-radius:18px;box-shadow:0 4px #4d0691}
 .install br{display:none}}
 </style>
+<style>
+.scene{touch-action:pan-y;isolation:isolate;user-select:none}
+.scene .device{appearance:none;margin:0;padding:0;display:block;cursor:pointer;left:30%;top:2%;width:40%;height:86%;border-width:1cqw;font:900 3.5cqw/1.25 Nunito,system-ui,sans-serif;transform:none;transition:transform .65s cubic-bezier(.2,.8,.25,1);z-index:2;background:linear-gradient(160deg,#fff,#f3edff);box-shadow:0 0 0 .28cqw #827991,0 0 0 .5cqw #29243b,0 3cqw 4cqw #30155d35;align-content:start}
+.device[data-side="-1"]{transform:translate(-69%,4%) rotate(-12deg) scale(.87);z-index:1}
+.device[data-side="1"]{transform:translate(69%,4%) rotate(12deg) scale(.87);z-index:1}
+.scene .device:before{margin:3% auto 5%;height:3.7%}
+.scene .device small{font-size:2.45cqw;margin:4% auto 6%}
+.device svg{height:73%;width:100%}
+.scene .friend{width:49%;top:45%;left:-6%;z-index:4;pointer-events:none;transform:rotate(-6deg)}
+.friend .p-wingR,.friend .p-wingL{transform:none;animation:none}
+.friend .p-wingL{transform-origin:112px 263px;animation:waveHi 3.8s ease-in-out infinite}
+@keyframes waveHi{15%,40%{transform:rotate(24deg)}28%,53%{transform:rotate(0deg)}}
+.scene .match{background:linear-gradient(#3072ea,#8feaff 39%,#5261a6 40%,#744394 55%,#9edd40 55%,#3da527);color:white}
+.scene .rank{background:radial-gradient(ellipse at 50% 42%,#b466ff,#5022ac 62%,#341085);color:white}
+.rank .cup{line-height:1;display:block;font-size:9cqw;filter:drop-shadow(0 0 2cqw #ffb53e)}
+.podium{display:flex;align-items:end;justify-content:center;gap:.4em;font-size:2.6cqw;height:30%;margin:2% 0 5%}
+.podium b{position:relative;width:25%;border-radius:.38em .38em 0 0;background:linear-gradient(140deg,#fff,#9490c1);color:white;font-size:1.5em;line-height:1.8;text-shadow:0 2px 4px #46286f55;box-shadow:inset 0 -4px #2b105926}
+.podium b:nth-child(2){line-height:2.7;background:linear-gradient(140deg,#ffe763,#ff9100)}
+.podium b:last-child{line-height:1.35;background:linear-gradient(140deg,#ffc79a,#ec642d)}
+.podium i{position:absolute;left:50%;transform:translateX(-50%);bottom:100%;font:normal 1.65em/1.2 sans-serif}
+.rank em,.match em{display:block;font:900 2.35cqw/1.2 system-ui;border-radius:2cqw;background:white;color:#251b52;width:87%;margin:4% auto;padding:1.6cqw 0}
+.match em{color:white;background:linear-gradient(100deg,#6426d2 35%,#18145e 35% 65%,#d9164f 65%)}
+.match svg{height:66%}
+.deck-nav{position:absolute;bottom:0;left:50%;transform:translateX(-50%);display:flex;align-items:center;z-index:5}
+.deck-nav button{border:none;background:none;cursor:pointer;padding:0;width:30px;height:32px;color:#6335b4;font-weight:bold}
+.deck-nav button[data-slide]:after{content:'';display:block;background:#dac6ff;border-radius:50%;width:11px;height:11px;margin:auto}
+.deck-nav button[aria-pressed=true]:after{background:#8114ea}
+.dm-feature:hover,.dm-feature:focus-visible{background:#f0e7ff;border-radius:16px}
+#tour{border:0;border-radius:30px;max-width:min(94vw,640px);width:100%;max-height:94dvh;padding:clamp(16px,3vw,32px);color:#14143f;text-align:center;margin:auto;box-shadow:0 20px 100px #240a7140;overscroll-behavior:contain}
+#tour::backdrop{background:#13074084;backdrop-filter:blur(5px)}
+body:has(#tour[open]){overflow:hidden}
+#tour button,#tour a{cursor:pointer;font:900 16px/1.25 Nunito,system-ui;color:#6723c6;text-decoration:none;border:0;background:#f3ecff;padding:13px 17px;border-radius:18px}
+#tour .dismiss{position:absolute;top:13px;right:12px;font-size:25px;padding:4px 11px}
+#tour h2{font-size:clamp(18px,4vw,26px);padding:0 30px;margin:4px auto 16px;line-height:1.15}
+#tour h3{font-size:clamp(24px,5vw,37px);letter-spacing:-.04em;margin:14px 0 6px;line-height:1.1}
+#tour p{font-size:17px;font-weight:700;margin:8px auto 18px;max-width:400px}
+#tour .actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#tour a,#tour button[aria-pressed=true]{background:linear-gradient(#962aff,#650cd3);color:white;box-shadow:0 4px #501398}
+#tour .stores{display:flex;gap:12px;justify-content:center;margin:15px auto;align-items:center;flex-wrap:wrap}
+#tour [hidden]{display:none!important}
+.demo{position:relative;container-type:inline-size;aspect-ratio:2;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at bottom,#f7f1ff,#dfccff);display:flex;align-items:center;justify-content:center}
+.demo svg{display:block;width:100%;height:100%}
+.demo .friend{top:14%;left:0;width:42%;filter:drop-shadow(0 1cqw 1cqw #30165022)}
+.demo .friend svg{height:auto}
+.demo .podium{height:65%;width:80%;font-size:4.1cqw}
+.demo .podium b{animation:rise .65s both;transform-origin:bottom}
+.demo .podium i{font-size:1.35em}
+.demo .versus{position:absolute;bottom:3%;background:white;padding:1% 5%;border-radius:2em;font-size:3cqw}
+.demo .bars{height:60%;width:54%;display:flex;gap:4%;align-items:end;margin-left:36%;border-bottom:2px solid #7bbafa}
+.bars b{background:linear-gradient(#29e6fc,#3065ff);flex:1;border-radius:2cqw 2cqw 0 0;position:relative;transform-origin:bottom;animation:rise .6s both}
+.bars i{position:absolute;top:105%;left:20%;font:900 2.7cqw system-ui}
+@keyframes rise{from{transform:scaleY(0)}}
+.ball{animation:kick 2.6s ease-in-out infinite;transform-origin:100px 226px}
+@keyframes kick{0%,65%,100%{transform:none}35%{transform:translate(20px,-90px) scale(.55)}}
+.lid{animation:unlock 1s ease-out both;transform-origin:280px 109px}
+@keyframes unlock{from{transform:translateY(28px)}to{transform:translateY(-9px) rotate(-8deg)}}
+.loot{animation:prize 1s .25s both}
+@keyframes prize{from{opacity:0;transform:translateY(75px)}}
+#tour .games{display:flex;gap:5px;justify-content:center;margin-top:10px}
+#tour .games button{padding:9px;font-size:clamp(11px,2.7vw,14px)}
+@media(max-width:760px){
+.scene{width:min(92vw,45svh);margin-bottom:14px}
+.deck-nav{bottom:-14px}
+#tour{max-width:100%;border-radius:26px 26px 0 0;margin:auto auto 0;padding:25px 14px max(24px,env(safe-area-inset-bottom))}
+#tour:before{content:'';position:absolute;top:8px;left:45%;width:10%;height:5px;border-radius:10px;background:#e1d5fc}
+.demo{aspect-ratio:1.45}
+.demo .friend{top:21%}
+#tour h2{margin:8px 0 20px}
+}
+@media(prefers-reduced-motion:reduce){.scene *,.demo *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header class="dm-header"><nav class="dm-nav" aria-label="Üst menü"><a class="dm-brand" href="/">dijimedu</a><div class="dm-links"><a href="#dm-goals">Özellikler</a><a href="/ingilizce/?ogretmenGiris=1">Öğretmenler</a><a href="/ingilizce/veli-paneli.html">Veliler</a></div><div class="dm-actions"><a class="dm-board" href="/tahta/">Akıllı Tahta</a><a class="dm-button dm-outline dm-login" href="/ingilizce/">Giriş Yap</a><button class="dm-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="dm-menu">☰</button></div><div id="dm-menu" class="dm-menu" hidden><a href="#dm-goals">Keşfet</a><a href="#oyunlarBaslik">Oyunlar</a><a href="/ingilizce/?ogretmenGiris=1">Öğretmen girişi</a><a href="/ingilizce/veli-paneli.html">Veli paneli</a><a href="/tahta/">Akıllı Tahta</a><a href="https://dijimedu.com/iletisim/">Destek</a></div></nav></header><main><section class="launch" aria-labelledby="dm-title">
 <h1 id="dm-title">Oyna.<br><span>Öğren.</span><br><strong>İngilizce konuş.</strong></h1>
 <p>Oyunlarla pratik yap, canlı düellolara katıl ve kendi hızında ilerle.</p>
-<div class="scene" aria-hidden="true">
-<div class="device"><small>🔥 12 gün　 🪙 860</small>Öğrenme Yolum
+<div class="scene" role="group" aria-label="Uygulama ön izlemeleri">
+<button class="device match" data-side="-1" aria-label="Kelime Golü"></button>
+<button class="device" aria-label="Öğrenme Yolum"><small>🔥 12 gün　 🪙 860</small>Öğrenme Yolum
 <svg viewBox="0 0 200 330">
 <path d="M100 45 C220 105 30 100 70 165 S210 214 74 295" stroke="#e3d6ff" fill="none" stroke-width="16"/>
 <defs><g id="stageStar"><ellipse cy="7" rx="31" ry="19" fill="#6521cd"/><ellipse rx="31" ry="19" fill="#9550ff" stroke="#b889ff" stroke-width="3"/><path fill="white" d="M0 -15 5 -5 18 -4 9 3 11 13 0 8 -11 13 -9 3 -18 -4 -5 -5Z"/></g></defs>
 <use href="#stageStar" x="100" y="49"/><use href="#stageStar" x="117" y="109"/><use href="#stageStar" x="72" y="170"/><use href="#stageStar" x="134" y="232"/><use href="#stageStar" x="74" y="295"/>
-<text x="100" y="47" font-size="48" text-anchor="middle">🏆</text></svg></div>
-<div class="friend"></div></div>
+<text x="100" y="47" font-size="48" text-anchor="middle">🏆</text></svg></button>
+<button class="device rank" data-side="1" aria-label="Lig sıralaması"></button>
+<div class="friend" aria-hidden="true"></div>
+<div class="deck-nav"><button data-slide aria-label="Oyunlar"></button><button data-slide aria-label="Parkur"></button><button data-slide aria-label="Ligler"></button><button class="pause" aria-label="Geçişi durdur"></button></div></div>
 <div class="install"><a href="/indir/"><img src="/landing/indir-qr.svg" width="132" height="132" alt="Uygulama indirme QR kodu">İndirmek için okut</a><div class="dm-stores"><a id="v-apple" class="dm-store" href="https://apps.apple.com/tr/app/id6828143078"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.1 12.5c0-2 1.1-3.5 2.7-4.5-1-1.4-2.6-2.3-4.3-2.3-1.5 0-2.6.8-3.5.8-.9 0-2.2-.8-3.6-.8C5.5 5.8 3 8 3 11.5c0 2.2.9 4.8 2.1 6.5 1 1.5 2 2.8 3.5 2.8 1.4 0 1.8-.8 3.6-.8 1.7 0 2.1.8 3.6.8 1.5 0 2.4-1.3 3.3-2.7.7-1.1 1-1.7 1.5-3.2-2.1-.9-3.5-2.6-3.5-4.4v2zM14.8 4.3c.8-.9 1.3-2.1 1.2-3.3-1.2.1-2.5.8-3.3 1.7-.7.8-1.3 2-1.2 3.2 1.2.1 2.5-.7 3.3-1.6z"/></svg><span>App Store’dan İndir</span></a><a id="v-google" class="dm-store" href="https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#27dba1" d="M3 2v20l11-10Z"/><path fill="#40a8ff" d="m3 2 15 8-4 2z"/><path fill="#ffce43" d="m14 12 4-2 3 2-3 2z"/><path fill="#ff5e6e" d="m3 22 15-8-4-2z"/></svg><span>Google Play’den İndir</span></a></div></div>
 </section>
-<script>
-(function(){
- const host=document.querySelector('.friend');
- if(!window.dmPapiSplash)return;
- host.innerHTML=window.dmPapiSplash.characterMarkup();
- const bird=host.firstElementChild;
- bird.setAttribute('viewBox','0 40 400 370');
- const cup=x=>'<ellipse cx="'+x+'" cy="193" rx="23" ry="39" fill="#442599" stroke="#ab88ff" stroke-width="5"/><ellipse cx="'+x+'" cy="188" rx="14" ry="29" fill="#8451f6"/>';
- bird.querySelector('.p-wingL').insertAdjacentHTML('beforebegin','<path d="M108 191 C91 54 307 54 292 191" stroke="#6732ce" stroke-width="17" fill="none"/><path d="M108 184 C91 49 307 49 292 184" stroke="#ba9aff" stroke-width="6" fill="none"/>'+cup(105)+cup(295));
-})();
-</script>
+
 <nav class="dm-features" aria-label="Öne çıkan özellikler"><a class="dm-feature" href="#oyunlarBaslik"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M13 10h14c7 0 10 7 11 16 1 8-5 9-10 3l-3-3H15l-3 3C7 35 1 34 2 26c1-9 4-16 11-16Z" fill="#1cd2b1"/><path d="M12 15v10m-5-5h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="28" cy="17" r="2" fill="white"/><circle cx="33" cy="22" r="2" fill="white"/></svg><span>Eğlenceli Oyunlar</span></a><a class="dm-feature" href="#kimIcin"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="m20 4 17 9-17 9-17-9 17-9Zm-16 18 16 9 16-9M4 30l16 9 16-9" stroke="#8234e8" stroke-width="4" stroke-linejoin="round"/></svg><span>Kademeli Öğrenme</span></a><a class="dm-feature" href="#dm-goals"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="3" y="24" width="8" height="13" rx="2" fill="#ad62fa"/><rect x="15" y="15" width="8" height="22" rx="2" fill="#8934ee"/><rect x="27" y="4" width="8" height="33" rx="2" fill="#6a13d9"/></svg><span>Gerçek İlerleme</span></a><a class="dm-feature" href="#canli-duello"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><path d="M12 5h16v10c0 7-4 11-8 11s-8-4-8-11V5Zm0 4H4v5c0 6 5 9 10 9M28 9h8v5c0 6-5 9-10 9M20 26v8m-8 2h16" stroke="#edaf00" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="m20 8 2 4 4 .5-3 3 .7 4-3.7-2-3.7 2 .7-4-3-3 4-.5z" fill="#ffcf38"/></svg><span>Ligler ve Düellolar</span></a><a class="dm-feature" href="#siralamalar"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M24 2 5 23h13l-3 15 20-23H22z" fill="#ffc51b"/></svg><span>Ödüller ve Motivasyon</span></a></nav><section class="dm-goals" id="dm-goals"><h2>Her yaş. Her hedef. <em>Tek platform.</em></h2><div class="dm-goal-grid"><a href="#kimIcin" class="dm-goal" style="--card:#c9faee;--circle:#00bfa5"><svg class="" viewBox="51 708 156 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>İngilizceni Geliştir</strong><p>Kendi hızında öğren, pratik yap.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a><a href="#kimIcin" class="dm-goal" style="--card:#ead9fb;--circle:#7418db"><svg class="" viewBox="414 708 158 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>Hedefine Ulaş</strong><p>Genel İngilizce ve gerçek hayat kullanımı.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a><a href="/ingilizce/?ogretmenGiris=1" class="dm-goal" style="--card:#dcecff;--circle:#168aff"><svg class="" viewBox="778 708 158 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>Derslerini Zenginleştir</strong><p>Öğretmenler için güçlü eğitim araçları.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a><a href="/ingilizce/veli-paneli.html" class="dm-goal" style="--card:#ffeddf;--circle:#f87c25"><svg class="" viewBox="1140 708 156 174" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><image href="/landing/approved-hero-art.png" x="0" y="0" width="1536" height="1024"/></svg><div class="dm-goal-copy"><strong>Gelişimi Takip Et</strong><p>Veliler için öğrenme raporları ve ödev takibi.</p></div><span class="dm-arrow" aria-hidden="true">›</span></a></div></section><section class="dm-proof" aria-label="Programlar ve erişim"><div><strong>3D</strong><span>Eğlenceli Oyunlar</span></div><div><strong>A1–B2</strong><span>Seviye Programları</span></div><div><strong>Okul İngilizcesi</strong><span>Müfredata Uygun</span></div><div><strong>Her Yerde</strong><span>Mobil, Web ve Akıllı Tahta</span></div></section>    <div class="wrap v-body"><details class="dm-more" id="dm-more"><summary>Dijimedu’yu daha yakından keşfet</summary>
     <section class="sec" aria-label="DijiMedu içerikleri">
       <div class="v-details">
@@ -608,6 +672,104 @@ window.addEventListener('DOMContentLoaded',function(){
     slot.innerHTML=DMPapi.html('merhaba','Papi el sallıyor',{ms:2600+i*400,then:'mutlu',tap:true});
   });
 });
+</script>
+<dialog id="tour" aria-labelledby="tourTitle">
+<button class="dismiss" aria-label="Kapat">×</button>
+<h2 id="tourTitle"></h2>
+<div class="demo" aria-hidden="true"></div>
+<div class="games" hidden><button>Kelime Golü</button><button>Hazine Avı</button><button>Balıkçı</button></div>
+<h3></h3><p></p>
+<div class="stores" hidden><img alt="İndirme QR kodu" src="/landing/indir-qr.svg" width="112" height="112"><a>App Store</a><a>Google Play</a></div>
+<div class="actions"><a href="/indir/">Ücretsiz İndir</a><button>Sonraki →</button></div>
+</dialog>
+<script>
+(()=>{
+ const scene=document.querySelector('.scene'), tour=document.querySelector('#tour'), demo=tour.querySelector('.demo');
+ function mascot(){
+  const box=document.createElement('div');
+  box.className="friend";box.setAttribute("aria-hidden","true");
+  if(!window.dmPapiSplash)return box;
+  box.innerHTML=window.dmPapiSplash.characterMarkup();
+  const bird=box.firstElementChild;
+  bird.setAttribute('viewBox','0 30 400 380');
+  const cup=x=>'<ellipse cx="'+x+'" cy="184" rx="23" ry="36" fill="#097d81" stroke="#99ffe8" stroke-width="5"/><ellipse cx="'+x+'" cy="181" rx="17" ry="29" fill="#43ddc2"/><ellipse cx="'+x+'" cy="179" rx="11" ry="22" fill="#79f2d8"/>';
+  const left=bird.querySelector('.p-wingL'),right=bird.querySelector('.p-wingR');
+  const paint=left.firstElementChild.getAttribute('fill');
+  left.insertAdjacentHTML('beforebegin','<path d="M107 181 C94 54 305 54 293 181" stroke="#0b997f" stroke-width="18" fill="none"/><path d="M107 177 C94 49 305 49 293 177" stroke="#87ffe3" stroke-width="11" fill="none"/>'+cup(105)+cup(295));
+  left.innerHTML='<path d="M125 258 Q92 261 46 231 Q21 222 38 247 Q7 240 29 262 Q15 267 49 281 Q97 300 125 272Z" fill="'+paint+'"/>';
+  right.innerHTML='<path d="M277 253 Q313 249 342 211 Q358 195 354 219 Q376 197 369 224 Q393 214 368 246 Q325 288 282 274Z" fill="'+paint+'"/>';
+  return box;
+ }
+ scene.querySelector('.friend').replaceWith(mascot());
+ const podium='<div class="podium"><b><i>👩🏽</i>2</b><b><i>👨🏻</i>1</b><b><i>🧑🏾</i>3</b></div>';
+ const field='<svg viewBox="0 0 200 270" aria-hidden="true"><path d="M0 115H200V270H0Z" fill="#65c932"/><path fill="#4db52e" d="M0 145H200V165H0ZM0 210H200V243H0Z"/><path d="M38 130V66H162V130M0 165H200M42 130L8 199H192L158 130Z" fill="none" stroke="white" stroke-width="4"/><path stroke="#fff9" fill="none" d="M38 82H162M38 98H162M38 114H162M56 66V130M75 66V130M94 66V130M113 66V130M132 66V130M149 66V130"/><g stroke="#4723a9" stroke-linecap="round" stroke-width="10"><path d="M85 141L100 121L116 141M77 101L100 117L124 99"/><path stroke="#fd6031" stroke-width="20" d="M100 111V124"/></g><text x="100" y="105" font-size="34" text-anchor="middle">🧑</text><ellipse cx="100" cy="255" rx="30" ry="6" fill="#17351640"/><g class="ball"><circle cx="100" cy="226" r="27" fill="white"/><path fill="#161539" d="M100 214L112 222L107 235H93L88 222ZM88 202Q100 196 112 202L100 207ZM73 225L80 211L83 227L76 237ZM127 225L120 211L117 227L124 237ZM87 249L100 242L113 249Q100 257 87 249"/></g></svg>';
+ const phones=[...scene.querySelectorAll('.device')];
+ phones[0].innerHTML='<em>Sen　 3 - 2　 Rakip</em>Kelime Golü'+field;
+ phones[2].innerHTML='<span class="cup">🏆</span>Lig Sıralaması'+podium+'<em>🥇 Deniz　 1240 XP</em><em>🥈 Elif　　 1080 XP</em><em>🥉 Can　　 1020 XP</em>';
+ const dots=[...scene.querySelectorAll('[data-slide]')],pause=scene.querySelector('.pause');
+ let current=1,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches,timer,start;
+ function show(n){
+  current=(n+3)%3;
+  phones.forEach((p,i)=>{p.dataset.side=(i-current+4)%3-1;dots[i].setAttribute('aria-pressed',i===current);});
+  pause.textContent=playing?'Ⅱ':'▶';
+  pause.setAttribute('aria-label',playing?'Geçişi durdur':'Geçişi başlat');
+  clearTimeout(timer);
+  if(playing&&!tour.open&&!document.hidden)timer=setTimeout(()=>show(current+1),5000);
+ }
+ show(1);
+ document.addEventListener('visibilitychange',()=>show(current));
+ pause.onclick=()=>{playing=!playing;show(current)};
+ phones.forEach((p,i)=>p.onclick=dots[i].onclick=()=>{playing=false;show(i)});
+ scene.addEventListener('touchstart',e=>start=e.touches[0].clientX,{passive:true});
+ scene.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-start;if(Math.abs(dx)>40){playing=false;show(current-Math.sign(dx))}},{passive:true});
+ const info=[
+ ['Eğlenceli Oyunlar','Oynayarak öğren.','Doğru kelimeyi seç, kaleye şut çek ve gol at.'],
+ ['Kademeli Öğrenme','Kendi hızında ilerle.','A1’den B2’ye kısa derslerle dinleme, okuma ve konuşma pratiği yap.'],
+ ['Gerçek İlerleme','Gelişimini gün gün gör.','Haftalık performansını ve çalışma serini takip et.'],
+ ['Ligler ve Düellolar','Rakibine meydan oku.','Canlı düellolarda yarış, XP topla ve haftalık ligde yüksel.'],
+ ['Ödüller ve Motivasyon','Başarılarını kutla.','Görevleri tamamla, XP kazan ve ödülleri keşfet.']
+ ];
+ const chest='<svg viewBox="0 0 480 240"><g stroke="#ffa709" stroke-width="10" fill="#772cdb"><rect x="212" y="110" width="191" height="102" rx="15"/><path class="lid" d="M212 98V78Q212 47 250 47H365Q403 47 403 78V98Z"/><path d="M246 111V210M368 111V210"/></g><rect x="288" y="108" width="41" height="46" rx="7" fill="#ffd657"/><circle cx="308" cy="126" r="7" fill="#452164"/><g class="loot" font-size="42"><text x="156" y="64">🪙</text><text x="368" y="70">⚡</text><text x="251" y="42" fill="#7025c6" font-size="31" font-weight="900">+ XP</text></g></svg>';
+ const levels='<svg viewBox="0 0 480 240"><path d="M55 198Q268 207 201 138T411 60" fill="none" stroke="#fff" stroke-width="24"/>'+['A1','A2','B1','B2'].map((s,i)=>'<g transform="translate('+[60,202,267,412][i]+' '+[191,151,73,52][i]+')"><ellipse cy="10" rx="44" ry="23" fill="#5517ae"/><ellipse rx="44" ry="23" fill="#995bff" stroke="white" stroke-width="3"/><text y="8" fill="white" font-weight="900" font-size="24" text-anchor="middle">'+s+'</text></g>').join('')+'</svg>';
+ const chart='<div class="bars">'+[25,45,39,61,58,80,100].map((v,i)=>'<b style="height:'+v+'%"><i>'+'PSÇPCCP'[i]+'</i></b>').join('')+'</div>';
+ const games=tour.querySelector('.games'),stores=tour.querySelector('.stores'),cta=tour.querySelector('.actions a');
+ const links=[...document.querySelectorAll('.install .dm-store')];
+ stores.querySelectorAll('a').forEach((a,i)=>a.href=links[i].href);
+ function game(i){
+  [...games.children].forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  demo.style.background=['linear-gradient(#5498ff,#96f1ff 38%,#6038ba 39%,#6038ba 42%,#56bd32 43%)','linear-gradient(#80e8ff,#ffebae)','linear-gradient(#aff5ff,#19a4e4)'][i];
+  demo.innerHTML=[field,chest,'<svg viewBox="0 0 480 240"><path d="M144 138Q216 -30 338 55" fill="none" stroke="#76422d" stroke-width="10"/><path d="M337 55V162" stroke="white" stroke-width="3"/><text x="299" y="199" font-size="74">🐠</text></svg>'][i];
+  if(i)demo.append(mascot());
+  tour.querySelector('p').textContent=[info[0][2],'Duyduğun kelimenin karşılığını bul ve hazineyi keşfet.','Doğru kelimeyi taşıyan balığı yakala.'][i];
+ }
+ [...games.children].forEach((b,i)=>b.onclick=()=>game(i));
+ let active=0;
+ function openPanel(i){
+  active=i;const [title,headline,desc]=info[i];
+  tour.querySelector('h2').textContent=title;tour.querySelector('h3').textContent=headline;tour.querySelector('p').textContent=desc;
+  stores.hidden=true;games.hidden=i!==0;
+  demo.style.background=['','#eee6ff','#e4f5ff','#fff1d2','#fff3ca'][i];
+  demo.innerHTML=['',levels,chart,podium+'<b class="versus">980　⚡ VS　920</b>',chest][i];
+  if(i===0)game(0);
+  if(i===2||i===4)demo.append(mascot());
+  if(!tour.open)tour.showModal();
+  tour.scrollTop=0;show(current);
+ }
+ document.querySelectorAll('.dm-feature').forEach((a,i)=>{
+  a.setAttribute('aria-haspopup','dialog');
+  a.onclick=e=>{e.preventDefault();e.stopPropagation();openPanel(i)};
+ });
+ tour.querySelector('.dismiss').onclick=()=>tour.close();
+ tour.querySelector('.actions button').onclick=()=>openPanel((active+1)%5);
+ tour.onclose=()=>show(current);
+ tour.onclick=e=>{if(e.target===tour&&!tour.matches(':hover'))tour.close()};
+ cta.onclick=e=>{
+  const root=document.documentElement.classList;
+  if(root.contains('dm-mobile-store')){cta.href=links[root.contains('dm-ios')?0:1].href;return}
+  e.preventDefault();stores.hidden=!stores.hidden;
+  if(!stores.hidden)stores.querySelector('a').focus();
+ };
+})();
 </script>
 </body>
 </html>
