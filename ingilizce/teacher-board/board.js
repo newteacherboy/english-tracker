@@ -1,4 +1,4 @@
-import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, scanCodes, boardEditions } from './book-media.js?v=817';
+import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, scanCodes, boardEditions } from './book-media.js?v=818';
 const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '9', '10', '11', '12'];
 const gradeTitle = key => ({'4m':'4. Sınıf · MEB','7m':'7. Sınıf · MEB','8m':'8. Sınıf · MEB','11y':'11. Sınıf · Yıldırım','11':'11. Sınıf · Spice Up','12':'12. Sınıf · Notifier'})[key] || key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
@@ -49,7 +49,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v817', import.meta.url).href;
+    const css = new URL('./board.css?v=20261214-board-v818', import.meta.url).href;
     if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -323,7 +323,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   }
 
   async function pageSource(page) {
-    if(bookMedia?.edition) return editionPage(bookKey,page.number);
+    if(bookMedia?.edition) return editionPage(bookMedia.assetBook||bookKey,page.number);
     if(bookMedia?.pdf) return renderBookPage(bookMedia.pdf,page);
     return (await request('teacherBoardPage',{book:bookKey,page:page.number})).url;
   }
@@ -523,8 +523,8 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         rememberPage();
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
-          mountBookMedia(shell, bookMedia, theme, page, area);
-          const sound = await import('./grade2.js?v=20261214-board-v817').then(module => module.playAnswerCue).catch(()=>()=>{});
+          mountBookMedia(shell, bookMedia, theme, page, area, track=>editionPage(bookMedia.assetBook,track,'audio'));
+          const sound = await import('./grade2.js?v=20261214-board-v818').then(module => module.playAnswerCue).catch(()=>()=>{});
           if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
           mountActivityAnswers(shell, {bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
             source: number => pageSource({number,width:page.width})});
@@ -544,7 +544,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v817').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261214-board-v818').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -584,7 +584,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     status.textContent = 'Kitap yükleniyor…';
     try {
       const source = key === '2' ? undefined : await mediaForBook(key).catch(error => {
-        if (['6c','11','11y','12','4m','7m','8m'].includes(key)) throw error;
+        if (['6c','8','11','11y','12','4m','7m','8m'].includes(key)) throw error;
       });
       const catalog = catalogs.get(key) ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
       if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;

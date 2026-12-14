@@ -11,9 +11,11 @@ Deno.serve(async req=>{
   if (req.method==='OPTIONS') return new Response(null,{headers});
   if (req.method!=='POST') return fail(405);
   try {
-    const {book,page,t} = await req.json();
+    const {book,page,t,kind} = await req.json();
     if(typeof t!=='string'||!t||t.length>2048) return fail(401);
-    if(typeof book!=='string'||!['4m','7m','8m','11','11y','12'].includes(book)||!Number.isInteger(page)||page<1||page>200) return fail(400);
+    const audio = kind==='audio';
+    const books = ['4m','7m','8m','11','11y','12','8bk'];
+    if(typeof book!=='string'||!books.includes(book)||!Number.isInteger(page)||page<1||page>(audio?54:200)||audio&&book!=='8bk') return fail(400);
     // Delegate session expiry, smartboard scope and teacher role to the existing board gate.
     const gate = await fetch(base+'/functions/v1/diji-api',{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -23,7 +25,10 @@ Deno.serve(async req=>{
     if(!gate.ok) return fail(gate.status===429?429:403);
     const auth=await gate.json();
     if(auth.ok===false || typeof auth.url!=='string' || !auth.url) return fail(403);
-    const response=await fetch(base+'/rest/v1/teacher_board_edition_pages?select=webp&book=eq.'+book+'&page=eq.'+page,{
+    const table=audio?'teacher_board_edition_audio':'teacher_board_edition_pages';
+    const field=audio?'mp3':'webp';
+    const column=audio?'track':'page';
+    const response=await fetch(base+'/rest/v1/'+table+'?select='+field+'&book=eq.'+book+'&'+column+'=eq.'+page,{
       headers:{apikey:service,Authorization:'Bearer '+service,Accept:'application/json'},
       signal:AbortSignal.timeout(9000)
     });
@@ -35,12 +40,13 @@ Deno.serve(async req=>{
     const rows=await response.json();
     if(!Array.isArray(rows))return fail(502);
     if(rows.length===0)return fail(404);
-    const encoded=rows[0]?.webp;
+    const encoded=rows[0]?.[field];
     if(typeof encoded!=='string'||!encoded.startsWith('\\x'))return fail(502);
     const hex=encoded.slice(2);
-    if(hex.length<128||hex.length%2||!/^52494646[0-9a-f]{8}57454250[0-9a-f]*$/i.test(hex))return fail(502);
+    if(hex.length<128||hex.length%2||!(audio?/^(?:494433|ff[e-f])[0-9a-f]*$/i:/^52494646[0-9a-f]{8}57454250[0-9a-f]*$/i).test(hex))return fail(502);
     const bytes=new Uint8Array(hex.length/2);
     for(let index=0;index<bytes.length;index++) bytes[index]=Number.parseInt(hex.slice(index*2,index*2+2),16);
-    return new Response(bytes,{headers:{...headers,'Content-Type':'image/webp'}});
+    return new Response(bytes,{headers:{...headers,'Content-Type':audio?'audio/mpeg':'image/webp'}});
   }catch{return fail(503);}
 });
+

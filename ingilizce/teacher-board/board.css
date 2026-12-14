@@ -614,3 +614,9 @@ dialog.tb-answer-editor{padding:18px;border:0;border-radius:14px;width:min(480px
   .teacher-board .tb-section-nav button {font-size:clamp(10px,3.2vw,13px)}
   .teacher-board .tb-section-nav .tb-page-pill svg {display:none}
 }
+.tb-answer-layer{position:absolute;inset:0;z-index:4;pointer-events:none;container-type:inline-size}
+.teacher-board .tb-answer-marker{position:absolute;transform:translate(-50%,-50%);font:800 clamp(10px,2.2cqw,24px)/1 system-ui;display:grid;place-items:center;min-width:4.1cqw;min-height:3.7cqw;padding:0 .5cqw;border:0;border-radius:5px;background:transparent;color:#073c54}
+.teacher-board .tb-answer-marker.is-shown{background:#bdeffc;box-shadow:0 0 0 1px #247594;pointer-events:none}
+.teacher-board .tb-answer-marker.is-ring{border:2px solid #168755;border-radius:50%;background:transparent;box-shadow:none;min-height:3.1cqw;min-width:3.1cqw}
+.teacher-board[data-tool=focus] button.tb-answer-marker:not(.is-shown){pointer-events:auto;cursor:pointer}
+.teacher-board[data-tool=focus] button.tb-answer-marker:not(.is-shown):is(:hover,:focus-visible){outline:2px dashed #168755;background:#bdeffc55}
