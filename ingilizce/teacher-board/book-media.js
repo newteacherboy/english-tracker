@@ -1,5 +1,7 @@
 import { answerSteps } from './answer-steps.js?v=821';
-import { guideAnswers, pageBlanks } from './guide-answers.js?v=821';
+import { guideAnswers, pageBlanks } from './guide-answers.js?v=822';
+import { lowerKeys, placedKeys } from './keys-lower.js?v=822';
+import { upperKeys } from './keys-upper.js?v=822';
 let catalogPromise;
 export const boardEditions = {
   '4': [['4m','MEB Kitabı'], ['4','Pasifik Yayınları']],
@@ -400,7 +402,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   }
   const state=stateFor(index);
   const sample=(s,i)=>s.sample||examples[(page.number+i+1+s.example)%examples.length];
-  const seeded = pageBlanks[id] || answerSteps[id] || [];
+  const seeded = [...(pageBlanks[id]||[]), ...(answerSteps[id]||[])];
   const activityCode = item => {
     if (item?.number != null) return String(item.number).toLowerCase();
     return /^(?:etkinlik\s+)?(\d+[a-z]?|[a-z])(?=\s|[.:)]|$)/i.exec(item?.label?.trim() || '')?.[1].toLowerCase();
@@ -419,26 +421,36 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
     return regions.length===1?page.areas.indexOf(regions[0]):-1;
   };
   const entriesWithOwner=seeded.map(entry=>({entry,owner:seedOwner(entry)}));
-  // The number in a generated "Bölüm" label is not the printed exercise number.
-  // Bind each guide entry to the crop containing its printed heading.
-  const guides=(guideAnswers[id] || []).map(guide=>{
-    const anchor=guide.top+.006;
-    const candidates=page.areas.filter(({rect:[x,y,w,h]})=>
-      x<=.15 && x+w>=.15 && anchor>=y && anchor<y+h);
-    const owner=candidates.length===1?page.areas.indexOf(candidates[0]):-1;
-    return {...guide,owner};
-  });
+  // Generated section numbers do not necessarily match the printed exercise.
+  function ownerAt(x,y,code){
+    const candidates=page.areas.map((item,i)=>{
+      const [l,t,w,h]=item.rect;
+      if(y<t || y>=t+h || x<l-.045 || x>l+w+.01)return null;
+      const same=code!=null && activityCode(item)===String(code).toLowerCase();
+      return {i,rank:(same?0:2)+(x<l || x>l+w?1:0)+w*h};
+    }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
+    return candidates[0]?.i ?? -1;
+  }
+  for(const [x,y,value,style] of placedKeys[id]||[]){
+    entriesWithOwner.push({entry:{steps:[{x,y,value,style}]},owner:ownerAt(x,y)});
+  }
+  const additions=(lowerKeys[id] || upperKeys[id] || []).map(([exercise,x,top,values])=>
+    ({exercise,x,top,values}));
+  const guides=[...(guideAnswers[id]||[]),...additions].map(guide=>{
+    const x=guide.x??.15;
+    return {...guide,x,owner:ownerAt(x,guide.top+.006,guide.exercise)};
+  }).sort((a,b)=>a.top-b.top || a.x-b.x);
   if(guides.some(guide=>!area || guide.owner===index)){
     shell.querySelector('.tb-stage').classList.add('tb-guide-page');
   }
   function dataFor(item, i) {
     const s=stateFor(i);
     if(s.lines.length) return s.lines.map(value=>({value}));
-    const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
-      guide.values.map(value=>({value,exercise:guide.exercise,top:guide.top})));
-    if(guideSteps.length)return guideSteps;
-    return entriesWithOwner.filter(({entry,owner})=>owner===i && (i>=0 || !entry.areaId))
+    const exact=entriesWithOwner.filter(({entry,owner})=>owner===i && (i>=0 || !entry.areaId))
       .flatMap(({entry})=>entry.steps);
+    const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
+      guide.values.map(value=>({value,exercise:guide.exercise,top:guide.top,guide})));
+    return [...exact,...guideSteps];
   }
   function splitSteps(values) {
     return values.flatMap(value=>{
@@ -474,10 +486,13 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   layer.className='tb-answer-layer';
   paper?.append(layer);
   const shownFor=i=>(stateFor(i).revealed??=new Set());
+  const history=[];
   let lastAnswer=flat().filter(({i,k})=>shownFor(i).has(k)).at(-1);
   function unlock(entry){
     if(!entry || shownFor(entry.i).has(entry.k))return;
     shownFor(entry.i).add(entry.k);
+    clearMask();note.replaceChildren();
+    history.push(lastAnswer);
     lastAnswer=entry;
     sound();refresh();
   }
@@ -487,13 +502,37 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   function paint(){
     const entries=flat();
     layer.replaceChildren();
+    const groups=new Map();
+    for(const entry of entries){
+      const guide=entry.step.guide;
+      if(!guide)continue;
+      if(!groups.has(guide))groups.set(guide,[]);
+      groups.get(guide).push(entry);
+    }
+    for(const [guide,items] of groups){
+      const done=items.filter(({i,k})=>shownFor(i).has(k)).length;
+      const target=button(done===items.length?'✓':'?',event=>{
+        event.stopPropagation();
+        if(done<items.length)advance(items);
+        else {lastAnswer=items.at(-1);paint();}
+      });
+      const [l,t,w,h]=area?.rect || [0,0,1,1];
+      target.className='tb-answer-marker';
+      target.style.cssText='border-radius:50%;background:#006657;color:white;min-width:0;width:4.4cqw;height:4.4cqw;font-size:2.65cqw;box-shadow:0 0 0 1px white';
+      target.style.left=Math.min(l+w-.024,Math.max(l+.024,guide.x-.039))*100+'%';
+      target.style.top=Math.min(t+h-.017,Math.max(t+.017,guide.top+.004))*100+'%';
+      target.title='Etkinlik '+guide.exercise+' · '+(done===items.length?'Son cevabı gör':'Cevabı göster')+' '+done+'/'+items.length;
+      target.setAttribute('aria-label',target.title);
+      target.dataset.exercise=guide.exercise;
+      layer.append(target);
+    }
     for(const entry of entries){
       const {step,k,i}=entry;
       const shown=shownFor(i).has(k);
       for(const part of step.parts || [step]){
         const ring=part.style==='ring';
         const underline=part.style==='underline';
-        if(part.x==null || !shown && (!area || ring || underline))continue;
+        if(part.x==null || !shown && (ring || underline))continue;
         // A blank can be tapped. A multiple-choice answer has no hit target
         // until it is revealed, so focus and hover cannot give it away.
         const marker=shown?document.createElement('span'):button('',e=>{e.stopPropagation();unlock(entry)});
@@ -504,7 +543,13 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
         marker.classList.toggle('is-underline',underline && shown);
         marker.style.left=part.x*100+'%';
         marker.style.top=part.y*100+'%';
-        if(shown&&!ring&&!underline)marker.textContent=part.value;
+        if(shown&&!ring&&!underline){
+          marker.textContent=part.value;
+          if(placedKeys[id]){
+            const span=Math.min(.4,2*part.x,2*(1-part.x));
+            marker.style.fontSize=Math.min(2.15,span*145/(part.value.length+1))+'cqw';
+          }
+        }
         if(ring||underline)marker.setAttribute('aria-label',part.value);
         if(underline)marker.style.width=(.72*String(part.value).length)+'cqw';
         if(!shown)marker.setAttribute('aria-label',(k+1)+'. yanıtı göster');
@@ -531,6 +576,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   function refresh(){
     const entries=flat();
     const shown=entries.filter(({i,k})=>shownFor(i).has(k)).length;
+    back.disabled=!shown;
     reveal.hidden=!entries.length;
     reveal.disabled=shown===entries.length;
     reveal.textContent='Cevabı göster '+shown+'/'+entries.length;
@@ -543,7 +589,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
       const completed=steps.filter(entry=>shownFor(i).has(entry.k)).length;
       control.disabled=!next;
       control.classList.toggle('tb-current-guide',lastAnswer?.i===i);
-      control.textContent=next?'Etkinlik '+next.step.exercise+' · Göster':'Tamamlandı';
+      control.textContent=next?(next.step.exercise?'Etkinlik '+next.step.exercise:'Bölüm '+(i+1))+' · Göster':'Tamamlandı';
       const count=document.createElement('small');
       count.textContent=completed+' / '+steps.length;
       control.append(count);
@@ -556,8 +602,14 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
       s.shown=s.example=0;
       s.revealed?.clear();
     }
-    lastAnswer=undefined;
+    history.length=0;lastAnswer=undefined;
     clearMask();note.replaceChildren();refresh();
+  });
+  const back=button('Geri al',()=>{
+    if(!lastAnswer)return;
+    shownFor(lastAnswer.i).delete(lastAnswer.k);
+    lastAnswer=history.pop()??flat().filter(({i,k})=>shownFor(i).has(k)).at(-1);
+    refresh();
   });
   const editor=button('Yanıt ekle',()=>{
     const dialog=document.createElement('dialog');
@@ -662,7 +714,7 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
   const more=document.createElement('details');
   more.innerHTML='<summary>Daha fazla</summary><div></div>';
   const panel=more.lastChild;
-  panel.append(game,compare,editor,reset);
+  panel.append(back,reset,game,compare,editor);
   const solution=group.querySelector('a');
   if(solution&&keyUrl)panel.append(solution);
   const archive=footer.querySelector('.tb-listen');
@@ -679,12 +731,12 @@ export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswe
       const s=stateFor(i);
       const entries=stepsFor(item,i).map((step,k)=>({step,k,i}));
       const step=button('',()=>{
-        if(entries.length)advance(entries);
+        if(entries.length)advance(flat().filter(entry=>entry.i===i));
         else showExample(s,i);
       });
       step.textContent=(i+1)+' · '+(entries.length?'Cevabı göster':'Örnek göster');
       step.className='g2-step'+(entries.length?'':' g2-example');
-      if(entries[0]?.step.exercise)step.dataset.guideStep=String(i);
+      if(entries.length)step.dataset.guideStep=String(i);
       side.append(step);
     });
     space.append(side);
