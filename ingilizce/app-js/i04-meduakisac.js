@@ -54,7 +54,7 @@ function maToast(m) {
     t.innerText = m; t.classList.add('gor'); clearTimeout(t._z); t._z = setTimeout(() => t.classList.remove('gor'), 2200);
 }
 function maLigAd(xp) { if (xp >= 4000) return 'Elmas'; if (xp >= 2000) return 'Altın'; if (xp >= 800) return 'Gümüş'; return 'Bronz'; }
-function maAvatar(o) { return `<span class="avatar" style="--av:${o.av || '#fde68a'}">${o.maskot}${o.aks ? `<span class="aks">${o.aks}</span>` : ''}</span>`; }
+function maAvatar(o) { return `<span class="avatar" style="--av:${o.av || '#fde68a'}">${window.dmStarterAvatar(o.ad || o.id, 60)}${o.aks ? `<span class="aks">${o.aks}</span>` : ''}</span>`; }
 function maPatlat(el, ikonlar, n) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -92,7 +92,6 @@ function maKisiKur(u, b) {
     let L = maLigBilgi(u.ogrenci);
     return {
         id: u.ogrenci, ad: u.ogrenci, sinif: String(u.Sinif || '').trim(),
-        maskot: (typeof ogrenciMaskotSec === 'function' ? ogrenciMaskotSec(u.ogrenci) : '🦜'),
         av: (b.takili && b.takili.renk) || '#e5e7eb', aks: (b.takili && b.takili.aks) || '',
         lig: L.ad, ligKisa: L.kisa, ligIkon: L.ikon, ligRenk: L.renk, sira: L.sira, puan: L.puan,
         playerLevel: DijiProgressRules.progress(Number(b.totalXp||0)).level, xp, hafta: xp, seviye: (b.seviye && b.seviye.sonuc) || '—', seri: 0,
@@ -626,7 +625,7 @@ function maAkisListeHtml() {
     if (!liste.length) return '<div class="ma-bos">Takip ettiklerinden henüz bir hareket yok.</div>';
     return liste.map((e, i) => {
         let id = 'akis-' + e.k, b = maBegeni.has(id), t = maTebrik.has(id);
-                let o = { ad: e.ogr, maskot: typeof ogrenciMaskotSec === 'function' ? ogrenciMaskotSec(e.ogr) : '🦜', av: '#fde68a' };
+                let o = { ad: e.ogr, av: '#fde68a' };
         let renk = e.tur === 'eksi' ? '#cbd5e1' : MA_SERIT[i % 5];
         let aksiyon = e.tur === 'eksi' ? '' : `<div class="aksiyon"><button class="${b ? 'basili' : ''}" onclick="maBegen('${id}', this)">${b ? '❤️' : '🤍'} Beğen</button><button class="${t ? 'basili' : ''}" onclick="maTebrikEt('${id}', this)">🎉 Tebrik et</button></div>`;
         return `<div class="akis-kart" data-safety-event="${guvenliMetin(String(e.k))}" style="--serit:${renk}"><span class="akis-ikon">${guvenliMetin(String(e.ikon || "✨"))}</span>
@@ -696,7 +695,7 @@ function maLigHtml() {
     let satirlar = liste.filter(x => x.kod === secili).slice(0, 120).map(x =>
         `<div class="ml-satir${x.benMi ? ' ben' : ''}" data-o="${guvenliMetin(x.ad)}" onclick="maAkisKisiAc(this.dataset.o)">
           <span class="ml-sira">${x.sira <= 3 ? madalya[x.sira - 1] : x.sira}</span>
-          ${maAvatar({ ad: x.ad, maskot: typeof ogrenciMaskotSec === 'function' ? ogrenciMaskotSec(x.ad) : '🦜', av: '#f3ebff' })}
+          ${maAvatar({ ad: x.ad, av: '#f3ebff' })}
           <span class="ml-ad"><b>${x.benMi ? 'Sen' : guvenliMetin(x.ad)}</b><small>${x.sinif ? x.sinif + '. sınıf' : ''}</small></span>
           <span class="ml-puan">${x.xp} <small style="font-size:11px">XP</small></span></div>`).join('');
     return `<div class="bolum">${ozet}<div class="ml-sekme">${sekmeler}</div>

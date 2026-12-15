@@ -10,7 +10,7 @@
   const button = (action, label, data = '') => '<button type="button" data-team-action="' + action + '"' +
     (data ? ' data-team-id="' + escaped(data) + '"' : '') + '>' + label + '</button>';
   const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
-  const portrait = (name, size, papi) => window.dmPapiProfile?.markup(papi, size) || window.karakterSvg?.(name, size) || escaped(name.slice(0, 1));
+  const portrait = (name, size, papi) => window.dmPapiProfile?.markup(papi, size) || window.karakterSvg?.(name, size) || window.dmStarterAvatar(name,size);
   let owner = '';
   let rankingOwner = '', rankingMode = 'cycle';
   const freshRankState = () => ({ rows: null, error: null, time: 0, request: null });
@@ -571,7 +571,7 @@
       const capText = capNum ? (t.memberCount + ' / ' + capNum + ' Üye') : (t.memberCount + ' Üye · Sınırsız');
       const membersHtml = (Array.isArray(t.members) && t.members.length)
         ? '<ul class="dm-team-card-members">' + t.members.map(m =>
-            '<li><span class="dm-tcm-name">' + (window.dmPapiProfile?.markup(m.papi, 28) || (m.captain ? '<span aria-hidden="true">👑</span> ' : '<span aria-hidden="true">👤</span> ')) + escaped(m.name) + '</span>' +
+            '<li><span class="dm-tcm-name">' + portrait(m.name,28,m.papi) + (m.captain ? '<span aria-hidden="true">👑</span> ' : '') + escaped(m.name) + '</span>' +
             (m.captain ? '<small class="dm-tcm-role">Kaptan</small>' : '') + '</li>'
           ).join('') + '</ul>'
         : '<p class="dm-team-card-empty">Henüz üye bilgisi yok.</p>';
@@ -638,7 +638,7 @@
     const {name, state} = student;
     const label = invited.has(name) || state === 'pending' ? 'Davet edildi ✓' :
       {self:'Sen', member:'Takımında', 'other-team':'Takımı var'}[state];
-    const face = window.karakterSvg?.(name, 34) || '<span>' + escaped(name.slice(0, 1)) + '</span>';
+    const face = window.karakterSvg?.(name, 34) || window.dmStarterAvatar(name,34);
     return '<div class="dm-team-invite-row"><span class="dm-team-invite-avatar" '+(window.dmMemberAvatar?.attrs(name)||'')+'>' + face + '</span>' +
       '<div class="dm-team-invite-meta"><b>' + escaped(name) + '</b></div>' +
       (label

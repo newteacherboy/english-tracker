@@ -50,7 +50,7 @@ window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,prof
    if(user)toplamSaniye=Number(user.toplamsure)||toplamSaniye;
    sessionStorage.setItem('toplamSaniye',String(toplamSaniye));
    if($('ogrenciAdiText'))$('ogrenciAdiText').innerText=owner;
-   if($('userAvatarLetter'))$('userAvatarLetter').innerText=window.ogrenciMaskotSec?.(owner)||'🦜';
+   if($('userAvatarLetter'))$('userAvatarLetter').innerHTML=window.karakterSvg?.(owner,50)||window.dmStarterAvatar(owner,50);
    if(user)safe(window.veriArayuzeIsle,user);
    // Keep the branded loading layer until the selected route has finished rendering.
    // Otherwise an uninitialized/default panel flashes between login and the home route.

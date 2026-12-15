@@ -36,7 +36,7 @@
   const memberLabel = (name, tier) => window.dmMemberAvatar?.label(name, tier) || '';
   function avatar(id, size, tier) {
     let svg = typeof window.karakterSvg === 'function' ? window.karakterSvg(id, size) : '';
-    if (!svg) svg = `<span>${typeof window.ogrenciMaskotSec === 'function' ? window.ogrenciMaskotSec(id) : '🦜'}</span>`;
+    if (!svg) svg = window.dmStarterAvatar(id,size);
     return `<span class="fr-avatar" ${window.dmMemberAvatar?.attrs(id,tier)||''} style="--avatar-size:${size}px">${svg}</span>`;
   }
   function badge(id) { return `<span class="dm-online-badge compact" data-online-person="${esc(id)}">Durum kontrol ediliyor…</span>`; }

@@ -156,7 +156,7 @@
 
   function avatar(node, name, profile) {
     if (!node) return;
-    node.textContent = name ? name.slice(0, 1).toLocaleUpperCase('tr-TR') : '?';
+    node.innerHTML = name ? window.dmStarterAvatar(name,44) : '?';
     if (name) {
       const html = window.karakterSvg?.(name, 44, profile);
       if (html) node.innerHTML = html;
