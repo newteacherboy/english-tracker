@@ -1,4 +1,4 @@
-import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, scanCodes, boardEditions } from './book-media.js?v=821';
+import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, scanCodes, boardEditions } from './book-media.js?v=822';
 const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '9', '10', '11', '12'];
 const gradeTitle = key => ({'4m':'4. Sınıf · MEB','7m':'7. Sınıf · MEB','8m':'8. Sınıf · MEB','11y':'11. Sınıf · Yıldırım','11':'11. Sınıf · Spice Up','12':'12. Sınıf · Notifier'})[key] || key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
