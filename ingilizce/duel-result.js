@@ -54,7 +54,7 @@
     }
     const svg = clean ? window.karakterSvg?.(clean, 52) : '';
     if (svg) return svg;
-    return window.dmStarterAvatar(clean,52);
+    return (window.dmStarterAvatar?.(clean,52)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
   }
 
   function resolveTitle(outcome, rawTitle) {

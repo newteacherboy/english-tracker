@@ -843,7 +843,7 @@ async function startPapi(options) {
 /* ---------- Eşleşti (VS) ---------- */
 function avatarHtml(name, cls) {
   if (name === 'Papi') return `<span class="ld-big ${cls} ld-big-papi"><img src="${PAPI}" alt="Papi"></span>`;
-  const avatar = window.karakterSvg?.(name,64) || window.dmStarterAvatar(name,64);
+  const avatar = window.karakterSvg?.(name,64) || (window.dmStarterAvatar?.(name,64)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
   const attrs = window.dmMemberAvatar?.attrs(name)||'';
   return `<span class="ld-big ${cls}" ${attrs}>${avatar}</span>`;
 }

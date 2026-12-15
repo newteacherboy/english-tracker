@@ -4923,7 +4923,7 @@ body.duyuru-acik .t2-perde, body.duyuru-acik .bk-kart { visibility:hidden !impor
     ) {
         return;
     }
-    let av = (typeof karakterSvg === 'function' && karakterSvg(isim, 64)) || window.dmStarterAvatar(isim,64);
+    let av = (typeof karakterSvg === 'function' && karakterSvg(isim, 64)) || (window.dmStarterAvatar?.(isim,64)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
     let ligHtml = '';
     try {
       if (typeof maTumGetir === 'function') { await maTumGetir(); maLigOnbellek = null; }

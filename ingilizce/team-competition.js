@@ -10,7 +10,7 @@
   const button = (action, label, data = '') => '<button type="button" data-team-action="' + action + '"' +
     (data ? ' data-team-id="' + escaped(data) + '"' : '') + '>' + label + '</button>';
   const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
-  const portrait = (name, size, papi) => window.dmPapiProfile?.markup(papi, size) || window.karakterSvg?.(name, size) || window.dmStarterAvatar(name,size);
+  const portrait = (name, size, papi) => window.dmPapiProfile?.markup(papi, size) || window.karakterSvg?.(name, size) || (window.dmStarterAvatar?.(name,size)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
   let owner = '';
   let rankingOwner = '', rankingMode = 'cycle';
   const freshRankState = () => ({ rows: null, error: null, time: 0, request: null });
@@ -638,7 +638,7 @@
     const {name, state} = student;
     const label = invited.has(name) || state === 'pending' ? 'Davet edildi ✓' :
       {self:'Sen', member:'Takımında', 'other-team':'Takımı var'}[state];
-    const face = window.karakterSvg?.(name, 34) || window.dmStarterAvatar(name,34);
+    const face = window.karakterSvg?.(name, 34) || (window.dmStarterAvatar?.(name,34)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
     return '<div class="dm-team-invite-row"><span class="dm-team-invite-avatar" '+(window.dmMemberAvatar?.attrs(name)||'')+'>' + face + '</span>' +
       '<div class="dm-team-invite-meta"><b>' + escaped(name) + '</b></div>' +
       (label

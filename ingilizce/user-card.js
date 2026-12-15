@@ -35,7 +35,7 @@
   try{if(k?.cins&&k.s&&window.dolapTamBoySVG)return window.dolapTamBoySVG({...window.KA_VARSAYILAN?.[k.cins],...k.s},k.cins,124);
    if(k?.cins&&window.dmAdventureAvatar)return window.dmAdventureAvatar.render(k.s||{},{cins:k.cins,px:124,full:true});
   }catch{}
-  return window.dmStarterAvatar(data.name,124);
+  return (window.dmStarterAvatar?.(data.name,124)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
  }
  const button=(action,label,cls='')=>'<button type="button" class="uc-action '+cls+'" data-user-action="'+action+'" aria-disabled="true">'+icon(action)+'<span>'+label+'</span></button>';
  const actionFeatures={message:'hazir_mesaj',gift:'enerji_hediye',duel:'duello',follow:'takip'};

@@ -27,7 +27,7 @@ test('stable and mixed starter portraits for accounts without chosen avatars',()
 });
 test('chosen Papi and wardrobe/collection character still take priority',()=>{
  const wrapper=read('app-js/i08-rgb.js');
- assert.ok(wrapper.indexOf("if (portrait.startsWith('<img class=\"dm-papi-avatar\"')) return portrait;")<wrapper.indexOf('return portrait || window.dmStarterAvatar(isim, px);'));
+ assert.ok(wrapper.indexOf("if (portrait.startsWith('<img class=\"dm-papi-avatar\"')) return portrait;")<wrapper.indexOf('return portrait || (window.dmStarterAvatar?.(isim, px)'));
  assert.match(wrapper,/if \(k\) return krkSVG\(k, px\)/);
  const renderer=read('app-js/i06-renk-yardimcilari.js');
  assert.match(renderer,/if \(papiPortrait\) return papiPortrait;/);

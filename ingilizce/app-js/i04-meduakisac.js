@@ -54,7 +54,7 @@ function maToast(m) {
     t.innerText = m; t.classList.add('gor'); clearTimeout(t._z); t._z = setTimeout(() => t.classList.remove('gor'), 2200);
 }
 function maLigAd(xp) { if (xp >= 4000) return 'Elmas'; if (xp >= 2000) return 'Altın'; if (xp >= 800) return 'Gümüş'; return 'Bronz'; }
-function maAvatar(o) { return `<span class="avatar" style="--av:${o.av || '#fde68a'}">${window.dmStarterAvatar(o.ad || o.id, 60)}${o.aks ? `<span class="aks">${o.aks}</span>` : ''}</span>`; }
+function maAvatar(o) { return `<span class="avatar" style="--av:${o.av || '#fde68a'}">${(window.dmStarterAvatar?.(o.ad || o.id, 60)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">')}${o.aks ? `<span class="aks">${o.aks}</span>` : ''}</span>`; }
 function maPatlat(el, ikonlar, n) {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;

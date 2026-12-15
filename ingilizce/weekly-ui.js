@@ -99,7 +99,7 @@ async function weekly(){
   const svg=typeof window.karakterSvg==='function'?(window.karakterSvg(name,56,profile)||window.karakterSvg(name,56)):'';
   const attrs=window.dmMemberAvatar?.attrs(name,w.membership_tier)||'';
   if(svg)return '<span class="dm-final-avatar is-svg" '+attrs+'>'+svg+'</span>';
-  return '<span class="dm-final-avatar is-svg" '+attrs+'>'+window.dmStarterAvatar(name,56)+'</span>';
+  return '<span class="dm-final-avatar is-svg" '+attrs+'>'+(window.dmStarterAvatar?.(name,56)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">')+'</span>';
  };
  const podiumHtml=winners.length?'<div class="dm-final-podium">'+winners.map(w=>{const rk=n(w.rank);return '<div class="dm-final-step" data-rank="'+rk+'"><strong class="dm-final-rank-badge"><span aria-hidden="true">'+medal(rk)+'</span> '+rk+'.</strong>'+winnerAvatar(w)+'<span class="dm-final-name">'+esc(w.name)+'</span></div>';}).join('')+'</div>':'';
  const rewards=[

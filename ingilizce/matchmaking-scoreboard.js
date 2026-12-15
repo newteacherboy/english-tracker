@@ -156,7 +156,7 @@
 
   function avatar(node, name, profile) {
     if (!node) return;
-    node.innerHTML = name ? window.dmStarterAvatar(name,44) : '?';
+    node.innerHTML = name ? (window.dmStarterAvatar?.(name,44)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">') : '?';
     if (name) {
       const html = window.karakterSvg?.(name, 44, profile);
       if (html) node.innerHTML = html;
