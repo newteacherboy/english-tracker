@@ -387,7 +387,10 @@ body:has(#tour[open]){overflow:hidden}
 .dm-brand{font-size:clamp(18px,5.5vw,26px)}
 .dm-nav .dm-actions .dm-button{font-size:12px;padding:6px 10px;min-height:36px}
 .dm-nav .dm-toggle{min-width:30px;min-height:36px;font-size:22px}
-.dm-board{grid-row:2;grid-column:1/-1;text-align:center;padding:6px}
+.dm-board{display:none}
+}
+.dm-mobile-store .dm-nav>.dm-actions>.dm-board{display:none}
+@media(max-width:680px){.dm-nav{grid-template-rows:auto}
 }
 footer.wrap{padding:25px 12px;background:white;text-align:center;color:#77728e;font-size:14px}
 footer.wrap>div{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
@@ -505,7 +508,7 @@ body:has(#experience[open]){overflow:hidden}
 @media(prefers-reduced-motion:reduce){#preview * ,#preview:not([hidden]){animation:none}}
 </style></head>
 <body>
-<header class="dm-header"><nav class="dm-nav" aria-label="Üst menü"><a class="dm-brand" href="/">dijimedu</a><div class="dm-links"><a href="#dm-goals">Özellikler</a><a href="https://dijimedu.com/blog/">Blog</a><a href="/yardim/">Yardım</a></div><div class="dm-actions"><a class="dm-board" href="/tahta/">Akıllı Tahta</a><a class="dm-button dm-outline dm-login" href="/ingilizce/">Giriş Yap</a><a class="dm-button register" href="/ingilizce/?kayit=1">Üye Ol</a><button class="dm-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="dm-menu">☰</button></div><div id="dm-menu" class="dm-menu" hidden><a href="#dm-goals">Özellikler</a><a href="https://dijimedu.com/blog/">Blog</a><a href="/yardim/">Yardım</a><a href="https://dijimedu.com/iletisim/">Destek</a></div></nav></header><main><section class="launch" aria-labelledby="dm-title">
+<header class="dm-header"><nav class="dm-nav" aria-label="Üst menü"><a class="dm-brand" href="/">dijimedu</a><div class="dm-links"><a href="#dm-goals">Özellikler</a><a href="https://dijimedu.com/blog/">Blog</a><a href="/yardim/">Yardım</a></div><div class="dm-actions"><a class="dm-board" href="/tahta/">Akıllı Tahta</a><a class="dm-button dm-outline dm-login" href="/ingilizce/">Giriş Yap</a><a class="dm-button register" href="/ingilizce/?kayit=1">Üye Ol</a><button class="dm-toggle" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="dm-menu">☰</button></div><div id="dm-menu" class="dm-menu" hidden><a href="/tahta/">Akıllı Tahta</a><a href="#dm-goals">Özellikler</a><a href="https://dijimedu.com/blog/">Blog</a><a href="/yardim/">Yardım</a><a href="https://dijimedu.com/iletisim/">Destek</a></div></nav></header><main><section class="launch" aria-labelledby="dm-title">
 <h1 id="dm-title">Oyna.<br><span>Öğren.</span><br><strong>İngilizce konuş.</strong></h1>
 <p>Oyunlarla pratik yap, canlı düellolara katıl ve kendi hızında ilerle.</p>
 <div class="scene" role="group" aria-label="Uygulama ön izlemeleri">
