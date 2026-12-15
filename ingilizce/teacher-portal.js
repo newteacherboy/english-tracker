@@ -334,7 +334,7 @@
   ['class','Sınıfını tek yerden yönet','Öğrencilerini ekle, ödev ver ve ilerlemelerini izle.'],
   ['report','Kimin neye ihtiyacı var, gör','Raporlarla gelişimi ve tekrar gerektiren konuları gör.']
  ];
- const pendingApplication='Okul bilgilerinle öğretmen başvurun alındı. Yönetici onayından sonra sana “Öğretmen onayınız tamamlandı” e-postası gönderilecek. Öğretmen kodunu kullanabilmek için kişisel e-posta adresini mutlaka doğrula.';
+ const pendingApplication='Okul bilgilerinle öğretmen başvurun alındı. E-postanı doğruladığında, inceleme gerekmiyorsa öğretmen erişimin otomatik açılır.';
  const locationSearchKey=value=>value.trim().toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i');
  function locationPicker(form,name,label,placeholder,onSelect){
   // Native select avoids the custom menu being clipped by the scrolling application dialog.
@@ -1332,7 +1332,7 @@
     if(busy||!document.body||!localStorage.getItem('ing_token')){
      if(++checks<60)setTimeout(showWhenReady,1800);return;
     }
-    const v=sheet('Öğretmen Hesabını Doğrula','<p>Öğretmen hesabını kullanabilmen için kişisel e-posta adresini mutlaka doğrulamalısın.</p><p>Yönetici onay verince sana <strong>“Öğretmen onayınız tamamlandı”</strong> e-postası gönderilecek. Ardından öğretmen giriş kodunla giriş yapabilirsin.</p><button type="button" class="tp-primary" data-verify-guide>📨 E-postamı Doğrula</button><button type="button" data-verify-later>Parkur’u Keşfetmeye Devam Et</button>');
+    const v=sheet('Öğretmen Hesabını Doğrula','<p>Öğretmen hesabını kullanabilmen için kişisel e-posta adresini mutlaka doğrulamalısın.</p><p>Doğrulamadan sonra öğretmen erişimin otomatik açılır. Ardından öğretmen kodunla giriş yapabilirsin.</p><button type="button" class="tp-primary" data-verify-guide>📨 E-postamı Doğrula</button><button type="button" data-verify-later>Parkur’u Keşfetmeye Devam Et</button>');
     v.form.querySelector('[data-verify-guide]').onclick=()=>{v.close();window.dmEmailGuide?.open?.('help');};
     v.form.querySelector('[data-verify-later]').onclick=v.close;
    };
@@ -1396,7 +1396,7 @@
   return {wrap,statusText};
  }
  function previewTeacherPanel({wrap,statusText},status,message){
-  statusText.textContent=message||(status.state==='approved'?'Öğretmen onayın tamamlandı. Panele girmek için e-posta doğrulamanı tamamla.':status.state==='pending'?'Öğretmen başvurun alındı. Yönetici onayı ve e-posta doğrulaması tamamlanınca panel açılacak.':'Öğretmen erişimin şu anda etkin değil.');
+  statusText.textContent=message||(status.state==='approved'?'Öğretmen onayın tamamlandı. Panele girmek için e-posta doğrulamanı tamamla.':status.state==='pending'?(status.branchReview?'Branş bilgilerin incelemede.':'E-postanı doğruladığında öğretmen erişimin otomatik açılır. Doğruladıysan Erişimimi Kontrol Et düğmesine dokun.'):'Öğretmen erişimin şu anda etkin değil.');
   const actions=document.createElement('div');actions.className='tpv-actions';
   const check=document.createElement('button');check.type='button';check.textContent='Erişimimi Kontrol Et';check.onclick=()=>{wrap.remove();void openPersonalTeacherPanel();};
   actions.append(check);
@@ -1411,7 +1411,7 @@
    const name=document.createElement('strong');name.textContent=label;
    const note=document.createElement('small');note.textContent='🔒 Tanıtımı gör';
    button.append(icon,name,note);
-   button.onclick=()=>{detail.hidden=false;detail.textContent=description+' Bu özelliği kullanmak için kişisel e-posta doğrulaman ve yönetici öğretmen onayın tamamlanmalı.';detail.scrollIntoView({block:'nearest',behavior:'smooth'});};
+   button.onclick=()=>{detail.hidden=false;detail.textContent=description+' Bu özellik öğretmen erişimin açıldığında kullanılabilir.';detail.scrollIntoView({block:'nearest',behavior:'smooth'});};
    grid.append(button);
   }
   if(status.state==='approved'){
@@ -1459,7 +1459,7 @@
  }
  function showSignupTeacherCode(code){
   if(!/^\d{6}$/.test(code))return;
-  const v=sheet('Öğretmen Kodun Hazır!','<p>Bu 6 haneli kodu güvenli bir yere kaydet. <strong>Kişisel e-posta adresini mutlaka doğrula.</strong> Yönetici onay verdiğinde sana “Öğretmen onayınız tamamlandı” e-postası gönderilecek. Sonrasında Öğretmen Girişi ekranında bu kodu kullanabilirsin.</p><div data-teacher-code style="font-size:30px;font-weight:800;letter-spacing:7px;text-align:center;padding:16px;border-radius:16px;background:#e5f3ff;color:#164f84"></div><button type="button" data-copy class="tp-primary">Kodu Kopyala</button><button type="button" data-confirm>Kodumu Kaydettim, Devam Et</button><small>Kodunu unutursan “Kodumu Unuttum” bağlantısından yenileyebilirsin. Öğrencilerin sınıfa katılım kodu farklıdır.</small>');
+  const v=sheet('Öğretmen Kodun Hazır!','<p>Bu 6 haneli kodu güvenli bir yere kaydet. <strong>Kişisel e-posta adresini mutlaka doğrula.</strong> Doğrulamadan sonra erişimin otomatik açılır. Ardından Öğretmen Girişi ekranında bu kodu kullanabilirsin.</p><div data-teacher-code style="font-size:30px;font-weight:800;letter-spacing:7px;text-align:center;padding:16px;border-radius:16px;background:#e5f3ff;color:#164f84"></div><button type="button" data-copy class="tp-primary">Kodu Kopyala</button><button type="button" data-confirm>Kodumu Kaydettim, Devam Et</button><small>Kodunu unutursan “Kodumu Unuttum” bağlantısından yenileyebilirsin. Öğrencilerin sınıfa katılım kodu farklıdır.</small>');
   v.shade.querySelector('[data-teacher-code]').textContent=code;
   v.shade.querySelector('[data-copy]').onclick=()=>{if(!navigator.clipboard?.writeText){v.error('Kodu elle not alabilirsin.');return;}navigator.clipboard.writeText(code).then(()=>v.error('Kod kopyalandı.')).catch(()=>v.error('Kodu elle not alabilirsin.'));};
   v.shade.querySelector('[data-confirm]').onclick=()=>{v.close();refreshTeacherAccount(true);};
