@@ -851,5 +851,34 @@ body:has(#experience[open]){overflow:hidden}
  experience.onclick=e=>{if(e.target===experience&&!experience.matches(':hover'))experience.close()};
 })();
 </script>
+<style>
+#quickJoin{border:0;padding:0;border-radius:28px;width:min(675px,96vw);background:white;max-width:none;max-height:94dvh;box-shadow:0 20px 90px #31186e55;overscroll-behavior:contain}
+#quickJoin::backdrop{background:#1b103e80;backdrop-filter:blur(6px)}
+#quickJoin iframe{display:block;width:100%;border:0;height:400px}
+body:has(#quickJoin[open]){overflow:hidden}
+</style>
+<dialog id="quickJoin" aria-label="DijiMedu üyelik"></dialog>
+<script>
+(()=>{
+ const modal=document.getElementById('quickJoin');
+ if(!modal.showModal)return;
+ document.addEventListener('click',event=>{
+  const link=event.target.closest('a[href="/ingilizce/?kayit=1"]');
+  if(!link||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();
+  link.closest('dialog')?.close();
+  if(!modal.firstChild){
+   const frame=document.createElement('iframe');
+   frame.title='Üye Ol';frame.src='/ingilizce/hizli-kayit.html?kayit=1';
+   frame.onload=()=>{if(!frame.contentDocument?.getElementById('fallback')&&!frame.contentDocument?.getElementById('dmDiscovery'))location.assign(link.href)};
+   modal.append(frame);
+  }
+  modal.showModal();modal.firstChild.focus();
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)modal.animate([{opacity:0,transform:'scale(.96) translateY(12px)'},{opacity:1,transform:'none'}],{duration:190});
+ });
+ modal.addEventListener('cancel',e=>{if(modal.firstChild?.contentDocument?.querySelector('#exit:disabled'))e.preventDefault()});
+ modal.addEventListener('close',()=>{if(!modal.firstChild?.contentDocument?.querySelector('.fd-teacher-code,[data-action="verify"],[data-action="enter"]'))modal.replaceChildren()});
+})();
+</script>
 </body>
 </html>
