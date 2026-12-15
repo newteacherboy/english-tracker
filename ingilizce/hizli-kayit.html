@@ -1,0 +1,150 @@
+<!doctype html><html lang="tr"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>DijiMedu • Üye Ol</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:white;color:#191538;font:600 15px/1.4 "Nunito",system-ui,sans-serif}
+[hidden]{display:none!important}button,input,select{font:inherit;color:inherit}button,a{touch-action:manipulation;cursor:pointer}a{color:#6324c0}button{border:0;background:none;font-weight:800;transition:transform .15s,background .18s}button:active{transform:scale(.97)}:focus-visible{outline:3px solid #0cae99;outline-offset:2px}button:disabled{opacity:.65;cursor:wait}
+section,#fallback{padding:22px 30px 27px}header,.bar,.brand,.fd-choice,.fd-consent{display:flex;align-items:center;gap:10px}.brand{margin-right:auto;font-size:23px;font-weight:1000;letter-spacing:-1px;gap:5px}.brand img{width:34px;border-radius:12px}header button{background:#f3efff;border-radius:50%;width:36px;height:36px;font-size:22px}
+.bar{margin:14px 0;color:#6526ba;font-size:13px;gap:5px}.bar i{height:8px;flex:1;border-radius:8px;background:#ece6ff}.bar i.done{background:linear-gradient(90deg,#0bd6a3,#59edbd)}.bar b{margin-left:6px}
+form{display:grid;grid-template-columns:34% minmax(0,1fr);gap:11px 18px;align-items:center}form>*{grid-column:2}h1{font-size:clamp(25px,5.4vw,35px);letter-spacing:-1.1px;line-height:1.1;margin:6px 0 9px;font-weight:950;outline:none}p{margin:0;font-size:14px;color:#51476e}.fd-note{font-size:13px}.fd-error{grid-column:1/-1;color:#a42457;text-align:center}.fd-error:empty{display:none}
+.art{grid-column:1;grid-row:1/16;align-self:stretch;display:grid;place-items:center;border-radius:28px;background:radial-gradient(ellipse,#e3fff8,transparent 70%),linear-gradient(#f0eaff,#faf9ff);position:relative;overflow:hidden}
+.art svg{width:100%;filter:drop-shadow(0 10px 6px #43259826);animation:float 3s ease-in-out infinite}.art :is(.p-fx,.p-glasses,.p-eyeHappy,.p-eyeClosed,.p-shadow){display:none}.art .p-wingR{transform-origin:270px 230px;animation:wave 2.6s ease-in-out infinite}
+.art b{position:absolute;top:9%;right:9%;font-size:32px;transform:rotate(12deg);filter:drop-shadow(0 3px 3px #36205622)}.art:before,.art:after{content:'✦';color:#ffb822;font-size:30px;position:absolute;left:9%;top:18%}.art:after{top:auto;left:auto;right:15%;bottom:10%;color:#a678ff}
+.fd-success .art .p-eyeOpen{display:none}.fd-success .art .p-eyeHappy,.fd-success .p-confetti{display:block}
+.fd-choice,.goal{background:linear-gradient(110deg,#f9f7ff,#eee8ff);border:1px solid #d3c3ff;border-radius:16px;padding:13px;text-align:left;min-height:58px;font-size:17px}.fd-choice svg{width:28px;flex:none;fill:none;stroke:#6237bc;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.fd-choice:hover,.goal:hover,[aria-pressed=true]{background:linear-gradient(110deg,#ebfff9,#92f7d9);border-color:#13c790}
+[aria-pressed=true]:after{content:'✓';margin-left:auto;color:#00876a;font-size:20px}.goal{display:flex;align-items:center;min-height:46px;padding:9px 12px;font-size:15px}
+.fd-field{display:block;font-size:13px;font-weight:750}.fd-field input,select{display:block;margin-top:3px;width:100%;min-width:0;height:45px;padding:0 12px;border:1.5px solid #cfc3eb;border-radius:13px;background:#faf9ff;font-size:16px;font-weight:550}.fd-password{position:relative}.fd-password input{padding-right:45px}.fd-eye{position:absolute;right:0;top:0;width:45px;height:100%;font-size:21px}.fd-consent{font-size:13px;align-items:flex-start}.fd-consent input{accent-color:#7622ed;width:20px;height:20px;margin:0;flex:none}.fd-other-branch,.fd-link{color:#5e26ae;text-decoration:underline;font-size:14px}.fd-private{overflow-wrap:anywhere}
+footer{display:grid;gap:10px;margin-top:21px;text-align:center}footer a{font-size:14px}.fd-primary,.fd-secondary{padding:13px;border-radius:17px;color:white;font-size:18px;background:linear-gradient(#a238ff,#6915df);box-shadow:0 4px #5109b0,0 8px 18px #6b1edf33;margin-bottom:4px}.fd-secondary{background:#f4edff;color:#4e1999;box-shadow:0 2px #dec8ff;font-size:15px}
+@keyframes float{50%{transform:translateY(-5px) rotate(-3deg)}}@keyframes wave{15%,35%{transform:rotate(-20deg)}25%{transform:rotate(3deg)}}
+@media(max-width:540px){section,#fallback{padding:14px 17px 20px}form{grid-template-columns:1fr;gap:9px}form>*,.art{grid-column:1;grid-row:auto}.art{height:95px;background:radial-gradient(ellipse,#ece5ff,transparent 72%)}.art svg{height:95px}.art b{right:22%;font-size:24px}.art:before{left:23%}h1{text-align:center}.bar{margin:10px 0}.fd-choice{min-height:51px;padding:10px;font-size:16px}.fd-teacher-code form>div[style]{font-size:24px!important}footer{margin-top:15px}.brand{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.fd-card{display:grid;gap:3px;background:#e4fff5;border-radius:15px;padding:12px 16px;overflow-wrap:anywhere}.fd-card small{color:#047863}
+@media(min-width:541px){form{position:relative;min-height:258px}.art{position:absolute;inset:0 auto 0 0;width:34%;grid-area:auto}.fd-error{grid-column:2}}
+@media(max-width:540px){.fd-register .art{height:55px}.fd-register .art svg{height:55px}.fd-register form{gap:7px}.fd-register h1{margin:1px 0 4px}.fd-register .fd-note{font-size:12px}.fd-register .fd-field input,.fd-register select{height:42px}.fd-register .fd-consent{font-size:12px}}
+</style>
+<body>
+<div id="fallback"><a href="./?kayit=1" target="_top">Uygulamada üyeliğe devam et →</a></div>
+<script src="first-discovery-state.js?v=20261019-apple-1"></script>
+<script src="teacher-school-locations.js?v=20261106"></script>
+<script>
+const ctx=window.dmDiscoveryContext;
+if(ctx)ctx.navigate=()=>window.top.location.assign('/ingilizce/?preview-complete=1');
+</script>
+<script src="first-discovery.js?v=20261212-class-invite-3"></script>
+<script>
+document.addEventListener('DOMContentLoaded',()=>{
+ const root=document.getElementById('dmDiscovery'),fallback=document.getElementById('fallback');
+ const outer=window.frameElement, close=()=>outer?outer.closest('dialog').close():location.assign('/');
+ const resize=()=>{if(outer&&document.body.offsetHeight)outer.style.height=document.body.offsetHeight+'px'};
+ new ResizeObserver(resize).observe(document.body);
+ if(ctx?.member){
+  fallback.innerHTML='<h1>Oturumun açık</h1><p>Yeni bir hesap oluşturmak için önce uygulamadaki hesabından çıkış yap.</p><footer><a href="./" target="_top">Uygulamaya dön</a><button>Kapat</button></footer>';
+  fallback.querySelector('button').onclick=close;return;
+ }
+ if(!root||!window.dmFirstDiscovery)return;
+ if(!outer){location.replace('./?kayit=1');return}
+ if(root.hidden)window.kayitOlAc();
+ fallback.remove();
+ const q=s=>root.querySelector(s),all=s=>[...root.querySelectorAll(s)];
+ let choosing=false,stage=1,role='',audio,selected='independent';
+ const action=a=>q('[data-action="'+a+'"]');
+ function ping(){
+  try{audio??=new AudioContext();const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime;
+  o.frequency.value=660;o.frequency.setValueAtTime(880,t+.055);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.17);o.connect(g).connect(audio.destination);o.start();o.stop(t+.18)}catch{}
+ }
+ function paint(n,title,badge){
+  stage=n;const max=role==='teacher'?6:5;
+  const h=q('h1');h.textContent=title;
+  q('header').innerHTML=(n>1&&action('submit')?'<button type="button" id="previous" aria-label="Geri">←</button>':'')+'<div class="brand"><img src="/papi-head.png" alt="">dijimedu</div><button type="button" id="exit" aria-label="Kapat">×</button>';
+  q('.bar')?.remove();q('header').insertAdjacentHTML('afterend','<div class="bar">'+Array.from({length:max},(_,i)=>'<i class="'+(i<n?'done':'')+'"></i>').join('')+'<b>'+n+' / '+max+'</b></div>');
+  q('.art')?.remove();q('form').insertAdjacentHTML('afterbegin','<div class="art" aria-hidden="true">'+(parent.dmPapiSplash?.characterMarkup()||'<img width="85" src="/papi-head.png" alt="">')+'<b>'+badge+'</b></div>');
+  q('.art svg')?.setAttribute('viewBox','0 28 400 388');
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches)q('form').animate([{opacity:.25,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:235,easing:'ease-out'});
+  h.focus({preventScroll:true});if(outer)outer.closest('dialog').scrollTop=0;resize();
+ }
+ function select(button){
+  for(const item of all('.fd-choice,.goal'))item.setAttribute('aria-pressed',String(item===button));
+ }
+ function fields(n){
+  const teacher=role==='teacher',last=teacher?4:3;
+  const keys=teacher?(n===2?['first','last','username','englishTeacher']:n===3?['schoolCity','schoolDistrict','school']:['phone','email','consent','progressMail']):n===2?['ageBand','educationStage','grade','goal']:['username','email','consent','progressMail'];
+  for(const el of all('form > *')){
+   const key=el.querySelector('[data-field]')?.dataset.field;
+   if(el.matches('[data-fd-guardian-note],.fd-error,h1,.art'))continue;
+   if(el.matches('[data-fd-grades],.goal'))el.hidden=n!==2;
+   else if(el.matches('.fd-other-branch'))el.hidden=n!==2;
+   else if(el.querySelector('#fdPassword'))el.hidden=n!==last;
+   else if(el.matches('p'))el.hidden=el.previousElementSibling?.querySelector('[data-field="username"]')?!keys.includes('username'):n!==2;
+   else el.hidden=!keys.includes(key);
+  }
+  action('submit').hidden=n!==last;q('#forward').hidden=n===last;
+  q('.fd-error').textContent='';
+  paint(n,n===last?'Hesabını oluştur':n===3?'Okul bilgilerin':role==='independent'?'Hedefin ne?':'Seni tanıyalım',n===last?'🔐':n===3?'🎓':teacher?'📋':'🎯');
+ }
+ function advance(){
+  if(stage===1){role=selected;choosing=true;q('[data-role="'+role+'"]').click();choosing=false;return}
+  for(const input of all('input,select')){
+   if(!input.getClientRects().length)continue;
+   if(!input.reportValidity())return;
+   const k=input.dataset.field,v=input.value.trim();
+   if((['first','last'].includes(k)&&v.length<2)||(['school','username'].includes(k)&&!v)||k==='username'&&!/^[A-Za-zÇĞİÖŞÜçğıöşü0-9._-]{3,20}$/.test(v)){
+    input.focus();q('.fd-error').textContent=k==='username'?'Kullanıcı adı 3–20 karakter olmalı. Boşluk kullanma.':'Bilgilerini eksiksiz gir.';return;
+   }
+  }
+  fields(stage+1);
+ }
+ function setup(){
+  all('form > img,.fd-form-papi').forEach(el=>el.remove());
+  if(q('.fd-role-screen')){
+   role='';const first=q('[data-role="independent"]');q('h1').after(first);select(q('[data-role="'+selected+'"]'));
+   q('footer').innerHTML='<button type="button" id="forward" class="fd-primary">Devam Et →</button><a href="/indir/" target="_top">Uygulamayı indir</a>';
+   paint(1,'Hoş geldin!','✨');
+  }else if(action('submit')){
+   role=q('[data-field="englishTeacher"]')?'teacher':q('[data-field="educationStage"]')?'school':'independent';
+   action('submit').textContent='Üye Ol →';
+   if(role==='teacher'){
+    q('.fd-note').textContent='Öğretmen paneli İngilizce öğretmenlerine özeldir.';
+    const check=q('.fd-teacher-primary-cta');
+    q('[data-field="username"]').closest('label').nextElementSibling.after(check,q('.fd-other-branch'));
+   }
+   action('submit').insertAdjacentHTML('beforebegin','<button type="button" id="forward" class="fd-primary">Devam Et →</button>');
+   if(role==='independent'){
+    q('h1').insertAdjacentHTML('afterend','<input type="hidden" data-field="goal" value="daily">'+[['daily','Rahat konuşmak'],['travel','Seyahatte anlaşmak'],['exam','Sınava hazırlanmak']].map(([value,label])=>'<button type="button" class="goal" data-goal="'+value+'">'+label+'</button>').join(''));
+    select(q('.goal'));
+   }
+   fields(2);
+  }else if(action('teacher-code-next')){
+   role='teacher';paint(5,'Öğretmen kodun','🔑');
+  }else if(action('verify')){
+   q('h2')?.remove();action('emailhelp')?.remove();
+   q('.fd-note').textContent='E-postadaki bağlantıya dokunduktan sonra buraya dön.';
+   action('verify').textContent='Doğrulamayı kontrol et →';
+   paint(role==='teacher'?6:4,'E-postanı doğrula','✉️');
+  }else if(action('enter')){
+   const summary=q('.fd-card + p');
+   if(summary?.textContent==='Hesabın hazır!')summary.remove();
+   action('enter').textContent='Uygulamaya Başla →';
+   q('footer').insertAdjacentHTML('beforeend','<a href="/indir/" target="_top">Uygulamayı indir</a>');
+   paint(role==='teacher'?6:5,'Hesabın hazır!','🎉');
+  }else{fallback.hidden=false;document.body.append(fallback);fallback.inert=false}
+ }
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(e.isTrusted)ping();
+  if(b.id==='exit')close();
+  if(b.dataset.role&&!choosing){e.stopImmediatePropagation();selected=b.dataset.role;select(b)}
+  if(b.dataset.goal){select(b);const goal=q('[data-field="goal"]');goal.value=b.dataset.goal;goal.dispatchEvent(new Event('input',{bubbles:true}))}
+  if(b.id==='forward')advance();
+  if(b.id==='previous'){if(stage===2)window.kayitOlAc();else fields(stage-1)}
+ },true);
+ root.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.stopImmediatePropagation();e.preventDefault();if(!q('#exit:disabled'))close()}
+  if(e.key==='Enter'&&e.target.matches('input')&&!e.isComposing){e.preventDefault();(q('#forward:not([hidden])')||action('submit'))?.click()}
+ },true);
+ root.addEventListener('submit',e=>{if(q('#forward:not([hidden])')){e.preventDefault();e.stopImmediatePropagation();advance()}},true);
+ window.addEventListener('focus',()=>{if(!document.hidden&&action('verify')&&!action('verify').disabled)action('verify').click()});
+ new MutationObserver(setup).observe(root,{childList:true});setup();
+});
+</script></body></html>
