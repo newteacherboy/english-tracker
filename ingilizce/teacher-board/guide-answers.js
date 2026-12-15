@@ -470,7 +470,7 @@ export const guideAnswers = {
     {"exercise": "4", "top": 0.5, "values": ["1 · west", "2 · east", "3 · north", "4 · south", "5 · west", "6 · east"]},
   ],
   '4m/58': [
-    {"exercise": "1", "top": 0.12, "values": ["1 · d", "2 · h", "3 · f", "4 · b", "5 · a", "6 · e", "7 · c"]},
+    {"exercise": "1", "top": 0.12, "values": ["1 · b", "2 · a", "3 · f", "4 · e", "5 · h", "6 · g", "7 · d", "8 · c"]},
   ],
   '4m/65': [
     {"exercise": "6", "top": 0.61, "values": ["1 · eleven o’clock", "2 · one o’clock", "3 · seven o’clock", "4 · five o’clock", "5 · twelve o’clock"]},
@@ -485,7 +485,7 @@ export const guideAnswers = {
     {"exercise": "9", "top": 0.12, "values": ["1 · green", "2 · pink", "3 · grey", "4 · orange", "5 · purple"]},
   ],
   '4m/82': [
-    {"exercise": "1", "top": 0.12, "values": ["1 · a", "2 · e", "3 · —", "4 · c", "5 · d", "6 · b", "7 · f"]},
+    {"exercise": "1", "top": 0.12, "values": ["a → 1", "b → 5", "c → 2", "d → 4", "e → 6"]},
   ],
   '9/100': [
     {"exercise": "c", "top": 0.68924, "values": ["1 · It is an annual event.", "2 · It takes place in October."]},
