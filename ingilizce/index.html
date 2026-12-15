@@ -171,15 +171,15 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="bottom-nav.css?v=20261208-xp-profile">
 <link rel="preload" as="style" href="student-panels.css?v=20261210-duel-chat-team">
 <link rel="preload" as="style" href="portal-secondary-extracted.css?v=20261015-1">
-<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261214-homework-routing">
+<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261215-starter-avatar">
 <link rel="preload" as="script" href="app-js/i02-jokerturubaslat.js?v=41524e631a">
 <link rel="preload" as="script" href="papi-video/catalog.js?v=1">
 <link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261209-papi-automic">
-<link rel="preload" as="script" href="app-js/i04-meduakisac.js?v=20261129-stable-tabs">
+<link rel="preload" as="script" href="app-js/i04-meduakisac.js?v=20261215-starter-avatar">
 <link rel="preload" as="script" href="app-js/i05-hedefyuzu.js?v=20261206-no-teacher-chat">
 <link rel="preload" as="script" href="app-js/i06-renk-yardimcilari.js?v=20261212-character-choice">
 <link rel="preload" as="script" href="app-js/i07-gonder.js?v=20261201-member-gems">
-<link rel="preload" as="script" href="app-js/i08-rgb.js?v=20261212-papi-collection">
+<link rel="preload" as="script" href="app-js/i08-rgb.js?v=20261215-starter-avatar">
 <link rel="preload" as="style" href="portal-world-extracted.css?v=20261015-1">
 <link rel="preload" as="script" href="app-js/i09-1-alt-menu-arkadaslar-dunya-.js?v=20261208-speech">
 <link rel="preload" as="script" href="app-js/i10-1-oyun-ust-bari.js?v=629087881e">
@@ -716,7 +716,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     <span class="user-header-owl">🦜</span>
                     <div class="user-header-top">
                         <div class="user-info-area">
-                            <div class="user-avatar" id="userAvatarLetter">🦜</div>
+                            <div class="user-avatar" id="userAvatarLetter"><img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" width="50" alt=""></div>
                             <div class="user-details">
                                 <h3 id="ogrenciAdiText">Öğrenci</h3>
                                 <span>DijiMedu'ya hoş geldin! 🎉</span>
@@ -2191,7 +2191,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                 </div>
             </div>
-            <script src="app-js/i01-raporlarimac.js?v=20261214-homework-routing"></script>
+            <script src="app-js/i01-raporlarimac.js?v=20261215-starter-avatar"></script>
         <div class="rubric-modal" id="gizlilikModal">
             <div class="rubric-content legal-modal-content">
                 <button class="game-close-btn" aria-label="Gizlilik bilgisini kapat" onclick="document.getElementById('gizlilikModal').style.display='none'">✕</button>
@@ -3050,7 +3050,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
 </div>
 </div>
 <div class="ma-toast" id="maToast"></div>
-<script src="app-js/i04-meduakisac.js?v=20261129-stable-tabs"></script>
+<script src="app-js/i04-meduakisac.js?v=20261215-starter-avatar"></script>
 <style>
 /* Tüm alt sekmeler gömülü ve tam ekran (ayrı panel görünümü yok) */
 #tab-meduakis.dc-fullscreen-overlay, #tab-sanaozel.dc-fullscreen-overlay, #tab-aktiviteler.dc-fullscreen-overlay,
@@ -3964,7 +3964,7 @@ const seriCarpani = () => seri() >= 7 ? 2 : (seri() >= 3 ? 1.5 : 1);
 @media (prefers-reduced-motion: reduce) { .bc-perde *, .bc-perde, #tab-dunya *, .bc-krk svg, .bc-mini { animation:none !important; } .bc-parca { display:none; } }
 </style>
 <div id="tab-dunya" class="dc-fullscreen-overlay"><div id="dunyaAlan"></div></div>
-<script src="app-js/i08-rgb.js?v=20261212-papi-collection"></script>
+<script src="app-js/i08-rgb.js?v=20261215-starter-avatar"></script>
 <link rel="stylesheet" href="portal-world-extracted.css?v=20261015-1">
 <script src="app-js/i09-1-alt-menu-arkadaslar-dunya-.js?v=20261208-speech"></script>
 <style>
@@ -4923,7 +4923,7 @@ body.duyuru-acik .t2-perde, body.duyuru-acik .bk-kart { visibility:hidden !impor
     ) {
         return;
     }
-    let av = (typeof karakterSvg === 'function' && karakterSvg(isim, 64)) || (typeof ogrenciMaskotSec === 'function' ? ogrenciMaskotSec(isim) : '🦜');
+    let av = (typeof karakterSvg === 'function' && karakterSvg(isim, 64)) || (window.dmStarterAvatar?.(isim,64)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
     let ligHtml = '';
     try {
       if (typeof maTumGetir === 'function') { await maTumGetir(); maLigOnbellek = null; }
@@ -7094,7 +7094,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
   };
 })();
 </script>
-<script defer src="portal-bootstrap.js?v=20261130-parkur-siralama"></script>
+<script defer src="portal-bootstrap.js?v=20261215-starter-avatar"></script>
 <script defer src="google-login.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="parkur-map-theme-v1.css?v=20261010-levelbadge-fix">
 <script defer src="parkur-map-theme-v1.js?v=20261201-member-gems"></script>
@@ -7128,7 +7128,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="league-celebration.js?v=20261130-intro-papi-clap"></script>
 <link rel="stylesheet" href="papi-celebrations.css?v=20261212-welcome-sky-10h">
 <script defer src="papi-celebrations.js?v=20261212-welcome-return"></script>
-<script defer src="weekly-ui.js?v=20261212-papi-collection"></script>
+<script defer src="weekly-ui.js?v=20261215-starter-avatar"></script>
 <script defer src="pro-promo-sheet.js?v=20261201-parkur-uyelik"></script>
 <style>body{flex-direction:column;align-items:center}#login-container{flex-shrink:0}</style>
 <link rel="stylesheet" href="experience-ui.css?v=20261113-no-auto-nudges-1">
@@ -7224,23 +7224,23 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="notification-actions.js?v=20261128-peer-retired"></script>
 <link rel="stylesheet" href="live-duel.css?v=20261212-kafa-duel" media="print" data-dm-later>
 <link rel="stylesheet" href="matchmaking-scoreboard.css?v=20261210-duel-level">
-<script defer src="matchmaking-scoreboard.js?v=20261210-duel-level"></script>
+<script defer src="matchmaking-scoreboard.js?v=20261215-starter-avatar"></script>
 <link rel="stylesheet" href="profile-completion-notice.css?v=20261202-profile-flow">
 <script defer src="profile-completion-notice.js?v=20261202-profile-flow"></script>
-<link rel="stylesheet" href="duel-result.css?v=20261210-duel-level"><script defer src="duel-result.js?v=20261210-duel-level"></script>
+<link rel="stylesheet" href="duel-result.css?v=20261210-duel-level"><script defer src="duel-result.js?v=20261215-starter-avatar"></script>
 <link rel="stylesheet" href="game-result.css?v=20261209-v3"><script defer src="game-result.js?v=20261209-kartopu"></script>
 <script defer src="papi-kelime-avi/duel-arena.js?v=1"></script>
 <script defer src="papi-dortnala/duel-arena.js?v=1"></script>
-<script defer src="live-duel.js?v=20261212-forfeit-5s"></script>
+<script defer src="live-duel.js?v=20261215-starter-avatar"></script>
 <script defer src="live-word-race.js?v=20261212-forfeit-5s"></script>
 <link rel="stylesheet" href="team-competition.css?v=20261212-team-ranking-category" media="print" data-dm-later>
-<script defer src="team-competition.js?v=20261214-dortnala-rewards"></script>
-<script defer src="friends-ui.js?v=20261212-team-ranking-category"></script>
+<script defer src="team-competition.js?v=20261215-starter-avatar"></script>
+<script defer src="friends-ui.js?v=20261215-starter-avatar"></script>
 <link rel="stylesheet" href="league-ui.css?v=20261210-duel-rank-home" media="print" data-dm-later>
 <link rel="stylesheet" href="selected-shine.css?v=1">
-<script defer src="league-ui.js?v=20261212-character-choice"></script>
+<script defer src="league-ui.js?v=20261215-starter-avatar"></script>
 <link rel="stylesheet" href="league-champion.css?v=20261209-avatar-fix">
-<script defer src="league-champion.js?v=20261212-papi-collection"></script>
+<script defer src="league-champion.js?v=20261215-starter-avatar"></script>
 <link rel="stylesheet" href="study-ui.css?v=20261019-learn-play-1" media="print" data-dm-later>
 <link rel="stylesheet" href="teacher-pages.css?v=20261214-theme-pack-1">
 <script defer src="study-ui.js?v=20261214-teacher-pages"></script>
@@ -7300,7 +7300,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="social-safety.css?v=20261018-readable-study-1" media="print" data-dm-later>
 <script defer src="social-safety.js?v=20261204-arkadas-guvenlik"></script>
 <link rel="stylesheet" href="user-card.css?v=20261205-full-avatar" media="print" data-dm-later>
-<script defer src="user-card.js?v=20261212-character-choice"></script>
+<script defer src="user-card.js?v=20261215-starter-avatar"></script>
 <script defer src="apple-login.js?v=20261028-ios-1"></script>
 <link rel="stylesheet" href="learning-companion.css?v=20261112-sade" media="print" data-dm-later>
 <script defer src="learning-dialogues.js?v=20261019-1"></script>

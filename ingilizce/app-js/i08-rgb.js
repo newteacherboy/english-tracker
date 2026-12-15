@@ -289,7 +289,7 @@ function odulUret(k, o) {
     if (portrait.startsWith('<img class="dm-papi-avatar"')) return portrait;
     let k = secim && KRK.find(x => x.ad === secim);
     if (k) return krkSVG(k, px).replace('<svg ', `<svg style="background:radial-gradient(circle at 50% 35%,#fff,${OYUNLAR[k.oyun][2]})" `);
-    return portrait;
+    return portrait || (window.dmStarterAvatar?.(isim, px)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
   };
   let orgHar = window.maTumVeriHaritasi;
   if (typeof orgHar === 'function') window.maTumVeriHaritasi = async function () {

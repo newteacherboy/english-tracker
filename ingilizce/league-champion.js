@@ -55,11 +55,7 @@
     const markup = (hasAvatarProfile ? window.karakterSvg?.(notice.name, 180, av) : '')
       || window.karakterSvg?.(notice.name, 180)
       || '';
-    if (markup) avatar.innerHTML = markup;
-    else {
-      const mascot = typeof window.ogrenciMaskotSec === 'function' ? window.ogrenciMaskotSec(notice.name) : '';
-      avatar.textContent = mascot || Array.from(notice.name.trim())[0]?.toLocaleUpperCase('tr-TR') || '★';
-    }
+    avatar.innerHTML = markup || (window.dmStarterAvatar?.(notice.name,180)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
     window.dmMemberAvatar?.bind(avatar, notice.name, 'premium_pro');
     get('h2').textContent = notice.winner ? 'Haftanın şampiyonu sensin!' : 'Haftanın şampiyonu ' + notice.name + '!';
     get('.dm-champion-caption').textContent = notice.preview ? 'Sana özel tek seferlik önizleme'

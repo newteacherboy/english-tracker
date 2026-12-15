@@ -76,7 +76,7 @@ function virtualMemberAvatar(bot,size=44,kind='modal'){
  return '<span class="'+cls+'" '+avatarAttrs('',tier)+' style="--size:'+size+'px;--avatar-size:'+size+'px;--virtual-member-size:'+size+'px">'+virtualAvatar(bot,size)+'</span>';
 }
 function avatar(name,size=38,virtual=false,tier,papi){if(virtual)return virtualMemberAvatar(typeof virtual==='object'?virtual:{name,id:'virtual-1'},size,'league');let html='';try{html=(norm(name)===norm(who()) ? '' : window.dmPapiProfile?.markup(papi,size))||window.karakterSvg?.(name,size)||'';}catch{}
- if(!html){const icon=window.ogrenciMaskotSec?.(name)||'🦜';html='<span aria-hidden="true">'+esc(icon)+'</span>';}
+ if(!html)html=(window.dmStarterAvatar?.(name,size)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
  return '<span class="dm-lig-avatar" '+avatarAttrs(name,tier)+' style="--size:'+size+'px">'+html+'</span>';
 }
 function row(p){return '<button type="button" class="dm-lig-row'+(p.is_virtual?' dm-lig-virtual':'')+'" data-lig-person="'+esc(p.name)+'"'+(p.is_virtual?' data-virtual-rival="true"':'')+'><span class="dm-lig-rank">'+fmt(p.displayRank??p.rank)+'</span>'+avatar(p.name,38,p.is_virtual?p:false,p.membership_tier,p.papi)+'<span class="dm-lig-person"><b>'+esc(p.name)+'</b>'+memberLabel(p)+(p.is_virtual?'<small class="dm-lig-virtual-label">Sanal Rakip</small>':'')+'</span><strong>'+fmt(p.xp)+' XP</strong>'+'</button>';}
