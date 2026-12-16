@@ -232,49 +232,26 @@ function decorate(){const nav=document.getElementById('bottomNavMobile');if(!nav
  const current=[...nav.querySelectorAll('.bn-item[data-ekran]')].map(b=>b.dataset.ekran);if(current.join('|')!==layout.map(x=>x[0]).filter(id=>current.includes(id)).join('|')){for(const [id] of layout){const b=nav.querySelector('[data-ekran="'+id+'"]');if(b)nav.append(b);}}
 
  nav.querySelectorAll('[data-bc="profil"]').forEach(b=>b.remove());for(const [id,label,icon] of layout){const b=nav.querySelector('[data-ekran="'+id+'"]');if(!b)continue;if(id!=='tab-profile-menu'||!b.dataset.membershipLabel)b.setAttribute('aria-label',label);const l=b.querySelector('.bn-label');if(l&&l.textContent!==label)l.textContent=label;const slot=b.querySelector('.bn-icon');const cell=layout.findIndex(x=>x[0]===id);if(slot&&!slot.querySelector('.dm-nav-art,.tp-nav-image'))slot.innerHTML='<span class="dm-nav-art" aria-hidden="true" style="background-position:'+(cell%3*50)+'% '+(cell<3?0:100)+'%"></span>';b.title=b.dataset.membershipLabel||label;if(id==='tab-duel-home'){b.removeAttribute('onclick');b.onclick=window.dmDuelHomeAc;}if(id==='tab-rankings'){b.onclick=()=>window.dmFriends?.showArena('ranking');}if(id==='tab-profile-menu'){b.removeAttribute('onclick');b.onclick=()=>window.dmTeacherPortalMode?window.dmProfileMenuAc():openQuickMenu(b);b.setAttribute('aria-haspopup','dialog');if(!b.hasAttribute('aria-expanded'))b.setAttribute('aria-expanded','false');}if(b.classList.contains('active'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}}
-const duelV3PapiSvg = `<svg class="dm-dv3-papi" viewBox="20 15 360 355" aria-hidden="true">
- <defs>
-  <radialGradient id="dmDv3Body" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#5FE3D5"/><stop offset=".55" stop-color="#22BFB2"/><stop offset="1" stop-color="#128E8F"/></radialGradient>
-  <linearGradient id="dmDv3Wing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1DAFA6"/><stop offset=".7" stop-color="#1688A3"/><stop offset="1" stop-color="#6A47E8"/></linearGradient>
-  <linearGradient id="dmDv3Crest" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5B33D6"/><stop offset="1" stop-color="#A47CFF"/></linearGradient>
-  <linearGradient id="dmDv3Beak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC14D"/><stop offset="1" stop-color="#FF8A1C"/></linearGradient>
-  <radialGradient id="dmDv3Belly" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#D4FFF6"/><stop offset="1" stop-color="#8FE8DA"/></radialGradient>
-  <linearGradient id="dmDv3Blade" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".55" stop-color="#E2E8F0"/><stop offset="1" stop-color="#94A3B8"/></linearGradient>
-  <linearGradient id="dmDv3Hilt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#D97706"/></linearGradient>
- </defs>
- <g opacity="0.96">
-  <g transform="translate(200, 195) rotate(-42) translate(-200, -195)">
-   <path d="M200 12 L218 46 L213 284 L187 284 L182 46 Z" fill="url(#dmDv3Blade)" stroke="#64748B" stroke-width="3"/>
-   <line x1="200" y1="28" x2="200" y2="276" stroke="#FFFFFF" stroke-width="4" opacity=".9"/>
-   <rect x="166" y="278" width="68" height="16" rx="7" fill="url(#dmDv3Hilt)" stroke="#92400E" stroke-width="2.5"/>
-   <rect x="191" y="294" width="18" height="44" rx="5" fill="#7F1D1D" stroke="#450A0A" stroke-width="2"/>
-   <circle cx="200" cy="346" r="12" fill="url(#dmDv3Hilt)" stroke="#92400E" stroke-width="2.5"/>
-  </g>
-  <g transform="translate(200, 195) rotate(42) translate(-200, -195)">
-   <path d="M200 12 L218 46 L213 284 L187 284 L182 46 Z" fill="url(#dmDv3Blade)" stroke="#64748B" stroke-width="3"/>
-   <line x1="200" y1="28" x2="200" y2="276" stroke="#FFFFFF" stroke-width="4" opacity=".9"/>
-   <rect x="166" y="278" width="68" height="16" rx="7" fill="url(#dmDv3Hilt)" stroke="#92400E" stroke-width="2.5"/>
-   <rect x="191" y="294" width="18" height="44" rx="5" fill="#7F1D1D" stroke="#450A0A" stroke-width="2"/>
-   <circle cx="200" cy="346" r="12" fill="url(#dmDv3Hilt)" stroke="#92400E" stroke-width="2.5"/>
-  </g>
- </g>
- <g stroke="#FFD43B" stroke-width="9" stroke-linecap="round" fill="none"><path d="M174 340 l-10 18 M174 340 l0 20 M174 340 l10 18"/><path d="M226 340 l-10 18 M226 340 l0 20 M226 340 l10 18"/></g>
- <path d="M186 124 C 168 104, 156 84, 154 64 C 172 72, 190 94, 198 120 Z" fill="#6236D9"/>
- <path d="M214 120 C 226 98, 240 84, 254 76 C 250 96, 236 114, 220 126 Z" fill="#6236D9"/>
- <path d="M190 124 C 182 92, 190 58, 206 38 C 216 64, 216 98, 210 124 Z" fill="url(#dmDv3Crest)"/>
- <path d="M200 110 C 264 110, 294 150, 294 210 L 292 272 C 290 322, 254 348, 200 348 C 146 348, 110 322, 108 272 L 106 210 C 106 150, 136 110, 200 110 Z" fill="url(#dmDv3Body)"/>
- <path d="M200 236 C 242 236, 264 268, 260 302 C 256 332, 232 344, 200 344 C 168 344, 144 332, 140 302 C 136 268, 158 236, 200 236 Z" fill="url(#dmDv3Belly)"/>
- <ellipse cx="200" cy="192" rx="80" ry="48" fill="#C9FFF4" opacity=".5"/>
- <path d="M113 156 C 154 140, 246 140, 287 156 L 291 178 C 248 164, 152 164, 109 178 Z" fill="#1E1B2E"/>
- <polygon points="200,145 212,158 200,171 188,158" fill="#FFD43B"/>
- <g><ellipse cx="168" cy="194" rx="23" ry="23" fill="#fff"/><circle cx="172" cy="196" r="12" fill="#1B1F3B"/><circle cx="176" cy="191" r="4.2" fill="#fff"/><path d="M140 170 L 194 187 L 194 166 L 140 166 Z" fill="#1FB3A6"/></g>
- <g><ellipse cx="232" cy="194" rx="23" ry="23" fill="#fff"/><circle cx="228" cy="196" r="12" fill="#1B1F3B"/><circle cx="232" cy="191" r="4.2" fill="#fff"/><path d="M260 170 L 206 187 L 206 166 L 260 166 Z" fill="#1FB3A6"/></g>
- <path d="M140 170 L 191 188" stroke="#3B1E9C" stroke-width="10" stroke-linecap="round"/>
- <path d="M260 170 L 209 188" stroke="#3B1E9C" stroke-width="10" stroke-linecap="round"/>
- <path d="M181 213 C 188 204, 212 204, 219 213 C 226 226, 218 244, 200 253 C 182 244, 174 226, 181 213 Z" fill="url(#dmDv3Beak)"/>
- <path d="M118 208 C 78 196, 62 224, 72 258 C 78 274, 102 276, 112 260 C 122 244, 126 224, 118 208 Z" fill="url(#dmDv3Wing)"/>
- <path d="M282 208 C 322 196, 338 224, 328 258 C 322 274, 298 276, 288 260 C 278 244, 274 224, 282 208 Z" fill="url(#dmDv3Wing)"/>
-</svg>`;
+// The two character layers are requested only when the duel tab is opened.
+const arenaPapis = ['blue','red'].map(side=>
+ '<span class="dv-fighter dv-'+side+'" aria-hidden="true"><span class="dv-float"><img width="375" height="436" src="friends-assets/papi-'+side+'.webp" alt="" draggable="false" decoding="async"><i></i></span></span>'
+).join('');
+function animateDuelPick(event){
+ const trigger=event.target.closest('.dm-dv3-inline-grid [data-pick],[data-duel="random-live"]');
+ if(!trigger||trigger.disabled||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const page=event.currentTarget;
+ for(const bird of page.querySelectorAll('.dv-fighter')){
+  const dir=bird.classList.contains('dv-blue')?1:-1;
+  bird.getAnimations?.().forEach(a=>a.cancel());
+  bird.animate?.([
+   {transform:'none'},
+   {transform:'translateX('+(-dir*2)+'%)',offset:.18},
+   {transform:'translate('+dir*6+'%,-2%)',offset:.44},
+   {transform:'none'}
+  ],{duration:370,easing:'ease-out'});
+  bird.querySelector('i')?.animate?.([{opacity:.35},{opacity:1,transform:'scale(1.65)',offset:.36},{opacity:.2}],300);
+ }
+}
 let duelEntryAudio;
 function playDuelEntry() {
  try {
@@ -388,13 +365,13 @@ window.dmDuelHomeAc=function(){
     <h2>Düello</h2>
     <button type="button" class="dm-dv3-history" data-duel="history">Geçmiş düellolar ${shortcutChevronSvg}</button>
    </header>
-   <div class="dm-dv3-hero dm-dv3-arena-hero">
+   <div class="dm-dv3-arena-hero dv-showdown">
+    ${arenaPapis}
     <div class="dm-dv3-hero-top">
      <div class="dm-dv3-arena-title-wrap">
       <div class="dm-dv3-arena-head"><span class="dm-dv3-arena-dot" aria-hidden="true"></span><p class="dm-dv3-tagline">Hangi oyunda savaşalım?</p></div>
       <p class="dm-dv3-arena-sub">10 saniyede rakip bulunmazsa Papi ile başlar.</p>
      </div>
-     ${duelV3PapiSvg}
     </div>
     <div class="dm-dv3-inline-grid-wrap">
      <div class="dm-dv3-inline-grid" role="group" aria-label="Düello oyunları"></div>
@@ -425,6 +402,8 @@ window.dmDuelHomeAc=function(){
     <div data-duel-ranking-preview aria-live="polite">Sıralama yükleniyor…</div>
    </section>
   </div>`;
+  el.addEventListener('pointerdown',e=>{if(e.isPrimary&&e.button===0)animateDuelPick(e)},{passive:true});
+  el.addEventListener('click',e=>{if(!e.detail)animateDuelPick(e)});
   const inlineGrid=el.querySelector('.dm-dv3-inline-grid');
   if(inlineGrid)inlineGrid.append(...Array.from(duelShelf.values(),game=>duelShelfButton(game,{compact:true})));
   el.addEventListener('click',e=>{
