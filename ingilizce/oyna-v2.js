@@ -156,22 +156,25 @@ function medalDivider(divider){
 }
 function medalRow(map,step,i){
  const {current,learn}=map;
- const active=i===current,locked=!step.available,start=active&&!locked,n=routeNumber(step,i,learn);
+ const active=i===current,locked=!step.available,start=active&&!locked,n=map.layout[i].number;
  // Öğrenme Yolu: her durak yeni başlangıç olarak seçilebilir; Okul Yolum etkilenmez.
  const sectionStart=learn&&!active;
- const x=i%2===0?63:35;
- const {y,divider}=map.layout[i];
+
  const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
  const disc=locked?icon('lock'):start?icon('play'):medalParrot;
- return medalDivider(divider)+'<div class="rt-medal-row'+(active?' is-current':'')+(i===map.celebrate?' is-celebrating':'')+'" style="--stop-x:'+x+'%;--stop-y:'+y+'px">'+
+ const scene=map.layout[i].scene;
+ return '<div class="dmw-row'+(active?' is-current':'')+(i===map.steps.length-1?' last':'')+'" data-theme="'+scene+'" data-index="'+i+'" style="--index:'+i+'">'+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
-  (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?routeNumber(map.steps[current],current,learn):'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
+  (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?map.layout[current].number:'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
-  starsMarkup(step,learn)+'<span class="rt-medal-disc">'+disc+'<span class="rt-medal-stop-number" aria-hidden="true">'+n+'</span></span>'+(start?'<span class="rt-medal-cta" aria-hidden="true">Devam et</span>':'')+
+  '<span class="dmw-disc">'+(locked||start?disc:n)+'</span>'+
+  '<span class="dmw-number rt-medal-stop-number" aria-hidden="true">'+n+'</span>'+
+  (step.done?'<span class="dmw-stars">'+ '★'.repeat(stopStars(step,learn))+'</span>':'')+
+  (start?'<span class="dmw-cta">Devam et</span>':'')+
   '</button>'+
-  (sectionStart?'<button type="button" class="rt-medal-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
+  (sectionStart?'<button type="button" class="dmw-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
   '</div>';
 }
 function medalRows(map,from,to){
@@ -211,6 +214,14 @@ function medalRouteMarkup(steps,current,learn){
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
  const map={steps,current,learn,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
  map.layout=medalLayout(steps,learn,map.top,map.row);
+ let group=0;const counts=new Map();
+ map.layout.forEach((v,i)=>{
+  if(!i||v.key!==map.layout[i-1].key)group++;
+  const unit=learn?group:Number(schoolInfo(steps[i]).unit)||10;
+  const grade=schoolInfo(steps[i]).grade;counts.set(grade,(counts.get(grade)||0)+1);
+  v.number=learn?routeNumber(steps[i],i,true):counts.get(grade);
+  v.scene=1+(Math.max(1,Math.floor(unit))-1)%10;
+ });
 
  map.height=(map.layout.at(-1)?.y??map.top)+map.row+55;
  routeMap=map;
@@ -229,9 +240,99 @@ function medalRouteMarkup(steps,current,learn){
   (steps.length?'<div class="rt-medal-scroll" tabindex="0" role="region" aria-label="Öğrenme durakları, diğer duraklar için kaydır"><div class="rt-medal-world" style="height:'+map.height+'px"><div class="rt-medal-window">'+medalRows(map,map.from,current)+'</div>'+medalRow(map,active,current)+'<div class="rt-medal-window">'+medalRows(map,current+1,map.to)+'</div></div></div>'+
   '<button type="button" class="rt-medal-return" hidden aria-label="Güncel durağa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':'<div class="rt-route-area"></div>')+'</section>';
 }
+// Keep the active button mounted and recycle only its immediate neighbours.
+function horizontalRoute(el,map,scroll,world){
+ const rail=document.createElement('div');
+ rail.className='dmw-view';
+ scroll.before(rail);rail.append(scroll);
+ const back=el.querySelector('.rt-medal-return');
+ const windows=world.querySelectorAll('.rt-medal-window');
+ const labels=['Tropikal Adalar','Londra','Gizemli Orman','Buz Krallığı','Mısır Piramitleri','Okyanus Altı','Masal Şehri','Galaksi Yolculuğu','Volkan Adası','Altın Şehir'];
+ let spacing=0,frame=0,theme=0,selected=map.current,warm=0,request=0;
+ const valid=()=>el.isConnected&&routeMap===map;
+ function scenery(t){
+  if(t===theme)return;
+  theme=t;rail.dataset.theme=t;
+  const img=new Image(),id=++request;
+  img.alt='';img.decoding='async';img.className='dmw-sky';
+  img.onload=()=>{if(valid()&&request===id){rail.querySelector('.dmw-sky')?.remove();rail.prepend(img)}};
+  const load=()=>{if(valid()&&request===id)img.src='worlds/'+t+'.webp'};
+  if(id===1)load();else setTimeout(load,80);
+  clearTimeout(warm);
+  warm=setTimeout(()=>{
+   if(!valid()||navigator.connection?.saveData)return;
+   const next=map.layout.slice(selected+1).find(v=>v.scene!==theme);
+   for(const file of ['card'+theme,next?.scene].filter(Boolean)){
+    const hint=new Image();hint.fetchPriority='low';hint.src='worlds/'+file+'.webp';
+   }
+  },3200);
+ }
+ function draw(){
+  frame=0;if(!valid()||!spacing)return;
+  const offset=scroll.scrollLeft/spacing;
+  selected=Math.max(0,Math.min(map.steps.length-1,Math.round(offset)));
+  const from=Math.max(0,selected-6),to=Math.min(map.steps.length,selected+7);
+  if(from!==map.from||to!==map.to){
+   updateMedalWindow(windows[0],map,from,Math.min(to,map.current));
+   updateMedalWindow(windows[1],map,Math.max(from,map.current+1),to);
+   map.from=from;map.to=to;
+  }
+  const currentScene=map.layout[selected].scene;
+  if(theme!==currentScene)scenery(currentScene);
+  rail.style.setProperty('--drift',(-4*Math.sin((offset-map.current)*.28))+'%');
+  back.hidden=Math.abs(offset-map.current)<1.1;
+  back.style.setProperty('--toward',offset>map.current?'-90deg':'90deg');
+  const label=rail.querySelector('.dmw-caption');
+  const item=map.steps[selected],info=schoolInfo(item);
+  const text=selected===map.current?'':(map.learn?[item.cefr,item.theme].filter(Boolean).join(' · '):info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':'Karışık'))+' · '+labels[theme-1];
+  if(label.textContent!==text)label.textContent=text;
+ }
+ function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
+ function go(n){scroll.scrollTo({left:n*spacing,behavior:Math.abs(n-selected)>5||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
+ function size(){
+  if(!valid()||!scroll.clientWidth||!scroll.clientHeight)return;
+  spacing=Math.min(195,scroll.clientWidth*.32);
+  world.style.setProperty('--step',spacing+'px');
+  world.style.setProperty('--origin',scroll.clientWidth/2+'px');
+  world.style.width=(scroll.clientWidth+spacing*(map.steps.length-1))+'px';
+  scroll.scrollLeft=selected*spacing;draw();map.celebrate=-1;
+ }
+ rail.insertAdjacentHTML('beforeend','<span class="dmw-caption"></span>');
+ scroll.dataset.bound='1';
+ scroll.setAttribute('aria-label','Duraklar · sağa veya sola kaydır');
+ scroll.addEventListener('scroll',schedule,{passive:true});
+ scroll.addEventListener('keydown',e=>{
+  if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();go(selected+(e.key==='ArrowRight'?1:-1))}
+ });
+ scroll.addEventListener('wheel',e=>{
+  if(e.ctrlKey||Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
+  e.preventDefault();scroll.scrollLeft+=e.deltaY*(e.deltaMode?30:1);
+ },{passive:false});
+ let drag=null,ignore=false;
+ scroll.addEventListener('pointerdown',e=>{ignore=false;if(e.pointerType==='mouse'&&!e.button)drag=[e.clientX,scroll.scrollLeft]});
+ scroll.addEventListener('pointermove',e=>{
+  if(!drag||!e.buttons)return;
+  if(Math.abs(e.clientX-drag[0])>5){ignore=true;scroll.setPointerCapture(e.pointerId);scroll.scrollLeft=drag[1]+drag[0]-e.clientX}
+ });
+ scroll.addEventListener('pointerup',()=>{drag=null});
+ scroll.addEventListener('pointercancel',()=>{drag=null});
+ scroll.addEventListener('click',e=>{
+  if(ignore&&e.detail){e.preventDefault();e.stopPropagation();return}
+  const b=e.target.closest('.rt-medal-stop');if(!b)return;
+  const row=b.closest('.dmw-row');
+  window.dmDurakBaslat?.tap?.(row.dataset.theme);
+  go(+row.dataset.index);
+ },true);
+ back.onclick=()=>{go(map.current);schedule()};
+ mapResize?.disconnect();size();
+ if(typeof ResizeObserver==='function'){mapResize=new ResizeObserver(size);mapResize.observe(scroll)}
+ else requestAnimationFrame(size);
+}
+
 function mountScrollable(root){
  const el=root?.querySelector?.('[data-route-map]');if(!el?.querySelector||!routeMap||Number(el.dataset.routeMap)!==routeMap.key)return;
  const map=routeMap,scroll=el.querySelector('.rt-v3-scroll,.rt-medal-scroll'),world=el.querySelector('.rt-flow-world,.rt-medal-world');if(!scroll||scroll.dataset.bound)return;
+ if(world.querySelector('.dmw-row'))return horizontalRoute(el,map,scroll,world);
  const row=map.row||ROW,top=map.top||TOP,renderRows=map.renderRows||mapRows;
  const back=el.querySelector('.rt-medal-return'),currentTile=el.querySelector('[aria-current="step"] .rt-medal-disc'),windows=world.querySelectorAll('.rt-medal-window');
  scroll.dataset.bound='1';let queued=false;
