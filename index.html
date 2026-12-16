@@ -314,6 +314,8 @@ main:has(.launch){background:white}
 .scene .device:before{margin:3% auto 5%;height:3.7%}
 .scene .device small{font-size:2.45cqw;margin:4% auto 6%}
 .device svg{height:73%;width:100%}
+.scene .route-phone{background:white}
+.scene .route-phone>svg{width:100%;height:89%;display:block;margin:auto}
 .scene .friend{width:49%;top:45%;left:-6%;z-index:4;pointer-events:none;transform:rotate(-6deg)}
 .friend .p-wingR,.friend .p-wingL{transform:none;animation:none}
 .friend .p-wingL{transform-origin:112px 263px;animation:waveHi 3.8s ease-in-out infinite}
@@ -513,12 +515,34 @@ body:has(#experience[open]){overflow:hidden}
 <p>Oyunlarla pratik yap, canlı düellolara katıl ve kendi hızında ilerle.</p>
 <div class="scene" role="group" aria-label="Uygulama ön izlemeleri">
 <button class="device match" data-side="-1" aria-label="Kelime Golü"></button>
-<button class="device" aria-label="Öğrenme Yolum"><small>🔥 12 gün　 🪙 860</small>Öğrenme Yolum
-<svg viewBox="0 0 200 330">
-<path d="M100 45 C220 105 30 100 70 165 S210 214 74 295" stroke="#e3d6ff" fill="none" stroke-width="16"/>
-<defs><g id="stageStar"><ellipse cy="7" rx="31" ry="19" fill="#6521cd"/><ellipse rx="31" ry="19" fill="#9550ff" stroke="#b889ff" stroke-width="3"/><path fill="white" d="M0 -15 5 -5 18 -4 9 3 11 13 0 8 -11 13 -9 3 -18 -4 -5 -5Z"/></g></defs>
-<use href="#stageStar" x="100" y="49"/><use href="#stageStar" x="117" y="109"/><use href="#stageStar" x="72" y="170"/><use href="#stageStar" x="134" y="232"/><use href="#stageStar" x="74" y="295"/>
-<text x="100" y="47" font-size="48" text-anchor="middle">🏆</text></svg></button>
+<button class="device route-phone" aria-label="Öğrenme Yolum">
+<svg viewBox="0 0 300 550" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" font-family="Nunito,system-ui,sans-serif" font-weight="900" fill="#241942">
+ <defs>
+  <linearGradient id="dmUnit" x2="1" y2="1"><stop stop-color="#efeaff"/><stop offset="1" stop-color="#cfc0ff"/></linearGradient>
+  <linearGradient id="dmPlay" x2="0" y2="1"><stop stop-color="#40df70"/><stop offset="1" stop-color="#00a736"/></linearGradient>
+  <clipPath id="dmWave"><path d="M91 266H160L162 280L179 302H209V458H91V314L104 305L91 298Z"/></clipPath>
+ </defs>
+ <rect x="12" y="3" width="154" height="32" rx="16" fill="white" stroke="#eae6f5" stroke-width="2"/>
+ <rect x="22" y="11" width="24" height="16" rx="4" fill="#05b486"/><path d="M36 12L29 20H34L32 26L40 17H35Z" fill="#fff"/>
+ <circle cx="98" cy="19" r="10" fill="#ffcf26" stroke="#f29d00" stroke-width="2"/>
+ <g font-size="17"><text x="51" y="25">60</text><text x="113" y="25">1.820</text></g>
+ <rect x="210" y="1" width="34" height="34" rx="11" fill="#533794"/><text x="214" y="26" font-size="21">🎁</text><text x="254" y="26" font-size="23">🔔</text><circle cx="279" cy="7" r="6" fill="#f03d6c"/>
+ <rect x="10" y="46" width="280" height="93" rx="20" fill="url(#dmUnit)"/>
+ <text x="25" y="80" font-size="25">Öğrenme Yolum</text><text x="26" y="106" font-size="17">A1 · School Life</text>
+ <rect x="26" y="116" width="190" height="9" rx="5" fill="white"/><rect x="26" y="116" width="48" height="9" rx="5" fill="#ffbf1d"/><text x="230" y="126" font-size="16">3 / 12</text>
+ <g font-size="16"><rect x="12" y="151" width="121" height="36" rx="14" fill="#f4f8ff"/><text x="23" y="175">🗓️ Ajandam</text><rect x="169" y="151" width="119" height="36" rx="14" fill="#fff8e8"/><text x="179" y="175">🏆 Yarışma</text></g>
+ <path d="M-40 417C-12 417 -14 308 42 308C118 308 72 417 150 417S181 308 258 308C314 308 312 417 340 417" fill="none" stroke="#bb90ee" stroke-width="5" stroke-linecap="round" stroke-dasharray=".1 10"/>
+ <image href="/ingilizce/worlds/won.webp" x="4" y="190" width="76" height="141"/>
+ <image href="/ingilizce/worlds/closed.webp" x="218" y="207" width="80" height="101"/>
+ <rect x="242" y="296" width="32" height="23" rx="10" fill="#faf8ff" stroke="#d6c9ef"/><text x="258" y="314" text-anchor="middle" font-size="19">5</text>
+ <image href="/ingilizce/worlds/active.webp" x="91" y="266" width="118" height="192" clip-path="url(#dmWave)"/>
+ <path d="M104 226H196Q208 226 208 239V249Q208 262 196 262H157L146 272L147 262H104Q92 262 92 249V239Q92 226 104 226" fill="url(#dmPlay)"/>
+ <g text-anchor="middle"><text x="150" y="251" font-size="20" fill="white">Devam et</text><text x="150" y="481" font-size="21">School Life</text></g>
+ <path d="M0 495H300" stroke="#e8e1f8" stroke-width="2"/>
+ <rect x="58" y="504" width="36" height="35" rx="10" fill="#eee5ff"/>
+ <g text-anchor="middle" font-size="23"><text x="29" y="530">⚔️</text><text x="124" y="530">🎮</text><text x="218" y="530">🏆</text></g>
+ <g stroke="#6543ab" fill="none" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M68 532V511Q72 508 77 511T86 511V523Q82 526 77 523T68 523"/><circle cx="265" cy="515" r="6"/><path d="M255 532Q256 521 265 523Q274 521 275 532"/><circle cx="167" cy="515" r="5"/><circle cx="180" cy="515" r="4"/><path d="M157 531Q157 523 167 523T177 531M181 523Q188 523 188 530"/></g>
+</svg></button>
 <button class="device rank" data-side="1" aria-label="Lig sıralaması"></button>
 <button hidden class="device duel" aria-label="Canlı Düello"></button><button hidden class="device talk" aria-label="Papi ile Konuş"></button><button hidden class="device squad" aria-label="Takımım"></button><div class="friend" aria-hidden="true"></div>
 <aside id="preview" aria-labelledby="peekTitle" hidden><button class="close" aria-label="Ön izlemeyi kapat">×</button><div aria-live="polite"></div></aside><div class="deck-nav"><button id="ear" aria-label="Sesleri kapat" aria-pressed="true">🔊</button><button data-slide aria-label="Oyunlar"></button><button data-slide aria-label="Parkur"></button><button data-slide aria-label="Ligler"></button><button data-slide aria-label="Düello"></button><button data-slide aria-label="Konuşma"></button><button data-slide aria-label="Takımlar"></button><button class="pause" aria-label="Geçişi durdur"></button></div></div>

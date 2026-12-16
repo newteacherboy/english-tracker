@@ -83,3 +83,7 @@ dialog#dmIslandPrize{color:#221849;background:radial-gradient(ellipse at 50% 36%
 #dmIslandPrize strong{font-size:25px;display:block;color:#602ebd}
 #dmIslandPrize small{display:block;margin-top:6px}
 #dmIslandPrize button{display:block;width:100%;margin-top:18px;padding:12px;border:0;border-radius:17px;color:#fff;background:linear-gradient(#23dd88,#00ad64);box-shadow:0 4px #03875b;font:inherit}
+#tab-dunya .dmw-lock-notice{display:none}
+#tab-dunya.active .dmw-view .dmw-lock-notice{display:flex;align-items:center;position:absolute;z-index:20;top:5px;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;box-sizing:border-box;gap:10px;padding:7px 16px 7px 10px;background:#f4efff;color:#271650;-webkit-text-fill-color:currentColor;border:1px solid #d6c7ff;box-shadow:0 4px 14px #36167428;border-radius:18px;text-align:left;pointer-events:none;font:800 clamp(12px,3.6cqw,16px)/1.25 Nunito,system-ui}
+.dmw-lock-notice img{width:42px;height:46px;object-fit:contain}
+.dmw-lock-notice strong{display:block;font-size:1.1em;font-weight:1000}

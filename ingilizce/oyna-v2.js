@@ -532,10 +532,30 @@ function startHere(b){
 
 function goal(){const {el,close}=dialog('Haftalık hedefini seç','<img class="dm-goal-papi" src="papi-welcome-v2.png" alt="Papi"><p>Kendine uygun bir hedef seç. Her küçük adım sayılır!</p><div class="rt-choices">'+[1000,1500,2500].map((n,i)=>'<button type="button" data-goal="'+n+'"><span>'+['🌱','🚀','🏆'][i]+'</span><strong>'+n+' XP</strong><small>'+['Rahat başlangıç','Dengeli ilerleme','Büyük hedef'][i]+'</small></button>').join('')+'</div><p class="rt-status" role="status"></p>');el.querySelectorAll('[data-goal]').forEach(b=>b.onclick=async()=>{const owner=who();el.querySelectorAll('[data-goal]').forEach(x=>x.disabled=true);try{if(!Y()||!owner)throw Error('Hesap bilgilerin hazırlanıyor.');const r=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'haftalikHedefSec',ogrenci:owner,xp:Number(b.dataset.goal),t:localStorage.getItem('ing_token')||''})}),d=await r.json();if(!r.ok||!d.ok||!d.haftaHedef)throw Error(d.mesaj||'Hedef kaydedilemedi.');if(owner!==who()){close();return;}Y().haftaHedef=d.haftaHedef;window.yoKaydet?.();refreshCards();close();}catch(e){el.querySelector('.rt-status').textContent=e.message;el.querySelectorAll('[data-goal]').forEach(x=>x.disabled=false);}});}
 function allSchool(){if(window.dmSchoolJourney?.open){window.dmSchoolJourney.open(latest?.allSteps||latest?.steps||[]);return;}const {el,close}=dialog('Okul Yolum','<div class="rt-all">'+(latest?.allSteps||latest?.steps||[]).map(s=>'<button type="button" data-b="'+s.b+'" data-d="'+s.d+'" '+(!s.available?'disabled':'')+'>'+esc(s.label)+' '+(s.done?'✓':s.available?'▶':'🔒')+'</button>').join('')+'</div><small>1–8. sınıf · tüm üniteler ve bölümler</small>');el.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{const original=document.querySelector('.rt-root .dm-adventure-node[data-b="'+b.dataset.b+'"][data-d="'+b.dataset.d+'"]');if(original){close();original.click();}else{const host=$('dmParkurScroll');const trigger=document.createElement('button');trigger.className='dm-adventure-node';trigger.dataset.b=b.dataset.b;trigger.dataset.d=b.dataset.d;host.append(trigger);window.dmSchoolStopOpen?.(+b.dataset.b,+b.dataset.d);trigger.remove();close();}});}
+let clearParkurNotice=()=>{};
 function lockedStop(b){
+ clearParkurNotice();
+ const tab=b.closest('#tab-dunya.active'),rail=b.closest('.dmw-view');
+ if(!tab||!rail||document.hidden)return;
  try{navigator.vibrate?.([40,40,40]);}catch{}
  b.classList.remove('is-shaking');void b.offsetWidth;b.classList.add('is-shaking');setTimeout(()=>b.classList.remove('is-shaking'),500);
- const n=b.dataset.next;tell(n?'🔒 Bu durak henüz kilitli. Önce '+n+'. durağı bitir, sonra burası açılacak.':'🔒 Bu durak henüz kilitli. Önceki durakları bitirince açılacak.');
+ const msg=document.createElement('div');
+ msg.className='dmw-lock-notice';msg.setAttribute('role','status');
+ msg.innerHTML='<img src="worlds/pencil.webp" alt=""><span><strong>Bu durak henüz kilitli.</strong><span></span></span>';
+ msg.lastElementChild.lastElementChild.textContent=b.dataset.next?'Önce '+b.dataset.next+'. durağı tamamla.':'Önceki durakları tamamla.';
+ rail.appendChild(msg);
+ const observer=new MutationObserver(()=>{if(!tab.classList.contains('active')||tab.hidden||tab.getAttribute('aria-hidden')==='true'||!msg.isConnected)close()});
+ observer.observe(tab,{attributes:true,attributeFilter:['class','hidden','aria-hidden'],childList:true,subtree:true});
+ const timer=setTimeout(close,2800);
+ function close(){
+  observer.disconnect();clearTimeout(timer);msg.remove();
+  document.removeEventListener('click',close,true);
+  document.removeEventListener('visibilitychange',close);
+  if(clearParkurNotice===close)clearParkurNotice=()=>{};
+ }
+ clearParkurNotice=close;
+ document.addEventListener('click',close,true);
+ document.addEventListener('visibilitychange',close);
 }
 function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry')paintLearning(root,true);else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(purpose()==='independent')return paintLearning(root);}
 function fit(){const host=$('dmParkurScroll');if(!host?.querySelector('.rt-root'))return;const nav=$('bottomNavMobile'),vp=window.visualViewport;host.style.setProperty('--rt-space',Math.max(280,(nav?.getBoundingClientRect().top||(vp?.height||innerHeight))-host.getBoundingClientRect().top-10)+'px');}
