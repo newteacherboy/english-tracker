@@ -3,6 +3,14 @@
  function saveState(s){const raw=JSON.stringify(s);try{sessionStorage.setItem('dm_tp_session',raw);}catch(error){if(error.name!=='QuotaExceededError')throw error;for(const k of Object.keys(sessionStorage))if(k.startsWith('dm_tp_data:'))sessionStorage.removeItem(k);sessionStorage.setItem('dm_tp_session',raw);}if(mode)window.dmTeacherGrade7Games=smartboardMode||s.route==='games';if(!s?.smartboard){try{window.dmTeacherDevice?.remember(s);}catch(error){if(error.name!=='QuotaExceededError')throw error;}}}
  function rememberRoute(route){const s=state();if(s){s.route=route;saveState(s);}}
  const state=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null');}catch{return null;}};
+ // Blog links carry only a validated book/unit pair; no teacher data or access tokens.
+ const publicBoardPendingKey='dm_public_board_pending_v1';
+ const validPublicBoard=value=>value&&['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8m','9','10','11','11y','12'].includes(value.book)&&Number.isInteger(value.unit)&&value.unit>0&&value.unit<100;
+ const publicBoardParams=new URLSearchParams(location.search);
+ const publicBoardTarget={book:publicBoardParams.get('board'),unit:Number(publicBoardParams.get('boardUnit')),at:Date.now()};
+ if(validPublicBoard(publicBoardTarget)){try{sessionStorage.setItem(publicBoardPendingKey,JSON.stringify(publicBoardTarget));}catch{}}
+ function consumePublicBoard(){try{const target=JSON.parse(sessionStorage.getItem(publicBoardPendingKey)||'null');sessionStorage.removeItem(publicBoardPendingKey);return validPublicBoard(target)&&Date.now()-Number(target.at)<1200000?target:null;}catch{return null;}}
+
  // Direct calls keep owner, participant and personal tokens explicit.
  const nativeFetch=window.fetch.bind(window);
  async function api(islem,data={},token){
@@ -911,7 +919,7 @@
   return state()?.route==='study'?'study':state()?.route==='games'?'games':'home';
  }
  let openingBoard=false;
- async function openTeacherBoard(){
+ async function openTeacherBoard(initialSelection){
   const token=state()?.teacherToken;
   const isCurrent=()=>canOpenBoard()&&token===state()?.teacherToken;
   if(!isCurrent()||openingBoard)return;
@@ -928,8 +936,8 @@
     else if(previousTab==='home')teacherHomeShow();
     else teacherDestination(previousTab);
    };
-   const {openBoard}=await import('./teacher-board/board.js?v=20261215-board-v822');
-   await openBoard({openLesson,onClose,editionPage:async(book,page,kind)=>{
+   const {openBoard}=await import('./teacher-board/board.js?v=20261216-blog-board-v1');
+   await openBoard({openLesson,onClose,initialSelection,editionPage:async(book,page,kind)=>{
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({book,page,t:token,kind}),
@@ -1581,6 +1589,6 @@
   }};
   if(document.body)bootHome();else document.addEventListener('DOMContentLoaded',bootHome,{once:true});
  }
- let opened=false;const timer=setInterval(()=>{wrapGames();if(mode&&!opened&&document.body){opened=true;teacherHome();teacherDock();suppressPreviewPrompts();prepareTeacherAppearance();sessionStorage.removeItem('dm_tp_pending');}if(opened)clearInterval(timer);},500);setTimeout(()=>clearInterval(timer),30000);
- if(new URLSearchParams(location.search).get('ogretmenGiris')==='1'){window.dmFirstDiscovery?.openLogin?.();openLogin();}
+ let opened=false;const timer=setInterval(()=>{wrapGames();if(mode&&!opened&&document.body){opened=true;teacherHome();teacherDock();suppressPreviewPrompts();prepareTeacherAppearance();sessionStorage.removeItem('dm_tp_pending');if(canOpenBoard()){const target=consumePublicBoard();if(target)void openTeacherBoard(target);}}if(opened)clearInterval(timer);},500);setTimeout(()=>clearInterval(timer),30000);
+ if(!mode&&(publicBoardParams.get('ogretmenGiris')==='1'||validPublicBoard(publicBoardTarget))){window.dmFirstDiscovery?.openLogin?.();openLogin();}
 })();

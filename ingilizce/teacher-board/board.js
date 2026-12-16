@@ -46,7 +46,7 @@ const zoomLevels = [.75, 1, 1.25, 1.5, 2, 2.5, 3];
 const escapeText = value => String(value).replace(/[&<>"']/g,
   char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
 
-export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose }) {
+export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose, initialSelection }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
     const css = new URL('./board.css?v=20261214-board-v821', import.meta.url).href;
@@ -195,7 +195,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       <div class="tb-page-layout">
         <section class="tb-page-panel">
           <div class="tb-page-title">${art('page', '66 200 275 216', 'tb-page-papi')}
-            <div><h1>Sayfa seç</h1><p>${escapeText(theme.title)}</p></div>
+            <div><h1>Sayfa seç</h1><p>${escapeText(theme.title)}</p>${Number(theme.id)>0&&Number(theme.id)<100&& !['5a','5b'].includes(bookKey) ? `<a href="https://dijimedu.com/blog/akilli-tahta-sunumlari/ac/?book=${encodeURIComponent(bookKey)}&amp;unit=${encodeURIComponent(theme.id)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;margin-top:5px;color:#b52c43;font-weight:750;font-size:clamp(12px,1.3vw,17px);text-decoration:underline">Ücretsiz özgün web sunusu ↗</a>`:''}</div>
           </div>
           <div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? '' : pageButton(page, index)).join('')}</div>
           ${theme.pages.some(page => page.supplement) ? `<div class="tb-supplements"><h2>${supplementTitle()}</h2><div class="tb-number-grid">${theme.pages.map((page, index) => page.supplement ? pageButton(page, index) : '').join('')}</div></div>` : ''}
@@ -729,4 +729,13 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   });
   showGrades();
   dialog.showModal();
+  // Optional blog deep link: select only an allowed book, then its actual catalog theme.
+  const permitted=['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8m','9','10','11','11y','12'];
+  if(initialSelection && permitted.includes(initialSelection.book) && Number.isInteger(initialSelection.unit) && initialSelection.unit>0 && initialSelection.unit<100){
+    await selectBook(initialSelection.book);
+    if(isCurrent() && dialog.open && bookKey===initialSelection.book){
+      const selected=book.themes.find(item=>Number(item.id)===initialSelection.unit);
+      if(selected?.pages?.length){theme=selected;tool='focus';showPagePicker();}
+    }
+  }
 }
