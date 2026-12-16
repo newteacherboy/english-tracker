@@ -884,6 +884,7 @@ async function prepareQuizImages(duel, owner, deadline, active) {
 }
 
 function startMatch(d) {
+  if(['snow','fish','gallop'].includes(d.mode))window.dmLoadMatchArena?.(d.mode).catch(()=>{});
   inDuel = true;
   const arcadeName = d.mode && ARCADE_GAMES[d.mode];
   const kafa = d.mode==='kafa';
@@ -1390,9 +1391,17 @@ function arcadeBattle(duel, opponent, startAt) {
       <div class="ld-snow-impact" aria-hidden="true"></div>
     </section>`, askQuit);
   const $ = selector => el.querySelector(selector);
-  const arena = isGallop ? window.dmGallopDuelArena?.($('canvas'))
-    : isFish ? window.dmFishDuelArena?.($('canvas')) : window.dmKartopuArena?.($('canvas'));
-  if (!isFish && !isGallop) arena?.duel();
+  let arena,arenaStopped=false;
+  function attachArena(){
+    if(arenaStopped||layer!==el||token()!==owner)return;
+    const draw=isGallop?window.dmGallopDuelArena:isFish?window.dmFishDuelArena:window.dmKartopuArena;
+    if(!draw)return;
+    arena=draw($('canvas'));
+    if(!isFish&&!isGallop)arena?.duel();
+    if(isGallop)arena?.score(Number($('[data-my-score]').textContent)||0,Number($('[data-their-score]').textContent)||0);
+  }
+  attachArena();
+  if(!arena)window.dmLoadMatchArena?.(duel.mode).then(attachArena).catch(()=>{});
   const answers = $('[data-answers]');
   const notice = $('[data-notice]');
   let index = -1;
@@ -1427,6 +1436,7 @@ function arcadeBattle(duel, opponent, startAt) {
     presence.stop();
     clearTimeout(poll);
     clearInterval(timer);
+    arenaStopped=true;
     arena?.stop();
   }
 

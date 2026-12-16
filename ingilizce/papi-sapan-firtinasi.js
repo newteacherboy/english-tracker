@@ -117,12 +117,15 @@
     return membershipTier() === 'pro' ? PRO_DAILY_LIMIT : FREE_DAILY_LIMIT;
   }
 
+  let lastPlanCheck=0,lastPlanToken='';
   function ensureVerifiedPlan() {
     if (window.dmTeacherPortalMode || window.dmGuestMode) return;
     if (normalizeTier(window.dmAndroidPlan?.plan || window.dmSubscription?.plan || window.dmMembership?.plan || document.documentElement?.dataset?.dmPlan)) return;
     const tok = sapanToken();
     if (tok.length < 16 || verifiedPlan.token === tok || verifiedPlan.pending) return;
     if (typeof fetch !== 'function') return;
+    if(lastPlanToken===tok && Date.now()-lastPlanCheck<30000)return;
+    lastPlanCheck=Date.now();lastPlanToken=tok;
     const req = fetch(BILLING_API, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-diji-token': tok },
@@ -1934,9 +1937,12 @@
     window.dmGamesUI?.refresh?.();
   }
 
-  document.addEventListener('dm:login', () => { verifiedPlan = { token: '', plan: '', pending: null }; ensureVerifiedPlan(); retrySoloAnswers(); });
-  document.addEventListener('dm:state', () => { ensureVerifiedPlan(); if (root && !root.hidden) syncButtons(); });
-  ensureVerifiedPlan();
+  document.addEventListener('dm:login', () => { verifiedPlan = { token: '', plan: '', pending: null }; lastPlanCheck=0; onShelf(); retrySoloAnswers(); });
+  document.addEventListener('dm:state', () => { if (root && !root.hidden) { ensureVerifiedPlan(); syncButtons(); } });
+  const gamesTab=document.getElementById('tab-aktiviteler');
+  const onShelf=()=>{if(gamesTab?.classList.contains('active'))ensureVerifiedPlan();};
+  if(gamesTab)new MutationObserver(onShelf).observe(gamesTab,{attributes:true,attributeFilter:['class']});
+  onShelf();
 
   function showDuelTurn(options) {
     if (state.active && !duelTurn) return false;

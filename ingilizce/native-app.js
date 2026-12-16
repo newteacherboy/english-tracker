@@ -317,3 +317,31 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
   else start();
 })();
+
+
+// Older loaders may expose the settings client without the site runtime.
+// Leave billing, verification, reward creation and completion untouched.
+(() => {
+  function guard(){
+    const api=window.dmAndroidAdSettings;
+    if(!api || typeof api.refresh!=='function'||typeof api.get!=='function'||api.dmRefreshGuard||window.dmAndroidShell?.source==='site')return;
+    const refresh=api.refresh.bind(api);
+    let lastToken='',lastTime=0;
+    try {
+      api.refresh=async function(force=false){
+        const token=localStorage.getItem('ing_token');
+        if(!token || window.dmTeacherPortalMode || window.dmAndroidIsTeacher?.() ||
+           sessionStorage.getItem('ing_ogr_token') || document.documentElement.matches('.dm-teacher-portal,.dm-teacher-child') ||
+           document.body?.classList.contains('dm-teacher-mode'))return api.get();
+        if(!force&&lastToken===token&&Date.now()-lastTime<180000)return api.get();
+        lastTime=Date.now();lastToken=token;
+        return refresh(force);
+      };
+      api.dmRefreshGuard=true;
+    } catch {}
+  }
+  guard();
+  document.addEventListener('DOMContentLoaded',guard,{once:true});
+  document.addEventListener('dm:login',guard,true);
+  if(window.Capacitor?.isNativePlatform?.())setTimeout(guard,8000);
+})();
