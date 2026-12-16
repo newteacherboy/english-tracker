@@ -458,7 +458,7 @@ async function checkInbox() {
   if (!owner || busyScreen() || inviteBlocked() || banner || inboxBusy || Date.now() < inboxAfter) return;
   inboxBusy = true;
   // Realtime lobby pushes live invites via onSeek(); poll every 6s when connected, 4s as fallback so online users never miss a 10s invite.
-  inboxAfter = Date.now() + (lobbyReady ? 6000 : 4000);
+  inboxAfter = Date.now() + (lobbyReady ? 15000 : 4000);
   try {
     const r = await rpc('dm_duel_inbox', {}, owner);
     if (r?.ok && r.raceOffer && token() === owner && !busyScreen() && !banner &&
@@ -969,6 +969,7 @@ async function startKafaBattle(duel,opponent,owner){
       complete(entry,score){
         presence.stop();
         if(layer!==el||token()!==owner)return;
+        rememberKafa(duel,opponent,entry);
         waitForResult(duel,opponent,owner,entry,waiting(score));
       },
       close(){
@@ -991,7 +992,12 @@ async function submitKafaResult(owner,id,entry){
     method:'POST',body:JSON.stringify({islem:'kafaDuelFinish',t:owner,duel:id,...entry}),
     signal:AbortSignal.timeout(8000)
   });
-  return response.json();
+  const answer=await response.json();
+  if(response.status===400 && answer?.ok===false){
+    forgetKafa(id);
+    return {...answer,status:'invalid-entry'};
+  }
+  return answer;
 }
 
 /* ---------- Savaş paneli ---------- */
@@ -1579,6 +1585,30 @@ function arcadeBattle(duel, opponent, startAt) {
 
 /* ---------- Sonuç ---------- */
 const pendingResults = new Map();
+// Keep only the completed input transcript in this tab. The server replays every attempt.
+const kafaBuffer='dm_kafa_pending_v1';
+function rememberKafa(duel,opponent,entry){
+  if(!who() || !entry) return;
+  try {
+    sessionStorage.setItem(kafaBuffer,JSON.stringify({id:duel.id,vsPapi:!!duel.vsPapi,
+      player:who(),opponent,entry:{controls:entry.controls,jokers:entry.jokers},until:Date.now()+900000}));
+  } catch {}
+}
+function forgetKafa(id){
+  try { if(JSON.parse(sessionStorage.getItem(kafaBuffer))?.id===id)sessionStorage.removeItem(kafaBuffer); } catch {}
+}
+function recoverKafa(){
+  if(window.dmTeacherPortalMode || document.body?.classList.contains('dm-play-session') || document.hidden||!token()||!who()||busyScreen()||inDuel||layer)return;
+  let cached;
+  try { cached=JSON.parse(sessionStorage.getItem(kafaBuffer)); } catch { return; }
+  if(!cached)return;
+  if(!(cached.until>Date.now()) || cached.player!==who()){forgetKafa(cached.id);return;}
+  if(typeof cached.entry?.controls!=='string'||!Array.isArray(cached.entry?.jokers)){forgetKafa(cached.id);return;}
+  if(pendingResults.has(cached.id)||!/^[a-f0-9-]{36}$/i.test(cached.id))return;
+  const duel={id:cached.id,mode:'kafa',kind:'live',vsPapi:cached.vsPapi};
+  inDuel=true;
+  waitForResult(duel,cached.opponent,token(),{controls:cached.entry.controls,jokers:cached.entry.jokers},'<h2>Maç sonucun kontrol ediliyor…</h2>');
+}
 
 function waitForResult(duel, opponent, owner, answers, markup) {
   const wait = openLayer('ld-wait dm-dr-host', markup, () => {});
@@ -1649,6 +1679,7 @@ async function checkPendingResults() {
     pending.checking = false;
     if (pendingResults.get(id) !== pending || token() !== owner) continue;
     if (r?.ok && r.status === 'finished') {
+      if(pending.duel.mode==='kafa')forgetKafa(id);
       pending.result = r;
       if (submitting && !pending.duel.vsPapi) void lobbySend('result-ready', {id});
       applyResultState(r, who(), id);
@@ -1662,7 +1693,8 @@ async function checkPendingResults() {
         : r.opponentAway
           ? pending.opponent + ' oyundan ayrıldı! 5 sn içinde dönmezse sen kazanacaksın…'
           : pending.opponent + ' henüz oynuyor. Bitirince sonuç ekranı otomatik açılacak.';
-    } else if (r?.status === 'cancelled' || r?.message === 'Düello bulunamadı.' || r?.message === 'Düello başlamadı.') {
+    } else if (r?.status === 'invalid-entry' || r?.status === 'cancelled' || r?.message === 'Düello bulunamadı.' || r?.message === 'Düello başlamadı.') {
+      if(pending.duel.mode==='kafa')forgetKafa(id);
       pending.terminal = true;
       pending.status.textContent = r.message || 'Düello sona erdi.';
       pending.retry.hidden = true;
@@ -1670,6 +1702,7 @@ async function checkPendingResults() {
       if (layer !== pending.wait) pendingResults.delete(id);
     } else {
       pending.failures++;
+      if(sendingKafa && pending.failures>=3)pending.nextCheck=Date.now()+Math.min(30000,pending.failures*2000);
       pending.status.textContent = r?.message || 'Bağlantı bekleniyor. Sonuç otomatik olarak tekrar kontrol edilecek.';
       pending.retry.hidden = false;
       pending.leave.hidden = pending.failures < 3;
@@ -1752,6 +1785,7 @@ function result(d, opp, r) {
 
 /* ---------- Başlatma ---------- */
 function boot() {
+  recoverKafa();
   void checkPendingResults();
   if (token()) { ensureLobby(); void checkInbox(); }
 }
@@ -1811,5 +1845,5 @@ async function openInvite(id) {
   return false;
 }
 window.dmLiveDuel = {startLive, startPapi, invite, status, paywall};
-Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{rpc,keepaliveRpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,studentSessionIssue,isSessionError,requestError,showProfileIssue,send:lobbySend,busy:() => !!layer || inDuel}});
+Object.assign(window.dmLiveDuel,{openResult,openInvite,raceBridge:{connected:()=>lobbyReady && lobbyOwner===token(),rpc,keepaliveRpc,token,who,toast,adAvailable,makeInvite,inviteBlocked,explainStudentSession,studentSessionIssue,isSessionError,requestError,showProfileIssue,send:lobbySend,busy:() => !!layer || inDuel}});
 })();

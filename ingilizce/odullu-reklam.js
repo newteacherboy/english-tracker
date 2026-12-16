@@ -28,6 +28,7 @@
   let banner=false,bannerWanted=false,bannerHeight=0,bannerRetry=0,bannerQueue=Promise.resolve(),revision=0;
   let rightsRetryAt=0;
   let rights=null,rightsOwner='',rightsDay='',rightsAt=0,rightsPending=null;
+  let rejectedAdSession='';
   let policyOwner='',policy={games:0,last:0,seen:[]};
   function reklamGosterilsinMi() {
     try {
@@ -141,10 +142,15 @@
       ?apiURL.replace(/diji-api.*$/,'ad-rewards')
       :'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/ad-rewards';
     async function request(body){
+      if(rejectedAdSession === token)throw Error('Reklam için öğrenci oturumunu yenile.');
       if(!active())throw Error('Öğrenci oturumu değişti.');
       const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
       try {
         const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','x-diji-token':token},body:JSON.stringify(body),signal:controller.signal});
+        if(r.status===401 && active()){
+          rejectedAdSession=token;
+          throw Error('Reklam için öğrenci oturumunu yenile.');
+        }
         const data=await r.json();
         if(!r.ok||data.ok===false)throw Error(data.error||data.mesaj||'Reklam isteği doğrulanamadı.');
         return data;

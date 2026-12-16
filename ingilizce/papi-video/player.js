@@ -164,11 +164,35 @@
     });
   }
 
+  const audioUrl = new URL('audio-index.js?v=20261209-v2-ava', document.currentScript?.src || new URL('papi-video/player.js',location.href)).href;
+  let loadingIndex;
+  function audioIndex() {
+    if (window.DMPapiVideoAudio) return Promise.resolve(window.DMPapiVideoAudio);
+    if (!loadingIndex) loadingIndex = new Promise((resolve,reject) => {
+      const tag = document.createElement('script');
+      tag.src = audioUrl;
+      const timer = setTimeout(fail,12000);
+      function fail() {
+        clearTimeout(timer);
+        tag.remove();
+        reject(Error('audio-index-unavailable'));
+      }
+      tag.onerror = fail;
+      tag.onload = () => {
+        clearTimeout(timer);
+        if (!window.DMPapiVideoAudio) return fail();
+        resolve(window.DMPapiVideoAudio);
+      };
+      document.head.appendChild(tag);
+    }).catch(error => { loadingIndex = null; throw error; });
+    return loadingIndex;
+  }
   async function play(parts, rate, onStart) {
     stop();
     const ticket = generation;
     await unlock();
-    const index = window.DMPapiVideoAudio || {};
+    const index = await audioIndex();
+    if (ticket !== generation) return;
     const clips = parts.map(text => index[text]);
     if (!clips.length || clips.some(clip => !clip)) throw Error("audio-missing");
     const uniqueBanks = [...new Set(clips.map(([b]) => b))];
@@ -190,6 +214,7 @@
 
   function stopRing() { clearInterval(ringTimer); ringTimer = null; }
   function ring(isOpen) {
+    void audioIndex().catch(() => {});
     stopRing();
     unlock().then(() => {
       if (!isOpen()) return;

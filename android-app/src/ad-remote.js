@@ -20,17 +20,31 @@ export function createAdRemote({ win, endpoint, now = Date.now }) {
     if (JSON.stringify(settings) !== before) win.dispatchEvent(new win.CustomEvent('dm:ad-settings', { detail: settings }));
   }
 
+  let blockedToken = '', pendingToken = '', loadedToken = '';
+  function eligible() {
+    return !win.dmAndroidIsTeacher?.() && !win.sessionStorage?.getItem('ing_ogr_token') &&
+      !win.document?.documentElement?.matches?.('.dm-teacher-portal,.dm-teacher-child') &&
+      !win.document?.body?.classList?.contains('dm-teacher-mode');
+  }
   async function refresh(force = false) {
     const token = win.localStorage.getItem('ing_token');
-    if (!token) return settings;
-    if (!force && owner() === ageOwner && now() - loadedAt < REFRESH_MS) return settings;
-    if (inflight) return inflight;
+    if (!token || !eligible() || token === blockedToken) return settings;
+    if (inflight) {
+      if (pendingToken === token) return inflight;
+      await inflight;
+      if (win.localStorage.getItem('ing_token') !== token) return settings;
+      return refresh(force);
+    }
+    if (!force && token === loadedToken && owner() === ageOwner && now() - loadedAt < REFRESH_MS) return settings;
+    pendingToken = token;
     inflight = (async () => {
       try {
         const r = await win.fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-diji-token': token }, body: JSON.stringify({ action: 'policy' }), signal: AbortSignal.timeout(8000) });
+        if (r.status === 401 && win.localStorage.getItem('ing_token') === token) blockedToken = token;
         if (!r.ok) return settings;
         const data = await r.json();
-        if (win.localStorage.getItem('ing_token') !== token) return settings;
+        if (win.localStorage.getItem('ing_token') !== token || !eligible()) return settings;
+        loadedToken = token;
         ageOwner = owner(); loadedAt = now();
         ageHours = Number.isFinite(Number(data.accountAgeHours)) ? Number(data.accountAgeHours) : null;
         if (data.settings) apply(data.settings);
@@ -43,7 +57,7 @@ export function createAdRemote({ win, endpoint, now = Date.now }) {
   return {
     get: () => settings,
     // Sunucudan gelmediyse null; politika o zaman cihazdaki ilk görülme zamanını kullanır.
-    accountAgeHours: () => (owner() === ageOwner ? ageHours : null),
+    accountAgeHours: () => (eligible() && loadedToken === win.localStorage.getItem('ing_token') && owner() === ageOwner ? ageHours : null),
     refresh,
     _apply: apply,
   };

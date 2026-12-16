@@ -436,7 +436,7 @@
   async function inbox(force = false) {
     const owner = lobby.token();
     if (!owner || session || inviting || purchase || inboxBusy || document.hidden || otherGame()) return;
-    if (!force && Date.now() - lastInbox < 12000) return;
+    if (!force && Date.now() - lastInbox < (lobby.connected?.() ? 18000 : 12000)) return;
     lastInbox = Date.now();
     inboxBusy = true;
     try {
