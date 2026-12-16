@@ -154,6 +154,42 @@ function medalDivider(divider){
   (section&&title?'<small>'+esc(section)+'</small>':'')+
   '<strong>'+esc(title||section)+'</strong></span></h2>';
 }
+// The server credits the box in the same transaction as the lesson.
+// Only look up a receipt for a milestone, since the result screen can precede the credit.
+const islandPending=new Set();
+function islandResult(stop,learn,attempt=0){
+ const owner=who(),map=routeMap;
+ if(!owner||!stop||!map||map.owner!==owner||map.learn!==learn||!window.supabaseClient?.rpc)return;
+ const index=map.steps.findIndex(x=>Number(learn?x.id:x.no)===Number(stop));
+ if(index<0||map.layout[index].number%5!==0)return;
+ const key='dm:island:'+owner+':'+stop;
+ if(islandPending.has(key))return;
+ let token;try{token=localStorage.getItem('ing_token');if(!token||localStorage.getItem(key))return;}catch{return;}
+ islandPending.add(key);
+ async function read(){
+  let retry=false;
+  try{
+   if(who()!==owner||localStorage.getItem('ing_token')!==token)return;
+   const {data:r}=await window.supabaseClient.rpc('dm_island_receipt',{p_token:token,p_stop:Number(stop)});
+   if(!r){
+    if(++attempt<4&&who()===owner){retry=true;setTimeout(read,1000*attempt);return;}
+    return;
+   }
+   if(who()!==owner||localStorage.getItem('ing_token')!==token||String(r.owner).toLocaleLowerCase('tr')!==owner.toLocaleLowerCase('tr')||localStorage.getItem(key))return;
+   const label={xp:'500 XP',gold:'300 altın',duel:'1 canlı düello hakkı',papizzle:'1 Premium oyun hakkı'}[r.prize]||'Nadir Papi';
+   const note=r.prize==='duel'?'Bugün kullanabilirsin.':r.prize==='papizzle'?'Bugün Papizzle’da kullanabilirsin.':r.prize.startsWith('gold-')?'Papi koleksiyonuna eklendi.':'Hesabına eklendi.';
+   const dialog=document.createElement('dialog');dialog.id='dmIslandPrize';
+   dialog.innerHTML='<div>'+Number(r.number)+'. durak · '+(r.number%10?'Sürpriz kutu':'Altın kutu')+'</div><img alt="" src="worlds/prize.webp"><strong>'+label+'</strong><small>'+note+'</small><button type="button">Harika!</button>';
+   dialog.querySelector('button').onclick=()=>dialog.close();
+   dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
+   localStorage.setItem(key,'1');window.dmProgression?.refresh?.(true);
+  }catch{}finally{if(!retry)islandPending.delete(key);}
+ }
+ setTimeout(read,learn?100:850);
+}
+document.addEventListener('dm:school-lesson-completed',e=>islandResult(e.detail?.stopNo,false));
+document.addEventListener('dm:learning-progress',e=>{if(e.detail?.completed)islandResult(e.detail.chapter,true)});
+
 function medalRow(map,step,i){
  const {current,learn}=map;
  const active=i===current,locked=!step.available,start=active&&!locked,n=map.layout[i].number;
@@ -163,16 +199,18 @@ function medalRow(map,step,i){
  const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
- const disc=locked?icon('lock'):start?icon('play'):medalParrot;
- const scene=map.layout[i].scene;
- return '<div class="dmw-row'+(active?' is-current':'')+(i===map.steps.length-1?' last':'')+'" data-theme="'+scene+'" data-index="'+i+'" style="--index:'+i+'">'+
+ const gift=n%5===0, gold=n%10===0;
+ const sprite=gift?(locked?'closed':step.done?'prize':'surprise'):(locked?'sleeping':step.done?'won':'active');
+ const stars=stopStars(step,learn);
+ return '<div class="dmw-row '+(i%2?'dmw-low ':'dmw-high ')+(sprite==='active'?'dmw-active':sprite)+(gold?' gold':'')+(gift?' gift':'')+(active?' is-current':'')+(i===map.steps.length-1?' last':'')+'" data-index="'+i+'" style="--index:'+i+'">'+
+  (i===map.steps.length-1?'':'<svg class="dmw-bend" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 C85 0 15 100 100 100" fill="none" stroke="#bd96f3" stroke-linecap="round" stroke-dasharray=".1 10" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>')+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
   (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?map.layout[current].number:'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
-  '<span class="dmw-disc">'+(locked||start?disc:n)+'</span>'+
+  '<span class="papi-pose"><img src="worlds/'+sprite+'.webp" alt="" draggable="false" decoding="async" '+(active?'fetchpriority="high"':'')+'>'+
   '<span class="dmw-number rt-medal-stop-number" aria-hidden="true">'+n+'</span>'+
-  (step.done?'<span class="dmw-stars">'+ '★'.repeat(stopStars(step,learn))+'</span>':'')+
-  (start?'<span class="dmw-cta">Devam et</span>':'')+
+  (step.done&&(gift||stars<3)?'<span class="dmw-stars" aria-hidden="true">'+'★'.repeat(stars)+'☆'.repeat(3-stars)+'</span>':'')+
+  '</span>'+(start?'<span class="dmw-cta">'+caption+'</span>':'')+
   '</button>'+
   (sectionStart?'<button type="button" class="dmw-jump" data-rt="start-here" data-chapter="'+step.id+'" aria-label="'+esc('Buradan devam et · '+routeTitle(step,learn))+'"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 3v18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-3 8 3 13 0v11c-5 3-9-3-13 0z"/></svg></button>':'')+
   '</div>';
@@ -214,18 +252,17 @@ function medalRouteMarkup(steps,current,learn){
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
  const map={steps,current,learn,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
  map.layout=medalLayout(steps,learn,map.top,map.row);
- let group=0;const counts=new Map();
+ const counts=new Map();
  map.layout.forEach((v,i)=>{
-  if(!i||v.key!==map.layout[i-1].key)group++;
-  const unit=learn?group:Number(schoolInfo(steps[i]).unit)||10;
-  const grade=schoolInfo(steps[i]).grade;counts.set(grade,(counts.get(grade)||0)+1);
+  const grade=schoolInfo(steps[i]).grade;
+  counts.set(grade,(counts.get(grade)||0)+1);
   v.number=learn?routeNumber(steps[i],i,true):counts.get(grade);
-  v.scene=1+(Math.max(1,Math.floor(unit))-1)%10;
  });
 
  map.height=(map.layout.at(-1)?.y??map.top)+map.row+55;
  routeMap=map;
  const progress=medalSectionProgress(map);
+ if(completed>=0&&map.layout[completed]?.number%5===0)islandResult(learn?steps[completed].id:steps[completed].no,learn);
  const progressLabel=progress?progress.done+' / '+progress.total+' durak tamamlandı':'';
  const progressMarkup=progress?'<span class="rt-route-progress" aria-hidden="true"><progress max="'+progress.total+'" value="'+progress.done+'"></progress><span>'+progressLabel+'</span></span>':'';
  // [24 Kas 2026] Parkurdaki Sürpriz Yumurta (her 3 durakta çatlayan) tamamen kaldırıldı; sunucuya istek atılmaz.
@@ -247,26 +284,8 @@ function horizontalRoute(el,map,scroll,world){
  scroll.before(rail);rail.append(scroll);
  const back=el.querySelector('.rt-medal-return');
  const windows=world.querySelectorAll('.rt-medal-window');
- const labels=['Tropikal Adalar','Londra','Gizemli Orman','Buz Krallığı','Mısır Piramitleri','Okyanus Altı','Masal Şehri','Galaksi Yolculuğu','Volkan Adası','Altın Şehir'];
- let spacing=0,frame=0,theme=0,selected=map.current,warm=0,request=0;
+ let spacing=0,frame=0,selected=map.current;
  const valid=()=>el.isConnected&&routeMap===map;
- function scenery(t){
-  if(t===theme)return;
-  theme=t;rail.dataset.theme=t;
-  const img=new Image(),id=++request;
-  img.alt='';img.decoding='async';img.className='dmw-sky';
-  img.onload=()=>{if(valid()&&request===id){rail.querySelector('.dmw-sky')?.remove();rail.prepend(img)}};
-  const load=()=>{if(valid()&&request===id)img.src='worlds/'+t+'.webp'};
-  if(id===1)load();else setTimeout(load,80);
-  clearTimeout(warm);
-  warm=setTimeout(()=>{
-   if(!valid()||navigator.connection?.saveData)return;
-   const next=map.layout.slice(selected+1).find(v=>v.scene!==theme);
-   for(const file of ['card'+theme,next?.scene].filter(Boolean)){
-    const hint=new Image();hint.fetchPriority='low';hint.src='worlds/'+file+'.webp';
-   }
-  },3200);
- }
  function draw(){
   frame=0;if(!valid()||!spacing)return;
   const offset=scroll.scrollLeft/spacing;
@@ -277,21 +296,19 @@ function horizontalRoute(el,map,scroll,world){
    updateMedalWindow(windows[1],map,Math.max(from,map.current+1),to);
    map.from=from;map.to=to;
   }
-  const currentScene=map.layout[selected].scene;
-  if(theme!==currentScene)scenery(currentScene);
-  rail.style.setProperty('--drift',(-4*Math.sin((offset-map.current)*.28))+'%');
   back.hidden=Math.abs(offset-map.current)<1.1;
   back.style.setProperty('--toward',offset>map.current?'-90deg':'90deg');
   const label=rail.querySelector('.dmw-caption');
   const item=map.steps[selected],info=schoolInfo(item);
-  const text=selected===map.current?'':(map.learn?[item.cefr,item.theme].filter(Boolean).join(' · '):info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':'Karışık'))+' · '+labels[theme-1];
+  const title=map.learn?(item.topicTitle||item.theme):window.DMSchoolCurriculum?.themeName?.(info.grade,Number(info.unit));
+  const text=title||routeTitle(item,map.learn);
   if(label.textContent!==text)label.textContent=text;
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(draw)}
  function go(n){scroll.scrollTo({left:n*spacing,behavior:Math.abs(n-selected)>5||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
  function size(){
   if(!valid()||!scroll.clientWidth||!scroll.clientHeight)return;
-  spacing=Math.min(195,scroll.clientWidth*.32);
+  spacing=scroll.clientWidth*.35;
   world.style.setProperty('--step',spacing+'px');
   world.style.setProperty('--origin',scroll.clientWidth/2+'px');
   world.style.width=(scroll.clientWidth+spacing*(map.steps.length-1))+'px';
@@ -320,7 +337,9 @@ function horizontalRoute(el,map,scroll,world){
   if(ignore&&e.detail){e.preventDefault();e.stopPropagation();return}
   const b=e.target.closest('.rt-medal-stop');if(!b)return;
   const row=b.closest('.dmw-row');
-  window.dmDurakBaslat?.tap?.(row.dataset.theme);
+  window.dmDurakBaslat?.tap?.();
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+   b.querySelector('.papi-pose')?.animate?.([{translate:'0 0'},{translate:'0 -9px'},{translate:'0 0'}],{duration:310,easing:'ease-out'});
   go(+row.dataset.index);
  },true);
  back.onclick=()=>{go(map.current);schedule()};

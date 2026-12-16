@@ -11,9 +11,9 @@
    window.dmSoundEnabled === false || window.dmSesAcik === false || window.dmSound?.enabled === false) return false;
   try{return localStorage.getItem('dm_sound_muted') !== '1';}catch{return true;}
  };
- let lastTap=-Infinity,lastScene=1;
- function tap(scene){
-  lastScene=Number(scene)||1;
+ let lastTap=-Infinity;
+ function tap(){
+
   const ms=performance.now();if(ms-lastTap<100)return;
   lastTap=ms;
   try{
@@ -66,11 +66,11 @@
   const card=modal.querySelector('.ml-entry-card');if(!card)return;
   const a=stopFor(modal._popStop);
   if(a?.closest('.dmw-row')||modal.querySelector('.dmw-art')){
-   const theme=Number(a?.closest('.dmw-row')?.dataset.theme)||lastScene;
+   const gift=a?.closest('.dmw-row')?.classList.contains('gift');
    card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
    if(!card.querySelector('.dmw-art')){
     modal.classList.add('dmw-sheet');
-    const img=new Image();img.className='dmw-art';img.alt='';img.src='worlds/card'+theme+'.webp';card.prepend(img);
+    const img=new Image();img.className='dmw-art';img.alt='';img.src=gift?'worlds/gift.webp':'worlds/pencil.webp';card.prepend(img);
     const close=card.querySelector('[data-back]');close?.style.setProperty('display','grid','important');
    }
    const badge=card.querySelector('.ml-entry-badge'),num=a?.querySelector('.dmw-number')?.textContent;
