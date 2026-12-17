@@ -674,7 +674,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
           if (bundled && key !== '7c') throw error;
         }),
         catalogs.get(key) ?? (bundled ? null : request('teacherBoardCatalog',{book:key})),
-        import('./book-media.js?v=824').then(api=>{media=api;})
+        import('./book-media.js?v=826').then(api=>{media=api;})
       ]);
       if (source) mediaCache.set(key,source);
       const catalog = remote ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });

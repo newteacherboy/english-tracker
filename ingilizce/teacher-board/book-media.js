@@ -1,3 +1,4 @@
+import {additionalKeys,printedTargets} from './additional-keys.js?v=826';
 import {blankTargets,matchBlanks} from './blank-targets.js?v=824';
 import {boardEditions,mediaForBook} from './board-data.js?v=823';
 export {boardEditions,mediaForBook};
@@ -372,7 +373,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
   workspace.append(answerLine);
   answerLine.className='g2-note';
   const examples=models.find(([re])=>re.test(theme.title))[1].split('|');
-  const url=reference(bookKey,page.number);
+  const url=additionalKeys[id]?.[0]?.[4] || reference(bookKey,page.number);
   function stateFor(i){
     const key=id+'/'+i;
     if(!teacherAnswers.has(key))teacherAnswers.set(key,{lines:[],sample:'',shown:0,example:0});
@@ -412,7 +413,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
   for(const [x,y,value,style] of placedKeys[id]||[]){
     entriesWithOwner.push({entry:{steps:[{x,y,value,style}]},owner:ownerAt(x,y)});
   }
-  const additions=(lowerKeys[id] || upperKeys[id] || []).map(([exercise,x,top,values])=>
+  const additions=[...(lowerKeys[id] || upperKeys[id] || []),...(additionalKeys[id] || [])].map(([exercise,x,top,values])=>
     ({exercise,x,top,values}));
   const guides=[...(guideAnswers[id]||[]),...additions].map(guide=>{
     const x=guide.x??.15;
@@ -427,6 +428,17 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     const start=Math.max(t,guide.top);
     const next=guides.find(g=>g.top>start+.012 && g.x>=l && g.x<l+w);
     const bottom=Math.min(t+h,next?.top??1);
+    const targets=printedTargets[id+'/'+guide.exercise];
+    if(targets && targets.length===guide.values.length){
+      const points=targets.map(([x,y],k)=>{
+        const value=guide.values[k].split(' · ').at(-1).split(' → ').at(-1);
+        const wide=(id==='7/47'||id==='7/173') && guide.exercise==='2';
+        const width=wide ? .64 : .145;
+        return {x,y,value,size:Math.min(.021,width/(value.length*.59+1)),style:'blank'};
+      });
+      matches.set(guide,points);
+      return points;
+    }
     lines??=blankTargets(paper?.querySelector('img'));
     let points=matchBlanks(lines,[l,start,w,bottom-start],guide.values);
     // Bilim ve Kültür, Biographies. Fallback for boards without canvas readback.
