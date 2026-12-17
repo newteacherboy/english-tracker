@@ -677,9 +677,9 @@
    if(smartboardMode){
     window.tpHomeInitialized=true;
     teacherHomeShow();
-    const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=6';document.head.append(css);
-    const remote=document.createElement('script');remote.src='tahta/remote.js?v=9';
-    remote.onload=()=>window.dmBoardRemote.board(state(),route=>teacherDestination(route));
+    const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=20261217-panel';document.head.append(css);
+    const remote=document.createElement('script');remote.src='tahta/remote.js?v=20261217-panel';
+    remote.onload=()=>window.dmBoardRemote.board(state(),navigateFromRemote);
     document.head.append(remote);
     return;
    }
@@ -1236,7 +1236,70 @@
    await window.dmTeacherOral.open();
   }catch(error){window.yoToast?.(error.message||'Sözlü ekranı açılamadı.');}
  }
- function teacherDestination(action,retry=0){
+ async function navigateFromRemote(route,target={}){
+  const waitFor=async find=>{
+   for(let attempt=0;attempt<60;attempt++){
+    const node=find();
+    if(node)return node;
+    await new Promise(resolve=>setTimeout(resolve,100));
+   }
+   throw Error('Öğretmen ekranı hazır değil.');
+  };
+  const homework=document.getElementById('odModal');
+  const changingHomework=!['homework','homework-new','homework-list'].includes(route);
+  if(changingHomework&&homework?.style.display==='flex'){
+   if(document.getElementById('odVer')?.hasAttribute('data-sending'))throw Error('Ödev gönderiliyor.');
+   document.getElementById('odKapat')?.click();
+  }
+  for(const dialog of document.querySelectorAll('dialog.teacher-board,dialog#dmWorksheetDialog')){
+   if(dialog.open){
+    await new Promise(resolve=>{
+     dialog.addEventListener('close',resolve,{once:true});
+     dialog.close();
+    });
+   }else dialog.querySelector('[data-action="close"]')?.click();
+  }
+  window.dmTeacherOral?.close?.();
+  if(route!=='league')window.dmTeacherLeagueClose?.();
+  if(route==='home'){
+   window.dersCalisTamEkranKapat?.();window.aktivitelerTamEkranKapat?.();
+   teacherHomeShow();
+  }else if(['games','class-games','topic-games','study'].includes(route)){
+   const study=route==='study';
+   if(study)window.dersCalisTamEkranKapat?.();
+   teacherDestination(study?'study':'games',0,route==='class-games'?'free':route==='topic-games'?'konu':'all');
+   const tab=await waitFor(()=>document.querySelector(study?'#tab-derscalis.active':'#tab-aktiviteler.active'));
+   if(!study){
+    const category=route==='class-games'?'free':route==='topic-games'?'konu':'all';
+    const button=await waitFor(()=>tab.querySelector('[data-gg-party="'+category+'"]'));
+    button.click();
+   }
+  }else if(route==='presentations'){
+   await openTeacherBoard(target.book?{book:target.book,unit:Number(target.unit)}:undefined);
+   await waitFor(()=>document.querySelector('dialog.teacher-board[open]'));
+  }else if(['content','worksheet','lesson-book','theme-pack'].includes(route)){
+   const workspace=await waitFor(()=>window.dmTeacherWorkspace);
+   workspace.openContent(route);
+   await waitFor(()=>document.querySelector('#dmWorksheetDialog[open]'));
+  }else if(!changingHomework){
+   const workspace=await waitFor(()=>window.dmTeacherWorkspace);
+   await workspace.openOwnedTool('legacyHomework');
+   await waitFor(()=>homework?.style.display==='flex');
+   if(route!=='homework')homework.querySelector('[data-g="'+(route==='homework-list'?'liste':'yeni')+'"]')?.click();
+  }else if(route==='league'){
+   const open=await waitFor(()=>window.dmTeacherLeagueOpen);
+   await open();
+  }else if(route==='classes'){
+   const open=await waitFor(()=>window.dmTeacherClassesOpen);
+   await open();
+  }else if(route==='performance'){
+   const workspace=await waitFor(()=>window.dmTeacherWorkspace);
+   await workspace.openOwnedTool('performance');
+  }else if(route==='oral'){
+   await openTeacherOral();
+  }
+ }
+ function teacherDestination(action,retry=0,category){
   if(action==='class'){
    if(window.dmTeacherClassesOpen)window.dmTeacherClassesOpen();
    else window.yoToast?.('Sınıf yönetimi yüklenemedi. Sayfayı yenile.');
@@ -1249,18 +1312,18 @@
   const launch=action==='study'?window.dersCalisTamEkranAc:window.aktivitelerTamEkranAc;
   const target=document.querySelector('#bottomNavMobile [data-ekran="'+id+'"]');
   const recover=error=>{
-   if(smartboardMode&&retry<40){setTimeout(()=>teacherDestination(action,retry+1),250);return;}
+   if(smartboardMode&&retry<40){setTimeout(()=>teacherDestination(action,retry+1,category),250);return;}
    console.error('[Teacher navigation]',error);
    if(!smartboardMode){teacherHomeShow();window.yoToast?.('Bu ekran açılamadı. Öğretmen ana sayfasına döndün.');}
   };
   try{
    if(typeof launch!=='function'&&!target){
-    if(smartboardMode&&retry<40){setTimeout(()=>teacherDestination(action,retry+1),250);return;}
+    if(smartboardMode&&retry<40){setTimeout(()=>teacherDestination(action,retry+1,category),250);return;}
     throw Error('Hedef ekran henüz yüklenmedi.');
    }
    if(action==='games')window.dmGamesUI?.enter?.();
    const result=typeof launch==='function'?launch():target.click();
-   if(action==='games'&&smartboardMode)setTimeout(()=>window.dmGamesUI?.changeCategory?.('free'),150);
+   if(action==='games'&&smartboardMode&&!category)setTimeout(()=>window.dmGamesUI?.changeCategory?.('free'),150);
    if(result&&typeof result.then==='function')result.catch(recover);
   }catch(error){recover(error);}
 

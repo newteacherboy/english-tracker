@@ -10,6 +10,33 @@
     sentence:['Cümle Yarışı','dmSentenceRace','.dm-sr-overlay','games-assets/cumle-yarisi-cover.svg','[data-class]','[data-units] input,[data-units] button','.dm-sr-setup-footer [data-start]'],
     goal:['Kelime Golü','dmKelimeGolu','#kelimeGolu','games-assets/kelime-golu-stadium-v1.webp','[data-grade]','[data-units] input','[data-start]']
   };
+  const teacherTabs = {
+    home: ['Ana Sayfa', '⌂'],
+    content: ['İçerik Oluştur', '✎'],
+    games: ['Oyunlar', '🎮'],
+    study: ['Konu Anlat', '📖'],
+    homework: ['Ödev Ver/Verilenler', '📋'],
+    league: ['Sınıfım', '🏆'],
+    presentations: ['Akıllı Tahta Sunumları', '▣']
+  };
+  const classroomTools = {
+    oral: ['Sözlü Yap', '🎤'],
+    performance: ['Artı / Eksi', '±'],
+    classes: ['Sınıf İşlemleri', '👥']
+  };
+  const gameTabs = {games:'Oyunlar', 'class-games':'Sınıf Oyunları', 'topic-games':'Konu Oyunları'};
+  const contentMenus = {
+    worksheet:['Çalışma Kâğıdı','📝'],
+    'lesson-book':['Ders Anlatım Föyü','📚'],
+    'theme-pack':['Görselli Tema Föyü','🎨']
+  };
+  const books = {'2':'2. Sınıf','3':'3. Sınıf','4':'4. Sınıf','5':'5. Sınıf','5a':'5. Sınıf · A','5b':'5. Sınıf · B','6':'6. Sınıf','7':'7. Sınıf','8':'8. Sınıf','9':'9. Sınıf','10':'10. Sınıf','11':'11. Sınıf','12':'12. Sınıf'};
+  const pageFor = screen => ({
+    game:'games', classroom:'games', 'class-games':'games', 'topic-games':'games',
+    lesson:'study', oral:'study', classes:'league', performance:'league',
+    worksheet:'content', 'lesson-book':'content', 'theme-pack':'content', 'homework-list':'homework', 'homework-new':'homework'
+  })[screen] || screen;
+  const boardScreen = screen => Object.hasOwn(teacherTabs,screen) || Object.hasOwn(classroomTools,screen) || Object.hasOwn(gameTabs,screen) || Object.hasOwn(contentMenus,screen) || ['homework-list','homework-new'].includes(screen);
   const categories={grammar:'Dil Bilgisi',vocab:'Kelime Bilgisi',comm:'İletişim',pron:'Telaffuz'};
   const lessonApi='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api?islem=dersKonulariGetir';
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -34,11 +61,12 @@
   }
   function phone(root,id,token,end,panelUrl='../') {
     document.body.classList.add('remote');
+    root.removeAttribute('aria-live');
     document.querySelector('.pp-brand small').textContent='Tahta Kumandası';
     const badge=document.querySelector('.pp-back');
     badge.removeAttribute('href');
     let state=null,selected='castle',grade=7,unit=3,busy=false,closed=false,online=false,last='',timer,reading=false;
-    let lastPollView='';
+    let lastPollView='', followBoard=false, activePage='home', gamePage='games', commandError='', book='2', bookUnit=1;
     let lessonList=null,lessonLevel='A1',lessonCategory='grammar',lessonFailed=false,loadingLessons=false;
     const image=name=>'<img alt="" src="art/'+name+'.webp">';
     const button=(action,label,style='')=>'<button type="button" class="'+style+'" data-act="'+action+'">'+label+'</button>';
@@ -59,31 +87,71 @@
       if(!numbers.includes(unit))unit=numbers[0];
       const options=(list,value,suffix)=>list.map(n=>'<option '+(n===value?'selected':'')+' value="'+n+'">'+n+'. '+suffix+'</option>').join('');
       const label=pending?'Tahta yanıtı bekleniyor':state.error?'Tahtada açılamadı':'Tahtada açık';
-      let html;
-      if(playing){
-        html='<img class="board-art" src="art/board.webp" alt=""><div class="check">✓ Tahtada açık</div><h1>'+games[t.game]+'</h1><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p><div class="progress">Soru '+t.page+' / '+roundSize+'<progress max="'+roundSize+'" value="'+t.page+'"></progress></div><div class="row">'+button('prev','← Önceki')+button('next',t.page===roundSize?'Yeni tur →':'Sonraki →','primary')+'</div>'+button('games','🎮 Oyunlara Dön','wide');
-      }else if(t.screen==='classroom'&&!pending&&!state.error){
-        html='<div class="check">✓ Tahtada açık</div><h1>'+classroom[t.game][0]+'</h1><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p>'+
-          button('games','Oyunu Kapat','wide');
-      }else{
-        const study=t.screen==='study'||t.screen==='lesson';
-        html='<div class="current">'+image('monitor')+'<div><strong>'+label+'</strong><br>'+(state?.error?'Seçimini yeniden açabilirsin':pending?'Bağlantı kuruluyor…':t.screen==='lesson'?escape(t.topic):study?'Ders Çalış':'Sınıf Oyunları')+'</div></div><div class="row tabs">'+button('games',image('games')+'Sınıf Oyunları',!study?'primary':'')+button('study',image('study')+'Ders Çalış',study?'primary':'')+'</div>';
-        if(study){
+      const tile=(route,label,icon)=>{
+        const art=Number.isInteger(icon)
+          ? '<i class="remote-home-art" aria-hidden="true" style="background-position:'+(icon%4*100/3)+'% '+(Math.floor(icon/4)*50)+'%"></i>'
+          : '<i aria-hidden="true">'+icon+'</i>';
+        return button(route,art+'<span>'+label+'</span>','remote-tool');
+      };
+      const sectionName=teacherTabs[activePage]?.[0]||teacherTabs.home[0];
+      const targetName=gameTabs[t.screen]||teacherTabs[t.screen]?.[0]||classroomTools[t.screen]?.[0]||contentMenus[t.screen]?.[0]||teacherTabs[pageFor(t.screen)]?.[0]||(t.screen==='lesson'?t.topic:t.screen==='classroom'?classroom[t.game]?.[0]:games[t.game])||'';
+      let html='<div class="remote-heading"><h1>'+sectionName+'</h1><p role="status">'+label+(targetName?' · '+escape(targetName):'')+'</p></div>';
+      if(commandError)html+='<p class="remote-error" role="status">'+escape(commandError)+'</p>';
+      if(activePage==='home'){
+        html+='<div class="remote-home-tools">'+[
+          ['presentations','Akıllı Tahta Sunumları',1],['games','Oyun Oynat',2],
+          ['content','İçerik Oluştur',3],['study','Ders Anlat',4],
+          ['oral','Sözlü Yap',5],['performance','Artı / Eksi','±'],
+          ['homework','Ödev Ver/Verilenler',6],['league','Sınıfım','🏆']
+        ].map(args=>tile(...args)).join('')+'</div><details class="remote-group"><summary>Sınıf İşlemleri</summary>'+tile('classes','Sınıflarımı aç','👥')+'</details>';
+      }else if(activePage==='games'&&playing){
+        html+='<h2>'+escape(games[t.game])+'</h2><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p><div class="progress">Soru '+t.page+' / '+roundSize+'<progress max="'+roundSize+'" value="'+t.page+'"></progress></div><div class="row">'+button('prev','← Önceki')+button('next',t.page===roundSize?'Yeni tur →':'Sonraki →','primary')+'</div>'+button('games','Oyunlara Dön','wide');
+      }else if(activePage==='games'&&t.screen==='classroom'&&!pending&&!state.error){
+        html+='<h2>'+escape(classroom[t.game]?.[0])+'</h2><p class="sub">'+t.grade+'. Sınıf · '+t.unit+'. Ünite</p>'+button('class-games','Oyunu Kapat','wide');
+      }else if(activePage==='study'){
           if(!lessonList&&!lessonFailed)loadLessons();
+          html+=tile('oral','Sözlü Yap',5);
           const selectOptions=(pairs,current)=>pairs.map(([key,label])=>'<option value="'+key+'" '+(key===current?'selected':'')+'>'+label+'</option>').join('');
           html+='<div class="row"><select id="remLevel" aria-label="Seviye">'+selectOptions(['A1','A2','B1','B2'].map(value=>[value,value]),lessonLevel)+'</select><select id="remCategory" aria-label="Ders türü">'+selectOptions(Object.entries(categories),lessonCategory)+'</select></div>';
           if(t.screen==='lesson')html+=button('study','Dersi Kapat','wide');
           const entries=(lessonList||[]).map((lesson,index)=>({lesson,index})).filter(({lesson})=>lesson.seviye===lessonLevel&&lesson.kategori===lessonCategory);
           html+='<div class="remote-list">'+(entries.length?entries.map(({lesson,index})=>button('lesson-'+index, '<span>'+escape(lesson.konuAdi)+'</span> Aç')).join(''):lessonFailed?button('reload-lessons','Dersleri Yeniden Yükle'):'<p class="remote-hint">'+(lessonList?'Bu kategoride ders bulunamadı.':'Dersler yükleniyor…')+'</p>')+'</div>';
+      }else if(activePage==='games'){
+        html+='<div class="remote-game-tabs">'+Object.entries(gameTabs).map(([route,title])=>button(route,title,gamePage===route?'primary':'')).join('')+'</div>';
+        if(gamePage==='topic-games'){
+          html+='<div class="remote-home-tools">'+tile('topic-games','Konu Oyunları seçimini tahtada aç','🎮')+'</div>';
         }else{
-          const choice=(key,title,art)=>'<button type="button" data-act="'+key+'" aria-pressed="'+String(selected===key)+'">'+art+'<span>'+title+'</span>'+(selected===key?'✓':'')+'</button>';
+          const availableGames=gamePage==='class-games'?classroom:games;
+          const selectedGame=Object.hasOwn(availableGames,selected)?selected:Object.keys(availableGames)[0];
+          selected=selectedGame;
+          const choice=(key,title,art)=>'<button type="button" data-act="'+key+'" aria-pressed="'+String(selected===key)+'">'+art+'<span>'+title+'</span></button>';
           html+='<div class="row"><select aria-label="Sınıf" id="remGrade">'+options(grades,grade,'Sınıf')+'</select><select aria-label="Ünite" id="remUnit">'+options(numbers,unit,'Ünite')+'</select></div>'+
-            '<div class="remote-list">'+Object.entries(classroom).map(([key,item])=>choice(key,item[0],'<img alt="" src="../'+item[3]+'">')).join('')+'</div>'+
-            '<h2 class="remote-section-title">Hızlı Etkinlikler</h2><div class="remote-list">'+Object.entries(games).map(([key,title])=>choice(key,title,image(key))).join('')+'</div>'+button('open','▣ Tahtada Aç','primary wide');
+            '<div class="remote-list">'+Object.entries(availableGames).map(([key,item])=>choice(key,Array.isArray(item)?item[0]:item,Array.isArray(item)?'<img alt="" src="../'+item[3]+'">':image(key))).join('')+'</div>'+button('open','Tahtada Başlat','primary wide');
         }
+      }else if(activePage==='league'){
+        html+='<div class="remote-home-tools">'+tile('league','Sınıfım ve Raporlar','🏆')+tile('classes','Sınıf İşlemleri','👥')+tile('performance','Artı / Eksi','±')+'</div>';
+      }else if(activePage==='content'){
+        html+='<div class="remote-home-tools">'+Object.entries(contentMenus).map(([route,[title,icon]])=>tile(route,title,icon)).join('')+'</div>';
+      }else if(activePage==='homework'){
+        html+='<div class="remote-home-tools">'+tile('homework-new','Yeni ödev','＋')+tile('homework-list','Verilen ödevler','📋')+'</div>';
+      }else if(activePage==='presentations'){
+        const bookOptions=Object.entries(books).map(([key,title])=>'<option value="'+key+'" '+(key===book?'selected':'')+'>'+title+'</option>').join('');
+        html+='<div class="row"><select id="remBook" aria-label="Ders kitabı">'+bookOptions+'</select><select id="remBookUnit" aria-label="Ünite">'+options(Array.from({length:12},(_,i)=>i+1),bookUnit,'Ünite')+'</select></div>'+button('open-book','Üniteyi Tahtada Aç','primary wide');
+      }else{
+        html+='<div class="remote-home-tools">'+tile(activePage,sectionName+' ekranını aç',teacherTabs[activePage]?.[1]||'▣')+'</div>';
       }
-      html+=button('end','Oturumu Bitir','end')+'<a class="pp-btn pp-btn-ghost" href="'+escape(panelUrl)+'">Panele Dön</a>';
-      if(html!==last){root.innerHTML=html;last=html;}
+      html+='<div class="remote-session-actions">'+button('end','Oturumu Bitir','end')+'<a class="pp-btn pp-btn-ghost" href="'+escape(panelUrl)+'">Panele Dön</a></div>';
+      html+='<nav class="remote-dock" aria-label="Öğretmen menüsü">'+Object.entries(teacherTabs).map(([route,[title,icon]])=>
+        '<button type="button" data-act="'+route+'" class="'+(activePage===route?'primary':'')+'"'+(activePage===route?' aria-current="page"':'')+'><i aria-hidden="true">'+icon+'</i><span>'+title+'</span></button>'
+      ).join('')+'</nav>';
+      if(html!==last){
+        const focused=document.activeElement;
+        const action=focused?.dataset.act;
+        const opened=root.querySelector('.remote-group')?.open;
+        root.innerHTML=html;last=html;
+        if(opened&&root.querySelector('.remote-group'))root.querySelector('.remote-group').open=true;
+        if(action&&root.contains(focused)===false)Array.from(root.querySelectorAll('[data-act]')).find(el=>el.dataset.act===action)?.focus({preventScroll:true});
+      }
       for(const el of root.querySelectorAll('[data-act]')){
         const a=el.dataset.act;
         const disabled=a!=='end'&&(pending||a==='open'&&!unit||a==='prev'&&t.page<=1);
@@ -116,7 +184,13 @@
         const s=await call(id,token,'read');
         if(closed)return;
         if(s.ended){stop('Bu tahta oturumu sona erdi veya bu hesaba bağlı değil.');return;}
-        if(!state||s.seq>state.seq||s.seq===state.seq&&s.seen>=state.seen)state=s;
+        if(!state||s.seq>state.seq||s.seq===state.seq&&s.seen>=state.seen){
+          if(followBoard&&!busy&&s.seq!==state?.seq&&boardScreen(pageFor(s.target?.screen))){
+            activePage=pageFor(s.target.screen);
+            if(Object.hasOwn(gameTabs,s.target.screen))gamePage=s.target.screen;
+          }
+          state=s;
+        }
         online=true;
       }catch{online=false;}
       finally{
@@ -133,6 +207,8 @@
       const {id,value}=e.target;
       if(id==='remGrade')grade=Number(value);
       if(id==='remUnit')unit=Number(value);
+      if(id==='remBook')book=value;
+      if(id==='remBookUnit')bookUnit=Number(value);
       if(id==='remLevel')lessonLevel=value;
       if(id==='remCategory')lessonCategory=value;
       render();
@@ -141,12 +217,18 @@
       const a=e.target.closest('[data-act]')?.dataset.act;if(!a||busy||closed)return;
       if(Object.hasOwn(games,a)||Object.hasOwn(classroom,a)){selected=a;render();return;}
       if(a==='reload-lessons'){loadLessons();render();return;}
-      busy=true;render();
+      followBoard=true;
+      if(boardScreen(a)){
+        activePage=pageFor(a);
+        if(Object.hasOwn(gameTabs,a))gamePage=a;
+      }
+      busy=true;commandError='';render();
       try{
         if(a==='end'){await end();stop('Tahta oturumu kapatıldı.');return;}
         let target={screen:a};
         if(a==='open')target=Object.hasOwn(classroom,selected)?{screen:'classroom',game:selected,grade,unit,phase:'start'}:
           {screen:'game',game:selected,grade,unit,page:1,round:crypto.randomUUID()};
+        if(a==='open-book')target={screen:'presentations',book,unit:bookUnit};
         if(a==='next'||a==='prev'){
           const current=state.target;
           target=a==='next'&&current.page===roundSize
@@ -160,9 +242,10 @@
         }
         const s=await call(id,token,'set',state.seq,target);
         if(s.ended){stop('Tahta oturumu sona erdi.');return;}
-        if(s.invalid)throw Error('İçerik açılamadı');
+        if(s.invalid)throw Error('Bu ekran tahtada açılamadı.');
+        if(s.retry)throw Error('Tahtadaki ekran değişti. Tekrar seçebilirsin.');
         if(Number.isInteger(s.seq))state=s;
-      }catch{online=false;}finally{busy=false;lastPollView='';if(!closed)render();}
+      }catch(error){commandError=error.message||'Tahtaya bağlanılamadı.';}finally{busy=false;lastPollView='';if(!closed)render();}
     };
     try{sessionStorage.setItem('dm_remote_id',id);}catch{}
     document.addEventListener('visibilitychange',refresh);
@@ -464,9 +547,9 @@
         if(applied===s.seq&&s.seen===s.seq&&!overlay&&!error){
           const nativeClosed=target.screen==='classroom'&&nativeGame&&!document.querySelector(nativeGame[2]);
           const lessonClosed=target.screen==='lesson'&&!document.getElementById('dcScreenDetail')?.classList.contains('active');
-          const route=document.getElementById('tab-derscalis')?.classList.contains('active')?'study':
+          const route=document.body.classList.contains('tp-league-active')?'league':document.body.classList.contains('tp-home-active')?'home':document.getElementById('tab-derscalis')?.classList.contains('active')?'study':
             document.getElementById('tab-aktiviteler')?.classList.contains('active')?'games':null;
-          if(route&&(nativeClosed||lessonClosed||!nativeGame&&route!==currentScreen)){
+          if(route&&(nativeClosed||lessonClosed||!nativeGame&&['home','games','study','league'].includes(currentScreen)&&route!==currentScreen)){
             const sync=await call(session.pairingId,session.teacherToken,'board_route',s.seq,{screen:route});
             if(Number.isInteger(sync.seq)){applied=sync.seq;currentScreen=route;if(nativeClosed)closeNative();}
             setTimeout(poll,1200);return;
@@ -479,7 +562,10 @@
               if(target.screen==='game'){closeNative();showGame(target,s.seq);}
               else if(target.screen==='classroom'){close();await openClassroom(target);}
               else if(target.screen==='lesson'){close();closeNative();await openLesson(target);}
-              else{close();closeNative();if(target.screen==='study')window.dersCalisTamEkranKapat?.();await navigate(target.screen);const tab=document.getElementById(target.screen==='study'?'tab-derscalis':'tab-aktiviteler');if(!tab||!tab.classList.contains('active'))throw Error('Henüz açılmadı');}
+              else if(boardScreen(target.screen)){
+                close();closeNative();
+                await navigate(target.screen,target);
+              }else throw Error('Geçersiz ekran');
               currentScreen=target.screen;
             }catch{error=true;closeNative();}
             applied=s.seq;

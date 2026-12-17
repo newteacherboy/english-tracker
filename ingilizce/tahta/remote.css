@@ -74,3 +74,47 @@ html body .dm-board-game .dm-board-feedback[data-outcome=wrong]{color:#9b2520}
   background:#08796c;color:white;font:inherit;line-height:1.15;cursor:pointer;
 }
 .dm-board-actions button:disabled{opacity:.62;cursor:wait}
+
+/* The phone follows the teacher dashboard and keeps the tabs within reach. */
+body.remote .pp-wrap{
+ max-width:720px;border:0;border-radius:0;margin:0 auto;
+ min-height:100dvh;padding-bottom:calc(116px + env(safe-area-inset-bottom,0px));
+ background:#f8f9fd;
+}
+.remote .remote-heading{text-align:left;padding:8px 2px}
+.remote .remote-heading h1{font-size:clamp(25px,7.2vw,36px);color:#171b47;line-height:1.16}
+.remote .remote-heading p{margin:7px 0 0;color:#4e5574;font-size:14px}
+.remote .remote-home-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.remote .remote-tool{
+ display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:7px;
+ min-height:90px;padding:12px;text-align:left;color:#191d42;border-color:#e1def3;
+ background:#fff;box-shadow:0 3px 7px #3f365410;font-size:15px;overflow-wrap:anywhere;
+}
+.remote .remote-tool i,.remote-dock i{font-style:normal;font-size:21px}
+.remote .remote-tool:nth-child(4n+1){background:#f1edff}
+.remote .remote-tool:nth-child(4n+2){background:#e7faf4}
+.remote .remote-tool:nth-child(4n+3){background:#fff1dc}
+.remote .remote-group{border:1px solid #e1def3;border-radius:15px;background:#fff;padding:11px;text-align:left}
+.remote .remote-group summary{cursor:pointer;font-weight:900}
+.remote .remote-group button{width:100%;margin-top:8px;min-height:54px}
+.remote .remote-game-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.remote .remote-game-tabs button{font-size:12px;padding:7px 4px}
+.remote .remote-session-actions{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.remote .remote-error{color:#8e1240;background:#fff0f3;border-radius:12px;padding:8px}
+.remote .remote-dock{
+ position:fixed;z-index:10;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,720px);
+ box-sizing:border-box;background:#171c48;box-shadow:0 -4px 20px #1c1d4730;
+ display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;
+ padding:6px 4px max(7px,env(safe-area-inset-bottom,0px));
+}
+.remote .remote-dock button{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;
+ min-height:57px;min-width:0;border:0;padding:4px 1px;border-radius:9px;
+ background:transparent;color:#fff;font-size:clamp(8px,2.2vw,12px);line-height:1.08;overflow-wrap:anywhere;
+}
+.remote .remote-dock .primary{background:#ffdb43;color:#171c48}
+.remote .remote-dock button:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.remote .remote-home-art{
+ display:block;width:48px;height:48px;background:url(../dynamic-icons.webp) no-repeat;
+ background-size:400% 300%;
+}
