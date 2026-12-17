@@ -590,7 +590,15 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       const url=await pageSource(page);
       if(loadId!==pageLoad||!dialog.open||!isCurrent())return;
       img.decoding='async';
-      img.src=url;
+      if(/^https?:/.test(url) && new URL(url).origin!==location.origin && bookKey!=='2'){
+        img.crossOrigin='anonymous';
+        img.src=url;
+        try { await img.decode(); } catch {
+          if(loadId!==pageLoad)return;
+          img.removeAttribute('crossorigin');
+          img.src=url;
+        }
+      } else img.src=url;
       await img.decode();
       if (loadId === pageLoad && dialog.open && isCurrent()) {
         status.hidden = true;
@@ -665,7 +673,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
           if (bundled && key !== '7c') throw error;
         }),
         catalogs.get(key) ?? (bundled ? null : request('teacherBoardCatalog',{book:key})),
-        import('./book-media.js?v=823').then(api=>{media=api;})
+        import('./book-media.js?v=824').then(api=>{media=api;})
       ]);
       if (source) mediaCache.set(key,source);
       const catalog = remote ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });

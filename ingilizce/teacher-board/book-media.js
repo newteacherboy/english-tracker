@@ -1,3 +1,4 @@
+import {blankTargets,matchBlanks} from './blank-targets.js?v=824';
 import {boardEditions,mediaForBook} from './board-data.js?v=823';
 export {boardEditions,mediaForBook};
 const pdfDocuments = new Map();
@@ -366,10 +367,10 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
   if(bookKey!=='5a')void hideWord(shell,bookKey,theme,page,area,note,sound);
   workspace.append(note);
   const answerLine=document.createElement('div');
-  answerLine.className='tb-answer-line';
   answerLine.setAttribute('role','status');
   answerLine.hidden=true;
-  shell.querySelector('.tb-stage').prepend(answerLine);
+  workspace.append(answerLine);
+  answerLine.className='g2-note';
   const examples=models.find(([re])=>re.test(theme.title))[1].split('|');
   const url=reference(bookKey,page.number);
   function stateFor(i){
@@ -417,8 +418,39 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     const x=guide.x??.15;
     return {...guide,x,owner:ownerAt(x,guide.top+.006,guide.exercise)};
   }).sort((a,b)=>a.top-b.top || a.x-b.x);
-  if(guides.some(guide=>!area || guide.owner===index)){
-    shell.querySelector('.tb-stage').classList.add('tb-guide-page');
+  const paper=shell.querySelector('.tb-original');
+  const matches=new Map();
+  let lines;
+  function positions(guide){
+    if(matches.has(guide))return matches.get(guide);
+    const [l,t,w,h]=page.areas[guide.owner]?.rect || [0,0,1,1];
+    const start=Math.max(t,guide.top);
+    const next=guides.find(g=>g.top>start+.012 && g.x>=l && g.x<l+w);
+    const bottom=Math.min(t+h,next?.top??1);
+    lines??=blankTargets(paper?.querySelector('img'));
+    let points=matchBlanks(lines,[l,start,w,bottom-start],guide.values);
+    // Bilim ve Kültür, Biographies. Fallback for boards without canvas readback.
+    if(id==='7/46' && String(guide.exercise)==='1' && guide.values.length===4){
+      const anchors=[[.25,.413],[.803,.413],[.325,.613],[.7,.613]];
+      points=anchors.map(([x,y],k)=>{
+        const point=points[k];
+        if(point && Math.abs(x-point.x)<.04 && Math.abs(y-point.y)<.024)return point;
+        return {x,y,size:.021,style:'blank',value:guide.values[k].split(' · ').at(-1)};
+      });
+    }
+    matches.set(guide,points);
+    return points;
+  }
+  function locationFor({step,i,k}){
+    const manual=stateFor(i).locations?.get(k);
+    if(manual)return manual;
+    if(step.guide)return positions(step.guide)[step.slot];
+    if(step.x!=null || step.parts)return step;
+    const rows=stateFor(i).lines;
+    if(rows.length){
+      lines??=blankTargets(paper?.querySelector('img'));
+      return matchBlanks(lines,page.areas[i]?.rect||[0,0,1,1],rows)[k];
+    }
   }
   function dataFor(item, i) {
     const s=stateFor(i);
@@ -426,7 +458,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     const exact=entriesWithOwner.filter(({entry,owner})=>owner===i && (i>=0 || !entry.areaId))
       .flatMap(({entry})=>entry.steps);
     const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
-      guide.values.map(value=>({value,exercise:guide.exercise,top:guide.top,guide})));
+      guide.values.map((value,slot)=>({value,slot,exercise:guide.exercise,top:guide.top,guide})));
     return [...exact,...guideSteps];
   }
   function splitSteps(values) {
@@ -458,7 +490,6 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     if(!area && page.areas.length)perRegion.push(...dataFor(null,-1).map((step,k)=>({step,k,i:-1})));
     return perRegion;
   };
-  const paper=shell.querySelector('.tb-original');
   const layer=document.createElement('div');
   layer.className='tb-answer-layer';
   paper?.append(layer);
@@ -506,7 +537,8 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     for(const entry of entries){
       const {step,k,i}=entry;
       const shown=shownFor(i).has(k);
-      for(const part of step.parts || [step]){
+      const resolved=shown && locationFor(entry);
+      for(const part of step.parts || [resolved || step]){
         const ring=part.style==='ring';
         const underline=part.style==='underline';
         if(part.x==null || !shown && (ring || underline))continue;
@@ -522,7 +554,10 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
         marker.style.top=part.y*100+'%';
         if(shown&&!ring&&!underline){
           marker.textContent=part.value;
-          if(placedKeys[id]){
+          if(part.size){
+            marker.style.fontSize=part.size*100+'cqw';
+            marker.style.minHeight='1.1em';
+          }else if(placedKeys[id]){
             const span=Math.min(.4,2*part.x,2*(1-part.x));
             marker.style.fontSize=Math.min(2.15,span*145/(part.value.length+1))+'cqw';
           }
@@ -533,20 +568,47 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
         layer.append(marker);
       }
     }
-    const plain=lastAnswer?.step.x==null && !lastAnswer?.step.parts && lastAnswer?.step.value;
+    cancelPlacement();
+    const plain=lastAnswer && !locationFor(lastAnswer) && lastAnswer.step.value;
     answerLine.hidden=!plain;
+    answerLine.replaceChildren();
     if(plain){
-      const exercise=lastAnswer.step.exercise;
-      const label=page.areas[lastAnswer.i]?.label || 'Sayfa '+page.number;
-      answerLine.textContent=exercise ? 'Etkinlik '+exercise+'   ›   '+plain :
-        label+' · '+(lastAnswer.k+1)+'. yanıt: '+plain;
-    } else answerLine.replaceChildren();
+      answerLine.textContent=plain+' ';
+      answerLine.append(button('Boşluğa yerleştir',e=>{e.stopPropagation();place()}));
+    }
+    reposition.hidden=!lastAnswer || lastAnswer.step.x!=null || !!lastAnswer.step.parts;
   }
+  function cancelPlacement(){
+    layer.style.pointerEvents='';
+    layer.style.cursor='';
+    layer.removeEventListener('click',dropAnswer,true);
+  }
+  answerLine.onclick=()=>{cancelPlacement();answerLine.hidden=true};
+  function place(){
+    if(!lastAnswer)return;
+    note.replaceChildren();
+    answerLine.hidden=false;
+    answerLine.textContent='Cevabın yerini seçin';
+    layer.style.pointerEvents='auto';
+    layer.style.cursor='crosshair';
+    layer.addEventListener('click',dropAnswer,true);
+  }
+  function dropAnswer(e){
+    const entry=lastAnswer;
+    e.stopPropagation();
+    const box=paper.getBoundingClientRect();
+    const x=(e.clientX-box.left)/box.width,y=(e.clientY-box.top)/box.height;
+    const value=String(entry.step.value).replace(/^(?:\d+[a-z]?|[a-z])\s*·\s*/i,'');
+    const locations=stateFor(entry.i).locations??=new Map();
+    locations.set(entry.k,{x,y,value,style:'blank',size:Math.min(.021,.85/(value.length*.7+1))});
+    paint();
+  }
+  const reposition=button('Cevabın yerini seç',place);
   const reveal=button('',()=>advance(flat()));
   reveal.className='g2-step';
   const example=button('Örnek göster',()=>showExample(state,index));
   function showExample(s,i){
-    clearMask();note.textContent=(s.sample?'Örnek':'Tema örneği')+'\n'+sample(s,i);
+    cancelPlacement();answerLine.hidden=true;clearMask();note.textContent=(s.sample?'Örnek':'Tema örneği')+'\n'+sample(s,i);
     s.example++;sound();
   }
   example.className='g2-step g2-example';
@@ -596,6 +658,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     list.value=state.lines.join('\n');model.value=state.sample;
     const actions=document.createElement('div');
     actions.append(button('Vazgeç',()=>dialog.close()),button('Kaydet',()=>{
+      state.locations?.clear();
       state.lines=list.value.split('\n').map(x=>x.trim()).filter(Boolean);
       state.sample=model.value.trim();reset.click();dialog.close();
     }));
@@ -691,7 +754,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
   const more=document.createElement('details');
   more.innerHTML='<summary>Daha fazla</summary><div></div>';
   const panel=more.lastChild;
-  panel.append(back,reset,game,compare,editor);
+  panel.append(back,reset,reposition,game,compare,editor);
   const solution=group.querySelector('a');
   if(solution&&keyUrl)panel.append(solution);
   const archive=footer.querySelector('.tb-listen');
