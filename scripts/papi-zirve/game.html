@@ -1,0 +1,46 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#0c3267"><title>Papi • Zirveden Kaçış</title>
+<style>##STYLES##</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff790"/><stop offset=".45" stop-color="#ffcf28"/><stop offset="1" stop-color="#ff9403"/></linearGradient>
+<linearGradient id="red" x2=".4" y2="1"><stop stop-color="#ff8b84"/><stop offset=".45" stop-color="#ff3649"/><stop offset="1" stop-color="#d40633"/></linearGradient>
+<symbol id="star" viewBox="0 0 32 32"><path d="M13.5 3Q16-1 18.4 3L22 10L29 11Q33 11.6 30 15L25 20L26 27Q26.8 31.5 23 29.6L16 26L9 29.6Q5 31.5 6 27L7 20L2 15Q-1 11.6 3 11L10 10Z" stroke="#fff39f" stroke-width="1.4" fill="url(#gold)"/><path d="M16 4L12.4 12L5 13.3L14 14Z" fill="#fffbd2"/></symbol>
+<symbol id="heart" viewBox="0 0 32 32"><path d="M16 29C14 27 1 19 1 11A8 8 0 0 1 16 7A8 8 0 0 1 31 11C31 19 18 27 16 29" fill="url(#red)" stroke="#ffac9b" stroke-width="1.1"/><path d="M5 11Q6 6 10 7" stroke="#fff" stroke-width="2.2" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14.5" fill="url(#gold)" stroke="#fff697" stroke-width="2"/><circle cx="16" cy="16" r="10.8" fill="#ff9813" stroke="#df7606"/><path fill="#fff18a" d="M16 6L19 12L26 13L21 18L22 25L16 21L10 25L11 18L6 13L13 12Z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 4Q5 1 8 2L21 10Q24 12 21 14L8 22Q5 23 5 20Z" fill="currentColor"/></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="5" y="3" width="5" height="18" rx="2" fill="currentColor"/><rect x="14" y="3" width="5" height="18" rx="2" fill="currentColor"/></symbol>
+<symbol id="map" viewBox="0 0 24 24"><path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22" class="line"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8H6L13 2V22L6 16H2Z"/><path d="M16 8Q19.4 12 16 16M19.5 5Q25 12 19.5 19" class="line"/></symbol>
+<symbol id="muted" viewBox="0 0 24 24"><path fill="currentColor" d="M2 8H6L13 2V22L6 16H2Z"/><path class="line" d="M16 9L22 15M16 15L22 9"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path class="line" d="M15 4L7 12L15 20"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path class="line" d="M9 4L17 12L9 20"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path class="line" d="M4 11A8 8 0 1 1 6 18M3 4V11H10"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path class="line" d="M5 5L19 19M19 5L5 19"/></symbol>
+<symbol id="shirt" viewBox="0 0 24 24"><path class="line" d="M8 3L2 6L4 12L7 11V21H17V11L20 12L22 6L16 3C15 7 9 7 8 3Z"/></symbol>
+<symbol id="snow" viewBox="0 0 24 24"><g stroke="currentColor" stroke-linecap="round" stroke-width="1.6" fill="none"><path id="axis" d="M12 1V23M9 3L12 6L15 3M9 21L12 18L15 21"/><use href="#axis" transform="rotate(60 12 12)"/><use href="#axis" transform="rotate(120 12 12)"/></g></symbol>
+<symbol id="flag" viewBox="0 0 24 24"><path class="line" d="M4 22V3"/><path fill="white" d="M4 3H22V15H4Z"/><path fill="#122444" d="M4 3H10V9H4ZM10 9H16V15H10ZM16 3H22V9H16Z"/></symbol>
+</defs></svg>
+<main id="game" data-mode="map">
+ <div id="sky"></div><div id="mapart"></div>
+ <canvas id="gl"></canvas><canvas id="fx"></canvas><div id="flash"></div>
+ <div class="screen" id="home">
+  <div id="maptop" class="top"><button class="round dark" id="exitGame" aria-label="Oyunlara dön"><svg><use href="#back"/></svg></button><div class="dark plaque"><small>PAPİ • ZİRVEDEN KAÇIŞ</small><div><svg><use href="#snow"/></svg><span id="world"></span></div></div><button id="how" class="round dark" aria-label="Nasıl oynanır">?</button></div>
+  <button id="plans" class="dark" aria-label="Üyelik ve günlük haklar"></button>
+  <button aria-label="Lig puanı ve ödüller" id="wallet"  class="dark"><svg><use href="#coin"/></svg><span></span></button>
+  <button id="closet" class="round dark" aria-label="Ekipman"><svg><use href="#shirt"/></svg></button>
+  <div id="nodes"></div>
+  <div id="challenge" class="dark"></div><div id="page"><button aria-label="Önceki pistler" class="round dark" id="prev"><svg><use href="#back"/></svg></button><b id="range" class="dark"></b><button aria-label="Sonraki pistler" class="round dark" id="nextPage"><svg><use href="#next"/></svg></button></div>
+  <div class="dark" id="startBar"><div><small id="levelLabel"></small><strong id="levelName"></strong><span id="record"></span></div><button class="primary" id="playNow"><svg><use href="#play"/></svg>Oyna</button></div>
+ </div>
+ <div id="hud" class="screen off"><div class="top" id="hudTop"><div id="lives" class="dark"></div><div id="road"><div id="fill"></div><i></i><svg><use href="#flag"/></svg></div><button class="round dark" id="stop" aria-label="Duraklat"><svg><use href="#pause"/></svg></button></div><div class="top" id="meters"><div class="dark" id="score"><svg><use href="#coin"/></svg><span></span></div><div id="bonus"></div><div class="dark" id="speed"></div></div>
+ <div id="distance"></div><div id="message" aria-live="polite"></div><div id="tip"></div><div id="danger"><div></div></div>
+ <button id="push" class="primary off">İt!</button><div id="count"></div></div>
+ <div id="quiz" class="screen off"><div id="prompt" class="dark"></div><div id="opts"></div><div id="feedback"></div><button class="dark chip" id="skip">Geç <svg><use href="#next"/></svg></button></div>
+ <div id="results" class="screen off"><div id="verdict"></div><div id="wonStars"></div><div id="resultBar" class="dark"><small id="rname"></small><div id="rsummary"></div><div id="earnings"></div><div id="prize"></div><section id="topFive" aria-label="Bölüm sıralaması"></section><div id="resultnav" class="row"><button id="homeOut" class="round dark" aria-label="Harita"><svg><use href="#map"/></svg></button><button id="replay" class="round dark" aria-label="Tekrar"><svg><use href="#retry"/></svg></button><button class="primary" id="advance"></button></div></div></div>
+ <div id="dialog" class="screen off"><section class="dark" id="box"></section></div>
+ <div id="boot"><svg><use href="#snow"/></svg><span>Kar Vadisi</span><small>Pist hazırlanıyor…</small></div>
+</main>
+<noscript>Oyunu JavaScript ve WebGL 2 destekleyen bir tarayıcıda aç.</noscript>
+<script>##SCRIPT##</script><!--
+##LIC##
+--></body></html>
