@@ -70,3 +70,57 @@ test('Magellan listening, section view, reveal one line per click, undo, reset',
  click('Geri al');assert.equal(shown().length,2);
  click('Sıfırla');assert.equal(shown().length,0);
 });
+
+import {verifiedAnswers,sources} from '../ingilizce/teacher-board/verified-answers.js';
+
+test('edition-specific targets have sources, valid coordinates and unambiguous overrides',async()=>{
+ for(const [id,groups] of Object.entries(verifiedAnswers)){
+  const data=await answersForBook(id.split('/')[0]);
+  const seen=new Set();
+  for(const [key,code,source,style,targets] of groups){
+   assert.equal(new URL(sources[source]).hostname,'eltarena.com');
+   assert.ok(!seen.has(key)&&targets.length,id);
+   seen.add(key);
+   assert.ok(['blank','underline'].includes(style));
+   if(code!=null){
+    const rows=[...(data.upperKeys?.[id]||data.lowerKeys?.[id]||[]),...(additionalKeys[id]||[])];
+    assert.equal(rows.filter(r=>r[0]===code).length,1,id);
+   }else{
+    for(const table of [...Object.values(data),additionalKeys]){
+     const rows=table[id]||[];
+     if(table===data.lowerKeys)assert.ok(!rows.some(row=>row[0]===key.replace(/^[0-9]+/,'')),id);
+     else assert.equal(rows.length,0,id);
+    }
+   }
+   for(const [value,x,y,w] of targets){
+    assert.ok(value.trim()&&x>=w/2&&x+w/2<=1&&y>0&&y<1&&w>0,id);
+   }
+  }
+ }
+});
+
+test('Biographies page targets replace old guides without revealing choices early',async t=>{
+ const doc=globalThis.document,fetch=globalThis.fetch;
+ t.after(()=>{globalThis.document=doc;globalThis.fetch=fetch});
+ globalThis.document={createElement:k=>new Element(k)};
+ globalThis.fetch=async()=>({ok:false});
+ const answers=await answersForBook('7');
+ for(const [number,rect,count] of [[46,[0,.15,1,.5],4],[47,[0,.68,1,.32],3],[52,[0,.59,1,.41],9]]){
+  const shell=new Element('shell');
+  shell.append(new Element('.tb-original'),new Element('.tb-workspace'),new Element('.tb-footer'));
+  const area={rect,label:'Etkinlik'},page={number,areas:[area]};
+  mountActivityAnswers(shell,{bookKey:'7',answers,page,area,theme:{title:'Biographies',pages:[page]},teacherAnswers:new Map(),layoutPage(){},sound(){}});
+  const step=shell.querySelector('.g2-step');
+  assert.equal(shell.querySelectorAll('.tb-answer-marker').length,0);
+  for(let n=1;n<=count;n++){
+   step.onclick();
+   const shown=shell.querySelectorAll('.is-shown');
+   assert.equal(shown.length,n);
+   if(number===46)assert.equal(shown[n-1].textContent,['get married','award','move','graduate'][n-1]);
+   if(number===47)assert.ok(shown[n-1].classes.has('is-underline'));
+   if(number===52)assert.equal(shown[n-1].textContent,String(n+1));
+  }
+  assert.equal(step.disabled,true);
+ }
+ assert.deepEqual(verifiedAnswers['7/47'][1][4].map(([v])=>v[0]),['b','a','b']);
+});

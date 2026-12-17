@@ -318,7 +318,7 @@ export const upperKeys = {
   "7/37": [["1",0.1037,0.132,["a · 2","b · 5","c · 4","d · 3","e · 8","f · 6","g · 1","h · 7"],"Forum Sınıf"]],
   "7/40": [["7",0.1289,0.5126,["1 · injuries","2 · outdoor","3 · hit","4 · spectators","5 · achievement","6 · draw","7 · beat"],"Forum Sınıf"]],
   "7/46": [["1",0.1284,0.2368,["1 · get married","2 · award","3 · move","4 · graduate"],"Forum Sınıf"],["2",0.1284,0.6585,["1 · died","2 · raised","3 · grew up","4 · stayed","5 · biographies","6 · career"],"Forum Sınıf"]],
-  "7/47": [["1",0.1039,0.142,["1 · 1480","2 · grew up","3 · exploring","4 · travelled","5 · September","6 · ships","7 · cross","8 · food","9 · argument","10 · Unfortunately"],"Forum Sınıf"],["3",0.1039,0.694,["1 · a","2 · a","3 · a"],"Forum Sınıf"]],
+  "7/47": [["1",0.1039,0.142,["1 · 1480","2 · grew up","3 · exploring","4 · travelled","5 · September","6 · ships","7 · cross","8 · food","9 · argument","10 · Unfortunately"],"Forum Sınıf"],["3",0.1039,0.694,["1 · b","2 · a","3 · b"],"ELT Arena · Biographies"]],
   "7/50": [["a",0.1675,0.6878,["1 · F","2 · T","3 · F","4 · F","5 · T"],"Forum Sınıf"]],
   "7/65": [["1",0.1042,0.1406,["1 · tigers","2 · pandas","3 · snakes","4 · crocodiles","5 · owls","6 · eagles"],"Forum Sınıf"],["2",0.1042,0.2676,["1 · sharp","2 · move","3 · skins","4 · tears","5 · emotional","6 · birds","7 · immobile","8 · eagles","9 · dead","10 · clouds"],"Forum Sınıf"],["3",0.1042,0.7853,["1 · b","2 · c","3 · a"],"Forum Sınıf"]],
   "7/67": [["3",0.1039,0.24,["1 · T","2 · F","3 · T","4 · F","5 · T","6 · T"],"Forum Sınıf"]],

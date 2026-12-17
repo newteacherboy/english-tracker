@@ -1,6 +1,7 @@
-import {additionalKeys,printedTargets} from './additional-keys.js?v=826';
+import {verifiedAnswers} from './verified-answers.js?v=20261217-elt1';
+import {additionalKeys,printedTargets} from './additional-keys.js?v=20261217-elt1';
 import {blankTargets,matchBlanks} from './blank-targets.js?v=824';
-import {boardEditions,mediaForBook} from './board-data.js?v=823';
+import {boardEditions,mediaForBook} from './board-data.js?v=20261217-elt1';
 export {boardEditions,mediaForBook};
 const pdfDocuments = new Map();
 const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
@@ -413,9 +414,21 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
   for(const [x,y,value,style] of placedKeys[id]||[]){
     entriesWithOwner.push({entry:{steps:[{x,y,value,style}]},owner:ownerAt(x,y)});
   }
+  // Use page coordinates even when the generated section labels are ambiguous.
+  const checked=verifiedAnswers[id]||[];
+  for(const [,code,,style,targets] of checked){
+    const order=Math.min(...targets.map(target=>target[2]));
+    for(const [value,x,y,width] of targets){
+      const size=Math.min(.021,Math.max(.009,width/(value.length*.63+1)));
+      const step={x,y,value,style,width,size,order,verified:true};
+      entriesWithOwner.push({entry:{steps:[step]},owner:ownerAt(x,y,code)});
+    }
+  }
   const additions=[...(lowerKeys[id] || upperKeys[id] || []),...(additionalKeys[id] || [])].map(([exercise,x,top,values])=>
     ({exercise,x,top,values}));
-  const guides=[...(guideAnswers[id]||[]),...additions].map(guide=>{
+  const guides=[...(guideAnswers[id]||[]),...additions]
+    .filter(guide=>!checked.some(([,code])=>code!=null && code===guide.exercise))
+    .map(guide=>{
     const x=guide.x??.15;
     return {...guide,x,owner:ownerAt(x,guide.top+.006,guide.exercise)};
   }).sort((a,b)=>a.top-b.top || a.x-b.x);
@@ -471,7 +484,10 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
       .flatMap(({entry})=>entry.steps);
     const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
       guide.values.map((value,slot)=>({value,slot,exercise:guide.exercise,top:guide.top,guide})));
-    return [...exact,...guideSteps];
+    const steps=[...exact,...guideSteps];
+    // Keep the original reveal sequence inside each activity.
+    if(checked.length)steps.sort((a,b)=>(a.order??a.top??0)-(b.order??b.top??0));
+    return steps;
   }
   function splitSteps(values) {
     return values.flatMap(value=>{
@@ -553,7 +569,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
       for(const part of step.parts || [resolved || step]){
         const ring=part.style==='ring';
         const underline=part.style==='underline';
-        if(part.x==null || !shown && (ring || underline))continue;
+        if(part.x==null || !shown && (ring || underline || part.verified))continue;
         // A blank can be tapped. A multiple-choice answer has no hit target
         // until it is revealed, so focus and hover cannot give it away.
         const marker=shown?document.createElement('span'):button('',e=>{e.stopPropagation();unlock(entry)});
@@ -575,7 +591,11 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
           }
         }
         if(ring||underline)marker.setAttribute('aria-label',part.value);
-        if(underline)marker.style.width=(.72*String(part.value).length)+'cqw';
+        if(underline)marker.style.width=(part.width?100*part.width:.72*String(part.value).length)+'cqw';
+        if(part.verified && !underline){
+          marker.style.minWidth='0';
+          marker.style.padding='0 .12em';
+        }
         if(!shown)marker.setAttribute('aria-label',(k+1)+'. yanıtı göster');
         layer.append(marker);
       }
