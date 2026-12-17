@@ -1,9 +1,9 @@
 import {playAnswerCue as sound} from './answer-cue.js?v=823';
-import {answersForBook,mediaForBook,boardEditions} from './board-data.js?v=20261217-keys2';
-const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '9', '10', '11', '12'];
+import {answersForBook,mediaForBook,boardEditions} from './board-data.js?v=20261218-v1';
+const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '8c', '9', '10', '11', '12'];
 const gradeTitle = key => ({'4m':'4. Sınıf · MEB','7m':'7. Sınıf · MEB','8m':'8. Sınıf · MEB','11y':'11. Sınıf · Yıldırım','11':'11. Sınıf · Spice Up','12':'12. Sınıf · Notifier'})[key] || key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
-  const enabled = ['2','3','4','5','5c','6','6c','7','7c','8','9','10','11','12'].includes(key);
+  const enabled = ['2','3','4','5','5c','6','6c','7','7c','8','8c','9','10','11','12'].includes(key);
   const target = boardEditions[key] ? `data-book-picker="${key}" aria-haspopup="dialog" aria-expanded="false"` : `data-grade="${key}"`;
   return `<button type="button" ${target} class="${key.endsWith('c') ? 'tb-cyd' : ''}" aria-label="${gradeTitle(key)}" ${enabled ? '' : 'disabled'}>
     <span><strong>${parseInt(key, 10)}.</strong> Sınıf${key.endsWith('c') ? ' ÇYD' : ''}</span>${icon(enabled ? 'arrow' : 'lock')}</button>`;
@@ -613,6 +613,23 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
           media.mountBookMedia(shell, bookMedia, theme, page, area, track=>editionPage(bookMedia.assetBook,track,'audio'));
+          if(bookKey==='8c'){
+            const footer=shell.querySelector('.tb-footer');
+            const addJump=(label,unit,number)=>{
+              const destination=unit?.pages.findIndex(p=>p.number===number);
+              if(!(destination>=0))return;
+              const btn=document.createElement('button');
+              btn.className='tb-listen';btn.type='button';btn.textContent=label;
+              btn.onclick=()=>{theme=unit;moveTo(destination)};
+              footer.insertBefore(btn,footer.querySelector('.tb-zoom'));
+            };
+            for(const n of bookMedia.pages[page.number]?.scripts||[]){
+              addJump('Dinleme metni · '+n,book.themes.find(t=>t.id===112),n);
+            }
+            if(theme.id===112)for(const [n,record] of Object.entries(bookMedia.pages)){
+              if(record.scripts?.includes(page.number))addJump('Etkinlik · '+n,book.themes.find(t=>t.pages.some(p=>p.number===Number(n))),Number(n));
+            }
+          }
           const answers = await answersForBook(bookKey);
           if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
           media.mountActivityAnswers(shell, {answers,bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
@@ -633,7 +650,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261217-keys2').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261218-v1').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -648,7 +665,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         if (bookMedia?.edition || bookMedia?.pdf) status.insertAdjacentHTML('beforeend',extraBooks(bookKey));
         if (bookMedia?.pdf) {
           const fallback = document.createElement('a');
-          fallback.href = bookMedia.pdf + '#page=' + page.number;
+          fallback.href = bookMedia.pdf + '#page=' + (page.pdfPage || page.number);
           fallback.target = '_blank';
           fallback.rel = 'noopener noreferrer';
           fallback.textContent = 'PDF’yi MEB’de aç ↗';
@@ -674,13 +691,13 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     status.textContent = 'Kitap yükleniyor…';
     try {
       if (key !== '2') void answersForBook(key).catch(()=>{});
-      const bundled = ['6c','7c','8','11','11y','12','4m','7m','8m'].includes(key);
+      const bundled = ['6c','7c','8c','8','11','11y','12','4m','7m','8m'].includes(key);
       const [source, remote] = await Promise.all([
         key === '2' ? undefined : mediaCache.get(key) ?? mediaForBook(key).catch(error => {
           if (bundled && key !== '7c') throw error;
         }),
         catalogs.get(key) ?? (bundled ? null : request('teacherBoardCatalog',{book:key})),
-        import('./book-media.js?v=20261217-keys2').then(api=>{media=api;})
+        import('./book-media.js?v=20261218-v1').then(api=>{media=api;})
       ]);
       if (source) mediaCache.set(key,source);
       const catalog = remote ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
@@ -822,7 +839,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   showGrades();
   dialog.showModal();
   // Optional blog deep link: select only an allowed book, then its actual catalog theme.
-  const permitted=['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8m','9','10','11','11y','12'];
+  const permitted=['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8c','8m','9','10','11','11y','12'];
   if(initialSelection && permitted.includes(initialSelection.book) && Number.isInteger(initialSelection.unit) && initialSelection.unit>0 && initialSelection.unit<100){
     await selectBook(initialSelection.book);
     if(isCurrent() && dialog.open && bookKey===initialSelection.book){

@@ -5,7 +5,7 @@
  const state=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null');}catch{return null;}};
  // Blog links carry only a validated book/unit pair; no teacher data or access tokens.
  const publicBoardPendingKey='dm_public_board_pending_v1';
- const validPublicBoard=value=>value&&['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8m','9','10','11','11y','12'].includes(value.book)&&Number.isInteger(value.unit)&&value.unit>0&&value.unit<100;
+ const validPublicBoard=value=>value&&['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8c','8m','9','10','11','11y','12'].includes(value.book)&&Number.isInteger(value.unit)&&value.unit>0&&value.unit<100;
  const publicBoardParams=new URLSearchParams(location.search);
  const publicBoardTarget={book:publicBoardParams.get('board'),unit:Number(publicBoardParams.get('boardUnit')),at:Date.now()};
  if(validPublicBoard(publicBoardTarget)){try{sessionStorage.setItem(publicBoardPendingKey,JSON.stringify(publicBoardTarget));}catch{}}
@@ -942,7 +942,7 @@
     hint.rel='preload';hint.as='style';hint.href=boardCss;
     hint.onerror=()=>hint.remove();document.head.append(hint);
    }
-   const {openBoard}=await import('./teacher-board/board.js?v=20261217-keys2');
+   const {openBoard}=await import('./teacher-board/board.js?v=20261218-v1');
    await openBoard({openLesson,onClose,initialSelection,editionPage:async(book,page,kind)=>{
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
