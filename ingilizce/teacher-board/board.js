@@ -1,4 +1,5 @@
-import { mediaForBook, mountBookMedia, mountActivityAnswers, renderBookPage, extraBooks, seniorLesson, scanCodes, boardEditions } from './book-media.js?v=822';
+import {playAnswerCue as sound} from './answer-cue.js?v=823';
+import {answersForBook,mediaForBook,boardEditions} from './board-data.js?v=823';
 const grades = ['2', '3', '4', '5', '5c', '6', '6c', '7', '7c', '8', '9', '10', '11', '12'];
 const gradeTitle = key => ({'4m':'4. Sınıf · MEB','7m':'7. Sınıf · MEB','8m':'8. Sınıf · MEB','11y':'11. Sınıf · Yıldırım','11':'11. Sınıf · Spice Up','12':'12. Sınıf · Notifier'})[key] || key.replace(/c$/, '') + '. Sınıf' + (key.endsWith('c') ? ' ÇYD' : '');
 function gradeButton(key) {
@@ -49,8 +50,8 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose, initialSelection }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=20261214-board-v821', import.meta.url).href;
-    if (document.querySelector(`link[href="${css}"]`)?.sheet) return resolve();
+    const css = new URL('./board.css?v=823', import.meta.url).href;
+    if (document.querySelector(`link[rel="stylesheet"][href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
     link.href = css;
@@ -62,6 +63,9 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
 
   const dialog = document.createElement('dialog');
   dialog.className = 'teacher-board';
+  const markBoard = () => document.documentElement.classList.toggle('dm-board-presenting',!!document.querySelector('dialog.teacher-board[open]'));
+  const visibility = new MutationObserver(markBoard);
+  visibility.observe(dialog,{attributes:true,attributeFilter:['open']});
   dialog.setAttribute('aria-label', 'Akıllı Tahta Sunumları');
   const previousFocus = document.activeElement;
   const shell = document.createElement('div');
@@ -76,8 +80,10 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   let zoomIndex = 1;
   let positions, positionKey, bookKey;
   const catalogs = new Map();
+  const mediaCache = new Map();
   const volume = () => ({'5a':'1. Kitap','5b':'2. Kitap'})[bookKey] || '';
-  let bookMedia;
+  let bookMedia, media;
+  const extraBooks=key=>media?.extraBooks(key)||'';
   const bookTitle = () => volume() ? '5. Sınıf ÇYD · ' + volume() : gradeTitle(bookKey);
   const sectionName = () => ['4', '7', '8','4m','7m','8m'].includes(bookKey) ? 'Ünite' : 'Tema';
   const supplementTitle = () => bookKey === '4' ? 'Alıştırma ve kartlar' : ['7', '8'].includes(bookKey) ? 'Alıştırmalar' : 'Kesme sayfaları';
@@ -100,7 +106,8 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   let remaining = 300, until = 0, tick;
   function paintClock() {
     const clock = shell.querySelector('[data-clock]');
-    if (!clock) return;
+    clearTimeout(tick);
+    if (!clock || !dialog.open || away) return;
     if (until) {
       remaining = Math.max(0,Math.ceil((until-Date.now())/1000));
       if (!remaining) until = 0;
@@ -110,6 +117,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     const toggle = shell.querySelector('[data-action="timer"]');
     const label = until ? 'Duraklat' : 'Başlat';
     if (toggle.textContent !== label) toggle.textContent = label;
+    if (until) tick=setTimeout(paintClock,Math.max(50,until-Date.now()-(remaining-1)*1000+5));
   }
   function lessonTools() {
     return `<aside class="tb-lesson${folded?' tb-folded':''}" aria-label="Ders araçları">
@@ -125,6 +133,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     cleanupTool?.();
     cleanupTool = null;
     dialog.showModal();
+    paintClock();
     layoutPage();
     const stage = shell.querySelector('.tb-stage');
     stage.scrollTo(...savedScroll);
@@ -134,11 +143,12 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   dialog.resumeLesson = resume;
   async function visit(route) {
     if (away || !openLesson || !shell.querySelector('.tb-lesson')) return;
-    if(parseInt(bookKey,10)>=11)return seniorLesson(shell,bookKey,theme,route);
+    if(parseInt(bookKey,10)>=11)return media.seniorLesson(shell,bookKey,theme,route);
     const stage = shell.querySelector('.tb-stage');
     savedScroll = [stage.scrollLeft,stage.scrollTop];
     wasFull = document.fullscreenElement === surface;
     away = true;
+    clearTimeout(tick);
     if (wasFull) await document.exitFullscreen().catch(()=>{});
     if (!isCurrent() || !dialog.open) return;
     dialog.close();
@@ -331,32 +341,60 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       </main>`;
   }
 
-  async function pageSource(page) {
-    if(bookMedia?.edition) return editionPage(bookMedia.assetBook||bookKey,page.number);
-    if(bookMedia?.pdf) return renderBookPage(bookMedia.pdf,page);
-    return (await request('teacherBoardPage',{book:bookKey,page:page.number})).url;
+  // Cache only in this authenticated dialog. Share requests during rapid zoom and navigation.
+  const pendingPages = new Map();
+  let disposed=false;
+  function releasePage(key) {
+    const old=pageUrls.get(key);
+    if(old?.owned)URL.revokeObjectURL(old.url);
+    pageUrls.delete(key);
   }
-
-  function renderInk() {
-    const canvas = dialog.querySelector('canvas');
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    for (const stroke of strokes()) {
-      ctx.globalAlpha = stroke.marker ? .28 : 1;
-      ctx.strokeStyle = ctx.fillStyle = stroke.color;
-      ctx.lineWidth = stroke.thickness * (stroke.marker ? 3 : 1);
-      ctx.lineCap = ctx.lineJoin = 'round';
-      ctx.beginPath();
-      const [first, ...rest] = stroke.points;
-      ctx.moveTo(first[0], first[1]);
-      for (const [x, y] of rest) ctx.lineTo(x, y);
-      if (!rest.length) {
-        ctx.arc(first[0], first[1], ctx.lineWidth / 2, 0, Math.PI * 2);
-        ctx.fill();
-      } else ctx.stroke();
+  async function pageSource(page) {
+    const key=bookKey+'/'+page.number;
+    const cached=pageUrls.get(key);
+    if(cached && cached.expires>Date.now()){
+      pageUrls.delete(key); pageUrls.set(key,cached);
+      return cached.url;
     }
-    ctx.globalAlpha = 1;
+    if(pendingPages.has(key))return pendingPages.get(key);
+    const source=bookMedia?.edition ? editionPage(bookMedia.assetBook||bookKey,page.number)
+      : bookMedia?.pdf ? media.renderBookPage(bookMedia.pdf,page)
+      : request('teacherBoardPage',{book:bookKey,page:page.number}).then(data=>data.url);
+    const pending=Promise.resolve(source).then(data=>{
+      if(disposed||!isCurrent())throw Error('Oturum sona erdi.');
+      const owned=data instanceof Blob;
+      const url=owned?URL.createObjectURL(data):data;
+      releasePage(key);
+      while(pageUrls.size>=6)releasePage(pageUrls.keys().next().value);
+      pageUrls.set(key,{url,owned,expires:Date.now()+(owned?300000:60000)});
+      return url;
+    }).finally(()=>pendingPages.delete(key));
+    pendingPages.set(key,pending);
+    return pending;
+  }
+  function drawStroke(ctx,stroke) {
+    ctx.globalAlpha=stroke.marker ? .28 : 1;
+    ctx.strokeStyle=ctx.fillStyle=stroke.color;
+    ctx.lineWidth=stroke.thickness*(stroke.marker?3:1);
+    ctx.lineCap=ctx.lineJoin='round';
+    const points=stroke.points;
+    ctx.beginPath();
+    ctx.moveTo(points[0][0],points[0][1]);
+    if(points.length===1){
+      ctx.arc(points[0][0],points[0][1],ctx.lineWidth/2,0,Math.PI*2);
+      ctx.fill();
+    }else{
+      for(let i=1;i<points.length;i++)ctx.lineTo(points[i][0],points[i][1]);
+      ctx.stroke();
+    }
+    ctx.globalAlpha=1;
+  }
+  function renderInk() {
+    const canvas=shell.querySelector('.tb-original canvas');
+    if(!canvas)return;
+    const ctx=canvas.getContext('2d');
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    for(const stroke of strokes())drawStroke(ctx,stroke);
   }
 
   function layoutPage() {
@@ -461,16 +499,16 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         <button type="button" data-action="zoom-in" aria-label="Yakınlaştır" ${zoomIndex === zoomLevels.length - 1 ? 'disabled' : ''}>${icon('plus')}</button>
       </div>
     </footer>`;
-    clearInterval(tick);
+    clearTimeout(tick);
     if (shell.querySelector('.tb-lesson')) {
       paintClock();
-      tick = setInterval(paintClock, 500);
+
     }
     dialog.querySelector('[data-thickness]').value = String(thickness);
     syncTool();
     layoutPage();
-    renderInk();
-    const canvas = dialog.querySelector('canvas');
+    if(strokes().length)renderInk();
+    const canvas = shell.querySelector('.tb-original canvas');
     const stage = dialog.querySelector('.tb-stage');
     let pan;
     stage.onpointerdown = e => {
@@ -484,60 +522,87 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       stage.scrollTop = pan[1] - e.clientY;
     };
     stage.onlostpointercapture = () => { pan = null; };
-    const point = e => {
-      const rect = canvas.getBoundingClientRect();
-      return [(e.clientX - rect.left) * canvas.width / rect.width, (e.clientY - rect.top) * canvas.height / rect.height];
-    };
-    function eraseAt([x, y]) {
-      const list = strokes();
-      const hit = list.findLastIndex(stroke => stroke.points.some(([sx, sy]) => Math.hypot(sx-x, sy-y) < 24 + stroke.thickness));
-      if (hit >= 0) list.splice(hit, 1);
-    }
-    canvas.onpointerdown = e => {
-      if (['focus', 'hand'].includes(tool) || !e.isPrimary || e.button !== 0) return;
-      canvas.setPointerCapture(e.pointerId);
-      if (tool === 'erase') {
-        erasing = true;
-        eraseAt(point(e));
-      } else {
-        currentStroke = { color, thickness, marker: tool === 'marker', points: [point(e)] };
-        strokes().push(currentStroke);
+    let preview,frame=0,bounds,activePointer=null,inkStroke;
+    function paintActive(){
+      frame=0;
+      if(loadId!==pageLoad||!canvas.isConnected)return;
+      if(erasing){renderInk();return;}
+      if(!inkStroke)return;
+      if(!preview){
+        preview=canvas.cloneNode(false);
+        preview.style.pointerEvents='none';
+        preview.setAttribute('aria-hidden','true');
+        canvas.after(preview);
       }
-      renderInk();
+      const ctx=preview.getContext('2d');
+      ctx.clearRect(0,0,preview.width,preview.height);
+      drawStroke(ctx,inkStroke);
+    }
+    function collect(e){
+      const x=(e.clientX-bounds.left)*canvas.width/bounds.width;
+      const y=(e.clientY-bounds.top)*canvas.height/bounds.height;
+      if(inkStroke)inkStroke.points.push([x,y]);
+      else if(erasing){
+        const list=strokes();
+        let i=list.length-1;
+        for(;i>=0;i--){
+          const radius=24+list[i].thickness;
+          if(list[i].points.some(([sx,sy])=>(sx-x)**2+(sy-y)**2<radius*radius))break;
+        }
+        if(i<0)return;
+        list.splice(i,1);
+      }
+      if(!frame)frame=requestAnimationFrame(paintActive);
+    }
+    canvas.onpointerdown=e=>{
+      if(['focus','hand'].includes(tool)||!e.isPrimary||e.button!==0||activePointer!==null)return;
+      bounds=canvas.getBoundingClientRect();
+      activePointer=e.pointerId;
+      canvas.setPointerCapture(activePointer);
+      erasing=tool==='erase';
+      if(!erasing){
+        currentStroke=inkStroke={color,thickness,marker:tool==='marker',points:[]};
+        strokes().push(inkStroke);
+      }
+      collect(e);
     };
-    canvas.onpointermove = e => {
-      if (!canvas.hasPointerCapture(e.pointerId)) return;
-      if (currentStroke) currentStroke.points.push(point(e));
-      if (erasing) eraseAt(point(e));
-      renderInk();
+    canvas.onpointermove=e=>{
+      if(activePointer!==e.pointerId||loadId!==pageLoad)return;
+      const events=e.getCoalescedEvents?.();
+      if(events?.length)for(const item of events)collect(item);
+      else collect(e);
     };
-    canvas.onlostpointercapture = () => { currentStroke = null; erasing = false; };
+    canvas.onlostpointercapture=e=>{
+      if(e.pointerId!==activePointer)return;
+      cancelAnimationFrame(frame);frame=0;activePointer=null;
+      if(preview){
+        preview.getContext('2d').clearRect(0,0,canvas.width,canvas.height);
+      }
+      if(loadId!==pageLoad)return;
+      if(inkStroke)drawStroke(canvas.getContext('2d'),inkStroke);
+      else if(erasing)renderInk();
+      currentStroke=inkStroke=null;erasing=false;
+    };
     const cacheKey = bookKey + '/' + page.number;
     const status = dialog.querySelector('.tb-page-status');
-    const img = dialog.querySelector('img');
+    const img = shell.querySelector('.tb-original img');
     try {
-      let signedPage = pageUrls.get(cacheKey);
-      if (!signedPage || signedPage.expires < Date.now()) {
-        const url = await pageSource(page);
-        if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-        if (pageUrls.size >= 12) pageUrls.delete(pageUrls.keys().next().value);
-        signedPage = { url, expires: Date.now() + 60000 };
-        pageUrls.set(cacheKey, signedPage);
-      }
-      if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-      img.src = signedPage.url;
+      const url=await pageSource(page);
+      if(loadId!==pageLoad||!dialog.open||!isCurrent())return;
+      img.decoding='async';
+      img.src=url;
       await img.decode();
       if (loadId === pageLoad && dialog.open && isCurrent()) {
         status.hidden = true;
         rememberPage();
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
-          mountBookMedia(shell, bookMedia, theme, page, area, track=>editionPage(bookMedia.assetBook,track,'audio'));
-          const sound = await import('./grade2.js?v=20261214-board-v821').then(module => module.playAnswerCue).catch(()=>()=>{});
+          media.mountBookMedia(shell, bookMedia, theme, page, area, track=>editionPage(bookMedia.assetBook,track,'audio'));
+          const answers = await answersForBook(bookKey);
           if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
-          mountActivityAnswers(shell, {bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
+          media.mountActivityAnswers(shell, {answers,bookKey, page, area, theme, teacherAnswers, layoutPage, sound,
             source: number => pageSource({number,width:page.width})});
-          if (bookKey==='12' && !bookMedia.pages[page.number]?.qr?.length) void scanCodes(shell,img,page,theme,area);
+          if (bookKey==='12' && !bookMedia.pages[page.number]?.qr?.length) void media.scanCodes(shell,img,page,theme,area);
         }
         if (bookKey !== '2' || page.supplement || page.number < 11 || page.number > 106) {
           if (area) {
@@ -553,7 +618,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261214-board-v821').then(({attachGrade2}) => {
+          import('./grade2.js?v=823').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -561,8 +626,9 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
         }
       }
     } catch {
-      pageUrls.delete(cacheKey);
-      if (loadId === pageLoad) {
+      if (loadId === pageLoad && dialog.open) {
+        releasePage(cacheKey);
+        status.hidden=false;
         status.innerHTML = '<button type="button" data-action="retry">Sayfa açılamadı · Tekrar dene</button>';
         if (bookMedia?.edition || bookMedia?.pdf) status.insertAdjacentHTML('beforeend',extraBooks(bookKey));
         if (bookMedia?.pdf) {
@@ -592,10 +658,17 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     }
     status.textContent = 'Kitap yükleniyor…';
     try {
-      const source = key === '2' ? undefined : await mediaForBook(key).catch(error => {
-        if (['6c','8','11','11y','12','4m','7m','8m'].includes(key)) throw error;
-      });
-      const catalog = catalogs.get(key) ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
+      if (key !== '2') void answersForBook(key).catch(()=>{});
+      const bundled = ['6c','7c','8','11','11y','12','4m','7m','8m'].includes(key);
+      const [source, remote] = await Promise.all([
+        key === '2' ? undefined : mediaCache.get(key) ?? mediaForBook(key).catch(error => {
+          if (bundled && key !== '7c') throw error;
+        }),
+        catalogs.get(key) ?? (bundled ? null : request('teacherBoardCatalog',{book:key})),
+        import('./book-media.js?v=823').then(api=>{media=api;})
+      ]);
+      if (source) mediaCache.set(key,source);
+      const catalog = remote ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });
       if (loadId !== pageLoad || !dialog.open || !isCurrent()) return;
       if (!catalog.themes?.length || Number(catalog.grade) !== parseInt(key, 10)) throw Error('Kitap yüklenemedi.');
       catalogs.set(key, catalog);
@@ -714,13 +787,17 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     }
   }, 1000);
   function destroy() {
+    disposed=true;
+    for(const key of pageUrls.keys())releasePage(key);
     clearInterval(guard);
-    clearInterval(tick);
+    clearTimeout(tick);
     cleanupTool?.();
     resize.disconnect();
     if (document.fullscreenElement === surface) document.exitFullscreen().catch(() => {});
     surface.querySelector('.tb-edition-picker[open]')?.close();
     dialog.remove();
+    visibility.disconnect();
+    markBoard();
     if (isCurrent()) onClose?.();
     previousFocus?.focus();
   }

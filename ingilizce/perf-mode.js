@@ -250,7 +250,7 @@
     maxDpr,
     gameDpr,
     isGamePlaying: () => gamePlaying,
-    pausePortalUpdates: () => browserMode && gamePlaying,
+    pausePortalUpdates: () => (browserMode && gamePlaying) || docEl.classList.contains("dm-board-presenting"),
     syncGameState: scheduleSync
   };
 })();

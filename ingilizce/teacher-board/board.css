@@ -80,7 +80,7 @@
 .tb-pen-settings input::-webkit-color-swatch { border: 1px solid #141b3433; border-radius: 11px; }
 .tb-pen-settings input::-moz-color-swatch { border: 1px solid #141b3433; border-radius: 11px; }
 .tb-pen-settings select { font-size: 11px; min-height: 28px; padding: 2px 4px; }
-.tb-stage { flex: 1; min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
+.tb-stage { contain:layout paint; flex: 1; min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin; overscroll-behavior: contain; }
 .tb-paper-space { display: grid; place-items: center; width: max-content; min-width: 100%; min-height: 100%; padding: 12px; }
 .tb-paper { position: relative; overflow: hidden; background: white; box-shadow: 0 8px 24px #18274b26; }
 .tb-original { position: absolute; }
@@ -508,7 +508,7 @@ dialog.teacher-board:not([open]) { display:none!important; }
 .tb-footer .g2-single .g2-step:not(:disabled)::after {
  content:''; position:absolute; top:-60%; bottom:-60%; left:-40%; width:30%; pointer-events:none;
  background:linear-gradient(90deg,transparent,#fff7,transparent); transform:skewX(-20deg);
- animation:tb-reveal-shine 3.6s ease-in-out infinite;
+ animation:tb-reveal-shine 3.6s ease-in-out 1;
 }
 @keyframes tb-reveal-shine { 0%,62%{left:-40%} 97%,100%{left:125%} }
 .teacher-board .tb-footer .g2-single .g2-step:disabled { background:#19664f; border-color:#92c9b7; box-shadow:0 2px 0 #0c4737; }

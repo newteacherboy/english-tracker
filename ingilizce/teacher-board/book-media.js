@@ -1,34 +1,8 @@
-import { answerSteps } from './answer-steps.js?v=821';
-import { guideAnswers, pageBlanks } from './guide-answers.js?v=822';
-import { lowerKeys, placedKeys } from './keys-lower.js?v=822';
-import { upperKeys } from './keys-upper.js?v=822';
-let catalogPromise;
-export const boardEditions = {
-  '4': [['4m','MEB Kitabı'], ['4','Pasifik Yayınları']],
-  '5c': [['5a','1. Kitap','Temalar 1–8'], ['5b','2. Kitap','Temalar 9–16']],
-  '7': [['7m','MEB Kitabı'], ['7','Bilim ve Kültür Yayınları']],
-  '8': [['8m','MEB Kitabı'], ['8','Bilim ve Kültür Yayınları']],
-  '11': [['11','Spice Up · MEB'], ['11y','Yıldırım Yayınları']]
-};
+import {boardEditions,mediaForBook} from './board-data.js?v=823';
+export {boardEditions,mediaForBook};
 const pdfDocuments = new Map();
 const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
 let pdfEngine;
-
-export async function mediaForBook(book) {
-  if (['8','11','11y','12','4m','7m','8m','7c'].includes(book)) {
-    const response=await fetch(new URL('./edition-'+(book==='8'?'8bk':book)+'.json?v=821',import.meta.url));
-    if(!response.ok)throw Error('Kitap dizini yüklenemedi.');
-    return {...await response.json(),edition:book!=='7c'};
-  }
-  catalogPromise ??= fetch(new URL('./book-media-index.json?v=816', import.meta.url))
-    .then(response => {
-      if (!response.ok) throw Error('Kitap kaynakları yüklenemedi.');
-      return response.json();
-    }).catch(error => { catalogPromise = null; throw error; });
-
-  const data = (await catalogPromise)[book] || {pages:{},units:{}};
-  return {...data,book};
-}
 
 async function openPdf(source) {
   if (!pdfDocuments.has(source)) {
@@ -67,7 +41,9 @@ export async function renderBookPage(source, page) {
   canvas.width = Math.ceil(viewport.width);
   canvas.height = Math.ceil(viewport.height);
   await original.render({canvasContext: canvas.getContext('2d'), viewport}).promise;
-  return canvas.toDataURL('image/webp', .92);
+  try {
+    return await new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(Error('PDF sayfası oluşturulamadı.')),'image/webp',.92));
+  } finally { canvas.width=canvas.height=0; original.cleanup?.(); }
 }
 
 function button(label, action) {
@@ -375,8 +351,9 @@ function reference(key,n){
   if(key==='8' && [9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,2,3,4,5,6,7,8].includes(n))return 'https://www.testyurdu.com/8-sinif-ingilizce-ders-kitabi-cevaplari-bilim-ve-kultur-yayinlari/sayfa-'+n+'/';
   return grouped[key]?.find(([a,b])=>n>=a&&n<=b)?.[2];
 }
-export function mountActivityAnswers(shell,{bookKey,page,area,theme,teacherAnswers,layoutPage,sound,source}){
+export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teacherAnswers,layoutPage,sound,source}){
   const footer=shell.querySelector('.tb-footer'), workspace=shell.querySelector('.tb-workspace');
+  const {pageBlanks={},answerSteps={},guideAnswers={},placedKeys={},lowerKeys={},upperKeys={}}=answers;
   const id=bookKey+'/'+page.number, index=page.areas.indexOf(area);
   const group=document.createElement('div');
   group.className='g2-actions g2-single tb-practice';
@@ -877,7 +854,7 @@ export async function seniorLesson(shell,bookKey,theme,route){
     function solved(){
       prompt.textContent='✓ '+w;
       tray.replaceChildren(button(index+1===terms.length?'Baştan başla':'Sonraki',()=>{index=(index+1)%terms.length;next()}));
-      import('./grade2.js?v=20261214-board-v815').then(m=>m.playAnswerCue()).catch(()=>{});
+      import('./answer-cue.js?v=823').then(m=>m.playAnswerCue()).catch(()=>{});
     }
     if(route==='games'){
       for(const item of shuffled([w,...shuffled(terms.filter(a=>a!==w)).slice(0,3)])){
