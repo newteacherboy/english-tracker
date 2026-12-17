@@ -15,7 +15,8 @@ Deno.serve(async req=>{
     if(typeof t!=='string'||!t||t.length>2048) return fail(401);
     const audio = kind==='audio';
     const books = ['4m','7m','8m','11','11y','12','8bk'];
-    if(typeof book!=='string'||!books.includes(book)||!Number.isInteger(page)||page<1||page>(audio?54:200)||audio&&book!=='8bk') return fail(400);
+    const limit=audio ? (book==='4'?67:book==='7'?47:book==='8bk'?54:0) : books.includes(book)?200:0;
+    if(typeof book!=='string'||!Number.isInteger(page)||page<1||page>limit) return fail(400);
     // Delegate session expiry, smartboard scope and teacher role to the existing board gate.
     const gate = await fetch(base+'/functions/v1/diji-api',{
       method:'POST',headers:{'Content-Type':'application/json'},
@@ -49,4 +50,3 @@ Deno.serve(async req=>{
     return new Response(bytes,{headers:{...headers,'Content-Type':audio?'audio/mpeg':'image/webp'}});
   }catch{return fail(503);}
 });
-

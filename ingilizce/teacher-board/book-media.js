@@ -1,7 +1,7 @@
 import {verifiedAnswers} from './verified-answers.js?v=20261217-elt1';
 import {additionalKeys,printedTargets} from './additional-keys.js?v=20261217-elt1';
 import {blankTargets,matchBlanks} from './blank-targets.js?v=824';
-import {boardEditions,mediaForBook} from './board-data.js?v=20261217-elt1';
+import {boardEditions,mediaForBook} from './board-data.js?v=20261218-v1';
 export {boardEditions,mediaForBook};
 const pdfDocuments = new Map();
 const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
@@ -38,7 +38,7 @@ async function openPdf(source) {
 }
 export async function renderBookPage(source, page) {
   const documentPdf = await openPdf(source);
-  const original = await documentPdf.getPage(page.number);
+  const original = await documentPdf.getPage(page.pdfPage || page.number);
   const viewport = original.getViewport({scale: page.width / original.getViewport({scale: 1}).width});
   const canvas = document.createElement('canvas');
   canvas.width = Math.ceil(viewport.width);
@@ -203,7 +203,7 @@ export function mountBookMedia(shell, data, theme, page, area, loadTrack) {
     const candidates = (current?.media ?? []).filter(item => caption && captionKey(item.title) === caption);
     const matching = new Map(candidates.map(item => [item.url, item]));
     const replacement = material.url === material.eba && matching.size === 1 ? candidates[0] : null;
-    const record = material.track && loadTrack ? {...material,url:'track:'+material.track,loadTrack}
+    const record = material.track && loadTrack ? {...material,alt:material.url,url:'track:'+material.track,loadTrack}
       : replacement ? {...material,...replacement} : material;
     const clickableCaption = record.listenRect && isInArea(record.listenRect);
     if (isInArea(record.rect)) materialLink(record, record.rect, 'g2-qr');
@@ -212,7 +212,7 @@ export function mountBookMedia(shell, data, theme, page, area, loadTrack) {
   }
   records.unshift(...current?.media ?? []);
   const folders={'11':'1GUX-sZlDmSSMisf18E-6OYilS_dEtRXW','11y':'1yJCcTFMXE5A8L3UjCK3FJx8tm75ZPalj','12':'1ZmZuhxp5397qFX2yRZSI8Ujy1YBA--xM'};
-  const clip = data?.assetBook==='8bk' ? undefined : folders[data?.book]||bundles[data?.book]?.[theme.id-1];
+  const clip = ['8bk','4','7'].includes(data?.assetBook) ? undefined : folders[data?.book]||bundles[data?.book]?.[theme.id-1];
   if (clip) records.push(clip.length === 11 ?
     {title:theme.title+' · '+(Number(data.book)<7?'Digital Story':'Ünite kaydı'),url:'https://www.youtube-nocookie.com/embed/'+clip} :
     {title:theme.title+' · Kayıtlar',url:'https://drive.google.com/embeddedfolderview?id='+clip+'#list',alt:'https://drive.google.com/drive/folders/'+clip});
@@ -356,7 +356,7 @@ function reference(key,n){
 }
 export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,theme,teacherAnswers,layoutPage,sound,source}){
   const footer=shell.querySelector('.tb-footer'), workspace=shell.querySelector('.tb-workspace');
-  const {readyTargets={},pageBlanks={},answerSteps={},guideAnswers={},placedKeys={},lowerKeys={},upperKeys={}}=tables;
+  const {uploadedKeys={},readyTargets={},pageBlanks={},answerSteps={},guideAnswers={},placedKeys={},lowerKeys={},upperKeys={}}=tables;
   const id=bookKey+'/'+page.number, index=page.areas.indexOf(area);
   const group=document.createElement('div');
   group.className='g2-actions g2-single tb-practice';
@@ -437,10 +437,32 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
   }
   const additions=[...(lowerKeys[id] || upperKeys[id] || []),...(additionalKeys[id] || []).filter(([code])=>!lowerKeys[id]?.some(row=>row[0]===code))].map(([exercise,x,top,values])=>
     ({exercise,x,top,values}));
-  const guides=[...(guideAnswers[id]||[]),...additions]
+  const imported=uploadedKeys[id]||[];
+  const printedArea = guide => {
+    const code=String(guide.exercise).toLowerCase();
+    const exact=page.areas.filter(item=>activityCode(item)===code);
+    if(exact.length===1)return exact[0];
+    const parent=/^(\d+)[a-z]$/.exec(code)?.[1];
+    if(parent){
+      const group=page.areas.filter(item=>activityCode(item)===parent);
+      if(group.length===1)return group[0];
+    }
+    return page.areas.length===1?page.areas[0]:null;
+  };
+  const guides=[...(guideAnswers[id]||[]),...additions,...imported]
     .filter(guide=>!checked.some(([,code])=>code!=null && code===guide.exercise))
     .map(guide=>{
     const x=guide.x??.15;
+    if(guide.byCode){
+      const item=printedArea(guide);
+      if(item){
+        const [l,t,w,h]=item.rect;
+        const peers=imported.filter(g=>g.byCode && printedArea(g)===item);
+        const fraction=(peers.indexOf(guide)+.1)/peers.length;
+        return {...guide,x:l+w*.11,top:t+fraction*h,owner:page.areas.indexOf(item)};
+      }
+      return {...guide,x,owner:-1};
+    }
     return {...guide,x,owner:ownerAt(x,guide.top+.006,guide.exercise)};
   }).sort((a,b)=>a.top-b.top || a.x-b.x);
   const paper=shell.querySelector('.tb-original');
@@ -452,6 +474,16 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     const start=Math.max(t,guide.top);
     const next=guides.find(g=>g.top>start+.012 && g.x>=l && g.x<l+w);
     const bottom=Math.min(t+h,next?.top??1);
+    if(guide.blanks){
+      const points=guide.blanks.map(([x,y,width],i)=>{
+        const value=guide.values[i].split(' · ').at(-1);
+        const size=Math.min(.018,width/(value.length*.6+1));
+        return size>=.009?{x,y,value,style:'blank',size}:null;
+      });
+      matches.set(guide,points);
+      return points;
+    }
+    if(guide.byCode && guide.owner===-1 || /^(Time to Remember|Consolidation)/.test(guide.exercise))return [];
     const ready=readyTargets[id+'/'+guide.exercise];
     if(ready){
       const points=guide.values.map((label,k)=>{
@@ -633,7 +665,9 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     answerLine.hidden=!plain;
     answerLine.replaceChildren();
     if(plain){
-      answerLine.textContent=plain+' ';
+      answerLine.style.maxHeight='45%';
+      answerLine.style.overflowY='auto';
+      answerLine.textContent=(lastAnswer.step.guide?.source?'Etkinlik '+lastAnswer.step.exercise+'\n':'')+plain+' ';
       answerLine.append(button('Boşluğa yerleştir',e=>{e.stopPropagation();place()}));
     }
     reposition.hidden=!lastAnswer || lastAnswer.step.x!=null || !!lastAnswer.step.parts;
@@ -817,7 +851,7 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
   panel.append(back,reset,reposition,game,compare,editor);
   const solution=group.querySelector('a');
   if(solution&&keyUrl)panel.append(solution);
-  const archive=footer.querySelector('.tb-listen');
+  const archive=footer.querySelector('a.tb-listen');
   if(archive && footer.querySelector('.tb-media-button'))panel.append(archive);
   panel.onclick=()=>more.open=false;
   group.append(example,more);
