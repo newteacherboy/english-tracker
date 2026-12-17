@@ -200,7 +200,7 @@ let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
 let dmWorksheetStyle,dmWorksheetAssets,dmThemePackAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
- return !!teacherToken&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&token()===teacherToken;
+ return !!teacherToken&&window.dmTeacherPortalMode&&token()===teacherToken;
 }
 function dmOpenWorksheet(fromHome=false,book=null){
  const ownerToken=token();

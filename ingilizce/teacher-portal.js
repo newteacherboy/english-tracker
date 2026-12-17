@@ -618,7 +618,7 @@
    dock=document.createElement('nav');dock.id='tpTeacherDock';dock.setAttribute('aria-label','Öğretmen menüsü');
    const tabs=[
     ['home','home','Ana Sayfa'],['games','games','Oyunlar'],['study','book','Konu Anlat'],
-    ...(!smartboardMode?[['homework','clipboard','Ödev Ver/Verilenler']]:[]),['league','trophy','Sınıfım'],
+    ['homework','clipboard','Ödev Ver/Verilenler'],['league','trophy','Sınıfım'],
     ...(canOpenBoard()?[['presentations','book','Akıllı Tahta Sunumları']]:[])
    ];
    dock.innerHTML=tabs.map(([route,icon,label])=>
@@ -804,7 +804,7 @@
  }
  let preparingTools=null;
  function canOpenBoard(){
-  return mode&&!smartboardMode&&!!state()?.teacherToken;
+  return mode&&!!state()?.teacherToken;
  }
  // Apply the book defaults once per setup, before the teacher makes a selection.
  function watchLessonGames(grade,unit,isCurrent){
