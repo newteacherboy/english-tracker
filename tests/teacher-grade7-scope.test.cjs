@@ -56,3 +56,29 @@ test('classic classroom verification accepts the exact new unit questions and re
 });
 
 test('teacher home, homework and non-game views retain the original student bank',()=>{const w=teacher();w.dmTeacherGrade7Games=false;assert.equal(w.masterKelimeHavuzu,original);w.dmTeacherGrade7Games=true;assert.equal(w.masterKelimeHavuzu.filter(x=>x.sinif===7).length,490);w.dmTeacherGrade7Games=false;assert.equal(w.masterKelimeHavuzu,original);});
+
+test('worksheet uses the ten printed units without switching the teacher into game mode',async()=>{
+ const w=teacher();
+ w.dmTeacherGrade7Games=false;
+ const vocab=require('../ingilizce/teacher-activity-vocabulary.js');
+ const questions=require('../ingilizce/teacher-worksheet-questions.js');
+ const rows=w.dmTeacherWorksheetRows();
+ assert.equal(w.masterKelimeHavuzu,original);
+ assert.equal(rows[0],original[0]);
+ assert.deepEqual(vocab.catalog(rows).find(g=>g.grade===7).units,[1,2,3,4,5,6,7,8,9,10]);
+ const titles=['Appearance and Personality','Sports','Biographies','Wild Animals','Television','Celebrations','Dreams','Public Buildings','Environment','Planets'];
+ for(const [i,title] of titles.entries()){
+  const units=[i+1];
+  assert.equal(rows.find(r=>r.sinif===7&&r.unite===units[0]).unit_name,title);
+  const words=await vocab.loadWords({rows,grade:7,units});
+  const types=['enTr','trEn'];
+  const pool=questions.makeTypedPool(words,{grade:7,selectedTypes:types});
+  const set=questions.takeTyped(pool,units,10,types);
+  assert.equal(set.length,10,title);
+  assert.ok(set.every(q=>q.unit===i+1),title);
+ }
+ w.dmTeacherGrade7Games=true;
+ assert.equal(w.masterKelimeHavuzu,rows);
+ w.dmTeacherPortalMode=false;
+ assert.equal(w.dmTeacherWorksheetRows(),original);
+});

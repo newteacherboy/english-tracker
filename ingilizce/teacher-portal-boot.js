@@ -142,11 +142,16 @@
  let rawBank=window.masterKelimeHavuzu,mergedBank=null,mergedSource=null;
  // The legacy loader writes fresh/cache arrays asynchronously. Keep those arrays untouched.
  // Only this teacher document sees the replacement, including later loader refreshes.
+ function teacherSchoolRows(){
+  if(!window.dmTeacherPortalMode||!Array.isArray(rawBank)||!rawBank.length)return rawBank;
+  if(mergedSource!==rawBank){mergedSource=rawBank;mergedBank=[...rawBank.filter(w=>Number(w.sinif??w.class_no)!==7),...grade7Rows];}
+  return mergedBank;
+ }
+ // Worksheets use the printed curriculum even when opened outside classroom games.
+ window.dmTeacherWorksheetRows=teacherSchoolRows;
  Object.defineProperty(window,'masterKelimeHavuzu',{configurable:true,enumerable:previousBank?.enumerable??true,
-  get(){if(!window.dmTeacherPortalMode||!window.dmTeacherGrade7Games||!Array.isArray(rawBank)||!rawBank.length)return rawBank;
-   if(mergedSource!==rawBank){mergedSource=rawBank;mergedBank=[...rawBank.filter(w=>Number(w.sinif??w.class_no)!==7),...grade7Rows];}
-   return mergedBank;
-  },set(value){if(value===mergedBank)return;rawBank=value;mergedSource=null;mergedBank=null;}
+  get(){return window.dmTeacherGrade7Games?teacherSchoolRows():rawBank;},
+  set(value){if(value===mergedBank)return;rawBank=value;mergedSource=null;mergedBank=null;}
  });
  // END TEACHER GRADE 7 BANK
 
