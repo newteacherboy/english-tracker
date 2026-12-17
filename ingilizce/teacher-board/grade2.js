@@ -1,4 +1,4 @@
-import { viewMedia } from './book-media.js?v=823';
+import { viewMedia } from './book-media.js?v=20261217-keys2';
 // English Year 2, 136-page edition. Positions use the full page, never the viewport.
 // Each target is [centreX, centreY, answer, width, height, font size].
 import {playAnswerCue} from './answer-cue.js?v=823';
@@ -38,7 +38,24 @@ add(19,0,'Günler treni','Pembe harfleri oku. Pazartesiden başlayarak sırayla 
 add(21,0,'Çizgiyi izle','İkinci soru kişiyi, dördüncü soru yeri soruyor.',[[170,223,'pupil',72,14],[150,239,'it is',72,14],[188,255,'classroom',72,14]],'lines');
 add(22,0,'Öğretmeni bul','Ruby öğretmenini hangi cümlede tanıtıyor?',[[39,152,'',24],[133,152,mark,24],[213,152,'',24]],'tick');
 add(22,1,'Metinden bul','Bobby ve Mrs Tosby isimlerinden sonra gelen cümleleri oku.',[[197,336,'Bobby',38],[262,356,'garden',44],[270,376,'library',38]],'ring');
-add(23,1,'Yer mi, kişi mi?','Okulda gidebileceğin yerleri ve tanışacağın kişileri iki gruba ayır.',[],'guide',['Places → library, classroom, garden, canteen','People → teacher, headmaster, pupil']);
+// Year 2, p. 23. The first example in each column is already printed.
+// Follow the bends of the word trail on the 617 × 871 reference page.
+const trail = [
+ ['garden','M158 132 Q210 108 248 146',202,130],
+ ['library','M185 377 Q191 427 233 458',203,415],
+ ['headmaster','M337 488 Q399 425 286 355',352,432],
+ ['girl','M272 286 L302 247',287,265],
+ ['teacher','M327 229 Q358 207 355 142',346,187],
+ ['canteen','M407 235 Q374 299 393 352',390,292],
+ ['lunch hall','M499 489 Q592 461 513 389',544,448],
+ ['friend','M480 292 L548 233',514,264]
+];
+add(23,0,'Gizli sözcükler','Tavşandan havuca doğru harfleri izle.',
+ trail.map(([word,,x,y])=>[x/2,y/2,word,30,24]),'trail');
+add(23,1,'Yer mi, kişi mi?','Sözcükleri yer ve kişi olarak gruplandır.',[
+ ...column(93,330,['garden','library','canteen','lunch hall'],15.5,73,14,10),
+ ...column(222,330,['headmaster','girl','teacher','friend'],15.5,73,14,10)
+]);
 add(33,0,'1’den 20’ye','Bir sayı seç. İngilizcesini söyle, ardından bir sonraki sayıyı bul.',Array.from({length:20},(_,i)=>[48+i%5*52,104+Math.floor(i/5)*43,'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty'.split(' ')[i],46,39]),'ring');
 add(38,1,'Sınıf eşyaları','Resimleri yukarıdaki metinlerde geçen isimlerle karşılaştır.',[
  ...row(124,344,['pencil','board','window'],58,51,15,8),...row(66,399,['crayons','door','book','sharpener'],58,51,15,8)]);
@@ -363,9 +380,9 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
  const n=page.number;
  const {hint,targets,mode,examples}=activity(page,index,area);
  const guide=mode==='guide',talk=mode==='talk';
- const sample=guide||talk||n===94&&index===1||n===96;
+ const sample=guide||talk;
  const total=guide?examples.length:targets.filter(t=>t[2]).length;
- const label=sample?'Örnek göster':'Cevabı göster';
+ const label=sample?'Örnek göster':'Cevapları göster';
  if(sample)step.classList.add('g2-example');
  step.innerHTML=label+'<small></small>';
  step.setAttribute('aria-label',area.label+' · '+label);
@@ -392,6 +409,11 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
    if(mode==='match')for(let k=1;k<9;k++)hits+=hotspot(100+k,[59,141,238][k%3],73+Math.floor(k/3)*16.5,[73,82,91][k%3],16,word===k+1);
    targets.forEach(([x,y,v,w=24,h=18,size=9],k)=>{
      const on=done.has(k);
+     if(mode==='trail'){
+       if(on)ink+='<path d="'+trail[k][1]+'" transform="scale(.5)" fill="none" stroke="#008957" stroke-opacity=".36" stroke-width="26" stroke-linecap="round"/>';
+       hits+=hotspot(k,x,y,w,h);
+       return;
+     }
      if(mode==='ring'&&n!==33){
        if(on)ink+='<rect x="'+(x-w/2)+'" y="'+(y-h/2)+'" width="'+w+'" height="'+h+'" rx="3" class="g2-active"/>';
        return;
@@ -425,7 +447,7 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
      ink+=text(centre,y,v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),10,width);
    }
    layer.classList.toggle('g2-placing',!!pending);
-   layer.innerHTML=ink+(focused?hits:'');
+   layer.innerHTML=ink+(focused||!guide&&!talk?hits:'');
    original.classList.toggle('g2-placing-active',!!pending);
    const progress=guide||talk?state.example:done.size;
    step.querySelector('small').textContent=progress+' / '+total;
@@ -501,7 +523,7 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
    if(talk)return hit(state.example%total);
    const next=targets.findIndex((t,i)=>t[2]&&!done.has(i));
    if(next<0)return;
-   done.add(next);selected=next;playAnswerCue();message(mode==='ring'&&n===33?targets[next][2]:'');render();
+   done.add(next);selected=next;playAnswerCue();message(mode==='trail'||mode==='ring'&&n===33?targets[next][2]:'');render();
  };
  render();
  return {reset,source,action};

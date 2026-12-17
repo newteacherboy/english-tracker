@@ -354,9 +354,9 @@ function reference(key,n){
   if(key==='8' && [9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,2,3,4,5,6,7,8].includes(n))return 'https://www.testyurdu.com/8-sinif-ingilizce-ders-kitabi-cevaplari-bilim-ve-kultur-yayinlari/sayfa-'+n+'/';
   return grouped[key]?.find(([a,b])=>n>=a&&n<=b)?.[2];
 }
-export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teacherAnswers,layoutPage,sound,source}){
+export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,theme,teacherAnswers,layoutPage,sound,source}){
   const footer=shell.querySelector('.tb-footer'), workspace=shell.querySelector('.tb-workspace');
-  const {pageBlanks={},answerSteps={},guideAnswers={},placedKeys={},lowerKeys={},upperKeys={}}=answers;
+  const {readyTargets={},pageBlanks={},answerSteps={},guideAnswers={},placedKeys={},lowerKeys={},upperKeys={}}=tables;
   const id=bookKey+'/'+page.number, index=page.areas.indexOf(area);
   const group=document.createElement('div');
   group.className='g2-actions g2-single tb-practice';
@@ -388,7 +388,10 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     return /^(?:etkinlik\s+)?(\d+[a-z]?|[a-z])(?=\s|[.:)]|$)/i.exec(item?.label?.trim() || '')?.[1].toLowerCase();
   };
   const seedOwner = entry => {
-    if(entry.areaId)return page.areas.findIndex(item=>item.id===entry.areaId);
+    if(entry.areaId){
+      const index=page.areas.findIndex(item=>item.id===entry.areaId);
+      if(index>=0)return index;
+    }
     if(entry.areaNumber!=null){
       const code=String(entry.areaNumber).toLowerCase();
       const matches=page.areas.filter(item=>activityCode(item)===code);
@@ -409,7 +412,15 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
       const same=code!=null && activityCode(item)===String(code).toLowerCase();
       return {i,rank:(same?0:2)+(x<l || x>l+w?1:0)+w*h};
     }).filter(Boolean).sort((a,b)=>a.rank-b.rank);
-    return candidates[0]?.i ?? -1;
+    if(candidates.length)return candidates[0].i;
+    // Some crops start below the printed instruction. Only use a unique
+    // exercise code near the heading, never a different column.
+    const matching=page.areas.filter(item=>{
+      const [left,top,width,height]=item.rect;
+      return code!=null && activityCode(item)===String(code).toLowerCase() &&
+        x>=left-.06 && x<=left+width+.02 && y>=top-.055 && y<=top+height+.01;
+    });
+    return matching.length===1?page.areas.indexOf(matching[0]):-1;
   }
   for(const [x,y,value,style] of placedKeys[id]||[]){
     entriesWithOwner.push({entry:{steps:[{x,y,value,style}]},owner:ownerAt(x,y)});
@@ -424,7 +435,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
       entriesWithOwner.push({entry:{steps:[step]},owner:ownerAt(x,y,code)});
     }
   }
-  const additions=[...(lowerKeys[id] || upperKeys[id] || []),...(additionalKeys[id] || [])].map(([exercise,x,top,values])=>
+  const additions=[...(lowerKeys[id] || upperKeys[id] || []),...(additionalKeys[id] || []).filter(([code])=>!lowerKeys[id]?.some(row=>row[0]===code))].map(([exercise,x,top,values])=>
     ({exercise,x,top,values}));
   const guides=[...(guideAnswers[id]||[]),...additions]
     .filter(guide=>!checked.some(([,code])=>code!=null && code===guide.exercise))
@@ -441,6 +452,18 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     const start=Math.max(t,guide.top);
     const next=guides.find(g=>g.top>start+.012 && g.x>=l && g.x<l+w);
     const bottom=Math.min(t+h,next?.top??1);
+    const ready=readyTargets[id+'/'+guide.exercise];
+    if(ready){
+      const points=guide.values.map((label,k)=>{
+        const value=label.split(' · ').at(-1);
+        const tick=guide.exercise==='1';
+        const point=tick?ready[value]:ready[k];
+        if(!point)return null;
+        return {x:point[0],y:point[1],value:tick?'✓':value==='extra'?'×':value,size:.017,style:'blank'};
+      });
+      matches.set(guide,points);
+      return points;
+    }
     const targets=printedTargets[id+'/'+guide.exercise];
     if(targets && targets.length===guide.values.length){
       const points=targets.map(([x,y],k)=>{
@@ -480,7 +503,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
   function dataFor(item, i) {
     const s=stateFor(i);
     if(s.lines.length) return s.lines.map(value=>({value}));
-    const exact=entriesWithOwner.filter(({entry,owner})=>owner===i && (i>=0 || !entry.areaId))
+    const exact=entriesWithOwner.filter(({owner})=>owner===i)
       .flatMap(({entry})=>entry.steps);
     const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
       guide.values.map((value,slot)=>({value,slot,exercise:guide.exercise,top:guide.top,guide})));
@@ -501,7 +524,9 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     const custom=stateFor(-1).lines;
     if(i<0 && custom.length)return custom.map(value=>({value}));
     const rows=answers[id]||[];
+    if(i>=0 && page.areas.length===1 && !guides.length && !entriesWithOwner.length)return splitSteps(rows);
     if(i<0)return splitSteps(rows);
+    if(guides.length || entriesWithOwner.length)return [];
     const code=activityCode(item);
     const matching=rows.filter(row=>{
       const prefix=/^(\d+[a-z]?|[a-z]) · /i.exec(row);
@@ -516,6 +541,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     if(!area && stateFor(-1).lines.length)return stepsFor(null,-1).map((step,k)=>({step,k,i:-1}));
     const perRegion=renderEntries.flatMap(({item,index:i})=>stepsFor(item,i).map((step,k)=>({step,k,i})));
     if(!area && page.areas.length)perRegion.push(...dataFor(null,-1).map((step,k)=>({step,k,i:-1})));
+    if(!area && !perRegion.length)return stepsFor(null,-1).map((step,k)=>({step,k,i:-1}));
     return perRegion;
   };
   const layer=document.createElement('div');
@@ -565,11 +591,13 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     for(const entry of entries){
       const {step,k,i}=entry;
       const shown=shownFor(i).has(k);
-      const resolved=shown && locationFor(entry);
+      // Only expose unrevealed targets for blanks, never the correct choice.
+      const tick=step.guide && readyTargets[id+'/'+step.exercise] && step.exercise==='1';
+      const resolved=(shown || (!tick && (step.guide || stateFor(i).lines.length))) && locationFor(entry);
       for(const part of step.parts || [resolved || step]){
         const ring=part.style==='ring';
         const underline=part.style==='underline';
-        if(part.x==null || !shown && (ring || underline || part.verified))continue;
+        if(part.x==null || !shown && (ring || underline || (part.verified && (part.style!=='blank' || /^[✓√✗×]$/.test(part.value)))))continue;
         // A blank can be tapped. A multiple-choice answer has no hit target
         // until it is revealed, so focus and hover cannot give it away.
         const marker=shown?document.createElement('span'):button('',e=>{e.stopPropagation();unlock(entry)});
@@ -650,7 +678,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
     back.disabled=!shown;
     reveal.hidden=!entries.length;
     reveal.disabled=shown===entries.length;
-    reveal.textContent='Cevabı göster '+shown+'/'+entries.length;
+    reveal.textContent='Cevapları göster '+shown+'/'+entries.length;
     reveal.setAttribute('aria-label',reveal.textContent);
     paint();
     for(const control of shell.querySelectorAll('[data-guide-step]')){
@@ -660,7 +688,7 @@ export function mountActivityAnswers(shell,{answers,bookKey,page,area,theme,teac
       const completed=steps.filter(entry=>shownFor(i).has(entry.k)).length;
       control.disabled=!next;
       control.classList.toggle('tb-current-guide',lastAnswer?.i===i);
-      control.textContent=next?(next.step.exercise?'Etkinlik '+next.step.exercise:'Bölüm '+(i+1))+' · Göster':'Tamamlandı';
+      control.textContent=next?'Cevapları göster':'Tamamlandı';
       const count=document.createElement('small');
       count.textContent=completed+' / '+steps.length;
       control.append(count);
