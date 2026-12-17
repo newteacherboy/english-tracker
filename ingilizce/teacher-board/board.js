@@ -50,7 +50,7 @@ const escapeText = value => String(value).replace(/[&<>"']/g,
 export async function openBoard({ request, isCurrent, openLesson, editionPage, onClose, initialSelection }) {
   document.querySelector('.teacher-board')?.close();
   await new Promise((resolve, reject) => {
-    const css = new URL('./board.css?v=823', import.meta.url).href;
+    const css = new URL('./board.css?v=827', import.meta.url).href;
     if (document.querySelector(`link[rel="stylesheet"][href="${css}"]`)?.sheet) return resolve();
     const link = document.createElement('link');
     link.rel = 'stylesheet';
@@ -510,6 +510,11 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     if(strokes().length)renderInk();
     const canvas = shell.querySelector('.tb-original canvas');
     const stage = dialog.querySelector('.tb-stage');
+    stage.addEventListener('contextmenu', e => {
+      if (e.target.closest('.tb-paper') && !e.target.closest('input, textarea, select, [contenteditable]')) {
+        e.preventDefault();
+      }
+    }, true);
     bindAnswerTap(stage, shell, () => tool==='focus' && loadId===pageLoad && dialog.open && isCurrent());
     let pan;
     stage.onpointerdown = e => {
@@ -557,6 +562,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     }
     canvas.onpointerdown=e=>{
       if(['focus','hand'].includes(tool)||!e.isPrimary||e.button!==0||activePointer!==null)return;
+      e.preventDefault();
       bounds=canvas.getBoundingClientRect();
       activePointer=e.pointerId;
       canvas.setPointerCapture(activePointer);

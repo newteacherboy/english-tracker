@@ -84,7 +84,10 @@
 .tb-paper-space { display: grid; place-items: center; width: max-content; min-width: 100%; min-height: 100%; padding: 12px; }
 .tb-paper { position: relative; overflow: hidden; background: white; box-shadow: 0 8px 24px #18274b26; }
 .tb-original { position: absolute; }
-.tb-original img, .tb-original canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tb-original img, .tb-original canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  -webkit-touch-callout: none;
+}
 .tb-original img { user-select: none; pointer-events: none; }
 .teacher-board:is([data-tool="pen"],[data-tool="marker"],[data-tool="erase"]) canvas { touch-action: none; }
 .teacher-board[data-tool="hand"] .tb-stage { cursor: grab; }

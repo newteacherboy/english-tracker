@@ -936,13 +936,13 @@
     else if(previousTab==='home')teacherHomeShow();
     else teacherDestination(previousTab);
    };
-   const boardCss=new URL('teacher-board/board.css?v=823',document.baseURI).href;
+   const boardCss=new URL('teacher-board/board.css?v=827',document.baseURI).href;
    if(!document.querySelector('link[href="'+boardCss+'"]')){
     const hint=document.createElement('link');
     hint.rel='preload';hint.as='style';hint.href=boardCss;
     hint.onerror=()=>hint.remove();document.head.append(hint);
    }
-   const {openBoard}=await import('./teacher-board/board.js?v=826');
+   const {openBoard}=await import('./teacher-board/board.js?v=827');
    await openBoard({openLesson,onClose,initialSelection,editionPage:async(book,page,kind)=>{
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
