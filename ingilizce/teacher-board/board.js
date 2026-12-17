@@ -510,6 +510,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     if(strokes().length)renderInk();
     const canvas = shell.querySelector('.tb-original canvas');
     const stage = dialog.querySelector('.tb-stage');
+    bindAnswerTap(stage, shell, () => tool==='focus' && loadId===pageLoad && dialog.open && isCurrent());
     let pan;
     stage.onpointerdown = e => {
       if (tool !== 'hand' || e.pointerType === 'touch' || e.button !== 0) return;
@@ -823,4 +824,37 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       if(selected?.pages?.length){theme=selected;tool='focus';showPagePicker();}
     }
   }
+}
+
+// The stage is recreated on every page/section change. Reuse the existing
+// reveal buttons so taps share their progress, sound, undo and reset state.
+export function bindAnswerTap(stage, shell, enabled) {
+  let start, last = -Infinity;
+  const surface = target => target.matches('.tb-stage, .tb-paper-space, .tb-paper, .tb-original, .tb-original > canvas, .tb-original > img');
+  const blocked = () => !enabled() || shell.querySelector(
+    '.g2-placing, .g2-editor:not([hidden]), .g2-source, .tb-words, details[open], dialog[open]'
+  ) || shell.querySelector('.tb-answer-layer')?.style.pointerEvents === 'auto';
+  stage.addEventListener('pointerdown', e => {
+    start = e.isPrimary && e.button===0 && surface(e.target) && !blocked()
+      ? {id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp} : null;
+  }, true);
+  function track(e) {
+    if(start && (e.pointerId!==start.id || Math.hypot(e.clientX-start.x,e.clientY-start.y)>10)) start=null;
+  }
+  stage.addEventListener('pointermove',track);
+  stage.addEventListener('pointerup',track);
+  stage.addEventListener('pointercancel',()=>{start=null});
+  stage.addEventListener('scroll',()=>{start=null});
+  stage.addEventListener('click',e=>{
+    const tap=start;
+    start=null;
+    if(!tap || e.defaultPrevented || !surface(e.target) || blocked() ||
+       e.timeStamp-tap.time>650 || e.timeStamp-last<300) return;
+    // Year 2 also has per-activity buttons in the full-page view.
+    const step=shell.querySelector('.tb-practice > .g2-step:first-child') ||
+      shell.querySelector('.g2-actions:not(.tb-practice):not(.tb-step-list) > .g2-step:not(.g2-example):not(:disabled):not([hidden])');
+    if(!step || step.hidden || step.disabled)return;
+    last=e.timeStamp;
+    step.click();
+  });
 }
