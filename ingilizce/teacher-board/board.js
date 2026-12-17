@@ -610,6 +610,14 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
       if (loadId === pageLoad && dialog.open && isCurrent()) {
         status.hidden = true;
         rememberPage();
+        if((bookKey==='2'||bookKey==='3') && !page.supplement){
+          import('./primary-scripts.js?v=20261218-v2').then(({attachScript})=>{
+            if(loadId===pageLoad && dialog.open && shell.contains(img)){
+              attachScript(shell,bookKey,page.number);
+              layoutPage();
+            }
+          }).catch(error=>console.warn('Metin yüklenemedi',error));
+        }
         // Year 2 has custom boundaries for shared illustrations and QR codes.
         if (bookKey !== '2') {
           media.mountBookMedia(shell, bookMedia, theme, page, area, track=>editionPage(bookMedia.assetBook,track,'audio'));
