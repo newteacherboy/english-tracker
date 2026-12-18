@@ -1,0 +1,93 @@
+/* Scoped to the launch invitation. Shared with the game: Nunito Black + Turkish glyphs. */
+@font-face{font-family:ZirveNunito;font-weight:900;font-display:swap;src:url(papi-zirve/nunito-latin-900-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+2000-20FF,U+2122}
+@font-face{font-family:ZirveNunito;font-weight:900;font-display:swap;src:url(papi-zirve/nunito-latin-ext-900-normal.woff2) format("woff2");unicode-range:U+0100-0130,U+0132-024F,U+1E00-1EFF}
+dialog#dmZirveInvite{
+ --top:max(env(safe-area-inset-top,0px),var(--dm-ios-top-safe,0px));
+ --bottom:env(safe-area-inset-bottom,0px);--ink:#092b59;--sky:#f9fcff;
+ position:fixed;inset:0;z-index:2147483647;width:100%;height:100%;height:100dvh;
+ max-height:none;max-width:none;margin:0;padding:0;border:0;border-radius:0;
+ color:var(--ink);background:var(--sky);font:900 16px/1.25 ZirveNunito,system-ui,sans-serif;
+ box-sizing:border-box;overflow:auto;overscroll-behavior:contain;-webkit-text-size-adjust:100%;
+}
+#dmZirveInvite::backdrop{background:#092b59}
+#dmZirveInvite *{box-sizing:border-box;font-family:inherit}
+#dmZirveInvite .zi-wrap{display:flex;position:relative;flex-direction:column;min-height:100%;isolation:isolate}
+#dmZirveInvite .zi-media{position:relative;flex:1 0 max(230px,34vh);isolation:isolate;overflow:hidden;background:#229afe}
+#dmZirveInvite .zi-media :is(img,video){position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 53%;max-width:none;max-height:none;pointer-events:none}
+#dmZirveInvite .zi-media video{opacity:0;transition:opacity .18s ease-out}
+#dmZirveInvite .zi-media video.zi-playing{opacity:1}
+#dmZirveInvite .zi-media:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#09387936,transparent 24%,transparent 78%,var(--sky) 100%);pointer-events:none}
+#dmZirveInvite .zi-tag,#dmZirveInvite .zi-close{
+ position:absolute;top:calc(var(--top) + 14px);z-index:2;display:flex;align-items:center;justify-content:center;
+ border:1.5px solid #ffffff80;border-radius:32px;background:#092957dc;color:white;box-shadow:0 3px 7px #0729672e;
+}
+#dmZirveInvite .zi-tag{left:calc(16px + env(safe-area-inset-left,0px));top:calc(var(--top) + 18px);height:35px;gap:6px;padding:0 14px 0 10px;font-size:12px;letter-spacing:1.1px}
+#dmZirveInvite .zi-tag svg{width:18px;height:18px;fill:#ffd947}
+#dmZirveInvite button{appearance:none;-webkit-appearance:none;font:inherit;letter-spacing:0;cursor:pointer;touch-action:manipulation;padding:0;text-transform:none;text-align:center}
+#dmZirveInvite button:focus-visible{outline:3px solid #2377ee;outline-offset:3px}
+#dmZirveInvite .zi-close{right:calc(16px + env(safe-area-inset-right,0px));height:45px;width:45px;min-height:0;padding:0}
+#dmZirveInvite button svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#dmZirveInvite .zi-info{
+ position:relative;display:flex;flex-direction:column;align-items:center;align-self:center;text-align:center;
+ width:min(100%,490px);padding:0 21px calc(8px + var(--bottom));margin:-32px 0 0;flex:0 0 auto;
+}
+#dmZirveInvite #zi-title{font:inherit;display:flex;flex-direction:column;align-items:center;line-height:1.12;font-size:clamp(32px,9.3vw,48px);letter-spacing:-.044em;color:var(--ink);text-shadow:0 2px 0 white;margin:0}
+#dmZirveInvite #zi-title span{
+ display:inline-block;color:#ffd436;line-height:1;font-size:1.46em;letter-spacing:-.045em;transform:rotate(-6deg);
+ margin:-.34em 0 .12em;padding:0 .15em .05em;paint-order:stroke fill;-webkit-text-stroke:.12em #103769;
+ text-shadow:0 .075em 0 #103769,0 .09em 0 #103769,0 .12em .17em #1332604d;
+}
+#dmZirveInvite #zi-desc,#dmZirveInvite #zi-offer{font:650 clamp(14px,3.85vw,17px)/1.4 system-ui,-apple-system,Arial,sans-serif;letter-spacing:-.02em;color:#365376;max-width:390px;margin:clamp(8px,1.5vh,16px) auto 0;text-wrap:balance}
+#dmZirveInvite .zi-reward{
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:clamp(10px,2vh,20px) auto 0;
+ color:var(--ink);font-size:clamp(14px,4.1vw,18px);background:#e5f3ff;border:1px solid #c9e7fc;border-radius:30px;
+ padding:7px 18px 7px 13px;white-space:nowrap;
+}
+#dmZirveInvite .zi-reward b{font:inherit}
+#dmZirveInvite .zi-reward svg{display:block;width:62px;height:27px;fill:#ffd338;stroke:#ed8a09;stroke-width:1.8;stroke-linejoin:round;filter:drop-shadow(0 1.5px 0 #d67304)}
+#dmZirveInvite .zi-reward i{width:1.5px;height:19px;border-radius:2px;background:#adcee8;margin:0 4px}
+#dmZirveInvite .zi-coin{height:22px;width:22px;border:2px solid #f28a0a;box-shadow:0 2px 0 #dc6d0f,inset 0 0 0 2px #ffe568,inset 1px 2px 2px 2px #d68304;border-radius:50%;background:linear-gradient(120deg,#fff589,#ffb60a);transform:rotate(-14deg) scaleX(.93)}
+#dmZirveInvite #zi-offer{font-size:clamp(12px,3.25vw,15px);margin:clamp(16px,3vh,31px) 0 10px;color:#38547a;font-weight:700}
+#dmZirveInvite .zi-go{
+ display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:clamp(52px,7vh,65px);
+ background:linear-gradient(180deg,#ff6059,#fc414e);color:#fff;border-radius:20px;border:1px solid #ee3849;
+ box-shadow:inset 0 2px 0 #ffffff47,0 5px 0 #c9233c,0 10px 16px #dc354533;font-size:clamp(19px,5.1vw,23px);
+ text-shadow:0 1px 1px #8e1c4299;
+}
+#dmZirveInvite .zi-go:active{transform:translateY(3px);box-shadow:0 2px 0 #c9233c}
+#dmZirveInvite .zi-later{background:none;border:0;box-shadow:none;font-size:16px;color:#466381;margin-top:10px;min-height:46px;padding-inline:22px}
+@media (prefers-reduced-motion:no-preference){
+ #dmZirveInvite[open] .zi-info{animation:zi-enter .36s cubic-bezier(.18,.8,.33,1) both}
+ @keyframes zi-enter{from{transform:translateY(16px);opacity:.35}to{transform:none;opacity:1}}
+}
+@media (max-height:690px) and (orientation:portrait){
+ #dmZirveInvite .zi-media{flex-basis:200px}
+ #dmZirveInvite #zi-title{font-size:clamp(29px,8.5vw,35px)}
+ #dmZirveInvite #zi-desc{font-size:14px;margin-top:6px}
+ #dmZirveInvite .zi-reward{padding:4px 12px;margin-top:9px}
+ #dmZirveInvite #zi-offer{margin:12px 0 7px}
+ #dmZirveInvite .zi-go{min-height:48px}
+ #dmZirveInvite .zi-later{margin-top:7px;font-size:15px;min-height:44px}
+ #dmZirveInvite .zi-info{padding:0 14px calc(3px + var(--bottom))}
+}
+@media (min-aspect-ratio:3/4) and (min-width:600px), (orientation:landscape){
+ #dmZirveInvite .zi-wrap{flex-direction:row;justify-content:space-between;align-items:stretch}
+ #dmZirveInvite .zi-media{flex:1 1 52%;min-height:300px}
+ #dmZirveInvite .zi-media:after{background:linear-gradient(90deg,transparent 86%,var(--sky))}
+ #dmZirveInvite .zi-media img{object-position:55% center}
+ #dmZirveInvite .zi-info{width:48%;max-width:680px;flex:0 0 auto;align-self:center;margin:0 auto;padding:calc(74px + var(--top)) max(25px,4vw) calc(25px + var(--bottom))}
+ #dmZirveInvite #zi-title{font-size:clamp(30px,4.2vw,60px)}
+ #dmZirveInvite #zi-desc{margin-top:19px}
+ #dmZirveInvite .zi-go{max-width:425px}
+}
+@media (orientation:landscape) and (max-height:550px){
+ #dmZirveInvite .zi-info{padding:calc(18px + var(--top)) max(12px,env(safe-area-inset-right,0px)) var(--bottom);width:52%}
+ #dmZirveInvite .zi-close{width:40px;height:40px;right:max(9px,env(safe-area-inset-right,0px));top:calc(var(--top) + 7px)}
+ #dmZirveInvite #zi-title{font-size:clamp(23px,4vw,34px)}
+ #dmZirveInvite #zi-title span{font-size:1.18em}
+ #dmZirveInvite #zi-desc{font-size:13px;margin-top:6px}
+ #dmZirveInvite .zi-reward{padding:3px 10px;gap:5px;font-size:14px;margin-top:8px}
+ #dmZirveInvite #zi-offer{margin:9px 0 6px;font-size:12px}
+ #dmZirveInvite .zi-go{max-width:340px;min-height:44px;font-size:18px}
+ #dmZirveInvite .zi-later{margin-top:6px;font-size:14px;min-height:40px}
+}
