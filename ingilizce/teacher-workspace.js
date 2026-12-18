@@ -11,7 +11,7 @@ function loadStyle(href){
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
  loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock'),
- loadStyle('teacher-dynamic.css?v=2')
+ loadStyle('teacher-dynamic.css?v=20261218-fit')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -343,7 +343,7 @@ function dmInstallDock(dock){
    if(!img||!path)continue;
    img.outerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
    if(b.dataset.route==='presentations')b.querySelector('.tp-dock-label').textContent='Akıllı Tahta Sunumları';
-   if(b.dataset.route==='homework')b.querySelector('.tp-dock-label').textContent='Ödev Ver/Verilenler';
+   if(b.dataset.route==='homework')b.querySelector('.tp-dock-label').textContent='Ödevler';
   }
  };
  decorate();
@@ -673,7 +673,7 @@ function dmMidnightHome(board,openOriginal){
    <button type="button" data-study><strong>Ders Anlat</strong>${art(4)}</button>
    <button type="button" data-oral>${art(5)}Sözlü Yap</button>
    <button type="button" data-performance><img src="teacher-dashboard-assets/plus-minus.svg" alt="">Artı / Eksi</button>
-   <button type="button" data-homework>${art(6)}Ödev Ver/Verilenler</button>
+   <button type="button" data-homework>${art(6)}<span>Ödev Ver /<br>Verilenler</span></button>
   </div>
   <div class="dc-groups">
    ${group('classes','Sınıf İşlemleri',7)}

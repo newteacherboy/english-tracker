@@ -220,3 +220,9 @@ html.dm-teacher-portal .dml-page{bottom:var(--dc-bottom)!important}
 #dmWorksheetDialog[data-home-picker] .dm-ws-content button.dm-ws-category{min-height:min(14dvh,110px);padding:12px}
 #dmWorksheetDialog[data-home-picker] .dm-ws-category strong{font-size:1.08rem}
 #dmWorksheetDialog[data-home-picker] .dm-ws-category small{margin-top:3px}
+
+/* Keep quick actions in their grid tracks on narrow phones. */
+#dmTeacherDesignV2.dc-home .dc-cards button:is([data-oral],[data-performance],[data-homework]){min-width:0;white-space:normal;overflow-wrap:normal;line-height:1.15;padding:4px 5px;font-size:clamp(10px,min(3.05cqw,3.9cqh),19px);text-align:center}
+#dmTeacherDesignV2.dc-home .dc-cards button:is([data-oral],[data-performance],[data-homework])> :is(i,img){flex:0 0 auto;max-width:24%;max-height:80%}
+#dmTeacherDesignV2.dc-home .dc-cards button>span{min-width:0;overflow-wrap:anywhere}
+#tpTeacherDock [data-route="homework"] .tp-dock-label,[data-dynamic-dock] [data-route="homework"] .tp-dock-label{white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.15}

@@ -603,7 +603,7 @@
   bar.querySelector('[data-sb-exit]').onclick=()=>window.dmTeacherPortalExit?.();
   document.body.prepend(bar);
   const timerEl=bar.querySelector('[data-sb-timer]');
-  const expMs=Date.parse(s.boardExpiresAt||'')||(Date.now()+60*60000);
+  const expMs=Date.parse(s.boardExpiresAt||'')||(Date.now()+80*60000);
   const tick=()=>{const left=Math.max(0,Math.ceil((expMs-Date.now())/1000));const m=Math.floor(left/60),sec=left%60;timerEl.textContent=String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');};
   tick();setInterval(tick,1000);
  }
@@ -1145,9 +1145,9 @@
   });
  }
  function teacherStudentDetails(){
-  chooseTeacherStudent('Öğrenci Bilgilerini Değiştir',async student=>{
+  chooseTeacherStudent('Öğrenci Şifresi ve Hesap Bilgileri',async student=>{
    const info=await api('teacherPortalStudentContact',{studentId:student.id});
-   const v=sheet('Öğrenci Bilgilerini Değiştir','<p data-name></p><p>E-posta doğrulama, parola ve öğretmen değişikliği öğrencinin güvenli hesap işlemleriyle yapılır. Öğretmen yalnızca telefon bilgisini güncelleyebilir.</p><label>E-posta (salt okunur)<input name="email" readonly></label><label>Telefon<input name="phone" inputmode="tel" maxlength="12"></label><button type="submit" class="tp-primary">Telefonu Kaydet</button>');
+   const v=sheet('Öğrenci Şifresi ve Hesap Bilgileri','<p data-name></p><p>Öğrenci kendi giriş ekranındaki Şifremi Unuttum seçeneğiyle yeni şifre belirleyebilir. Öğretmen mevcut şifreyi göremez veya değiştiremez. Telefon bilgisi burada güncellenebilir.</p><label>E-posta (salt okunur)<input name="email" readonly></label><label>Telefon<input name="phone" inputmode="tel" maxlength="12"></label><button type="submit" class="tp-primary">Telefonu Kaydet</button>');
    v.shade.querySelector('[data-name]').textContent=student.username;
    v.form.elements.email.value=info.student.email||'';v.form.elements.phone.value=info.student.phone||'';
    submit(v,async form=>{const r=await api('teacherPortalStudentContact',{studentId:student.id,save:true,phone:form.get('phone')});v.form.textContent=r.mesaj;});
@@ -1194,6 +1194,7 @@
    else void Promise.resolve().then(()=>window.dmTeacherOwnedTools[tool]()).catch(()=>window.yoToast?.('Sınıf aracı açılamadı.'));
    return;
   }
+  if(action==='studentDetails'){void teacherStudentDetails().catch(showTeacherToolError);return;}
   const map={
    performance:/ders içi performans/i,
    individual:/bireysel rapor|öğrenci ilerleme|öğrenci rapor/i,

@@ -210,7 +210,7 @@
           teacherUsername: res.teacherUsername || res.name || 'Öğretmen',
           participant: res.participant,
           playAsSelf: true,
-          route: 'games',
+          route: 'home',
           smartboard: true,
           pairingId: res.pairingId,
           boardLabel: res.boardLabel || 'Akıllı Tahta',

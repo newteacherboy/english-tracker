@@ -371,7 +371,7 @@
       <div class="pp-info-box">
         <strong>🖥️ ${esc(pairing.boardLabel || 'Akıllı Tahta')}</strong>
         <span>🔒 Öğrenci raporları, iletişim bilgileri ve hesap ayarları yalnızca telefonunda kalır.</span>
-        <span>⏱️ Tahta oturumu 60 dakika sonra otomatik kapanır.</span>
+        <span>⏱️ Tahta oturumu 80 dakika sonra otomatik kapanır.</span>
       </div>
       <p id="ppStatus" class="pp-status" role="status"></p>
       <div class="pp-actions">

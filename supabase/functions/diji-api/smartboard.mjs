@@ -1,7 +1,7 @@
 import { isDemoTeacherGrant } from './demo-account.ts';
 
 export const SMARTBOARD_QR_TTL_SECONDS = 120; // 2 minutes
-export const SMARTBOARD_SESSION_MINUTES = 60; // 60 minutes
+export const SMARTBOARD_SESSION_MINUTES = 80; // 80 minutes
 export const SMARTBOARD_CODE_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
 
 export const smartboardOps = new Set([

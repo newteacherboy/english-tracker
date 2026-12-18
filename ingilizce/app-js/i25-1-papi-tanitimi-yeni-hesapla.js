@@ -380,6 +380,19 @@
      #dmWorksheetStudent img{max-height:min(25dvh,210px)}
      #dmWorksheetStudent article[data-ok=true]{border-left:5px solid #198168}
      #dmWorksheetStudent article[data-ok=false]{border-left:5px solid #c4313b}
+     #dmWorksheetStudent, #dmWorksheetStudent *{box-sizing:border-box}
+     #dmWorksheetStudent>section{width:100%;min-width:0}
+     #dmWorksheetStudent .ws-question{display:grid;gap:12px;padding:18px;background:#f6f8fb;border:1px solid #dfe5eb;border-radius:18px;min-width:0}
+     #dmWorksheetStudent .ws-question h2{white-space:pre-wrap;font-size:clamp(20px,5vw,26px);line-height:1.35;overflow-wrap:anywhere}
+     #dmWorksheetStudent .ws-hint{font-size:14px;color:#556775;font-weight:500}
+     #dmWorksheetStudent .ws-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+     #dmWorksheetStudent .ws-choice{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;gap:10px;min-height:54px;line-height:1.4}
+     #dmWorksheetStudent .ws-letter{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#e8edf2;color:#24394b;font-size:14px}
+     #dmWorksheetStudent .ws-choice[aria-pressed=true] .ws-letter{background:#fff;color:#b52b38}
+     #dmWorksheetStudent footer>*{flex:1;min-width:0;text-align:center}
+     #dmWorksheetStudent .ws-jump{min-width:0;scrollbar-width:thin}
+     #dmWorksheetStudent .ws-question img{display:block;width:auto;max-width:100%;height:auto}
+
     `;
     const root=document.createElement('section');dialog.append(style,root);document.body.append(dialog);
     const answers=Array(qs.length).fill(null);let cursor=0,busy=false,result=null;
@@ -427,10 +440,12 @@
       b.setAttribute('aria-current',String(i===cursor));b.setAttribute('aria-label',(i+1)+'. soru, '+(a===null?'boş':'yanıtlandı'));jump.append(b);
      });
      root.append(jump);jump.scrollLeft=Math.max(0,jump.children[cursor].offsetLeft-jump.clientWidth/2);
-     root.append(node('p',(cursor+1)+' / '+qs.length+' soru · '+answers.filter(a=>a!==null).length+' cevaplandı'),progress,node('h2',q.prompt));
-     if(q.hint)root.append(node('p',q.hint));
-     if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';root.append(img);}
-     for(const [i,choice] of q.choices.entries()){const b=button('ABCD'[i]+') '+choice,()=>{answers[cursor]=i;status.textContent="";draw();});b.setAttribute('aria-pressed',String(answers[cursor]===i));b.disabled=busy;root.append(b);}
+     root.append(node('p',(cursor+1)+' / '+qs.length+' soru · '+answers.filter(a=>a!==null).length+' cevaplandı'),progress);
+     const card=node('article',undefined,'ws-question');card.append(node('h2',q.prompt));
+     if(q.hint)card.append(node('p',q.hint,'ws-hint'));
+     if(q.image){const img=node('img');img.src=q.image;img.alt='Soru görseli';card.append(img);}
+     const choices=node('div',undefined,'ws-choices');
+     for(const [i,choice] of q.choices.entries()){const b=button('',()=>{answers[cursor]=i;status.textContent="";draw();},'ws-choice');b.append(node('span',String.fromCharCode(65+i),'ws-letter'),node('span',choice));b.setAttribute('aria-pressed',String(answers[cursor]===i));b.disabled=busy;choices.append(b);}card.append(choices);root.append(card);
      const missing=answers.indexOf(null),last=cursor===qs.length-1;
      const foot=node('footer'),prev=button('Önceki',()=>go(cursor-1)),next=button(last?(missing<0?'Ödevi Teslim Et':'Boş soruya dön'):'Sonraki',()=>{if(!last)go(cursor+1);else if(missing>=0)go(missing);else void submit();},'ws-main');
      prev.disabled=busy||cursor===0;next.disabled=busy||(last&&missing===cursor);foot.append(prev,next);
