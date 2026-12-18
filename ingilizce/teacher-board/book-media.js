@@ -1,6 +1,7 @@
 import {verifiedAnswers} from './verified-answers.js?v=20261217-elt1';
 import {additionalKeys,printedTargets} from './additional-keys.js?v=20261217-elt1';
-import {blankTargets,matchBlanks} from './blank-targets.js?v=824';
+import {blankTargets,matchBlanks,fitBlank} from './blank-targets.js?v=20261218-p3';
+import {pageTargets,bookTwoHeadings} from './page-targets.js?v=20261218-p3';
 import {boardEditions,mediaForBook} from './board-data.js?v=20261218-v1';
 export {boardEditions,mediaForBook};
 const pdfDocuments = new Map();
@@ -453,17 +454,21 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     .filter(guide=>!checked.some(([,code])=>code!=null && code===guide.exercise))
     .map(guide=>{
     const x=guide.x??.15;
+    const anchor=pageTargets[id]?.[guide.exercise]?.find(Boolean);
+    const anchorOwner=anchor ? ownerAt(anchor[0],anchor[1],guide.exercise) : -1;
+    const heading=bookKey==='5b' ? bookTwoHeadings[page.number]?.[guide.exercise] : undefined;
+    if(heading!=null)return {...guide,x:.093,top:heading,owner:anchorOwner>=0?anchorOwner:ownerAt(.093,heading+.01,guide.exercise)};
     if(guide.byCode){
-      const item=printedArea(guide);
+      const item=page.areas[anchorOwner]||printedArea(guide);
       if(item){
         const [l,t,w,h]=item.rect;
-        const peers=imported.filter(g=>g.byCode && printedArea(g)===item);
+        const peers=imported.filter(g=>g===guide || (g.byCode && printedArea(g)===item));
         const fraction=(peers.indexOf(guide)+.1)/peers.length;
         return {...guide,x:l+w*.11,top:t+fraction*h,owner:page.areas.indexOf(item)};
       }
       return {...guide,x,owner:-1};
     }
-    return {...guide,x,owner:ownerAt(x,guide.top+.006,guide.exercise)};
+    return {...guide,x,owner:anchorOwner>=0?anchorOwner:ownerAt(x,guide.top+.006,guide.exercise)};
   }).sort((a,b)=>a.top-b.top || a.x-b.x);
   const paper=shell.querySelector('.tb-original');
   const matches=new Map();
@@ -474,16 +479,29 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     const start=Math.max(t,guide.top);
     const next=guides.find(g=>g.top>start+.012 && g.x>=l && g.x<l+w);
     const bottom=Math.min(t+h,next?.top??1);
-    if(guide.blanks){
-      const points=guide.blanks.map(([x,y,width],i)=>{
-        const value=guide.values[i].split(' · ').at(-1);
-        const size=Math.min(.018,width/(value.length*.6+1));
-        return size>=.009?{x,y,value,style:'blank',size}:null;
+    const mapped=pageTargets[id]?.[guide.exercise];
+    const fixed=mapped?.length===guide.values.length ? mapped : guide.blanks;
+    if(fixed){
+      const readTarget=(p,i)=>{
+        if(!p)return null;
+        const [x,y,width,kind,override]=p;
+        const value=override??guide.values[i].split(' · ').at(-1).split(' → ').at(-1);
+        if(kind==='ring')return {x,y,value,style:'ring',verified:true};
+        if(kind==='clock')return {x,y,width,value,style:'clock',verified:true};
+        const point=fitBlank(value,x,y,width,.018);
+        if(point && kind==='check')point.concealed=true;
+        return point;
+      };
+      const points=fixed.map((p,i)=>{
+        const first=readTarget(p,i);
+        if(!first || !p[5])return first;
+        const second=readTarget(p[5],i);
+        return second?{parts:[first,second]}:null;
       });
       matches.set(guide,points);
       return points;
     }
-    if(guide.byCode && guide.owner===-1 || /^(Time to Remember|Consolidation)/.test(guide.exercise))return [];
+    if(guide.byCode && guide.owner===-1 && guides.length>1 && !(bookKey==='5b' && bookTwoHeadings[page.number]?.[guide.exercise]))return [];
     const ready=readyTargets[id+'/'+guide.exercise];
     if(ready){
       const points=guide.values.map((label,k)=>{
@@ -508,7 +526,8 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
       return points;
     }
     lines??=blankTargets(paper?.querySelector('img'));
-    let points=matchBlanks(lines,[l,start,w,bottom-start],guide.values);
+    const bounds=guide.byCode && guides.length===1 ? [l,t,w,h] : [l,start,w,bottom-start];
+    let points=matchBlanks(lines,bounds,guide.values);
     // Bilim ve Kültür, Biographies. Fallback for boards without canvas readback.
     if(id==='7/46' && String(guide.exercise)==='1' && guide.values.length===4){
       const anchors=[[.25,.413],[.803,.413],[.325,.613],[.7,.613]];
@@ -521,16 +540,20 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     matches.set(guide,points);
     return points;
   }
+  const rowLocations=new Map();
   function locationFor({step,i,k}){
     const manual=stateFor(i).locations?.get(k);
     if(manual)return manual;
     if(step.guide)return positions(step.guide)[step.slot];
     if(step.x!=null || step.parts)return step;
     const rows=stateFor(i).lines;
-    if(rows.length){
+    if(!rows.length && !answers[id])return;
+    if(!rowLocations.has(i)){
       lines??=blankTargets(paper?.querySelector('img'));
-      return matchBlanks(lines,page.areas[i]?.rect||[0,0,1,1],rows)[k];
+      const values=rows.length?rows:stepsFor(page.areas[i],i).map(item=>item.value);
+      rowLocations.set(i,matchBlanks(lines,page.areas[i]?.rect||[0,0,1,1],values));
     }
+    return rowLocations.get(i)[k];
   }
   function dataFor(item, i) {
     const s=stateFor(i);
@@ -625,11 +648,11 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
       const shown=shownFor(i).has(k);
       // Only expose unrevealed targets for blanks, never the correct choice.
       const tick=step.guide && readyTargets[id+'/'+step.exercise] && step.exercise==='1';
-      const resolved=(shown || (!tick && (step.guide || stateFor(i).lines.length))) && locationFor(entry);
-      for(const part of step.parts || [resolved || step]){
+      const resolved=(shown || (!tick && (step.guide || stateFor(i).lines.length || answers[id]))) && locationFor(entry);
+      for(const part of resolved?.parts || step.parts || [resolved || step]){
         const ring=part.style==='ring';
         const underline=part.style==='underline';
-        if(part.x==null || !shown && (ring || underline || (part.verified && (part.style!=='blank' || /^[✓√✗×]$/.test(part.value)))))continue;
+        if(part.x==null || !shown && (part.concealed || ring || underline || (part.verified && (part.style!=='blank' || /^[✓√✗×]$/.test(part.value)))))continue;
         // A blank can be tapped. A multiple-choice answer has no hit target
         // until it is revealed, so focus and hover cannot give it away.
         const marker=shown?document.createElement('span'):button('',e=>{e.stopPropagation();unlock(entry)});
@@ -640,7 +663,16 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
         marker.classList.toggle('is-underline',underline && shown);
         marker.style.left=part.x*100+'%';
         marker.style.top=part.y*100+'%';
-        if(shown&&!ring&&!underline){
+        if(shown && part.style==='clock'){
+          marker.setAttribute('aria-label',part.value);
+          marker.style.cssText+=';background:none;box-shadow:none;padding:0;width:0;height:0;min-height:0;overflow:visible';
+          const [hour,minute]=part.value.split(':').map(Number);
+          for(const [angle,length] of [[hour*30+minute/2,2.2],[minute*6,3.6]]){
+            const hand=document.createElement('i');
+            hand.style.cssText='position:absolute;bottom:0;left:-.22cqw;width:.44cqw;border-radius:1cqw;background:#083d75;height:'+length+'cqw;transform-origin:bottom;transform:rotate('+angle+'deg)';
+            marker.append(hand);
+          }
+        }else if(shown&&!ring&&!underline){
           marker.textContent=part.value;
           if(part.size){
             marker.style.fontSize=part.size*100+'cqw';
@@ -651,8 +683,15 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
           }
         }
         if(ring||underline)marker.setAttribute('aria-label',part.value);
+        if(part.verified && ring){
+          marker.style.cssText+=';width:2.5cqw;height:2.5cqw;min-height:0;box-sizing:border-box;padding:0';
+        }
+        if(!shown && part.width && part.style==='blank'){
+          marker.style.width=100*part.width+'cqw';
+          marker.style.height='2.15cqw';
+        }
         if(underline)marker.style.width=(part.width?100*part.width:.72*String(part.value).length)+'cqw';
-        if(part.verified && !underline){
+        if(part.verified && !underline && part.style!=='clock'){
           marker.style.minWidth='0';
           marker.style.padding='0 .12em';
         }
@@ -707,6 +746,7 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
   }
   example.className='g2-step g2-example';
   function refresh(){
+    rowLocations.clear();
     const entries=flat();
     const shown=entries.filter(({i,k})=>shownFor(i).has(k)).length;
     back.disabled=!shown;
