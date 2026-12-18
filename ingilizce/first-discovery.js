@@ -283,9 +283,7 @@
   ctx.raw.setItem('dm_discovery_return_tab','0');
   ctx.raw.setItem('ing_token',registered.token);ctx.raw.setItem('ing_oturumAcik','true');ctx.raw.setItem('ing_aktifOgrenci',registered.ogrenci||draft.username);ctx.raw.setItem('ing_toplamSaniye','0');if(googleSession)ctx.raw.setItem('ing_google_auth','true');
   ctx.session.removeItem(DRAFT);ctx.session.removeItem('dm_discovery_new_session');ctx.session.removeItem('dm_discovery_google');ctx.raw.removeItem(SUMMARY);password='';
-  let smartboardReturn='';
-  try{const p=parse(ctx.raw,'dm_pending_smartboard_v1')||parse(ctx.session,'dm_pending_smartboard_v1');if(p&&(p.pairToken||p.manualCode||p.returnToCode)&&Date.now()-Number(p.savedAt||0)<=600000){const u=new URL('./tahta/',location.href);if(p.pairToken)u.searchParams.set('p',p.pairToken);else if(p.manualCode)u.searchParams.set('kod',p.manualCode);else if(p.returnToCode)u.searchParams.set('kodGir','1');smartboardReturn=u.href;}}catch(_){}
-  if(smartboardReturn){location.replace(smartboardReturn);return;}
+  if(window.dmSmartboardReturn?.resume('signup'))return;
   if(ctx.navigate)ctx.navigate('./?preview-complete=1');else location.replace(location.pathname);
  }catch(e){error('Hesabın hazır; keşif sonucunu aktarırken bağlantı kesildi. Tekrar deneyebilirsin.');}finally{lock(false);}}
  async function google(){if(busy||!googleReady)return;collect();if(!validate(true))return;save();lock(true);try{ctx.session.setItem('dm_discovery_google','1');const callback=new URL(location.pathname,location.origin);callback.searchParams.set('kesifKayit','google');const {error:e}=await window.supabaseClient.auth.signInWithOAuth({provider:'google',options:{redirectTo:callback.href,queryParams:{prompt:'select_account'}}});if(e)throw e;}catch(e){ctx.session.removeItem('dm_discovery_google');error('Google ile giriş başlatılamadı. E-posta ile devam edebilirsin.');lock(false);}}

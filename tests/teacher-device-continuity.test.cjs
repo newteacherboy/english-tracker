@@ -134,3 +134,96 @@ test('teacher code login still enters teacher portal when localStorage is full (
  opened.w.dmTeacherDevice.leave();
  assert.equal(opened.session.getItem('dm_tp_session'),null);
 });
+
+const boardKey='dm_pending_smartboard_v1';
+const boardPending=(values={})=>JSON.stringify({pairToken:'test-board-pairing',manualCode:'',savedAt:Date.now(),...values});
+const emitLogin=opened=>{for(const callback of opened.events['dm:login']||[])callback();};
+test('smartboard: restoring an existing learner does not interrupt explicit teacher code entry',()=>{
+ const native=storage({ing_token:'learner-token',[boardKey]:boardPending()});
+ const opened=page(native,storage(),'?ogretmenGiris=1&tahtaDon=1');
+ emitLogin(opened);emitLogin(opened);
+ assert.equal(opened.calls.length,0);
+ assert.equal(native.getItem('ing_token'),'learner-token');
+ assert(native.getItem(boardKey));
+});
+test('smartboard: ordinary app startup ignores a stale pending pairing',()=>{
+ const native=storage({ing_token:'learner-token',[boardKey]:boardPending({intent:'personal'})});
+ const opened=page(native,storage(),'');
+ emitLogin(opened);
+ assert.equal(opened.calls.length,0);
+ assert.equal(opened.w.dmSmartboardReturn.resume('teacher',true),false);
+ assert.equal(native.getItem('ing_token'),'learner-token');
+});
+test('smartboard: teacher code success resumes the intended board exactly once',()=>{
+ const payload=boardPending({intent:'teacher',web:true});
+ const native=storage({ing_token:'learner-token',[boardKey]:payload});
+ const session=storage({[boardKey]:payload});
+ const opened=page(native,session,'?ogretmenGiris=1&tahtaDon=1');
+ assert.equal(opened.w.dmSmartboardReturn.resume('personal'),false);
+ assert.equal(opened.w.dmSmartboardReturn.resume('teacher',true),true);
+ const target=new URL(opened.calls.at(-1)[1]);
+ assert.equal(target.pathname,'/ingilizce/tahta/');
+ assert.equal(target.searchParams.get('p'),'test-board-pairing');
+ assert.equal(target.searchParams.get('ogretmen'),'1');
+ assert.equal(target.searchParams.get('web'),'1');
+ assert.equal(opened.w.dmSmartboardReturn.resume('teacher',true),false);
+ assert.equal(native.getItem(boardKey),null);assert.equal(session.getItem(boardKey),null);
+ assert.equal(native.getItem('ing_token'),'learner-token');
+});
+test('smartboard: actual new password login resumes the board but startup login does not',()=>{
+ const payload=boardPending({intent:'personal',pairToken:'',manualCode:'ABC123'});
+ const native=storage({ing_token:'old-learner',[boardKey]:payload});
+ const opened=page(native,storage(),'?giris=1&tahtaDon=1');
+ emitLogin(opened);assert.equal(opened.calls.length,0);
+ native.setItem('ing_token','new-login-token');
+ emitLogin(opened);emitLogin(opened);
+ assert.equal(opened.calls.length,1);
+ assert.equal(new URL(opened.calls[0][1]).searchParams.get('kod'),'ABC123');
+ assert.equal(native.getItem(boardKey),null);
+});
+test('smartboard: manual code entry can resume without a prefilled code',()=>{
+ const native=storage({[boardKey]:boardPending({intent:'teacher',pairToken:'',returnToCode:true})});
+ const opened=page(native,storage(),'?ogretmenGiris=1&tahtaDon=1');
+ assert.equal(opened.w.dmSmartboardReturn.resume('teacher',true),true);
+ assert.equal(new URL(opened.calls[0][1]).searchParams.get('kodGir'),'1');
+});
+test('smartboard: cancellation clears both pending stores and preserves the learner session',()=>{
+ const payload=boardPending({intent:'teacher'});
+ const native=storage({ing_token:'learner-token',[boardKey]:payload});
+ const session=storage({[boardKey]:payload});
+ const opened=page(native,session,'?ogretmenGiris=1&tahtaDon=1');
+ opened.w.dmSmartboardReturn.clear();
+ assert.equal(native.getItem(boardKey),null);assert.equal(session.getItem(boardKey),null);
+ assert.equal(native.getItem('ing_token'),'learner-token');
+ assert.equal(opened.w.dmSmartboardReturn.resume('teacher',true),false);
+ emitLogin(opened);assert.equal(opened.calls.length,0);
+});
+test('smartboard: expired and future-dated pending intents never redirect',()=>{
+ for(const savedAt of [Date.now()-600001,Date.now()+60000]){
+  const opened=page(storage({[boardKey]:boardPending({savedAt,intent:'teacher'})}),storage(),'?ogretmenGiris=1&tahtaDon=1');
+  assert.equal(opened.w.dmSmartboardReturn.resume('teacher',true),false);assert.equal(opened.calls.length,0);
+ }
+});
+
+test('smartboard: student-only QR view waits for a deliberate teacher login and exit cancels it',async()=>{
+ const native=storage({ing_token:'learner-session-token'}),session=storage(),calls=[];
+ const elements=new Map(),events={};
+ const root={innerHTML:''};
+ const location={href:'https://app.test/ingilizce/tahta/?p=test-board-pairing&web=1',search:'?p=test-board-pairing&web=1',assign:url=>calls.push(url)};
+ const document={getElementById:id=>{if(id==='ppRoot')return root;if(!elements.has(id))elements.set(id,{});return elements.get(id);},addEventListener:(n,fn)=>events[n]=fn};
+ const window={localStorage:native,sessionStorage:session};
+ const fetch=async(_url,options)=>{const b=JSON.parse(options.body);assert.equal(b.islem,'smartboardInspect');assert.equal(b.t,'learner-session-token');return {ok:true,json:async()=>({ok:true,pairing:{id:'board',status:'pending'},auth:{loggedIn:true,eligible:false,reason:'not_teacher'}})};};
+ const context={window,document,location,localStorage:native,sessionStorage:session,navigator:{userAgent:'desktop'},URL,URLSearchParams,AbortController,fetch,setTimeout,clearTimeout,console};
+ vm.runInNewContext(fs.readFileSync('ingilizce/tahta/phone-pair.js','utf8'),context);
+ await new Promise(r=>setImmediate(r));
+ assert.match(root.innerHTML,/Öğretmen Yetkisi Gerekiyor/);
+ assert.equal(native.getItem(boardKey),null);
+ assert.equal(calls.length,0);
+ elements.get('ppBtnTeacherLogin').onclick();
+ assert.equal(calls[0],'../?ogretmenGiris=1&tahtaDon=1');
+ assert.equal(JSON.parse(native.getItem(boardKey)).intent,'teacher');
+ assert.equal(JSON.parse(session.getItem(boardKey)).web,true);
+ events.click({target:{closest:()=>({getAttribute:()=> '../'})}});
+ assert.equal(native.getItem(boardKey),null);assert.equal(session.getItem(boardKey),null);
+ assert.equal(native.getItem('ing_token'),'learner-session-token');
+});

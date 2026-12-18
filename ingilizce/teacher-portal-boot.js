@@ -21,6 +21,36 @@
  function activate(s){if(!valid(s))throw Error('Öğretmen oturumu bulunamadı. Kodunla tekrar giriş yap.');remember(s);ss.setItem('dm_tp_session',JSON.stringify(s));location.assign('./?ogretmen=1');}
  const params=new URLSearchParams(location.search);
  const explicitEntry=['giris','kayit','ogretmenGiris','baslangic','hesap','oauth','code','kesifKayit','google_return'].some(key=>params.has(key));
+ // A restored learner session emits dm:login too. Only a deliberate, successful
+ // board sign-in may resume a pending pairing, and each intent is consumed once.
+ const boardKey='dm_pending_smartboard_v1',boardEntry=params.get('tahtaDon')==='1';
+ const bootPersonalToken=storage.getItem('ing_token')||'';
+ function boardPending(){
+  const now=Date.now(),items=[];
+  for(const store of [ss,storage])try{
+   const p=JSON.parse(store.getItem(boardKey)||'null');
+   if(p&&Number.isFinite(p.savedAt)&&now-p.savedAt>=0&&now-p.savedAt<=600000&&(p.pairToken||p.manualCode||p.returnToCode))items.push(p);
+  }catch{}
+  return items.sort((a,b)=>b.savedAt-a.savedAt)[0]||null;
+ }
+ function clearBoardPending(){for(const store of [ss,storage])try{store.removeItem(boardKey);}catch{}}
+ function resumeBoard(intent,teacher=false){
+  const p=boardPending();
+  if(!p||(p.intent?p.intent!==intent:!boardEntry))return false;
+  // Code/password login cannot be resumed from unrelated app startup.
+  if(!boardEntry&&!(intent==='signup'&&['google','apple'].includes(params.get('kesifKayit'))))return false;
+  const target=new URL('./tahta/',location.href);
+  if(p.pairToken)target.searchParams.set('p',p.pairToken);
+  else if(p.manualCode)target.searchParams.set('kod',p.manualCode);
+  else target.searchParams.set('kodGir','1');
+  if(teacher)target.searchParams.set('ogretmen','1');
+  if(p.web)target.searchParams.set('web','1');
+  if(p.app)target.searchParams.set('app','1');
+  clearBoardPending();
+  location.assign(target.href);
+  return true;
+ }
+ window.dmSmartboardReturn={entry:boardEntry,resume:resumeBoard,clear:clearBoardPending};
  let last,autoResumed=false;try{last=JSON.parse(storage.getItem(ACTIVE)||'null');}catch{}
  // A native WebView can reopen the last ?ogretmen=1 route after sessionStorage was cleared.
  // Recover the saved teacher session on that route too, before the missing-session redirect.
@@ -91,16 +121,9 @@
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
   document.addEventListener('dm:login',()=>{
    sync();
-   try{
-    const raw=storage.getItem('dm_pending_smartboard_v1')||ss.getItem('dm_pending_smartboard_v1');
-    const pending=raw?JSON.parse(raw):null;
-    if(pending&&(pending.pairToken||pending.manualCode)&&Date.now()-Number(pending.savedAt||0)<=600000){
-     const target=new URL('./tahta/',location.href);
-     if(pending.pairToken)target.searchParams.set('p',pending.pairToken);
-     else if(pending.manualCode)target.searchParams.set('kod',pending.manualCode);
-     location.assign(target.href);
-    }
-   }catch{}
+   if(!boardEntry||params.get('giris')!=='1'||params.get('ogretmenGiris')==='1')return;
+   const token=storage.getItem('ing_token')||'';
+   if(token&&token!==bootPersonalToken)resumeBoard('personal');
   });
   // Shared account status is owned by teacher-portal.js; do not cache old approvals.
   document.addEventListener('dm:logout',sync);

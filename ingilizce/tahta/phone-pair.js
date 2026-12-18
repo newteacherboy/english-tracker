@@ -51,11 +51,14 @@
     return false;
   }
 
-  function savePending(pairToken, manualCode, returnToCode = false) {
+  function savePending(pairToken, manualCode, returnToCode = false, intent) {
     const payload = JSON.stringify({
       pairToken: pairToken || '',
       manualCode: manualCode || '',
       returnToCode: !!returnToCode,
+      intent,
+      web: params.get('web') === '1',
+      app: params.get('app') === '1',
       savedAt: Date.now(),
     });
     try { localStorage.setItem(PENDING_KEY, payload); } catch {}
@@ -80,6 +83,12 @@
     try { localStorage.removeItem(PENDING_KEY); } catch {}
     try { sessionStorage.removeItem(PENDING_KEY); } catch {}
   }
+
+  // Exiting the pairing screen must never leave an automatic return queued.
+  document.addEventListener('click', e => {
+    const link = e.target.closest?.('a[href]');
+    if (link && (link.getAttribute('href') === '../' || link.getAttribute('href') === panelUrl)) clearPending();
+  });
 
   // Collect candidate phone session tokens (never creates a new session, never exposes tokens to the board)
   function candidateTokens() {
@@ -210,13 +219,13 @@
     const normalLoginBtn = document.getElementById('ppManualLogin');
     if (teacherLoginBtn) {
       teacherLoginBtn.onclick = () => {
-        savePending('', normalizeCode(input.value), true);
+        savePending('', normalizeCode(input.value), true, 'teacher');
         location.assign('../?ogretmenGiris=1&tahtaDon=1');
       };
     }
     if (normalLoginBtn) {
       normalLoginBtn.onclick = () => {
-        savePending('', normalizeCode(input.value), true);
+        savePending('', normalizeCode(input.value), true, 'personal');
         location.assign('../?giris=1&tahtaDon=1');
       };
     }
@@ -283,13 +292,12 @@
     };
   }
 
-  function redirectWithPending(url) {
-    savePending(currentPairToken, currentManualCode);
+  function redirectWithPending(url, intent) {
+    savePending(currentPairToken, currentManualCode, false, intent);
     location.assign(url);
   }
 
   function renderLoginRequired(pairing) {
-    savePending(currentPairToken, currentManualCode);
     root.innerHTML = `
       <div class="pp-hero">
         <img src="../discovery-assets/ogretmen.webp" alt="Öğretmen" width="96" height="96">
@@ -304,15 +312,15 @@
         <button id="ppBtnLogin" type="button" class="pp-btn pp-btn-primary">Giriş Yap</button>
         <button id="ppBtnTeacherCode" type="button" class="pp-btn pp-btn-teal">🔑 Öğretmen Koduyla Giriş Yap</button>
         <button id="ppBtnRegister" type="button" class="pp-btn">🎓 Öğretmen Olarak Üye Ol</button>
+        <a class="pp-btn pp-btn-ghost" href="../">Uygulamaya Dön</a>
       </div>
     `;
-    document.getElementById('ppBtnLogin').onclick = () => redirectWithPending('../?giris=1&tahtaDon=1');
-    document.getElementById('ppBtnTeacherCode').onclick = () => redirectWithPending('../?ogretmenGiris=1&tahtaDon=1');
-    document.getElementById('ppBtnRegister').onclick = () => redirectWithPending('../?baslangic=1&rol=ogretmen&tahtaDon=1');
+    document.getElementById('ppBtnLogin').onclick = () => redirectWithPending('../?giris=1&tahtaDon=1', 'personal');
+    document.getElementById('ppBtnTeacherCode').onclick = () => redirectWithPending('../?ogretmenGiris=1&tahtaDon=1', 'teacher');
+    document.getElementById('ppBtnRegister').onclick = () => redirectWithPending('../?baslangic=1&rol=ogretmen&tahtaDon=1', 'signup');
   }
 
   function renderNotEligible(pairing, auth) {
-    savePending(currentPairToken, currentManualCode);
     const reason = auth?.reason || 'not_teacher';
     let title = 'Öğretmen Yetkisi Gerekiyor';
     let message = 'Açık olan hesapta öğretmen yetkisi bulunmuyor. Akıllı tahtayı açmak için öğretmen hesabınla giriş yap veya öğretmen olarak üye ol.';
@@ -347,8 +355,8 @@
       </div>
     `;
 
-    document.getElementById('ppBtnTeacherLogin').onclick = () => redirectWithPending('../?ogretmenGiris=1&tahtaDon=1');
-    document.getElementById('ppBtnTeacherSignup').onclick = () => redirectWithPending('../?baslangic=1&rol=ogretmen&tahtaDon=1');
+    document.getElementById('ppBtnTeacherLogin').onclick = () => redirectWithPending('../?ogretmenGiris=1&tahtaDon=1', 'teacher');
+    document.getElementById('ppBtnTeacherSignup').onclick = () => redirectWithPending('../?baslangic=1&rol=ogretmen&tahtaDon=1', 'signup');
     const recheck = document.getElementById('ppBtnRecheck');
     if (recheck) recheck.onclick = () => void inspectFlow();
   }
@@ -429,7 +437,7 @@
   }
 
   async function inspectFlow() {
-    if (!currentPairToken && !currentManualCode) {
+    if (!currentPairToken && !currentManualCode && params.get('kodGir') !== '1') {
       const pending = readPending();
       if (pending?.pairToken || pending?.manualCode) {
         currentPairToken = pending.pairToken || '';
