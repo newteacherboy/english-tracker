@@ -21,7 +21,7 @@
    const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:abort.signal});
    const result=await response.json();
    if(!response.ok||!result?.ok&&!['early','limit'].includes(result?.code)){
-    let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.'})[result?.code];
+    let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni arena sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli arena altının yok.'})[result?.code];
     throw Error(message||'Arenaya bağlanılamadı. Tekrar dene.');
    }
    stamp(result);
@@ -91,7 +91,8 @@
    };
    d.innerHTML='<button class="zz-close-loading" type="button" aria-label="Oyunlara dön">‹ Oyunlara dön</button>';
    d.firstChild.onclick=()=>d.close();
-   frame.src='papi-efsane/index.html?v=20261218-efsane1';
+   frame.addEventListener('load',()=>{if(frame.dataset.ready==='1'&&typeof frame.contentWindow?.dmEfsaneBack==='function')d.querySelector('.zz-close-loading')?.remove();});
+   frame.src='papi-efsane/index.html?v=20261218-efsane3';
    d.append(frame);
    mount(d,same,back);
   }catch(e){if(same())toast(e.name==='AbortError'?'Arena bağlantısı zaman aşımına uğradı. Tekrar dene.':e.message);}

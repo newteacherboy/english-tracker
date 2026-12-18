@@ -2,3 +2,18 @@
 @media(max-height:640px){.heroTitle{top:15%}.heroTitle h1{font-size:40px}.mapPanel{padding:10px}.homeNav{margin-top:8px}#levels{margin:9px 0}.node{width:38px;height:38px}.card{height:106px}.message{min-height:20px}.boss{margin-top:8px}.homeTop{margin-top:-4px}}
 
 #modal.questionMode{background:#020d194f;backdrop-filter:none}.card[data-card=fire] .art img{filter:hue-rotate(305deg) drop-shadow(0 0 7px #ff7a3c)}.card[data-card=shield] .art img{filter:hue-rotate(26deg) drop-shadow(0 0 8px #72bcff)}.card[data-card=heal] .art img{filter:hue-rotate(315deg) saturate(1.1) drop-shadow(0 0 8px #94ffb4)}.card[data-card=storm] .art img{filter:hue-rotate(80deg) drop-shadow(0 0 8px #da9bff)}.card[data-card=ice] .art img{filter:hue-rotate(19deg) brightness(1.3) drop-shadow(0 0 8px #abfaff)}.card[data-card=sun] .art img{filter:hue-rotate(230deg) drop-shadow(0 0 8px #ffc96b)}
+
+/* Safe area-aware mobile layout; header, status and arena never overlap. */
+:root{--safe-top:max(env(safe-area-inset-top,0px),var(--host-top,0px));--head-top:calc(var(--safe-top) + 8px);--head-h:44px}
+#app{min-height:0;height:100dvh}
+header{top:var(--head-top);height:var(--head-h);left:13px;right:13px;gap:8px}
+header button{flex:0 0 42px;height:42px}
+.brand{flex:1;min-width:0;gap:1px}.brand b{font-size:clamp(12px,3.6vw,15px);letter-spacing:.4px;white-space:nowrap}.brand small{font-size:8px;letter-spacing:1.5px}
+.screen{padding-top:calc(var(--head-top) + var(--head-h) + 10px);background:linear-gradient(180deg,#071d2d30 0%,transparent 55%,#071827 78%)}
+.homeTop,.stats{height:35px;align-items:center}.homeTop span,.stats span{box-shadow:none;white-space:nowrap;font-size:12px;padding:6px 10px}
+.heroTitle{top:calc(var(--head-top) + 106px);text-shadow:0 3px 12px #071627}.heroTitle h1{font-size:clamp(37px,10.8vw,53px);line-height:.95;margin:9px 0}.heroTitle p{margin:8px}
+#hud{top:calc(var(--head-top) + var(--head-h) + 10px);bottom:35%;left:12px;right:12px}.boss{margin-top:8px;padding:8px 12px}.boss small{font-size:11px}.boss>div:first-child{font-size:13px}
+#battle{padding:12px 10px max(12px,env(safe-area-inset-bottom));}.message{min-height:25px;font-size:12px}.card{height:clamp(112px,17dvh,150px);padding:5px 4px}.card b{font-size:10px}.card small{font-size:9px;text-align:center;line-height:1.1;min-height:20px;display:grid;place-items:center}
+.card[data-card] .art img{filter:hue-rotate(var(--hue,0deg)) drop-shadow(0 0 7px var(--edge))}.card .art strong{font-size:24px;text-shadow:0 0 8px var(--edge);color:var(--edge);background:#07121cbc;border:1px solid var(--edge);border-radius:50%;width:27px;height:27px;display:grid;place-items:center;line-height:1}
+.deckTile{padding:10px;margin:11px 0;background:#102f42;border:1px solid #537483;border-radius:14px}.deckTile.active{border-color:#f5d178}.deckTitle{display:flex;justify-content:space-between;gap:5px;align-items:center;margin-bottom:8px;color:#ffdfa0}.deckTitle small{font-size:11px;color:#a4ded6;white-space:nowrap}.miniCards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.miniCards .card{height:106px;pointer-events:none}.miniCards .card small{font-size:8px}.deckAction{display:block;width:100%;margin-top:10px;padding:10px;border-radius:9px;font-weight:800;background:linear-gradient(#ffe2a1,#ce9841);color:#392c1a}.deckAction:disabled{background:#355163;color:#bbd2d7}
+@media(max-height:690px){.heroTitle{top:calc(var(--head-top) + 91px)}.heroTitle h1{font-size:36px}.heroTitle p{font-size:11px}.screen{padding-left:10px;padding-right:10px}.mapPanel{padding:9px}.card{height:100px}.message{min-height:18px}.boss{margin-top:3px}.homeNav,.bottom{margin-top:8px}}
