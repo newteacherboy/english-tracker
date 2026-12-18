@@ -1,8 +1,8 @@
 import {verifiedAnswers} from './verified-answers.js?v=20261217-elt1';
 import {additionalKeys,printedTargets} from './additional-keys.js?v=20261217-elt1';
 import {blankTargets,matchBlanks,fitBlank} from './blank-targets.js?v=20261218-p3';
-import {pageTargets,bookTwoHeadings} from './page-targets.js?v=20261218-p3';
-import {boardEditions,mediaForBook} from './board-data.js?v=20261218-v1';
+import {pageTargets,bookTwoHeadings} from './page-targets.js?v=20261218-p4';
+import {boardEditions,mediaForBook} from './board-data.js?v=20261218-p4';
 export {boardEditions,mediaForBook};
 const pdfDocuments = new Map();
 const pdfLibrary = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/';
@@ -487,7 +487,7 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
         const [x,y,width,kind,override]=p;
         const value=override??guide.values[i].split(' · ').at(-1).split(' → ').at(-1);
         if(kind==='ring')return {x,y,value,style:'ring',verified:true};
-        if(kind==='clock')return {x,y,width,value,style:'clock',verified:true};
+        if(kind==='clock'||kind==='digits')return {x,y,width,value,style:kind,verified:true};
         const point=fitBlank(value,x,y,width,.018);
         if(point && kind==='check')point.concealed=true;
         return point;
@@ -663,7 +663,16 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
         marker.classList.toggle('is-underline',underline && shown);
         marker.style.left=part.x*100+'%';
         marker.style.top=part.y*100+'%';
-        if(shown && part.style==='clock'){
+        if(shown && part.style==='digits'){
+          marker.setAttribute('aria-label',part.value);
+          marker.style.cssText+=';display:flex;justify-content:space-between;align-items:center;width:23cqw;height:3.3cqw;background:none;box-shadow:none;font-size:3.1cqw';
+          for(const [index,digit] of [...part.value.replace(':','')].entries()){
+            const span=document.createElement('span');
+            span.textContent=digit;
+            span.style.cssText='position:absolute;transform:translateX(-50%);left:'+ [9,35,73,99][index]+'%';
+            marker.append(span);
+          }
+        }else if(shown && part.style==='clock'){
           marker.setAttribute('aria-label',part.value);
           marker.style.cssText+=';background:none;box-shadow:none;padding:0;width:0;height:0;min-height:0;overflow:visible';
           const [hour,minute]=part.value.split(':').map(Number);

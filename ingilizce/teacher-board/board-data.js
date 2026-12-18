@@ -2,7 +2,7 @@
 export async function answersForBook(key) {
   const lower = ['3','4','4m','5','5a','5b','6','6c'].includes(key);
   const tables = await Promise.all([
-    ['4','5b','8c','6c','7c','5','6','7'].includes(key) ? import('./uploaded-keys.js?v=20261218-v1') : {},
+    ['4','5b','8c','6c','7c','5','6','7'].includes(key) ? import('./uploaded-keys.js?v=20261218-p4') : {},
     lower ? import('./keys-lower.js?v=20261217-keys2') : import('./keys-upper.js?v=20261217-elt1'),
     ['3','5a','5b','6c','8','9'].includes(key) ? import('./answer-steps.js?v=20261217-keys2') : {},
     ['4','4m','7m','8m','9','10','11','11y','12'].includes(key) ? import('./guide-answers.js?v=822') : {}
