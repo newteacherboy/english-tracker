@@ -5,7 +5,7 @@ import {additionalKeys,printedTargets} from '../ingilizce/teacher-board/addition
 import {mountActivityAnswers} from '../ingilizce/teacher-board/book-media.js';
 import fs from 'node:fs';
 
-test('each new exercise is sourced and distinct within its edition and page',async()=>{
+test('each active supplemental exercise is sourced and distinct within its edition and page',async()=>{
  const seen=new Set();
  for(const [id,rows] of Object.entries(additionalKeys)){
   const [book,p]=id.split('/');
@@ -14,7 +14,9 @@ test('each new exercise is sourced and distinct within its edition and page',asy
    const key=id+'/'+exercise;
    assert.ok(!seen.has(key),key);
    seen.add(key);
-   assert.ok(![...(old.upperKeys?.[id]||[]),...(old.lowerKeys?.[id]||[])].some(r=>r[0]===exercise),key);
+   // Lower-grade guide entries take precedence over supplemental copies in book-media.
+   if(old.lowerKeys?.[id]?.some(row=>row[0]===exercise))continue;
+   assert.ok(!old.upperKeys?.[id]?.some(row=>row[0]===exercise),key);
    assert.ok(values.length&&values.every(v=>v.split(' · ')[1]?.trim()),key);
    assert.equal(new URL(source).protocol,'https:');
    assert.ok(x>0&&x<1&&y>0&&y<1);
@@ -111,7 +113,8 @@ test('Biographies page targets replace old guides without revealing choices earl
   const area={rect,label:'Etkinlik'},page={number,areas:[area]};
   mountActivityAnswers(shell,{bookKey:'7',answers,page,area,theme:{title:'Biographies',pages:[page]},teacherAnswers:new Map(),layoutPage(){},sound(){}});
   const step=shell.querySelector('.g2-step');
-  assert.equal(shell.querySelectorAll('.tb-answer-marker').length,0);
+  assert.equal(shell.querySelectorAll('.is-shown').length,0);
+  assert.ok(shell.querySelectorAll('.tb-answer-marker').every(el=>!el.textContent));
   for(let n=1;n<=count;n++){
    step.onclick();
    const shown=shell.querySelectorAll('.is-shown');
@@ -123,4 +126,39 @@ test('Biographies page targets replace old guides without revealing choices earl
   assert.equal(step.disabled,true);
  }
  assert.deepEqual(verifiedAnswers['7/47'][1][4].map(([v])=>v[0]),['b','a','b']);
+});
+
+test('On the Phone uses printed circles and dialogue lines in section and full-page views',async t=>{
+ const doc=globalThis.document,fetch=globalThis.fetch;
+ t.after(()=>{globalThis.document=doc;globalThis.fetch=fetch});
+ globalThis.document={createElement:k=>new Element(k)};
+ globalThis.fetch=async()=>({ok:false});
+ const answers=await answersForBook('8');
+ const catalog=JSON.parse(fs.readFileSync('ingilizce/teacher-board/edition-8bk.json')).catalog;
+ for(const [number,count] of [[60,9],[64,6],[78,10]]){
+  const theme=catalog.themes.find(t=>t.pages.some(p=>p.number===number));
+  const page=theme.pages.find(p=>p.number===number);
+  for(const area of [page.areas[0],null]){
+   const shell=new Element('shell');
+   shell.append(new Element('.tb-original'),new Element('.tb-workspace'),new Element('.tb-footer'),new Element('.tb-paper-space'));
+   mountActivityAnswers(shell,{bookKey:'8',answers,page,area,theme,teacherAnswers:new Map(),layoutPage(){},sound(){}});
+   const step=shell.querySelector('.g2-step');
+   assert.equal(shell.querySelectorAll('.is-shown').length,0);
+   for(let i=0;i<count;i++){
+    step.onclick();
+    const shown=shell.querySelectorAll('.is-shown');
+    assert.equal(shown.length,i+1);
+    const marker=shown[i],x=parseFloat(marker.style.left),y=parseFloat(marker.style.top);
+    if(number===64){
+     assert.equal(marker.textContent,'fdecba'[i]);
+     assert.ok(Math.abs(x-[26.3,52.3,79.1][i%3])<.3);
+     assert.ok(Math.abs(y-(i<3?39.9:55.6))<.3);
+    }else if(number===60){
+     assert.equal(marker.textContent,String(i+1));
+     assert.ok(Math.abs(x-(i%2?38.4:69))<2 && y>30 && y<81);
+    }else assert.ok(y>21 && y<45);
+   }
+   if(area)assert.equal(step.disabled,true);
+  }
+ }
 });

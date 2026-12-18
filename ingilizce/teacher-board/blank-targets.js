@@ -117,7 +117,7 @@ function repeated(points,n){
 let metrics;
 export function fitBlank(value,x,y,width,limit=.021){
   if(!value || !(width>0))return null;
-  metrics??=document.createElement('canvas').getContext('2d');
+  metrics??=globalThis.document?.createElement('canvas').getContext?.('2d');
   if(metrics)metrics.font='800 100px system-ui';
   const em=metrics?metrics.measureText(value).width/100:value.length*.68;
   const room=Math.min(width,2*x,2*(1-x));

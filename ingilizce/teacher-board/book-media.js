@@ -1,6 +1,6 @@
-import {verifiedAnswers} from './verified-answers.js?v=20261217-elt1';
+import {verifiedAnswers} from './verified-answers.js?v=20261218-p5';
 import {additionalKeys,printedTargets} from './additional-keys.js?v=20261217-elt1';
-import {blankTargets,matchBlanks,fitBlank} from './blank-targets.js?v=20261218-p3';
+import {blankTargets,matchBlanks,fitBlank} from './blank-targets.js?v=20261218-p5';
 import {pageTargets,bookTwoHeadings} from './page-targets.js?v=20261218-p4';
 import {boardEditions,mediaForBook} from './board-data.js?v=20261218-p4';
 export {boardEditions,mediaForBook};
