@@ -11,7 +11,7 @@ function loadStyle(href){
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
  loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock'),
- loadStyle('teacher-dynamic.css?v=20261218-fit')
+ loadStyle('teacher-dynamic.css?v=20261218-archive')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -202,6 +202,13 @@ let dmWorksheetStyle,dmWorksheetAssets,dmThemePackAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
  return !!teacherToken&&window.dmTeacherPortalMode&&token()===teacherToken;
 }
+async function dmGeneratedWork(ownerToken,operation,fields={}){
+ const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_generated_work',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,...fields})});
+ const data=await response.json();
+ if(!response.ok||!data?.ok)throw Error(data?.error==='expired'?'Çalışmanın 25 günlük süresi doldu.':data?.error==='unauthorized'?'Arşiv için kişisel öğretmen oturumunu aç.':'Çalışma arşivi işleminde hata oluştu. Tekrar dene.');
+ return data;
+}
 function dmOpenWorksheet(fromHome=false,book=null,contentKind){
  const ownerToken=token();
  const isOwner=()=>dmCanCreateContent(ownerToken);
@@ -272,8 +279,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=20261214-papi-brand'),
-   load('teacher-lesson-book.js?v=20261214-teacher-grid')
+   load('teacher-worksheet.js?v=20261218-archive'),
+   load('teacher-lesson-book.js?v=20261218-archive')
   ]);
  }
  {
@@ -285,6 +292,23 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
    const url=new URL(apiURL,location.href);url.searchParams.set('islem',op);for(const [k,v] of Object.entries(args))url.searchParams.set(k,v);
    const response=await fetch(url.href,{signal});const data=await response.json();if(!response.ok||data?.ok===false)throw Error(data?.mesaj||'Ders içeriği alınamadı.');return data;
   };
+  const archiveEnabled=!window.dmSmartboardMode;
+  const archive=(kind,id)=>{if(!archiveEnabled)return null;const existing=!!id;let savedOnce=false;return async(title,snapshot,newWork=false)=>{if(newWork&&!existing&&savedOnce)id=null;const workId=id||=crypto.randomUUID();if(!isOwner())throw Error('Oturum değişti.');await dmGeneratedWork(ownerToken,'save',{work_id:workId,work_kind:kind,work_title:String(title).slice(0,160),work_snapshot:snapshot});savedOnce=true;};};
+  async function openSaved(item){
+   const record=await dmGeneratedWork(ownerToken,'get',{work_id:item.id});
+   await prepare();
+   if(!dialog.open||!isOwner())return;
+   const common={isOwner,onBack:menu,archive:archive(record.kind,record.id),saved:record.snapshot};
+   if(record.kind==='worksheet'){
+    if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
+    if(!isOwner()||!dialog.open)return;
+    dispose=window.DMTeacherWorksheet.mount(root,{...common,rows:window.dmTeacherWorksheetRows?.()??window.masterKelimeHavuzu??[],assignmentApi:api,classes});
+   }else if(record.kind==='lesson-book')dispose=window.DMTeacherLessonBook.mount(root,{...common,assignmentApi:api,classes,readLesson});
+   else if(record.kind==='theme-pack'){
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261218-archive'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,common);
+   }
+  }
   const menu=()=>{
    if(!dialog.open||!isOwner())return;
    const section=document.createElement('section');section.className='dm-worksheet';
@@ -309,12 +333,25 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     for(const b of content.querySelectorAll('button'))b.disabled=true;
     try{if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();if(!dialog.open||!isOwner())return;
      const rows=window.dmTeacherWorksheetRows?.()??window.masterKelimeHavuzu??[];
-     dispose=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack:menu,assignmentApi:api,classes});
+     dispose=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack:menu,assignmentApi:api,classes,archive:archive('worksheet')});
     }catch(e){if(dialog.open){for(const b of content.querySelectorAll('button'))b.disabled=false;const p=document.createElement('p');p.textContent=e.message||'Kelime havuzu yüklenemedi.';content.append(p);}}
-   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson});}),card('Görselli Tema Föyü','2–8. sınıf · üniteye özel renkli sözlük, konu anlatımı, etkinlikler ve PDF','🎨',async()=>{
-    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261214-theme-pack-4'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
-    await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu});
+   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson,archive:archive('lesson-book')});}),card('Görselli Tema Föyü','2–8. sınıf · üniteye özel renkli sözlük, konu anlatımı, etkinlikler ve PDF','🎨',async()=>{
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261218-archive'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack')});
    }));
+   const library=document.createElement('section');library.className='dm-work-archive';
+   const libraryTitle=document.createElement('h2');libraryTitle.textContent='Oluşturulan Çalışmalar';
+   const warning=document.createElement('p');warning.textContent=archiveEnabled?'Çalışmalar oluşturuldukları tarihten itibaren 25 gün saklanır. Süresi dolan çalışmalar otomatik silinir. Gönderilen ödevler ve öğrenci sonuçları korunur.':'Arşivi kişisel öğretmen oturumunda açabilirsin.';
+   const items=document.createElement('div');items.className='dm-work-list';library.append(libraryTitle,warning,items);content.append(library);
+   if(archiveEnabled){items.textContent='Yükleniyor…';dmGeneratedWork(ownerToken,'list').then(data=>{
+    if(!dialog.open||!isOwner()||!items.isConnected)return;items.replaceChildren();
+    if(!data.items.length){items.textContent='Henüz oluşturulan çalışma yok.';return;}
+    for(const item of data.items){const card=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small'),edit=document.createElement('button');
+     title.textContent=item.title;meta.textContent=Math.max(0,Math.ceil((Date.parse(item.expiresAt)-Date.now())/86400000))+' gün kaldı';edit.type='button';edit.textContent='Aç ve Düzenle';
+     edit.onclick=async()=>{edit.disabled=true;try{await openSaved(item);}catch(e){if(items.isConnected){meta.textContent=e.message;edit.disabled=false;}}};
+     card.append(title,meta,edit);items.append(card);
+    }
+   }).catch(e=>{if(items.isConnected)items.textContent=e.message;});}
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
   menu();

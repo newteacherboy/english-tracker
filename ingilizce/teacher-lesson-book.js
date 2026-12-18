@@ -296,8 +296,9 @@ function compose({topics,level,category,selected,bilingual,compact,brandImage},f
  return {title,pages,pageSections,blob};
 }
 
-function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
+function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson,archive,saved}){
  let disposed=false,loading=false,level='A1',category='grammar',catalog=[],chosen=new Set(),selected=new Set(parts.map(x=>x[0])),bilingual=true,compact=true,layout=null,page=0,view='setup',notice='',op=null,prepared=null;
+ if(saved){level=saved.level;category=saved.category;chosen=new Set(saved.chosen);selected=new Set(saved.selected);bilingual=saved.bilingual;compact=saved.compact;}
  const valid=()=>!disposed&&isOwner();
  const node=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!=null)el.textContent=value;return el;};
  const button=(label,fn,cls='')=>{const b=node('button',cls,label);b.type='button';b.onclick=()=>{if(valid())fn();};return b;};
@@ -316,7 +317,7 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson}){
     const status=root.querySelector('[data-lesson-status]');if(status)status.textContent=items.length+'/'+topics.length+' konu hazırlandı';
    }
    if((selected.has('test')||selected.has('key'))&&items.some(t=>!t.questions.length))throw Error('Bazı seçili konuların testi yok. Test seçimini kaldır veya konuları değiştir.');
-   layout=compose({topics:items,level,category,selected,bilingual,compact,brandImage},factory);prepared=topics;view='preview';page=0;
+   layout=compose({topics:items,level,category,selected,bilingual,compact,brandImage},factory);prepared=topics;view='preview';page=0;if(archive){try{await archive(level+' · '+category+' · Ders Anlatım Föyü',{level,category,chosen:[...chosen],selected:[...selected],bilingual,compact},true);}catch(e){notice='Arşive kaydedilemedi: '+e.message;}}
   }catch(e){if(!request.signal.aborted)notice=e.message||'Föy oluşturulamadı.';}finally{if(op===request){op=null;loading=false;if(valid())render();}}
  }
  async function download(){

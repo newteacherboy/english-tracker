@@ -226,3 +226,11 @@ html.dm-teacher-portal .dml-page{bottom:var(--dc-bottom)!important}
 #dmTeacherDesignV2.dc-home .dc-cards button:is([data-oral],[data-performance],[data-homework])> :is(i,img){flex:0 0 auto;max-width:24%;max-height:80%}
 #dmTeacherDesignV2.dc-home .dc-cards button>span{min-width:0;overflow-wrap:anywhere}
 #tpTeacherDock [data-route="homework"] .tp-dock-label,[data-dynamic-dock] [data-route="homework"] .tp-dock-label{white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.15}
+
+#dmWorksheetDialog .dm-work-archive{grid-column:1/-1;min-width:0;display:grid;gap:10px;padding:14px;border:1px solid #8b78be;border-radius:16px;background:#f8f5ff;color:#241745;align-self:start}
+#dmWorksheetDialog .dm-work-archive h2{font-size:20px}
+#dmWorksheetDialog .dm-work-archive p{font-size:13px;line-height:1.45}
+#dmWorksheetDialog .dm-work-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
+#dmWorksheetDialog .dm-work-list article{display:grid;gap:6px;min-width:0;padding:10px;background:#fff;border-radius:12px;border:1px solid #dcd0f1;overflow-wrap:anywhere}
+#dmWorksheetDialog .dm-work-list article button{color:#fff;background:#5c39b7;min-height:42px;border:0;border-radius:10px}
+#dmWorksheetDialog .dm-ws-content:has(.dm-work-archive){align-content:start;overflow:auto}

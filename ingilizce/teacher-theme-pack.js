@@ -498,8 +498,9 @@ async function printLayout(layout){
  };
  frame.src=url;document.body.append(frame);
 }
-function mount(rootEl,{isOwner,onBack}){
+function mount(rootEl,{isOwner,onBack,archive,saved}){
  let disposed=false,catalog=[],grade=5,unit=4,selected=new Set(SECTIONS.map(([id])=>id).filter(id=>id!=='key')),preset=null,limit=50,questionCount=16,paper='color',loading=true,notice='',view='setup',layout=null,keyLayout=null,page=0,request=null;
+ if(saved){grade=saved.grade;unit=saved.unit;selected=new Set(saved.selected);preset=[...selected];limit=saved.limit;questionCount=saved.questionCount;paper=saved.paper;}
  const valid=()=>!disposed&&isOwner();
  const current=()=>catalog.find(t=>t.grade===grade&&t.unit===unit);
  const el=(tag,cls,label)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(label!=null)n.textContent=label;return n;};
@@ -550,7 +551,7 @@ function mount(rootEl,{isOwner,onBack}){
     if(keyEnabled(chosen))keyLayout=compose({...config,selected:new Set([...chosen,'key']),answerOnly:true},factory);
    }
    if(!layout.pages.length)throw Error('Seçilen içerik için sayfa bulunamadı.');
-   if(valid()&&!my.signal.aborted){view='preview';page=0;notice='';}
+   if(valid()&&!my.signal.aborted){view='preview';page=0;notice='';if(archive){try{await archive(theme.title+' · Görselli Tema Föyü',{grade,unit,selected:[...selected],limit,questionCount,paper},true);}catch(e){notice='Arşive kaydedilemedi: '+e.message;}}}
   }catch(e){if(!my.signal.aborted)notice=e.message||'Föy hazırlanamadı.';}
   finally{if(request===my){request=null;loading=false;if(valid())render();}}
  }

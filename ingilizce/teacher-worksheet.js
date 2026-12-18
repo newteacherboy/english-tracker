@@ -99,7 +99,7 @@
   }));
  }
 
- function mount(root,{rows,isOwner,onBack,assignmentApi,classes}){
+ function mount(root,{rows,isOwner,onBack,assignmentApi,classes,archive,saved}){
   if(!isOwner())return ()=>{};
   const vocab=window.DMTeacherActivityVocabulary;
   const catalog=vocab.catalog(rows);
@@ -231,6 +231,24 @@
    if(missing.length)notice='Bu sette yer almayan seçili türler: '+types.filter(t=>missing.includes(t.id)).map(t=>t.label).join(', ')+'. Soru sayısını veya konuları artırarak tekrar deneyebilirsin.';
    view='preview';tab='student';page=0;issue=null;
   }
+  async function saveWork(newWork=false){
+   if(!archive||!valid())return;
+   try{await archive(label()+' · Çalışma Kâğıdı · '+questions.length+' soru',{grade,units,count,selectedTypes,questions,pool:[...new Map(questions.flatMap(q=>pool.filter(x=>x.unit===q.unit&&x.type===q.type).slice(0,12)).map(q=>[q.type+':'+q.targetId,q])).values()].slice(0,300)},newWork);}
+   catch(e){notice=(notice?notice+' ':'')+'Arşive kaydedilemedi: '+e.message;}
+  }
+  async function restoreWork(snapshot){
+   if(!snapshot||!Array.isArray(snapshot.questions)||!snapshot.questions.length)return;
+   const request=new AbortController();operation=request;openingBook=true;
+   try{
+    grade=snapshot.grade;units=snapshot.units;count=snapshot.count;selectedTypes=snapshot.selectedTypes;
+    if(isLevel())await loadLevels();
+    questions=snapshot.questions;pool=Array.isArray(snapshot.pool)?snapshot.pool:questions;
+    createPDF=await pdf.engine();brandImage=await officialPapi(request.signal);images=new Map();
+    for(const q of questions)if(q.src&&!images.has(q.src))images.set(q.src,printableImage(await openImage(q.src,request.signal)));
+    if(!valid()||request.signal.aborted)return;
+    refreshLayout();view='preview';tab='student';page=0;
+   }catch(e){notice=e.message||'Arşivdeki çalışma açılamadı.';}finally{operation=null;openingBook=false;if(valid())render(true);}
+  }
   async function create(reuse){
    if(operation||!valid()||!units.length||!selectedTypes.length||!Number.isInteger(count)||count<1||count>maximum)return;
    const request=new AbortController();
@@ -265,7 +283,7 @@
     if(!valid()||request!==operation)return;
     const possible=takeTyped(available,units,count,selectedTypes).length;
     if(possible<count)issue={available,possible};
-    else await prepare(available,count,signal);
+    else {await prepare(available,count,signal);if(valid()&&!signal.aborted)await saveWork(true);}
    }catch(error){
     if(!request.signal.aborted&&valid())notice=error.message||'Önizleme hazırlanamadı. Tekrar dene.';
    }finally{
@@ -292,7 +310,7 @@
     if(!valid()||request.signal.aborted)return;
     const nextLayout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions:updated,images:nextImages,brandImage},createPDF);
     questions=updated;images=nextImages;layout=nextLayout;
-    notice=(index+1)+'. soru değiştirildi.';
+    notice=(index+1)+'. soru değiştirildi.';await saveWork();
    }catch(error){
     if(!request.signal.aborted&&valid())notice='Soru değiştirilemedi. Mevcut soru korunuyor.';
    }finally{
@@ -605,7 +623,7 @@
    if(issue&&view==='setup')content.scrollTop=content.scrollHeight;
    if(focus)heading.focus({preventScroll:true});
   }
-  if(units.length)void create();else render(true);
+  if(saved){render(true);void restoreWork(saved);}else if(units.length)void create();else render(true);
   return close;
  }
  async function exportBlob(blob,filename,valid){
