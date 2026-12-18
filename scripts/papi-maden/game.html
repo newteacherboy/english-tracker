@@ -1,0 +1,23 @@
+<!doctype html><html lang="tr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1c123c"><title>Papi Kristal Madeni</title><style>##CSS##</style></head><body>
+<main id="game">
+<canvas id="world" aria-label="Kristal madeni 3D oyun alanı"></canvas>
+<div id="vignette"></div><div id="flash"></div>
+<div id="loading"><div class="loadergem">◆</div><b>Kristal Madeni</b><small>Pist hazırlanıyor…</small></div>
+<section id="map" class="screen">
+<div class="mapTop"><button id="leave" class="round" aria-label="Oyunlara dön">‹</button><button id="sound" class="round" aria-label="Sesi kapat">♫</button><span class="vault">Hak <b id="wallet">0</b></span></div>
+<div class="brand"><span>Papi</span><strong>Kristal Madeni</strong><small>50 BÖLÜM · 5 MADEN</small></div>
+<div class="biome"><button id="prev" class="round" aria-label="Önceki maden">‹</button><div><b id="biome"></b><small id="range"></small></div><button id="next" class="round" aria-label="Sonraki maden">›</button></div>
+<div id="nodes"></div>
+<div class="startCard"><div><small id="pist"></small><b id="name"></b><small id="best"></small></div><button id="play" class="mainBtn">▶ Oyna</button></div>
+</section>
+<section id="hud" class="screen hidden">
+<div class="top"><div id="life" class="pill" aria-label="Canlar"></div><div id="progress"><div id="fill"></div><i>⚑</i></div><button id="pause" class="round" aria-label="Duraklat">Ⅱ</button></div>
+<div class="stats"><span class="pill">◆ <b id="coins">0</b></span><span class="pill" id="speed">0 km/sa</span></div>
+<div id="power"></div><div id="count"></div><div id="message" aria-live="polite"></div>
+<div id="hint"></div><div class="controls"><button class="control" data-move="-1" aria-label="Sol ray">‹</button><div><button class="control jump" id="jump" aria-label="Zıpla">↑</button><button class="control tuck" id="tuck" aria-label="Eğil">↓</button></div><button class="control" data-move="1" aria-label="Sağ ray">›</button></div>
+<div id="meter"></div>
+</section>
+<section id="quiz" class="screen hidden"><div class="frost"><div class="quizgem">?</div><h2>BONUS SORU</h2><small>Vagon güvende · oyun duraklatıldı</small><h3 id="question"></h3><div id="answers"></div><p id="qfeedback">Doğru cevapla özel güç kazan!</p><button id="skip" class="quiet">Geç</button></div></section>
+<section id="result" class="screen hidden"><div class="resultCard"><small id="finishedTitle"></small><h2 id="verdict"></h2><div id="stars"></div><div class="earned"><div><small>LİG XP</small><b id="xp"></b></div><div><small>ALTIN</small><b id="gold"></b></div><div><small>KRİSTAL</small><b id="total"></b></div></div><p id="goal"></p><h3>Bölümde ilk 5</h3><div id="ranking"></div><button id="again" class="mainBtn"></button><button id="mapBack" class="quiet">Bölüm haritası</button></div></section>
+<section id="modal" class="screen hidden"><div class="frost"><h2 id="modalTitle">Duraklatıldı</h2><p id="modalText">Pistin seni bekliyor.</p><button id="resume" class="mainBtn">Devam et</button><button id="mute" class="quiet">Sesi kapat</button><button id="exit" class="quiet">Haritaya dön</button></div></section>
+</main><script>##JS##</script></body></html>

@@ -724,15 +724,16 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   openClassroomArcade('Papi Dörtnala','papi-dortnala/classroom.html?v=4','dmPapiDortnalaClassroom');
  }
  function launchBanners(launches,unified,now,student){
+  const mine=student&&window.dmMaden?[[window.dmMaden.launchAt,()=>window.dmMaden.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const ski=student&&window.dmZirve?[[window.dmZirve.launchAt,()=>window.dmZirve.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   return (launches?[
-   ...ski,
+   ...mine,...ski,
    [kafaLaunchAt,kafaLaunchCard],
    [craneLaunchAt,craneLaunchCard],
    [hazineLaunchAt,hazineLaunchCard],
    [dortnalaLaunchAt,dortnalaLaunchCard]
   ]:unified?[
-   ...ski,
+   ...mine,...ski,
    [sapanLaunchAt,sapanLaunchCard],
    [farmLaunchAt-farmClockOffset,farmLaunchCard],
    ...(student?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(now>=dortnalaLaunchAt?[[dortnalaLaunchAt,dortnalaLaunchCard]]:[]),...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
@@ -743,6 +744,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ['solo','premium'].includes(card.dataset.ggCategory)&&!['papiSapanFirtinasiPremium','papiDortnalaPremium'].includes(card.id);
  let announcementCards=[];
  const teamSoloGames=[
+  ...(window.dmMaden?[{id:'papi-maden',label:'Papi Kristal Madeni',art:'papi-maden/cover.webp?v=1',launch:()=>window.dmMaden.open()}]:[]),
   ...(window.dmZirve?[{id:'papi-zirve',label:'Papi Zirveden Kaçış',art:'papi-zirve/cover.webp?v=1',launch:()=>window.dmZirve.open()}]:[]),
   {id:'papi-dalga-sorfu',label:'Papi Dalga Sörfü',art:'games-assets/launch-surf.webp',teamPoints:true,launch:options=>window.papiDalgaSorfuAc(options)},
   {id:'kelime-golu',label:'Kelime Golü 3D',art:'games-assets/launch-goal.webp',teamPoints:true,launch:options=>window.dmPremiumSkillGames.open('word-goal',options)},
