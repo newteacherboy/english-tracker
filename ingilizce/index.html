@@ -7124,11 +7124,32 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
   invite.src = 'zirve-invite.js?v=20261218-1';
   document.head.append(invite);
 }
-if (!window.dmTeacherPortalMode && Date.now() >= Date.parse('2026-12-26T08:33:00+03:00') && Date.now() < Date.parse('2027-01-02T08:33:00+03:00')) {
-  const invite = document.createElement('script');
-  invite.src = 'maden-invite.js?v=20261218-1';
-  document.head.append(invite);
-}
+(() => {
+ const windows=[['maden','2027-01-02T08:33:00+03:00'],['efsane','2027-01-07T14:29:00+03:00']];
+ const loaded=new Set();
+ let timer;
+ function schedule(){
+  clearTimeout(timer);
+  const now=Date.now();
+  let next=Infinity;
+  for(const [game,date] of windows){
+   const end=Date.parse(date),start=end-7*86400000;
+   if(now>=end||loaded.has(game))continue;
+   if(now<start){next=Math.min(next,start);continue;}
+   if(window.dmTeacherPortalMode||document.hidden)continue;
+   const script=document.createElement('script');
+   script.dataset.game=game;script.dataset.end=String(end);
+   script.src='launch-invite.js?v=20261218-2';
+   script.onerror=()=>loaded.delete(game);
+   loaded.add(game);document.head.append(script);
+  }
+  if(Number.isFinite(next))timer=setTimeout(schedule,Math.min(2147483647,next-now+20));
+ }
+ document.addEventListener('visibilitychange',schedule);
+ document.addEventListener('dm:login',schedule);
+ window.addEventListener('pageshow',schedule);
+ schedule();
+})();
 </script>
 <script defer src="activity-ui.js?v=20261218-efsane1"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3-4p-fit" media="print" data-dm-later>
