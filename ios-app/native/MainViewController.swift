@@ -60,15 +60,20 @@ class DmOrientationPlugin: CAPPlugin, CAPBridgedPlugin {
 class DmPdfExportPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
     let identifier = "DmPdfExportPlugin"
     let jsName = "DmPdfExport"
-    let pluginMethods = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise)]
+    let pluginMethods = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)]
     private var pending: (call: CAPPluginCall, directory: URL)?
 
-    @objc func save(_ call: CAPPluginCall) {
+    @objc func save(_ call: CAPPluginCall) { exportFile(call, image: false) }
+    @objc func saveImage(_ call: CAPPluginCall) { exportFile(call, image: true) }
+
+    private func exportFile(_ call: CAPPluginCall, image: Bool) {
+        let pattern = image ? #"^[A-Za-z0-9-]{1,100}\.png$"# : #"^[A-Za-z0-9-]{1,100}\.pdf$"#
+        let pngSignature: [UInt8] = [137, 80, 78, 71, 13, 10, 26, 10]
         guard let filename = call.getString("filename"),
-              filename.range(of: #"^[A-Za-z0-9-]{1,100}\.pdf$"#, options: .regularExpression) != nil,
+              filename.range(of: pattern, options: .regularExpression) != nil,
               let base64 = call.getString("data"), base64.count <= 32_000_000,
-              let pdf = Data(base64Encoded: base64), pdf.starts(with: "%PDF-".utf8) else {
-            call.reject("Invalid PDF")
+              let data = Data(base64Encoded: base64), (image ? data.starts(with: pngSignature) : data.starts(with: "%PDF-".utf8)) else {
+            call.reject("Invalid document")
             return
         }
         let files = FileManager.default
@@ -76,10 +81,10 @@ class DmPdfExportPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
         let file = directory.appendingPathComponent(filename)
         do {
             try files.createDirectory(at: directory, withIntermediateDirectories: true)
-            try pdf.write(to: file, options: .atomic)
+            try data.write(to: file, options: .atomic)
         } catch {
             try? files.removeItem(at: directory)
-            call.reject("Could not prepare PDF")
+            call.reject("Could not prepare document")
             return
         }
         DispatchQueue.main.async {
