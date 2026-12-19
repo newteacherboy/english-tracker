@@ -1,0 +1,29 @@
+name: Content spring UI
+on:
+  pull_request:
+    paths:
+      - 'ingilizce/content-spring.js'
+      - 'ingilizce/index.html'
+      - 'ingilizce/veli-paneli.html'
+      - 'tests/content-spring-ui.test.cjs'
+      - '.github/workflows/content-spring.yml'
+  push:
+    paths:
+      - 'ingilizce/content-spring.js'
+      - 'tests/content-spring-ui.test.cjs'
+      - '.github/workflows/content-spring.yml'
+permissions:
+  contents: read
+jobs:
+  spring-ui:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --prefix /tmp/content-spring-test playwright@1.58.2 --no-audit --no-fund
+      - run: /tmp/content-spring-test/node_modules/.bin/playwright install --with-deps chromium
+      - run: node --check ingilizce/content-spring.js && node --test tests/content-spring-ui.test.cjs
+        env:
+          NODE_PATH: /tmp/content-spring-test/node_modules
