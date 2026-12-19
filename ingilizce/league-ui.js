@@ -483,6 +483,7 @@ function draw(){
   const selector=control?.dataset.ligMode?'[data-lig-mode="'+control.dataset.ligMode+'"]'
    :control?.dataset.ligCode?'[data-lig-code="'+control.dataset.ligCode+'"]':'';
   old.outerHTML=render(Boolean(old.classList?.contains('dm-open-ranking')));
+  if(states[mode].loaded)window.dmContentSpring?.podium(root.querySelector('.dm-lig'),who()+'|'+mode+'|'+(selected||''));
   if(selector)root.querySelector('.dm-open-ranking '+selector)?.focus({preventScroll:true});
  }
 }

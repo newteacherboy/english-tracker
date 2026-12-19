@@ -35,6 +35,8 @@ window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,prof
   aktifOgrenciAdi=owner;toplamSaniye=Number(seconds)||0;
   $('login-container').style.display='none';$('oturumYuklemeOverlay').style.display='flex';dmStartProgress();
   try{
+   // Begin independent route reads before waiting for the member/profile requests.
+   if(owner.toLowerCase()!=='teacher'&&window.DMUnifiedRoute?.enabled())void window.dmThematicLearning?.prepare?.().catch(()=>{});
    // Start the authoritative member read while the independent profile is loading.
    let memberReady;
    try{memberReady=Promise.resolve(window.dmPrepareMemberState?.());}catch(e){memberReady=Promise.reject(e);}

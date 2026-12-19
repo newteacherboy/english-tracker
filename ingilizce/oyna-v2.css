@@ -68,3 +68,6 @@
 @keyframes rtChestGlow{0%,100%{opacity:.55;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
 @keyframes rtChestShine{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
 @media(prefers-reduced-motion:reduce){.rt-map-chest.is-ready::before,.rt-map-chest.is-ready::after,.rt-map-chest.is-ready .rt-chest-art{animation:none}}
+
+/* Lightweight layout placeholder; no image decode, loops or fake interactive stops. */
+.dm-route-skeleton{display:grid;gap:18px;max-width:450px;margin:24px auto;padding:14px 20px;width:100%;box-sizing:border-box}.dm-route-skeleton>span{height:25px;border-radius:10px;background:#ded9ec;width:62%;opacity:.7}.dm-route-skeleton>div{display:flex;align-items:center;justify-content:space-around;gap:12px;min-height:120px}.dm-route-skeleton i{width:clamp(45px,19vw,72px);aspect-ratio:1;border-radius:46%;background:#ded9ec;opacity:.72}.dm-route-skeleton i:nth-child(2){transform:translateY(-16px);background:#c9c2e8}.dm-route-area .dm-route-skeleton{min-height:180px;align-content:center}.gece-modu .dm-route-skeleton>span,.gece-modu .dm-route-skeleton i{background:#625975;opacity:.65}

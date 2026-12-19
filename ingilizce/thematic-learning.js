@@ -1118,7 +1118,7 @@ async function startHere(id){
  document.dispatchEvent(new CustomEvent('dm:learning-start-changed',{detail:{chapter:id}}));
  return open(id);
 }
-const API={overview,currentOverview,open,openSchool,close,openAll,startHere,continueRoute:async()=>{await status();return open(next().id);},mount:()=>{},gender:()=> 'neutral',curriculum,mascotAt};window.dmThematicLearning=API;
+const API={prepare:()=>status(false),overview,currentOverview,open,openSchool,close,openAll,startHere,continueRoute:async()=>{await status();return open(next().id);},mount:()=>{},gender:()=> 'neutral',curriculum,mascotAt};window.dmThematicLearning=API;
 document.addEventListener('click',event=>{
  const option=event.target.closest?.('#dmStoryLesson .ml-task button');
  if(!option||option.disabled||option.dataset.dragFinished||option.closest('.ml-reference-controls,.ml-reference-sheet')||option.matches('.ml-speaker'))return;

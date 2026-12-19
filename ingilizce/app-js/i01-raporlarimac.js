@@ -862,7 +862,14 @@ function dijiCacheSil(anahtar) {
 /* Kelime havuzu:
    7 gün cihazdan kullanılabilir.
    İnternet varsa arka planda yenilenebilir. */
-async function dijiKelimeHavuzunuYukle() {
+let dijiWordBankPending = null;
+function dijiKelimeHavuzunuYukle() {
+    if (Array.isArray(window.masterKelimeHavuzu) && window.masterKelimeHavuzu.length) return Promise.resolve(window.masterKelimeHavuzu);
+    if (dijiWordBankPending) return dijiWordBankPending;
+    dijiWordBankPending = dijiKelimeHavuzunuYukleTek().finally(() => { dijiWordBankPending = null; });
+    return dijiWordBankPending;
+}
+async function dijiKelimeHavuzunuYukleTek() {
 
     const CACHE_SURESI = 7 * 24 * 60 * 60 * 1000;
 
