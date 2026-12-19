@@ -162,7 +162,7 @@ function islandResult(stop,learn,attempt=0){
  const owner=who(),map=routeMap;
  if(!owner||!stop||!map||map.owner!==owner||(!map.unified&&map.learn!==learn)||!window.supabaseClient?.rpc)return;
  const index=map.steps.findIndex(x=>(!map.unified||x.source===(learn?'thematic':'school'))&&Number(learn?x.id:x.no)===Number(stop));
- if(index<0||(map.steps[index].rewardNumber||map.layout[index].number)%5!==0)return;
+ if(index<0||(map.unified?!map.steps[index].rewardNumber||map.steps[index].rewardNumber%5!==0:map.layout[index].number%5!==0))return;
  const key='dm:island:'+owner+':'+stop;
  if(islandPending.has(key))return;
  let token;try{token=localStorage.getItem('ing_token');if(!token||localStorage.getItem(key))return;}catch{return;}
@@ -201,8 +201,8 @@ function medalRow(map,step,i){
  const action=lessonLearn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
- const rewardNumber=step.rewardNumber||n;
- const gift=rewardNumber%5===0, gold=rewardNumber%10===0;
+ const rewardNumber=map.unified?step.rewardNumber:(step.rewardNumber||n);
+ const gift=rewardNumber>0&&rewardNumber%5===0, gold=rewardNumber>0&&rewardNumber%10===0;
  const sprite=gift?(locked?'closed':step.done?'prize':'surprise'):(locked?'sleeping':step.done?'won':'active');
  const stars=stopStars(step,learn);
  return '<div class="dmw-row '+(i%2?'dmw-low ':'dmw-high ')+(sprite==='active'?'dmw-active':sprite)+(gold?' gold':'')+(gift?' gift':'')+(active?' is-current':'')+(i===map.steps.length-1?' last':'')+'" data-index="'+i+'" style="--index:'+i+'">'+
@@ -260,13 +260,13 @@ function medalRouteMarkup(steps,current,learn,isUnified=false){
  map.layout.forEach((v,i)=>{
   const grade=schoolInfo(steps[i]).grade;
   counts.set(grade,(counts.get(grade)||0)+1);
-  v.number=isUnified?i+1:learn?routeNumber(steps[i],i,true):counts.get(grade);
+  v.number=isUnified?(steps[i].routeNumber||i+1):learn?routeNumber(steps[i],i,true):counts.get(grade);
  });
 
  map.height=(map.layout.at(-1)?.y??map.top)+map.row+55;
  routeMap=map;
  const progress=medalSectionProgress(map);
- if(completed>=0&&(steps[completed].rewardNumber||map.layout[completed]?.number)%5===0){const thematic=isUnified?steps[completed].source==='thematic':learn;islandResult(thematic?steps[completed].id:steps[completed].no,thematic);}
+ if(completed>=0&&(isUnified?steps[completed].rewardNumber>0&&steps[completed].rewardNumber%5===0:map.layout[completed]?.number%5===0)){const thematic=isUnified?steps[completed].source==='thematic':learn;islandResult(thematic?steps[completed].id:steps[completed].no,thematic);}
  const progressLabel=progress?progress.done+' / '+progress.total+' durak tamamlandı':'';
  const progressMarkup=progress?'<span class="rt-route-progress" aria-hidden="true"><progress max="'+progress.total+'" value="'+progress.done+'"></progress><span>'+progressLabel+'</span></span>':'';
  // [24 Kas 2026] Parkurdaki Sürpriz Yumurta (her 3 durakta çatlayan) tamamen kaldırıldı; sunucuya istek atılmaz.
@@ -440,7 +440,7 @@ function unifiedPlan(info){
  for(const w of bank){const key=Number(w.sinif)+':'+Number(w.unite),name=String(w.unit_name||w.unit_title||'').trim();if(name&&!names.has(key))names.set(key,name);}
  const school=(latest?.allSteps||[]).map(s=>{const theme=s.mixed?'Kelime tekrarı':names.get(s.grade+':'+s.unit)||window.DMSchoolCurriculum?.themeName?.(s.grade,s.unit)||'Kelime ve ifadeler';return {...s,title:theme+' · '+s.part,theme,topicTitle:theme,topic:s.grade+':'+s.unit};});
  const catalog=window.DMUnifiedRoute.pool(bank,info.chapters);
- const result=window.DMUnifiedRoute.plan(school,info.chapters,{grade:chosenSchoolGrade(),purpose:purpose()});
+ const result=window.DMUnifiedRoute.plan(school,info.chapters,{grade:chosenSchoolGrade(),purpose:purpose(),order:info.routeOrder});
  // Both sources address one bilingual catalog; native lessons retain their saved question and reward IDs.
  for(const step of result.steps){step.pairKeys=(step.pairs||step.cards||[]).map(w=>{const p=window.DMUnifiedRoute.pair(w);return window.DMUnifiedRoute.pairKey(p.en,p.tr);}).filter(k=>catalog.has(k));delete step.pairs;delete step.cards;delete step.reference;}
  return {...result,catalog};
@@ -448,7 +448,7 @@ function unifiedPlan(info){
 async function paintUnified(root,force=false){
  const owner=who(),turn=++epoch;
  try{
-  const info=await window.dmStoryPath.overview({force});
+  const info=await window.dmStoryPath.overview({force:force||!window.DMUnifiedRoute.confirmed()});
   if(!root.isConnected||owner!==who()||turn!==epoch)return;
   if(!unified()){void window.dunyaAc?.();return;}
   if(!info?.chapters?.length||!latest?.allSteps?.length)throw Error('Parkur içerikleri henüz hazır değil.');
@@ -595,7 +595,7 @@ function lockedStop(b){
  document.addEventListener('click',close,true);
  document.addEventListener('visibilitychange',close);
 }
-function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(unified()&&openUnifiedExplorer())return;if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry'){if(unified())void window.dunyaAc?.();else paintLearning(root,true);}else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(unified())return paintUnified(root);if(purpose()==='independent')return paintLearning(root);}
+function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest?.('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(unified()&&openUnifiedExplorer())return;if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry'){if(unified())void window.dunyaAc?.();else paintLearning(root,true);}else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(unified())return paintUnified(root);if(purpose()==='independent')return paintLearning(root);}
 function fit(){const host=$('dmParkurScroll');if(!host?.querySelector('.rt-root'))return;const nav=$('bottomNavMobile'),vp=window.visualViewport;host.style.setProperty('--rt-space',Math.max(280,(nav?.getBoundingClientRect().top||(vp?.height||innerHeight))-host.getBoundingClientRect().top-10)+'px');}
 /* Remove superseded header tabs even if legacy scripts regenerate them after login. */
 function removeLegacyTopTabs(){const screen=document.getElementById('tab-dunya');if(!screen)return;screen.querySelectorAll('.dm-parkur-tabs,#pkSekmeler').forEach(el=>el.remove());}

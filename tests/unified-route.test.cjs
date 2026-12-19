@@ -36,3 +36,38 @@ test('mixed source identities cannot collide and replay does not create a comple
  assert.equal(steps.find(s=>s.source==='thematic').done,false);
 });
 test('empty pool and plan are safe',()=>{assert.equal(U.pool([],[]).size,0);assert.deepEqual(U.plan([],[]),{steps:[],current:0});});
+
+const data=require('../supabase/functions/thematic-learning/unified-route-content.json');
+const schoolData=require('../supabase/functions/diji-api/unified-route-content.json');
+const original=require('../ingilizce/thematic-curriculum.json').chapters;
+const Core=require('../ingilizce/learning-core.js'),V8=require('../ingilizce/thematic-v8-candidate.js');
+const School=require('../ingilizce/school-curriculum.js');
+test('frozen server order is shared, complete and gives every fifth/tenth stop the same position',()=>{
+ assert.deepEqual(data,schoolData);assert.equal(data.order.length,1835);assert.equal(new Set(data.order).size,1835);
+ assert(original.every(c=>data.order.includes(c.id)));assert.equal(Object.keys(data.schoolCandidates).length,80);
+ const result=U.plan([{no:210151,grade:1,available:true}],[{id:1000,cefr:'A1',available:true}],{order:data.order});
+ assert.deepEqual(result.steps.map(s=>[s.id,s.rewardNumber]),[[1000,1],[210151,4]]);
+});
+test('all 412 new thematic decks preserve 3 originals and grade one existing school word',()=>{
+ for(const c of original){
+   const extra=data.thematicExtra[c.id];assert(extra,c.id);
+   assert(!c.cards.some(w=>Core.norm(w.en)===Core.norm(extra.en)),c.id);
+   const tasks=V8.build({...c,mixedCard:extra},original.find(x=>x.id===c.previousId),3,original);
+   assert.equal(tasks.length,14,c.id);assert.equal(tasks[0].lessonCards.length,4,c.id);
+   assert(c.cards.every(w=>tasks[0].lessonCards.some(x=>x.en===w.en&&x.tr===w.tr)),c.id);
+   assert(tasks.at(-1).cards.some(w=>w.en===extra.en&&w.tr===extra.tr),c.id);
+   for(const t of tasks){const a=t.kind==='teach'?true:t.kind==='match'?t.pairs:t.kind==='review'?t.cards.map(c=>c.tr):t.answer;assert(Core.grade(t,a).correct,c.id+' '+t.label);}
+ }
+});
+test('school candidate cards all reference the original thematic content; mixed school decks keep existing words and 10 scored questions',()=>{
+ const known=new Set(original.flatMap(c=>c.cards.map(w=>U.pairKey(w.en,w.tr))));
+ for(const cards of Object.values(data.schoolCandidates))for(const w of cards)assert(known.has(U.pairKey(w.en,w.tr)));
+ const native=[{en:'table',tr:'masa'},{en:'chair',tr:'sandalye'},{en:'cup',tr:'fincan'},{en:'door',tr:'kapı'},{en:'window',tr:'pencere'}];
+ for(const g of [1,2,5,8,9,10]){
+  const extra=data.schoolCandidates[g+':1'].find(w=>!native.some(n=>School.norm(n.en)===School.norm(w.en)||School.norm(n.tr)===School.norm(w.tr)));
+  const base=native.slice(0,g>=9?5:4),words=[...base,extra],tasks=School.build(words,words,200000+g*10000+151,g<9,true);
+  assert.equal(tasks.length,12);assert.equal(tasks[0].cards.length,base.length+1);assert.equal(tasks[0].routeMixVersion,1);
+  assert(tasks.at(-1).cards.some(w=>w.en===extra.en&&w.tr===extra.tr));
+  for(const t of tasks){const a=t.kind==='teach'?true:t.kind==='match'?t.pairs:t.kind==='review'?t.cards.map(c=>c.tr):t.answer;assert(School.grade(t,a).correct,g+' '+t.label);}
+ }
+});

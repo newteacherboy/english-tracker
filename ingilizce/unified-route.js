@@ -35,6 +35,12 @@
    const a=all.filter(x=>x.cefr===level&&x.source==='thematic'),b=all.filter(x=>x.cefr===level&&x.source==='school');
    for(let i=0,j=0;i<a.length||j<b.length;){steps.push(...a.slice(i,i+3),...b.slice(j,j+3));i+=3;j+=3;}
   }
+  // The backend provides the same frozen order used for milestone receipts.
+  if(Array.isArray(options.order)&&options.order.length){
+   const positions=new Map(options.order.map((id,i)=>[Number(id),i+1]));
+   steps.sort((a,b)=>(positions.get(a.id)||Infinity)-(positions.get(b.id)||Infinity));
+   for(const [i,s] of steps.entries()){s.routeNumber=positions.get(s.id)||i+1;s.rewardNumber=positions.get(s.id)||0;}
+  }
   const candidates=steps.filter(s=>s.available&&!s.done);
   const schoolNext=candidates.find(s=>s.source==='school'&&s.grade===Number(options.grade))||candidates.find(s=>s.source==='school'&&s.current)||candidates.find(s=>s.source==='school');
   const thematicNext=candidates.find(s=>s.source==='thematic'&&s.current)||candidates.find(s=>s.source==='thematic');
@@ -48,7 +54,8 @@
   }
   return {steps,current:Math.max(0,steps.indexOf(active))};
  }
- let supported=true;
- const enabled=()=>{try{return supported&&!root.dmTeacherPortalMode&&!root.dmGuestMode&&!!root.localStorage?.getItem('ing_token');}catch{return false;}};
- return Object.freeze({levelOfGrade,pairKey,pair,pool,plan,enabled,setSupported:v=>{supported=v===true;}});
+ let supported=true,confirmedToken='';
+ const token=()=>{try{return root.localStorage?.getItem('ing_token')||'';}catch{return '';}};
+ const enabled=()=>!!token()&&!root.dmTeacherPortalMode&&!root.dmGuestMode&&(confirmedToken!==token()||supported);
+ return Object.freeze({levelOfGrade,pairKey,pair,pool,plan,enabled,confirmed:()=>enabled()&&confirmedToken===token()&&supported,setSupported:v=>{confirmedToken=token();supported=v===true;}});
 });

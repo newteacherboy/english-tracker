@@ -1,0 +1,19 @@
+name: Unified learning route
+on:
+  pull_request:
+    paths: ['ingilizce/unified-route.js', 'ingilizce/oyna-v2.js', 'ingilizce/thematic-*', 'ingilizce/school-*', 'supabase/functions/thematic-learning/**', 'supabase/functions/diji-api/unified-route-content.json', 'supabase/functions/diji-api/verified-games.mjs', 'tests/unified-route.test.cjs', 'tests/dual-route.test.cjs', '.github/workflows/unified-learning.yml']
+  push:
+    branches: ['main']
+    paths: ['ingilizce/unified-route.js', 'ingilizce/oyna-v2.js', 'ingilizce/thematic-*', 'ingilizce/school-*', 'supabase/functions/thematic-learning/**', 'supabase/functions/diji-api/unified-route-content.json', 'supabase/functions/diji-api/verified-games.mjs', 'tests/unified-route.test.cjs', 'tests/dual-route.test.cjs', '.github/workflows/unified-learning.yml']
+permissions:
+  contents: read
+jobs:
+  mixed:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: node --test tests/unified-route.test.cjs tests/dual-route.test.cjs
+      - run: node --test --test-name-pattern="unified route activates" tests/thematic-learning.test.cjs

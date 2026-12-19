@@ -19,7 +19,7 @@
   if(distinctTargets){
    const unique=w=>cards.every(c=>core.norm(c.en)!==core.norm(w.en));
    const related=c=>c&&c.id!==chapter.id&&c.cefr===chapter.cefr&&c.theme===chapter.theme;
-   const fourth=chapter.examples.find(unique)||(related(previous)?previous.cards.find(unique):null)||
+   const fourth=(chapter.mixedCard&&unique(chapter.mixedCard)?chapter.mixedCard:null)||chapter.examples.find(unique)||(related(previous)?previous.cards.find(unique):null)||
     catalog.filter(related).flatMap(c=>c.cards).find(unique);
    if(fourth)cards.push(fourth);
   }
