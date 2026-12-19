@@ -140,6 +140,7 @@ export function verifiedGamesAPI(db,json){
      if(result.error)return fail('Parkur ilerlemesi alınamadı.',503);
      if(result.data?.unified_route_version===1)commonEnrollment=result.data;
     }
+    if(body.routeMixVersion===1&&body.routeFrontierVersion===1&&!commonEnrollment&&!a.teacher_portal_access_id)return fail('Ortak parkuru yenile ve tekrar dene.',409);
     if(commonEnrollment&&body.routeFrontierVersion===1){
      const story=await db.from('papi_story_progress').select('chapter').eq('actor_key','s:'+a.student_id).eq('completed',true).gte('chapter',1000).limit(1000);
      if(story.error)return fail('Parkur ilerlemesi alınamadı.',503);

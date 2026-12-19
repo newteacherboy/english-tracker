@@ -91,7 +91,7 @@ test('route heading delegates to the existing full explorer and removes the sepa
 test('common route renders both native lesson launch actions under one existing island layout',async()=>{
  const U=require('../ingilizce/unified-route.js'),c=fixture(c=>{c.DMUnifiedRoute={...U,enabled:()=>true,confirmed:()=>true};c.masterKelimeHavuzu=[{sinif:1,unite:1,unit_name:'Greetings',ingilizce:'hi',turkce:'selam'}];});
  const school=[{b:0,d:0,no:210151,grade:1,unit:1,part:1,available:true,done:false,pairs:[{en:'hi',tr:'selam'}]}];
- c.dmStoryPath={overview:async()=>({routeOrder:[1000,210151],chapters:[{id:1000,title:'1. Durak · Selamlaşma',theme:'Tanışalım',topicTitle:'Selamlaşma',cefr:'A1',available:true,done:false,current:true,cards:[{en:'hello',tr:'merhaba'}]}]})};
+ c.dmStoryPath={overview:async()=>({routeOrder:[1000,210151],routeFrontier:2,chapters:[{id:1000,title:'1. Durak · Selamlaşma',theme:'Tanışalım',topicTitle:'Selamlaşma',cefr:'A1',available:true,done:false,current:true,cards:[{en:'hello',tr:'merhaba'}]}]})};
  c.dmParkurSahne({steps:school,allSteps:school,current:0});
  const root={html:'',isConnected:true,querySelectorAll:()=>[],querySelector:()=>null,insertAdjacentHTML(_,h){this.html+=h;}};
  c.dmParkurMapMount({dataset:{rtBound:'1'},querySelector:()=>root});await new Promise(r=>setImmediate(r));
@@ -104,7 +104,7 @@ test('unified cold start retries a transient overview failure without user inter
  const c=fixture(c=>{c.setTimeout=(fn)=>setTimeout(fn,0);c.clearTimeout=clearTimeout;c.localStorage={getItem:key=>key==='ing_token'?'token-a':null};});
  vm.runInContext(fs.readFileSync('ingilizce/unified-route.js','utf8'),c);
  const school=[{no:210151,b:0,d:0,grade:1,unit:1,part:1,available:true}];
- const info={chapters:[{id:1000,title:'Hello',cefr:'A1',current:true,available:true}],routeOrder:[1000,210151]};
+ const info={chapters:[{id:1000,title:'Hello',cefr:'A1',current:true,available:true}],routeOrder:[1000,210151],routeFrontier:2};
  let calls=0;
  c.dmStoryPath={overview:async()=>{if(++calls===1)throw Error('temporary network failure');return info;}};
  c.dmParkurSahne({allSteps:school,steps:school,current:0});

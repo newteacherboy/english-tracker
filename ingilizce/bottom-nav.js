@@ -112,7 +112,7 @@ function openQuickMenu(button){
 }
 let profileReturnPane='main';
 const centreItems=[
- ['İlerlemem','progress'],['Başarılarım','badges'],['Karnelerim','certificates'],['Ödevlerim','daily']
+ ['İlerlemem','progress'],['Başarılarım','badges'],['Başarı Belgelerim','certificates'],['Ödevlerim','daily']
 ];
 const accountItems=[['Profilim','Kişisel bilgilerimi düzenle','profile',0],['Ayarlar','Uygulama tercihlerini yönet','settings',1],['Hesap Değiştir','Farklı bir hesapla devam et','switchAccount',2],['Yardım ve Destek','Sık sorulan sorular ve iletişim','help',3],['Güvenlik ve Bildirimlerim','Hesap güvenliği ve bildirim ayarları','safety',4],['Öğretmen Paneli','Öğretmen araçlarına erişim','teacher',5],['Çıkış Yap','Güvenli bir şekilde çıkış yap','logout',7]];
 const centreArt=(name,cell)=>'<i class="au-art au-'+name+'" style="--au-x:'+(cell%3*50)+'%;--au-y:'+Math.floor(cell/3)*50+'%" aria-hidden="true"></i>';

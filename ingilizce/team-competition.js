@@ -257,27 +257,27 @@
       (bonus?'<p class="dm-team-info">Takımdan kullanılabilir +'+number(bonus)+' enerji</p>':'');
     const pending=(isCaptain?pendingRequests('join').length:0)+pendingRequests('transfer').length+awards.length;
     return '<section class="dm-team-summary dm-team-summary-v2">' +
-      '<div class="dm-team-settings-pin">' + button('settings', '<span aria-hidden="true">⚙</span><span class="dm-arena-visually-hidden">Takım ayarları</span>') + '</div>' +
+      '<div class="dm-team-settings-pin"><button type="button" data-team-action="settings" aria-label="Takım ayarları" title="Takım ayarları"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg></button></div>' +
       '<div class="dm-team-crest-stage" aria-hidden="true">' + image(team.crest) + '</div>' +
       '<h2>' + escaped(team.name) + '</h2>' +
       '<div class="dm-team-members-row">' +
-        '<div class="dm-team-portraits">' + portraits + '</div>' +
+        '<div class="dm-team-portraits">' + portraits + (emptySlots>0?(isCaptain?'<button type="button" class="dm-team-slot-empty" data-team-action="invite" aria-label="Üye davet et">+</button>':'<span class="dm-team-slot-empty" aria-label="Boş üye yeri">+</span>'):'') + '</div>' +
         '<span class="dm-team-member-count">' + snapshot.members.length + (capacity === null ? ' üye · Sınırsız' : '/' + capacity + ' üye') + '</span>' +
       '</div>' +
       '<div class="dm-team-member-actions">' +
         button('members', peopleIcon + '<span>Üyeleri Gör</span>') +
-        (isCaptain && (capacity === null || emptySlots > 0) ? button('invite', '+ Üye Davet Et') : '') +
+        (isCaptain && capacity === null ? button('invite', '+ Üye Davet Et') : '') +
       '</div></section>' +
       '<div class="dm-team-score-bar">' +
         '<div class="dm-team-score-progress">' +
-          '<div class="dm-team-goal-head"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M18 6 12 12"/></svg><span>Takım hedefi</span></div>' +
+          '<div class="dm-team-goal-head"><span class="dm-team-goal-trophy" aria-hidden="true">🏆</span><span>Takım hedefi</span></div>' +
           '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + '</strong><small>/ 150 puan</small></div>' +
           '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
         '</div>' +
       '</div>' +
-      '<div class="dm-team-buttons">'+button('premium','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/></svg><span>Takımın İçin Oyna</span>')+button('duel','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>Düello Başlat</span>')+'</div>'+
-      '<aside class="dm-team-play-note"><span class="dm-team-play-icon" aria-hidden="true">✦</span><div><strong>Takımına puan kazandır</strong><p>Takım puanı işaretli oyunlarda hedefi tamamla. Kazandığın puan takım hedefine eklenir.</p></div></aside>'+
-      tasks()+(activity?'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+activity+'</details>':'');
+      '<div class="dm-team-buttons">'+button('premium','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/></svg><img class="dm-team-action-papi" src="avatar-assets/papi/gold-14.webp" alt=""><span>Takımın İçin Oyna</span>')+button('duel','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>Düello Başlat</span><img class="dm-team-action-papi" src="avatar-assets/papi/level-27.webp" alt="">')+'</div>'+
+      ''+
+      tasks()+'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+(activity||'<p class="dm-team-info">Henüz takım hareketi yok.</p>')+'</details>';
   }
 
   function sheet(title, content, variant = '') {

@@ -99,3 +99,14 @@ test('named regions preserve the frozen route order, statuses and every stop',()
  assert.equal(regions.flatMap(g=>g.rows).filter(s=>s.done).length,75);
  assert.equal(regions.flatMap(g=>g.rows).filter(s=>s.available).length,196);
 });
+
+test('confirmed frontier, including old gaps, takes precedence over stale local lock/completion hints',()=>{
+ const U=require('../ingilizce/unified-route.js');
+ const order=[1000,210151,1001,210152,1002];
+ const school=[{no:210151,grade:1,available:false},{no:210152,grade:1,done:true}];
+ const thematic=[{id:1000,cefr:'A1',available:false},{id:1001,cefr:'A1'},{id:1002,cefr:'A1',available:true}];
+ const r=U.plan(school,thematic,{order,frontier:3});
+ assert.deepEqual(r.steps.map(s=>s.available),[true,true,true,false,false]);
+ assert.equal(r.steps[r.current].id,1001);
+ assert.equal(r.steps[0].done,false);assert.equal(r.steps[1].done,false);
+});

@@ -463,6 +463,7 @@ async function readRouteOverview(valid,force,requireSchool=false){
    if(!valid())return null;
    if(requireSchool&&!unified())return info;
    if(!info?.chapters?.length)throw Error('Parkur içerikleri henüz hazır değil.');
+   if(requireSchool&&(!Array.isArray(info.routeOrder)||!info.routeOrder.length||!Number.isInteger(info.routeFrontier)||info.routeFrontier<1||info.routeFrontier>info.routeOrder.length))throw Error('Ortak parkur ilerlemesi henüz doğrulanamadı.');
    return info;
   }catch(error){failure=error;if(!valid())return null;}
   if(attempt<retryDelays.length)await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
