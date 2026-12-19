@@ -25,9 +25,10 @@ function sheet(title,content,id='dmMemberDialog'){
  el.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss();}if(e.key==='Tab'){const list=[...el.querySelectorAll('button,input,textarea,a')].filter(x=>!x.disabled&&!x.hidden),i=list.indexOf(document.activeElement);e.preventDefault();list[(i+(e.shiftKey?-1:1)+list.length)%list.length]?.focus();}};
  document.body.append(el);window.dmViewHistory?.track(el,{parent,close:()=>el.querySelector('.dm-member-close')?.click()});el.querySelector('.dm-member-close').focus();return {el,body:el.querySelector('.dm-member-body'),close};
 }
-const chosen=()=>['school','independent'].includes(Y()?.dmLearningPurpose);
+const chosen=()=>window.DMUnifiedRoute?.enabled()||['school','independent'].includes(Y()?.dmLearningPurpose);
 function chooseRoute(change=false){
  if(!ready()||$('dmRouteChoice'))return;
+ if(window.DMUnifiedRoute?.enabled()){if(change&&window.dmLearningRoute?.openUnifiedExplorer?.())return;void window.dunyaAc?.();return;}
  const owner=who(),current=chosen()?(window.dmLearningRoute?.purpose?.()||Y().dmLearningPurpose):null;
  const routeName=p=>p==='school'?'Macera Haritası':'Öğrenme Yolu',needsTest=window.dmProgression?.status?.()?.startPath?.learningRoute==='needs-test';
  const routeCard=(p,title,subtitle,description,chips,asset)=>'<button type="button" class="dm-route-card dm-route-card-'+p+(current===p?' is-current':'')+'" data-route="'+p+'" aria-pressed="'+(current===p)+'"><span class="dm-route-card-art"><img src="route-assets/'+asset+'" alt=""></span><span class="dm-route-card-content"><span class="dm-route-card-eyebrow">'+subtitle+'</span><b>'+title+'</b><span class="dm-route-card-description">'+description+'</span><span class="dm-route-card-chips">'+chips.map(x=>'<span>'+x+'</span>').join('')+'</span><span class="dm-route-card-action">'+(current===p?'✓ Şu an bu parkurdasın':p==='independent'&&needsTest?'🔒 Önce 24 soruluk seviye testini çöz →':'Bu parkura geç →')+'</span></span></button>';

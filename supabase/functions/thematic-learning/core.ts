@@ -47,6 +47,8 @@ export function thematicHandler(db:DB){
    const person=(await db.select(student?'students':'teachers',{select:student?'id,status,role,frozen_at,energy,energy_max,energy_updated_at':'id,active,frozen_at',id:'eq.'+id,limit:'1'}))[0];
    if(!person||person.frozen_at||(student?(person.status!=='approved'||person.role!=='student'):person.active===false))return json({ok:false,mesaj:'Aktif hesap gerekli.'},403);
    const owner=(student?'s:':'t:')+id;
+   // The common route uses the existing server-calculated level instead of a second placement test.
+   const unifiedRoute=student&&b.unifiedRoute===true;
    const balance=async(p:any={})=>{
     if(!student)return {energy:null,energyMax:30,gold:null,combo:Number(p.route_combo||0)};
     const s=(await db.select('students',{select:'energy,energy_max,energy_updated_at',id:'eq.'+id,limit:'1'}))[0]||person;
@@ -78,7 +80,7 @@ export function thematicHandler(db:DB){
     const map=new Map(rows.map(r=>[r.chapter,r]));for(let i=0;i<inherited;i++){const r=map.get(1000+i);map.set(1000+i,{...(r||{chapter:1000+i,cursor:10,version:0}),completed:true,inherited:true});}
     const {path}=await access();
     const currentChapter=chosenIndex<0?null:(chapters.slice(chosenIndex).find(c=>!map.get(c.id)?.completed)||chapters.at(-1))?.id;
-    return json({ok:true,version:5,startChapter:chosenChapter?.id||null,currentChapter,progress:[...map.values()],inherited,total:chapters.length,wallet:await balance(),access:{legacy:!!path.legacy,startCefr:chosenChapter?.cefr||path.startCefr,maxCefr:chosenChapter?'B2':path.maxCefr,learningRoute:chosenChapter?'open':path.learningRoute||'open'}});
+    return json({ok:true,version:5,unifiedRoute,startChapter:chosenChapter?.id||null,currentChapter,progress:[...map.values()],inherited,total:chapters.length,wallet:await balance(),access:{legacy:!!path.legacy,startCefr:chosenChapter?.cefr||path.startCefr,maxCefr:chosenChapter?'B2':path.maxCefr,learningRoute:chosenChapter||unifiedRoute?'open':path.learningRoute||'open'}});
    }
    const n=Number(b.chapter),C=chapters.find(c=>c.id===n);if(!Number.isInteger(n)||!C||C.id!==n)return json({ok:false,mesaj:'Geçersiz bölüm.'},400);
    if(b.action==='startHere'){
@@ -101,7 +103,7 @@ export function thematicHandler(db:DB){
    let record=await read();
    // Explicit learning-route starts bypass earlier lessons and placement for that route only.
    // Subsequent new chapters remain sequential, including CEFR boundaries; existing runs can resume.
-   if(student&&!chosenChapter){const cls=Number((await db.select('students',{select:'class_no',id:'eq.'+id,limit:'1'}))[0]?.class_no);
+   if(student&&!chosenChapter&&!unifiedRoute){const cls=Number((await db.select('students',{select:'class_no',id:'eq.'+id,limit:'1'}))[0]?.class_no);
     if(Number.isInteger(cls)&&cls>=1&&cls<=8){const test=(await db.select('extra_data',{select:'value',student_id:'eq.'+id,key_name:'eq.placement_start_v1',limit:'1'}))[0]?.value;
      if(!learningTestValid(test))return json({ok:false,needsTest:true,mesaj:'Öğrenme Yolu için önce 24 soruluk seviye testini çöz. Okul Yolum’da sınıfından devam edebilirsin.'},403);}}
    if(!record&&n-1000>=inherited){
@@ -109,7 +111,7 @@ export function thematicHandler(db:DB){
     const previous=chapters[chapters.indexOf(C)-1];
     const problem=chosenChapter
      ?(n===chosenChapter.id||!previous||done.has(previous.id)?'':'Önce bir önceki bölümü tamamla.')
-     :thematicChapterProblem(path,chapters,n,(x:number)=>done.has(x));
+     :thematicChapterProblem(unifiedRoute?{...path,learningRoute:'open'}:path,chapters,n,(x:number)=>done.has(x));
     if(problem)return json({ok:false,mesaj:problem},403);
    }
    if(b.action==='open'){

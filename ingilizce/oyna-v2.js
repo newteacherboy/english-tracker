@@ -20,18 +20,19 @@ document.addEventListener('dm:kisisel-bilgiler',e=>{
 });
 document.addEventListener('dm:school-lesson-completed',e=>{
  const grade=schoolProfileFocus();
- if(!grade||routeMap?.owner!==who()||routeMap.learn)return;
- const first=routeMap.steps.find(step=>schoolInfo(step).grade===grade);
+ if(!grade||routeMap?.owner!==who()||(routeMap.learn&&!routeMap.unified))return;
+ const first=routeMap.steps.find(step=>(!routeMap.unified||step.source==='school')&&schoolInfo(step).grade===grade);
  if(first?.no===e.detail?.stopNo)setSchoolProfileFocus(0);
 });
 let preview=null,latest=null,epoch=0,sceneOwner='';
 /* 1–8. sınıf öğrencileri Öğrenme Yolu'na seviye testinden sonra geçer (sunucu: startPath.learningRoute). */
+const unified=()=>!!who()&&window.DMUnifiedRoute?.enabled()===true;
 const learningNeedsTest=()=>window.dmProgression?.status?.()?.startPath?.learningRoute==='needs-test';
 function purpose(){if(preview)return preview;return Y()?.dmLearningPurpose==='independent'&&!learningNeedsTest()?'independent':'school';}
 /* Öğrenme Yolu'nu seçmiş ama (kural sonrası) testi olmayan sınıf öğrencileri: uygulamaya girince
    seçim Okul Yolum olarak kaydedilir ve doğrudan Macera parkuru açılır. Öbür tarafa geçmek isteyen testi çözer. */
 let learningRedirectOwner='';
-document.addEventListener('dm:progression-status',async()=>{const owner=who();if(!owner||learningRedirectOwner===owner||Y()?.dmLearningPurpose!=='independent'||!learningNeedsTest())return;learningRedirectOwner=owner;
+document.addEventListener('dm:progression-status',async()=>{const owner=who();if(unified()||!owner||learningRedirectOwner===owner||Y()?.dmLearningPurpose!=='independent'||!learningNeedsTest())return;learningRedirectOwner=owner;
  const ok=await setPurpose('school',{reopen:true});
  if(ok&&owner===who())tell('Okul Yolum’dasın. Öğrenme Yolu’na geçmek için önce 24 soruluk seviye testini çözmelisin.');
 });
@@ -106,7 +107,7 @@ const ROW=144,TOP=78;
 function mapX(i,learn){return (learn?[40,30,40,42,40]:[49,39,49,59,49])[i%5];}
 /* Her durağın üstünde başarıya göre 3 yıldız: Okul Yolum yo.baYildiz[durak no], Öğrenme Yolum yo.mlYildiz[bölüm id].
    Kaydı olmayan eski tamamlanmış duraklar en az 1 yıldız gösterir; tamamlanmamış duraklarda yıldızlar boştur. */
-function stopStars(step,learn){const y=typeof yo!=='undefined'&&yo?yo:null,saved=Number(learn?y?.mlYildiz?.[step.id]:y?.baYildiz?.[step.no])||0;return step.done?Math.max(1,Math.min(3,saved)):0;}
+function stopStars(step,learn){if(step.source)learn=step.source==='thematic';const y=typeof yo!=='undefined'&&yo?yo:null,saved=Number(learn?y?.mlYildiz?.[step.id]:y?.baYildiz?.[step.no])||0;return step.done?Math.max(1,Math.min(3,saved)):0;}
 function starsMarkup(step,learn){const n=stopStars(step,learn);return '<span class="rt-v3-stars'+(n?' is-earned':'')+'" role="img" aria-label="'+n+' / 3 yıldız">'+[0,1,2].map(i=>'<i class="'+(i<n?'on':'')+'">'+(i<n?'★':'☆')+'</i>').join('')+'</span>';}
 if(typeof document!=='undefined'&&typeof document.createElement==='function'&&document.head&&!document.getElementById('rtStopStarStyle')){const st=document.createElement('style');st.id='rtStopStarStyle';st.textContent='body #tab-dunya .rt-v3-stop .rt-v3-stars{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;gap:1px;pointer-events:none;z-index:3}body #tab-dunya .rt-v3-stop .rt-v3-stars i{font-style:normal;font-size:12px;line-height:1;color:#d9d6e3;text-shadow:0 1px 0 #fff}body #tab-dunya .rt-v3-stop .rt-v3-stars i.on{color:#f5b301;text-shadow:0 1px 0 #b7790033}body #tab-dunya .rt-v3-stop .rt-v3-stars i:nth-child(2){transform:translateY(-3px)}';document.head.append(st);}
 function mapRows(map,from,to){
@@ -159,9 +160,9 @@ function medalDivider(divider){
 const islandPending=new Set();
 function islandResult(stop,learn,attempt=0){
  const owner=who(),map=routeMap;
- if(!owner||!stop||!map||map.owner!==owner||map.learn!==learn||!window.supabaseClient?.rpc)return;
- const index=map.steps.findIndex(x=>Number(learn?x.id:x.no)===Number(stop));
- if(index<0||map.layout[index].number%5!==0)return;
+ if(!owner||!stop||!map||map.owner!==owner||(!map.unified&&map.learn!==learn)||!window.supabaseClient?.rpc)return;
+ const index=map.steps.findIndex(x=>(!map.unified||x.source===(learn?'thematic':'school'))&&Number(learn?x.id:x.no)===Number(stop));
+ if(index<0||(map.steps[index].rewardNumber||map.layout[index].number)%5!==0)return;
  const key='dm:island:'+owner+':'+stop;
  if(islandPending.has(key))return;
  let token;try{token=localStorage.getItem('ing_token');if(!token||localStorage.getItem(key))return;}catch{return;}
@@ -194,18 +195,20 @@ function medalRow(map,step,i){
  const {current,learn}=map;
  const active=i===current,locked=!step.available,start=active&&!locked,n=map.layout[i].number;
  // Öğrenme Yolu: her durak yeni başlangıç olarak seçilebilir; Okul Yolum etkilenmez.
- const sectionStart=learn&&!active;
+ const lessonLearn=step.source?step.source==='thematic':learn;
+ const sectionStart=learn&&!map.unified&&!active;
 
- const action=learn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
+ const action=lessonLearn?'data-rt="chapter" data-chapter="'+step.id+'"':'data-rt="school-stop" data-b="'+step.b+'" data-d="'+step.d+'"';
  const caption=step.done?'Tekrar et':'Devam et';
  const label=n+'. Durak · '+routeTitle(step,learn)+(locked?' · Kilitli':step.done?' · '+stopStars(step,learn)+' yıldız':'');
- const gift=n%5===0, gold=n%10===0;
+ const rewardNumber=step.rewardNumber||n;
+ const gift=rewardNumber%5===0, gold=rewardNumber%10===0;
  const sprite=gift?(locked?'closed':step.done?'prize':'surprise'):(locked?'sleeping':step.done?'won':'active');
  const stars=stopStars(step,learn);
  return '<div class="dmw-row '+(i%2?'dmw-low ':'dmw-high ')+(sprite==='active'?'dmw-active':sprite)+(gold?' gold':'')+(gift?' gift':'')+(active?' is-current':'')+(i===map.steps.length-1?' last':'')+'" data-index="'+i+'" style="--index:'+i+'">'+
   (i===map.steps.length-1?'':'<svg class="dmw-bend" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0 C85 0 15 100 100 100" fill="none" stroke="#bd96f3" stroke-linecap="round" stroke-dasharray=".1 10" stroke-width="5" vector-effect="non-scaling-stroke"/></svg>')+
   '<button type="button" class="rt-medal-stop'+(start?' rt-medal-start':'')+(locked?' is-locked':step.done?' is-done':'')+'" '+
-  (start&&learn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?map.layout[current].number:'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
+  (start&&lessonLearn?'data-rt="continue" data-chapter="'+step.id+'"':action)+(locked?' data-locked="1" data-next="'+(map.steps[current]&&map.steps[current].available?map.layout[current].number:'')+'" aria-disabled="true"':'')+(active?' aria-current="step"':'')+
   ' aria-label="'+esc((start?caption+' · ':'')+label)+'">'+
   '<span class="papi-pose"><img src="worlds/'+sprite+'.webp" alt="" draggable="false" decoding="async" '+(active?'fetchpriority="high"':'')+'>'+
   '<span class="dmw-number rt-medal-stop-number" aria-hidden="true">'+n+'</span>'+
@@ -236,6 +239,7 @@ function updateMedalWindow(windowEl,map,from,to){
  if(end<to)windowEl.insertAdjacentHTML('beforeend',medalRows(map,end,to));
 }
 function medalSectionProgress(map){
+ if(map.unified){const group=map.steps.filter(s=>s.cefr===map.steps[map.current]?.cefr);return group.length?{total:group.length,done:group.filter(s=>s.done).length}:null;}
  const section=map.layout[map.current];
  if(!section)return null;
  let from=map.current,to=map.current+1;
@@ -243,32 +247,32 @@ function medalSectionProgress(map){
  while(map.layout[to]?.key===section.key)to++;
  return {total:to-from,done:map.steps.slice(from,to).filter(step=>step.done).length};
 }
-function medalRouteMarkup(steps,current,learn){
+function medalRouteMarkup(steps,current,learn,isUnified=false){
  const active=steps[current],title=learn?'Öğrenme Yolum':'Okul Yolum',info=schoolInfo(active);
  const subtitle=learn?[active?.cefr,active?.theme].filter(Boolean).join(' · '):active?info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':info.unit):'';
  const previous=routeMap,owner=who(),prior=previous?.steps[previous.current];
- const sameStop=(a,b)=>a&&b&&(learn?a.id===b.id:a.b===b.b&&a.d===b.d);
- const completed=previous?.learn===learn&&previous.owner===owner&&prior&&!prior.done
+ const sameStop=(a,b)=>a&&b&&(isUnified?a.key===b.key:learn?a.id===b.id:a.b===b.b&&a.d===b.d);
+ const completed=previous?.learn===learn&&!!previous.unified===isUnified&&previous.owner===owner&&prior&&!prior.done
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
- const map={steps,current,learn,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
+ const map={steps,current,learn,unified:isUnified,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
  map.layout=medalLayout(steps,learn,map.top,map.row);
  const counts=new Map();
  map.layout.forEach((v,i)=>{
   const grade=schoolInfo(steps[i]).grade;
   counts.set(grade,(counts.get(grade)||0)+1);
-  v.number=learn?routeNumber(steps[i],i,true):counts.get(grade);
+  v.number=isUnified?i+1:learn?routeNumber(steps[i],i,true):counts.get(grade);
  });
 
  map.height=(map.layout.at(-1)?.y??map.top)+map.row+55;
  routeMap=map;
  const progress=medalSectionProgress(map);
- if(completed>=0&&map.layout[completed]?.number%5===0)islandResult(learn?steps[completed].id:steps[completed].no,learn);
+ if(completed>=0&&(steps[completed].rewardNumber||map.layout[completed]?.number)%5===0){const thematic=isUnified?steps[completed].source==='thematic':learn;islandResult(thematic?steps[completed].id:steps[completed].no,thematic);}
  const progressLabel=progress?progress.done+' / '+progress.total+' durak tamamlandı':'';
  const progressMarkup=progress?'<span class="rt-route-progress" aria-hidden="true"><progress max="'+progress.total+'" value="'+progress.done+'"></progress><span>'+progressLabel+'</span></span>':'';
  // [24 Kas 2026] Parkurdaki Sürpriz Yumurta (her 3 durakta çatlayan) tamamen kaldırıldı; sunucuya istek atılmaz.
 
  return '<section class="bi-scene rt-medal-route'+(learn?'':' rt-medal-school')+'" data-route-map="'+map.key+'" aria-label="'+title+'">'+
-  '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc([title,subtitle,progress?progressLabel+' tamamlandı':'','Tüm durakları göster'].filter(Boolean).join(' · '))+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span>'+progressMarkup+'</span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button><button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button></div>'+
+  '<header class="rt-medal-header"><div class="rt-medal-unit"><button type="button" class="rt-route-explorer" data-rt="all" aria-label="'+esc([title,subtitle,progress?progressLabel+' tamamlandı':'','Tüm durakları göster'].filter(Boolean).join(' · '))+'"><span class="rt-route-copy"><span class="rt-route-name">'+title+'</span><span class="rt-route-subtitle">'+esc(subtitle)+'</span>'+progressMarkup+'</span><span class="rt-route-chevron" aria-hidden="true">⌄</span></button>'+(isUnified?'':'<button type="button" data-rt="switch-route" aria-label="Parkur değiştir">'+icon('route')+'<span>Rota değiştir</span><span aria-hidden="true">›</span></button>')+'</div>'+
   '<details class="rt-agenda"><summary><span class="rt-quick-icon rt-agenda-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></span><span class="rt-quick-label">Ajandam</span></summary>'+
    '<div class="rt-medal-tools rt-agenda-actions">'+
    '<button type="button" data-rt="plan" aria-label="Planım">'+icon('calendar')+'<span>Plan</span></button>'+
@@ -412,6 +416,7 @@ function runTask(ev){if(ev==='review')window.dmWrongWords?.review?.();else if(['
 let lastRenderedSchoolGrade=0;
 document.addEventListener('dm:progression-status',e=>{const grade=Number(e.detail?.startPath?.startGrade);if(!who()||e.detail?.owner&&e.detail.owner!==who()||!hasSchoolGrade(grade)||lastRenderedSchoolGrade===grade||purpose()!=='school'||!document.querySelector('#tab-dunya.active #dmParkurScroll .rt-root'))return;lastRenderedSchoolGrade=grade;window.dunyaAc?.();});
 function scene(o={}){
+ if(unified()){latest=o;sceneOwner=who();return '<div class="rt-root rt-english" data-route-design="3">'+medalRouteMarkup([],0,true,true)+'</div>';}
  latest=o;sceneOwner=who();const learn=purpose()==='independent',grade=chosenSchoolGrade();if(!learn)lastRenderedSchoolGrade=grade;
  const steps=learn?(o.steps||[]):(o.allSteps?.length?o.allSteps:o.steps||[]);
  const original=(o.steps||[])[Number(o.current)||0];
@@ -430,6 +435,39 @@ function scene(o={}){
  return '<div class="rt-root '+(learn?'rt-english':'rt-school')+'" data-route-design="3">'+medalRouteMarkup(route,active,learn)+'</div>';
 }
 
+function unifiedPlan(info){
+ const bank=window.masterKelimeHavuzu||[],names=new Map();
+ for(const w of bank){const key=Number(w.sinif)+':'+Number(w.unite),name=String(w.unit_name||w.unit_title||'').trim();if(name&&!names.has(key))names.set(key,name);}
+ const school=(latest?.allSteps||[]).map(s=>{const theme=s.mixed?'Kelime tekrarı':names.get(s.grade+':'+s.unit)||window.DMSchoolCurriculum?.themeName?.(s.grade,s.unit)||'Kelime ve ifadeler';return {...s,title:theme+' · '+s.part,theme,topicTitle:theme,topic:s.grade+':'+s.unit};});
+ const catalog=window.DMUnifiedRoute.pool(bank,info.chapters);
+ const result=window.DMUnifiedRoute.plan(school,info.chapters,{grade:chosenSchoolGrade(),purpose:purpose()});
+ // Both sources address one bilingual catalog; native lessons retain their saved question and reward IDs.
+ for(const step of result.steps){step.pairKeys=(step.pairs||step.cards||[]).map(w=>{const p=window.DMUnifiedRoute.pair(w);return window.DMUnifiedRoute.pairKey(p.en,p.tr);}).filter(k=>catalog.has(k));delete step.pairs;delete step.cards;delete step.reference;}
+ return {...result,catalog};
+}
+async function paintUnified(root,force=false){
+ const owner=who(),turn=++epoch;
+ try{
+  const info=await window.dmStoryPath.overview({force});
+  if(!root.isConnected||owner!==who()||turn!==epoch)return;
+  if(!unified()){void window.dunyaAc?.();return;}
+  if(!info?.chapters?.length||!latest?.allSteps?.length)throw Error('Parkur içerikleri henüz hazır değil.');
+  const plan=unifiedPlan(info);
+  if(routeMap?.owner===owner&&routeMap.unified&&root.querySelector('[data-route-map="'+routeMap.key+'"]')&&JSON.stringify(routeMap.steps)===JSON.stringify(plan.steps)&&routeMap.current===plan.current)return;
+  root.querySelectorAll('.rt-route-area,.rt-medal-route').forEach(el=>el.remove());
+  root.insertAdjacentHTML('beforeend',medalRouteMarkup(plan.steps,plan.current,true,true));
+  routeMap.catalog=plan.catalog;
+  paintToolBadges();fit();mountScrollable(root);
+ }catch(e){if(!root.isConnected||owner!==who()||turn!==epoch)return;const area=root.querySelector('.rt-route-area');if(area)area.innerHTML='<p>Öğrenme yolun yüklenemedi.</p><button type="button" data-rt="retry">Tekrar dene</button>';}
+}
+function openUnifiedStep(s){if(!s?.available)return;if(s.source==='school')window.dmSchoolStopOpen?.(s.b,s.d);else window.dmStoryPath.open(s.id).catch(e=>tell(e.message));}
+function openUnifiedExplorer(){
+ const map=routeMap;if(!unified()||!map?.unified||map.owner!==who()||!map.steps.length)return false;
+ const {el,close}=dialog('Öğrenme Yolum','<div class="rt-choices" data-levels>'+['A1','A2','B1','B2'].map(v=>'<button type="button" data-level="'+v+'">'+v+'</button>').join('')+'</div><p data-route-count></p><div class="rt-choices" data-unified-list></div><div class="rt-choices"><button type="button" data-prev>Önceki</button><button type="button" data-next>Sonraki</button></div>');
+ let level=map.steps[map.current]?.cefr||'A1',page=0;const limit=40;
+ function render(){const rows=map.steps.filter(s=>s.cefr===level),list=el.querySelector('[data-unified-list]');el.querySelector('[data-route-count]').textContent=level+' · '+rows.filter(s=>s.done).length+' / '+rows.length+' durak tamamlandı';el.querySelectorAll('[data-level]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.level===level)));list.innerHTML=rows.slice(page*limit,(page+1)*limit).map(s=>'<button type="button" data-step="'+map.steps.indexOf(s)+'" '+(s.available?'':'disabled')+'>'+ (s.done?'✓ ':s.available?'':'🔒 ')+(map.steps.indexOf(s)+1)+'. '+esc(routeTitle(s,true))+'</button>').join('');list.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{if(who()!==map.owner)return close();const step=map.steps[Number(b.dataset.step)];close();openUnifiedStep(step);});el.querySelector('[data-prev]').disabled=page===0;el.querySelector('[data-next]').disabled=(page+1)*limit>=rows.length;}
+ el.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;page=0;render();});el.querySelector('[data-prev]').onclick=()=>{page--;render();};el.querySelector('[data-next]').onclick=()=>{page++;render();};page=Math.floor(map.steps.filter(s=>s.cefr===level).indexOf(map.steps[map.current])/limit);page=Math.max(0,page);render();return true;
+}
 async function paintLearning(root,force=false){
  const owner=who(),turn=++epoch;
  try{
@@ -557,15 +595,15 @@ function lockedStop(b){
  document.addEventListener('click',close,true);
  document.addEventListener('visibilitychange',close);
 }
-function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry')paintLearning(root,true);else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(purpose()==='independent')return paintLearning(root);}
+function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(unified()&&openUnifiedExplorer())return;if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry'){if(unified())void window.dunyaAc?.();else paintLearning(root,true);}else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(unified())return paintUnified(root);if(purpose()==='independent')return paintLearning(root);}
 function fit(){const host=$('dmParkurScroll');if(!host?.querySelector('.rt-root'))return;const nav=$('bottomNavMobile'),vp=window.visualViewport;host.style.setProperty('--rt-space',Math.max(280,(nav?.getBoundingClientRect().top||(vp?.height||innerHeight))-host.getBoundingClientRect().top-10)+'px');}
 /* Remove superseded header tabs even if legacy scripts regenerate them after login. */
 function removeLegacyTopTabs(){const screen=document.getElementById('tab-dunya');if(!screen)return;screen.querySelectorAll('.dm-parkur-tabs,#pkSekmeler').forEach(el=>el.remove());}
 const oldTabScreen=document.getElementById('tab-dunya');if(oldTabScreen){removeLegacyTopTabs();new MutationObserver(removeLegacyTopTabs).observe(oldTabScreen,{childList:true,subtree:true});}
 window.dmOpenMissions=missionsDialog;window.dmRefreshRouteCards=refreshCards;window.dmParkurBaslik=heading;window.dmParkurSahne=scene;window.dmParkurMapMount=mount;
-window.dmLearningRoute={purpose, set:setPurpose,preview:async p=>{preview=p;await window.dunyaAc?.();},continue:()=>purpose()==='independent'?window.dmStoryPath.continueRoute():document.querySelector('#tab-dunya .rt-medal-school .rt-medal-start,.bi-continue,.rt-start')?.click(),settings:()=>{const {el,close}=dialog('Öğrenme Yolum','<p>Yolunu değiştirsen de iki parkurdaki ilerlemen korunur.</p><div class="rt-choices"><button data-purpose="school">'+art('book')+'Okul Yolum<small>1. sınıftan 8. sınıfa</small></button><button data-purpose="independent">'+art('path')+'İngilizce Yolum<small>Tematik günlük İngilizce</small></button></div>');el.querySelectorAll('[data-purpose]').forEach(b=>{b.setAttribute('aria-pressed',String(purpose()===b.dataset.purpose));b.onclick=async()=>{close();await setPurpose(b.dataset.purpose,{chooseGrade:b.dataset.purpose==='school'});};});}};
+window.dmLearningRoute={purpose, set:setPurpose,preview:async p=>{preview=p;await window.dunyaAc?.();},openUnifiedExplorer,continue:()=>unified()&&routeMap?.unified?openUnifiedStep(routeMap.steps[routeMap.current]):purpose()==='independent'?window.dmStoryPath.continueRoute():document.querySelector('#tab-dunya .rt-medal-school .rt-medal-start,.bi-continue,.rt-start')?.click(),settings:()=>{if(unified()){if(!openUnifiedExplorer())void window.dunyaAc?.();return;}const {el,close}=dialog('Öğrenme Yolum','<p>Yolunu değiştirsen de iki parkurdaki ilerlemen korunur.</p><div class="rt-choices"><button data-purpose="school">'+art('book')+'Okul Yolum<small>1. sınıftan 8. sınıfa</small></button><button data-purpose="independent">'+art('path')+'İngilizce Yolum<small>Tematik günlük İngilizce</small></button></div>');el.querySelectorAll('[data-purpose]').forEach(b=>{b.setAttribute('aria-pressed',String(purpose()===b.dataset.purpose));b.onclick=async()=>{close();await setPurpose(b.dataset.purpose,{chooseGrade:b.dataset.purpose==='school'});};});}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rt-wallet]');if(b)(b.dataset.rtWallet==='gold'?window.magazaAc:window.dijiEnerjiPaneliAc)?.();});
-function refreshLearning(){if(purpose()!=='independent')return;document.querySelectorAll('.rt-root').forEach(root=>paintLearning(root,true));}
+function refreshLearning(){if(unified()){document.querySelectorAll('.rt-root').forEach(root=>paintUnified(root,true));return;}if(purpose()!=='independent')return;document.querySelectorAll('.rt-root').forEach(root=>paintLearning(root,true));}
 document.addEventListener('dm:learning-progress',e=>{if(e.detail?.owner===who()){refreshLearning();refreshChests();}});document.addEventListener('dm:story-close',refreshLearning);
 let routeFrame=0;
 function reconcileVisibleRoute(){
@@ -573,7 +611,7 @@ function reconcileVisibleRoute(){
  routeFrame=requestAnimationFrame(()=>{
   routeFrame=0;const host=$('dmParkurScroll'),screen=$('tab-dunya'),root=host?.querySelector('.rt-root');
   if(!root||!screen?.classList.contains('active')||!screen.getClientRects().length||sceneOwner!==who()||!latest)return;
-  const learn=purpose()==='independent';
+  const learn=unified()||purpose()==='independent';
   if(root.classList.contains('rt-english')!==learn){void window.dunyaAc?.();return;}
   if(!routeMap){
    root.outerHTML=scene(latest);mount(host);

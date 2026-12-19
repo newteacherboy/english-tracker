@@ -274,7 +274,7 @@
   function yerHesapla(n) { let H = 260 + n * ADIM; return { H, l: Array.from({ length: n }, (_, i) => [50 + Math.sin(i * 1.15) * 24, H - 62 - i * ADIM]) }; }
   let mapReady;
   function harita(b, page) {
-    const purpose=window.dmLearningRoute?.purpose(),learning=purpose==='independent';
+    const purpose=window.dmLearningRoute?.purpose(),learning=purpose==='independent'&&!window.DMUnifiedRoute?.enabled();
     if(!learning){aktarGerekirse();duraklariKur();}
     if(!Number.isInteger(b)||b<0||b>3)b=learning?0:aktifBolum();
     const p=parkurAlani();
@@ -287,7 +287,7 @@
     const start=Math.max(0,focus-8),steps=all.slice(start,Math.min(all.length,start+24));
     const current=Math.max(0,focus-start);
     if(!learning)gorunum={ad:'harita',b};
-    const signature=JSON.stringify([isim(),purpose,learning?null:yolImza,b,page,current,all]);
+    const signature=JSON.stringify([isim(),purpose,!!window.DMUnifiedRoute?.enabled(),learning?null:yolImza,b,page,current,all]);
     if(p.dataset.routeSignature===signature&&p.querySelector('.rt-root'))return mapReady;
     p.dataset.routeSignature=signature;
     p.innerHTML='<div class="bz-ic">'+window.dmParkurBaslik({energy:window.genelEnerjiKalan??'–',max:window.genelEnerjiMax||30,gold:yoVar()?yo.altin||0:0})+'<div class="dm-parkur-scroll" id="dmParkurScroll">'+window.dmParkurSahne({steps,allSteps:all,current,chapter:b,page})+'</div></div>';
@@ -300,7 +300,7 @@
   function schoolBadgeRows(progress) {
     return DURAK.flatMap((list,section)=>list.map((D,d)=>({b:section,d,no:D.no,grade:D.sinif,
       label:D.sinif+'. sınıf '+(D.karisik?'Karışık üniteler':D.unite+'. ünite')+' · '+D.parca+'/'+D.parcaToplam+' · '+D.kelimeler.length+' kelime',
-      short:D.sinif+'. sınıf',done:tamam.has(D.no),available:!!progress?.[section].open&&durakAcik(section,d)})));
+      short:D.sinif+'. sınıf',unit:D.unite,mixed:!!D.karisik,part:D.parca,pairs:D.kelimeler.map(k=>({en:EN(k),tr:TR(k)})),done:tamam.has(D.no),available:!!progress?.[section].open&&durakAcik(section,d)})));
   }
   window.dmSchoolStopOpen = (b,d) => durakKarti(b,d);
   /* ================= 3) DURAK KARTI ================= */
@@ -851,7 +851,7 @@
     }   /* sekmeyi açar, alt menüyü günceller */
     parkurAcikTut = false;
     const owner=isim(),host=parkurAlani();
-    if(window.dmLearningRoute?.purpose()==='independent')return harita(0);
+    if(window.dmLearningRoute?.purpose()==='independent'&&!window.DMUnifiedRoute?.enabled())return harita(0);
     const sameAccount=yuklendi&&schoolProgressOwner===owner;
     const draw=()=>harita(gorunum.ad==='koridor'||gorunum.b===null?aktifBolum():gorunum.b);
     if(sameAccount&&havuzTum().length>0)draw();
@@ -859,7 +859,7 @@
       host.innerHTML='<div class="bz-ic dm-parkur-loading"><div class="dm-papi-loading"><strong>Parkur hazırlanıyor…</strong></div></div>';
       delete host.dataset.routeSignature;
     }
-    const stillOpen=()=>owner===isim()&&window.dmLearningRoute?.purpose()!=='independent'&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
+    const stillOpen=()=>owner===isim()&&(window.DMUnifiedRoute?.enabled()||window.dmLearningRoute?.purpose()!=='independent')&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
     async function waitWordPool(){
       if(havuzTum().length>0)return;
       if(typeof window.kelimeHavuzuYukle==='function'){try{await window.kelimeHavuzuYukle();}catch{}}
