@@ -7,8 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v830-content-spring-20261219';
+const SURUM = 'diji-v831-fast-route-20261219';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
+// This release has no changed artwork: retain the previous public image/font cache only.
+const PREVIOUS_MEDIA='kaynak-diji-v830-content-spring-20261219';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
@@ -18,6 +20,7 @@ const PINNED_CLASSROOM_FILES = new Set([
   'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
 ].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
 PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261208-balon-duellosu');
+const PINNED_ROUTE_FILES = new Set(["/ingilizce/content-spring.js?v=20261219-fast-route2","/ingilizce/app-js/i08-rgb.js?v=20261219-fast-route2","/ingilizce/app-js/i01-raporlarimac.js?v=20261219-fast-route2","/ingilizce/app-js/i24-oku.js?v=20261219-fast-route2","/ingilizce/thematic-learning.js?v=20261219-fast-route2","/ingilizce/portal-bootstrap.js?v=20261219-fast-route2","/ingilizce/oyna-v2.js?v=20261219-fast-route2","/ingilizce/progression-ui.js?v=20261219-fast-route2","/ingilizce/oyna-v2.css?v=20261219-fast-route2"]);
 const DIS_KAYNAK = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
 /* Ana sayfanın çevrimdışı kopyasını ASLA değiştirmemesi gereken sayfalar:
    hukuki / hesap sayfaları, deneme ve doğrulama akışları, şifre yenileme ve tüm tasarım önizlemeleri. */
@@ -35,7 +38,7 @@ self.addEventListener('install', e => {
   ]).catch(() => {}).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^(sayfa|kaynak)-diji-/.test(k) && k !== SAYFA && k !== KAYNAK).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(l => Promise.all(l.filter(k => /^(sayfa|kaynak)-diji-/.test(k) && k !== SAYFA && k !== KAYNAK && k !== PREVIOUS_MEDIA).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', e => {
   const r = e.request;
@@ -50,7 +53,7 @@ self.addEventListener('fetch', e => {
   if (url.origin===self.location.origin && (url.pathname.includes('/papi-balon-duellosu/')||url.pathname.includes('/papi-balikci-sinif/')||url.pathname.includes('/papi-kelime-avi/')||url.pathname.includes('/papi-dortnala/')||url.pathname.includes('/papi-vinc-operatoru/')||url.pathname.includes('/papi-kafa-kupasi/')||url.pathname.includes('/papi-farm/')||url.pathname.includes('/word-goal-3d/')||url.pathname.includes('/kale-savaslari-3d/')||url.pathname.includes('/kelime-yarisi/')||url.pathname.includes('/papi-hazine-avi/')||url.pathname.includes('/tahta/'))) return; // Farm, 3D sub-apps & smartboard pairing are never cached as the portal page.
   if (url.hostname.endsWith('supabase.co')) return;                 /* API: dokunma */
   if (url.origin === self.location.origin && r.mode !== 'navigate' &&
-      PINNED_CLASSROOM_FILES.has(url.pathname + url.search)) {
+      (PINNED_CLASSROOM_FILES.has(url.pathname + url.search)||PINNED_ROUTE_FILES.has(url.pathname + url.search))) {
     const cache = caches.open(KAYNAK).catch(() => null);
     const cached = cache.then(c => c?.match(r)).catch(() => null);
     const network = cached.then(hit => hit ? null : fetch(r));
@@ -143,6 +146,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(KAYNAK).then(async c => {
       const hit = await c.match(r);
       if (hit) return hit;
+      const previous=await caches.match(r,{cacheName:PREVIOUS_MEDIA}).catch(()=>null);
+      if(previous){c.put(r,previous.clone()).catch(()=>{});return previous;}
       const y = await fetch(r);
       if (y && (y.ok || y.type === 'opaque')) {
         c.put(r, y.clone()).catch(()=>{});

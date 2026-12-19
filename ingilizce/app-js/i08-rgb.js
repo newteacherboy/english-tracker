@@ -342,7 +342,8 @@ function odulUret(k, o) {
     let el = $('tab-dunya');
     el.classList.add('active');
     if (typeof dcBottomNavSenkronize === 'function') dcBottomNavSenkronize();
-    if (!el.classList.contains('bz-yeni')) dunyaCiz();
+    if (el.classList.contains('bz-yeni')) return; // New route owns the progress read.
+    dunyaCiz();
     await ilerlemeGetir();
     if (!el.classList.contains('bz-yeni')) dunyaCiz();
   };

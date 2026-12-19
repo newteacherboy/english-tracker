@@ -35,7 +35,8 @@
   const KAPI_SINIF = [[1, 2], [3, 4], [5, 6], [7, 8, 9, 10]];
   const PARKUR_KELIME_ADEDI=4;
   let DURAK = [[], [], [], []], durakImza = -1;
-  const havuzTum = () => (window.masterKelimeHavuzu || []).filter(k => EN(k) && TR(k));
+  let poolRef=null,poolLength=-1,poolFiltered=[];
+  const havuzTum = () => {const raw=window.masterKelimeHavuzu||[];if(raw!==poolRef||raw.length!==poolLength){poolRef=raw;poolLength=raw.length;poolFiltered=raw.filter(k=>EN(k)&&TR(k));}return poolFiltered;};
   let durakHam = null, durakHamUzunluk = -1;
   function duraklariKur() {
     // Hızlı yol: kelime havuzu değişmediyse tüm havuzu yeniden süzme (her durak sorgusunda çağrılır).
@@ -142,20 +143,23 @@
 
   /* [28 Eki 2026] Sekme görünmezken okuma istekleri bekletilir (request-budget); süre sınırı ancak sayfa görünürken başlasın. */
   function gorununceDevam() { return document.hidden ? new Promise(r => { const f = () => { if (!document.hidden) { document.removeEventListener('visibilitychange', f); r(); } }; document.addEventListener('visibilitychange', f); }) : Promise.resolve(); }
-  let schoolProgressOwner=null;
+  let schoolProgressOwner=null,schoolProgressToken='',schoolProgressAt=0;
+  const progressToken=()=>{try{return localStorage.getItem('ing_token')||'';}catch{return '';}};
   let progressRequest;
   function ilerlemeYukle() {
     const owner=isim();
-    if(progressRequest?.owner===owner)return progressRequest.promise;
-    const request={owner};
+    const token=progressToken();
+    if(progressRequest?.owner===owner&&progressRequest.token===token)return progressRequest.promise;
+    const request={owner,token};
     progressRequest=request;
-    request.promise=ilerlemeYukleHesap(owner).finally(()=>{if(progressRequest===request)progressRequest=null;});
+    request.promise=ilerlemeYukleHesap(owner,token).finally(()=>{if(progressRequest===request)progressRequest=null;});
     return request.promise;
   }
-  async function ilerlemeYukleHesap(owner) {
+  async function ilerlemeYukleHesap(owner,token) {
     await gorununceDevam();
-    if(owner!==isim())return;
-    const statusReady=Promise.resolve().then(()=>window.dmProgression?.refresh(true));
+    if(owner!==isim()||token!==progressToken())return;
+    const common=window.DMUnifiedRoute?.enabled()===true;
+    const statusReady=Promise.resolve().then(()=>window.dmProgression?.refresh(!common));
     // Handle rejection immediately while the independent request is in flight.
     const statusResult=statusReady.then(value=>({value}),error=>({error}));
     const controller=new AbortController(), deadline=setTimeout(()=>controller.abort(),12000);
@@ -167,11 +171,14 @@
       if(!Array.isArray(l))throw new Error('Parkur yanıtı geçersiz');
       completed=new Set(l.map(Number));
     } finally { clearTimeout(deadline); }
-    const status=await statusResult;if(owner!==isim())return;if(status.error)console.warn('Parkur seviye durumu geçici olarak alınamadı',status.error);
+    // Unified availability comes from the thematic server frontier; its read runs in parallel.
+    // Do not block this map on progression's extra energy/league reads.
+    if(!common){const result=await statusResult;if(result.error)console.warn('Parkur seviye durumu geçici olarak alınamadı',result.error);}
+    if(owner!==isim()||token!==progressToken())return;
     try { (JSON.parse(localStorage.getItem('bz_bekleyen_' + owner.toLowerCase()) || '[]')).forEach(n => completed.add(Number(n))); } catch (e) {}
-    const canonical=window.dmProgression?.status?.();if(Array.isArray(canonical?.done))canonical.done.forEach(n=>completed.add(Number(n)));
+    const canonical=window.dmProgression?.statusFor?.(owner);if(Array.isArray(canonical?.done))canonical.done.forEach(n=>completed.add(Number(n)));
     hamTamam=completed;aktar(); aktarImza = havuzTum().length;
-    yuklendi = true;schoolProgressOwner=owner;
+    yuklendi = true;schoolProgressOwner=owner;schoolProgressToken=token;schoolProgressAt=Date.now();
   }
   function ilerlemeKaydet(no) {
     tamam.add(no); hamTamam.add(no);
@@ -245,9 +252,16 @@
   /* Başlangıç yolu sunucudan harita çizildikten sonra gelebilir (uygulama açılışı). O zaman harita
      varsayılan 1. sınıf sırasıyla çizilmiş olur; yol değişince haritayı başlangıç sınıfına göre yeniden çiz. */
   let yolImza = '';
-  document.addEventListener('dm:progression-status', () => {
+  document.addEventListener('dm:progression-status', event => {
+    if(event.detail?.owner&&event.detail.owner!==isim())return;
+    const canonical=window.dmProgression?.statusFor?.(isim());
+    let changed=false;
+    if(schoolProgressOwner===isim()&&schoolProgressToken===progressToken()&&Array.isArray(canonical?.done)){
+      for(const n of canonical.done){const id=Number(n);if(Number.isFinite(id)&&!hamTamam.has(id)){hamTamam.add(id);changed=true;}}
+      if(changed)aktar();
+    }
     const y = baslangicYolu(), imza = y ? [y.startGrade, y.maxGrade, y.startCefr, y.maxCefr].join('|') : '';
-    if (imza === yolImza) return; yolImza = imza;
+    if (imza === yolImza&&!changed) return; yolImza = imza;
     const k = $('bzParkur'), tab = $('tab-dunya');
     if (schoolProgressOwner!==isim() || !k || !k.querySelector('#dmParkurScroll') || !tab?.classList.contains('active') || (perde && perde.isConnected) || document.querySelector('.bz-alt')) return;
     harita(aktifBolum());
@@ -852,19 +866,25 @@
     parkurAcikTut = false;
     const owner=isim(),host=parkurAlani();
     if(window.dmLearningRoute?.purpose()==='independent'&&!window.DMUnifiedRoute?.enabled())return harita(0);
-    const sameAccount=yuklendi&&schoolProgressOwner===owner;
+    const token=progressToken(),sameAccount=yuklendi&&schoolProgressOwner===owner&&schoolProgressToken===token;
+    if(window.DMUnifiedRoute?.enabled())void window.dmThematicLearning?.prepare?.().catch(()=>{});
     const bankReady=()=>havuzTum().length>0;
     const draw=()=>harita(gorunum.ad==='koridor'||gorunum.b===null?aktifBolum():gorunum.b);
-    if(sameAccount&&bankReady())draw();
+    if(sameAccount&&bankReady()){
+      const fresh=Date.now()-schoolProgressAt<30000;
+      if(fresh&&window.masterKelimeHavuzu===durakHam&&durakHamUzunluk===durakHam.length&&host.querySelector('.rt-medal-stop,.dm-adventure-node')&&!host.querySelector('[data-rt="retry"]'))return;
+      draw();
+      if(fresh)return;
+    }
     else {
-      host.innerHTML='<div class="bz-ic dm-parkur-loading"><div class="dm-papi-loading"><strong>Parkur hazırlanıyor…</strong></div></div>';
+      host.innerHTML='<div class="bz-ic dm-parkur-loading" role="status" aria-label="Parkur hazırlanıyor"><div class="dm-route-skeleton" aria-hidden="true"><span></span><div><i></i><i></i><i></i></div></div></div>';
       delete host.dataset.routeSignature;
     }
-    const stillOpen=()=>owner===isim()&&(window.DMUnifiedRoute?.enabled()||window.dmLearningRoute?.purpose()!=='independent')&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
+    const stillOpen=()=>owner===isim()&&token===progressToken()&&(window.DMUnifiedRoute?.enabled()||window.dmLearningRoute?.purpose()!=='independent')&&$('tab-dunya')?.classList.contains('active')&&!perde&&!document.querySelector('.bz-alt');
     async function waitWordPool(){
       if(bankReady())return;
       // Login's own loader can still be downloading; never render an empty school route.
-      if(typeof window.kelimeHavuzuYukle==='function'){try{await window.kelimeHavuzuYukle();}catch{}}
+      const load=window.dijiKelimeHavuzunuYukle||window.kelimeHavuzuYukle;if(typeof load==='function'){try{await load();}catch{}}
       const deadline=Date.now()+6500;
       while(!bankReady()&&Date.now()<deadline&&stillOpen()){
         await new Promise(resolve=>setTimeout(resolve,180));
@@ -873,10 +893,10 @@
     }
     try {
       try { await Promise.all([ilerlemeYukle(), waitWordPool()]); }
-      catch(error){if(!stillOpen())return;await new Promise(resolve=>setTimeout(resolve,1200));if(!stillOpen())return;await Promise.all([schoolProgressOwner===owner&&yuklendi?Promise.resolve():ilerlemeYukle(), waitWordPool()]);}
-      if(stillOpen()&&schoolProgressOwner===owner&&bankReady())draw();
+      catch(error){if(!stillOpen())return;await new Promise(resolve=>setTimeout(resolve,1200));if(!stillOpen())return;await Promise.all([schoolProgressOwner===owner&&schoolProgressToken===token&&yuklendi?Promise.resolve():ilerlemeYukle(), waitWordPool()]);}
+      if(stillOpen()&&schoolProgressOwner===owner&&schoolProgressToken===token&&bankReady())draw();
     } catch(error) {
-      if(!stillOpen()||(schoolProgressOwner===owner&&bankReady()&&host.querySelector('.rt-medal-stop')))return;
+      if(!stillOpen()||(schoolProgressOwner===owner&&schoolProgressToken===token&&bankReady()&&host.querySelector('.rt-medal-stop')))return;
       host.innerHTML='<div class="bz-ic dm-parkur-loading"><div class="dm-papi-loading"><strong>Parkur yüklenemedi</strong><p>Parkur bilgileri alınamadı. Bağlantını kontrol edip tekrar dene.</p><button type="button" class="dm-parkur-retry">Tekrar dene</button></div></div>';
       host.querySelector('.dm-parkur-retry').onclick=()=>window.dunyaAc();
     }

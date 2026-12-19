@@ -16,7 +16,7 @@ function setSchoolProfileFocus(grade){
  try{if(hasSchoolGrade(grade))localStorage.setItem(key,String(grade));else localStorage.removeItem(key);}catch{}
 }
 document.addEventListener('dm:kisisel-bilgiler',e=>{
- if(e.detail?.gradeChanged)setSchoolProfileFocus(e.detail.learnerProfile?.purpose==='school'?Number(e.detail.sinif):0);
+ if(e.detail?.gradeChanged){setSchoolProfileFocus(e.detail.learnerProfile?.purpose==='school'?Number(e.detail.sinif):0);if(unified()&&document.querySelector('#tab-dunya.active .rt-root'))refreshLearning();}
 });
 document.addEventListener('dm:school-lesson-completed',e=>{
  const grade=schoolProfileFocus();
@@ -95,7 +95,7 @@ function paintChests(){const ready=chestReady();document.querySelectorAll('.rt-m
 document.addEventListener('dm:time',paintChests);
 document.addEventListener('dm:companion-summary',paintToolBadges);
 document.addEventListener('dm:progression-status',paintChests);
-async function refreshChests(){await window.dmProgression?.refresh?.(true);paintChests();}
+async function refreshChests(force=false){await window.dmProgression?.refresh?.(force);paintChests();}
 function routeTitle(s,learn){
  if(learn)return String(s?.title||'Öğrenme durağı').replace(/^\d+\.\s*Durak\s*·\s*/i,'');
  return window.dmParkurDurakAdi?.(s.b,s.d)||('Kelime çalışması · '+schoolInfo(s).part);
@@ -255,7 +255,7 @@ function medalRouteMarkup(steps,current,learn,isUnified=false){
  const sameStop=(a,b)=>a&&b&&(isUnified?a.key===b.key:learn?a.id===b.id:a.b===b.b&&a.d===b.d);
  const completed=previous?.learn===learn&&!!previous.unified===isUnified&&previous.owner===owner&&prior&&!prior.done
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
- const map={steps,current,learn,unified:isUnified,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
+ const map={steps,current,learn,unified:isUnified,owner,token:routeToken(),key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
  map.layout=medalLayout(steps,learn,map.top,map.row);
  if(isUnified){const groups=window.DMUnifiedRoute.regions(steps),byStep=new Map(groups.flatMap(g=>g.rows.map(step=>[step,g.name])));map.layout.forEach((v,i)=>{if(v.divider)v.divider.section=byStep.get(steps[i])||'Öğrenme Yolum';});}
  const counts=new Map();
@@ -281,7 +281,7 @@ function medalRouteMarkup(steps,current,learn,isUnified=false){
    '<button type="button" data-rt="missions" aria-label="Haftalık Görevler">'+icon('tasks')+'<span>Görevler</span></button>'+
    '</div></details></header>'+
   (steps.length?'<div class="rt-medal-scroll" tabindex="0" role="region" aria-label="Öğrenme durakları, diğer duraklar için kaydır"><div class="rt-medal-world" style="height:'+map.height+'px"><div class="rt-medal-window">'+medalRows(map,map.from,current)+'</div>'+medalRow(map,active,current)+'<div class="rt-medal-window">'+medalRows(map,current+1,map.to)+'</div></div></div>'+
-  '<button type="button" class="rt-medal-return" hidden aria-label="Güncel durağa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':'<div class="rt-route-area" role="status" aria-live="polite"><p>Öğrenme yolun hazırlanıyor…</p></div>')+'</section>';
+  '<button type="button" class="rt-medal-return" hidden aria-label="Güncel durağa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':'<div class="rt-route-area" role="status" aria-label="Öğrenme yolu hazırlanıyor"><div class="dm-route-skeleton" aria-hidden="true"><span></span><div><i></i><i></i><i></i></div></div></div>')+'</section>';
 }
 // Keep the active button mounted and recycle only its immediate neighbours.
 function horizontalRoute(el,map,scroll,world){
@@ -418,7 +418,14 @@ function runTask(ev){if(ev==='review')window.dmWrongWords?.review?.();else if(['
 let lastRenderedSchoolGrade=0;
 document.addEventListener('dm:progression-status',e=>{const grade=Number(e.detail?.startPath?.startGrade);if(!who()||e.detail?.owner&&e.detail.owner!==who()||!hasSchoolGrade(grade)||lastRenderedSchoolGrade===grade||purpose()!=='school'||!document.querySelector('#tab-dunya.active #dmParkurScroll .rt-root'))return;lastRenderedSchoolGrade=grade;window.dunyaAc?.();});
 function scene(o={}){
- if(unified()){latest=o;sceneOwner=who();return '<div class="rt-root rt-english" data-route-design="3">'+medalRouteMarkup([],0,true,true)+'</div>';}
+ if(unified()){
+  latest=o;sceneOwner=who();
+  // Keep the same authenticated account's last confirmed map visible while refreshing.
+  const cached=routeMap?.unified&&routeMap.owner===who()&&routeMap.token===routeToken()&&routeMap.steps.length?routeMap:null;
+  const markup=medalRouteMarkup(cached?.steps||[],cached?.current||0,true,true);
+  if(cached)routeMap.catalog=cached.catalog;
+  return '<div class="rt-root rt-english" data-route-design="3">'+markup+'</div>';
+ }
  latest=o;sceneOwner=who();const learn=purpose()==='independent',grade=chosenSchoolGrade();if(!learn)lastRenderedSchoolGrade=grade;
  const steps=learn?(o.steps||[]):(o.allSteps?.length?o.allSteps:o.steps||[]);
  const original=(o.steps||[])[Number(o.current)||0];
@@ -475,6 +482,7 @@ function routeCurrent(root,owner,token,turn){
  return root.isConnected&&owner===who()&&token===routeToken()&&turn===epoch&&(!tab||tab.classList.contains('active'));
 }
 function routeLoadError(root,error){
+ if(root.querySelector('.rt-medal-stop'))return; // A failed refresh must not erase a valid existing map.
  console.warn('Öğrenme yolu yüklenemedi:',error?.message||error);
  const area=root.querySelector('.rt-route-area');
  if(area)area.innerHTML='<p>Öğrenme yolun yüklenemedi.</p><button type="button" data-rt="retry">Tekrar dene</button>';
@@ -538,8 +546,9 @@ async function paintLearning(root,force=false){
   fit();mountScrollable(root);
  }catch(e){if(valid())routeLoadError(root,e);}
 }
-let cardStamp='';if(typeof window.setInterval==='function')window.setInterval(()=>{if(document.hidden)return;paintChests();const stamp=JSON.stringify([Y()?.log,Y()?.haftaHedef,Y()?.lig?.xp,tasks()]);if(stamp!==cardStamp){cardStamp=stamp;refreshCards();}},1500);
-function refreshCards(){paintChests();document.querySelectorAll('.mp-missions [data-mission-panel]').forEach(p=>{p.innerHTML=window.dmRouteMissions?.passport(p.dataset.missionPanel)||'';});document.querySelectorAll('.rt-week').forEach(el=>el.outerHTML=weekly());document.querySelectorAll('.rt-tasks').forEach(el=>el.outerHTML=tasks());}
+let cardStamp='';const routeToolsVisible=()=>!document.documentElement.classList.contains('dm-game-playing')&&!!document.querySelector('#tab-dunya.active .rt-root,.mp-missions');
+if(typeof window.setInterval==='function')window.setInterval(()=>{if(document.hidden||!routeToolsVisible())return;const stamp=JSON.stringify([Y()?.haftaHedef,Y()?.lig?.xp,tasks()]);if(stamp!==cardStamp){cardStamp=stamp;refreshCards();}},5000);
+function refreshCards(){if(!routeToolsVisible())return;paintChests();document.querySelectorAll('.mp-missions [data-mission-panel]').forEach(p=>{const html=window.dmRouteMissions?.passport(p.dataset.missionPanel)||'';if(p.dataset.dmLastMarkup!==html){p.dataset.dmLastMarkup=html;p.innerHTML=html;}});document.querySelectorAll('.rt-week').forEach(el=>{const html=weekly();if(el.outerHTML!==html)el.outerHTML=html;});document.querySelectorAll('.rt-tasks').forEach(el=>{const html=tasks();if(el.outerHTML!==html)el.outerHTML=html;});}
 let routeSaveInProgress=false;
 function chosenSchoolGrade(){const sp=window.dmProgression?.status?.()?.startPath;const authoritative=Number(sp?.startGrade);if(hasSchoolGrade(authoritative))return authoritative;const profileFocus=schoolProfileFocus();if(hasSchoolGrade(profileFocus))return profileFocus;const cache=typeof globalDataCache!=='undefined'&&Array.isArray(globalDataCache)?globalDataCache:[],student=cache.find(x=>String(x.ogrenci||'').trim().toLocaleLowerCase('tr')===who().trim().toLocaleLowerCase('tr')),accountGrade=Number(student?.Sinif);if(hasSchoolGrade(accountGrade))return accountGrade;const remembered=Number(Y()?.dmSchoolStartGrade);return hasSchoolGrade(remembered)?remembered:0;}
 
@@ -655,10 +664,10 @@ window.dmOpenMissions=missionsDialog;window.dmRefreshRouteCards=refreshCards;win
 window.dmLearningRoute={purpose, set:setPurpose,preview:async p=>{preview=p;await window.dunyaAc?.();},openUnifiedExplorer,continue:()=>unified()&&routeMap?.unified?openUnifiedStep(routeMap.steps[routeMap.current]):purpose()==='independent'?window.dmStoryPath.continueRoute():document.querySelector('#tab-dunya .rt-medal-school .rt-medal-start,.bi-continue,.rt-start')?.click(),settings:()=>{if(unified()){if(!openUnifiedExplorer())void window.dunyaAc?.();return;}const {el,close}=dialog('Öğrenme Yolum','<p>Yolunu değiştirsen de iki parkurdaki ilerlemen korunur.</p><div class="rt-choices"><button data-purpose="school">'+art('book')+'Okul Yolum<small>1. sınıftan 8. sınıfa</small></button><button data-purpose="independent">'+art('path')+'İngilizce Yolum<small>Tematik günlük İngilizce</small></button></div>');el.querySelectorAll('[data-purpose]').forEach(b=>{b.setAttribute('aria-pressed',String(purpose()===b.dataset.purpose));b.onclick=async()=>{close();await setPurpose(b.dataset.purpose,{chooseGrade:b.dataset.purpose==='school'});};});}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-rt-wallet]');if(b)(b.dataset.rtWallet==='gold'?window.magazaAc:window.dijiEnerjiPaneliAc)?.();});
 function refreshLearning(){if(unified()){document.querySelectorAll('.rt-root').forEach(root=>paintUnified(root,true));return;}if(purpose()!=='independent')return;document.querySelectorAll('.rt-root').forEach(root=>paintLearning(root,true));}
-document.addEventListener('dm:learning-progress',e=>{if(e.detail?.owner===who()){refreshLearning();refreshChests();}});document.addEventListener('dm:story-close',refreshLearning);
+document.addEventListener('dm:learning-progress',e=>{if(e.detail?.owner===who()){refreshLearning();refreshChests(true);}});document.addEventListener('dm:story-close',refreshLearning);
 let routeFrame=0;
 function reconcileVisibleRoute(){
- if(routeFrame)return;
+ if(routeFrame||document.documentElement.classList.contains('dm-game-playing')||!$('tab-dunya')?.classList.contains('active'))return;
  routeFrame=requestAnimationFrame(()=>{
   routeFrame=0;const host=$('dmParkurScroll'),screen=$('tab-dunya'),root=host?.querySelector('.rt-root');
   if(!root||!screen?.classList.contains('active')||!screen.getClientRects().length||sceneOwner!==who()||!latest)return;
