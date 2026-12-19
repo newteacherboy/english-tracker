@@ -142,7 +142,7 @@
   const pending=saved(s);s.runId=s.runId||pending?.runId||crypto.randomUUID();s.picks=pending?.runId===s.runId&&Array.isArray(pending.picks)?pending.picks:[];save();
   try{
    const d=await api('start',{runId:s.runId});if(!alive(s))return;
-   if(d.runId!==s.runId)s.picks=[];s.runId=d.runId;s.rounds=d.rounds;s.info=d;s.teamEnrolled=d.teamEnrolled;s.phase='play';s.paused=false;s.started=Date.now();
+   if(d.runId!==s.runId)s.picks=[];s.runId=d.runId;s.rounds=d.rounds;s.info=d;s.teamEnrolled=d.teamEnrolled;if(s.team&&d.teamEnrolled===false)window.yoToast?.('Önce açık kişisel turunu tamamla. Takım puanı yeni turda başlayacak.');s.phase='play';s.paused=false;s.started=Date.now();
    if(d.result){showResult({...d,...d.result});return;}
    s.picks=s.picks.filter(n=>Number.isInteger(n)&&n>=-1&&n<=3).slice(0,s.rounds.length);save();
    if(typeof d.energy==='number'){window.genelEnerjiKalan=d.energy;window.headerEnerjiGoster?.(d.energy,d.energyMax);}

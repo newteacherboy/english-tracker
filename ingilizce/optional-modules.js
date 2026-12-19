@@ -39,7 +39,7 @@
  }
  const snow=[arenaFiles.snow,'papi-kartopu/game.js?v=20261213-classroom-rank'];
  const surf='papi-dalga-sorfu.js?v=20261209-hud';
- const goal='premium-skill-games.js?v=20261209-silent';
+ const goal='premium-skill-games.js?v=20261219-teamfix1';
  // Do not replace the real game until its renderer is ready.
  const snowOpen=method=>action([snow[0]],()=>async (...args)=>{
    const id=epoch,owner=current();

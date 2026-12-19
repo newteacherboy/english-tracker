@@ -81,6 +81,10 @@
     const owner = s.owner;
     close();
     if (oldId) void call('cancel', oldId, null, owner).catch(() => {});
+    if(s.team){
+      lobby.toast('Rakip bulunamadı. Takım puanı kazandıran Papi Quiz Düellosu başlıyor.');
+      return setTimeout(()=>{if(owner===lobby.token())window.dmLiveDuel?.startPapi({team:true});},0);
+    }
     lobby.toast('Rakip bulunamadı. Papi ile Sapan Düellosu başlıyor!');
     startPapi();
   }

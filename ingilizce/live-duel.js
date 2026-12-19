@@ -179,6 +179,7 @@ function showProfileIssue(failure, owner) {
 
 async function startRpc(kind, owner, target, mode) {
   const p_ticket=await window.dmTeam.ticket('duel');
+  if(owner!==token())throw Error('Öğrenci oturumu değişti.');
   return rpc('dm_team_duel_start',{p_kind:kind,p_ticket,p_target:target||null,p_mode:mode},owner);
 }
 
@@ -664,7 +665,7 @@ async function startLive(options) {
   }
   searching = {cancel};
   try {
-    const d = options?.team && mode!=='kafa' ? await startRpc('live',owner,null,mode) : await rpc('dm_duel_live_search', {p_mode: mode}, owner);
+    const d = options?.team ? await startRpc('live',owner,null,mode) : await rpc('dm_duel_live_search', {p_mode: mode}, owner);
     if (stop) return;
     if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall(mode==='kafa'?'kafa':'live', d.message, () => startLive(options)); }
     if (!d.ok) throw requestError(d, 'Düello başlatılamadı.');
@@ -782,7 +783,7 @@ async function invite(target, options) {
   };
   searching = {cancel};
   try {
-    const d = options?.team && mode!=='kafa' ? await startRpc('invite',owner,target,mode) : await rpc('dm_duel_live_invite', {p_target: target, p_mode: mode}, owner);
+    const d = options?.team ? await startRpc('invite',owner,target,mode) : await rpc('dm_duel_live_invite', {p_target: target, p_mode: mode}, owner);
     if (stop) return;
     if (d.paywall) { inDuel = false; searching = null; closeLayer(); return paywall(mode==='kafa'?'kafa':'live', d.message, () => invite(target,options)); }
     if (!d.ok) throw requestError(d, 'Davet gönderilemedi.');
@@ -1764,11 +1765,18 @@ function result(d, opp, r) {
     : `<h2 class="ld-title">${win ? 'KAZANDIN!' : draw ? 'BERABERE!' : 'KAYBETTİN!'}</h2><p class="ld-sub">${esc(sub)}</p><button type="button" class="ld-primary" data-again>Tekrar Oyna</button><button type="button" class="ld-ghost" data-close>Düelloya Dön</button>`;
   const el = openLayer('ld-result dm-dr-host' + (win ? ' ld-win' : ''), markup, () => done());
   const owner = token();
-  const getCredit = () => rpc('dm_team_duel_credit',{p_duel:d.id},owner).then(credit=>credit.ok ? credit : null).catch(()=>null);
+  const getCredit = async () => {
+    for(let attempt=0;attempt<3&&owner===token();attempt++){
+      try{const credit=await rpc('dm_team_duel_credit',{p_duel:d.id},owner);if(credit?.ok)return credit;}catch{}
+      if(attempt<2)await new Promise(resolve=>setTimeout(resolve,450*(attempt+1)));
+    }
+    return null;
+  };
   const creditRequest = window.dmTeam ? getCredit() : Promise.resolve({enrolled:false});
   void creditRequest.then(credit=>{
-    if(!credit?.points||owner!==token())return;
+    if(owner!==token()||!credit?.enrolled)return;
     window.dmTeam.refreshScores();
+    if(!credit.points){if(el.isConnected)toast('Takım puanı için bu oyunun hedefi tamamlanmalı.');return;}
     if(!el.isConnected)return;
     window.dmDuelResult?.applyTeamPoints(el, credit.points);
   });

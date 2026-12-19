@@ -121,9 +121,12 @@
     if (!current || working || (!force && Date.now()-loadedAt<30000)) return;
     loading = true;
     try {
-      const [state, rewards] = await Promise.all([manage('state'),rpc('dm_team_rewards')]);
+      const state = await manage('state');
       if (current !== token()) return;
-      snapshot = state; awards = rewards.awards; bonus = rewards.bonusEnergy; error = null;
+      snapshot = state; error = null;
+      // Score totals must not be lost when the independent reward endpoint is slow or unavailable.
+      refreshHome();
+      try { const rewards=await rpc('dm_team_rewards'); if(current!==token())return; if(rewards?.ok!==false){awards=rewards.awards||[];bonus=rewards.bonusEnergy??bonus;} } catch {}
       teamSwrWrite(current, snapshot, awards, bonus);
     } catch (failure) {
       if (current === token()) error = failure;
@@ -710,20 +713,21 @@
 
   function showTeamGameShelf(isDuel) {
     const shelf = window.dmDuelShelf;
-    const games = isDuel ? [...(shelf?.catalog() || []),papiDuel] : window.dmTeamSoloGames?.() || [];
+    const games = (isDuel ? [...(shelf?.catalog() || []),papiDuel] : window.dmTeamSoloGames?.() || []).filter(game=>game.teamPoints===true);
     if (!shelf?.button || !games.length) {
       window.yoToast?.('Oyunlar yükleniyor. Birazdan tekrar dene.');
       return;
     }
     const panel = sheet(isDuel ? 'Takım Düelloları' : 'Takımın İçin Oyna',
-      '<p class="dm-team-game-bonus"><span>Takım puanı işaretli oyunlarda hedefi tamamla ve takımına <strong>+10 puan</strong> kazandır.</span></p>'+
+      '<p class="dm-team-game-bonus"><span>Her puanlı oyunun hedefini tamamla ve takımına <strong>+10 puan</strong> kazandır. Puan vermeyen oyunlar Oyunlar sekmesinde bulunur.</span></p>'+
       '<div class="dm-team-game-shelf"><div class="dm-dv3-picker-list"></div></div>',isDuel ? 'duel' : 'premium');
     const list = panel.querySelector('.dm-dv3-picker-list');
     for (const game of games) {
       const button = shelf.button(game);
       const points = document.createElement('small');
       points.className = 'dm-team-game-points';
-      points.textContent = game.teamPoints ? 'Takım puanı' : 'Takım puanı yok';
+      const goals={live:'6 doğru',papi:'6 doğru',race:'%60 doğru','sentence-race':'Yarışı kazan · en az 6 doğru',snow:'Galibiyet veya 6 doğru',fish:'Galibiyet veya 6 doğru',gallop:'Galibiyet veya 6 doğru',sapan:'Galibiyet',kafa:'Galibiyet · en az 1 gol','papi-dalga-sorfu':'3 doğru','kelime-golu':'%60 doğru','papi-sapan':'3 doğru','papi-dortnala':'Yarışı kazan'};
+      points.textContent = '+10 puan · '+(goals[game.id]||'Hedefi tamamla');
       if(!game.teamPoints)points.style.opacity='.72';
       button.setAttribute('aria-label',game.label+' · '+points.textContent);
       button.append(points);

@@ -296,7 +296,7 @@ const shelfArt='friends-assets/duel-shelf/';
  {id:'snow',label:'Papi Kartopu Düellosu',shortLabel:'Kartopu',art:'snow',icon:'❄️',hue:190,teamPoints:true,launch:options=>startLiveDuel('snow',options)},
  {id:'fish',label:'Papi Balık Düellosu',shortLabel:'Balık',art:'fish',icon:'🐟',hue:323,teamPoints:true,launch:options=>startLiveDuel('fish',options)},
  {id:'gallop',label:'Papi Dörtnala Düellosu',shortLabel:'Dörtnala',art:'gallop',icon:'🏇',hue:18,teamPoints:true,launch:options=>startLiveDuel('gallop',options)},
- {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,launch:options=>startLiveDuel('kafa',options)}
+ {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,teamPoints:true,launch:options=>startLiveDuel('kafa',options)}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 
 function duelShelfButton(game, {compact=false}={}) {
