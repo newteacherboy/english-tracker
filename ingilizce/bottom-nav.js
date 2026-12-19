@@ -146,7 +146,7 @@ function paintProfileCards(level,xp,progress){
    <div class="dm-centre-b-portrait">
     <div class="dm-centre-b-frame">
      <span class="pa-avatar dm-centre-b-avatar" aria-hidden="true"></span>
-     <button type="button" class="dm-bm-edit dm-centre-b-edit" data-profile="papiAvatar" aria-label="Profil resmini değiştir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
+     <button type="button" class="dm-bm-edit dm-centre-b-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
     </div>
    </div>
    <div class="dm-centre-b-copy">

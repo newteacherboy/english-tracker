@@ -239,7 +239,7 @@ function updateMedalWindow(windowEl,map,from,to){
  if(end<to)windowEl.insertAdjacentHTML('beforeend',medalRows(map,end,to));
 }
 function medalSectionProgress(map){
- if(map.unified){const group=map.steps.filter(s=>s.cefr===map.steps[map.current]?.cefr);return group.length?{total:group.length,done:group.filter(s=>s.done).length}:null;}
+ if(map.unified){const group=window.DMUnifiedRoute.regions(map.steps).find(g=>g.rows.includes(map.steps[map.current]))?.rows||[];return group.length?{total:group.length,done:group.filter(s=>s.done).length}:null;}
  const section=map.layout[map.current];
  if(!section)return null;
  let from=map.current,to=map.current+1;
@@ -249,13 +249,15 @@ function medalSectionProgress(map){
 }
 function medalRouteMarkup(steps,current,learn,isUnified=false){
  const active=steps[current],title=learn?'Öğrenme Yolum':'Okul Yolum',info=schoolInfo(active);
- const subtitle=learn?[active?.cefr,active?.theme].filter(Boolean).join(' · '):active?info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':info.unit):'';
+ const region=isUnified?window.DMUnifiedRoute.regions(steps).find(g=>g.rows.includes(active)):null;
+ const subtitle=isUnified?[region?.name,active?.theme].filter(Boolean).join(' · '):learn?[active?.cefr,active?.theme].filter(Boolean).join(' · '):active?info.grade+'. Sınıf · '+(Number(info.unit)?info.unit+'. Ünite':info.unit):'';
  const previous=routeMap,owner=who(),prior=previous?.steps[previous.current];
  const sameStop=(a,b)=>a&&b&&(isUnified?a.key===b.key:learn?a.id===b.id:a.b===b.b&&a.d===b.d);
  const completed=previous?.learn===learn&&!!previous.unified===isUnified&&previous.owner===owner&&prior&&!prior.done
   ?steps.findIndex(step=>step.done&&sameStop(step,prior)):-1;
  const map={steps,current,learn,unified:isUnified,owner,key:++mapSerial,top:56,row:80,from:Math.max(0,current-5),to:Math.min(steps.length,current+9),renderRows:medalRows,celebrate:completed};
  map.layout=medalLayout(steps,learn,map.top,map.row);
+ if(isUnified){const groups=window.DMUnifiedRoute.regions(steps),byStep=new Map(groups.flatMap(g=>g.rows.map(step=>[step,g.name])));map.layout.forEach((v,i)=>{if(v.divider)v.divider.section=byStep.get(steps[i])||'Öğrenme Yolum';});}
  const counts=new Map();
  map.layout.forEach((v,i)=>{
   const grade=schoolInfo(steps[i]).grade;
@@ -495,25 +497,25 @@ async function paintUnified(root,force=false){
 function openUnifiedStep(s){if(!s?.available)return;if(s.source==='school')window.dmSchoolStopOpen?.(s.b,s.d);else window.dmStoryPath.open(s.id).catch(e=>tell(e.message));}
 function openUnifiedExplorer(){
  const map=routeMap;if(!unified()||!map?.unified||map.owner!==who()||!map.steps.length)return false;
- const current=map.steps[map.current],levelMeta={A1:['Başlangıç','Günlük hayatın ilk adımları','active'],A2:['Temel','Kendini daha rahat ifade et','won'],B1:['Orta','Daha akıcı iletişim kur','prize'],B2:['İleri','İngilizceni güçlendir','surprise']};
- const {el,close}=dialog('Öğrenme Yolum','<div class="urx"><div class="urx-summary"><span>Yolculuğun</span><strong>'+map.steps.filter(s=>s.done).length+' / '+map.steps.length+' durak</strong><progress max="'+map.steps.length+'" value="'+map.steps.filter(s=>s.done).length+'"></progress><button type="button" data-focus>Güncel durağa git <span>→</span></button></div><div class="urx-stages"></div></div>');
+ const current=map.steps[map.current],groups=window.DMUnifiedRoute.regions(map.steps).filter(g=>g.rows.length),currentRegion=groups.find(g=>g.rows.includes(current))?.index??0,poses=['active','won','surprise','prize'];
+ const {el,close}=dialog('Öğrenme Yolum','<div class="urx"><div class="urx-summary"><span>Yolculuğun</span><strong>'+map.steps.filter(s=>s.done).length+' / '+map.steps.length+' durak</strong><progress max="'+map.steps.length+'" value="'+map.steps.filter(s=>s.done).length+'"></progress><button type="button" data-focus>Güncel bölgeme git <span>→</span></button></div><div class="urx-stages"></div></div>');
  el.classList.add('urx-dialog');
  let level=null,page=0;const limit=20;
- const byLevel=code=>map.steps.filter(s=>s.cefr===code);
- function jump(){level=current?.cefr||'A1';page=Math.max(0,Math.floor(byLevel(level).indexOf(current)/limit));render();el.querySelector('[aria-current="step"]')?.scrollIntoView({block:'center'});}
+ const byLevel=code=>groups.find(g=>g.index===code)?.rows||[];
+ function jump(){level=currentRegion;page=Math.max(0,Math.floor(byLevel(level).indexOf(current)/limit));render();el.querySelector('[aria-current="step"]')?.scrollIntoView({block:'center'});}
  function render(){
   const stages=el.querySelector('.urx-stages');
-  stages.innerHTML=Object.entries(levelMeta).map(([code,[title,desc,sprite]])=>{
-   const rows=byLevel(code),done=rows.filter(s=>s.done).length,active=code===level,here=code===current?.cefr,open=rows.some(s=>s.available);
+  stages.innerHTML=groups.map(({index:code,name:title,rows})=>{
+   const done=rows.filter(s=>s.done).length,active=code===level,here=code===currentRegion,open=rows.some(s=>s.available),sprite=here?'active':done===rows.length?'won':open?poses[code%4]:'sleeping';
    const expanded=active?'<div class="urx-stage-body"><div class="urx-range"><button type="button" data-prev aria-label="Önceki duraklar" '+(page===0?'disabled':'')+'>‹</button><span>Duraklar '+(rows[page*limit]?.routeNumber||0)+'–'+(rows[Math.min(rows.length,(page+1)*limit)-1]?.routeNumber||0)+'</span><button type="button" data-next aria-label="Sonraki duraklar" '+((page+1)*limit>=rows.length?'disabled':'')+'>›</button></div><div class="urx-stops">'+rows.slice(page*limit,(page+1)*limit).map(s=>{
     const activeStop=s===current,style=s.done?'done':activeStop?'current':s.available?'practice':'locked',status=s.done?'Tamamlandı':activeStop?'Devam et':s.available?'Çalış':'Kilitli';
     const image=s.done?'won':!s.available?'sleeping':s.rewardNumber%5===0?'surprise':'active';
     const title=routeTitle(s,true).replace(/\s*·\s*/g,' · ');
     return '<button type="button" class="urx-stop '+style+'" data-step="'+map.steps.indexOf(s)+'" '+(s.available?'':'disabled')+(activeStop?' aria-current="step"':'')+'><span class="urx-stop-art"><img src="worlds/'+image+'.webp" alt="" loading="lazy"><b>'+s.routeNumber+'</b></span><span class="urx-stop-copy"><strong>'+esc(title)+'</strong><small>'+status+'</small></span><span class="urx-indicator" aria-hidden="true">'+(s.done?'✓':s.available?'›':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>')+'</span></button>';
    }).join('')+'</div></div>':'';
-   return '<section class="urx-stage '+code.toLowerCase()+(active?' expanded':'')+(!open?' urx-not-started':'')+'"><button type="button" class="urx-stage-head" data-level="'+code+'" aria-expanded="'+active+'"><span class="urx-stage-copy"><span class="urx-level">'+code+' · '+title+'</span><strong>'+desc+'</strong><span class="urx-level-progress"><progress max="'+Math.max(1,rows.length)+'" value="'+done+'"></progress><small>'+done+' / '+rows.length+' durak</small></span><span class="urx-stage-state">'+(here?'Şu an buradasın':done===rows.length&&done?'Tamamlandı':open?'Çalışmaya açık':'Henüz başlamadın')+'</span></span><img class="urx-papi" src="worlds/'+sprite+'.webp" alt=""><span class="urx-chevron">'+(active?'⌃':'⌄')+'</span></button>'+expanded+'</section>';
+   return '<section class="urx-stage '+['a1','a2','b1','b2','rose'][code%5]+(active?' expanded':'')+(here?' urx-here':'')+(!open?' urx-not-started':'')+'"><button type="button" class="urx-stage-head" data-level="'+code+'" aria-expanded="'+active+'"><span class="urx-stage-copy"><span class="urx-level">Bölge '+(code+1)+' · '+rows[0].routeNumber+'–'+rows.at(-1).routeNumber+'</span><strong>'+esc(title)+'</strong><span class="urx-level-progress"><progress max="'+Math.max(1,rows.length)+'" value="'+done+'"></progress><small>'+done+' / '+rows.length+' durak</small></span><span class="urx-stage-state">'+(here?'Şu an buradasın':done===rows.length&&done?'Tamamlandı':open?'Çalışmaya açık':'Henüz başlamadın')+'</span></span><img class="urx-papi" src="worlds/'+sprite+'.webp" alt=""><span class="urx-chevron">'+(active?'⌃':'⌄')+'</span></button>'+expanded+'</section>';
   }).join('');
-  stages.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const code=b.dataset.level;if(level===code){level=null;page=0;}else{level=code;page=code===current?.cefr?Math.max(0,Math.floor(byLevel(code).indexOf(current)/limit)):0;}render();});
+  stages.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{const code=Number(b.dataset.level);if(level===code){level=null;page=0;}else{level=code;page=code===currentRegion?Math.max(0,Math.floor(byLevel(code).indexOf(current)/limit)):0;}render();});
   stages.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{if(who()!==map.owner)return close();const step=map.steps[Number(b.dataset.step)];close();openUnifiedStep(step);});
   const prev=stages.querySelector('[data-prev]'),next=stages.querySelector('[data-next]');
   if(prev)prev.onclick=()=>{page--;render();};if(next)next.onclick=()=>{page++;render();};

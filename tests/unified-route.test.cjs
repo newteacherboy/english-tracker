@@ -85,3 +85,17 @@ test('shared frontier opens earlier gaps, leaves future locked, and does not inv
  assert.equal(R.steps[R.current].id,1002);assert(R.steps.slice(0,5).every(s=>s.available));assert(!R.steps[5].available);
  assert.equal(R.steps.filter(s=>s.done).length,1);
 });
+
+test('named regions preserve the frozen route order, statuses and every stop',()=>{
+ const U=require('../ingilizce/unified-route.js');
+ const steps=Array.from({length:1835},(_,i)=>({id:i+1000,routeNumber:i+1,available:i<196,done:i<75}));
+ const regions=U.regions(steps);
+ assert.equal(regions.length,30);
+ assert.equal(new Set(regions.map(g=>g.name)).size,30);
+ assert.equal(regions[0].name,'Merhaba Limanı');assert.equal(regions.at(-1).name,'Ustalık Zirvesi');
+ assert.deepEqual(regions.flatMap(g=>g.rows),steps);
+ assert(regions.every(g=>g.rows.length===61||g.rows.length===62));
+ assert.equal(regions.find(g=>g.rows.includes(steps[195])).index,3);
+ assert.equal(regions.flatMap(g=>g.rows).filter(s=>s.done).length,75);
+ assert.equal(regions.flatMap(g=>g.rows).filter(s=>s.available).length,196);
+});

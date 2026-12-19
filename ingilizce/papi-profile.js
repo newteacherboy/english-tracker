@@ -94,6 +94,7 @@
         if (data.yo.karakter.papi === 'character') state().profilKrk = '';
         window.dmApplyRewardState?.(data.yo, owner);
         window.yoAvatarUygula?.();
+        document.dispatchEvent(new CustomEvent('dm:papi-avatar-changed'));
         window.dmStoreFront?.refresh?.();
         if (action === 'buy') {
           status.textContent = 'Papi koleksiyonuna eklendi.';

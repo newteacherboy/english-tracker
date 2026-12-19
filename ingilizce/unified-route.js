@@ -2,6 +2,9 @@
 (function(root,factory){const api=factory(root);if(typeof module==='object'&&module.exports)module.exports=api;else root.DMUnifiedRoute=api;})(globalThis,(root)=>{
  'use strict';
  const levels=['A1','A2','B1','B2'];
+ const regionNames=Object.freeze(['Merhaba Limanı','Güneşli Sahil','Dostluk Adası','Renkli Bahçeler','Keşif Ormanı','Zaman Vadisi','Mavi Göl','Rüzgâr Köprüsü','Gökkuşağı Tepesi','Yıldızlı Kamp','Gezgin Kasabası','Pusula Koyu','Altın Vadi','Merak Üssü','Mercan Adaları','Özgürlük Yolu','Kristal Mağara','Bulut Şehri','Fener Burnu','Şelale Geçidi','Uzak Ufuklar','Kutup Işıkları','Zümrüt Kanyon','Gizemli Kule','Ejderha Geçidi','Ay Bahçesi','Kozmik İstasyon','Yıldız Geçidi','Sonsuz Okyanus','Ustalık Zirvesi']);
+ const regionIndex=(position,total)=>Math.max(0,Math.min(regionNames.length-1,Math.floor((Math.max(1,Number(position)||1)-1)*regionNames.length/Math.max(1,Number(total)||1))));
+ function regions(steps){const groups=regionNames.map((name,index)=>({name,index,rows:[]}));const total=Math.max(steps.length,Number(steps.at(-1)?.routeNumber)||0);steps.forEach((step,i)=>groups[regionIndex(step.routeNumber||i+1,total)].rows.push(step));return groups;}
  const levelOfGrade=g=>Number(g)>=9?'B1':Number(g)>=5?'A2':'A1';
  const normalize=(s,locale)=>String(s??'').normalize('NFKC').toLocaleLowerCase(locale).replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim();
  const pairKey=(en,tr)=>JSON.stringify([normalize(en,'en'),normalize(tr,'tr')]);
@@ -65,5 +68,5 @@
  let supported=true,confirmedToken='',authorityToken='',positions=new Map(),frontier=0;
  const token=()=>{try{return root.localStorage?.getItem('ing_token')||'';}catch{return '';}};
  const enabled=()=>!!token()&&!root.dmTeacherPortalMode&&!root.dmGuestMode&&(confirmedToken!==token()||supported);
- return Object.freeze({levelOfGrade,pairKey,pair,pool,plan,enabled,confirmed:()=>enabled()&&confirmedToken===token()&&supported,setSupported:v=>{confirmedToken=token();supported=v===true;if(!supported){authorityToken='';positions.clear();frontier=0;}},setFrontier:(order,n)=>{authorityToken=token();positions=new Map((order||[]).map((id,i)=>[Number(id),i+1]));frontier=Number(n)||0;},canOpen:id=>enabled()&&authorityToken===token()&&frontier>0&&positions.has(Number(id))?positions.get(Number(id))<=frontier:null});
+ return Object.freeze({regionNames,regionIndex,regions,levelOfGrade,pairKey,pair,pool,plan,enabled,confirmed:()=>enabled()&&confirmedToken===token()&&supported,setSupported:v=>{confirmedToken=token();supported=v===true;if(!supported){authorityToken='';positions.clear();frontier=0;}},setFrontier:(order,n)=>{authorityToken=token();positions=new Map((order||[]).map((id,i)=>[Number(id),i+1]));frontier=Number(n)||0;},canOpen:id=>enabled()&&authorityToken===token()&&frontier>0&&positions.has(Number(id))?positions.get(Number(id))<=frontier:null});
 });

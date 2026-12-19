@@ -50,3 +50,7 @@
 .urx-indicator svg{width:17px;height:17px}
 .urx-not-started .urx-papi{opacity:.82}
 @media(min-width:550px){.urx-papi{width:112px;height:116px}.urx-stage-head{padding-left:22px;min-height:135px}.urx-stage-copy>strong{font-size:17px}.urx-stop-copy strong{font-size:15px}}
+
+/* Named regions – same islands and Papi artwork, five alternating palettes. */
+.urx-stage.rose{--urx-tint:#fbe3eb;--urx-border:#eac2cf;--urx-ink:#a34870;--urx-bg:#fff3f7}
+.urx-stage-head{min-height:142px}.urx-level{font-size:11px;letter-spacing:.035em;text-transform:uppercase}.urx-stage-copy>strong{font-size:clamp(19px,5vw,24px);max-width:none;line-height:1.15}.urx-papi{width:104px;height:116px}.urx-stage.urx-here{border:2px solid var(--urx-ink)}.urx-stage-head:focus-visible,.urx-stop:focus-visible{outline:3px solid #8861d7;outline-offset:-3px}.urx-stage.urx-not-started .urx-papi{opacity:.85}.urx-stage-head .urx-stage-copy{padding-right:5px}
