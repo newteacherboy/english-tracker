@@ -98,3 +98,27 @@ test('common route renders both native lesson launch actions under one existing 
  assert.match(root.html,/rt-medal-route/);assert.match(root.html,/Öğrenme Yolum/);assert.match(root.html,/data-rt="school-stop" data-b="0" data-d="0"/);
  assert.match(root.html,/data-rt="chapter" data-chapter="1000"/);assert.doesNotMatch(root.html,/data-rt="switch-route"|Okul Yolum|1\. Sınıf/);
 });
+
+
+test('unified cold start retries a transient overview failure without user interaction',async()=>{
+ const c=fixture(c=>{c.setTimeout=(fn)=>setTimeout(fn,0);c.clearTimeout=clearTimeout;c.localStorage={getItem:key=>key==='ing_token'?'token-a':null};});
+ vm.runInContext(fs.readFileSync('ingilizce/unified-route.js','utf8'),c);
+ const school=[{no:210151,b:0,d:0,grade:1,unit:1,part:1,available:true}];
+ const info={chapters:[{id:1000,title:'Hello',cefr:'A1',current:true,available:true}],routeOrder:[1000,210151]};
+ let calls=0;
+ c.dmStoryPath={overview:async()=>{if(++calls===1)throw Error('temporary network failure');return info;}};
+ c.dmParkurSahne({allSteps:school,steps:school,current:0});
+ const area={innerHTML:''},root={isConnected:true,html:'',querySelectorAll:()=>[],querySelector:()=>area,insertAdjacentHTML(_,h){this.html+=h;}};
+ await c.dmParkurMapMount({dataset:{rtBound:'1'},querySelector:()=>root});
+ assert.equal(calls,2);assert.match(root.html,/data-rt="school-stop"/);assert.match(root.html,/data-chapter="1000"/);assert.equal(area.innerHTML,'');
+});
+test('unified automatic retry stops after account changes',async()=>{
+ const c=fixture(c=>{c.setTimeout=fn=>setTimeout(fn,0);c.clearTimeout=clearTimeout;c.localStorage={getItem:()=> 'token-a'};});
+ vm.runInContext(fs.readFileSync('ingilizce/unified-route.js','utf8'),c);
+ const school=[{no:210151,b:0,d:0,grade:1,available:true}];
+ c.dmParkurSahne({allSteps:school,steps:school,current:0});
+ let calls=0;c.dmStoryPath={overview:async()=>{calls++;c.aktifOgrenciAdi='bob';throw Error('offline');}};
+ const area={innerHTML:''},root={isConnected:true,querySelectorAll:()=>[],querySelector:()=>area,insertAdjacentHTML(){throw Error('wrong account');}};
+ await c.dmParkurMapMount({dataset:{rtBound:'1'},querySelector:()=>root});
+ assert.equal(calls,1);assert.equal(area.innerHTML,'');
+});

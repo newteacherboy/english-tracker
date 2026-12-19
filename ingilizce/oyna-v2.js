@@ -279,7 +279,7 @@ function medalRouteMarkup(steps,current,learn,isUnified=false){
    '<button type="button" data-rt="missions" aria-label="Haftalık Görevler">'+icon('tasks')+'<span>Görevler</span></button>'+
    '</div></details></header>'+
   (steps.length?'<div class="rt-medal-scroll" tabindex="0" role="region" aria-label="Öğrenme durakları, diğer duraklar için kaydır"><div class="rt-medal-world" style="height:'+map.height+'px"><div class="rt-medal-window">'+medalRows(map,map.from,current)+'</div>'+medalRow(map,active,current)+'<div class="rt-medal-window">'+medalRows(map,current+1,map.to)+'</div></div></div>'+
-  '<button type="button" class="rt-medal-return" hidden aria-label="Güncel durağa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':'<div class="rt-route-area"></div>')+'</section>';
+  '<button type="button" class="rt-medal-return" hidden aria-label="Güncel durağa dön"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button>':'<div class="rt-route-area" role="status" aria-live="polite"><p>Öğrenme yolun hazırlanıyor…</p></div>')+'</section>';
 }
 // Keep the active button mounted and recycle only its immediate neighbours.
 function horizontalRoute(el,map,scroll,world){
@@ -445,20 +445,52 @@ function unifiedPlan(info){
  for(const step of result.steps){step.pairKeys=(step.pairs||step.cards||[]).map(w=>{const p=window.DMUnifiedRoute.pair(w);return window.DMUnifiedRoute.pairKey(p.en,p.tr);}).filter(k=>catalog.has(k));delete step.pairs;delete step.cards;delete step.reference;}
  return {...result,catalog};
 }
+// Startup reads can fail while the saved account and connection are being restored.
+const routeToken=()=>{try{return localStorage.getItem('ing_token')||'';}catch{return '';}};
+const retryDelays=[350,1000,2200];
+async function readRouteOverview(valid,force,requireSchool=false){
+ let failure;
+ for(let attempt=0;attempt<=retryDelays.length;attempt++){
+  if(!valid())return null;
+  try{
+   if(requireSchool&&!latest?.allSteps?.length){
+    if(attempt===0)void Promise.resolve(window.dunyaAc?.()).catch(()=>{});
+    throw Error('Okul durakları hazırlanıyor.');
+   }
+   const info=await window.dmStoryPath.overview({force:force||attempt>0});
+   if(!valid())return null;
+   if(requireSchool&&!unified())return info;
+   if(!info?.chapters?.length)throw Error('Parkur içerikleri henüz hazır değil.');
+   return info;
+  }catch(error){failure=error;if(!valid())return null;}
+  if(attempt<retryDelays.length)await new Promise(resolve=>setTimeout(resolve,retryDelays[attempt]));
+ }
+ throw failure;
+}
+function routeCurrent(root,owner,token,turn){
+ const tab=document.getElementById('tab-dunya');
+ return root.isConnected&&owner===who()&&token===routeToken()&&turn===epoch&&(!tab||tab.classList.contains('active'));
+}
+function routeLoadError(root,error){
+ console.warn('Öğrenme yolu yüklenemedi:',error?.message||error);
+ const area=root.querySelector('.rt-route-area');
+ if(area)area.innerHTML='<p>Öğrenme yolun yüklenemedi.</p><button type="button" data-rt="retry">Tekrar dene</button>';
+}
 async function paintUnified(root,force=false){
- const owner=who(),turn=++epoch;
+ const owner=who(),token=routeToken(),turn=++epoch,valid=()=>routeCurrent(root,owner,token,turn);
  try{
-  const info=await window.dmStoryPath.overview({force:force||!window.DMUnifiedRoute.confirmed()});
-  if(!root.isConnected||owner!==who()||turn!==epoch)return;
+  const info=await readRouteOverview(valid,force||!window.DMUnifiedRoute.confirmed(),true);
+  if(!valid())return;
   if(!unified()){void window.dunyaAc?.();return;}
-  if(!info?.chapters?.length||!latest?.allSteps?.length)throw Error('Parkur içerikleri henüz hazır değil.');
+  if(!info)return;
   const plan=unifiedPlan(info);
   if(routeMap?.owner===owner&&routeMap.unified&&root.querySelector('[data-route-map="'+routeMap.key+'"]')&&JSON.stringify(routeMap.steps)===JSON.stringify(plan.steps)&&routeMap.current===plan.current)return;
+  const markup=medalRouteMarkup(plan.steps,plan.current,true,true);
   root.querySelectorAll('.rt-route-area,.rt-medal-route').forEach(el=>el.remove());
-  root.insertAdjacentHTML('beforeend',medalRouteMarkup(plan.steps,plan.current,true,true));
+  root.insertAdjacentHTML('beforeend',markup);
   routeMap.catalog=plan.catalog;
   paintToolBadges();fit();mountScrollable(root);
- }catch(e){if(!root.isConnected||owner!==who()||turn!==epoch)return;const area=root.querySelector('.rt-route-area');if(area)area.innerHTML='<p>Öğrenme yolun yüklenemedi.</p><button type="button" data-rt="retry">Tekrar dene</button>';}
+ }catch(e){if(valid())routeLoadError(root,e);}
 }
 function openUnifiedStep(s){if(!s?.available)return;if(s.source==='school')window.dmSchoolStopOpen?.(s.b,s.d);else window.dmStoryPath.open(s.id).catch(e=>tell(e.message));}
 function openUnifiedExplorer(){
@@ -469,11 +501,10 @@ function openUnifiedExplorer(){
  el.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{level=b.dataset.level;page=0;render();});el.querySelector('[data-prev]').onclick=()=>{page--;render();};el.querySelector('[data-next]').onclick=()=>{page++;render();};page=Math.floor(map.steps.filter(s=>s.cefr===level).indexOf(map.steps[map.current])/limit);page=Math.max(0,page);render();return true;
 }
 async function paintLearning(root,force=false){
- const owner=who(),turn=++epoch;
+ const owner=who(),token=routeToken(),turn=++epoch,valid=()=>routeCurrent(root,owner,token,turn)&&purpose()==='independent';
  try{
-  const info=await window.dmStoryPath.overview({force});
-  if(!root.isConnected||owner!==who()||turn!==epoch||purpose()!=='independent')return;
-  if(!info?.chapters?.length)throw Error('Parkur içeriği henüz hazır değil.');
+  const info=await readRouteOverview(valid,force);
+  if(!valid()||!info)return;
   const current=Math.max(0,info.chapters.findIndex(c=>c.current));
   const signature=JSON.stringify(info.chapters);
   if(routeMap?.owner===owner&&routeMap.learn&&root.querySelector('[data-route-map="'+routeMap.key+'"]')&&JSON.stringify(routeMap.steps)===signature)return;
@@ -481,11 +512,7 @@ async function paintLearning(root,force=false){
   root.insertAdjacentHTML('beforeend',medalRouteMarkup(info.chapters,current,true));
   paintToolBadges();
   fit();mountScrollable(root);
- }catch(e){
-  if(!root.isConnected||owner!==who()||turn!==epoch)return;
-  const area=root.querySelector('.rt-route-area');
-  if(area)area.innerHTML='<p>Öğrenme yolun yüklenemedi.</p><button type="button" data-rt="retry">Tekrar dene</button>';
- }
+ }catch(e){if(valid())routeLoadError(root,e);}
 }
 let cardStamp='';if(typeof window.setInterval==='function')window.setInterval(()=>{if(document.hidden)return;paintChests();const stamp=JSON.stringify([Y()?.log,Y()?.haftaHedef,Y()?.lig?.xp,tasks()]);if(stamp!==cardStamp){cardStamp=stamp;refreshCards();}},1500);
 function refreshCards(){paintChests();document.querySelectorAll('.mp-missions [data-mission-panel]').forEach(p=>{p.innerHTML=window.dmRouteMissions?.passport(p.dataset.missionPanel)||'';});document.querySelectorAll('.rt-week').forEach(el=>el.outerHTML=weekly());document.querySelectorAll('.rt-tasks').forEach(el=>el.outerHTML=tasks());}
@@ -595,7 +622,7 @@ function lockedStop(b){
  document.addEventListener('click',close,true);
  document.addEventListener('visibilitychange',close);
 }
-function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest?.('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(unified()&&openUnifiedExplorer())return;if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry'){if(unified())void window.dunyaAc?.();else paintLearning(root,true);}else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(unified())return paintUnified(root);if(purpose()==='independent')return paintLearning(root);}
+function mount(host){const root=host?.querySelector('.rt-root');if(!root)return;if(!host.dataset.rtBound){host.dataset.rtBound='1';host.addEventListener('click',e=>{const b=e.target.closest('[data-rt]');if(!b||b.disabled)return;if(b.dataset.locked){e.preventDefault();e.stopPropagation();lockedStop(b);return;}const agenda=b.closest?.('.rt-agenda');if(agenda){agenda.open=false;agenda.querySelector('summary').focus({preventScroll:true});}const action=b.dataset.rt;if(action==='school-stop'){if(!b.onclick)window.dmSchoolStopOpen?.(Number(b.dataset.b),Number(b.dataset.d));return;}if(action==='start-here'){e.preventDefault();e.stopPropagation();startHere(b);return;}if(action==='plan'){window.dmLearningCompanion?.openPlan?.();return;}if(action==='missions'){missionsDialog(agenda?'weekly':'daily');return;}if(action==='chests'){window.dmProgression?.chests?.();return;}if(action==='all'){e.preventDefault();e.stopPropagation();if(unified()&&openUnifiedExplorer())return;if(purpose()==='independent'){if(typeof window.dmStoryPath?.openAll==='function')window.dmStoryPath.openAll();else tell('Bölüm listesi yüklenemedi.');}else allSchool();return;}if(action==='other-route'){e.preventDefault();e.stopPropagation();b.disabled=true;Promise.resolve(setPurpose(purpose()==='independent'?'school':'independent')).finally(()=>{if(b.isConnected)b.disabled=false;});return;}if(action==='switch-route'){e.preventDefault();e.stopPropagation();window.dmMemberExperience?.chooseRoute(true);}else if(action==='goal')goal();else if(action==='claim-goal')claimWeekly();else if(action==='retry'){const currentRoot=host.querySelector('.rt-root');if(!currentRoot)return;if(unified()&&!latest?.allSteps?.length)void window.dunyaAc?.();else if(unified())void paintUnified(currentRoot,true);else void paintLearning(currentRoot,true);}else if(action==='continue'||action==='chapter')window.dmStoryPath.open(Number(b.dataset.chapter)).catch(e=>tell(e.message));else if(action==='all')purpose()==='independent'?window.dmStoryPath.openAll():allSchool();else if(action==='task'){const ev=b.dataset.event;runTask(ev);}});}refreshChests();fit();mountScrollable(root);if(unified())return paintUnified(root);if(purpose()==='independent')return paintLearning(root);}
 function fit(){const host=$('dmParkurScroll');if(!host?.querySelector('.rt-root'))return;const nav=$('bottomNavMobile'),vp=window.visualViewport;host.style.setProperty('--rt-space',Math.max(280,(nav?.getBoundingClientRect().top||(vp?.height||innerHeight))-host.getBoundingClientRect().top-10)+'px');}
 /* Remove superseded header tabs even if legacy scripts regenerate them after login. */
 function removeLegacyTopTabs(){const screen=document.getElementById('tab-dunya');if(!screen)return;screen.querySelectorAll('.dm-parkur-tabs,#pkSekmeler').forEach(el=>el.remove());}
@@ -612,7 +639,7 @@ function reconcileVisibleRoute(){
   routeFrame=0;const host=$('dmParkurScroll'),screen=$('tab-dunya'),root=host?.querySelector('.rt-root');
   if(!root||!screen?.classList.contains('active')||!screen.getClientRects().length||sceneOwner!==who()||!latest)return;
   const learn=unified()||purpose()==='independent';
-  if(root.classList.contains('rt-english')!==learn){void window.dunyaAc?.();return;}
+  if(root.classList.contains('rt-english')!==learn||!!routeMap?.unified!==unified()){void window.dunyaAc?.();return;}
   if(!routeMap){
    root.outerHTML=scene(latest);mount(host);
   }else{fit();mountScrollable(root);}
