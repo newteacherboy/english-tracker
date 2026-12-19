@@ -71,3 +71,17 @@ test('school candidate cards all reference the original thematic content; mixed 
   for(const t of tasks){const a=t.kind==='teach'?true:t.kind==='match'?t.pairs:t.kind==='review'?t.cards.map(c=>c.tr):t.answer;assert(School.grade(t,a).correct,g+' '+t.label);}
  }
 });
+
+test('shared frontier opens earlier gaps, leaves future locked, and does not invent completions',async()=>{
+ const {unifiedFrontier,unifiedStopAllowed}=await import('../supabase/functions/thematic-learning/unified-access.mjs');
+ const order=[1000,210151,1001,210152,1002,210153];
+ assert.equal(unifiedFrontier(order,{startCefr:'A1'},[1002],[]),1,'legacy school IDs must not impersonate thematic completion');
+ const frontier=unifiedFrontier(order,{startCefr:'A1'},[210152],[]);
+ assert.equal(frontier,5);
+ assert(unifiedStopAllowed(order,frontier,1001));assert(!unifiedStopAllowed(order,frontier,210153));
+ const school=[{no:210151,grade:1,done:false,available:false},{no:210152,grade:1,done:true},{no:210153,grade:1,available:true}];
+ const chapters=[{id:1000,cefr:'A1'},{id:1001,cefr:'A1',available:false},{id:1002,cefr:'A1'}];
+ const R=require('../ingilizce/unified-route.js').plan(school,chapters,{order,frontier});
+ assert.equal(R.steps[R.current].id,1002);assert(R.steps.slice(0,5).every(s=>s.available));assert(!R.steps[5].available);
+ assert.equal(R.steps.filter(s=>s.done).length,1);
+});

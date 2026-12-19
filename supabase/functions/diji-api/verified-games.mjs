@@ -1,6 +1,7 @@
 import {retiredForActor} from './student-game-retirement.mjs';
 import './school-curriculum.js';
 import UNIFIED_CONTENT from './unified-route-content.json' with {type:'json'};
+import {unifiedFrontier,unifiedStopAllowed} from './unified-access.mjs';
 import {soloGames,progressKey,loadCatalog} from './solo-levels.mjs';
 import './konu-oyunlari-a1.js';
 import './konu-oyunlari-a2.js';
@@ -119,11 +120,34 @@ export function verifiedGamesAPI(db,json){
      if(bank.error)return fail('Kelime havuzu yüklenemedi.',503);
      available=(bank.data||[]).filter(w=>w.english?.trim()&&w.turkish?.trim()).map(w=>({en:w.english.trim(),tr:w.turkish.trim()}));
    }
-   let words=[],stop=Number(body.stopNo)||0;
+   let words=[],stop=Number(body.stopNo)||0,commonEnrollment=null;
    if(game==='ba'){
     const door=ctx.data.units.findIndex(row=>row.includes(stop)),unit=Math.floor((stop-200000)%10000/100),part=stop%100-51;
     if(door<0||classNo!==Math.floor((stop-200000)/10000)||units.length!==1||units[0]!==unit||part<0||part>48)return fail('Geçersiz parkur durağı.',403);
-    const problem=schoolStopProblem(await loadStartPath(db,a.student_id,ctx.data),ctx.data,stop);if(problem)return fail(problem,403);
+   // A resumed school session must always use the deck already stored for its run.
+   if(body.schoolVersion===9){
+    const saved=await db.from('dm_verified_runs').select('game,class_no,units,stop_no,deck,answers,expires_at').eq('student_id',a.student_id).eq('run_id',run).maybeSingle();
+    if(saved.error)return fail('Oyun oturumu yüklenemedi.',503);
+    const old=saved.data;
+    if(old){
+     if(old.game!==game||Number(old.class_no)!==classNo||Number(old.stop_no)!==stop||JSON.stringify(old.units)!==JSON.stringify(units)||old.deck?.[0]?.schoolVersion!==9||Date.parse(old.expires_at)<Date.now())return fail('Oyun oturumu sona erdi veya kapsamı değişti.',409);
+     return json({ok:true,answersInClaim:true,total:old.deck.length,words:old.deck[0].cards,tasks:old.deck,answers:old.answers,slots:old.deck.map((t,slot)=>({slot,en:t.en,kind:t.kind,pairs:t.pairs}))});
+    }
+   }
+    const path=await loadStartPath(db,a.student_id,ctx.data);
+    if(body.routeMixVersion===1&&!a.teacher_portal_access_id){
+     const result=await db.from('dm_thematic_enrollment').select('unified_route_version,inherited_count,start_chapter').eq('actor_key','s:'+a.student_id).maybeSingle();
+     if(result.error)return fail('Parkur ilerlemesi alınamadı.',503);
+     if(result.data?.unified_route_version===1)commonEnrollment=result.data;
+    }
+    if(commonEnrollment&&body.routeFrontierVersion===1){
+     const story=await db.from('papi_story_progress').select('chapter').eq('actor_key','s:'+a.student_id).eq('completed',true).gte('chapter',1000).limit(1000);
+     if(story.error)return fail('Parkur ilerlemesi alınamadı.',503);
+     const done=(story.data||[]).map(r=>Number(r.chapter));
+     for(let i=0;i<Number(commonEnrollment.inherited_count||0);i++)done.push(1000+i);
+     const frontier=unifiedFrontier(UNIFIED_CONTENT.order,path,ctx.data.done,done,commonEnrollment.start_chapter);
+     if(!unifiedStopAllowed(UNIFIED_CONTENT.order,frontier,stop))return fail('Önce sıradaki durağı tamamla.',403);
+    }else{const problem=schoolStopProblem(path,ctx.data,stop);if(problem)return fail(problem,403);}
     const baseWords=[...new Map(available.map(w=>[key(w.en),w])).values()].sort((a,b)=>a.en.localeCompare(b.en,'en')),size=classNo>=9?5:4,baseCount=Math.ceil(baseWords.length/size);
     const schoolV9=body.schoolVersion===9;
     const mixed=part>=baseCount&&[1,3,7,8].includes(classNo)&&part<baseCount*2;
@@ -159,22 +183,11 @@ export function verifiedGamesAPI(db,json){
     const seen=new Set();for(const requested of body.words){const w=eligible.find(w=>key(w.en)===key(requested.en)&&norm(w.tr)===norm(requested.tr));if(!w||seen.has(key(w.en)))return fail('Sorular etkin kelime havuzuyla uyuşmuyor.',400);seen.add(key(w.en));words.push(w);}
    }
    if(!words.length)return fail('Bu bölümde soru bulunamadı.',400);
-   // A resumed school session must always use the deck already stored for its run.
-   if(game==='ba'&&body.schoolVersion===9){
-    const saved=await db.from('dm_verified_runs').select('game,class_no,units,stop_no,deck,answers,expires_at').eq('student_id',a.student_id).eq('run_id',run).maybeSingle();
-    if(saved.error)return fail('Oyun oturumu yüklenemedi.',503);
-    const old=saved.data;
-    if(old){
-     if(old.game!==game||Number(old.class_no)!==classNo||Number(old.stop_no)!==stop||JSON.stringify(old.units)!==JSON.stringify(units)||old.deck?.[0]?.schoolVersion!==9||Date.parse(old.expires_at)<Date.now())return fail('Oyun oturumu sona erdi veya kapsamı değişti.',409);
-     return json({ok:true,answersInClaim:true,total:old.deck.length,words:old.deck[0].cards,tasks:old.deck,answers:old.answers,slots:old.deck.map((t,slot)=>({slot,en:t.en,kind:t.kind,pairs:t.pairs}))});
-    }
-   }
    // All source words remain in the deck; an extra existing thematic card is added only
    // on a new unified personal run, after the immutable saved-run lookup above.
    let routeMixed=false;
    if(game==='ba'&&body.schoolVersion===9&&body.routeMixVersion===1&&!a.teacher_portal_access_id){
-    const enrollment=await db.from('dm_thematic_enrollment').select('unified_route_version').eq('actor_key','s:'+a.student_id).maybeSingle();
-    const candidates=!enrollment.error&&enrollment.data?.unified_route_version===1?(UNIFIED_CONTENT.schoolCandidates[classNo+':'+units[0]]||[]):[];
+    const candidates=commonEnrollment?(UNIFIED_CONTENT.schoolCandidates[classNo+':'+units[0]]||[]):[];
     const start=Math.abs(stop)%Math.max(1,candidates.length);
     for(let k=0;k<candidates.length;k++){
      const card=candidates[(start+k)%candidates.length];

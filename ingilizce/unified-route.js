@@ -41,6 +41,14 @@
    steps.sort((a,b)=>(positions.get(a.id)||Infinity)-(positions.get(b.id)||Infinity));
    for(const [i,s] of steps.entries()){s.routeNumber=positions.get(s.id)||i+1;s.rewardNumber=positions.get(s.id)||0;}
   }
+  const frontier=Number(options.frontier);
+  if(Number.isInteger(frontier)&&frontier>0&&Array.isArray(options.order)&&options.order.length){
+   const position=new Map(options.order.map((id,i)=>[Number(id),i+1]));
+   for(const s of steps){s.available=s.done||(position.has(s.id)&&position.get(s.id)<=frontier);s.current=false;}
+   const active=steps.find(s=>position.get(s.id)===frontier&&!s.done)||steps.find(s=>s.available&&!s.done)||steps.at(-1);
+   if(active)active.current=true;
+   return {steps,current:Math.max(0,steps.indexOf(active))};
+  }
   const candidates=steps.filter(s=>s.available&&!s.done);
   const schoolNext=candidates.find(s=>s.source==='school'&&s.grade===Number(options.grade))||candidates.find(s=>s.source==='school'&&s.current)||candidates.find(s=>s.source==='school');
   const thematicNext=candidates.find(s=>s.source==='thematic'&&s.current)||candidates.find(s=>s.source==='thematic');
@@ -54,8 +62,8 @@
   }
   return {steps,current:Math.max(0,steps.indexOf(active))};
  }
- let supported=true,confirmedToken='';
+ let supported=true,confirmedToken='',authorityToken='',positions=new Map(),frontier=0;
  const token=()=>{try{return root.localStorage?.getItem('ing_token')||'';}catch{return '';}};
  const enabled=()=>!!token()&&!root.dmTeacherPortalMode&&!root.dmGuestMode&&(confirmedToken!==token()||supported);
- return Object.freeze({levelOfGrade,pairKey,pair,pool,plan,enabled,confirmed:()=>enabled()&&confirmedToken===token()&&supported,setSupported:v=>{confirmedToken=token();supported=v===true;}});
+ return Object.freeze({levelOfGrade,pairKey,pair,pool,plan,enabled,confirmed:()=>enabled()&&confirmedToken===token()&&supported,setSupported:v=>{confirmedToken=token();supported=v===true;if(!supported){authorityToken='';positions.clear();frontier=0;}},setFrontier:(order,n)=>{authorityToken=token();positions=new Map((order||[]).map((id,i)=>[Number(id),i+1]));frontier=Number(n)||0;},canOpen:id=>enabled()&&authorityToken===token()&&frontier>0&&positions.has(Number(id))?positions.get(Number(id))<=frontier:null});
 });

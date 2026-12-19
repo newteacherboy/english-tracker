@@ -1,5 +1,6 @@
 import DATA from './curriculum.json' with {type:'json'};
 import UNIFIED_CONTENT from './unified-route-content.json' with {type:'json'};
+import {unifiedFrontier,unifiedStopAllowed} from './unified-access.mjs';
 import './learning-core.js';
 import './thematic-v8-candidate.js';
 import {computeStartPath,thematicChapterProblem,learningTestValid} from './start-path.mjs';
@@ -66,25 +67,28 @@ export function thematicHandler(db:DB){
    const chosenChapter=chapters.find(c=>c.id===Number(enrollment?.start_chapter));
    const chosenIndex=chosenChapter?chapters.indexOf(chosenChapter):-1;
    // Where this learner may enter the route: lower CEFR levels open, higher ones locked (start-path.mjs).
-   const access=async()=>{
-    const rows=await db.select('papi_story_progress',{select:'chapter,completed',actor_key:'eq.'+owner,chapter:'gte.1000',limit:'1000'});
+   const access=async(prefetched?:any[])=>{
+    const rows=prefetched||await db.select('papi_story_progress',{select:'chapter,completed',actor_key:'eq.'+owner,chapter:'gte.1000',limit:'1000'});
     const done=new Set(rows.filter((r:any)=>r.completed).map((r:any)=>Number(r.chapter)));for(let i=0;i<inherited;i++)done.add(1000+i);
-    if(!student)return {path:{legacy:true,mode:'open',startCefr:'A1',maxCefr:'B2'},done};
-    const extra=await db.select('extra_data',{select:'key_name,value',student_id:'eq.'+id,key_name:'in.(learner_profile_v1,placement_start_v1,start_point_v1)'});
+    if(!student)return {path:{legacy:true,mode:'open',startCefr:'A1',maxCefr:'B2'},done,schoolDone:[]};
+    const [extra,students,ctx]=await Promise.all([
+      db.select('extra_data',{select:'key_name,value',student_id:'eq.'+id,key_name:'in.(learner_profile_v1,placement_start_v1,start_point_v1)'}),
+      db.select('students',{select:'class_no',id:'eq.'+id,limit:'1'}),
+      db.rpc('dm_progress_context',{actor:id}).catch((e:any)=>{if(unifiedRoute)throw e;return {};})
+    ]);
     const value=(k:string)=>extra.find((r:any)=>r.key_name===k)?.value;
-    const cls=(await db.select('students',{select:'class_no',id:'eq.'+id,limit:'1'}))[0]?.class_no;
-    let ctx:any={};try{ctx=await db.rpc('dm_progress_context',{actor:id})||{};}catch{ctx={};}
+    const cls=students[0]?.class_no;
     const levelOf=(n:number)=>chapters.find((c:any)=>c.id===n)?.cefr;
     const thematic={played:[...new Set([...rows.map((r:any)=>levelOf(Number(r.chapter))).filter(Boolean),...(inherited>0?['A1']:[])])],complete:Object.fromEntries(['A1','A2','B1','B2'].map(c=>[c,chapters.filter((x:any)=>x.cefr===c).every((x:any)=>done.has(x.id))]))};
-    return {path:computeStartPath({profile:value('learner_profile_v1'),classNo:cls,placement:value('placement_start_v1'),choice:value('start_point_v1'),lessons:ctx.lessons,done:ctx.done,units:ctx.units,thematic}),done};
+    return {path:computeStartPath({profile:value('learner_profile_v1'),classNo:cls,placement:value('placement_start_v1'),choice:value('start_point_v1'),lessons:ctx?.lessons,done:ctx?.done,units:ctx?.units,thematic}),done,schoolDone:ctx?.done||[]};
    };
    if(b.action==='status'){
     if(unifiedRoute&&Number(enrollment?.unified_route_version||0)!==1){const saved=await db.update('dm_thematic_enrollment',{actor_key:'eq.'+owner},{unified_route_version:1});if(!saved?.some((r:any)=>Number(r.unified_route_version)===1))return json({ok:false,mesaj:'Ortak parkur hazırlanamadı. Tekrar dene.'},503);}
     const rows=await db.select('papi_story_progress',{select:'chapter,cursor,completed,version',actor_key:'eq.'+owner,chapter:'gte.1000',order:'chapter',limit:String(chapters.length)});
     const map=new Map(rows.map(r=>[r.chapter,r]));for(let i=0;i<inherited;i++){const r=map.get(1000+i);map.set(1000+i,{...(r||{chapter:1000+i,cursor:10,version:0}),completed:true,inherited:true});}
-    const {path}=await access();
+    const [{path,done,schoolDone},wallet]=await Promise.all([access(rows),balance()]);
     const currentChapter=chosenIndex<0?null:(chapters.slice(chosenIndex).find(c=>!map.get(c.id)?.completed)||chapters.at(-1))?.id;
-    return json({ok:true,version:5,unifiedRoute,...(unifiedRoute?{routeMixVersion:1,routeOrder:UNIFIED_CONTENT.order}:{}),startChapter:chosenChapter?.id||null,currentChapter,progress:[...map.values()],inherited,total:chapters.length,wallet:await balance(),access:{legacy:!!path.legacy,startCefr:chosenChapter?.cefr||path.startCefr,maxCefr:chosenChapter?'B2':path.maxCefr,learningRoute:chosenChapter||unifiedRoute?'open':path.learningRoute||'open'}});
+    return json({ok:true,version:5,unifiedRoute,...(unifiedRoute?{routeMixVersion:1,routeOrder:UNIFIED_CONTENT.order,routeFrontier:unifiedFrontier(UNIFIED_CONTENT.order,path,schoolDone,[...done],enrollment?.start_chapter)}:{}),startChapter:chosenChapter?.id||null,currentChapter,progress:[...map.values()],inherited,total:chapters.length,wallet,access:{legacy:!!path.legacy,startCefr:chosenChapter?.cefr||path.startCefr,maxCefr:chosenChapter?'B2':path.maxCefr,learningRoute:chosenChapter||unifiedRoute?'open':path.learningRoute||'open'}});
    }
    const n=Number(b.chapter);const base=chapters.find(c=>c.id===n);let C:any=base;if(!Number.isInteger(n)||!C||C.id!==n)return json({ok:false,mesaj:'Geçersiz bölüm.'},400);
    if(b.action==='startHere'){
@@ -115,9 +119,9 @@ export function thematicHandler(db:DB){
     if(Number.isInteger(cls)&&cls>=1&&cls<=8){const test=(await db.select('extra_data',{select:'value',student_id:'eq.'+id,key_name:'eq.placement_start_v1',limit:'1'}))[0]?.value;
      if(!learningTestValid(test))return json({ok:false,needsTest:true,mesaj:'Öğrenme Yolu için önce 24 soruluk seviye testini çöz. Okul Yolum’da sınıfından devam edebilirsin.'},403);}}
    if(!record&&n-1000>=inherited){
-    const {path,done}=await access();
+    const {path,done,schoolDone}=await access();
     const previous=chapters[chapters.indexOf(C)-1];
-    const problem=chosenChapter
+    const problem=unifiedRoute&&b.routeFrontierVersion===1?(unifiedStopAllowed(UNIFIED_CONTENT.order,unifiedFrontier(UNIFIED_CONTENT.order,path,schoolDone,[...done],enrollment?.start_chapter),n)?'':'Önce sıradaki durağı tamamla.') : chosenChapter
      ?(n===chosenChapter.id||!previous||done.has(previous.id)?'':'Önce bir önceki bölümü tamamla.')
      :thematicChapterProblem(unifiedRoute?{...path,learningRoute:'open'}:path,chapters,n,(x:number)=>done.has(x));
     if(problem)return json({ok:false,mesaj:problem},403);
