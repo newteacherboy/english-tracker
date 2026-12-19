@@ -121,7 +121,7 @@ export function thematicHandler(db:DB){
    if(!record&&n-1000>=inherited){
     const {path,done,schoolDone}=await access();
     const previous=chapters[chapters.indexOf(C)-1];
-    const problem=unifiedRoute?(unifiedStopAllowed(UNIFIED_CONTENT.order,unifiedFrontier(UNIFIED_CONTENT.order,path,schoolDone,[...done],enrollment?.start_chapter),n)?'':'Önce sıradaki durağı tamamla.') : chosenChapter
+    const problem=unifiedRoute&&b.routeFrontierVersion===1?(unifiedStopAllowed(UNIFIED_CONTENT.order,unifiedFrontier(UNIFIED_CONTENT.order,path,schoolDone,[...done],enrollment?.start_chapter),n)?'':'Önce sıradaki durağı tamamla.') : chosenChapter
      ?(n===chosenChapter.id||!previous||done.has(previous.id)?'':'Önce bir önceki bölümü tamamla.')
      :thematicChapterProblem(unifiedRoute?{...path,learningRoute:'open'}:path,chapters,n,(x:number)=>done.has(x));
     if(problem)return json({ok:false,mesaj:problem},403);

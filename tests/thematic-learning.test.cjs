@@ -124,7 +124,7 @@ test('unified route activates only the authenticated enrollment, adds an existin
 test('unified frontier unlocks missed past lessons without marking them complete or granting rewards',async()=>{
  const order=require('../supabase/functions/thematic-learning/unified-route-content.json').order;
  const prior=order.findIndex((id,i)=>i>180&&id>=210000&&order[i-1]<2000);
- const f=fixture({progress:{done:[order[prior],1000]}}),mix={unifiedRoute:true,routeMixVersion:1,deckVersion:8,routeVisualQuestions:2,routeDistinctTargets:true};
+ const f=fixture({progress:{done:[order[prior],1000]}}),mix={unifiedRoute:true,routeMixVersion:1,routeFrontierVersion:1,deckVersion:8,routeVisualQuestions:2,routeDistinctTargets:true};
  const status=await f.req({action:'status',...mix});assert.equal(status.status,200);assert.equal(status.d.routeFrontier,prior+2);
  assert.equal(status.d.progress.length,0);assert.equal(f.rewards,0);
  const old=await f.req({action:'open',chapter:order[prior-1],...mix});assert.equal(old.status,200);assert.equal(old.d.completed,false);
