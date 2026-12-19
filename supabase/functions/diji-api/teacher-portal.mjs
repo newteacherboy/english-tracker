@@ -162,9 +162,21 @@ export function teacherPortalAPI(d){
    const account=await db.from('students').insert({username,full_name:name,email,password_hash:await hashPassword(password),role:'student',status:'approved',email_verification_required:true}).select('id').single();
    if(account.error)return fail(account.error.code==='23505'?'Bu kullanıcı adı veya e-posta zaten kayıtlı.':'Kişisel hesap oluşturulamadı.',account.error.code==='23505'?409:503);
    try{await this.apply(account.data.id);}catch(e){return fail('Hesap oluşturuldu fakat başvuru açılamadı. Tekrar hesap oluşturma; mevcut hesabın başvurusunu kontrol et.',503);}
-   // Administrator creates a pending grant, never a verified teacher session.
-   try{await queue({student_id:account.data.id,to_email:email,kind:'kayit',subject:'Diji-Medu · Öğretmen hesabın oluşturuldu',html:mailShell('Öğretmen hesabın hazır',`<p>Hesabın oluşturuldu. Kullanıcı adın: <strong>${escape(username)}</strong>.</p><p><a href="${portal}">Diji-Medu hesabına giriş yap</a> ve hesap ayarlarından e-posta doğrulamanı tamamla. Özel öğretmen paneli erişimi için ayrıca yönetici onayı gerekir.</p>`),text_body:'Diji-Medu hesabın oluşturuldu. Kullanıcı adın: '+username+'. '+portal+' adresinden giriş yap ve e-posta doğrulamanı tamamla. Özel panel erişimi için yönetici onayı gerekir.'});}catch(err){return json({ok:true,studentId:account.data.id,mailQueued:false,mesaj:'Kişisel hesap ve başvuru oluşturuldu. Bilgilendirme e-postası kuyruğa alınamadı; kişisel hesabından doğrulamaya devam et.'});}
-   return json({ok:true,studentId:account.data.id,mailQueued:true,mesaj:'Kişisel hesap oluşturuldu; e-posta doğrulaması ve öğretmen erişim onayı gerekli.'});
+   // Reuse the same one-time verification RPC as normal signup. The account
+   // stays unverified and the teacher grant stays pending until existing checks pass.
+   try{
+    const token=crypto.randomUUID()+crypto.randomUUID(),link=portal+'hesap-dogrula.html#token='+encodeURIComponent(token);
+    const subject='Diji-Medu · Öğretmen hesabını doğrula';
+    const html=mailShell('Öğretmen hesabın hazır',`<p>Merhaba <strong>${escape(username)}</strong>, öğretmen hesabın oluşturuldu.</p><p>E-posta adresini doğrulamak için aşağıdaki düğmeye dokun.</p><p style="text-align:center;margin:28px 0"><a href="${link}" style="display:inline-block;background:#7c3aed;color:white;padding:16px 24px;border-radius:12px;text-decoration:none;font-weight:bold">Hesabımı doğrula</a></p><p>Bağlantı 24 saat geçerlidir ve tek kullanımlıktır. Öğretmen paneli erişim onayı ayrı bir işlemdir. Bu hesabı beklemiyorsan e-postayı yok sayabilirsin.</p>`);
+    const text='Merhaba '+username+', öğretmen hesabın oluşturuldu. Hesabını doğrula: '+link+'\nBağlantı 24 saat geçerlidir ve tek kullanımlıktır. Öğretmen paneli erişim onayı ayrı bir işlemdir.';
+    const issued=await db.rpc('dm_email_issue',{actor:account.data.id,digest:await hash(token),mail:email,title:subject,html_body:html,plain_body:text});
+    if(issued.error||!issued.data)throw new Error('Verification issuance failed');
+    // The existing verification retry worker runs every minute and processes
+    // unsent dogrulama messages marked for dispatch, with quota/retry handling.
+    const scheduled=await db.from('mail_queue').update({error:'Doğrulama gönderimi sırada.',send_after:new Date().toISOString()}).eq('id',issued.data).is('sent_at',null);
+    if(scheduled.error)throw scheduled.error;
+   }catch(err){return json({ok:true,studentId:account.data.id,mailQueued:false,mesaj:'Kişisel hesap ve başvuru oluşturuldu. Doğrulama e-postası kuyruğa alınamadı; giriş ekranından yeni doğrulama bağlantısı isteyin.'});}
+   return json({ok:true,studentId:account.data.id,mailQueued:true,mesaj:'Kişisel hesap oluşturuldu; doğrudan doğrulama bağlantısı e-posta kuyruğuna alındı. Öğretmen erişim onayı ayrıca gerekli.'});
   }
   if(op==='teacherPortalList'||op==='teacherPortalDecide'||op==='teacherPortalIssueCode'){
    if(!ownerTeacher(a))return fail('Bu bölüm yalnızca teacher hesabına aittir.',403);
