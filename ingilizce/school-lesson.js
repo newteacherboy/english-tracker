@@ -10,9 +10,10 @@
   const state={runId:saved?.expires>Date.now()?saved.runId:(!practice&&window.dmVerifiedGames?.nextRun?.(D.no))||crypto.randomUUID(),owner,at,D,b,d,started:saved?.expires>Date.now()?saved.started:Date.now(),answers:{},cursor:0,version:0};active=state;
   const current=()=>active===state&&identity()===at;
   const persist=()=>{if(current())try{localStorage.setItem(key,JSON.stringify({runId:state.runId,started:state.started,expires:state.started+20*60*1000}));}catch{}};
+  const unified=window.DMUnifiedRoute?.confirmed()===true&&!practice;
   const bridge={
    entryMeta:{b,d,title:entryMeta.title||'Okul Yolum',completed:!!entryMeta.completed,part:D.parca,total:D.parcaToplam},
-   chapter:{id:D.no,number:D.no,routeNumber:d+1,cefr:D.sinif+'. Sınıf',theme:D.sinif>=9?D.unite+'. Tema · '+(window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||''):D.unite+'. Ünite',topicTitle:'Okul Yolum',title:'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
+   chapter:{id:D.no,number:D.no,routeNumber:d+1,cefr:unified?window.DMUnifiedRoute.levelOfGrade(D.sinif):D.sinif+'. Sınıf',theme:unified?(D.kelimeler[0]?.unit_name||window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||'Kelime ve ifadeler'):D.sinif>=9?D.unite+'. Tema · '+(window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||''):D.unite+'. Ünite',topicTitle:unified?'Öğrenme Yolum':'Okul Yolum',title:unified?'Öğrenme Yolum':'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
    onClose(){if(active===state)active=null;}
   };
   const prepare=async()=>{
@@ -26,7 +27,7 @@
    const tasks=verified?.tasks||window.DMSchoolCurriculum.build(words,pool.map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce})),D.no,true);
    if(tasks.length!==12||tasks[0].schoolVersion!==9)throw Error('Okul Yolum güncellenemedi. Uygulamayı yenileyip tekrar dene.');
    const pictureChoices=new Set(tasks[2]?.options?.map(window.DMSchoolCurriculum.norm));
-   const pictureWords=pool.filter(w=>pictureChoices.has(window.DMSchoolCurriculum.norm(w.tr||w.turkce)))
+   const pictureWords=[...pool,...words].filter(w=>pictureChoices.has(window.DMSchoolCurriculum.norm(w.tr||w.turkce)))
     .map(w=>({en:w.en||w.ingilizce,tr:w.tr||w.turkce}));
    state.answers=verified?.answers||{};if(window.OC)for(const [i,a] of Object.entries(state.answers)){if(Number(i)<2||!a.complete)continue;OC.okulCevabiKaydet?.(a.firstCorrect);}
    while(state.answers[state.cursor]?.complete&&state.cursor<tasks.length)state.cursor++;

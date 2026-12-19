@@ -1,4 +1,5 @@
 import DATA from './curriculum.json' with {type:'json'};
+import UNIFIED_CONTENT from './unified-route-content.json' with {type:'json'};
 import './learning-core.js';
 import './thematic-v8-candidate.js';
 import {computeStartPath,thematicChapterProblem,learningTestValid} from './start-path.mjs';
@@ -47,6 +48,8 @@ export function thematicHandler(db:DB){
    const person=(await db.select(student?'students':'teachers',{select:student?'id,status,role,frozen_at,energy,energy_max,energy_updated_at':'id,active,frozen_at',id:'eq.'+id,limit:'1'}))[0];
    if(!person||person.frozen_at||(student?(person.status!=='approved'||person.role!=='student'):person.active===false))return json({ok:false,mesaj:'Aktif hesap gerekli.'},403);
    const owner=(student?'s:':'t:')+id;
+   // The common route uses the existing server-calculated level instead of a second placement test.
+   const unifiedRequested=student&&b.unifiedRoute===true&&b.routeMixVersion===1;
    const balance=async(p:any={})=>{
     if(!student)return {energy:null,energyMax:30,gold:null,combo:Number(p.route_combo||0)};
     const s=(await db.select('students',{select:'energy,energy_max,energy_updated_at',id:'eq.'+id,limit:'1'}))[0]||person;
@@ -55,8 +58,10 @@ export function thematicHandler(db:DB){
     const yo=(await db.select('extra_data',{select:'value',student_id:'eq.'+id,key_name:'eq.yo',limit:'1'}))[0]?.value;
     return {energy:stored>=cap?stored:Math.min(cap,stored+regen),energyMax:cap,gold:Number(yo?.altin||0),combo:Number(p.route_combo||0)};
    };
-   let enrollment=(await db.select('dm_thematic_enrollment',{select:'inherited_count,start_chapter',actor_key:'eq.'+owner,limit:'1'}))[0];
-   if(!enrollment){const old=await db.select('papi_story_progress',{select:'chapter',actor_key:'eq.'+owner,chapter:'lt.80',completed:'eq.true',limit:'80'});await db.insert('dm_thematic_enrollment',{actor_key:owner,student_id:student?id:null,teacher_id:student?null:id,inherited_count:old.length},true);enrollment=(await db.select('dm_thematic_enrollment',{select:'inherited_count,start_chapter',actor_key:'eq.'+owner,limit:'1'}))[0];}
+   let enrollment=(await db.select('dm_thematic_enrollment',{select:'inherited_count,start_chapter,unified_route_version',actor_key:'eq.'+owner,limit:'1'}))[0];
+   if(!enrollment){const old=await db.select('papi_story_progress',{select:'chapter',actor_key:'eq.'+owner,chapter:'lt.80',completed:'eq.true',limit:'80'});await db.insert('dm_thematic_enrollment',{actor_key:owner,student_id:student?id:null,teacher_id:student?null:id,inherited_count:old.length},true);enrollment=(await db.select('dm_thematic_enrollment',{select:'inherited_count,start_chapter,unified_route_version',actor_key:'eq.'+owner,limit:'1'}))[0];}
+   const unifiedRoute=unifiedRequested&&(b.action==='status'||enrollment?.unified_route_version===1);
+   if(unifiedRequested&&!unifiedRoute)return json({ok:false,mesaj:'Önce ortak öğrenme yolunu yenile.'},409);
    const inherited=Number(enrollment?.inherited_count||0);
    const chosenChapter=chapters.find(c=>c.id===Number(enrollment?.start_chapter));
    const chosenIndex=chosenChapter?chapters.indexOf(chosenChapter):-1;
@@ -74,13 +79,14 @@ export function thematicHandler(db:DB){
     return {path:computeStartPath({profile:value('learner_profile_v1'),classNo:cls,placement:value('placement_start_v1'),choice:value('start_point_v1'),lessons:ctx.lessons,done:ctx.done,units:ctx.units,thematic}),done};
    };
    if(b.action==='status'){
+    if(unifiedRoute&&Number(enrollment?.unified_route_version||0)!==1){const saved=await db.update('dm_thematic_enrollment',{actor_key:'eq.'+owner},{unified_route_version:1});if(!saved?.some((r:any)=>Number(r.unified_route_version)===1))return json({ok:false,mesaj:'Ortak parkur hazırlanamadı. Tekrar dene.'},503);}
     const rows=await db.select('papi_story_progress',{select:'chapter,cursor,completed,version',actor_key:'eq.'+owner,chapter:'gte.1000',order:'chapter',limit:String(chapters.length)});
     const map=new Map(rows.map(r=>[r.chapter,r]));for(let i=0;i<inherited;i++){const r=map.get(1000+i);map.set(1000+i,{...(r||{chapter:1000+i,cursor:10,version:0}),completed:true,inherited:true});}
     const {path}=await access();
     const currentChapter=chosenIndex<0?null:(chapters.slice(chosenIndex).find(c=>!map.get(c.id)?.completed)||chapters.at(-1))?.id;
-    return json({ok:true,version:5,startChapter:chosenChapter?.id||null,currentChapter,progress:[...map.values()],inherited,total:chapters.length,wallet:await balance(),access:{legacy:!!path.legacy,startCefr:chosenChapter?.cefr||path.startCefr,maxCefr:chosenChapter?'B2':path.maxCefr,learningRoute:chosenChapter?'open':path.learningRoute||'open'}});
+    return json({ok:true,version:5,unifiedRoute,...(unifiedRoute?{routeMixVersion:1,routeOrder:UNIFIED_CONTENT.order}:{}),startChapter:chosenChapter?.id||null,currentChapter,progress:[...map.values()],inherited,total:chapters.length,wallet:await balance(),access:{legacy:!!path.legacy,startCefr:chosenChapter?.cefr||path.startCefr,maxCefr:chosenChapter?'B2':path.maxCefr,learningRoute:chosenChapter||unifiedRoute?'open':path.learningRoute||'open'}});
    }
-   const n=Number(b.chapter),C=chapters.find(c=>c.id===n);if(!Number.isInteger(n)||!C||C.id!==n)return json({ok:false,mesaj:'Geçersiz bölüm.'},400);
+   const n=Number(b.chapter);const base=chapters.find(c=>c.id===n);let C:any=base;if(!Number.isInteger(n)||!C||C.id!==n)return json({ok:false,mesaj:'Geçersiz bölüm.'},400);
    if(b.action==='startHere'){
     const saved=await db.update('dm_thematic_enrollment',{actor_key:'eq.'+owner},{start_chapter:n,start_changed_at:new Date().toISOString()});
     if(!saved?.some((r:any)=>Number(r.start_chapter)===n))return json({ok:false,mesaj:'Başlangıç durağı kaydedilemedi. Yeniden dene.'},503);
@@ -90,7 +96,7 @@ export function thematicHandler(db:DB){
    const v8Enabled=typeof Deno==='undefined'||Deno.env.get('DM_THEMATIC_V8_ENABLED')!=='false';
    if(b.deckVersion===8&&!v8Enabled)return json({ok:false,mesaj:'Yeni öğrenme sürümü henüz kullanıma açılmadı.'},409);
    const requestedVersion=b.deckVersion===8?8:b.deckVersion===7?7:b.deckVersion===6?6:5;
-   const visualRevision=b.routeVisualQuestions===2?(b.routeDistinctTargets===true?3:2):b.routeVisualQuestions===true;
+   let visualRevision=b.routeVisualQuestions===2?(b.routeDistinctTargets===true?3:2):b.routeVisualQuestions===true;
    const filters={actor_key:'eq.'+owner,chapter:'eq.'+n};
    const read=async()=>(await db.select('papi_story_progress',{select:'*',...filters,limit:'1'}))[0];
    const recoveryStatus=async()=> (await db.select('dm_thematic_recovery',{select:'step,completed',actor_key:'eq.'+owner,chapter:'eq.'+n,limit:'1'}))[0];
@@ -99,9 +105,13 @@ export function thematicHandler(db:DB){
     return rec&&!rec.completed&&!p.completed&&!p.replay?{...safe(p),needsRecovery:true,recovery:recoveryView(C,Number(rec.step))}:safe(p);
    };
    let record=await read();
+   if(record?.route_mix_version===1&&(!unifiedRoute||requestedVersion!==8))return json({ok:false,mesaj:'Bu durakta yeni içerik var. Lütfen uygulamayı güncelle.'},409);
+   const mixedCard=(UNIFIED_CONTENT.thematicExtra as Record<string,{en:string,tr:string}>)[String(n)];
+   const applyMix=()=>{if(record?.route_mix_version===1&&mixedCard){C={...base,mixedCard};visualRevision=3;}};
+   applyMix();
    // Explicit learning-route starts bypass earlier lessons and placement for that route only.
    // Subsequent new chapters remain sequential, including CEFR boundaries; existing runs can resume.
-   if(student&&!chosenChapter){const cls=Number((await db.select('students',{select:'class_no',id:'eq.'+id,limit:'1'}))[0]?.class_no);
+   if(student&&!chosenChapter&&!unifiedRoute){const cls=Number((await db.select('students',{select:'class_no',id:'eq.'+id,limit:'1'}))[0]?.class_no);
     if(Number.isInteger(cls)&&cls>=1&&cls<=8){const test=(await db.select('extra_data',{select:'value',student_id:'eq.'+id,key_name:'eq.placement_start_v1',limit:'1'}))[0]?.value;
      if(!learningTestValid(test))return json({ok:false,needsTest:true,mesaj:'Öğrenme Yolu için önce 24 soruluk seviye testini çöz. Okul Yolum’da sınıfından devam edebilirsin.'},403);}}
    if(!record&&n-1000>=inherited){
@@ -109,15 +119,15 @@ export function thematicHandler(db:DB){
     const previous=chapters[chapters.indexOf(C)-1];
     const problem=chosenChapter
      ?(n===chosenChapter.id||!previous||done.has(previous.id)?'':'Önce bir önceki bölümü tamamla.')
-     :thematicChapterProblem(path,chapters,n,(x:number)=>done.has(x));
+     :thematicChapterProblem(unifiedRoute?{...path,learningRoute:'open'}:path,chapters,n,(x:number)=>done.has(x));
     if(problem)return json({ok:false,mesaj:problem},403);
    }
    if(b.action==='open'){
-    if(!record){await db.insert('papi_story_progress',{actor_key:owner,student_id:student?id:null,teacher_id:student?null:id,chapter:n,cursor:0,completed:false,reward_claimed:n-1000<inherited,replay:n-1000<inherited,version:0,deck_version:requestedVersion},true);record=await read();}
+    if(!record){await db.insert('papi_story_progress',{actor_key:owner,student_id:student?id:null,teacher_id:student?null:id,chapter:n,cursor:0,completed:false,reward_claimed:n-1000<inherited,replay:n-1000<inherited,version:0,deck_version:requestedVersion,...(unifiedRoute&&requestedVersion===8&&mixedCard?{route_mix_version:1}:{})},true);record=await read();applyMix();}
     else if(record.cursor>=stepCount(record.deck_version)){await db.update('papi_story_progress',{...filters,version:'eq.'+record.version},{cursor:0,deck_version:requestedVersion,replay:true,questions_seen:0,charged_cursor:-1,mistakes:0,last_reward:{},route_combo:0,version:record.version+1,updated_at:new Date().toISOString()});record=await read();}
     // Preserve the meaning of a partially answered deck. Upgrade only before its first step.
     if(record&&record.cursor===0&&requestedVersion>=6&&requestedVersion>(record.deck_version||5)){await db.update('papi_story_progress',{...filters,version:'eq.'+record.version},{deck_version:requestedVersion,version:record.version+1});record=await read();}
-    return record?json({...await withRecovery(record),routeVisualQuestions:record.deck_version===8?visualRevision:false,wallet:await balance(record)}):json({ok:false,mesaj:'Bölüm açılamadı. Yeniden dene.'},503);
+    return record?json({...await withRecovery(record),routeVisualQuestions:record.deck_version===8?visualRevision:false,...(record.route_mix_version===1&&mixedCard?{routeMixVersion:1,mixedCard}:{}),wallet:await balance(record)}):json({ok:false,mesaj:'Bölüm açılamadı. Yeniden dene.'},503);
    }
    if(!record)return json({ok:false,mesaj:'Önce bölümü aç.'},409);
    if((record.deck_version||5)!==requestedVersion)return json({ok:false,mesaj:'Öğrenme yolunu güncellemek için uygulamayı yenile.'},409);

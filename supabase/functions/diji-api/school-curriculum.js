@@ -32,14 +32,14 @@
   }
   return [...selected.values()];
  }
- function build(words,pool=words,number=0,visualQuestions=false){
+ function build(words,pool=words,number=0,visualQuestions=false,mixedRoute=false){
   const cards=unique(words.filter(w=>w.en&&w.tr),'en');if(!cards.length)throw Error('Bu durakta kelime bulunamadı.');
   const bank=unique([...cards,...pool.filter(w=>w.en&&w.tr)],'en'),at=i=>cards[i%cards.length];
   const options=(word,field)=>{const other=unique([word,...bank.filter(w=>norm(w[field])!==norm(word[field]))],field).slice(0,3).map(w=>w[field]);return other.map((_,i)=>other[(i+number)%other.length]);};
   const choice=(label,word,field,prompt,extra={})=>({kind:'choice',label,prompt,answer:word[field],options:options(word,field),explanation:word.en+' — '+word.tr,...extra});
   const gradeNo=Math.floor((Number(number)-200000)/10000);
   const textOnly=gradeNo===9||gradeNo===10;
-  if(textOnly&&cards.length!==5)throw Error('Lise durağında beş farklı ifade gerekli.');
+  if(textOnly&&cards.length!==5&&!(mixedRoute&&cards.length===6))throw Error('Lise durağında beş farklı ifade gerekli.');
   visualQuestions=visualQuestions&&!textOnly;
   // Rotate the individual prompts across the five cards; matching and review cover the whole stop.
   const offset=textOnly?number%cards.length:0;
@@ -89,7 +89,7 @@
   // Sixth graded question; teaching cards do not count as a question.
   const matchIndex=tasks.findIndex(t=>t.kind==='match'&&!t.visualMatch&&!t.papiCheck);
   if(matchIndex>=0){const [match]=tasks.splice(matchIndex,1);tasks.splice(7,0,match);}
-  return tasks.map(t=>({...t,schoolVersion:9,...(textOnly?{textOnly:true}:{})}));
+  return tasks.map(t=>({...t,schoolVersion:9,...(mixedRoute?{routeMixVersion:1}:{}),...(textOnly?{textOnly:true}:{})}));
  }
  function grade(task,answer){
   if(answer&&answer.mistake===true)return {valid:true,correct:false,complete:false};

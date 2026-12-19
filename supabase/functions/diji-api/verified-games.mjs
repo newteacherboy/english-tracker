@@ -1,5 +1,6 @@
 import {retiredForActor} from './student-game-retirement.mjs';
 import './school-curriculum.js';
+import UNIFIED_CONTENT from './unified-route-content.json' with {type:'json'};
 import {soloGames,progressKey,loadCatalog} from './solo-levels.mjs';
 import './konu-oyunlari-a1.js';
 import './konu-oyunlari-a2.js';
@@ -168,7 +169,20 @@ export function verifiedGamesAPI(db,json){
      return json({ok:true,answersInClaim:true,total:old.deck.length,words:old.deck[0].cards,tasks:old.deck,answers:old.answers,slots:old.deck.map((t,slot)=>({slot,en:t.en,kind:t.kind,pairs:t.pairs}))});
     }
    }
-   const deck=game==='ba'&&body.schoolVersion===9?globalThis.DMSchoolCurriculum.build(words,available,stop,classNo<9&&body.routeVisualQuestions===true):compile(game,words);
+   // All source words remain in the deck; an extra existing thematic card is added only
+   // on a new unified personal run, after the immutable saved-run lookup above.
+   let routeMixed=false;
+   if(game==='ba'&&body.schoolVersion===9&&body.routeMixVersion===1&&!a.teacher_portal_access_id){
+    const enrollment=await db.from('dm_thematic_enrollment').select('unified_route_version').eq('actor_key','s:'+a.student_id).maybeSingle();
+    const candidates=!enrollment.error&&enrollment.data?.unified_route_version===1?(UNIFIED_CONTENT.schoolCandidates[classNo+':'+units[0]]||[]):[];
+    const start=Math.abs(stop)%Math.max(1,candidates.length);
+    for(let k=0;k<candidates.length;k++){
+     const card=candidates[(start+k)%candidates.length];
+     if(words.some(w=>norm(w.en)===norm(card.en)||norm(w.tr)===norm(card.tr)))continue;
+     words=[...words,card];routeMixed=true;break;
+    }
+   }
+   const deck=game==='ba'&&body.schoolVersion===9?globalThis.DMSchoolCurriculum.build(words,available,stop,classNo<9&&body.routeVisualQuestions===true,routeMixed):compile(game,words);
    if(soloStage){if(deck.length!==12)return fail('Seviye 12 soru içermeli.',400);for(const t of deck){t.soloLevel=soloStage.number;if(soloKey!==game)t.soloVariant=soloKey;}}
    const r=await db.rpc(a.teacher_portal_access_id?'dm_teacher_verified_start':['canavar','kule','fener'].includes(game)?'dm_arcade_verified_start':'dm_verified_start',{actor:a.student_id,run_key:run,game_code:game,cls:classNo,unit_ids:units,stop_id:stop,tasks:deck});
    if(r.error)return fail(['canavar','kule','fener'].includes(game)?r.error.message:'Oyun oturumu kaydedilemedi.',409);
