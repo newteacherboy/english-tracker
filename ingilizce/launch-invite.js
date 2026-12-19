@@ -1,9 +1,9 @@
 // Timed student invitations. Each game has its own server-side impression budget.
 (() => {
  'use strict';
- const cards=document.currentScript?.dataset.game==='efsane';
- const game=cards?'efsane':'maden';
- const launcher=()=>cards?window.dmEfsane:window.dmMaden;
+ const castle=document.currentScript?.dataset.game==='kristal';
+ const game=castle?'kristal':'maden';
+ const launcher=()=>castle?window.dmKristal:window.dmMaden;
  const end=Number(document.currentScript?.dataset.end);
  if(!end)return;
  if(Date.now()>=end||window.dmTeacherPortalMode||!window.HTMLDialogElement?.prototype.showModal)return;
@@ -73,7 +73,7 @@
    const loaded=()=>{if(++count===2){clearTimeout(deadline);resolve();}};
    const fail=()=>{clearTimeout(deadline);css.remove();assets=null;reject(Error('assets'));};
    const deadline=setTimeout(fail,10000);
-   css.rel='stylesheet';css.href='maden-invite.css?v=20261218-2';
+   css.rel='stylesheet';css.href='maden-invite.css?v=20261219-1';
    css.onload=img.onload=loaded;css.onerror=img.onerror=fail;
    document.head.append(css);img.src=poster;
   });
@@ -91,8 +91,8 @@
     </div>
     <button type="button" class="zi-close" aria-label="Tanıtımı kapat" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     <section class="zi-info">
-     <h2 id="zi-title"><span>Papi</span> ${cards?'Efsane Kartları':'Kristal Madeni'}</h2>
-     <p id="zi-desc">${cards?'Desteni kur, kartlarını güçlendir ve Papi ile beş arenada zafere ulaş!':'Vagona atla, köstebeği geç! Soru kutularını yakala, İngilizce soruları çöz ve güç kazan.'}</p>
+     <h2 id="zi-title"><span>Papi</span> ${castle?'Kristal Kalesi':'Kristal Madeni'}</h2>
+     <p id="zi-desc">${castle?'Kulelerini kur, soru sandıklarını aç ve Papi ile kristali koru!':'Vagona atla, köstebeği geç! Soru kutularını yakala, İngilizce soruları çöz ve güç kazan.'}</p>
      <div class="zi-reward"><span aria-label="3 yıldız"><svg aria-hidden="true" viewBox="0 0 78 32"><path id="zi-star" d="M13 1l4 8 9 1-6.5 6.5L21 26l-8-4-8 4 1.5-9.5L0 10l9-1Z" transform="translate(1 3) scale(.88)"/><use href="#zi-star" x="52"/><path d="M39 1l5 10 10 1-7.5 7.5 2 11-9.5-5-9.5 5 2-11L24 12l10-1Z"/></svg></span><b>300 XP</b><i></i><span class="zi-coin" aria-hidden="true"></span><b>100 altın</b></div>
      <p id="zi-offer"></p>
      <button type="button" class="zi-go"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
@@ -103,7 +103,7 @@
   const opening=Date.parse(r.launchAt),ending=Date.parse(r.endAt);
   function update(){
    const early=now()<opening,premium=r.plan==='premium_pro';
-   $('#zi-offer').textContent=cards?(premium?'Premium Pro ile arenaya şimdi girebilirsin.':'7 Ocak saat 14.29’da herkese açılıyor. Premium Pro ile şimdi oyna.'):(premium?'Premium Pro ile 50 bölümde erken erişimin açık.':'2 Ocak saat 08.33’te herkese açılıyor. Premium Pro ile şimdi oyna.');
+   $('#zi-offer').textContent=castle?(premium?'Premium Pro ile kaleye şimdi girebilirsin.':'8 Ocak saat 07.35’te herkese açılıyor. Premium Pro ile şimdi oyna.'):(premium?'Premium Pro ile 50 bölümde erken erişimin açık.':'2 Ocak saat 08.33’te herkese açılıyor. Premium Pro ile şimdi oyna.');
    $('.zi-go span').textContent=early&&!premium?'Erken erişim':'Hemen oyna';
   }
   update();
@@ -173,11 +173,11 @@
   const token=session(),name=owner(),today=day(Date.now());
   if(active&&(active.name!==name||active.token!==token||active.day!==today))clear();
   if(!token||document.hidden||active)return;
-  const s=active={name,token,day:today,key:(cards?'dm_ei_20261231:':'dm_mi_20261226:')+name,lease:uuid(),errors:0};
+  const s=active={name,token,day:today,key:(castle?'dm_ki_20270101:':'dm_mi_20261226:')+name,lease:uuid(),errors:0};
   const old=read(s);
   if(old?.lease)void receipt(s,old);
   if(old?.done||old?.day===today){s.finished=true;return;}
-  schedule(s,cards?11500:9500);
+  schedule(s,castle?11500:9500);
  }
  function homeChanged(){
   enter();

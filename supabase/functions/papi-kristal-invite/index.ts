@@ -24,7 +24,7 @@ Deno.serve(async (request:Request)=>{
      typeof lease!=='string'||!uuid.test(lease))return reply(invalid,400)
   const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t))
   const hash=Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')
-  const r=await fetch(base+'/rest/v1/rpc/dm_efsane_invite',{
+  const r=await fetch(base+'/rest/v1/rpc/dm_kristal_invite',{
    method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'Content-Type':'application/json'},
    body:JSON.stringify({p_op:op,p_token_hash:hash,p_lease:lease}),signal:AbortSignal.timeout(6000)
   })

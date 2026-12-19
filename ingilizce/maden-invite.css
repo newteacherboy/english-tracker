@@ -92,5 +92,5 @@ dialog#dmMadenInvite{
  #dmMadenInvite .zi-later{margin-top:6px;font-size:14px;min-height:40px}
 }
 
-#dmMadenInvite[data-game="efsane"]{--ink:#321961;--sky:#fff9ed}
-#dmMadenInvite[data-game="efsane"] .zi-go{background:linear-gradient(#8952ee,#5c27b5);color:white;box-shadow:0 5px 0 #371271}
+#dmMadenInvite[data-game="kristal"]{--ink:#321961;--sky:#fff9ed}
+#dmMadenInvite[data-game="kristal"] .zi-go{background:linear-gradient(#8952ee,#5c27b5);color:white;box-shadow:0 5px 0 #371271}

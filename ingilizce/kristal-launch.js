@@ -1,13 +1,13 @@
-// Papi Efsane Kartları. The server owns the global unlock time and account limits.
+// Papi Kristal Kalesi. The server owns the global unlock time and account limits.
 (() => {
  'use strict';
- const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-efsane';
- const cover='papi-efsane/cover.webp?v=1';
- const title='Papi Efsane Kartları';
+ const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-kristal';
+ const cover='papi-kristal/cover.webp?v=1';
+ const title='Papi Kristal Kalesi';
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';
  const toast=message=>window.yoToast?.(message);
- let launch=Date.parse('2027-01-07T14:29:00+03:00'),offset=0;
+ let launch=Date.parse('2027-01-08T07:35:00+03:00'),offset=0;
  const now=()=>Date.now()+offset;
  let popup=null,pending=false,clockPromise=null,clockChecked=0;
  function stamp(result){
@@ -21,8 +21,8 @@
    const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:abort.signal});
    const result=await response.json();
    if(!response.ok||!result?.ok&&!['early','limit'].includes(result?.code)){
-    let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni arena sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli arena altının yok.'})[result?.code];
-    throw Error(message||'Arenaya bağlanılamadı. Tekrar dene.');
+    let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni kale sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli kale altının yok.'})[result?.code];
+    throw Error(message||'Kaleye bağlanılamadı. Tekrar dene.');
    }
    stamp(result);
    return result;
@@ -33,7 +33,7 @@
   if(!clockPromise)clockPromise=request({op:'clock'}).catch(()=>{}).finally(()=>{clockPromise=null;});
   return clockPromise;
  }
- function premium(source='papi-efsane-erken-erisim'){
+ function premium(source='papi-kristal-erken-erisim'){
   if(window.DMSatis?.planlar)return window.DMSatis.planlar(source,'premium_pro');
   if(window.dmAndroidBilling?.open)return window.dmAndroidBilling.open(source);
   toast('Paketler yüklenemedi. Lütfen tekrar dene.');
@@ -55,7 +55,7 @@
  function upsell(same){
   const d=document.createElement('dialog');
   d.className='zz-offer';d.setAttribute('aria-labelledby','zzTitle');
-  d.innerHTML='<img src="'+cover+'" alt=""><div><small>ERKEN ERİŞİM</small><h2 id="zzTitle">Şimdi oynamak için Premium Pro ol</h2><p>Genel açılışı beklemeden Papi ile arenaya gir. Premium Pro ile oyun hakkın sınırsız.</p><button type="button" class="zz-packages">Paketleri gör</button><button type="button" class="zz-cancel">Şimdi değil</button></div>';
+  d.innerHTML='<img src="'+cover+'" alt=""><div><small>ERKEN ERİŞİM</small><h2 id="zzTitle">Şimdi oynamak için Premium Pro ol</h2><p>Genel açılışı beklemeden Papi ile kaleye gir. Premium Pro ile oyun hakkın sınırsız.</p><button type="button" class="zz-packages">Paketleri gör</button><button type="button" class="zz-cancel">Şimdi değil</button></div>';
   d.querySelector('.zz-packages').onclick=()=>{if(!d.open||!same())return;d.close();premium();};
   d.querySelector('.zz-cancel').onclick=()=>d.close();
   mount(d,same,()=>d.close());
@@ -75,11 +75,11 @@
    d.className='zz-ski';d.setAttribute('aria-label',title);
    frame.title=title;frame.allow='autoplay';frame.dataset.sound=(window.dmSoundEnabled===false||window.dmSesAcik===false)?'off':'on';
    frame.dataset.safeTop=getComputedStyle(document.documentElement).getPropertyValue('--dm-ios-top-safe').trim();
-   const back=()=>{if(!frame.contentWindow?.dmEfsaneBack)d.close();else frame.contentWindow.dmEfsaneBack();};
+   const back=()=>{if(!frame.contentWindow?.dmKristalBack)d.close();else frame.contentWindow.dmKristalBack();};
    const valid=()=>same()&&d.open;
-   frame.efsane={
+   frame.kristal={
     initial:first,close:()=>d.close(),
-    plans:()=>{if(valid()){d.close();premium('papi-efsane-hak');}},
+    plans:()=>{if(valid()){d.close();premium('papi-kristal-hak');}},
     call:async fields=>{
      if(!valid())throw Error('Oturum değişti.');
      const res=await request({...fields,t:session});
@@ -91,8 +91,8 @@
    };
    d.innerHTML='<button class="zz-close-loading" type="button" aria-label="Oyunlara dön">‹ Oyunlara dön</button>';
    d.firstChild.onclick=()=>d.close();
-   frame.addEventListener('load',()=>{if(frame.dataset.ready==='1'&&typeof frame.contentWindow?.dmEfsaneBack==='function')d.querySelector('.zz-close-loading')?.remove();});
-   frame.src='papi-efsane/index.html?v=20261218-efsane3';
+   frame.addEventListener('load',()=>{if(frame.dataset.ready==='1'&&typeof frame.contentWindow?.dmKristalBack==='function')d.querySelector('.zz-close-loading')?.remove();});
+   frame.src='papi-kristal/index.html?v=20261219-kristal3';
    d.append(frame);
    mount(d,same,back);
   }catch(e){if(same())toast(e.name==='AbortError'?'Arena bağlantısı zaman aşımına uğradı. Tekrar dene.':e.message);}
@@ -101,7 +101,7 @@
  function card(markup,paint){
   const el=document.createElement('div');
   el.className='papi-farm-launch launch-exclusive zz-launch';
-  el.dataset.ggSource='papi-efsane';
+  el.dataset.ggSource='papi-kristal';
   el.setAttribute('role','group');el.setAttribute('aria-label',title);
   el.innerHTML='<img src="'+cover+'" loading="lazy" decoding="async" alt=""><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>'+title+'</strong><span class="farm-launch-caption"></span>'+markup()+'<span class="launch-cta-row"><button type="button"></button></span></span>';
   const cta=el.querySelector('button'),caption=el.querySelector('.farm-launch-caption');
@@ -112,7 +112,7 @@
    el.dataset.playable=String(!remaining);
    cta.className=remaining?'launch-premium-pro':'farm-launch-play';
    cta.textContent=remaining?'Erken Erişim':'Oyna';
-   caption.textContent=remaining?'Herkese açılmasına kalan süre':'Kartlarını güçlendir, 5 arenayı fethet!';
+   caption.textContent=remaining?'Herkese açılmasına kalan süre':'Kulelerini kur, 50 bölümde kaleni savun!';
   };
   cta.onclick=open;update();
   queueMicrotask(()=>{
@@ -125,5 +125,5 @@
   });
   return el;
  }
- window.dmEfsane={open,card,get launchAt(){return launch-offset;}};
+ window.dmKristal={open,card,get launchAt(){return launch-offset;}};
 })();

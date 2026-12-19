@@ -1,0 +1,1 @@
+{"name":"papi-kristal-kalesi","private":true,"type":"module","scripts":{"build":"node build.cjs"},"dependencies":{"three":"0.180.0","@fontsource/nunito":"5.2.8","esbuild":"0.25.8"}}
