@@ -692,6 +692,41 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   };
   return card
  }
+ function fitFootball(dialog,frame){
+  const v=window.visualViewport;
+  const resize=()=>{
+   const w=Math.min(innerWidth,v?.width||innerWidth),h=Math.min(innerHeight,v?.height||innerHeight);
+   Object.assign(dialog.style,{position:'fixed',inset:'auto',left:(v?.offsetLeft||0)+'px',top:(v?.offsetTop||0)+'px',width:w+'px',height:h+'px',padding:'env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)',boxSizing:'border-box',margin:'0',border:'0',maxWidth:'none',maxHeight:'none',overflow:'hidden',background:'#060e29',overscrollBehavior:'none'});
+  };
+  const obs=[[window,'resize'],[window,'orientationchange'],[v,'resize'],[v,'scroll'],[document,'fullscreenchange']];
+  obs.forEach(([o,e])=>o?.addEventListener(e,resize));
+  dialog.addEventListener('close',()=>obs.forEach(([o,e])=>o?.removeEventListener(e,resize)),{once:true});
+  resize();
+ }
+ window.dmFootballOpen=function(initial=''){
+  if(window.dmTeacherPortalMode){showStudentGamesNotice();return}
+  if(document.getElementById('dmFootball'))return;
+  const owner=localStorage.getItem('ing_token'),name=typeof aktifOgrenciAdi==='string'?aktifOgrenciAdi:'';
+  const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
+  dialog.id='dmFootball';dialog.setAttribute('aria-label','Papi Futbol Arenası');
+  const close=()=>dialog.close();
+  frame.title='Papi Futbol Arenası';frame.style.cssText='border:0;display:block;width:100%;height:100%';frame.allow='autoplay; fullscreen';
+  frame.arena={initial,close,async call(fields){
+   if(!owner||owner!==localStorage.getItem('ing_token'))throw Error('Öğrenci oturumu gerekli.');
+   const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_football',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF'},body:JSON.stringify({...fields,p_token:owner}),signal:AbortSignal.timeout(10000)});
+   if(!response.ok||owner!==localStorage.getItem('ing_token'))throw Error('Maça bağlanılamadı. Tekrar dene.');
+   return response.json();
+  },reward(yo){if(owner===localStorage.getItem('ing_token')){window.dmApplyRewardState?.(yo,name);window.dmProgression?.refresh?.(true);document.dispatchEvent(new Event('dm:state'))}}};
+  fitFootball(dialog,frame);
+  frame.src='papi-futbol/index.html?v=1';dialog.append(frame);document.body.append(dialog);
+  document.addEventListener('dm:logout',close);dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);dialog.remove();document.dispatchEvent(new Event('dm:state'))},{once:true});dialog.showModal();
+ };
+ function footballCard(){
+  const b=document.createElement('button');b.type='button';b.dataset.ggSource='papi-futbol';b.className='gg-shelf-card gg-list-row';
+  b.innerHTML='<span class="gg-cover" aria-hidden="true"><img src="papi-futbol/home.webp" style="object-fit:cover;object-position:50% 18%" alt=""></span><span class="gg-row-copy"><strong>Papi Futbol Arenası</strong><small>45 saniye • Galibiyet 300 XP + 30 altın</small></span><span class="gg-play">Oyna ›</span>';
+  b.onclick=()=>window.dmFootballOpen();return b;
+ }
+
  function openClassroomArcade(title,src,sessionKey){
   if(!window.dmTeacherPortalMode||window[sessionKey])return;
   const focusTarget=document.activeElement;
@@ -714,7 +749,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    dialog.remove();focusTarget?.focus({preventScroll:true});
   },{once:true});
   document.addEventListener('dm:logout',close);
-  window[sessionKey]=session;
+  window[sessionKey]=session;if(sessionKey==='dmPapiGolClassroom')fitFootball(dialog,frame);
   frame.src=src;
   dialog.append(frame);document.body.append(dialog);dialog.showModal();
  }
@@ -746,7 +781,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  const personalGame=card=>!outsideStudentCatalog(card)&&!duplicateStudentCards.has(card.id)&&
   ['solo','premium'].includes(card.dataset.ggCategory)&&!['papiSapanFirtinasiPremium','papiDortnalaPremium'].includes(card.id);
  let announcementCards=[];
- const teamSoloGames=[
+ const teamSoloGames=[{id:'papi-futbol',label:'Papi Futbol Arenası',art:'papi-futbol/home.webp',teamPoints:true,launch:()=>window.dmFootballOpen('team')},
   ...(window.dmOkcu?[{id:'papi-okcu',label:'Papi Efsane Okçu',art:'papi-okcu/cover.webp?v=1',launch:()=>window.dmOkcu.open()}]:[]),
   ...(window.dmKristal?[{id:'papi-kristal',label:'Papi Kristal Kalesi',art:'papi-kristal/cover.webp?v=1',launch:()=>window.dmKristal.open()}]:[]),
   ...(window.dmMaden?[{id:'papi-maden',label:'Papi Kristal Madeni',art:'papi-maden/cover.webp?v=1',launch:()=>window.dmMaden.open()}]:[]),
@@ -826,7 +861,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    row.innerHTML='<span class="gg-row-copy"><strong>'+esc(title)+'</strong><small>Öğrenci hesabıyla oyna</small></span>';
    row.prepend(cover);row.onclick=showStudentGamesNotice;return row;
   };
-  list.replaceChildren(...launchCards.map(compactBanner),...featured.map(featuredGame).map(compactBanner),...regularBanners.map(compactBanner),...cards.filter(card=>!featured.includes(card)).map(card=>{
+  list.replaceChildren(...(!window.dmTeacherPortalMode&&(unified||party==='solo'||party==='premium')?[footballCard()]:[]),...launchCards.map(compactBanner),...featured.map(featuredGame).map(compactBanner),...regularBanners.map(compactBanner),...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
    const title=ggTitle;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';
@@ -1016,7 +1051,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    for(const [id,title,open] of [
     ['papiKartopuClassroom','Papi Kartopu Düellosu',()=>window.dmKartopu?.openClassroom()],
     ['papiDortnalaClassroom','Papi Dörtnala',openPapiDortnalaClassroom],
-    ['papiGolClassroom','Papi Gol Düellosu',()=>openClassroomArcade('Papi Gol Düellosu','papi-gol-duellosu/index.html?v=1','dmPapiGolClassroom')],
+    ['papiGolClassroom','Papi Gol Düellosu',()=>openClassroomArcade('Papi Gol Düellosu','papi-gol-duellosu/index.html?v=2','dmPapiGolClassroom')],
     ['papiBalonActivity','Papi Balon Düellosu',openPapiBalon],
     ['papiCardsActivity','Papi Kartları',()=>window.dmPapiCards?.open()],
     ['wordWheelActivity','Papi’nin Kelime Çarkı',()=>window.dmWordWheel?.openFromCard()]

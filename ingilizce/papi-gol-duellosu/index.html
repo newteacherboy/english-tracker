@@ -1,8 +1,8 @@
-<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>Papi Gol Düellosu</title>
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Papi Gol Düellosu</title>
 <script src="../classroom-touch-guard.js?v=20261218-1" data-classroom-game></script><style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}body{margin:0;background:#060e29;color:white;font:900 2cqw Arial,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}
 main{position:relative;width:min(100vw,177.77778dvh);aspect-ratio:16/9;container-type:size;text-align:center;overflow:hidden;background:#123}canvas,section{position:absolute;inset:0;width:100%;height:100%}
-button,select{font:inherit;border:0;border-radius:1.4cqw;padding:.65em;color:#0a1.42;background:linear-gradient(white,#dce5ff);box-shadow:0 .34cqw #8597c0,0 .55cqw 1cqw #0007;cursor:pointer}button:active{transform:translateY(.25cqw)}button:hover{filter:brightness(1.07)}
+button,select{font:inherit;border:0;border-radius:1.4cqw;padding:.65em;color:#0a1842;background:linear-gradient(white,#dce5ff);box-shadow:0 .34cqw #8597c0,0 .55cqw 1cqw #0007;cursor:pointer}button:active{transform:translateY(.25cqw)}button:hover{filter:brightness(1.07)}
 h1{font:bold italic 4.6cqw/.94 Arial;margin:1.6cqw auto 1cqw;letter-spacing:-.24cqw;text-shadow:0 .3cqw #485583,0 .65cqw #081433,0 0 2cqw #19beff}strong{color:#ffdf39}select{font-size:1.65cqw;margin:0 .6cqw;padding:.5em 1em}#pick{display:flex;justify-content:space-between;margin:2.5cqw auto .9cqw;width:82%}.card{position:relative;width:33cqw;height:30cqw;border-radius:3cqw;border:.2cqw solid #fff9;box-shadow:0 0 1cqw var(--c),inset 0 0 2cqw var(--c)}
 .card b,.card span{position:absolute;left:10%;width:80%;background:linear-gradient(var(--c),#091530);border:.16cqw solid #fffc;border-radius:2cqw;padding:.52cqw;box-shadow:0 .3cqw .6cqw #0015}.card b{font-size:1.5cqw;top:-1.1cqw}.card span{bottom:.85cqw;font-size:2.1cqw}.card button{position:absolute;top:40%;font-size:3cqw;width:4cqw;padding:0;height:4cqw;line-height:1}.card button:first-of-type{left:1cqw}.card button:last-child{right:1cqw}
 #vs{align-self:center;font:bold italic 6cqw Arial;color:#ffe338;text-shadow:0 .4cqw #b86000,0 0 1cqw orange}
@@ -22,6 +22,21 @@ select{touch-action:manipulation}
 #stats .champ{border-color:gold;box-shadow:0 0 2cqw #ffce4477}
 #stats b{display:block;font-size:5cqw}#exitGame{position:absolute;top:1cqw;left:1cqw;font-size:1.35cqw}
 #unit{max-width:42cqw}#say{overflow-wrap:anywhere;line-height:1.05}
+html,body{position:fixed;inset:0;width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#060e29}
+body{display:block;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+main{position:absolute;left:0;top:0;translate:none;transform-origin:center;aspect-ratio:auto}
+#home{width:min(100%,177.777cqh);height:100%;left:50%;transform:translateX(-50%);container-type:size}
+#home #pick{margin-top:2cqw}#home .go{font-size:2.45cqw}
+#pads{bottom:1.8%;height:32%}
+#pads button{color:#0a1842;font-size:min(2.28cqw,5cqh)}
+#say{color:#0a1842}
+main>nav{top:1.8%}
+#over{padding-top:3cqh;font-size:3.5cqh}
+#over #cup{font-size:11cqh}
+#over h2{font-size:7cqh}
+#stats{margin:3cqh;font-size:4cqh}
+#stats b{font-size:7cqh}
+#over button{font-size:4.2cqh}
 </style>
 <main><canvas width=1280 height=720></canvas>
 <section id=home><button id=exitGame hidden>‹ Çık</button><h1>PAPİ <strong>GOL DÜELLOSU</strong></h1><select id=grade aria-label=Sınıf></select><select id=unit aria-label=Ünite></select>
@@ -31,6 +46,15 @@ select{touch-action:manipulation}
 <section hidden id=over><div id=cup>🏆</div><strong id=finalLabel>MAÇ SONUCU</strong><h2 aria-live=polite id=winner></h2><div id=stats></div><button onclick="menu()">Takım seç</button><button class=go onclick="start()">Tekrar oyna</button></section>
 <nav><button id=sound onclick="mute=!mute;this.textContent=mute?'🔇':'🔊';if(mute)window.speechSynthesis?.cancel()">🔊</button><button onclick="toggleScreen()">⛶</button></nav></main>
 <script>
+function fitBoard(){
+ const v=window.visualViewport,box=document.querySelector('main'),p=getComputedStyle(document.body),left=parseFloat(p.paddingLeft),top=parseFloat(p.paddingTop);
+ const w=Math.min(innerWidth,v?.width||innerWidth)-left-parseFloat(p.paddingRight),h=Math.min(innerHeight,v?.height||innerHeight)-top-parseFloat(p.paddingBottom);
+ if(w<=0||h<=0)return;
+ Object.assign(box.style,{width:Math.max(w,h)+'px',height:Math.min(w,h)+'px',left:(left+w/2+(v?.offsetLeft||0))+'px',top:(top+h/2+(v?.offsetTop||0))+'px',transform:'translate(-50%,-50%) rotate('+(w<h?90:0)+'deg)'});
+}
+fitBoard();for(const e of ['resize','orientationchange','pageshow'])window.addEventListener(e,fitBoard);
+document.addEventListener('fullscreenchange',fitBoard);window.visualViewport?.addEventListener('resize',fitBoard);
+
 const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),bg=new Image; bg.src='stadium.webp';
 const teams=[['Fenerbahçe','#123990','#ffda26'],['Galatasaray','#bf1031','#ffb600'],['Beşiktaş','#222633','#ffffff'],['Samsunspor','#e01227','#ffffff'],['Trabzonspor','#8e1740','#69d7fa'],['Bursaspor','#009665','#ffffff'],['Konyaspor','#136642','#dbffed'],['Başakşehir','#ff651d','#153672']];
 const bank=[],catalog=new Map(),portal=window.parent!==window?window.parent.dmPapiGolClassroom:null;
