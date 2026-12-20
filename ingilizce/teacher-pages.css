@@ -320,3 +320,24 @@ html.dm-teacher-portal[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-
 html.dm-teacher-portal [data-dynamic-dock] :is([data-route="homework"],[data-route="presentations"]) .tp-dock-label{
  white-space:normal!important;overflow-wrap:anywhere;line-height:1.05!important;
 }
+
+/* Expandable assigned homework cards; explicit high-contrast colours in both teacher themes. */
+#odModal #odListe .od-assignment-collapse{padding:0!important;border:1px solid #d7cbea;border-radius:14px;margin:0 0 9px;overflow:hidden;background:#fff;color:#241745!important}
+#odModal #odListe .od-assignment-summary{display:flex;align-items:center;gap:11px;min-height:58px;cursor:pointer;list-style:none;padding:12px 14px;background:#f6f1ff;color:#342161!important;box-sizing:border-box}
+#odModal #odListe .od-assignment-summary::-webkit-details-marker{display:none}
+#odModal #odListe .od-assignment-summary:focus-visible{outline:3px solid #7255be;outline-offset:-4px}
+#odModal #odListe .od-assignment-name{min-width:0;flex:1;display:grid;gap:3px;overflow-wrap:anywhere}
+#odModal #odListe .od-assignment-name b{color:#342161!important;font-size:16px;font-weight:800}
+#odModal #odListe .od-assignment-class{color:#5b4976!important;font-size:12px;font-weight:600}
+#odModal #odListe .od-type-label{color:#6744a1!important;margin:0}
+#odModal #odListe .od-assignment-count{font-size:12px;white-space:nowrap;color:#20593b;background:#e4f6e9;border-radius:999px;padding:5px 8px}
+#odModal #odListe .od-assignment-chevron{display:block;width:9px;height:9px;flex:0 0 9px;border-right:2px solid #51329c;border-bottom:2px solid #51329c;transform:rotate(45deg);margin:0 3px 5px}
+#odModal #odListe .od-assignment-collapse[open] .od-assignment-chevron{transform:rotate(225deg);margin-top:5px;margin-bottom:0}
+#odModal #odListe .od-assignment-collapse[open] .od-assignment-summary{border-bottom:1px solid #e5dcef}
+#odModal #odListe .od-assignment-body{display:grid;gap:8px;padding:13px 14px;color:#342161!important}
+#odModal #odListe .od-assignment-collapse:not([open]) .od-assignment-body{display:none}
+#odModal #odListe .od-assignment-date{color:#5b4976!important;font-size:13px}
+#odModal #odListe .od-assignment-students{display:grid;gap:5px;padding:9px 11px;background:#f8f6fd;border:1px solid #e6e0f0;border-radius:10px;overflow-wrap:anywhere;font-size:13px;line-height:1.5;color:#342161!important}
+#odModal #odListe .od-assignment-students strong{color:#342161!important}
+#odModal #odListe .od-assignment-body button{float:none;justify-self:end;padding:7px 12px;border:1px solid #f1b7b7;border-radius:8px;background:#fff4f4;color:#a82020!important;min-height:42px}
+@media(max-width:380px){#odModal #odListe .od-assignment-summary{gap:7px;padding:10px}#odModal #odListe .od-assignment-count{font-size:11px;padding:4px 6px}}
