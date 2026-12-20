@@ -299,7 +299,11 @@ const shelfArt='friends-assets/duel-shelf/';
  {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,teamPoints:true,launch:options=>startLiveDuel('kafa',options)}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 
-registerDuelGame({id:'football',label:'Papi Futbol Arenası',shortLabel:'Futbol Arenası',art:'papi-futbol/home.webp',icon:'⚽',hue:183,launch:()=>window.dmFootballOpen('live')});
+(function scheduleFootballDuel(){
+ const left=Date.parse('2027-01-01T00:00:00+03:00')-Date.now();
+ if(left>0){setTimeout(scheduleFootballDuel,Math.min(left,2147483647));return}
+ registerDuelGame({id:'football',label:'Papi Futbol Arenası',shortLabel:'Futbol Arenası',art:'papi-futbol/cover.webp',icon:'⚽',hue:183,launch:()=>window.dmFootballOpen('duel')});
+})();
 function duelShelfButton(game, {compact=false}={}) {
  const button=document.createElement('button');
  button.type='button';

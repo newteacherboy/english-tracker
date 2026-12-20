@@ -9,28 +9,29 @@ document.onpointerdown=()=>{try{ac??=new AudioContext();ac.resume()}catch{}};
 for(const k of ['contextmenu','dragstart','selectstart','dblclick','auxclick'])document.addEventListener(k,e=>{if(e.target.tagName!=='INPUT')e.preventDefault()});
 $('sound').onclick=()=>{muted=!muted;$('sound').textContent=muted?'🔇':'🔊';if(muted)window.speechSynthesis?.cancel()};
 function quit(){serial++;clearTimeout(timer);window.speechSynthesis?.cancel();bridge?.close()}
-$('back').onclick=()=>{if(page==='home')quit();else if(page==='match')leave();else home()};
+$('back').onclick=()=>{if(page==='home'||page==='career'||(page==='team'&&bridge?.initial==='team'))quit();else if(page==='match')leave();else home()};
 function leave(){popup('Maç sürüyor','Çıkarsan süre işlemeye devam eder.',[['Devam et',()=>dialog.hidden=true],['Çık',quit]])}
 async function call(op,data={}){
  if(!bridge)throw Error('Oyunu Diji-Medu’daki kişisel hesabından aç.');
  const r=await bridge.call({p_op:op,...data});if(!r?.ok)throw Error(r?.message||'Bağlantı kurulamadı.');return r
 }
-async function home(auto=''){
- const sn=++serial;clearTimeout(timer);game=null;busy=false;pending=0;showing='';screenPage('home');$('rights').textContent='Hesap kontrol ediliyor…';state=null;
+async function home(auto=bridge?.initial||'career'){
+ const sn=++serial;clearTimeout(timer);game=null;busy=false;pending=0;showing='';screenPage('home');state=null;
  try{let s=await call('status');if(sn!==serial)return;state=s;kit=s.kit;
- $('rights').textContent=s.premium?'Premium Pro  •  Sınırsız maç':'Free  •  Günde 1 maç　'+s.left+'/1';
+
  if(s.resume){mode=s.kind;popup('Maçına dön','Devam eden bir maçın var.',[['Maça dön',()=>sync('poll',{p_id:s.resume})],['Çık',quit]]);return}
- if(auto)chooseMode(auto)
+ if(auto==='duel'){popup('Futbol Düellosu','Rakibini seç.',[['Canlı Düello',()=>chooseMode('live')],['Arkadaşınla Oyna',()=>chooseMode('friend')],['Çık',quit]]);return}
+ chooseMode(auto==='team'?'team':'career')
  }catch(e){if(sn===serial)popup('Futbol Arenası',e.message,[['Tekrar dene',()=>home()],['Çık',quit]])}
 }
 function chooseMode(m){if(!state)return;tone(480);mode=m;room='';
  if(m==='friend'){
- popup('Arkadaşınla Oyna','Arkadaşın da bu menüden oda kodunu girebilir.',[['Oda oluştur',()=>chooseMode('host')],['Koda katıl',()=>{let val=$('code').value.trim().toUpperCase();if(/^[0-9A-F]{8}$/.test(val)){mode='join';room=val;team()}else $('code').placeholder='8 karakterli kod gerekli'}],['Geri',()=>dialog.hidden=true]]);
+ popup('Arkadaşınla Oyna','Arkadaşın da bu menüden oda kodunu girebilir.',[['Oda oluştur',()=>chooseMode('host')],['Koda katıl',()=>{let val=$('code').value.trim().toUpperCase();if(/^[0-9A-F]{8}$/.test(val)){mode='join';room=val;team()}else $('code').placeholder='8 karakterli kod gerekli'}],['Geri',()=>home()]]);
  let input=document.createElement('input');input.id='code';input.maxLength=8;input.placeholder='Oda kodu';$('desc').append(input);return}
  if(m==='career'){screenPage('career');let stage=Math.min(state.stage,4);$('stage').textContent=state.stage===5?'🏆 Dünya Şampiyonu':(stage+1)+'. aşama • '+stages[stage];$('nodes').replaceChildren(...stages.map((name,i)=>{let b=document.createElement('b');b.textContent=(i<state.stage?'✅ ':i===stage?'⚽ ':'🔒 ')+name;b.style.cssText='top:'+[81.7,62.6,45.5,30.6,22][i]+'%;left:'+[30,57,3,56,3][i]+'%';if(i===stage)b.className='current';return b}));return}
  team()
 }
-all('[data-mode]').forEach(b=>b.onclick=()=>chooseMode(b.dataset.mode));$('advance').onclick=()=>team();
+$('advance').onclick=()=>team();
 const model=document.createElement('canvas');model.width=model.height=360;$('model').append(model);
 function team(){screenPage('team');setKit(kit)}
 function setKit(n){kit=(n+8)%8;$('club').textContent=clubs[kit];$('model').classList.toggle('alt',!!kit);model.hidden=!kit;all('#kits button').forEach((b,i)=>b.classList.toggle('chosen',kit===i));tone(620)}
@@ -38,7 +39,7 @@ clubs.forEach((name,i)=>{let b=document.createElement('button');b.ariaLabel=name
 $('prev').onclick=()=>setKit(kit-1);$('next').onclick=()=>setKit(kit+1);
 $('go').onclick=()=>{
  if(!state.premium&&!state.left)return popup('Günlük hakkın bitti','Yeni maç hakkın Türkiye saatiyle 00.00’da açılır.',[['Ana menü',()=>home()]]);
- popup(modes[mode],clubs[kit]+' • 45 saniye\n'+(mode==='team'?'Galibiyette takımına +10 puan\n':'')+(state.premium?'Premium Pro • Sınırsız':'1 maç hakkı • 5 enerji')+'\nGalibiyet 300 XP + 30 altın',[['Başla',()=>{popup('Hazırlanıyor…','');sync('start',{p_mode:mode,p_kit:kit,p_room:room})}],['Geri',()=>dialog.hidden=true]])
+ popup(modes[mode],clubs[kit]+(mode==='career'?' • 15 soru\nKazanmak için en az 12 doğru\nHer soru için 5 saniye\n':' • 45 saniye\n')+(mode==='team'?'Galibiyette takımına +10 puan\n':'')+(state.premium?'Premium Pro • Sınırsız':'1 maç hakkı • 5 enerji')+'\nGalibiyet 300 XP + 30 altın',[['Başla',()=>{popup('Hazırlanıyor…','');sync('start',{p_mode:mode,p_kit:kit,p_room:room})}],['Geri',()=>dialog.hidden=true]])
 };
 function later(ms,op='poll'){clearTimeout(timer);timer=setTimeout(()=>sync(op),ms)}
 async function sync(op,data={}){
@@ -57,19 +58,21 @@ async function sync(op,data={}){
  finally{if(sn===serial){busy=false;if(pending&&game?.q&&!game.done){let choice=pending;pending=0;if(choice.round===game.round&&!game.pick)sync('pick',{p_round:choice.round,p_pick:choice.n})}}}
 }
 const opts=all('#options button');
-opts.forEach((b,i)=>b.onclick=()=>{if(!game?.q||game.done||game.pick||pending||game.delta+clock()-ref>=5000)return;tone(540);b.className='picked';if(busy)pending={n:i+1,round:game.round};else sync('pick',{p_round:game.round,p_pick:i+1})});
+opts.forEach((b,i)=>b.onclick=()=>{if(!game?.q||game.done||game.pick||pending||opts.some(o=>o.classList.contains('picked'))||game.delta+clock()-ref>=5000)return;tone(540);b.className='picked';if(busy)pending={n:i+1,round:game.round};else sync('pick',{p_round:game.round,p_pick:i+1})});
 $('word').onclick=()=>{if(!muted&&window.speechSynthesis&&game?.q){speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(game.q.en);u.lang='en-US';speechSynthesis.speak(u)}};
 function paintRound(){let r=game,i=r.side-1,j=1-i,rev=r.delta<0||r.done,q=rev?r.last:r.q;
- [...$('score').children].forEach((n,k)=>n.textContent=[short[r.kits[i]],r.goals[i],'',r.goals[j],short[r.kits[j]]][k]);
+ [...$('score').children].forEach((n,k)=>n.textContent=r.career15?['Doğru',r.correct[0],'','12','Hedef'][k]:[short[r.kits[i]],r.goals[i],'',r.goals[j],short[r.kits[j]]][k]);
+ $('score').classList.toggle('careerScore',!!r.career15);
  let key=(rev?'r':'q')+r.round;
  if(key!==showing){showing=key;if(rev&&q){tone(175,.23,0,38);if(q.w===r.side)[523,659,784,1047].forEach((f,k)=>tone(f,.27,.56+k*.09))}}
- $('status').textContent=rev?(!q?'Maç başlıyor…':q.w===3?'İki kurtarış!':q.w===0?'Aut!':q.w===r.side?'GOOOL!':'Rakip gol attı'):r.round>7?'Altın Gol':r.ready?'Rakip cevapladı ✓':r.pick?'Rakip bekleniyor…':r.bot?'Papi’ye karşı':'Canlı düello';
+ $('status').textContent=r.career15?(rev?(q?.w===1?'GOOOL! Doğru ✓':q?.picks[0]?'Yanlış • Doğru cevap yeşilde':'Süre doldu'):r.correct[0]>=12?'Hedef tamamlandı ✓':'Kariyer • '+(12-r.correct[0])+' doğru daha gerekli'):rev?(!q?'Maç başlıyor…':q.w===3?'İki kurtarış!':q.w===0?'Aut!':q.w===r.side?'GOOOL!':'Rakip gol attı'):r.round>7?'Altın Gol':r.ready?'Rakip cevapladı ✓':r.pick?'Cevabın kaydedildi':r.bot?'Maç sürüyor':'Canlı düello';
  $('word').textContent=q?q.en+' 🔊':'Hazır mısın?';$('word').style.fontSize=Math.min(9,115/((q?.en.length||12)+2))+'cqw';
  opts.forEach((b,k)=>{let a=q?.choices[k]||'';b.textContent=a;b.style.fontSize=Math.min(6.5,65/(a.length||1))+'cqw';b.disabled=rev||!!r.pick||!q;b.className=rev&&q?(a===q.answer?'yes':q.picks[i]===k+1?'no':''):r.pick===k+1?'picked':''})
 }
 function result(r){const win=r.winner===r.side,i=r.side-1,j=1-i;
  if(r.yo){try{bridge.reward(r.yo)}catch{}}if(win)tone(880,.4);
- popup(win?'🏆 '+clubs[r.kits[i]]+' kazandı!':r.winner?'Rakip kazandı':'Beraberlik',short[r.kits[i]]+'　'+r.goals[i]+' – '+r.goals[j]+'　'+short[r.kits[j]]+'\n'+r.correct[i]+' doğru • Rakip '+r.correct[j]+' doğru\n'+(win?' +300 XP   +30 altın'+(r.team?'\nTakımına +'+r.team+' puan':''):'Ödül yok'),[['Ana menü',()=>home()],['Çık',quit]]);
+ if(r.career15)popup(win?'🏆 Kariyer maçını kazandın!':'Hedefe ulaşamadın',r.correct[0]+' / 15 doğru • Hedef 12\n'+(win?'+300 XP   +30 altın':'Ödül yok'),[['Kariyer haritası',()=>home('career')],['Çık',quit]]);
+ else popup(win?'🏆 '+clubs[r.kits[i]]+' kazandı!':r.winner?'Rakip kazandı':'Beraberlik',short[r.kits[i]]+'　'+r.goals[i]+' – '+r.goals[j]+'　'+short[r.kits[j]]+'\n'+r.correct[i]+' doğru • Rakip '+r.correct[j]+' doğru\n'+(win?' +300 XP   +30 altın'+(r.team?'\nTakımına +'+r.team+' puan':''):'Ödül yok'),[['Ana menü',()=>home()],['Çık',quit]]);
  celebrate=document.createElement('canvas');celebrate.width=celebrate.height=360;$('desc').prepend(celebrate);
 }
 const sheet=new Image(),grass=new Image(),tiles=new Map();sheet.src='players.webp';grass.src='../papi-gol-duellosu/stadium.webp';
@@ -92,10 +95,10 @@ function drawModel(a,f,t){let c=a.getContext('2d');c.clearRect(0,0,360,360);spri
 function pitch(t){
  let c=ctx,r=game;if(!r?.goals)return;
  const dt=clock()-ref,elapsed=r.elapsed+dt,ms=r.delta+dt,i=r.side-1;
- let rev=r.delta<0||r.done,action=rev?r.last?.w:null,z=(r.done?ms-5000:1429+ms)/1000;
+ let rev=r.delta<0||r.done,action=rev?r.last?.w:null,z=(r.done?ms-5000:(r.career15?1100:1429)+ms)/1000;
  const s=Math.ceil(Math.min(45,Math.max(0,45-elapsed/1000)));
- document.querySelector('em').textContent=r.round>7?'★':'00:'+String(s).padStart(2,'0');
- document.querySelector('#time i').style.transform='scaleX('+Math.min(1,Math.max(0,1-elapsed/45000))+')';
+ document.querySelector('em').textContent=r.career15?((rev&&r.last?r.last.round:r.round)+'/15'):r.round>7?'★':'00:'+String(s).padStart(2,'0');
+ document.querySelector('#time i').style.transform='scaleX('+Math.min(1,Math.max(0,r.career15?r.correct[0]/12:1-elapsed/45000))+')';
  let l=rev?0:Math.max(0,5-ms/1000);document.querySelector('#seconds i').style.transform='scaleX('+l/5+')';document.querySelector('small').textContent=Math.ceil(l)+' sn';
  c.fillStyle='#165d36';c.fillRect(0,0,900,524);if(grass.naturalWidth)c.drawImage(grass,0,-54,900,610);
  for(let side of [0,1]){

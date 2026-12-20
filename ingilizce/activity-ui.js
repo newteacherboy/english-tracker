@@ -704,7 +704,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   resize();
  }
  const footballLaunch=(()=>{
- const title='Papi Futbol Arenası',cover='papi-futbol/home.webp';
+ const title='Papi Futbol Arenası',cover='papi-futbol/cover.webp';
  const token=previewToken,toast=msg=>window.yoToast?.(msg);
  let launch=Date.parse('2027-01-01T00:00:00+03:00'),offset=0,clockChecked=0,clockPromise=null,pending=false,popup=null;
  const now=()=>Date.now()+offset;
@@ -777,7 +777,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     return result;
    },reward(yo){if(same()){window.dmApplyRewardState?.(yo,name);window.dmProgression?.refresh?.(true);document.dispatchEvent(new Event('dm:state'))}}};
    fitFootball(dialog,frame);
-   frame.src='papi-futbol/index.html?v=1';dialog.append(frame);
+   frame.src='papi-futbol/index.html?v=career15';dialog.append(frame);
    dialog.addEventListener('close',()=>document.dispatchEvent(new Event('dm:state')),{once:true});
    mount(dialog,same,close);
   }catch(e){if(same())toast(e.message)}finally{pending=false}
@@ -796,7 +796,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    el.dataset.playable=String(!remaining);
    cta.className=remaining?'launch-premium-pro':'farm-launch-play';
    cta.textContent=remaining?'Erken Erişim':'Oyna';
-   caption.textContent=remaining?'Herkese açılmasına kalan süre':'45 saniye • Galibiyet 300 XP + 30 altın';
+   caption.textContent=remaining?'Herkese açılmasına kalan süre':'15 soruda 12 doğruyla kazan!';
   };
   el.querySelector('img').style.setProperty('object-position','50% 18%','important');cta.onclick=()=>open();update();
   queueMicrotask(()=>{
@@ -868,7 +868,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  const personalGame=card=>!outsideStudentCatalog(card)&&!duplicateStudentCards.has(card.id)&&
   ['solo','premium'].includes(card.dataset.ggCategory)&&!['papiSapanFirtinasiPremium','papiDortnalaPremium'].includes(card.id);
  let announcementCards=[];
- const teamSoloGames=[{id:'papi-futbol',label:'Papi Futbol Arenası',art:'papi-futbol/home.webp',teamPoints:true,launch:()=>window.dmFootballOpen('team')},
+ const teamSoloGames=[{id:'papi-futbol',label:'Papi Futbol Arenası',art:'papi-futbol/cover.webp',teamPoints:true,launch:()=>window.dmFootballOpen('team')},
   ...(window.dmOkcu?[{id:'papi-okcu',label:'Papi Efsane Okçu',art:'papi-okcu/cover.webp?v=1',launch:()=>window.dmOkcu.open()}]:[]),
   ...(window.dmKristal?[{id:'papi-kristal',label:'Papi Kristal Kalesi',art:'papi-kristal/cover.webp?v=1',launch:()=>window.dmKristal.open()}]:[]),
   ...(window.dmMaden?[{id:'papi-maden',label:'Papi Kristal Madeni',art:'papi-maden/cover.webp?v=1',launch:()=>window.dmMaden.open()}]:[]),
@@ -884,7 +884,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   {id:'papi-kelime-avi',label:'Papi Balıkçı',art:'papi-kelime-avi/cover.svg',launch:()=>openKelimeAvi(true)}
  ];
  window.dmTeamSoloGames=()=>[
-  ...teamSoloGames,
+  ...teamSoloGames.filter(game=>game.id!=='papi-futbol'||Date.now()>=footballLaunch.launchAt),
   ...(window.dmKartopu?[{id:'papi-kartopu',label:'Papi Kartopu',art:'games-assets/launch-kartopu.webp',
    launch:()=>window.dmKartopu.openSolo(window.dmKartopu.now()<window.dmKartopu.launchAt)}]:[])
  ];
