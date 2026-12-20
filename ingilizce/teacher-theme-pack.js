@@ -61,6 +61,69 @@ function questions(theme,data,count){
  }
  return q;
 }
+
+/* Theme-specific original reading texts: pairs are literal comprehension questions and answers. */
+const THEME_STORIES={"2:1":["Hello! I am Ece. This is my school. My teacher is Ms Green. Papi is in the library.","Where is Papi?","In the library.","What is the girl's name?","Ece."],"2:2":["Papi is in the classroom. There are three pencils on the desk. The ruler is blue. Ece opens her book.","How many pencils are there?","Three.","What colour is the ruler?","Blue."],"2:3":["I am Ali. It is rainy today. I have got a yellow coat and a hat. Papi has got a blue bag.","How is the weather?","Rainy.","What colour is Ali's coat?","Yellow."],"2:4":["This is my family. My sister is Ada. My uncle is Can. Papi is with my family today.","What is the sister's name?","Ada.","Who is Can?","The uncle."],"2:5":["Papi is in the living room. The cat is under the chair. The ball is on the table. There is a bed in the bedroom.","Where is the cat?","Under the chair.","Where is the ball?","On the table."],"2:6":["Papi is at the market. There are three apples and two bananas. Ece likes apples. She asks for some milk.","How many bananas are there?","Two.","What does Ece like?","Apples."],"3:1":["It is May. Today is Ada's birthday. Her friends are in the gym. They decorate the room with balloons. Papi has a birthday card.","When is Ada's birthday?","In May.","Where are her friends?","In the gym."],"3:2":["It is nine o'clock. The English lesson starts now. Ece has got two pencils and a ruler. Her friends work in pairs.","What time is it?","Nine o'clock.","How many pencils has Ece got?","Two."],"3:3":["Hello! My name is Mia. Today I am happy. I have got a bag and a coat. I am wearing jeans and boots. My friend Leo has got a jacket. He likes his sunglasses. We are ready for our English club. Papi is with us, too!","Is Mia happy?","Yes, she is.","What is Mia wearing?","Jeans and boots.","Has Leo got a jacket?","Yes, he has.","What does Leo like?","His sunglasses."],"3:4":["Every morning, Ada brushes her teeth. Her brother usually makes his bed. Their dad cooks dinner. In the evening, they help their mum and read a book.","Who makes his bed?","Ada's brother.","What does their dad do?","He cooks dinner."],"3:5":["Today Papi is on a farm. Ece is feeding the chickens. Ali is watering plants. A cow is in the field. They are helping the farmer.","What is Ece doing?","Feeding the chickens.","Where is the cow?","In the field."],"3:6":["Papi and Ada are at a cafe. Ada asks for some soup. Papi wants an apple. There are two sandwiches on the table. They enjoy their meal.","What does Ada ask for?","Some soup.","How many sandwiches are there?","Two."],"4:2":["Our class has a world map. Mina is from Türkiye. Ken is from Japan. Sofia is Italian. They talk about their countries in English.","Where is Ken from?","Japan.","What nationality is Sofia?","Italian."],"4:3":["Papi meets two cartoon heroes. Luna can fly, but she can't swim. Max can swim and play chess. They work together to help their friends.","Who can fly?","Luna.","Can Max play chess?","Yes, he can."],"4:4":["At the weekend, Ece likes playing chess. Her friend Ali loves swimming. Papi likes drawing pictures. They meet at the park on Sunday.","What does Ece like doing?","Playing chess.","What does Ali love doing?","Swimming."],"4:5":["Mia gets up at seven o'clock. She goes to school at eight. In the afternoon, she plays with friends. She reads in the evening.","What time does she get up?","At seven o'clock.","When does she read?","In the evening."],"4:6":["In science class, Papi puts a pencil on the desk. The teacher says, 'Look at the picture. Write the colours.' A blue bottle is under the table.","Where is the pencil?","On the desk.","What colour is the bottle?","Blue."],"4:7":["Mia's aunt is a nurse. She works at a hospital and likes helping people. Her uncle is a teacher. He works at a school.","What does Mia's aunt do?","She is a nurse.","Where does her uncle work?","At a school."],"4:8":["It is cold and snowy. Ada is wearing a coat and boots. Her friend has an umbrella. Ada asks, 'May I borrow your umbrella?'","How is the weather?","Cold and snowy.","What is Ada wearing?","A coat and boots."],"4:9":["Leo is Papi's friend. He has brown hair and a blue bag. He is kind and helpful. His friend Mia has curly hair and likes reading.","What colour is Leo's bag?","Blue.","What does Mia like?","Reading."],"4:10":["Papi is at a picnic. Mia offers him some juice. Leo wants an apple and a sandwich. They share the food with their friends.","What does Mia offer?","Some juice.","What does Leo want?","An apple and a sandwich."],"5:1":["Mia wants to join the art club. She reads its rules: students must bring their notebooks and mustn't leave rubbish. She meets Papi in the art room.","Which club does Mia want to join?","The art club.","What must students bring?","Their notebooks."],"5:2":["English starts at nine on Monday. Leo forgets his pencil, so he asks Mia if he can borrow one. The teacher asks the class to work in pairs.","When does English start?","At nine on Monday.","What does Leo need?","A pencil."],"5:3":["Ada usually wears trainers to school. Today she is wearing boots because it is rainy. She has got a green backpack. After school, she reads books with Papi.","What does Ada usually wear?","Trainers.","What is she wearing today?","Boots."],"5:4":["Leo usually plays football on Saturdays, but today he is helping his sister cook. Their mum is reading. The guitar on the sofa belongs to Leo.","What does Leo usually do on Saturdays?","Plays football.","Whose guitar is it?","Leo's."],"5:5":["There is a new library near the bank. The city park is larger than the school garden. Papi visits the museum, which is opposite the library.","Where is the library?","Near the bank.","Which is larger, the park or the garden?","The park."],"5:6":["Mia and Leo are preparing lunch. They need three tomatoes and some water. At the market, Mia buys an apple and asks to pay by card.","How many tomatoes do they need?","Three.","How does Mia ask to pay?","By card."],"5:7":["Papi visits a nature centre. A fox is smaller than a bear. Birds can fly and turtles can swim. The guide tells the visitors to protect nature.","Which is larger, the fox or the bear?","The bear.","What can turtles do?","Swim."],"5:8":["Next weekend, Mia is going to visit a museum. Her friends are going to camp near a lake. Papi suggests exploring a nearby island together.","Where is Mia going next weekend?","To a museum.","Where are her friends going to camp?","Near a lake."],"6:1":["Our school celebrates Republic Day in October. Ada often helps her teachers and usually joins the school club meetings. The club leader asks everyone to arrive quietly.","When does the school celebrate Republic Day?","In October.","Who asks everyone to arrive quietly?","The club leader."],"6:2":["Leo reviews his notes every afternoon. Right now, he is preparing a science poster. His friend Mia usually studies at the library, but today she is working with him.","What does Leo do every afternoon?","Reviews his notes.","What is he doing now?","Preparing a science poster."],"6:3":["Mia has two school bags. The red bag is heavier than the green one. She chooses the lightest bag for her trip. Papi finds a wallet that belongs to Leo.","Which bag is heavier?","The red bag.","Whose wallet is it?","Leo's."],"6:4":["Mia's uncle is an engineer. Her aunt is a teacher. They are moving next week, and Mia is introducing herself to a new neighbour. Her bedroom is upstairs.","What does her uncle do?","He is an engineer.","When are they moving?","Next week."],"6:5":["Leo goes to school by bus every day. Last Saturday, he visited a festival with Papi. The concert was excellent. Afterwards they walked to the library.","How does Leo go to school?","By bus.","Where did they go after the concert?","To the library."],"6:6":["Papi visits an international food fair. Sofia speaks Italian and brings a cheese dish. Deniz is from Türkiye and offers visitors a delicious dessert. They learn about each other's cultures.","Which language does Sofia speak?","Italian.","Where is Deniz from?","Türkiye."],"6:7":["Last Sunday, Mia went hiking with her class. They collected litter and learned why recycling matters. Their teacher reminded them to save water and protect forests.","When did Mia go hiking?","Last Sunday.","Why should they recycle?","To protect nature."],"6:8":["Leo thinks robots will help people in the future. His school is going to build a model spacecraft next month. He predicts there will be new inventions to make life easier.","What will robots do?","Help people.","What is the school going to build?","A model spacecraft."],"7:1":["Mia's friend Deniz is honest and helpful. Deniz enjoys puzzles and is more patient than Mia when solving them. They always listen to each other's ideas.","What is Deniz like?","Honest and helpful.","Who is more patient when solving puzzles?","Deniz."],"7:2":["Ada plays tennis twice a week. Her team practises on Saturdays. She usually warms up before training. Last week, her team won a school match.","How often does Ada play tennis?","Twice a week.","When does the team practise?","On Saturdays."],"7:3":["A fictional inventor named Ada Green was born in 1980. She studied engineering and graduated in 2002. In 2010, she won an award for her invention.","When was Ada Green born?","In 1980.","When did she win an award?","In 2010."],"7:4":["A panda eats bamboo and lives in forests. Lions live in grasslands. Dinosaurs lived millions of years ago. Papi learns that we should protect wild animals and their habitats.","What does a panda eat?","Bamboo.","Where do lions live?","In grasslands."],"7:5":["Leo prefers documentaries to sitcoms because he enjoys learning about nature. Yesterday he watched a programme about oceans. Mia rarely watches TV; she prefers reading.","What does Leo prefer?","Documentaries.","What did he watch yesterday?","A programme about oceans."],"7:6":["Mia is planning a birthday party. She needs some balloons and invitations. Eight friends are coming. She asks Papi to help decorate the room.","How many friends are coming?","Eight.","What does she need?","Some balloons and invitations."],"7:7":["Ada hopes she will become a scientist. Her friend thinks people will travel to space more often. They believe new technology will help solve problems in the future.","What does Ada hope to become?","A scientist.","Where does her friend think people will travel?","To space."],"7:8":["Leo went to the library to borrow a book. Then he visited the bakery to buy bread. His friend went to the post office to send a letter.","Why did Leo go to the library?","To borrow a book.","Where did his friend go?","To the post office."],"7:9":["The school starts an environmental project. Students recycle glass and paper, and they turn off taps to save water. They agree that everyone should keep parks clean.","What do students recycle?","Glass and paper.","Why do they turn off taps?","To save water."],"7:10":["At the planetarium, Papi learns that Jupiter is larger than Earth. Mercury is the closest planet to the Sun. Students compare the planets and make a model of the solar system.","Which is larger, Jupiter or Earth?","Jupiter.","Which planet is closest to the Sun?","Mercury."],"8:1":["Mia invites Leo to a film afternoon. Leo politely declines because he has another plan, but suggests meeting on Sunday. Mia accepts. Their friendship is based on respect and understanding.","Why does Leo decline the invitation?","He has another plan.","When do they suggest meeting?","On Sunday."],"8:2":["Deniz prefers cycling to running. She goes swimming twice a week and reads books every evening. She dislikes noisy music, so she usually listens to quiet instrumental songs.","What does Deniz prefer to running?","Cycling.","How often does she go swimming?","Twice a week."],"8:3":["Mia makes a salad for lunch. First, she washes the vegetables. Next, she adds tomatoes and some olive oil. Finally, she serves the salad with bread.","What does Mia do first?","Washes the vegetables.","What does she serve with the salad?","Bread."],"8:4":["Leo calls his friend Ada, but she is not at home. Her brother offers to take a message. Leo leaves his name and says he will call back after school.","Who takes the message?","Ada's brother.","When will Leo call back?","After school."],"8:5":["Mia uses the internet to research school projects. She checks information on trusted websites and never shares her password. She asks a trusted adult when a message looks suspicious.","Why does Mia use the internet?","To research school projects.","What does she never share?","Her password."],"8:6":["In an English lesson, students compare leisure activities. Mia thinks camping is more relaxing than a busy city tour. Leo would rather visit a nature centre. They explain their preferences.","What does Mia find more relaxing?","Camping.","What would Leo rather visit?","A nature centre."],"8:7":["Last summer, Ada visited a museum in Ankara. She enjoyed the exhibits and took notes. She has never been to Cappadocia, but she hopes to visit it one day.","Where did Ada visit a museum?","In Ankara.","Has she ever been to Cappadocia?","No, she hasn't."],"8:8":["Mia and Leo share chores at home. Mia has to set the table, and Leo has to tidy his room. They agree to finish their tasks before playing a board game.","What does Mia have to do?","Set the table.","What does Leo have to do?","Tidy his room."],"8:9":["In science class, the students read about inventions. They learned that the telephone was invented in the nineteenth century. Then they discussed how inventions changed communication.","When was the telephone invented?","In the nineteenth century.","What did the students discuss?","How inventions changed communication."],"8:10":["The class discusses natural forces and the environment. Their teacher explains that earthquakes can cause damage. Students learn to follow official safety guidance and discuss ways to protect nature.","What can earthquakes cause?","Damage.","What kind of guidance do students learn to follow?","Official safety guidance."]};
+const THEME_DIALOGUES={"2:1":["Hello! What is your name?","My name is Ada."],"2:2":["Is it a pen?","No, it is a pencil."],"2:3":["Have you got a coat?","Yes, I have."],"2:4":["Is she your sister?","Yes, she is."],"2:5":["Where is the ball?","It is under the table."],"2:6":["Do you like bananas?","Yes, I do."],"3:1":["When is your birthday?","It is in June."],"3:2":["What time is it?","It is ten o'clock."],"3:3":["What are you wearing today?","I'm wearing a jacket and jeans.","Do you like your jacket?","Yes, I do!"],"3:4":["Could you help me, please?","Of course. I can tidy the room."],"3:5":["What is she doing?","She is watering the plants."],"3:6":["Can I have some water, please?","Of course. Here you are."],"4:2":["Where are you from?","I am from Türkiye."],"4:3":["Can your hero swim?","Yes, she can."],"4:4":["Do you like drawing?","Yes, I love drawing."],"4:5":["What time do you get up?","At seven o'clock."],"4:6":["Where is the bottle?","It is on the desk."],"4:7":["What does your uncle do?","He is a teacher."],"4:8":["May I borrow your umbrella?","Of course. Here you are."],"4:9":["What is your friend like?","My friend is kind and helpful."],"4:10":["Would you like some milk?","Yes, please."],"5:1":["Which club do you want to join?","I want to join the music club."],"5:2":["Can I borrow your ruler?","Sure. Here you are."],"5:3":["What are you wearing today?","I'm wearing my blue jacket."],"5:4":["Whose notebook is this?","It is mine."],"5:5":["Where is the museum?","It is next to the library."],"5:6":["How many apples do we need?","We need four apples."],"5:7":["Can turtles swim?","Yes, they can."],"5:8":["What are you going to do tomorrow?","I'm going to visit the museum."],"6:1":["How often do you attend club meetings?","I usually attend them on Fridays."],"6:2":["You are studying now, aren't you?","Yes, I am."],"6:3":["Whose pencil case is this?","It's mine."],"6:4":["When are you moving?","We are moving next Monday."],"6:5":["How do you get to school?","I go by bus."],"6:6":["Which language do you speak?","I speak Turkish."],"6:7":["What should we do to help nature?","We should recycle paper."],"6:8":["What will schools be like in the future?","I think students will use new technology."],"7:1":["What is your friend like?","She is reliable and kind."],"7:2":["How often do you play tennis?","Twice a week."],"7:3":["When did she graduate?","She graduated in 2002."],"7:4":["Where do pandas live?","They live in forests."],"7:5":["Why do you prefer documentaries?","Because they are informative."],"7:6":["Would you like to come to my party?","I'd love to."],"7:7":["What do you hope to do in the future?","I hope I will become a teacher."],"7:8":["Why did you go to the library?","To borrow a book."],"7:9":["How can we reduce waste?","We should reuse and recycle materials."],"7:10":["Which planet is larger, Earth or Jupiter?","Jupiter is larger than Earth."],"8:1":["Would you like to play a board game?","I'd love to, thanks."],"8:2":["Which do you prefer, reading or watching TV?","I prefer reading to watching TV."],"8:3":["How many tomatoes do we need?","We need three."],"8:4":["May I speak to Ada, please?","Sorry, she isn't here. Can I take a message?"],"8:5":["Why do you use the internet?","To research school projects."],"8:6":["Would you rather visit a museum or a nature centre?","I'd rather visit a nature centre."],"8:7":["Have you ever visited Ankara?","Yes, I have."],"8:8":["Can you set the table, please?","Of course. I'll do it now."],"8:9":["When was the telephone invented?","It was invented in the nineteenth century."],"8:10":["What should we do to protect the environment?","We should save water and reduce waste."]};
+const PERSONAL_GROUPS=[
+ ['Clothes & accessories','bag boots coat dress earring jacket jeans jumper necklace shoes skirt socks sunglasses sweater sweatshirt uniform'],
+ ['Face, hair & body','back chin eyebrow eyelash blonde curly straight foot feet tooth teeth'],
+ ['Feelings & other words','happy sad like dislike good bad hardworking little beautiful pretty nice handsome old young strong weak lazy fat ugly']
+];
+const personal=t=>t.grade===3&&t.unit===3;
+const PERSONAL_RULES=[
+ {title:'Have got / Has got',intro:'Sahip olduğumuz bir şeyi anlatırız. I / You / We / They ile have got; He / She / It ile has got kullanılır.',rows:[['I have got a bag.','Bir çantam var.'],['She has got boots.','Onun botları var.'],["I haven't got a coat.",'Montum yok.'],['Have you got a coat?','Montun var mı?'],['Yes, I have. / No, I haven’t.','Evet, var. / Hayır, yok.']],tip:'Soru sorarken Have veya Has başa gelir. Has she got a jacket? — Yes, she has.',art:['bag','boots']},
+ {title:'Am / Is / Are',intro:'Duyguları ve durumları anlatırken I am, He / She / It is, You / We / They are kullanılır.',rows:[['I am happy.','Mutluyum.'],['She is sad.','O üzgün.'],['We are happy.','Biz mutluyuz.'],['She is not sad.','O üzgün değil.'],['Are they happy?','Onlar mutlu mu?']],tip:'I have got a coat: sahiplik. I am happy: duygu veya durum.',art:['happy','sad']},
+ {title:'Likes & dislikes',intro:'I like + isim: sevdiğimizi, I dislike / I don’t like + isim: sevmediğimizi söyleriz. Do you like…? ile tercih sorarız.',rows:[['I like my boots.','Botlarımı seviyorum.'],['I dislike this jacket.','Bu ceketi sevmiyorum.'],['Do you like sunglasses?','Güneş gözlüğü sever misin?'],["Yes, I do. / No, I don't.",'Evet, severim. / Hayır, sevmem.']],tip:'Arkadaşınla eşya seçip sor: Do you like…?',art:['boots','jacket','sunglasses']},
+ {title:'What are you wearing? / Whose?',intro:'Şu anda giydiğimizi anlatmak için am / is / are wearing kullanılır. Whose ...? bir eşyanın sahibini sorar. İsim + ’s sahiplik bildirir.',rows:[['I am wearing a coat.','Mont giyiyorum.'],['What are you wearing today?','Bugün ne giyiyorsun?'],["I'm wearing jeans and a jacket.",'Kot pantolon ve ceket giyiyorum.'],['Whose bag is this?','Bu kimin çantası?'],["This is Ece's bag.",'Bu Ece’nin çantası.']],tip:'Bir görsel seç, arkadaşına bugün ne giydiğini veya eşyanın kime ait olduğunu sor.',art:['coat','bag','jeans']}
+];
+const safePersonalArt=new Set('bag boots coat dress earring jacket jeans jumper necklace shoes skirt socks sunglasses sweater sweatshirt uniform back chin eyebrow eyelash blonde curly straight foot feet tooth teeth happy sad like dislike good bad hardworking little'.split(' '));
+function shuffled(list,seed){
+ const copy=[...list];let state=seed>>>0||1;
+ for(let i=copy.length-1;i>0;i--){state=(Math.imul(state,1664525)+1013904223)>>>0;const j=state%(i+1);[copy[i],copy[j]]=[copy[j],copy[i]];}return copy;
+}
+function makePractice(theme,data,count,images,seed,readIncluded){
+ const pool=shuffled(data.practice.filter(w=>!personal(theme)||safePersonalArt.has(identity(w.en))),seed);
+ const spelling=pool.filter(w=>/^[a-z]{4,18}$/i.test(w.en)&&new Set(w.en.toLowerCase()).size>2);
+ const visual=pool.filter(w=>images.has(identity(w.en)+'|'+identity(w.tr)));
+ const sentences=theme.examples.filter(e=>/\s/.test(e.en)&&complete(e.en)&&(!personal(theme)||!/(hair|eyes|hardworking)/i.test(e.en)));
+ const story=THEME_STORIES[theme.grade+':'+theme.unit];
+ const q=[],k=Math.max(0,count|0),group=Math.ceil(k/6),types=Array.from({length:6},(_,i)=>Array(Math.floor(k/6)+(i<k%6?1:0)).fill(i)).flat();
+ function choices(answer,others,i){return shuffled(uniq([answer,...others].filter(Boolean),identity).slice(0,3),seed+i*73);}
+ function push(type,prompt,answer,options=[],word=null,clue=''){q.push({type,prompt,answer,options,word,clue});}
+ for(let i=0;i<k;i++){
+  const w=pool[i%pool.length],type=types[i],j=i-types.indexOf(type);
+  if(type===0&&visual.length){
+   const a=visual[j%visual.length],alts=pool.filter(x=>identity(x.tr)!==identity(a.tr)).map(x=>x.en);
+   push('Look and choose','Görselin İngilizcesini seç.',a.en,choices(a.en,alts,i),a);
+  }else if(type===1&&spelling.length){
+   const a=spelling[j%spelling.length],at=1+(seed+i)%(a.en.length-2);
+   push('Complete the word',a.en.slice(0,at)+'_'+a.en.slice(at+1),a.en,[],null,a.tr);
+  }else if(type===2&&spelling.length){
+   const a=spelling[(j+group)%spelling.length];let scrambled=shuffled([...a.en],seed+i).join('');
+   if(scrambled.toLowerCase()===a.en.toLowerCase())scrambled=[...a.en].reverse().join('');
+   push('Unscramble',scrambled.split('').join(' · '),a.en,[],null,a.tr);
+  }else if(type===3&&personal(theme)){
+   const rows=[['I ___ got a bag.','have',['have','has','is']],['She ___ happy.','is',['am','is','are']],['I am ___ a coat.','wearing',['wearing','wear','wears']],['___ you like boots?','Do',['Do','Does','Is']]];
+   const [prompt,answer,opts]=rows[j%rows.length];push('Complete the sentence',prompt,answer,shuffled(opts,seed+i));
+  }else if(type===3&&sentences.length){
+   const a=sentences[j%sentences.length],tokens=a.en.split(' '),at=Math.max(0,tokens.findIndex((t,n)=>n>0&&/^[A-Za-z]+$/.test(t)&&t.length>=3));
+   const answer=tokens[at];tokens[at]='___';push('Complete the sentence',tokens.join(' '),answer,[],null,a.tr);
+  }else if(type===4&&story&&readIncluded&&j<(story.length-1)/2){
+   const n=1+2*j;push('Read and answer',story[n],story[n+1]);
+  }else if(type===5&&personal(theme)){
+   const rows=[['I have got ...','a coat','coat'],['I am ...','happy','happy'],['I like ...','boots','boots'],['I am wearing ...','jeans','jeans']];const [prompt,answer,en]=rows[j%rows.length],word=pool.find(w=>w.en===en);push('Make a sentence',prompt,answer,[],word&&images.has(identity(word.en)+'|'+identity(word.tr))?word:null,word&&!images.has(identity(word.en)+'|'+identity(word.tr))?word.tr:'');
+  }else if(type===5&&sentences.length){
+   const a=sentences[j%sentences.length];let tokens=shuffled(a.en.split(' '),seed+i);if(tokens.join(' ')===a.en)tokens.reverse();
+   push('Put the sentence in order',tokens.join(' / '),a.en,[],null,a.tr);
+  }else if(w){
+   const reverse=i%2===0;const answer=reverse?w.en:w.tr;const alts=pool.filter(a=>identity(a.en)!==identity(w.en)&&identity(a.tr)!==identity(w.tr)).map(a=>reverse?a.en:a.tr);
+   push('Choose the meaning',reverse?w.tr:w.en,answer,choices(answer,alts,i));
+  }
+ }
+ return q;
+}
+
 function referencePages(selected){return SECTIONS.filter(([id])=>selected.has(id)&&id!=='key').flatMap(([id])=>REFERENCE[id]);}
 function keyEnabled(s){return ['reading','practice','assessment'].some(id=>s.has(id));}
 function documentName(t){return 'Diji-Medu-'+t.grade+'-Sinif-'+String(t.unit).padStart(2,'0')+'-'+t.title.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9]+/g,'-').replace(/-$/,'')+'.pdf';}
@@ -113,7 +176,7 @@ function balancedWordPages(words,columns,capacity,fits){
  }
  return [words];
 }
-function compose({theme,selected,data,images=new Map(),paper='color',questionCount=16,customKey=null,edition=null,heroImage=null,readingImage=null,papi=null,answerOnly=false},factory){
+function compose({theme,selected,data,images=new Map(),paper='color',questionCount=16,customKey=null,edition=null,heroImage=null,readingImage=null,papi=null,answerOnly=false,practiceSeed=1,practiceQuestions=null},factory){
  const active=new Set(selected);
  if(answerOnly)selected=new Set(['key']);
  const measure=factory(),pages=[],sections=[],pt=72/25.4,W=210,H=297,L=10,R=200,span=R-L,base=theme.grade<=4?3.65:3.4;
@@ -130,7 +193,7 @@ function compose({theme,selected,data,images=new Map(),paper='color',questionCou
  function centered(s,x,y,w,size=base,style='normal',col=INK){measure.setFont('WorksheetNoto',style).setFontSize(size*pt);text(s,x+(w-measure.getTextWidth(s))/2,y,size,style,col);}
  function newPage(id,title,sub){
   part=id;partTitle=title;p=[];pages.push(p);sections.push({section:id,sections:[id]});
-  box(0,0,W,H,paper==='mono'?WHITE:CREAM);
+  box(0,0,W,H,WHITE);
   p.push(...headerItems(theme,papi,accent));
   text(sectionList(theme).find(([k])=>k===id)?.[1]?.toLocaleUpperCase('tr')||'DijiMedu',L,28,3.3,'bold',GREEN);
   const titleLines=wrap(title,span,6.1,'bold');titleLines.forEach((v,i)=>text(v,L,39+i*7,6.1,'bold'));
@@ -150,7 +213,7 @@ function compose({theme,selected,data,images=new Map(),paper='color',questionCou
   let yy=y+6;a.forEach(v=>{text(v,L+13,yy,4.2,'bold');yy+=5.5;});b.forEach(v=>{text(v,L+13,yy,3.7,'normal',MUTED);yy+=4.9;});y+=h+3;
  }
  const phrasePairs=uniq(data.phrases,w=>identity(w.en)+'|'+identity(w.tr));
- const readPairs=theme.examples.slice(0,5),qs=questions(theme,data,questionCount);
+ const story=THEME_STORIES[theme.grade+':'+theme.unit],qs=practiceQuestions||makePractice(theme,data,questionCount,images,practiceSeed,active.has('reading'));
  function editorialBlock(title,body,index=0){
   const rows=body.split('\n').flatMap(row=>wrap(row,span-12,base)),height=14+rows.length*(base+1.6);
   ensure(height+4,partTitle);box(L,y,span,height,color[index%5]);
@@ -216,17 +279,51 @@ function compose({theme,selected,data,images=new Map(),paper='color',questionCou
   editorialBlock('Birlikte öğrenelim','Bir arkadaşından bir eşya rica et. Sonra sınıf için bir kural söyle ve sayıları sesli tekrar et.',2);
  }else if(selected.has('cover')){
   newPage('cover',theme.title.toLocaleUpperCase('en'),YEAR+'  •  '+theme.grade+'. sınıf · '+theme.unit+'. '+(theme.source==='2018'?'ünite':'tema'));
-  box(L,y,span,29,color[1]);para(theme.goal,L+5,y+8,span-10,4.5,'bold');y+=35;
-  const hero=[...images.values()].slice(0,6);
-  if(hero.length){
-   const cols=3,cell=(span-6)/3;for(let i=0;i<hero.length;i++){const col=i%cols,row=Math.floor(i/cols),x=L+col*(cell+3),yy=y+row*53;box(x,yy,cell,50,color[(i+2)%5]);box(x+3,yy+3,cell-6,44,WHITE);img(hero[i],x+4,yy+4,cell-8,42);}
-   y+=Math.ceil(hero.length/3)*53+5;
-  }
-  band('Bu temada öğreneceklerimiz');para(theme.grammar,L+3,y+5,span-6,4.05,'bold');y+=35;
-  box(L,y,span,25,color[0]);para('Kelimeleri keşfet  •  Kalıpları kullan  •  Anla, konuş ve yaz',L+4,y+9,span-8,4.2,'bold');y+=30;
-  text(theme.source==='2018'?'2018 öğretim programı':'Türkiye Yüzyılı Maarif Modeli',L,y+3,3.4,'bold',MUTED);
+  const hero=personal(theme)?['coat','boots','bag'].map(en=>data.words.find(w=>w.en===en)).filter(Boolean).map(w=>images.get(identity(w.en)+'|'+identity(w.tr))).filter(Boolean):[...images.values()].slice(0,3);
+  box(L,y,span,70,color[0],'#d7d0e3');
+  img(papi,L+5,y+5,49,59);
+  const offset=papi?58:5;
+  text("Hello! Let's explore.",L+offset,y+10,5.1,'bold',hues[0]);
+  para(theme.goal,L+offset,y+18,span-offset-5,4,'bold',INK,5.5);
+  hero.forEach((media,i)=>{const w=(span-offset-7)/3;box(L+offset+i*w,y+36,w-2,29,WHITE);img(media,L+offset+i*w+1,y+37,w-4,27);});
+  y+=77;
+  band('Bu temada');
+  const tiles=[['VOCABULARY',data.words.length+' kelime ve ifade'],['GRAMMAR',personal(theme)?'Have got, be, like ve wearing':'Dil bilgisi ve örnekler'],['COMMUNICATION','Günlük konuşma ve okuma'],['PRACTICE',qs.length+' karma pekiştirme sorusu']].filter((_,i)=>[active.has('words')||active.has('glossary'),active.has('grammar'),active.has('phrases')||active.has('reading'),active.has('practice')][i]);
+  const tw=(span-4)/2;
+  tiles.forEach(([label,body],i)=>{const x=L+(i%2)*(tw+4),yy=y+Math.floor(i/2)*25;box(x,yy,tw,22,color[i%5]);text(label,x+4,yy+6,3.5,'bold',hues[i%5]);para(body,x+4,yy+13,tw-8,3.5,'bold');});y+=Math.ceil(tiles.length/2)*25+5;
+  editorialBlock("Let's warm up!",theme.task||theme.goal,2);
+  text(theme.source==='2018'?'2018 öğretim programı':'Türkiye Yüzyılı Maarif Modeli',L,273,3.2,'normal',MUTED);
  }
- if(selected.has('words')){
+ if(selected.has('words')&&personal(theme)&&!edition){
+  for(const [index,[title,terms]] of PERSONAL_GROUPS.entries()){
+   const list=terms.split(' ').map(en=>data.words.find(w=>identity(w.en)===en)).filter(Boolean);
+   if(!list.length)continue;
+   newPage('words',title,'Picture Dictionary  •  '+list.length+' kelime');
+   if(active.has('glossary'))sections.at(-1).sections.push('glossary');
+   const illustrated=list.filter(w=>safePersonalArt.has(identity(w.en))),extra=list.filter(w=>!safePersonalArt.has(identity(w.en)));
+   const cols=4,gap=3,w=(span-gap*3)/4;
+   const h=index===0?52:49;
+   illustrated.forEach((word,i)=>{
+    if(i%cols===0)ensure(h+gap,title);
+    const x=L+(i%cols)*(w+gap),media=images.get(identity(word.en)+'|'+identity(word.tr));
+    box(x,y,w,h,color[i%5]);box(x+2,y+2,w-4,h-17,WHITE);img(media,x+3,y+3,w-6,h-19);
+    if(!media)centered('Görsel yok',x,y+19,w,3,'normal',MUTED);
+    centered(word.en,x,y+h-11,w,3.6,'bold');wrap(word.tr,w-4,3).slice(0,2).forEach((v,k)=>centered(v,x,y+h-5+k*3.5,w,3,'normal',MUTED));
+    if(i%cols===cols-1||i===illustrated.length-1)y+=h+gap;
+   });
+   if(index===1)editorialBlock('One / Two','1 foot — 2 feet    •    1 tooth — 2 teeth\nCurly hair: kıvırcık saç. Straight line: düz çizgi.',1);
+   if(extra.length){
+    ensure(20,title);band('Other words / Ek kelimeler',hues[1]);
+    const ew=(span-4)/2;
+    extra.forEach((word,i)=>{
+     if(i%2===0)ensure(15,title);
+     const x=L+(i%2)*(ew+4);
+     box(x,y,ew,13,color[i%5]);text(word.en,x+3,y+5,3.5,'bold');para(word.tr,x+3,y+10,ew-6,3.1,'normal',MUTED,3.5);
+     if(i%2===1||i===extra.length-1)y+=15;
+    });
+   }
+  }
+ }else if(selected.has('words')){
   const title='Picture Dictionary',cols=theme.grade<=4?4:5,gap=2.5,w=(span-gap*(cols-1))/cols;
   const cards=data.words.map((word,index)=>({word,index,en:wrap(word.en,w-4,3.25,'bold'),tr:wrap(word.tr,w-4,3)}));
   const missing=cards.filter(({word})=>!images.has(identity(word.en)+'|'+identity(word.tr))).length;
@@ -343,49 +440,103 @@ function compose({theme,selected,data,images=new Map(),paper='color',questionCou
   }
  }else{
  if(selected.has('glossary')){
-  newPage('glossary','Word Bank','Temaya ait kelime havuzu  •  '+data.glossary.length+' madde');
-  const rows=data.glossary;for(let i=0;i<rows.length;i++){
-   const word=rows[i],a=wrap(word.en,span*.48-7,3.65,'bold'),b=wrap(word.tr,span*.48-7,3.6),h=5+Math.max(a.length,b.length)*5;
-   ensure(h+2,'Word Bank','Devam');box(L,y,span,h,i%2?WHITE:color[0],'#d5d1df');
-   a.forEach((v,j)=>text(v,L+3,y+5+j*5,3.65,'bold'));b.forEach((v,j)=>text(v,L+span/2+3,y+5+j*5,3.6));y+=h+1;
+  const visible=new Set(active.has('words')?data.words.map(w=>identity(w.en)+'|'+identity(w.tr)):[]);
+  const rows=data.glossary.filter(w=>!visible.has(identity(w.en)+'|'+identity(w.tr)));
+  if(rows.length){
+   newPage('glossary','Word Bank','Görsel sözlük dışında kalan '+rows.length+' kelime');
+   bilingualTable('English / Türkçe',rows.map(w=>[w.en,w.tr]),0);
+  }else if(active.has('words')&&sections.length&&!personal(theme)){
+   sections.at(-1).sections.push('glossary');
   }
- }
- if(selected.has('phrases')){
-  newPage('phrases','Useful Phrases','Gündelik iletişimde kullanabileceğin İngilizce–Türkçe örnekler');
-  bilingualTable('English / Türkçe',phrasePairs.map(({en,tr})=>[en,tr]),0);
  }
  if(selected.has('grammar')){
-  newPage('grammar','Grammar Lab','Temanın hedef yapıları ve örnek kullanımları');
-  for(const rule of theme.grammar.split(/\.\s+(?=[A-ZİŞÇÖĞ])/).filter(Boolean)){
-   const a=wrap(rule,span-10,4.25,'bold'),h=8+a.length*6;
-   ensure(h+3,'Grammar Lab');box(L,y,span,h,color[0]);a.forEach((v,i)=>text(v,L+5,y+7+i*6,4.25,'bold'));y+=h+4;
+  if(personal(theme)){
+   PERSONAL_RULES.forEach((rule,i)=>{
+    newPage('grammar',rule.title,'Grammar Lab  •  '+(i+1)+' / '+PERSONAL_RULES.length);
+    editorialBlock('Nasıl kullanılır?',rule.intro,i);
+    const art=rule.art.map(en=>data.words.find(w=>w.en===en)).filter(Boolean).map(w=>({w,media:images.get(identity(w.en)+'|'+identity(w.tr))})).filter(a=>a.media);
+    if(art.length){
+     const w=(span-(art.length-1)*4)/art.length;
+     art.forEach(({w:word,media},j)=>{const x=L+j*(w+4);box(x,y,w,52,color[j%5]);img(media,x+4,y+3,w-8,40);centered(word.en,x,y+48,w,3.5,'bold');});y+=57;
+    }
+    bilingualTable('Cümle nasıl kurulur?',rule.rows,i);
+    editorialBlock("Papi's tip",rule.tip,2);
+   });
+  }else{
+   newPage('grammar','Grammar Lab','Temanın hedef yapıları, anlamları ve örnek kullanımları');
+   const rules=theme.grammar.split(/;\s+|\.\s+(?=[A-ZİŞÇÖĞ])/).filter(Boolean);
+   rules.forEach((rule,i)=>editorialBlock('Kural '+(i+1),rule,i));
+   bilingualTable('Study the examples',theme.examples.map(e=>[e.en,e.tr]),1);
+   const dialogue=THEME_DIALOGUES[theme.grade+':'+theme.unit];
+   if(dialogue)editorialBlock('Cümleyi gerçek hayatta kullan',dialogue.map((v,i)=>(i%2?'B: ':'A: ')+v).join('\n'),2);
+   editorialBlock('Kendin dene',theme.task||theme.goal,3);
   }
-  band('Örnekler  /  Study the examples',hues[1]);theme.examples.forEach((e,i)=>card(e.en,e.tr,i,'Grammar Lab'));
-  ensure(25,'Grammar Lab');box(L,y,span,23,color[2]);para('Kelimeleri değiştirerek yeni bir örnek oluştur. Özne, yardımcı fiil ve fiil biçimini kontrol et.',L+4,y+7,span-8,4,'bold');y+=27;
+ }
+ if(selected.has('phrases')&&!(personal(theme)&&active.has('reading'))){
+  newPage('phrases','Conversation corner','Kalıpları öğren, bir arkadaşınla konuş.');
+  const dialogue=THEME_DIALOGUES[theme.grade+':'+theme.unit];
+  if(dialogue)editorialBlock('A / B',dialogue.map((v,i)=>(i%2?'B: ':'A: ')+v).join('\n'),1);
+  const examples=new Set(theme.examples.map(e=>identity(e.en)+'|'+identity(e.tr)));
+  const pairs=active.has('grammar')?phrasePairs.filter(e=>!examples.has(identity(e.en)+'|'+identity(e.tr))):phrasePairs;
+  if(pairs.length)bilingualTable('Useful phrases',pairs.map(({en,tr})=>[en,tr]),0);
+  editorialBlock('Pair work',theme.task||theme.goal,2);
  }
  if(selected.has('reading')){
-  newPage('reading','Read & Understand','Kısa tema ifadelerini oku ve anlamlarını eşleştir.');
-  band('A. Read the sentences',hues[0]);readPairs.forEach((e,i)=>{
-   const a=wrap((i+1)+'. '+e.en,span-8,4.1,'bold'),h=6+a.length*6;ensure(h+2,'Read & Understand');box(L,y,span,h,color[i%5]);a.forEach((v,j)=>text(v,L+4,y+6+j*6,4.1,'bold'));y+=h+3;
-  });
-  ensure(22,'Read & Understand');band('B. Match each meaning to a sentence',hues[1]);
-  const rotated=[...readPairs.slice(1),...readPairs.slice(0,1)];rotated.forEach((e,i)=>{
-   const a=wrap(String.fromCharCode(65+i)+') '+e.tr,span-25,3.9,'bold'),h=6+a.length*5.5;ensure(h,'Read & Understand');a.forEach((v,j)=>text(v,L+2,y+5+j*5.5,3.9,'bold'));line(R-17,y+h-3,R-1);y+=h+2;
-  });
+  newPage('reading','A day with Papi','Look, read and understand  •  '+theme.title);
+  const art=personal(theme)?['bag','coat','boots'].map(en=>data.words.find(w=>w.en===en)).filter(Boolean).map(w=>images.get(identity(w.en)+'|'+identity(w.tr))).filter(Boolean):[...images.values()].slice(0,3);
+  if(papi||art.length){
+   box(L,y,span,54,color[0]);img(papi,L+3,y+3,43,48);
+   const offset=papi?48:4,w=(span-offset-5)/Math.max(1,art.length);
+   art.forEach((a,i)=>img(a,L+offset+i*w,y+3,w-3,33));para('Before you read: What can you name?',L+offset,y+43,span-offset-4,3.7,'bold');y+=59;
+  }
+  if(story)editorialBlock('Read the story',story[0],1);
+  if(!active.has('practice')&&story)editorialQuestions({title:'Read and answer',questions:Array.from({length:(story.length-1)/2},(_,i)=>[story[i*2+1],story[i*2+2]])});
+  else if(active.has('practice'))editorialBlock('Read & answer','Pekiştirme bölümündeki okuma sorularını cevaplamak için metne dön.',2);
+  const dialogue=THEME_DIALOGUES[theme.grade+':'+theme.unit];
+  if(dialogue&&(!active.has('phrases')||personal(theme))){
+   if(active.has('phrases'))sections.at(-1).sections.push('phrases');
+   editorialBlock('Conversation corner',dialogue.map((v,i)=>(i%2?'B: ':'A: ')+v).join('\n'),3);
+   if(active.has('phrases')&&personal(theme))bilingualTable('Useful phrases',[["Have you got any T-shirts?",'Tişörtlerin var mı?'],["Whose dress is this?",'Bu kimin elbisesi?'],["I like sunglasses.",'Güneş gözlüklerini severim.']],1);
+  }
  }
  if(selected.has('practice')){
-  newPage('practice','Theme Challenge','Kelimelerin karşılıklarını yaz  •  '+qs.length+' soru');
-  qs.forEach((q,i)=>{
-   const a=wrap((i+1)+'. '+q.prompt,span-8,4,'bold'),h=13+a.length*5.4;ensure(h+2,'Theme Challenge');box(L,y,span,h,color[i%5]);a.forEach((v,j)=>text(v,L+4,y+6+j*5.4,4,'bold'));line(L+4,y+h-4,R-4);y+=h+2;
-  });
+  const title='Theme Challenge',gap=4,w=(span-gap)/2;
+  newPage('practice',title,qs.length+' karma pekiştirme sorusu');
+  let i=0;
+  while(i<qs.length){
+   const type=qs[i].type,group=[];while(i<qs.length&&qs[i].type===type){group.push({...qs[i],number:i+1});i++;}
+   if(personal(theme)&&group[0].number===Math.floor(qs.length/2)+1&&qs.length===24)newPage('practice',title,'Devam');
+   ensure(34,title);band(type,hues[1]);
+   for(let j=0;j<group.length;j+=2){
+    const row=group.slice(j,j+2).map(q=>{
+     const media=q.word&&images.get(identity(q.word.en)+'|'+identity(q.word.tr));
+     const usable=w-10-(media?27:0),prompt=wrap(q.number+'. '+q.prompt,usable,3.65,'bold');
+     const clue=q.clue?wrap(q.clue,usable,3.2):[];
+     const opts=q.options.map((o,k)=>wrap(String.fromCharCode(65+k)+') '+o,usable,3.4));
+     const h=Math.max(media?31:0,8+prompt.length*5+clue.length*4.3+opts.reduce((n,v)=>n+v.length*4.4,0)+(opts.length?2:9));
+     return {q,media,prompt,clue,opts,h};
+    });
+    const h=Math.max(...row.map(a=>a.h));
+    if(y+h+3>280){newPage('practice',title,'Devam');band(type,hues[1]);}
+    row.forEach(({q,media,prompt,clue,opts},k)=>{
+     const x=L+k*(w+gap);box(x,y,w,h,color[(q.number-1)%5],'#ded9e6');
+     let yy=y+6;
+     prompt.forEach(v=>{text(v,x+4,yy,3.65,'bold');yy+=5;});
+     clue.forEach(v=>{text(v,x+4,yy,3.2,'normal',MUTED);yy+=4.3;});
+     opts.forEach(option=>option.forEach(v=>{text(v,x+6,yy,3.4);yy+=4.6;}));
+     if(media)img(media,x+w-27,y+3,24,h-6);
+     if(!opts.length)line(x+4,y+h-4,x+w-(media?29:4));
+    });y+=h+2;
+   }
+  }
  }
  if(customKey){
   newPage('key','Answer Key','Seçilen etkinliklerin cevapları');
   customKey.forEach((a,i)=>{const rows=wrap(a,span-10,3.9,'bold'),h=8+rows.length*5.5;ensure(h+3,'Answer Key');box(L,y,span,h,color[i%5]);rows.forEach((v,j)=>text(v,L+5,y+6+j*5.5,3.9,'bold'));y+=h+4;});
  }else if(selected.has('key')&&keyEnabled(active)){
   newPage('key','Answer Key','Seçilen etkinliklerin cevapları');
-  if(active.has('reading')){band('Read & Understand',hues[1]);const answers=readPairs.map((_,i)=>(i+1)+'-'+String.fromCharCode(65+(i-1+readPairs.length)%readPairs.length));y=para(answers.join('    '),L,y+6,span,4.15,'bold')+10;}
-  if(active.has('practice')){ensure(20,'Answer Key');band('Theme Challenge',hues[0]);qs.forEach((q,i)=>{const a=wrap((i+1)+'. '+q.answer,span-4,3.9,'bold'),h=5+a.length*5.5;ensure(h,'Answer Key');a.forEach((v,j)=>text(v,L+2,y+5+j*5.5,3.9,'bold'));y+=h;});}
+  if(active.has('reading')&&!active.has('practice')&&story){band('Read & Understand',hues[1]);bilingualTable('Answers',Array.from({length:(story.length-1)/2},(_,i)=>[String(i+1),story[i*2+2]]),1);}
+  if(active.has('practice')){ensure(20,'Answer Key');band('Theme Challenge',hues[0]);const half=Math.ceil(qs.length/2);bilingualTable('Answers',Array.from({length:half},(_,i)=>[String(i+1)+'. '+qs[i].answer,qs[i+half]?String(i+half+1)+'. '+qs[i+half].answer:'']),0);}
 
  }
  }
@@ -500,6 +651,7 @@ async function printLayout(layout){
 }
 function mount(rootEl,{isOwner,onBack,archive,saved}){
  let disposed=false,catalog=[],grade=5,unit=4,selected=new Set(SECTIONS.map(([id])=>id).filter(id=>id!=='key')),preset=null,limit=50,questionCount=16,paper='color',loading=true,notice='',view='setup',layout=null,keyLayout=null,page=0,request=null;
+ let restoredSeed=saved?.practiceSeed,lastSeed=null;
  if(saved){grade=saved.grade;unit=saved.unit;selected=new Set(saved.selected);preset=[...selected];limit=saved.limit;questionCount=saved.questionCount;paper=saved.paper;}
  const valid=()=>!disposed&&isOwner();
  const current=()=>catalog.find(t=>t.grade===grade&&t.unit===unit);
@@ -532,9 +684,9 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
    else{
     const edition=editionURL(theme)?await loadEdition(theme,my.signal):null;
     const data=selection(theme,limit,edition);
-    const getWordImages=chosen.has('words')||(!edition&&chosen.has('cover'));
+    const getWordImages=chosen.has('words')||(!edition&&['cover','grammar','practice','reading'].some(id=>chosen.has(id)));
     const [images,heroImage,readingImage]=await Promise.all([
-     getWordImages?findImages(chosen.has('words')?data.words:data.words.slice(0,6),my.signal,(n,total,found)=>{
+     getWordImages?findImages((chosen.has('words')||chosen.has('practice')||personal(theme))?data.words:data.words.slice(0,6),my.signal,(n,total,found)=>{
       const s=rootEl.querySelector('[data-theme-status]');
       if(s)s.textContent='Görseller eşleştiriliyor: '+n+'/'+total+' · '+found+' eşleşme';
      },paper==='mono'):new Map(),
@@ -546,12 +698,14 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
       :null
     ]);
     my.signal.throwIfAborted();
-    const config={theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi};
+    const practiceSeed=restoredSeed??((Date.now()^Math.floor(Math.random()*0x7fffffff))>>>0);restoredSeed=null;lastSeed=practiceSeed;
+    const practiceQuestions=edition?null:makePractice(theme,data,questionCount,images,practiceSeed,chosen.has('reading'));
+    const config={theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi,practiceSeed,practiceQuestions};
     layout=compose(config,factory);
     if(keyEnabled(chosen))keyLayout=compose({...config,selected:new Set([...chosen,'key']),answerOnly:true},factory);
    }
    if(!layout.pages.length)throw Error('Seçilen içerik için sayfa bulunamadı.');
-   if(valid()&&!my.signal.aborted){view='preview';page=0;notice='';if(archive){try{await archive(theme.title+' · Görselli Tema Föyü',{grade,unit,selected:[...selected],limit,questionCount,paper},true);}catch(e){notice='Arşive kaydedilemedi: '+e.message;}}}
+   if(valid()&&!my.signal.aborted){view='preview';page=0;notice='';if(archive){try{await archive(theme.title+' · Görselli Tema Föyü',{grade,unit,selected:[...selected],limit,questionCount,paper,practiceSeed:lastSeed},true);}catch(e){notice='Arşive kaydedilemedi: '+e.message;}}}
   }catch(e){if(!my.signal.aborted)notice=e.message||'Föy hazırlanamadı.';}
   finally{if(request===my){request=null;loading=false;if(valid())render();}}
  }
@@ -585,7 +739,7 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
    const list=catalog.filter(t=>t.grade===grade),heading=el('p','dm-page-label',grade===4||grade===7||grade===8?'Ünite seç':'Tema seç');left.append(heading);
    const select=el('select','dm-theme-mobile');select.setAttribute('aria-label','Tema veya ünite');for(const t of list){const o=el('option','',t.unit+'. '+t.title);o.value=t.unit;o.selected=t.unit===unit;select.append(o);}select.disabled=loading;select.onchange=()=>{setUnit(Number(select.value));render();};left.append(select);
    const units=el('div','dm-theme-units');for(const t of list){const b=button(t.unit+'. '+t.title,()=>{setUnit(t.unit);render();});b.setAttribute('aria-pressed',String(t.unit===unit));b.disabled=loading;units.append(b);}left.append(units);
-   const theme=current();if(theme){const summary=el('div','dm-theme-source');summary.append(el('strong','',isReference(theme)?'Özgün illüstrasyonlu hazır yayın':editionURL(theme)?'Editoryal pilot · Classroom Rules':'Tema içerik bankası'),el('p','',theme.goal),el('small','',theme.source==='2018'?'2018 programı · '+YEAR:'Türkiye Yüzyılı Maarif Modeli · '+YEAR));left.append(summary);}
+   const theme=current();if(theme){const summary=el('div','dm-theme-source');summary.append(el('strong','',isReference(theme)?'Özgün illüstrasyonlu hazır yayın':editionURL(theme)?'Editoryal föy · Classroom Rules':'Tema içerik bankası'),el('p','',theme.goal),el('small','',theme.source==='2018'?'2018 programı · '+YEAR:'Türkiye Yüzyılı Maarif Modeli · '+YEAR));left.append(summary);}
    right.append(el('h2','','2. PDF içeriğini seç'));
    const toggle=el('div','dm-theme-presets');
    for(const [label,ids] of PRESETS){
@@ -604,7 +758,7 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
    if(theme&&isReference(theme)&&paper==='color')right.append(el('p','dm-theme-hint','Family Life yayınının illüstrasyonlu öğrenci sayfaları. Seçtiğin bölümler orijinal PDF kalitesiyle birleştirilir.'));
    else{
     right.append(el('p','dm-page-label','Görsel sözlük boyutu'),options([[25,'25 kelime'],[50,'50 kelime'],[0,'Tüm kelimeler']],limit,v=>limit=v));
-    if(!editionURL(theme))right.append(el('p','dm-page-label','Pekiştirme sorusu'),options([[8,'8'],[16,'16'],[24,'24']],questionCount,v=>questionCount=v),el('p','dm-theme-hint','Bu föy kelime ve örnek bankasından oluşturulur. Görseli bulunamayan maddeler kartta belirtilir.'));
+    if(!editionURL(theme))right.append(el('p','dm-page-label','Pekiştirme sorusu'),options([[8,'8'],[16,'16'],[24,'24']],questionCount,v=>questionCount=v),el('p','dm-theme-hint','Temaya özel okuma, konuşma ve dil bilgisi; farklı soru biçimleri ve ayrı cevap anahtarı.'));
    }
    right.append(el('p','dm-page-label','Baskı düzeni'),options([['color','Renkli'],['mono','Az mürekkep']],paper,v=>paper=v));
    grid.append(left,right);content.append(grid,status);if(!catalog.length&&!loading)content.append(button('Kataloğu yeniden yükle',()=>void init()));
@@ -615,5 +769,5 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
  function dispose(){disposed=true;request?.abort();rootEl.replaceChildren();}
  void init();return dispose;
 }
-return {mount,themeCatalog,selection,compose,referencePages,keyEnabled,documentName,questions,isReference,SECTIONS,EDITORIAL_SECTIONS,referenceLayout};
+return {mount,themeCatalog,selection,compose,referencePages,keyEnabled,documentName,questions,makePractice,isReference,SECTIONS,EDITORIAL_SECTIONS,referenceLayout};
 });
