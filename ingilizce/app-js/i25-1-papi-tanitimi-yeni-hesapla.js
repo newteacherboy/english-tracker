@@ -179,10 +179,11 @@
       const y=o.yapanlar.length,h=o.hedef||0,p=h?Math.round(y/h*100):0;
       const scores=new Map((o.sonuclar||[]).map(r=>[r.ogrenci,r.puan]));
       const done=o.yapanlar.map(name=>kac(name)+(scores.get(name)!=null?' · '+Number(scores.get(name))+'/100':'')).join('<br>')||'—';
-      return `<div class="od-verilen-kart"><button type="button" data-sil="${kac(o.id)}" aria-label="Ödevi kaldır">🗑️ Kaldır</button><small class="od-type-label">${kac(type(o))}</small><b>${kac(o.baslik)}</b>
-        ${kac(o.sinif)}. sınıf ${o.sube?kac(o.sube)+' şubesi':'· tüm şubeler'} · ${kisaTarih(o.atandi)}${o.sonTarih?' · son: '+kisaTarih(o.sonTarih):''}
-        <div class="ilerleme"><i style="width:${p}%"></i></div>✅ ${y}/${h} öğrenci yaptı
-        <details><summary>Kimler yaptı / yapmadı</summary>✅ Tamamlayanlar:<br>${done}<br>⏳ Bekleyenler: ${o.yapmayanlar.map(kac).join(', ')||'—'}</details></div>`;
+      return `<details class="od-verilen-kart od-assignment-collapse"><summary class="od-assignment-summary"><span class="od-assignment-name"><small class="od-type-label">${kac(type(o))}</small><b>${kac(o.baslik)}</b><small class="od-assignment-class">${kac(o.sinif)}. sınıf ${o.sube?kac(o.sube)+' şubesi':'· tüm şubeler'}</small></span><span class="od-assignment-count">${y}/${h} tamamlandı</span><span class="od-assignment-chevron" aria-hidden="true"></span></summary>
+        <div class="od-assignment-body"><div class="od-assignment-date">Atanma: ${kisaTarih(o.atandi)}${o.sonTarih?' · Son teslim: '+kisaTarih(o.sonTarih):''}</div>
+        <div class="ilerleme"><i style="width:${Math.max(0,Math.min(100,p))}%"></i></div><span>✅ ${y}/${h} öğrenci yaptı</span>
+        <div class="od-assignment-students"><strong>✅ Tamamlayanlar</strong><div>${done}</div><strong>⏳ Bekleyenler</strong><div>${o.yapmayanlar.map(kac).join(', ')||'—'}</div></div>
+        <button type="button" data-sil="${kac(o.id)}" aria-label="Ödevi kaldır">🗑️ Kaldır</button></div></details>`;
     }).join('');
     alan.querySelectorAll('[data-sil]').forEach(b=>b.onclick=async()=>{
       if(!confirm('Bu ödev kaldırılsın mı? Öğrencilerin listesinden de silinir.'))return;
