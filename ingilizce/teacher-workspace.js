@@ -305,7 +305,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     dispose=window.DMTeacherWorksheet.mount(root,{...common,rows:window.dmTeacherWorksheetRows?.()??window.masterKelimeHavuzu??[],assignmentApi:api,classes});
    }else if(record.kind==='lesson-book')dispose=window.DMTeacherLessonBook.mount(root,{...common,assignmentApi:api,classes,readLesson});
    else if(record.kind==='theme-pack'){
-    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261218-archive'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,common);
    }
   }
@@ -336,7 +336,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
      dispose=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack:menu,assignmentApi:api,classes,archive:archive('worksheet')});
     }catch(e){if(dialog.open){for(const b of content.querySelectorAll('button'))b.disabled=false;const p=document.createElement('p');p.textContent=e.message||'Kelime havuzu yüklenemedi.';content.append(p);}}
    }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson,archive:archive('lesson-book')});}),card('Görselli Tema Föyü','2–8. sınıf · üniteye özel renkli sözlük, konu anlatımı, etkinlikler ve PDF','🎨',async()=>{
-    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261218-archive'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack')});
    }));
    const library=document.createElement('section');library.className='dm-work-archive';
