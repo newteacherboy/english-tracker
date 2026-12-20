@@ -703,30 +703,116 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   dialog.addEventListener('close',()=>obs.forEach(([o,e])=>o?.removeEventListener(e,resize)),{once:true});
   resize();
  }
- window.dmFootballOpen=function(initial=''){
-  if(window.dmTeacherPortalMode){showStudentGamesNotice();return}
-  if(document.getElementById('dmFootball'))return;
-  const owner=localStorage.getItem('ing_token'),name=typeof aktifOgrenciAdi==='string'?aktifOgrenciAdi:'';
-  const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
-  dialog.id='dmFootball';dialog.setAttribute('aria-label','Papi Futbol Arenası');
-  const close=()=>dialog.close();
-  frame.title='Papi Futbol Arenası';frame.style.cssText='border:0;display:block;width:100%;height:100%';frame.allow='autoplay; fullscreen';
-  frame.arena={initial,close,async call(fields){
-   if(!owner||owner!==localStorage.getItem('ing_token'))throw Error('Öğrenci oturumu gerekli.');
-   const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_football',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF'},body:JSON.stringify({...fields,p_token:owner}),signal:AbortSignal.timeout(10000)});
-   if(!response.ok||owner!==localStorage.getItem('ing_token'))throw Error('Maça bağlanılamadı. Tekrar dene.');
-   return response.json();
-  },reward(yo){if(owner===localStorage.getItem('ing_token')){window.dmApplyRewardState?.(yo,name);window.dmProgression?.refresh?.(true);document.dispatchEvent(new Event('dm:state'))}}};
-  fitFootball(dialog,frame);
-  frame.src='papi-futbol/index.html?v=1';dialog.append(frame);document.body.append(dialog);
-  document.addEventListener('dm:logout',close);dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);dialog.remove();document.dispatchEvent(new Event('dm:state'))},{once:true});dialog.showModal();
- };
- function footballCard(){
-  const b=document.createElement('button');b.type='button';b.dataset.ggSource='papi-futbol';b.className='gg-shelf-card gg-list-row';
-  b.innerHTML='<span class="gg-cover" aria-hidden="true"><img src="papi-futbol/home.webp" style="object-fit:cover;object-position:50% 18%" alt=""></span><span class="gg-row-copy"><strong>Papi Futbol Arenası</strong><small>45 saniye • Galibiyet 300 XP + 30 altın</small></span><span class="gg-play">Oyna ›</span>';
-  b.onclick=()=>window.dmFootballOpen();return b;
+ const footballLaunch=(()=>{
+ const title='Papi Futbol Arenası',cover='papi-futbol/home.webp';
+ const token=previewToken,toast=msg=>window.yoToast?.(msg);
+ let launch=Date.parse('2027-01-01T00:00:00+03:00'),offset=0,clockChecked=0,clockPromise=null,pending=false,popup=null;
+ const now=()=>Date.now()+offset;
+ async function request(fields,owner){
+  const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_football',{method:'POST',headers:{'Content-Type':'application/json',apikey:'sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF'},body:JSON.stringify({...fields,p_token:owner}),signal:AbortSignal.timeout(10000),cache:'no-store'});
+  if(!response.ok)throw Error('Maça bağlanılamadı. Tekrar dene.');
+  const result=await response.json();
+  if(result?.serverNow&&result.launchAt)stamp(result);
+  return result;
+ }
+ function stamp(result){
+  const at=Date.parse(result.launchAt),clock=Date.parse(result.serverNow);
+  if(!Number.isFinite(at)||!Number.isFinite(clock))return;
+  launch=at;offset=clock-Date.now();clockChecked=Date.now();
  }
 
+ function syncClock(){
+  if(Math.abs(Date.now()-clockChecked)<300000)return;
+  if(!clockPromise)clockPromise=request({p_op:'clock'},'').catch(()=>{}).finally(()=>{clockPromise=null;});
+  return clockPromise;
+ }
+ function premium(source='papi-futbol-erken-erisim'){
+  if(window.DMSatis?.planlar)return window.DMSatis.planlar(source,'premium_pro');
+  if(window.dmAndroidBilling?.open)return window.dmAndroidBilling.open(source);
+  toast('Paketler yüklenemedi. Lütfen tekrar dene.');
+ }
+ function mount(dialog,same,back){
+  const original=document.activeElement;
+  const close=()=>{if(dialog.open)dialog.close();};
+  const guard=setInterval(()=>{if(!same())close();},1200);
+  dialog.addEventListener('cancel',e=>{e.preventDefault();back();});
+  dialog.addEventListener('close',()=>{
+   clearInterval(guard);document.removeEventListener('dm:logout',close);
+   window.dmViewHistory?.leave(dialog);dialog.remove();if(popup===dialog)popup=null;
+   if(!document.querySelector('dialog[open]'))original?.focus({preventScroll:true});
+  },{once:true});
+  document.addEventListener('dm:logout',close);
+  document.body.append(dialog);dialog.showModal();popup=dialog;
+  window.dmViewHistory?.track(dialog,{close,back});
+ }
+ function upsell(same){
+  const d=document.createElement('dialog');
+  d.className='zz-offer';d.setAttribute('aria-labelledby','zzTitle');
+  d.innerHTML='<img style="object-position:50% 18%" src="'+cover+'" alt=""><div><small>ERKEN ERİŞİM</small><h2 id="zzTitle">Şimdi oynamak için Premium Pro ol</h2><p>1 Ocak 2027 saat 00.00’da herkese açılıyor. Premium Pro ile hemen sınırsız maç oyna.</p><button type="button" class="zz-packages">Paketleri gör</button><button type="button" class="zz-cancel">Şimdi değil</button></div>';
+  d.querySelector('.zz-packages').onclick=()=>{if(!d.open||!same())return;d.close();premium();};
+  d.querySelector('.zz-cancel').onclick=()=>d.close();
+  mount(d,same,()=>d.close());
+ }
+
+ async function open(initial=''){
+  if(window.dmTeacherPortalMode){showStudentGamesNotice();return}
+  if(pending||popup||document.getElementById('dmFootball'))return;
+  const owner=token(),name=who(),same=()=>owner===token()&&name===who()&&!window.dmTeacherPortalMode&&!window.dmGuestMode;
+  if(!owner||!same()){toast('Kişisel hesabınla giriş yap.');return}
+  pending=true;
+  try{
+   let first=await request({p_op:'status'},owner);
+   if(!same())return;
+   if(first?.code==='early'){upsell(same);return}
+   if(!first?.ok){toast(first?.message||'Maça bağlanılamadı.');return}
+   const dialog=document.createElement('dialog'),frame=document.createElement('iframe');
+   dialog.id='dmFootball';dialog.setAttribute('aria-label',title);
+   const close=()=>dialog.close();
+   frame.title=title;frame.style.cssText='border:0;display:block;width:100%;height:100%';frame.allow='autoplay; fullscreen';
+   frame.arena={initial,close,async call(fields){
+    if(!same())throw Error('Öğrenci oturumu gerekli.');
+    if(first&&fields.p_op==='status'){const cached=first;first=null;return cached}
+    const result=await request(fields,owner);
+    if(!same())throw Error('Öğrenci oturumu değişti.');
+    return result;
+   },reward(yo){if(same()){window.dmApplyRewardState?.(yo,name);window.dmProgression?.refresh?.(true);document.dispatchEvent(new Event('dm:state'))}}};
+   fitFootball(dialog,frame);
+   frame.src='papi-futbol/index.html?v=1';dialog.append(frame);
+   dialog.addEventListener('close',()=>document.dispatchEvent(new Event('dm:state')),{once:true});
+   mount(dialog,same,close);
+  }catch(e){if(same())toast(e.message)}finally{pending=false}
+ }
+ function card(markup,paint){
+  const el=document.createElement('div');
+  el.className='papi-farm-launch launch-exclusive zz-launch';
+  el.dataset.ggSource='papi-futbol';
+  el.setAttribute('role','group');el.setAttribute('aria-label',title);
+  el.innerHTML='<img src="'+cover+'" loading="lazy" decoding="async" alt=""><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>'+title+'</strong><span class="farm-launch-caption"></span>'+markup()+'<span class="launch-cta-row"><button type="button"></button></span></span>';
+  const cta=el.querySelector('button'),caption=el.querySelector('.farm-launch-caption');
+  const update=()=>{
+   const remaining=Math.max(0,Math.ceil((launch-now())/1000));
+   paint(el,remaining);
+   if(el.dataset.playable===String(!remaining))return;
+   el.dataset.playable=String(!remaining);
+   cta.className=remaining?'launch-premium-pro':'farm-launch-play';
+   cta.textContent=remaining?'Erken Erişim':'Oyna';
+   caption.textContent=remaining?'Herkese açılmasına kalan süre':'45 saniye • Galibiyet 300 XP + 30 altın';
+  };
+  el.querySelector('img').style.setProperty('object-position','50% 18%','important');cta.onclick=()=>open();update();
+  queueMicrotask(()=>{
+   if(!el.isConnected)return;
+   Promise.resolve(syncClock()).then(update);
+   const id=setInterval(()=>{
+    if(!el.isConnected){clearInterval(id);return;}
+    update();if(now()>=launch&&!clockPromise)clearInterval(id);
+   },1000);
+  });
+  return el;
+ }
+
+ return {open,card,get launchAt(){return launch-offset;}};
+ })();
+ window.dmFootballOpen=footballLaunch.open;
  function openClassroomArcade(title,src,sessionKey){
   if(!window.dmTeacherPortalMode||window[sessionKey])return;
   const focusTarget=document.activeElement;
@@ -760,18 +846,19 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   openClassroomArcade('Papi Dörtnala','papi-dortnala/classroom.html?v=4','dmPapiDortnalaClassroom');
  }
  function launchBanners(launches,unified,now,student){
+  const football=student?[[footballLaunch.launchAt,()=>footballLaunch.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const archery=student&&window.dmOkcu?[[window.dmOkcu.launchAt,()=>window.dmOkcu.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const castle=student&&window.dmKristal?[[window.dmKristal.launchAt,()=>window.dmKristal.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const mine=student&&window.dmMaden?[[window.dmMaden.launchAt,()=>window.dmMaden.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const ski=student&&window.dmZirve?[[window.dmZirve.launchAt,()=>window.dmZirve.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   return (launches?[
-   ...archery,...castle,...mine,...ski,
+   ...football,...archery,...castle,...mine,...ski,
    [kafaLaunchAt,kafaLaunchCard],
    [craneLaunchAt,craneLaunchCard],
    [hazineLaunchAt,hazineLaunchCard],
    [dortnalaLaunchAt,dortnalaLaunchCard]
   ]:unified?[
-   ...archery,...castle,...mine,...ski,
+   ...football,...archery,...castle,...mine,...ski,
    [sapanLaunchAt,sapanLaunchCard],
    [farmLaunchAt-farmClockOffset,farmLaunchCard],
    ...(student?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(now>=dortnalaLaunchAt?[[dortnalaLaunchAt,dortnalaLaunchCard]]:[]),...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
@@ -861,7 +948,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    row.innerHTML='<span class="gg-row-copy"><strong>'+esc(title)+'</strong><small>Öğrenci hesabıyla oyna</small></span>';
    row.prepend(cover);row.onclick=showStudentGamesNotice;return row;
   };
-  list.replaceChildren(...(!window.dmTeacherPortalMode&&(unified||party==='solo'||party==='premium')?[footballCard()]:[]),...launchCards.map(compactBanner),...featured.map(featuredGame).map(compactBanner),...regularBanners.map(compactBanner),...cards.filter(card=>!featured.includes(card)).map(card=>{
+  list.replaceChildren(...launchCards.map(compactBanner),...featured.map(featuredGame).map(compactBanner),...regularBanners.map(compactBanner),...cards.filter(card=>!featured.includes(card)).map(card=>{
    const {ggId:id,ggTitle,ggCategory:category,ggGate:gate}=card.dataset;
    const title=ggTitle;
    const isSapan=card.id==='papiSapanFirtinasiPremium'||card.id==='papiSapanFirtinasiFree';
