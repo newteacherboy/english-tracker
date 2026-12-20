@@ -11,7 +11,7 @@ function loadStyle(href){
 const homeStylesReady=Promise.all([
  loadStyle('teacher-workspace.css?v=20261110-spacious-home-3'),
  loadStyle('teacher-dashboard-selected.css?v=20261212-board-dock'),
- loadStyle('teacher-dynamic.css?v=20261218-archive')
+ loadStyle('teacher-dynamic.css?v=20261221-collapse-archive')
 ]).then(styles=>styles.every(Boolean));
 const $=id=>document.getElementById(id),token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||'';}catch{return sessionStorage.getItem('ing_ogr_token')||'';}};
 const ownedToolReady=new Promise(resolve=>{
@@ -309,6 +309,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,common);
    }
   }
+  let archiveExpanded=false;
   const menu=()=>{
    if(!dialog.open||!isOwner())return;
    const section=document.createElement('section');section.className='dm-worksheet';
@@ -339,19 +340,23 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack')});
    }));
-   const library=document.createElement('section');library.className='dm-work-archive';
-   const libraryTitle=document.createElement('h2');libraryTitle.textContent='Oluşturulan Çalışmalar';
+   const library=document.createElement('details');library.className='dm-work-archive';library.open=archiveExpanded;
+   const summary=document.createElement('summary');summary.className='dm-work-archive-summary';
+   const libraryTitle=document.createElement('strong');libraryTitle.textContent='Oluşturulan Çalışmalar';
+   const count=document.createElement('span');count.className='dm-work-archive-count';count.textContent=archiveEnabled?'Yükleniyor…':'Arşiv';
+   const chevron=document.createElement('span');chevron.className='dm-work-archive-chevron';chevron.setAttribute('aria-hidden','true');
+   summary.append(libraryTitle,count,chevron);library.addEventListener('toggle',()=>{if(library.isConnected)archiveExpanded=library.open;});
    const warning=document.createElement('p');warning.textContent=archiveEnabled?'Çalışmalar oluşturuldukları tarihten itibaren 25 gün saklanır. Süresi dolan çalışmalar otomatik silinir. Gönderilen ödevler ve öğrenci sonuçları korunur.':'Arşivi kişisel öğretmen oturumunda açabilirsin.';
-   const items=document.createElement('div');items.className='dm-work-list';library.append(libraryTitle,warning,items);content.append(library);
+   const items=document.createElement('div');items.className='dm-work-list';const body=document.createElement('div');body.className='dm-work-archive-body';body.append(warning,items);library.append(summary,body);content.append(library);
    if(archiveEnabled){items.textContent='Yükleniyor…';dmGeneratedWork(ownerToken,'list').then(data=>{
-    if(!dialog.open||!isOwner()||!items.isConnected)return;items.replaceChildren();
+    if(!dialog.open||!isOwner()||!items.isConnected)return;items.replaceChildren();count.textContent=data.items.length+' çalışma';
     if(!data.items.length){items.textContent='Henüz oluşturulan çalışma yok.';return;}
     for(const item of data.items){const card=document.createElement('article'),title=document.createElement('strong'),meta=document.createElement('small'),edit=document.createElement('button');
      title.textContent=item.title;meta.textContent=Math.max(0,Math.ceil((Date.parse(item.expiresAt)-Date.now())/86400000))+' gün kaldı';edit.type='button';edit.textContent='Aç ve Düzenle';
      edit.onclick=async()=>{edit.disabled=true;try{await openSaved(item);}catch(e){if(items.isConnected){meta.textContent=e.message;edit.disabled=false;}}};
      card.append(title,meta,edit);items.append(card);
     }
-   }).catch(e=>{if(items.isConnected)items.textContent=e.message;});}
+   }).catch(e=>{if(items.isConnected){count.textContent='Arşiv';items.textContent=e.message;}});}
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
   menu();

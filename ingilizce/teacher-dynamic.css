@@ -227,9 +227,18 @@ html.dm-teacher-portal .dml-page{bottom:var(--dc-bottom)!important}
 #dmTeacherDesignV2.dc-home .dc-cards button>span{min-width:0;overflow-wrap:anywhere}
 #tpTeacherDock [data-route="homework"] .tp-dock-label,[data-dynamic-dock] [data-route="homework"] .tp-dock-label{white-space:normal;overflow-wrap:normal;word-break:normal;line-height:1.15}
 
-#dmWorksheetDialog .dm-work-archive{grid-column:1/-1;min-width:0;display:grid;gap:10px;padding:14px;border:1px solid #8b78be;border-radius:16px;background:#f8f5ff;color:#241745;align-self:start}
-#dmWorksheetDialog .dm-work-archive h2{font-size:20px}
-#dmWorksheetDialog .dm-work-archive p{font-size:13px;line-height:1.45}
+#dmWorksheetDialog .dm-work-archive{grid-column:1/-1;min-width:0;border:1px solid #d3c8e8;border-radius:16px;background:#f8f5ff;color:#241745;align-self:start;overflow:hidden}
+#dmWorksheetDialog .dm-work-archive-summary{display:flex;align-items:center;gap:10px;min-height:58px;padding:12px 15px;cursor:pointer;list-style:none;color:#342161;background:#f4efff;box-sizing:border-box}
+#dmWorksheetDialog .dm-work-archive-summary::-webkit-details-marker{display:none}
+#dmWorksheetDialog .dm-work-archive-summary strong{color:#342161!important;font-size:17px;font-weight:800;min-width:0;flex:1;overflow-wrap:anywhere}
+#dmWorksheetDialog .dm-work-archive-count{font-size:12px;font-weight:800;color:#51329c;background:#e9dfff;border-radius:999px;padding:5px 9px;white-space:nowrap}
+#dmWorksheetDialog .dm-work-archive-chevron{display:block;flex:0 0 10px;width:10px;height:10px;border-right:2px solid #51329c;border-bottom:2px solid #51329c;transform:rotate(45deg);margin:0 4px 5px 3px}
+#dmWorksheetDialog .dm-work-archive[open] .dm-work-archive-chevron{transform:rotate(225deg);margin-top:5px;margin-bottom:0}
+#dmWorksheetDialog .dm-work-archive[open] .dm-work-archive-summary{border-bottom:1px solid #dfd5ef}
+#dmWorksheetDialog .dm-work-archive-summary:focus-visible{outline:3px solid #7255be;outline-offset:-4px}
+#dmWorksheetDialog .dm-work-archive-body{display:grid;gap:10px;padding:14px;color:#241745}
+#dmWorksheetDialog .dm-work-archive:not([open]) .dm-work-archive-body{display:none}
+#dmWorksheetDialog .dm-work-archive p{margin:0;font-size:13px;line-height:1.45;color:#49395a!important}
 #dmWorksheetDialog .dm-work-list{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr))}
 #dmWorksheetDialog .dm-work-list article{display:grid;gap:6px;min-width:0;padding:10px;background:#fff;border-radius:12px;border:1px solid #dcd0f1;overflow-wrap:anywhere}
 #dmWorksheetDialog .dm-work-list article button{color:#fff;background:#5c39b7;min-height:42px;border:0;border-radius:10px}
