@@ -7,7 +7,7 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v831-fast-route-20261219';
+const SURUM = 'diji-v832-okcu-20261220';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // This release has no changed artwork: retain the previous public image/font cache only.
 const PREVIOUS_MEDIA='kaynak-diji-v830-content-spring-20261219';
@@ -102,12 +102,12 @@ self.addEventListener('fetch', e => {
   }
   // Parent shells refresh directly and never replace the member offline page.
   if (/\/veli-paneli\.html$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
-  if (/\/papi-(?:zirve|maden|kristal)\/(?:index\.html)?$/.test(url.pathname)) return;
+  if (/\/papi-(?:zirve|maden|kristal|okcu)\/(?:index\.html)?$/.test(url.pathname)) return;
   if (AYRI_SAYFA.test(url.pathname)) return;                        /* Ayrı sayfalar ana sayfa önbelleğine karışmasın */
   if (url.searchParams.get('misafir') === '1') return;              /* Deneme oturumu ana sayfanın çevrimdışı kopyası değildir. */
 
   // Prefer fresh navigation shell and dock resources; avoid 150ms fallback to stale UI on mobile networks.
-  const criticalDock = /\/(?:(?:zirve|maden|kristal)-launch\.(?:js|css)|bottom-nav(?:-v2)?\.(?:js|css)|fluid-motion\.css|exact-redesign\.css|game-pause\.js|live-word-race\.js|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|durak-baslat\.(?:js|css)|kisisel-bilgiler\.js|oyna-v2\.js|member-experience\.js|daily-gift\.js|school-journey\.js|thematic-learning\.js|story-path\.js|reward-fly\.js|student-panels\.css|team-competition\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-kale\.css|matchmaking-scoreboard\.(?:js|css)|duel-result\.(?:js|css)|progression-ui\.(?:js|css)|sapan-duel\.(?:js|css)|live-duel\.js|lazy-games\.js|app-js\/i07-gonder\.js)$/;
+  const criticalDock = /\/(?:(?:zirve|maden|kristal|okcu)-launch\.(?:js|css)|bottom-nav(?:-v2)?\.(?:js|css)|fluid-motion\.css|exact-redesign\.css|game-pause\.js|live-word-race\.js|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|durak-baslat\.(?:js|css)|kisisel-bilgiler\.js|oyna-v2\.js|member-experience\.js|daily-gift\.js|school-journey\.js|thematic-learning\.js|story-path\.js|reward-fly\.js|student-panels\.css|team-competition\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-kale\.css|matchmaking-scoreboard\.(?:js|css)|duel-result\.(?:js|css)|progression-ui\.(?:js|css)|sapan-duel\.(?:js|css)|live-duel\.js|lazy-games\.js|app-js\/i07-gonder\.js)$/;
   if (url.origin === self.location.origin && (criticalDock.test(url.pathname) || (r.mode === 'navigate' && /\/ingilizce\/?$/.test(url.pathname) && url.searchParams.get('ogretmen') !== '1'))) {
     const page = r.mode === 'navigate';
     const bucket = page ? SAYFA : KAYNAK;

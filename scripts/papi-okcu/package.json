@@ -1,0 +1,1 @@
+{"name":"papi-efsane-okcu","private":true,"type":"module","scripts":{"build":"node build.cjs"},"dependencies":{"three":"0.180.0","esbuild":"0.25.8"}}

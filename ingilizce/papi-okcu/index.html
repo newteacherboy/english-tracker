@@ -1,0 +1,14 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>Papi: Efsane Okçu</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<main id="game">
+<canvas id="view" aria-label="Okçuluk alanı"></canvas><div id="vignette"></div>
+<header><button id="level" aria-label="Bölüm haritası"><svg viewBox="0 0 44 44"><path fill="#ffbf35" d="M22 1 41 11 39 31 22 43 5 31 3 11Z"/><path fill="#285065" d="M22 5 37 13 35 29 22 38 9 29 7 13Z"/><g stroke="#fff3b8" stroke-linecap="round" stroke-width="2.6" fill="none"><path d="M11 12Q31 12 32 32L11 12ZM13 31 32 12M26 12H32V18"/></g></svg><span><small id="step"></small><strong id="land"></strong></span><b>⌄</b></button>
+<div id="objective"><div id="targets"></div><span id="goal"></span></div>
+<div class="buttons"><button id="sound" aria-label="Sesi kapat"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M3 9H7L13 4V20L7 15H3Z"/><path stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg></button><button id="pause" aria-label="Duraklat"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg></button></div></header>
+<div id="aim"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="17" stroke="#fff" stroke-width="2" fill="none"/><circle id="charge" cx="32" cy="32" r="22" stroke="#ffd645" stroke-width="4" fill="none" stroke-dasharray="138.23" transform="rotate(-90 32 32)"/><path stroke="#fff" stroke-width="2.7" stroke-linecap="round" d="M32 4V17M32 47V60M4 32H17M47 32H60"/><circle fill="#fff" cx="32" cy="32" r="3"/></svg></div>
+<div id="notice"></div><div id="score"></div>
+<footer><div id="stock"><svg viewBox="0 0 36 42"><g stroke="#ffd974" stroke-width="2.8" fill="none"><path d="M6 34 25 6M13 39 32 11M10 28 13 36M10 28 3 30M18 32 20 40M18 32 11 34"/></g><path fill="#ffefbb" d="M17 8 29 1 27 15 24 9ZM24 14 35 7 34 21 31 15Z"/></svg><div><b id="arrows">6</b><small>OK</small></div></div>
+<div id="guide"><span id="hint">Sarıya basılı tut · Bırak</span><div id="track"><i id="fill"></i></div></div>
+<button id="magic" aria-label="Oyun kuralı"><span id="symbol">✦</span><small id="spell">KURAL</small></button></footer>
+<div id="modal" hidden><section id="box"></section></div>
+<div id="turn"><span>↻</span><strong>Telefonunu yatay çevir</strong><small>Oyun yatay ekranda oynanır.</small><button id="turnExit">Çık</button></div></main><script src="game.js"></script></body></html>

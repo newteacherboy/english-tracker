@@ -1,9 +1,10 @@
 // Timed student invitations. Each game has its own server-side impression budget.
 (() => {
  'use strict';
+ const bow=document.currentScript?.dataset.game==='okcu';
  const castle=document.currentScript?.dataset.game==='kristal';
- const game=castle?'kristal':'maden';
- const launcher=()=>castle?window.dmKristal:window.dmMaden;
+ const game=bow?'okcu':castle?'kristal':'maden';
+ const launcher=()=>bow?window.dmOkcu:castle?window.dmKristal:window.dmMaden;
  const end=Number(document.currentScript?.dataset.end);
  if(!end)return;
  if(Date.now()>=end||window.dmTeacherPortalMode||!window.HTMLDialogElement?.prototype.showModal)return;
@@ -91,8 +92,8 @@
     </div>
     <button type="button" class="zi-close" aria-label="Tanıtımı kapat" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
     <section class="zi-info">
-     <h2 id="zi-title"><span>Papi</span> ${castle?'Kristal Kalesi':'Kristal Madeni'}</h2>
-     <p id="zi-desc">${castle?'Kulelerini kur, soru sandıklarını aç ve Papi ile kristali koru!':'Vagona atla, köstebeği geç! Soru kutularını yakala, İngilizce soruları çöz ve güç kazan.'}</p>
+     <h2 id="zi-title"><span>Papi</span> ${bow?'Efsane Okçu':castle?'Kristal Kalesi':'Kristal Madeni'}</h2>
+     <p id="zi-desc">${bow?'50 ayrı manzara, tek hedef! Sarı merkezi vur ve İngilizce sorusunu doğru yanıtla.':castle?'Kulelerini kur, soru sandıklarını aç ve Papi ile kristali koru!':'Vagona atla, köstebeği geç! Soru kutularını yakala, İngilizce soruları çöz ve güç kazan.'}</p>
      <div class="zi-reward"><span aria-label="3 yıldız"><svg aria-hidden="true" viewBox="0 0 78 32"><path id="zi-star" d="M13 1l4 8 9 1-6.5 6.5L21 26l-8-4-8 4 1.5-9.5L0 10l9-1Z" transform="translate(1 3) scale(.88)"/><use href="#zi-star" x="52"/><path d="M39 1l5 10 10 1-7.5 7.5 2 11-9.5-5-9.5 5 2-11L24 12l10-1Z"/></svg></span><b>300 XP</b><i></i><span class="zi-coin" aria-hidden="true"></span><b>100 altın</b></div>
      <p id="zi-offer"></p>
      <button type="button" class="zi-go"><span></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
@@ -103,8 +104,8 @@
   const opening=Date.parse(r.launchAt),ending=Date.parse(r.endAt);
   function update(){
    const early=now()<opening,premium=r.plan==='premium_pro';
-   $('#zi-offer').textContent=castle?(premium?'Premium Pro ile kaleye şimdi girebilirsin.':'8 Ocak saat 07.35’te herkese açılıyor. Premium Pro ile şimdi oyna.'):(premium?'Premium Pro ile 50 bölümde erken erişimin açık.':'2 Ocak saat 08.33’te herkese açılıyor. Premium Pro ile şimdi oyna.');
-   $('.zi-go span').textContent=early&&!premium?'Erken erişim':'Hemen oyna';
+   $('#zi-offer').textContent=bow?'14 Ocak saat 11.15’te herkes için açılıyor.':castle?(premium?'Premium Pro ile kaleye şimdi girebilirsin.':'8 Ocak saat 07.35’te herkese açılıyor. Premium Pro ile şimdi oyna.'):(premium?'Premium Pro ile 50 bölümde erken erişimin açık.':'2 Ocak saat 08.33’te herkese açılıyor. Premium Pro ile şimdi oyna.');
+   $('.zi-go span').textContent=bow?'Anladım':early&&!premium?'Erken erişim':'Hemen oyna';
   }
   update();
   let timer,unlock,finish;
@@ -120,7 +121,7 @@
   d.oncancel=e=>{e.preventDefault();close();};d.onclose=close;
   go.onclick=()=>{
    const play=current(s)&&now()<ending&&d.open;
-   close();if(play)void launcher().open();
+   close();if(play&&!bow)void launcher().open();
   };
   document.body.append(d);
   try{d.showModal();}catch(err){d.remove();throw err;}
@@ -173,11 +174,11 @@
   const token=session(),name=owner(),today=day(Date.now());
   if(active&&(active.name!==name||active.token!==token||active.day!==today))clear();
   if(!token||document.hidden||active)return;
-  const s=active={name,token,day:today,key:(castle?'dm_ki_20270101:':'dm_mi_20261226:')+name,lease:uuid(),errors:0};
+  const s=active={name,token,day:today,key:(bow?'dm_okcu_20270107:':castle?'dm_ki_20270101:':'dm_mi_20261226:')+name,lease:uuid(),errors:0};
   const old=read(s);
   if(old?.lease)void receipt(s,old);
   if(old?.done||old?.day===today){s.finished=true;return;}
-  schedule(s,castle?11500:9500);
+  schedule(s,bow?13500:castle?11500:9500);
  }
  function homeChanged(){
   enter();

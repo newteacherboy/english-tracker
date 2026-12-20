@@ -7118,6 +7118,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="zirve-launch.css?v=20261218-1" media="print" data-dm-later>
 <script defer src="zirve-launch.js?v=20261218-1"></script>
 <script defer src="maden-launch.js?v=20261218-1"></script>
+<script defer src="okcu-launch.js?v=20261220-1"></script>
 <script defer src="kristal-launch.js?v=20261219-1"></script>
 <script>
 if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+03:00')) {
@@ -7126,7 +7127,7 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
   document.head.append(invite);
 }
 (() => {
- const windows=[['maden','2027-01-02T08:33:00+03:00'],['kristal','2027-01-08T07:35:00+03:00']];
+ const windows=[['okcu','2027-01-14T11:15:00+03:00'],['maden','2027-01-02T08:33:00+03:00'],['kristal','2027-01-08T07:35:00+03:00']];
  const loaded=new Set();
  let timer;
  function schedule(){
@@ -7140,7 +7141,7 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
    if(window.dmTeacherPortalMode||document.hidden)continue;
    const script=document.createElement('script');
    script.dataset.game=game;script.dataset.end=String(end);
-   script.src='launch-invite.js?v=20261219-1';
+   script.src='launch-invite.js?v=20261220-1';
    script.onerror=()=>loaded.delete(game);
    loaded.add(game);document.head.append(script);
   }
@@ -7152,7 +7153,7 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
  schedule();
 })();
 </script>
-<script defer src="activity-ui.js?v=20261220-gol1"></script>
+<script defer src="activity-ui.js?v=20261220-okcu1"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3-4p-fit" media="print" data-dm-later>
 <link rel="stylesheet" href="classroom-setup.css?v=20261207-fit">
 <script defer src="cumle-yarisi.js?v=20261207-classroom-fit"></script>
