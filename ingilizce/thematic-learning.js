@@ -684,6 +684,7 @@ function render(){if(!modal)return;accepted=false;if(session?.needsRecovery&&!se
  if(session.finished||session.cursor>=tasks.length){if(hasSpeakingPractice())renderSpeakingPractice(tasks);else finish();return;}
  const task=tasks[session.cursor],area=modal.querySelector('.ml-task'),actions=modal.querySelector('.ml-actions');modal.dataset.taskKind=task.kind;modal.dataset.schoolShort=String((task.prompt||'').length<=16);area.innerHTML='<p class="ml-eyebrow">'+esc(task.label)+'</p>';
  const question=tasks.slice(0,session.cursor+1).filter(t=>t.kind!=='teach').length;
+ if(!session.replay)window.dmPapiJourney?.coach(modal,task.kind,question);
  const setInstruction=text=>area.querySelectorAll('.ml-eyebrow,.ml-school-instruction').forEach(el=>{el.textContent=text;});
  const useTextClue=()=>setInstruction('Türkçe ipucuna uygun İngilizce ifadeyi seç.');
  if(question===7||question===10)stopLessonSpeech();
@@ -1107,6 +1108,10 @@ function finish(){
  const following=data.chapters[chapter.routeNumber],levelEnd=!following||!selectedStart&&following.cefr!==chapter.cefr;
  actions.innerHTML='<button type="button" data-list>Öğrenme yolum</button><button type="button" class="ml-primary" data-next-lesson>'+(levelEnd?'Başarımı kutla 🎉':'Sonraki bölüm →')+'</button>';
  actions.querySelector('[data-list]').onclick=()=>{close();if(!document.getElementById('mlThemeList'))openAll();};actions.querySelector('[data-next-lesson]')?.addEventListener('click',()=>{if(levelEnd){close();if(window.dmGraduations)window.dmGraduations.check(true);else openAll();}else open(following.id);});loadedAt=0;window.dmPapiFirstPractice?.complete('independent');scheduleLessonFit();
+ if(!session.replay&&!levelEnd){
+  const current=chapter.id,finished=modal;
+  window.dmPapiJourney?.completed('theme:'+current,finished,()=>close(),()=>modal===finished&&chapter?.id===current&&modal.dataset.taskKind==='complete');
+ }
 }
 async function startHere(id){
  const at=identity();await curriculum();await status();id=Number(id);

@@ -171,36 +171,9 @@ function place(){
  else card.style.bottom=Math.max(12,vh-navTop+12)+'px';
 }
 
-/* ---------- İlk tanıtım: tetikleme ----------
-   Yeni üye karakter cinsiyetini seçip kaydettiği (ya da "Sonra seçerim" dediği) anda açılır.
-   Parkur seçimine bağlı değildir: yol üyelikte belirlenir. Bekleyen tanıtım cihaza kalıcı
-   yazılır; uygulama kapanıp açılsa da kaçmaz. Tanıtım açıkken papi-flow.js diğer tüm
-   bildirimlerin ilk oturumda açılmasını önler. */
-const pendingKey=o=>'dm_papi_tanitim_bekliyor:'+o.toLowerCase();
-const pending=o=>store.get(pendingKey(o))==='1'||store.get(candidateKey(o),sessionStorage)==='1';
-const ONLY_FIRST='.ka-perde,#dmCharacterBuilder';
-let timer=0;
-function introEligible(){
- if(window.dmTeacherPortalMode)return false;
- const o=who();if(!o||store.get(seenKey(o))==='1'||!pending(o))return false;
- if(o.toLowerCase()==='teacher'||window.dmGuestMode)return false;
- if(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)return false;
- if(!Y()||(window.yoHazirMi&&!window.yoHazirMi())||isOpen())return false;
- return ![...document.querySelectorAll(ONLY_FIRST)].some(visible);
-}
-function poll(){if(introEligible())startIntro();}
-function arm(){const o=who();if(!o||store.get(seenKey(o))==='1')return;store.set(pendingKey(o),'1');clearInterval(timer);timer=setInterval(poll,250);setTimeout(poll,0);}
-document.addEventListener('dm:first-character-chosen',arm);
-document.addEventListener('dm:first-character-skipped',arm);
-if(who()&&pending(who())&&store.get(seenKey(who()))!=='1')timer=setInterval(poll,250);
-document.addEventListener('dm:login',()=>{clearInterval(timer);timer=0;setTimeout(()=>{const o=who();if(o&&pending(o)&&store.get(seenKey(o))!=='1')timer=setInterval(poll,250);},500);});
+// Registration is handled by papi-journey. Keep the explicitly requested page tours.
 function startIntro(){
- const o=who();if(!o)return;
- clearInterval(timer);timer=0;
- store.set(seenKey(o),'1'); // Once per account on this device, even if closed mid-way.
- const y=Y();if(y&&!y.dmPapiIlkTanitim){y.dmPapiIlkTanitim=Date.now();try{window.yoKaydet?.();}catch{}}
- try{localStorage.removeItem(pendingKey(o));}catch{}
- store.set(candidateKey(o),'1',sessionStorage); // papi-sayfa-turlari: bu oturum 1. oturum sayılır.
+ if(!who()||isOpen())return;
  run(introSteps(),{label:'Papi ile uygulama tanıtımı',onClose:()=>document.dispatchEvent(new CustomEvent('dm:papi-intro-done'))});
 }
 window.dmPapiIntro={run,active:isOpen,idle,close:()=>close('api'),seen:o=>store.get(seenKey(String(o||who())))==='1'||(!!Y()?.dmPapiIlkTanitim&&String(o||who()).toLowerCase()===who().toLowerCase()),start:()=>{const o=who();if(o)store.set(candidateKey(o),'1',sessionStorage);startIntro();}};
