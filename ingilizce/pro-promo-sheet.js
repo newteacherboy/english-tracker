@@ -1,7 +1,4 @@
-/* Pro & Premium Pro discovery bottom sheet (Gold Glow design · custom vector art).
-   - Shown to free and Pro students at most once every 3 days after calm browsing.
-   - Never shown to Premium Pro accounts or in teacher portal mode.
-   - Preview account `teachermert` (in personal student mode) sees all 5 cards sequentially. */
+/* Manual preview and plan lookup only. */
 (() => {
 'use strict';
 if (window.dmProPromoSheet) return;
@@ -277,34 +274,6 @@ async function showCard(index, { preview = false } = {}) {
   return el;
 }
 
-function tick() {
-  const owner = who();
-  if (!owner || !token()) {
-    activeOwner = '';
-    return;
-  }
-  if (owner.toLowerCase() !== activeOwner) {
-    activeOwner = owner.toLowerCase();
-    sessionStartedAt = Date.now();
-    previewDoneThisSession = false;
-  }
-  if (busyOnScreen()) return;
-
-  if (isPreviewAccount()) {
-    if (previewDoneThisSession) return;
-    if (Date.now() - sessionStartedAt < PREVIEW_DELAY_MS) return;
-    void showCard(0, { preview: true });
-    return;
-  }
-
-  if (Date.now() - sessionStartedAt < BROWSE_DELAY_MS) return;
-
-  const state = readState(owner);
-  if (state.lastShownAt && Date.now() - state.lastShownAt < THREE_DAYS_MS) return;
-
-  void showCard(state.nextIndex);
-}
-
 document.addEventListener('dm:login', () => {
   planCheck = null;
   activeOwner = '';
@@ -320,8 +289,7 @@ window.addEventListener('dm:plan', event => {
   }
 });
 
-setInterval(tick, 5000);
-setTimeout(tick, 4500);
+
 
 window.dmProPromoSheet = {
   verifiedStudentPlan: () => {
