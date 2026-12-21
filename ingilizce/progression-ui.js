@@ -320,7 +320,7 @@ function draw(t){
  };
  const observer=new MutationObserver(()=>{if(!el.isConnected)stop()});
  observer.observe(document.body,{childList:true});
- const close=()=>{takeEnergy();stop();el.remove();prior?.focus?.({preventScroll:true})};
+ const close=()=>{takeEnergy();stop();el.remove();prior?.focus?.({preventScroll:true});if(!preview&&[5,10,20,30,40].includes(to))window.dmLegendsOpen?.(to)};
  dialog.oncancel=e=>{e.preventDefault();close()};
  root.querySelector('.skip').onclick=close;
  nextButton.onclick=()=>{

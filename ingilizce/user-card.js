@@ -98,7 +98,7 @@
    if(!alive(v))return;v.data=data;v.id=data.name;
    el.querySelector('h2').textContent=data.name;
    const portrait=el.querySelector('.uc-character');
-   portrait.innerHTML=character(data);
+   portrait.innerHTML=character(data);window.dmMemberAvatar?.bind(portrait,data.name,data.membership_tier);
    const label=window.dmMemberAvatar?.label(data.name,data.membership_tier);
    if(label)el.querySelector('h2').insertAdjacentHTML('afterend',label);
    el.querySelector('.uc-stats').innerHTML='<span><i aria-hidden="true">🏆</i>'+esc(leagues[data.league]||'Lig henüz açılmadı')+'</span><span><i aria-hidden="true">🔥</i>'+Math.max(0,Number(data.streak)||0)+' gün seri</span><span><i aria-hidden="true">▥</i>'+Math.max(1,Number(data.level)||1)+'. seviye</span>';
@@ -146,7 +146,7 @@
     await window.dmMeduPro.api(removing?'ogrenciEngelKaldir':'ogrenciEngelle',{alici:id});if(!alive(v))return;
     if(!removing&&typeof maTakip!=='undefined')maTakip.delete(id);cache.clear();
     if(removing){close(false);window.maTumGetir?.();window.maToast?.('Engel kaldırıldı.');return;}
-    setBlock(v,{blocked:true,mine:true});paintGift(v,{eligible:false});v.el.querySelector('.uc-stats').textContent='Engellediğin kullanıcı';v.el.querySelector('.uc-character').replaceChildren();v.el.querySelector('.dm-avatar-label')?.remove();
+    setBlock(v,{blocked:true,mine:true});paintGift(v,{eligible:false});v.el.querySelector('.uc-stats').textContent='Engellediğin kullanıcı';v.el.querySelector('.uc-character').removeAttribute('data-dm-avatar');v.el.querySelector('.uc-character').replaceChildren();v.el.querySelector('.dm-avatar-label')?.remove();
     v.el.querySelector('[data-user-action="follow"] span').textContent='Takip Et';window.maCiz?.();notice(v,'Kullanıcı engellendi.');
    }
   }catch(e){notice(v,e.message);}

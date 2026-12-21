@@ -1,0 +1,13 @@
+:root{--junior:url(junior.webp);--senior:url(legend-papi.webp)}
+.lp-owner{position:relative;isolation:isolate}
+.lp-owner>:not(.lp-face,.dm-avatar-frame,.dm-mini-level){visibility:hidden!important}
+.lp-face{width:var(--diam);aspect-ratio:1;border-radius:50%;display:inline-block;position:relative;isolation:isolate;overflow:hidden;flex:none;vertical-align:middle;background:radial-gradient(circle at 50% 40%,var(--hue),#231956 69%);box-shadow:0 0 0 2px var(--hue),0 0 13px #7756fe66;pointer-events:none}
+.lp-owner>.lp-face{position:absolute;inset:0;margin:auto;max-height:100%;z-index:1}
+.lp-face>i{position:absolute;inset:2%;background:var(--sheet) var(--x) var(--y)/var(--sx) var(--sy) no-repeat;animation:lpFloat 2.8s ease-in-out infinite;transform-origin:50% 80%}
+.lp-face>em{position:absolute;inset:0;border-radius:inherit;background:conic-gradient(transparent 60%,#fff,transparent 76%,var(--hue),transparent);mask:radial-gradient(circle,transparent 60%,black 65%);animation:lpOrbit 4s linear infinite}
+.lp-face:after{content:'✦';color:white;position:absolute;top:11%;right:11%;text-shadow:0 0 4px var(--hue);font:900 12px system-ui;animation:lpTwinkle 2s ease-in-out infinite}
+@keyframes lpFloat{0%,100%{transform:translateY(3%) rotate(-4deg) scale(1.03)}50%{transform:translateY(-2%) rotate(4deg) scale(1.08)}}
+@keyframes lpOrbit{to{transform:rotate(360deg)}}
+@keyframes lpTwinkle{50%{transform:scale(.15) rotate(90deg)}}
+.lp-sleep>*,.lp-sleep:after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.lp-face>*,.lp-face:after{animation:none!important}}

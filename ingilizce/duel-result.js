@@ -109,14 +109,14 @@
           <div class="dm-dr-podium">
             <div class="dm-dr-player ${outcome === 'win' ? 'is-winner' : ''}">
               ${outcome === 'win' ? `<span class="dm-dr-crown" aria-hidden="true">${ICONS.crown} KAZANAN</span>` : ''}
-              <div class="dm-dr-avatar is-me" aria-hidden="true">${avatarMarkup(meName)}</div>
+              <div class="dm-dr-avatar is-me" ${window.dmMemberAvatar?.attrs(meName)||''} aria-hidden="true">${avatarMarkup(meName)}</div>
               <div class="dm-dr-name">${esc(meName)}</div>
               <div class="dm-dr-score">${esc(opts.myScore || '0')}</div>
               ${opts.myDetail ? `<div class="dm-dr-detail">${esc(opts.myDetail)}</div>` : ''}
             </div>
             <div class="dm-dr-player is-opp-card ${outcome === 'lose' ? 'is-winner' : ''}">
               ${outcome === 'lose' ? `<span class="dm-dr-crown" aria-hidden="true">${ICONS.crown} KAZANAN</span>` : ''}
-              <div class="dm-dr-avatar is-opp" aria-hidden="true">${avatarMarkup(oppName)}</div>
+              <div class="dm-dr-avatar is-opp" ${window.dmMemberAvatar?.attrs(oppName)||''} aria-hidden="true">${avatarMarkup(oppName)}</div>
               <div class="dm-dr-name">${esc(oppName)}</div>
               <div class="dm-dr-score">${esc(opts.theirScore || '0')}</div>
               ${opts.theirDetail ? `<div class="dm-dr-detail">${esc(opts.theirDetail)}</div>` : ''}
@@ -170,13 +170,13 @@
         <div class="dm-dr-body">
           <div class="dm-dr-podium">
             <div class="dm-dr-player is-done-card">
-              <div class="dm-dr-avatar is-me" aria-hidden="true">${avatarMarkup(meName)}</div>
+              <div class="dm-dr-avatar is-me" ${window.dmMemberAvatar?.attrs(meName)||''} aria-hidden="true">${avatarMarkup(meName)}</div>
               <div class="dm-dr-name">${esc(meName)}</div>
               <div class="dm-dr-score" data-dr-my-score>${esc(opts.myScore || 'Tamamlandı')}</div>
               <div class="dm-dr-detail is-ready" data-dr-my-detail>${esc(opts.myDetail || '✓ Hazır')}</div>
             </div>
             <div class="dm-dr-player is-opp-card is-playing-card">
-              <div class="dm-dr-avatar is-opp" aria-hidden="true">${avatarMarkup(oppName)}</div>
+              <div class="dm-dr-avatar is-opp" ${window.dmMemberAvatar?.attrs(oppName)||''} aria-hidden="true">${avatarMarkup(oppName)}</div>
               <div class="dm-dr-name">${esc(oppName)}</div>
               <div class="dm-dr-score" data-dr-their-score>${esc(opts.theirScore || '…')}</div>
               <div class="dm-dr-detail is-live" data-dr-their-detail>${esc(opts.theirDetail || 'Oynuyor…')}</div>

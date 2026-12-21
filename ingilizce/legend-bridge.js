@@ -15,9 +15,21 @@
   window.addEventListener('message',async e=>{
     if(!frame||e.source!==frame.contentWindow||e.origin!==location.origin)return;
     if(actor!==current()||e.data?.legends==='close')return close();
-    if(inFlight||!['claim','ready'].includes(e.data?.legends))return;
+    if(inFlight||!['claim','ready','equip'].includes(e.data?.legends))return;
     inFlight=true;
     try{
+      const action=e.data.legends;
+      let choice;
+      if(action!=='claim'){
+        const result=await window.supabaseClient.rpc('dm_legend_select',{p_token:actor,p_level:action==='equip'?e.data.n:null});
+        if(result.error)throw result.error;
+        if(!frame||frame.contentWindow!==e.source||actor!==current())return;
+        choice=result.data;
+        if(action==='equip'){
+          window.dmLegendChosen?.(choice);
+          e.source.postMessage({equipped:choice},e.origin);return;
+        }
+      }
       const {data,error}=await window.supabaseClient.rpc('dm_legend_journey',{p_token:actor,p_levels:e.data.legends==='claim'?e.data.a:[]});
       if(error||!data)throw error;
       if(!frame||e.source!==frame.contentWindow||actor!==current())return;
@@ -25,7 +37,7 @@
         Object.assign(yo,data.wallet);
         document.dispatchEvent(new Event('dm:state'));
       }
-      e.source.postMessage({...data,play},e.origin);play=0;
+      e.source.postMessage({...data,play,choice},e.origin);play=0;
     }catch{e.source.postMessage({error:true},e.origin)}
     finally{inFlight=false}
   });
