@@ -12,7 +12,12 @@ const who=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||''
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ready=()=>!!who()&&who().toLowerCase()!=='teacher'&&!window.dmGuestMode&&!!Y()&&(!window.yoHazirMi||window.yoHazirMi())&&$('panel-alani')?.style.display==='block';
 let welcomeTimer=null,welcomeOwner='';
-let gamesEmailShown=false,emailNextAt=0,emailGamesVisited=false,emailPromptBusy=false;
+const EMAIL_INTERVAL=3600000,EMAIL_INITIAL_DELAY=60000;
+let reminderOwner='',emailNextAt=0,emailPromptBusy=false;
+function reminderKey(owner){return 'dm_email_reminder_at:'+owner.toLocaleLowerCase('tr');}
+function reminderDue(){const owner=who();if(!owner)return false;if(reminderOwner!==owner){reminderOwner=owner;let previous=0;try{previous=Number(localStorage.getItem(reminderKey(owner)))||0;}catch{}emailNextAt=Math.max(Date.now()+EMAIL_INITIAL_DELAY,previous+EMAIL_INTERVAL);}return Date.now()>=emailNextAt;}
+function markEmailPrompt(){if(!who())return;reminderOwner=who();const now=Date.now();emailNextAt=now+EMAIL_INTERVAL;try{localStorage.setItem(reminderKey(reminderOwner),String(now));}catch{}}
+document.addEventListener('dm:email-guide-opened',markEmailPrompt);
 let noticePolicyBusy=false,noticePolicyReadAt=0;
 async function loadNoticePolicies(){if(window.dmTeacherPortalMode||!ready()||noticePolicyBusy||Date.now()-noticePolicyReadAt<60000)return;noticePolicyBusy=true;noticePolicyReadAt=Date.now();const owner=who();try{const d=await api('communicationNoticePolicy');if(owner!==who())return;window.dmCommunicationNoticeRules=Object.fromEntries((d.rules||[]).map(r=>[r.key,r]));document.dispatchEvent(new Event('dm:notice-policies'));}catch(e){console.warn('[Duyuru kuralları]',e.message);}finally{noticePolicyBusy=false;}}
 let actor='',status=null,busy=false,lastRead=0,dismissedRoute=false,refreshPending=false;
@@ -67,8 +72,7 @@ function banner(){
 function emailPrompt(){
  if(window.dmTeacherPortalMode)return;
  if(!ready()||status?.emailVerified)return;
- emailNextAt=Date.now()+3600000;   /* [28 Eki 2026] e-posta doğrulama hatırlatması 10 dk → 1 saat */
- gamesEmailShown=true;
+ markEmailPrompt();
  if(window.dmEmailGuide){window.dmEmailGuide.open('reminder');return;}const owner=who(),view=sheet('E-posta adresini doğrula','<p>Hesabını kullanmaya devam edebilirsin. Doğrulama bağlantısı kayıtlı veli e-posta adresine gönderilir.</p><p><b>'+esc(status?.email||'Kişisel bilgilerindeki e-posta adresi')+'</b></p><button type="button" class="dm-member-primary" data-resend>Doğrulama e-postasını gönder</button><button type="button" data-checked>E-postadan doğruladım, kontrol et</button><p class="dm-member-status" role="status"></p>','dmEmailVerification');
  view.el.querySelector('[data-resend]').onclick=async e=>{e.target.disabled=true;try{const d=await api('memberEmailResend');if(owner!==who())return view.close();view.body.querySelector('[role=status]').textContent=d.mesaj;if(d.verified){status.emailVerified=true;banner();view.close();}}catch(err){view.body.querySelector('[role=status]').textContent=err.message;}finally{e.target.disabled=false;}};
  view.el.querySelector('[data-checked]').onclick=async()=>{try{const d=await api('memberStatus');if(owner!==who())return view.close();status=d;if(Number.isInteger(d.loginStreak)){localStorage.setItem('ing_girisSerisiSayisi',String(d.loginStreak));localStorage.setItem('dm_login_streak:'+owner.toLowerCase(),String(d.loginStreak));const streak=$('headerStreakNum');if(streak)streak.textContent='🔥 '+d.loginStreak;}streakNotice(d,owner);window.dmMemberBadgeStatus={...d,owner};if(d.welcomeEligible&&!d.welcomeEarned&&welcomeOwner!==owner){clearTimeout(welcomeTimer);welcomeOwner=owner;const delay=Math.max(1000,120000-(Date.parse(d.serverNow)-Date.parse(d.memberFirstSeenAt)));welcomeTimer=setTimeout(()=>{if(who()===owner)check(true,true);},delay);}document.dispatchEvent(new Event('dm:member-status'));lastRead=Date.now();banner();if(d.emailVerified)view.close();else view.body.querySelector('[role=status]').textContent='Henüz doğrulanmadı. E-postadaki bağlantıya dokunup tekrar kontrol et.';}catch(e){view.body.querySelector('[role=status]').textContent=e.message;}};
@@ -174,29 +178,29 @@ window.addEventListener('focus',()=>{if(!status?.emailVerified)check(true,true);
 window.addEventListener('pageshow',()=>{check(true,true);void loadNoticePolicies();});
 window.addEventListener('storage',e=>{if(e.key==='dm_email_verified'){try{const mark=JSON.parse(e.newValue||'null');if(mark?.student===who())check(true,true);}catch{}}});
 function emailSafe(){
- if(document.hidden||window.dmPapiNotices?.quietAnnouncements?.()||window.dmPapiNotices?.blocked())return false;
- const blockers='#dmRouteChoice,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmEmailVerification,#dmPlacementInvite,#dmEmailGuide,.game-modal-overlay,.dc-fullscreen-overlay.active,.yo-modal.acik,#bzPerde,#mlThemeList,#genelSonucOverlay,#dmLeagueMomentum,.dm-teacher-child';
+ if(document.hidden||window.dmTeacherPortalMode||window.dmPapiJourney?.active?.()||window.dmPapiNotices?.quietAnnouncements?.()||window.dmPapiNotices?.blocked()||document.documentElement.classList.contains('dm-game-playing'))return false;
+ const blockers='dialog[open],.kb-perde,#dmLevelUp,#dmPapiJourneyV2,#dmGoalAnnouncement,#dmWeeklyPanel,#dmRouteChoice,#dmPlacementExam,#dmStartPlacement,#dmStartingChoice,#dmEmailVerification,#dmPlacementInvite,#dmEmailGuide,.game-modal-overlay,.dc-fullscreen-overlay.active,.yo-modal.acik,#bzPerde,#mlThemeList,#genelSonucOverlay,#dmLeagueMomentum,.dm-teacher-child';
  return ![...document.querySelectorAll(blockers)].some(el=>{
    if(!el.isConnected||!el.getClientRects().length)return false;
    const style=getComputedStyle(el);
    return style.display!=='none'&&style.visibility!=='hidden'&&Number(style.opacity)!==0;
  });
 }
-async function tryEmail(fromGames=false){
- if(fromGames)emailGamesVisited=true;
- if(!emailGamesVisited||!ready()||emailPromptBusy||Date.now()<emailNextAt)return;
- if(window.dmCommunicationNoticeRules?.email_verification?.enabled===false)return;
- if(status?.emailVerified)return;
- if(!emailSafe())return;
- emailPromptBusy=true;const owner=who();
- try{if(!status||Date.now()-lastRead>120000)await check(true,true);if(owner!==who()||!status||status.emailVerified||!emailSafe())return;
-   if(gamesEmailShown){const claim=await api('memberReminderClaim',{kind:'email'});if(owner!==who()||!claim.show||!emailSafe())return;}
+async function tryEmail(){
+ if(!ready()||window.dmTeacherPortalMode||emailPromptBusy||!reminderDue())return;
+ if(window.dmCommunicationNoticeRules?.email_verification?.enabled===false||status?.emailVerified||!emailSafe())return;
+ emailPromptBusy=true;const owner=who(),session=localStorage.getItem('ing_token');
+ try{
+   if(!status||actor!==owner||Date.now()-lastRead>120000)await check(true,true);
+   if(owner!==who()||session!==localStorage.getItem('ing_token')||actor!==owner||!status||status.emailVerified||!emailSafe()||!reminderDue())return;
+   const claim=await api('memberReminderClaim',{kind:'email'});
+   if(owner!==who()||session!==localStorage.getItem('ing_token')||status?.emailVerified||!emailSafe()||!reminderDue())return;
+   if(!claim.show){emailNextAt=Date.now()+600000;return;}
    emailPrompt();
- }catch(e){console.warn('[E-posta hatırlatması]',e.message);}finally{emailPromptBusy=false;}
+ }catch(e){emailNextAt=Date.now()+120000;console.warn('[E-posta hatırlatması]',e.message);}finally{emailPromptBusy=false;}
 }
-document.addEventListener('click',e=>{if(e.target.closest('[data-ekran="tab-aktiviteler"]'))setTimeout(()=>void tryEmail(true),350);},true);
-setInterval(()=>{if(emailGamesVisited&&Date.now()>=emailNextAt)void tryEmail();},20000);
-document.addEventListener('dm:login',()=>{window.dmCommunicationNoticeRules=null;noticePolicyReadAt=0;void loadNoticePolicies();gamesEmailShown=false;emailGamesVisited=false;emailNextAt=0;clearTimeout(welcomeTimer);welcomeOwner='';actor='';status=null;window.dmMemberBadgeStatus=null;dismissedRoute=false;setTimeout(check,500);});
+setInterval(()=>{void tryEmail();},20000);
+document.addEventListener('dm:login',()=>{window.dmCommunicationNoticeRules=null;noticePolicyReadAt=0;void loadNoticePolicies();reminderOwner='';emailNextAt=0;clearTimeout(welcomeTimer);welcomeOwner='';actor='';status=null;window.dmMemberBadgeStatus=null;dismissedRoute=false;setTimeout(check,500);});
 const oldLogout=window.cikisYap;window.cikisYap=function(){persist();clearTimeout(flushTimer);for(const id of ['dmRouteChoice','dmPapiTour','dmPapiFirstStart','dmWordReview','dmEmailVerification','dmEmailVerifyBanner','dmPlacementInvite','dmPlacementExam','dmStartPlacement','dmStartingChoice'])$(id)?.remove();document.body.classList.remove('dm-papi-preview','dm-papi-notices-paused');const result=oldLogout?.apply(this,arguments);Promise.resolve(result).then(()=>{if(!localStorage.getItem('ing_token')){$('panel-alani').style.display='none';$('login-container').style.display='block';document.querySelectorAll('.dc-fullscreen-overlay.active').forEach(x=>x.classList.remove('active'));}});return result;};
 setTimeout(()=>{installScoreHook();check();},700);
 })();

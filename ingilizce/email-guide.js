@@ -32,7 +32,7 @@
    ['Doğrulama bağlantısına dokun','DijiMedu e-postasındaki doğrulama bağlantısını aç.']
   ]}
  };
- let screen=null,provider='',step=0,previous=null,owner='',resending=false,checking=false,lastStatus=null,signupPending='';
+ let screen=null,guideSource='',provider='',step=0,previous=null,owner='',resending=false,checking=false,lastStatus=null,signupPending='';
  const providerIcon=p=>'<span aria-hidden="true" class="deg-brand deg-'+p+'">'+providers[p].badge+'</span>';
  function status(msg,type=''){const el=screen?.querySelector('[data-eg-status]');if(el){el.textContent=msg;el.dataset.kind=type;}}
  function api(islem,payload={}){const endpoint=typeof apiURL==='string'?apiURL:'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api';return fetch(endpoint,{
@@ -50,7 +50,8 @@
  function renderChooser(){
   provider='';step=0;
   const wrap=screen.querySelector('[data-eg-content]');
-  wrap.innerHTML='<div class="deg-hello"><h2>E-postanı doğrulayalım!</h2><p>Sana bir doğrulama e-postası gönderdik. Bulamazsan Papi ile beraber bulalım.</p></div>'+
+  const noEmail=guideSource==='reminder'&&window.dmMemberBadgeStatus&&!window.dmMemberBadgeStatus.email;
+  wrap.innerHTML='<div class="deg-hello"><h2>E-postanı doğrulayalım!</h2><p>'+(noEmail?'Hesabını güvenceye almak için kişisel bilgilerden e-posta adresini ekleyebilirsin.':guideSource==='reminder'?'Hesabını güvende tutmak için e-postanı doğrulayabilirsin. Papi sana yardımcı olacak.':'Sana bir doğrulama e-postası gönderdik. Bulamazsan Papi ile beraber bulalım.')+' Hesabını kullanmaya devam edebilirsin.</p></div>'+
     '<div class="deg-provider-box"><strong>💡 E-postam gelmedi, ne yapacağım?</strong><small>Kullandığın uygulamayı seç, sana adım adım gösterelim.</small>'+
     Object.keys(providers).map(p=>'<button type="button" class="deg-provider" data-eg-provider="'+p+'">'+providerIcon(p)+'<span>'+providers[p].title+'</span><b aria-hidden="true">›</b></button>').join('')+'</div>'+
     '<button type="button" class="deg-main" data-eg-app-open>✉ E-posta uygulamasını aç</button>'+
@@ -104,7 +105,7 @@
  }
  function open(source='help'){
   if(!document.body)return;
-  close();previous=document.activeElement;
+  close();guideSource=source;previous=document.activeElement;
   owner=account();screen=document.createElement('div');screen.id='dmEmailGuide';screen.className='deg-overlay';
   screen.innerHTML='<section class="deg-dialog" role="dialog" aria-modal="true" aria-labelledby="degTitle">'+
    '<div class="deg-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><div><b>DijiMedu</b><h1 id="degTitle">E-posta doğrulama yardımı</h1><span>Papi sana yardımcı olacak 💚</span></div><button type="button" class="deg-close" aria-label="Rehberi kapat">×</button></div>'+
@@ -120,7 +121,7 @@
    }
   });
   screen.querySelector('.deg-close').onclick=close;screen.querySelector('[data-eg-later]').onclick=close;
-  document.body.appendChild(screen);renderChooser();
+  document.body.appendChild(screen);renderChooser();document.dispatchEvent(new Event('dm:email-guide-opened'));
   if(source==='signup')status('Kayıt tamamlandı! Veli e-postanı doğrulamak için bu adımları izleyebilirsin.','info');
   screen.querySelector('.deg-close').focus({preventScroll:true});
  }

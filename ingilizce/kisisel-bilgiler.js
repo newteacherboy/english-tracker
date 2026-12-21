@@ -66,22 +66,21 @@
     const returnView=window.dmViewHistory?.capture();stilEkle();
     document.querySelectorAll(".kb-perde").forEach(x => x.remove());
     const perde = document.createElement("div");
-    const combined=!secenek.zorunlu&&!window.dmGuestMode&&!window.dmTeacherPortalMode;
+    const combined=!window.dmGuestMode&&!window.dmTeacherPortalMode;
     perde.className = "kb-perde"+(combined?" kb-combined":"");
     perde.setAttribute("role", "dialog"); perde.setAttribute("aria-modal", "true"); perde.setAttribute("aria-labelledby", "kbBaslik");
-    const headerMarkup = '<header class="kb-bas"><h3 id="kbBaslik" tabindex="-1">'+(combined?'Profilimi düzenle':'Kişisel Bilgiler')+'</h3><button type="button" class="kb-x" aria-label="Geri dön"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></header>';
+    const headerMarkup = '<header class="kb-bas"><h3 id="kbBaslik" tabindex="-1">'+(combined?'Profilimi düzenle':'Kişisel Bilgiler')+'</h3><button type="button" class="kb-x" aria-label="Kişisel bilgileri kapat"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button></header>';
     perde.innerHTML = '<div class="kb-kutu">'+headerMarkup+'<div class="kb-yukleniyor">Bilgilerin yükleniyor…</div></div>';
     document.body.appendChild(perde);
     let removeAvatarListener=()=>{};
-    const kapat = (force=false) => { if(force!==true && secenek.zorunlu && window.dmContactFrozen)return; removeAvatarListener();perde.remove();window.dmViewHistory?.leave(perde); document.removeEventListener("keydown", esc);document.removeEventListener('dm:contact-exit',forceClose); };
+    const kapat = (force=false) => { removeAvatarListener();perde.remove();window.dmViewHistory?.leave(perde); document.removeEventListener("keydown", esc);document.removeEventListener('dm:contact-exit',forceClose); };
     const forceClose=()=>kapat(true);
     const logout=()=>{if((localStorage.getItem('ing_token')||'')!==ownerToken){forceClose();return;}if(!window.dmContactPolicy?.logout(ownerToken))window.cikisYap?.();};
     document.addEventListener('dm:contact-exit',forceClose);
-    const esc = e => { if(document.querySelector('dialog.dm-papi-profile[open]'))return; if (e.key === "Escape") kapat(); if(e.key==='Tab' && secenek.zorunlu && window.dmContactFrozen){const list=[...perde.querySelectorAll('button:not([hidden]):not([disabled]),input:not([readonly]),select')];const first=list[0],last=list[list.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}} };
+    const esc = e => { if(document.querySelector('dialog.dm-papi-profile[open]')||document.getElementById('dmEmailGuide'))return; if (e.key === "Escape") kapat(); };
     window.dmViewHistory?.track(perde,{parent:returnView,close:kapat});document.addEventListener("keydown", esc);
     perde.addEventListener("click", e => { if (e.target === perde) kapat(); });
     perde.querySelector(".kb-x").onclick = kapat;
-    if(secenek.zorunlu)perde.querySelector('.kb-x').hidden=true;
 
     const d = await istek({ islem: "kisiselBilgilerim" });
     if(!perde.isConnected||(localStorage.getItem('ing_token')||'')!==ownerToken)return;
@@ -147,12 +146,12 @@
       const contact=wrapDetails(body.querySelector('#kbContactTitle').closest('.kb-grup'),'İletişim bilgileri');
       if(!d.email)contact.open=true;
     }
-    actions.append(saveButton);
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='kb-cikis';cancel.textContent='Şimdilik kapat';cancel.onclick=()=>kapat();
+    actions.append(cancel,saveButton);
     footer.append(feedback,actions);
     kutu.append(body,footer);
     try { document.activeElement?.blur?.(); } catch {}
     kutu.querySelector(".kb-x").onclick = kapat;
-    if(secenek.zorunlu)kutu.querySelector('.kb-x').hidden=true;
 
     const $ = id => kutu.querySelector("#" + id);
     let mevcut = d, sifreZorunlu = false, teacherRequest = null, teacherBusy = false;
@@ -323,7 +322,6 @@
       }
       if (!perde.isConnected || (localStorage.getItem('ing_token')||'') !== ownerToken) return;
       try{await saveAvatar();if(sameAccount())mesaj('Değişikliklerin kaydedildi.','tamam');}catch(e){if(sameAccount())mesaj('Kişisel bilgilerin kaydedildi; avatar kaydedilemedi. '+(e.message||''),'hata');}finally{if(sameAccount()){b.disabled=false;b.textContent='Değişiklikleri kaydet';}}
-      if(secenek.zorunlu) { window.dmContactFrozen=false; kapat(); }
     };
     $("kbBaslik").focus({preventScroll:true});
   };
