@@ -1,0 +1,14 @@
+.dm-avatar-level[data-legend]{isolation:isolate;position:relative;overflow:visible}
+.dm-avatar-level[data-legend]::after{content:"";position:absolute;inset:-24%;pointer-events:none;background:url(legend-frame.webp) var(--frame-x) var(--frame-y)/300% 313.5% no-repeat;mask:radial-gradient(ellipse,transparent 35%,black 40%,black 60%,transparent 71%);mix-blend-mode:screen;z-index:2}
+.dm-avatar-level[data-legend]>.dm-mini-level{z-index:3}
+.dm-avatar-level[data-legend="6"]::after,.dm-avatar-level[data-legend="5"]::after{animation:dmAura 3s ease-in-out infinite}
+@keyframes dmAura{50%{filter:brightness(1.25) drop-shadow(0 0 3px #df9aff)}}
+@media(prefers-reduced-motion:reduce){.dm-avatar-level[data-legend]::after{animation:none}}
+#profilAlan .user-header-bar.dmLegendDiamond{background:linear-gradient(112deg,#102e81,#1388bb 55%,#2445a9)!important}
+#profilAlan .user-header-bar.dmLegendCard{background:radial-gradient(ellipse at 90% 20%,#a71f93,transparent 48%),linear-gradient(125deg,#171149,#472c89)!important;box-shadow:inset 0 0 0 2px #ffd879,0 4px 17px #6831ae66!important}
+#profilAlan .dmLegendName #ogrenciAdiText{color:transparent!important;background:linear-gradient(100deg,#ffcf5e,#fff,#ffe795,#ffcf5e);background-size:200%;background-clip:text;animation:dmName 3s linear infinite}
+@keyframes dmName{to{background-position:200%}}
+body.dmLegendEntrance .dm-match-wait::after{position:absolute;inset:0;content:"";pointer-events:none;background:linear-gradient(115deg,transparent 25%,#ffd5576b 45%,#fffad4 50%,transparent 70%);animation:dmEntry 1.1s both;z-index:5}
+@keyframes dmEntry{from{transform:translateX(-100%)}to{transform:translateX(100%);opacity:0}}
+#dmLegendLink{border:none;background:#261344;color:#ffe89a;font:800 12px system-ui;padding:7px 12px;border-radius:15px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){#profilAlan .dmLegendName #ogrenciAdiText,body.dmLegendEntrance .dm-match-wait::after{animation:none;content:none}}

@@ -2,6 +2,7 @@
   'use strict';
   const thresholds=[0,40,100,180,300,480,720,1040,1450,1950,2550,3250,4050,4950,5950];
   for(let gap=1050;thresholds.length<30;gap+=50)thresholds.push(thresholds.at(-1)+gap);/* 30. seviyeden sonra her seviye belirgin şekilde daha fazla XP ister. */for(let gap=2400;thresholds.length<40;gap+=400)thresholds.push(thresholds.at(-1)+gap);
+  for(let gap=15000;thresholds.length<100;gap+=1000)thresholds.push(thresholds.at(-1)+gap);
   /* Bir oyun turu en iyi parkur durağından her zaman 20 XP az kazandırır (sunucu: dm_game_xp_cap). */
   const PARKUR_XP_MAX=192,GAME_XP_MAX=PARKUR_XP_MAX-20,GAME_BASE_XP=80;
   const positive=n=>Number.isFinite(Number(n))?Math.max(0,Math.trunc(Number(n))):0;
@@ -22,7 +23,7 @@
   function parkurBaseXp(stars){
     return [0,42,48,60][Math.min(3,Math.max(1,positive(stars)))];
   }
-  function progress(xp){xp=positive(xp);let index=0;while(index<39&&xp>=thresholds[index+1])index++;
+  function progress(xp){xp=positive(xp);let index=0;while(index<thresholds.length-1&&xp>=thresholds[index+1])index++;
     const next=thresholds[index+1]??null;
     return {level:index+1,xp,start:thresholds[index],next,remaining:next===null?0:next-xp,ratio:next===null?1:(xp-thresholds[index])/(next-thresholds[index])};
   }
