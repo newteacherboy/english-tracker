@@ -187,7 +187,13 @@ function playLevelEnergy(el,reward,close,later,reduced){
  }
  requestAnimationFrame(tick);
 }
+// Keep one owner of the screen, including the energy refill and handoff.
+let milestone=null, resumeAt=0;
+const legendsActive=()=>window.dmLegendBusy?.()||!!document.getElementById('dmLegendFrame');
+window.dmLevelBusy=()=>!!(pending||milestone||document.getElementById('dmLevelUp'))||
+ performance.now()<resumeAt||(ready()&&actor===who()&&level()>baseline);
 function celebrate(from,to,preview=false){
+ if(legendsActive()||milestone||performance.now()<resumeAt||document.getElementById('dmLevelUp'))return;
  if(to>40 && window.dmLegendsOpen && !preview){window.dmLegendsOpen(to);return;}
  if(document.getElementById('dmLevelUp')||!C.levels[to-1])return;
  const info=C.levels[to-1],el=document.createElement('div');
@@ -320,7 +326,13 @@ function draw(t){
  };
  const observer=new MutationObserver(()=>{if(!el.isConnected)stop()});
  observer.observe(document.body,{childList:true});
- const close=()=>{takeEnergy();stop();el.remove();prior?.focus?.({preventScroll:true});if(!preview&&[5,10,20,30,40].includes(to))window.dmLegendsOpen?.(to)};
+ const close=()=>{
+  if(!el.isConnected)return;
+  takeEnergy();stop();el.remove();
+  resumeAt=performance.now()+350;
+  if(!preview&&[5,10,20,30,40].includes(to))milestone=to;
+  prior?.focus?.({preventScroll:true});
+ };
  dialog.oncancel=e=>{e.preventDefault();close()};
  root.querySelector('.skip').onclick=close;
  nextButton.onclick=()=>{
@@ -381,7 +393,14 @@ window.dmOtomatikAkisAc=function(parkuraDon){if(!student()||allowed('akis'))retu
 const progressOpen=()=>{const b=document.getElementById('dmLevelBadge');if(b)b.onclick=panel;window.dmProgressPanel=Object.assign(window.dmProgressPanel||{},{open:panel});};
 const originalFetch=window.fetch;window.fetch=async function(url,opt){const owner=who(),r=await originalFetch.apply(this,arguments);if(opt?.body&&typeof opt.body==='string'&&opt.body.includes('"dersTestSonucKaydet"')&&r.ok){r.clone().json().then(d=>{if(owner!==who())return;if(d.eklenenEnerji>0){window.headerEnerjiGoster?.(d.enerjiKalan,d.enerjiMax);toast('📘 İlk başarılı ders: +'+d.eklenenEnerji+' enerji');}refresh(true);}).catch(()=>{});}return r;};
 const gamePlaying=()=>document.documentElement.classList.contains('dm-game-playing');
-setInterval(()=>{if(document.hidden||gamePlaying())return;install();progressOpen();const name=ready()?who():'';if(name!==actor){leagueData=[];document.getElementById('dmLevelUp')?.remove();document.getElementById('dmChestPanel')?.remove();actor=name;status=null;lastRefresh=0;baseline=name?level():0;pending=null;levelEnergy=null;energyChecked=0;}const key=[name,level(),status?.feed,JSON.stringify(status?.lessons||{}),!!window.dmPapiTour?.preview()].join('|');if(key!==paintKey){paintKey=key;queuePaint();}if(!name)return;refresh();const now=level();if([5,10,14].includes(now)){const k='dm_store_hint:'+actor+':'+now;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');toast('🪙 Altınların birikiyor! Mağazadaki başlangıç ürünlerini şimdi keşfedebilirsin.');}}if(now>baseline){pending={from:pending?.from??baseline,to:now};baseline=now;refresh(true);}if(pending&&!window.dmPapiJourney?.active?.()&&!window.dmPapiNotices?.blocked()&&!document.hidden&&!document.getElementById('dmLevelUp')&&!Array.from(document.querySelectorAll('#genelSonucOverlay,#dmGoalAnnouncement,#dmWeeklyPanel')).some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')){const p=pending;pending=null;celebrate(p.from,p.to);}},1000);
+setInterval(()=>{if(document.hidden||gamePlaying())return;install();progressOpen();const name=ready()?who():'';if(name!==actor){leagueData=[];document.getElementById('dmLevelUp')?.remove();document.getElementById('dmChestPanel')?.remove();actor=name;status=null;lastRefresh=0;baseline=name?level():0;pending=null;milestone=null;resumeAt=0;levelEnergy=null;energyChecked=0;}const key=[name,level(),status?.feed,JSON.stringify(status?.lessons||{}),!!window.dmPapiTour?.preview()].join('|');if(key!==paintKey){paintKey=key;queuePaint();}if(!name)return;refresh();const now=level();if([5,10,14].includes(now)){const k='dm_store_hint:'+actor+':'+now;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');toast('🪙 Altınların birikiyor! Mağazadaki başlangıç ürünlerini şimdi keşfedebilirsin.');}}if(now>baseline){pending={from:pending?.from??baseline,to:now};baseline=now;refresh(true);}if((pending||milestone)&&!legendsActive()&&performance.now()>=resumeAt&&!window.dmPapiJourney?.active?.()&&!window.dmPapiNotices?.blocked()&&!document.hidden&&!document.getElementById('dmLevelUp')&&!Array.from(document.querySelectorAll('#genelSonucOverlay,#dmGoalAnnouncement,#dmWeeklyPanel')).some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')){
+ // Consume only when the previous ceremony has left the DOM. Keep later XP queued.
+ if(milestone){
+  if(!window.dmLegendsOpen||window.dmLegendsOpen(milestone)!==false)milestone=null;
+  return;
+ }
+ const p=pending;pending=null;celebrate(p.from,p.to);
+}},1000);
 function queuePaint(){if(paintFrame||gamePlaying())return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(gamePlaying())return;install();paint();progressOpen();});}
 // Newly mounted controls need a gate once, not a full-document scan every 700 ms.
 if(typeof MutationObserver==='function')new MutationObserver(records=>{if(gamePlaying())return;if(records.some(r=>[...r.addedNodes].some(n=>n.nodeType===1&&(n.matches?.('button,[onclick],[data-dm-goals],[data-social]')||n.querySelector?.('button,[onclick],[data-dm-goals],[data-social]')))))queuePaint();}).observe(document.getElementById('panel-alani')||document.body,{childList:true,subtree:true});

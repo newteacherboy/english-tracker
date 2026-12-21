@@ -1,15 +1,21 @@
 (() => {
   let frame, actor, inFlight=null, play=0;
   const current=()=>localStorage.getItem('ing_token');
-  const close=()=>{frame?.remove();frame=null;actor=null};
+  let resumeAt=0;
+  window.dmLegendBusy=()=>!!frame||performance.now()<resumeAt;
+  const close=()=>{
+    if(frame)resumeAt=performance.now()+350;
+    frame?.remove();frame=null;actor=null;play=0;
+  };
   window.dmLegendsOpen=(n=0)=>{
-    if(frame)return;
+    if(frame||document.getElementById('dmLevelUp'))return false;
+    if(n==='welcome'&&(window.dmLevelBusy?.()||window.dmLegendBusy()))return false;
     actor=current(); play=n;
     frame=document.createElement('iframe');
     frame.id='dmLegendFrame';frame.allow='web-share';frame.title='Efsaneler Yolculuğu';
     frame.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;background:#100a2e;z-index:2147483647';
     frame.src='legends.html?app&v=1222c';
-    document.body.append(frame);
+    document.body.append(frame);return true;
   };
   document.addEventListener('dm:login',close);document.addEventListener('dm:logout',close);
   window.addEventListener('message',async e=>{
@@ -72,7 +78,7 @@ window.dmLegendDecorate=function(l,xp){
  const token=()=>localStorage.getItem('ing_token');
  const visible=el=>el&&el.getClientRects().length&&getComputedStyle(el).visibility!=='hidden';
  function available(){
-   if(document.hidden||window.dmGuestMode||window.dmTeacherPortalMode||
+   if(window.dmLevelBusy?.()||window.dmLegendBusy()||document.hidden||window.dmGuestMode||window.dmTeacherPortalMode||
      typeof aktifOgrenciAdi==='undefined'||!aktifOgrenciAdi||aktifOgrenciAdi.toLowerCase()==='teacher'||
      (typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)||
      !visible(document.getElementById('panel-alani'))||!window.supabaseClient?.rpc||
@@ -89,7 +95,7 @@ window.dmLegendDecorate=function(l,xp){
     const {data,error}=await window.supabaseClient.rpc('dm_legend_welcome',{p_token:key,p_seen:false});
     if(error||key!==token())return;
     if(data===false){done=true;return}
-    if(data===true&&available()){window.dmLegendsOpen('welcome');next=Date.now()+90000}
+    if(data===true&&available()&&window.dmLegendsOpen('welcome'))next=Date.now()+90000;
    }catch{}finally{checking=false}
  }
  document.addEventListener('dm:legend-welcomed',()=>{done=true});
