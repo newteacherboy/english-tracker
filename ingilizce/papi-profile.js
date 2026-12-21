@@ -90,6 +90,8 @@
         }
         if (owner !== account()) { panel.close(); return; }
         if (!response.ok || !data.ok || !data.yo?.karakter || action === 'select' && data.yo.karakter.papi !== selected || first && (!data.yo.karakter.papi || !data.yo.karakter.cins)) throw Error(data.mesaj || 'Papi işlemi tamamlanamadı.');
+        if(action==='select')await window.dmResetLegend?.();
+        if(owner!==account())return;
         state().karakter = data.yo.karakter;
         if (data.yo.karakter.papi === 'character') state().profilKrk = '';
         window.dmApplyRewardState?.(data.yo, owner);

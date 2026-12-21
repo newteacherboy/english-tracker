@@ -172,7 +172,7 @@
       if(!sameAccount())return;
       if(!result.ok||result.yo?.karakter?.papi!==avatarId)throw Error(result.mesaj||'Avatar kaydedilemedi.');
       if(typeof yo!=='undefined'&&yo)yo.karakter=result.yo.karakter;
-      selectedAvatar=avatarId;window.dmApplyRewardState?.(result.yo,owner);window.yoAvatarUygula?.();window.dmStoreFront?.refresh?.();drawAvatar();
+      await window.dmResetLegend?.();if(!sameAccount())return;selectedAvatar=avatarId;window.dmApplyRewardState?.(result.yo,owner);window.yoAvatarUygula?.();window.dmStoreFront?.refresh?.();drawAvatar();
     }
 
     function renderTeacherChange() {

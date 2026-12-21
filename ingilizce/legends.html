@@ -41,6 +41,19 @@ dialog{background:radial-gradient(ellipse at top,#37215e,#100c26);border:1px sol
 @media(prefers-reduced-motion:reduce){.treasure *,.treasure,#modal,.playing #stage{animation-delay:0s!important;animation-duration:.001s!important}}
 
 @media(max-width:365px){#stage{margin-inline:-11px}.demo button{padding:7px 6px}main{padding-inline:11px}.row{font-size:12px}.cta{padding:10px}.tile{min-width:84px}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+#post{display:block;margin:auto;width:min(100%,30dvh,291px);border-radius:16px}
+#storyline,#wins{position:relative;gap:6px;scrollbar-width:thin}
+#storyline button,#wins button{display:grid;justify-items:center;gap:5px;flex:none;padding:8px 7px;margin:0}
+#storyline button.sel{background:#6b45bb;border-color:#ffe698}
+#modal:has(#post){width:min(98vw,440px);padding:10px 12px}
+#modal:has(#post) h2{font-size:18px}
+#modal:has(#post) .sm{margin:8px 0}
+#modal:has(#post) button{font-size:13px}
+#modal:has(#wins) .treasure{width:min(35vw,18dvh)}
+#modal:has(#wins) .treasure .lp-face{max-width:45%}
+#modal:has(#wins) button{font-size:12px}
+body.waiting main>*:not(header):not(dialog){visibility:hidden}
+body.waiting main:after{content:'✦';position:absolute;top:42%;left:48%;color:#ffdf91;font-size:34px;animation:lpOrbit 2s linear infinite}
 </style><link rel="stylesheet" href="legend-avatar.css">
 <main><header><button id=back aria-label="Geri">‹</button><div class=center><div class=cap>DİJİ-MEDU</div><h1>Efsaneler Yolculuğu</h1></div><button id=sound aria-label="Ses aç veya kapat">♫</button></header>
 <div id=stage><canvas id=hero></canvas><button class=arrow id=prev aria-label="Önceki">‹</button><button class=arrow id=next aria-label="Sonraki">›</button><button id=skip>Atla ›</button><div id=big></div></div>
@@ -51,7 +64,7 @@ dialog{background:radial-gradient(ellipse at top,#37215e,#100c26);border:1px sol
 <div class=rail id=rail></div><div id=info></div>
 <section class="demo box" id=demo><div class=row><b>Deneme modu</b><span id=wallet></span></div><p>Seviyeye atla ve ödülleri dene. Gerçek hesabın etkilenmez.</p><div class=row><button data-l=4>4</button><button data-l=9>9</button><button data-l=19>19</button><button data-l=29>29</button><button data-l=39>39</button><button data-l=40>40</button><button data-l=70>70</button><button data-l=99>99</button><button data-l=100>100</button><button id=reset>Sıfırla</button></div></section>
 <dialog id=modal></dialog></main>
-<script src="legend-avatar.js"></script><script src="progress-rules.js"></script>
+<script src="legend-avatar.js?v=1222c"></script><script src="progress-rules.js"></script>
 <script>
 const $=id=>document.getElementById(id),fmt=n=>n.toLocaleString('tr-TR'),T=DijiProgressRules.thresholds,
 names=['Usta','Büyük Usta','Elit','Efsane','Titan','Kozmik','Ölümsüz'],levels=[41,51,61,71,81,91,100],
@@ -59,7 +72,7 @@ colors=['#44ffb3','#62dfff','#ec98ff','#ff9744','#64baff','#ff91ff','#ffdd71'],d
 rank=l=>Math.max(0,levels.filter(x=>x<=l).length-1),
 prizes={45:'500 altın',50:'3 gün Premium Pro',55:'750 altın',60:'Elmas profil arka planı',65:'1.000 altın',70:'7 gün Premium Pro',75:'Hareketli kullanıcı adı',80:'Düello giriş animasyonu',85:'1.500 altın',90:'15 gün Premium Pro',95:'Efsanevi profil kartı',100:'Kral Papi, çerçeve, 30 gün Premium Pro ve sertifika'},
 prize=l=>prizes[l]||(levels.includes(l)?names[rank(l)]+' Papi ve çerçeve':'25 altın'),
-embedded=parent!==window && location.protocol.startsWith('http') && location.search==='?app',reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+embedded=parent!==window && new URLSearchParams(location.search).has('app'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let xp=113360,sel=0,tab=0,key=43,gold=0,days=0,taken=new Set(),pioneer=true,user='Papi',busy=false,muted=false,ac,run=0,started=0,duration=0,prior=0,after,token=0;
 const lvl=()=>DijiProgressRules.progress(xp).level,prestige=()=>Math.max(0,Math.floor((xp-T[99])/250000)),goal=()=>T[lvl()]??T[99]+(prestige()+1)*250000;
 function roman(n){let s='';for(let [a,b] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){s+=b.repeat(Math.floor(n/a));n%=a}return s}
@@ -114,7 +127,7 @@ function shelf(docs){
  if($('clearFace'))$('clearFace').onclick=()=>equip(0)
 }
 function portrait(n){
- popup(titleOf(n)+' Papi','<p>'+legendFace(n,'100px')+'</p><p class=sm>'+n+'. seviye · '+fmt(T[n-1])+' XP</p>'+['Profilim','Lig sıralaması','Takımım','Arkadaşlar ve düello'].map((v,i)=>'<div class=preview>'+legendFace(n,i===0?'46px':'31px')+'<span>'+v+'<br><small>'+titleOf(n)+' Papi</small></span></div>').join(''),'<button id=viewPapi>İzle</button>'+(n<=lvl()?'<button class=cta id=usePapi>'+(chosen===n?'Seçili':'Avatar yap')+'</button>':'<p class=sm>Bu Papi henüz kilitli.</p>'));
+ popup(titleOf(n)+' Papi','<p>'+legendFace(n,'100px')+'</p><p class=sm>'+n+'. seviye · '+fmt(T[n-1])+' XP</p>'+['Profilim','Lig sıralaması','Takımım','Arkadaşlar ve düello'].map((v,i)=>'<div class=preview>'+legendFace(n,i===0?'46px':'31px')+'<span>'+v+'<br><small>'+titleOf(n)+' Papi</small></span></div>').join(''),'<button id=viewPapi>İzle</button>'+(n<=lvl()?'<button class=cta id=usePapi>'+(chosen===n?'Seçili':'Avatar yap')+'</button>':'<p class=sm>'+unlockCopy(n)+'</p>'));
  if($('usePapi'))$('usePapi').onclick=()=>equip(n);
  $('viewPapi').onclick=()=>{$('modal').close();highlight(n);play(titleOf(n),true,null,sel)}
 }
@@ -134,7 +147,7 @@ function crest(ctx,n,x,y,size){
 async function certificate(n){
  await Promise.all([art.decode(),junior.decode()]);
  const locked=n>lvl();
- popup(n+'. Seviye Sertifikası','<canvas class=paper id=paper width=1800 height=1260></canvas><p class=sm>'+(locked?'Ön izleme · Bu seviyeye ulaşınca indirebilirsin.':embedded?'PNG · 1800 × 1260':'Örnek sertifika · 1800 × 1260')+'</p>','<button id=returnShelf>Belgeler</button>'+(locked?'':'<button class=cta id=download>PNG indir</button>'));
+ popup(n+'. Seviye Sertifikası','<canvas class=paper id=paper width=1800 height=1260></canvas><p class=sm>'+(locked?unlockCopy(n):embedded?'PNG · 1800 × 1260':'Örnek sertifika · 1800 × 1260')+'</p>','<button id=returnShelf>Belgeler</button>'+(locked?'':'<button class=cta id=download>PNG indir</button>'));
  let canvas=$('paper'),c=canvas.getContext('2d'),a=allLevels.indexOf(n),ink=['#573787','#19479b','#12634a','#164193','#98284a','#065346','#0f5482','#642392','#9c3715','#183b86','#362278','#26194f'][a];
  c.fillStyle=ink;c.fillRect(0,0,1800,1260);
  const gold=c.createLinearGradient(0,0,1800,1260);['#ad6314','#ffe89a','#c78021','#fff5b4','#ac6318'].forEach((v,i)=>gold.addColorStop(i/4,v));
@@ -160,6 +173,52 @@ async function certificate(n){
  $('returnShelf').onclick=()=>shelf(true);
  if($('download'))$('download').onclick=()=>canvas.toBlob(blob=>{const url=URL.createObjectURL(blob),a=document.createElement('a');a.download='DijiMedu-Seviye-'+n+'.png';a.href=url;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)})
 }
+const unlockCopy=n=>titleOf(n)+' Papi’yi kazanmak için '+n+'. seviyeye ulaş. '+fmt(Math.max(0,T[n-1]-xp))+' XP kaldı!';
+function story(n=earned()||5){
+ const locked=n>lvl();
+ popup('Hikâye paylaş','<div id=storyline class=rail>'+allLevels.map(v=>'<button data-post="'+v+'" class="'+(v===n?'sel':'')+'" aria-label="'+titleOf(v)+', seviye '+v+'">'+legendFace(v,'38px')+'<small>'+v+'</small></button>').join('')+'</div><canvas id=post width=1080 height=1920></canvas><p class=sm role=status id=postHint></p>',
+ locked?'<button id=earnedList>Avatarlarım</button>':'<button id=savePost disabled>PNG indir</button><button id=sharePost disabled class=cta>Paylaş</button>');
+ const strip=$('storyline'),btn=strip.querySelector('.sel');
+ strip.scrollLeft=btn.offsetLeft-strip.offsetLeft-strip.clientWidth/2+btn.clientWidth/2;
+ strip.onclick=e=>{const b=e.target.closest('button');if(b)story(+b.dataset.post)};
+ $('postHint').textContent=locked?unlockCopy(n):'Hikâyen hazır. Paylaşabilir veya telefonuna kaydedebilirsin.';
+ if(locked)$('earnedList').onclick=()=>shelf(false);
+ const canvas=$('post'),c=canvas.getContext('2d'),accent=['#ffce69','#60dbff','#92ffa7','#73bdff','#ff858d',...colors][allLevels.indexOf(n)];
+ const bg=c.createRadialGradient(540,842,60,540,842,1160);bg.addColorStop(0,accent);bg.addColorStop(.47,early.includes(n)?'#423476':dark[rank(n)]);bg.addColorStop(1,'#100d32');c.fillStyle=bg;c.fillRect(0,0,1080,1920);
+ function line(v,y,size,color='#fff'){c.textAlign='center';c.font='900 '+size+'px system-ui';c.fillStyle=color;c.fillText(v,540,y,942)}
+ c.strokeStyle=accent+'80';c.lineWidth=4;c.beginPath();c.roundRect(42,44,996,1832,76);c.stroke();
+ for(let i=0;i<74;i++){let x=(i*977)%942+69,y=(i*171)%1640+140;if(y<490||y>1280)continue;c.fillStyle=i%2?'#fff9':accent;c.font=(14+i%5*8)+'px serif';c.fillText('✦',x,y)}
+ line('D İ J İ    •    M E D U',234,45,accent);
+ line(locked?'Sıradaki hedefim':'Seviye '+n,392,115);
+ line(locked?'SEVİYE  '+n:'E F S A N E L E R   Y O L C U L U Ğ U',478,38,accent);
+ for(let i=0;i<3;i++){c.beginPath();c.ellipse(540,1218,350+i*44,54+i*14,0,0,2*Math.PI);c.strokeStyle=accent+(i===0?'c0':'55');c.stroke()}
+ c.save();if(locked)c.filter='grayscale(75%) brightness(.66)';crest(c,n,540,867,705);c.restore();
+ line(titleOf(n)+' Papi',1452,94);
+ line(locked?'Henüz kilitli':'Koleksiyonuma katıldı!',1560,54,accent);
+ line(locked?fmt(T[n-1]-xp)+' XP kaldı':'dijimedu.com',1730,42);
+ if(locked)return;
+ canvas.toBlob(blob=>{
+  if(!canvas.isConnected||!blob)return;
+  const file=new File([blob],'DijiMedu-Papi-'+n+'.png',{type:'image/png'});
+  const save=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)};
+  $('savePost').disabled=false;$('savePost').onclick=save;
+  if(navigator.canShare?.({files:[file]})){
+   $('sharePost').disabled=false;$('sharePost').onclick=async()=>{try{await navigator.share({files:[file],title:'Diji-Medu'})}catch(e){if(e.name!=='AbortError'&&canvas.isConnected)$('postHint').textContent='Paylaşım açılamadı. PNG olarak indirebilirsin.'}}
+  }else{$('sharePost').hidden=true;$('savePost').className='cta';$('postHint').textContent='PNG olarak indirip hikâyende paylaşabilirsin.'}
+ },'image/png')
+}
+function welcome(){
+ const unlocked=allLevels.filter(v=>v<=lvl()),n=earned();if(!n)return;
+ highlight(n);
+ play(titleOf(n)+' Papi',true,()=>{
+  popup('Ödüllerin seni bekliyor!',treasure(n)+'<p class=sm>'+unlocked.length+' Papi ve '+unlocked.length+' sertifika kazandın.</p><div class=rail id=wins>'+unlocked.slice().reverse().map(v=>'<button data-win="'+v+'">'+legendFace(v,'46px')+'<small>Sv. '+v+'</small></button>').join('')+'</div>','<button class=seal id=goA>Avatarlarım</button><button id=goD>Sertifikalarım</button><button id=goS>Hikâye paylaş</button>');
+  $('goA').onclick=()=>shelf(false);$('goD').onclick=()=>shelf(true);$('goS').onclick=()=>story();
+  $('wins').onclick=e=>{let b=e.target.closest('[data-win]');if(b)portrait(+b.dataset.win)};
+  $('ok').textContent='Kapat';$('ok').onclick=()=>$('back').click();
+  parent.postMessage({legends:'seen'},location.origin)
+ },rank(n))
+}
+
 function treasure(n){
  let stars=Array.from({length:19},(_,i)=>'<u style="--start:'+(0.7+i*.024)+'s;--dx:'+Math.sin(i*2.4)*135+'px;--dy:'+(-50-(i*53)%110)+'px">✦</u>').join('');
  return '<div class=treasure><i></i><em></em><span>'+legendFace(n,'78px')+'</span><b></b>'+stars+'</div>'
@@ -211,7 +270,7 @@ function wings(k,t,p){
  }
 }
 function paint(ms){
- requestAnimationFrame(paint);if(!W||!sprites.length||document.hidden||ms-last<(run?16:reduced?500:32))return;last=ms;
+ requestAnimationFrame(paint);if((!run&&document.getElementById("modal").open)||!W||!sprites.length||document.hidden||ms-last<(run?16:reduced?500:32))return;last=ms;
  let t=reduced?0:ms/1000,p=run?Math.min(1,(ms-started)/duration):1,k=run&&p<.33?prior:sel,c=colors[k],h=Math.min(H*(run?.54:.99),W*.78,470),u=h/300;
  g.setTransform(scale,0,0,scale,0,0);g.clearRect(0,0,W,H);g.translate(W/2,H/2);g.scale(u,u);g.globalCompositeOperation='lighter';
  glow(0,0,214,dark[k]+'90');
@@ -265,9 +324,15 @@ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;if(i
 document.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{let n=+b.dataset.l;xp=T[n-1];key=Math.max(41,n);tab=0;taken=new Set(Array.from({length:n-40},(_,i)=>i+41));gold=days=0;chosen=0;pioneer=n>=40;highlight(earned()||5);scrollTo(0,0)});
 $('reset').onclick=()=>location.reload();
 if(embedded){
- $('demo').hidden=true;$('advance').disabled=$('claim').disabled=true;
+ document.body.classList.add('waiting');$('demo').hidden=true;$('advance').disabled=$('claim').disabled=true;
  addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;let d=e.data;busy=false;
  if(d.error){popup('Bağlantı kurulamadı','<p>Ödül durumunu kontrol etmek için ekranı yeniden aç.</p>');return}
- if(d.equipped!==undefined){selected(d.equipped);return}chosen=d.choice??chosen;xp=Number(d.xp);pioneer=d.pioneer;user=d.name;taken=new Set(d.taken);key=Math.min(100,Math.max(41,lvl()+1));$('advance').disabled=$('claim').disabled=false;highlight(earned()||5);if(d.claimed?.length)received(d.claimed);else if(d.play)play(allLevels.includes(lvl())?titleOf(lvl()):'Seviye '+lvl(),allLevels.includes(lvl()),()=>gift(lvl()),rank(lvl()-1))});parent.postMessage({legends:'ready'},location.origin)
+ document.body.classList.remove('waiting');if(d.equipped!==undefined){selected(d.equipped);return}chosen=d.choice??chosen;xp=Number(d.xp);pioneer=d.pioneer;user=d.name;taken=new Set(d.taken);key=Math.min(100,Math.max(41,lvl()+1));$('advance').disabled=$('claim').disabled=false;highlight(earned()||5);if(d.claimed?.length)received(d.claimed);else if(typeof d.play==='string'){
+  Promise.all([art.decode(),junior.decode()]).then(()=>requestAnimationFrame(()=>{
+    if(d.play==='story')story();
+    else if(d.play==='welcome')welcome();
+    else if(d.play==='docs'||d.play==='avatars')shelf(d.play==='docs');
+  })).catch(()=>popup('Görseller yüklenemedi','<p>Bağlantını kontrol edip tekrar dene.</p>'));
+ }else if(d.play)play(allLevels.includes(lvl())?titleOf(lvl()):'Seviye '+lvl(),allLevels.includes(lvl()),()=>gift(lvl()),rank(lvl()-1))});parent.postMessage({legends:'ready'},location.origin)
 }else drawUI()
 </script></html>

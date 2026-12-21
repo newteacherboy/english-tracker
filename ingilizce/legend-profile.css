@@ -12,3 +12,11 @@ body.dmLegendEntrance .dm-match-wait::after{position:absolute;inset:0;content:""
 @keyframes dmEntry{from{transform:translateX(-100%)}to{transform:translateX(100%);opacity:0}}
 #dmLegendLink{border:none;background:#261344;color:#ffe89a;font:800 12px system-ui;padding:7px 12px;border-radius:15px;cursor:pointer}
 @media(prefers-reduced-motion:reduce){#profilAlan .dmLegendName #ogrenciAdiText,body.dmLegendEntrance .dm-match-wait::after{animation:none;content:none}}
+
+#rtProfileBackdrop .dm-milestone-actions{display:flex;gap:8px;width:min(100%,345px)}
+#rtProfileBackdrop .dm-milestone-actions button{flex:1;min-height:38px;padding:5px 2px;border:1px solid #ffffff54;border-radius:14px;background:linear-gradient(155deg,#8444df,#5627bc);color:white;font:900 clamp(11px,3.3vw,14px) Nunito,system-ui,sans-serif;box-shadow:0 3px #44169a;cursor:pointer}
+#rtProfileBackdrop .dm-milestone-actions button:last-child{background:linear-gradient(155deg,#1762aa,#253c97);box-shadow:0 3px #112c78}
+#rtProfileBackdrop .dm-milestone-actions span{color:#ffe889}
+#rtProfileBackdrop .dm-centre-b-hero{height:auto!important}
+#rtProfileBackdrop .dm-centre-b-hero .dm-bm-story-cta{margin-top:3px}
+#rtProfileBackdrop .dm-centre-b-avatar.lp-owner{overflow:hidden}

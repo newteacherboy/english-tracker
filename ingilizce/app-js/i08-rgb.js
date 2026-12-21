@@ -281,23 +281,15 @@ function odulUret(k, o) {
   /* ================= KARAKTER AÇILIŞLARI ================= */
     const krkAcik = k => yoVar() && ((yo.krkSatin || []).includes(k.ad) || (yo.krkGoruldu || []).includes(k.ad) || yo.profilKrk === k.ad);
   /* ================= PROFİL KARAKTERİ ================= */
-  let profilHarita = {};
-  let orgKsvg = window.karakterSvg;
-  window.karakterSvg = function (isim, px, profile) {
-    let ad = kucuk(isim), secim = profile ? profile.profilKrk : ad === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '') ? (yoVar() ? yo.profilKrk : '') : profilHarita[ad];
-    const portrait = typeof orgKsvg === 'function' ? orgKsvg(isim, px, profile) : '';
-    if (portrait.startsWith('<img class="dm-papi-avatar"')) return portrait;
-    let k = secim && KRK.find(x => x.ad === secim);
-    if (k) return krkSVG(k, px).replace('<svg ', `<svg style="background:radial-gradient(circle at 50% 35%,#fff,${OYUNLAR[k.oyun][2]})" `);
-    return portrait || (window.dmStarterAvatar?.(isim, px)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
-  };
-  let orgHar = window.maTumVeriHaritasi;
-  if (typeof orgHar === 'function') window.maTumVeriHaritasi = async function () {
-    let h = await orgHar.apply(this, arguments);
-    Object.keys(h || {}).forEach(k => { if (h[k] && h[k].profilKrk) profilHarita[k] = h[k].profilKrk; });
-    return h;
-  };
 
+  const basePortrait=window.karakterSvg;
+  window.dmStarterAvatar=function(name,px){
+    const id=1+Array.from(String(name||'').toLocaleLowerCase('tr')).reduce((v,ch)=>(v*31+ch.codePointAt(0))>>>0,0)%6;
+    return '<img class="dm-papi-avatar" src="avatar-assets/papi/free-'+id+'.webp" width="'+Math.max(1,Math.min(512,Number(px)||48))+'" alt="Papi">';
+  };
+  window.karakterSvg=function(name,px,profile){
+    return basePortrait?.(name,px,profile)||window.dmStarterAvatar(name,px);
+  };
   /* ================= EKSTRA JOKER ================= */
   /* ================= MAĞAZA SEKMELERİ: ATÖLYE / KOLEKSİYON / SANDIKLAR ================= */
   let mgSekme = 'atolye';

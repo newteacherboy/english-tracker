@@ -188,10 +188,16 @@ function avatarSVG(s, stil, px, cins) {
     if (a && a === kucuk(typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '')) return (yoVar() && yo.karakter && (yo.karakter.papi || yo.karakter.cins)) ? yo.karakter : null;
     return kaHarita[a] || null;
   }
+  window.dmLegacyPreset=k=>{
+    const defaults=VARSAYILAN[k?.cins];
+    return !!(defaults&&k.s&&!k.papi&&Object.keys(k.s).length===Object.keys(defaults).length&&
+     Object.keys(defaults).every(key=>k.s[key]===defaults[key]));
+  };
   window.karakterSvg = function (isim, px, profile) {
     const k = profile ? profile.karakter : kaKarakter(isim);
     const papiPortrait = window.dmPapiProfile?.markup(k?.papi, px);
     if (papiPortrait) return papiPortrait;
+    if(window.dmLegacyPreset(k))return window.dmStarterAvatar?.(isim,px)||'';
     if (!k || !['k', 'e'].includes(k.cins) || !k.s) return '';
     const settings = { ...VARSAYILAN[k.cins] };
     for (const key of Object.keys(settings)) {

@@ -32,6 +32,12 @@ function update(node){
  }
  if(viewer&&name&&(!entry||Date.now()>entry.expiry)){pending.add(name);if(!timer&&!waiting)timer=setTimeout(fetchBatch,55)}
 }
+window.dmResetLegend=async()=>{
+ const t=localStorage.getItem('ing_token');if(!t)return;
+ const {error}=await window.supabaseClient.rpc('dm_legend_select',{p_token:t,p_level:0});
+ if(error)throw Error('Avatar değiştirilemedi. Tekrar dene.');
+ if(t===localStorage.getItem('ing_token'))window.dmLegendChosen(0)
+};
 function refresh(){sync();document.querySelectorAll(selector).forEach(update)}
 async function fetchBatch(){
  timer=0;sync();if(!viewer||!pending.size||!window.supabaseClient?.rpc)return;
