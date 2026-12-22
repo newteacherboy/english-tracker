@@ -105,12 +105,11 @@
   const gameNames={'papi-kartopu':'Kar Topu',balikci:'Balıkçı',dortnala:'Dörtnala','dalga-sorfu':'Dalga Sörfü',hafiza:'Hafıza',eslestirme:'Eşleştirme',dikte:'Dikte',ralli:'Ralli',kafa:'Kafa Topu',maden:'Maden','word-goal-3d':'Kelime Golü','sapan-firtinasi':'Sapan Fırtınası',premiumpapizzle:'Papizzle',asmaca:'Asmaca',kule:'Kule',kelimebul:'Kelime Bul'};
   for(const [key,name] of Object.entries(gameNames))add('game-'+key,10,name+' Ustası',name+' oyununda 10 ödüllü tur tamamla.',3);
   ROZETLER.forEach((r,i)=>r.variant=i);
-  let routeLoaded=false,facts=null,fetched=0,fetching=false,learningQueue=[],epochMu=0,refreshMu=0,tabMu=0,filterMu=0,lastMu=0,levelsMu={},routeMu=0;
+  let routeLoaded=false,facts=null,fetched=0,fetching=false,learningQueue=[],epochMu=0,refreshMu=0,tabMu=0,filterMu=0,levelsMu={},routeMu=0;
   const storeMu=(k,v)=>{try{localStorage.setItem('mu30:'+rozetKisi+':'+k,JSON.stringify(v))}catch{}};
   const readMu=(k,d)=>{try{return JSON.parse(localStorage.getItem('mu30:'+rozetKisi+':'+k))??d}catch{return d}};
   function resetMu(){
-    freeSince=0;
-    routeLoaded=false;++epochMu;facts=null;fetching=false;fetched=0;routeMu=0;lastMu=0;tabMu=filterMu=0;clearTimeout(refreshMu);
+    routeLoaded=false;++epochMu;facts=null;fetching=false;fetched=0;routeMu=0;tabMu=filterMu=0;clearTimeout(refreshMu);
     levelsMu=rozetKisi?readMu('levels',{}):{};learningQueue=rozetKisi?readMu('events',[]):[];
     if(!Array.isArray(learningQueue))learningQueue=[];
     $('bdRozet')?.replaceChildren();window.dmMuStage?.end?.();
@@ -144,6 +143,7 @@
       const t=steps.filter(x=>x.source==='thematic');
       if(t.length!==412)return;
       routeLoaded=true;routeMu=steps.filter(x=>x.done).length;
+      window.dmScreens.route(routeMu);
       for(const k of ['A1','A2','B1','B2']){
         const list=t.filter(x=>x.cefr===k);
         if(list.length&&list.every(x=>x.done))levelsMu[k]=1;
@@ -270,7 +270,7 @@
   function gorunur(el){return !!el&&!el.hidden&&getComputedStyle(el).visibility!=='hidden'&&!!el.getClientRects().length}
   function kutlamaMesgul(){
     if(!window.dmMuStage||window.dmGraduationBusy?.())return true;
-    if(window.dmLevelBusy?.()||window.dmLegendBusy?.()||document.getElementById('dmLegendFrame'))return true;
+    if($('dmLevelUp')||window.dmLegendBusy?.()||document.getElementById('dmLegendFrame'))return true;
     if(document.hidden||window.turAcikMi?.()||window.turAcik||window.dmTeacherPortalMode||document.documentElement.classList.contains('dm-game-playing')||window.dmPapiJourney?.active?.()||window.dmPapiNotices?.blocked?.())return true;
     if(typeof odulOyunda==='function'&&odulOyunda())return true;
     return [...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"],.rubric-modal,.game-modal-overlay,.gso-overlay,.yo-modal,.hb-overlay,.bz-perde,.dv-perde,#genelSonucOverlay,#dmLevelUp,#dmGoalAnnouncement,.cog-perde,.pc-overlay,.ww-overlay,#dmStoryLesson,#rtProfileBackdrop,.dm-profile-section.active,.dg-overlay,#dmBootSplash,#oturumYuklemeOverlay,#dmWeeklyPanel')].some(gorunur)
@@ -285,7 +285,7 @@
     const root=el.appendChild(document.createElement('div')).attachShadow({mode:'open'});
     const close=()=>{
       if(kutlama!==el)return;
-      window.dmMuStage?.end?.();el.remove();kutlama=null;lastMu=Date.now();
+      window.dmMuStage?.end?.();el.remove();kutlama=null;
 
       if(focus?.isConnected)focus.focus?.({preventScroll:true})
     };
@@ -298,14 +298,21 @@
       if(person===rozetKisi)consumeMu(items);
     }catch(err){close();console.error(err)}
   }
-  let freeSince=0;
   function rozetKutla(){
-    if(!rozetKisi||!istat||!badgeStatus()||!yo.dmWorldBadges?.museum||kutlama||!rozetSirasi.length||Date.now()-lastMu<12000||kutlamaMesgul()){freeSince=0;return}
-    if(!freeSince){freeSince=Date.now();return}
-    if(Date.now()-freeSince<1400)return;
-    freeSince=0;
+    if(!rozetKisi||!istat||!badgeStatus()||!yo.dmWorldBadges?.museum||kutlama||!rozetSirasi.length)return;
+
     const items=rozetSirasi.map(id=>ROZETLER.find(r=>r.id===id)).filter(r=>r&&r.key!=='seviye'&&yo.dmWorldBadges.ids.includes(r.id));
-    if(items.length)showMuseum(items,true);else{rozetSirasi=[];kuyrukKaydet()}
+    if(!items.length){rozetSirasi=[];kuyrukKaydet();return}
+    for(const r of items){
+      // The certificate scene owns shared milestones, even if its network sync is late.
+      if(r.key==='parkur'&&[10,50,100,250,500,1000].includes(r.n)){consumeMu([r]);continue}
+      const kind=['team','league'].includes(r.key)?'champion':['hafta','gorev'].includes(r.key)?'reward':'achievement';
+      const person=rozetKisi;
+      window.dmScreens.offer(kind,'museum:'+r.id,()=>{
+        if(kutlamaMesgul())return;
+        showMuseum([r],true);return kutlama;
+      },()=>{if(person===rozetKisi)consumeMu([r])},()=>person===rozetKisi&&rozetSirasi.includes(r.id));
+    }
   }
   // Refresh game counts after a successful save, preserving the original fetch response.
   const oncekiFetch = window.fetch;
@@ -452,6 +459,7 @@
     parent.innerHTML='<div class="muBase"><div class="muHero mu'+tabMu+'"><div><small>BAŞARI MÜZEM · '+won.size+' / '+ROZETLER.length+'</small><h2>'+kac(top.ad)+'</h2>'+(earned(top)?'<button data-play="'+top.variant+'">Kutlamayı izle</button>':'<span>'+kac(top.kosul)+'</span>')+'</div>'+art(top)+'</div>'+
     '<div class="muTabs">'+categories.map((n,i)=>'<button data-cat="'+i+'" aria-pressed="'+(i===tabMu)+'">'+n+'</button>').join('')+'</div>'+
     '<div class="muFilters">'+['Tümü','Kazanılan','Kilitli'].map((n,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filterMu)+'">'+n+'</button>').join('')+'<b>'+acquired.length+' / '+items.length+'</b></div>'+
+    (tabMu===2?'<button type="button" data-documents style="display:block;margin:8px auto;padding:10px 16px;color:white;background:#613abd;border:0;border-radius:16px;font-weight:800">Parkur belgelerimi ve bölge rozetlerimi aç ›</button>':'')+
     '<div class="muGrid">'+list.map(r=>{
       const has=earned(r),secret=!has&&r.hidden;
       return '<button data-play="'+r.variant+'" class="muTile '+(has?'won':'locked')+'"><i>'+(has?'✓':'◇')+'</i>'+(secret?'<strong>?</strong>':art(r))+'<b>'+kac(secret?'Gizli başarı':r.ad)+'</b><span>'+kac(has?(r.key==='seri'?r.n+' gün':'Kutlamayı izle'):secret?'Sürpriz':progress(r)||'Hedefi gör')+'</span></button>'
@@ -459,6 +467,7 @@
     '<div class="muNote" role="status"></div></div>';
     parent.onclick=e=>{
       const b=e.target.closest('button');if(!b)return;
+      if(b.hasAttribute('data-documents')){window.dmGraduations?.openLibrary();return}
       if(b.dataset.cat!=null){tabMu=+b.dataset.cat;filterMu=0;renderMuseum();return}
       if(b.dataset.filter!=null){filterMu=+b.dataset.filter;renderMuseum();return}
       const r=ROZETLER[+b.dataset.play];if(!r||!items.includes(r))return;

@@ -137,7 +137,23 @@ function pump(){
  if(active){if(discardForFirstLogin(active)||blocked(active)||active.classList.contains('dm-papi-held')){hide(active);active=null;}else return;}
  if(Date.now()<nextAt)return;
  const candidate=[...records.values()].filter(r=>r.owner===owner&&!blocked(r.el)&&!r.el.classList.contains('dm-papi-held')).sort((a,b)=>a.priority-b.priority||a.order-b.order)[0];
- if(!candidate)return;active=candidate.el;active.classList.remove('dm-notice-waiting');active.classList.add('dm-notice-visible');active.removeAttribute('aria-hidden');
+ if(!candidate)return;
+ const node=candidate.el;
+ const category=node.matches('#dmWeeklyPanel,#dmWeekDone,.dm-leader-bonus')?'reward':
+  node.matches('#dmNudge,#dmHabitGreet,#dmHabitBreak,#dmLeagueMomentum,.dm-friends-welcome')?'reminder':'';
+ if(category&&!candidate.approved&&window.dmScreens&&!window.dmTeacherPortalMode){
+  window.dmScreens.offer(category,'notice:'+candidate.order,()=>{
+   if(active||blocked(node))return;
+   candidate.approved=true;pump();
+   if(active===node)return node;
+   candidate.approved=false;
+  },()=>{
+   records.delete(node);
+   if(node.dmNoticeDiscard)node.dmNoticeDiscard();else node.remove();
+  },()=>records.has(node)&&requested(node));
+  return;
+ }
+ active=candidate.el;active.classList.remove('dm-notice-waiting');active.classList.add('dm-notice-visible');active.removeAttribute('aria-hidden');
  if(!candidate.started){
   candidate.started=true;
   if(active.dataset.noticeCelebration==='league'&&window.dmLeagueCelebration){

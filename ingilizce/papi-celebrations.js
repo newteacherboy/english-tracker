@@ -160,7 +160,11 @@
     window.dmLeagueUI?.openWeekly?.();
   }
 
-  function showRankUp(payload) {
+  function showRankUp(payload,approved=false) {
+    if(!approved&&payload?.automatic){
+      window.dmScreens.offer('champion','rank',()=>showRankUp(payload,true),null,()=>who()===payload.myName);
+      return;
+    }
     if (!payload) return;
     if (isBusyInGameOrModal()) {
       pendingRankUp = payload;
@@ -241,6 +245,7 @@
 
     document.body.appendChild(overlay);
     playHeroChime();
+    return overlay;
   }
 
   function rankSeenKey(account) {
@@ -300,7 +305,7 @@
           .map((r) => ({ name: r.name, rank: Number(r.displayRank ?? r.rank ?? 0) }));
 
         showRankUp({
-          oldRank: bestRank,
+          automatic:true,oldRank: bestRank,
           newRank: myRank,
           myName: account,
           leagueName: preview.title || 'Lig Yükselişi',

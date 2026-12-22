@@ -52,6 +52,9 @@
   const btn=document.createElement('button');btn.type='button';btn.dataset.dmSplashOpen='1';btn.textContent='🎨 Giriş Animasyonları';
   const settings=menu.querySelector('[data-dash=settings]');if(settings)menu.insertBefore(btn,settings);else menu.append(btn);
   btn.onclick=open;
+  const screens=document.createElement('button');screens.type='button';screens.textContent='🖥 Ekran gösterimleri';
+  screens.onclick=()=>{if(isOwner())window.dmScreens.admin(teacher().teacherToken)};
+  btn.after(screens);
  }
  let dashObs=null;
  function watchDash(){

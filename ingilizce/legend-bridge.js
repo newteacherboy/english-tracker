@@ -95,7 +95,9 @@ window.dmLegendDecorate=function(l,xp){
     const {data,error}=await window.supabaseClient.rpc('dm_legend_welcome',{p_token:key,p_seen:false});
     if(error||key!==token())return;
     if(data===false){done=true;return}
-    if(data===true&&available()&&window.dmLegendsOpen('welcome'))next=Date.now()+90000;
+    if(data===true&&available())window.dmScreens.offer('avatar','legendWelcome',()=>{
+     if(available()&&window.dmLegendsOpen('welcome')){next=Date.now()+90000;return document.getElementById('dmLegendFrame')}
+    },()=>{done=true},()=>!done&&key===token());
    }catch{}finally{checking=false}
  }
  document.addEventListener('dm:legend-welcomed',()=>{done=true});

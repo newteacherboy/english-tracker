@@ -125,11 +125,19 @@ async function completed(id,el,exit,valid=()=>true){
  const [r]=await Promise.all([claim(a,id),wait(1250)]);
  if(!same(a)||!/^stop[123]$/.test(r))return;
  count=Number(r.slice(-1));
- if(marker!==result||!valid()||!visible(el)||isActive()||document.hidden||document.querySelector('dialog[open]'))return;
- mount(a);celebrate(count)
+ const n=count;
+ window.dmScreens.offer('achievement','firstSteps',()=>{
+  if(!same(a)||isActive())return;
+  mount(a);celebrate(n);return host;
+ },null,()=>same(a)&&result===marker);
  }catch{if(isActive()&&same(a))dismiss()}
 }
 function celebrate(n){
+ if(!admin){
+  tone(523,659,784,1046);burst(64);
+  story(medal(['🏅','🏆','🚀'][n-1],['İlk adım','İkinci durak','Üçte üç'][n-1]),['İlk durağın tamam!','İkinci durağı da geçtin!','Üç durak tamam!'][n-1],'Her durakta biraz daha ilerliyorsun.','Devam et','close','',3);
+  return;
+ }
  count=n;tone(523,659,784,1046);burst(64);
  story(medal(['🏅','🏆','🚀'][n-1],['İlk adım','İkinci durak','Üçte üç'][n-1]),['İlk durağın tamam!','İkinci durağı da geçtin!','Üç durak tamam!'][n-1],['Şimdi öğrendiklerini bir oyunda denemeye ne dersin?','Kelimeleri öğrendin. Bir de konuşarak deneyelim mi?','Yolculuğunda ne kadar ilerlediğine birlikte bakalım.'][n-1],'Devam et','invite',link(admin?'Panele dön':'Sonucuma dön','close'),3)
 }

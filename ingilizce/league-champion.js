@@ -204,7 +204,9 @@
       const claimed = await requestReward(session, found.key);
       if (session !== token() || owner !== session) return;
       if (claimed && claimed.key && !modal) {
-        renderRoyalReward(claimed);
+        window.dmScreens.offer('reward','royal',()=>{
+          renderRoyalReward(claimed);return modal;
+        },null,()=>session===token()&&!modal);
       }
       rewardCheckedOwner = session;
       rewardNextRead = Date.now() + 60000;
@@ -257,7 +259,10 @@
       }
       if (busy()) return;
       if (!pending.preview && !eligibleSlot()) { pending = null; return; }
-      render(pending);
+      const notice=pending;
+      window.dmScreens.offer('champion','league',()=>{
+        render(notice);return modal;
+      },null,()=>session===token()&&!modal&&(notice.preview||slot===eligibleSlot()));
       if (!pending.preview) {
         lastSlot = slot;
         if (pending.winner) refreshWinnerUntil(slot);

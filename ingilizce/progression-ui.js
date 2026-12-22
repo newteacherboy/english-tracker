@@ -395,11 +395,17 @@ const originalFetch=window.fetch;window.fetch=async function(url,opt){const owne
 const gamePlaying=()=>document.documentElement.classList.contains('dm-game-playing');
 setInterval(()=>{if(document.hidden||gamePlaying())return;install();progressOpen();const name=ready()?who():'';if(name!==actor){leagueData=[];document.getElementById('dmLevelUp')?.remove();document.getElementById('dmChestPanel')?.remove();actor=name;status=null;lastRefresh=0;baseline=name?level():0;pending=null;milestone=null;resumeAt=0;levelEnergy=null;energyChecked=0;}const key=[name,level(),status?.feed,JSON.stringify(status?.lessons||{}),!!window.dmPapiTour?.preview()].join('|');if(key!==paintKey){paintKey=key;queuePaint();}if(!name)return;refresh();const now=level();if([5,10,14].includes(now)){const k='dm_store_hint:'+actor+':'+now;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');toast('🪙 Altınların birikiyor! Mağazadaki başlangıç ürünlerini şimdi keşfedebilirsin.');}}if(now>baseline){pending={from:pending?.from??baseline,to:now};baseline=now;refresh(true);}if((pending||milestone)&&!document.getElementById('bdRozetKutlama')&&!window.dmGraduationBusy?.()&&!legendsActive()&&performance.now()>=resumeAt&&!window.dmPapiJourney?.active?.()&&!window.dmPapiNotices?.blocked()&&!document.hidden&&!document.getElementById('dmLevelUp')&&!Array.from(document.querySelectorAll('#genelSonucOverlay,#dmGoalAnnouncement,#dmWeeklyPanel')).some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')){
  // Consume only when the previous ceremony has left the DOM. Keep later XP queued.
- if(milestone){
-  if(!window.dmLegendsOpen||window.dmLegendsOpen(milestone)!==false)milestone=null;
-  return;
- }
- const p=pending;pending=null;celebrate(p.from,p.to);
+ const avatar=milestone, p=pending, account=actor;
+ const kind=avatar?'avatar':'level';
+ const clear=()=>{if(avatar)milestone=null;else pending=null};
+ window.dmScreens.offer(kind,kind,()=>{
+  if(legendsActive()||performance.now()<resumeAt)return;
+  if(avatar){
+   if(!window.dmLegendsOpen||window.dmLegendsOpen(avatar)===false)return;
+   clear();
+  }else{clear();celebrate(p.from,p.to)}
+  return document.getElementById('dmLevelUp')||document.getElementById('dmLegendFrame');
+ },clear,()=>actor===account&&(avatar?milestone===avatar:pending===p));
 }},1000);
 function queuePaint(){if(paintFrame||gamePlaying())return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(gamePlaying())return;install();paint();progressOpen();});}
 // Newly mounted controls need a gate once, not a full-document scan every 700 ms.

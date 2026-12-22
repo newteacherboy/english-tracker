@@ -147,6 +147,7 @@
   function open(opts) {
     if (isTeacherMode()) return null;
     closeActive();
+    window.dmScreens?.begin();
     const theme = THEMES[opts.game] || THEMES.surf;
     const stats = (opts.stats || []).slice(0, 3);
     const pillsHtml = renderPills(opts.rewards);

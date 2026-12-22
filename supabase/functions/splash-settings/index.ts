@@ -17,6 +17,11 @@ Deno.serve(async(req)=>{
  const db=createClient(url,secret,{auth:{persistSession:false}});
  try{
   if(req.method==='GET'){
+   if(new URL(req.url).searchParams.get('screens')==='1'){
+    const {data,error}=await db.from('dm_splash_preferences').select('screens').eq('id',1).single();
+    if(error)throw error;
+    return response({ok:true,screens:data.screens});
+   }
    const {data,error}=await db.from('dm_splash_preferences').select('config,updated_at').eq('id',1).single();
    if(error)throw error;
    return response({ok:true,config:data?.config||defaults,updatedAt:data?.updated_at,catalog:[...holidays,...manualOnly].map(id=>({id,name:names[id],variants:variants[id],manualOnly:manualOnly.includes(id)}))});
@@ -28,6 +33,21 @@ Deno.serve(async(req)=>{
   const allowed=await fetch(url+'/functions/v1/diji-api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({islem:'teacherPortalList',t:token})});
   const verified=await allowed.json().catch(()=>({}));
   if(!allowed.ok||verified?.ok!==true||!Array.isArray(verified.items))return response({ok:false,message:'Yalnızca yönetici teacher hesabı değiştirebilir.'},403);
+  if('screens' in body){
+   const s=body.screens, ids=new Set(['level','avatar','achievement','champion','reward','feature','admin','promo','reminder']);
+   const integer=(v:number,min:number,max:number)=>Number.isInteger(v)&&v>=min&&v<=max;
+   const invalid=()=>response({ok:false,message:'Gösterim ayarlarını kontrol et.'},400);
+   if(!s||!integer(s.limit,0,2)||!integer(s.quiet,5,3600)||!integer(s.first,4,9999)||!integer(s.every,1,9999)||!Array.isArray(s.rules)||s.rules.length!==ids.size)return invalid();
+   const rules=[];
+   for(const r of s.rules){
+    if(!r||!ids.delete(r.id)||typeof r.enabled!=='boolean'||!integer(r.minutes,0,525600))return invalid();
+    rules.push({id:r.id,enabled:r.enabled,minutes:r.minutes});
+   }
+   const screens={limit:s.limit,quiet:s.quiet,first:s.first,every:s.every,rules};
+   const {error}=await db.from('dm_splash_preferences').update({screens}).eq('id',1).select('id').single();
+   if(error)throw error;
+   return response({ok:true,screens});
+  }
   const value=body.config;
   if(!value||!['auto','normal','manual'].includes(value.mode)||!Array.isArray(value.disabled)||value.disabled.length>9||value.disabled.some((x)=>!holidays.includes(x))||new Set(value.disabled).size!==value.disabled.length)return response({ok:false,message:'Geçersiz animasyon ayarları'},400);
   const manual=value.manual;

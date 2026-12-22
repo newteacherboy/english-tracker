@@ -152,6 +152,13 @@ async function showCard(index, { preview = false } = {}) {
   if (planCheck?.token !== ownerToken || planCheck.plan !== plan) return null;
   if (owner !== who() || ownerToken !== token() || busyOnScreen()) return null;
 
+  if(!preview){
+    window.dmScreens.offer('promo','subscription',render,null,()=>owner===who()&&ownerToken===token()&&planCheck?.token===ownerToken&&canPromote(planCheck.plan));
+    return;
+  }
+  return render();
+  function render(){
+  if(busyOnScreen())return;
   const safeIndex = ((index % CARDS.length) + CARDS.length) % CARDS.length;
   const card = CARDS[safeIndex];
 
@@ -183,6 +190,7 @@ async function showCard(index, { preview = false } = {}) {
   main.focus({preventScroll:true});
   if(!preview)saveState(owner,{lastShownAt:Date.now(),nextIndex:(safeIndex+1)%CARDS.length});
   return el;
+  }
 }
 function tick() {
   const owner = who();
@@ -207,7 +215,7 @@ function tick() {
   if (Date.now() - sessionStartedAt < BROWSE_DELAY_MS) return;
 
   const state = readState(owner);
-  if (state.lastShownAt && Date.now() - state.lastShownAt < THREE_DAYS_MS) return;
+  if (state.lastShownAt && Date.now() - state.lastShownAt < (window.dmScreens?.interval('promo')??THREE_DAYS_MS)) return;
 
   void showCard(state.nextIndex);
 }

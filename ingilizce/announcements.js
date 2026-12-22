@@ -19,7 +19,13 @@ async function request(op,t,data={}){
 }
 function reset(){const previous=gameDialog;gameDialog=null;previous?.close();owner=account();since=Date.now();nextShowAt=since+3500;lastPoll=0;loading=false;shown=null;elapsed=0;queue=[];seen=new Set();receipts=new Set();const el=overlay();if(el){el.style.display='none';el.classList.remove('dm-papi-held');delete el.dataset.teacherAdminAnnouncement;}}
 async function saveReceipts(t){for(const id of [...receipts]){if(t!==account()||t!==owner)return;try{await request('announcementRead',t,{id});if(t===owner)receipts.delete(id);}catch{return;}}}
-function present(d,t){
+function present(d,t,approved=false){
+ if(!approved&&!window.dmTeacherPortalMode){
+  window.dmScreens.offer('admin','announcement',()=>{
+   present(d,t,true);return gameDialog||(shown===d?overlay():null);
+  },null,()=>t===owner&&t===account()&&!seen.has(d.id));
+  return;
+ }
  if(t!==owner||t!==account()||seen.has(d.id)||shown||gameDialog||!ready()||document.hidden||Date.now()<nextShowAt)return;
  if(window.dmPapiNotices?.defer('announcement:'+d.id,()=>present(d,t)))return;
  const game=window.dmGameNotices?.parse(d.gorselLink);
