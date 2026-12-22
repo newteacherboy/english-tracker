@@ -1,6 +1,70 @@
 <!DOCTYPE html>
         <html lang="tr">
         <head>
+<style id="dmCentreFit">
+@layer dmCentreFit {
+#rtProfileBackdrop.pa-cards-backdrop{
+ box-sizing:border-box!important;inset:0!important;height:auto!important;max-height:none!important;min-height:0!important;
+ padding:max(8px,env(safe-area-inset-top),var(--bi-safe-top,0px)) 10px var(--dm-profile-dock-space,calc(86px + env(safe-area-inset-bottom)))!important
+}
+#rtProfileBackdrop .dm-bm-sheet{
+ container:centre / size!important;box-sizing:border-box!important;flex:1 1 auto!important;min-height:0!important;height:100%!important;max-height:100%!important;
+ padding:0!important;overflow-y:auto!important;overscroll-behavior:contain
+}
+#rtProfileBackdrop .dm-bm-exact{
+ --face:clamp(82px,calc(100cqh - 575px),169px);--row:clamp(44px,6.6cqh,54px);
+ min-height:0!important;height:auto!important;flex:none!important;gap:clamp(7px,1.4cqh,14px)!important;padding:0 0 4px!important;
+}
+#rtProfileBackdrop .dm-bm-exact>*{flex:none!important;box-sizing:border-box!important}
+#rtProfileBackdrop .dm-centre-b-hero{padding:8px 12px 12px!important;gap:6px!important}
+#rtProfileBackdrop .dm-centre-b-head h2{font-size:clamp(17px,5.3vw,23px)!important}
+#rtProfileBackdrop .dm-centre-b-frame{width:var(--face)!important;min-width:0!important;box-sizing:border-box!important}
+#rtProfileBackdrop .dm-centre-b-portrait{padding:0!important}
+#rtProfileBackdrop .dm-centre-b-copy{min-width:0!important;gap:3px!important}
+#rtProfileBackdrop .dm-centre-b-name{font-size:clamp(17px,5vw,22px)!important;line-height:1.15!important;max-width:100%!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#rtProfileBackdrop .dm-centre-b-progress{height:21px!important;box-sizing:border-box!important}
+#rtProfileBackdrop .dm-centre-b-level{padding-block:1px!important}
+#rtProfileBackdrop .dm-bm-story-cta,#rtProfileBackdrop .dm-milestone-actions button{box-sizing:border-box!important;padding-block:4px!important;min-height:38px!important;margin-block:0!important}
+#rtProfileBackdrop .dm-bm-strip{gap:6px!important}
+#rtProfileBackdrop .dm-bm-exact .dm-bm-tile{box-sizing:border-box!important;height:auto!important;min-width:0!important;min-height:60px!important;gap:4px!important;padding:6px 1px!important}
+#rtProfileBackdrop .dm-bm-exact .dm-bm-tile b{font-size:clamp(10px,2.94vw,13px)!important;line-height:1.25!important}
+#rtProfileBackdrop .dm-bm-exact .dm-bm-ico{width:28px!important;height:28px!important}
+#rtProfileBackdrop .dm-bm-exact .dm-bm-row{min-height:var(--row)!important;height:auto!important;box-sizing:border-box!important;padding:4px 12px!important;grid-template-columns:30px minmax(0,1fr) 18px!important}
+#rtProfileBackdrop .dm-bm-list{height:auto!important;max-height:none!important}
+#rtProfileBackdrop .dm-profile-role-strips{margin:3px 9px!important}
+#rtProfileBackdrop .dm-profile-role-strips button{min-height:42px!important;padding:4px 9px!important;margin:0!important;box-sizing:border-box!important}
+@container centre (max-height:660px){
+ #rtProfileBackdrop .dm-centre-b-hero{grid-template-columns:var(--face) minmax(0,1fr)!important;align-items:center!important;gap:7px 12px!important}
+ #rtProfileBackdrop :is(.dm-centre-b-head,.dm-milestone-actions,.dm-bm-story-cta){grid-column:1/-1!important}
+ #rtProfileBackdrop .dm-bm-exact{--face:76px;--row:43px}
+ #rtProfileBackdrop .dm-centre-b-edit{width:30px!important;height:30px!important}
+ #rtProfileBackdrop .dm-centre-b-head .dm-bm-toolbar button{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}
+}
+@container centre (max-height:465px){
+ #rtProfileBackdrop .dm-bm-exact{--face:64px;--row:40px;gap:5px!important}
+ #rtProfileBackdrop .dm-centre-b-hero{gap:4px 10px!important;padding:5px 9px 8px!important}
+}
+@container centre (max-height:555px){
+ #rtProfileBackdrop .dm-bm-list{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #rtProfileBackdrop .dm-bm-exact .dm-bm-row{font-size:13px!important;grid-template-columns:24px minmax(0,1fr)!important;gap:6px!important;padding:3px 6px!important}
+ #rtProfileBackdrop .dm-bm-row b{font-size:12px!important;white-space:normal!important;line-height:1.15!important}
+ #rtProfileBackdrop .dm-bm-row .dm-bm-chev{display:none!important}
+ #rtProfileBackdrop .dm-profile-role-strips{grid-column:1/-1!important;grid-row:3!important}
+}
+.tp-shade[data-dm-theme-profile]{padding:max(8px,env(safe-area-inset-top)) 10px 8px!important;box-sizing:border-box!important}
+.tp-shade[data-dm-theme-profile] .tp-card{max-height:100%!important;padding:12px!important}
+.tp-shade[data-dm-theme-profile] h1{font-size:21px!important;margin:0 42px 8px 0!important}
+.tp-shade[data-dm-theme-profile] form>p{margin:5px 0!important;font-size:14px!important;line-height:1.3!important}
+.tp-shade[data-dm-theme-profile] form>button[data-exit],.tp-shade[data-dm-theme-profile] form>button[data-smartboards],.tp-shade[data-dm-theme-profile] form>button[data-personal],.tp-shade[data-dm-theme-profile] form>button[data-game-player],.tp-shade[data-dm-theme-profile] form>button[data-appearance]{display:block!important;width:100%!important;min-height:42px!important;padding:6px!important;margin:7px 0!important;box-sizing:border-box!important}
+
+@media(max-height:700px){
+.tp-shade[data-dm-theme-profile] .tp-card{padding:9px!important}
+.tp-shade[data-dm-theme-profile] .tp-card form>button:first-child:not([data-exit]):not([data-smartboards]){position:absolute!important;right:55px!important;top:5px!important;width:35px!important;height:35px!important;min-height:35px!important;margin:0!important;padding:4px!important}
+.tp-shade[data-dm-theme-profile] .tp-card h1{margin:3px 83px 8px 0!important;font-size:17px!important}
+.tp-shade[data-dm-theme-profile] .tp-card form>button[data-exit],.tp-shade[data-dm-theme-profile] .tp-card form>button:is([data-personal],[data-game-player],[data-appearance],[data-smartboards]){font-size:14px!important;margin:4px 0!important;padding:4px!important;min-height:39px!important}
+}
+}
+</style>
 <script src="teacher-portal-boot.js?v=20261218-board-login"></script>
 <script src="classroom-touch-guard.js?v=20261218-1"></script>
 <script>
