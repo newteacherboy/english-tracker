@@ -131,6 +131,28 @@ const centreCardSvgs={
  switchAccount:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
  support:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>'
 };
+function bindPortraitPreview(el,avatar,name){
+ const trigger=el.querySelector('.dm-open-portrait');
+ trigger.onclick=e=>{
+  e.stopPropagation();
+  const art=avatar.querySelector('img,svg')||avatar.firstElementChild;
+  if(!art||el.querySelector('.dm-portrait-lightbox'))return;
+  const host=document.createElement('div');
+  host.className='dm-portrait-lightbox';
+  const shadow=host.attachShadow({mode:'open'});
+  shadow.innerHTML='<style>dialog{border:0;background:transparent;color:white;max-width:none;max-height:none;width:100%;height:100%;inset:0;margin:0;padding:0;overflow:auto}dialog::backdrop{background:#151130e8;backdrop-filter:blur(9px)}section{box-sizing:border-box;min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:max(72px,calc(52px + env(safe-area-inset-top))) 12px max(24px,env(safe-area-inset-bottom))}figure{display:grid;place-items:center;margin:0;width:min(82vw,60vh,540px);aspect-ratio:1;border-radius:100%;background:#d5f6ff;border:5px solid white;box-shadow:0 0 0 5px #74efcf,0 16px 70px #0006;overflow:hidden}figure>*{display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;transform:none!important}strong{font:900 clamp(20px,5vw,30px) Nunito,system-ui;max-width:95%;overflow-wrap:anywhere}button{position:fixed;right:18px;top:max(54px,calc(10px + env(safe-area-inset-top)));border:0;border-radius:50%;background:white;color:#342569;width:44px;height:44px;font:700 30px/1 system-ui;cursor:pointer;z-index:1}@media(prefers-reduced-motion:no-preference){figure{animation:zoom .24s ease-out}@keyframes zoom{from{scale:.6;opacity:.3}}}</style><dialog aria-label="Profil resmi"><section><button type="button" aria-label="Kapat" autofocus>×</button><figure></figure><strong></strong></section></dialog>';
+  const dlg=shadow.querySelector('dialog'),copy=art.cloneNode(true);
+  if(art.tagName.toLowerCase()==='img'){copy.loading='eager';copy.alt=name;copy.src=art.currentSrc||art.src}
+  shadow.querySelector('figure').append(copy);
+  shadow.querySelector('strong').textContent=name;
+  el.append(host);
+  dlg.addEventListener('keydown',ev=>ev.stopPropagation());
+  dlg.onclick=ev=>{ev.stopPropagation();dlg.close()};
+  dlg.onclose=()=>{host.remove();if(trigger.isConnected)trigger.focus({preventScroll:true})};
+  dlg.showModal();
+ };
+}
+
 function paintProfileCards(level,xp,progress){
  const levelXp=Math.max(0,xp-(progress?.start||0)).toLocaleString('tr-TR');
  const goalXp=Math.max(1,(progress?.next||40)-(progress?.start||0)).toLocaleString('tr-TR');
@@ -147,6 +169,7 @@ function paintProfileCards(level,xp,progress){
    <div class="dm-centre-b-portrait">
     <div class="dm-centre-b-frame">
      <span class="pa-avatar dm-centre-b-avatar" aria-hidden="true"></span>
+     <button type="button" class="dm-open-portrait" aria-label="Profil resmini büyüt" aria-haspopup="dialog"></button>
      <button type="button" class="dm-bm-edit dm-centre-b-edit" data-profile="profile" aria-label="Profilimi düzenle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg></button>
     </div>
    </div>
@@ -191,7 +214,7 @@ window.dmProfileMenuAc=function(initial='main'){
    (account?accountPane:paintProfileCards(level,xp,progress))+'</section>';
   const themeButton=window.dmDayNightTheme?.createButton();
   if(themeButton)el.querySelector(account?'.rt-profile':'.pa-toolbar')?.prepend(themeButton);
-  if(!account){el.querySelector('.dm-centre-b-name').textContent=name;const avatar=el.querySelector('.pa-avatar');const art=window.karakterSvg?.(name,220);if(art)avatar.innerHTML=art;else avatar.innerHTML='<img src="route-assets/papi-profile.png" alt="">';window.dmMemberAvatar?.bind(avatar,name);}
+  if(!account){el.querySelector('.dm-centre-b-name').textContent=name;const avatar=el.querySelector('.pa-avatar');const art=window.karakterSvg?.(name,220);if(art)avatar.innerHTML=art;else avatar.innerHTML='<img src="route-assets/papi-profile.png" alt="">';window.dmMemberAvatar?.bind(avatar,name);bindPortraitPreview(el,avatar,name);}
   window.dmTeacherWorkspace?.paintBadge();(el.querySelector(account?'.au-back':'.dm-bm-edit')||el.querySelector('button'))?.focus({preventScroll:true});
  }
  el.onclick=e=>{const prize=e.target.closest('[data-prize]');if(prize){window.dmLegendsOpen?.(prize.dataset.prize);return}if(e.target.closest('[data-centre-story]')){window.dmWeeklyStory?.open();return;}if(e.target===el||e.target.closest('.rt-close')){close();last.focus();return;}const local=e.target.closest('[data-centre]');if(local){pane=local.dataset.centre==='account'?'account':'main';paint();return;}const b=e.target.closest('[data-profile]');if(!b||b.disabled||b.getAttribute('aria-disabled')==='true')return;if(b.dataset.profile==='parentSwitch'){if(typeof window.dmParentBridge?.open==='function')window.dmParentBridge.open(el,b);else location.assign('veli-paneli.html');return;}profileReturnPane=pane;close();window.dmProfileReturnPending=b.dataset.profile!=='logout';({shop:()=>window.magazaAc?.(),teacherSwitch:()=>{if(window.dmTeacherSwitch?.available?.())return window.dmTeacherSwitch.open();if(typeof window.ogretmenPaneliAc==='function'&&name.toLowerCase()==='teacher')return window.ogretmenPaneliAc();},certificates:()=>window.dmGraduations?.openLibrary(),papiAvatar:()=>window.dmPapiProfile?.open(),profile:()=>window.kisiselBilgilerAc?.(),daily:()=>window.sanaOzelTamEkranAc?.(),progress:()=>window.dmIlerlememAc?.(),badges:()=>window.dmBasarilarimAc?.(),teacher:()=>{if(!window.dmTeacherPortalMode&&name.toLowerCase()!=='teacher'){window.dmTeacherPortal?.openLogin();return;}if(typeof window.ogretmenPaneliAc==='function')window.ogretmenPaneliAc();else window.yoToast?.('Öğretmen paneli yüklenemedi.');},exam:()=>{if(typeof window.seviyeTestAc==='function')window.seviyeTestAc();else window.sanaOzelTamEkranAc?.();},repeat:()=>{if(typeof window.yoZkAc==='function')window.yoZkAc();else window.sanaOzelTamEkranAc?.();},route:()=>window.dmMemberExperience?.chooseRoute(true),safety:()=>window.dmSocialSafety?.help(),settings:()=>window.dmHesapAyarlariAc?.(),help:()=>window.yardimAc?.(),switchAccount:()=>window.dmHesapDegistirAc?.(),logout:()=>{if(window.confirm('Çıkış yapmak istiyor musun?'))window.cikisYap?.();},pro:()=>window.DMSatis?.planlar?.('profil'),teacherPanel:()=>{if(window.dmTeacherSwitch?.available?.())return window.dmTeacherSwitch.open();if(typeof window.ogretmenPaneliAc==='function'&&name.toLowerCase()==='teacher')return window.ogretmenPaneliAc();window.dmTeacherPortal?.openLogin?.();}})[b.dataset.profile]?.();};

@@ -3,10 +3,22 @@
         <head>
 <style id="dmPapiWorld">
 @layer dmPapiWorld {
+#tab-dunya .rt-quick-actions>.rt-agenda>summary{display:flex!important;flex-flow:column nowrap!important;align-items:center!important;justify-content:center!important;gap:8px!important;padding:4px 0!important;background:transparent!important;border:0!important;box-shadow:none!important;min-height:calc(var(--rt-tile-size,54px) + 26px)!important;height:auto!important;width:100%!important;overflow:visible!important;color:var(--rt-quick-ink,#625579)!important}
+#tab-dunya .rt-quick-actions>.rt-agenda>summary::before{content:none!important}
+#tab-dunya .rt-quick-actions>.rt-agenda>summary::after{top:4px!important;left:calc(50% + var(--rt-tile-size,54px)*.28)!important}
+#tab-dunya .rt-agenda .rt-agenda-icon{display:block!important;flex:none!important;width:var(--rt-tile-size,54px)!important;height:var(--rt-tile-size,54px)!important;padding:0!important;background:none!important;opacity:1!important;border-radius:50%!important;box-shadow:0 3px #512db5!important;overflow:visible!important}
+#tab-dunya .rt-agenda .rt-agenda-icon svg{display:block!important;position:static!important;width:100%!important;height:100%!important;padding:0!important;stroke:none!important;fill:initial!important}
+#tab-dunya .rt-agenda .rt-quick-label{color:inherit!important;font:900 12px/1.15 Nunito,system-ui!important}
+@keyframes dmAgendaBounce27{0%,10%,22%,100%{transform:none}14%{transform:translateY(-3px) rotate(-7deg)}18%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:no-preference){#tab-dunya.active .rt-agenda .rt-agenda-icon{animation:dmAgendaBounce27 5s ease-in-out infinite!important}}
+#rtProfileBackdrop .dm-centre-b-frame .dm-open-portrait{position:absolute!important;inset:0!important;z-index:5!important;width:100%!important;height:100%!important;display:block!important;border:0!important;box-shadow:none!important;background:transparent!important;border-radius:50%!important;cursor:zoom-in!important;padding:0!important;min-height:0!important}
+#rtProfileBackdrop .dm-centre-b-frame .dm-centre-b-edit{z-index:6!important}
+#rtProfileBackdrop .dm-open-portrait:focus-visible{outline:3px solid #703cd8!important;outline-offset:3px!important}
+
 #rtProfileBackdrop.pa-cards-backdrop{--inkW:#231d49!important;--bgW:#fff!important;--mutW:#696584!important;--borderW:#eceaf6!important;--softW:#e1f9f3!important;--skyW:linear-gradient(#a9e9ff,#e3fcff 68%,#bcf1df)!important;background:var(--bgW)!important;padding:max(9px,env(safe-area-inset-top,0px),var(--bi-safe-top,0px)) clamp(11px,4vw,24px) var(--dm-profile-dock-space,calc(86px + env(safe-area-inset-bottom)))!important}
 html[data-dm-theme=night] #rtProfileBackdrop.pa-cards-backdrop{--inkW:#fbfaff!important;--bgW:#15152c!important;--mutW:#d8d4ea!important;--borderW:#3d3858!important;--softW:#19414b!important;--skyW:linear-gradient(#224e89,#354e90)!important}
 #rtProfileBackdrop .dm-bm-sheet{container:centre / size!important;background:var(--bgW)!important;border:0!important;box-shadow:none!important;margin:0 auto!important;border-radius:0!important;width:min(100%,680px)!important;padding:0!important}
-#rtProfileBackdrop .dm-bm-exact{display:flex!important;flex-direction:column!important;justify-content:space-between!important;flex:none!important;width:100%!important;max-width:none!important;margin:auto!important;min-height:100cqh!important;height:auto!important;padding:0 0 7px!important;gap:clamp(9px,2cqh,18px)!important;box-sizing:border-box!important;color:var(--inkW)!important;--faceW:clamp(74px,14cqh,118px)!important;--hW:clamp(50px,9cqh,71px)!important;--aW:clamp(45px,8.5cqh,66px)!important}
+#rtProfileBackdrop .dm-bm-exact{display:flex!important;flex-direction:column!important;justify-content:space-between!important;flex:none!important;width:100%!important;max-width:none!important;margin:auto!important;min-height:100cqh!important;height:auto!important;padding:0 0 7px!important;gap:clamp(9px,2cqh,18px)!important;box-sizing:border-box!important;color:var(--inkW)!important;--faceW:clamp(74px,18cqh,150px)!important;--hW:clamp(50px,9cqh,71px)!important;--aW:clamp(45px,8.5cqh,66px)!important}
 #rtProfileBackdrop .dm-bm-exact > *{flex:none!important;width:100%!important;box-sizing:border-box!important;margin:0!important;min-height:0!important}
 #rtProfileBackdrop .dm-bm-exact .dm-centre-b-head{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:6px!important;position:static!important;padding:0!important;background:none!important}
 #rtProfileBackdrop .dm-bm-exact .dm-centre-b-head h2{color:var(--inkW)!important;-webkit-text-fill-color:currentColor!important;font:950 clamp(19px,5.6vw,28px)/1.18 Nunito,system-ui!important;margin:0!important;text-align:left!important;letter-spacing:-.6px!important}
@@ -54,13 +66,13 @@ html[data-dm-theme=night] #rtProfileBackdrop .dm-bm-exact :is(.dm-centre-b-name,
 #rtProfileBackdrop .dm-bm-exact .au-account-entry .dm-bm-chev{display:block!important;width:18px!important;height:18px!important}
 #rtProfileBackdrop .dm-bm-exact .au-account-entry .dm-bm-chev svg{width:100%!important;height:100%!important}
 @container centre (max-height:635px){
-#rtProfileBackdrop .dm-bm-exact{--faceW:72px!important;--hW:51px!important;--aW:46px!important;gap:8px!important}
+#rtProfileBackdrop .dm-bm-exact{--faceW:clamp(78px,15cqh,94px)!important;--hW:51px!important;--aW:46px!important;gap:8px!important}
 #rtProfileBackdrop .dm-bm-exact .dm-centre-b-hero{padding:8px 9px 11px!important;gap:4px 6px!important}
 #rtProfileBackdrop .dm-bm-exact .dm-bm-tile,#rtProfileBackdrop .dm-bm-exact .dm-bm-row,#rtProfileBackdrop .dm-bm-exact .dm-profile-role-strips button{padding:5px 6px!important;gap:6px!important}
 #rtProfileBackdrop .dm-bm-exact .dm-bm-strip,#rtProfileBackdrop .dm-bm-exact .dm-bm-list{gap:7px!important}
 }
 @container centre (max-height:555px){
-#rtProfileBackdrop .dm-bm-exact{--faceW:62px!important;--hW:45px!important;--aW:42px!important;gap:7px!important}
+#rtProfileBackdrop .dm-bm-exact{--faceW:74px!important;--hW:45px!important;--aW:42px!important;gap:7px!important}
 #rtProfileBackdrop .dm-bm-exact .dm-centre-b-portrait{grid-column:1!important}
 #rtProfileBackdrop .dm-bm-exact .dm-centre-b-copy{grid-column:2/-1!important;grid-row:1!important}
 #rtProfileBackdrop .dm-bm-exact .dm-centre-b-hero{grid-template-rows:auto auto!important}
@@ -376,7 +388,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="selected-shine.css?v=1">
 <link rel="preload" as="style" href="league-champion.css?v=20261209-avatar-fix">
 <link rel="preload" as="style" href="day-night-theme.css?v=20261212-team-ranking-category">
-<link rel="preload" as="style" href="parkur-v4.css?v=20261222-agenda26">
+<link rel="preload" as="style" href="parkur-v4.css?v=20261222-agenda27">
 <link rel="preload" as="style" href="bottom-nav-v2.css?v=20261216-air-duel-1">
 <link rel="preload" as="style" href="fluid-motion.css?v=20261210-fluid-v1">
 <link rel="preload" as="style" href="profile-v2.css?v=20261205-student-layout">
@@ -7306,7 +7318,7 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
 <script defer src="halat-cekme.js?v=20261210-centre-streak"></script>
 <script defer src="navigation-history.js?v=20261205-profile-dock"></script>
 <script defer src="phone-orientation.js?v=20261210-1"></script>
-<script defer src="bottom-nav.js?v=20261222-world26"></script>
+<script defer src="bottom-nav.js?v=20261222-world27"></script>
 <script defer src="profile-badges.js?v=20261206-no-teacher-chat"></script>
 <link rel="stylesheet" href="weekly-ui.css?v=20261201-member-gems">
 <script defer src="feature-catalog.js?v=20261128-retired-final-no-meteor"></script>
@@ -7396,7 +7408,7 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
 <link rel="stylesheet" href="word-wheel.css?v=20261016-ten-seconds-teacher-art-board" media="print" data-dm-later>
 <link rel="stylesheet" href="oyna-v2.css?v=20261219-fast-route2" media="print" data-dm-later>
 <script defer src="route-missions.js?v=20261222-agenda25"></script>
-<script defer src="unified-route.js?v=20261219-collection-team-1"></script><script defer src="oyna-v2.js?v=20261219-fast-route2"></script>
+<script defer src="unified-route.js?v=20261219-collection-team-1"></script><script defer src="oyna-v2.js?v=20261222-agenda27"></script>
 <link rel="stylesheet" href="notification-permission-card.css?v=20261202-papi-invite">
 <script defer src="notification-permission-card.js?v=20261202-papi-invite"></script>
 <script defer src="parkur-live-papi.js?v=20261209-yarisma"></script>
@@ -7439,7 +7451,7 @@ if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+
 <script defer src="storefront.js?v=20261212-character-choice"></script><link rel="stylesheet" href="dm-satis.css?v=20261129-daily-shield" media="print" data-dm-later><script defer src="dm-satis.js?v=20261206-teacher-home-a"></script><script defer src="dm-uygulama.js?v=20261129-papi-panels"></script>
 <link rel="stylesheet" href="selected-play.css?v=20261011-simple-resume" media="print" data-dm-later><script defer src="selected-play.js?v=20261019-step-back-1"></script><script defer src="start-spotlight.js?v=20261203-no-bgm"></script>
 <link rel="stylesheet" href="day-night-theme.css?v=20261212-team-ranking-category">
-<link rel="stylesheet" href="parkur-v4.css?v=20261222-agenda26">
+<link rel="stylesheet" href="parkur-v4.css?v=20261222-agenda27">
 <link rel="stylesheet" href="bottom-nav-v2.css?v=20261216-air-duel-1">
 <link rel="stylesheet" href="fluid-motion.css?v=20261210-fluid-v1">
 <link rel="stylesheet" href="profile-v2.css?v=20261205-student-layout">
