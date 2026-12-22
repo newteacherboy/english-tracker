@@ -122,10 +122,10 @@ function profileIcon(action){
  return '<i class="pa-card-icon" aria-hidden="true" style="background-position:'+cell%3*50+'% '+Math.floor(cell/3)*50+'%"></i>';
 }
 const centreCardSvgs={
- progress:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>',
- badges:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>',
- certificates:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h3"/></svg>',
- daily:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>',
+ progress:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="6" y="34" width="13" height="23" rx="4" fill="#60d8b9"/><rect x="25" y="24" width="13" height="33" rx="4" fill="#1eb897"/><rect x="44" y="12" width="13" height="45" rx="4" fill="#059e85"/><path stroke="#008276" stroke-width="5" fill="none" stroke-linecap="round" d="m7 23 12-12 8 4 13-11"/></svg>',
+ badges:'<svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ff5962" d="M18 33 9 59l14-4 7 8 7-28 5 28 7-8 12 4-15-29Z"/><circle cx="32" cy="25" r="23" fill="#f39a00"/><circle cx="32" cy="23" r="22" fill="#ffcc29"/><circle cx="32" cy="23" r="16" stroke="#fff696" stroke-width="3" fill="#ffaa09"/><path fill="#fffbd4" d="m32 10 4 8 10 2-7 7 1 9-8-5-9 5 2-10-7-6 10-2Z"/></svg>',
+ certificates:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M3 12Q16 6 32 16Q48 6 61 12V54Q49 49 32 59Q17 49 3 54Z" fill="#377bf7"/><path d="M7 7Q19 4 30 12V49Q19 41 7 45M57 7Q45 4 34 12V49Q45 41 57 45" fill="white"/><path stroke="#73abff" stroke-width="4" d="m12 18 13 3m-13 7 10 2m17-9 12-3m-12 13 9-3"/></svg>',
+ daily:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="7" width="44" height="54" rx="9" fill="#3788ec"/><rect x="15" y="13" width="34" height="42" rx="5" fill="white"/><rect x="21" y="3" width="22" height="13" rx="5" fill="#65cffc"/><path d="M22 27h19M22 35h12" stroke="#9dcaf6" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="46" r="15" fill="#0ecda4"/><path d="m39 46 5 5 9-10" fill="none" stroke="white" stroke-width="4" stroke-linecap="round"/></svg>',
  teacherPanel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
  parentSwitch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/></svg>',
  switchAccount:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>',
@@ -136,13 +136,14 @@ function paintProfileCards(level,xp,progress){
  const goalXp=Math.max(1,(progress?.next||40)-(progress?.start||0)).toLocaleString('tr-TR');
  const progressLabel=progress?.next===null?'En yüksek seviye':levelXp+' / '+goalXp+' XP';
  const ratio=Math.max(0,Math.min(1,Number(progress?.ratio)||0));
+ const worldArt={progress:['#ddfaf2',progressLabel],badges:['#fff2ce','Rozetlerim'],certificates:['#e6efff','Dönem raporları'],daily:['#e2f2ff','Çalışmalarım']};
  const stripItems=[['İlerlemem','progress'],['Başarılar','badges'],['Karneler','certificates'],['Ödevler','daily']];
  return `<div class="dm-bm-wrap dm-bm-exact">
-  <section class="dm-centre-b-hero">
   <header class="dm-centre-b-head">
    <h2 id="rtProfileTitle">Benim Merkezim</h2>
    <div class="pa-toolbar dm-bm-toolbar"><button type="button" class="dm-bm-gear" data-profile="settings" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 2h4l.6 2.7 2 .9 2.4-1.5 2.8 2.8-1.5 2.4.9 2 .8.2v3.3l-2.6.6-.8 2 1.4 2.4-2.8 2.5-2.3-1.4-2 .8L14 22h-4l-.6-2.7-2-.9L5 20l-2.8-2.8 1.5-2.4-.9-2-2.8-.6v-3l2.8-.6.9-2L2.2 4.2 5 2l2.4 1.5 2-.9Z" transform="translate(1 1) scale(.91)"/><circle cx="12" cy="12" r="3.1"/></svg></button></div>
   </header>
+  <section class="dm-centre-b-hero" style="--ring:${ratio*100}%">
    <div class="dm-centre-b-portrait">
     <div class="dm-centre-b-frame">
      <span class="pa-avatar dm-centre-b-avatar" aria-hidden="true"></span>
@@ -160,7 +161,7 @@ function paintProfileCards(level,xp,progress){
    <div class="dm-milestone-actions"><button type="button" data-prize="avatars"><span>✦</span> Avatarlarım</button><button type="button" data-prize="docs"><span>♛</span> Sertifikalarım</button></div>
    <button type="button" class="dm-bm-story-cta" data-centre-story><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M6 11H4v9a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-9h-2"/></svg>Hikâye paylaş</button>
   </section>
-  <div class="dm-bm-strip">${stripItems.map(([label,action])=>`<button type="button" class="dm-bm-tile" data-profile="${action}"><span class="dm-bm-ico is-${action}" aria-hidden="true">${centreCardSvgs[action]}</span><b>${label}</b></button>`).join('')}</div>
+  <div class="dm-bm-strip">${stripItems.map(([label,action])=>`<button type="button" class="dm-bm-tile" data-profile="${action}"><span class="dm-bm-ico is-${action}" style="--art:${worldArt[action][0]}" aria-hidden="true">${centreCardSvgs[action]}</span><b>${label}<small>${worldArt[action][1]}</small></b></button>`).join('')}</div>
   <div class="dm-bm-list">
    <button type="button" class="dm-bm-row" data-profile="teacherPanel"><span class="dm-bm-ico is-teacher" aria-hidden="true">${centreCardSvgs.teacherPanel}</span><b>Öğretmen Paneli</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
    <button type="button" class="dm-bm-row" data-profile="parentSwitch" aria-haspopup="dialog" aria-expanded="false" aria-controls="dmProfileParentCode"><span class="dm-bm-ico is-parent" aria-hidden="true">${centreCardSvgs.parentSwitch}</span><b>Veli Hesabına Geç</b><em class="dm-bm-chev" aria-hidden="true">${shortcutChevronSvg}</em></button>
