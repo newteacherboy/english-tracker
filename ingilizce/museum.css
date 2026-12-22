@@ -1,0 +1,37 @@
+#tab-basarilarim.active{overflow:auto!important;overscroll-behavior:contain;background:#f7f8ff!important;color:#201842!important;padding:0 0 calc(125px + env(safe-area-inset-bottom,0px))!important;box-sizing:border-box}
+#tab-basarilarim .dm-profile-content{max-width:740px!important;margin:auto;padding:0 13px 120px!important}
+#tab-basarilarim .dm-profile-heading{padding:max(16px,env(safe-area-inset-top,0px),var(--safe-top,0px)) 0 14px!important;background:#f7f8ff;color:#231b46}
+#tab-basarilarim .dm-profile-heading h1{color:#221749!important;font-size:clamp(21px,5.7vw,29px)!important}
+#bdRozet .muBase{font:800 16px Nunito,system-ui;color:#221749;text-align:left}
+#bdRozet .muBase *{box-sizing:border-box}
+#bdRozet .muBase button{cursor:pointer;transition:transform .16s;padding:0;color:inherit;border:0;font:inherit;background:none;margin:0;line-height:1.22;height:auto;min-width:0}
+#bdRozet .muBase button:active{transform:scale(.96)}
+#bdRozet .muHero{min-height:170px;position:relative;background:radial-gradient(circle at 79% 38%,#b776ff,transparent 35%),linear-gradient(125deg,#321774,#7441dc);color:white;border-radius:27px;padding:22px 5%;box-shadow:0 5px #341a71;overflow:hidden}
+#bdRozet .muHero.mu1{background:linear-gradient(120deg,#691934,#c96417)}
+#bdRozet .muHero.mu2{background:linear-gradient(120deg,#053d5b,#079688)}
+#bdRozet .muHero.mu3{background:linear-gradient(120deg,#182668,#5650e5)}
+#bdRozet .muHero:before{position:absolute;inset:0;content:"";background:radial-gradient(1.6px 1.6px at 30% 55%,#fff9,transparent) 0 0/42px 39px;pointer-events:none}
+#bdRozet .muHero div{width:63%;position:relative}
+#bdRozet .muHero h2{font:1000 clamp(21px,5vw,29px)/1.13 Nunito,system-ui;color:white;margin:9px 0 14px}
+#bdRozet .muHero small{font-size:12px;color:#ffe483;letter-spacing:.7px}
+#bdRozet .muHero span{font-size:14px}
+#bdRozet .muHero button{background:linear-gradient(#ffe784,#ffbb35);padding:11px 16px;color:#481e05;box-shadow:0 4px #cd690e;border-radius:16px;font-size:15px;font-weight:950}
+#bdRozet .muHero img{position:absolute;right:4%;top:9%;height:82%;width:32%;object-fit:contain;filter:drop-shadow(0 8px 8px #170e4366)}
+@media(prefers-reduced-motion:no-preference){#bdRozet .muHero img{animation:muHover 3s ease-in-out infinite}@keyframes muHover{50%{translate:0 -4px;rotate:4deg}}}
+#bdRozet .muTabs,#bdRozet .muFilters{display:flex;align-items:center;gap:4px;margin:21px 0 13px}
+#bdRozet .muTabs{padding:4px;background:#e8e6f6;border-radius:18px}
+#bdRozet .muTabs button{flex:1;font-size:clamp(12px,3.36vw,16px);padding:13px 0;color:#525074;letter-spacing:-.4px}
+#bdRozet .muTabs button[aria-pressed=true]{background:#643ed0;color:white;box-shadow:0 3px #452496;border-radius:13px}
+#bdRozet .muFilters{margin:13px 0;gap:6px}
+#bdRozet .muFilters button{font-size:14px;border-radius:22px;padding:8px 11px;background:white;border:1px solid #e0ddf4}
+#bdRozet .muFilters button[aria-pressed=true]{color:#5231b0;background:#e4daff}
+#bdRozet .muFilters b{margin-left:auto;color:#6044b6;font-size:14px}
+#bdRozet .muGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}
+#bdRozet .muGrid button{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;position:relative;border-radius:21px;border:1px solid #e6e2f5;padding:14px 4px;background:white;box-shadow:0 4px #e5e2f2}
+#bdRozet .muTile img,#bdRozet .muTile strong{width:85%;height:clamp(65px,19vw,120px);object-fit:contain;display:grid;place-items:center;font-size:46px}
+#bdRozet .muTile b{margin:auto;font-size:clamp(13px,3.6vw,17px);overflow-wrap:anywhere}
+#bdRozet .muTile span{font-size:12px;color:#6136aa}
+#bdRozet .muTile i{position:absolute;top:5px;right:5px;font:900 14px/22px Nunito,system-ui;width:22px;border-radius:100%;background:#d7f7ed;color:#087453;z-index:1}
+#bdRozet .muTile.locked img{filter:grayscale(1);opacity:.52}
+#bdRozet .muTile.locked i{background:#ede9f8;color:#504478}
+#bdRozet .muNote:not(:empty){grid-column:1/-1;background:#e3dcff;color:#382678;padding:16px;border-radius:18px;scroll-margin-block:140px}

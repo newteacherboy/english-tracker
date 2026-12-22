@@ -8,7 +8,7 @@
   const ogrenci = () => typeof aktifOgrenciAdi !== 'undefined' && aktifOgrenciAdi && String(aktifOgrenciAdi).toLowerCase() !== 'teacher';
   const izin = kod => !window.dmProgression || window.dmProgression.allowed(kod);
 
-  const panels={istatistik:{id:'tab-ilerlemem',title:'İlerlemem',content:'<div id="bdIstat"></div><details class="bd-teacher"><summary>👥 Öğretmen değerlendirmeleri <span>⌄</span></summary><p>Genel puan ve deneme sonuçların · Dönem filtresinden bağımsız</p><div id="bdGelisim"></div></details>'},rozetler:{id:'tab-basarilarim',title:'Başarılarım',content:'<div id="bdRozet"></div>'},karakter:{id:'tab-dolabim',title:'Dolabım',content:'<div id="bdKarakterUst"></div><div id="bdKarakterAlan"></div>'}};
+  const panels={istatistik:{id:'tab-ilerlemem',title:'İlerlemem',content:'<div id="bdIstat"></div><details class="bd-teacher"><summary>👥 Öğretmen değerlendirmeleri <span>⌄</span></summary><p>Genel puan ve deneme sonuçların · Dönem filtresinden bağımsız</p><div id="bdGelisim"></div></details>'},rozetler:{id:'tab-basarilarim',title:'Başarı Müzem',content:'<div id="bdRozet"></div>'},karakter:{id:'tab-dolabim',title:'Dolabım',content:'<div id="bdKarakterUst"></div><div id="bdKarakterAlan"></div>'}};
   let beceriler=null, beceriKisi='', beceriYukleniyor=false, beceriHata=false, beceriZaman=0;
   let sekme='', aralik='hafta', istat=null, istatZaman=0, istatYukleniyor=false;
   let istatOyunSonu=0, rozetKisi='', istatDeneme=0, yenileT=null, rozetSirasi=[], kutlama=null;
@@ -28,7 +28,7 @@
     istatGetir();
   }
   window.dmIlerlememAc=()=>openPanel('istatistik');
-  window.dmBasarilarimAc=()=>openPanel('rozetler');
+  window.dmBasarilarimAc=()=>{openPanel('rozetler');if(Date.now()-fetched>20000)syncMu(true)};
   window.dmDolabimAc=()=>openPanel('karakter');
   /* ------------------------------------------------------------------ rozet kataloğu */
   const ROZETLER = [
@@ -64,6 +64,101 @@
     ['altin-kumbara', 'Altın Kumbara', '🐷', '1.000 altın biriktir', c => c.altin >= 1000],
     ['dinleme-ustasi', 'Dinleme Ustası', '🎧', 'Dinleme oyunlarında 5 kez %80 üstü yap', c => c.dinleme >= 5]
   ].map(([id, ad, ikon, kosul, kontrol]) => ({ id, ad, ikon, kosul, kontrol, resim: `profile-assets/rozet-${id}.${['hos-geldin','aktif-5','aktif-15','aktif-60','oyun-25','dogru-50','parkur-50','seri-14'].includes(id)?'svg':'webp'}` }));
+  // Keep previously issued identifiers. Only add cosmetic entries, never XP or claims.
+  const categories=['Kartlarım','Heykellerim','Belgelerim','Kupalarım'];
+  const artIds=['puan-efsanesi','seviye-20','parkurcu','kasif','sampiyon','seri-3','seri-7','seri-30','kelime-ustasi','ilk-zafer','tam-isabet','dinleme-ustasi','keskin-goz','ders-kurdu','konu-ustasi','gorev-avcisi'];
+  const imageFor=id=>'profile-assets/rozet-'+id+'.webp';
+
+  const meta=['welcome:1','sure:300','sure:900','sure:3600','oyun:25','dogru:50','parkur:50','seri:14','oyun:1','ders:1','seri:3','seri:7','seri:30','oyun:10','oyun:100','mukemmel:1','cevap:100','ders:10','ders:50','yildiz:30','parkur:5','parkur:20','hafta:1','gorev:5','seviye:5','seviye:10','seviye:20','xp:1000','xp:10000','altin:1000','dinleme:5'];
+  ROZETLER.forEach((r,i)=>{
+    let [key,n]=meta[i].split(':');
+    Object.assign(r,{key,n:+n,cat:key==='seri'?1:key==='parkur'?3:['ders','dinleme','cevap'].includes(key)?2:['oyun','mukemmel','hafta','gorev'].includes(key)?3:0});
+    if(key==='seri')r.ad=({3:'Kıvılcım Papi',7:'Bronz Papi',14:'Gümüş Papi',30:'Altın Papi'})[n];
+    if(r.id==='parkur-50')r.ad='Yıldızlar Arası';
+    if(r.id==='kelime-ustasi')r.ad='Oyun Ustası';
+    if(r.id==='kelime-avcisi')r.ad='Oyun Avcısı';
+    if(r.id==='dinleme-ustasi')r.ad='Dinleme Yıldızı';
+    if(r.id==='hos-geldin')r.kosul='İlk girişinden sonra iki dakika geçir.';
+  });
+  const add=(key,n,ad,kosul,cat,hidden=false,pic='')=>{
+    const id='mu-'+key+'-'+n;
+    ROZETLER.push({id,ad,kosul,cat,key,n,hidden,ikon:'✦',resim:imageFor(pic||artIds[ROZETLER.length%artIds.length]),kontrol:c=>Number(c[key])>=n});
+  };
+  function series(key,ns,names,goal,cat,pic){ns.forEach((n,i)=>add(key,n,names[i],goal.replace('%',sayi(n)),cat,false,pic))}
+  series('seri',[60,100,180,365],['Kristal Papi','Elmas Papi','Galaktik Papi','Ölümsüz Papi'],'% gün üst üste giriş yap.',1,'seri-30');
+  series('parkur',[10,25,100,250,500,1000],['Yolculuk Başladı','Maceracı','Dünya Gezgini','Kıtaların Fatihi','Evrenin Kaşifi','Sonsuz Yolculuk'],'Parkurda % durak tamamla.',3,'kasif');
+  series('words',[100,500,1000,2500,5000],['Kelime Kaşifi','Kelime Avcısı','Kelime Ustası','Yaşayan Sözlük','Dil Efsanesi'],'Parkurda % farklı İngilizce kelime veya ifadeyi doğru yanıtla.',2,'kelime-ustasi');
+  series('heard',[100,500],['İngilizce Kulaklar','Dinleme Ustası'],'% dinleme veya dikte sorusunu doğru yanıtla.',2,'dinleme-ustasi');
+  add('speak',100,'Konuşma Yıldızı','Mikrofonla 100 doğru konuşma alıştırması yap.',2);
+  for(const level of ['A1','A2','B1','B2'])add(level,1,level+' Yolculuğum','Öğrenme Yolum’da '+level+' düzeyinin tüm tematik duraklarını tamamla.',2,false,'konu-ustasi');
+  series('wins',[1,10,50,100,500],['İlk Düello Zaferi','Düellocu','Meydan Okuyan','Arena Ustası','Arena Efsanesi'],'% düello kazan.',3,'tam-isabet');
+  series('run',[5,10],['Durdurulamaz','Yenilmez Seri'],'Arka arkaya % düello kazan.',3,'sampiyon');
+  add('league',1,'Haftanın Şampiyonu','Haftalık ligi birinci bitir.',3,false,'sampiyon');
+  add('team',1,'Takımın Yıldızı','Şampiyon takımın kadrosunda yer al.',3,false,'ilk-zafer');
+  add('again',1,'Pes Etmeyen','İki başarısız denemeden sonra aynı okul durağını geç.',0,true);
+  add('returning',1,'Muhteşem Dönüş','Yedi günlük oyun arasından sonra yeniden bir oyun tamamla.',0,true);
+  add('memory',20,'Kusursuz Hafıza','20 farklı ifadeyi en az bir hafta sonra tekrar doğru yanıtla.',0,true);
+  add('variety',5,'Çok Yönlü','Aynı gün beş farklı etkinlik türünü tamamla.',0,true);
+  add('fixed',100,'Hatalarımdan Öğrendim','Önceden yanlış yaptığın 100 farklı ifadeyi doğru yanıtla.',0,true);
+  add('dialogues',50,'Papi’nin Dostu','Papi ile 50 diyaloğu başarıyla tamamla.',0,true);
+  add('dogru',1000,'Dil Büyücüsü','Oyunlarda 1.000 doğru cevap ver.',0,false,'puan-avcisi');
+  const gameNames={'papi-kartopu':'Kar Topu',balikci:'Balıkçı',dortnala:'Dörtnala','dalga-sorfu':'Dalga Sörfü',hafiza:'Hafıza',eslestirme:'Eşleştirme',dikte:'Dikte',ralli:'Ralli',kafa:'Kafa Topu',maden:'Maden','word-goal-3d':'Kelime Golü','sapan-firtinasi':'Sapan Fırtınası',premiumpapizzle:'Papizzle',asmaca:'Asmaca',kule:'Kule',kelimebul:'Kelime Bul'};
+  for(const [key,name] of Object.entries(gameNames))add('game-'+key,10,name+' Ustası',name+' oyununda 10 ödüllü tur tamamla.',3);
+  ROZETLER.forEach((r,i)=>r.variant=i);
+  let routeLoaded=false,facts=null,fetched=0,fetching=false,learningQueue=[],epochMu=0,refreshMu=0,tabMu=0,filterMu=0,lastMu=0,levelsMu={},routeMu=0;
+  const storeMu=(k,v)=>{try{localStorage.setItem('mu30:'+rozetKisi+':'+k,JSON.stringify(v))}catch{}};
+  const readMu=(k,d)=>{try{return JSON.parse(localStorage.getItem('mu30:'+rozetKisi+':'+k))??d}catch{return d}};
+  function resetMu(){
+    freeSince=0;
+    routeLoaded=false;++epochMu;facts=null;fetching=false;fetched=0;routeMu=0;lastMu=0;tabMu=filterMu=0;clearTimeout(refreshMu);
+    levelsMu=rozetKisi?readMu('levels',{}):{};learningQueue=rozetKisi?readMu('events',[]):[];
+    if(!Array.isArray(learningQueue))learningQueue=[];
+    $('bdRozet')?.replaceChildren();window.dmMuStage?.end?.();
+  }
+  function queueMu(ms=2500){clearTimeout(refreshMu);refreshMu=setTimeout(()=>syncMu(true),ms)}
+  function syncMu(force=false){
+    if(!rozetOturumu()||!badgeStatus())return;
+    if(!rozetKisi||fetching||!window.supabaseClient?.rpc||(!force&&Date.now()-fetched<300000))return;
+    let token;try{token=localStorage.getItem('ing_token')}catch{}if(!token)return;
+    const gen=epochMu,batch=learningQueue.slice(0,80),owner=rozetKisi;
+    fetching=true;fetched=Date.now();
+    (async()=>{try{
+      const {data,error}=await window.supabaseClient.rpc('dm_museum_v1',{p_token:token,p_events:batch});
+      if(error||!data||gen!==epochMu||token!==localStorage.getItem('ing_token')||!rozetOturumu()||owner!==rozetKisi)return;
+      facts=data;learningQueue.splice(0,batch.length);storeMu('events',learningQueue);
+      if(learningQueue.length)queueMu(800);
+      rozetleriKontrolEt();if(sekme==='rozetler'&&activePanel()?.classList.contains('active'))rozetCiz();
+    }catch{}finally{if(gen===epochMu)fetching=false}})()
+  }
+  window.dmMuseumTrack=(kind,item)=>{
+    try{
+      if(!rozetOturumu()||window.dmTeacherPortalMode||(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci))return;
+      const value=String(item||'').trim().normalize('NFKC').toLowerCase().replace(/\s+/g,' ');
+      if(!value||value.length>100||learningQueue.length>=1000)return;
+      learningQueue.push([kind,value]);storeMu('events',learningQueue);queueMu(12000)
+    }catch{}
+  };
+  window.dmMuseumRoute=steps=>{
+    try{
+      if(!rozetOturumu()||!steps?.length)return;
+      const t=steps.filter(x=>x.source==='thematic');
+      if(t.length!==412)return;
+      routeLoaded=true;routeMu=steps.filter(x=>x.done).length;
+      for(const k of ['A1','A2','B1','B2']){
+        const list=t.filter(x=>x.cefr===k);
+        if(list.length&&list.every(x=>x.done))levelsMu[k]=1;
+      }
+      storeMu('levels',levelsMu);
+    }catch{}
+  };
+  function metricsMu(c){
+    const f=facts||{},g=f.games||{};
+    Object.assign(c,f,levelsMu,{parkur:Math.max(routeMu,c.parkur),oyun:Math.max(c.oyun,f.plays||0),mukemmel:Math.max(c.mukemmel,f.perfect||0),heard:(f.listen||0)+(f.diction||0)});
+    for(const k in gameNames)c['game-'+k]=g[k]||0;
+    return c;
+  }
+  for(const event of ['dm:learning-progress','dm:lesson-completed','dm:school-lesson-completed','dm:duel-finished','dm:reward-result'])document.addEventListener(event,()=>queueMu());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&learningQueue.length)syncMu(true)});
   window.dmRozetKatalogu = ROZETLER;
 
   function seviyeBilgi() {
@@ -114,7 +209,7 @@
       (typeof yoIsim === 'undefined' || !yoIsim || String(yoIsim).trim().toLowerCase() === String(aktifOgrenciAdi).trim().toLowerCase())
       ? String(aktifOgrenciAdi).trim().toLowerCase() : '';
     if (kisi !== rozetKisi) {
-      rozetKisi = kisi; beceriler=null;beceriKisi='';beceriYukleniyor=false;beceriHata=false;beceriZaman=0; istat = null; istatZaman = 0; istatDeneme = 0; istatYukleniyor = false;
+      rozetKisi = kisi;resetMu(); beceriler=null;beceriKisi='';beceriYukleniyor=false;beceriHata=false;beceriZaman=0; istat = null; istatZaman = 0; istatDeneme = 0; istatYukleniyor = false;
       clearTimeout(yenileT); yenileT = null; rozetSirasi = []; kutlama?.remove(); kutlama = null;
       if (kisi) { try { rozetSirasi = JSON.parse(localStorage.getItem('bd_rozet_bekleyen:' + kisi) || '[]').filter(id => ROZETLER.some(r => r.id === id)); } catch (e) {} }
     }
@@ -130,65 +225,66 @@
   }
   function rozetleriKontrolEt() {
     if (!rozetOturumu()) return;
-    gorevGunleriniKaydet();
+    gorevGunleriniKaydet();syncMu();
     // Wait for historical game statistics before establishing the first baseline.
     if (!istat || !badgeStatus()) return;
-    const eski = yo.dmWorldBadges, sahip = kazanilanRozetler(rozetBaglami());
-    const yeni = [...sahip].filter(id => !(eski?.ids || []).includes(id));
-    rozetSirasi=rozetSirasi.filter(id=>sahip.has(id));
-    if (!eski || eski.version!==2 || yeni.length) {
-      yo.dmWorldBadges = { version: 2, ids: [...sahip] };
-      if (eski || yeni.includes('hos-geldin')) {
-        yeni.forEach(id => { if (!rozetSirasi.includes(id)) rozetSirasi.push(id); });
-        kuyrukKaydet();
+    const eski=yo.dmWorldBadges, c=metricsMu(rozetBaglami()),sahip=kazanilanRozetler(c);
+    const yeni=[...sahip].filter(id=>!eski?.ids?.includes(id));
+    const ready=!!facts,first=!eski?.museum;
+    if(!eski||eski.version!==2||yeni.length||(first&&ready)||(!eski.routeReady&&routeLoaded)){
+      const dates={...eski?.dates};
+      if(!first){
+        for(const id of yeni){
+          const r=ROZETLER.find(a=>a.id===id);
+          if(!r||(!eski.routeReady&&["parkur","A1","A2","B1","B2"].includes(r.key))||r.key==='seviye'||rozetSirasi.includes(id))continue;
+          dates[id]=Date.now();rozetSirasi.push(id);
+        }
+      }else if(ready){
+        rozetSirasi=[];
+        if(sahip.size===1&&sahip.has('hos-geldin')&&!eski?.ids?.length)rozetSirasi.push('hos-geldin');
       }
-      if (typeof yoKaydet === 'function') yoKaydet();
-      if (activePanel()?.classList.contains('active') && sekme === 'rozetler') rozetCiz();
+      yo.dmWorldBadges={...eski,version:2,routeReady:eski?.routeReady||routeLoaded,museum:ready||!first,ids:[...new Set([...(eski?.ids||[]),...sahip])],dates};
+      kuyrukKaydet();
+      if(typeof yoKaydet==='function')yoKaydet();
+      if(sekme==='rozetler'&&activePanel()?.classList.contains('active'))renderMuseum();
     }
   }
-  function gorunur(el) {
-    return !!el && !el.hidden && getComputedStyle(el).display !== 'none' &&
-      getComputedStyle(el).visibility !== 'hidden' && !!el.getClientRects().length;
+  function gorunur(el){return !!el&&!el.hidden&&getComputedStyle(el).visibility!=='hidden'&&!!el.getClientRects().length}
+  function kutlamaMesgul(){
+    if(!window.dmMuStage||window.dmGraduationBusy?.())return true;
+    if(window.dmLevelBusy?.()||window.dmLegendBusy?.()||document.getElementById('dmLegendFrame'))return true;
+    if(document.hidden||window.turAcikMi?.()||window.turAcik||window.dmTeacherPortalMode||document.documentElement.classList.contains('dm-game-playing')||window.dmPapiJourney?.active?.()||window.dmPapiNotices?.blocked?.())return true;
+    if(typeof odulOyunda==='function'&&odulOyunda())return true;
+    return [...document.querySelectorAll('dialog[open],[role="dialog"],[aria-modal="true"],.rubric-modal,.game-modal-overlay,.gso-overlay,.yo-modal,.hb-overlay,.bz-perde,.dv-perde,#genelSonucOverlay,#dmLevelUp,#dmGoalAnnouncement,.cog-perde,.pc-overlay,.ww-overlay,#dmStoryLesson,#rtProfileBackdrop,.dm-profile-section.active,.dg-overlay,#dmBootSplash,#oturumYuklemeOverlay,#dmWeeklyPanel')].some(gorunur)
   }
-  function kutlamaMesgul() {
-    if (document.hidden || window.turAcikMi?.() || window.turAcik) return true;
-    if (typeof odulOyunda === 'function' && odulOyunda()) return true;
-    return [...document.querySelectorAll('[role="dialog"],.rubric-modal,.game-modal-overlay,.gso-overlay,.yo-modal,.hb-overlay,.bz-perde,.dv-perde,#genelSonucOverlay,#dmLevelUp,#dmGoalAnnouncement,.cog-perde,.pc-overlay,.ww-overlay')].some(gorunur);
+  function showMuseum(items,automatic=false){
+    if(!window.dmMuStage){window.yoToast?.('Kutlama yüklenemedi. Sayfayı yenile.');return}
+    if(!items.length||kutlama||!rozetKisi||$('dmLegendFrame')||$('dmLevelUp'))return;
+    const el=document.createElement('dialog'),person=rozetKisi,focus=document.activeElement;
+    el.id='bdRozetKutlama';el.setAttribute('aria-label','Başarı kutlaması');
+    el.style.cssText='position:fixed!important;inset:0!important;margin:0!important;padding:0!important;border:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;overflow:auto;background:#160f37;color:white;z-index:2147483646';
+    kutlama=el;document.body.append(el);
+    const root=el.appendChild(document.createElement('div')).attachShadow({mode:'open'});
+    const close=()=>{
+      if(kutlama!==el)return;
+      window.dmMuStage?.end?.();el.remove();kutlama=null;lastMu=Date.now();
+      if(person===rozetKisi&&automatic){const ids=items.map(r=>r.id);rozetSirasi=rozetSirasi.filter(id=>!ids.includes(id));kuyrukKaydet()}
+      if(focus?.isConnected)focus.focus?.({preventScroll:true})
+    };
+    el.oncancel=e=>{e.preventDefault();close()};el.onclose=close;
+    el.onkeydown=e=>e.stopPropagation();
+    if(el.showModal)el.showModal();else el.open=true;
+    const owner=String(aktifOgrenciAdi);
+    window.dmMuStage.open(root,items,owner,yo.dmWorldBadges?.dates||{},close);
   }
-  function rozetKutla() {
-    if (!rozetKisi || !istat || !badgeStatus() || kutlama || !rozetSirasi.length || kutlamaMesgul()) return;
-    const r = ROZETLER.find(r => r.id === rozetSirasi[0]); if (!r) { rozetSirasi.shift(); kuyrukKaydet(); return; }
-    const kisi = rozetKisi, once = document.activeElement, el = document.createElement('div');
-    el.className = 'bd-kutlama'; el.id = 'bdRozetKutlama';
-    // [12 Kas 2026] Rozet ekranı B: açık kutlama ekranı, koleksiyon ilerlemesi; İndir ve Paylaş korunur.
-    let kazanilan = 0; try { kazanilan = kazanilanRozetler(istat).size; } catch (e) {}
-    const toplam = ROZETLER.length, yuzde = Math.max(3, Math.round(100 * kazanilan / Math.max(1, toplam)));
-    el.classList.add('rz-b');
-    el.innerHTML = `<section class="bd-kutlama-kart rz-b-kart" role="dialog" aria-modal="true" aria-labelledby="bdRozetTebrik" aria-describedby="bdRozetAciklama">
-      <button type="button" class="bd-kutlama-kapat" aria-label="Kutlamayı kapat">×</button>
-      <i class="rz-k rz-k1" aria-hidden="true"></i><i class="rz-k rz-k2" aria-hidden="true"></i><i class="rz-k rz-k3" aria-hidden="true"></i><i class="rz-k rz-k4" aria-hidden="true"></i>
-      <p class="rz-ust" id="bdRozetTebrik">Tebrikler, ${kac((typeof yoIsim !== 'undefined' && yoIsim) || aktifOgrenciAdi)}!</p>
-      <div class="bd-kutlama-rozet rz-rozet"><img src="${kac(r.resim)}" alt="${kac(r.ad)} rozeti"><span hidden aria-hidden="true">${r.ikon}</span></div>
-      <h3 class="rz-ad">${kac(r.ad)}</h3><p class="rz-aciklama" id="bdRozetAciklama">${kac(r.kosul)} hedefini başardın ve yeni bir rozet kazandın.</p>
-      <div class="rz-koleksiyon"><div class="rz-kol-ust"><span>Rozet koleksiyonun</span><span>${kazanilan} / ${toplam}</span></div><div class="rz-bar"><i style="width:${yuzde}%"></i></div></div>
-      <button type="button" class="bd-kutlama-devam rz-devam">Harika! Devam et</button>
-    </section>`;
-    document.body.append(el); kutlama = el;
-    window.dmSharing?.attachAchievementActions(el.querySelector('section'), {kind:'badge',id:r.id,name:r.ad,src:r.resim,emoji:r.ikon});
-    const resim = el.querySelector('.bd-kutlama-rozet img'); resim.onerror = () => { resim.hidden = true; resim.nextElementSibling.hidden = false; };
-    const kapat = () => {
-      if (kutlama !== el) return;
-      el.remove(); kutlama = null;
-      if (kisi === rozetKisi) { rozetSirasi.shift(); kuyrukKaydet(); }
-      if (once?.isConnected) once.focus?.({ preventScroll: true });
-      setTimeout(rozetKutla, 250);
-    };
-    el.querySelector('.bd-kutlama-kapat').onclick = kapat; el.querySelector('.bd-kutlama-devam').onclick = kapat;
-    el.onkeydown = e => {
-      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kapat(); }
-      if (e.key === 'Tab') { const b = [...el.querySelectorAll('button')]; if (e.shiftKey && document.activeElement === b[0]) { e.preventDefault(); b.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === b.at(-1)) { e.preventDefault(); b[0].focus(); } }
-    };
-    el.querySelector('.bd-kutlama-devam').focus();
+  let freeSince=0;
+  function rozetKutla(){
+    if(!rozetKisi||!istat||!badgeStatus()||!yo.dmWorldBadges?.museum||kutlama||!rozetSirasi.length||Date.now()-lastMu<12000||kutlamaMesgul()){freeSince=0;return}
+    if(!freeSince){freeSince=Date.now();return}
+    if(Date.now()-freeSince<1400)return;
+    freeSince=0;
+    const items=rozetSirasi.map(id=>ROZETLER.find(r=>r.id===id)).filter(r=>r&&r.key!=='seviye'&&yo.dmWorldBadges.ids.includes(r.id));
+    if(items.length)showMuseum(items,true);else{rozetSirasi=[];kuyrukKaydet()}
   }
   // Refresh game counts after a successful save, preserving the original fetch response.
   const oncekiFetch = window.fetch;
@@ -204,7 +300,7 @@
           const d = await r.clone().json();
           if (d?.ok === false || d?.hata) return;
           /* [Kota 29 Eki 2026] Oyun sonu istatistik/rozet yenilemesi en fazla 5 dakikada bir (rozet kutlaması en çok 5 dk gecikebilir). */
-          if (Date.now() - istatOyunSonu < 300000) return; istatOyunSonu = Date.now();
+          queueMu();if (Date.now() - istatOyunSonu < 300000) return; istatOyunSonu = Date.now();
           clearTimeout(yenileT); yenileT = setTimeout(() => { yenileT = null; if (kisi === rozetKisi) istatGetir(true); }, 1200);
         }).catch(() => {});
       }
@@ -320,24 +416,35 @@
 
   document.addEventListener('dm:login',()=>{if(sekme==='istatistik'&&activePanel()?.classList.contains('active')){rozetOturumu();istatCiz();istatGetir();beceriGetir();}});
   /* ------------------------------------------------------------------ Rozetler */
-  function rozetHtml(r, kazanildi) {
-    const resim = r.resim ? `<img src="${kac(r.resim)}" alt="" loading="lazy">` : `<span class="bd-rozet-emoji" aria-hidden="true">${r.ikon}</span>`;
-    const kilit = '<span class="bd-kilit-ikon" aria-hidden="true">🔒</span>';
-    return `<li class="bd-rozet${kazanildi ? '' : ' kilitli'}${r.resim ? ' resimli' : ''}" title="${kac(r.kosul)}" data-share-badge="${kac(r.id)}" ${kazanildi?'role="button" tabindex="0" aria-label="'+kac(r.ad)+' rozetini büyüt ve paylaş"':''}><span class="bd-rozet-sekil">${kazanildi ? resim : (r.resim ? resim + kilit : kilit)}</span><b>${kac(r.ad)}</b><small>${kac(r.kosul)}</small></li>`;
+  function rozetCiz(){
+    rozetleriKontrolEt();renderMuseum();if(!istat)istatGetir();
   }
-  function rozetCiz() {
-    rozetleriKontrolEt();
-    const c = rozetBaglami();
-    const sahip = kazanilanRozetler(c);
-    const kaz = ROZETLER.filter(r => sahip.has(r.id)), kalan = ROZETLER.filter(r => !sahip.has(r.id));
-    $('bdRozet').innerHTML = `
-      <div class="bd-baslik-satir"><h3>Kazandığım Rozetler</h3><span>${kaz.length} rozet</span></div>
-      ${kaz.length ? `<ul class="bd-rozetler">${kaz.map(r => rozetHtml(r, true)).join('')}</ul>` : '<p class="bd-not">Henüz rozetin yok. İlk oyununu bitirince ilk rozetini alacaksın!</p>'}
-      <div class="bd-baslik-satir"><h3>Rozet Koleksiyonum</h3><span class="bd-kol-sayi"><span class="bd-kol-bar"><span style="width:${Math.round(kaz.length * 100 / ROZETLER.length)}%"></span></span>${kaz.length} / ${ROZETLER.length}</span></div>
-      <ul class="bd-rozetler">${kalan.map(r => rozetHtml(r, false)).join('')}</ul>`;
-    if (!istat) istatGetir();
+  function renderMuseum(){
+    const parent=$('bdRozet');if(!parent)return;
+    if(!rozetKisi){parent.textContent='Başarıların için kişisel hesabını aç.';return}
+    const c=metricsMu(rozetBaglami()),won=kazanilanRozetler(c),dates=yo.dmWorldBadges?.dates||{};
+    const earned=r=>won.has(r.id),value=r=>Math.min(r.n,Math.max(0,Number(c[r.key])||0));
+    const items=ROZETLER.filter(r=>r.cat===tabMu).sort((a,b)=>Number(earned(b))-Number(earned(a))||(earned(a)?(dates[b.id]||0)-(dates[a.id]||0):Number(!!a.hidden)-Number(!!b.hidden)||value(b)/b.n-value(a)/a.n));
+    const acquired=items.filter(earned),top=acquired[0]||items[0],list=items.filter(r=>!filterMu||(filterMu===1)===earned(r));
+    const progress=r=>r.key==='sure'?Math.floor(value(r)/60)+' / '+r.n/60+' dk':r.n===1||r.id==='keskin-goz'?'':sayi(value(r))+' / '+sayi(r.n);
+    const art=r=>'<img loading="lazy" src="'+r.resim+'" alt="">';
+    parent.innerHTML='<div class="muBase"><div class="muHero mu'+tabMu+'"><div><small>BAŞARI MÜZEM · '+won.size+' / '+ROZETLER.length+'</small><h2>'+kac(top.ad)+'</h2>'+(earned(top)?'<button data-play="'+top.variant+'">Kutlamayı izle</button>':'<span>'+kac(top.kosul)+'</span>')+'</div>'+art(top)+'</div>'+
+    '<div class="muTabs">'+categories.map((n,i)=>'<button data-cat="'+i+'" aria-pressed="'+(i===tabMu)+'">'+n+'</button>').join('')+'</div>'+
+    '<div class="muFilters">'+['Tümü','Kazanılan','Kilitli'].map((n,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filterMu)+'">'+n+'</button>').join('')+'<b>'+acquired.length+' / '+items.length+'</b></div>'+
+    '<div class="muGrid">'+list.map(r=>{
+      const has=earned(r),secret=!has&&r.hidden;
+      return '<button data-play="'+r.variant+'" class="muTile '+(has?'won':'locked')+'"><i>'+(has?'✓':'◇')+'</i>'+(secret?'<strong>?</strong>':art(r))+'<b>'+kac(secret?'Gizli başarı':r.ad)+'</b><span>'+kac(has?'Kutlamayı izle':secret?'Sürpriz':progress(r)||'Hedefi gör')+'</span></button>'
+    }).join('')+'</div>'+(!list.length?'<p>'+(filterMu===1?'Henüz bu bölümde bir başarı yok.':'Bu bölümü tamamladın!')+'</p>':'')+
+    '<div class="muNote" role="status"></div></div>';
+    parent.onclick=e=>{
+      const b=e.target.closest('button');if(!b)return;
+      if(b.dataset.cat!=null){tabMu=+b.dataset.cat;filterMu=0;renderMuseum();return}
+      if(b.dataset.filter!=null){filterMu=+b.dataset.filter;renderMuseum();return}
+      const r=ROZETLER[+b.dataset.play];if(!r)return;
+      if(earned(r)){showMuseum([r]);return}
+      const note=parent.querySelector('.muNote');b.after(note);note.textContent=r.hidden?'Bu sürprizin koşulu kazandığında açılacak.':r.kosul+' '+progress(r);note.scrollIntoView({block:'nearest'})
+    }
   }
-
   /* ------------------------------------------------------------------ Karakter */
   function karakterCiz() {
     const ust = $('bdKarakterUst');
@@ -353,6 +460,7 @@
 
   const closeScreens=window.dcTumTamEkranlariKapat;
   if(typeof closeScreens==='function')window.dcTumTamEkranlariKapat=function(){geriKoy();return closeScreens.apply(this,arguments);};
+  document.addEventListener('dm:logout',()=>{rozetKisi='';kutlama?.remove();kutlama=null;rozetSirasi=[];istat=null;resetMu()});
   for(const name of ['dm:login','dm:state','dm:member-status'])document.addEventListener(name,()=>{rozetleriKontrolEt();});
   setInterval(()=>{if(document.hidden||!rozetOturumu())return;if(!istat)istatGetir();rozetleriKontrolEt();rozetKutla();},1000);
 })();

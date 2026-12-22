@@ -443,6 +443,19 @@ async function submit(answer,clicked,{guided=false,alreadySpoken=false,instantFe
   if(r.accepted&&r.correct!==false&&spokenAnswer&&spokenTask.kind==='choice'&&/_{2,}/.test(spokenTask.prompt||'')){await new Promise(resolve=>speech(spokenTask.prompt.replace(/_{2,}/g,spokenAnswer),'en-US',resolve));if(ticket!==epoch||!modal||identity()!==at)return;}
   reportSnapshot(task,answer,answeredCursor);session=r;busy=false;modal.removeAttribute('aria-busy');remember(r);wallet(r);
   if(r.stale){render();feedback('Diğer ekranındaki ilerlemen yüklendi.');return;}
+  if(!guided&&!r.alreadyCompleted&&task.kind!=='teach'){
+   const good=r.accepted&&r.correct!==false;
+   const key=(schoolBridge?'s':'l')+chapter.id+':'+answeredCursor+':'+r.version;
+   if(good&&task.audio)window.dmMuseumTrack?.('listen',key);
+   if(task.kind==='review'&&Array.isArray(answer)){
+    task.cards.forEach((w,i)=>window.dmMuseumTrack?.(answer[i]===w.tr?'words':'miss',w.en));
+   }else if(good&&task.kind==='match'){
+    task.pairs.forEach(w=>window.dmMuseumTrack?.('words',w.en));
+   }else{
+    const word=chapter.cards?.find(w=>w.en===task.prompt||w.tr===task.prompt||w.en===task.audio||w.en===task.en);
+    if(word)window.dmMuseumTrack?.(good?'words':'miss',word.en)
+   }
+  }
   if(r.needsRecovery){
    if(r.correct===false&&task.kind!=='teach'){
     window.dmAnswerFeedback?.(false);
@@ -1037,14 +1050,14 @@ function renderSpeakingPractice(tasks){
   if(cardIndex>=cards.length){stopListening();stopSpeakingPractice=null;finish();return;}
   showCard();
  }
- function grade(transcripts){
+ function grade(transcripts,micAnswer=false){
   if(correcting||!panel.isConnected)return;
   const attempts=transcripts.map(normalize).filter(Boolean);
   if(!attempts.length)return;
   const answer=cards[cardIndex].en;
   const correct=attempts.includes(normalize(answer));
   window.dmAnswerFeedback?.(correct);
-  if(correct){advance();return;}
+  if(correct){if(micAnswer)window.dmMuseumTrack?.('speak','oral:'+chapter.id+':'+session.version+':'+cardIndex);advance();return;}
   misses++;
   if(misses===1){hint.hidden=false;message('Tekrar dene','Bir hakkın daha var.','retry');paintMic();return;}
   const resume=listening;
@@ -1069,7 +1082,7 @@ function renderSpeakingPractice(tasks){
    run.onresult=e=>{
     if(!current())return;
     const result=Array.from(e.results||[]).slice(e.resultIndex||0).find(item=>item.isFinal!==false);
-    if(result)grade(Array.from(result,option=>option.transcript));
+    if(result)grade(Array.from(result,option=>option.transcript),true);
    };
    run.onerror=e=>{
     if(!current()||['no-speech','aborted'].includes(e.error))return;

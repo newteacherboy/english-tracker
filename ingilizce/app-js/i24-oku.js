@@ -484,6 +484,12 @@
     if (zamanlayici) { clearInterval(zamanlayici); zamanlayici = null; }
     O.sonuclar[O.i] = iyi;
     const yardimli = typeof actual === 'string' && actual.startsWith(window.DMRouteQuestions?.ASSISTED || '~yardim~');
+    if(!sinifModu()&&!yardimli&&O.owner===isim()){
+      const q=O.sorular[O.i],key=O.runId+':'+O.i;
+      if(q?.k&&q.tip!=='teach')window.dmMuseumTrack?.(iyi?'words':'miss',EN(q.k));
+      if(iyi&&q?.tip==='dinleSec')window.dmMuseumTrack?.('listen',key);
+      if(iyi&&q?.tip==='soyle')window.dmMuseumTrack?.('speak',key);
+    }
     if (iyi) {
       O.dogru++; O.kombo=yardimli?0:(O.kombo||0)+1;
       if (window.OC) OC.dogru(O._ikinci || O._pas ? 2 : 1);
@@ -818,6 +824,7 @@
     window.dmPapiFirstPractice?.complete('school');
     let no = O.D.no, gecti = O.dogru >= GECME && O.sonuclar[O.sorular.length-1]===true, sure = Math.round((Date.now() - O.bas) / 1000);
     let puan = window.OC ? OC.puan() : O.dogru * 90, yil = gecti ? (O.dogru >= (O.schoolVersion===9?10:11) ? 3 : O.dogru >= (O.schoolVersion===9?8:9) ? 2 : 1) : 0;
+    if(!O.finished&&!sinifModu()&&O.owner===isim())window.dmMuseumTrack?.(gecti?'again':'failed','school:'+no);
     let yeniAcildi = false, parkurIlk=!tamam.has(no);O.finished=true;checkpointClear();
     if (gecti) {
       document.dispatchEvent(new CustomEvent('dm:school-lesson-completed', {detail:{stopNo:no}}));

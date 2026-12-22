@@ -38,6 +38,7 @@
    const a=all.filter(x=>x.cefr===level&&x.source==='thematic'),b=all.filter(x=>x.cefr===level&&x.source==='school');
    for(let i=0,j=0;i<a.length||j<b.length;){steps.push(...a.slice(i,i+3),...b.slice(j,j+3));i+=3;j+=3;}
   }
+  try{root.dmMuseumRoute?.(steps)}catch{}
   // The backend provides the same frozen order used for milestone receipts.
   if(Array.isArray(options.order)&&options.order.length){
    const positions=new Map(options.order.map((id,i)=>[Number(id),i+1]));

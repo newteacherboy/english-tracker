@@ -112,7 +112,7 @@ function openQuickMenu(button){
 }
 let profileReturnPane='main';
 const centreItems=[
- ['İlerlemem','progress'],['Başarılarım','badges'],['Başarı Belgelerim','certificates'],['Ödevlerim','daily']
+ ['İlerlemem','progress'],['Başarı Müzem','badges'],['Başarı Belgelerim','certificates'],['Ödevlerim','daily']
 ];
 const accountItems=[['Profilim','Kişisel bilgilerimi düzenle','profile',0],['Ayarlar','Uygulama tercihlerini yönet','settings',1],['Hesap Değiştir','Farklı bir hesapla devam et','switchAccount',2],['Yardım ve Destek','Sık sorulan sorular ve iletişim','help',3],['Güvenlik ve Bildirimlerim','Hesap güvenliği ve bildirim ayarları','safety',4],['Öğretmen Paneli','Öğretmen araçlarına erişim','teacher',5],['Çıkış Yap','Güvenli bir şekilde çıkış yap','logout',7]];
 const centreArt=(name,cell)=>'<i class="au-art au-'+name+'" style="--au-x:'+(cell%3*50)+'%;--au-y:'+Math.floor(cell/3)*50+'%" aria-hidden="true"></i>';
@@ -172,8 +172,8 @@ function paintProfileCards(level,xp,progress){
  const goalXp=Math.max(1,(progress?.next||40)-(progress?.start||0)).toLocaleString('tr-TR');
  const progressLabel=progress?.next===null?'En yüksek seviye':levelXp+' / '+goalXp+' XP';
  const ratio=Math.max(0,Math.min(1,Number(progress?.ratio)||0));
- const worldArt={progress:['#ddfaf2',progressLabel],badges:['#fff2ce','Rozetlerim'],certificates:['#e6efff','Dönem raporları'],daily:['#e2f2ff','Çalışmalarım']};
- const stripItems=[['İlerlemem','progress'],['Başarılar','badges'],['Karneler','certificates'],['Ödevler','daily']];
+ const worldArt={progress:['#ddfaf2',progressLabel],badges:['#fff2ce','Koleksiyonum'],certificates:['#e6efff','Dönem raporları'],daily:['#e2f2ff','Çalışmalarım']};
+ const stripItems=[['İlerlemem','progress'],['Başarı Müzem','badges'],['Karneler','certificates'],['Ödevler','daily']];
  return `<div class="dm-bm-wrap dm-bm-exact">
   <header class="dm-centre-b-head">
    <h2 id="rtProfileTitle">Benim Merkezim</h2>

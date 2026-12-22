@@ -8,7 +8,7 @@
     frame?.remove();frame=null;actor=null;play=0;
   };
   window.dmLegendsOpen=(n=0)=>{
-    if(frame||document.getElementById('dmLevelUp'))return false;
+    if(frame||document.getElementById('bdRozetKutlama')||window.dmGraduationBusy?.()||document.getElementById('dmLevelUp'))return false;
     if(n==='welcome'&&(window.dmLevelBusy?.()||window.dmLegendBusy()))return false;
     actor=current(); play=n;
     frame=document.createElement('iframe');
