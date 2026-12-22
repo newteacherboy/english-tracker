@@ -80,7 +80,7 @@ function passport(period){
  return '<div class="mp-passport"><header class="ap-hero"><h2>'+(period==='daily'?'Günlük Görevlerim':'Haftalık Görevlerim')+'</h2><span class="ap-book-title">GÖREV<br>PASAPORTU<br>◎</span><div class="ap-stamps">'+goals[period].map(([event],i)=>'<button type="button" data-rt="task" data-event="'+event+'" aria-label="'+(period==='daily'?PERIOD.daily.chips[i]:PERIOD.weekly.chips[i])+'">'+passportArt(event)+(complete[i]?'<em>✓</em>':'')+'</button>').join('')+'</div></header><div class="ap-progress"><b>'+count+' / 3 <small>tamamlandı</small></b><progress max="3" value="'+count+'" aria-label="Görev ilerlemesi"></progress></div><div class="mp-task-list">'+goals[period].map(([event,label,target],i)=>{const n=data?Math.min(target,Math.max(0,Number(data[event])||0)):null;return '<button type="button" class="mp-task '+(complete[i]?'is-done':'')+'" data-rt="task" data-event="'+event+'">'+passportArt(event)+'<span><b>'+label+'</b><progress max="'+target+'" value="'+(n||0)+'" aria-label="'+label+' ilerlemesi"></progress></span><strong>'+(n===null?'…':n+'/'+target)+'</strong><em aria-hidden="true">'+(complete[i]?'✓':'›')+'</em></button>';}).join('')+'</div><section class="mp-reward"><i class="au-art au-passport-icons" style="--au-x:100%;--au-y:100%" aria-hidden="true"></i><div><h3>'+(period==='daily'?'Günlük':'Haftalık')+' görev ödülün</h3><div class="ap-prizes"><span><i class="ap-resource ap-gold" aria-hidden="true"></i><b>'+p.gold+'</b> Altın</span><span><i class="ap-resource ap-xp" aria-hidden="true"></i><b>'+p.xp+'</b> XP</span></div>'+(claimed(period)?'<p role="status">✓ Ödül alındı</p>':'<button type="button" class="mp-claim" data-rt="claim-mission" data-period="'+period+'" '+(complete.every(Boolean)?'':'disabled')+'>Ödülü al</button>')+'</div></section></div>';
 }
 window.dmRouteMissions={
- passport,
+ claimAgenda:claim,passport,
  finished(period){return (period==='daily'||period==='weekly')&&done(period)&&claimed(period);},
  /* Harita kartındaki rozet: alınmayı bekleyen ödül sayısı ve bitmemiş görev var mı */
  badge(){if(!member()||owner!==who()||!value){askForData();return null;}const periods=['daily','weekly'];return {claimable:periods.filter(p=>done(p)&&!claimed(p)).length,open:!done('daily'),remaining:periods.reduce((n,p)=>n+(value[p]?goals[p].filter(([event,,target])=>(Number(value[p][event])||0)<target).length:0),0)};},
@@ -159,19 +159,26 @@ let claiming=false;
 async function claim(button){
  const period=button.dataset.period==='weekly'?'weekly':'daily',p=PERIOD[period];
  if(claiming||!member())return;claiming=true;
+ const at=who(),token=localStorage.getItem('ing_token'),day=stamp(period);
+ const same=()=>at===who()&&token===localStorage.getItem('ing_token');
+ const notify=msg=>window.dmLearningCompanion?.agendaNote?window.dmLearningCompanion.agendaNote(msg):window.yoToast?.(msg);
  const label=button.innerHTML;button.disabled=true;button.textContent='Ödül kaydediliyor…';
  try{
   // Offline: the reward is stored on the device and sent when the connection returns.
   const d=await (window.dmEkonomi?.odulIslem?.(p.op) ?? window.dmEkonomi?.islem?.(p.op));
+  if(!same())return;
   if(!d)throw Error('Ödül şu anda alınamadı, yeniden dene.');
   if(!d.ok)throw Error(d.mesaj||'Ödül şu anda alınamadı, yeniden dene.');
-  store.set(claimKey(period),stamp(period));
+  store.set(claimKey(period),day);
   if(d.yo)window.dmApplyRewardState?.(d.yo,who());
-  if(d.kuyrukta)announce(period,p.gold,p.xp,true);
-  else if(Number(d.eklenen)>0)announce(period,Number(d.eklenen)||p.gold,Number(d.xp)||p.xp);
-  else window.yoToast?.(p.again);
+  if(d.kuyrukta)notify('Ödül isteğin sıraya alındı. Bağlantı gelince hesabın güncellenecek.');
+  else if(Number(d.eklenen)>0){
+    const xp=Number(d.xp)||p.xp,gold=Number(d.eklenen);
+    if(!window.dmLearningCompanion?.celebrateAgenda?.(period,gold,xp))announce(period,gold,xp);
+  }
+  else notify(p.again);
   window.dmRefreshRouteCards?.();
- }catch(e){window.yoToast?.(e.message);if(button.isConnected){button.disabled=false;button.innerHTML=label;}}
+ }catch(e){if(same())notify(e.message);if(button.isConnected){button.disabled=false;button.innerHTML=label;}}
  finally{claiming=false;}
 }
 if(typeof document!=='undefined'&&document.addEventListener){
@@ -180,3 +187,4 @@ if(typeof document!=='undefined'&&document.addEventListener){
  document.addEventListener('dm:login',()=>{if(owner&&owner===who())return;owner='';value=null;lastAsk=0;document.getElementById('dmMissionReward')?.remove();});
 }
 })();
+
