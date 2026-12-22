@@ -14,20 +14,69 @@ svg('<circle cx="50" cy="54" r="43" fill="#ce6016"/><circle cx="50" cy="47" r="4
 svg('<path d="M57 8 16 56H44L37 93 86 39H56Z" stroke="#098781" stroke-width="12" stroke-linejoin="round" fill="#31f7cb"/><path d="M56 8 16 52H44L37 88 86 35H55Z" stroke="#9dfff0" stroke-width="5" stroke-linejoin="round" fill="#22ecc7"/>'),
 svg('<path d="'+star+'" fill="#af62ff" stroke="#682bd2" stroke-width="9" stroke-linejoin="round"/><text x="50" y="62" fill="white" text-anchor="middle" font-size="32">XP</text>'),
 svg('<path d="M9 37 28 12H72L91 37 50 89Z" stroke="#175fd8" stroke-width="9" fill="#2797ff" stroke-linejoin="round"/><path fill="#69eeff" d="M9 37 28 12H72L91 37Z"/><path fill="#c8ffff" d="M29 37 50 12 71 37Z"/><path fill="#51d4ff" d="M29 37H71L50 89Z"/>')]
-function panel(){
+const wing='<path fill="#029aae" d="M-66 14C-100 44-148 6-160-21Q-168-42-148-34L-97-13Z"/><path fill="#16d4c5" d="M-63 21C-115 36-158-23-163-50Q-167-72-144-58Q-112-35-83-41Z"/><path fill="#5df2da" d="M-162-47Q-166-72-144-58Q-112-35-83-41L-91-27Q-134-32-162-47"/>'
+function papi(mood=''){return `<svg class="bird ${mood}" viewBox="-185 -170 370 340" overflow="visible">
+<defs><linearGradient id="body" x2="0" y2="1"><stop stop-color="#40e6cd"/><stop offset=".6" stop-color="#04c6be"/><stop offset="1" stop-color="#0096ab"/></linearGradient><linearGradient id="bill" x2="0" y2="1"><stop stop-color="#ffe458"/><stop offset="1" stop-color="#ff9822"/></linearGradient></defs>
+<g class="fly"><g class="left">${wing}</g><g transform="scale(-1 1)"><g class="right">${wing}</g></g>
+<g class="feet" fill="#ffad24" stroke="#e98420" stroke-width="4"><rect x="-59" y="94" width="43" height="36" rx="18" transform="rotate(-14 -40 110)"/><rect x="16" y="94" width="43" height="36" rx="18" transform="rotate(14 40 110)"/></g>
+<path d="M-86 9Q-87-59 0-59T86 9L80 61C75 147-75 147-80 61Z" fill="url(#body)"/>
+<ellipse cy="65" rx="57" ry="46" fill="#82f5d8"/><path fill="#ffa723" d="M-62 30Q0 87 62 30L60 43Q0 102-60 43Z"/><circle cy="72" r="23" fill="#ffb021" stroke="#ffe964" stroke-width="6"/><path fill="white" d="M-3 56L-13 75H-2L-6 89L14 67H3L8 56Z"/>
+<g class="head"><g class="crest"><path d="M-20-82Q-78-154-22-124L-10-115Q-10-179 13-150Q25-141 12-115Q60-153 43-119L16-79Z" fill="#5126ba"/><path d="M-8-134Q2-170 13-145L7-114Z" fill="#b898ff"/></g>
+<path fill="url(#body)" d="M-103 1C-103-75-54-101 0-101S103-75 103 1C103 88-103 88-103 1"/>
+<path d="M-72-54Q-55-78-22-82" stroke="#87ffe3" fill="none" stroke-width="9" stroke-linecap="round"/>
+<path fill="#66f2d7" d="M0-33C-86-102-126 46-33 46H33C126 46 86-102 0-33"/>
+${[1,-1].map(s=>`<g transform="scale(${s} 1)"><ellipse cx="-70" cy="22" rx="13" ry="7" fill="#ff9698"/><path d="M-61-51Q-46-63-30-56" fill="none" stroke="#253054" stroke-width="8" stroke-linecap="round"/><g class="eye"><ellipse cx="-36" cy="-4" rx="32" ry="36" fill="white"/><ellipse cx="-30" cy="-2" rx="21" ry="26" fill="#192349"/><circle cx="-36" cy="-13" r="8" fill="white"/><circle cx="-23" cy="6" r="4" fill="#b5eaff"/></g></g>`).join('')}
+<g class="mouth"><path d="M-25 20Q0 88 25 20Z" fill="#fc8126"/><path d="M-19 22Q0 74 19 22" fill="#591d49"/><path d="M-11 41Q0 30 11 41Q0 55-11 41" fill="#ff6975"/></g><path d="M-28 19C-28-3 28-3 28 19Q0 30-28 19" fill="url(#bill)"/><path stroke="#fff6a4" stroke-width="5" stroke-linecap="round" d="M-13 12L-7 10"/></g></g></svg>`}
 
-let n=data.day,done=data.taken
-$('board').innerHTML=exit+`<div class="inside"><div class="hero"><div class="big" data-act="claim"><b>${chest(kind(n))}</b></div><div><small>14 GÜNLÜK SERİ</small><h1>Günlük Sandık</h1><div class="progress"><progress max="14" value="${(n-!done)}"></progress> ${(n-!done)}/14</div></div></div>
-<div class="grid">${gifts.slice(0,14).map((_,i)=>{let j=i+1,past=j<=(n-!done),active=j===n&&!past;return `<button class="tile ${past?'past':active?'now':''} k${kind(j)}" data-act="day" data-n="${j}"><small>${active?'Bugün':j+'. gün'}</small>${kind(j)?chest(kind(j)):icons[types[i]]}<strong>${kind(j)?(j===7?'Süper':'Efsane'): labels[types[i]]}</strong>${past?'<i>✓</i>':''}</button>`}).join('')}</div>
-<div class="summary">${!done?"Bugünün sandığı hazır!":'Bugünkü ödülünü aldın!'}</div>
-<button class="action" data-act="${done?'close':'claim'}">${done?'Parkura dön':'Sandığı aç'}</button>
-${data.tickets?'<button class="sub" data-act="choose">Ücretsiz Papi seç</button>':''}
-${done?'<button class="sub" data-act="receipt">Bugünkü ödülümü gör</button>':''}
-<p class="help">Ara verirsen kaldığın yerden devam edersin. 14. günden sonra yeni seri başlar.</p></div>`
-if(!$('board').open)$('board').showModal()
+let audio,muted=localStorage.getItem('dm.chest.muted')==='1',clock
+function unlock(){
+ if(muted)return
+ try{const A=window.AudioContext||window.webkitAudioContext
+ if(!audio||audio.state==='closed')audio=new A()
+ audio.resume().catch(()=>{})}catch{}
+}
+function tone(hz,t,d,vol,shape='sine'){
+ if(!audio||muted)return
+ try{const o=audio.createOscillator(),g=audio.createGain(),at=audio.currentTime+t
+ o.type=shape;o.frequency.value=hz;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.009);g.gain.exponentialRampToValueAtTime(.0001,at+d)
+ o.connect(g);g.connect(audio.destination);o.start(at);o.stop(at+d+.02)}catch{}
+}
+function fanfare(){
+ const short=matchMedia('(prefers-reduced-motion: reduce)').matches
+ if(!short)for(let j=0;j<14;j++)tone(310*2**(j/10),.11*j,.085,.045,'triangle')
+ let at=short?0:1.58
+ tone(147,at,.28,.10,'triangle')
+ ;[523.25,659.26,784,1046.5,...(data.prizes.bonus||kind(data.day)?[1318.5,1568]:[])].forEach((hz,j)=>{tone(hz,at+j*.094,.68,.076);tone(hz*2,at+j*.094,.36,.017)})
+}
+const speaker=()=>svg('<path d="M16 37H33L55 18V82L33 63H16Z" fill="white"/><path d="'+(muted?'M67 39L88 61M67 61L88 39':'M66 35Q80 50 66 65M76 22Q100 50 76 78')+'" fill="none" stroke="white" stroke-width="7" stroke-linecap="round"/>')
+function remaining(){
+ const secs=Math.max(0,Math.ceil(((data.localDay+1)*86400000-10800000-Date.now())/1000))
+ return [Math.floor(secs/3600),Math.floor(secs/60)%60,secs%60].map(x=>String(x).padStart(2,'0')).join(':')
+}
+function timer(){
+ clearInterval(clock)
+ clock=setInterval(()=>{if(!data||!$('board').open){clearInterval(clock);return}
+ root.querySelectorAll('.clock14').forEach(x=>x.textContent=remaining())},1000)
+}
+function gems(){
+ return '<div class="stones">'+Array.from({length:19},(_,i)=>'<em style="left:'+i*5+'%;bottom:'+((i*7)%4*6-11)+'%;transform:rotate('+((i%5)*11-20)+'deg);background:'+['#00b9fb','#079dea','#42d5ff','#0081d8'][i%4]+'"></em>').join('')+'</div>'
+}
+const lock=svg('<path fill="none" stroke="currentColor" stroke-width="11" d="M29 48V34a21 21 0 0 1 42 0V48"/><rect x="16" y="42" width="68" height="49" rx="11" fill="currentColor"/>')
+function panel(){
+ const n=data.day,done=data.taken,got=n-!done,board=$('board')
+ const rows=types.slice(0,14).map((t,i)=>{
+ const j=i+1,past=j<=got,now=j===n&&!done,next=done&&j===n+1
+ const label=j===7?'Süper Sandık':j===14?'Efsane Sandık':labels[t]
+ return '<button class="step14 '+(now?'current':past?'collected':'waiting')+'" data-act="day" data-n="'+j+'"><span class="dot">'+(past?'✓':'')+'</span><span class="token14">'+(kind(j)?chest(kind(j)):icons[t])+'</span><span class="name14"><small>'+(now?'BUGÜN':next?'YARIN':j+'. GÜN')+'</small>'+label+'</span><span class="status14">'+(now?'<b>Aç</b>':past?'Alındı':lock+(next?'<span class="clock14">'+remaining()+'</span>':''))+'</span></button>'
+ }).join('')
+ board.innerHTML='<header class="sky14">'+exit+'<button data-act="sound" class="sound14" aria-label="Sandık sesi" aria-pressed="'+!muted+'">'+speaker()+'</button><h1>Günlük Ödüller</h1><div class="series14">'+n+'. GÜN <span>/ 14</span></div><div class="trio14"><div>'+chest(2)+'</div><div>'+chest(1)+'</div><div>'+chest()+'</div>'+gems()+'</div></header><section class="track14"><div class="trail14">'+rows+'</div><p class="help">Bir gün ara verirsen kaldığın yerden devam edersin. 14. günden sonra yeni seri başlar.</p></section><footer class="foot14">'+(data.tickets?'<button class="sub" data-act="choose">Ücretsiz Papi seç</button>':'')+(done?'<button class="link14" data-act="receipt">Bugünkü ödülümü gör</button><button class="action" data-act="close">Parkura dön</button>':'<button class="action" data-act="claim">Sandığı aç</button>')+'</footer>'
+ board.tabIndex=-1;board.autofocus=true;if(!board.open)board.showModal();board.focus({preventScroll:true})
+ const list=board.querySelector('.track14'),active=list.querySelector('[data-n="'+n+'"]')
+ list.scrollTop=Math.max(0,active.offsetTop-active.offsetHeight*.55)
+ timer()
 }
 function win(){let n=data.day;$('win').innerHTML=`<div class="slot"></div><div class="rays"></div><div class="celebrate"><h1>${data.prizes.bonus?'Nadir bonus!':n===14?'Seri tamamlandı!':n===7?'Süper sandık!':'Harikasın!'}</h1><div class="opening">${chest(kind(n))}<div class="light"></div><div class="pop">${icons[types[data.prizes.ids[0]-1]]}</div></div><div class="prize">${receipt()}</div><button class="action" data-act="next" disabled>Devam et</button></div>`+Array.from({length:70},(_,i)=>`<i style="--x:${Math.random()*108-54}vw;--y:${-30-Math.random()*55}vh;--d:${1.6+Math.random()*.35}s;background:${['#ff5679','#ffde48','#56fcea','#e896ff'][i%4]}"></i>`).join('')
- const dlg=$('win');dlg.showModal()
+ const dlg=$('win');dlg.style.overflow='hidden';dlg.showModal();fanfare()
  const slot=dlg.querySelector('.slot'),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches
  let i=0
  if(!reduce)rolling=setInterval(()=>{slot.innerHTML=icons[[0,2,1,3,0,1,5,4,2,0][i++%(n===7?6:10)]];if(i>=19)clearInterval(rolling)},80)
@@ -35,7 +84,7 @@ function win(){let n=data.day;$('win').innerHTML=`<div class="slot"></div><div c
 }
 icons[3]=svg('<g fill="#addcff" stroke="#3150bd" stroke-width="4"><path d="M17 9 85 72 75 82 10 22Z"/><path d="M82 9 14 72 25 82 90 22Z"/></g><path stroke="#ffbc20" stroke-width="10" stroke-linecap="round" d="M10 60 40 87M90 60 60 87"/>')
 icons[4]=svg('<path fill="#40cfff" stroke="#1849b1" stroke-width="6" d="M24 25Q50 33 76 25Q93 22 96 74Q92 94 70 69H30Q8 94 4 74Q7 22 24 25Z"/><path stroke="white" stroke-width="8" d="M18 49H40M29 38V60"/><circle cx="69" cy="53" r="6" fill="#ffe449"/><circle cx="80" cy="42" r="6" fill="#ff4981"/>')
-icons[5]='<img src="avatar-assets/papi/free-1.webp" alt="">'
+icons[5]=papi()
 icons[6]=svg('<path d="M8 25 30 45 50 12 70 45 92 25 82 80H18Z" fill="#ffce2b" stroke="#ee8111" stroke-width="6"/><path d="M50 41 61 55 50 68 39 55Z" fill="#a634ff"/>')
 const types=[0,1,2,0,3,1,-1,2,0,4,5,2,0,-1,6],labels=['Altın','Enerji','XP','Canlı düello','Premium oyun','Papi avatarı','Premium Pro']
 const gifts=['500 altın','5 enerji','600 XP','600 altın','2 ek canlı düello hakkı','5 enerji','','750 XP','1.000 altın','1 gün Premium oyun','1 ücretsiz Papi avatarı','800 XP','1.200 altın','','6 saat Premium Pro']
@@ -44,12 +93,12 @@ const owner=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||
 const allowed=()=>owner()&&token()&&!window.dmTeacherPortalMode&&!window.dmGuestMode&&!['teacher','dijimedu_demo'].includes(owner().toLowerCase())&&!(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)
 const host=document.createElement('div'),root=host.attachShadow({mode:'open'})
 host.id='dmDailyChest14'
-root.innerHTML='<style>'+css+'</style><dialog id="board" aria-label="Günlük Sandık"></dialog><dialog id="win" aria-label="Sandık ödülü"></dialog><dialog id="note"></dialog>'
+root.innerHTML='<style>'+css+"#board[open]{display:flex;flex-direction:column;background:#131f25;overflow:hidden;color:#f6fbff}#board:before{display:none}.sky14{position:relative;flex:none;background:radial-gradient(ellipse at bottom,#bf93ff,#9d6def 77%);padding:calc(env(safe-area-inset-top,0px) + 14px) 0 0;overflow:hidden}.sky14 h1{font-size:21px;letter-spacing:-.4px;text-shadow:none;line-height:42px}.series14{color:#fff172;font-size:17px;letter-spacing:1px}.series14 span{color:white;font-size:14px}\ndialog .close,.sound14{display:grid;place-items:center;position:absolute;left:max(10px,env(safe-area-inset-left));right:auto;top:calc(env(safe-area-inset-top,0px) + 12px);background:none;border-radius:50%;width:44px;height:44px;font:34px/1 system-ui;padding:0;color:white;z-index:4;outline:none;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #ffe981!important;outline-offset:-3px}dialog .close:focus:not(:focus-visible){outline:none!important}.sound14{right:max(10px,env(safe-area-inset-right));left:auto;padding:8px}.trio14{position:relative;width:min(83vw,41dvh,430px);aspect-ratio:2.54;margin:5px auto 0}.trio14>div:not(.stones){position:absolute;bottom:3%;width:35%;rotate:-7deg;left:5%}.trio14>div:nth-child(2){right:5%;left:auto;rotate:6deg}.trio14>div:nth-child(3){width:47%;bottom:1%;left:26.5%;rotate:0deg;animation:float 3s infinite}.stones{position:absolute;bottom:-5%;width:100%;height:38%;left:-3%}.stones em{position:absolute;width:11%;aspect-ratio:1.12;clip-path:polygon(19% 7%,81% 0,100% 55%,76% 98%,21% 96%,0 50%)}.stones em:before{content:\"\";position:absolute;background:#ffffff93;inset:13% 40% 54% 21%;border-radius:5px;rotate:-14deg}.track14{overflow:auto;flex:1;min-height:0;overscroll-behavior:contain;position:relative;padding:0 max(14px,4vw) 22px;scrollbar-width:thin}.trail14{max-width:540px;margin:auto;padding:8px 0}.step14{position:relative;width:100%;display:grid;align-items:center;text-align:left;grid-template-columns:26px clamp(54px,17vw,78px) minmax(0,1fr) auto;gap:clamp(8px,3.4vw,19px);min-height:clamp(78px,10.5dvh,100px);padding:6px 0}.step14:before{content:\"\";position:absolute;background:#374751;left:7px;width:12px;top:0;bottom:0}.step14:first-child:before{top:50%}.step14:last-child:before{bottom:50%}.collected:before{background:#9062e6}.dot{position:relative;background:#394953;height:26px;border-radius:50%;text-align:center;line-height:26px}.collected .dot{background:#ac7af8}.current .dot{background:#ffe163;border:5px solid #fff5b8;box-shadow:0 0 0 5px #ffc33735}.current .token14{animation:float 2s infinite}.token14 svg{max-height:65px}.name14{font-size:clamp(15px,4.6vw,21px);line-height:1.18}.name14 small{display:block;font-size:12px;color:#a8b9c4;letter-spacing:1.1px;margin-bottom:4px}.current .name14 small{color:#ffe168}.status14{display:flex;gap:4px;align-items:center;font-size:13px;color:#aabac4}.status14 svg{width:17px}.status14 b{padding:7px 15px;background:#ffdb55;box-shadow:0 3px #da811d;color:#743409;border-radius:13px;font-size:16px}.collected .status14{color:#71e4c6}.foot14{flex:none;padding:6px 12px calc(env(safe-area-inset-bottom,0px) + 8px);border-top:2px solid #29383f}.foot14 button{display:block;margin:4px auto 8px}.foot14 .action{width:min(94%,440px);font-size:18px;padding:12px}.link14{color:#d3baff;font-size:15px;padding:4px}.track14 .help{color:#a2b4be;font-size:14px}#note{background:#22343e;border:2px solid #415661;padding:48px 16px 22px}#note .close{top:3px;left:4px}.choices img{border-radius:50%}.prize span{display:flex;align-items:center;justify-content:center;gap:10px;font-size:clamp(18px,4.9vw,27px)}.prize span svg{width:42px;flex:none;margin:0}.prize{margin:12px auto 20px}\n#win:has(.night14){overflow:auto;background:radial-gradient(ellipse at 50% 25%,#7552dc,#332073 48%,#160e3c 90%)}.night14{width:min(100%,520px);margin:auto;padding:calc(36px + env(safe-area-inset-top)) 15px calc(20px + env(safe-area-inset-bottom));animation:enter .35s both}.night14 h1{font-size:clamp(31px,5dvh,46px);margin:14px 0}.night14 p{font-size:16px;text-wrap:balance;margin:12px auto;color:#ece6ff}.night14>.clock14{font:900 29px Nunito,system-ui;font-variant-numeric:tabular-nums;color:#ffea77;letter-spacing:3px}.badge14{display:inline-block;color:#84ffda;padding:8px 16px;border:1px solid #86ffe053;border-radius:30px;background:#23165388;font-size:13px;letter-spacing:1.2px}.moon14{position:relative;width:min(88vw,43dvh,372px);aspect-ratio:1.35;margin:0 auto 20px}.crescent14{position:absolute;left:27%;top:2%;width:47%;aspect-ratio:1;border-radius:50%;background:linear-gradient(155deg,#fffdd3,#ffc553);box-shadow:0 0 50px #ffe27a80,0 0 0 16px #fff6ae16}.moon14:before,.moon14:after{content:\"✦\";position:absolute;color:#fff9bc;font-size:33px;top:30%;left:9%;text-shadow:57px -54px 0 #ffe37b,200px -31px 0 #fff;animation:shine14 1.7s infinite alternate}.moon14:after{scale:.54;left:18%;top:53%;animation-delay:-1s}.cloud14{position:absolute;bottom:5%;left:11%;width:76%;height:21%;border-radius:100px;background:linear-gradient(white,#c4caff);box-shadow:0 8px #9984e8}.cloud14:after,.cloud14:before{content:\"\";position:absolute;bottom:18%;width:31%;aspect-ratio:1;border-radius:50%;background:linear-gradient(#fff 45%,#d9dfff)}.cloud14:before{left:8%}.cloud14:after{right:12%}.pal14{position:absolute;left:11%;top:2%;width:69%;z-index:2;animation:float 2.8s infinite}.tomBox{position:absolute;right:10%;bottom:7%;width:32%;z-index:3;rotate:9deg;filter:drop-shadow(0 5px 2px #29176735)}.pal14 .left,.pal14 .right{transform-origin:-75px 0;animation:flap14 .74s alternate infinite}.bird .eye{animation:blink14 3.1s infinite;transform-origin:0 -4px}@keyframes blink14{0%,44%,49%,100%{transform:scaleY(1)}47%{transform:scaleY(.08)}}@keyframes flap14{from{transform:rotate(-17deg)}to{transform:rotate(15deg)}}@keyframes shine14{to{opacity:.32;transform:scale(.65)}}@media(max-height:560px){.sky14{padding-top:env(safe-area-inset-top)}.trio14{display:none}.series14{padding-bottom:6px}.foot14{display:flex;flex-wrap:wrap;align-items:center}.foot14 button{min-width:0;max-width:48%;font-size:14px!important;padding:6px!important}.night14{padding-top:40px}.moon14{display:none}}@media(prefers-reduced-motion:reduce){.night14 *,.trio14 *,.current .token14{animation:none!important}}"+'</style><dialog id="board" aria-label="Günlük Sandık"></dialog><dialog id="win" aria-label="Sandık ödülü"></dialog><dialog id="note"></dialog>'
 document.body.append(host)
 let data,who='',key='',busy=false,seq=0,rolling,guide,choice=0
 const exit='<button class="close" data-act="close" aria-label="Kapat">×</button>'
 const valid=()=>allowed()&&owner()===who&&key===token()
-function reset(){seq++;busy=false;data=null;key=who='';clearInterval(rolling);clearTimeout(guide);root.querySelectorAll('dialog[open]').forEach(d=>d.close())}
+function reset(){clearInterval(clock);seq++;busy=false;data=null;key=who='';clearInterval(rolling);clearTimeout(guide);root.querySelectorAll('dialog[open]').forEach(d=>d.close())}
 async function rpc(op='read',n=0){
  const stamp=seq
  if(!valid())throw Error()
@@ -62,7 +111,7 @@ async function rpc(op='read',n=0){
  if(data.energy!=null){window.genelEnerjiKalan=data.energy;window.headerEnerjiGoster?.(data.energy,data.max)}}catch{}
  paintButtons()
 }
-function note(msg){$('note').innerHTML=exit+'<div>'+msg+'</div><button data-act="close" class="action">Tamam</button>';if(!$('note').open)$('note').showModal()}
+function note(msg){$('note').innerHTML=exit+'<div>'+msg+'</div><button data-act="close" class="action">Tamam</button>';$('note').querySelector('.action').autofocus=true;if(!$('note').open)$('note').showModal()}
 const receipt=()=>[...data.prizes.ids,...(data.prizes.bonus?[15]:[])].map(j=>'<span>'+icons[types[j-1]]+gifts[j-1]+'</span>').join('')
 function choose(){
  choice=0
@@ -105,7 +154,8 @@ async function permission(ask=false){
 }
 function tomorrow(){
  clearInterval(rolling);clearTimeout(guide)
- $('win').innerHTML='<section class="remind">'+icons[5]+'<h1>Yarın gelmeyi unutma!</h1><p>'+(data.day===14?'Yarın yepyeni bir seri başlıyor.':'Yarın '+(data.day+1)+'. günün sandığı seni bekliyor.')+'</p><div id="permission"></div>'+(data.tickets?'<button class="sub" data-act="choose">Ücretsiz Papi seç</button>':'')+'<button class="sub" data-act="back">Parkura dön</button></section>'
+ const next=data.day%14+1; $('win').style.overflow='auto'
+ $('win').innerHTML='<section class="night14"><button class="close" data-act="back" aria-label="Kapat">×</button><div class="moon14"><div class="crescent14"></div><div class="pal14">'+papi()+'</div><div class="cloud14"></div><div class="tomBox">'+chest(kind(next))+'</div></div><div class="badge14">✓ '+data.day+'. GÜN TAMAMLANDI</div><h1>Yarın gelmeyi<br>unutma!</h1><p>'+(next===1?'Yeni serinin ilk sandığı':next+'. günün sandığı')+' gece yarısı açılıyor.</p><div class="clock14">'+remaining()+'</div><div id="permission"></div>'+(data.tickets?'<button class="sub" data-act="choose">Ücretsiz Papi seç</button>':'')+'<button class="sub" data-act="back">Parkura dön</button></section>'
  permission()
 }
 root.addEventListener('click',async e=>{
@@ -117,6 +167,9 @@ root.addEventListener('click',async e=>{
  if(n!==data.day||data.taken)return n===data.day?note('<div class="prize">'+receipt()+'</div>'):note(n<data.day?'Bu ödülü aldın.':n+'. giriş gününde açılacak.')
  act='claim'
  }
+ if(act==='sound'){
+ muted=!muted;localStorage.setItem('dm.chest.muted',muted?'1':'0');b.innerHTML=speaker();b.setAttribute('aria-pressed',String(!muted))
+ if(!muted){unlock();tone(784,0,.29,.065)}return}
  if(act==='next')return tomorrow()
  if(act==='back'){$('win').close();$('board').close();return}
  if(act==='allow'){b.disabled=true;return permission(true)}
@@ -129,7 +182,7 @@ root.addEventListener('click',async e=>{
  busy=true;b.disabled=true
  const stamp=seq
  try{
- if(act==='claim'){await rpc('claim',data.day);panel();win()}
+ if(act==='claim'){unlock();tone(392,0,.22,.05);await rpc('claim',data.day);panel();win()}
  else{await rpc('avatar',choice);panel();$('win').querySelector('[data-act=choose]')?.remove();note('Papi koleksiyonuna eklendi!')}
  }catch{if(valid()&&stamp===seq)note('İşlem doğrulanamadı. Sandığı yeniden açıp kontrol et.')}
  finally{if(seq===stamp)busy=false;b.disabled=false}
@@ -152,13 +205,19 @@ async function openChest(){
  if(!valid())reset()
  who=owner();key=token();busy=true
  const stamp=seq
- try{await rpc();panel()}catch{if(stamp===seq)note('Sandık yüklenemedi. Bağlantını kontrol edip tekrar dene.')}
+ unlock();try{await rpc();panel()}catch{if(stamp===seq)note('Sandık yüklenemedi. Bağlantını kontrol edip tekrar dene.')}
  finally{if(stamp===seq)busy=false}
 }
 function mount(){
  if(key&&!valid())reset()
  if(data&&data.localDay!==localDay()&&!busy&&!$('win').open){reset();paintButtons()}
  if(!allowed()){buttons().forEach(b=>{b.parentElement.style.removeProperty('grid-template-columns');b.remove()});return}
+ document.querySelectorAll('#tab-dunya .rt-medal-header .rt-agenda').forEach(el=>{
+ const header=el.closest('.rt-medal-header')
+ if(!header.querySelector('.rt-quick-actions')){
+ const row=document.createElement('div');row.className='rt-quick-actions';header.append(row);row.append(el)
+ }
+ })
  document.querySelectorAll('#tab-dunya .rt-quick-actions').forEach(row=>{
  if(row.querySelector('.daily14'))return
  row.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important')
@@ -170,7 +229,7 @@ function mount(){
  })
 }
 root.querySelectorAll('dialog').forEach(d=>d.addEventListener('cancel',e=>{if(busy)e.preventDefault();else if(d.id==='win'&&!$('permission')){e.preventDefault();tomorrow()}}))
-new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(el=>el.nodeType===1&&(el.matches('.rt-quick-actions')||el.querySelector('.rt-quick-actions')))))mount()}).observe(document.body,{childList:true,subtree:true})
+new MutationObserver(rs=>{if(rs.some(r=>[...r.addedNodes].some(el=>el.nodeType===1&&(el.matches('.rt-quick-actions,.rt-agenda')||el.querySelector('.rt-quick-actions,.rt-agenda')))))mount()}).observe(document.body,{childList:true,subtree:true})
 for(let event of ['dm:login','dm:logout'])document.addEventListener(event,()=>{reset();setTimeout(mount,250)})
 window.addEventListener('focus',()=>{if($('win').open&&$('permission'))permission()})
 setInterval(()=>{if(!document.hidden)mount()},4000)
