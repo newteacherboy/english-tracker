@@ -211,7 +211,9 @@
     if (kisi !== rozetKisi) {
       rozetKisi = kisi;resetMu(); beceriler=null;beceriKisi='';beceriYukleniyor=false;beceriHata=false;beceriZaman=0; istat = null; istatZaman = 0; istatDeneme = 0; istatYukleniyor = false;
       clearTimeout(yenileT); yenileT = null; rozetSirasi = []; kutlama?.remove(); kutlama = null;
-      if (kisi) { try { rozetSirasi = JSON.parse(localStorage.getItem('bd_rozet_bekleyen:' + kisi) || '[]').filter(id => ROZETLER.some(r => r.id === id)); } catch (e) {} }
+      const savedSeen=kisi?readMu('seen31',[]):[];
+      seenMu=new Set(Array.isArray(savedSeen)?savedSeen:[]);
+      if (kisi) { try { rozetSirasi = JSON.parse(localStorage.getItem('bd_rozet_bekleyen31:' + kisi) || '[]').filter(id => !seenMu.has(id)&&ROZETLER.some(r => r.id === id)); } catch (e) {} }
     }
     return !!kisi;
   }
@@ -219,9 +221,17 @@
     const kayit = yoVar() && yo.dmWorldBadges;
     return new Set([...(kayit?.ids || []).filter(id => ROZETLER.some(r => r.id === id) && (kayit?.version>=2 || !id.startsWith('seri-') || Number(id.slice(5))<=c.seri)), ...ROZETLER.filter(r => r.kontrol(c)).map(r => r.id)]);
   }
+  let seenMu=new Set();
+  function consumeMu(items){
+    const streak=Math.max(0,...items.filter(r=>r.key==='seri').map(r=>r.n));
+    for(const r of items)seenMu.add(r.id);
+    for(const r of ROZETLER)if(r.key==='seri'&&r.n<=streak)seenMu.add(r.id);
+    storeMu('seen31',[...seenMu]);
+    rozetSirasi=rozetSirasi.filter(id=>!seenMu.has(id));kuyrukKaydet();
+  }
   function kuyrukKaydet() {
     if (!rozetKisi) return;
-    try { localStorage.setItem('bd_rozet_bekleyen:' + rozetKisi, JSON.stringify(rozetSirasi)); } catch (e) {}
+    try { localStorage.setItem('bd_rozet_bekleyen31:' + rozetKisi, JSON.stringify(rozetSirasi)); } catch (e) {}
   }
   function rozetleriKontrolEt() {
     if (!rozetOturumu()) return;
@@ -231,19 +241,27 @@
     const eski=yo.dmWorldBadges, c=metricsMu(rozetBaglami()),sahip=kazanilanRozetler(c);
     const yeni=[...sahip].filter(id=>!eski?.ids?.includes(id));
     const ready=!!facts,first=!eski?.museum;
+    if(eski?.ids?.some(id=>!seenMu.has(id)&&!rozetSirasi.includes(id))){for(const id of eski.ids)if(!rozetSirasi.includes(id))seenMu.add(id);storeMu("seen31",[...seenMu])}
     if(!eski||eski.version!==2||yeni.length||(first&&ready)||(!eski.routeReady&&routeLoaded)){
       const dates={...eski?.dates};
       if(!first){
         for(const id of yeni){
           const r=ROZETLER.find(a=>a.id===id);
           if(!r||(!eski.routeReady&&["parkur","A1","A2","B1","B2"].includes(r.key))||r.key==='seviye'||rozetSirasi.includes(id))continue;
-          dates[id]=Date.now();rozetSirasi.push(id);
+          if(seenMu.has(id))continue;
+          dates[id]=Date.now();
+          if(r.key==='seri'){
+            if(ROZETLER.some(x=>x.key==='seri'&&x.n>r.n&&sahip.has(x.id)))continue;
+            rozetSirasi=rozetSirasi.filter(k=>!ROZETLER.some(x=>x.id===k&&x.key==='seri'));
+          }
+          rozetSirasi.push(id);
         }
       }else if(ready){
         rozetSirasi=[];
-        if(sahip.size===1&&sahip.has('hos-geldin')&&!eski?.ids?.length)rozetSirasi.push('hos-geldin');
+        if(!seenMu.has('hos-geldin')&&sahip.size===1&&sahip.has('hos-geldin')&&!eski?.ids?.length)rozetSirasi.push('hos-geldin');
       }
       yo.dmWorldBadges={...eski,version:2,routeReady:eski?.routeReady||routeLoaded,museum:ready||!first,ids:[...new Set([...(eski?.ids||[]),...sahip])],dates};
+      for(const id of sahip)if(!rozetSirasi.includes(id))seenMu.add(id);storeMu("seen31",[...seenMu]);
       kuyrukKaydet();
       if(typeof yoKaydet==='function')yoKaydet();
       if(sekme==='rozetler'&&activePanel()?.classList.contains('active'))renderMuseum();
@@ -268,14 +286,17 @@
     const close=()=>{
       if(kutlama!==el)return;
       window.dmMuStage?.end?.();el.remove();kutlama=null;lastMu=Date.now();
-      if(person===rozetKisi&&automatic){const ids=items.map(r=>r.id);rozetSirasi=rozetSirasi.filter(id=>!ids.includes(id));kuyrukKaydet()}
+
       if(focus?.isConnected)focus.focus?.({preventScroll:true})
     };
     el.oncancel=e=>{e.preventDefault();close()};el.onclose=close;
     el.onkeydown=e=>e.stopPropagation();
     if(el.showModal)el.showModal();else el.open=true;
     const owner=String(aktifOgrenciAdi);
-    window.dmMuStage.open(root,items,owner,yo.dmWorldBadges?.dates||{},close);
+    try{
+      window.dmMuStage.open(root,items,owner,yo.dmWorldBadges?.dates||{},close);
+      if(person===rozetKisi)consumeMu(items);
+    }catch(err){close();console.error(err)}
   }
   let freeSince=0;
   function rozetKutla(){
@@ -427,20 +448,20 @@
     const items=ROZETLER.filter(r=>r.cat===tabMu).sort((a,b)=>Number(earned(b))-Number(earned(a))||(earned(a)?(dates[b.id]||0)-(dates[a.id]||0):Number(!!a.hidden)-Number(!!b.hidden)||value(b)/b.n-value(a)/a.n));
     const acquired=items.filter(earned),top=acquired[0]||items[0],list=items.filter(r=>!filterMu||(filterMu===1)===earned(r));
     const progress=r=>r.key==='sure'?Math.floor(value(r)/60)+' / '+r.n/60+' dk':r.n===1||r.id==='keskin-goz'?'':sayi(value(r))+' / '+sayi(r.n);
-    const art=r=>'<img loading="lazy" src="'+r.resim+'" alt="">';
+    const art=r=>'<img '+(r.key==='seri'?'style="filter:hue-rotate('+({3:0,7:17,14:190,30:32,60:135,100:175,180:245,365:316})[r.n]+'deg)" ':'')+'loading="lazy" src="'+r.resim+'" alt="">';
     parent.innerHTML='<div class="muBase"><div class="muHero mu'+tabMu+'"><div><small>BAŞARI MÜZEM · '+won.size+' / '+ROZETLER.length+'</small><h2>'+kac(top.ad)+'</h2>'+(earned(top)?'<button data-play="'+top.variant+'">Kutlamayı izle</button>':'<span>'+kac(top.kosul)+'</span>')+'</div>'+art(top)+'</div>'+
     '<div class="muTabs">'+categories.map((n,i)=>'<button data-cat="'+i+'" aria-pressed="'+(i===tabMu)+'">'+n+'</button>').join('')+'</div>'+
     '<div class="muFilters">'+['Tümü','Kazanılan','Kilitli'].map((n,i)=>'<button data-filter="'+i+'" aria-pressed="'+(i===filterMu)+'">'+n+'</button>').join('')+'<b>'+acquired.length+' / '+items.length+'</b></div>'+
     '<div class="muGrid">'+list.map(r=>{
       const has=earned(r),secret=!has&&r.hidden;
-      return '<button data-play="'+r.variant+'" class="muTile '+(has?'won':'locked')+'"><i>'+(has?'✓':'◇')+'</i>'+(secret?'<strong>?</strong>':art(r))+'<b>'+kac(secret?'Gizli başarı':r.ad)+'</b><span>'+kac(has?'Kutlamayı izle':secret?'Sürpriz':progress(r)||'Hedefi gör')+'</span></button>'
+      return '<button data-play="'+r.variant+'" class="muTile '+(has?'won':'locked')+'"><i>'+(has?'✓':'◇')+'</i>'+(secret?'<strong>?</strong>':art(r))+'<b>'+kac(secret?'Gizli başarı':r.ad)+'</b><span>'+kac(has?(r.key==='seri'?r.n+' gün':'Kutlamayı izle'):secret?'Sürpriz':progress(r)||'Hedefi gör')+'</span></button>'
     }).join('')+'</div>'+(!list.length?'<p>'+(filterMu===1?'Henüz bu bölümde bir başarı yok.':'Bu bölümü tamamladın!')+'</p>':'')+
     '<div class="muNote" role="status"></div></div>';
     parent.onclick=e=>{
       const b=e.target.closest('button');if(!b)return;
       if(b.dataset.cat!=null){tabMu=+b.dataset.cat;filterMu=0;renderMuseum();return}
       if(b.dataset.filter!=null){filterMu=+b.dataset.filter;renderMuseum();return}
-      const r=ROZETLER[+b.dataset.play];if(!r)return;
+      const r=ROZETLER[+b.dataset.play];if(!r||!items.includes(r))return;
       if(earned(r)){showMuseum([r]);return}
       const note=parent.querySelector('.muNote');b.after(note);note.textContent=r.hidden?'Bu sürprizin koşulu kazandığında açılacak.':r.kosul+' '+progress(r);note.scrollIntoView({block:'nearest'})
     }

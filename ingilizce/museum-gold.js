@@ -13,7 +13,7 @@ r.setSize(870,870);cam.position.set(0,1,10);cam.lookAt(0,0,0)
 const root=new T.Group();scene.add(root)
 const env=document.createElement('canvas');env.width=512;env.height=256
 let ctx=env.getContext('2d'),gr=ctx.createLinearGradient(0,0,0,256)
-;['#fff','#ffe6ac','#593526','#261327','#ffc47d','#fff4ad','#291225'].forEach((c,i)=>gr.addColorStop(i/6,c))
+;['#fff','#f6faff','#696572','#222139','#ede8fe','#fff','#292535'].forEach((c,i)=>gr.addColorStop(i/6,c))
 ctx.fillStyle=gr;ctx.fillRect(0,0,512,256);ctx.fillStyle='white';[42,100,300,340,466].forEach(x=>ctx.fillRect(x,40,26,140))
 const map=new T.CanvasTexture(env);map.mapping=T.EquirectangularReflectionMapping;scene.environment=map
 const mat=(color,metalness=.75,roughness=.24)=>new T.MeshStandardMaterial({color,metalness,roughness})
@@ -36,9 +36,26 @@ ball(bronze,0,.03,1.31,.35,.38,.25);ball(gold,0,.25,1.4,.47,.26,.38)
 for(let j=-1;j<2;j++)ball(j===0?light:gold,j*.35,2.06-Math.abs(j)*.13,0,.245,.57,.22,-j*.68)
 ball(gem,0,-.73,.16,1.05,.18,.83)
 function star(y,z,s,m){let sh=new T.Shape();for(let j=0;j<10;j++){let a=j*Math.PI/5,v=j%2?s*.49:s;sh[j?'lineTo':'moveTo'](v*Math.sin(a),v*Math.cos(a))}sh.closePath();add(new T.ExtrudeGeometry(sh,{depth:.045,bevelSegments:3,bevelSize:.024,bevelThickness:.035}),m,0,y,z)}
-star(-.98,1,.37,gold);star(-2.34,1.57,.154,light)
-for(let [x,y,z,p] of [[-3,4,4,2.4],[3,2,-2,3],[1,-3,3,.52]]){let l=new T.DirectionalLight(0xfff5df,p);l.position.set(x,y,z);scene.add(l)}
-const draw=t=>{root.rotation.y=-6.28*Math.pow(Math.max(0,1-t/1.9),3)+.3*Math.sin(t*1.36);r.render(scene,cam);return r.domElement}
+star(-.98,1,.37,gem);star(-2.34,1.57,.154,light)
+const ornaments=[],orn=(mesh,tiers)=>ornaments.push([mesh,tiers]);
+for(const side of [-1,1]){
+ for(let j=0;j<3;j++)orn(ball(light,side*(1.78+.14*j),-.2+.37*j,0,.12,.34,.16,-side*.55),[1,3,7]);
+ orn(add(new T.OctahedronGeometry(.26),gem,side*1.99,1.13,0),[2,4,5,6]);
+}
+orn(add(new T.TorusGeometry(1.96,.045,12,96),light,0,.45,-.68),[3,6,7]);
+for(let j=-2;j<=2;j++)orn(add(new T.OctahedronGeometry(.19),gem,j*.42,1.85-Math.abs(j)*.11,.85),[5,7]);
+let lastTier=-1;
+for(let [x,y,z,p] of [[-3,4,4,2.4],[3,2,-2,3],[1,-3,3,.52]]){let l=new T.DirectionalLight(0xffffff,p);l.position.set(x,y,z);scene.add(l)}
+const draw=(t,palette)=>{
+ const tier=palette[6];
+ if(lastTier!==tier){
+  lastTier=tier;
+  [gold,light,bronze,gem].forEach((m,i)=>m.color.set(palette[i]));
+  gold.metalness=tier===0?.32:.72;
+  for(const [mesh,tiers] of ornaments)mesh.visible=tiers.includes(tier);
+ }
+ root.rotation.z=tier===0?.09*Math.sin(3*t):0;
+ root.rotation.y=-6.28*Math.pow(Math.max(0,1-t/1.9),3)+.3*Math.sin(t*1.36);r.render(scene,cam);return r.domElement}
 
 draw.dispose=()=>{root.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});map.dispose();r.dispose();r.forceContextLoss()};return draw
 }
