@@ -135,7 +135,8 @@ function bindPortraitPreview(el,avatar,name){
  const trigger=el.querySelector('.dm-open-portrait');
  trigger.onclick=e=>{
   e.stopPropagation();
-  const art=avatar.querySelector('img,svg')||avatar.firstElementChild;
+  const face=avatar.querySelector(':scope > .lp-face');
+  const art=face||avatar.querySelector('img,svg')||avatar.firstElementChild;
   if(!art||el.querySelector('.dm-portrait-lightbox'))return;
   const host=document.createElement('div');
   host.className='dm-portrait-lightbox';
@@ -143,6 +144,19 @@ function bindPortraitPreview(el,avatar,name){
   shadow.innerHTML='<style>dialog{border:0;background:transparent;color:white;max-width:none;max-height:none;width:100%;height:100%;inset:0;margin:0;padding:0;overflow:auto}dialog::backdrop{background:#151130e8;backdrop-filter:blur(9px)}section{box-sizing:border-box;min-height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;padding:max(72px,calc(52px + env(safe-area-inset-top))) 12px max(24px,env(safe-area-inset-bottom))}figure{display:grid;place-items:center;margin:0;width:min(82vw,60vh,540px);aspect-ratio:1;border-radius:100%;background:#d5f6ff;border:5px solid white;box-shadow:0 0 0 5px #74efcf,0 16px 70px #0006;overflow:hidden}figure>*{display:block!important;position:static!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover;transform:none!important}strong{font:900 clamp(20px,5vw,30px) Nunito,system-ui;max-width:95%;overflow-wrap:anywhere}button{position:fixed;right:18px;top:max(54px,calc(10px + env(safe-area-inset-top)));border:0;border-radius:50%;background:white;color:#342569;width:44px;height:44px;font:700 30px/1 system-ui;cursor:pointer;z-index:1}@media(prefers-reduced-motion:no-preference){figure{animation:zoom .24s ease-out}@keyframes zoom{from{scale:.6;opacity:.3}}}</style><dialog aria-label="Profil resmi"><section><button type="button" aria-label="Kapat" autofocus>×</button><figure></figure><strong></strong></section></dialog>';
   const dlg=shadow.querySelector('dialog'),copy=art.cloneNode(true);
   if(art.tagName.toLowerCase()==='img'){copy.loading='eager';copy.alt=name;copy.src=art.currentSrc||art.src}
+  if(face){
+   // Level avatars use a cropped background over a hidden fallback portrait.
+   // Preserve the resolved sprite and crop when crossing into shadow DOM.
+   const sprite=getComputedStyle(face.querySelector('i'));
+   copy.replaceChildren();
+   copy.style.cssText='border-radius:50%;background:'+getComputedStyle(face).backgroundImage;
+   const layer=document.createElement('div');
+   layer.style.cssText='width:96%;height:96%;margin:2%;background-repeat:no-repeat';
+   layer.style.backgroundImage=sprite.backgroundImage;
+   layer.style.backgroundPosition=sprite.backgroundPosition;
+   layer.style.backgroundSize=sprite.backgroundSize;
+   copy.append(layer);
+  }
   shadow.querySelector('figure').append(copy);
   shadow.querySelector('strong').textContent=name;
   el.append(host);
