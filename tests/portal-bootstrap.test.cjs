@@ -42,3 +42,23 @@ test('students with a chosen route and new members both start on Parkur',async()
  const g=fixture();let first='';g.c.dunyaAc=async()=>{first='parkur'};g.c.meduAkisAc=async()=>{first='arkadaslar'};
  assert.notEqual(await g.c.dmOpenPortalSession({student:'Student'}),false);assert.equal(first,'parkur');
 });
+
+test('a session with no visible home after activation retries Parkur instead of leaving the old panel',async()=>{
+ const f=fixture();let visible=false,opens=0;
+ f.c.document.querySelectorAll=()=>visible?[{hidden:false,hasAttribute:()=>false,getClientRects:()=>[{}]}]:[];
+ f.c.getComputedStyle=()=>({visibility:'visible'});
+ f.c.dunyaAc=async()=>{opens++;if(opens>1)visible=true};
+ assert.equal(await f.c.dmOpenPortalSession({student:'Student'}),true);
+ await new Promise(resolve=>setTimeout(resolve,60));
+ assert.equal(opens,2);
+ assert.equal(visible,true);
+});
+test('a visible home is never reopened by the startup recovery',async()=>{
+ const f=fixture();let opens=0;
+ f.c.document.querySelectorAll=()=>[{hidden:false,hasAttribute:()=>false,getClientRects:()=>[{}]}];
+ f.c.getComputedStyle=()=>({visibility:'visible'});
+ f.c.dunyaAc=async()=>{opens++};
+ await f.c.dmOpenPortalSession({student:'Student'});
+ await new Promise(resolve=>setTimeout(resolve,60));
+ assert.equal(opens,1);
+});

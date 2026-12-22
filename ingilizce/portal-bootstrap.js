@@ -27,6 +27,54 @@ function dmEndProgress(){
 window.dmPortalProgress={start:dmStartProgress,set:dmSetProgress,finish:dmEndProgress};
 
 const safe=(fn,...args)=>{if(typeof fn!=='function')return;try{return fn(...args);}catch(e){console.warn('Panel bileşeni açılamadı',e);}};
+
+// A restored session is not ready merely because panel-alani is visible.
+// The legacy social/footer content sits behind the modern full-screen tabs.
+function activeMemberView(){
+ if(typeof document.querySelectorAll!=='function')return true;
+ return Array.from(document.querySelectorAll('.dc-fullscreen-overlay.active,#dmDuelHome:not([hidden]),#rtProfileBackdrop,.dm-member-overlay,.rt-overlay,[aria-modal="true"],dialog[open]')).some(el=>!el.hidden&&!el.hasAttribute('data-dm-nav-suspended')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden');
+}
+function studentSession(owner){return !!owner&&owner.toLowerCase()!=='teacher'&&!window.dmTeacherPortalMode;}
+function protectStudentPanel(owner){
+ const panel=$('panel-alani');
+ if(!panel?.classList)return;
+ panel.classList.toggle('dm-modern-session',studentSession(owner));
+ if(!studentSession(owner)||$('dmStartupPanelStyle')||!document.head)return;
+ const style=document.createElement('style');style.id='dmStartupPanelStyle';
+ style.textContent='#panel-alani.dm-modern-session #anaPanelSosyalOzet,#panel-alani.dm-modern-session .site-footer{display:none!important}#dmStartupRecovery{position:fixed;inset:0 0 110px;z-index:999;display:grid;place-content:center;text-align:center;padding:28px;background:#fff;color:#30205c;font:700 16px system-ui;box-sizing:border-box}#dmStartupRecovery button{padding:13px 20px;margin:8px auto;border:0;border-radius:14px;background:#6337c5;color:#fff;font:inherit}';
+ document.head.append(style);
+}
+let recoveryTask=null;
+function recoverHome(owner,turn){
+ if(!studentSession(owner)||turn!==epoch||name()!==owner||$('panel-alani')?.style.display!=='block'||activeMemberView()){$('dmStartupRecovery')?.remove();return Promise.resolve(false);}
+ if(recoveryTask?.owner===owner&&recoveryTask.turn===turn)return recoveryTask.task;
+ const task=(async()=>{
+  let recovery=$('dmStartupRecovery');
+  if(!recovery&&document.body){recovery=document.createElement('section');recovery.id='dmStartupRecovery';recovery.setAttribute('role','status');recovery.innerHTML='<p>Yolun hazırlanıyor…</p><button type="button">Tekrar dene</button>';document.body.append(recovery);recovery.querySelector('button').onclick=()=>{void recoverHome(owner,turn);};}
+  try{await window.dunyaAc?.();}catch(e){console.warn('Parkur tekrar açılamadı',e);}
+  if(turn!==epoch||name()!==owner||activeMemberView())recovery?.remove();
+  else if(recovery)recovery.querySelector('p').textContent='Yolun şu anda yüklenemedi. Tekrar deneyebilir veya alt menüden başka bir bölüme geçebilirsin.';
+  return activeMemberView();
+ })();
+ recoveryTask={owner,turn,task};task.finally(()=>{if(recoveryTask?.task===task)recoveryTask=null;});return task;
+}
+function verifyAfterLogin(owner,turn){
+ if(!studentSession(owner))return;
+ for(const delay of [0,350,1200])setTimeout(()=>{
+  if(turn!==epoch||name()!==owner)return;
+  if(activeMemberView())$('dmStartupRecovery')?.remove();
+  else void recoverHome(owner,turn);
+ },delay);
+}
+if(typeof document.addEventListener==='function'){
+ document.addEventListener('click',e=>{if(e.target.closest?.('#bottomNavMobile [data-ekran]'))$('dmStartupRecovery')?.remove();},true);
+ document.addEventListener('dm:logout',()=>{$('dmStartupRecovery')?.remove();$('panel-alani')?.classList?.remove('dm-modern-session');});
+ document.addEventListener('dm:login',()=>{const owner=name();protectStudentPanel(owner);verifyAfterLogin(owner,epoch);});
+}
+if(typeof window.addEventListener==='function'){
+ window.addEventListener('pageshow',()=>{if(!pending&&studentSession(name())){protectStudentPanel(name());void recoverHome(name(),epoch);}});
+}
+
 window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,profileReady=null}={}){
  const owner=String(student||'').trim();if(!owner)return Promise.resolve(false);
  if(pending?.owner===owner)return pending.task;
@@ -56,7 +104,7 @@ window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,prof
    if(user)safe(window.veriArayuzeIsle,user);
    // Keep the branded loading layer until the selected route has finished rendering.
    // Otherwise an uninitialized/default panel flashes between login and the home route.
-   $('panel-alani').style.display='block';
+   $('panel-alani').style.display='block';protectStudentPanel(owner);
    safe(window.girisSerisiGuncelleVeGetir);safe(window.baslatSayac);safe(window.arkaPlanVeriYenilemeBaslat);
    dmSetProgress(70);
    const member=await memberResult;if(member.error)console.warn('Üye verileri geçici olarak alınamadı',member.error);
@@ -74,12 +122,13 @@ window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,prof
    if(turn!==epoch||name()!==owner)return false;
    dmEndProgress();$('oturumYuklemeOverlay').style.display='none';
    document.dispatchEvent(new Event('dm:login'));
+   if(typeof document.addEventListener!=='function')verifyAfterLogin(owner,turn);
    // Announcements and daily bonus checks are not required for first paint.
    // Queue after a frame so home navigation remains interactive immediately.
    const afterPaint=()=>{
     setTimeout(()=>{
      if(turn!==epoch||name()!==owner)return;
-     safe(window.anaPanelDuyuruBildirimleriYukle);
+     if(!studentSession(owner))safe(window.anaPanelDuyuruBildirimleriYukle);
      safe(window.gunlukEnerjiBonusuKontrolEt);
     },0);
    };
@@ -87,7 +136,7 @@ window.dmOpenPortalSession=function({student,seconds=0,refreshProfile=false,prof
    else afterPaint();
    return true;
   }catch(e){
-   if(turn===epoch&&name()===owner){clearInterval(dmProgressTimer);$('panel-alani').style.display='block';$('oturumYuklemeOverlay').style.display='none';safe(window.yoToast,'Bir bölüm yüklenemedi. Oyunlar sekmesinden tekrar deneyebilirsin.');}
+   if(turn===epoch&&name()===owner){clearInterval(dmProgressTimer);$('panel-alani').style.display='block';$('oturumYuklemeOverlay').style.display='none';protectStudentPanel(owner);verifyAfterLogin(owner,turn);safe(window.yoToast,'Bir bölüm yüklenemedi. Oyunlar sekmesinden tekrar deneyebilirsin.');}
    console.warn('Portal açılışı tamamlanamadı',e);return false;
   }
  })();pending={owner,task};task.finally(()=>{if(pending?.task===task)pending=null;});return task;
