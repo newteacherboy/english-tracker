@@ -192,12 +192,39 @@ layout.textContent='html body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-hea
 document.head.append(layout)
 const buttons=()=>document.querySelectorAll('#tab-dunya .rt-quick-actions>.daily14')
 const localDay=()=>Math.floor((Date.now()+10800000)/86400000)
+const papiButtonStyle=`
+:host{display:block;min-width:0}
+button{border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;width:100%;padding:4px 0;min-height:calc(var(--rt-tile-size,54px) + 26px);font:900 12px/1.15 Nunito,system-ui;color:var(--rt-quick-ink,#625579);-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #6594f9;border-radius:14px}
+button:active{scale:.94}
+.face14{display:block;position:relative;width:var(--rt-tile-size,54px);height:var(--rt-tile-size,54px);border-radius:50%;background:radial-gradient(circle at 40% 34%,#fffbcb,#ffcf48 72%,#ff9131);box-shadow:inset 0 2px #fff8,0 3px #de8827}
+.face14 svg{position:absolute;inset:-9% -5%;width:110%;height:118%;overflow:visible;filter:drop-shadow(0 2px 1px #13234625)}
+.p-lid,.p-eyeHappy,.p-eyeClosed,.p-fx,.p-glasses,.p-shadow{display:none}
+.p-wingR{transform-origin:278px 210px}
+.p-eyeOpen{transform-origin:200px 186px;animation:blinkP14 4.2s infinite}
+.p-root{transform-origin:200px 350px;animation:breatheP14 3.8s ease-in-out infinite}
+.ready .p-root{animation:hopP14 3.6s ease-in-out infinite}
+.ready .p-wingR{animation:hiP14 3.6s ease-in-out infinite}
+.ready .left{animation:hiP14 3.6s ease-in-out infinite;transform-origin:-75px 0}
+.ready .face14:before{content:'✦';position:absolute;left:-8%;top:2%;font-size:18px;color:#ffcd27;text-shadow:0 1px #ec8806;animation:glowP14 1s ease-in-out alternate infinite}
+.face14:after{content:'★';display:grid;place-items:center;position:absolute;bottom:-5%;right:-7%;height:37%;aspect-ratio:1;border-radius:50%;border:2px solid white;color:#fff8ae;background:#ff545f;font:900 13px/1 system-ui;box-shadow:0 2px 3px #371c6240}
+.done .face14{background:linear-gradient(#d2fff3,#70dec6);box-shadow:0 3px #32a499}
+.done .face14:after{content:'✓';color:white;background:#099d76}
+@keyframes hiP14{0%,9%,66%,100%{transform:rotate(0)}21%,38%,55%{transform:rotate(-112deg)}29%,46%{transform:rotate(-70deg)}}
+@keyframes hopP14{0%,10%,64%,100%{transform:none}21%,51%{transform:translateY(-26px) rotate(-5deg)}37%{transform:translateY(-12px) rotate(2deg)}}
+@keyframes blinkP14{0%,44%,49%,100%{transform:scaleY(1)}46%{transform:scaleY(.06)}}
+@keyframes breatheP14{50%{transform:scaleY(.97)}}
+@keyframes glowP14{to{opacity:.38;transform:scale(.6)}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important}}
+`
 function paintButtons(){
  const done=valid()&&data?.taken&&data.localDay===localDay()
  buttons().forEach(el=>{
  const btn=el.shadowRoot.querySelector('button')
- btn.className=done?'':'ready'
- btn.innerHTML='<b>'+chest(kind(data?.day))+'</b>'+(done?'Alındı ✓':'Sandığım')
+ btn.className=done?'done':'ready'
+ btn.setAttribute('aria-label',done?'Günlük ödül alındı, ödülleri aç':'Günlük ödülleri aç')
+ const mascot=window.dmPapiSplash?.characterMarkup?.()||papi()
+ btn.innerHTML='<span class="face14" aria-hidden="true">'+mascot.replace('0 0 400 440','36 26 328 374')+'</span>'+(done?'Alındı ✓':'Ödüllerim')
  })
 }
 async function openChest(){
@@ -223,7 +250,7 @@ function mount(){
  row.style.setProperty('grid-template-columns','repeat(3,minmax(0,1fr))','important')
  const el=document.createElement('div');el.className='daily14'
  const r=el.attachShadow({mode:'open'})
- r.innerHTML='<style>'+css+'button{width:100%;height:64px;font:900 12px Nunito,system-ui;color:var(--rt-quick-ink,#625579)}b{display:block;position:relative;width:51px;margin:0 auto 2px}</style><button type="button"></button>'
+ r.innerHTML='<style>'+papiButtonStyle+'</style><button type="button"></button>'
  r.querySelector('button').onclick=openChest
  row.append(el);paintButtons()
  })
