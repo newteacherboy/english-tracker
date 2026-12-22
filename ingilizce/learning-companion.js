@@ -197,7 +197,7 @@ function block(g){
  return '<section class="block"><div class="group"><h2>'+['Bugünkü planım','Günlük görevler','Haftalık görevler'][g]+'</h2><small>'+n+' / 3 tamamlandı</small></div>'+goals[g].map(([k,title,sub,i,m],j)=>{
  let ok=done[i]>=m
  return '<button class="row" data-a="step" data-g="'+g+'" data-j="'+j+'">'+tile(k)+'<span class="msg"><span class="line"><strong>'+title+'</strong></span>'+(g===2?bar(100*done[i]/m):'<span class="body">'+sub+'</span>')+'</span><span class="'+(ok?'check':'go')+'">'+(ok?line('M10 31 25 46 54 16'):g===2?done[i]+' / '+m:g?'Git':'Başla')+'</span></button>'
- }).join('')+'<button class="reward '+(n===3&&!claimed[g]?'ready':'')+'" data-a="reward" data-g="'+g+'">'+tile('medal')+'<span><small>'+['Plan ödülü','Günlük ödül','Haftalık ödül'][g]+'</small><b>'+rewards[g]+'</b></span><em>'+(claimed[g]?'Alındı ✓':n===3?'Ödülü al':line('M16 27h32v28H16zM22 27V17a10 10 0 0 1 20 0v10M32 38v6'))+'</em></button></section>'
+ }).join('')+'<button class="reward '+(n===3&&!claimed[g]?'ready':'')+'" data-a="reward" data-g="'+g+'">'+tile('medal')+'<span><small>'+['Plan ödülü','Günlük ödül','Haftalık ödül'][g]+'</small><b>'+rewards[g]+'</b></span><em>'+(claimed[g]?(waiting(g)?'Bekliyor':'Alındı ✓'):n===3?'Ödülü al':line('M16 27h32v28H16zM22 27V17a10 10 0 0 1 20 0v10M32 38v6'))+'</em></button></section>'
 }
 function draw(){
  const date=new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long',timeZone:'Europe/Istanbul'})
@@ -206,6 +206,7 @@ function draw(){
 }
 let app,host,root,panel,win,account,tab=0,done=[],claimed=[],timer,busy=false
 const periods=['plan','daily','weekly']
+const waiting=g=>g>0&&window.dmRouteMissions?.pending?.(periods[g])
 function setup(){
  if(host&&account!==identity())dispose()
  if(host)return
@@ -286,7 +287,7 @@ async function handle(e){
  panel.close();try{await action.call(window)}catch{window.yoToast?.('Etkinlik açılamadı. Tekrar deneyebilirsin.')}return
  }
  if(a!=='reward'||busy)return
- if(claimed[g])return note('Bu ödülü zaten aldın.')
+ if(claimed[g])return note(waiting(g)?'Ödül isteğin sıraya alındı.':'Bu ödülü zaten aldın.')
  if(completed(g)!==3)return note('Ödül için '+(3-completed(g))+' adım kaldı.')
  const current=panel
  busy=true;b.disabled=true;b.querySelector('em').textContent='Alınıyor…'
@@ -304,6 +305,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('dm:logout',dispose)
 document.addEventListener('dm:login',()=>{if(host&&account!==identity())dispose()})
 document.addEventListener('dm:companion-summary',paint)
+document.addEventListener('dm:odul-kuyruk',()=>{if(!busy)paint()})
 return {celebrate,note,openAgenda}
 
 })();

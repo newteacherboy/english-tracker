@@ -81,6 +81,7 @@ function passport(period){
 }
 window.dmRouteMissions={
  claimAgenda:claim,passport,
+ pending(period){return store.get(claimKey(period)+':pending')===stamp(period)&&window.dmEkonomi?.kuyrukSayisi?.()!==0;},
  finished(period){return (period==='daily'||period==='weekly')&&done(period)&&claimed(period);},
  /* Harita kartındaki rozet: alınmayı bekleyen ödül sayısı ve bitmemiş görev var mı */
  badge(){if(!member()||owner!==who()||!value){askForData();return null;}const periods=['daily','weekly'];return {claimable:periods.filter(p=>done(p)&&!claimed(p)).length,open:!done('daily'),remaining:periods.reduce((n,p)=>n+(value[p]?goals[p].filter(([event,,target])=>(Number(value[p][event])||0)<target).length:0),0)};},
@@ -170,8 +171,12 @@ async function claim(button){
   if(!d)throw Error('Ödül şu anda alınamadı, yeniden dene.');
   if(!d.ok)throw Error(d.mesaj||'Ödül şu anda alınamadı, yeniden dene.');
   store.set(claimKey(period),day);
+  store.set(claimKey(period)+':pending',d.kuyrukta?day:'');
   if(d.yo)window.dmApplyRewardState?.(d.yo,who());
-  if(d.kuyrukta)notify('Ödül isteğin sıraya alındı. Bağlantı gelince hesabın güncellenecek.');
+  if(d.kuyrukta){
+    if(button.dataset.a==='reward')notify('İnternet yok. Ödül isteğin bağlantı gelince gönderilecek.');
+    else announce(period,p.gold,p.xp,true);
+  }
   else if(Number(d.eklenen)>0){
     const xp=Number(d.xp)||p.xp,gold=Number(d.eklenen);
     if(!window.dmLearningCompanion?.celebrateAgenda?.(period,gold,xp))announce(period,gold,xp);
