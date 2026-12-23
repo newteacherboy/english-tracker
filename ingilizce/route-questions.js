@@ -1803,7 +1803,10 @@ async function dmWordImageResolve(en,tr,size=512){
  }
  return code?dmWordImagePath(code,size):null;
 }
+// Reviewed replacements apply to both English/Turkish and translation-only lookups.
+const correctedWordArt=new Set(['0252','0280','0372','0376','1333','1571']);
 function dmWordImagePath(code,size){
+ if(correctedWordArt.has(code))return appAsset('assets/word-images/review-dec23/'+code+'.webp');
  const base=dmStylizedWordImageIds.has(code)?dmStylizedWordImageBase:dmWordImageBase;
  return base+(size===256?'256':'512')+'/'+code+'.webp';
 }
