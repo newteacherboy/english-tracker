@@ -1,7 +1,7 @@
 const style=`
 :host{color:#143156;font:700 clamp(15px,2.4vmin,26px)/1.25 system-ui,sans-serif}
 *{box-sizing:border-box}
-main{height:100%;display:flex;flex-direction:column;gap:2vmin;padding:max(12px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 45% 25% at 8% 106%,white 75%,transparent 76%),radial-gradient(ellipse 60% 30% at 90% 110%,#fff 75%,transparent 76%),linear-gradient(#8bdcff,#e6fbff);overflow:auto}
+main{height:100%;display:flex;flex-direction:column;gap:2vmin;padding:max(12px,env(safe-area-inset-top)) 3vw max(12px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 45% 25% at 8% 106%,white 75%,transparent 76%),radial-gradient(ellipse 60% 30% at 90% 110%,#fff 75%,transparent 76%),linear-gradient(#65cefc,#e0fbff);overflow:auto}
 header,footer,nav,.pair{display:flex;align-items:center;justify-content:center;gap:2vmin;flex-wrap:wrap}
 header{justify-content:space-between}
 b{font-size:1.22em}
@@ -18,12 +18,22 @@ section button[aria-pressed=true]{background:#175bb6;color:white}
 output{text-align:center;display:block;min-height:1.3em}
 .pair{flex:1;flex-wrap:nowrap;gap:6vw}
 .choice{width:min(42vw,49dvh);aspect-ratio:1;position:relative;border-radius:50%;padding:0;border:solid 1.35vmin #0977b8;box-shadow:0 0 0 .9vmin #53dafa,0 1.9vmin 0 #095281,0 3vmin 4vmin #13487845}
-img{width:100%;height:100%;border-radius:50%;object-fit:contain;display:block}
+img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .choice span{position:absolute;bottom:-5%;left:50%;transform:translateX(-50%);background:white;border:4px solid #245681;border-radius:50%;display:grid;place-items:center;width:clamp(40px,8vmin,100px);aspect-ratio:1;font-size:1.4em}
 .choice[aria-pressed=true]{border-color:#ffb020;box-shadow:0 0 0 .9vmin #ffe783,0 1.9vmin #cb7300}
 .choice.good,.choice.bad{opacity:1;border-color:var(--mark);box-shadow:0 1vmin var(--mark)}
 .good{--mark:#008450}.bad{--mark:#cc2544}
 .choice:is(.good,.bad) span{background:var(--mark);color:white;border-color:white}
+#listen{background:#6943d8;color:white;box-shadow:0 5px #392693}
+footer button{border-radius:99px;min-width:18vw}
+footer .primary{background:#f53857}
+main:has(.pair) header{position:relative;min-height:11vmin}
+main:has(.pair) header b{background:white;color:#ec3954;border-radius:99px;padding:.4em 1em}
+#banner{display:grid;position:absolute;top:0;left:50%;transform:translateX(-50%);width:35vw;max-width:650px;text-align:center;background:#ffda56;border-radius:0 0 3vmin 3vmin;box-shadow:0 .9vmin #db8712;padding:1vmin;font-size:clamp(17px,4.6vmin,48px);font-weight:900}
+#topic{font-size:.54em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#805115}
+#step{position:absolute;left:22%;top:4vmin;background:white;border-radius:99px;padding:.4em .8em}
+@media(max-aspect-ratio:13/10){#banner{position:static;transform:none;width:100%;border-radius:2vmin}#step{position:static;align-self:center}main:has(.pair) header b{display:none}}
+@media(max-height:520px){#full{display:none}#step{left:20%}main:has(.pair) header b{font-size:13px}}
 footer{padding-bottom:1vmin}footer button{font-size:1.12em}
 @media(max-height:500px),(max-width:540px){button,select{padding:.45em .6em}header b{font-size:1em}.choice{width:min(41vw,43dvh)}footer button{font-size:1em}}
 `;
@@ -39,7 +49,7 @@ function mediaReady(el,url,signal){
   const finish=ok=>{
    clearTimeout(timer);
    signal.removeEventListener('abort',cancel);
-   el.onload=el.onloadeddata=el.onerror=null;
+   el.onload=el.onloadedmetadata=el.onloadeddata=el.onerror=null;
    if(!ok)el.removeAttribute('src');
    resolve(ok);
   };
@@ -49,7 +59,7 @@ function mediaReady(el,url,signal){
   signal.addEventListener('abort',cancel,{once:true});
   el.onerror=cancel;
   el.onload=()=>finish(el.naturalWidth>0);
-  el.onloadeddata=()=>finish(el.duration>0);
+  el.onloadedmetadata=el.onloadeddata=()=>finish(el.duration>0);
   el.src=url;
  });
 }
@@ -141,11 +151,16 @@ export async function open(owner,initialGrade){
    $('output').textContent='Ses ve görseller kontrol ediliyor… '+cards.length+' / '+count;
    const batch=await Promise.all(queue.slice(i,i+6).map(async w=>{
     try{
-     const src=await window.DMWordImagePool.resolve(w.en,w.tr,512);
+     let src=await window.DMWordImagePool.resolve(w.en,w.tr,512);
      if(!src||signal.aborted)return;
      const img=new Image(),audio=new Audio();
      audio.preload="auto";
-     if(await mediaReady(img,src,signal)&&await mediaReady(audio,w.url,signal))return {...w,img,audio,src};
+     if(!await mediaReady(img,src,signal)){
+      const fallback=await window.DMWordImagePool.resolve(w.en,w.tr,256);
+      if(!fallback||fallback===src||!await mediaReady(img,fallback,signal))return;
+      src=fallback;
+     }
+     if(await mediaReady(audio,w.url,signal))return {...w,img,audio,src};
     }catch{}
    }));
    if(signal.aborted||!dialog.open)return;
@@ -171,7 +186,9 @@ export async function open(owner,initialGrade){
    const target=cards[i],answer=sides[i];
    const options=[target,cards[(i+1+Math.floor(Math.random()*(cards.length-1)))%cards.length]];
    if(answer)options.reverse();
-   view('<div class="pair"></div><output aria-live="polite">Dinle ve doğru görseli seç.</output><footer><button id="listen">🎧 Dinle</button><button class="primary" disabled>Kontrol et</button><button id="menu">Ayarlar</button></footer>','Listen and choose • '+(i+1)+' / '+cards.length);
+   view('<div id="banner">Listen and choose<small id="topic"></small></div><div id="step"></div><div class="pair"></div><output aria-live="polite">Dinle ve doğru görseli seç.</output><footer><button id="listen">🎧 Dinle</button><button class="primary" disabled>Kontrol et</button><button id="menu">Ayarlar</button></footer>','DijiMedu');
+   $('#topic').textContent=titles.get(grade.grade+':'+target.unit)||grade.grade+'. sınıf · '+target.unit+'. ünite';
+   $('#step').textContent=(i+1)+' / '+cards.length;
    const check=$('.primary'),msg=$('output');
    let chosen=-1,checked=false,heard=false;
    const buttons=options.map((w,n)=>{
