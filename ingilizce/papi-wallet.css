@@ -514,7 +514,8 @@ html[data-dm-theme=night] #tab-dunya .dm-parkur-wallet [data-pw-value]{color:#f6
 #tab-dunya .dm-parkur-wallet :is([data-daily-count],.dm-center-count):not([hidden]){display:grid!important;place-items:center!important;position:absolute!important;inset:-1px -3px auto auto!important;margin:0!important;min-width:17px!important;min-height:17px!important;padding:1px 4px!important;box-sizing:border-box!important;border:1.5px solid white!important;background:#ed3159!important;color:white!important;-webkit-text-fill-color:white!important;font:900 10px/1 Nunito,system-ui!important;border-radius:14px!important;z-index:3!important;box-shadow:none!important}
 #tab-dunya .dm-parkur-wallet .is-claimed [data-daily-count]{background:#0c997c!important}
 #tab-dunya .dm-parkur-wallet [hidden]{display:none!important}
-#tab-dunya .dm-parkur-wallet button:active .dm-lab-art{transform:scale(.88)}
+#tab-dunya .dm-parkur-wallet button:not(.dm-center-bell):active .dm-lab-art{transform:scale(.88)}
+#tab-dunya .dm-parkur-wallet .dm-center-bell:active{opacity:1!important;transform:none!important;visibility:visible!important}
 #tab-dunya .dm-parkur-wallet .dm-lab-art{--s:var(--lab-size);pointer-events:none;transition:transform .15s;width:var(--s);height:var(--s);display:inline-block;position:relative;flex:none;isolation:isolate;filter:drop-shadow(0 3px 2px #25264d24)}
 #tab-dunya .dm-parkur-wallet .dm-lab-art>i,#tab-dunya .dm-parkur-wallet .dm-lab-art>i:before,#tab-dunya .dm-parkur-wallet .dm-lab-art>i:after{position:absolute;display:block;content:"";box-sizing:border-box}
 #tab-dunya .dm-parkur-wallet .dm-lab-art>i{inset:0}
