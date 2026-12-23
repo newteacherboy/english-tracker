@@ -340,6 +340,17 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack')});
    }));
+   content.append(card('Akıllı Sınav Üretici','Pilot · 5. sınıf yazılı provası ve puanlama anahtarı','📋',()=>{
+    const frame=document.createElement('iframe');
+    frame.title='Akıllı Sınav Üretici';
+    frame.src=new URL('teacher-exam.html',document.baseURI).href;
+    frame.style.cssText='border:0;width:100%;height:100%;min-height:50vh';
+    title.textContent='Akıllı Sınav Üretici';
+    back.onclick=()=>{if(isOwner())menu();else dialog.close();};
+    content.style.display='block';
+    content.style.padding='0';
+    content.replaceChildren(frame);
+   }));
    const library=document.createElement('details');library.className='dm-work-archive';library.open=archiveExpanded;
    const summary=document.createElement('summary');summary.className='dm-work-archive-summary';
    const libraryTitle=document.createElement('strong');libraryTitle.textContent='Oluşturulan Çalışmalar';
