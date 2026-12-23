@@ -382,8 +382,9 @@ export function teacherPortalAPI(d){
      }
      if(request.kind==='worksheet'&&Number(b.grade)!==Number(c.data.class_no))return fail('Çalışma kâğıdı için uygun sınıfı seç.',403);
      if(request.kind==='listenPick'&&Number(b.grade)!==Number(c.data.class_no))return fail('Dinle ve Seç için uygun sınıfı seç.',403);
-     const assignment=contentAssignment(request);
-     if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
+     let assignmentError='';
+     const assignment=contentAssignment(request,message=>{assignmentError=message;});
+     if(!assignment)return fail(assignmentError||(request.kind==='listenPick'?'Dinle ve Seç ödevinin ses veya görselleri geçersiz.':'Geçerli bir konu anlatımı, hikâye veya diyalog seç.'),400);
      if(ids)assignment.payload.recipientIds=ids;
      assignment.payload.assignedStudentIds=ids??recipients.map(student=>student.id);
      if(request.kind==='worksheet'&&typeof b.topic==='string'&&b.topic.trim())assignment.title=b.topic.trim().slice(0,90)+' · Çalışma Kâğıdı';

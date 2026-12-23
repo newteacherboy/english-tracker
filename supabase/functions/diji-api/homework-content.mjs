@@ -5,11 +5,11 @@ const bank = globalThis.DMLearningDialogues;
 const storyKind = entry => entry.type === 'story' ? 'hikaye' : 'diyalog';
 export const storyById = id => bank.find(entry => entry.id === id);
 
-import {worksheetAssignment} from './worksheet-homework.mjs';
-export function contentAssignment(b) {
+import {worksheetAssignment,assignmentImagePath} from './worksheet-homework.mjs';
+export function contentAssignment(b,onInvalid) {
   const {kind,level,category,topic,storyId}=b;
   if(kind==='listenPick')return listenPickAssignment(b);
-  if(kind==='worksheet')return worksheetAssignment(b);
+  if(kind==='worksheet')return worksheetAssignment(b,onInvalid);
   if (kind === 'ders') {
     const name = String(topic || '').trim();
     if (!['A1', 'A2', 'B1', 'B2'].includes(level)
@@ -31,7 +31,7 @@ const siteRoot='https://app.dijimedu.com/ingilizce/assets/';
 const safeMedia=(url,type)=>{
  if(typeof url!=='string'||url.length>500)return false;
  try{const parsed=new URL(url);if(parsed.href!==url||parsed.username||parsed.password||parsed.search||parsed.hash||/%(?:2e|2f|5c)/i.test(parsed.pathname))return false;}catch{return false;}
- if(type==='image')return (url.startsWith(mediaRoot+'word-images/')||url.startsWith(siteRoot+'word-images/'))&&/\.webp$/.test(url);
+ if(type==='image')return assignmentImagePath(url)===url;
  return (url.startsWith(mediaRoot+'ses/v1/')||url.startsWith(siteRoot+'voice/'))&&/\.mp3$/.test(url);
 };
 export function listenPickAssignment(b){

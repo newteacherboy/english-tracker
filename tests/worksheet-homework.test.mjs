@@ -1,6 +1,7 @@
 import {test} from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {worksheetAssignment,worksheetPublic,gradeWorksheet} from '../supabase/functions/diji-api/worksheet-homework.mjs';
+import {worksheetAssignment,worksheetPublic,gradeWorksheet,assignmentImagePath} from '../supabase/functions/diji-api/worksheet-homework.mjs';
 import {assignmentBelongs} from '../supabase/functions/diji-api/assignment-completion.mjs';
 const q={kind:'quiz',prompt:'Choose: book',choices:['kitap','elma','kalem'],correct:0};
 test('worksheet validation and key stripping',()=>{
@@ -47,4 +48,26 @@ test('lesson booklet tracks only students belonging to the sending teacher and c
  assert(assignmentBelongs(o,s,new Set(['owner'])));
  assert(!assignmentBelongs(o,{...s,teacher_id:'other'},new Set(['owner'])));
  assert(!assignmentBelongs(o,{...s,branch:'B'},new Set(['owner'])));
+});
+
+test('updated curriculum illustrations work for both picture and matching assignments',()=>{
+ const root='https://app.dijimedu.com/ingilizce/';
+ const localPaths=['assets/word-images/review-dec23/0857.webp','assets/word-images/pilot/a-mouse-is-small-19a0f2dd0f.png'];
+ for(const path of localPaths){
+  for(const kind of ['picture','match']){
+   const a=worksheetAssignment({grade:3,questions:[{...q,kind,image:root+path}]});
+   assert(a);assert.equal(a.payload.questions[0].image,root+path);
+   assert.equal(gradeWorksheet(a.payload,[0]).score,100);
+  }
+ }
+ // Every literal local curriculum image location currently used by the resolver is supported.
+ const source=readFileSync(new URL('../ingilizce/route-questions.js',import.meta.url),'utf8');
+ const paths=[...source.matchAll(/assets\/word-images\/[^"'\x60\s,]+?\.(?:webp|png)/g)].map(m=>m[0]);
+ assert(paths.length>1000);
+ for(const path of paths)assert.equal(assignmentImagePath(path),root+path,path);
+ let error='';
+ assert.equal(worksheetAssignment({grade:3,questions:[q,{...q,kind:'picture',image:'https://example.com/photo.png'}]},msg=>error=msg),null);
+ assert.match(error,/^2\. soru: Görsel/);
+ assert.equal(assignmentImagePath('https://example.org/whatever.webp'),null);
+ assert.equal(assignmentImagePath('assets/word-images/review-dec23/../secret.webp'),null);
 });
