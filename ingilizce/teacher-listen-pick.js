@@ -37,6 +37,15 @@ main:has(.pair) header b{background:white;color:#ec3954;border-radius:99px;paddi
 footer{padding-bottom:1vmin}footer button{font-size:1.12em}
 @media(max-height:500px),(max-width:540px){button,select{padding:.45em .6em}header b{font-size:1em}.choice{width:min(41vw,43dvh)}footer button{font-size:1em}}
 `;
+// The pool contains duplicate illustrations under different object IDs.
+const sharedArt={"1041":"1040","1989":"1701","1990":"1701","2006":"2005","2553":"2552","2706":"2705","0044":"0043","0061":"0053","0100":"0096","0132":"0095","0161":"0026","0172":"0011","0188":"0183","0243":"0010","0245":"0087","0257":"0214","0299":"0061","0315":"0311","0322":"0316","0326":"0005","0337":"0324","0341":"0199","0342":"0277","0349":"0211","0370":"0369","0398":"0217","0412":"0410","0418":"0231","0421":"0416","0424":"0098","0426":"0178","0428":"0255","0429":"0124","0493":"0465","0957":"0790","0393":"0167"};
+const unclearArt=new Set('0172 0243 0299 0315 0341 0369 0412 0255 0429 2705'.split(' '));
+function imageKey(src){
+ const id=src.match(/\/(?:256|512)\/(\d{4})\.webp(?:\?|$)/)?.[1];
+ if(!id)return src;
+ if(unclearArt.has(id))return null;
+ return sharedArt[id]||id;
+}
 function shuffle(list){
  for(let i=list.length-1;i>0;i--){
   const j=Math.floor(Math.random()*(i+1));
@@ -77,10 +86,16 @@ export async function open(owner,initialGrade){
  const $=s=>root.querySelector(s);
  document.body.append(dialog);
  dialog.showModal();
+ const effects=['correct','wrong'].map(name=>{
+  const sound=new Audio(new URL('game-sounds/listen-'+name+'.mp3',import.meta.url).href);
+  sound.preload='auto';
+  return sound;
+ });
+ let cancelFeedback;
  let job,playing,rows,grades,grade,units,count=10;
  const titles=new Map();
  const watch=setInterval(()=>{if(!owner())dialog.close()},750);
- function stop(){job?.abort();playing?.pause();playing=null}
+ function stop(){cancelFeedback?.();job?.abort();playing?.pause();playing=null}
  dialog.onclose=()=>{stop();clearInterval(watch);dialog.remove()};
  $('#exit').onclick=()=>dialog.close();
  const main=$('main');
@@ -152,7 +167,7 @@ export async function open(owner,initialGrade){
    const batch=await Promise.all(queue.slice(i,i+6).map(async w=>{
     try{
      let src=await window.DMWordImagePool.resolve(w.en,w.tr,512);
-     if(!src||signal.aborted)return;
+     if(!src||signal.aborted||!imageKey(src))return;
      const img=new Image(),audio=new Audio();
      audio.preload="auto";
      if(!await mediaReady(img,src,signal)){
@@ -164,7 +179,7 @@ export async function open(owner,initialGrade){
     }catch{}
    }));
    if(signal.aborted||!dialog.open)return;
-   for(const c of batch)if(c&&!cards.some(w=>w.src===c.src||w.tr.toLocaleLowerCase('tr')===c.tr.toLocaleLowerCase('tr')))cards.push(c);
+   for(const c of batch)if(c&&!cards.some(w=>imageKey(w.src)===imageKey(c.src)||w.tr.toLocaleLowerCase('tr')===c.tr.toLocaleLowerCase('tr')))cards.push(c);
   }
   if(cards.length<2){setup();$('output').textContent='İki farklı sesli ve görselli kelime bulunamadı. Başka bir tema ekleyin.';return}
   const round=cards.slice(0,count);
@@ -230,6 +245,34 @@ export async function open(owner,initialGrade){
     if(chosen!==answer)mistakes.push(target);
     buttons.forEach((b,n)=>{b.disabled=true;if(n===answer||n===chosen){b.classList.add(n===answer?'good':'bad');b.lastChild.textContent=n===answer?'✓':'✕'}});
     msg.textContent=(chosen===answer?'Doğru! ':'Doğru cevap '+(answer?'B':'A')+' • ')+target.en+' — '+target.tr;
+    // Reveal the answer immediately, then replay the target even after a wrong choice.
+    const replay=$('#listen'),cue=effects[chosen===answer?0:1];
+    check.disabled=replay.disabled=true;
+    playing.pause();
+    let timer;
+    function clear(){
+     clearTimeout(timer);
+     cue.onended=cue.onerror=target.audio.onended=target.audio.onerror=null;
+     cue.pause();
+    }
+    function unlock(){
+     clear();cancelFeedback=null;
+     check.disabled=replay.disabled=false;
+    }
+    const cancel=()=>{clear();cancelFeedback=null};
+    cancelFeedback=cancel;
+    function repeat(){
+     if(cancelFeedback!==cancel||cue.onended!==repeat)return;
+     clear();
+     target.audio.onended=target.audio.onerror=unlock;
+     timer=setTimeout(unlock,Math.min(15000,1500+1000*(target.audio.duration||3)));
+     target.audio.currentTime=0;
+     target.audio.play().catch(()=>{if(cancelFeedback===cancel)unlock()});
+    }
+    cue.onended=cue.onerror=repeat;
+    timer=setTimeout(repeat,950);
+    cue.currentTime=0;
+    cue.play().catch(repeat);
     check.textContent=i===cards.length-1?'Sonuçları gör':'Sonraki →';
    };
    listen();
