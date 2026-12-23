@@ -1,4 +1,5 @@
-import { viewMedia } from './book-media.js?v=20261217-keys2';
+import { viewMedia } from './book-media.js?v=20261223-word-search';
+import {wordSearchSteps,wordSearchInk} from './word-search.js?v=20261223-word-search';
 // English Year 2, 136-page edition. Positions use the full page, never the viewport.
 // Each target is [centreX, centreY, answer, width, height, font size].
 import {playAnswerCue} from './answer-cue.js?v=823';
@@ -103,7 +104,6 @@ const support={
  30:['Dinlerken önce ismi, sonra eşyanın adını yakala.','What is this?\nIt’s a desk.'],
  31:['Bir sınıf eşyası seç. Sözcüğü arkadaşına fısılda.','It’s a blue pencil case.'],
  34:['Bir eşya seç. Arkadaşın evet veya hayır sorularıyla bulsun.','Is it a ruler?\nNo, it isn’t.','Is it a pencil?\nYes, it is.'],
- 35:['Listedeki sözcüğün ilk harfini bul. Sağa ve aşağıya bak.','ruler → R · U · L · E · R'],
  37:['Komutu dinle. Sonra bir arkadaşına uygulat.','Raise your hand.','Sit down, please.'],
  38:['Her metinde sınıf eşyalarının altını çiz.','Robin → notebook, pencil, crayons','Lin → door, sharpener, window','Brad → book, board'],
  46:['Hikâyede duyduğun günü ve kişilerin görünüşünü dinle.','What day is it?\nIt’s Monday.'],
@@ -129,6 +129,8 @@ const support={
 };
 function activity(page,index,area){
  const n=page.number,offset=(n-11)%16;
+ const puzzle=wordSearchSteps('2',n,index);
+ if(puzzle.length)return {title:'Kelime avı',hint:'Listedeki sözcükleri bulmacada bulun.',mode:'word-search',examples:[],targets:puzzle.map(step=>[0,0,step.value,0,0,0,step])};
  const chosen=sets[n+'/'+index];
  if(chosen?.targets.length||chosen?.examples.length)return chosen;
  let [hint,...examples]=support[n]||prompts[Math.floor((n-11)/16)];
@@ -407,8 +409,12 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
  function render(){
    let ink='',hits='';
    if(mode==='match')for(let k=1;k<9;k++)hits+=hotspot(100+k,[59,141,238][k%3],73+Math.floor(k/3)*16.5,[73,82,91][k%3],16,word===k+1);
-   targets.forEach(([x,y,v,w=24,h=18,size=9],k)=>{
+   targets.forEach(([x,y,v,w=24,h=18,size=9,puzzleStep],k)=>{
      const on=done.has(k);
+     if(mode==='word-search'){
+       if(on)ink+=wordSearchInk(puzzleStep);
+       return; // No hotspots that disclose the answer before revealing it.
+     }
      if(mode==='trail'){
        if(on)ink+='<path d="'+trail[k][1]+'" transform="scale(.5)" fill="none" stroke="#008957" stroke-opacity=".36" stroke-width="26" stroke-linecap="round"/>';
        hits+=hotspot(k,x,y,w,h);
@@ -523,7 +529,7 @@ function mount({page,area,index,step,state,original,workspace,shell,request,isCu
    if(talk)return hit(state.example%total);
    const next=targets.findIndex((t,i)=>t[2]&&!done.has(i));
    if(next<0)return;
-   done.add(next);selected=next;playAnswerCue();message(mode==='trail'||mode==='ring'&&n===33?targets[next][2]:'');render();
+   done.add(next);selected=next;playAnswerCue();message(mode==='trail'||mode==='word-search'||mode==='ring'&&n===33?targets[next][2]:'');render();
  };
  render();
  return {reset,source,action};

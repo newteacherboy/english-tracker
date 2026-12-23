@@ -658,7 +658,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261218-v1').then(({attachGrade2}) => {
+          import('./grade2.js?v=20261223-word-search').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -705,7 +705,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
           if (bundled && key !== '7c') throw error;
         }),
         catalogs.get(key) ?? (bundled ? null : request('teacherBoardCatalog',{book:key})),
-        import('./book-media.js?v=20261218-p5').then(api=>{media=api;})
+        import('./book-media.js?v=20261223-word-search').then(api=>{media=api;})
       ]);
       if (source) mediaCache.set(key,source);
       const catalog = remote ?? source?.catalog ?? await request('teacherBoardCatalog', { book: key });

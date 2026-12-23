@@ -1,3 +1,4 @@
+import {wordSearchSteps,wordSearchInk} from './word-search.js?v=20261223-word-search';
 import {verifiedAnswers} from './verified-answers.js?v=20261218-p5';
 import {additionalKeys,printedTargets} from './additional-keys.js?v=20261217-elt1';
 import {blankTargets,matchBlanks,fitBlank} from './blank-targets.js?v=20261218-p5';
@@ -545,7 +546,7 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     const manual=stateFor(i).locations?.get(k);
     if(manual)return manual;
     if(step.guide)return positions(step.guide)[step.slot];
-    if(step.x!=null || step.parts)return step;
+    if(step.style==='word-search' || step.x!=null || step.parts)return step;
     const rows=stateFor(i).lines;
     if(!rows.length && !answers[id])return;
     if(!rowLocations.has(i)){
@@ -558,6 +559,8 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
   function dataFor(item, i) {
     const s=stateFor(i);
     if(s.lines.length) return s.lines.map(value=>({value}));
+    const puzzle=wordSearchSteps(bookKey,page.number,i);
+    if(puzzle.length)return puzzle;
     const exact=entriesWithOwner.filter(({owner})=>owner===i)
       .flatMap(({entry})=>entry.steps);
     const guideSteps=guides.filter(guide=>guide.owner===i).flatMap(guide=>
@@ -646,6 +649,19 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
     for(const entry of entries){
       const {step,k,i}=entry;
       const shown=shownFor(i).has(k);
+      if(step.style==='word-search'){
+        if(shown){
+          const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+          svg.setAttribute('viewBox','0 0 308 435');
+          svg.setAttribute('preserveAspectRatio','none');
+          svg.setAttribute('role','img');
+          svg.setAttribute('aria-label',step.value);
+          svg.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+          svg.innerHTML=wordSearchInk(step);
+          layer.append(svg);
+        }
+        continue;
+      }
       // Only expose unrevealed targets for blanks, never the correct choice.
       const tick=step.guide && readyTargets[id+'/'+step.exercise] && step.exercise==='1';
       const resolved=(shown || (!tick && (step.guide || stateFor(i).lines.length || answers[id]))) && locationFor(entry);
@@ -718,7 +734,7 @@ export function mountActivityAnswers(shell,{answers:tables,bookKey,page,area,the
       answerLine.textContent=(lastAnswer.step.guide?.source?'Etkinlik '+lastAnswer.step.exercise+'\n':'')+plain+' ';
       answerLine.append(button('Boşluğa yerleştir',e=>{e.stopPropagation();place()}));
     }
-    reposition.hidden=!lastAnswer || lastAnswer.step.x!=null || !!lastAnswer.step.parts;
+    reposition.hidden=!lastAnswer || lastAnswer.step.style==='word-search' || lastAnswer.step.x!=null || !!lastAnswer.step.parts;
   }
   function cancelPlacement(){
     layer.style.pointerEvents='';
