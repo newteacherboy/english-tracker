@@ -1,0 +1,82 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diji Medu • Akıllı Sınav</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182949;font:15px/1.5 system-ui}main{max-width:960px;margin:auto;padding:20px}header,section,article{background:white;padding:20px;border-radius:18px;margin-bottom:14px;border:1px solid #dde5ef}header{background:#192e53;color:white}h1,h2,p{margin:6px 0}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:19px}small,b{font-weight:700;color:#4e4ca6}header small{color:#92eddb}nav,.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}nav{margin:12px 0}button,input,select{font:inherit;border:1px solid #cdd6e4;border-radius:10px;background:white;padding:10px;color:inherit;max-width:100%}button{background:#eaeaff;color:#40399d;font-weight:650;cursor:pointer;border:0}button:hover{filter:brightness(.95)}button:disabled{opacity:.45}button.primary{background:#5046ba;color:white}input[type=number]{width:76px}label{display:grid;font-size:14px;gap:4px;flex:1;min-width:136px}button:first-child{margin-left:0}.row b{margin-right:auto}aside{background:#e7f7f4;padding:12px;border-radius:10px;margin-top:12px}a{color:inherit}article p{white-space:pre-line;margin:14px 0}.paper,.key{display:none}
+@media print{@page{size:A4;margin:15mm}body{background:white;color:black;font:12pt/1.4 Arial}main{display:none}.paper,body.answers .key{display:block}body.answers .paper{display:none}article{break-inside:avoid;border:0;border-radius:0;margin:0;padding:4mm 0}h2{text-align:center}.line{height:9mm;border-bottom:1px dotted #777}b{color:black}article p{margin:4px 0}.split{break-before:page}}
+</style>
+<main><header><small>DİJİ MEDU　 /　 ÖĞRETMEN • PİLOT</small><h1>Akıllı Sınav Üretici</h1>5. sınıf İngilizce · 2026–2027 · 1. dönem 2. yazılı provası</header>
+<section><div class="row"><label>Okul adı<input id="school" maxlength="65" placeholder="İsteğe bağlı"></label><label>Dağılım<select id="scenario"></select></label></div>
+<p>Dağılımlar <a href="https://ortakyazilisinavsistemi.com/yazili-sorulari/ingilizce/5-sinif/1-donem-2-yazili" target="_blank" rel="noopener">ikincil kaynaktan</a> alınmış taslaktır. <a href="https://odsgm.meb.gov.tr/www/1donem-konu-soru-dagilim-tablolari-2026-2027/icerik/1724" target="_blank" rel="noopener">MEB tablosuyla</a> kontrol edin. Yalnızca hazırlık içindir.</p>
+<nav><button id="shuffle">Yeni soru seti</button><button id="toggle">Yanıtları göster</button></nav>
+<div class="row"><b id="status" aria-live="polite"></b><button class="primary" id="student">Öğrenci PDF / Yazdır</button><button id="teacher">Anahtarı yazdır</button></div></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
+<script>
+'use strict';
+// outcome | scenario membership | prompt and example answer pairs | two evidence criteria
+const bank = `
+1.R3|13|I love painting, but Art Club meets on Friday. I can only stay after school on Tuesday. Music Club meets on Tuesday. Which club can I join and why?|Music Club, because I am free on Tuesday.|I like chess and drama. Chess Club meets on Monday. Drama Club meets on Wednesday. I have a piano lesson every Monday and I am free on Wednesday. Which club can I join and why?|Drama Club, because I am free on Wednesday.|Uygun kulüp;Programa dayalı gerekçe
+1.G1|12|Introduce Mia and Leo in two sentences. Use the correct forms of “be”. Mia — Italy. Leo — Spain.|Mia is from Italy. Leo is from Spain.|Introduce yourself and your friends with “be”. You — Türkiye. Your friends — France.|I am from Türkiye. My friends are from France.|İlk bilgi ve uygun fiil;İkinci bilgi ve uygun fiil
+1.W4|1|Write two rules for your school library. Say what to do and what not to do.|Read quietly. Do not run.|Write two rules for the school garden. Say what to do and what not to do.|Keep it clean. Do not pick flowers.|Anlaşılır olumlu kural;Anlaşılır olumsuz kural
+2.R3|125|Maths starts at nine. Art is after maths. We need brushes for art. Which lesson is second? What do you need for it?|Art. Brushes.|Science is before music. We need a notebook for science and a flute for music. What is the first lesson? What do you need for it?|Science. A notebook.|Doğru ders;Derse uygun araç
+3.R2|135|Scan the diary. 07.00 get up • 07.30 eat • 08.00 leave home. What part of the day is this? Name one activity.|Morning. Get up.|Scan the diary. 19.00 dinner • 20.00 read • 21.00 go to bed. What part of the day is this? Name one activity.|Evening. Read.|Günün bölümü;Listeden bir etkinlik
+1.R2|245|Scan the poster. CHESS CLUB • Library • Friday. What club is it? Where does it meet?|Chess Club. In the library.|Scan the poster. DRAMA CLUB • School hall • Monday. What club is it? Where does it meet?|Drama Club. In the school hall.|Kulüp;Yer
+2.V1|245|You need to draw a straight line and correct a pencil mistake. Ask for two classroom objects in English.|Can I have a ruler and an eraser, please?|You need to cut paper and stick it in your notebook. Ask for two classroom objects in English.|Can I have scissors and glue, please?|İlk ihtiyaca uygun sözcük;İkinci ihtiyaca uygun sözcük
+2.W3|2|Model — We have art on Monday. It starts at ten. Write a similar note for English / Friday / nine.|We have English on Friday. It starts at nine.|Model — We have maths on Tuesday. It starts at eight. Write a similar note for music / Thursday / eleven.|We have music on Thursday. It starts at eleven.|Modele uygun ders ve gün;Doğru başlangıç saati
+3.V1|24|It is cold. Name two things you can wear to keep your hands and neck warm.|Gloves and a scarf.|It is sunny. Name two things you can wear to protect your eyes and head.|Sunglasses and a hat.|İlk vücut bölümüne uygun eşya;İkinci bölüme uygun eşya
+1.V1|35|Where at school can you borrow books and where can you eat lunch? Name both places.|Library and canteen.|Where at school can you play basketball and where can you do science experiments? Name both places.|Gym and science lab.|İlk uygun mekân;İkinci uygun mekân
+2.R2|345|Scan the timetable. MON • Maths 09.00 / Music 10.00. Which day is it? Name the first subject.|Monday. Maths.|Scan the timetable. WED • English 08.00 / Art 09.00. Which day is it? Name the first subject.|Wednesday. English.|Gün;İlk ders
+2.W4|3|Write a note to a new classmate. Tell them about one lesson tomorrow and what to bring.|We have art tomorrow. Bring a brush.|Write two sentences to a friend about your favourite subject and the day you have it.|I like maths. We have it on Friday.|Dersi belirten ifade;İstenen ikinci bilgi
+3.G1|35|Write two sentences about Eva’s routine. Use the simple present. Eva / walk to school / read at home.|Eva walks to school. She reads at home.|Write two sentences about Ben’s routine. Use the simple present. Ben / play tennis / watch TV.|Ben plays tennis. He watches TV.|İlk eylemde özne ve fiil uyumu;İkinci eylemde özne ve fiil uyumu
+1.W3|4|Model — I am Al. I am in the art club. Introduce yourself as Kim, a member of the drama club.|I am Kim. I am in the drama club.|Model — I am Ada. I am from Türkiye. Introduce yourself as Jim from Canada.|I am Jim. I am from Canada.|Modele göre ad;Modele göre kulüp veya ülke
+2.G1|4|Describe a desk with “there is” and “there are”. One book and three pens are on it.|There is a book on the desk. There are three pens on it.|Describe a bag with “there is” and “there are”. One ruler and two pencils are in it.|There is a ruler in the bag. There are two pencils in it.|Tekil yapı ve bilgi;Çoğul yapı ve bilgi
+3.R3|4|Ece gets dressed after breakfast. She walks to school after she gets dressed. What does she do just before and just after getting dressed?|She has breakfast. She walks to school.|Omar reads after dinner. He goes to bed after reading. What does he do just before and just after reading?|He has dinner. He goes to bed.|Önceki etkinlik;Sonraki etkinlik
+3.W3|5|Model — I get up at seven. Then I eat breakfast. Write about your morning using eight / get up / brush my teeth.|I get up at eight. Then I brush my teeth.|Model — I eat at six. Then I read. Write about your evening using seven / eat / do my homework.|I eat at seven. Then I do my homework.|İlk etkinlik ve saat;Sıraya uygun ikinci etkinlik
+`.trim().split('\n').map(line=>line.split('|'));
+const $=s=>document.querySelector(s), select=$('#scenario');
+let rows=[],visible=false;
+const pool=n=>bank.filter(q=>q[1].includes(String(n)));
+[5,6,6,7,8].forEach((n,i)=>{
+ if(pool(i+1).length!==n)throw Error('Dağılım hatası');
+ select.add(new Option('Senaryo '+(i+1)+' · '+n+' soru',i+1));
+});
+function start(){
+ const data=pool(select.value),base=Math.floor(50/data.length)*2;
+ rows=data.map((q,i)=>({q,v:Math.floor(Math.random()*2),p:base+(i<(100-base*data.length)/2?2:0)}));
+ render();
+}
+function check(){
+ const total=rows.reduce((s,r)=>s+r.p,0);
+ const ok=total===100&&rows.every(r=>Number.isInteger(r.p)&&r.p>=2);
+ $('#status').textContent=rows.length+' soru · '+total+'/100 puan'+(ok?'':' · Tam sayı girin, en az 2 puan');
+ $('#student').disabled=$('#teacher').disabled=!ok;
+ return ok;
+}
+function rubric({q,p,v}){
+ const [a,b]=q[6].split(';');
+ return 'Örnek: '+q[3+v*2]+'\n'+a+' ('+Math.ceil(p/2)+') • '+b+' ('+Math.floor(p/2)+')';
+}
+function render(){
+ $('#items').innerHTML=rows.map(({q,v,p},i)=>'<article><div class="row"><b>'+(i+1)+'.　ENG.5.'+q[0]+'</b><input type="number" aria-label="Soru '+(i+1)+' puanı" min="2" max="100" value="'+p+'"> puan <button>Soruyu değiştir</button></div><p lang="en">'+q[2+2*v]+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+rubric(rows[i])+'</aside></article>').join('');
+ document.querySelectorAll('#items article').forEach((el,i)=>{
+ const r=rows[i];
+ el.querySelector('button').onclick=()=>{r.v=1-r.v;el.querySelector('p').textContent=r.q[2+2*r.v];el.querySelector('aside').textContent=rubric(r)};
+ el.querySelector('input').oninput=e=>{r.p=Number(e.target.value);check();el.querySelector('aside').textContent=rubric(r)};
+ });
+ check();
+}
+select.onchange=start;
+$('#shuffle').onclick=()=>{const prev=rows.map(r=>r.v);rows.forEach(r=>r.v=Math.floor(Math.random()*2));if(rows.every((r,i)=>r.v===prev[i]))rows[0].v=1-prev[0];render()};
+$('#toggle').onclick=e=>{visible=!visible;e.target.textContent=visible?'Yanıtları gizle':'Yanıtları göster';render()};
+function output(key,printNow=true){
+ if(!check())return;
+ document.body.classList.toggle('answers',key);
+ const target=$(key?'.key':'.paper');
+ target.innerHTML='<h2></h2><h2>5. Sınıf İngilizce • 1. Dönem 2. Yazılı Provası</h2>2026–2027 • Taslak '+select.options[select.selectedIndex].text+' • 100 puan<hr>'+(key?'<b>Öğretmen anahtarı</b> — Eşdeğer doğru yanıtları kabul edin. Her ölçüt karşılanırsa belirtilen puanı, aksi hâlde 0 verin.':'Name and surname: ........................................　 Class: ........　 No: ........')+rows.map((r,i)=>'<article class="'+(!key&&i===Math.ceil(rows.length/2)?'split':'')+'"><b>'+(i+1)+'. '+(key?'ENG.5.'+r.q[0]:'')+' ('+r.p+' pts)</b><p>'+(key?rubric(r):r.q[2+2*r.v])+'</p>'+(key?'':'<div class="line"></div>'.repeat(3))+'</article>').join('');
+ target.querySelector('h2').textContent=$('#school').value;
+ if(printNow)window.print();
+}
+$('#student').onclick=()=>output(false);
+$('#teacher').onclick=()=>output(true);
+window.onbeforeprint=()=>{if(!check()){document.querySelectorAll(".paper,.key").forEach(x=>x.textContent="Puanları kontrol edin.");return}output(document.body.classList.contains("answers"),false)};
+window.onafterprint=()=>document.body.classList.remove("answers");
+start();
+</script></html>
