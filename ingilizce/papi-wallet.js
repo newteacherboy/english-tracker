@@ -8,6 +8,16 @@ const daily=document.createElement('button');daily.type='button';daily.className
 daily.classList.add('dm-dg-button');daily.setAttribute('aria-label','Günlük enerji hediyesi');daily.onclick=()=>window.DijiDailyGift?.open();
 const buttons=Object.fromEntries([...hud.querySelectorAll('[data-pw]')].map(e=>[e.dataset.pw,e]));
 buttons.energy.onclick=()=>window.dijiEnerjiPaneliAc?.();buttons.gold.onclick=()=>window.magazaAc?.();buttons.xp.onclick=()=>window.dmIlerlememAc?.();
+function addLabIcon(button,kind){
+ if(!button||button.querySelector('.dm-lab-art'))return;
+ const icon=document.createElement('span');
+ icon.className='dm-lab-art dm-lab-'+kind;
+ icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<i class="dm-lab-a"></i><i class="dm-lab-b"></i><i class="dm-lab-c"></i><span class="dm-lab-spark">✦</span>';
+ button.prepend(icon);
+}
+addLabIcon(buttons.energy,'potion');
+addLabIcon(buttons.gold,'ingot');
 const activity='#dmStoryLesson,#bzPerde #bzAlan,.game-modal-overlay,#wordWheel,#papiCards,#harfBahcesiOverlay,#baOyunEkrani,#kpKelimeOyunEkrani,#kmPanel .km-sec,#seviyeDisLinkOverlay';
 const profileScreens='#tab-ilerlemem.active,#tab-basarilarim.active,#tab-sanaozel.active,.dg-library,#dmWordReview';
 const eligibleHost=e=>visible(e)&&!e.closest('[inert],[aria-hidden="true"],[data-dm-nav-suspended]');
@@ -32,6 +42,8 @@ function run(){
  const bellVisible=dailyVisible&&!!window.dmNotificationCenter;
  if(bellVisible)window.dmNotificationCenter.mount(hud);else window.dmNotificationCenter?.detach();
  hud.classList.toggle('dm-has-daily-streak',dailyVisible);hud.classList.toggle('dm-has-center',bellVisible);window.DijiDailyGift?.decorateButton(daily);if(dailyVisible)window.DijiDailyGift?.onParkurVisible();
+ if(dailyVisible)addLabIcon(daily,'capsule');
+ if(bellVisible)addLabIcon(hud.querySelector('.dm-center-bell'),'radar');
  const y=typeof yo==='undefined'?{}:yo||{},level=window.dmProgression?.level?.()||1;
  const energy=window.genelEnerjiKalan,held=key=>window.dmRewardFx?.held?.(key)||0;
  const displayedEnergy=energy==null?null:finite(energy-held('energy'));
