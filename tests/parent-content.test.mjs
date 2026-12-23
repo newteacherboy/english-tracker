@@ -23,8 +23,10 @@ test('mixed stops resolve to actual learned words rather than an empty slice',()
 });
 test('parent recordings resolve to the exact existing shared English recording, never synthesized speech',()=>{
  const window={localStorage:{getItem:()=>null}};vm.runInNewContext(fs.readFileSync('ingilizce/shared-voice.js','utf8'),{window});
- for(const word of ['apple','Goodbye!','My sister is seven.','book'])assert.equal(voiceURL(word),window.dmSharedVoice.urlFor(word,'en-US'));
+ for(const word of ['apple','Goodbye!','My sister is seven.','book','school nurse','stomachache','lead','bow','skate','spinach','bag','but','balcony','charge','starter','scooter','apologise','prepare'])assert.equal(voiceURL(word),window.dmSharedVoice.urlFor(word,'en-US'));
  assert.equal(voiceURL('never_uploaded_fixture_123456'),null);
+ assert.notEqual(voiceURL('close','yakın'),voiceURL('close','kapatmak'));
+ for(const tr of ['yakın','kapatmak'])assert.equal(voiceURL('close',tr),window.dmSharedVoice.urlFor('close','en-US',tr));
  assert(!fs.readFileSync('ingilizce/parent-center.js','utf8').includes('speechSynthesis'));
 });
 
