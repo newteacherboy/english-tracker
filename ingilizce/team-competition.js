@@ -12,9 +12,9 @@
   const peopleIcon = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="7" r="3"/><circle cx="17" cy="8" r="2.5"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm16 0v-2a9 9 0 0 0-1.8-5.4A5.5 5.5 0 0 1 23 18v2z"/></svg>';
   const portrait = (name, size, papi) => window.dmPapiProfile?.markup(papi, size) || window.karakterSvg?.(name, size) || (window.dmStarterAvatar?.(name,size)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
   let owner = '';
-  let rankingOwner = '', rankingMode = 'cycle';
+  let rankingOwner = '', rankingMode = 'weekly';
   const freshRankState = () => ({ rows: null, error: null, time: 0, request: null });
-  let rankingStates = { cycle: freshRankState(), all: freshRankState() };
+  let rankingStates = { weekly: freshRankState(), cycle: freshRankState(), all: freshRankState() };
   let snapshot = null;
   let awards = [];
   let bonus = 0;
@@ -443,7 +443,7 @@
   function resetRanking(identity=token()) {
     if(rankingOwner===identity)return;
     rankingOwner=identity;
-    rankingStates = { cycle: freshRankState(), all: freshRankState() };
+    rankingStates = { weekly: freshRankState(), cycle: freshRankState(), all: freshRankState() };
   }
   /* Altın Kraliyet canlı sayaçları (Takımlar: 15 gün, Ligler: Pazar 23:59 -> Pazartesi 00:01) */
   const IST_OFFSET = 3 * 3600000;
@@ -510,9 +510,10 @@
   window.dmRoyalSeason = { banner: royalSeasonBanner, tick: tickRoyalTimers };
 
   function rankingTabsHtml() {
-    return '<nav class="dm-team-ranking-tabs" aria-label="Takım sıralaması dönemi">' +
-      '<button type="button" data-team-action="ranking-tab" data-team-id="cycle" aria-pressed="' + (rankingMode === 'cycle') + '">🏆 Yenilmezler</button>' +
-      '<button type="button" data-team-action="ranking-tab" data-team-id="all" aria-pressed="' + (rankingMode === 'all') + '">👑 Tüm Zamanlar</button>' +
+    return '<nav class="dm-team-ranking-tabs" style="grid-template-columns:repeat(3,minmax(0,1fr))" aria-label="Takım sıralaması dönemi">' +
+      '<button type="button" data-team-action="ranking-tab" data-team-id="weekly" aria-pressed="'+(rankingMode==='weekly')+'">Haftalık</button>' +
+      '<button type="button" data-team-action="ranking-tab" data-team-id="cycle" aria-pressed="' + (rankingMode === 'cycle') + '">15 Günlük</button>' +
+      '<button type="button" data-team-action="ranking-tab" data-team-id="all" aria-pressed="' + (rankingMode === 'all') + '">Tüm Zamanlar</button>' +
     '</nav>';
   }
 
@@ -520,7 +521,7 @@
     resetRanking();
     const isCycle = rankingMode === 'cycle';
     const st = rankingStates[rankingMode];
-    const header = rankingTabsHtml() + (isCycle
+    const header = rankingTabsHtml() + (rankingMode==='weekly'?'<p class="dm-team-alltime-note">🏆 Yenilmezler · Bu haftanın takım puanları</p>':isCycle
       ? royalSeasonBanner('team')
       : '<p class="dm-team-alltime-note"><span aria-hidden="true">👑</span> Tüm zamanların toplam takım puanları · <strong>Sıfırlanmaz</strong></p>');
     if(!token())return header+'<p class="dm-team-ranking-state">Takım sıralamasını görmek için giriş yap.</p>';
@@ -545,7 +546,7 @@
   }
   function refreshScores() {
     void load(true);
-    rankingStates.cycle.time=0;
+    rankingStates.weekly.time=rankingStates.cycle.time=0;
     rankingStates.all.time=0;
     if (document.querySelector('#tab-meduakis [data-team-ranking]')) {
       const st = rankingStates[rankingMode];
@@ -617,19 +618,19 @@
     return '<section class="dm-team-ranking" data-team-ranking aria-label="Takım sıralaması">'+rankingMarkup()+'</section>';
   }
   async function loadRanking(force=false, mode=rankingMode) {
-    const targetMode = mode === 'all' ? 'all' : 'cycle';
+    const targetMode = mode === 'all' ? 'all' : mode==='weekly'?'weekly':'cycle';
     const identity=token();resetRanking(identity);
     if(!identity)return;
     const st = rankingStates[targetMode];
     if(st.request)return;
     if(!force&&st.time&&Date.now()-st.time<60000)return;
-    const request=Promise.resolve().then(()=> targetMode === 'cycle' ? rpc('dm_team_cycle_ranking') : manage('ranking',{period:'all'}));
+    const request=Promise.resolve().then(()=> targetMode !== 'all' ? rpc('dm_team_cycle_ranking') : manage('ranking',{period:'all'}));
     st.request=request;st.error=null;if(rankingMode===targetMode)paintRanking();
     try{
       const result=await request;
       if(rankingOwner!==identity||token()!==identity||st.request!==request)return;
       if(result && result.ok === false) throw requestError(result, 'Takım sıralaması yüklenemedi.');
-      st.rows=Array.isArray(result.rows)?result.rows:[];st.time=Date.now();
+      const rows=targetMode==='weekly'?result.weeklyRows:result.rows;st.rows=Array.isArray(rows)?rows:[];st.time=Date.now();
     }catch(failure){
       if(rankingOwner===identity&&token()===identity&&st.request===request){st.error=failure;st.time=Date.now();}
     }finally{
@@ -726,7 +727,7 @@
       const button = shelf.button(game);
       const points = document.createElement('small');
       points.className = 'dm-team-game-points';
-      const goals={live:'6 doğru',papi:'6 doğru',race:'%60 doğru','sentence-race':'Yarışı kazan · en az 6 doğru',snow:'Galibiyet veya 6 doğru',fish:'Galibiyet veya 6 doğru',gallop:'Galibiyet veya 6 doğru',sapan:'Galibiyet',kafa:'Galibiyet · en az 1 gol','papi-dalga-sorfu':'3 doğru','kelime-golu':'%60 doğru','papi-sapan':'3 doğru','papi-dortnala':'Yarışı kazan'};
+      const goals={live:'Galibiyet veya 6 doğru',papi:'Galibiyet veya 6 doğru',race:'Galibiyet veya %60 doğru','sentence-race':'Galibiyet',snow:'Galibiyet veya 6 doğru',fish:'Galibiyet veya 6 doğru',gallop:'Galibiyet veya 6 doğru',sapan:'Galibiyet',kafa:'Galibiyet · en az 1 gol','papi-dalga-sorfu':'3 doğru','kelime-golu':'%60 doğru','papi-sapan':'3 doğru','papi-dortnala':'Yarışı kazan'};
       points.textContent = '+10 puan · '+(goals[game.id]||'Hedefi tamamla');
       if(!game.teamPoints)points.style.opacity='.72';
       button.setAttribute('aria-label',game.label+' · '+points.textContent);
@@ -831,7 +832,7 @@
           return;
         }
         case 'ranking-tab': {
-          const next = id === 'all' ? 'all' : 'cycle';
+          const next = id === 'all' ? 'all' : id==='weekly'?'weekly':'cycle';
           if (rankingMode !== next) {
             rankingMode = next;
             paintRanking();
@@ -872,7 +873,7 @@
   document.addEventListener('dm:login',()=>void load(true));
   document.addEventListener('dm:kisisel-bilgiler', () => {
     if (owner === token() && error?.profileField) void load(true);
-    if (rankingOwner === token() && rankingError?.profileField) void loadRanking(true);
+    if (rankingOwner === token() && rankingStates[rankingMode].error?.profileField) void loadRanking(true);
   });
   document.addEventListener('dm:logout',()=>{owner='';snapshot=null;resetRanking('');announcedRequests.clear();dialog?.close();});
   let lastVisTeamLoad=0;

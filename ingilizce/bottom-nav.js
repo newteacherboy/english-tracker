@@ -338,11 +338,15 @@ const shelfArt='friends-assets/duel-shelf/';
  {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,teamPoints:true,launch:options=>startLiveDuel('kafa',options)}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 
-(function scheduleFootballDuel(){
- const left=Date.parse('2027-01-01T00:00:00+03:00')-Date.now();
- if(left>0){setTimeout(scheduleFootballDuel,Math.min(left,2147483647));return}
- registerDuelGame({id:'football',label:'Papi Futbol Arenası',shortLabel:'Futbol Arenası',art:'papi-futbol/cover.webp',icon:'⚽',hue:183,launch:()=>window.dmFootballOpen('duel')});
-})();
+let lastRandomGame='';
+function randomDuel(){
+ const games=[...duelShelf.values()].filter(g=>g.id==='race'?window.dmWordRace?.start:g.id==='sapan'?window.dmSapanDuel?.start:['live','sentence-race','snow','fish','gallop','kafa'].includes(g.id)?window.dmLiveDuel?.startLive:true);
+ const pool=games.length>1?games.filter(g=>g.id!==lastRandomGame):games;
+ if(!pool.length)return window.yoToast?.('Düellolar yükleniyor. Tekrar dene.');
+ const game=pool[Math.floor(Math.random()*pool.length)];
+ lastRandomGame=game.id;
+ return game.launch();
+}
 function duelShelfButton(game, {compact=false}={}) {
  const button=document.createElement('button');
  button.type='button';
@@ -459,14 +463,7 @@ window.dmDuelHomeAc=function(){
    }
    const action=e.target.closest('[data-duel]')?.dataset.duel;
    if(action==='choose-live'){openFightPicker(el,e.target.closest('button'));return;}
-   if(action==='random-live'){
-    const games=Array.from(duelShelf.values());
-    if(games.length){
-     const chosen=games[Math.floor(Math.random()*games.length)];
-     chosen.launch();
-    }
-    return;
-   }
+   if(action==='random-live')return randomDuel();
    const anchor=e.target.closest('button');
    if(action==='ranking'){window.dmDuelRankingOpen?.(anchor);return;}
    if(action==='friend'){
