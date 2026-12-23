@@ -4,88 +4,174 @@
 *{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#182949;font:15px/1.5 system-ui}main{max-width:960px;margin:auto;padding:20px}header,section,article{background:white;padding:20px;border-radius:18px;margin-bottom:14px;border:1px solid #dde5ef}header{background:#192e53;color:white}h1,h2,p{margin:6px 0}h1{font-size:clamp(22px,4vw,31px)}h2{font-size:19px}small,b{font-weight:700;color:#4e4ca6}header small{color:#92eddb}nav,.row{display:flex;flex-wrap:wrap;gap:9px;align-items:center}nav{margin:12px 0}button,input,select{font:inherit;border:1px solid #cdd6e4;border-radius:10px;background:white;padding:10px;color:inherit;max-width:100%}button{background:#eaeaff;color:#40399d;font-weight:650;cursor:pointer;border:0}button:hover{filter:brightness(.95)}button:disabled{opacity:.45}button.primary{background:#5046ba;color:white}input[type=number]{width:76px}label{display:grid;font-size:14px;gap:4px;flex:1;min-width:136px}button:first-child{margin-left:0}.row b{margin-right:auto}aside{background:#e7f7f4;padding:12px;border-radius:10px;margin-top:12px}a{color:inherit}article p{white-space:pre-line;margin:14px 0}.paper,.key{display:none}
 @media print{@page{size:A4;margin:15mm}body{background:white;color:black;font:12pt/1.4 Arial}main{display:none}.paper,body.answers .key{display:block}body.answers .paper{display:none}article{break-inside:avoid;border:0;border-radius:0;margin:0;padding:4mm 0}h2{text-align:center}.line{height:9mm;border-bottom:1px dotted #777}b{color:black}article p{margin:4px 0}.split{break-before:page}}
 </style>
-<main><header><small>DİJİ MEDU　 /　 ÖĞRETMEN • PİLOT</small><h1>Akıllı Sınav Üretici</h1>5. sınıf İngilizce · 2026–2027 · 1. dönem yazılı provası</header>
-<section><div class="row"><label>Okul adı<input id="school" maxlength="65" placeholder="İsteğe bağlı"></label><label>Yazılı<select id="exam"><option value="1">1. yazılı</option><option selected value="2">2. yazılı</option></select></label><label>Dağılım<select id="scenario"></select></label></div>
-<p>Dağılımlar <a id="source" href="https://ortakyazilisinavsistemi.com/yazili-sorulari/ingilizce/5-sinif/1-donem-2-yazili" target="_blank" rel="noopener">ikincil kaynaktan</a> alınmış taslaktır. <a href="https://odsgm.meb.gov.tr/www/1donem-konu-soru-dagilim-tablolari-2026-2027/icerik/1724" target="_blank" rel="noopener">MEB tablosuyla</a> kontrol edin. Yalnızca hazırlık içindir.</p>
-<details><summary>Kazanım ve soru dağılımı</summary><div id="map"></div></details><nav><button id="shuffle">Yeni soru seti</button><button id="toggle">Yanıtları göster</button></nav>
-<div class="row"><b id="status" aria-live="polite"></b><button class="primary" id="student">Öğrenci PDF / Yazdır</button><button id="teacher">Anahtarı yazdır</button></div></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
-<script src="teacher-exam-bank.js"></script><script>
+<style>
+input,textarea,select,label{min-width:0;max-width:100%}label{display:flex;flex-direction:column;min-width:140px}textarea{width:100%;resize:vertical;min-height:66px;border:1px solid #c7d3df;border-radius:10px;padding:10px;font:inherit;color:inherit}
+summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wrap:anywhere}article label{margin:6px 0}table{border-collapse:collapse;margin:8px 0}td{border:1px solid #8794a6;padding:5px}select{width:100%}small{display:block}button{font-size:14px}
+@media print{article{padding:3mm 0}body{font-size:11pt}.line{height:8mm}h2{font-size:14pt}td{padding:2px}}
+</style>
+<main><header><small>DİJİ MEDU • ÖĞRETMEN PREMIUM PRO</small><h1>Akıllı Sınav Üretici</h1>2026–2027 · 1. dönem İngilizce</header>
+<section><div class="row">
+<label>Okul<input id="school" maxlength="65" placeholder="Okul adı"></label><label>Öğretmen<input id="author" maxlength="48"></label>
+<label>Sınıf<select id="grade"></select></label>
+<label>Çalışma<select id="mode"><option>Yazılı provası</option><option>Dinleme</option><option>Konuşma</option></select></label>
+</div><div class="row" id="written">
+<label>Yazılı<select id="exam"><option value="1">1. yazılı</option><option selected value="2">2. yazılı</option></select></label>
+<label>Dağılım<select id="scenario"></select></label>
+<label>Destek düzeyi<select id="difficulty"><option>Kolay</option><option selected>Orta</option><option>Zor</option></select></label>
+<label>Kitapçık<select id="version"><option>A</option><option>B</option></select></label>
+</div>
+<p id="notice"></p><div id="audio" hidden><button id="play">Metni dinlet</button> <button id="stop">Durdur</button></div>
+<details><summary>Kazanım ve soru dağılımı</summary><div id="map"></div></details>
+<nav><button id="shuffle">Yeni set</button><button id="toggle">Yanıtları göster</button><button id="save">Taslağı indir</button><label>Taslağı aç<input type="file" id="restore" accept=".json"></label></nav>
+<div class="row"><b id="status" aria-live="polite"></b></div>
+<nav><button class="primary" id="student">Öğrenci PDF / Yazdır</button><button id="teacher">Anahtar PDF / Yazdır</button><button id="word">Öğrenci Word</button><button id="answers">Anahtar Word</button></nav>
+<div id="cloud"></div></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
+<script src="teacher-exam-bank.js"></script><script src="exam-catalog.js"></script><script src="exam-tasks.js"></script><script src="exam-word.js"></script>
+<script>
 'use strict';
-const $=s=>document.querySelector(s), select=$('#scenario');
-let rows=[],visible=false;
-
-const exam=$('#exam');
+const $=s=>document.querySelector(s),val=id=>$('#'+id).value,esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const grade=$('#grade'),scenario=$('#scenario'),mode=$('#mode');
+for(const g of Object.keys(catalog))grade.add(new Option(g+'. sınıf',g));
+let rows=[],visible=false,sets={},approved=[],admin=false;
+const index=()=>5*(+val('exam')-1)+scenario.selectedIndex;
+const dist=()=>catalog[grade.value];
+const oral=()=>mode.selectedIndex;
+const story=()=>Number(grade.value)<8?'I am Ella. I go to school by bus. On Friday I play chess with Tom. We meet at the library at four.':'Last Friday, our school planned an outdoor concert to buy books for the library. Heavy rain forced us to move to the gym. We sold 120 tickets, twenty more than our target. The principal thanked the music club for organising the event.';
 function configure(){
- const dist=examData.distributions[exam.value-1];
- select.options.length=0;
+ scenario.options.length=0;
  for(let i=0;i<5;i++){
-  const count=Object.values(dist).reduce((n,a)=>n+a[i],0);
-  select.add(new Option('Senaryo '+(i+1)+' · '+count+' soru',i+1));
+ const n=Object.values(dist()).reduce((a,v)=>a+v[1][5*(val('exam')-1)+i],0);
+ scenario.add(new Option('Senaryo '+(i+1)+' · '+n+' soru',i+1));
  }
- select.value='1';
- $('#source').href='https://ortakyazilisinavsistemi.com/yazili-sorulari/ingilizce/5-sinif/1-donem-'+exam.value+'-yazili';
- start();
+ reset();
 }
-function alternatives(row){
- return examData.questions[row.code].filter(q=>!rows.some(r=>r.q===q));
+function reset(){
+ window.speechSynthesis?.cancel();sets={};$('#version').selectedIndex=0;
+ $('#written').hidden=!!oral();$('#written').style.display=oral()?'none':'flex';
+ $('#audio').hidden=oral()!==1;$('#shuffle').hidden=!!oral();
+ $('#notice').innerHTML=oral()?'Bağımsız beceri çalışması · Yazılı senaryosu uygulanmaz.':'<a target="_blank" rel="noopener" href="https://cdn.eba.gov.tr/yardimcikaynaklar/2026/09/KSDT/ingilizce_'+(grade.value<9?'orta':'lise')+'2.xlsx">MEB dağılım tablosu</a> · Sorular Diji Medu taslağıdır. Kullanımdan önce inceleyin. Zorluk seçimi ipucu ve yanıt beklentisini değiştirir.';
+ openSet();
 }
-function change(row){
- const choices=alternatives(row);
- if(!choices.length)throw Error('Alternatif soru eksik');
- row.q=choices[Math.floor(Math.random()*choices.length)];
+function skills(){
+ const junior=+grade.value<8;
+ const list=oral()===1?(junior?['How does Ella travel to school?|By bus.','What game does she play?|Chess.','Who plays with her?|Tom.','Where and when do they meet?|In the library at four.']:['What was the purpose of the concert?|To buy books for the library.','Why did the venue change?|Heavy rain.','Where was the concert held?|In the gym.','What was the original ticket target? Explain.|100, because 120 was twenty above target.']):junior?['Introduce yourself and a friend.|I am Jo. My friend is Sam.','Describe a school day.|I have maths and art. I play at break.','Talk about a hobby and say why you like it.|I like chess because it is fun.','Compare two school subjects.|Art is easier for me than maths.']:['Describe a challenge and your solution.|I had little time, so I made a schedule.','Discuss a benefit and a risk of technology.|It helps research but can distract us.','Suggest a change at school and defend it.|A quiet room would help students concentrate.','Describe a future goal and two steps to reach it.|I want to study abroad. I will practise English and apply for a scholarship.'];
+ return list.map(s=>({code:mode.value,p:25,q:[...s.split('|'),oral()===1?'Dinlenen bilgiyi doğru aktarma;Yanıtın anlamca yeterliliği':'Görevi tamamlama ve içerik;Anlaşılır, akıcı ve uygun dil']}));
 }
-function start(){
- const dist=examData.distributions[exam.value-1];
+function options(code){
+ return [...approved.filter(x=>x.grade==grade.value&&x.code===code).map(x=>x.body),...candidates(grade.value,code)];
+}
+function change(r){
+ const available=options(r.code).filter(q=>!rows.some(other=>other.q?.[0]===q[0]));
+ const preferred=available.filter(q=>!sets.A?.some(a=>a.q[0]===q[0]));
+ const choices=val('version')==='B'&&preferred.length?preferred:available;
+ if(!choices.length)throw Error('Yeterli farklı soru bulunamadı');
+ const q=choices[Math.floor(Math.random()*choices.length)];
+ r.q=q.slice();r.custom=false;
+}
+function openSet(){
+ const version=val('version');
+ if(sets[version])rows=sets[version];
+ else{
  rows=[];
- for(const [code,counts] of Object.entries(dist)){
-  for(let j=0;j<counts[select.value-1];j++){
-   const row={code};change(row);rows.push(row);
-  }
+ if(oral())rows=skills();
+ else for(const [code,[theme,counts]] of Object.entries(dist())){
+ for(let j=0;j<counts[index()];j++){
+ const r={code};change(r);rows.push(r);
+ }}
+ const base=Math.floor(100/rows.length);
+ rows.forEach((r,i)=>r.p=base+(i<100%rows.length?1:0));
+ if(version==='B')rows.reverse();
+ sets[version]=rows;
  }
- const base=Math.floor(50/rows.length)*2;
- rows.forEach((r,i)=>r.p=base+(i<(100-base*rows.length)/2?2:0));
  render();
 }
-exam.onchange=configure;
 function check(){
- const total=rows.reduce((s,r)=>s+r.p,0);
- const ok=total===100&&rows.every(r=>Number.isInteger(r.p)&&r.p>=2);
- $('#status').textContent=rows.length+' soru · '+total+'/100 puan'+(ok?'':' · Tam sayı girin, en az 2 puan');
- $('#student').disabled=$('#teacher').disabled=!ok;
- $('#map').innerHTML=Array.from(new Set(rows.map(r=>r.code))).map(code=>{
-  const group=rows.filter(r=>r.code===code);
-  const theme=['School Life','Classroom Life','Personal Life'][Number(code[0])-1];
-  return '<p>ENG.5.'+code+' · '+theme+' · '+group.length+' soru · '+group.reduce((n,r)=>n+r.p,0)+' puan</p>';
+ const total=rows.reduce((a,r)=>a+r.p,0);
+ const ok=total===100&&rows.every(r=>Number.isInteger(r.p)&&r.p>=2&&r.q.every(x=>x.trim())&&r.q[2].split(';').length===2&&r.q[2].split(';').every(x=>x.trim()))&&new Set(rows.map(r=>r.q[0].trim())).size===rows.length;
+ $('#status').textContent=rows.length+' soru · '+total+'/100 puan'+(ok?'':' · Puanları, tekrarları ve boş alanları kontrol edin.');
+ for(const id of ['student','teacher','word','answers','save'])$('#'+id).disabled=!ok;
+ $('#map').innerHTML=[...new Set(rows.map(r=>r.code))].map(c=>{
+ const group=rows.filter(r=>r.code===c);
+ return '<p>'+esc(c)+' · '+esc(dist()[c]?.[0]||mode.value)+' · '+group.length+' soru · '+group.reduce((n,r)=>n+r.p,0)+' puan</p>';
  }).join('');
  return ok;
 }
-function rubric({q,p}){
- const [a,b]=q[2].split(';');
- return 'Örnek: '+q[1]+'\n'+a+' ('+Math.ceil(p/2)+') • '+b+' ('+Math.floor(p/2)+')';
+function rubric(r){
+ const [a,b]=r.q[2].split(';');
+ return 'Örnek: '+r.q[1]+'\n'+a+' ('+Math.ceil(r.p/2)+') • '+b+' ('+Math.floor(r.p/2)+')';
+}
+function promptFor(r){
+ if(oral()||r.custom)return r.q[0];
+ const skill=r.code.split('.').pop()[0];
+ return r.q[0]+[skill==='R'?'\nHint: underline the key words in the text first.':'\nPlan your answer with two key words first.','','\nAdd a relevant detail and explain your answer in a full sentence.'][$('#difficulty').selectedIndex];
+}
+function question(s){
+ const lines=s.split('\n'),table=lines.filter(x=>x.includes(' | '));
+ if(s.startsWith('Survey of 20 students'))return '<div aria-label="Class survey">'+[['Pop',9],['Rock',7],['Jazz',4]].map(([name,n])=>'<div>'+name+' <span style="display:inline-block;border-top:9px solid #39527c;width:'+n*8+'px"></span> '+n+'</div>').join('')+'</div>'+esc(s);
+ if(!table.length)return esc(s);
+ return '<table>'+table.map(x=>'<tr>'+x.split(' | ').map(y=>'<td>'+esc(y)+'</td>').join('')+'</tr>').join('')+'</table>'+esc(lines.filter(x=>!table.includes(x)).join('\n'));
 }
 function render(){
- $('#items').innerHTML=rows.map(({q,code,p},i)=>'<article><div class="row"><b>'+(i+1)+'.　ENG.5.'+code+'</b><input type="number" aria-label="Soru '+(i+1)+' puanı" min="2" max="100" value="'+p+'"> puan <button>Soruyu değiştir</button></div><p lang="en">'+q[0]+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+rubric(rows[i])+'</aside></article>').join('');
+ $('#items').innerHTML=(oral()===1?'<details><summary>Öğretmen için dinleme metni</summary>'+esc(story())+'</details>':'')+rows.map((r,i)=>'<article><div class="row"><b>'+(i+1)+'. '+esc(r.code)+'</b><input type="number" aria-label="Puan" min="2" max="100" value="'+r.p+'"> puan '+(oral()?'':'<button>Soruyu değiştir</button>')+'</div><p lang="en">'+question(promptFor(r))+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+esc(rubric(r))+'</aside><details><summary>Soruyu ve anahtarı düzenle</summary>'+['Soru','Örnek yanıt','İki ölçüt (noktalı virgülle ayırın)'].map((v,j)=>'<label>'+v+'<textarea maxlength="900">'+esc(j?r.q[j]:promptFor(r))+'</textarea></label>').join('')+(admin&&!oral()?'<button class="submit">Havuza öner</button>':'')+'</details></article>').join('');
  document.querySelectorAll('#items article').forEach((el,i)=>{
- const r=rows[i];
- el.querySelector('button').onclick=()=>{change(r);el.querySelector('p').textContent=r.q[0];el.querySelector('aside').textContent=rubric(r)};
- el.querySelector('input').oninput=e=>{r.p=Number(e.target.value);check();el.querySelector('aside').textContent=rubric(r)};
+ const r=rows[i],refresh=()=>{el.querySelector('p').innerHTML=question(promptFor(r));el.querySelector('aside').textContent=rubric(r);check()};
+ if(!oral())el.querySelector('button').onclick=()=>{change(r);render()};
+ el.querySelector('input').oninput=e=>{r.p=Number(e.target.value);refresh()};
+ el.querySelectorAll('textarea').forEach((t,j)=>t.oninput=()=>{if(!j)r.custom=true;r.q[j]=t.value;refresh()});
+ const submit=el.querySelector('.submit');if(submit)submit.onclick=()=>{if(check())sync('submit',{g:+grade.value,c:r.code,q:r.q})};
  });
  check();
 }
-select.onchange=start;
+grade.onchange=$('#exam').onchange=configure;
+mode.onchange=scenario.onchange=reset;
+$('#version').onchange=openSet;
+$('#difficulty').onchange=render;
 $('#shuffle').onclick=()=>{rows.forEach(change);render()};
 $('#toggle').onclick=e=>{visible=!visible;e.target.textContent=visible?'Yanıtları gizle':'Yanıtları göster';render()};
+$('#play').onclick=()=>{
+ if(!window.speechSynthesis)return alert('Bu cihazda seslendirme yok.');
+ speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(story());u.lang='en-US';u.rate=.85;u.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))alert('İngilizce ses yüklenemedi. Öğretmen metnini okuyabilirsiniz.')};speechSynthesis.speak(u)
+};
+$('#stop').onclick=()=>window.speechSynthesis?.cancel();
+const title=()=>grade.value+'. Sınıf İngilizce · '+(oral()?mode.value:'1. dönem '+val('exam')+'. yazılı provası · S'+scenario.value+' / '+val('version'));
+function blocks(key){
+ return [[val('school'),true],[title(),true],['2026–2027 · '+val('author')+' · 100 puan'],[key?'Öğretmen anahtarı • Eşdeğer doğru cevapları kabul edin. Her ölçüt için belirtilen puanı, karşılanmadığında sıfır verin.':'Name: ......................................   Class: ...........   No: ...........'],...(key&&oral()===1?[[story()]]:[]),...rows.flatMap((r,i)=>[[(i+1)+'. '+(key?r.code+' ':'')+'('+r.p+' pts)',true],[key?rubric(r):promptFor(r)],...(!key&&oral()!==2?Array.from({length:r.code.startsWith('E1')&&r.code.includes('.W')?7:3},()=>['...................................................................................................']):[])])];
+}
 function output(key,printNow=true){
  if(!check())return;
  document.body.classList.toggle('answers',key);
  const target=$(key?'.key':'.paper');
- target.innerHTML='<h2></h2><h2>5. Sınıf İngilizce • 1. Dönem ' + exam.value + '. Yazılı Provası</h2>2026–2027 • Taslak '+select.options[select.selectedIndex].text+' • 100 puan<hr>'+(key?'<b>Öğretmen anahtarı</b> — Eşdeğer doğru yanıtları kabul edin. Her ölçüt karşılanırsa belirtilen puanı, aksi hâlde 0 verin.':'Name and surname: ........................................　 Class: ........　 No: ........')+rows.map((r,i)=>'<article class="'+(!key&&i===Math.ceil(rows.length/2)?'split':'')+'"><b>'+(i+1)+'. '+(key?'ENG.5.'+r.code:'')+' ('+r.p+' pts)</b><p>'+(key?rubric(r):r.q[0])+'</p>'+(key?'':'<div class="line"></div>'.repeat(3))+'</article>').join('');
- target.querySelector('h2').textContent=$('#school').value;
+ target.innerHTML=blocks(key).slice(0,key&&oral()===1?5:4).map(([s,h])=>h?'<h2>'+esc(s)+'</h2>':'<div>'+esc(s)+'</div>').join('')+rows.map((r,i)=>'<article class="'+(!key&&!oral()&&i===Math.ceil(rows.length/2)?'split':'')+'"><b>'+(i+1)+'. '+(key?esc(r.code):'')+' ('+r.p+' pts)</b><p>'+(key?esc(rubric(r)):question(promptFor(r)))+'</p>'+(key||oral()===2?'':'<div class="line"></div>'.repeat(r.code.startsWith('E1')&&r.code.includes('.W')?7:3))+'</article>').join('');
  if(printNow)window.print();
 }
 $('#student').onclick=()=>output(false);
 $('#teacher').onclick=()=>output(true);
-window.onbeforeprint=()=>{if(!check()){document.querySelectorAll(".paper,.key").forEach(x=>x.textContent="Puanları kontrol edin.");return}output(document.body.classList.contains("answers"),false)};
-window.onafterprint=()=>document.body.classList.remove("answers");
+window.onbeforeprint=()=>{if(!check()){document.querySelectorAll('.paper,.key').forEach(x=>x.textContent='Puanları kontrol edin.');return}output(document.body.classList.contains('answers'),false)};
+window.onafterprint=()=>document.body.classList.remove('answers');
+for(const id of ['word','answers'])$('#'+id).onclick=()=>{if(check())download(docx(blocks(id==='answers')),title()+'-'+id+'.docx')};
+const fields=['grade','mode','exam','scenario','difficulty','version','school','author'];
+$('#save').onclick=()=>download(new Blob([JSON.stringify({values:fields.map(val),rows})],{type:'application/json'}),'DijiMedu-taslak.json');
+$('#restore').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const prev=fields.map(val),previous=sets;
+ function apply(values){
+ fields.forEach((id,i)=>{const el=$('#'+id);el.value=values[i];if(el.value!==values[i])throw Error();if(id==='exam')configure()});sets={};openSet();
+ }
+ try{
+ if(file.size>100000)throw Error();
+ const data=JSON.parse(await file.text());apply(data.values);
+ if(!Array.isArray(data.rows)||data.rows.length!==rows.length||!rows.every((r,i)=>{const x=data.rows[i];return x.code===r.code&&Number.isInteger(x.p)&&Array.isArray(x.q)&&x.q.length===3&&x.q.every(t=>typeof t==='string'&&t.length<=900)}))throw Error();
+ rows=sets[val('version')]=data.rows;render();if(!check())throw Error();
+ }catch{apply(prev);sets=previous;openSet();alert('Geçersiz taslak.')}finally{e.target.value=''}
+};
+async function sync(action='list',payload={},initial=null){
+ if(parent===window||typeof window.bankRequest!=='function')return;
+ try{
+ const data=initial||await window.bankRequest(action,payload);
+ approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
+ $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
+ if(initial)reset();$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ }catch{$('#cloud').textContent='Merkezi havuz kullanılamıyor. Yerel prova soruları açık.'}
+}
 configure();
 </script></html>
