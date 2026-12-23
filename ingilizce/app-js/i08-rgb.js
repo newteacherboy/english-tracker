@@ -284,8 +284,7 @@ function odulUret(k, o) {
 
   const basePortrait=window.karakterSvg;
   window.dmStarterAvatar=function(name,px){
-    const id=1+Array.from(String(name||'').toLocaleLowerCase('tr')).reduce((v,ch)=>(v*31+ch.codePointAt(0))>>>0,0)%6;
-    return '<img class="dm-papi-avatar" src="avatar-assets/papi/free-'+id+'.webp" width="'+Math.max(1,Math.min(512,Number(px)||48))+'" alt="Papi">';
+    return '<span role="img" aria-label="Profil" style="display:inline-grid;place-items:center;width:'+Math.min(512,Number(px)||48)+'px;aspect-ratio:1;background:#e5e1fa;color:#423889;border-radius:50%">◉</span>';
   };
   window.karakterSvg=function(name,px,profile){
     return basePortrait?.(name,px,profile)||window.dmStarterAvatar(name,px);

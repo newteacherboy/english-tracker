@@ -197,11 +197,10 @@ function avatarSVG(s, stil, px, cins) {
     const k = profile ? profile.karakter : kaKarakter(isim);
     const papiPortrait = window.dmPapiProfile?.markup(k?.papi, px);
     if (papiPortrait) return papiPortrait;
-    if(window.dmLegacyPreset(k))return window.dmStarterAvatar?.(isim,px)||'';
-    if (!k || !['k', 'e'].includes(k.cins) || !k.s) return '';
+    if (!k || !['k', 'e'].includes(k.cins) ) return '';
     const settings = { ...VARSAYILAN[k.cins] };
     for (const key of Object.keys(settings)) {
-      const value = k.s[key];
+      const value = k.s?.[key];
       if (typeof value === 'string' && /^[a-z0-9#-]{1,40}$/i.test(value)) settings[key] = value;
     }
     try { return avatarSVG(settings, KA_STIL, px, k.cins); } catch (e) { return ''; }

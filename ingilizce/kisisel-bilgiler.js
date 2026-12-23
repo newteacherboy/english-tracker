@@ -89,7 +89,7 @@
 
     kutu.innerHTML = `
       ${headerMarkup}
-      ${combined?`<div class="kb-profile-hero"><div class="kb-current-avatar" id="kbAvatarPreview"></div><div><strong id="kbHeroName"></strong><small id="kbHeroUser"></small></div></div><div class="kb-grup"><h4>Avatarını seç</h4><p class="kb-ipucu">Başlangıç Papileri</p><div class="kb-avatar-grid" id="kbAvatarGrid"></div><button type="button" class="kb-avatar-more" id="kbMoreAvatars">Diğer koleksiyonlar ve karakterim →</button></div>`:''}
+      ${combined?`<div class="kb-profile-hero"><div class="kb-current-avatar" id="kbAvatarPreview"></div><div><strong id="kbHeroName"></strong><small id="kbHeroUser"></small></div></div><div class="kb-grup"><button type="button" class="kb-avatar-more" id="kbMoreAvatars">Profil resmini değiştir</button></div>`:''}
       <div class="kb-grup"><h4>Kişisel bilgiler</h4>
         <div class="kb-alan"><label for="kbKul">Kullanıcı adı</label><input id="kbKul" readonly aria-describedby="kbKulHelp"><p class="kb-ipucu" id="kbKulHelp">Giriş için kullanılır.</p></div>
         <div class="kb-alan"><label for="kbAd">Ad soyad <span style="font-weight:600;color:#8a7cb8">(isteğe bağlı)</span></label><input id="kbAd" maxlength="60" autocomplete="name"></div>
@@ -156,25 +156,20 @@
     const $ = id => kutu.querySelector("#" + id);
     let mevcut = d, sifreZorunlu = false, teacherRequest = null, teacherBusy = false;
     const sameAccount = () => perde.isConnected && (localStorage.getItem('ing_token')||'') === ownerToken;
-    let selectedAvatar=window.dmPapiProfile?.current?.()||'';
-    const starterNames=['Klasik','Yağmurlu','Bahçıvan','Piknikçi','Kış','Kitap Kurdu'];
-    function drawAvatar(){if(!combined)return;const currentId=selectedAvatar||window.dmPapiProfile?.current?.();const avatar=$('kbAvatarPreview');avatar.innerHTML=window.dmPapiProfile?.markup?.(currentId,90)||window.karakterSvg?.(mevcut.kullaniciAdi,90)||'<img src="route-assets/papi-profile.png" alt="Papi">';$('kbHeroName').textContent=$('kbAd').value.trim()||mevcut.kullaniciAdi||'Papi';$('kbHeroUser').textContent='@'+(mevcut.kullaniciAdi||'');$('kbAvatarGrid').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.avatar===selectedAvatar)));}
-    if(combined){$('kbAvatarGrid').innerHTML=starterNames.map((name,i)=>'<button type="button" data-avatar="free-'+(i+1)+'" aria-pressed="false">'+(window.dmPapiProfile?.markup?.('free-'+(i+1),64,true)||'<img src="avatar-assets/papi/free-'+(i+1)+'.webp" alt="">')+'<span>'+name+'</span></button>').join('');$('kbAvatarGrid').onclick=e=>{const b=e.target.closest('[data-avatar]');if(b&&!$('kbKaydet').disabled){selectedAvatar=b.dataset.avatar;drawAvatar();}};$('kbAd').addEventListener('input',drawAvatar);$('kbMoreAvatars').onclick=()=>{if(!$('kbKaydet').disabled)window.dmPapiProfile?.open?.();};}
-    const avatarChanged=()=>{if(sameAccount()){selectedAvatar=window.dmPapiProfile?.current?.()||'';drawAvatar();}};
-    if(combined){document.addEventListener('dm:papi-avatar-changed',avatarChanged);removeAvatarListener=()=>document.removeEventListener('dm:papi-avatar-changed',avatarChanged);}
-    async function saveAvatar(){if(!combined||!selectedAvatar||selectedAvatar===window.dmPapiProfile?.current?.())return;
-      if(!/^free-[1-6]$/.test(selectedAvatar))return;
-      const avatarId=selectedAvatar,owner=typeof aktifOgrenciAdi==='undefined'?'':aktifOgrenciAdi;
-      if(!owner||!sameAccount())throw Error('Hesabın değişti. Tekrar giriş yap.');
-      await window.dmMemberSaveReady?.(owner);
-      if(!sameAccount())return;
-      const result=await istek({islem:'papiAvatar',ogrenci:owner,action:'select',avatar:avatarId});
-      if(!sameAccount())return;
-      if(!result.ok||result.yo?.karakter?.papi!==avatarId)throw Error(result.mesaj||'Avatar kaydedilemedi.');
-      if(typeof yo!=='undefined'&&yo)yo.karakter=result.yo.karakter;
-      await window.dmResetLegend?.();if(!sameAccount())return;selectedAvatar=avatarId;window.dmApplyRewardState?.(result.yo,owner);window.yoAvatarUygula?.();window.dmStoreFront?.refresh?.();drawAvatar();
+    function drawAvatar(){
+     if(!combined)return;
+     const avatar=$('kbAvatarPreview');
+     avatar.dataset.dmAvatar=mevcut.kullaniciAdi;
+     avatar.innerHTML=window.karakterSvg?.(mevcut.kullaniciAdi,90)||'';
+     $('kbHeroName').textContent=$('kbAd').value.trim()||mevcut.kullaniciAdi;
+     $('kbHeroUser').textContent='@'+mevcut.kullaniciAdi;
     }
-
+    if(combined){
+     $('kbAd').addEventListener('input',drawAvatar);
+     $('kbMoreAvatars').onclick=()=>window.dmPapiProfile?.open();
+     document.addEventListener('dm:papi-avatar-changed',drawAvatar);
+     removeAvatarListener=()=>document.removeEventListener('dm:papi-avatar-changed',drawAvatar);
+    }
     function renderTeacherChange() {
       const linked = mevcut.ogretmenBagli;
       const pending = teacherRequest?.status === 'pending';
@@ -321,7 +316,7 @@
         await window.dmLearningRoute?.set?.(schoolRoute ? 'school' : 'independent', {reopen:false});
       }
       if (!perde.isConnected || (localStorage.getItem('ing_token')||'') !== ownerToken) return;
-      try{await saveAvatar();if(sameAccount())mesaj('Değişikliklerin kaydedildi.','tamam');}catch(e){if(sameAccount())mesaj('Kişisel bilgilerin kaydedildi; avatar kaydedilemedi. '+(e.message||''),'hata');}finally{if(sameAccount()){b.disabled=false;b.textContent='Değişiklikleri kaydet';}}
+      if(sameAccount()){mesaj('Değişikliklerin kaydedildi.','tamam');b.disabled=false;b.textContent='Değişiklikleri kaydet';}
     };
     $("kbBaslik").focus({preventScroll:true});
   };

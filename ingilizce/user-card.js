@@ -32,7 +32,6 @@
   const k=data.character;
   const papi=window.dmPapiProfile?.markup(k?.papi,124);
   if(papi)return papi;
-  if(window.dmLegacyPreset?.(k))return window.dmStarterAvatar(data.name,124);
   try{if(k?.cins&&k.s&&window.dolapTamBoySVG)return window.dolapTamBoySVG({...window.KA_VARSAYILAN?.[k.cins],...k.s},k.cins,124);
   }catch{}
   return (window.dmStarterAvatar?.(data.name,124)||'<img class="dm-papi-avatar" src="avatar-assets/papi/free-1.webp" alt="">');
