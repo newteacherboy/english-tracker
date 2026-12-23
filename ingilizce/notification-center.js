@@ -12,7 +12,7 @@ function clearHomeworkNotice(){
 function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
 function paintBadge(){
  for(const button of [bell,secondary].filter(Boolean)){
-  const badge=button.querySelector('span');
+  const badge=button.querySelector('.dm-center-count');
   badge.hidden=!unread;badge.textContent=unread>9?'+9':unread?String(unread):'';
   button.setAttribute('aria-label','Bildirimler'+(unread?', '+unread+' okunmamış bildirim':''));
  }
@@ -423,7 +423,7 @@ function mountSecondary(host){
  if(!host)return;
  reset();if(!owner){host.replaceChildren();return;}
  if(!secondary){
-  secondary=bell.cloneNode(true);secondary.classList.add('dm-center-bell-secondary');
+  secondary=bell.cloneNode(true);secondary.querySelector('.dm-lab-art')?.remove();secondary.classList.add('dm-center-bell-secondary');
   secondary.setAttribute('aria-expanded','false');secondary.onclick=()=>open(secondary);
  }
  if(secondary.parentElement!==host)host.append(secondary);

@@ -14,7 +14,7 @@ function addLabIcon(button,kind){
  icon.className='dm-lab-art dm-lab-'+kind;
  icon.setAttribute('aria-hidden','true');
  icon.innerHTML='<i class="dm-lab-a"></i><i class="dm-lab-b"></i><i class="dm-lab-c"></i><span class="dm-lab-spark">✦</span>';
- button.prepend(icon);
+ if(kind==='radar')button.append(icon);else button.prepend(icon);
 }
 addLabIcon(buttons.energy,'potion');
 addLabIcon(buttons.gold,'ingot');
