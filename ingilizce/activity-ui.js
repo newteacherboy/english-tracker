@@ -665,6 +665,33 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  let launchShelfRefresh;
 
+ function classroomListeningCard(){
+  const card=document.createElement('button');
+  card.type='button';
+  card.className='gg-shelf-card gg-list-row gg-classroom-card';
+  card.dataset.ggSource='dinle-ve-sec';
+  card.innerHTML='<span class="gg-cover" aria-hidden="true" style="display:grid;place-items:center;background:linear-gradient(145deg,#a0f4ff,#1e97ed);font-size:38px">🎧</span><span class="gg-row-copy"><strong>Dinle ve Seç</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
+  card.onclick=async()=>{
+   if(!window.dmTeacherPortalMode||card.disabled)return;
+   card.disabled=true;
+   let active=true;
+   const close=()=>{active=false;document.getElementById('dmListenPick')?.close()};
+   document.addEventListener('dm:logout',close,{once:true});
+   const clear=()=>document.removeEventListener('dm:logout',close);
+   try{
+    const [game]=await Promise.all([
+     import('./teacher-listen-pick.js?v=1'),
+     window.DMTeacherActivityVocabulary||import('./teacher-activity-vocabulary.js?v=3')
+    ]);
+    await game.open(()=>active&&window.dmTeacherPortalMode);
+    const dialog=document.getElementById('dmListenPick');
+    if(dialog?.open)dialog.addEventListener('close',clear,{once:true});
+    else clear();
+   }catch{clear();window.yoToast?.('Dinle ve Seç yüklenemedi. Sayfayı yenileyin.');}
+   finally{card.disabled=false;}
+  };
+  return card;
+ }
  function classroomFishingCard(){
   const card=document.createElement('button');
   card.type='button';card.className='gg-shelf-card gg-list-row gg-classroom-card';
@@ -966,7 +993,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    row.prepend(coverArt(card,true));row.onclick=()=>premiumEntry(card);
    return row;
   }));
-  if(window.dmTeacherPortalMode&&(classroom||unified))list.append(classroomFishingCard());
+  if(window.dmTeacherPortalMode&&(classroom||unified))list.append(classroomListeningCard(),classroomFishingCard());
   if(!list.children.length){
    const empty=document.createElement('p');empty.className='gg-list-empty';empty.setAttribute('role','status');
    empty.textContent='Bu filtrede oyun bulunamadı.';list.append(empty);
