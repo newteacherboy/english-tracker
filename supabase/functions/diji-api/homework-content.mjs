@@ -8,6 +8,7 @@ export const storyById = id => bank.find(entry => entry.id === id);
 import {worksheetAssignment} from './worksheet-homework.mjs';
 export function contentAssignment(b) {
   const {kind,level,category,topic,storyId}=b;
+  if(kind==='listenPick')return listenPickAssignment(b);
   if(kind==='worksheet')return worksheetAssignment(b);
   if (kind === 'ders') {
     const name = String(topic || '').trim();
@@ -22,6 +23,36 @@ export function contentAssignment(b) {
   // The assignments table stores all study content under its existing lesson kind.
   const label = kind === 'hikaye' ? 'Hikâye' : 'Diyalog';
   return { kind: 'ders', title: label + ' · ' + entry.title, payload: { contentType: kind, storyId: entry.id } };
+}
+
+// Listen-and-choose uses a fixed media deck so every pupil receives the teacher's round.
+const mediaRoot='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/';
+const siteRoot='https://app.dijimedu.com/ingilizce/assets/';
+const safeMedia=(url,type)=>{
+ if(typeof url!=='string'||url.length>500)return false;
+ try{const parsed=new URL(url);if(parsed.href!==url||parsed.username||parsed.password||parsed.search||parsed.hash||/%(?:2e|2f|5c)/i.test(parsed.pathname))return false;}catch{return false;}
+ if(type==='image')return (url.startsWith(mediaRoot+'word-images/')||url.startsWith(siteRoot+'word-images/'))&&/\.webp$/.test(url);
+ return (url.startsWith(mediaRoot+'ses/v1/')||url.startsWith(siteRoot+'voice/'))&&/\.mp3$/.test(url);
+};
+export function listenPickAssignment(b){
+ const grade=Number(b.grade),deck=b.cards;
+ if(!Number.isInteger(grade)||grade<1||grade>12||!Array.isArray(deck)||deck.length<2||deck.length>30)return null;
+ const cards=[];
+ for(let i=0;i<deck.length;i++){
+  const c=deck[i];
+  if(!c||typeof c.en!=='string'||!c.en.trim()||c.en.length>250||typeof c.tr!=='string'||!c.tr.trim()||c.tr.length>250||
+   !Number.isInteger(c.unit)||c.unit<1||c.unit>50||![0,1].includes(c.answer)||!Number.isInteger(c.other)||c.other<0||c.other>=deck.length||c.other===i||
+   !safeMedia(c.src,'image')||!safeMedia(c.url,'audio'))return null;
+  cards.push({en:c.en,tr:c.tr,unit:c.unit,topic:String(c.topic||'').slice(0,150),src:c.src,url:c.url,answer:c.answer,other:c.other});
+ }
+ if(new Set(cards.map(c=>c.src)).size!==cards.length)return null;
+ return {kind:'ders',title:'Dinle ve Seç · '+grade+'. sınıf · '+cards.length+' soru',payload:{contentType:'listenPick',grade,cards}};
+}
+export function gradeListenPick(payload,answers){
+ const cards=payload?.cards;
+ if(!Array.isArray(cards)||!Array.isArray(answers)||answers.length!==cards.length||answers.some(a=>a!==0&&a!==1))return null;
+ const correct=cards.filter((c,i)=>answers[i]===c.answer).length;
+ return {correct,wrong:cards.length-correct,total:cards.length,score:Math.round(correct*100/cards.length)};
 }
 
 export function assignmentKind({ kind, payload }) {

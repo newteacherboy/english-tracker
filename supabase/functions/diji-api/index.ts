@@ -1,4 +1,4 @@
-import {assignmentKind,contentAssignment,publicAssignmentPayload,storyAssignmentCompleted,studentAssignments} from './homework-content.mjs';
+import {gradeListenPick,assignmentKind,contentAssignment,publicAssignmentPayload,storyAssignmentCompleted,studentAssignments} from './homework-content.mjs';
 import {worksheetPublic,gradeWorksheet} from './worksheet-homework.mjs';
 import {parentCenterAPI} from './parent-center.mjs';
 import {adminEmailAPI} from './admin-email.mjs';
@@ -2637,7 +2637,7 @@ async function handle(req: Request, proxy: any = null) {
     return json({ ok: true, liste: (odevler || []).map((o: any) => {
       const hedef = ogr.filter((s: any) => assignmentBelongs(o,s,Yo.ids));
       const yapti = hedef.filter((s: any) => yapan.has(o.id + "|" + s.id)).map((s: any) => s.username);
-      return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)), ...(o.payload?.lessonBook===true?{lessonBook:true,seviye:o.payload.seviye,kategori:o.payload.kategori,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}), ...(assignmentKind(o)==='worksheet'?{soruSayisi:o.payload.questions.length,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}) };
+      return { id: o.id, tur: assignmentKind(o), baslik: o.title, sinif: o.class_no, sube: o.branch, sonTarih: o.due_date, not: o.note, atandi: o.created_at, hedef: hedef.length, yapanlar: yapti, yapmayanlar: hedef.map((s: any) => s.username).filter((x: string) => !yapti.includes(x)), ...(o.payload?.lessonBook===true?{lessonBook:true,seviye:o.payload.seviye,kategori:o.payload.kategori,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}), ...(['worksheet','listenPick'].includes(assignmentKind(o))?{soruSayisi:(o.payload.questions||o.payload.cards).length,sonuclar:hedef.filter((s:any)=>yapan.has(o.id+'|'+s.id)).map((s:any)=>({ogrenci:s.username,puan:yapan.get(o.id+'|'+s.id).score}))}:{}) };
     }) });
   }
   if (op === "odevSil") {
@@ -2670,6 +2670,16 @@ async function handle(req: Request, proxy: any = null) {
     if (o.kind === "oyun" && num(body.yildiz) < num(o.payload?.hedefYildiz, 1)) return json({ ok: false, mesaj: "Hedef yıldıza ulaşılmadı." });
     const kind = assignmentKind(o);
     if(o.payload?.lessonBook===true)return json({ok:false,mesaj:'Bu ödevi tamamlamak için dersin testini uygulama içinden bitir.'},403);
+    if(kind==='listenPick'){
+      if(a.role!=='student'||a.teacher_portal_access_id)return json({ok:false,mesaj:'Öğrenci oturumu gerekli.'},403);
+      const result=gradeListenPick(o.payload,body.answers);
+      if(!result)return json({ok:false,mesaj:'Tüm sorulara geçerli cevap ver.'},400);
+      const saved=await supabase.from('assignment_status').upsert({assignment_id:o.id,student_id:s.id,score:result.score},{onConflict:'assignment_id,student_id',ignoreDuplicates:true});
+      if(saved.error)return json({ok:false,mesaj:'Ödev kaydedilemedi. Tekrar dene.'},503);
+      const recorded=await supabase.from('assignment_status').select('score').eq('assignment_id',o.id).eq('student_id',s.id).single();
+      if(recorded.error)return json({ok:false,mesaj:'Ödev sonucu okunamadı. Tekrar dene.'},503);
+      return json({ok:true,...result,recordedScore:recorded.data.score});
+    }
     if(kind==='worksheet'){
       if(a.role!=='student'||a.teacher_portal_access_id||!assignmentBelongs(o,s,Yt.ids))return json({ok:false,mesaj:'Bu çalışma kâğıdı sana ait değil.'},403);
       const result=gradeWorksheet(o.payload,body.answers);

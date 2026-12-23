@@ -5,13 +5,13 @@ main{height:100%;display:flex;flex-direction:column;gap:2vmin;padding:max(12px,e
 header,footer,nav,.pair{display:flex;align-items:center;justify-content:center;gap:2vmin;flex-wrap:wrap}
 header{justify-content:space-between}
 b{font-size:1.22em}
-button,select{font:inherit;color:inherit;background:white;min-height:44px;border:0;border-radius:18px;padding:.65em 1em;box-shadow:0 4px 0 #12376630;cursor:pointer;touch-action:manipulation}
+button,select,input{font:inherit;color:inherit;background:white;min-height:44px;border:0;border-radius:18px;padding:.65em 1em;box-shadow:0 4px 0 #12376630;cursor:pointer;touch-action:manipulation}
 button:active{transform:translateY(2px)}
 button:disabled{opacity:.55;cursor:default}
 .primary{background:#d92f49;color:white;box-shadow:0 5px #a81d36}
 section{background:white;margin:auto;width:min(100%,880px);padding:3vmin;border-radius:28px;box-shadow:0 10px 30px #225e8926;display:grid;gap:2vmin}
 label{display:flex;gap:1em;align-items:center;justify-content:space-between}
-select,section button:not(.primary){background:#eef6ff;box-shadow:none}
+select,input,section button:not(.primary){background:#eef6ff;box-shadow:none}
 section button[aria-pressed=true]{background:#175bb6;color:white}
 .units{display:flex;gap:10px;flex-wrap:wrap;max-height:37dvh;overflow:auto;padding:5px}
 .units button{flex:1 1 200px;font-size:.92em}
@@ -74,7 +74,7 @@ function mediaReady(el,url,signal){
   el.src=url;
  });
 }
-export async function open(owner,initialGrade){
+export async function open(owner,initialGrade,homework=null){
  if(document.getElementById('dmListenPick')||!owner())return;
  const dialog=document.createElement('dialog');
  dialog.id='dmListenPick';
@@ -95,6 +95,7 @@ export async function open(owner,initialGrade){
  });
  let cancelFeedback;
  let job,playing,rows,grades,grade,units,count=10;
+ const assigned=!!homework;
  const titles=new Map();
  const watch=setInterval(()=>{if(!owner())dialog.close()},750);
  function stop(){cancelFeedback?.();job?.abort();playing?.pause();playing=null}
@@ -113,6 +114,28 @@ export async function open(owner,initialGrade){
   while(main.children.length>1)main.lastChild.remove();
   main.insertAdjacentHTML('beforeend',html);
  }
+ if(assigned){
+  const data=homework.data;
+  grade={grade:data.grade};units=new Set(data.cards.map(c=>c.unit));
+  for(const c of data.cards)titles.set(data.grade+':'+c.unit,c.topic||'');
+  async function loadAssignment(){
+   stop();job=new AbortController();const {signal}=job;
+   view('<section><output>Ödevin ses ve görselleri yükleniyor…</output></section>');
+   try{
+    const cards=await Promise.all(data.cards.map(async c=>{
+     const img=new Image(),audio=new Audio();audio.preload='auto';
+     if(!await mediaReady(img,c.src,signal)||!await mediaReady(audio,c.url,signal))throw Error('Ses veya görsel yüklenemedi.');
+     return {...c,img,audio};
+    }));
+    if(!signal.aborted&&dialog.open&&owner())play(cards);
+   }catch(e){
+    if(signal.aborted||!dialog.open)return;
+    view('<section><output>Ödevin ses veya görselleri yüklenemedi.</output><button class="primary">Tekrar dene</button></section>');
+    $('.primary').onclick=loadAssignment;
+   }
+  }
+  await loadAssignment();return;
+ }
  try{
   if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
   if(!dialog.open||!owner())return;
@@ -126,14 +149,14 @@ export async function open(owner,initialGrade){
  }catch{$('section').textContent='Kelime, ses veya görsel havuzu yüklenemedi. Paneli kapatıp tekrar açın.'}
  function setup(){
   stop();
-  view('<section><label>Sınıf <select id="grade"></select></label><label>Tema / Ünite <button id="all"></button></label><div class="units"></div><label>Soru sayısı <select id="count"></select></label><output></output><button class="primary">Oyunu başlat</button></section>');
+  view('<section><label>Sınıf <select id="grade"></select></label><label>Tema / Ünite <button id="all"></button></label><div class="units"></div><label>Soru sayısı <select id="count"></select></label><output></output><button class="primary">Oyunu başlat</button><button id="assign">📝 Ödev ver</button></section>');
   for(const g of grades)$('#grade').add(new Option(g.grade+'. sınıf',g.grade,false,g===grade));
   $('#grade').onchange=e=>{grade=grades.find(g=>g.grade===+e.target.value);units=new Set([grade.units[0]]);setup()};
   for(const n of [5,10,15,20,30])$('#count').add(new Option(n,n,false,n===count));
   $('#count').onchange=e=>count=+e.target.value;
   function paint(){
    $('#all').textContent=units.size===grade.units.length?'Seçimi temizle':'Tümünü seç';
-   $('.primary').disabled=!units.size;
+   $('.primary').disabled=$('#assign').disabled=!units.size;
    for(const b of $('.units').children)b.setAttribute('aria-pressed',units.has(+b.value));
   }
   for(const u of grade.units){
@@ -144,9 +167,11 @@ export async function open(owner,initialGrade){
   }
   $('#all').onclick=()=>{units=new Set(units.size===grade.units.length?[]:grade.units);paint()};
   paint();
-  $('.primary').onclick=()=>prepare().catch(()=>{if(dialog.open){setup();$('output').textContent='Sorular hazırlanamadı. Tekrar deneyin.'}});
+  const start=assign=>prepare(assign).catch(()=>{if(dialog.open){setup();$('output').textContent='Sorular hazırlanamadı. Tekrar deneyin.'}});
+  $('.primary').onclick=()=>start(false);
+  $('#assign').onclick=()=>start(true);
  }
- async function prepare(){
+ async function prepare(assign=false){
   stop();job=new AbortController();
   const {signal}=job;
   view('<section><output></output><button>Seçime dön</button></section>');
@@ -190,18 +215,53 @@ export async function open(owner,initialGrade){
    view('<section><output></output><button class="primary">Devam et</button><button id="back">Seçime dön</button></section>');
    $('output').textContent=round.length+' soru hazır.'+(missing.length?' Bu turda yer almayan üniteler: '+missing.join(', '):'');
    $('#back').onclick=setup;
-   $('.primary').onclick=()=>play(round);
-  }else play(round);
+   $('.primary').onclick=()=>assign?assignRound(round):play(round);
+  }else if(assign)await assignRound(round);else play(round);
+ }
+ async function assignRound(cards){
+  stop();
+  const token=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||sessionStorage.getItem('ing_ogr_token')||''}catch{return ''}};
+  const t=token();
+  view('<section><b>Dinle ve Seç · Ödev ver</b><output>Sınıflar yükleniyor…</output><label>Sınıf / Şube <select id="class"></select></label><label>Son teslim <input type="date" id="due"></label><label>Not <input id="note" maxlength="500" placeholder="İsteğe bağlı"></label><button class="primary" disabled>Ödevi gönder</button><button id="back">Seçime dön</button></section>');
+  $('#back').onclick=setup;
+  try{
+   const result=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/teacher-classes',{method:'POST',headers:{'content-type':'application/json','x-diji-token':t},body:JSON.stringify({action:'list'})});
+   const list=await result.json();
+   if(!result.ok||!list.ok)throw Error(list.mesaj||'Sınıflar yüklenemedi.');
+   if(!dialog.open||!owner()||!$('#class'))return;
+   const classes=(list.classes||[]).filter(c=>Number(c.classNo)===grade.grade&&(c.students||[]).length);
+   for(const c of classes)$('#class').add(new Option(c.classNo+'. sınıf / '+c.branch+' · '+c.students.length+' öğrenci',c.id));
+   const status=$('output'),send=$('.primary');
+   status.textContent=classes.length?cards.length+' soru hazır.':'Bu sınıf düzeyinde öğrencisi olan kendi sınıfın bulunamadı.';
+   send.disabled=!classes.length;
+   const sides=shuffle(cards.map((_,i)=>i%2));
+   const assetUrl=url=>{const u=new URL(url,location.href);const p=u.pathname.match(/\/ingilizce\/assets\/.*$/);return p?'https://app.dijimedu.com'+p[0]:u.href};
+   const deck=cards.map((c,i)=>({en:c.en,tr:c.tr,unit:c.unit,topic:titles.get(grade.grade+':'+c.unit)||'',src:assetUrl(c.src),url:assetUrl(c.url),answer:sides[i],other:(i+1+Math.floor(Math.random()*(cards.length-1)))%cards.length}));
+   send.onclick=async()=>{
+    if(!owner()||token()!==t)return;
+    const classId=$('#class').value;
+    const dueDate=$('#due').value,note=$('#note').value;
+    send.disabled=$('#back').disabled=true;status.textContent='Gönderiliyor…';
+    try{
+     const res=await fetch(apiURL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({islem:'teacherPortalAssignment',t,classId,kind:'listenPick',grade:grade.grade,cards:deck,dueDate,note})});
+     const data=await res.json();if(!res.ok||!data.ok)throw Error(data.mesaj||'Ödev gönderilemedi.');
+     if(!dialog.open||!owner())return;
+     status.textContent='✓ Ödev '+data.studentCount+' öğrenciye gönderildi.';send.textContent='Gönderildi';
+     document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+    }catch(e){if(dialog.open&&owner()){status.textContent=e.message;send.disabled=false}}
+    finally{if(dialog.open&&owner()&&$('#back'))$('#back').disabled=false}
+   };
+  }catch(e){if(dialog.open&&$('#class'))$('output').textContent=e.message}
  }
  function play(cards){
   let i=0;
-  const mistakes=[];
+  const mistakes=[],answers=[];
   const sides=shuffle(cards.map((_,n)=>n%2));
   if(Math.random()<.5)sides.reverse();
   function question(){
    playing?.pause();
-   const target=cards[i],answer=sides[i];
-   const options=[target,cards[(i+1+Math.floor(Math.random()*(cards.length-1)))%cards.length]];
+   const target=cards[i],answer=assigned?target.answer:sides[i];
+   const options=[target,cards[assigned?target.other:(i+1+Math.floor(Math.random()*(cards.length-1)))%cards.length]];
    if(answer)options.reverse();
    view('<div id="banner">Listen and choose<small id="topic"></small></div><div id="step"></div><div class="pair"></div><output aria-live="polite">Dinle ve doğru görseli seç.</output><footer><button id="listen">🎧 Dinle</button><button class="primary" disabled>Kontrol et</button><button id="menu">Ayarlar</button></footer>','DijiMedu');
    $('#topic').textContent=titles.get(grade.grade+':'+target.unit)||grade.grade+'. sınıf · '+target.unit+'. ünite';
@@ -220,7 +280,7 @@ export async function open(owner,initialGrade){
     };
     $('.pair').append(b);return b;
    });
-   $('#menu').onclick=setup;
+   if(assigned)$('#menu').remove();else $('#menu').onclick=setup;
    playing=target.audio;
    async function listen(){
     try{
@@ -234,6 +294,7 @@ export async function open(owner,initialGrade){
     if(checked){
      if(++i<cards.length)return question();
      playing.pause();
+     if(assigned){finishAssignment();return;}
      view('<section><b></b><output></output><button id="again" class="primary">Yeniden oyna</button><button id="menu">Tema seçimine dön</button></section>','Tur tamamlandı');
      $('section b').textContent=(cards.length-mistakes.length)+' / '+cards.length+' doğru';
      $('output').textContent=mistakes.length?'Tekrar edelim • '+mistakes.map(w=>w.en).join(', '):'Hepsi doğru!';
@@ -244,6 +305,7 @@ export async function open(owner,initialGrade){
      $('#menu').onclick=setup;return;
     }
     checked=true;
+    answers.push(chosen);
     if(chosen!==answer)mistakes.push(target);
     buttons.forEach((b,n)=>{b.disabled=true;if(n===answer||n===chosen){b.classList.add(n===answer?'good':'bad');b.lastChild.textContent=n===answer?'✓':'✕'}});
     msg.textContent=(chosen===answer?'Doğru! ':'Doğru cevap '+(answer?'B':'A')+' • ')+target.en+' — '+target.tr;
@@ -278,6 +340,23 @@ export async function open(owner,initialGrade){
     check.textContent=i===cards.length-1?'Sonuçları gör':'Sonraki →';
    };
    listen();
+  }
+  async function finishAssignment(){
+   view('<section><b></b><output></output><button class="primary">Teslim et</button><button id="return" hidden>Ödevlerime dön</button></section>','Tur tamamlandı');
+   $('section b').textContent=(cards.length-mistakes.length)+' / '+cards.length+' doğru';
+   const submit=$('.primary'),status=$('output');
+   $('#return').onclick=()=>dialog.close();
+   submit.onclick=async()=>{
+    if(!owner()||submit.disabled)return;
+    submit.disabled=true;status.textContent='Ödev kaydediliyor…';
+    try{
+     const result=await homework.complete(answers);
+     if(!dialog.open||!owner())return;
+     status.textContent='✓ Ödev tamamlandı · '+result.score+'/100'+(result.recordedScore!==result.score?' · İlk teslim: '+result.recordedScore+'/100':'');
+     submit.hidden=true;$('#return').hidden=false;
+    }catch(e){if(dialog.open&&owner()){status.textContent=e.message||'Ödev kaydedilemedi. Tekrar dene.';submit.disabled=false;submit.textContent='Tekrar gönder'}}
+   };
+   await submit.onclick();
   }
   question();
  }

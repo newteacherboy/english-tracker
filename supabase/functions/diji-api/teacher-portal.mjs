@@ -381,6 +381,7 @@ export function teacherPortalAPI(d){
       return json({ok:true,count:saved.data.length,studentCount:recipients.length});
      }
      if(request.kind==='worksheet'&&Number(b.grade)!==Number(c.data.class_no))return fail('Çalışma kâğıdı için uygun sınıfı seç.',403);
+     if(request.kind==='listenPick'&&Number(b.grade)!==Number(c.data.class_no))return fail('Dinle ve Seç için uygun sınıfı seç.',403);
      const assignment=contentAssignment(request);
      if(!assignment)return fail('Geçerli bir konu anlatımı, hikâye veya diyalog seç.',400);
      if(ids)assignment.payload.recipientIds=ids;

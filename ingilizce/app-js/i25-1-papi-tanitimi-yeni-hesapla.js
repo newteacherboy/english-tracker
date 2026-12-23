@@ -174,7 +174,7 @@
     if(!current())return;
     const l=d.liste;
     if(!l.length){alan.innerHTML='<div class="od-etiket" style="padding:10px">Henüz verilmiş aktif ödev yok.</div>';return;}
-    const type=o=>o.tur==='worksheet'?'Çalışma Kâğıdı (PDF)':o.lessonBook?'Ders Anlatım Föyü (PDF)':({ders:'Konu Anlatımı',hikaye:'Hikâye',diyalog:'Diyalog'}[o.tur]||'Ödev');
+    const type=o=>o.tur==='listenPick'?'Dinle ve Seç':o.tur==='worksheet'?'Çalışma Kâğıdı (PDF)':o.lessonBook?'Ders Anlatım Föyü (PDF)':({ders:'Konu Anlatımı',hikaye:'Hikâye',diyalog:'Diyalog'}[o.tur]||'Ödev');
     alan.innerHTML=l.map(o=>{
       const y=o.yapanlar.length,h=o.hedef||0,p=h?Math.round(y/h*100):0;
       const scores=new Map((o.sonuclar||[]).map(r=>[r.ogrenci,r.puan]));
@@ -276,7 +276,7 @@
     let bekleyen = l.filter(o => !o.yapildi).length;
     k.insertAdjacentHTML('beforeend', `<h3>Öğretmenimin Ödevleri <small>${bekleyen ? bekleyen + ' bekliyor' : 'Hepsi tamamlandı'}</small></h3>` + [...l].sort((a,b) => Number(!!a.yapildi) - Number(!!b.yapildi)).map(o => {
       const bitis = odevBitis(o);
-      const durum = o.yapildi ? ('✓ Tamamlandı'+(o.tur==='worksheet'&&o.puan!=null?' · '+Number(o.puan)+'/100':'')) : bitis !== null ? `<span class="odo-sayac" data-od-bitis="${bitis}" role="timer" aria-label="Ödev teslimine kalan süre"></span>` : 'Son tarih belirtilmedi';
+      const durum = o.yapildi ? ('✓ Tamamlandı'+(['worksheet','listenPick'].includes(o.tur)&&o.puan!=null?' · '+Number(o.puan)+'/100':'')) : bitis !== null ? `<span class="odo-sayac" data-od-bitis="${bitis}" role="timer" aria-label="Ödev teslimine kalan süre"></span>` : 'Son tarih belirtilmedi';
       return `<div class="odo-satir${o.yapildi ? ' bitti' : ''}"><span class="m"><b>${kac(o.baslik)}</b><small>${o.tur==='worksheet'?Number(o.veri?.questions?.length||0)+' soru · ':''}${durum}</small>${o.not ? '<small class="odo-not">' + kac(o.not) + '</small>' : ''}</span><button type="button" data-od="${kac(o.id)}">${o.yapildi ? 'Tekrar' : o.tur==='worksheet'?'Çöz':'Başla'}</button></div>`;
     }).join(''));
     odevSayaclariniGuncelle();
@@ -457,6 +457,23 @@
   }
   async function odevBaslat(o) {
     if (!o) return;
+    if(o.tur==='listenPick'){
+      const account=ogrenciAdi(),token=localStorage.getItem('ing_token');
+      const valid=()=>!!account&&!!token&&account===ogrenciAdi()&&token===localStorage.getItem('ing_token')&&!window.dmTeacherPortalMode;
+      try{
+        const game=await import('../teacher-listen-pick.js?v=4');
+        if(!valid())return;
+        await game.open(valid,o.veri.grade,{data:o.veri,complete:async answers=>{
+          if(!valid())throw Error('Öğrenci oturumu değişti.');
+          const res=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'odevTamamla',ogrenci:account,id:o.id,answers})});
+          const result=await res.json();
+          if(!res.ok||!result.ok)throw Error(result.mesaj||'Ödev kaydedilemedi.');
+          if(valid()){o.yapildi=true;o.puan=result.recordedScore;void window.dmOdevYenile();}
+          return result;
+        }});
+      }catch(e){toast('Dinle ve Seç ödevi açılamadı. Tekrar dene.');}
+      return;
+    }
     if(o.tur==='worksheet')return worksheetOpen(o);
     if (o.tur === 'hikaye' || o.tur === 'diyalog') {
       const openStory = window.dmLearningCompanion?.openStory;
