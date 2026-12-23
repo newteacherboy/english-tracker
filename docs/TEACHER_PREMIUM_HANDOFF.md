@@ -1,0 +1,25 @@
+# Diji Medu Öğretmen Premium Pro — 24 Aralık 2026 devir notu
+Mert Akkayaoğlu ile Türkçe devam et. Önce mevcut işi incele, yeniden sıfırdan başlama. Kodları bizzat uygula, test et ve dalda kaydet. Yeni talepleri önceliklendir. Bu not canlı yayın talimatı değildir.
+
+## Konum
+GitHub newteacherboy/english-tracker, feature/teacher-exam-studio. Son ürün kodu c3615d6bb2e97f8621e403b03982cd9758554446. main ve canlı panel bu iş için değişmedi. Birleştirme öncesi main'deki eşzamanlı değişiklikleri özellikle teacher-workspace.js için koru. Supabase nxfqlutulxqzqgwewssd. Özel yedek dm_private.exam_development_snapshots içinde revision ile bulunabilir. Sadece arşiv tablosu kuruldu. Asıl sınav migrasyonu uygulanmadı.
+Çevrimdışı demo DijiMedu-Akilli-Sinav.html, Library libfile_fde3_f-cf55c0f192dc81918fa75bcfa73a0b0c_4a6c5464b73c8191828e8b816906aa82. Kaynak için GitHub dalı esas.
+
+## Paket ve sıra
+Tek yıllık Öğretmen Premium Pro. Bugün ücretsiz olan tüm işlevler, manuel PDF üretimi, ödev verme, mevcut rapor/oyun/tahta ücretsiz kalacak. Fiyat belirlenmedi. Altı ana özellik var. Yalnızca ilkinde kod yazıldı.
+1. Akıllı Sınav Üretici. İlk bunu bitir. Aşağıya bak.
+2. Mevcut her PDF üreticisi için bağımsız otomasyon. Sınıf, tema/ünite, yıllık plan veya manuel, gün/saat/sıklık, e-posta ve/veya panel arşivi ve cihaz bildirimi tercihleri. Tatil, duraklatma, tekrar ve çift gönderim önlemi.
+3. Materyal kimliği. Okul, logo, öğretmen, sınıf, renkli ve ekonomik baskı, özgün Papi tasarımları, isimli toplu başarı/katılım/gelişim belgeleri. Tek PDF veya öğrenci bazında indirme.
+4. Otomatik ödev. Yıllık plan, seçili konular veya öğrenci eksikleri. Sınıf, gün, süre, etkinlik türleri, onaylı/otomatik gönderim, tatil, hatırlatma, rapor. Sadece gerçekten atanabilir görevler. Free öğrenci enerji veya ücret engeline takılmasın.
+5. Öğretmene kişisel paneldeki tüm Premium Pro hakları. Öğretmen yıllık paketini mevcut bireysel haklarla karıştırma.
+6. Her ay bir öğrenciye 5 günlük Premium Pro hediye. Tekrar kullanım ve çift istek sunucuda engellensin. Mevcut kazanılmış süreleri silme. Ay sınırı, devir ve aktif üyeyle birleştirme ayrıntıları kesinleşmedi.
+
+## Sınav durumu
+ingilizce/teacher-workspace.js içerik menüsü, teacher-exam.html ekran, exam-catalog.js dağılımlar, teacher-exam-bank.js eski 5. sınıf verileri, exam-tasks.js şablonlar, exam-word.js DOCX. 5–12. sınıf 2026–27 birinci dönem iki yazılı, beşer senaryo = 80. 5. sınıf 10 dağılımı resmî dosyayla eşleşti. Kaynaklar https://odsgm.meb.gov.tr/www/1donem-konu-soru-dagilim-tablolari-2026-2027/icerik/1724 ve https://cdn.eba.gov.tr/yardimcikaynaklar/2026/09/KSDT/ingilizce_orta2.xlsx (m.xlsx), ingilizce_lise2.xlsx (h.xlsx aynı klasör). Lise tekrar kodlarını değiştirme. scripts/exam-import.py proje kökünde bu dosyaları okur, kataloğu yeniden üretir. 427 aday şablon varyasyonu, bağımsız onaylı sorular değiller. MEB tablosu dağılımı doğrular, soru kalitesini değil. Resmî sınav yerine prova olarak sun. Güncel OYSS kurallarını doğrula, gizli soruları kullanma.
+Öğretmen düzenleme, çıktı kodları ve iki ölçüt, 100 puan, A/B ayrı setler, JSON indir/aç, yazdırarak PDF, DOCX öğrenci/anahtar, cihaz TTS, temel konuşma görevleri var. scripts/exam-bundle.py /mnt/data dizinine bağımsız demo çıkarır.
+Testler node tests/teacher-exam.cjs; CHROME_PATH=/tmp/chromium python tests/exam-browser.py (Playwright, python-docx, pdftotext, Chromium; gerekirse @sparticuz/chromium@131.0.1). tests/exam-db.mjs için @electric-sql/pglite. Sahte oturum ve digest ile yalnız yerel test. 80 dağılım ve 375px, her sınıftan örnek PDF, DOCX, taslak geri açma ve yetki testleri geçti. Gerçek üretim oturumu denenmedi.
+
+## Önce giderilecekler
+- Soru ve rubrikleri tek tek pedagojik denetle. İsim ve yönerge farklarını özgün soru sayma. Benzer tekrarları önle. A/B eşdeğerliği, gerçek kolay/orta/zor havuzları (şimdi sadece ipucu ve yanıt beklentisi), eksiksiz İngilizce örnek cevaplar, kısmi puan, tablo/görsel uyumu, sınav baskısında sayfa taşması ve Word düzeni. 35 soru/çıktı önceki öneri, tamamlanmış değil.
+- Dinleme ve konuşma şu anda iki yaş grubu için sabit örnekler. Sınıf/tema bazlı özgün görev kartları, indirilebilir MP3, metin, değerlendirme çizelgesi. İkinci dönem sadece resmî belgeler doğrulanınca. İsteğe bağlı zümre tablosu içe aktarma, öğretmen onayı, mazeret ve hazırlık seti.
+- supabase/migrations/20261224014500_teacher_exam_bank.sql sadece dalda. Pilot RPC dm_exam_bank ve dm_private.teacher_exam_access, teacher_exam_items. Mevcut satın alma ve öğretmen oturumunu incele. Üyelik senkronizasyonu yok. Şu an panel kartı RPC gerektirir. Canlıya doğrudan birleştirme. Statik HTML ve JS erişilebilir olduğundan ücretli havuzu sunucuya taşı, ayrı yönetici incelemesi ve onaylı içerik yükleme yap. Admin taslak gönderme/onay/kaldırma iskeleti mevcut, yerel sorular hâlâ kullanılıyor. Yetki, süre, sahiplik, hata, premium olmayan öğretmen, iOS/Android/tahta, önbellek ve ücretsiz araç regresyon testleri yap. Canlı yayın ve ücret işlemleri için kullanıcının güncel talebine göre ilerle.
