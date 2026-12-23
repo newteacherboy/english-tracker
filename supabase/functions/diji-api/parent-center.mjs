@@ -4,6 +4,7 @@ import {normalizeStop,voiceURL,schoolWords,studyWordScope,practiceCount} from '.
 import chapters from './parent-learning-chapters.json' with {type:'json'};
 
 const ROOT='https://app.dijimedu.com/ingilizce/';
+const reviewedImages=new Set('0010 0011 0012 0028 0036 0058 0060 0066 0070 0076 0077 0079 0091 0110 0162 0172 0174 0183 0243 0252 0255 0280 0286 0287 0288 0298 0299 0301 0302 0303 0304 0305 0315 0326 0341 0351 0370 0372 0376 0412 0429 0469 0470 0471 0472 0473 0474 0476 0479 0480 0485 0486 0487 0488 0489 0490 0493 0552 0612 0613 0614 0615 0616 0617 0618 0619 0620 0621 0622 0623 0624 0628 0631 0636 0691 0825 0857 0871 0984 1040 1042 1056 1207 1261 1310 1311 1312 1313 1314 1315 1316 1317 1318 1319 1320 1321 1322 1323 1324 1325 1326 1327 1328 1329 1330 1331 1332 1333 1334 1335 1336 1337 1338 1339 1340 1341 1342 1343 1344 1345 1346 1373 1423 1528 1571 1590 1591 1592 1593 1594 1595 1596 1638 1643 1644 1645 1646 1647 1648 1649 1650 1659 1687 1688 1689 1690 1691 1692 1693 1694 1695 1701 1724 1886 1887 1889 1973 1995 2027 2028 2048 2070 2087 2110 2115 2183 2184 2185 2186 2187 2188 2189 2190 2210 2214 2217 2228 2430 2452 2479 2480 2481 2482 2483 2484 2485 2486 2529 2545 2546 2547 2548 2549 2550 2551 2598 2689 2705 2715 2716 2717 2718 2719 2720 2721 2722 2723 2776 2790 2791 2792 2793 2794 2795 2796 2797 2798 2799 2841'.split(' '));
 const IMAGE_ROOT='https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/word-images/512/';
 const norm=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/[.!?…]+$/u,'').replace(/\s+/g,' ').trim();
 const parse=value=>{try{return typeof value==='string'?JSON.parse(value):value||{};}catch{return {};}};
@@ -110,7 +111,7 @@ export function parentCenterAPI(d){
   const r=await fetch(ROOT+'parkur-word-pool-v1.json');if(!r.ok)throw Error('Görsel listesi alınamadı.');
   const raw=await r.json(),rows=new Map();
   for(const [code,w] of Object.entries(raw))if(/^\d{4}$/.test(code)&&w.path==='512/'+code+'.webp'){
-   const key=norm(w.en)+'|'+norm(w.tr);if(!rows.has(key))rows.set(key,IMAGE_ROOT+code+'.webp');
+   const key=norm(w.en)+'|'+norm(w.tr);if(!rows.has(key))rows.set(key,(reviewedImages.has(code)?ROOT+'assets/word-images/review-dec23/':IMAGE_ROOT)+code+'.webp');
   }
   manifestCache={at:Date.now(),rows};return rows;
  }
@@ -125,7 +126,7 @@ export function parentCenterAPI(d){
   if(settings.content==='patterns')words=words.filter(w=>w.en.trim().split(/\s+/).length>=3);
   if(settings.content==='words')words=words.filter(w=>w.en.trim().split(/\s+/).length<3);
   const map=await images();
-  words=words.map(w=>({...w,image:map.get(norm(w.en)+'|'+norm(w.tr))||null,audio:voiceURL(w.en)}));
+  words=words.map(w=>({...w,image:map.get(norm(w.en)+'|'+norm(w.tr))||null,audio:voiceURL(w.en,w.tr)}));
   if(settings.types?.some(t=>['listen','speak'].includes(t)))words=words.filter(w=>w.audio);
   if(settings.types?.includes('image')){
    words=words.filter(w=>w.grade===Number(student.class_no)&&w.image);

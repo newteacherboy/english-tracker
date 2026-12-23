@@ -7,11 +7,19 @@ export function normalizeStop(row){
  const grade=Math.floor((n-200000)/10000),unit=Math.floor((n%10000)/100);
  return {...row,level_no:n,class_no:grade>=1&&grade<=10?grade:row.class_no,unit_no:grade>=1&&grade<=10&&unit>=1&&unit<=20?unit:row.unit_no};
 }
-export function voiceURL(text){
+// Extracts from existing lesson recordings. "Close" (near) keeps its unvoiced s.
+const reviewedAudio=new Set(["en-b8bafa96be8b38fe","en-b9fe97cbd69b421c","en-5d827f2e52c1f228","en-2ba96197448d191f","en-ba2d97cbd6c2b2de","en-ddf02fd4e85b5ef0","en-ba429acbd6d51401"]);
+function reviewedClip(id,tr){
+ if(!reviewedAudio.has(id))return null;
+ if(id==='en-b8bafa96be8b38fe'&&String(tr||'').trim().toLocaleLowerCase('tr').startsWith('yakın'))return null;
+ return 'https://app.dijimedu.com/ingilizce/assets/voice/review-dec23/'+id+'.mp3';
+}
+export function voiceURL(text,tr){
  const value=String(text||'').normalize('NFC').replace(/[’‘]/g,"'").replace(/\s+/g,' ').trim().toLowerCase();
  let hash=14695981039346656037n;
  for(const c of 'en|'+value)hash=BigInt.asUintN(64,(hash^BigInt(c.codePointAt(0)))*1099511628211n);
  const id='en-'+hash.toString(16).padStart(16,'0');
+ const clip=reviewedClip(id,tr);if(clip)return clip;
  return known.has(id)?'https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/ses/v1/English/'+id+'.mp3':null;
 }
 // Keep the four-word school route and its mixed stops identical to app-js/i24-oku.js.
