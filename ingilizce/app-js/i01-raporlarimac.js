@@ -2549,21 +2549,13 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
                     return false;
                 }
 
-                function dmStarterAvatarId(isim) {
-            // A stable pseudo-random assignment: the same member has the same starter
-            // portrait on every screen/device until they explicitly choose an avatar.
-            const name = String(isim || '').trim().normalize('NFKC').toLocaleLowerCase('tr-TR');
-            if (!name) return 'free-1';
-            let hash = 2166136261;
-            for (let i = 0; i < name.length; i++) hash = Math.imul(hash ^ name.charCodeAt(i), 16777619);
-            return ['free-1','free-2','free-3','free-4','free-5','free-6','boy','girl'][(hash >>> 0) % 8];
+                function dmStarterAvatarId() {
+            // A neutral mascot is only a display fallback, never an earned or selected avatar.
+            return 'free-1';
         }
         function dmStarterAvatar(isim, px = 48) {
-            const id = dmStarterAvatarId(isim);
-            const papi = id.startsWith('free-');
-            const src = papi ? 'avatar-assets/papi/' + id + '.webp' : 'avatar-assets/head-' + id + '-v3.webp';
-            const size = Math.max(1, Math.min(512, Number(px) || 48));
-            return '<img class="' + (papi ? 'dm-papi-avatar ' : '') + 'dm-starter-avatar" src="' + src + '" width="' + size + '" height="' + size + '" alt="" decoding="async" style="display:inline-block;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;vertical-align:middle">';
+            const size = Math.round(Math.max(1, Math.min(512, Number(px) || 48)));
+            return '<img class="dm-papi-avatar dm-starter-avatar" src="avatar-assets/papi/' + dmStarterAvatarId() + '.webp" width="' + size + '" height="' + size + '" alt="Varsayılan Papi" decoding="async" style="display:inline-block;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;vertical-align:middle">';
         }
         window.dmStarterAvatar = dmStarterAvatar;
 

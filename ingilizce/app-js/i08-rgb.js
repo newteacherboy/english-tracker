@@ -283,9 +283,7 @@ function odulUret(k, o) {
   /* ================= PROFİL KARAKTERİ ================= */
 
   const basePortrait=window.karakterSvg;
-  window.dmStarterAvatar=function(name,px){
-    return '<span role="img" aria-label="Profil" style="display:inline-grid;place-items:center;width:'+Math.min(512,Number(px)||48)+'px;aspect-ratio:1;background:#e5e1fa;color:#423889;border-radius:50%">◉</span>';
-  };
+  // Keep the shared starter portrait; never replace it with a placeholder glyph.
   window.karakterSvg=function(name,px,profile){
     return basePortrait?.(name,px,profile)||window.dmStarterAvatar(name,px);
   };
