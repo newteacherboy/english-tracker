@@ -540,10 +540,6 @@ html[data-dm-theme=night] #tab-dunya .dm-parkur-wallet [data-pw-value]{color:#f6
 #tab-dunya .dm-parkur-wallet .dm-lab-capsule .dm-lab-b{inset:25% 9% 53%;background:linear-gradient(#ffb2be,#ff557b);border-radius:8px;box-shadow:0 2px #b63760;transform-origin:50% 90%;animation:dmLabLid 3.5s infinite}
 #tab-dunya .dm-parkur-wallet .dm-lab-capsule .dm-lab-c:before,#tab-dunya .dm-parkur-wallet .dm-lab-capsule .dm-lab-c:after{inset:9% 50% 70% 16%;border-radius:65% 60% 0 60%;background:linear-gradient(#fff0a2,#f7c443);transform:rotate(24deg)}
 #tab-dunya .dm-parkur-wallet .dm-lab-capsule .dm-lab-c:after{inset:9% 16% 70% 50%;border-radius:60% 65% 60% 0;transform:rotate(-24deg)}
-#tab-dunya .dm-parkur-wallet .dm-lab-radar .dm-lab-a{inset:7%;border-radius:50%;background:radial-gradient(circle,#214c7c,#152647 76%);border:2px solid #7fbfff;box-shadow:0 0 5px #7fafff}
-#tab-dunya .dm-parkur-wallet .dm-lab-radar .dm-lab-b{inset:17%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 250deg,#56f5e440 280deg,#7cf9ee 359deg);animation:dmLabRotate 3.8s linear infinite}
-#tab-dunya .dm-parkur-wallet .dm-lab-radar .dm-lab-c{inset:29%;border-radius:50%;border:1px dashed #9de9e6;box-shadow:0 0 0 5px #70e4fb23}
-#tab-dunya .dm-parkur-wallet .dm-lab-radar .dm-lab-c:before{inset:6% 0 auto auto;width:25%;height:25%;background:#e1ffbd;border-radius:50%;box-shadow:0 0 5px #abffab;animation:dmLabPulse 1.8s infinite}
 
 #tab-dunya .dm-parkur-wallet .dm-lab-ingot .dm-lab-a:after{inset:-20% 30%;background:#fff9;animation:dmLabShine 4s infinite}
 @media(prefers-reduced-motion:reduce){#tab-dunya .dm-parkur-wallet .dm-lab-art *,#tab-dunya .dm-parkur-wallet .dm-lab-art *::before,#tab-dunya .dm-parkur-wallet .dm-lab-art *::after{animation:none!important}}

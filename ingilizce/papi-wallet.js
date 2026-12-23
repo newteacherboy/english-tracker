@@ -14,7 +14,7 @@ function addLabIcon(button,kind){
  icon.className='dm-lab-art dm-lab-'+kind;
  icon.setAttribute('aria-hidden','true');
  icon.innerHTML='<i class="dm-lab-a"></i><i class="dm-lab-b"></i><i class="dm-lab-c"></i><span class="dm-lab-spark">✦</span>';
- if(kind==='radar')button.append(icon);else button.prepend(icon);
+ button.prepend(icon);
 }
 addLabIcon(buttons.energy,'potion');
 addLabIcon(buttons.gold,'ingot');
@@ -37,13 +37,14 @@ function run(){
  hud.setAttribute('aria-label','Enerji, altın, günlük enerji hediyesi ve bildirimler');
  buttons.xp.hidden=true;
  if(hud.parentElement!==host){detach();host.prepend(hud);host.classList.add('dm-has-wallet');window.dispatchEvent(new Event('resize'));}
- const dailyVisible=!!window.DijiDailyGift&&!window.dmGuestMode&&!['teacher','dijimedu_demo'].includes(String(aktifOgrenciAdi).toLowerCase())&&!window.dmTeacherPortalMode&&(!window.siniftaOynananOgrenci);
+ const personal=!window.dmGuestMode&&!['teacher','dijimedu_demo'].includes(String(aktifOgrenciAdi).toLowerCase())&&!window.dmTeacherPortalMode&&(!window.siniftaOynananOgrenci);
+ const dailyVisible=personal&&!!window.DijiDailyGift;
  if(dailyVisible){daily.hidden=false;if(daily.parentElement!==hud)hud.append(daily);}else{daily.remove();}
- const bellVisible=dailyVisible&&!!window.dmNotificationCenter;
+ const bellVisible=personal&&!!window.dmNotificationCenter;
  if(bellVisible)window.dmNotificationCenter.mount(hud);else window.dmNotificationCenter?.detach();
  hud.classList.toggle('dm-has-daily-streak',dailyVisible);hud.classList.toggle('dm-has-center',bellVisible);window.DijiDailyGift?.decorateButton(daily);if(dailyVisible)window.DijiDailyGift?.onParkurVisible();
  if(dailyVisible)addLabIcon(daily,'capsule');
- if(bellVisible)addLabIcon(hud.querySelector('.dm-center-bell'),'radar');
+
  const y=typeof yo==='undefined'?{}:yo||{},level=window.dmProgression?.level?.()||1;
  const energy=window.genelEnerjiKalan,held=key=>window.dmRewardFx?.held?.(key)||0;
  const displayedEnergy=energy==null?null:finite(energy-held('energy'));
