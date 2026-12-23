@@ -228,6 +228,55 @@
  const C=window.Capacitor;
  if(!C?.isNativePlatform?.()||!C.isPluginAvailable?.('PushNotifications')||window.dmSmartboardMode)return;
  const push=C.Plugins?.PushNotifications||C.registerPlugin('PushNotifications');
+ // Teacher devices are registered only from a verified native teacher session.
+ const teacherSession=()=>{
+  try{
+   const info=JSON.parse(sessionStorage.getItem('dm_tp_session')||'null');
+   return window.dmTeacherPortalMode&&!window.dmSmartboardMode&&!info?.smartboard?info?.teacherToken||'':'';
+  }catch{return ''}
+ };
+ let device='',registered='',listening=null,requesting=false,waitingUntil=0;
+ async function bindDevice(session,value,action='register'){
+  if(!session||teacherSession()!==session||!value)return;
+  const stamp=session+'|'+value;
+  if(action==='register'&&stamp===registered)return;
+  try{
+   const res=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/teacher-push',{
+    method:'POST',headers:{'Content-Type':'application/json','x-diji-token':session},
+    body:JSON.stringify({action,token:value,platform:C.getPlatform()}),signal:AbortSignal.timeout(12000)
+   });
+   if(res.ok&&teacherSession()===session)registered=action==='register'?stamp:'';
+  }catch{}
+ }
+ async function syncTeacher(){
+  const session=teacherSession();
+  if(!session||document.hidden||requesting)return;
+  requesting=true;
+  try{
+   const {receive}=await push.checkPermissions();
+   if(session!==teacherSession())return;
+   if(receive!=='granted'){if(device&&registered)await bindDevice(session,device,'unregister');return}
+   if(!listening)listening=push.addListener('registration',t=>{
+    device=String(t?.value||'');waitingUntil=0;
+    if(teacherSession())void bindDevice(teacherSession(),device);
+   });
+   await listening;
+   if(session!==teacherSession())return;
+   if(device)return await bindDevice(session,device);
+   if(Date.now()<waitingUntil)return;
+   waitingUntil=Date.now()+15000;
+   if(C.getPlatform()==='android'&&push.createChannel)await push.createChannel({id:'genel',name:'DijiMedu',importance:3,visibility:1}).catch(()=>{});
+   if(session===teacherSession())await push.register();
+  }catch{waitingUntil=0;listening=null}finally{requesting=false}
+ }
+ const syncSoon=()=>setTimeout(syncTeacher,350);
+ document.addEventListener('dm:teacher-account-status',syncSoon);
+ document.addEventListener('dm:teacher-home-visible',syncSoon);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncSoon()});
+ window.addEventListener('online',syncSoon);
+ window.addEventListener('focus',syncSoon);
+ document.addEventListener('dm:logout',()=>{registered='';device=''});
+ syncSoon();
  const key='dm.teacher.notification.offer.v1';
  let panel,checking=false,busy=false,shown=false;
  const visible=()=>window.dmTeacherPortalMode&&!document.hidden&&document.body.classList.contains('tp-home-active')&&!window.dmSmartboardMode;
@@ -237,7 +286,7 @@
   const denied=status==='denied';
   panel.querySelector('p').textContent=denied
    ?(C.getPlatform()==='ios'?'Ayarlar → Bildirimler → DijiMedu bölümünde Bildirimlere İzin Ver’i aç.':'Ayarlar → Uygulamalar → DijiMedu → Bildirimler bölümünden bildirimlere izin ver.')
-   :'DijiMedu duyurularını bu cihazda almak için bildirimlere izin ver.';
+   :'Her gün 09.30, 13.00 ve 21.00’de öğretmen panelinden ders ve etkinlik önerileri al.';
   panel.querySelector('.accept').textContent=denied?'Anladım':'Bildirimlere izin ver';
   panel.querySelector('.later').hidden=denied;
   panel.querySelector('.accept').onclick=async()=>{
@@ -249,7 +298,7 @@
     let {receive}=await push.checkPermissions();
     if(current!==panel||!visible())return close();
     if(/^prompt/.test(receive))({receive}=await push.requestPermissions());
-    if(current===panel){if(receive==='granted')close();else paint('denied')}
+    if(receive==='granted'){close();void syncTeacher()}else if(current===panel)paint('denied')
    }catch{if(panel===current)paint('denied')}finally{busy=false}
   };
  }
