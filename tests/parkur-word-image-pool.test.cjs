@@ -76,7 +76,11 @@ test('All 2997 stored pairs resolve to their own case-correct bilingual artwork'
  const failures=[];
  for(const [id,word] of Object.entries(manifest)){
   const url=await pool.resolve(word.en,word.tr,512);
-  if(!url?.endsWith('/512/'+id+'.webp'))failures.push([id,url]);
+  if(url==='assets/word-images/review-dec23/'+id+'.webp'){
+   assert.equal(pool.localArt(word.en,word.tr),url);
+   assert.equal(await pool.resolve(word.en,word.tr,256),url);
+   assert.equal(fs.readFileSync(path.join(__dirname,'../ingilizce',url)).toString('ascii',8,12),'WEBP');
+  }else if(!url?.endsWith('/512/'+id+'.webp'))failures.push([id,url]);
  }
  assert.deepEqual(failures,[]);
  for(const [en,tr,id] of [['there are','var (çoğul)','2682'],['There are','var (çoğul)','2683'],['there is','var (tekil)','2690'],['There is','var (tekil)','2691']]){
@@ -148,4 +152,19 @@ test('New vocabulary cards use their own artwork in both sizes', async () => {
    assert.ok(fs.existsSync(path.join(__dirname,'../ingilizce',asset)));
   }
  }
+});
+
+test('Reviewed cards keep the meaning in both languages',async()=>{
+ const m=require('../ingilizce/parkur-word-pool-v1.json');
+ const p=setup(async()=>({ok:true,json:async()=>m}));
+ for(const id of ['0857','1571','1973','2048','2430','2452','2841']){
+  const {en,tr}=m[id],url=await p.resolve(en,tr);
+  assert.equal(url,'assets/word-images/review-dec23/'+id+'.webp');
+  assert.equal(p.localArt(en,tr),url);
+ }
+ assert.equal(await p.resolve('surf the Net','internette gezinmek'),await p.resolve('surf the internet','internette gezinmek'));
+ for(const [en,a,b] of [['water','su','sulamak'],['land','kara','iniş yapmak'],['rock','kaya','rock müziği'],['look','görünüş','bakmak']]){
+  assert.notEqual(await p.resolve(en,a),await p.resolve(en,b));
+ }
+ assert.equal(await p.resolve('Draw a cat!','Bulaşıkları yıka!'),null);
 });

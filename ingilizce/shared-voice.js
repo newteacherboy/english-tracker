@@ -1,6 +1,13 @@
 /* Generated manifest: 18,048 verified objects, voice v1. Do not infer IDs from unverified text. */
 (function(win){
 'use strict';
+// Extracts from existing lesson recordings. "Close" (near) keeps its unvoiced s.
+const reviewedAudio=new Set(["en-b8bafa96be8b38fe","en-b9fe97cbd69b421c","en-5d827f2e52c1f228","en-2ba96197448d191f","en-ba2d97cbd6c2b2de","en-ddf02fd4e85b5ef0","en-ba429acbd6d51401"]);
+function reviewedClip(id,tr){
+ if(!reviewedAudio.has(id))return null;
+ if(id==='en-b8bafa96be8b38fe'&&String(tr||'').trim().toLocaleLowerCase('tr').startsWith('yakın'))return null;
+ return 'https://app.dijimedu.com/ingilizce/assets/voice/review-dec23/'+id+'.mp3';
+}
 function createSharedVoice(win,ids){
  const base="https://nxfqlutulxqzqgwewssd.supabase.co/storage/v1/object/public/ses/v1/";
  const known=new Set(ids);let active=null,poolAudio=null,unlocked=false;
@@ -35,8 +42,9 @@ function createSharedVoice(win,ids){
   for(const c of lang+"|"+normalized)hash=BigInt.asUintN(64,(hash^BigInt(c.codePointAt(0)))*1099511628211n);
   return lang+"-"+hash.toString(16).padStart(16,"0");
  }
- function urlFor(text,lang){
+ function urlFor(text,lang,tr){
   const id=audioId(text,lang);
+  const clip=reviewedClip(id,tr);if(clip)return clip;
   if(known.has(id))return base+(id.startsWith("tr-")?"Turkish/":"English/")+id+".mp3";
   if(!id?.startsWith("tr-"))return null;
   // Only equivalent Turkish text: initial dotted-I capitalization and optional terminal punctuation.
@@ -67,7 +75,7 @@ function createSharedVoice(win,ids){
  function play(u){
   if(!u)return false;
   try{if(win.localStorage?.getItem("dmSharedVoiceDisabled")==="1")return false;}catch{}
-  const url=urlFor(String(u.text||""),u.lang);
+  const url=urlFor(String(u.text||""),u.lang,u.dmTranslation);
   const audio=url?getAudio():null;
   if(!url||!audio)return false;
   cancel();

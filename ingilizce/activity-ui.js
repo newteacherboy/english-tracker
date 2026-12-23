@@ -680,7 +680,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const clear=()=>document.removeEventListener('dm:logout',close);
    try{
     const [game]=await Promise.all([
-     import('./teacher-listen-pick.js?v=2'),
+     import('./teacher-listen-pick.js?v=3'),
      window.DMTeacherActivityVocabulary||import('./teacher-activity-vocabulary.js?v=3')
     ]);
     await game.open(()=>active&&window.dmTeacherPortalMode);
