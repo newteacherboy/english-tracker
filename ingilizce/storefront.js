@@ -15,7 +15,7 @@
   const allowed = code => window.dmProgression?.allowed(code) !== false;
   function button(label, attrs = '', disabled = false) { return `<button type="button" class="ds-buy" ${attrs} ${disabled && !(label === 'Altın eksik' && window.DijiReklam?.reklamGosterilsinMi()) ? 'disabled' : ''} ${label === 'Altın eksik' ? 'data-ad-shortage' : ''}>${label}</button>`; }
   function header() {
-    return `<header class="ds-header"><div class="ds-heading">${art('bag')}<div><h1>Mağaza</h1><p>Papi avatarlarını keşfet, enerjini yenile.</p></div></div><button type="button" class="ds-wallet" data-ds="energy" aria-label="Altın bakiyen ${gold()} · enerji paketlerine git">${money(gold())}<span class="ds-plus">+</span></button></header>`;
+    return `<header class="ds-header"><div class="ds-heading">${art('bag')}<div><h1>Mağaza</h1><p>Karakterini giydir, enerjini yenile.</p></div></div><button type="button" class="ds-wallet" data-ds="energy" aria-label="Altın bakiyen ${gold()} · enerji paketlerine git">${money(gold())}<span class="ds-plus">+</span></button></header>`;
   }
   function energy() {
     const current = Number(window.genelEnerjiKalan || 0), capacity = Number(window.genelEnerjiMax || 30);
