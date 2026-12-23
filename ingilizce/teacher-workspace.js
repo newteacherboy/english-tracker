@@ -202,6 +202,13 @@ let dmWorksheetStyle,dmWorksheetAssets,dmThemePackAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
  return !!teacherToken&&window.dmTeacherPortalMode&&token()===teacherToken;
 }
+async function dmExamRequest(ownerToken,operation,payload={}){
+ const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_exam_bank',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':'Sınav havuzuna erişilemedi.');
+ return result;
+}
 async function dmGeneratedWork(ownerToken,operation,fields={}){
  const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
  const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_generated_work',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,...fields})});
@@ -340,10 +347,22 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack')});
    }));
-   content.append(card('Akıllı Sınav Üretici','Pilot · 5. sınıf yazılı provası ve puanlama anahtarı','📋',()=>{
+   content.append(card('Akıllı Sınav Üretici','Premium Pro · 5–12. sınıf yazılı, dinleme ve konuşma','📋',async()=>{
+    const access=await dmExamRequest(ownerToken,'list');
+    if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    frame.src=new URL('teacher-exam.html',document.baseURI).href;
+    const url=new URL('teacher-exam.html',document.baseURI).href;
+    frame.onload=()=>{
+     const child=frame.contentWindow;
+     if(!isOwner()||child.location.href!==url)return;
+     child.bankRequest=async(operation,payload)=>{
+      if(!isOwner()||!dialog.open||!frame.isConnected||child.location.href!==url)throw Error('Oturum kapandı');
+      return dmExamRequest(ownerToken,operation,payload);
+     };
+     child.sync('list',{},access);
+    };
+    frame.src=url;
     frame.style.cssText='border:0;width:100%;height:100%;min-height:50vh';
     title.textContent='Akıllı Sınav Üretici';
     back.onclick=()=>{if(isOwner())menu();else dialog.close();};
@@ -1023,3 +1042,4 @@ document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshContentAccess();refresh(true);}});
 refresh(true);
 })();
+
