@@ -2549,13 +2549,23 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
                     return false;
                 }
 
-                function dmStarterAvatarId() {
-            // A neutral mascot is only a display fallback, never an earned or selected avatar.
-            return 'free-1';
+                function dmStarterAvatarId(isim) {
+            // Stable visual assignment only: does not infer or save a student's gender.
+            const key=String(isim||'').trim().normalize('NFKC').toLocaleLowerCase('tr-TR');
+            let hash=2166136261;
+            for(let i=0;i<key.length;i++) hash=Math.imul(hash^key.charCodeAt(i),16777619);
+            return (hash>>>0)%2?'girl':'boy';
         }
         function dmStarterAvatar(isim, px = 48) {
             const size = Math.round(Math.max(1, Math.min(512, Number(px) || 48)));
-            return '<img class="dm-papi-avatar dm-starter-avatar" src="avatar-assets/papi/' + dmStarterAvatarId() + '.webp" width="' + size + '" height="' + size + '" alt="Varsayılan Papi" decoding="async" style="display:inline-block;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;vertical-align:middle">';
+            const id=dmStarterAvatarId(isim),c=id==='girl'?'k':'e';
+            try {
+              if(window.avatarSVG&&window.KA_VARSAYILAN?.[c]){
+                const svg=window.avatarSVG(window.KA_VARSAYILAN[c],'c',size,c);
+                if(svg.startsWith('<svg '))return svg.replace('<svg ','<svg class="dm-starter-avatar" ');
+              }
+            }catch{}
+            return '<img class="dm-starter-avatar" src="avatar-assets/head-' + id + '-v3.webp" width="' + size + '" height="' + size + '" alt="Varsayılan karakter" decoding="async" style="display:inline-block;max-width:100%;height:auto;aspect-ratio:1;object-fit:cover;border-radius:50%;vertical-align:middle">';
         }
         window.dmStarterAvatar = dmStarterAvatar;
 

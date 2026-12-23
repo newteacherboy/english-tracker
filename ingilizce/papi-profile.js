@@ -4,13 +4,27 @@
  const token=()=>localStorage.getItem('ing_token');
  const levels=[5,10,20,30,40,41,51,61,71,81,91,100];
  let dialog,preparingOwner='',nextPreparation=0;
- const current=()=>state()?.karakter?.cins?'character':'';
+ const current=()=>['k','e'].includes(state()?.karakter?.cins)?'character':'';
  const markup=()=>'';
+ async function selectCharacter(gender,owner=account(),key=token()){
+  if(!['k','e'].includes(gender)||!owner||!key||owner!==account()||key!==token())throw Error('Geçerli karakter seçimi gerekli.');
+  const valid=()=>owner===account()&&key===token();
+  await window.dmMemberSaveReady?.(owner);if(!valid())throw Error('Hesap değişti.');
+  const request=()=>window.supabaseClient.rpc('dm_profile_character_select',{p_token:key,p_gender:gender});
+  let result=await request();
+  if(result.error&&/hesabının yüklenmesini/i.test(result.error.message||'')&&window.yoHemenKaydet){await window.yoHemenKaydet(true);if(!valid())throw Error('Hesap değişti.');result=await request()}
+  if(!valid())throw Error('Hesap değişti.');
+  if(result.error||result.data?.karakter?.cins!==gender)throw Error('Karakter kaydedilemedi. Tekrar dene.');
+  const y=state();y.karakter=result.data.karakter;y.profilKrk='';window.dmApplyRewardState?.(result.data,owner);
+  try{localStorage.setItem('ing_yo_'+owner,JSON.stringify(state()))}catch{}
+  window.dmLegendChosen?.(0);window.yoAvatarUygula?.();document.dispatchEvent(new Event('dm:papi-avatar-changed'));
+  return true;
+ }
  function open(mode='profile'){
   const owner=account(),key=token();
   if(!state()||!owner||!key||dialog?.open||window.dmGuestMode||window.dmTeacherPortalMode||owner.toLowerCase()==='teacher'||(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci))return;
   const first=!current(),intro=first&&!state().dmPapiIlkTanitim;
-  let gender=state().karakter?.cins||'',choice=0,busy=false,changed=false;
+  let gender=current()?state().karakter.cins:'',choice=0,busy=false,changed=false;
   const panel=dialog=document.createElement('dialog');
   panel.dataset.owner=owner;panel.className='journey-picker';panel.setAttribute('aria-labelledby','jpTitle');
   panel.innerHTML=`<style>
@@ -42,22 +56,26 @@
   .journey-picker output{font-size:14px;text-align:center}
   .journey-picker .jp-first{grid-template-columns:1fr 1fr}
   .journey-picker .jp-first svg{max-height:155px}
+  .journey-picker .jp-genders{grid-template-columns:1fr 1fr;margin-bottom:14px}
+  .journey-picker .jp-genders svg{height:min(14dvh,92px);width:min(14dvh,92px)}
+  .journey-picker .jp-genders button{padding:9px 5px}
   @media(max-height:510px){.journey-picker article{gap:6px}.journey-picker .jp-hero{display:none}}
-  </style><article><header id="jpTitle">${first?'Karakterini seç':'<button data-back aria-label="Geri">‹</button>Profil resmim'}</header><div class="jp-hero"><div class="jp-face"></div></div><div class="jp-scroll">${first?'<div class="jp-grid jp-first"></div>':'<div class="jp-row"><button data-character><span></span>Karakterim</button><button data-edit>Karakteri düzenle</button></div><div class="jp-row"><strong>Efsaneler Yolculuğu</strong><button data-all>Tümünü gör ›</button></div><div class="jp-grid"></div>'}</div><output role="status"></output><button data-save></button></article>`;
-  const $=s=>panel.querySelector(s),grid=$('.jp-grid'),status=$('output'),save=$('[data-save]');
+  </style><article><header id="jpTitle">${first?'Karakterini seç':'<button data-back aria-label="Geri">‹</button>Profil resmim'}</header><div class="jp-hero"><div class="jp-face"></div></div><div class="jp-scroll">${first?'<div class="jp-grid jp-first"></div>':'<div class="jp-row"><strong>Karakterim</strong><button data-edit>Karakteri düzenle</button></div><div class="jp-grid jp-genders"></div><div class="jp-row"><strong>Efsaneler Yolculuğu</strong><button data-all>Tümünü gör ›</button></div><div class="jp-grid"></div>'}</div><output role="status"></output><button data-save></button></article>`;
+  const $=s=>panel.querySelector(s),grid=first?$('.jp-first'):panel.querySelector('.jp-scroll > .jp-grid:last-child'),status=$('output'),save=$('[data-save]');
   const valid=()=>owner===account()&&key===token()&&panel.open;
   const character=(g=gender)=>g?window.avatarSVG({...window.KA_VARSAYILAN[g],...(g===state().karakter?.cins?state().karakter.s:{})},'c',175,g):'Kız veya erkek';
   function draw(){
    $('.jp-face').innerHTML=choice?window.legendFace(choice):character();
-   panel.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(first?b.dataset.choice===gender:+b.dataset.choice===choice)));
+   panel.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.choice===choice)));
+   panel.querySelectorAll('[data-gender]').forEach(b=>b.setAttribute('aria-pressed',String(!choice&&b.dataset.gender===gender)));
    save.disabled=busy||!gender;save.textContent=busy?'Kaydediliyor…':first?'Seç ve başla':'Profilimde kullan';
   }
   function add(value,art,label){
    const b=document.createElement('button');b.dataset.choice=value;b.innerHTML=art+'<b>'+label+'</b>';grid.append(b);
   }
-  if(first){add('k',character('k'),'Kız karakter');add('e',character('e'),'Erkek karakter')}
-  else{
-   $('[data-character]').dataset.choice=0;$('[data-character] span').innerHTML=character();
+  const genders=first?grid:$('.jp-genders');
+  for(const [g,label] of [['k','Kız karakter'],['e','Erkek karakter']]){const b=document.createElement('button');b.type='button';b.dataset.gender=g;b.innerHTML=character(g)+'<b>'+label+'</b>';genders.append(b)}
+  if(!first){
    $('[data-back]').onclick=()=>{if(!busy)panel.close()};
    $('[data-edit]').onclick=()=>{if(!busy){panel.close();window.dmCharacterBuilder.open()}};
    $('[data-all]').onclick=()=>{if(!busy){panel.close();window.dmLegendsOpen()}};
@@ -65,7 +83,7 @@
    for(const n of levels)if(n<=level)add(n,window.legendFace(n,'min(22vw,12dvh,105px)'),'Seviye '+n);
    if(!grid.children.length)grid.textContent='İlk avatarın 5. seviyede açılır.';
   }
-  panel.onclick=e=>{const b=e.target.closest('[data-choice]');if(!b||busy)return;changed=true;if(first)gender=b.dataset.choice;else choice=+b.dataset.choice;status.textContent='';draw()};
+  panel.onclick=e=>{const b=e.target.closest('[data-choice],[data-gender]');if(!b||busy)return;changed=true;if(b.dataset.gender){gender=b.dataset.gender;choice=0}else choice=+b.dataset.choice;status.textContent='';draw()};
   panel.oncancel=e=>{if(first||busy)e.preventDefault()};
   panel.onclose=()=>{panel.remove();if(dialog===panel)dialog=null};
   document.body.append(panel);panel.showModal();draw();
@@ -76,21 +94,15 @@
    if(!valid()||busy||!gender)return;
    busy=true;draw();
    try{
-    if(first){
-     await window.dmMemberSaveReady?.(owner);if(!valid())return;
-     const request=()=>fetch(apiURL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({islem:'papiAvatar',ogrenci:owner,t:key,action:'start_'+gender,avatar:'character'})});
-     let response=await request();
-     if(response.status===409&&window.yoHemenKaydet){await window.yoHemenKaydet(true);if(!valid())return;response=await request()}
-     const data=await response.json();if(!valid())return;
-     if(!response.ok||!data.ok||!data.yo?.karakter?.cins)throw Error(data.mesaj||'Karakter kaydedilemedi.');
-     state().karakter=data.yo.karakter;window.dmApplyRewardState?.(data.yo,owner);
+    if(!choice){
+     await selectCharacter(gender,owner,key);if(!valid())return;
     }else{
      const {data,error}=await window.supabaseClient.rpc('dm_legend_select',{p_token:key,p_level:choice});
      if(!valid())return;
      if(error||data!==choice)throw Error('Profil resmi kaydedilemedi. Tekrar dene.');
      window.dmLegendChosen(choice);
     }
-    window.yoAvatarUygula?.();document.dispatchEvent(new Event('dm:papi-avatar-changed'));window.dmStoreFront?.refresh?.();panel.close();
+    if(choice){window.yoAvatarUygula?.();document.dispatchEvent(new Event('dm:papi-avatar-changed'));}window.dmStoreFront?.refresh?.();panel.close();
     if(intro)document.dispatchEvent(new Event('dm:first-character-chosen'));
    }catch(e){status.textContent=e.message||'Tekrar dene.'}finally{busy=false;if(valid())draw()}
   };
@@ -113,5 +125,5 @@
     if (dialog?.open && dialog.dataset.owner !== account()) dialog.close();
   });
   document.addEventListener('dm:logout', () => { if (dialog?.open) dialog.close(); });
-  window.dmPapiProfile = {open, start, markup, current};
+  window.dmPapiProfile = {open, start, markup, current, selectCharacter};
 })();

@@ -14,6 +14,7 @@ window.legendFace=face;
 if(document.getElementById('hero'))return;
 const selector='[data-dm-avatar],#userAvatarLetter';
 let viewer='',epoch=0,timer=0,waiting=false;
+let activeBatch=new Set();
 const cache=new Map(),pending=new Set();
 const who=()=>typeof aktifOgrenciAdi==='string'?aktifOgrenciAdi:'';
 const nameOf=node=>node.id==='userAvatarLetter'?who():node.dataset.dmAvatar;
@@ -22,15 +23,30 @@ function sync(){
  let t=localStorage.getItem('ing_token')||'';
  if(t!==viewer){viewer=t;epoch++;cache.clear();pending.clear()}
 }
+function updateCharacter(node,name,entry){
+ if(!name||!entry||!entry.character||!['k','e'].includes(entry.character.cins))return;
+ const old=node.querySelector(':scope > .dm-starter-avatar, :scope > .dm-synced-character, :scope > svg[aria-label="Karakter"]');
+ if(!old)return;
+ const character=entry.character,key=JSON.stringify(character);
+ if(old.dataset.dmPortraitKey===key)return;
+ const size=Math.max(1,Math.min(512,Number(old.getAttribute('width'))||Math.round(node.getBoundingClientRect().width)||48));
+ const html=window.karakterSvg?.(name,size,{karakter:character});
+ if(!html||!html.startsWith('<svg ' )||html.includes('dm-starter-avatar'))return;
+ const tmp=document.createElement('span');tmp.innerHTML=html;
+ const portrait=tmp.firstElementChild;if(!portrait)return;
+ portrait.classList.add('dm-synced-character');portrait.dataset.dmPortraitKey=key;
+ old.replaceWith(portrait);
+}
 function update(node){
  const name=nameOf(node),entry=cache.get(name),n=entry?.n||0;
+ updateCharacter(node,name,entry);
  const old=node.querySelector(':scope > .lp-face');
  if(!n||!old||node.dataset.papiLevel!==String(n)){
   if(old){watch.unobserve(old);old.remove()}
   node.classList.toggle('lp-owner',!!n);node.dataset.papiLevel=String(n);
   if(n){node.insertAdjacentHTML('beforeend',face(n));watch.observe(node.lastElementChild)}
  }
- if(viewer&&name&&(!entry||Date.now()>entry.expiry)){pending.add(name);if(!timer&&!waiting)timer=setTimeout(fetchBatch,55)}
+ if(viewer&&name&&!activeBatch.has(name)&&(!entry||Date.now()>entry.expiry)){pending.add(name);if(!timer&&!waiting)timer=setTimeout(fetchBatch,55)}
 }
 window.dmResetLegend=async()=>{
  const t=localStorage.getItem('ing_token');if(!t)return;
@@ -42,17 +58,17 @@ function refresh(){sync();document.querySelectorAll(selector).forEach(update)}
 async function fetchBatch(){
  timer=0;sync();if(!viewer||!pending.size||!window.supabaseClient?.rpc)return;
  const batch=[...pending].slice(0,100),version=epoch;
- batch.forEach(n=>pending.delete(n));waiting=true;
+ batch.forEach(n=>pending.delete(n));waiting=true;activeBatch=new Set(batch);
  try{
-  const {data,error}=await window.supabaseClient.rpc('dm_legend_portraits',{p_token:viewer,p_names:batch});
+  const {data,error}=await window.supabaseClient.rpc('dm_profile_portraits',{p_token:viewer,p_names:batch});
   sync();if(error||version!==epoch)return;
-  const choices=new Map(data.map(a=>[a.name,a.milestone]));
-  for(const name of batch)cache.set(name,{n:choices.get(name)||0,expiry:Date.now()+90000});
+  const choices=new Map((data||[]).map(a=>[a.name,a]));
+  for(const name of batch){const row=choices.get(name);const n=levels.includes(Number(row?.milestone))?Number(row.milestone):0;cache.set(name,{n,character:row?.karakter||null,expiry:Date.now()+90000});}
   document.querySelectorAll(selector).forEach(node=>{if(batch.includes(nameOf(node)))update(node)});
- }finally{waiting=false;if(pending.size&&!timer)timer=setTimeout(fetchBatch,55)}
+ }catch{}finally{waiting=false;activeBatch.clear();if(pending.size&&!timer)timer=setTimeout(fetchBatch,55)}
 }
 window.dmLegendChosen=n=>{
- sync();epoch++;cache.set(who(),{n,expiry:Date.now()+90000});refresh()
+ sync();epoch++;const character=typeof yo!=='undefined'?yo?.karakter:null;cache.set(who(),{n,character,expiry:Date.now()+90000});refresh()
 };
 new MutationObserver(rs=>{
  sync();
