@@ -222,3 +222,74 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();
+
+/* Teacher home: OS permission only. Never register a classroom session as a student. */
+(()=>{
+ const C=window.Capacitor;
+ if(!C?.isNativePlatform?.()||!C.isPluginAvailable?.('PushNotifications')||window.dmSmartboardMode)return;
+ const push=C.Plugins?.PushNotifications||C.registerPlugin('PushNotifications');
+ const key='dm.teacher.notification.offer.v1';
+ let panel,checking=false,busy=false,shown=false;
+ const visible=()=>window.dmTeacherPortalMode&&!document.hidden&&document.body.classList.contains('tp-home-active')&&!window.dmSmartboardMode;
+ function close(){if(panel){panel.close();panel.remove();panel=null}}
+ function paint(status){
+  if(!panel)return;
+  const denied=status==='denied';
+  panel.querySelector('p').textContent=denied
+   ?(C.getPlatform()==='ios'?'Ayarlar → Bildirimler → DijiMedu bölümünde Bildirimlere İzin Ver’i aç.':'Ayarlar → Uygulamalar → DijiMedu → Bildirimler bölümünden bildirimlere izin ver.')
+   :'DijiMedu duyurularını bu cihazda almak için bildirimlere izin ver.';
+  panel.querySelector('.accept').textContent=denied?'Anladım':'Bildirimlere izin ver';
+  panel.querySelector('.later').hidden=denied;
+  panel.querySelector('.accept').onclick=async()=>{
+   if(denied)return close();
+   if(busy)return;
+   busy=true;
+   const current=panel;
+   try{
+    let {receive}=await push.checkPermissions();
+    if(current!==panel||!visible())return close();
+    if(/^prompt/.test(receive))({receive}=await push.requestPermissions());
+    if(current===panel){if(receive==='granted')close();else paint('denied')}
+   }catch{if(panel===current)paint('denied')}finally{busy=false}
+  };
+ }
+ async function offer(){
+  if(!visible()){close();return}
+  if(checking||busy)return;
+  if(!panel){if(shown||document.querySelector('dialog[open]'))return;
+   try{if(Date.now()-Number(localStorage.getItem(key)||0)<7*86400000)return}catch{}}
+  checking=true;
+  try{
+   const {receive}=await push.checkPermissions();
+   if(!visible()||receive==='granted'||!['prompt','prompt-with-rationale','denied'].includes(receive))return close();
+   if(!panel){
+    if(document.querySelector('dialog[open]'))return;
+    panel=document.createElement('dialog');panel.className='dm-teacher-notice';panel.setAttribute('aria-labelledby','tpNoticeTitle');
+    panel.innerHTML=`<style>
+    dialog.dm-teacher-notice{position:fixed;inset:0;margin:auto;padding:24px;box-sizing:border-box;width:min(91vw,390px);max-height:89dvh;overflow:auto;border:none;border-radius:30px;background:white;color:#17254a;text-align:center;font:700 16px/1.45 Nunito,system-ui;box-shadow:0 20px 60px #14113436}
+    .dm-teacher-notice::backdrop{background:#11163299;backdrop-filter:blur(5px)}
+    .dm-teacher-notice button{cursor:pointer;border:0;background:transparent;color:#586483;font:900 16px Nunito,system-ui;padding:12px}
+    .dm-teacher-notice .dismiss{position:absolute;right:6px;top:6px;font-size:24px}
+    .dm-teacher-notice .art{margin:auto;width:60%;position:relative;background:radial-gradient(#e7e0ff,transparent 72%)}
+    .dm-teacher-notice img{width:100%;height:min(174px,25dvh);object-fit:contain}
+    .dm-teacher-notice .art span{position:absolute;right:0;bottom:5%;font-size:48px}
+    .dm-teacher-notice h2{margin:6px 0;font:1000 26px Nunito,system-ui;color:#152346}
+    .dm-teacher-notice p{color:#52617e;margin:8px 0 22px}
+    .dm-teacher-notice .accept{display:block;width:100%;background:linear-gradient(#ff6170,#ee2949);border-radius:30px;color:white;padding:16px 5px;box-shadow:0 6px 15px #ef365335}
+    .dm-teacher-notice .later{margin-top:6px}</style>
+    <button class="dismiss" aria-label="Kapat">×</button><div class="art" aria-hidden="true"><img src="holiday-splashes/papi-panel.svg" alt=""><span>🔔</span></div><h2 id="tpNoticeTitle">Bildirimleri aç</h2><p></p><button class="accept"></button><button class="later">Şimdi değil</button>`;
+    panel.querySelector('.dismiss').onclick=panel.querySelector('.later').onclick=close;
+    panel.oncancel=e=>{e.preventDefault();close()};
+    document.body.append(panel);panel.showModal();shown=true;
+    try{localStorage.setItem(key,String(Date.now()))}catch{}
+   }
+   paint(receive);
+  }catch{close()}finally{checking=false}
+ }
+ const schedule=()=>setTimeout(offer,650);
+ document.addEventListener('dm:teacher-home-visible',schedule);
+ document.addEventListener('dm:logout',close);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)schedule()});
+ new MutationObserver(()=>{if(panel&&!document.body.classList.contains('tp-home-active'))close()}).observe(document.body,{attributes:true,attributeFilter:['class']});
+ schedule();
+})();
