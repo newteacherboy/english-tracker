@@ -816,17 +816,6 @@ function dmMidnightHome(board,openOriginal){
  add(classes,'Öğrenci Talepleri',dmTeacherChangeInbox);
  const tools=board.querySelector('[data-console-tools]');
  board.querySelector('[data-performance]').onclick=()=>openOwnedTool('performance');
- add(tools,'🎧 Dinle ve Seç',async()=>{
-  const session=token();
-  if(!session)return;
-  try{
-   const [game]=await Promise.all([
-    import('./teacher-listen-pick.js?v=1'),
-    window.DMTeacherActivityVocabulary||import('./teacher-activity-vocabulary.js?v=3')
-   ]);
-   await game.open(()=>session===token(),selectedClass()?.classNo);
-  }catch{window.yoToast?.('Dinle ve Seç yüklenemedi. Sayfayı yenileyin.');}
- });
  const announcement=add(tools,'Duyuru Yap',()=>runAccountAction('announcements'));
  announcement.hidden=true;
  add(tools,'Öğrenci Şifresi',()=>runAccountAction('studentDetails'));
