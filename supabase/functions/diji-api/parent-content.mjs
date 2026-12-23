@@ -8,7 +8,7 @@ export function normalizeStop(row){
  return {...row,level_no:n,class_no:grade>=1&&grade<=10?grade:row.class_no,unit_no:grade>=1&&grade<=10&&unit>=1&&unit<=20?unit:row.unit_no};
 }
 // Extracts from existing lesson recordings. "Close" (near) keeps its unvoiced s.
-const reviewedAudio=new Set(["en-b8bafa96be8b38fe","en-b9fe97cbd69b421c","en-5d827f2e52c1f228","en-2ba96197448d191f","en-ba2d97cbd6c2b2de","en-ddf02fd4e85b5ef0","en-ba429acbd6d51401"]);
+const reviewedAudio=new Set(["en-b8bafa96be8b38fe","en-b9fe97cbd69b421c","en-5d827f2e52c1f228","en-2ba96197448d191f","en-ba2d97cbd6c2b2de","en-ddf02fd4e85b5ef0","en-ba429acbd6d51401","en-87febd99034e0029","en-8b37e9135b63b851","en-62e2fae91e4b69ad","en-090b5e82abc2c698","en-46dc6d1a20dcf0ee","en-d039dc3ee52ccce5","en-c6b847a55eb8b9f2","en-e57d3607fb114f7a"]);
 function reviewedClip(id,tr){
  if(!reviewedAudio.has(id))return null;
  if(id==='en-b8bafa96be8b38fe'&&String(tr||'').trim().toLocaleLowerCase('tr').startsWith('yakın'))return null;

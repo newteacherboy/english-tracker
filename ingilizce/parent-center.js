@@ -227,12 +227,12 @@
 
  function settingsView(){render('Bildirim Tercihleri','<form data-form="settings"><label class="pc-check"><input type="checkbox" name="teacherNotices" '+(me.parent.settings.teacherNotices!==false?'checked':'')+'>Öğretmen bildirimlerini göster</label><label class="pc-check"><input type="checkbox" name="practiceReminders" '+(me.parent.settings.practiceReminders!==false?'checked':'')+'>Panelde çalışma hatırlatmalarını göster</label>'+(me.parent.codeStudentId?'':'<label class="pc-check"><input type="checkbox" name="progressMail" '+(me.parent.settings?.progressMailConsent?'checked':'')+'>Gelişim özetleri ve Papi haberlerini e-postayla al (isteğe bağlı)</label>')+'<button class="pc-primary">Tercihleri Kaydet</button></form>',{back:true});}
  function goalView(){render('Aile Hedefimiz','<form data-form="goal"><label class="pc-field">Haftada kaç gün?<select name="days">'+[2,3,4,5,6,7].map(n=>'<option '+(dashboard.goal.days===n?'selected':'')+'>'+n+'</option>').join('')+'</select></label><label class="pc-field">Günlük hedef<select name="minutes">'+[5,10,15].map(n=>'<option value="'+n+'" '+(dashboard.goal.minutes===n?'selected':'')+'>'+n+' dakika</option>').join('')+'</select></label><p>Kısa ve düzenli çalışmalarla ilerleyelim. Gün sayacı tamamlanan etkinliklere göre ilerler. Dakika seçimi çalışma süresi hedefinizdir.</p><button class="pc-primary">Hedefi Kaydet</button></form>',{back:true});}
- function speak(text){
+ function speak(text,tr){
   const voice=window.dmSharedVoice;
-  if(!voice?.urlFor(text,'en-US')){error('Bu ifadenin kayıtlı sesi henüz hazır değil. Başka bir kelimeyle devam edebilirsin.');return;}
+  if(!voice?.urlFor(text,'en-US',tr)){error('Bu ifadenin kayıtlı sesi henüz hazır değil. Başka bir kelimeyle devam edebilirsin.');return;}
   const button=app.querySelector('[data-action="speak"],[data-action="card-speak"]');
   const restore=()=>{if(button?.isConnected){button.disabled=false;button.classList.remove('is-playing');}};
-  const started=voice.play({text,lang:'en-US',rate:1,onstart:()=>{if(button?.isConnected){button.classList.add('is-playing');button.disabled=true;}},onend:restore,onerror:()=>{restore();error('Kayıtlı ses yüklenemedi. Bağlantını kontrol edip yeniden dinleyebilirsin.');}});
+  const started=voice.play({text,dmTranslation:tr,lang:'en-US',rate:1,onstart:()=>{if(button?.isConnected){button.classList.add('is-playing');button.disabled=true;}},onend:restore,onerror:()=>{restore();error('Kayıtlı ses yüklenemedi. Bağlantını kontrol edip yeniden dinleyebilirsin.');}});
   if(!started){restore();error('Ses başlatılamadı. Dinle düğmesine yeniden dokun.');}
  }
  function planView(){
@@ -308,7 +308,7 @@
    return;
   }
   if(name==='check'){await answer();return;}if(name==='next-question'){showQuestion();return;}
-  if(name==='speak'){speak(practice.question.en);return;}
+  if(name==='speak'){speak(practice.question.en,practice.question.tr);return;}
   if(name==='mic'){
    const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition;
    if(!Recognition){error('Bu cihazda konuşma tanıma desteklenmiyor. Dinleyip tekrar edebilir ve cevabını seçebilirsin.');return;}
@@ -320,7 +320,7 @@
   if(name==='cards'){beginCards(dashboard.words);return;}
   if(name==='plan-cards'){beginCards(practice.settings.words);return;}
   if(name==='flip'){cardBack=!cardBack;cardView();return;}
-  if(name==='card-speak'){speak(words[cardIndex].en);return;}
+  if(name==='card-speak'){speak(words[cardIndex].en,words[cardIndex].tr);return;}
   if(name==='card-rate'){window.dmSharedVoice?.cancel();app.querySelectorAll('.pc-audio').forEach(b=>{b.disabled=false;b.classList.remove('is-playing');});const good=el.dataset.good==='1';cardRatings[cardIndex]=good;window.dmAnswerAudio?.play(good,'word',{eventId:cardSession+':'+cardIndex+':'+good});app.querySelectorAll('[data-action="card-rate"]').forEach(b=>b.setAttribute('aria-pressed',String(b===el)));document.getElementById('pcCardStatus').textContent=good?'Bu kelimeyi biliyorsun.':'Birlikte bir kez daha tekrar edelim.';return;}
   if(name==='cards-restart'){beginCards(words);return;}
   if(name==='card-next'||name==='card-prev'){if(name==='card-next'&&cardIndex+1>=words.length){cardsDone();return;}cardIndex=Math.max(0,Math.min(words.length-1,cardIndex+(name==='card-next'?1:-1)));cardBack=false;cardView();return;}
