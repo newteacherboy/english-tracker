@@ -209,6 +209,7 @@ async function dmExamRequest(ownerToken,operation,payload={}){
  if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':'Sınav havuzuna erişilemedi.');
  return result;
 }
+function dmStudioTimeout(ms){return typeof globalThis.AbortSignal?.timeout==='function'?AbortSignal.timeout(ms):undefined;}
 async function dmMaterialRequest(ownerToken,operation,payload={},rpc="dm_material_automation"){
  const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
  const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
@@ -318,7 +319,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   const getIdentity=async()=>{
    if(!archiveEnabled||!isOwner())return null;
    try{
-    const [data]=await Promise.all([dmIdentityRequest(ownerToken,'get',{},AbortSignal.timeout(1800)),identityAssets()]);
+    const [data]=await Promise.all([dmIdentityRequest(ownerToken,'get',{},dmStudioTimeout(6000)),identityAssets()]);
     return isOwner()&&data.profile?.enabled?data.profile:null;
    }catch{return null;} // Ordinary free PDF tools never depend on this endpoint.
   };
@@ -348,16 +349,16 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
    const back=document.createElement('button');back.type='button';back.className='dm-ws-back';back.setAttribute('aria-label','Geri');back.onclick=()=>dialog.close();
    const title=document.createElement('h1');title.textContent='İçerik Oluştur';head.append(back,title);
    const content=document.createElement('div');content.className='dm-ws-content';
-   const card=(name,desc,icon,action)=>{const b=document.createElement('button');b.type='button';b.className='dm-ws-category';const i=document.createElement('span');i.className='dm-ws-category-icon';i.textContent=icon;const t=document.createElement('span');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=desc;t.append(h,p);b.append(i,t);b.onclick=async()=>{
+   const card=(name,desc,icon,action,needsPdf=true)=>{const b=document.createElement('button');b.type='button';b.className='dm-ws-category';const i=document.createElement('span');i.className='dm-ws-category-icon';i.textContent=icon;const t=document.createElement('span');const h=document.createElement('strong');h.textContent=name;const p=document.createElement('small');p.textContent=desc;t.append(h,p);b.append(i,t);b.onclick=async()=>{
      for(const btn of content.querySelectorAll('button'))btn.disabled=true;
      status.textContent='Hazırlanıyor…';content.append(status);
      try{
-      await prepare();
+      if(needsPdf)await prepare();else if(!await dmWorksheetStyle)throw Error('Panel tasarımı yüklenemedi. Tekrar deneyin.');
       if(!dialog.open||!isOwner())return;
       status.remove();
       await action();
      }catch(e){
-      status.textContent=e.message;content.append(status);
+      status.textContent=e?.message||'Araç açılamadı. Tekrar deneyin.';content.append(status);
       for(const btn of content.querySelectorAll('button'))btn.disabled=false;
      }
     };return b;};
@@ -377,7 +378,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
     const url=new URL('teacher-exam.html',document.baseURI).href;
-    frame.onload=()=>{
+    frame.onload=async()=>{
+     try{
      const child=frame.contentWindow;
      if(!isOwner()||child.location.href!==url)return;
      child.bankRequest=async(operation,payload)=>{
@@ -385,7 +387,9 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
       return dmExamRequest(ownerToken,operation,payload);
      };
      if(materialIdentity){if(materialIdentity.showLogo&&materialIdentity.logo)child.schoolLogo=materialIdentity.logo;const fields=child.document;const school=fields.getElementById('school'),author=fields.getElementById('author');if(school&&materialIdentity.showSchool&&!school.value)school.value=materialIdentity.school.slice(0,65);if(author&&materialIdentity.showTeacher&&!author.value)author.value=materialIdentity.teacher.slice(0,48);}
-     child.sync('list',{},access);
+     if(typeof child.sync!=='function')throw Error('Sınav modülü yüklenemedi.');
+     await child.sync('list',{},access);
+     }catch(e){if(dialog.open&&isOwner()&&frame.isConnected){const msg=document.createElement('p');msg.textContent=e?.message||'Sınav modülü açılamadı.';const retry=document.createElement('button');retry.type='button';retry.textContent='Araçlara dön ve yeniden dene';retry.onclick=menu;content.replaceChildren(msg,retry);}}
     };
     frame.src=url;
     frame.style.cssText='border:0;width:100%;height:100%;min-height:50vh';
@@ -394,21 +398,56 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.display='block';
     content.style.padding='0';
     content.replaceChildren(frame);
-   }));
+   },false));
    if(archiveEnabled&&window.DMSatis?.ogretmenPlanlari)content.append(card('Öğretmen Premium Pro','Aylık veya yıllık paket ve kişisel Premium Pro hakları','⭐',()=>{
     dialog.close();return window.DMSatis.ogretmenPlanlari();
-   }));
+   },false));
    if(archiveEnabled)content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
     await load('teacher-gift.js?v=1');
     if(dialog.open&&isOwner())dispose=await window.DMTeacherGift(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_gift'),onBack:menu,isOwner});
-   }));
+   },false));
    if(archiveEnabled)content.append(card('Akıllı Otomatik Ödev','Premium Pro · Yıllık plan, konu sırası ve öğrenci eksikleri','🗓️',async()=>{
     await load('teacher-homework-studio.js?v=1');
     if(dialog.open&&isOwner())dispose=window.DMHomeworkStudio(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_homework'),onBack:menu,isOwner});
-   }));
+   },false));
    if(archiveEnabled)content.append(card('Otomatik Materyaller','Premium Pro · Planlı çalışma kâğıdı ve föyler','📅',async()=>{
-    await load('teacher-material-automation.js?v=1');
-    if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),onBack:menu,isOwner});
+    await load('teacher-material-automation.js?v=pilot-render-2');
+    const isPilot=await dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview').then(d=>d.allowed===true).catch(()=>false);
+    const pilotRender=(operation,payload)=>dmMaterialRequest(ownerToken,operation,payload,'dm_material_pilot_render');
+    const renderJob=async(id)=>{
+     if(!isOwner())throw Error('Oturum değişti.');
+     const {job}=await pilotRender('claim',{id});
+     try{
+      if(job.kind==='theme-pack'){
+       dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=identity-1'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+       await dmThemePackAssets;
+      }
+      if(!window.DMMaterialRenderer)await load('material-renderer.js?v=pilot-1');
+      let lessonData=null;
+      if(job.kind==='lesson-book'){
+       const s=job.snapshot;
+       if(!Array.isArray(s.chosen)||!s.chosen.length||s.chosen.length>12)throw Error('Ders konu sınırı 12.');
+       lessonData=[];
+       for(const topic of s.chosen){
+        const data=await readLesson('dersKonuDetayGetir',{seviye:s.level,kategori:s.category,konu:topic},dmStudioTimeout(20000));
+        lessonData.push({topic:{seviye:s.level,kategori:s.category,konuAdi:topic},data});
+       }
+      }
+      const blobs=await window.DMMaterialRenderer.render(job,lessonData);
+      if(!isOwner())throw Error('Oturum değişti.');
+      if(!blobs.length||blobs.length>2||blobs.reduce((n,b)=>n+b.size,0)>11500000)throw Error('PDF boyutu sınırı aşıldı.');
+      const files=await Promise.all(blobs.map(async(blob,index)=>{
+       const bytes=new Uint8Array(await blob.arrayBuffer());let raw='';
+       for(let i=0;i<bytes.length;i+=8192)raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+       return {name:index?'DijiMedu-Cevap-Anahtari.pdf':'DijiMedu-Materyal.pdf',data:btoa(raw)};
+      }));
+      await pilotRender('finish',{id:job.id,lease:job.lease,files});
+     }catch(e){
+      if(isOwner())await pilotRender('fail',{id:job.id,lease:job.lease}).catch(()=>{});
+      throw e;
+     }
+    };
+    if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),renderJob:isPilot?renderJob:undefined,onBack:menu,isOwner});
    }));
    if(archiveEnabled)content.append(card('Materyal Kimliğim','Premium Pro · Okul logon, kişiselleştirilmiş PDF ve toplu belgeler','🏅',async()=>{
     await identityAssets();
