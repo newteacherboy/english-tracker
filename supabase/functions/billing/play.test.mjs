@@ -51,3 +51,13 @@ test('RTDN parsing only accepts this app and known subscriptions', () => {
   assert.equal(parseRtdn({}), null);
 });
 test('teacher annual only',()=>assert.deepEqual(productsFor('teacher')[0].basePlans,['yillik']));
+import {teacherSale} from './play.mjs';
+test('new teacher purchases require an annual verified store period and account binding',()=>{
+ for(const fields of [{basePlanId:'yillik',accountRef:'t'},{period:'yillik',appAccountToken:'t'}]){
+  const sale={productId:'teacher_premium_pro',...fields};
+  assert.ok(teacherSale(sale,'t'));
+  assert.ok(!teacherSale(sale,'other'));
+  assert.ok(!teacherSale({...sale,productId:'teacher_pro'},'t'));
+  assert.ok(!teacherSale({...sale,basePlanId:'aylik'},'t'));
+ }
+});

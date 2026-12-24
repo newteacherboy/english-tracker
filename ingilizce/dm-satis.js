@@ -377,18 +377,18 @@
     const simpleMonthly = trials.length === 1 && trials[0].phases?.length === 2 && Number(trials[0].phases[0].micros) === 0 && Number(trials[0].phases[1].micros) > 0 && (trials[0].phases[1].period === 'P1M' || verifiedAppleWeek);
     const campaign = simpleMonthly && prod.id === 'diji_premium_pro' && period === 'aylik' && sevenDays && trials.length === 1 && offers.filter(o => o.offerId).length === 1;
     const campaignPaid = campaign ? trials[0].phases?.filter(x => Number(x.micros) > 0).at(-1) : null;
-    return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), available: !!base, trial, sevenDays, campaign };
+    return { text: campaignPaid?.price || paid?.price || (prod.id==='teacher_premium_pro'?'':TL(prod.list[period])), available: !!base && (prod.id!=='teacher_premium_pro'||!!paid?.price), trial, sevenDays, campaign };
   }
 
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
   async function planlar(source = '', want = '') {
-    if (W.dmTeacherPortalMode) return;
+    if (W.dmTeacherPortalMode && source!=='teacher-studio') return;
     style(); closePlans(); closeSheet();
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     const b = billing();
     let status = b?.status || null;
-    const role0 = W.dmTeacherPortalMode ? 'teacher' : status?.role || (teacher() && name().toLowerCase() === 'teacher' ? 'teacher' : 'student');
+    const role0 = (source==='teacher-studio'||W.dmTeacherPortalMode) ? 'teacher' : status?.role || (teacher() && name().toLowerCase() === 'teacher' ? 'teacher' : 'student');
     const ui = { period: role0 === 'teacher' ? 'yillik' : 'aylik', pick: want === 'pro' ? 'pro' : 'premium_pro', products: [], busy: false, gate: null, msg: '', err: false };
     screen = html(`<div class="dmp${role0 === 'teacher' ? ' is-teacher' : ''}" role="dialog" aria-modal="true" aria-label="Paketler" data-source="${esc(source)}"><div class="dmp-in"><p class="dmp-msg">Paketler yükleniyor…</p></div></div>`);
     D.body.append(screen); D.documentElement.style.overflow = 'hidden';
@@ -446,10 +446,11 @@
     const showTrial = sellOpen && role === 'student' && cur === 'free' && trialPrice.campaign;
     let cta, ctaNote = '', ctaDisabled = false, ctaTeal = role === 'teacher';
     const refresh = async () => role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
-    if(role==='teacher'&&!sellOpen){cta='Yıllık paket';ctaNote='Satın alma henüz açılmadı.';ctaDisabled=true;}
+    if(role==='teacher'&&cur==='premium_pro'){cta='Yıllık paket etkin';ctaDisabled=true;}
+    else if(role==='teacher'&&!sellOpen){cta='Yıllık paket';ctaNote='Satın alma henüz açılmadı.';ctaDisabled=true;}
     else if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
     else if (cur === ui.pick) { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
-    else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && ctx.p) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
+    else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && (ctx.p||role==='teacher')) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
     if (trialReady) {
       cta = '7 gün ücretsiz dene';
       ctaNote = `Ardından ${pr.text} / ay · İptal edilmezse otomatik yenilenir`;
@@ -640,6 +641,6 @@
     D.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
     tick();
   }
-  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari() {}, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
+  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari(){return planlar('teacher-studio','premium_pro')}, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

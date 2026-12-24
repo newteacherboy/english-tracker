@@ -28,9 +28,17 @@ export function lessonAssignmentMatches(o, level, category, topic) {
 export async function completeLessonAssignments(db, s, level, category, topic, adminIds, score=null) {
   try {
     if (!s?.id || !Number(s.class_no)) return [];
-    const { data, error } = await db.from('assignments').select('id,kind,payload,class_no,branch,teacher_id')
-      .eq('active', true).eq('kind', 'ders').eq('class_no', Number(s.class_no)).limit(100);
-    if (error) return [];
+    // Narrow the query before paging so other classes and historical tasks cannot hide a match.
+    const data=[];
+    for(let offset=0;;offset+=100){
+      const scope=['teacher_id.is.null',...[...new Set([s.teacher_id,...adminIds].filter(Boolean))].map(id=>'teacher_id.eq.'+id)];
+      const page = await db.from('assignments').select('id,kind,payload,class_no,branch,teacher_id')
+        .eq('active', true).eq('kind', 'ders').eq('class_no', Number(s.class_no))
+        .or(scope.join(',')).eq('payload->>konu',topic).order('id',{ascending:false}).range(offset,offset+99);
+      if(page.error)return [];
+      data.push(...(page.data||[]));
+      if(!page.data||page.data.length<100)break;
+    }
     const matched = (data || []).filter(o => assignmentBelongs(o, s, adminIds) && lessonAssignmentMatches(o, level, category, topic));
     const ids=matched.map(o=>o.id);
     if (!ids.length) return [];

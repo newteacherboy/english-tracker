@@ -80,3 +80,10 @@ export function parseRtdn(body) {
   if (!n || typeof n.purchaseToken !== 'string' || !PRODUCTS[n.subscriptionId]) return { test: !!msg.testNotification };
   return { purchaseToken: n.purchaseToken, productId: n.subscriptionId, type: n.notificationType, eventId: body.message.messageId || null };
 }
+
+// Accept renewals of old receipts separately. New teacher sales must be annual and bound.
+export function teacherSale(info, expectedRef) {
+  return info.productId === 'teacher_premium_pro'
+    && (info.basePlanId ?? info.period) === 'yillik'
+    && Boolean(expectedRef) && (info.accountRef ?? info.appAccountToken) === expectedRef;
+}

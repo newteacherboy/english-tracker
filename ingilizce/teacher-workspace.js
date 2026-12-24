@@ -395,6 +395,9 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.padding='0';
     content.replaceChildren(frame);
    }));
+   if(archiveEnabled&&window.DMSatis?.ogretmenPlanlari)content.append(card('Öğretmen Premium Pro','Yıllık paket ve kişisel Premium Pro hakları','⭐',()=>{
+    dialog.close();return window.DMSatis.ogretmenPlanlari();
+   }));
    if(archiveEnabled)content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
     await load('teacher-gift.js?v=1');
     if(dialog.open&&isOwner())dispose=await window.DMTeacherGift(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_gift'),onBack:menu,isOwner});
