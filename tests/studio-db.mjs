@@ -109,3 +109,24 @@ await db.query("insert into dm_entitlements values($1,'student','diji_premium_pr
 assert.ok((await gift('b','grant',{id:pupil,period})).ok);
 assert.ok((await one("select starts_at=e.valid_until as stacked from dm_private.teacher_monthly_gifts g join dm_entitlements e on g.student_id=e.account_id")).stacked);
 console.log('Monthly gift pass');
+await db.exec(`
+alter table teachers add column email text default 'test@example.invalid';
+alter table portal_sessions add column id uuid default gen_random_uuid();
+create table mail_queue(to_email text,subject text,text_body text,html text);
+create table dm_private.teacher_push_devices(session_id uuid,token text,platform text);
+create view dm_private.teacher_push_sessions as select id from portal_sessions;
+insert into dm_private.teacher_push_devices select id,token_hash,'android' from portal_sessions;
+`);
+await migrate('20261224130000_material_delivery');
+await rpc('dm_material_identity','a','save',{school:'Demo',teacher:'Test',showSchool:true});
+const sched=await rpc('dm_material_automation','a','create',{title:'Tema',theme:{grade:5,unit:1},startAt:new Date(Date.now()-3000).toISOString(),cadence:1,mail:true,push:true,identity:true});
+assert.ok(sched.ok);
+const job=(await one('select dm_material_claim() j')).j;
+assert.equal(job.identity.school,'Demo');
+assert.equal(job.snapshot.grade,5);
+assert.ok((await db.query("select dm_material_finish($1,$2,$3,null) ok",[job.id,job.lease,JSON.stringify([{name:'test.pdf',data:'JVBERi0xLjQK'}])])).rows[0].ok);
+assert.equal((await one('select count(*)::int n from mail_queue')).n,1);
+const take=()=>one('select dm_take_material_push(event_id) as devices from dm_private.material_notifications');
+assert.equal((await take()).devices.length,1);
+assert.equal((await take()).devices,null);
+console.log('Material delivery pass');

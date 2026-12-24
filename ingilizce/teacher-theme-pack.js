@@ -771,7 +771,7 @@ function mount(rootEl,{isOwner,onBack,archive,saved,materialIdentity}){
  void init();return dispose;
 }
 // Server-side headless worker uses the same renderers and section options as the manual editor.
-async function renderAutomation(snapshot,brandImage,signal){
+async function renderAutomation(snapshot,brandImage,signal,materialIdentity){
  const catalog=await loadCatalog(),theme=catalog.find(t=>t.grade===snapshot.grade&&t.unit===snapshot.unit);
  if(!theme)throw Error('Tema artık katalogda yok.');
  const chosen=new Set(snapshot.selected),paper=snapshot.paper;
@@ -779,8 +779,8 @@ async function renderAutomation(snapshot,brandImage,signal){
  const factory=await root.DMTeacherWorksheetPDF.engine();
  let layout,keyLayout;
  if(isReference(theme)&&paper==='color'){
-  layout=await referenceLayout(theme,chosen,factory,brandImage);
-  if(keyEnabled(chosen))keyLayout=refKey(chosen,factory,theme,brandImage);
+  layout=await referenceLayout(theme,chosen,factory,brandImage,materialIdentity);
+  if(keyEnabled(chosen))keyLayout=refKey(chosen,factory,theme,brandImage,materialIdentity);
  }else{
   const edition=editionURL(theme)?await loadEdition(theme,signal):null;
   const data=selection(theme,snapshot.limit,edition);
@@ -790,7 +790,7 @@ async function renderAutomation(snapshot,brandImage,signal){
   const readingImage=edition?.reading?.illustration&&chosen.has('reading')?await loadIllustration(edition.reading.illustration,signal,paper==='mono'):null;
   const practiceSeed=crypto.getRandomValues(new Uint32Array(1))[0];
   const questionCount=snapshot.questionCount;
-  const config={theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi:brandImage,practiceSeed,practiceQuestions:edition?null:makePractice(theme,data,questionCount,images,practiceSeed,chosen.has('reading'))};
+  const config={materialIdentity,theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi:brandImage,practiceSeed,practiceQuestions:edition?null:makePractice(theme,data,questionCount,images,practiceSeed,chosen.has('reading'))};
   layout=compose(config,factory);
   if(keyEnabled(chosen))keyLayout=compose({...config,selected:new Set([...chosen,'key']),answerOnly:true},factory);
  }

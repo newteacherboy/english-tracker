@@ -11,7 +11,7 @@ window.DMMaterialRenderer={async render(job,lessonData){
   if(!variants.length)throw Error('Bu şablonda yeterli farklı soru yok.');
   const selected=variants[0].set, images=new Map();
   for(const x of selected)if(x.src&&!images.has(x.src))images.set(x.src,ws.printableImage(await ws.openImage(x.src,signal)));
-  const layout=pdf.compose({grade:s.grade,selectedUnits:s.units,unitTitle:n=>n+'. Ünite',questions:selected,images,brandImage:brand},factory);
+  const layout=pdf.compose({grade:s.grade,selectedUnits:s.units,unitTitle:n=>n+'. Ünite',questions:selected,images,materialIdentity:job.identity,brandImage:brand},factory);
   if(!layout.student.pages.length)throw Error('Çalışma boş.');
   return [layout.blob(layout.student),layout.blob(layout.key)];
  }
@@ -21,9 +21,9 @@ window.DMMaterialRenderer={async render(job,lessonData){
   const topics=lessonData.map(({topic,data})=>module.normalize(topic,data,selected));
   if(s.category==='vocab'&&selected.has('rules'))for(const topic of topics)await module.illustrate(topic,signal);
   if((selected.has('test')||selected.has('key'))&&topics.some(t=>!t.questions.length))throw Error('Ders testleri eksik.');
-  const layout=module.compose({topics,level:s.level,category:s.category,selected,bilingual:s.bilingual,compact:s.compact,brandImage:brand},factory);
+  const layout=module.compose({topics,level:s.level,category:s.category,selected,bilingual:s.bilingual,compact:s.compact,materialIdentity:job.identity,brandImage:brand},factory);
   return [layout.blob()];
  }
- if(kind==='theme-pack')return window.DMTeacherThemePack.renderAutomation(s,brand,signal);
+ if(kind==='theme-pack')return window.DMTeacherThemePack.renderAutomation(s,brand,signal,job.identity);
  throw Error('Bilinmeyen şablon türü.');
 }};

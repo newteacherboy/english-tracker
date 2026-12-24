@@ -20,6 +20,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  const lessonData=[{topic:{seviye:'A1',kategori:'grammar',konuAdi:'Simple Present'},data:{anlatimHTML:'<p>Use the simple present for routines.</p>',ornekler:[{en:'I walk.',tr:'Yürürüm.'}],testJSON:[{soru:'I ___ every day.',secenekler:['walk','walks'],dogru:0}]}}];
  const out=[];
  for(const job of jobs){
+  job.identity={enabled:true,school:"Test Okulu",showSchool:true};
   const blobs=await DMMaterialRenderer.render(job,lessonData);
   for(const blob of blobs){
    const bytes=new Uint8Array(await blob.arrayBuffer());
@@ -31,6 +32,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  for i,r in enumerate(results):
   f=Path(tmp)/f'{i}.pdf';f.write_bytes(bytes(r['data']))
   text=subprocess.check_output(['pdftotext',str(f),'-']).decode()
+  assert 'Test Okulu' in text, text[-200:]
   assert text.strip() and r['size']>1000
   print(r['kind'],r['size'],text[:60].replace('\n',' '),flush=True)
  assert len(results)>=4

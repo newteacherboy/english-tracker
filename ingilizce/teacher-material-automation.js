@@ -6,6 +6,7 @@
  const errors={premium:'Öğretmen Premium Pro üyeliği gerekli.',limit:'En fazla 20 program eklenebilir.',invalid_template:'Arşivden geçerli ve aynı türde çalışmalar seçin.',invalid:'Ayarları kontrol edin.',busy:'Bu program zaten işleniyor.',cooldown:'Yeni işlem için 15 dakika bekleyin.',not_ready:'Dosya henüz hazır değil.'};
  function mount(root,{request,archive,onBack,isOwner}){
   let disposed=false,busy=false,state=null,templates=[],kind='worksheet',selection=[],name='',date='',time='07:00',cadence=7,notice='',poll;
+  let days=[1,2,3,4,5,6,7],holidays='',identity=false,mail=false,push=false,themes=[],theme='';
   const valid=()=>!disposed&&isOwner();
   const el=(tag,cls,content)=>{const n=document.createElement(tag);n.className=cls||'';if(content!=null)n.textContent=content;return n};
   const button=(label,fn,cls='')=>{const b=el('button',cls,label);b.type='button';b.disabled=busy;b.onclick=fn;return b};
@@ -20,15 +21,23 @@
    const body=el('div','dm-ws-content');body.append(el('p','dm-ws-status',notice||'Planlanan çalışmalar PDF olarak arşivlenir. Teslimat ve durum bu ekranda. Saatler Türkiye saatidir.'));
    if(!state){body.append(button('Yenile',refresh));section.append(header,body);root.replaceChildren(section);return}
    if(state.premium){
-    const config=el('section','dm-page-panel');config.append(el('h2','','Yeni program'),field('Program adı',input('text',name,v=>name=v)),field('PDF türü',select(Object.entries(labels),kind,v=>{kind=v;selection=[];render()})));
+    const config=el('section','dm-page-panel');config.append(el('h2','','Yeni program'),field('Program adı',input('text',name,v=>name=v)),field('PDF türü',select(Object.entries(labels),kind,v=>{kind=v;theme='';selection=[];render()})));
     config.append(el('p','','Mevcut üreticiden hazırladığınız çalışmaları sırayla seçin. Her çalışmanın sınıfı, temaları ve içerik ayarları korunur.'));
+    if(kind==='theme-pack'&&themes.length)config.append(field('Doğrudan sınıf ve tema',select([['','Arşivden seç'],...themes.map(t=>[t.grade+'-'+t.unit,t.grade+'. sınıf · '+t.unit+'. '+t.title])],theme,v=>{theme=v;selection=[];render()})));
     const choices=el('div','dm-ws-unit-list');for(const t of templates.filter(t=>t.kind===kind)){
      const c=input('checkbox','',()=>{});c.checked=selection.includes(t.id);c.onchange=()=>{if(c.checked){if(selection.length>=12){c.checked=false;return}selection.push(t.id)}else selection=selection.filter(id=>id!==t.id);render()};
      const label=el('label','');label.append(c,document.createTextNode((c.checked?selection.indexOf(t.id)+1+'. ':'')+t.title));choices.append(label);
     }
     if(!choices.children.length)choices.append(el('p','','Bu türde arşivlenmiş çalışma yok. İçerik Oluştur ekranında bir çalışma hazırlayın.'));
-    config.append(choices,field('Başlangıç tarihi',input('date',date,v=>date=v)),field('Saat',input('time',time,v=>time=v)),field('Sıklık',select([[1,'Her gün'],[7,'Her hafta'],[14,'İki haftada bir'],[28,'Dört haftada bir']],cadence,v=>cadence=+v)),
-     button('Programı oluştur',()=>{if(!name.trim()||!selection.length||!date||!time){notice='Program adı, çalışma ve tarih seçin.';render();return}const dt=new Date(date+'T'+time+':00+03:00');if(!Number.isFinite(+dt)){notice='Geçerli tarih ve saat seçin.';render();return}void action('create',{title:name.trim(),ids:selection,cadence,startAt:dt.toISOString()})},'dm-ws-primary'));
+    if(!theme)config.append(choices);
+    function toggle(title,value,fn){const c=input('checkbox','',()=>{});c.checked=value;c.onchange=()=>fn(c.checked);config.append(field(title,c))}
+    toggle('Otomatik PDF’lere materyal kimliğimi ekle',identity,v=>identity=v);
+    toggle('PDF hazır olduğunda e-posta ile haber ver',mail,v=>mail=v);
+    toggle('Cihaz bildirimi gönder',push,v=>push=v);
+    config.append(field('Tatil günleri (YYYY-AA-GG, virgülle ayır)',input('text',holidays,v=>holidays=v)));
+    if(cadence===1)'Pzt Sal Çar Per Cum Cmt Paz'.split(' ').forEach((d,i)=>toggle(d,days.includes(i+1),v=>{days=days.filter(n=>n!==i+1);if(v)days.push(i+1)}));
+    config.append(field('Başlangıç tarihi',input('date',date,v=>date=v)),field('Saat',input('time',time,v=>time=v)),field('Sıklık',select([[1,'Seçili günler'],[7,'Her hafta'],[14,'İki haftada bir'],[28,'Dört haftada bir']],cadence,v=>{cadence=+v;render()})),
+     button('Programı oluştur',()=>{if(!name.trim()||(!theme&&!selection.length)||!date||!time){notice='Program adı, çalışma ve tarih seçin.';render();return}const dt=new Date(date+'T'+time+':00+03:00');if(!Number.isFinite(+dt)){notice='Geçerli tarih ve saat seçin.';render();return}void action('create',{title:name.trim(),ids:selection,identity,mail,push,days:cadence===1?days:[1,2,3,4,5,6,7],holidays:holidays.split(',').map(x=>x.trim()).filter(Boolean),...(theme?{theme:{grade:+theme.split('-')[0],unit:+theme.split('-')[1]}}:{}),cadence,startAt:dt.toISOString()})},'dm-ws-primary'));
     body.append(config);
    }else body.append(el('p','','Yeni otomasyonlar için Öğretmen Premium Pro gerekli. Daha önce hazırlanan çalışmalarınızı indirebilirsiniz.'));
    const list=el('section','dm-page-panel');list.append(el('h2','','Programlarım'));
@@ -63,6 +72,7 @@
   }
   function dispose(){disposed=true;clearInterval(poll)}
   date=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(new Date(Date.now()+86400000));
+  fetch('theme-pack/catalog-v1.json').then(r=>r.json()).then(c=>{themes=c.themes.filter(t=>t.grade>=2&&t.grade<=8);if(kind==='theme-pack')render()}).catch(()=>{});
   render();void refresh();poll=setInterval(()=>{if(valid()&&!busy&&!root.contains(document.activeElement))void refresh()},60000);return dispose;
  }
  window.DMMaterialAutomation={mount};
