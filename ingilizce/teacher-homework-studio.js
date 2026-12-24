@@ -80,7 +80,8 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
       busy = false;
     }
   }
-  function render({ classes, catalog, annual, plans, runs, today }) {
+  function render(state, editing = null) {
+    const { classes, catalog, annual, plans, runs, today } = state;
     body.replaceChildren(button("Yenile", () => run()));
     for (const r of runs || []) {
       let card = el("article");
@@ -93,7 +94,11 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
           ["approve", "Onayla ve gönder"],
           ["cancel", "Atla"],
         ])
-          card.append(button(label, () => run(op, { id: r.plan, day: r.day })));
+          card.append(
+            button(label, () =>
+              run(op, { id: r.plan, day: r.day, key: r.created_key }),
+            ),
+          );
       else
         card.append(
           el(
@@ -122,6 +127,10 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
             " · " +
             (p.approval ? "Onaylı" : "Otomatik"),
         ),
+        button("Düzenle", () => {
+          render(state, p);
+          page.scrollTop = 0;
+        }),
         button(p.enabled ? "Duraklat" : "Devam et", () =>
           run(p.enabled ? "pause" : "resume", { id: p.id }),
         ),
@@ -137,8 +146,22 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
     let f = el("form"),
       grid = el("div");
     grid.className = "fields";
-    body.prepend(f);
-    f.append(el("h3", "Yeni program"), grid);
+    if (editing) body.prepend(f);
+    else {
+      const details = el("details");
+      details.open = !plans?.length;
+      details.append(el("summary", "Yeni ödev programı oluştur"), f);
+      body.prepend(details);
+    }
+    f.append(el("h3", editing ? "Programı düzenle" : "Yeni program"), grid);
+    if (editing)
+      f.append(
+        el(
+          "small",
+          "Gönderilen ödevler korunur. Bekleyen onay yeniden hazırlanır.",
+        ),
+        button("Vazgeç", () => render(state)),
+      );
     let group = select(
         grid,
         "Sınıf",
@@ -183,6 +206,21 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
       c.id,
       c.level + " · " + names[c.category] + " · " + c.topic_name,
     ]);
+    if (editing) {
+      group.value = String(
+        classes.findIndex(
+          (c) => c.grade === editing.grade && c.branch === editing.branch,
+        ),
+      );
+      group.required = true;
+      label.value = editing.label;
+      mode.value = editing.mode;
+      start.value = editing.starts;
+      end.value = editing.ends;
+      duration.value = editing.duration;
+      time.value = editing.at_time.slice(0, 5);
+      checks.forEach((n) => (n.checked = editing.weekdays.includes(+n.value)));
+    }
     let annualCode, read;
     (mode.onchange = () => {
       map.replaceChildren();
@@ -202,6 +240,7 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
           ),
           weeks,
         );
+        if (editing?.annual_code) plan.value = editing.annual_code;
         (plan.onchange = () => {
           weeks.replaceChildren();
           annualCode = plan.value;
@@ -212,6 +251,10 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
               w.hafta + ". hafta · " + w.aciklama,
               [["", "Atla"], ...choices],
             );
+          if (editing?.annual_code === plan.value)
+            rows.forEach((n, i) => {
+              n.value = editing.topics[i] || "";
+            });
           read = () => Array.from(rows, (n) => n?.value || null);
         })();
       } else {
@@ -238,6 +281,11 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
           }),
           list,
         );
+        if (editing && editing.mode === mode.value)
+          for (const id of editing.topics) {
+            topic.value = id;
+            if (topic.value) map.querySelector("button").click();
+          }
         read = () => ids;
       }
     })();
@@ -256,10 +304,18 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
       "checkbox",
       "",
     );
-    const save = el("button", "Programı kaydet");
+    if (editing) {
+      holidays.value = editing.holidays.join(", ");
+      approval.checked = editing.approval;
+      remind.checked = editing.remind;
+    }
+    const save = el(
+      "button",
+      editing ? "Değişiklikleri kaydet" : "Programı kaydet",
+    );
     save.type = "submit";
     f.append(save);
-    const id = crypto.randomUUID();
+    const id = editing?.id || crypto.randomUUID();
     f.onsubmit = (e) => {
       e.preventDefault();
       let topics = read();
@@ -268,7 +324,7 @@ window.DMHomeworkStudio = function (root, { request, onBack, isOwner }) {
         page.scrollTop = 0;
         return;
       }
-      run("create", {
+      run(editing ? "edit" : "create", {
         id,
         ...classes[group.value],
         label: label.value,

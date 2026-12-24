@@ -4,6 +4,7 @@ import { PGlite } from '@electric-sql/pglite';
 const db=new PGlite();
 await db.exec(`create role anon; create role authenticated; create role service_role; create schema dm_private; create schema extensions;
 create function extensions.digest(text,text) returns bytea language sql as 'select convert_to($1,''UTF8'')';
+create table annual_plans(plan_code text,active boolean,plan_data jsonb);
 create table teachers(id uuid primary key default gen_random_uuid(),is_admin boolean,active boolean default true,frozen_at timestamptz);
 create table portal_sessions(token_hash text,teacher_id uuid,expires_at timestamptz,role text default 'teacher',session_scope text default 'standard',teacher_portal_access_id uuid,teacher_portal_version int);
 create table teacher_portal_access(id uuid,teacher_id uuid,version int,state text);

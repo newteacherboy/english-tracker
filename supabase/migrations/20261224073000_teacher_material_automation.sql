@@ -5,6 +5,7 @@ create table dm_private.teacher_material_schedules(
  title text not null check(length(title) between 1 and 160),
  kind text not null check(kind in ('worksheet','lesson-book','theme-pack')),
  templates jsonb not null check(jsonb_typeof(templates)='array' and jsonb_array_length(templates) between 1 and 12 and octet_length(templates::text)<4194304),
+ first_day date, annual_code text, annual_slots int[],
  weekdays int[] not null default array[1,2,3,4,5,6,7], holidays date[] not null default array[]::date[],
  use_identity boolean not null default false, notify_mail boolean not null default false, notify_push boolean not null default false,
  sequence int not null default 0,
@@ -47,7 +48,7 @@ revoke all on function dm_private.material_entitled(uuid) from public,anon,authe
 
 create or replace function public.dm_material_automation(credential text, operation text, payload jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare actor uuid; selected uuid; new_id uuid; src record; template_list jsonb:='[]'; k text; nm text; step int; start_at timestamptz; result jsonb; template_count int; days int[]; skipped date[]; g int; u int;
+declare actor uuid; selected uuid; new_id uuid; src record; template_list jsonb:='[]'; k text; nm text; step int; start_at timestamptz; result jsonb; template_count int; days int[]; skipped date[]; slots int[]; annual text; g int; u int;
 begin
  if length(credential) between 16 and 512 then
  select t.id into actor from public.portal_sessions s join public.teachers t on t.id=s.teacher_id
@@ -87,8 +88,16 @@ begin
   end loop;
   if octet_length(template_list::text)>=4194304 or (select count(distinct value) from jsonb_array_elements_text(payload->'ids'))<>template_count then return '{"ok":false,"error":"invalid"}';end if;
   end if;
-  insert into dm_private.teacher_material_schedules(teacher_id,title,kind,templates,cadence,next_at,weekdays,holidays,use_identity,notify_mail,notify_push)
-  values(actor,nm,k,template_list,step,start_at,days,skipped,coalesce(payload->'identity'='true'::jsonb,false),coalesce(payload->'mail'='true'::jsonb,false),coalesce(payload->'push'='true'::jsonb,false)) returning id into new_id;
+  annual:=nullif(payload->>'annual','');
+  if annual is not null then
+   slots:=array(select x::int from jsonb_array_elements_text(payload->'slots') x);
+   if step<>7 or not exists(select from public.annual_plans a where active and plan_code=annual and jsonb_array_length(plan_data)=cardinality(slots))
+    or not exists(select from unnest(slots) x where x>0)
+    or exists(select from unnest(slots) x where x is null or x not between 0 and jsonb_array_length(template_list))
+    then return '{"ok":false,"error":"invalid"}';end if;
+  end if;
+  insert into dm_private.teacher_material_schedules(teacher_id,title,kind,templates,cadence,next_at,weekdays,holidays,use_identity,notify_mail,notify_push,first_day,annual_code,annual_slots)
+  values(actor,nm,k,template_list,step,start_at,days,skipped,coalesce(payload->'identity'='true'::jsonb,false),coalesce(payload->'mail'='true'::jsonb,false),coalesce(payload->'push'='true'::jsonb,false),(start_at at time zone 'Europe/Istanbul')::date,annual,slots) returning id into new_id;
  elsif operation in ('pause','resume','remove','run') then
   selected=(payload->>'id')::uuid;
   perform 1 from dm_private.teacher_material_schedules where id=selected and teacher_id=actor for update;
@@ -97,7 +106,8 @@ begin
    update dm_private.teacher_material_schedules set enabled=false where id=selected;
    update dm_private.teacher_material_jobs set state='cancelled',lease=null where schedule_id=selected and state in ('running','queued');
   elsif operation='resume' then
-   update dm_private.teacher_material_schedules set enabled=true,next_at=greatest(now()+interval '1 minute',next_at),paused_until=null where id=selected;
+   update dm_private.teacher_material_schedules set enabled=true,next_at=(select min(next_at+make_interval(days=>i*cadence)) from generate_series(0,3660) i
+    where next_at+make_interval(days=>i*cadence)>now() and extract(isodow from (next_at+make_interval(days=>i*cadence)) at time zone 'Europe/Istanbul')::int=any(weekdays)),paused_until=null where id=selected;
   elsif operation='remove' then
    delete from dm_private.teacher_material_schedules where id=selected;
   elsif operation='run' then
@@ -121,7 +131,8 @@ begin
   end if;
  elsif operation is distinct from 'list' then return '{"ok":false,"error":"invalid"}';end if;
  return jsonb_build_object('ok',true,'premium',dm_private.material_entitled(actor),
-  'schedules',coalesce((select jsonb_agg(jsonb_build_object('id',id,'title',title,'kind',kind,'cadence',cadence,'nextAt',next_at,'enabled',enabled,'count',jsonb_array_length(templates)) order by created_at desc) from dm_private.teacher_material_schedules where teacher_id=actor),'[]'),
+  'annual',(select jsonb_agg(jsonb_build_object('code',plan_code,'weeks',plan_data) order by plan_code) from public.annual_plans where active),
+  'schedules',coalesce((select jsonb_agg(jsonb_build_object('id',id,'title',title,'kind',kind,'cadence',cadence,'annual',annual_code,'nextAt',next_at,'enabled',enabled,'count',jsonb_array_length(templates)) order by created_at desc) from dm_private.teacher_material_schedules where teacher_id=actor),'[]'),
   'jobs',coalesce((select jsonb_agg(to_jsonb(x) order by x.due_at desc) from (select j.id,j.title,j.state,j.due_at,j.error,j.seen_at,j.finished_at from dm_private.teacher_material_jobs j join dm_private.teacher_material_schedules s on s.id=j.schedule_id where teacher_id=actor order by j.due_at desc limit 50)x),'[]'));
 exception when invalid_text_representation or invalid_datetime_format or numeric_value_out_of_range or check_violation then return '{"ok":false,"error":"invalid"}';
 end $$;
@@ -131,7 +142,7 @@ grant execute on function public.dm_material_automation(text,text,jsonb) to anon
 -- Worker RPCs are service-role only. Claim atomically with active lease; finish must match lease.
 create or replace function public.dm_material_claim() returns jsonb
 language plpgsql security definer set search_path='' as $$
-declare s dm_private.teacher_material_schedules; j dm_private.teacher_material_jobs; now_at timestamptz:=now(); nxt timestamptz; skip_day boolean; branding jsonb;
+declare s dm_private.teacher_material_schedules; j dm_private.teacher_material_jobs; now_at timestamptz:=now(); nxt timestamptz; skip_day boolean; branding jsonb; slot int; week_no int;
 begin
  -- Keep 25-day history, no retry storm from long suspended schedules.
  delete from dm_private.teacher_material_jobs where due_at<now_at-interval '25 days';
@@ -139,8 +150,17 @@ begin
  for s in select * from dm_private.teacher_material_schedules where enabled and next_at<=now_at and coalesce(paused_until,'-infinity')<=now_at order by next_at limit 20 for update skip locked loop
   if dm_private.material_entitled(s.teacher_id) then
    skip_day:=(s.next_at at time zone 'Europe/Istanbul')::date=any(s.holidays) or (now_at at time zone 'Europe/Istanbul')::date=any(s.holidays) or s.next_at<now_at-interval '1 day';
+   slot:=s.sequence%jsonb_array_length(s.templates);
+   if s.annual_code is not null then
+    week_no:=1+((s.next_at at time zone 'Europe/Istanbul')::date-s.first_day)/7;
+    if week_no>cardinality(s.annual_slots) then
+     update dm_private.teacher_material_schedules set enabled=false where id=s.id;continue;
+    end if;
+    slot:=s.annual_slots[week_no]-1;
+    skip_day:=skip_day or slot<0;
+   end if;
    if not skip_day then
-   insert into dm_private.teacher_material_jobs(schedule_id,due_at,title,kind,snapshot) values(s.id,s.next_at,s.templates->(s.sequence%jsonb_array_length(s.templates))->>'title',s.kind,s.templates->(s.sequence%jsonb_array_length(s.templates))->'snapshot') on conflict do nothing;
+   insert into dm_private.teacher_material_jobs(schedule_id,due_at,title,kind,snapshot) values(s.id,s.next_at,s.templates->slot->>'title',s.kind,s.templates->slot->'snapshot') on conflict do nothing;
    end if;
    nxt:=s.next_at+make_interval(days=>s.cadence*(1+floor(extract(epoch from(now_at-s.next_at))/(86400*s.cadence))::int));
    while not (extract(isodow from nxt at time zone 'Europe/Istanbul')::int=any(s.weekdays)) loop nxt:=nxt+interval '1 day';end loop;

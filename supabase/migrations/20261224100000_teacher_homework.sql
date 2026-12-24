@@ -8,7 +8,7 @@ create table dm_private.hw_plans(
  annual_code text, created_at timestamptz default now()
 );
 create table dm_private.hw_runs(
- plan uuid references dm_private.hw_plans on delete cascade, day date, state text not null,
+ created_key uuid default gen_random_uuid(), plan uuid references dm_private.hw_plans on delete cascade, day date, state text not null,
  tasks jsonb not null default '[]', sent bigint[] not null default '{}', reminded boolean default false,
  primary key(plan,day)
 );
@@ -52,6 +52,8 @@ begin
  from jsonb_array_elements(r.tasks) task join dm_private.hw_catalog c on c.id=(task->>'topic')::uuid
  join dm_private.hw_pupils s on s.teacher_id=p.teacher_id and s.class_no=p.grade and s.branch=p.branch
  and (task->'ids') ? s.id::text
+ and (p.mode<>'weak' or (select l.test_success from public.lesson_progress l where l.student_id=s.id and l.level=c.level and l.category=c.category
+ and l.topic_name=c.topic_name and l.test_success is not null and l.completed_at is not null order by completed_at desc,test_success desc limit 1)=false)
  group by c.id,c.topic_name,c.level,c.category returning id)
  select array_agg(id) into ids from posted;
  update dm_private.hw_runs set state=case when ids is null then 'empty' else 'sent' end,
@@ -63,17 +65,17 @@ declare local_now timestamp:=now() at time zone 'Europe/Istanbul'; d date:=local
  p dm_private.hw_plans; r dm_private.hw_runs; tasks_today jsonb; idx int;
 begin
  update dm_private.hw_runs set state='expired' where state='pending' and day<d;
- for p in select * from dm_private.hw_plans where enabled and starts<=d and ends+duration>=d
+ for p in select * from dm_private.hw_plans where enabled and (starts<=d and ends>=d or remind and ends>=d-30)
  and dm_private.material_entitled(teacher_id) for update skip locked loop
  begin
  if d=any(p.holidays) then continue; end if;
  if p.remind and local_now::time>='16:00' then
  for r in update dm_private.hw_runs set reminded=true where plan=p.id and state='sent'
- and not reminded and day+p.duration=d+1 and day<d returning * loop
+ and not reminded and day<d and exists(select from public.assignments a where a.id=any(sent) and a.active and a.due_date=d+1) returning * loop
  perform dm_private.enqueue_homework_push(r.sent);
  end loop;
  end if;
- if d>p.ends or not (extract(isodow from d)::int=any(p.weekdays)) or local_now::time<p.at_time
+ if d<p.starts or d>p.ends or not (extract(isodow from d)::int=any(p.weekdays)) or local_now::time<p.at_time
  or exists(select from dm_private.hw_runs where plan=p.id and day=d) then continue; end if;
  idx:=case when p.mode='annual' then 1+(d-p.starts)/7 else
  1+(select count(*) from dm_private.hw_runs where plan=p.id and state='sent')%cardinality(p.topics) end;
@@ -83,7 +85,7 @@ begin
  select c.id topic,c.topic_name from dm_private.hw_catalog c
  left join lateral (select l.test_success,l.completed_at from public.lesson_progress l
  where l.student_id=s.id and l.level=c.level and l.category=c.category and l.topic_name=c.topic_name
- and l.test_success is not null order by l.completed_at desc nulls last,l.test_success desc limit 1) last_test on true
+ and l.test_success is not null and l.completed_at is not null order by l.completed_at desc nulls last,l.test_success desc limit 1) last_test on true
  where case when p.mode='weak' then c.id=any(p.topics) and last_test.test_success=false
  else c.id=p.topics[idx] end
  order by last_test.completed_at desc,c.id limit 1) choice
@@ -108,7 +110,7 @@ declare actor uuid:=dm_private.studio_actor(credential); p dm_private.hw_plans; 
 begin
  if actor is null then return '{"ok":false,"error":"unauthorized"}'; end if;
  if operation not in ('pause','cancel') and not dm_private.material_entitled(actor) then return '{"ok":false,"error":"premium"}'; end if;
- if operation='create' then
+ if operation in ('create','edit') then
  perform pg_advisory_xact_lock(hashtext(actor::text));
  p.id:=(payload->>'id')::uuid; p.teacher_id:=actor; p.grade:=(payload->>'grade')::int; p.branch:=payload->>'branch';
  p.label:=trim(payload->>'label'); p.mode:=payload->>'mode'; p.starts:=(payload->>'start')::date;
@@ -118,23 +120,31 @@ begin
  p.holidays:=array(select x::date from jsonb_array_elements_text(payload->'holidays') x);
  p.approval:=coalesce((payload->>'approval')::boolean,true); p.remind:=coalesce((payload->>'remind')::boolean,false);
  p.enabled:=true; p.created_at:=now(); p.annual_code:=payload->>'code';
- if (length(p.label) between 1 and 120 and p.mode in ('annual','weak','rotate') and p.ends between greatest(d,p.starts) and p.starts+366
+ if (length(p.label) between 1 and 120 and p.mode in ('annual','weak','rotate') and p.ends between greatest(d,p.starts) and p.starts+480
  and p.duration between 1 and 30 and p.at_time<='23:55' and cardinality(p.weekdays) between 1 and 7
  and p.weekdays<@array[1,2,3,4,5,6,7] and cardinality(p.topics) between 1 and 200 and cardinality(p.holidays)<=366
  and exists(select from dm_private.hw_pupils where teacher_id=actor and class_no=p.grade and branch=p.branch)
  and exists(select from dm_private.hw_catalog where id=any(p.topics))
  and not exists(select from unnest(p.topics) x where (x is not null or p.mode<>'annual') and not exists(select from dm_private.hw_catalog where id=x))
  and (p.mode<>'annual' or exists(select from public.annual_plans where active and plan_code=p.annual_code))
- and (select count(*) from dm_private.hw_plans where teacher_id=actor and ends>=d)<30) is not true
+ and (operation='edit' or (select count(*) from dm_private.hw_plans where teacher_id=actor and ends>=d)<30)) is not true
  then return '{"ok":false,"error":"invalid"}'; end if;
- insert into dm_private.hw_plans select p.* on conflict do nothing;
+ if operation='edit' then
+  update dm_private.hw_plans set grade=p.grade,branch=p.branch,label=p.label,mode=p.mode,
+  starts=p.starts,ends=p.ends,weekdays=p.weekdays,at_time=p.at_time,duration=p.duration,
+  topics=p.topics,holidays=p.holidays,approval=p.approval,remind=p.remind,annual_code=p.annual_code
+  where id=p.id and teacher_id=actor;
+  if not found then return '{"ok":false,"error":"missing"}';end if;
+  delete from dm_private.hw_runs where plan=p.id and state='pending';
+ else insert into dm_private.hw_plans select p.* on conflict do nothing;
+ end if;
  elsif operation in ('pause','resume','approve','cancel') then
  select * into p from dm_private.hw_plans where teacher_id=actor and id=(payload->>'id')::uuid for update;
  if not found then return '{"ok":false,"error":"missing"}'; end if;
  if operation='approve' then
- if not p.enabled or payload->>'day' is distinct from d::text then return '{"ok":false,"error":"expired"}';end if;
+ if not p.enabled or payload->>'day' is distinct from d::text or not exists(select from dm_private.hw_runs where plan=p.id and day=d and state='pending' and created_key::text=payload->>'key') then return '{"ok":false,"error":"expired"}';end if;
  perform dm_private.hw_send(p,d);
- elsif operation='cancel' then update dm_private.hw_runs set state='cancelled' where plan=p.id and day=d and state='pending';
+ elsif operation='cancel' then update dm_private.hw_runs set state='cancelled' where plan=p.id and day=d and state='pending' and created_key::text=payload->>'key';
  else update dm_private.hw_plans set enabled=operation='resume' where id=p.id; end if;
  elsif operation='list' then
  return jsonb_build_object('ok',true,'today',d,
@@ -142,11 +152,11 @@ begin
  'annual',(select jsonb_agg(jsonb_build_object('code',plan_code,'weeks',plan_data)) from public.annual_plans where active),
  'catalog',(select jsonb_agg(c order by level,category,topic_name) from dm_private.hw_catalog c),
  'plans',(select jsonb_agg(to_jsonb(h) order by created_at desc) from dm_private.hw_plans h where teacher_id=actor),
- 'runs',(select jsonb_agg(x) from (select h.label,r.plan,r.day,r.state,
+ 'runs',(select jsonb_agg(x) from (select h.label,r.plan,r.day,r.state,r.created_key,
  (select string_agg(t->>'topic_name'||' ('||jsonb_array_length(t->'ids')||')',', ') from jsonb_array_elements(r.tasks)t) summary,
  (select count(*) from public.assignment_status where assignment_id=any(r.sent) and done_at is not null) done,
  (select sum(jsonb_array_length(payload_a.payload->'assignedStudentIds')) from public.assignments payload_a where id=any(r.sent)) total
- from dm_private.hw_runs r join dm_private.hw_plans h on h.id=r.plan where h.teacher_id=actor order by r.day desc limit 100)x));
+ from dm_private.hw_runs r join dm_private.hw_plans h on h.id=r.plan where h.teacher_id=actor order by (r.state='pending') desc,r.day desc limit 100)x));
  else return '{"ok":false,"error":"invalid"}';end if;
  return '{"ok":true}';
 exception when data_exception or integrity_constraint_violation then return '{"ok":false,"error":"invalid"}';
