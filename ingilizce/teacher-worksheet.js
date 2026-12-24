@@ -99,7 +99,7 @@
   }));
  }
 
- function mount(root,{rows,isOwner,onBack,assignmentApi,classes,archive,saved}){
+ function mount(root,{rows,isOwner,onBack,assignmentApi,classes,archive,saved,materialIdentity}){
   if(!isOwner())return ()=>{};
   const vocab=window.DMTeacherActivityVocabulary;
   const catalog=vocab.catalog(rows);
@@ -135,7 +135,7 @@
    }catch(e){levelError=e.message||'Seviye havuzu yüklenemedi.';}
    finally{levelLoading=false;if(valid())render();}
   }
-  const refreshLayout=()=>{layout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions,images,brandImage},createPDF);};
+  const refreshLayout=()=>{layout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions,images,brandImage,materialIdentity},createPDF);};
   const cancelled=()=>{operation?.abort();operation=null;};
   const close=()=>{disposed=true;cancelled();root.replaceChildren();};
   const back=()=>{close();onBack();};
@@ -308,7 +308,7 @@
     }
     if(previous.src&&!updated.some(q=>q.src===previous.src))nextImages.delete(previous.src);
     if(!valid()||request.signal.aborted)return;
-    const nextLayout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions:updated,images:nextImages,brandImage},createPDF);
+    const nextLayout=pdf.compose({grade,selectedUnits:units,unitTitle:title,questions:updated,images:nextImages,brandImage,materialIdentity},createPDF);
     questions=updated;images=nextImages;layout=nextLayout;
     notice=(index+1)+'. soru değiştirildi.';await saveWork();
    }catch(error){
