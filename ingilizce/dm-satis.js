@@ -335,7 +335,7 @@
   const TEACHER = {
     hero: { title: 'Öğretmen Premium Pro', text: 'Mevcut öğretmen araçların ücretsiz kalır.' },
     plans: [{ id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
-      list: { aylik: 199.99, yillik: 1699 }, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
+      list: { aylik: 199, yillik: 1699 }, /* Teacher checkout always uses the native store price (iOS differs). */ pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
     table: [['Mevcut öğretmen araçları', 'Açık', 'Açık'], ['Elle ödev ve PDF', 'Açık', 'Açık'],
       ['Akıllı sınav üretici','—','Açık'],['Otomatik materyaller','—','Açık'],['Materyal kimliği ve belgeler','—','Açık'],
       ['Akıllı otomatik ödev','—','Açık'],['Kişisel Premium Pro','—','Açık'],['Öğrenci hediyesi','—','Ayda 5 gün']],
