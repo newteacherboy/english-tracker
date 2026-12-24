@@ -395,7 +395,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.padding='0';
     content.replaceChildren(frame);
    }));
-   if(archiveEnabled&&window.DMSatis?.ogretmenPlanlari)content.append(card('Öğretmen Premium Pro','Yıllık paket ve kişisel Premium Pro hakları','⭐',()=>{
+   if(archiveEnabled&&window.DMSatis?.ogretmenPlanlari)content.append(card('Öğretmen Premium Pro','Aylık veya yıllık paket ve kişisel Premium Pro hakları','⭐',()=>{
     dialog.close();return window.DMSatis.ogretmenPlanlari();
    }));
    if(archiveEnabled)content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
