@@ -335,7 +335,7 @@
   const TEACHER = {
     hero: { title: 'Öğretmen Premium Pro', text: 'Mevcut öğretmen araçların ücretsiz kalır.' },
     plans: [{ id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
-      list: { aylik: 199, yillik: 1699 }, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
+      list: { aylik: 199.99, yillik: 1699 }, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
     table: [['Mevcut öğretmen araçları', 'Açık', 'Açık'], ['Elle ödev ve PDF', 'Açık', 'Açık'],
       ['Akıllı sınav üretici','—','Açık'],['Otomatik materyaller','—','Açık'],['Materyal kimliği ve belgeler','—','Açık'],
       ['Akıllı otomatik ödev','—','Açık'],['Kişisel Premium Pro','—','Açık'],['Öğrenci hediyesi','—','Ayda 5 gün']],
@@ -356,6 +356,8 @@
     return j;
   }
   function plugin() { const C = W.Capacitor; try { return C?.Plugins?.DmBilling || C?.registerPlugin?.('DmBilling') || null; } catch { return null; } }
+  const storeId = (id,role) => role==='teacher'&&ios()&&id==='teacher_premium_pro'?'teacher_studio_premium_pro':id;
+  const ledgerId = (id,role) => role==='teacher'&&ios()&&id==='teacher_studio_premium_pro'?'teacher_premium_pro':id;
   function storePrice(prod, sp, period) {
     const offers = (sp?.offers || []).filter(o => o.basePlanId === period);
     const base = offers.find(o => !o.offerId) || offers[0];
@@ -404,7 +406,7 @@
     const p = b && plugin();
     if(role==='teacher'&&status?.role!=='teacher')status=null;
     if (p && status?.canBuy) {
-      try { ui.products = (await p.getProducts({ ids: (status.products || []).map(x => x.id) })).products || []; } catch {}
+      try { ui.products = ((await p.getProducts({ ids: (status.products || []).map(x => storeId(x.id,role)) })).products || []).map(x=>({...x,id:ledgerId(x.id,role)})); } catch {}
     }
     // [12 Kas 2026] iOS teşhis: satın alma açılamıyorsa hangi uygulama yapısı ve katman çalışıyor, ekranda görünsün.
     if (ios() && !(b && status?.canBuy)) {
@@ -523,7 +525,7 @@
       try { const n = await restoreAll(ctx); ctx.status = (await refresh()) || ctx.status; say(n ? 'Aboneliğin hesabına bağlandı.' : `Bu ${iosApp ? 'Apple Kimliğinde' : 'Google hesabında'} etkin abonelik bulunamadı.`); }
       catch (e) { say(e?.message || 'Geri yükleme yapılamadı.', true); }
     });
-    root.querySelector('[data-manage]')?.addEventListener('click', () => { ctx.p?.manage?.({ productId: ctx.status?.entitlements?.[0]?.product_key || '' }).catch(() => {}); });
+    root.querySelector('[data-manage]')?.addEventListener('click', () => { ctx.p?.manage?.({ productId: storeId(ctx.status?.entitlements?.[0]?.product_key || '',ctx.role) }).catch(() => {}); });
   }
 
   const statusOf = ctx => ctx.role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
@@ -533,7 +535,9 @@
     const apple = ios(); let n = 0;
     const { purchases = [] } = await ctx.p.restore();
     for (const x of purchases) {
-      const productId = (x.products || [])[0];
+      const nativeId = (x.products || [])[0];
+      const productId = ledgerId(nativeId,ctx.role);
+      if(ctx.role==='teacher'&&nativeId!==storeId(productId,ctx.role))continue;
       if (!x.purchaseToken || x.state !== 'purchased' || !(ctx.status?.products || []).some(pr => pr.id === productId)) continue;
       await call(apple ? { action: 'verifyApple', productId, signedTransaction: x.purchaseToken } : { action: 'verify', productId, purchaseToken: x.purchaseToken }, ctx.role); n++;
     }
@@ -563,15 +567,17 @@
       let oldPurchaseToken = null;
       const current = (st.entitlements || []).find(e => e.provider === 'google' && (st.products || []).some(pr => pr.id === e.product_key));
       if (current && !apple) { const { purchases = [] } = await p.restore().catch(() => ({})); oldPurchaseToken = purchases.find(x => (x.products || []).includes(current.product_key))?.purchaseToken || null; }
-      const result = await p.purchase({ productId, basePlanId: selectedPeriod, accountRef: st.accountRef, ...(oldPurchaseToken ? { oldPurchaseToken } : {}) });
+      const nativeId=storeId(productId,ctx.role);
+      const result = await p.purchase({ productId:nativeId, basePlanId: selectedPeriod, accountRef: st.accountRef, ...(oldPurchaseToken ? { oldPurchaseToken } : {}) });
       if (result.canceled) { ctx.ui.busy = false; say(''); return; }
       if (result.alreadyOwned) { await restoreAll(ctx); ctx.status = (await statusOf(ctx)) || st; ctx.ui.busy = false; say('Bu abonelik zaten senin. Hesabına bağlandı.'); return; }
-      const purchase = (result.purchases || []).find(x => (x.products || []).includes(productId));
+      const purchase = (result.purchases || []).find(x => (x.products || []).includes(nativeId));
       if (purchase?.state === 'pending') { ctx.ui.busy = false; say('Ödeme onay bekliyor. Onaylanınca paketin otomatik açılır.'); return; }
       if (!purchase?.purchaseToken || purchase.state !== 'purchased') throw Error('Satın alma tamamlanamadı.');
       await call(apple ? { action: 'verifyApple', productId, signedTransaction: purchase.purchaseToken } : { action: 'verify', productId, purchaseToken: purchase.purchaseToken }, ctx.role);
       ctx.status = (await statusOf(ctx)) || st;
       ctx.ui.busy = false;
+      if(ctx.role==='teacher'&&ctx.status?.purchasePlan!=='premium_pro'){say('Ödeme doğrulandı; üyelik hakkı henüz etkin görünmüyor. Satın almayı tekrar yapmayın.',true);return;}
       say('Teşekkürler! ' + (ctx.status?.plan === 'premium_pro' ? 'Premium Pro' : 'Pro') + ' paketin açıldı. 🎉'); if (ctx.role === 'teacher') W.dispatchEvent(new CustomEvent('dm:teacher-plan', { detail: ctx.status }));
     } catch (e) { ctx.ui.busy = false; say(e?.message || 'Satın alma tamamlanamadı.', true); }
   }
