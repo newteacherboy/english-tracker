@@ -3,7 +3,7 @@
 //   - Kök sertifika, Apple'ın yayımladığı G3 parmak iziyle birebir aynı olmalı.
 //   - Ara sertifika kökle, yaprak arayla imzalanmış olmalı; Apple'ın uzantı OID'leri bulunmalı.
 //   - JWS imzası (ES256) yaprak anahtarıyla doğrulanır; sertifikalar imza tarihinde geçerli olmalı.
-import { PRODUCTS, accountRef } from './play.mjs';
+import { PRODUCTS, accountRef, TEACHER_APPLE_BASE } from './play.mjs';
 
 export const BUNDLE_ID = 'com.dijimedu.ingilizce';
 // Apple Root CA - G3, SHA-256 (support.apple.com kök sertifika listesi).
@@ -100,6 +100,7 @@ export async function appleTokenFor(role, id) { return appAccountToken(await acc
 export function productKey(storeProductId) {
   for (const p of PERIODS) if (String(storeProductId).endsWith('_' + p)) {
     const base = String(storeProductId).slice(0, -(p.length + 1));
+    if (base === TEACHER_APPLE_BASE) return { key: 'teacher_premium_pro', period: p };
     if (PRODUCTS[base]) return { key: base, period: p };
   }
   return null;
@@ -116,6 +117,7 @@ export function interpretApple(tx, now = Date.now()) {
   else state = 'expired';
   return {
     state, productId: product?.key || null, period: product?.period || null, validUntil,
+    ...(product?.key === 'teacher_premium_pro' ? { storeProductId: String(tx.productId) } : {}),
     originalTransactionId: tx?.originalTransactionId ? String(tx.originalTransactionId) : null,
     appAccountToken: tx?.appAccountToken ? String(tx.appAccountToken).toLowerCase() : null,
     test: tx?.environment !== 'Production',
