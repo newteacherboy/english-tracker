@@ -1,0 +1,55 @@
+<!doctype html><html lang=tr><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Diji Medu • Papi Kale Kuşatması</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#233555,#090f21 82%);min-height:100vh;color:white;font: bold 16px system-ui;text-align:center}main{max-width:1180px;margin:auto;padding:1.4vw}header,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:7px}header{margin:0 0 16px;flex-wrap:wrap}b{color:#ffcf54}strong{font:italic 1000 clamp(19px,2.6vw,32px) system-ui;letter-spacing:-1.5px}small{font-size:12px;letter-spacing:1px;color:#abbbd9}button,select{font:inherit;font-size:14px;color:white;background:#243557;border:1px solid #43557b;border-radius:12px;padding:11px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.22)}button:active{transform:translateY(2px)}.on,#go{background:#ffcc4c;color:#382306;border-color:#ffe690;box-shadow:0 4px #bc7718}section{position:relative;overflow:hidden;border-radius:22px;border:2px solid #50688b}canvas{width:100%;display:block}.hud{position:absolute;top:4%;left:2%;right:2%;display:flex;justify-content:space-between}.hp,#clock{background:#101934ed;padding:8px 13px;border-radius:14px;width:27%;font-size:clamp(10px,1.35vw,17px)}#clock{width:auto;align-self:flex-start;color:#ffe085}i{display:block;height:10px;background:#443f50;border-radius:8px;overflow:hidden;margin-top:5px}em{display:block;height:100%;background:#35cfff}#cards{display:grid;gap:10px;margin-top:14px}.card{background:#172640;border-radius:18px;padding:14px;border-top:4px solid var(--c)}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.solo .answers{grid-template-columns:repeat(4,1fr)}.answers button{font-size:clamp(15px,1.6vw,21px);box-shadow:0 3px #0a1429;padding:13px 4px;overflow-wrap:anywhere}.answers span{color:#a9bfde;font-size:12px;margin-right:7px}h2{margin:10px 0 15px;font-size:clamp(18px,2vw,27px)}.card .line{color:var(--c);font-size:14px}.ok{background:#087d58}.bad{background:#b33252}footer{font-size:14px;color:#bbcae6;padding:12px}dialog{background:#162441;color:white;border:2px solid #56719a;border-radius:24px;width:min(410px,92%)}dialog::backdrop{background:#08122899}#go{min-width:160px;margin:10px}.four h2{font-size:18px;min-height:50px}.four .answers button{font-size:15px}.four .line{flex-wrap:wrap}
+@media(max-width:800px){header{justify-content:center}nav{flex-wrap:wrap;justify-content:center}button,select{font-size:12px;padding:8px}.four{grid-template-columns:1fr 1fr!important}.solo .answers{grid-template-columns:1fr 1fr}.card{padding:8px}.hp,#clock{padding:4px 6px}.hp{width:32%}i{height:5px}.answers{gap:5px}.card .line{font-size:11px;flex-wrap:wrap}.answers button{font-size:14px}.answers span{display:none}.four h2{font-size:15px;margin:5px 0;min-height:40px}}
+[hidden]{display:none!important}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+main{width:min(1260px,100%);max-width:none;padding:12px 18px}
+nav{flex-wrap:wrap}header{min-height:48px;margin-bottom:9px}
+#hero{background:linear-gradient(90deg,#08132afb,transparent 95%),url(cover.webp) center 43%/cover;text-align:left;padding:clamp(20px,4vw,52px);box-shadow:0 16px 55px #050d2150}
+h1{font-size:clamp(36px,6vw,78px);font-weight:1000;font-style:italic;letter-spacing:-.055em;line-height:.98;margin:18px 0;text-shadow:0 5px 0 #101935}
+#hero p{max-width:475px;font-size:clamp(14px,1.45vw,18px);line-height:1.55;color:#dee9ff;text-shadow:0 2px 3px #071326}
+.tag{background:#122747dc;border:1px solid #5581b2;color:#9ae9ff;padding:6px 11px;border-radius:30px;font-size:12px;display:inline-block;letter-spacing:1px}
+#setup,.summary{background:linear-gradient(120deg,#20365b,#101d36);border:1px solid #38517a;border-radius:18px;margin:12px auto;padding:16px}
+#setup,.options,.summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px}
+#start,.cta{font-size:19px;font-weight:900;padding:13px 28px}
+button:disabled{cursor:default;filter:saturate(.3);opacity:.65}
+select{max-width:100%;padding:14px;font-size:16px}
+#info,#error{padding:8px;color:#a5e8ff}#error{color:#ffa9ac}
+dialog{width:min(490px,94%);padding:24px;background:radial-gradient(ellipse at top,#305088,#0d1930 88%);box-shadow:0 20px 120px #030719;animation:in .25s ease-out}
+@keyframes in{from{transform:translateY(24px);opacity:0}}
+#result{font-size:32px;font-style:italic;color:#ffda6e}
+.summary{justify-content:space-around;font-size:22px}.summary small{display:block}
+#stats .line{padding:10px 0;border-bottom:1px solid #ffffff20}
+#prize{font-size:19px;color:#ffda6e;margin:16px 0}
+#crest{font-size:50px}
+.answers button{min-height:60px;touch-action:none}
+#cards .card{min-width:0}#cards h2{overflow-wrap:anywhere}
+#cards.four .answers button{min-height:64px;font-size:clamp(14px,1.4vw,22px)}
+#cards.four .answers span{display:none}
+#cards.four .line{font-size:13px}
+#clock{font-variant-numeric:tabular-nums;font-size:clamp(16px,2vw,26px)}
+#board{max-width:min(100%,128vh);margin:auto}
+@media(max-height:790px) and (min-width:801px){#board{max-width:121vh}#cards{margin-top:7px}.card{padding:8px}#cards h2{margin:5px 0}header{min-height:35px}footer{padding:6px}main{padding:5px 14px}}
+@media(max-width:800px){main{padding:6px}#hero{background-position:65% center}#hero p{max-width:70%}#setup{padding:10px}#cards.four .answers button{min-height:45px}.answers button{padding:6px 2px;min-height:45px}.options{max-width:100%}#cards{gap:5px}}
+</style><main>
+<header><div><small>DIJI MEDU</small>　<strong>PAPİ <b>KALE KUŞATMASI</b></strong></div>
+<nav><span id=stage></span><button id=sound>Ses açık</button><button id=screen>Tam ekran</button><button id=exit>Çıkış</button></nav></header>
+<div id=home>
+<section id=hero><span class=tag id=label></span>
+<h1>Kelimeyi bil.<br><b>Kaleyi fethet!</b></h1>
+<p>Her doğru cevapla bir asker çağır. Kılıçlılar önden gider, okçular uzaktan vurur, devler surları parçalar.</p>
+<span class=tag>01:30</span> <span class=tag>3 ARENA</span> <span class=tag id=bonus>300 XP + 50 ALTIN</span></section>
+<div id=setup>
+<div id=demo hidden><button id=solo>Tek kişi</button> <button id=class>Sınıfta oyna</button></div>
+<div class=options id=opts hidden><select id=count aria-label="Oyuncu sayısı"><option value=2>2 kişi · 1’e 1</option><option value=4>4 kişi · 2’ye 2</option></select>
+<select id=grade aria-label="Sınıf"></select><select id=unit aria-label="Tema ve ünite"></select>
+<select id=arena aria-label="Arena"><option>Çam Vadisi</option><option>Buz Geçidi</option><option>Lav Kalesi</option></select></div>
+<span id=info></span><button class=on id=start disabled>Maçı başlat →</button></div>
+<footer>Kaleyi ilk yıkan kazanır. Süre bitince daha çok canı kalan kale kazanır. Canlar eşitse maç berabere biter.<br>Yanlış cevap veren oyuncu 2 saniye bekler. Diğer oyuncular devam eder.</footer></div>
+<div id=game hidden>
+<section id=board><canvas width=1200 height=420></canvas><div class=hud><div class=hp><div class=line><span id=blue></span><span id=h0></span></div><i><em id=e0></em></i></div><div id=clock></div><div class=hp><div class=line><span id=red></span><span id=h1></span></div><i><em id=e1 style="background:#ff5b72"></em></i></div></div></section><div id=cards></div><footer id=tip></footer>
+</div><div id=error role=status></div><button hidden id=retry>Yeniden bağlan</button>
+<dialog id=modal><div id=crest></div><small id=reason></small><h2 id=result></h2><div id=stats></div><div id=prize></div>
+<button id=back>Ana ekran</button> <button id=go></button></dialog></main>
+<script type=module src="game.js"></script></html>
