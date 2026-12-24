@@ -333,9 +333,9 @@
     ],
   };
   const TEACHER = {
-    hero: { title: 'Yıllık Öğretmen Premium Pro', text: 'Mevcut öğretmen araçların ücretsiz kalır.' },
-    plans: [{ id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Yıllık Öğretmen Premium Pro', short: 'Premium Pro',
-      list: {}, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
+    hero: { title: 'Öğretmen Premium Pro', text: 'Mevcut öğretmen araçların ücretsiz kalır.' },
+    plans: [{ id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
+      list: { aylik: 199, yillik: 1699 }, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
     table: [['Mevcut öğretmen araçları', 'Açık', 'Açık'], ['Elle ödev ve PDF', 'Açık', 'Açık'],
       ['Akıllı sınav üretici','—','Açık'],['Otomatik materyaller','—','Açık'],['Materyal kimliği ve belgeler','—','Açık'],
       ['Akıllı otomatik ödev','—','Açık'],['Kişisel Premium Pro','—','Açık'],['Öğrenci hediyesi','—','Ayda 5 gün']],
@@ -422,24 +422,24 @@
     const C = role === 'teacher' ? TEACHER : STUDENT, cur = status?.purchasePlan || status?.plan || 'free';
     const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy && (role!=='teacher'||!!ctx.p);
     // App Store: satışı olmayan planın fiyatı iPhone'da yazılmaz.
-    if(role === "teacher"){ui.period="yillik";ui.pick="premium_pro";}
-    const showPrice = role !== "teacher" && !(iosApp && !sellOpen);
+    if(role === "teacher"){ui.pick="premium_pro";}
+    const showPrice = role === "teacher" ? sellOpen : !(iosApp && !sellOpen);
     const byId = Object.fromEntries((ui.products || []).map(x => [x.id, x]));
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
     const priceOf = pl => storePrice(pl, byId[pl.id], ui.period);
     const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || (role === 'teacher' && cur === 'pro' ? 'Mevcut Öğretmen Pro' : cur);
     const card = pl => {
-      const pr = priceOf(pl), monthly = ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
+      const pr = priceOf(pl), monthly = role === 'student' && ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
       const isCur = cur === pl.plan, lower = cur === 'premium_pro' && pl.plan === 'pro';
       const chip = c => c.startsWith('🪙') ? `<img src="${IMG.coin}" alt="">` + esc(c.slice(2).trim()) : esc(c);
       return `<button type="button" class="dmp-plan${pl.plan === 'premium_pro' ? ' is-premium' : ''}" role="radio" aria-checked="${ui.pick === pl.plan}" data-pick="${pl.plan}" ${lower ? 'disabled style="opacity:.55"' : ''}>
         ${pl.ribbon ? `<span class="dmp-ribbon">${esc(pl.ribbon)}</span>` : ''}
         <span class="dmp-radio"></span>
         <span class="dmp-name"><img src="${IMG.crown}" alt="">${esc(pl.short || pl.name)}</span>
-        ${showPrice ? `<span class="dmp-price"><b>${esc(pr.text)}</b><small>${ui.period === 'yillik' ? '/ yıl · aylık ' + esc(monthly) : '/ ay'}</small></span>` : ''}
+        ${showPrice && (role !== "teacher" || pr.available) ? `<span class="dmp-price"><b>${esc(pr.text)}</b><small>${ui.period === 'yillik' ? '/ yıl' + (monthly ? ' · aylık ' + esc(monthly) : '') : '/ ay'}</small></span>` : ''}
         <ul class="dmp-keys">${pl.chips.map(c => `<li>${chip(c)}</li>`).join('')}</ul>
-        ${isCur ? '<span class="dmp-now">Şu anki planın</span>' : ui.period === 'yillik' && showPrice ? `<span class="dmp-tag">%${saving(pl.list)} tasarruf</span>` : ''}
+        ${isCur ? '<span class="dmp-now">Şu anki planın</span>' : ui.period === 'yillik' && showPrice && role === 'student' ? `<span class="dmp-tag">%${saving(pl.list)} tasarruf</span>` : ''}
         ${pr.trial && sellOpen && !isCur ? `<span class="dmp-tag">${pr.sevenDays ? '7 gün ücretsiz' : 'Ücretsiz deneme'}</span>` : ''}
       </button>`;
     };
@@ -452,8 +452,8 @@
     const showTrial = sellOpen && role === 'student' && cur === 'free' && trialPrice.campaign;
     let cta, ctaNote = '', ctaDisabled = false, ctaTeal = role === 'teacher';
     const refresh = async () => role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
-    if(role==='teacher'&&cur==='premium_pro'){cta='Yıllık paket etkin';ctaDisabled=true;}
-    else if(role==='teacher'&&!sellOpen){cta='Yıllık paket';ctaNote='Satın alma henüz açılmadı.';ctaDisabled=true;}
+    if(role==='teacher'&&cur==='premium_pro'){cta='Premium Pro etkin';ctaDisabled=true;}
+    else if(role==='teacher'&&!sellOpen){cta='Öğretmen Premium Pro';ctaNote='Satın alma henüz açılmadı.';ctaDisabled=true;}
     else if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
     else if (cur === ui.pick) { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
     else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && (ctx.p||role==='teacher')) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
@@ -480,7 +480,7 @@
       <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.papi}" alt="" onerror="this.src='${IMG.papi}'"><div><h1>${esc(C.hero.title)}</h1>
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
       ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
-      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${pctSave}${pctSuf} varan indirim</em></button></div>` : ''}
+      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık${role==='student'?`<em>%${pctSave}${pctSuf} varan indirim</em>`:''}</button></div>` : ''}
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}
@@ -500,7 +500,7 @@
     for (const c of root.querySelectorAll('[data-pick]')) c.onclick = () => { if (c.disabled) return; ui.pick = c.dataset.pick; ui.gate = null; rerender(); };
     const say = (m, err = false) => { ui.msg = m; ui.err = err; rerender(); };
     root.querySelector('[data-buy]').onclick = () => {
-      if (!sellOpen || ui.busy) return;
+      if (!sellOpen || ui.busy || (role==='teacher' && !pr.available)) return;
       // Satın alma onayını mağaza kendisi ister (şifre / parmak izi, Aile Bağlantısı onayı); ayrıca soru sorulmaz.
       void buy(ctx, pickPl.id, say, rerender, trialReady);
     };
@@ -541,7 +541,7 @@
     return n;
   }
   async function buy(ctx, productId, say, rerender, requireTrial = false) {
-    if (!salesScope(ctx.source) || ctx.status?.role !== ctx.role || !ctx.status?.products?.some(p => p.id === productId && p.role === ctx.role)) return say('Paket ekranı bu hesapta kullanılamaz.', true);
+    if (!salesScope(ctx.source) || ctx.status?.role !== ctx.role || !ctx.status?.products?.some(p => p.id === productId && p.role === ctx.role && (ctx.role !== 'teacher' || p.basePlans?.includes(ctx.ui.period)))) return say('Paket ekranı bu hesapta kullanılamaz.', true);
     const p = ctx.p, b = billing(), apple = ios();
     if (!p || !b) return say('Satın alma şu an kullanılamıyor.', true);
     if (ctx.ui.busy) return;
