@@ -50,14 +50,28 @@ test('RTDN parsing only accepts this app and known subscriptions', () => {
   assert.equal(parseRtdn(wrap({ packageName: 'com.dijimedu.ingilizce', testNotification: { version: '1.0' } })).purchaseToken, undefined);
   assert.equal(parseRtdn({}), null);
 });
-test('teacher monthly and annual, distinct price list',()=>{assert.deepEqual(productsFor('teacher')[0].basePlans,['aylik','yillik']);assert.deepEqual(PRODUCTS.teacher_premium_pro.listPrice,{aylik:199,yillik:1699});assert.deepEqual(PRODUCTS.diji_premium_pro.listPrice,{aylik:79,yillik:700});});
+test('teacher monthly and annual, distinct price list',()=>{assert.deepEqual(productsFor('teacher')[0].basePlans,['aylik','yillik']);assert.deepEqual(PRODUCTS.teacher_premium_pro.listPrice,{aylik:199.99,yillik:1699});assert.deepEqual(PRODUCTS.diji_premium_pro.listPrice,{aylik:79,yillik:700});});
 import {teacherSale} from './play.mjs';
 test('new teacher purchases require an allowed verified store period and account binding',()=>{
- for(const fields of ['aylik','yillik'].flatMap(period=>[{basePlanId:period,accountRef:'t'},{period,appAccountToken:'t'}])){
+ for(const fields of ['aylik','yillik'].flatMap(period=>[{basePlanId:period,accountRef:'t'},{period,appAccountToken:'t',storeProductId:'teacher_studio_premium_pro_'+period}])){
   const sale={productId:'teacher_premium_pro',...fields};
   assert.ok(teacherSale(sale,'t'));
   assert.ok(!teacherSale(sale,'other'));
   assert.ok(!teacherSale({...sale,productId:'teacher_pro'},'t'));
   assert.ok(!teacherSale({...sale,basePlanId:'weekly'},'t'));
  }
+});
+
+import { productKey, interpretApple } from './apple.mjs';
+test('new teacher Apple SKUs map to teacher ledger; student SKUs unchanged',()=>{
+ for(const period of ['aylik','yillik']){
+  const productId='teacher_studio_premium_pro_'+period;
+  assert.deepEqual(productKey(productId),{key:'teacher_premium_pro',period});
+  const data=interpretApple({productId,bundleId:'com.dijimedu.ingilizce',originalTransactionId:'test',expiresDate:now+86400000,appAccountToken:'teacher-token',environment:'Sandbox'},now);
+  assert.equal(data.state,'verified');assert.ok(teacherSale(data,'teacher-token'));
+  assert.ok(!teacherSale({...data,storeProductId:'teacher_premium_pro_'+period},'teacher-token'));
+  assert.ok(!teacherSale({...data,storeProductId:'diji_premium_pro_'+period},'teacher-token'));
+ }
+ assert.deepEqual(productKey('diji_premium_pro_aylik'),{key:'diji_premium_pro',period:'aylik'});
+ assert.equal(productKey('teacher_studio_premium_pro_weekly'),null);
 });
