@@ -176,7 +176,7 @@ function balancedWordPages(words,columns,capacity,fits){
  }
  return [words];
 }
-function compose({theme,selected,data,images=new Map(),paper='color',questionCount=16,customKey=null,edition=null,heroImage=null,readingImage=null,papi=null,answerOnly=false,practiceSeed=1,practiceQuestions=null},factory){
+function compose({theme,selected,data,images=new Map(),paper='color',questionCount=16,customKey=null,edition=null,heroImage=null,readingImage=null,papi=null,answerOnly=false,practiceSeed=1,practiceQuestions=null,materialIdentity},factory){
  const active=new Set(selected);
  if(answerOnly)selected=new Set(['key']);
  const measure=factory(),pages=[],sections=[],pt=72/25.4,W=210,H=297,L=10,R=200,span=R-L,base=theme.grade<=4?3.65:3.4;
@@ -540,7 +540,7 @@ function compose({theme,selected,data,images=new Map(),paper='color',questionCou
 
  }
  }
- pages.forEach((items,i)=>items.push(...footerItems(i+1,papi,paper==='mono')));
+ pages.forEach((items,i)=>{items.push(...footerItems(i+1,papi,paper==='mono'));if(materialIdentity)root.DMMaterialIdentity?.footer(items,materialIdentity,measure,'theme');});
  return {title:theme.grade+'. Sınıf · '+theme.title,pages,pageSections:sections,blob:()=>toBlob(pages,factory)};
 
 }
@@ -558,13 +558,13 @@ function toBlob(pages,factory){
  });
  return pdf.output('blob');
 }
-function refKey(selected,factory,theme,papi){
+function refKey(selected,factory,theme,papi,materialIdentity){
  const fake={...theme,examples:[]};
  const answers=[];
  if(selected.has('reading'))answers.push('READ & ANSWER: 1. At home. 2. A salad. 3. Grandpa. 4. Grandpa’s. 5. Yes, Deniz is.');
  if(selected.has('practice'))answers.push('PRACTICE 01: A: 1-c, 2-a, 3-e, 4-b, 5-d. B: 1. is riding, 2. am taking, 3. are having, 4. isn’t cooking, 5. Is / playing, 6. are organising. C: 1. go, 2. is playing, 3. cooks, 4. are camping, 5. isn’t washing, 6. read.','PRACTICE 02: D: 1. isn’t he, 2. are they, 3. aren’t you, 4. is she, 5. aren’t we. E: 1. my, 2. hers, 3. their, 4. ours, 5. your. F: 1. It is mine. 2. They are hers. 3. It is ours. 4. They are yours.');
 
- return compose({theme:fake,selected:new Set(),data:{words:[],glossary:[],phrases:[],practice:[]},customKey:answers,papi},factory);
+ return compose({theme:fake,selected:new Set(),data:{words:[],glossary:[],phrases:[],practice:[]},customKey:answers,papi,materialIdentity},factory);
 }
 let catalogPromise,libPromise;
 function loadCatalog(){return catalogPromise??=fetch(BASE+'catalog-v1.json',{signal:AbortSignal.timeout(15000)}).then(r=>{if(!r.ok)throw Error('Tema kataloğu yüklenemedi.');return r.json();}).then(themeCatalog).catch(e=>{catalogPromise=null;throw e;});}
@@ -573,9 +573,10 @@ async function pdfLib(){
  libPromise??=new Promise((ok,fail)=>{const s=document.createElement('script');s.src='vendor/pdf-lib-1.17.1.min.js';s.onload=()=>root.PDFLib?ok(root.PDFLib):fail(Error('PDF sayfa aracı yüklenemedi.'));s.onerror=()=>{s.remove();fail(Error('PDF sayfa aracı yüklenemedi.'));};document.head.append(s);}).catch(e=>{libPromise=null;throw e;});
  return libPromise;
 }
-async function referenceLayout(theme,selected,factory,papi){
+async function referenceLayout(theme,selected,factory,papi,materialIdentity){
  const ids=referencePages(selected);
  const branding=ids.map((n,i)=>[...referenceHeader(theme,papi,n===1),...footerItems(i+1,papi,false)]);
+ if(materialIdentity){const measure=factory();branding.forEach(items=>root.DMMaterialIdentity?.footer(items,materialIdentity,measure,'theme'));}
  const pages=ids.map((n,i)=>[{type:'image',value:BASE+'family-life/page-'+String(n).padStart(2,'0')+'.jpg',x:0,y:0,width:210,height:297},...branding[i]]);
  const pageSections=ids.map(n=>({section:SECTIONS.find(([k])=>REFERENCE[k].includes(n))?.[0]}));
  return {title:theme.grade+'. Sınıf · '+theme.title,pages,pageSections,async blob(){
@@ -649,7 +650,7 @@ async function printLayout(layout){
  };
  frame.src=url;document.body.append(frame);
 }
-function mount(rootEl,{isOwner,onBack,archive,saved}){
+function mount(rootEl,{isOwner,onBack,archive,saved,materialIdentity}){
  let disposed=false,catalog=[],grade=5,unit=4,selected=new Set(SECTIONS.map(([id])=>id).filter(id=>id!=='key')),preset=null,limit=50,questionCount=16,paper='color',loading=true,notice='',view='setup',layout=null,keyLayout=null,page=0,request=null;
  let restoredSeed=saved?.practiceSeed,lastSeed=null;
  if(saved){grade=saved.grade;unit=saved.unit;selected=new Set(saved.selected);preset=[...selected];limit=saved.limit;questionCount=saved.questionCount;paper=saved.paper;}
@@ -678,8 +679,8 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
    const [factory,papi]=await Promise.all([root.DMTeacherWorksheetPDF.engine(),root.DMTeacherWorksheet.officialPapi(my.signal,{transparent:true})]);
    my.signal.throwIfAborted();
    if(isReference(theme)&&paper==='color'){
-    layout=await referenceLayout(theme,chosen,factory,papi);
-    if(keyEnabled(chosen))keyLayout=refKey(chosen,factory,theme,papi);
+    layout=await referenceLayout(theme,chosen,factory,papi,materialIdentity);
+    if(keyEnabled(chosen))keyLayout=refKey(chosen,factory,theme,papi,materialIdentity);
    }
    else{
     const edition=editionURL(theme)?await loadEdition(theme,my.signal):null;
@@ -700,7 +701,7 @@ function mount(rootEl,{isOwner,onBack,archive,saved}){
     my.signal.throwIfAborted();
     const practiceSeed=restoredSeed??((Date.now()^Math.floor(Math.random()*0x7fffffff))>>>0);restoredSeed=null;lastSeed=practiceSeed;
     const practiceQuestions=edition?null:makePractice(theme,data,questionCount,images,practiceSeed,chosen.has('reading'));
-    const config={theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi,practiceSeed,practiceQuestions};
+    const config={theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi,practiceSeed,practiceQuestions,materialIdentity};
     layout=compose(config,factory);
     if(keyEnabled(chosen))keyLayout=compose({...config,selected:new Set([...chosen,'key']),answerOnly:true},factory);
    }
