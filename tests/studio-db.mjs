@@ -7,11 +7,13 @@ create function extensions.digest(text,text) returns bytea language sql as 'sele
 create table teachers(id uuid primary key default gen_random_uuid(),is_admin boolean,active boolean default true,frozen_at timestamptz);
 create table portal_sessions(token_hash text,teacher_id uuid,expires_at timestamptz,role text default 'teacher',session_scope text default 'standard',teacher_portal_access_id uuid,teacher_portal_version int);
 create table teacher_portal_access(id uuid,teacher_id uuid,version int,state text);
-create table dm_private.teacher_exam_access(teacher_id uuid,valid_until timestamptz);
 create table dm_private.teacher_generated_work(teacher_id uuid,id uuid default gen_random_uuid(),kind text,title text,snapshot jsonb,created_at timestamptz default now());
 insert into teachers(is_admin) values(false),(false),(false);
 insert into portal_sessions(token_hash,teacher_id,expires_at)
  select encode(extensions.digest(repeat(chr(96+row_number() over()::int),20),'sha256'),'hex'),id,now()+interval '1 day' from teachers;
+`);
+await db.exec(fs.readFileSync("supabase/migrations/20261224014500_teacher_exam_bank.sql","utf8"));
+await db.exec(`
 insert into dm_private.teacher_exam_access select teacher_id,now()+interval '1 day' from portal_sessions where token_hash<>encode(extensions.digest(repeat('c',20),'sha256'),'hex');
 insert into dm_private.teacher_generated_work(teacher_id,kind,title,snapshot) select teacher_id,'worksheet','Test','{"questions":[],"pool":[]}' from portal_sessions;
 `);
@@ -130,3 +132,11 @@ const take=()=>one('select dm_take_material_push(event_id) as devices from dm_pr
 assert.equal((await take()).devices.length,1);
 assert.equal((await take()).devices,null);
 console.log('Material delivery pass');
+await migrate('20261224140000_exam_practice');
+await db.exec('set role anon');
+await assert.rejects(db.exec('select bank from dm_private.exam_practice'));
+assert.equal((await rpc('dm_exam_bank','c','list')).error,'premium');
+const bank=(await rpc('dm_exam_bank','a','list')).practice;
+assert.equal(Object.keys(bank).length,8);
+assert.equal((await rpc('dm_exam_bank','a','approve',{})).error,'forbidden');
+console.log('Protected bank pass');

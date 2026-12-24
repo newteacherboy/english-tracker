@@ -26,7 +26,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 <div class="row"><b id="status" aria-live="polite"></b></div>
 <nav><button class="primary" id="student">Öğrenci PDF / Yazdır</button><button id="teacher">Anahtar PDF / Yazdır</button><button id="word">Öğrenci Word</button><button id="answers">Anahtar Word</button></nav>
 <div id="cloud"></div></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
-<script src="teacher-exam-bank.js"></script><script src="exam-catalog.js"></script><script src="exam-tasks.js"></script><script src="exam-word.js"></script>
+<script src="exam-catalog.js"></script><script src="exam-word.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),val=id=>$('#'+id).value,esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -36,8 +36,42 @@ let rows=[],visible=false,sets={},approved=[],admin=false;
 const index=()=>5*(+val('exam')-1)+scenario.selectedIndex;
 const dist=()=>catalog[grade.value];
 const oral=()=>mode.selectedIndex;
-const story=()=>Number(grade.value)<8?'I am Ella. I go to school by bus. On Friday I play chess with Tom. We meet at the library at four.':'Last Friday, our school planned an outdoor concert to buy books for the library. Heavy rain forced us to move to the gym. We sold 120 tickets, twenty more than our target. The principal thanked the music club for organising the event.';
+// A short listening scene and a related speaking task for each grade.
+const scenes={
+ 5:['School Life','Our art club meets in the library on Friday. We start at three. Please bring a pencil.',
+ 'Where does the club meet?|It meets in the library.','On which day does it meet?|It meets on Friday.','When does it start?|It starts at three.','What should you bring?|I should bring a pencil.',
+ 'Invite a friend to your club.|Would you like to join our art club on Friday?'],
+ 6:['Classroom Life','Our class has a reading challenge this month. Every Tuesday, we read for twenty minutes. We write three new words in a notebook and share them with a partner.',
+ 'What is the challenge about?|It is about reading.','When do they read?|Every Tuesday.','How long do they read?|For twenty minutes.','What do they share?|They share three new words.',
+ 'Explain how you learn new words.|I draw a picture and use each word in a sentence.'],
+ 7:['Sports','The school athletics team usually trains outdoors twice a week. Yesterday it rained, so we practised in the gym. Our coach showed us how to warm up before a race.',
+ 'Which team is speaking?|The school athletics team.','How often do they train?|Twice a week.','Why did they train indoors?|It rained.','What did the coach teach them?|How to warm up before a race.',
+ 'Compare two sports you know.|Running needs less equipment than tennis. Both require practice.'],
+ 8:['In the Kitchen','To prepare our cold summer soup, first grate two cucumbers. Mix them with yoghurt and a little water. Add mint, then leave the bowl in the fridge for half an hour. Serve it with bread.',
+ 'What do you grate?|Two cucumbers.','What do you mix them with?|Yoghurt and water.','When do you add mint?|After mixing and before chilling.','How long does the soup chill?|For half an hour.',
+ 'Explain a simple recipe in order.|First chop an apple. Then add yoghurt. Finally sprinkle some nuts on top.'],
+ 9:['School Life','Our exchange group planned to visit a museum on Monday. It was closed, so our guide organised a walking tour instead. We interviewed shopkeepers about local traditions and recorded their answers for our school podcast.',
+ 'What was the original destination?|A museum.','Why did the group change plans?|The museum was closed.','Who answered their questions?|Local shopkeepers.','How will they use the interviews?|They will use them in a school podcast.',
+ 'Propose an alternative activity for a school visit.|We could visit a local market and interview producers about their work.'],
+ 10:['Learning','When I studied alone, I used to copy entire chapters. It took hours and I remembered very little. Now my study partner and I take turns explaining key ideas. Our last quiz showed that we both remembered more, even though we spent less time revising.',
+ 'Describe the old method.|The speaker copied entire chapters.','What was its drawback?|It took hours with little benefit.','What do the partners do now?|They take turns explaining key ideas.','What evidence supports the change?|They remembered more on a quiz despite studying less.',
+ 'Recommend a revision technique and justify it.|I recommend self-testing because it reveals gaps before an exam.'],
+ 11:['Future Jobs','During my internship at an architectural firm, I expected to spend most of my time drawing. Instead, I interviewed residents about access to public buildings. Their feedback led our team to redesign an entrance. I am now considering a career in accessible design.',
+ 'Where was the internship?|At an architectural firm.','What did the speaker expect to do?|Mostly drawing.','What changed because of the interviews?|The team redesigned an entrance.','What career is the speaker considering?|A career in accessible design.',
+ 'Describe a career goal and relevant experience.|I want to become an architect. Volunteering on a community project taught me to listen to residents.'],
+ 12:['Human Rights','Our council advertised a public debate online, yet very few older residents attended. A survey revealed that many had never seen the invitation. For the next debate, organisers also posted notices in pharmacies and arranged free transport. Attendance doubled, although the survey did not establish which measure made the greater difference.',
+ 'What was the initial problem?|Few older residents attended.','What did the survey reveal?|Many had missed the online invitation.','Which two measures were introduced?|Printed notices and free transport.','What remains uncertain?|Which measure contributed more to the increase.',
+ 'Defend a change that would improve public participation.|Publishing information in several formats would help residents who cannot access online notices.']
+};
+const scene=()=>scenes[grade.value],story=()=>scene()[1];
+function skills(){
+ const [theme,passage,...tasks]=scene();
+ const spoken=tasks.pop();
+ const list=oral()===1?tasks:[spoken,...tasks.slice(0,3).map(q=>'Retell this part of the situation in your own words. '+q)];
+ return list.map(s=>({code:theme,p:25,q:[...s.split('|'),oral()===1?'Dinlenen bilgiyi doğru aktarma;Yanıtın anlamca yeterliliği':'Görev ve içerik;Anlaşılır ifade ve akıcılık']}));
+}
 function configure(){
+ if(!practice)return;
  scenario.options.length=0;
  for(let i=0;i<5;i++){
  const n=Object.values(dist()).reduce((a,v)=>a+v[1][5*(val('exam')-1)+i],0);
@@ -52,23 +86,23 @@ function reset(){
  $('#notice').innerHTML=oral()?'Bağımsız beceri çalışması · Yazılı senaryosu uygulanmaz.':'<a target="_blank" rel="noopener" href="https://cdn.eba.gov.tr/yardimcikaynaklar/2026/09/KSDT/ingilizce_'+(grade.value<9?'orta':'lise')+'2.xlsx">MEB dağılım tablosu</a> · Sorular Diji Medu taslağıdır. Kullanımdan önce inceleyin. Zorluk seçimi ipucu ve yanıt beklentisini değiştirir.';
  openSet();
 }
-function skills(){
- const junior=+grade.value<8;
- const list=oral()===1?(junior?['How does Ella travel to school?|By bus.','What game does she play?|Chess.','Who plays with her?|Tom.','Where and when do they meet?|In the library at four.']:['What was the purpose of the concert?|To buy books for the library.','Why did the venue change?|Heavy rain.','Where was the concert held?|In the gym.','What was the original ticket target? Explain.|100, because 120 was twenty above target.']):junior?['Introduce yourself and a friend.|I am Jo. My friend is Sam.','Describe a school day.|I have maths and art. I play at break.','Talk about a hobby and say why you like it.|I like chess because it is fun.','Compare two school subjects.|Art is easier for me than maths.']:['Describe a challenge and your solution.|I had little time, so I made a schedule.','Discuss a benefit and a risk of technology.|It helps research but can distract us.','Suggest a change at school and defend it.|A quiet room would help students concentrate.','Describe a future goal and two steps to reach it.|I want to study abroad. I will practise English and apply for a scholarship.'];
- return list.map(s=>({code:mode.value,p:25,q:[...s.split('|'),oral()===1?'Dinlenen bilgiyi doğru aktarma;Yanıtın anlamca yeterliliği':'Görevi tamamlama ve içerik;Anlaşılır, akıcı ve uygun dil']}));
-}
+let practice=window.demoPractice;
 function options(code){
- return [...approved.filter(x=>x.grade==grade.value&&x.code===code).map(x=>x.body),...candidates(grade.value,code)];
+ return [...approved.filter(x=>x.grade==grade.value&&x.code===code).map(x=>x.body),...(practice?.[grade.value]?.[code]||[])];
 }
 function change(r){
  const available=options(r.code).filter(q=>!rows.some(other=>other.q?.[0]===q[0]));
- const preferred=available.filter(q=>!sets.A?.some(a=>a.q[0]===q[0]));
- const choices=val('version')==='B'&&preferred.length?preferred:available;
- if(!choices.length)throw Error('Yeterli farklı soru bulunamadı');
- const q=choices[Math.floor(Math.random()*choices.length)];
+ const other=sets[val('version')==='A'?'B':'A'];
+ const preferred=available.filter(q=>!other?.some(a=>a.q[0]===q[0]));
+ const choices=preferred.length?preferred:available;
+ if(!choices.length){if(!r.q)throw Error('Yeterli farklı soru bulunamadı');return}
+ const curated=choices.filter(q=>approved.some(x=>x.body===q));
+ const pool=curated.length?curated:choices;
+ const q=pool[Math.floor(Math.random()*pool.length)];
  r.q=q.slice();r.custom=false;
 }
 function openSet(){
+ if(!practice)return;
  const version=val('version');
  if(sets[version])rows=sets[version];
  else{
@@ -87,7 +121,7 @@ function openSet(){
 }
 function check(){
  const total=rows.reduce((a,r)=>a+r.p,0);
- const ok=total===100&&rows.every(r=>Number.isInteger(r.p)&&r.p>=2&&r.q.every(x=>x.trim())&&r.q[2].split(';').length===2&&r.q[2].split(';').every(x=>x.trim()))&&new Set(rows.map(r=>r.q[0].trim())).size===rows.length;
+ const ok=!!practice&&total===100&&rows.every(r=>Number.isInteger(r.p)&&r.p>=2&&r.q.every(x=>x.trim())&&r.q[2].split(';').length===2&&r.q[2].split(';').every(x=>x.trim()))&&new Set(rows.map(r=>r.q[0].trim())).size===rows.length;
  $('#status').textContent=rows.length+' soru · '+total+'/100 puan'+(ok?'':' · Puanları, tekrarları ve boş alanları kontrol edin.');
  for(const id of ['student','teacher','word','answers','save'])$('#'+id).disabled=!ok;
  $('#map').innerHTML=[...new Set(rows.map(r=>r.code))].map(c=>{
@@ -112,7 +146,7 @@ function question(s){
  return '<table>'+table.map(x=>'<tr>'+x.split(' | ').map(y=>'<td>'+esc(y)+'</td>').join('')+'</tr>').join('')+'</table>'+esc(lines.filter(x=>!table.includes(x)).join('\n'));
 }
 function render(){
- $('#items').innerHTML=(oral()===1?'<details><summary>Öğretmen için dinleme metni</summary>'+esc(story())+'</details>':'')+rows.map((r,i)=>'<article><div class="row"><b>'+(i+1)+'. '+esc(r.code)+'</b><input type="number" aria-label="Puan" min="2" max="100" value="'+r.p+'"> puan '+(oral()?'':'<button>Soruyu değiştir</button>')+'</div><p lang="en">'+question(promptFor(r))+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+esc(rubric(r))+'</aside><details><summary>Soruyu ve anahtarı düzenle</summary>'+['Soru','Örnek yanıt','İki ölçüt (noktalı virgülle ayırın)'].map((v,j)=>'<label>'+v+'<textarea maxlength="900">'+esc(j?r.q[j]:promptFor(r))+'</textarea></label>').join('')+(admin&&!oral()?'<button class="submit">Havuza öner</button>':'')+'</details></article>').join('');
+ $('#items').innerHTML=(oral()===2?'<p>'+esc(scene()[0]+' · '+story())+'</p>':oral()===1?'<details><summary>Öğretmen için dinleme metni</summary>'+esc(story())+'</details>':'')+rows.map((r,i)=>'<article><div class="row"><b>'+(i+1)+'. '+esc(r.code)+'</b><input type="number" aria-label="Puan" min="2" max="100" value="'+r.p+'"> puan '+(oral()?'':'<button>Soruyu değiştir</button>')+'</div><p lang="en">'+question(promptFor(r))+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+esc(rubric(r))+'</aside><details><summary>Soruyu ve anahtarı düzenle</summary>'+['Soru','Örnek yanıt','İki ölçüt (noktalı virgülle ayırın)'].map((v,j)=>'<label>'+v+'<textarea maxlength="900">'+esc(j?r.q[j]:promptFor(r))+'</textarea></label>').join('')+(admin&&!oral()?'<button class="submit">Havuza öner</button>':'')+'</details></article>').join('');
  document.querySelectorAll('#items article').forEach((el,i)=>{
  const r=rows[i],refresh=()=>{el.querySelector('p').innerHTML=question(promptFor(r));el.querySelector('aside').textContent=rubric(r);check()};
  if(!oral())el.querySelector('button').onclick=()=>{change(r);render()};
@@ -135,13 +169,14 @@ $('#play').onclick=()=>{
 $('#stop').onclick=()=>window.speechSynthesis?.cancel();
 const title=()=>grade.value+'. Sınıf İngilizce · '+(oral()?mode.value:'1. dönem '+val('exam')+'. yazılı provası · S'+scenario.value+' / '+val('version'));
 function blocks(key){
- return [[val('school'),true],[title(),true],['2026–2027 · '+val('author')+' · 100 puan'],[key?'Öğretmen anahtarı • Eşdeğer doğru cevapları kabul edin. Her ölçüt için belirtilen puanı, karşılanmadığında sıfır verin.':'Name: ......................................   Class: ...........   No: ...........'],...(key&&oral()===1?[[story()]]:[]),...rows.flatMap((r,i)=>[[(i+1)+'. '+(key?r.code+' ':'')+'('+r.p+' pts)',true],[key?rubric(r):promptFor(r)],...(!key&&oral()!==2?Array.from({length:r.code.startsWith('E1')&&r.code.includes('.W')?7:3},()=>['...................................................................................................']):[])])];
+ return [[val('school'),true],[title(),true],['2026–2027 · '+val('author')+' · 100 puan'],[key?'Öğretmen anahtarı • Eşdeğer doğru cevapları kabul edin. Ölçüt başına tam puan, kısmi karşılıkta yarım puan, karşılanmadığında sıfır verin.':'Name: ......................................   Class: ...........   No: ...........'],...((key&&oral()===1)||oral()===2?[[scene()[0]+' · '+story()]]:[]),...rows.flatMap((r,i)=>[[(i+1)+'. '+(key?r.code+' ':'')+'('+r.p+' pts)',true],[key?rubric(r):promptFor(r)],...(!key&&oral()!==2?Array.from({length:r.code.startsWith('E1')&&r.code.includes('.W')?7:3},()=>['...................................................................................................']):[])])];
 }
 function output(key,printNow=true){
  if(!check())return;
  document.body.classList.toggle('answers',key);
  const target=$(key?'.key':'.paper');
- target.innerHTML=blocks(key).slice(0,key&&oral()===1?5:4).map(([s,h])=>h?'<h2>'+esc(s)+'</h2>':'<div>'+esc(s)+'</div>').join('')+rows.map((r,i)=>'<article class="'+(!key&&!oral()&&i===Math.ceil(rows.length/2)?'split':'')+'"><b>'+(i+1)+'. '+(key?esc(r.code):'')+' ('+r.p+' pts)</b><p>'+(key?esc(rubric(r)):question(promptFor(r)))+'</p>'+(key||oral()===2?'':'<div class="line"></div>'.repeat(r.code.startsWith('E1')&&r.code.includes('.W')?7:3))+'</article>').join('');
+ target.innerHTML=blocks(key).slice(0,(key&&oral()===1)||oral()===2?5:4).map(([s,h])=>h?'<h2>'+esc(s)+'</h2>':'<div>'+esc(s)+'</div>').join('')+rows.map((r,i)=>'<article class="'+(!key&&!oral()&&i===Math.ceil(rows.length/2)?'split':'')+'"><b>'+(i+1)+'. '+(key?esc(r.code):'')+' ('+r.p+' pts)</b><p>'+(key?esc(rubric(r)):question(promptFor(r)))+'</p>'+(key||oral()===2?'':'<div class="line"></div>'.repeat(r.code.startsWith('E1')&&r.code.includes('.W')?7:3))+'</article>').join('');
+ if(window.schoolLogo){const logo=new Image();logo.src=window.schoolLogo;logo.style='width:16mm;height:16mm;object-fit:contain;float:right';target.prepend(logo);if(printNow){logo.decode().catch(()=>{}).then(()=>window.print());return}}
  if(printNow)window.print();
 }
 $('#student').onclick=()=>output(false);
@@ -170,8 +205,8 @@ async function sync(action='list',payload={},initial=null){
  const data=initial||await window.bankRequest(action,payload);
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
  $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
- if(initial)reset();$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
- }catch{$('#cloud').textContent='Merkezi havuz kullanılamıyor. Yerel prova soruları açık.'}
+ if(initial){practice=data.practice;if(!practice)throw Error();configure();}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ }catch{$('#cloud').textContent='Merkezi havuz kullanılamıyor. Yetkinizi ve özel soru yüklemesini kontrol edin.'}
 }
-configure();
+if(practice)configure();else $('#notice').textContent='Öğretmen panelinden açın.';
 </script></html>

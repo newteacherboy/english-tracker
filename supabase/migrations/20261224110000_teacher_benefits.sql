@@ -55,7 +55,8 @@ begin
  if not found then return '{"ok":false,"error":"missing"}';end if;
  else return '{"ok":false,"error":"invalid"}';end if;
  select coalesce(jsonb_agg(jsonb_build_object('id',id,'grade',grade,'code',code,'body',body,'state',state) order by updated_at desc),'[]') into items from dm_private.teacher_exam_items where admin or state='approved';
- return jsonb_build_object('ok',true,'admin',admin,'items',items);
+ return jsonb_build_object('ok',true,'admin',admin,'items',items,'practice',
+ case when operation='list' then (select bank from dm_private.exam_practice where id) end);
 end $$;
 revoke all on function public.dm_exam_bank(text,text,jsonb) from public;
 grant execute on function public.dm_exam_bank(text,text,jsonb) to anon,authenticated;

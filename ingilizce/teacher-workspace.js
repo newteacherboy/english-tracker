@@ -384,7 +384,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
       if(!isOwner()||!dialog.open||!frame.isConnected||child.location.href!==url)throw Error('Oturum kapandı');
       return dmExamRequest(ownerToken,operation,payload);
      };
-     if(materialIdentity){const fields=child.document;const school=fields.getElementById('school'),author=fields.getElementById('author');if(school&&materialIdentity.showSchool&&!school.value)school.value=materialIdentity.school.slice(0,65);if(author&&materialIdentity.showTeacher&&!author.value)author.value=materialIdentity.teacher.slice(0,48);}
+     if(materialIdentity){if(materialIdentity.showLogo&&materialIdentity.logo)child.schoolLogo=materialIdentity.logo;const fields=child.document;const school=fields.getElementById('school'),author=fields.getElementById('author');if(school&&materialIdentity.showSchool&&!school.value)school.value=materialIdentity.school.slice(0,65);if(author&&materialIdentity.showTeacher&&!author.value)author.value=materialIdentity.teacher.slice(0,48);}
      child.sync('list',{},access);
     };
     frame.src=url;

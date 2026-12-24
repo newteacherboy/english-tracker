@@ -6,6 +6,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  b=pw.chromium.launch(executable_path=os.getenv('CHROME_PATH'),args=['--no-sandbox'])
  p=b.new_page(viewport={'width':375,'height':812})
  p.on('pageerror',lambda e:print('ERROR',e))
+ p.add_init_script('window.demoPractice='+subprocess.check_output(['node','scripts/exam-seed.cjs','--json']).decode())
  p.goto((Path(__file__).resolve().parents[1]/'ingilizce/teacher-exam.html').as_uri())
  p.evaluate("window.print=()=>{}")
  p.set_default_timeout(2500)
@@ -18,6 +19,7 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
     assert p.evaluate('check() && document.body.scrollWidth<=375 && rows.every(r=>r.q.length===3 && r.q.every(Boolean))'),(g,ex,i)
     p.select_option('#version','B')
     assert p.evaluate('check()')
+    assert p.evaluate('!sets.A.some(a=>sets.B.some(b=>a.q[0]===b.q[0]))')
     p.select_option('#version','A')
   print(g,'ok',flush=True)
   for button in ['teacher','student']:
