@@ -4,11 +4,21 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..','ingilizce');
-const {SUPABASE_URL:url,SUPABASE_SERVICE_ROLE_KEY:key}=process.env;
-if(!url||!key)throw Error('Worker credentials are not configured');
+const url='https://nxfqlutulxqzqgwewssd.supabase.co';
+const worker=url+'/functions/v1/teacher-material-worker';
+const oidc=async()=>{
+ const endpoint=process.env.ACTIONS_ID_TOKEN_REQUEST_URL,token=process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+ if(!endpoint||!token)throw Error('GitHub workflow identity missing');
+ const u=new URL(endpoint);u.searchParams.set('audience',worker);
+ const r=await fetch(u,{headers:{Authorization:'Bearer '+token},signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw Error('GitHub workflow identity unavailable');
+ const body=await r.json();if(!body.value)throw Error('GitHub workflow identity unavailable');return body.value;
+};
 const rpc=async(name,body={})=>{
- const r=await fetch(url+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:key,Authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(35000)});
- if(!r.ok)throw Error('RPC '+name+' failed ('+r.status+')');return r.json();
+ const operation=name==='dm_material_claim'?'claim':name==='dm_material_finish'?'finish':null;
+ if(!operation)throw Error('Unsupported worker operation');
+ const r=await fetch(worker,{method:'POST',headers:{Authorization:'Bearer '+await oidc(),'content-type':'application/json'},body:JSON.stringify({operation,...body}),signal:AbortSignal.timeout(35000)});
+ if(!r.ok)throw Error('Worker '+operation+' failed ('+r.status+')');return r.json();
 };
 const types={'.html':'text/html','.js':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.ttf':'font/ttf','.pdf':'application/pdf','.svg':'image/svg+xml','.css':'text/css'};
 const server=createServer(async(req,res)=>{
@@ -24,9 +34,9 @@ await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
 const host='http://127.0.0.1:'+server.address().port;
 let browser;
 try{
- browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  for(let i=0;i<5;i++){
-  const job=await rpc('dm_material_claim');if(!job)break;
+  const job=await rpc('dm_material_claim');if(!job){console.log('Pilot material queue: no due jobs');break;}
+  browser??=await chromium.launch({headless:true,args:['--no-sandbox']});
   let context;
   try{
    // Public lesson data only, no teacher session token sent to renderer.
