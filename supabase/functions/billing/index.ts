@@ -71,7 +71,7 @@ async function session(req: Request) {
     const studio = await db.rpc('dm_studio_status',{credential:token});
     const valid = !studio.error && studio.data?.teacher === s.teacher_id;
     return { role:'teacher', id:s.teacher_id as string, studio:valid && studio.data.active === true,
-      canBuy: valid && Deno.env.get('DM_TEACHER_YEARLY_ENABLED') === 'true' };
+      canBuy: valid && Deno.env.get('DM_TEACHER_PREMIUM_ENABLED') === 'true' };
   }
   return null;
 }
@@ -227,7 +227,7 @@ Deno.serve(async req => {
       const sub = await fetchSubscription(purchaseToken);
       if (!sub) return reply({ ok: false, mesaj: 'Satın alma Google Play\'de bulunamadı.' }, 404);
       if ((acct as any).sandboxOnly && !sub.testPurchase) return reply({ ok: false, mesaj: 'Demo hesapla yalnız test ödemesi yapılabilir.' }, 403);
-      if(acct.role==='teacher'&&!teacherSale(interpret(sub),await accountRef(acct.role,acct.id)))return reply({ok:false,mesaj:'Hesabınıza bağlı yıllık öğretmen paketi gerekli.'},403);
+      if(acct.role==='teacher'&&!teacherSale(interpret(sub),await accountRef(acct.role,acct.id)))return reply({ok:false,mesaj:'Hesabınıza bağlı aylık veya yıllık öğretmen Premium Pro paketi gerekli.'},403);
       const result = await record(purchaseToken, sub, acct);
       if (!result.ok) return reply({ ok: false, mesaj: result.reason === 'other_account' ? 'Bu satın alma başka bir Diji Medu hesabına ait.' : 'Satın alma doğrulanamadı.', reason: result.reason }, 409);
       return reply({ ...result, ...(await status(acct.role==="teacher" ? (await session(req)) || acct : acct)) });
@@ -238,7 +238,7 @@ Deno.serve(async req => {
       try { tx = await verifyAppleJws(String(body.signedTransaction || '')); }
       catch { return reply({ ok: false, mesaj: 'Satın alma Apple tarafından doğrulanamadı.' }, 400); }
       if ((acct as any).sandboxOnly && (tx as any)?.environment === 'Production') return reply({ ok: false, mesaj: 'Demo hesapla yalnız test ödemesi yapılabilir.' }, 403);
-      if(acct.role==='teacher'&&!teacherSale(interpretApple(tx),await appleTokenFor(acct.role,acct.id)))return reply({ok:false,mesaj:'Hesabınıza bağlı yıllık öğretmen paketi gerekli.'},403);
+      if(acct.role==='teacher'&&!teacherSale(interpretApple(tx),await appleTokenFor(acct.role,acct.id)))return reply({ok:false,mesaj:'Hesabınıza bağlı aylık veya yıllık öğretmen Premium Pro paketi gerekli.'},403);
       const result = await recordApple(tx, acct);
       if (!result.ok) return reply({ ok: false, mesaj: result.reason === 'other_account' ? 'Bu satın alma başka bir Diji Medu hesabına ait.' : 'Satın alma doğrulanamadı.', reason: result.reason }, 409);
       return reply({ ...result, ...(await status(acct.role==="teacher" ? (await session(req)) || acct : acct)) });
