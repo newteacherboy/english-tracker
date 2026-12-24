@@ -6,7 +6,7 @@ export const PRODUCTS = Object.freeze({
   diji_pro: { role: 'student', plan: 'pro', name: 'Pro', listPrice: { aylik: 45, yillik: 380 } },
   diji_premium_pro: { role: 'student', plan: 'premium_pro', name: 'Premium Pro', listPrice: { aylik: 79, yillik: 700 } },
   teacher_pro: { role: 'teacher', plan: 'pro', name: 'Öğretmen Pro', listPrice: { aylik: 59, yillik: 490 } },
-  teacher_premium_pro: { role: 'teacher', plan: 'premium_pro', name: 'Öğretmen Premium Pro', listPrice: { aylik: 199.99, yillik: 1699 } },
+  teacher_premium_pro: { role: 'teacher', plan: 'premium_pro', name: 'Öğretmen Premium Pro', listPrice: { aylik: 199, yillik: 1699 } },
 });
 // Apple uses two new store SKUs. The account ledger retains a single teacher key.
 export const TEACHER_APPLE_BASE = 'teacher_studio_premium_pro';
