@@ -42,7 +42,7 @@
   return enginePromise;
  }
 
- function compose({grade,unitTitle,questions,images,brandImage,selectedUnits},createPDF){
+ function compose({grade,unitTitle,questions,images,brandImage,selectedUnits,materialIdentity},createPDF){
   const {labels,printable}=window.DMTeacherWorksheetQuestions;
   const {blocks,answers}=printable(questions);
   const measure=createPDF(), span=right-left, bodySize=grade<=3?4.2:3.9;
@@ -234,7 +234,7 @@
     }
     pages.push(page);i=end;
    }
-   pages.forEach((page,index)=>compactFooter(page,index,pages.length,brandImage));
+   pages.forEach((page,index)=>{compactFooter(page,index,pages.length,brandImage);if(materialIdentity)window.DMMaterialIdentity?.footer(page,materialIdentity,measure);});
    return {title,pages};
   }
   function blob({title,pages}){
