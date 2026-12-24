@@ -402,10 +402,9 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.padding='0';
     content.replaceChildren(frame);
    },false));
-   if(pilot())content.append(card('Öğretmen Premium Pro','Yönetici önizlemesi · Aylık 199,99 TL / Yıllık 1.699 TL','⭐',()=>{
-    title.textContent='Öğretmen Premium Pro';back.onclick=menu;
-    const info=document.createElement('p');info.textContent='Yönetici pilot erişimi etkin. Kişisel Premium Pro hakları dahildir. Satın alma ve genel satış şu anda kapalı.';
-    content.replaceChildren(info);
+   if(pilot())content.append(card('Öğretmen Premium Pro','Yönetici pilotu · Aylık ve yıllık mağaza aboneliği','⭐',async()=>{
+    await dmPilotPaywallAssets();
+    if(dialog.open&&pilot())dispose=window.DMTeacherPilotPaywall.render(root,{credential:ownerToken,isOwner:()=>dialog.open&&pilot(),onBack:menu});
    },false));
    if(pilot())content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
     await load('teacher-gift.js?v=1');
@@ -579,9 +578,27 @@ function dmSyncContentTab(){
  games.before(tab);
  dock.classList.add('dm-has-content-tab');
 }
+let dmPilotPaywallLoading,dmPilotNoticeChecking=false,dmPilotNoticeRetryAt=0;
+function dmPilotPaywallAssets(){
+ if(window.DMTeacherPilotPaywall)return Promise.resolve();
+ return dmPilotPaywallLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='teacher-pilot-paywall.js?v=20261224-1';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Öğretmen paket ekranı yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmPilotPaywallLoading=null;throw e;});
+}
+function dmMaybePilotNotice(){
+ const current=token(),home=$('tpTeacherHome');
+ const valid=()=>!!current&&token()===current&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&dmHomeOwner&&dmAdminRoleToken===current&&visible(home)&&!document.hidden;
+ if(!valid()||children().length||document.querySelector('dialog[open]')||dmPilotNoticeChecking||Date.now()<dmPilotNoticeRetryAt)return;
+ dmPilotNoticeChecking=true;dmPilotNoticeRetryAt=Date.now()+60000;
+ void (async()=>{
+  await dmPilotPaywallAssets();
+  if(!valid()||!window.DMTeacherPilotPaywall.due())return;
+  const access=await dmMaterialRequest(current,'status',{},'dm_studio_preview');
+  if(access.allowed===true&&valid()&&!children().length&&!document.querySelector('dialog[open]'))window.DMTeacherPilotPaywall.announce({isOwner:valid,onExplore:()=>dmOpenWorksheet(true)});
+ })().catch(()=>{}).finally(()=>dmPilotNoticeChecking=false);
+}
 function dmRefreshContentAccess(){
  if(!document.hidden)dmVerifyAdminRole();
  dmSyncContentTab();
+ dmMaybePilotNotice();
 }
 function dmVerifyAdminRole(){
  const current=token();
