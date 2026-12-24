@@ -209,6 +209,13 @@ async function dmExamRequest(ownerToken,operation,payload={}){
  if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':'Sınav havuzuna erişilemedi.');
  return result;
 }
+async function dmMaterialRequest(ownerToken,operation,payload={}){
+ const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_material_automation',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw Error(result.error||'Otomasyon sunucusuna erişilemedi.');
+ return result;
+}
 async function dmGeneratedWork(ownerToken,operation,fields={}){
  const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
  const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_generated_work',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,...fields})});
@@ -369,6 +376,10 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.display='block';
     content.style.padding='0';
     content.replaceChildren(frame);
+   }));
+   if(archiveEnabled)content.append(card('Otomatik Materyaller','Premium Pro · Planlı çalışma kâğıdı ve föyler','📅',async()=>{
+    await load('teacher-material-automation.js?v=1');
+    if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),onBack:menu,isOwner});
    }));
    const library=document.createElement('details');library.className='dm-work-archive';library.open=archiveExpanded;
    const summary=document.createElement('summary');summary.className='dm-work-archive-summary';
@@ -1042,4 +1053,5 @@ document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshContentAccess();refresh(true);}});
 refresh(true);
 })();
+
 
