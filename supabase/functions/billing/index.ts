@@ -6,7 +6,7 @@
 //   POST /apple                                    → App Store Server Notifications V2 (imzalı; gizli değer gerekmez)
 // Gizli değer: GOOGLE_PLAY_SERVICE_ACCOUNT (JSON). İsteğe bağlı: PLAY_RTDN_SECRET.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
-import { PACKAGE_NAME, PRODUCTS, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
+import { PACKAGE_NAME, PRODUCTS, teacherSale, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
 import { AD_DEFAULTS, normalizeAdSettings } from './ad-settings.mjs';
 import { verifyAppleJws, interpretApple, appleTokenFor } from './apple.mjs';
 import { purchasePlanFor } from './purchase-plan.mjs';
@@ -67,17 +67,31 @@ async function session(req: Request) {
     const demo = st.username === 'dijimedu_demo';
     return { role: 'student', id: st.id as string, canBuy: !guest || demo, sandboxOnly: demo };
   }
-  if (s.role === 'teacher' && s.teacher_id) return { role: 'teacher', id: s.teacher_id as string, canBuy: false };
+  if (s.role === 'teacher' && s.teacher_id) {
+    const {data: preview,error: pilotError}=await db.rpc('dm_studio_preview',{credential:token,operation:'status',payload:{}});
+    const pilot=!pilotError&&preview?.ok===true&&preview?.allowed===true;
+    return {role:'teacher',id:s.teacher_id as string,canBuy:pilot,pilot};
+  }
   return null;
 }
 
-async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean }) {
+async function teacherGoogleReady() {
+  try {
+    const r=await fetch(api+'/subscriptions/teacher_premium_pro',{headers:{Authorization:'Bearer '+await googleToken()},signal:AbortSignal.timeout(10000)});
+    if(!r.ok)return false;
+    const product=await r.json();
+    return product.productId==='teacher_premium_pro'&&['aylik','yillik'].every(period=>product.basePlans?.some((p:any)=>p.basePlanId===period&&p.state==='ACTIVE'));
+  }catch{return false;}
+}
+async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean; pilot?: boolean }, platform?:string) {
   const { data: plan, error } = await db.rpc('dm_plan', { actor: acct.id, account_role: acct.role });
   if (error) throw Error('plan_unavailable');
   const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
-  return { ok: true, role: acct.role, plan, purchasePlan: purchasePlanFor(acct, plan, ent), limits, canBuy: acct.canBuy, accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null, products: acct.role === 'teacher' ? [] : productsFor(acct.role), entitlements: ent || [] };
+  const pilot=acct.role==='teacher'&&acct.pilot===true;
+  const purchasePlan=pilot?((ent||[]).some((e:any)=>e.product_key==='teacher_premium_pro'&&['google','apple'].includes(e.provider)&&Date.parse(e.valid_until)>Date.now())?'premium_pro':'free'):purchasePlanFor(acct,plan,ent);
+  return {ok:true,role:acct.role,plan,purchasePlan,limits,canBuy:acct.canBuy,accountRef:acct.canBuy?await accountRef(acct.role,acct.id):null,products:acct.role==='teacher'&&!pilot?[]:productsFor(acct.role),entitlements:ent||[],...(pilot?{pilot:true,teacherGoogleReady:platform==='android'?await teacherGoogleReady():false}:{})};
 }
 
 // Google'dan gelen durumu deftere yazar. account verilmezse (bildirim) mevcut kayıttan bulunur.
@@ -86,6 +100,7 @@ async function record(purchaseToken: string, sub: any, account?: { role: string;
   if (info.state === 'invalid') return { ok: false, reason: 'unknown_product' };
   const ref = await tokenKey(purchaseToken);
   const { data: existing } = await db.from('dm_payment_transactions').select('id,account_id,account_role').eq('provider', 'google').eq('provider_transaction_id', ref).maybeSingle();
+  if(account?.role==='teacher'&&existing?.account_id&&(existing.account_id!==account.id||existing.account_role!==account.role))return {ok:false,reason:'other_account'};
   const owner = account || (existing?.account_id ? { role: existing.account_role, id: existing.account_id } : null);
   if (!owner) return { ok: false, reason: 'unknown_purchase' };
   if (PRODUCTS[info.productId!].role !== owner.role) return { ok: false, reason: 'wrong_role' };
@@ -99,6 +114,7 @@ async function record(purchaseToken: string, sub: any, account?: { role: string;
     if (e2) throw Error('entitlement_unavailable');
     if (info.needsAck) await acknowledge(info.productId!, purchaseToken);
   }
+  if(owner.role==='teacher'&&info.state==='expired')await db.from('dm_entitlements').update({state:'expired',updated_at:new Date().toISOString()}).eq('account_id',owner.id).eq('account_role','teacher').eq('provider','google').eq('transaction_id',tx.id);
   // Yükseltme/düşürmede eski satın alma kapanır.
   if (info.linkedToken) await db.from('dm_payment_transactions').update({ state: 'expired' }).eq('provider', 'google').eq('provider_transaction_id', await tokenKey(info.linkedToken)).eq('account_id', owner.id);
   return { ok: true, state: info.state, productId: info.productId, validUntil: info.validUntil, test: info.test };
@@ -212,7 +228,7 @@ Deno.serve(async req => {
     let body: any; try { body = JSON.parse(raw || '{}'); } catch { return reply({ error: 'Invalid request' }, 400); }
     const acct = await session(req);
     if (!acct) return reply({ ok: false, mesaj: 'Giriş yapmalısın.' }, 401);
-    if (body.action === 'status') return reply(await status(acct));
+    if (body.action === 'status') return reply(await status(acct,body.platform));
     if (typeof body.action === 'string' && body.action.startsWith('admin')) return reply(...await admin(acct, body));
     if (body.action === 'verify') {
       if (!acct.canBuy) return reply({ ok: false, mesaj: 'Bu hesapla satın alma yapılamaz.' }, 403);
@@ -221,6 +237,14 @@ Deno.serve(async req => {
       const sub = await fetchSubscription(purchaseToken);
       if (!sub) return reply({ ok: false, mesaj: 'Satın alma Google Play\'de bulunamadı.' }, 404);
       if ((acct as any).sandboxOnly && !sub.testPurchase) return reply({ ok: false, mesaj: 'Demo hesapla yalnız test ödemesi yapılabilir.' }, 403);
+      if(acct.role==='teacher'){
+        const info=interpret(sub);
+        if(productId!==info.productId||!teacherSale(info,await accountRef(acct.role,acct.id)))return reply({ok:false,mesaj:'Öğretmen ürünü veya hesap eşleştirmesi doğrulanamadı.'},403);
+        if(info.test){
+          if(info.state==='verified'&&info.needsAck)await acknowledge(info.productId!,purchaseToken);
+          return reply({...await status(acct),pilotTest:true,state:info.state,validUntil:info.validUntil});
+        }
+      }
       const result = await record(purchaseToken, sub, acct);
       if (!result.ok) return reply({ ok: false, mesaj: result.reason === 'other_account' ? 'Bu satın alma başka bir Diji Medu hesabına ait.' : 'Satın alma doğrulanamadı.', reason: result.reason }, 409);
       return reply({ ...result, ...(await status(acct)) });
@@ -231,6 +255,11 @@ Deno.serve(async req => {
       try { tx = await verifyAppleJws(String(body.signedTransaction || '')); }
       catch { return reply({ ok: false, mesaj: 'Satın alma Apple tarafından doğrulanamadı.' }, 400); }
       if ((acct as any).sandboxOnly && (tx as any)?.environment === 'Production') return reply({ ok: false, mesaj: 'Demo hesapla yalnız test ödemesi yapılabilir.' }, 403);
+      if(acct.role==='teacher'){
+        const info=interpretApple(tx);
+        if(!teacherSale(info,await appleTokenFor(acct.role,acct.id)))return reply({ok:false,mesaj:'Öğretmen ürünü veya hesap eşleştirmesi doğrulanamadı.'},403);
+        if(info.test)return reply({...await status(acct),pilotTest:true,state:info.state,validUntil:info.validUntil});
+      }
       const result = await recordApple(tx, acct);
       if (!result.ok) return reply({ ok: false, mesaj: result.reason === 'other_account' ? 'Bu satın alma başka bir Diji Medu hesabına ait.' : 'Satın alma doğrulanamadı.', reason: result.reason }, 409);
       return reply({ ...result, ...(await status(acct)) });
