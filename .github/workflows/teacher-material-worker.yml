@@ -1,16 +1,22 @@
 name: Öğretmen materyal işçisi
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/teacher-material-worker.yml'
+      - 'scripts/material-worker.mjs'
   schedule:
     - cron: '*/15 * * * *'
 permissions:
   contents: read
+  id-token: write
 concurrency:
   group: teacher-material-worker
   cancel-in-progress: false
 jobs:
   render:
-    if: vars.DM_MATERIAL_WORKER_ENABLED == 'true'
+    if: github.ref == 'refs/heads/main'
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:
@@ -21,6 +27,3 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright@1.51.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/material-worker.mjs
-        env:
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
