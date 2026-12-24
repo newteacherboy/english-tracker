@@ -4,7 +4,7 @@
  const labels={'worksheet':'Çalışma Kâğıdı','lesson-book':'Ders Anlatım Föyü','theme-pack':'Görselli Tema Föyü'};
  const statuses={queued:'Sırada',running:'Hazırlanıyor',ready:'Hazır',failed:'Hata',cancelled:'Durduruldu'};
  const errors={premium:'Öğretmen Premium Pro üyeliği gerekli.',limit:'En fazla 20 program eklenebilir.',invalid_template:'Arşivden geçerli ve aynı türde çalışmalar seçin.',invalid:'Ayarları kontrol edin.',busy:'Bu program zaten işleniyor.',cooldown:'Yeni işlem için 15 dakika bekleyin.',not_ready:'Dosya henüz hazır değil.'};
- function mount(root,{request,archive,onBack,isOwner}){
+ function mount(root,{request,archive,onBack,isOwner,renderJob}){
   let disposed=false,busy=false,state=null,templates=[],kind='worksheet',selection=[],name='',date='',time='07:00',cadence=7,notice='',poll;
   let annual='',slots=[];
   let days=[1,2,3,4,5,6,7],holidays='',identity=false,mail=false,push=false,themes=[],theme='';
@@ -19,7 +19,7 @@
    if(!valid())return;
    const section=el('section','dm-worksheet');const header=el('header','dm-ws-head');
    header.append(button('‹',()=>{dispose();onBack()},'dm-ws-back'),el('h1','','Otomatik Materyaller'));
-   const body=el('div','dm-ws-content');body.append(el('p','dm-ws-status',notice||'Planlanan çalışmalar PDF olarak arşivlenir. Teslimat ve durum bu ekranda. Saatler Türkiye saatidir.'));
+   const body=el('div','dm-ws-content');body.append(el('p','dm-ws-status',notice||'Pilot sürüm: Şimdi PDF oluştur ile cihazınızda üretim yapabilirsiniz. Arka plan zamanlaması henüz etkin değil. Saatler Türkiye saatidir.'));
    if(!state){body.append(button('Yenile',refresh));section.append(header,body);root.replaceChildren(section);return}
    if(state.premium){
     const config=el('section','dm-page-panel');config.append(el('h2','','Yeni program'),field('Program adı',input('text',name,v=>name=v)),field('PDF türü',select(Object.entries(labels),kind,v=>{kind=v;theme='';slots=[];selection=[];render()})));
@@ -47,8 +47,7 @@
     }
     function toggle(title,value,fn){const c=input('checkbox','',()=>{});c.checked=value;c.onchange=()=>fn(c.checked);config.append(field(title,c))}
     toggle('Otomatik PDF’lere materyal kimliğimi ekle',identity,v=>identity=v);
-    toggle('PDF hazır olduğunda e-posta ile haber ver',mail,v=>mail=v);
-    toggle('Cihaz bildirimi gönder',push,v=>push=v);
+    if(!renderJob){toggle('PDF hazır olduğunda e-posta ile haber ver',mail,v=>mail=v);toggle('Cihaz bildirimi gönder',push,v=>push=v);}else config.append(el('small','','E-posta ve cihaz bildirimi arka plan işçisi etkinleştirildikten sonra kullanılabilir.'));
     config.append(field('Tatil günleri (YYYY-AA-GG, virgülle ayır)',input('text',holidays,v=>holidays=v)));
     if(cadence===1)'Pzt Sal Çar Per Cum Cmt Paz'.split(' ').forEach((d,i)=>toggle(d,days.includes(i+1),v=>{days=days.filter(n=>n!==i+1);if(v)days.push(i+1)}));
     config.append(field('Başlangıç tarihi',input('date',date,v=>date=v)),field('Saat',input('time',time,v=>time=v)),field('Sıklık',select(annual?[[7,'Yıllık plan · haftalık']]:[[1,'Seçili günler'],[7,'Her hafta'],[14,'İki haftada bir'],[28,'Dört haftada bir']],cadence,v=>{cadence=+v;render()})),
@@ -58,7 +57,7 @@
    const list=el('section','dm-page-panel');list.append(el('h2','','Programlarım'));
    for(const s of state.schedules){
     const card=el('article','dm-work-list');card.append(el('strong','',s.title),el('p','',labels[s.kind]+' · '+(s.annual?s.annual+' · ':'')+s.count+' şablon · '+(s.enabled?fmt(s.nextAt):'Duraklatıldı')));
-    card.append(button(s.enabled?'Duraklat':'Devam et',()=>void action(s.enabled?'pause':'resume',{id:s.id})),button('Şimdi sıraya al',()=>void action('run',{id:s.id})),button('Sil',()=>{if(confirm('Program ve bu programa ait hazırlanmış dosyalar kaldırılsın mı?'))void action('remove',{id:s.id})}));list.append(card);
+    card.append(button(s.enabled?'Duraklat':'Devam et',()=>void action(s.enabled?'pause':'resume',{id:s.id})),button(renderJob?'Şimdi PDF oluştur':'Şimdi sıraya al',()=>void action('run',{id:s.id})),button('Sil',()=>{if(confirm('Program ve bu programa ait hazırlanmış dosyalar kaldırılsın mı?'))void action('remove',{id:s.id})}));list.append(card);
    }
    if(!state.schedules.length)list.append(el('p','','Henüz otomatik program yok.'));
    const jobs=el('section','dm-page-panel');jobs.append(el('h2','','Hazırlanan materyaller'),button('Güncelle',refresh));
@@ -66,6 +65,7 @@
     const item=el('article','dm-work-list');item.append(el('strong','',j.title),el('p','',fmt(j.due_at)+' · '+statuses[j.state]+(j.state==='ready'&&!j.seen_at?' · Yeni':'')));
     if(j.error&&j.state!=='ready')item.append(el('small','',j.error));
     if(j.state==='ready')item.append(button('PDF indir',()=>void download(j.id),'dm-ws-primary'));
+    if(j.state==='queued'&&state.premium&&renderJob)item.append(button('PDF üret',()=>void produce(j.id)));
     if(j.state==='failed'&&state.premium)item.append(button('Yeniden dene',()=>void action('retry',{id:j.id})));
     jobs.append(item);
    }
@@ -75,11 +75,22 @@
   function fail(e){notice=errors[e.message]||e.message||'İşlem tamamlanamadı.'}
   async function action(op,payload){
    if(busy||!valid())return;busy=true;notice='İşleniyor…';render();
-   try{state=await request(op,payload);notice=op==='create'?'Program kaydedildi.':'Güncellendi.';if(op==='create'){selection=[];name='';theme='';slots=[];annual=''}}catch(e){fail(e)}finally{busy=false;render()}
+   try{
+    const before=new Set(state?.jobs?.map(j=>j.id)||[]);
+    state=await request(op,payload);
+    notice=op==='create'?'Program kaydedildi.':op==='run'||op==='retry'?'İş üretim kuyruğuna alındı. PDF hazır olduğunda burada görünecek.':'Güncellendi.';
+    if(op==='create'){selection=[];name='';theme='';slots=[];annual=''}
+    const job=op==='run'?state.jobs?.find(j=>j.state==='queued'&&!before.has(j.id)):op==='retry'?state.jobs?.find(j=>j.id===payload.id&&j.state==='queued'):null;
+    if(renderJob&&job&&valid()){notice='PDF hazırlanıyor. Bu işlem birkaç dakika sürebilir.';render();await renderJob(job.id);state=await request('list');notice='PDF hazır. Hazırlanan materyallerden indirebilirsiniz.';}
+   }catch(e){fail(e);try{state=await request('list')}catch{}}finally{busy=false;render()}
+  }
+  async function produce(id){
+   if(busy||!valid()||!renderJob)return;busy=true;notice='PDF hazırlanıyor…';render();
+   try{await renderJob(id);state=await request('list');notice='PDF hazır.';}catch(e){fail(e);try{state=await request('list')}catch{}}finally{busy=false;render()}
   }
   async function refresh(){
    if(busy||!valid())return;busy=true;
-   try{const [s,t]=await Promise.all([request('list'),archive()]);state=s;templates=t.items||[];notice=''}catch(e){fail(e)}finally{busy=false;render()}
+   try{const [s,t]=await Promise.allSettled([request('list'),archive()]);if(s.status==='rejected')throw s.reason;state=s.value;if(t.status==='fulfilled'){templates=t.value.items||[];notice=''}else{notice='Programlar alındı; çalışma arşivi okunamadı. Arşivi yenileyerek yeniden deneyin.'}}catch(e){fail(e)}finally{busy=false;render()}
   }
   async function download(id){
    if(busy||!valid())return;busy=true;notice='PDF alınıyor…';render();
