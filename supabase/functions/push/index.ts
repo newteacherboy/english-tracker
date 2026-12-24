@@ -146,6 +146,15 @@ Deno.serve(async req => {
       return reply({ ok: false, reason: 'push_unavailable' }, 503);
     }
   }
+  if (body.action === 'materialReady') {
+    if (typeof body.event !== 'string' || !/^[a-f0-9-]{36}$/i.test(body.event)) return reply({ ok: false }, 400);
+    const { data, error } = await db.rpc('dm_take_material_push', { p_event: body.event });
+    if (error || !data) return reply({ ok: false }, error ? 503 : 403);
+    try {
+      if (data.length) await sendAll(data, { title: 'PDF hazır', body: 'Öğretmen panelinde Otomatik Materyaller bölümünü açabilirsin.' });
+      return reply({ ok: true });
+    } catch { return reply({ ok: false }, 503); }
+  }
   if (body.action === 'homeworkEvent') {
     const event = body.event;
     if (typeof event !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(event)) {

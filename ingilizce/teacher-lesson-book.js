@@ -66,7 +66,7 @@ async function illustrate(t,signal){
   for(const item of results)if(item&&t.cards.length<6&&!t.cards.some(c=>c.src===item.src))t.cards.push(item);
  }
 }
-function compose({topics,level,category,selected,bilingual,compact,brandImage},factory){
+function compose({topics,level,category,selected,bilingual,compact,brandImage,materialIdentity},factory){
  const measure=factory(),pt=72/25.4,left=13,right=197,gap=8,cw=(right-left-gap)/2,pages=[],pageSections=[];
  const title=level+' · '+categories[category]+' Ders Anlatım Föyü';
  let size=compact?3.85:4.1;
@@ -282,7 +282,7 @@ function compose({topics,level,category,selected,bilingual,compact,brandImage},f
   }
  }
  if(!pages.length)throw Error('Seçilen bölümlerde yazdırılabilir içerik yok.');
- for(const [i,p] of pages.entries())window.DMTeacherWorksheetPDF.compactFooter(p,i,pages.length,brandImage);
+ for(const [i,p] of pages.entries()){window.DMTeacherWorksheetPDF.compactFooter(p,i,pages.length,brandImage);if(materialIdentity)window.DMMaterialIdentity?.footer(p,materialIdentity,measure);}
  function blob(){
   const doc=factory();doc.setProperties({title,author:'Diji-Medu'});
   pages.forEach((p,i)=>{if(i)doc.addPage();for(const a of p){
@@ -296,7 +296,7 @@ function compose({topics,level,category,selected,bilingual,compact,brandImage},f
  return {title,pages,pageSections,blob};
 }
 
-function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson,archive,saved}){
+function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson,archive,saved,materialIdentity}){
  let disposed=false,loading=false,level='A1',category='grammar',catalog=[],chosen=new Set(),selected=new Set(parts.map(x=>x[0])),bilingual=true,compact=true,layout=null,page=0,view='setup',notice='',op=null,prepared=null;
  if(saved){level=saved.level;category=saved.category;chosen=new Set(saved.chosen);selected=new Set(saved.selected);bilingual=saved.bilingual;compact=saved.compact;}
  const valid=()=>!disposed&&isOwner();
@@ -317,7 +317,7 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson,archive,sav
     const status=root.querySelector('[data-lesson-status]');if(status)status.textContent=items.length+'/'+topics.length+' konu hazırlandı';
    }
    if((selected.has('test')||selected.has('key'))&&items.some(t=>!t.questions.length))throw Error('Bazı seçili konuların testi yok. Test seçimini kaldır veya konuları değiştir.');
-   layout=compose({topics:items,level,category,selected,bilingual,compact,brandImage},factory);prepared=topics;view='preview';page=0;if(archive){try{await archive(level+' · '+category+' · Ders Anlatım Föyü',{level,category,chosen:[...chosen],selected:[...selected],bilingual,compact},true);}catch(e){notice='Arşive kaydedilemedi: '+e.message;}}
+   layout=compose({topics:items,level,category,selected,bilingual,compact,brandImage,materialIdentity},factory);prepared=topics;view='preview';page=0;if(archive){try{await archive(level+' · '+category+' · Ders Anlatım Föyü',{level,category,chosen:[...chosen],selected:[...selected],bilingual,compact},true);}catch(e){notice='Arşive kaydedilemedi: '+e.message;}}
   }catch(e){if(!request.signal.aborted)notice=e.message||'Föy oluşturulamadı.';}finally{if(op===request){op=null;loading=false;if(valid())render();}}
  }
  async function download(){
@@ -423,5 +423,6 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson,archive,sav
  function dispose(){disposed=true;op?.abort();root.replaceChildren();}
  void load();return dispose;
 }
-window.DMTeacherLessonBook={mount,compose,normalize,question};
+window.DMTeacherLessonBook={mount,compose,normalize,question,illustrate};
 })();
+

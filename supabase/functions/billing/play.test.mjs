@@ -50,3 +50,14 @@ test('RTDN parsing only accepts this app and known subscriptions', () => {
   assert.equal(parseRtdn(wrap({ packageName: 'com.dijimedu.ingilizce', testNotification: { version: '1.0' } })).purchaseToken, undefined);
   assert.equal(parseRtdn({}), null);
 });
+test('teacher monthly and annual, distinct price list',()=>{assert.deepEqual(productsFor('teacher')[0].basePlans,['aylik','yillik']);assert.deepEqual(PRODUCTS.teacher_premium_pro.listPrice,{aylik:199,yillik:1699});assert.deepEqual(PRODUCTS.diji_premium_pro.listPrice,{aylik:79,yillik:700});});
+import {teacherSale} from './play.mjs';
+test('new teacher purchases require an allowed verified store period and account binding',()=>{
+ for(const fields of ['aylik','yillik'].flatMap(period=>[{basePlanId:period,accountRef:'t'},{period,appAccountToken:'t'}])){
+  const sale={productId:'teacher_premium_pro',...fields};
+  assert.ok(teacherSale(sale,'t'));
+  assert.ok(!teacherSale(sale,'other'));
+  assert.ok(!teacherSale({...sale,productId:'teacher_pro'},'t'));
+  assert.ok(!teacherSale({...sale,basePlanId:'weekly'},'t'));
+ }
+});

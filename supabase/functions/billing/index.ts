@@ -6,7 +6,7 @@
 //   POST /apple                                    → App Store Server Notifications V2 (imzalı; gizli değer gerekmez)
 // Gizli değer: GOOGLE_PLAY_SERVICE_ACCOUNT (JSON). İsteğe bağlı: PLAY_RTDN_SECRET.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
-import { PACKAGE_NAME, PRODUCTS, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
+import { PACKAGE_NAME, PRODUCTS, teacherSale, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
 import { AD_DEFAULTS, normalizeAdSettings } from './ad-settings.mjs';
 import { verifyAppleJws, interpretApple, appleTokenFor } from './apple.mjs';
 import { purchasePlanFor } from './purchase-plan.mjs';
@@ -67,17 +67,22 @@ async function session(req: Request) {
     const demo = st.username === 'dijimedu_demo';
     return { role: 'student', id: st.id as string, canBuy: !guest || demo, sandboxOnly: demo };
   }
-  if (s.role === 'teacher' && s.teacher_id) return { role: 'teacher', id: s.teacher_id as string, canBuy: false };
+  if (s.role === 'teacher' && s.teacher_id) {
+    const studio = await db.rpc('dm_studio_status',{credential:token});
+    const valid = !studio.error && studio.data?.teacher === s.teacher_id;
+    return { role:'teacher', id:s.teacher_id as string, studio:valid && studio.data.active === true,
+      canBuy: valid && Deno.env.get('DM_TEACHER_PREMIUM_ENABLED') === 'true' };
+  }
   return null;
 }
 
-async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean }) {
+async function status(acct: { studio?: boolean; role: string; id: string; canBuy: boolean; sandboxOnly?: boolean }) {
   const { data: plan, error } = await db.rpc('dm_plan', { actor: acct.id, account_role: acct.role });
   if (error) throw Error('plan_unavailable');
   const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
-  return { ok: true, role: acct.role, plan, purchasePlan: purchasePlanFor(acct, plan, ent), limits, canBuy: acct.canBuy, accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null, products: acct.role === 'teacher' ? [] : productsFor(acct.role), entitlements: ent || [] };
+  return { ok: true, role: acct.role, plan, purchasePlan: acct.role==='teacher' ? (acct.studio?'premium_pro':'free') : purchasePlanFor(acct, plan, ent), limits, canBuy: acct.canBuy, accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null, products: acct.role === 'teacher' && !acct.canBuy ? [] : productsFor(acct.role), entitlements: ent || [] };
 }
 
 // Google'dan gelen durumu deftere yazar. account verilmezse (bildirim) mevcut kayıttan bulunur.
@@ -86,6 +91,7 @@ async function record(purchaseToken: string, sub: any, account?: { role: string;
   if (info.state === 'invalid') return { ok: false, reason: 'unknown_product' };
   const ref = await tokenKey(purchaseToken);
   const { data: existing } = await db.from('dm_payment_transactions').select('id,account_id,account_role').eq('provider', 'google').eq('provider_transaction_id', ref).maybeSingle();
+  if(existing?.account_id && account && (existing.account_id!==account.id || existing.account_role!==account.role))return {ok:false,reason:'other_account'};
   const owner = account || (existing?.account_id ? { role: existing.account_role, id: existing.account_id } : null);
   if (!owner) return { ok: false, reason: 'unknown_purchase' };
   if (PRODUCTS[info.productId!].role !== owner.role) return { ok: false, reason: 'wrong_role' };
@@ -221,9 +227,10 @@ Deno.serve(async req => {
       const sub = await fetchSubscription(purchaseToken);
       if (!sub) return reply({ ok: false, mesaj: 'Satın alma Google Play\'de bulunamadı.' }, 404);
       if ((acct as any).sandboxOnly && !sub.testPurchase) return reply({ ok: false, mesaj: 'Demo hesapla yalnız test ödemesi yapılabilir.' }, 403);
+      if(acct.role==='teacher'&&!teacherSale(interpret(sub),await accountRef(acct.role,acct.id)))return reply({ok:false,mesaj:'Hesabınıza bağlı aylık veya yıllık öğretmen Premium Pro paketi gerekli.'},403);
       const result = await record(purchaseToken, sub, acct);
       if (!result.ok) return reply({ ok: false, mesaj: result.reason === 'other_account' ? 'Bu satın alma başka bir Diji Medu hesabına ait.' : 'Satın alma doğrulanamadı.', reason: result.reason }, 409);
-      return reply({ ...result, ...(await status(acct)) });
+      return reply({ ...result, ...(await status(acct.role==="teacher" ? (await session(req)) || acct : acct)) });
     }
     if (body.action === 'verifyApple') {
       if (!acct.canBuy) return reply({ ok: false, mesaj: 'Bu hesapla satın alma yapılamaz.' }, 403);
@@ -231,9 +238,10 @@ Deno.serve(async req => {
       try { tx = await verifyAppleJws(String(body.signedTransaction || '')); }
       catch { return reply({ ok: false, mesaj: 'Satın alma Apple tarafından doğrulanamadı.' }, 400); }
       if ((acct as any).sandboxOnly && (tx as any)?.environment === 'Production') return reply({ ok: false, mesaj: 'Demo hesapla yalnız test ödemesi yapılabilir.' }, 403);
+      if(acct.role==='teacher'&&!teacherSale(interpretApple(tx),await appleTokenFor(acct.role,acct.id)))return reply({ok:false,mesaj:'Hesabınıza bağlı aylık veya yıllık öğretmen Premium Pro paketi gerekli.'},403);
       const result = await recordApple(tx, acct);
       if (!result.ok) return reply({ ok: false, mesaj: result.reason === 'other_account' ? 'Bu satın alma başka bir Diji Medu hesabına ait.' : 'Satın alma doğrulanamadı.', reason: result.reason }, 409);
-      return reply({ ...result, ...(await status(acct)) });
+      return reply({ ...result, ...(await status(acct.role==="teacher" ? (await session(req)) || acct : acct)) });
     }
     return reply({ ok: false, mesaj: 'Geçersiz işlem.' }, 400);
   } catch (err) {

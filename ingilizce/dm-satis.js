@@ -333,19 +333,12 @@
     ],
   };
   const TEACHER = {
-    hero: { title: 'Öğretmen paketleri', text: 'Sınıfını takip et, gelişimi gör ve raporlarını paylaş.' },
-    plans: [
-      { id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
-        list: { aylik: 149, yillik: 1190 }, pitch: 'Daha çok sınıf, daha uzun rapor geçmişi ve toplu çıktılar.',
-        chips: ['🏫 Sınırsız sınıf', '📊 30 günlük rapor', '📄 PDF ve CSV', '👥 Toplu veli özeti'] },
-    ],
-    table: [
-      ['Aktif sınıf', '3', 'Sınırsız'], ['Öğrenci listesi ve takip', 'Tümü', 'Tümü'],
-      ['Ödev ve sınıf araçları', 'Açık', 'Açık'], ['Rapor dönemi', '7 gün', '7 veya 30 gün'],
-      ['Veli özeti', 'Tek öğrenci', 'Tek öğrenci veya toplu'],
-      ['Sınıf çıktısı', 'Sınıf özeti', 'Ayrıntılı PDF ve CSV'],
-      ['Şube karşılaştırması', '—', 'Açık'],
-    ],
+    hero: { title: 'Öğretmen Premium Pro', text: 'Mevcut öğretmen araçların ücretsiz kalır.' },
+    plans: [{ id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
+      list: { aylik: 199, yillik: 1699 }, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
+    table: [['Mevcut öğretmen araçları', 'Açık', 'Açık'], ['Elle ödev ve PDF', 'Açık', 'Açık'],
+      ['Akıllı sınav üretici','—','Açık'],['Otomatik materyaller','—','Açık'],['Materyal kimliği ve belgeler','—','Açık'],
+      ['Akıllı otomatik ödev','—','Açık'],['Kişisel Premium Pro','—','Açık'],['Öğrenci hediyesi','—','Ayda 5 gün']],
   };
 
   const TL = n => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
@@ -384,27 +377,32 @@
     const simpleMonthly = trials.length === 1 && trials[0].phases?.length === 2 && Number(trials[0].phases[0].micros) === 0 && Number(trials[0].phases[1].micros) > 0 && (trials[0].phases[1].period === 'P1M' || verifiedAppleWeek);
     const campaign = simpleMonthly && prod.id === 'diji_premium_pro' && period === 'aylik' && sevenDays && trials.length === 1 && offers.filter(o => o.offerId).length === 1;
     const campaignPaid = campaign ? trials[0].phases?.filter(x => Number(x.micros) > 0).at(-1) : null;
-    return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), available: !!base, trial, sevenDays, campaign };
+    return { text: campaignPaid?.price || paid?.price || (prod.id==='teacher_premium_pro'?'':TL(prod.list[period])), available: !!base && (prod.id!=='teacher_premium_pro'||!!paid?.price), trial, sevenDays, campaign };
   }
 
+  // The portal boundary is independent of the cached billing account.
+  const salesScope = source => (source === 'teacher-studio') === Boolean(W.dmTeacherPortalMode);
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
   async function planlar(source = '', want = '') {
-    if (W.dmTeacherPortalMode || billing()?.status?.role === 'teacher') return;
+    if (!salesScope(source)) return;
     style(); closePlans(); closeSheet();
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     const b = billing();
     let status = b?.status || null;
-    const role0 = W.dmTeacherPortalMode ? 'teacher' : status?.role || (teacher() && name().toLowerCase() === 'teacher' ? 'teacher' : 'student');
+    const role0 = source === 'teacher-studio' ? 'teacher' : 'student';
     const ui = { period: role0 === 'teacher' ? 'yillik' : 'aylik', pick: want === 'pro' ? 'pro' : 'premium_pro', products: [], busy: false, gate: null, msg: '', err: false };
     screen = html(`<div class="dmp${role0 === 'teacher' ? ' is-teacher' : ''}" role="dialog" aria-modal="true" aria-label="Paketler" data-source="${esc(source)}"><div class="dmp-in"><p class="dmp-msg">Paketler yükleniyor…</p></div></div>`);
+    const opened = screen;
     D.body.append(screen); D.documentElement.style.overflow = 'hidden';
     screen.addEventListener('keydown', e => { if (e.key === 'Escape') closePlans(); });
     try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status' }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
-    if (!screen) return;
-    const role = status?.role === 'teacher' ? 'teacher' : role0;
+    if (screen !== opened) return;
+    if (!salesScope(source) || (status?.role && status.role !== role0)) { closePlans(); return; }
+    const role = role0;
     screen.classList.toggle('is-teacher', role === 'teacher');
     const p = b && plugin();
+    if(role==='teacher'&&status?.role!=='teacher')status=null;
     if (p && status?.canBuy) {
       try { ui.products = (await p.getProducts({ ids: (status.products || []).map(x => x.id) })).products || []; } catch {}
     }
@@ -414,32 +412,34 @@
       let billingPlugin = false; try { billingPlugin = !!W.Capacitor?.isPluginAvailable?.('DmBilling'); } catch {}
       ui.diag = `iOS ${info?.version || '?'} (${info?.build || '?'}) · katman: ${W.dmNativeRuntime ? 'var' : 'yok'} · kabuk: ${W.dmAndroidShell ? 'var' : 'yok'} · ödeme eklentisi: ${billingPlugin ? 'var' : 'yok'} · hesap: ${status ? (status.canBuy ? 'uygun' : 'uygun değil') : 'okunamadı'}`;
     }
-    if (!screen) return;
-    render(screen, { role, status, ui, p });
+    if (screen !== opened) return;
+    if (!salesScope(source)) { closePlans(); return; }
+    render(screen, { role, status, ui, p, source });
   }
 
   function render(root, ctx) {
     const { role, status, ui } = ctx;
     const C = role === 'teacher' ? TEACHER : STUDENT, cur = status?.purchasePlan || status?.plan || 'free';
-    const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy;
+    const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy && (role!=='teacher'||!!ctx.p);
     // App Store: satışı olmayan planın fiyatı iPhone'da yazılmaz.
-    const showPrice = !(iosApp && !sellOpen);
+    if(role === "teacher"){ui.pick="premium_pro";}
+    const showPrice = role === "teacher" ? sellOpen : !(iosApp && !sellOpen);
     const byId = Object.fromEntries((ui.products || []).map(x => [x.id, x]));
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
     const priceOf = pl => storePrice(pl, byId[pl.id], ui.period);
     const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || (role === 'teacher' && cur === 'pro' ? 'Mevcut Öğretmen Pro' : cur);
     const card = pl => {
-      const pr = priceOf(pl), monthly = ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
+      const pr = priceOf(pl), monthly = role === 'student' && ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
       const isCur = cur === pl.plan, lower = cur === 'premium_pro' && pl.plan === 'pro';
       const chip = c => c.startsWith('🪙') ? `<img src="${IMG.coin}" alt="">` + esc(c.slice(2).trim()) : esc(c);
       return `<button type="button" class="dmp-plan${pl.plan === 'premium_pro' ? ' is-premium' : ''}" role="radio" aria-checked="${ui.pick === pl.plan}" data-pick="${pl.plan}" ${lower ? 'disabled style="opacity:.55"' : ''}>
         ${pl.ribbon ? `<span class="dmp-ribbon">${esc(pl.ribbon)}</span>` : ''}
         <span class="dmp-radio"></span>
         <span class="dmp-name"><img src="${IMG.crown}" alt="">${esc(pl.short || pl.name)}</span>
-        ${showPrice ? `<span class="dmp-price"><b>${esc(pr.text)}</b><small>${ui.period === 'yillik' ? '/ yıl · aylık ' + esc(monthly) : '/ ay'}</small></span>` : ''}
+        ${showPrice && (role !== "teacher" || pr.available) ? `<span class="dmp-price"><b>${esc(pr.text)}</b><small>${ui.period === 'yillik' ? '/ yıl' + (monthly ? ' · aylık ' + esc(monthly) : '') : '/ ay'}</small></span>` : ''}
         <ul class="dmp-keys">${pl.chips.map(c => `<li>${chip(c)}</li>`).join('')}</ul>
-        ${isCur ? '<span class="dmp-now">Şu anki planın</span>' : ui.period === 'yillik' && showPrice ? `<span class="dmp-tag">%${saving(pl.list)} tasarruf</span>` : ''}
+        ${isCur ? '<span class="dmp-now">Şu anki planın</span>' : ui.period === 'yillik' && showPrice && role === 'student' ? `<span class="dmp-tag">%${saving(pl.list)} tasarruf</span>` : ''}
         ${pr.trial && sellOpen && !isCur ? `<span class="dmp-tag">${pr.sevenDays ? '7 gün ücretsiz' : 'Ücretsiz deneme'}</span>` : ''}
       </button>`;
     };
@@ -452,9 +452,11 @@
     const showTrial = sellOpen && role === 'student' && cur === 'free' && trialPrice.campaign;
     let cta, ctaNote = '', ctaDisabled = false, ctaTeal = role === 'teacher';
     const refresh = async () => role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
-    if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
+    if(role==='teacher'&&cur==='premium_pro'){cta='Premium Pro etkin';ctaDisabled=true;}
+    else if(role==='teacher'&&!sellOpen){cta='Öğretmen Premium Pro';ctaNote='Satın alma henüz açılmadı.';ctaDisabled=true;}
+    else if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
     else if (cur === ui.pick) { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
-    else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && ctx.p) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
+    else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && (ctx.p||role==='teacher')) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
     if (trialReady) {
       cta = '7 gün ücretsiz dene';
       ctaNote = `Ardından ${pr.text} / ay · İptal edilmezse otomatik yenilenir`;
@@ -478,7 +480,7 @@
       <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.papi}" alt="" onerror="this.src='${IMG.papi}'"><div><h1>${esc(C.hero.title)}</h1>
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
       ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
-      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${pctSave}${pctSuf} varan indirim</em></button></div>` : ''}
+      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık${role==='student'?`<em>%${pctSave}${pctSuf} varan indirim</em>`:''}</button></div>` : ''}
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}
@@ -498,7 +500,7 @@
     for (const c of root.querySelectorAll('[data-pick]')) c.onclick = () => { if (c.disabled) return; ui.pick = c.dataset.pick; ui.gate = null; rerender(); };
     const say = (m, err = false) => { ui.msg = m; ui.err = err; rerender(); };
     root.querySelector('[data-buy]').onclick = () => {
-      if (!sellOpen || ui.busy) return;
+      if (!sellOpen || ui.busy || (role==='teacher' && !pr.available)) return;
       // Satın alma onayını mağaza kendisi ister (şifre / parmak izi, Aile Bağlantısı onayı); ayrıca soru sorulmaz.
       void buy(ctx, pickPl.id, say, rerender, trialReady);
     };
@@ -527,6 +529,7 @@
   const statusOf = ctx => ctx.role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
   // Cihazdaki abonelikleri bu hesaba (öğrenci ya da öğretmen) yeniden bağlar.
   async function restoreAll(ctx) {
+    if (!salesScope(ctx.source) || ctx.status?.role !== ctx.role) throw Error('Paket ekranı bu hesapta kullanılamaz.');
     const apple = ios(); let n = 0;
     const { purchases = [] } = await ctx.p.restore();
     for (const x of purchases) {
@@ -538,6 +541,7 @@
     return n;
   }
   async function buy(ctx, productId, say, rerender, requireTrial = false) {
+    if (!salesScope(ctx.source) || ctx.status?.role !== ctx.role || !ctx.status?.products?.some(p => p.id === productId && p.role === ctx.role && (ctx.role !== 'teacher' || p.basePlans?.includes(ctx.ui.period)))) return say('Paket ekranı bu hesapta kullanılamaz.', true);
     const p = ctx.p, b = billing(), apple = ios();
     if (!p || !b) return say('Satın alma şu an kullanılamıyor.', true);
     if (ctx.ui.busy) return;
@@ -623,6 +627,7 @@
   function canOffer() { const age = W.dmAndroidAdSettings?.accountAgeHours?.(); return !(Number.isFinite(age) && age < 24); }
   function tick() {
     patch(); swapLegacy();
+    if (screen && !salesScope(screen.dataset.source)) closePlans();
     if (D.hidden) return;
     profileCard(); adCards();
     const open = !!D.querySelector('#genelSonucOverlay.acik');
@@ -645,6 +650,6 @@
     D.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
     tick();
   }
-  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari() {}, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
+  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari(){return planlar('teacher-studio','premium_pro')}, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();
