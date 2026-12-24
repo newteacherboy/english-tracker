@@ -1,7 +1,7 @@
 /* Shared PDF engines, called from an isolated headless page. No service keys here. */
 window.DMMaterialRenderer={async render(job,lessonData){
  const {kind,snapshot:s}=job,signal=AbortSignal.timeout(120000),ws=window.DMTeacherWorksheet,pdf=window.DMTeacherWorksheetPDF;
- const brand=ws.printableImage(await ws.openImage('daily-gift-assets/papi-streak-3d.webp',signal));
+ const brand=await ws.officialPapi(signal,{transparent:kind==='theme-pack'});
  const factory=await pdf.engine();
  if(kind==='worksheet'){
   const q=window.DMTeacherWorksheetQuestions;
@@ -19,6 +19,7 @@ window.DMMaterialRenderer={async render(job,lessonData){
   const module=window.DMTeacherLessonBook,selected=new Set(s.selected);
   if(!Array.isArray(lessonData)||!lessonData.length||lessonData.length!==s.chosen.length)throw Error('Ders içerikleri eksik.');
   const topics=lessonData.map(({topic,data})=>module.normalize(topic,data,selected));
+  if(s.category==='vocab'&&selected.has('rules'))for(const topic of topics)await module.illustrate(topic,signal);
   if((selected.has('test')||selected.has('key'))&&topics.some(t=>!t.questions.length))throw Error('Ders testleri eksik.');
   const layout=module.compose({topics,level:s.level,category:s.category,selected,bilingual:s.bilingual,compact:s.compact,brandImage:brand},factory);
   return [layout.blob()];
