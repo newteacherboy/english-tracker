@@ -198,9 +198,30 @@ function openNoticeMailCenter(){
 // Verify role for this teacher token, never from a possibly stale device flag.
 let dmHomeOwner=false;
 let dmAdminRoleToken='',dmAdminRoleVerified=false,dmAdminRolePendingToken='',dmTeacherInviteCode='';
-let dmWorksheetStyle,dmWorksheetAssets,dmThemePackAssets,dmAdminRoleRetryAt=0;
+let dmWorksheetStyle,dmWorksheetAssets,dmThemePackAssets,dmIdentityAssets,dmAdminRoleRetryAt=0;
 function dmCanCreateContent(teacherToken=token()){
  return !!teacherToken&&window.dmTeacherPortalMode&&token()===teacherToken;
+}
+async function dmExamRequest(ownerToken,operation,payload={}){
+ const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_exam_bank',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':'Sınav havuzuna erişilemedi.');
+ return result;
+}
+async function dmMaterialRequest(ownerToken,operation,payload={},rpc="dm_material_automation"){
+ const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},signal:rpc==="dm_studio_preview"?AbortSignal.timeout(1800):undefined,body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw Error(result.error||'Otomasyon sunucusuna erişilemedi.');
+ return result;
+}
+async function dmIdentityRequest(ownerToken,operation,payload={},signal){
+ const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_material_identity',{method:'POST',signal,headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const result=await response.json();
+ if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':result.error==='unauthorized'?'Kişisel öğretmen oturumu gerekli.':'Materyal kimliği işlemi tamamlanamadı.');
+ return result;
 }
 async function dmGeneratedWork(ownerToken,operation,fields={}){
  const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
@@ -275,12 +296,12 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   await Promise.all([
    load('teacher-activity-vocabulary.js?v=3'),
    load('teacher-worksheet-questions.js?v=worksheet-live-11'),
-   load('teacher-worksheet-pdf.js?v=worksheet-live-11')
+   load('teacher-worksheet-pdf.js?v=identity-1')
   ]);
   await Promise.all([
    load('teacher-activity-content.js?v=3'),
-   load('teacher-worksheet.js?v=20261218-archive'),
-   load('teacher-lesson-book.js?v=20261218-archive')
+   load('teacher-worksheet.js?v=identity-1'),
+   load('teacher-lesson-book.js?v=identity-1')
   ]);
  }
  {
@@ -293,19 +314,32 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
    const response=await fetch(url.href,{signal});const data=await response.json();if(!response.ok||data?.ok===false)throw Error(data?.mesaj||'Ders içeriği alınamadı.');return data;
   };
   const archiveEnabled=!window.dmSmartboardMode;
+  let pilotAllowed=false;
+  const pilot=()=>archiveEnabled&&pilotAllowed&&isOwner();
+  const pilotCheck=archiveEnabled?dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview').then(d=>pilotAllowed=d.allowed===true).catch(()=>false):Promise.resolve(false);
+  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=1').catch(e=>{dmIdentityAssets=null;throw e;});
+  const getIdentity=async()=>{
+   if(!archiveEnabled||!isOwner()||!await pilotCheck)return null;
+   try{
+    const [data]=await Promise.all([dmIdentityRequest(ownerToken,'get',{},AbortSignal.timeout(1800)),identityAssets()]);
+    return isOwner()&&data.profile?.enabled?data.profile:null;
+   }catch{return null;} // Ordinary free PDF tools never depend on this endpoint.
+  };
+
   const archive=(kind,id)=>{if(!archiveEnabled)return null;const existing=!!id;let savedOnce=false;return async(title,snapshot,newWork=false)=>{if(newWork&&!existing&&savedOnce)id=null;const workId=id||=crypto.randomUUID();if(!isOwner())throw Error('Oturum değişti.');await dmGeneratedWork(ownerToken,'save',{work_id:workId,work_kind:kind,work_title:String(title).slice(0,160),work_snapshot:snapshot});savedOnce=true;};};
   async function openSaved(item){
    const record=await dmGeneratedWork(ownerToken,'get',{work_id:item.id});
    await prepare();
    if(!dialog.open||!isOwner())return;
-   const common={isOwner,onBack:menu,archive:archive(record.kind,record.id),saved:record.snapshot};
+   const materialIdentity=await getIdentity();if(!dialog.open||!isOwner())return;
+   const common={isOwner,onBack:menu,archive:archive(record.kind,record.id),saved:record.snapshot,materialIdentity};
    if(record.kind==='worksheet'){
     if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
     if(!isOwner()||!dialog.open)return;
     dispose=window.DMTeacherWorksheet.mount(root,{...common,rows:window.dmTeacherWorksheetRows?.()??window.masterKelimeHavuzu??[],assignmentApi:api,classes});
    }else if(record.kind==='lesson-book')dispose=window.DMTeacherLessonBook.mount(root,{...common,assignmentApi:api,classes,readLesson});
    else if(record.kind==='theme-pack'){
-    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=identity-1'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
     await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,common);
    }
   }
@@ -334,11 +368,56 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     for(const b of content.querySelectorAll('button'))b.disabled=true;
     try{if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();if(!dialog.open||!isOwner())return;
      const rows=window.dmTeacherWorksheetRows?.()??window.masterKelimeHavuzu??[];
-     dispose=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack:menu,assignmentApi:api,classes,archive:archive('worksheet')});
+     const materialIdentity=await getIdentity();if(!dialog.open||!isOwner())return;dispose=window.DMTeacherWorksheet.mount(root,{rows,isOwner,onBack:menu,assignmentApi:api,classes,archive:archive('worksheet'),materialIdentity});
     }catch(e){if(dialog.open){for(const b of content.querySelectorAll('button'))b.disabled=false;const p=document.createElement('p');p.textContent=e.message||'Kelime havuzu yüklenemedi.';content.append(p);}}
-   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',()=>{dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson,archive:archive('lesson-book')});}),card('Görselli Tema Föyü','2–8. sınıf · üniteye özel renkli sözlük, konu anlatımı, etkinlikler ve PDF','🎨',async()=>{
-    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=20261221-rich-booklets'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
-    await dmThemePackAssets;if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack')});
+   }),card('Ders Anlatım Föyü','A1–B2 · konu anlatımı, örnekler, testler ve cevap anahtarı','📚',async()=>{const materialIdentity=await getIdentity();if(dialog.open&&isOwner())dispose=window.DMTeacherLessonBook.mount(root,{isOwner,onBack:menu,assignmentApi:api,classes,readLesson,archive:archive('lesson-book'),materialIdentity});}),card('Görselli Tema Föyü','2–8. sınıf · üniteye özel renkli sözlük, konu anlatımı, etkinlikler ve PDF','🎨',async()=>{
+    dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=identity-1'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+    await dmThemePackAssets;const materialIdentity=await getIdentity();if(dialog.open&&isOwner())dispose=window.DMTeacherThemePack.mount(root,{isOwner,onBack:menu,archive:archive('theme-pack'),materialIdentity});
+   }));
+   if(pilot())content.append(card('Akıllı Sınav Üretici','Premium Pro · 5–12. sınıf yazılı, dinleme ve konuşma','📋',async()=>{
+    const [access,materialIdentity]=await Promise.all([dmExamRequest(ownerToken,'list'),getIdentity()]);
+    if(!isOwner()||!dialog.open)return;
+    const frame=document.createElement('iframe');
+    frame.title='Akıllı Sınav Üretici';
+    const url=new URL('teacher-exam.html',document.baseURI).href;
+    frame.onload=()=>{
+     const child=frame.contentWindow;
+     if(!isOwner()||child.location.href!==url)return;
+     child.bankRequest=async(operation,payload)=>{
+      if(!isOwner()||!dialog.open||!frame.isConnected||child.location.href!==url)throw Error('Oturum kapandı');
+      return dmExamRequest(ownerToken,operation,payload);
+     };
+     if(materialIdentity){if(materialIdentity.showLogo&&materialIdentity.logo)child.schoolLogo=materialIdentity.logo;const fields=child.document;const school=fields.getElementById('school'),author=fields.getElementById('author');if(school&&materialIdentity.showSchool&&!school.value)school.value=materialIdentity.school.slice(0,65);if(author&&materialIdentity.showTeacher&&!author.value)author.value=materialIdentity.teacher.slice(0,48);}
+     child.sync('list',{},access);
+    };
+    frame.src=url;
+    frame.style.cssText='border:0;width:100%;height:100%;min-height:50vh';
+    title.textContent='Akıllı Sınav Üretici';
+    back.onclick=()=>{if(isOwner())menu();else dialog.close();};
+    content.style.display='block';
+    content.style.padding='0';
+    content.replaceChildren(frame);
+   }));
+   if(pilot())content.append(card('Öğretmen Premium Pro','Yönetici önizlemesi · Aylık 199 TL / Yıllık 1.699 TL','⭐',()=>{
+    title.textContent='Öğretmen Premium Pro';back.onclick=menu;
+    const info=document.createElement('p');info.textContent='Yönetici pilot erişimi etkin. Kişisel Premium Pro hakları dahildir. Satın alma ve genel satış şu anda kapalı.';
+    content.replaceChildren(info);
+   }));
+   if(pilot())content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
+    await load('teacher-gift.js?v=1');
+    if(dialog.open&&isOwner())dispose=await window.DMTeacherGift(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_gift'),onBack:menu,isOwner});
+   }));
+   if(pilot())content.append(card('Akıllı Otomatik Ödev','Premium Pro · Yıllık plan, konu sırası ve öğrenci eksikleri','🗓️',async()=>{
+    await load('teacher-homework-studio.js?v=1');
+    if(dialog.open&&isOwner())dispose=window.DMHomeworkStudio(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_homework'),onBack:menu,isOwner});
+   }));
+   if(pilot())content.append(card('Otomatik Materyaller','Pilot · Plan ve kuyruk testi (arka plan üretimi beklemede)','📅',async()=>{
+    await load('teacher-material-automation.js?v=1');
+    if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),onBack:menu,isOwner});
+   }));
+   if(pilot())content.append(card('Materyal Kimliğim','Premium Pro · Okul logon, kişiselleştirilmiş PDF ve toplu belgeler','🏅',async()=>{
+    await identityAssets();
+    if(dialog.open&&isOwner())dispose=window.DMMaterialIdentity.mount(root,{request:(operation,payload={})=>dmIdentityRequest(ownerToken,operation,payload),classes,isOwner,onBack:menu});
    }));
    const library=document.createElement('details');library.className='dm-work-archive';library.open=archiveExpanded;
    const summary=document.createElement('summary');summary.className='dm-work-archive-summary';
@@ -362,6 +441,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   menu();
   const categoryIndex=['worksheet','lesson-book','theme-pack'].indexOf(book?'worksheet':contentKind);
   if(categoryIndex>=0)root.querySelectorAll('.dm-ws-category')[categoryIndex]?.click();
+  else void pilotCheck.then(allowed=>{if(allowed&&dialog.open&&isOwner()&&root.querySelector('.dm-ws-head h1')?.textContent==='İçerik Oluştur'&&!root.querySelector('.dm-ws-category:disabled'))menu();});
  }
 }
 // Native modal dialogs make the rest of the page inert. Mirror the dock inside
@@ -1012,3 +1092,5 @@ document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshContentAccess();refresh(true);}});
 refresh(true);
 })();
+
+
