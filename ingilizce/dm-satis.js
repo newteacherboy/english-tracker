@@ -333,19 +333,12 @@
     ],
   };
   const TEACHER = {
-    hero: { title: 'Öğretmen paketleri', text: 'Sınıfını takip et, gelişimi gör ve raporlarını paylaş.' },
-    plans: [
-      { id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
-        list: { aylik: 149, yillik: 1190 }, pitch: 'Daha çok sınıf, daha uzun rapor geçmişi ve toplu çıktılar.',
-        chips: ['🏫 Sınırsız sınıf', '📊 30 günlük rapor', '📄 PDF ve CSV', '👥 Toplu veli özeti'] },
-    ],
-    table: [
-      ['Aktif sınıf', '3', 'Sınırsız'], ['Öğrenci listesi ve takip', 'Tümü', 'Tümü'],
-      ['Ödev ve sınıf araçları', 'Açık', 'Açık'], ['Rapor dönemi', '7 gün', '7 veya 30 gün'],
-      ['Veli özeti', 'Tek öğrenci', 'Tek öğrenci veya toplu'],
-      ['Sınıf çıktısı', 'Sınıf özeti', 'Ayrıntılı PDF ve CSV'],
-      ['Şube karşılaştırması', '—', 'Açık'],
-    ],
+    hero: { title: 'Yıllık Öğretmen Premium Pro', text: 'Mevcut öğretmen araçların ücretsiz kalır.' },
+    plans: [{ id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Yıllık Öğretmen Premium Pro', short: 'Premium Pro',
+      list: {}, pitch: 'Ödevlerini ve materyallerini planla.', chips: ['Akıllı sınav', 'Planlı PDF', 'Ödev otomasyonu'] }],
+    table: [['Mevcut öğretmen araçları', 'Açık', 'Açık'], ['Elle ödev ve PDF', 'Açık', 'Açık'],
+      ['Akıllı sınav üretici','—','Açık'],['Otomatik materyaller','—','Açık'],['Materyal kimliği ve belgeler','—','Açık'],
+      ['Akıllı otomatik ödev','—','Açık'],['Kişisel Premium Pro','—','Açık'],['Öğrenci hediyesi','—','Ayda 5 gün']],
   };
 
   const TL = n => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' TL';
@@ -390,7 +383,7 @@
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
   async function planlar(source = '', want = '') {
-    if (W.dmTeacherPortalMode || billing()?.status?.role === 'teacher') return;
+    if (W.dmTeacherPortalMode) return;
     style(); closePlans(); closeSheet();
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     const b = billing();
@@ -423,7 +416,8 @@
     const C = role === 'teacher' ? TEACHER : STUDENT, cur = status?.purchasePlan || status?.plan || 'free';
     const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy;
     // App Store: satışı olmayan planın fiyatı iPhone'da yazılmaz.
-    const showPrice = !(iosApp && !sellOpen);
+    if(role === "teacher"){ui.period="yillik";ui.pick="premium_pro";}
+    const showPrice = role !== "teacher" && !(iosApp && !sellOpen);
     const byId = Object.fromEntries((ui.products || []).map(x => [x.id, x]));
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
@@ -452,7 +446,8 @@
     const showTrial = sellOpen && role === 'student' && cur === 'free' && trialPrice.campaign;
     let cta, ctaNote = '', ctaDisabled = false, ctaTeal = role === 'teacher';
     const refresh = async () => role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
-    if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
+    if(role==='teacher'&&!sellOpen){cta='Yıllık paket';ctaNote='Satın alma henüz açılmadı.';ctaDisabled=true;}
+    else if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
     else if (cur === ui.pick) { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
     else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && ctx.p) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
     if (trialReady) {

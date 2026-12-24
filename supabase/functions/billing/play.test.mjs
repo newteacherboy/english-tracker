@@ -50,3 +50,4 @@ test('RTDN parsing only accepts this app and known subscriptions', () => {
   assert.equal(parseRtdn(wrap({ packageName: 'com.dijimedu.ingilizce', testNotification: { version: '1.0' } })).purchaseToken, undefined);
   assert.equal(parseRtdn({}), null);
 });
+test('teacher annual only',()=>assert.deepEqual(productsFor('teacher')[0].basePlans,['yillik']));

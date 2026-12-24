@@ -1,17 +1,17 @@
 // Google Play abonelik kuralları: Deno (Edge Function) ve Node testleri aynı dosyayı kullanır.
 export const PACKAGE_NAME = 'com.dijimedu.ingilizce';
 
-// Play Console'da açılacak abonelikler. Her birinde iki temel plan: "aylik" ve "yillik".
+// Play Console'da açılacak abonelikler. Bireysel ürünlerde iki temel plan: "aylik" ve "yillik".
 export const PRODUCTS = Object.freeze({
   diji_pro: { role: 'student', plan: 'pro', name: 'Pro', listPrice: { aylik: 45, yillik: 380 } },
   diji_premium_pro: { role: 'student', plan: 'premium_pro', name: 'Premium Pro', listPrice: { aylik: 79, yillik: 700 } },
   teacher_pro: { role: 'teacher', plan: 'pro', name: 'Öğretmen Pro', listPrice: { aylik: 59, yillik: 490 } },
-  teacher_premium_pro: { role: 'teacher', plan: 'premium_pro', name: 'Öğretmen Premium Pro', listPrice: { aylik: 149, yillik: 1190 } },
+  teacher_premium_pro: { role: 'teacher', plan: 'premium_pro', name: 'Öğretmen Premium Pro', listPrice: {  } },
 });
 export const BASE_PLANS = Object.freeze(['aylik', 'yillik']);
 
 export function productsFor(role) {
-  return Object.entries(PRODUCTS).filter(([id, p]) => p.role === role && id !== 'teacher_pro').map(([id, p]) => ({ id, ...p, basePlans: BASE_PLANS }));
+  return Object.entries(PRODUCTS).filter(([id, p]) => p.role === role && id !== 'teacher_pro').map(([id, p]) => ({ id, ...p, basePlans: role === "teacher" ? ["yillik"] : BASE_PLANS }));
 }
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
