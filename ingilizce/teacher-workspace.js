@@ -209,9 +209,9 @@ async function dmExamRequest(ownerToken,operation,payload={}){
  if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':'Sınav havuzuna erişilemedi.');
  return result;
 }
-async function dmMaterialRequest(ownerToken,operation,payload={}){
+async function dmMaterialRequest(ownerToken,operation,payload={},rpc="dm_material_automation"){
  const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
- const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_material_automation',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/'+rpc,{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
  const result=await response.json();
  if(!response.ok||!result.ok)throw Error(result.error||'Otomasyon sunucusuna erişilemedi.');
  return result;
@@ -394,6 +394,10 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.display='block';
     content.style.padding='0';
     content.replaceChildren(frame);
+   }));
+   if(archiveEnabled)content.append(card('Akıllı Otomatik Ödev','Premium Pro · Yıllık plan, konu sırası ve öğrenci eksikleri','🗓️',async()=>{
+    await load('teacher-homework-studio.js?v=1');
+    if(dialog.open&&isOwner())dispose=window.DMHomeworkStudio(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_homework'),onBack:menu,isOwner});
    }));
    if(archiveEnabled)content.append(card('Otomatik Materyaller','Premium Pro · Planlı çalışma kâğıdı ve föyler','📅',async()=>{
     await load('teacher-material-automation.js?v=1');
