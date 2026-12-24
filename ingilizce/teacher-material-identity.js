@@ -41,7 +41,7 @@ function certificate(factory,profile,students,settings,papi){
  pdf.deletePage(1);
  function text(value,y,size,color,style='normal',max=245){
   pdf.setFont('WorksheetNoto',style).setFontSize(size).setTextColor(color);
-  const lines=pdf.splitTextToSize(value,max);pdf.text(lines,148.5,y,{align:'center'});return lines.length;
+  let lines=pdf.splitTextToSize(value,max);while(lines.length>2&&size>10){pdf.setFontSize(--size);lines=pdf.splitTextToSize(value,max)}pdf.text(lines,148.5,y,{align:'center'});return lines.length;
  }
  for(const name of list){
   pdf.addPage('a4','landscape');
@@ -68,7 +68,28 @@ function certificate(factory,profile,students,settings,papi){
  pdf.setProperties({title:'Diji-Medu '+(en?'Certificates':'Belgeler'),author:'Diji-Medu'});
  return pdf.output('blob');
 }
+// PDFs are already compressed. Store entries sequentially with neutral filenames.
+async function zipCertificates(factory,profile,all,settings,papi,valid){
+ const chunks=[],central=[],u=n=>[n&255,n>>>8&255],d=n=>[...u(n),...u(n>>>16)];
+ let offset=0;
+ for(const [i,name] of all.entries()){
+  if(!valid())throw Error('Oturum değişti.');
+  const bytes=new Uint8Array(await certificate(factory,profile,[name],settings,papi).arrayBuffer());
+  const path=new TextEncoder().encode('DijiMedu-'+String(i+1).padStart(3,'0')+'.pdf');
+  let crc=-1;
+  for(const ch of bytes){crc^=ch;for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+  const header=[...u(20),...d(0),...u(0),...u(33),...d(~crc),...d(bytes.length),...d(bytes.length),...u(path.length),...u(0)];
+  const block=new Uint8Array([...d(0x04034b50),...header,...path]);
+  central.push(...d(0x02014b50),...u(20),...header,...d(0),...u(0),...d(0),...d(offset),...path);
+  chunks.push(block,bytes);offset+=block.length+bytes.length;
+  await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ const end=new Uint8Array([...d(0x06054b50),...d(0),...u(all.length),...u(all.length),...d(central.length),...d(offset),...u(0)]);
+ return new Blob([...chunks,new Uint8Array(central),end],{type:'application/zip'});
+}
 function mount(root,{request,classes,isOwner,onBack}){
+ let previewURL=null;
+ const clearPreview=()=>{if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null};
  let disposed=false,busy=false,profile=normalize(),roster=[],selected=new Set(),papi=null,scope='',state='Yükleniyor…';
  const valid=()=>!disposed&&isOwner();
  const section=document.createElement('section');section.className='dm-worksheet';
@@ -87,7 +108,7 @@ function mount(root,{request,classes,isOwner,onBack}){
  function input(parent,label,value,max,changed,type='text'){const l=el('label',label),i=el('input');i.type=type;i.value=value;i.maxLength=max;i.oninput=()=>changed(i.value);l.append(i);parent.append(l);return i;}
  function check(parent,label,value,changed){const l=el('label',null,'dm-id-check'),i=el('input');i.type='checkbox';i.checked=value;i.onchange=()=>changed(i.checked);l.append(i,document.createTextNode(label));parent.append(l);return i;}
  function select(parent,label,choices,value,changed){const l=el('label',label),i=el('select');for(const [v,t] of choices){const o=el('option',t);o.value=v;i.append(o);}i.value=value;i.onchange=()=>changed(i.value);l.append(i);parent.append(l);return i;}
- function render(){
+ function render(){clearPreview();
   if(!valid())return;
   const identity=box(),cert=box(),preview=el('div','','dm-id-preview'),logo=el('img');
   identity.append(el('h2','PDF kimliğin'));
@@ -120,23 +141,33 @@ function mount(root,{request,classes,isOwner,onBack}){
   function students(){return [...roster.filter((_,i)=>selected.has(i)).map(p=>p.name),...manual.value.split(/\r?\n/)].map(x=>clean(x,100)).filter(Boolean);}
   const individual=el('select');individual.setAttribute('aria-label','Tek belge için öğrenci');const option=el('option','Önce isimleri listele');option.value='';individual.append(option);
   const refresh=button('Tek tek indirme listesini hazırla',()=>{individual.replaceChildren();const all=students();if(!all.length){report('Öğrenci seçin.');return;}for(const [i,n] of all.entries()){const o=el('option',n);o.value=String(i);individual.append(o);}individual._names=all;report(all.length+' belge seçilebilir.');});
-  async function download(single){
+  const frame=el('iframe');frame.title='Belge önizlemesi';frame.hidden=true;frame.style='width:100%;height:50vh;border:0';
+  async function download(single,mode='pdf'){
    lock(true);try{
     await request('get');if(!valid())return;
     const all=single?(individual._names&&individual.value!==''?[individual._names[Number(individual.value)]]:[]):students();
     if(!all.length||all.length>100)throw Error('1–100 öğrenci seçin.');
     const factory=await window.DMTeacherWorksheetPDF.engine();if(!papi&&!profile.mono){try{papi=await window.DMTeacherWorksheet.officialPapi(AbortSignal.timeout(10000),{transparent:true});}catch{}}
     if(!valid())return;
+    if(mode==='zip'){
+     const zip=await zipCertificates(factory,profile,all,s,papi,valid);
+     if(!valid())return;
+     const a=el('a');a.href=URL.createObjectURL(zip);a.download='DijiMedu-Belgeler.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+     report(all.length+' ayrı PDF hazır.');return;
+    }
     const blob=certificate(factory,profile,all,s,papi);
+    if(mode==='preview'){clearPreview();previewURL=URL.createObjectURL(blob);frame.src=previewURL;frame.hidden=false;report('PDF önizlemesi · '+all.length+' belge');return;}
     await window.DMTeacherWorksheet.exportBlob(blob,single?'DijiMedu-Belge-'+(Number(individual.value)+1)+'.pdf':'DijiMedu-Toplu-Belgeler.pdf',valid);
     report(all.length+' belge hazır.');
    }catch(e){report(e.message||'Belge hazırlanamadı.');}finally{if(valid())lock(false);}
   }
   actions.append(button('Seçilenleri tek PDF indir',()=>download(false)),refresh,individual,button('Seçili öğrencinin PDF’sini indir',()=>download(true)));
-  cert.append(actions);body.replaceChildren(note,identity,cert);
+  actions.prepend(button('Belgeleri önizle',()=>download(false,'preview')));
+  actions.append(button('Ayrı PDF’leri ZIP indir',()=>download(false,'zip')));
+  cert.append(actions,frame);body.replaceChildren(note,identity,cert);
  }
  request('get').then(d=>{if(valid()){profile=normalize(d.profile);report('');render();}}).catch(e=>report(e.message));
- return ()=>{disposed=true;roster=[];selected.clear();root.replaceChildren();};
+ return ()=>{disposed=true;clearPreview();roster=[];selected.clear();root.replaceChildren();};
 }
-window.DMMaterialIdentity={normalize,footer,certificate,mount,readLogo};
+window.DMMaterialIdentity={normalize,footer,certificate,zipCertificates,mount,readLogo};
 })();

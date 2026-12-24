@@ -23,9 +23,16 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  const topic=DMTeacherLessonBook.normalize({seviye:'A1',kategori:'grammar',konuAdi:'Simple Present'},{anlatimHTML:'<p>Use the simple present for routines.</p>',ornekler:[{en:'I walk.',tr:'Yürürüm.'}],testJSON:[{soru:'I ___ every day.',secenekler:['walk','walks'],dogru:0}]},new Set(['lesson','examples','test','key']));
  const lesson=DMTeacherLessonBook.compose({topics:[topic],level:'A1',category:'grammar',selected:new Set(['lesson','examples','test','key']),bilingual:true,compact:true,materialIdentity:identity},factory);
  const cert=DMMaterialIdentity.certificate(factory,identity,['Ada Çelik','Ömer Işık'],{type:'achievement',date:'24.12.2026',group:'5-A'},null);
- const blobs=[worksheet.blob(worksheet.student),worksheet.blob(worksheet.key),free.blob(free.student),themeLayout.blob(),lesson.blob(),cert];
+ const zip=await DMMaterialIdentity.zipCertificates(factory,identity,['Ada Çelik','Ömer Işık'],{type:'achievement'},null,()=>true);
+ const blobs=[zip,worksheet.blob(worksheet.student),worksheet.blob(worksheet.key),free.blob(free.student),themeLayout.blob(),lesson.blob(),cert];
  return Promise.all(blobs.map(async blob=>Array.from(new Uint8Array(await blob.arrayBuffer()))));
  }""")
+ import zipfile,io
+ with zipfile.ZipFile(io.BytesIO(bytes(results.pop(0)))) as archive:
+  assert archive.testzip() is None and len(archive.namelist())==2
+  for i,n in enumerate(archive.namelist()):
+   text=subprocess.check_output(['pdftotext','-','-'],input=archive.read(n)).decode()
+   assert ['Ada Çelik','Ömer Işık'][i] in text and ['Ömer Işık','Ada Çelik'][i] not in text
  for i,data in enumerate(results):
   path=Path(tmp)/f'{i}.pdf';path.write_bytes(bytes(data))
   t=subprocess.check_output(['pdftotext',str(path),'-']).decode()
