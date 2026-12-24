@@ -53,4 +53,22 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
   f.setparams((1,2,8000,0,'NONE',''));f.writeframes(bytes(8000))
  mp3=p.evaluate('async bytes=>Array.from(new Uint8Array(await (await examMp3(new Blob([new Uint8Array(bytes)],{type:"audio/wav"}))).arrayBuffer()))',list(buf.getvalue()))
  assert len(mp3)>1000 and mp3[0]==255
+ # Real iframe entry, without any embedded demo questions.
+ wrapper=b.new_page()
+ base=Path(__file__).resolve().parents[1]/'ingilizce'
+ wrapper.route('https://fixture.invalid/**',lambda route:route.fulfill(path=str(base/route.request.url.split('invalid/')[1])))
+ wrapper.set_content('<iframe src="https://fixture.invalid/teacher-exam.html"></iframe>')
+ shell=wrapper.frames[1]
+ assert shell.locator('#student').is_disabled()
+ bank=p.evaluate('demoPractice')
+ shell.evaluate('''async bank=>{
+  window.bankRequest=()=>{};
+
+  await sync('list',{}, {admin:false,items:[{grade:5,code:'ENG.5.1.R2',state:'approved',body:['Test prompt','Test answer','A;B'],level:1}],practice:bank})
+ }''',bank)
+ assert shell.evaluate('check() && !document.getElementById("student").disabled')
+ shell.select_option('#exam','1')
+ assert shell.evaluate('rows.some(r=>r.approved && r.q[0]==="Test prompt")')
+ shell.select_option('#difficulty',index=2)
+ assert shell.evaluate('rows.every(r=>!r.approved)')
  b.close()

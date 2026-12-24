@@ -398,6 +398,7 @@
     const role = status?.role === 'teacher' ? 'teacher' : role0;
     screen.classList.toggle('is-teacher', role === 'teacher');
     const p = b && plugin();
+    if(role==='teacher'&&status?.role!=='teacher')status=null;
     if (p && status?.canBuy) {
       try { ui.products = (await p.getProducts({ ids: (status.products || []).map(x => x.id) })).products || []; } catch {}
     }
@@ -414,7 +415,7 @@
   function render(root, ctx) {
     const { role, status, ui } = ctx;
     const C = role === 'teacher' ? TEACHER : STUDENT, cur = status?.purchasePlan || status?.plan || 'free';
-    const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy;
+    const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy && (role!=='teacher'||!!ctx.p);
     // App Store: satışı olmayan planın fiyatı iPhone'da yazılmaz.
     if(role === "teacher"){ui.period="yillik";ui.pick="premium_pro";}
     const showPrice = role !== "teacher" && !(iosApp && !sellOpen);

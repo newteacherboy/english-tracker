@@ -30,6 +30,8 @@ returns text language sql stable security definer set search_path='' as $$
 $$;
 revoke all on function public.dm_plan(uuid,text) from public,anon,authenticated;
 grant execute on function public.dm_plan(uuid,text) to service_role;
+alter table dm_private.teacher_exam_items add column difficulty smallint not null default 1 check(difficulty between 0 and 2);
+create unique index exam_item_unique on dm_private.teacher_exam_items(grade,code,md5(lower(trim(body->>0)))) where state<>'retired';
 create or replace function public.dm_exam_bank(credential text,operation text,payload jsonb default '{}') returns jsonb
 language plpgsql security definer set search_path='' as $$
 declare actor uuid; admin boolean; items jsonb;
@@ -46,15 +48,17 @@ begin
  if operation='list' then null;
  elsif not admin then return '{"ok":false,"error":"forbidden"}';
  elsif operation='submit' then
- if jsonb_typeof(payload->'q') is distinct from 'array' then return '{"ok":false,"error":"invalid"}';end if;
- if exists(select from jsonb_array_elements(payload->'q') x where jsonb_typeof(x)<>'string' or length(trim(x#>>'{}')) not between 1 and 900)
+ if jsonb_typeof(payload->'q') is distinct from 'array' or coalesce(payload->>'level','1') not in ('0','1','2') then return '{"ok":false,"error":"invalid"}';end if;
+ if jsonb_array_length(payload->'q')<>3 or not exists(select from dm_private.exam_practice e where (e.bank->(payload->>'g')) ? (payload->>'c'))
+ or exists(select from jsonb_array_elements(payload->'q') x where jsonb_typeof(x)<>'string' or length(trim(x#>>'{}')) not between 1 and 900)
  or (payload->'q'->>2) !~ '^[^;]+;[^;]+$' then return '{"ok":false,"error":"invalid"}'; end if;
- insert into dm_private.teacher_exam_items(grade,code,body,author) values((payload->>'g')::int,payload->>'c',payload->'q',actor);
+ insert into dm_private.teacher_exam_items(grade,code,body,author,difficulty) values((payload->>'g')::int,payload->>'c',payload->'q',actor,coalesce((payload->>'level')::int,1)) on conflict do nothing;
+ if not found then return '{"ok":false,"error":"duplicate"}';end if;
  elsif operation in ('approve','retire') then
  update dm_private.teacher_exam_items set state=case when operation='approve' then 'approved' else 'retired' end,updated_at=now() where id=(payload->>'id')::uuid;
  if not found then return '{"ok":false,"error":"missing"}';end if;
  else return '{"ok":false,"error":"invalid"}';end if;
- select coalesce(jsonb_agg(jsonb_build_object('id',id,'grade',grade,'code',code,'body',body,'state',state) order by updated_at desc),'[]') into items from dm_private.teacher_exam_items where admin or state='approved';
+ select coalesce(jsonb_agg(jsonb_build_object('id',id,'grade',grade,'code',code,'body',body,'level',difficulty,'state',state) order by updated_at desc),'[]') into items from dm_private.teacher_exam_items where admin or state='approved';
  return jsonb_build_object('ok',true,'admin',admin,'items',items,'practice',
  case when operation='list' then (select bank from dm_private.exam_practice where id) end);
 end $$;

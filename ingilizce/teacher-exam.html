@@ -17,7 +17,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 </div><div class="row" id="written">
 <label>Yazılı<select id="exam"><option value="1">1. yazılı</option><option selected value="2">2. yazılı</option></select></label>
 <label>Dağılım<select id="scenario"></select></label>
-<label>Destek düzeyi<select id="difficulty"><option>Kolay</option><option selected>Orta</option><option>Zor</option></select></label>
+<label>Soru düzeyi<select id="difficulty"><option>Kolay</option><option selected>Orta</option><option>Zor</option></select></label>
 <label>Kitapçık<select id="version"><option>A</option><option>B</option></select></label>
 </div>
 <details id="dept"><summary>Zümre dağılımı ve çalışma amacı</summary>
@@ -93,7 +93,7 @@ function reset(){
  $('#dept').hidden=!!oral();
  $('#written').hidden=!!oral();$('#written').style.display=oral()?'none':'flex';
  $('#audio').hidden=oral()!==1;$('#shuffle').hidden=!!oral();
- $('#notice').innerHTML=oral()?'Bağımsız beceri çalışması · Yazılı senaryosu uygulanmaz.':'<a target="_blank" rel="noopener" href="https://cdn.eba.gov.tr/yardimcikaynaklar/2026/09/KSDT/ingilizce_'+(grade.value<9?'orta':'lise')+'2.xlsx">MEB dağılım tablosu</a> · Sorular Diji Medu taslağıdır. Kullanımdan önce inceleyin. Zorluk seçimi ipucu ve yanıt beklentisini değiştirir.';
+ $('#notice').innerHTML=oral()?'Bağımsız beceri çalışması · Yazılı senaryosu uygulanmaz.':'<a target="_blank" rel="noopener" href="https://cdn.eba.gov.tr/yardimcikaynaklar/2026/09/KSDT/ingilizce_'+(grade.value<9?'orta':'lise')+'2.xlsx">MEB dağılım tablosu</a> · Sorular Diji Medu taslağıdır. Kullanımdan önce inceleyin. Önce bu düzeydeki onaylı sorular seçilir. Kalanlar için ipucu ve yanıt beklentisi değişen prova taslakları kullanılır.';
  if(customCounts&&!oral())$('#notice').textContent='Zümre çalışma dağılımı · Öğretmen tarafından içe aktarıldı.';
  openSet();
 }
@@ -129,7 +129,7 @@ $('#template').onclick=()=>download(new Blob(['kod;adet\n'+Object.keys(dist()).m
 $('#official').onclick=()=>{customCounts=null;reset()};
 
 function options(code){
- return [...approved.filter(x=>x.grade==grade.value&&x.code===code).map(x=>x.body),...(practice?.[grade.value]?.[code]||[])];
+ return [...approved.filter(x=>x.grade==grade.value&&x.code===code&&x.level===$('#difficulty').selectedIndex).map(x=>x.body),...(practice?.[grade.value]?.[code]||[])];
 }
 function change(r){
  const available=options(r.code).filter(q=>!rows.some(other=>other.q?.[0]===q[0]));
@@ -140,7 +140,7 @@ function change(r){
  const curated=choices.filter(q=>approved.some(x=>x.body===q));
  const pool=curated.length?curated:choices;
  const q=pool[Math.floor(Math.random()*pool.length)];
- r.q=q.slice();r.custom=false;
+ r.q=q.slice();r.approved=curated.length>0;r.custom=false;
 }
 function openSet(){
  if(!practice)return;
@@ -178,7 +178,7 @@ function rubric(r){
  return 'Örnek: '+r.q[1]+'\n'+a+' ('+Math.ceil(r.p/2)+') • '+b+' ('+Math.floor(r.p/2)+')';
 }
 function promptFor(r){
- if(oral()||r.custom)return r.q[0];
+ if(oral()||r.custom||r.approved)return r.q[0];
  const skill=r.code.split('.').pop()[0];
  return r.q[0]+[skill==='R'?'\nHint: underline the key words in the text first.':'\nPlan your answer with two key words first.','','\nAdd a relevant detail and explain your answer in a full sentence.'][$('#difficulty').selectedIndex];
 }
@@ -189,20 +189,24 @@ function question(s){
  return '<table>'+table.map(x=>'<tr>'+x.split(' | ').map(y=>'<td>'+esc(y)+'</td>').join('')+'</tr>').join('')+'</table>'+esc(lines.filter(x=>!table.includes(x)).join('\n'));
 }
 function render(){
- $('#items').innerHTML=(oral()===2?'<p>'+esc(scene()[0]+' · '+story())+'</p>':oral()===1?'<details><summary>Öğretmen için dinleme metni</summary>'+esc(story())+'</details>':'')+rows.map((r,i)=>'<article><div class="row"><b>'+(i+1)+'. '+esc(r.code)+'</b><input type="number" aria-label="Puan" min="2" max="100" value="'+r.p+'"> puan '+(oral()?'':'<button>Soruyu değiştir</button>')+'</div><p lang="en">'+question(promptFor(r))+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+esc(rubric(r))+'</aside><details><summary>Soruyu ve anahtarı düzenle</summary>'+['Soru','Örnek yanıt','İki ölçüt (noktalı virgülle ayırın)'].map((v,j)=>'<label>'+v+'<textarea maxlength="900">'+esc(j?r.q[j]:promptFor(r))+'</textarea></label>').join('')+(admin&&!oral()?'<button class="submit">Havuza öner</button>':'')+'</details></article>').join('');
+ $('#items').innerHTML=(oral()===2?'<p>'+esc(scene()[0]+' · '+story())+'</p>':oral()===1?'<details><summary>Öğretmen için dinleme metni</summary>'+esc(story())+'</details>':'')+rows.map((r,i)=>'<article><div class="row"><b>'+(i+1)+'. '+esc(r.code)+(oral()?'':r.approved?' · Onaylı':' · Taslak')+'</b><input type="number" aria-label="Puan" min="2" max="100" value="'+r.p+'"> puan '+(oral()?'':'<button>Soruyu değiştir</button>')+'</div><p lang="en">'+question(promptFor(r))+'</p><aside style="white-space:pre-line" '+(visible?'':'hidden')+'>'+esc(rubric(r))+'</aside><details><summary>Soruyu ve anahtarı düzenle</summary>'+['Soru','Örnek yanıt','İki ölçüt (noktalı virgülle ayırın)'].map((v,j)=>'<label>'+v+'<textarea maxlength="900">'+esc(j?r.q[j]:promptFor(r))+'</textarea></label>').join('')+(admin&&!oral()?'<button class="submit">Havuza öner</button>':'')+'</details></article>').join('');
  document.querySelectorAll('#items article').forEach((el,i)=>{
  const r=rows[i],refresh=()=>{el.querySelector('p').innerHTML=question(promptFor(r));el.querySelector('aside').textContent=rubric(r);check()};
  if(!oral())el.querySelector('button').onclick=()=>{change(r);render()};
- el.querySelector('input').oninput=e=>{r.p=Number(e.target.value);refresh()};
- el.querySelectorAll('textarea').forEach((t,j)=>t.oninput=()=>{if(!j)r.custom=true;r.q[j]=t.value;refresh()});
- const submit=el.querySelector('.submit');if(submit)submit.onclick=()=>{if(check())sync('submit',{g:+grade.value,c:r.code,q:r.q})};
+ el.querySelector('input').oninput=e=>{r.edited=true;r.p=Number(e.target.value);refresh()};
+ el.querySelectorAll('textarea').forEach((t,j)=>t.oninput=()=>{if(!j||r.approved)r.custom=true;r.approved=false;r.edited=true;r.q[j]=t.value;refresh()});
+ const submit=el.querySelector('.submit');if(submit)submit.onclick=()=>{if(check())sync('submit',{g:+grade.value,c:r.code,q:r.q,level:$('#difficulty').selectedIndex})};
  });
  check();
 }
 grade.onchange=$('#exam').onchange=()=>{customCounts=null;configure()};
 mode.onchange=scenario.onchange=()=>{customCounts=null;reset()};
 $('#version').onchange=openSet;
-$('#difficulty').onchange=render;
+let previousLevel=1;
+$('#difficulty').onchange=()=>{
+ if(rows.length&&Object.values(sets).flat().some(r=>r.edited)&&!confirm('Düzey değişince iki kitapçık da yeniden hazırlanacak. Devam edilsin mi?')){$('#difficulty').selectedIndex=previousLevel;return}
+ previousLevel=$('#difficulty').selectedIndex;reset()
+};
 $('#shuffle').onclick=()=>{rows.forEach(change);render()};
 $('#toggle').onclick=e=>{visible=!visible;e.target.textContent=visible?'Yanıtları gizle':'Yanıtları göster';render()};
 $('#play').onclick=()=>{
@@ -249,7 +253,7 @@ $('#restore').onchange=async e=>{
  if(file.size>100000)throw Error();
  const data=JSON.parse(await file.text());apply(data.values,data.customCounts,data.purpose);
  if(!Array.isArray(data.rows)||data.rows.length!==rows.length||!rows.every((r,i)=>{const x=data.rows[i];return x.code===r.code&&Number.isInteger(x.p)&&Array.isArray(x.q)&&x.q.length===3&&x.q.every(t=>typeof t==='string'&&t.length<=900)}))throw Error();
- rows=sets[val('version')]=data.rows;render();if(!check())throw Error();
+ rows=sets[val('version')]=data.rows.map(r=>({code:r.code,q:r.q,p:r.p,edited:true,custom:!!(r.custom||r.approved),approved:false}));previousLevel=$('#difficulty').selectedIndex;render();if(!check())throw Error();
  }catch{apply(prev,previousCounts,previousPurpose);sets=previous;openSet();alert('Geçersiz taslak.')}finally{e.target.value=''}
 };
 async function sync(action='list',payload={},initial=null){
@@ -257,9 +261,9 @@ async function sync(action='list',payload={},initial=null){
  try{
  const data=initial||await window.bankRequest(action,payload);
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
- $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
+ $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+['Kolay','Orta','Zor'][x.level]+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
  if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=false);configure();}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
- }catch{$('#cloud').textContent='Merkezi havuz kullanılamıyor. Yetkinizi ve özel soru yüklemesini kontrol edin.'}
+ }catch{$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
 }
 if(practice)configure();else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=true)}
 </script></html>
