@@ -36,6 +36,21 @@ with sync_playwright() as pw,tempfile.TemporaryDirectory() as tmp:
  p.select_option('#grade','6')
  p.set_input_files('#restore',tmp+'/save')
  p.wait_for_function('document.querySelector("#grade").value==="12"')
+ p.on('dialog',lambda d:d.accept())
+ p.set_input_files('#blueprint',{'name':'test.csv','mimeType':'text/csv','buffer':b'kod;adet\nE12.1.R1;1\nE12.2.R1;1'})
+ p.wait_for_function('rows.length===2 && check()')
+ p.select_option('#version','B')
+ assert p.evaluate('rows.length===2 && check()')
+ p.click('#dept summary')
+ p.click('#official')
+ assert p.evaluate('rows.length>2 && check()')
  for n in [1,2]:
   p.select_option('#mode',index=n);assert p.evaluate('check() && rows.length===4')
+ # Exercise the MP3 encoder with a silent mono PCM fixture. No microphone is opened.
+ import io,wave
+ buf=io.BytesIO()
+ with wave.open(buf,'wb') as f:
+  f.setparams((1,2,8000,0,'NONE',''));f.writeframes(bytes(8000))
+ mp3=p.evaluate('async bytes=>Array.from(new Uint8Array(await (await examMp3(new Blob([new Uint8Array(bytes)],{type:"audio/wav"}))).arrayBuffer()))',list(buf.getvalue()))
+ assert len(mp3)>1000 and mp3[0]==255
  b.close()

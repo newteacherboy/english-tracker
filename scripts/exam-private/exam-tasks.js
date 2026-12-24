@@ -104,6 +104,50 @@ const extras={
 'E12.3.W1':'Write two short slogans supporting equal access to buildings.|Build ramps, open doors. Access belongs to everyone.'
 };
 for(const [code,q] of Object.entries(extras))specific[code].push(q);
+const secondTasks={
+'E7.2.W1':'Describe a sport you do often and one you rarely do. Say how often you do each.|I usually play volleyball after school. I rarely go skiing.',
+'E7.3.R1':'Nora was born in 2008. She started painting at six and opened her first exhibition in 2024. What did she do at six and when did she exhibit her work?|She started painting at six. Her first exhibition was in 2024.',
+'E7.3.W1':'Write a short biography from these notes. Selin, born in Bursa in 1995, became a pilot in 2019.|Selin was born in Bursa in 1995. She became a pilot in 2019.',
+'E7.4.R1':'Fewer turtles visit the beach now. Bright hotel lights confuse them at night. Describe the problem and its cause.|Fewer turtles come to the beach because hotel lights confuse them.',
+'E7.4.R2':'The photographer saw a zebra beside a jeep and a giraffe behind a tree. Which two animals did she see?|She saw a zebra and a giraffe.',
+'E7.4.W1':'Choose a sea animal. Write where it lives and what it eats.|A dolphin lives in the sea and eats fish.',
+'E7.5.R1':'Lily watches the news with her parents every evening. She likes quiz shows best. Describe her habit and favourite programme.|She watches the news every evening but prefers quiz shows.',
+'E7.5.R2':'We missed the first part of the match because dinner ended late. What did we miss and why?|We missed the start of the match because we finished dinner late.',
+'E8.1.W1':'Decline a film invitation politely and suggest another day.|Thanks for asking. I cannot come today because I have practice. How about Friday?',
+'E8.2.W1':'Write about what you do before and after school. Mention a favourite activity.|Before school I walk our dog. After school I draw cartoons. Drawing is my favourite activity.',
+'E8.3.R1':'Put a tea bag in a cup, add hot water and wait three minutes. Remove the bag. What is the drink and what happens after waiting?|It is tea. You remove the tea bag.',
+'E8.3.W1':'Give three ordered instructions for making lemonade.|First squeeze two lemons. Next stir in sugar. Finally add cold water.',
+'E8.4.W1':'Write a phone exchange. Ask the caller to repeat a number and confirm it.|A: My extension is fifteen. B: Could you repeat that? A: Fifteen. B: Thank you, extension fifteen.',
+'E8.5.R1':'Before posting a photo, Dan checks the privacy settings and asks his friends for permission. Give the main idea and one precaution.|He shares photos responsibly. He asks permission first.',
+'E8.5.R2':'On Fridays, Kim joins an online drawing class from four to five. What does she use the internet for and for how long?|She attends a drawing class for one hour.',
+'E11.1.R1':'A guide must speak Italian. An editor must have writing experience. Leyla has written for a magazine but speaks only English. Which job suits her and why?|The editing job fits because she has experience writing for a magazine.',
+'E11.1.W1':'Apply for a summer position at an animal shelter. Explain your motivation and one relevant skill.|Dear Coordinator, I want to help abandoned animals find homes. I can photograph them for adoption notices. Kind regards, Alex.',
+'E11.2.R1':'Before the accident I could run ten kilometres. By June I managed to walk without help. Quote two phrases showing past ability or achievement.|The phrases are “could run ten kilometres” and “managed to walk without help”.',
+'E11.2.W1':'Explain how one of your abilities helps you enjoy a group activity. Give an example.|I enjoy playing basketball. I can anticipate passes, so I often help my team regain the ball.',
+'E11.3.R1':'When buses stopped running, we used to cycle to school to avoid missing classes. Describe the past routine and its purpose.|They cycled to school so that they could attend classes.',
+'E11.3.R2':'After a storm blocked a village road, volunteers carried medicine across a footbridge. Explain the obstacle and how the group overcame it.|The road was blocked. Volunteers crossed a footbridge to deliver medicine.',
+'E11.3.R3':'Schools should prepare for emergencies. Regular practice saves time. For instance, our evacuation took half as long after two drills. Identify the claim and evidence.|Schools should prepare for emergencies. The drills halved evacuation time.',
+'E11.3.W1':'Continue the story with an unexpected discovery and a resolution. We had lost our map in the forest.|We found a trail marker behind a fallen branch. We followed the arrows back to camp.',
+'E11.4.R1':'In 2022 Jo published a novel. She had joined a writing group in 2016 and moved to York in 2014. Put these events in order.|She moved to York in 2014, joined a writing group in 2016 and published a novel in 2022.',
+'E11.4.W1':'Describe a scientist whose work changed lives. Introduce the scientist, the contribution and its impact.|Alexander Fleming was a scientist who discovered penicillin. His discovery helped doctors treat bacterial infections and save lives.',
+'E11.5.R1':'I wish I knew French. If I had studied it last year, I could have helped our visitors. Explain the present wish and the missed opportunity.|The speaker wants to know French now and regrets being unable to help the visitors.',
+'E11.5.W1':'Write a short diary entry about something you wish were different today and a decision you regret.|I wish I had more time today. I wish I had started my project earlier.',
+'E12.1.R2':'At a school festival, 15 students chose jazz, 11 chose rock and 8 chose pop. Which option led and by what margin over second place?|Jazz led rock by four votes.',
+'E12.1.W1':'Summarise a vote on concert venues. Garden 18, theatre 12, gym 10. Compare two results and recommend a venue.|The garden received six more votes than the theatre. It was the most popular venue, so I recommend it.',
+'E12.2.R2':'Reliable friends keep promises even when it is inconvenient. Therefore reliability builds trust. Identify the conclusion and reason.|Reliability builds trust because reliable friends keep promises despite difficulties.',
+'E12.2.W1':'Explain why a friendship can survive disagreement. Give two reasons.|Friends can disagree and remain close. Listening reduces misunderstandings, and apologising helps repair hurt feelings.',
+'E12.3.R1':'The library provides large-print books and audio guides to make its collection accessible. Identify two forms of support.|It offers large-print books and audio guides.',
+'E12.3.R2':'A reporter can publish a critical article. A patient can refuse to share medical details. Identify a right in each situation.|The first shows freedom of expression. The second shows the right to privacy.',
+'E12.3.W2':'Propose a way to improve access to school clubs. Give an example and explain the likely benefit.|Schools could lend equipment. For example, a free racket would allow more students to join tennis club. This would reduce financial barriers.',
+'E12.4.R1':'The account uses a password and a one-time code. Identify the two terms and explain their roles.|A password is a private sign-in secret. A one-time code confirms access for one sign-in.',
+'E12.4.R2':'You can board the shuttle only after collecting a pass. To collect a pass, first complete the training. List the three stages.|Complete training, collect a pass and board the shuttle.',
+'E12.4.W1':'Imagine a future island. Explain how it produces food and saves water.|Floating farms grow vegetables. Smart tanks collect rainwater and release it only when the soil is dry.',
+'E12.4.W2':'Outline a cooperative rescue game. State a goal, a challenge and how the team wins.|Players rescue stranded hikers before nightfall. A broken bridge blocks the path. They win by guiding everyone to shelter.',
+'E12.5.R2':'The mindfulness workshop takes place in Studio B at noon. Book by Friday evening. State the venue and booking deadline.|The venue is Studio B. Booking closes on Friday evening.',
+'E12.5.W1':'Write two lines conveying the mood of a crowded station on a rainy night.|Restless travellers gather under the clock. Rain taps out their impatience on the roof.'
+};
+for(const [code,task] of Object.entries(secondTasks))specific[code]=[specific[code],task];
+
 const alternate={
  'E7.1.R1':'We both have brown hair. I wear glasses and Jack has freckles. Which feature do we share and how can you identify Jack?|Both have brown hair. Jack has freckles.',
  'E7.1.W1':'Compare the twins. Sue tells jokes and likes crowds. Pat listens quietly and likes to be alone.|Sue is funnier than Pat. Pat is quieter than Sue.',
@@ -150,21 +194,27 @@ function candidates(g,c){
 }
  const names=['Alex','Maya','Deniz','Robin'];
  const custom=specific[c];
- if(custom)return [].concat(custom).flatMap((s,i)=>(Array.isArray(custom)?[0]:[0,1]).map(j=>{
- const [p,a]=s.replace(/#(?!Iwish)/g,['Alex','Maya','Deniz','Robin','Kai','Ava'][i+j]).split('|');
- return [p+(j?' Write a complete response in your own words.':''),a,skill.startsWith('W')?'İstenen içerik ve görev adımları;Bağlantılı, anlaşılır dil kullanımı':'Doğru bilgi veya çıkarım;Eksiksiz ve metne uygun açıklama'];
- }));
+ if(custom)return custom.map((s,i)=>{
+ const [p,a]=s.replace(/#(?!Iwish)/g,['Alex','Maya','Deniz','Robin','Kai','Ava'][i]).split('|');
+ return [p,a,skill.startsWith('W')?'İstenen içerik ve görev adımları;Bağlantılı, anlaşılır dil kullanımı':'Doğru bilgi veya çıkarım;Eksiksiz ve metne uygun açıklama'];
+ });
  const [a,b,topic,x,y]=themes[key];
  return names.map((n,i)=>{
  const act=i%2?b:a,other=i%2?a:b,day=['Monday','Friday','Wednesday','Tuesday'][i];
  const source=n+' '+act+' on '+day+'. On Sunday, '+n+' '+other+'.';
+ const example=sampleVocabulary[key];
  const options={
  R2:[day+' | '+n+' | '+act+'\nSunday | '+n+' | '+other+'\nScan the schedule. Who is it about? What happens on '+day+'?',n+' '+act+'.','Kişi;Doğru güne ait bilgi'],
  R3:[source+' How is Sunday different from '+day+' for '+n+'?',source,'İlk etkinlik;Günler arasındaki fark'],
  G1:['Rewrite both sentences with '+n+' as the subject. '+source.replaceAll(n,'I').replaceAll('I '+act,'I '+baseVerb(act)).replaceAll('I '+other,'I '+baseVerb(other)),source,'İlk cümlede özne ve fiil uyumu;İkinci cümlede özne ve fiil uyumu'],
- V1:['Write a short message to '+n+' about '+topic+'. Use “'+x+'” and “'+y+'” in context.','Hi '+n+'! '+sampleVocabulary[key],x+' uygun kullanımı;'+y+' uygun kullanımı'],
- W3:['Model: '+source+' Write a similar two-sentence entry about yourself for two different days.','I '+baseVerb(other)+' on Thursday. I '+baseVerb(act)+' on Saturday.','Modeli izleme;İki özgün ve anlamlı cümle'],
- W4:['Write a short note to '+n+' about '+topic+'. Include two relevant details.','Hi '+n+'! I '+baseVerb(act)+' on Tuesdays and I '+baseVerb(other)+' at weekends.','Konuyla ilgili iki ayrıntı;Tutarlı ve anlaşılır anlatım']
+ V1:[[
+ 'Write a short message about '+topic+'. Use “'+x+'” and “'+y+'” in context.',
+ 'Write a caption for a poster about '+topic+'. Include “'+x+'” and “'+y+'”.',
+ 'Complete this example about '+topic+' with two suitable words: '+example.replace(new RegExp(x,'i'),'___').replace(new RegExp(y,'i'),'___'),
+ 'A classmate wants to know about '+topic+'. Ask a question using “'+x+'” and answer it using “'+y+'”.'
+ ][i],['Hi! '+example,example,example,'Can you give me an example with “'+x+'”? '+example][i],x+' uygun kullanımı;'+y+' uygun kullanımı'],
+ W3:['Model: '+source+' Write a similar two-sentence entry about yourself for Thursday and Saturday.','I '+baseVerb(other)+' on Thursday. I '+baseVerb(act)+' on Saturday.','Modeli izleme;İki özgün ve anlamlı cümle'],
+ W4:[['Write a diary entry about ','Send a friend two facts about ','Write a newsletter update about ','Prepare a short classroom presentation about '][i]+topic+'. Include two relevant details.',example+' '+n+' '+act+'.','Konuyla ilgili iki ayrıntı;Tutarlı ve anlaşılır anlatım']
  };
  return options[skill];
  });
