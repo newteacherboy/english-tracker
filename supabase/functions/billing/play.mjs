@@ -6,12 +6,12 @@ export const PRODUCTS = Object.freeze({
   diji_pro: { role: 'student', plan: 'pro', name: 'Pro', listPrice: { aylik: 45, yillik: 380 } },
   diji_premium_pro: { role: 'student', plan: 'premium_pro', name: 'Premium Pro', listPrice: { aylik: 79, yillik: 700 } },
   teacher_pro: { role: 'teacher', plan: 'pro', name: 'Öğretmen Pro', listPrice: { aylik: 59, yillik: 490 } },
-  teacher_premium_pro: { role: 'teacher', plan: 'premium_pro', name: 'Öğretmen Premium Pro', listPrice: {  } },
+  teacher_premium_pro: { role: 'teacher', plan: 'premium_pro', name: 'Öğretmen Premium Pro', listPrice: { aylik: 199, yillik: 1699 } },
 });
 export const BASE_PLANS = Object.freeze(['aylik', 'yillik']);
 
 export function productsFor(role) {
-  return Object.entries(PRODUCTS).filter(([id, p]) => p.role === role && id !== 'teacher_pro').map(([id, p]) => ({ id, ...p, basePlans: role === "teacher" ? ["yillik"] : BASE_PLANS }));
+  return Object.entries(PRODUCTS).filter(([id, p]) => p.role === role && id !== 'teacher_pro').map(([id, p]) => ({ id, ...p, basePlans: BASE_PLANS }));
 }
 
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -81,9 +81,9 @@ export function parseRtdn(body) {
   return { purchaseToken: n.purchaseToken, productId: n.subscriptionId, type: n.notificationType, eventId: body.message.messageId || null };
 }
 
-// Accept renewals of old receipts separately. New teacher sales must be annual and bound.
+// Accept renewals of old receipts separately. New teacher sales must have an allowed store period and be bound to the teacher account.
 export function teacherSale(info, expectedRef) {
   return info.productId === 'teacher_premium_pro'
-    && (info.basePlanId ?? info.period) === 'yillik'
+    && BASE_PLANS.includes(info.basePlanId ?? info.period)
     && Boolean(expectedRef) && (info.accountRef ?? info.appAccountToken) === expectedRef;
 }
