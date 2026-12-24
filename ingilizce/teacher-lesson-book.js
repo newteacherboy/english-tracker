@@ -423,5 +423,6 @@ function mount(root,{isOwner,onBack,assignmentApi,classes,readLesson,archive,sav
  function dispose(){disposed=true;op?.abort();root.replaceChildren();}
  void load();return dispose;
 }
-window.DMTeacherLessonBook={mount,compose,normalize,question};
+window.DMTeacherLessonBook={mount,compose,normalize,question,illustrate};
 })();
+
