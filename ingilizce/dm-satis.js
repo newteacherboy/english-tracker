@@ -380,22 +380,26 @@
     return { text: campaignPaid?.price || paid?.price || (prod.id==='teacher_premium_pro'?'':TL(prod.list[period])), available: !!base && (prod.id!=='teacher_premium_pro'||!!paid?.price), trial, sevenDays, campaign };
   }
 
+  // The portal boundary is independent of the cached billing account.
+  const salesScope = source => (source === 'teacher-studio') === Boolean(W.dmTeacherPortalMode);
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
   async function planlar(source = '', want = '') {
-    if (W.dmTeacherPortalMode && source!=='teacher-studio') return;
+    if (!salesScope(source)) return;
     style(); closePlans(); closeSheet();
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     const b = billing();
     let status = b?.status || null;
-    const role0 = (source==='teacher-studio'||W.dmTeacherPortalMode) ? 'teacher' : status?.role || (teacher() && name().toLowerCase() === 'teacher' ? 'teacher' : 'student');
+    const role0 = source === 'teacher-studio' ? 'teacher' : 'student';
     const ui = { period: role0 === 'teacher' ? 'yillik' : 'aylik', pick: want === 'pro' ? 'pro' : 'premium_pro', products: [], busy: false, gate: null, msg: '', err: false };
     screen = html(`<div class="dmp${role0 === 'teacher' ? ' is-teacher' : ''}" role="dialog" aria-modal="true" aria-label="Paketler" data-source="${esc(source)}"><div class="dmp-in"><p class="dmp-msg">Paketler yükleniyor…</p></div></div>`);
+    const opened = screen;
     D.body.append(screen); D.documentElement.style.overflow = 'hidden';
     screen.addEventListener('keydown', e => { if (e.key === 'Escape') closePlans(); });
     try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status' }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
-    if (!screen) return;
-    const role = status?.role === 'teacher' ? 'teacher' : role0;
+    if (screen !== opened) return;
+    if (!salesScope(source) || (status?.role && status.role !== role0)) { closePlans(); return; }
+    const role = role0;
     screen.classList.toggle('is-teacher', role === 'teacher');
     const p = b && plugin();
     if(role==='teacher'&&status?.role!=='teacher')status=null;
@@ -408,8 +412,9 @@
       let billingPlugin = false; try { billingPlugin = !!W.Capacitor?.isPluginAvailable?.('DmBilling'); } catch {}
       ui.diag = `iOS ${info?.version || '?'} (${info?.build || '?'}) · katman: ${W.dmNativeRuntime ? 'var' : 'yok'} · kabuk: ${W.dmAndroidShell ? 'var' : 'yok'} · ödeme eklentisi: ${billingPlugin ? 'var' : 'yok'} · hesap: ${status ? (status.canBuy ? 'uygun' : 'uygun değil') : 'okunamadı'}`;
     }
-    if (!screen) return;
-    render(screen, { role, status, ui, p });
+    if (screen !== opened) return;
+    if (!salesScope(source)) { closePlans(); return; }
+    render(screen, { role, status, ui, p, source });
   }
 
   function render(root, ctx) {
@@ -524,6 +529,7 @@
   const statusOf = ctx => ctx.role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
   // Cihazdaki abonelikleri bu hesaba (öğrenci ya da öğretmen) yeniden bağlar.
   async function restoreAll(ctx) {
+    if (!salesScope(ctx.source) || ctx.status?.role !== ctx.role) throw Error('Paket ekranı bu hesapta kullanılamaz.');
     const apple = ios(); let n = 0;
     const { purchases = [] } = await ctx.p.restore();
     for (const x of purchases) {
@@ -535,6 +541,7 @@
     return n;
   }
   async function buy(ctx, productId, say, rerender, requireTrial = false) {
+    if (!salesScope(ctx.source) || ctx.status?.role !== ctx.role || !ctx.status?.products?.some(p => p.id === productId && p.role === ctx.role)) return say('Paket ekranı bu hesapta kullanılamaz.', true);
     const p = ctx.p, b = billing(), apple = ios();
     if (!p || !b) return say('Satın alma şu an kullanılamıyor.', true);
     if (ctx.ui.busy) return;
@@ -620,6 +627,7 @@
   function canOffer() { const age = W.dmAndroidAdSettings?.accountAgeHours?.(); return !(Number.isFinite(age) && age < 24); }
   function tick() {
     patch(); swapLegacy();
+    if (screen && !salesScope(screen.dataset.source)) closePlans();
     if (D.hidden) return;
     profileCard(); adCards();
     const open = !!D.querySelector('#genelSonucOverlay.acik');
