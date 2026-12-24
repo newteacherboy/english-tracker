@@ -395,6 +395,10 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.padding='0';
     content.replaceChildren(frame);
    }));
+   if(archiveEnabled)content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
+    await load('teacher-gift.js?v=1');
+    if(dialog.open&&isOwner())dispose=await window.DMTeacherGift(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_gift'),onBack:menu,isOwner});
+   }));
    if(archiveEnabled)content.append(card('Akıllı Otomatik Ödev','Premium Pro · Yıllık plan, konu sırası ve öğrenci eksikleri','🗓️',async()=>{
     await load('teacher-homework-studio.js?v=1');
     if(dialog.open&&isOwner())dispose=window.DMHomeworkStudio(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_homework'),onBack:menu,isOwner});
