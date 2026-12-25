@@ -6,6 +6,7 @@ const fail = s => {throw new Error(s)};
 function sourceValid(s) {
  if (!s || typeof s!=='object') return false;
  if (s.type==='text') return str(s.text);
+ if (s.type==='images') return str(s.context,300) && Array.isArray(s.ids) && s.ids.length>=1 && s.ids.length<=8 && new Set(s.ids).size===s.ids.length && s.ids.every(x=>typeof x==='string'&&/^img-\d{3,6}$/.test(x));
  if (s.type==='cards') return Array.isArray(s.cards) && s.cards.length>=1 && s.cards.length<=8 &&
    s.cards.every(c=>Array.isArray(c) && c.length>=2 && c.length<=12 && c.every(t=>str(t,1000)));
  if (s.type==='table') return Array.isArray(s.head) && s.head.length>=2 && s.head.length<=8 && s.head.every(t=>str(t,150)) &&
@@ -25,8 +26,27 @@ export function validateGroup(g) {
  return g;
 }
 export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution}) {
- if(!bank || bank.exam!==exam || bank.scenario!==scenario || bank.term!==1 || !Array.isArray(bank.groups))fail('No matching reviewed scope');
+ if(!bank || bank.exam!==exam || bank.term!==1 || !Array.isArray(bank.groups))fail('No matching reviewed scope');
  if(!distribution || !Number.isInteger(grade)||!['A','B'].includes(version)||!['Kolay','Orta','Zor'].includes(level))fail('Invalid selection');
+ const entries=Object.entries(distribution);
+ if(entries.some(([code,n])=>!str(code,40)||!Number.isInteger(n)||n<0||n>20))fail('Invalid distribution');
+ if(bank.scenarios) {
+  const scope=bank.scenarios?.[grade]?.[scenario];
+  const active=entries.filter(([,n])=>n>0);
+  if(!scope||Object.keys(scope).length!==active.length||active.some(([code,n])=>scope[code]!==n))fail('No matching reviewed scope');
+  const pool=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
+  if(new Set(pool.map(g=>g.id)).size!==pool.length)fail('Duplicate group ID');
+  const selected=active.flatMap(([code,n])=>pool.filter(g=>g.code===code).slice(0,n));
+  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||![5,6].includes(selected.length)||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
+  const writing=selected.findIndex(g=>g.kind==='write');
+  if(selected.length===6&&(writing<0||selected.filter(g=>g.kind==='write').length!==1))fail('No supported scoring plan');
+  return selected.map((g,i)=>{
+   if(g.source.type==='images'&&g.source.ids.some(id=>!Object.hasOwn(bank.imageSheet?.assets||{},id)))fail('Missing image');
+   const points=selected.length===5||i===writing?20:16;
+   return validateGroup({...g,points,items:g.items.map(item=>({...item,points:points/4}))});
+  });
+ }
+ if(bank.scenario!==scenario)fail('No matching reviewed scope');
  const rows=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
  if(!rows.length || new Set(rows.map(g=>g.id)).size!==rows.length || rows.reduce((n,g)=>n+g.points,0)!==100)fail('Invalid booklet total or duplicate');
  const expected=Object.entries(distribution).filter(([,count])=>count>0);
@@ -38,6 +58,6 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
 // Use only this projection for student PDF/Word. Teacher key is rendered separately.
 export function studentProjection(group) {
  const g=validateGroup(group);
- return {id:g.id,grade:g.grade,code:g.code,version:g.version,level:g.level,points:g.points,title:g.title,kind:g.kind,source:g.source,
+ return {id:g.id,grade:g.grade,code:g.code,version:g.version,level:g.level,points:g.points,title:g.title,kind:g.kind,source:g.source.type==='text'?{type:'text',text:g.source.text}:g.source.type==='cards'?{type:'cards',cards:g.source.cards}:g.source.type==='table'?{type:'table',head:g.source.head,rows:g.source.rows}:{type:'images',ids:g.source.ids,context:g.source.context},
  items:g.items.map(({prompt,points})=>({prompt,points}))};
 }
