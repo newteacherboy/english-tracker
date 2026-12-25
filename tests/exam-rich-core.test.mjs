@@ -118,3 +118,22 @@ test('custom one-point writing criteria never give full credit for partial answe
  assert.equal(rows.reduce((n,g)=>n+g.points,0),100);
  const item=rows.find(g=>g.points===4).items[0];assert.equal(item.answer,'1: full; 0: partial; 0: none');
 });
+
+test('explicit scenario packages preserve variable item weights and fail closed on mismatches',()=>{
+ const codes=['ENG.5.1.R2','ENG.5.1.G1','ENG.5.2.R3','ENG.5.3.W3'];
+ const distribution=Object.fromEntries(codes.map(c=>[c,1]));
+ const weights=[[10],[5,5,5],[5,5,5,5,5],[10,10,10,10,10]];
+ const groups=[1,2].flatMap(s=>['A','B'].flatMap(v=>codes.map((code,i)=>({...sample,
+   id:'synthetic-'+s+'-'+v+'-'+i,code,scenario:s,version:v,points:weights[i].reduce((a,b)=>a+b,0),
+   items:weights[i].map(points=>({prompt:'synthetic prompt',answer:'synthetic answer',points}))
+ }))));
+ const bank={term:1,exam:2,scenarioSpecificGrades:[5],scenarios:{5:{1:distribution,2:distribution}},groups};
+ const opts={...selection,scenario:2,distribution};
+ assert.deepEqual(selectBooklet(bank,opts).map(g=>g.items.length),[1,3,5,5]);
+ assert.deepEqual(selectBooklet(bank,opts).map(g=>g.points),[10,15,25,50]);
+ assert(selectBooklet(bank,opts).every(g=>g.scenario===2));
+ assert.throws(()=>selectBooklet({...bank,groups:groups.filter(g=>g.id!=='synthetic-2-B-0')},opts));
+ const altered=structuredClone(bank);const bad=altered.groups.find(g=>g.id==='synthetic-2-B-1');bad.items[0].points=4;bad.items[1].points=6;
+ assert.throws(()=>selectBooklet(altered,opts));
+ assert.throws(()=>selectBooklet(bank,{...opts,level:'Zor'}));
+});

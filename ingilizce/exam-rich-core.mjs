@@ -16,7 +16,7 @@ function sourceValid(s) {
 }
 export function validateGroup(g) {
  if (!g || !str(g.id,100) || !Number.isInteger(g.grade) || g.grade<5 || g.grade>12 ||
-   !str(g.code,40) || !['A','B'].includes(g.version) || !['Kolay','Orta','Zor'].includes(g.level) ||
+   (g.scenario!==undefined&&(!Number.isInteger(g.scenario)||g.scenario<1||g.scenario>5)) || !str(g.code,40) || !['A','B'].includes(g.version) || !['Kolay','Orta','Zor'].includes(g.level) ||
    !kinds.has(g.kind) || (g.responseLines!==undefined&&(g.kind!=='write'||!Number.isInteger(g.responseLines)||g.responseLines<3||g.responseLines>12)) || !str(g.title,300) || !sourceValid(g.source) ||
    !Number.isInteger(g.points) || g.points<1 || g.points>100 ||
    !Array.isArray(g.items) || g.items.length<1 || g.items.length>20 ||
@@ -77,6 +77,25 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
   if(program==='cyd'&&bank.profileType==='national'){
    const cap=cydCapacity(bank,grade,level);
    if(active.some(([code,n])=>!Object.hasOwn(cap,code)||n>cap[code]))fail('Insufficient matching A/B questions');
+  }
+  // Explicit scenario packages use authored item weights, not the legacy four-item allocation.
+  if(program==='standard'&&Array.isArray(bank.scenarioSpecificGrades)&&bank.scenarioSpecificGrades.includes(grade)){
+   const pool=bank.groups.filter(g=>g.grade===grade).map(validateGroup);
+   if(pool.some(g=>g.scenario===undefined)||new Set(pool.map(g=>g.id)).size!==pool.length)fail('Invalid scenario-specific bank');
+   const select=v=>{
+    const rows=pool.filter(g=>g.scenario===scenario&&g.version===v&&g.level===level);
+    const counts=new Map();
+    for(const g of rows){
+     counts.set(g.code,(counts.get(g.code)||0)+1);
+     if(g.source.type==='images'&&g.source.ids.some(id=>!Object.hasOwn(bank.imageSheet?.assets||{},id)))fail('Missing image');
+    }
+    if(rows.length<4||rows.length>8||rows.reduce((n,g)=>n+g.points,0)!==100||counts.size!==active.length||active.some(([c,n])=>counts.get(c)!==n))fail('Invalid scenario-specific booklet');
+    return rows;
+   };
+   const a=select('A'),b=select('B');
+   const signature=rows=>JSON.stringify(rows.map(g=>[g.code,g.kind,g.points,g.items.map(i=>i.points)]));
+   if(signature(a)!==signature(b))fail('Scenario A/B mismatch');
+   return version==='A'?a:b;
   }
   const pool=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
   if(new Set(pool.map(g=>g.id)).size!==pool.length)fail('Duplicate group ID');

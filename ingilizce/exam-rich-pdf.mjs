@@ -1,7 +1,7 @@
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel} from './exam-rich-core.mjs';
-import {validateAtlas} from './exam-rich-ui.mjs';
+import {selectBooklet,studentProjection,bookletScopeLabel} from './exam-rich-core.mjs?v=18';
+import {validateAtlas} from './exam-rich-ui.mjs?v=18';
 const W=595.28,H=841.89,M=37,BOTTOM=H-42,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
 const enc=new TextEncoder(),ascii=s=>enc.encode(s);
@@ -33,6 +33,7 @@ function browserCanvas(w,h){const c=document.createElement('canvas');c.width=w;c
 async function browserImage(url){const image=new Image();image.src=url;await image.decode();return image;}
 export async function buildRichPdf(bank,selection,identity={},key=false,{createCanvas=browserCanvas,loadImage=browserImage,scale=SCALE}={}){
  const selected=selectBooklet(bank,selection),rows=key?selected:selected.map(studentProjection);
+ const compact=bank.scenarioSpecificGrades?.includes(selection.grade);
  let atlas=null;
  if(!key&&rows.some(r=>r.source.type==='images')){validateAtlas(bank);atlas=await loadImage(bank.imageData);}
  let canvas,ctx,y,number=0,pages=[];
@@ -56,7 +57,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
  function rect(x,top,w,h,fill){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,top,w,h);}ctx.strokeStyle=LINE;ctx.lineWidth=.65;ctx.strokeRect(x,top,w,h);}
  function block(h,draw){return {h,draw};}
  function para(text,{size=11,bold=false,pad=0,fill=null,gap=5,x=M,width=CW}={}){
-  const lines=wrap(text,width-pad*2,size,bold),lh=size*1.36,h=lines.length*lh+pad*2+gap;
+  const lines=wrap(text,width-pad*2,size,bold),lh=size*(compact?1.23:1.36),h=lines.length*lh+pad*2+gap;
   // Split unusually long text into independent line blocks; no unbounded page overflow.
   if(h>BOTTOM-M-44)return lines.map((line,i)=>block(lh+(i===lines.length-1?gap:0),top=>textLine(line,x+pad,top,size,bold)));
   return [block(h,top=>{if(fill)rect(x,top,width,h-gap,fill);lines.forEach((t,i)=>textLine(t,x+pad,top+pad+i*lh,size,bold));})];
@@ -66,9 +67,9 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   if(h>BOTTOM-M-44)throw Error('Tablo satırı bir sayfaya sığmıyor.');
   return block(h,top=>{for(let i=0;i<values.length;i++){rect(M+i*col,top,col,h,header?TINT:null);lines[i].forEach((t,j)=>textLine(t,M+i*col+pad,top+pad+j*lh,size,header));}});
  }
- function blank(n=1){return Array.from({length:n},()=>block(18,top=>rule(M+3,top+14,W-M-3,top+14)));}
+ function blank(n=1){return Array.from({length:n},()=>block(compact?14:18,top=>rule(M+3,top+(compact?11:14),W-M-3,top+(compact?11:14))));}
  function source(s){
-  if(s.type==='text')return para(s.text,{pad:7,fill:'#f7f9f9'});
+  if(s.type==='text')return para(s.text,{pad:compact?4:7,fill:'#f7f9f9'});
   if(s.type==='table')return [tableRow(s.head,{header:true}),...s.rows.map(r=>tableRow(r)),block(6,()=>{})];
   if(s.type==='cards')return s.cards.flatMap(([title,...rest])=>[...para(title,{size:10.5,bold:true,pad:5,fill:TINT,gap:2}),...para(rest.join('\n'),{size:10.5,pad:5,fill:'#f7f9f9',gap:5})]);
   const bs=para(s.context,{bold:true});
@@ -105,8 +106,8 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
  }
  function placeAll(bs){bs.forEach(place);}
  start(true);
- placeAll(para('DIJIMEDU  /  ÖĞRETMEN PREMIUM PRO',{size:9,bold:true,gap:4}));
- placeAll(para(selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?' — CEVAP ANAHTARI':''),{size:15,bold:true,gap:4}));
+ if(!compact)placeAll(para('DIJIMEDU  /  ÖĞRETMEN PREMIUM PRO',{size:9,bold:true,gap:4}));
+ placeAll(para(selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?' — CEVAP ANAHTARI':''),{size:compact?13:15,bold:true,gap:4}));
  placeAll(para('2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version,{size:10,gap:6}));
  placeAll(para(identity.school||'Okul: ...................................................................',{size:10,gap:4}));
  if(identity.author)placeAll(para('Öğretmen: '+identity.author,{size:10,gap:4}));
@@ -117,8 +118,9 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   for(let i=0;i<rows.length;i+=sz){const h=rows.slice(i,i+sz).map((r,j)=>'S'+(i+j+1)+' / '+r.points);if(i+sz>=rows.length)h.push('TOPLAM /100');place(tableRow(h,{header:true}));place(tableRow(h.map(()=>''),{min:22}));}
  }
  place(block(9,()=>{}));rule(M,y,W-M,y,BRAND);y+=8;
+ const groups=[];
  for(const [i,g] of rows.entries()){
-  const head=para((i+1)+'. '+g.title+' ('+g.points+' puan)',{bold:true,size:11.5,gap:6});
+  const head=para((i+1)+'. '+g.title+' ('+g.points+' puan'+(compact?' · '+g.code:'')+')',{bold:true,size:compact?11:11.5,gap:compact?3:6});
   let body;
   if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para('Öğretmen okuma metni (öğrenciye verilmez): '+g.teacherScript):[]),...g.items.flatMap((a,j)=>para((j+1)+') '+a.answer+' ['+a.points+']')), ...(g.model?para('Örnek yanıt: '+g.model,{pad:5,fill:TINT}):[])];
   else{
@@ -127,9 +129,19 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
    else if(g.kind==='tablefill')body.push(tableRow(['Lesson time','Subject'],{header:true}),...g.items.map(a=>tableRow([a.prompt+' ['+a.points+']',''],{min:23})));
    else for(const [j,a] of g.items.entries()){body.push(...para((j+1)+') '+a.prompt+' ['+a.points+']',{gap:2}));if(!a.prompt.includes('_____'))body.push(...blank());}
   }
-  const group=[...head,...body,block(12,()=>{})],total=group.reduce((n,b)=>n+b.h,0),fresh=BOTTOM-M-25;
+  const group=[...head,...body,block(compact?7:12,()=>{})],total=group.reduce((n,b)=>n+b.h,0),fresh=BOTTOM-M-25;
+  groups.push({group,total,fresh,first:head.reduce((n,b)=>n+b.h,0)+(body[0]?.h||0)});
+ }
+ // Balance two-page compact papers, without splitting a question or reducing text size.
+ let split=-1;
+ if(compact&&!key){
+  const sum=groups.reduce((n,g)=>n+g.total,0),firstCapacity=BOTTOM-y,secondCapacity=BOTTOM-M-25;
+  if(sum>firstCapacity){let used=0,best=Infinity;for(let i=1;i<groups.length;i++){used+=groups[i-1].total;const rest=sum-used;if(used<=firstCapacity&&rest<=secondCapacity){const delta=Math.abs(used/firstCapacity-rest/secondCapacity);if(delta<best){best=delta;split=i;}}}}
+ }
+ for(const [i,{group,total,fresh,first}] of groups.entries()){
+  if(i===split)start();
   if(total<=fresh&&y+total>BOTTOM)start();
-  else if(y+head.reduce((n,b)=>n+b.h,0)+(body[0]?.h||0)>BOTTOM)start();
+  else if(y+first>BOTTOM)start();
   placeAll(group);
  }
  finish();return encodeJpegPdf(pages);
