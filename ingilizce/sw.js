@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v833-startup-20261222';
+const SURUM = 'diji-v834-smartboard-20261225';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // This release has no changed artwork: retain the previous public image/font cache only.
-const PREVIOUS_MEDIA='kaynak-diji-v832-okcu-20261220';
+const PREVIOUS_MEDIA='kaynak-diji-v833-startup-20261222';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
@@ -19,7 +19,7 @@ const PINNED_CLASSROOM_FILES = new Set([
   'lazy-games.js', 'teacher-classroom.js',
   'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
 ].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
-PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261208-balon-duellosu');
+PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261225-smartboard');
 const PINNED_ROUTE_FILES = new Set(["/ingilizce/content-spring.js?v=20261219-fast-route2","/ingilizce/app-js/i08-rgb.js?v=20261219-fast-route2","/ingilizce/app-js/i01-raporlarimac.js?v=20261219-fast-route2","/ingilizce/app-js/i24-oku.js?v=20261219-fast-route2","/ingilizce/thematic-learning.js?v=20261219-fast-route2","/ingilizce/portal-bootstrap.js?v=20261219-fast-route2","/ingilizce/oyna-v2.js?v=20261219-fast-route2","/ingilizce/progression-ui.js?v=20261219-fast-route2","/ingilizce/oyna-v2.css?v=20261219-fast-route2"]);
 const DIS_KAYNAK = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
 /* Ana sayfanın çevrimdışı kopyasını ASLA değiştirmemesi gereken sayfalar:

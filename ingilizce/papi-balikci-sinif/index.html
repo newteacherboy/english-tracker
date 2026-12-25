@@ -62,7 +62,7 @@ html body #setup.dm-cs-card[hidden]{display:none!important}.fish{height:62px;tra
 <div class="dm-cs-head"><div class="dm-cs-head-left"><div class="dm-cs-icon"><img src="../papi-kelime-avi/cover.svg" alt=""></div><div><div class="dm-cs-eyebrow">Diji Medu · Sınıfta Oyna <span class="dm-cs-badge">45 saniye</span></div><h2 class="dm-cs-title">Papi Balıkçı</h2><p class="dm-cs-sub">Doğru balığı yakala. 45 saniyede en çok doğru balığı yakalayan kazanır.</p></div></div><button type="button" id="setup-close" class="dm-cs-close">× Kapat</button></div>
 <div class="setup-panel"><h2>OYUNCU SAYISI</h2><div class="pick-grid" id="mode-picks"></div><select id="players" hidden><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div>
 <div class="setup-panel"><h2>SINIF</h2><div class="pick-grid" id="grade-picks"></div><select id="grade" hidden></select></div>
-<div class="setup-panel"><h2>ÜNİTE</h2><div class="pick-grid" id="unit-picks"></div><select id="unit" hidden></select></div>
+<div class="setup-panel"><h2>ÜNİTELER (Çoklu seçim)</h2><div class="pick-grid" id="unit-picks"></div><select id="unit" multiple hidden></select></div>
 <p class="dm-cs-sub" id="status" role="status">Kelime havuzu yükleniyor…</p><button id="start" disabled>▶ Maçı Başlat</button></form>
 <section id="arenas" aria-label="Oyuncuların av alanları" hidden></section></main>
 <section id="summary" aria-labelledby="summary-title" hidden><div class="summary-shell">
@@ -196,7 +196,7 @@ const norm=v=>v.toLocaleLowerCase('tr');
 function selected(){
  const english=new Set(),turkish=new Set();
  return pool.filter(w=>{
-  if(w.grade!==Number(grade.value)||w.unit!==Number(unit.value)||english.has(norm(w.en))||turkish.has(norm(w.tr)))return false;
+  if(w.grade!==Number(grade.value)||![...unit.selectedOptions].some(o=>Number(o.value)===w.unit)||english.has(norm(w.en))||turkish.has(norm(w.tr)))return false;
   english.add(norm(w.en));turkish.add(norm(w.tr));return true;
  });
 }
@@ -207,8 +207,8 @@ function pills(select,container){
  const group=get(container);
  group.replaceChildren(...Array.from(select.options,option=>{
   const b=document.createElement('button');b.type='button';b.textContent=select.id==='players'?option.value+' Kişi':option.textContent;
-  b.setAttribute('aria-pressed',String(select.value===option.value));
-  b.onclick=()=>{select.value=option.value;Array.from(group.children).forEach(node=>node.setAttribute('aria-pressed',String(node===b)));select.onchange?.();};
+  b.setAttribute('aria-pressed',String(option.selected));
+  b.onclick=()=>{if(select.multiple){option.selected=!option.selected;b.setAttribute('aria-pressed',String(option.selected));}else{select.value=option.value;Array.from(group.children).forEach(node=>node.setAttribute('aria-pressed',String(node===b)));}select.onchange?.();};
   return b
  }))
 }

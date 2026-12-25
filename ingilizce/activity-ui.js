@@ -61,7 +61,7 @@
  };
  const defs=[['papiFeneriAc',27,'Kelime','oyun_fener'],['canavarAvcisiAc',20,'Kelime','oyun_canavar'],
  ['pomodoroAc',2,'Odaklanma','pomodoro'],['kelimeYarismasiAc',0,'Kelime','oyun_kelime'],['hafizaOyunAc',1,'Hafıza','oyun_hafiza'],['okumaStudyosunuAc',2,'Okuma','okuma_hizi'],['boslukOyunAc',3,'Kelime','oyun_bosluk'],['asmacaOyunAc',4,'Kelime','oyun_asmaca'],['jpOyunAc',5,'Kelime','oyun_jeopardy'],['yagmurOyunAc',6,'Kelime','oyun_yagmur'],['kelimebulOyunAc',7,'Kelime','oyun_kelimebul'],['esOyunAc',8,'Kelime','oyun_eslestirme'],['trenOyunAc',9,'Cümle','oyun_tren'],['dikteAc',10,'Dinleme','oyun_dikte'],['cumleAc',11,'Cümle','oyun_cumle'],['harfBahcesiAc',15,'Kelime','oyun_harfbahcesi'],['ralliOyunAc',16,'Kelime','oyun_ralli'],['kelimeGoluAc',18,'Kelime','oyun_kelime']];
- const free={papiSiegeClassroom:[35,'2 veya 4 oyuncu · 90 saniye','Kuşatmayı Başlat'],papiGolClassroom:[34,'2 oyuncu · 45 saniye · Altın gol','Maçı Başlat'],papiDortnalaClassroom:[33,'2–4 oyuncu · 15 doğruya ilk ulaşan kazanır.','Yarışı Başlat'],papiKartopuClassroom:[32,'45 saniye · 1–4 oyuncu','Oyunu Başlat'],papiBalonActivity:[31,'2 veya 4 kişi · 5 saniyede cevapla ve rakibin balonunu şişir.','Oyunu Başlat'],castleWarsActivity:[31,'2v2 (4 kişi) veya 1v1 · 3D ortaçağ kale savaşı, çoklu ünite seçimi ve 100 sn puan yarışı. Enerji harcanmaz.','Savaşı Başlat'],tugOfWarActivity:[31,'2v2 (4 kişi) veya 1v1 · okul stadyumunda 3 şıklı halat çekme. Enerji harcanmaz.','Stadyuma Çık'],kelimeGoluDuo:[19,'İki kale, dört köşe; doğru anlamı seç ve golünü at. Enerji harcanmaz.','Maçı Başlat'],papiCardsActivity:[12,'Kelime kartlarını dinle ve öğren.','Kartları Aç'],wordWheelActivity:[14,'Çarkı çevir, doğru kelimeyi bul.','Çarkı Aç'],sentenceRaceActivity:[17,'İki takım · farklı sorular · 12 tur · süre bonusu.','Yarışı Başlat']};
+ const free={papiSiegeClassroom:[35,'2 veya 4 oyuncu · 90 saniye','Kuşatmayı Başlat'],papiGolClassroom:[34,'2 oyuncu · 45 saniye · Altın gol','Maçı Başlat'],papiDortnalaClassroom:[33,'2–4 oyuncu · 15 doğruya ilk ulaşan kazanır.','Yarışı Başlat'],papiKartopuClassroom:[32,'45 saniye · 1–4 oyuncu','Oyunu Başlat'],papiBalonActivity:[31,'2 veya 4 kişi · 60 saniye · 30 doğru','Oyunu Başlat'],castleWarsActivity:[31,'2v2 (4 kişi) veya 1v1 · 3D ortaçağ kale savaşı, çoklu ünite seçimi ve 100 sn puan yarışı. Enerji harcanmaz.','Savaşı Başlat'],tugOfWarActivity:[31,'2v2 (4 kişi) veya 1v1 · okul stadyumunda 3 şıklı halat çekme. Enerji harcanmaz.','Stadyuma Çık'],kelimeGoluDuo:[19,'İki kale, dört köşe; doğru anlamı seç ve golünü at. Enerji harcanmaz.','Maçı Başlat'],papiCardsActivity:[12,'Kelime kartlarını dinle ve öğren.','Kartları Aç'],wordWheelActivity:[14,'Çarkı çevir, doğru kelimeyi bul.','Çarkı Aç'],sentenceRaceActivity:[17,'İki takım · farklı sorular · 12 tur · süre bonusu.','Yarışı Başlat']};
  const icon=name=>'<svg class="gg-icon" aria-hidden="true"><use href="games-assets/ui-icons.svg#'+name+'"></use></svg>';
  const defaultCategory=()=>window.dmTeacherPortalMode?'free':'all';
  let party=defaultCategory(),skill='Tümü',lastAccount='',friendsLoaded=false,knownGrid=null,key='';
@@ -164,10 +164,9 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    art.innerHTML='<img src="games-assets/launch-kartopu.webp" alt="" loading="lazy" decoding="async">';
    return art;
   }
-  if(card.id==='papiGolClassroom'){art.textContent='⚽';art.style.cssText='display:grid;place-items:center;background:linear-gradient(#133383,#009960);font-size:36px';return art;}
+  if(card.id==='papiGolClassroom'){art.classList.add('gg-game-logo','gg-gol-logo');art.innerHTML='<span class="gg-logo-field"></span><img src="papi-welcome-v2.png" alt=""><span class="gg-logo-ball">⚽</span>';return art;}
   if(card.id==='papiBalonActivity'){
-   art.textContent='🎈';
-   art.style.cssText='display:grid;place-items:center;background:radial-gradient(circle at 45% 40%,#7059ae,#242651);font-size:32px;';
+   art.classList.add('gg-game-logo','gg-balon-logo');art.innerHTML='<i></i><img src="papi-welcome-v2.png" alt=""><i></i>';
    return art;
   }
   const crop=!window.dmTeacherPortalMode&&approvedGameArt[card.id];
@@ -257,7 +256,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const el=document.createElement('section');el.className='papi-farm-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Papi Farm');
   el.dataset.previousOverflow=document.body.style.overflow;
   const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=requestFarmExit;
-  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261209-hud&embedded=1';frame.allow='autoplay';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
+  const frame=document.createElement('iframe');frame.title='Papi Farm';frame.src='papi-farm/index.html?v=20261209-hud&embedded=1';frame.allow='autoplay; fullscreen';el.style.paddingTop='env(safe-area-inset-top, 0px)';close.style.cssText='top:calc(env(safe-area-inset-top, 0px) + 12px);left:8px;width:40px;height:40px;z-index:1;display:grid;place-items:center;padding:0';el.append(frame,close);document.body.append(el);document.body.style.overflow='hidden';farmOverlay=el;close.focus();document.addEventListener('keydown',farmEscape);
  }
  function checkFarmLaunch(token){
   if(farmCheckedToken===token&&farmLaunchChecked)return;
@@ -395,7 +394,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const dialog=document.createElement('dialog'),frame=document.createElement('iframe'),origin=document.activeElement;
   dialog.setAttribute('aria-label','Papi Dörtnala');
   dialog.style.cssText='position:fixed;inset:0;margin:0;padding:0;width:100%;height:100dvh;max-width:none;max-height:none;border:0;background:#102b21;overflow:hidden';
-  frame.title='Papi Dörtnala';frame.allow='autoplay';
+  frame.title='Papi Dörtnala';frame.allow='autoplay; fullscreen';
   frame.style.cssText='display:block;width:100%;height:100%;border:0';
   if(document.documentElement.classList.contains('dm-native-ios')) {
    frame.dataset.safeTop=getComputedStyle(document.documentElement).getPropertyValue('--dm-ios-top-safe').trim();
@@ -706,22 +705,60 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  let launchShelfRefresh;
 
+ let classroomFullscreenPending=false,classroomFullscreenTimer;
+ const classroomSurfaces='#halatCekmeOverlay,#dmCastleWarsOverlay,.dm-sr-overlay,#kelimeGolu,#wordWheel,#papiCards,#dmKartopu.kt-classroom,#dmListenPick,dialog[aria-label$=" · Sınıfta Oyna"]';
+ const exitSelectors='[data-close],[data-exit],[data-hc-close],[data-hc-setup-close],[data-pc-setup-close],[data-ww-setup-close],.pc-close,.ww-close,.kg-back,.kg-exit,#exit,#leave,#close,#setup-close,#race-close,#result-close,#summary-exit,#setup-close,#btn-exit,#btn-modal-exit,[aria-label*="kapat" i],[aria-label*="çık" i]';
+ function ensureClassroomExit(surface){
+  if(surface.id==='dmListenPick')return; // Its shadow header has its own persistent exit.
+  const frame=surface.querySelector('iframe');
+  let scope=surface,doc=document;
+  if(frame){try{doc=frame.contentDocument;if(!doc?.body||doc.readyState==='loading')return;scope=doc.body}catch{return}}
+  const candidates=[...scope.querySelectorAll(exitSelectors)].filter(b=>b.tagName==='BUTTON'&&!b.classList.contains('dm-classroom-exit-fallback')&&b.getClientRects().length);
+  const top=candidates.some(b=>b.getBoundingClientRect().top<100&&!b.disabled);
+  let fallback=scope.querySelector('.dm-classroom-exit-fallback');
+  if(top||!candidates.length&&!frame){fallback?.remove();return}
+  if(fallback)return;
+  fallback=doc.createElement('button');fallback.type='button';fallback.className='dm-classroom-exit-fallback';fallback.textContent='✕ Çıkış';
+  fallback.style.cssText='position:fixed;top:10px;right:12px;z-index:2147483646;font:900 18px system-ui;padding:10px 15px;border:2px solid #fff;border-radius:12px;background:#a82541;color:#fff;box-shadow:0 3px 10px #0018;cursor:pointer;touch-action:manipulation';
+  fallback.onclick=()=>{const target=[...scope.querySelectorAll(exitSelectors)].find(b=>b.tagName==='BUTTON'&&!b.classList.contains('dm-classroom-exit-fallback')&&!b.disabled&&b.getClientRects().length);if(target)target.click();else if(frame)surface.close?.()};
+  scope.append(fallback);
+ }
+ function enterClassroomFullscreen(){
+  if(!window.dmTeacherPortalMode||classroomFullscreenPending)return;
+  if(classroomFullscreenTimer)return;
+  const doc=document.documentElement,request=doc.requestFullscreen||doc.webkitRequestFullscreen;
+  let seen=false,started=Date.now(),owned=false;
+  const check=()=>{
+   const active=[...document.querySelectorAll(classroomSurfaces)].filter(e=>!e.hidden&&e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden'&&(e.tagName!=='DIALOG'||e.open));
+   if(active.length){seen=true;active.forEach(ensureClassroomExit)}
+   else if(seen||Date.now()-started>30000){
+    clearInterval(classroomFullscreenTimer);classroomFullscreenTimer=null;
+    if(owned&&(document.fullscreenElement||document.webkitFullscreenElement))(document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{});
+   }
+  };
+  classroomFullscreenTimer=setInterval(check,300);
+  if(!request||document.fullscreenElement||document.webkitFullscreenElement)return;
+  classroomFullscreenPending=true;
+  try{Promise.resolve(request.call(doc)).then(()=>{owned=true}).catch(()=>{}).finally(()=>{classroomFullscreenPending=false})}
+  catch{classroomFullscreenPending=false}
+ }
  function classroomListeningCard(){
   const card=document.createElement('button');
   card.type='button';
   card.className='gg-shelf-card gg-list-row gg-classroom-card';
   card.dataset.ggSource='dinle-ve-sec';
-  card.innerHTML='<span class="gg-cover" aria-hidden="true" style="display:grid;place-items:center;background:linear-gradient(145deg,#a0f4ff,#1e97ed);font-size:38px">🎧</span><span class="gg-row-copy"><strong>Dinle ve Seç</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
+  card.innerHTML='<span class="gg-cover gg-game-logo gg-listen-logo" aria-hidden="true"><i></i><img src="papi-welcome-v2.png" alt=""><span>✓</span></span><span class="gg-row-copy"><strong>Dinle ve Seç</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
   card.onclick=async()=>{
    if(!window.dmTeacherPortalMode||card.disabled)return;
    card.disabled=true;
+   enterClassroomFullscreen();
    let active=true;
    const close=()=>{active=false;document.getElementById('dmListenPick')?.close()};
    document.addEventListener('dm:logout',close,{once:true});
    const clear=()=>document.removeEventListener('dm:logout',close);
    try{
     const [game]=await Promise.all([
-     import('./teacher-listen-pick.js?v=4'),
+     import('./teacher-listen-pick.js?v=5'),
      window.DMTeacherActivityVocabulary||import('./teacher-activity-vocabulary.js?v=3')
     ]);
     await game.open(()=>active&&window.dmTeacherPortalMode);
@@ -741,9 +778,10 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.querySelector('.gg-row-action').style.cssText='width:50px!important;height:50px!important;min-width:0!important;border:0!important;border-bottom:4px solid #d49806!important;border-radius:50%!important;background:#ffc82d!important;color:#543600!important;box-shadow:none!important';
   card.onclick=()=>{
    if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom)return;
+   enterClassroomFullscreen();
    const dialog=document.createElement('dialog');dialog.setAttribute('aria-label','Papi Balıkçı · Sınıfta Oyna');
    Object.assign(dialog.style,{position:'fixed',inset:'0',margin:'0',padding:'0',border:'0',width:'100vw',height:'100dvh',maxWidth:'none',maxHeight:'none',background:'#082b41'});
-   const frame=document.createElement('iframe');frame.title='Papi Balıkçı · Sınıfta Oyna';frame.allow='autoplay';
+   const frame=document.createElement('iframe');frame.title='Papi Balıkçı · Sınıfta Oyna';frame.allow='autoplay; fullscreen';
    Object.assign(frame.style,{width:'100%',height:'100%',border:'0',display:'block'});
    const close=()=>{if(dialog.open)dialog.close()};
    const session={close,async words(){
@@ -755,7 +793,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    dialog.addEventListener('close',()=>{document.removeEventListener('dm:logout',close);if(window.dmPapiBalikciClassroom===session)delete window.dmPapiBalikciClassroom;dialog.remove();card.focus({preventScroll:true})},{once:true});
    document.addEventListener('dm:logout',close);
    window.dmPapiBalikciClassroom=session;
-   frame.src='papi-balikci-sinif/index.html?v=20261211-board-results';
+   frame.src='papi-balikci-sinif/index.html?v=20261225-units';
    dialog.append(frame);document.body.append(dialog);dialog.showModal();
   };
   return card
@@ -774,6 +812,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  function openClassroomArcade(title,src,sessionKey){
   if(!window.dmTeacherPortalMode||window[sessionKey])return;
+  enterClassroomFullscreen();
   const focusTarget=document.activeElement;
   const dialog=document.createElement('dialog');
   dialog.setAttribute('aria-label',title+' · Sınıfta Oyna');
@@ -799,7 +838,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   dialog.append(frame);document.body.append(dialog);dialog.showModal();
  }
  function openPapiBalon(){
-  openClassroomArcade('Papi Balon Düellosu','papi-balon-duellosu/index.html?v=20261211-team-turn','dmPapiBalonClassroom');
+  openClassroomArcade('Papi Balon Düellosu','papi-balon-duellosu/index.html?v=20261225-race','dmPapiBalonClassroom');
  }
  function openPapiDortnalaClassroom(){
   openClassroomArcade('Papi Dörtnala','papi-dortnala/classroom.html?v=4','dmPapiDortnalaClassroom');
@@ -922,7 +961,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     row.classList.add(unified?'gg-approved-card':'gg-classroom-card');
     if(open)row.querySelector('.gg-row-copy small').hidden=true;
    }
-   row.prepend(coverArt(card,true));row.onclick=()=>premiumEntry(card);
+   row.prepend(coverArt(card,true));row.onclick=()=>{if(classroom&&open)enterClassroomFullscreen();premiumEntry(card)};
    return row;
   }));
   if(window.dmTeacherPortalMode&&(classroom||unified))list.append(classroomListeningCard(),classroomFishingCard());
@@ -1096,9 +1135,9 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    // Card metadata is enough to render the classroom shelf before a game is selected.
    for(const [id,title,open] of [
     ['papiKartopuClassroom','Papi Kartopu Düellosu',()=>window.dmKartopu?.openClassroom()],
-    ['papiSiegeClassroom','Papi Kale Kuşatması',()=>openClassroomArcade('Papi Kale Kuşatması','papi-kusatma/index.html?classroom=1','dmSiegeClassroom')],
+    ['papiSiegeClassroom','Papi Kale Kuşatması',()=>openClassroomArcade('Papi Kale Kuşatması','papi-kusatma/index.html?classroom=1&v=20261225-board','dmSiegeClassroom')],
     ['papiDortnalaClassroom','Papi Dörtnala',openPapiDortnalaClassroom],
-    ['papiGolClassroom','Papi Gol Düellosu',()=>openClassroomArcade('Papi Gol Düellosu','papi-gol-duellosu/index.html?v=2','dmPapiGolClassroom')],
+    ['papiGolClassroom','Papi Gol Düellosu',()=>openClassroomArcade('Papi Gol Düellosu','papi-gol-duellosu/index.html?v=20261225-board','dmPapiGolClassroom')],
     ['papiBalonActivity','Papi Balon Düellosu',openPapiBalon],
     ['papiCardsActivity','Papi Kartları',()=>window.dmPapiCards?.open()],
     ['wordWheelActivity','Papi’nin Kelime Çarkı',()=>window.dmWordWheel?.openFromCard()]

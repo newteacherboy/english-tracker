@@ -8,3 +8,13 @@ test('leaderboard includes completed players with real final scores and excludes
 
 test('old in-progress games retain original scoring and eight slots after upgrade',async()=>{const f=fixture(),r=await f.handle('kelimeCarkiBaslat',begin),s=f.sessions[0];delete s.state.wheelPoints;s.state.pending={slot:7};const resumed=(await f.handle('kelimeCarkiDurum',{runId:r.d.runId})).d;assert.equal(resumed.wheelPoints.length,8);assert.equal(resumed.pending.points,200);const answered=(await f.handle('kelimeCarkiCevap',{runId:r.d.runId,round:0,answer:s.deck[0].tr})).d;assert.equal(answered.players[0].score,200);});
 test('empty units never inject unrelated supplement words',async()=>{const f=fixture();assert.equal((await f.handle('kelimeCarkiBaslat',{sinif:1,unite:8,mode:1})).status,404);});
+
+test('teacher mixed unit deck includes only selected units and stays out of single-unit ranking',async()=>{
+ const f=fixture(),teacher={role:'teacher',teacher_id:'teacher'},scope={...begin,units:[1,2],mode:1};
+ const r=await f.handle('kelimeCarkiBaslat',scope,teacher);assert.equal(r.status,200);
+ assert.deepEqual(Array.from(r.d.units),[1,2]);assert.equal(r.d.total,4);
+ assert(f.sessions[0].deck.some(w=>w.en==='otherunit'));
+ await f.handle('kelimeCarkiBitir',{runId:r.d.runId},teacher);
+ assert.equal((await f.handle('kelimeCarkiSiralama',scope,teacher)).d.liste.length,0);
+ const student=await f.handle('kelimeCarkiBaslat',scope);assert.equal(student.status,200);assert.equal(student.d.total,3);
+});

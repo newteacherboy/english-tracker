@@ -32,6 +32,18 @@ dialog{width:min(490px,94%);padding:24px;background:radial-gradient(ellipse at t
 #board{max-width:min(100%,128vh);margin:auto}
 @media(max-height:790px) and (min-width:801px){#board{max-width:121vh}#cards{margin-top:7px}.card{padding:8px}#cards h2{margin:5px 0}header{min-height:35px}footer{padding:6px}main{padding:5px 14px}}
 @media(max-width:800px){main{padding:6px}#hero{background-position:65% center}#hero p{max-width:70%}#setup{padding:10px}#cards.four .answers button{min-height:45px}.answers button{padding:6px 2px;min-height:45px}.options{max-width:100%}#cards{gap:5px}}
+
+.unit-wrap{display:grid;gap:6px;width:100%}#unit{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#unit button[aria-pressed=true]{background:#ffcc4c;color:#382306;border-color:#ffe690}
+body:has(#game:not([hidden])) main{width:100%;max-width:none;padding:8px 1vw;height:100dvh;display:flex;flex-direction:column}
+body:has(#game:not([hidden])) header{flex-shrink:0}
+#game:not([hidden]){flex:1;min-height:0;display:grid;grid-template-rows:minmax(0,1.1fr) minmax(0,1fr) auto;gap:8px}
+#board{width:100%;max-width:none;margin:0;min-height:0}#board canvas{height:100%;object-fit:fill}
+#cards{min-height:0;margin:0;gap:10px}#cards .card{display:flex;flex-direction:column;justify-content:space-between;padding:clamp(5px,1.3vh,18px);min-height:0}
+#cards h2{font-size:clamp(21px,3.2vw,48px);margin:3px 0;min-height:0}
+#cards .answers{flex:1;min-height:0;grid-auto-rows:1fr}#cards .answers button{min-height:0;font-size:clamp(17px,2.15vw,32px);padding:5px}
+#cards.four h2{font-size:clamp(17px,2vw,32px)}#cards.four .answers button{min-height:0;font-size:clamp(13px,1.6vw,24px)}
+#exit{background:#a62942;color:white;border-color:#ffadb9;font-weight:900}#tip{padding:2px}
+@media(max-width:800px){#game:not([hidden]){grid-template-rows:minmax(0,.7fr) minmax(0,1.3fr) auto}#cards .answers button{font-size:14px}}
 </style><main>
 <header><div><small>DIJI MEDU</small>　<strong>PAPİ <b>KALE KUŞATMASI</b></strong></div>
 <nav><span id=stage></span><button id=sound>Ses açık</button><button id=screen>Tam ekran</button><button id=exit>Çıkış</button></nav></header>
@@ -43,7 +55,7 @@ dialog{width:min(490px,94%);padding:24px;background:radial-gradient(ellipse at t
 <div id=setup>
 <div id=demo hidden><button id=solo>Tek kişi</button> <button id=class>Sınıfta oyna</button></div>
 <div class=options id=opts hidden><select id=count aria-label="Oyuncu sayısı"><option value=2>2 kişi · 1’e 1</option><option value=4>4 kişi · 2’ye 2</option></select>
-<select id=grade aria-label="Sınıf"></select><select id=unit aria-label="Tema ve ünite"></select>
+<select id=grade aria-label="Sınıf"></select><div class="unit-wrap"><span>Üniteler (seçim yoksa tümü)</span><div id=unit role=group aria-label="Birden fazla ünite seç"></div></div>
 <select id=arena aria-label="Arena"><option>Çam Vadisi</option><option>Buz Geçidi</option><option>Lav Kalesi</option></select></div>
 <span id=info></span><button class=on id=start disabled>Maçı başlat →</button></div>
 <footer>Kaleyi ilk yıkan kazanır. Süre bitince daha çok canı kalan kale kazanır. Canlar eşitse maç berabere biter.<br>Yanlış cevap veren oyuncu 2 saniye bekler. Diğer oyuncular devam eder.</footer></div>
@@ -52,4 +64,4 @@ dialog{width:min(490px,94%);padding:24px;background:radial-gradient(ellipse at t
 </div><div id=error role=status></div><button hidden id=retry>Yeniden bağlan</button>
 <dialog id=modal><div id=crest></div><small id=reason></small><h2 id=result></h2><div id=stats></div><div id=prize></div>
 <button id=back>Ana ekran</button> <button id=go></button></dialog></main>
-<script type=module src="game.js"></script></html>
+<script type=module src="game.js?v=20261225-board"></script></html>

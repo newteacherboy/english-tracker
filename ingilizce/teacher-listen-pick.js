@@ -27,6 +27,16 @@ img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 #listen{background:#6943d8;color:white;box-shadow:0 5px #392693}
 footer button{border-radius:99px;min-width:18vw}
 footer .primary{background:#f53857}
+.pair.classroom-pair{gap:clamp(8px,3vw,60px)}
+.classroom-pair .choice{width:min(37vw,49dvh);flex-shrink:0}
+.classroom-pair #listen{min-width:clamp(54px,10vmin,110px);width:clamp(54px,10vmin,110px);height:clamp(54px,10vmin,110px);font-size:clamp(22px,5vmin,52px);padding:0;border-radius:50%;flex-shrink:0}
+#countdown{font-size:clamp(18px,3vmin,34px);font-weight:950;min-width:3.5em;color:#123156;background:white;border-radius:40px;padding:.3em .7em;text-align:center}
+#countdown.urgent{background:#b92343;color:white}
+.classroom-pair .choice.good{transform:scale(1.05);box-shadow:0 0 0 1.3vmin #32d68a,0 2vmin #176444}
+.classroom-pair .choice.dim{opacity:.36;transform:scale(.93)}
+#exit{background:#a92743;color:white;font-weight:900}
+output.answer-reveal{font-size:clamp(18px,3.2vmin,36px);font-weight:900;background:#fff;border-radius:16px;padding:.4em .8em}
+
 main:has(.pair) header{position:relative;min-height:11vmin}
 main:has(.pair) header b{background:white;color:#ec3954;border-radius:99px;padding:.4em 1em}
 #banner{display:grid;position:absolute;top:0;left:50%;transform:translateX(-50%);width:35vw;max-width:650px;text-align:center;background:#ffda56;border-radius:0 0 3vmin 3vmin;box-shadow:0 .9vmin #db8712;padding:1vmin;font-size:clamp(17px,4.6vmin,48px);font-weight:900}
@@ -84,7 +94,7 @@ export async function open(owner,initialGrade,homework=null){
  host.style.height='100%';
  dialog.append(host);
  const root=host.attachShadow({mode:'open'});
- root.innerHTML='<style>'+style+'</style><main><header><b>Dinle ve Seç</b><nav><button id="full">Tam ekran</button><button id="exit">Kapat</button></nav></header><section>Kelime havuzu yükleniyor…</section></main>';
+ root.innerHTML='<style>'+style+'</style><main><header><b>Dinle ve Seç</b><nav><button id="full">Tam ekran</button><button id="exit">✕ Çıkış</button></nav></header><section>Kelime havuzu yükleniyor…</section></main>';
  const $=s=>root.querySelector(s);
  document.body.append(dialog);
  dialog.showModal();
@@ -93,12 +103,12 @@ export async function open(owner,initialGrade,homework=null){
   sound.preload='auto';
   return sound;
  });
- let cancelFeedback;
+ let cancelFeedback, cancelRound;
  let job,playing,rows,grades,grade,units,count=10;
  const assigned=!!homework;
  const titles=new Map();
  const watch=setInterval(()=>{if(!owner())dialog.close()},750);
- function stop(){cancelFeedback?.();job?.abort();playing?.pause();playing=null}
+ function stop(){cancelRound?.();cancelRound=null;cancelFeedback?.();job?.abort();playing?.pause();playing=null}
  dialog.onclose=()=>{stop();clearInterval(watch);dialog.remove()};
  $('#exit').onclick=()=>dialog.close();
  const main=$('main');
@@ -149,14 +159,14 @@ export async function open(owner,initialGrade,homework=null){
  }catch{$('section').textContent='Kelime, ses veya görsel havuzu yüklenemedi. Paneli kapatıp tekrar açın.'}
  function setup(){
   stop();
-  view('<section><label>Sınıf <select id="grade"></select></label><label>Tema / Ünite <button id="all"></button></label><div class="units"></div><label>Soru sayısı <select id="count"></select></label><output></output><button class="primary">Oyunu başlat</button><button id="assign">📝 Ödev ver</button></section>');
+  view('<section><label>Sınıf <select id="grade"></select></label><label>Tema / Ünite <button id="all"></button></label><div class="units"></div><label>Soru sayısı <select id="count"></select></label><output></output><button class="primary">Oyunu başlat</button></section>');
   for(const g of grades)$('#grade').add(new Option(g.grade+'. sınıf',g.grade,false,g===grade));
   $('#grade').onchange=e=>{grade=grades.find(g=>g.grade===+e.target.value);units=new Set([grade.units[0]]);setup()};
   for(const n of [5,10,15,20,30])$('#count').add(new Option(n,n,false,n===count));
   $('#count').onchange=e=>count=+e.target.value;
   function paint(){
    $('#all').textContent=units.size===grade.units.length?'Seçimi temizle':'Tümünü seç';
-   $('.primary').disabled=$('#assign').disabled=!units.size;
+   $('.primary').disabled=!units.size;
    for(const b of $('.units').children)b.setAttribute('aria-pressed',units.has(+b.value));
   }
   for(const u of grade.units){
@@ -168,8 +178,8 @@ export async function open(owner,initialGrade,homework=null){
   $('#all').onclick=()=>{units=new Set(units.size===grade.units.length?[]:grade.units);paint()};
   paint();
   const start=assign=>prepare(assign).catch(()=>{if(dialog.open){setup();$('output').textContent='Sorular hazırlanamadı. Tekrar deneyin.'}});
-  $('.primary').onclick=()=>start(false);
-  $('#assign').onclick=()=>start(true);
+  $('.primary').onclick=()=>{if(!document.fullscreenElement)main.requestFullscreen?.().catch(()=>{});start(false)};
+
  }
  async function prepare(assign=false){
   stop();job=new AbortController();
@@ -259,6 +269,7 @@ export async function open(owner,initialGrade,homework=null){
   const sides=shuffle(cards.map((_,n)=>n%2));
   if(Math.random()<.5)sides.reverse();
   function question(){
+   if(!assigned)return classroomQuestion();
    playing?.pause();
    const target=cards[i],answer=assigned?target.answer:sides[i];
    const options=[target,cards[assigned?target.other:(i+1+Math.floor(Math.random()*(cards.length-1)))%cards.length]];
@@ -340,6 +351,54 @@ export async function open(owner,initialGrade,homework=null){
     check.textContent=i===cards.length-1?'Sonuçları gör':'Sonraki →';
    };
    listen();
+  }
+  function classroomQuestion(){
+   cancelRound?.();cancelFeedback?.();playing?.pause();
+   const target=cards[i],answer=sides[i];
+   const options=[target,cards[(i+1+Math.floor(Math.random()*(cards.length-1)))%cards.length]];
+   if(answer)options.reverse();
+   view('<div id="banner">Listen and choose<small id="topic"></small></div><div id="step"></div><div class="pair classroom-pair"></div><output aria-live="polite">Dinle ve doğru görseli seç.</output><footer><span id="countdown" role="timer">7 sn</span><button id="next" class="primary" hidden>Sonraki →</button><button id="menu">Ayarlar</button></footer>','DijiMedu');
+   $('#topic').textContent=titles.get(grade.grade+':'+target.unit)||grade.grade+'. sınıf · '+target.unit+'. ünite';
+   $('#step').textContent=(i+1)+' / '+cards.length;
+   const msg=$('output'),pair=$('.pair'),clock=$('#countdown'),next=$('#next');
+   const speaker=document.createElement('button');speaker.id='listen';speaker.type='button';speaker.textContent='🔊';speaker.setAttribute('aria-label','Kelimeyi dinle');
+   let resolved=false,interval,timeout,feedbackTimer,active=true;
+   playing=target.audio;
+   const buttons=options.map((w,n)=>{
+    const b=document.createElement('button');b.type='button';b.className='choice';b.setAttribute('aria-label',n?'B görseli':'A görseli');w.img.alt=n?'B görseli':'A görseli';
+    b.append(w.img,document.createElement('span'));b.lastChild.textContent=n?'B':'A';b.onclick=()=>reveal(n);return b;
+   });
+   pair.append(buttons[0],speaker,buttons[1]);
+   const cueFor=n=>effects[n===answer?0:1];
+   function listen(){try{target.audio.currentTime=0;target.audio.play().catch(()=>{if(!resolved)msg.textContent='Sesi açmak için ortadaki hoparlöre dokun.'})}catch{}}
+   function cleanup(){active=false;clearInterval(interval);clearTimeout(timeout);clearTimeout(feedbackTimer);target.audio.pause();for(const cue of effects){cue.onended=cue.onerror=null;cue.pause()}}
+   cancelRound=cleanup;
+   speaker.onclick=listen;$('#menu').onclick=setup;
+   const end=performance.now()+7000;
+   function tick(){const remaining=Math.max(0,end-performance.now()),sec=Math.ceil(remaining/1000);clock.textContent=sec+' sn';clock.classList.toggle('urgent',sec<=3);if(!remaining)reveal(-1)}
+   function reveal(n){
+    if(resolved||!active)return;
+    if(performance.now()>=end)n=-1;
+    resolved=true;clearInterval(interval);clearTimeout(timeout);
+    answers.push(n);if(n!==answer)mistakes.push(target);
+    for(const [k,b] of buttons.entries()){b.disabled=true;b.classList.add(k===answer?'good':k===n?'bad':'dim');b.lastChild.textContent=k===answer?'✓':k===n?'✕':b.lastChild.textContent}
+    msg.classList.add('answer-reveal');msg.textContent=(n===answer?'Doğru! ':n===-1?'Süre doldu! ':'Yanlış! ')+' · '+target.en+' — '+target.tr;
+    clock.hidden=true;next.hidden=false;next.disabled=true;next.textContent=i===cards.length-1?'Sonuçları gör':'Sonraki →';
+    target.audio.pause();
+    const cue=cueFor(n);let repeated=false;
+    function repeat(){if(!active||repeated)return;repeated=true;clearTimeout(feedbackTimer);cue.onended=cue.onerror=null;cue.pause();listen();next.disabled=false}
+    cue.onended=cue.onerror=repeat;feedbackTimer=setTimeout(repeat,850);try{cue.currentTime=0;cue.play().catch(repeat)}catch{repeat()}
+   }
+   next.onclick=()=>{
+    if(!resolved)return;cleanup();cancelRound=null;
+    if(++i<cards.length)return question();
+    view('<section><b></b><output></output><button id="again" class="primary">Yeniden oyna</button><button id="menu">Tema seçimine dön</button></section>','Tur tamamlandı');
+    $('section b').textContent=(cards.length-mistakes.length)+' / '+cards.length+' doğru';
+    $('output').textContent=mistakes.length?'Tekrar edelim • '+mistakes.map(w=>w.en).join(', '):'Hepsi doğru!';
+    if(mistakes.length>=2){const retry=document.createElement('button');retry.textContent='Yanlışları tekrar et';retry.onclick=()=>play(shuffle([...mistakes]));$('output').after(retry)}
+    $('#again').onclick=()=>play(shuffle([...cards]));$('#menu').onclick=setup;
+   };
+   interval=setInterval(tick,100);timeout=setTimeout(()=>reveal(-1),7000);listen();
   }
   async function finishAssignment(){
    view('<section><b></b><output></output><button class="primary">Teslim et</button><button id="return" hidden>Ödevlerime dön</button></section>','Tur tamamlandı');
