@@ -1,0 +1,129 @@
+import {createRichLoadGate} from './exam-rich-transport.mjs';
+import {selectBooklet,studentProjection,cydCapacity,cydScope,bookletScopeLabel} from './exam-rich-core.mjs';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const scopeLabel=b=>b.program==='cyd'&&b.profileType==='practice'?'Çalışma seti':'Senaryo';
+const scoreRows=rows=>{const chunks=[],size=rows.length<=8?rows.length:Math.ceil(rows.length/Math.ceil(rows.length/7));for(let i=0;i<rows.length;i+=size){const h=rows.slice(i,i+size).map((r,j)=>'S'+(i+j+1)+' / '+r.points);if(i+size>=rows.length)h.push('TOPLAM /100');chunks.push(table(h,[h.map(()=> '')]));}return chunks.join('');};
+const label=i=>String.fromCharCode(65+i);
+const table=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+export function validateAtlas(bank){
+ const atlas=bank.imageSheet;
+ if(!atlas||!Number.isInteger(atlas.width)||!Number.isInteger(atlas.height)||atlas.width<1||atlas.height<1||atlas.width>4096||atlas.height>4096||typeof bank.imageData!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(bank.imageData)||bank.imageData.length>5_000_000)throw Error('Görsel atlası geçersiz');
+ const bytes=Uint8Array.from(atob(bank.imageData.split(',')[1]),s=>s.charCodeAt(0));
+ if(bytes.length<24||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw Error('PNG atlası geçersiz');
+ const dv=new DataView(bytes.buffer);
+ if(dv.getUint32(16)!==atlas.width||dv.getUint32(20)!==atlas.height)throw Error('Atlas boyutu uyuşmuyor');
+ for(const [id,a] of Object.entries(atlas.assets||{})){
+  const r=a.rect;if(!/^img-\d{3,6}$/.test(id)||!Array.isArray(r)||r.length!==4||r.some(n=>!Number.isInteger(n))||r[0]<0||r[1]<0||r[2]<1||r[3]<1||r[0]+r[2]>atlas.width||r[1]+r[3]>atlas.height)throw Error('Görsel konumu geçersiz');
+ }
+ return bytes;
+}
+function pictures(bank,s){
+ const a=bank.imageSheet;return '<div class="picture-grid'+(s.ids.length===1?' single':'')+'">'+s.ids.map((id,j)=>{
+ const [x,y,w,h]=a.assets[id].rect;
+ return '<div><div class="crop" role="img" aria-label="Picture '+label(j)+'" style="aspect-ratio:'+w+'/'+h+';background-image:var(--sprite);background-size:'+a.width/w*100+'% '+a.height/h*100+'%;background-position:'+(a.width===w?0:x/(a.width-w)*100)+'% '+(a.height===h?0:y/(a.height-h)*100)+'%"></div><b>'+label(j)+'</b></div>'}).join('')+'</div>';
+}
+function source(bank,s){
+ if(s.type==='text')return '<div class="stimulus">'+esc(s.text)+'</div>';
+ if(s.type==='table')return table(s.head,s.rows);
+ if(s.type==='images')return '<p><b>'+esc(s.context)+'</b></p>'+pictures(bank,s);
+ return '<div class="cards">'+s.cards.map(([heading,...rest])=>'<div><b>'+esc(heading)+'</b><p>'+esc(rest.join('\n'))+'</p></div>').join('')+'</div>';
+}
+export function renderRichDocument(bank,selection,identity={},key=false){
+ let rows=selectBooklet(bank,selection);if(!key)rows=rows.map(studentProjection);
+ if(rows.some(r=>r.source.type==='images'))validateAtlas(bank);
+ const title=selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?' — CEVAP ANAHTARI':'');
+ return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>'+esc(title)+'</title><style>*{box-sizing:border-box}body{font:11pt/1.36 Arial,sans-serif;color:#202f38;background:#fff;max-width:800px;margin:20px auto;padding:0 18px}header{border-bottom:2px solid #37555c;padding-bottom:10px;text-align:center}h1{font-size:15pt;margin:3px 0}p{margin:6px 0;white-space:pre-line}h2{font-size:11pt;margin:0 0 7px}section{break-inside:avoid;margin:13px 0 16px}.stimulus,.cards>div{border:1px solid #9daeb0;background:#f6f8f8;padding:8px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.cards>div:only-child{grid-column:1/-1}.cards p{margin:4px 0}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #9daeb0;padding:5px;text-align:left;font-size:10pt}th{background:#edf1f1}.picture-grid{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:7px}.picture-grid.single{grid-template-columns:1fr}.picture-grid.single .crop{width:250px}.crop{width:84px;max-width:100%;margin:auto;background-repeat:no-repeat}.item{display:flex;gap:3px;margin:5px 0}.blank{flex:1;min-width:20px;border-bottom:1px dotted #687b80}.lines div{height:23px;border-bottom:1px dotted #687b80}.weight{font-size:9pt;margin-left:auto}.meta{font-size:10pt}.score td{height:20px}footer{font-size:9pt;border-top:1px solid #9daeb0}@page{size:A4;margin:13mm}@media print{body{margin:0;padding:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid}}</style><body'+(!key&&rows.some(r=>r.source.type==='images')?' style="--sprite:url('+bank.imageData+')"':'')+'><header><b>DijiMedu</b><h1>'+esc(title)+'</h1><p>2026–2027 · 1. Dönem 2. Yazılı · '+esc(bookletScopeLabel(bank,selection))+' · '+selection.version+'</p><p>'+esc(identity.school||'Okul: ...................................................................')+'</p>'+(identity.author?'<p class="meta">Öğretmen: '+esc(identity.author)+'</p>':'')+'</header>'+
+ (key?'<p class="meta">Eşdeğer doğru cevaplar kabul edilir. Alt madde puanları belirtilmiştir.</p>':'<p class="meta">Adı Soyadı: ................................................... Sınıf / Şube: ................. No: ...........</p><div class="score">'+scoreRows(rows)+'</div>')+
+ rows.map((r,i)=>'<section><h2>'+(i+1)+'. '+esc(r.title)+' ('+r.points+' puan)</h2>'+ (key?'<p class="meta">'+esc(r.code)+'</p>'+(r.teacherScript?'<p><b>Öğretmen okuma metni (öğrenciye verilmez):</b> '+esc(r.teacherScript)+'</p>':'')+r.items.map((a,j)=>'<p>'+(j+1)+') '+esc(a.answer)+' ['+a.points+']</p>').join('')+(r.model?'<p><b>Örnek yanıt:</b> '+esc(r.model)+'</p>':''):source(bank,r.source)+(r.kind==='write'?'<p>'+r.items.map(a=>esc(a.prompt)+' ['+a.points+']').join(' • ')+'</p><div class="lines">'+ '<div></div>'.repeat(r.responseLines||5)+'</div>':r.kind==='tablefill'?table(['Lesson time','Subject'],r.items.map(a=>[a.prompt,'................................................'])):r.items.map((a,j)=>'<div class="item">'+(j+1)+') '+esc(a.prompt)+(!a.prompt.includes('_____')?'<span class="blank"></span>':'')+'<span class="weight">['+a.points+']</span></div>').join('')))+'</section>').join('')+'<footer>Özgün DijiMedu öğretmen pilotu · İnceleme gerekli.</footer></body></html>';
+}
+// Output readiness is computed from actual selected groups, not a decorative label.
+export function inspectRichSelection(bank,selection){
+ const rows=selectBooklet(bank,selection),other=selectBooklet(bank,{...selection,version:selection.version==='A'?'B':'A'});
+ const signature=groups=>JSON.stringify(groups.map(g=>[g.code,g.points,g.items.length]));
+ const total=rows.reduce((n,g)=>n+g.points,0);
+ if(total!==100||other.reduce((n,g)=>n+g.points,0)!==100||signature(rows)!==signature(other))throw Error('A/B kazanım ve puan denkliği doğrulanamadı.');
+ return {groups:rows.length,items:rows.reduce((n,g)=>n+g.items.length,0),total,listening:rows.some(g=>g.kind==='listen')};
+}
+// The source data are provided only through an already-authorized teacher session,
+// or an administrator-selected local private package. No public bank is embedded.
+export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,admin=false,availablePrograms=[],requestBank=null}){
+ if(!isAuthorized()||!root)return;
+ root.hidden=false;root.innerHTML='<h2>Program ve kazanım seçimi</h2><p class="rich-subtitle">2026–2027 · 1. Dönem 2. Yazılı · Orta düzey · Öğretmen incelemesi gerekli</p><p class="state" role="status"></p>'+ (availablePrograms.length&&requestBank?'<div class="rich-source"><label>Ders programı<select class="remote-program"></select></label><button type="button" class="remote-load rich-primary">Sınav ayarlarına geç</button></div>':'')+ (admin?'<details class="rich-import"><summary>Yönetici · Özel pilot paketi</summary><label>Yerel özel JSON paketi<input class="import" type="file" accept=".json,application/json"></label></details>':'')+'<div class="rich-controls" hidden><div class="rich-settings-head"><h3>Sınav ayarları</h3><span>Orta · 1. Dönem 2. Yazılı</span></div><div class="rich-form-grid"><label>Sınıf<select class="grade"></select></label><label class="mode-label" hidden>Dağılım türü<select class="mode"><option value="common">Türkiye geneli – öneri setleri</option><option value="custom">Kazanımları kendim seçeyim</option><option value="official">Resmî il senaryosu</option></select></label><label class="province-label" hidden>İl<select class="province"></select></label><label class="scenario-label">Set / Senaryo<select class="scenario"></select></label><fieldset class="custom" hidden><legend>Kazanım dağılımı</legend><p>Her kod için soru grubu sayısını seçin (4–20 grup, A/B eş kapasite).</p><div class="counts"></div><p class="count-status" role="status"></p></fieldset><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label></div><div class="rich-summary" hidden aria-live="polite"><div><span>Soru grubu</span><strong class="summary-groups">—</strong></div><div><span>Alt madde / ölçüt</span><strong class="summary-items">—</strong></div><div><span>Toplam puan</span><strong class="summary-points">—</strong></div><div><span>A/B denkliği</span><strong class="summary-equivalent">—</strong></div></div><div class="rich-preview-box"><div class="rich-preview-head"><h3>Belge önizlemesi</h3><div class="rich-doc-switch" role="group" aria-label="Belge türü"><button type="button" data-doc="student" aria-pressed="true">Öğrenci kâğıdı</button><button type="button" data-doc="key" aria-pressed="false">Cevap anahtarı</button></div><select class="kind" hidden aria-label="Belge türü"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></div><div class="rich-output"><p class="output-help">Seçili belgeyi A4 olarak yazdırın veya düzenlenebilir Word dosyası alın.</p><div class="rich-output-actions"><button type="button" class="print rich-primary" disabled>PDF / Yazdır</button><button type="button" class="word" disabled>Word indir</button></div></div><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div></div>';
+ const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),word=$('.word'),mode=$('.mode'),province=$('.province'),custom=$('.custom'),counts=$('.counts');let bank=null,revision=0,valid=false;const gate=createRichLoadGate(isAuthorized);
+ const national=()=>bank?.program==='cyd'&&bank.profileType==='national';
+ function selection(){
+  const g=+grade.value,program=bank.program??'standard';
+  const m=national()?mode.value:undefined,profile= m==='official'?province.value:undefined;
+  const s=m==='custom'?'custom':+scenario.value;
+  const distribution=m==='custom'?Object.fromEntries([...counts.querySelectorAll('input')].map(x=>[x.dataset.code,Number(x.value)]).filter(([,n])=>n!==0)):
+    program==='cyd'?cydScope(bank,{grade:g,scenario:s,mode:m,provinceProfileId:profile}):
+    Object.fromEntries(Object.entries(catalog[g]).map(([code,[,n]])=>[code,n[5+s-1]]).filter(([,n])=>n>0));
+  return {grade:g,exam:2,scenario:s,version:version.value,level:'Orta',distribution,program,profileId:bank.profileId,mode:m,provinceProfileId:profile};
+ }
+ function render(){
+  revision++;valid=false;print.disabled=word.disabled=true;$('.rich-summary').hidden=true;
+  const isKey=kind.value==='key',docName=isKey?'Cevap anahtarı':'Öğrenci';
+  for(const b of root.querySelectorAll('[data-doc]'))b.setAttribute('aria-pressed',String(b.dataset.doc===kind.value));
+  print.textContent=docName+' PDF / Yazdır';word.textContent=docName+' Word indir';
+  if(!isAuthorized()||!bank){frame.removeAttribute('srcdoc');return}
+  try{const selected=selection(),summary=inspectRichSelection(bank,selected);
+   frame.srcdoc=renderRichDocument(bank,selected,identity(),isKey);valid=true;word.disabled=false;
+   $('.summary-groups').textContent=summary.groups;$('.summary-items').textContent=summary.items;$('.summary-points').textContent=summary.total+'/100';$('.summary-equivalent').textContent='Denk';$('.rich-summary').hidden=false;
+   status.textContent=(bank.program==='cyd'?'ÇYD · '+bookletScopeLabel(bank,selected)+' · ':'Standart İngilizce · ')+selected.grade+'. sınıf · '+selected.version+' kitapçığı · Öğretmen incelemesi gerekli.';
+  }catch(e){status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}
+ }
+ function configure(){
+  const g=grade.value,isNational=national();
+  $('.mode-label').hidden=!isNational;
+  if(isNational){
+   const profiles=Object.entries(bank.provincialProfiles||{}).filter(([,p])=>p.scenarios?.[g]);
+   const prev=province.value;
+   province.replaceChildren(...profiles.map(([id,p])=>new Option(p.province,id)));
+   if(profiles.some(([id])=>id===prev))province.value=prev;
+   mode.querySelector('option[value="official"]').disabled=!profiles.length;
+   if(mode.value==='official'&&!profiles.length)mode.value='common';
+   $('.province-label').hidden=mode.value!=='official';custom.hidden=mode.value!=='custom';$('.scenario-label').hidden=mode.value==='custom';
+   if(mode.value==='custom'){
+    counts.replaceChildren(...Object.entries(cydCapacity(bank,+g)).map(([code,max])=>{
+     const label=document.createElement('label'),input=document.createElement('input');
+     label.textContent=code+' (en çok '+max+') ';input.type='number';input.min='0';input.max=String(max);input.step='1';input.value='0';input.dataset.code=code;
+     input.addEventListener('input',()=>{const n=[...counts.querySelectorAll('input')].reduce((a,x)=>a+(Number(x.value)||0),0);$('.count-status').textContent=n+' grup seçildi (4–20).';render()});
+     label.append(input);return label;
+    }));
+    const first=Object.values(bank.scenarios[g]||{})[0]||{};
+    for(const input of counts.querySelectorAll('input'))input.value=String(first[input.dataset.code]||0);
+    $('.count-status').textContent=Object.values(first).reduce((a,n)=>a+n,0)+' grup seçildi (4–20).';
+   }else{
+    const scopes=mode.value==='official'?bank.provincialProfiles[province.value]?.scenarios?.[g]:bank.scenarios[g];
+    scenario.replaceChildren(...Object.keys(scopes||{}).map(s=>new Option((mode.value==='official'?'Senaryo ':'Öneri seti ')+s,s)));
+   }
+  }else{
+   $('.province-label').hidden=true;custom.hidden=true;$('.scenario-label').hidden=false;
+   scenario.replaceChildren(...Object.keys(bank.scenarios[g]||{}).map(s=>new Option(scopeLabel(bank)+' '+s,s)));
+  }
+  render();
+ }
+ function load(value){
+  if(!isAuthorized()||!value||value.term!==1||value.exam!==2||value.status!=='editorial-draft'||!Array.isArray(value.groups)||value.groups.length>3000||!value.scenarios)throw Error('Pilot paketi geçersiz');
+  if(!['standard','cyd'].includes(value.program??'standard'))throw Error('Program geçersiz');if(value.groups.some(g=>g.source?.type==='images'))validateAtlas(value);bank=value;mode.value='common';grade.replaceChildren(...Object.keys(bank.scenarios).filter(g=>bank.program==='cyd'?[5,6,7,8].includes(+g):catalog[g]).map(g=>new Option(g+'. sınıf',g)));if(!grade.options.length)throw Error('Sınıf bulunamadı');ctrl.hidden=false;configure();
+ }
+ function clear(){revision++;valid=false;bank=null;ctrl.hidden=true;$('.rich-summary').hidden=true;frame.removeAttribute('srcdoc');print.disabled=word.disabled=true;}
+ const remote=$('.remote-program'),remoteLoad=$('.remote-load');
+ if(remote&&remoteLoad){
+  remote.replaceChildren(...availablePrograms.map(p=>new Option(p==='cyd'?'Çoklu Yabancı Dil (ÇYD)':'Standart İngilizce',p)));
+  remote.onchange=()=>{gate.invalidate();clear();status.textContent='Program seçildi; özel havuzu getir düğmesine basın.'};
+  remoteLoad.onclick=async()=>{
+   let ticket;try{ticket=gate.begin();clear();status.textContent='Yetki ve özel havuz kontrol ediliyor…';const value=await requestBank(remote.value);if(!gate.current(ticket))return;load(value)}
+   catch(e){if(ticket===undefined||gate.current(ticket)){clear();status.textContent=e.message}}
+  };
+ }
+ frame.onload=()=>{print.disabled=!isAuthorized()||!bank||!valid||!frame.hasAttribute('srcdoc')};
+ print.onclick=()=>{if(isAuthorized()&&bank&&valid&&!print.disabled&&frame.hasAttribute('srcdoc'))frame.contentWindow.print()};
+ word.onclick=async()=>{if(!isAuthorized()||!bank||!valid||word.disabled)return;word.disabled=true;const ticket=revision;try{const selected=selection(),isKey=kind.value==='key',loaded=bank,documentIdentity=identity();const {buildRichDocx}=await import('./exam-rich-word.mjs');if(!isAuthorized()||bank!==loaded||ticket!==revision||!valid)return;const blob=buildRichDocx(loaded,selected,documentIdentity,isKey),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='DijiMedu-'+(selected.program==='cyd'?'CYD-':'')+selected.grade+(selected.mode==='custom'?'-Ozel':'-S'+selected.scenario)+'-'+selected.version+(isKey?'-Anahtar':'-Ogrenci')+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){status.textContent=e.message}finally{if(ticket===revision)word.disabled=!isAuthorized()||!bank||!valid}};
+ for(const b of root.querySelectorAll('[data-doc]'))b.onclick=()=>{kind.value=b.dataset.doc;render()};
+ grade.onchange=mode.onchange=province.onchange=configure;scenario.onchange=version.onchange=kind.onchange=render;
+ if(admin)$('.import').onchange=async e=>{let ticket;try{const f=e.target.files[0];if(!f||f.size>8_000_000||!isAuthorized())throw Error('Dosya yok veya çok büyük');ticket=gate.begin();clear();const value=JSON.parse(await f.text());if(!gate.current(ticket))return;load(value);}catch(err){if(ticket===undefined||gate.current(ticket)){clear();status.textContent=err.message}}finally{e.target.value=''}};
+ if(initialBank)try{load(initialBank)}catch(e){status.textContent=e.message}
+ else status.textContent=remote?'Sunucudaki programı seçerek yetkili özel havuzu getirin.':admin?'Yalnız yönetici: özel havuz paketini seçin.':'Bu pilot için henüz özel havuz yayınlanmadı.';
+ const dispose=()=>{gate.dispose();clear();root.hidden=true;root.replaceChildren()};dispose.refresh=()=>{if(bank)render()};return dispose;
+}

@@ -9,9 +9,20 @@ input,textarea,select,label{min-width:0;max-width:100%}label{display:flex;flex-d
 summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wrap:anywhere}article label{margin:6px 0}table{border-collapse:collapse;margin:8px 0}td{border:1px solid #8794a6;padding:5px}select{width:100%}small{display:block}button{font-size:14px}
 @media print{article{padding:3mm 0}body{font-size:11pt}.line{height:8mm}h2{font-size:14pt}td{padding:2px}}
 </style>
-<main><header><small>DİJİ MEDU • ÖĞRETMEN PREMIUM PRO</small><h1>Akıllı Sınav Üretici</h1>2026–2027 · 1. dönem İngilizce</header>
-<section><div class="row">
-<label>Okul<input id="school" maxlength="65" placeholder="Okul adı"></label><label>Öğretmen<input id="author" maxlength="48"></label>
+<link rel="stylesheet" href="exam-dashboard.css">
+<main id="examWorkspace">
+<header class="exam-hero"><div class="exam-brand"><span class="exam-brandmark" aria-hidden="true">DM</span><span>DijiMedu</span><span class="exam-plan">Premium Pro</span></div><div class="exam-year"><strong>2026–2027</strong>1. Dönem · İngilizce</div></header>
+<section id="examHome" class="exam-home"><div class="exam-intro"><h1>Akıllı Sınav Üretici</h1><p>Müfredata uygun çalışmalarınızı hazırlayın, düzenleyin ve öğrenci veya öğretmen belgesi olarak alın.</p></div>
+<h2>Ne hazırlamak istersiniz?</h2>
+<div class="exam-card-grid">
+<button type="button" class="exam-card exam-feature" data-exam-route="rich" disabled><span class="exam-card-mark" aria-hidden="true">▤</span><span><span class="exam-card-kicker">Standart İngilizce / ÇYD</span><strong>Gelişmiş yazılı</strong><span class="exam-card-description">Zengin soru grupları, kazanım dağılımları, A/B kitapçık ve ayrı cevap anahtarı.</span></span><span class="exam-card-action">Sınav oluştur <span aria-hidden="true">→</span></span></button>
+<button type="button" class="exam-card" data-exam-route="listen" disabled><span class="exam-card-mark" aria-hidden="true">♫</span><span><strong>Dinleme</strong><span class="exam-card-description">Dinleme metni, soru ve öğretmen puanlama ölçütleri.</span></span><span class="exam-card-action">Hazırla <span aria-hidden="true">→</span></span></button>
+<button type="button" class="exam-card" data-exam-route="speak" disabled><span class="exam-card-mark" aria-hidden="true">☷</span><span><strong>Konuşma</strong><span class="exam-card-description">Konuşma görevleri ve değerlendirme ölçütleri.</span></span><span class="exam-card-action">Hazırla <span aria-hidden="true">→</span></span></button>
+<button type="button" class="exam-card exam-card-quick" data-exam-route="written" disabled><span class="exam-card-mark" aria-hidden="true">≡</span><span><strong>Düzenlenebilir yazılı</strong><span class="exam-card-description">Mevcut sınav aracı · Soruları ve puanları tek tek düzenleyin.</span></span><span class="exam-card-action">Aç <span aria-hidden="true">→</span></span></button>
+</div><p id="examAccess" class="exam-access" role="status">Yetkili öğretmen oturumu bekleniyor.</p></section>
+<section class="exam-identity"><h2>Belge bilgileri</h2><label>Okul adı<input id="school" maxlength="65" placeholder="Okul adı (isteğe bağlı)"></label><label>Öğretmen adı<input id="author" maxlength="48" placeholder="Öğretmen adı (isteğe bağlı)"></label></section>
+<div id="examToolbar" class="exam-toolbar" hidden><button id="examBack" type="button">← Sınav türleri</button><h2 id="examRouteTitle"></h2></div>
+<div id="examLegacy" hidden><section class="exam-editor"><h3 class="exam-editor-heading">Sınav ayarları</h3><div class="row">
 <label>Sınıf<select id="grade"></select></label>
 <label>Çalışma<select id="mode"><option>Yazılı provası</option><option>Dinleme</option><option>Konuşma</option></select></label>
 </div><div class="row" id="written">
@@ -33,14 +44,14 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 <nav><button id="shuffle">Yeni set</button><button id="toggle">Yanıtları göster</button><button id="save">Taslağı indir</button><label>Taslağı aç<input type="file" id="restore" accept=".json"></label></nav>
 <div class="row"><b id="status" aria-live="polite"></b></div>
 <nav><button class="primary" id="student">Öğrenci PDF / Yazdır</button><button id="teacher">Anahtar PDF / Yazdır</button><button id="word">Öğrenci Word</button><button id="answers">Anahtar Word</button></nav>
-<div id="cloud"></div></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
-<script src="vendor/lamejs-1.2.7.js"></script><script src="exam-recording.js"></script><script src="exam-catalog.js"></script><script src="exam-word.js"></script>
+<div id="cloud"></div></section><div id="items"></div></div><div id="examRich" hidden><section id="richPilot" hidden></section></div></main><div class="paper"></div><div class="key"></div>
+<script src="vendor/lamejs-1.2.7.js"></script><script src="exam-recording.js"></script><script src="exam-catalog.js"></script><script src="exam-word.js"></script><script src="exam-dashboard.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),val=id=>$('#'+id).value,esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const grade=$('#grade'),scenario=$('#scenario'),mode=$('#mode');
 for(const g of Object.keys(catalog))grade.add(new Option(g+'. sınıf',g));
-let rows=[],visible=false,sets={},approved=[],admin=false;
+let rows=[],visible=false,sets={},approved=[],admin=false,richAccess=false,richDispose=null;
 const index=()=>5*(+val('exam')-1)+scenario.selectedIndex;
 const dist=()=>catalog[grade.value];
 const oral=()=>mode.selectedIndex;
@@ -98,6 +109,9 @@ function reset(){
  openSet();
 }
 let practice=window.demoPractice;
+let dashboardReady=!!practice,remoteReady=false;
+const dashboard=window.DMExamDashboard.mount($('#examWorkspace'),{canUse:()=>dashboardReady&&!!practice&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),canRich:()=>richAccess&&typeof richDispose==='function',onLeave:()=>{window.examRecording?.reset();window.speechSynthesis?.cancel()},onLegacy:route=>{const index={written:0,listen:1,speak:2}[route];if(index!==mode.selectedIndex){if(Object.values(sets).flat().some(r=>r.edited)&&!confirm('Sınav türü değişince düzenlenmiş sorular yenilenir. Devam edilsin mi?'))return false;mode.selectedIndex=index;customCounts=null;reset()}return true}});
+for(const id of ['school','author'])$('#'+id).addEventListener('input',()=>richDispose?.refresh?.());
 // The department distribution is a separate, explicitly confirmed practice blueprint.
 let customCounts=null;
 const distribution=code=>customCounts?(customCounts[code]||0):dist()[code][1][index()];
@@ -200,7 +214,7 @@ function render(){
  check();
 }
 grade.onchange=$('#exam').onchange=()=>{customCounts=null;configure()};
-mode.onchange=scenario.onchange=()=>{customCounts=null;reset()};
+mode.onchange=()=>{const route=['written','listen','speak'][mode.selectedIndex];if(dashboard.route!=='home')$('#examRouteTitle').textContent={written:'Düzenlenebilir yazılı',listen:'Dinleme sınavı',speak:'Konuşma sınavı'}[route];customCounts=null;reset()};scenario.onchange=()=>{customCounts=null;reset()};
 $('#version').onchange=openSet;
 let previousLevel=1;
 $('#difficulty').onchange=()=>{
@@ -260,10 +274,11 @@ async function sync(action='list',payload={},initial=null){
  if(parent===window||typeof window.bankRequest!=='function')return;
  try{
  const data=initial||await window.bankRequest(action,payload);
+ if(data?.ok!==true||!Array.isArray(data.items))throw Error('Yetki veya özel banka geçersiz');
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
  $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+['Kolay','Orta','Zor'][x.level]+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
- if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=false);configure();}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
- }catch{$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
+ if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,admin,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ }catch{richAccess=false;richDispose?.();richDispose=null;dashboard.update({remote:false});$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
 }
-if(practice)configure();else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=true)}
+if(practice){configure();dashboard.update()}else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=true);dashboard.update()}
 </script></html>

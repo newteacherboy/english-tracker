@@ -204,7 +204,7 @@ function dmCanCreateContent(teacherToken=token()){
 }
 async function dmExamRequest(ownerToken,operation,payload={}){
  const publishable="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54ZnFsdXR1bHhxenFnd2V3c3NkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTA2ODM2MjgsImV4cCI6MjEwNjI1OTYyOH0.6WX6N5OSqtag0i5lCK_T_Pd1q8RhtqROv5HheDS4iIM";
- const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_exam_bank',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},body:JSON.stringify({credential:ownerToken,operation,payload})});
+ const response=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/dm_exam_bank',{method:'POST',headers:{apikey:publishable,Authorization:'Bearer '+publishable,'Content-Type':'application/json'},cache:'no-store',body:JSON.stringify({credential:ownerToken,operation,payload})});
  const result=await response.json();
  if(!response.ok||!result.ok)throw Error(result.error==='premium'?'Öğretmen Premium Pro üyeliği gerekli.':'Sınav havuzuna erişilemedi.');
  return result;
@@ -385,9 +385,13 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
      try{
      const child=frame.contentWindow;
      if(!isOwner()||child.location.href!==url)return;
+     const examSessionActive=()=>isOwner()&&dialog.open&&frame.isConnected&&child.location.href===url;
+     child.bankAuthorized=examSessionActive;
      child.bankRequest=async(operation,payload)=>{
-      if(!isOwner()||!dialog.open||!frame.isConnected||child.location.href!==url)throw Error('Oturum kapandı');
-      return dmExamRequest(ownerToken,operation,payload);
+      if(!examSessionActive())throw Error('Oturum kapandı');
+      const result=await dmExamRequest(ownerToken,operation,payload);
+      if(!examSessionActive())throw Error('Oturum kapandı');
+      return result;
      };
      if(materialIdentity){if(materialIdentity.showLogo&&materialIdentity.logo)child.schoolLogo=materialIdentity.logo;const fields=child.document;const school=fields.getElementById('school'),author=fields.getElementById('author');if(school&&materialIdentity.showSchool&&!school.value)school.value=materialIdentity.school.slice(0,65);if(author&&materialIdentity.showTeacher&&!author.value)author.value=materialIdentity.teacher.slice(0,48);}
      if(typeof child.sync!=='function')throw Error('Sınav modülü yüklenemedi.');
