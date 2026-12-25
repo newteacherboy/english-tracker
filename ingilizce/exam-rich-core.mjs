@@ -17,7 +17,7 @@ function sourceValid(s) {
 export function validateGroup(g) {
  if (!g || !str(g.id,100) || !Number.isInteger(g.grade) || g.grade<5 || g.grade>12 ||
    !str(g.code,40) || !['A','B'].includes(g.version) || !['Kolay','Orta','Zor'].includes(g.level) ||
-   !kinds.has(g.kind) || !str(g.title,300) || !sourceValid(g.source) ||
+   !kinds.has(g.kind) || (g.responseLines!==undefined&&(g.kind!=='write'||!Number.isInteger(g.responseLines)||g.responseLines<3||g.responseLines>12)) || !str(g.title,300) || !sourceValid(g.source) ||
    !Number.isInteger(g.points) || g.points<1 || g.points>100 ||
    !Array.isArray(g.items) || g.items.length<1 || g.items.length>20 ||
    !g.items.every(i=>str(i.prompt,500)&&str(i.answer,1500)&&Number.isInteger(i.points)&&i.points>0) ||
@@ -37,7 +37,7 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
   const pool=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
   if(new Set(pool.map(g=>g.id)).size!==pool.length)fail('Duplicate group ID');
   const selected=active.flatMap(([code,n])=>pool.filter(g=>g.code===code).slice(0,n));
-  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||selected.length<5||selected.length>8||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
+  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||selected.length<4||selected.length>8||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
   const base=Math.floor(25/selected.length), extra=25%selected.length;
   const rank=g=>g.kind==='write'?0:g.code.endsWith('.R3')?1:2;
   const priority=selected.map((_,i)=>i).sort((a,b)=>rank(selected[a])-rank(selected[b])||a-b);
@@ -62,6 +62,6 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
 export function studentProjection(group) {
  const g=validateGroup(group);
  return {id:g.id,grade:g.grade,code:g.code,version:g.version,level:g.level,points:g.points,title:g.title,kind:g.kind,source:g.source.type==='text'?{type:'text',text:g.source.text}:g.source.type==='cards'?{type:'cards',cards:g.source.cards}:g.source.type==='table'?{type:'table',head:g.source.head,rows:g.source.rows}:{type:'images',ids:g.source.ids,context:g.source.context},
- items:g.items.map(({prompt,points})=>({prompt,points}))};
+ ...(g.responseLines===undefined?{}:{responseLines:g.responseLines}),items:g.items.map(({prompt,points})=>({prompt,points}))};
 }
 
