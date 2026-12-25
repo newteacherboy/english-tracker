@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {renderRichDocument,validateAtlas} from '../ingilizce/exam-rich-ui.mjs';
+import {renderRichDocument,validateAtlas,inspectRichSelection} from '../ingilizce/exam-rich-ui.mjs';
 import {buildRichDocx} from '../ingilizce/exam-rich-word.mjs';
 const distribution=Object.fromEntries(Array.from({length:5},(_,i)=>['ENG.5.1.R'+(i+1),1]));
 const bank={term:1,exam:2,scenarios:{5:{1:distribution}},groups:Object.keys(distribution).map((code,i)=>({id:'fixture-'+i,grade:5,code,version:'A',level:'Orta',points:20,title:'Fixture title',kind:'read',source:{type:'text',text:'Fixture <script>alert(1)</script>'},items:Array.from({length:4},()=>({prompt:'Fixture question',answer:'KEY_SECRET',points:5}))}))};
@@ -27,3 +27,5 @@ test('national and custom document labels never claim an official central scenar
  const official=renderRichDocument(national,{...s,mode:'official',provinceProfileId:'p'});
  assert.ok(official.includes('Fixture Province'));assert.ok(official.includes('Resmî il senaryosu'));assert.ok(!official.includes('Türkiye geneli'));
 });
+
+test('output readiness requires both forms and actual 100 point scope',()=>{const both={...bank,groups:bank.groups.flatMap(g=>['A','B'].map(version=>({...g,id:g.id+version,version})))};assert.deepEqual(inspectRichSelection(both,selection),{groups:5,items:20,total:100,listening:false});assert.throws(()=>inspectRichSelection(bank,selection));});
