@@ -14,3 +14,19 @@ test('scope, distribution, total and source validation fail closed',()=>{
  assert.throws(()=>validateGroup({...sample,points:99}));
  assert.throws(()=>validateGroup({...sample,source:{type:'html',text:'not supported'}}));
 });
+
+test('multi-scenario booklet uses verified distribution and opaque image IDs',()=>{
+ const distribution=Object.fromEntries(Array.from({length:6},(_,i)=>['ENG.5.1.R'+(i+1),1]));
+ const groups=Object.keys(distribution).map((code,i)=>({...sample,id:'fixture-'+i,code,points:20,
+   kind:i===0?'write':'read',model:i===0?'Fixture model':null,
+   source:i===1?{type:'images',ids:['img-001'],context:'Fixture picture',answer:'hidden'}:{type:'text',text:'Fixture'},
+   items:Array.from({length:4},()=>({prompt:'Fixture prompt',answer:'Fixture solution',points:5}))}));
+ const multi={term:1,exam:2,scenarios:{5:{2:distribution}},groups,imageSheet:{assets:{'img-001':{}}}};
+ const opts={...selection,scenario:2,distribution};
+ const rows=selectBooklet(multi,opts);
+ assert.deepEqual(rows.map(g=>g.points),[20,16,16,16,16,16]);
+ assert.equal(rows.reduce((n,g)=>n+g.points,0),100);
+ assert.equal(studentProjection(rows[1]).source.answer,undefined);
+ assert.throws(()=>selectBooklet({...multi,imageSheet:{assets:{}}},opts));
+ assert.throws(()=>validateGroup({...groups[1],source:{type:'images',ids:['answer-name'],context:'Fixture'}}));
+});
