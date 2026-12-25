@@ -30,3 +30,15 @@ test('multi-scenario booklet uses verified distribution and opaque image IDs',()
  assert.throws(()=>selectBooklet({...multi,imageSheet:{assets:{}}},opts));
  assert.throws(()=>validateGroup({...groups[1],source:{type:'images',ids:['answer-name'],context:'Fixture'}}));
 });
+test('all five to eight group schedules distribute exactly 100 points',()=>{
+ for(const count of [5,6,7,8]){
+  const distribution=Object.fromEntries(Array.from({length:count},(_,i)=>['ENG.5.1.R'+(i+1),1]));
+  const groups=Object.keys(distribution).map((code,i)=>({...sample,id:'fixture-'+i,code,points:20,kind:i===count-1?'write':'read',model:i===count-1?'model':null,
+    items:Array.from({length:4},()=>({prompt:'Fixture',answer:i===count-1?'5: full; 3: partial; 0: none':'solution',points:5}))}));
+  const multi={term:1,exam:2,scenarios:{5:{5:distribution}},groups};
+  const rows=selectBooklet(multi,{...selection,scenario:5,distribution});
+  assert.equal(rows.reduce((n,g)=>n+g.points,0),100);
+  assert.ok(rows.every(g=>g.items.reduce((n,i)=>n+i.points,0)===g.points));
+  assert.ok(rows.at(-1).items[0].answer.startsWith(rows.at(-1).items[0].points+':'));
+ }
+});
