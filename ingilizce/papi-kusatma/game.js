@@ -9,9 +9,11 @@ const colors=['#147afe','#ed3457'], keys=['1234','qwer','asdf','zxcv']
 const arenas=['Çam Vadisi','Buz Geçidi','Lav Kalesi']
 let b,level,hp,max,units,fx=[],age=0,mode,players=[],state,bank=[],pool=[],stage=1,origin,busy=false,active=false,quiet=false,lastImpact=-500
 const online=()=>!classroom&&!demo
-const sounds=[6,5,4].map(i=>new Audio(i+'.mp3'))
+const sounds=[null,5,4].map(i=>i?new Audio(i+'.mp3'):null);let audioCtx;
+function softChime(){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audioCtx??=new A();audioCtx.resume().catch(()=>{});const t=audioCtx.currentTime;[523.25,659.25].forEach((f,i)=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),a=t+i*.045;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(.001,a);g.gain.exponentialRampToValueAtTime(.045,a+.025);g.gain.exponentialRampToValueAtTime(.001,a+.2);o.connect(g).connect(audioCtx.destination);o.start(a);o.stop(a+.21)})}catch{}}
 function sound(i){
  if(quiet)return
+ if(i===0){softChime();return}
  if(i===2){if(performance.now()-lastImpact<260)return;lastImpact=performance.now()}
  const a=sounds[i];a.volume=[.78,.45,.22][i];a.currentTime=0;a.play().catch(()=>{})
 }
@@ -22,7 +24,7 @@ document.addEventListener('contextmenu',e=>{if(classroom)e.preventDefault()})
 function options(id,rows){$(id).replaceChildren(...rows.map(([v,t])=>new Option(t,v)))}
 function loadUnits(){
  const g=+$('grade').value
- options('unit',[[0,'Tüm üniteler'],...bank.filter(a=>a[0]===g).map(([,u,t])=>[u,u+'. ünite'+(t?' · '+t:'')])])
+ const box=$('unit');box.replaceChildren();for(const [,u,t] of bank.filter(a=>a[0]===g)){const b=document.createElement('button');b.type='button';b.dataset.unit=u;b.textContent=u+'. ünite'+(t?' · '+t:'');b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));box.append(b)}
 }
 $('grade').onchange=loadUnits
 function collect(rows){
@@ -70,6 +72,8 @@ async function home(){
  }catch(e){problem(e)}
 }
 $('start').onclick=async()=>{
+ if(classroom&&!document.fullscreenElement&&!parent.document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
+ if(classroom&&!quiet)softChime();
  $('start').disabled=true;$('error').textContent='';$('retry').hidden=true
  mode=classroom?+$('count').value:1
  try{
@@ -77,14 +81,14 @@ $('start').onclick=async()=>{
    state=await rpc(state.run&&!state.result?{op:'finish',run:state.run}:{op:'start',run:crypto.randomUUID()})
    b=state.b
   }else{
-   const g=classroom?+$('grade').value:stage,u=classroom?+$('unit').value:0
-   pool=(demo||bank).filter(a=>a[0]===g&&(!u||a[1]===u)).flatMap(a=>a[3])
+   const g=classroom?+$('grade').value:stage,selected=classroom?[...$('unit').querySelectorAll('[aria-pressed=true]')].map(b=>+b.dataset.unit):[];
+   pool=(demo||bank).filter(a=>a[0]===g&&(!selected.length||selected.includes(a[1]))).flatMap(a=>a[3])
    deck(pool)
    b=battle(classroom?1+3*$('arena').selectedIndex:stage,mode)
   }
   level=b.level;max=b.max;fx=[];origin=performance.now()-b.tick*50
   $('game').hidden=false;$('home').hidden=true
-  $('stage').textContent=arenas[level]+' · '+(classroom?$('grade').selectedOptions[0].text+' / '+$('unit').selectedOptions[0].text:'Bölüm '+b.stage)
+  $('stage').textContent=arenas[level]+' · '+(classroom?$('grade').selectedOptions[0].text+' / '+([...$('unit').querySelectorAll('[aria-pressed=true]')].map(b=>b.dataset.unit).join(', ')||'Tüm')+' üniteler':'Bölüm '+b.stage)
   $('blue').textContent=classroom?'Mavi':'Sen';$('red').textContent=classroom?'Kırmızı':'Papi'
   $('tip').textContent=['Her doğru cevap bir asker çıkarır.','Buz birlikleri rakiplerini yavaşlatır.','Alev birlikleri çevredeki askerlere de vurur.'][level]
   const c=$('cards');c.className=mode===1?'solo':mode===4?'four':'';c.style.gridTemplateColumns='repeat('+mode+',minmax(0,1fr))';c.replaceChildren()

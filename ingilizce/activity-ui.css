@@ -1113,3 +1113,23 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
  font:inherit;font-weight:800;cursor:pointer;
 }
 #ggStudentGamesNotice button:focus-visible{outline:3px solid #462184;outline-offset:3px}
+
+/* Original illustrated classroom emblems: existing Papi mascot + game motifs. */
+.gg-cover.gg-game-logo{position:relative!important;display:grid!important;place-items:center;overflow:hidden;isolation:isolate;border:2px solid #ffffffa8;border-radius:20%!important;box-shadow:inset 0 0 10px #fff4,0 3px 7px #1c325e35}
+.gg-game-logo img{position:absolute!important;width:69%!important;height:80%!important;object-fit:contain!important;bottom:0;left:15%;z-index:2;filter:drop-shadow(0 3px 3px #13204470)}
+.gg-gol-logo{background:linear-gradient(160deg,#1752ba,#1b92cc 42%,#249742 43%,#10552d)!important}
+.gg-logo-field{position:absolute;width:92%;height:40%;bottom:-5%;border:2px solid #e8ffdc99;transform:perspective(50px) rotateX(33deg);background:repeating-linear-gradient(90deg,#8fd65c33 0 14%,#0000 14% 28%)}
+.gg-logo-ball{position:absolute;z-index:3;bottom:3%;right:3%;font-size:clamp(18px,3vw,34px);line-height:1;filter:drop-shadow(0 2px 2px #092a26ad)}
+.gg-balon-logo{background:radial-gradient(circle at 50% 15%,#bca1ff,#5144a8 50%,#272655)!important}
+.gg-balon-logo i{position:absolute;width:32%;height:46%;top:7%;left:8%;border-radius:50% 50% 47% 47%;background:radial-gradient(circle at 32% 22%,#e5fbff,#29c5fc 35%,#1267b5 85%);transform:rotate(-15deg);z-index:3;box-shadow:0 3px 6px #2b245d88}
+.gg-balon-logo i:last-child{left:auto;right:7%;top:15%;background:radial-gradient(circle at 32% 22%,#fff7c0,#ff994c 45%,#c24d28 85%);transform:rotate(15deg)}
+.gg-balon-logo i:after{content:"";position:absolute;top:99%;left:45%;width:1px;height:40%;background:#fff}
+.gg-listen-logo{background:radial-gradient(circle at 50% 30%,#bff9ff,#4db8e8 65%,#1d6fc7)!important}
+.gg-listen-logo i{position:absolute;z-index:3;left:15%;top:6%;width:70%;height:65%;border:5px solid #263c83;border-bottom:0;border-radius:55% 55% 12% 12%}
+.gg-listen-logo i:before,.gg-listen-logo i:after{content:"";position:absolute;top:54%;width:22%;height:65%;border-radius:8px;background:#33479d;box-shadow:inset 0 0 4px #cddcfd}
+.gg-listen-logo i:before{left:-14%}.gg-listen-logo i:after{right:-14%}
+.gg-listen-logo span{position:absolute;z-index:4;bottom:4%;right:4%;background:#138b60;color:white;border:2px solid white;border-radius:50%;width:30%;aspect-ratio:1;display:grid;place-items:center;font-size:clamp(11px,2vw,24px)}
+
+#pcUnitChips:not([hidden]),#wwUnitChips:not([hidden]){display:flex;flex-wrap:wrap;gap:5px;max-height:24vh;overflow:auto}
+#pcUnitChips button,#wwUnitChips button{font:inherit;color:#203752;background:#edf6ff;border:1px solid #a0b7c8;border-radius:9px;padding:8px;cursor:pointer;touch-action:manipulation}
+#pcUnitChips button[aria-pressed=true],#wwUnitChips button[aria-pressed=true]{background:#155ab0;color:white;border-color:#155ab0}

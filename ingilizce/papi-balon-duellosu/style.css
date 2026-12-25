@@ -224,3 +224,31 @@ body.in-game .arena{touch-action:none}
   .team-mode .arena{--question-row:34px;--detail-row:23px;--choice-row:29px;--player-row:20px;--panel-gap:3px}
   .team-mode .team-player .answer{padding:2px}
 }
+
+/* Smartboard: two independent balloons above two equally wide question zones. */
+.in-game .app{width:100%;max-width:none;height:100dvh;min-height:0;padding:clamp(6px,1.1vh,18px);gap:clamp(4px,.8vh,10px)}
+.in-game .arena{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(100px,1fr) minmax(0,1.15fr);min-height:0;flex:1}
+.in-game .center{grid-row:1;grid-column:1/-1;align-items:center;padding:0;z-index:1}
+.in-game .mascot{width:min(13vw,19vh,165px)}
+.in-game .side{grid-row:2;padding:5px;min-height:0;justify-content:stretch;z-index:3}
+.in-game .side[data-team="0"]{grid-column:1}.in-game .side[data-team="1"]{grid-column:2}
+.in-game:not(.team-mode) .side-top{position:static;font-size:clamp(13px,2.2vh,24px)}
+.in-game:not(.team-mode) .panel{flex:1;min-height:0;justify-content:space-evenly}
+.in-game:not(.team-mode) .answer{min-height:clamp(40px,8vh,86px);font-size:clamp(16px,2.3vw,36px)}
+.in-game:not(.team-mode) .prompt{font-size:clamp(21px,3vw,48px)}
+.in-game .balloon-place{top:22%;width:min(12vw,16vh,165px);left:24%}
+.in-game .balloon-track.right .balloon-place{left:76%}
+.blue-track .balloon{background:radial-gradient(ellipse at 28% 18%,#f3ffffaa,transparent 25%),radial-gradient(ellipse at 34% 23%,#8cf5ff,#22b8ee 48%,#145cbb 82%,#12396e)}
+.blue-track .balloon:after{background:#145cbb}
+.orange-track .balloon{background:radial-gradient(ellipse at 28% 18%,#fff4d5aa,transparent 25%),radial-gradient(ellipse at 34% 23%,#ffe5ab,#ff9d3e 48%,#ca4b23 82%,#86302c)}
+.orange-track .balloon:after{background:#ca4b23}
+.in-game .team-player .panel{grid-template-rows:minmax(0,1fr) minmax(0,.65fr) minmax(0,2fr)}
+.in-game .team-player .options{grid-template-rows:repeat(2,minmax(0,1fr))}
+.in-game .team-player .answer{font-size:clamp(13px,1.65vw,28px)}
+.in-game .team-hint{display:flex;justify-content:center;align-items:center}
+.in-game .round{font-size:clamp(20px,3.7vh,42px);font-variant-numeric:tabular-nums;color:#fff}
+.exit-top{background:#a82541;border-color:#ffb0bb;font-weight:900}
+.burst-flash{position:absolute;left:var(--x);top:var(--y);width:90vmin;height:90vmin;border-radius:50%;background:radial-gradient(circle,#fff9,transparent 62%);animation:burst-flash .37s ease-out both}
+@keyframes burst-flash{from{opacity:1;transform:translate(-50%,-50%) scale(.1)}to{opacity:0;transform:translate(-50%,-50%) scale(1.4)}}
+.ring{width:25vmin;border-width:5px}
+@media(max-height:500px){.in-game .arena{grid-template-rows:minmax(50px,0.7fr) minmax(0,1.3fr)}.in-game .brand{display:none}.in-game h1{font-size:20px}}

@@ -2,8 +2,8 @@
 (()=>{'use strict';
   const introFile='premium-intro.js?v=20261114-daily-one-card';
   const arcade='solo-arcade.js?v=20261126-premium-retirement';
-  const cards='papi-cards.js?v=20261206-countdown';
-  const wheel='word-wheel.js?v=20261207-classroom-perf';
+  const cards='papi-cards.js?v=20261225-units';
+  const wheel='word-wheel.js?v=20261225-units';
   const garden='harf-bahcesi.js?v=20261126-teacher-only';
   const rally='kelime-rallisi.js?v=20261125-team-1';
   const mola=['mola-chapters.js?v=20261106-mola-15','mola-core.js?v=20261021-chapters-1','mola-vakti.js?v=20261126-teacher-only'];

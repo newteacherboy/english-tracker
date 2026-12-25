@@ -37,14 +37,21 @@ main>nav{top:1.8%}
 #stats{margin:3cqh;font-size:4cqh}
 #stats b{font-size:7cqh}
 #over button{font-size:4.2cqh}
+
+#unit{max-width:92%;margin:.6cqw auto;display:flex;flex-wrap:wrap;justify-content:center;gap:.3cqw;max-height:8cqh;overflow:auto;touch-action:pan-y}
+#unit button{font-size:clamp(11px,1.07cqw,20px);padding:.3em .65em;border-radius:.55cqw;touch-action:manipulation}
+#unit button[aria-pressed=true]{background:#ffda45;color:#102044}
+#home #pick{margin:.9cqw auto .5cqw}.card{height:min(27cqw,49cqh)}#home h1{margin:1cqw auto .5cqw}
+#leave,#fullbutton{position:absolute;z-index:12;top:1.6%;min-height:3.4cqw;width:auto;padding:.45em .8em;font-size:clamp(13px,1.25cqw,24px);background:#11244e;color:white;border:2px solid #fff;box-shadow:0 3px 8px #0008;border-radius:.8cqw}
+#leave{left:1%;background:#a32640}#fullbutton{position:static}nav{z-index:12}nav #sound{font-size:clamp(16px,1.6cqw,30px);min-width:3.4cqw}
 </style>
 <main><canvas width=1280 height=720></canvas>
-<section id=home><button id=exitGame hidden>‹ Çık</button><h1>PAPİ <strong>GOL DÜELLOSU</strong></h1><select id=grade aria-label=Sınıf></select><select id=unit aria-label=Ünite></select>
+<section id=home><button id=exitGame hidden>‹ Çık</button><h1>PAPİ <strong>GOL DÜELLOSU</strong></h1><select id=grade aria-label=Sınıf></select><div id=unit role=group aria-label="Birden fazla ünite seç"></div>
 <div id=pick><div class=card></div><div id=vs>VS</div><div class=card></div></div>
 <small>45 saniye　•　2 oyuncu　•　Her kelime için 7 saniye</small><button class=go onclick="start()">MAÇI BAŞLAT ▶</button></section>
-<section hidden id=match><button id=back onclick="menu()">⌂</button><button id=say onclick="speak()"></button><div id=pads><div class=pad></div><div class=pad></div></div></section>
+<section hidden id=match><button id=say onclick="speak()"></button><div id=pads><div class=pad></div><div class=pad></div></div></section>
 <section hidden id=over><div id=cup>🏆</div><strong id=finalLabel>MAÇ SONUCU</strong><h2 aria-live=polite id=winner></h2><div id=stats></div><button onclick="menu()">Takım seç</button><button class=go onclick="start()">Tekrar oyna</button></section>
-<nav><button id=sound onclick="mute=!mute;this.textContent=mute?'🔇':'🔊';if(mute)window.speechSynthesis?.cancel()">🔊</button><button onclick="toggleScreen()">⛶</button></nav></main>
+<button id=leave type=button onclick="$('exitGame').click()">✕ Çıkış</button><nav><button id=sound onclick="mute=!mute;this.textContent=mute?'🔇':'🔊';if(mute)window.speechSynthesis?.cancel()">🔊</button><button id=fullbutton onclick="toggleScreen()" aria-label="Tam ekran">Tam ekran</button></nav></main>
 <script>
 function fitBoard(){
  const v=window.visualViewport,box=document.querySelector('main'),p=getComputedStyle(document.body),left=parseFloat(p.paddingLeft),top=parseFloat(p.paddingTop);
@@ -56,12 +63,12 @@ fitBoard();for(const e of ['resize','orientationchange','pageshow'])window.addEv
 document.addEventListener('fullscreenchange',fitBoard);window.visualViewport?.addEventListener('resize',fitBoard);
 
 const $=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),bg=new Image; bg.src='stadium.webp';
-const teams=[['Fenerbahçe','#123990','#ffda26'],['Galatasaray','#bf1031','#ffb600'],['Beşiktaş','#222633','#ffffff'],['Samsunspor','#e01227','#ffffff'],['Trabzonspor','#8e1740','#69d7fa'],['Bursaspor','#009665','#ffffff'],['Konyaspor','#136642','#dbffed'],['Başakşehir','#ff651d','#153672']];
+const teams=[['Fenerbahçe','#123990','#ffda26'],['Galatasaray','#bf1031','#ffb600'],['Beşiktaş','#222633','#ffffff'],['Samsunspor','#e01227','#ffffff'],['Trabzonspor','#8e1740','#69d7fa'],['Konyaspor','#136642','#dbffed'],['Başakşehir','#ff651d','#153672'],['Amedspor','#147d42','#d12b39'],['Kasımpaşa','#15377c','#ffffff'],['Kocaelispor','#18744a','#151a1c'],['Çaykur Rizespor','#187346','#167dc0'],['Göztepe','#be1629','#ffcc21'],['Çorum FK','#c6182c','#161618'],['Gençlerbirliği','#b51e32','#20232b'],['Erzurumspor','#1765b8','#ffffff'],['Alanyaspor','#f07821','#16834f'],['Gaziantep FK','#bb172c','#1c222c'],['Eyüpspor','#643381','#fbd240']];
 const QUESTION_DURATION_MS=7000;
 const bank=[],catalog=new Map(),portal=window.parent!==window?window.parent.dmPapiGolClassroom:null;
 const startBtn=document.querySelector('#home .go');
-$('exitGame').hidden=false;$('exitGame').onclick=()=>{window.speechSynthesis?.cancel();if(portal)portal.close();else location.href='../'};
-$('grade').onchange=()=>{const units=catalog.get(+$('grade').value)||[];$('unit').replaceChildren(...units.map(j=>new Option(bank[j][0],j)));startBtn.disabled=!units.length};
+$('exitGame').hidden=true;$('exitGame').onclick=()=>{window.speechSynthesis?.cancel();if(portal)portal.close();else location.href='../'};
+$('grade').onchange=()=>{const units=catalog.get(+$('grade').value)||[];$('unit').replaceChildren(...units.map(j=>{let b=document.createElement('button');b.type='button';b.dataset.unit=j;b.textContent=bank[j][0];b.setAttribute('aria-pressed','false');b.onclick=()=>b.setAttribute('aria-pressed',String(b.getAttribute('aria-pressed')!=='true'));return b}));startBtn.disabled=!units.length};
 async function loadWords(){
  startBtn.disabled=true;startBtn.textContent='Kelimeler yükleniyor…';
  try{
@@ -103,17 +110,17 @@ const isFull=()=>document.fullscreenElement||document.webkitFullscreenElement;
 async function full(on){
  try{
  const root=document.documentElement;
- if(on&&!isFull())await (root.requestFullscreen||root.webkitRequestFullscreen)?.call(root);
+ if(on&&!isFull()&&!(window.parent!==window&&window.parent.document.fullscreenElement))await (root.requestFullscreen||root.webkitRequestFullscreen)?.call(root);
  if(!on&&isFull())await (document.exitFullscreen||document.webkitExitFullscreen)?.call(document)
  }catch{}
 }
 function toggleScreen(){full(!isFull())}
 for(const event of ['contextmenu','dragstart','selectstart','dblclick','auxclick'])document.addEventListener(event,e=>e.preventDefault(),true);
 document.addEventListener('pointerdown',e=>{if(e.button>0){e.stopPropagation();e.preventDefault()}},true);
-function menu(){full(false);mode='menu';$('home').hidden=false;$('match').hidden=$('over').hidden=true;window.speechSynthesis?.cancel()}
-function start(){full(true);try{ac??=new AudioContext();ac.resume()}catch{}$('home').hidden=$('over').hidden=true;$('match').hidden=false;gold=false;heard=false;points=[0,0];goals=[0,0];deck=[];end=clock()+45000;tone(1800,.38,0,2450);next()}
+function menu(){mode='menu';$('home').hidden=false;$('match').hidden=$('over').hidden=true;window.speechSynthesis?.cancel()}
+function start(){if(!bank.length)return;full(true);try{ac??=new AudioContext();ac.resume()}catch{}$('home').hidden=$('over').hidden=true;$('match').hidden=false;gold=false;heard=false;points=[0,0];goals=[0,0];deck=[];end=clock()+45000;tone(1800,.38,0,2450);next()}
 function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function next(){let pool=bank[$('unit').value][1];if(!deck.length){deck=shuffle([...pool]);if(deck[deck.length-1]==word)deck.reverse()}word=deck.pop();ans=[null,null];mode='ask';$('say').style.fontSize=Math.min(2.65,46/(word[0].length+2))+'cqw';$('say').textContent=word[0]+'  🔊';let opts=[word,...shuffle(pool.filter(w=>w!=word)).slice(0,3)]
+function next(){let buttons=[...$('unit').querySelectorAll('button')],picked=buttons.filter(b=>b.getAttribute('aria-pressed')==='true'),seen=new Set();let pool=(picked.length?picked:buttons).flatMap(b=>bank[b.dataset.unit][1]).filter(w=>{let k=w[1].toLocaleLowerCase('tr');if(seen.has(k))return false;seen.add(k);return true});if(!deck.length){deck=shuffle([...pool]);if(deck[deck.length-1]==word)deck.reverse()}word=deck.pop();ans=[null,null];mode='ask';$('say').style.fontSize=Math.min(2.65,46/(word[0].length+2))+'cqw';$('say').textContent=word[0]+'  🔊';let opts=[word,...shuffle(pool.filter(w=>w!=word)).slice(0,3)]
 pads.forEach((p,i)=>{p.replaceChildren();shuffle([...opts]).forEach(w=>{let b=document.createElement('button');b.textContent=w[1];if(w[1].length>13)b.style.fontSize=(w[1].length>30?1.35:1.8)+'cqw';b.ok=w==word;b.ontouchstart=e=>{e.preventDefault();answer(i,b)};b.onpointerdown=e=>{if(e.button===0){e.preventDefault();answer(i,b)}};b.onclick=e=>{if(!e.detail||!window.PointerEvent)answer(i,b)};p.append(b)})});limit=Math.min(end,clock()+QUESTION_DURATION_MS);speak()}
 function answer(i,b){if(mode!='ask'||ans[i]||clock()>=limit)return;ans[i]=b;tone(550+i*130,.07);for(let a of pads[i].children)a.className='locked';if(ans[1-i])resolveRound()}
 document.onkeydown=e=>{let k='1234jklş'.indexOf(e.key.toLowerCase());if(k>=0&&!e.repeat&&mode=='ask')answer(k>>2,pads[k>>2].children[k%4])}
