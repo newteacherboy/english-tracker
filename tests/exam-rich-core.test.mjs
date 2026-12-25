@@ -78,3 +78,18 @@ test('ÇYD is isolated by program and exact provincial profile',()=>{
  assert.throws(()=>selectBooklet(cyd,{...opts,profileId:'other'}),/profile mismatch/);
  assert.throws(()=>selectBooklet({...cyd,groups:[...groups,sample]},opts),/Mixed program/);
 });
+test('ÇYD supports twelve question groups while standard retains eight-group cap',()=>{
+ const distribution={'ENG.6.1.V1':12};
+ const groups=Array.from({length:12},(_,i)=>({...sample,id:'cyd12-'+i,program:'cyd',grade:6,code:'ENG.6.1.V1',points:20,items:Array.from({length:4},()=>({prompt:'Fixture',answer:'Fixture solution',points:5}))}));
+ const cyd={program:'cyd',province:'Fixture',profileId:'fixture',profileType:'official',term:1,exam:2,scenarios:{6:{1:distribution}},groups};
+ const opts={...selection,grade:6,program:'cyd',profileId:'fixture',distribution};
+ assert.equal(selectBooklet(cyd,opts).length,12);
+ assert.equal(selectBooklet(cyd,opts).reduce((n,g)=>n+g.points,0),100);
+ assert.throws(()=>selectBooklet({...cyd,program:'standard',groups:groups.map(x=>({...x,program:'standard'}))},{...opts,program:'standard'}),/Incomplete/);
+});
+test('listening script is mandatory and does not leak into student projection',()=>{
+ const g={...sample,kind:'listen',teacherScript:'SECRET_FIXTURE_SCRIPT'};
+ assert.equal(validateGroup(g).teacherScript,'SECRET_FIXTURE_SCRIPT');
+ assert.ok(!JSON.stringify(studentProjection(g)).includes('SECRET_FIXTURE_SCRIPT'));
+ assert.throws(()=>validateGroup({...g,teacherScript:undefined}));
+});
