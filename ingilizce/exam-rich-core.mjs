@@ -1,6 +1,6 @@
 // Rich written-exam content contract. The private teacher endpoint must supply content;
 // never import paid questions or answer keys into public static assets.
-const kinds = new Set(['read','scan','grammar','tablefill','write']);
+const kinds = new Set(['read','scan','grammar','tablefill','write','listen']);
 const str = (v, max=2500) => typeof v==='string' && v.trim().length>0 && v.length<=max;
 const fail = s => {throw new Error(s)};
 function sourceValid(s) {
@@ -22,13 +22,14 @@ export function validateGroup(g) {
    !Array.isArray(g.items) || g.items.length<1 || g.items.length>20 ||
    !g.items.every(i=>str(i.prompt,500)&&str(i.answer,1500)&&Number.isInteger(i.points)&&i.points>0) ||
    g.items.reduce((n,i)=>n+i.points,0)!==g.points ||
-   (g.kind==='write'&&!str(g.model))) fail('Invalid rich group');
+   (g.kind==='write'&&!str(g.model)) || (g.kind==='listen'&&!str(g.teacherScript,2500)) || (g.teacherScript!==undefined&&g.kind!=='listen')) fail('Invalid rich group');
  return g;
 }
 export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution,program='standard',profileId}) {
  if(!bank || bank.exam!==exam || bank.term!==1 || !Array.isArray(bank.groups))fail('No matching reviewed scope');
  if(!['standard','cyd'].includes(program)||(bank.program??'standard')!==program)fail('Program mismatch');
  if(program==='cyd'&&(![5,6,7,8].includes(grade)||!str(bank.province,100)||!str(profileId,120)||bank.profileId!==profileId||!bank.scenarios))fail('ÇYD profile mismatch');
+ if(program==='cyd'&&![undefined,'official','practice'].includes(bank.profileType))fail('Invalid ÇYD profile type');
  if(bank.groups.some(g=>(g.program??'standard')!==program))fail('Mixed program bank');
  if(!distribution || !Number.isInteger(grade)||!['A','B'].includes(version)||!['Kolay','Orta','Zor'].includes(level))fail('Invalid selection');
  const entries=Object.entries(distribution);
@@ -40,7 +41,7 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
   const pool=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
   if(new Set(pool.map(g=>g.id)).size!==pool.length)fail('Duplicate group ID');
   const selected=active.flatMap(([code,n])=>pool.filter(g=>g.code===code).slice(0,n));
-  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||selected.length<4||selected.length>8||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
+  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||selected.length<4||selected.length>(program==='cyd'?20:8)||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
   const base=Math.floor(25/selected.length), extra=25%selected.length;
   const rank=g=>g.kind==='write'?0:g.code.endsWith('.R3')?1:2;
   const priority=selected.map((_,i)=>i).sort((a,b)=>rank(selected[a])-rank(selected[b])||a-b);
