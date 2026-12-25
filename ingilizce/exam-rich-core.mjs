@@ -25,8 +25,11 @@ export function validateGroup(g) {
    (g.kind==='write'&&!str(g.model))) fail('Invalid rich group');
  return g;
 }
-export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution}) {
+export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution,program='standard',profileId}) {
  if(!bank || bank.exam!==exam || bank.term!==1 || !Array.isArray(bank.groups))fail('No matching reviewed scope');
+ if(!['standard','cyd'].includes(program)||(bank.program??'standard')!==program)fail('Program mismatch');
+ if(program==='cyd'&&(![5,6,7,8].includes(grade)||!str(bank.province,100)||!str(profileId,120)||bank.profileId!==profileId||!bank.scenarios))fail('ÇYD profile mismatch');
+ if(bank.groups.some(g=>(g.program??'standard')!==program))fail('Mixed program bank');
  if(!distribution || !Number.isInteger(grade)||!['A','B'].includes(version)||!['Kolay','Orta','Zor'].includes(level))fail('Invalid selection');
  const entries=Object.entries(distribution);
  if(entries.some(([code,n])=>!str(code,40)||!Number.isInteger(n)||n<0||n>20))fail('Invalid distribution');
