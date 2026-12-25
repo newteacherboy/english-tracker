@@ -68,3 +68,13 @@ test('lise four-group booklet scores exactly 100 and long writing lines stay stu
  assert.equal(studentProjection(rows[3]).model,undefined);
  assert.throws(()=>validateGroup({...groups[3],responseLines:50}));
 });
+test('ÇYD is isolated by program and exact provincial profile',()=>{
+ const distribution={'ENG.5.3.R3':4};
+ const groups=Array.from({length:4},(_,i)=>({...sample,id:'cyd-fixture-'+i,program:'cyd',code:'ENG.5.3.R3',points:20,items:Array.from({length:4},()=>({prompt:'Fixture',answer:'Fixture solution',points:5}))}));
+ const cyd={program:'cyd',province:'Fixture',profileId:'fixture-profile',term:1,exam:2,scenarios:{5:{1:distribution}},groups};
+ const opts={...selection,program:'cyd',profileId:'fixture-profile',distribution};
+ assert.equal(selectBooklet(cyd,opts).reduce((n,g)=>n+g.points,0),100);
+ assert.throws(()=>selectBooklet(cyd,{...opts,program:'standard'}),/Program mismatch/);
+ assert.throws(()=>selectBooklet(cyd,{...opts,profileId:'other'}),/profile mismatch/);
+ assert.throws(()=>selectBooklet({...cyd,groups:[...groups,sample]},opts),/Mixed program/);
+});
