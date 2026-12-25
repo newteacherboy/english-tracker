@@ -37,13 +37,16 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
   const pool=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
   if(new Set(pool.map(g=>g.id)).size!==pool.length)fail('Duplicate group ID');
   const selected=active.flatMap(([code,n])=>pool.filter(g=>g.code===code).slice(0,n));
-  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||![5,6].includes(selected.length)||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
-  const writing=selected.findIndex(g=>g.kind==='write');
-  if(selected.length===6&&(writing<0||selected.filter(g=>g.kind==='write').length!==1))fail('No supported scoring plan');
+  if(selected.length!==active.reduce((n,[,count])=>n+count,0)||selected.length<5||selected.length>8||selected.some(g=>g.items.length!==4))fail('Incomplete pilot distribution');
+  const base=Math.floor(25/selected.length), extra=25%selected.length;
+  const rank=g=>g.kind==='write'?0:g.code.endsWith('.R3')?1:2;
+  const priority=selected.map((_,i)=>i).sort((a,b)=>rank(selected[a])-rank(selected[b])||a-b);
+  const bonuses=new Set(priority.slice(0,extra));
   return selected.map((g,i)=>{
    if(g.source.type==='images'&&g.source.ids.some(id=>!Object.hasOwn(bank.imageSheet?.assets||{},id)))fail('Missing image');
-   const points=selected.length===5||i===writing?20:16;
-   return validateGroup({...g,points,items:g.items.map(item=>({...item,points:points/4}))});
+   const per=base+Number(bonuses.has(i)),points=4*per;
+   return validateGroup({...g,points,items:g.items.map(item=>({...item,points:per,
+     answer:g.kind==='write'?item.answer.replace(/\b[35]:/g,m=>(m==='5:'?per:Math.round(per*3/5))+':'):item.answer}))});
   });
  }
  if(bank.scenario!==scenario)fail('No matching reviewed scope');
@@ -61,3 +64,4 @@ export function studentProjection(group) {
  return {id:g.id,grade:g.grade,code:g.code,version:g.version,level:g.level,points:g.points,title:g.title,kind:g.kind,source:g.source.type==='text'?{type:'text',text:g.source.text}:g.source.type==='cards'?{type:'cards',cards:g.source.cards}:g.source.type==='table'?{type:'table',head:g.source.head,rows:g.source.rows}:{type:'images',ids:g.source.ids,context:g.source.context},
  items:g.items.map(({prompt,points})=>({prompt,points}))};
 }
+
