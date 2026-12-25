@@ -57,11 +57,11 @@ body:has(#game:not([hidden])) header{flex-shrink:0}
 <div class=options id=opts hidden><select id=count aria-label="Oyuncu sayısı"><option value=2>2 kişi · 1’e 1</option><option value=4>4 kişi · 2’ye 2</option></select>
 <select id=grade aria-label="Sınıf"></select><div class="unit-wrap"><span>Üniteler (seçim yoksa tümü)</span><div id=unit role=group aria-label="Birden fazla ünite seç"></div></div>
 <select id=arena aria-label="Arena"><option>Çam Vadisi</option><option>Buz Geçidi</option><option>Lav Kalesi</option></select></div>
-<span id=info></span><button class=on id=start disabled>Maçı başlat →</button></div>
+<span id=info></span><button class=on id=start disabled>Maçı başlat →</button><button id=quotaPremium hidden>👑 Premium Pro ile Sınırsız Oyna</button></div>
 <footer>Kaleyi ilk yıkan kazanır. Süre bitince daha çok canı kalan kale kazanır. Canlar eşitse maç berabere biter.<br>Yanlış cevap veren oyuncu 2 saniye bekler. Diğer oyuncular devam eder.</footer></div>
 <div id=game hidden>
 <section id=board><canvas width=1200 height=420></canvas><div class=hud><div class=hp><div class=line><span id=blue></span><span id=h0></span></div><i><em id=e0></em></i></div><div id=clock></div><div class=hp><div class=line><span id=red></span><span id=h1></span></div><i><em id=e1 style="background:#ff5b72"></em></i></div></div></section><div id=cards></div><footer id=tip></footer>
 </div><div id=error role=status></div><button hidden id=retry>Yeniden bağlan</button>
 <dialog id=modal><div id=crest></div><small id=reason></small><h2 id=result></h2><div id=stats></div><div id=prize></div>
-<button id=back>Ana ekran</button> <button id=go></button></dialog></main>
+<button id=back>Ana ekran</button> <button id=go></button><button id=resultPremium hidden>👑 Premium Pro ile Sınırsız Oyna</button></dialog></main>
 <script type=module src="game.js?v=20261225-board"></script></html>

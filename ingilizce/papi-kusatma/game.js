@@ -53,7 +53,7 @@ async function home(){
  $('label').textContent=(demo?'ÖN İZLEME · ':'')+(classroom?'SINIFTA OYNA':'TEK KİŞİLİK · PAPİ’YE KARŞI')
  $('bonus').textContent=classroom?'TAKIM MÜCADELESİ':'300 XP + 50 ALTIN'
  $('opts').hidden=!classroom;$('start').disabled=true;$('info').textContent='Hazırlanıyor…'
- $('start').textContent='Maçı başlat →'
+ $('start').textContent='Maçı başlat →';$('start').dataset.ad='false';$('quotaPremium').hidden=true
  try{
   if(classroom){
    if(!bank.length)bank=demo||collect(await host.words())
@@ -66,12 +66,14 @@ async function home(){
    stage=state.b?.stage||state.stage
    $('info').textContent='Bölüm '+stage+' · '+arenas[Math.min(2,Math.floor((stage-1)/3))]+' · '+(demo?'Deneme maçı':state.quota==null?'Sınırsız':(state.quota-state.used)+' hak kaldı')
    if(state.run&&!state.result)$('start').textContent='Devam et →'
-   else if(!demo&&full(state)){$('start').textContent='Yarın tekrar gel';return}
+   else if(!demo&&full(state)){if(state.plan==='free'&&host?.dmSiegeOffer){$('start').textContent='🎬 Reklam İzle · 1 Hak Daha Oyna';$('start').dataset.ad='true';$('quotaPremium').hidden=false;}else{$('start').textContent='Yarın tekrar gel';return}}
   }
   $('start').disabled=false
  }catch(e){problem(e)}
 }
+$('quotaPremium').onclick=()=>host?.dmSiegePlans?.();
 $('start').onclick=async()=>{
+ if($('start').dataset.ad==='true'){host?.dmSiegeOffer?.(()=>home());return}
  if(classroom&&!document.fullscreenElement&&!parent.document.fullscreenElement)document.documentElement.requestFullscreen?.().catch(()=>{});
  if(classroom&&!quiet)softChime();
  $('start').disabled=true;$('error').textContent='';$('retry').hidden=true
@@ -165,11 +167,12 @@ function finish(){
  $('prize').textContent=win&&!classroom?(demo?'Deneme ödülü':'Hesabına eklendi')+' · +300 XP · +50 altın':''
  if(!classroom)stage=demo?Math.min(10,stage+Number(win)):state.stage
  const blocked=online()&&full(state)
- $('go').disabled=blocked;$('go').textContent=blocked?'Bugünkü hakların bitti':win&&!classroom&&b.stage<10?'Sonraki bölüm →':'Tekrar oyna'
+ const ad=blocked&&state.plan==='free'&&!!host?.dmSiegeOffer;$('go').disabled=blocked&&!ad;$('go').dataset.ad=String(ad);$('resultPremium').hidden=!ad;$('go').textContent=ad?'🎬 Reklam İzle · 1 Hak Daha Oyna':blocked?'Bugünkü hakların bitti':win&&!classroom&&b.stage<10?'Sonraki bölüm →':'Tekrar oyna'
  $('modal').showModal()
 }
 $('back').onclick=home;$('modal').oncancel=e=>{e.preventDefault();home()}
-$('go').onclick=async()=>{await home();if(!$('start').disabled)$('start').click()}
+$('resultPremium').onclick=()=>host?.dmSiegePlans?.();
+$('go').onclick=async()=>{if($('go').dataset.ad==='true'){host?.dmSiegeOffer?.(()=>home());return}await home();if(!$('start').disabled)$('start').click()}
 let last=performance.now()
 function loop(now){
  const dt=Math.min(.1,(now-last)/1000);last=now

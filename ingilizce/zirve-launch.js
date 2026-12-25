@@ -71,6 +71,8 @@
    const first=await request({op:'status',t:session});
    if(!same())return;
    if(first.code==='early'){upsell(same);return;}
+   if(first.ok&&first.plan==='free'&&first.remaining===0&&window.dmPremiumPlayOffer){window.dmPremiumPlayOffer.open({game:'zirve',onReady:()=>{if(same())void open();}});return;}
+   let latest=first;
    const d=document.createElement('dialog'),frame=document.createElement('iframe');
    d.className='zz-ski';d.setAttribute('aria-label',title);
    frame.title=title;frame.allow='autoplay';frame.dataset.sound=(window.dmSoundEnabled===false||window.dmSesAcik===false)?'off':'on';
@@ -84,6 +86,7 @@
      if(!valid())throw Error('Oturum değişti.');
      const res=await request({...fields,t:session});
      if(!same())throw Error('Oturum değişti.');
+     latest={...latest,...res};
      if(res.yo)window.dmApplyRewardState?.(res.yo,user);
      const {yo,...game}=res;
      return game;
@@ -94,6 +97,7 @@
    frame.src='papi-zirve/index.html?v=20261218-1';
    d.append(frame);
    mount(d,same,back);
+   window.dmPremiumPlayOffer?.bindFrame(frame,{game:'zirve',valid,status:()=>latest,match:b=>b.id==='packages'&&!!b.closest('#promoBody'),onPlans:()=>{if(valid())d.close();},onReady:async()=>{if(!valid())return;const next=await request({op:'status',t:session});if(valid()){latest=next;frame.zirve.initial=next;frame.contentWindow.location.reload();}}});
   }catch(e){if(same())toast(e.name==='AbortError'?'Pist bağlantısı zaman aşımına uğradı. Tekrar dene.':e.message);}
   finally{pending=false;controls.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});}
  }

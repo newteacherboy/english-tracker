@@ -5,8 +5,6 @@ on:
     paths:
       - 'deployment/premium-ad-plays.sql'
       - 'scripts/deploy-premium-ad-plays.mjs'
-      - 'tests/premium-play-offer.test.cjs'
-      - '.github/workflows/premium-ad-plays.yml'
   pull_request:
     paths:
       - 'ingilizce/premium-play-offer.*'

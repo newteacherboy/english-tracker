@@ -49,7 +49,10 @@ function paintQuota(data) {
   const quota = remaining===Infinity ? 'Bugün sınırsız yarış hakkın var.'
     : remaining ? 'Bugün ' + remaining + ' / ' + data.limit + ' yarış hakkın var.' : 'Bugünkü yarış hakların bitti.';
   $('quota').textContent = $('resultQuota').textContent = quota;
-  $('start').disabled = $('again').disabled = !remaining;
+  const exhausted=data.plan==='free'&&remaining===0;
+  $('start').disabled = $('again').disabled = !remaining&&!exhausted;
+  for(const [id,label] of [['start','Yarışa başla'],['again','Tekrar yarış']]){$(id).textContent=exhausted?'🎬 Reklam İzle · 1 Hak Daha Oyna':label;$(id).dataset.ad=String(exhausted);}
+  $('introPremium').hidden=$('resultPremium').hidden=!exhausted;
   $('retry').hidden = true;
   membership = data.plan;
   for (const plan of document.querySelectorAll('[data-plan]')) {
@@ -289,7 +292,8 @@ function updateSound() {
   $('sound').innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-5v16l-5-5H3z'+(enabled?'m12-1a5 5 0 0 1 0 8m3-11a9 9 0 0 1 0 14':'m4-9 5 6m0-6-5 6')+'"/></svg>';
 }
 $('sound').onclick = () => {effects.set(!effects.enabled);updateSound();};
-$('start').onclick = $('again').onclick = () => void beginRace();
+$('start').onclick = $('again').onclick = e => {if(e.currentTarget.dataset.ad==='true')host?.dmDortnalaOffer?.(()=>{void loadStatus();});else void beginRace();};
+$('introPremium').onclick=$('resultPremium').onclick=()=>host?.dmDortnalaPlans?.('premium_pro');
 $('retry').onclick = () => void loadStatus();
 $('pause').onclick = () => void changePause('pause');
 $('resume').onclick = () => {

@@ -38,7 +38,10 @@ function setKit(n){kit=(n+8)%8;$('club').textContent=clubs[kit];$('model').class
 clubs.forEach((name,i)=>{let b=document.createElement('button');b.ariaLabel=name;b.style.setProperty('--x',-(3.6+i%4*23.8)+'cqw');b.style.setProperty('--y',-(61.6+Math.floor(i/4)*12.8)+'cqh');b.onclick=()=>setKit(i);$('kits').append(b)});
 $('prev').onclick=()=>setKit(kit-1);$('next').onclick=()=>setKit(kit+1);
 $('go').onclick=()=>{
- if(!state.premium&&!state.left)return popup('Günlük hakkın bitti','Yeni maç hakkın Türkiye saatiyle 00.00’da açılır.',[['Ana menü',()=>home()]]);
+ if(!state.premium&&!state.left){const offers=state.plan==='free'&&bridge&&parent.dmPremiumPlayOffer?[
+ ['🎬 Reklam İzle · 1 Hak Daha Oyna',()=>parent.dmPremiumPlayOffer.open({game:'football',onReady:async()=>{const next=await call('status');state=next;dialog.hidden=true;team();},onPlans:quit})],
+ ['👑 Premium Pro ile Sınırsız Oyna',()=>{quit();parent.DMSatis?.planlar?.('papi-futbol','premium_pro');}]
+ ]:[];return popup('Günlük hakkın bitti','Yeni maç hakkın Türkiye saatiyle 00.00’da açılır.',[...offers,['Ana menü',()=>home()]]);}
  popup(modes[mode],clubs[kit]+(mode==='career'?' • 15 soru\nKazanmak için en az 12 doğru\nHer soru için 5 saniye\n':' • 45 saniye\n')+(mode==='team'?'Galibiyette takımına +10 puan\n':'')+(state.premium?'Premium Pro • Sınırsız':'1 maç hakkı • 5 enerji')+'\nGalibiyet 300 XP + 30 altın',[['Başla',()=>{popup('Hazırlanıyor…','');sync('start',{p_mode:mode,p_kit:kit,p_room:room})}],['Geri',()=>dialog.hidden=true]])
 };
 function later(ms,op='poll'){clearTimeout(timer);timer=setTimeout(()=>sync(op),ms)}
