@@ -380,11 +380,14 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    const url=new URL('teacher-exam.html',document.baseURI).href;
+    const url=new URL('teacher-exam.html?v=17',document.baseURI).href;
+    const initializedDocuments=new WeakSet();
     frame.onload=async()=>{
      try{
      const child=frame.contentWindow;
      if(!isOwner()||child.location.href!==url)return;
+     if(initializedDocuments.has(child.document))return;
+     initializedDocuments.add(child.document);
      const examSessionActive=()=>isOwner()&&dialog.open&&frame.isConnected&&child.location.href===url;
      child.bankAuthorized=examSessionActive;
      child.bankRequest=async(operation,payload)=>{
@@ -1151,6 +1154,7 @@ document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshContentAccess();refresh(true);}});
 refresh(true);
 })();
+
 
 
 
