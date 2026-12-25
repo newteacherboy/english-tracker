@@ -1,0 +1,65 @@
+import {selectBooklet,studentProjection} from './exam-rich-core.mjs';
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const label=i=>String.fromCharCode(65+i);
+const table=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+export function validateAtlas(bank){
+ const atlas=bank.imageSheet;
+ if(!atlas||!Number.isInteger(atlas.width)||!Number.isInteger(atlas.height)||atlas.width<1||atlas.height<1||atlas.width>4096||atlas.height>4096||typeof bank.imageData!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(bank.imageData)||bank.imageData.length>5_000_000)throw Error('Görsel atlası geçersiz');
+ const bytes=Uint8Array.from(atob(bank.imageData.split(',')[1]),s=>s.charCodeAt(0));
+ if(bytes.length<24||![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw Error('PNG atlası geçersiz');
+ const dv=new DataView(bytes.buffer);
+ if(dv.getUint32(16)!==atlas.width||dv.getUint32(20)!==atlas.height)throw Error('Atlas boyutu uyuşmuyor');
+ for(const [id,a] of Object.entries(atlas.assets||{})){
+  const r=a.rect;if(!/^img-\d{3,6}$/.test(id)||!Array.isArray(r)||r.length!==4||r.some(n=>!Number.isInteger(n))||r[0]<0||r[1]<0||r[2]<1||r[3]<1||r[0]+r[2]>atlas.width||r[1]+r[3]>atlas.height)throw Error('Görsel konumu geçersiz');
+ }
+ return bytes;
+}
+function pictures(bank,s){
+ const a=bank.imageSheet;return '<div class="picture-grid">'+s.ids.map((id,j)=>{
+ const [x,y,w,h]=a.assets[id].rect;
+ return '<div><div class="crop" role="img" aria-label="Picture '+label(j)+'" style="aspect-ratio:'+w+'/'+h+';background-image:var(--sprite);background-size:'+a.width/w*100+'% '+a.height/h*100+'%;background-position:'+(a.width===w?0:x/(a.width-w)*100)+'% '+(a.height===h?0:y/(a.height-h)*100)+'%"></div><b>'+label(j)+'</b></div>'}).join('')+'</div>';
+}
+function source(bank,s){
+ if(s.type==='text')return '<div class="stimulus">'+esc(s.text)+'</div>';
+ if(s.type==='table')return table(s.head,s.rows);
+ if(s.type==='images')return '<p><b>'+esc(s.context)+'</b></p>'+pictures(bank,s);
+ return '<div class="cards">'+s.cards.map(([heading,...rest])=>'<div><b>'+esc(heading)+'</b><p>'+esc(rest.join('\n'))+'</p></div>').join('')+'</div>';
+}
+export function renderRichDocument(bank,selection,identity={},key=false){
+ let rows=selectBooklet(bank,selection);if(!key)rows=rows.map(studentProjection);
+ if(rows.some(r=>r.source.type==='images'))validateAtlas(bank);
+ const title=selection.grade+'. SINIF İNGİLİZCE DERSİ'+(key?' — CEVAP ANAHTARI':'');
+ return '<!doctype html><html lang="tr"><meta charset="utf-8"><title>'+esc(title)+'</title><style>*{box-sizing:border-box}body{font:11pt/1.36 Arial,sans-serif;color:#202f38;background:#fff;max-width:800px;margin:20px auto;padding:0 18px}header{border-bottom:2px solid #37555c;padding-bottom:10px;text-align:center}h1{font-size:15pt;margin:3px 0}p{margin:6px 0;white-space:pre-line}h2{font-size:11pt;margin:0 0 7px}section{break-inside:avoid;margin:13px 0 16px}.stimulus,.cards>div{border:1px solid #9daeb0;background:#f6f8f8;padding:8px}.cards{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.cards>div:only-child{grid-column:1/-1}.cards p{margin:4px 0}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #9daeb0;padding:5px;text-align:left;font-size:10pt}th{background:#edf1f1}.picture-grid{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;gap:7px}.crop{width:84px;max-width:100%;margin:auto;background-repeat:no-repeat}.item{display:flex;gap:3px;margin:5px 0}.blank{flex:1;min-width:20px;border-bottom:1px dotted #687b80}.lines div{height:23px;border-bottom:1px dotted #687b80}.weight{font-size:9pt;margin-left:auto}.meta{font-size:10pt}.score td{height:20px}footer{font-size:9pt;border-top:1px solid #9daeb0}@page{size:A4;margin:13mm}@media print{body{margin:0;padding:0;max-width:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}section{break-inside:avoid}}</style><body'+(!key&&rows.some(r=>r.source.type==='images')?' style="--sprite:url('+bank.imageData+')"':'')+'><header><b>DijiMedu</b><h1>'+esc(title)+'</h1><p>2026–2027 · 1. Dönem 2. Yazılı · Senaryo '+selection.scenario+' · '+selection.version+'</p><p>'+esc(identity.school||'Okul: ...................................................................')+'</p></header>'+
+ (key?'<p class="meta">Eşdeğer doğru cevaplar kabul edilir. Alt madde puanları belirtilmiştir.</p>':'<p class="meta">Adı Soyadı: ................................................... Sınıf / Şube: ................. No: ...........</p><div class="score">'+table([...rows.map((r,i)=>'S'+(i+1)+' / '+r.points),'TOPLAM /100'],[Array(rows.length+1).fill('')])+'</div>')+
+ rows.map((r,i)=>'<section><h2>'+(i+1)+'. '+esc(r.title)+' ('+r.points+' puan)</h2>'+ (key?'<p class="meta">'+esc(r.code)+'</p>'+r.items.map((a,j)=>'<p>'+(j+1)+') '+esc(a.answer)+' ['+a.points+']</p>').join('')+(r.model?'<p><b>Örnek yanıt:</b> '+esc(r.model)+'</p>':''):source(bank,r.source)+(r.kind==='write'?'<p>'+r.items.map(a=>esc(a.prompt)).join(' • ')+'</p><div class="lines">'+ '<div></div>'.repeat(5)+'</div>':r.kind==='tablefill'?table(['Lesson time','Subject'],r.items.map(a=>[a.prompt,'................................................'])):r.items.map((a,j)=>'<div class="item">'+(j+1)+') '+esc(a.prompt)+(!a.prompt.includes('_____')?'<span class="blank"></span>':'')+'<span class="weight">['+a.points+']</span></div>').join('')))+'</section>').join('')+'<footer>Özgün DijiMedu öğretmen pilotu · İnceleme gerekli.</footer></body></html>';
+}
+// The source data are provided only through an already-authorized teacher session,
+// or an administrator-selected local private package. No public bank is embedded.
+export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,admin=false}){
+ if(!isAuthorized()||!root)return;
+ root.hidden=false;root.innerHTML='<h2>Gelişmiş yazılı (pilot)</h2><p>5–6. sınıf, 1. dönem 2. yazılı · özgün soru grupları</p><p class="state" role="status"></p>'+ (admin?'<label>Özel pilot paketi<input class="import" type="file" accept=".json,application/json"></label>':'')+'<div class="rich-controls" hidden><label>Sınıf<select class="grade"></select></label><label>Senaryo<select class="scenario"></select></label><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><label>Belge<select class="kind"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></label><button class="print" disabled>PDF / Yazdır</button><button class="word" disabled>Word indir</button><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div>';
+ const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),word=$('.word');let bank=null;
+ function selection(){const g=+grade.value,s=+scenario.value;const distribution=Object.fromEntries(Object.entries(catalog[g]).map(([code,[,counts]])=>[code,counts[5+s-1]]).filter(([,n])=>n>0));return {grade:g,exam:2,scenario:s,version:version.value,level:'Orta',distribution}}
+ function render(){
+  print.disabled=word.disabled=true;
+  if(!isAuthorized()||!bank){frame.removeAttribute('srcdoc');return}
+  try{frame.srcdoc=renderRichDocument(bank,selection(),identity(),kind.value==='key');word.disabled=false;
+   status.textContent='100 puan · orta seviye · öğretmen incelemesi bekliyor.';
+  }catch(e){status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}
+ }
+ function configure(){
+  scenario.replaceChildren(...Object.keys(bank.scenarios[grade.value]||{}).map(s=>new Option('Senaryo '+s,s)));render()
+ }
+ function load(value){
+  if(!isAuthorized()||!value||value.term!==1||value.exam!==2||value.status!=='editorial-draft'||!Array.isArray(value.groups)||value.groups.length>3000||!value.scenarios)throw Error('Pilot paketi geçersiz');
+  validateAtlas(value);bank=value;grade.replaceChildren(...Object.keys(bank.scenarios).filter(g=>catalog[g]).map(g=>new Option(g+'. sınıf',g)));if(!grade.options.length)throw Error('Sınıf bulunamadı');ctrl.hidden=false;configure();
+ }
+ frame.onload=()=>{print.disabled=!isAuthorized()||!bank||!frame.hasAttribute('srcdoc')};
+ print.onclick=()=>{if(isAuthorized()&&bank&&frame.hasAttribute('srcdoc'))frame.contentWindow.print()};
+ word.onclick=async()=>{if(!isAuthorized()||!bank||word.disabled)return;word.disabled=true;try{const selected=selection(),isKey=kind.value==='key',loaded=bank;const {buildRichDocx}=await import('./exam-rich-word.mjs');if(!isAuthorized()||bank!==loaded)return;const blob=buildRichDocx(loaded,selected,identity(),isKey),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='DijiMedu-'+selected.grade+'-S'+selected.scenario+'-'+selected.version+(isKey?'-Anahtar':'-Ogrenci')+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){status.textContent=e.message}finally{word.disabled=!isAuthorized()||!bank}};
+ grade.onchange=configure;scenario.onchange=version.onchange=kind.onchange=render;
+ if(admin)$('.import').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>8_000_000||!isAuthorized())throw Error('Dosya yok veya çok büyük');load(JSON.parse(await f.text()));}catch(err){bank=null;ctrl.hidden=true;frame.removeAttribute('srcdoc');status.textContent=err.message}finally{e.target.value=''}};
+ if(initialBank)try{load(initialBank)}catch(e){status.textContent=e.message}
+ else status.textContent=admin?'Yalnız yönetici: özel havuz paketini seçin.':'Bu pilot için henüz özel havuz yayınlanmadı.';
+ return ()=>{bank=null;frame.removeAttribute('srcdoc');root.hidden=true;root.replaceChildren()};
+}
