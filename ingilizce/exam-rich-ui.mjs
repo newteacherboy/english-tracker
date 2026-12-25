@@ -37,14 +37,14 @@ export function renderRichDocument(bank,selection,identity={},key=false){
 // or an administrator-selected local private package. No public bank is embedded.
 export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,admin=false}){
  if(!isAuthorized()||!root)return;
- root.hidden=false;root.innerHTML='<h2>Gelişmiş yazılı (pilot)</h2><p>5–6. sınıf, 1. dönem 2. yazılı · özgün soru grupları</p><p class="state" role="status"></p>'+ (admin?'<label>Özel pilot paketi<input class="import" type="file" accept=".json,application/json"></label>':'')+'<div class="rich-controls" hidden><label>Sınıf<select class="grade"></select></label><label>Senaryo<select class="scenario"></select></label><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><label>Belge<select class="kind"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></label><button class="print" disabled>PDF / Yazdır</button><button class="word" disabled>Word indir</button><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div>';
+ root.hidden=false;root.innerHTML='<h2>Gelişmiş yazılı (pilot)</h2><p>1. dönem 2. yazılı · özgün soru grupları</p><p class="state" role="status"></p>'+ (admin?'<label>Özel pilot paketi<input class="import" type="file" accept=".json,application/json"></label>':'')+'<div class="rich-controls" hidden><label>Sınıf<select class="grade"></select></label><label>Senaryo<select class="scenario"></select></label><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><label>Belge<select class="kind"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></label><button class="print" disabled>PDF / Yazdır</button><button class="word" disabled>Word indir</button><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div>';
  const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),word=$('.word');let bank=null;
  function selection(){const g=+grade.value,s=+scenario.value;const distribution=Object.fromEntries(Object.entries(catalog[g]).map(([code,[,counts]])=>[code,counts[5+s-1]]).filter(([,n])=>n>0));return {grade:g,exam:2,scenario:s,version:version.value,level:'Orta',distribution}}
  function render(){
   print.disabled=word.disabled=true;
   if(!isAuthorized()||!bank){frame.removeAttribute('srcdoc');return}
   try{frame.srcdoc=renderRichDocument(bank,selection(),identity(),kind.value==='key');word.disabled=false;
-   status.textContent='100 puan · orta seviye · öğretmen incelemesi bekliyor.';
+   status.textContent=selection().grade+'. sınıf · 100 puan · orta seviye · öğretmen incelemesi bekliyor.';
   }catch(e){status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}
  }
  function configure(){
