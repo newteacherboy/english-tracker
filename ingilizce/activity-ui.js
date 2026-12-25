@@ -367,6 +367,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    frame.title='Papi Kale Kuşatması';frame.allow='autoplay; fullscreen';frame.style.cssText='display:block;border:none;width:100%;height:100%';
    const close=()=>d.close();
    frame.dmSiegeClose=close;
+    frame.dmSiegeOffer=onReady=>{if(d.open&&owner===who()&&token===localStorage.getItem('ing_token')&&!window.dmTeacherPortalMode)window.dmPremiumPlayOffer?.open({game:'kusatma',onReady:()=>{if(d.open&&token===localStorage.getItem('ing_token'))onReady();},onPlans:close});};
+    frame.dmSiegePlans=()=>{close();premiumPlans('papi-kusatma');};
    frame.dmSiegeRequest=async fields=>{
     const valid=()=>d.open&&!window.dmTeacherPortalMode&&owner===who()&&token===localStorage.getItem('ing_token');
     if(!valid())throw Error('Oturum değişti.');
@@ -434,13 +436,14 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const close=()=>{if(dialog.open)dialog.close();};
   const back=()=>{if(frame.contentWindow?.dmDortnalaBack)frame.contentWindow.dmDortnalaBack();else close();};
   frame.dmDortnalaClose=close;
+   frame.dmDortnalaOffer=onReady=>{if(sameAccount()&&dialog.open)window.dmPremiumPlayOffer?.open({game:'dortnala',onReady:()=>{if(sameAccount()&&dialog.open)onReady();},onPlans:close});};
   frame.dmDortnalaPlans=plan=>{
    if(!sameAccount()||!dialog.open)return;
    close();
    if(window.DMSatis?.planlar)window.DMSatis.planlar('papi-dortnala',plan);
    else window.dmAndroidBilling?.open?.('papi-dortnala');
   };
-  frame.src='papi-dortnala/index.html?v=5';
+  frame.src='papi-dortnala/index.html?v=6';
   dialog.addEventListener('cancel',event=>{event.preventDefault();back();});
   const guard=setInterval(()=>{if(!sameAccount())close();},1000);
   dialog.addEventListener('close',()=>{

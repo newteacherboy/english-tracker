@@ -63,6 +63,8 @@
    const first=await request({op:'status',t:session});
    if(!same())return;
    if(first.code==='early'){toast('14 Ocak 2027 saat 11.15’te herkese açılıyor.');return;}
+   if(first.ok&&first.plan==='free'&&first.remaining===0&&window.dmPremiumPlayOffer){window.dmPremiumPlayOffer.open({game:'okcu',onReady:()=>{if(same())void open();}});return;}
+   let latest=first;
    const d=document.createElement('dialog'),frame=document.createElement('iframe');
    d.className='zz-ski';d.setAttribute('aria-label',title);
    frame.title=title;frame.allow='autoplay; fullscreen';frame.allowFullscreen=true;frame.dataset.sound=(window.dmSoundEnabled===false||window.dmSesAcik===false)?'off':'on';
@@ -79,6 +81,7 @@
      if(!valid())throw Error('Oturum değişti.');
      const res=await request({...fields,t:session});
      if(!same())throw Error('Oturum değişti.');
+     latest={...latest,...res};
      if(res.yo)window.dmApplyRewardState?.(res.yo,user);
      const {yo,...game}=res;
      return game;
@@ -90,6 +93,7 @@
    frame.src='papi-okcu/index.html?v=20261220-okcu1';
    d.append(frame);
    mount(d,same,back);
+   window.dmPremiumPlayOffer?.bindFrame(frame,{game:'okcu',valid,status:()=>latest,match:b=>b.textContent.includes('Premium Pro ol'),onPlans:()=>{if(valid())d.close();},onReady:async()=>{if(!valid())return;const next=await request({op:'status',t:session});if(valid()){latest=next;frame.okcu.initial=next;frame.contentWindow.location.reload();}}});
    window.dmPhoneOrientation?.setGame(d,true);
    d.addEventListener('close',()=>{window.dmPhoneOrientation?.setGame(d,false);if(d.dataset.fs){screen.orientation?.unlock?.();if(document.fullscreenElement)document.exitFullscreen().catch(()=>{});}},{once:true});
   }catch(e){if(same())toast(e.name==='AbortError'?'Arena bağlantısı zaman aşımına uğradı. Tekrar dene.':e.message);}

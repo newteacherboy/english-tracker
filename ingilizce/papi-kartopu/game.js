@@ -431,7 +431,7 @@ function soloResult(s,reply,blocked=false,message=''){
   quote:message||(blocked?'Hakların Türkiye saatiyle gece yarısı yenilenir.':reply.complete?'Tüm kelime seviyelerini tamamladın.':'İlerlemen hesabına kaydedildi.'),
   stats:blocked?[]:[{icon:'🎯',value:correct,label:'Doğru'},{icon:'✕',value:wrong,label:'Yanlış'},
    {icon:'🏆',value:s.round||1,label:'Ulaşılan Tur'}],
-  rewards:{xp},showPremium:limited,premiumLabel:'Premium Pro ile Sınırsız Oyna',
+  rewards:{xp},onExtra:limited&&reply.plan==='free'?()=>window.dmPremiumPlayOffer?.open({game:'kartopu',onReady:()=>openSolo()}):undefined,extraLabel:'🎬 Reklam İzle · 1 Hak Daha Oyna',showPremium:limited,premiumLabel:'Premium Pro ile Sınırsız Oyna',
   highlight:{icon:'❄️',title:reply.remaining===null?'Sınırsız oyun':'Bugün '+(reply.remaining??0)+' oyun hakkı kaldı'},
   onPrimary:limited?undefined:()=>openSolo(),onPremium:()=>plans('papi-kartopu-sonuc'),
   onClose:()=>s.origin?.focus?.({preventScroll:true})
