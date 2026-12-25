@@ -93,3 +93,28 @@ test('listening script is mandatory and does not leak into student projection',(
  assert.ok(!JSON.stringify(studentProjection(g)).includes('SECRET_FIXTURE_SCRIPT'));
  assert.throws(()=>validateGroup({...g,teacherScript:undefined}));
 });
+test('national bank works without province; custom capacity is symmetric; official profile is exact',()=>{
+ const codes=['ENG.5.1.R3','ENG.5.1.G1','ENG.5.2.V1','ENG.5.2.W4','ENG.5.3.R3'];
+ const groups=codes.flatMap((code,i)=>['A','B'].map(version=>({...sample,id:'national-'+i+version,program:'cyd',code,version,points:20,items:Array.from({length:4},()=>({prompt:'Fixture',answer:'Fixture solution',points:5}))})));
+ const distribution=Object.fromEntries(codes.slice(0,4).map(c=>[c,1]));
+ const official=Object.fromEntries(codes.slice(1).map(c=>[c,1]));
+ const bank={program:'cyd',profileType:'national',profileId:'national-fixture',term:1,exam:2,scenarios:{5:{1:distribution}},provincialProfiles:{p:{province:'Fixture',sourceUrl:'https://example.test/table.pdf',scenarios:{5:{2:official}}}},groups};
+ const opts={grade:5,exam:2,scenario:1,version:'A',level:'Orta',program:'cyd',profileId:'national-fixture',distribution};
+ assert.equal(selectBooklet(bank,opts).reduce((n,g)=>n+g.points,0),100);
+ assert.equal(selectBooklet(bank,{...opts,mode:'custom',scenario:'custom',distribution:official}).length,4);
+ assert.throws(()=>selectBooklet(bank,{...opts,mode:'custom',scenario:'custom',distribution:{...distribution,[codes[0]]:2}}),/Insufficient/);
+ assert.throws(()=>selectBooklet({...bank,groups:groups.filter(g=>!(g.version==='B'&&g.code===codes[0]))},opts),/Insufficient/);
+ assert.equal(selectBooklet(bank,{...opts,mode:'official',provinceProfileId:'p',scenario:2,distribution:official}).length,4);
+ assert.throws(()=>selectBooklet(bank,{...opts,mode:'official',provinceProfileId:'unknown'}),/Unknown official/);
+ assert.throws(()=>selectBooklet(bank,{...opts,mode:'official',provinceProfileId:'p',scenario:2}),/No matching/);
+ assert.throws(()=>selectBooklet(bank,{...opts,mode:'other'}),/Invalid ÇYD/);
+ assert.throws(()=>selectBooklet(bank,{...opts,mode:'custom',scenario:1}),/Invalid scenario|Invalid custom/);
+});
+test('custom one-point writing criteria never give full credit for partial answers',()=>{
+ const code='ENG.5.2.W4', distribution={[code]:20};
+ const groups=['A','B'].flatMap(version=>Array.from({length:20},(_,i)=>({...sample,id:'many-'+version+i,program:'cyd',code,version,kind:'write',model:'Fixture',points:20,items:Array.from({length:4},()=>({prompt:'Fixture',answer:'5: full; 3: partial; 0: none',points:5}))})));
+ const bank={program:'cyd',profileType:'national',profileId:'fixture',term:1,exam:2,scenarios:{5:{1:distribution}},groups};
+ const rows=selectBooklet(bank,{...selection,program:'cyd',profileId:'fixture',mode:'custom',scenario:'custom',distribution});
+ assert.equal(rows.reduce((n,g)=>n+g.points,0),100);
+ const item=rows.find(g=>g.points===4).items[0];assert.equal(item.answer,'1: full; 0: partial; 0: none');
+});
