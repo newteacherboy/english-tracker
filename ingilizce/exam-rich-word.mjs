@@ -1,0 +1,51 @@
+import {selectBooklet,studentProjection} from './exam-rich-core.mjs';
+import {validateAtlas} from './exam-rich-ui.mjs';
+const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])).replace(/[\x00-\x08\x0b-\x1f]/g,'');
+const enc=new TextEncoder();
+const p=(s,b=false)=>'<w:p><w:pPr><w:spacing w:after="70"/>'+''+'</w:pPr><w:r>'+(b?'<w:rPr><w:b/></w:rPr>':'')+'<w:t xml:space="preserve">'+e(s).replaceAll('\n','</w:t><w:br/><w:t xml:space="preserve">')+'</w:t></w:r></w:p>';
+function tableLayout(count,width=9700){
+ const w=Math.floor(width/count);
+ return '<w:tblPr><w:tblW w:w="'+width+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="75" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="75" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+Array(count).fill('<w:gridCol w:w="'+w+'"/>').join('')+'</w:tblGrid>';
+}
+function tbl(rows){
+ const width=9700,w=Math.floor(width/rows[0].length);
+ return '<w:tbl>'+tableLayout(rows[0].length,width)+rows.map((r,i)=>'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+r.map(v=>'<w:tc><w:tcPr><w:tcW w:w="'+w+'" w:type="dxa"/>'+(i===0?'<w:shd w:fill="EDF1F1"/>':'')+'</w:tcPr>'+p(v)+'</w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
+}
+function pic(bank,id,n){
+ const [x,y,w,h]=bank.imageSheet.assets[id].rect,W=bank.imageSheet.width,H=bank.imageSheet.height;
+ const cx=900000,cy=Math.round(cx*h/w),pr=(v,d)=>Math.round(v/d*100000);
+ return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="'+cx+'" cy="'+cy+'"/><wp:docPr id="'+n+'" name="Picture '+n+'"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="'+n+'" name="Picture '+n+'"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId1"/><a:srcRect l="'+pr(x,W)+'" t="'+pr(y,H)+'" r="'+pr(W-x-w,W)+'" b="'+pr(H-y-h,H)+'"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="'+cx+'" cy="'+cy+'"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>';
+}
+const sep='<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="40" w:lineRule="exact"/></w:pPr></w:p>';
+const keep=html=>'<w:tbl>'+tableLayout(1,10000)+'<w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="10000" w:type="dxa"/></w:tcPr>'+html+'<w:p/></w:tc></w:tr></w:tbl>'+sep;
+function zip(files){
+ const chunks=[],dir=[],u=n=>[n&255,n>>>8&255],d=n=>[...u(n),...u(n>>>16)];let offset=0;
+ for(const [name,value] of Object.entries(files)){
+  const data=typeof value==='string'?enc.encode(value):value,path=enc.encode(name);let crc=-1;
+  for(const ch of data){crc^=ch;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+  const hdr=[...u(20),...d(0),...u(0),...u(33),...d(~crc),...d(data.length),...d(data.length),...u(path.length),...u(0)];
+  dir.push(new Uint8Array([...d(0x02014b50),...u(20),...hdr,...d(0),...u(0),...d(0),...d(offset),...path]));
+  const prefix=new Uint8Array([...d(0x04034b50),...hdr,...path]);chunks.push(prefix,data);offset+=prefix.length+data.length;
+ }
+ const length=dir.reduce((a,b)=>a+b.length,0),count=dir.length;return new Blob([...chunks,...dir,new Uint8Array([...d(0x06054b50),...d(0),...u(count),...u(count),...d(length),...d(offset),...u(0)])],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+export function buildRichDocx(bank,selection,identity={},key=false){
+ let rows=selectBooklet(bank,selection);if(!key)rows=rows.map(studentProjection);
+ const hasImages=!key&&rows.some(r=>r.source.type==='images'),bytes=hasImages?validateAtlas(bank):null;
+ let n=0;
+ function source(s){
+  if(s.type==='text')return p(s.text);
+  if(s.type==='table')return tbl([s.head,...s.rows]);
+  if(s.type==='cards')return s.cards.map(([h,...rest])=>p(h,true)+p(rest.join('\n'))).join('');
+  return p(s.context,true)+'<w:tbl>'+tableLayout(s.ids.length)+'<w:tr><w:trPr><w:cantSplit/></w:trPr>'+s.ids.map((id,i)=>'<w:tc><w:tcPr><w:tcW w:w="'+Math.floor(9700/s.ids.length)+'" w:type="dxa"/></w:tcPr>'+pic(bank,id,++n)+p(String.fromCharCode(65+i),true)+'</w:tc>').join('')+'</w:tr></w:tbl>';
+ }
+ let content=p('DijiMedu • '+selection.grade+'. SINIF İNGİLİZCE DERSİ'+(key?' • CEVAP ANAHTARI':''),true)+p('2026–2027 · 1. Dönem 2. Yazılı · Senaryo '+selection.scenario+' · Kitapçık '+selection.version,true)+p(identity.school||'Okul: ...................................................................');
+ content+=key?p('Eşdeğer doğru cevaplar kabul edilir.'):p('Adı Soyadı: ................................................... Sınıf / Şube: ............. No: .............')+tbl([rows.map((g,i)=>'S'+(i+1)+' / '+g.points).concat('TOPLAM /100'),Array(rows.length+1).fill('')])+sep;
+ content+=rows.map((g,i)=>keep(p((i+1)+'. '+g.title+' ('+g.points+' puan)',true)+(key?p(g.code)+g.items.map((a,j)=>p((j+1)+') '+a.answer+' ['+a.points+']')).join('')+(g.model?p('Örnek yanıt: '+g.model):''):source(g.source)+(g.kind==='write'?p(g.items.map(a=>a.prompt).join(' • '))+p('........................................................................................................................').repeat(5):g.kind==='tablefill'?tbl([['Lesson time','Subject'],...g.items.map(a=>[a.prompt,'................................................'])]):g.items.map((a,j)=>p((j+1)+') '+a.prompt+(!a.prompt.includes('_____')?' ................................................':'')+' ['+a.points+']')).join(''))))).join('');
+ const ns='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"';
+ const files={'[Content_Types].xml':'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>',
+ '_rels/.rels':'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>',
+ 'word/document.xml':'<w:document '+ns+'><w:body>'+content+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="850" w:bottom="850" w:left="850" w:right="850"/></w:sectPr></w:body></w:document>'};
+ if(bytes){files['word/_rels/document.xml.rels']='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/atlas.png"/></Relationships>';files['word/media/atlas.png']=bytes;}
+ return zip(files);
+}
