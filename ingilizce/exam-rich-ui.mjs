@@ -1,3 +1,4 @@
+import {createRichLoadGate} from './exam-rich-transport.mjs';
 import {selectBooklet,studentProjection,cydCapacity,cydScope,bookletScopeLabel} from './exam-rich-core.mjs';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const scopeLabel=b=>b.program==='cyd'&&b.profileType==='practice'?'Çalışma seti':'Senaryo';
@@ -37,10 +38,10 @@ export function renderRichDocument(bank,selection,identity={},key=false){
 }
 // The source data are provided only through an already-authorized teacher session,
 // or an administrator-selected local private package. No public bank is embedded.
-export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,admin=false}){
+export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,admin=false,availablePrograms=[],requestBank=null}){
  if(!isAuthorized()||!root)return;
- root.hidden=false;root.innerHTML='<h2>Gelişmiş yazılı (pilot)</h2><p>1. dönem 2. yazılı · özgün soru grupları</p><p class="state" role="status"></p>'+ (admin?'<label>Özel pilot paketi<input class="import" type="file" accept=".json,application/json"></label>':'')+'<div class="rich-controls" hidden><label>Sınıf<select class="grade"></select></label><label class="mode-label" hidden>Dağılım türü<select class="mode"><option value="common">Türkiye geneli – öneri setleri</option><option value="custom">Kazanımları kendim seçeyim</option><option value="official">Resmî il senaryosu</option></select></label><label class="province-label" hidden>İl<select class="province"></select></label><label class="scenario-label">Set / Senaryo<select class="scenario"></select></label><fieldset class="custom" hidden><legend>Kazanım dağılımı</legend><p>Her kod için soru grubu sayısını seçin (4–20 grup, A/B eş kapasite).</p><div class="counts"></div><p class="count-status" role="status"></p></fieldset><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><label>Belge<select class="kind"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></label><button class="print" disabled>PDF / Yazdır</button><button class="word" disabled>Word indir</button><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div>';
- const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),word=$('.word'),mode=$('.mode'),province=$('.province'),custom=$('.custom'),counts=$('.counts');let bank=null;
+ root.hidden=false;root.innerHTML='<h2>Gelişmiş yazılı (pilot)</h2><p>1. dönem 2. yazılı · özgün soru grupları</p><p class="state" role="status"></p>'+ (availablePrograms.length&&requestBank?'<div class="row"><label>Sunucudaki program<select class="remote-program"></select></label><button type="button" class="remote-load">Özel havuzu getir</button></div>':'')+ (admin?'<label>Özel pilot paketi<input class="import" type="file" accept=".json,application/json"></label>':'')+'<div class="rich-controls" hidden><label>Sınıf<select class="grade"></select></label><label class="mode-label" hidden>Dağılım türü<select class="mode"><option value="common">Türkiye geneli – öneri setleri</option><option value="custom">Kazanımları kendim seçeyim</option><option value="official">Resmî il senaryosu</option></select></label><label class="province-label" hidden>İl<select class="province"></select></label><label class="scenario-label">Set / Senaryo<select class="scenario"></select></label><fieldset class="custom" hidden><legend>Kazanım dağılımı</legend><p>Her kod için soru grubu sayısını seçin (4–20 grup, A/B eş kapasite).</p><div class="counts"></div><p class="count-status" role="status"></p></fieldset><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><label>Belge<select class="kind"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></label><button class="print" disabled>PDF / Yazdır</button><button class="word" disabled>Word indir</button><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div>';
+ const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),word=$('.word'),mode=$('.mode'),province=$('.province'),custom=$('.custom'),counts=$('.counts');let bank=null;const gate=createRichLoadGate(isAuthorized);
  const national=()=>bank?.program==='cyd'&&bank.profileType==='national';
  function selection(){
   const g=+grade.value,program=bank.program??'standard';
@@ -93,12 +94,22 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
   if(!isAuthorized()||!value||value.term!==1||value.exam!==2||value.status!=='editorial-draft'||!Array.isArray(value.groups)||value.groups.length>3000||!value.scenarios)throw Error('Pilot paketi geçersiz');
   if(!['standard','cyd'].includes(value.program??'standard'))throw Error('Program geçersiz');if(value.groups.some(g=>g.source?.type==='images'))validateAtlas(value);bank=value;mode.value='common';grade.replaceChildren(...Object.keys(bank.scenarios).filter(g=>bank.program==='cyd'?[5,6,7,8].includes(+g):catalog[g]).map(g=>new Option(g+'. sınıf',g)));if(!grade.options.length)throw Error('Sınıf bulunamadı');ctrl.hidden=false;configure();
  }
+ function clear(){bank=null;ctrl.hidden=true;frame.removeAttribute('srcdoc');print.disabled=word.disabled=true;}
+ const remote=$('.remote-program'),remoteLoad=$('.remote-load');
+ if(remote&&remoteLoad){
+  remote.replaceChildren(...availablePrograms.map(p=>new Option(p==='cyd'?'Çoklu Yabancı Dil (ÇYD)':'Standart İngilizce',p)));
+  remote.onchange=()=>{gate.invalidate();clear();status.textContent='Program seçildi; özel havuzu getir düğmesine basın.'};
+  remoteLoad.onclick=async()=>{
+   let ticket;try{ticket=gate.begin();clear();status.textContent='Yetki ve özel havuz kontrol ediliyor…';const value=await requestBank(remote.value);if(!gate.current(ticket))return;load(value)}
+   catch(e){if(ticket===undefined||gate.current(ticket)){clear();status.textContent=e.message}}
+  };
+ }
  frame.onload=()=>{print.disabled=!isAuthorized()||!bank||!frame.hasAttribute('srcdoc')};
  print.onclick=()=>{if(isAuthorized()&&bank&&frame.hasAttribute('srcdoc'))frame.contentWindow.print()};
  word.onclick=async()=>{if(!isAuthorized()||!bank||word.disabled)return;word.disabled=true;try{const selected=selection(),isKey=kind.value==='key',loaded=bank;const {buildRichDocx}=await import('./exam-rich-word.mjs');if(!isAuthorized()||bank!==loaded)return;const blob=buildRichDocx(loaded,selected,identity(),isKey),a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='DijiMedu-'+(selected.program==='cyd'?'CYD-':'')+selected.grade+(selected.mode==='custom'?'-Ozel':'-S'+selected.scenario)+'-'+selected.version+(isKey?'-Anahtar':'-Ogrenci')+'.docx';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)}catch(e){status.textContent=e.message}finally{word.disabled=!isAuthorized()||!bank}};
  grade.onchange=mode.onchange=province.onchange=configure;scenario.onchange=version.onchange=kind.onchange=render;
- if(admin)$('.import').onchange=async e=>{try{const f=e.target.files[0];if(!f||f.size>8_000_000||!isAuthorized())throw Error('Dosya yok veya çok büyük');load(JSON.parse(await f.text()));}catch(err){bank=null;ctrl.hidden=true;frame.removeAttribute('srcdoc');status.textContent=err.message}finally{e.target.value=''}};
+ if(admin)$('.import').onchange=async e=>{let ticket;try{const f=e.target.files[0];if(!f||f.size>8_000_000||!isAuthorized())throw Error('Dosya yok veya çok büyük');ticket=gate.begin();clear();const value=JSON.parse(await f.text());if(!gate.current(ticket))return;load(value);}catch(err){if(ticket===undefined||gate.current(ticket)){clear();status.textContent=err.message}}finally{e.target.value=''}};
  if(initialBank)try{load(initialBank)}catch(e){status.textContent=e.message}
- else status.textContent=admin?'Yalnız yönetici: özel havuz paketini seçin.':'Bu pilot için henüz özel havuz yayınlanmadı.';
- return ()=>{bank=null;frame.removeAttribute('srcdoc');root.hidden=true;root.replaceChildren()};
+ else status.textContent=remote?'Sunucudaki programı seçerek yetkili özel havuzu getirin.':admin?'Yalnız yönetici: özel havuz paketini seçin.':'Bu pilot için henüz özel havuz yayınlanmadı.';
+ return ()=>{gate.dispose();clear();root.hidden=true;root.replaceChildren()};
 }
