@@ -42,3 +42,17 @@ test('all five to eight group schedules distribute exactly 100 points',()=>{
   assert.ok(rows.at(-1).items[0].answer.startsWith(rows.at(-1).items[0].points+':'));
  }
 });
+
+test('repeated official outcome selects two distinct groups and rejects missing second group',()=>{
+ const distribution={'E8.3.R2':2,'E8.4.R1':2,'E8.3.W1':1};
+ const codes=['E8.3.R2','E8.3.R2','E8.4.R1','E8.4.R1','E8.3.W1'];
+ const groups=codes.map((code,i)=>({...sample,id:'fixture-repeated-'+i,grade:8,code,points:20,kind:i===4?'write':'read',model:i===4?'Synthetic model':null,
+   items:Array.from({length:4},()=>({prompt:'Fixture',answer:i===4?'5: full; 3: partial; 0: none':'solution',points:5}))}));
+ const bank={term:1,exam:2,scenarios:{8:{5:distribution}},groups};
+ const opts={grade:8,exam:2,scenario:5,version:'A',level:'Orta',distribution};
+ const rows=selectBooklet(bank,opts);
+ assert.deepEqual(rows.map(x=>x.id),groups.map(x=>x.id));
+ assert.equal(rows.reduce((n,g)=>n+g.points,0),100);
+ assert.throws(()=>selectBooklet({...bank,groups:groups.slice(1)},opts));
+ assert.throws(()=>selectBooklet({...bank,groups:[...groups,{...groups[0]}]},opts));
+});
