@@ -30,8 +30,8 @@ test('multi-scenario booklet uses verified distribution and opaque image IDs',()
  assert.throws(()=>selectBooklet({...multi,imageSheet:{assets:{}}},opts));
  assert.throws(()=>validateGroup({...groups[1],source:{type:'images',ids:['answer-name'],context:'Fixture'}}));
 });
-test('all five to eight group schedules distribute exactly 100 points',()=>{
- for(const count of [5,6,7,8]){
+test('all four to eight group schedules distribute exactly 100 points',()=>{
+ for(const count of [4,5,6,7,8]){
   const distribution=Object.fromEntries(Array.from({length:count},(_,i)=>['ENG.5.1.R'+(i+1),1]));
   const groups=Object.keys(distribution).map((code,i)=>({...sample,id:'fixture-'+i,code,points:20,kind:i===count-1?'write':'read',model:i===count-1?'model':null,
     items:Array.from({length:4},()=>({prompt:'Fixture',answer:i===count-1?'5: full; 3: partial; 0: none':'solution',points:5}))}));
@@ -55,4 +55,16 @@ test('repeated official outcome selects two distinct groups and rejects missing 
  assert.equal(rows.reduce((n,g)=>n+g.points,0),100);
  assert.throws(()=>selectBooklet({...bank,groups:groups.slice(1)},opts));
  assert.throws(()=>selectBooklet({...bank,groups:[...groups,{...groups[0]}]},opts));
+});
+
+test('lise four-group booklet scores exactly 100 and long writing lines stay student-visible',()=>{
+ const distribution={'E11.1.R1':1,'E11.2.R1':1,'E11.3.R1':1,'E11.4.W1':1};
+ const groups=Object.keys(distribution).map((code,i)=>({...sample,grade:11,code,id:'fixture-lise-'+i,points:20,kind:i===3?'write':'read',model:i===3?'Synthetic':null,...(i===3?{responseLines:10}:{}),items:Array.from({length:4},()=>({prompt:'Fixture',answer:i===3?'5: full; 3: partial; 0: none':'solution',points:5}))}));
+ const opts={grade:11,exam:2,scenario:1,version:'A',level:'Orta',distribution};
+ const bank={term:1,exam:2,scenarios:{11:{1:distribution}},groups};
+ const rows=selectBooklet(bank,opts);
+ assert.deepEqual(rows.map(g=>g.points),[24,24,24,28]);
+ assert.equal(studentProjection(rows[3]).responseLines,10);
+ assert.equal(studentProjection(rows[3]).model,undefined);
+ assert.throws(()=>validateGroup({...groups[3],responseLines:50}));
 });
