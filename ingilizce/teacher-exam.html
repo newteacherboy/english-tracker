@@ -111,6 +111,7 @@ function reset(){
 let practice=window.demoPractice;
 let dashboardReady=!!practice,remoteReady=false;
 const dashboard=window.DMExamDashboard.mount($('#examWorkspace'),{canUse:()=>dashboardReady&&!!practice&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),canRich:()=>richAccess&&typeof richDispose==='function',onLeave:()=>{window.examRecording?.reset();window.speechSynthesis?.cancel()},onLegacy:route=>{const index={written:0,listen:1,speak:2}[route];if(index!==mode.selectedIndex){if(Object.values(sets).flat().some(r=>r.edited)&&!confirm('Sınav türü değişince düzenlenmiş sorular yenilenir. Devam edilsin mi?'))return false;mode.selectedIndex=index;customCounts=null;reset()}return true}});
+for(const id of ['school','author'])$('#'+id).addEventListener('input',()=>richDispose?.refresh?.());
 // The department distribution is a separate, explicitly confirmed practice blueprint.
 let customCounts=null;
 const distribution=code=>customCounts?(customCounts[code]||0):dist()[code][1][index()];
