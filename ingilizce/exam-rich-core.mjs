@@ -25,19 +25,59 @@ export function validateGroup(g) {
    (g.kind==='write'&&!str(g.model)) || (g.kind==='listen'&&!str(g.teacherScript,2500)) || (g.teacherScript!==undefined&&g.kind!=='listen')) fail('Invalid rich group');
  return g;
 }
-export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution,program='standard',profileId}) {
+// National content is a neutral curriculum practice bank, not an official national exam table.
+export function cydCapacity(bank,grade,level='Orta'){
+ const a=new Map(),b=new Map();
+ for(const g of bank.groups||[]){
+  if(g.program!=='cyd'||g.grade!==grade||g.level!==level||!['A','B'].includes(g.version))continue;
+  validateGroup(g);const map=g.version==='A'?a:b;map.set(g.code,(map.get(g.code)||0)+1);
+ }
+ return Object.fromEntries([...a].filter(([code])=>b.has(code)).sort(([x],[y])=>x.localeCompare(y,'en',{numeric:true})).map(([c,n])=>[c,Math.min(n,b.get(c))]));
+}
+export function cydScope(bank,{grade,scenario,mode='common',provinceProfileId}){
+ if(bank.profileType!=='national')return bank.scenarios?.[grade]?.[scenario];
+ if(mode==='common')return bank.scenarios?.[grade]?.[scenario];
+ if(mode==='official'){
+  if(!str(provinceProfileId,120)||!Object.hasOwn(bank.provincialProfiles||{},provinceProfileId))fail('Unknown official provincial profile');
+  const profile=bank.provincialProfiles[provinceProfileId];
+  if(!str(profile?.province,100)||!str(profile?.sourceUrl,500))fail('Invalid provincial source');
+  return profile.scenarios?.[grade]?.[scenario];
+ }
+ if(mode==='custom')return null;
+ fail('Invalid ÇYD selection mode');
+}
+export function bookletScopeLabel(bank,selection){
+ if((bank.program??'standard')!=='cyd')return 'Senaryo '+selection.scenario;
+ if(bank.profileType==='national'){
+  const mode=selection.mode??'common';
+  if(mode==='official')return bank.provincialProfiles[selection.provinceProfileId].province+' · Resmî il senaryosu '+selection.scenario;
+  if(mode==='custom')return 'Türkiye geneli · Öğretmen özel dağılımı (resmî senaryo değil)';
+  return 'Türkiye geneli · DijiMedu öneri seti '+selection.scenario+' (resmî merkezi senaryo değil)';
+ }
+ return bank.province+' · '+(bank.profileType==='practice'?'Çalışma seti ':'Senaryo ')+selection.scenario;
+}
+export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution,program='standard',profileId,mode='common',provinceProfileId}) {
  if(!bank || bank.exam!==exam || bank.term!==1 || !Array.isArray(bank.groups))fail('No matching reviewed scope');
  if(!['standard','cyd'].includes(program)||(bank.program??'standard')!==program)fail('Program mismatch');
- if(program==='cyd'&&(![5,6,7,8].includes(grade)||!str(bank.province,100)||!str(profileId,120)||bank.profileId!==profileId||!bank.scenarios))fail('ÇYD profile mismatch');
- if(program==='cyd'&&![undefined,'official','practice'].includes(bank.profileType))fail('Invalid ÇYD profile type');
+ if(program==='cyd'&&(![5,6,7,8].includes(grade)||(bank.profileType!=='national'&&!str(bank.province,100))||!str(profileId,120)||bank.profileId!==profileId||!bank.scenarios))fail('ÇYD profile mismatch');
+ if(program==='cyd'&&![undefined,'official','practice','national'].includes(bank.profileType))fail('Invalid ÇYD profile type');
  if(bank.groups.some(g=>(g.program??'standard')!==program))fail('Mixed program bank');
- if(!distribution || !Number.isInteger(grade)||!['A','B'].includes(version)||!['Kolay','Orta','Zor'].includes(level))fail('Invalid selection');
+ if(!distribution || typeof distribution!=='object'||Array.isArray(distribution)|| !Number.isInteger(grade)||!['A','B'].includes(version)||!['Kolay','Orta','Zor'].includes(level))fail('Invalid selection');
+ if(!(program==='cyd'&&bank.profileType==='national'&&mode==='custom')&&(!Number.isInteger(scenario)||scenario<1||scenario>100))fail('Invalid scenario');
  const entries=Object.entries(distribution);
  if(entries.some(([code,n])=>!str(code,40)||!Number.isInteger(n)||n<0||n>20))fail('Invalid distribution');
  if(bank.scenarios) {
-  const scope=bank.scenarios?.[grade]?.[scenario];
+  const scope=program==='cyd'?cydScope(bank,{grade,scenario,mode,provinceProfileId}):bank.scenarios?.[grade]?.[scenario];
   const active=entries.filter(([,n])=>n>0);
-  if(!scope||Object.keys(scope).length!==active.length||active.some(([code,n])=>scope[code]!==n))fail('No matching reviewed scope');
+  if(program==='cyd'&&bank.profileType==='national'&&mode==='custom'){
+   if(scenario!=='custom')fail('Invalid custom scope');
+   const cap=cydCapacity(bank,grade,level);
+   if(active.some(([code,n])=>!Object.hasOwn(cap,code)||n>cap[code]))fail('Insufficient matching A/B questions');
+  }else if(!scope||Object.keys(scope).length!==active.length||active.some(([code,n])=>!Object.hasOwn(scope,code)||scope[code]!==n))fail('No matching reviewed scope');
+  if(program==='cyd'&&bank.profileType==='national'){
+   const cap=cydCapacity(bank,grade,level);
+   if(active.some(([code,n])=>!Object.hasOwn(cap,code)||n>cap[code]))fail('Insufficient matching A/B questions');
+  }
   const pool=bank.groups.filter(g=>g.grade===grade&&g.version===version&&g.level===level).map(validateGroup);
   if(new Set(pool.map(g=>g.id)).size!==pool.length)fail('Duplicate group ID');
   const selected=active.flatMap(([code,n])=>pool.filter(g=>g.code===code).slice(0,n));
@@ -50,7 +90,7 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
    if(g.source.type==='images'&&g.source.ids.some(id=>!Object.hasOwn(bank.imageSheet?.assets||{},id)))fail('Missing image');
    const per=base+Number(bonuses.has(i)),points=4*per;
    return validateGroup({...g,points,items:g.items.map(item=>({...item,points:per,
-     answer:g.kind==='write'?item.answer.replace(/\b[35]:/g,m=>(m==='5:'?per:Math.round(per*3/5))+':'):item.answer}))});
+     answer:g.kind==='write'?item.answer.replace(/\b[35]:/g,m=>(m==='5:'?per:Math.min(per-1,Math.round(per*3/5)))+':'):item.answer}))});
   });
  }
  if(bank.scenario!==scenario)fail('No matching reviewed scope');
