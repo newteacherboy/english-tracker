@@ -1,0 +1,9 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {deliverRichFile} from '../ingilizce/exam-rich-ui.mjs';
+const pdf=new Blob(['%PDF-1.4'],{type:'application/pdf'}),name='DijiMedu-5-S1-A-Ogrenci.pdf';
+function fixture(){const log=[],link={style:{},click(){log.push(['click',this.href,this.target,this.download]);},remove(){log.push(['remove'])}};return {log,link,host:{URL:{createObjectURL(b){assert.equal(b,pdf);return 'blob:parent-test'},revokeObjectURL(u){log.push(['revoke',u])}},document:{createElement(t){assert.equal(t,'a');return link},body:{append(n){assert.equal(n,link);log.push(['append'])}}},File,navigator:{canShare:()=>true,share(data){log.push(['share',data.files[0].name]);return Promise.resolve()}}}};}
+test('explicit download uses host document and never navigates exam iframe',()=>{const {host,log}=fixture();let cleanup;deliverRichFile(host,pdf,name,'download',(f,ms)=>{cleanup=f;assert.equal(ms,300000)});assert.deepEqual(log,[['append'],['click','blob:parent-test','_blank',name],['remove']]);cleanup();assert.deepEqual(log.at(-1),['revoke','blob:parent-test']);});
+test('separate PDF preview keeps a new window target and no download attribute',()=>{const {host,log}=fixture();deliverRichFile(host,pdf,name,'open',()=>{});assert.deepEqual(log[1],['click','blob:parent-test','_blank',undefined]);});
+test('file share is invoked synchronously without navigating or generating a URL',async()=>{const {host,log}=fixture();const task=deliverRichFile(host,pdf,name,'share',()=>{});assert.deepEqual(log,[['share',name]]);await task;});
+test('invalid name or method and unsupported sharing fail closed',()=>{const {host,log}=fixture();assert.throws(()=>deliverRichFile(host,pdf,'https://bad.test/foo.pdf'));assert.throws(()=>deliverRichFile(host,pdf,name,'navigate'));host.navigator.canShare=()=>false;assert.throws(()=>deliverRichFile(host,pdf,name,'share'));assert.deepEqual(log,[]);});

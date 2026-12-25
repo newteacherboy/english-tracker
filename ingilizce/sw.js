@@ -102,6 +102,8 @@ self.addEventListener('fetch', e => {
   }
   // Parent shells refresh directly and never replace the member offline page.
   if (/\/veli-paneli\.html$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
+  // Embedded teacher exam must not receive the cached portal shell on a slow connection.
+  if (url.origin === self.location.origin && /\/(?:teacher-exam\.html|exam-rich-(?:ui|core|pdf|word|transport)\.mjs)$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
   if (/\/papi-(?:zirve|maden|kristal|okcu)\/(?:index\.html)?$/.test(url.pathname)) return;
   if (AYRI_SAYFA.test(url.pathname)) return;                        /* Ayrı sayfalar ana sayfa önbelleğine karışmasın */
   if (url.searchParams.get('misafir') === '1') return;              /* Deneme oturumu ana sayfanın çevrimdışı kopyası değildir. */
