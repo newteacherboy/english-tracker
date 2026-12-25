@@ -33,14 +33,14 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 <nav><button id="shuffle">Yeni set</button><button id="toggle">Yanıtları göster</button><button id="save">Taslağı indir</button><label>Taslağı aç<input type="file" id="restore" accept=".json"></label></nav>
 <div class="row"><b id="status" aria-live="polite"></b></div>
 <nav><button class="primary" id="student">Öğrenci PDF / Yazdır</button><button id="teacher">Anahtar PDF / Yazdır</button><button id="word">Öğrenci Word</button><button id="answers">Anahtar Word</button></nav>
-<div id="cloud"></div></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
+<div id="cloud"></div></section><section id="richPilot" hidden></section><div id="items"></div></main><div class="paper"></div><div class="key"></div>
 <script src="vendor/lamejs-1.2.7.js"></script><script src="exam-recording.js"></script><script src="exam-catalog.js"></script><script src="exam-word.js"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),val=id=>$('#'+id).value,esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const grade=$('#grade'),scenario=$('#scenario'),mode=$('#mode');
 for(const g of Object.keys(catalog))grade.add(new Option(g+'. sınıf',g));
-let rows=[],visible=false,sets={},approved=[],admin=false;
+let rows=[],visible=false,sets={},approved=[],admin=false,richAccess=false,richDispose=null;
 const index=()=>5*(+val('exam')-1)+scenario.selectedIndex;
 const dist=()=>catalog[grade.value];
 const oral=()=>mode.selectedIndex;
@@ -262,7 +262,7 @@ async function sync(action='list',payload={},initial=null){
  const data=initial||await window.bankRequest(action,payload);
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
  $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+['Kolay','Orta','Zor'][x.level]+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
- if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=false);configure();}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=false);configure();richAccess=true;richDispose?.();if(admin||data.richPractice){try{const {mountRichPilot}=await import('./exam-rich-ui.mjs');if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,admin,initialBank:data.richPractice||null,isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function',identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
  }catch{$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
 }
 if(practice)configure();else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('main input,main select,main button').forEach(n=>n.disabled=true)}
