@@ -23,3 +23,19 @@
 
 #dmSwitchDialog #dmSwitchTitle{color:#203c63!important;-webkit-text-fill-color:#203c63!important;background:none!important;text-shadow:none!important}
 #dmSwitchDialog #dmSwitchSignup{display:block;width:100%;min-height:48px;margin-top:12px;padding:12px;border:1.5px solid #bcd6e5;border-radius:12px;background:#eff9ff;color:#244a70;font:800 14px Nunito,system-ui;cursor:pointer}
+#dmSwitchDialog .dm-switch-emblem{display:none}
+#dmSwitchDialog .dm-switch-content{padding-top:0}
+#dmSwitchDialog :is(#dmSwitchManage,#dmSwitchBack){font:900 15px Nunito,system-ui;min-height:44px;color:#7421cf}
+#dmSwitchDialog .dm-account-row{margin:0 0 8px;border:1px solid #ded5f6}
+#dmSwitchDialog .dm-account-row.is-current{background:linear-gradient(120deg,#f9f2ff,#f1e5ff);border:2px solid #8822df}
+#dmSwitchDialog .dm-account-choice{padding:6px 12px;color:#1e1449;font-family:Nunito,system-ui}
+#dmSwitchDialog .dm-account-label strong{font:700 18px Fredoka,Nunito,system-ui}
+#dmSwitchDialog .dm-account-label small{color:#504272;font-size:13px;margin-top:2px}
+#dmSwitchDialog .is-current small,#dmSwitchDialog .dm-account-end{color:#7922cb;font-weight:900}
+#dmSwitchDialog .is-current .dm-account-end{background:#8125d7;color:white;border-radius:50%;width:26px;height:26px;display:grid;place-items:center}
+#dmSwitchDialog #dmSwitchAdd{background:#faf6ff;color:#6723ae;border-color:#cdb1ef;margin:0}
+#dmSwitchDialog footer{display:flex;justify-content:center;padding:0 var(--gal-side);border:0}
+#dmSwitchDialog #dmSwitchCancel{display:none}
+#dmSwitchBackdrop{grid-template: minmax(0,1fr) / minmax(0,1fr)}
+#dmSwitchBackdrop #dmSwitchDialog{box-sizing:border-box}
+#dmSwitchBackdrop #dmSwitchDialog footer small{font-size:12px;color:#58477c}

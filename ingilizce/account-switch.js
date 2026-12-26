@@ -66,10 +66,10 @@
   for(const entry of store?.list()||[]){
    const current=entry.token===active?.token,row=document.createElement('div');row.className='dm-account-row'+(current?' is-current':'');
    const button=document.createElement('button');button.type='button';button.className='dm-account-choice';button.disabled=current;
-   const avatar=document.createElement('span');avatar.className='dm-account-initial';avatar.setAttribute('aria-hidden','true');avatar.textContent=entry.name.trim().slice(0,1).toLocaleUpperCase('tr');
+   const avatar=document.createElement('span');avatar.className='dm-account-initial gal-face';avatar.setAttribute('aria-hidden','true');avatar.textContent=entry.name.trim().slice(0,1).toLocaleUpperCase('tr');window.dmGalaxyFace?.(avatar,entry.name);
    const label=document.createElement('span');label.className='dm-account-label';
    const name=document.createElement('strong');name.textContent=entry.name;
-   const info=document.createElement('small');info.textContent=current?'Şu an bu hesaptasın':entry.role==='veli'?'Veli hesabı':entry.role==='ogretmen-kod'?'Kodlu öğretmen hesabı':entry.role==='ogretmen'?'Öğretmen hesabı':'Öğrenci hesabı';label.append(name,info);
+   const info=document.createElement('small');info.textContent=current?'Aktif hesap':entry.role==='veli'?'Veli hesabı':entry.role==='ogretmen-kod'?'Kodlu öğretmen hesabı':entry.role==='ogretmen'?'Öğretmen hesabı':'Öğrenci hesabı';label.append(name,info);
    const end=document.createElement('span');end.className='dm-account-end';end.textContent=current?'✓':'›';end.setAttribute('aria-hidden','true');button.append(avatar,label,end);
    button.onclick=async()=>{
     if(attempt)return;attempt=new AbortController();const run=attempt;
@@ -87,7 +87,7 @@
   if(dialog)return;form=$('loginForm');if(!form||!window.dmSavedSessions)return;
   const returnView=window.dmViewHistory?.capture();previousFocus=document.activeElement;managing=false;
   const shade=document.createElement('div');shade.id='dmSwitchBackdrop';
-  shade.innerHTML='<section id="dmSwitchDialog" role="dialog" aria-modal="true" aria-labelledby="dmSwitchTitle"><header class="dm-switch-header"><span class="dm-switch-emblem" aria-hidden="true">⇄</span><button type="button" id="dmSwitchClose" aria-label="Pencereyi kapat">×</button><h2 id="dmSwitchTitle">Hesap değiştir</h2><p>Devam etmek istediğin hesabı seç.</p></header><div class="dm-switch-content"><div class="dm-switch-listbar"><button type="button" id="dmSwitchBack" hidden>‹ Hesaplara dön</button><button type="button" id="dmSwitchManage">Düzenle</button></div><div id="dmSwitchAccounts"></div><div id="dmSwitchForm" hidden></div><p id="dmSwitchStatus" role="status" aria-live="polite"></p><button type="button" id="dmSwitchAdd"><span aria-hidden="true">＋</span> Başka hesap ekle</button></div><footer><button type="button" id="dmSwitchCancel">Vazgeç</button><small>Yalnızca bu cihazdaki açık hesaplar</small></footer></section>';
+  shade.innerHTML='<section id="dmSwitchDialog" role="dialog" aria-modal="true" aria-labelledby="dmSwitchTitle"><header class="dm-switch-header gal-head"><span class="dm-switch-emblem" aria-hidden="true">⇄</span><button type="button" id="dmSwitchClose" aria-label="Pencereyi kapat">‹</button><h2 id="dmSwitchTitle">Hesap değiştir</h2><p>Devam etmek istediğin hesabı seç.</p></header><div class="dm-switch-content"><div class="dm-switch-listbar"><button type="button" id="dmSwitchBack" hidden>‹ Hesaplara dön</button><button type="button" id="dmSwitchManage">Düzenle</button></div><div id="dmSwitchAccounts"></div><div id="dmSwitchForm" hidden></div><p id="dmSwitchStatus" role="status" aria-live="polite"></p><button type="button" id="dmSwitchAdd"><span aria-hidden="true">＋</span> Başka hesap ekle</button></div><footer><button type="button" id="dmSwitchCancel">Vazgeç</button><small>Yalnızca bu cihazdaki açık hesaplar</small></footer></section>';
   document.body.append(shade);dialog=$('dmSwitchDialog');document.body.classList.add('dm-switch-active');
   window.dmViewHistory?.track(shade,{parent:returnView,close,back});$('dmSwitchClose').onclick=back;$('dmSwitchCancel').onclick=back;$('dmSwitchBack').onclick=()=>{attempt?.abort();attempt=null;accounts();message('');};
   $('dmSwitchAdd').onclick=()=>addAccount();$('dmSwitchManage').onclick=()=>{if(attempt)return;managing=!managing;accounts();};
