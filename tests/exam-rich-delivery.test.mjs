@@ -27,11 +27,11 @@ test('preview warms both formats; one click delivers current file synchronously,
  const waitReady=async()=>{for(let i=0;i<100;i++){if(!el('.pdf').disabled&&!el('.word').disabled)return;await new Promise(r=>original.setTimeout(r,20));}assert.fail('Formats did not become ready');};
  try{
   dispose=mountRichPilot(root,{isAuthorized:()=>active,catalog,identity:()=>({}),initialBank:bank});
-  assert(el('.pdf').disabled);await waitReady();assert.equal(el('.summary-points').textContent,'100/100');
+  assert(el('.pdf').disabled);assert.equal(el('.rich-preview-box').hidden,true);assert.equal(el('.show-preview').disabled,false);assert.equal(el('.rich-summary').hidden,false);assert.equal(el('.summary-points').textContent,'100/100');el('.show-preview').onclick();assert.equal(el('.rich-preview-box').hidden,false);await waitReady();assert.equal(el('.summary-points').textContent,'100/100');
   const p=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-A-Ogrenci.pdf','_blank']);await p;
   const w=el('.word').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-A-Ogrenci.docx','_blank']);await w;
   const sh=el('.pdf-share').onclick();assert.deepEqual(log.at(-1),['share','DijiMedu-5-S1-A-Ogrenci.pdf']);await sh;
-  el('.version').value='B';el('.version').onchange();el('.kind').value='key';el('.kind').onchange();
+  el('.edit-settings').onclick();assert(el('.rich-preview-box').hidden);assert(el('.pdf').disabled);el('.version').value='B';el('.version').onchange();el('.show-preview').onclick();el('.kind').value='key';el('.kind').onchange();
   assert(el('.pdf').disabled);await waitReady();const b=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-B-Anahtar.pdf','_blank']);await b;
   const before=log.length;active=false;await el('.word').onclick();assert.equal(log.length,before);
  }finally{dispose?.();Object.assign(globalThis,original);}
