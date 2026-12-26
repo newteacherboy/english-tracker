@@ -46,7 +46,7 @@
  .paper-check{position:absolute;bottom:10px;right:9px;width:29px;height:29px;display:grid;place-items:center;border-radius:50%;background:#ffd650;color:#392456;font-size:18px;font-weight:800}
  .exam-other{display:flex;flex-direction:column;gap:12px;min-width:0}
  .exam-other h2{font-size:14px;font-weight:720;color:#4c405e;margin:0 0 1px}
- .exam-other .exam-card{flex:1;min-height:91px;display:grid;grid-template-columns:50px minmax(0,1fr) 21px;align-items:center;gap:14px;padding:15px 18px}
+ .exam-other .exam-card{flex:0 0 auto;min-height:126px;display:grid;grid-template-columns:50px minmax(0,1fr) 21px;align-items:center;gap:14px;padding:15px 18px}
  .exam-card-copy{min-width:0}
  .exam-other .exam-card strong{font-size:16px;font-weight:740;display:block;margin:0 0 4px;line-height:1.28;letter-spacing:-.2px}
  .exam-other .exam-card-description{display:block;color:var(--exam-muted);font-size:12px;font-weight:450;line-height:1.45}
