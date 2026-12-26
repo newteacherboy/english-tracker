@@ -41,3 +41,6 @@ test('first eligible annual send is relative to program start, skipping blank sl
  assert.equal(context.dmHomeworkFirstDate({...valid,start:'2026-12-28',end:'2027-01-18'},today),'2026-12-28');
 });
 test('server limit of 480 calendar days is enforced by editor',()=>assert.notEqual(validate({...valid,end:'2028-12-25'},today),''));
+test('reopening the content tool can load the script again without redeclaration error',()=>{
+ assert.doesNotThrow(()=>vm.runInContext(readFileSync(new URL('../ingilizce/teacher-homework-studio.js',import.meta.url),'utf8'),context));
+});
