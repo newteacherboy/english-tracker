@@ -192,3 +192,46 @@ test('Studio retries a failed stylesheet load and upgrades an already mounted ho
   assert.equal(attempts,2);
  }finally{f.close()}
 });
+
+test('Studio header keeps the existing personal parkur action immediately before class selection',()=>{
+ const f=mount();
+ try{
+  const b=f.board;
+  b.activateStudio();
+  b.dmSyncClassrooms([{classNo:5,branch:'A',id:'first'}]);
+  const picker=b.querySelector('.ds-header select');
+  assert.ok(picker);
+  assert.equal(picker.previousElementSibling.matches('[data-teacher-parkur-switch]'),true);
+  picker.previousElementSibling.click();
+  assert.deepEqual(f.calls,['parkur']);
+ }finally{f.close()}
+});
+
+test('Studio dock replaces legacy visuals but preserves canonical routing and dialog navigation',()=>{
+ const f=mount();
+ try{
+  const {w,board:b,calls}=f;
+  b.id='dmTeacherDesignV2';
+  w.dmTeacherPortalMode=true;
+  const dock=w.document.createElement('nav');dock.id='tpTeacherDock';dock.dataset.dynamicDock='1';
+  dock.innerHTML='<button data-route="home">Home</button><button data-route="games" class="active">Games</button><button data-route="study">Study</button>';
+  w.document.body.append(dock);
+  dock.querySelector('[data-route=home]').onclick=()=>calls.push('home');
+  const start=source.indexOf('function dmStudioDockSync('),end=source.indexOf('function dmInstallDock(',start);
+  const mirrorStart=source.indexOf('function mountTeacherPageDock('),mirrorEnd=source.indexOf('function teacherPageBrand(',mirrorStart);
+  w.eval('const $=id=>document.getElementById(id);'+source.slice(start,end)+source.slice(mirrorStart,mirrorEnd)+';window.syncStudioDock=dmStudioDockSync;window.mirrorStudioDock=mountTeacherPageDock;');
+  w.syncStudioDock();w.syncStudioDock();
+  assert.equal(dock.querySelectorAll('[data-studio-target]').length,5);
+  assert.equal(dock.querySelectorAll('[data-route][hidden]').length,3);
+  assert.equal(dock.querySelector('[data-studio-target].active').dataset.studioTarget,'lessons');
+  dock.querySelector('[data-studio-target=students]').click();
+  b.activateStudio();
+  assert.match(b.querySelector('.ds-page:not([hidden])').textContent,/Öğrenci yönetimi/);
+  const dialog=w.document.createElement('dialog');w.document.body.append(dialog);
+  w.mirrorStudioDock(dialog,'presentations',()=>calls.push('close'));
+  assert.equal(dialog.querySelectorAll('[data-studio-target]').length,5);
+  dialog.querySelector('[data-studio-target=classes]').click();
+  assert.match(b.querySelector('.ds-page:not([hidden])').textContent,/Sınıf yönetimi/);
+  assert.deepEqual(calls,['home','close','home']);
+ }finally{f.close()}
+});

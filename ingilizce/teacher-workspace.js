@@ -495,6 +495,43 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
 }
 // Native modal dialogs make the rest of the page inert. Mirror the dock inside
 // those dialogs and forward to the original controls after closing the dialog.
+// Keep the canonical dock actions for existing callers. Only Studio navigation is visible.
+function dmStudioDockSync(dock=document.getElementById('tpTeacherDock')){
+ if(!window.dmTeacherPortalMode||!dock)return;
+ const labels=['Ana Sayfa','Sınıflar','Öğrenciler','Dersler','Menü'];
+ const keys=['home','classes','students','lessons','menu'];
+ const paths=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 3H21V16H3Z M12 16V21 M7 21H17 M7 8H17 M7 11H13','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M3 6H21M3 12H21M3 18H21'];
+ dock.dataset.studioDock='1';
+ const go=key=>{
+  dock.dataset.studioPending=key;
+  dock.querySelector('[data-route="home"]')?.click();
+  const board=document.getElementById('dmTeacherDesignV2');
+  if(board?.dmStudioNavigate){board.dmStudioNavigate(key);delete dock.dataset.studioPending;}
+ };
+ for(let i=0;i<keys.length;i++){
+  const key=keys[i];
+  let b=dock.querySelector('[data-studio-target="'+key+'"]');
+  if(!b){
+   b=document.createElement('button');b.type='button';b.dataset.studioTarget=key;
+   b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg><span class="tp-dock-label">'+labels[i]+'</span>';
+   b.onclick=e=>{e.preventDefault();e.stopPropagation();go(key);};
+   dock.append(b);
+  }
+ }
+ for(const b of dock.querySelectorAll('button:not([data-studio-target])')){
+  b.hidden=true;b.style.setProperty('display','none','important');
+ }
+ const route=dock.querySelector('[data-route].active')?.dataset.route;
+ const active=dmStudioSectionForRoute(route);
+ for(const b of dock.querySelectorAll('[data-studio-target]')){
+  const selected=b.dataset.studioTarget===active;
+  b.classList.toggle('active',selected);
+  if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+ }
+}
+function dmStudioSectionForRoute(route){
+ return route==='home'?'home':route==='league'?'classes':['games','study','homework','presentations','content'].includes(route)?'lessons':'menu';
+}
 function dmInstallDock(dock){
  if(!dock||dock.dataset.dynamicDock)return;
  dock.dataset.dynamicDock='1';
@@ -530,18 +567,25 @@ function dmInstallDock(dock){
 function mountTeacherPageDock(dialog,selectedRoute,close){
   const dock=$('tpTeacherDock');
   if(!dock)return;
+  dmStudioDockSync(dock);
   dialog.querySelector(':scope > [data-dynamic-dock]')?.remove();
   const nav=dock.cloneNode(true);
   nav.removeAttribute('id');
   nav.hidden=false;
   for(const b of nav.querySelectorAll('button')){
    const route=b.dataset.route;
-   const active=(route||'content')===selectedRoute;
+   const studioTarget=b.dataset.studioTarget;
+   const active=studioTarget?studioTarget===dmStudioSectionForRoute(selectedRoute):(route||'content')===selectedRoute;
    b.classList.toggle('active',active);
    b.removeAttribute('aria-expanded');
    if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
    b.onclick=event=>{
     event.stopPropagation();
+    if(studioTarget){
+     const target=dock.querySelector('[data-studio-target="'+studioTarget+'"]');
+     if(target&&close()!==false)target.click();
+     return;
+    }
     if(active)return;
     const target=dock.querySelector(route?'[data-route="'+route+'"]':'[data-content-tab]');
     if(target&&close()!==false)target.click();
@@ -573,6 +617,11 @@ function teacherPageBrand(kind){
 function dmSyncContentTab(){
  const dock=$('tpTeacherDock');
  dmInstallDock(dock);
+ dmStudioDockSync(dock);
+ if(window.dmTeacherPortalMode&&!dmStudioCSS&&Date.now()>=dmStudioRetryAt){
+  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261226-studio-4');
+  dmStudioCSS.then(ok=>{if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;}});
+ }
  const current=dock?.querySelector('[data-content-tab]');
  if(!dmCanCreateContent()){
   current?.remove();
@@ -589,6 +638,7 @@ function dmSyncContentTab(){
  tab.onclick=dmOpenWorksheet;
  games.before(tab);
  dock.classList.add('dm-has-content-tab');
+ dmStudioDockSync(dock);
 }
 let dmPilotPaywallLoading,dmPilotNoticeChecking=false,dmPilotNoticeRetryAt=0;
 function dmPilotPaywallAssets(){
@@ -951,20 +1001,24 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  sync();
  const original=make('div','ds-legacy',board);original.hidden=true;
  while(board.firstChild!==original)original.append(board.firstChild);
- header.append(picker,account);
- invite.append(code);profile.append(switcher);
+ switcher.classList.add("ds-parkur");
+ header.append(switcher,picker,account);
+ invite.append(code);
  for(const child of [...admin.children])admins.append(child);
  board.append(root);board.className='dm-studio';
  const before=board.dmSyncAdminTools;
  board.dmSyncAdminTools=verified=>{before(verified);sync()};
- show('home');
+ board.dmStudioNavigate=show;
+ const dock=document.getElementById('tpTeacherDock');
+ show(dock?.dataset.studioPending||'home');
+ if(dock)delete dock.dataset.studioPending;
 }
 
 let dmStudioCSS,dmStudioRetryAt=0;
 function dmEnsureStudio(board){
  if(!board?.isConnected||!board.activateStudio||board.classList.contains('dm-studio')||board.dmStudioPending||Date.now()<dmStudioRetryAt)return;
  board.dmStudioPending=true;
- dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261226-studio-2');
+ dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261226-studio-4');
  dmStudioCSS.then(ok=>{
   if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;return;}
   if(board.isConnected&&!board.classList.contains('dm-studio'))board.activateStudio();
@@ -1290,7 +1344,7 @@ function installCatalog(){
  $('dmStudyPracticeCatalog')?.remove();
  const help=$('yardimIcerikAlani');if(visible($('yardimModal'))&&help){const sig=items.map(x=>x.code+'|'+x.name+'|'+x.description).join(';');let box=$('dmFeatureHelp');if(!box){box=document.createElement('section');box.id='dmFeatureHelp';box.className='dm-catalog-help';help.prepend(box);helpSignature='';}if(sig!==helpSignature){helpSignature=sig;box.replaceChildren();for(const f of items){const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=f.name;p.textContent=f.description||f.howTo||guide[f.code]||(f.group==='Oyunlar'?'Oyunlar sekmesinden '+f.name+' oyununu aç; varsa sınıf ve ünite seçip başlat.':f.group+' bölümündeki '+f.name+' özelliğini kullan.');a.append(h,p);box.append(a);}}const q=String($('yardimAramaInput')?.value||'').toLocaleLowerCase('tr');for(const a of box.children)a.hidden=!!q&&!a.textContent.toLocaleLowerCase('tr').includes(q);}
 }
-window.dmTeacherWorkspace={openContent:kind=>dmOpenWorksheet(false,null,kind),mountTeacherPageDock,teacherPageBrand,openBookWorksheet:book=>dmOpenWorksheet(false,book),paintBadge,refresh,homeStylesReady,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
+window.dmTeacherWorkspace={openContent:kind=>dmOpenWorksheet(false,null,kind),mountTeacherPageDock,dmStudioDockSync,teacherPageBrand,openBookWorksheet:book=>dmOpenWorksheet(false,book),paintBadge,refresh,homeStylesReady,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
 const report=$('yoModal');if(report)watcher.observe(report,{attributes:true,attributeFilter:['class','style']});

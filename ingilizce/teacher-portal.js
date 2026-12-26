@@ -637,6 +637,7 @@
    b.classList.toggle('active',selected);
    if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
   });
+  window.dmTeacherWorkspace?.dmStudioDockSync?.(dock);
  }
  window.dmTeacherDockSync=teacherDock;
  function teacherHome(){
