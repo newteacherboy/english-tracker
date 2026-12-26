@@ -122,7 +122,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   const lines=wrap((i+1)+'. '+g.title,CW-86,11.5,true),hh=lines.length*15.4+12;
   const head=[block(hh,top=>{rect(M,top,CW,hh-4,TINT);lines.forEach((line,j)=>textLine(line,M+6,top+4+j*15.4,11.5,true));textLine((key?'':'___ / ')+g.points+' pt',W-M-69,top+5,10,true);})];
   let body;
-  if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para('Öğretmen okuma metni (öğrenciye verilmez): '+g.teacherScript):[]),...g.items.flatMap((a,j)=>para((j+1)+') '+a.answer+' ['+a.points+']')), ...(g.model?para('Örnek yanıt: '+g.model,{pad:5,fill:TINT}):[])];
+  if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para('Öğretmen okuma metni (öğrenciye verilmez): '+g.teacherScript):[]),...g.items.flatMap((a,j)=>para((g.kind==='write'?a.prompt+': ':g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.answer+' ['+a.points+' pt]')), ...(g.model?para('Örnek yanıt: '+g.model,{pad:5,fill:TINT}):[])];
   else{
    body=source(g.source);
    if(g.kind==='write')body.push(...g.items.flatMap(a=>para('• '+a.prompt+' ['+a.points+' pt]',{size:10,gap:2})),...blank(g.responseLines||5));
