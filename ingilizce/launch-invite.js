@@ -70,7 +70,7 @@
 
  function present(g,current,record){
   const game=g.id;
- const d=document.createElement('dialog'),original=document.activeElement;
+  const d=document.createElement('dialog'),original=document.activeElement;
   d.id='dmMadenInvite';d.dataset.game=game;d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');
   d.setAttribute('aria-labelledby','zi-title');d.setAttribute('aria-describedby','zi-desc zi-offer');
   d.innerHTML=`
@@ -177,8 +177,12 @@
    await prepare();
    for(const game of candidates){
     if(!current()||!ready()||wait())return;
-    if(!game.art)game.art='papi-welcome-v2.png';
-    if(!await preload(game.art))continue;
+    const scene=window.dmGameNotices?.inviteArtwork?.(game.id);
+    if(scene&&await preload(scene.art))Object.assign(game,scene);
+    else{
+     if(!game.art)game.art='papi-welcome-v2.png';
+     if(!await preload(game.art))continue;
+    }
     const show=()=>{
      if(!current()||!ready()||wait())return;
      present(game,current,()=>{
