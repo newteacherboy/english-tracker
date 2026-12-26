@@ -4,7 +4,7 @@ function loadStyle(href){
  const link=document.createElement('link');link.rel='stylesheet';link.href=href;
  return new Promise(resolve=>{
   link.onload=()=>resolve(true);
-  link.onerror=()=>resolve(false);
+  link.onerror=()=>{link.remove();resolve(false);};
   document.head.append(link);
  });
 }
@@ -960,7 +960,16 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  show('home');
 }
 
-let dmStudioCSS;
+let dmStudioCSS,dmStudioRetryAt=0;
+function dmEnsureStudio(board){
+ if(!board?.isConnected||!board.activateStudio||board.classList.contains('dm-studio')||board.dmStudioPending||Date.now()<dmStudioRetryAt)return;
+ board.dmStudioPending=true;
+ dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261226-studio-2');
+ dmStudioCSS.then(ok=>{
+  if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;return;}
+  if(board.isConnected&&!board.classList.contains('dm-studio'))board.activateStudio();
+ }).catch(error=>{console.warn('[Studio panel]',error);dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;}).finally(()=>{board.dmStudioPending=false;});
+}
 function dmMidnightHome(board,openOriginal){
  const art=i=>`<i class="dc-art" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></i>`;
  const group=(id,title,i,owner=false)=>`
@@ -1128,7 +1137,7 @@ function dmMidnightHome(board,openOriginal){
 function dmHome(){
  const portal=$('tpTeacherHome');
  const current=portal?.querySelector('#dmTeacherDesignV2');
- if(current){current.dmSyncAdminTools?.(dmAdminRoleToken===token()&&dmAdminRoleVerified);if(visible(current))dmUpdateTeacherDashboard(current);return;}
+ if(current){current.dmSyncAdminTools?.(dmAdminRoleToken===token()&&dmAdminRoleVerified);if(visible(current)){dmEnsureStudio(current);dmUpdateTeacherDashboard(current);}return;}
  const heading=[...(portal||document).querySelectorAll('h1,h2,h3')].find(h=>dmKey(h.textContent).includes('merhaba öğretmenim')&&visible(h));
  if(!heading)return;
  const originalCards=[...(portal||document).querySelectorAll('button,a,[role="button"],article,div')]
@@ -1148,8 +1157,7 @@ function dmHome(){
  const board=document.createElement('section');board.id='dmTeacherDesignV2';board.className='dm-v2-dashboard';
  if(container.closest('#tpTeacherHome')){
   dmMidnightHome(board,openOriginal);
-  dmStudioCSS??=loadStyle('studio-v1/panel.css?v=1');
-  dmStudioCSS.then(ok=>{if(ok&&board.isConnected)board.activateStudio();});
+
  }
  else{
  board.innerHTML=`<nav class="dm-v2-sidebar" aria-label="Öğretmen araçları">
@@ -1204,7 +1212,7 @@ function dmHome(){
  // Preserve original live handlers and content in the DOM, but remove it from layout.
  const shell=document.createElement('div');shell.className='dm-v2-legacy';shell.hidden=true;
  while(container.firstChild)shell.append(container.firstChild);
- container.append(board,shell);container.classList.add('dm-v2-host');dmUpdateTeacherDashboard(board);dmRemoveTeacherBottomTab();
+ container.append(board,shell);container.classList.add('dm-v2-host');dmEnsureStudio(board);dmUpdateTeacherDashboard(board);dmRemoveTeacherBottomTab();
 }
 function dmHideOldActions(menu){
  if(!document.querySelector('[data-dm-home-action="raporlar"]'))return;

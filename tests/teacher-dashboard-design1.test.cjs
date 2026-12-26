@@ -174,3 +174,21 @@ test('Studio keeps owner-only actions private and preserves account and portal a
   }finally{f.close()}
  }
 });
+test('Studio retries a failed stylesheet load and upgrades an already mounted home',async()=>{
+ const f=mount();
+ try{
+  const {board:b,w}=f;
+  const start=source.indexOf('let dmStudioCSS,dmStudioRetryAt');
+  const end=source.indexOf('function dmMidnightHome(',start);
+  let attempts=0;
+  w.fakeLoad=()=>Promise.resolve(++attempts>1);
+  w.eval('(()=>{const loadStyle=window.fakeLoad;'+source.slice(start,end)+';window.ensureStudio=dmEnsureStudio;window.retryStudio=()=>{dmStudioRetryAt=0;};})()');
+  w.ensureStudio(b);
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(b.classList.contains('dc-home'),true);
+  w.retryStudio();w.ensureStudio(b);
+  await new Promise(resolve=>setTimeout(resolve,0));
+  assert.equal(b.classList.contains('dm-studio'),true);
+  assert.equal(attempts,2);
+ }finally{f.close()}
+});
