@@ -384,5 +384,12 @@ function show(notice,game,onClose,preview=false){
  window.dmViewHistory?.track?.(dialog,{close:()=>dialog.close()});
  return dialog;
 }
-window.dmGameNotices={parse,canPublish,openPublisher,show};
+function inviteArtwork(id){
+ // Use only the illustration above the baked-in title and controls.
+ const poster=id==='kelimeGoluSolo'?posters.goal:id==='papi-kelime-avi'?posters.fish:null;
+ if(poster)return {art:posterAsset,crop:[poster.x+3,84,poster.width-6,436,1672,941].join(',')};
+ const scene=illustration({area:'solo',id});
+ return scene&&{art:scene.art,crop:scene.crop.join(',')};
+}
+window.dmGameNotices={parse,canPublish,openPublisher,show,inviteArtwork};
 })();

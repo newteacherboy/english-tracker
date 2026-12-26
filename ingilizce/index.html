@@ -7312,40 +7312,8 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="maden-launch.js?v=20261225-personal-ads"></script>
 <script defer src="okcu-launch.js?v=20261225-personal-ads"></script>
 <script defer src="kristal-launch.js?v=20261225-personal-ads"></script>
-<script>
-if (!window.dmTeacherPortalMode && Date.now() < Date.parse('2026-12-25T07:25:00+03:00')) {
-  const invite = document.createElement('script');
-  invite.src = 'zirve-invite.js?v=20261218-1';
-  document.head.append(invite);
-}
-(() => {
- const windows=[['okcu','2027-01-14T11:15:00+03:00'],['maden','2027-01-02T08:33:00+03:00'],['kristal','2027-01-08T07:35:00+03:00']];
- const loaded=new Set();
- let timer;
- function schedule(){
-  clearTimeout(timer);
-  const now=Date.now();
-  let next=Infinity;
-  for(const [game,date] of windows){
-   const end=Date.parse(date),start=end-7*86400000;
-   if(now>=end||loaded.has(game))continue;
-   if(now<start){next=Math.min(next,start);continue;}
-   if(window.dmTeacherPortalMode||document.hidden)continue;
-   const script=document.createElement('script');
-   script.dataset.game=game;script.dataset.end=String(end);
-   script.src='launch-invite.js?v=20261220-1';
-   script.onerror=()=>loaded.delete(game);
-   loaded.add(game);document.head.append(script);
-  }
-  if(Number.isFinite(next))timer=setTimeout(schedule,Math.min(2147483647,next-now+20));
- }
- document.addEventListener('visibilitychange',schedule);
- document.addEventListener('dm:login',schedule);
- window.addEventListener('pageshow',schedule);
- schedule();
-})();
-</script>
-<script defer src="activity-ui.js?v=20261225-personal-ads"></script>
+<script defer src="activity-ui.js?v=20261226-rotation1"></script>
+<script defer src="launch-invite.js?v=20261226-rotation2"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3-4p-fit" media="print" data-dm-later>
 <link rel="stylesheet" href="classroom-setup.css?v=20261207-fit">
 <script defer src="cumle-yarisi.js?v=20261207-classroom-fit"></script>
@@ -7567,7 +7535,7 @@ window.dmClassicGameAudio={
 <link rel="stylesheet" href="eight-game-fullscreen.css?v=20261020-fit-v1" media="print" data-dm-later>
 <script defer src="eight-game-fullscreen.js?v=20261025-close-1"></script>
 <link rel="stylesheet" href="teacher-portal.css?v=20261207-classroom-perf" media="print" data-dm-later><script defer src="teacher-school-locations.js?v=20261106"></script><script defer src="teacher-portal.js?v=20261218-board-login"></script><script defer src="mobile-app-nudge.js?v=20261204-1"></script><link rel="stylesheet" href="teacher-invites.css?v=20261212-class-invite-3"><script defer src="teacher-invites.js?v=20261212-class-invite-3"></script><script defer src="teacher-classes.js?v=20261212-class-invite-3"></script><link rel="stylesheet" href="teacher-classroom.css?v=20261212-class-invite-3" media="print" data-dm-later><script defer src="teacher-classroom.js?v=20261212-class-invite-3"></script><link rel="stylesheet" href="teacher-splash-control.css?v=20261030-1" media="print" data-dm-later><script defer src="teacher-splash-control.js?v=20261223-flow1"></script>
-<link rel="stylesheet" href="game-notices.css?v=20261212-announcement-admin"><script defer src="game-notices.js?v=20261212-announcement-admin"></script>
+<link rel="stylesheet" href="game-notices.css?v=20261212-announcement-admin"><script defer src="game-notices.js?v=20261226-rotation2"></script>
 <script defer src="announcements.js?v=20261223-flow1"></script>
 <link rel="stylesheet" href="word-goal-teams.css?v=1" media="print" data-dm-later>
 <script defer src="word-goal-teams.js?v=2"></script>
