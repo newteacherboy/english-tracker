@@ -1,9 +1,10 @@
+import {waveCount,formation,strength,interval,tips} from './waves.js'
 import * as T from 'three'
 import {papi,box,rod,ball,obj,mat,pi,group,shade,ring,V,clamp} from './art'
 const $=id=>document.getElementById(id),sin=Math.sin,cos=Math.cos,rand=Math.random,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pos=(x,z)=>({x,z})
 const worlds=['Büyülü Orman','Çöl Krallığı','Buzul Vadisi','Lav Dağları','Karanlık İmparatorluk']
 const palette=[[0x8fcb52,0x206849,0x49a141,0xf3c478,0x31cadd],[0xf0bb67,0x397a58,0x65a541,0xffdc94,0x30c7c6],[0xc2edff,0x417fa6,0xe4faff,0x82bce4,0x39b3ed],[0x584159,0x301f44,0xab4241,0xaf7261,0xff6020],[0x64548d,0x312764,0x9152b4,0xb493ae,0x5f94fa]]
-const types=['Okçu','Ateş','Buz','Şimşek','Mancınık','Büyücü'],descs=['Seri atış','Alan hasarı','Yavaşlatır','Zincir saldırısı','Uzak alan hasarı','Geri iter'],cost=[60,95,70,120,135,105],colors=[0x71c341,0xfd5327,0x62edff,0xffcc1c,0xa98461,0xb65eff],range=[3.95,3.55,3.6,4,5.6,3.9],dmg=[9,21,8,17,37,15],delay=[.44,1.22,.75,1,1.95,.99]
+const types=['Okçu','Ateş','Buz','Şimşek','Mancınık','Büyücü'],descs=['Seri atış, zırha zayıf','Alan hasarı','Yavaşlatır, hasarı %45 artırır','Zincir saldırısı','Uzak alan hasarı','Zırha ve ejderhaya güçlü'],cost=[60,95,70,120,135,105],colors=[0x71c341,0xfd5327,0x62edff,0xffcc1c,0xa98461,0xb65eff],range=[3.95,3.55,3.6,4,5.6,3.9],dmg=[9,21,8,17,37,15],delay=[.44,1.22,.75,1,1.95,.99]
 let save={stage:1,bests:{},xp:0,gold:0,sound:true}
 const bridge=window.frameElement?.kristal
 let ticks=0,controls=[],acc=0,attempt=null,busy=false,remaining=null,day='',pending=null
@@ -13,8 +14,8 @@ function sync(x){
 }
 if(bridge){sync(bridge.initial);save.sound=window.frameElement.dataset.sound!=='off'}
 function record(...row){controls.push([ticks,...row])}
-function limit(){panel('PAPİ • KRİSTAL KALESİ','Kale bugün güvende!','<p>Günlük hakkın bitti. Yarın yeniden oyna veya Premium Pro ile sınırsız devam et.</p>');btn('Premium Pro paketleri',()=>bridge.plans(),'big');btn('Oyunlara dön',()=>bridge.close(),'quiet')}
-function leave(){if(busy)return;if(attempt&&mode!=='over'){panel('SAVAŞ SÜRÜYOR','Kaleden ayrılmak istiyor musun?','<p>Başladığın savaşın hakkı geri verilmez.</p>');btn('Devam et',close,'big');btn('Oyundan çık',()=>bridge.close())}else bridge?.close()}
+function limit(){panel('PAPİ • KRİSTAL KALESİ','Kale bugün güvende!','<p>Günlük hakkın bitti. Yarın yeniden oyna veya Premium Pro ile sınırsız devam et.</p>');btn('Premium Pro paketleri',()=>bridge.plans(),'big');btn('Çıkış',()=>bridge.close(),'quiet')}
+function leave(){if(busy)return;if(attempt&&mode!=='over'){panel('SAVAŞ SÜRÜYOR','Kaleden ayrılmak istiyor musun?','<p>Başladığın savaşın hakkı geri verilmez.</p>');btn('Devam et',close,'big');btn('Çıkış',()=>bridge.close())}else bridge?.close()}
 window.dmKristalBack=()=>{if(busy)return;if(!$('overlay').hidden){if(mode==='over'||$('panel').dataset.quiz==='yes')return;let first=$('panel').querySelector('button');if(first?.textContent==='Premium Pro paketleri')bridge?.close();else close()}else pause()}
 let audio
 function fx(hz,d=.13,end=hz*1.5,vol=.035){if(!audio||!save.sound)return;let t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.frequency.value=hz;o.frequency.exponentialRampToValueAtTime(end,t+d);o.start();o.stop(t+d)}
@@ -85,7 +86,7 @@ function setup(n){
  attempt=pending=null;ticks=0;controls=[];acc=0;time=0
 
  clearRange();if(root){root.traverse(o=>{if(o.isInstancedMesh)o.dispose()});root.removeFromParent()}
- root=group(scene);land=group(root);stage=n;world=Math.floor((n-1)/10);wave=0;waves=4+world;life=10;cash=180+world*20;charge=boost=freeze=storm=heroTime=0;units=[];shots=[];items=[];particles=[];rate=1;selected=pick=null;mode='prep';quizN=0
+ root=group(scene);land=group(root);stage=n;world=Math.floor((n-1)/10);wave=0;waves=waveCount;life=10;cash=180+world*20;charge=boost=freeze=storm=heroTime=0;units=[];shots=[];items=[];particles=[];rate=1;selected=pick=null;mode='prep';quizN=0
  $('overlay').hidden=true;$('marks').replaceChildren();$('toast').style.opacity=0
  let seed=n*737,r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),side=n%2?1:-1,p=palette[world]
  scene.background=new T.Color(p[0])
@@ -202,7 +203,7 @@ function ui(){
  for(let [title,fn] of [[a.lv===3?'En üst seviye':'Yükselt · '+price,()=>{if(cash<price)return toast('Savaş altını yetersiz.');record("up",a.index);cash-=price;a.paid+=price;a.lv++;refresh(a)}],['Sat · +'+refund,()=>{record("sell",a.index);cash+=refund;a.kind=null;a.btn.className='pad';a.btn.textContent='+';a.btn.setAttribute('aria-label','Kule yeri '+(a.index+1));refresh(a)}],['Kapat',()=>{clearPick();ui()}]]){
  let b=document.createElement('button');b.className='upgrade';b.textContent=title;b.disabled=title==='En üst seviye';b.onclick=fn;shop.append(b)}
  }else{
- $('hint').textContent=pick!=null?descs[pick]+' • Bir + noktasına dokun':a?'Kurmak istediğin kuleyi seç':pads.some(t=>t.kind!=null)?'Kuleye dokunarak yükselt veya sat':'Kule kurmak için bir + noktasına dokun'
+ $('hint').textContent=pick!=null?descs[pick]+' • Bir + noktasına dokun':a?'Kurmak istediğin kuleyi seç':mode==='prep'&&pads.some(t=>t.kind!=null)?tips[wave]:pads.some(t=>t.kind!=null)?'Kuleye dokunarak yükselt veya sat':'Kule kurmak için bir + noktasına dokun'
  types.forEach((n,i)=>{let b=document.createElement('button');b.className=pick===i?'picked':'';b.innerHTML='<img alt="" src="'+icons[i]+'">'+n+'<b><i class="coin"></i> '+cost[i]+'</b>';b.onclick=()=>{if(cash<cost[i])return toast(descs[i]+' • '+cost[i]+' altın gerekiyor.');if(selected)build(selected,i);else{pick=pick===i?null:i;ui()}};shop.append(b)})}
 }
 $('field').onclick=()=>{clearPick();ui()}
@@ -226,7 +227,7 @@ function enemy(kind,lane){
  let bar=group(g,0,scale*2+.31+(fly?.42:0),0);bar.rotation.x=-.92
  box(bar,mat(0x352337,-1),0,0,0,1.08,.165,.03)
  let hpbar=box(bar,mat(0x69ff65,-1),0,0,.033,1,.098,.02)
- let hp=[38,33,108,43,62,230][kind]*(1+.039*(stage-1)*Math.min(1,(wave-1)*.18+.12))*(1+.105*(wave-1))*(lane===2?.77:1)
+ let hp=strength(stage,wave,kind,lane)
  const u={id:unitId++,path,len:path.getLength(),s:0,kind,hp,max:hp,speed:[1.65,2.78,1.13,2.02,1.42,1.05][kind]*(1+.002*stage),slow:0,g,m,hpbar,wings,fly,heal:2,...pos(path.points[0].x,path.points[0].z)}
  units.push(u)
 }
@@ -242,9 +243,9 @@ function zap(a,b,c){
 function retire(g){g.traverse(o=>{if(o.isInstancedMesh)o.dispose()});g.removeFromParent()}
 function hit(u,d){
  if(u.hp<=0)return
- u.hp-=d
+ u.hp-=d*(u.slow>0?1.45:1)
  if(u.hp<=0){
- cash+=u.kind===5?45:7;burst(u,0xffdd47,5);retire(u.g);fx(390,.07,180,.012);update()
+ cash+=u.kind===5?45:5;burst(u,0xffdd47,5);retire(u.g);fx(390,.07,180,.012);update()
  }else{u.hpbar.scale.x=u.hp/u.max;u.hpbar.position.x=(u.hp/u.max-1)/2;u.m.rotation.x=-.18}
 }
 function fire(a,u,i,lv){
@@ -276,7 +277,7 @@ $('send').onclick=async()=>{
   }catch(e){toast(e.message);return}
   finally{busy=false;$('app').inert=false;update()}
  }
- record('wave');clearPick();wave++;waiting=6+wave+Math.floor(stage/6*wave/waves);spawn=0;chestGiven=false;mode='run';ui();fx(320,.4,640)
+ record('wave');clearPick();wave++;waiting=formation(stage,wave).length;spawn=0;chestGiven=false;mode='run';ui();fx(320,.4,640)
 }
 $('speed').onclick=()=>{rate=3-rate;$('speed').textContent=rate+'×'}
 $('ult').onclick=()=>{
@@ -287,13 +288,13 @@ $('ult').onclick=()=>{
 function tick(dt){
  if(mode!=='run')return
  ticks++;time+=dt;spawn-=dt;boost-=dt;freeze-=dt;storm-=dt;heroTime-=dt
- if(waiting&&spawn<=0){let kind=waiting===1&&wave===waves?5:waiting%7===0&&wave>=3?4:waiting%5===0&&wave>=2?2:waiting%4===0&&wave>=2?3:waiting%3===0?1:0
- enemy(kind,kind===5?0:waiting%paths.length);waiting--;spawn=Math.max(.74,1.13-stage*.007)
- if(!chestGiven&&waiting===3+wave+Math.floor(stage/6*wave/waves)){chestGiven=true;chest()}}
+ if(waiting&&spawn<=0){const pack=formation(stage,wave),index=pack.length-waiting,kind=Number(pack[index])
+ enemy(kind,kind===5?0:(index+stage+wave)%paths.length);waiting--;spawn=interval(stage,wave)
+ if(!chestGiven&&index===2){chestGiven=true;chest()}}
  for(let u of units){
  if(u.hp<=0)continue
- u.s+=dt*u.speed*(freeze>0?0:u.slow>0?.39:1);u.slow-=dt
- if(u.s>=u.len){life=Math.max(0,life-(u.kind===5?4:u.kind===2?2:1));u.hp=0;retire(u.g);fx(155,.34,45);update();if(!life)return result(false);continue}
+ u.s+=dt*u.speed*(freeze>0?0:u.slow>0?(u.kind===5?.78:.39):1);u.slow-=dt
+ if(u.s>=u.len){life=Math.max(0,life-(u.kind===5?10:u.kind===2?2:1));u.hp=0;retire(u.g);fx(155,.34,45);update();if(!life)return result(false);continue}
  let p=u.path.getPointAt(u.s/u.len),dir=u.path.getTangentAt(u.s/u.len)
  u.x=p.x;u.z=p.z;u.g.position.copy(p);u.m.rotation.y=Math.atan2(dir.x,dir.z);u.m.rotation.x*=.85
  u.m.position.y=.13+(u.fly?.57:.03)+.12*Math.abs(sin(time*7+u.id));u.m.rotation.z=.1*sin(time*9+u.id)
@@ -314,16 +315,16 @@ function tick(dt){
  let s=shots[j],{a,o,u,i,power}=s;s.t+=dt/Math.max(.08,s.duration);let t=Math.min(1,s.t)
  o.position.set(a.x+(u.x-a.x)*t,2.24-t+sin(pi*t)*(i===4?2:.31),a.z+(u.z-a.z)*t)
  if(t===1){o.removeFromParent();shots.splice(j,1);if(i===2)u.slow=1.75;if(i===5)u.s=Math.max(0,u.s-(u.kind===5?.22:1.12))
- if(i===1||i===4){for(let v of units)if((i!==4||!v.fly)&&dist(u,v)<(i===4?2.35:1.65))hit(v,power);burst(u,s.c,5)}else hit(u,power)}
+ if(i===1||i===4){for(let v of units)if((i!==4||!v.fly)&&dist(u,v)<(i===4?2.35:1.65))hit(v,power);burst(u,s.c,5)}else hit(u,u.kind===2&&i===0?power*.3:i===5&&(u.kind===2||u.kind===5)?power*2.1:power)}
  }
  if(!waiting&&!units.length&&!shots.length){
  if(wave===waves)return result(true)
- mode='prep';cash+=40;toast('Dalga tamam! +40 savaş altını');fx(480,.26,870);ui()
+ mode='prep';cash+=35;toast('Dalga tamam! +35 savaş altını');fx(480,.26,870);ui()
  }
 }
 const words='castle:kale,shield:kalkan,fire:ateş,ice:buz,forest:orman,bridge:köprü,river:nehir,arrow:ok,stone:taş,wolf:kurt,dragon:ejderha,bat:yarasa,gold:altın,sky:gökyüzü,snow:kar,tree:ağaç,light:ışık,bird:kuş,flower:çiçek,water:su,desert:çöl,forest path:orman yolu,enemy:düşman,friend:arkadaş,king:kral,queen:kraliçe,tower:kule,treasure:hazine,lightning:yıldırım,storm:fırtına,danger:tehlike,protect:korumak,attack:saldırmak,freeze:dondurmak,choose:seçmek,escape:kaçmak,climb:tırmanmak,fly:uçmak,win:kazanmak,build:inşa etmek,hidden:gizli,powerful:güçlü,heavy:ağır,quick:hızlı,weak:zayıf,brave:cesur,ancient:antik,bright:parlak,magical:büyülü,deep:derin'.split(',').map(s=>s.split(':'))
 function panel(tag,title,body=''){
- $('panel').dataset.quiz='no';$('overlay').hidden=false;$('panel').innerHTML='<small>'+tag+'</small><h2>'+title+'</h2>'+body;$('panel').scrollTop=0
+ $('panel').classList.remove('paused');$('panel').dataset.quiz='no';$('overlay').hidden=false;$('panel').innerHTML='<small>'+tag+'</small><h2>'+title+'</h2>'+body;$('panel').scrollTop=0
 }
 function btn(title,fn,style=''){let b=document.createElement('button');b.textContent=title;b.className=style;b.onclick=fn;$('panel').append(b);return b}
 function close(){$('overlay').hidden=true}
@@ -363,7 +364,7 @@ function result(win){
    else{if(r.won&&stage<50)btn('Sonraki bölüm',()=>setup(stage+1),'big');btn('Tekrar oyna',()=>setup(stage))}
    btn('Bölümler',()=>levels(world),'quiet')
   }catch(e){panel('BAĞLANTI','Sonuç kaydedilemedi');$('panel').append(document.createTextNode(e.message));btn('Kaydı tekrar dene',collect,'big')}
-  finally{busy=false;btn('Oyunlara dön',leave,'quiet')}
+  finally{busy=false;btn('Çıkış',leave,'quiet')}
  }
  collect()
 }
@@ -375,7 +376,26 @@ function levels(w){
  btn('Geri',()=>mode==='over'?setup(save.stage):close(),'quiet')
 }
 function confirmStage(n){if(remaining===0&&Date.now()<Date.parse(day+'T00:00:00+03:00')+86400000&&!attempt)return limit();if(!wave||mode==='over')return setup(n);panel('BÖLÜM '+n,'Baştan başlansın mı?','<p>Devam eden savaş sona erecek. Hakkın geri verilmez.</p>');btn('Başla',()=>setup(n),'big');btn('Vazgeç',close)}
-function pause(){if(!$('overlay').hidden)return;panel('PAPİ • KRİSTAL KALESİ','Savaş duraklatıldı','<p>+ işaretine dokun, kule seç. Kuleye tekrar dokunarak menzilini gör ve yükselt. Mancınık uçan düşmanları vuramaz.</p><p>Soru sandıklarını aç. İki doğru cevapla Papi’nin yıldırımını yükle.</p><p>Üç yıldız için 10 canla bitir. İlk dalgada bir oyun hakkı kullanılır. Kalan hak '+(remaining??'∞')+'.</p>');btn('Devam et',close,'big');btn('Bölümü yeniden başlat',()=>confirmStage(stage));btn('Bölümler',()=>levels(world),'quiet');btn('Oyunlara dön',leave,'quiet')}
+function pause(){
+ if(!$('overlay').hidden)return
+ const target=mode==='run'?wave:wave+1
+ panel('BÖLÜM '+stage+'  •  '+worlds[world],'Savaş duraklatıldı',`
+  <div class="battleStats">
+   <span>Dalga<b>${wave} / ${waves}</b></span>
+   <span>Kale canı<b>${life} / 10</b></span>
+   <span>Altın<b>${cash}</b></span>
+  </div>
+  <div class="battleTip"><small>${target}. DALGA  •  ${formation(stage,target).length} DÜŞMAN</small>
+   <strong>${tips[target-1]}</strong>
+   <div>${target===10?'Büyücü ejderhaya güçlü vurur. Mancınık uçanları vuramaz.':'Sandıkları aç. İki doğru cevapla yıldırımı doldur.'}</div>
+  </div>
+  <div class="attempts">★ ★ ★ için 10 can &nbsp; · &nbsp; Kalan hak ${remaining??'∞'}</div>`)
+ $('panel').classList.add('paused')
+ btn('▶  Devam et',close,'big')
+ btn('↻  Yeniden başlat',()=>confirmStage(stage))
+ btn('Bölümler',()=>levels(world))
+ btn('Çıkış',leave,'exit')
+}
 $('pause').onclick=pause;$('map').onclick=()=>levels(world);$('sound').onclick=()=>{save.sound=!save.sound;$('sound').textContent=save.sound?'♫':'×';persist();fx(700)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()})
 window.addEventListener('resize',size)
@@ -398,3 +418,4 @@ if(bridge||__TEST__){
  if(bridge){window.frameElement.dataset.ready='1';if(remaining===0)limit();else if(remaining!=null)toast('İlk dalgada 1 hak kullanılır. Kalan hak '+remaining)}
 }else{panel('DİJİ-MEDU','Öğrenci hesabınla oyna');btn('Uygulamaya dön',()=>location.replace('../'),'big')}
 if(__TEST__)window.qa={setup,tick,question,get:()=>({ticks,controls,cash,units,life,wave,waves,mode,pads,items,charge,paths,renderer}),build,choose,result,close}
+

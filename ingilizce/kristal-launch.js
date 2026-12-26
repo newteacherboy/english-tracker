@@ -95,7 +95,7 @@
    d.innerHTML='<button class="zz-close-loading" type="button" aria-label="Oyunlara dön">‹ Oyunlara dön</button>';
    d.firstChild.onclick=()=>d.close();
    frame.addEventListener('load',()=>{if(frame.dataset.ready==='1'&&typeof frame.contentWindow?.dmKristalBack==='function')d.querySelector('.zz-close-loading')?.remove();});
-   frame.src='papi-kristal/index.html?v=20261219-kristal3';
+   frame.src='papi-kristal/index.html?v=20261227-kristal10';
    d.append(frame);
    mount(d,same,back);
    window.dmPremiumPlayOffer?.bindFrame(frame,{game:'kristal',valid,status:()=>latest,match:b=>b.textContent.trim()==='Premium Pro paketleri',onPlans:()=>{if(valid())d.close();},onReady:async()=>{if(!valid())return;const next=await request({op:'status',t:session});if(valid()){latest=next;frame.kristal.initial=next;frame.contentWindow.location.reload();}}});
@@ -131,3 +131,4 @@
  }
  window.dmKristal={open,card,get launchAt(){return launch-offset;}};
 })();
+
