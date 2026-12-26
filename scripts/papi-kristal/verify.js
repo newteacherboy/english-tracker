@@ -1,3 +1,4 @@
+import {waveCount,formation,strength,interval,tips} from './waves.js'
 import {CatmullRomCurve3} from 'three/src/extras/curves/CatmullRomCurve3.js';import {Vector3} from 'three/src/math/Vector3.js';const T={CatmullRomCurve3,Vector3}
 const V=(x,y,z)=>new T.Vector3(x,y,z),clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),sin=Math.sin,cos=Math.cos,dist=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),pos=(x,z)=>({x,z})
 const types=['Okçu','Ateş','Buz','Şimşek','Mancınık','Büyücü'],descs=['Seri atış','Alan hasarı','Yavaşlatır','Zincir saldırısı','Uzak alan hasarı','Geri iter'],cost=[60,95,70,120,135,105],colors=[0x71c341,0xfd5327,0x62edff,0xffcc1c,0xa98461,0xb65eff],range=[3.95,3.55,3.6,4,5.6,3.9],dmg=[9,21,8,17,37,15],delay=[.44,1.22,.75,1,1.95,.99]
@@ -8,7 +9,7 @@ export function verifyRun(n,seed,controls){
  let count=0,ticks=0,chests=0,won=false,side=n%2?1:-1
  let root,land,hero,bird,castleGem,trees,river,stage,world,paths,pads,units,shots,items,particles,wave,waves,spawn,waiting,life,cash,charge,rate=1,boost,freeze,heroTime,storm,selected,pick,mode,progress=0,anim=0,time=0,unitId=0,dim,marker,topY,shield,quizN=0,chestGiven
 
- stage=n;world=Math.floor((n-1)/10);wave=0;waves=4+world;life=10;cash=180+world*20;charge=boost=freeze=storm=heroTime=0;units=[];shots=[];items=[];particles=[];rate=1;selected=pick=null;mode='prep';quizN=0
+ stage=n;world=Math.floor((n-1)/10);wave=0;waves=waveCount;life=10;cash=180+world*20;charge=boost=freeze=storm=heroTime=0;units=[];shots=[];items=[];particles=[];rate=1;selected=pick=null;mode='prep';quizN=0
  const bend=.76*sin(stage*2.17),drift=.65*cos(stage*1.56)
  const f=(x,z)=>V(side*(x+(z<-5?bend:z<2?drift:0)),0,z+(Math.abs(z+.34)<.1?bend*.5:0)),h=(n%5-2)*.38
  const pts=[f(-4.65,-11),f(-4.65,-7.1),f(-3.45,-5.9+h),f(3.5,-5.9+h),f(4.68,-4.8+h),f(4.68,-1.45),f(3.4,-.34),f(-3.5,-.34),f(-4.7,1),f(-4.7,3.66-h),f(-3.55,4.98-h),f(-.7,4.98-h),f(.5,6.1),f(.5,8.36)]
@@ -20,7 +21,7 @@ export function verifyRun(n,seed,controls){
  const noop=()=>{},fx=noop,toast=noop,ui=noop,update=noop,burst=noop,zap=noop,retire=noop
  function enemy(kind,lane){
  let path=paths[lane],fly=kind===3||kind===5
-  let hp=[38,33,108,43,62,230][kind]*(1+.039*(stage-1)*Math.min(1,(wave-1)*.18+.12))*(1+.105*(wave-1))*(lane===2?.77:1)
+  let hp=strength(stage,wave,kind,lane)
  const u={id:unitId++,path,len:path.getLength(),s:0,kind,hp,max:hp,speed:[1.65,2.78,1.13,2.02,1.42,1.05][kind]*(1+.002*stage),slow:0,fly,heal:2,...pos(path.points[0].x,path.points[0].z)}
  units.push(u)
 }
@@ -29,9 +30,9 @@ export function verifyRun(n,seed,controls){
  function result(win){mode='over';won=win}
  function hit(u,d){
  if(u.hp<=0)return
- u.hp-=d
+ u.hp-=d*(u.slow>0?1.45:1)
  if(u.hp<=0){
- cash+=u.kind===5?45:7;burst(u,0xffdd47,5);retire(u.g);fx(390,.07,180,.012);update()
+ cash+=u.kind===5?45:5;burst(u,0xffdd47,5);retire(u.g);fx(390,.07,180,.012);update()
  }else{}
 }
 function fire(a,u,i,lv){
@@ -47,13 +48,13 @@ function fire(a,u,i,lv){
 function tick(dt){
  if(mode!=='run')return
  time+=dt;spawn-=dt;boost-=dt;freeze-=dt;storm-=dt;heroTime-=dt
- if(waiting&&spawn<=0){let kind=waiting===1&&wave===waves?5:waiting%7===0&&wave>=3?4:waiting%5===0&&wave>=2?2:waiting%4===0&&wave>=2?3:waiting%3===0?1:0
- enemy(kind,kind===5?0:waiting%paths.length);waiting--;spawn=Math.max(.74,1.13-stage*.007)
- if(!chestGiven&&waiting===3+wave+Math.floor(stage/6*wave/waves)){chestGiven=true;chest()}}
+ if(waiting&&spawn<=0){const pack=formation(stage,wave),index=pack.length-waiting,kind=Number(pack[index])
+ enemy(kind,kind===5?0:(index+stage+wave)%paths.length);waiting--;spawn=interval(stage,wave)
+ if(!chestGiven&&index===2){chestGiven=true;chest()}}
  for(let u of units){
  if(u.hp<=0)continue
- u.s+=dt*u.speed*(freeze>0?0:u.slow>0?.39:1);u.slow-=dt
- if(u.s>=u.len){life=Math.max(0,life-(u.kind===5?4:u.kind===2?2:1));u.hp=0;retire(u.g);fx(155,.34,45);update();if(!life)return result(false);continue}
+ u.s+=dt*u.speed*(freeze>0?0:u.slow>0?(u.kind===5?.78:.39):1);u.slow-=dt
+ if(u.s>=u.len){life=Math.max(0,life-(u.kind===5?10:u.kind===2?2:1));u.hp=0;retire(u.g);fx(155,.34,45);update();if(!life)return result(false);continue}
  let p=u.path.getPointAt(u.s/u.len),dir=u.path.getTangentAt(u.s/u.len)
  u.x=p.x;u.z=p.z;
  if(u.kind===4&&freeze<=0&&(u.heal-=dt)<=0){u.heal=2.5;for(let v of units)if(v.hp>0&&dist(v,u)<2.7){v.hp=Math.min(v.max,v.hp+v.max*.1);burst(v,0x66ffad,2)}}
@@ -71,11 +72,11 @@ function tick(dt){
  for(let j=shots.length-1;j>=0;j--){
  let s=shots[j],{a,o,u,i,power}=s;s.t+=dt/Math.max(.08,s.duration);let t=Math.min(1,s.t)
  if(t===1){shots.splice(j,1);if(i===2)u.slow=1.75;if(i===5)u.s=Math.max(0,u.s-(u.kind===5?.22:1.12))
- if(i===1||i===4){for(let v of units)if((i!==4||!v.fly)&&dist(u,v)<(i===4?2.35:1.65))hit(v,power);burst(u,s.c,5)}else hit(u,power)}
+ if(i===1||i===4){for(let v of units)if((i!==4||!v.fly)&&dist(u,v)<(i===4?2.35:1.65))hit(v,power);burst(u,s.c,5)}else hit(u,u.kind===2&&i===0?power*.3:i===5&&(u.kind===2||u.kind===5)?power*2.1:power)}
  }
  if(!waiting&&!units.length&&!shots.length){
  if(wave===waves)return result(true)
- mode='prep';cash+=40;toast('Dalga tamam! +40 savaş altını');fx(480,.26,870);ui()
+ mode='prep';cash+=35;toast('Dalga tamam! +35 savaş altını');fx(480,.26,870);ui()
  }
 }
 
@@ -85,7 +86,7 @@ function tick(dt){
    if(!Array.isArray(row)||row.length>4)return null
    let [,op,k,i]=row,a=Number.isInteger(k)&&k>=0&&k<8?pads[k]:null
    if(op==='wave'&&mode==='prep'&&pads.some(p=>p.kind!=null)){
-    wave++;waiting=6+wave+Math.floor(stage/6*wave/waves);spawn=0;chestGiven=false;mode='run'
+    wave++;waiting=formation(stage,wave).length;spawn=0;chestGiven=false;mode='run'
    }else if(op==='build'&&a&&a.kind==null&&Number.isInteger(i)&&i>=0&&i<6&&cash>=cost[i]){
     cash-=cost[i];Object.assign(a,{kind:i,lv:1,paid:cost[i],cd:.1})
    }else if(op==='sell'&&a&&a.kind!=null){
@@ -114,3 +115,4 @@ function tick(dt){
  }
  return null
 }
+
