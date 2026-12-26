@@ -1720,23 +1720,6 @@ html[data-dm-theme="night"] .dm-bm-row:hover { background: #292235; }
 .dm-bm-chev { display: grid; place-items: center; color: #fda4af; }
 .dm-bm-chev svg { width: 17px; height: 17px; }
 
-/* En iyi 30 kullanıcı bilgi notu */
-.dm-lig-top30-note {
-  margin: 12px 4px 6px;
-  padding: 10px 14px;
-  border-radius: 14px;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  color: #475569;
-  text-align: center;
-  font: 800 12px/1.35 Nunito, system-ui, sans-serif;
-}
-html[data-dm-theme="night"] .dm-lig-top30-note {
-  background: #1f1a28;
-  border-color: #382c42;
-  color: #cbd5e1;
-}
-
 @media (prefers-reduced-motion: reduce) {
   #bottomNavMobile.dm-nv2-on .dm-nv2.dm-nv2-duel,
   #bottomNavMobile.dm-nv2-on .dm-nv2-shine,

@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-function fixture(lvl=15,virtualResponse=null,leagueRequest=null){let html='',listener,requests=[];const events={};const root={querySelectorAll:()=>[],dispatchEvent(){},classList:{contains:()=>true},querySelector:()=>({set outerHTML(s){html=s}}),addEventListener:(_,f)=>{listener=f}};
+function fixture(lvl=15,virtualResponse=null,leagueRequest=null){let html='',listener,requests=[];const events={};const root={querySelectorAll:()=>[],dispatchEvent(){},classList:{contains:()=>true},querySelector:()=>({set outerHTML(s){html=s},focus(){}}),addEventListener:(_,f)=>{listener=f}};
  const names=['Ada','Bora','Cem','Deniz'];const weekly=names.map((name,i)=>({name,rank:i+1,xp:[900,800,700,600][i],league:'super',membership_tier:['premium_pro','pro','free','premium_pro'][i]}));const alltime=names.map((name,i)=>({name,rank:4-i,xp:[6000,7000,8000,9000][i],league:'efsaneler'})).sort((a,b)=>a.rank-b.rank);
  const context={window:{dmProgression:{level:()=>typeof lvl==='function'?lvl():lvl},ogrenciMaskotSec:()=> '🦜',maSekmeSec(){},yoToast(){},addEventListener(){}},document:{body:{},getElementById:id=>id==='tab-meduakis'?root:null,querySelectorAll:()=>[],addEventListener:(type,fn)=>{events[type]=fn},hidden:false,dispatchEvent(){}},MutationObserver:class{observe(){}},Event,localStorage:{getItem:()=> 'token'},apiURL:'https://api.test',aktifOgrenciAdi:'Bora',maSekme:'lig',maProfilId:null,setInterval(){},setTimeout,clearTimeout,AbortController,queueMicrotask,console,fetch:async(url,o)=>{const args=JSON.parse(o.body);requests.push(args);if(url.includes('/rpc/dm_virtual_league_entries'))return virtualResponse?await virtualResponse:{ok:true,json:async()=>[{bot_id:1,name:'Papi Şimşek',league:'super',is_virtual:true,xp:1000}]};return leagueRequest?leagueRequest(o):{ok:true,json:async()=>({ok:true,kapsam:args.kapsam,liste:args.kapsam==='alltime'?alltime:weekly})}}};vm.createContext(context);vm.runInContext(fs.readFileSync('ingilizce/member-avatar.js','utf8'),context);vm.runInContext(fs.readFileSync('ingilizce/league-ui.js','utf8'),context);
- return {context,requests,weekly,events,html:()=>html,render:()=>context.window.maLigHtml(),click(data){listener({target:{closest:()=>({dataset:data,hasAttribute:key=>Object.hasOwn(data,key.replace('data-','').replace(/-([a-z])/g,(_,c)=>c.toUpperCase()))})}})}};}
+ return {context,requests,weekly,events,html:()=>html,render:()=>context.window.maLigHtml(),click(data){listener({target:{closest:()=>({dataset:data,closest:sel=>data.closestOpen&&sel==='.dm-open-ranking'?{}:null,hasAttribute:key=>Object.hasOwn(data,key.replace('data-','').replace(/-([a-z])/g,(_,c)=>c.toUpperCase()))})}})}};}
 const tick=()=>new Promise(setImmediate);
 test('weekly gap is XP to overtake; lifetime podium uses a separate server scope',async()=>{
  const f=fixture();f.context.window.dmLeagueUI.setPeriod('weekly');f.render();await tick();assert.match(f.html(),/101 XP/);assert.match(f.html(),/dm-lig-podium-cards/);assert.match(f.html(),/Haftalık yarışma XP/);
@@ -170,4 +170,30 @@ test('a stalled league request clears loading and a retry can succeed',async()=>
  assert.match(ui.render(true),/Yeniden dene/);
  await ui.refresh();
  assert.match(ui.render(true),/9\.000 XP/);
+});
+
+test('all-time and weekly leagues show all users without a top-30 cap',async()=>{
+ const alltime35=Array.from({length:35},(_,i)=>({name:'Efsane '+(i+1),rank:i+1,xp:10000-i*10,league:'efsaneler'}));
+ const weekly35=Array.from({length:35},(_,i)=>({name:'Yerel '+(i+1),rank:i+1,xp:700-i*5,league:'yerel'}));
+ weekly35.push({name:'Pasif Oyuncu',rank:36,xp:0,league:'yerel'});
+ const f=fixture(15,{ok:true,json:async()=>[]},(o)=>{
+  const args=JSON.parse(o.body);
+  return {ok:true,json:async()=>({ok:true,kapsam:args.kapsam,liste:args.kapsam==='alltime'?alltime35:weekly35})};
+ });
+ const ui=f.context.window.dmLeagueUI;
+ ui.setPeriod('alltime');
+ await ui.refresh();
+ f.click({ligMore:'',closestOpen:true});
+ assert.match(ui.render(true),/Efsane 35/);
+ assert.doesNotMatch(ui.render(true),/dm-lig-top30-note|En iyi 30/);
+
+ ui.setPeriod('weekly');
+ await ui.refresh();
+ assert.match(ui.render(false),/Yerel 35/);
+ assert.match(ui.render(false),/Pasif Oyuncu/);
+ assert.doesNotMatch(ui.render(false),/dm-lig-top30-note|En iyi 30/);
+ f.click({ligMore:'',closestOpen:true});
+ assert.match(ui.render(true),/Yerel 35/);
+ assert.match(ui.render(true),/Pasif Oyuncu/);
+ assert.doesNotMatch(ui.render(true),/dm-lig-top30-note|En iyi 30/);
 });
