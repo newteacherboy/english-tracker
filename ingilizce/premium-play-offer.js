@@ -59,10 +59,25 @@
  function bindFrame(frame,{game,valid,status,onReady,onPlans,match}){
  let observer;
  const refresh=()=>{if(!valid())return;const doc=frame.contentDocument;if(!doc?.body)return;
- const data=status(),target=data?.plan==='free'&&data.remaining===0?[...doc.querySelectorAll('button')].find(b=>!b.hidden&&b.getClientRects().length&&match(b)):null;
- for(const old of doc.querySelectorAll('[data-dm-extra-play]'))if(old.nextElementSibling!==target)old.remove();
- if(!target||target.previousElementSibling?.matches('[data-dm-extra-play]'))return;
- const b=doc.createElement('button');b.type='button';b.dataset.dmExtraPlay='1';b.className=target.className;b.textContent='🎬 Reklam İzle · 1 Hak Daha Oyna';b.style.cssText='display:block;width:100%;margin:0 0 8px;background:#097c61;color:#fff;min-height:44px';b.onclick=()=>{if(valid())open({game,onReady,onPlans})};target.before(b);};
+ const data=status(),target=data?.plan==='free'&&data.remaining===0?[...doc.querySelectorAll('button:not([data-dm-extra-play])')].find(b=>!b.hidden&&b.getClientRects().length&&match(b)):null;
+ // The ski game has a dedicated Premium card. Keep the free option outside it.
+ const anchor=target?.closest('#promoBody .upgrade')||target;
+ for(const old of doc.querySelectorAll('[data-dm-extra-play]'))if(!anchor||old.nextElementSibling!==anchor)old.remove();
+ if(!anchor||anchor.previousElementSibling?.matches('[data-dm-extra-play]'))return;
+ const b=doc.createElement('button');b.type='button';b.dataset.dmExtraPlay='1';
+ b.setAttribute('aria-label','Reklam İzle · 1 Hak Daha Oyna');
+ b.innerHTML='<span aria-hidden="true" style="flex:0 0 30px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff28;font-size:14px;line-height:1">▶</span><span style="min-width:0;white-space:normal;text-align:center;line-height:1.18;overflow-wrap:anywhere">Reklam İzle<br><span style="font-size:.86em;font-weight:800">1 Hak Daha Oyna</span></span>';
+ // Do not copy the game's button class: it may enforce nowrap, oversized fonts or a red shadow.
+ b.style.cssText='box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:100%;min-width:0;min-height:48px;height:auto;margin:0 0 8px;padding:8px 12px;flex:0 0 auto;background:linear-gradient(155deg,#168c83,#08665d);color:#fff;border:1px solid #70d8c6;border-radius:14px;box-shadow:0 3px 0 #07554f;text-shadow:none;font-family:inherit;font-size:clamp(14px,3.8vw,18px);font-weight:900;line-height:1.18;letter-spacing:normal;white-space:normal;cursor:pointer;pointer-events:auto';
+ if(anchor!==target){
+  b.style.width='94%';b.style.margin='0';
+  if(!doc.getElementById('dm-extra-play-ski-style')){
+   const style=doc.createElement('style');style.id='dm-extra-play-ski-style';
+   style.textContent='#promoBody > [data-dm-extra-play] + .upgrade{padding:1.1cqh 3cqw 1.4cqh}#promoBody > [data-dm-extra-play] + .upgrade strong{font-size:min(5.05cqw,3cqh)}#promoBody > [data-dm-extra-play] + .upgrade .primary{margin:.8cqh 0 0;min-height:6cqh}#promoBody:has(> [data-dm-extra-play]){gap:.85cqh;padding-bottom:1.5cqw}#promoBody:has(> [data-dm-extra-play]) h2{font-size:min(6.9cqw,4.3cqh)}';
+   doc.head.append(style);
+  }
+ }
+ b.onclick=()=>{if(valid())open({game,onReady,onPlans})};anchor.before(b);};
  const loaded=()=>{observer?.disconnect();const doc=frame.contentDocument;if(!doc?.body)return;observer=new MutationObserver(refresh);observer.observe(doc.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});refresh()};
  frame.addEventListener('load',loaded);frame.closest('dialog')?.addEventListener('close',()=>observer?.disconnect(),{once:true});return refresh;
  }
