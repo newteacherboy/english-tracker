@@ -24,3 +24,38 @@ test('account switch during video never redeems for another account',async()=>{c
 
 test('all added personal games display the ad before Premium Pro',()=>{for(const game of ['kartopu','dortnala','zirve','maden','kristal','okcu','kusatma','football']){const {w,dom}=setup();w.dmPremiumPlayOffer.open({game});const b=[...w.document.querySelectorAll('.dmpo-veil button')];assert.ok(b.findIndex(x=>x.hasAttribute('data-video'))<b.findIndex(x=>x.hasAttribute('data-pro')));assert.match(w.document.querySelector('[data-video]').textContent,/1 Hak Daha Oyna/);dom.window.close();}});
 test('teacher portal cannot open personal ad',()=>{const {w,dom}=setup();w.dmTeacherPortalMode=true;w.dmPremiumPlayOffer.open({game:'kartopu'});assert.equal(w.document.querySelector('.dmpo-veil'),null);dom.window.close()});
+
+test('ski reward is an independent, wrapping button above the Premium card',()=>{
+ const {w,dom}=setup(),frame=w.document.createElement('iframe');
+ w.document.body.append(frame);
+ const doc=frame.contentDocument;
+ doc.body.innerHTML='<div id="promoBody"><p>Hakların bitti</p><div class="upgrade"><strong>Premium Pro ol!</strong><button id="packages" class="primary">Paketleri gör</button></div><button id="later">Sonuca dön</button></div>';
+ const target=doc.getElementById('packages');target.getClientRects=()=>[{width:200,height:44}];
+ let state={plan:'free',remaining:0};
+ const refresh=w.dmPremiumPlayOffer.bindFrame(frame,{game:'zirve',valid:()=>true,status:()=>state,match:b=>b.id==='packages'});
+ refresh();refresh();
+ const ad=doc.querySelector('[data-dm-extra-play]');
+ assert.equal(doc.querySelectorAll('[data-dm-extra-play]').length,1);
+ assert.equal(ad.nextElementSibling,doc.querySelector('.upgrade'));
+ assert.equal(ad.parentElement.id,'promoBody');
+ assert.equal(ad.className,'');
+ assert.equal(ad.style.whiteSpace,'normal');
+ assert.equal(ad.style.boxSizing,'border-box');
+ assert.equal(ad.style.width,'94%');
+ assert.equal(ad.getAttribute('aria-label'),'Reklam İzle · 1 Hak Daha Oyna');
+ ad.click();assert.ok(w.document.querySelector('.dmpo-veil'));
+ w.dmPremiumPlayOffer.close();state={plan:'pro',remaining:0};refresh();
+ assert.equal(doc.querySelector('[data-dm-extra-play]'),null);
+ state={plan:'free',remaining:1};refresh();assert.equal(doc.querySelector('[data-dm-extra-play]'),null);
+ dom.window.close();
+});
+test('other framed games retain their purchase button without inheriting its styling',()=>{
+ for(const game of ['maden','kristal','okcu']){
+  const {w,dom}=setup(),frame=w.document.createElement('iframe');w.document.body.append(frame);
+  const doc=frame.contentDocument;doc.body.innerHTML='<button class="primary" id="packages">Premium Pro ol</button>';
+  const target=doc.getElementById('packages');target.getClientRects=()=>[{width:200,height:44}];
+  const refresh=w.dmPremiumPlayOffer.bindFrame(frame,{game,valid:()=>true,status:()=>({plan:'free',remaining:0}),match:b=>b.id==='packages'});
+  refresh();refresh();const ad=doc.querySelector('[data-dm-extra-play]');
+  assert.equal(ad.nextElementSibling,target);assert.equal(ad.className,'');assert.equal(ad.style.whiteSpace,'normal');assert.equal(target.className,'primary');dom.window.close();
+ }
+});
