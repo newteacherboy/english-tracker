@@ -90,8 +90,8 @@
  #richPilot .rich-settings-head,#richPilot .rich-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
  #richPilot .rich-settings-head h3,#richPilot .rich-preview-head h3,#richPilot .summary-title{font-size:17px;margin:0;letter-spacing:-.25px;font-weight:720}
  #richPilot .change-program{font-size:12px;min-height:36px;padding:7px 10px}
- #richPilot .rich-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0}
- #richPilot .rich-form-grid>label:last-child{grid-column:1/-1}
+ #richPilot .rich-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:20px 0 0}
+ #richPilot .rich-form-grid>.show-preview{align-self:end}
  #richPilot .custom{grid-column:1/-1;min-width:0;border:1px solid var(--exam-line);border-radius:12px;padding:12px;margin:0}
  #richPilot .counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
  #richPilot .show-preview{width:100%;margin:0;min-height:49px;font-size:14px}
@@ -155,7 +155,8 @@
   #richPilot .remote-load{min-width:0;padding:11px 12px}
   #richPilot .rich-controls[data-stage="settings"]{grid-template-columns:1fr;gap:12px}
   #richPilot .rich-settings,#richPilot .rich-summary{padding:15px}
-  #richPilot .rich-form-grid{gap:12px;margin:16px 0}
+  #richPilot .rich-form-grid{gap:12px;margin:16px 0 0}
+  #richPilot .rich-form-grid>label:last-of-type,#richPilot .rich-form-grid>.show-preview{grid-column:1/-1}
   #richPilot .rich-controls[data-stage="preview"] .rich-summary{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px;gap:0;border:1px solid var(--exam-line);border-radius:12px;overflow:hidden;background:#fff}
   #richPilot .rich-controls[data-stage="preview"] .rich-summary>div{border:0;border-radius:0;padding:10px 8px;border-right:1px solid var(--exam-line)}
   #richPilot .rich-controls[data-stage="preview"] .rich-summary>div:nth-of-type(2){display:none}
