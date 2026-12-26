@@ -279,6 +279,7 @@
    sessionStorage.setItem('dm_session_handoff_v1',JSON.stringify({
     token:result.token,name:result.name,role:'ogrenci',google:false,previous,at:Date.now()
    }));
+   sessionStorage.setItem('dm_teacher_parkur_stay','1');
    window.dmTeacherDevice.leave();
    location.assign('./');
   }catch(error){

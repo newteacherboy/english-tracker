@@ -8,6 +8,7 @@
  const locale=s=>String(s||'').trim().toLocaleLowerCase('tr');
  const account=()=>String(localStorage.getItem('ing_aktifOgrenci')||'').trim();
  const session=()=>localStorage.getItem('ing_token')||'';
+ const teacherSession=()=>{try{return JSON.parse(sessionStorage.getItem('dm_tp_session')||'null')?.teacherToken||'';}catch{return '';}};
  const signedIn=()=>!!account()&&!!session()&&localStorage.getItem('ing_oturumAcik')==='true';
  const providers={
   gmail:{title:'Gmail',badge:'M',link:'https://mail.google.com/mail/u/0/',tip:'Gmail',steps:[
@@ -51,12 +52,13 @@
   provider='';step=0;
   const wrap=screen.querySelector('[data-eg-content]');
   const noEmail=guideSource==='reminder'&&window.dmMemberBadgeStatus&&!window.dmMemberBadgeStatus.email;
-  wrap.innerHTML='<div class="deg-hello"><h2>E-postanı doğrulayalım!</h2><p>'+(noEmail?'Hesabını güvenceye almak için kişisel bilgilerden e-posta adresini ekleyebilirsin.':guideSource==='reminder'?'Hesabını güvende tutmak için e-postanı doğrulayabilirsin. Papi sana yardımcı olacak.':'Sana bir doğrulama e-postası gönderdik. Bulamazsan Papi ile beraber bulalım.')+' Hesabını kullanmaya devam edebilirsin.</p></div>'+
+  const teacherCopy=guideSource==='teacher'||window.dmTeacherPortalMode;
+  wrap.innerHTML='<div class="deg-hello"><h2>E-postanı doğrulayalım!</h2><p>'+(teacherCopy?'Öğretmen hesabını güvenceye almak, kod yenileme ve resmi bildirimleri sorunsuz almak için e-posta adresini doğrulamalısın. Bulamazsan Papi ile adım adım bulalım.':noEmail?'Hesabını güvenceye almak için kişisel bilgilerden e-posta adresini ekleyebilirsin.':guideSource==='reminder'?'Hesabını güvende tutmak için e-postanı doğrulayabilirsin. Papi sana yardımcı olacak.':'Sana bir doğrulama e-postası gönderdik. Bulamazsan Papi ile beraber bulalım.')+' Hesabını kullanmaya devam edebilirsin.</p></div>'+
     '<div class="deg-provider-box"><strong>💡 E-postam gelmedi, ne yapacağım?</strong><small>Kullandığın uygulamayı seç, sana adım adım gösterelim.</small>'+
     Object.keys(providers).map(p=>'<button type="button" class="deg-provider" data-eg-provider="'+p+'">'+providerIcon(p)+'<span>'+providers[p].title+'</span><b aria-hidden="true">›</b></button>').join('')+'</div>'+
     '<button type="button" class="deg-main" data-eg-app-open>✉ E-posta uygulamasını aç</button>'+
     '<button type="button" class="deg-secondary" data-eg-resend>↻ Doğrulama e-postasını tekrar gönder</button>'+
-    '<button type="button" class="deg-text-action" data-eg-change>✎ E-posta adresimi değiştir</button>';
+    (teacherCopy?'':'<button type="button" class="deg-text-action" data-eg-change>✎ E-posta adresimi değiştir</button>');
   wrap.querySelectorAll('[data-eg-provider]').forEach(b=>b.addEventListener('click',()=>renderSteps(b.dataset.egProvider,0)));
   bindCommon(wrap);
  }
@@ -126,7 +128,19 @@
   screen.querySelector('.deg-close').focus({preventScroll:true});
  }
  async function resend(){
-   if(window.dmTeacherPortalMode){status('Öğretmen koduyla giriş için kişisel e-posta adresin zaten doğrulanmış. Yeniden doğrulama e-postası gerekmez.','success');return;}
+  if(window.dmTeacherPortalMode){
+   const tt=teacherSession();
+   if(resending||!tt){status('Öğretmen oturumu bulunamadı.','error');return;}
+   resending=true;const list=[...(screen?.querySelectorAll('[data-eg-resend]')||[])];list.forEach(b=>b.disabled=true);
+   status('Doğrulama bağlantısı isteniyor…','info');
+   try{
+    const result=await api('teacherPortalEmailResend',{t:tt});
+    status(result.verified?'E-posta adresin zaten doğrulanmış.':result.mesaj||'Yeni doğrulama e-postası gönderildi.',result.verified?'success':'info');
+    if(result.verified){document.dispatchEvent(new Event('dm:teacher-email-verified'));setTimeout(close,1100);}
+   }catch(e){status(e.message||'E-posta gönderilemedi.','error');}
+   finally{resending=false;list.forEach(b=>{if(b.isConnected)b.disabled=false;});}
+   return;
+  }
   if(resending||!signedIn()){status('Önce öğrenci hesabına giriş yapman gerekiyor.','error');return;}
   resending=true;const a=account();const list=[...screen.querySelectorAll('[data-eg-resend]')];list.forEach(b=>b.disabled=true);
   status('Doğrulama bağlantısı isteniyor…','info');
@@ -139,7 +153,18 @@
   finally{resending=false;list.forEach(b=>{if(b.isConnected)b.disabled=false;});}
  }
  async function check(){
-   if(window.dmTeacherPortalMode){status('Öğretmen hesabının e-posta doğrulaması tamamlanmış.','success');return;}
+  if(window.dmTeacherPortalMode){
+   const tt=teacherSession();
+   if(checking||!tt){status('Öğretmen oturumu bulunamadı.','info');return;}
+   checking=true;status('Doğrulama durumu kontrol ediliyor…','info');
+   try{
+    const d=await api('teacherPortalEmailStatus',{t:tt});
+    if(d.emailVerified){status('Tebrikler! E-posta adresin doğrulandı. 🎉','success');document.dispatchEvent(new Event('dm:teacher-email-verified'));setTimeout(close,1100);}
+    else status('Henüz doğrulanmadı. E-postadaki bağlantıya dokunup tekrar kontrol et.','info');
+   }catch(e){status(e.message||'Kontrol şu an yapılamıyor.','error');}
+   finally{checking=false;}
+   return;
+  }
   if(checking||!signedIn()){status('Önce hesabına giriş yap.','info');return;}
   checking=true;const name=account();status('Doğrulama durumu kontrol ediliyor…','info');
   try{const d=await api('memberStatus');if(name!==account())return close();
@@ -180,7 +205,7 @@
   document.addEventListener('dm:login',()=>{close();setTimeout(()=>{profileCard();showPending();},1400);});
   document.addEventListener('dm:email-guide-updated',()=>{window.dmMemberExperience?.check?.(true,true);setTimeout(profileCard,700);});
   document.addEventListener('click',e=>{if(e.target.closest?.('[data-ekran="tab-profile-menu"],[aria-label="Profil"]'))setTimeout(profileCard,180);},true);
-  window.addEventListener('focus',()=>{if(screen&&signedIn())check();});
+  window.addEventListener('focus',()=>{if(screen&&(signedIn()||window.dmTeacherPortalMode))check();});
   // Registration is successful only when the server returns a new, authenticated
   // student token. No help screen is shown after failed registration.
   const nativeFetch=window.fetch;

@@ -260,10 +260,10 @@
   screen='teacher-code';
   const code=registered.teacherCode;
   show('<h1>Öğretmen kodun hazır! 🎓</h1>'+image('papi-mektup')+
-   '<p>Bu 6 haneli kodu güvenli bir yere kaydet. E-posta adresini mutlaka doğrula. Doğrulamadan sonra erişimin otomatik açılır. Ardından Öğretmen Girişi bölümünde bu kodu kullanabilirsin.</p>'+
+   '<p>Bu 6 haneli kodu güvenli bir yere kaydet. Öğretmen panelin hemen kullanıma hazır! E-posta adresini doğrulamayı unutma; panel içinde adım adım doğrulama rehberini de bulabilirsin.</p>'+
    '<div style="font-size:32px;font-weight:800;letter-spacing:7px;text-align:center;background:#e5f3ff;color:#174e88;padding:17px;border-radius:17px">'+escape(code)+'</div>'+
    '<p class="fd-note">Kodunu unutursan doğrulanmış e-posta adresinle yenileyebilirsin. Bu kod, öğrencilerin sınıfa katılma kodundan farklıdır.</p>',
-   button('📋 Kodu Kopyala','teacher-code-copy','secondary')+button('Kodumu Kaydettim, Devam Et','teacher-code-next'),100,'fd-teacher-code',false);
+   button('📋 Kodu Kopyala','teacher-code-copy','secondary')+button('Öğretmen Paneline Geç →','teacher-code-next'),100,'fd-teacher-code',false);
  }
  function verification(){screen='verification';show('<h1>Son bir adım!</h1>'+formMascot('mutlu')+'<h2>E-posta adresini doğrula</h2><p>Gönderdiğimiz bağlantıya dokun.</p><div class="fd-private">✉ '+maskEmail()+'</div><p class="fd-note">Hesabın oluşturuldu. Mevcut sistemde uygulamaya şimdi de devam edebilirsin.</p>'+(registered.mailQueued===false?'<p class="fd-note">Doğrulama e-postası henüz gönderilemedi; yeniden göndermeyi deneyebilirsin.</p>':''),button('📖 Görselli doğrulama rehberini aç','emailhelp','secondary')+button('Doğrulamayı kontrol et','verify')+button('Tekrar gönder','resend','secondary')+button('Şimdi uygulamaya devam et','success','link'),100,'',false);}
  async function checkVerification(){if(busy)return;lock(true);try{const data=await ctx.request({islem:'memberStatus',t:registered.token});if(data.emailVerified){verified=true;password='';success();}else error('Henüz doğrulanmadı. E-postadaki bağlantıya dokun; istersen uygulamaya şimdi devam edebilirsin.');}catch(e){error(e.message);}finally{lock(false);}}
@@ -283,6 +283,23 @@
   ctx.raw.setItem('dm_discovery_return_tab','0');
   ctx.raw.setItem('ing_token',registered.token);ctx.raw.setItem('ing_oturumAcik','true');ctx.raw.setItem('ing_aktifOgrenci',registered.ogrenci||draft.username);ctx.raw.setItem('ing_toplamSaniye','0');if(googleSession)ctx.raw.setItem('ing_google_auth','true');
   ctx.session.removeItem(DRAFT);ctx.session.removeItem('dm_discovery_new_session');ctx.session.removeItem('dm_discovery_google');ctx.raw.removeItem(SUMMARY);password='';
+  if(draft.role==='teacher'||registered.teacherAccount){
+   try{
+    const entered=await ctx.request({islem:'teacherPortalEnter',t:registered.token});
+    if(entered?.ok&&entered.token){
+     const participant=await ctx.request({islem:'teacherPortalParticipant',self:true,t:entered.token});
+     if(participant?.token){
+      const tpSession={teacherToken:entered.token,name:entered.name,participant,playAsSelf:true,route:'home'};
+      ctx.session.setItem('dm_tp_session',JSON.stringify(tpSession));
+      ctx.session.removeItem('dm_teacher_parkur_stay');
+      try{window.dmTeacherDevice?.remember?.(tpSession);}catch{}
+      if(window.dmSmartboardReturn?.resume('signup',true))return;
+      if(ctx.navigate)ctx.navigate('./?ogretmen=1');else location.replace('./?ogretmen=1');
+      return;
+     }
+    }
+   }catch(err){console.warn('[Teacher direct signup redirect]',err?.message||err);}
+  }
   if(window.dmSmartboardReturn?.resume('signup'))return;
   if(ctx.navigate)ctx.navigate('./?preview-complete=1');else location.replace(location.pathname);
  }catch(e){error('Hesabın hazır; keşif sonucunu aktarırken bağlantı kesildi. Tekrar deneyebilirsin.');}finally{lock(false);}}
@@ -308,7 +325,7 @@
   else if(a==='google')google();else if(a==='emailhelp')window.dmEmailGuide?.open('signup');else if(a==='verify')checkVerification();else if(a==='resend')resend();else if(a==='success'){password='';success();}else if(a==='enter'){placementHandled=true;enter();}else if(a==='placement')startSignupPlacement();
   else if(a==='teacher-login'){window.dmTeacherPortal?.openLogin();}
   else if(a==='teacher-code-copy'){if(!navigator.clipboard?.writeText)error('Kodu elle not alabilirsin.');else navigator.clipboard.writeText(registered?.teacherCode||'').then(()=>error('Kod kopyalandı. Güvenli bir yerde sakla.')).catch(()=>error('Kodu elle not alabilirsin.'));}
-  else if(a==='teacher-code-next'){verification();}
+  else if(a==='teacher-code-next'){placementHandled=true;void enter();}
   else if(a==='teacher-done'){ctx.session.removeItem(DRAFT);login();}
   else if(a==='tab')openTab(Number(el.dataset.tab));else if(a==='explore')invite();
   else if(a==='back'){if(parentSignup&&screen==='register'&&step===0){ctx.session.removeItem(DRAFT);ctx.session.removeItem('dm_parent_child_signup');navigate('veli-paneli.html');return;}if(screen==='parent-login'){loginRoles();return;}if(screen==='register'){collect();if(step>0){if(!googleSession)password=$('fdPassword')?.value||password;step=adjacentRegistrationStep(-1);renderRegistration();}else if(demoComplete)demoResult();else welcome();}else if(screen==='question')demoIntro();else if(screen==='intro')welcome();else if(screen==='mini-result')demoIntro();else if(screen==='invite')welcome();else if(screen==='welcome')login();else if(screen==='verification')renderRegistration();else if(screen==='success')login();else welcome();}

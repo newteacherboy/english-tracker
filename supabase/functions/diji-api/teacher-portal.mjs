@@ -7,7 +7,7 @@ import {isDemoTeacherGrant} from './demo-account.ts';
 // Every grant is tied to a normal learner; neither role claims nor invite codes grant access.
 // Private teacher codes use rate-limited authentication; owner credentials stay server-side.
 export const teacherApplicationKey='teacher_portal_application_v1';
-export const portalOps=new Set(['teacherPortalApply','teacherPortalBranchDeclare','teacherPortalBranchCorrect','teacherPortalBranchResume','teacherPortalStatus','teacherPortalAdminCreate','teacherPortalList','teacherPortalDecide','teacherPortalIssueCode','teacherPortalLogin','teacherPortalEnter','teacherPortalPersonalSession','teacherPortalResetRequest','teacherPortalReset','teacherPortalChangeCode','teacherPortalAppearance','teacherPortalSyncStudents','teacherPortalStudentReport','teacherPortalClassAnalytics','teacherPortalAnnouncement','teacherPortalRubric','teacherPortalPerformance','teacherPortalStudentContact','teacherPortalStudents','teacherPortalParticipant','teacherPortalAssignment']);
+export const portalOps=new Set(['teacherPortalApply','teacherPortalBranchDeclare','teacherPortalBranchCorrect','teacherPortalBranchResume','teacherPortalStatus','teacherPortalAdminCreate','teacherPortalList','teacherPortalDecide','teacherPortalIssueCode','teacherPortalLogin','teacherPortalEnter','teacherPortalPersonalSession','teacherPortalResetRequest','teacherPortalReset','teacherPortalChangeCode','teacherPortalAppearance','teacherPortalEmailStatus','teacherPortalEmailResend','teacherPortalSyncStudents','teacherPortalStudentReport','teacherPortalClassAnalytics','teacherPortalAnnouncement','teacherPortalRubric','teacherPortalPerformance','teacherPortalStudentContact','teacherPortalStudents','teacherPortalParticipant','teacherPortalAssignment']);
 export function portalOperationAllowed(op,b={}) {
  if(['kelimeCarkiBaslat','kelimeCarkiCevir','kelimeCarkiCevap','kelimeCarkiBitir','kelimeCarkiDurum','kelimeCarkiSiralama'].includes(op))return true;
  if(['','oturumBilgisi','cikis','sonGirisGuncelle','iletisimDurumu','memberStatus','wordReviewList','wordReviewAnswer','seviyeDurumu','sosyalOgrencilerGetir','kelimeleriGetir','kelimeHavuzuGetir','tumKelimeleriGetir','seviyeOyunOdulu','enerjiDurumuGetir','publicCatalogVersion','kelimelerGetir','kategorileriGetir','dogruYanlisSorulariGetir','etkinlikTanimlariGetir','konusmaEsAnlamlarGetir','companionDialogueOpen','companionDialogueAnswer','enerjiDegistir','okumaHiziKaydet','okumaGecmisGetir','dersKonulariGetir','dersKonuDetayGetir','dersTestSonucKaydet','dersBilmiyordumToggle','companionSummary','companionDialogues','dialogueList','dialogueStart','dialogueAnswer','dialogueComplete','reviewList','reviewAnswer','companionReview','companionDialogue','companionDialogueComplete'].includes(op))return true;
@@ -37,10 +37,18 @@ export function teacherPortalAPI(d){
   if(!r?.student_id||!r.teacher_id||r.state!=='approved'||r.branch_status==='other')return fail('Öğretmen erişimi aktif değil.',403);
   const [student,teacher]=await Promise.all([db.from('students').select('id,username,email_verified_at,status,frozen_at').eq('id',r.student_id).maybeSingle(),db.from('teachers').select('active,frozen_at').eq('id',r.teacher_id).maybeSingle()]);
   if(student.error||teacher.error)return fail('Hesap doğrulanamadı.',503);
-  if(!student.data?.email_verified_at||student.data.status!=='approved'||student.data.frozen_at||!teacher.data?.active||teacher.data.frozen_at)return fail('Öğretmen erişimi aktif değil.',403);
+  if(!student.data||student.data.status!=='approved'||student.data.frozen_at||!teacher.data?.active||teacher.data.frozen_at)return fail('Öğretmen erişimi aktif değil.',403);
   return json({ok:true,personal:true,token:await issueSession('student',r.student_id),name:student.data.username,role:'ogrenci',...branchInfo(r)});
  };
  const digest=code=>hash(codeKey+'|teacher-portal|'+code);
+ async function autoApproveEnglishGrant(r){
+  if(!r||r.state!=='pending'||r.branch_status!=='english'||r.branch_review_required||!r.code_digest||!r.student_id)return r;
+  const owner=await db.from('teachers').select('id').eq('username','teacher').eq('is_admin',true).eq('active',true).is('frozen_at',null).maybeSingle();
+  if(owner.error||!owner.data?.id)return r;
+  const decided=await db.rpc('dm_teacher_portal_decide',{owner_id:owner.data.id,grant_id:r.id,decision:'approved'});
+  if(decided.error)return r;
+  return (await byStudent(r.student_id))||r;
+ }
  function randomCode(){const a=[];while(a.length<6){for(const n of crypto.getRandomValues(new Uint8Array(20)))if(n<250&&a.length<6)a.push(String(n%10));}return a.join('');}
  async function codeMail(r,code,reset=null,initial=false){
   const text='Öğretmen platformu giriş kodun: '+code+'. Bu kodu kimseyle paylaşma. Öğrenci bağlama kodun farklıdır.';
@@ -49,8 +57,8 @@ export function teacherPortalAPI(d){
  async function ensureCode(studentId,{returnCode=false}={}){const r=await byStudent(studentId);if(!r||r.state!=='approved'||r.branch_status==='other'||r.code_digest)return null;const code=randomCode();const sent=await codeMail(r,code,null,true);return sent&&returnCode?code:null;}
  async function grant(a){if(a?.role!=='teacher'||!a.teacher_portal_access_id)return null;const r=await db.from('teacher_portal_access').select('*').eq('id',a.teacher_portal_access_id).eq('state','approved').maybeSingle();if(r.error)throw r.error;return branchAllowed(r.data)?r.data:null;}
  async function session(r,role,sid){const token=await issueSession(role,sid,role==='teacher'?r.teacher_id:undefined,{teacher_portal_access_id:r.id,teacher_portal_version:r.version});return token;}
- // Registration atomically queues the login code without granting teacher privileges.
- // The owner must approve access, and the personal email must be verified.
+ // Registration atomically queues the login code and activates English teacher portal access
+ // immediately; unverified teachers receive daily full-screen email verification reminders inside the panel.
  async function createSignupCode(studentId){
   await saveApplicationProgress(studentId,true);
   const inserted=await db.from('teacher_portal_access').upsert({student_id:studentId,branch_status:'english',branch_declared_at:new Date().toISOString()},{onConflict:'student_id',ignoreDuplicates:true});
@@ -59,10 +67,14 @@ export function teacherPortalAPI(d){
   if(!grant||!['pending','approved'].includes(grant.state)||grant.code_digest)return null;
   for(let attempt=0;attempt<8;attempt++){
    const code=randomCode();
-   const text='Diji-Medu’ya hoş geldiniz! Öğretmen paneli giriş kodunuz: '+code+'. Bu kodu kimseyle paylaşmayın. Lütfen e-posta adresinizi mutlaka doğrulayın: gelen doğrulama e-postasındaki bağlantıya tıklayın; bulamazsanız spam klasörünü veya kişisel hesap ayarlarınızı kontrol edin. Öğretmen paneli erişiminiz mevcut yönetici onayı ve e-posta doğrulaması tamamlandığında kullanılabilir. Öğrenci bağlama kodunuz farklıdır.';
+   const text='Diji-Medu’ya hoş geldiniz! Öğretmen paneli giriş kodunuz: '+code+'. Bu kodu kimseyle paylaşmayın. Öğretmen paneliniz kullanıma hazır! Hesabınızı güvende tutmak için e-posta adresinizi de doğrulamayı unutmayın: gelen doğrulama e-postasındaki bağlantıya tıklayın; bulamazsanız spam klasörünü kontrol edin. Öğrenci bağlama kodunuz farklıdır.';
    const saved=await db.rpc('dm_teacher_signup_code',{grant_id:grant.id,new_digest:await digest(code),mail_title:'Diji-Medu · Öğretmen paneli giriş kodun',mail_html:mailShell('Öğretmen giriş kodunuz',`<p>${escape(text)}</p><p><a href="${portal}?ogretmenGiris=1">Öğretmen girişini aç</a></p>`),mail_text:text});
    if(saved.error){if(saved.error.code==='23505')continue;throw saved.error;}
-   if(saved.data===true)return code;
+   if(saved.data===true){
+    const fresh=await byStudent(studentId);
+    if(fresh?.state==='pending')await autoApproveEnglishGrant({...fresh,code_digest:fresh.code_digest||'queued'});
+    return code;
+   }
    return null;
   }
   throw new Error('Unique teacher code could not be allocated');
@@ -101,42 +113,45 @@ export function teacherPortalAPI(d){
    ]);
    if(personal.error||teacher.error)return fail('Kişisel hesap doğrulanamadı.',503);
    if(!personal.data||personal.data.status!=='approved'||personal.data.frozen_at||
-      (!personal.data.email_verified_at&&!isDemoTeacherGrant(r))||!teacher.data?.active||teacher.data.frozen_at)
-    return fail('Önce kişisel hesabını doğrulaman ve öğretmen onayının aktif olması gerekiyor.',403);
+      !teacher.data?.active||teacher.data.frozen_at)
+    return fail('Önce kişisel hesabının ve öğretmen erişiminin aktif olması gerekiyor.',403);
    const token=await issueSession('student',r.student_id);
    return json({ok:true,token,name:personal.data.username,role:'ogrenci'});
   }
   if(op==='teacherPortalEnter'){
    // A teacher session can only be created from the actual authenticated student
-   // session AFTER owner approval and verified email. Never accept student_id in body.
+   // session. Never accept student_id in body.
    if(a?.role!=='student'||!a.student_id||a.teacher_portal_access_id)return fail('Kişisel hesabına giriş yap.',401);
-   const r=await byStudent(a.student_id);
+   let r=await byStudent(a.student_id);
+   if(r?.state==='pending')r=await autoApproveEnglishGrant(r);
    if(!branchAllowed(r)||r.state!=='approved'||!r.teacher_id||!r.code_digest)return fail('Öğretmen erişimin henüz onaylanmadı.',403);
    const [student,teacher]=await Promise.all([
-    db.from('students').select('id,email_verified_at,status,frozen_at').eq('id',a.student_id).maybeSingle(),
+    db.from('students').select('id,email,email_verified_at,status,frozen_at').eq('id',a.student_id).maybeSingle(),
     db.from('teachers').select('id,username,active,frozen_at').eq('id',r.teacher_id).maybeSingle()
    ]);
    if(student.error||teacher.error)return fail('Hesap doğrulanamadı.',503);
-   if((!student.data?.email_verified_at&&!isDemoTeacherGrant(r))||student.data?.status!=='approved'||student.data.frozen_at||
-      !teacher.data?.active||teacher.data.frozen_at)return fail('Önce e-posta hesabını doğrula ve öğretmen onayını bekle.',403);
-   return json({ok:true,token:await session(r,'teacher'),name:teacher.data.username});
+   if(!student.data||student.data.status!=='approved'||student.data.frozen_at||
+      !teacher.data?.active||teacher.data.frozen_at)return fail('Öğretmen erişimi aktif değil.',403);
+   return json({ok:true,token:await session(r,'teacher'),name:teacher.data.username,emailVerified:!!student.data.email_verified_at,email:student.data.email||''});
   }
   if(op==='teacherPortalLogin'){
    if(!/^(?:\d{6}|\d{8})$/.test(String(b.code||'')))return fail('6 veya 8 haneli öğretmen giriş kodunu yaz.');
-   const r=await db.from('teacher_portal_access').select('*').eq('code_digest',await digest(b.code)).eq('state','approved').maybeSingle();if(r.error)throw r.error;
+   const r=await db.from('teacher_portal_access').select('*').eq('code_digest',await digest(b.code)).in('state',['approved','pending']).maybeSingle();if(r.error)throw r.error;
    if(!r.data&&/^\d{8}$/.test(String(b.code||''))){
     const owner=await db.from('teachers').select('id,username,active,is_admin,frozen_at').eq('username','teacher').eq('is_admin',true).eq('active',true).maybeSingle();
     if(owner.data&&!owner.data.frozen_at){
      const access=await db.from('teacher_portal_access').select('*').eq('teacher_id',owner.data.id).is('student_id',null).eq('state','approved').maybeSingle();
-     if(access.data?.code_digest==='owner:'+await hash(access.data.id+'|teacher-portal-owner|'+b.code))return json({ok:true,token:await session(access.data,'teacher'),name:owner.data.username});
+     if(access.data?.code_digest==='owner:'+await hash(access.data.id+'|teacher-portal-owner|'+b.code))return json({ok:true,token:await session(access.data,'teacher'),name:owner.data.username,emailVerified:true});
     }
    }
-   if(!r.data||r.data.branch_status==='other')return fail('Kod geçersiz veya öğretmen erişimi kapatılmış.',401);
-   if(!branchAllowed(r.data))return personalFromGrant(r.data);
-   const t=await db.from('teachers').select('id,username,active,frozen_at').eq('id',r.data.teacher_id).maybeSingle();
-   const s=await db.from('students').select('email_verified_at,status,frozen_at').eq('id',r.data.student_id).maybeSingle();
-   if(!t.data?.active||t.data.frozen_at||!s.data?.email_verified_at||s.data.status!=='approved'||s.data.frozen_at)return fail('Öğretmen erişimi aktif değil.',403);
-   return json({ok:true,token:await session(r.data,'teacher'),name:t.data.username});
+   let grantRow=r.data;
+   if(grantRow?.state==='pending')grantRow=await autoApproveEnglishGrant(grantRow);
+   if(!grantRow||grantRow.state!=='approved'||grantRow.branch_status==='other')return fail('Kod geçersiz veya öğretmen erişimi kapatılmış.',401);
+   if(!branchAllowed(grantRow))return personalFromGrant(grantRow);
+   const t=await db.from('teachers').select('id,username,active,frozen_at').eq('id',grantRow.teacher_id).maybeSingle();
+   const s=await db.from('students').select('email,email_verified_at,status,frozen_at').eq('id',grantRow.student_id).maybeSingle();
+   if(!t.data?.active||t.data.frozen_at||!s.data||s.data.status!=='approved'||s.data.frozen_at)return fail('Öğretmen erişimi aktif değil.',403);
+   return json({ok:true,token:await session(grantRow,'teacher'),name:t.data.username,emailVerified:!!s.data.email_verified_at,email:s.data.email||''});
   }
   if(op==='teacherPortalResetRequest'){
    const generic={ok:true,mesaj:'Bilgiler eşleşiyorsa e-postana kod yenileme bağlantısı gönderilecek.'};
@@ -218,7 +233,8 @@ export function teacherPortalAPI(d){
   if(op==='teacherPortalApply'||op==='teacherPortalStatus'){
    if(a?.role!=='student'||!a.student_id||a.teacher_portal_access_id)return fail('Kişisel hesabına giriş yap.',401);
    const id=a.student_id;
-   const r=await byStudent(id);
+   let r=await byStudent(id);
+   if(op==='teacherPortalStatus'&&r?.state==='pending')r=await autoApproveEnglishGrant(r);
    const state=r?.state||'none';
    // A rejected/withdrawn application without a linked teacher is not a teacher membership.
    // Keep the application history intact and do not offer branch verification or panel shortcuts.
@@ -272,15 +288,35 @@ export function teacherPortalAPI(d){
    if(b.code===b.currentCode)return fail('Yeni kod mevcut koddan farklı olmalı.');
    return await codeMail(r,b.code)?json({ok:true,mesaj:'Kodun değiştirildi. Yeni kodla tekrar giriş yap.'}):fail('Kod değiştirilemedi.',409);
   }
+  if(op==='teacherPortalEmailStatus'){
+   if(!r.student_id||isDemoTeacherGrant(r))return json({ok:true,emailVerified:true,email:''});
+   const st=await db.from('students').select('email,email_verified_at').eq('id',r.student_id).maybeSingle();
+   if(st.error)throw st.error;
+   return json({ok:true,emailVerified:!!st.data?.email_verified_at,email:st.data?.email||''});
+  }
+  if(op==='teacherPortalEmailResend'){
+   if(!r.student_id||isDemoTeacherGrant(r))return json({ok:true,verified:true,mesaj:'E-posta adresin zaten doğrulanmış.'});
+   const st=await db.from('students').select('id,username,email,email_verified_at').eq('id',r.student_id).maybeSingle();
+   if(st.error)throw st.error;
+   if(st.data?.email_verified_at)return json({ok:true,verified:true,mesaj:'E-posta adresin zaten doğrulanmış.'});
+   if(!st.data?.email||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(st.data.email))return fail('Kayıtlı geçerli bir e-posta adresi bulunamadı.');
+   if(typeof d.welcome!=='function')return fail('Doğrulama e-postası gönderici hazır değil.',503);
+   try{await d.welcome(st.data);return json({ok:true,mesaj:'Doğrulama bağlantısı e-posta kuyruğuna alındı. Gelen kutusunu ve spam klasörünü kontrol et.'});}catch(e){return fail(String(e?.message||'Doğrulama e-postası gönderilemedi.'),429);}
+  }
   if(op==='teacherPortalAppearance'){
    if(!r.student_id)return json({ok:true,appearance:null,emailVerified:true});
    // Personal avatar only. Never grant the preview student access to the teacher's wallet or learning data.
-   const record=await db.from('extra_data').select('value').eq('student_id',r.student_id).eq('key_name','yo').maybeSingle();
+   const [record,st]=await Promise.all([
+    db.from('extra_data').select('value').eq('student_id',r.student_id).eq('key_name','yo').maybeSingle(),
+    db.from('students').select('email,email_verified_at').eq('id',r.student_id).maybeSingle()
+   ]);
    if(record.error)throw record.error;
+   if(st.error)throw st.error;
    let profile=record.data?.value||{};
    if(typeof profile==='string'){try{profile=JSON.parse(profile);}catch{profile={};}}
    if(!profile||typeof profile!=='object'||Array.isArray(profile))profile={};
-   if(b.save!==true)return json({ok:true,appearance:profile.karakter||null,emailVerified:true});
+   const emailVerified=isDemoTeacherGrant(r)||!!st.data?.email_verified_at;
+   if(b.save!==true)return json({ok:true,appearance:profile.karakter||null,emailVerified,email:st.data?.email||''});
    const incoming=b.appearance;
    if(!incoming||typeof incoming!=='object'||Array.isArray(incoming)||!['k','e'].includes(incoming.cins)||!incoming.s||typeof incoming.s!=='object'||Array.isArray(incoming.s)||JSON.stringify(incoming.s).length>4000)return fail('Geçerli karakter seçimi gerekli.',400);
    const safe={};for(const [key,val] of Object.entries(incoming.s)){if(!/^[a-zA-Z0-9_-]{1,40}$/.test(key))continue;if(typeof val==='string'&&val.length<=120)safe[key]=val;}
