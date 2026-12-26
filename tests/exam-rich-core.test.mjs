@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateGroup,selectBooklet,studentProjection} from '../ingilizce/exam-rich-core.mjs';
+import {validateGroup,selectBooklet,studentProjection,bookletMixCapacity,nextBookletMix} from '../ingilizce/exam-rich-core.mjs';
 const sample={id:'synthetic-1',grade:5,code:'ENG.5.1.R2',version:'A',level:'Orta',points:100,title:'Synthetic test',kind:'read',source:{type:'text',text:'Fixture only'},items:[{prompt:'fixture prompt',answer:'fixture solution',points:100}]};
 const bank={term:1,exam:2,scenario:1,groups:[sample]};
 const selection={grade:5,exam:2,scenario:1,version:'A',level:'Orta',distribution:{'ENG.5.1.R2':1}};
@@ -136,4 +136,20 @@ test('explicit scenario packages preserve variable item weights and fail closed 
  const altered=structuredClone(bank);const bad=altered.groups.find(g=>g.id==='synthetic-2-B-1');bad.items[0].points=4;bad.items[1].points=6;
  assert.throws(()=>selectBooklet(altered,opts));
  assert.throws(()=>selectBooklet(bank,{...opts,level:'Zor'}));
+});
+
+test('mixed sets rotate real source groups, keep A/B complementary, preserve all weights and stable projection',()=>{
+ const codes=Array.from({length:5},(_,i)=>'ENG.5.1.R'+(i+1)),distribution=Object.fromEntries(codes.map(c=>[c,1]));
+ const groups=['A','B'].flatMap(version=>codes.map((code,i)=>({...sample,id:version+i,code,scenario:1,version,points:20,source:{type:'text',text:'Distinct stimulus '+version+i},items:[{prompt:'Q '+version+i,answer:'Key '+version+i,points:20}]})));
+ const bank={term:1,exam:2,scenarios:{5:{1:distribution}},scenarioSpecificGrades:[5],groups},base={...selection,distribution};
+ const capacity=bookletMixCapacity(bank,base);assert.equal(capacity,32);
+ let state,seen=new Set();
+ for(let i=0;i<capacity;i++){
+  state=nextBookletMix(capacity,state,()=>.31);
+  const sel={...base,mix:state.cursor},a=selectBooklet(bank,sel),b=selectBooklet(bank,{...sel,version:'B'});
+  assert.equal(a.reduce((n,g)=>n+g.points,0),100);assert.deepEqual(a.map(g=>g.code),b.map(g=>g.code));
+  assert(a.every(g=>g.version==='A'));assert(b.every(g=>g.version==='B'));assert(!a.some(g=>b.some(x=>x.id===g.id)));
+  assert.deepEqual(selectBooklet(bank,sel),a);seen.add(a.map(g=>g.source.text).join('|'));
+ }
+ assert.equal(seen.size,capacity);assert.throws(()=>selectBooklet(bank,{...base,mix:capacity}));
 });

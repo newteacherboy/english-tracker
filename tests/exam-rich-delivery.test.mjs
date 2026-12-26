@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {deliverRichFile} from '../ingilizce/exam-rich-ui.mjs';
+import {deliverRichFile,pdfDownloadMethod} from '../ingilizce/exam-rich-ui.mjs';
 const pdf=new Blob(['%PDF-1.4'],{type:'application/pdf'}),name='DijiMedu-5-S1-A-Ogrenci.pdf';
 function fixture(){const log=[],link={style:{},click(){log.push(['click',this.href,this.target,this.download]);},remove(){log.push(['remove'])}};return {log,link,host:{URL:{createObjectURL(b){assert.equal(b,pdf);return 'blob:parent-test'},revokeObjectURL(u){log.push(['revoke',u])}},document:{createElement(t){assert.equal(t,'a');return link},body:{append(n){assert.equal(n,link);log.push(['append'])}}},File,navigator:{canShare:()=>true,share(data){log.push(['share',data.files[0].name]);return Promise.resolve()}}}};}
 test('explicit download uses host document and never navigates exam iframe',()=>{const {host,log}=fixture();let cleanup;deliverRichFile(host,pdf,name,'download',(f,ms)=>{cleanup=f;assert.equal(ms,300000)});assert.deepEqual(log,[['append'],['click','blob:parent-test','_blank',name],['remove']]);cleanup();assert.deepEqual(log.at(-1),['revoke','blob:parent-test']);});
@@ -11,7 +11,7 @@ test('invalid name or method and unsupported sharing fail closed',()=>{const {ho
 test('preview warms both formats; one click delivers current file synchronously, share and selection changes stay isolated',async()=>{
  const {mountRichPilot}=await import('../ingilizce/exam-rich-ui.mjs');
  const codes=Array.from({length:5},(_,i)=>'ENG.5.1.R'+(i+1)),distribution=Object.fromEntries(codes.map(c=>[c,1]));
- const bank={term:1,exam:2,status:'editorial-draft',scenarios:{5:{1:distribution}},groups:codes.flatMap((code,i)=>['A','B'].map(version=>({id:i+version,grade:5,code,version,level:'Orta',points:20,title:'Synthetic',kind:'read',source:{type:'text',text:'Fixture'},items:Array.from({length:4},()=>({prompt:'Question',answer:'Answer',points:5}))})))};
+ const bank={term:1,exam:2,status:'editorial-draft',scenarios:{5:{1:distribution}},groups:codes.flatMap((code,i)=>['A','B'].map(version=>({id:i+version,grade:5,code,version,level:'Orta',points:20,title:'Synthetic',kind:'read',source:{type:'text',text:'Fixture '+version},items:Array.from({length:4},()=>({prompt:'Question '+version,answer:'Answer '+version,points:5}))})))};
  const catalog={5:Object.fromEntries(codes.map(c=>[c,['',[0,0,0,0,0,1]]]))};
  const log=[],elements=new Map(),el=s=>{
   if(!elements.has(s))elements.set(s,{value:s==='.version'?'A':s==='.kind'?'student':'',style:{},hidden:false,disabled:false,options:[],replaceChildren(...opts){this.options=opts;this.value=opts[0]?.value??'';},removeAttribute(){},setAttribute(){},querySelectorAll(){return [];}});
@@ -28,11 +28,18 @@ test('preview warms both formats; one click delivers current file synchronously,
  try{
   dispose=mountRichPilot(root,{isAuthorized:()=>active,catalog,identity:()=>({}),initialBank:bank});
   assert(el('.pdf').disabled);assert.equal(el('.rich-preview-box').hidden,true);assert.equal(el('.show-preview').disabled,false);assert.equal(el('.rich-summary').hidden,false);assert.equal(el('.summary-points').textContent,'100/100');el('.show-preview').onclick();assert.equal(el('.rich-preview-box').hidden,false);await waitReady();assert.equal(el('.summary-points').textContent,'100/100');
-  const p=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-A-Ogrenci.pdf','_blank']);await p;
-  const w=el('.word').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-A-Ogrenci.docx','_blank']);await w;
-  const sh=el('.pdf-share').onclick();assert.deepEqual(log.at(-1),['share','DijiMedu-5-S1-A-Ogrenci.pdf']);await sh;
-  el('.edit-settings').onclick();assert(el('.rich-preview-box').hidden);assert(el('.pdf').disabled);el('.version').value='B';el('.version').onchange();el('.show-preview').onclick();el('.kind').value='key';el('.kind').onchange();
-  assert(el('.pdf').disabled);await waitReady();const b=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-B-Anahtar.pdf','_blank']);await b;
+  const firstSet=el('.set-number').textContent.match(/Set (\d+)/)[1],firstName='DijiMedu-5-S1-A-Set'+firstSet+'-Ogrenci';assert(!root.innerHTML.includes('rich-ready'));const p=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download',firstName+'.pdf','_blank']);await p;
+  const w=el('.word').onclick();assert.deepEqual(log.at(-1),['download',firstName+'.docx','_blank']);await w;
+  const sh=el('.pdf-share').onclick();assert.deepEqual(log.at(-1),['share',firstName+'.pdf']);await sh;
+  host.navigator.userAgent='iPhone';const mobile=el('.pdf').onclick();assert.deepEqual(log.at(-1),['share',firstName+'.pdf']);await mobile;host.navigator.userAgent='Desktop';el('.new-set').onclick();assert.notEqual(el('.set-number').textContent.match(/Set (\d+)/)[1],firstSet);await waitReady();el('.edit-settings').onclick();assert(el('.rich-preview-box').hidden);assert(el('.pdf').disabled);el('.version').value='B';el('.version').onchange();el('.show-preview').onclick();el('.kind').value='key';el('.kind').onchange();
+  assert(el('.pdf').disabled);await waitReady();const b=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-B-Set'+el('.set-number').textContent.match(/Set (\d+)/)[1]+'-Anahtar.pdf','_blank']);await b;
   const before=log.length;active=false;await el('.word').onclick();assert.equal(log.length,before);
  }finally{dispose?.();Object.assign(globalThis,original);}
+});
+
+test('mobile PDF download opens native file share when available, desktop downloads directly',()=>{
+ const {host}=fixture();host.navigator.userAgent='iPhone';assert.equal(pdfDownloadMethod(host,pdf,name),'share');
+ host.navigator.userAgent='Mac Safari';host.navigator.platform='MacIntel';host.navigator.maxTouchPoints=5;assert.equal(pdfDownloadMethod(host,pdf,name),'share');
+ host.navigator.maxTouchPoints=0;assert.equal(pdfDownloadMethod(host,pdf,name),'download');
+ host.navigator.userAgent='Android';host.navigator.canShare=()=>false;assert.equal(pdfDownloadMethod(host,pdf,name),'download');
 });
