@@ -68,3 +68,59 @@
  #richPilot .preview{border:1px solid var(--exam-line)!important;box-shadow:0 2px 6px #172b4210;width:100%;background:white}
  @media(max-width:620px){#richPilot .rich-summary{grid-template-columns:repeat(2,minmax(0,1fr))}#richPilot .rich-output-actions{width:100%}#richPilot .rich-output-actions button{flex:1}#richPilot .rich-doc-switch{width:100%}#richPilot .rich-doc-switch button{flex:1}}
 }
+
+/* V21 – calm, responsive exam studio. Only one active workflow step. */
+@media screen{
+ :root{--exam-ink:#211937;--exam-muted:#66647a;--exam-line:#e4e0eb;--exam-accent:#5537a5;--exam-dark:#2c1c52;--exam-bg:#f6f5f9}
+ main{max-width:960px}
+ .exam-hero{display:none} /* parent teacher workspace already owns the title */
+ .exam-intro h1{font-size:clamp(26px,4vw,34px);letter-spacing:-.9px}
+ .exam-card-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .exam-feature{grid-row:auto;grid-column:1/-1;display:grid;grid-template-columns:52px 1fr auto;align-items:center;min-height:132px;gap:16px;padding:22px;background:#302056}
+ .exam-feature .exam-card-action{width:auto;white-space:nowrap;border:0;padding:0;color:#fff}
+ .exam-card:not(.exam-feature){min-height:158px;gap:9px;padding:15px;display:flex}
+ .exam-card-quick{grid-column:auto}
+ .exam-card-mark{background:#f0eafa;color:#5537a5}
+ .exam-card strong{font-size:17px}.exam-feature strong{font-size:24px}
+ .exam-card-action{color:var(--exam-accent)}
+ .exam-identity{margin:0 0 12px;padding:14px 18px;gap:10px}
+ main:has(#examHome:not([hidden])) .exam-identity,main:has(.rich-preview-box:not([hidden])) .exam-identity,main:has(.rich-source:not([hidden])):has(#examRich:not([hidden])) .exam-identity{display:none}
+ .exam-toolbar{flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:12px}.exam-toolbar h2{font-size:18px}
+ main button:not(.exam-card){background:#ede9f6;color:#493184;min-height:44px}
+ #richPilot{padding:clamp(16px,3vw,26px);border-radius:18px;box-shadow:0 3px 16px #24164c08}
+ #richPilot .rich-wizard-title{font-size:24px;letter-spacing:-.5px;margin:15px 0 4px}
+ #richPilot .rich-subtitle{font-size:13px;color:var(--exam-muted)}
+ #richPilot .rich-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+ #richPilot .rich-steps span{font-size:12px;font-weight:650;color:var(--exam-muted);border-bottom:3px solid #e8e3ef;padding:8px 4px;line-height:1.25}
+ #richPilot .rich-steps span[aria-current=step]{color:var(--exam-accent);border-color:var(--exam-accent)}
+ #richPilot .rich-source{grid-template-columns:1fr;gap:14px}
+ #richPilot .rich-form-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0}
+ #richPilot .rich-form-grid label{font-size:14px}
+ #richPilot .rich-settings-head,#richPilot .rich-preview-head{border:0;padding-top:0}
+ #richPilot .show-preview{width:100%;margin:4px 0}
+ #richPilot .state{background:transparent;padding:0;color:var(--exam-muted);font-size:13px;margin:11px 0}
+ #richPilot .rich-summary{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 20px}
+ #richPilot .rich-summary>div{background:#f8f7fb;padding:9px}
+ #richPilot .rich-summary strong{font-size:18px}
+ #richPilot .rich-doc-switch{flex:1 0 100%;width:100%;background:#f0edf6}
+ #richPilot .rich-doc-switch button{flex:1;min-height:44px;background:transparent}
+ #richPilot .rich-output{display:block;padding:12px 0}
+ #richPilot .rich-output-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ #richPilot .pdf-share:not([hidden]){grid-column:1/-1}
+ #richPilot .output-status{font-size:13px;color:var(--exam-muted);margin:8px 0 0}
+ #richPilot .preview{height:clamp(470px,72vh,900px)!important;border-radius:8px}
+ @media(max-width:580px){
+  main{padding:12px}.exam-intro p{margin-bottom:17px}
+  .exam-card-grid{grid-template-columns:1fr}.exam-feature{grid-column:1;grid-template-columns:44px 1fr;min-height:0;padding:17px;gap:12px}
+  .exam-feature .exam-card-action{grid-column:2;border-top:1px solid #ffffff35;padding:8px 0 0}
+  .exam-card:not(.exam-feature){display:grid;grid-template-columns:40px 1fr auto;align-items:center;min-height:0;padding:13px;gap:10px}
+  .exam-card:not(.exam-feature) .exam-card-action{width:auto;font-size:0}.exam-card:not(.exam-feature) .exam-card-action span{font-size:18px}
+  .exam-card-description{font-size:12px}.exam-card strong{font-size:16px}
+  .exam-toolbar h2{font-size:16px}.exam-toolbar button{font-size:12px;padding:8px}
+  #richPilot .rich-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #richPilot .rich-wizard-title{font-size:21px}
+  #richPilot .rich-output-actions button{padding:10px 4px;font-size:13px}
+  #richPilot .rich-ready .rich-output-actions{grid-template-columns:1fr}
+ }
+ @media(max-width:340px){#richPilot .rich-form-grid{grid-template-columns:1fr}}
+}
