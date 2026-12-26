@@ -485,7 +485,12 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   menu();
   const categoryIndex=['worksheet','lesson-book','theme-pack'].indexOf(book?'worksheet':contentKind);
   if(categoryIndex>=0)root.querySelectorAll('.dm-ws-category')[categoryIndex]?.click();
-  else void pilotCheck.then(allowed=>{if(allowed&&dialog.open&&isOwner()&&root.querySelector('.dm-ws-head h1')?.textContent==='İçerik Oluştur'&&!root.querySelector('.dm-ws-category:disabled'))menu();});
+  else void pilotCheck.then(allowed=>{if(allowed&&dialog.open&&isOwner()&&root.querySelector('.dm-ws-head h1')?.textContent==='İçerik Oluştur'&&!root.querySelector('.dm-ws-category:disabled')){
+    menu();
+    if(contentKind==='studio-premium'&&dmHomeOwner&&dmAdminRoleToken===ownerToken){
+     Array.from(root.querySelectorAll('.dm-ws-category')).find(b=>b.querySelector('strong')?.textContent==='Öğretmen Premium Pro')?.click();
+    }
+   }});
  }
 }
 // Native modal dialogs make the rest of the page inert. Mirror the dock inside
@@ -819,6 +824,143 @@ function dmRemoveTeacherBottomTab(){
  const nav=document.getElementById('bottomNavMobile');
  nav?.querySelectorAll('[data-ekran="tab-teacher-portal"]').forEach(x=>{x.hidden=true;x.style.display='none';});
 }
+// Studio is a presentation layer. Live controls retain their handlers and role checks.
+function dmStudioHome(board,selectedClass,runAccountAction){
+ const find=s=>board.querySelector(s);
+ const root=document.createElement('div');root.className='ds-root';
+ const account=find('.dm-home-account'),picker=find('select'),code=find('.dc-code'),switcher=find('[data-teacher-parkur-switch]');
+ const classes=find('[data-console-classes]'),tools=find('[data-console-tools]'),admin=find('[data-console-admin]');
+ const live={connect:find('[data-teacher-smartboard-open]'),play:find('[data-play]'),slides:find('[data-slides]'),create:find('[data-console-content]'),study:find('[data-study]'),tasks:find('[data-homework]'),oral:find('[data-oral]'),points:find('[data-performance]'),newClass:classes.children[0],student:classes.children[1],requests:classes.children[2],announce:tools.children[0],access:tools.children[1]};
+ const pic=n=>'<img alt="" src="studio-v1/i'+n+'.webp">';
+ const make=(tag,cls,parent,html='')=>{const el=document.createElement(tag);el.className=cls;el.innerHTML=html;parent.append(el);return el};
+ const button=(el,label,run,cls='')=>{const b=make('button',cls,el,label);b.type='button';b.onclick=run;return b};
+ const warn=t=>window.yoToast?window.yoToast(t):alert(t);
+ const owner=()=>dmAdminRoleVerified&&dmHomeOwner&&dmAdminRoleToken===token();
+ const openClass=(tab,roster=false)=>{
+  const id=selectedClass()?.id;
+  if(roster&&!id)return warn('Önce bir sınıf seç.');
+  if(!window.dmTeacherClassroom)return warn('Sınıf araçları henüz yüklenmedi.');
+  window.dmTeacherClassroom.open({classId:id,tab,roster});
+ };
+ const addPupils=bulk=>{
+  const c=selectedClass();
+  if(c&&Number(c.classNo)>8)return warn('Hesap oluşturma 1–8. sınıflarda kullanılabilir. Diğer sınıflar için davet bağlantısını kullan.');
+  if(!window.dmTeacherPortal?.addStudents)return live.student.click();
+  window.dmTeacherPortal.addStudents(c,undefined,bulk);
+ };
+ const action=(key)=>()=>{const el=live[key];if(!el.hidden)el.click()};
+ const header=make('div','ds-header',root);
+ button(header,'<svg width="33" height="28" viewBox="0 0 36 28" aria-hidden="true"><path fill="#7036e8" d="M5 12v10q13 9 26 0V12L18 18zM0 9L18 1l18 8-18 8Z"/><path stroke="#ffb31a" stroke-width="2" d="M18 9l15 1v10"/></svg>DijiMedu',()=>show('home'),'ds-brand');
+ const nav=make('nav','ds-nav',header);nav.setAttribute('aria-label','Studio');
+ const body=make('div','ds-body',root);
+ const pages={},links={};
+ const page=(id,label,n)=>{
+  const box=pages[id]=make('section','ds-page',body);box.hidden=true;
+  if(label)make('h2','ds-title ds-'+n,box,pic(n)+label);
+  return box;
+ };
+ const group=(box,title)=>{const panel=make('section','ds-group',box);make('h3','',panel,title);return panel};
+ const row=(box,n,label,fn)=>button(box,pic(n)+'<span>'+label+'</span><b aria-hidden="true">›</b>',fn,'ds-row');
+ function show(id){
+  for(const [name,el] of Object.entries(pages))el.hidden=name!==id;
+  for(const [name,b] of Object.entries(links))b.setAttribute('aria-pressed',String(name===(links[id]?id:'menu')));
+  account.open=false;
+  const home=board.closest('#tpTeacherHome');if(home)home.scrollTop=0;
+ }
+ const jump=id=>()=>show(id);
+ const home=page('home');
+ const banner=make('div','ds-banner',home,'<div>Akıllı Tahtaya<br>Bağlan</div>');
+ button(banner,'⌨ &nbsp;Kod Gir',action('connect'));
+ const tiles=make('div','ds-tiles',home);
+ const track=(b,src)=>{b.hidden=src.hidden;return b};
+ const buttons={};
+ ['Sınıfta Oyna','Sunumlar','İçerik Oluştur','Konu Anlat','Ödevler','Sözlü Yap'].forEach((label,i)=>{
+  const key=['play','slides','create','study','tasks','oral'][i];
+  buttons[key]=track(button(tiles,pic(i)+'<span>'+label+'</span>',action(key),'ds-tile ds-'+i),live[key]);
+ });
+ const fast=make('div','ds-fast',home);
+ ['Sınıflar','Öğrenciler','İletişim','Raporlar'].forEach((label,i)=>button(fast,pic([3,6,8,4][i])+label,jump(['classes','students','contact','reports'][i])));
+ const plan=()=>{if(owner()&&!window.dmSmartboardMode)dmOpenWorksheet(true,null,'studio-premium')};
+ const premium=button(home,'<b>♛</b> Premium Pro <small>Öğretmen araçları</small> ›',plan,'ds-pro');
+ premium.hidden=!!window.dmSmartboardMode;
+ const cl=page('classes','Sınıf yönetimi',1);
+ const manage=group(cl,'Sınıf işlemleri');
+ row(manage,1,'Sınıf oluştur',action('newClass'));
+ row(manage,2,'Sınıflarım · Düzenle ve arşivle',()=>window.dmTeacherClassesOpen?.({classId:selectedClass()?.id}));
+ row(manage,4,'Sınıf özeti',()=>openClass('overview'));
+ const st=page('students','Öğrenci yönetimi',4);
+ const reg=group(st,'Kayıt ve üyelik');
+ row(reg,6,'Öğrenci ekle',()=>addPupils(false));
+ row(reg,4,'Toplu üyelik aç',()=>addPupils(true));
+ row(reg,9,'Öğrenci talepleri',action('requests'));
+ const access=group(st,'Davet ve erişim');
+ row(access,8,'Sınıf davet bağlantısı',()=>{
+  const c=selectedClass();if(!c?.code)return warn('Önce davet kodu olan bir sınıf seç.');
+  window.dmTeacherInvites?.open(c.code);
+ });
+ row(access,9,'Şifre ve hesap bilgileri',action('access'));
+ const ownerAccounts=row(access,2,'Şifre değiştir / hesabı sil · Yönetici',()=>{if(owner())window.dmStudentManagement?.openAdmin()});
+ const roster=group(st,'Öğrencilerim');
+ row(roster,6,'Öğrenci listesi',()=>openClass('students'));
+ row(roster,7,'Sınıftan çıkar',()=>openClass('students',true));
+ const invite=group(st,'Davet kodum');
+ const lessons=page('lessons','Dersler',3);
+ const teach=group(lessons,'Ders anlatımı');
+ row(teach,3,'Konu anlat',action('study'));
+ const slides=row(teach,1,'Akıllı tahta sunumları',action('slides'));
+ row(teach,0,'Sınıfta oyna',action('play'));
+ const prep=group(lessons,'Ders hazırlığı');
+ const create=row(prep,2,'İçerik oluştur ve arşiv',action('create'));
+ row(prep,4,'Ödev ver / verilenler',action('tasks'));
+ row(prep,1,'Tahta bağlantısı ve kumanda',action('connect'));
+ const report=page('reports','Ölçme ve raporlar',4);
+ const grade=group(report,'Değerlendirme');
+ row(grade,5,'Sözlü yap',action('oral'));row(grade,7,'Artı / Eksi',()=>openOwnedTool('performance',{classId:selectedClass()?.id}));
+ const stats=group(report,'Raporlar');
+ row(stats,4,'Sınıf raporları',()=>openClass('learning'));
+ row(stats,6,'Bireysel raporlar',()=>openClass('students'));
+ row(stats,8,'Veliyle paylaş',()=>openClass('share'));
+ const contact=group(page('contact','İletişim',2),'Paylaşım');
+ row(contact,8,'Sınıf ve veli paylaşımı',()=>openClass('share'));
+ const announce=row(contact,8,'Duyuru yap',action('announce'));
+ const menu=page('menu','Tüm menüler',3);
+ const management=group(menu,'Yönetim');
+ row(management,1,'Sınıf yönetimi',jump('classes'));row(management,6,'Öğrenci yönetimi',jump('students'));
+ row(management,8,'İletişim',jump('contact'));
+ const teaching=group(menu,'Ders ve içerik');
+ row(teaching,3,'Dersler ve oyunlar',jump('lessons'));
+ row(teaching,4,'Ödevler',action('tasks'));row(teaching,5,'Sözlü, puanlama ve raporlar',jump('reports'));
+ row(teaching,1,'Akıllı tahta',action('connect'));
+ const profile=group(menu,'Hesap ve üyelik');
+ row(profile,9,'Hesap ayarları',()=>runAccountAction('settings'));
+ const membership=row(profile,2,'Premium Pro',plan);
+ const admins=group(menu,'Yönetici işlemleri');
+ const sync=()=>{
+  const allowed=owner();
+  premium.hidden=membership.hidden=!allowed||!!window.dmSmartboardMode;
+  admins.hidden=ownerAccounts.hidden=!allowed;
+  announce.hidden=!allowed||live.announce.hidden;
+  buttons.create.hidden=create.hidden=live.create.hidden;
+  buttons.slides.hidden=slides.hidden=live.slides.hidden;
+ };
+ for(const [i,id] of ['home','classes','students','lessons','menu'].entries()){
+  const symbols=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 3H21V16H3Z M12 16V21 M7 21H17 M7 8H17 M7 11H13','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M3 6H21M3 12H21M3 18H21'];
+  links[id]=button(nav,'<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>'+['Ana Sayfa','Sınıflar','Öğrenciler','Dersler','Menü'][i],jump(id));
+ }
+ // Keep the original controls (and delegated listeners) available to remote and legacy routes.
+ sync();
+ const original=make('div','ds-legacy',board);original.hidden=true;
+ while(board.firstChild!==original)original.append(board.firstChild);
+ header.append(picker,account);
+ invite.append(code);profile.append(switcher);
+ for(const child of [...admin.children])admins.append(child);
+ board.append(root);board.className='dm-studio';
+ const before=board.dmSyncAdminTools;
+ board.dmSyncAdminTools=verified=>{before(verified);sync()};
+ show('home');
+}
+
+let dmStudioCSS;
 function dmMidnightHome(board,openOriginal){
  const art=i=>`<i class="dc-art" aria-hidden="true" style="background-position:${i%4*100/3}% ${Math.floor(i/4)*50}%"></i>`;
  const group=(id,title,i,owner=false)=>`
@@ -925,6 +1067,7 @@ function dmMidnightHome(board,openOriginal){
   pick.hidden=!next.length;
  };
  const selectedClass=()=>classrooms[Math.max(0,pick.selectedIndex)];
+ board.activateStudio=()=>dmStudioHome(board,selectedClass,runAccountAction);
  board.querySelector('[data-slides]').onclick=()=>{
   const tab=document.getElementById('tpTeacherDock')?.querySelector('[data-route="presentations"]');
   if(tab)tab.click();else window.yoToast?.('Sunumlar henüz hazır değil.');
@@ -1003,7 +1146,11 @@ function dmHome(){
  const original={study:findCard('yeni bir konu anlat'),game:findCard('öğrencilerle oyun oyna'),oral:findCard('sözlü yap'),teacher:findCard('öğretmen paneline git'),classroom:findCard('sınıf oluştur')};
  const openOriginal=key=>{const card=original[key];if(card)card.click();else if(key==='teacher')window.ogretmenPaneliAc?.();else if(key==='oral')dmOpenCanonicalOral();};
  const board=document.createElement('section');board.id='dmTeacherDesignV2';board.className='dm-v2-dashboard';
- if(container.closest('#tpTeacherHome'))dmMidnightHome(board,openOriginal);
+ if(container.closest('#tpTeacherHome')){
+  dmMidnightHome(board,openOriginal);
+  dmStudioCSS??=loadStyle('studio-v1/panel.css?v=1');
+  dmStudioCSS.then(ok=>{if(ok&&board.isConnected)board.activateStudio();});
+ }
  else{
  board.innerHTML=`<nav class="dm-v2-sidebar" aria-label="Öğretmen araçları">
   <strong class="dm-v2-logo">🎓<span>DijiMedu</span></strong>

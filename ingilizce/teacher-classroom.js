@@ -104,7 +104,11 @@
       header();
       render();
     }
-    void load(true, Boolean(cached));
+    const requested=state;
+    void load(true, Boolean(cached)).then(()=>{
+      if(options.roster && state===requested && page && !detail && owner===session() && current?.id===options.classId)
+        void manageRoster(current);
+    });
     page.querySelector('h1')?.focus({preventScroll:true});
   }
 
@@ -698,7 +702,10 @@
         filter.disabled=true;
         try {
           await request('removeFromClass',{classId:group.id,studentIds:chosen.map(row=>row.querySelector('input').value)});
-          if(owner===session())invalidate();
+          if(owner===session()){
+            if(d.open)d.close();
+            document.dispatchEvent(new Event('dm:teacher-classroom-changed'));
+          }
         } catch(error) {
           message.textContent=error.message;
           filter.disabled=false;

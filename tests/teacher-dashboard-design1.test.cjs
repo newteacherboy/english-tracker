@@ -24,7 +24,7 @@ function mount(owner=false,{boardAccess=true}={}){
  w.dmAdminPushOpen=()=>calls.push('push');
  w.dmTeacherClassesOpen=options=>calls.push(options?.create?'newClass':'classes');
  w.dmTeacherLeagueOpen=()=>calls.push('classroom');
- const start=source.indexOf('function dmMidnightHome('),end=source.indexOf('\nfunction dmHome(){',start);
+ const start=source.indexOf('function dmStudioHome('),end=source.indexOf('\nfunction dmHome(){',start);
  assert.ok(start>=0&&end>start,'mount function preserved');
  w.eval('(()=>{const token=()=>\'teacher-test-token\';let dmAdminRoleToken=\'teacher-test-token\',dmAdminRoleVerified='+owner+',dmHomeOwner='+owner+',dmTeacherInviteCode=\'\';'+
   'const dmCanCreateContent=()=>true,dmOpenWorksheet=()=>window.__calls.push(\'content\');'+
@@ -134,4 +134,43 @@ test('account settings and teacher code use the home actions',()=>{
   assert.deepEqual(f.calls,['account:code','account:copyCode']);
   assert.doesNotMatch(portal,/\['panel','cap','Öğretmen Paneli'\]/);
  }finally{f.close()}
+});
+
+test('Studio uses the chosen class across students, invitations, homework and reports',()=>{
+ const f=mount();
+ try{
+  const {board:b,w,calls}=f;
+  b.activateStudio();
+  const click=title=>{
+   const control=Array.from(b.querySelectorAll('.ds-root button')).find(el=>!el.closest('[hidden]')&&el.textContent.includes(title));
+   assert.ok(control,title);control.click();
+  };
+  const group={classNo:6,branch:'B',id:'second',code:'selected'};
+  b.dmSyncClassrooms([{classNo:5,branch:'A',id:'first'},group]);
+  b.querySelector('select').value='second';
+  w.dmTeacherInvites={open:code=>calls.push(code)};
+  w.dmTeacherClassroom={open:opts=>calls.push(opts.tab+':'+opts.classId+':'+opts.roster)};
+  w.dmTeacherPortal.addStudents=(c,_,bulk)=>calls.push(c.id+':'+bulk);
+  click('Kod Gir');click('Ödevler');click('Sınıflar');
+  assert.equal(b.querySelector('.ds-page:not([hidden])').textContent.includes('Öğrenci ekle'),false);
+  click('Sınıf oluştur');click('Öğrenciler');click('Öğrenci ekle');click('Toplu üyelik aç');
+  click('Sınıf davet bağlantısı');click('Sınıftan çıkar');click('Öğrenci talepleri');
+  click('Ana Sayfa');click('Raporlar');click('Sınıf raporları');
+  assert.deepEqual(calls,['board','owned:legacyHomework:second','newClass','second:false','second:true','selected','students:second:true','requests','learning:second:false']);
+ }finally{f.close()}
+});
+test('Studio keeps owner-only actions private and preserves account and portal actions',()=>{
+ for(const isOwner of [false,true]){
+  const f=mount(isOwner);
+  try{
+   const b=f.board;b.activateStudio();b.dmSyncAdminTools(isOwner);
+   assert.equal(b.querySelector('.ds-pro').hidden,!isOwner);
+   assert.equal(b.querySelector('.ds-group:last-child [data-owner-only]').hidden,!isOwner);
+   assert.equal(Array.from(b.querySelectorAll('.ds-row')).find(el=>el.textContent.includes('hesabı sil')).hidden,!isOwner);
+   b.querySelector('[data-teacher-parkur-switch]').click();
+   b.querySelector('.dc-code button').click();
+   b.querySelector('[data-invite-teacher]').click();
+   assert.deepEqual(f.calls,['parkur','account:copyCode','account:invite']);
+  }finally{f.close()}
+ }
 });

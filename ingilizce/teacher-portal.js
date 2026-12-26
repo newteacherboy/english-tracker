@@ -264,7 +264,7 @@
  }
  function openSmartboardHub(){
   if(smartboardMode)return;
-  const v=sheet('🖥️ Papi ile Akıllı Tahta','<p style="margin-top:0">Akıllı tahtada <strong>app.dijimedu.com/tahta</strong> adresini aç, QR kodu telefon kameranla okut ya da tahtadaki 6 haneli kodu aşağıya yaz:</p><div style="display:grid;gap:10px;margin:12px 0 14px"><input name="boardCode" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Tahta kodu" style="width:100%;box-sizing:border-box;text-align:center;font:900 24px/1.2 ui-monospace,monospace;letter-spacing:6px;text-transform:uppercase;padding:13px 12px;border:2px solid #0f8b7d;border-radius:14px;background:#e8f7f3;color:#123338;margin:0"><button type="submit" class="tp-primary" style="width:100%;margin:0;background:linear-gradient(180deg,#f54c61,#ca2441);border:0;color:#fff;padding:13px 16px;border-radius:14px;font-weight:900;font-size:16px;box-shadow:0 3px 0 #991830">✓ Tahtayı Aç</button></div><p data-sb-ok style="margin:0 0 10px;font-weight:800;color:#0a6359"></p><h3 style="margin:12px 0 6px;font-size:15px">Açık Akıllı Tahtalar</h3><div data-sb-list><p>Yükleniyor…</p></div>');
+  const v=sheet('🖥️ Papi ile Akıllı Tahta','<p style="margin-top:0">Akıllı tahtada <strong>app.dijimedu.com/tahta</strong> adresini aç. Tahtada görünen 6 karakterli bağlantı kodunu gir.</p><div style="display:grid;gap:10px;margin:12px 0 14px"><input name="boardCode" type="text" maxlength="7" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC-123" aria-label="Tahta kodu" style="width:100%;box-sizing:border-box;text-align:center;font:900 24px/1.2 ui-monospace,monospace;letter-spacing:6px;text-transform:uppercase;padding:13px 12px;border:2px solid #0f8b7d;border-radius:14px;background:#e8f7f3;color:#123338;margin:0"><button type="submit" class="tp-primary" style="width:100%;margin:0;background:linear-gradient(180deg,#f54c61,#ca2441);border:0;color:#fff;padding:13px 16px;border-radius:14px;font-weight:900;font-size:16px;box-shadow:0 3px 0 #991830">Bağlan</button></div><p>İstersen telefonunun kamerasını açıp tahtadaki QR kodu okutabilirsin.</p><p data-sb-ok style="margin:0 0 10px;font-weight:800;color:#0a6359"></p><h3 style="margin:12px 0 6px;font-size:15px">Açık Akıllı Tahtalar</h3><div data-sb-list><p>Yükleniyor…</p></div>');
   const holder=v.form.querySelector('[data-sb-list]');
   const okEl=v.form.querySelector('[data-sb-ok]');
   const codeInput=v.form.elements.boardCode;
@@ -758,7 +758,7 @@
  }
  function teacherDashboardHide(){window.dmTeacherToolsActive=false;document.body.classList.remove('tp-legacy-child-open');document.getElementById('ogretmenMenuModal')?.classList.remove('dm-teacher-open');document.body.classList.remove('tp-legacy-inline');document.getElementById('ogretmenMenuModal')?.style.setProperty('display','none');document.getElementById('tpDashboard')?.classList.remove('is-visible');document.body.classList.remove('tp-dash-active');}
  window.dmTeacherBulkStudentsOpen = () => openBulkStudents();
- function openBulkStudents(classroom, onSaved){
+ function openBulkStudents(classroom, onSaved, bulk=false){
   // Approved compact student-entry design; keep existing creation API and validation.
   const row=(n)=>'<div class="tp-pupil-row" data-pupil-row><span class="tp-pupil-num">'+n+'</span><label><span>Kullanıcı adı</span><input name="pupil_user" autocomplete="off" maxlength="20" aria-label="'+n+'. öğrencinin kullanıcı adı" placeholder="ogrenci'+String(n).padStart(2,'0')+'"></label><label><span>Başlangıç şifresi</span><input name="pupil_pass" type="password" autocomplete="new-password" minlength="6" maxlength="64" aria-label="'+n+'. öğrencinin başlangıç şifresi" placeholder="En az 6 karakter"></label><button type="button" class="tp-pupil-remove" aria-label="'+n+'. öğrenciyi kaldır">×</button></div>';
   const v=sheet('👥 Öğrenci Ekle','<p class="tp-bulk-intro">Sınıfını seç, öğrenci hesaplarını oluştur. Kullanıcı adlarında gerçek isim kullanma.</p><div class="tp-bulk-defaults"><label>Sınıf<select name="sinif">'+Array.from({length:8},(_,i)=>'<option value="'+(i+1)+'" '+(i===4?'selected':'')+'>'+(i+1)+'. sınıf</option>').join('')+'</select></label><label>Şube<input name="sube" value="A" required maxlength="10" placeholder="A"></label></div><details class="tp-bulk-extra"><summary>🏫 Okul bilgisi (isteğe bağlı)</summary><label>Okul<input name="okul" maxlength="120" placeholder="Okul adı"></label></details><div class="tp-pupil-title"><h2 class="tp-pupil-heading">👥 Öğrenciler</h2><span data-pupil-count>1 / 50</span></div><div class="tp-pupil-rows">'+row(1)+'</div><div class="tp-pupil-actions"><button type="button" data-add-pupils="1">＋ Öğrenci</button><button type="button" data-add-pupils="5">＋ 5 satır</button><button type="button" data-add-pupils="10">＋ 10 satır</button></div><div class="tp-pupil-options"><label class="tp-pupil-common"><input type="checkbox" name="common_pass"> Hepsine aynı şifre</label><label class="tp-pupil-common"><input type="checkbox" name="reveal_pass"> Şifreleri göster</label></div><label class="tp-pupil-shared" hidden>Ortak başlangıç şifresi<input name="shared_pass" type="password" minlength="6" maxlength="64" placeholder="En az 6 karakter"></label><p class="tp-pupil-hint">🔒 Öğrenciler öğretmen hesabına otomatik bağlanır. Şifreleri güvenli paylaş.</p><div class="tp-bulk-save"><button class="tp-primary" type="submit">Öğrencileri kaydet</button></div>');
@@ -768,6 +768,7 @@
    v.form.elements.sinif.disabled=true;
    v.form.elements.sube.readOnly=true;
   }
+  if(bulk)v.shade.querySelector('h1').textContent='Toplu üyelik aç';
   v.shade.classList.add('tp-bulk-shade');
   v.form.closest('.tp-card')?.classList.add('tp-bulk-card');
   const list=v.form.querySelector('.tp-pupil-rows'),common=v.form.querySelector('[name="common_pass"]'),shared=v.form.querySelector('.tp-pupil-shared'),reveal=v.form.querySelector('[name="reveal_pass"]');
@@ -785,6 +786,7 @@
   });
   list.addEventListener('click',e=>{if(e.target.closest('.tp-pupil-remove')){e.target.closest('[data-pupil-row]').remove();update();}});
   common.onchange=update;reveal.onchange=update;update();
+  if(bulk)v.form.querySelector('[data-add-pupils="5"]').click();
   submit(v,async f=>{
    const cls=classroom?.classNo??Number(f.get('sinif')),branch=classroom?.branch??String(f.get('sube')||'').trim(),school=String(f.get('okul')||'').trim();
    const input=[...list.querySelectorAll('[data-pupil-row]')].map((r,i)=>({i,kullanici:r.querySelector('[name="pupil_user"]').value.trim(),sifre:common.checked?shared.querySelector('input').value:r.querySelector('[name="pupil_pass"]').value}));

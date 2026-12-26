@@ -1,0 +1,98 @@
+@font-face{font-family:DMStudio;src:url(n.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:DMBoard;src:url(chalk.ttf);font-display:swap}
+html.dm-teacher-portal body.tp-home-active #tpTeacherHome.is-visible:has(#dmTeacherDesignV2.dm-studio){
+ inset:0!important;height:auto!important;max-height:none!important;overflow:auto!important;padding:0!important;background:linear-gradient(#f2edff,#fff 42%,#f4f0ff)!important;display:block!important;overscroll-behavior:contain
+}
+html.dm-teacher-portal body.tp-home-active:not(.tp-league-active):not(.tp-dash-active):has(#tpTeacherHome.is-visible .dm-studio) #tpTeacherDock#tpTeacherDock#tpTeacherDock#tpTeacherDock{display:none!important}
+html.dm-teacher-portal #tpTeacherHome .tp-home-inner.dm-v2-host:has(#dmTeacherDesignV2.dm-studio){
+ display:block!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;width:min(1200px,94%)!important;max-width:none!important;margin:0 auto!important;
+ padding:calc(14px + max(env(safe-area-inset-top,0px),var(--dc-ios,0px),var(--dm-android-top-safe,0px))) env(safe-area-inset-right,0px) calc(26px + env(safe-area-inset-bottom,0px)) env(safe-area-inset-left,0px)!important
+}
+#tpTeacherHome #dmTeacherDesignV2.dm-studio{display:block!important;background:none!important;width:100%!important;height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;margin:0!important;font:700 17px/1.25 DMStudio,system-ui;color:#201649;text-align:left}
+#dmTeacherDesignV2.dm-studio *{box-sizing:border-box;min-width:0;letter-spacing:normal;text-shadow:none;-webkit-text-fill-color:currentColor}
+#dmTeacherDesignV2.dm-studio [hidden]{display:none!important}
+#dmTeacherDesignV2.dm-studio :is(button,summary,select){appearance:auto;display:flex;align-items:center;justify-content:center;gap:7px;margin:0;padding:11px;border:0;background:white;border-radius:16px;font:inherit;color:inherit;line-height:1.12;cursor:pointer;min-height:42px;box-shadow:none;touch-action:manipulation;transition:transform .15s;white-space:normal;width:auto;height:auto}
+#dmTeacherDesignV2.dm-studio :is(button,summary):active{transform:scale(.96)}
+#dmTeacherDesignV2.dm-studio img{object-fit:contain;height:auto;max-height:none;display:block;margin:0}
+#dmTeacherDesignV2.dm-studio .ds-header{display:flex;align-items:center;justify-content:space-between;gap:9px;margin:0 0 17px}
+#dmTeacherDesignV2.dm-studio .ds-brand{background:none;font-size:26px;letter-spacing:-1px;padding:0;color:#4e20aa}
+#dmTeacherDesignV2.dm-studio .ds-nav{display:flex;align-items:center;gap:2px;padding:6px;border-radius:22px;background:#fff;box-shadow:0 4px 16px #49248a1f;margin:auto}
+#dmTeacherDesignV2.dm-studio .ds-nav button{font-size:15px}
+#dmTeacherDesignV2.dm-studio .ds-nav [aria-pressed=true],#dmTeacherDesignV2.dm-studio .ds-banner button{background:linear-gradient(135deg,#9e4cff,#5420ed);color:white;box-shadow:0 3px #4f1abe}
+#dmTeacherDesignV2.dm-studio .ds-header select{display:block;max-width:120px;box-shadow:0 3px 10px #39297416}
+#dmTeacherDesignV2.dm-studio .dm-home-account{position:relative;z-index:5;font-size:20px}
+#dmTeacherDesignV2.dm-studio summary{list-style:none;width:44px}
+#dmTeacherDesignV2.dm-studio summary::-webkit-details-marker{display:none}
+#dmTeacherDesignV2.dm-studio .dm-home-account-menu{position:absolute;right:0;top:48px;width:min(260px,85vw);padding:10px;background:#fff;border-radius:18px;box-shadow:0 9px 32px #21084542;max-height:65dvh;overflow:auto;font-size:16px}
+#dmTeacherDesignV2.dm-studio .dm-home-account-menu button{width:100%;justify-content:flex-start}
+#dmTeacherDesignV2.dm-studio .ds-banner{height:clamp(245px,33vh,355px);background:#17634b url(board.webp) center 41%/100% 112%;border-radius:26px;box-shadow:0 5px #d89460;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-left:19%;text-align:center;font:clamp(36px,4vw,60px)/.96 DMBoard,cursive;color:white}
+#dmTeacherDesignV2.dm-studio .ds-banner button{margin-top:16px;font:700 21px DMStudio,sans-serif;padding:8px 26px;border:3px solid white;border-radius:44px;animation:dsLight 2s infinite alternate}
+@keyframes dsLight{to{box-shadow:0 0 17px #dda7ff}}
+#dmTeacherDesignV2.dm-studio .ds-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin:24px 0}
+.dm-studio .ds-0{--ds:#ffb6a7}.dm-studio .ds-1{--ds:#d5afff}.dm-studio .ds-2{--ds:#a6dcff}.dm-studio .ds-3{--ds:#ffdf80}.dm-studio .ds-4{--ds:#8feacb}.dm-studio .ds-5{--ds:#ffacd0}
+#dmTeacherDesignV2.dm-studio :is(.ds-tile,.ds-title){background:linear-gradient(145deg,#ffffff66,transparent),var(--ds);border-radius:24px;box-shadow:0 5px #57328d25,0 9px 14px #57328d13,inset 0 2px #ffffff95;display:flex;align-items:center;text-align:left;animation:dsRise .38s backwards}
+@keyframes dsRise{from{opacity:0;transform:translateY(13px)}70%{transform:translateY(-3px)}}
+#dmTeacherDesignV2.dm-studio .ds-tile{min-height:clamp(117px,16vh,168px);font-size:clamp(21px,2.1vw,32px);gap:6%;-webkit-text-stroke:.5px}
+#dmTeacherDesignV2.dm-studio .ds-tile:nth-child(2n){animation-delay:60ms}
+#dmTeacherDesignV2.dm-studio .ds-tile:nth-child(n+4){animation-delay:120ms}
+#dmTeacherDesignV2.dm-studio .ds-tile img{width:36%;max-width:135px}
+#dmTeacherDesignV2.dm-studio .ds-tile span{width:48%}
+#dmTeacherDesignV2.dm-studio .ds-fast{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:24px}
+#dmTeacherDesignV2.dm-studio .ds-fast button{background:transparent;padding:4px}
+#dmTeacherDesignV2.dm-studio .ds-fast img{width:70px;padding:4px;border-radius:50%;background:#ffe6b6;box-shadow:0 4px #65568023}
+#dmTeacherDesignV2.dm-studio .ds-fast button:nth-child(2) img{background:#e7daff}
+#dmTeacherDesignV2.dm-studio .ds-fast button:nth-child(3) img{background:#caf6eb}
+#dmTeacherDesignV2.dm-studio .ds-fast button:nth-child(4) img{background:#cfe9ff}
+#dmTeacherDesignV2.dm-studio .ds-pro{background:linear-gradient(105deg,#3c1a8b,#7341d9 75%,#915bed);color:white;padding:10px 16px;width:100%;margin-top:17px;box-shadow:0 4px #351570;gap:12px}
+#dmTeacherDesignV2.dm-studio .ds-pro b{font-size:26px;color:#ffd34c}
+#dmTeacherDesignV2.dm-studio .ds-pro small{margin-right:auto;color:#eee3ff}
+#dmTeacherDesignV2.dm-studio .ds-page:not(:first-child){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}
+#dmTeacherDesignV2.dm-studio .ds-title{grid-column:1/-1;font:700 26px DMStudio,system-ui;gap:14px;padding:10px 18px;color:#241747;margin:0}
+#dmTeacherDesignV2.dm-studio .ds-title img{width:68px}
+#dmTeacherDesignV2.dm-studio .ds-group{background:white;border-radius:24px;box-shadow:0 4px 16px #36176c13;padding:18px}
+#dmTeacherDesignV2.dm-studio .ds-group h3{margin:0 0 10px;color:#211549;font:700 19px DMStudio,system-ui}
+#dmTeacherDesignV2.dm-studio .ds-group button{width:100%;margin:6px 0;background:#f1edff;padding:10px 14px;gap:10px;justify-content:flex-start;text-align:left}
+#dmTeacherDesignV2.dm-studio .ds-group button:nth-child(3n){background:#e0f8f2}
+#dmTeacherDesignV2.dm-studio .ds-group button:nth-child(3n+1){background:#fff2de}
+#dmTeacherDesignV2.dm-studio .ds-row img{width:38px}
+#dmTeacherDesignV2.dm-studio .ds-row b{font-size:24px;margin-left:auto}
+#dmTeacherDesignV2.dm-studio .dc-code strong{display:block;font-size:26px;color:#6434cf}
+html.dm-teacher-portal body:has(.dm-studio) :is(.tp-card,.dmc-sheet,.tcw-dialog,.dm-v2-student-panel,#dmTeacherInviteShare){border-radius:24px;box-shadow:0 12px 44px #32136a30;font-family:DMStudio,system-ui}
+html.dm-teacher-portal body:has(.dm-studio) :is(.tp-card .tp-primary,.tcw-primary,.dmc-hero,.dmr-hero){background:linear-gradient(120deg,#8541ed,#5826c9)!important;color:white!important}
+html.dm-teacher-portal body:has(.dm-studio) :is(.tp-card,.tcw-dialog,.dmc-card) :is(input:not([type=checkbox],[type=radio]),select){border-radius:13px;border-color:#d3c5fa}
+@media(max-width:1050px){
+ #dmTeacherDesignV2.dm-studio .ds-nav button{padding:8px;font-size:14px}
+ #dmTeacherDesignV2.dm-studio .ds-nav svg{display:none}
+ #dmTeacherDesignV2.dm-studio .ds-brand{font-size:22px}
+ #dmTeacherDesignV2.dm-studio .ds-banner{height:30vw}
+}
+@media(max-width:820px){
+ html.dm-teacher-portal #tpTeacherHome .tp-home-inner.dm-v2-host:has(#dmTeacherDesignV2.dm-studio){padding-bottom:calc(95px + env(safe-area-inset-bottom,0px))!important}
+ #dmTeacherDesignV2.dm-studio .ds-nav{position:fixed;inset:auto 0 0;z-index:6;justify-content:space-around;padding:7px 0 calc(9px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0}
+ #dmTeacherDesignV2.dm-studio .ds-nav button{flex-direction:column;font-size:11px;gap:4px;padding:8px 3px}
+ #dmTeacherDesignV2.dm-studio .ds-nav svg{display:block}
+ #dmTeacherDesignV2.dm-studio .ds-brand{margin-right:auto}
+ #dmTeacherDesignV2.dm-studio .ds-header select{max-width:98px;font-size:15px}
+ #dmTeacherDesignV2.dm-studio .ds-banner{height:32vw;font-size:4.8vw}
+ #dmTeacherDesignV2.dm-studio .ds-banner button{font-size:15px;min-height:35px;padding:4px 14px;margin-top:8px;border-width:2px}
+ #dmTeacherDesignV2.dm-studio .ds-tiles{gap:12px 9px;margin:18px 0}
+ #dmTeacherDesignV2.dm-studio .ds-tile{flex-direction:column;text-align:center;font-size:clamp(14px,4vw,19px);padding:7px 2px 12px;gap:0;border-radius:18px}
+ #dmTeacherDesignV2.dm-studio .ds-tile img{width:72%;max-width:93px}
+ #dmTeacherDesignV2.dm-studio .ds-tile span{width:98%}
+ #dmTeacherDesignV2.dm-studio .ds-fast button{flex-direction:column;font-size:clamp(12px,3.4vw,16px);padding:2px}
+ #dmTeacherDesignV2.dm-studio .ds-fast img{width:clamp(51px,16vw,72px)}
+ #dmTeacherDesignV2.dm-studio .ds-page:not(:first-child){grid-template-columns:1fr;gap:13px}
+ #dmTeacherDesignV2.dm-studio .ds-title{font-size:21px;padding:8px 13px}
+ #dmTeacherDesignV2.dm-studio .ds-title img{width:51px}
+ #dmTeacherDesignV2.dm-studio .ds-group{padding:14px;font-size:16px}
+ #dmTeacherDesignV2.dm-studio .ds-row img{width:33px}
+ #dmTeacherDesignV2.dm-studio .ds-pro{font-size:16px}
+}
+@media(max-width:560px){
+ #dmTeacherDesignV2.dm-studio .ds-banner{height:44vw;background-size:132% 100%;background-position:19% center;padding-left:44%;font-size:6.7vw;border-radius:18px}
+ #dmTeacherDesignV2.dm-studio .ds-header{gap:6px}
+ #dmTeacherDesignV2.dm-studio .ds-tile{min-height:120px}
+}
+@media(max-width:360px){#dmTeacherDesignV2.dm-studio .ds-pro small{display:none}}
+@media(prefers-reduced-motion:reduce){#dmTeacherDesignV2.dm-studio *{animation:none!important;transition:none!important}}
+#tpTeacherHome #dmTeacherDesignV2.dm-studio{min-height:0!important;box-shadow:none!important}
