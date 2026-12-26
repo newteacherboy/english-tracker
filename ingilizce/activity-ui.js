@@ -889,15 +889,32 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ...(window.dmKartopu?[{id:'papi-kartopu',label:'Papi Kartopu',art:'games-assets/launch-kartopu.webp',
    launch:()=>window.dmKartopu.openSolo(window.dmKartopu.now()<window.dmKartopu.launchAt)}]:[])
  ];
- window.dmGameAnnouncementCatalog=()=>{
+ window.dmGameAnnouncementCatalog=({automatic=false}={})=>{
   const now=Date.now();
   const banners=[...launchBanners(true,false,now,true),...launchBanners(false,true,now,true)];
-  const games=banners.map(([at,build])=>{
+  const uniqueBanners=new Map(banners.map(pair=>[pair[1],pair]));
+  const games=[...uniqueBanners.values()].map(([at,build])=>{
    const card=build();
    return {id:card.dataset.ggSource,label:card.querySelector('.farm-launch-copy strong')?.textContent,
-    art:card.querySelector('img')?.getAttribute('src'),at};
+    art:card.querySelector('img')?.getAttribute('src'),at,
+    ...(automatic?{
+     description:card.dataset.inviteDescription||card.querySelector('.farm-launch-caption')?.textContent,
+     early:!!card.querySelector('.launch-premium-pro:not([hidden]):not(:disabled)'),
+     play(){
+      // Rebuild on tap so a countdown that ended while the dialog was open is respected.
+      const fresh=build();
+      const button=(at>Date.now()&&fresh.querySelector('.launch-premium-pro:not(:disabled):not([hidden])'))||
+       fresh.querySelector('.farm-launch-play:not(:disabled):not([hidden])')||
+       fresh.querySelector('.launch-premium-pro:not(:disabled):not([hidden])')||fresh;
+      button.click();
+     }
+    }:{})};
   });
-  return [...new Map([...games,...announcementCards].filter(game=>game.id&&game.label).map(game=>[game.id,game])).values()];
+  const cards=automatic?announcementCards.filter(c=>c.premium&&c.card.isConnected).map(c=>({
+   id:c.id,label:c.label,art:c.art,crop:c.crop,description:c.card.dataset.inviteDescription,
+   play:()=>{if(c.card.isConnected)void premiumEntry(c.card);}
+  })):announcementCards.map(({id,label,art,crop})=>({id,label,art,crop}));
+  return [...new Map([...games,...cards].filter(game=>game.id&&game.label).map(game=>[game.id,game])).values()];
  };
  function renderList(host,all){
   const list=host.querySelector('.gg-overview');
@@ -1051,7 +1068,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const viewBox=sprite?.closest('svg')?.getAttribute('viewBox');
    const crop=viewBox?[...viewBox.split(/\s+/),sprite.getAttribute('width'),sprite.getAttribute('height')].join(','):'';
    const art=sprite?.getAttribute('href')||cover.querySelector('img')?.getAttribute('src')||gameCovers[card.id];
-   return {id:card.dataset.ggId,label:card.dataset.ggTitle,art,crop};
+   return {id:card.dataset.ggId,label:card.dataset.ggTitle,art,crop,card,premium:card.dataset.ggCategory==='premium'};
   });
   let tools=host.querySelector('.gg-tools');if(!tools){tools=document.createElement('section');tools.className='gg-tools';tools.setAttribute('aria-labelledby','ggToolsTitle');tools.innerHTML='<h2 id="ggToolsTitle">Çalışma Araçları</h2><p>Odaklanmak ve okuma becerini geliştirmek için yardımcı araçlar.</p><div class="gg-tools-grid"></div>';grid.after(tools);}all.filter(b=>b.dataset.ggCategory==='tools').forEach(b=>{if(b.parentElement!==tools.querySelector('.gg-tools-grid'))tools.querySelector('.gg-tools-grid').append(b);});const redesigned=host.classList.contains('gg-redesign');tools.hidden=party!==(redesigned?'tools':'solo');
   const teacher=!!window.dmTeacherPortalMode;
