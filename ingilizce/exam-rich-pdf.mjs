@@ -1,8 +1,9 @@
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel} from './exam-rich-core.mjs?v=18';
-import {validateAtlas} from './exam-rich-ui.mjs?v=21';
-const W=595.28,H=841.89,M=37,BOTTOM=H-42,CW=W-2*M, SCALE=3;
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel} from './exam-rich-core.mjs?v=24';
+import {validateAtlas} from './exam-rich-ui.mjs?v=24';
+import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
+const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
 const enc=new TextEncoder(),ascii=s=>enc.encode(s);
 const font=(size,bold)=>`${bold?'bold ':''}${size}px Arial, sans-serif`;
@@ -34,7 +35,8 @@ async function browserImage(url){const image=new Image();image.src=url;await ima
 export async function buildRichPdf(bank,selection,identity={},key=false,{createCanvas=browserCanvas,loadImage=browserImage,scale=SCALE}={}){
  const selected=selectBooklet(bank,selection),rows=key?selected:selected.map(studentProjection);
  const compact=bank.scenarioSpecificGrades?.includes(selection.grade);
- let atlas=null;
+ let atlas=null,mascot=null;
+ try{mascot=await loadImage(EXAM_PAPI_DATA);}catch{/* Text footer still remains if image decoding is unavailable. */}
  if(!key&&rows.some(r=>r.source.type==='images')){validateAtlas(bank);atlas=await loadImage(bank.imageData);}
  let canvas,ctx,y,number=0,pages=[];
  const measure=createCanvas(1,1).getContext('2d');
@@ -84,9 +86,11 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
  }
  function finish(){
   if(!canvas)return;
-  rule(M,H-30,W-M,H-30);
-  textLine('DijiMedu · Öğretmen incelemesi gerekli.',M,H-23,8,false,BRAND);
-  textLine(String(number),W-M-14,H-23,8,true,BRAND);
+  rule(M,H-44,W-M,H-44);
+  const iconH=30,iconW=iconH*EXAM_PAPI_WIDTH/EXAM_PAPI_HEIGHT;
+  if(mascot)ctx.drawImage(mascot,M,H-39,iconW,iconH);
+  textLine(EXAM_FOOTER_TEXT,M+(mascot?iconW+7:0),H-27,9,false,BRAND);
+  textLine(String(number),W-M-14,H-27,8,true,BRAND);
   const url=canvas.toDataURL('image/jpeg',.93);
   if(!url.startsWith('data:image/jpeg;base64,'))throw Error('PDF sayfası oluşturulamadı.');
   pages.push({bytes:base64Bytes(url.split(',')[1]),width:canvas.width,height:canvas.height});
@@ -97,7 +101,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   canvas=createCanvas(Math.round(W*scale),Math.round(H*scale));ctx=canvas.getContext('2d');
   if(!ctx)throw Error('PDF çizim alanı açılamadı.');
   ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);y=M;
-  if(!first){textLine('DijiMedu · '+selection.grade+'. sınıf · '+selection.version+(key?' · Cevap anahtarı':''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
+  if(!first){textLine(selection.grade+'. sınıf · '+selection.version+bookletSetLabel(selection)+(key?' · Cevap anahtarı':''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
  }
  function place(b){
   if(y+b.h>BOTTOM)start();
@@ -106,9 +110,8 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
  }
  function placeAll(bs){bs.forEach(place);}
  start(true);
- if(!compact)placeAll(para('DIJIMEDU  /  ÖĞRETMEN PREMIUM PRO',{size:9,bold:true,gap:4}));
  placeAll(para(selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?' — CEVAP ANAHTARI':''),{size:compact?13:15,bold:true,gap:4}));
- placeAll(para('2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version,{size:10,gap:6}));
+ placeAll(para('2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version+bookletSetLabel(selection),{size:10,gap:6}));
  placeAll(para(identity.school||'Okul: ...................................................................',{size:10,gap:4}));
  if(identity.author)placeAll(para('Öğretmen: '+identity.author,{size:10,gap:4}));
  if(key)placeAll(para('Eşdeğer doğru cevaplar kabul edilir. Alt madde puanları belirtilmiştir.',{size:10,gap:8}));

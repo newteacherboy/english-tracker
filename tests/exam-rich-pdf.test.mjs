@@ -20,3 +20,8 @@ test('PDF xref points to the correct object offsets',async()=>{
  const bytes=new Uint8Array(await pdf.arrayBuffer()),s=new TextDecoder('latin1').decode(bytes);
  const rows=s.slice(s.indexOf('xref\n')).split('\n');for(let i=1;i<9;i++){const at=Number(rows[i+2].slice(0,10));assert.equal(s.slice(at,at+7),i+' 0 obj');}
 });
+
+test('A4 PDF has footer brand on each page and no header brand',async()=>{
+ const a=[];await buildRichPdf(bank,selected,{},false,{createCanvas:mockCanvas(a),loadImage:async()=>({})});
+ assert(a.includes('dijimedu.com - AppStore/Playstore'));assert(!a.some(x=>/DIJIMEDU|DijiMedu/.test(x)));
+});

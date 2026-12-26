@@ -52,11 +52,11 @@ export function bookletScopeLabel(bank,selection){
   const mode=selection.mode??'common';
   if(mode==='official')return bank.provincialProfiles[selection.provinceProfileId].province+' · Resmî il senaryosu '+selection.scenario;
   if(mode==='custom')return 'Türkiye geneli · Öğretmen özel dağılımı (resmî senaryo değil)';
-  return 'Türkiye geneli · DijiMedu öneri seti '+selection.scenario+' (resmî merkezi senaryo değil)';
+  return 'Türkiye geneli · Öneri seti '+selection.scenario+' (resmî merkezi senaryo değil)';
  }
  return bank.province+' · '+(bank.profileType==='practice'?'Çalışma seti ':'Senaryo ')+selection.scenario;
 }
-export function selectBooklet(bank,{grade,exam,scenario,version,level,distribution,program='standard',profileId,mode='common',provinceProfileId}) {
+function selectAuthoredBooklet(bank,{grade,exam,scenario,version,level,distribution,program='standard',profileId,mode='common',provinceProfileId}) {
  if(!bank || bank.exam!==exam || bank.term!==1 || !Array.isArray(bank.groups))fail('No matching reviewed scope');
  if(!['standard','cyd'].includes(program)||(bank.program??'standard')!==program)fail('Program mismatch');
  if(program==='cyd'&&(![5,6,7,8].includes(grade)||(bank.profileType!=='national'&&!str(bank.province,100))||!str(profileId,120)||bank.profileId!==profileId||!bank.scenarios))fail('ÇYD profile mismatch');
@@ -121,6 +121,40 @@ export function selectBooklet(bank,{grade,exam,scenario,version,level,distributi
  if(expected.length!==counts.size||expected.some(([code,n])=>counts.get(code)!==n))fail('Booklet does not match the official distribution');
  return rows;
 }
+
+// Mix only whole, pre-reviewed equivalent A/B groups. The same numerical mix
+// selects complementary A/B sets; it never changes a passage, question, or key.
+function mixPlan(bank,selection){
+ const a=selectAuthoredBooklet(bank,{...selection,version:'A'}),b=selectAuthoredBooklet(bank,{...selection,version:'B'});
+ const score=g=>JSON.stringify([g.code,g.points,g.items.map(i=>i.points)]);
+ if(a.length!==b.length||a.some((g,i)=>score(g)!==score(b[i])))fail('A/B kazanım ve puan denkliği doğrulanamadı.');
+ const shape=g=>JSON.stringify([g.kind,g.responseLines??null]);
+ const visible=g=>JSON.stringify([g.title,g.kind,g.source,g.items.map(i=>i.prompt),g.responseLines??null]);
+ const slots=a.map((g,i)=>shape(g)===shape(b[i])&&visible(g)!==visible(b[i])?i:-1).filter(i=>i>=0);
+ return {a,b,slots,capacity:2**slots.length};
+}
+export function bookletMixCapacity(bank,selection){return mixPlan(bank,selection).capacity;}
+export function selectBooklet(bank,selection){
+ if(selection.mix===undefined)return selectAuthoredBooklet(bank,selection);
+ if(!['A','B'].includes(selection.version))fail('Invalid selection');
+ const {a,b,slots,capacity}=mixPlan(bank,selection);
+ if(!Number.isSafeInteger(selection.mix)||selection.mix<0||selection.mix>=capacity)fail('Geçersiz soru seti');
+ const swapped=new Set(slots.filter((_,bit)=>(Math.floor(selection.mix/2**bit)%2)===1));
+ return (selection.version==='A'?a:b).map((g,i)=>swapped.has(i)?{...(selection.version==='A'?b[i]:a[i]),version:selection.version}:g);
+}
+export const bookletSetLabel=selection=>selection.mix===undefined?'':' · Set '+(selection.mix+1);
+// Each scope has a full-cycle odd stride over its power-of-two capacity.
+// The starting point and stride are randomized once. No repeats before exhaustion.
+export function nextBookletMix(capacity,previous,random=Math.random){
+ if(!Number.isSafeInteger(capacity)||capacity<1||capacity>2**20||Math.log2(capacity)%1!==0)fail('Geçersiz set kapasitesi');
+ const first=!previous||previous.capacity!==capacity||!Number.isInteger(previous.cursor)||previous.cursor<0||previous.cursor>=capacity||!Number.isInteger(previous.stride)||(capacity===1?previous.stride!==0:previous.stride<1||previous.stride>=capacity||previous.stride%2!==1);
+ if(first){
+  const cursor=Math.floor(random()*capacity),stride=capacity===1?0:2*Math.floor(random()*(capacity/2))+1;
+  return {capacity,cursor,stride};
+ }
+ return {...previous,cursor:(previous.cursor+previous.stride)%capacity};
+}
+
 // Use only this projection for student PDF/Word. Teacher key is rendered separately.
 export function studentProjection(group) {
  const g=validateGroup(group);

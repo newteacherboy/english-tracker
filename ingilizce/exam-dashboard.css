@@ -116,8 +116,6 @@
  #richPilot .rich-output-actions{display:grid;grid-template-columns:1fr;gap:8px}
  #richPilot .rich-output-actions button{width:100%;justify-content:center;min-height:44px;font-size:13px;margin:0}
  #richPilot .output-status{font-size:12px;color:var(--exam-muted);margin:11px 0 0;overflow-wrap:anywhere}
- #richPilot .rich-ready{margin-top:10px;min-width:0}
- #richPilot .ready-name{font-size:12px}
  #richPilot .preview{grid-area:paper;width:100%;height:clamp(480px,76vh,950px)!important;border:1px solid #e1dce9!important;background:#fff;border-radius:13px;box-shadow:0 3px 15px #30205b09;min-width:0;display:block}
  @media(max-width:800px){
   main{padding:20px}
@@ -181,3 +179,12 @@
   .identity-fields{grid-template-columns:1fr}
  }
 }
+
+/* V24: new question sets and matched A/B stay in the document preview. */
+.rich-variant-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.rich-variant-actions .new-set{background:#eee8f8;color:#4c2e80;border:1px solid #ded4f1;border-radius:10px;padding:9px 13px;font-weight:750}
+.rich-set-info{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0;flex:1;min-width:160px;padding:9px 12px;background:#f6f3fb;border-radius:9px;color:#40266e}
+.rich-set-info [role=group]{display:flex;gap:5px}
+.rich-set-info button{border:1px solid #ded4f1;background:white;color:#4c2e80;min-width:44px;padding:6px 12px;border-radius:8px;font-weight:750}
+.rich-set-info button[aria-pressed=true]{background:#5b2da1;color:white;border-color:#5b2da1}
+@media(max-width:650px){.rich-variant-actions{justify-content:flex-start;width:100%}.rich-variant-actions button{flex:1;min-height:44px}#richPilot .rich-set-info,#richPilot .rich-doc-switch{flex:1 0 100%}#richPilot .rich-doc-switch button{flex:1}}

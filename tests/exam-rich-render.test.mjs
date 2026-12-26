@@ -29,3 +29,11 @@ test('national and custom document labels never claim an official central scenar
 });
 
 test('output readiness requires both forms and actual 100 point scope',()=>{const both={...bank,groups:bank.groups.flatMap(g=>['A','B'].map(version=>({...g,id:g.id+version,version})))};assert.deepEqual(inspectRichSelection(both,selection),{groups:5,items:20,total:100,listening:false});assert.throws(()=>inspectRichSelection(bank,selection));});
+
+test('HTML and Word use only a compact Papi footer and no top brand',async()=>{
+ const h=renderRichDocument(bank,selection);
+ assert(!h.match(/<header>[\s\S]*?DijiMedu[\s\S]*?<\/header>/));assert(h.includes('<footer><img alt="Papi" src="data:image/png;base64,'));
+ assert(h.includes('dijimedu.com - AppStore/Playstore'));
+ const d=new TextDecoder().decode(await buildRichDocx(bank,selection).arrayBuffer());
+ assert(d.includes('word/footer1.xml'));assert(d.includes('word/media/papi.png'));assert(d.includes('dijimedu.com - AppStore/Playstore'));assert(!d.includes('DijiMedu •'));
+});
