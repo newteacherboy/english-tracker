@@ -24,3 +24,20 @@ test('rejects no weekdays, invalid holiday, no eligible day, and too-short remin
 test('existing plans started in the past can be edited while the period is active',()=>{
   assert.equal(validate({...valid,start:'2026-12-01'},today),'');
 });
+test('verified annual matching uses exact week description and unique catalog target; changed rows remain blank',()=>{
+ const week={hafta:1,aciklama:"Karakter isimleri (Marie, Maskman, Monty) ve tanışma kalıpları (Hello, Goodbye, What's your name?)."};
+ const catalog=[{id:'welcome',level:'A1',category:'comm',topic_name:'Greetings and introductions — Selamlaşma ve Tanışma'}];
+ const plan={code:'P01',weeks:[week,{hafta:2,aciklama:'Unverified text'}]};
+ let rows=context.dmHomeworkSuggest(plan,catalog,1,3);
+ assert.equal(rows[0].id,'welcome');assert.equal(rows[1].id,null);assert.equal(rows[2].id,null);
+ assert.equal(context.dmHomeworkSuggest({...plan,code:'unknown'},catalog,1,1)[0].id,null);
+ assert.equal(context.dmHomeworkSuggest(plan,[...catalog,{...catalog[0],id:'duplicate'}],1,1)[0].id,null);
+ assert.equal(context.dmHomeworkSuggest(plan,catalog,2,1)[0].id,null);
+});
+test('first eligible annual send is relative to program start, skipping blank slots and holidays',()=>{
+ const p={...valid,mode:'annual',code:'P01',start:'2026-12-28',end:'2027-01-18',days:[1],topics:[null,'topic-1','topic-2',null],holidays:['2027-01-04']};
+ assert.equal(context.dmHomeworkFirstDate(p,today),'2027-01-11');
+ assert.equal(context.dmHomeworkFirstDate({...p,topics:[null,null,null,null]},today),null);
+ assert.equal(context.dmHomeworkFirstDate({...valid,start:'2026-12-28',end:'2027-01-18'},today),'2026-12-28');
+});
+test('server limit of 480 calendar days is enforced by editor',()=>assert.notEqual(validate({...valid,end:'2028-12-25'},today),''));

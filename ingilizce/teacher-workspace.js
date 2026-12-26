@@ -417,8 +417,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     await load('teacher-gift.js?v=1');
     if(dialog.open&&isOwner())dispose=await window.DMTeacherGift(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_gift'),onBack:menu,isOwner});
    },false));
-   if(pilot())content.append(card('Akıllı Otomatik Ödev','Premium Pro · Yıllık plan, konu sırası ve öğrenci eksikleri','🗓️',async()=>{
-    await load('teacher-homework-studio.js?v=2');
+   if(pilot())content.append(card('Akıllı Otomatik Ödev','Premium Pro · Sınıf, konu ve gün seç; planın hazır','🗓️',async()=>{
+    await load('teacher-homework-studio.js?v=20261226-simple-1');
     if(dialog.open&&isOwner())dispose=window.DMHomeworkStudio(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_homework'),onBack:menu,isOwner});
    },false));
    if(pilot())content.append(card('Otomatik Materyaller','Pilot · Şimdi PDF üret ve planla (arka plan işçisi beklemede)','📅',async()=>{
