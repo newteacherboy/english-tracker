@@ -2,6 +2,7 @@ import {createRichLoadGate} from './exam-rich-transport.mjs';
 import {selectBooklet,studentProjection,cydCapacity,cydScope,bookletScopeLabel,bookletMixCapacity,nextBookletMix,bookletSetLabel} from './exam-rich-core.mjs?v=24';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA} from './exam-rich-brand.mjs?v=24';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEVELS=['Kolay','Orta','Zor'];
 const scopeLabel=b=>b.program==='cyd'&&b.profileType==='practice'?'Çalışma seti':'Senaryo';
 const label=i=>String.fromCharCode(65+i);
 const table=(head,rows)=>'<table><thead><tr>'+head.map(x=>'<th>'+esc(x)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
@@ -73,31 +74,31 @@ export function pdfDownloadMethod(host,blob,name){
  return 'download';
 }
 // The source data are provided only through an already-authorized teacher session,
-// or an administrator-selected local private package. No public bank is embedded.
-export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,admin=false,availablePrograms=[],requestBank=null}){
+// through the secure server transport. No public bank is embedded.
+export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=null,availablePrograms=[],requestBank=null}){
  if(!isAuthorized()||!root)return;
- root.hidden=false;root.innerHTML='<div class="rich-wizard-top"><div><h2 class="rich-wizard-title">Sınavı hazırla</h2><p class="rich-subtitle">1. Dönem · 2. Yazılı · Orta düzey</p></div><div class="rich-steps" aria-label="Sınav oluşturma adımları"><span class="step-program" aria-current="step">Hazırla</span><span class="step-preview">Önizle ve indir</span></div></div><p class="state" role="status"></p>'+ (availablePrograms.length&&requestBank?'<div class="rich-source"><label>Ders programı<select class="remote-program"></select></label><button type="button" class="remote-load rich-primary">Programı aç</button></div>':'')+ (admin?'<details class="rich-import"><summary>Yönetici · Özel pilot paketi</summary><label>Yerel özel JSON paketi<input class="import" type="file" accept=".json,application/json"></label></details>':'')+'<div class="rich-controls" data-stage="program" hidden><div class="rich-settings" hidden><div class="rich-settings-head"><h3>Sınav bilgileri</h3><button type="button" class="change-program" hidden>Programı değiştir</button></div><div class="rich-form-grid"><label>Sınıf<select class="grade"></select></label><label class="mode-label" hidden>Dağılım türü<select class="mode"><option value="common">Türkiye geneli – öneri setleri</option><option value="custom">Kazanımları kendim seçeyim</option><option value="official">Resmî il senaryosu</option></select></label><label class="province-label" hidden>İl<select class="province"></select></label><label class="scenario-label">Set / Senaryo<select class="scenario"></select></label><fieldset class="custom" hidden><legend>Kazanım dağılımı</legend><p>Her kod için soru grubu sayısını seçin (4–20 grup, A/B eş kapasite).</p><div class="counts"></div><p class="count-status" role="status"></p></fieldset><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><button type="button" class="show-preview rich-primary" disabled>Önizle ve hazırla →</button></div></div><div class="rich-summary" hidden aria-live="polite"><h3 class="summary-title">Sınav özeti</h3><div><span>Soru grubu</span><strong class="summary-groups">—</strong></div><div><span>Alt madde / ölçüt</span><strong class="summary-items">—</strong></div><div><span>Toplam puan</span><strong class="summary-points">—</strong></div><div><span>A/B denkliği</span><strong class="summary-equivalent">—</strong></div></div><div class="rich-preview-box" hidden><div class="rich-preview-head"><h3>Belge önizlemesi</h3><div class="rich-variant-actions"><button type="button" class="edit-settings">← Ayarları değiştir</button><button type="button" class="new-set">↻ Yeni soru seti</button></div><div class="rich-set-info"><strong class="set-number"></strong><div role="group" aria-label="Kitapçık"><button type="button" data-version="A" aria-pressed="true">A</button><button type="button" data-version="B" aria-pressed="false">B</button></div></div><div class="rich-doc-switch" role="group" aria-label="Belge türü"><button type="button" data-doc="student" aria-pressed="true">Öğrenci kâğıdı</button><button type="button" data-doc="key" aria-pressed="false">Cevap anahtarı</button></div><select class="kind" hidden aria-label="Belge türü"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></div><div class="rich-output"><h3 class="output-title">Belge işlemleri</h3><div class="rich-output-actions"><button type="button" class="pdf rich-primary" disabled>PDF indir</button><button type="button" class="print" disabled>Yazdır</button><button type="button" class="word" disabled>Word indir</button><button type="button" class="pdf-share" hidden disabled>PDF paylaş</button></div><p class="output-status" role="status" aria-live="polite"></p></div><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div></div>';
- const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),pdf=$('.pdf'),word=$('.word'),mode=$('.mode'),province=$('.province'),custom=$('.custom'),counts=$('.counts');let stage='program',bank=null,revision=0,valid=false,activeMix=undefined,cache=new Map(),warmTimer=null;const share=$('.pdf-share'),outputStatus=$('.output-status'),cycles=new Map();const gate=createRichLoadGate(isAuthorized);
- function setStage(next){stage=next;ctrl.setAttribute('data-stage',next);const source=$('.rich-source'),imp=$('.rich-import');if(source)source.hidden=next==='preview';const loadButton=$('.remote-load'),programField=$('.remote-program');if(loadButton){const loaded=next==='settings'&&bank&&(bank.program??'standard')===programField?.value;loadButton.disabled=Boolean(loaded);loadButton.textContent=loaded?'✓ Açık':'Programı aç';}if(imp)imp.hidden=next!=='program';$('.rich-settings').hidden=next!=='settings';$('.rich-preview-box').hidden=next!=='preview';$('.rich-summary').hidden=true;$('.rich-wizard-title').textContent=next==='preview'?'Sınav belgen hazır':'Sınavı hazırla';for(const name of ['program','preview']){const step=$('.step-'+name);step.setAttribute('aria-current',(name===(next==='preview'?'preview':'program'))?'step':'false');}$('.change-program').hidden=!admin;$('.change-program').textContent=admin&&!$('.remote-program')?'Paketi değiştir':'Programı değiştir';}
+ root.hidden=false;root.innerHTML='<div class="rich-wizard-top"><div><h2 class="rich-wizard-title">Sınavı hazırla</h2><p class="rich-subtitle">1. Dönem · 2. Yazılı</p></div><div class="rich-steps" aria-label="Sınav oluşturma adımları"><span class="step-program" aria-current="step">Hazırla</span><span class="step-preview">Önizle ve indir</span></div></div><p class="state" role="status"></p>'+ (availablePrograms.length&&requestBank?'<div class="rich-source"><label>Ders programı<select class="remote-program"></select></label><button type="button" class="remote-load rich-primary">Programı aç</button></div>':'')+'<div class="rich-controls" data-stage="program" hidden><div class="rich-settings" hidden><div class="rich-settings-head"><h3>Sınav bilgileri</h3><button type="button" class="change-program" hidden>Programı değiştir</button></div><div class="rich-form-grid"><label>Sınıf<select class="grade"></select></label><label class="mode-label" hidden>Dağılım türü<select class="mode"><option value="common">Türkiye geneli – öneri setleri</option><option value="custom">Kazanımları kendim seçeyim</option><option value="official">Resmî il senaryosu</option></select></label><label class="province-label" hidden>İl<select class="province"></select></label><label class="scenario-label">Set / Senaryo<select class="scenario"></select></label><fieldset class="custom" hidden><legend>Kazanım dağılımı</legend><p>Her kod için soru grubu sayısını seçin (4–20 grup, A/B eş kapasite).</p><div class="counts"></div><p class="count-status" role="status"></p></fieldset><div class="rich-level-field"><label for="rich-level">Sınav zorluk düzeyi</label><select id="rich-level" class="level" aria-describedby="rich-level-help"><option value="Kolay">Kolay</option><option value="Orta" selected>Orta</option><option value="Zor">Zor</option></select><p id="rich-level-help" class="level-help" role="status"></p></div><label>Kitapçık<select class="version"><option>A</option><option>B</option></select></label><button type="button" class="show-preview rich-primary" disabled>Önizle ve hazırla →</button></div></div><div class="rich-summary" hidden aria-live="polite"><h3 class="summary-title">Sınav özeti</h3><div><span>Soru grubu</span><strong class="summary-groups">—</strong></div><div><span>Alt madde / ölçüt</span><strong class="summary-items">—</strong></div><div><span>Toplam puan</span><strong class="summary-points">—</strong></div><div><span>A/B denkliği</span><strong class="summary-equivalent">—</strong></div></div><div class="rich-preview-box" hidden><div class="rich-preview-head"><h3>Belge önizlemesi</h3><div class="rich-variant-actions"><button type="button" class="edit-settings">← Ayarları değiştir</button><button type="button" class="new-set">↻ Yeni soru seti</button></div><div class="rich-set-info"><strong class="set-number"></strong><div role="group" aria-label="Kitapçık"><button type="button" data-version="A" aria-pressed="true">A</button><button type="button" data-version="B" aria-pressed="false">B</button></div></div><div class="rich-doc-switch" role="group" aria-label="Belge türü"><button type="button" data-doc="student" aria-pressed="true">Öğrenci kâğıdı</button><button type="button" data-doc="key" aria-pressed="false">Cevap anahtarı</button></div><select class="kind" hidden aria-label="Belge türü"><option value="student">Öğrenci</option><option value="key">Cevap anahtarı</option></select></div><div class="rich-output"><h3 class="output-title">Belge işlemleri</h3><div class="rich-output-actions"><button type="button" class="pdf rich-primary" disabled>PDF indir</button><button type="button" class="print" disabled>Yazdır</button><button type="button" class="word" disabled>Word indir</button><button type="button" class="pdf-share" hidden disabled>PDF paylaş</button></div><p class="output-status" role="status" aria-live="polite"></p></div><iframe class="preview" title="Sınav önizlemesi" style="width:100%;height:850px;border:1px solid #b8c8c9" sandbox="allow-same-origin allow-modals"></iframe></div></div>';
+ const $=s=>root.querySelector(s),grade=$('.grade'),scenario=$('.scenario'),version=$('.version'),level=$('.level'),kind=$('.kind'),frame=$('.preview'),status=$('.state'),ctrl=$('.rich-controls'),print=$('.print'),pdf=$('.pdf'),word=$('.word'),mode=$('.mode'),province=$('.province'),custom=$('.custom'),counts=$('.counts');let stage='program',bank=null,revision=0,valid=false,activeMix=undefined,cache=new Map(),warmTimer=null;const share=$('.pdf-share'),outputStatus=$('.output-status'),cycles=new Map();const gate=createRichLoadGate(isAuthorized);
+ function setStage(next){stage=next;ctrl.setAttribute('data-stage',next);const source=$('.rich-source');if(source)source.hidden=next==='preview';const loadButton=$('.remote-load'),programField=$('.remote-program');if(loadButton){const loaded=next==='settings'&&bank&&(bank.program??'standard')===programField?.value;loadButton.disabled=Boolean(loaded);loadButton.textContent=loaded?'✓ Açık':'Programı aç';}$('.rich-settings').hidden=next!=='settings';$('.rich-preview-box').hidden=next!=='preview';$('.rich-summary').hidden=true;$('.rich-wizard-title').textContent=next==='preview'?'Sınav belgen hazır':'Sınavı hazırla';for(const name of ['program','preview']){const step=$('.step-'+name);step.setAttribute('aria-current',(name===(next==='preview'?'preview':'program'))?'step':'false');}$('.change-program').hidden=!$('.remote-program');}
  $('.show-preview').onclick=()=>{if(bank&&stage==='settings'&&valid){chooseNewSet();setStage('preview');render();}};
  $('.new-set').onclick=()=>{if(bank&&stage==='preview'&&valid){chooseNewSet();render();}};
  for(const b of root.querySelectorAll('[data-version]'))b.onclick=()=>{if(stage==='preview'&&bank&&valid){version.value=b.dataset.version;render();}};
  $('.edit-settings').onclick=()=>{if(bank){setStage('settings');render();}};
  $('.change-program').onclick=()=>{gate.invalidate();clear();status.textContent='Ders programını seçin.';};
  const national=()=>bank?.program==='cyd'&&bank.profileType==='national';
- function selection(includeMix=stage==='preview'){
+ function selection(includeMix=stage==='preview',chosenLevel=level.value,overrideDistribution){
   const g=+grade.value,program=bank.program??'standard';
   const m=national()?mode.value:undefined,profile= m==='official'?province.value:undefined;
   const s=m==='custom'?'custom':+scenario.value;
-  const distribution=m==='custom'?Object.fromEntries([...counts.querySelectorAll('input')].map(x=>[x.dataset.code,Number(x.value)]).filter(([,n])=>n!==0)):
+  const distribution=overrideDistribution??(m==='custom'?Object.fromEntries([...counts.querySelectorAll('input')].map(x=>[x.dataset.code,Number(x.value)]).filter(([,n])=>n!==0)):
     program==='cyd'?cydScope(bank,{grade:g,scenario:s,mode:m,provinceProfileId:profile}):
-    Object.fromEntries(Object.entries(catalog[g]).map(([code,[,n]])=>[code,n[5+s-1]]).filter(([,n])=>n>0));
-  return {grade:g,exam:2,scenario:s,version:version.value,level:'Orta',distribution,program,profileId:bank.profileId,mode:m,provinceProfileId:profile,...(includeMix&&activeMix!==undefined?{mix:activeMix}:{})};
+    Object.fromEntries(Object.entries(catalog[g]).map(([code,[,n]])=>[code,n[5+s-1]]).filter(([,n])=>n>0)));
+  return {grade:g,exam:2,scenario:s,version:version.value,level:chosenLevel,distribution,program,profileId:bank.profileId,mode:m,provinceProfileId:profile,...(includeMix&&activeMix!==undefined?{mix:activeMix}:{})};
  }
  function chooseNewSet(){
   const selected=selection(false),capacity=bookletMixCapacity(bank,selected);
-  const scope=JSON.stringify([bank.revision??'',selected.program,selected.profileId,selected.grade,selected.scenario,selected.mode,selected.provinceProfileId,Object.entries(selected.distribution).sort()]);
-  const slot='dm-exam-mix-v24:'+scope;let previous=cycles.get(slot);
+  const scope=JSON.stringify([bank.revision??'',selected.program,selected.profileId,selected.grade,selected.scenario,selected.level,selected.mode,selected.provinceProfileId,Object.entries(selected.distribution).sort()]);
+  const slot='dm-exam-mix-v25:'+scope;let previous=cycles.get(slot);
   try{if(!previous)previous=JSON.parse(window.sessionStorage.getItem(slot)||'null');}catch{}
   const cycle=nextBookletMix(capacity,previous);cycles.set(slot,cycle);activeMix=cycle.cursor;
   try{window.sessionStorage.setItem(slot,JSON.stringify(cycle));}catch{}
@@ -122,10 +123,35 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
   pdf.textContent='PDF indir';print.textContent='Yazdır';word.textContent='Word indir';
   if(!isAuthorized()||!bank){frame.removeAttribute('srcdoc');return}
   try{const selected=selection(),summary=inspectRichSelection(bank,selected);
-   valid=true;$('.show-preview').disabled=false;if(stage==='preview'){const capacity=bookletMixCapacity(bank,selected);$('.set-number').textContent='Set '+(activeMix+1)+' · '+selected.version+' kitapçığı';$('.new-set').disabled=capacity<2;for(const b of root.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(b.dataset.version===selected.version));frame.srcdoc=renderRichDocument(bank,selected,identity(),isKey);queueDocuments(selected,isKey);}else frame.removeAttribute('srcdoc');
+   valid=true;$('.show-preview').disabled=false;if(stage==='preview'){const capacity=bookletMixCapacity(bank,selected);$('.set-number').textContent='Set '+(activeMix+1)+' · '+selected.version+' kitapçığı · '+selected.level;$('.new-set').disabled=capacity<2;for(const b of root.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(b.dataset.version===selected.version));frame.srcdoc=renderRichDocument(bank,selected,identity(),isKey);queueDocuments(selected,isKey);}else frame.removeAttribute('srcdoc');
    $('.summary-groups').textContent=summary.groups;$('.summary-items').textContent=summary.items;$('.summary-points').textContent=summary.total+'/100';$('.summary-equivalent').textContent='Denk';$('.rich-summary').hidden=stage==='program';
-   status.textContent=(bank.program==='cyd'?'ÇYD · '+bookletScopeLabel(bank,selected)+' · ':'Standart İngilizce · ')+selected.grade+'. sınıf · '+selected.version+' kitapçığı · Öğretmen incelemesi gerekli.';
+   status.textContent=(bank.program==='cyd'?'ÇYD · '+bookletScopeLabel(bank,selected)+' · ':'Standart İngilizce · ')+selected.grade+'. sınıf · '+selected.level+' düzey · '+selected.version+' kitapçığı · Öğretmen incelemesi gerekli.';
   }catch(e){status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}
+ }
+ function supportsDifficulty(candidate,distribution){
+   try{const selected=selection(false,candidate,distribution);inspectRichSelection(bank,selected);bookletMixCapacity(bank,selected);return true;}catch{return false;}
+ }
+ function customDefault(candidate){return Object.values(bank.scenarios[grade.value]||{}).find(d=>supportsDifficulty(candidate,d));}
+ function updateDifficulties(){
+   const previous=level.value||'Orta',isCustom=national()&&mode.value==='custom';
+   const available=LEVELS.filter(l=>isCustom?Boolean(customDefault(l)):supportsDifficulty(l));
+   level.replaceChildren(...LEVELS.map(l=>{const o=new Option(l+(available.includes(l)?'':' · Hazırlanıyor'),l);o.disabled=!available.includes(l);return o;}));
+   level.value=available.includes(previous)?previous:available.includes('Orta')?'Orta':available[0]||'';
+   level.disabled=available.length===0;
+   const message=available.length===3?'Her düzey için ayrı soru havuzu kullanılır.':available.length?'Bu senaryoda hazır düzey: '+available.join(', ')+'. Diğer düzeyler hazırlanmaktadır.':'Bu senaryo için kullanılabilir soru havuzu yok.';
+   $('.level-help').textContent=message;
+   $('.rich-subtitle').textContent='1. Dönem · 2. Yazılı'+(level.value?' · '+level.value+' düzey':'');
+ }
+ function configureCustom(){
+   counts.replaceChildren(...Object.entries(cydCapacity(bank,+grade.value,level.value)).map(([code,max])=>{
+     const label=document.createElement('label'),input=document.createElement('input');
+     label.textContent=code+' (en çok '+max+') ';input.type='number';input.min='0';input.max=String(max);input.step='1';input.value='0';input.dataset.code=code;
+     input.addEventListener('input',()=>{const n=[...counts.querySelectorAll('input')].reduce((a,x)=>a+(Number(x.value)||0),0);$('.count-status').textContent=n+' grup seçildi (4–20).';render()});
+     label.append(input);return label;
+   }));
+   const first=customDefault(level.value)||{};
+   for(const input of counts.querySelectorAll('input'))input.value=String(first[input.dataset.code]||0);
+   $('.count-status').textContent=Object.values(first).reduce((a,n)=>a+n,0)+' grup seçildi (4–20).';
  }
  function configure(){
   const g=grade.value,isNational=national();
@@ -138,17 +164,7 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
    mode.querySelector('option[value="official"]').disabled=!profiles.length;
    if(mode.value==='official'&&!profiles.length)mode.value='common';
    $('.province-label').hidden=mode.value!=='official';custom.hidden=mode.value!=='custom';$('.scenario-label').hidden=mode.value==='custom';
-   if(mode.value==='custom'){
-    counts.replaceChildren(...Object.entries(cydCapacity(bank,+g)).map(([code,max])=>{
-     const label=document.createElement('label'),input=document.createElement('input');
-     label.textContent=code+' (en çok '+max+') ';input.type='number';input.min='0';input.max=String(max);input.step='1';input.value='0';input.dataset.code=code;
-     input.addEventListener('input',()=>{const n=[...counts.querySelectorAll('input')].reduce((a,x)=>a+(Number(x.value)||0),0);$('.count-status').textContent=n+' grup seçildi (4–20).';render()});
-     label.append(input);return label;
-    }));
-    const first=Object.values(bank.scenarios[g]||{})[0]||{};
-    for(const input of counts.querySelectorAll('input'))input.value=String(first[input.dataset.code]||0);
-    $('.count-status').textContent=Object.values(first).reduce((a,n)=>a+n,0)+' grup seçildi (4–20).';
-   }else{
+   if(mode.value!=='custom'){
     const scopes=mode.value==='official'?bank.provincialProfiles[province.value]?.scenarios?.[g]:bank.scenarios[g];
     scenario.replaceChildren(...Object.keys(scopes||{}).map(s=>new Option((mode.value==='official'?'Senaryo ':'Öneri seti ')+s,s)));
    }
@@ -156,11 +172,12 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
    $('.province-label').hidden=true;custom.hidden=true;$('.scenario-label').hidden=false;
    scenario.replaceChildren(...Object.keys(bank.scenarios[g]||{}).map(s=>new Option(scopeLabel(bank)+' '+s,s)));
   }
+  updateDifficulties();if(isNational&&mode.value==='custom')configureCustom();
   render();
  }
  function load(value){
   if(!isAuthorized()||!value||value.term!==1||value.exam!==2||value.status!=='editorial-draft'||!Array.isArray(value.groups)||value.groups.length>3000||!value.scenarios)throw Error('Pilot paketi geçersiz');
-  if(!['standard','cyd'].includes(value.program??'standard'))throw Error('Program geçersiz');if(value.groups.some(g=>g.source?.type==='images'))validateAtlas(value);bank=value;mode.value='common';grade.replaceChildren(...Object.keys(bank.scenarios).filter(g=>bank.program==='cyd'?[5,6,7,8].includes(+g):catalog[g]).map(g=>new Option(g+'. sınıf',g)));if(!grade.options.length)throw Error('Sınıf bulunamadı');ctrl.hidden=false;setStage('settings');configure();
+  if(!['standard','cyd'].includes(value.program??'standard'))throw Error('Program geçersiz');if(value.groups.some(g=>g.source?.type==='images'))validateAtlas(value);bank=value;mode.value='common';level.value='Orta';grade.replaceChildren(...Object.keys(bank.scenarios).filter(g=>bank.program==='cyd'?[5,6,7,8].includes(+g):catalog[g]).map(g=>new Option(g+'. sınıf',g)));if(!grade.options.length)throw Error('Sınıf bulunamadı');ctrl.hidden=false;setStage('settings');configure();
  }
  function clear(){clearDownload();revision++;valid=false;bank=null;activeMix=undefined;ctrl.hidden=true;setStage('program');$('.rich-summary').hidden=true;frame.removeAttribute('srcdoc');print.disabled=pdf.disabled=word.disabled=true;}
  const remote=$('.remote-program'),remoteLoad=$('.remote-load');
@@ -176,7 +193,8 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
  print.onclick=()=>{if(isAuthorized()&&bank&&valid&&!print.disabled&&frame.hasAttribute('srcdoc'))frame.contentWindow.print()};
  function fileRecord(blob,selected,isKey,ext,ticket){
   if(!(blob instanceof Blob)||!blob.size)throw Error('Belge oluşturulamadı.');
-  const name='DijiMedu-'+(selected.program==='cyd'?'CYD-':'')+selected.grade+(selected.mode==='custom'?'-Ozel':'-S'+selected.scenario)+'-'+selected.version+(selected.mix===undefined?'':'-Set'+(selected.mix+1))+(isKey?'-Anahtar':'-Ogrenci')+'.'+ext;
+  const levelSuffix=selected.level==='Kolay'?'-Kolay':selected.level==='Zor'?'-Zor':'';
+  const name='DijiMedu-'+(selected.program==='cyd'?'CYD-':'')+selected.grade+(selected.mode==='custom'?'-Ozel':'-S'+selected.scenario)+levelSuffix+'-'+selected.version+(selected.mix===undefined?'':'-Set'+(selected.mix+1))+(isKey?'-Anahtar':'-Ogrenci')+'.'+ext;
   return {blob,name,ticket};
  }
  function current(ticket,loaded){return isAuthorized()&&bank===loaded&&revision===ticket&&valid;}
@@ -221,10 +239,12 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
  }
  pdf.onclick=()=>exportDocument(pdf,'pdf');word.onclick=()=>exportDocument(word,'docx');share.onclick=()=>exportDocument(share,'pdf','share');
  for(const b of root.querySelectorAll('[data-doc]'))b.onclick=()=>{kind.value=b.dataset.doc;render()};
- grade.onchange=mode.onchange=province.onchange=configure;scenario.onchange=version.onchange=kind.onchange=render;
- if(admin)$('.import').onchange=async e=>{let ticket;try{const f=e.target.files[0];if(!f||f.size>8_000_000||!isAuthorized())throw Error('Dosya yok veya çok büyük');ticket=gate.begin();clear();const value=JSON.parse(await f.text());if(!gate.current(ticket))return;load(value);}catch(err){if(ticket===undefined||gate.current(ticket)){clear();status.textContent=err.message}}finally{e.target.value=''}};
+ grade.onchange=mode.onchange=province.onchange=configure;
+ scenario.onchange=()=>{updateDifficulties();render();};
+ level.onchange=()=>{activeMix=undefined;$('.rich-subtitle').textContent='1. Dönem · 2. Yazılı · '+level.value+' düzey';if(national()&&mode.value==='custom')configureCustom();render();};
+ version.onchange=kind.onchange=render;
  if(initialBank)try{load(initialBank)}catch(e){status.textContent=e.message}
- else status.textContent=remote?'Ders programını seçerek devam et.':admin?'Yalnız yönetici: özel havuz paketini seçin.':'Bu pilot için henüz özel havuz yayınlanmadı.';
+ else status.textContent=remote?'Ders programını seçerek devam et.':'Bu program için henüz özel havuz yayınlanmadı.';
  const dispose=()=>{gate.dispose();clear();root.hidden=true;root.replaceChildren()};dispose.refresh=()=>{if(bank)render()};return dispose;
 }
 

@@ -84,7 +84,6 @@
  #richPilot .state{font-size:12px;color:var(--exam-muted);margin:0 0 13px;line-height:1.5;min-height:18px;overflow-wrap:anywhere}
  #richPilot .rich-source{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;padding:18px;background:#fff;border-radius:17px;border:1px solid var(--exam-line);margin-bottom:14px}
  #richPilot .remote-load{min-width:130px;min-height:48px}
- #richPilot .rich-import{margin:0 0 14px;background:#fff;border:1px solid var(--exam-line);padding:12px 16px;border-radius:12px;color:var(--exam-muted);font-size:13px}
  #richPilot .rich-controls[data-stage="settings"]{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(228px,1fr);gap:14px;align-items:start}
  #richPilot .rich-settings,#richPilot .rich-summary{padding:20px;background:#fff;border:1px solid var(--exam-line);border-radius:17px}
  #richPilot .rich-settings-head,#richPilot .rich-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -188,3 +187,7 @@
 .rich-set-info button{border:1px solid #ded4f1;background:white;color:#4c2e80;min-width:44px;padding:6px 12px;border-radius:8px;font-weight:750}
 .rich-set-info button[aria-pressed=true]{background:#5b2da1;color:white;border-color:#5b2da1}
 @media(max-width:650px){.rich-variant-actions{justify-content:flex-start;width:100%}.rich-variant-actions button{flex:1;min-height:44px}#richPilot .rich-set-info,#richPilot .rich-doc-switch{flex:1 0 100%}#richPilot .rich-doc-switch button{flex:1}}
+
+#richPilot .rich-level-field{grid-column:1/-1;display:grid;gap:7px;min-width:0;background:#f8f7fb;border:1px solid var(--exam-line);border-radius:13px;padding:12px}
+#richPilot .rich-level-field select{width:100%;min-height:48px}
+#richPilot .level-help{font-size:12px;line-height:1.45;color:var(--exam-muted);margin:0}
