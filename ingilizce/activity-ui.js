@@ -860,6 +860,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    [hazineLaunchAt,hazineLaunchCard],
    [dortnalaLaunchAt,dortnalaLaunchCard]
   ]:unified?[
+   ...(student?[[kafaLaunchAt,kafaLaunchCard],[craneLaunchAt,craneLaunchCard],[hazineLaunchAt,hazineLaunchCard]]:[]),
    ...(student?[[siegeAt,siegeCard]]:[]),...rush,...archery,...castle,...mine,...ski,
    [sapanLaunchAt,sapanLaunchCard],
    [farmLaunchAt-farmClockOffset,farmLaunchCard],
