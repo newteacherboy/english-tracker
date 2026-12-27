@@ -11,7 +11,7 @@ const phases=[
 const tab=document.getElementById('tab-dunya');
 if(!tab)return;
 const css=document.createElement('link');
-css.rel='stylesheet';css.href=new URL('season.css?v=1',document.currentScript.src);
+css.rel='stylesheet';css.href=new URL('season.css?v=2',document.currentScript.src);
 const layer=document.createElement('div');
 layer.className='winter27';
 layer.setAttribute('aria-hidden','true');

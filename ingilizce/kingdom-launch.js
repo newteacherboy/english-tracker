@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-kingdom';
- const cover='papi-kingdom/cover.webp?v=1';
+ const cover='papi-kingdom/cover.webp?v=2';
  const title='Papi Kayıp Krallık';
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';

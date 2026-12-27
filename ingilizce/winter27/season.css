@@ -1,7 +1,35 @@
+/* Extend seamless winter sky all the way up behind status bar, wallet, and unit card */
+html body #tab-dunya#tab-dunya[data-winter27],
+html body #tab-dunya#tab-dunya[data-winter27] #bzParkur{
+ background:linear-gradient(180deg,#0b64d8 0%,#157bf0 55%,#1b84f5 100%)!important;
+}
+html body #tab-dunya#tab-dunya[data-winter27=night],
+html body #tab-dunya#tab-dunya[data-winter27=night] #bzParkur{
+ background:linear-gradient(180deg,#011234 0%,#031f54 65%,#052664 100%)!important;
+}
+html body #tab-dunya#tab-dunya[data-winter27=party],
+html body #tab-dunya#tab-dunya[data-winter27=party] #bzParkur{
+ background:linear-gradient(180deg,#0c083c 0%,#16115c 65%,#1f1772 100%)!important;
+}
+html body #tab-dunya#tab-dunya[data-winter27] :is(.bz-ic,#dmParkurScroll,.rt-top,.rt-english,.rt-school){
+ background:transparent!important;
+}
+html body #tab-dunya#tab-dunya[data-winter27] .dm-unified-wallet.dm-papi-wallet>button{
+ color:#ffffff!important;-webkit-text-fill-color:#ffffff!important;
+ text-shadow:0 1px 4px rgba(8,25,65,.55)!important;
+}
+html body #tab-dunya#tab-dunya[data-winter27] .rt-medal-route .rt-medal-unit{
+ background:rgba(244,240,255,.88)!important;
+ border:1px solid rgba(255,255,255,.68)!important;
+ backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+ box-shadow:0 6px 18px rgba(7,26,70,.2)!important;
+}
 #tab-dunya[data-winter27] .rt-medal-route{position:relative;isolation:isolate}
 #tab-dunya[data-winter27] .winter27{
  position:absolute;inset:0 0 0;pointer-events:none;overflow:hidden;z-index:-1;
- border-radius:16px;background:#d6e3ff url(scene0.webp) center/100% 100% no-repeat;
+ border-radius:0;background:transparent url(scene0.webp) center bottom/cover no-repeat;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 32px);
+ mask-image:linear-gradient(to bottom,transparent 0%,#000 32px);
  container-type:size;
 }
 #tab-dunya[data-winter27=night] .winter27{background-image:url(scene1.webp)}
@@ -51,4 +79,4 @@ html body #tab-dunya#tab-dunya#tab-dunya[data-winter27] .rt-medal-route .rt-quic
  #tab-dunya[data-winter27] .dmw-row{top:50%;--rise:18cqh}
  #tab-dunya[data-winter27] .dmw-low{top:68%}
 }
-.winter27{background-size:max(100%,var(--min-landscape,0px)) 100%!important}
+.winter27{background-size:cover!important;background-position:center bottom!important}
