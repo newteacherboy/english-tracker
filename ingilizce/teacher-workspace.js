@@ -784,22 +784,21 @@ function dmOpenTeacherPremiumPro(source='ogretmen-paneli'){
  }
  window.yoToast?.('Paket ekranı yükleniyor, lütfen tekrar dene.');
 }
-let dmPilotPaywallLoading,dmPilotNoticeChecking=false,dmPilotNoticeRetryAt=0;
-function dmPilotPaywallAssets(){
- if(window.DMTeacherPilotPaywall)return Promise.resolve();
- return dmPilotPaywallLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='teacher-pilot-paywall.js?v=20261224-1';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Öğretmen paket ekranı yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmPilotPaywallLoading=null;throw e;});
+let dmProShowcaseLoading,dmProShowcaseChecking=false,dmProShowcaseRetryAt=0;
+function dmProShowcaseAssets(){
+ if(window.DMTeacherProShowcase)return Promise.resolve();
+ return dmProShowcaseLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='teacher-pro-showcase.js?v=20261228-bento-1';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Tanıtım vitrini yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmProShowcaseLoading=null;throw e;});
 }
 function dmMaybePilotNotice(){
  const current=token(),home=$('tpTeacherHome');
- const valid=()=>!!current&&token()===current&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&dmHomeOwner&&dmAdminRoleToken===current&&visible(home)&&!document.hidden;
- if(!valid()||children().length||document.querySelector('dialog[open]')||dmPilotNoticeChecking||Date.now()<dmPilotNoticeRetryAt)return;
- dmPilotNoticeChecking=true;dmPilotNoticeRetryAt=Date.now()+60000;
+ const valid=()=>!!current&&token()===current&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&visible(home)&&!document.hidden;
+ if(!valid()||children().length||document.querySelector('dialog[open]')||dmProShowcaseChecking||Date.now()<dmProShowcaseRetryAt)return;
+ dmProShowcaseChecking=true;dmProShowcaseRetryAt=Date.now()+60000;
  void (async()=>{
-  await dmPilotPaywallAssets();
-  if(!valid()||!window.DMTeacherPilotPaywall.due())return;
-  const access=await dmMaterialRequest(current,'status',{},'dm_studio_preview');
-  if(access.allowed===true&&valid()&&!children().length&&!document.querySelector('dialog[open]'))window.DMTeacherPilotPaywall.announce({isOwner:valid,onExplore:()=>dmOpenWorksheet(true)});
- })().catch(()=>{}).finally(()=>dmPilotNoticeChecking=false);
+  await dmProShowcaseAssets();
+  if(!valid()||children().length||document.querySelector('dialog[open]'))return;
+  await window.DMTeacherProShowcase.maybeShow({credential:current,isValid:valid,onExplore:()=>dmOpenTeacherPremiumPro('gunluk-vitrin')});
+ })().catch(()=>{}).finally(()=>{dmProShowcaseChecking=false;});
 }
 function dmRefreshContentAccess(){
  if(!document.hidden)dmVerifyAdminRole();
