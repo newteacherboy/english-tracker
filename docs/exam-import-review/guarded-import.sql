@@ -15,7 +15,9 @@ CREATE TABLE dm_private.exam_import_review (
 CREATE TABLE dm_private.exam_import_archive (
  release_id uuid NOT NULL, program text NOT NULL,
  revision text NOT NULL, enabled boolean NOT NULL, bank jsonb NOT NULL,
- saved_at timestamptz NOT NULL DEFAULT now(), PRIMARY KEY(release_id,program)
+ published_revision text NOT NULL, published_sha256 text NOT NULL CHECK(published_sha256 ~ '^[0-9a-f]{64}$'),
+ saved_at timestamptz NOT NULL DEFAULT now(), restored_at timestamptz, PRIMARY KEY(release_id,program),
+ CHECK(program IN ('standard','cyd'))
 );
 ALTER TABLE dm_private.exam_import_review ENABLE ROW LEVEL SECURITY;
 ALTER TABLE dm_private.exam_import_archive ENABLE ROW LEVEL SECURITY;
@@ -46,8 +48,7 @@ BEGIN
  RETURN jsonb_build_object('ok',true,'staged',true,'program',program_id,'count',cfg.expected_count);
 END $$;
 REVOKE ALL ON FUNCTION public.dm_exam_import_review(text,text,text,text) FROM PUBLIC,anon,authenticated,service_role;
--- Portal token authentication is performed on the server, even for the anon API role.
-GRANT EXECUTE ON FUNCTION public.dm_exam_import_review(text,text,text,text) TO anon,authenticated;
+-- Closed by default: API execution is NOT granted. A separate, independently approved release step is required.
 -- Publication is deliberately absent from the browser RPC. Operator procedure remains non-exposed and ungranted.
 CREATE FUNCTION dm_private.exam_import_activate(requested_release uuid) RETURNS void
 LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
@@ -55,8 +56,30 @@ BEGIN
  PERFORM 1 FROM dm_private.exam_import_review ORDER BY program FOR UPDATE;
  PERFORM 1 FROM dm_private.exam_rich_practice ORDER BY program FOR UPDATE;
  IF (SELECT count(*) FROM dm_private.exam_import_review WHERE release_id=requested_release AND enabled AND expires_at>now() AND candidate IS NOT NULL)<>2 OR (SELECT count(*) FROM dm_private.exam_rich_practice r JOIN dm_private.exam_import_review c USING(program) WHERE c.release_id=requested_release AND r.enabled AND md5(r.bank::text)=c.expected_old_md5)<>2 THEN RAISE EXCEPTION 'Release unavailable or stale'; END IF;
- INSERT INTO dm_private.exam_import_archive(release_id,program,revision,enabled,bank) SELECT requested_release,program,revision,enabled,bank FROM dm_private.exam_rich_practice WHERE program IN ('standard','cyd');
+ INSERT INTO dm_private.exam_import_archive(release_id,program,revision,enabled,bank,published_revision,published_sha256)
+ SELECT requested_release,r.program,r.revision,r.enabled,r.bank,c.expected_revision,encode(extensions.digest(convert_to(c.candidate::text,'UTF8'),'sha256'),'hex')
+ FROM dm_private.exam_rich_practice r JOIN dm_private.exam_import_review c USING(program) WHERE c.release_id=requested_release;
  UPDATE dm_private.exam_rich_practice r SET bank=c.candidate,revision=c.expected_revision,updated_at=now() FROM dm_private.exam_import_review c WHERE r.program=c.program AND c.release_id=requested_release;
  UPDATE dm_private.exam_import_review SET enabled=false,candidate=NULL WHERE release_id=requested_release;
 END $$;
 REVOKE ALL ON FUNCTION dm_private.exam_import_activate(uuid) FROM PUBLIC,anon,authenticated,service_role;
+
+-- Atomic restoration, owner-only. Never overwrite a subsequent release, disabled program, or changed bank.
+CREATE FUNCTION dm_private.exam_import_restore(requested_release uuid) RETURNS void
+LANGUAGE plpgsql SECURITY INVOKER SET search_path='' AS $$
+BEGIN
+ PERFORM 1 FROM dm_private.exam_import_review ORDER BY program FOR UPDATE;
+ PERFORM 1 FROM dm_private.exam_rich_practice ORDER BY program FOR UPDATE;
+ PERFORM 1 FROM dm_private.exam_import_archive WHERE release_id=requested_release ORDER BY program FOR UPDATE;
+ IF EXISTS(SELECT 1 FROM dm_private.exam_import_review WHERE enabled OR candidate IS NOT NULL)
+ OR (SELECT count(*) FROM dm_private.exam_import_archive WHERE release_id=requested_release AND restored_at IS NULL)<>2
+ OR (SELECT count(*) FROM dm_private.exam_import_archive a JOIN dm_private.exam_rich_practice r USING(program)
+     WHERE a.release_id=requested_release AND a.restored_at IS NULL AND r.enabled
+       AND r.revision=a.published_revision
+       AND encode(extensions.digest(convert_to(r.bank::text,'UTF8'),'sha256'),'hex')=a.published_sha256)<>2
+ THEN RAISE EXCEPTION 'Restore unavailable or stale'; END IF;
+ UPDATE dm_private.exam_rich_practice r SET bank=a.bank,revision=a.revision,enabled=a.enabled,updated_at=now()
+ FROM dm_private.exam_import_archive a WHERE a.release_id=requested_release AND r.program=a.program;
+ UPDATE dm_private.exam_import_archive SET restored_at=now() WHERE release_id=requested_release;
+END $$;
+REVOKE ALL ON FUNCTION dm_private.exam_import_restore(uuid) FROM PUBLIC,anon,authenticated,service_role;
