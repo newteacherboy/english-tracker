@@ -132,7 +132,7 @@ let speakingStudio=null,listeningStudio=null;
 const speakingAuthorized=()=>dashboardReady&&!!practice&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized());
 const openSpeaking=()=>{
   const root=$('#examSpeaking');if(speakingStudio)return true;root.textContent='Konuşma sınavı stüdyosu yükleniyor…';
-  import('./exam-speaking-ui.mjs?v=2').then(({mountSpeaking})=>{if(dashboard.route==='speak'&&speakingAuthorized()&&!speakingStudio)speakingStudio=mountSpeaking(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Konuşma sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
+  import('./exam-speaking-ui.mjs?v=3').then(({mountSpeaking})=>{if(dashboard.route==='speak'&&speakingAuthorized()&&!speakingStudio)speakingStudio=mountSpeaking(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Konuşma sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
 };
 const openListening=()=>{
   const root=$('#examListening');if(listeningStudio)return true;root.textContent='Dinleme sınavı stüdyosu yükleniyor…';

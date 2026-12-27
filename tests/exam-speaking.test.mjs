@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import {grades,themes,programme,makeSpeakingExam,rubric,quickScores} from '../ingilizce/exam-speaking-data.mjs';
-import {speakingPages,speakingPdf} from '../ingilizce/exam-speaking-pdf.mjs';
+import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from '../ingilizce/exam-speaking-pdf.mjs';
 
 test('current standard curricula cover the 68 themes with two distinct tasks',()=>{
  assert.deepEqual(grades,[5,6,7,8,9,10,11,12]);
@@ -43,6 +43,17 @@ test('unprepared advance briefing excludes task prompt and teacher-only follow-u
   const student=speakingPages(exam,{},'tasks',1);assert.equal(student.length,2);assert(!student.flatMap(c=>c.calls).join(' ').includes(exam.tasks[0].follow));
   const teacher=speakingPages(exam,{},'teacher',1);assert.equal(teacher.length,4);assert(teacher.flatMap(c=>c.calls).join(' ').includes(exam.tasks[0].follow));
   const pdf=speakingPdf(student);assert.equal(pdf.type,'application/pdf');assert((await pdf.text()).startsWith('%PDF-1.4'));
+  for(const doc of ['tasks','brief','teacher']){
+   const docx=buildSpeakingDocx(exam,{school:'Test Okulu',author:'Öğretmen'},doc);
+   assert.equal(docx.type,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+   const b=new Uint8Array(await docx.arrayBuffer());assert.equal(b[0],0x50);assert.equal(b[1],0x4b);
+  }
+  const zip=await buildSpeakingZipBundle(exam,{school:'Test Okulu',author:'Öğretmen'},{scale:1});
+  assert.equal(zip.type,'application/zip');
+  const zText=new TextDecoder('latin1').decode(new Uint8Array(await zip.arrayBuffer()));
+  for(const fn of ['01-Gorev-Kartlari.pdf','01-Gorev-Kartlari.docx','02-Ogrenci-Yonergesi-ve-Olcek.pdf','02-Ogrenci-Yonergesi-ve-Olcek.docx','03-Ogretmen-Degerlendirme-Paketi.pdf','03-Ogretmen-Degerlendirme-Paketi.docx','04-Not-Birlestirme-Cizelgesi-50-25-25.csv']){
+   assert.ok(zText.includes(fn),'ZIP missing '+fn);
+  }
  }finally{globalThis.document=old}
 });
 test('dashboard isolates speaking route and retains authorization',()=>{
