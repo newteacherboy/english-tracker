@@ -784,26 +784,9 @@ function dmOpenTeacherPremiumPro(source='ogretmen-paneli'){
  }
  window.yoToast?.('Paket ekranı yükleniyor, lütfen tekrar dene.');
 }
-let dmProShowcaseLoading,dmProShowcaseChecking=false,dmProShowcaseRetryAt=0;
-function dmProShowcaseAssets(){
- if(window.DMTeacherProShowcase)return Promise.resolve();
- return dmProShowcaseLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='teacher-pro-showcase.js?v=20261228-bento-2';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Tanıtım vitrini yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmProShowcaseLoading=null;throw e;});
-}
-function dmMaybePilotNotice(){
- const current=token(),home=$('tpTeacherHome');
- const valid=()=>!!current&&token()===current&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&visible(home)&&!document.hidden;
- if(!valid()||children().length||document.querySelector('dialog[open]')||dmProShowcaseChecking||Date.now()<dmProShowcaseRetryAt)return;
- dmProShowcaseChecking=true;dmProShowcaseRetryAt=Date.now()+60000;
- void (async()=>{
-  await dmProShowcaseAssets();
-  if(!valid()||children().length||document.querySelector('dialog[open]'))return;
-  await window.DMTeacherProShowcase.maybeShow({credential:current,isValid:valid,onExplore:()=>dmOpenTeacherPremiumPro('gunluk-vitrin')});
- })().catch(()=>{}).finally(()=>{dmProShowcaseChecking=false;});
-}
 function dmRefreshContentAccess(){
  if(!document.hidden)dmVerifyAdminRole();
  dmSyncContentTab();
- dmMaybePilotNotice();
 }
 function dmVerifyAdminRole(){
  const current=token();
