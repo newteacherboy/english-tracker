@@ -73,15 +73,34 @@
  @container (max-height:570px){.cards{--space:6px}.game{padding:2px}.title{height:17px}.tag,.early{font-size:9px}.filters{margin-bottom:6px}}
  @container (max-height:430px){main{overflow:auto}.cards{flex:none;grid-auto-rows:105px;overflow:visible}}
  @media(min-width:850px){.cards{grid-auto-rows:max(90px,calc((100% - 5 * var(--space))/6))}}
+ #options{text-align:left;padding:21px;font-weight:800}
+ #options h2{margin:4px 36px 18px 0;font-size:20px}
+ #options .close{top:16px;right:16px;background:var(--sky)}
+ #options label,#study h3{display:block;font-size:14px;margin:14px 0 6px}
+ #options select,#study button{width:100%;font:inherit;color:var(--ink);background:var(--base);border:0;border-radius:13px;padding:12px;font-size:15px}
+ #options option{background:var(--card)}
+ #apply{width:100%;background:var(--accent);color:white;border-radius:14px;padding:13px;margin-top:18px;font-weight:900}
+ #study{border-top:1px solid var(--edge);margin-top:18px}
+ #study button{text-align:left;margin-top:5px;font-size:14px}
+ #study button:after{content:'›';float:right;color:var(--accent)}
  </style>
  <main><header><button id="exit" aria-label="Oyunlardan çık" hidden>${svg('close')}</button><h1>Oyunlar</h1><span class="meter energy"></span><span class="meter gold"></span>
  <input type="search" aria-label="Oyun ara" placeholder="Oyun ara" hidden>
- ${['random','search','heart','tools'].map((id,i)=>'<button type="button" id="'+id+'" aria-label="'+['Rastgele oyna','Oyun ara','Favoriler','Çalışma araçları'][i]+'">'+svg(id)+'</button>').join('')}
+ ${['random','search','heart','tools'].map((id,i)=>'<button type="button" id="'+id+'" aria-label="'+['Rastgele oyna','Oyun ara','Favoriler','Filtrele ve sırala'][i]+'">'+svg(id)+'</button>').join('')}
  </header><div class="filters" role="group" aria-label="Oyun kategorileri">${categories.map(label=>'<button type="button">'+label+'</button>').join('')}</div>
  <div class="cards"></div></main>
  <dialog aria-labelledby="gameTitle"><div class="art"></div><button class="close" aria-label="Kapat">${svg('close')}</button>
  <span class="pill"></span><h2 id="gameTitle"></h2><p class="desc"></p>
- <button class="cta"></button><button class="like"></button></dialog>`;
+ <button class="cta"></button><button class="like"></button></dialog>
+ <dialog id="options" aria-labelledby="optionsTitle">
+ <button class="close" aria-label="Kapat">${svg('close')}</button>
+ <h2 id="optionsTitle">Filtrele ve sırala</h2>
+ <label for="category">Kategori</label>
+ <select id="category">${categories.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')}</select>
+ <label for="sort">Sıralama</label>
+ <select id="sort"><option value="0">Önerilen</option><option value="1">Ada göre (A–Z)</option><option value="-1">Ada göre (Z–A)</option></select>
+ <button id="apply">Uygula</button><section id="study"></section>
+ </dialog>`;
  const css=document.createElement('style');
  css.textContent=`
  #tab-aktiviteler>dm-game-shelf{display:none!important}
@@ -92,6 +111,8 @@
  document.head.append(css);
  tab.append(mount);
  const cards=$('.cards'),dialog=$('dialog'),input=$('input');
+ const options=$('#options');
+ let sortOrder=0;
  const user=()=>typeof aktifOgrenciAdi==='undefined'?'':String(aktifOgrenciAdi||'');
  let owner,filter=0,onlyFav=false,favorites=new Set(),collection=[],selection='',last='',active=false;
  const key=()=> 'dm-game-stars:'+owner;
@@ -118,7 +139,9 @@
   img.style.objectPosition=align[item.id]||'center';
   return img;
  }
- function visible(){return collection.filter(o=>(!filter||(filter===5?o.early:o.category===filter))&&(!onlyFav||favorites.has(o.id))&&clean('Papi '+o.title).includes(clean(input.value.trim())))}
+ function visible(){const items=collection.filter(o=>(!filter||(filter===5?o.early:o.category===filter))&&(!onlyFav||favorites.has(o.id))&&clean('Papi '+o.title).includes(clean(input.value.trim())));
+  return sortOrder?items.sort((a,b)=>sortOrder*a.title.localeCompare(b.title,'tr')):items;
+ }
  function draw(){
   const access=plan();
   const fragment=document.createDocumentFragment();
@@ -165,7 +188,7 @@
   if(!dialog.open)dialog.showModal();
   mount.setAttribute('role','dialog');mount.setAttribute('aria-modal','true');
  }
- dialog.onclose=()=>{if(!dialog.open){mount.removeAttribute('role');mount.removeAttribute('aria-modal')}};
+ dialog.onclose=options.onclose=()=>{if(!dialog.open&&!options.open){mount.removeAttribute('role');mount.removeAttribute('aria-modal')}};
  $('#exit').onclick=()=>tab.querySelector('.dc-exit-btn')?.click();
  $('.close').onclick=()=>dialog.close();
  dialog.onclick=e=>{if(e.target===dialog&&e.target.getBoundingClientRect().top>e.clientY)dialog.close()};
@@ -190,7 +213,40 @@
  }
  $('#search').onclick=()=>{search(input.hidden);draw()};
  input.oninput=draw;
- $('#tools').onclick=()=>tab.querySelector('.gg-shortcuts button')?.click();
+ $('#tools').onclick=()=>{
+  if(!eligible()||owner!==user())return;
+  $('#category').value=String(filter);
+  $('#sort').value=String(sortOrder);
+  const study=$('#study');
+  study.replaceChildren();
+  for(const source of tab.querySelectorAll('.gg-tools .az-gcard')){
+   if(!study.childElementCount){
+    const title=document.createElement('h3');title.textContent='Çalışma Araçları';study.append(title);
+   }
+   const button=document.createElement('button');
+   button.textContent=source.querySelector('.az-gcard-title')?.textContent||source.getAttribute('aria-label');
+   if(source.getAttribute('aria-disabled')==='true')button.textContent+=' · '+source.querySelector('.gg-play')?.textContent;
+   button.onclick=()=>{
+    options.close();
+    if(eligible()&&owner===user()&&source.isConnected)source.click();
+   };
+   study.append(button);
+  }
+  study.hidden=!study.childElementCount;
+  options.showModal();
+  mount.setAttribute('role','dialog');mount.setAttribute('aria-modal','true');
+ };
+ $('#options .close').onclick=()=>options.close();
+ options.onclick=e=>{
+  if(e.target!==options)return;
+  const r=options.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)options.close();
+ };
+ $('#apply').onclick=()=>{
+  filter=Number($('#category').value);sortOrder=Number($('#sort').value);
+  $('#tools').setAttribute('aria-pressed',String(!!sortOrder));
+  options.close();cards.scrollTop=0;draw();
+ };
  $('#heart').onclick=()=>{onlyFav=!onlyFav;filter=0;draw()};
  $('#random').onclick=()=>{
   const pool=visible().filter(o=>!o.lock&&o.target&&!o.target.disabled&&(o.category<3||plan()&&(o.category===3||o.early)));
@@ -208,6 +264,7 @@
   tab.style.setProperty('--shelf-top','max(var(--bi-safe-top,0px),env(safe-area-inset-top,0px))');
  }
  function hide(){
+  if(options.open)options.close();
   if(dialog.open)dialog.close();
   if(active){delete tab.dataset.shelfB;active=false;last='';collection=[]}
  }
@@ -219,7 +276,9 @@
   const rows=list?[...list.children].filter(el=>el.dataset.ggSource):[];
   if(!rows.length)return hide();
   if(owner!==user()||!active){
-   if(dialog.open)dialog.close();
+   if(options.open)options.close();
+  if(dialog.open)dialog.close();
+   sortOrder=0;$('#tools').removeAttribute('aria-pressed');
    owner=user();filter=0;onlyFav=false;search(false);last='';
    try{favorites=new Set(JSON.parse(localStorage.getItem(key())||'[]'))}catch{favorites=new Set()}
   }
