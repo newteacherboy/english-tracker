@@ -7,7 +7,7 @@
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';
  const toast=message=>window.yoToast?.(message);
- let launch=Date.parse('2027-01-14T11:15:00+03:00'),offset=0;
+ let launch=Date.parse('2027-01-04T11:15:00+03:00'),offset=0;
  const now=()=>Date.now()+offset;
  let popup=null,pending=false,clockPromise=null,clockChecked=0;
  function stamp(result){
@@ -62,7 +62,7 @@
   try{
    const first=await request({op:'status',t:session});
    if(!same())return;
-   if(first.code==='early'){toast('14 Ocak 2027 saat 11.15’te herkese açılıyor.');return;}
+   if(first.code==='early'){toast('4 Ocak 2027 saat 11.15’te herkese açılıyor.');return;}
    if(first.ok&&first.plan==='free'&&first.remaining===0&&window.dmPremiumPlayOffer){window.dmPremiumPlayOffer.open({game:'okcu',onReady:()=>{if(same())void open();}});return;}
    let latest=first;
    const d=document.createElement('dialog'),frame=document.createElement('iframe');
@@ -112,10 +112,10 @@
    if(el.dataset.playable===String(!remaining))return;
    el.dataset.playable=String(!remaining);
    cta.className=remaining?'farm-launch-play':'farm-launch-play';
-   cta.textContent=remaining?'14 Ocak · 11.15':'Oyna';
+   cta.textContent=remaining?'4 Ocak · 11.15':'Oyna';
    caption.textContent=remaining?'Herkese açılmasına kalan süre':'50 sahnede sarı merkezi vur!';
   };
-  cta.onclick=()=>{if(now()<launch){toast('14 Ocak 2027 saat 11.15’te tüm oyunculara açılacak.');return;}open();};update();
+  cta.onclick=()=>{if(now()<launch){toast('4 Ocak 2027 saat 11.15’te tüm oyunculara açılacak.');return;}open();};update();
   queueMicrotask(()=>{
    if(!el.isConnected)return;
    Promise.resolve(syncClock()).then(update);

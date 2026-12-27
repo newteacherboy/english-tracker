@@ -115,14 +115,14 @@
    values[0].textContent=reward[0]+' XP';values[1].textContent=reward[1]+' altın';
    if(game==='papi-kusatma')$('.zi-reward span').textContent='Zafer';
   }else $('.zi-reward').remove();
-  const upcoming=g.at>Date.now();
+  const upcoming=!g.released&&g.at>Date.now();
   const pro=(window.dmAndroidPlan?.plan||window.DMSatis?.plan?.())==='premium_pro';
-  $('.zi-tag b').textContent=upcoming?'YAKINDA':g.at>Date.now()-7*DAY?'YENİ OYUN':'PREMIUM OYUN';
+  $('.zi-tag b').textContent=g.released?'YAYINDA':upcoming?'YAKINDA':g.at>Date.now()-7*DAY?'YENİ OYUN':'PREMIUM OYUN';
   const date=upcoming?new Date(g.at).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
-  $('#zi-offer').textContent=upcoming?
+  $('#zi-offer').textContent=g.released?'Bekleyiş bitti! Hadi, şimdi oyna.':upcoming?
    (g.early&&pro?'Premium Pro ile erken erişimin açık.':date+' itibarıyla herkese açılıyor.'+(g.early?' Premium Pro ile şimdi oyna.':'')):
    (pro?'Premium Pro ile oynamaya hazırsın.':'Hazırsan Papi seni bekliyor!');
-  $('.zi-go span').textContent=upcoming&&!g.early?'Anladım':upcoming&&!pro?'Erken erişim':'Hemen oyna';
+  $('.zi-go span').textContent=g.released?'Şimdi oyna':upcoming&&!g.early?'Anladım':upcoming&&!pro?'Erken erişim':'Hemen oyna';
   let timer;
   const close=()=>{
    if(popup!==close)return;
@@ -153,6 +153,24 @@
    image.src=src;
   });
  }
+ async function releaseRequest(t,op,games,id){
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),11000);
+  try{
+   const res=await fetch('https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/game-release-view',{
+    method:'POST',headers:{'Content-Type':'application/json'},cache:'no-store',keepalive:op==='shown',
+    signal:controller.signal,body:JSON.stringify({t,op,games,id})
+   });
+   const data=await res.json();
+   if(!res.ok||!data.ok)throw Error('release');
+   return data;
+  }finally{clearTimeout(timeout);}
+ }
+ async function confirmShown(token,game,id){
+  for(const ms of [0,1500,6000,15000]){
+   if(ms)await new Promise(resolve=>setTimeout(resolve,ms));
+   try{await releaseRequest(token,'shown',[game],id);return;}catch{}
+  }
+ }
  let timer,epoch=0;
  function schedule(delay=15000){
   clearTimeout(timer);
@@ -172,9 +190,26 @@
    if(wait()){delay=wait()+100;return;}
    if(!ready())return;
    const games=window.dmGameAnnouncementCatalog({automatic:true});
-   const candidates=rotation(games,read().seen||{},Date.now(),read().known);
-   if(!candidates.length)return;
-   if(!current())return;
+   const now=Date.now(),state=read();
+   const active=games.filter(g=>g.id&&g.play&&g.label);
+   // Dated launches leave the recurring pool permanently when their countdown ends.
+   const live=active.filter(g=>g.at&&g.at<=now&&!state.released?.includes(g.id)).sort((a,b)=>b.at-a.at);
+   const regular=rotation(active.filter(g=>!g.at||g.at>now),state.seen||{},now,state.known);
+   const preview=regular.find(g=>g.at>now&&!(state.seen?.[g.id]>=g.at-7*DAY));
+   const candidates=[];
+   let lease=null,committed=false;
+   if(live.length&&(!preview||live[0].at>now-7*DAY)){
+    const id=crypto.randomUUID();
+    const result=await releaseRequest(token,'reserve',live.map(g=>g.id),id);
+    if(!current())return;
+    if(result.wait){delay=result.wait+250;return;}
+    if(result.seen?.length)localStorage.setItem(key,JSON.stringify({...read(),released:[...new Set([...(read().released||[]),...result.seen])]}));
+    const game=live.find(g=>g.id===result.game);
+    if(game){lease={id,game:game.id};candidates.push({...game,released:true});}
+   }
+   if(!lease)candidates.push(...(preview?[preview]:regular));
+   if(!candidates.length){delay=3600000;return;}
+   try{
    await prepare();
    for(const game of candidates){
     if(!current()||!ready()||wait())return;
@@ -186,9 +221,16 @@
     }
     const show=()=>{
      if(!current()||!ready()||wait())return;
+     if(!game.released&&game.at&&game.at<=Date.now())return;
      present(game,current,()=>{
       const now=Date.now();
-      localStorage.setItem(key,JSON.stringify({last:now,known:games.map(g=>g.id),seen:{...read().seen,[game.id]:now}}));
+      const data=read();
+      if(lease){
+       committed=true;
+       void confirmShown(token,game.id,lease.id);
+       data.released=[...new Set([...(data.released||[]),game.id])];
+      }
+      localStorage.setItem(key,JSON.stringify({...data,last:now,known:games.map(g=>g.id),seen:{...data.seen,[game.id]:now}}));
      });
      delay=DAY+100;
     };
@@ -196,7 +238,10 @@
     return;
    }
    delay=3600000;
-  }catch{delay=3600000;}
+   }finally{
+    if(lease&&!committed)void releaseRequest(token,'cancel',[lease.game],lease.id).catch(()=>{});
+   }
+  }catch{delay=300000;}
   finally{busy=false;schedule(start===epoch?delay:15000);}
  }
  function reset(){
