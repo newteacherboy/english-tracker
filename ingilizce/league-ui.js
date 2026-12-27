@@ -351,21 +351,53 @@ function nativeHudTick(){
   hud.querySelector('[data-bot-bar]').style.width=Math.min(100,value/120*100)+'%';
  }
 }
+function openPapiArena(){
+ if(document.getElementById('dm-papi-arena'))return;
+ closeDuelModal();
+ const sheet=document.createElement('dialog');
+ sheet.id='dm-papi-arena';
+ sheet.setAttribute('aria-label','Premium Pro · Bir tur daha?');
+ sheet.setAttribute('aria-modal','true');
+ sheet.innerHTML=`<style>
+ #dm-papi-arena{position:fixed;inset:0;margin:auto;padding:0;border:0;background:#1c104b;color:white;overflow:hidden;width:min(100vw,540px,80vh);width:min(calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)),540px,calc((100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom)) * .8));height:auto;max-height:none;max-width:none;aspect-ratio:1122/1402;border-radius:18px;box-shadow:0 12px 60px #07012080}
+ #dm-papi-arena::backdrop{background:#090521dc;backdrop-filter:blur(5px)}
+ #dm-papi-arena img{position:absolute;inset:0;width:100%;height:100%;max-width:none;display:block}
+ #dm-papi-arena button{position:absolute;appearance:none;background:transparent;color:transparent;border:none;box-shadow:none;padding:0;margin:0;min-height:0;cursor:pointer;border-radius:100px;touch-action:manipulation}
+ #dm-papi-arena button:focus-visible{outline:3px solid white;outline-offset:-4px}
+ #dm-papi-arena button:active{background:#ffffff30}
+ #dm-papi-arena .dismiss{top:0;right:0;width:max(12%,44px);height:max(10%,44px)}
+ #dm-papi-arena .discover{left:4%;width:92%;top:78%;height:12.5%}
+ #dm-papi-arena .skip{left:20%;width:60%;bottom:0;height:9.5%}
+ #dm-papi-arena .backup{position:absolute;inset:15% 5% 25%;display:grid;align-content:center;text-align:center;font:800 clamp(13px,4vw,20px)/1.4 Nunito,sans-serif}
+ #dm-papi-arena.loading button{color:white;font:bold 15px Nunito,sans-serif}
+ #dm-papi-arena.loading .discover{background:#ffe825;color:#1b1343}
+ </style>
+ <div class="backup"><strong>Premium Pro · Bir tur daha?</strong><p>Papiler Premium Pro’nun tadını çıkarıyor. Sen de katıl!</p>Sınırsız oyun · Sınırsız düello · Sınırsız enerji</div>
+ <button type="button" class="dismiss" aria-label="Kapat">×</button>
+ <button type="button" class="discover">Premium Pro’yu keşfet</button>
+ <button type="button" class="skip">Şimdilik geç</button>`;
+ sheet.className='loading';
+ const art=new Image();
+ art.alt='Papiler Premium Pro’nun tadını çıkarıyor. Sen de katıl! Sınırsız oyun, sınırsız düello, sınırsız enerji.';
+ art.onload=()=>{
+  sheet.querySelector('.backup').replaceWith(art);
+  sheet.classList.remove('loading');
+ };
+ art.src='papi-arena.webp?v=1';
+ const dismiss=()=>{sheet.close();sheet.remove()};
+ sheet.onclose=()=>sheet.remove();
+ sheet.querySelector('.dismiss').onclick=sheet.querySelector('.skip').onclick=dismiss;
+ sheet.querySelector('.discover').onclick=()=>{
+  dismiss();
+  if(typeof window.DMSatis?.planlar==='function')return window.DMSatis.planlar('sanal-duello','premium_pro');
+  if(window.dmAndroidBilling?.available)return window.dmAndroidBilling.open('sanal-duello');
+  window.yoToast?.('Paketler şu anda açılamıyor.');
+ };
+ document.body.append(sheet);
+ sheet.showModal();
+}
 async function openVirtualDirect(bot){
- if(!bot?.is_virtual)return;
- duelContext={bot,owner:who(),status:null,run:null};
- const m=duelModal('<div class="dm-lig-duel-hero">'+virtualMemberAvatar(bot,80)+'<h2>'+esc(bot.name)+'</h2><span class="dm-lig-duel-tag">Sanal Rakip</span></div>'+
- '<p>Bu Papi gerçek bir öğrenci değildir. Lig ödüllerini ve yükselmeni etkilemez. Kendi oyununda Papi ile karşılaş!</p>'+
- '<p class="dm-lig-duel-free">İlk düellon kolay, ikincisi zorlu · 2 ücretsiz hak · Kazanırsan en fazla 120 XP ve 50 altın</p>'+
- '<p class="dm-lig-duel-message" aria-live="polite">Oyunlar hazırlanıyor…</p>');
- try{
-  const status=await duelRequest('dm_virtual_duel_status');
-  if(!duelContext||duelContext.owner!==who()||duelContext.bot.id!==bot.id||duelSheet!==m)return;
-  if(!status.ok)throw Error(status.message||'Düello bilgileri yüklenemedi.');
-  duelContext.status=status;
-  if(!status.allowed)return showDuelPlans();
-  openVirtualGames(bot);
- }catch(e){duelMessage(e.message||'Düello açılamadı.');}
+ if(bot?.is_virtual)openPapiArena();
 }
 async function openVirtualSelection(){
  let bots=states.weekly.visualRows.filter(p=>p.is_virtual);
@@ -508,7 +540,7 @@ window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-
 root.addEventListener('click',e=>{
  const b=e.target.closest('[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry]');if(!b)return;
  if(b.hasAttribute('data-lig-back'))return window.maSekmeSec?.('hub');
- if(b.hasAttribute('data-lig-person')){if(b.hasAttribute('data-virtual-rival')){const bot=states.weekly.visualRows.find(p=>p.is_virtual&&p.name===b.dataset.ligPerson);if(bot)void openVirtualDirect(bot);return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
+ if(b.hasAttribute('data-lig-person')){if(b.hasAttribute('data-virtual-rival')){openPapiArena();return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
  if(b.hasAttribute('data-lig-mode')){showRankingAll=false;mode=b.dataset.ligMode;limit=30;draw();void load();return;}
  if(b.hasAttribute('data-lig-code')){const k=b.dataset.ligCode;if(accessLevel()<leagues[k].level)return;showRankingAll=false;const reload=mode!=='weekly';mode='weekly';selected=k;limit=30;draw();if(reload)void load();return;}
  if(b.hasAttribute('data-lig-more')){
@@ -538,6 +570,6 @@ async function activeStudents(max=30){
  const real=(states.weekly.rows||[]).filter(p=>!p.is_virtual&&p.name&&Number(p.xp)>0);
  return real.slice(0,max).map(p=>({name:p.name,xp:Number(p.xp)||0,league:leagues[p.league]?.short||leagues.yerel.short,tier:p.membership_tier||'free'}));
 }
-async function openVirtualById(id){const find=()=>states.weekly.visualRows.find(p=>p.is_virtual&&String(p.bot_id??p.id).replace(/^(?:bot|virtual)[-_:]/,'')===String(id));let bot=find();if(!bot){await load(true,'weekly');bot=find();}if(bot)return openVirtualDirect(bot);return openDuelChooser();}
+async function openVirtualById(id){if(/^(?:(?:bot|virtual)[-_:])?(?:[1-9]|10)$/.test(String(id)))openPapiArena();}
 window.dmLeagueUI={rankingIcon,embedded:()=>window.maLigHtml(true),setPeriod:period=>{reset();mode=period;selected=null;showRankingAll=false;limit=30;},activeStudents,openVirtualById,refresh:()=>load(true),render,weeklyPreview,openVirtualDirect,openVirtualSelection,openDuelChooser,virtualAvatar,virtualTier,virtualMemberAvatar,refreshWeekly:()=>load(false,'weekly'),openWeekly:()=>{mode='weekly';selected=null;limit=30;window.maSekmeSec?.('lig');}};
 })();

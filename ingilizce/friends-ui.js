@@ -64,7 +64,9 @@
     const list=(data?.rows||[]).slice(0,12).map(player=>{
       const self=norm(player.name)===norm(who())&&!player.is_virtual;
       const face=player.is_virtual?window.dmLeagueUI?.virtualMemberAvatar?.(player,32,'friends'):avatar(player.name,32,player.membership_tier);
-      return `<div class="dm-arena-rank-row${self?' is-self':''}"><b>${esc(player.displayRank??player.rank)}.</b>${face||''}<span class="dm-arena-rank-name">${esc(player.name)}${memberLabel(player.name,player.is_virtual?window.dmLeagueUI?.virtualTier?.(player):player.membership_tier)}</span><strong>${xp(player.xp)} XP</strong></div>`;
+      const tag=player.is_virtual?'button':'div';
+      const attrs=player.is_virtual?'type="button" data-friend-action="virtual-duel" data-bot-id="'+esc(player.id)+'" style="width:100%;cursor:pointer;text-align:left"':'';
+      return `<${tag} ${attrs} class="dm-arena-rank-row${self?' is-self':''}"><b>${esc(player.displayRank??player.rank)}.</b>${face||''}<span class="dm-arena-rank-name">${esc(player.name)}${memberLabel(player.name,player.is_virtual?window.dmLeagueUI?.virtualTier?.(player):player.membership_tier)}</span><strong>${xp(player.xp)} XP</strong></${tag}>`;
     }).join('');
     const status=!allowed?'Lig 5. seviyede açılır.':data?.error&&!data.loaded?'Sıralama şu anda alınamadı.':data?.loaded?'Bu ligde henüz sıralama yok.':'Sıralama yükleniyor…';
     return `<section class="fr-league-board fr-weekly-podium" aria-label="Haftalık lig">
@@ -535,7 +537,7 @@
     if(action==='plans'){if(window.DMSatis?.planlar)return window.DMSatis.planlar('arkadaslar-durum');return window.dmAndroidOpenPlans?.();}
     if(action==='people')return openPeople();
     if(action==='congratulate'){window.maTebrikEt('akis-'+b.dataset.event,b);paintCongratulation(b);return;}
-    if(action==='virtual-duel'){const id=b.dataset.botId;const bot=window.dmLeagueUI?.weeklyPreview?.().top?.find(p=>p.id===id&&p.is_virtual);if(bot)void window.dmLeagueUI?.openVirtualDirect?.(bot);return;}
+    if(action==='virtual-duel'){const id=b.dataset.botId;const bot=window.dmLeagueUI?.weeklyPreview?.().rows?.find(p=>p.id===id&&p.is_virtual);if(bot)void window.dmLeagueUI?.openVirtualDirect?.(bot);return;}
     if(action==='profile'){window.maAkisKisiAc?.(b.dataset.person);return;}
     if(action==='invite')return void window.dmLiveDuel?.invite?.(b.dataset.person);
     if(action==='matches'){if(window.dmLeagueUI?.openDuelChooser)return window.dmLeagueUI.openDuelChooser();return;}
