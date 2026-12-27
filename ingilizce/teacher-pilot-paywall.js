@@ -3,7 +3,7 @@
  const features=[
   ['📋','Akıllı Sınav Üretici','MEB kazanım ve senaryolarına uygun sınavlar hazırla.','#6941c6'],
   ['📚','Otomatik PDF ve materyaller','Çalışma kâğıdı ve föylerini planla, PDF oluştur.','#1261b5'],
-  ['🏅','Materyal Kimliğim','Okul logon ve kişiselleştirilmiş belgelerin.','#b76900'],
+  ['🏅','Materyal Kimliğim','Okul ve öğretmen adınla kişiselleştirilmiş PDF ve öğrenci belgeleri.','#b76900'],
   ['🗓️','Akıllı Otomatik Ödev','Yıllık plan ve sınıf ihtiyacına göre ödev planla.','#087d78'],
   ['⭐','Kişisel Premium Pro','Kişisel panelde Premium Pro özellikleri.','#d13f59'],
   ['🎁','Öğrencime Premium Pro Hediye','Ayda bir öğrenciye 5 günlük hediye.','#bc367d']
