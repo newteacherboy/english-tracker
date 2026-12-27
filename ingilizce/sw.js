@@ -7,7 +7,7 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v849-papi-stories-panel-20261227';
+const SURUM = 'diji-v850-winter27-20261227';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // This release has no changed artwork: retain the previous public image/font cache only.
 const PREVIOUS_MEDIA='kaynak-diji-v846-papi-stories-opt-out-20261227';
