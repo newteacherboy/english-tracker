@@ -9,7 +9,7 @@
   'use strict';
   if (window.DMSatis) return;
   const W = window, D = document;
-  const VER = '20261228-teacher-pro-2';
+  const VER = '20261228-teacher-pro-3';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
   const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
@@ -401,7 +401,11 @@
     return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), available: !!base, trial, sevenDays, campaign };
   }
 
-  const storeProductId = pl => (ios() && pl?.iosId) ? pl.iosId : pl.id;
+  const storeProductIds = pl => (ios() && pl?.iosId) ? [pl.iosId, pl.id] : [pl.id];
+  const resolveStoreProduct = (pl, byId) => {
+    for (const id of storeProductIds(pl)) if (byId[id]?.offers?.length) return { id, sp: byId[id] };
+    return { id: storeProductIds(pl)[0], sp: byId[storeProductIds(pl)[0]] || byId[pl.id] };
+  };
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
   async function openPlans(source = '', want = '', forcedRole = '') {
@@ -421,7 +425,7 @@
     screen.classList.toggle('is-teacher', role === 'teacher');
     const p = (role === 'teacher' ? (native() || ios()) : !!b) ? plugin() : null;
     if (p && status?.canBuy) {
-      const ids = role === 'teacher' ? TEACHER.plans.map(storeProductId) : (status.products || []).map(x => x.id);
+      const ids = role === 'teacher' ? [...new Set(TEACHER.plans.flatMap(storeProductIds))] : (status.products || []).map(x => x.id);
       try { ui.products = (await p.getProducts({ ids })).products || []; } catch {}
     }
     // [12 Kas 2026] iOS teşhis: satın alma açılamıyorsa hangi uygulama yapısı ve katman çalışıyor, ekranda görünsün.
@@ -452,7 +456,7 @@
     const byId = Object.fromEntries((ui.products || []).map(x => [x.id, x]));
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
-    const priceOf = pl => storePrice(pl, byId[storeProductId(pl)] || byId[pl.id], ui.period);
+    const priceOf = pl => storePrice(pl, resolveStoreProduct(pl, byId).sp, ui.period);
     const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || (role === 'teacher' && cur === 'pro' ? 'Mevcut Öğretmen Pro' : cur);
     const card = pl => {
       const pr = priceOf(pl), monthly = ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
@@ -566,8 +570,9 @@
   }
   async function buy(ctx, pickPl, say, rerender, requireTrial = false) {
     const p = ctx.p, b = billing(), apple = ios();
+    const byId = Object.fromEntries((ctx.ui.products || []).map(x => [x.id, x]));
     const backendId = typeof pickPl === 'string' ? pickPl : pickPl.id;
-    const storeId = typeof pickPl === 'string' ? pickPl : storeProductId(pickPl);
+    const storeId = typeof pickPl === 'string' ? pickPl : resolveStoreProduct(pickPl, byId).id;
     if (!p || (ctx.role !== 'teacher' && !b)) return say('Satın alma şu an kullanılamıyor.', true);
     if (ctx.ui.busy) return;
     const selectedPeriod = ctx.ui.period;
