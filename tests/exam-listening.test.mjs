@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {LISTENING_GRADES,LISTENING_EXAMS,listListeningExams} from '../ingilizce/exam-listening-data.mjs';
+import {LISTENING_GRADES,LISTENING_EXAMS,listListeningThemes,listListeningExams,buildListeningBooklet} from '../ingilizce/exam-listening-data.mjs';
 import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from '../ingilizce/exam-listening-pdf.mjs';
 
 function mockCanvas(records){
@@ -93,6 +93,19 @@ test('MEB 50/25/25 grade merge CSV includes Excel formula and UTF-8 BOM',async()
  const txt=await blob.text();
  assert.ok(txt.includes('Yazılı (%50);Dinleme (%25);Konuşma (%25)'));
  assert.ok(txt.includes('ROUND(C4*0.5+D4*0.25+E4*0.25;1)'));
+});
+
+test('teachers can pick any of the 8 grade themes and generate real shuffled A/B booklets with styled Word XML',async()=>{
+ for(const g of LISTENING_GRADES)assert.equal(listListeningThemes(g).length,8,`Grade ${g} should have 8 themes`);
+ const base=listListeningThemes(5)[1]; // circle options exam
+ const a=buildListeningBooklet(base,{term:1,examNo:2,variant:'A'});
+ const b=buildListeningBooklet(base,{term:1,examNo:2,variant:'B'});
+ assert.equal(a.term,1);assert.equal(a.examNo,2);assert.equal(a.variant,'A');assert.equal(b.variant,'B');
+ assert.notEqual(a.part1.items[0].answer,b.part1.items[0].answer);
+ assert.notEqual(a.part2.items[0].prompt,b.part2.items[0].prompt);
+ const docx=buildListeningDocx(b,{school:'Test Okulu',author:'Öğretmen'},'student');
+ const txt=new TextDecoder('latin1').decode(new Uint8Array(await docx.arrayBuffer()));
+ assert.ok(txt.includes('<w:tblBorders>')&&txt.includes('EAF4F3'),'Styled Word DOCX should include bordered shaded tables');
 });
 
 test('all 64 generated MP3 audio files exist on disk',()=>{

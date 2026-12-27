@@ -1,5 +1,5 @@
 import {grades,themes,programme,makeSpeakingExam,rubric,guideURL,planURL} from './exam-speaking-data.mjs?v=2';
-import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=3';
+import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=4';
 import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=25';
 const names={tasks:'Görev kartları',brief:'Öğrenci yönergesi ve ölçek',teacher:'Öğretmen değerlendirme paketi'};
 export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){

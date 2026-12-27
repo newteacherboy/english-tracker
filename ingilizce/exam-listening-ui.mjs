@@ -1,6 +1,6 @@
-// DijiMedu Listening Exam Studio UI (Grades 5-12, Term 1/2, Exam 1/2, Set A/B, PDF + Word + Rubric + CSV + All-in-One ZIP + Classroom MP3 Player).
-import {LISTENING_GRADES,listListeningExams,findListeningExam,MEB_GUIDE_URL} from './exam-listening-data.mjs?v=2';
-import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from './exam-listening-pdf.mjs?v=2';
+// DijiMedu Listening Exam Studio UI (Grades 5-12, Free Theme Picker, Term 1/2, Exam 1/2, True A/B Booklet Shuffling, PDF + Styled Word + Rubric + CSV + All-in-One ZIP + Classroom MP3 Player).
+import {LISTENING_GRADES,listListeningThemes,findListeningExam,buildListeningBooklet,MEB_GUIDE_URL} from './exam-listening-data.mjs?v=3';
+import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from './exam-listening-pdf.mjs?v=3';
 import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=25';
 
 const DOC_LABELS={
@@ -21,9 +21,10 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
     <h3>Sınav seçimi</h3>
     <div class="ls-grid">
      <label>Sınıf<select data-ls="grade"></select></label>
+     <label>Tema / Ünite<select data-ls="theme"></select></label>
      <label>Dönem<select data-ls="term"><option value="1">1. dönem</option><option value="2">2. dönem</option></select></label>
      <label>Sınav<select data-ls="examNo"><option value="1">1. dinleme sınavı</option><option value="2">2. dinleme sınavı</option></select></label>
-     <label>Kitapçık / Set<select data-ls="set"></select></label>
+     <label>Kitapçık<select data-ls="variant"><option value="A">A kitapçığı (Standart)</option><option value="B">B kitapçığı (Karışık sıra)</option></select></label>
     </div>
     <div class="ls-meta" data-ls="meta"></div>
     <div class="ls-actions">
@@ -66,7 +67,7 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
  `;
 
  const $=k=>root.querySelector(`[data-ls="${k}"]`);
- const gradeSel=$('grade'),termSel=$('term'),examNoSel=$('examNo'),setSel=$('set'),audio=$('audio');
+ const gradeSel=$('grade'),themeSel=$('theme'),termSel=$('term'),examNoSel=$('examNo'),variantSel=$('variant'),audio=$('audio');
  const docTabs=[...root.querySelectorAll('[data-ls-doc]')];
  let currentExam=null,activeDoc='student',slowMode=false,autoTimer=null,autoStep=0,renderSeq=0;
  const cache=new Map();
@@ -89,20 +90,21 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
  }
 
- function fillSets(){
-  const list=listListeningExams(gradeSel.value,termSel.value,examNoSel.value);
-  setSel.replaceChildren(...list.map(e=>new Option(`Kitapçık ${e.variant} · ${e.theme} — ${e.title}`,e.id)));
-  selectExam(list[0]?.id);
+ function fillThemes(){
+  const list=listListeningThemes(gradeSel.value);
+  themeSel.replaceChildren(...list.map((e,idx)=>new Option(`${idx+1}. ${e.theme} — ${e.title}`,e.id)));
+  rebuildBooklet();
  }
 
- function selectExam(id){
+ function rebuildBooklet(){
   stopAuto();
   audio.pause();
   cache.clear();
-  currentExam=findListeningExam(id);
-  if(!currentExam)return;
-  $('meta').innerHTML=`<strong>${currentExam.grade}. Sınıf · ${currentExam.term}. Dönem ${currentExam.examNo}. Dinleme Sınavı · Kitapçık ${currentExam.variant}</strong>Tema: ${currentExam.theme} · ${currentExam.title}<br>Kazanım: ${currentExam.outcome} · Part 1 (${currentExam.part1.points} pt) + Part 2 (${currentExam.part2.points} pt) = 100 puan`;
-  $('trackTitle').textContent=`${currentExam.grade}. Sınıf · ${currentExam.term}.D ${currentExam.examNo}. Sınav (${currentExam.variant})`;
+  const base=findListeningExam(themeSel.value);
+  if(!base)return;
+  currentExam=buildListeningBooklet(base,{term:termSel.value,examNo:examNoSel.value,variant:variantSel.value});
+  $('meta').innerHTML=`<strong>${currentExam.grade}. Sınıf · ${currentExam.term}. Dönem ${currentExam.examNo}. Dinleme Sınavı · Kitapçık ${currentExam.variant}</strong>Tema: ${currentExam.theme} · ${currentExam.title}<br>Kazanım: ${currentExam.outcome} · Part 1 (${currentExam.part1.points} pt) + Part 2 (${currentExam.part2.points} pt) = 100 puan`+(currentExam.variant==='B'?' · B kitapçığında soru sırası karıştırılmıştır (aynı ses kaydı kullanılır).':'');
+  $('trackTitle').textContent=`${currentExam.grade}. Sınıf · ${currentExam.theme} (${currentExam.title})`;
   audio.src=currentExam.audio+'?v=1';
   audio.playbackRate=slowMode?0.85:1.0;
   $('playerStatus').textContent='Ses kaydını doğrudan sınıfta çalabilir veya MP3 olarak indirebilirsiniz.';
@@ -233,12 +235,13 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   }
  };
 
- gradeSel.onchange=fillSets;
- termSel.onchange=fillSets;
- examNoSel.onchange=fillSets;
- setSel.onchange=()=>selectExam(setSel.value);
+ gradeSel.onchange=fillThemes;
+ themeSel.onchange=rebuildBooklet;
+ termSel.onchange=rebuildBooklet;
+ examNoSel.onchange=rebuildBooklet;
+ variantSel.onchange=rebuildBooklet;
  docTabs.forEach(b=>b.onclick=()=>renderDoc(b.dataset.lsDoc));
- fillSets();
+ fillThemes();
 
  return {
   clear(){stopAuto();audio.pause();},

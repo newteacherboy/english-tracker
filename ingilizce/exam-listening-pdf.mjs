@@ -1,6 +1,6 @@
-// A4 PDF, Word (.docx), MEB rubric, 50/25/25 grade-merge CSV, and all-in-one ZIP packager for Listening Exams.
+// A4 PDF, Rich-Styled Word (.docx), MEB rubric, 50/25/25 grade-merge CSV, and all-in-one ZIP packager for Listening Exams.
 import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=25';
-import {buildLegacyExamDocx} from './exam-rich-word.mjs?v=24';
+import {docHeader,studentMetaBar,noticeBox,sectionBanner,cardBox,styledTable,para as wPara,packStyledDocx} from './exam-docx-styled.mjs?v=1';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M;
@@ -228,50 +228,62 @@ export function buildListeningDocx(exam,identity={},doc='student'){
   transcript:'DİNLEME METNİ (TAPESCRIPT)',
   rubric:'DİNLEME DEĞERLENDİRME ÖLÇEĞİ'
  };
- const blocks=[
-  [`${exam.grade}. SINIF İNGİLİZCE DERSİ · ${titleMap[doc]||titleMap.student}`,true],
-  [examScope(exam),true],
-  [identity.school||'Okul: ...................................................................',false],
-  ...(identity.author?[[`Öğretmen: ${identity.author}`,false]]:[])
- ];
+ let body=docHeader({
+  title:`${exam.grade}. SINIF İNGİLİZCE DERSİ · ${titleMap[doc]||titleMap.student}`,
+  subtitle:examScope(exam),
+  school:identity.school,
+  author:identity.author
+ });
  if(doc==='student'){
-  blocks.push(
-   ['Adı Soyadı: ..............................................   Sınıf / Şube: .............   No: .............',false],
-   ['Ses kaydı iki kez dinletilecektir. Her bölümü dikkatle yanıtlayınız.   |   Toplam: ___ / 100',true],
-   ['',false],
-   [`PART 1 · ${exam.part1.instruction} (${exam.part1.points} pts)`,true],
-   ...exam.part1.items.map(it=>[`${it.prompt}   (${it.points} pt)`,false]),
-   ['',false],
-   [`PART 2 · ${exam.part2.instruction} (${exam.part2.points} pts)`,true],
-   ...exam.part2.items.map(it=>[`${it.prompt}   [ T ]  [ F ]   (${it.points} pt)`,false])
+  body+=studentMetaBar('Ses kaydı iki kez dinletilecektir. Her bölümü dikkatle yanıtlayınız.');
+  body+=sectionBanner(`PART 1 · ${exam.part1.instruction}`,`___ / ${exam.part1.points} pt`);
+  body+=styledTable(
+   ['Soru','Puan'],
+   exam.part1.items.map(it=>[it.prompt,{text:`(${it.points} pt)`,align:'center',bold:true,color:'1B6A6C'}]),
+   [8600,1400],
+   {headerFill:'EAF4F3',headerColor:'172D46'}
+  );
+  body+=sectionBanner(`PART 2 · ${exam.part2.instruction}`,`___ / ${exam.part2.points} pt`);
+  body+=styledTable(
+   ['İfade','T','F'],
+   exam.part2.items.map(it=>[it.prompt,{text:'[   ]',align:'center',bold:true,color:'1B6A6C'},{text:'[   ]',align:'center',bold:true,color:'1B6A6C'}]),
+   [8200,900,900],
+   {headerFill:'EAF4F3',headerColor:'172D46'}
   );
  }else if(doc==='key'){
-  blocks.push(
-   ['MEB Uygulamalı Sınavlar Yönergesi · Dönem ağırlığı: Yazılı %50 | Dinleme %25 | Konuşma %25',false],
-   ['',false],
-   [`ANSWER KEY — PART 1 (${exam.part1.points} pts)`,true],
-   ...exam.part1.items.map((it,i)=>[`${i+1}. ${it.answer}   [${it.points} pt]`,false]),
-   ['',false],
-   [`ANSWER KEY — PART 2 (${exam.part2.points} pts)`,true],
-   ...exam.part2.items.map((it,i)=>[`${i+1}. ${it.answer==='T'?'True (T)':'False (F)'}   [${it.points} pt]`,false])
+  body+=noticeBox('MEB Uygulamalı Sınavlar Yönergesi: Dinleme sınavı tek ders saatinde toplu uygulanır ve ses kaydı 2 kez dinletilir. Dönem notu: Yazılı %50 · Dinleme %25 · Konuşma %25.');
+  body+=sectionBanner(`ANSWER KEY — PART 1 (${exam.part1.points} pt)`);
+  body+=styledTable(
+   ['Soru','Doğru Cevap','Puan'],
+   exam.part1.items.map((it,i)=>[{text:String(i+1),align:'center',bold:true},{text:it.answer,bold:true},{text:`${it.points} pt`,align:'center',color:'1B6A6C'}]),
+   [1100,7400,1500]
+  );
+  body+=sectionBanner(`ANSWER KEY — PART 2 (${exam.part2.points} pt)`);
+  body+=styledTable(
+   ['Soru','Doğru Cevap','Puan'],
+   exam.part2.items.map((it,i)=>[{text:String(i+1),align:'center',bold:true},{text:it.answer==='T'?'True (T)':'False (F)',bold:true},{text:`${it.points} pt`,align:'center',color:'1B6A6C'}]),
+   [1100,7400,1500]
   );
  }else if(doc==='transcript'){
-  blocks.push(
-   ['MEB Uygulama Notu: Dinleme metni sınıfta iki kez dinletilir; öğrencilerle sınav öncesi paylaşılmaz.',false],
-   ['',false],
-   ['TAPESCRIPT (DİNLEME METNİ)',true],
-   ...exam.script.map(t=>[`${t.speaker}: ${t.text}`,false])
-  );
+  body+=noticeBox('MEB Uygulama Notu: Dinleme metni sınıfta iki kez dinletilir; öğrencilerle sınav öncesinde paylaşılmaz.');
+  body+=sectionBanner('TAPESCRIPT (DİNLEME METNİ)');
+  body+=exam.script.map(t=>cardBox(wPara(`${t.speaker}: ${t.text}`,{size:20,after:0}))).join('');
  }else if(doc==='rubric'){
-  blocks.push(
-   ['MEB ÖDSGM İngilizce Dinleme Sınavı Analitik Değerlendirme Ölçeği (100 Puan)',true],
-   ['',false],
-   ...LISTENING_RUBRIC.map(([name,desc,pts])=>[`• ${name} (${pts} puan): ${desc}`,false]),
-   ['',false],
-   ['Toplam: 100 puan · Dönem Notu Ağırlığı: Yazılı %50 + Dinleme %25 + Konuşma %25',true]
+  body+=noticeBox('MEB ÖDSGM İngilizce Dinleme Sınavı Analitik Değerlendirme Ölçeği ve Sınıf Puan Kayıt Çizelgesi (100 Puan).');
+  body+=sectionBanner('1. ANALİTİK DEĞERLENDİRME ÖLÇÜTLERİ (100 PUAN)');
+  body+=styledTable(
+   ['Ölçüt','Beklenen Performans Göstergesi','Puan'],
+   [...LISTENING_RUBRIC.map(([name,desc,pts])=>[{text:name,bold:true},desc,{text:`${pts} pt`,align:'center',bold:true,color:'1B6A6C'}]),[{text:'TOPLAM',bold:true},{text:'MEB Dinleme Sınavı Toplam Puanı (Dönem Ağırlığı: %25)',bold:true},{text:'100 pt',align:'center',bold:true,color:'1B6A6C'}]],
+   [2800,5900,1300]
+  );
+  body+=sectionBanner('2. SINIF DİNLEME PUAN KAYIT ÇİZELGESİ');
+  body+=styledTable(
+   ['No','Öğrenci Adı Soyadı','Part 1 (50)','Part 2 (50)','Toplam','Notlar'],
+   Array.from({length:15},(_,i)=>[{text:String(i+1),align:'center'},'','','','','']),
+   [700,3500,1300,1300,1200,2000]
   );
  }
- return buildLegacyExamDocx(blocks);
+ return packStyledDocx(body);
 }
 
 export function buildGradeMergeCsv(exam,identity={}){

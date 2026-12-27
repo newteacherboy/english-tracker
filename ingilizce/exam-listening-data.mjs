@@ -1825,6 +1825,10 @@ export const LISTENING_EXAMS = [
   })
 ];
 
+export function listListeningThemes(grade) {
+  return LISTENING_EXAMS.filter(e => e.grade === Number(grade));
+}
+
 export function listListeningExams(grade, term, examNo = null) {
   return LISTENING_EXAMS.filter(
     e => e.grade === Number(grade) && e.term === Number(term) && (examNo === null || e.examNo === Number(examNo))
@@ -1833,4 +1837,31 @@ export function listListeningExams(grade, term, examNo = null) {
 
 export function findListeningExam(id) {
   return LISTENING_EXAMS.find(e => e.id === id) || LISTENING_EXAMS[0];
+}
+
+function renumberItem(prompt, idx, flipOptions = false) {
+  let clean = String(prompt).replace(/^\s*\d+\.\s*/, '');
+  if (flipOptions) {
+    clean = clean.replace(/\(([^()\/]+?)\s*\/\s*([^()\/]+?)\)/g, '($2 / $1)');
+  }
+  return `${idx + 1}. ${clean}`;
+}
+
+// Builds Booklet A (standard order) or Booklet B (permuted question & option order for the same audio/theme).
+export function buildListeningBooklet(baseExam, { term = baseExam.term, examNo = baseExam.examNo, variant = 'A' } = {}) {
+  const v = variant === 'B' ? 'B' : 'A';
+  const perm1 = [4, 2, 0, 3, 1];
+  const perm2 = [3, 1, 4, 0, 2];
+  const reorder = (items, perm, flip) => {
+    const src = v === 'B' && items.length === perm.length ? perm.map(i => items[i]) : items;
+    return src.map((it, idx) => ({ ...it, prompt: renumberItem(it.prompt, idx, v === 'B' && flip) }));
+  };
+  return {
+    ...baseExam,
+    term: Number(term) || baseExam.term,
+    examNo: Number(examNo) || baseExam.examNo,
+    variant: v,
+    part1: { ...baseExam.part1, items: reorder(baseExam.part1.items, perm1, baseExam.part1.type === 'circle') },
+    part2: { ...baseExam.part2, items: reorder(baseExam.part2.items, perm2, false) }
+  };
 }
