@@ -12,7 +12,7 @@
   const el=(tag,cls,content)=>{const n=document.createElement(tag);n.className=cls||'';if(content!=null)n.textContent=content;return n};
   const button=(label,fn,cls='')=>{const b=el('button',cls,label);b.type='button';b.disabled=busy;b.onclick=fn;return b};
   const fmt=t=>new Date(t).toLocaleString('tr-TR',{timeZone:'Europe/Istanbul',dateStyle:'short',timeStyle:'short'});
-  function field(label,input){const n=el('label','dm-ws-field');n.append(el('span','',label),input);return n}
+  function field(label,input){const n=el('label','dm-ws-field');input.setAttribute('aria-label',label);n.append(el('span','',label),input);return n}
   function input(type,value,change){const n=el('input');n.type=type;n.value=value;n.oninput=()=>change(n.value);n.disabled=busy;return n}
   function select(values,current,change){const n=el('select');for(const [val,label] of values)n.add(new Option(label,val));n.value=current;n.onchange=()=>change(n.value);n.disabled=busy;return n}
   function render(){
