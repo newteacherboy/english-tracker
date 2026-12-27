@@ -21,4 +21,15 @@ jobs:
       - run: /tmp/theme-qa/node_modules/.bin/playwright install --with-deps chromium
       - run: NODE_PATH=/tmp/theme-qa/node_modules node tests/teacher-theme-pack-ui.cjs
 
+  material-assistant:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check ingilizce/teacher-material-automation.js && node --check ingilizce/teacher-workspace.js
+      - run: npm install --prefix /tmp/theme-qa --no-audit --no-fund playwright@1.58.2
+      - run: /tmp/theme-qa/node_modules/.bin/playwright install --with-deps chromium
       - run: NODE_PATH=/tmp/theme-qa/node_modules node tests/teacher-material-assistant-ui.cjs
