@@ -68,9 +68,11 @@ async function session(req: Request) {
     return { role: 'student', id: st.id as string, canBuy: !guest || demo, sandboxOnly: demo };
   }
   if (s.role === 'teacher' && s.teacher_id) {
-    const {data: preview,error: pilotError}=await db.rpc('dm_studio_preview',{credential:token,operation:'status',payload:{}});
-    const pilot=!pilotError&&preview?.ok===true&&preview?.allowed===true;
-    return {role:'teacher',id:s.teacher_id as string,canBuy:pilot,pilot};
+    const { data: t } = await db.from('teachers').select('id,active,frozen_at').eq('id', s.teacher_id).maybeSingle();
+    if (!t || !t.active || t.frozen_at) return null;
+    const { data: preview, error: pilotError } = await db.rpc('dm_studio_preview', { credential: token, operation: 'status', payload: {} });
+    const pilot = !pilotError && preview?.ok === true && preview?.allowed === true;
+    return { role: 'teacher', id: s.teacher_id as string, canBuy: true, pilot };
   }
   return null;
 }
@@ -89,9 +91,21 @@ async function status(acct: { role: string; id: string; canBuy: boolean; sandbox
   const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
-  const pilot=acct.role==='teacher'&&acct.pilot===true;
-  const purchasePlan=pilot?((ent||[]).some((e:any)=>e.product_key==='teacher_premium_pro'&&['google','apple'].includes(e.provider)&&Date.parse(e.valid_until)>Date.now())?'premium_pro':'free'):purchasePlanFor(acct,plan,ent);
-  return {ok:true,role:acct.role,plan,purchasePlan,limits,canBuy:acct.canBuy,accountRef:acct.canBuy?await accountRef(acct.role,acct.id):null,products:acct.role==='teacher'&&!pilot?[]:productsFor(acct.role),entitlements:ent||[],...(pilot?{pilot:true,teacherGoogleReady:platform==='android'?await teacherGoogleReady():false}:{})};
+  const pilot = acct.role === 'teacher' && acct.pilot === true;
+  const purchasePlan = pilot ? ((ent || []).some((e: any) => e.product_key === 'teacher_premium_pro' && ['google', 'apple'].includes(e.provider) && Date.parse(e.valid_until) > Date.now()) ? 'premium_pro' : 'free') : purchasePlanFor(acct, plan, ent);
+  return {
+    ok: true,
+    role: acct.role,
+    plan,
+    purchasePlan,
+    limits,
+    canBuy: acct.canBuy,
+    accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null,
+    products: productsFor(acct.role),
+    entitlements: ent || [],
+    ...(pilot ? { pilot: true } : {}),
+    ...(acct.role === 'teacher' && platform === 'android' ? { teacherGoogleReady: await teacherGoogleReady() } : {}),
+  };
 }
 
 // Google'dan gelen durumu deftere yazar. account verilmezse (bildirim) mevcut kayıttan bulunur.
