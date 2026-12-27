@@ -104,12 +104,12 @@ self.addEventListener('fetch', e => {
   if (/\/veli-paneli\.html$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
   // Embedded teacher exam must not receive the cached portal shell on a slow connection.
   if (url.origin === self.location.origin && /\/(?:teacher-exam\.html|exam-rich-(?:ui|core|pdf|word|transport)\.mjs)$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
-  if (/\/papi-(?:zirve|maden|kristal|okcu)\/(?:index\.html)?$/.test(url.pathname)) return;
+  if (/\/papi-(?:zirve|maden|kristal|rush|okcu)\/(?:index\.html)?$/.test(url.pathname)) return;
   if (AYRI_SAYFA.test(url.pathname)) return;                        /* Ayrı sayfalar ana sayfa önbelleğine karışmasın */
   if (url.searchParams.get('misafir') === '1') return;              /* Deneme oturumu ana sayfanın çevrimdışı kopyası değildir. */
 
   // Prefer fresh navigation shell and dock resources; avoid 150ms fallback to stale UI on mobile networks.
-  const criticalDock = /\/(?:(?:zirve|maden|kristal|okcu)-launch\.(?:js|css)|bottom-nav(?:-v2)?\.(?:js|css)|fluid-motion\.css|exact-redesign\.css|game-pause\.js|live-word-race\.js|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|durak-baslat\.(?:js|css)|kisisel-bilgiler\.js|oyna-v2\.js|member-experience\.js|daily-gift\.js|school-journey\.js|thematic-learning\.js|story-path\.js|reward-fly\.js|student-panels\.css|team-competition\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-kale\.css|matchmaking-scoreboard\.(?:js|css)|duel-result\.(?:js|css)|progression-ui\.(?:js|css)|sapan-duel\.(?:js|css)|live-duel\.js|lazy-games\.js|app-js\/i07-gonder\.js)$/;
+  const criticalDock = /\/(?:(?:zirve|maden|kristal|rush|okcu)-launch\.(?:js|css)|bottom-nav(?:-v2)?\.(?:js|css)|fluid-motion\.css|exact-redesign\.css|game-pause\.js|live-word-race\.js|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|durak-baslat\.(?:js|css)|kisisel-bilgiler\.js|oyna-v2\.js|member-experience\.js|daily-gift\.js|school-journey\.js|thematic-learning\.js|story-path\.js|reward-fly\.js|student-panels\.css|team-competition\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-kale\.css|matchmaking-scoreboard\.(?:js|css)|duel-result\.(?:js|css)|progression-ui\.(?:js|css)|sapan-duel\.(?:js|css)|live-duel\.js|lazy-games\.js|app-js\/i07-gonder\.js)$/;
   if (url.origin === self.location.origin && (criticalDock.test(url.pathname) || (r.mode === 'navigate' && /\/ingilizce\/?$/.test(url.pathname) && url.searchParams.get('ogretmen') !== '1'))) {
     const page = r.mode === 'navigate';
     const bucket = page ? SAYFA : KAYNAK;

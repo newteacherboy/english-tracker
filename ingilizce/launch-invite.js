@@ -4,6 +4,7 @@
  if(!window.HTMLDialogElement?.prototype.showModal)return;
  const DAY=86400000;
  const descriptions={
+  'papi-rush':'20 haritada trenlerden kaç, doğru kelimenin olduğu şeride geç ve altınları topla!',
   'papi-maden':'Vagona atla, köstebeği geç! Soru kutularını yakala, İngilizce soruları çöz ve güç kazan.',
   'papi-kristal':'Kulelerini kur, soru sandıklarını aç ve Papi ile kristali koru!',
   'papi-okcu':'50 ayrı manzara, tek hedef! Sarı merkezi vur ve İngilizce sorusunu doğru yanıtla.',
@@ -18,7 +19,7 @@
   papizzleActivity:'Parçaları birleştir, resmi tamamla ve kelimeleri keşfet!',
   premiumWordMatchActivity:'İngilizce kelimeleri anlamlarıyla eşleştir ve hızını sınayarak ilerle!'
  };
- const rewards={'papi-maden':[300,100],'papi-kristal':[300,100],'papi-okcu':[300,100],'papi-kusatma':[300,50]};
+ const rewards={'papi-rush':[300,100],'papi-maden':[300,100],'papi-kristal':[300,100],'papi-okcu':[300,100],'papi-kusatma':[300,50]};
  function rotation(games,seen,now,known){
   const added=g=>!!known&&!known.includes(g.id);
   const rank=g=>seen[g.id]||0;
