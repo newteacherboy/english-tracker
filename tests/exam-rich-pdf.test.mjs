@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {buildRichPdf,encodeJpegPdf} from '../ingilizce/exam-rich-pdf.mjs';
+import {buildRichPdf,buildCustomWrittenPdf,encodeJpegPdf} from '../ingilizce/exam-rich-pdf.mjs';
 const codes=['ENG.5.1.R1','ENG.5.1.R2','ENG.5.1.R3','ENG.5.1.R4','ENG.5.1.R5'];
 const distribution=Object.fromEntries(codes.map(c=>[c,1]));
 const bank={term:1,exam:2,scenarios:{5:{1:distribution}},groups:codes.flatMap((code,i)=>['A','B'].map(version=>({id:i+version,grade:5,code,version,level:'Orta',points:20,title:'Fixture title',kind:'read',source:{type:'text',text:'Türkçe ğüşıöç İ'},items:Array.from({length:4},()=>({prompt:'Fixture question',answer:'KEY_SECRET',points:5}))})))};
@@ -24,4 +24,17 @@ test('PDF xref points to the correct object offsets',async()=>{
 test('A4 PDF has footer brand on each page and no header brand',async()=>{
  const a=[];await buildRichPdf(bank,selected,{},false,{createCanvas:mockCanvas(a),loadImage:async()=>({})});
  assert(a.includes('dijimedu.com - AppStore/Playstore'));assert(!a.some(x=>/DIJIMEDU|DijiMedu/.test(x)));
+});
+test('Custom written PDF renders rich student sheet and answer key separately',async()=>{
+ const studentDraw=[],keyDraw=[];
+ const base={grade:'5',exam:'2',scenario:'1',version:'A',purpose:'Yazılı provası',customCounts:false,school:'Atatürk Ortaokulu',author:'Mert Öğretmen',rows:[{code:'ENG.5.1.R1',theme:'School Life',points:50,prompt:'Day | Club\nMonday | Art\nWhere does the club meet?',answer:'SECRET_ANSWER',criteria:'Doğru bilgi;Tam cümle',lines:3},{code:'ENG.5.1.W1',theme:'Classroom Life',points:50,prompt:'Write two rules.',answer:'RULE_SECRET',criteria:'İçerik;Dil bilgisi',lines:7}]};
+ const sPdf=await buildCustomWrittenPdf({...base,key:false},{createCanvas:mockCanvas(studentDraw),loadImage:async()=>({})});
+ const kPdf=await buildCustomWrittenPdf({...base,key:true},{createCanvas:mockCanvas(keyDraw),loadImage:async()=>({})});
+ assert.equal(sPdf.type,'application/pdf');assert.equal(kPdf.type,'application/pdf');
+ assert.ok(studentDraw.some(t=>t.includes('Toplam: ___ / 100')));
+ assert.ok(studentDraw.some(t=>t.includes('School Life')));
+ assert.ok(!studentDraw.some(t=>t.includes('SECRET_ANSWER')));
+ assert.ok(keyDraw.some(t=>t.includes('SECRET_ANSWER')));
+ assert.ok(keyDraw.some(t=>t.includes('Değerlendirme ölçütü')));
+ assert.ok(studentDraw.includes('dijimedu.com - AppStore/Playstore'));
 });
