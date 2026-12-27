@@ -1,4 +1,4 @@
-/* Diji-Medu Öğretmen Premium Pro — 2026-2027 İngilizce Yıllık Planlar & Haftalık Kazanımlar (Modern Mobil Tasarım) */
+/* Diji-Medu Öğretmen Premium Pro — 2026-2027 Yıllık Plan & Haftalık Kazanım Rehberi (Özgün 3D Papi Tasarımı) */
 (function (global) {
   'use strict';
 
@@ -10,49 +10,19 @@
   const DAY_NAMES = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
   const DAY_LONG = ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi', 'Pazar'];
 
-  // Distinct pastel book palette for Grades 2..12
-  const GRADE_COLORS = {
-    2:  { main: '#14b8a6', dark: '#0f766e', bg: '#f0fdfa', bd: '#ccfbf1', tag: 'Maarif' },
-    3:  { main: '#eab308', dark: '#a16207', bg: '#fefce8', bd: '#fef08a', tag: 'Maarif' },
-    4:  { main: '#2563eb', dark: '#1d4ed8', bg: '#eff6ff', bd: '#dbeafe', tag: 'MEB' },
-    5:  { main: '#9333ea', dark: '#7e22ce', bg: '#faf5ff', bd: '#f3e8ff', tag: 'Maarif' },
-    6:  { main: '#ec4899', dark: '#be185d', bg: '#fdf2f8', bd: '#fce7f3', tag: 'Maarif' },
-    7:  { main: '#16a34a', dark: '#15803d', bg: '#f0fdf4', bd: '#dcfce7', tag: 'MEB' },
-    8:  { main: '#f97316', dark: '#c2410c', bg: '#fff7ed', bd: '#ffedd5', tag: 'LGS·DYK' },
-    9:  { main: '#4f46e5', dark: '#3730a3', bg: '#eef2ff', bd: '#e0e7ff', tag: 'Maarif' },
-    10: { main: '#b45309', dark: '#92400e', bg: '#fffbeb', bd: '#fde68a', tag: 'Maarif' },
-    11: { main: '#0284c7', dark: '#0369a1', bg: '#f0f9ff', bd: '#e0f2fe', tag: 'YDT·DYK' },
-    12: { main: '#64748b', dark: '#334155', bg: '#f8fafc', bd: '#e2e8f0', tag: 'YDT·DYK' },
+  const GRADE_META = {
+    2:  { level: 'ilkokul', sub: 'İlkokul', badges: ['Maarif', 'BEP'], accent: '#7c3aed' },
+    3:  { level: 'ilkokul', sub: 'İlkokul', badges: ['Maarif', 'BEP'], accent: '#7c3aed' },
+    4:  { level: 'ilkokul', sub: 'İlkokul', badges: ['MEB', 'BEP'], accent: '#2563eb' },
+    5:  { level: 'ortaokul', sub: 'Ortaokul', badges: ['Maarif', 'Seçmeli', 'BEP'], accent: '#7c3aed' },
+    6:  { level: 'ortaokul', sub: 'Ortaokul', badges: ['Maarif', 'Seçmeli', 'BEP'], accent: '#7c3aed' },
+    7:  { level: 'ortaokul', sub: 'Ortaokul', badges: ['MEB', 'Seçmeli', 'BEP'], accent: '#0d9488' },
+    8:  { level: 'ortaokul', sub: 'Ortaokul · LGS', badges: ['MEB', 'Seçmeli', 'DYK', 'BEP'], accent: '#ea580c' },
+    9:  { level: 'lise', sub: 'Lise', badges: ['Maarif', 'BEP'], accent: '#6d28d9' },
+    10: { level: 'lise', sub: 'Lise', badges: ['Maarif', 'BEP'], accent: '#6d28d9' },
+    11: { level: 'lise', sub: 'Lise · YDT', badges: ['MEB', 'DYK', 'BEP'], accent: '#0284c7' },
+    12: { level: 'lise', sub: 'Lise · YDT', badges: ['MEB', 'DYK', 'BEP'], accent: '#0284c7' },
   };
-
-  const ICONS = {
-    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
-    bell: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
-    star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    starFill: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
-    more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>',
-    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>',
-    chevLeft: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>',
-    chevRight: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>',
-    chevDown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>',
-    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>',
-    cal: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>',
-    folder: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>',
-    theme: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
-    target: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>',
-    clip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>',
-    hour: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 22h14M5 2h14M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>',
-    pen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>',
-  };
-
-  function bookSvg(main, dark) {
-    return `<svg class="dm-ap-book-svg" viewBox="0 0 40 40" fill="none">
-      <rect x="8" y="4" width="24" height="32" rx="4" fill="${main}"/>
-      <path d="M8 8a4 4 0 0 1 4-4h3v32h-3a4 4 0 0 1-4-4V8z" fill="${dark}" opacity=".35"/>
-      <rect x="11" y="29" width="21" height="5" rx="2" fill="#ffffff" opacity=".88"/>
-      <path d="M24 4h5v9l-2.5-2-2.5 2V4z" fill="#fb923c"/>
-    </svg>`;
-  }
 
   let datasetPromise = null;
   function loadDataset() {
@@ -120,6 +90,11 @@
     return n;
   }
 
+  function splitOutcomeCode(str) {
+    const m = String(str || '').trim().match(/^((?:ENG|E|DYK|BEP)\.[0-9A-Za-z.]+)[:.\s]+(.*)$/);
+    return m ? [m[1], m[2]] : ['', str];
+  }
+
   // =========================================================================
   // MAIN STUDIO VIEW: window.DMAnnualPlansStudio
   // =========================================================================
@@ -145,13 +120,12 @@
     const today = todayTR();
     const holidayMap = new Map((data.holidays || []).map(h => [h.date, h.name]));
 
-    // Navigation state: 'home' | 'detail' | 'favorites' | 'schedule' | 'downloads' | 'calendar'
-    let screen = 'home';
+    let screen = 'home'; // 'home' | 'detail' | 'schedule' | 'downloads' | 'calendar'
+    let levelFilter = 'all'; // 'all' | 'ilkokul' | 'ortaokul' | 'lise'
     let selectedGrade = 8;
     let selectedPlanId = '8-normal';
-    let selectedWeekIdx = 0;
-    let openAcc = new Set(['notebook']); // Default open: Defter Özeti
-    let editingNote = false;
+    let selectedWeekIdx = findWeekIndexForDate(byId.get(selectedPlanId) || plans[0], today);
+    let innerTab = 'outcomes'; // 'outcomes' | 'lang' | 'tasks'
     let homeSearch = '';
 
     const favs = new Set(readJson(FAVS_LS_KEY, []));
@@ -174,7 +148,7 @@
         if (res?.ok && res.prefs) {
           prefs = Object.assign({ popup_enabled: false, push_enabled: false, notify_time: '08:00', schedule: [] }, res.prefs);
           writeJson(PREFS_LS_KEY, prefs);
-          if (active() && screen === 'schedule') render();
+          if (active() && (screen === 'schedule' || screen === 'home')) render();
         }
       }).catch(() => {});
     }
@@ -187,10 +161,8 @@
       const list = plansForGrade(g);
       selectedPlanId = (pid && byId.has(pid)) ? pid : (list[0]?.id || plans[0].id);
       selectedWeekIdx = findWeekIndexForDate(byId.get(selectedPlanId), today);
-      editingNote = false;
       screen = 'detail';
       render();
-      app.scrollIntoView({ behavior: 'instant', block: 'start' });
     }
 
     function openPlanWeek(pid, wIdx) {
@@ -199,7 +171,6 @@
       selectedGrade = p.grade;
       selectedPlanId = p.id;
       selectedWeekIdx = Math.max(0, Math.min(wIdx, p.weeks.length - 1));
-      editingNote = false;
       screen = 'detail';
       render();
     }
@@ -221,6 +192,21 @@
       document.body.append(bd);
     }
 
+    function openWeekJumper(plan) {
+      openSheet(`${plan.grade}. Sınıf · Hafta Seç`, `${plan.typeLabel} (${plan.weeks.length} Hafta)`, (box, close) => {
+        plan.weeks.forEach((w, i) => {
+          const b = el('button', 'dm-ap-sheet-row' + (i === selectedWeekIdx ? ' active' : '') + (w.isHoliday ? ' hol' : ''));
+          b.type = 'button';
+          b.append(
+            el('span', '', `${w.isHoliday ? '🏖️ Tatil' : w.weekNo + '. Hafta'} · ${w.dateLabel}`),
+            el('small', '', (w.theme || '').slice(0, 28))
+          );
+          b.onclick = () => { selectedWeekIdx = i; close(); render(); };
+          box.append(b);
+        });
+      });
+    }
+
     function render() {
       if (!active()) return;
       app.replaceChildren();
@@ -230,88 +216,109 @@
 
       if (screen === 'home') renderHome(body);
       else if (screen === 'detail') renderDetail(body);
-      else if (screen === 'favorites') renderFavorites(body);
       else if (screen === 'schedule') renderSchedule(body);
       else if (screen === 'downloads') renderDownloads(body);
       else if (screen === 'calendar') renderCalendar(body);
 
-      renderBottomNav();
+      renderDock();
     }
 
     function renderHeader() {
       const hdr = el('header', 'dm-ap-header');
-      const leftBtn = el('button', 'dm-ap-icon-btn');
-      leftBtn.type = 'button';
-      leftBtn.innerHTML = ICONS.back;
-      leftBtn.title = screen === 'home' ? 'İçerik Oluştur\'a Dön' : 'Geri';
-      leftBtn.onclick = () => {
+      const backBtn = el('button', 'dm-ap-icon-btn', '←');
+      backBtn.type = 'button';
+      backBtn.onclick = () => {
         if (screen === 'detail' || screen === 'calendar') { screen = 'home'; render(); }
         else { closed = true; onBack?.(); }
       };
 
-      let centerEl;
-      const rightBox = el('div', 'dm-ap-header-actions');
+      const center = el('div', 'dm-ap-header-center');
+      const right = el('div', 'dm-ap-header-right');
 
       if (screen === 'detail') {
         const plan = byId.get(selectedPlanId) || plans[0];
-        centerEl = el('div', 'dm-ap-header-title', `${plan.grade}. Sınıf · ${plan.typeLabel}`);
+        center.append(
+          el('strong', '', `${plan.grade}. Sınıf · İngilizce`),
+          el('span', '', `${plan.typeLabel} · ${plan.weeklyHours} Saat`)
+        );
         const isFav = favs.has(plan.id);
-        const favBtn = el('button', 'dm-ap-icon-btn');
-        favBtn.type = 'button';
-        favBtn.title = isFav ? 'Favorilerden Çıkar' : 'Favorilere Ekle';
-        favBtn.innerHTML = isFav ? ICONS.starFill : ICONS.star;
-        favBtn.onclick = () => {
+        const fBtn = el('button', 'dm-ap-icon-btn' + (isFav ? ' fav-on' : ''), isFav ? '★' : '☆');
+        fBtn.type = 'button';
+        fBtn.title = isFav ? 'Favorilerden çıkar' : 'Favorilere ekle';
+        fBtn.onclick = () => {
           if (favs.has(plan.id)) favs.delete(plan.id); else favs.add(plan.id);
           writeJson(FAVS_LS_KEY, Array.from(favs));
           render();
         };
-
-        const moreBtn = el('button', 'dm-ap-icon-btn');
-        moreBtn.type = 'button';
-        moreBtn.title = 'İndir ve Seçenekler';
-        moreBtn.innerHTML = ICONS.more;
-        moreBtn.onclick = () => openSheet(plan.title, 'Yıllık Plan İşlemleri', (box, close) => {
-          const items = [
-            ['📄 Word (.docx) Olarak İndir', () => { close(); global.DMAnnualPlansExport?.downloadDocx(plan, meta); }],
-            ['🖨️ Yazdır / PDF Olarak Kaydet', () => { close(); global.DMAnnualPlansExport?.printPlan(plan, meta); }],
-            ['⚙️ Okul / Öğretmen Bilgilerini Düzenle', () => { close(); screen = 'downloads'; render(); }],
-            ['📆 Bu Haftaya Dön', () => { close(); selectedWeekIdx = findWeekIndexForDate(plan, today); render(); }],
-            ['📋 Tüm Haftaları Listele', () => { close(); openWeekJumper(plan); }],
-          ];
-          items.forEach(([lbl, fn]) => {
-            const b = el('button', 'dm-ap-sheet-row', lbl);
-            b.type = 'button'; b.onclick = fn; box.append(b);
-          });
+        const dlBtn = el('button', 'dm-ap-head-cta', '📥 İndir');
+        dlBtn.type = 'button';
+        dlBtn.onclick = () => openSheet(plan.title, 'Word (.docx) veya PDF İndir', (box, close) => {
+          const b1 = el('button', 'dm-ap-sheet-row', '📄 Word (.docx) Olarak İndir');
+          b1.type = 'button'; b1.onclick = () => { close(); global.DMAnnualPlansExport?.downloadDocx(plan, meta); };
+          const b2 = el('button', 'dm-ap-sheet-row', '🖨️ Yazdır / PDF Olarak Kaydet');
+          b2.type = 'button'; b2.onclick = () => { close(); global.DMAnnualPlansExport?.printPlan(plan, meta); };
+          const b3 = el('button', 'dm-ap-sheet-row', '⚙️ Okul / Öğretmen / Müdür Bilgilerini Düzenle');
+          b3.type = 'button'; b3.onclick = () => { close(); screen = 'downloads'; render(); };
+          box.append(b1, b2, b3);
         });
-        rightBox.append(favBtn, moreBtn);
+        right.append(fBtn, dlBtn);
       } else {
-        centerEl = el('div', 'dm-ap-brand-title');
-        centerEl.append(
-          el('strong', '', 'diji-medu'),
-          el('span', '', 'KAZANIM CEP\'TE · 2026-2027')
-        );
-        const bellBtn = el('button', 'dm-ap-icon-btn');
+        const titleMap = {
+          home: ['Diji-Medu Öğretmen Pro', '2026–2027 Yıllık Plan Rehberi'],
+          schedule: ['Ders Programım & Bildirimler', 'Haftalık Hatırlatma Ayarları'],
+          downloads: ['Word (.docx) & PDF Merkezi', 'Okulunuza Özel Yıllık Planlar'],
+          calendar: ['2026–2027 MEB İş Takvimi', 'Resmî Tatiller & Belirli Günler'],
+        }[screen] || ['Diji-Medu', 'Yıllık Planlar'];
+        center.append(el('strong', '', titleMap[0]), el('span', '', titleMap[1]));
+
+        const bellBtn = el('button', 'dm-ap-icon-btn', '🔔');
         bellBtn.type = 'button';
         bellBtn.title = 'Ders Programım & Bildirimler';
-        bellBtn.innerHTML = ICONS.bell;
         bellBtn.onclick = () => { screen = 'schedule'; render(); };
-        rightBox.append(bellBtn);
+        right.append(bellBtn);
       }
 
-      hdr.append(leftBtn, centerEl, rightBox);
+      hdr.append(backBtn, center, right);
       app.append(hdr);
     }
 
     // -----------------------------------------------------------------------
-    // SCREEN 1: ANA SAYFA (4-Column Book Grid + Search + Bu Hafta)
+    // 1. HOME SCREEN (3D Papi Hero + Search + Kademe Bento + Bugünkü Derslerim)
     // -----------------------------------------------------------------------
     function renderHome(body) {
-      // Search bar
+      const refPlan = byId.get('8-normal') || plans[0];
+      const curW = refPlan.weeks[findWeekIndexForDate(refPlan, today)];
+
+      // 3D Papi Hero Card
+      const hero = el('div', 'dm-ap-papi-hero');
+      const copy = el('div', 'dm-ap-papi-copy');
+      const statusText = holidayMap.has(today)
+        ? `🏖️ ${holidayMap.get(today)}`
+        : (curW.isHoliday ? `🏖️ ${curW.holidayName}` : `${curW.weekNo}. Eğitim Haftası`);
+      copy.append(
+        el('span', 'dm-ap-hero-pill', statusText),
+        el('h2', '', 'Hangi sınıfın haftasına bakıyoruz?'),
+        el('p', '', `${curW.dateLabel} · ${plans.length} hazır MEB, Maarif, Seçmeli, DYK ve BEP planı`)
+      );
+      const hBtn = el('button', 'dm-ap-hero-btn', 'Bu Haftayı Aç →');
+      hBtn.type = 'button';
+      hBtn.onclick = () => openGrade(selectedGrade, selectedPlanId);
+      copy.append(hBtn);
+
+      const papiImg = document.createElement('img');
+      papiImg.className = 'dm-ap-papi-img';
+      papiImg.src = 'ders-vadi/papi-kitap.png';
+      papiImg.alt = 'Diji-Medu 3D Papi';
+      papiImg.onerror = () => { papiImg.src = 'discovery-assets/papi-merhaba.webp'; };
+      hero.append(copy, papiImg);
+      body.append(hero);
+
+      // Search
       const sWrap = el('div', 'dm-ap-search-wrap');
-      sWrap.innerHTML = ICONS.search;
+      sWrap.append(el('span', 'dm-ap-search-ico', '🔍'));
       const sInp = el('input', 'dm-ap-search');
       sInp.type = 'search';
-      sInp.placeholder = 'Plan, ünite, DYK veya kazanım ara...';
+      sInp.placeholder = 'Ünite, kazanım, DYK veya BEP ara...';
       sInp.value = homeSearch;
       const resBox = el('div', 'dm-ap-search-results');
       resBox.hidden = true;
@@ -334,17 +341,14 @@
           if (hits.length >= 12) break;
         }
         resBox.replaceChildren();
-        if (!hits.length) {
-          resBox.append(el('div', 'dm-ap-search-hit', 'Eşleşen plan veya ünite bulunamadı.'));
-        } else {
-          hits.forEach(h => {
-            const b = el('button', 'dm-ap-search-hit');
-            b.type = 'button';
-            b.append(el('strong', '', `${h.p.grade}. Sınıf · ${h.p.typeLabel}`), el('small', '', h.sub));
-            b.onclick = () => openPlanWeek(h.p.id, h.wIdx);
-            resBox.append(b);
-          });
-        }
+        if (!hits.length) resBox.append(el('div', 'dm-ap-search-hit', 'Eşleşen plan veya ünite bulunamadı.'));
+        else hits.forEach(h => {
+          const b = el('button', 'dm-ap-search-hit');
+          b.type = 'button';
+          b.append(el('strong', '', `${h.p.grade}. Sınıf · ${h.p.typeLabel}`), el('small', '', h.sub));
+          b.onclick = () => openPlanWeek(h.p.id, h.wIdx);
+          resBox.append(b);
+        });
         resBox.hidden = false;
       };
       sInp.oninput = () => { homeSearch = sInp.value; updateSearch(); };
@@ -352,99 +356,83 @@
       body.append(sWrap);
       if (homeSearch.trim().length >= 2) updateSearch();
 
-      // Section: Hızlı Kazanım Görüntüle
-      const sh1 = el('div', 'dm-ap-sec-head');
-      sh1.append(el('h3', '', 'Hızlı Kazanım Görüntüle'));
-      const allBtn = el('button', 'dm-ap-link-btn', 'İndir / Word >');
-      allBtn.type = 'button';
-      allBtn.onclick = () => { screen = 'downloads'; render(); };
-      sh1.append(allBtn);
-      body.append(sh1);
+      // Kademe Filter + Bento Grade Grid
+      const sh = el('div', 'dm-ap-sec-head');
+      sh.append(el('h3', '', 'Sınıf Seçin'));
+      const calLink = el('button', 'dm-ap-link', '📅 İş Takvimi & Tatiller →');
+      calLink.type = 'button'; calLink.onclick = () => { screen = 'calendar'; render(); };
+      sh.append(calLink);
+      body.append(sh);
 
-      const grid = el('div', 'dm-ap-grade-grid');
-      for (let g = 2; g <= 12; g++) {
-        const pal = GRADE_COLORS[g];
-        const tile = el('button', 'dm-ap-grade-tile');
-        tile.type = 'button';
-        tile.style.setProperty('--tile-bg', pal.bg);
-        tile.style.setProperty('--tile-bd', pal.bd);
-        tile.innerHTML = bookSvg(pal.main, pal.dark);
-        tile.append(el('strong', '', `${g}. Sınıf`), el('span', 'dm-ap-grade-tag', pal.tag));
-        tile.onclick = () => openGrade(g);
-        grid.append(tile);
-      }
-      body.append(grid);
-
-      // Section: Bu Hafta
-      const refPlan = byId.get('8-normal') || plans[0];
-      const curW = refPlan.weeks[findWeekIndexForDate(refPlan, today)];
-      const sh2 = el('div', 'dm-ap-sec-head');
-      sh2.append(el('h3', '', 'Bu Hafta'));
-      const calBtn = el('button', 'dm-ap-link-btn', 'İş Takvimi >');
-      calBtn.type = 'button';
-      calBtn.onclick = () => { screen = 'calendar'; render(); };
-      sh2.append(calBtn);
-      body.append(sh2);
-
-      const tw = el('button', 'dm-ap-thisweek-card');
-      tw.type = 'button';
-      const ic = el('div', 'dm-ap-soft-icon'); ic.innerHTML = ICONS.cal;
-      const inf = el('div', 'dm-ap-thisweek-info');
-      const titleText = holidayMap.has(today)
-        ? `🏖️ ${holidayMap.get(today)}`
-        : (curW.isHoliday ? `🏖️ ${curW.holidayName}` : `${curW.weekNo}. eğitim haftası`);
-      inf.append(el('strong', '', titleText), el('small', '', `${curW.dateLabel} · 2026–2027 MEB Takvimi`));
-      const arr = el('span', 'dm-ap-chev'); arr.innerHTML = ICONS.chevRight;
-      tw.append(ic, inf, arr);
-      tw.onclick = () => { screen = 'calendar'; render(); };
-      body.append(tw);
-
-      // Quick teacher schedule shortcut if configured
-      if (prefs.schedule?.length) {
-        const sh3 = el('div', 'dm-ap-sec-head');
-        sh3.append(el('h3', '', 'Derslerim (Hızlı Erişim)'));
-        const editSch = el('button', 'dm-ap-link-btn', 'Düzenle >');
-        editSch.type = 'button'; editSch.onclick = () => { screen = 'schedule'; render(); };
-        sh3.append(editSch);
-        body.append(sh3);
-
-        prefs.schedule.slice(0, 4).forEach(item => {
-          const p = byId.get(item.planId);
-          if (!p) return;
-          const w = p.weeks[findWeekIndexForDate(p, today)];
-          const row = el('button', 'dm-ap-thisweek-card');
-          row.type = 'button';
-          const ic2 = el('div', 'dm-ap-soft-icon'); ic2.innerHTML = ICONS.theme;
-          const inf2 = el('div', 'dm-ap-thisweek-info');
-          inf2.append(
-            el('strong', '', item.label ? `${item.label} · ${p.grade}. Sınıf ${p.typeLabel}` : p.title),
-            el('small', '', `${w.weekNo ? w.weekNo + '. Hafta · ' : ''}${w.theme}`)
-          );
-          const arr2 = el('span', 'dm-ap-chev'); arr2.innerHTML = ICONS.chevRight;
-          row.append(ic2, inf2, arr2);
-          row.onclick = () => openGrade(p.grade, p.id);
-          body.append(row);
-        });
-      }
-    }
-
-    // -----------------------------------------------------------------------
-    // SCREEN 2: PLAN DETAY (3-Card Week Carousel + Accordion + Not Ekle FAB)
-    // -----------------------------------------------------------------------
-    function openWeekJumper(plan) {
-      openSheet(`${plan.grade}. Sınıf · Hafta Seç`, `${plan.typeLabel} (${plan.weeks.length} Hafta)`, (box, close) => {
-        plan.weeks.forEach((w, i) => {
-          const b = el('button', 'dm-ap-sheet-row' + (i === selectedWeekIdx ? ' active' : '') + (w.isHoliday ? ' hol' : ''));
-          b.type = 'button';
-          const left = el('span', '', `${w.isHoliday ? '🏖️ Tatil' : w.weekNo + '. Hafta'} · ${w.dateLabel}`);
-          const right = el('small', '', (w.theme || '').slice(0, 28));
-          b.append(left, right);
-          b.onclick = () => { selectedWeekIdx = i; close(); render(); };
-          box.append(b);
-        });
+      const lp = el('div', 'dm-ap-pills');
+      [['all', 'Tümü (2–12)'], ['ilkokul', 'İlkokul (2–4)'], ['ortaokul', 'Ortaokul (5–8)'], ['lise', 'Lise (9–12)']].forEach(([k, lbl]) => {
+        const b = el('button', 'dm-ap-pill' + (levelFilter === k ? ' active' : ''), lbl);
+        b.type = 'button'; b.onclick = () => { levelFilter = k; render(); };
+        lp.append(b);
       });
+      body.append(lp);
+
+      const bento = el('div', 'dm-ap-bento');
+      for (let g = 2; g <= 12; g++) {
+        const gm = GRADE_META[g];
+        if (levelFilter !== 'all' && gm.level !== levelFilter) continue;
+        const card = el('button', 'dm-ap-grade-card');
+        card.type = 'button';
+        const top = el('div', 'dm-ap-grade-top');
+        const num = el('span', 'dm-ap-grade-num', `${g}.`);
+        num.style.color = gm.accent;
+        top.append(num, el('span', 'dm-ap-grade-sinif', 'Sınıf'));
+
+        const bot = el('div');
+        bot.append(el('div', 'dm-ap-grade-sub', gm.sub));
+        const br = el('div', 'dm-ap-badge-row');
+        gm.badges.forEach(t => br.append(el('span', 'dm-ap-mini-badge', t)));
+        bot.append(br);
+
+        card.append(top, bot);
+        card.onclick = () => openGrade(g);
+        bento.append(card);
+      }
+      body.append(bento);
+
+      // Quick access: Favoriler or Derslerim
+      const quickItems = [];
+      (prefs.schedule || []).forEach(s => {
+        const p = byId.get(s.planId);
+        if (p) quickItems.push({ p, label: s.label ? `${s.label} · ${p.grade}. Sınıf ${p.typeLabel}` : p.title });
+      });
+      favs.forEach(fid => {
+        if (quickItems.some(q => q.p.id === fid)) return;
+        const p = byId.get(fid);
+        if (p) quickItems.push({ p, label: `★ ${p.grade}. Sınıf · ${p.typeLabel}` });
+      });
+
+      if (quickItems.length) {
+        const qCard = el('div', 'dm-ap-card');
+        const qh = el('div', 'dm-ap-sec-head');
+        qh.append(el('h3', '', '📌 Derslerim & Favorilerim'));
+        const ed = el('button', 'dm-ap-link', 'Programı Düzenle');
+        ed.type = 'button'; ed.onclick = () => { screen = 'schedule'; render(); };
+        qh.append(ed);
+        qCard.append(qh);
+
+        quickItems.slice(0, 5).forEach(({ p, label }) => {
+          const w = p.weeks[findWeekIndexForDate(p, today)];
+          const row = el('button', 'dm-ap-quick-row');
+          row.type = 'button';
+          const left = el('div');
+          left.append(el('strong', '', label), el('small', '', `${w.weekNo ? w.weekNo + '. Hafta · ' : ''}${w.theme}`));
+          row.append(left, el('span', 'dm-ap-quick-tag', 'Defter →'));
+          row.onclick = () => openGrade(p.grade, p.id);
+          qCard.append(row);
+        });
+        body.append(qCard);
+      }
     }
 
+    // -----------------------------------------------------------------------
+    // 2. DETAIL SCREEN (Timeline + Always-Visible Defter + 3-Tab Guide + Papi Tip)
+    // -----------------------------------------------------------------------
     function renderDetail(body) {
       const plan = byId.get(selectedPlanId) || plans[0];
       const gradePlans = plansForGrade(plan.grade);
@@ -453,16 +441,15 @@
       const todayIdx = findWeekIndexForDate(plan, today);
       const week = weeks[curIdx];
 
-      // Plan Type Pills (Normal / Maarif / Seçmeli / DYK 1 Eyl / DYK 14 Eyl / BEP)
+      // Plan type pills
       if (gradePlans.length > 1) {
-        const strip = el('div', 'dm-ap-type-strip');
+        const strip = el('div', 'dm-ap-pills');
         gradePlans.forEach(p => {
-          const b = el('button', 'dm-ap-type-chip' + (p.id === plan.id ? ' active' : ''), p.typeLabel);
+          const b = el('button', 'dm-ap-pill' + (p.id === plan.id ? ' active' : ''), p.typeLabel);
           b.type = 'button';
           b.onclick = () => {
             selectedPlanId = p.id;
             selectedWeekIdx = findWeekIndexForDate(p, today);
-            editingNote = false;
             render();
           };
           strip.append(b);
@@ -470,52 +457,46 @@
         body.append(strip);
       }
 
-      // 3-Card Week Carousel + Progress Bar
-      const car = el('div', 'dm-ap-carousel-card');
-      const row = el('div', 'dm-ap-carousel-row');
+      // Diji-Medu Timeline Week Selector
+      const tl = el('div', 'dm-ap-timeline');
+      const tlTop = el('div', 'dm-ap-tl-top');
+      tlTop.append(el('span', 'dm-ap-tl-month', `${(week.month || '').toUpperCase()} · ${plan.academicYear}`));
+      const tlAct = el('div', 'dm-ap-tl-actions');
+      if (curIdx !== todayIdx) {
+        const tb = el('button', 'dm-ap-tl-chip', 'Bu Hafta');
+        tb.type = 'button'; tb.onclick = () => { selectedWeekIdx = todayIdx; render(); };
+        tlAct.append(tb);
+      }
+      const jmp = el('button', 'dm-ap-tl-chip', `${curIdx + 1} / ${weeks.length} ▾`);
+      jmp.type = 'button'; jmp.onclick = () => openWeekJumper(plan);
+      tlAct.append(jmp);
+      tlTop.append(tlAct);
 
-      const prevArrow = el('button', 'dm-ap-nav-circle');
-      prevArrow.type = 'button'; prevArrow.innerHTML = ICONS.chevLeft;
-      prevArrow.disabled = curIdx <= 0;
-      prevArrow.onclick = () => { selectedWeekIdx = Math.max(0, curIdx - 1); editingNote = false; render(); };
+      const tlMain = el('div', 'dm-ap-tl-main');
+      const prev = el('button', 'dm-ap-tl-nav', '‹');
+      prev.type = 'button'; prev.disabled = curIdx <= 0;
+      prev.onclick = () => { selectedWeekIdx = Math.max(0, curIdx - 1); render(); };
 
-      const makeWeekTile = (idx, isCenter) => {
-        if (idx < 0 || idx >= weeks.length) return el('div', 'dm-ap-wcard is-empty');
-        const w = weeks[idx];
-        const shortDate = (w.dateLabel || '').replace(/\s*202[67]/g, '');
-        const b = el('button', 'dm-ap-wcard' + (isCenter ? ' is-active' : '') + (w.isHoliday ? ' is-holiday' : ''));
-        b.type = 'button';
-        b.append(
-          el('strong', '', w.isHoliday ? 'Tatil' : `${w.weekNo}. Hafta`),
-          el('small', '', shortDate)
-        );
-        if (!isCenter && idx < todayIdx && !w.isHoliday) {
-          b.append(el('span', 'dm-ap-done-dot', '✓'));
-        }
-        b.onclick = () => {
-          if (isCenter) openWeekJumper(plan);
-          else { selectedWeekIdx = idx; editingNote = false; render(); }
-        };
-        return b;
-      };
+      const mid = el('div', 'dm-ap-tl-center');
+      mid.onclick = () => openWeekJumper(plan);
+      const shortDate = (week.dateLabel || '').replace(/\s*202[67]/g, '');
+      mid.append(
+        el('strong', '', week.isHoliday ? `🏖️ ${week.holidayName || 'Tatil'}` : `${week.weekNo}. Hafta · ${shortDate}`),
+        el('small', '', week.theme || '')
+      );
 
-      const nextArrow = el('button', 'dm-ap-nav-circle');
-      nextArrow.type = 'button'; nextArrow.innerHTML = ICONS.chevRight;
-      nextArrow.disabled = curIdx >= weeks.length - 1;
-      nextArrow.onclick = () => { selectedWeekIdx = Math.min(weeks.length - 1, curIdx + 1); editingNote = false; render(); };
+      const next = el('button', 'dm-ap-tl-nav', '›');
+      next.type = 'button'; next.disabled = curIdx >= weeks.length - 1;
+      next.onclick = () => { selectedWeekIdx = Math.min(weeks.length - 1, curIdx + 1); render(); };
+      tlMain.append(prev, mid, next);
 
-      row.append(prevArrow, makeWeekTile(curIdx - 1, false), makeWeekTile(curIdx, true), makeWeekTile(curIdx + 1, false), nextArrow);
-      car.append(row);
+      const bar = el('div', 'dm-ap-tl-bar');
+      const fill = el('div', 'dm-ap-tl-fill');
+      fill.style.width = `${Math.round(((curIdx + 1) / Math.max(1, weeks.length)) * 100)}%`;
+      bar.append(fill);
+      tl.append(tlTop, tlMain, bar);
+      body.append(tl);
 
-      const pct = Math.round(((curIdx + 1) / Math.max(1, weeks.length)) * 100);
-      const track = el('div', 'dm-ap-progress-track');
-      const fill = el('div', 'dm-ap-progress-fill');
-      fill.style.width = `${pct}%`;
-      track.append(fill);
-      car.append(track);
-      body.append(car);
-
-      // Holiday Week Banner OR Clean Accordion Stack
       if (week.isHoliday) {
         const hb = el('div', 'dm-ap-holiday-box');
         hb.append(
@@ -523,293 +504,188 @@
           el('div', '', `${week.month} · ${week.dateLabel} — Resmî/ara tatil haftasıdır, ders işlenmez.`)
         );
         if (week.specialDays?.length) {
-          const bgs = el('div', 'dm-ap-badges');
-          week.specialDays.forEach(sd => bgs.append(el('span', 'dm-ap-badge', `★ ${sd}`)));
-          hb.append(bgs);
+          const sp = el('div', 'dm-ap-specials');
+          week.specialDays.forEach(s => sp.append(el('span', 'dm-ap-sp-chip', `★ ${s}`)));
+          hb.append(sp);
         }
         body.append(hb);
-      } else {
-        const acc = el('div', 'dm-ap-accordion');
-
-        const addSection = (id, iconHtml, title, subtitle, renderContent) => {
-          const isOpen = openAcc.has(id);
-          const item = el('div', 'dm-ap-acc-item' + (isOpen ? ' open' : ''));
-          const head = el('button', 'dm-ap-acc-head');
-          head.type = 'button';
-          const ic = el('div', 'dm-ap-soft-icon'); ic.innerHTML = iconHtml;
-          const titles = el('div', 'dm-ap-acc-titles');
-          titles.append(el('strong', '', title), el('span', '', subtitle || 'Detayları görmek için dokunun'));
-          const chev = el('span', 'dm-ap-chev'); chev.innerHTML = ICONS.chevDown;
-          head.append(ic, titles, chev);
-          head.onclick = () => {
-            if (openAcc.has(id)) openAcc.delete(id); else openAcc.add(id);
-            render();
-          };
-          item.append(head);
-
-          if (isOpen) {
-            const bWrap = el('div', 'dm-ap-acc-body');
-            const inner = el('div', 'dm-ap-acc-inner');
-            renderContent(inner);
-            bWrap.append(inner);
-            item.append(bWrap);
-          }
-          acc.append(item);
-        };
-
-        // 1. Defter Özeti
-        addSection('notebook', ICONS.pen, 'Defter Özeti (Sınıf Defteri)', week.notebookSummary, inner => {
-          inner.append(el('div', '', week.notebookSummary || week.theme));
-          if (week.holidayName || week.specialDays?.length) {
-            const bgs = el('div', 'dm-ap-badges');
-            if (week.holidayName) bgs.append(el('span', 'dm-ap-badge', `⚠️ ${week.holidayName}`));
-            (week.specialDays || []).forEach(sd => bgs.append(el('span', 'dm-ap-badge', `★ ${sd}`)));
-            inner.append(bgs);
-          }
-          const cr = el('div', 'dm-ap-copy-row');
-          const cBtn = el('button', 'dm-ap-pill-btn', '📋 Defter Metnini Kopyala');
-          cBtn.type = 'button';
-          cBtn.onclick = () => copyText(week.notebookSummary || week.theme, cBtn);
-          const hrTag = el('span', 'dm-ap-pill-btn soft', `${week.hours} Ders Saati`);
-          cr.append(cBtn, hrTag);
-          inner.append(cr);
-        });
-
-        // 2. Theme / Unit
-        addSection('theme', ICONS.theme, 'Theme / Ünite', week.theme, inner => {
-          inner.append(el('strong', '', week.theme));
-          if (week.subThemes) inner.append(el('div', '', week.subThemes));
-        });
-
-        // 3. Language Skills and Learning Outcomes
-        const firstOut = (week.outcomes && week.outcomes[0]) ? week.outcomes[0].slice(0, 60) : 'Haftalık kazanımlar';
-        addSection('outcomes', ICONS.clip, 'Kazanımlar & Öğrenme Çıktıları', firstOut, inner => {
-          const ul = document.createElement('ul');
-          (week.outcomes || []).forEach(o => ul.append(el('li', '', o)));
-          inner.append(ul);
-        });
-
-        // 4. Functions, Vocabulary & Grammar
-        if (week.vocabulary || week.grammar) {
-          addSection('lang', ICONS.target, 'Kelimeler & Dil Bilgisi Yapıları', (week.grammar || week.vocabulary || '').slice(0, 60), inner => {
-            if (week.grammar) {
-              const g = el('div', ''); g.style.marginBottom = '8px';
-              g.append(el('strong', '', 'Dil Bilgisi / İfadeler: '), el('span', '', week.grammar));
-              inner.append(g);
-            }
-            if (week.vocabulary) {
-              const v = el('div', '');
-              v.append(el('strong', '', 'Hedef Kelimeler: '), el('span', '', week.vocabulary));
-              inner.append(v);
-            }
-          });
-        }
-
-        // 5. Suggested Contexts, Tasks & Assessment (+ Maarif SELS/Values)
-        if (week.activities || week.assessment || week.sels) {
-          addSection('tasks', ICONS.hour, 'Etkinlikler, Görevler & Ölçme', (week.activities || week.assessment || '').slice(0, 60), inner => {
-            if (week.activities) {
-              const a = el('div', ''); a.style.marginBottom = '6px';
-              a.append(el('strong', '', 'Etkinlikler: '), el('span', '', week.activities));
-              inner.append(a);
-            }
-            if (week.assessment && week.assessment !== week.activities) {
-              const s = el('div', ''); s.style.marginBottom = '6px';
-              s.append(el('strong', '', 'Ölçme: '), el('span', '', week.assessment));
-              inner.append(s);
-            }
-            if (week.sels) inner.append(el('div', '', `SELS: ${week.sels}`));
-            if (week.values) inner.append(el('div', '', `Değerler: ${week.values}`));
-            if (week.literacy) inner.append(el('div', '', `Okuryazarlık: ${week.literacy}`));
-          });
-        }
-
-        body.append(acc);
-      }
-
-      // Personal Weekly Note Card
-      const nKey = noteKey(plan.id, week.slot);
-      const savedNote = notes[nKey] || '';
-      const nCard = el('div', 'dm-ap-note-card');
-      const nIc = el('div', 'dm-ap-soft-icon'); nIc.innerHTML = ICONS.pen;
-      const nContent = el('div', ''); nContent.style.flex = '1';
-
-      if (editingNote) {
-        const ed = el('div', 'dm-ap-note-editor');
-        const ta = document.createElement('textarea');
-        ta.placeholder = 'Ör. 8/A sınıfında 2. saat tamamlandı, haftaya çalışma kâğıdı dağıtılacak...';
-        ta.value = savedNote;
-        const rowBtns = el('div', 'dm-ap-copy-row');
-        const saveN = el('button', 'dm-ap-pill-btn', 'Notu Kaydet');
-        saveN.type = 'button';
-        saveN.onclick = () => {
-          const val = ta.value.trim();
-          if (val) notes[nKey] = val; else delete notes[nKey];
-          writeJson(NOTES_LS_KEY, notes);
-          editingNote = false;
-          render();
-        };
-        const cancelN = el('button', 'dm-ap-pill-btn soft', 'Vazgeç');
-        cancelN.type = 'button';
-        cancelN.onclick = () => { editingNote = false; render(); };
-        rowBtns.append(saveN, cancelN);
-        ed.append(ta, rowBtns);
-        nContent.append(ed);
-      } else {
-        const pNote = el('p', savedNote ? 'has-note' : '', savedNote || 'Bu hafta ile ilgili kişisel notlarını ekleyebilirsin');
-        pNote.style.cursor = 'pointer';
-        pNote.onclick = () => { editingNote = true; render(); };
-        nContent.append(pNote);
-      }
-      nCard.append(nIc, nContent);
-      body.append(nCard);
-
-      // Bottom week indicator ("16 / 41 Hafta")
-      const wc = el('div', 'dm-ap-week-counter');
-      const dots = el('div', 'dm-ap-dots');
-      for (let d = 0; d < 5; d++) {
-        const activeDot = Math.min(4, Math.floor((curIdx / Math.max(1, weeks.length - 1)) * 4.99));
-        dots.append(el('span', d === activeDot ? 'active' : ''));
-      }
-      const cntBtn = el('button', '', `${curIdx + 1} / ${weeks.length} Hafta ▾`);
-      cntBtn.type = 'button';
-      cntBtn.onclick = () => openWeekJumper(plan);
-      wc.append(dots, cntBtn);
-      body.append(wc);
-
-      // Floating Green "Not Ekle" FAB
-      const fab = el('button', 'dm-ap-fab');
-      fab.type = 'button';
-      fab.innerHTML = `${ICONS.pen}<span>${savedNote ? 'Notu Düzenle' : 'Not Ekle'}</span>`;
-      fab.onclick = () => { editingNote = !editingNote; render(); };
-      app.append(fab);
-    }
-
-    // -----------------------------------------------------------------------
-    // SCREEN 3: FAVORİLER
-    // -----------------------------------------------------------------------
-    function renderFavorites(body) {
-      const sh = el('div', 'dm-ap-sec-head');
-      sh.append(el('h3', '', 'Favori Yıllık Planlarım'));
-      body.append(sh);
-
-      const favList = Array.from(favs).map(id => byId.get(id)).filter(Boolean);
-      if (!favList.length) {
-        const empty = el('div', 'dm-ap-card');
-        empty.append(
-          el('h4', '', 'Henüz favori plan eklemediniz'),
-          el('div', '', 'Sık baktığınız sınıfların sağ üstündeki ⭐ yıldız simgesine dokunarak buraya sabitleyebilirsiniz.')
-        );
-        body.append(empty);
         return;
       }
 
-      favList.forEach(p => {
-        const w = p.weeks[findWeekIndexForDate(p, today)];
-        const row = el('button', 'dm-ap-thisweek-card');
-        row.type = 'button';
-        const ic = el('div', 'dm-ap-soft-icon'); ic.innerHTML = ICONS.starFill;
-        const inf = el('div', 'dm-ap-thisweek-info');
-        inf.append(
-          el('strong', '', `${p.grade}. Sınıf · ${p.typeLabel}`),
-          el('small', '', `${w.weekNo ? w.weekNo + '. Hafta · ' : ''}${w.theme}`)
-        );
-        const arr = el('span', 'dm-ap-chev'); arr.innerHTML = ICONS.chevRight;
-        row.append(ic, inf, arr);
-        row.onclick = () => openGrade(p.grade, p.id);
-        body.append(row);
+      // Always-Visible Defter Özeti Card
+      const def = el('div', 'dm-ap-defter');
+      const dh = el('div', 'dm-ap-defter-head');
+      dh.append(el('span', 'dm-ap-defter-title', `✍️ SINIF DEFTERİNE YAZILACAK (${week.hours} SAAT)`));
+      const cBtn = el('button', 'dm-ap-copy-btn', '📋 Kopyala');
+      cBtn.type = 'button'; cBtn.onclick = () => copyText(week.notebookSummary || week.theme, cBtn);
+      dh.append(cBtn);
+      def.append(dh, el('p', '', week.notebookSummary || week.theme));
+      if (week.holidayName || week.specialDays?.length) {
+        const sp = el('div', 'dm-ap-specials');
+        if (week.holidayName) sp.append(el('span', 'dm-ap-sp-chip', `⚠️ ${week.holidayName}`));
+        (week.specialDays || []).forEach(s => sp.append(el('span', 'dm-ap-sp-chip', `★ ${s}`)));
+        def.append(sp);
+      }
+      body.append(def);
+
+      // 3-Tab Teacher Guide Card
+      const gCard = el('div', 'dm-ap-card');
+      const tabs = el('div', 'dm-ap-inner-tabs');
+      [['outcomes', 'Kazanımlar'], ['lang', 'Kelime & Yapı'], ['tasks', 'Etkinlik & Not']].forEach(([k, l]) => {
+        const b = el('button', 'dm-ap-inner-tab' + (innerTab === k ? ' active' : ''), l);
+        b.type = 'button'; b.onclick = () => { innerTab = k; render(); };
+        tabs.append(b);
       });
+      gCard.append(tabs);
+
+      if (innerTab === 'outcomes') {
+        if (week.subThemes) {
+          const st = el('div', ''); st.style.cssText = 'font-size:12.5px;color:#5d537a;margin-bottom:10px;font-weight:600';
+          st.textContent = `Alt Konular: ${week.subThemes}`;
+          gCard.append(st);
+        }
+        (week.outcomes || []).forEach(o => {
+          const [code, text] = splitOutcomeCode(o);
+          const item = el('div', 'dm-ap-outcome-item');
+          if (code) item.append(el('span', 'dm-ap-code-tag', code));
+          item.append(el('div', '', text));
+          gCard.append(item);
+        });
+      } else if (innerTab === 'lang') {
+        if (week.vocabulary) {
+          gCard.append(el('span', 'dm-ap-sub-label', 'Hedef Kelimeler (Vocabulary)'));
+          const vc = el('div', 'dm-ap-vocab-chips');
+          week.vocabulary.split(',').map(s => s.trim()).filter(Boolean).forEach(wrd => vc.append(el('span', 'dm-ap-vchip', wrd)));
+          gCard.append(vc);
+        }
+        if (week.grammar) {
+          const gb = el('div', 'dm-ap-grammar-box');
+          gb.append(el('strong', '', 'Dil Bilgisi & İfade Kalıpları'), el('div', '', week.grammar));
+          gCard.append(gb);
+        }
+        if (!week.vocabulary && !week.grammar) gCard.append(el('div', '', 'Bu hafta genel tekrar / etkinlik haftasıdır.'));
+      } else {
+        if (week.activities) {
+          const a = el('div', 'dm-ap-outcome-item');
+          a.append(el('span', 'dm-ap-sub-label', 'Önerilen Etkinlikler & Performans Görevi'), el('div', '', week.activities));
+          gCard.append(a);
+        }
+        if (week.assessment && week.assessment !== week.activities) {
+          const s = el('div', 'dm-ap-outcome-item');
+          s.append(el('span', 'dm-ap-sub-label', 'Ölçme & Değerlendirme'), el('div', '', week.assessment));
+          gCard.append(s);
+        }
+        if (week.sels || week.values || week.literacy) {
+          const m = el('div', 'dm-ap-outcome-item');
+          m.append(el('span', 'dm-ap-sub-label', 'Maarif Bileşenleri (SELS · Değerler · Okuryazarlık)'));
+          if (week.sels) m.append(el('div', '', `• SELS: ${week.sels}`));
+          if (week.values) m.append(el('div', '', `• Değerler: ${week.values}`));
+          if (week.literacy) m.append(el('div', '', `• Okuryazarlık: ${week.literacy}`));
+          gCard.append(m);
+        }
+
+        // Personal Weekly Note
+        const nKey = noteKey(plan.id, week.slot);
+        const nLabel = el('span', 'dm-ap-sub-label', 'Kişisel Haftalık Notum');
+        nLabel.style.marginTop = '12px';
+        const ta = document.createElement('textarea');
+        ta.className = 'dm-ap-textarea';
+        ta.placeholder = 'Ör. 8/A sınıfında 2. saat işlendi, haftaya çalışma kâğıdı dağıtılacak...';
+        ta.value = notes[nKey] || '';
+        const nRow = el('div', 'dm-ap-btn-row');
+        const saveNoteBtn = el('button', 'dm-ap-btn soft', '💾 Notu Kaydet');
+        saveNoteBtn.type = 'button';
+        saveNoteBtn.onclick = () => {
+          const v = ta.value.trim();
+          if (v) notes[nKey] = v; else delete notes[nKey];
+          writeJson(NOTES_LS_KEY, notes);
+          saveNoteBtn.textContent = 'Not Kaydedildi ✓';
+          setTimeout(() => { if (saveNoteBtn.isConnected) saveNoteBtn.textContent = '💾 Notu Kaydet'; }, 1500);
+        };
+        nRow.append(saveNoteBtn);
+        gCard.append(nLabel, ta, nRow);
+      }
+      body.append(gCard);
+
+      // Papi Tip Row
+      const tip = el('div', 'dm-ap-papi-tip');
+      const tImg = document.createElement('img');
+      tImg.src = 'discovery-assets/papi-merhaba.webp';
+      tImg.alt = 'Papi';
+      const tp = document.createElement('p');
+      tp.innerHTML = '<strong>Papi İpucu:</strong> Sağ üstteki <strong>İndir</strong> butonundan okulunuza özel Word (.docx) veya PDF yıllık plan çıktısını hemen alabilirsiniz.';
+      tip.append(tImg, tp);
+      body.append(tip);
     }
 
     // -----------------------------------------------------------------------
-    // SCREEN 4: PROGRAMIM & BİLDİRİMLER
+    // 3. SCHEDULE & NOTIFICATIONS SCREEN
     // -----------------------------------------------------------------------
     function renderSchedule(body) {
-      const sh = el('div', 'dm-ap-sec-head');
-      sh.append(el('h3', '', 'Ders Programım & Bildirimler'));
-      body.append(sh);
-
       const prefCard = el('div', 'dm-ap-card');
-      prefCard.append(el('h4', '', 'Hatırlatma Tercihleri'));
+      prefCard.append(el('h4', '', '🔔 Bildirim & Açılış Tercihleri'));
 
-      // Opt-in daily opening card
       const r1 = el('label', 'dm-ap-toggle-row');
       const r1t = el('div');
-      r1t.append(
-        el('strong', '', 'Ders günlerinde açılışta kazanımları göster (Günde 1 kez)'),
-        el('small', '', 'Sadece dersi olan günlerde açılır; “Bugün tekrar gösterme” ile kapatılabilir.')
-      );
+      r1t.append(el('strong', '', 'Girişte bugünkü kazanımları göster (Günde 1 kez)'), el('small', '', 'Sadece dersiniz olan günlerde açılır; “Bugün tekrar gösterme” ile kapatılır.'));
       const cbPopup = document.createElement('input');
-      cbPopup.type = 'checkbox'; cbPopup.className = 'dm-ap-switch';
-      cbPopup.checked = !!prefs.popup_enabled;
+      cbPopup.type = 'checkbox'; cbPopup.className = 'dm-ap-switch'; cbPopup.checked = !!prefs.popup_enabled;
       cbPopup.onchange = () => { prefs.popup_enabled = cbPopup.checked; };
       r1.append(r1t, cbPopup);
 
-      // Push notification toggle
       const r2 = el('label', 'dm-ap-toggle-row');
       const r2t = el('div');
-      r2t.append(
-        el('strong', '', 'Ders günlerinde cihaza bildirim (Push) gönder'),
-        el('small', '', 'Resmî tatillerde ve ara tatillerde bildirim otomatik durdurulur.')
-      );
+      r2t.append(el('strong', '', 'Ders günlerinde cihaza bildirim (Push) gönder'), el('small', '', 'Resmî tatillerde ve ara tatillerde bildirim otomatik durur.'));
       const cbPush = document.createElement('input');
-      cbPush.type = 'checkbox'; cbPush.className = 'dm-ap-switch';
-      cbPush.checked = !!prefs.push_enabled;
+      cbPush.type = 'checkbox'; cbPush.className = 'dm-ap-switch'; cbPush.checked = !!prefs.push_enabled;
       cbPush.onchange = () => { prefs.push_enabled = cbPush.checked; };
       r2.append(r2t, cbPush);
 
-      // Notification time
       const r3 = el('div', 'dm-ap-toggle-row');
       const r3t = el('div');
       r3t.append(el('strong', '', 'Bildirim Saati (TR)'), el('small', '', 'Tercih ettiğiniz saati seçin.'));
-      const tSel = el('select', 'dm-ap-select');
-      tSel.style.width = '110px';
+      const tSel = el('select', 'dm-ap-select'); tSel.style.width = '112px';
       timeOptions().forEach(t => {
-        const o = document.createElement('option');
-        o.value = t; o.textContent = t;
+        const o = document.createElement('option'); o.value = t; o.textContent = t;
         if (t === (prefs.notify_time || '08:00')) o.selected = true;
         tSel.append(o);
       });
       tSel.onchange = () => { prefs.notify_time = tSel.value; };
       r3.append(r3t, tSel);
-
       prefCard.append(r1, r2, r3);
       body.append(prefCard);
 
-      // Add class card
+      // Add class
       const addCard = el('div', 'dm-ap-card');
-      addCard.append(el('h4', '', 'Haftalık Ders Ekle'));
+      addCard.append(el('h4', '', '📅 Haftalık Ders Programına Ekle'));
       const fg = el('div', 'dm-ap-form-grid');
       const pSel = el('select', 'dm-ap-select');
       plans.forEach(p => {
-        const o = document.createElement('option');
-        o.value = p.id; o.textContent = `${p.grade}. Sınıf · ${p.typeLabel}`;
+        const o = document.createElement('option'); o.value = p.id; o.textContent = `${p.grade}. Sınıf · ${p.typeLabel}`;
         if (p.id === selectedPlanId) o.selected = true;
         pSel.append(o);
       });
       const lblInp = el('input', 'dm-ap-input');
-      lblInp.type = 'text'; lblInp.placeholder = 'Şube / Not (ör. 8/A, 11-Dil DYK)';
+      lblInp.type = 'text'; lblInp.placeholder = 'Şube / Etiket (ör. 8/A, 11-Dil DYK)';
       fg.append(pSel, lblInp);
-      const addBtn = el('button', 'dm-ap-pill-btn', '+ Programa Ekle');
+      const addBtn = el('button', 'dm-ap-btn teal', '+ Programa Ekle');
       addBtn.type = 'button';
       addBtn.onclick = () => {
         const p = byId.get(pSel.value);
         if (!p) return;
         if (!Array.isArray(prefs.schedule)) prefs.schedule = [];
         prefs.schedule.push({ planId: p.id, shortTitle: `${p.grade}. Sınıf ${p.typeLabel}`, label: lblInp.value.trim(), days: [1, 3] });
-        lblInp.value = '';
-        render();
+        lblInp.value = ''; render();
       };
       addCard.append(fg, addBtn);
       body.append(addCard);
 
-      // Scheduled list
       (prefs.schedule || []).forEach((item, idx) => {
         const p = byId.get(item.planId);
         const c = el('div', 'dm-ap-card');
         const top = el('div', 'dm-ap-daily-item-top');
         top.append(el('strong', '', item.label ? `${item.label} · ${p ? p.grade + '. Sınıf ' + p.typeLabel : item.planId}` : (p ? p.title : item.planId)));
-        const del = el('button', 'dm-ap-pill-btn soft', 'Sil');
+        const del = el('button', 'dm-ap-btn soft', 'Sil');
         del.type = 'button'; del.onclick = () => { prefs.schedule.splice(idx, 1); render(); };
         top.append(del);
 
@@ -831,13 +707,11 @@
         body.append(c);
       });
 
-      // Save + Preview
-      const saveRow = el('div', 'dm-ap-copy-row');
-      const saveBtn = el('button', 'dm-ap-pill-btn', '💾 Tercihleri Kaydet');
+      const bRow = el('div', 'dm-ap-btn-row');
+      const saveBtn = el('button', 'dm-ap-btn', '💾 Tercihleri Kaydet');
       saveBtn.type = 'button';
-      const prevBtn = el('button', 'dm-ap-pill-btn amber', '👁️ Açılış Kartını Önizle');
-      prevBtn.type = 'button';
-      prevBtn.onclick = () => showDailyPopup(data, prefs, true);
+      const prevBtn = el('button', 'dm-ap-btn amber', '👁️ Açılış Kartını Önizle');
+      prevBtn.type = 'button'; prevBtn.onclick = () => showDailyPopup(data, prefs, true);
       const status = el('span', 'dm-ap-status', '');
 
       saveBtn.onclick = async () => {
@@ -855,37 +729,30 @@
           status.textContent = 'Yerel kaydedildi, sunucu eşitlemesi başarısız: ' + (e.message || '');
         } finally { saveBtn.disabled = false; }
       };
-      saveRow.append(saveBtn, prevBtn);
-      body.append(saveRow, status);
+      bRow.append(saveBtn, prevBtn);
+      body.append(bRow, status);
     }
 
     // -----------------------------------------------------------------------
-    // SCREEN 5: İNDİR / PLANLAR (Word .docx & Print/PDF Merkezi)
+    // 4. DOWNLOADS SCREEN (Word .docx & Print/PDF Center)
     // -----------------------------------------------------------------------
     function renderDownloads(body) {
-      const sh = el('div', 'dm-ap-sec-head');
-      sh.append(el('h3', '', 'Yıllık Plan İndir (Word & PDF)'));
-      body.append(sh);
-
-      const metaCard = el('div', 'dm-ap-card');
-      metaCard.append(el('h4', '', 'Okul & İmza Bilgileri (Tüm Çıktılara Otomatik Eklenir)'));
+      const mc = el('div', 'dm-ap-card');
+      mc.append(el('h4', '', '🏫 Okul & İmza Bilgileri (Tüm Çıktılara Eklenir)'));
       const fg = el('div', 'dm-ap-form-grid');
       const mk = (ph, k) => {
-        const i = el('input', 'dm-ap-input');
-        i.type = 'text'; i.placeholder = ph; i.value = meta[k] || '';
+        const i = el('input', 'dm-ap-input'); i.type = 'text'; i.placeholder = ph; i.value = meta[k] || '';
         i.oninput = () => { meta[k] = i.value; writeJson(META_LS_KEY, meta); };
         return i;
       };
       fg.append(mk('Okul Adı', 'school'), mk('Öğretmen Adı Soyadı', 'teacher'), mk('Okul Müdürü Adı Soyadı', 'principal'), mk('Onay Tarihi (ör. 14 / 09 / 2026)', 'approvalDate'));
-      metaCard.append(fg);
-      body.append(metaCard);
+      mc.append(fg);
+      body.append(mc);
 
-      // Grade filter strip
-      const strip = el('div', 'dm-ap-type-strip');
+      const strip = el('div', 'dm-ap-pills');
       for (let g = 2; g <= 12; g++) {
-        const b = el('button', 'dm-ap-type-chip' + (g === selectedGrade ? ' active' : ''), `${g}. Sınıf`);
-        b.type = 'button';
-        b.onclick = () => { selectedGrade = g; render(); };
+        const b = el('button', 'dm-ap-pill' + (g === selectedGrade ? ' active' : ''), `${g}. Sınıf`);
+        b.type = 'button'; b.onclick = () => { selectedGrade = g; render(); };
         strip.append(b);
       }
       body.append(strip);
@@ -894,33 +761,30 @@
         const c = el('div', 'dm-ap-card');
         c.append(el('h4', '', p.title));
         const sub = el('div', '', `${p.typeLabel} · Haftalık ${p.weeklyHours} saat · ${p.weeks.length} hafta`);
-        sub.style.cssText = 'font-size:13px;color:#64746b;margin-bottom:10px';
-        const row = el('div', 'dm-ap-copy-row');
-        const bDocx = el('button', 'dm-ap-pill-btn', '📄 Word (.docx) İndir');
-        bDocx.type = 'button'; bDocx.onclick = () => global.DMAnnualPlansExport?.downloadDocx(p, meta);
-        const bPdf = el('button', 'dm-ap-pill-btn soft', '🖨️ Yazdır / PDF');
-        bPdf.type = 'button'; bPdf.onclick = () => global.DMAnnualPlansExport?.printPlan(p, meta);
-        row.append(bDocx, bPdf);
+        sub.style.cssText = 'font-size:12.5px;color:#665c85;margin-bottom:8px';
+        const row = el('div', 'dm-ap-btn-row');
+        const b1 = el('button', 'dm-ap-btn', '📄 Word (.docx) İndir');
+        b1.type = 'button'; b1.onclick = () => global.DMAnnualPlansExport?.downloadDocx(p, meta);
+        const b2 = el('button', 'dm-ap-btn teal', '🖨️ Yazdır / PDF');
+        b2.type = 'button'; b2.onclick = () => global.DMAnnualPlansExport?.printPlan(p, meta);
+        row.append(b1, b2);
         c.append(sub, row);
         body.append(c);
       });
     }
 
     // -----------------------------------------------------------------------
-    // SCREEN 6: 2026–2027 İŞ TAKVİMİ & RESMÎ TATİLLER
+    // 5. ACADEMIC CALENDAR & HOLIDAYS
     // -----------------------------------------------------------------------
     function renderCalendar(body) {
-      const sh = el('div', 'dm-ap-sec-head');
-      sh.append(el('h3', '', '2026–2027 MEB İş Takvimi & Tatiller'));
-      body.append(sh);
-
       const ref = byId.get('8-normal') || plans[0];
       const c = el('div', 'dm-ap-card');
-      ref.weeks.forEach((w, i) => {
+      c.append(el('h4', '', '2026–2027 Resmî Tatiller & Belirli Günler'));
+      ref.weeks.forEach(w => {
         if (!w.isHoliday && !w.holidayName && !(w.specialDays && w.specialDays.length)) return;
         const row = el('div', 'dm-ap-sheet-row' + (w.isHoliday ? ' hol' : ''));
         const l = el('div');
-        l.append(el('strong', '', `${w.dateLabel}`), el('div', '', w.isHoliday ? `🏖️ ${w.holidayName}` : (w.holidayName || w.specialDays.join(' · '))));
+        l.append(el('strong', '', w.dateLabel), el('div', '', w.isHoliday ? `🏖️ ${w.holidayName}` : (w.holidayName || w.specialDays.join(' · '))));
         row.append(l);
         c.append(row);
       });
@@ -928,25 +792,19 @@
     }
 
     // -----------------------------------------------------------------------
-    // BOTTOM NAVIGATION BAR (4 Tabs)
+    // FLOATING DARK-VIOLET PILL DOCK
     // -----------------------------------------------------------------------
-    function renderBottomNav() {
-      const nav = el('nav', 'dm-ap-bottom-nav');
-      const tabs = [
-        ['home', 'Ana Sayfa', ICONS.home],
-        ['favorites', 'Favoriler', ICONS.star],
-        ['schedule', 'Programım', ICONS.cal],
-        ['downloads', 'Dosyalar', ICONS.folder],
-      ];
-      tabs.forEach(([key, label, svg]) => {
-        const isAct = screen === key || (key === 'home' && (screen === 'detail' || screen === 'calendar'));
-        const b = el('button', 'dm-ap-nav-item' + (isAct ? ' active' : ''));
+    function renderDock() {
+      const dock = el('nav', 'dm-ap-dock');
+      [['home', 'Planlar', '📚'], ['detail', 'Haftam', '✨'], ['schedule', 'Program', '🔔'], ['downloads', 'İndir', '📥']].forEach(([k, l, ic]) => {
+        const isAct = screen === k || (k === 'home' && screen === 'calendar');
+        const b = el('button', 'dm-ap-dock-btn' + (isAct ? ' active' : ''));
         b.type = 'button';
-        b.innerHTML = `${svg}<span>${label}</span>`;
-        b.onclick = () => { screen = key; render(); };
-        nav.append(b);
+        b.append(el('span', '', ic), el('span', '', l));
+        b.onclick = () => { screen = k; render(); };
+        dock.append(b);
       });
-      app.append(nav);
+      app.append(dock);
     }
 
     render();
@@ -981,7 +839,7 @@
     const hl = el('div');
     hl.append(
       el('h3', '', '📅 Bugün Deftere Yazılacak Kazanımlar'),
-      el('small', '', `${today} · ${DAY_LONG[dow - 1] || ''} — Diji-Medu`)
+      el('small', '', `${today} · ${DAY_LONG[dow - 1] || ''} — Diji-Medu Öğretmen Pro`)
     );
     const closeX = el('button', 'dm-ap-icon-btn', '✕');
     closeX.type = 'button'; closeX.onclick = () => bd.remove();
@@ -995,7 +853,7 @@
       const top = el('div', 'dm-ap-daily-item-top');
       const label = item.label ? `${item.label} · ${plan.grade}. Sınıf ${plan.typeLabel}` : plan.title;
       top.append(el('strong', '', `${label} (${w.weekNo ? w.weekNo + '. Hafta' : 'Tatil'})`));
-      const cBtn = el('button', 'dm-ap-pill-btn', '📋 Kopyala');
+      const cBtn = el('button', 'dm-ap-copy-btn', '📋 Kopyala');
       cBtn.type = 'button'; cBtn.onclick = () => copyText(w.notebookSummary || w.theme, cBtn);
       top.append(cBtn);
       box.append(top, el('p', '', w.notebookSummary || w.theme));
@@ -1003,10 +861,10 @@
     });
 
     const foot = el('div', 'dm-ap-daily-foot');
-    const dismissBtn = el('button', 'dm-ap-pill-btn soft', 'Bugün tekrar gösterme');
+    const dismissBtn = el('button', 'dm-ap-btn soft', 'Bugün tekrar gösterme');
     dismissBtn.type = 'button';
     dismissBtn.onclick = () => { try { localStorage.setItem(seenKey, '1'); } catch {} bd.remove(); };
-    const openBtn = el('button', 'dm-ap-pill-btn', 'Yıllık Planları Aç →');
+    const openBtn = el('button', 'dm-ap-btn', 'Yıllık Planları Aç →');
     openBtn.type = 'button';
     openBtn.onclick = () => { bd.remove(); global.dmOpenAnnualPlans?.(); };
     foot.append(dismissBtn, openBtn);
