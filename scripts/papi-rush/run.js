@@ -1,3 +1,5 @@
+import {runnerMix} from './mix'
+const music=runnerMix()
 import {environment,onRail,trains,cargoModels} from './tracks'
 import {hunt,createHunter,trapSet} from './hunters'
 import {routes,mapLevel} from './city'
@@ -18,7 +20,7 @@ function speaker(){
  $('audio').innerHTML='<svg viewBox="0 0 24 24" width="25" stroke="white" stroke-width="2" fill="none" stroke-linecap="round"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="white"/><path d="'+(on?'M16 8q4 4 0 8M19 5q7 7 0 14':'M16 9l6 6M16 15l6-6')+'"/></svg>'
 }
 speaker()
-$('audio').onclick=()=>{on=!on;speaker();if(!on)window.speechSynthesis?.cancel();sound(560,840)}
+$('audio').onclick=()=>{on=!on;speaker();mixFrame();sound(560,840)}
 const hero=group(scene),bird=papi(hero),shadow=shade(scene,2.8,1.9,0,.04,0,.78)
 const shoes=[],dark=0x132451,white=0xfff9eb,red=0xf52e42,blue=0x00cbda
 for(let s of [-1,1]){
@@ -201,7 +203,7 @@ function rushFX(){
  streaks.children.forEach((o,i)=>o.position.set((i%2?1:-1)*(2.58+1.36*sin(i*4))+x*.74,1.91+1.83*cos(i*5),((i*3.96+t*41)%19)-14))
 }
 let mode='start',t=0,dist=0,speed=10,x=0,lane=0,y=0,vy=0,ground=0,slide=0,curl=0,land=0,phase=0,lean=0,risk=0,shield=0,magnet=0,coins=0,words=0,attempts=0,toast=0,fall=0,intro=0,sector=0,buffer=0,shake=0,camX=0,camY=0,gate=null
-const laneX=3.1,items=[],pool={},debris=[],vocab=[['apple','elma'],['bridge','köprü'],['train','tren'],['moon','ay'],['cloud','bulut'],['bird','kuş'],['road','yol'],['river','nehir'],['light','ışık'],['star','yıldız'],['city','şehir'],['rain','yağmur']]
+const laneX=3.1,items=[],pool={},debris=[],vocab=[['apple','elma'],['bridge','köprü'],['train','tren'],['moon','ay'],['clouds','bulutlar'],['bird','kuş'],['road','yol'],['river','nehir'],['light','ışık'],['star','yıldız'],['city','şehir'],['sun','güneş']]
 const templates={}
 for(let type of ['coin','low','high','ramp','shield','magnet','bus','car'])templates[type]=type==='bus'?vehicle(true,0xefa420):type==='car'?vehicle(false):obstacle(type)
 extras(templates);trains(templates);cargoModels(templates)
@@ -211,7 +213,8 @@ for(let [,word] of vocab){
  let g=new T.Group()
  for(let s of [-1,1])box(g,mat(0x49ecff,-1),s*1.475,1.85,0,.09,3.7,.13)
  box(g,0x0b2b68,0,3.34,0,2.95,1.07,.26,.07)
- label(g,word,0,3.35,.14,2.8,.91,'#113278')
+ const sign=label(g,word,0,3.35,.14,2.8,.91,'#113278')
+ rend.initTexture(sign.material.map)
  templates[word]=batch(g)
 }
 function put(type,l,d,h=0){
@@ -298,7 +301,7 @@ function reset(){
  lastContact=null;boost=collisions=stumbleTime=pace=0;topSpeed=naturalSpeed(level,0,0)
  $('pace').classList.remove('boost')
 
- window.speechSynthesis?.cancel()
+ music.stop()
  start=null
  settled=hasDistance=false;slow=double=heart=patrol=elapsed=0;nextPatrol=5.1
  $('meters').classList.remove('done');$('money').parentElement.classList.remove('done')
@@ -310,12 +313,19 @@ function reset(){
  $('task').hidden=$('effect').hidden=$('toast').hidden=true
 }
 function note(str,d=1.55){$('toast').textContent=str;toast=d}
+function activateSound(){
+ try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume();music.prepare(audio);music.load()}catch{}
+}
+function mixFrame(){
+ music.update(on&&!document.hidden&&['intro','run'].includes(mode),gate)
+}
+window.addEventListener('pagehide',()=>music.stop())
 async function launch(){
  if(!['start','win','end','error'].includes(mode))return
  mode='loading';busy(true)
  const stage=level+1
  if(pending?.stage!==stage)pending={op:'start',stage,run:crypto.randomUUID()}
- try{audio??=new AudioContext();audio.resume()}catch{}
+ activateSound()
  try{
  const res=await bridge.call(pending)
  pending=null;busy(false)
@@ -325,19 +335,19 @@ async function launch(){
  }
  seed=res.seed;runId=res.run;sync(res)
  }catch(e){return failure(e,launch)}
- try{audio??=new AudioContext();audio.resume()}catch{}
+ 
  mapLevel(level);reset();$('bank').hidden=true;mode='intro';$('modal').hidden=$('start').hidden=true;$('play').hidden=false
  sound(310,960,.5)
 }
 function menu(){if(mode==='pause')return finish(false,true);reset();front();$('audio').hidden=false;mode='start';$('play').hidden=$('modal').hidden=true;$('start').hidden=false}
 function pause(){
- if(mode==='pause'){mode='run';$('modal').hidden=true;return}
+ if(mode==='pause'){mode='run';mixFrame();$('modal').hidden=true;return}
  if(mode!=='run')return
- mode='pause';popup(routes[level][0],Math.floor(dist)+' / '+meterGoal()+' m • '+coins+' / '+coinGoal()+' altın<br>'+hunt[level][0]+' • '+Math.round(speed*3.6)+' km/sa<br>↑ Zıpla &nbsp; • &nbsp; ↓ Kay &nbsp; • &nbsp; ← → Şerit değiştir<br>Altın topladıkça hızlanırsın. Turbo 3,4 sn hız verir. Çarparsan turbo biter. Kalkan tek darbeyi karşılar.<br>İki hedefi aynı koşuda tamamla.','Devam et')
+ mode='pause';mixFrame();popup(routes[level][0],Math.floor(dist)+' / '+meterGoal()+' m • '+coins+' / '+coinGoal()+' altın<br>'+hunt[level][0]+' • '+Math.round(speed*3.6)+' km/sa<br>↑ Zıpla &nbsp; • &nbsp; ↓ Kay &nbsp; • &nbsp; ← → Şerit değiştir<br>Altın topladıkça hızlanırsın. Turbo 3,4 sn hız verir. Çarparsan turbo biter. Kalkan tek darbeyi karşılar.<br>İki hedefi aynı koşuda tamamla.','Devam et')
 }
 function popup(h,m,b){$('modal').className='';$('modal').querySelector('small').textContent='PAPI RUSH • 3D';$('heading').textContent=h;$('msg').innerHTML=m;$('resume').textContent=b;$('modal').hidden=false}
 $('pause').onclick=pause;$('resume').onclick=()=>{if(mode==='error')return retry();if(mode==='limit')return bridge.plans();if(mode==='pause')return pause();if(mode==='win'&&level<19){save.level=++level;persist()}launch()};$('go').onclick=launch;$('home').onclick=menu
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='run')pause();mixFrame()})
 function act(k){
  if(mode!=='run'||!['Left','Right','Up','Down'].includes(k)||controls.length>=4000)return
  recordInput(k)
@@ -381,7 +391,7 @@ function crash(a){
  if(shield>0){shield=0;note('Kalkan kırıldı!',1);return}
  collisions++
  if(risk>0&&heart){heart=0;risk=0;note('İkinci şans!',1.15);return}
- if(risk>0){mode='fall';fall=0;toast=0;gate=null;$('play').hidden=true;window.speechSynthesis?.cancel();sound(760,95,.86);return}
+ if(risk>0){mode='fall';fall=0;toast=0;gate=null;$('play').hidden=true;sound(760,95,.86);return}
  risk=12+level*.25
  note(fast?'Turbo kesildi!':hunt[level][0]+' yaklaştı!',1.1)
 }
@@ -421,8 +431,7 @@ function run(dt){
  if(z>1.4)o.visible=false
  if(!a.center)continue
  if(z>=-max(34,naturalSpeed(level,elapsed,coins)*2.25)&&z<0&&!a.asked){
- a.asked=true;gate=a.quiz;$('task').textContent=gate.word[0]+'  →  ?'
- if(on&&window.speechSynthesis){let v=new SpeechSynthesisUtterance(gate.word[0]);v.lang='en-US';v.rate=.86;window.speechSynthesis.speak(v)}
+ a.asked=true;gate=a.quiz
  }
  if(z>=0&&gate){attempts++;let ok=Math.round(x/laneX)===gate.correct
  if(ok){coins+=15;words++;burst(16,0xffde24);sound(490,1260,.3)}
@@ -547,6 +556,10 @@ function pose(dt){
 function resize(){rend.setPixelRatio(min(devicePixelRatio,1.65,1500/innerWidth));rend.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight}
 window.addEventListener('resize',()=>{resize();rend.render(scene,cam)})
 resize();menu();window.frameElement.dataset.ready='1'
+function setText(id,value){
+ const el=$(id),str=String(value)
+ if(el.textContent!==str)el.textContent=str
+}
 let last=performance.now()
 function frame(now){
  requestAnimationFrame(frame)
@@ -562,23 +575,24 @@ function frame(now){
  if(!level&&dist>26&&dist<32&&toast<=0)note('↓  Kay',1.22)
  if(!level&&dist>43&&dist<49&&toast<=0)note('→  Rampaya çık',1.3)
  }
+ mixFrame()
  if(mode==='fall'){
  if(fall<.47&&fall+dt>=.47)sound(184,642,1.18,.041)
  fall+=dt;shake=0;curl*=exp(-dt*15)
  if(fall>=2.94){finish(false);return}
  }
  if(mode==='celebrate'){fall+=dt;if(fall>1.53){finish(true);return}}
- $('meters').textContent=Math.floor(dist)+' / '+meterGoal()+' m'
- $('money').textContent=coins+' / '+coinGoal()
+ setText('meters',Math.floor(dist)+' / '+meterGoal()+' m')
+ setText('money',coins+' / '+coinGoal())
  $('meters').classList.toggle('done',dist>=meterGoal())
  $('money').parentElement.classList.toggle('done',coins>=coinGoal())
- $('toast').hidden=toast<=0;$('task').hidden=!gate
+ $('toast').hidden=toast<=0;if(gate)setText('task',gate.word[0]+'  →  ?');$('task').hidden=!gate
  $('pace').classList.toggle('boost',boost>0)
- $('velocity').textContent=Math.round(speed*3.6)
+ setText('velocity',Math.round(speed*3.6))
  $('bar').style.width=min(100,100*speed/42)+'%'
- $('speedtag').textContent=boost>0?'TURBO '+boost.toFixed(1).replace('.',',')+' sn':slow>0?'YAVAŞ':'km/sa'
+ setText('speedtag',boost>0?'TURBO '+boost.toFixed(1).replace('.',',')+' sn':slow>0?'YAVAŞ':'km/sa')
  let statuses=[heart?'♥ +1':'',double>0?'×2 '+Math.ceil(double)+' sn':'',slow>0?'Yavaş '+Math.ceil(slow)+' sn':'',risk>0?hunt[level][0]+' '+Math.ceil(risk)+' sn':'',shield>0?'Kalkan '+Math.ceil(shield)+' sn':'',magnet>0?'Mıknatıs '+Math.ceil(magnet)+' sn':''].filter(Boolean)
- $('effect').hidden=!statuses.length;$('effect').textContent=statuses.join(' • ')
+ $('effect').hidden=!statuses.length;setText('effect',statuses.join(' • '))
  pose(dt);rend.render(scene,cam)
 }
 requestAnimationFrame(frame)
