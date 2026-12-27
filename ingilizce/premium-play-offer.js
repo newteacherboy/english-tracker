@@ -1,7 +1,7 @@
 /* A verified rewarded video unlocks one play in the selected game. */
 (() => {
  'use strict';
- const games=new Set(['cloud-flight','word-goal','rally','kartopu','dortnala','zirve','maden','kristal','okcu','kusatma','football']);
+ const games=new Set(['cloud-flight','word-goal','rally','kartopu','dortnala','zirve','maden','kristal','rush','okcu','kusatma','football']);
  const base=new URL('.',document.currentScript?.src||location.href).href;
  const token=()=>localStorage.getItem('ing_token')||'';
  let current=null; const pending=new Map();
