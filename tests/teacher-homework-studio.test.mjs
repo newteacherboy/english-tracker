@@ -7,9 +7,9 @@ vm.runInContext(readFileSync(new URL('../ingilizce/teacher-homework-studio.js', 
 const validate = context.dmHomeworkValidate;
 const today = '2026-12-25';
 const valid = {grade:5,branch:'A',label:'Haftalık tekrar',mode:'rotate',topics:['topic-1'],code:null,start:'2026-12-25',end:'2027-01-22',time:'16:00',duration:3,days:[1],holidays:[],approval:true,remind:false};
-test('valid rotate, weak and annual plans keep the existing payload',()=>{
+test('only rotate and annual plans are accepted',()=>{
   assert.equal(validate(valid,today),'');
-  assert.equal(validate({...valid, mode:'weak'},today),'');
+  assert.notEqual(validate({...valid, mode:'weak'},today),'');
   assert.equal(validate({...valid,mode:'annual',code:'P01',topics:[null,'topic-1']},today),'');
 });
 test('rejects missing class, blank label, unknown mode and empty topics',()=>{
