@@ -1,15 +1,12 @@
-/* Top of the existing horizontal map. Keep gestures off the scroll surface. */
-.dmw-view:has(.pm-strip){--pm-size:clamp(34px,min(12cqw,11cqh),76px)}
-#tab-dunya#tab-dunya .dmw-view:has(.pm-strip) .rt-medal-scroll{
- inset:clamp(46px,14cqh,96px) 0 0!important;height:auto!important;container-type:size
-}
-.pm-strip{position:absolute;top:1%;left:50%;transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:clamp(3px,1.5cqw,12px);width:max-content;max-width:100%}
+/* Same responsive tile size as the daily rewards control. */
+#tab-dunya .rt-medal-header>.pm-strip,.pm-strip.pm-fallback{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,14px);margin:4px auto;width:100%;position:relative;flex:none;grid-column:1/-1}
+.pm-strip.pm-fallback{position:absolute!important;top:0;z-index:8}
 .pm-strip button,#pm-dialog button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;transition:transform .15s;border:0;box-shadow:none;min-width:0;margin:0}
-.pm-strip button{background:transparent;padding:0;font:900 clamp(9px,2.6cqw,14px)/1.3 Nunito,system-ui;color:#20183e;letter-spacing:-.3px;display:grid;justify-items:center;gap:2px;white-space:nowrap}
+.pm-strip button{background:transparent;padding:0;font:900 clamp(9px,2.7vw,12px)/1.3 Nunito,system-ui;color:#20183e;letter-spacing:-.3px;display:grid;justify-items:center;gap:2px;white-space:nowrap}
 .pm-strip button>span{display:block;position:relative;border-radius:50%;background:linear-gradient(145deg,#ffdf36,#ff72c2,#8353ff,#3de5f7);padding:3px;width:var(--pm-size);height:var(--pm-size);box-sizing:border-box}
 .pm-strip .pm-seen span{background:#cdc9d9}
 .pm-face,.pm-strip img{display:block;border-radius:50%;width:100%;height:100%;object-fit:cover;box-sizing:border-box;background:white center/204% auto no-repeat;border:2px solid white}
-.pm-strip b{position:absolute;bottom:-1px;right:-3px;border-radius:50%;background:#8531ef;color:white;font-size:clamp(12px,4cqw,20px);border:2px solid white;width:1.25em;line-height:1.2}
+.pm-strip b{position:absolute;bottom:-1px;right:-3px;border-radius:50%;background:#8531ef;color:white;font-size:clamp(12px,4vw,20px);border:2px solid white;width:1.25em;line-height:1.2}
 .pm-strip .pm-next{border-radius:50%;background:white;color:#6520cd;font-size:25px;width:32px;box-shadow:0 3px 10px #36188638}
 .pm-strip button:active,#pm-dialog button:active{transform:scale(.95)}
 #pm-dialog{position:fixed;inset:0;margin:auto;border:none;border-radius:27px;padding:0;width:min(96vw,470px);height:min(94dvh,820px);max-height:100dvh;max-width:100vw;background:#fff;color:#21174b;font:800 16px/1.25 Nunito,system-ui;box-shadow:0 12px 55px #1a003c44;overscroll-behavior:contain;text-align:left}
@@ -71,3 +68,52 @@
 @media(max-height:550px){#pm-dialog .pm-panel{gap:6px;padding:10px}.pm-stage .pm-title{font-size:4.2cqh}.pm-stage .pm-art span{bottom:21%}}
 @media(prefers-reduced-motion:reduce){#pm-dialog *{animation:none!important}}
 .pm-by,.pm-track,.pm-dock{z-index:3}.pm-track{pointer-events:none}.pm-strip,.pm-strip button{pointer-events:auto}.pm-msg{z-index:5}
+
+#pm-dialog{
+ --pm-top:max(env(safe-area-inset-top,0px),var(--bi-safe-top,0px),var(--safe-area-inset-top,0px),var(--dm-safe-top,0px));
+ --pm-bottom:max(env(safe-area-inset-bottom,0px),var(--bi-safe-bottom,0px));
+}
+#pm-dialog[open],#pm-dialog.pm-full[open]{inset:var(--pm-offset,0px) 0 auto;margin:0;width:100%;height:var(--pm-vh,100dvh);max-height:none;max-width:none;border-radius:0;overflow:hidden;background-color:#f7f4ff}
+#pm-dialog .pm-panel{padding:calc(12px + var(--pm-top)) max(14px,env(safe-area-inset-right,0px)) calc(14px + var(--pm-bottom)) max(14px,env(safe-area-inset-left,0px));gap:10px}
+#pm-dialog .pm-panel>*{width:100%;max-width:700px;margin-inline:auto}
+#pm-dialog .pm-panel>.pm-go{flex-shrink:0}
+#pm-dialog .pm-panel>header{min-height:42px}
+#pm-dialog .pm-panel>header strong{font-size:clamp(20px,5vw,28px)}
+#pm-dialog .pm-samples{flex:none}
+#pm-dialog .pm-samples>strong{display:block;font-size:14px;margin-bottom:7px}
+#pm-dialog .pm-samples>div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#pm-dialog .pm-samples button{position:relative;overflow:hidden;isolation:isolate;height:clamp(88px,16dvh,170px);padding:0;background:#271865;color:white;box-shadow:0 3px 6px #40207126}
+#pm-dialog .pm-samples .pm-face{border:0;border-radius:0;width:100%;height:100%;background-size:202% auto}
+#pm-dialog .pm-samples span{position:absolute;inset:auto 0 0;padding:18px 4px 7px;background:linear-gradient(transparent,#130b3beb);font-size:clamp(11px,2.8vw,16px);text-shadow:0 1px 3px #181048;line-height:1.15;text-wrap:balance}
+#pm-dialog .pm-by{top:calc(var(--pm-top) + 17px)}
+#pm-dialog .pm-track{top:calc(var(--pm-top) + 7px)}
+#pm-dialog .pm-stage .pm-title{top:max(12%,calc(var(--pm-top) + 65px))}
+#pm-dialog .pm-dock{bottom:calc(var(--pm-bottom) + 10px)}
+#pm-dialog .pm-stage .pm-art span{bottom:max(13%,calc(var(--pm-bottom) + 73px))}
+@media(pointer:coarse) and (orientation:portrait){
+ #pm-dialog{--pm-top:max(36px,env(safe-area-inset-top,0px),var(--bi-safe-top,0px),var(--safe-area-inset-top,0px),var(--dm-safe-top,0px))}
+}
+@media(max-height:710px){
+ #pm-dialog .pm-panel{gap:6px}
+ #pm-dialog .pm-panel>header{min-height:36px}
+ #pm-dialog .pm-samples button{height:76px}
+ #pm-dialog .pm-list button{padding:9px}
+ #pm-dialog .pm-go{padding:11px}
+ #pm-dialog .pm-line button,#pm-dialog .pm-tabs button{padding:6px}
+}
+@media(max-height:500px){
+ #pm-dialog .pm-panel>*{flex-shrink:0}
+ #pm-dialog .pm-list{min-height:168px}
+}
+#pm-dialog .pm-samples[hidden]{display:none!important}
+#pm-dialog .pm-dock .pm-views-btn{flex-basis:100%;font-size:15px;color:white;background:#ffffff24;padding:9px 12px;border-radius:14px}
+#pm-dialog .pm-dock.sheet{max-height:calc(100% - var(--pm-top) - var(--pm-bottom) - 70px);align-items:stretch}
+#pm-dialog .pm-dock.sheet>strong{text-align:center;font-size:20px}
+#pm-dialog .pm-dock.sheet>small{font-size:12px;text-align:center}
+#pm-dialog .pm-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pm-dialog .pm-stats span{background:#f3edff;color:#321962;border-radius:12px;text-align:center;padding:10px 4px;font-size:16px}
+#pm-dialog .pm-viewers{overflow:auto;min-height:44px;max-height:38dvh}
+#pm-dialog .pm-viewer{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #ece5fb}
+#pm-dialog .pm-viewer .pm-face{margin:0;flex:none}
+#pm-dialog .pm-viewer b{flex:1;text-align:left}
+#pm-dialog .pm-viewer span{font-size:20px}

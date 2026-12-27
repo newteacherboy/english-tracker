@@ -1,6 +1,7 @@
 ;(()=>{
 
 'use strict';
+const STORY_MS=8000;
 const cats=['Parkur','İngilizce','Günlük seri','Efsaneler','Lig','Düello','Oyunlar','Kariyer','Koleksiyon','Takım ve rozetler'];
 const icons=['🗺️','📚','🔥','👑','🏆','⚔️','🎮','⚽','🎁','🛡️'];
 const words=['Başardım!','Zirvedeyim!','Adım adım!','Yola devam!'],reactions=['❤️','👏','🔥','👑'];
@@ -23,6 +24,14 @@ async function api(action,arg={}){
  if(data?.error)throw Error(data.error);
  return data;
 }
+async function viewsApi(action,id){
+ const t=session;
+ if(!valid()||t!==token())throw Error('Oturum değişti.');
+ const {data,error}=await window.supabaseClient.rpc('dm_story_views_v1',{p_token:t,p_action:action,p_post:id});
+ if(t!==session||t!==token())throw Error('Oturum değişti.');
+ if(error)throw Error('Görüntülemeler alınamadı. Tekrar dene.');
+ return data;
+}
 function toast(text){
  $('.pm-msg')?.remove();const n=document.createElement('div');n.className='pm-msg';n.setAttribute('role','status');n.textContent=text;root.append(n);setTimeout(()=>n.remove(),2700);
 }
@@ -32,9 +41,17 @@ function on(key,fn){
 }
 function stop(){epoch++;cancelAnimationFrame(frame);root.onkeydown=null;root.classList.remove('pm-full');root.innerHTML=''}
 function close(){stop();root.close();renderRail()}
+function fitPanel(){
+ const vp=window.visualViewport;
+ root.style.setProperty('--pm-vh',(vp?.height||innerHeight)+'px');
+ root.style.setProperty('--pm-offset',(vp?.offsetTop||0)+'px');
+}
+window.visualViewport?.addEventListener('resize',fitPanel);
+window.visualViewport?.addEventListener('scroll',fitPanel);
+window.addEventListener('resize',fitPanel);
 root.oncancel=e=>{e.preventDefault();close()};
 function show(html,full=false){
- stop();root.classList.toggle('pm-full',full);root.innerHTML=html;if(!root.open)root.showModal();root.scrollTop=0;on('close',close);
+ stop();fitPanel();root.classList.toggle('pm-full',full);root.innerHTML=html;if(!root.open)root.showModal();root.scrollTop=0;on('close',close);
 }
 function panel(title,content,back){
  show(`<section class="pm-panel"><header>${back?btn('back','‹'):''}<strong>${title}</strong>${btn('close','×')}</header>${content}</section>`);
@@ -53,7 +70,7 @@ function renderRail(){
  rail.innerHTML=btn('add','<span><img src="avatar-assets/papi/free-1.webp" alt=""><b>+</b></span>Hikâye ekle')+
  shown.map(([s,...rest],i)=>btn(i,`<span>${face(s.theme)}</span>${clean(s.name)}`,[s,...rest].every(x=>seen.has(x.id))?'pm-seen':'')).join('')+
  (g.length>2?btn('next','›','pm-next'):'');
- rail.querySelector('[data-pm=add]').onclick=()=>{category=-1;search='';selected=null;loadCards()};
+ rail.querySelector('[data-pm=add]').onclick=()=>{category=-1;search='';selected=null;sampleTheme=null;loadCards()};
  const next=rail.querySelector('.pm-next');
  if(next){next.setAttribute('aria-label','Sıradaki hikâyeler');next.onclick=()=>{offset=(offset+1)%(g.length-1);renderRail()}};
  shown.forEach((a,i)=>rail.querySelector(`[data-pm="${i}"]`).onclick=()=>{const first=a.at(-1).id;
@@ -65,7 +82,8 @@ async function refresh(){
  if(code!==seq)return;posts=res.posts;renderRail();
 }
 function mount(){
- const view=document.querySelector('#tab-dunya.active #dmParkurScroll .dmw-view');
+ const map=document.querySelector('#tab-dunya.active #dmParkurScroll .dmw-view');
+ const view=map?.closest('.rt-medal-route')?.querySelector('.rt-medal-header')||map;
  if(!session&&!valid())return;
  if(!valid()||session!==token()){
  if(root.open)close();rail?.remove();rail=null;session='';posts=[];offset=last=0;seen.clear();seq++;
@@ -73,10 +91,31 @@ function mount(){
  if(!view||!valid())return;
  session=token();
  if(rail?.parentNode!==view){
- rail?.remove();rail=document.createElement('div');rail.className='pm-strip';view.append(rail);renderRail();
+ rail?.remove();rail=document.createElement('div');rail.className='pm-strip';const actions=view.querySelector('.rt-quick-actions');
+ view.insertBefore(rail,actions);renderRail();
+ }
+ const size=getComputedStyle(view.querySelector('.rt-quick-actions')||view).getPropertyValue('--rt-tile-size').trim()||'clamp(48px,14vw,63px)';
+ if(rail.style.getPropertyValue('--pm-size')!==size)rail.style.setProperty('--pm-size',size);
+ if(rail.parentNode===map){
+ rail.classList.add('pm-fallback');
  }
  if(window.supabaseClient?.rpc&&Date.now()-last>60000&&!document.hidden&&!root.open)refresh().catch(()=>{posts=[];renderRail();last=Date.now()-45000});
 }
+const examples=[
+ {theme:4,title:'Lig şampiyonu oldum!',phrase:1,label:'Lig'},
+ {theme:2,title:'7 günlük seri!',phrase:3,label:'Seri'},
+ {theme:0,title:'100. durak tamam!',phrase:0,label:'Parkur'}
+];
+function samples(){
+ return '<section class="pm-samples"><strong>Örnek hikâyeler</strong><div>'+examples.map((x,i)=>btn('demo'+i,face(x.theme)+'<span>'+x.title+'</span>')).join('')+'</div></section>';
+}
+function bindSamples(){
+ examples.forEach((x,i)=>on('demo'+i,()=>{
+ panel('Örnek hikâye','<div class="pm-preview">'+scene(x)+'</div><small>Bu bir örnek. Kendi kazandığın bir başarıyla bu temayı kullanabilirsin.</small>'+btn('try','Bu temayı seç','pm-go'),listing);
+ on('try',()=>{sampleTheme=x.theme;listing()});
+ }));
+}
+let sampleTheme=null;
 async function loadCards(){
  panel('Başarını seç','<div class="pm-note">Başarıların hazırlanıyor…</div>');
  const g=epoch;
@@ -86,12 +125,15 @@ async function loadCards(){
 function listing(){
  const mine=posts.filter(s=>s.mine&&Date.parse(s.time)+86400000>Date.now());
  panel('Başarını seç',`<div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Çevrem · '+details.friends)}</div>
+ ${samples()}
  <input type="search" placeholder="Başarı, oyun veya ödül ara…" aria-label="Başarı ara">
  <div class="pm-tabs">${['✨ Sana özel',...cats.map((c,i)=>icons[i]+' '+c)].map((c,i)=>btn('tab'+i,c)).join('')}</div>
  <div class="pm-list"></div>${btn('go','Devam et  →','pm-go')}`);
+ bindSamples();
  on('my',()=>play(mine.slice().reverse(),0));on('circle',circle);
  $('input').value=search;
  function update(){
+ $('.pm-samples').hidden=!!search.trim()||category>=0;
  const data=details.cards.filter(x=>(category<0||cat(x.id)===category)&&norm(x.title+' '+cats[cat(x.id)]).includes(norm(search.trim())));
  all('.pm-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===category+1));
  $('.pm-list').innerHTML=data.map(x=>btn('card'+x.id,`<em>${icons[cat(x.id)]}</em><span>${clean(x.title)}<small>${cats[cat(x.id)]}${x.used?' · Son 24 saatte paylaşıldı':''}</small></span><b>✓</b>`)).join('')||'<p class="pm-note">Bu seçime uygun kazanılmış başarı yok.</p>';
@@ -102,7 +144,7 @@ function listing(){
  $('input').oninput=e=>{search=e.target.value;update()};
  all('.pm-tabs button').forEach((b,i)=>b.onclick=()=>{category=i-1;update();b.scrollIntoView({inline:'center',block:'nearest'})});
  update();$('.pm-tabs [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'});
- on('go',()=>{theme=cat(selected.id);phrase=0;shared=false;design()});
+ on('go',()=>{theme=sampleTheme??cat(selected.id);phrase=0;shared=false;design()});
 }
 
 async function circle(){
@@ -121,7 +163,7 @@ function scene(x){
  return `<div class="pm-art" style="${bg(x.theme)}"><div class="pm-title">${clean(x.title)}</div><span>${words[x.phrase]}</span></div>`;
 }
 function design(){
- const options=[cat(selected.id),4,0,3,8].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
+ const options=[sampleTheme??cat(selected.id),cat(selected.id),4,0,3,8].filter((x,i,a)=>a.indexOf(x)===i).slice(0,3);
  panel('Hikâyeni tasarla',`<div class="pm-preview"></div><strong>Tema</strong><div class="pm-line">${options.map(i=>btn('theme'+i,face(i)+cats[i])).join('')}</div><strong>Hazır ifadeler</strong><div class="pm-line">${words.map((w,i)=>btn('phrase'+i,w)).join('')}</div>${btn('preview','Ön izle','pm-go')}`,listing);
  function draw(){
  $('.pm-preview').innerHTML=scene({...selected,theme,phrase});
@@ -132,9 +174,11 @@ function design(){
 function preview(){
  panel('Ön izleme',`<div class="pm-preview">${scene({...selected,theme,phrase})}</div>
  <select aria-label="Hikâyeyi kim görebilir?"><option>Sadece ben</option>${details.ok&&details.friends?'<option>Onaylı çevrem</option>':''}</select>
- <small>24 saat görünür · ${details.ok&&details.friends?'Yalnızca seçtiğin kitle görebilir.':'Başkalarıyla paylaşmak için Çevrem bölümünü aç.'}</small>
+ <small>24 saat görünür · ${details.ok&&details.friends?'Yalnızca seçtiğin kitle görebilir.':details.ok?'Çevrende henüz uygun bir arkadaş yok.':'Çevrenle paylaşmak için iki hesapta da veli doğrulaması ve sosyal izinler gerekiyor.'}</small>
+ ${details.ok&&details.friends?'':btn('access','Çevrem ve paylaşım ayarları')}
  <label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>
  ${btn('publish','Hikâyemi paylaş','pm-go')}`,design);
+ on('access',circle);
  $('select').selectedIndex=shared?1:0;$('select').onchange=e=>shared=e.target.selectedIndex===1;
  const g=epoch;
  on('publish',async()=>{if(!$('input').checked)return toast('Önce paylaşım kurallarını onayla.');
@@ -151,14 +195,17 @@ function play(list,i){
  <div class="pm-hit" aria-label="Sol taraf önceki, sağ taraf sonraki. Basılı tutarak duraklat."></div>
  <div class="pm-dock"></div></section>`,true);
  const g=epoch,hit=$('.pm-hit'),bar=all('.pm-track b')[i],dock=$('.pm-dock');
- let prev=performance.now(),time=0,down=null,menu=false,busy=false,ready=false;
+ let prev=performance.now(),time=0,down=null,menu=false,busy=false,ready=false,receipt=false,insights=null;
  setTimeout(()=>{ready=true},2500);const img=new Image();img.onload=img.onerror=()=>{ready=true};img.src=`papi-moments/${Math.floor(s.theme/2)}.webp`;
  function tick(now){
  if(g!==epoch)return;
  if(s.time&&Date.parse(s.time)+86400000<=Date.now())return play(list,i+1);
  if(!document.hidden&&ready&&down===null&&!menu&&!busy)time+=Math.min(now-prev,100);
- prev=now;bar.style.transform=`scaleX(${Math.min(1,time/3000)})`;
- if(time>=3000)return play(list,i+1);
+ if(!s.mine&&!receipt&&time>=250){
+ receipt=true;viewsApi('view',s.id).catch(()=>{});
+ }
+ prev=now;bar.style.transform=`scaleX(${Math.min(1,time/STORY_MS)})`;
+ if(time>=STORY_MS)return play(list,i+1);
  frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
@@ -175,7 +222,7 @@ function play(list,i){
  if(busy)return;busy=true;
  try{
  await api(action,{id:s.id,...arg});
- if(action==='react')s.reaction=arg.emoji;
+ if(action==='react'){s.reaction=arg.emoji;if(!receipt){receipt=true;viewsApi('view',s.id).catch(()=>{})}}
  else if(action==='follow')posts.filter(p=>p.name===s.name).forEach(p=>p.following=arg.on);
  else{posts=posts.filter(p=>action==='block'?p.name!==s.name:p.id!==s.id);if(g===epoch)close();refresh().catch(()=>{});return}
  if(g!==epoch)return;
@@ -189,7 +236,16 @@ function play(list,i){
  function controls(){
  menu=false;dock.classList.remove('sheet');
  if(s.mine){
- dock.innerHTML=reactions.map((r,j)=>`<span>${r} ${s.counts?.[j+1]||0}</span>`).join('')+btn('remove','Sil');
+ dock.innerHTML=btn('views','👁 '+(insights?.views??'…')+' görüntüleme','pm-views-btn')+
+ reactions.map((r,j)=>`<span>${r} ${(insights?.counts||s.counts)?.[j+1]||0}</span>`).join('')+btn('remove','Sil');
+ on('views',async()=>{
+  sheet('<strong>👁 Görüntülemeler ve tepkiler</strong><p>Yükleniyor…</p>');
+  try{
+   const data=await viewsApi('insights',s.id);
+   if(g!==epoch||!menu)return;insights=data;
+   sheet('<strong>'+data.views+' görüntüleme</strong><small>Her kullanıcı bir kez sayılır. Yalnızca izinli çevrendeki kullanıcılar listelenir.</small><div class="pm-stats">'+reactions.map((r,j)=>'<span>'+r+' '+(data.counts?.[j+1]||0)+'</span>').join('')+'</div><div class="pm-viewers">'+(data.viewers?.length?data.viewers.map(v=>'<div class="pm-viewer">'+face(0)+'<b>'+clean(v.name)+'</b><span>'+(reactions[(v.reaction||0)-1]||'👁')+'</span></div>').join(''):'<p>Henüz listelenecek izleyici yok.</p>')+'</div>');
+  }catch(e){if(g===epoch&&menu)sheet('<p>'+clean(e.message)+'</p>'+btn('retry','Tekrar dene'));on('retry',()=>{controls();$('[data-pm=views]').click()})}
+ });
  on('remove',()=>{sheet(btn('yes','Hikâyeyi sil'));on('yes',()=>act('remove'))});return;
  }
  dock.innerHTML=reactions.map((r,j)=>btn('r'+j,r,s.reaction===j+1?'active':'')).join('')+btn('follow',s.following?'✓ Takiptesin':'+ Takip et')+btn('more','•••');
@@ -203,6 +259,9 @@ function play(list,i){
  });
  }
  controls();
+ if(s.mine)viewsApi('insights',s.id).then(data=>{
+ if(g!==epoch)return;insights=data;if(!menu)controls();
+ }).catch(()=>{if(g===epoch&&!menu){const b=$('[data-pm=views]');if(b)b.textContent='👁 Görüntülemeler'}});
 }
 const tab=document.getElementById('tab-dunya');
 if(tab)new MutationObserver(changes=>{
