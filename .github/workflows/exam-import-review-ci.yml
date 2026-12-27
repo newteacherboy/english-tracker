@@ -42,3 +42,19 @@ jobs:
         run: |
           psql -X -v ON_ERROR_STOP=1 -f docs/exam-import-review/synthetic-ci.sql
           psql -X -v ON_ERROR_STOP=1 -Atc "SELECT to_regnamespace('dm_private') IS NULL" | grep -x t
+      - name: Verify large synthetic files over local HTTP
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: ci_disposable_only
+          PGDATABASE: exam_import_ci
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f docs/exam-import-review/synthetic-http.sql
+          docker run --rm -d --name exam-import-ci-api --network host \
+            -e PGRST_DB_URI="postgres://ci_authenticator:ci_disposable_only@127.0.0.1:${PGPORT}/exam_import_ci" \
+            -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon \
+            -e PGRST_SERVER_HOST=127.0.0.1 -e PGRST_SERVER_PORT=3333 \
+            postgrest/postgrest:v13.0.7
+          trap 'docker stop exam-import-ci-api >/dev/null 2>&1 || true' EXIT
+          python3 docs/exam-import-review/synthetic-http.py
