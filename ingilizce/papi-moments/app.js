@@ -147,7 +147,7 @@ function listing(){
 
 async function circle(){
  panel('Takip ettiklerim',`<p class="pm-note">Kodunu sadece tanıdığın kişilerle paylaş. Kodu kullanan kişiyle karşılıklı takipleşirsin. İkiniz de birbirinizin hikâyelerini görebilirsiniz. Gerçek adın ve okulun gösterilmez.</p>
- ${details.ok?`${btn('code','10 dakikalık tek kullanımlık kod al')}<output></output><input placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu" maxlength="12">${btn('join','Karşılıklı takip et','pm-go')}`:'<p>Karşılıklı paylaşım için iki hesapta da doğrulanmış veli izni, sosyal özellikler ve profil görünürlüğü gerekli.</p>'}
+ ${details.ok?`${btn('code','10 dakikalık tek kullanımlık kod al')}<output></output><input placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu" maxlength="12">${btn('join','Karşılıklı takip et','pm-go')}`:'<p>Karşılıklı paylaşım şu anda veli veya yönetici ayarlarıyla kapalı. Sosyal özellikler ve profil görünürlüğü açık olmalı.</p>'}
  ${btn('parent','Veli kontrolü')}<div class="pm-list"></div>`,loadCards);
  on('parent',()=>{close();window.dmSocialSafety?.parent()});
  const g=epoch;
@@ -173,7 +173,7 @@ function preview(){
  const eligible=!!(details.ok&&details.friends);
  panel('Ön izleme',`<div class="pm-preview">${scene({...selected,theme,phrase})}</div>
  <div class="pm-audience"><b>👥 Karşılıklı takipçilerim</b><small>24 saat görünür. Karşılıklı kabul ettiğin takipçilerin hikâyeni görebilir.</small></div>
- ${eligible?`<label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>${btn('publish','Hikâyemi paylaş','pm-go')}`:`<small>${details.ok?'Paylaşmaya başlamak için bir arkadaşınla karşılıklı takip oluştur.':'Paylaşım için sosyal izinlerinin açık ve doğrulanmış olması gerekiyor.'}</small>${btn('access','Takip ve paylaşım ayarları','pm-go')}`}`,design);
+ ${eligible?`<label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>${btn('publish','Hikâyemi paylaş','pm-go')}`:`<small>${details.ok?'Paylaşmaya başlamak için bir arkadaşınla karşılıklı takip oluştur.':'Paylaşım şu anda veli veya yönetici ayarlarıyla kapalı.'}</small>${btn('access','Takip ve paylaşım ayarları','pm-go')}`}`,design);
  on('access',circle);
  const g=epoch;
  on('publish',async()=>{if(!eligible||!$('input[type=checkbox]')?.checked)return toast('Önce paylaşım kurallarını onayla.');

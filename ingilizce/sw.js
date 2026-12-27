@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v845-papi-stories-followers-20261227';
+const SURUM = 'diji-v846-papi-stories-opt-out-20261227';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // This release has no changed artwork: retain the previous public image/font cache only.
-const PREVIOUS_MEDIA='kaynak-diji-v844-papi-stories-views-20261227';
+const PREVIOUS_MEDIA='kaynak-diji-v845-papi-stories-followers-20261227';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher

@@ -6,12 +6,13 @@ begin
  insert into public.students(username,password_hash,status,role) values('storyqa'||left(b,7),gen_random_uuid()::text,'approved','student') returning id into v;
  insert into public.portal_sessions(token_hash,student_id,role,expires_at) values(encode(sha256(convert_to(tok,'UTF8')),'hex'),u,'student',now()+interval '1 minute'),(encode(sha256(convert_to(b,'UTF8')),'hex'),v,'student',now()+interval '1 minute');
  x:=public.dm_moments_v1(tok,'cards');
+ if x->>'ok' is distinct from 'true' then raise exception 'default opt-out ok'; end if;
  select e into y from jsonb_array_elements(x->'cards') e where e->>'id'='100';
  if y is null then raise exception 'no profile'; end if;
  begin perform public.dm_moments_v1(tok,'publish','{"card":45,"title":"x","theme":2,"phrase":0}');exception when others then fail:=true;end;
  if not fail then raise exception 'unearned';end if;
  x:=public.dm_moments_v1(tok,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2));
- insert into public.dm_social_controls(student_id,verified_at,social_enabled,profile_visible) values(u,now(),true,true),(v,now(),true,true) on conflict(student_id) do update set verified_at=now();
+ -- Opt-out model: students can link and share without prior guardian verification.
  z:=public.dm_moments_v1(b,'join',public.dm_moments_v1(tok,'code'));
  if z->>'ok' is distinct from 'true' then raise exception 'join %',z;end if;
  if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'private';end if;
@@ -46,6 +47,11 @@ begin
  perform public.dm_moments_v1(b,'join',public.dm_moments_v1(tok,'code'));
  perform public.dm_moments_v1(b,'block',x);
  if exists(select from jsonb_array_elements(public.dm_moments_v1(b,'list')->'posts') e where e->>'id'=x->>'id') then raise exception 'blocked';end if;
+ -- Guardian opt-out still disables story sharing and visibility when turned off.
+ insert into public.dm_social_controls(student_id,social_enabled,profile_visible) values(u,false,true) on conflict(student_id) do update set social_enabled=false;
+ if public.dm_moments_v1(tok,'cards')->>'ok' is distinct from 'false' then raise exception 'guardian disable social'; end if;
+ update public.dm_social_controls set social_enabled=true,profile_visible=false where student_id=u;
+ if public.dm_moments_v1(tok,'cards')->>'ok' is distinct from 'false' then raise exception 'guardian disable profile'; end if;
 end $test$;
 select 'passed' as result;
 rollback;
