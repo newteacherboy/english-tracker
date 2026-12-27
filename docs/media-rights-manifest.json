@@ -3,6 +3,11 @@
   "date": "2026-10-04",
   "notice": "Source records do not establish exclusivity or eliminate infringement risk.",
   "assets": [
+    {"path":"ingilizce/papi-moments/0.webp","sha256":"65216a5b7c1ea31ecc7378880e5f340563c4a077c0b6e44a3cc5ba882063fcc0","bytes":181374,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-27. DijiMedu Papi story illustrations: path and learning."},
+    {"path":"ingilizce/papi-moments/1.webp","sha256":"5e92149e1cf0f010613a76f12a2cc98e053a5e48b7e150a3f7f5cfa38e0737b0","bytes":186284,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-27. DijiMedu Papi story illustrations: streak and legends."},
+    {"path":"ingilizce/papi-moments/2.webp","sha256":"accc37f21b87a7dda7432d177a4445e6abae0e078e50b9564b22699eeb3c2ca2","bytes":185584,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-27. DijiMedu Papi story illustrations: league and duels."},
+    {"path":"ingilizce/papi-moments/3.webp","sha256":"c9825247d12743a1f63960e53076f970126a116acd35cbc13a92d88866e4c29d","bytes":229452,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-27. DijiMedu Papi story illustrations: games and career."},
+    {"path":"ingilizce/papi-moments/4.webp","sha256":"a3d5b44d0230505743b320d60f41322c3fc9c95cf136229905c7faaf36851499","bytes":222598,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-27. DijiMedu Papi story illustrations: collection and teams."},
     {"path":"ingilizce/studio-v1/board.webp","sha256":"1efd2810df968321bc113f251dcffcaeccbc4e5964678d1e481ba6423abce4f7","bytes":69532,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-26. DijiMedu Studio teacher dashboard Papi classroom banner."},
     {"path":"ingilizce/studio-v1/i0.webp","sha256":"4e8fc39c3019346b03cb27ad0d790aea1473f095633ed059f08bcc1ce6d693eb","bytes":9602,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-26. DijiMedu Studio teacher dashboard original UI icon, exported from a generated sprite sheet."},
     {"path":"ingilizce/studio-v1/i1.webp","sha256":"a94b5b555cd480bc1041e5e97878e363ac8eaca9d3168af8ec7d191d40932071","bytes":9340,"status":"ai-generated","source":"OpenAI ImageGen, 2026-12-26. DijiMedu Studio teacher dashboard original UI icon, exported from a generated sprite sheet."},
