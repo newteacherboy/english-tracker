@@ -7,6 +7,13 @@ export function verifyRun(stage,seed,controls,ticks){
  const gifts=Object.fromEntries('shield magnet slow double heart cache smoke turbo'.split(' ').map(k=>[k,[]]))
  let slow=0,double=0,heart=0,patrol=0,nextPatrol=5.1,elapsed=0,hasDistance=false
  function put(type,l,d,h=0){let a={type,l,d,h,base:l*laneX,o:{position:{}}};items.push(a);return a}
+ // Only the seeded answer lane affects the replay. The client supplies the localized labels.
+ function quizRow(k,answer,d){
+  for(let l=-1;l<=1;l++){
+   const item=put('quiz',l,d+120)
+   item.quiz={word:['',''],correct:answer};item.center=l===0
+  }
+ }
  function recycle(i){items.splice(i,1)}
 const small=['low','logs','cones','ice','barrels','tire','box'],tall=['high','pipe','laser','sign'],walls=['bus','lorry','rock','cargo']
 const layouts=[
@@ -38,7 +45,7 @@ function naturalSpeed(level,elapsed,coins){
  return 10+.35*level+4.8*(1-exp(-elapsed/51))+4.2*(1-exp(-coins/260))
 }
 let mode='start',t=0,dist=0,speed=10,x=0,lane=0,y=0,vy=0,ground=0,slide=0,curl=0,land=0,phase=0,lean=0,risk=0,shield=0,magnet=0,coins=0,words=0,attempts=0,toast=0,fall=0,intro=0,sector=0,buffer=0,shake=0,camX=0,camY=0,gate=null
-const laneX=3.1,items=[],pool={},debris=[],vocab=[['apple','elma'],['bridge','köprü'],['train','tren'],['moon','ay'],['clouds','bulutlar'],['bird','kuş'],['road','yol'],['river','nehir'],['light','ışık'],['star','yıldız'],['city','şehir'],['sun','güneş']]
+const laneX=3.1,items=[],pool={},debris=[]
 walls.push('express','metro','cart','fan','reef','iceberg','slag')
 small.push('fence');tall.push('arch','duct')
 function row(l,d,n=5,h=.95){for(let i=0;i<n;i++)put('coin',l,d+1.65*i,h)}
@@ -70,12 +77,8 @@ function pack(k){
  const set=localSets[level],track=rows[stage],phase=(level*7+k*3)%11
  const mirror=k&&draw()<.5?-1:1
  let route=0,prev='gap',idx=0
- const wordIndex=(level*7+k*5)%vocab.length,answer=Math.floor(draw()*3)-1
- for(let l=-1;l<=1;l++){
- let j=l===answer?wordIndex:(wordIndex+3+(l+1)*2)%vocab.length
- let gate=put(vocab[j][1],l,d+120)
- gate.quiz={word:vocab[wordIndex],correct:answer};gate.center=l===0
- }
+ const answer=Math.floor(draw()*3)-1
+ quizRow(k,answer,d)
  const giftsList=['magnet','cache','slow','double','shield','smoke','heart']
  row(0,d+4,4)
  for(const z of track){

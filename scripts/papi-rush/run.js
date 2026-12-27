@@ -1,3 +1,4 @@
+import {questions} from './questions'
 import {runnerMix} from './mix'
 const music=runnerMix()
 import {environment,onRail,trains,cargoModels} from './tracks'
@@ -116,8 +117,26 @@ async function finish(win,quit=false){
  $('modal').className='score '+(win?'victory':'caught')
  $('medal').innerHTML='<svg viewBox="0 0 100 86">'+heroIcon+'</svg>'
  $('msg').innerHTML=content+(win?'<div class="subline">'+ '★'.repeat(result.receipt.stars)+' &nbsp; +'+result.receipt.xp+' XP • +'+result.receipt.gold+' DijiMedu altını</div>':'')
+ if(Array.isArray(result.leaders))showLeaders(result.leaders)
  $('modal').querySelector('small').textContent=String(level+1).padStart(2,'0')+' / 20   •   '+routes[level][0]
  $('modal').querySelector('article').scrollTop=0
+}
+function showLeaders(list){
+ const board=document.createElement('section')
+ board.className='leaders'
+ board.innerHTML='<header><b>Haritanın en iyi 5 koşucusu</b><span>Rekor</span></header>'
+ if(!list.length)board.append('İlk mesafe rekorunu sen kır!')
+ list.slice(0,5).forEach((p,i)=>{
+  const row=document.createElement('div')
+  row.className=p.me?'mine':''
+  row.innerHTML='<b></b><span></span><strong></strong>'
+  row.firstChild.textContent=i+1
+  row.children[1].textContent=p.name
+  if(p.me){const tag=document.createElement('em');tag.textContent='Sen';row.children[1].after(tag)}
+  row.lastChild.textContent=p.meters.toLocaleString('tr-TR')+' m'
+  board.append(row)
+ })
+ $('msg').append(board)
 }
 function front(){
  $('marketTag').hidden=$('shop').hidden=$('worlds').hidden=$('back').hidden=true
@@ -203,17 +222,21 @@ function rushFX(){
  streaks.children.forEach((o,i)=>o.position.set((i%2?1:-1)*(2.58+1.36*sin(i*4))+x*.74,1.91+1.83*cos(i*5),((i*3.96+t*41)%19)-14))
 }
 let mode='start',t=0,dist=0,speed=10,x=0,lane=0,y=0,vy=0,ground=0,slide=0,curl=0,land=0,phase=0,lean=0,risk=0,shield=0,magnet=0,coins=0,words=0,attempts=0,toast=0,fall=0,intro=0,sector=0,buffer=0,shake=0,camX=0,camY=0,gate=null
-const laneX=3.1,items=[],pool={},debris=[],vocab=[['apple','elma'],['bridge','köprü'],['train','tren'],['moon','ay'],['clouds','bulutlar'],['bird','kuş'],['road','yol'],['river','nehir'],['light','ışık'],['star','yıldız'],['city','şehir'],['sun','güneş']]
+const laneX=3.1,items=[],pool={},debris=[]
+const quiz=questions(bridge.owner||'guest')
 const templates={}
 for(let type of ['coin','low','high','ramp','shield','magnet','bus','car'])templates[type]=type==='bus'?vehicle(true,0xefa420):type==='car'?vehicle(false):obstacle(type)
 extras(templates);trains(templates);cargoModels(templates)
 walls.push('express','metro','cart','fan','reef','iceberg','slag')
 small.push('fence');tall.push('arch','duct')
-for(let [,word] of vocab){
+const signs=[]
+for(let i=0;i<6;i++){
+ const word='quiz'+i
  let g=new T.Group()
  for(let s of [-1,1])box(g,mat(0x49ecff,-1),s*1.475,1.85,0,.09,3.7,.13)
  box(g,0x0b2b68,0,3.34,0,2.95,1.07,.26,.07)
  const sign=label(g,word,0,3.35,.14,2.8,.91,'#113278')
+ signs.push(sign.material.map)
  rend.initTexture(sign.material.map)
  templates[word]=batch(g)
 }
@@ -251,12 +274,8 @@ function pack(k){
  const set=localSets[level],track=rows[stage],phase=(level*7+k*3)%11
  const mirror=k&&draw()<.5?-1:1
  let route=0,prev='gap',idx=0
- const wordIndex=(level*7+k*5)%vocab.length,answer=Math.floor(draw()*3)-1
- for(let l=-1;l<=1;l++){
- let j=l===answer?wordIndex:(wordIndex+3+(l+1)*2)%vocab.length
- let gate=put(vocab[j][1],l,d+120)
- gate.quiz={word:vocab[wordIndex],correct:answer};gate.center=l===0
- }
+ const answer=Math.floor(draw()*3)-1
+ quizRow(k,answer,d)
  const giftsList=['magnet','cache','slow','double','shield','smoke','heart']
  row(0,d+4,4)
  for(const z of track){
@@ -295,7 +314,21 @@ function pack(k){
  prev=category
  }
 }
+function quizRow(k,answer,d){
+ const {correct,options}=quiz.row(answer)
+ if(mode==='loading'||mode==='run')music.preload(correct[0],correct[2])
+ for(let l=-1;l<=1;l++){
+  const i=3*(k%2)+l+1,map=signs[i],canvas=map.image,ctx=canvas.getContext('2d')
+  const w=canvas.width,h=canvas.height
+  ctx.fillStyle='#113278';ctx.fillRect(0,0,w,h)
+  ctx.fillStyle='white';ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='900 106px Arial'
+  ctx.fillText(options[l+1][1],w/2,h*.535,w*.94);map.needsUpdate=true
+  const item=put('quiz'+i,l,d+120)
+  item.quiz={word:correct.slice(0,2),correct:answer};item.center=l===0
+ }
+}
 function reset(){
+ quiz.reset();lastQuestion=null
  ticks=acc=0;controls=[];gate=null
  selectHunter()
  lastContact=null;boost=collisions=stumbleTime=pace=0;topSpeed=naturalSpeed(level,0,0)
@@ -555,12 +588,13 @@ function pose(dt){
 }
 function resize(){rend.setPixelRatio(min(devicePixelRatio,1.65,1500/innerWidth));rend.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight}
 window.addEventListener('resize',()=>{resize();rend.render(scene,cam)})
-resize();menu();window.frameElement.dataset.ready='1'
+resize();window.frameElement.dataset.ready='1'
 function setText(id,value){
  const el=$(id),str=String(value)
  if(el.textContent!==str)el.textContent=str
 }
-let last=performance.now()
+let lastQuestion=null,last=performance.now()
+menu()
 function frame(now){
  requestAnimationFrame(frame)
  let dt=min(.1,(now-last)/1000);last=now
@@ -574,6 +608,11 @@ function frame(now){
  }
  if(!level&&dist>26&&dist<32&&toast<=0)note('↓  Kay',1.22)
  if(!level&&dist>43&&dist<49&&toast<=0)note('→  Rampaya çık',1.3)
+ }
+ if(gate&&lastQuestion!==gate){
+  lastQuestion=gate
+  const asked=gate.word[0]
+  setTimeout(()=>quiz.seen(asked),0)
  }
  mixFrame()
  if(mode==='fall'){

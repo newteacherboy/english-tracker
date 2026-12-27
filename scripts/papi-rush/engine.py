@@ -11,10 +11,17 @@ export function verifyRun(stage,seed,controls,ticks){
  const gifts=Object.fromEntries('shield magnet slow double heart cache smoke turbo'.split(' ').map(k=>[k,[]]))
  let slow=0,double=0,heart=0,patrol=0,nextPatrol=5.1,elapsed=0,hasDistance=false
  function put(type,l,d,h=0){let a={type,l,d,h,base:l*laneX,o:{position:{}}};items.push(a);return a}
+ // Only the seeded answer lane affects the replay. The client supplies the localized labels.
+ function quizRow(k,answer,d){
+  for(let l=-1;l<=1;l++){
+   const item=put('quiz',l,d+120)
+   item.quiz={word:['',''],correct:answer};item.center=l===0
+  }
+ }
  function recycle(i){items.splice(i,1)}
 """
 out+=line('gear.js','const small=')+P('tracks.js').read_text().split('// Each')[1].split('const layouts')[1].split('const metal')[0].replace('export ','').join(['const layouts',''])
-out+=part('const meterGoal','function persist')+part('function bonus','const hunters')+part('let lastContact','function selectHunter')+part("let mode='start'","const templates")+part("walls.push(","for(let [,word]")+part('function row(','function reset(')+part('function act(k)','for(let b of document').replace(' recordInput(k)','')+part('function crash','function pose')
+out+=part('const meterGoal','function persist')+part('function bonus','const hunters')+part('let lastContact','function selectHunter')+part("let mode='start'","const quiz=questions")+part("walls.push(","const signs=")+part('function row(','function quizRow(')+part('function act(k)','for(let b of document').replace(' recordInput(k)','')+part('function crash','function pose')
 out+="""
  mode='run'
  pack(0);pack(1)
