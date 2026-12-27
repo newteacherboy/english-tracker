@@ -120,13 +120,13 @@
 @layer bilgiIslands {
  html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions:has(>.pm-strip){
   display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:flex-start!important;
-  --rt-tile-size:33px!important;gap:clamp(2px,1vw,8px)!important;padding:5px 0!important;width:100%!important;
+  --rt-tile-size:clamp(48px,15vw,73px)!important;gap:clamp(3px,1vw,8px)!important;padding:8px 4px 10px!important;width:100%!important;box-sizing:border-box!important;
  }
  html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.rt-agenda{
-  order:0!important;flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;align-self:flex-start!important;
+  order:0!important;flex:0 0 auto!important;width:var(--rt-tile-size)!important;min-width:0!important;margin:0!important;align-self:flex-start!important;--rt-tile-size:inherit!important;
  }
  html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.daily14{
-  order:3!important;flex:1 1 0!important;width:auto!important;min-width:0!important;align-self:flex-start!important;margin:0!important;
+  order:3!important;flex:0 0 auto!important;width:var(--rt-tile-size)!important;min-width:0!important;align-self:flex-start!important;margin:0!important;--rt-tile-size:inherit!important;
  }
  html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.zk-parkur{
   order:2!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;
@@ -146,13 +146,13 @@
  }
 }
 #tab-dunya .rt-quick-actions>.pm-strip{
- order:1;display:flex;align-items:flex-start;justify-content:center;flex:0 1 auto;gap:clamp(2px,1vw,9px);
+ order:1;display:flex;align-items:flex-start;justify-content:center;flex:1 1 0;gap:clamp(3px,1vw,9px);
  margin:0;padding:4px 0;max-width:100%;min-width:0;width:auto;position:relative;
 }
 #tab-dunya .pm-strip button{flex:0 0 auto;gap:8px;color:var(--rt-quick-ink,#291e54);font:900 11px/1.15 Nunito,system-ui,sans-serif;min-width:0;padding:0}
 #tab-dunya .pm-strip button small{display:block;font:inherit;max-width:55px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tab-dunya .pm-strip [data-pm=add] small{max-width:none}
-#tab-dunya .pm-strip button>span{width:var(--pm-size,33px);height:var(--pm-size,33px);padding:2px}
+#tab-dunya .pm-strip button>span{width:clamp(29px,10vw,52px);height:clamp(29px,10vw,52px);padding:2px}
 #tab-dunya .pm-strip b{font-size:11px;bottom:-3px;right:-3px}
 #tab-dunya .pm-strip .pm-next{width:18px;height:var(--pm-size,33px);font-size:19px;display:grid;place-items:center;align-self:flex-start;box-shadow:none;background:transparent;color:#792ce3}
 #pm-dialog .pm-audience{display:flex;flex-direction:column;gap:5px;border:2px solid #e8ddff;border-radius:16px;padding:12px 14px;background:#f6f0ff;color:#352061}
@@ -161,3 +161,28 @@
  #tab-dunya .pm-strip button small{max-width:40px;font-size:10px}
  #tab-dunya .pm-strip [data-pm=add] small{max-width:none;font-size:10px}
 }
+
+/* The shortcut is a raised, square story-card illustration using Diji-Medu's own Papi art. */
+#tab-dunya .pm-strip [data-pm=add]>span{
+ width:var(--rt-tile-size,54px);height:var(--rt-tile-size,54px);border-radius:24%;
+ background:linear-gradient(145deg,#f6c4ff 2%,#a26bf6 40%,#6231cf 95%);
+ box-shadow:0 3px 0 #5829a9,0 5px 9px #5222a32c,inset 0 2px 1px #fff9;
+ display:grid;place-items:center;padding:0;isolation:isolate;
+}
+#tab-dunya .pm-strip [data-pm=add]>span::before{
+ content:"";position:absolute;inset:14% 17% 17% 14%;border-radius:18%;
+ background:#ffd477;transform:rotate(-11deg);box-shadow:0 1px 3px #5525aa77;z-index:-1;
+}
+#tab-dunya .pm-strip [data-pm=add] img{
+ width:72%;height:76%;border-radius:17%;border:2px solid #fff;
+ background:linear-gradient(#bdf7fc,#6de2cf);object-fit:cover;transform:rotate(6deg);
+ box-shadow:0 2px 4px #3f1c9166;
+}
+#tab-dunya .pm-strip [data-pm=add] b{
+ display:grid;place-items:center;width:30%;height:30%;min-width:17px;min-height:17px;
+ background:#17bb80;box-shadow:0 2px 3px #1b785f77;border:2px solid white;
+ font-size:clamp(13px,4vw,20px);line-height:1;bottom:-3px;right:-3px;
+}
+#tab-dunya .pm-strip .pm-next{width:16px;height:clamp(29px,10vw,52px)}
+#tab-dunya .pm-strip .pm-empty{position:absolute;top:100%;white-space:nowrap;font:700 9px/1.3 Nunito,system-ui;color:#81768f;text-align:center}
+#pm-dialog .pm-dock .pm-legacy{flex-basis:100%;font-size:12px;color:#fff;text-align:center}

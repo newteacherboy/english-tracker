@@ -13,6 +13,8 @@ begin
  if not fail then raise exception 'unearned';end if;
  -- Student u can share immediately without needing codes or followers yet.
  x:=public.dm_moments_v1(tok,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2,'shared',true));
+ -- An explicitly private legacy story remains private after following.
+ insert into dm_private.story_posts(owner_id,card,title,theme,phrase,shared) values(u,99,'Test özel',2,0,false);
  -- Non-follower v does not see u's story.
  if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'nonfollower visible';end if;
  -- Once v follows u via normal feed_events (takip), v immediately sees u's story.
@@ -26,7 +28,7 @@ begin
  perform public.dm_moments_v1(b,'react',x||'{"emoji":1}'::jsonb);
  z:=public.dm_story_views_v1(tok,'insights',(x->>'id')::uuid);
  if z->>'views' is distinct from '1' or z#>>'{viewers,0,reaction}' is distinct from '1' or z#>>'{counts,1}' is distinct from '1' then raise exception 'analytics mismatch';end if;
- if public.dm_moments_v1(tok,'list')#>>'{posts,0,counts,1}' is distinct from '1' then raise exception 'count';end if;
+ if (select e#>>'{counts,1}' from jsonb_array_elements(public.dm_moments_v1(tok,'list')->'posts') e where e->>'id'=x->>'id') is distinct from '1' then raise exception 'count';end if;
  -- Unlinking from circle unfollows directly.
  perform public.dm_moments_v1(b,'unlink',jsonb_build_object('key',public.dm_moments_v1(b,'circle')#>>'{0,key}'));
  if exists(select from jsonb_array_elements(public.dm_moments_v1(b,'list')->'posts') e where e->>'id'=x->>'id') then raise exception 'unlink';end if;
