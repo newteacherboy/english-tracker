@@ -38,7 +38,7 @@
       if (!r.ok) return false;
       const d = await r.json();
       if (d?.ok !== true || d?.role !== 'teacher') return false;
-      return d.plan !== 'premium_pro' && d.purchasePlan !== 'premium_pro';
+      return d.purchasePlan !== 'premium_pro';
     } catch {
       return false;
     }

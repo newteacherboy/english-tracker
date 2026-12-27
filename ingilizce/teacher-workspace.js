@@ -787,7 +787,7 @@ function dmOpenTeacherPremiumPro(source='ogretmen-paneli'){
 let dmProShowcaseLoading,dmProShowcaseChecking=false,dmProShowcaseRetryAt=0;
 function dmProShowcaseAssets(){
  if(window.DMTeacherProShowcase)return Promise.resolve();
- return dmProShowcaseLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='teacher-pro-showcase.js?v=20261228-bento-1';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Tanıtım vitrini yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmProShowcaseLoading=null;throw e;});
+ return dmProShowcaseLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.src='teacher-pro-showcase.js?v=20261228-bento-2';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Tanıtım vitrini yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmProShowcaseLoading=null;throw e;});
 }
 function dmMaybePilotNotice(){
  const current=token(),home=$('tpTeacherHome');

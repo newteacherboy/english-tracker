@@ -92,7 +92,9 @@ async function status(acct: { role: string; id: string; canBuy: boolean; sandbox
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
   const pilot = acct.role === 'teacher' && acct.pilot === true;
-  const purchasePlan = pilot ? ((ent || []).some((e: any) => e.product_key === 'teacher_premium_pro' && ['google', 'apple'].includes(e.provider) && Date.parse(e.valid_until) > Date.now()) ? 'premium_pro' : 'free') : purchasePlanFor(acct, plan, ent);
+  const purchasePlan = acct.role === 'teacher'
+    ? ((ent || []).some((e: any) => e.product_key === 'teacher_premium_pro' && ['google', 'apple'].includes(e.provider) && Date.parse(e.valid_until) > Date.now()) ? 'premium_pro' : 'free')
+    : purchasePlanFor(acct, plan, ent);
   return {
     ok: true,
     role: acct.role,
