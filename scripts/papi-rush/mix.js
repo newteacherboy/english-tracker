@@ -21,6 +21,18 @@ export function runnerMix(){
   }
   if(location.protocol!=='about:')load()
  }
+ const pending=new Set()
+ async function preload(word,url){
+  if(!ctx||words.has(word)||pending.has(word))return
+  pending.add(word)
+  try{
+   const response=await fetch(url,{cache:'force-cache'})
+   if(!response.ok)return
+   const decoded=await ctx.decodeAudioData(await response.arrayBuffer())
+   if(words.size>=36)words.delete(words.keys().next().value)
+   words.set(word,decoded)
+  }catch{}finally{pending.delete(word)}
+ }
  function load(){
   if(!ctx||loading||track)return
   loading=fetch('chase.mp3?v=1').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
@@ -44,5 +56,5 @@ export function runnerMix(){
   voice=ctx.createBufferSource();voice.buffer=clip;voice.connect(ctx.destination);voice.start(ctx.currentTime+.045)
  }
  function stop(){update(false,null);offset=0}
- return {prepare,update,stop,load}
+ return {prepare,update,stop,load,preload}
 }

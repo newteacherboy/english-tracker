@@ -80,7 +80,7 @@
    const back=()=>{if(!frame.contentWindow?.dmRushBack)d.close();else frame.contentWindow.dmRushBack();};
    const valid=()=>same()&&d.open;
    frame.rush={
-    initial:first,close:()=>d.close(),
+    owner:user,initial:first,close:()=>d.close(),
     plans:()=>{if(valid()){d.close();premium('papi-rush-hak');}},
     call:async fields=>{
      if(!valid())throw Error('Oturum değişti.');
@@ -95,7 +95,7 @@
    d.innerHTML='<button class="zz-close-loading" type="button" aria-label="Oyunlara dön">‹ Oyunlara dön</button>';
    d.firstChild.onclick=()=>d.close();
    frame.addEventListener('load',()=>{if(frame.dataset.ready==='1'&&typeof frame.contentWindow?.dmRushBack==='function')d.querySelector('.zz-close-loading')?.remove();});
-   frame.src='papi-rush/index.html?v=20261227-rhythm1';
+   frame.src='papi-rush/index.html?v=20261227-rank1';
    d.append(frame);
    mount(d,same,back);
    window.dmPremiumPlayOffer?.bindFrame(frame,{game:'rush',valid,status:()=>latest,match:b=>b.textContent.trim()==='Premium Pro paketleri',onPlans:()=>{if(valid())d.close();},onReady:async()=>{if(!valid())return;const next=await request({op:'status',t:session});if(valid()){latest=next;frame.rush.initial=next;frame.contentWindow.location.reload();}}});
