@@ -1,7 +1,7 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const code=fs.readFileSync(path.join(__dirname,'../ingilizce/route-questions.js'),'utf8');
 function entry(id,en,tr){return {en,tr,path:'512/'+id+'.webp',small_path:'256/'+id+'.webp'}}
-function setup(fetch){const window={fetch};vm.runInNewContext(code,{window});return window.DMWordImagePool}
+function setup(fetch){const window={fetch};vm.runInNewContext(code,{window,setTimeout,clearTimeout});return window.DMWordImagePool}
 test('Teaching visual pool matches both languages, never English alone, and fetches lazily once',async()=>{
  let calls=0;const p=setup(async()=>{calls++;return {ok:true,json:async()=>({'0147':entry('0147','apple','elma'),'0222':entry('0222','right','sağ'),'0223':entry('0223','right','doğru')})}});
  assert.equal(calls,0);
@@ -31,7 +31,7 @@ test('A game in a subdirectory can reuse the parent catalog or load it directly'
  assert.equal(embedded.DMRouteQuestions,undefined);
 
  const standalone={fetch:async url=>{
-  assert.equal(url,'https://example.test/ingilizce/parkur-word-pool-v1.json?v=20261125-2997');
+  assert.equal(url,'https://example.test/ingilizce/parkur-word-pool-v1.json?v=20261227-picture-coverage');
   return {ok:true,json:async()=>({'0832':entry('0832','gravity','yer çekimi')})};
  }};
  standalone.parent=standalone;
@@ -51,7 +51,7 @@ test('Manifest network failure does not break teaching and allows retry',async()
 test('Full bundled manifest resolves reported 8th grade cards and Please punctuation',async()=>{
  const manifest=JSON.parse(fs.readFileSync(path.join(__dirname,'../ingilizce/parkur-word-pool-v1.json'),'utf8'));
  assert.equal(Object.keys(manifest).length,2997);
- const p=setup(async url=>{assert.equal(url,'parkur-word-pool-v1.json?v=20261125-2997');return {ok:true,json:async()=>manifest}});
+ const p=setup(async url=>{assert.equal(url,'parkur-word-pool-v1.json?v=20261227-picture-coverage');return {ok:true,json:async()=>manifest}});
  for(const id of ['0869','0946','0953','0963','0978']){
   const v=manifest[id];assert.ok((await p.resolve(v.en.replace(/\\.$/,''),v.tr.replace(/\\.$/,''))).endsWith(id+'.webp'));
  }
@@ -167,4 +167,38 @@ test('Reviewed cards keep the meaning in both languages',async()=>{
   assert.notEqual(await p.resolve(en,a),await p.resolve(en,b));
  }
  assert.equal(await p.resolve('Draw a cat!','Bulaşıkları yıka!'),null);
+});
+
+test('Picture loader retries the second verified resolution after an image fails',async()=>{
+ const m={'0147':entry('0147','apple','elma')};
+ const pool=setup(async()=>({ok:true,json:async()=>m}));
+ const tried=[];
+ const img={set src(url){tried.push(url);queueMicrotask(()=>url.includes('/512/')?this.onerror():this.onload());}};
+ assert.equal(await pool.loadPicture(img,'apple','elma'),true);
+ assert.deepEqual(tried.map(u=>u.split('/').slice(-2).join('/')),['512/0147.webp','256/0147.webp']);
+});
+test('A bad manifest response does not poison the picture catalog',async()=>{
+ let calls=0;
+ const pool=setup(async()=>({ok:true,json:async()=>++calls===1?{}:{'0147':entry('0147','apple','elma')}}));
+ assert.equal(await pool.resolve('apple','elma'),null);
+ assert.match(await pool.resolve('apple','elma'),/0147\.webp$/);
+});
+test('Broken local image gets the verified legacy fallback once, without repeated requests',async()=>{
+ const pool=setup(async()=>({ok:true,json:async()=>({'0091':entry('0091','How many eyes have you got?','Kaç tane gözün var?')})}));
+ const tried=[];
+ const img={set src(url){tried.push(url);queueMicrotask(()=>url==='fallback.webp'?this.onload():this.onerror());}};
+ assert.equal(await pool.loadPicture(img,'How many eyes have you got?','Kaç tane gözün var?',512,'fallback.webp'),true);
+ assert.deepEqual(tried,['assets/word-images/review-dec23/0091.webp','fallback.webp']);
+});
+test('All current learning chapters map both languages to images, and no deleted pilot filename is referenced',async()=>{
+ const m=require('../ingilizce/parkur-word-pool-v1.json'),curriculum=require('../ingilizce/thematic-curriculum.json');
+ const pool=setup(async()=>({ok:true,json:async()=>m}));
+ const pairs=new Map();
+ for(const c of curriculum.chapters)for(const pair of [...c.cards,...c.examples,...(c.themeReview||[])])pairs.set(JSON.stringify([pair.en,pair.tr]),pair);
+ const missing=[];
+ for(const {en,tr} of pairs.values())if(!await pool.resolve(en,tr,512)||!await pool.resolve(en,tr,256))missing.push({en,tr});
+ assert.deepEqual(missing,[]);
+ const learning=fs.readFileSync(path.join(__dirname,'../ingilizce/thematic-learning.js'),'utf8');
+ assert.doesNotMatch(learning,/pilot\/numbered\/(0091|0102|0109|0119|0127|0128|0133)\.png/);
+ assert.match(learning,/questionPicture\(slot,pair,null,'match'\)/);
 });

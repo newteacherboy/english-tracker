@@ -1786,9 +1786,9 @@ const dmLearningCardArt=new Map([
 let dmWordImageRequest;
 function dmWordImageLoad(){
  if(!dmWordImageRequest){
-  const manifest='parkur-word-pool-v1.json?v=20261125-2997';
+  const manifest='parkur-word-pool-v1.json?v=20261227-picture-coverage';
   const url=appAsset(manifest);
-  dmWordImageRequest=Promise.resolve().then(()=>root.fetch(url,{cache:'no-cache',credentials:'same-origin'})).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(dmWordImageIndex).catch(()=>{dmWordImageRequest=null;return new Map()});
+  dmWordImageRequest=Promise.resolve().then(()=>root.fetch(url,{cache:'no-cache',credentials:'same-origin'})).then(r=>{if(!r.ok)throw Error('manifest');return r.json()}).then(manifest=>{const index=dmWordImageIndex(manifest);if(!index.exactCase?.size)throw Error('empty image manifest');return index}).catch(()=>{dmWordImageRequest=null;return new Map()});
  }
  return dmWordImageRequest;
 }
@@ -1802,6 +1802,27 @@ async function dmWordImageResolve(en,tr,size=512){
   return dmWordImageBase+(size===256?'256':'512')+'/'+asset+'.webp';
  }
  return code?dmWordImagePath(code,size):null;
+}
+// Load the exact bilingual image, then its other resolution if decoding fails.
+async function dmWordImageLoadPicture(img,en,tr,size=512,legacy=null){
+ const tried=new Set();
+ const attempt=src=>{
+  if(!src||tried.has(src))return Promise.resolve(false);
+  tried.add(src);
+  return new Promise(resolve=>{
+   let settled=false;
+   const done=loaded=>{if(settled)return;settled=true;clearTimeout(timer);img.onload=null;img.onerror=null;resolve(loaded);};
+   const timer=setTimeout(()=>done(false),5000);
+   img.onload=()=>done(true);
+   img.onerror=()=>done(false);
+   img.src=src;
+  });
+ };
+ for(const width of [size,size===256?512:256]){
+  const url=await dmWordImageResolve(en,tr,width);
+  if(await attempt(url))return true;
+ }
+ return attempt(legacy);
 }
 // Reviewed replacements apply to both English/Turkish and translation-only lookups.
 const reviewedPairs=new Map([
@@ -2045,9 +2066,7 @@ async function dmWordImageDecorate(button,en,tr,mode){
  const marker=dmWordImageCaseKey(en,tr);
  if(button.dataset.dmPoolPending===marker||button.dataset.dmPoolDone===marker)return;
  button.dataset.dmPoolPending=marker;
- const url=await dmWordImageResolve(en,tr);
- if(button.dataset.dmPoolPending!==marker)return;
- if(!url||!button.isConnected){delete button.dataset.dmPoolPending;return;}
+ if(button.dataset.dmPoolPending!==marker||!button.isConnected)return;
  if(button.querySelector('.dm-pool-teach-image')){delete button.dataset.dmPoolPending;return;}
  const img=document.createElement('img');img.alt='';img.decoding='async';img.loading='eager';
  img.className='dm-pool-teach-image';
@@ -2066,10 +2085,8 @@ async function dmWordImageDecorate(button,en,tr,mode){
    img.style.order='-1';button.append(img);
   }
  };
- img.addEventListener('load',attach,{once:true});
- img.onerror=()=>{if(img.src.includes('/512/'))img.src=url.replace('/512/','/256/');else delete button.dataset.dmPoolPending;};
- // Keep existing text/art untouched if the CDN image cannot be loaded.
- img.src=url;
+ if(await dmWordImageLoadPicture(img,en,tr,512))attach();
+ else if(button.dataset.dmPoolPending===marker)delete button.dataset.dmPoolPending;
 }
 /* The full question panel uses the same strict bilingual mapping as teaching cards.
    Never infer images from English-only labels or DOM option order. */
@@ -2082,9 +2099,8 @@ function dmWordImageInto(slot,en,tr,kind='question'){
   :!!slot.querySelector('.dm-route-option-img');
  if(!marker||(slot.dataset.dmWordPicture===marker&&hasImage)||slot.dataset.dmWordPending===marker||slot.dataset.dmWordFailed===marker)return;
  slot.dataset.dmWordPending=marker;
- void dmWordImageResolve(en,tr,256).then(url=>{
-  if(slot.dataset.dmWordPending!==marker)return;
-  if(!url||!slot.isConnected){delete slot.dataset.dmWordPending;return;}
+ void (async()=>{
+  if(slot.dataset.dmWordPending!==marker||!slot.isConnected)return;
   const img=document.createElement('img');img.alt='';img.decoding='async';img.loading='eager';
   img.width=kind==='question'?76:42;img.height=kind==='question'?76:42;
   img.className=kind==='question'?'dm-route-question-img':'dm-route-option-img';
@@ -2101,10 +2117,9 @@ function dmWordImageInto(slot,en,tr,kind='question'){
    }else{slot.prepend(img);slot.classList.add('dm-route-has-option-art');}
    delete slot.dataset.dmWordPending;slot.dataset.dmWordPicture=marker;
   };
-  img.onload=apply;
-  img.onerror=()=>{if(img.src.includes('/256/'))img.src=url.replace('/256/','/512/');else{delete slot.dataset.dmWordPending;slot.dataset.dmWordFailed=marker;}};
-  img.src=url;
- }).catch(()=>{delete slot.dataset.dmWordPending;});
+  if(await dmWordImageLoadPicture(img,en,tr,256))apply();
+  else if(slot.dataset.dmWordPending===marker){delete slot.dataset.dmWordPending;slot.dataset.dmWordFailed=marker;}
+ })().catch(()=>{delete slot.dataset.dmWordPending;});
 }
 function dmWordImagePanel(area,task,read){
  dmWordPanelObserver?.disconnect();dmWordPanelObserver=null;
@@ -2174,7 +2189,7 @@ async function dmAttachGameArt(host,tr,en){
   image.src=src;
  }catch{}
 }
-root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,resolveTranslation:dmWordImageResolveTranslation,attachGameArt:dmAttachGameArt,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
+root.DMWordImagePool={localArt:dmWordLocalArtwork,key:dmWordImageKey,index:dmWordImageIndex,resolve:dmWordImageResolve,resolveTranslation:dmWordImageResolveTranslation,attachGameArt:dmAttachGameArt,loadPicture:dmWordImageLoadPicture,decorate:dmWordImageDecorate,decoratePanel:dmWordImagePanel,decorateOption:(b,en,tr)=>dmWordImageInto(b,en,tr,'option')};
 
 if(wordArtOnly)return;
 
@@ -2235,10 +2250,10 @@ function renderTask(s,area,c){
   const go=button('Sorulara Başla →',()=>{if(submitted||seen.size!==words.length)return;submitted=true;go.remove();card.remove();answer(true,'Kelimeleri öğrendin',true);},'bz-btn mor dm-school-start-questions rq-teach-start');
   area.append(go);
   const tapIcon='<span class="rq-teach-tap" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 26 13 12a4 4 0 0 1 7-4l10 17-2-5a3 3 0 0 1 5-3l4 6a4 4 0 0 1 6 1l3 7c2 7-2 13-9 15-7 2-12-1-17-5l-9-8a4 4 0 0 1 5-6l5 3"/></svg></span>';
-  const images=words.map(w=>c.textOnly?Promise.resolve(null):dmWordImageResolve(en(w),tr(w),512).catch(()=>null));
+  let paintTicket=0;
   function draw(){
    if(!current()||submitted)return;
-   const index=i,w=words[index],english=en(w),turkish=tr(w);
+   const index=i,w=words[index],english=en(w),turkish=tr(w),ticket=++paintTicket;
    seen.add(index);
    label.innerHTML='<strong lang="en">'+esc(english)+'</strong><span>'+esc(turkish)+'</span>';
    picture.innerHTML=c.textOnly?'<span class="rq-teach-image-fallback" lang="en">'+esc(english)+'</span>':'<span class="rq-teach-image-fallback" aria-hidden="true">Aa</span>'+tapIcon;
@@ -2249,14 +2264,16 @@ function renderTask(s,area,c){
    prev.disabled=index===0;next.disabled=index===words.length-1;
    go.disabled=seen.size!==words.length;
    card.querySelector('.rq-teach-swipe').textContent=index===words.length-1?'Tüm kelimeleri gördün.':'← Sonraki kelime için sola kaydır';
-   void images[index].then(url=>{
-    if(!url||!current()||i!==index||!picture.isConnected||submitted)return;
+   if(!c.textOnly){
     const img=document.createElement('img');img.alt='';img.decoding='async';img.draggable=false;
-    img.onload=()=>{if(current()&&i===index&&picture.isConnected&&!submitted){picture.querySelector('.rq-teach-image-fallback')?.replaceWith(img);}};
-    img.onerror=()=>{if(img.src.includes('/512/'))img.src=url.replace('/512/','/256/');};
-    img.src=url;
-   });
-   if(index+1<words.length)void images[index+1].then(url=>{if(url){const preload=new Image();preload.src=url;}});
+    void dmWordImageLoadPicture(img,english,turkish,512).then(loaded=>{
+     if(!current()||ticket!==paintTicket||!picture.isConnected||submitted)return;
+     const fallback=picture.querySelector('.rq-teach-image-fallback');
+     if(loaded)fallback?.replaceWith(img);
+     else if(fallback){fallback.textContent=turkish;fallback.removeAttribute('aria-hidden');}
+    }).catch(()=>{});
+    if(index+1<words.length){const nextWord=words[index+1];void dmWordImageResolve(en(nextWord),tr(nextWord),256).then(url=>{if(url){const preload=new Image();preload.src=url;}}).catch(()=>{});}
+   }
    speak(english);
   }
   function move(delta){const target=i+delta;if(!current()||target<0||target>=words.length||submitted)return;i=target;draw();}
