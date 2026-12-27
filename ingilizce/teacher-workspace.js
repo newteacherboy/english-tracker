@@ -409,6 +409,30 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     content.style.padding='0';
     content.replaceChildren(frame);
    },false));
+   if(pilot())content.append(card('Özel Soru Bankası','Yönetici · Aktarım ve yayın durumu','📂',async()=>{
+    // This panel is intentionally read-only while the private transfer mechanism is under review.
+    // Recheck the existing server-side pilot gate before rendering.
+    const allowed=await dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview');
+    if(!dialog.open||!isOwner())return;
+    if(!pilot()||allowed.allowed!==true)throw Error('Özel soru bankası oturumu yetkili değil.');
+    const panel=document.createElement('section');panel.className='dm-ws-content';panel.setAttribute('aria-label','Özel soru bankası aktarımı');
+    const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
+    const h=make('h2','Özel soru bankası');
+    const notice=make('p','Aktarım kapalı. Yeni özel dosyalar için güvenli aktarım incelemesi sürüyor. Mevcut sınavları kullanmaya devam edebilirsiniz.');
+    notice.setAttribute('role','status');
+    panel.append(h,notice);
+    for(const name of ['Standart İngilizce','Çoklu Yabancı Dil (ÇYD)']){
+     const row=document.createElement('article');row.className='dm-ws-category';row.style.cssText='display:block;cursor:default';
+     row.append(make('strong',name),make('p','Kolay ve Zor · Dosya aktarımı bekliyor'));
+     panel.append(row);
+    }
+    const returnButton=make('button','Sınav araçlarına dön');returnButton.type='button';returnButton.className='dm-ws-category';returnButton.onclick=()=>{if(dialog.open&&isOwner())menu();};
+    panel.append(returnButton);
+    title.textContent='Özel Soru Bankası';
+    back.onclick=()=>{if(dialog.open&&isOwner())menu();else dialog.close();};
+    content.replaceChildren(panel);
+    dispose=()=>panel.remove();
+   },false));
    if(pilot())content.append(card('Öğretmen Premium Pro','Yönetici pilotu · Aylık ve yıllık mağaza aboneliği','⭐',async()=>{
     await dmPilotPaywallAssets();
     if(dialog.open&&pilot())dispose=window.DMTeacherPilotPaywall.render(root,{credential:ownerToken,isOwner:()=>dialog.open&&pilot(),onBack:menu});
