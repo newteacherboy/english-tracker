@@ -60,6 +60,12 @@ window.DMHomeworkStudio = function(root,{request,onBack,isOwner}){
  const className=c=>c.grade+'/'+c.branch;
  const page=el('section','dm-hw-studio'),style=el('style');style.textContent=`
  @font-face{font-family:DMHomework;src:url(studio-v1/n.ttf);font-weight:700;font-display:swap}
+ /* The shared worksheet dialog clips overflow. Give this tool its own bounded scroll area. */
+ #dmWorksheetDialog[open]:has(> div > .dm-hw-studio){display:grid!important;grid-template-rows:auto minmax(0,1fr);min-height:0;overscroll-behavior:contain}
+ #dmWorksheetDialog:has(> div > .dm-hw-studio) > .dm-teacher-page-brand{height:auto;min-height:0}
+ #dmWorksheetDialog > div:has(> .dm-hw-studio){height:auto!important;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:12px;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+ #dmWorksheetDialog .dm-hw-studio{width:100%;max-width:1100px}
+ @media(max-height:650px){.dm-hw-studio .hw-summary{position:static!important}}
  .dm-hw-studio{background:linear-gradient(#f2edff,#fcfbff);color:#241747!important;font:16px/1.4 system-ui,sans-serif;max-width:1100px;margin:auto;padding:clamp(10px,2.5vw,24px);border-radius:20px;overflow:visible}
  .dm-hw-studio *{box-sizing:border-box;min-width:0;text-shadow:none!important;-webkit-text-fill-color:currentColor}
  .dm-hw-studio [hidden]{display:none!important}.dm-hw-studio h2,.dm-hw-studio h3,.dm-hw-studio strong{color:inherit!important}.dm-hw-studio h2,.dm-hw-studio h3{font-family:DMHomework,system-ui;font-weight:700;line-height:1.16;margin:0}.dm-hw-studio h2{font-size:clamp(25px,4vw,38px)}.dm-hw-studio h3{font-size:20px}
@@ -77,10 +83,11 @@ window.DMHomeworkStudio = function(root,{request,onBack,isOwner}){
  .dm-hw-studio button.hw-primary{width:100%;padding:13px 12px;background:linear-gradient(135deg,#9055eb,#632ec9)!important;color:#fff!important;box-shadow:0 3px #5024a9!important;font-size:16px!important}.dm-hw-studio button.hw-danger{background:#fdecef!important;color:#a12a38!important}.dm-hw-studio .hw-actions button{flex:1;width:auto}
  .dm-hw-studio .hw-plan{border:1px solid #e7deef;border-radius:15px;padding:13px;margin:10px 0}.dm-hw-studio .hw-pill{display:inline-block;background:#ddf6e9;color:#116747!important;padding:4px 9px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:7px}.dm-hw-studio .hw-pill.wait{background:#fff0cc;color:#805300!important}.dm-hw-studio .hw-pill.muted{background:#eeeaf4;color:#6b5b80!important}.dm-hw-studio .hw-notice:not(:empty){padding:12px;background:#fff0ce;color:#694d16!important;border-radius:12px;margin:10px 0}.dm-hw-studio .hw-counts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.dm-hw-studio .hw-counts div{padding:12px;background:#fff;border-radius:13px;border:1px solid #e4daee}.dm-hw-studio .hw-counts strong{display:block;color:#6234c7!important;font:700 23px DMHomework}.dm-hw-studio .hw-counts small{font-size:12px;margin:0}
  .dm-hw-studio .hw-week{padding:10px 0;border-bottom:1px solid #eee7f4}.dm-hw-studio .hw-week p{font-size:13px;color:#625475!important}.dm-hw-studio .hw-alert{background:#fff1d0;color:#76520e!important;padding:10px;border-radius:11px;margin-top:9px;font-size:14px}
+ @media(max-width:400px){.dm-hw-studio .hw-modes{grid-template-columns:1fr}.dm-hw-studio .hw-choice span{display:inline-block;margin:0 7px 0 0}.dm-hw-studio .hw-choice strong{display:inline}.dm-hw-studio .hw-grid2{grid-template-columns:1fr}}
  @media(max-width:760px){.dm-hw-studio .hw-layout{grid-template-columns:1fr;gap:7px}.dm-hw-studio .hw-summary{position:static}.dm-hw-studio .hw-card{padding:14px}.dm-hw-studio .hw-hero{padding:15px}.dm-hw-studio .hw-hero img{width:69px;height:69px}.dm-hw-studio .hw-choice strong{font-size:13px}.dm-hw-studio .hw-choice small{font-size:11px}.dm-hw-studio .hw-days button{min-width:30px;font-size:12px!important}}
  `;
  page.append(style);b(page,'‹ İçerik Oluştur',()=>{closed=true;onBack()},'hw-back');
- const hero=add(page,'header','hw-hero'),intro=add(hero,'div');add(intro,'h2','','Akıllı Otomatik Ödev');add(intro,'p','','Bir kez ayarla, ödevlerin düzenli hazırlansın.');const art=add(hero,'img');art.src='studio-v1/i4.webp';art.alt='';
+ const hero=add(page,'header','hw-hero'),intro=add(hero,'div');add(intro,'h2','','Akıllı Otomatik Ödev');add(intro,'p','','Mevcut dersleri sınıfına otomatik ödev olarak gönder.');const art=add(hero,'img');art.src='studio-v1/i4.webp';art.alt='';
  const tabs=add(page,'nav','hw-tabs'),notice=add(page,'div','hw-notice'),body=add(page,'div');notice.setAttribute('role','status');
  const newTab=b(tabs,'Yeni ödev planı',()=>{if(view!=='new'){view='new';render()}}),manageTab=b(tabs,'Planlarım ve takibim',()=>{view='manage';render()});
  root.replaceChildren(page);
@@ -114,7 +121,8 @@ window.DMHomeworkStudio = function(root,{request,onBack,isOwner}){
     if(!state.annual.length){add(area,'p','hw-alert','Aktif yıllık plan bulunamadı. Diğer yöntemleri seçebilirsin.');return}
     const plan=select(area,'Yıllık plan',[['','Plan seçin'],...state.annual.map(p=>[p.code,p.code+' · '+(p.weeks?.length||0)+' hafta · '+(p.weeks?.[0]?.aciklama||'').slice(0,80)])],draft.code);
     plan.onchange=()=>{draft.code=plan.value;draft.firstWeek=0;draft.annualTopics=[];draft.annualRows=[];drawTopic();refresh()};
-    const current=state.annual.find(p=>p.code===draft.code);
+    add(area,'p','hw-help','Seçilen başlangıç haftasından itibaren haftalık konu eşleştirmesi yapılır. Aynı haftanın gönderim günlerinde aynı konu kullanılır. Eşleşmeyen haftaları elle düzenle veya boş bırak.');
+     const current=state.annual.find(p=>p.code===draft.code);
     if(!current)return;
     const week=select(area,'Hangi haftadan başlayalım?',[['0',editing&&draft.annualTopics.length?'Mevcut eşleştirmeleri koru':'Başlangıç haftasını seç'],...current.weeks.map(w=>[w.hafta,w.hafta+'. hafta · '+w.aciklama])],draft.firstWeek);
     week.onchange=()=>{if(+week.value){if(editing&&draft.annualTopics.length&&!confirm('Mevcut yıllık konu eşleştirmeleri yeniden hazırlanacak. Devam edilsin mi?')){week.value=String(draft.firstWeek);return;}draft.firstWeek=+week.value;suggest()}else if(!editing){draft.firstWeek=0;draft.annualTopics=[];draft.annualRows=[]}drawTopic();refresh()};
@@ -131,8 +139,9 @@ window.DMHomeworkStudio = function(root,{request,onBack,isOwner}){
      n.onchange=()=>{draft.annualTopics[i]=n.value||null;updateAnnualNotice();refresh()};
     }return;
    }
-   add(area,'p','hw-help',draft.mode==='weak'?'Seçtiğin konularda son testi başarısız olan öğrencilere eksik konuları verilir.':'Seçtiğin konulardan her gönderimde sıradaki konu kullanılır.');
-   const filter=field(area,'Konu ara','input','search');filter.placeholder='Örn. geniş zaman, family, A1';
+   add(area,'p','hw-help',draft.mode==='weak'?'Seçtiğin konularda son tamamlanan testi başarısız olan her öğrenciye, en son başarısız olduğu bir konu verilir. Test kaydı olmayan veya eksiği olmayan öğrenciye gönderilmez.':'Her başarılı gönderimde seçtiğin sıradaki ders bütün sınıfa verilir. Liste bitince başa dönülür.');
+   add(area,'small','hw-help','Ödevler mevcut A1–B2 ders ve test içeriklerinden seçilir; yeni sorular üretilmez.');
+    const filter=field(area,'Konu ara','input','search');filter.placeholder='Örn. geniş zaman, family, A1';
    const chips=add(area,'div','hw-list'),more=b(area,'Daha fazla konu göster',()=>{limit+=12;drawChips()});
    const list=add(area,'div');let limit=12;
    function drawChips(){
@@ -150,10 +159,11 @@ window.DMHomeworkStudio = function(root,{request,onBack,isOwner}){
   }
   const timing=section(left,'3','Ne zaman gönderilsin?');add(timing,'label','hw-field','Her hafta hangi gün?');const weekdays=add(timing,'div','hw-days');function drawDays(){weekdays.replaceChildren();dayNames.forEach((name,i)=>{let n=b(weekdays,name,()=>{draft.days=draft.days.includes(i+1)?draft.days.filter(d=>d!==i+1):[...draft.days,i+1].sort();drawDays();refresh()});n.setAttribute('aria-pressed',String(draft.days.includes(i+1)))})}drawDays();
   const grid=add(timing,'div','hw-grid2'),time=field(grid,'Saat (Türkiye)','input','time',draft.time),duration=select(grid,'Teslim süresi',Array.from({length:30},(_,i)=>[i+1,(i+1)+' gün']),draft.duration);
-  time.max='23:55';time.oninput=()=>{draft.time=time.value;refresh()};duration.onchange=()=>{draft.duration=+duration.value;refresh()};
+  add(timing,'small','hw-help','Sunucu her 5 dakikada bir kontrol eder; panel kapalı olsa da çalışır. Teslim süresi gönderim tarihinden itibaren hesaplanır.');
+   time.max='23:55';time.oninput=()=>{draft.time=time.value;refresh()};duration.onchange=()=>{draft.duration=+duration.value;refresh()};
   add(timing,'label','hw-field','Program ne kadar sürsün?');const lengths=add(timing,'div','hw-segments');
   function drawLengths(){lengths.replaceChildren();for(let n of [2,4,8,0]){let x=b(lengths,n?n+' hafta':'Özel',()=>{draft.length=n;if(n){draft.end=cal(draft.start,n*7-1);end.value=draft.end;}else advanced.open=true;drawLengths();resizeAnnual();refresh()});x.setAttribute('aria-pressed',String(draft.length===n))}}drawLengths();
-  switcher(timing,'Göndermeden önce onayımı iste','Açıksa aynı gün onayın gerekir. Onay verilmezse gönderilmez.',draft.approval,v=>{draft.approval=v;refresh()});
+  switcher(timing,'Göndermeden önce onayımı iste','Açıksa Planlarım ve takibim ekranında aynı gün onay vermen gerekir. Kapalıysa sunucu otomatik gönderir.',draft.approval,v=>{draft.approval=v;refresh()});
   const advanced=add(timing,'details');add(advanced,'summary','','Diğer ayarlar');advanced.open=draft.length===0;
   const dates=add(advanced,'div','hw-grid2'),start=field(dates,'Başlangıç','input','date',draft.start),end=field(dates,'Bitiş','input','date',draft.end);
   function resizeAnnual(){if(draft.mode==='annual'&&draft.firstWeek){const old=[...draft.annualTopics];suggest();draft.annualTopics=draft.annualRows.map((r,i)=>i<old.length?old[i]:r.id);drawTopic()}}
@@ -170,7 +180,7 @@ window.DMHomeworkStudio = function(root,{request,onBack,isOwner}){
  }
  function renderManage(){
   let counts=add(body,'div','hw-counts');for(const [n,t] of [[state.plans.filter(p=>p.enabled&&p.ends>=state.today).length,'Aktif plan'],[state.runs.filter(r=>r.state==='pending').length,'Onay bekliyor'],[state.runs.filter(r=>r.state==='sent').length,'Gönderilen ödev']]){let d=add(counts,'div');add(d,'strong','',n);add(d,'small','',t)}
-  let grid=add(body,'div','hw-layout'),runs=add(grid,'article','hw-card'),plans=add(grid,'article','hw-card');add(runs,'h3','','Gönderim takibi');b(runs,'Yenile',()=>run());
+  let grid=add(body,'div','hw-layout'),runs=add(grid,'article','hw-card'),plans=add(grid,'article','hw-card');add(runs,'h3','','Gönderim takibi');add(runs,'small','hw-help','Ödevin konusu ve öğrenci sayısı burada görünür. Onay bekleyen ödevleri aynı gün onaylayabilir veya atlayabilirsin.');b(runs,'Yenile',()=>run());
   if(!state.runs.length)add(runs,'p','hw-help','Henüz gönderim kaydı yok.');
   for(const r of state.runs){let c=add(runs,'div','hw-plan');add(c,'span','hw-pill '+(r.state==='pending'?'wait':r.state==='sent'?'':'muted'),({pending:'Onay bekliyor',sent:'Gönderildi',expired:'Süresi doldu',cancelled:'Atlandı',empty:'Uygun içerik yok'})[r.state]||r.state);add(c,'h3','',r.label);add(c,'small','',dateText(r.day));add(c,'p','',r.summary||'Uygun öğrenci veya konu bulunamadı.');if(r.state==='pending'){let a=add(c,'div','hw-actions');for(const [op,label] of [['approve','Onayla ve gönder'],['cancel','Atla']])b(a,label,()=>{if(confirm(op==='approve'?'Bu ödevi öğrencilere göndermek istiyor musunuz?':'Bu gönderimi atlamak istiyor musunuz?'))run(op,{id:r.plan,day:r.day,key:r.created_key})},op==='approve'?'hw-primary':'hw-danger')}else if(r.state==='sent')add(c,'small','',r.done+' / '+(r.total??0)+' tamamlandı')}
   add(plans,'h3','','Planlarım');if(!state.plans.length)add(plans,'p','hw-help','Henüz plan yok. Yeni ödev planı oluşturarak başla.');
