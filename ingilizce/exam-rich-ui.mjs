@@ -82,13 +82,13 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
  function setStage(next){stage=next;ctrl.setAttribute('data-stage',next);const source=$('.rich-source');if(source)source.hidden=next==='preview'||next==='questions';const loadButton=$('.remote-load'),programField=$('.remote-program');if(loadButton){const loaded=next==='settings'&&bank&&(bank.program??'standard')===programField?.value;loadButton.disabled=Boolean(loaded);loadButton.textContent=loaded?'✓ Açık':'Programı aç';}$('.rich-settings').hidden=next!=='settings';$('.rich-preview-box').hidden=next!=='preview';$('.rich-question-stage').hidden=next!=='questions';$('.rich-summary').hidden=true;$('.rich-wizard-title').textContent=next==='preview'?'Sınav belgen hazır':next==='questions'?'Soruları incele':'Sınavı hazırla';for(const name of ['program','questions','preview']){const step=$('.step-'+name);step.setAttribute('aria-current',(name===(next==='settings'?'program':next))?'step':'false');}$('.change-program').hidden=!$('.remote-program');}
  $('.show-preview').onclick=()=>{if(bank&&stage==='settings'&&valid&&(!Object.keys(slotEdits).length||window.confirm('Yeni sınav ayarları elle yapılan düzenlemeleri kaldıracak. Devam edilsin mi?'))){chooseNewSet();setStage('questions');render();}};
  $('.new-set').onclick=()=>{if(bank&&stage==='preview'&&valid&&(!Object.keys(slotEdits).length||window.confirm('Yeni set elle yapılan düzenlemeleri kaldıracak. Devam edilsin mi?'))){chooseNewSet();render();}};
- $('.back-settings').onclick=()=>{setStage('settings');render();};
+ $('.back-settings').onclick=()=>{if(!Object.keys(slotEdits).length||window.confirm('Ayar değişikliği düzenlemeleri sıfırlayabilir. Devam edilsin mi?')){setStage('settings');render();}};
  $('.back-questions').onclick=()=>{if(bank&&valid){setStage('questions');render();}};
  $('.continue-preview').onclick=()=>{if(bank&&valid){setStage('preview');render();}};
  $('.editor-version').onchange=()=>{version.value=$('.editor-version').value;render();};
  $('.key-language').onchange=()=>render();$('.editor-language').onchange=()=>{$('.key-language').value=$('.editor-language').value;render();};
  for(const b of root.querySelectorAll('[data-version]'))b.onclick=()=>{if(stage==='preview'&&bank&&valid){version.value=b.dataset.version;render();}};
- $('.edit-settings').onclick=()=>{if(bank){setStage('settings');render();}};
+ $('.edit-settings').onclick=()=>{if(bank&&(!Object.keys(slotEdits).length||window.confirm('Ayar değişikliği düzenlemeleri sıfırlayabilir. Devam edilsin mi?'))){setStage('settings');render();}};
  $('.change-program').onclick=()=>{gate.invalidate();clear();status.textContent='Ders programını seçin.';};
  const national=()=>bank?.program==='cyd'&&bank.profileType==='national';
  function selection(includeMix=stage==='preview'||stage==='questions',chosenLevel=level.value,overrideDistribution){
@@ -129,10 +129,10 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
   $('.key-language-label').hidden=!isKey;pdf.textContent='PDF indir';print.textContent='Yazdır';word.textContent='Word indir';
   if(!isAuthorized()||!bank){frame.removeAttribute('srcdoc');$('.rich-question-list').replaceChildren();return}
   try{const selected=selection(),summary=inspectRichSelection(bank,selected);
-   valid=true;$('.show-preview').disabled=false;if(stage==='preview'){$('.rich-question-list').replaceChildren();const capacity=bookletMixCapacity(bank,selected);$('.set-number').textContent='Set '+(activeMix+1)+' · '+selected.version+' kitapçığı · '+(Object.keys(slotChoices).length?'Soru bazlı düzey':selected.level);$('.new-set').disabled=capacity<2;for(const b of root.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(b.dataset.version===selected.version));frame.srcdoc=renderRichDocument(bank,selected,identity(),isKey);queueDocuments(selected,isKey);}else{frame.removeAttribute('srcdoc');if(stage==='questions')renderQuestions(selected);}
-   $('.summary-groups').textContent=summary.groups;$('.summary-items').textContent=summary.items;$('.summary-points').textContent=summary.total+'/100';$('.summary-equivalent').textContent='Denk';$('.rich-summary').hidden=stage==='program';
+   valid=true;$('.show-preview').disabled=false;$('.continue-preview').disabled=false;if(stage==='preview'){$('.rich-question-list').replaceChildren();const capacity=bookletMixCapacity(bank,selected);$('.set-number').textContent='Set '+(activeMix+1)+' · '+selected.version+' kitapçığı · '+(Object.keys(slotChoices).length?'Soru bazlı düzey':selected.level);$('.new-set').disabled=capacity<2;for(const b of root.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(b.dataset.version===selected.version));frame.srcdoc=renderRichDocument(bank,selected,identity(),isKey);queueDocuments(selected,isKey);}else{frame.removeAttribute('srcdoc');if(stage==='questions')renderQuestions(selected);}
+   $('.summary-groups').textContent=summary.groups;$('.summary-items').textContent=summary.items;$('.summary-points').textContent=summary.total+'/100';$('.summary-equivalent').textContent=Object.keys(slotEdits).length?'Yapısal denk · inceleyin':'Denk';$('.rich-summary').hidden=stage==='program';
    status.textContent=(bank.program==='cyd'?'ÇYD · '+bookletScopeLabel(bank,selected)+' · ':'Standart İngilizce · ')+selected.grade+'. sınıf · '+selected.level+' düzey · '+selected.version+' kitapçığı · Öğretmen incelemesi gerekli.';
-  }catch(e){status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}
+  }catch(e){valid=false;$('.show-preview').disabled=true;$('.continue-preview').disabled=true;print.disabled=pdf.disabled=word.disabled=true;status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}
  }
  function renderQuestions(selected){
   const list=$('.rich-question-list'),rows=selectBooklet(bank,selected);
