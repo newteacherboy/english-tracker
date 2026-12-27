@@ -784,7 +784,28 @@ function dmOpenTeacherPremiumPro(source='ogretmen-paneli'){
  }
  window.yoToast?.('Paket ekranı yükleniyor, lütfen tekrar dene.');
 }
+let dmProShowcaseLoading,dmProShowcaseChecking=false,dmProShowcaseRetryAt=0;
+function dmProShowcaseAssets(){
+ if(window.DMTeacherProShowcase)return Promise.resolve();
+ return dmProShowcaseLoading??=new Promise((resolve,reject)=>{const script=document.createElement('script');script.charset='utf-8';script.src='teacher-pro-showcase.js?v=20261228-rotate-1';script.onload=()=>resolve();script.onerror=()=>{script.remove();reject(Error('Tanıtım vitrini yüklenemedi.'));};document.head.append(script);}).catch(e=>{dmProShowcaseLoading=null;throw e;});
+}
+let dmProScope='',dmProDay='';
+function dmMaybeTeacherShowcase(){
+ const scope=dmProScope,day=new Date().toDateString();
+ if(!scope||dmAdminRoleToken!==token()||dmProDay===day||typeof window.DMSatis?.ogretmenPlanlari!=='function')return;
+ const current=token(),home=$('tpTeacherHome');
+ const valid=()=>!!current&&token()===current&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&visible(home)&&!document.hidden;
+ if(!valid()||children().length||document.querySelector('dialog[open]')||dmProShowcaseChecking||Date.now()<dmProShowcaseRetryAt)return;
+ dmProShowcaseChecking=true;dmProShowcaseRetryAt=Date.now()+30000;
+ void (async()=>{
+  await dmProShowcaseAssets();
+  if(!valid()||children().length||document.querySelector('dialog[open]'))return;
+  await window.DMTeacherProShowcase.maybeShow({credential:current,scope,isValid:()=>valid()&&!children().length,onExplore:()=>dmOpenTeacherPremiumPro('gunluk-vitrin')});
+  if(token()===current)dmProDay=day;
+ })().catch(()=>{}).finally(()=>{dmProShowcaseChecking=false;});
+}
 function dmRefreshContentAccess(){
+ dmMaybeTeacherShowcase();
  if(!document.hidden)dmVerifyAdminRole();
  dmSyncContentTab();
 }
@@ -797,6 +818,8 @@ function dmVerifyAdminRole(){
  $('dmTeacherDesignV2')?.dmSyncTeacherCode?.();
  void api('ogretmenBilgim').then(info=>{
   if(token()!==current)return;
+  dmProScope=String(info.kullanici||info.kod||'').trim();
+  dmProDay='';dmProShowcaseRetryAt=0;
   dmTeacherInviteCode=typeof info.kod==='string'?info.kod:'';
   dmAdminRoleVerified=info.yonetici===true;dmHomeOwner=dmAdminRoleVerified&&info.kullanici==='teacher';dmAdminRoleToken=current;dmAdminRoleRetryAt=0;window.dmTeacherAnnouncementOwner=dmHomeOwner;window.dmTeacherVerifiedAdmin=dmAdminRoleVerified;window.dmTeacherVerifiedAdminToken=current;window.dispatchEvent(new Event('dm:teacher-admin-role-verified'));
   $('dmTeacherDesignV2')?.dmSyncAdminTools?.(dmAdminRoleVerified);
