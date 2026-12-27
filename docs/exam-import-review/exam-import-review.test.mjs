@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {webcrypto,createHash} from 'node:crypto';
+import {verifySelectedFile} from './exam-import-review.mjs';
+const raw=JSON.stringify({program:'standard',revision:'synthetic',groups:[{}, {}, {}]});
+const manifest={program:'standard',revision:'synthetic',count:3,sha256:createHash('sha256').update(raw).digest('hex')};
+const file=new Blob([raw]);
+test('synthetic correct package',async()=>assert.equal(await verifySelectedFile(file,manifest,{digest:webcrypto.subtle}),raw));
+test('altered bytes denied',async()=>assert.rejects(verifySelectedFile(new Blob([raw+' ']),manifest,{digest:webcrypto.subtle}),/eşleşmiyor/));
+test('wrong scope denied',async()=>assert.rejects(verifySelectedFile(file,{...manifest,program:'cyd'},{digest:webcrypto.subtle}),/uyuşmuyor/));
+test('wrong count denied',async()=>assert.rejects(verifySelectedFile(file,{...manifest,count:9},{digest:webcrypto.subtle}),/uyuşmuyor/));
+test('missing file, oversize and missing crypto denied',async()=>{for(const [f,digest] of [[null,webcrypto.subtle],[{size:8000001},webcrypto.subtle],[file,null]])await assert.rejects(verifySelectedFile(f,manifest,{digest}));});
