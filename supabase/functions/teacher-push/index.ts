@@ -100,6 +100,27 @@ Deno.serve(async req => {
   let body: any;
   try { const raw = await req.text(); if (raw.length > 8192) return reply({ error: 'Request too large' }, 413); body = JSON.parse(raw); } catch { return reply({ error: 'Invalid request' }, 400); }
   if (!body || typeof body !== 'object') return reply({ error: 'Invalid request' }, 400);
+  if(body.action==='dispatch_annual'){
+   const secret=req.headers.get('x-papi-worker');
+   if(!secret)return reply({ok:false},401);
+   const auth=await db.rpc('dm_push_cron_auth',{p_secret:secret});
+   if(auth.error||auth.data!==true)return reply({ok:false},403);
+   const claim=await db.rpc('dm_teacher_annual_push_service',{op:'claim',arg:{}});
+   if(claim.error||!claim.data?.ok)return reply({ok:false},503);
+   const items=(claim.data.items||[]) as Array<{teacher_id:string;day_tr:string;notify_time:string;classes:Array<{planId?:string;shortTitle?:string;label?:string}>;devices:Device[]}>;
+   let totalSent=0,totalFailed=0;
+   for(const item of items){
+    const clsNames=(item.classes||[]).map(c=>c.label?`${c.label} (${c.shortTitle||c.planId||''})`:(c.shortTitle||c.planId||'İngilizce')).filter(Boolean);
+    const title=clsNames.length===1?`${clsNames[0]} · Defter Kazanımı 📅`:`Bugünkü Defter Kazanımları (${clsNames.length} Ders) 📅`;
+    const bodyText=`Bugün dersiniz var: ${clsNames.slice(0,4).join(', ')}${clsNames.length>4?'…':''}. Sınıf defterine yazılacak haftalık kazanımlar hazır, dokunup kopyalayın.`;
+    let res={sent:0,failed:0,removed:0};
+    try{if(item.devices?.length)res=await sendAll(item.devices,{title,body:bodyText,tab:'annual-plans',expiresAt:Date.now()+7200000})}
+    catch{res.failed=item.devices?.length||0}
+    totalSent+=res.sent;totalFailed+=res.failed;
+    await db.rpc('dm_teacher_annual_push_service',{op:'finish',arg:{teacher_id:item.teacher_id,day_tr:item.day_tr,notify_time:item.notify_time,sent:res.sent,failed:res.failed}});
+   }
+   return reply({ok:true,teachers:items.length,sent:totalSent,failed:totalFailed});
+  }
   if(body.action==='dispatch'||body.action==='probe'){
    const secret=req.headers.get('x-papi-worker');
    if(!secret)return reply({ok:false},401);
