@@ -318,7 +318,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   let pilotAllowed=false;
   const pilot=()=>archiveEnabled&&pilotAllowed&&isOwner();
   const pilotCheck=archiveEnabled?dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview').then(d=>pilotAllowed=d.allowed===true).catch(()=>false):Promise.resolve(false);
-  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=1').catch(e=>{dmIdentityAssets=null;throw e;});
+  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=2').catch(e=>{dmIdentityAssets=null;throw e;});
   const getIdentity=async()=>{
    if(!archiveEnabled||!isOwner()||!await pilotCheck)return null;
    try{
@@ -483,7 +483,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     };
     if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),renderJob,onBack:menu,isOwner});
    }));
-   if(pilot())content.append(card('Materyal Kimliğim','Premium Pro · Okul logon, kişiselleştirilmiş PDF ve toplu belgeler','🏅',async()=>{
+   if(pilot())content.append(card('Materyal Kimliğim','PDF’lerine okul ve öğretmen adını ekle · Öğrenci belgeleri hazırla','🏅',async()=>{
     await identityAssets();
     if(dialog.open&&isOwner())dispose=window.DMMaterialIdentity.mount(root,{request:(operation,payload={})=>dmIdentityRequest(ownerToken,operation,payload),classes,isOwner,onBack:menu});
    }));
