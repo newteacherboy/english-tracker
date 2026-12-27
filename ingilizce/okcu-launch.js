@@ -20,8 +20,9 @@
   try{
    const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:abort.signal});
    const result=await response.json();
+   if(body.t)window.dmPersonalGameEnergyState?.(result,body.t);
    if(!response.ok||!result?.ok&&!['early','limit'].includes(result?.code)){
-    let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni kale sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli kale altının yok.'})[result?.code];
+    let message=({energy:'Oyuna başlamak için 5 enerji gerekli.',account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni kale sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli kale altının yok.'})[result?.code];
     throw Error(message||'Oyuna bağlanılamadı. Tekrar dene.');
    }
    stamp(result);

@@ -152,7 +152,11 @@
   }
 
 
+  let entryBusy=false;
   async function open() {
+    if(entryBusy||hostOverlay&&!hostOverlay.hidden)return;
+    entryBusy=true;
+    try {
     const token = sessionStorage.getItem('ing_ogr_token') || localStorage.getItem('ing_token') || '';
     let preview = false;
     try {
@@ -178,6 +182,7 @@
       return;
     }
 
+    if(!await window.dmPersonalGameEntry?.('hazine')||token!==(sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||''))return;
     if (!hostOverlay) {
       hostOverlay = document.createElement('section');
       hostOverlay.id = 'dmHazineAviOverlay';
@@ -197,6 +202,7 @@
     hostOverlay.hidden = false;
     hostFrame.src = GAME_URL;
     document.body.classList.add('dm-solo-fullstage');
+    } finally { entryBusy=false; }
   }
 
   function close() {

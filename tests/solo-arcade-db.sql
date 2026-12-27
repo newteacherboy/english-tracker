@@ -14,9 +14,9 @@ begin
  foreach game in array array['canavar','kule'] loop
   rid:='arcade-qa-'||gen_random_uuid();select energy into before_energy from public.students where id=sid;
   r:=public.dm_arcade_verified_start(sid,rid,game,5,array[1],0,tasks);
-  if (r->>'enerjiKalan')::int<>before_energy-3 then raise exception 'Incorrect entry cost';end if;
+  if (r->>'enerjiKalan')::int<>before_energy-5 then raise exception 'Incorrect entry cost';end if;
   r:=public.dm_arcade_verified_start(sid,rid,game,5,array[1],0,tasks);
-  if (r->>'enerjiKalan')::int<>before_energy-3 then raise exception 'Double energy charge';end if;
+  if (r->>'enerjiKalan')::int<>before_energy-5 then raise exception 'Double energy charge';end if;
   perform public.dm_verified_answer(sid,rid,0,'arcade-event-right',true,true);
   perform public.dm_verified_answer(sid,rid,1,'arcade-event-wrong',false,true);
   r:=public.dm_verified_result(sid,rid,game,5,array[1],0);

@@ -175,6 +175,7 @@
    lock?row.querySelector('small')?.textContent||'Seviye koşulunu kontrol et.':
    category===3?(paid?'Üyeliğine dahil.':'Bu oyun Premium Pro üyelerine özel.'):
    category===2?'Günlük oyun hakların girişte kontrol edilir.':'Oynamaya hazır mısın?';
+  if(!waiting&&!lock) $('.desc').textContent+=' · Yeni oyun girişi: 5 enerji';
   const action=$('.cta');
   action.disabled=!target||target.disabled||(waiting&&!early);
   action.textContent=waiting?(early?(paid?'Erkenden oyna':'Erken erişimi incele'):'Yakında'):lock?'Koşulları gör':category===3&&!paid?'Premium Pro’yu incele':'Oyna';

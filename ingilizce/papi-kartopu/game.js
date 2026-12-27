@@ -148,6 +148,7 @@ async function call(op,owner,data={}){
   body:JSON.stringify({t:owner,op,...data}),signal:AbortSignal.timeout(10000),keepalive:op==='answer'});
  const result=await response.json();
  if(owner!==(op==='classroom'?teacherToken():token()))throw Error('Oturum değişti.');
+ if(op!=='classroom')window.dmPersonalGameEnergyState?.(result,owner);
  if(result.serverNow)clockOffset=Date.parse(result.serverNow)-(started+Date.now())/2;
  if(!response.ok)throw Error(result.message||'Oyun sunucusuna ulaşılamadı.');
  return result;
