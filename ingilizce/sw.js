@@ -85,7 +85,7 @@ self.addEventListener('fetch', e => {
   // Leaderboard and its badge atlas must not appear stale after a deployment.
   // Network-first even on a slow connection; offline still uses last good copy.
   const LIVE_LEAGUE_FILES = /\/(?:league-ui|friends-ui|zirve-kampanya|parkur-badges)\.(?:js|css)$|\/parkur-badges\/v2\/(?:papi-01|school-02|school-03)\.webp$|\/parkur-badges\/v3\/[^\/]+\.png$/;
-  if ((!self.location?.origin || url.origin === self.location.origin) && (LIVE_LEAGUE_FILES.test(url.pathname) || /\/studio-v1\/panel\.css$/.test(url.pathname) || ['/teacher-homework-studio.js','/teacher-workspace.js','/teacher-portal.js','/teacher-classroom.js','/teacher-classroom.css','/teacher-classes.js','/teacher-portal.css','/teacher-portal-boot.js','/teacher-owned-tools.js','/teacher-assets/approved-teacher-2.webp'].some(name => url.pathname.endsWith(name)))) {
+  if ((!self.location?.origin || url.origin === self.location.origin) && (LIVE_LEAGUE_FILES.test(url.pathname) || /\/studio-v1\/panel\.css$/.test(url.pathname) || ['/teacher-homework-studio.js','/teacher-workspace.js','/teacher-material-identity.js','/teacher-portal.js','/teacher-classroom.js','/teacher-classroom.css','/teacher-classes.js','/teacher-portal.css','/teacher-portal-boot.js','/teacher-owned-tools.js','/teacher-assets/approved-teacher-2.webp'].some(name => url.pathname.endsWith(name)))) {
     e.respondWith(
       fetch(r,{cache:'no-store'}).then(async response=>{
         if (response && response.ok) {
