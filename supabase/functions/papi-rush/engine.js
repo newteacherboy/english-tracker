@@ -38,7 +38,7 @@ function naturalSpeed(level,elapsed,coins){
  return 10+.35*level+4.8*(1-exp(-elapsed/51))+4.2*(1-exp(-coins/260))
 }
 let mode='start',t=0,dist=0,speed=10,x=0,lane=0,y=0,vy=0,ground=0,slide=0,curl=0,land=0,phase=0,lean=0,risk=0,shield=0,magnet=0,coins=0,words=0,attempts=0,toast=0,fall=0,intro=0,sector=0,buffer=0,shake=0,camX=0,camY=0,gate=null
-const laneX=3.1,items=[],pool={},debris=[],vocab=[['apple','elma'],['bridge','köprü'],['train','tren'],['moon','ay'],['cloud','bulut'],['bird','kuş'],['road','yol'],['river','nehir'],['light','ışık'],['star','yıldız'],['city','şehir'],['rain','yağmur']]
+const laneX=3.1,items=[],pool={},debris=[],vocab=[['apple','elma'],['bridge','köprü'],['train','tren'],['moon','ay'],['clouds','bulutlar'],['bird','kuş'],['road','yol'],['river','nehir'],['light','ışık'],['star','yıldız'],['city','şehir'],['sun','güneş']]
 walls.push('express','metro','cart','fan','reef','iceberg','slag')
 small.push('fence');tall.push('arch','duct')
 function row(l,d,n=5,h=.95){for(let i=0;i<n;i++)put('coin',l,d+1.65*i,h)}
@@ -135,7 +135,7 @@ function crash(a){
  if(shield>0){shield=0;note('Kalkan kırıldı!',1);return}
  collisions++
  if(risk>0&&heart){heart=0;risk=0;note('İkinci şans!',1.15);return}
- if(risk>0){mode='fall';fall=0;toast=0;gate=null;$('play').hidden=true;window.speechSynthesis?.cancel();sound(760,95,.86);return}
+ if(risk>0){mode='fall';fall=0;toast=0;gate=null;$('play').hidden=true;sound(760,95,.86);return}
  risk=12+level*.25
  note(fast?'Turbo kesildi!':hunt[level][0]+' yaklaştı!',1.1)
 }
@@ -175,8 +175,7 @@ function run(dt){
  if(z>1.4)o.visible=false
  if(!a.center)continue
  if(z>=-max(34,naturalSpeed(level,elapsed,coins)*2.25)&&z<0&&!a.asked){
- a.asked=true;gate=a.quiz;$('task').textContent=gate.word[0]+'  →  ?'
- if(on&&window.speechSynthesis){let v=new SpeechSynthesisUtterance(gate.word[0]);v.lang='en-US';v.rate=.86;window.speechSynthesis.speak(v)}
+ a.asked=true;gate=a.quiz
  }
  if(z>=0&&gate){attempts++;let ok=Math.round(x/laneX)===gate.correct
  if(ok){coins+=15;words++;burst(16,0xffde24);sound(490,1260,.3)}
