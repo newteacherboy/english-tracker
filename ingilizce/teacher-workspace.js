@@ -426,7 +426,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
    if(pilot())content.append(card('Yıllık Plan ve Kazanımlar','2–12. sınıf MEB, Maarif, Seçmeli, DYK ve BEP','📅',async()=>{
     await Promise.all([
      load('teacher-annual-plans-export.js?v=20261228-papi-3'),
-     load('teacher-annual-plans.js?v=20261228-papi-3'),
+     load('teacher-annual-plans.js?v=20261228-functions-2'),
      load('teacher-annual-plans.css?v=20261228-papi-3',true)
     ]);
     if(dialog.open&&isOwner())dispose=await window.DMAnnualPlansStudio(root,{

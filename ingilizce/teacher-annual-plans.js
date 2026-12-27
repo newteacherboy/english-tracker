@@ -2,7 +2,7 @@
 (function (global) {
   'use strict';
 
-  const DATA_URL = 'data/annual-plans-2026-2027.json?v=20261228-1';
+  const DATA_URL = 'data/annual-plans-2026-2027.json?v=20261228-functions-2';
   const PREFS_LS_KEY = 'dm_annual_plans_prefs_v1';
   const META_LS_KEY = 'dm_annual_plans_meta_v1';
   const FAVS_LS_KEY = 'dm_annual_plans_favs_v1';

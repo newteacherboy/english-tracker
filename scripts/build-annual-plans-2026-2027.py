@@ -285,10 +285,104 @@ def make_maarif_grade_weeks(grade, hours, themes, schedule):
     return wmap
 
 
+# Official MEB 2018 Functions (İşlevler) for non-Maarif grades (4, 7, 8, 11, 12)
+# Used directly in Sınıf Defterine Yazılacak (notebookSummary)
+NON_MAARIF_FUNCTIONS = {
+    4: {
+        1: ["Asking for permission", "Making simple requests", "Telling someone what to do", "Naming numbers (1–50)"],
+        2: ["Identifying countries and nationalities", "Talking about locations of cities"],
+        3: ["Expressing ability and inability", "Talking about possessions (Making simple inquiries)"],
+        4: ["Expressing likes and dislikes", "Making simple inquiries", "Asking for clarification"],
+        5: ["Talking about daily routines", "Making simple inquiries", "Telling the time and days"],
+        6: ["Giving and responding to simple instructions", "Making simple inquiries", "Talking about locations"],
+        7: ["Describing what people do and expressing what people like", "Making inquiries"],
+        8: ["Describing the weather (Expressing basic needs)", "Making simple requests", "Naming the seasons of the year"],
+        9: ["Describing people (Making simple inquiries)", "Talking about possessions"],
+        10: ["Making offers", "Expressing basic needs and feelings", "Making simple inquiries"],
+    },
+    7: {
+        1: ["Describing characters/people (Making simple inquiries)", "Making simple comparisons (Giving explanations/reasons)"],
+        2: ["Talking about routines and daily activities", "Describing what people do regularly (Giving explanations and reasons)"],
+        3: ["Talking about past events (Making simple inquiries)", "Telling the time, days and dates"],
+        4: ["Describing the frequency of actions", "Making simple inquiries", "Making simple suggestions", "Talking about past events (Giving explanations/reasons)"],
+        5: ["Describing what people do regularly", "Expressing preferences", "Stating personal opinions", "Talking about past events"],
+        6: ["Making simple suggestions (Accepting and refusing)", "Making arrangements and sequencing the actions", "Expressing needs and quantity"],
+        7: ["Making predictions"],
+        8: ["Giving explanations/reasons"],
+        9: ["Describing simple processes", "Expressing obligation", "Giving explanations/reasons"],
+        10: ["Making simple comparisons", "Talking about past events", "Making simple inquiries"],
+    },
+    8: {
+        1: ["Accepting and refusing", "Apologizing", "Giving explanations and reasons", "Making simple inquiries"],
+        2: ["Expressing likes and dislikes", "Expressing preferences", "Stating personal opinions (Making simple inquiries)"],
+        3: ["Describing simple processes", "Expressing preferences", "Making simple inquiries"],
+        4: ["Following phone conversations", "Stating decisions taken at the time of speaking"],
+        5: ["Accepting and refusing / Making excuses", "Asking for clarification"],
+        6: ["Expressing preferences / Giving explanations and reasons", "Making comparisons"],
+        7: ["Describing places", "Expressing preferences", "Giving explanations/reasons", "Making comparisons"],
+        8: ["Expressing likes and dislikes", "Expressing obligation", "Expressing responsibilities"],
+        9: ["Describing the actions happening currently", "Talking about past events"],
+        10: ["Making predictions about the future (Giving reasons and results)"],
+    },
+    11: {
+        1: ["Making plans and predictions", "Making an appointment", "Talking on the phone"],
+        2: ["Expressing likes, dislikes and interests", "Expressing preferences", "Talking about present and past abilities"],
+        3: ["Describing events happening at the same time in the past", "Explaining people's habits in the past"],
+        4: ["Describing places, people, and events in the past", "Ordering events", "Talking about personal experiences in the past"],
+        5: ["Expressing wishes and regrets for past events", "Talking about unreal past events"],
+        6: ["Expressing degrees of certainty in the past", "Expressing the criticism for the events in the past"],
+        7: ["Talking about landmarks and monuments", "Describing cities and historic sites", "Asking for and giving more detailed information"],
+        8: ["Reporting news", "Making an interview", "Talking about sports"],
+        9: ["Describing events, places and people", "Asking for and giving clarification"],
+        10: ["Expressing opinions", "Exchanging ideas", "Making comments"],
+    },
+    12: {
+        1: ["Expressing opinion (agreeing, disagreeing, etc.)", "Expressing preferences"],
+        2: ["Describing personal features", "Making conclusions", "Stating reasons"],
+        3: ["Expressing ideas on human rights (gender equality, children's rights)", "Making suggestions", "Discussing problems"],
+        4: ["Making predictions", "Expressing degrees of certainty and uncertainty", "Receiving instructions about cyber games"],
+        5: ["Describing mood", "Making suggestions to change negative mood", "Following and giving instructions"],
+        6: ["Making requests", "Accepting and declining requests", "Asking for and responding to favors"],
+        7: ["Narrating a past event / experience", "Talking about sequential actions"],
+        8: ["Describing problems", "Making complaints", "Offering solutions"],
+        9: ["Talking about things needed to be done", "Asking and answering questions in interviews"],
+        10: ["Talking about wishes and regrets", "Apologizing", "Giving explanations"],
+    },
+}
+
+
+def pick_week_function_text(grade, unit_no, step_idx, total_steps):
+    """Picks the exact official MEB Function heading(s) for a specific week within a unit."""
+    funcs = NON_MAARIF_FUNCTIONS.get(grade, {}).get(unit_no, [])
+    if not funcs:
+        return ""
+    if len(funcs) == 1:
+        return funcs[0]
+    if total_steps <= 1:
+        return " · ".join(funcs)
+    # Distribute functions evenly across the unit's weeks
+    if len(funcs) >= total_steps:
+        start = (step_idx * len(funcs)) // total_steps
+        end = ((step_idx + 1) * len(funcs)) // total_steps
+        chunk = funcs[start:max(start + 1, end)]
+        return " · ".join(chunk)
+    # More weeks than functions: assign 1 per week, last week consolidates all
+    if step_idx < len(funcs):
+        return funcs[step_idx]
+    return " · ".join(funcs)
+
+
 def make_normal_grade_weeks(grade, hours, units, week_assignments):
     """
     week_assignments: list of (wno, unit_no_or_special)
     """
+    # Count how many weeks belong to each unit so we can distribute Functions cleanly
+    unit_weeks = {}
+    for wno, u in week_assignments:
+        if isinstance(u, int):
+            unit_weeks.setdefault(u, []).append(wno)
+
+    prefix = "Theme" if grade in (11, 12) else "Unit"
     wmap = {}
     for item in week_assignments:
         wno, u = item[0], item[1]
@@ -311,10 +405,15 @@ def make_normal_grade_weeks(grade, hours, units, week_assignments):
             }
         else:
             unit = units[u]
+            w_list = unit_weeks.get(u, [wno])
+            step_idx = w_list.index(wno) if wno in w_list else 0
+            func_text = pick_week_function_text(grade, u, step_idx, len(w_list))
+            nb_text = f"{prefix} {u}: {unit['name']} — {func_text}" if func_text else f"{prefix} {u}: {unit['name']} — {unit['sub']}"
             wmap[wno] = {
-                "theme": f"Unit {u}: {unit['name']}",
-                "subThemes": unit["sub"],
+                "theme": f"{prefix} {u}: {unit['name']}",
+                "subThemes": func_text or unit["sub"],
                 "outcomes": unit["outcomes"],
+                "notebookSummary": nb_text,
                 "vocabulary": unit["vocab"],
                 "grammar": unit["grammar"],
                 "activities": unit["activities"],
@@ -1868,11 +1967,12 @@ def build_dyk_plan(grade, start_variant, units):
                 f"{exam_focus} Odaklı Yeni Nesil Soru Çözümü" if step == 2 else
                 f"{exam_focus} Ünite Tarama Testi ve Eksik Tamamlama"
             )
+            func_text = pick_week_function_text(grade, u_no, step, cnt)
             wmap[wno] = {
                 "theme": f"DYK {unit_prefix} {u_no}: {unit['name']}",
-                "subThemes": f"{unit['sub']} ({phase_label})",
+                "subThemes": f"{func_text or unit['sub']} ({phase_label})",
                 "outcomes": [f"DYK.{grade}.{u_no}: {unit['name']} — {phase_label}."] + unit["outcomes"],
-                "notebookSummary": f"{grade}. Sınıf DYK · {unit_prefix} {u_no} ({unit['name']}): {phase_label}.",
+                "notebookSummary": f"DYK {unit_prefix} {u_no}: {unit['name']} — {func_text or phase_label}",
                 "vocabulary": unit["vocab"],
                 "grammar": unit["grammar"],
                 "activities": f"{unit['activities']} + {exam_focus} soru çözüm ve pekiştirme etkinlikleri.",
