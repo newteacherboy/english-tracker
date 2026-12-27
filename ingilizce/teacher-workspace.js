@@ -427,7 +427,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     await Promise.all([
      load('teacher-annual-plans-export.js?v=20261228-papi-3'),
      load('teacher-annual-plans.js?v=20261228-functions-2'),
-     load('teacher-annual-plans.css?v=20261228-papi-3',true)
+     load('teacher-annual-plans.css?v=20261228-clean-4',true)
     ]);
     if(dialog.open&&isOwner())dispose=await window.DMAnnualPlansStudio(root,{
      request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_annual_plans'),

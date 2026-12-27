@@ -1,7 +1,9 @@
 /* Diji-Medu Öğretmen Premium Pro — 2026-2027 Yıllık Plan & Haftalık Kazanım Rehberi (Özgün Diji-Medu Tasarımı) */
-#dmWorksheetDialog[open]:has(> div > .dm-ap-app){display:grid!important;grid-template-rows:auto minmax(0,1fr);min-height:0;overscroll-behavior:contain;background:#f6f4fb!important}
-#dmWorksheetDialog:has(> div > .dm-ap-app) > .dm-teacher-page-brand{height:auto;min-height:0}
-#dmWorksheetDialog > div:has(> .dm-ap-app){height:auto!important;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#f6f4fb}
+#dmWorksheetDialog[open]:has(> div > .dm-ap-app){display:grid!important;grid-template-rows:minmax(0,1fr)!important;min-height:0;overscroll-behavior:contain;background:#f6f4fb!important;padding-bottom:0!important}
+#dmWorksheetDialog:has(> div > .dm-ap-app) > .dm-teacher-page-brand,
+#dmWorksheetDialog:has(> div > .dm-ap-app) > nav,
+#dmWorksheetDialog:has(> div > .dm-ap-app) > [data-dynamic-dock]{display:none!important}
+#dmWorksheetDialog > div:has(> .dm-ap-app){height:100%!important;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#f6f4fb;padding-bottom:0!important}
 
 @keyframes dmPapiFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
 
@@ -91,7 +93,7 @@
 .dm-ap-search{
   width:100%;border:1px solid var(--ap-line);border-radius:16px;
   background:#fff;color:var(--ap-ink)!important;
-  padding:11px 14px 11px 38px;font:500 14.5px/1.2 inherit;
+  padding:11px 14px 11px 42px!important;font:500 14.5px/1.2 inherit;
   outline:none;box-shadow:0 3px 10px rgba(36,23,71,.04);
 }
 .dm-ap-search:focus{border-color:var(--ap-primary-2);box-shadow:0 0 0 3px rgba(99,56,212,.14)}
