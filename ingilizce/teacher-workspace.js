@@ -407,6 +407,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     back.onclick=()=>{if(isOwner())menu();else dialog.close();};
     content.style.display='block';
     content.style.padding='0';
+    section.classList.remove('dm-create-menu');content.classList.remove('dm-create-grid');
+    head.querySelector('.dm-create-link')?.remove();
     content.replaceChildren(frame);
    },false));
    if(pilot())content.append(card('Özel Soru Bankası','Yönetici · Aktarım ve yayın durumu','📂',async()=>{
@@ -430,6 +432,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     panel.append(returnButton);
     title.textContent='Özel Soru Bankası';
     back.onclick=()=>{if(dialog.open&&isOwner())menu();else dialog.close();};
+    section.classList.remove('dm-create-menu');content.classList.remove('dm-create-grid');
+    head.querySelector('.dm-create-link')?.remove();
     content.replaceChildren(panel);
     dispose=()=>panel.remove();
    },false));
@@ -504,6 +508,110 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
      card.append(title,meta,edit);items.append(card);
     }
    }).catch(e=>{if(items.isConnected){count.textContent='Arşiv';items.textContent=e.message;}});}
+
+   // Reuse the actual gated tool buttons, including all existing click handlers.
+   {
+   const names=['Çalışma Kâğıdı','Ders Anlatım Föyü','Görselli Tema Föyü','Akıllı Sınav Üretici','Akıllı Otomatik Ödev','Otomatik Materyaller','Özel Soru Bankası','Materyal Kimliğim','Öğretmen Premium Pro','Öğrencime Premium Pro Hediye Et'],desc=['Kelime ve eşleştirme soruları','Konu özeti ve örnekler','Resimli sözlük ve etkinlikler','Yazılı, dinleme ve konuşma','Haftalık ödev planı kur','PDF üret ve planla','Aktarım ve yayın durumu','Okul logosu ve PDF ayarları','Üyelik seçeneklerini incele','5 günlük hediye tanımla'],colors=['e8e2ff 704bdc','d7f5ed 078779','ffe4ce d95e30','dfeaff 3569d6','ffebd4 c85d17','dfedff 2869cf','eee5ff 7c40c9','d6f5ea 087e62','fff0c6 a36608','ffe1ec c43270'],paths=['M5 3h11l3 3v15H5z M9 9h6M9 13h6M9 17h4','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M3 4h18v16H3z M3 17l7-7 6 7 2-2 3 3M16 8h1','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M9 15l2 2 4-4','M21 11a9 9 0 1 0-3 8M12 7v6l4 2M21 5v6h-5','M2 6h8l2 2h10v12H2zM2 11h20','M4 20l1-5L17 3l4 4L9 19zM14 6l4 4','M12 2l3 7 7 .5-5 5 1 7-6-3-6 3 1-7-5-5 7-.5z','M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1 9 7-3 12 9c11 0 5-12 0 0','M9 5l7 7-7 7','M3 7h18v14H3zM2 3h20v4H2zM9 12h6','M4 4l16 16M4 20L20 4','M5 2h14v20H5zM11 18h2']
+const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`;
+function art(n){return `<svg class=art viewBox="0 0 180 130"><circle cx="90" cy="66" r="60" fill="white" opacity=".43"/><path fill="var(--ink)" d="M21 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3M147 76l3 9 9 3-9 3-3 9-3-9-9-3 9-3"/><circle cx="133" cy="23" r="5" fill="#ffb331"/><g transform="rotate(${n%2?9:-10} 90 65)" fill="var(--ink)"><rect x="49" y="16" width="80" height="102" rx="10"/><rect x="56" y="13" width="70" height="97" rx="7" fill="white"/>
+${['<path stroke="#bfaaff" stroke-width="5" d="M67 32h45M67 46h27M67 72h44M67 85h32"/><g transform="rotate(43 118 65)"><rect x="111" y="20" width="15" height="67" rx="4" fill="#ffb02c"/><path d="M111 86h15l-8 16z"/><rect x="111" y="27" width="15" height="6" fill="#ff805e"/></g>','<path d="M91 40Q62 22 34 34v65q28-9 57 7 29-16 57-7V34q-28-12-57 6" fill="#fffef7" stroke="#64c8b0" stroke-width="3"/><path d="M91 40v66M44 49l36 4M44 61l36 4M44 73l24 3M102 53l34-4M102 65l34-4" stroke="#80cbbc" stroke-width="4"/><path d="M113 33v48l9-9 9 7V31" fill="#ffae26"/>','<rect x="63" y="23" width="56" height="61" rx="5" fill="#91dcff"/><circle cx="100" cy="40" r="10" fill="#ffdf5b"/><path d="M63 68l20-22 29 38H63" fill="#079e91"/><path d="M74 84l32-29 13 14v15" fill="#67ce76"/><rect x="67" y="92" width="43" height="5" rx="2"/>','<rect x="71" y="8" width="37" height="17" rx="6" fill="#294993"/><path d="M69 44h43M69 58h35M69 72h30" stroke="#a4c5ff" stroke-width="6"/><circle cx="119" cy="87" r="23" fill="#16b58e"/><path d="M108 87l8 8 14-17" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>'][n]}</g></svg>`}
+
+   const sheet=document.createElement('style');
+   sheet.textContent=`html #dmWorksheetDialog:has(.dm-create-grid){background:#f6f7fc!important}
+@keyframes dmCreateRise{from{opacity:.3;transform:translateY(10px)}}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head,html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid{box-sizing:border-box;width:min(100%,1228px);margin:0 auto;padding-inline: min(4%,49px)!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head{display:flex;flex-wrap:nowrap!important;align-items:center;padding-block:14px!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head h1{font:800 32px/1.15 system-ui!important;letter-spacing:-.045em;color:#202343!important;-webkit-text-fill-color:#202343!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-link{margin-left:auto;display:flex;gap:8px;align-items:center;justify-content:center;color:#5141bb!important;background:white!important;border:1px solid #e5e6f2;border-radius:13px;padding:12px;font:650 15px system-ui;cursor:pointer}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid{display:flex!important;flex-direction:column;gap:0!important;padding-block:0 28px;overflow:auto;min-height:0}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid>*{flex:none}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid h2{font:750 20px/1.25 system-ui;letter-spacing:-.04em;color:#202343!important;-webkit-text-fill-color:#202343!important;margin:24px 0 13px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu p.dm-create-prompt{font:450 14px/1.5 system-ui;color:#676d88!important;margin:0 0 20px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main{grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:15px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row button.dm-ws-category{width:100%;box-sizing:border-box;min-width:0;min-height:0;position:relative;display:flex;align-items:center;gap:12px;padding:14px;background:white!important;border:1px solid #e5e6f2;border-radius:17px;box-shadow:none;text-align:left;cursor:pointer;white-space:normal;transition:transform .18s,box-shadow .18s}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category{display:block;padding:18px;background:var(--bg)!important;border:0;border-radius:23px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu button.dm-ws-category span{flex:1;min-width:0}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu button.dm-ws-category strong{display:block;font:650 15px/1.3 system-ui;color:#202343!important;-webkit-text-fill-color:#202343!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category strong{font-size:18px;letter-spacing:-.045em;font-weight:750}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu button.dm-ws-category small{display:block;font:450 13px/1.5 system-ui;margin:4px 0;color:#676d88!important;-webkit-text-fill-color:#676d88!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category small{font-size:14px;color:#444963!important;-webkit-text-fill-color:#444963!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row i{display:grid;place-items:center;background:var(--bg);color:var(--ink);border-radius:14px;min-width:44px;height:44px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu svg{display:block;width:23px;height:23px;flex:none}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu button.dm-ws-category>svg:last-child{width:17px;color:#8285a0}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category>svg:last-child{position:absolute;top:14px;right:14px;color:var(--ink);background:#ffffffaa;border-radius:50%;padding:5px;width:30px;height:30px;box-sizing:border-box}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu svg.art{width:100%;height:114px;margin:0 auto 12px;filter:drop-shadow(0 7px 5px #24204216)}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-work-archive{margin-top:20px;width:100%;box-sizing:border-box}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu button:focus-visible{outline:3px solid #7051da;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row{animation:dmCreateRise .35s ease-out}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row button.dm-ws-category:hover{transform:translateY(-4px);box-shadow:0 5px 15px #23255618}
+}
+@media(max-width:940px){
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main[style*="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:700px){
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row:not(.dm-create-main){grid-template-columns:1fr}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid .dm-create-row.dm-create-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main>button:last-child:nth-child(3){grid-column:1/-1}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-row button.dm-ws-category{padding:10px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category{padding:12px;border-radius:17px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu svg.art{height:88px;margin-bottom:6px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category>svg:last-child{width:23px;height:23px;right:7px;top:7px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category strong{font-size:15px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-main button.dm-ws-category small{font-size:12px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid h2{font-size:18px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head h1{font-size:clamp(18px,5.6vw,24px)!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-link{font-size:13px;padding:9px;gap:4px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head{gap:6px!important}
+}
+@media(max-width:380px){html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-link span{display:none}}
+`;
+   section.append(sheet);
+   section.classList.add('dm-create-menu');
+   content.classList.add('dm-create-grid');
+   const shortcut=document.createElement('button');
+   shortcut.type='button';shortcut.className='dm-create-link';shortcut.setAttribute('aria-label','Çalışmalarım');
+   shortcut.innerHTML=icon(11)+'<span>Çalışmalarım</span>';
+   shortcut.onclick=()=>{
+    library.open=true;
+    summary.focus({preventScroll:true});
+    content.scrollTop+=library.getBoundingClientRect().top-content.getBoundingClientRect().top;
+   };
+   head.append(shortcut);
+   const prompt=document.createElement('p');prompt.className='dm-create-prompt';
+   prompt.textContent='Dersin için hangi materyali hazırlamak istersin?';
+   const buttons=Array.from(content.querySelectorAll('button.dm-ws-category'));
+   const byName=new Map(buttons.map(b=>[b.querySelector('strong').textContent,b]));
+   content.prepend(prompt);
+   function group(label,ids){
+    const row=document.createElement('div');
+    row.className='dm-create-row'+(label?'':' dm-create-main');
+    for(const n of ids){
+     const b=byName.get(names[n]);if(!b)continue;
+     const copy=b.lastElementChild;
+     b.title=copy.querySelector('small').textContent;
+     copy.querySelector('small').textContent=desc[n];
+     const [bg,ink]=colors[n].split(' ');
+     b.style.setProperty('--bg','#'+bg);b.style.setProperty('--ink','#'+ink);
+     b.innerHTML=n<4?art(n):'<i>'+icon(n)+'</i>';
+     b.append(copy);
+     b.insertAdjacentHTML('beforeend',icon(10));
+     for(const svg of b.querySelectorAll('svg'))svg.setAttribute('aria-hidden','true');
+     row.append(b);
+    }
+    if(!row.childElementCount)return;
+    if(label){const h=document.createElement('h2');h.textContent=label;library.before(h);}
+    else row.style.setProperty('--cols',row.childElementCount);
+    library.before(row);
+   }
+   group('',[0,1,2,3]);
+   group('Planlama ve soru bankası',[4,5,6]);
+   group('Kişiselleştirme ve üyelik',[7,8,9]);
+   }
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
   menu();
