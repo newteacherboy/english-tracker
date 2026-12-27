@@ -45,7 +45,7 @@ async function open(game,native){
  '<div class="dm-solo-progress"><div class="dm-solo-stage-head"><span aria-hidden="true">🏅</span><h3 data-stage>Seviye yükleniyor…</h3></div>'+
  '<p>Her seviyede <strong>12 soru</strong> var. Sonraki seviyeye geçmek için <strong>en az 9 doğru</strong> yapmalısın.</p>'+
  '<div class="dm-solo-perks"><span><b>🏆</b>Seviyeli<br>İlerleme</span><span><b>📈</b>Artan<br>Zorluk</span><span><b>⭐</b>Büyük<br>Ödüller</span></div>'+
- '<div class="dm-solo-economy">⚡ Giriş: 3 enerji · 12 doğru: %100 · 11: %80 · 10: %60 · 9: %35 ödül</div>'+
+ '<div class="dm-solo-economy">⚡ Giriş: 5 enerji · 12 doğru: %100 · 11: %80 · 10: %60 · 9: %35 ödül</div>'+
  '<p class="dm-solo-status" data-status role="status">Seviyen yükleniyor…</p>'+
  '<button type="button" class="hb-primary dm-solo-start" data-start disabled>▶ Oyuna Başla</button>'+
  '<button type="button" class="dm-solo-retry" data-retry hidden>Tekrar yükle</button></div></div></section>';

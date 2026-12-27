@@ -246,13 +246,18 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  function requestFarmExit(){if(!farmOverlay||farmOverlay.dataset.exiting)return;const message='Çiftlikten çıkabilirsin. Sunucuya kaydedilmiş işlemler ve ilerlemen korunur.';const exit=async()=>{const el=farmOverlay,owner=farmToken;if(!el||el.dataset.exiting)return;el.dataset.exiting='1';let rewards=null;try{rewards=await el.querySelector('iframe')?.contentWindow?.dmFarmExitRewards?.();}catch{}if(farmOverlay!==el)return;closeFarm();if(owner===localStorage.getItem('ing_token')&&rewards)window.dmNoticeSurface?.gameReward?.(rewards);};if(window.dmConfirmGameExit)return window.dmConfirmGameExit({message,onExit:exit});if(window.confirm(message))void exit();}
  function farmEscape(e){if(e.key==='Escape'&&!document.querySelector('.dm-game-exit-confirm[open]'))requestFarmExit()}
- function openFarm(){
+ let farmEntryBusy=false;
+ async function openFarm(){
+  if(farmEntryBusy)return;
   if((Date.now()+farmClockOffset<farmLaunchAt&&!(farmEarly&&farmCheckedToken===(localStorage.getItem('ing_token')||'')))||farmOverlay)return;
   if(window.dmTeacherPortalMode){
    window.yoToast?.('Papi Farm kişisel hesabında oynanır. Ana Sayfa’dan Kişisel Parkur’a geçebilirsin.');
    return;
   }
-  farmToken=localStorage.getItem('ing_token')||'';if(!farmToken)return;
+  const entryOwner=localStorage.getItem('ing_token')||'';if(!entryOwner)return;
+  farmEntryBusy=true;
+  try{if(!await window.dmPersonalGameEntry?.('farm',entryOwner)||entryOwner!==localStorage.getItem('ing_token'))return;}finally{farmEntryBusy=false;}
+  farmToken=entryOwner;
   const el=document.createElement('section');el.className='papi-farm-overlay';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Papi Farm');
   el.dataset.previousOverflow=document.body.style.overflow;
   const close=document.createElement('button');close.className='papi-farm-close';close.textContent='×';close.setAttribute('aria-label','Çiftliği kapat');close.onclick=requestFarmExit;
@@ -412,7 +417,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    });
    const data=await response.json();
    if(!sameAccount()||(!closing&&!dialog.open))throw Error('Hesap değişti. Oyunu yeniden aç.');
-   if(!response.ok||data.ok===false)throw Error(data.mesaj||'Yarışa bağlanılamadı.');
+   window.dmPersonalGameEnergyState?.(data,token);
+   if(!response.ok||data.ok===false)throw Error(data.mesaj||data.message||'Yarışa bağlanılamadı.');
    if(data.yo)window.dmApplyRewardState?.(data.yo,owner);
    const {yo,...race}=data;
    return race;
@@ -568,6 +574,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
     dialog.addEventListener('close',()=>dialog.remove(),{once:true});
     document.body.append(dialog);dialog.showModal();return;
    }
+   if(!await window.dmPersonalGameEntry?.('balikci',owner)||!sameAccount())return;
    const overlay=document.createElement('div');
    overlay.className='papi-farm-overlay';
    overlay.innerHTML='<iframe title="Papi Balıkçı" allow="autoplay"></iframe>';
@@ -640,6 +647,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    const early=previewFromStatus(status);
    if(Date.now()<kafaLaunchAt&&!early)return;
    if(status.role!=='student'||(!early&&status.plan!=='premium_pro')){premiumPlans('papi-kafa-kupasi');return;}
+   if(!await window.dmPersonalGameEntry?.('kafa',token)||token!==localStorage.getItem('ing_token')||window.dmTeacherPortalMode)return;
    const opener=document.activeElement;
    const overlay=document.createElement('dialog');
    overlay.setAttribute('aria-label','Papi Kafa Kupası');

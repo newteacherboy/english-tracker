@@ -40,6 +40,7 @@
         else upgrade();
         return;
       }
+      if (!await window.dmPersonalGameEntry?.('vinc') || token() !== session) return;
       approvedToken = session;
       account = String(status.student_id || status.studentId ||
         (typeof aktifOgrenciAdi !== 'undefined' ? aktifOgrenciAdi : '') || localStorage.getItem('ing_aktifOgrenci') || 'premium-pro');

@@ -359,10 +359,10 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="bottom-nav.css?v=20261208-xp-profile">
 <link rel="preload" as="style" href="student-panels.css?v=20261210-duel-chat-team">
 <link rel="preload" as="style" href="portal-secondary-extracted.css?v=20261015-1">
-<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261224-character-choice">
+<link rel="preload" as="script" href="app-js/i01-raporlarimac.js?v=20261227-energy5">
 <link rel="preload" as="script" href="app-js/i02-jokerturubaslat.js?v=41524e631a">
 <link rel="preload" as="script" href="papi-video/catalog.js?v=1">
-<link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261209-papi-automic">
+<link rel="preload" as="script" href="app-js/i03-veriler.js?v=20261227-energy5">
 <link rel="preload" as="script" href="app-js/i04-meduakisac.js?v=20261215-starter-avatar">
 <link rel="preload" as="script" href="app-js/i05-hedefyuzu.js?v=20261206-no-teacher-chat">
 <link rel="preload" as="script" href="app-js/i06-renk-yardimcilari.js?v=20261223-team-profile">
@@ -380,7 +380,7 @@ var supabaseClient = null;
 <link rel="preload" as="style" href="notice-surface.css?v=20261203-homework-notice">
 <link rel="preload" as="script" href="notice-surface.js?v=20261223-flow1">
 <link rel="preload" as="script" href="papi-onboarding.js?v=20261013-member-1">
-<link rel="preload" as="script" href="app-js/i14-sar.js?v=940431f715-no-meteor">
+<link rel="preload" as="script" href="app-js/i14-sar.js?v=20261227-energy5">
 <link rel="preload" as="script" href="app-js/i15-duellolargetir.js?v=6ca1bc8a1e">
 <link rel="preload" as="script" href="app-js/i16-eslestirme-oyunu.js?v=5d0618dc6b">
 <link rel="preload" as="script" href="app-js/i17-kelime-treni.js?v=20261126-free-list-clean">
@@ -2380,7 +2380,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     </div>
                 </div>
             </div>
-            <script src="app-js/i01-raporlarimac.js?v=20261224-character-choice"></script>
+            <script src="app-js/i01-raporlarimac.js?v=20261227-energy5"></script>
         <div class="rubric-modal" id="gizlilikModal">
             <div class="rubric-content legal-modal-content">
                 <button class="game-close-btn" aria-label="Gizlilik bilgisini kapat" onclick="document.getElementById('gizlilikModal').style.display='none'">✕</button>
@@ -2984,7 +2984,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
           </div>
         </div>
         <script src="papi-video/catalog.js?v=1"></script>
-<script src="app-js/i03-veriler.js?v=20261209-papi-automic"></script>
+<script src="app-js/i03-veriler.js?v=20261227-energy5"></script>
         <script>
         /* ---------- 1) İKİZ AYNA BÜYÜSÜ (baştan, sağlam sürüm) ---------- */
         function baHafizaGoster(k) {
@@ -3988,7 +3988,7 @@ const seriCarpani = () => seri() >= 7 ? 2 : (seri() >= 3 ? 1.5 : 1);
     let p = document.createElement('div');
     p.className = 'bs-perde'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', meta.ad);
     let cipler = [`⭐ Her doğru +10 XP`, `🪙 Her doğru +1${carpanYazi()}`, `🔥 4'lü kombo +5 🪙`].concat(meta.ekstra || []);
-    if (meta.enerji !== false) cipler.push(`⚡ Giriş: 3 enerji${enerji !== undefined ? ` (sende ${enerji})` : ''}`);
+    if (meta.enerji !== false) cipler.push(`⚡ Giriş: 5 enerji${enerji !== undefined ? ` (sende ${enerji})` : ''}`);
     p.innerHTML = `<div class="bs-kart" style="--r:${meta.renk}"><div class="bs-ust"><div class="bs-ikon">${meta.ikon}</div><div><b>${meta.ad}</b><small>${meta.alt || 'Hazır mısın? Kazanacakların:'}</small></div></div>
       <div class="bs-oduller">${cipler.map((c, i) => `<span style="--g:${0.05 + i * 0.06}s">${c}</span>`).join('')}</div>
       <div class="bs-btnler"><button class="bs-vaz">Vazgeç</button><button class="bs-basla">▶ Başlat</button></div></div>`;
@@ -4336,7 +4336,7 @@ const seriCarpani = () => seri() >= 7 ? 2 : (seri() >= 3 ? 1.5 : 1);
     p.querySelector('.ab-basla').onclick = () => { kapat(); devam(); };
     setTimeout(() => p.querySelector('.ab-basla').focus({ preventScroll: true }), 250);
   }
-  const OYUN_CIP = () => { let c = typeof seriCarpani === 'function' ? seriCarpani() : 1; return ['⭐ Her doğru +10 XP', `🪙 Her doğru +1${c > 1 ? ` (seri ${c}x)` : ''}`, "🔥 4'lü kombo +5 🪙", `⚡ Giriş: 3 enerji${window.genelEnerjiKalan !== undefined ? ` (sende ${window.genelEnerjiKalan})` : ''}`]; };
+  const OYUN_CIP = () => { let c = typeof seriCarpani === 'function' ? seriCarpani() : 1; return ['⭐ Her doğru +10 XP', `🪙 Her doğru +1${c > 1 ? ` (seri ${c}x)` : ''}`, "🔥 4'lü kombo +5 🪙", `⚡ Giriş: 5 enerji${window.genelEnerjiKalan !== undefined ? ` (sende ${window.genelEnerjiKalan})` : ''}`]; };
   function sar(ad, meta) {
     let org = window[ad]; if (typeof org !== 'function') return;
     let onay = false;
@@ -4838,7 +4838,7 @@ body.kk-acik .seviye-harita-content { height:auto !important; max-height:100% !i
 .so-zar.donuyor { animation:soZar .12s linear infinite; }
 @keyframes soZar { 50% { transform:rotate(-2deg) scale(1.02); } }
 </style>
-<script src="app-js/i14-sar.js?v=940431f715-no-meteor"></script>
+<script src="app-js/i14-sar.js?v=20261227-energy5"></script>
 
 <style>
 /* ============ ÇIKARTMA TASARIMI — ortak ============ */
@@ -7302,19 +7302,20 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="activity-ui.css?v=20261225-smartboard" media="print" data-dm-later>
 <link rel="stylesheet" href="premium-play-offer.css?v=20261115-1"><script defer src="premium-play-offer.js?v=20261227-rush1"></script>
 <script defer src="game-sounds/arcade-rewards.js?v=20261212-kafa-market"></script>
-<script defer src="papi-vinc-operatoru/launcher.js?v=20261210-centre-streak"></script>
+<script defer src="papi-vinc-operatoru/launcher.js?v=20261227-energy5"></script>
 <link rel="stylesheet" href="round-hud.css?v=2">
 <link rel="stylesheet" href="papi-kartopu/game.css?v=20261212-intro-safe">
 <script defer src="optional-modules.js?v=20261219-teamfix1"></script>
 
 <link rel="stylesheet" href="zirve-launch.css?v=20261218-1" media="print" data-dm-later>
-<script defer src="zirve-launch.js?v=20261225-personal-ads"></script>
-<script defer src="maden-launch.js?v=20261225-personal-ads"></script>
-<script defer src="okcu-launch.js?v=20261227-released1"></script>
-<script defer src="kristal-launch.js?v=20261225-personal-ads"></script>
-<script defer src="rush-launch.js?v=20261227-rank1"></script>
-<script defer src="activity-ui.js?v=20261227-b1"></script>
-<script defer src="student-game-shelf.js?v=20261227-b2"></script>
+<script defer src="zirve-launch.js?v=20261227-energy5"></script>
+<script defer src="maden-launch.js?v=20261227-energy5"></script>
+<script defer src="okcu-launch.js?v=20261227-energy5"></script>
+<script defer src="kristal-launch.js?v=20261227-energy5"></script>
+<script defer src="rush-launch.js?v=20261227-energy5"></script>
+<script defer src="personal-game-entry.js?v=20261227-energy5"></script>
+<script defer src="activity-ui.js?v=20261227-energy5"></script>
+<script defer src="student-game-shelf.js?v=20261227-energy5"></script>
 <script defer src="launch-invite.js?v=20261227-released1"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3-4p-fit" media="print" data-dm-later>
 <link rel="stylesheet" href="classroom-setup.css?v=20261207-fit">
@@ -7339,7 +7340,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="harf-bahcesi.css?v=1" media="print" data-dm-later>
 <link rel="stylesheet" href="solo-arcade.css?v=20261107-fener" media="print" data-dm-later>
 <link rel="stylesheet" href="kelime-rallisi.css?v=20261118-curve" media="print" data-dm-later>
-<script defer src="lazy-games.js?v=20261225-smartboard"></script>
+<script defer src="lazy-games.js?v=20261227-energy5"></script>
 <link rel="stylesheet" href="game-experience.css?v=20261011-wordmode" media="print" data-dm-later>
 <script defer src="game-experience.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="game-launch.css?v=20261112-a" media="print" data-dm-later>
@@ -7543,7 +7544,7 @@ window.dmClassicGameAudio={
 <link rel="stylesheet" href="word-goal-teams.css?v=1" media="print" data-dm-later>
 <script defer src="word-goal-teams.js?v=2"></script>
 <link rel="stylesheet" href="kelime-golu.css?v=20261201-teacher-art" media="print" data-dm-later>
-<script defer src="kelime-golu.js?v=20261203-classroom-settings"></script>
+<script defer src="kelime-golu.js?v=20261227-energy5"></script>
 <link rel="stylesheet" href="daily-gift.css?v=20261126-frameless">
 <link rel="stylesheet" href="papi-tuy.css?v=20261129-daily-shield">
 <script defer src="papi-tuy.js?v=20261201-sakin-ilk-giris"></script>
@@ -7559,8 +7560,8 @@ window.dmClassicGameAudio={
 <link rel="stylesheet" href="sapan-duel.css?v=20261210-papi-match">
 <script defer src="sapan-duel.js?v=20261219-teamfix1"></script>
 <link rel="stylesheet" href="papi-hazine-avi-launcher.css?v=20261129-premium-dialog" media="print" data-dm-later>
-<script defer src="papi-hazine-avi-launcher.js?v=20261209-hud"></script>
-<link rel="stylesheet" href="solo-levels.css?v=20261115-student-hero2" media="print" data-dm-later><script defer src="solo-levels.js?v=20261126-free-list-clean"></script>
+<script defer src="papi-hazine-avi-launcher.js?v=20261227-energy5"></script>
+<link rel="stylesheet" href="solo-levels.css?v=20261115-student-hero2" media="print" data-dm-later><script defer src="solo-levels.js?v=20261227-energy5"></script>
 <script>
 if (new URLSearchParams(location.search).get('kayit') === '1') {
   window.addEventListener('DOMContentLoaded', () => {

@@ -95,7 +95,7 @@
     let g = [...document.querySelectorAll('.game-modal-overlay')].find(gor);
     return g ? 'O:' + (g.id || 'oyun') : '';
   }
-  const ucret = k => PARKUR[k] ? 4 : 3;
+  const ucret = k => PARKUR[k] ? 4 : 5;
   async function enerjiSunucu(fark) {
     try {
       let r = await fetch(apiURL, { method: 'POST', body: JSON.stringify({ islem: 'enerjiDegistir', ogrenci: aktifOgrenciAdi, fark, sebep: fark < 0 ? 'oyun' : '' }) });

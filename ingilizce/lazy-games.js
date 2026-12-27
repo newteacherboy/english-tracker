@@ -1,7 +1,7 @@
 /* Optional games initialize once, when their tab or public opener is used. */
 (()=>{'use strict';
   const introFile='premium-intro.js?v=20261114-daily-one-card';
-  const arcade='solo-arcade.js?v=20261126-premium-retirement';
+  const arcade='solo-arcade.js?v=20261227-energy5';
   const cards='papi-cards.js?v=20261225-units';
   const wheel='word-wheel.js?v=20261225-units';
   const garden='harf-bahcesi.js?v=20261126-teacher-only';

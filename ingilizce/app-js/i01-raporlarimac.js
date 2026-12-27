@@ -2212,15 +2212,20 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
                 }
           function asmacaOyunKapat() { if (liderlikKilitliMiKontrolEt('asmaca', 'asmacaBitisEkrani')) return; document.getElementById('asmacaOyunOverlay').style.display = 'none'; asmacaMuzikDurdur(); }
 
-               function asmacaOyunuBaslat() {
+               async function asmacaOyunuBaslat() {
             if (genelOyunGirisEngelliMi()) return;
             let isim = document.getElementById('asmacaIsimInput').value.trim();
             if (!isim) { alert("Lütfen adınızı giriniz!"); return; }
             let havuz = oyunHavuzGetir(asmacaAktifSinif, asmacaSecilenUniteler).filter(k => (k.ingilizce||k.en||'').replace(/[^a-zA-Z]/g,'').length >= 3); if (havuz.length < 3) { alert("Yeterli kelime bulunamadı, farklı ünite seçin."); return; }
+                    const personal=!window.dmTeacherPortalMode&&!(typeof siniftaOynananOgrenci!=='undefined'&&siniftaOynananOgrenci)&&!window.dmOdevEnerjiMuaf?.();
+                    if(personal){
+                      if(!await window.dmPersonalGameEntry?.('asmaca'))return;
+                      if(getComputedStyle(document.getElementById('asmacaOyunOverlay')).display==='none')return;
+                    }
                     asmacaKelimeler = OC.kelimeSec('asmaca', havuz, OC.SORU); OC.basla('asmaca');
                                asmacaAktifIndex = 0; asmacaPuan = 0; asmacaCan = 5; asmacaKombo = 0;
                            asmacaDogruSayi = 0; asmacaYanlisSayi = 0; asmacaBaslangic = Date.now();
-                        genelEnerjiHarca(-3);
+                        if(!personal)genelEnerjiHarca(-3);
             document.getElementById('asmacaGirisEkrani').style.display = 'none';
             document.getElementById('asmacaOyunEkrani').style.display = 'block';
                        jokerTuruBaslat('asmaca', 'asmacaOyunEkrani');

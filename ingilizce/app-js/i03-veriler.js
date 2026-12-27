@@ -220,8 +220,8 @@ const YO_SOHBET = window.DMPapiVideoCatalog;
           if (typeof siniftaOynananOgrenci !== 'undefined' && siniftaOynananOgrenci) return true;
           if (window.dmOdevEnerjiMuaf && window.dmOdevEnerjiMuaf()) return true;   /* ödev oyunu enerji harcamaz */
           let k = window.genelEnerjiKalan;
-          if (typeof k === 'number' && k < 3) { if (typeof genelEnerjiBittiGoster === 'function') genelEnerjiBittiGoster(); return false; }
-          if (typeof ocEnerjiHarca === 'function') ocEnerjiHarca(3);
+          if (typeof k === 'number' && k < 5) { if (typeof genelEnerjiBittiGoster === 'function') genelEnerjiBittiGoster(); return false; }
+          if (typeof ocEnerjiHarca === 'function') ocEnerjiHarca(5);
           return true;
         }
         function yoOrnekKelimeHavuzu(regex) {
