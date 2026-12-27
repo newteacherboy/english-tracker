@@ -153,3 +153,29 @@ test('mixed sets rotate real source groups, keep A/B complementary, preserve all
  }
  assert.equal(seen.size,capacity);assert.throws(()=>selectBooklet(bank,{...base,mix:capacity}));
 });
+
+
+test('slot selection supports independent difficulty, complementary replacement, edits and scoring language',async()=>{
+ const {slotOptions,scoringLines}=await import('../ingilizce/exam-rich-core.mjs');
+ const codes=['ENG.5.1.R1','ENG.5.1.R2','ENG.5.1.R3','ENG.5.1.R4','ENG.5.1.R5'],distribution=Object.fromEntries(codes.map(c=>[c,1]));
+ const groups=codes.flatMap((code,i)=>['Kolay','Orta','Zor'].flatMap(level=>['A','B'].map(version=>({...sample,code,id:i+'-'+level+'-'+version,version,level,points:20,source:{type:'text',text:level+' '+version},items:Array.from({length:4},(_,j)=>({prompt:'Question '+j,answer:'Answer '+j,points:5}))}))));
+ const bank={term:1,exam:2,scenarios:{5:{1:distribution}},groups};
+ const base={...selection,distribution,mix:0};
+ const original=selectBooklet(bank,base),opts=slotOptions(bank,base,1),hard=opts.find(o=>o.level==='Zor');
+ assert(hard);const chosen={...base,slotChoices:{1:hard.id}};
+ const a=selectBooklet(bank,chosen),b=selectBooklet(bank,{...chosen,version:'B'});
+ assert.equal(a[1].level,'Zor');assert.equal(b[1].level,'Zor');assert.deepEqual(a.filter((_,i)=>i!==1),original.filter((_,i)=>i!==1));assert.equal(a.reduce((n,g)=>n+g.points,0),100);assert.equal(new Set([...a,...b].map(g=>g.id)).size,10);
+ const g=a[1],edit={id:g.id,title:'Teacher wording',text:g.source.text,items:g.items.map((x,i)=>({prompt:'New '+i,answer:'Teacher answer '+i}))};
+ const edited={...chosen,slotEdits:{'A:1':edit}};
+ assert.equal(selectBooklet(bank,edited)[1].items[0].answer,'Teacher answer 0');assert.equal(selectBooklet(bank,{...edited,version:'B'})[1].id,b[1].id);
+ assert(!JSON.stringify(studentProjection(selectBooklet(bank,edited)[1])).includes('Teacher answer'));
+ assert(scoringLines(g,'en')[0].includes('Full credit'));assert(scoringLines(g,'tr')[0].includes('tam puan'));assert.throws(()=>selectBooklet(bank,{...chosen,slotChoices:{1:'invalid'}}));
+ assert.throws(()=>selectBooklet(bank,{...edited,slotEdits:{'A:1':{...edit,id:'wrong'}}}));
+});
+
+test('original authoring scaffolds are distinct and explicitly require teacher input',async()=>{
+ const {authoringTemplates}=await import('../ingilizce/exam-rich-core.mjs');
+ const stems=authoringTemplates(sample);
+ assert.equal(stems.length,5);assert.equal(new Set(stems.map(t=>t.stem)).size,5);
+ assert(stems.every(t=>t.stem.includes('[')));
+});

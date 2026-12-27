@@ -33,18 +33,18 @@ test('preview warms both formats; one click delivers current file synchronously,
  const waitReady=async()=>{for(let i=0;i<100;i++){if(!el('.pdf').disabled&&!el('.word').disabled)return;await new Promise(r=>original.setTimeout(r,20));}assert.fail('Formats did not become ready');};
  try{
   dispose=mountRichPilot(root,{isAuthorized:()=>active,catalog,identity:()=>({}),initialBank:bank});
-  assert(el('.pdf').disabled);assert.equal(el('.rich-preview-box').hidden,true);assert.equal(el('.show-preview').disabled,false);assert.equal(el('.rich-summary').hidden,false);assert.equal(el('.summary-points').textContent,'100/100');el('.show-preview').onclick();assert.equal(el('.rich-preview-box').hidden,false);await waitReady();assert.equal(el('.summary-points').textContent,'100/100');
+  assert(el('.pdf').disabled);assert.equal(el('.rich-preview-box').hidden,true);assert.equal(el('.show-preview').disabled,false);assert.equal(el('.rich-summary').hidden,false);assert.equal(el('.summary-points').textContent,'100/100');el('.show-preview').onclick();assert.equal(el('.rich-question-stage').hidden,false);assert(el('.pdf').disabled);el('.continue-preview').onclick();assert.equal(el('.rich-preview-box').hidden,false);await waitReady();assert.equal(el('.summary-points').textContent,'100/100');
   const firstSet=el('.set-number').textContent.match(/Set (\d+)/)[1],firstName='DijiMedu-5-S1-A-Set'+firstSet+'-Ogrenci';assert(!root.innerHTML.includes('rich-ready'));const p=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download',firstName+'.pdf','_blank']);await p;
   const w=el('.word').onclick();assert.deepEqual(log.at(-1),['download',firstName+'.docx','_blank']);await w;
   const sh=el('.pdf-share').onclick();assert.deepEqual(log.at(-1),['share',firstName+'.pdf']);await sh;
-  host.navigator.userAgent='iPhone';const mobile=el('.pdf').onclick();assert.deepEqual(log.at(-1),['share',firstName+'.pdf']);await mobile;host.navigator.userAgent='Desktop';el('.new-set').onclick();assert.notEqual(el('.set-number').textContent.match(/Set (\d+)/)[1],firstSet);await waitReady();el('.edit-settings').onclick();assert(el('.rich-preview-box').hidden);assert(el('.pdf').disabled);el('.version').value='B';el('.version').onchange();el('.show-preview').onclick();el('.kind').value='key';el('.kind').onchange();
+  host.navigator.userAgent='iPhone';const mobile=el('.pdf').onclick();assert.deepEqual(log.at(-1),['share',firstName+'.pdf']);await mobile;host.navigator.userAgent='Desktop';el('.new-set').onclick();assert.notEqual(el('.set-number').textContent.match(/Set (\d+)/)[1],firstSet);await waitReady();el('.edit-settings').onclick();assert(el('.rich-preview-box').hidden);assert(el('.pdf').disabled);el('.version').value='B';el('.version').onchange();el('.show-preview').onclick();assert.equal(el('.rich-question-stage').hidden,false);assert(el('.pdf').disabled);el('.continue-preview').onclick();el('.kind').value='key';el('.kind').onchange();
   assert(el('.pdf').disabled);await waitReady();const b=el('.pdf').onclick();assert.deepEqual(log.at(-1),['download','DijiMedu-5-S1-B-Set'+el('.set-number').textContent.match(/Set (\d+)/)[1]+'-Anahtar.pdf','_blank']);await b;
   assert(!root.innerHTML.includes('Yönetici · Özel pilot paketi'));assert(!root.innerHTML.includes('type="file"'));
   el('.edit-settings').onclick();el('.kind').value='student';el('.kind').onchange();
   assert(el('.level').options.every(o=>!o.disabled));
   for(const level of ['Kolay','Zor']){
    el('.level').value=level;el('.level').onchange();assert.equal(el('.show-preview').disabled,false);
-   el('.show-preview').onclick();await waitReady();assert(el('.preview').srcdoc.includes('Different '+level));assert(el('.set-number').textContent.includes(level));
+   el('.show-preview').onclick();assert.equal(el('.rich-question-stage').hidden,false);assert(el('.pdf').disabled);el('.continue-preview').onclick();await waitReady();assert(el('.preview').srcdoc.includes('Different '+level));assert(el('.set-number').textContent.includes(level));
    await el('.pdf').onclick();assert(log.at(-1)[1].includes('-'+level+'-'));el('.edit-settings').onclick();
   }
   el('.grade').value='6';el('.grade').onchange();assert.equal(el('.level').value,'Orta');assert.equal(el('.level').options.find(o=>o.value==='Kolay').disabled,true);assert.equal(el('.level').options.find(o=>o.value==='Zor').disabled,true);
@@ -60,3 +60,4 @@ test('mobile PDF download opens native file share when available, desktop downlo
  host.navigator.maxTouchPoints=0;assert.equal(pdfDownloadMethod(host,pdf,name),'download');
  host.navigator.userAgent='Android';host.navigator.canShare=()=>false;assert.equal(pdfDownloadMethod(host,pdf,name),'download');
 });
+
