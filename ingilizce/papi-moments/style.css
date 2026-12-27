@@ -1,6 +1,3 @@
-/* Same responsive tile size as the daily rewards control. */
-#tab-dunya .rt-medal-header>.pm-strip,.pm-strip.pm-fallback{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,14px);margin:4px auto;width:100%;position:relative;flex:none;grid-column:1/-1}
-.pm-strip.pm-fallback{position:absolute!important;top:0;z-index:8}
 .pm-strip button,#pm-dialog button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;transition:transform .15s;border:0;box-shadow:none;min-width:0;margin:0}
 .pm-strip button{background:transparent;padding:0;font:900 clamp(9px,2.7vw,12px)/1.3 Nunito,system-ui;color:#20183e;letter-spacing:-.3px;display:grid;justify-items:center;gap:2px;white-space:nowrap}
 .pm-strip button>span{display:block;position:relative;border-radius:50%;background:linear-gradient(145deg,#ffdf36,#ff72c2,#8353ff,#3de5f7);padding:3px;width:var(--pm-size);height:var(--pm-size);box-sizing:border-box}
@@ -117,3 +114,50 @@
 #pm-dialog .pm-viewer .pm-face{margin:0;flex:none}
 #pm-dialog .pm-viewer b{flex:1;text-align:left}
 #pm-dialog .pm-viewer span{font-size:20px}
+
+/* Keep all route shortcuts in a single row; the daily reward shadow control
+   inherits the same size and vertical spacing. */
+@layer bilgiIslands {
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions:has(>.pm-strip){
+  display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:flex-start!important;
+  --rt-tile-size:33px!important;gap:clamp(2px,1vw,8px)!important;padding:5px 0!important;width:100%!important;
+ }
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.rt-agenda{
+  order:0!important;flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important;align-self:flex-start!important;
+ }
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.daily14{
+  order:3!important;flex:1 1 0!important;width:auto!important;min-width:0!important;align-self:flex-start!important;margin:0!important;
+ }
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.zk-parkur{
+  order:2!important;flex:0 1 auto!important;width:auto!important;min-width:0!important;
+ }
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>:is(.rt-agenda>summary,.zk-parkur),
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip)>.rt-agenda>summary{
+  display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;
+  width:100%!important;height:auto!important;min-height:calc(var(--rt-tile-size) + 26px)!important;
+  padding:4px 0!important;gap:8px!important;margin:0!important;background:transparent!important;border:0!important;box-shadow:none!important;
+  color:var(--rt-quick-ink,#291e54)!important;font:900 11px/1.15 Nunito,system-ui!important;
+ }
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip) .rt-quick-icon{
+  width:var(--rt-tile-size)!important;height:var(--rt-tile-size)!important;flex:none!important;
+ }
+ html body #tab-dunya#tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions:has(>.pm-strip) .rt-quick-label{
+  font:900 11px/1.15 Nunito,system-ui!important;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+ }
+}
+#tab-dunya .rt-quick-actions>.pm-strip{
+ order:1;display:flex;align-items:flex-start;justify-content:center;flex:0 1 auto;gap:clamp(2px,1vw,9px);
+ margin:0;padding:4px 0;max-width:100%;min-width:0;width:auto;position:relative;
+}
+#tab-dunya .pm-strip button{flex:0 0 auto;gap:8px;color:var(--rt-quick-ink,#291e54);font:900 11px/1.15 Nunito,system-ui,sans-serif;min-width:0;padding:0}
+#tab-dunya .pm-strip button small{display:block;font:inherit;max-width:55px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tab-dunya .pm-strip [data-pm=add] small{max-width:none}
+#tab-dunya .pm-strip button>span{width:var(--pm-size,33px);height:var(--pm-size,33px);padding:2px}
+#tab-dunya .pm-strip b{font-size:11px;bottom:-3px;right:-3px}
+#tab-dunya .pm-strip .pm-next{width:18px;height:var(--pm-size,33px);font-size:19px;display:grid;place-items:center;align-self:flex-start;box-shadow:none;background:transparent;color:#792ce3}
+#pm-dialog .pm-audience{display:flex;flex-direction:column;gap:5px;border:2px solid #e8ddff;border-radius:16px;padding:12px 14px;background:#f6f0ff;color:#352061}
+#pm-dialog .pm-audience small{font-size:13px}
+@media(max-width:360px){
+ #tab-dunya .pm-strip button small{max-width:40px;font-size:10px}
+ #tab-dunya .pm-strip [data-pm=add] small{max-width:none;font-size:10px}
+}

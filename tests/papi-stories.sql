@@ -36,8 +36,16 @@ begin
  if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'report';end if;
  perform public.dm_moments_v1(tok,'remove',x);
  x:=public.dm_moments_v1(tok,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2,'shared',true));
+ -- Both directions see a linked peer; unlink revokes both sides.
+ z:=public.dm_moments_v1(b,'cards');
+ select e into y from jsonb_array_elements(z->'cards') e where e->>'id'='100';
+ z:=public.dm_moments_v1(b,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2,'shared',true));
+ if not exists(select from jsonb_array_elements(public.dm_moments_v1(tok,'list')->'posts') e where e->>'id'=z->>'id') then raise exception 'reciprocal';end if;
+ perform public.dm_moments_v1(b,'unlink',jsonb_build_object('key',public.dm_moments_v1(b,'circle')#>>'{0,key}'));
+ if exists(select from jsonb_array_elements(public.dm_moments_v1(tok,'list')->'posts') e where e->>'id'=z->>'id') or exists(select from jsonb_array_elements(public.dm_moments_v1(b,'list')->'posts') e where e->>'id'=x->>'id') then raise exception 'unlink';end if;
+ perform public.dm_moments_v1(b,'join',public.dm_moments_v1(tok,'code'));
  perform public.dm_moments_v1(b,'block',x);
- if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'blocked';end if;
+ if exists(select from jsonb_array_elements(public.dm_moments_v1(b,'list')->'posts') e where e->>'id'=x->>'id') then raise exception 'blocked';end if;
 end $test$;
 select 'passed' as result;
 rollback;

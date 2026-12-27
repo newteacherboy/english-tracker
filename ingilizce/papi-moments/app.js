@@ -67,8 +67,8 @@ function renderRail(){
  if(!rail?.isConnected)return;
  const g=groups();offset=Math.min(offset,Math.max(0,g.length-2));
  const shown=g.slice(offset,offset+2);
- rail.innerHTML=btn('add','<span><img src="avatar-assets/papi/free-1.webp" alt=""><b>+</b></span>Hikâye ekle')+
- shown.map(([s,...rest],i)=>btn(i,`<span>${face(s.theme)}</span>${clean(s.name)}`,[s,...rest].every(x=>seen.has(x.id))?'pm-seen':'')).join('')+
+ rail.innerHTML=btn('add','<span><img src="avatar-assets/papi/free-1.webp" alt=""><b>+</b></span><small>Hikâye ekle</small>')+
+ shown.map(([s,...rest],i)=>btn(i,`<span>${face(s.theme)}</span><small>${clean(s.name)}</small>`,[s,...rest].every(x=>seen.has(x.id))?'pm-seen':'')).join('')+
  (g.length>2?btn('next','›','pm-next'):'');
  rail.querySelector('[data-pm=add]').onclick=()=>{category=-1;search='';selected=null;sampleTheme=null;loadCards()};
  const next=rail.querySelector('.pm-next');
@@ -83,7 +83,8 @@ async function refresh(){
 }
 function mount(){
  const map=document.querySelector('#tab-dunya.active #dmParkurScroll .dmw-view');
- const view=map?.closest('.rt-medal-route')?.querySelector('.rt-medal-header')||map;
+ const header=map?.closest('.rt-medal-route')?.querySelector('.rt-medal-header');
+ const view=header?.querySelector(':scope>.rt-quick-actions')||null;
  if(!session&&!valid())return;
  if(!valid()||session!==token()){
  if(root.open)close();rail?.remove();rail=null;session='';posts=[];offset=last=0;seen.clear();seq++;
@@ -91,14 +92,11 @@ function mount(){
  if(!view||!valid())return;
  session=token();
  if(rail?.parentNode!==view){
- rail?.remove();rail=document.createElement('div');rail.className='pm-strip';const actions=view.querySelector('.rt-quick-actions');
- view.insertBefore(rail,actions);renderRail();
+ rail?.remove();rail=document.createElement('div');rail.className='pm-strip';
+ view.append(rail);renderRail();
  }
- const size=getComputedStyle(view.querySelector('.rt-quick-actions')||view).getPropertyValue('--rt-tile-size').trim()||'clamp(48px,14vw,63px)';
+ const size=getComputedStyle(view).getPropertyValue('--rt-tile-size').trim()||'33px';
  if(rail.style.getPropertyValue('--pm-size')!==size)rail.style.setProperty('--pm-size',size);
- if(rail.parentNode===map){
- rail.classList.add('pm-fallback');
- }
  if(window.supabaseClient?.rpc&&Date.now()-last>60000&&!document.hidden&&!root.open)refresh().catch(()=>{posts=[];renderRail();last=Date.now()-45000});
 }
 const examples=[
@@ -124,7 +122,7 @@ async function loadCards(){
 }
 function listing(){
  const mine=posts.filter(s=>s.mine&&Date.parse(s.time)+86400000>Date.now());
- panel('Başarını seç',`<div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Çevrem · '+details.friends)}</div>
+ panel('Başarını seç',`<div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Takip ettiklerim · '+details.friends)}</div>
  ${samples()}
  <input type="search" placeholder="Başarı, oyun veya ödül ara…" aria-label="Başarı ara">
  <div class="pm-tabs">${['✨ Sana özel',...cats.map((c,i)=>icons[i]+' '+c)].map((c,i)=>btn('tab'+i,c)).join('')}</div>
@@ -144,19 +142,19 @@ function listing(){
  $('input').oninput=e=>{search=e.target.value;update()};
  all('.pm-tabs button').forEach((b,i)=>b.onclick=()=>{category=i-1;update();b.scrollIntoView({inline:'center',block:'nearest'})});
  update();$('.pm-tabs [aria-pressed=true]').scrollIntoView({inline:'center',block:'nearest'});
- on('go',()=>{theme=sampleTheme??cat(selected.id);phrase=0;shared=false;design()});
+ on('go',()=>{theme=sampleTheme??cat(selected.id);phrase=0;shared=true;design()});
 }
 
 async function circle(){
- panel('Onaylı çevrem',`<p class="pm-note">Kodunu sadece tanıdığın kişilerle paylaş. Kodu kullanan kişiyle birbirinizin çevreye açık hikâyelerini görebilirsiniz. Gerçek adın ve okulun gösterilmez.</p>
- ${details.ok?`${btn('code','10 dakikalık tek kullanımlık kod al')}<output></output><input placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu" maxlength="12">${btn('join','Çevreme ekle','pm-go')}`:'<p>Karşılıklı paylaşım için iki hesapta da doğrulanmış veli izni, sosyal özellikler ve profil görünürlüğü gerekli.</p>'}
+ panel('Takip ettiklerim',`<p class="pm-note">Kodunu sadece tanıdığın kişilerle paylaş. Kodu kullanan kişiyle karşılıklı takipleşirsin. İkiniz de birbirinizin hikâyelerini görebilirsiniz. Gerçek adın ve okulun gösterilmez.</p>
+ ${details.ok?`${btn('code','10 dakikalık tek kullanımlık kod al')}<output></output><input placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu" maxlength="12">${btn('join','Karşılıklı takip et','pm-go')}`:'<p>Karşılıklı paylaşım için iki hesapta da doğrulanmış veli izni, sosyal özellikler ve profil görünürlüğü gerekli.</p>'}
  ${btn('parent','Veli kontrolü')}<div class="pm-list"></div>`,loadCards);
  on('parent',()=>{close();window.dmSocialSafety?.parent()});
  const g=epoch;
  on('code',async()=>{const d=await api('code');if(g===epoch)$('output').textContent=d.code.toUpperCase()});
  on('join',async()=>{await api('join',{code:$('input').value.trim()});if(g===epoch){await refresh();loadCards()}});
  const peers=await api('circle');if(g!==epoch)return;
- $('.pm-list').innerHTML=peers.map((p,i)=>btn('del'+i,clean(p.name)+' · Çevremden çıkar')).join('');
+ $('.pm-list').innerHTML=peers.map((p,i)=>btn('del'+i,clean(p.name)+' · Takibi bırak')).join('');
  peers.forEach((p,i)=>on('del'+i,async()=>{await api('unlink',{key:p.key});if(g===epoch){await refresh();loadCards()}}));
 }
 function scene(x){
@@ -172,18 +170,15 @@ function design(){
  draw();options.forEach(i=>on('theme'+i,()=>{theme=i;draw()}));words.forEach((w,i)=>on('phrase'+i,()=>{phrase=i;draw()}));on('preview',preview);
 }
 function preview(){
+ const eligible=!!(details.ok&&details.friends);
  panel('Ön izleme',`<div class="pm-preview">${scene({...selected,theme,phrase})}</div>
- <select aria-label="Hikâyeyi kim görebilir?"><option>Sadece ben</option>${details.ok&&details.friends?'<option>Onaylı çevrem</option>':''}</select>
- <small>24 saat görünür · ${details.ok&&details.friends?'Yalnızca seçtiğin kitle görebilir.':details.ok?'Çevrende henüz uygun bir arkadaş yok.':'Çevrenle paylaşmak için iki hesapta da veli doğrulaması ve sosyal izinler gerekiyor.'}</small>
- ${details.ok&&details.friends?'':btn('access','Çevrem ve paylaşım ayarları')}
- <label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>
- ${btn('publish','Hikâyemi paylaş','pm-go')}`,design);
+ <div class="pm-audience"><b>👥 Karşılıklı takipçilerim</b><small>24 saat görünür. Karşılıklı kabul ettiğin takipçilerin hikâyeni görebilir.</small></div>
+ ${eligible?`<label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>${btn('publish','Hikâyemi paylaş','pm-go')}`:`<small>${details.ok?'Paylaşmaya başlamak için bir arkadaşınla karşılıklı takip oluştur.':'Paylaşım için sosyal izinlerinin açık ve doğrulanmış olması gerekiyor.'}</small>${btn('access','Takip ve paylaşım ayarları','pm-go')}`}`,design);
  on('access',circle);
- $('select').selectedIndex=shared?1:0;$('select').onchange=e=>shared=e.target.selectedIndex===1;
  const g=epoch;
- on('publish',async()=>{if(!$('input').checked)return toast('Önce paylaşım kurallarını onayla.');
- const x=await api('publish',{title:selected.title,card:selected.id,theme,phrase,shared});
- await refresh();if(g!==epoch)return;const own=posts.filter(s=>s.id===x.id);if(own.length){play(own,0);toast(shared?'Hikâyen paylaşıldı!':'Hikâyen sadece sana görünür.')}else close()});
+ on('publish',async()=>{if(!eligible||!$('input[type=checkbox]')?.checked)return toast('Önce paylaşım kurallarını onayla.');
+ const x=await api('publish',{title:selected.title,card:selected.id,theme,phrase,shared:true});
+ await refresh();if(g!==epoch)return;const own=posts.filter(s=>s.id===x.id);if(own.length){play(own,0);toast('Hikâyen takipçilerinle paylaşıldı!')}else close()});
 }
 function play(list,i){
  const s=list[i];if(!s)return close();
@@ -191,7 +186,7 @@ function play(list,i){
  seen.add(s.id);
  show(`<section class="pm-stage">${scene(s)}
  <div class="pm-track">${list.map((_,j)=>`<i><b style="transform:scaleX(${j<i?1:0})"></b></i>`).join('')}</div>
- <div class="pm-by">${face(s.theme)}${clean(s.name)} ${s.mine?(s.shared?'· Çevrem':'· Sadece ben'):''}${btn('close','×')}</div>
+ <div class="pm-by">${face(s.theme)}${clean(s.name)} ${s.mine?(s.shared?'· Takipçilerim':'· Önceki özel hikâye'):''}${btn('close','×')}</div>
  <div class="pm-hit" aria-label="Sol taraf önceki, sağ taraf sonraki. Basılı tutarak duraklat."></div>
  <div class="pm-dock"></div></section>`,true);
  const g=epoch,hit=$('.pm-hit'),bar=all('.pm-track b')[i],dock=$('.pm-dock');
@@ -233,6 +228,16 @@ function play(list,i){
  function sheet(html){
  menu=true;dock.classList.add('sheet');dock.innerHTML=html+btn('cancel','Vazgeç');on('cancel',controls);
  }
+ function unfollowSheet(){
+ sheet('<strong>Takibi bırak?</strong><small>Artık birbirinizin hikâyelerini görmeyeceksiniz.</small>'+btn('unfollow','Takibi bırak'));
+ on('unfollow',async()=>{
+ const peers=await api('circle');if(g!==epoch)return;
+ const matches=peers.filter(p=>p.name===s.name);
+ if(matches.length!==1)throw Error('Takip bağlantısı belirlenemedi. Takip ettiklerim menüsünden yönetebilirsin.');
+ await api('unlink',{key:matches[0].key});
+ if(g!==epoch)return;posts=posts.filter(p=>p.name!==s.name);close();refresh().catch(()=>{});
+ });
+ }
  function controls(){
  menu=false;dock.classList.remove('sheet');
  if(s.mine){
@@ -248,13 +253,13 @@ function play(list,i){
  });
  on('remove',()=>{sheet(btn('yes','Hikâyeyi sil'));on('yes',()=>act('remove'))});return;
  }
- dock.innerHTML=reactions.map((r,j)=>btn('r'+j,r,s.reaction===j+1?'active':'')).join('')+btn('follow',s.following?'✓ Takiptesin':'+ Takip et')+btn('more','•••');
+ dock.innerHTML=reactions.map((r,j)=>btn('r'+j,r,s.reaction===j+1?'active':'')).join('')+btn('follow','✓ Takiptesin')+btn('more','•••');
  reactions.forEach((_,j)=>on('r'+j,()=>act('react',{emoji:s.reaction===j+1?0:j+1})));
- on('follow',()=>act('follow',{on:!s.following}));
+ on('follow',unfollowSheet);
  on('more',()=>{
- sheet(`<strong>${clean(s.name)}</strong>`+btn('profile','Profili gör')+btn('switch',s.following?'Takibi bırak':'Takip et')+btn('report','Hikâyeyi bildir')+btn('block','Kullanıcıyı engelle'));
- on('profile',()=>sheet(face(s.theme)+`<strong>${clean(s.name)}</strong><span>Onaylı çevrem · ${posts.filter(p=>p.name===s.name).length} hikâye</span>`));
- on('switch',()=>act('follow',{on:!s.following}));
+ sheet(`<strong>${clean(s.name)}</strong>`+btn('profile','Profili gör')+btn('switch','Takibi bırak')+btn('report','Hikâyeyi bildir')+btn('block','Kullanıcıyı engelle'));
+ on('profile',()=>sheet(face(s.theme)+`<strong>${clean(s.name)}</strong><span>Karşılıklı takip · ${posts.filter(p=>p.name===s.name).length} hikâye</span>`));
+ on('switch',unfollowSheet);
  for(const a of ['report','block'])on(a,()=>{sheet(btn('yes',a==='report'?'Bildir ve gizle':'Engellemeyi onayla'));on('yes',()=>act(a))});
  });
  }
@@ -265,7 +270,7 @@ function play(list,i){
 }
 const tab=document.getElementById('tab-dunya');
 if(tab)new MutationObserver(changes=>{
- if(changes.some(c=>c.type==='attributes'&&c.target===tab||[...c.addedNodes].some(n=>n.nodeType===1&&(n.matches('.dmw-view')||n.querySelector('.dmw-view')))))mount();
+ if(changes.some(c=>c.type==='attributes'&&c.target===tab||[...c.addedNodes].some(n=>n.nodeType===1&&(n.matches('.dmw-view,.rt-quick-actions')||n.querySelector('.dmw-view,.rt-quick-actions')))))mount();
 }).observe(tab,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
 mount();setInterval(mount,3000);document.addEventListener('visibilitychange',mount);
 })();
