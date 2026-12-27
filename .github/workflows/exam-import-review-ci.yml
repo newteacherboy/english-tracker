@@ -1,0 +1,44 @@
+name: Exam private import synthetic review
+on:
+  push:
+    branches:
+      - codex/exam-v32-private-import-review
+    paths:
+      - 'docs/exam-import-review/**'
+      - '.github/workflows/exam-import-review-ci.yml'
+permissions:
+  contents: read
+jobs:
+  postgres-synthetic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: exam_import_ci
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_disposable_only
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d exam_import_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify synthetic browser tests
+        run: node --test docs/exam-import-review/exam-import-review.test.mjs
+      - name: Verify isolated PostgreSQL fixture
+        env:
+          PGHOST: 127.0.0.1
+          PGPORT: ${{ job.services.postgres.ports[5432] }}
+          PGUSER: postgres
+          PGPASSWORD: ci_disposable_only
+          PGDATABASE: exam_import_ci
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -f docs/exam-import-review/synthetic-ci.sql
+          psql -X -v ON_ERROR_STOP=1 -Atc "SELECT to_regnamespace('dm_private') IS NULL" | grep -x t
