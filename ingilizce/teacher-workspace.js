@@ -449,8 +449,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     await load('teacher-homework-studio.js?v=20261227-two-modes-2');
     if(dialog.open&&isOwner())dispose=window.DMHomeworkStudio(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_homework'),onBack:menu,isOwner});
    },false));
-   if(pilot())content.append(card('Otomatik Materyaller','Pilot · Şimdi PDF üret ve planla (arka plan işçisi beklemede)','📅',async()=>{
-    await load('teacher-material-automation.js?v=pilot-render-2');
+   if(pilot())content.append(card('Akıllı Materyal Asistanı','Materyal hazırla, haftalık plan yap ve PDF indir','✦',async()=>{
+    await Promise.all([load('teacher-material-automation.js?v=20261227-assistant-1'),load('teacher-material-assistant.css?v=20261227-assistant-1',true)]);
     const pilotRender=(operation,payload)=>dmMaterialRequest(ownerToken,operation,payload,'dm_material_pilot_render');
     const renderJob=async(id)=>{
      if(!isOwner())throw Error('Oturum değişti.');
@@ -485,7 +485,23 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
       throw e;
      }
     };
-    if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),renderJob,onBack:menu,isOwner});
+    const mountAssistant=()=>{if(dialog.open&&isOwner())dispose=window.DMMaterialAutomation.mount(root,{request:(operation,payload={})=>dmMaterialRequest(ownerToken,operation,payload),archive:()=>dmGeneratedWork(ownerToken,'list'),renderJob,onBack:menu,isOwner,openGenerator,openArchive:()=>{archiveExpanded=true;menu()}});};
+    const openGenerator=async(kind)=>{
+     await prepare();const materialIdentity=await getIdentity();if(!dialog.open||!isOwner())throw Error('Oturum değişti.');
+     const common={isOwner,onBack:mountAssistant,archive:archive(kind),materialIdentity};
+     if(kind==='worksheet'){
+      if(!window.masterKelimeHavuzu?.length)await window.dijiKelimeHavuzunuYukle?.();
+      if(!dialog.open||!isOwner())throw Error('Oturum değişti.');
+      dispose=window.DMTeacherWorksheet.mount(root,{...common,rows:window.dmTeacherWorksheetRows?.()??window.masterKelimeHavuzu??[],assignmentApi:api,classes});
+     }else if(kind==='lesson-book'){
+      dispose=window.DMTeacherLessonBook.mount(root,{...common,assignmentApi:api,classes,readLesson});
+     }else if(kind==='theme-pack'){
+      dmThemePackAssets??=Promise.all([load('teacher-theme-pack.js?v=identity-1'),load('teacher-theme-pack.css?v=20261214-theme-pack-3',true)]).catch(e=>{dmThemePackAssets=null;throw e;});
+      await dmThemePackAssets;if(!dialog.open||!isOwner())throw Error('Oturum değişti.');
+      dispose=window.DMTeacherThemePack.mount(root,common);
+     }else throw Error('Geçersiz materyal türü.');
+    };
+    mountAssistant();
    }));
    if(pilot())content.append(card('Materyal Kimliğim','PDF’lerine okul ve öğretmen adını ekle · Öğrenci belgeleri hazırla','🏅',async()=>{
     await identityAssets();
