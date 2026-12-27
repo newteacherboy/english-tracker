@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {LISTENING_GRADES,LISTENING_EXAMS,listListeningExams} from '../ingilizce/exam-listening-data.mjs';
-import {listeningPages,listeningPdf,buildGradeMergeCsv} from '../ingilizce/exam-listening-pdf.mjs';
+import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from '../ingilizce/exam-listening-pdf.mjs';
 
 function mockCanvas(records){
  return (width,height)=>({
@@ -18,41 +18,74 @@ function mockCanvas(records){
  });
 }
 
-test('all grades 5-12 have 4 distinct original listening exams per term (64 total, 100 pts each)',()=>{
+test('all grades 5-12 have 1st and 2nd listening exams with A/B sets per term (64 total, 100 pts each)',()=>{
  assert.deepEqual(LISTENING_GRADES,[5,6,7,8,9,10,11,12]);
  assert.equal(LISTENING_EXAMS.length,64);
  const ids=new Set();
  for(const g of LISTENING_GRADES){
   for(const t of [1,2]){
-   const sets=listListeningExams(g,t);
-   assert.equal(sets.length,4,`Grade ${g} Term ${t} should have 4 sets`);
-   for(const e of sets){
-    assert.ok(!ids.has(e.id),`Duplicate id ${e.id}`);
-    ids.add(e.id);
-    assert.ok(e.script.length>=3,`Short script in ${e.id}`);
-    const p1=e.part1.items.reduce((a,x)=>a+x.points,0);
-    const p2=e.part2.items.reduce((a,x)=>a+x.points,0);
-    assert.equal(p1,e.part1.points);
-    assert.equal(p2,e.part2.points);
-    assert.equal(p1+p2,100,`Total must be 100 in ${e.id}`);
+   assert.equal(listListeningExams(g,t).length,4);
+   for(const ex of [1,2]){
+    const sets=listListeningExams(g,t,ex);
+    assert.equal(sets.length,2,`Grade ${g} Term ${t} Exam ${ex} should have A/B sets`);
+    assert.deepEqual(sets.map(s=>s.variant),['A','B']);
+    for(const e of sets){
+     assert.ok(!ids.has(e.id),`Duplicate id ${e.id}`);
+     ids.add(e.id);
+     assert.ok(e.script.length>=3,`Short script in ${e.id}`);
+     const p1=e.part1.items.reduce((a,x)=>a+x.points,0);
+     const p2=e.part2.items.reduce((a,x)=>a+x.points,0);
+     assert.equal(p1,e.part1.points);
+     assert.equal(p2,e.part2.points);
+     assert.equal(p1+p2,100,`Total must be 100 in ${e.id}`);
+    }
    }
   }
  }
 });
 
-test('student and teacher A4 PDFs render cleanly and isolate answer key from student sheet',async()=>{
+test('all four PDF and Word (.docx) documents render cleanly and isolate student sheet from answers',async()=>{
  const exam=LISTENING_EXAMS[0];
- const sDraw=[],tDraw=[];
- const sPages=await listeningPages(exam,{school:'Atatürk Ortaokulu',author:'Mert Öğretmen'},'student',{createCanvas:mockCanvas(sDraw),loadImage:async()=>null});
- const tPages=await listeningPages(exam,{school:'Atatürk Ortaokulu',author:'Mert Öğretmen'},'teacher',{createCanvas:mockCanvas(tDraw),loadImage:async()=>null});
- assert.ok(sPages.length>=1&&tPages.length>=1);
- const sPdf=listeningPdf(sPages),tPdf=listeningPdf(tPages);
- assert.equal(sPdf.type,'application/pdf');
- assert.equal(tPdf.type,'application/pdf');
+ const identity={school:'Atatürk Ortaokulu',author:'Mert Öğretmen'};
+ const sDraw=[],kDraw=[],tDraw=[],rDraw=[];
+ for(const [doc,rec] of [['student',sDraw],['key',kDraw],['transcript',tDraw],['rubric',rDraw]]){
+  const pages=await listeningPages(exam,identity,doc,{createCanvas:mockCanvas(rec),loadImage:async()=>null});
+  assert.ok(pages.length>=1);
+  assert.equal(listeningPdf(pages).type,'application/pdf');
+  const docx=buildListeningDocx(exam,identity,doc);
+  assert.equal(docx.type,'application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+  const bytes=new Uint8Array(await docx.arrayBuffer());
+  assert.equal(bytes[0],0x50);assert.equal(bytes[1],0x4b);
+ }
  assert.ok(sDraw.some(x=>x.includes('Toplam: ___ / 100')));
  assert.ok(!sDraw.some(x=>x.includes('TAPESCRIPT')));
+ assert.ok(kDraw.some(x=>x.includes('ANSWER KEY')));
  assert.ok(tDraw.some(x=>x.includes('TAPESCRIPT')));
- assert.ok(tDraw.some(x=>x.includes('ANSWER KEY')));
+ assert.ok(rDraw.some(x=>x.includes('ANALİTİK DEĞERLENDİRME ÖLÇÜTLERİ')));
+});
+
+test('all-in-one ZIP bundle includes PDFs, Word docs, rubric, CSV, and MP3',async()=>{
+ const exam=LISTENING_EXAMS[0];
+ const mp3=new Uint8Array(fs.readFileSync(path.resolve('ingilizce',exam.audio)));
+ const zipBlob=await buildListeningZipBundle(exam,{school:'Test Okulu',author:'Öğretmen'},{
+  fetchAudio:async()=>mp3,
+  createCanvas:mockCanvas([]),
+  loadImage:async()=>null,
+  scale:1
+ });
+ assert.equal(zipBlob.type,'application/zip');
+ const bytes=new Uint8Array(await zipBlob.arrayBuffer());
+ assert.equal(bytes[0],0x50);assert.equal(bytes[1],0x4b);
+ const latin=new TextDecoder('latin1').decode(bytes);
+ for(const name of [
+  '01-Ogrenci-Dinleme-Sinavi.pdf','01-Ogrenci-Dinleme-Sinavi.docx',
+  '02-Cevap-Anahtari.pdf','02-Cevap-Anahtari.docx',
+  '03-Tapescript-Dinleme-Metni.pdf','03-Tapescript-Dinleme-Metni.docx',
+  '04-Degerlendirme-Olcegi.pdf','04-Degerlendirme-Olcegi.docx',
+  '05-Not-Birlestirme-Cizelgesi-50-25-25.csv','06-Dinleme-Ses-Kaydi.mp3'
+ ]){
+  assert.ok(latin.includes(name),`ZIP missing ${name}`);
+ }
 });
 
 test('MEB 50/25/25 grade merge CSV includes Excel formula and UTF-8 BOM',async()=>{

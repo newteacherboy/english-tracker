@@ -380,7 +380,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    const url=new URL('teacher-exam.html?v=28',document.baseURI).href;
+    const url=new URL('teacher-exam.html?v=29',document.baseURI).href;
     const initializedDocuments=new WeakSet();
     frame.onload=async()=>{
      try{

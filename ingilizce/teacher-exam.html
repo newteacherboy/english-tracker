@@ -11,7 +11,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 </style>
 <link rel="stylesheet" href="exam-dashboard.css?v=26">
 <link rel="stylesheet" href="exam-speaking.css?v=1">
-<link rel="stylesheet" href="exam-listening.css?v=1">
+<link rel="stylesheet" href="exam-listening.css?v=2">
 <main id="examWorkspace">
 <header class="exam-hero"><div class="exam-brand"><span class="exam-brandmark" aria-hidden="true">DM</span><span>DijiMedu</span><span class="exam-plan">Premium Pro</span></div><div class="exam-year"><strong>2026–2027</strong><span id="examYearScope">1. Dönem · İngilizce</span></div></header>
 <section id="examHome" class="exam-home">
@@ -136,7 +136,7 @@ const openSpeaking=()=>{
 };
 const openListening=()=>{
   const root=$('#examListening');if(listeningStudio)return true;root.textContent='Dinleme sınavı stüdyosu yükleniyor…';
-  import('./exam-listening-ui.mjs?v=1').then(({mountListening})=>{if(dashboard.route==='listen'&&speakingAuthorized()&&!listeningStudio)listeningStudio=mountListening(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Dinleme sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
+  import('./exam-listening-ui.mjs?v=2').then(({mountListening})=>{if(dashboard.route==='listen'&&speakingAuthorized()&&!listeningStudio)listeningStudio=mountListening(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Dinleme sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
 };
 const dashboard=window.DMExamDashboard.mount($('#examWorkspace'),{canUse:speakingAuthorized,onSpeak:openSpeaking,onListen:openListening,onLeave:route=>{if(route==='speak')speakingStudio?.clear();if(route==='listen')listeningStudio?.clear();},canRich:()=>richAccess&&typeof richDispose==='function',onLegacy:route=>{const index={written:0,speak:1}[route];if(index===undefined)return false;if(index!==mode.selectedIndex){if(Object.values(sets).flat().some(r=>r.edited)&&!confirm('Sınav türü değişince düzenlenmiş sorular yenilenir. Devam edilsin mi?'))return false;mode.selectedIndex=index;customCounts=null;reset()}return true}});
 for(const id of ['school','author'])$('#'+id).addEventListener('input',()=>{richDispose?.refresh?.();speakingStudio?.refresh?.();listeningStudio?.refresh?.()});

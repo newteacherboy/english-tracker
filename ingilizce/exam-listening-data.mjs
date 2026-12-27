@@ -14,8 +14,10 @@ const V = {
 };
 
 function mk(id, grade, term, setNo, theme, title, outcome, speed, script, part1, part2) {
+  const examNo = setNo <= 2 ? 1 : 2;
+  const variant = setNo % 2 === 1 ? 'A' : 'B';
   return {
-    id, grade, term, setNo, theme, title, outcome, speed,
+    id, grade, term, examNo, variant, setNo, theme, title, outcome, speed,
     audio: `exam-listening-audio/${id}.mp3`,
     script: script.map(([speaker, voiceKey, text]) => ({ speaker, voice: V[voiceKey] || V.f1, text })),
     part1, part2
@@ -1823,8 +1825,10 @@ export const LISTENING_EXAMS = [
   })
 ];
 
-export function listListeningExams(grade, term) {
-  return LISTENING_EXAMS.filter(e => e.grade === Number(grade) && e.term === Number(term));
+export function listListeningExams(grade, term, examNo = null) {
+  return LISTENING_EXAMS.filter(
+    e => e.grade === Number(grade) && e.term === Number(term) && (examNo === null || e.examNo === Number(examNo))
+  );
 }
 
 export function findListeningExam(id) {

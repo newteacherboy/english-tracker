@@ -1,11 +1,24 @@
-// A4 PDF renderer and MEB 50/25/25 grade-merge CSV generator for DijiMedu Listening Exams.
+// A4 PDF, Word (.docx), MEB rubric, 50/25/25 grade-merge CSV, and all-in-one ZIP packager for Listening Exams.
 import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=25';
+import {buildLegacyExamDocx} from './exam-rich-word.mjs?v=24';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M;
 const INK='#202f38',LINE='#9daeb0',TINT='#eaf4f3',SOFT='#f7fafa',BRAND='#1b6a6c';
 const font=(size,bold)=>`${bold?'bold ':''}${size}px Arial, sans-serif`;
 const base64Bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const enc=new TextEncoder();
+
+export const LISTENING_RUBRIC=[
+ ['Ana fikri ve bağlamı kavrama','Dinleme metninin genel konusunu, konuşmacıların amacını ve bağlamını doğru belirler.',20],
+ ['Ayrıntılı bilgi yakalama (Part 1)','Kayıtta geçen anahtar sözcükleri, tarih/saat ve spesifik bilgileri eksiksiz tamamlar.',30],
+ ['Doğru / Yanlış ve çıkarım (Part 2)','Metindeki açık ve örtük ifadeleri ayırt ederek doğru yargıya ulaşır.',30],
+ ['Doğru işaretleme ve anlaşılır yazım','Boşlukları okunaklı, yazım kurallarına uygun ve anlaşılır biçimde doldurur.',20]
+];
+
+function examScope(exam){
+ return `2026–2027 · ${exam.term}. Dönem ${exam.examNo}. Dinleme Sınavı · Kitapçık ${exam.variant} · ${exam.theme} — ${exam.title} (${exam.outcome})`;
+}
 
 function browserCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c;}
 let mascotImg=null;
@@ -21,7 +34,6 @@ function loadMascot(){
 }
 
 export async function listeningPages(exam,identity={},doc='student',{createCanvas=browserCanvas,scale=2.5,loadImage=loadMascot}={}){
- const key=doc==='teacher';
  const mascot=await loadImage().catch(()=>null);
  const output=[];
  let canvas,ctx,y,pageNo=0;
@@ -50,6 +62,28 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
   if(h>BOTTOM-M-44)return lines.map((line,i)=>block(lh+(i===lines.length-1?gap:0),top=>textLine(line,x+pad,top,size,bold,color)));
   return [block(h,top=>{if(fill)rect(x,top,width,h-gap,fill);lines.forEach((t,i)=>textLine(t,x+pad,top+pad+i*lh,size,bold,color));})];
  }
+ function tableRow(values,widths,{header=false,min=22}={}){
+  const size=9.6,lh=size*1.32,pad=5;
+  const lines=values.map((v,i)=>wrap(v,widths[i]-2*pad,size,header));
+  const h=Math.max(min,Math.max(...lines.map(l=>l.length))*lh+2*pad);
+  return block(h,top=>{
+   let x=M;
+   for(let i=0;i<values.length;i++){
+    rect(x,top,widths[i],h,header?TINT:null);
+    lines[i].forEach((t,j)=>textLine(t,x+pad,top+pad+j*lh,size,header,INK));
+    x+=widths[i];
+   }
+  });
+ }
+
+ const docTitles={
+  student:'DİNLEME SINAVI',
+  key:'DİNLEME SINAVI — CEVAP ANAHTARI',
+  transcript:'DİNLEME METNİ (TAPESCRIPT)',
+  rubric:'DİNLEME DEĞERLENDİRME ÖLÇEĞİ',
+  teacher:'DİNLEME SINAVI — ÖĞRETMEN PAKETİ'
+ };
+ const docLabel=docTitles[doc]||docTitles.student;
 
  function finish(){
   if(!canvas)return;
@@ -59,7 +93,7 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
   textLine(EXAM_FOOTER_TEXT,M+(mascot?iconW+7:0),H-27,9,false,BRAND);
   textLine(String(pageNo),W-M-14,H-27,8.5,true,BRAND);
   canvas.setAttribute?.('role','img');
-  canvas.setAttribute?.('aria-label',`${exam.grade}. sınıf dinleme ${key?'öğretmen':'öğrenci'} sayfa ${pageNo}`);
+  canvas.setAttribute?.('aria-label',`${exam.grade}. sınıf ${doc} sayfa ${pageNo}`);
   output.push(canvas);
   canvas=null;ctx=null;
  }
@@ -71,7 +105,7 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
   y=M;
   if(!first){
-   textLine(`${exam.grade}. Sınıf İngilizce · ${exam.term}. Dönem Dinleme Sınavı (Set ${exam.setNo})${key?' · Öğretmen Paketi':''}`,M,y,9,true,BRAND);
+   textLine(`${exam.grade}. Sınıf İngilizce · ${exam.term}. Dönem ${exam.examNo}. Dinleme Sınavı (${exam.variant})`,M,y,9,true,BRAND);
    y+=16;rule(M,y,W-M,y,BRAND);y+=10;
   }
  }
@@ -79,14 +113,12 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
  function placeAll(bs){bs.forEach(place);}
 
  start(true);
- // Header block
- placeAll(para(`${exam.grade}. SINIF İNGİLİZCE DERSİ · DİNLEME SINAVI${key?' (ÖĞRETMEN PAKETİ)':''}`,{size:14.5,bold:true,gap:4}));
- placeAll(para(`2026–2027 · ${exam.term}. Dönem · Set ${exam.setNo} · ${exam.theme} — ${exam.title} (${exam.outcome})`,{size:10,gap:6,color:BRAND}));
+ placeAll(para(`${exam.grade}. SINIF İNGİLİZCE DERSİ · ${docLabel}`,{size:14,bold:true,gap:4}));
+ placeAll(para(examScope(exam),{size:9.8,gap:6,color:BRAND}));
  placeAll(para(identity.school||'Okul: ...................................................................',{size:10,gap:4}));
  if(identity.author)placeAll(para('Öğretmen: '+identity.author,{size:10,gap:4}));
- if(key){
-  placeAll(para('MEB Uygulamalı Sınavlar Yönergesi: Dinleme sınavı tek ders saatinde uygulanır ve ses kaydı sınıfta 2 kez dinletilir. Dönem notu ağırlığı: Yazılı %50 · Dinleme %25 · Konuşma %25.',{size:9.5,pad:6,fill:TINT,gap:7,color:BRAND}));
- }else{
+
+ if(doc==='student'){
   placeAll(para('Adı Soyadı: ..............................................  Sınıf / Şube: .............  No: .............',{size:10,gap:7}));
   place(block(24,top=>{
    rect(M,top,CW-130,20,SOFT);
@@ -94,11 +126,12 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
    rect(W-M-122,top,122,20,TINT);
    textLine('Toplam: ___ / 100',W-M-113,top+5,10,true,INK);
   }));
+ }else{
+  placeAll(para('MEB Uygulamalı Sınavlar Yönergesi: Dinleme sınavı tek ders saatinde toplu uygulanır ve ses kaydı sınıfta 2 kez dinletilir. Dönem notu ağırlığı: Yazılı %50 · Dinleme %25 · Konuşma %25.',{size:9.4,pad:6,fill:TINT,gap:7,color:BRAND}));
  }
  place(block(8,()=>{}));rule(M,y,W-M,y,BRAND);y+=10;
 
- if(!key){
-  // PART 1 (Student)
+ if(doc==='student'){
   const p1=exam.part1;
   place(block(26,top=>{
    rect(M,top,CW,22,TINT);
@@ -114,10 +147,7 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
     textLine(`(${item.points} pt)`,W-M-46,top+5,9.2,true,BRAND);
    }));
   }
-
   place(block(14,()=>{}));
-
-  // PART 2 (Student — True / False)
   const p2=exam.part2;
   place(block(26,top=>{
    rect(M,top,CW,22,TINT);
@@ -134,14 +164,18 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
     rect(W-M-50,top+4,26,16,'#ffffff',BRAND);textLine('F',W-M-40.5,top+7,9.8,true,BRAND);
    }));
   }
- }else{
-  // TEACHER PACKET: TAPESCRIPT + ANSWER KEY
+ }
+
+ if(doc==='transcript'||doc==='teacher'){
   place(block(24,top=>{rect(M,top,CW,20,TINT);textLine('TAPESCRIPT (DİNLEME METNİ)',M+7,top+5,10.2,true,BRAND);}));
   place(block(6,()=>{}));
   for(const turn of exam.script){
-   placeAll(para(`${turn.speaker}: ${turn.text}`,{size:10.3,pad:5,fill:SOFT,gap:4}));
+   placeAll(para(`${turn.speaker}: ${turn.text}`,{size:10.3,pad:6,fill:SOFT,gap:4}));
   }
-  place(block(12,()=>{}));
+  place(block(10,()=>{}));
+ }
+
+ if(doc==='key'||doc==='teacher'){
   place(block(24,top=>{rect(M,top,CW,20,TINT);textLine(`ANSWER KEY — PART 1 (${exam.part1.points} pt)`,M+7,top+5,10.2,true,BRAND);}));
   place(block(5,()=>{}));
   for(const [i,item] of exam.part1.items.entries()){
@@ -152,6 +186,25 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
   place(block(5,()=>{}));
   for(const [i,item] of exam.part2.items.entries()){
    placeAll(para(`${i+1}. ${item.answer==='T'?'True (T)':'False (F)'}   [${item.points} pt]`,{size:10.5,bold:true,gap:3}));
+  }
+ }
+
+ if(doc==='rubric'){
+  place(block(24,top=>{rect(M,top,CW,20,TINT);textLine('1. ANALİTİK DEĞERLENDİRME ÖLÇÜTLERİ (100 PUAN)',M+7,top+5,10.2,true,BRAND);}));
+  place(block(5,()=>{}));
+  const w1=[155,CW-215,60];
+  place(tableRow(['Ölçüt','Beklenen Performans Göstergesi','Puan'],w1,{header:true}));
+  for(const [name,desc,pts] of LISTENING_RUBRIC){
+   place(tableRow([name,desc,`${pts} pt`],w1,{min:28}));
+  }
+  place(tableRow(['TOPLAM','MEB Dinleme Sınavı Toplam Puanı (Dönem Ağırlığı: %25)','100 pt'],w1,{header:true}));
+  place(block(14,()=>{}));
+  place(block(24,top=>{rect(M,top,CW,20,TINT);textLine('2. SINIF DİNLEME PUAN KAYIT ÇİZELGESİ',M+7,top+5,10.2,true,BRAND);}));
+  place(block(5,()=>{}));
+  const w2=[34,195,70,70,72,CW-441];
+  place(tableRow(['No','Öğrenci Adı Soyadı','Part 1 (50)','Part 2 (50)','Toplam','Notlar'],w2,{header:true}));
+  for(let i=1;i<=12;i++){
+   place(tableRow([String(i),'','','','',''],w2,{min:20}));
   }
  }
 
@@ -168,15 +221,123 @@ export function listeningPdf(canvases){
  return encodeJpegPdf(pages);
 }
 
+export function buildListeningDocx(exam,identity={},doc='student'){
+ const titleMap={
+  student:'DİNLEME SINAVI',
+  key:'DİNLEME SINAVI — CEVAP ANAHTARI',
+  transcript:'DİNLEME METNİ (TAPESCRIPT)',
+  rubric:'DİNLEME DEĞERLENDİRME ÖLÇEĞİ'
+ };
+ const blocks=[
+  [`${exam.grade}. SINIF İNGİLİZCE DERSİ · ${titleMap[doc]||titleMap.student}`,true],
+  [examScope(exam),true],
+  [identity.school||'Okul: ...................................................................',false],
+  ...(identity.author?[[`Öğretmen: ${identity.author}`,false]]:[])
+ ];
+ if(doc==='student'){
+  blocks.push(
+   ['Adı Soyadı: ..............................................   Sınıf / Şube: .............   No: .............',false],
+   ['Ses kaydı iki kez dinletilecektir. Her bölümü dikkatle yanıtlayınız.   |   Toplam: ___ / 100',true],
+   ['',false],
+   [`PART 1 · ${exam.part1.instruction} (${exam.part1.points} pts)`,true],
+   ...exam.part1.items.map(it=>[`${it.prompt}   (${it.points} pt)`,false]),
+   ['',false],
+   [`PART 2 · ${exam.part2.instruction} (${exam.part2.points} pts)`,true],
+   ...exam.part2.items.map(it=>[`${it.prompt}   [ T ]  [ F ]   (${it.points} pt)`,false])
+  );
+ }else if(doc==='key'){
+  blocks.push(
+   ['MEB Uygulamalı Sınavlar Yönergesi · Dönem ağırlığı: Yazılı %50 | Dinleme %25 | Konuşma %25',false],
+   ['',false],
+   [`ANSWER KEY — PART 1 (${exam.part1.points} pts)`,true],
+   ...exam.part1.items.map((it,i)=>[`${i+1}. ${it.answer}   [${it.points} pt]`,false]),
+   ['',false],
+   [`ANSWER KEY — PART 2 (${exam.part2.points} pts)`,true],
+   ...exam.part2.items.map((it,i)=>[`${i+1}. ${it.answer==='T'?'True (T)':'False (F)'}   [${it.points} pt]`,false])
+  );
+ }else if(doc==='transcript'){
+  blocks.push(
+   ['MEB Uygulama Notu: Dinleme metni sınıfta iki kez dinletilir; öğrencilerle sınav öncesi paylaşılmaz.',false],
+   ['',false],
+   ['TAPESCRIPT (DİNLEME METNİ)',true],
+   ...exam.script.map(t=>[`${t.speaker}: ${t.text}`,false])
+  );
+ }else if(doc==='rubric'){
+  blocks.push(
+   ['MEB ÖDSGM İngilizce Dinleme Sınavı Analitik Değerlendirme Ölçeği (100 Puan)',true],
+   ['',false],
+   ...LISTENING_RUBRIC.map(([name,desc,pts])=>[`• ${name} (${pts} puan): ${desc}`,false]),
+   ['',false],
+   ['Toplam: 100 puan · Dönem Notu Ağırlığı: Yazılı %50 + Dinleme %25 + Konuşma %25',true]
+  );
+ }
+ return buildLegacyExamDocx(blocks);
+}
+
 export function buildGradeMergeCsv(exam,identity={}){
  const header=[
-  `DijiMedu ${exam.grade}. Sınıf İngilizce ${exam.term}. Dönem MEB Not Birleştirme Çizelgesi`,
+  `DijiMedu ${exam.grade}. Sınıf İngilizce ${exam.term}. Dönem ${exam.examNo}. Sınav MEB Not Birleştirme Çizelgesi`,
   `Okul: ${identity.school||''} ; Öğretmen: ${identity.author||''} ; Ağırlıklar: Yazılı %50 | Dinleme %25 | Konuşma %25`,
   'Sıra;Öğrenci Adı Soyadı;Yazılı (%50);Dinleme (%25);Konuşma (%25);Birleştirilmiş Sınav Puanı'
  ];
  const rows=Array.from({length:35},(_,i)=>{
   const r=i+4;
-  return `${i+1};;;; ;=IF(COUNT(C${r}:E${r})=3;ROUND(C${r}*0.5+D${r}*0.25+E${r}*0.25;1);"")`.replace(' ;',';');
+  return `${i+1};;;;=IF(COUNT(C${r}:E${r})=3;ROUND(C${r}*0.5+D${r}*0.25+E${r}*0.25;1);"")`;
  });
  return new Blob(['\uFEFF'+[...header,...rows].join('\r\n')],{type:'text/csv;charset=utf-8'});
+}
+
+// Standard STORE ZIP builder with UTF-8 filename flag (0x0800) and IEEE CRC-32.
+export function buildZipArchive(files){
+ const chunks=[],dir=[];
+ const u16=n=>[n&255,(n>>>8)&255];
+ const u32=n=>[n&255,(n>>>8)&255,(n>>>16)&255,(n>>>24)&255];
+ let offset=0;
+ for(const [name,value] of Object.entries(files)){
+  const data=typeof value==='string'?enc.encode(value):value instanceof Uint8Array?value:new Uint8Array(value);
+  const path=enc.encode(name);
+  let crc=-1;
+  for(let i=0;i<data.length;i++){
+   crc^=data[i];
+   for(let j=0;j<8;j++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);
+  }
+  const crcVal=(~crc)>>>0;
+  const common=[...u16(20),...u16(0x0800),...u16(0),...u16(0),...u16(33),...u32(crcVal),...u32(data.length),...u32(data.length),...u16(path.length),...u16(0)];
+  const local=new Uint8Array([...u32(0x04034b50),...common,...path]);
+  dir.push(new Uint8Array([...u32(0x02014b50),...u16(20),...common,...u16(0),...u16(0),...u16(0),...u32(0),...u32(offset),...path]));
+  chunks.push(local,data);
+  offset+=local.length+data.length;
+ }
+ const dirSize=dir.reduce((a,b)=>a+b.length,0);
+ const end=new Uint8Array([...u32(0x06054b50),...u16(0),...u16(0),...u16(dir.length),...u16(dir.length),...u32(dirSize),...u32(offset),...u16(0)]);
+ return new Blob([...chunks,...dir,end],{type:'application/zip'});
+}
+
+export async function buildListeningZipBundle(exam,identity={},{fetchAudio=null,createCanvas=browserCanvas,loadImage=loadMascot,scale=2.2}={}){
+ const files={};
+ const docs=[
+  ['student','01-Ogrenci-Dinleme-Sinavi'],
+  ['key','02-Cevap-Anahtari'],
+  ['transcript','03-Tapescript-Dinleme-Metni'],
+  ['rubric','04-Degerlendirme-Olcegi']
+ ];
+ for(const [doc,base] of docs){
+  const pages=await listeningPages(exam,identity,doc,{createCanvas,loadImage,scale});
+  const pdfBlob=listeningPdf(pages);
+  files[`${base}.pdf`]=new Uint8Array(await pdfBlob.arrayBuffer());
+  const docxBlob=buildListeningDocx(exam,identity,doc);
+  files[`${base}.docx`]=new Uint8Array(await docxBlob.arrayBuffer());
+ }
+ const csvBlob=buildGradeMergeCsv(exam,identity);
+ files['05-Not-Birlestirme-Cizelgesi-50-25-25.csv']=new Uint8Array(await csvBlob.arrayBuffer());
+ if(fetchAudio){
+  const mp3Bytes=await fetchAudio(exam);
+  if(mp3Bytes&&mp3Bytes.length)files['06-Dinleme-Ses-Kaydi.mp3']=mp3Bytes;
+ }else if(typeof fetch==='function'){
+  try{
+   const r=await fetch(exam.audio+'?v=1');
+   if(r.ok)files['06-Dinleme-Ses-Kaydi.mp3']=new Uint8Array(await r.arrayBuffer());
+  }catch{/* Continue with document bundle if offline. */}
+ }
+ return buildZipArchive(files);
 }
