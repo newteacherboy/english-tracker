@@ -1,0 +1,32 @@
+begin;
+do $test$
+declare tok text:=gen_random_uuid()::text; b text:=gen_random_uuid()::text; u uuid; v uuid; x jsonb; y jsonb; z jsonb; fail boolean:=false;
+begin
+ insert into public.students(username,password_hash,status,role) values('storyqa'||left(tok,7),gen_random_uuid()::text,'approved','student') returning id into u;
+ insert into public.students(username,password_hash,status,role) values('storyqa'||left(b,7),gen_random_uuid()::text,'approved','student') returning id into v;
+ insert into public.portal_sessions(token_hash,student_id,role,expires_at) values(encode(sha256(convert_to(tok,'UTF8')),'hex'),u,'student',now()+interval '1 minute'),(encode(sha256(convert_to(b,'UTF8')),'hex'),v,'student',now()+interval '1 minute');
+ x:=public.dm_moments_v1(tok,'cards');
+ select e into y from jsonb_array_elements(x->'cards') e where e->>'id'='100';
+ if y is null then raise exception 'no profile'; end if;
+ begin perform public.dm_moments_v1(tok,'publish','{"card":45,"title":"x","theme":2,"phrase":0}');exception when others then fail:=true;end;
+ if not fail then raise exception 'unearned';end if;
+ x:=public.dm_moments_v1(tok,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2));
+ insert into public.dm_social_controls(student_id,verified_at,social_enabled,profile_visible) values(u,now(),true,true),(v,now(),true,true) on conflict(student_id) do update set verified_at=now();
+ z:=public.dm_moments_v1(b,'join',public.dm_moments_v1(tok,'code'));
+ if z->>'ok' is distinct from 'true' then raise exception 'join %',z;end if;
+ if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'private';end if;
+ perform public.dm_moments_v1(tok,'remove',x);
+ x:=public.dm_moments_v1(tok,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2,'shared',true));
+ if jsonb_array_length(public.dm_moments_v1(b,'list')->'posts')<>1 then raise exception 'list';end if;
+ perform public.dm_moments_v1(b,'react',x||'{"emoji":1}'::jsonb);
+ perform public.dm_moments_v1(b,'follow',x||'{"on":true}'::jsonb);
+ if public.dm_moments_v1(tok,'list')#>>'{posts,0,counts,1}' is distinct from '1' then raise exception 'count';end if;
+ perform public.dm_moments_v1(b,'report',x);
+ if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'report';end if;
+ perform public.dm_moments_v1(tok,'remove',x);
+ x:=public.dm_moments_v1(tok,'publish',jsonb_build_object('card',100,'title',y->>'title','phrase',0,'theme',2,'shared',true));
+ perform public.dm_moments_v1(b,'block',x);
+ if public.dm_moments_v1(b,'list')->'posts'<>'[]'::jsonb then raise exception 'blocked';end if;
+end $test$;
+select 'passed' as result;
+rollback;
