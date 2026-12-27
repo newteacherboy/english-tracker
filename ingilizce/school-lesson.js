@@ -13,7 +13,7 @@
   const unified=window.DMUnifiedRoute?.confirmed()===true&&!practice;
   const bridge={
    entryMeta:{b,d,title:entryMeta.title||'Okul Yolum',completed:!!entryMeta.completed,part:D.parca,total:D.parcaToplam},
-   chapter:{id:D.no,number:D.no,routeNumber:d+1,cefr:unified?window.DMUnifiedRoute.levelOfGrade(D.sinif):D.sinif+'. Sınıf',theme:unified?(D.kelimeler[0]?.unit_name||window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||'Kelime ve ifadeler'):D.sinif>=9?D.unite+'. Tema · '+(window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||''):D.unite+'. Ünite',topicTitle:unified?'Öğrenme Yolum':'Okul Yolum',title:unified?'Öğrenme Yolum':'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
+   chapter:{id:D.no,number:D.no,schoolGrade:Number(D.sinif),routeNumber:d+1,cefr:unified?window.DMUnifiedRoute.levelOfGrade(D.sinif):D.sinif+'. Sınıf',theme:unified?(D.kelimeler[0]?.unit_name||window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||'Kelime ve ifadeler'):D.sinif>=9?D.unite+'. Tema · '+(window.DMSchoolCurriculum.themeName(D.sinif,D.unite)||''):D.unite+'. Ünite',topicTitle:unified?'Öğrenme Yolum':'Okul Yolum',title:unified?'Öğrenme Yolum':'Okul Yolum',part:1,cards:D.kelimeler,examples:[]},
    onClose(){if(active===state)active=null;}
   };
   const prepare=async()=>{

@@ -82,7 +82,13 @@ function stopLessonSpeech(){
 }
 const tasksAreTextOnly=()=>chapter?.schoolTasks?.[0]?.textOnly===true||['9. Sınıf','10. Sınıf'].includes(chapter?.cefr);
 // Preserve the five-card high-school deck, grading, voice and mascot rules; artwork is a separate UI concern.
-const highSchoolArtwork=()=>['9. Sınıf','10. Sınıf'].includes(chapter?.cefr);
+// The unified map labels high-school stops B1 instead of '9. Sınıf'.
+// The native school grade/stop ID is authoritative for the presentation.
+const highSchoolArtwork=()=>{
+ if(!schoolBridge)return false;
+ const grade=Number(chapter?.schoolGrade)||Math.floor((Number(chapter?.id)-200000)/10000);
+ return grade===9||grade===10;
+};
 const useTextClueOnly=task=>task?.textOnly===true&&!highSchoolArtwork();
 function speech(text,lang='en-US',after){
  stopLessonSpeech();

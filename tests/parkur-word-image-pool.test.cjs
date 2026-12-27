@@ -202,3 +202,36 @@ test('All current learning chapters map both languages to images, and no deleted
  assert.doesNotMatch(learning,/pilot\/numbered\/(0091|0102|0109|0119|0127|0128|0133)\.png/);
  assert.match(learning,/questionPicture\(slot,pair,null,'match'\)/);
 });
+
+test('Unified B1 school stops display their vocabulary art even though the saved deck is text-only',async()=>{
+ const learning=fs.readFileSync(path.join(__dirname,'../ingilizce/thematic-learning.js'),'utf8');
+ const bridge=fs.readFileSync(path.join(__dirname,'../ingilizce/school-lesson.js'),'utf8');
+ assert.match(bridge,/schoolGrade:Number\(D\.sinif\)/);
+ const rule=learning.slice(learning.indexOf('const highSchoolArtwork='),learning.indexOf('function speech('));
+ const context={chapter:null,schoolBridge:{}};
+ vm.runInNewContext(rule+'\nthis.textOnly=useTextClueOnly;',context);
+ const route=require('../supabase/functions/diji-api/unified-route-content.json');
+ assert.deepEqual(route.order.slice(1460,1463),[290151,290152,290153]);
+ const highSchool=route.order.filter(id=>id>=290000&&id<310000);
+ assert.ok(highSchool.length>=278);
+ for(const id of highSchool){
+  context.chapter={id,cefr:'B1'};
+  assert.equal(context.textOnly({textOnly:true}),false,'native stop '+id);
+ }
+ // Non-school B1 must not bypass that deck's text-only setting.
+ context.schoolBridge=null;context.chapter={id:1315,cefr:'B1'};
+ assert.equal(context.textOnly({textOnly:true}),true);
+ const m=require('../ingilizce/parkur-word-pool-v1.json'),pool=setup(async()=>({ok:true,json:async()=>m}));
+ for(const [en,tr] of [['ancient','antik'],['Ankara','Ankara'],['Ashgabat','Aşkabat'],['Astana','Astana'],['Azerbaijani','Azerbaycanlı / Azerbaycan Türkçesi'],['baths','hamamlar'],['be famous for','ile ünlü olmak'],['Bishkek','Bişkek'],['Budapest','Budapeşte']]){
+  assert.ok(await pool.resolve(en,tr,512),en);
+  assert.ok(await pool.resolve(en,tr,256),en);
+ }
+});
+test('The shared parkur mixed additions are also covered by the bilingual image catalog',async()=>{
+ const route=require('../supabase/functions/diji-api/unified-route-content.json'),m=require('../ingilizce/parkur-word-pool-v1.json');
+ const pool=setup(async()=>({ok:true,json:async()=>m}));
+ const pairs=new Map([...Object.values(route.schoolCandidates).flat(),...Object.values(route.thematicExtra)].map(c=>[JSON.stringify([c.en,c.tr]),c]));
+ const missing=[];
+ for(const {en,tr} of pairs.values())if(!await pool.resolve(en,tr,512)||!await pool.resolve(en,tr,256))missing.push({en,tr});
+ assert.deepEqual(missing,[]);
+});
