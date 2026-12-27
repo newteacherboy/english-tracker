@@ -41,7 +41,7 @@
      card('🗓️','Haftalık plan','Tekrarlanan materyal programı oluştur ve yönet.',()=>go('plans'),'dm-ma-mint'),
      card('📁','Materyallerim',state.jobs.filter(j=>j.state==='ready').length+' hazır PDF · arşiv ve indirme',()=>go('files'),'dm-ma-peach'));
     body.append(grid);
-    const today=panel('Planlama durumu',renderJob?'Şu an planlar kaydedilir; PDF’yi programdaki “Şimdi PDF oluştur” düğmesiyle üretebilirsin. Arka planda otomatik üretim ve bildirimler henüz etkin değil.':'Planlanan materyallerin durumunu Materyallerim ekranında takip et.');
+    const today=panel('Planlama durumu',renderJob?'Planlayıcı yaklaşık 15 dakikada bir üretim kuyruğunu kontrol eder. PDF hazır olduğunda Materyallerim ekranında görünür. Beklemek istemezsen “Şimdi PDF oluştur” seçeneğini kullan. Bildirimler henüz etkin değil.':'Planlanan materyallerin durumunu Materyallerim ekranında takip et.');
     body.append(today);
    }else if(view==='now'){
     const intro=panel('Materyal türünü seç','Arşive bir çalışma eklemeden doğrudan hazırlayabilirsin.');body.append(intro);
@@ -51,13 +51,13 @@
       card('🎨','Görselli tema föyü','2–8. sınıf, üniteye uygun görseller ve etkinlikler.',()=>void generate('theme-pack'),'dm-ma-mint'));body.append(grid);
     body.append(panel('PDF nasıl hazırlanır?','Seçtiğin üreticide içeriği düzenle, önizle ve indir. İstersen daha sonra haftalık planında kullan.'));
    }else if(view==='plans'){
-    const intro=panel('Haftalık materyal planım',renderJob?'Programları kaydet. PDF’yi istediğin zaman “Şimdi PDF oluştur” ile hazırla. Otomatik üretim henüz etkin değil.':'Materyal üretim zamanlarını yönet.');body.append(intro);
+    const intro=panel('Haftalık materyal planım',renderJob?'Programlarını kaydet, planlanan zamanı takip et. İstersen beklemeden “Şimdi PDF oluştur” ile hazırla.':'Materyal üretim zamanlarını yönet.');body.append(intro);
     if(state.premium)footer.append(button('＋ Yeni plan oluştur',()=>go('create'),'dm-ws-primary'));
     else intro.append(el('p','dm-ma-muted','Yeni planlar için Öğretmen Premium Pro gerekli.'));
     if(!state.schedules.length)body.append(panel('Henüz plan yok','Yeni plan oluştur ile çalışma günlerini ve materyalini seç.'));
     for(const s of state.schedules){
      const item=panel(s.title,labels[s.kind]+' · '+(s.annual?'Yıllık plan · ':'')+s.count+' şablon');
-     item.append(el('p','dm-ma-muted',s.enabled?'Plan tarihi: '+fmt(s.nextAt):'Duraklatıldı'));
+     item.append(el('p','dm-ma-muted',s.enabled?'Sonraki planlanan tarih: '+fmt(s.nextAt):'Duraklatıldı'));
      const actions=el('div','dm-ma-actions');
      actions.append(button(renderJob?'Şimdi PDF oluştur':'Şimdi sıraya al',()=>void action('run',{id:s.id}),'dm-ws-primary'),button(s.enabled?'Duraklat':'Devam et',()=>void action(s.enabled?'pause':'resume',{id:s.id})),button('Sil',()=>{if(confirm('Program ve bu programa ait hazırlanmış dosyalar kaldırılsın mı?'))void action('remove',{id:s.id})},'dm-ma-danger'));if(!state.premium)for(const b of actions.children)b.disabled=true;
      item.append(actions);body.append(item);
@@ -81,7 +81,7 @@
      config.append(choices);
     }
     config.append(field('Plan adı',input('text',name,v=>name=v)));
-    const timing=panel('Ne zaman hazırlansın?',renderJob?'Bu tarihler kaydedilir. Şimdilik PDF’yi manuel oluşturabilirsin.':'Türkiye saati kullanılır.');
+    const timing=panel('Ne zaman hazırlansın?',renderJob?'Türkiye saati kullanılır. Arka plan kontrolü yaklaşık 15 dakikada bir yapılır; hazır PDF Materyallerim ekranına gelir.':'Türkiye saati kullanılır.');
     timing.append(field('Başlangıç günü',input('date',date,v=>date=v)),field('Saat',input('time',time,v=>time=v)),field('Tekrar sıklığı',select(annual?[[7,'Yıllık plan · haftalık']]:[[1,'Seçtiğim günlerde'],[7,'Her hafta'],[14,'İki haftada bir'],[28,'Dört haftada bir']],cadence,v=>{cadence=+v;render()})));
     if(cadence===1){const weekday=el('div','dm-ma-days');'Pzt Sal Çar Per Cum Cmt Paz'.split(' ').forEach((d,i)=>toggle(weekday,d,days.includes(i+1),v=>{days=days.filter(n=>n!==i+1);if(v)days.push(i+1)}));timing.append(weekday)}
     body.append(timing);
