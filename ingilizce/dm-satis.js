@@ -9,7 +9,7 @@
   'use strict';
   if (window.DMSatis) return;
   const W = window, D = document;
-  const VER = '20261129-personal-plans';
+  const VER = '20261228-teacher-pro';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
   const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
@@ -333,18 +333,31 @@
     ],
   };
   const TEACHER = {
-    hero: { title: 'Öğretmen paketleri', text: 'Sınıfını takip et, gelişimi gör ve raporlarını paylaş.' },
+    hero: { title: 'Öğretmen Premium Pro', text: 'Ders hazırlığını hızlandır, sınıflarını sınırsız yönet.' },
     plans: [
-      { id: 'teacher_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Premium Pro',
-        list: { aylik: 149, yillik: 1190 }, pitch: 'Daha çok sınıf, daha uzun rapor geçmişi ve toplu çıktılar.',
-        chips: ['🏫 Sınırsız sınıf', '📊 30 günlük rapor', '📄 PDF ve CSV', '👥 Toplu veli özeti'] },
+      { id: 'teacher_premium_pro', iosId: 'teacher_studio_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Öğretmen Premium Pro', ribbon: 'En avantajlı',
+        list: { aylik: 199, yillik: 1699 }, pitch: 'Akıllı Sınav, Otomatik Ödev, Materyal Kimliğim ve Kişisel Premium Pro dahil.',
+        chips: ['📋 Akıllı Sınav Üretici', '🗓️ Akıllı Otomatik Ödev', '✦ Akıllı Materyal Asistanı', '🏅 Materyal Kimliğim', '🎁 Ayda 1 öğrenciye 5 gün Pro', '⭐ Kişisel Parkur Premium Pro', '🏫 Sınırsız sınıf & 30 gün rapor'] },
+    ],
+    features: [
+      ['📋', 'Akıllı Sınav Üretici', '5–12. sınıf MEB kazanım ve senaryolarına uygun yazılı, dinleme ve konuşma sınavları hazırla.', '#6941c6'],
+      ['🗓️', 'Akıllı Otomatik Ödev', 'Sınıf, konu ve gün seç; haftalık ödev planın otomatik oluşturulsun.', '#087d78'],
+      ['✦', 'Akıllı Materyal Asistanı', 'Çalışma kâğıdı, konu anlatım föyü ve tema föylerini planla, toplu PDF indir.', '#1261b5'],
+      ['🏅', 'Materyal Kimliğim', 'PDF’lerine okul logon, okul ve öğretmen adınla kurumsal kimlik ve öğrenci belgeleri ekle.', '#b76900'],
+      ['🎁', 'Öğrencime Premium Pro Hediye', 'Her ay seçtiğin bir öğrencine 5 günlük Premium Pro hediye tanımla.', '#bc367d'],
+      ['⭐', 'Kişisel Premium Pro + Sınırsız Sınıf', 'Kişisel parkurdaki tüm Premium Pro hakları, sınırsız aktif sınıf ve 30 günlük raporlar.', '#d13f59'],
     ],
     table: [
-      ['Aktif sınıf', '3', 'Sınırsız'], ['Öğrenci listesi ve takip', 'Tümü', 'Tümü'],
-      ['Ödev ve sınıf araçları', 'Açık', 'Açık'], ['Rapor dönemi', '7 gün', '7 veya 30 gün'],
-      ['Veli özeti', 'Tek öğrenci', 'Tek öğrenci veya toplu'],
-      ['Sınıf çıktısı', 'Sınıf özeti', 'Ayrıntılı PDF ve CSV'],
-      ['Şube karşılaştırması', '—', 'Açık'],
+      ['Mevcut öğretmen & sınıf araçları', 'Açık', 'Açık'],
+      ['Aktif sınıf sayısı', '3', 'Sınırsız'],
+      ['Akıllı Sınav Üretici', '—', 'Açık'],
+      ['Akıllı Otomatik Ödev', '—', 'Açık'],
+      ['Akıllı Materyal Asistanı', '—', 'Açık'],
+      ['Materyal Kimliğim (Logo / İsim)', '—', 'Açık'],
+      ['Öğrenciye 5 gün Pro hediye', '—', 'Ayda 1'],
+      ['Kişisel Parkur Premium Pro', '—', 'Dahil'],
+      ['Rapor dönemi & PDF / CSV', '7 gün', '30 gün · PDF & CSV'],
+      ['Toplu veli özeti & şube karşılaştırma', '—', 'Açık'],
     ],
   };
 
@@ -387,29 +400,31 @@
     return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), available: !!base, trial, sevenDays, campaign };
   }
 
+  const storeProductId = pl => (ios() && pl?.iosId) ? pl.iosId : pl.id;
   let screen = null;
   function closePlans() { screen?.remove(); screen = null; D.documentElement.style.removeProperty('overflow'); }
-  async function planlar(source = '', want = '') {
-    if (W.dmTeacherPortalMode || billing()?.status?.role === 'teacher') return;
+  async function openPlans(source = '', want = '', forcedRole = '') {
     style(); closePlans(); closeSheet();
     D.querySelectorAll('.dms-trial-float').forEach(el => el.remove());
     const b = billing();
-    let status = b?.status || null;
-    const role0 = W.dmTeacherPortalMode ? 'teacher' : status?.role || (teacher() && name().toLowerCase() === 'teacher' ? 'teacher' : 'student');
+    let status = forcedRole === 'teacher' ? null : (b?.status || null);
+    const role0 = forcedRole || (W.dmTeacherPortalMode ? 'teacher' : status?.role || (teacher() && name().toLowerCase() === 'teacher' ? 'teacher' : 'student'));
     const ui = { period: role0 === 'teacher' ? 'yillik' : 'aylik', pick: want === 'pro' ? 'pro' : 'premium_pro', products: [], busy: false, gate: null, msg: '', err: false };
     screen = html(`<div class="dmp${role0 === 'teacher' ? ' is-teacher' : ''}" role="dialog" aria-modal="true" aria-label="Paketler" data-source="${esc(source)}"><div class="dmp-in"><p class="dmp-msg">Paketler yükleniyor…</p></div></div>`);
     D.body.append(screen); D.documentElement.style.overflow = 'hidden';
     screen.addEventListener('keydown', e => { if (e.key === 'Escape') closePlans(); });
-    try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status' }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
+    const plat = ios() ? 'ios' : (W.Capacitor?.getPlatform?.() || (W.dmAndroidShell ? 'android' : 'web'));
+    try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status', platform: plat }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
     if (!screen) return;
     const role = status?.role === 'teacher' ? 'teacher' : role0;
     screen.classList.toggle('is-teacher', role === 'teacher');
-    const p = b && plugin();
+    const p = (role === 'teacher' ? (native() || ios()) : !!b) ? plugin() : null;
     if (p && status?.canBuy) {
-      try { ui.products = (await p.getProducts({ ids: (status.products || []).map(x => x.id) })).products || []; } catch {}
+      const ids = role === 'teacher' ? TEACHER.plans.map(storeProductId) : (status.products || []).map(x => x.id);
+      try { ui.products = (await p.getProducts({ ids })).products || []; } catch {}
     }
     // [12 Kas 2026] iOS teşhis: satın alma açılamıyorsa hangi uygulama yapısı ve katman çalışıyor, ekranda görünsün.
-    if (ios() && !(b && status?.canBuy)) {
+    if (ios() && !(p && status?.canBuy)) {
       let info = null; try { const C = W.Capacitor, A = C?.Plugins?.App || C?.registerPlugin?.('App'); info = await Promise.race([A?.getInfo?.(), new Promise(r => setTimeout(r, 1500))]); } catch {}
       let billingPlugin = false; try { billingPlugin = !!W.Capacitor?.isPluginAvailable?.('DmBilling'); } catch {}
       ui.diag = `iOS ${info?.version || '?'} (${info?.build || '?'}) · katman: ${W.dmNativeRuntime ? 'var' : 'yok'} · kabuk: ${W.dmAndroidShell ? 'var' : 'yok'} · ödeme eklentisi: ${billingPlugin ? 'var' : 'yok'} · hesap: ${status ? (status.canBuy ? 'uygun' : 'uygun değil') : 'okunamadı'}`;
@@ -417,17 +432,26 @@
     if (!screen) return;
     render(screen, { role, status, ui, p });
   }
+  async function planlar(source = '', want = '') {
+    if (W.dmTeacherPortalMode || billing()?.status?.role === 'teacher') return;
+    return openPlans(source, want, 'student');
+  }
+  async function ogretmenPlanlari(source = 'ogretmen-paneli') {
+    if (W.dmSmartboardMode) return;
+    return openPlans(source, 'premium_pro', 'teacher');
+  }
 
   function render(root, ctx) {
     const { role, status, ui } = ctx;
     const C = role === 'teacher' ? TEACHER : STUDENT, cur = status?.purchasePlan || status?.plan || 'free';
-    const iosApp = ios(), sellOpen = !!billing() && !!status?.canBuy;
+    const iosApp = ios(), androidTeacherGate = role === 'teacher' && !iosApp && status?.teacherGoogleReady === false;
+    const sellOpen = (role === 'teacher' ? !!ctx.p : !!billing()) && !!status?.canBuy && !androidTeacherGate;
     // App Store: satışı olmayan planın fiyatı iPhone'da yazılmaz.
     const showPrice = !(iosApp && !sellOpen);
     const byId = Object.fromEntries((ui.products || []).map(x => [x.id, x]));
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
-    const priceOf = pl => storePrice(pl, byId[pl.id], ui.period);
+    const priceOf = pl => storePrice(pl, byId[storeProductId(pl)] || byId[pl.id], ui.period);
     const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || (role === 'teacher' && cur === 'pro' ? 'Mevcut Öğretmen Pro' : cur);
     const card = pl => {
       const pr = priceOf(pl), monthly = ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
@@ -482,6 +506,7 @@
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}
+      ${Array.isArray(C.features) ? `<h2 class="dmp-sec">Premium Pro Öğretmenlere Neler Sunuyor?</h2><div class="dmp-tfeats">${C.features.map(([ico, t, d, col]) => `<article class="dmp-tfeat" style="--tf-accent:${col}"><span class="dmp-tfeat-i" aria-hidden="true">${ico}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></article>`).join('')}</div>` : ''}
       <h2 class="dmp-sec">Karşılaştır</h2>
       <table class="dmp-table"><thead><tr><th></th><th>Free</th>${role === 'student' ? '<th>Pro</th>' : ''}<th class="pre">Premium Pro</th></tr></thead>
         <tbody>${rowHtml(summaryRows)}</tbody></table>
@@ -500,7 +525,7 @@
     root.querySelector('[data-buy]').onclick = () => {
       if (!sellOpen || ui.busy) return;
       // Satın alma onayını mağaza kendisi ister (şifre / parmak izi, Aile Bağlantısı onayı); ayrıca soru sorulmaz.
-      void buy(ctx, pickPl.id, say, rerender, trialReady);
+      void buy(ctx, pickPl, say, rerender, trialReady);
     };
     root.querySelector('[data-trial]')?.addEventListener('click', () => {
       if (ui.busy) return;
@@ -514,7 +539,7 @@
       const ok = String(v ?? '').trim() !== '' && Number(String(v).trim()) === ui.gate.a;
       ui.gate = null;
       if (!ok) { say('Cevap doğru değil. Satın alma için veline danış.', true); return; }
-      void buy(ctx, pickPl.id, say, rerender, trialReady);
+      void buy(ctx, pickPl, say, rerender, trialReady);
     });
     root.querySelector('[data-restore]')?.addEventListener('click', async () => {
       say('Kontrol ediliyor…');
@@ -524,22 +549,25 @@
     root.querySelector('[data-manage]')?.addEventListener('click', () => { ctx.p?.manage?.({ productId: ctx.status?.entitlements?.[0]?.product_key || '' }).catch(() => {}); });
   }
 
-  const statusOf = ctx => ctx.role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
+  const statusOf = ctx => ctx.role === 'teacher' ? call({ action: 'status', platform: ios() ? 'ios' : (W.Capacitor?.getPlatform?.() || (W.dmAndroidShell ? 'android' : 'web')) }, 'teacher') : billing().refresh();
   // Cihazdaki abonelikleri bu hesaba (öğrenci ya da öğretmen) yeniden bağlar.
   async function restoreAll(ctx) {
     const apple = ios(); let n = 0;
     const { purchases = [] } = await ctx.p.restore();
     for (const x of purchases) {
-      const productId = (x.products || [])[0];
-      if (!x.purchaseToken || x.state !== 'purchased' || !(ctx.status?.products || []).some(pr => pr.id === productId)) continue;
-      await call(apple ? { action: 'verifyApple', productId, signedTransaction: x.purchaseToken } : { action: 'verify', productId, purchaseToken: x.purchaseToken }, ctx.role); n++;
+      const rawId = (x.products || [])[0];
+      const backendId = rawId === 'teacher_studio_premium_pro' ? 'teacher_premium_pro' : rawId;
+      if (!x.purchaseToken || x.state !== 'purchased' || !(ctx.status?.products || []).some(pr => pr.id === backendId)) continue;
+      await call(apple ? { action: 'verifyApple', productId: backendId, signedTransaction: x.purchaseToken } : { action: 'verify', productId: backendId, purchaseToken: x.purchaseToken }, ctx.role); n++;
     }
     if (ctx.role !== 'teacher') await billing().refresh();
     return n;
   }
-  async function buy(ctx, productId, say, rerender, requireTrial = false) {
+  async function buy(ctx, pickPl, say, rerender, requireTrial = false) {
     const p = ctx.p, b = billing(), apple = ios();
-    if (!p || !b) return say('Satın alma şu an kullanılamıyor.', true);
+    const backendId = typeof pickPl === 'string' ? pickPl : pickPl.id;
+    const storeId = typeof pickPl === 'string' ? pickPl : storeProductId(pickPl);
+    if (!p || (ctx.role !== 'teacher' && !b)) return say('Satın alma şu an kullanılamıyor.', true);
     if (ctx.ui.busy) return;
     const selectedPeriod = ctx.ui.period;
     ctx.ui.busy = true; say(apple ? 'App Store açılıyor…' : 'Google Play açılıyor…');
@@ -547,9 +575,9 @@
       const st = ctx.status;
       if (requireTrial) {
         // Deneme kaybolduysa ücretli satın almaya sessizce geçme; yeni fiyatı tekrar onaylat.
-        const fresh = await p.getProducts({ ids: [productId] });
-        const price = storePrice(STUDENT.plans[1], fresh.products?.find(x => x.id === productId), selectedPeriod);
-        ctx.ui.products = ctx.ui.products.filter(x => x.id !== productId).concat(fresh.products || []);
+        const fresh = await p.getProducts({ ids: [storeId] });
+        const price = storePrice(STUDENT.plans[1], fresh.products?.find(x => x.id === storeId), selectedPeriod);
+        ctx.ui.products = ctx.ui.products.filter(x => x.id !== storeId).concat(fresh.products || []);
         if (!price.campaign) {
           ctx.ui.busy = false;
           say('Bu hesap için 7 günlük deneme şu an kullanılamıyor. Güncel paket ve fiyatı inceleyebilirsin.', true);
@@ -559,13 +587,13 @@
       let oldPurchaseToken = null;
       const current = (st.entitlements || []).find(e => e.provider === 'google' && (st.products || []).some(pr => pr.id === e.product_key));
       if (current && !apple) { const { purchases = [] } = await p.restore().catch(() => ({})); oldPurchaseToken = purchases.find(x => (x.products || []).includes(current.product_key))?.purchaseToken || null; }
-      const result = await p.purchase({ productId, basePlanId: selectedPeriod, accountRef: st.accountRef, ...(oldPurchaseToken ? { oldPurchaseToken } : {}) });
+      const result = await p.purchase({ productId: storeId, basePlanId: selectedPeriod, accountRef: st.accountRef, ...(oldPurchaseToken ? { oldPurchaseToken } : {}) });
       if (result.canceled) { ctx.ui.busy = false; say(''); return; }
       if (result.alreadyOwned) { await restoreAll(ctx); ctx.status = (await statusOf(ctx)) || st; ctx.ui.busy = false; say('Bu abonelik zaten senin. Hesabına bağlandı.'); return; }
-      const purchase = (result.purchases || []).find(x => (x.products || []).includes(productId));
+      const purchase = (result.purchases || []).find(x => (x.products || []).includes(storeId) || (x.products || []).includes(backendId));
       if (purchase?.state === 'pending') { ctx.ui.busy = false; say('Ödeme onay bekliyor. Onaylanınca paketin otomatik açılır.'); return; }
       if (!purchase?.purchaseToken || purchase.state !== 'purchased') throw Error('Satın alma tamamlanamadı.');
-      await call(apple ? { action: 'verifyApple', productId, signedTransaction: purchase.purchaseToken } : { action: 'verify', productId, purchaseToken: purchase.purchaseToken }, ctx.role);
+      await call(apple ? { action: 'verifyApple', productId: backendId, signedTransaction: purchase.purchaseToken } : { action: 'verify', productId: backendId, purchaseToken: purchase.purchaseToken }, ctx.role);
       ctx.status = (await statusOf(ctx)) || st;
       ctx.ui.busy = false;
       say('Teşekkürler! ' + (ctx.status?.plan === 'premium_pro' ? 'Premium Pro' : 'Pro') + ' paketin açıldı. 🎉'); if (ctx.role === 'teacher') W.dispatchEvent(new CustomEvent('dm:teacher-plan', { detail: ctx.status }));
@@ -645,6 +673,6 @@
     D.addEventListener('keydown', e => { if (e.key === 'Escape' && sheet) closeSheet(); });
     tick();
   }
-  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari() {}, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
+  W.DMSatis = { version: VER, enerji, planlar, ogretmenPlanlari, kapat() { closeSheet(); closePlans(); }, basariKarti: successCard, enerjiNotu: energyDrop };
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', start, { once: true }); else start();
 })();

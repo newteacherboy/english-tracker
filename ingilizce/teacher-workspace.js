@@ -380,7 +380,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    const url=new URL('teacher-exam.html?v=27',document.baseURI).href;
+    const url=new URL('teacher-exam.html?v=28',document.baseURI).href;
     const initializedDocuments=new WeakSet();
     frame.onload=async()=>{
      try{
@@ -411,35 +411,9 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
     head.querySelector('.dm-create-link')?.remove();
     content.replaceChildren(frame);
    },false));
-   if(pilot())content.append(card('Özel Soru Bankası','Yönetici · Aktarım ve yayın durumu','📂',async()=>{
-    // This panel is intentionally read-only while the private transfer mechanism is under review.
-    // Recheck the existing server-side pilot gate before rendering.
-    const allowed=await dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview');
-    if(!dialog.open||!isOwner())return;
-    if(!pilot()||allowed.allowed!==true)throw Error('Özel soru bankası oturumu yetkili değil.');
-    const panel=document.createElement('section');panel.className='dm-ws-content';panel.setAttribute('aria-label','Özel soru bankası aktarımı');
-    const make=(tag,value)=>{const el=document.createElement(tag);el.textContent=value;return el;};
-    const h=make('h2','Özel soru bankası');
-    const notice=make('p','Aktarım kapalı. Yeni özel dosyalar için güvenli aktarım incelemesi sürüyor. Mevcut sınavları kullanmaya devam edebilirsiniz.');
-    notice.setAttribute('role','status');
-    panel.append(h,notice);
-    for(const name of ['Standart İngilizce','Çoklu Yabancı Dil (ÇYD)']){
-     const row=document.createElement('article');row.className='dm-ws-category';row.style.cssText='display:block;cursor:default';
-     row.append(make('strong',name),make('p','Kolay ve Zor · Dosya aktarımı bekliyor'));
-     panel.append(row);
-    }
-    const returnButton=make('button','Sınav araçlarına dön');returnButton.type='button';returnButton.className='dm-ws-category';returnButton.onclick=()=>{if(dialog.open&&isOwner())menu();};
-    panel.append(returnButton);
-    title.textContent='Özel Soru Bankası';
-    back.onclick=()=>{if(dialog.open&&isOwner())menu();else dialog.close();};
-    section.classList.remove('dm-create-menu');content.classList.remove('dm-create-grid');
-    head.querySelector('.dm-create-link')?.remove();
-    content.replaceChildren(panel);
-    dispose=()=>panel.remove();
-   },false));
-   if(pilot())content.append(card('Öğretmen Premium Pro','Yönetici pilotu · Aylık ve yıllık mağaza aboneliği','⭐',async()=>{
-    await dmPilotPaywallAssets();
-    if(dialog.open&&pilot())dispose=window.DMTeacherPilotPaywall.render(root,{credential:ownerToken,isOwner:()=>dialog.open&&pilot(),onBack:menu});
+   if(pilot())content.append(card('Öğretmen Premium Pro','Aylık ve yıllık abonelik · Tüm öğretmen araçları','⭐',async()=>{
+    dialog.close();
+    dmOpenTeacherPremiumPro('icerik-olustur');
    },false));
    if(pilot())content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
     await load('teacher-gift.js?v=1');
@@ -527,7 +501,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
 
    // Reuse the actual gated tool buttons, including all existing click handlers.
    {
-   const names=['Çalışma Kâğıdı','Ders Anlatım Föyü','Görselli Tema Föyü','Akıllı Sınav Üretici','Akıllı Otomatik Ödev','Otomatik Materyaller','Özel Soru Bankası','Materyal Kimliğim','Öğretmen Premium Pro','Öğrencime Premium Pro Hediye Et'],desc=['Kelime ve eşleştirme soruları','Konu özeti ve örnekler','Resimli sözlük ve etkinlikler','Yazılı, dinleme ve konuşma','Haftalık ödev planı kur','PDF üret ve planla','Aktarım ve yayın durumu','PDF kimliği ve öğrenci belgeleri','Üyelik seçeneklerini incele','5 günlük hediye tanımla'],colors=['e8e2ff 704bdc','d7f5ed 078779','ffe4ce d95e30','dfeaff 3569d6','ffebd4 c85d17','dfedff 2869cf','eee5ff 7c40c9','d6f5ea 087e62','fff0c6 a36608','ffe1ec c43270'],paths=['M5 3h11l3 3v15H5z M9 9h6M9 13h6M9 17h4','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M3 4h18v16H3z M3 17l7-7 6 7 2-2 3 3M16 8h1','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M9 15l2 2 4-4','M21 11a9 9 0 1 0-3 8M12 7v6l4 2M21 5v6h-5','M2 6h8l2 2h10v12H2zM2 11h20','M4 20l1-5L17 3l4 4L9 19zM14 6l4 4','M12 2l3 7 7 .5-5 5 1 7-6-3-6 3 1-7-5-5 7-.5z','M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1 9 7-3 12 9c11 0 5-12 0 0','M9 5l7 7-7 7','M3 7h18v14H3zM2 3h20v4H2zM9 12h6','M4 4l16 16M4 20L20 4','M5 2h14v20H5zM11 18h2']
+   const names=['Çalışma Kâğıdı','Ders Anlatım Föyü','Görselli Tema Föyü','Akıllı Sınav Üretici','Akıllı Otomatik Ödev','Akıllı Materyal Asistanı','','Materyal Kimliğim','Öğretmen Premium Pro','Öğrencime Premium Pro Hediye Et'],desc=['Kelime ve eşleştirme soruları','Konu özeti ve örnekler','Resimli sözlük ve etkinlikler','Yazılı, dinleme ve konuşma','Haftalık ödev planı kur','PDF üret ve planla','','PDF kimliği ve öğrenci belgeleri','Üyelik seçeneklerini incele','5 günlük hediye tanımla'],colors=['e8e2ff 704bdc','d7f5ed 078779','ffe4ce d95e30','dfeaff 3569d6','ffebd4 c85d17','dfedff 2869cf','eee5ff 7c40c9','d6f5ea 087e62','fff0c6 a36608','ffe1ec c43270'],paths=['M5 3h11l3 3v15H5z M9 9h6M9 13h6M9 17h4','M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14','M3 4h18v16H3z M3 17l7-7 6 7 2-2 3 3M16 8h1','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M3 5h18v16H3zM3 10h18M8 3v4M16 3v4M9 15l2 2 4-4','M21 11a9 9 0 1 0-3 8M12 7v6l4 2M21 5v6h-5','M2 6h8l2 2h10v12H2zM2 11h20','M4 20l1-5L17 3l4 4L9 19zM14 6l4 4','M12 2l3 7 7 .5-5 5 1 7-6-3-6 3 1-7-5-5 7-.5z','M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C1 9 7-3 12 9c11 0 5-12 0 0','M9 5l7 7-7 7','M3 7h18v14H3zM2 3h20v4H2zM9 12h6','M4 4l16 16M4 20L20 4','M5 2h14v20H5zM11 18h2']
 const icon=n=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[n]}"/></svg>`;
 function art(n){return `<svg class=art viewBox="0 0 180 130"><circle cx="90" cy="66" r="60" fill="white" opacity=".43"/><path fill="var(--ink)" d="M21 38l3 8 8 3-8 3-3 8-3-8-8-3 8-3M147 76l3 9 9 3-9 3-3 9-3-9-9-3 9-3"/><circle cx="133" cy="23" r="5" fill="#ffb331"/><g transform="rotate(${n%2?9:-10} 90 65)" fill="var(--ink)"><rect x="49" y="16" width="80" height="102" rx="10"/><rect x="56" y="13" width="70" height="97" rx="7" fill="white"/>
 ${['<path stroke="#bfaaff" stroke-width="5" d="M67 32h45M67 46h27M67 72h44M67 85h32"/><g transform="rotate(43 118 65)"><rect x="111" y="20" width="15" height="67" rx="4" fill="#ffb02c"/><path d="M111 86h15l-8 16z"/><rect x="111" y="27" width="15" height="6" fill="#ff805e"/></g>','<path d="M91 40Q62 22 34 34v65q28-9 57 7 29-16 57-7V34q-28-12-57 6" fill="#fffef7" stroke="#64c8b0" stroke-width="3"/><path d="M91 40v66M44 49l36 4M44 61l36 4M44 73l24 3M102 53l34-4M102 65l34-4" stroke="#80cbbc" stroke-width="4"/><path d="M113 33v48l9-9 9 7V31" fill="#ffae26"/>','<rect x="63" y="23" width="56" height="61" rx="5" fill="#91dcff"/><circle cx="100" cy="40" r="10" fill="#ffdf5b"/><path d="M63 68l20-22 29 38H63" fill="#079e91"/><path d="M74 84l32-29 13 14v15" fill="#67ce76"/><rect x="67" y="92" width="43" height="5" rx="2"/>','<rect x="71" y="8" width="37" height="17" rx="6" fill="#294993"/><path d="M69 44h43M69 58h35M69 72h30" stroke="#a4c5ff" stroke-width="6"/><circle cx="119" cy="87" r="23" fill="#16b58e"/><path d="M108 87l8 8 14-17" fill="none" stroke="white" stroke-width="6" stroke-linecap="round"/>'][n]}</g></svg>`}
@@ -625,7 +599,7 @@ html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head{gap:6px!importa
     library.before(row);
    }
    group('',[0,1,2,3]);
-   group('Planlama ve soru bankası',[4,5,6]);
+   group('Planlama ve otomasyon',[4,5]);
    group('Kişiselleştirme ve üyelik',[7,8,9]);
    }
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
@@ -767,7 +741,7 @@ function dmSyncContentTab(){
  dmInstallDock(dock);
  dmStudioDockSync(dock);
  if(window.dmTeacherPortalMode&&!dmStudioCSS&&Date.now()>=dmStudioRetryAt){
-  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261226-studio-4');
+  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261228-pro-header-1');
   dmStudioCSS.then(ok=>{if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;}});
  }
  const current=dock?.querySelector('[data-content-tab]');
@@ -787,6 +761,14 @@ function dmSyncContentTab(){
  games.before(tab);
  dock.classList.add('dm-has-content-tab');
  dmStudioDockSync(dock);
+}
+function dmOpenTeacherPremiumPro(source='ogretmen-paneli'){
+ if(window.dmSmartboardMode)return;
+ if(typeof window.DMSatis?.ogretmenPlanlari==='function'){
+  window.DMSatis.ogretmenPlanlari(source);
+  return;
+ }
+ window.yoToast?.('Paket ekranı yükleniyor, lütfen tekrar dene.');
 }
 let dmPilotPaywallLoading,dmPilotNoticeChecking=false,dmPilotNoticeRetryAt=0;
 function dmPilotPaywallAssets(){
@@ -1066,9 +1048,12 @@ function dmStudioHome(board,selectedClass,runAccountAction){
   const home=board.closest('#tpTeacherHome');if(home)home.scrollTop=0;
  }
  const jump=id=>()=>show(id);
- const home=page('home');
+  const home=page('home');
  const banner=make('div','ds-banner',home,'<div>Akıllı Tahtaya<br>Bağlan</div>');
  button(banner,'⌨ &nbsp;Kod Gir',action('connect'));
+ const plan=()=>{if(!window.dmSmartboardMode)dmOpenTeacherPremiumPro('ogretmen-paneli')};
+ const premium=button(home,'<b>♛</b><span><strong>Öğretmen Premium Pro</strong><small>Akıllı Sınav, Otomatik Ödev, Sınırsız Sınıf &amp; Kişisel Pro</small></span><em>İncele ›</em>',plan,'ds-pro');
+ premium.hidden=!!window.dmSmartboardMode;
  const tiles=make('div','ds-tiles',home);
  const track=(b,src)=>{b.hidden=src.hidden;return b};
  const buttons={};
@@ -1078,9 +1063,6 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  });
  const fast=make('div','ds-fast',home);
  ['Sınıflar','Öğrenciler','İletişim','Raporlar'].forEach((label,i)=>button(fast,pic([3,6,8,4][i])+label,jump(['classes','students','contact','reports'][i])));
- const plan=()=>{if(owner()&&!window.dmSmartboardMode)dmOpenWorksheet(true,null,'studio-premium')};
- const premium=button(home,'<b>♛</b> Premium Pro <small>Öğretmen araçları</small> ›',plan,'ds-pro');
- premium.hidden=!!window.dmSmartboardMode;
  const cl=page('classes','Sınıf yönetimi',1);
  const manage=group(cl,'Sınıf işlemleri');
  row(manage,1,'Sınıf oluştur',action('newClass'));
@@ -1133,9 +1115,13 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  row(profile,9,'Hesap ayarları',()=>runAccountAction('settings'));
  const membership=row(profile,2,'Premium Pro',plan);
  const admins=group(menu,'Yönetici işlemleri');
+ const topPro=button(header,'<b>♛</b><span>Pro</span>',plan,'ds-pro-top');
+ topPro.setAttribute('aria-label','Öğretmen Premium Pro');
+ topPro.hidden=!!window.dmSmartboardMode;
  const sync=()=>{
   const allowed=owner();
-  premium.hidden=membership.hidden=!allowed||!!window.dmSmartboardMode;
+  const hidePro=!!window.dmSmartboardMode;
+  premium.hidden=membership.hidden=topPro.hidden=hidePro;
   admins.hidden=ownerAccounts.hidden=!allowed;
   announce.hidden=!allowed||live.announce.hidden;
   buttons.create.hidden=create.hidden=live.create.hidden;
@@ -1150,7 +1136,7 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  const original=make('div','ds-legacy',board);original.hidden=true;
  while(board.firstChild!==original)original.append(board.firstChild);
  switcher.classList.add("ds-parkur");
- header.append(switcher,picker,account);
+ header.append(topPro,switcher,picker,account);
  invite.append(code);
  for(const child of [...admin.children])admins.append(child);
  board.append(root);board.className='dm-studio';
@@ -1166,7 +1152,7 @@ let dmStudioCSS,dmStudioRetryAt=0;
 function dmEnsureStudio(board){
  if(!board?.isConnected||!board.activateStudio||board.classList.contains('dm-studio')||board.dmStudioPending||Date.now()<dmStudioRetryAt)return;
  board.dmStudioPending=true;
- dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261226-studio-4');
+ dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261228-pro-header-1');
  dmStudioCSS.then(ok=>{
   if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;return;}
   if(board.isConnected&&!board.classList.contains('dm-studio'))board.activateStudio();
