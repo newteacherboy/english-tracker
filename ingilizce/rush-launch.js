@@ -7,7 +7,7 @@
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';
  const toast=message=>window.yoToast?.(message);
- let launch=Date.parse('2027-01-11T12:30:00+03:00'),offset=0;
+ let launch=Date.parse('2027-01-22T14:00:00+03:00'),offset=0;
  const now=()=>Date.now()+offset;
  let popup=null,pending=false,clockPromise=null,clockChecked=0;
  function stamp(result){
