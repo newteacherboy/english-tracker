@@ -849,19 +849,20 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  function launchBanners(launches,unified,now,student){
 
   const archery=student&&window.dmOkcu?[[window.dmOkcu.launchAt,()=>window.dmOkcu.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
+  const kingdom=student&&window.dmKingdom?[[window.dmKingdom.launchAt,()=>window.dmKingdom.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const rush=student&&window.dmRush?[[window.dmRush.launchAt,()=>window.dmRush.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const castle=student&&window.dmKristal?[[window.dmKristal.launchAt,()=>window.dmKristal.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const mine=student&&window.dmMaden?[[window.dmMaden.launchAt,()=>window.dmMaden.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   const ski=student&&window.dmZirve?[[window.dmZirve.launchAt,()=>window.dmZirve.card(launchCountdownMarkup,paintLaunchCountdown)]]:[];
   return (launches?[
-   ...(student?[[siegeAt,siegeCard]]:[]),...rush,...archery,...castle,...mine,...ski,
+   ...(student?[[siegeAt,siegeCard]]:[]),...kingdom,...rush,...archery,...castle,...mine,...ski,
    [kafaLaunchAt,kafaLaunchCard],
    [craneLaunchAt,craneLaunchCard],
    [hazineLaunchAt,hazineLaunchCard],
    [dortnalaLaunchAt,dortnalaLaunchCard]
   ]:unified?[
    ...(student?[[kafaLaunchAt,kafaLaunchCard],[craneLaunchAt,craneLaunchCard],[hazineLaunchAt,hazineLaunchCard]]:[]),
-   ...(student?[[siegeAt,siegeCard]]:[]),...rush,...archery,...castle,...mine,...ski,
+   ...(student?[[siegeAt,siegeCard]]:[]),...kingdom,...rush,...archery,...castle,...mine,...ski,
    [sapanLaunchAt,sapanLaunchCard],
    [farmLaunchAt-farmClockOffset,farmLaunchCard],
    ...(student?[[kelimeAviLaunchAt,kelimeAviLaunchCard],...(now>=dortnalaLaunchAt?[[dortnalaLaunchAt,dortnalaLaunchCard]]:[]),...(window.dmKartopu?[[window.dmKartopu.launchAt,kartopuLaunchCard]]:[])]:[])
