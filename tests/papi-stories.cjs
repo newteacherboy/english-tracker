@@ -33,7 +33,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.mouse.click(width/2+100,height/2);await click('r0');await click('follow');await p.waitForSelector('[data-pm=unfollow]');await click('cancel');assert.match(await title(),/1500/);
  await p.waitForTimeout(8350);assert.match(await title(),/zaferi/);await click('close');await click('add');await p.waitForSelector('.pm-samples');assert.equal(await p.locator('.pm-samples button').count(),3);assert.equal(await p.locator('#pm-dialog').evaluate(el=>el.getBoundingClientRect().width),width);await click('demo0');await click('try');
  await p.locator('input[type=search]').fill('sampiyon');assert.equal(await p.locator('.pm-list button').count(),1);
- await click('go');await click('preview');assert.equal(await p.locator('select').count(),0);assert.match(await p.locator('.pm-audience').innerText(),/Karşılıklı takipçilerim/);await p.locator('input[type=checkbox]').check();await click('publish');
+ await click('go');await click('preview');assert.equal(await p.locator('select').count(),0);assert.match(await p.locator('.pm-audience').innerText(),/Takipçilerim/);await p.locator('input[type=checkbox]').check();await click('publish');
  assert.match(await title(),/Şampiyon/);await click('views');await p.waitForSelector('.pm-viewer');assert.match(await p.locator('.pm-viewer').textContent(),/Papi ABCDE1/);assert.match(await p.locator('.pm-dock strong').textContent(),/1 görüntüleme/);await click('cancel');await click('remove');await click('yes');await p.waitForSelector('dialog',{state:'hidden'});
  assert.deepEqual(errors,[]);console.log(width,'passed');await p.close();
  }

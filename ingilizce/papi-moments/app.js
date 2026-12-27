@@ -146,15 +146,14 @@ function listing(){
 }
 
 async function circle(){
- panel('Takip ettiklerim',`<p class="pm-note">Kodunu sadece tanıdığın kişilerle paylaş. Kodu kullanan kişiyle karşılıklı takipleşirsin. İkiniz de birbirinizin hikâyelerini görebilirsiniz. Gerçek adın ve okulun gösterilmez.</p>
- ${details.ok?`${btn('code','10 dakikalık tek kullanımlık kod al')}<output></output><input placeholder="Arkadaşının kodu" aria-label="Arkadaşının kodu" maxlength="12">${btn('join','Karşılıklı takip et','pm-go')}`:'<p>Karşılıklı paylaşım şu anda veli veya yönetici ayarlarıyla kapalı. Sosyal özellikler ve profil görünürlüğü açık olmalı.</p>'}
- ${btn('parent','Veli kontrolü')}<div class="pm-list"></div>`,loadCards);
+ panel('Takip ettiklerim',`<p class="pm-note">Takip ettiğin kişilerin hikâyeleri parkurunda doğrudan görünür. Seni takip edenler de paylaştığın hikâyeleri görebilir.</p>
+ ${details.ok?btn('friends','Arkadaşlar bölümünden takip et','pm-go'):'<p>Hikâye paylaşımı şu anda veli veya yönetici ayarlarıyla kapalı. Sosyal özellikler ve profil görünürlüğü açık olmalı.</p>'+btn('parent','Veli kontrolü')}
+ <div class="pm-list"><p class="pm-note">Yükleniyor…</p></div>`,loadCards);
  on('parent',()=>{close();window.dmSocialSafety?.parent()});
+ on('friends',()=>{close();window.meduAkisAc?.()});
  const g=epoch;
- on('code',async()=>{const d=await api('code');if(g===epoch)$('output').textContent=d.code.toUpperCase()});
- on('join',async()=>{await api('join',{code:$('input').value.trim()});if(g===epoch){await refresh();loadCards()}});
  const peers=await api('circle');if(g!==epoch)return;
- $('.pm-list').innerHTML=peers.map((p,i)=>btn('del'+i,clean(p.name)+' · Takibi bırak')).join('');
+ $('.pm-list').innerHTML=peers.length?peers.map((p,i)=>btn('del'+i,clean(p.name)+' · Takibi bırak')).join(''):'<p class="pm-note">Henüz kimseyi takip etmiyorsun. Arkadaşlar bölümünden takip ettiğin kişilerin hikâyeleri burada ve parkurunda görünür.</p>';
  peers.forEach((p,i)=>on('del'+i,async()=>{await api('unlink',{key:p.key});if(g===epoch){await refresh();loadCards()}}));
 }
 function scene(x){
@@ -170,11 +169,11 @@ function design(){
  draw();options.forEach(i=>on('theme'+i,()=>{theme=i;draw()}));words.forEach((w,i)=>on('phrase'+i,()=>{phrase=i;draw()}));on('preview',preview);
 }
 function preview(){
- const eligible=!!(details.ok&&details.friends);
+ const eligible=!!details.ok;
  panel('Ön izleme',`<div class="pm-preview">${scene({...selected,theme,phrase})}</div>
- <div class="pm-audience"><b>👥 Karşılıklı takipçilerim</b><small>24 saat görünür. Karşılıklı kabul ettiğin takipçilerin hikâyeni görebilir.</small></div>
- ${eligible?`<label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>${btn('publish','Hikâyemi paylaş','pm-go')}`:`<small>${details.ok?'Paylaşmaya başlamak için bir arkadaşınla karşılıklı takip oluştur.':'Paylaşım şu anda veli veya yönetici ayarlarıyla kapalı.'}</small>${btn('access','Takip ve paylaşım ayarları','pm-go')}`}`,design);
- on('access',circle);
+ <div class="pm-audience"><b>👥 Takipçilerim</b><small>24 saat görünür. Seni takip edenlerin parkurunda doğrudan görünür.</small></div>
+ ${eligible?`<label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>${btn('publish','Hikâyemi paylaş','pm-go')}`:`<small>Paylaşım şu anda veli veya yönetici ayarlarıyla kapalı.</small>${btn('access','Veli kontrolü','pm-go')}`}`,design);
+ on('access',()=>{close();window.dmSocialSafety?.parent()});
  const g=epoch;
  on('publish',async()=>{if(!eligible||!$('input[type=checkbox]')?.checked)return toast('Önce paylaşım kurallarını onayla.');
  const x=await api('publish',{title:selected.title,card:selected.id,theme,phrase,shared:true});
@@ -229,7 +228,7 @@ function play(list,i){
  menu=true;dock.classList.add('sheet');dock.innerHTML=html+btn('cancel','Vazgeç');on('cancel',controls);
  }
  function unfollowSheet(){
- sheet('<strong>Takibi bırak?</strong><small>Artık birbirinizin hikâyelerini görmeyeceksiniz.</small>'+btn('unfollow','Takibi bırak'));
+ sheet('<strong>Takibi bırak?</strong><small>Artık bu kişinin hikâyeleri parkurunda görünmeyecek.</small>'+btn('unfollow','Takibi bırak'));
  on('unfollow',async()=>{
  const peers=await api('circle');if(g!==epoch)return;
  const matches=peers.filter(p=>p.name===s.name);
@@ -258,7 +257,7 @@ function play(list,i){
  on('follow',unfollowSheet);
  on('more',()=>{
  sheet(`<strong>${clean(s.name)}</strong>`+btn('profile','Profili gör')+btn('switch','Takibi bırak')+btn('report','Hikâyeyi bildir')+btn('block','Kullanıcıyı engelle'));
- on('profile',()=>sheet(face(s.theme)+`<strong>${clean(s.name)}</strong><span>Karşılıklı takip · ${posts.filter(p=>p.name===s.name).length} hikâye</span>`));
+ on('profile',()=>sheet(face(s.theme)+`<strong>${clean(s.name)}</strong><span>Takip ediliyor · ${posts.filter(p=>p.name===s.name).length} hikâye</span>`));
  on('switch',unfollowSheet);
  for(const a of ['report','block'])on(a,()=>{sheet(btn('yes',a==='report'?'Bildir ve gizle':'Engellemeyi onayla'));on('yes',()=>act(a))});
  });
