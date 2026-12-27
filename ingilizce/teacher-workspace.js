@@ -318,7 +318,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind){
   let pilotAllowed=false;
   const pilot=()=>archiveEnabled&&pilotAllowed&&isOwner();
   const pilotCheck=archiveEnabled?dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview').then(d=>pilotAllowed=d.allowed===true).catch(()=>false):Promise.resolve(false);
-  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=2').catch(e=>{dmIdentityAssets=null;throw e;});
+  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=20261228-certificate-designs').catch(e=>{dmIdentityAssets=null;throw e;});
   const getIdentity=async()=>{
    if(!archiveEnabled||!isOwner()||!await pilotCheck)return null;
    try{
@@ -1511,6 +1511,7 @@ document.addEventListener('dm:login',()=>{total=0;lastRead=0;active=false;menuSe
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){dmRefreshContentAccess();refresh(true);}});
 refresh(true);
 })();
+
 
 
 
