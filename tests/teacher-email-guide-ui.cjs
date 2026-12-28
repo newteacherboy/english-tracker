@@ -4,49 +4,46 @@ const {chromium}=require('playwright');
 const root=path.resolve('ingilizce');
 (async()=>{
  const browser=await chromium.launch({headless:true,executablePath:process.env.DIJI_CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']});
- try {
-  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true});
-  const requests=[];let verified=false;
-  await page.route('**/*',async route=>{
-   const u=new URL(route.request().url());
-   if(u.pathname==='/api'){
-    const body=JSON.parse(route.request().postData()||'{}');requests.push(body);
-    return route.fulfill({json:body.islem==='teacherPortalEmailStatus'?{ok:true,emailVerified:verified}:{ok:true,mesaj:'Bağlantı yeniden gönderildi.'}});
-   }
-   const file=path.join(root,u.pathname.slice(1));
-   if(fs.existsSync(file)&&fs.statSync(file).isFile())return route.fulfill({path:file,contentType:file.endsWith('.js')?'text/javascript':file.endsWith('.css')?'text/css':undefined});
-   return route.fulfill({contentType:'text/html',body:'<!doctype html><html><body><main>Öğretmen paneli</main></body></html>'});
-  });
-  await page.goto('https://guide.test/');
-  await page.evaluate(()=>{
-   window.dmTeacherPortalMode=true;window.apiURL='/api';
-   localStorage.setItem('ing_aktifOgrenci','Teacher');
-   localStorage.setItem('ing_token','personal-session');
-   localStorage.setItem('ing_oturumAcik','true');
-   sessionStorage.setItem('dm_tp_session',JSON.stringify({teacherToken:'teacher-session',name:'Teacher'}));
-  });
-  await page.addStyleTag({url:'/notice-surface.css'});
-  await page.addScriptTag({url:'/notice-surface.js'});
-  const source=fs.readFileSync(path.join(root,'teacher-portal.js'),'utf8');
-  const helper=source.slice(source.indexOf(' let teacherEmailGuideLoading='),source.indexOf(' let teacherEmailReminderChecked='));
-  const gate=source.slice(source.indexOf('  const teacherTodayStamp='),source.indexOf("  document.addEventListener('dm:teacher-email-verified'"));
-  await page.addScriptTag({content:`(()=>{const state=()=>JSON.parse(sessionStorage.getItem('dm_tp_session')),adminEsc=s=>s,api=async(islem,data,t)=>await (await fetch('/api',{method:'POST',body:JSON.stringify({islem,...data,t})})).json();${helper}${gate} document.addEventListener('dm:teacher-email-verified',()=>closeTeacherEmailGate(false));showTeacherEmailGate('teacher@example.test');})();`});
-  // The button must work even if the guide wasn't preloaded.
-  await page.locator('[data-teg-guide]').click();
-  await page.locator('#dmEmailGuide').waitFor({state:'visible',timeout:5000});
-  assert.equal(await page.locator('#dmEmailGuide').getAttribute('data-email-guide-manual'),'1');
-  assert.equal(await page.locator('#dmEmailGuide.dm-notice-managed').count(),0,'manual guide is not queued behind the reminder');
-  await page.locator('#dmEmailGuide [data-eg-provider=gmail]').click();
-  assert.equal(await page.locator('#dmEmailGuide .deg-count').textContent(),'1');
-  await page.locator('#dmEmailGuide [data-eg-back]').click();
-  await page.locator('#dmEmailGuide [data-eg-resend]').click();
-  await page.waitForFunction(()=>document.querySelector('[data-eg-status]')?.textContent.includes('yeniden gönderildi'));
-  verified=true;
-  await page.locator('#dmEmailGuide [data-eg-check]').click();
-  await page.locator('#dmTeacherEmailGate').waitFor({state:'detached'});
-  await page.locator('#dmEmailGuide').waitFor({state:'detached'});
-  assert(requests.some(x=>x.islem==='teacherPortalEmailResend'&&x.t==='teacher-session'));
-  assert(requests.some(x=>x.islem==='teacherPortalEmailStatus'&&x.t==='teacher-session'));
-  console.log('Teacher email guide opens inside app, bypasses announcement queue, resends and checks with teacher session.');
- } finally {await browser.close();}
+ try{
+  for(const role of ['teacher','personal']){
+   const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,deviceScaleFactor:1,hasTouch:true});
+   await page.setContent('<!doctype html><html><body><button id="background">Arka plan</button></body></html>');
+   await page.addStyleTag({content:fs.readFileSync(path.join(root,'teacher-email-gate.css'),'utf8')});
+   await page.addScriptTag({content:fs.readFileSync(path.join(root,'teacher-email-gate.js'),'utf8')});
+   await page.evaluate(role=>{
+    window.fixture={role,verified:false,current:true,reads:0,resends:0,done:0,background:0};
+    document.querySelector('#background').onclick=()=>fixture.background++;
+    window.startTest=key=>window.dmTeacherEmailGate.start({key,isCurrent:()=>fixture.current,
+     read:async()=>{fixture.reads++;return {emailVerified:fixture.verified,email:'teacher@example.test'};},
+     resend:async()=>{fixture.resends++;return {verified:fixture.verified,mesaj:'Bağlantı yeniden gönderildi.'};},
+     onVerified:()=>fixture.done++});
+    startTest(role);
+   },role);
+   const gate=page.locator('#dmTeacherEmailGate');
+   await gate.waitFor({state:'visible'});
+   assert.equal(await gate.locator('h1').textContent(),'E-postanı doğrula!');
+   assert.equal(await gate.locator('button').count(),2);
+   await page.keyboard.press('Escape');assert(await gate.isVisible());
+   await page.mouse.click(12,20);assert(await gate.isVisible());
+   assert.equal(await page.evaluate(()=>fixture.background),0);
+   await gate.locator('[data-teg-resend]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-teg-status]')?.textContent.includes('yeniden gönderildi'));
+   await gate.locator('[data-teg-check]').click();
+   await page.waitForFunction(()=>document.querySelector('[data-teg-status]')?.textContent.includes('Henüz doğrulanmadı'));
+   await page.evaluate(()=>{fixture.verified=true;window.dispatchEvent(new Event('focus'));});
+   await gate.waitFor({state:'detached'});
+   assert.equal(await page.evaluate(()=>fixture.done),1);
+   assert.equal(await page.evaluate(()=>fixture.resends),1);
+   await page.evaluate(role=>startTest(role),role);
+   assert.equal(await gate.count(),0);
+   await page.evaluate(()=>startTest('already-verified'));
+   await page.waitForFunction(()=>fixture.done===2);assert.equal(await gate.count(),0);
+   await page.evaluate(()=>{fixture.verified=false;startTest('new-account');});
+   await gate.waitFor({state:'visible'});
+   await page.evaluate(()=>{fixture.current=false;window.dispatchEvent(new Event('focus'));});
+   await gate.waitFor({state:'detached'});
+   await page.close();
+  }
+  console.log('Teacher and personal verification: required modal, resend, manual check, automatic focus confirmation, account isolation passed.');
+ }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1});

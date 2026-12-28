@@ -1,0 +1,28 @@
+/* Approved indigo Papi email verification bottom sheet. */
+#dmTeacherEmailGate{position:fixed!important;inset:auto 0 0!important;margin:0 auto!important;padding:0!important;border:0!important;width:min(100%,620px)!important;max-width:100%!important;height:auto!important;max-height:calc(100vh - env(safe-area-inset-top,0px) - 12px)!important;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 12px)!important;overflow:auto!important;overscroll-behavior:contain;border-radius:30px 30px 0 0!important;background:#fff!important;color:#24113c!important;box-shadow:0 -10px 65px #23154738;font-family:Nunito,system-ui,-apple-system,sans-serif!important;box-sizing:border-box!important;text-align:center;touch-action:pan-y}
+#dmTeacherEmailGate[open]{animation:teg-rise .34s cubic-bezier(.16,1,.3,1) both}
+#dmTeacherEmailGate::backdrop{background:rgba(27,35,60,.51);animation:teg-fade .25s ease both}
+#dmTeacherEmailGate .teg-card{display:flex;flex-direction:column;align-items:stretch;gap:13px;padding:12px clamp(16px,4vw,26px) calc(20px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+#dmTeacherEmailGate .teg-handle{width:55px;height:6px;border-radius:10px;background:#c8c6d1;align-self:center;flex:none}
+#dmTeacherEmailGate .teg-mascot{display:block;width:clamp(110px,30vw,202px);height:clamp(110px,30vw,202px);object-fit:contain;align-self:center;margin:0 auto -6px}
+#dmTeacherEmailGate h1{font-size:clamp(27px,5.8vw,38px)!important;font-weight:900!important;line-height:1.08;color:#26113e!important;margin:0!important;letter-spacing:-.045em}
+#dmTeacherEmailGate p{margin:0!important;line-height:1.42}
+#dmTeacherEmailGate .teg-lead{color:#352a43!important;font-size:clamp(15px,3.7vw,18px)}
+#dmTeacherEmailGate .teg-mail{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:15px;background:#f0e8ff;color:#311851;font-size:14px;text-align:left}
+#dmTeacherEmailGate .teg-mail span{color:#6430ce;font-size:27px;line-height:1;flex:none;border-right:1px solid #d4c1f5;padding-right:12px}
+#dmTeacherEmailGate .teg-mail p{font-size:inherit;overflow-wrap:anywhere}
+#dmTeacherEmailGate button{width:100%;min-height:48px;border-radius:15px;border:0;padding:12px 10px;font:inherit!important;font-weight:850!important;line-height:1.25!important;cursor:pointer;box-sizing:border-box;white-space:normal}
+#dmTeacherEmailGate .teg-primary{background:linear-gradient(115deg,#5930cc,#4c1ed1)!important;color:white!important;box-shadow:0 5px 12px #4c1ed125}
+#dmTeacherEmailGate .teg-check{background:transparent!important;color:#4d1ca1!important;min-height:40px;font-size:16px!important;padding:7px!important}
+#dmTeacherEmailGate .teg-note{font-size:13px;color:#5d5864!important}
+#dmTeacherEmailGate .teg-status{font-size:13px;font-weight:700;color:#4d1ca1!important;overflow-wrap:anywhere}
+#dmTeacherEmailGate .teg-status[data-kind="error"]{color:#b42318!important}
+#dmTeacherEmailGate .teg-status[data-kind="success"]{color:#087b4c!important}
+#dmTeacherEmailGate .teg-support{font-size:13px;color:#4d1ca1;text-decoration:underline}
+#dmTeacherEmailGate [hidden]{display:none!important}
+#dmTeacherEmailGate button:disabled{opacity:.65;cursor:wait}
+#dmTeacherEmailGate button:focus-visible,#dmTeacherEmailGate a:focus-visible{outline:3px solid #9b77f1;outline-offset:3px}
+@keyframes teg-rise{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes teg-fade{from{opacity:0}to{opacity:1}}
+@media(max-height:600px){#dmTeacherEmailGate .teg-card{gap:8px;padding-top:8px}#dmTeacherEmailGate .teg-mascot{width:92px;height:92px}#dmTeacherEmailGate h1{font-size:24px!important}}
+@media(prefers-reduced-motion:reduce){#dmTeacherEmailGate,#dmTeacherEmailGate::backdrop{animation:none!important}}

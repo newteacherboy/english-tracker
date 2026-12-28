@@ -1392,7 +1392,7 @@
  function publishTeacherAccount(){document.dispatchEvent(new CustomEvent('dm:teacher-account-status'));renderTeacherSwitch();}
  function teacherAvailable(){return !mode&&teacherAccountToken===teacherToken()&&!!teacherAccount?.teacherAccount&&['pending','english'].includes(teacherAccount.branchStatus);}
  function showBranchDialog(token,explicit=false){
-  if(!token||token!==teacherToken()||!teacherAvailable()||teacherAccount.branchStatus!=='pending'||branchDialog||(!explicit&&branchDeferredToken===token))return;
+  if(document.getElementById('dmTeacherEmailGate')?.open||!token||token!==teacherToken()||!teacherAvailable()||teacherAccount.branchStatus!=='pending'||branchDialog||(!explicit&&branchDeferredToken===token))return;
   if(!explicit&&[...document.querySelectorAll('#dmDiscovery,.tp-shade,[role="dialog"][aria-modal="true"]')].some(x=>x.getClientRects().length))return;
   const dialog=document.createElement('dialog');dialog.id='dmTeacherBranchDialog';dialog.setAttribute('aria-modal','true');dialog.setAttribute('aria-labelledby','dmTeacherBranchTitle');
   // The app-wide margin reset also affects native dialogs; explicitly center in the viewport.
@@ -1424,48 +1424,17 @@
   };
   render(false);dialog.showModal();
  }
- // An explicit in-app action must not silently fail if the guide script has not loaded.
- let teacherEmailGuideLoading=null;
- async function openTeacherEmailGuide(source,beforeOpen){
-  if(typeof window.dmEmailGuide?.open!=='function'){
-   teacherEmailGuideLoading ||= new Promise((resolve,reject)=>{
-    const script=document.createElement('script');script.src='email-guide.js?v=20261228-teacher-guide-fix';
-    const timer=setTimeout(()=>{script.remove();reject(Error('Rehber yüklenemedi. Tekrar dene.'));},10000);
-    script.onload=()=>{clearTimeout(timer);resolve();};
-    script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('Rehber yüklenemedi. Tekrar dene.'));};
-    document.head.append(script);
-   }).finally(()=>{teacherEmailGuideLoading=null;});
-   await teacherEmailGuideLoading;
-  }
-  if(typeof window.dmEmailGuide?.open!=='function')throw Error('Rehber şu anda açılamadı. Tekrar dene.');
-  beforeOpen?.();
-  window.dmEmailGuide.open(source);
+ // Teacher accounts retain the same mandatory verification sheet in their personal Parkur.
+ function scheduleTeacherEmailReminder(token){
+  if(mode||!token||!teacherAccount?.teacherAccount||teacherAccount.branchStatus==='other')return;
+  window.dmTeacherEmailGate?.start({
+   key:'personal:'+token,
+   isCurrent:()=>token===teacherToken()&&!window.dmGuestMode&&!sessionStorage.getItem('ing_ogr_token'),
+   read:()=>api('memberStatus',{},token),
+   resend:()=>api('memberEmailResend',{},token),
+   onVerified:()=>document.dispatchEvent(new Event('dm:email-guide-updated'))
+  });
  }
- let teacherEmailReminderChecked=false,teacherEmailReminderScheduled=false;
- async function scheduleTeacherEmailReminder(token){
-  if(mode||teacherEmailReminderChecked||teacherEmailReminderScheduled||!teacherAccount?.teacherAccount||teacherAccount.branchStatus!=='english'||!token)return;
-  teacherEmailReminderScheduled=true;
-  try{
-   const account=await api('memberStatus',{},token);
-   if(token!==localStorage.getItem('ing_token')||!teacherAccount?.teacherAccount)return;
-   teacherEmailReminderChecked=true;
-   if(account.emailVerified)return;
-   let checks=0;
-   const showWhenReady=()=>{
-    if(token!==localStorage.getItem('ing_token')||!teacherAccount?.teacherAccount)return;
-    const busy=[...document.querySelectorAll('.tp-shade,#dmTeacherPreview,#dmDiscovery,.dm-announcement-overlay,.deg-overlay,[role="dialog"][aria-modal="true"]')].some(el=>el.getClientRects().length>0);
-    if(busy||!document.body||!localStorage.getItem('ing_token')){
-     if(++checks<60)setTimeout(showWhenReady,1800);return;
-    }
-    const v=sheet('Öğretmen Hesabını Doğrula','<p>Hesabını güvenceye almak için kişisel e-posta adresini doğrula.</p><p>Öğretmen panelini kullanmaya devam edebilirsin.</p><button type="button" class="tp-primary" data-verify-guide>📨 E-postamı Doğrula</button><button type="button" data-verify-later>Parkur’u Keşfetmeye Devam Et</button>');
-    v.form.querySelector('[data-verify-guide]').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;v.error('Rehber açılıyor…');try{await openTeacherEmailGuide('help',v.close);}catch(err){v.error(err.message);}finally{btn.disabled=false;}};
-    v.form.querySelector('[data-verify-later]').onclick=v.close;
-   };
-   setTimeout(showWhenReady,7500);
-  }catch(e){console.warn('[Teacher email reminder]',e?.message||e);}
-  finally{teacherEmailReminderScheduled=false;}
- }
-
  const teacherStyle=document.createElement('style');
  teacherStyle.textContent=String.raw`
  #dmTeacherParkurSwitch,#dmTeacherBackToParkur{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(82px + env(safe-area-inset-bottom));z-index:700;padding:11px 15px;border:2px solid #80bcff;border-radius:24px;background:#e5f3ff;color:#174d8c;box-shadow:0 5px 17px #11365a35;font-weight:800;font-size:13px;cursor:pointer}
@@ -1510,7 +1479,7 @@
   if(teacherStatusLoading||!force&&teacherAccountToken===token)return;
   if(teacherAccountToken!==token){teacherAccount=null;clearBranchDialog();branchDeferredToken='';}
   teacherAccountToken=token;teacherStatusLoading=true;
-  try{const r=await api('teacherPortalStatus',{offerOnly:true},token);if(token!==teacherToken())return;teacherAccount=r;publishTeacherAccount();if(r.branchStatus==='pending')showBranchDialog(token);else{clearBranchDialog();if(r.teacherAccount&&r.state==='approved'&&r.branchStatus==='english'&&r.codeReady&&shouldAutoEnterTeacherPanel()){void openPersonalTeacherPanel();return;}if(r.teacherAccount)scheduleTeacherEmailReminder(token);}}
+  try{const r=await api('teacherPortalStatus',{offerOnly:true},token);if(token!==teacherToken())return;teacherAccount=r;publishTeacherAccount();if(r.branchStatus==='pending'){showBranchDialog(token);if(r.teacherAccount)scheduleTeacherEmailReminder(token);}else{clearBranchDialog();if(r.teacherAccount&&r.state==='approved'&&r.branchStatus==='english'&&r.codeReady&&shouldAutoEnterTeacherPanel()){void openPersonalTeacherPanel();return;}if(r.teacherAccount)scheduleTeacherEmailReminder(token);}}
   catch{if(token===teacherToken()){teacherAccount=null;publishTeacherAccount();}}
   finally{teacherStatusLoading=false;}
  }
@@ -1611,8 +1580,8 @@
    }
    return result;
   };
-  document.addEventListener('dm:login',()=>{branchDeferredToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;refreshTeacherAccount(true);});
-  document.addEventListener('dm:logout',()=>{try{sessionStorage.removeItem('dm_teacher_parkur_stay');}catch{}teacherAccount=null;teacherAccountToken='';teacherEmailReminderChecked=false;teacherEmailReminderScheduled=false;branchDeferredToken='';clearBranchDialog();document.getElementById('dmTeacherPreview')?.remove();publishTeacherAccount();});
+  document.addEventListener('dm:login',()=>{branchDeferredToken='';refreshTeacherAccount(true);});
+  document.addEventListener('dm:logout',()=>{try{sessionStorage.removeItem('dm_teacher_parkur_stay');}catch{}teacherAccount=null;teacherAccountToken='';branchDeferredToken='';clearBranchDialog();document.getElementById('dmTeacherPreview')?.remove();publishTeacherAccount();});
   setInterval(()=>{refreshTeacherAccount();renderTeacherSwitch();if(teacherAccount?.branchStatus==='pending')showBranchDialog(teacherToken());},2500);
   // Deferring is temporary only: repeat on a fresh login or foregrounded app until the server records a branch.
   const resumeBranchWarning=()=>{
@@ -1632,121 +1601,19 @@
   };
   if(document.body)switchToParkur();else document.addEventListener('DOMContentLoaded',switchToParkur,{once:true});
 
-  /* Full-screen daily email verification reminder for unverified teachers inside the portal. */
-  const teacherTodayStamp=()=>new Date(Date.now()+10800000).toISOString().slice(0,10);
-  const teacherEmailRemindKey=()=>'dm_teacher_email_remind_v1:'+String(state()?.name||'').trim().toLocaleLowerCase('tr-TR');
-  const teacherDeviceStore=()=>window.dmTeacherDevice?.storage||window.localStorage;
-  let teacherPortalEmailChecked=false;
-  function ensureTeacherEmailGateStyle(){
-   if(document.getElementById('dmTeacherEmailGateCss'))return;
-   const s=document.createElement('style');s.id='dmTeacherEmailGateCss';
-   s.textContent=String.raw`
-   #dmTeacherEmailGate{position:fixed;inset:0;z-index:10050;background:linear-gradient(160deg,#eef7ff 0%,#f7f3ff 52%,#fff7ed 100%);overflow:auto;overscroll-behavior:contain;display:flex;align-items:flex-start;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;font-family:Nunito,system-ui,-apple-system,sans-serif;color:#14253d}
-   #dmTeacherEmailGate .teg-card{width:min(100%,520px);margin:auto;background:#fff;border-radius:26px;padding:24px 20px 22px;box-shadow:0 20px 60px rgba(20,37,61,.14);border:1px solid #dce8f8;box-sizing:border-box}
-   #dmTeacherEmailGate .teg-top{display:flex;align-items:center;gap:14px;margin-bottom:14px}
-   #dmTeacherEmailGate .teg-top img{width:64px;height:64px;flex:none}
-   #dmTeacherEmailGate .teg-badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:#fff3d6;color:#9a5200;font-size:12px;font-weight:900;margin-bottom:6px}
-   #dmTeacherEmailGate h1{margin:0;font-size:22px;line-height:1.25;color:#102a49}
-   #dmTeacherEmailGate .teg-lead{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:#3d536d}
-   #dmTeacherEmailGate .teg-mail{display:flex;align-items:center;gap:8px;padding:11px 14px;border-radius:14px;background:#f0f7ff;border:1px solid #cce2fb;color:#14497e;font-weight:800;font-size:14px;margin:0 0 16px;word-break:break-all}
-   #dmTeacherEmailGate .teg-steps{background:#f8fafc;border:1px solid #e2e8f0;border-radius:16px;padding:14px 14px 12px;margin:0 0 16px}
-   #dmTeacherEmailGate .teg-steps strong{display:block;font-size:13.5px;color:#102a49;margin-bottom:10px}
-   #dmTeacherEmailGate .teg-steps ol{margin:0;padding-left:20px;display:grid;gap:8px;font-size:13.5px;line-height:1.45;color:#334155}
-   #dmTeacherEmailGate .teg-actions{display:grid;gap:10px}
-   #dmTeacherEmailGate .teg-actions button{width:100%;min-height:46px;padding:12px 14px;border-radius:15px;font:800 14.5px/1.25 inherit;cursor:pointer;border:1.5px solid transparent;transition:transform .12s ease}
-   #dmTeacherEmailGate .teg-actions button:active{transform:scale(.99)}
-   #dmTeacherEmailGate .teg-actions button:disabled{opacity:.6;cursor:wait}
-   #dmTeacherEmailGate .teg-primary{background:linear-gradient(135deg,#2563eb,#1d4ed8);color:#fff;box-shadow:0 6px 18px rgba(37,99,235,.26)}
-   #dmTeacherEmailGate .teg-secondary{background:#eff6ff;color:#1e40af;border-color:#bfdbfe}
-   #dmTeacherEmailGate .teg-verify{background:#ecfdf5;color:#047857;border-color:#a7f3d0}
-   #dmTeacherEmailGate .teg-later{background:transparent;color:#64748b;font-weight:700;font-size:13.5px;min-height:40px}
-   #dmTeacherEmailGate .teg-status{min-height:20px;margin:12px 0 0;font-size:13.5px;font-weight:700;text-align:center;color:#1e40af}
-   #dmTeacherEmailGate .teg-status[data-kind="error"]{color:#b91c1c}
-   #dmTeacherEmailGate .teg-status[data-kind="success"]{color:#047857}
-   `;
-   document.head.append(s);
-  }
-  function closeTeacherEmailGate(markToday=false){
-   if(markToday){try{teacherDeviceStore().setItem(teacherEmailRemindKey(),teacherTodayStamp());}catch{}}
-   document.getElementById('dmTeacherEmailGate')?.remove();
-  }
-  function showTeacherEmailGate(email){
-   if(document.getElementById('dmTeacherEmailGate')||!document.body)return;
-   ensureTeacherEmailGateStyle();
-   const gate=document.createElement('div');
-   gate.id='dmTeacherEmailGate';
-   gate.setAttribute('role','dialog');
-   gate.setAttribute('aria-modal','true');
-   gate.setAttribute('aria-labelledby','tegTitle');
-   const safeEmail=adminEsc(email||'Kayıtlı e-posta adresin');
-   gate.innerHTML=`<section class="teg-card">
-    <div class="teg-top">
-     <img src="holiday-splashes/papi-panel.svg" alt="Papi">
-     <div>
-      <span class="teg-badge">⚠️ E-posta Doğrulaması Bekliyor</span>
-      <h1 id="tegTitle">Öğretmen E-postanı Doğrula</h1>
-     </div>
-    </div>
-    <p class="teg-lead">Öğretmen panelini hemen kullanabilirsin; ancak hesabını güvende tutmak, giriş kodunu yenileyebilmek ve önemli bildirimleri alabilmek için e-posta adresini mutlaka doğrulamalısın.</p>
-    <div class="teg-mail">✉️ <span>${safeEmail}</span></div>
-    <div class="teg-steps">
-     <strong>💡 1 dakikada nasıl doğrularsın?</strong>
-     <ol>
-      <li>Telefonundan veya bilgisayarından <b>Gmail / Outlook / Mail</b> uygulamanı aç.</li>
-      <li><b>Gelen Kutusu</b> ile birlikte <b>Spam / Gereksiz / Tanıtımlar</b> klasöründe <b>DijiMedu</b> ara.</li>
-      <li>E-postadaki <b>“Hesabımı doğrula”</b> bağlantısına dokun ve panele geri dön.</li>
-     </ol>
-    </div>
-    <div class="teg-actions">
-     <button type="button" class="teg-primary" data-teg-guide>📖 Adım Adım Görselli Rehberi Aç (Gmail / Outlook)</button>
-     <button type="button" class="teg-secondary" data-teg-resend>↻ Doğrulama E-postasını Tekrar Gönder</button>
-     <button type="button" class="teg-verify" data-teg-check>✅ Doğruladım, Kontrol Et</button>
-     <button type="button" class="teg-later" data-teg-later>Şimdilik Panele Devam Et (yarın tekrar hatırlat)</button>
-    </div>
-    <p class="teg-status" role="status" aria-live="polite" data-teg-status></p>
-   </section>`;
-   const statusEl=gate.querySelector('[data-teg-status]');
-   const setStatus=(msg,kind='')=>{statusEl.textContent=msg||'';statusEl.dataset.kind=kind;};
-   gate.querySelector('[data-teg-guide]').onclick=async e=>{
-    const btn=e.currentTarget;btn.disabled=true;setStatus('Rehber açılıyor…','info');
-    try{await openTeacherEmailGuide('teacher');setStatus('','info');}catch(err){setStatus(err.message,'error');}finally{btn.disabled=false;}
-   };
-   gate.querySelector('[data-teg-resend]').onclick=async e=>{
-    const btn=e.currentTarget;btn.disabled=true;setStatus('Doğrulama bağlantısı gönderiliyor…','info');
-    try{
-     const res=await api('teacherPortalEmailResend',{},state()?.teacherToken);
-     if(res.verified){setStatus('Harika! E-posta adresin zaten doğrulanmış. 🎉','success');setTimeout(()=>closeTeacherEmailGate(false),1000);return;}
-     setStatus(res.mesaj||'Doğrulama bağlantısı gönderildi. Gelen kutusu ve spam klasörünü kontrol et.','success');
-    }catch(err){setStatus(err.message||'E-posta gönderilemedi.','error');}
-    finally{if(btn.isConnected)btn.disabled=false;}
-   };
-   gate.querySelector('[data-teg-check]').onclick=async e=>{
-    const btn=e.currentTarget;btn.disabled=true;setStatus('Doğrulama durumu kontrol ediliyor…','info');
-    try{
-     const res=await api('teacherPortalEmailStatus',{},state()?.teacherToken);
-     if(res.emailVerified){setStatus('Tebrikler! E-posta adresin doğrulandı. 🎉','success');window.yoToast?.('E-posta adresin doğrulandı!');setTimeout(()=>closeTeacherEmailGate(false),1000);return;}
-     setStatus('Henüz doğrulanmadı. E-postadaki bağlantıya dokunduktan sonra tekrar dene.','info');
-    }catch(err){setStatus(err.message||'Kontrol şu an yapılamıyor.','error');}
-    finally{if(btn.isConnected)btn.disabled=false;}
-   };
-   gate.querySelector('[data-teg-later]').onclick=()=>closeTeacherEmailGate(true);
-   document.body.append(gate);
-   gate.querySelector('[data-teg-guide]')?.focus({preventScroll:true});
-  }
-  async function checkTeacherPortalEmailDaily(){
-   if(teacherPortalEmailChecked||!state()?.teacherToken)return;
-   teacherPortalEmailChecked=true;
-   try{
-    const res=await api('teacherPortalEmailStatus',{},state().teacherToken);
-    if(res.emailVerified)return;
-    let dismissed='';
-    try{dismissed=teacherDeviceStore().getItem(teacherEmailRemindKey())||'';}catch{}
-    if(dismissed===teacherTodayStamp())return;
-    showTeacherEmailGate(res.email||'');
-   }catch(err){console.warn('[Teacher daily email reminder]',err?.message||err);}
-  }
-  document.addEventListener('dm:teacher-email-verified',()=>closeTeacherEmailGate(false));
-  setTimeout(()=>{void checkTeacherPortalEmailDaily();},900);
+  // Use the teacher-owner token, never the classroom participant token.
+  const startTeacherEmailGate=()=>{
+   const token=state()?.teacherToken;if(!token)return;
+   window.dmTeacherEmailGate?.start({
+    key:'teacher:'+token,
+    isCurrent:()=>state()?.teacherToken===token,
+    read:()=>api('teacherPortalEmailStatus',{},token),
+    resend:()=>api('teacherPortalEmailResend',{},token),
+    onVerified:()=>document.dispatchEvent(new Event('dm:teacher-email-verified'))
+   });
+  };
+  document.addEventListener('dm:teacher-home-visible',startTeacherEmailGate);
+  setTimeout(startTeacherEmailGate,900);
  }
 
  async function runHomeAction(action){
