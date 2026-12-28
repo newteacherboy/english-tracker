@@ -433,10 +433,16 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
    if(pilot())content.append(card('Yıllık Plan ve Kazanımlar','2–12. sınıf MEB, Maarif, Seçmeli, DYK ve BEP','📅',async()=>{
     await Promise.all([
      load('teacher-annual-plans-export.js?v=20261228-papi-3'),
-     load('teacher-annual-plans.js?v=20261228-wrap-5'),
+     load('teacher-annual-plans.js?v=20261228-steps-1'),
      load('teacher-annual-plans.css?v=20261228-wrap-5',true)
     ]);
+    let account=dmAdminRoleToken===ownerToken?dmProScope:'';
+    if(!account&&isOwner()&&dialog.open){
+     const info=await api('ogretmenBilgim').catch(()=>null);
+     account=String(info?.kullanici||info?.kod||'').trim();
+    }
     if(dialog.open&&isOwner())dispose=await window.DMAnnualPlansStudio(root,{
+     account,
      request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_annual_plans'),
      identityRequest:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_material_identity'),
      onBack:()=>contentKind==='annual-plans'?dialog.close():menu(),isOwner
@@ -1522,7 +1528,7 @@ function dmCheckAnnualPlansDailyPopup(){
   });
   Promise.all([
    document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=20261228-papi-3',true),
-   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=20261228-papi-3',false)
+   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=20261228-steps-1',false)
   ]).then(()=>{window.DMAnnualPlansDailyCheck?.();}).catch(()=>{});
  }catch{}
 }
