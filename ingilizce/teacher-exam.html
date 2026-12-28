@@ -10,7 +10,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 @media print{article{padding:3mm 0}body{font-size:11pt}.line{height:8mm}h2{font-size:14pt}td{padding:2px}}
 </style>
 <link rel="stylesheet" href="exam-dashboard.css?v=28">
-<link rel="stylesheet" href="exam-ready.css?v=1">
+<link rel="stylesheet" href="exam-ready.css?v=2">
 <link rel="stylesheet" href="exam-speaking.css?v=1">
 <link rel="stylesheet" href="exam-listening.css?v=2">
 <main id="examWorkspace">
@@ -23,7 +23,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
       <span class="feature-art" aria-hidden="true"><span class="paper-back"></span><span class="paper-front"><span class="paper-fold"></span><span class="paper-lines"></span><span class="paper-check">✓</span></span></span>
     </button>
     <div class="exam-other"><h2>Diğer sınav türleri</h2>
-      <button type="button" class="exam-card" data-exam-route="ready" disabled><span class="exam-card-mark mark-ready" aria-hidden="true">▤</span><span class="exam-card-copy"><strong>Hazır Yazılılar</strong><span class="exam-card-description">2–12. sınıf · Dönem ve yazılı seç, hazır sınav ve cevap anahtarını indir.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
+      <button type="button" class="exam-card" data-exam-route="ready" disabled><span class="exam-card-mark mark-ready" aria-hidden="true">▤</span><span class="exam-card-copy"><strong>Hazır Yazılılar</strong><span class="exam-card-description">Standart, BEP, Seçmeli ve ÇYD · Hazır sınav ve cevap anahtarı.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
       <button type="button" class="exam-card" data-exam-route="written" disabled><span class="exam-card-mark mark-write" aria-hidden="true"><i></i></span><span class="exam-card-copy"><strong>Özel yazılı</strong><span class="exam-card-description">Soruları ve puanları kendin düzenle.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
       <button type="button" class="exam-card" data-exam-route="listen" disabled><span class="exam-card-mark mark-listen" aria-hidden="true"><i></i></span><span class="exam-card-copy"><strong>Dinleme sınavı</strong><span class="exam-card-description">5–12. sınıflar için sesli dinleme sınavları, tapescript, PDF ve %50/%25/%25 not çizelgesi.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
       <button type="button" class="exam-card" data-exam-route="speak" disabled><span class="exam-card-mark mark-speak" aria-hidden="true"><i></i></span><span class="exam-card-copy"><strong>Konuşma sınavı</strong><span class="exam-card-description">Temaya göre görev kartlarını, değerlendirme ölçeğini ve PDF paketini oluştur.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
@@ -66,7 +66,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 <button id="official">Senaryoya dön</button>
 </div></details>
 <div id="cloud"></div></section><div id="items"></div></div><div id="examReady" hidden></div><div id="examListening" hidden></div><div id="examSpeaking" hidden></div><div id="examRich" hidden><section id="richPilot" hidden></section></div></main><div class="paper"></div><div class="key"></div>
-<script src="exam-catalog.js"></script><script src="exam-word.js"></script><script src="exam-dashboard.js?v=ready-1"></script><script src="exam-ready.js?v=1"></script>
+<script src="exam-catalog.js"></script><script src="exam-word.js"></script><script src="exam-dashboard.js?v=ready-1"></script><script src="exam-ready.js?v=2"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),val=id=>$('#'+id).value,esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -264,8 +264,8 @@ function blocks(key){
  return [[val('school'),true],[title(),true],['2026–2027 · '+val('author')+' · 100 puan'],[key?'Öğretmen anahtarı • Eşdeğer doğru cevapları kabul edin. Ölçüt başına tam puan, kısmi karşılıkta yarım puan, karşılanmadığında sıfır verin.':'Name: ......................................   Class: ...........   No: ...........'],...(oral()===2?[[scene()[0]+' · '+story()]]:[]),...rows.flatMap((r,i)=>[[(i+1)+'. '+(key?r.code+' ':'')+'('+r.p+' pts)',true],[key?rubric(r):promptFor(r)],...(!key&&oral()!==2?Array.from({length:r.code.startsWith('E1')&&r.code.includes('.W')?7:3},()=>['...................................................................................................']):[]),...(!key&&r.code?[[((customCounts||oral())?'':'Senaryo '+scenario.value+' · ')+'Kazanım · '+r.code]]:[])])];
 }
 const examBrandReady=import('./exam-rich-brand.mjs?v=24');let examBrand=null;examBrandReady.then(b=>{examBrand=b}).catch(()=>{});
-const legacyWordReady=import('./exam-rich-word.mjs?v=30');let legacyWord=null;legacyWordReady.then(m=>{legacyWord=m}).catch(()=>{});
-const customPdfReady=import('./exam-rich-pdf.mjs?v=30');let customPdf=null;customPdfReady.then(m=>{customPdf=m}).catch(()=>{});
+const legacyWordReady=import('./exam-rich-word.mjs?v=32');let legacyWord=null;legacyWordReady.then(m=>{legacyWord=m}).catch(()=>{});
+const customPdfReady=import('./exam-rich-pdf.mjs?v=32');let customPdf=null;customPdfReady.then(m=>{customPdf=m}).catch(()=>{});
 function customExamSpec(key){
  return {
   grade:grade.value,exam:val('exam'),scenario:scenario.value,version:val('version'),
@@ -312,11 +312,12 @@ async function sync(action='list',payload={},initial=null){
  if(data?.ok!==true||!Array.isArray(data.items))throw Error('Yetki veya özel banka geçersiz');
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
  $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+['Kolay','Orta','Zor'][x.level]+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
- if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs?v=30'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs?v=32'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
  }catch{richAccess=false;richDispose?.();richDispose=null;dashboard.update({remote:false});$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
 }
 if(practice){configure();dashboard.update()}else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=true);dashboard.update()}
 </script></html>
+
 
 
 

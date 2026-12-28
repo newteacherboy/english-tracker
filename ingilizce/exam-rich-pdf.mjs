@@ -1,8 +1,8 @@
 import {writtenTag,customTag} from './exam-outcomes.mjs';
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource} from './exam-rich-core.mjs?v=29';
-import {validateAtlas} from './exam-rich-ui.mjs?v=30';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource,writtenRuleRows} from './exam-rich-core.mjs?v=31';
+import {validateAtlas} from './exam-rich-ui.mjs?v=32';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
@@ -65,10 +65,10 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   if(h>BOTTOM-M-44)return lines.map((line,i)=>block(lh+(i===lines.length-1?gap:0),top=>textLine(line,x+pad,top,size,bold)));
   return [block(h,top=>{if(fill)rect(x,top,width,h-gap,fill);lines.forEach((t,i)=>textLine(t,x+pad,top+pad+i*lh,size,bold));})];
  }
- function tableRow(values,{header=false,min=0}={}){
-  const col=CW/values.length,size=values.length>8?9:10,lh=size*1.32,pad=5,lines=values.map(v=>wrap(v,col-2*pad,size,header)),h=Math.max(min,Math.max(...lines.map(l=>l.length))*lh+2*pad);
+ function tableRow(values,{header=false,min=0,widths=null}={}){
+  const cols=widths?widths.map(w=>w*CW):values.map(()=>CW/values.length),size=values.length>8?9:10,lh=size*1.32,pad=5,lines=values.map((v,i)=>wrap(v,cols[i]-2*pad,size,header)),h=Math.max(min,Math.max(...lines.map(l=>l.length))*lh+2*pad);
   if(h>BOTTOM-M-44)throw Error('Tablo satırı bir sayfaya sığmıyor.');
-  return block(h,top=>{for(let i=0;i<values.length;i++){rect(M+i*col,top,col,h,header?TINT:null);lines[i].forEach((t,j)=>textLine(t,M+i*col+pad,top+pad+j*lh,size,header));}});
+  return block(h,top=>{let x=M;for(let i=0;i<values.length;i++){rect(x,top,cols[i],h,header?TINT:null);lines[i].forEach((t,j)=>textLine(t,x+pad,top+pad+j*lh,size,header));x+=cols[i];}});
  }
  function blank(n=1){return Array.from({length:n},()=>block(18,top=>{if(!reading){rule(M+3,top+14,W-M-3,top+14);return;}ctx.strokeStyle='#73838a';ctx.lineWidth=.65;ctx.setLineDash([1.4,2.3]);ctx.beginPath();ctx.moveTo(M+5,top+14);ctx.lineTo(W-M-5,top+14);ctx.stroke();ctx.setLineDash([]);}));}
  function cardRow(cards){
@@ -147,8 +147,16 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   let body;
   if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para((selection.keyLanguage==='en'?'Teacher script (do not distribute): ':'Öğretmen okuma metni (öğrenciye verilmez): ')+g.teacherScript):[]),...scoringLines(g,selection.keyLanguage).flatMap(t=>para(t)), ...(g.model?para((selection.keyLanguage==='en'?'Sample response: ':'Örnek yanıt: ')+g.model,{pad:5,fill:TINT}):[])];
   else{
-   body=source(reading?writtenVisualSource(g):g.source);
-   if(g.kind==='write')body.push(...(reading?para(g.items.map(a=>a.prompt+' ['+a.points+' pt]').join('  ·  '),{size:10,gap:5}):g.items.flatMap(a=>para('• '+a.prompt+' ['+a.points+' pt]',{size:10,gap:2}))),...blank(reading?writtenAnswerLines(g):g.responseLines||5));
+   const rules=writtenRuleRows(g);
+   body=rules?[tableRow(rules.head,{header:true,widths:[.34,.19,.47]}),...rules.rows.map(r=>tableRow(r,{min:34,widths:[.34,.19,.47]})),block(6,()=>{})]:source(reading?writtenVisualSource(g):g.source);
+   if(rules){}
+   else if(g.kind==='write'){
+    const labels=g.items.map(a=>'• '+a.prompt+' ['+a.points+' pt]');
+    if(compact&&labels.length>=4&&labels.every(x=>wrap(x,CW/2-12,10).length===1)){
+     for(let j=0;j<labels.length;j+=2){const pair=labels.slice(j,j+2);body.push(block(16,top=>pair.forEach((t,k)=>textLine(t,M+k*CW/2,top,10))));}
+    }else body.push(...labels.flatMap(t=>para(t,{size:10,gap:2})));
+    body.push(...blank(reading?writtenAnswerLines(g):g.responseLines||5));
+   }
    else if(reading&&writtenResponseMode(g)==='form')body.push(tableRow(['Information','Your answer'],{header:true}),...writtenFormRows(g).map(a=>tableRow(a,{min:29})));
    else if(g.kind==='tablefill')body.push(tableRow(['Lesson time','Subject'],{header:true}),...g.items.map(a=>tableRow([a.prompt+' ['+a.points+']',''],{min:23})));
    else for(const [j,a] of g.items.entries()){body.push(...para((g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.prompt.replace(/_{5,}/g,'_______________')+' ['+a.points+' pt]',{gap:4}));if(!a.prompt.includes('_____'))body.push(...blank());}
@@ -303,4 +311,5 @@ export async function buildCustomWrittenPdf(spec,{createCanvas=browserCanvas,loa
  }
  finish();return encodeJpegPdf(pages);
 }
+
 

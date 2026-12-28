@@ -15,7 +15,7 @@ mountRichPilot(document.querySelector('#richPilot'),{initialBank:bank,catalog,id
  const server=createServer(async(req,res)=>{try{
   if(req.url==='/'){res.setHeader('Content-Type','text/html; charset=utf-8');res.end(html);return;}
   const name=new URL(req.url,'http://localhost').pathname;
-  if(!/^\/ingilizce\/exam-(?:rich-[a-z]+\.mjs|dashboard\.css)$/.test(name))throw Error('invalid fixture path');
+  if(!/^\/ingilizce\/exam-(?:rich-[a-z]+\.mjs|outcomes\.mjs|dashboard\.css)$/.test(name))throw Error('invalid fixture path');
   res.setHeader('Content-Type',name.endsWith('.css')?'text/css; charset=utf-8':'text/javascript; charset=utf-8');res.end(await readFile(path.join(root,name)));
  }catch{res.statusCode=404;res.end();}});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));

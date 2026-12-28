@@ -13,7 +13,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=requ
    window.allowed=false;window.readyAllowed=false;window.calls=[];window.mode='empty';window.readyMount=null;
    const request=async(op,payload)=>{calls.push({op,payload});if(mode==='error')throw Error('fixture');
     if(op==='file')return {ok:true,filename:'DijiMedu-Test.pdf',content:btoa('%PDF-1.7 fixture')};
-    return {ok:true,items:mode==='empty'?[]:[{id:'five',grade:5,term:1,exam:2,title:'Grade 5',year:'2026–2027',files:['student_pdf','key_pdf']},{id:'nine',grade:9,term:2,exam:1,title:'Grade 9',year:'2026–2027',files:['student_pdf']}]};
+    return {ok:true,items:mode==='empty'?[]:[{id:'five',grade:5,term:1,exam:2,title:'Grade 5',year:'2026–2027',files:['student_pdf','key_pdf']},{id:'bep5',grade:5,term:1,exam:2,title:'5. Sınıf BEP İngilizce',files:['student_pdf']},{id:'cyd5',grade:5,term:1,exam:2,title:'5. Sınıf ÇYD İngilizce',files:['student_pdf']},{id:'elective5',grade:5,term:1,exam:2,title:'5. Sınıf Seçmeli İngilizce',files:['student_pdf']},{id:'nine',grade:9,term:2,exam:1,title:'Grade 9',year:'2026–2027',files:['student_pdf']}]};
    };
    window.dash=DMExamDashboard.mount(document.querySelector('main'),{canUse:()=>allowed,canRich:()=>allowed,canReady:()=>readyAllowed,onLegacy:()=>true,onReady:()=>{readyMount=DMReadyExams.mount(document.querySelector('#examReady'),{authorized:()=>allowed&&readyAllowed,request});return true;},onLeave:r=>{if(r==='ready')readyMount.clear();}});
   });
@@ -24,7 +24,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=requ
   assert.equal(await page.locator('[data-grade] option').count(),12);
   await page.locator('[data-grade]').selectOption('9');assert.equal(await page.locator('.ready-item').count(),1);
   await page.locator('[data-term]').selectOption('1');await page.getByText('Bu seçimde yazılı bulunamadı').waitFor();
-  await page.locator('[data-grade]').selectOption('5');await page.locator('[data-exam]').selectOption('2');
+  await page.locator('[data-grade]').selectOption('5');await page.locator('[data-exam]').selectOption('2');assert.equal(await page.locator('.ready-item').count(),4);for(const program of ['bep','cyd','elective','standard']){await page.locator('[data-program]').selectOption(program);assert.equal(await page.locator('.ready-item').count(),1);}
   const download=page.waitForEvent('download');await page.getByRole('button',{name:'Yazılı PDF indir',exact:true}).click();
   assert.equal((await download).suggestedFilename(),'DijiMedu-Test.pdf');
   assert.equal(await page.evaluate(()=>calls.find(c=>c.op==='file').payload.kind),'student_pdf');

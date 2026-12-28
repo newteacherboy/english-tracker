@@ -7,7 +7,7 @@
  .ready-intro h2{font-size:clamp(20px,3vw,28px);letter-spacing:-.6px;margin:0 0 4px}
  .ready-intro p,.ready-muted,.ready-status{color:var(--exam-muted);font-size:13px;margin:0}
  .ready-mark{width:56px;height:56px;border-radius:17px;background:#f0eafa;color:var(--exam-accent);font-size:34px;display:grid;place-items:center;flex-shrink:0}
- .ready-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .ready-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
  .ready-results-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
  .ready-results-head strong{font-size:15px}
  .ready-status{margin-bottom:10px}

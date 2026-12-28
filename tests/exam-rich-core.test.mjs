@@ -180,3 +180,17 @@ test('original authoring scaffolds are distinct and explicitly require teacher i
  assert(stems.every(t=>t.stem.includes('[')));
 });
 
+
+
+test('school rules table preserves prompts and points and never includes answers',async()=>{
+ const {writtenRuleRows}=await import('../ingilizce/exam-rich-core.mjs');
+ const group={kind:'grammar',title:'Write complete school rules with "must" or "must not".',
+  source:{type:'table',head:['Class rules','Status'],rows:[['listen','Required'],['run','Not allowed']]},
+  items:[{prompt:'listen',points:5,answer:'You must listen.'},{prompt:'run',points:5,answer:'You must not run.'}]};
+ const form=writtenRuleRows(group);
+ assert.deepEqual(form.head,['Class rules',"Do / Don't",'Write a sentence']);
+ assert.deepEqual(writtenRuleRows({...group,source:{type:'table',head:['Class rules',"Do / Don't"],rows:[['listen','Do'],['run',"Don't"]]}}),form);
+ assert.deepEqual(form.rows,[['a) listen [5 pt]','Do',''],['b) run [5 pt]',"Don't",'']]);
+ assert.equal(writtenRuleRows({...group,items:[{...group.items[0],prompt:'read'},group.items[1]]}),null);
+ assert.equal(writtenRuleRows({...group,kind:'read'}),null);
+});
