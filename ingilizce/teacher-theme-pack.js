@@ -770,33 +770,6 @@ function mount(rootEl,{isOwner,onBack,archive,saved,materialIdentity}){
  function dispose(){disposed=true;request?.abort();rootEl.replaceChildren();}
  void init();return dispose;
 }
-// Server-side headless worker uses the same renderers and section options as the manual editor.
-async function renderAutomation(snapshot,brandImage,signal,materialIdentity){
- const catalog=await loadCatalog(),theme=catalog.find(t=>t.grade===snapshot.grade&&t.unit===snapshot.unit);
- if(!theme)throw Error('Tema artık katalogda yok.');
- const chosen=new Set(snapshot.selected),paper=snapshot.paper;
- if(!chosen.size||[...chosen].some(id=>!sectionList(theme).some(([valid])=>valid===id)))throw Error('Geçersiz tema bölümleri.');
- const factory=await root.DMTeacherWorksheetPDF.engine();
- let layout,keyLayout;
- if(isReference(theme)&&paper==='color'){
-  layout=await referenceLayout(theme,chosen,factory,brandImage,materialIdentity);
-  if(keyEnabled(chosen))keyLayout=refKey(chosen,factory,theme,brandImage,materialIdentity);
- }else{
-  const edition=editionURL(theme)?await loadEdition(theme,signal):null;
-  const data=selection(theme,snapshot.limit,edition);
-  const visual=chosen.has('words')||(!edition&&['cover','grammar','practice','reading'].some(id=>chosen.has(id)));
-  const images=visual?await findImages(data.words,signal,null,paper==='mono'):new Map();
-  const heroImage=edition?.cover&&chosen.has('cover')?await loadIllustration(edition.cover,signal,paper==='mono'):null;
-  const readingImage=edition?.reading?.illustration&&chosen.has('reading')?await loadIllustration(edition.reading.illustration,signal,paper==='mono'):null;
-  const practiceSeed=crypto.getRandomValues(new Uint32Array(1))[0];
-  const questionCount=snapshot.questionCount;
-  const config={materialIdentity,theme,selected:chosen,data,images,paper,questionCount,edition,heroImage,readingImage,papi:brandImage,practiceSeed,practiceQuestions:edition?null:makePractice(theme,data,questionCount,images,practiceSeed,chosen.has('reading'))};
-  layout=compose(config,factory);
-  if(keyEnabled(chosen))keyLayout=compose({...config,selected:new Set([...chosen,'key']),answerOnly:true},factory);
- }
- if(!layout.pages.length)throw Error('Tema PDF sayfası oluşturulamadı.');
- return [await layout.blob(),...(keyLayout?[await keyLayout.blob()]:[])];
-}
-return {renderAutomation,mount,themeCatalog,selection,compose,referencePages,keyEnabled,documentName,questions,makePractice,isReference,SECTIONS,EDITORIAL_SECTIONS,referenceLayout};
+return {mount,themeCatalog,selection,compose,referencePages,keyEnabled,documentName,questions,makePractice,isReference,SECTIONS,EDITORIAL_SECTIONS,referenceLayout};
 });
 

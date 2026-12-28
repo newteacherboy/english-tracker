@@ -1,6 +1,8 @@
 import {speakingIcon} from './exam-speaking-art.mjs?v=2';
 import {rubric,quickScores} from './exam-speaking-data.mjs';
-import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=24';
+import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=25';
+import {docHeader,noticeBox,sectionBanner,cardBox,styledTable,para as wPara,packStyledDocx} from './exam-docx-styled.mjs?v=1';
+import {buildZipArchive,buildGradeMergeCsv} from './exam-listening-pdf.mjs?v=3';
 import {EXAM_FOOTER_TEXT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=36,CW=W-M*2;
 const ink='#172d46', muted='#476273', accent='#17665d',line='#b2c2ca',pale='#edf4f3',white='#ffffff';
@@ -199,4 +201,84 @@ export function speakingPages(exam,identity={},kind='tasks',scale=2.5){
 }
 export function speakingPdf(canvases){
  return encodeJpegPdf(canvases.map(c=>({width:c.width,height:c.height,bytes:Uint8Array.from(atob(c.toDataURL('image/jpeg',.91).split(',')[1]),x=>x.charCodeAt(0))})));
+}
+
+export function buildSpeakingDocx(exam,identity={},kind='tasks'){
+ const titleMap={
+  tasks:'KONUŞMA SINAVI — GÖREV KARTLARI',
+  brief:'KONUŞMA SINAVI — ÖĞRENCİ YÖNERGESİ VE ÖLÇEK',
+  teacher:'KONUŞMA SINAVI — ÖĞRETMEN DEĞERLENDİRME PAKETİ'
+ };
+ let body=docHeader({
+  title:`${exam.grade}. SINIF İNGİLİZCE DERSİ · ${titleMap[kind]||titleMap.tasks}`,
+  subtitle:`2026–2027 · ${exam.term}. Dönem · Tema ${exam.themeId}: ${exam.theme} · ${modeName(exam.mode)} (${timeLabel(exam.seconds)})`,
+  school:identity.school,
+  author:identity.author,
+  accent:'17665D'
+ });
+ if(kind==='tasks'){
+  exam.tasks.forEach((task,i)=>{
+   body+=sectionBanner(`KART ${String.fromCharCode(65+i)} — ${task.title}`,timeLabel(exam.seconds),{tint:'EDF4F3',accent:'17665D'});
+   const inner=[
+    wPara(task.context,{size:20,bold:true,color:'172D46',after:70}),
+    ...task.visual.map(v=>wPara(`• ${v}`,{size:19,color:'202F38',after:45})),
+    wPara('Konuşma Hedefleri:',{size:19,bold:true,color:'17665D',before:60,after:50}),
+    ...task.prompts.map((q,j)=>wPara(`${j+1}. ${q}`,{size:20,color:'172D46',after:45}))
+   ].join('');
+   body+=cardBox(inner,{fill:'F7FAFA',border:'B2C2CA'});
+  });
+ }else if(kind==='brief'){
+  body+=noticeBox(
+   exam.mode==='prepared'
+    ?`Hazırlıklı Konuşma · Konu ve değerlendirme ölçütleri sınav öncesi paylaşılır. Ezber yerine anahtar sözcüklerle doğal konuşma esastır. Süre: ${timeLabel(exam.seconds)}.`
+    :`Hazırlıksız Konuşma · Sınav anında görev kartı verilir; yaklaşık 1 dakika düşünme süresi sonrası konuşma başlar. Süre: ${timeLabel(exam.seconds)}.`,
+   {accent:'17665D',tint:'EDF4F3'}
+  );
+  body+=sectionBanner('MEB KONUŞMA DEĞERLENDİRME ÖLÇÜTLERİ','100 puan',{tint:'EDF4F3',accent:'17665D'});
+  body+=styledTable(
+   ['Ölçüt','Beklenen Performans','Tam','Kısmi','Geliştirilmeli'],
+   [...rubric.map(r=>[{text:r[0],bold:true},r[1],{text:`${r[2]} pt`,align:'center',bold:true,color:'17665D'},{text:`${r[3]} pt`,align:'center'},{text:`${r[4]} pt`,align:'center'}]),
+    [{text:'TOPLAM',bold:true},{text:'MEB Konuşma Sınavı Toplam Puanı (Dönem Ağırlığı: %25)',bold:true},{text:'100 pt',align:'center',bold:true,color:'17665D'},{text:'',align:'center'},{text:'',align:'center'}]],
+   [2100,4700,1000,1000,1200],
+   {headerFill:'17665D'}
+  );
+ }else if(kind==='teacher'){
+  body+=noticeBox('MEB Uygulamalı Sınavlar Yönergesi · Dönem Notu Ağırlığı: Yazılı %50 · Dinleme %25 · Konuşma %25. Takip soruları yalnızca öğretmen içindir.',{accent:'17665D',tint:'EDF4F3'});
+  body+=sectionBanner('1. ANALİTİK DEĞERLENDİRME ÖLÇEĞİ (100 PUAN)','',{tint:'EDF4F3',accent:'17665D'});
+  body+=styledTable(
+   ['Ölçüt','Açıklama','Tam','Kısmi','Geliş.','Puan'],
+   rubric.map(r=>[{text:r[0],bold:true},r[1],{text:String(r[2]),align:'center'},{text:String(r[3]),align:'center'},{text:String(r[4]),align:'center'},{text:'___',align:'center',bold:true}]),
+   [1900,4400,850,850,900,1100],
+   {headerFill:'17665D'}
+  );
+  body+=sectionBanner('2. KARTLARA GÖRE TAKİP SORULARI (YALNIZCA ÖĞRETMEN)','',{tint:'EDF4F3',accent:'17665D'});
+  body+=cardBox(exam.tasks.map((task,i)=>wPara(`Kart ${String.fromCharCode(65+i)} (${task.title}): ${task.follow}`,{size:19,bold:true,color:'172D46',after:55})).join(''),{fill:'F7FAFA',border:'B2C2CA'});
+  body+=sectionBanner('3. ÖĞRENCİ GÖZLEM VE PUAN KAYIT FORMU','___ / 100',{tint:'EDF4F3',accent:'17665D'});
+  body+=styledTable(
+   ['No','Öğrenci Adı Soyadı','Kart','Puan (100)','Güçlü Yön / Geri Bildirim'],
+   Array.from({length:12},(_,i)=>[{text:String(i+1),align:'center'},'','','','']),
+   [700,3200,900,1300,3900],
+   {headerFill:'17665D'}
+  );
+ }
+ return packStyledDocx(body);
+}
+
+export async function buildSpeakingZipBundle(exam,identity={},{scale=2.2}={}){
+ const files={};
+ const docs=[
+  ['tasks','01-Gorev-Kartlari'],
+  ['brief','02-Ogrenci-Yonergesi-ve-Olcek'],
+  ['teacher','03-Ogretmen-Degerlendirme-Paketi']
+ ];
+ for(const [doc,base] of docs){
+  const pages=speakingPages(exam,identity,doc,scale);
+  const pdfBlob=speakingPdf(pages);
+  files[`${base}.pdf`]=new Uint8Array(await pdfBlob.arrayBuffer());
+  const docxBlob=buildSpeakingDocx(exam,identity,doc);
+  files[`${base}.docx`]=new Uint8Array(await docxBlob.arrayBuffer());
+ }
+ const csvBlob=buildGradeMergeCsv({grade:exam.grade,term:exam.term,examNo:1},identity);
+ files['04-Not-Birlestirme-Cizelgesi-50-25-25.csv']=new Uint8Array(await csvBlob.arrayBuffer());
+ return buildZipArchive(files);
 }

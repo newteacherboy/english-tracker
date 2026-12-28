@@ -63,19 +63,23 @@ function groups(){
  if(!map.has(s.name))map.set(s.name,[]);map.get(s.name).push(s)}
  return [...map.values()].sort((a,b)=>Number(b[0].following)-Number(a[0].following));
 }
+const activeMine=()=>posts.filter(s=>s.mine&&Date.parse(s.time)+86400000>Date.now()).slice().reverse();
 function renderRail(){
  if(!rail?.isConnected)return;
- const g=groups();offset=Math.min(offset,Math.max(0,g.length-2));
- const shown=g.slice(offset,offset+2);
- rail.innerHTML=btn('add','<span><img src="avatar-assets/papi/free-1.webp" alt=""><b>+</b></span><small>Hikâye ekle</small>')+
- shown.map(([s,...rest],i)=>btn(i,`<span>${face(s.theme)}</span><small>${clean(s.name)}</small>`,[s,...rest].every(x=>seen.has(x.id))?'pm-seen':'')).join('')+
- (g.length>2?btn('next','›','pm-next'):'')+(!g.length?'<small class="pm-empty" role="status">'+(railState==='loading'?'Hikâyeler yükleniyor…':railState==='error'?'Hikâyeler alınamadı':'Yeni takip hikâyesi yok')+'</small>':'');
- rail.querySelector('[data-pm=add]').onclick=()=>{category=-1;search='';selected=null;sampleTheme=null;loadCards()};
- const next=rail.querySelector('.pm-next');
- if(next){next.setAttribute('aria-label','Sıradaki hikâyeler');next.onclick=()=>{offset=(offset+1)%(g.length-1);renderRail()}};
- shown.forEach((a,i)=>rail.querySelector(`[data-pm="${i}"]`).onclick=()=>{const first=a.at(-1).id;
- const open=()=>{const list=groups().flatMap(xs=>xs.slice().reverse());const index=list.findIndex(p=>p.id===first);if(index>=0&&!root.open)play(list,index)};
- if(Date.now()-last>10000)refresh().then(open).catch(()=>{posts=[];railState='error';renderRail()});else open()});
+ const mine=activeMine(),g=groups();
+ const active=mine.length+g.length>0;
+ rail.innerHTML=btn('add','<span><img src="avatar-assets/papi/free-1.webp" alt="">'+(mine.length?'':'<b>+</b>')+'</span><small>Hikâyeler</small>',active?'pm-active':'');
+ rail.querySelector('[data-pm=add]').setAttribute('aria-label','Hikâyeler'+(mine.length?' · '+mine.length+' kendi hikâyen':'')+(g.length?' · '+g.length+' takip edilen kişi':''));
+ rail.querySelector('[data-pm=add]').onclick=openStories;
+}
+async function openStories(){
+ category=-1;search='';selected=null;sampleTheme=null;
+ panel('Hikâyeler','<p class="pm-note">Hikâyeler yükleniyor…</p>');
+ const g=epoch;
+ try{await refresh();if(g!==epoch)return;
+ const mine=activeMine();
+ if(mine.length)play(mine,0,loadCards);else loadCards();
+ }catch(e){if(g===epoch){panel('Hikâyeler','<p class="pm-note">'+clean(e.message)+'</p>'+btn('retry','Tekrar dene','pm-go')+btn('create','Yeni hikâye oluştur'));on('retry',openStories);on('create',loadCards)}}
 }
 async function refresh(){
  const code=++seq;last=Date.now();const res=await api('list');
@@ -119,14 +123,14 @@ async function loadCards(){
  catch(e){if(g===epoch){panel('Başarını seç',`<p>${clean(e.message)}</p>${btn('again','Tekrar dene','pm-go')}`);on('again',loadCards)}}
 }
 function listing(){
- const mine=posts.filter(s=>s.mine&&Date.parse(s.time)+86400000>Date.now());
- panel('Başarını seç',`<div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Takip ettiklerim · '+details.friends)}</div>
+ const mine=activeMine();
+ panel('Başarını seç',`<div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Takip ettiklerim'+(groups().length?' · '+groups().length+' aktif hikâye sahibi':''))}</div>
  ${samples()}
  <input type="search" placeholder="Başarı, oyun veya ödül ara…" aria-label="Başarı ara">
  <div class="pm-tabs">${['✨ Sana özel',...cats.map((c,i)=>icons[i]+' '+c)].map((c,i)=>btn('tab'+i,c)).join('')}</div>
  <div class="pm-list"></div>${btn('go','Devam et  →','pm-go')}`);
  bindSamples();
- on('my',()=>play(mine.slice().reverse(),0));on('circle',circle);
+ on('my',()=>play(mine,0,loadCards));on('circle',circle);
  $('input').value=search;
  function update(){
  $('.pm-samples').hidden=!!search.trim()||category>=0;
@@ -144,15 +148,27 @@ function listing(){
 }
 
 async function circle(){
- panel('Takip ettiklerim',`<p class="pm-note">Takip ettiğin kişilerin son 24 saatte takipçileriyle paylaştığı hikâyeler, parkurda Hikâye Ekle simgesinin yanında görünür. Eski özel hikâyeler görünmez.</p>
- ${details.ok?btn('friends','Arkadaşlar bölümünden takip et','pm-go'):'<p>Hikâye paylaşımı şu anda veli veya yönetici ayarlarıyla kapalı. Sosyal özellikler ve profil görünürlüğü açık olmalı.</p>'+btn('parent','Veli kontrolü')}
- <div class="pm-list"><p class="pm-note">Yükleniyor…</p></div>`,loadCards);
+ panel('Takip ettiklerim',`<p class="pm-note">Takip ettiğin kişilerin son 24 saatte takipçileriyle paylaştığı hikâyeleri burada izleyebilirsin.</p>
+ <div class="pm-list pm-peer-list"><p class="pm-note">Hikâyeler yükleniyor…</p></div>
+ ${details?.ok?btn('friends','Arkadaşlar bölümüne git','pm-go'):'<p class="pm-note">Sosyal özellikler kapalıysa hikâyeler görünmez.</p>'+btn('parent','Veli kontrolü')}`,loadCards);
  on('parent',()=>{close();window.dmSocialSafety?.parent()});
  on('friends',()=>{close();window.meduAkisAc?.()});
  const g=epoch;
- const peers=await api('circle');if(g!==epoch)return;
- $('.pm-list').innerHTML=peers.length?peers.map((p,i)=>btn('del'+i,clean(p.name)+' · '+(posts.some(s=>!s.mine&&s.name===p.name)?'Yeni hikâye var':'Yeni hikâye yok')+' · Takibi bırak')).join(''):'<p class="pm-note">Henüz kimseyi takip etmiyorsun. Arkadaşlar bölümünden takip ettiğin kişilerin hikâyeleri burada ve parkurunda görünür.</p>';
- peers.forEach((p,i)=>on('del'+i,async()=>{await api('unlink',{key:p.key});if(g===epoch){await refresh();loadCards()}}));
+ try{
+ const [peers]=await Promise.all([api('circle'),refresh()]);if(g!==epoch)return;
+ const active=groups(),byName=new Map(active.map(a=>[a[0].name,a]));
+ const rows=peers.slice().sort((a,b)=>Number(byName.has(b.name))-Number(byName.has(a.name)));
+ $('.pm-list').innerHTML=rows.length?rows.map((p,i)=>{
+ const stories=byName.get(p.name);
+ const label=stories?stories.length+' hikâye'+(stories.every(s=>seen.has(s.id))?' · İzledin':' · Yeni'):'Aktif hikâye yok';
+ return '<div class="pm-peer-row">'+(stories?btn('watch'+i,'<span class="pm-peer-ring'+(stories.every(s=>seen.has(s.id))?' pm-seen':'')+'">'+face(stories[0].theme)+'</span><span>'+clean(p.name)+'<small>'+label+'</small></span><span class="pm-peer-arrow">›</span>'):'<div class="pm-peer-inactive"><span class="pm-peer-ring pm-seen">'+face(0)+'</span><span>'+clean(p.name)+'<small>'+label+'</small></span></div>')+btn('manage'+i,'⋯','pm-peer-more')+'</div>';
+ }).join(''):'<p class="pm-note">Henüz takip ettiğin kimse yok.</p>';
+ rows.forEach((p,i)=>{
+ const stories=byName.get(p.name);
+ if(stories)on('watch'+i,()=>{const list=active.flatMap(a=>a.slice().reverse()),start=list.findIndex(s=>s.id===stories.at(-1).id);play(list,start,circle)});
+ on('manage'+i,()=>{panel('Takip ayarları','<p>'+clean(p.name)+' adlı kullanıcıyı takipten çıkarmak ister misin?</p>'+btn('unfollow','Takibi bırak','pm-go')+btn('cancel','Vazgeç'),circle);on('cancel',circle);on('unfollow',async()=>{await api('unlink',{key:p.key});circle()})});
+ });
+ }catch(e){if(g===epoch){$('.pm-list').innerHTML='<p class="pm-note">'+clean(e.message)+'</p>'+btn('retry','Tekrar dene');on('retry',circle)}}
 }
 function scene(x){
  return `<div class="pm-art" style="${bg(x.theme)}"><div class="pm-title">${clean(x.title)}</div><span>${words[x.phrase]}</span></div>`;
@@ -169,7 +185,7 @@ function design(){
 function preview(){
  const eligible=!!details.ok;
  panel('Ön izleme',`<div class="pm-preview">${scene({...selected,theme,phrase})}</div>
- <div class="pm-audience"><b>👥 Takipçilerim</b><small>24 saat görünür. Seni takip edenlerin parkurunda doğrudan görünür.</small></div>
+ <div class="pm-audience"><b>👥 Takipçilerim</b><small>24 saat görünür. Seni takip edenlerin Hikâyeler panelinde görünür.</small></div>
  ${eligible?`<label><input type="checkbox"> Paylaşım kurallarını kabul ediyorum. Yalnızca kendi başarılarımı paylaşacağım, başkalarını rahatsız etmeyeceğim.</label>${btn('publish','Hikâyemi paylaş','pm-go')}`:`<small>Paylaşım şu anda veli veya yönetici ayarlarıyla kapalı.</small>${btn('access','Veli kontrolü','pm-go')}`}`,design);
  on('access',()=>{close();window.dmSocialSafety?.parent()});
  const g=epoch;
@@ -177,27 +193,28 @@ function preview(){
  const x=await api('publish',{title:selected.title,card:selected.id,theme,phrase,shared:true});
  await refresh();if(g!==epoch)return;const own=posts.filter(s=>s.id===x.id);if(own.length){play(own,0);toast('Hikâyen takipçilerinle paylaşıldı!')}else close()});
 }
-function play(list,i){
- const s=list[i];if(!s)return close();
- if(Date.parse(s.time)+86400000<=Date.now())return play(list,i+1);
+function play(list,i,returnTo=close){
+ const s=list[i];if(!s)return returnTo();
+ if(Date.parse(s.time)+86400000<=Date.now())return play(list,i+1,returnTo);
  seen.add(s.id);
  show(`<section class="pm-stage">${scene(s)}
  <div class="pm-track">${list.map((_,j)=>`<i><b style="transform:scaleX(${j<i?1:0})"></b></i>`).join('')}</div>
  <div class="pm-by">${face(s.theme)}${clean(s.name)} ${s.mine?(s.shared?'· Takipçilerim':'· Önceki özel hikâye'):''}${btn('close','×')}</div>
  <div class="pm-hit" aria-label="Sol taraf önceki, sağ taraf sonraki. Basılı tutarak duraklat."></div>
  <div class="pm-dock"></div></section>`,true);
+ on('close',returnTo);
  const g=epoch,hit=$('.pm-hit'),bar=all('.pm-track b')[i],dock=$('.pm-dock');
  let prev=performance.now(),time=0,down=null,menu=false,busy=false,ready=false,receipt=false,insights=null;
  setTimeout(()=>{ready=true},2500);const img=new Image();img.onload=img.onerror=()=>{ready=true};img.src=`papi-moments/${Math.floor(s.theme/2)}.webp`;
  function tick(now){
  if(g!==epoch)return;
- if(s.time&&Date.parse(s.time)+86400000<=Date.now())return play(list,i+1);
+ if(s.time&&Date.parse(s.time)+86400000<=Date.now())return play(list,i+1,returnTo);
  if(!document.hidden&&ready&&down===null&&!menu&&!busy)time+=Math.min(now-prev,100);
  if(!s.mine&&!receipt&&time>=250){
  receipt=true;viewsApi('view',s.id).catch(()=>{});
  }
  prev=now;bar.style.transform=`scaleX(${Math.min(1,time/STORY_MS)})`;
- if(time>=STORY_MS)return play(list,i+1);
+ if(time>=STORY_MS)return play(list,i+1,returnTo);
  frame=requestAnimationFrame(tick);
  }
  frame=requestAnimationFrame(tick);
@@ -207,9 +224,9 @@ function play(list,i){
  hit.onpointerup=e=>{
  if(!e.isPrimary||down===null)return;
  const tap=performance.now()-down<235;hit.onpointercancel();
- if(tap){const r=hit.getBoundingClientRect();play(list,e.clientX<r.left+r.width*.4?Math.max(0,i-1):i+1)}
+ if(tap){const r=hit.getBoundingClientRect();play(list,e.clientX<r.left+r.width*.4?Math.max(0,i-1):i+1,returnTo)}
  };
- root.onkeydown=e=>{if(!menu&&['ArrowLeft','ArrowRight'].includes(e.key))play(list,e.key==='ArrowLeft'?Math.max(0,i-1):i+1)};
+ root.onkeydown=e=>{if(!menu&&['ArrowLeft','ArrowRight'].includes(e.key))play(list,e.key==='ArrowLeft'?Math.max(0,i-1):i+1,returnTo)};
  async function act(action,arg={}){
  if(busy)return;busy=true;
  try{
@@ -226,7 +243,7 @@ function play(list,i){
  menu=true;dock.classList.add('sheet');dock.innerHTML=html+btn('cancel','Vazgeç');on('cancel',controls);
  }
  function unfollowSheet(){
- sheet('<strong>Takibi bırak?</strong><small>Artık bu kişinin hikâyeleri parkurunda görünmeyecek.</small>'+btn('unfollow','Takibi bırak'));
+ sheet('<strong>Takibi bırak?</strong><small>Artık bu kişinin hikâyeleri Takip ettiklerim bölümünde görünmeyecek.</small>'+btn('unfollow','Takibi bırak'));
  on('unfollow',async()=>{
  const peers=await api('circle');if(g!==epoch)return;
  const matches=peers.filter(p=>p.name===s.name);
@@ -239,7 +256,8 @@ function play(list,i){
  menu=false;dock.classList.remove('sheet');
  if(s.mine){
  dock.innerHTML=(!s.shared?'<span class="pm-legacy">Bu eski hikâye özel olarak kaydedilmiş. Takipçilerinle paylaşmak için silip Başarını seç ekranından yeniden paylaş.</span>':'')+btn('views','👁 '+(insights?.views??'…')+' görüntüleme','pm-views-btn')+
- reactions.map((r,j)=>`<span>${r} ${(insights?.counts||s.counts)?.[j+1]||0}</span>`).join('')+btn('remove','Sil');
+ reactions.map((r,j)=>`<span>${r} ${(insights?.counts||s.counts)?.[j+1]||0}</span>`).join('')+btn('remove','Sil')+btn('openpanel','Hikâyeler','pm-own-panel');
+ on('openpanel',loadCards);
  on('views',async()=>{
   sheet('<strong>👁 Görüntülemeler ve tepkiler</strong><p>Yükleniyor…</p>');
   try{

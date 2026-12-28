@@ -179,3 +179,4 @@ test('original authoring scaffolds are distinct and explicitly require teacher i
  assert.equal(stems.length,5);assert.equal(new Set(stems.map(t=>t.stem)).size,5);
  assert(stems.every(t=>t.stem.includes('[')));
 });
+

@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v848-papi-stories-shortcuts-20261227';
+const SURUM = 'diji-v857-styled-docx-theme-picker-20261228';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
-// This release has no changed artwork: retain the previous public image/font cache only.
-const PREVIOUS_MEDIA='kaynak-diji-v846-papi-stories-opt-out-20261227';
+// No changed artwork in this release: retain previous media cache.
+const PREVIOUS_MEDIA='kaynak-diji-v856-speaking-word-zip-20261228';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
@@ -85,7 +85,7 @@ self.addEventListener('fetch', e => {
   // Leaderboard and its badge atlas must not appear stale after a deployment.
   // Network-first even on a slow connection; offline still uses last good copy.
   const LIVE_LEAGUE_FILES = /\/(?:league-ui|friends-ui|zirve-kampanya|parkur-badges)\.(?:js|css)$|\/parkur-badges\/v2\/(?:papi-01|school-02|school-03)\.webp$|\/parkur-badges\/v3\/[^\/]+\.png$/;
-  if ((!self.location?.origin || url.origin === self.location.origin) && (LIVE_LEAGUE_FILES.test(url.pathname) || /\/studio-v1\/panel\.css$/.test(url.pathname) || ['/teacher-homework-studio.js','/teacher-workspace.js','/teacher-portal.js','/teacher-classroom.js','/teacher-classroom.css','/teacher-classes.js','/teacher-portal.css','/teacher-portal-boot.js','/teacher-owned-tools.js','/teacher-assets/approved-teacher-2.webp'].some(name => url.pathname.endsWith(name)))) {
+  if ((!self.location?.origin || url.origin === self.location.origin) && (LIVE_LEAGUE_FILES.test(url.pathname) || /\/studio-v1\/panel\.css$/.test(url.pathname) || ['/teacher-homework-studio.js','/teacher-workspace.js','/teacher-material-identity.js','/teacher-portal.js','/teacher-classroom.js','/teacher-classroom.css','/teacher-classes.js','/teacher-portal.css','/teacher-portal-boot.js','/teacher-owned-tools.js','/teacher-assets/approved-teacher-2.webp'].some(name => url.pathname.endsWith(name)))) {
     e.respondWith(
       fetch(r,{cache:'no-store'}).then(async response=>{
         if (response && response.ok) {
@@ -104,12 +104,12 @@ self.addEventListener('fetch', e => {
   if (/\/veli-paneli\.html$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
   // Embedded teacher exam must not receive the cached portal shell on a slow connection.
   if (url.origin === self.location.origin && /\/(?:teacher-exam\.html|exam-rich-(?:ui|core|pdf|word|transport)\.mjs)$/.test(url.pathname)) { e.respondWith(fetch(r,{cache:'no-store'})); return; }
-  if (/\/papi-(?:zirve|maden|kristal|rush|okcu)\/(?:index\.html)?$/.test(url.pathname)) return;
+  if (/\/papi-(?:zirve|maden|kristal|kingdom|rush|okcu)\/(?:index\.html)?$/.test(url.pathname)) return;
   if (AYRI_SAYFA.test(url.pathname)) return;                        /* Ayrı sayfalar ana sayfa önbelleğine karışmasın */
   if (url.searchParams.get('misafir') === '1') return;              /* Deneme oturumu ana sayfanın çevrimdışı kopyası değildir. */
 
   // Prefer fresh navigation shell and dock resources; avoid 150ms fallback to stale UI on mobile networks.
-  const criticalDock = /\/(?:(?:zirve|maden|kristal|rush|okcu)-launch\.(?:js|css)|bottom-nav(?:-v2)?\.(?:js|css)|fluid-motion\.css|exact-redesign\.css|game-pause\.js|live-word-race\.js|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|durak-baslat\.(?:js|css)|kisisel-bilgiler\.js|oyna-v2\.js|member-experience\.js|daily-gift\.js|school-journey\.js|thematic-learning\.js|story-path\.js|reward-fly\.js|student-panels\.css|team-competition\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-kale\.css|matchmaking-scoreboard\.(?:js|css)|duel-result\.(?:js|css)|progression-ui\.(?:js|css)|sapan-duel\.(?:js|css)|live-duel\.js|lazy-games\.js|app-js\/i07-gonder\.js)$/;
+  const criticalDock = /\/(?:(?:zirve|maden|kristal|kingdom|rush|okcu)-launch\.(?:js|css)|bottom-nav(?:-v2)?\.(?:js|css)|fluid-motion\.css|exact-redesign\.css|game-pause\.js|live-word-race\.js|friends-ui\.(?:js|css)|notification-center\.(?:js|css)|papi-wallet\.(?:js|css)|durak-baslat\.(?:js|css)|kisisel-bilgiler\.js|oyna-v2\.js|member-experience\.js|daily-gift\.js|school-journey\.js|thematic-learning\.js|story-path\.js|reward-fly\.js|student-panels\.css|team-competition\.(?:js|css)|papi-dalga-sorfu\.(?:js|css)|odullu-reklam\.js|activity-ui\.(?:js|css)|duel-kale\.css|matchmaking-scoreboard\.(?:js|css)|duel-result\.(?:js|css)|progression-ui\.(?:js|css)|sapan-duel\.(?:js|css)|live-duel\.js|lazy-games\.js|app-js\/i07-gonder\.js)$/;
   if (url.origin === self.location.origin && (criticalDock.test(url.pathname) || (r.mode === 'navigate' && /\/ingilizce\/?$/.test(url.pathname) && url.searchParams.get('ogretmen') !== '1'))) {
     const page = r.mode === 'navigate';
     const bucket = page ? SAYFA : KAYNAK;

@@ -316,3 +316,4 @@ const authoringStems={
 export function authoringTemplates(group){
  validateGroup(group);return (authoringStems[group.kind]||[]).map(([label,stem],i)=>({id:String(i),label,stem}));
 }
+

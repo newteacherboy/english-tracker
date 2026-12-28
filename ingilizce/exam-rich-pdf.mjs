@@ -1,7 +1,7 @@
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=26';
-import {validateAtlas} from './exam-rich-ui.mjs?v=26';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=27';
+import {validateAtlas} from './exam-rich-ui.mjs?v=27';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
@@ -136,6 +136,144 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   groups.push({group,total,fresh,first:head.reduce((n,b)=>n+b.h,0)+(body[0]?.h||0)});
  }
  for(const [i,{group,total,fresh,first}] of groups.entries()){
+  if(total<=fresh&&y+total>BOTTOM)start();
+  else if(y+first>BOTTOM)start();
+  placeAll(group);
+ }
+ finish();return encodeJpegPdf(pages);
+}
+
+export async function buildCustomWrittenPdf(spec,{createCanvas=browserCanvas,loadImage=browserImage,scale=SCALE}={}){
+ const key=!!spec.key,rows=Array.isArray(spec.rows)?spec.rows:[];
+ if(!rows.length)throw Error('Yazdırılacak soru bulunamadı.');
+ let mascot=null;
+ try{mascot=await loadImage(EXAM_PAPI_DATA);}catch{/* Keep text footer if mascot fails to decode. */}
+ let canvas,ctx,y,number=0,pages=[];
+ const measure=createCanvas(1,1).getContext('2d');
+ function wrap(text,width,size=11,bold=false){
+  measure.font=font(size,bold);const out=[];
+  for(const paragraph of String(text??'').replaceAll('\r','').split('\n')){
+   let line='';
+   for(const word of paragraph.split(/\s+/).filter(Boolean)){
+    if(line&&measure.measureText(line+' '+word).width<=width){line+=' '+word;continue;}
+    if(line){out.push(line);line='';}
+    if(measure.measureText(word).width<=width){line=word;continue;}
+    for(const char of word){if(line&&measure.measureText(line+char).width>width){out.push(line);line='';}line+=char;}
+   }
+   out.push(line);
+  }
+  return out.length?out:[''];
+ }
+ function textLine(t,x,top,size=11,bold=false,color=INK){ctx.font=font(size,bold);ctx.fillStyle=color;ctx.textBaseline='top';ctx.fillText(t,x,top);}
+ function rule(x1,y1,x2,y2,color=LINE){ctx.strokeStyle=color;ctx.lineWidth=.65;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+ function rect(x,top,w,h,fill){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,top,w,h);}ctx.strokeStyle=LINE;ctx.lineWidth=.65;ctx.strokeRect(x,top,w,h);}
+ function block(h,draw){return {h,draw};}
+ function para(text,{size=10.8,bold=false,pad=0,fill=null,gap=5,x=M,width=CW,color=INK}={}){
+  const lines=wrap(text,width-pad*2,size,bold),lh=size*1.36,h=lines.length*lh+pad*2+gap;
+  if(h>BOTTOM-M-44)return lines.map((line,i)=>block(lh+(i===lines.length-1?gap:0),top=>textLine(line,x+pad,top,size,bold,color)));
+  return [block(h,top=>{if(fill)rect(x,top,width,h-gap,fill);lines.forEach((t,i)=>textLine(t,x+pad,top+pad+i*lh,size,bold,color));})];
+ }
+ function tableRow(values,{header=false,min=0}={}){
+  const col=CW/values.length,size=values.length>6?9:10,lh=size*1.32,pad=5,lines=values.map(v=>wrap(v,col-2*pad,size,header)),h=Math.max(min,Math.max(...lines.map(l=>l.length))*lh+2*pad);
+  if(h>BOTTOM-M-44)throw Error('Tablo satırı bir sayfaya sığmıyor.');
+  return block(h,top=>{for(let i=0;i<values.length;i++){rect(M+i*col,top,col,h,header?TINT:null);lines[i].forEach((t,j)=>textLine(t,M+i*col+pad,top+pad+j*lh,size,header));}});
+ }
+ function blank(n=1){return Array.from({length:n},()=>block(19,top=>rule(M+4,top+15,W-M-4,top+15)));}
+ function promptBlocks(promptText){
+  const text=String(promptText??'').trim(),lines=text.split('\n');
+  const tableLines=lines.filter(x=>x.includes(' | '));
+  const out=[];
+  if(text.startsWith('Survey of 20 students')){
+   const bars=[['Pop',9],['Rock',7],['Jazz',4]];
+   out.push(block(74,top=>{
+    rect(M,top,CW,68,'#f7f9f9');
+    textLine('Class Music Survey (20 students)',M+8,top+6,9.5,true,BRAND);
+    bars.forEach(([label,n],idx)=>{
+     const ry=top+22+idx*15;
+     textLine(label,M+10,ry,9.5,true,INK);
+     ctx.fillStyle='#37555c';ctx.fillRect(M+54,ry+2,n*18,9);
+     textLine(String(n),M+58+n*18,ry,9.5,true,BRAND);
+    });
+   }));
+  }
+  if(tableLines.length){
+   const parsed=tableLines.map(x=>x.split(' | ').map(y=>y.trim()));
+   const colCount=Math.max(...parsed.map(r=>r.length));
+   const normalized=parsed.map(r=>Array.from({length:colCount},(_,i)=>r[i]||''));
+   out.push(tableRow(normalized[0],{header:true}));
+   for(const r of normalized.slice(1))out.push(tableRow(r));
+   out.push(block(6,()=>{}));
+   const rest=lines.filter(x=>!tableLines.includes(x)).join('\n').trim();
+   if(rest)out.push(...para(rest,{size:10.8,gap:6}));
+  }else{
+   out.push(...para(text,{size:10.8,pad:7,fill:'#f7f9f9',gap:6}));
+  }
+  return out;
+ }
+ function finish(){
+  if(!canvas)return;
+  rule(M,H-44,W-M,H-44);
+  const iconH=30,iconW=iconH*EXAM_PAPI_WIDTH/EXAM_PAPI_HEIGHT;
+  if(mascot)ctx.drawImage(mascot,M,H-39,iconW,iconH);
+  textLine(EXAM_FOOTER_TEXT,M+(mascot?iconW+7:0),H-27,9,false,BRAND);
+  textLine(String(number),W-M-14,H-27,8,true,BRAND);
+  const url=canvas.toDataURL('image/jpeg',.93);
+  if(!url.startsWith('data:image/jpeg;base64,'))throw Error('PDF sayfası oluşturulamadı.');
+  pages.push({bytes:base64Bytes(url.split(',')[1]),width:canvas.width,height:canvas.height});
+  canvas=null;ctx=null;
+ }
+ function start(first=false){
+  finish();if(++number>100)throw Error('Çok uzun PDF.');
+  canvas=createCanvas(Math.round(W*scale),Math.round(H*scale));ctx=canvas.getContext('2d');
+  if(!ctx)throw Error('PDF çizim alanı açılamadı.');
+  ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);y=M;
+  if(!first){textLine(spec.grade+'. sınıf · Kitapçık '+spec.version+(key?' · Cevap anahtarı':''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
+ }
+ function place(b){
+  if(y+b.h>BOTTOM)start();
+  if(y+b.h>BOTTOM)throw Error('Belge bölümü sayfaya sığmıyor.');
+  b.draw(y);y+=b.h;
+ }
+ function placeAll(bs){bs.forEach(place);}
+ start(true);
+ const scopeLabel=spec.customCounts?'Zümre Dağılımı':'Senaryo '+spec.scenario;
+ const purposeLabel=spec.purpose&&spec.purpose!=='Yazılı provası'?' · '+spec.purpose:'';
+ placeAll(para(spec.grade+'. SINIF İNGİLİZCE DERSİ'+(key?' — CEVAP ANAHTARI':''),{size:15,bold:true,gap:4}));
+ placeAll(para('2026–2027 · 1. Dönem '+spec.exam+'. Yazılı · '+scopeLabel+purposeLabel+' · Kitapçık '+spec.version,{size:10,gap:6,color:BRAND}));
+ placeAll(para(spec.school||'Okul: ...................................................................',{size:10,gap:4}));
+ if(spec.author)placeAll(para('Öğretmen: '+spec.author,{size:10,gap:4}));
+ if(key)placeAll(para('Öğretmen cevap anahtarı · Eşdeğer doğru cevaplar kabul edilir. Ölçüt başına tam puan, kısmi karşılıkta yarım puan verilir.',{size:9.8,gap:8,color:BRAND}));
+ else{
+  placeAll(para('Adı Soyadı: ..............................................  Sınıf / Şube: .............  No: .............',{size:10,gap:7}));
+  place(block(22,top=>{rect(W-M-120,top,120,20,TINT);textLine('Toplam: ___ / 100',W-M-112,top+5,10,true);}));
+ }
+ place(block(8,()=>{}));rule(M,y,W-M,y,BRAND);y+=9;
+
+ const groups=[];
+ for(const [i,r] of rows.entries()){
+  const headLabel=(i+1)+'. '+(r.theme?r.theme:'Soru '+(i+1))+(key&&r.code?' · '+r.code:'');
+  const hLines=wrap(headLabel,CW-88,11.2,true),hh=hLines.length*15.2+12;
+  const head=[block(hh,top=>{
+   rect(M,top,CW,hh-4,TINT);
+   hLines.forEach((line,j)=>textLine(line,M+7,top+4+j*15.2,11.2,true));
+   textLine((key?'':'___ / ')+r.points+' pt',W-M-72,top+5,10,true);
+  })];
+  let body;
+  if(key){
+   const [c1='',c2='']=String(r.criteria||'').split(';').map(s=>s.trim());
+   body=[
+    ...para('Örnek yanıt: '+r.answer,{size:10.5,pad:6,fill:'#f7f9f9',gap:5}),
+    tableRow(['Değerlendirme ölçütü','Puan'],{header:true}),
+    tableRow([c1||'İçerik ve doğruluk',Math.ceil(r.points/2)+' pt']),
+    tableRow([c2||'Dil kullanımı ve ifade',Math.floor(r.points/2)+' pt'])
+   ];
+  }else{
+   body=[...promptBlocks(r.prompt),...blank(r.lines||3)];
+  }
+  const group=[...head,...body,block(12,()=>{})],total=group.reduce((n,b)=>n+b.h,0),fresh=BOTTOM-M-25;
+  groups.push({group,total,fresh,first:head.reduce((n,b)=>n+b.h,0)+(body[0]?.h||0)});
+ }
+ for(const {group,total,fresh,first} of groups){
   if(total<=fresh&&y+total>BOTTOM)start();
   else if(y+first>BOTTOM)start();
   placeAll(group);

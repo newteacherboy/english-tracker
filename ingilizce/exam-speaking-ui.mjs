@@ -1,5 +1,5 @@
 import {grades,themes,programme,makeSpeakingExam,rubric,guideURL,planURL} from './exam-speaking-data.mjs?v=2';
-import {speakingPages,speakingPdf} from './exam-speaking-pdf.mjs?v=2';
+import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=4';
 import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=25';
 const names={tasks:'Görev kartları',brief:'Öğrenci yönergesi ve ölçek',teacher:'Öğretmen değerlendirme paketi'};
 export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
@@ -18,7 +18,7 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  <p class="sp-source">MEB ÖDSGM 24.12.2026 kılavuzu temel alınmıştır. Öğretmen gözlemi, geri bildirim ve yeniden değerlendirme formları pakete dahildir.</p>
  <p class="sp-source"><a href="${guideURL}" target="_blank" rel="noopener noreferrer">MEB uygulamalı sınav materyalleri</a> · <a data-sp="planLink" target="_blank" rel="noopener noreferrer">Öğretim programı / yıllık planlar</a></p></div></div>
  <div class="sp-preview" data-sp="preview" hidden><h3>Belge önizlemesi</h3><div class="sp-nav" role="group" aria-label="Belge türü">${Object.entries(names).map(([key,value])=>'<button type="button" data-sp-doc="'+key+'" aria-pressed="false">'+value+'</button>').join('')}</div>
- <div class="sp-actions"><button type="button" class="sp-primary" data-sp="pdf" disabled>PDF indir</button><button type="button" data-sp="all" disabled>Tüm belgeler PDF</button><button type="button" data-sp="new" hidden>Diğer kartı seç</button></div>
+ <div class="sp-actions"><button type="button" class="sp-primary" data-sp="pdf" disabled>Seçili belge PDF</button><button type="button" data-sp="word" disabled>Seçili belge Word (.docx)</button><button type="button" data-sp="all" disabled>Tüm belgeler PDF</button><button type="button" class="sp-primary" data-sp="zip" disabled>📦 Tüm Paketi İndir (.zip)</button><button type="button" data-sp="new" hidden>Diğer kartı seç</button></div>
  <p class="sp-message" role="status" data-sp="message"></p><p data-sp="notice"></p><details class="sp-edit" data-sp="edit"><summary>Görev kartlarını düzenle (isteğe bağlı)</summary><div data-sp="editFields"></div><button type="button" data-sp="apply" class="sp-primary">Değişiklikleri uygula</button><p data-sp="editMessage" role="status"></p></details><div class="sp-docs" data-sp="docs"></div></div>`;
  const $=id=>root.querySelector('[data-sp="'+id+'"]'),grade=$('grade'),theme=$('theme'),mode=$('mode'),preview=$('preview');
  const tabs=[...root.querySelectorAll('[data-sp-doc]')], cache=new Map();
@@ -41,7 +41,7 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
   $('seconds').value=p?'180':'120';
  }
  function clear(message=''){
-  exam=null;cache.clear();preview.hidden=true;$('editFields').replaceChildren();$('edit').open=false;$('docs').replaceChildren();$('pdf').disabled=true;$('all').disabled=true;$('settingsMessage').textContent=message;
+  exam=null;cache.clear();preview.hidden=true;$('editFields').replaceChildren();$('edit').open=false;$('docs').replaceChildren();$('pdf').disabled=true;$('word').disabled=true;$('all').disabled=true;$('zip').disabled=true;$('settingsMessage').textContent=message;
  }
  function changed(){const had=!!exam;variant=0;clear(had?'Ayarları güncellediniz. Yeniden oluşturun.':'')}
  function generate(scroll=true){
@@ -97,14 +97,14 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
   try{
    const {pages}=entry(doc);
    $('docs').replaceChildren(...pages);$('message').textContent=pages.length+' A4 sayfa hazır.';
-   $('pdf').disabled=false;$('all').disabled=false;
+   $('pdf').disabled=false;$('word').disabled=false;$('all').disabled=false;$('zip').disabled=false;
    // Precompute all documents and combined PDF before the user click for reliable mobile download.
    if(!cache.has('all')){
     const allPages=['tasks','brief','teacher'].flatMap(d=>entry(d).pages);
     // The rubric is included in both shareable and teacher packets intentionally.
     cache.set('all',{pages:allPages,blob:speakingPdf(allPages)});
    }
-  }catch(e){$('message').textContent=e.message||'PDF önizlemesi hazırlanamadı.';$('pdf').disabled=true;$('all').disabled=true;}
+  }catch(e){$('message').textContent=e.message||'PDF önizlemesi hazırlanamadı.';$('pdf').disabled=true;$('word').disabled=true;$('all').disabled=true;$('zip').disabled=true;}
  }
  function download(doc){
   if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
@@ -124,6 +124,32 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  for(const id of ['term','seconds','count','visual','scale'])$(id).onchange=changed;
  $('generate').onclick=()=>{generate()};tabs.forEach(b=>b.onclick=()=>show(b.dataset.spDoc));
  $('pdf').onclick=()=>download(kind);$('all').onclick=()=>download('all');
+ $('word').onclick=()=>{
+  if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
+  try{
+   const blob=buildSpeakingDocx(exam,identity(),kind);
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);
+   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+kind+'.docx';
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+   $('message').textContent='Word (.docx) belgesi indirildi.';
+  }catch(e){$('message').textContent=e.message||'Word belgesi hazırlanamadı.';}
+ };
+ $('zip').onclick=async e=>{
+  if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
+  const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='ZIP paketi hazırlanıyor…';
+  try{
+   const zipBlob=await buildSpeakingZipBundle(exam,identity());
+   const a=document.createElement('a');
+   a.href=URL.createObjectURL(zipBlob);
+   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-TUM-PAKET.zip';
+   a.click();
+   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+   $('message').textContent='Tüm konuşma sınavı paketi (.zip) indirildi (PDF + Word + Not çizelgesi).';
+  }catch(err){$('message').textContent=err?.message||'ZIP paketi oluşturulamadı.';}
+  finally{btn.textContent=old;btn.disabled=false;}
+ };
  $('new').onclick=()=>{if(confirm('Mevcut kartın yerine diğer örnek kart oluşturulsun mu?')){variant=1-variant;generate(false)}};
  $('apply').onclick=applyEditor;
  return {clear,refresh:()=>{if(exam)changed()}};

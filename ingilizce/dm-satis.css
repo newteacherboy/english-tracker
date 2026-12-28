@@ -316,3 +316,9 @@ div.dmp.dmp-compact{display:flex;flex-direction:column;overflow:hidden}
 @media(max-height:750px){.dmp-compact .dmp-sec,.dmp-compact .dmp-sec + .dmp-table{display:none}.dmp-compact .dmp-small-rows{display:table-row-group}.dmp-compact .dmp-hero h1{display:none}.dmp-compact .dmp-details{margin-top:8px}}
 
 .dmp-table td.pre{background:#fff0c6;color:#663b08;font-weight:850}
+.dmp-tfeats{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:8px 0 4px}
+.dmp-tfeat{display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:18px;background:#fff;border:1px solid #dfe8f6;border-left:5px solid var(--tf-accent,#6941c6);box-shadow:0 4px 12px rgba(24,52,108,.07)}
+.dmp-tfeat-i{font-size:20px;line-height:1.1;flex:none}
+.dmp-tfeat b{display:block;font:900 13px/1.25 "Nunito",system-ui;color:#17375e}
+.dmp-tfeat p{margin:4px 0 0;font:600 11.5px/1.38 "Nunito",system-ui;color:#425b7a}
+@media(max-width:460px){.dmp-tfeats{grid-template-columns:1fr}}

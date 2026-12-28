@@ -1,5 +1,5 @@
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=26';
-import {validateAtlas} from './exam-rich-ui.mjs?v=26';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=27';
+import {validateAtlas} from './exam-rich-ui.mjs?v=27';
 import {EXAM_FOOTER_TEXT,examPapiBytes,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])).replace(/[\x00-\x08\x0b-\x1f]/g,'');
 const enc=new TextEncoder();
@@ -64,4 +64,5 @@ function brandedPackage(content,bytes){
  if(bytes)files['word/media/atlas.png']=bytes;
  return zip(files);
 }
+
 

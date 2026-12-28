@@ -1,5 +1,5 @@
 import {createRichLoadGate} from './exam-rich-transport.mjs';
-import {selectBooklet,studentProjection,cydCapacity,cydScope,bookletScopeLabel,bookletMixCapacity,nextBookletMix,bookletSetLabel,slotOptions,scoringLines,scoringIntro,templateLabel,authoringTemplates} from './exam-rich-core.mjs?v=26';
+import {selectBooklet,studentProjection,cydCapacity,cydScope,bookletScopeLabel,bookletMixCapacity,nextBookletMix,bookletSetLabel,slotOptions,scoringLines,scoringIntro,templateLabel,authoringTemplates} from './exam-rich-core.mjs?v=27';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA} from './exam-rich-brand.mjs?v=24';
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LEVELS=['Kolay','Orta','Zor'];
@@ -240,8 +240,8 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
  }
  function current(ticket,loaded){return isAuthorized()&&bank===loaded&&revision===ticket&&valid;}
  async function generate(ext,loaded,selected,docIdentity,isKey,ticket){
-  const blob=ext==='pdf'?await (await import('./exam-rich-pdf.mjs?v=26')).buildRichPdf(loaded,selected,docIdentity,isKey):
-    (await import('./exam-rich-word.mjs?v=26')).buildRichDocx(loaded,selected,docIdentity,isKey);
+  const blob=ext==='pdf'?await (await import('./exam-rich-pdf.mjs?v=27')).buildRichPdf(loaded,selected,docIdentity,isKey):
+    (await import('./exam-rich-word.mjs?v=27')).buildRichDocx(loaded,selected,docIdentity,isKey);
   return fileRecord(blob,selected,isKey,ext,ticket);
  }
  function queueDocuments(selected,isKey){
@@ -288,5 +288,6 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
  else status.textContent=remote?'Ders programını seçerek devam et.':'Bu program için henüz özel havuz yayınlanmadı.';
  const dispose=()=>{gate.dispose();clear();root.hidden=true;root.replaceChildren()};dispose.refresh=()=>{if(bank)render()};return dispose;
 }
+
 
 

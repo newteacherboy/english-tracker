@@ -61,3 +61,4 @@ test('mobile PDF download opens native file share when available, desktop downlo
  host.navigator.userAgent='Android';host.navigator.canShare=()=>false;assert.equal(pdfDownloadMethod(host,pdf,name),'download');
 });
 
+
