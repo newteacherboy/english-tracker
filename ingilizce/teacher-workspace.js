@@ -418,7 +418,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
     dmOpenTeacherPremiumPro('icerik-olustur');
    },false));
    if(pilot())content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
-    await load('teacher-gift.js?v=1');
+    await load('teacher-gift.js?v=20261228-b');
     if(dialog.open&&isOwner())dispose=await window.DMTeacherGift(root,{request:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_gift'),onBack:menu,isOwner});
    },false));
    if(pilot())content.append(card('Akıllı Otomatik Ödev','Premium Pro · Sınıf, konu ve gün seç; planın hazır','🗓️',async()=>{
