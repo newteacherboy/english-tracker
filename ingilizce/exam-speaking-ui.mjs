@@ -1,6 +1,6 @@
 import {grades,themes,programme,makeSpeakingExam,rubric,guideURL,planURL} from './exam-speaking-data.mjs?v=4';
 import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=30';
-import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=30';
+
 const names={tasks:'Görev kartları',brief:'Öğrenci yönergesi ve ölçek',teacher:'Öğretmen değerlendirme paketi',scores:'Yazdırılabilir puanlama formları'};
 export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  root.innerHTML=`<div class="sp-hero"><h2>Konuşma sınavı stüdyosu</h2><p>Sınıfa ve işlenen temaya uygun görev kartlarını, öğrenci yönergesini ve 100 puanlık değerlendirme paketini hazırlayın.</p></div>
@@ -121,50 +121,29 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
    }
   }catch(e){$('message').textContent=e.message||'PDF önizlemesi hazırlanamadı.';$('pdf').disabled=true;$('word').disabled=true;$('all').disabled=true;$('zip').disabled=true;}
  }
- function download(doc){
-  if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
-  try{
-   const record=cache.get(doc);if(!record)throw Error('PDF henüz hazır değil.');
-   const name='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+doc+'-'+exam.language+'.pdf';
-   const host=window.parent!==window?window.parent:window;
-   const method=pdfDownloadMethod(host,record.blob,name);
-   const result=deliverRichFile(host,record.blob,name,method);
-   $('message').textContent=method==='share'?'PDF hazır. Cihaz menüsünden kaydedin.':'PDF indirme başlatıldı.';
-   result?.catch?.(e=>{$('message').textContent=e?.name==='AbortError'?'Paylaşım iptal edildi. PDF hazır.':'Paylaşım açılamadı.'});
-  }catch(e){$('message').textContent=e.message||'PDF indirilemedi.';}
+ function fileButton(id,ext,prepare){
+  $(id).onclick=async e=>{
+   const paper=exam,button=e.currentTarget,doc=id==='all'?'all':kind;
+   if(!auth()||!paper||button.disabled)return;
+   const label=button.textContent,valid=()=>auth()&&paper===exam;
+   button.disabled=true;button.textContent='Hazırlanıyor…';
+   const name=['DijiMedu-Konusma',paper.grade,'D'+paper.term,'Tema'+paper.themeId,paper.mode,paper.language,id==='zip'?'TUM-PAKET':doc].join('-')+'.'+ext;
+   try{
+    const result=prepare(paper,doc);
+    const blob=result?.then?await result:result;
+    $('message').textContent=await window.DMTeacherFiles.save(blob,name,{valid});
+   }catch(e){$('message').textContent=e.message||'Dosya kaydedilemedi.';}
+   finally{button.textContent=label;button.disabled=!auth()||!exam;}
+  };
  }
  appendOptions($('seconds'),Array.from({length:9},(_,i)=>{const n=60+30*i;return [n,n%60?(n/60).toLocaleString('tr')+' dk':n/60+' dk']}));
  setThemes();setMode();
  grade.onchange=()=>{setThemes();changed()};theme.onchange=()=>{updateBookStatus();changed()};mode.onchange=()=>{setMode();changed()};
  for(const id of ['term','seconds','count','visual','scale','language'])$(id).onchange=changed;
  $('generate').onclick=()=>{generate()};tabs.forEach(b=>b.onclick=()=>show(b.dataset.spDoc));
- $('pdf').onclick=()=>download(kind);$('all').onclick=()=>download('all');
- $('word').onclick=()=>{
-  if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
-  try{
-   const blob=buildSpeakingDocx(exam,identity(),kind);
-   const a=document.createElement('a');
-   a.href=URL.createObjectURL(blob);
-   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+kind+'-'+exam.language+'.docx';
-   a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-   $('message').textContent='Word (.docx) belgesi indirildi.';
-  }catch(e){$('message').textContent=e.message||'Word belgesi hazırlanamadı.';}
- };
- $('zip').onclick=async e=>{
-  if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
-  const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='ZIP paketi hazırlanıyor…';
-  try{
-   const zipBlob=await buildSpeakingZipBundle(exam,identity());
-   const a=document.createElement('a');
-   a.href=URL.createObjectURL(zipBlob);
-   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.language+'-TUM-PAKET.zip';
-   a.click();
-   setTimeout(()=>URL.revokeObjectURL(a.href),2000);
-   $('message').textContent='Tüm konuşma sınavı paketi (.zip) indirildi (PDF + Word + Not çizelgesi).';
-  }catch(err){$('message').textContent=err?.message||'ZIP paketi oluşturulamadı.';}
-  finally{btn.textContent=old;btn.disabled=false;}
- };
+ for(const id of ['pdf','all'])fileButton(id,'pdf',(_,doc)=>cache.get(doc)?.blob);
+ fileButton('word','docx',(p,d)=>buildSpeakingDocx(p,identity(),d));
+ fileButton('zip','zip',p=>buildSpeakingZipBundle(p,identity()));
  $('new').onclick=()=>{if(confirm('Mevcut kartın yerine diğer örnek kart oluşturulsun mu?')){variant=1-variant;generate(false)}};
  $('apply').onclick=applyEditor;
  return {clear,refresh:()=>{if(exam)changed()}};

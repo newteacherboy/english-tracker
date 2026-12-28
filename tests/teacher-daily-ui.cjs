@@ -35,7 +35,7 @@ async function attempt(idx){
  await page.waitForFunction(()=>typeof window.tryGenerate==='function');
  assert.equal(await page.locator('.dm-daily').count(),0,'No offer when opening a tool, even at zero credits');
  await page.evaluate(()=>{void window.tryGenerate().catch(()=>{})});
- await page.locator('.dm-daily').waitFor();
+ await page.locator('.dm-daily').waitFor();assert.equal(await page.locator('.dm-daily .later').count(),0);
 }
 async function reopen(){
  await page.evaluate(()=>document.querySelector('#dmWorksheetDialog').close());
