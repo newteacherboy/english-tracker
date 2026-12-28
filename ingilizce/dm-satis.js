@@ -9,7 +9,7 @@
   'use strict';
   if (window.DMSatis) return;
   const W = window, D = document;
-  const VER = '20261228-teacher-prices-2';
+  const VER = '20261228-teacher-prices-3';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
   const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
@@ -336,7 +336,7 @@
     hero: { title: 'Öğretmen Premium Pro', text: 'Ücretsizle harikasın, Pro ile efsane ol!' },
     plans: [
       { id: 'teacher_premium_pro', iosId: 'teacher_studio_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Öğretmen Premium Pro', ribbon: 'En avantajlı',
-        list: { aylik: 149, yillik: 1199 }, pitch: 'Yazılı/Dinleme/Konuşma sınavları, Yıllık Plan Otomasyonu, Akıllı Ödev ve Kişisel Premium Pro dahil.',
+        list: { aylik: 199, yillik: 1699 }, webList: { aylik: 149, yillik: 1199 }, pitch: 'Yazılı/Dinleme/Konuşma sınavları, Yıllık Plan Otomasyonu, Akıllı Ödev ve Kişisel Premium Pro dahil.',
         chips: ['📋 Yazılı, Dinleme (MP3) & Konuşma Sınavı', '📅 Yıllık Plan Otomasyonu', '🗓️ Akıllı Otomatik Ödev', '🏅 Materyal Kimliğim (Logo & Belgeler)', '🎁 Ayda 1 öğrenciye 5 gün Pro', '⭐ Kişisel Parkur Pro + Sınırsız Sınıf'] },
     ],
     features: [
@@ -491,7 +491,7 @@
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
     const webTeacher = role === 'teacher' && ui.platform === 'web';
     const priceOf = (pl, period = ui.period) => {
-      if (webTeacher) return teacherWebPlanPrice(pl.list, period);
+      if (webTeacher) return teacherWebPlanPrice(pl.webList, period);
       const pr = storePrice(pl, resolveStoreProduct(pl, byId).sp, period);
       if (role === 'teacher' && !pr.actualText) return { ...pr, text: 'Güncel fiyat mağazada', amount: null, available: false, trial: false };
       return pr;

@@ -12,14 +12,14 @@ const regional=(units,nanos=0)=>({regionCode:'TR',newSubscriberAvailability:true
 const plan=(basePlanId,config)=>({basePlanId,state:'ACTIVE',regionalConfigs:[{...regional(10),regionCode:'US'},config]});
 const sample={productId:'teacher_premium_pro',basePlans:[plan('aylik',regional(199,990000000)),plan('yillik',regional(1699,990000000))]};
 test('web teacher plan uses the configured mobile-aligned Turkish display price and cannot be purchased on web',()=>{
- assert.equal(web(teacher.list,'aylik').text,'149 TL');
- assert.equal(web(teacher.list,'yillik').text,'1.199 TL');
- assert.equal(web(teacher.list,'aylik').amount,149);
- assert.equal(web(teacher.list,'yillik').amount,1199);
- assert.equal(web(teacher.list,'aylik').available,false);
- assert.equal(web(teacher.list,'yillik').available,false);
- assert.equal(Math.round((1-teacher.list.yillik/(12*teacher.list.aylik))*100),33);
- assert.equal(Math.round(teacher.list.yillik/12*100)/100,99.92);
+ assert.equal(web(teacher.webList,'aylik').text,'149 TL');
+ assert.equal(web(teacher.webList,'yillik').text,'1.199 TL');
+ assert.equal(web(teacher.webList,'aylik').amount,149);
+ assert.equal(web(teacher.webList,'yillik').amount,1199);
+ assert.equal(web(teacher.webList,'aylik').available,false);
+ assert.equal(web(teacher.webList,'yillik').available,false);
+ assert.equal(Math.round((1-teacher.webList.yillik/(12*teacher.webList.aylik))*100),33);
+ assert.equal(Math.round(teacher.webList.yillik/12*100)/100,99.92);
 });
 test('the Play catalog parser still retains accurate regional prices for billing consumers',()=>{
  const catalog=teacherTurkeyPrices(sample);
@@ -36,7 +36,7 @@ test('invalid web display prices do not create a purchasable offer',()=>{
  assert.equal(web({aylik:149},'yillik').text,'Güncel fiyat mağazada');
 });
 test('only browser teacher pricing uses the display list; native checkout and student list prices remain separate',()=>{
- assert.match(src,/if \(webTeacher\) return teacherWebPlanPrice\(pl\.list, period\)/);
+ assert.match(src,/if \(webTeacher\) return teacherWebPlanPrice\(pl\.webList, period\)/);
  assert.doesNotMatch(src,/includeTeacherWebPrices: true/);
  assert.match(src,/const pr = storePrice\(pl, resolveStoreProduct\(pl, byId\)\.sp, period\)/);
  assert.match(src,/annual \/ \(monthly \* 12\)/);
