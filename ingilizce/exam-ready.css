@@ -1,0 +1,27 @@
+@media screen{
+ .mark-ready{background:#e5f1ff;color:#2464a5;font-size:29px;font-weight:800}
+ #examReadyShortcut{margin-left:auto;white-space:nowrap}
+ main:has(#examReady:not([hidden])) .exam-identity{display:none!important}
+ .ready-panel{padding:22px;border:1px solid var(--exam-line);background:#fff;border-radius:18px}
+ .ready-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:20px}
+ .ready-intro h2{font-size:clamp(20px,3vw,28px);letter-spacing:-.6px;margin:0 0 4px}
+ .ready-intro p,.ready-muted,.ready-status{color:var(--exam-muted);font-size:13px;margin:0}
+ .ready-mark{width:56px;height:56px;border-radius:17px;background:#f0eafa;color:var(--exam-accent);font-size:34px;display:grid;place-items:center;flex-shrink:0}
+ .ready-filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+ .ready-results-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 10px}
+ .ready-results-head strong{font-size:15px}
+ .ready-status{margin-bottom:10px}
+ .ready-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .ready-item{margin:0;min-width:0;border-radius:16px;border:1px solid var(--exam-line);padding:18px}
+ .ready-item h3{margin:12px 0 2px;line-height:1.35}
+ .ready-item p{white-space:normal;margin:3px 0 10px}
+ .ready-item-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+ .ready-item-meta span{background:#f0eafa;color:#5930a8;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:650}
+ .ready-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+ .ready-actions button{font-size:12px;flex:1 1 130px;white-space:normal;min-width:0}
+ .ready-empty{grid-column:1/-1;background:white;border:1px dashed #ded4ee;border-radius:16px;text-align:center;padding:38px 15px;color:var(--exam-ink)}
+ .ready-empty-icon{font-size:32px;color:#8463ba}
+ .ready-empty h3{margin:8px 0}
+ .ready-empty p{color:var(--exam-muted);font-size:13px;margin:0}
+ @media(max-width:600px){.ready-grid{grid-template-columns:1fr}.ready-filters{grid-template-columns:1fr}.ready-panel{padding:16px}.exam-toolbar{flex-wrap:wrap;gap:8px}#examReadyShortcut{margin-left:0}}
+}
