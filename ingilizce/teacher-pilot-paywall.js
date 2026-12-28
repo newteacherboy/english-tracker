@@ -43,11 +43,15 @@
   };
   const offerFor=p=>plans.find(o=>o.basePlanId===p&&!o.offerId)||plans.find(o=>o.basePlanId===p);
   const priceFor=p=>offerFor(p)?.phases?.filter(x=>Number(x.micros)>0).at(-1)?.price||'';
+  const webPriceFor=p=>{
+   const catalog=status?.teacherWebPrices,amount=catalog?.prices?.[p];
+   return catalog?.source==='google_play'&&catalog.region==='TR'&&catalog.currency==='TRY'&&typeof amount==='number'&&Number.isFinite(amount)&&amount>0?amount.toLocaleString('tr-TR',{maximumFractionDigits:2})+' TL':'Güncel fiyat mağazada';
+  };
   const storeReady=()=>Boolean(status?.pilot&&status?.canBuy&&status?.accountRef&&plugin()&&(platform!=='android'||status.teacherGoogleReady===true));
   const available=p=>storeReady()&&Boolean(priceFor(p));
   const update=async()=>{
-    status=await req('status');plans=[];
-    if(!native){message='Bu web önizlemesinde ödeme yapılamaz. Satın alma mobil uygulamadan yapılır.';return;}
+    status=await req('status',native?{}:{includeTeacherWebPrices:true});plans=[];
+    if(!native){message='Türkiye Google Play liste fiyatı; App Store veya mağaza teklifleri farklı olabilir. Satın alma mobil uygulamadan yapılır.';return;}
     if(!plugin()){message='Bu uygulama sürümünde mağaza bağlantısı bulunamadı.';return;}
     if(platform==='android'&&!status.teacherGoogleReady){message='Google Play ödeme doğrulama servisine erişilemedi; satın alma güvenlik nedeniyle kapalı.';return;}
     const result=await plugin().getProducts({ids:[product]});
@@ -86,7 +90,7 @@
    if(!active())return;const view=el('section',null,'dm-tp-paywall'),css=el('style',style),back=btn('‹ İçerik Oluştur',()=>{closed=true;onBack()});
    const hero=el('section',null,'dm-tp-hero');hero.append(el('small','ÖĞRETMEN PİLOTU'),el('h1','Öğretmen Premium Pro'),el('p','Mevcut ücretsiz öğretmen araçların ücretsiz kalır. Yeni özellikleri öğretmen panelinde keşfet.'));
    const plansEl=el('div',null,'dm-tp-plans');
-   for(const p of ['aylik','yillik']){const choice=el('button');choice.type='button';choice.setAttribute('aria-pressed',String(period===p));choice.disabled=busy;choice.onclick=()=>{period=p;paint()};choice.append(el('span',p==='aylik'?'Aylık':'Yıllık'),el('strong',priceFor(p)||(!native?(p==='aylik'?'199–199,99 TL':'1.699 TL'):'Mağaza bekleniyor')),el('small',p==='aylik'?'Her ay yenilenir':'Her yıl yenilenir'));plansEl.append(choice)}
+   for(const p of ['aylik','yillik']){const choice=el('button');choice.type='button';choice.setAttribute('aria-pressed',String(period===p));choice.disabled=busy;choice.onclick=()=>{period=p;paint()};choice.append(el('span',p==='aylik'?'Aylık':'Yıllık'),el('strong',priceFor(p)||(!native?webPriceFor(p):'Mağaza bekleniyor')),el('small',p==='aylik'?'Her ay yenilenir':'Her yıl yenilenir'));plansEl.append(choice)}
    const cta=btn(status?.purchasePlan==='premium_pro'?'Mağaza aboneliğin etkin':busy?'İşleniyor…':'Mağazada satın al',buy);cta.disabled=busy||!available(period)||status?.purchasePlan==='premium_pro';
    const rs=btn('Satın alımları geri yükle',restore);rs.disabled=busy||!native||!plugin()||!status?.pilot;
    const refresh=btn('Mağaza durumunu yenile',reload);refresh.disabled=busy;
