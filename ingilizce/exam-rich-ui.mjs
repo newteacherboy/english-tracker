@@ -125,6 +125,7 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
     window.DMTeacherFiles.save(blob,name,{share:method==='share',valid:validFile}).then(msg=>{if(validFile())outputStatus.textContent=msg},e=>{if(validFile())outputStatus.textContent=e.message});
     return;
    }
+   if(method==='download'&&name.endsWith('.pdf'))method=pdfDownloadMethod(outputHost(),blob,name);
    const result=deliverRichFile(outputHost(),blob,name,method);
    outputStatus.textContent=method==='share'?'PDF hazır. Açılan cihaz menüsünden kaydedebilir veya paylaşabilirsiniz.':'İndirme başlatıldı.';
    if(result?.catch)result.catch(e=>{if(ticket===revision&&isAuthorized())outputStatus.textContent=e?.name==='AbortError'?'Paylaşım iptal edildi. PDF hazır.':'Paylaşım açılamadı. Tekrar deneyin.';});
