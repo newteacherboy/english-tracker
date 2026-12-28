@@ -6,7 +6,7 @@ let errors=[],paid=false,ad=false,verified=false,feature;
 page.on('pageerror',e=>{console.error(e.message.slice(0,150));errors.push(e.message)});
 await page.route('**/*',async r=>{
  const req=r.request(),u=new URL(req.url()),p=u.pathname.slice(1);
- if(p==='')return r.fulfill({contentType:'text/html',body:'<body></body>'});
+ if(p==='')return r.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><meta charset=utf-8><body></body>'});
  if(req.method()==='OPTIONS')return r.fulfill({headers:{'access-control-allow-origin':'*','access-control-allow-methods':'POST','access-control-allow-headers':'apikey,authorization,content-type'}});
  if(p.includes('rpc/')){
   const a=req.postDataJSON();
@@ -14,7 +14,7 @@ await page.route('**/*',async r=>{
   return r.fulfill({headers:{'access-control-allow-origin':'*'},json:{ok:true,allowed:true,paid,ads:true,ad:ad?'test-ad':null,left:{exam:0,homework:0,certificate:0,...(verified?{[feature]:1}:{})},items:[]}});
  }
  if(p.endsWith('.json'))return r.fulfill({json:{academicYear:'2026',plans:[{grade:5,title:'Ders',id:'g5',typeLabel:'MEB',weeks:[{dateLabel:'Aralık',start:'2026-10-10',end:'2027-02-05',weekNo:1,theme:'Family',outcomes:['E.5.1 Example'],notebookSummary:'SECRET'}]}]}});
- if(fs.existsSync('ingilizce/'+p))return r.fulfill({path:'ingilizce/'+p});
+ if(fs.existsSync('ingilizce/'+p))return r.fulfill({path:'ingilizce/'+p,...(p.endsWith('.js')?{contentType:'text/javascript; charset=utf-8'}:{})});
  return r.fulfill({body:'',contentType:p.endsWith('.css')?'text/css':'text/javascript'});
 });
 await page.goto('https://example.test/');
