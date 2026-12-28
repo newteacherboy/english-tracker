@@ -38,3 +38,17 @@ test('Custom written PDF renders rich student sheet and answer key separately',a
  assert.ok(keyDraw.some(t=>t.includes('Değerlendirme ölçütü')));
  assert.ok(studentDraw.includes('dijimedu.com - AppStore/Playstore'));
 });
+
+
+test('English and Turkish scoring language stays teacher-only in PDF and Word',async()=>{
+ const {buildRichDocx}=await import('../ingilizce/exam-rich-word.mjs');
+ for(const lang of ['tr','en']){
+  const opts={...selected,keyLanguage:lang},a=[],b=[];
+  await buildRichPdf(bank,opts,{},false,{createCanvas:mockCanvas(a)});await buildRichPdf(bank,opts,{},true,{createCanvas:mockCanvas(b)});
+  const phrase=lang==='en'?'Full credit':'tam puan';
+  assert(b.some(t=>t.includes(phrase)));assert(!a.some(t=>t.includes(phrase)));
+  const teacher=await buildRichDocx(bank,opts,{},true).text(),student=await buildRichDocx(bank,opts,{},false).text();
+  assert(teacher.includes(phrase));assert(!student.includes(phrase));assert(!student.includes('KEY_SECRET'));
+ }
+});
+

@@ -1,0 +1,26 @@
+name: Written exam studio
+on:
+  pull_request:
+    paths:
+      - 'ingilizce/exam-rich-*.mjs'
+      - 'ingilizce/exam-dashboard.css'
+      - 'ingilizce/teacher-exam.html'
+      - 'tests/exam-rich-*.test.mjs'
+      - 'tests/exam-studio-browser.cjs'
+      - '.github/workflows/exam-studio.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test tests/exam-rich-*.test.mjs
+      - run: npm install --prefix /tmp/exam-studio playwright@1.62.1
+      - run: /tmp/exam-studio/node_modules/.bin/playwright install --with-deps chromium
+      - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/exam-studio-browser.cjs

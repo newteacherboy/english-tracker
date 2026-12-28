@@ -135,6 +135,7 @@ function mixPlan(bank,selection){
 }
 export function bookletMixCapacity(bank,selection){return mixPlan(bank,selection).capacity;}
 export function selectBooklet(bank,selection){
+ if(selection.slotChoices!==undefined||selection.slotEdits!==undefined){if(!['A','B'].includes(selection.version))fail('Invalid selection');return configuredBooklet(bank,selection);}
  if(selection.mix===undefined)return selectAuthoredBooklet(bank,selection);
  if(!['A','B'].includes(selection.version))fail('Invalid selection');
  const {a,b,slots,capacity}=mixPlan(bank,selection);
@@ -160,5 +161,159 @@ export function studentProjection(group) {
  const g=validateGroup(group);
  return {id:g.id,grade:g.grade,code:g.code,version:g.version,level:g.level,points:g.points,title:g.title,kind:g.kind,source:g.source.type==='text'?{type:'text',text:g.source.text}:g.source.type==='cards'?{type:'cards',cards:g.source.cards}:g.source.type==='table'?{type:'table',head:g.source.head,rows:g.source.rows}:{type:'images',ids:g.source.ids,context:g.source.context},
  ...(g.responseLines===undefined?{}:{responseLines:g.responseLines}),items:g.items.map(({prompt,points})=>({prompt,points}))};
+}
+
+
+
+// Slot choices always replace a complementary pair, never change the blueprint,
+// per-item weights or total. All generated alternatives originate in the
+// authorized bank; manual wording is explicitly distinguished from reviewed items.
+export const templateLabel=g=>({read:'Okuduğunu anlama',scan:'Bilgi bulma',grammar:'Dil kullanımı',tablefill:'Tablo tamamlama',write:'Yazma',listen:'Dinleme'}[g.kind]+' · '+({text:'Metin',cards:'Kartlar',table:'Tablo',images:'Görsel'}[g.source.type]));
+const scoreShape=g=>JSON.stringify([g.code,g.points,g.items.map(i=>i.points)]);
+const pairShape=g=>JSON.stringify([scoreShape(g),g.kind,g.responseLines??null]);
+const idVisible=g=>JSON.stringify([g.title,g.kind,g.source,g.items.map(i=>i.prompt)]);
+const withoutOverrides=({slotChoices,slotEdits,keyLanguage,...selection})=>selection;
+function basePair(bank,selection){
+ const base=withoutOverrides(selection);
+ return {a:selectBooklet(bank,{...base,version:'A'}),b:selectBooklet(bank,{...base,version:'B'})};
+}
+function candidatePairs(bank,selection,index,base){
+ const a0=base.a[index],b0=base.b[index];if(!a0||!b0)fail('Geçersiz soru sırası');
+ const result=[],seen=new Set();
+ function add(a,b){
+  if(!a||!b||scoreShape(a)!==scoreShape(a0)||scoreShape(b)!==scoreShape(b0)||a.level!==b.level||pairShape(a)!==pairShape(b)||idVisible(a)===idVisible(b)||a.id===b.id)return;
+  if([a,b].some(g=>g.source.type==='images'&&g.source.ids.some(id=>!Object.hasOwn(bank.imageSheet?.assets||{},id))))return;
+  const id=JSON.stringify([a.id,b.id]);if(!seen.has(id)){seen.add(id);result.push({id,a:{...a,version:'A'},b:{...b,version:'B'},level:a.level,label:templateLabel(a)});}
+ }
+ // Baseline may have different response-space geometry. It stays valid as the
+ // original reviewed pair, but is not treated as an interchangeable alternative.
+ const defaultId=JSON.stringify([a0.id,b0.id]);
+ result.push({id:defaultId,a:a0,b:b0,level:a0.level,label:templateLabel(a0)});seen.add(defaultId);
+ add(b0,a0);
+ for(const level of ['Kolay','Orta','Zor']){
+  let a,b;
+  try{a=selectAuthoredBooklet(bank,{...withoutOverrides(selection),level,version:'A'});b=selectAuthoredBooklet(bank,{...withoutOverrides(selection),level,version:'B'});}catch{}
+  if(a&&b)for(let i=0;i<a.length;i++){add(a[i],b[i]);add(b[i],a[i]);}
+ }
+ // Additional authored alternatives, not just the first of each outcome.
+ const scoped=bank.scenarioSpecificGrades?.includes(selection.grade)||!bank.scenarios;
+ const matches=g=>g.grade===selection.grade&&g.code===a0.code&&(!scoped||!bank.scenarios||g.scenario===selection.scenario);
+ const normalize=g=>{
+  if(scoreShape(g)===scoreShape(a0))return g;
+  if(scoped||g.items.length!==4||a0.items.length!==4||new Set(a0.items.map(x=>x.points)).size!==1)return g;
+  const per=a0.items[0].points;
+  return validateGroup({...g,points:4*per,items:g.items.map(item=>({...item,points:per,
+   answer:g.kind==='write'?item.answer.replace(/\b[35]:/g,m=>(m==='5:'?per:Math.min(per-1,Math.round(per*3/5)))+':'):item.answer}))});
+ };
+ const pool=bank.groups.filter(matches).map(validateGroup).map(normalize);
+ for(const a of pool.filter(g=>g.version==='A'))for(const b of pool.filter(g=>g.version==='B')){
+  add(a,b);add(b,a);
+ }
+ return result;
+}
+function resolvePairs(bank,selection){
+ const base=basePair(bank,selection),choices=selection.slotChoices??{};
+ if(!choices||typeof choices!=='object'||Array.isArray(choices)||Object.keys(choices).some(k=>!/^\d+$/.test(k)||+k>=base.a.length||String(+k)!==k))fail('Geçersiz soru seçimleri');
+ const pairs=base.a.map((a,i)=>{
+  if(!Object.hasOwn(choices,i))return {a,b:base.b[i],id:JSON.stringify([a.id,base.b[i].id])};
+  const found=candidatePairs(bank,selection,i,base).find(p=>p.id===choices[i]);if(!found)fail('Bu soru kalıbı artık uygun değil');return found;
+ });
+ const ids=pairs.flatMap(p=>[p.a.id,p.b.id]);
+ if(new Set(ids).size!==ids.length)fail('A/B kitapçıklarında aynı soru tekrar edemez');
+ return {base,pairs};
+}
+export function slotOptions(bank,selection,index){
+ const {base,pairs}=resolvePairs(bank,selection);
+ const used=new Set(pairs.flatMap((p,i)=>i===index?[]:[p.a.id,p.b.id]));
+ return candidatePairs(bank,selection,index,base).filter(p=>!used.has(p.a.id)&&!used.has(p.b.id)).map(p=>({id:p.id,level:p.level,label:p.label,title:p.a.title,active:p.id===pairs[index]?.id}));
+}
+function applySlotEdits(group,edit){
+ if(!edit)return group;
+ if(typeof edit!=='object'||Array.isArray(edit)||!Array.isArray(edit.items)||edit.items.length!==group.items.length)fail('Geçersiz soru düzenlemesi');
+ const next={...group,title:edit.title,items:group.items.map((a,i)=>({...a,prompt:edit.items[i].prompt,answer:edit.items[i].answer}))};
+ if(group.source.type==='text')next.source={...group.source,text:edit.text};
+ if(group.kind==='write')next.model=edit.model;
+ return validateGroup(next);
+}
+function configuredBooklet(bank,selection){
+ const {pairs}=resolvePairs(bank,selection);
+ const edits=selection.slotEdits??{};
+ if(!edits||typeof edits!=='object'||Array.isArray(edits)||Object.keys(edits).some(k=>!/^([AB]):(0|[1-9]\d*)$/.test(k)||+k.split(':')[1]>=pairs.length))fail('Geçersiz soru düzenlemeleri');
+ const forms={A:[],B:[]};
+ for(const [i,pair] of pairs.entries())for(const v of ['A','B']){
+  const group=v==='A'?pair.a:pair.b,edit=edits[v+':'+i];
+  if(edit&&edit.id!==group.id)fail('Düzenleme başka bir soruya ait');
+  forms[v].push(applySlotEdits(group,edit));
+ }
+ // Never permit a manual edit to duplicate the other booklet's exact visible question.
+ if(Object.keys(edits).length){
+  const all=[...forms.A,...forms.B];
+  for(const [i,g] of all.entries())if(Object.hasOwn(edits,(i<forms.A.length?'A:':'B:')+(i%forms.A.length))&&all.some((other,j)=>j!==i&&idVisible(other)===idVisible(g)))fail('Düzenlenen soru başka bir soruyla aynı olamaz');
+ }
+ return forms[selection.version];
+}
+export function scoringLines(group,language='tr'){
+ const en=language==='en';
+ // Preserve authored answer/criterion verbatim; do not pretend to translate it.
+ return group.items.map((item,i)=>{
+  const n=item.points,mark=String.fromCharCode(97+i)+') ';
+  const expected=group.kind==='write'?(en?'Criterion: ':'Ölçüt: ')+item.prompt+' — ':mark;
+  const rule=group.kind==='write'?(en?'Apply the supplied criterion and any partial-credit rule; no credit if unmet.':'Belirtilen ölçütü ve varsa kısmi puan kuralını uygulayın; ölçüt karşılanmazsa 0 puan.'):
+   (en?'Full credit for the expected or equivalent correct response; 0 if incorrect or blank. Follow any explicit partial-credit rule.':'Beklenen veya anlamca eşdeğer doğru yanıta tam puan; yanlış/boş 0. Varsa belirtilen kısmi puan kuralını uygulayın.');
+  return expected+item.answer+' ['+n+(en?' points':' puan')+']\n'+rule;
+ });
+}
+export function scoringIntro(language='tr'){
+ return language==='en'?'Scoring guide • Assess each item against its expected answer or criterion. Accept equivalent correct responses. Do not exceed the stated points.':'Puanlama anahtarı • Her alt maddeyi beklenen cevap veya ölçüte göre değerlendirin. Eşdeğer doğru cevapları kabul edin. Belirtilen puanı aşmayın.';
+}
+
+// Original authoring scaffolds, not pre-approved answer-bank content. The
+// teacher fills the missing information and expected answers before saving.
+const authoringStems={
+ read:[
+  ['Ayrıntıyı bul','According to the text, what is [detail]?'],
+  ['Neden-sonuç','Why does [person] [action]? Support your answer with information from the text.'],
+  ['Karşılaştırma','How are [person A] and [person B] different in the text?'],
+  ['Ana fikir','What is the main idea of the section about [topic]?'],
+  ['Kanıt gösterme','What can you learn about [topic]? Give one detail from the text.']
+ ],
+ scan:[
+  ['Bilgi bulma','Find [information] in the source. Write the answer.'],
+  ['Zaman bilgisi','When does [event] take place?'],
+  ['Yer bilgisi','Where can you find [item or activity]?'],
+  ['Sayı ve miktar','How many [items] are shown?'],
+  ['Hızlı eşleştirme','Which [person or entry] matches [description]?']
+ ],
+ grammar:[
+  ['Bağlamda tamamlama','Complete the statement with the correct form of [target word]: [sentence].'],
+  ['Soru oluşturma','Write a question to ask about [information] using [target structure].'],
+  ['Cümleyi yeniden kurma','Rewrite [sentence] using [target structure] without changing its meaning.'],
+  ['Hata düzeltme','Correct the error in [sentence].'],
+  ['Kısa yanıt','Respond to [situation] using [target structure].']
+ ],
+ tablefill:[
+  ['Tablodan ayrıntı','Find the missing [information] for [row].'],
+  ['Zaman çizelgesi','Complete the entry for [time or event].'],
+  ['Karşılaştırmalı tablo','Complete the missing information for [category].'],
+  ['Günlük plan','Write the missing [activity] in the plan.'],
+  ['Bilgi aktarımı','Use the source to complete [field].']
+ ],
+ write:[
+  ['Kısa mesaj','Write a short message about [topic].'],
+  ['Günlük','Write a diary entry describing [event or routine].'],
+  ['E-posta','Write an email to [recipient] about [purpose].'],
+  ['Betimleme','Describe [person, place or object] using the details in the source.'],
+  ['Plan ve davet','Write a plan or invitation for [event] with the required details.']
+ ],
+ listen:[
+  ['Ayrıntı','Listen and identify [detail] mentioned in the recording.'],
+  ['Sıralama','Listen and write the order of [events].'],
+  ['Kişi ve eylem','Who [action] in the recording?'],
+  ['Zaman ve yer','When or where does [event] happen?'],
+  ['Ana fikir','What is the speaker talking about in the section about [topic]?']
+ ]
+};
+export function authoringTemplates(group){
+ validateGroup(group);return (authoringStems[group.kind]||[]).map(([label,stem],i)=>({id:String(i),label,stem}));
 }
 

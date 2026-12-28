@@ -1,6 +1,6 @@
 // Styled OOXML Word (.docx) builders matching exam-rich-pdf.mjs A4 visual layout.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel} from './exam-rich-core.mjs?v=24';
-import {validateAtlas} from './exam-rich-ui.mjs?v=24';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=28';
+import {validateAtlas} from './exam-rich-ui.mjs?v=28';
 import {EXAM_FOOTER_TEXT,examPapiBytes,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const enc=new TextEncoder();
@@ -147,11 +147,12 @@ export function buildRichDocx(bank,selection,identity={},key=false){
  }
 
  let content=docHeader({
-  title:selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?' — CEVAP ANAHTARI':''),
+  title:selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?(selection.keyLanguage==='en'?' — ANSWER KEY':' — CEVAP ANAHTARI'):''),
   subtitle:'2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version+bookletSetLabel(selection),
   school:identity.school,
   author:identity.author,
   key,
+  keyNote:scoringIntro(selection.keyLanguage),
   compact
  });
 
@@ -160,9 +161,9 @@ export function buildRichDocx(bank,selection,identity={},key=false){
   let body=questionBanner((i+1)+'. '+g.title,(key?'':'___ / ')+g.points+' pt');
   if(key){
    body+=p(g.code,{size:18,bold:true,color:BRAND,after:55});
-   if(g.teacherScript)body+=boxCard(p('Öğretmen okuma metni (öğrenciye verilmez): '+g.teacherScript,{size:19,color:INK,after:0}));
-   body+=g.items.map((a,j)=>p((g.kind==='write'?a.prompt+': ':g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.answer+' ['+a.points+' pt]',{size:itemSz,after:55})).join('');
-   if(g.model)body+=boxCard(p('Örnek yanıt: '+g.model,{size:20,color:INK,after:0}),{fill:TINT});
+   if(g.teacherScript)body+=boxCard(p((selection.keyLanguage==='en'?'Teacher script (do not distribute): ':'Öğretmen okuma metni (öğrenciye verilmez): ')+g.teacherScript,{size:19,color:INK,after:0}));
+   body+=scoringLines(g,selection.keyLanguage).map(t=>p(t,{size:itemSz,after:55})).join('');
+   if(g.model)body+=boxCard(p((selection.keyLanguage==='en'?'Sample response: ':'Örnek yanıt: ')+g.model,{size:20,color:INK,after:0}),{fill:TINT});
   }else{
    body+=source(g.source);
    if(g.kind==='write'){
@@ -259,3 +260,4 @@ function brandedPackage(content,bytes){
  if(bytes)files['word/media/atlas.png']=bytes;
  return zip(files);
 }
+

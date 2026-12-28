@@ -1,7 +1,7 @@
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel} from './exam-rich-core.mjs?v=24';
-import {validateAtlas} from './exam-rich-ui.mjs?v=24';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=28';
+import {validateAtlas} from './exam-rich-ui.mjs?v=28';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
@@ -101,7 +101,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   canvas=createCanvas(Math.round(W*scale),Math.round(H*scale));ctx=canvas.getContext('2d');
   if(!ctx)throw Error('PDF çizim alanı açılamadı.');
   ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);y=M;
-  if(!first){textLine(selection.grade+'. sınıf · '+selection.version+bookletSetLabel(selection)+(key?' · Cevap anahtarı':''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
+  if(!first){textLine(selection.grade+'. sınıf · '+selection.version+bookletSetLabel(selection)+(key?(selection.keyLanguage==='en'?' · Answer key':' · Cevap anahtarı'):''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
  }
  function place(b){
   if(y+b.h>BOTTOM)start();
@@ -110,11 +110,11 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
  }
  function placeAll(bs){bs.forEach(place);}
  start(true);
- placeAll(para(selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?' — CEVAP ANAHTARI':''),{size:compact?13:15,bold:true,gap:4}));
+ placeAll(para(selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?(selection.keyLanguage==='en'?' — ANSWER KEY':' — CEVAP ANAHTARI'):''),{size:compact?13:15,bold:true,gap:4}));
  placeAll(para('2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version+bookletSetLabel(selection),{size:10,gap:6}));
  placeAll(para(identity.school||'Okul: ...................................................................',{size:10,gap:4}));
  if(identity.author)placeAll(para('Öğretmen: '+identity.author,{size:10,gap:4}));
- if(key)placeAll(para('Eşdeğer doğru cevaplar kabul edilir. Alt madde puanları belirtilmiştir.',{size:10,gap:8}));
+ if(key)placeAll(para(scoringIntro(selection.keyLanguage),{size:10,gap:8}));
  else{
   placeAll(para('Adı Soyadı: ..............................................  Sınıf / Şube: .............  No: .............',{size:10,gap:7}));
   place(block(22,top=>{rect(W-M-120,top,120,20,TINT);textLine('Toplam: ___ / 100',W-M-112,top+5,10,true);}));
@@ -125,7 +125,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   const lines=wrap((i+1)+'. '+g.title,CW-86,11.5,true),hh=lines.length*15.4+12;
   const head=[block(hh,top=>{rect(M,top,CW,hh-4,TINT);lines.forEach((line,j)=>textLine(line,M+6,top+4+j*15.4,11.5,true));textLine((key?'':'___ / ')+g.points+' pt',W-M-69,top+5,10,true);})];
   let body;
-  if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para('Öğretmen okuma metni (öğrenciye verilmez): '+g.teacherScript):[]),...g.items.flatMap((a,j)=>para((g.kind==='write'?a.prompt+': ':g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.answer+' ['+a.points+' pt]')), ...(g.model?para('Örnek yanıt: '+g.model,{pad:5,fill:TINT}):[])];
+  if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para((selection.keyLanguage==='en'?'Teacher script (do not distribute): ':'Öğretmen okuma metni (öğrenciye verilmez): ')+g.teacherScript):[]),...scoringLines(g,selection.keyLanguage).flatMap(t=>para(t)), ...(g.model?para((selection.keyLanguage==='en'?'Sample response: ':'Örnek yanıt: ')+g.model,{pad:5,fill:TINT}):[])];
   else{
    body=source(g.source);
    if(g.kind==='write')body.push(...g.items.flatMap(a=>para('• '+a.prompt+' ['+a.points+' pt]',{size:10,gap:2})),...blank(g.responseLines||5));
@@ -280,3 +280,4 @@ export async function buildCustomWrittenPdf(spec,{createCanvas=browserCanvas,loa
  }
  finish();return encodeJpegPdf(pages);
 }
+

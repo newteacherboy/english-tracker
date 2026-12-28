@@ -210,3 +210,27 @@
 #richPilot .rich-level-field{grid-column:1/-1;display:grid;gap:7px;min-width:0;background:#f8f7fb;border:1px solid var(--exam-line);border-radius:13px;padding:12px}
 #richPilot .rich-level-field select{width:100%;min-height:48px}
 #richPilot .level-help{font-size:12px;line-height:1.45;color:var(--exam-muted);margin:0}
+
+
+/* Question studio: independent step, readable controls and bounded editing. */
+.rich-question-stage{display:grid;gap:16px;padding:16px;background:#fff;border:1px solid #dce6e5;border-radius:16px;color:#243d40}
+.rich-question-stage[hidden],.key-language-label[hidden]{display:none!important}
+.rich-question-note{margin:0;font-size:.9rem;color:#52686b;line-height:1.5}
+.rich-question-list{display:grid;gap:14px}
+.rich-slot{border:1px solid #cbdcdb;border-radius:12px;padding:14px;display:grid;gap:12px}
+.rich-slot-heading{display:flex;gap:10px;align-items:flex-start;justify-content:space-between}
+.rich-slot-heading small{display:block;margin-top:5px;color:#52686b}
+.rich-slot-options,.rich-slot-actions{display:flex;gap:10px;flex-wrap:wrap}
+.rich-slot-options label{flex:1;min-width:145px}
+.rich-slot label,.rich-question-stage>label,.key-language-label{display:grid;gap:5px;font-weight:600}
+.rich-slot select,.rich-slot input,.rich-slot textarea,.editor-version,.key-language{box-sizing:border-box;max-width:100%;width:100%;padding:9px;border:1px solid #b8cecc;border-radius:8px;background:#fff;color:#203b3c}
+.rich-slot textarea{min-height:70px;resize:vertical;font:inherit}
+.rich-slot fieldset{border:1px solid #dce6e5;border-radius:8px;padding:10px;min-width:0;margin:8px 0}
+.rich-slot details{border-top:1px solid #e0e8e7;padding-top:9px}
+.rich-slot summary{cursor:pointer;font-weight:600}
+.rich-slot-preview{white-space:pre-wrap;overflow-wrap:anywhere;background:#f3f7f6;padding:10px;border-radius:8px;margin:0;line-height:1.5}
+.rich-slot ol{margin:0;padding-left:20px}
+.rich-slot button,.back-settings,.back-questions{border:1px solid #b7cbca;border-radius:8px;background:#fff;color:#1e6262;padding:8px 12px;cursor:pointer}
+.rich-slot button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:500px){.rich-question-stage{padding:10px}.rich-slot-heading{flex-wrap:wrap}.rich-steps{flex-wrap:wrap}.rich-slot-options label{min-width:100%}}
+
