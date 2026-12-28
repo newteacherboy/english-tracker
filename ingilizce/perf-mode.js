@@ -67,6 +67,7 @@
   try { disabledByUser = localStorage.getItem('dm_perf_mode') === 'off'; } catch {}
   const desktopBrowser = !isMobileBrowser && /Windows|Linux|Macintosh|CrOS/i.test(ua);
   const browserMode = !disabledByUser && desktopBrowser;
+  const lightRendering = browserMode || (isAndroid && !disabledByUser);
   if (browserMode) docEl.classList.add('dm-browser-game-perf');
 
   if (desktopBrowser) {
@@ -205,7 +206,8 @@
         gameObserver.observe(el, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
       }
     }
-    const next = browserMode ? detectBrowserGame() : detectGamePlaying();
+    const next = browserMode ? detectBrowserGame() :
+      detectGamePlaying() || (lightRendering && detectBrowserGame());
     if (next === gamePlaying) return;
     gamePlaying = next;
     docEl.classList.toggle('dm-game-playing', next);
@@ -223,7 +225,7 @@
     // Yalnizca body'nin dogrudan cocuklari (subtree:false!) ve class degisimleri izlenir -> sifir reflow maliyeti.
     new MutationObserver(scheduleSync).observe(document.body, { childList: true });
     new MutationObserver(scheduleSync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
-    if (browserMode) {
+    if (lightRendering) {
       gameObserver = new MutationObserver(scheduleSync);
     } else {
       for (const id of STATIC_GAME_IDS) {
@@ -247,10 +249,11 @@
     isMobile,
     isLowEnd,
     browserMode,
+    lightRendering,
     maxDpr,
     gameDpr,
     isGamePlaying: () => gamePlaying,
-    pausePortalUpdates: () => (browserMode && gamePlaying) || docEl.classList.contains("dm-board-presenting"),
+    pausePortalUpdates: () => (lightRendering && gamePlaying) || docEl.classList.contains("dm-board-presenting"),
     syncGameState: scheduleSync
   };
 })();

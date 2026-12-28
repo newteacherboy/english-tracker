@@ -110,7 +110,9 @@
   }
   function wallet(){
     const e=document.querySelector('[data-dm-energy]'),g=document.querySelector('[data-dm-gold]');
-    const p=progression(),level=document.querySelector('[data-dm-level]'),fill=document.querySelector('[data-dm-level-fill]');if(level)level.textContent=p.level;if(fill)fill.style.width=p.ratio*100+'%';
+    const p=progression(),level=document.querySelector('[data-dm-level]'),fill=document.querySelector('[data-dm-level-fill]');if(level&&level.textContent!==String(p.level))level.textContent=p.level;
+    const width=p.ratio*100+'%';
+    if(fill&&(!fill.style.width||Math.abs(parseFloat(fill.style.width)-p.ratio*100)>0.0001))fill.style.width=width;
     if(e&&typeof window.genelEnerjiKalan==='number'){const v=window.genelEnerjiKalan+'/'+(window.genelEnerjiMax||30);if(e.textContent!==v)e.textContent=v;}
     if(g&&typeof yo!=='undefined'&&yo){const v=String(yo.altin||0);if(g.textContent!==v)g.textContent=v;}
   }
@@ -118,5 +120,10 @@
   const tab=document.getElementById('tab-dunya');if(tab)new MutationObserver(sync).observe(tab,{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
 
   const avatar=document.getElementById('userAvatarLetter');if(avatar)new MutationObserver(profileAvatar).observe(avatar,{childList:true,subtree:true,characterData:true,attributes:true});
-  sync();setInterval(wallet,1000);
+  function tick(){
+    if(!document.hidden && tab?.classList.contains('active') && !window.dmPerf?.pausePortalUpdates?.())wallet();
+  }
+  document.addEventListener('visibilitychange',tick);
+  document.addEventListener('dm:game-playing',tick);
+  sync();setInterval(tick,1000);
 })();

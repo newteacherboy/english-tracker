@@ -56,6 +56,11 @@ function mount(canvas){
  function draw(ms){
   raf=0;
   if(!shouldAnimate())return;
+  // Idle motion only. Keep interactions and celebrations at display rate.
+  if(previous && mood==='idle' && window.dmPerf?.lightRendering &&
+     ms-previous < (1000/(window.dmPerf.isLowEnd ? 20 : 30))-1){
+   raf=requestAnimationFrame(draw);return;
+  }
   let dt=previous?Math.min((ms-previous)/1000,.08):0;previous=ms;time+=dt;
   let cap=dprCap(),w=Math.round(canvas.clientWidth*cap),h=Math.round(canvas.clientHeight*cap);
   if(!w||!h){raf=requestAnimationFrame(draw);return;}
