@@ -1,4 +1,4 @@
-// DijiMedu student games, galaxy shelves. The existing game launchers own all
+// DijiMedu student games, white swipeable shelves. The existing game launchers own all
 // account, quota, progression and server-clock checks.
 (() => {
  'use strict';
@@ -137,11 +137,26 @@
  }
  @media(hover:hover){.game:hover img{transform:scale(1.06)}}
  @container(min-width:680px){header .meter{display:flex}.game .art{border-radius:14px}.game .title{font-size:14px}}
+ 
+ :host,:host(.night){--accent:#713bc4;--ink:#17132a;--muted:#656175;--card:#fff;--edge:#e5e2eb;--base:#f7f6fa;--sky:#f1eafa;background:#fff}
+ header button{color:var(--ink)}
+ .filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:2px 0 clamp(8px,1.5cqh,14px);flex:none}
+ .filters button{border:1.5px solid var(--edge);white-space:nowrap;font-size:clamp(11px,3.2cqw,15px);height:clamp(29px,4.6cqh,40px);letter-spacing:-.02em}
+ .filters button[aria-pressed=true]{border-color:var(--accent)}
+ .shelf{background:#fff}.shelf+.shelf{border-top:1px solid var(--edge)}
+ .heading svg{filter:none}.heading:after{content:'Tümü ›';font-size:.65em;white-space:nowrap;color:var(--accent);letter-spacing:0}.heading[aria-expanded=true]:after{content:'‹ Dön'}
+ .tiles{--tile-gap:clamp(8px,2.1cqw,14px);gap:var(--tile-gap);overscroll-behavior-x:contain;touch-action:pan-x pan-y;scroll-snap-type:x proximity}
+ .tiles:not(.expanded) .game{width:calc((100% - 2 * var(--tile-gap))/3);flex:0 0 auto}
+ .game:after{display:none}.game .art,.game.vip .art{border:0;box-shadow:none;background:#eee9f7}
+ .shelf-launch .game .art{aspect-ratio:1/1}
+ .game .tag.new:after,.game .premium svg{animation:none}
+ .game .title{color:var(--ink)}
+ @container(min-width:680px){.tiles:not(.expanded) .game{width:calc((100% - 4 * var(--tile-gap))/5)}}
  </style>
  <main><header><button id="exit" aria-label="Oyunlardan çık" hidden>${svg('close')}</button><h1>Oyunlar</h1><span class="meter energy"></span><span class="meter gold"></span>
  <input type="search" aria-label="Oyun ara" placeholder="Oyun ara" hidden>
  ${['random','search','heart','tools'].map((id,i)=>'<button type="button" id="'+id+'" aria-label="'+['Rastgele oyna','Oyun ara','Favoriler','Filtrele ve sırala'][i]+'">'+svg(id)+'</button>').join('')}
- </header><div class="filters" role="group" aria-label="Oyun kategorileri">${categories.map(label=>'<button type="button">'+label+'</button>').join('')}</div>
+ </header><div class="filters" role="group" aria-label="Oyun kategorileri">${[['Tümü',0],['Günlük',2],['Premium',3],['Favoriler','fav']].map(([label,value])=>'<button type="button" data-filter="'+value+'" aria-pressed="false">'+label+'</button>').join('')}</div>
  <div class="cards"></div></main>
  <dialog aria-labelledby="gameTitle"><div class="art"></div><button class="close" aria-label="Kapat">${svg('close')}</button>
  <span class="pill"></span><h2 id="gameTitle"></h2><p class="desc"></p>
@@ -161,7 +176,7 @@
  #tab-aktiviteler.active[data-shelf-b]>dm-game-shelf{position:absolute!important;display:block!important;inset:0 0 var(--shelf-bottom)!important;z-index:1}
  #tab-aktiviteler.active[data-shelf-b]::before{display:none!important}
  #tab-aktiviteler.active[data-shelf-b]>.dc-focus-card,#tab-aktiviteler.active[data-shelf-b]>.dc-exit-btn{display:none!important}
- html body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler.active[data-shelf-b]{padding:0!important;border-top:0!important;overflow:hidden!important;background:#1d0b34!important}
+ html body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler.active[data-shelf-b]{padding:0!important;border-top:0!important;overflow:hidden!important;background:#fff!important}
  `;
  document.head.append(css);
  tab.append(mount);
@@ -193,7 +208,7 @@
    if(art)return art;
    const name=document.createElement('span');name.className='fallback';name.textContent=item.title.slice(0,1);return name;};
   if(!item.art)return fallback();
-  const img=document.createElement('img');img.alt='';img.onerror=()=>img.replaceWith(fallback());
+  const img=document.createElement('img');img.alt='';img.draggable=false;img.onerror=()=>img.replaceWith(fallback());
   if(item.art)img.src=item.art;
   img.style.objectPosition=align[item.id]||'center';
   return img;
@@ -202,8 +217,8 @@
   return sortOrder?items.sort((a,b)=>sortOrder*a.title.localeCompare(b.title,'tr')):items;
  }
  const groups=[
-  ['Son oynadıkların','history','#c47aff'],['Lansmanlar','rocket','#ff4969'],
-  ['Günlük haklar','clock','#3befe0'],['Premium Pro','crown','#ffd756'],['Ücretsiz oyunlar','pad','#89baff']
+  ['Son oynadıkların','history','#713bc4'],['Yeni oyunlar','rocket','#e91d63'],
+  ['Günlük haklar','clock','#009b8e'],['Premium Pro','crown','#d89a00'],['Ücretsiz oyunlar','pad','#3479ca']
  ];
  Object.assign(icons,{history:'M3 5v6h6M3 11a9 9 0 1 1 2 7M12 6v6l4 2',rocket:'M9 15 5 11l4-4 3 1Q16 2 22 2q0 6-6 10l1 3-4 4-4-4Zm-3 1-4 6 6-4m8-11 1 1',pad:'M6 6h12c4 0 6 15 2 13l-5-4H9l-5 4C0 21 2 6 6 6Zm1 3v4m-2-2h4m7-1h1m1 2h1'});
  const brief={'papi-zirve':'Zirve','papi-maden':'Maden','papi-rush':'Rush Express','papi-kristal':'Kristal','papi-okcu':'Okçu','papi-kusatma':'Kuşatma','papi-kelime-avi':'Balıkçı','papi-sapan':'Sapan','papi-vinc-operatoru':'Vinç','papiDalgaSorfuPremium':'Dalga Sörfü','kelimeGoluSolo':'Kelime Golü'};
@@ -313,25 +328,22 @@
  }
  function bucket(item){
   if(item.category===4)return 1;
-  if(recent.includes(item.id))return 0;
-  return item.category===2?2:item.category===3?3:4;
+   return item.category===2?2:item.category===3?3:4;
  }
  function draw(){
   const fragment=document.createDocumentFragment(),focused=root.activeElement?.dataset.game;
-  const split=mount.clientWidth>=610&&mount.clientHeight<=525;
-  const width=(cards.clientWidth||tab.clientWidth||360)/(split?2:1);
-  const cap=Math.max(5,Math.min(9,Math.floor(width/60)));
+  const scrollPositions=new Map([...cards.querySelectorAll('.shelf')].map(el=>[el.className,el.querySelector('.tiles').scrollLeft]));
   const items=visible();
   const lists=groups.map(()=>[]);
-  for(const item of items)lists[bucket(item)].push(item);
+  for(const item of items){lists[bucket(item)].push(item);if(item.category!==4&&recent.includes(item.id))lists[0].push(item)}
   // Keep the four shelves compact when only one or two free titles remain.
-  const shared=lists[4].length>0&&lists[4].length<=2&&lists[2].length>0;
+  const shared=!filter&&lists[4].length>0&&lists[4].length<=2&&lists[2].length>0;
   if(shared)lists[2].push(...lists[4].splice(0));
   if(!sortOrder)lists[0].sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   if(expanded>=0&&!lists[expanded].length)expanded=-1;
 
   const shelfKinds=['shelf-recent','shelf-launch','shelf-daily','shelf-premium','shelf-free'];
-  for(let n=0;n<lists.length;n++){
+  for(const n of [1,2,3,0,4]){
    const list=lists[n];if(!list.length||expanded>=0&&n!==expanded)continue;
    const [baseTitle,icon,glow]=groups[n];
    const title=n===2&&shared?'Günlük haklar ve ücretsizler':baseTitle;
@@ -339,7 +351,7 @@
    section.style.setProperty('--glow',glow);
    const heading=document.createElement('button');heading.type='button';heading.className='heading';
    heading.innerHTML=svg(icon);heading.append(expanded===n?'Tümüne dön · '+title:title);
-   if(expanded===n)heading.style.setProperty('--rotate','180deg');
+   heading.setAttribute('aria-expanded',String(expanded===n));
    heading.onclick=()=>{expanded=expanded===n?-1:n;cards.scrollTop=0;draw();cards.querySelector('.heading')?.focus({preventScroll:true})};
    const tiles=document.createElement('div');tiles.className='tiles'+(expanded===n?' expanded':'');
    for(const item of list){
@@ -365,6 +377,8 @@
   }
   cards.style.gridTemplateRows='';
   cards.replaceChildren(fragment);paintRights();
+  for(const el of cards.querySelectorAll('.shelf'))if(!el.querySelector('.tiles').classList.contains('expanded'))el.querySelector('.tiles').scrollLeft=scrollPositions.get(el.className)||0;
+  for(const b of $('.filters').children)b.setAttribute('aria-pressed',String(b.dataset.filter==='fav'?onlyFav:!onlyFav&&Number(b.dataset.filter)===filter));
   if(focused)[...cards.querySelectorAll('.game')].find(n=>n.dataset.game===focused)?.focus({preventScroll:true});
   $('#heart').setAttribute('aria-pressed',String(onlyFav));
   $('#tools').setAttribute('aria-pressed',String(!!sortOrder||!!filter));
@@ -445,7 +459,7 @@
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)options.close();
  };
  $('#apply').onclick=()=>{
-  expanded=-1;filter=Number($('#category').value);sortOrder=Number($('#sort').value);
+  expanded=-1;onlyFav=false;filter=Number($('#category').value);sortOrder=Number($('#sort').value);
   $('#tools').setAttribute('aria-pressed',String(!!sortOrder));
   options.close();cards.scrollTop=0;draw();
  };
@@ -455,13 +469,13 @@
   if(pool.length)open(pool[Math.floor(Math.random()*pool.length)].id);
   else window.yoToast?.('Bu seçimde oynanabilir oyun bulunamadı.');
  };
- [...$('.filters').children].forEach((b,i)=>b.onclick=()=>{filter=i;cards.scrollTop=0;draw()});
+ [...$('.filters').children].forEach(b=>b.onclick=()=>{expanded=-1;onlyFav=b.dataset.filter==='fav';filter=onlyFav?0:Number(b.dataset.filter);cards.scrollTop=0;draw()});
  let prevThemeColor=null;
  function setTopChrome(dark){
   try{
    const meta=document.querySelector('meta[name="theme-color"]');
    if(!meta)return;
-   if(dark){if(prevThemeColor===null)prevThemeColor=meta.content;meta.content='#1d0b34';}
+   if(dark){if(prevThemeColor===null)prevThemeColor=meta.content;meta.content='#ffffff';}
    else if(prevThemeColor!==null){meta.content=prevThemeColor;prevThemeColor=null;}
   }catch{}
  }
