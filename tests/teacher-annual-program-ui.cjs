@@ -52,5 +52,6 @@ const {chromium}=require('playwright');
    console.log('PASS annual plan navigation and reminder preferences '+viewport.width+'x'+viewport.height);
    await page.close();
   }
+  await require('./teacher-daily-ui.cjs')(browser);
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1;});

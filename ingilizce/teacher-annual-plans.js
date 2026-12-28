@@ -98,7 +98,7 @@
   // =========================================================================
   // MAIN STUDIO VIEW: window.DMAnnualPlansStudio
   // =========================================================================
-  global.DMAnnualPlansStudio = async function (root, { request, identityRequest, onBack, isOwner, account = "" }) {
+  global.DMAnnualPlansStudio = async function (root, { request, identityRequest, onBack, isOwner, account = "", free=false, upgrade }) {
     let closed = false;
     const active = () => !closed && root.isConnected && (!isOwner || isOwner());
 
@@ -176,7 +176,7 @@ header{gap:6px}header h1{font-size:21px}
     const meta = Object.assign({ school: '', teacher: '', principal: '', approvalDate: '14 / 09 / 2026' }, readJson(META_LS_KEY, {}));
     let prefs = Object.assign({ popup_enabled: false, push_enabled: false, notify_time: '08:00', schedule: [] }, readJson(PREFS_LS_KEY, {}));
 
-    if (identityRequest && (!meta.school || !meta.teacher)) {
+    if (!free && identityRequest && (!meta.school || !meta.teacher)) {
       identityRequest('get', {}).then(res => {
         const p = res?.profile || res?.identity || {};
         let ch = false;
@@ -208,6 +208,7 @@ header{gap:6px}header h1{font-size:21px}
     function syncNav(key){for(const b of ui.querySelectorAll('#nav button')){const selected=b.dataset.tab===key;b.classList.toggle('sel',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
     function restorePlanner(){if(!panel.hidden){screen=previous;panel.hidden=true;ui.querySelector('.app').hidden=false;host.style.flex='1';host.style.minHeight='';}syncNav('goals');root.scrollTop=0;}
     function openTool(next,notifications=false){
+      if(free&&next!=='downloads'){upgrade();return}
       if(panel.hidden)previous=screen;
       screen=next;ui.querySelector('.app').hidden=true;host.style.flex='0 0 auto';host.style.minHeight='0';panel.hidden=false;
       focusNotifications=notifications;
@@ -267,7 +268,7 @@ header{gap:6px}header h1{font-size:21px}
       function sub(el,t){let h=document.createElement('div');h.className='sub';h.textContent=t;el.append(h)}
       function search(x,placeholder,fn){let q=document.createElement('input');q.type='search';q.className='search';q.placeholder=placeholder;q.setAttribute('aria-label',placeholder);let z=document.createElement('div');x.append(q,z);q.oninput=()=>{z.replaceChildren();fn(z,q.value.trim().toLowerCase());if(!z.children.length)sub(z,'Sonuç bulunamadı.')};q.oninput()}
 
-      function calendar(){let x=modal('Hafta seç',1);btn(x,'Tatiller ve özel günler',()=>{$('sheet').close();openTool('calendar')},'link');btn(x,'Bu haftaya git',()=>select(state.p,current()),'link');search(x,'Hafta, tarih veya konu ara',(z,q)=>weeks().forEach((w,j)=>{if([num(w),w[3],topic(w),w[6]].join(' ').toLowerCase().includes(q))row(z,num(w)+' · '+w[3],topic(w),()=>select(state.p,j),state.done.includes(records[state.p].id+'-'+records[state.p].weeks[j].slot)?'check':'next',j===idx)}))}
+      function calendar(){let x=modal('Hafta seç',1);if(!free)btn(x,'Tatiller ve özel günler',()=>{$('sheet').close();openTool('calendar')},'link');btn(x,'Bu haftaya git',()=>select(state.p,current()),'link');search(x,'Hafta, tarih veya konu ara',(z,q)=>weeks().forEach((w,j)=>{if([num(w),w[3],topic(w),w[6]].join(' ').toLowerCase().includes(q))row(z,num(w)+' · '+w[3],topic(w),()=>select(state.p,j),state.done.includes(records[state.p].id+'-'+records[state.p].weeks[j].slot)?'check':'next',j===idx)}))}
       $('week').onclick=calendar;
       $('find').onclick=()=>{let x=modal('Konu ve kazanım ara');search(x,'Örn. Family Life, ENG.5.3',(z,q)=>{if(!q){sub(z,'Tüm planlarda konu, kelime veya kazanım kodu arayın.');return}data.forEach((p,j)=>p[2].forEach((w,k)=>{if([w[5],w[6],...w[7]].join(' ').toLowerCase().includes(q))row(z,name(j)+' · '+num(w),topic(w)+' · '+w[3],()=>select(j,k))}))})};
       
@@ -327,6 +328,20 @@ header{gap:6px}header h1{font-size:21px}
        ta.value=notes[id]||'';ta.placeholder='Bu haftaya ait notunuz';ta.setAttribute('aria-label','Haftalık not');
        fields.append(ta);
        btn(fields,'Notumu kaydet',()=>{if(ta.value.trim())notes[id]=ta.value.trim();else delete notes[id];writeJson(NOTES_LS_KEY,notes);toast('Not kaydedildi')},'link');
+      }
+      if(free){
+       $('summary').closest('section').hidden=true;
+       style.textContent+=' #done,#extra,#quick,#summary,.card[hidden]{display:none!important}';
+       ui.addEventListener('click',e=>{
+        const button=e.target.closest('button');
+        if(!button)return;
+        if(button.id==='pdf'){e.stopImmediatePropagation();openTool('downloads');return}
+        if(['star','done','copy','allcopy','notifyPrefs','find'].includes(button.id)||['calendar','program'].includes(button.dataset.tab)){
+         e.stopImmediatePropagation();upgrade();
+        }
+       },true);
+       for(const id of ['allcopy','notifyPrefs'])$(id).append(' · Pro');
+       $('goals').style.userSelect='none';
       }
       start();
       return ()=>{clearTimeout(timer);if($('sheet').open)$('sheet').close()};
@@ -450,7 +465,7 @@ header{gap:6px}header h1{font-size:21px}
       };
       fg.append(mk('Okul Adı', 'school'), mk('Öğretmen Adı Soyadı', 'teacher'), mk('Okul Müdürü Adı Soyadı', 'principal'), mk('Onay Tarihi (ör. 14 / 09 / 2026)', 'approvalDate'));
       mc.append(fg);
-      const details=el('details','dm-ap-card');details.append(el('summary','','Okul ve imza bilgileri'),mc);body.append(details);
+      const details=el('details','dm-ap-card');details.append(el('summary','','Okul ve imza bilgileri'),mc);if(!free)body.append(details);
 
       const strip = el('div', 'dm-ap-pills-wrap');strip.style.cssText='display:flex;flex-wrap:wrap;gap:6px';
       for (let g = 2; g <= 12; g++) {
@@ -467,9 +482,9 @@ header{gap:6px}header h1{font-size:21px}
         sub.style.cssText = 'font-size:12.5px;color:#665c85;margin-bottom:8px';
         const row = el('div', 'dm-ap-btn-row');
         const b1 = el('button', 'dm-ap-btn', '📄 Word (.docx) İndir');
-        b1.type = 'button'; b1.onclick = () => global.DMAnnualPlansExport?.downloadDocx(p, meta);
+        b1.type = 'button'; b1.onclick = () => global.DMAnnualPlansExport?.downloadDocx(p, free?{}:meta);
         const b2 = el('button', 'dm-ap-btn teal', '🖨️ Yazdır / PDF');
-        b2.type = 'button'; b2.onclick = () => global.DMAnnualPlansExport?.printPlan(p, meta);
+        b2.type = 'button'; b2.onclick = () => global.DMAnnualPlansExport?.printPlan(p, free?{}:meta);
         row.append(b1, b2);
         c.append(sub, row);
         body.append(c);

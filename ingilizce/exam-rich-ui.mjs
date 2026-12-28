@@ -124,14 +124,25 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
    if(result?.catch)result.catch(e=>{if(ticket===revision&&isAuthorized())outputStatus.textContent=e?.name==='AbortError'?'Paylaşım iptal edildi. PDF hazır.':'Paylaşım açılamadı. Tekrar deneyin.';});
   }catch(e){if(ticket===revision&&isAuthorized())outputStatus.textContent=e.message||'İndirme açılamadı.';}
  }
- function render(){
+ async function render(){
   clearDownload();revision++;valid=false;print.disabled=pdf.disabled=word.disabled=true;$('.rich-summary').hidden=true;$('.show-preview').disabled=true;
   const isKey=kind.value==='key',docName=isKey?'Cevap anahtarı':'Öğrenci';
   for(const b of root.querySelectorAll('[data-doc]'))b.setAttribute('aria-pressed',String(b.dataset.doc===kind.value));
   $('.key-language-label').hidden=!isKey;pdf.textContent='PDF indir';print.textContent='Yazdır';word.textContent='Word indir';
   if(!isAuthorized()||!bank){frame.removeAttribute('srcdoc');$('.rich-question-list').replaceChildren();return}
   try{const selected=selection(),summary=inspectRichSelection(bank,selected);
-   valid=true;$('.show-preview').disabled=false;$('.continue-preview').disabled=false;if(stage==='preview'){$('.rich-question-list').replaceChildren();const capacity=bookletMixCapacity(bank,selected);$('.set-number').textContent='Set '+(activeMix+1)+' · '+selected.version+' kitapçığı · '+(Object.keys(slotChoices).length?'Soru bazlı düzey':selected.level);$('.new-set').disabled=capacity<2;for(const b of root.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(b.dataset.version===selected.version));frame.srcdoc=renderRichDocument(bank,selected,identity(),isKey);queueDocuments(selected,isKey);}else{frame.removeAttribute('srcdoc');if(stage==='questions')renderQuestions(selected);}
+   valid=true;$('.show-preview').disabled=false;$('.continue-preview').disabled=false;if(stage==='preview'){$('.rich-question-list').replaceChildren();const capacity=bookletMixCapacity(bank,selected);$('.set-number').textContent='Set '+(activeMix+1)+' · '+selected.version+' kitapçığı · '+(Object.keys(slotChoices).length?'Soru bazlı düzey':selected.level);$('.new-set').disabled=capacity<2;for(const b of root.querySelectorAll('[data-version]'))b.setAttribute('aria-pressed',String(b.dataset.version===selected.version));const html=renderRichDocument(bank,selected,identity(),isKey);
+   const ticket=revision;
+   frame.removeAttribute('srcdoc');
+   try{
+    const {keyLanguage,...paper}=selected;
+    if(window.dmExamUse)await window.dmExamUse('written',paper);
+   }catch(e){
+    if(ticket===revision){setStage('questions');render();status.textContent=e.message;}
+    return;
+   }
+   if(ticket!==revision||!isAuthorized())return;
+   frame.srcdoc=html;queueDocuments(selected,isKey);}else{frame.removeAttribute('srcdoc');if(stage==='questions')renderQuestions(selected);}
    $('.summary-groups').textContent=summary.groups;$('.summary-items').textContent=summary.items;$('.summary-points').textContent=summary.total+'/100';$('.summary-equivalent').textContent=Object.keys(slotEdits).length?'Yapısal denk · inceleyin':'Denk';$('.rich-summary').hidden=stage==='program';
    status.textContent=(bank.program==='cyd'?'ÇYD · '+bookletScopeLabel(bank,selected)+' · ':'Standart İngilizce · ')+selected.grade+'. sınıf · '+selected.level+' düzey · '+selected.version+' kitapçığı · Öğretmen incelemesi gerekli.';
   }catch(e){valid=false;$('.show-preview').disabled=true;$('.continue-preview').disabled=true;print.disabled=pdf.disabled=word.disabled=true;status.textContent='Seçili senaryo hazırlanamadı: '+e.message;frame.removeAttribute('srcdoc')}

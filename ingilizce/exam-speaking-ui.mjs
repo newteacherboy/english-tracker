@@ -52,14 +52,19 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
   exam=null;cache.clear();preview.hidden=true;$('editFields').replaceChildren();$('edit').open=false;$('docs').replaceChildren();$('pdf').disabled=true;$('word').disabled=true;$('all').disabled=true;$('zip').disabled=true;$('settingsMessage').textContent=message;
  }
  function changed(){const had=!!exam;variant=0;clear(had?'Ayarları güncellediniz. Yeniden oluşturun.':'')}
- function generate(scroll=true){
+ async function generate(scroll=true){
   if(!auth()){clear('Yetkili öğretmen oturumu gerekli.');return}
   try{
-   exam=makeSpeakingExam({grade:grade.value,theme:theme.value,term:Number($('term').value),mode:mode.value,count:Number($('count').value),variant,visual:$('visual').checked,seconds:Number($('seconds').value),language:$('language').value});
-   exam.scale=$('scale').value;cache.clear();
+   const candidate=makeSpeakingExam({grade:grade.value,theme:theme.value,term:Number($('term').value),mode:mode.value,count:Number($('count').value),variant,visual:$('visual').checked,seconds:Number($('seconds').value),language:$('language').value});
+   candidate.scale=$('scale').value;
+   speakingPages(candidate,identity(),'tasks',.5);
+   $('generate').disabled=true;
+   await window.dmExamUse?.('speaking',candidate);
+   if(!auth())return;
+   exam=candidate;cache.clear();
    $('settingsMessage').textContent='';preview.hidden=false;$('new').hidden=exam.tasks.length!==1;
    buildEditor();show('tasks');if(scroll)preview.scrollIntoView({block:'start',behavior:'smooth'});
-  }catch(e){clear(e.message||'Sınav hazırlanamadı.')}
+  }catch(e){clear(e.message||'Sınav hazırlanamadı.')}finally{$('generate').disabled=false}
  }
  function buildEditor(){
   $('edit').open=false;$('editMessage').textContent='';

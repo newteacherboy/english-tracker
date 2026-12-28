@@ -136,13 +136,17 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   }
  }
 
+ async function countPaper(paper){
+  await window.dmExamUse?.('listening',paper);
+  if(currentExam!==paper||!isAuthorized())throw Error('Sınav değişti. Tekrar dene.');
+ }
  const fileSlug=()=>`DijiMedu-Dinleme-${currentExam.grade}-Sinif-D${currentExam.term}-S${currentExam.examNo}-${currentExam.variant}`;
 
  $('docPdf').onclick=async e=>{
   if(!isAuthorized()||!currentExam){$('status').textContent='Yetkili öğretmen oturumu gerekli.';return;}
   const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='PDF hazırlanıyor…';
   try{
-   const {blob}=await getEntry(activeDoc);
+   const paper=currentExam; const {blob}=await getEntry(activeDoc);await countPaper(paper);
    const name=`${fileSlug()}-${activeDoc}.pdf`;
    const host=window.parent!==window?window.parent:window;
    await deliverRichFile(host,blob,name,pdfDownloadMethod(host,blob,name));
@@ -152,11 +156,11 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   }finally{btn.textContent=old;btn.disabled=false;}
  };
 
- $('docWord').onclick=()=>{
+ $('docWord').onclick=async()=>{
   if(!isAuthorized()||!currentExam){$('status').textContent='Yetkili öğretmen oturumu gerekli.';return;}
   try{
    const blob=buildListeningDocx(currentExam,identity(),activeDoc);
-   triggerDownload(blob,`${fileSlug()}-${activeDoc}.docx`);
+   await countPaper(currentExam);triggerDownload(blob,`${fileSlug()}-${activeDoc}.docx`);
    $('status').textContent=`${DOC_LABELS[activeDoc]} Word (.docx) indirildi.`;
   }catch(err){
    $('status').textContent=err?.message||'Word belgesi hazırlanamadı.';
@@ -168,7 +172,7 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='ZIP paketi hazırlanıyor…';
   $('status').textContent='PDF, Word, Tapescript, Değerlendirme Ölçeği, Not Çizelgesi ve MP3 birleştiriliyor…';
   try{
-   const zipBlob=await buildListeningZipBundle(currentExam,identity());
+   const paper=currentExam;const zipBlob=await buildListeningZipBundle(paper,identity());await countPaper(paper);
    triggerDownload(zipBlob,`${fileSlug()}-TUM-PAKET.zip`);
    $('status').textContent='Tüm dinleme sınavı paketi (.zip) başarıyla indirildi!';
   }catch(err){
@@ -176,14 +180,14 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   }finally{btn.textContent=old;btn.disabled=false;}
  };
 
- $('csv').onclick=()=>{
-  if(!currentExam)return;
+ $('csv').onclick=async()=>{
+  if(!currentExam)return;try{await countPaper(currentExam)}catch(e){$('status').textContent=e.message;return}
   triggerDownload(buildGradeMergeCsv(currentExam,identity()),`${fileSlug()}-Not-Birlestirme.csv`);
   $('status').textContent='MEB %50/%25/%25 Not Birleştirme Çizelgesi indirildi.';
  };
 
- $('mp3').onclick=()=>{
-  if(!currentExam)return;
+ $('mp3').onclick=async()=>{
+  if(!currentExam)return;try{await countPaper(currentExam)}catch(e){$('status').textContent=e.message;return}
   const a=document.createElement('a');
   a.href=currentExam.audio+'?v=1';
   a.download=`${fileSlug()}-Ses.mp3`;
