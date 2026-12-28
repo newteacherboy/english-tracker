@@ -1399,6 +1399,23 @@
   };
   render(false);dialog.showModal();
  }
+ // An explicit in-app action must not silently fail if the guide script has not loaded.
+ let teacherEmailGuideLoading=null;
+ async function openTeacherEmailGuide(source,beforeOpen){
+  if(typeof window.dmEmailGuide?.open!=='function'){
+   teacherEmailGuideLoading ||= new Promise((resolve,reject)=>{
+    const script=document.createElement('script');script.src='email-guide.js?v=20261228-teacher-guide-fix';
+    const timer=setTimeout(()=>{script.remove();reject(Error('Rehber yüklenemedi. Tekrar dene.'));},10000);
+    script.onload=()=>{clearTimeout(timer);resolve();};
+    script.onerror=()=>{clearTimeout(timer);script.remove();reject(Error('Rehber yüklenemedi. Tekrar dene.'));};
+    document.head.append(script);
+   }).finally(()=>{teacherEmailGuideLoading=null;});
+   await teacherEmailGuideLoading;
+  }
+  if(typeof window.dmEmailGuide?.open!=='function')throw Error('Rehber şu anda açılamadı. Tekrar dene.');
+  beforeOpen?.();
+  window.dmEmailGuide.open(source);
+ }
  let teacherEmailReminderChecked=false,teacherEmailReminderScheduled=false;
  async function scheduleTeacherEmailReminder(token){
   if(mode||teacherEmailReminderChecked||teacherEmailReminderScheduled||!teacherAccount?.teacherAccount||teacherAccount.branchStatus!=='english'||!token)return;
@@ -1415,8 +1432,8 @@
     if(busy||!document.body||!localStorage.getItem('ing_token')){
      if(++checks<60)setTimeout(showWhenReady,1800);return;
     }
-    const v=sheet('Öğretmen Hesabını Doğrula','<p>Öğretmen hesabını kullanabilmen için kişisel e-posta adresini mutlaka doğrulamalısın.</p><p>Doğrulamadan sonra öğretmen erişimin otomatik açılır. Ardından öğretmen kodunla giriş yapabilirsin.</p><button type="button" class="tp-primary" data-verify-guide>📨 E-postamı Doğrula</button><button type="button" data-verify-later>Parkur’u Keşfetmeye Devam Et</button>');
-    v.form.querySelector('[data-verify-guide]').onclick=()=>{v.close();window.dmEmailGuide?.open?.('help');};
+    const v=sheet('Öğretmen Hesabını Doğrula','<p>Hesabını güvenceye almak için kişisel e-posta adresini doğrula.</p><p>Öğretmen panelini kullanmaya devam edebilirsin.</p><button type="button" class="tp-primary" data-verify-guide>📨 E-postamı Doğrula</button><button type="button" data-verify-later>Parkur’u Keşfetmeye Devam Et</button>');
+    v.form.querySelector('[data-verify-guide]').onclick=async e=>{const btn=e.currentTarget;btn.disabled=true;v.error('Rehber açılıyor…');try{await openTeacherEmailGuide('help',v.close);}catch(err){v.error(err.message);}finally{btn.disabled=false;}};
     v.form.querySelector('[data-verify-later]').onclick=v.close;
    };
    setTimeout(showWhenReady,7500);
@@ -1665,9 +1682,9 @@
    </section>`;
    const statusEl=gate.querySelector('[data-teg-status]');
    const setStatus=(msg,kind='')=>{statusEl.textContent=msg||'';statusEl.dataset.kind=kind;};
-   gate.querySelector('[data-teg-guide]').onclick=()=>{
-    if(window.dmEmailGuide?.open)window.dmEmailGuide.open('teacher');
-    else setStatus('Rehber yükleniyor, birkaç saniye sonra tekrar dene.','info');
+   gate.querySelector('[data-teg-guide]').onclick=async e=>{
+    const btn=e.currentTarget;btn.disabled=true;setStatus('Rehber açılıyor…','info');
+    try{await openTeacherEmailGuide('teacher');setStatus('','info');}catch(err){setStatus(err.message,'error');}finally{btn.disabled=false;}
    };
    gate.querySelector('[data-teg-resend]').onclick=async e=>{
     const btn=e.currentTarget;btn.disabled=true;setStatus('Doğrulama bağlantısı gönderiliyor…','info');
