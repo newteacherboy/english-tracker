@@ -1,5 +1,5 @@
 import {speakingScene} from './exam-speaking-art.mjs?v=3';
-import {rubric,quickScores} from './exam-speaking-data.mjs?v=3';
+import {rubric,quickScores} from './exam-speaking-data.mjs?v=4';
 import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=25';
 import {docHeader,noticeBox,sectionBanner,cardBox,styledTable,para as wPara,packStyledDocx} from './exam-docx-styled.mjs?v=1';
 import {buildZipArchive,buildGradeMergeCsv} from './exam-listening-pdf.mjs?v=3';
