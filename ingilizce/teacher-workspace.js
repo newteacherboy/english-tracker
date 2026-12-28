@@ -244,6 +244,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
  }
  dialog.setAttribute('aria-label','İçerik Oluştur');
  const root=document.createElement('div');
+ root.className='dm-worksheet-root';
  const section=document.createElement('section');
  section.className='dm-worksheet';
  const heading=document.createElement('h1');
@@ -289,7 +290,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
   if(css){el.rel='stylesheet';el.href=file;}else el.src=file;
   document.head.append(el);
  });
- dmWorksheetStyle??=load('teacher-worksheet.css?v=20261214-board-v807',true).catch(error=>{
+ dmWorksheetStyle??=load('teacher-worksheet.css?v=20261228-single-scroll-1',true).catch(error=>{
   dmWorksheetStyle=null;
   if(dialog.open)status.textContent=error.message;
   return false;
@@ -404,17 +405,11 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
      }catch(e){if(dialog.open&&isOwner()&&frame.isConnected){const msg=document.createElement('p');msg.textContent=e?.message||'Sınav modülü açılamadı.';const retry=document.createElement('button');retry.type='button';retry.textContent='Araçlara dön ve yeniden dene';retry.onclick=menu;content.replaceChildren(msg,retry);}}
     };
     frame.src=url;
-    frame.style.cssText='border:0;width:100%;height:100%;min-height:50vh';
+    frame.className='dm-exam-frame';
     title.textContent='Akıllı Sınav Üretici';
      back.onclick=()=>{if(contentKind==='exam-builder')dialog.close();else if(isOwner())menu();else dialog.close();};
-     content.style.display='block';
-     content.style.padding='0';
      section.classList.remove('dm-create-menu');content.classList.remove('dm-create-grid');
-     if(contentKind==='exam-builder'){
-      section.classList.add('dm-exam-fullscreen');
-      let fsStyle=dialog.querySelector('#dmExamFullscreenStyle');
-      if(!fsStyle){fsStyle=document.createElement('style');fsStyle.id='dmExamFullscreenStyle';fsStyle.textContent='#dmWorksheetDialog:has(.dm-exam-fullscreen){display:grid!important;grid-template-rows:minmax(0,1fr)!important;padding-bottom:0!important}#dmWorksheetDialog:has(.dm-exam-fullscreen)>.dm-teacher-page-brand,#dmWorksheetDialog:has(.dm-exam-fullscreen)>nav,#dmWorksheetDialog:has(.dm-exam-fullscreen)>[data-dynamic-dock]{display:none!important}#dmWorksheetDialog>div:has(.dm-exam-fullscreen){height:100%!important;padding-bottom:0!important}';dialog.append(fsStyle);}
-     }
+     section.classList.add('dm-exam-embedded');
      head.querySelector('.dm-create-link')?.remove();
      content.replaceChildren(frame);
    },false));

@@ -4,6 +4,11 @@ on:
     paths:
       - 'ingilizce/exam-rich-*.mjs'
       - 'ingilizce/exam-dashboard.css'
+      - 'ingilizce/teacher-workspace.js'
+      - 'ingilizce/teacher-worksheet.css'
+      - 'ingilizce/teacher-pages.css'
+      - 'ingilizce/teacher-dynamic.css'
+      - 'tests/teacher-single-scroll-ui.cjs'
       - 'ingilizce/teacher-exam.html'
       - 'tests/exam-rich-*.test.mjs'
       - 'tests/exam-studio-browser.cjs'
@@ -24,3 +29,4 @@ jobs:
       - run: npm install --prefix /tmp/exam-studio playwright@1.62.1
       - run: /tmp/exam-studio/node_modules/.bin/playwright install --with-deps chromium
       - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/exam-studio-browser.cjs
+      - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/teacher-single-scroll-ui.cjs
