@@ -42,7 +42,7 @@ document.addEventListener('click',e=>{
   if(e.target.closest('button')){active=true;setTimeout(maintain,0);}
  }else if(active&&e.target.closest('.dm-teacher-child'))setTimeout(()=>{maintain();refresh(true);},0);
 },true);
-document.addEventListener('keydown',e=>{if(document.querySelector('#dmListenPick[open]')||!active||e.key!=='Escape'||document.querySelector('#dmGamePublisher[open],.dm-game-notice[open]'))return;if(visible($('dmTeacherOral'))){e.preventDefault();e.stopImmediatePropagation();window.dmTeacherOral?.close();return;}if(visible($('rallyGame')))return;const list=children();if(list.length){e.preventDefault();e.stopImmediatePropagation();const top=list.at(-1);const close=top.querySelector('.game-close-btn,.yo-kapat,.cog-x,.dm-x,.dm-account-close,.dm-member-close,[aria-label="Kapat"],[data-close]');if(close)close.click();else top.style.display='none';setTimeout(maintain,0);}else{active=false;menuSeen=false;$('ogretmenMenuModal').style.display='none';}},true);
+document.addEventListener('keydown',e=>{if(document.querySelector('#dmListenPick[open],#dmOralChoice[open],[data-store-choice][open]')||!active||e.key!=='Escape'||document.querySelector('#dmGamePublisher[open],.dm-game-notice[open]'))return;if(visible($('dmTeacherOral'))){e.preventDefault();e.stopImmediatePropagation();window.dmTeacherOral?.close();return;}if(visible($('rallyGame')))return;const list=children();if(list.length){e.preventDefault();e.stopImmediatePropagation();const top=list.at(-1);const close=top.querySelector('.game-close-btn,.yo-kapat,.cog-x,.dm-x,.dm-account-close,.dm-member-close,[aria-label="Kapat"],[data-close]');if(close)close.click();else top.style.display='none';setTimeout(maintain,0);}else{active=false;menuSeen=false;$('ogretmenMenuModal').style.display='none';}},true);
 async function teacherPlacements(){const v=window.dmMemberUI.sheet('Seviye sınavı sonuçları','<p>Yükleniyor…</p>','dmTeacherPlacements');v.el.classList.add('dm-teacher-child');try{const d=await api('teacherPlacementResults');v.body.replaceChildren();for(const item of d.results){const box=document.createElement('article'),h=document.createElement('h3'),p=document.createElement('p');h.textContent=item.student+' · '+item.result.level;p.textContent='Yazma: '+(item.result.writing||'Örnek bırakılmadı')+'\n\nKonuşma dökümü: '+(item.result.speaking||'Örnek bırakılmadı');p.style.whiteSpace='pre-wrap';box.append(h,p);v.body.append(box);}if(!d.results.length)v.body.textContent='Henüz tamamlanmış sınav yok.';}catch(e){v.body.textContent=e.message;}}
 function decorateWorkspace(menu){
  const content=menu.querySelector('.rubric-content');if(!content)return;
@@ -735,7 +735,7 @@ function dmStudioDockSync(dock=document.getElementById('tpTeacherDock')){
  if(!window.dmTeacherPortalMode||!dock)return;
  const labels=['Ana Sayfa','Sınıflar','Öğrenciler','Dersler','Yazılılar','Yıllık Planlar','Menü'];
  const keys=['home','classes','students','lessons','exams','annual-plans','menu'];
- const paths=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 3H21V16H3Z M12 16V21 M7 21H17 M7 8H17 M7 11H13','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M4 4h16v17H4zM4 9h16M9 2v4M15 2v4M8 13h8M8 17h5','M3 6H21M3 12H21M3 18H21'];
+ const paths=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M2 8L12 2L22 8M4 8V21H20V8M10 21V15H14V21M8 10V11M16 10V11M12 6V8','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M4 4h16v17H4zM4 9h16M9 2v4M15 2v4M8 13h8M8 17h5','M3 6H21M3 12H21M3 18H21'];
  dock.dataset.studioDock='1';
  if(!document.getElementById('dmDockSevenStyle')){
   const st=document.createElement('style');st.id='dmDockSevenStyle';
@@ -959,6 +959,41 @@ function dmOriginalTool(label){
  return [...menu.querySelectorAll('.ogretmen-menu-btn')].find(b=>
    dmKey(b.dataset.dmTeacherTitle||b.textContent).includes(key));
 }
+function dmChooseOral(){
+ const current=token();
+ if(!current||$('dmOralChoice'))return;
+ const panel=document.createElement('dialog');
+ panel.id='dmOralChoice';
+ panel.setAttribute('aria-labelledby','dmOralHeading');
+ panel.innerHTML=`<style>
+ #dmOralChoice{background:#fff;color:#201843;border:none;border-radius:26px;padding:24px;box-sizing:border-box;width:min(94vw,480px);max-height:90dvh;margin:auto;box-shadow:0 20px 70px #1c134f40;font:500 16px system-ui}
+ #dmOralChoice::backdrop{background:#1d154c99}
+ #dmOralChoice h2{font:800 25px system-ui;margin:0 44px 20px 0}
+ #dmOralChoice button{color:#201843;cursor:pointer;border:0;border-radius:18px;font:750 18px system-ui;display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:16px;background:#eee6ff;margin-top:12px}
+ #dmOralChoice button[data-standard]{background:#ffe3f0}
+ #dmOralChoice button[data-dismiss]{position:absolute;right:16px;top:16px;justify-content:center;width:42px;height:42px;margin:0;padding:0;font-size:24px;background:#f4f1ff}
+ #dmOralChoice button:focus-visible{outline:3px solid #6e40cf}
+ #dmOralChoice img{width:clamp(42px,14vw,72px)}
+ #dmOralChoice small{display:block;font:500 14px/1.4 system-ui;color:#464166;margin-top:4px}
+ @media(prefers-reduced-motion:no-preference){#dmOralChoice[open]{animation:oralRise .2s ease-out}@keyframes oralRise{from{transform:translateY(12px);opacity:.4}}}
+ </style><h2 id="dmOralHeading">Sözlü Yap</h2>
+ <button type="button" data-dismiss aria-label="Kapat">×</button>
+ <button type="button" data-cards><img alt="" src="studio-v1/i0.webp"><span>Papi Kartları<small>Kart oyunuyla kelimeleri tekrar edin.</small></span></button>
+ <button type="button" data-standard><img alt="" src="studio-v1/i5.webp"><span>Klasik Sözlü<small>Sınıf, öğrenci ve ünite seçerek sözlü yap.</small></span></button>`;
+ panel.onclose=()=>panel.remove();
+ panel.onclick=async e=>{
+  const b=e.target.closest('button');
+  if(!b||!panel.open)return;
+  panel.close();
+  if(current!==token()||b.hasAttribute('data-dismiss'))return;
+  if(b.hasAttribute('data-standard'))return dmOpenCanonicalOral();
+  try{
+   if(typeof window.dmPapiCards?.open!=='function')throw Error('Papi Kartları henüz yüklenmedi. Tekrar dene.');
+   await window.dmPapiCards.open();
+  }catch(error){window.yoToast?.(error?.message||'Papi Kartları açılamadı.');}
+ };
+ document.body.append(panel);panel.showModal();
+}
 function dmOpenCanonicalOral(){
  if(!token()){window.yoToast?.('Sözlü yapmak için öğretmen hesabınla giriş yap.');return;}
  const oral=window.dmTeacherOral?.open;
@@ -1181,12 +1216,17 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  const tiles=make('div','ds-tiles',home);
  const track=(b,src)=>{b.hidden=src.hidden;return b};
  const buttons={};
- ['Sınıfta Oyna','Sunumlar','İçerik Oluştur','Konu Anlat','Ödevler','Sözlü Yap'].forEach((label,i)=>{
-  const key=['play','slides','create','study','tasks','oral'][i];
-  buttons[key]=track(button(tiles,pic(i)+'<span>'+label+'</span>',action(key),'ds-tile ds-'+i),live[key]);
+ ['Sınıfta Oyna','Sunumlar','İçerik Oluştur','Konu Anlat','Yazılı Hazırla','Sözlü Yap'].forEach((label,i)=>{
+  const key=['play','slides','create','study','exams','oral'][i];
+  const run=key==='exams'?()=>void dmOpenProDockFeature('exams'):action(key);
+  const tile=buttons[key]=button(tiles,pic(i)+'<span>'+label+'</span>',run,'ds-tile ds-'+i);
+  if(live[key])track(tile,live[key]);
  });
  const fast=make('div','ds-fast',home);
- ['Sınıflar','Öğrenciler','İletişim','Raporlar'].forEach((label,i)=>button(fast,pic([3,6,8,4][i])+label,jump(['classes','students','contact','reports'][i])));
+ button(fast,'<img alt="" src="school-assets/teacher-invite-class.webp">Sınıflar',jump('classes'));
+ button(fast,pic(6)+'Öğrenciler',jump('students'));
+ const homework=button(fast,pic(4)+'Ödevler',action('tasks'));
+ const annual=button(fast,'<img alt="" src="route-assets/bilgi-icons/calendar.webp"><span>Yıllık Planlar</span>',()=>void dmOpenProDockFeature('annual-plans'));
  const cl=page('classes','Sınıf yönetimi',1);
  const manage=group(cl,'Sınıf işlemleri');
  row(manage,1,'Sınıf oluştur',action('newClass'));
@@ -1245,6 +1285,8 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  const sync=()=>{
   const allowed=owner();
   const hidePro=!!window.dmSmartboardMode;
+  buttons.exams.hidden=annual.hidden=hidePro;
+  homework.hidden=live.tasks.hidden;
   premium.hidden=membership.hidden=topPro.hidden=hidePro;
   admins.hidden=ownerAccounts.hidden=!allowed;
   announce.hidden=!allowed||live.announce.hidden;
@@ -1252,7 +1294,7 @@ function dmStudioHome(board,selectedClass,runAccountAction){
   buttons.slides.hidden=slides.hidden=live.slides.hidden;
  };
  for(const [i,id] of ['home','classes','students','lessons','exams','annual-plans','menu'].entries()){
-  const symbols=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 3H21V16H3Z M12 16V21 M7 21H17 M7 8H17 M7 11H13','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M4 4h16v17H4zM4 9h16M9 2v4M15 2v4M8 13h8M8 17h5','M3 6H21M3 12H21M3 18H21'];
+  const symbols=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M2 8L12 2L22 8M4 8V21H20V8M10 21V15H14V21M8 10V11M16 10V11M12 6V8','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M4 4h16v17H4zM4 9h16M9 2v4M15 2v4M8 13h8M8 17h5','M3 6H21M3 12H21M3 18H21'];
   const labels=['Ana Sayfa','Sınıflar','Öğrenciler','Dersler','Yazılılar','Yıllık Plan','Menü'];
   const action=(id==='exams'||id==='annual-plans')?()=>void dmOpenProDockFeature(id):jump(id);
   links[id]=button(nav,'<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg><span>'+labels[i]+'</span>',action);
@@ -1395,7 +1437,7 @@ function dmMidnightHome(board,openOriginal){
   const tab=document.getElementById('tpTeacherDock')?.querySelector('[data-route="presentations"]');
   if(tab)tab.click();else window.yoToast?.('Sunumlar henüz hazır değil.');
  };
- board.querySelector('[data-oral]').onclick=dmOpenCanonicalOral;
+ board.querySelector('[data-oral]').onclick=dmChooseOral;
  board.querySelector('[data-homework]').onclick=()=>openOwnedTool('legacyHomework',selectedClass());
  board.querySelector('[data-study]').onclick=()=>runAccountAction('library');
  board.querySelector('[data-play]').onclick=()=>runAccountAction('games');
@@ -1508,7 +1550,7 @@ function dmHome(){
 
  
  add(quick,'Sınıf Oluştur','🏫','Yeni sınıf oluştur',()=>openOriginal('classroom'));
- add(quick,'Sözlü Yap','🎤','Sözlü değerlendirme',dmOpenCanonicalOral);
+ add(quick,'Sözlü Yap','🎤','Sözlü değerlendirme',dmChooseOral);
  // Çoklu sınıf ve sınıf raporları (4 Kas 2026); yönetici için hediye üyelik.
  add(quick,'Sınıfım','🏆','Sınıf ligi ve öğrenci sıralaması',()=>window.dmTeacherLeagueOpen?window.dmTeacherLeagueOpen():window.yoToast?.('Sınıfım yüklenemedi. Sayfayı yenile.'));
  try{if(window.dmAdminGiftOpen&&sessionStorage.getItem('ing_ogr_yonetici')==='1')add(quick,'Hediye Üyelik','🎁','Plan hediye et',()=>window.dmAdminGiftOpen());}catch{}
@@ -1545,7 +1587,7 @@ function installWorkspaceTools(menu){
  if(!$('dmPlacementTeacherButton')){const b=document.createElement('button');b.id='dmPlacementTeacherButton';b.className='ogretmen-menu-btn';b.textContent='📋 Seviye sınavı sonuçları ve örnekler';b.onclick=teacherPlacements;menu.querySelector('.rubric-content').append(b);}
 
  if(!$('dmNoticeMailCenterButton')){const b=document.createElement('button');b.id='dmNoticeMailCenterButton';b.className='ogretmen-menu-btn';b.textContent='📣 Duyuru ve Mail Yönetim Merkezi';b.onclick=openNoticeMailCenter;menu.querySelector('.rubric-content').append(b);}
- if(!$('dmTeacherOralButton')){const b=document.createElement('button');b.id='dmTeacherOralButton';b.className='ogretmen-menu-btn';b.textContent='🎙️ Sözlü Yap · Kelime sor, ±20 XP değerlendir';b.onclick=()=>window.dmTeacherOral?.open();menu.querySelector('.rubric-content').append(b);}
+ if(!$('dmTeacherOralButton')){const b=document.createElement('button');b.id='dmTeacherOralButton';b.className='ogretmen-menu-btn';b.textContent='🎙️ Sözlü Yap · Kelime sor, ±20 XP değerlendir';b.onclick=dmChooseOral;menu.querySelector('.rubric-content').append(b);}
  const content=menu.querySelector('.rubric-content');
  const firstTool=content.querySelector('.ogretmen-menu-btn');
  for(const [title,emoji,fn] of dmTeacherPremiumGames){

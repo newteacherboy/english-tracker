@@ -453,6 +453,32 @@
     return openPlans(source, 'premium_pro', 'teacher');
   }
 
+  function teacherDownload(root) {
+    const apple = 'https://apps.apple.com/tr/app/diji-medu-i-ngilizce-%C3%B6%C4%9Fren/id6828143078';
+    const play = 'https://play.google.com/store/apps/details?id=com.dijimedu.ingilizce';
+    const ua = navigator.userAgent || '';
+    const appleDevice = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (appleDevice || /Android/i.test(ua)) {
+      W.location.assign(appleDevice ? apple : play);
+      return;
+    }
+    if (root.querySelector('[data-store-choice]')) return;
+    const panel = html(`<dialog data-store-choice aria-labelledby="dmDownloadTitle" style="position:fixed;inset:0;margin:auto;padding:24px;width:min(400px,92vw);max-height:90vh;box-sizing:border-box;border:none;border-radius:24px;text-align:center;background:white;color:#211743;font:500 16px/1.45 system-ui;box-shadow:0 16px 70px #130c4855">
+      <style>dialog[data-store-choice]::backdrop{background:#15103c99}dialog[data-store-choice] a{display:block;background:#5328bc;color:white;text-decoration:none;border-radius:14px;padding:12px;margin:8px 0;font:700 16px system-ui}</style>
+      <h2 id="dmDownloadTitle" style="font:800 23px system-ui;margin:0">DijiMedu’yu indir</h2>
+      <p>Telefonunla QR kodu okut. Uygulamada aynı öğretmen hesabıyla giriş yapıp Premium Pro’yu satın alabilirsin.</p>
+      <img style="display:block;margin:0 auto 14px" width="160" height="160" src="https://app.dijimedu.com/landing/indir-qr.svg" alt="DijiMedu indirme QR kodu">
+      <a href="${apple}" target="_blank" rel="noopener">App Store</a>
+      <a href="${play}" target="_blank" rel="noopener">Google Play</a>
+      <button type="button" style="border:0;background:transparent;color:#493591;cursor:pointer;padding:10px;font:700 16px system-ui">Kapat</button>
+    </dialog>`);
+    panel.onkeydown = e => { if (e.key === 'Escape') e.stopPropagation(); };
+    panel.onclose = () => panel.remove();
+    panel.querySelector('button').onclick = () => panel.close();
+    root.append(panel);
+    panel.showModal();
+  }
+
   function render(root, ctx) {
     const { role, status, ui } = ctx;
     const C = role === 'teacher' ? TEACHER : STUDENT, cur = status?.purchasePlan || status?.plan || 'free';
@@ -501,7 +527,12 @@
     const showTrial = sellOpen && role === 'student' && cur === 'free' && trialPrice.campaign;
     let cta, ctaNote = '', ctaDisabled = false, ctaTeal = role === 'teacher';
     const refresh = async () => role === 'teacher' ? call({ action: 'status' }, 'teacher') : billing().refresh();
-    if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
+    const download = webTeacher && !native() && !ios() && !sellOpen && cur !== 'premium_pro';
+    if (download) {
+      cta = 'Uygulamayı indir ve satın al';
+      ctaNote = 'Uygulamada aynı öğretmen hesabıyla giriş yap.';
+    } else if (webTeacher && cur === 'premium_pro') { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
+    else if (!sellOpen) { cta = 'Paketler uygulamada satışta'; ctaNote = ui.diag ? 'Satın alma bu uygulama sürümünde açılamadı. App Store’dan güncelleyip uygulamayı yeniden aç. · ' + ui.diag : 'Satın alma DijiMedu mobil uygulamasından yapılır.'; ctaDisabled = true; }
     else if (cur === ui.pick) { cta = 'Bu paket sende açık 🎉'; ctaDisabled = true; }
     else { cta = `${pickPl.name}'ya geç`; ctaNote = `${pr.text} / ${ui.period === 'yillik' ? 'yıl' : 'ay'} · İstediğin zaman iptal edebilirsin`; if (!pr.available && ctx.p) { cta = 'Bu paket şu an satışta değil'; ctaDisabled = true; } }
     if (trialReady) {
@@ -549,6 +580,7 @@
     for (const c of root.querySelectorAll('[data-pick]')) c.onclick = () => { if (c.disabled) return; ui.pick = c.dataset.pick; ui.gate = null; rerender(); };
     const say = (m, err = false) => { ui.msg = m; ui.err = err; rerender(); };
     root.querySelector('[data-buy]').onclick = () => {
+      if (download && !ui.busy) return teacherDownload(root);
       if (!sellOpen || ui.busy) return;
       // Satın alma onayını mağaza kendisi ister (şifre / parmak izi, Aile Bağlantısı onayı); ayrıca soru sorulmaz.
       void buy(ctx, pickPl, say, rerender, trialReady);
