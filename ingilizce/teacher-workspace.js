@@ -959,7 +959,7 @@ function dmOriginalTool(label){
  return [...menu.querySelectorAll('.ogretmen-menu-btn')].find(b=>
    dmKey(b.dataset.dmTeacherTitle||b.textContent).includes(key));
 }
-function dmChooseOral(){
+function dmChooseOral({classId}={}){
  const current=token();
  if(!current||$('dmOralChoice'))return;
  const panel=document.createElement('dialog');
@@ -971,6 +971,7 @@ function dmChooseOral(){
  #dmOralChoice h2{font:800 25px system-ui;margin:0 44px 20px 0}
  #dmOralChoice button{color:#201843;cursor:pointer;border:0;border-radius:18px;font:750 18px system-ui;display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:16px;background:#eee6ff;margin-top:12px}
  #dmOralChoice button[data-standard]{background:#ffe3f0}
+ #dmOralChoice button[data-points]{background:#d9f7ee}
  #dmOralChoice button[data-dismiss]{position:absolute;right:16px;top:16px;justify-content:center;width:42px;height:42px;margin:0;padding:0;font-size:24px;background:#f4f1ff}
  #dmOralChoice button:focus-visible{outline:3px solid #6e40cf}
  #dmOralChoice img{width:clamp(42px,14vw,72px)}
@@ -979,13 +980,15 @@ function dmChooseOral(){
  </style><h2 id="dmOralHeading">Sözlü Yap</h2>
  <button type="button" data-dismiss aria-label="Kapat">×</button>
  <button type="button" data-cards><img alt="" src="studio-v1/i0.webp"><span>Papi Kartları<small>Kart oyunuyla kelimeleri tekrar edin.</small></span></button>
- <button type="button" data-standard><img alt="" src="studio-v1/i5.webp"><span>Klasik Sözlü<small>Sınıf, öğrenci ve ünite seçerek sözlü yap.</small></span></button>`;
+ <button type="button" data-standard><img alt="" src="studio-v1/i5.webp"><span>Klasik Sözlü<small>Sınıf, öğrenci ve ünite seçerek sözlü yap.</small></span></button>
+ <button type="button" data-points><img alt="" src="studio-v1/i7.webp"><span>Artı/Eksi Ver<small>Öğrencilerine tek tek veya toplu olarak artı ve eksi ver.</small></span></button>`;
  panel.onclose=()=>panel.remove();
  panel.onclick=async e=>{
   const b=e.target.closest('button');
   if(!b||!panel.open)return;
   panel.close();
   if(current!==token()||b.hasAttribute('data-dismiss'))return;
+  if(b.hasAttribute('data-points'))return openOwnedTool('performance',{classId});
   if(b.hasAttribute('data-standard'))return dmOpenCanonicalOral();
   try{
    if(typeof window.dmPapiCards?.open!=='function')throw Error('Papi Kartları henüz yüklenmedi. Tekrar dene.');
@@ -1437,7 +1440,7 @@ function dmMidnightHome(board,openOriginal){
   const tab=document.getElementById('tpTeacherDock')?.querySelector('[data-route="presentations"]');
   if(tab)tab.click();else window.yoToast?.('Sunumlar henüz hazır değil.');
  };
- board.querySelector('[data-oral]').onclick=dmChooseOral;
+ board.querySelector('[data-oral]').onclick=()=>dmChooseOral({classId:selectedClass()?.id});
  board.querySelector('[data-homework]').onclick=()=>openOwnedTool('legacyHomework',selectedClass());
  board.querySelector('[data-study]').onclick=()=>runAccountAction('library');
  board.querySelector('[data-play]').onclick=()=>runAccountAction('games');
