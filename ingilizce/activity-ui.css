@@ -1133,3 +1133,9 @@ html[data-dm-theme] body #tab-aktiviteler#tab-aktiviteler#tab-aktiviteler .gg-pa
 #pcUnitChips:not([hidden]),#wwUnitChips:not([hidden]){display:flex;flex-wrap:wrap;gap:5px;max-height:24vh;overflow:auto}
 #pcUnitChips button,#wwUnitChips button{font:inherit;color:#203752;background:#edf6ff;border:1px solid #a0b7c8;border-radius:9px;padding:8px;cursor:pointer;touch-action:manipulation}
 #pcUnitChips button[aria-pressed=true],#wwUnitChips button[aria-pressed=true]{background:#155ab0;color:white;border-color:#155ab0}
+
+
+/* Teacher-only classroom game catalogue: retain the personal Kelime Golü games. */
+html.dm-teacher-portal #tab-aktiviteler .gg-page.gg-teacher-list[data-gg-party="free"] #ggGameCatalog [data-gg-source="kelimeGoluDuo"] {
+  display: none !important;
+}
