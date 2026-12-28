@@ -6,7 +6,7 @@
 //   POST /apple                                    → App Store Server Notifications V2 (imzalı; gizli değer gerekmez)
 // Gizli değer: GOOGLE_PLAY_SERVICE_ACCOUNT (JSON). İsteğe bağlı: PLAY_RTDN_SECRET.
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
-import { PACKAGE_NAME, PRODUCTS, teacherSale, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
+import { PACKAGE_NAME, PRODUCTS, teacherSale, teacherTurkeyPrices, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
 import { AD_DEFAULTS, normalizeAdSettings } from './ad-settings.mjs';
 import { verifyAppleJws, interpretApple, appleTokenFor } from './apple.mjs';
 import { purchasePlanFor } from './purchase-plan.mjs';
@@ -37,6 +37,29 @@ async function googleToken() {
   return cachedToken.value;
 }
 const api = 'https://androidpublisher.googleapis.com/androidpublisher/v3/applications/' + PACKAGE_NAME;
+
+type TeacherWebPrices = ReturnType<typeof teacherTurkeyPrices>;
+let teacherPricesCache: { value: TeacherWebPrices; until: number } | null = null;
+let teacherPricesPending: Promise<TeacherWebPrices> | null = null;
+async function teacherWebPrices(): Promise<TeacherWebPrices> {
+  if (teacherPricesCache && teacherPricesCache.until > Date.now()) return teacherPricesCache.value;
+  if (!teacherPricesPending) {
+    teacherPricesPending = (async () => {
+      let value: TeacherWebPrices = null;
+      try {
+        const r = await fetch(api + '/subscriptions/teacher_premium_pro', {
+          headers: { Authorization: 'Bearer ' + await googleToken() }, signal: AbortSignal.timeout(4000),
+        });
+        if (r.ok) value = teacherTurkeyPrices(await r.json());
+      } catch { /* Fiyat tahmin edilmez; ödeme doğrulama akışına dokunulmaz. */ }
+      teacherPricesCache = { value, until: Date.now() + (value ? 5 * 60_000 : 30_000) };
+      return value;
+    })().finally(() => { teacherPricesPending = null; });
+  }
+  // Mağaza gecikmesi oturum/üyelik durumunu engellemesin.
+  return await Promise.race([teacherPricesPending, new Promise<null>(resolve => setTimeout(() => resolve(null), 5000))]);
+}
+
 async function fetchSubscription(purchaseToken: string) {
   const r = await fetch(api + '/purchases/subscriptionsv2/tokens/' + encodeURIComponent(purchaseToken), { headers: { Authorization: 'Bearer ' + await googleToken() }, signal: AbortSignal.timeout(10000) });
   if (r.status === 404 || r.status === 410) return null;
@@ -85,7 +108,7 @@ async function teacherGoogleReady() {
     return product.productId==='teacher_premium_pro'&&['aylik','yillik'].every(period=>product.basePlans?.some((p:any)=>p.basePlanId===period&&p.state==='ACTIVE'));
   }catch{return false;}
 }
-async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean; pilot?: boolean }, platform?:string) {
+async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean; pilot?: boolean }, platform?:string, includeTeacherWebPrices = false) {
   const { data: plan, error } = await db.rpc('dm_plan', { actor: acct.id, account_role: acct.role });
   if (error) throw Error('plan_unavailable');
   const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
@@ -104,6 +127,7 @@ async function status(acct: { role: string; id: string; canBuy: boolean; sandbox
     canBuy: acct.canBuy,
     accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null,
     products: productsFor(acct.role),
+    ...(acct.role === 'teacher' && platform === 'web' && includeTeacherWebPrices ? { teacherWebPrices: await teacherWebPrices() } : {}),
     entitlements: ent || [],
     ...(pilot ? { pilot: true } : {}),
     ...(acct.role === 'teacher' && platform === 'android' ? { teacherGoogleReady: await teacherGoogleReady() } : {}),
@@ -244,7 +268,7 @@ Deno.serve(async req => {
     let body: any; try { body = JSON.parse(raw || '{}'); } catch { return reply({ error: 'Invalid request' }, 400); }
     const acct = await session(req);
     if (!acct) return reply({ ok: false, mesaj: 'Giriş yapmalısın.' }, 401);
-    if (body.action === 'status') return reply(await status(acct,body.platform));
+    if (body.action === 'status') return reply(await status(acct,body.platform,body.includeTeacherWebPrices === true));
     if (typeof body.action === 'string' && body.action.startsWith('admin')) return reply(...await admin(acct, body));
     if (body.action === 'verify') {
       if (!acct.canBuy) return reply({ ok: false, mesaj: 'Bu hesapla satın alma yapılamaz.' }, 403);
