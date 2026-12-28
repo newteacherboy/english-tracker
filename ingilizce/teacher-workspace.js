@@ -383,7 +383,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
     if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    const url=new URL('teacher-exam.html?v=34',document.baseURI).href;
+    const url=new URL('teacher-exam.html?v=35-ready',document.baseURI).href;
     const initializedDocuments=new WeakSet();
     frame.onload=async()=>{
      try{
@@ -396,6 +396,12 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
      child.bankRequest=async(operation,payload)=>{
       if(!examSessionActive())throw Error('Oturum kapandı');
       const result=await dmExamRequest(ownerToken,operation,payload);
+      if(!examSessionActive())throw Error('Oturum kapandı');
+      return result;
+     };
+     child.readyExamRequest=async(operation,payload={})=>{
+      if(!examSessionActive()||!['list','file'].includes(operation))throw Error('Oturum kapandı');
+      const result=await dmMaterialRequest(ownerToken,operation,payload,'dm_ready_written_exams');
       if(!examSessionActive())throw Error('Oturum kapandı');
       return result;
      };

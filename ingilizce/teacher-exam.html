@@ -10,6 +10,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 @media print{article{padding:3mm 0}body{font-size:11pt}.line{height:8mm}h2{font-size:14pt}td{padding:2px}}
 </style>
 <link rel="stylesheet" href="exam-dashboard.css?v=28">
+<link rel="stylesheet" href="exam-ready.css?v=2">
 <link rel="stylesheet" href="exam-speaking.css?v=1">
 <link rel="stylesheet" href="exam-listening.css?v=2">
 <main id="examWorkspace">
@@ -22,6 +23,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
       <span class="feature-art" aria-hidden="true"><span class="paper-back"></span><span class="paper-front"><span class="paper-fold"></span><span class="paper-lines"></span><span class="paper-check">✓</span></span></span>
     </button>
     <div class="exam-other"><h2>Diğer sınav türleri</h2>
+      <button type="button" class="exam-card" data-exam-route="ready" disabled><span class="exam-card-mark mark-ready" aria-hidden="true">▤</span><span class="exam-card-copy"><strong>Hazır Yazılılar</strong><span class="exam-card-description">Standart, BEP, Seçmeli ve ÇYD · Hazır sınav ve cevap anahtarı.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
       <button type="button" class="exam-card" data-exam-route="written" disabled><span class="exam-card-mark mark-write" aria-hidden="true"><i></i></span><span class="exam-card-copy"><strong>Özel yazılı</strong><span class="exam-card-description">Soruları ve puanları kendin düzenle.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
       <button type="button" class="exam-card" data-exam-route="listen" disabled><span class="exam-card-mark mark-listen" aria-hidden="true"><i></i></span><span class="exam-card-copy"><strong>Dinleme sınavı</strong><span class="exam-card-description">5–12. sınıflar için sesli dinleme sınavları, tapescript, PDF ve %50/%25/%25 not çizelgesi.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
       <button type="button" class="exam-card" data-exam-route="speak" disabled><span class="exam-card-mark mark-speak" aria-hidden="true"><i></i></span><span class="exam-card-copy"><strong>Konuşma sınavı</strong><span class="exam-card-description">Temaya göre görev kartlarını, değerlendirme ölçeğini ve PDF paketini oluştur.</span></span><span class="exam-card-action" aria-hidden="true">↗</span></button>
@@ -29,7 +31,7 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
   </div>
   <p id="examAccess" class="exam-access" role="status">Yetkili öğretmen oturumu bekleniyor.</p>
 </section>
-<div id="examToolbar" class="exam-toolbar" hidden><button id="examBack" type="button" aria-label="Sınav türlerine dön">← <span>Sınav türleri</span></button><h2 id="examRouteTitle"></h2></div>
+<div id="examToolbar" class="exam-toolbar" hidden><button id="examBack" type="button" aria-label="Sınav türlerine dön">← <span>Sınav türleri</span></button><h2 id="examRouteTitle"></h2><button id="examReadyShortcut" type="button" hidden>Hazır Yazılılar →</button></div>
 <details class="exam-identity"><summary>Belge üst bilgileri <span>İsteğe bağlı</span></summary><div class="identity-fields"><label>Okul adı<input id="school" maxlength="65" placeholder="Okul adı"></label><label>Öğretmen adı<input id="author" maxlength="48" placeholder="Öğretmen adı"></label></div></details>
 <div id="examLegacy" hidden><section class="exam-editor">
 <h3 class="exam-editor-heading">Özel yazılı ayarları</h3>
@@ -63,8 +65,8 @@ summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wr
 <label>Zümre CSV yükle<input type="file" id="blueprint" accept=".csv,text/csv"></label>
 <button id="official">Senaryoya dön</button>
 </div></details>
-<div id="cloud"></div></section><div id="items"></div></div><div id="examListening" hidden></div><div id="examSpeaking" hidden></div><div id="examRich" hidden><section id="richPilot" hidden></section></div></main><div class="paper"></div><div class="key"></div>
-<script src="exam-catalog.js"></script><script src="exam-word.js"></script><script src="exam-dashboard.js?v=27"></script>
+<div id="cloud"></div></section><div id="items"></div></div><div id="examReady" hidden></div><div id="examListening" hidden></div><div id="examSpeaking" hidden></div><div id="examRich" hidden><section id="richPilot" hidden></section></div></main><div class="paper"></div><div class="key"></div>
+<script src="exam-catalog.js"></script><script src="exam-word.js"></script><script src="exam-dashboard.js?v=ready-1"></script><script src="exam-ready.js?v=2"></script>
 <script>
 'use strict';
 const $=s=>document.querySelector(s),val=id=>$('#'+id).value,esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
@@ -138,7 +140,10 @@ const openListening=()=>{
   const root=$('#examListening');if(listeningStudio)return true;root.textContent='Dinleme sınavı stüdyosu yükleniyor…';
   import('./exam-listening-ui.mjs?v=30').then(({mountListening})=>{if(dashboard.route==='listen'&&speakingAuthorized()&&!listeningStudio)listeningStudio=mountListening(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Dinleme sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
 };
-const dashboard=window.DMExamDashboard.mount($('#examWorkspace'),{canUse:speakingAuthorized,onSpeak:openSpeaking,onListen:openListening,onLeave:route=>{if(route==='speak')speakingStudio?.clear();if(route==='listen')listeningStudio?.clear();},canRich:()=>richAccess&&typeof richDispose==='function',onLegacy:route=>{const index={written:0,speak:1}[route];if(index===undefined)return false;if(index!==mode.selectedIndex){if(Object.values(sets).flat().some(r=>r.edited)&&!confirm('Sınav türü değişince düzenlenmiş sorular yenilenir. Devam edilsin mi?'))return false;mode.selectedIndex=index;customCounts=null;reset()}return true}});
+let readyStudio=null;
+const readyAuthorized=()=>speakingAuthorized()&&parent!==window&&typeof window.readyExamRequest==='function';
+const openReady=()=>{if(!readyAuthorized())return false;readyStudio?.clear();readyStudio=window.DMReadyExams.mount($('#examReady'),{authorized:readyAuthorized,request:(operation,payload)=>window.readyExamRequest(operation,payload)});return true;};
+const dashboard=window.DMExamDashboard.mount($('#examWorkspace'),{canUse:speakingAuthorized,canReady:readyAuthorized,onReady:openReady,onSpeak:openSpeaking,onListen:openListening,onLeave:route=>{if(route==='ready'){readyStudio?.clear();readyStudio=null;}if(route==='speak')speakingStudio?.clear();if(route==='listen')listeningStudio?.clear();},canRich:()=>richAccess&&typeof richDispose==='function',onLegacy:route=>{const index={written:0,speak:1}[route];if(index===undefined)return false;if(index!==mode.selectedIndex){if(Object.values(sets).flat().some(r=>r.edited)&&!confirm('Sınav türü değişince düzenlenmiş sorular yenilenir. Devam edilsin mi?'))return false;mode.selectedIndex=index;customCounts=null;reset()}return true}});
 for(const id of ['school','author'])$('#'+id).addEventListener('input',()=>{richDispose?.refresh?.();speakingStudio?.refresh?.();listeningStudio?.refresh?.()});
 // The department distribution is a separate, explicitly confirmed practice blueprint.
 let customCounts=null;

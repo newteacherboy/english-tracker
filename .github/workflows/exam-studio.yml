@@ -4,6 +4,9 @@ on:
     paths:
       - 'ingilizce/exam-rich-*.mjs'
       - 'ingilizce/exam-dashboard.css'
+      - 'ingilizce/exam-dashboard.js'
+      - 'ingilizce/exam-ready.*'
+      - 'tests/exam-ready*'
       - 'ingilizce/teacher-workspace.js'
       - 'ingilizce/teacher-annual-plans.js'
       - 'ingilizce/teacher-annual-plans.css'
@@ -28,9 +31,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test tests/exam-rich-*.test.mjs
+      - run: node --test tests/exam-rich-*.test.mjs tests/exam-dashboard.test.mjs tests/exam-ready-nav.test.mjs
       - run: npm install --prefix /tmp/exam-studio playwright@1.62.1
       - run: /tmp/exam-studio/node_modules/.bin/playwright install --with-deps chromium
+      - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/exam-ready-ui.cjs
       - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/exam-studio-browser.cjs
       - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/teacher-single-scroll-ui.cjs
       - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/teacher-annual-program-ui.cjs
