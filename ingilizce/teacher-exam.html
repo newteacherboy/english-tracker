@@ -9,7 +9,7 @@ input,textarea,select,label{min-width:0;max-width:100%}label{display:flex;flex-d
 summary{cursor:pointer;font-weight:600}details{margin:12px 0}article{overflow-wrap:anywhere}article label{margin:6px 0}table{border-collapse:collapse;margin:8px 0}td{border:1px solid #8794a6;padding:5px}select{width:100%}small{display:block}button{font-size:14px}
 @media print{article{padding:3mm 0}body{font-size:11pt}.line{height:8mm}h2{font-size:14pt}td{padding:2px}}
 </style>
-<link rel="stylesheet" href="exam-dashboard.css?v=27">
+<link rel="stylesheet" href="exam-dashboard.css?v=28">
 <link rel="stylesheet" href="exam-speaking.css?v=1">
 <link rel="stylesheet" href="exam-listening.css?v=2">
 <main id="examWorkspace">
@@ -259,8 +259,19 @@ function blocks(key){
  return [[val('school'),true],[title(),true],['2026–2027 · '+val('author')+' · 100 puan'],[key?'Öğretmen anahtarı • Eşdeğer doğru cevapları kabul edin. Ölçüt başına tam puan, kısmi karşılıkta yarım puan, karşılanmadığında sıfır verin.':'Name: ......................................   Class: ...........   No: ...........'],...(oral()===2?[[scene()[0]+' · '+story()]]:[]),...rows.flatMap((r,i)=>[[(i+1)+'. '+(key?r.code+' ':'')+'('+r.p+' pts)',true],[key?rubric(r):promptFor(r)],...(!key&&oral()!==2?Array.from({length:r.code.startsWith('E1')&&r.code.includes('.W')?7:3},()=>['...................................................................................................']):[])])];
 }
 const examBrandReady=import('./exam-rich-brand.mjs?v=24');let examBrand=null;examBrandReady.then(b=>{examBrand=b}).catch(()=>{});
-const legacyWordReady=import('./exam-rich-word.mjs?v=24');let legacyWord=null;legacyWordReady.then(m=>{legacyWord=m}).catch(()=>{});
-const customPdfReady=import('./exam-rich-pdf.mjs?v=25');let customPdf=null;customPdfReady.then(m=>{customPdf=m}).catch(()=>{});
+const legacyWordReady=import('./exam-rich-word.mjs?v=28');let legacyWord=null;legacyWordReady.then(m=>{legacyWord=m}).catch(()=>{});
+const customPdfReady=import('./exam-rich-pdf.mjs?v=28');let customPdf=null;customPdfReady.then(m=>{customPdf=m}).catch(()=>{});
+function customExamSpec(key){
+ return {
+  grade:grade.value,exam:val('exam'),scenario:scenario.value,version:val('version'),
+  purpose:val('purpose'),customCounts:!!customCounts,school:val('school'),author:val('author'),key,
+  rows:rows.map(r=>({
+   code:r.code,theme:dist()[r.code]?.[0]||'',points:r.p,
+   prompt:promptFor(r),answer:r.q[1],criteria:r.q[2],
+   lines:r.code.startsWith('E1')&&r.code.includes('.W')?7:3
+  }))
+ };
+}
 async function downloadCustomPdf(key,button){
  if(!check())return;
  const original=button.textContent;
@@ -268,16 +279,7 @@ async function downloadCustomPdf(key,button){
  try{
   const mod=customPdf||await customPdfReady;
   customPdf=mod;
-  const spec={
-   grade:grade.value,exam:val('exam'),scenario:scenario.value,version:val('version'),
-   purpose:val('purpose'),customCounts:!!customCounts,school:val('school'),author:val('author'),key,
-   rows:rows.map(r=>({
-    code:r.code,theme:dist()[r.code]?.[0]||'',points:r.p,
-    prompt:promptFor(r),answer:r.q[1],criteria:r.q[2],
-    lines:r.code.startsWith('E1')&&r.code.includes('.W')?7:3
-   }))
-  };
-  const blob=await mod.buildCustomWrittenPdf(spec);
+  const blob=await mod.buildCustomWrittenPdf(customExamSpec(key));
   const fileName=grade.value+'-sinif-ozel-yazili-'+val('version')+(key?'-cevap-anahtari':'-ogrenci')+'.pdf';
   download(blob,fileName);
  }catch(err){
@@ -290,7 +292,14 @@ $('#student').onclick=e=>downloadCustomPdf(false,e.currentTarget);
 $('#teacher').onclick=e=>downloadCustomPdf(true,e.currentTarget);
 window.onbeforeprint=()=>{if(dashboard.route==='speak'){document.querySelectorAll('.paper,.key').forEach(x=>x.textContent='Konuşma belgesini stüdyodaki PDF indir düğmesi ile yazdırın.');return;}document.querySelectorAll('.paper,.key').forEach(x=>x.textContent='Yazılı belgesini sayfadaki PDF indir düğmeleriyle indirin.');};
 window.onafterprint=()=>document.body.classList.remove('answers');
-for(const id of ['word','answers'])$('#'+id).onclick=()=>{if(!check())return;const fileBlocks=blocks(id==='answers'),name=title()+'-'+id+'.docx';if(legacyWord){download(legacyWord.buildLegacyExamDocx(fileBlocks),name);return;}legacyWordReady.then(m=>{if(check())download(m.buildLegacyExamDocx(fileBlocks),name)}).catch(()=>{$('#status').textContent='Word belgesi hazırlanamadı.'});};
+for(const id of ['word','answers'])$('#'+id).onclick=()=>{
+ if(!check())return;
+ const isKey=id==='answers';
+ const name=grade.value+'-sinif-ozel-yazili-'+val('version')+(isKey?'-cevap-anahtari':'-ogrenci')+'.docx';
+ const emit=m=>{if(check())download(oral()===2?m.buildLegacyExamDocx(blocks(isKey)):m.buildCustomWrittenDocx(customExamSpec(isKey)),name);};
+ if(legacyWord){emit(legacyWord);return;}
+ legacyWordReady.then(emit).catch(()=>{$('#status').textContent='Word belgesi hazırlanamadı.'});
+};
 async function sync(action='list',payload={},initial=null){
  if(parent===window||typeof window.bankRequest!=='function')return;
  try{
@@ -298,12 +307,11 @@ async function sync(action='list',payload={},initial=null){
  if(data?.ok!==true||!Array.isArray(data.items))throw Error('Yetki veya özel banka geçersiz');
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
  $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+['Kolay','Orta','Zor'][x.level]+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
- if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs?v=27'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs?v=28'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
  }catch{richAccess=false;richDispose?.();richDispose=null;dashboard.update({remote:false});$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
 }
 if(practice){configure();dashboard.update()}else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=true);dashboard.update()}
 </script></html>
-
 
 
 
