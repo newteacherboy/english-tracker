@@ -749,7 +749,7 @@
       mc.append(fg);
       body.append(mc);
 
-      const strip = el('div', 'dm-ap-pills');
+      const strip = el('div', 'dm-ap-pills-wrap');
       for (let g = 2; g <= 12; g++) {
         const b = el('button', 'dm-ap-pill' + (g === selectedGrade ? ' active' : ''), `${g}. Sınıf`);
         b.type = 'button'; b.onclick = () => { selectedGrade = g; render(); };
