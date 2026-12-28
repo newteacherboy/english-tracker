@@ -267,7 +267,9 @@
   const screenPositions=new Map(),showStudyScreen=window.dcEkranGoster;
   if(typeof showStudyScreen==='function')window.dcEkranGoster=function(id){const previous=activeScreen(),at=actor();if(previous)screenPositions.set(at+'|'+previous,root.scrollTop);const result=showStudyScreen.apply(this,arguments);refreshView();const offset=screenPositions.get(at+'|'+id)||0;requestAnimationFrame(()=>{if(actor()===at&&activeScreen()===id)root.scrollTop=offset;});return result;};
   for(const n of ['dcGeriGit','dcAnaEkranaDon','dcKategoriIcerikCiz','dcTestSonrasiKonuListesineDon'])wrap(n,refreshView);
-  const oldTopic=window.dcKonuAc;window.dcKonuAc=function(){resumeState=read();detailReady=false;details=[];contentSignature='';const result=oldTopic.apply(this,arguments);if(activeScreen()==='dcScreenDetail'){if(resumeState.topic!==dcAktifKonu||resumeState.level!==dcAktifSeviye||resumeState.category!==dcAktifKategori)save(1);refreshView();root.scrollTop=0;}return result;};
+  const oldTopic=window.dcKonuAc;window.dcKonuAc=function(){resumeState=read();detailReady=false;details=[];contentSignature='';const result=oldTopic.apply(this,arguments);if(activeScreen()==='dcScreenDetail'){
+   if(window.dmTeacherPortalMode&&!window.dmSmartboardMode)document.dispatchEvent(new CustomEvent('dm:panel-lesson',{detail:{screen:'lesson',level:dcAktifSeviye,category:dcAktifKategori,topic:dcAktifKonu}}));
+   if(resumeState.topic!==dcAktifKonu||resumeState.level!==dcAktifSeviye||resumeState.category!==dcAktifKategori)save(1);refreshView();root.scrollTop=0;}return result;};
   wrap('dcKonuDetayiCiz',function(d){detailReady=true;try{details=JSON.parse(d.ornekler||'[]');}catch{details=[];}contentSignature=signature(d);
    const restore=resumeState.signature===contentSignature&&resumeState.topic===dcAktifKonu&&resumeState.level===dcAktifSeviye&&resumeState.category===dcAktifKategori;
    if(restore&&resumeState.read){dcAnlatimOnaylandiMi=true;clearInterval(dcAnlatimTimerInterval);const b=$('dcOkudumBtn');if(b){b.disabled=true;b.textContent='Anlatımı tamamladın';}}

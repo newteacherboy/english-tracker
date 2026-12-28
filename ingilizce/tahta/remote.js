@@ -339,7 +339,153 @@
     }
     return questions;
   }
+  // Only structured classroom actions cross the pairing boundary.
+  const publicRoutes=new Set(['home','study','games','class-games','topic-games','presentations','content']);
+  function watchPanel(send,signal){
+    const listen=(type,handler)=>document.addEventListener(type,handler,{capture:true,signal});
+    listen('dm:board-view',e=>send(e.detail));
+    listen('change',e=>{
+      if(e.isTrusted && e.target.matches('.ds-header select') && e.target.value)
+        send({screen:'home',classId:e.target.value});
+    });
+    listen('click',e=>{
+      if(!e.isTrusted)return;
+      const node=e.target.closest('button,[data-route],[data-gg-party]');
+      if(!node)return;
+      const screen=node.dataset.boardRoute||node.dataset.route||node.dataset.tpAction||
+        (node.matches('.ds-brand,[data-studio-target="home"],.ds-nav button:first-child,dialog.teacher-board [data-action="close"]')?'home':
+        node.matches('.ds-tiles .ds-0,[data-play]')?'games':
+        node.matches('.ds-tiles .ds-1,[data-slides]')?'presentations':
+        node.matches('.ds-tiles .ds-2,[data-console-content]')?'content':
+        node.matches('.ds-tiles .ds-3,[data-study]')?'study':
+        ({free:'class-games',konu:'topic-games',all:'games'})[node.dataset.ggParty]);
+      if(publicRoutes.has(screen))send({screen});
+    });
+  }
+  function panel(id,token,navigate,end,current){
+    const controller=new AbortController(),{signal}=controller;
+    const bar=document.createElement('aside');
+    bar.id='dmPanelSync';
+    bar.innerHTML=`<style>
+      #dmPanelSync{position:fixed;z-index:2147483646;top:calc(env(safe-area-inset-top,0px) + 4px);left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:4px 6px 4px 11px;white-space:nowrap;background:#d7faed;color:#095b49;box-shadow:0 2px 10px #10294422;border-radius:16px;font:800 12px system-ui;max-width:96vw;box-sizing:border-box}
+      #dmPanelSync[data-wait]{background:#fff0c9;color:#804210}
+      #dmPanelSync button{background:#ffffffd9;border:0;border-radius:12px;color:inherit;padding:7px 9px;font:inherit;min-height:34px;cursor:pointer}
+      #dmPanelSync button:last-child{color:#a32b42}
+      body.dm-paired .ds-banner{display:none!important}
+      body.dm-paired .ds-header{padding-top:calc(48px + env(safe-area-inset-top,0px))!important}
+      dialog.teacher-board:has(#dmPanelSync) .tb-shell{padding-top:46px;box-sizing:border-box}
+      @media(max-width:355px){#dmPanelSync{font-size:11px;padding:3px}#dmPanelSync button{padding:5px}}
+    </style><span role="status"></span><button type="button">Ⅱ Duraklat</button><button type="button" aria-label="Bağlantıyı kes">Kes</button>`;
+    const status=bar.querySelector('span'),[hold,exit]=bar.querySelectorAll('button');
+    const key='dm_panel_pause:'+id;
+    const pairing=JSON.parse(sessionStorage.getItem('dm_panel_pair')||'null');
+    let paused=sessionStorage.getItem(key)==='1',state,working=false,following=false,timer,ending=false;
+    const queue=[];
+    if(pairing?.fresh && !paused){
+      queue.push({screen:'home'});
+      sessionStorage.setItem('dm_panel_pair',JSON.stringify({...pairing,fresh:false}));
+    }
+    function show(label,wait=true){
+      bar.toggleAttribute('data-wait',paused||wait);
+      status.textContent=paused?'Ⅱ Duraklatıldı':label;
+      hold.textContent=paused?'▶ Devam Et':'Ⅱ Duraklat';
+    }
+    function mount(){
+      const host=document.fullscreenElement||document.querySelector('dialog.teacher-board[open]')||document.body;
+      if(bar.parentNode!==host)host.append(bar);
+    }
+    document.body.classList.add('dm-paired');
+    mount();show('Bağlanıyor…');
+    document.addEventListener('fullscreenchange',mount,{signal});
+    function stop(){
+      controller.abort();clearTimeout(timer);bar.remove();document.body.classList.remove('dm-paired');
+      sessionStorage.removeItem('dm_panel_pair');sessionStorage.removeItem(key);
+    }
+    hold.onclick=()=>{
+      paused=!paused;queue.length=0;
+      sessionStorage.setItem(key,paused?'1':'0');
+      show('Bağlanıyor…');void tick();
+    };
+    exit.onclick=async()=>{
+      if(ending)return;
+      ending=true;exit.disabled=true;queue.length=0;
+      try{await end();stop();window.yoToast?.('Tahta bağlantısı kesildi.');}
+      catch{ending=false;exit.disabled=false;window.yoToast?.('Bağlantı kesilemedi. Tekrar dene.');void tick();}
+    };
+    function send(t){
+      if(paused||following||ending||signal.aborted)return;
+      if(queue.length>=24){show('Tahta meşgul');return;}
+      queue.push(t);void tick();
+    }
+    watchPanel(send,signal);
+    document.addEventListener('dm:panel-lesson',e=>send(e.detail),{signal});
+    // Capture setup before the native game removes its start button.
+    function gameClick(e,scope,game){
+      const [,,,,gradeSel,unitSel,startSel]=classroom[game];
+      if(!e.isTrusted||!e.target.closest(startSel)||!scope)return;
+      const grade=Number(game==='tug'?scope.querySelector('[data-hc-grade].active,[data-hc-grade][aria-pressed="true"]')?.dataset.hcGrade:scope.querySelector(gradeSel)?.value);
+      const choices=[...scope.querySelectorAll(unitSel)].filter(n=>n.tagName==='SELECT'||n.checked||n.matches('.active,.selected,[aria-pressed="true"]'));
+      const unit=Number(choices[0]?.value||choices[0]?.dataset.unit);
+      if(grade&&unit&&choices.length===1)send({screen:'classroom',game,grade,unit,phase:'start'});
+      else if(!paused)window.yoToast?.('Tahtada başlatmak için tek ünite seç.');
+    }
+    document.addEventListener('click',e=>{
+      for(const [game,cfg] of Object.entries(classroom)){
+        const host=e.target.closest(cfg[2]);
+        if(host)gameClick(e,host,game);
+      }
+    },{capture:true,signal});
+    let castle;
+    async function tick(){
+      if(working||ending||signal.aborted)return;
+      clearTimeout(timer);
+      if(!current())return stop();
+      mount();
+      const frame=document.querySelector('#dmCastleWarsOverlay iframe')?.contentDocument;
+      if(frame&&castle!==frame){
+        castle=frame;frame.addEventListener('click',e=>gameClick(e,frame,'castle'),{capture:true,signal});
+      }
+      if(document.hidden)return;
+      working=true;
+      try{
+        const target=!paused&&state&&state.seen===state.seq&&queue.length?queue.shift():null;
+        let next;
+        try{next=await call(id,token,target?'set':'read',state?.seq,target||{});}
+        catch(err){
+          // Re-read after an ambiguous write. Never replay a reveal blindly.
+          if(target && !paused && !target.reveal)queue.unshift(target);
+          state=null;
+          throw err;
+        }
+        if(signal.aborted||ending)return;
+        if(next.ended||!current()){stop();window.yoToast?.('Tahta oturumu sona erdi.');return;}
+        if(next.retry){if(!paused&&target)queue.unshift(target);state=null;return;}
+        if(next.invalid){show('Desteklenmiyor');return;}
+        const first=!state;
+        const changed=state?.seq!==next.seq;
+        state=next;
+        if(!paused&&!target&&!queue.length&&changed&&publicRoutes.has(next.target?.screen)){
+          following=true;
+          await navigate(next.target.screen,first&&next.target.reveal?{...next.target,reveal:undefined}:next.target);
+        }
+        show(next.error?'Tahta açamadı':!next.recent?'Tahta bekleniyor':next.seen!==next.seq?'Aktarılıyor…':'● Tahta bağlı',
+          next.error||!next.recent||next.seen!==next.seq);
+      }catch{show('Yeniden bağlanıyor');}
+      finally{
+        following=false;working=false;
+        if(!signal.aborted&&!document.hidden)timer=setTimeout(tick,queue.length?250:paused?3500:850);
+      }
+    }
+    for(const type of ['visibilitychange','pageshow','online'])window.addEventListener(type,tick,{signal});
+    void tick();
+  }
+
   function board(session,navigate){
+    const boardEvents=new AbortController(),pending=[];
+    let following=false;
+    watchPanel(t=>{
+      if(!following && !disposed && applied>=0 && pending.length<24)pending.push(t);
+    },boardEvents.signal);
     let applied=-1,error=false,unitsSignature='',overlay=null,countdown,currentScreen,currentRound=null,disposed=false,lastAck=0,bankAttempt=0,nativeGame=null;
     const readBankIndex=createBankIndex(()=>window.masterKelimeHavuzu);
     const answers=new Map(),recentRounds=new Map();
@@ -538,18 +684,25 @@
       if(disposed)return;
       try{
         const s=await call(session.pairingId,session.teacherToken,'read');
-        if(s.ended){disposed=true;close();closeNative();location.replace('../tahta/?durum=oturum-bitti');return;}
+        if(s.ended){disposed=true;boardEvents.abort();close();closeNative();location.replace('../tahta/?durum=oturum-bitti');return;}
         if(!window.masterKelimeHavuzu?.length&&Date.now()-bankAttempt>15000){
           bankAttempt=Date.now();
           await window.dijiKelimeHavuzunuYukle?.();
         }
         const {units:available,signature}=readBankIndex(),target=s.target;
+        if(applied!==s.seq)pending.length=0;
+        if(applied===s.seq && s.seen===s.seq && pending.length){
+          const route=pending.shift();
+          const sync=await call(session.pairingId,session.teacherToken,'panel_route',s.seq,route);
+          if(Number.isInteger(sync.seq)){applied=sync.seq;currentScreen=route.screen;lastAck=Date.now();}
+          setTimeout(poll,300);return;
+        }
         if(applied===s.seq&&s.seen===s.seq&&!overlay&&!error){
           const nativeClosed=target.screen==='classroom'&&nativeGame&&!document.querySelector(nativeGame[2]);
           const lessonClosed=target.screen==='lesson'&&!document.getElementById('dcScreenDetail')?.classList.contains('active');
           const route=document.body.classList.contains('tp-league-active')?'league':document.body.classList.contains('tp-home-active')?'home':document.getElementById('tab-derscalis')?.classList.contains('active')?'study':
             document.getElementById('tab-aktiviteler')?.classList.contains('active')?'games':null;
-          if(route&&(nativeClosed||lessonClosed||!nativeGame&&['home','games','study','league'].includes(currentScreen)&&route!==currentScreen)){
+          if(route&&!document.querySelector('dialog.teacher-board[open]')&&(nativeClosed||lessonClosed||!nativeGame&&['home','games','study','league'].includes(currentScreen)&&route!==currentScreen)){
             const sync=await call(session.pairingId,session.teacherToken,'board_route',s.seq,{screen:route});
             if(Number.isInteger(sync.seq)){applied=sync.seq;currentScreen=route;if(nativeClosed)closeNative();}
             setTimeout(poll,1200);return;
@@ -557,25 +710,25 @@
         }
         if(applied!==s.seq||s.seen!==s.seq||Date.now()-lastAck>10000||signature!==unitsSignature){
           if(applied!==s.seq){
-            error=false;
+            error=false;following=true;
             try{
               if(target.screen==='game'){closeNative();showGame(target,s.seq);}
               else if(target.screen==='classroom'){close();await openClassroom(target);}
               else if(target.screen==='lesson'){close();closeNative();await openLesson(target);}
               else if(boardScreen(target.screen)){
                 close();closeNative();
-                await navigate(target.screen,target);
+                await navigate(target.screen,applied<0&&s.seen===s.seq&&target.reveal?{...target,reveal:undefined}:target);
               }else throw Error('Geçersiz ekran');
               currentScreen=target.screen;
-            }catch{error=true;closeNative();}
+            }catch{error=true;closeNative();}finally{following=false;}
             applied=s.seq;
           }
           if(!error||applied===s.seq){const ack=await call(session.pairingId,session.teacherToken,'ack',s.seq,{units:available,error});if(!ack.retry){unitsSignature=signature;lastAck=Date.now();}}
         }
       }catch{}
-      if(!disposed)setTimeout(poll,document.hidden?5000:1200);
+      if(!disposed)setTimeout(poll,document.hidden?5000:650);
     }
     void poll();
   }
-  window.dmBoardRemote={phone,board};
+  window.dmBoardRemote={phone,board,panel};
 })();

@@ -289,7 +289,7 @@
      const title=document.createElement('strong');title.style.display='block';title.textContent=item.boardLabel||'Akıllı Tahta';
      const sub=document.createElement('small');
      const leftMin=item.expiresAt?Math.max(1,Math.ceil((Date.parse(item.expiresAt)-Date.now())/60000)):60;
-     sub.textContent='Kumandayı Aç › · '+(item.status==='approved'?'Tahta açılıyor':'~'+leftMin+' dk kaldı');
+     sub.textContent='Panelden Yönet › · '+(item.status==='approved'?'Tahta açılıyor':'~'+leftMin+' dk kaldı');
      info.append(title,sub);
      const btn=document.createElement('button');btn.type='button';btn.textContent='Tahtayı Kapat';
      btn.style.cssText='flex:none;border:1.5px solid #f7b8c3;background:#fff0f2;color:#a61e35;border-radius:10px;padding:8px 12px;font-weight:800;cursor:pointer';
@@ -307,6 +307,11 @@
    if(clean.length!==6)throw Error('Tahtadaki 6 karakterli kodu eksiksiz yaz.');
    okEl.textContent='';
    const res=await api('smartboardApprove',{manualCode:clean});
+   if(mode&&state()?.teacherToken&&res.pairingId){
+    sessionStorage.setItem('dm_panel_pair',JSON.stringify({id:res.pairingId,owner:state().name,fresh:true}));
+    location.replace('./?ogretmen=1');
+    return;
+   }
    codeInput.value='';
    okEl.textContent='✓ '+(res.boardLabel||'Akıllı Tahta')+' onaylandı! Sınıf Oyunları birkaç saniye içinde açılacak.';
    await load();
@@ -704,10 +709,23 @@
     window.tpHomeInitialized=true;
     teacherHomeShow();
     const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=20261217-panel';document.head.append(css);
-    const remote=document.createElement('script');remote.src='tahta/remote.js?v=20261217-panel';
+    const remote=document.createElement('script');remote.src='tahta/remote.js?v=panel-sync-1';
     remote.onload=()=>window.dmBoardRemote.board(state(),navigateFromRemote);
     document.head.append(remote);
     return;
+   }
+   const paired=sessionStorage.getItem('dm_panel_pair');
+   if(paired && !window.dmPanelLoading){
+    window.dmPanelLoading=true;
+    const {id,owner}=JSON.parse(paired),teacher=state();
+    if(teacher?.teacherToken && owner===teacher.name){
+     const remote=document.createElement('script');
+     remote.src='tahta/remote.js?v=panel-sync-1';
+     remote.onload=()=>window.dmBoardRemote.panel(id,teacher.teacherToken,navigateFromRemote,
+      ()=>api('smartboardRevoke',{pairingId:id},teacher.teacherToken),()=>state()?.teacherToken===teacher.teacherToken);
+     remote.onerror=()=>window.yoToast?.('Tahta bağlantısı yüklenemedi. Sayfayı yenile.');
+     document.head.append(remote);
+    }else sessionStorage.removeItem('dm_panel_pair');
    }
    // Game and study routes depend on scripts loaded later. Start on a stable page.
    try{teacherHomeShow();window.tpHomeInitialized=true;}
@@ -970,7 +988,7 @@
     hint.rel='preload';hint.as='style';hint.href=boardCss;
     hint.onerror=()=>hint.remove();document.head.append(hint);
    }
-   const {openBoard}=await import('./teacher-board/board.js?v=20261223-word-search');
+   const {openBoard}=await import('./teacher-board/board.js?v=panel-sync-1');
    await openBoard({openLesson,onClose,initialSelection,editionPage:async(book,page,kind)=>{
     if(!isCurrent())throw Error('Öğretmen oturumu sona erdi.');
     const response=await nativeFetch(endpoint.replace(/diji-api$/,'teacher-board-assets'),{
@@ -1282,6 +1300,10 @@
    }
    throw Error('Öğretmen ekranı hazır değil.');
   };
+  if(route==='presentations'){
+   const current=document.querySelector('dialog.teacher-board[open]');
+   if(current?.followPanel)return current.followPanel(target);
+  }
   const homework=document.getElementById('odModal');
   const changingHomework=!['homework','homework-new','homework-list'].includes(route);
   if(changingHomework&&homework?.style.display==='flex'){
@@ -1301,6 +1323,13 @@
   if(route==='home'){
    window.dersCalisTamEkranKapat?.();window.aktivitelerTamEkranKapat?.();
    teacherHomeShow();
+   document.querySelector('.dm-studio')?.dmStudioNavigate?.('home');
+   if(target.classId){
+    const select=await waitFor(()=>document.querySelector('.ds-header select:has(option)'));
+    if([...select.options].some(o=>o.value===target.classId)){
+     select.value=target.classId;select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+   }
   }else if(['games','class-games','topic-games','study'].includes(route)){
    const study=route==='study';
    if(study)window.dersCalisTamEkranKapat?.();
@@ -1312,8 +1341,9 @@
     button.click();
    }
   }else if(route==='presentations'){
-   await openTeacherBoard(target.book?{book:target.book,unit:Number(target.unit)}:undefined);
-   await waitFor(()=>document.querySelector('dialog.teacher-board[open]'));
+   await openTeacherBoard();
+   const dialog=await waitFor(()=>document.querySelector('dialog.teacher-board[open]'));
+   if(target.book)await dialog.followPanel(target);
   }else if(['content','worksheet','lesson-book','theme-pack'].includes(route)){
    const workspace=await waitFor(()=>window.dmTeacherWorkspace);
    workspace.openContent(route);

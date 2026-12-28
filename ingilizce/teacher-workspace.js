@@ -1378,13 +1378,15 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  const invite=group(st,'Davet kodum');
  const lessons=page('lessons','Dersler',3);
  const teach=group(lessons,'Ders anlatımı');
- row(teach,3,'Konu anlat',action('study'));
+ row(teach,3,'Konu anlat',action('study')).dataset.boardRoute='study';
  const slides=row(teach,1,'Akıllı tahta sunumları',action('slides'));
- row(teach,0,'Sınıfta oyna',action('play'));
+ slides.dataset.boardRoute='presentations';
+ row(teach,0,'Sınıfta oyna',action('play')).dataset.boardRoute='games';
  const prep=group(lessons,'Ders hazırlığı');
  const create=row(prep,2,'İçerik oluştur ve arşiv',action('create'));
+ create.dataset.boardRoute='content';
  row(prep,4,'Ödev ver / verilenler',action('tasks'));
- row(prep,1,'Tahta bağlantısı ve kumanda',action('connect'));
+ row(prep,1,'Akıllı tahta bağlantısı',action('connect'));
  const report=page('reports','Ölçme ve raporlar',4);
  const grade=group(report,'Değerlendirme');
  row(grade,5,'Sözlü yap',action('oral'));row(grade,7,'Artı / Eksi',()=>openOwnedTool('performance',{classId:selectedClass()?.id}));

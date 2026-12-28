@@ -192,7 +192,11 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
     try { localStorage.setItem(positionKey, JSON.stringify(positions)); } catch {}
   }
 
+  function publish(extra={}){
+    if(dialog.open && !dialog.following)document.dispatchEvent(new CustomEvent('dm:board-view',{detail:{screen:'presentations',...extra}}));
+  }
   function showPagePicker(fromPresentation = false) {
+    publish({book:bookKey,unit:Number(theme.id)});
     showingPages = true;
     pageLoad++;
     currentStroke = null;
@@ -252,6 +256,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   }
 
   function showGrades(error = '') {
+    publish();
     theme = null;
     showingPages = false;
     area = null;
@@ -318,6 +323,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   }
 
   function showThemes() {
+    publish({book:bookKey});
     theme = null;
     showingPages = false;
     area = null;
@@ -454,6 +460,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   async function showPage() {
     if (!isCurrent()) return dialog.close();
     showingPages = false;
+    publish({book:bookKey,unit:Number(theme.id),slide:pageIndex+1,focus:getPage().areas.indexOf(area)+1});
     const loadId = ++pageLoad;
     currentStroke = null;
     erasing = false;
@@ -658,7 +665,7 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
             }
           }
         } else {
-          import('./grade2.js?v=20261223-word-search').then(({attachGrade2}) => {
+          await import('./grade2.js?v=20261223-word-search').then(({attachGrade2}) => {
             if (loadId === pageLoad && dialog.open && isCurrent() && shell.contains(img)) {
               attachGrade2({shell, page, area, layoutPage, request, isCurrent, activityStates});
             }
@@ -848,6 +855,41 @@ export async function openBoard({ request, isCurrent, openLesson, editionPage, o
   dialog.showModal();
   // Optional blog deep link: select only an allowed book, then its actual catalog theme.
   const permitted=['2','3','4','4m','5','5a','5b','6','6c','7','7c','7m','8','8c','8m','9','10','11','11y','12'];
+  dialog.followPanel=async target=>{
+    dialog.following=true;
+    try{
+      if(!target.book)return showGrades();
+      if(!permitted.includes(target.book))throw Error('Kitap bulunamadı');
+      if(bookKey!==target.book)await selectBook(target.book);
+      if(bookKey!==target.book)throw Error('Kitap açılamadı');
+      if(!target.unit)return showThemes();
+      const selected=book.themes.find(t=>Number(t.id)===Number(target.unit));
+      if(!selected?.pages?.length)throw Error('Tema bulunamadı');
+      const index=target.slide-1;
+      const same=theme===selected && index===pageIndex && dialog.classList.contains('tb-presenting')
+        && (getPage().areas.indexOf(area)+1)===(target.focus||0);
+      theme=selected;tool='focus';
+      if(!target.slide)return showPagePicker();
+      if(!theme.pages[index])throw Error('Sayfa bulunamadı');
+      if(!same){
+        clearPageAnswers();pageIndex=index;area=getPage().areas[target.focus-1]||null;zoomIndex=1;
+        await showPage();
+      }
+      if(target.reveal){
+        const step=[...dialog.querySelectorAll('.g2-step,[data-guide-step]')].find(b=>
+          !b.disabled&&!b.hidden&&(target.reveal==='example'?b.classList.contains('g2-example'):
+          target.reveal==='guide'?b.dataset.guideStep===String(target.guide):b.matches('.g2-step:not(.g2-example)')));
+        if(!step)throw Error('Cevap hazır değil');
+        step.click();
+      }
+    }finally{dialog.following=false;}
+  };
+  dialog.addEventListener('click',e=>{
+    const b=e.target.closest('.g2-step,[data-guide-step]');
+    if(!b||!theme||dialog.following||!dialog.classList.contains('tb-presenting'))return;
+    publish({book:bookKey,unit:Number(theme.id),slide:pageIndex+1,focus:getPage().areas.indexOf(area)+1,
+      reveal:b.dataset.guideStep!==undefined?'guide':b.classList.contains('g2-example')?'example':'step',guide:Number(b.dataset.guideStep||0)});
+  },true);
   if(initialSelection && permitted.includes(initialSelection.book) && Number.isInteger(initialSelection.unit) && initialSelection.unit>0 && initialSelection.unit<100){
     await selectBook(initialSelection.book);
     if(isCurrent() && dialog.open && bookKey===initialSelection.book){

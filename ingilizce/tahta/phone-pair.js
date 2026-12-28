@@ -389,7 +389,7 @@
         const payload = currentPairToken ? { pairToken: currentPairToken } : { manualCode: currentManualCode };
         const res = await api('smartboardApprove', payload, activeToken);
         clearPending();
-        renderApproved(res);
+        renderApproved(res,true);
       } catch (err) {
         if (['expired', 'already_used', 'revoked', 'not_found'].includes(err.code)) {
           renderPairingExpired(err.code === 'already_used' ? 'approved' : err.code);
@@ -401,7 +401,19 @@
     };
   }
 
-  function renderApproved(res) {
+  function renderApproved(res,fresh=false) {
+    // Reuse only the exact account that approved the pairing.
+    try {
+      const live=JSON.parse(sessionStorage.getItem('dm_tp_session')||'null');
+      const saved=JSON.parse(localStorage.getItem('dm_teacher_sessions_v1')||'[]');
+      const teacher=[live,...saved].find(s=>s&&!s.smartboard&&s.teacherToken===activeToken&&s.participant?.token);
+      if(teacher && res.pairingId){
+        sessionStorage.setItem('dm_tp_session',JSON.stringify({...teacher,route:'home'}));
+        sessionStorage.setItem('dm_panel_pair',JSON.stringify({id:res.pairingId,owner:teacher.name,fresh}));
+        location.replace('../?ogretmen=1');
+        return;
+      }
+    } catch {}
     window.dmBoardRemote.phone(root, res.pairingId, activeToken,
       () => api('smartboardRevoke', { pairingId: res.pairingId }, activeToken), panelUrl);
   }
