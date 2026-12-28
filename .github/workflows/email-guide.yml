@@ -6,6 +6,10 @@ on:
       - 'ingilizce/member-experience.js'
       - 'ingilizce/google-login.js'
       - 'tests/email-guide-ui.cjs'
+      - 'tests/teacher-email-guide-ui.cjs'
+      - 'tests/teacher-email-guide-regression.test.cjs'
+      - 'ingilizce/teacher-portal.js'
+      - 'ingilizce/notice-surface.js'
       - 'tests/onboarding-email-ui.cjs'
       - '.github/workflows/email-guide.yml'
   pull_request:
@@ -14,6 +18,10 @@ on:
       - 'ingilizce/member-experience.js'
       - 'ingilizce/google-login.js'
       - 'tests/email-guide-ui.cjs'
+      - 'tests/teacher-email-guide-ui.cjs'
+      - 'tests/teacher-email-guide-regression.test.cjs'
+      - 'ingilizce/teacher-portal.js'
+      - 'ingilizce/notice-surface.js'
       - 'tests/onboarding-email-ui.cjs'
       - '.github/workflows/email-guide.yml'
 jobs:
@@ -30,5 +38,7 @@ jobs:
       - run: node --check ingilizce/google-login.js
       - run: npm install --no-save --package-lock=false playwright@1.58.2
       - run: npx playwright install --with-deps chromium
+      - run: node --test tests/teacher-email-guide-regression.test.cjs
+      - run: node tests/teacher-email-guide-ui.cjs
       - run: node tests/email-guide-ui.cjs
       - run: node tests/onboarding-email-ui.cjs
