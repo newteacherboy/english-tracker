@@ -36,7 +36,7 @@
     lesson:'study', oral:'study', classes:'league', performance:'league',
     worksheet:'content', 'lesson-book':'content', 'theme-pack':'content', 'homework-list':'homework', 'homework-new':'homework'
   })[screen] || screen;
-  const boardScreen = screen => Object.hasOwn(teacherTabs,screen) || Object.hasOwn(classroomTools,screen) || Object.hasOwn(gameTabs,screen) || Object.hasOwn(contentMenus,screen) || ['homework-list','homework-new'].includes(screen);
+  const boardScreen = screen => Object.hasOwn(teacherTabs,screen) || Object.hasOwn(classroomTools,screen) || Object.hasOwn(gameTabs,screen) || Object.hasOwn(contentMenus,screen) || ['homework-list','homework-new','exams','annual-plans'].includes(screen);
   const categories={grammar:'Dil Bilgisi',vocab:'Kelime Bilgisi',comm:'İletişim',pron:'Telaffuz'};
   const lessonApi='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/diji-api?islem=dersKonulariGetir';
   const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -340,7 +340,7 @@
     return questions;
   }
   // Only structured classroom actions cross the pairing boundary.
-  const publicRoutes=new Set(['home','study','games','class-games','topic-games','presentations','content']);
+  const publicRoutes=new Set(['home','study','games','class-games','topic-games','presentations','content','exams','annual-plans']);
   function watchPanel(send,signal){
     const listen=(type,handler)=>document.addEventListener(type,handler,{capture:true,signal});
     listen('dm:board-view',e=>send(e.detail));
@@ -352,7 +352,10 @@
       if(!e.isTrusted)return;
       const node=e.target.closest('button,[data-route],[data-gg-party]');
       if(!node)return;
-      const screen=node.dataset.boardRoute||node.dataset.route||node.dataset.tpAction||
+      if(node.matches('#dmWorksheetDialog[data-studio-feature] .dm-ws-back') || e.composedPath().some(el=>el.id==='exit'&&el.getRootNode()?.host?.closest('.dm-ap-app'))){
+        send({screen:'home'});return;
+      }
+      const screen=node.dataset.boardRoute||node.dataset.studioTarget||node.dataset.route||node.dataset.tpAction||
         (node.matches('.ds-brand,[data-studio-target="home"],.ds-nav button:first-child,dialog.teacher-board [data-action="close"]')?'home':
         node.matches('.ds-tiles .ds-0,[data-play]')?'games':
         node.matches('.ds-tiles .ds-1,[data-slides]')?'presentations':

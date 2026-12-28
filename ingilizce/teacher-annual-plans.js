@@ -74,8 +74,9 @@
     ta.remove(); cb();
   }
 
-  const readJson = (k, fb) => { try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } };
-  const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+  const boardMemory=new Map();
+  const readJson = (k, fb) => { if(global.dmSmartboardMode)return boardMemory.get(k)??fb; try { return JSON.parse(localStorage.getItem(k) || 'null') ?? fb; } catch { return fb; } };
+  const writeJson = (k, v) => { if(global.dmSmartboardMode){boardMemory.set(k,v);return;} try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
   function timeOptions() {
     const out = [];
@@ -208,6 +209,7 @@ header{gap:6px}header h1{font-size:21px}
     function syncNav(key){for(const b of ui.querySelectorAll('#nav button')){const selected=b.dataset.tab===key;b.classList.toggle('sel',selected);if(selected)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}}
     function restorePlanner(){if(!panel.hidden){screen=previous;panel.hidden=true;ui.querySelector('.app').hidden=false;host.style.flex='1';host.style.minHeight='';}syncNav('goals');root.scrollTop=0;}
     function openTool(next,notifications=false){
+      if(global.dmSmartboardMode&&next==='schedule'){global.yoToast?.('Ders programını ve bildirimleri telefonundan düzenleyebilirsin.');return;}
       if(free&&next!=='downloads'){upgrade();return}
       if(panel.hidden)previous=screen;
       screen=next;ui.querySelector('.app').hidden=true;host.style.flex='0 0 auto';host.style.minHeight='0';panel.hidden=false;

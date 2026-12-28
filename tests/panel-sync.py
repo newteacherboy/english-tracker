@@ -10,7 +10,7 @@ with sync_playwright() as pl:
  s=dict(seq=0,seen=-1,recent=True,target=dict(screen='home'))
  events=[]
  def serve(r):
-  if r.request.method=='GET':return r.fulfill(body='<body style="padding-top:90px"><div class="ds-header"><select><option>1</option><option>2</option></select></div><div class="ds-tiles"><button class="ds-0">Games</button><button class="ds-1">Slides</button><button class="ds-3">Study</button></div><button data-route="home">Home</button><button data-route="league">Private</button></body>',content_type='text/html')
+  if r.request.method=='GET':return r.fulfill(body='<body style="padding-top:90px"><div class="ds-header"><select><option>1</option><option>2</option></select></div><div class="ds-tiles"><button data-board-route="exams">E</button><button data-studio-target="annual-plans">P</button><button class="ds-0">Games</button><button class="ds-1">Slides</button><button class="ds-3">Study</button></div><button data-route="home">Home</button><button data-route="league">Private</button></body>',content_type='text/html')
   x=r.request.post_data_json;op=x['operation'];t=x['payload']
   if op in ('set','panel_route'):
    assert x['revision']==s['seq']
@@ -40,6 +40,10 @@ with sync_playwright() as pl:
  board.wait_for_function("visits.at(-1)?.classId==='2'",timeout=4500)
  board.click('.ds-3')
  p.wait_for_function("visits.at(-1)?.screen==='study'",timeout=5000)
+ p.click('[data-board-route=exams]')
+ board.wait_for_function("visits.at(-1)?.screen==='exams'",timeout=4500)
+ board.click('[data-studio-target=annual-plans]')
+ p.wait_for_function("visits.at(-1)?.screen==='annual-plans'",timeout=4500)
  p.click('text=Kes');assert p.evaluate('revoked && !document.querySelector("#dmPanelSync")')
  print('PASS',events)
  ctx.close()

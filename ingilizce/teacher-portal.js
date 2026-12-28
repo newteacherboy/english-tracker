@@ -709,7 +709,7 @@
     window.tpHomeInitialized=true;
     teacherHomeShow();
     const css=document.createElement('link');css.rel='stylesheet';css.href='tahta/remote.css?v=20261217-panel';document.head.append(css);
-    const remote=document.createElement('script');remote.src='tahta/remote.js?v=panel-sync-1';
+    const remote=document.createElement('script');remote.src='tahta/remote.js?v=board-tools-2';
     remote.onload=()=>window.dmBoardRemote.board(state(),navigateFromRemote);
     document.head.append(remote);
     return;
@@ -720,7 +720,7 @@
     const {id,owner}=JSON.parse(paired),teacher=state();
     if(teacher?.teacherToken && owner===teacher.name){
      const remote=document.createElement('script');
-     remote.src='tahta/remote.js?v=panel-sync-1';
+     remote.src='tahta/remote.js?v=board-tools-2';
      remote.onload=()=>window.dmBoardRemote.panel(id,teacher.teacherToken,navigateFromRemote,
       ()=>api('smartboardRevoke',{pairingId:id},teacher.teacherToken),()=>state()?.teacherToken===teacher.teacherToken);
      remote.onerror=()=>window.yoToast?.('Tahta bağlantısı yüklenemedi. Sayfayı yenile.');
@@ -1344,6 +1344,10 @@
    await openTeacherBoard();
    const dialog=await waitFor(()=>document.querySelector('dialog.teacher-board[open]'));
    if(target.book)await dialog.followPanel(target);
+  }else if(route==='exams'||route==='annual-plans'){
+   const workspace=await waitFor(()=>window.dmTeacherWorkspace?.openStudioFeature&&window.dmTeacherWorkspace);
+   await workspace.openStudioFeature(route);
+   await waitFor(()=>document.querySelector('#dmWorksheetDialog[open][data-studio-feature="'+route+'"]'));
   }else if(['content','worksheet','lesson-book','theme-pack'].includes(route)){
    const workspace=await waitFor(()=>window.dmTeacherWorkspace);
    workspace.openContent(route);
