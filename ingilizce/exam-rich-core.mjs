@@ -313,7 +313,69 @@ const authoringStems={
   ['Ana fikir','What is the speaker talking about in the section about [topic]?']
  ]
 };
+// Theme-specific scaffolds follow the active outcome codes and remain teacher-edited.
+const secondaryStems={
+ 'E7.1.R1':[['Portre ve kişilik','Read [person]’s profile. Which detail shows that [person] is [trait]?']],
+ 'E7.1.W1':[['Karşılaştırma tablosu','Compare [person A] and [person B] using the information about [feature] in the table.']],
+ 'E7.2.R1':[['Spor programı','Which activity in the sports programme suits [person]’s interests and available time?']],
+ 'E7.2.W1':[['Görselli spor rutini','Use the activity chart to write a sentence about how often [person] [activity].']],
+ 'E7.3.R1':[['Biyografi bilgi formu','Read the biography and complete the information field for [event or date].']],
+ 'E7.3.W1':[['Hayat çizelgesi','Write a past-tense sentence about [event] using the year in the timeline.']],
+ 'E7.4.R1':[['Doğa koruma metni','According to the wildlife report, why is [animal] at risk? Give a reason from the text.']],
+ 'E7.4.R2':[['Hayvan bilgi kartı','Read the field notes. Which animal matches the description of [habitat or diet]?']],
+ 'E7.4.W1':[['Hayvan tanıtım kartı','Use the animal fact file to write a sentence about [habitat, diet, appearance or threat].']],
+ 'E7.5.R1':[['TV tercihleri','Read the viewing diary. Why does [person] prefer [programme type]?']],
+ 'E7.5.R2':[['TV programı günlüğü','According to the viewing diary, what happened before [event]?']],
+ 'E8.1.R1':[['Arkadaşlık mesajlaşması','Read the chat. How does [person] respond to the invitation, and why?']],
+ 'E8.1.R2':[['Davet bilgi formu','Read the invitation and write the information requested for [event field].']],
+ 'E8.1.W1':[['Davete yazılı yanıt','Write a polite response to the invitation. Include [acceptance, refusal, reason or closing].']],
+ 'E8.2.R1':[['Gençlik röportajı','Read the interview and explain why [person] prefers [activity].']],
+ 'E8.2.W1':[['Etkinlik tablosu','Use the weekly activity chart to describe [person]’s routine or preference for [time].']],
+ 'E8.3.R1':[['Tarif sırası','Read the recipe. What should the cook do immediately before or after [step]?']],
+ 'E8.3.R2':[['Tarif bağlamından anlam','Infer the meaning of [cooking verb] from the description of the action.']],
+ 'E8.3.W1':[['Resimli tarif akışı','Write the [first/next/final] step of the recipe using the supplied ingredient or action and a sequence linker.']],
+ 'E8.4.R1':[['Telefon mesajı formu','Read the phone conversation and complete the message slip with [caller, purpose or callback detail].']],
+ 'E8.4.W1':[['Telefon konuşması','Write [caller or receptionist]’s line in the phone call to [communicative purpose].']],
+ 'E8.5.R1':[['İnternet güvenliği blogu','Summarise the main idea of [person]’s post about Internet use.']],
+ 'E8.5.R2':[['İnternet anketi','Read the survey and report the information about [activity, quantity or time].']]
+};
 export function authoringTemplates(group){
- validateGroup(group);return (authoringStems[group.kind]||[]).map(([label,stem],i)=>({id:String(i),label,stem}));
+ validateGroup(group);return [...(secondaryStems[group.code]||[]),...(authoringStems[group.kind]||[])].map(([label,stem],i)=>({id:String(i),label,stem}));
 }
 
+
+// Grades 7/8 standard reading-writing presentation only. The bank stays the
+// authority for the selected outcome, stimulus, prompt, answer and score.
+export function readingWritingSheet(bank,selection,key=false){
+ return !key&&(bank.program??'standard')==='standard'&&(selection.grade===7||selection.grade===8);
+}
+export function writtenScoreLabel(g){
+ const per=g.items[0]?.points;
+ return g.items.length>1&&g.items.every(i=>i.points===per)?'('+g.items.length+' × '+per+' = '+g.points+' pts)':'('+g.points+' pts)';
+}
+export function writtenResponseMode(g){
+ if(g.kind==='write')return g.code==='E8.4.W1'?'dialogue':'paragraph';
+ if(g.kind==='scan'&&(g.items.every(i=>/[:：]\s*$/.test(i.prompt))||g.code==='E8.4.R1'&&g.source.type==='cards'&&/message slip/i.test(g.title)))return 'form';
+ if(g.kind==='tablefill')return 'form';
+ return 'questions';
+}
+export function writtenAnswerLines(g){
+ return g.kind==='write'?Math.max(g.responseLines||5,g.code==='E8.4.W1'?7:5):1;
+}
+export function writtenFormRows(g){
+ return g.items.map((a,i)=>[String.fromCharCode(97+i)+'. '+a.prompt+' ['+a.points+' pt]','']);
+}
+
+// Convert the approved stimulus to a visual strip without introducing new
+// facts, replacing items, revealing answers or changing the question score.
+export function writtenVisualSource(g){
+ const s=g.source;
+ if(g.code==='E7.3.W1'&&s.type==='table'&&s.head.length===2&&s.rows.length<=8)
+  return {type:'cards',layout:'timeline',cards:s.rows.map(([date,event])=>[date,event])};
+ if(g.code==='E8.3.W1'&&s.type==='cards'){
+  const steps=s.cards.find(c=>/^steps$/i.test(c[0].trim()));
+  if(steps&&steps.length>=3&&steps.slice(1).every(t=>/^\d+[.)]\s+/.test(t)))
+   return {type:'cards',layout:'step-strip',cards:s.cards.flatMap(c=>c===steps?c.slice(1).map(t=>{const m=t.match(/^(\d+)[.)]\s+(.*)$/);return m?['STEP '+m[1],m[2]]:[c[0],t]}):[c])};
+ }
+ return s;
+}
