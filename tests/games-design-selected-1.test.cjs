@@ -28,3 +28,23 @@ test('games-only design uses five-column compact tabs and a short Papi card',()=
  assert.match(css,/transform:none!important/);
  assert(!css.includes('.gg-page .gg-banner img{width:42%'));
 });
+
+test('classroom cards have twelve unique optimized covers while siege keeps its original',()=>{
+ const vm=require('node:vm');
+ const source=js.match(/const classroomGameCovers=\{[\s\S]*?\n \};/)[0];
+ const mapping=vm.runInNewContext(source+'\nclassroomGameCovers');
+ const expected=["papiGolClassroom","papiKartopuClassroom","papiDortnalaClassroom","papiBalonActivity","castleWarsActivity","tugOfWarActivity","papiCardsActivity","wordWheelActivity","sentenceRaceActivity","kelimeGoluDuo","dinle-ve-sec","papi-balikci-sinif"]; 
+ assert.deepEqual(Object.keys(mapping),expected);
+ assert.equal(new Set(Object.values(mapping)).size,12);
+ for(const path of Object.values(mapping)){
+  assert.match(path,/^games-assets\/classroom-covers-v1\/[a-z-]+\.webp$/);
+  const image=fs.readFileSync('ingilizce/'+path);
+  assert.equal(image.toString('ascii',0,4),'RIFF');
+  assert.equal(image.toString('ascii',8,12),'WEBP');
+  assert(image.length<35000,'cover should remain lightweight');
+ }
+ assert.match(js,/window\.dmTeacherPortalMode&&classroomGameCovers\[card\.id\]/);
+ assert.match(js,/papiSiegeClassroom:'papi-kusatma\/cover\.webp'/);
+ assert.match(js,/card\.prepend\(classroomCoverArt\('dinle-ve-sec'\)\)/);
+ assert.match(js,/card\.prepend\(classroomCoverArt\('papi-balikci-sinif'\)\)/);
+});

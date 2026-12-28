@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v862-site-analytics-menu-20261228';
+const SURUM = 'diji-v863-classroom-covers-20261228';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
-// No changed artwork in this release: retain previous media cache.
-const PREVIOUS_MEDIA='kaynak-diji-v861-site-analytics-20261228';
+// New classroom cover paths are unique; retain previously cached media.
+const PREVIOUS_MEDIA='kaynak-diji-v862-site-analytics-menu-20261228';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
@@ -19,7 +19,7 @@ const PINNED_CLASSROOM_FILES = new Set([
   'lazy-games.js', 'teacher-classroom.js',
   'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
 ].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
-PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261225-smartboard');
+PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261228-classroom-covers-v1');
 // Exact static URLs only. A new query string falls through to network-first.
 const PINNED_UI_FILES = new Set([
   "approved-centre.css?v=20261210-panel-back",
