@@ -200,7 +200,7 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
  function current(ticket,loaded){return isAuthorized()&&bank===loaded&&revision===ticket&&valid;}
  async function generate(ext,loaded,selected,docIdentity,isKey,ticket){
   const blob=ext==='pdf'?await (await import('./exam-rich-pdf.mjs?v=24')).buildRichPdf(loaded,selected,docIdentity,isKey):
-    (await import('./exam-rich-word.mjs?v=24')).buildRichDocx(loaded,selected,docIdentity,isKey);
+    (await import('./exam-rich-word.mjs?v=25')).buildRichDocx(loaded,selected,docIdentity,isKey);
   return fileRecord(blob,selected,isKey,ext,ticket);
  }
  function queueDocuments(selected,isKey){
