@@ -20,6 +20,7 @@ const {chromium}=require('playwright');
    assert.equal(await page.locator('nav[data-dynamic-dock]').isVisible(),false);
    assert.equal(await page.locator('#nav button').count(),3);
    assert.equal(await page.getByRole('button',{name:'Planlarım',exact:true}).count(),0);
+   await page.getByRole('button',{name:'5. sınıf',exact:true}).click();
    await page.locator('#options button').first().click();
    const bell=page.getByRole('button',{name:'Bildirim Tercihleri',exact:true});await bell.waitFor();
    assert(await page.locator('#notifyPrefs').evaluate(e=>e.nextElementSibling?.id==='allcopy'));
