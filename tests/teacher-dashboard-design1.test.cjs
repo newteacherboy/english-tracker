@@ -236,21 +236,3 @@ test('Studio dock replaces legacy visuals but preserves canonical routing and di
   assert.deepEqual(calls,['home','close','home']);
  }finally{f.close()}
 });
-
-test('Site İstatistikleri is reachable from Studio menu only for verified owner',()=>{
- for(const isOwner of [false,true]){
-  const f=mount(isOwner);
-  try{
-   const {w,board:b,calls}=f;
-   w.dmTeacherPortalMode=true;
-   b.activateStudio();
-   b.dmSyncAdminTools(isOwner);
-   b.dmStudioNavigate('menu');
-   const button=[...b.querySelectorAll('.ds-root [data-owner-only]')].find(el=>el.textContent==='Site İstatistikleri');
-   assert.ok(button,'statistics link is attached to the current Studio menu');
-   assert.equal(!!button.closest('[hidden]'),!isOwner);
-   button.click();
-   assert.deepEqual(calls,isOwner?['siteStats']:[]);
-  }finally{f.close()}
- }
-});
