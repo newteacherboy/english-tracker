@@ -1,5 +1,17 @@
 // Original print-friendly pictograms. Canvas paths keep the PDF independent of network and emoji fonts.
 const categories=[
+ ['station',/^space station/i],
+ ['planet',/^(?:earth|mars|saturn|planet|moon)(?:$|[: ])/i],
+ ['bird',/^(?:bird|duck|parrot|eagle)/i],
+ ['deer',/^(?:deer|reindeer)/i],
+ ['turtle',/^(?:sea turtle|turtle)/i],
+ ['clinic',/^(?:pharmacy|hospital|clinic|nurse)/i],
+ ['post',/^(?:post office|letter|mail)/i],
+ ['transit',/^(?:metro|tram)/i],
+ ['weather',/^(?:heavy rain|rain|dry summer|weather)/i],
+ ['solar',/^(?:solar|wind|energy)/i],
+ ['flag',/^(?:flag|national day|national celebration)/i],
+ ['person',/^(?:student [ab]|person [ab]|friend [ab]|character [ab]|[ab](?:$|:)|teen|grandparent|classmate|visitor|worker|role model|counsellor)/i],
  ['basket',/basket/i],
  ['plate',/plate|serve/i],
  ['book',/e-book/i],
@@ -45,13 +57,39 @@ export function speakingIcon(ctx,content,x,y,w,h){
  function path(points,col=null,closed=false){ctx.beginPath();points.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));if(closed)ctx.closePath();if(col)fill(col);stroke()}
  function line(a,b,c,d){path([[a,b],[c,d]])}
  function note(a,b){circle(a,b,6,ink);line(a+6,b,a+6,b-26);line(a+6,b-26,a+20,b-22)}
- function person(a,b,color=blue,hair=ink){circle(a,b-20,10,gold);ctx.fillStyle=hair;ctx.fillRect(a-10,b-30,20,6);box(a-14,b-8,28,29,color,8);line(a-7,b+21,a-8,b+36);line(a+7,b+21,a+8,b+36)}
+ function person(a,b,color=blue,hair=ink){
+  const curly=/curly|wavy/i.test(content),long=/long hair/i.test(content),glasses=/glasses/i.test(content);
+  if(long)box(a-13,b-34,26,34,hair,8);
+  circle(a,b-20,12,gold);
+  if(curly)for(let j=0;j<5;j++)circle(a-10+j*5,b-31+(j%2)*2,5,hair);
+  else{ctx.fillStyle=hair;ctx.fillRect(a-11,b-32,22,7);}
+  if(glasses){circle(a-5,b-20,4,paper);circle(a+5,b-20,4,paper);line(a-1,b-20,a+1,b-20)}
+  else{circle(a-4,b-20,1.2,ink);circle(a+4,b-20,1.2,ink)}
+  line(a-3,b-14,a+3,b-14);box(a-14,b-7,28,29,color,7);line(a-7,b+22,a-8,b+36);line(a+7,b+22,a+8,b+36);
+ }
  function leaf(a,b){path([[a,b+8],[a-12,b-6],[a,b-21],[a+12,b-6]],light,true);line(a,b+8,a,b-13)}
  function windowRow(a,b){for(let j=0;j<3;j++)box(a+j*16,b,10,13,blue,1)}
  function roof(a,b){path([[a-38,b],[a,b-25],[a+38,b]],pink,true)}
  // Small neutral background plate, consistent across pictograms.
  ctx.beginPath();ctx.arc(0,0,46,0,Math.PI*2);fill('#eaf4f2');
  switch(kind){
+ case 'station':box(-10,-27,20,54,paper,3);box(-40,-19,25,38,blue,2);box(15,-19,25,38,blue,2);line(-15,0,15,0);for(const a of [-32,-24,24,32])line(a,-18,a,18);circle(0,-11,5,green);circle(0,11,5,green);break;
+ case 'planet':{
+  const saturn=/saturn/i.test(content),mars=/mars/i.test(content),moon=/moon/i.test(content);
+  if(saturn){ctx.beginPath();ctx.ellipse(0,0,45,16,-.35,0,2*Math.PI);fill(gold);stroke()}
+  circle(0,0,saturn?26:35,mars?pink:moon?'#ddd9d0':saturn?gold:blue);
+  if(!mars&&!moon&&!saturn){path([[-25,-10],[-10,-28],[5,-20],[8,-8],[-1,1],[-20,10]],green,true);path([[10,4],[25,0],[23,22],[9,31],[4,15]],green,true)}
+  else if(moon||mars){circle(-12,-9,7,paper);circle(12,14,5,gold);}
+  if(saturn){ctx.beginPath();ctx.ellipse(0,0,45,16,-.35,0,Math.PI);stroke()}break;}
+ case 'bird':ctx.beginPath();ctx.ellipse(-1,5,29,19,-.2,0,Math.PI*2);fill(blue);stroke();circle(24,-13,13,gold);path([[34,-14],[46,-10],[34,-5]],pink,true);circle(27,-17,2,ink);path([[-23,1],[-42,-10],[-31,11]],blue,true);path([[-13,-4],[10,2],[-9,15]],light,true);line(0,22,0,36);line(13,22,13,36);break;
+ case 'deer':box(-30,-4,57,29,gold,10);circle(29,-21,13,gold);line(20,-29,12,-43);line(32,-32,39,-45);line(13,-39,5,-37);line(39,-43,45,-37);circle(33,-24,2,ink);for(const a of [-25,-10,11,24])line(a,25,a,42);break;
+ case 'turtle':ctx.beginPath();ctx.ellipse(-2,0,31,23,0,0,Math.PI*2);fill(green);stroke();circle(34,-1,10,light);circle(38,-3,2,ink);for(const [a,b] of [[-24,-21],[-24,22],[17,-23],[17,24]])circle(a,b,8,light);path([[-14,-12],[5,-16],[16,0],[5,15],[-14,12],[-22,0],[-14,-12]]);break;
+ case 'clinic':box(-38,-27,76,60,paper,3);box(-10,6,20,27,blue,2);box(-10,-22,20,27,pink,3);box(-19,-13,38,9,pink,2);box(-30,9,13,15,blue,2);box(17,9,13,15,blue,2);break;
+ case 'post':box(-38,-25,76,52,gold,4);path([[-37,-24],[0,4],[37,-24]]);path([[-37,26],[-10,0]]);path([[37,26],[10,0]]);break;
+ case 'transit':box(-32,-34,64,65,blue,10);box(-23,-26,46,31,paper,4);circle(-19,16,5,gold);circle(19,16,5,gold);line(-20,31,-34,43);line(20,31,34,43);line(-28,37,28,37);break;
+ case 'weather':circle(-20,-9,17,blue);circle(0,-19,21,blue);circle(24,-8,18,blue);box(-37,-10,73,18,blue,7);for(let j=0;j<5;j++)line(-29+15*j,16,-35+15*j,31);break;
+ case 'solar':if(/wind/i.test(content)){line(0,32,0,-12);circle(0,-12,4,ink);path([[0,-12],[-29,-23],[-5,-20]],blue,true);path([[0,-12],[26,-31],[7,-15]],blue,true);path([[0,-12],[6,18],[-4,0]],blue,true)}else{circle(-22,-20,15,gold);path([[-31,6],[26,6],[41,32],[-42,32]],blue,true);line(-14,6,-18,32);line(9,6,13,32);line(-36,19,33,19)}break;
+ case 'flag':line(-24,-38,-24,38);path([[-23,-34],[35,-34],[35,0],[-23,0]],pink,true);circle(0,-17,9,paper);circle(4,-17,7,pink);break;
  case 'tablet':box(-31,-38,62,76,ink,8);box(-25,-29,50,55,blue,3);box(-16,-19,32,24,paper,3);path([[-7,-15],[7,-7],[-7,1]],green,true);line(-14,14,14,14);circle(0,32,2,paper);break;
  case 'board':box(-42,-30,84,54,green,3);box(-36,-24,72,42,light,2);box(-30,-17,23,19,paper,2);line(1,-15,27,-15);line(1,-5,22,-5);line(-2,5,20,5);line(-25,24,-35,39);line(25,24,35,39);break;
  case 'computer':box(-36,-33,72,49,ink,5);box(-30,-27,60,36,blue,2);box(-22,-20,18,21,paper,2);line(3,-18,22,-18);line(3,-9,20,-9);path([[-44,22],[44,22],[36,33],[-36,33]],light,true);break;
@@ -59,7 +97,7 @@ export function speakingIcon(ctx,content,x,y,w,h){
  case 'sport':circle(-10,1,29,paper);path([[-10,-28],[-18,-12],[-3,0],[13,-12],[-10,-28]],ink,true);line(-18,-12,-36,0);line(-3,0,-5,30);line(13,-12,19,8);circle(31,23,11,gold);line(20,23,42,23);break;
  case 'book':path([[-39,-23],[-8,-29],[0,-20],[8,-29],[39,-23],[39,25],[8,19],[0,28],[-8,19],[-39,25]],paper,true);line(0,-20,0,27);for(let j=0;j<3;j++){line(-31,-12+j*9,-9,-14+j*9);line(9,-14+j*9,31,-12+j*9)}break;
  case 'art':circle(-6,1,31,gold);circle(-18,-16,7,pink);circle(5,-16,7,green);circle(17,3,7,blue);circle(-13,12,7,paper);path([[14,33],[21,13],[38,-28],[43,-26],[28,17],[14,33]],ink,true);break;
- case 'clock':circle(0,0,36,paper);line(0,0,0,-23);line(0,0,19,10);for(let j=0;j<4;j++){const a=j*Math.PI/2;line(28*Math.cos(a),28*Math.sin(a),34*Math.cos(a),34*Math.sin(a))}circle(0,0,3,green);break;
+ case 'clock':{circle(0,0,36,paper);const m=content.match(/(\d{1,2}):(\d{2})/),hours=m?Number(m[1]):/evening/i.test(content)?19:/afternoon/i.test(content)?15:/noon/i.test(content)?12:8,mins=m?Number(m[2]):0;const ha=(hours%12+mins/60)*Math.PI/6,ma=mins*Math.PI/30;line(0,0,Math.sin(ha)*21,-Math.cos(ha)*21);line(0,0,Math.sin(ma)*29,-Math.cos(ma)*29);for(let j=0;j<4;j++){const a=j*Math.PI/2;line(28*Math.cos(a),28*Math.sin(a),34*Math.cos(a),34*Math.sin(a))}circle(0,0,3,green);break;}
  case 'bag':box(-32,-18,64,52,blue,9);box(-17,-34,34,17,paper,8);box(-20,5,40,19,pink,5);line(-23,-9,23,-9);break;
  case 'food':if(/soup|pasta|noodles|rice|yoghurt|sushi/i.test(content)){ctx.beginPath();ctx.ellipse(0,-3,35,16,0,0,2*Math.PI);fill(gold);stroke();path([[-35,-3],[-24,25],[24,25],[35,-3]],blue,true);for(let j=0;j<3;j++)line(-16+j*15,-7,-10+j*15,1);line(18,5,40,-22)}else{circle(0,1,39,paper);path([[-25,5],[0,-21],[25,5],[0,25]],gold,true);path([[-19,5],[0,-9],[19,5],[0,17]],light,true);line(-15,8,15,8)}break;
  case 'fruit':if(/banana/i.test(content)){ctx.beginPath();ctx.moveTo(-34,-21);ctx.quadraticCurveTo(-19,20,28,8);ctx.quadraticCurveTo(43,5,38,-14);ctx.lineTo(30,-19);ctx.quadraticCurveTo(23,12,-12,-8);ctx.closePath();fill(gold);stroke();line(-34,-21,-37,-26);line(30,-19,32,-24)}else if(/tomato|cucumber/i.test(content)){circle(-12,8,20,pink);path([[-23,-10],[-12,-3],[-2,-10],[-12,-16]],green,true);ctx.save();ctx.translate(20,0);ctx.rotate(-.5);box(-9,-31,18,63,light,8);for(let j=0;j<4;j++)line(-4,-22+j*12,3,-19+j*12);ctx.restore()}else{circle(-15,6,19,pink);line(-15,-13,-12,-24);leaf(-3,-16);circle(20,12,15,pink);line(20,-3,24,-13)}break;
@@ -79,8 +117,27 @@ export function speakingIcon(ctx,content,x,y,w,h){
  case 'energy':circle(-20,-12,14,gold);for(let j=0;j<8;j++){const a=j*Math.PI/4;line(-20+18*Math.cos(a),-12+18*Math.sin(a),-20+23*Math.cos(a),-12+23*Math.sin(a))}path([[-25,17],[30,17],[39,36],[-34,36]],blue,true);line(-5,17,-9,36);line(14,17,16,36);line(-31,26,35,26);break;
  case 'heart':path([[-37,-5],[-30,-22],[-13,-26],[0,-13],[13,-26],[30,-22],[37,-5],[25,13],[0,34],[-25,13]],pink,true);path([[-29,1],[-13,1],[-6,-10],[3,12],[10,1],[29,1]]);break;
  case 'recycle':path([[-22,-16],[-2,-33],[13,-8],[4,-9],[9,2],[26,-2],[30,-22]],green,true);path([[30,7],[19,32],[-4,32],[3,22],[-10,22],[-20,36],[-9,42]],light,true);path([[-31,6],[-20,-9],[-13,1],[-5,-16],[-22,-23],[-43,-6]],gold,true);break;
- case 'person':person(0,0,/mina|lina|seda|sister|ana|ece|ada/i.test(content)?pink:blue);break;
+ case 'person':ctx.save();if(/(?:^|[/ :])short(?:[ /]|$)(?!hair)/i.test(content)&&!/short hair/i.test(content))ctx.scale(.83,.83);person(0,0,/mina|lina|seda|sister|ana|ece|ada/i.test(content)?pink:blue);ctx.restore();break;
  default:box(-38,-24,76,49,blue,9);path([[-19,25],[-28,36],[-7,25]],blue,true);for(let j=0;j<3;j++)circle(-15+j*15,0,3,ink);break;
  }
+ ctx.restore();
+}
+
+
+// Two meaningful visual clues for younger learners; older learners receive a
+// simpler, information-rich diagram. Unknown clues retain their printed label.
+export function speakingScene(ctx,content,x,y,w,h,grade){
+ if(typeof ctx.arc!=='function'||typeof ctx.save!=='function')return;
+ const [label,...rest]=String(content).split(/:\s/),detail=rest.join(': ');
+ const pieces=detail.split(/\s*[/+]\s*/).filter(Boolean);
+ const cat=t=>categories.find(([,pattern])=>pattern.test(t))?.[0];
+ const main=cat(label)||cat(detail);
+ const options=pieces.filter(v=>cat(v)&&cat(v)!==main);
+ const second=options.find(v=>!['bag','clock','person'].includes(cat(v)))||options[0];
+ ctx.save();ctx.fillStyle='#f5f8f7';ctx.fillRect(x,y,w,h);
+ if(second&&w>=100&&grade<=8){
+  speakingIcon(ctx,content,x+2,y+2,w*.64,h-5);
+  speakingIcon(ctx,second,x+w*.55,y+h*.38,w*.44,h*.57);
+ }else speakingIcon(ctx,content,x+3,y+1,w-6,h-3);
  ctx.restore();
 }

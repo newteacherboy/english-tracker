@@ -1,15 +1,16 @@
-import {grades,themes,programme,makeSpeakingExam,rubric,guideURL,planURL} from './exam-speaking-data.mjs?v=2';
-import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=4';
+import {grades,themes,programme,makeSpeakingExam,rubric,guideURL,planURL} from './exam-speaking-data.mjs?v=4';
+import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=5';
 import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=25';
-const names={tasks:'Görev kartları',brief:'Öğrenci yönergesi ve ölçek',teacher:'Öğretmen değerlendirme paketi'};
+const names={tasks:'Görev kartları',brief:'Öğrenci yönergesi ve ölçek',teacher:'Öğretmen değerlendirme paketi',scores:'Yazdırılabilir puanlama formları'};
 export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  root.innerHTML=`<div class="sp-hero"><h2>Konuşma sınavı stüdyosu</h2><p>Sınıfa ve işlenen temaya uygun görev kartlarını, öğrenci yönergesini ve 100 puanlık değerlendirme paketini hazırlayın.</p></div>
  <div class="sp-layout"><div class="sp-panel">
  <h3>Sınav ayarları</h3>
  <div class="sp-grid"><label>Sınıf<select data-sp="grade"></select></label><label>Tema / ünite<select data-sp="theme"></select></label></div>
- <p class="sp-program" data-sp="program"></p>
+ <p class="sp-program" data-sp="program"></p><p class="sp-source" data-sp="bookStatus"></p>
  <div class="sp-grid"><label>Dönem<select data-sp="term"><option value="1">1. dönem</option><option value="2">2. dönem</option></select></label><label>Konuşma türü<select data-sp="mode"><option value="unprepared">Hazırlıksız konuşma</option><option value="prepared">Hazırlıklı konuşma</option></select></label></div>
  <div class="sp-grid"><label>Konuşma süresi<select data-sp="seconds"></select></label><label>Görev kartı sayısı<select data-sp="count"><option value="2">İki farklı kart (A / B)</option><option value="1">Tek görev kartı</option></select></label></div>
+ <label>Değerlendirme belgesi dili<select data-sp="language"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
  <label data-sp="scaleRow">Puanlama aracı<select data-sp="scale"><option value="analytic">Analitik ölçek · 3 düzey</option><option value="quick">Hızlı dereceleme · 5 düzey</option></select></label>
  <label class="sp-check"><input type="checkbox" checked data-sp="visual"> Görsel bilgi kartları kullan</label>
  <div class="sp-summary"><strong data-sp="timing"></strong><p data-sp="modeHelp"></p><p>Her öğrenci bir kartla değerlendirilir. Yıllık zümre planınızda işlenen temayı seçin; önizlemede görevi kontrol edin.</p></div>
@@ -32,12 +33,19 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
   appendOptions(theme,themes[grade.value].map(t=>[t.id,t.id+'. '+t.title]));
   $('program').textContent=programme(grade.value)+' · 2026–2027';
   $('planLink').href=planURL(grade.value);
+  updateBookStatus();
+ }
+ function updateBookStatus(){
+  const source=themes[grade.value]?.find(t=>String(t.id)===theme.value)?.source;if(!source)return;
+  const book=source.book;
+  $('bookStatus').textContent=book.status==='chapter-index'?book.title+' · s. '+book.range+' (tema dizini; soru-sayfa doğrulaması değil)':'Güncel ders kitabı sayfaları henüz doğrulanmadı; resmî konuşma kazanımı eşleştirildi.';
+  $('planLink').href=source.source;
  }
  function setMode(){
   const p=mode.value==='prepared';
   $('scaleRow').hidden=p;if(p)$('scale').value='analytic';
   $('timing').textContent=p?'Konuyu ve ölçütleri önceden paylaşın.':'Sınav anında konu + 1 dakika düşünme süresi';
-  $('modeHelp').textContent=p?'Kılavuz örneği: yaklaşık 3 dakika konuşma; öğrenciye hazırlık planı verilir.':'Kılavuz örneği: yaklaşık 2 dakika konuşma. Ölçütler önceden paylaşılır; görev kartı gizli tutulur.';
+  $('modeHelp').textContent=p?'Kılavuz örneği: yaklaşık 3 dakika konuşma. Ayrı sunum görevleri ve hazırlık planı verilir.':'Kılavuz örneği: yaklaşık 2 dakika konuşma. Ölçütler önceden paylaşılır; görev kartı gizli tutulur.';
   $('seconds').value=p?'180':'120';
  }
  function clear(message=''){
@@ -47,7 +55,7 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  function generate(scroll=true){
   if(!auth()){clear('Yetkili öğretmen oturumu gerekli.');return}
   try{
-   exam=makeSpeakingExam({grade:grade.value,theme:theme.value,term:Number($('term').value),mode:mode.value,count:Number($('count').value),variant,visual:$('visual').checked,seconds:Number($('seconds').value)});
+   exam=makeSpeakingExam({grade:grade.value,theme:theme.value,term:Number($('term').value),mode:mode.value,count:Number($('count').value),variant,visual:$('visual').checked,seconds:Number($('seconds').value),language:$('language').value});
    exam.scale=$('scale').value;cache.clear();
    $('settingsMessage').textContent='';preview.hidden=false;$('new').hidden=exam.tasks.length!==1;
    buildEditor();show('tasks');if(scroll)preview.scrollIntoView({block:'start',behavior:'smooth'});
@@ -74,11 +82,13 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
     const lines=key=>f(key).split('\n').map(s=>s.trim()).filter(Boolean);
     const task={...exam.tasks[i],title:f('title'),context:f('context'),visual:lines('visual'),prompts:lines('prompts'),follow:f('follow')};
     if(!task.title||!task.context||!task.follow||task.visual.length<2||task.visual.length>4||task.prompts.length!==3||task.visual.some(v=>v.length>90)||task.prompts.some(v=>v.length>100))throw Error('Başlık, yönerge, 2–4 bilgi kartı, 3 hedef ve takip sorusu girin.');
+    const original=exam.tasks[i];
+    task.edited=original.edited||['title','context','follow','visual','prompts'].some(key=>JSON.stringify(task[key])!==JSON.stringify(original[key]));
     return task;
    });
    const revised={...exam,tasks};
    // The exact edited tasks must fit all document types before replacing the current set.
-   for(const doc of ['tasks','brief','teacher'])speakingPages(revised,identity(),doc,.5);
+   for(const doc of ['tasks','brief','teacher','scores'])speakingPages(revised,identity(),doc,.5);
    exam=revised;cache.clear();$('edit').open=false;show('tasks');$('editMessage').textContent='Değişiklikler PDF belgelerine uygulandı.';
   }catch(e){exam=old;$('editMessage').textContent=e.message||'Görevler güncellenemedi.';}
  }
@@ -110,7 +120,7 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
   if(!auth()||!exam){clear('Yetkili oturumda yeniden oluşturun.');return}
   try{
    const record=cache.get(doc);if(!record)throw Error('PDF henüz hazır değil.');
-   const name='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+doc+'.pdf';
+   const name='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+doc+'-'+exam.language+'.pdf';
    const host=window.parent!==window?window.parent:window;
    const method=pdfDownloadMethod(host,record.blob,name);
    const result=deliverRichFile(host,record.blob,name,method);
@@ -120,8 +130,8 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  }
  appendOptions($('seconds'),Array.from({length:9},(_,i)=>{const n=60+30*i;return [n,n%60?(n/60).toLocaleString('tr')+' dk':n/60+' dk']}));
  setThemes();setMode();
- grade.onchange=()=>{setThemes();changed()};theme.onchange=changed;mode.onchange=()=>{setMode();changed()};
- for(const id of ['term','seconds','count','visual','scale'])$(id).onchange=changed;
+ grade.onchange=()=>{setThemes();changed()};theme.onchange=()=>{updateBookStatus();changed()};mode.onchange=()=>{setMode();changed()};
+ for(const id of ['term','seconds','count','visual','scale','language'])$(id).onchange=changed;
  $('generate').onclick=()=>{generate()};tabs.forEach(b=>b.onclick=()=>show(b.dataset.spDoc));
  $('pdf').onclick=()=>download(kind);$('all').onclick=()=>download('all');
  $('word').onclick=()=>{
@@ -130,7 +140,7 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
    const blob=buildSpeakingDocx(exam,identity(),kind);
    const a=document.createElement('a');
    a.href=URL.createObjectURL(blob);
-   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+kind+'.docx';
+   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.mode+'-'+kind+'-'+exam.language+'.docx';
    a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
    $('message').textContent='Word (.docx) belgesi indirildi.';
@@ -143,7 +153,7 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
    const zipBlob=await buildSpeakingZipBundle(exam,identity());
    const a=document.createElement('a');
    a.href=URL.createObjectURL(zipBlob);
-   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-TUM-PAKET.zip';
+   a.download='DijiMedu-Konusma-'+exam.grade+'-D'+exam.term+'-Tema'+exam.themeId+'-'+exam.language+'-TUM-PAKET.zip';
    a.click();
    setTimeout(()=>URL.revokeObjectURL(a.href),2000);
    $('message').textContent='Tüm konuşma sınavı paketi (.zip) indirildi (PDF + Word + Not çizelgesi).';
@@ -154,3 +164,4 @@ export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  $('apply').onclick=applyEditor;
  return {clear,refresh:()=>{if(exam)changed()}};
 }
+
