@@ -22,6 +22,7 @@ function mount(owner=false,{boardAccess=true}={}){
  w.dmTeacherPortalParkur=()=>calls.push('parkur');
  w.dmAdminGiftOpen=()=>calls.push('gift');
  w.dmAdminPushOpen=()=>calls.push('push');
+ w.dmAdminSiteStatsOpen=()=>calls.push('siteStats');
  w.dmTeacherClassesOpen=options=>calls.push(options?.create?'newClass':'classes');
  w.dmTeacherLeagueOpen=()=>calls.push('classroom');
  const start=source.indexOf('function dmStudioHome('),end=source.indexOf('\nfunction dmHome(){',start);
@@ -69,7 +70,7 @@ test('teacher console groups tools by access level',()=>{
  try{
   const b=normal.board;
   const common=['Öğrenci Şifresi'];
-  const admin=['Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi'];
+  const admin=['Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi','Site İstatistikleri'];
   assert.ok(b.classList.contains('dc-home'));
   assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Öğrenci Talepleri']);
   for(const fixture of [normal,owner]){
@@ -234,4 +235,22 @@ test('Studio dock replaces legacy visuals but preserves canonical routing and di
   assert.match(b.querySelector('.ds-page:not([hidden])').textContent,/Sınıf yönetimi/);
   assert.deepEqual(calls,['home','close','home']);
  }finally{f.close()}
+});
+
+test('Site İstatistikleri is reachable from Studio menu only for verified owner',()=>{
+ for(const isOwner of [false,true]){
+  const f=mount(isOwner);
+  try{
+   const {w,board:b,calls}=f;
+   w.dmTeacherPortalMode=true;
+   b.activateStudio();
+   b.dmSyncAdminTools(isOwner);
+   b.dmStudioNavigate('menu');
+   const button=[...b.querySelectorAll('.ds-root [data-owner-only]')].find(el=>el.textContent==='Site İstatistikleri');
+   assert.ok(button,'statistics link is attached to the current Studio menu');
+   assert.equal(!!button.closest('[hidden]'),!isOwner);
+   button.click();
+   assert.deepEqual(calls,isOwner?['siteStats']:[]);
+  }finally{f.close()}
+ }
 });
