@@ -81,6 +81,25 @@
  const duplicateStudentCards=new Set(['papiDortnalaFree','papiSapanFirtinasiFree','papiDalgaSorfuFree']);
  const categorySubs={solo:'Kelime oyunları',break:'Kısa eğlence'};
 const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
+ const classroomGameCovers={
+  "papiGolClassroom":'games-assets/classroom-covers-v1/gol.webp',
+  "papiKartopuClassroom":'games-assets/classroom-covers-v1/kartopu.webp',
+  "papiDortnalaClassroom":'games-assets/classroom-covers-v1/dortnala.webp',
+  "papiBalonActivity":'games-assets/classroom-covers-v1/balon.webp',
+  "castleWarsActivity":'games-assets/classroom-covers-v1/kale-savaslari.webp',
+  "tugOfWarActivity":'games-assets/classroom-covers-v1/halat.webp',
+  "papiCardsActivity":'games-assets/classroom-covers-v1/kartlar.webp',
+  "wordWheelActivity":'games-assets/classroom-covers-v1/cark.webp',
+  "sentenceRaceActivity":'games-assets/classroom-covers-v1/cumle-yarisi.webp',
+  "kelimeGoluDuo":'games-assets/classroom-covers-v1/kelime-golu.webp',
+  "dinle-ve-sec":'games-assets/classroom-covers-v1/dinle-sec.webp',
+  "papi-balikci-sinif":'games-assets/classroom-covers-v1/balikci.webp'
+ };
+ function classroomCoverArt(id){
+  const art=document.createElement('span');art.className='gg-cover';art.setAttribute('aria-hidden','true');
+  const image=new Image();image.src=classroomGameCovers[id];image.alt='';image.loading='lazy';image.decoding='async';
+  art.append(image);return art;
+ }
  const gameCovers={
   papiSapanFirtinasiPremium:'premium-assets/sapan-firtinasi/cover.webp',
   papiSapanFirtinasiFree:'premium-assets/sapan-firtinasi/cover.webp',
@@ -159,6 +178,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   premiumCloudFlightActivity:'29 1278 388 220'
  };
  function coverArt(card,compact=false){
+  if(window.dmTeacherPortalMode&&classroomGameCovers[card.id])return classroomCoverArt(card.id);
   const art=document.createElement('span');art.className='gg-cover';art.setAttribute('aria-hidden','true');
   if(card.id==='papiKartopuClassroom'){
    art.innerHTML='<img src="games-assets/launch-kartopu.webp" alt="" loading="lazy" decoding="async">';
@@ -750,7 +770,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.type='button';
   card.className='gg-shelf-card gg-list-row gg-classroom-card';
   card.dataset.ggSource='dinle-ve-sec';
-  card.innerHTML='<span class="gg-cover gg-game-logo gg-listen-logo" aria-hidden="true"><i></i><img src="papi-welcome-v2.png" alt=""><span>✓</span></span><span class="gg-row-copy"><strong>Dinle ve Seç</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
+  card.innerHTML='<span class="gg-row-copy"><strong>Dinle ve Seç</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
+  card.prepend(classroomCoverArt('dinle-ve-sec'));
   card.onclick=async()=>{
    if(!window.dmTeacherPortalMode||card.disabled)return;
    card.disabled=true;
@@ -777,7 +798,8 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   const card=document.createElement('button');
   card.type='button';card.className='gg-shelf-card gg-list-row gg-classroom-card';
   card.dataset.ggSource='papi-balikci-sinif';
-  card.innerHTML='<span class="gg-cover" aria-hidden="true"><img src="papi-kelime-avi/cover.svg" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover"></span><span class="gg-row-copy"><strong>Papi Balıkçı</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
+  card.innerHTML='<span class="gg-row-copy"><strong>Papi Balıkçı</strong><small>Sınıfta Oyna</small></span><span class="gg-row-action" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M8 5a1 1 0 0 1 1.5-.86l11 7a1 1 0 0 1 0 1.72l-11 7A1 1 0 0 1 8 19z"/></svg></span>';
+  card.prepend(classroomCoverArt('papi-balikci-sinif'));
   card.querySelector('.gg-row-action').style.cssText='width:50px!important;height:50px!important;min-width:0!important;border:0!important;border-bottom:4px solid #d49806!important;border-radius:50%!important;background:#ffc82d!important;color:#543600!important;box-shadow:none!important';
   card.onclick=()=>{
    if(!window.dmTeacherPortalMode||window.dmPapiBalikciClassroom)return;
