@@ -1,11 +1,10 @@
 /* Teacher-exclusive checkout; every payment requires server pilot status and the native store. */
 (()=>{'use strict';
  const features=[
-  ['📋','Akıllı Sınav Üretici','MEB kazanım ve senaryolarına uygun sınavlar hazırla.','#6941c6'],
-  ['📚','Otomatik PDF ve materyaller','Çalışma kâğıdı ve föylerini planla, PDF oluştur.','#1261b5'],
-  ['🏅','Materyal Kimliğim','Okul ve öğretmen adınla kişiselleştirilmiş PDF ve öğrenci belgeleri.','#b76900'],
-  ['🗓️','Akıllı Otomatik Ödev','Yıllık plan ve sınıf ihtiyacına göre ödev planla.','#087d78'],
-  ['📅','Yıllık Planlar & Haftalık Kazanım','2–12. sınıf MEB, Maarif, Seçmeli, DYK ve BEP planları, defter özeti ve ders günü bildirimleri.','#5a32c2'],
+  ['📋','Akıllı Sınav Üretici','Günde 4 sınav ücretsiz. Premium Pro ile sınırsız sınav hazırla.','#6941c6'],
+  ['🏅','Materyal Kimliğim','Günde 2 belge ücretsiz. Premium Pro ile sınırsız belge hazırla.','#b76900'],
+  ['🗓️','Akıllı Otomatik Ödev','Günde 4 ödev planı ücretsiz. Premium Pro ile sınırsız planla.','#087d78'],
+  ['📅','Yıllık Planlar & Haftalık Kazanım','İndirme ve kazanım görüntüleme ücretsiz. Ek araçlar Premium Pro ile açılır.','#5a32c2'],
   ['⭐','Kişisel Premium Pro','Kişisel panelde Premium Pro özellikleri.','#d13f59'],
   ['🎁','Öğrencime Premium Pro Hediye','Ayda bir öğrenciye 5 günlük hediye.','#bc367d']
  ];

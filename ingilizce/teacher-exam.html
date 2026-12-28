@@ -134,11 +134,11 @@ let speakingStudio=null,listeningStudio=null;
 const speakingAuthorized=()=>dashboardReady&&!!practice&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized());
 const openSpeaking=()=>{
   const root=$('#examSpeaking');if(speakingStudio)return true;root.textContent='Konuşma sınavı stüdyosu yükleniyor…';
-  import('./exam-speaking-ui.mjs?v=30').then(({mountSpeaking})=>{if(dashboard.route==='speak'&&speakingAuthorized()&&!speakingStudio)speakingStudio=mountSpeaking(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Konuşma sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
+  import('./exam-speaking-ui.mjs?v=daily-4').then(({mountSpeaking})=>{if(dashboard.route==='speak'&&speakingAuthorized()&&!speakingStudio)speakingStudio=mountSpeaking(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Konuşma sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
 };
 const openListening=()=>{
   const root=$('#examListening');if(listeningStudio)return true;root.textContent='Dinleme sınavı stüdyosu yükleniyor…';
-  import('./exam-listening-ui.mjs?v=30').then(({mountListening})=>{if(dashboard.route==='listen'&&speakingAuthorized()&&!listeningStudio)listeningStudio=mountListening(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Dinleme sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
+  import('./exam-listening-ui.mjs?v=daily-4').then(({mountListening})=>{if(dashboard.route==='listen'&&speakingAuthorized()&&!listeningStudio)listeningStudio=mountListening(root,{isAuthorized:speakingAuthorized,identity:()=>({school:val('school'),author:val('author')})},Number(grade.value));}).catch(()=>{root.textContent='Dinleme sınavı stüdyosu yüklenemedi. Sınav türlerine dönüp tekrar deneyin.';});return true;
 };
 let readyStudio=null;
 const readyAuthorized=()=>speakingAuthorized()&&parent!==window&&typeof window.readyExamRequest==='function';
@@ -284,7 +284,9 @@ async function downloadCustomPdf(key,button){
  try{
   const mod=customPdf||await customPdfReady;
   customPdf=mod;
+  const paper=JSON.stringify([grade.value,val('version'),rows.map(r=>[r.code,r.q])]);
   const blob=await mod.buildCustomWrittenPdf(customExamSpec(key));
+  await window.dmExamUse?.('custom',paper);
   const fileName=grade.value+'-sinif-ozel-yazili-'+val('version')+(key?'-cevap-anahtari':'-ogrenci')+'.pdf';
   download(blob,fileName);
  }catch(err){
@@ -301,7 +303,12 @@ for(const id of ['word','answers'])$('#'+id).onclick=()=>{
  if(!check())return;
  const isKey=id==='answers';
  const name=grade.value+'-sinif-ozel-yazili-'+val('version')+(isKey?'-cevap-anahtari':'-ogrenci')+'.docx';
- const emit=m=>{if(check())download(oral()===2?m.buildLegacyExamDocx(blocks(isKey)):m.buildCustomWrittenDocx(customExamSpec(isKey)),name);};
+ const emit=async m=>{try{
+  if(!check())return;
+  const blob=oral()===2?m.buildLegacyExamDocx(blocks(isKey)):m.buildCustomWrittenDocx(customExamSpec(isKey));
+  await window.dmExamUse?.('custom',JSON.stringify([grade.value,val('version'),rows.map(r=>[r.code,r.q])]));
+  download(blob,name);
+ }catch(e){$('#status').textContent=e.message}};
  if(legacyWord){emit(legacyWord);return;}
  legacyWordReady.then(emit).catch(()=>{$('#status').textContent='Word belgesi hazırlanamadı.'});
 };
@@ -312,7 +319,7 @@ async function sync(action='list',payload={},initial=null){
  if(data?.ok!==true||!Array.isArray(data.items))throw Error('Yetki veya özel banka geçersiz');
  approved=data.items.filter(x=>x.state==='approved');admin=data.admin;
  $('#cloud').innerHTML=admin?'<details><summary>Yönetici · Soru denetimi ('+data.items.length+')</summary>'+data.items.map(x=>'<section>'+esc(x.code+' · '+['Kolay','Orta','Zor'][x.level]+' · '+x.state)+'<p>'+esc(x.body.join(' / '))+'</p><button data-id="'+x.id+'" data-op="approve">Onayla</button> <button data-id="'+x.id+'" data-op="retire">Kaldır</button></section>').join('')+'</details>':'';
- if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs?v=32'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
+ if(initial){practice=data.practice;if(!practice)throw Error();document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=false);configure();dashboardReady=true;richAccess=true;richDispose?.();richDispose=null;if(admin||data.richPractice||data.richPrograms?.length){try{const [{mountRichPilot},{availableRichPrograms,requestRichProgram}]=await Promise.all([import('./exam-rich-ui.mjs?v=daily-4'),import('./exam-rich-transport.mjs')]);if(parent!==window&&typeof window.bankRequest==='function'&&richAccess)richDispose=mountRichPilot($('#richPilot'),{catalog,initialBank:data.richPractice||null,availablePrograms:availableRichPrograms(data),requestBank:program=>requestRichProgram((action,payload)=>window.bankRequest(action,payload),program),isAuthorized:()=>richAccess&&parent!==window&&typeof window.bankRequest==='function'&&(typeof window.bankAuthorized!=='function'||window.bankAuthorized()),identity:()=>({school:val('school'),author:val('author')})});}catch(e){$('#richPilot').hidden=false;$('#richPilot').textContent='Gelişmiş yazılı pilotu açılamadı.';}}remoteReady=!!data.richPrograms?.length;dashboard.update({remote:remoteReady});}$('#cloud').querySelectorAll('button').forEach(b=>b.onclick=()=>sync(b.dataset.op,{id:b.dataset.id}));render();
  }catch{richAccess=false;richDispose?.();richDispose=null;dashboard.update({remote:false});$('#cloud').textContent='İşlem tamamlanamadı. Yetkiyi, soru tekrarını ve özel havuzu kontrol edin.'}
 }
 if(practice){configure();dashboard.update()}else {$('#notice').textContent='Öğretmen panelinden açın.';document.querySelectorAll('#examLegacy input,#examLegacy select,#examLegacy button,.exam-identity input').forEach(n=>n.disabled=true);dashboard.update()}

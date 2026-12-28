@@ -168,7 +168,7 @@ async function zipCertificates(factory,profile,all,settings,papi,valid){
  const end=new Uint8Array([...d(0x06054b50),...d(0),...u(all.length),...u(all.length),...d(central.length),...d(offset),...u(0)]);
  return new Blob([...chunks,new Uint8Array(central),end],{type:'application/zip'});
 }
-function mount(root,{request,classes,isOwner,onBack}){
+function mount(root,{consume,request,classes,isOwner,onBack}){
  let previewURL=null;
  const clearPreview=()=>{if(previewURL)URL.revokeObjectURL(previewURL);previewURL=null};
  let disposed=false,busy=false,profile=normalize(),roster=[],selected=new Set(),papi=null,scope='',state='Yükleniyor…',tab='identity';
@@ -263,14 +263,19 @@ function mount(root,{request,classes,isOwner,onBack}){
     if(!all.length||all.length>100)throw Error('1–100 öğrenci seçin.');
     const factory=await window.DMTeacherWorksheetPDF.engine();
     if(!valid())return;
+    const count=async()=>{
+     const seen=new Map();
+     await consume(all.map(name=>{const i=seen.get(name)||0;seen.set(name,i+1);return [profile,s,name,i]}));
+     if(!valid())throw Error('Oturum kapandı.');
+    };
     if(mode==='zip'){
      const zip=await zipCertificates(factory,profile,all,s,papi,valid);
      if(!valid())return;
-     const a=el('a');a.href=URL.createObjectURL(zip);a.download='DijiMedu-Belgeler.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+     await count();const a=el('a');a.href=URL.createObjectURL(zip);a.download='DijiMedu-Belgeler.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
      report(all.length+' ayrı PDF hazır.');return;
     }
     const blob=certificate(factory,profile,all,s,papi);
-    if(mode==='preview'){clearPreview();previewURL=URL.createObjectURL(blob);frame.src=previewURL;frame.hidden=false;report('PDF önizlemesi · '+all.length+' belge');return;}
+    await count();if(mode==='preview'){clearPreview();previewURL=URL.createObjectURL(blob);frame.src=previewURL;frame.hidden=false;report('PDF önizlemesi · '+all.length+' belge');return;}
     await window.DMTeacherWorksheet.exportBlob(blob,single?'DijiMedu-Belge-'+(Number(individual.value)+1)+'.pdf':'DijiMedu-Toplu-Belgeler.pdf',valid);
     report(all.length+' belge hazır.');
    }catch(e){report(e.message||'Belge hazırlanamadı.');}finally{if(valid())lock(false);}
