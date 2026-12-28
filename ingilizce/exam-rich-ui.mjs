@@ -119,6 +119,13 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
   const {blob,name,ticket}=record;
   // Deliver synchronously within this click; no intermediate ready-file panel.
   try{
+   if(window.DMTeacherFiles){
+    const validFile=()=>ticket===revision&&isAuthorized();
+    outputStatus.textContent='Kaydetme başlatılıyor…';
+    window.DMTeacherFiles.save(blob,name,{share:method==='share',valid:validFile}).then(msg=>{if(validFile())outputStatus.textContent=msg},e=>{if(validFile())outputStatus.textContent=e.message});
+    return;
+   }
+   if(method==='download'&&name.endsWith('.pdf'))method=pdfDownloadMethod(outputHost(),blob,name);
    const result=deliverRichFile(outputHost(),blob,name,method);
    outputStatus.textContent=method==='share'?'PDF hazır. Açılan cihaz menüsünden kaydedebilir veya paylaşabilirsiniz.':'İndirme başlatıldı.';
    if(result?.catch)result.catch(e=>{if(ticket===revision&&isAuthorized())outputStatus.textContent=e?.name==='AbortError'?'Paylaşım iptal edildi. PDF hazır.':'Paylaşım açılamadı. Tekrar deneyin.';});
@@ -281,13 +288,12 @@ export function mountRichPilot(root,{isAuthorized,catalog,identity,initialBank=n
   if(!isAuthorized()||!bank||!valid||button.disabled)return;
   const ticket=revision,loaded=bank;
   const cached=cache.get(ext);
-  if(cached?.ticket===ticket){const action=ext==='pdf'&&method==='download'?pdfDownloadMethod(outputHost(),cached.blob,cached.name):method;deliver(cached,action);return;}
-  // Recover a failed background preparation. A fresh click is required for native sharing.
+  if(cached?.ticket===ticket){deliver(cached,method);return;}
   button.disabled=true;outputStatus.textContent='Belge hazırlanıyor…';
   try{
    const record=await generate(ext,loaded,selection(),identity(),kind.value==='key',ticket);
    if(!current(ticket,loaded))return;
-   cache.set(ext,record);if(ext==='pdf'){share.hidden=!canShareFile(record.blob,record.name)||pdfDownloadMethod(outputHost(),record.blob,record.name)==='share';share.disabled=share.hidden;}outputStatus.textContent='Belge hazır. İndirmek için tekrar dokunun.';
+   cache.set(ext,record);deliver(record,method);
   }catch(e){if(current(ticket,loaded))outputStatus.textContent='Belge hazırlanamadı: '+e.message;}
   finally{if(current(ticket,loaded))button.disabled=false;}
  }

@@ -1,7 +1,7 @@
 // DijiMedu Listening Exam Studio UI (Grades 5-12, Free Theme Picker, Term 1/2, Exam 1/2, True A/B Booklet Shuffling, PDF + Styled Word + Rubric + CSV + All-in-One ZIP + Classroom MP3 Player).
 import {LISTENING_GRADES,listListeningThemes,findListeningExam,buildListeningBooklet,MEB_GUIDE_URL} from './exam-listening-data.mjs?v=3';
-import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from './exam-listening-pdf.mjs?v=30';
-import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=30';
+import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from './exam-listening-pdf.mjs?v=save6';
+
 
 const DOC_LABELS={
  student:'Öğrenci kâğıdı',
@@ -82,14 +82,13 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   $('playBadge').textContent='Hazır';
  }
 
- function triggerDownload(blob,filename){
-  const a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);
-  a.download=filename;
-  a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ async function audioBytes(paper){
+  const res=await fetch(paper.audio+'?v=1');
+  if(!res.ok)throw Error('MP3 yüklenemedi. Bağlantını kontrol et.');
+  const b=new Uint8Array(await res.arrayBuffer());
+  if(b.length<128||!(b[0]===73&&b[1]===68&&b[2]===51||b[0]===255&&(b[1]&224)===224))throw Error('Geçerli bir MP3 alınamadı. Tekrar dene.');
+  return b;
  }
-
  function fillThemes(){
   const list=listListeningThemes(gradeSel.value);
   themeSel.replaceChildren(...list.map((e,idx)=>new Option(`${idx+1}. ${e.theme} — ${e.title}`,e.id)));
@@ -115,7 +114,8 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
   if(!isAuthorized())throw Error('Yetkili öğretmen oturumu gerekli.');
   if(!currentExam)throw Error('Önce bir sınav seçin.');
   if(!cache.has(doc)){
-   const pages=await listeningPages(currentExam,identity(),doc,{scale:2.4});
+   const paper=currentExam;const pages=await listeningPages(paper,identity(),doc,{scale:2.4});
+   if(paper!==currentExam)throw Error("Sınav değişti.");
    cache.set(doc,{pages,blob:listeningPdf(pages)});
   }
   return cache.get(doc);
@@ -142,58 +142,28 @@ export function mountListening(root,{isAuthorized,identity},initialGrade=5){
  }
  const fileSlug=()=>`DijiMedu-Dinleme-${currentExam.grade}-Sinif-D${currentExam.term}-S${currentExam.examNo}-${currentExam.variant}`;
 
- $('docPdf').onclick=async e=>{
-  if(!isAuthorized()||!currentExam){$('status').textContent='Yetkili öğretmen oturumu gerekli.';return;}
-  const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='PDF hazırlanıyor…';
-  try{
-   const paper=currentExam; const {blob}=await getEntry(activeDoc);await countPaper(paper);
-   const name=`${fileSlug()}-${activeDoc}.pdf`;
-   const host=window.parent!==window?window.parent:window;
-   await deliverRichFile(host,blob,name,pdfDownloadMethod(host,blob,name));
-   $('status').textContent=`${DOC_LABELS[activeDoc]} PDF indirildi.`;
-  }catch(err){
-   $('status').textContent=err?.message||'PDF indirilemedi.';
-  }finally{btn.textContent=old;btn.disabled=false;}
- };
-
- $('docWord').onclick=async()=>{
-  if(!isAuthorized()||!currentExam){$('status').textContent='Yetkili öğretmen oturumu gerekli.';return;}
-  try{
-   const blob=buildListeningDocx(currentExam,identity(),activeDoc);
-   await countPaper(currentExam);triggerDownload(blob,`${fileSlug()}-${activeDoc}.docx`);
-   $('status').textContent=`${DOC_LABELS[activeDoc]} Word (.docx) indirildi.`;
-  }catch(err){
-   $('status').textContent=err?.message||'Word belgesi hazırlanamadı.';
-  }
- };
-
- $('zipAll').onclick=async e=>{
-  if(!isAuthorized()||!currentExam){$('status').textContent='Yetkili öğretmen oturumu gerekli.';return;}
-  const btn=e.currentTarget,old=btn.textContent;btn.disabled=true;btn.textContent='ZIP paketi hazırlanıyor…';
-  $('status').textContent='PDF, Word, Tapescript, Değerlendirme Ölçeği, Not Çizelgesi ve MP3 birleştiriliyor…';
-  try{
-   const paper=currentExam;const zipBlob=await buildListeningZipBundle(paper,identity());await countPaper(paper);
-   triggerDownload(zipBlob,`${fileSlug()}-TUM-PAKET.zip`);
-   $('status').textContent='Tüm dinleme sınavı paketi (.zip) başarıyla indirildi!';
-  }catch(err){
-   $('status').textContent=err?.message||'ZIP paketi oluşturulamadı.';
-  }finally{btn.textContent=old;btn.disabled=false;}
- };
-
- $('csv').onclick=async()=>{
-  if(!currentExam)return;try{await countPaper(currentExam)}catch(e){$('status').textContent=e.message;return}
-  triggerDownload(buildGradeMergeCsv(currentExam,identity()),`${fileSlug()}-Not-Birlestirme.csv`);
-  $('status').textContent='MEB %50/%25/%25 Not Birleştirme Çizelgesi indirildi.';
- };
-
- $('mp3').onclick=async()=>{
-  if(!currentExam)return;try{await countPaper(currentExam)}catch(e){$('status').textContent=e.message;return}
-  const a=document.createElement('a');
-  a.href=currentExam.audio+'?v=1';
-  a.download=`${fileSlug()}-Ses.mp3`;
-  a.click();
-  $('playerStatus').textContent='MP3 ses dosyası indiriliyor…';
- };
+ function bind(id,suffix,produce){
+  $(id).onclick=async e=>{
+   const button=e.currentTarget,paper=currentExam,doc=activeDoc;
+   if(!paper||!isAuthorized()||button.disabled)return;
+   const valid=()=>paper===currentExam&&isAuthorized();
+   const label=button.textContent,status=$(id==='mp3'?'playerStatus':'status');
+   const name=fileSlug()+'-'+suffix(doc);
+   button.disabled=true;button.textContent='Hazırlanıyor…';status.textContent=name+' hazırlanıyor…';
+   try{
+    const blob=await produce(paper,doc);
+    if(!valid()||!blob?.size)throw Error('Dosya hazırlanamadı.');
+    await countPaper(paper);
+    status.textContent=await window.DMTeacherFiles.save(blob,name,{valid});
+   }catch(e){status.textContent=e.message||'Dosya kaydedilemedi.';}
+   finally{button.disabled=false;button.textContent=label;}
+  };
+ }
+ bind('docPdf',d=>d+'.pdf',async(p,d)=>(await getEntry(d)).blob);
+ bind('docWord',d=>d+'.docx',(p,d)=>buildListeningDocx(p,identity(),d));
+ bind('zipAll',()=>'TUM-PAKET.zip',p=>buildListeningZipBundle(p,identity(),{fetchAudio:audioBytes}));
+ bind('csv',()=>'Not-Birlestirme.csv',p=>buildGradeMergeCsv(p,identity()));
+ bind('mp3',()=>'Ses.mp3',async p=>new Blob([await audioBytes(p)],{type:'audio/mpeg'}));
 
  $('speed').onclick=()=>{
   slowMode=!slowMode;

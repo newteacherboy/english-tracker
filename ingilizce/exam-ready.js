@@ -11,32 +11,26 @@
   grade.add(new Option('Tüm sınıflar',''));
   for(let i=2;i<=12;i++)grade.add(new Option(i+'. Sınıf',String(i)));
   const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
-  const parentHost=()=>{try{return parent.document?parent:window;}catch{return window;}};
-  const deliver=(rec,button,label)=>{
-   if(!active())return;
-   const host=parentHost(),nav=host.navigator;
-   let shareFile=null;try{if(/iPhone|iPad|iPod|Android/i.test(nav.userAgent)||nav.platform==='MacIntel'&&nav.maxTouchPoints>1){const file=new host.File([rec.blob],rec.name,{type:rec.blob.type});if(nav.canShare?.({files:[file]})&&typeof nav.share==='function')shareFile=file;}}catch{}
-   if(shareFile){try{Promise.resolve(nav.share({files:[shareFile],title:rec.name})).catch(e=>{if(active()&&e.name!=='AbortError')status.textContent='Paylaşım yapılamadı. Tekrar deneyin.';});}catch{status.textContent='Paylaşım açılamadı. Tekrar deneyin.';}return;}
-   const url=host.URL.createObjectURL(rec.blob),a=host.document.createElement('a');a.href=url;a.download=rec.name;host.document.body.append(a);a.click();a.remove();host.setTimeout(()=>host.URL.revokeObjectURL(url),60000);button.textContent=label+' indir';status.textContent='İndirme başlatıldı.';
+  const deliver=async(rec,button,label,ticket)=>{
+   const valid=()=>active()&&ticket===epoch;
+   const message=await global.DMTeacherFiles.save(rec.blob,rec.name,{valid});
+   if(valid())status.textContent=message;
   };
   async function getFile(item,kind,button){
    if(!active())return;
    const key=item.id+':'+kind,[label,mime]=formats[kind];
-   if(cache.has(key)){deliver(cache.get(key),button,label);return;}
+
    const ticket=epoch;
    button.disabled=true;button.textContent='Hazırlanıyor…';status.textContent='';
    try{
+    if(cache.has(key))return await deliver(cache.get(key),button,label,ticket);
     const data=await request('file',{id:item.id,kind});if(!active()||ticket!==epoch)return;
     if(!data?.ok||typeof data.content!=='string'||data.content.length>12000000||typeof data.filename!=='string')throw Error('invalid');
     const bytes=Uint8Array.from(atob(data.content),c=>c.charCodeAt(0));
     const record={name:data.filename,blob:new Blob([bytes],{type:mime})};cache.set(key,record);
-    const nav=parentHost().navigator;
-    if(!(/iPhone|iPad|iPod|Android/i.test(nav.userAgent)||nav.platform==='MacIntel'&&nav.maxTouchPoints>1)){deliver(record,button,label);return;}
-    button.textContent=label+' · Kaydet';
-    // A second deliberate click preserves mobile share-sheet activation after an asynchronous RPC.
-    status.textContent='Dosya hazır. Kaydetmek veya paylaşmak için tekrar dokun.';
-   }catch{if(active()&&ticket===epoch){button.textContent=label+' indir';status.textContent='Dosya alınamadı. Lütfen tekrar deneyin.';}}
-   finally{if(active()&&ticket===epoch)button.disabled=false;}
+    await deliver(record,button,label,ticket);
+   }catch(e){if(active()&&ticket===epoch)status.textContent=e.message==='invalid'?'Dosya alınamadı.':e.message;}
+   finally{if(active()&&ticket===epoch){button.disabled=false;button.textContent=label+' indir';}}
   }
   function render(){
    if(!active())return;

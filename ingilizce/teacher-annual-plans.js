@@ -275,8 +275,9 @@ header{gap:6px}header h1{font-size:21px}
       $('pdf').onclick=()=>{
         const view=modal('Yazdır ve indir');
         const p=records[state.p],w=p.weeks[idx];
-        row(view,'Seçili hafta',w.dateLabel,()=>{
-          global.DMAnnualPlansExport.printPlan({...p,weeks:[w]},meta)
+        row(view,'Seçili hafta PDF indir',w.dateLabel,async()=>{
+          try{const msg=await global.DMAnnualPlansExport.downloadPdf({...p,weeks:[w]},meta,active);$('sheet').close();toast(msg)}
+          catch(e){put('title',e.message)}
         },'pdf');
         row(view,'Yıllık Plan İndir',name(state.p),()=>{$('sheet').close();selectedGrade=p.grade;openTool('downloads')},'pdf');
       };
@@ -482,11 +483,27 @@ header{gap:6px}header h1{font-size:21px}
         sub.style.cssText = 'font-size:12.5px;color:#665c85;margin-bottom:8px';
         const row = el('div', 'dm-ap-btn-row');
         const b1 = el('button', 'dm-ap-btn', '📄 Word (.docx) İndir');
-        b1.type = 'button'; b1.onclick = () => global.DMAnnualPlansExport?.downloadDocx(p, free?{}:meta);
-        const b2 = el('button', 'dm-ap-btn teal', '🖨️ Yazdır / PDF');
-        b2.type = 'button'; b2.onclick = () => global.DMAnnualPlansExport?.printPlan(p, free?{}:meta);
-        row.append(b1, b2);
-        c.append(sub, row);
+        const b2=el('button','dm-ap-btn teal','PDF indir');
+        const status=el('p','');status.setAttribute('role','status');
+        const info=free?{}:meta;
+        row.style.flexWrap='wrap';
+        for(const [button,method] of [[b1,'downloadDocx'],[b2,'downloadPdf']]){
+          button.type='button';button.onclick=async()=>{
+            if(!active()||button.disabled)return;
+            const label=button.textContent;
+            button.disabled=true;button.textContent='Hazırlanıyor…';status.textContent='';
+            try{status.textContent=await global.DMAnnualPlansExport[method](p,info,()=>active()&&button.isConnected)}
+            catch(e){status.textContent=e.message||'Dosya hazırlanamadı.'}
+            finally{button.disabled=false;button.textContent=label}
+          };
+          row.append(button);
+        }
+        if(!global.Capacitor?.isNativePlatform?.()){
+          const print=el('button','dm-ap-btn soft','Yazdır');
+          print.type='button';print.onclick=()=>global.DMAnnualPlansExport.printPlan(p,info);
+          row.append(print);
+        }
+        c.append(sub,row,status);
         body.append(c);
       });
     }

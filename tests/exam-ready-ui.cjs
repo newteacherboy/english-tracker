@@ -8,7 +8,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=requ
   const markup=fs.readFileSync('ingilizce/teacher-exam.html','utf8').split('<script')[0];
   await page.setContent(markup);
   for(const file of ['exam-dashboard.css','exam-ready.css'])await page.addStyleTag({content:fs.readFileSync('ingilizce/'+file,'utf8')});
-  for(const file of ['exam-dashboard.js','exam-ready.js'])await page.addScriptTag({content:fs.readFileSync('ingilizce/'+file,'utf8')});
+  for(const file of ['teacher-files.js','exam-dashboard.js','exam-ready.js'])await page.addScriptTag({content:fs.readFileSync('ingilizce/'+file,'utf8')});
   await page.evaluate(()=>{
    window.allowed=false;window.readyAllowed=false;window.calls=[];window.mode='empty';window.readyMount=null;
    const request=async(op,payload)=>{calls.push({op,payload});if(mode==='error')throw Error('fixture');
@@ -34,5 +34,6 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),{chromium}=requ
   await page.evaluate(()=>{allowed=false;readyAllowed=false;dash.update();});assert(await page.locator('#examReady').isHidden());assert.equal(await page.locator('#examReady').textContent(),'');
   assert.deepEqual(errors,[]);await page.close();console.log('PASS ready written library '+width+'px');
  }
+ await require('./teacher-files-ui.cjs')(browser);
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exit(1)});

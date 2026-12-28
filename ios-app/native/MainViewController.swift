@@ -60,22 +60,34 @@ class DmOrientationPlugin: CAPPlugin, CAPBridgedPlugin {
 class DmPdfExportPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
     let identifier = "DmPdfExportPlugin"
     let jsName = "DmPdfExport"
-    let pluginMethods = [CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)]
+    let pluginMethods = [CAPPluginMethod(name: "saveDocument", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)]
     private var pending: (call: CAPPluginCall, directory: URL)?
 
     @objc func save(_ call: CAPPluginCall) { exportFile(call, image: false) }
     @objc func saveImage(_ call: CAPPluginCall) { exportFile(call, image: true) }
 
-    private func exportFile(_ call: CAPPluginCall, image: Bool) {
-        let pattern = image ? #"^[A-Za-z0-9-]{1,100}\.png$"# : #"^[A-Za-z0-9-]{1,100}\.pdf$"#
-        let pngSignature: [UInt8] = [137, 80, 78, 71, 13, 10, 26, 10]
+    @objc func saveDocument(_ call: CAPPluginCall) { exportFile(call, image: false, document: true) }
+
+    private func exportFile(_ call: CAPPluginCall, image: Bool, document: Bool = false) {
+        let pattern = document ? #"^[A-Za-z0-9-]{1,100}\.(zip|docx|mp3|csv)$"# :
+            (image ? #"^[A-Za-z0-9-]{1,100}\.png$"# : #"^[A-Za-z0-9-]{1,100}\.pdf$"#)
         guard let filename = call.getString("filename"),
               filename.range(of: pattern, options: .regularExpression) != nil,
               let base64 = call.getString("data"), base64.count <= 32_000_000,
-              let data = Data(base64Encoded: base64), (image ? data.starts(with: pngSignature) : data.starts(with: "%PDF-".utf8)) else {
+              let data = Data(base64Encoded: base64), !data.isEmpty else {
             call.reject("Invalid document")
             return
         }
+        let valid: Bool
+        switch (filename as NSString).pathExtension {
+        case "pdf": valid = data.starts(with: "%PDF-".utf8)
+        case "png": valid = data.starts(with: [137,80,78,71,13,10,26,10] as [UInt8])
+        case "docx", "zip": valid = data.starts(with: [80,75,3,4] as [UInt8])
+        case "mp3": valid = data.starts(with: "ID3".utf8) || (data.count > 1 && data[0] == 255 && (data[1] & 224) == 224)
+        case "csv": valid = !data.contains(0) && String(data: data, encoding: .utf8) != nil
+        default: valid = false
+        }
+        guard valid else { call.reject("Invalid document"); return }
         let files = FileManager.default
         let directory = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         let file = directory.appendingPathComponent(filename)

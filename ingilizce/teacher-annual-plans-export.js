@@ -276,18 +276,67 @@
     ]);
   }
 
-  function downloadDocx(plan, meta = {}) {
+  function downloadDocx(plan, meta = {},valid) {
     const bytes = buildDocxBytes(plan, meta);
     const blob = new Blob([bytes], { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
     const filename = slugifyFile(plan);
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    setTimeout(() => { a.remove(); URL.revokeObjectURL(url); }, 1500);
-    return filename;
+    return global.DMTeacherFiles.save(blob,filename,{valid});
+  }
+
+  async function buildPlanPdf(plan,meta={}){
+    const create=await global.DMTeacherWorksheetPDF.engine();
+    const pdf=create();
+    pdf.addPage('a4','landscape');pdf.deletePage(1);
+    const widths=[18,30,13,41,79,43,53], line=3.65;
+    const font=(bold=false,size=8.2)=>pdf.setFont('WorksheetNoto',bold?'bold':'normal').setFontSize(size);
+    const join=(...v)=>v.filter(Boolean).join('\n');
+    const labels=['Ay','Hafta / Tarih','Saat','Ünite / Tema','Kazanımlar ve öğrenme çıktıları','Kelime ve dil bilgisi','Etkinlikler ve ölçme'];
+    let y=0;
+    function page(){
+      if(y)pdf.addPage('a4','landscape');
+      font(true,12).setTextColor('#1b3051').text(plan.title||'Yıllık plan',10,11,{maxWidth:237});
+      font(true,9).text(String(plan.academicYear||'2026-2027'),287,11,{align:'right'});
+      font().text(meta.school||'Okul  ........................................................',10,20);
+      pdf.setFillColor('#253c67').rect(10,24,277,9,'F');
+      let x=12;
+      font(true,8).setTextColor('#ffffff');
+      labels.forEach((h,i)=>{pdf.text(h,x,30);x+=widths[i]});
+      y=33;
+    }
+    page();
+    for(const [index,w] of plan.weeks.entries()){
+      const cells=[w.month,join(w.weekNo&&w.weekNo+'. Hafta',w.dateLabel),String(w.hours??0),join(w.theme,w.subThemes),
+       (w.outcomes||[]).join('\n')||w.notebookSummary,join(w.vocabulary,w.grammar),
+       join(w.activities,w.assessment!==w.activities&&w.assessment,(w.specialDays||[]).join(' · '),w.holidayName)];
+      const rows=cells.map((v,i)=>font().splitTextToSize(String(v||'—'),widths[i]-4));
+      let left=Math.max(...rows.map(r=>r.length));
+      if(y>33&&y+left*line+5>191)page();
+      while(left>0){
+        const n=Math.min(left,Math.floor((191-y-5)/line));
+        if(n<=0){page();continue;}
+        const h=n*line+5;
+        let x=10;
+        pdf.setFillColor(w.isHoliday?'#fff3d9':index%2?'#f2f6fb':'#ffffff').setDrawColor('#bbc9dc').setLineWidth(.15).setTextColor('#172b44');
+        rows.forEach((lines,i)=>{
+          pdf.rect(x,y,widths[i],h,'FD');
+          lines.splice(0,n).forEach((str,k)=>pdf.text(str,x+2,y+5+line*k));
+          x+=widths[i];
+        });
+        y+=h;left-=n;
+      }
+    }
+    for(let i=1;i<=pdf.getNumberOfPages();i++){
+      pdf.setPage(i);font(false,8).setTextColor('#314462');
+      pdf.text('Öğretmen   '+(meta.teacher||'...........................'),10,201);
+      pdf.text('Okul Müdürü   '+(meta.principal||'...........................'),108,201);
+      pdf.text(meta.approvalDate||'.... / .... / ........',212,201);
+      pdf.text(i+' / '+pdf.getNumberOfPages(),287,201,{align:'right'});
+    }
+    return pdf.output('blob');
+  }
+  async function downloadPdf(plan,meta={},valid){
+    const blob=await buildPlanPdf(plan,meta);
+    return global.DMTeacherFiles.save(blob,slugifyFile(plan).replace(/\.docx$/,'.pdf'),{valid});
   }
 
   function printPlan(plan, meta = {}) {
@@ -379,7 +428,7 @@
     }
   }
 
-  const api = { buildDocxBytes, downloadDocx, printPlan, slugifyFile };
+  const api = { buildDocxBytes, buildPlanPdf, downloadPdf, downloadDocx, printPlan, slugifyFile };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else global.DMAnnualPlansExport = api;
 })(typeof window !== 'undefined' ? window : globalThis);

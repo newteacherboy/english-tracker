@@ -237,7 +237,7 @@ const dailyIntro={
  annual:'Yıllık planları ücretsiz indir ve haftalık kazanımları görüntüle. Defter özeti, kopyalama, takvim, program, bildirimler ve diğer araçlar Premium Pro ile açılır.',
  gift:'Premium Pro ile her ay bir öğrencine 5 günlük üyelik hediye edebilirsin.'
 };
-function dailyPanel({title,copy,left,total,action,more,watch,tag='ÖĞRETMEN PANELİ',valid=()=>true}){
+function dailyPanel({title,copy,left,total,action,watch,tag='ÖĞRETMEN PANELİ',valid=()=>true}){
  const d=document.createElement('dialog');
  d.className='dm-daily';d.setAttribute('aria-label',title);
  d.innerHTML=`<style>
@@ -251,10 +251,10 @@ function dailyPanel({title,copy,left,total,action,more,watch,tag='ÖĞRETMEN PAN
  .dm-daily output{color:#33557b;font-size:13px}
  .dm-daily button{min-height:46px;background:#5143ca;color:white;border:none;border-radius:14px;padding:10px;font:700 15px system-ui;cursor:pointer}
  .dm-daily button:disabled{opacity:.6}
- .dm-daily .ad{background:#087865}.dm-daily .later{background:#eef1fa;color:#283b63}
+ .dm-daily .ad{background:#087865}
  .dm-daily .x{position:absolute;right:10px;top:10px;font-size:23px;line-height:1;background:#ffffff19;width:44px}
  .dm-daily .dots{display:flex;gap:6px;margin-top:14px}.dm-daily i{background:#ffffff35;height:6px;border-radius:6px;flex:1}.dm-daily i.on{background:#72e8cc}
- </style><header><small></small><h2></h2><button class=x aria-label="Kapat">×</button></header><section><p></p><output aria-live="polite"></output><button class=ad>▶ Reklam izle, 1 hak kazan</button><button class=go></button><button class=later>Premium Pro’yu incele</button></section>`;
+ </style><header><small></small><h2></h2><button class=x aria-label="Kapat">×</button></header><section><p></p><output aria-live="polite"></output><button class=ad>▶ Reklam izle, 1 hak kazan</button><button class=go></button></section>`;
  const q=s=>d.querySelector(s);
  q('small').textContent=tag;q('h2').textContent=title;q('p').textContent=copy;
  if(total){
@@ -266,7 +266,7 @@ function dailyPanel({title,copy,left,total,action,more,watch,tag='ÖĞRETMEN PAN
  d.onclose=()=>{clearInterval(guard);d.remove()};
  q('.x').onclick=()=>d.close();
  q('.go').textContent=action;q('.go').onclick=()=>d.close('go');
- q('.later').onclick=()=>{d.close();if(valid())more()};
+
  if(!watch)q('.ad').remove();
  else q('.ad').onclick=async()=>{
   const b=q('.ad');b.disabled=true;q('output').textContent='Reklam hazırlanıyor…';
@@ -311,9 +311,8 @@ function dailyOffer(owner,f,state){
  const plugin=total&&!left&&state.ads&&cap?.isNativePlatform?.()&&cap.isPluginAvailable?.('AdMob')&&(cap.Plugins?.AdMob||cap.registerPlugin?.('AdMob'));
  const valid=()=>owner===token()&&!!document.querySelector('#dmWorksheetDialog[open]');
  return dailyPanel({valid,title:dailyLabels[f],left,total,tag:premium?'PREMIUM PRO':'BUGÜN KALAN  ·  '+left+' / '+total,
- copy:total?(left?'Seçimindeki yeni belge sayısı kalan hakkını aşıyor. Daha az öğrenci seç.':'Günlük hakkın doldu. Yarın ücretsiz devam edebilir veya Premium Pro ile sınırsız kullanabilirsin.'):dailyIntro[f],
- action:'Geri dön',watch:plugin?()=>dailyVideo(owner,f,plugin):null,
- more:()=>{document.querySelector('#dmWorksheetDialog[open]')?.close();dmOpenTeacherPremiumPro('gunluk-hak')}});
+ copy:total?(left?'Seçimindeki yeni belge sayısı kalan hakkını aşıyor. Daha az öğrenci seç.':'Günlük hakkın doldu. Hakların gece yenilenecek.'):dailyIntro[f],
+ action:'Geri dön',watch:plugin?()=>dailyVideo(owner,f,plugin):null});
 }
 async function dailyDigest(value){
  const bytes=new TextEncoder().encode(JSON.stringify(value));
@@ -431,7 +430,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
   let pilotAllowed=!!verifiedAccess;
   const pilot=()=>archiveEnabled&&pilotAllowed&&isOwner();
   const pilotCheck=verifiedAccess?Promise.resolve(true):archiveEnabled?refreshDaily().then(d=>pilotAllowed=d.allowed===true).catch(()=>null):Promise.resolve(false);
-  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=daily-4').catch(e=>{dmIdentityAssets=null;throw e;});
+  const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=save6').catch(e=>{dmIdentityAssets=null;throw e;});
   const getIdentity=async()=>{
    if(!archiveEnabled||!isOwner()||!await pilotCheck)return null;
    try{
@@ -497,7 +496,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
     if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    const url=new URL('teacher-exam.html?v=daily-4',document.baseURI).href;
+    const url=new URL('teacher-exam.html?v=save6',document.baseURI).href;
     const initializedDocuments=new WeakSet();
     frame.onload=async()=>{
      try{
@@ -547,8 +546,9 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
    },false));
    if(pilot())content.append(card('Yıllık Plan ve Kazanımlar','2–12. sınıf MEB, Maarif, Seçmeli, DYK ve BEP','📅',async()=>{
     await Promise.all([
-     load('teacher-annual-plans-export.js?v=20261228-papi-3'),
-     load('teacher-annual-plans.js?v=daily-4'),
+     window.DMTeacherWorksheetPDF?Promise.resolve():load('teacher-worksheet-pdf.js?v=identity-1'),
+     load('teacher-annual-plans-export.js?v=save6'),
+     load('teacher-annual-plans.js?v=save6'),
      load('teacher-annual-plans.css?v=daily-4',true)
     ]);
     let account=dmAdminRoleToken===ownerToken?dmProScope:'';
@@ -1005,8 +1005,8 @@ function dmOpenTeacherPremiumPro(source='ogretmen-paneli'){
  window.yoToast?.('Paket ekranı yükleniyor, lütfen tekrar dene.');
 }
 let dmProShowcaseLoading,dmProShowcaseChecking=false,dmProShowcaseRetryAt=0;
-window.dmDailyShowcase=({isValid,onExplore})=>{
- dailyPanel({title:'Bugün ne hazırlayalım?',tag:'ÜCRETSİZ ÖĞRETMEN HESABI',copy:'Her gün 4 sınav, 4 otomatik ödev planı ve 2 öğrenci belgesi hazırlayabilirsin.\n\nYıllık planları indir ve haftalık kazanımları ücretsiz görüntüle. Premium Pro ile günlük üretim sınırlarını kaldır.',action:'Panele dön',valid:isValid,more:onExplore});
+window.dmDailyShowcase=({isValid})=>{
+ dailyPanel({title:'Bugün ne hazırlayalım?',tag:'ÜCRETSİZ ÖĞRETMEN HESABI',copy:'Her gün 4 sınav, 4 otomatik ödev planı ve 2 öğrenci belgesi hazırlayabilirsin.\n\nYıllık planları indir ve haftalık kazanımları ücretsiz görüntüle. Premium Pro ile günlük üretim sınırlarını kaldır.',action:'Panele dön',valid:isValid});
  return true;
 };
 function dmProShowcaseAssets(){
@@ -1792,7 +1792,7 @@ async function dmCheckAnnualPlansDailyPopup(){
   });
   Promise.all([
    document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=daily-4',true),
-   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=daily-4',false)
+   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=save6',false)
   ]).then(()=>{window.DMAnnualPlansDailyCheck?.();}).catch(()=>{});
  }catch{}
 }

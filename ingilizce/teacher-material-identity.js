@@ -271,13 +271,11 @@ function mount(root,{consume,request,classes,isOwner,onBack}){
     if(mode==='zip'){
      const zip=await zipCertificates(factory,profile,all,s,papi,valid);
      if(!valid())return;
-     await count();const a=el('a');a.href=URL.createObjectURL(zip);a.download='DijiMedu-Belgeler.zip';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
-     report(all.length+' ayrı PDF hazır.');return;
+     await count();report(await window.DMTeacherFiles.save(zip,'DijiMedu-Belgeler.zip',{valid}));return;
     }
     const blob=certificate(factory,profile,all,s,papi);
     await count();if(mode==='preview'){clearPreview();previewURL=URL.createObjectURL(blob);frame.src=previewURL;frame.hidden=false;report('PDF önizlemesi · '+all.length+' belge');return;}
-    await window.DMTeacherWorksheet.exportBlob(blob,single?'DijiMedu-Belge-'+(Number(individual.value)+1)+'.pdf':'DijiMedu-Toplu-Belgeler.pdf',valid);
-    report(all.length+' belge hazır.');
+    report(await window.DMTeacherFiles.save(blob,single?'DijiMedu-Belge-'+(Number(individual.value)+1)+'.pdf':'DijiMedu-Toplu-Belgeler.pdf',{valid}));
    }catch(e){report(e.message||'Belge hazırlanamadı.');}finally{if(valid())lock(false);}
   }
   const pdfButton=button('Tümünü tek PDF indir',()=>download(false));pdfButton.className='dm-id-primary';bulk.append(pdfButton,button('Önizle',()=>download(false,'preview')),button('Ayrı PDF’ler (ZIP)',()=>download(false,'zip')));

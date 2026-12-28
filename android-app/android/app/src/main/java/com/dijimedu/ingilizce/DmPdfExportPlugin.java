@@ -26,17 +26,35 @@ public class DmPdfExportPlugin extends Plugin {
     @PluginMethod
     public void saveImage(PluginCall call) { exportFile(call, true); }
 
-    private void exportFile(PluginCall call, boolean image) {
+    @PluginMethod
+    public void saveDocument(PluginCall call) { exportFile(call, false, true); }
+
+    private void exportFile(PluginCall call, boolean image) { exportFile(call, image, false); }
+
+    private void exportFile(PluginCall call, boolean image, boolean document) {
         String filename = call.getString("filename", "");
         String data = call.getString("data", "");
-        if (!filename.matches(image ? "[A-Za-z0-9-]{1,100}\\.png" : "[A-Za-z0-9-]{1,100}\\.pdf") ||
-            !data.startsWith(image ? "iVBORw0KGgo" : "JVBERi0") || data.length() > 32_000_000) {
+        String pattern = document ? "[A-Za-z0-9-]{1,100}\\.(zip|docx|mp3|csv)" :
+            (image ? "[A-Za-z0-9-]{1,100}\\.png" : "[A-Za-z0-9-]{1,100}\\.pdf");
+        if (!filename.matches(pattern) || data.isEmpty() || data.length() > 32_000_000) {
             call.reject("Invalid document");
             return;
         }
+        String mime;
+        boolean valid;
+        switch (filename.substring(filename.lastIndexOf('.') + 1)) {
+            case "pdf": mime = "application/pdf"; valid = data.startsWith("JVBERi0"); break;
+            case "png": mime = "image/png"; valid = data.startsWith("iVBORw0KGgo"); break;
+            case "zip": mime = "application/zip"; valid = data.startsWith("UEsDB"); break;
+            case "docx": mime = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"; valid = data.startsWith("UEsDB"); break;
+            case "csv": mime = "text/csv"; valid = data.startsWith("77u/") || data.startsWith("a29k"); break;
+            case "mp3": mime = "audio/mpeg"; valid = data.startsWith("SUQz") || data.startsWith("//") || data.startsWith("/+"); break;
+            default: call.reject("Invalid document"); return;
+        }
+        if (!valid) { call.reject("Invalid document"); return; }
         Intent picker = new Intent(Intent.ACTION_CREATE_DOCUMENT)
             .addCategory(Intent.CATEGORY_OPENABLE)
-            .setType(image ? "image/png" : "application/pdf")
+            .setType(mime)
             .putExtra(Intent.EXTRA_TITLE, filename);
         startActivityForResult(call, picker, "saveResult");
     }
