@@ -1610,6 +1610,11 @@ function dmMidnightHome(board,openOriginal){
  add(admin,'Öğretmenler',()=>runAccountAction('teacherApprovals'));
  add(admin,'Öğretmen–Öğrenci Bağlantıları',()=>runAccountAction('teacherConnections'));
  add(admin,'Üye İletişim Listesi',()=>runAccountAction('contacts'));
+ add(admin,'Site İstatistikleri',()=>{
+  if(!window.dmTeacherPortalMode||!dmAdminRoleVerified||!dmHomeOwner||dmAdminRoleToken!==token())return;
+  if(typeof window.dmAdminSiteStatsOpen==='function')window.dmAdminSiteStatsOpen();
+  else window.yoToast?.('Site istatistikleri yüklenemedi. Sayfayı yenileyip tekrar dene.');
+ });
  for(const action of admin.children)action.dataset.ownerOnly='';
  const codeChange=account.querySelector('[data-account-action="code"]');
  board.dmSyncAdminTools=verified=>{
