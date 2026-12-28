@@ -3,10 +3,11 @@ import { runInNewContext } from 'node:vm';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PRODUCTS } from '../supabase/functions/billing/play.mjs';
+import { productsFor } from '../supabase/functions/billing/play.mjs';
 const src = readFileSync(new URL('../ingilizce/dm-satis.js', import.meta.url), 'utf8');
 test('dm-satis list prices match billing products', () => {
-  for (const [id, p] of Object.entries(PRODUCTS)) {
+  for (const p of [...productsFor('student'), ...productsFor('teacher')]) {
+    const id = p.id;
     const m = src.match(new RegExp(`id: '${id}'[^}]*list: \\{ aylik: (\\d+), yillik: (\\d+) \\}`));
     assert.ok(m, id + ' missing in dm-satis.js');
     assert.deepEqual({ aylik: +m[1], yillik: +m[2] }, p.listPrice, id);
