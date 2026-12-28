@@ -1,7 +1,7 @@
 import {writtenTag,customTag} from './exam-outcomes.mjs';
 // Styled OOXML Word (.docx) builders matching exam-rich-pdf.mjs A4 visual layout.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource} from './exam-rich-core.mjs?v=29';
-import {validateAtlas} from './exam-rich-ui.mjs?v=30';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource,writtenRuleRows} from './exam-rich-core.mjs?v=30';
+import {validateAtlas} from './exam-rich-ui.mjs?v=31';
 import {EXAM_FOOTER_TEXT,examPapiBytes,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const enc=new TextEncoder();
@@ -176,8 +176,11 @@ export function buildRichDocx(bank,selection,identity={},key=false){
    body+=scoringLines(g,selection.keyLanguage).map(t=>p(t,{size:itemSz,after:55})).join('');
    if(g.model)body+=boxCard(p((selection.keyLanguage==='en'?'Sample response: ':'Örnek yanıt: ')+g.model,{size:20,color:INK,after:0}),{fill:TINT});
   }else{
-   body+=source(reading?writtenVisualSource(g):g.source);
-   if(g.kind==='write'){
+   const rules=writtenRuleRows(g);
+   if(rules)body+=styledTbl([rules.head,...rules.rows],{widths:[3400,1900,4700],minRowH:680,cellSize:20});
+   else body+=source(reading?writtenVisualSource(g):g.source);
+   if(rules){}
+   else if(g.kind==='write'){
     body+=reading?p(g.items.map(a=>a.prompt+' ['+a.points+' pt]').join('  ·  '),{size:20,after:70}):g.items.map(a=>p('• '+a.prompt+' ['+a.points+' pt]',{size:20,after:35})).join('');
     body+=blankLines(reading?writtenAnswerLines(g):g.responseLines||5,reading);
    }else if(reading&&writtenResponseMode(g)==='form'){
@@ -276,4 +279,5 @@ function brandedPackage(content,bytes){
  if(bytes)files['word/media/atlas.png']=bytes;
  return zip(files);
 }
+
 

@@ -379,3 +379,17 @@ export function writtenVisualSource(g){
  }
  return s;
 }
+
+
+
+// A rules table is both the stimulus and the response form. Only combine an
+// exact, one-to-one match; edited or different questions keep their own layout.
+export function writtenRuleRows(g){
+ const s=g.source;
+ if(g.kind!=='grammar'||s.type!=='table'||s.head.length!==2||s.head[1]!=='Status'||
+  !/school rules/i.test(g.title)||s.rows.length!==g.items.length||
+  !s.rows.every((r,i)=>r[0]===g.items[i].prompt&&['Required','Not allowed'].includes(r[1])))return null;
+ return {head:[s.head[0],'Status','Your sentence'],rows:s.rows.map(([action,status],i)=>[
+  String.fromCharCode(97+i)+') '+action+' ['+g.items[i].points+' pt]',status,''
+ ])};
+}
