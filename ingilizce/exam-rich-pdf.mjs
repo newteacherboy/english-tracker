@@ -1,7 +1,7 @@
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=28';
-import {validateAtlas} from './exam-rich-ui.mjs?v=28';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource} from './exam-rich-core.mjs?v=29';
+import {validateAtlas} from './exam-rich-ui.mjs?v=29';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
@@ -34,7 +34,7 @@ function browserCanvas(w,h){const c=document.createElement('canvas');c.width=w;c
 async function browserImage(url){const image=new Image();image.src=url;await image.decode();return image;}
 export async function buildRichPdf(bank,selection,identity={},key=false,{createCanvas=browserCanvas,loadImage=browserImage,scale=SCALE}={}){
  const selected=selectBooklet(bank,selection),rows=key?selected:selected.map(studentProjection);
- const compact=bank.scenarioSpecificGrades?.includes(selection.grade);
+ const compact=bank.scenarioSpecificGrades?.includes(selection.grade), reading=readingWritingSheet(bank,selection,key);
  let atlas=null,mascot=null;
  try{mascot=await loadImage(EXAM_PAPI_DATA);}catch{/* Text footer still remains if image decoding is unavailable. */}
  if(!key&&rows.some(r=>r.source.type==='images')){validateAtlas(bank);atlas=await loadImage(bank.imageData);}
@@ -69,10 +69,18 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   if(h>BOTTOM-M-44)throw Error('Tablo satırı bir sayfaya sığmıyor.');
   return block(h,top=>{for(let i=0;i<values.length;i++){rect(M+i*col,top,col,h,header?TINT:null);lines[i].forEach((t,j)=>textLine(t,M+i*col+pad,top+pad+j*lh,size,header));}});
  }
- function blank(n=1){return Array.from({length:n},()=>block(18,top=>rule(M+3,top+14,W-M-3,top+14)));}
+ function blank(n=1){return Array.from({length:n},()=>block(18,top=>{if(!reading){rule(M+3,top+14,W-M-3,top+14);return;}ctx.strokeStyle='#73838a';ctx.lineWidth=.65;ctx.setLineDash([1.4,2.3]);ctx.beginPath();ctx.moveTo(M+5,top+14);ctx.lineTo(W-M-5,top+14);ctx.stroke();ctx.setLineDash([]);}));}
+ function cardRow(cards){
+  const gap=9,col=(CW-gap*(cards.length-1))/cards.length,pad=8,lh=13.4;
+  const data=cards.map(([title,...rest])=>({title:wrap(title,col-2*pad,10.5,true),lines:rest.flatMap(t=>wrap(t,col-2*pad,10.5))}));
+  const h=Math.max(...data.map(d=>d.title.length*lh+d.lines.length*lh+pad*3+4));
+  if(h>BOTTOM-M-48)return cards.flatMap(([title,...rest])=>[...para(title,{bold:true,pad:5,fill:TINT}),...para(rest.join('\n'),{pad:6,fill:'#f7f9f9'})]);
+  return [block(h+7,top=>data.forEach((d,i)=>{const x=M+i*(col+gap),th=d.title.length*lh+pad*2;rect(x,top,col,h,'#f9fafb');ctx.fillStyle='#e9eff2';ctx.fillRect(x+.5,top+.5,col-1,th);d.title.forEach((t,j)=>textLine(t,x+pad,top+pad+j*lh,10.5,true));d.lines.forEach((t,j)=>textLine(t,x+pad,top+th+pad+j*lh,10.5));}))];
+ }
  function source(s){
   if(s.type==='text')return para(s.text,{pad:6,fill:'#f7f9f9'});
   if(s.type==='table')return [tableRow(s.head,{header:true}),...s.rows.map(r=>tableRow(r)),block(6,()=>{})];
+  if(s.type==='cards'&&reading){const out=[],strip=s.layout==='timeline'||s.layout==='step-strip';let start=0;if(s.layout==='step-strip'){out.push(...cardRow(s.cards.slice(0,1)));start=1;}const cols=strip?4:2;for(let i=start;i<s.cards.length;i+=cols)out.push(...cardRow(s.cards.slice(i,i+cols)));return out;}
   if(s.type==='cards')return s.cards.flatMap(([title,...rest])=>[...para(title,{size:10.5,bold:true,pad:5,fill:TINT,gap:2}),...para(rest.join('\n'),{size:10.5,pad:5,fill:'#f7f9f9',gap:5})]);
   const bs=para(s.context,{bold:true});
   const assets=s.ids.map(id=>{const r=bank.imageSheet.assets[id]?.rect;if(!r)throw Error('Görsel eksik.');return r;});
@@ -90,7 +98,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   const iconH=30,iconW=iconH*EXAM_PAPI_WIDTH/EXAM_PAPI_HEIGHT;
   if(mascot)ctx.drawImage(mascot,M,H-39,iconW,iconH);
   textLine(EXAM_FOOTER_TEXT,M+(mascot?iconW+7:0),H-27,9,false,BRAND);
-  textLine(String(number),W-M-14,H-27,8,true,BRAND);
+  textLine(reading?'GRADE '+selection.grade+'  |  '+number:String(number),W-M-(reading?78:14),H-27,8,true,BRAND);
   const url=canvas.toDataURL('image/jpeg',.93);
   if(!url.startsWith('data:image/jpeg;base64,'))throw Error('PDF sayfası oluşturulamadı.');
   pages.push({bytes:base64Bytes(url.split(',')[1]),width:canvas.width,height:canvas.height});
@@ -101,7 +109,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   canvas=createCanvas(Math.round(W*scale),Math.round(H*scale));ctx=canvas.getContext('2d');
   if(!ctx)throw Error('PDF çizim alanı açılamadı.');
   ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);y=M;
-  if(!first){textLine(selection.grade+'. sınıf · '+selection.version+bookletSetLabel(selection)+(key?(selection.keyLanguage==='en'?' · Answer key':' · Cevap anahtarı'):''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
+  if(!first){textLine((reading?'GRADE '+selection.grade+' · BOOKLET ':selection.grade+'. sınıf · ')+selection.version+bookletSetLabel(selection)+(key?(selection.keyLanguage==='en'?' · Answer key':' · Cevap anahtarı'):''),M,y,9,true,BRAND);y+=16;rule(M,y,W-M,y,BRAND);y+=9;}
  }
  function place(b){
   if(y+b.h>BOTTOM)start();
@@ -110,6 +118,15 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
  }
  function placeAll(bs){bs.forEach(place);}
  start(true);
+ if(reading){
+  placeAll(para('2026–2027 ACADEMIC YEAR',{size:10.5,bold:true,gap:3}));
+  placeAll(para(identity.school||'........................................................................... SECONDARY SCHOOL',{size:10,gap:6}));
+  placeAll(para('GRADE '+selection.grade+'  /  TERM 1 – EXAM 2  /  READING & WRITING',{size:14,bold:true,gap:5}));
+  placeAll(para(bookletScopeLabel(bank,selection)+'  ·  BOOKLET '+selection.version+bookletSetLabel(selection),{size:10,gap:7}));
+  placeAll(para('Name / Surname: ................................................   Class: ...........   Number: ...........',{size:10,gap:5}));
+  if(identity.author)placeAll(para('Teacher: '+identity.author,{size:10,gap:4}));
+  place(block(23,top=>{rect(W-M-120,top,120,20,TINT);textLine('TOTAL: ___ / 100',W-M-112,top+5,10,true);}));
+ }else{
  placeAll(para(selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?(selection.keyLanguage==='en'?' — ANSWER KEY':' — CEVAP ANAHTARI'):''),{size:compact?13:15,bold:true,gap:4}));
  placeAll(para('2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version+bookletSetLabel(selection),{size:10,gap:6}));
  placeAll(para(identity.school||'Okul: ...................................................................',{size:10,gap:4}));
@@ -119,16 +136,19 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
   placeAll(para('Adı Soyadı: ..............................................  Sınıf / Şube: .............  No: .............',{size:10,gap:7}));
   place(block(22,top=>{rect(W-M-120,top,120,20,TINT);textLine('Toplam: ___ / 100',W-M-112,top+5,10,true);}));
  }
+ }
  place(block(9,()=>{}));rule(M,y,W-M,y,BRAND);y+=8;
  const groups=[];
  for(const [i,g] of rows.entries()){
-  const lines=wrap((i+1)+'. '+g.title,CW-86,11.5,true),hh=lines.length*15.4+12;
-  const head=[block(hh,top=>{rect(M,top,CW,hh-4,TINT);lines.forEach((line,j)=>textLine(line,M+6,top+4+j*15.4,11.5,true));textLine((key?'':'___ / ')+g.points+' pt',W-M-69,top+5,10,true);})];
+  const score=reading?writtenScoreLabel(g):(key?'':'___ / ')+g.points+' pt';
+  const reserve=reading?130:86,lines=wrap((i+1)+'. '+g.title,CW-reserve,11.5,true),hh=lines.length*15.4+12;
+  const head=[block(hh,top=>{if(!reading)rect(M,top,CW,hh-4,TINT);else rule(M,top+hh-4,W-M,top+hh-4);lines.forEach((line,j)=>textLine(line,M+6,top+4+j*15.4,11.5,true));textLine(score,W-M-(reading?125:69),top+5,10,true);})];
   let body;
   if(key)body=[...para(g.code,{size:9}),...(g.teacherScript?para((selection.keyLanguage==='en'?'Teacher script (do not distribute): ':'Öğretmen okuma metni (öğrenciye verilmez): ')+g.teacherScript):[]),...scoringLines(g,selection.keyLanguage).flatMap(t=>para(t)), ...(g.model?para((selection.keyLanguage==='en'?'Sample response: ':'Örnek yanıt: ')+g.model,{pad:5,fill:TINT}):[])];
   else{
-   body=source(g.source);
-   if(g.kind==='write')body.push(...g.items.flatMap(a=>para('• '+a.prompt+' ['+a.points+' pt]',{size:10,gap:2})),...blank(g.responseLines||5));
+   body=source(reading?writtenVisualSource(g):g.source);
+   if(g.kind==='write')body.push(...(reading?para(g.items.map(a=>a.prompt+' ['+a.points+' pt]').join('  ·  '),{size:10,gap:5}):g.items.flatMap(a=>para('• '+a.prompt+' ['+a.points+' pt]',{size:10,gap:2}))),...blank(reading?writtenAnswerLines(g):g.responseLines||5));
+   else if(reading&&writtenResponseMode(g)==='form')body.push(tableRow(['Information','Your answer'],{header:true}),...writtenFormRows(g).map(a=>tableRow(a,{min:29})));
    else if(g.kind==='tablefill')body.push(tableRow(['Lesson time','Subject'],{header:true}),...g.items.map(a=>tableRow([a.prompt+' ['+a.points+']',''],{min:23})));
    else for(const [j,a] of g.items.entries()){body.push(...para((g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.prompt.replace(/_{5,}/g,'_______________')+' ['+a.points+' pt]',{gap:4}));if(!a.prompt.includes('_____'))body.push(...blank());}
   }

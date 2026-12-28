@@ -1,6 +1,6 @@
 // Styled OOXML Word (.docx) builders matching exam-rich-pdf.mjs A4 visual layout.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro} from './exam-rich-core.mjs?v=28';
-import {validateAtlas} from './exam-rich-ui.mjs?v=28';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource} from './exam-rich-core.mjs?v=29';
+import {validateAtlas} from './exam-rich-ui.mjs?v=29';
 import {EXAM_FOOTER_TEXT,examPapiBytes,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const enc=new TextEncoder();
@@ -30,8 +30,8 @@ function cellMar(v=70,h=110){
  return `<w:tblCellMar><w:top w:w="${v}" w:type="dxa"/><w:left w:w="${h}" w:type="dxa"/><w:bottom w:w="${v}" w:type="dxa"/><w:right w:w="${h}" w:type="dxa"/></w:tblCellMar>`;
 }
 
-function blankLines(count=1){
- return Array.from({length:count},()=>`<w:p><w:pPr><w:spacing w:before="140" w:after="60" w:line="240" w:lineRule="auto"/><w:pBdr><w:bottom w:val="single" w:sz="4" w:space="1" w:color="${LINE}"/></w:pBdr></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r></w:p>`).join('');
+function blankLines(count=1,reading=false){
+ return Array.from({length:count},()=>`<w:p><w:pPr><w:spacing w:before="140" w:after="60" w:line="240" w:lineRule="auto"/><w:pBdr><w:bottom w:val="${reading?'dotted':'single'}" w:sz="4" w:space="1" w:color="${LINE}"/>${reading?'<w:between w:val="dotted" w:sz="4" w:space="1" w:color="9DAEB0"/>':''}</w:pBdr></w:pPr><w:r><w:rPr><w:sz w:val="18"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r></w:p>`).join('');
 }
 
 function noticeBox(text,{fill=TINT,color=BRAND}={}){
@@ -41,24 +41,25 @@ function noticeBox(text,{fill=TINT,color=BRAND}={}){
   spacer(70);
 }
 
-function docHeader({title,subtitle,school,author,key,keyNote,compact=false}){
+function docHeader({title,subtitle,school,author,key,keyNote,compact=false,reading=false}){
  const parts=[
+  ...(reading?[p('2026–2027 ACADEMIC YEAR',{size:20,bold:true,color:BRAND,after:40}),p(school||'................................................................. SECONDARY SCHOOL',{size:20,after:65})]:[]),
   p(title,{size:compact?26:28,bold:true,color:HEAD,after:40}),
   p(subtitle,{size:20,bold:true,color:BRAND,after:65}),
-  p(school||'Okul: ...................................................................',{size:20,color:INK,after:40}),
-  ...(author?[p('Öğretmen: '+author,{size:19,color:BRAND,after:45})]:[])
+  ...(reading?[]:[p(school||'Okul: ...................................................................',{size:20,color:INK,after:40})]),
+  ...(author?[p((reading?'Teacher: ':'Öğretmen: ')+author,{size:19,color:BRAND,after:45})]:[])
  ];
  if(key){
   parts.push(noticeBox(keyNote||'Eşdeğer doğru cevaplar kabul edilir. Alt madde puanları belirtilmiştir.'));
  }else{
-  parts.push(p('Adı Soyadı: ..............................................   Sınıf / Şube: .............   No: .............',{size:20,color:INK,after:70}));
+  parts.push(p(reading?'Name / Surname: ..............................................   Class: .............   Number: .............':'Adı Soyadı: ..............................................   Sınıf / Şube: .............   No: .............',{size:20,color:INK,after:70}));
   const w1=7500,w2=2500;
   parts.push(
    `<w:tbl><w:tblPr><w:tblW w:w="${PAGE_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>${cellMar(55,100)}</w:tblPr>`+
    `<w:tblGrid><w:gridCol w:w="${w1}"/><w:gridCol w:w="${w2}"/></w:tblGrid>`+
    `<w:tr><w:trPr><w:cantSplit/></w:trPr>`+
    `<w:tc><w:tcPr><w:tcW w:w="${w1}" w:type="dxa"/></w:tcPr>${p('',{size:8,after:0})}</w:tc>`+
-   `<w:tc><w:tcPr><w:tcW w:w="${w2}" w:type="dxa"/><w:shd w:fill="${TINT}"/><w:tcBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/><w:left w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/><w:right w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/></w:tcBorders></w:tcPr>${p('Toplam: ___ / 100',{size:20,bold:true,color:HEAD,align:'center',after:0})}</w:tc>`+
+   `<w:tc><w:tcPr><w:tcW w:w="${w2}" w:type="dxa"/><w:shd w:fill="${TINT}"/><w:tcBorders><w:top w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/><w:left w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/><w:bottom w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/><w:right w:val="single" w:sz="6" w:space="0" w:color="${LINE}"/></w:tcBorders></w:tcPr>${p(reading?'TOTAL: ___ / 100':'Toplam: ___ / 100',{size:20,bold:true,color:HEAD,align:'center',after:0})}</w:tc>`+
    `</w:tr></w:tbl>`
   );
  }
@@ -118,13 +119,22 @@ function zip(files){
 }
 
 export function buildRichDocx(bank,selection,identity={},key=false){
- const compact=bank.scenarioSpecificGrades?.includes(selection.grade);
+ const compact=bank.scenarioSpecificGrades?.includes(selection.grade),reading=readingWritingSheet(bank,selection,key);
  let rows=selectBooklet(bank,selection);if(!key)rows=rows.map(studentProjection);
  const hasImages=!key&&rows.some(r=>r.source.type==='images'),bytes=hasImages?validateAtlas(bank):null;
  let n=0;
  function source(s){
   if(s.type==='text')return boxCard(p(s.text,{size:20,after:0}));
   if(s.type==='table')return styledTbl([s.head,...s.rows],{cellSize:s.head.length>8?17:19});
+  if(s.type==='cards'&&reading){
+   let out='';
+   for(let i=0;i<s.cards.length;){
+    const cols=s.layout==='step-strip'&&i===0?1:s.layout==='step-strip'||s.layout==='timeline'?4:2;
+    const cards=s.cards.slice(i,i+cols),cw=Math.floor(PAGE_W/cards.length);i+=cols;
+    out+=`<w:tbl><w:tblPr><w:tblW w:w="${PAGE_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${borders(LINE,5)}${cellMar(90,130)}</w:tblPr><w:tblGrid>${cards.map(()=>`<w:gridCol w:w="${cw}"/>`).join('')}</w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr>${cards.map(([title,...rest])=>`<w:tc><w:tcPr><w:tcW w:w="${cw}" w:type="dxa"/><w:shd w:fill="${SOFT}"/></w:tcPr>${p(title,{size:20,bold:true,color:HEAD,after:80})}${rest.map(t=>p(t,{size:20,after:55})).join('')}</w:tc>`).join('')}</w:tr></w:tbl>`+spacer(70);
+   }
+   return out;
+  }
   if(s.type==='cards'){
    return s.cards.map(([title,...rest])=>
     `<w:tbl><w:tblPr><w:tblW w:w="${PAGE_W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${borders(LINE,6)}${cellMar(65,110)}</w:tblPr>`+
@@ -147,37 +157,40 @@ export function buildRichDocx(bank,selection,identity={},key=false){
  }
 
  let content=docHeader({
-  title:selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?(selection.keyLanguage==='en'?' — ANSWER KEY':' — CEVAP ANAHTARI'):''),
-  subtitle:'2026–2027 · 1. Dönem 2. Yazılı · '+bookletScopeLabel(bank,selection)+' · Kitapçık '+selection.version+bookletSetLabel(selection),
+  title:reading?'GRADE '+selection.grade+' / TERM 1 – EXAM 2 / READING & WRITING':selection.grade+'. SINIF İNGİLİZCE DERSİ'+(selection.program==='cyd'?' · ÇYD':'')+(key?(selection.keyLanguage==='en'?' — ANSWER KEY':' — CEVAP ANAHTARI'):''),
+  subtitle:(reading?'':'2026–2027 · 1. Dönem 2. Yazılı · ')+bookletScopeLabel(bank,selection)+(reading?' · BOOKLET ':' · Kitapçık ')+selection.version+bookletSetLabel(selection),
   school:identity.school,
   author:identity.author,
   key,
   keyNote:scoringIntro(selection.keyLanguage),
-  compact
+  compact,reading
  });
 
  const itemSz=compact?22:21;
  content+=rows.map((g,i)=>{
-  let body=questionBanner((i+1)+'. '+g.title,(key?'':'___ / ')+g.points+' pt');
+  let body=reading?p((i+1)+'. '+g.title+'  '+writtenScoreLabel(g),{size:23,bold:true,color:HEAD,after:95,keepNext:true,borderBottom:{sz:4,space:3,color:LINE}}):questionBanner((i+1)+'. '+g.title,(key?'':'___ / ')+g.points+' pt');
   if(key){
    body+=p(g.code,{size:18,bold:true,color:BRAND,after:55});
    if(g.teacherScript)body+=boxCard(p((selection.keyLanguage==='en'?'Teacher script (do not distribute): ':'Öğretmen okuma metni (öğrenciye verilmez): ')+g.teacherScript,{size:19,color:INK,after:0}));
    body+=scoringLines(g,selection.keyLanguage).map(t=>p(t,{size:itemSz,after:55})).join('');
    if(g.model)body+=boxCard(p((selection.keyLanguage==='en'?'Sample response: ':'Örnek yanıt: ')+g.model,{size:20,color:INK,after:0}),{fill:TINT});
   }else{
-   body+=source(g.source);
+   body+=source(reading?writtenVisualSource(g):g.source);
    if(g.kind==='write'){
-    body+=g.items.map(a=>p('• '+a.prompt+' ['+a.points+' pt]',{size:20,after:35})).join('');
-    body+=blankLines(g.responseLines||5);
+    body+=reading?p(g.items.map(a=>a.prompt+' ['+a.points+' pt]').join('  ·  '),{size:20,after:70}):g.items.map(a=>p('• '+a.prompt+' ['+a.points+' pt]',{size:20,after:35})).join('');
+    body+=blankLines(reading?writtenAnswerLines(g):g.responseLines||5,reading);
+   }else if(reading&&writtenResponseMode(g)==='form'){
+    body+=styledTbl([['Information','Your answer'],...writtenFormRows(g)],{widths:[4600,5400],minRowH:580,cellSize:20});
    }else if(g.kind==='tablefill'){
     body+=styledTbl([['Lesson time','Subject'],...g.items.map(a=>[a.prompt+' ['+a.points+']',''])],{widths:[4600,5400],minRowH:440,cellSize:19});
    }else{
     body+=g.items.map((a,j)=>{
      const qText=(g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.prompt.replace(/_{5,}/g,'_______________')+' ['+a.points+' pt]';
-     return p(qText,{size:itemSz,after:a.prompt.includes('_____')?85:30})+(!a.prompt.includes('_____')?blankLines(1):'');
+     return p(qText,{size:itemSz,after:a.prompt.includes('_____')?85:30})+(!a.prompt.includes('_____')?blankLines(1,reading):'');
     }).join('');
    }
   }
+  if(reading)return '<w:tbl><w:tblPr><w:tblW w:w="10000" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>'+cellMar(0,0)+'</w:tblPr><w:tblGrid><w:gridCol w:w="10000"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="10000" w:type="dxa"/></w:tcPr>'+body+spacer(40)+'</w:tc></w:tr></w:tbl>'+spacer(45);
   return body+spacer(110);
  }).join('');
 
