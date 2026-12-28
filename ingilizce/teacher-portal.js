@@ -476,6 +476,13 @@
 
  // Put approval management inside the existing top Teachers list, instead of a separate dashboard tile.
 
+ function pauseTeacherUpdates(){
+  if(window.dmPerf?.pausePortalUpdates?.())return true;
+  if(!mode||!document.documentElement.classList.contains('dm-mobile-perf'))return false;
+  return Boolean(window.dmPerf?.isGamePlaying?.()||window.dmPapiBalikciClassroom||
+   document.body.hasAttribute('data-tp-game-open')||
+   document.getElementById('wordWheel')||document.getElementById('papiCards'));
+ }
  function attachTeacherApprovals(){
   if(!mode)return;
   const panel=document.getElementById('tpDashboard');
@@ -1802,13 +1809,6 @@
   installStudyUnlock();
   window.addEventListener('load',installStudyUnlock,{once:true});
   setInterval(()=>{if(document.getElementById('dcScreenDetail')?.offsetParent){installStudyUnlock();unlockTeacherStudy();}},600);
- }
- function pauseTeacherUpdates(){
-  if(window.dmPerf?.pausePortalUpdates?.())return true;
-  if(!mode||!document.documentElement.classList.contains('dm-mobile-perf'))return false;
-  return Boolean(window.dmPerf?.isGamePlaying?.()||window.dmPapiBalikciClassroom||
-   document.body.hasAttribute('data-tp-game-open')||
-   document.getElementById('wordWheel')||document.getElementById('papiCards'));
  }
  let scheduled=false;const observe=records=>{
   if(scheduled||pauseTeacherUpdates())return;
