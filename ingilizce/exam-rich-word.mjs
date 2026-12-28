@@ -1,6 +1,7 @@
+import {writtenTag,customTag} from './exam-outcomes.mjs';
 // Styled OOXML Word (.docx) builders matching exam-rich-pdf.mjs A4 visual layout.
 import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource} from './exam-rich-core.mjs?v=29';
-import {validateAtlas} from './exam-rich-ui.mjs?v=29';
+import {validateAtlas} from './exam-rich-ui.mjs?v=30';
 import {EXAM_FOOTER_TEXT,examPapiBytes,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const enc=new TextEncoder();
@@ -190,6 +191,7 @@ export function buildRichDocx(bank,selection,identity={},key=false){
     }).join('');
    }
   }
+  body+=p(writtenTag(bank,selection,g,i),{size:17,color:BRAND,after:35});
   if(reading)return '<w:tbl><w:tblPr><w:tblW w:w="10000" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="none"/><w:insideV w:val="none"/></w:tblBorders>'+cellMar(0,0)+'</w:tblPr><w:tblGrid><w:gridCol w:w="10000"/></w:tblGrid><w:tr><w:trPr><w:cantSplit/></w:trPr><w:tc><w:tcPr><w:tcW w:w="10000" w:type="dxa"/></w:tcPr>'+body+spacer(40)+'</w:tc></w:tr></w:tbl>'+spacer(45);
   return body+spacer(110);
  }).join('');
@@ -245,6 +247,7 @@ export function buildCustomWrittenDocx(spec){
   }else{
    body+=promptXml(r.prompt)+blankLines(r.lines||3);
   }
+  if(r.code)body+=p(customTag(spec,r),{size:17,color:BRAND,after:35});
   return body+spacer(100);
  }).join('');
 

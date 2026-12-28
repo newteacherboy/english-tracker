@@ -1,5 +1,5 @@
 // A4 PDF, Rich-Styled Word (.docx), MEB rubric, 50/25/25 grade-merge CSV, and all-in-one ZIP packager for Listening Exams.
-import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=25';
+import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=30';
 import {docHeader,studentMetaBar,noticeBox,sectionBanner,cardBox,styledTable,para as wPara,packStyledDocx} from './exam-docx-styled.mjs?v=1';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
@@ -140,10 +140,11 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
   }));
   place(block(6,()=>{}));
   for(const item of p1.items){
-   const lines=wrap(item.prompt,CW-66,10.8,false),lh=15.4,h=Math.max(24,lines.length*lh+10);
+   const lines=wrap(item.prompt,CW-66,10.8,false),lh=15.4,h=Math.max(24,lines.length*lh+10)+(exam.outcome?13:0);
    place(block(h,top=>{
     rect(M,top,CW,h-4,SOFT,'#dbe5e6');
     lines.forEach((ln,j)=>textLine(ln,M+8,top+5+j*lh,10.8,false,INK));
+    if(exam.outcome)textLine('Dinleme kazanımı · '+exam.outcome,M+8,top+h-16,8.4,false,BRAND);
     textLine(`(${item.points} pt)`,W-M-46,top+5,9.2,true,BRAND);
    }));
   }
@@ -156,10 +157,11 @@ export async function listeningPages(exam,identity={},doc='student',{createCanva
   }));
   place(block(6,()=>{}));
   for(const item of p2.items){
-   const lines=wrap(item.prompt,CW-112,10.8,false),lh=15.4,h=Math.max(26,lines.length*lh+10);
+   const lines=wrap(item.prompt,CW-112,10.8,false),lh=15.4,h=Math.max(26,lines.length*lh+10)+(exam.outcome?13:0);
    place(block(h,top=>{
     rect(M,top,CW,h-4,SOFT,'#dbe5e6');
     lines.forEach((ln,j)=>textLine(ln,M+8,top+5+j*lh,10.8,false,INK));
+    if(exam.outcome)textLine('Dinleme kazanımı · '+exam.outcome,M+8,top+h-16,8.4,false,BRAND);
     rect(W-M-84,top+4,26,16,'#ffffff',BRAND);textLine('T',W-M-74.5,top+7,9.8,true,BRAND);
     rect(W-M-50,top+4,26,16,'#ffffff',BRAND);textLine('F',W-M-40.5,top+7,9.8,true,BRAND);
    }));
@@ -239,14 +241,14 @@ export function buildListeningDocx(exam,identity={},doc='student'){
   body+=sectionBanner(`PART 1 · ${exam.part1.instruction}`,`___ / ${exam.part1.points} pt`);
   body+=styledTable(
    ['Soru','Puan'],
-   exam.part1.items.map(it=>[it.prompt,{text:`(${it.points} pt)`,align:'center',bold:true,color:'1B6A6C'}]),
+   exam.part1.items.map(it=>[it.prompt+(exam.outcome?'\nDinleme kazanımı · '+exam.outcome:''),{text:`(${it.points} pt)`,align:'center',bold:true,color:'1B6A6C'}]),
    [8600,1400],
    {headerFill:'EAF4F3',headerColor:'172D46'}
   );
   body+=sectionBanner(`PART 2 · ${exam.part2.instruction}`,`___ / ${exam.part2.points} pt`);
   body+=styledTable(
    ['İfade','T','F'],
-   exam.part2.items.map(it=>[it.prompt,{text:'[   ]',align:'center',bold:true,color:'1B6A6C'},{text:'[   ]',align:'center',bold:true,color:'1B6A6C'}]),
+   exam.part2.items.map(it=>[it.prompt+(exam.outcome?'\nDinleme kazanımı · '+exam.outcome:''),{text:'[   ]',align:'center',bold:true,color:'1B6A6C'},{text:'[   ]',align:'center',bold:true,color:'1B6A6C'}]),
    [8200,900,900],
    {headerFill:'EAF4F3',headerColor:'172D46'}
   );

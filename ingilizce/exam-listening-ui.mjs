@@ -1,7 +1,7 @@
 // DijiMedu Listening Exam Studio UI (Grades 5-12, Free Theme Picker, Term 1/2, Exam 1/2, True A/B Booklet Shuffling, PDF + Styled Word + Rubric + CSV + All-in-One ZIP + Classroom MP3 Player).
 import {LISTENING_GRADES,listListeningThemes,findListeningExam,buildListeningBooklet,MEB_GUIDE_URL} from './exam-listening-data.mjs?v=3';
-import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from './exam-listening-pdf.mjs?v=3';
-import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=25';
+import {listeningPages,listeningPdf,buildListeningDocx,buildGradeMergeCsv,buildListeningZipBundle} from './exam-listening-pdf.mjs?v=30';
+import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=30';
 
 const DOC_LABELS={
  student:'Öğrenci kâğıdı',
