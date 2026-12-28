@@ -320,7 +320,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
   const archiveEnabled=!window.dmSmartboardMode;
   let pilotAllowed=verifiedAccess;
   const pilot=()=>archiveEnabled&&pilotAllowed&&isOwner();
-  const pilotCheck=verifiedAccess?Promise.resolve(true):archiveEnabled?dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview').then(d=>pilotAllowed=d.allowed===true).catch(()=>false):Promise.resolve(false);
+  const pilotCheck=verifiedAccess?Promise.resolve(true):archiveEnabled?dmMaterialRequest(ownerToken,'status',{},'dm_studio_preview').then(d=>pilotAllowed=d.allowed===true).catch(()=>null):Promise.resolve(false);
   const identityAssets=()=>dmIdentityAssets??=load('teacher-material-identity.js?v=20261228-certificate-designs').catch(e=>{dmIdentityAssets=null;throw e;});
   const getIdentity=async()=>{
    if(!archiveEnabled||!isOwner()||!await pilotCheck)return null;
@@ -412,10 +412,6 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
      section.classList.add('dm-exam-embedded');
      head.querySelector('.dm-create-link')?.remove();
      content.replaceChildren(frame);
-   },false));
-   if(pilot())content.append(card('Öğretmen Premium Pro','Aylık ve yıllık abonelik · Tüm öğretmen araçları','⭐',async()=>{
-    dialog.close();
-    dmOpenTeacherPremiumPro('icerik-olustur');
    },false));
    if(pilot())content.append(card('Öğrencime Premium Pro Hediye Et','Her ay bir öğrenciye 5 gün','🎁',async()=>{
     await load('teacher-gift.js?v=20261228-b');
@@ -537,6 +533,42 @@ html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-link{font-size:1
 html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head{gap:6px!important}
 }
 @media(max-width:380px){html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-link span{display:none}}
+@keyframes dmCrownGlow{0%,80%,100%{transform:none;filter:none}90%{transform:rotate(-9deg) scale(1.12);filter:drop-shadow(0 0 5px #ffbc28)}}
+#dmWorksheetDialog .dm-pro-crown{display:inline-block;font-size:1.2em}
+#dmWorksheetDialog .dm-tools-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0 12px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-create-grid .dm-tools-head h2{margin:0;font-size:clamp(16px,2vw,23px)}
+html #dmWorksheetDialog .dm-create-menu button.dm-tool-cta{background:linear-gradient(165deg,#8637f5,#5212c5)!important;color:#fff!important;-webkit-text-fill-color:white!important;font:700 15px/1.25 system-ui;border-radius:99px;padding:10px 18px;min-height:42px;border:none;cursor:pointer;white-space:nowrap}
+#dmWorksheetDialog .dm-tools-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-content .dm-tools-row button.dm-tool-tile{position:relative;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;text-align:left;gap:5px;min-width:0;min-height:0;white-space:normal;cursor:pointer;border:none;border-radius:19px;padding:12px;background:var(--tile)!important;box-shadow:none;width:100%;box-sizing:border-box}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-content .dm-tools-row button.dm-tool-locked{background:linear-gradient(#ffffff38,#ffffff38),var(--tile)!important}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-content .dm-tools-row button.dm-tool-tile strong,html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-content .dm-tools-row button.dm-tool-tile small{display:block;font:750 clamp(14px,1.4vw,17px)/1.22 system-ui;color:#202343!important;-webkit-text-fill-color:currentColor!important;letter-spacing:-.035em;margin:0;overflow-wrap:anywhere}
+html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-content .dm-tools-row button.dm-tool-tile small{font:450 13px/1.32 system-ui;letter-spacing:0;color:#444963!important;margin-top:auto}
+html #dmWorksheetDialog .dm-create-menu .dm-tool-art{display:block;flex:none;width:min(94%,160px);aspect-ratio:222/160;margin:0 auto 5px;background:url("teacher-tools-v1.webp") no-repeat 0 0/500% 100%;clip-path:polygon(0 0,85% 0,85% 23%,100% 23%,100% 100%,0 100%);mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 124%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 80%,transparent 124%)}
+#dmWorksheetDialog .dm-tool-locked .dm-tool-art{opacity:.68}
+#dmWorksheetDialog .dm-tool-locked:is(:hover,:focus-visible,:active) .dm-tool-art{opacity:1}
+#dmWorksheetDialog .dm-tool-lock{position:absolute;top:7px;right:7px;background:white;border-radius:50%;font:15px/30px system-ui;text-align:center;width:30px;box-shadow:0 3px 7px #39346d15}
+html #dmWorksheetDialog dialog.dm-tool-preview{position:fixed;inset:0;box-sizing:border-box;margin:auto;border:none;border-radius:28px;background:radial-gradient(ellipse at 50% 16%,#f1e7ff,white 55%);width:min(530px,92vw);max-height:88%;overflow:auto;padding:26px;text-align:center;color:#6823d9;font:750 17px/1.3 system-ui;box-shadow:0 20px 50px #14103435}
+#dmWorksheetDialog .dm-tool-preview::backdrop{background:#24184e99;backdrop-filter:blur(3px)}
+html #dmWorksheetDialog .dm-create-menu dialog.dm-tool-preview h2{font:800 clamp(24px,3vw,35px)/1.15 system-ui;margin:12px 0;color:#171638;letter-spacing:-.04em}
+html #dmWorksheetDialog .dm-create-menu dialog.dm-tool-preview p{font:500 17px/1.45 system-ui;color:#27224b;margin:0 auto 20px}
+html #dmWorksheetDialog .dm-create-menu dialog.dm-tool-preview .dm-tool-art{width:min(64%,28vh,230px);margin-bottom:12px}
+html #dmWorksheetDialog .dm-create-menu dialog.dm-tool-preview button{border:none;cursor:pointer;font:600 16px system-ui;color:#514081;background:transparent;min-height:42px}
+html #dmWorksheetDialog .dm-create-menu dialog.dm-tool-preview .dm-tool-cta{width:100%;white-space:normal;padding:14px 10px;margin-bottom:6px}
+html #dmWorksheetDialog .dm-create-menu dialog.dm-tool-preview .dm-tool-x{position:absolute;top:12px;right:12px;background:#f1ecff;border-radius:50%;width:42px;font-size:25px}
+@media(prefers-reduced-motion:no-preference){
+ #dmWorksheetDialog .dm-tools-head .dm-pro-crown{animation:dmCrownGlow 6s ease-in-out infinite}
+ #dmWorksheetDialog .dm-tools-row,#dmWorksheetDialog .dm-tool-preview[open]{animation:dmCreateRise .26s ease-out}
+ #dmWorksheetDialog .dm-tool-tile{transition:transform .18s}
+ #dmWorksheetDialog .dm-tool-art{transition:opacity .18s}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#dmWorksheetDialog .dm-tool-tile:hover{transform:translateY(-4px)}}
+@media(max-width:850px){#dmWorksheetDialog .dm-tools-row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){
+ #dmWorksheetDialog .dm-tools-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+ html #dmWorksheetDialog .dm-create-menu .dm-tools-head button.dm-tool-cta{padding:8px 10px;font-size:13px}
+ html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-content .dm-tools-row button.dm-tool-tile:last-child{grid-column:1/-1;display:grid;grid-template-columns:33% 1fr;align-items:center;padding-right:35px}
+ #dmWorksheetDialog .dm-tool-tile:last-child .dm-tool-art{grid-row:1/3}
+}
 `;
    section.append(sheet);
    section.classList.add('dm-create-menu');
@@ -576,9 +608,75 @@ html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head{gap:6px!importa
     else row.style.setProperty('--cols',row.childElementCount);
     library.before(row);
    }
-   group('',[0,1,2,3]);
-   group('Planlama ve otomasyon',[4,5]);
-   group('Kişiselleştirme ve üyelik',[6,7,8]);
+   group('',[0,1,2]);
+   if(archiveEnabled){
+    const tools=[
+     [3,'Yazılı, dinleme ve konuşma','5–12. sınıflar için yazılı, dinleme ve konuşma sınavları hazırla.','#ede6ff'],
+     [4,'Ödevlerini planla','Sınıfı, konuyu ve günü seç. Ödevlerin belirlediğin takvime göre gönderilsin.','#dcf9ee'],
+     [5,'Haftalık kazanımları gör','Sınıfına uygun yıllık planı seç ve haftalık kazanımları takip et.','#e2efff'],
+     [6,'PDF’lerine adını ekle','Hazırladığın PDF’lere okul ve öğretmen adını ekle, öğrencilerine özel belgeler oluştur.','#ffeadf'],
+     [8,'Her ay bir öğrenciye 5 gün','Her ay seçtiğin bir öğrenciye 5 günlük Premium Pro üyeliği hediye et.','#ffe6f0']
+    ];
+    const plans=()=>{
+     if(!isOwner()||!dialog.open||window.dmSmartboardMode)return;
+     if(typeof window.DMSatis?.ogretmenPlanlari==='function')dialog.close();
+     dmOpenTeacherPremiumPro('icerik-olustur');
+    };
+    const crown='<span aria-hidden="true" class="dm-pro-crown">👑</span>';
+    function preview(n,detail,artwork){
+     if(!dialog.open||!isOwner()||window.dmSmartboardMode||section.querySelector('.dm-tool-preview'))return;
+     const panel=document.createElement('dialog');
+     panel.className='dm-tool-preview';
+     panel.setAttribute('aria-labelledby','dmToolName');
+     panel.setAttribute('aria-describedby','dmToolBenefit');
+     panel.innerHTML='<button type="button" aria-label="Kapat" class="dm-tool-x">×</button>'+artwork+
+      '<div>'+crown+' Öğretmen Premium Pro</div><h2 id="dmToolName"></h2><p id="dmToolBenefit"></p>'+
+      '<button type="button" class="dm-tool-cta">Premium Pro paketini incele ›</button><button type="button" class="dm-tool-skip">Şimdi değil</button>';
+     panel.querySelector('h2').textContent=names[n];
+     panel.querySelector('p').textContent=detail;
+     panel.querySelector('.dm-tool-x').onclick=panel.querySelector('.dm-tool-skip').onclick=()=>panel.close();
+     panel.querySelector('.dm-tool-cta').onclick=()=>{panel.close();plans();};
+     panel.onclose=()=>panel.remove();
+     section.append(panel);
+     panel.showModal();
+    }
+    function shelf(unlocked){
+     if(!isOwner()||window.dmSmartboardMode)return;
+     const bar=document.createElement('div');
+     bar.className='dm-tools-head';
+     bar.innerHTML='<h2>'+crown+' Öğretmen Premium Pro</h2>';
+     if(!unlocked){
+      const browse=document.createElement('button');
+      browse.type='button';browse.textContent='Paketi incele ›';browse.className='dm-tool-cta';browse.onclick=plans;
+      bar.append(browse);
+     }
+     const row=document.createElement('div');
+     row.className='dm-tools-row';
+     tools.forEach(([n,subtitle,detail,bg],i)=>{
+      const b=unlocked?byName.get(names[n]):document.createElement('button');
+      const artwork='<span aria-hidden="true" class="dm-tool-art" style="background-position:'+i*25+'% center"></span>';
+      b.type='button';b.classList.add('dm-tool-tile');
+      b.style.setProperty('--tile',bg);
+      b.innerHTML=artwork+'<strong></strong><small></small>';
+      b.querySelector('strong').textContent=names[n];
+      b.querySelector('small').textContent=subtitle;
+      if(!unlocked){
+       b.classList.add('dm-tool-locked');
+       b.setAttribute('aria-haspopup','dialog');
+       b.setAttribute('aria-label',names[n]+' • Premium Pro ile açılır');
+       b.insertAdjacentHTML('beforeend','<span class="dm-tool-lock" aria-hidden="true">🔒</span>');
+       b.onclick=()=>preview(n,detail,artwork);
+      }
+      row.append(b);
+     });
+     library.before(bar,row);
+    }
+    if(pilot())shelf(true);
+    else void pilotCheck.then(allowed=>{
+     if(allowed===false&&dialog.open&&library.isConnected)shelf(false);
+    });
+   }
+
    }
    section.append(head,content,document.createElement('footer'));root.replaceChildren(section);dispose=()=>root.replaceChildren();
   };
@@ -589,7 +687,7 @@ html #dmWorksheetDialog .dm-worksheet.dm-create-menu .dm-ws-head{gap:6px!importa
   else void pilotCheck.then(allowed=>{if(allowed&&dialog.open&&isOwner()&&root.querySelector('.dm-ws-head h1')?.textContent==='İçerik Oluştur'&&!root.querySelector('.dm-ws-category:disabled')){
     menu();
     if(contentKind==='studio-premium'&&dmHomeOwner&&dmAdminRoleToken===ownerToken){
-     Array.from(root.querySelectorAll('.dm-ws-category')).find(b=>b.querySelector('strong')?.textContent==='Öğretmen Premium Pro')?.click();
+     dialog.close();dmOpenTeacherPremiumPro('icerik-olustur');
     }else if(contentKind==='annual-plans'){
      Array.from(root.querySelectorAll('.dm-ws-category')).find(b=>b.querySelector('strong')?.textContent==='Yıllık Plan ve Kazanımlar')?.click();
     }else if(contentKind==='exam-builder'){
