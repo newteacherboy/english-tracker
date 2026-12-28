@@ -90,7 +90,7 @@
   async function openVariant(variant, {isValid, onExplore}) {
     const a = variant === 'a';
     const art = new Image();
-    art.src = new URL('teacher-assets/pro-' + variant + '-1228.webp', base).href;
+    art.src = new URL('teacher-assets/pro-' + variant + '-1228.webp?v=2', base).href;
     await art.decode();
     if (isValid && !isValid()) return false;
     document.getElementById('dmTeacherProShowcase')?.remove();
@@ -107,7 +107,7 @@
     art.className = 'tpv-art';
     art.alt = a ? 'Yeni sisteme uyumlu Akıllı Sınav Üretici. Yazılı, dinleme ve konuşma sınavları cevap anahtarıyla hazır.' : 'Siz planlayın, ödevler yola çıksın. Yıllık Plan ve Otomatik Ödev Gönderimi.';
     const rest = art.cloneNode();
-    rest.alt = (a ? 'Yıllık Plan ve Otomatik Ödev Gönderimi.' : 'Yeni sisteme uyumlu Akıllı Sınav Üretici.') + ' Materyal Asistanı, Materyal Kimliğim, sınırsız sınıf ve raporlar, kişisel Premium Pro, her ay bir öğrenciye 5 günlük Pro hediyesi.';
+    rest.alt = (a ? 'Yıllık Plan ve Otomatik Ödev Gönderimi.' : 'Yeni sisteme uyumlu Akıllı Sınav Üretici.') + ' Toplu Veli Özeti, Materyal Kimliğim, sınırsız sınıf ve raporlar, kişisel Premium Pro, her ay bir öğrenciye 5 günlük Pro hediyesi.';
     dialog.querySelector('.tpv-head').prepend(art);
     dialog.querySelector('.tpv-rest').append(rest);
     dialog.querySelectorAll('.tpv-close,.tpv-later').forEach(b => b.onclick = () => dialog.close());

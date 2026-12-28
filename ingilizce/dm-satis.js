@@ -337,12 +337,11 @@
     plans: [
       { id: 'teacher_premium_pro', iosId: 'teacher_studio_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Öğretmen Premium Pro', ribbon: 'En avantajlı',
         list: { aylik: 199, yillik: 1699 }, pitch: 'Yazılı/Dinleme/Konuşma sınavları, Yıllık Plan Otomasyonu, Akıllı Ödev ve Kişisel Premium Pro dahil.',
-        chips: ['📋 Yazılı, Dinleme (MP3) & Konuşma Sınavı', '📅 Yıllık Plan Otomasyonu', '🗓️ Akıllı Otomatik Ödev', '✦ Akıllı Materyal Asistanı', '🏅 Materyal Kimliğim (Logo & Belgeler)', '🎁 Ayda 1 öğrenciye 5 gün Pro', '⭐ Kişisel Parkur Pro + Sınırsız Sınıf'] },
+        chips: ['📋 Yazılı, Dinleme (MP3) & Konuşma Sınavı', '📅 Yıllık Plan Otomasyonu', '🗓️ Akıllı Otomatik Ödev', '🏅 Materyal Kimliğim (Logo & Belgeler)', '🎁 Ayda 1 öğrenciye 5 gün Pro', '⭐ Kişisel Parkur Pro + Sınırsız Sınıf'] },
     ],
     features: [
       ['📋', 'Akıllı Sınav Üretici (Yeni Sistem)', '5–12. sınıf MEB kazanım ve senaryolarına uygun Yazılı PDF, stüdyo sesli Dinleme (MP3) ve rubrikli Konuşma sınavları + cevap anahtarı.', '#6941c6'],
       ['📅', 'Akıllı Otomatik Ödev & Yıllık Plan', 'MEB yıllık planını bağla veya sınıf, konu ve gününü seç; her hafta ödevlerin ve ders materyallerin senin yerine otomatik hazırlansın.', '#087d78'],
-      ['✦', 'Akıllı Materyal Asistanı', 'Çalışma kâğıdı, ders anlatım föyü ve görselli tema föylerini planla; tek tıkla baskıya hazır renkli PDF indir.', '#1261b5'],
       ['🏅', 'Materyal Kimliğim', 'Tüm PDF’lerine okul logon, okul ve öğretmen adın yerleşsin; öğrencilerine özel tasarım başarı belgeleri hazırla.', '#b76900'],
       ['🎁', 'Öğrencime Premium Pro Hediye', 'Her ay seçtiğin bir öğrencine 5 günlük Premium Pro hediye ederek sınıfını motive et.', '#bc367d'],
       ['⭐', 'Kişisel Premium Pro + Sınırsız Sınıf', 'Kişisel parkurda sınırsız enerji & tüm oyunlar, sınırsız aktif sınıf, 30 günlük PDF/CSV raporlar ve toplu veli özeti.', '#d13f59'],
@@ -353,7 +352,6 @@
       ['Yazılı, Dinleme (MP3) & Konuşma Sınavı', '—', 'Açık'],
       ['Yıllık Plan Otomasyonu', '—', 'Açık'],
       ['Akıllı Otomatik Ödev', '—', 'Açık'],
-      ['Akıllı Materyal Asistanı', '—', 'Açık'],
       ['Materyal Kimliğim (Logo & Belgeler)', '—', 'Açık'],
       ['Öğrenciye 5 gün Pro hediye', '—', 'Ayda 1'],
       ['Kişisel Parkur Premium Pro', '—', 'Dahil'],
