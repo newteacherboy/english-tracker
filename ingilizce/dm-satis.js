@@ -9,7 +9,7 @@
   'use strict';
   if (window.DMSatis) return;
   const W = window, D = document;
-  const VER = '20261228-teacher-prices-1';
+  const VER = '20261228-teacher-prices-2';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
   const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
@@ -336,7 +336,7 @@
     hero: { title: 'Öğretmen Premium Pro', text: 'Ücretsizle harikasın, Pro ile efsane ol!' },
     plans: [
       { id: 'teacher_premium_pro', iosId: 'teacher_studio_premium_pro', plan: 'premium_pro', name: 'Öğretmen Premium Pro', short: 'Öğretmen Premium Pro', ribbon: 'En avantajlı',
-        list: { aylik: 199, yillik: 1699 }, pitch: 'Yazılı/Dinleme/Konuşma sınavları, Yıllık Plan Otomasyonu, Akıllı Ödev ve Kişisel Premium Pro dahil.',
+        list: { aylik: 149, yillik: 1199 }, pitch: 'Yazılı/Dinleme/Konuşma sınavları, Yıllık Plan Otomasyonu, Akıllı Ödev ve Kişisel Premium Pro dahil.',
         chips: ['📋 Yazılı, Dinleme (MP3) & Konuşma Sınavı', '📅 Yıllık Plan Otomasyonu', '🗓️ Akıllı Otomatik Ödev', '🏅 Materyal Kimliğim (Logo & Belgeler)', '🎁 Ayda 1 öğrenciye 5 gün Pro', '⭐ Kişisel Parkur Pro + Sınırsız Sınıf'] },
     ],
     features: [
@@ -399,10 +399,10 @@
     return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), amount: Number((campaignPaid || paid)?.micros) / 1e6, actualText: campaignPaid?.price || paid?.price || '', available: !!base, trial, sevenDays, campaign };
   }
 
-  // Webde yalnızca doğrulanmış Türkiye mağaza fiyatı; eski liste fiyatıyla tahmin yapılmaz.
-  function teacherWebPlanPrice(catalog, period) {
-    const amount = catalog?.prices?.[period];
-    if (catalog?.source !== 'google_play' || catalog.region !== 'TR' || catalog.currency !== 'TRY' || typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+  // Webde Türkiye için belirlenen öğretmen paket fiyatı gösterilir; tahsilat yalnızca mobil mağazada yapılır.
+  function teacherWebPlanPrice(list, period) {
+    const amount = list?.[period];
+    if (typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
       return { text: 'Güncel fiyat mağazada', amount: null, available: false, trial: false };
     }
     return { text: TL(amount), amount, available: false, trial: false };
@@ -426,7 +426,7 @@
     screen.addEventListener('keydown', e => { if (e.key === 'Escape') closePlans(); });
     const plat = ios() ? 'ios' : (W.Capacitor?.getPlatform?.() || (W.dmAndroidShell ? 'android' : 'web'));
     ui.platform = plat;
-    try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status', platform: plat, ...(role0 === 'teacher' && plat === 'web' ? { includeTeacherWebPrices: true } : {}) }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
+    try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status', platform: plat }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
     if (!screen) return;
     const role = status?.role === 'teacher' ? 'teacher' : role0;
     screen.classList.toggle('is-teacher', role === 'teacher');
@@ -491,7 +491,7 @@
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
     const webTeacher = role === 'teacher' && ui.platform === 'web';
     const priceOf = (pl, period = ui.period) => {
-      if (webTeacher) return teacherWebPlanPrice(status?.teacherWebPrices, period);
+      if (webTeacher) return teacherWebPlanPrice(pl.list, period);
       const pr = storePrice(pl, resolveStoreProduct(pl, byId).sp, period);
       if (role === 'teacher' && !pr.actualText) return { ...pr, text: 'Güncel fiyat mağazada', amount: null, available: false, trial: false };
       return pr;
@@ -560,7 +560,7 @@
       ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
       ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık${pctSave > 0 ? `<em>%${pctSave}${pctSuf} varan indirim</em>` : ''}</button></div>` : ''}
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
-      ${webTeacher ? '<p class="dmp-legal">' + (status?.teacherWebPrices ? 'Türkiye Google Play liste fiyatı. App Store, ülke veya mağaza teklifine göre tutar farklı olabilir; kesin tutar mağazanın satın alma onayında görünür.' : 'Güncel mağaza fiyatı alınamadı. Satın alma tutarını mobil uygulamadaki mağazada görebilirsin.') + '</p>' : ''}
+      ${webTeacher ? '<p class="dmp-legal">' + 'Türkiye için gösterilen paket fiyatıdır. Satın alma mobil uygulamada yapılır; kesin tutarı mağazanın satın alma onayında görebilirsin.' + '</p>' : ''}
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}
       ${Array.isArray(C.features) ? `<h2 class="dmp-sec">Premium Pro Öğretmenlere Neler Sunuyor?</h2><div class="dmp-tfeats">${C.features.map(([ico, t, d, col]) => `<article class="dmp-tfeat" style="--tf-accent:${col}"><span class="dmp-tfeat-i" aria-hidden="true">${ico}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></article>`).join('')}</div>` : ''}
