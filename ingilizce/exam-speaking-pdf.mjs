@@ -1,8 +1,9 @@
+const speakingTag=(task,j)=>task.edited?'Düzenlendi · Kazanımı kontrol edin':task.mapping?.promptCodes?.[j]?'Konuşma kazanımı · '+task.mapping.promptCodes[j]:'';
 import {speakingScene} from './exam-speaking-art.mjs?v=3';
 import {rubric,quickScores} from './exam-speaking-data.mjs?v=4';
-import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=25';
+import {encodeJpegPdf} from './exam-rich-pdf.mjs?v=30';
 import {docHeader,noticeBox,sectionBanner,cardBox,styledTable,para as wPara,packStyledDocx} from './exam-docx-styled.mjs?v=1';
-import {buildZipArchive,buildGradeMergeCsv} from './exam-listening-pdf.mjs?v=3';
+import {buildZipArchive,buildGradeMergeCsv} from './exam-listening-pdf.mjs?v=30';
 import {EXAM_FOOTER_TEXT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=36,CW=W-M*2;
 const ink='#172d46', muted='#476273', accent='#17665d',line='#b2c2ca',pale='#edf4f3',white='#ffffff';
@@ -105,6 +106,7 @@ export function speakingPages(exam,identity={},kind='tasks',scale=2.5){
   task.prompts.forEach((prompt,j)=>{
    if(prepared){rect(M,y,82,21,accent,null);text(['START','DEVELOP','FINISH'][j],M+7,y+5,10,true,white);y+=Math.max(25,para(prompt,M+94,y+1,CW-94,exam.grade<=6?14:13))+12;}
    else{rect(M,y,21,21,accent,null);text(String(j+1),M+7,y+4,12,true,white);y+=Math.max(25,para(prompt,M+32,y+1,CW-32,exam.grade<=6?16:14))+13;}
+   text(speakingTag(task,j),M+(prepared?94:32),y-14,8.5,false,accent);
   });
   rule(M,y,W-M);y+=13;
   p(prepared?'Plan with key words, not a full script. Speak in your own words and answer a follow-up question.':'Think for one minute. Speak in your own words and answer your teacher’s follow-up question.',11,false,muted);
@@ -275,7 +277,7 @@ export function buildSpeakingDocx(exam,identity={},kind='tasks'){
  if(kind==='tasks'){
   exam.tasks.forEach((task,i)=>{
    banner('CARD '+String.fromCharCode(65+i)+' — '+task.title,prepared?'Prepare before the exam':'1 minute planning');
-   const inner=[wPara(task.context,{size:20,bold:true,color:'172D46',after:70}),...task.visual.map(v=>wPara('• '+v,{size:19,color:'202F38',after:45})),wPara(prepared?'Plan your talk:':'Let’s talk!',{size:19,bold:true,color:'17665D',before:60,after:50}),...task.prompts.map((q,j)=>wPara((prepared?['START','DEVELOP','FINISH'][j]:j+1)+'. '+q,{size:20,color:'172D46',after:45}))].join('');
+   const inner=[wPara(task.context,{size:20,bold:true,color:'172D46',after:70}),...task.visual.map(v=>wPara('• '+v,{size:19,color:'202F38',after:45})),wPara(prepared?'Plan your talk:':'Let’s talk!',{size:19,bold:true,color:'17665D',before:60,after:50}),...task.prompts.map((q,j)=>wPara((prepared?['START','DEVELOP','FINISH'][j]:j+1)+'. '+q+'\n'+speakingTag(task,j),{size:20,color:'172D46',after:45}))].join('');
    body+=cardBox(inner,{fill:'F7FAFA',border:'B2C2CA'});
   });
  }else if(kind==='brief'){

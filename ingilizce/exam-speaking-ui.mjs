@@ -1,6 +1,6 @@
 import {grades,themes,programme,makeSpeakingExam,rubric,guideURL,planURL} from './exam-speaking-data.mjs?v=4';
-import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=5';
-import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=25';
+import {speakingPages,speakingPdf,buildSpeakingDocx,buildSpeakingZipBundle} from './exam-speaking-pdf.mjs?v=30';
+import {deliverRichFile,pdfDownloadMethod} from './exam-rich-ui.mjs?v=30';
 const names={tasks:'Görev kartları',brief:'Öğrenci yönergesi ve ölçek',teacher:'Öğretmen değerlendirme paketi',scores:'Yazdırılabilir puanlama formları'};
 export function mountSpeaking(root,{isAuthorized,identity},initialGrade=5){
  root.innerHTML=`<div class="sp-hero"><h2>Konuşma sınavı stüdyosu</h2><p>Sınıfa ve işlenen temaya uygun görev kartlarını, öğrenci yönergesini ve 100 puanlık değerlendirme paketini hazırlayın.</p></div>

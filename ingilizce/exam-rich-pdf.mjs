@@ -1,7 +1,8 @@
+import {writtenTag,customTag} from './exam-outcomes.mjs';
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
 import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource} from './exam-rich-core.mjs?v=29';
-import {validateAtlas} from './exam-rich-ui.mjs?v=29';
+import {validateAtlas} from './exam-rich-ui.mjs?v=30';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
@@ -152,6 +153,7 @@ export async function buildRichPdf(bank,selection,identity={},key=false,{createC
    else if(g.kind==='tablefill')body.push(tableRow(['Lesson time','Subject'],{header:true}),...g.items.map(a=>tableRow([a.prompt+' ['+a.points+']',''],{min:23})));
    else for(const [j,a] of g.items.entries()){body.push(...para((g.items.length>1?String.fromCharCode(97+j)+') ':'')+a.prompt.replace(/_{5,}/g,'_______________')+' ['+a.points+' pt]',{gap:4}));if(!a.prompt.includes('_____'))body.push(...blank());}
   }
+  body.push(...para(writtenTag(bank,selection,g,i),{size:8.5,pad:3,fill:'#edf6f5',gap:1}));
   const group=[...head,...body,block(13,()=>{})],total=group.reduce((n,b)=>n+b.h,0),fresh=BOTTOM-M-25;
   groups.push({group,total,fresh,first:head.reduce((n,b)=>n+b.h,0)+(body[0]?.h||0)});
  }
@@ -290,6 +292,7 @@ export async function buildCustomWrittenPdf(spec,{createCanvas=browserCanvas,loa
   }else{
    body=[...promptBlocks(r.prompt),...blank(r.lines||3)];
   }
+  if(r.code)body.push(...para(customTag(spec,r),{size:8.5,pad:3,fill:'#edf6f5',gap:1}));
   const group=[...head,...body,block(12,()=>{})],total=group.reduce((n,b)=>n+b.h,0),fresh=BOTTOM-M-25;
   groups.push({group,total,fresh,first:head.reduce((n,b)=>n+b.h,0)+(body[0]?.h||0)});
  }
