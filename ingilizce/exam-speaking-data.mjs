@@ -1,3 +1,5 @@
+import {preparedRaw} from './exam-speaking-prepared.mjs';
+import {themeSources,taskSources} from './exam-speaking-sources.mjs';
 // Original DijiMedu speaking-task templates, not copies of MEB questions.
 // Each theme has two parallel contexts. These are public generation templates, no private question bank.
 const raw = {
@@ -10,10 +12,10 @@ A busy Monday|Look at the cards and talk about them.|09:00 English;10:00 Maths;1
 Classroom helper|Look at the cards and talk about them.|Desk: books and pencils;Board: date and homework;Shelf: notebooks|What can you see on the desk?;What is on the board?;Can you ask for a pencil?|What is in your school bag?
 Personal Life
 Two friends|Look at the cards and talk about them.|Mina: curly hair / jeans / reading;Leo: short hair / T-shirt / cycling|What does Mina look like?;What does Leo like doing?;What do you like doing?|What are you wearing today?
-Saturday morning|Look at the cards and talk about them.|Usually: breakfast at 8 / football;Today: rain / reading at home|What do you do on Saturdays?;What is the weather like today?;What do you like doing at home?|What time do you get up?
+Saturday morning|Look at the cards and talk about them.|Usually: breakfast at 8 / football;Today: rain / reading at home|What do you do on Saturdays?;What is the student doing today?;What do you like doing at home?|What time do you get up?
 Family Life
 Weekend at home|Look at the cards and talk about them.|Dad: cooks / reading;Sister: plays chess / drawing;Mum: walks / gardening|Who are the people?;What do they like doing?;What do you do with your family?|Who likes reading?
-Family picnic|Look at the cards and talk about them.|Ada: makes sandwiches;Emir: packs games;Grandpa: brings fruit|What food can you see?;What is Ada doing?;What would you take to a picnic?|What is your favourite picnic food?
+Family picnic|Look at the pictures and describe family activities.|Ada: makes sandwiches;Emir: plays a game;Grandpa: reads a book|What is Ada doing?;What are Emir and Grandpa doing?;What do you like doing with your family?|What activity can they do together?
 Life in the Neighbourhood & City
 My neighbourhood|Look at the cards and talk about them.|Park: next to school;Bakery: opposite the park;Library: near bakery|Where is the park?;Where is the bakery?;Which place do you like going to?|Is there a library near your home?
 Two streets|Look at the cards and talk about them.|Oak Street: small houses / quiet;River Street: tall buildings / busy|What can you see on each street?;Which street is quieter?;Where would you like to live?|What is near your home?
@@ -22,7 +24,7 @@ At the café|Look at the cards and talk about them.|Soup: 40 TL;Sandwich: 60 TL;
 Picnic basket|Look at the cards and talk about them.|Basket A: apples / bread / water;Basket B: cheese / tomatoes / juice|What is in basket A?;What food do you like?;What would you put in your picnic basket?|What would you like to drink?
 Life in Nature
 Animal information|Look at the cards and talk about them.|Elephant: grass / big / land;Dolphin: fish / fast / sea|What animals can you see?;Where do they live?;Which animal do you like? Why?|Which animal can swim?
-Nature trip|Look at the cards and talk about them.|Forest: trees / birds;Lake: ducks / fish|What animals can you see?;What can you do at the lake?;Which place would you like to visit?|What must we do to keep nature clean?
+Nature trip|Look at the cards and talk about them.|Forest: trees / birds;Lake: ducks / fish|What animals can you see?;Where do the birds and fish live?;Which animal would you like to see?|What does a duck do at the lake?
 Life in the Universe & Future
 Holiday plans|Look at the cards and talk about them.|Saturday: museum / 10:00;Sunday: park / picnic|What is the Saturday plan?;What are you going to do on Sunday?;What are your weekend plans?|Who will you go with?
 A weekend away|Look at the cards and talk about them.|Beach: swimming / sunny;Village: walking / cool|What can you do at the beach?;Where are you going to go?;Can you invite a friend to join you?|What will you take with you?
@@ -51,7 +53,7 @@ Clean park|Look at the cards and talk about them.|Yesterday: bottles and cans;To
 Protect the river|Look at the cards and talk about them.|Problem: plastic by river;Action: collect litter safely;Action: use less plastic|What is the problem in the picture?;What should people do?;How can you use less plastic?|Why is clean water important?
 Life in the Universe & Future
 School in 2050|Look at the cards and talk about them.|Smart board: virtual trips;Robot: carries books;Solar roof: electricity|What can you see in this future school?;What will the robot do?;What would you like in your classroom?|What will schools be like in the future?
-Space station|Look at the cards and talk about them.|Station: small rooms / big windows;Robot: repairs equipment;Trip: next year|What can you see in the space station?;What does the robot do?;Would you like to go to space? Why?|What would you take with you?
+Planet cards|Look at the planet information and talk about it.|Earth: water / life;Mars: red / rocky;Saturn: rings / gas|What can you tell me about Earth?;How are Mars and Saturn different?;What will life on Earth be like in the future?|Which planet would you like to learn about?
 `,
 7: `
 School Life & Education
@@ -82,7 +84,7 @@ Space technology|Look at the cards and talk about them.|Rover: collects informat
 8: `
 Friendship
 Weekend invitations|Imagine you are talking to a friend.|Saturday: cinema at 15:00;Sunday: study at 11:00|What would you like to do on Saturday?;Invite me to the cinema.;How would you politely refuse an invitation?|Would you like to meet on Friday?
-A good friend|Imagine you are talking to a friend.|A: bike ride / sunny day;B: party / family visit conflict|Which activity do you prefer?;Invite a friend to the party.;What makes someone a good friend?|How do you help your friends?
+A good friend|Imagine you are talking to a friend.|A: bike ride / sunny day;B: party / family visit conflict|Which activity do you prefer?;Invite a friend to the party.;How would you explain why you cannot attend the party?|Can you suggest another day?
 Teen Life
 Free time survey|Look at the cards and talk about them.|Music: 4;Sport: 3;Reading: 3|Which activity is the most popular?;What do you do in your free time?;What music or sport do you prefer? Why?|How often do you do it?
 Teen routines|Look at the cards and talk about them.|Deniz: reads daily / plays basketball;Alex: listens to rock / rarely exercises|What does Deniz do?;What does Alex like?;What do you usually do after school?|What activity do you dislike?
@@ -90,11 +92,11 @@ In the Kitchen
 Sandwich steps|Look at the cards and talk about them.|Bread + cheese;Tomato + cucumber;Plate + serve|What ingredients can you see?;How do you make a sandwich?;What would you put in your sandwich?|What do you do first?
 Fruit salad|Look at the cards and talk about them.|2 apples;1 banana;Some yoghurt|What fruit can you see?;How do you make fruit salad?;Which fruit would you add?|How much yoghurt do you need?
 On the Phone
-Leave a message|Imagine you are talking to a friend.|Caller: Ece;Message: club moved to 4 pm;Call back: this evening|Hello! Who would you like to speak to?;What message would you leave?;When can your friend call back?|Could you repeat the new time?
+Leave a message|Imagine you are talking to a friend.|Caller: Ece;Message: club moved to 4 pm;Call back: this evening|Hello! Who would you like to speak to?;What message would you leave?;Your friend cannot meet at 4. What will you do now?|Could you repeat the new time?
 Change of plan|Imagine you are talking to a friend.|Old plan: library at 2;New plan: café at 3;Reason: library closed|Why are you calling?;Where and when would you like to meet?;How would you end the call politely?|Shall I call you again later?
 The Internet
-Online choices|Look at the cards and talk about them.|Chat: unknown sender;Website: homework search;Password: private|What do you use the internet for?;What should you do with a strange message?;How can you keep your password safe?|What is your favourite online activity?
-Online time|Look at the cards and talk about them.|Eda: research / messaging;Can: games / videos|What does Eda do online?;What does Can like doing?;How do you use the internet safely?|How often do you go online?
+Online choices|Look at the cards and talk about them.|Chat: unknown sender;Website: homework search;Password: private|What do you use the internet for?;What do these online activities have in common?;Ask me a question about my internet habits.|How often do you use the internet for homework?
+Online time|Look at the cards and talk about them.|Eda: research / messaging;Can: games / videos|What does Eda do online?;What does Can like doing?;Compare your internet habits with theirs.|How often do you go online?
 Adventures
 Adventure camp|Look at the cards and talk about them.|Rafting: water / group;Hiking: forest / walking;Climbing: wall / instructor|What activities can you see?;Which is more exciting?;Which would you rather try? Why?|Do you prefer water or land sports?
 Outdoor weekend|Look at the cards and talk about them.|Bike trail: easy / long route;Canoe: lake / guided group|What can you do in each place?;Which activity would you choose?;Why do you like it?|Would you rather go cycling or canoeing?
@@ -106,10 +108,10 @@ Household schedule|Look at the cards and talk about them.|Ece: dishes / Monday;M
 School clean-up|Look at the cards and talk about them.|Team A: clean desks;Team B: organise books;You: water plants|What does each team have to do?;Which task would you choose?;Can you ask a friend to help you?|What do you do to keep your classroom clean?
 Science
 Invention exhibition|Look at the cards and talk about them.|Idea: water-saving tap;Test: 3 weeks;Result: less water used|What is the invention?;What did the students test?;How does it help people?|What would you invent?
-Discovery report|Look at the cards and talk about them.|Monday: planted seeds;Friday: measured growth;Next week: compare results|What did they do on Monday?;What happened on Friday?;What do you think will happen next?|What would you investigate?
+Discovery report|Look at the cards and talk about them.|Monday: planted seeds;Friday: measured growth;Next week: compare results|What did they do on Monday?;What happened on Friday?;What are the students doing now?|What scientific achievement interests you?
 Natural Forces
-Prepared community|Look at the cards and talk about them.|Heavy rain;Local warnings;Emergency contacts|What is happening in the picture?;What should people do when it rains heavily?;Where can people get safe information?|How can we prepare for bad weather?
-Protect the environment|Look at the cards and talk about them.|Dry summer;Low river water;Water-saving campaign|What has happened to the river?;What can we do to save water?;What do you do at home to save water?|Why is water important?
+Prepared community|Look at the cards and talk about them.|Heavy rain;Local warnings;Emergency contacts|What natural force is shown here?;What may happen if the rain continues?;Why might the town need to prepare?|What effects could heavy rain have?
+Protect the environment|Look at the cards and talk about them.|Dry summer;Low river water;Water-saving campaign|What caused the low river level?;What do you predict will happen if the weather stays dry?;Explain a reason and a possible result.|How might saving water change the future?
 `,
 9: `
 School Life
@@ -191,35 +193,35 @@ Future lifestyles|Look at the cards and talk about them.|A: remote work / digita
 `,
 12: `
 Music
-Music survey|Look at the cards and talk about them.|Pop: 8;Rock: 5;Folk: 4;Jazz: 3|Which music is most popular?;What kind of music do you enjoy?;What music would you choose for a school party? Why?|When do you listen to music?
-Festival programme|Look at the cards and talk about them.|Acoustic band: afternoon;Orchestra: evening;Folk group: closing|What music events can you see?;Which would you attend?;What would you add to the programme?|What music makes you feel happy?
+Music survey|Look at the cards and talk about them.|Pop: 8;Rock: 5;Folk: 4;Jazz: 3|What music do you enjoy and why?;Which genre from the survey would you choose for a school party?;I prefer the least popular genre. Do you agree? Why?|What would you suggest for people with different tastes?
+Festival programme|Look at the cards and talk about them.|Acoustic band: afternoon;Orchestra: evening;Folk group: closing|Which music event would you attend and why?;What would you add to the programme?;I prefer a different programme. How would you respond?|What music makes you feel happy?
 Friendship
-A difficult choice|Look at the cards and talk about them.|Friend: apologises;Group: project tomorrow;Plan: share the jobs|What happened in the group?;What could the friend say to apologise?;How could the group solve the problem?|What makes a friend reliable?
-Friendship interview|Look at the cards and talk about them.|A: loyal / quiet / supportive;B: outgoing / honest / helpful|What are the two friends like?;Which quality matters most to you?;How would you solve a disagreement with a friend?|How do you keep a friendship strong?
+Friendship profiles|Look at the two fictional people and talk about them.|Ece: tall / wavy hair / reliable;Mert: short / glasses / patient|Describe Ece and Mert in detail.;What similarities and differences do you notice?;What would you ask a new friend about their personal features?|What is your own most important quality?
+Friendship interview|Look at the cards and talk about them.|A: short / curly hair / supportive;B: tall / glasses / honest|Describe the two friends and their physical features.;Which qualities matter most to you and why?;Ask me two questions about a friend’s personal features.|How are you and your best friend similar?
 Human Rights
 Accessible school|Look at the cards and talk about them.|Entrance: stairs only;Information: small print;Activity: crowded room|What might be difficult for a visitor?;What would you change at the entrance?;How can everyone enjoy the school event?|How could students help?
 Student rights forum|Look at the cards and talk about them.|Different languages;Different mobility needs;Different schedules|What might stop someone joining the forum?;How could organisers help them?;What would make the event welcoming?|How would you ask students for ideas?
 Coming Soon
 Future city|Look at the cards and talk about them.|Public transport: smart buses;Homes: energy saving;Communication: immersive calls|What can you see in the future city?;Which feature would you like to use?;How might it improve daily life?|What concern could people have?
-Cyber future|Look at the cards and talk about them.|Virtual classroom;Personal learning assistant;Secure user account|What tools might students use in the future?;Which would help you learn?;How could students stay safe online?|What would you do if technology stopped working?
+Cyber future|Look at the cards and talk about them.|Virtual classroom;Personal learning assistant;Secure user account|What tools might students use in the future?;Which would help you learn, and why?;I think virtual classrooms will replace all lessons. Do you agree?|What would you do if technology stopped working?
 Psychology
-Managing a challenge|Look at the cards and talk about them.|Before: nervous;During: peer support;After: reflection|How does the student feel before speaking?;What could a friend say to help?;How do you prepare for a presentation?|What helps you feel confident?
-Different perspectives|Look at the cards and talk about them.|A: disappointed;B: motivated;Teacher: offers examples|How do the students feel after feedback?;What could the teacher say to encourage them?;How do you react to helpful feedback?|What makes feedback useful?
+Managing a challenge|Look at the cards and talk about them.|Before: nervous;During: peer support;After: reflection|How does the student feel before speaking?;Imagine I am a school counsellor. Tell me how the student feels.;Role-play the conversation and ask for a suggestion.|How would you respond to encouragement?
+Different perspectives|Look at the cards and talk about them.|A: disappointed;B: motivated;Teacher: offers examples|How do the students feel after feedback?;How could the teacher give the same instruction in two different moods?;Show how tone changes the message.|How would you encourage a disappointed friend?
 Favors
-Help at school|Imagine this situation. What would you say?|Task: arrange books;Task: make signs;Task: contact classes|What jobs need to be done?;Can you ask a friend to help?;Which job would you offer to do?|How would you thank a helper?
-Neighbourhood favour|Imagine this situation. What would you say?|Library books: return today;Shopping list: later;You: available after school|What does the neighbour need?;How could you offer to help?;What would you say if you were busy?|How would you thank someone who helped you?
+Help at school|Imagine this situation. What would you say?|Task: arrange books;Task: make signs;Task: contact classes|Ask a classmate for help informally.;Ask a teacher for the same favour formally.;Show how you would accept or decline a request politely.|How would you thank a helper?
+Neighbourhood favour|Imagine this situation. What would you say?|Library books: return today;Shopping list: later;You: available after school|Make a polite request to a neighbour.;How would you accept their request for help?;How would you decline politely if you were busy?|How would you thank them?
 News Stories
 School news|Look at the cards and talk about them.|10:00: science fair opened;12:00: projects judged;15:00: awards announced|What happened at the school fair?;Which event would you report first?;What question would you ask a winner?|What information would you check?
 Community report|Look at the cards and talk about them.|Morning: volunteers arrived;Noon: garden planted;Afternoon: residents visited|What did people do in the morning?;What happened at noon?;How do you think the residents felt?|Who would you interview?
 Alternative Energy
-Energy proposals|Look at the cards and talk about them.|Solar panels: sunny roof;Wind project: windy site;Savings plan: reduce waste|What energy sources can you see?;Which might work well at your school?;How could students save energy?|What is one benefit of clean energy?
-Community energy|Look at the cards and talk about them.|Option A: solar on public buildings;Option B: energy-efficient lighting|What is different about the two ideas?;Which one would you choose? Why?;What could people do at home to save energy?|How can your town use less energy?
+Energy proposals|Look at the cards and talk about them.|Solar panels: sunny roof;Wind project: windy site;Savings plan: reduce waste|What energy problem might the school have?;Which option would you recommend and why?;I disagree with your choice. How would you defend it?|What is one benefit of clean energy?
+Community energy|Look at the cards and talk about them.|Option A: solar on public buildings;Option B: energy-efficient lighting|What energy problem would you complain about?;Which solution would you choose and why?;What might someone who disagrees say?|How can your town use less energy?
 Technology
-A useful device|Imagine this situation. What would you say?|Repair service;Shared devices;Training sessions|What device or service would help your school?;How would you politely ask for a repair?;Why would your choice be useful?|How can students share devices fairly?
-Digital upgrade|Look at the cards and talk about them.|Online catalogue;Self-service kiosk;Device loan system|What services can you see?;Which one would you use at the library?;How could it help a new visitor?|What service would you add?
+A useful device|Imagine that you are interviewing a classmate.|Phone: group chats;Tablet: shared learning;Watch: reminders|Which device interests you most and why?;Ask me a question about technology and social life.;Explain one way technology changes friendships.|How do you feel about new devices?
+Digital upgrade|Look at the cards and talk about them.|Online catalogue;Self-service kiosk;Device loan system|Which new service interests or surprises you?;How might it change the way visitors interact?;Ask me a question about technology and social life.|What device makes you feel excited?
 Manners
-An awkward moment|Imagine this situation. What would you say?|Invitation missed;Message misunderstood;Friend wants to apologise|What happened to the friends?;What could one friend say to apologise?;How could they make a new plan?|How do you accept an apology?
-Visitor etiquette|Imagine this situation. What would you say?|Dinner invitation;Gift offered;Plans changed|What can you see at the family visit?;How would you thank your host?;What would you say if your plans changed?|What polite custom do you use at home?
+An awkward moment|Imagine this situation. What would you say?|Invitation missed;Message misunderstood;Friend wants to apologise|What happened to the friends?;Express a regret and apologise politely.;How could they make a new plan?|How do you accept an apology?
+Visitor etiquette|Imagine this situation. What would you say?|Dinner invitation;Gift offered;Plans changed|What customs might be different when visiting another culture?;How would you thank your host?;What would you say if you made a mistake?|What polite custom do you use at home?
 `
 };
 const split=s=>s.split(';').map(x=>x.trim());
@@ -229,24 +231,35 @@ export const themes=Object.fromEntries(grades.map(g=>{
  const lines=raw[g].trim().split('\n').map(s=>s.trim());
  if(lines.length%3)throw Error('Invalid speaking theme');
  const entries=[];
+ const preparedLines=preparedRaw[g].trim().split('\n').map(s=>s.trim());
+ if(preparedLines.length!==lines.length/3*2)throw Error('Invalid prepared bank: '+g);
  for(let i=0;i<lines.length;i+=3){
+  const themeId=i/3+1;
+  const source=themeSources(g,themeId,lines[i]);
   const tasks=lines.slice(i+1,i+3).map((line,j)=>{
    const [title,context,visual,prompts,follow]=line.split('|');
    if(!follow||split(prompts).length!==3)throw Error('Invalid speaking task: '+title);
-   return {id:g+'-'+(i/3+1)+'-'+(j+1),title,context,visual:split(visual),prompts:split(prompts),follow};
+   return {id:g+'-'+themeId+'-U'+(j+1),mode:'unprepared',title,context,visual:split(visual),prompts:split(prompts),follow,mapping:taskSources(g,themeId,'unprepared',j,source)};
   });
-  entries.push({id:i/3+1,title:lines[i],tasks});
+  const preparedTasks=preparedLines.slice((themeId-1)*2,themeId*2).map((line,j)=>{
+   const [title,visual,prompts,follow]=line.split('|');
+   if(!follow||split(prompts).length!==3)throw Error('Invalid prepared task: '+title);
+   return {id:g+'-'+themeId+'-P'+(j+1),mode:'prepared',title,context:'Prepare a short talk. Use the pictures and your own ideas.',visual:split(visual),prompts:split(prompts),follow,mapping:taskSources(g,themeId,'prepared',j,source)};
+  });
+  entries.push({id:themeId,title:lines[i],tasks,preparedTasks,source});
  }
  return [g,entries];
 }));
-export function makeSpeakingExam({grade,theme,mode,count=2,variant=0,visual=true,seconds,term=1}){
+export function makeSpeakingExam({grade,theme,mode,count=2,variant=0,visual=true,seconds,term=1,language='tr'}){
  grade=Number(grade);theme=Number(theme);
  const item=themes[grade]?.find(t=>t.id===theme);
  if(![1,2].includes(Number(term))||!item||!['prepared','unprepared'].includes(mode)||![1,2].includes(Number(count)))throw Error('Sınıf, tema ve sınav türünü kontrol edin.');
  const time=Number(seconds??(mode==='prepared'?180:120));
  if(!Number.isInteger(time)||time<60||time>300||time%30)throw Error('Konuşma süresi geçersiz.');
- const ordered=variant%2?[...item.tasks].reverse():item.tasks;
- return {grade,term:Number(term),theme:item.title,themeId:theme,programme:programme(grade),mode,seconds:time,planning:mode==='unprepared'?60:null,visual:!!visual,tasks:ordered.slice(0,Number(count))};
+ if(!['tr','en'].includes(language))throw Error('Belge dili geçersiz.');
+ const pool=mode==='prepared'?item.preparedTasks:item.tasks;
+ const ordered=variant%2?[...pool].reverse():pool;
+ return {grade,term:Number(term),theme:item.title,themeId:theme,programme:programme(grade),source:item.source,language,mode,seconds:time,planning:mode==='unprepared'?60:null,visual:!!visual,tasks:ordered.slice(0,Number(count))};
 }
 export const rubric=[
  ['Etkileşim','Interaction',20,13,7,'Bağımsız ve ilgili yanıtlarla konuşmayı sürdürür.','Genelde uygun yanıt verir; ara sıra destek gerekir.','Yanıtlar kısa kalır; yoğun yönlendirme gerekir.'],
@@ -259,3 +272,4 @@ export const rubric=[
 export const quickScores=rubric.map(r=>Array.from({length:5},(_,i)=>r[2]/5*(i+1)));
 export const guideURL='https://odsgm.meb.gov.tr/www/uygulamali-sinavlar/icerik/1739';
 export const planURL=g=>[8,12].includes(Number(g))?'https://mufredat.meb.gov.tr/':Number(g)<9?'https://tymm.meb.gov.tr/taslak-cerceve-planlari/temel-egitim':'https://tymm.meb.gov.tr/taslak-cerceve-planlari/ortaogretim';
+
