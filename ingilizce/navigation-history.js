@@ -8,13 +8,24 @@ const style=document.createElement('style');style.textContent='[data-dm-nav-susp
 function snapshot(el){if(!el)return null;const nodes=[el,...el.querySelectorAll('*')].filter(n=>n===el||n.scrollTop||n.scrollLeft);return {el,active:el.classList.contains('active'),display:el.style.display,hidden:el.hidden,aria:el.getAttribute('aria-hidden'),inert:el.inert,scroll:nodes.map(n=>[n,n.scrollTop,n.scrollLeft]),focus:document.activeElement};}
 function capture(){const top=[...frames].reverse().find(f=>visible(f.el));if(top)return snapshot(top.el);const overlays=[...document.querySelectorAll('.dm-member-overlay,.rt-overlay,#rtProfileBackdrop,.dm-teacher-chat-overlay')].filter(visible);if(overlays.length)return snapshot(overlays.at(-1));return snapshot([...document.querySelectorAll('.dc-fullscreen-overlay.active')].filter(visible).at(-1));}
 function restore(s){if(!s?.el?.isConnected)return;const el=s.el;el.removeAttribute('data-dm-nav-suspended');el.hidden=s.hidden;if(s.aria===null)el.removeAttribute('aria-hidden');else el.setAttribute('aria-hidden',s.aria);el.inert=s.inert;if(s.active){document.querySelectorAll('.dc-fullscreen-overlay.active').forEach(n=>{if(n!==el)n.classList.remove('active');});el.classList.add('active');}el.style.display=s.display;const paint=()=>{s.scroll.forEach(([n,y,x])=>{if(n.isConnected){n.scrollTop=y;n.scrollLeft=x;}});if(s.focus?.isConnected&&el.contains(s.focus))s.focus.focus?.({preventScroll:true});};paint();requestAnimationFrame(paint);window.dcBottomNavSenkronize?.();}
-function track(el,options={}){if(!el||clearing||direct||frames.some(f=>f.el===el))return;const parent=options.parent===undefined?capture():options.parent;if(parent?.el===el)return;const frame={el,parent,close:options.close,back:options.back,owner:identity(),revision};frames.push(frame);if(parent?.el?.isConnected&&!parent.el.classList.contains('dc-fullscreen-overlay')&&parent.el.id!=='rtProfileBackdrop'){parent.el.setAttribute('data-dm-nav-suspended','');parent.el.setAttribute('aria-hidden','true');parent.el.inert=true;}return frame;}
-function leave(el){const i=frames.findIndex(f=>f.el===el);if(i<0)return false;const frame=frames[i];frames.splice(i,1);if(clearing||frame.owner!==identity()||frame.revision!==revision)return false;if(i<frames.length)return false;restore(frame.parent);return !!frame.parent?.el?.isConnected;}
-function clear(){revision++;clearing=true;const old=frames.splice(0).reverse();for(const f of old){f.el.removeAttribute('data-dm-nav-suspended');try{f.close?.();}catch(e){console.warn('[Ekran kapatma]',e);}}clearing=false;}
+function track(el,options={}){if(!el||clearing||direct||frames.some(f=>f.el===el))return;const parent=options.parent===undefined?capture():options.parent;if(parent?.el===el)return;const frame={el,parent,close:options.close,back:options.back,owner:identity(),revision};frames.push(frame);watchTop();if(parent?.el?.isConnected&&!parent.el.classList.contains('dc-fullscreen-overlay')&&parent.el.id!=='rtProfileBackdrop'){parent.el.setAttribute('data-dm-nav-suspended','');parent.el.setAttribute('aria-hidden','true');parent.el.inert=true;}return frame;}
+function leave(el){const i=frames.findIndex(f=>f.el===el);if(i<0)return false;const frame=frames[i];frames.splice(i,1);watchTop();if(clearing||frame.owner!==identity()||frame.revision!==revision)return false;if(i<frames.length)return false;restore(frame.parent);return !!frame.parent?.el?.isConnected;}
+function clear(){revision++;clearing=true;const old=frames.splice(0).reverse();watchTop();for(const f of old){f.el.removeAttribute('data-dm-nav-suspended');try{f.close?.();}catch(e){console.warn('[Ekran kapatma]',e);}}clearing=false;}
 function hasReturn(){const f=frames.at(-1);return !!f?.parent?.el?.isConnected&&!primary.has(f.parent.el.id)||[...document.querySelectorAll('[role=dialog],.rubric-modal,.game-modal-overlay')].some(el=>el.id!=='rtProfileBackdrop'&&visible(el));}
 // Observe only registered views. Native exits still stop clocks, audio and requests first.
-let queued=false;function sync(){queued=false;if(clearing)return;const top=frames.at(-1);if(top&&!visible(top.el)&&!top.el.hasAttribute('data-dm-nav-suspended'))leave(top.el);}
-new MutationObserver(()=>{if(!queued){queued=true;queueMicrotask(sync);}}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style','hidden']});
+let queued=false;function sync(){queued=false;if(clearing)return;const top=frames.at(-1);if(top)watchTop();if(top&&!visible(top.el)&&!top.el.hasAttribute('data-dm-nav-suspended'))leave(top.el);}
+// Changes inside a game (scores, positions) do not close its container.
+const viewObserver=new MutationObserver(records=>{
+ const el=frames.at(-1)?.el;
+ if(!el||records.every(r=>r.type==='childList' && !Array.from(r.removedNodes).some(n=>n===el||n.contains(el))))return;
+ if(!queued){queued=true;queueMicrotask(sync);}
+});
+function watchTop(){
+ viewObserver.disconnect();
+ for(let node=frames.at(-1)?.el;node;node=node.parentElement){
+  viewObserver.observe(node,{childList:true,attributes:true,attributeFilter:['class','style','hidden']});
+ }
+}
 document.addEventListener('click',event=>{
  const item=event.target.closest('#bottomNavMobile [data-ekran]');
  if(!item)return;

@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v858-teacher-email-guide-20261228';
+const SURUM = 'diji-v859-board-android-20261228';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // No changed artwork in this release: retain previous media cache.
-const PREVIOUS_MEDIA='kaynak-diji-v857-styled-docx-theme-picker-20261228';
+const PREVIOUS_MEDIA='kaynak-diji-v858-teacher-email-guide-20261228';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
@@ -20,6 +20,73 @@ const PINNED_CLASSROOM_FILES = new Set([
   'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
 ].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
 PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261225-smartboard');
+// Exact static URLs only. A new query string falls through to network-first.
+const PINNED_UI_FILES = new Set([
+  "approved-centre.css?v=20261210-panel-back",
+  "approved-game-boards.css?v=20261025-device-fit-1",
+  "bilgi-islands.css?v=20261210-mobile-tab-layout",
+  "character-builder.css?v=20261016-2",
+  "classroom-setup.css?v=20261207-fit",
+  "cumle-yarisi.css?v=20261026-mobile3-4p-fit",
+  "daily-gift.css?v=20261126-frameless",
+  "day-night-theme.css?v=20261212-team-ranking-category",
+  "durak-baslat.css?v=20261210-all-polish",
+  "eight-game-fullscreen.css?v=20261020-fit-v1",
+  "experience-ui.css?v=20261113-no-auto-nudges-1",
+  "faithful-eight-games.css?v=20261020-selected-art-1",
+  "game-experience.css?v=20261011-wordmode",
+  "game-launch.css?v=20261112-a",
+  "game-result.css?v=20261209-v3",
+  "games-cat-a.css?v=20261126-frameless",
+  "games-v2.css?v=20261111-1",
+  "halat-cekme.css?v=20261203-board-text",
+  "harf-adasi.css?v=20261112-secim",
+  "kelime-rallisi.css?v=20261118-curve",
+  "konu-oyunlari.css?v=20261021-konu-a2-1",
+  "learning-companion.css?v=20261112-sade",
+  "learning-question-v1.css?v=20261120-question-report",
+  "legend-profile.css?v=20261222-collection-c",
+  "medupro.css?v=20261011-hud",
+  "odul-animasyon.css?v=20261201-duel-parkur",
+  "panel-fixes.css?v=20261018-1",
+  "papi-cards.css?v=20261206-countdown",
+  "papi-celebrations.css?v=20261212-welcome-sky-10h",
+  "papi-chat.css?v=20261210-duel-chat-team",
+  "papi-guide-content.js?v=20261129-duel-30s",
+  "papi-loading.css?v=20261112-ust",
+  "papi-profile.css?v=20261212-centre-dock",
+  "papi-tanitim.css?v=20261201-sakin-ilk-giris",
+  "papi-tuy.css?v=20261129-daily-shield",
+  "papi-wallet.css?v=20261224-radar4",
+  "parkur-map-theme-v1.css?v=20261010-levelbadge-fix",
+  "parkur-purple.css?v=20261019-offline-1",
+  "parkur-v4.css?v=20261222-agenda27",
+  "perf-mode.css?v=20261202-board",
+  "placement-bank.js?v=20261013-1",
+  "play-navigation.css?v=20261018-1",
+  "profile-sections.css?v=20261209-crisp-badge",
+  "profile-v2.css?v=20261205-student-layout",
+  "route-design-three.css?v=20261020-fixed-art-2",
+  "route-graduation.css?v=20261219-document-save-2",
+  "route-practice-flight.css?v=20261126-magic-words",
+  "route-questions.css?v=20261125-word-art-2997",
+  "sapan-duel.css?v=20261210-papi-match",
+  "school-soft-cards.css?v=20261116-color-art-fix",
+  "selected-play.css?v=20261011-simple-resume",
+  "social-safety.css?v=20261018-readable-study-1",
+  "solo-arcade.css?v=20261107-fener",
+  "solo-levels.css?v=20261115-student-hero2",
+  "sonuc-a.css?v=20261112-1",
+  "soru-paneli-c.css?v=20261126-large-visual-match",
+  "start-placement-bank.js?v=20261018-1",
+  "start-placement.css?v=20261020-start-test-2",
+  "store-v2.css?v=20261112-1",
+  "storefront.css?v=20261113-no-collection",
+  "study-ui.css?v=20261019-learn-play-1",
+  "thematic-learning.css?v=20261207-durak-akisi",
+  "unified-route-explorer.css?v=20261219-regions-profile-1",
+  "user-card.css?v=20261205-full-avatar"
+].map(file=>'/ingilizce/'+file));
 const PINNED_ROUTE_FILES = new Set(["/ingilizce/content-spring.js?v=20261219-fast-route2","/ingilizce/app-js/i08-rgb.js?v=20261219-fast-route2","/ingilizce/app-js/i01-raporlarimac.js?v=20261219-fast-route2","/ingilizce/app-js/i24-oku.js?v=20261219-fast-route2","/ingilizce/thematic-learning.js?v=20261219-fast-route2","/ingilizce/portal-bootstrap.js?v=20261219-fast-route2","/ingilizce/oyna-v2.js?v=20261219-fast-route2","/ingilizce/progression-ui.js?v=20261219-fast-route2","/ingilizce/oyna-v2.css?v=20261219-fast-route2"]);
 const DIS_KAYNAK = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)\//;
 /* Ana sayfanın çevrimdışı kopyasını ASLA değiştirmemesi gereken sayfalar:
@@ -53,13 +120,16 @@ self.addEventListener('fetch', e => {
   if (url.origin===self.location.origin && (url.pathname.includes('/papi-futbol/')||url.pathname.includes('/papi-gol-duellosu/')||url.pathname.includes('/papi-balon-duellosu/')||url.pathname.includes('/papi-balikci-sinif/')||url.pathname.includes('/papi-kelime-avi/')||url.pathname.includes('/papi-dortnala/')||url.pathname.includes('/papi-vinc-operatoru/')||url.pathname.includes('/papi-kafa-kupasi/')||url.pathname.includes('/papi-farm/')||url.pathname.includes('/word-goal-3d/')||url.pathname.includes('/kale-savaslari-3d/')||url.pathname.includes('/kelime-yarisi/')||url.pathname.includes('/papi-hazine-avi/')||url.pathname.includes('/tahta/'))) return; // Farm, 3D sub-apps & smartboard pairing are never cached as the portal page.
   if (url.hostname.endsWith('supabase.co')) return;                 /* API: dokunma */
   if (url.origin === self.location.origin && r.mode !== 'navigate' &&
-      (PINNED_CLASSROOM_FILES.has(url.pathname + url.search)||PINNED_ROUTE_FILES.has(url.pathname + url.search))) {
+      (PINNED_UI_FILES.has(url.pathname + url.search)||PINNED_CLASSROOM_FILES.has(url.pathname + url.search)||PINNED_ROUTE_FILES.has(url.pathname + url.search))) {
     const cache = caches.open(KAYNAK).catch(() => null);
     const cached = cache.then(c => c?.match(r)).catch(() => null);
     const network = cached.then(hit => hit ? null : fetch(r));
     e.respondWith(cached.then(hit => hit || network));
     e.waitUntil(network.then(async response => {
-      if (response?.ok && !response.redirected) await (await cache)?.put(r,response.clone());
+      if (response?.ok && !response.redirected) {
+        const copy=response.clone();
+        await (await cache)?.put(r,copy);
+      }
     }).catch(() => {}));
     return;
   }

@@ -476,6 +476,13 @@
 
  // Put approval management inside the existing top Teachers list, instead of a separate dashboard tile.
 
+ function pauseTeacherUpdates(){
+  if(window.dmPerf?.pausePortalUpdates?.())return true;
+  if(!mode||!document.documentElement.classList.contains('dm-mobile-perf'))return false;
+  return Boolean(window.dmPerf?.isGamePlaying?.()||window.dmPapiBalikciClassroom||
+   document.body.hasAttribute('data-tp-game-open')||
+   document.getElementById('wordWheel')||document.getElementById('papiCards'));
+ }
  function attachTeacherApprovals(){
   if(!mode)return;
   const panel=document.getElementById('tpDashboard');
@@ -514,7 +521,24 @@
   search.querySelector('input').addEventListener('input',filter);
   search.querySelector('select').addEventListener('change',filter);
  }
- if(mode){const observe=new MutationObserver(()=>{if(!window.dmPerf?.pausePortalUpdates?.())requestAnimationFrame(attachTeacherApprovals);});if(document.body)observe.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});else document.addEventListener('DOMContentLoaded',()=>observe.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']}),{once:true});}
+ if(mode){
+  let pending=false;
+  const scheduleApprovals=()=>{
+   if(pending||pauseTeacherUpdates()||!document.getElementById('tpDashboard')?.classList.contains('is-visible'))return;
+   pending=true;
+   requestAnimationFrame(()=>{pending=false;if(!pauseTeacherUpdates())attachTeacherApprovals();});
+  };
+  const dialogs='[role="dialog"],.cog-perde,.rubric-modal,.dm-member-overlay';
+  const observe=new MutationObserver(records=>{
+   if(pending||pauseTeacherUpdates()||!document.getElementById('tpDashboard')?.classList.contains('is-visible'))return;
+   if(records.some(r=>r.target.id==='tpDashboard'||r.target.closest(dialogs)||
+    (r.type==='childList'&&Array.from(r.addedNodes).some(n=>n.nodeType===1&&(n.matches(dialogs)||n.querySelector(dialogs))))||
+    (r.type==='attributes'&&r.target.querySelector(dialogs))))scheduleApprovals();
+  });
+  const start=()=>{observe.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class']});scheduleApprovals();};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start,{once:true});
+  document.addEventListener('dm:game-playing',scheduleApprovals);
+ }
  let checkedToken='',canManage=false;
  async function decorate(){statusButton();const menu=document.getElementById('ogretmenMenuModal');if(!menu)return;const token=sessionStorage.getItem('ing_ogr_token')||'';if(!token)return;if(checkedToken!==token){checkedToken=token;canManage=false;try{const d=await api('ogretmenBilgim',{},token);canManage=d.kullanici==='teacher'&&d.yonetici===true;}catch{}}if(canManage&&!menu.querySelector('[data-tp-manage]')){const b=document.createElement('button');b.type='button';b.className='ogretmen-menu-btn';b.dataset.tpManage='1';b.textContent='🔐 Öğretmen Erişim Onayları';b.onclick=management;menu.querySelector('.rubric-content')?.append(b);}}
 
@@ -980,7 +1004,8 @@
   const sync=()=>{const visible=document.body.classList.contains('tp-dash-active')&&!document.body.classList.contains('tp-league-active')&&teacherToolVisible();document.body.classList.toggle('tp-legacy-child-open',visible);const menu=document.getElementById('ogretmenMenuModal');if(menu?.style.display==='flex')menu.style.display='none';};
   requestAnimationFrame(sync);
   if(window.tpLegacyToolObserver)return;
-  let queued=false;window.tpLegacyToolObserver=new MutationObserver(()=>{if(queued||window.dmPerf?.pausePortalUpdates?.())return;queued=true;requestAnimationFrame(()=>{queued=false;sync();});});
+  let queued=false;window.tpLegacyToolObserver=new MutationObserver(()=>{if(queued||pauseTeacherUpdates())return;queued=true;requestAnimationFrame(()=>{queued=false;if(!pauseTeacherUpdates())sync();});});
+  document.addEventListener("dm:game-playing",e=>{if(!e.detail.playing)requestAnimationFrame(sync);});
   window.tpLegacyToolObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['style','class','hidden','inert']});
  }
  function showTeacherToolError(error){const status=document.querySelector('.tp-dash-status');if(status)status.textContent='Öğretmen verileri yüklenemedi: '+(error.message||'Bağlantıyı kontrol edip Verileri yenile düğmesine bas.');}
@@ -1785,15 +1810,12 @@
   window.addEventListener('load',installStudyUnlock,{once:true});
   setInterval(()=>{if(document.getElementById('dcScreenDetail')?.offsetParent){installStudyUnlock();unlockTeacherStudy();}},600);
  }
- function pauseTeacherUpdates(){
-  if(window.dmPerf?.pausePortalUpdates?.())return true;
-  if(!mode||!document.documentElement.classList.contains('dm-mobile-perf'))return false;
-  return Boolean(window.dmPerf?.isGamePlaying?.()||window.dmPapiBalikciClassroom||
-   document.body.hasAttribute('data-tp-game-open')||
-   document.getElementById('wordWheel')||document.getElementById('papiCards'));
- }
- let scheduled=false;const observe=()=>{if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(pauseTeacherUpdates())return;decorate();if(mode){suppressPreviewPrompts();hideTeacherHeader();const n=document.getElementById('bottomNavMobile');n?.querySelectorAll('.bn-item').forEach(i=>{if((i.dataset.ekran==='tab-profil'||/^(profil|profilim)$/i.test((i.textContent||'').trim())))i.remove();});}});};new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});decorate();wrapGames();
- if(window.dmPerf?.browserMode)document.addEventListener('dm:game-playing',event=>{if(!event.detail.playing)observe();});
+ let scheduled=false;const observe=records=>{
+  if(scheduled||pauseTeacherUpdates())return;
+  if(records && !records.some(r=>r.target.closest?.('#bottomNavMobile,#ogretmenMenuModal,#rtProfileBackdrop,[role="dialog"]')||
+    Array.from(r.addedNodes).some(n=>n.nodeType===1||mode&&n.nodeType===3&&/öğretmen modu|çıkış|karakterini seç/i.test(n.data))))return;
+  scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(pauseTeacherUpdates())return;decorate();if(mode){suppressPreviewPrompts();hideTeacherHeader();const n=document.getElementById('bottomNavMobile');n?.querySelectorAll('.bn-item').forEach(i=>{if((i.dataset.ekran==='tab-profil'||/^(profil|profilim)$/i.test((i.textContent||'').trim())))i.remove();});}});};new MutationObserver(observe).observe(document.body,{childList:true,subtree:true});decorate();wrapGames();
+ document.addEventListener('dm:game-playing',event=>{if(!event.detail.playing)observe();});
  document.addEventListener('dm:state',wrapGames);document.addEventListener('dm:login',wrapGames);if(mode)document.addEventListener('click',()=>{if(window.tpHomeInitialized&&!pauseTeacherUpdates()){teacherHome();suppressPreviewPrompts();}}, {capture:false});
  // First paint must be the private teacher home even if the learner route fails.
  if(mode){
