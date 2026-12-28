@@ -1,7 +1,7 @@
 import {writtenTag,customTag} from './exam-outcomes.mjs';
 // Styled OOXML Word (.docx) builders matching exam-rich-pdf.mjs A4 visual layout.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource,writtenRuleRows} from './exam-rich-core.mjs?v=30';
-import {validateAtlas} from './exam-rich-ui.mjs?v=31';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource,writtenRuleRows} from './exam-rich-core.mjs?v=31';
+import {validateAtlas} from './exam-rich-ui.mjs?v=32';
 import {EXAM_FOOTER_TEXT,examPapiBytes,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 
 const enc=new TextEncoder();

@@ -1,8 +1,8 @@
 import {writtenTag,customTag} from './exam-outcomes.mjs';
 // A4 PDF generation entirely in the authorized browser. No CDN, uploads or print dialog.
 // Canvas text keeps Turkish glyphs and atlas artwork intact; PDF contains only rendered pages.
-import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource,writtenRuleRows} from './exam-rich-core.mjs?v=30';
-import {validateAtlas} from './exam-rich-ui.mjs?v=31';
+import {selectBooklet,studentProjection,bookletScopeLabel,bookletSetLabel,scoringLines,scoringIntro,readingWritingSheet,writtenScoreLabel,writtenResponseMode,writtenAnswerLines,writtenFormRows,writtenVisualSource,writtenRuleRows} from './exam-rich-core.mjs?v=31';
+import {validateAtlas} from './exam-rich-ui.mjs?v=32';
 import {EXAM_FOOTER_TEXT,EXAM_PAPI_DATA,EXAM_PAPI_WIDTH,EXAM_PAPI_HEIGHT} from './exam-rich-brand.mjs?v=24';
 const W=595.28,H=841.89,M=37,BOTTOM=H-55,CW=W-2*M, SCALE=3;
 const INK='#202f38',LINE='#9daeb0',TINT='#eef3f3',BRAND='#37555c';
