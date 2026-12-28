@@ -313,7 +313,10 @@ async function auth(req: Request, body: any, q: URLSearchParams) {
     if(grant.data.student_id){
       const own=await supabase.from('students').select('email_verified_at,status,frozen_at').eq('id',grant.data.student_id).maybeSingle();
       loginData(own);
-      if((!own.data?.email_verified_at&&!isDemoTeacherGrant(grant.data))||own.data?.status!=='approved'||own.data.frozen_at)return null;
+      // Approved teachers may enter their authenticated portal before verifying email.
+      // Keep the linked account, grant/version, teacher identity, and smartboard checks.
+      if(own.data?.status!=='approved'||own.data.frozen_at)return null;
+      if(data.session_scope==='smartboard'&&!own.data.email_verified_at&&!isDemoTeacherGrant(grant.data))return null;
     }else if(teacher.data.username!=='teacher'||teacher.data.is_admin!==true)return null;
     if(data.role==='teacher'&&data.teacher_id!==grant.data.teacher_id)return null;
     if(data.role==='student'){
