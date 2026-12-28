@@ -727,7 +727,7 @@ function dmSyncContentTab(){
  dmInstallDock(dock);
  dmStudioDockSync(dock);
  if(window.dmTeacherPortalMode&&!dmStudioCSS&&Date.now()>=dmStudioRetryAt){
-  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261228-pro-header-1');
+  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261228-dock7-2');
   dmStudioCSS.then(ok=>{if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;}});
  }
  const current=dock?.querySelector('[data-content-tab]');
@@ -1118,9 +1118,11 @@ function dmStudioHome(board,selectedClass,runAccountAction){
   buttons.create.hidden=create.hidden=live.create.hidden;
   buttons.slides.hidden=slides.hidden=live.slides.hidden;
  };
- for(const [i,id] of ['home','classes','students','lessons','menu'].entries()){
-  const symbols=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 3H21V16H3Z M12 16V21 M7 21H17 M7 8H17 M7 11H13','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M3 6H21M3 12H21M3 18H21'];
-  links[id]=button(nav,'<svg width="21" height="21" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg>'+['Ana Sayfa','Sınıflar','Öğrenciler','Dersler','Menü'][i],jump(id));
+ for(const [i,id] of ['home','classes','students','lessons','exams','annual-plans','menu'].entries()){
+  const symbols=['M3 10L12 3 21 10V21H15V14H9V21H3Z','M3 3H21V16H3Z M12 16V21 M7 21H17 M7 8H17 M7 11H13','M15 21V18Q15 14 8 14T1 18V21 M12 7A4 4 0 1 1 4 7A4 4 0 1 1 12 7 M16 4Q22 7 16 11 M18 14Q23 15 23 20','M2 5Q7 3 12 6Q17 3 22 5V20Q17 18 12 21Q7 18 2 20Z M12 6V21','M9 5H5v16h14V5h-4M9 3h6v4H9zM8 14l3 3 5-6','M4 4h16v17H4zM4 9h16M9 2v4M15 2v4M8 13h8M8 17h5','M3 6H21M3 12H21M3 18H21'];
+  const labels=['Ana Sayfa','Sınıflar','Öğrenciler','Dersler','Yazılılar','Yıllık Plan','Menü'];
+  const action=(id==='exams'||id==='annual-plans')?()=>void dmOpenProDockFeature(id):jump(id);
+  links[id]=button(nav,'<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+symbols[i]+'"/></svg><span>'+labels[i]+'</span>',action);
  }
  // Keep the original controls (and delegated listeners) available to remote and legacy routes.
  sync();
@@ -1143,7 +1145,7 @@ let dmStudioCSS,dmStudioRetryAt=0;
 function dmEnsureStudio(board){
  if(!board?.isConnected||!board.activateStudio||board.classList.contains('dm-studio')||board.dmStudioPending||Date.now()<dmStudioRetryAt)return;
  board.dmStudioPending=true;
- dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261228-pro-header-1');
+ dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261228-dock7-2');
  dmStudioCSS.then(ok=>{
   if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;return;}
   if(board.isConnected&&!board.classList.contains('dm-studio'))board.activateStudio();

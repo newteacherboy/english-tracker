@@ -73,8 +73,9 @@ html.dm-teacher-portal body:has([data-studio-dock],.dm-studio) :is(.tp-card,.tcw
 }
 @media(max-width:820px){
  html.dm-teacher-portal #tpTeacherHome .tp-home-inner.dm-v2-host:has(#dmTeacherDesignV2.dm-studio){padding-bottom:calc(95px + env(safe-area-inset-bottom,0px))!important}
- #dmTeacherDesignV2.dm-studio .ds-nav{position:fixed;inset:auto 0 0;z-index:6;justify-content:space-around;padding:7px 0 calc(9px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0}
- #dmTeacherDesignV2.dm-studio .ds-nav button{flex-direction:column;font-size:11px;gap:4px;padding:8px 3px}
+ #dmTeacherDesignV2.dm-studio .ds-nav{position:fixed;inset:auto 0 0;z-index:6;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;padding:6px 3px calc(8px + env(safe-area-inset-bottom,0px));border-radius:22px 22px 0 0}
+ #dmTeacherDesignV2.dm-studio .ds-nav button{flex-direction:column;font-size:clamp(8.5px,2.2vw,11px);gap:3px;padding:7px 1px;min-width:0;width:100%}
+ #dmTeacherDesignV2.dm-studio .ds-nav button span{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
  #dmTeacherDesignV2.dm-studio .ds-nav svg{display:block}
  #dmTeacherDesignV2.dm-studio .ds-brand{margin-right:auto}
  #dmTeacherDesignV2.dm-studio .ds-header select{max-width:98px;font-size:15px}
@@ -105,9 +106,9 @@ html.dm-teacher-portal body:has([data-studio-dock],.dm-studio) :is(.tp-card,.tcw
 /* Shared Studio navigation for the real dock and native dialog mirrors.
    Legacy controls stay callable; every visible dock has exactly five entries. */
 html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-studio-dock][data-dynamic-dock]{
- grid-template-columns:repeat(5,minmax(0,1fr))!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;
+ grid-template-columns:repeat(7,minmax(0,1fr))!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;
  background:#fff!important;border:1px solid #e9e0f8!important;border-radius:23px 23px 0 0!important;
- box-shadow:0 -5px 20px #42278512!important;gap:3px!important;
+ box-shadow:0 -5px 20px #42278512!important;gap:2px!important;
 }
 html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-studio-dock][data-dynamic-dock]>button:not([data-studio-target]){display:none!important}
 html.dm-teacher-portal body:not([data-tp-game-open]) :is(#tpTeacherDock#tpTeacherDock#tpTeacherDock,dialog nav)[data-studio-dock][data-dynamic-dock]>button[data-studio-target]{
