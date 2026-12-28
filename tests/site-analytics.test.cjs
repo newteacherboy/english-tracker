@@ -19,3 +19,15 @@ test('both teacher owner and server report are required',()=>{
  const edge=fs.readFileSync('supabase/functions/site-analytics/index.ts','utf8');assert.match(edge,/rpc\("dm_admin_online"/);assert.match(edge,/if\(!gate\?\.ok\)/);
  const sql=fs.readFileSync('deployment/site-analytics-daily.sql','utf8');assert.match(sql,/revoke all on function public\.dm_site_metric_report\(\) from public,anon,authenticated/);
 });
+test('live Studio menus expose statistics only to the verified owner',()=>{
+ const source=fs.readFileSync('ingilizce/teacher-workspace.js','utf8');
+ const entry=source.match(/add\(admin,'Site İstatistikleri',\(\)=>\{[\s\S]*?\n \}\);/)[0];
+ assert.ok(source.includes('for(const child of [...admin.children])admins.append(child)'));
+ assert.ok(source.includes('for(const action of admin.children)action.dataset.ownerOnly'));
+ for(const [mode,role,owner,token,expected] of [[true,true,true,'current',1],[true,false,false,'current',0],[true,true,true,'different',0],[false,true,true,'current',0]]){
+  let calls=0;
+  const window={dmTeacherPortalMode:mode,dmAdminSiteStatsOpen:()=>calls++};
+  vm.runInNewContext(entry,{window,admin:{},add:(_,label,open)=>{assert.equal(label,'Site İstatistikleri');open()},dmAdminRoleVerified:role,dmHomeOwner:owner,dmAdminRoleToken:'current',token:()=>token});
+  assert.equal(calls,expected);
+ }
+});
