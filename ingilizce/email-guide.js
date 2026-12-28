@@ -2,7 +2,7 @@
    All account changes are performed by the existing authenticated API. */
 (()=>{'use strict';
  if(window.dmEmailGuide)return;
- const VERSION='20261018-compact-2',PREFIX='dm-eg';
+ const VERSION='20261228-teacher-guide-fix',PREFIX='dm-eg';
  const css=document.createElement('link');css.rel='stylesheet';css.href='email-guide.css?v='+VERSION;document.head.append(css);
  const $=id=>document.getElementById(id);
  const locale=s=>String(s||'').trim().toLocaleLowerCase('tr');
@@ -58,6 +58,7 @@
     Object.keys(providers).map(p=>'<button type="button" class="deg-provider" data-eg-provider="'+p+'">'+providerIcon(p)+'<span>'+providers[p].title+'</span><b aria-hidden="true">›</b></button>').join('')+'</div>'+
     '<button type="button" class="deg-main" data-eg-app-open>✉ E-posta uygulamasını aç</button>'+
     '<button type="button" class="deg-secondary" data-eg-resend>↻ Doğrulama e-postasını tekrar gönder</button>'+
+    '<button type="button" class="deg-secondary" data-eg-check>✓ Doğruladım, kontrol et</button>'+
     (teacherCopy?'':'<button type="button" class="deg-text-action" data-eg-change>✎ E-posta adresimi değiştir</button>');
   wrap.querySelectorAll('[data-eg-provider]').forEach(b=>b.addEventListener('click',()=>renderSteps(b.dataset.egProvider,0)));
   bindCommon(wrap);
@@ -95,6 +96,7 @@
    status('Yeni sekmede e-postanı aç. Uygulaman otomatik açılmazsa telefonunun ana ekranından simgesine dokun.','info');
   });
   wrap.querySelector('[data-eg-resend]')?.addEventListener('click',resend);
+  wrap.querySelector('[data-eg-check]')?.addEventListener('click',check);
   wrap.querySelector('[data-eg-change]')?.addEventListener('click',()=>{
    if(typeof window.kisiselBilgilerAc==='function'){close();window.kisiselBilgilerAc();}
    else status('Profil > Kişisel Bilgiler bölümünden kayıtlı e-postanı değiştirebilirsin.','info');
@@ -109,6 +111,8 @@
   if(!document.body)return;
   close();guideSource=source;previous=document.activeElement;
   owner=account();screen=document.createElement('div');screen.id='dmEmailGuide';screen.className='deg-overlay';
+  // User-requested help is an interactive dialog, not an automatic announcement.
+  if(source!=='signup')screen.dataset.emailGuideManual='1';
   screen.innerHTML='<section class="deg-dialog" role="dialog" aria-modal="true" aria-labelledby="degTitle">'+
    '<div class="deg-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><div><b>DijiMedu</b><h1 id="degTitle">E-posta doğrulama yardımı</h1><span>Papi sana yardımcı olacak 💚</span></div><button type="button" class="deg-close" aria-label="Rehberi kapat">×</button></div>'+
    '<div class="deg-scroll"><div data-eg-content></div><p class="deg-live" role="status" aria-live="polite" data-eg-status></p>'+
@@ -229,6 +233,7 @@
   let pending=signupPending;
   try{pending=pending||sessionStorage.getItem('dm_email_signup_pending')||'';}catch{}
   if(!pending||!signedIn()||locale(account())!==pending)return;
+  if(window.dmTeacherPortalMode){signupPending='';try{sessionStorage.removeItem('dm_email_signup_pending');}catch{}return;}
   const panel=$('panel-alani'),visible=panel&&getComputedStyle(panel).display!=='none';
   if(!visible){setTimeout(showPending,1100);return;}
   signupPending='';
