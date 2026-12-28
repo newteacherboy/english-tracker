@@ -87,6 +87,42 @@
  #dmTeacherProShowcase .tpv-buy{width:55%}
 }
 `;
+  async function openVariant(variant, {isValid, onExplore}) {
+    const a = variant === 'a';
+    const art = new Image();
+    art.src = new URL('teacher-assets/pro-' + variant + '-1228.webp', base).href;
+    await art.decode();
+    if (isValid && !isValid()) return false;
+    document.getElementById('dmTeacherProShowcase')?.remove();
+    const dialog = document.createElement('dialog');
+    dialog.id = 'dmTeacherProShowcase';
+    dialog.setAttribute('aria-label', 'DijiMedu Öğretmen Premium Pro');
+    dialog.innerHTML = `<style>${css}</style><div class="tpv-page tpv-${variant}">
+      <div class="tpv-content"><div class="tpv-visual tpv-head">
+        ${a ? '<h2>Tek tuşla yeni sistem<br>sınavlar hazır olsun</h2>' : ''}
+        <button class="tpv-close" aria-label="Kapat" autofocus></button>
+      </div><div class="tpv-visual tpv-rest"></div></div>
+      <div class="tpv-footer"><button class="tpv-buy">${a ? 'Hemen Şimdi Al' : 'Hemen Premium Ol'}</button>
+      <button class="tpv-later">Şimdi değil</button></div></div>`;
+    art.className = 'tpv-art';
+    art.alt = a ? 'Yeni sisteme uyumlu Akıllı Sınav Üretici. Yazılı, dinleme ve konuşma sınavları cevap anahtarıyla hazır.' : 'Siz planlayın, ödevler yola çıksın. Yıllık Plan ve Otomatik Ödev Gönderimi.';
+    const rest = art.cloneNode();
+    rest.alt = (a ? 'Yıllık Plan ve Otomatik Ödev Gönderimi.' : 'Yeni sisteme uyumlu Akıllı Sınav Üretici.') + ' Materyal Asistanı, Materyal Kimliğim, sınırsız sınıf ve raporlar, kişisel Premium Pro, her ay bir öğrenciye 5 günlük Pro hediyesi.';
+    dialog.querySelector('.tpv-head').prepend(art);
+    dialog.querySelector('.tpv-rest').append(rest);
+    dialog.querySelectorAll('.tpv-close,.tpv-later').forEach(b => b.onclick = () => dialog.close());
+    dialog.querySelector('.tpv-buy').onclick = () => {
+      const valid = !isValid || isValid();
+      dialog.close();
+      if (valid && onExplore) onExplore();
+    };
+    document.body.append(dialog);
+    try { dialog.showModal(); } catch { dialog.remove(); return false; }
+    const guard = setInterval(() => { if (isValid && !isValid()) dialog.close(); }, 500);
+    dialog.onclose = () => { clearInterval(guard); dialog.remove(); };
+    return true;
+  }
+
   let pending = false;
   async function maybeShow({credential,scope,isValid,onExplore}) {
     if (!credential || !scope || pending || seenToday(scope)) return;
@@ -96,40 +132,20 @@
     try {
       if (!await isNonPremiumTeacher(credential) || !ready()) return;
       const variant = state(scope).last === 'a' ? 'b' : 'a';
-      const a = variant === 'a';
-      const art = new Image();
-      art.src = new URL('teacher-assets/pro-'+variant+'-1228.webp',base).href;
-      await art.decode();
-      if (!ready()) return;
-      const dialog = document.createElement('dialog');
-      dialog.id = 'dmTeacherProShowcase';
-      dialog.setAttribute('aria-label','DijiMedu Öğretmen Premium Pro');
-      dialog.innerHTML = `<style>${css}</style><div class="tpv-page tpv-${variant}">
-        <div class="tpv-content"><div class="tpv-visual tpv-head">
-          ${a ? '<h2>Tek tuşla yeni sistem<br>sınavlar hazır olsun</h2>' : ''}
-          <button class="tpv-close" aria-label="Kapat" autofocus></button>
-        </div><div class="tpv-visual tpv-rest"></div></div>
-        <div class="tpv-footer"><button class="tpv-buy">${a?'Hemen Şimdi Al':'Hemen Premium Ol'}</button>
-        <button class="tpv-later">Şimdi değil</button></div></div>`;
-      art.className='tpv-art';
-      art.alt = a ? 'Yeni sisteme uyumlu Akıllı Sınav Üretici. Yazılı, dinleme ve konuşma sınavları cevap anahtarıyla hazır.' : 'Siz planlayın, ödevler yola çıksın. Yıllık Plan ve Otomatik Ödev Gönderimi.';
-      const rest = art.cloneNode();
-      rest.alt = (a?'Yıllık Plan ve Otomatik Ödev Gönderimi.':'Yeni sisteme uyumlu Akıllı Sınav Üretici.')+' Materyal Asistanı, Materyal Kimliğim, sınırsız sınıf ve raporlar, kişisel Premium Pro, her ay bir öğrenciye 5 günlük Pro hediyesi.';
-      dialog.querySelector('.tpv-head').prepend(art);
-      dialog.querySelector('.tpv-rest').append(rest);
-      dialog.querySelectorAll('.tpv-close,.tpv-later').forEach(b=>b.onclick=()=>dialog.close());
-      dialog.querySelector('.tpv-buy').onclick=()=>{
-        const valid=isValid();
-        dialog.close();
-        if(valid) onExplore();
-      };
-      document.body.append(dialog);
-      try { dialog.showModal(); } catch { dialog.remove(); return; }
-      const guard=setInterval(()=>{ if(!isValid()) dialog.close(); },500);
-      dialog.onclose=()=>{clearInterval(guard);dialog.remove();};
-      remember(scope,variant);
-      return true;
+      const opened = await openVariant(variant, {isValid: ready, onExplore});
+      if (opened) remember(scope, variant);
+      return opened;
     } finally { pending=false; }
   }
-  window.DMTeacherProShowcase={maybeShow,seenToday};
+
+  async function showRandom({isValid, onExplore}) {
+    if (pending) return false;
+    pending = true;
+    try {
+      const variant = Math.random() < 0.5 ? 'a' : 'b';
+      return await openVariant(variant, {isValid, onExplore});
+    } finally { pending = false; }
+  }
+
+  window.DMTeacherProShowcase={maybeShow,showRandom,seenToday};
 })();
