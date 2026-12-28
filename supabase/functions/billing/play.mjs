@@ -12,6 +12,25 @@ export const PRODUCTS = Object.freeze({
 export const TEACHER_APPLE_BASE = 'teacher_studio_premium_pro';
 export const BASE_PLANS = Object.freeze(['aylik', 'yillik']);
 
+
+// Türkiye'deki aktif Google Play temel planlarının gerçek liste fiyatları. Teklif veya
+// başka ülkenin fiyatı kullanılmaz; veri eksikse tahmin yerine null döndürülür.
+export function teacherTurkeyPrices(product) {
+  if (product?.productId !== 'teacher_premium_pro') return null;
+  const prices = {};
+  for (const period of BASE_PLANS) {
+    const plan = product.basePlans?.find(p => p.basePlanId === period && p.state === 'ACTIVE');
+    const regional = plan?.regionalConfigs?.find(r => r.regionCode === 'TR' && r.newSubscriberAvailability === true);
+    const money = regional?.price;
+    if (money?.currencyCode !== 'TRY') continue;
+    const units = Number(money.units ?? 0), nanos = Number(money.nanos ?? 0);
+    if (!Number.isSafeInteger(units) || units < 0 || !Number.isInteger(nanos) || nanos < 0 || nanos >= 1e9 || nanos % 1e7 !== 0) continue;
+    const amount = units + nanos / 1e9;
+    if (Number.isFinite(amount) && amount > 0) prices[period] = amount;
+  }
+  return Object.keys(prices).length ? { source: 'google_play', region: 'TR', currency: 'TRY', prices } : null;
+}
+
 export function productsFor(role) {
   return Object.entries(PRODUCTS).filter(([id, p]) => p.role === role && id !== 'teacher_pro').map(([id, p]) => ({ id, ...p, basePlans: BASE_PLANS }));
 }
