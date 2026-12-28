@@ -9,7 +9,7 @@ const { syncBuiltinESMExports } = require('module');
 
 const INDEX = path.resolve(__dirname, '..', 'ingilizce', 'index.html');
 const APP_JS = path.resolve(__dirname, '..', 'ingilizce', 'app-js');
-const TAG = /<script src="app-js\/([^"?]+)\?v=[0-9a-f]+"><\/script>/g;
+const TAG = /<script src="app-js\/([^"?]+)\?v=[A-Za-z0-9._-]+"><\/script>/g;
 
 function isIndex(p) {
   try {
