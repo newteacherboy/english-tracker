@@ -9,7 +9,7 @@
   'use strict';
   if (window.DMSatis) return;
   const W = window, D = document;
-  const VER = '20261228-teacher-pro-3';
+  const VER = '20261228-teacher-prices-1';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
   const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
@@ -396,9 +396,17 @@
     const simpleMonthly = trials.length === 1 && trials[0].phases?.length === 2 && Number(trials[0].phases[0].micros) === 0 && Number(trials[0].phases[1].micros) > 0 && (trials[0].phases[1].period === 'P1M' || verifiedAppleWeek);
     const campaign = simpleMonthly && prod.id === 'diji_premium_pro' && period === 'aylik' && sevenDays && trials.length === 1 && offers.filter(o => o.offerId).length === 1;
     const campaignPaid = campaign ? trials[0].phases?.filter(x => Number(x.micros) > 0).at(-1) : null;
-    return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), available: !!base, trial, sevenDays, campaign };
+    return { text: campaignPaid?.price || paid?.price || TL(prod.list[period]), amount: Number((campaignPaid || paid)?.micros) / 1e6, actualText: campaignPaid?.price || paid?.price || '', available: !!base, trial, sevenDays, campaign };
   }
 
+  // Webde yalnızca doğrulanmış Türkiye mağaza fiyatı; eski liste fiyatıyla tahmin yapılmaz.
+  function teacherWebPlanPrice(catalog, period) {
+    const amount = catalog?.prices?.[period];
+    if (catalog?.source !== 'google_play' || catalog.region !== 'TR' || catalog.currency !== 'TRY' || typeof amount !== 'number' || !Number.isFinite(amount) || amount <= 0) {
+      return { text: 'Güncel fiyat mağazada', amount: null, available: false, trial: false };
+    }
+    return { text: TL(amount), amount, available: false, trial: false };
+  }
   const storeProductIds = pl => (ios() && pl?.iosId) ? [pl.iosId, pl.id] : [pl.id];
   const resolveStoreProduct = (pl, byId) => {
     for (const id of storeProductIds(pl)) if (byId[id]?.offers?.length) return { id, sp: byId[id] };
@@ -417,7 +425,8 @@
     D.body.append(screen); D.documentElement.style.overflow = 'hidden';
     screen.addEventListener('keydown', e => { if (e.key === 'Escape') closePlans(); });
     const plat = ios() ? 'ios' : (W.Capacitor?.getPlatform?.() || (W.dmAndroidShell ? 'android' : 'web'));
-    try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status', platform: plat }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
+    ui.platform = plat;
+    try { status = b && role0 !== 'teacher' ? (await b.refresh()) || b.status : await call({ action: 'status', platform: plat, ...(role0 === 'teacher' && plat === 'web' ? { includeTeacherWebPrices: true } : {}) }, role0); } catch (e) { status = role0 === 'teacher' ? null : status; }
     if (!screen) return;
     const role = status?.role === 'teacher' ? 'teacher' : role0;
     screen.classList.toggle('is-teacher', role === 'teacher');
@@ -454,19 +463,32 @@
     const byId = Object.fromEntries((ui.products || []).map(x => [x.id, x]));
     if (cur === 'premium_pro') ui.pick = 'premium_pro';
     else if (cur === 'pro' && ui.pick === 'pro') ui.pick = 'premium_pro';
-    const priceOf = pl => storePrice(pl, resolveStoreProduct(pl, byId).sp, ui.period);
+    const webTeacher = role === 'teacher' && ui.platform === 'web';
+    const priceOf = (pl, period = ui.period) => {
+      if (webTeacher) return teacherWebPlanPrice(status?.teacherWebPrices, period);
+      const pr = storePrice(pl, resolveStoreProduct(pl, byId).sp, period);
+      if (role === 'teacher' && !pr.actualText) return { ...pr, text: 'Güncel fiyat mağazada', amount: null, available: false, trial: false };
+      return pr;
+    };
+    const teacherSaving = pl => {
+      const monthly = priceOf(pl, 'aylik').amount, annual = priceOf(pl, 'yillik').amount;
+      return monthly > 0 && annual > 0 ? Math.max(0, Math.round((1 - annual / (monthly * 12)) * 100)) : 0;
+    };
+    const savingFor = pl => role === 'teacher' ? teacherSaving(pl) : saving(pl.list);
     const curName = cur === 'free' ? (role === 'teacher' ? 'Öğretmen Free' : 'Free') : C.plans.find(x => x.plan === cur)?.name || (role === 'teacher' && cur === 'pro' ? 'Mevcut Öğretmen Pro' : cur);
     const card = pl => {
-      const pr = priceOf(pl), monthly = ui.period === 'yillik' ? TL(Math.round(pl.list.yillik / 12 * 100) / 100) : '';
+      const pr = priceOf(pl);
+      const annual = role === 'teacher' ? (pr.amount > 0 && (webTeacher || /₺|\b(?:TRY|TL)\b/i.test(pr.text)) ? pr.amount : null) : pl.list.yillik;
+      const monthly = ui.period === 'yillik' && annual > 0 ? TL(Math.round(annual / 12 * 100) / 100) : '';
       const isCur = cur === pl.plan, lower = cur === 'premium_pro' && pl.plan === 'pro';
       const chip = c => c.startsWith('🪙') ? `<img src="${IMG.coin}" alt="">` + esc(c.slice(2).trim()) : esc(c);
       return `<button type="button" class="dmp-plan${pl.plan === 'premium_pro' ? ' is-premium' : ''}" role="radio" aria-checked="${ui.pick === pl.plan}" data-pick="${pl.plan}" ${lower ? 'disabled style="opacity:.55"' : ''}>
         ${pl.ribbon ? `<span class="dmp-ribbon">${esc(pl.ribbon)}</span>` : ''}
         <span class="dmp-radio"></span>
         <span class="dmp-name"><img src="${IMG.crown}" alt="">${esc(pl.short || pl.name)}</span>
-        ${showPrice ? `<span class="dmp-price"><b>${esc(pr.text)}</b><small>${ui.period === 'yillik' ? '/ yıl · aylık ' + esc(monthly) : '/ ay'}</small></span>` : ''}
+        ${showPrice ? `<span class="dmp-price"><b>${esc(pr.text)}</b><small>${ui.period === 'yillik' ? '/ yıl' + (monthly ? ' · aylık ' + esc(monthly) : '') : '/ ay'}</small></span>` : ''}
         <ul class="dmp-keys">${pl.chips.map(c => `<li>${chip(c)}</li>`).join('')}</ul>
-        ${isCur ? '<span class="dmp-now">Şu anki planın</span>' : ui.period === 'yillik' && showPrice ? `<span class="dmp-tag">%${saving(pl.list)} tasarruf</span>` : ''}
+        ${isCur ? '<span class="dmp-now">Şu anki planın</span>' : ui.period === 'yillik' && showPrice && savingFor(pl) > 0 ? `<span class="dmp-tag">%${savingFor(pl)} tasarruf</span>` : ''}
         ${pr.trial && sellOpen && !isCur ? `<span class="dmp-tag">${pr.sevenDays ? '7 gün ücretsiz' : 'Ücretsiz deneme'}</span>` : ''}
       </button>`;
     };
@@ -491,7 +513,7 @@
     const extraRows = role === 'student' ? C.table.filter((_, i) => ![0, 5, 7, 10, 12, 13].includes(i)) : [];
     const rowHtml = rows => rows.map(r => `<tr><td>${esc(r[0])}</td>${r.slice(1).map((x, k) => `<td class="${k === (role === 'teacher' ? 1 : 2) ? 'pre' : ''}">${esc(x)}</td>`).join('')}</tr>`).join('');
     const storeName = iosApp ? 'App Store' : 'Google Play';
-    const pctSave = saving(C.plans[0].list);
+    const pctSave = savingFor(C.plans[0]);
     const pctSuf = (() => {
       const ones = pctSave % 10;
       if (ones === 0) return [10, 30, 40, 60, 90].includes(pctSave) ? '’a' : ([20, 50].includes(pctSave) ? '’ye' : '’e');
@@ -505,8 +527,9 @@
       <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.papi}" alt="" onerror="this.src='${IMG.papi}'"><div><h1>${esc(C.hero.title)}</h1>
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
       ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
-      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık<em>%${pctSave}${pctSuf} varan indirim</em></button></div>` : ''}
+      ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık${pctSave > 0 ? `<em>%${pctSave}${pctSuf} varan indirim</em>` : ''}</button></div>` : ''}
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
+      ${webTeacher ? '<p class="dmp-legal">' + (status?.teacherWebPrices ? 'Türkiye Google Play liste fiyatı. App Store, ülke veya mağaza teklifine göre tutar farklı olabilir; kesin tutar mağazanın satın alma onayında görünür.' : 'Güncel mağaza fiyatı alınamadı. Satın alma tutarını mobil uygulamadaki mağazada görebilirsin.') + '</p>' : ''}
       <p class="dmp-msg${ui.err ? ' err' : ''}" ${ui.msg ? '' : 'hidden'} role="status">${esc(ui.msg)}</p>
       ${ui.gate ? `<div class="dmp-gate"><p>${esc(ui.gate.q)}</p><input inputmode="numeric" autocomplete="off" aria-label="Cevap"><button type="button" class="dmp-buy" data-gate-ok>Devam</button><button type="button" class="dms-text-btn" data-gate-back>Vazgeç</button></div>` : ''}
       ${Array.isArray(C.features) ? `<h2 class="dmp-sec">Premium Pro Öğretmenlere Neler Sunuyor?</h2><div class="dmp-tfeats">${C.features.map(([ico, t, d, col]) => `<article class="dmp-tfeat" style="--tf-accent:${col}"><span class="dmp-tfeat-i" aria-hidden="true">${ico}</span><div><b>${esc(t)}</b><p>${esc(d)}</p></div></article>`).join('')}</div>` : ''}
