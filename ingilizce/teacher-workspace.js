@@ -428,8 +428,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
    if(pilot())content.append(card('Yıllık Plan ve Kazanımlar','2–12. sınıf MEB, Maarif, Seçmeli, DYK ve BEP','📅',async()=>{
     await Promise.all([
      load('teacher-annual-plans-export.js?v=20261228-papi-3'),
-     load('teacher-annual-plans.js?v=20261228-steps-1'),
-     load('teacher-annual-plans.css?v=20261228-wrap-5',true)
+     load('teacher-annual-plans.js?v=20261228-program-notices-1'),
+     load('teacher-annual-plans.css?v=20261228-program-notices-1',true)
     ]);
     let account=dmAdminRoleToken===ownerToken?dmProScope:'';
     if(!account&&isOwner()&&dialog.open){
@@ -1522,8 +1522,8 @@ function dmCheckAnnualPlansDailyPopup(){
    el.onload=res;el.onerror=rej;document.head.append(el);
   });
   Promise.all([
-   document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=20261228-papi-3',true),
-   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=20261228-steps-1',false)
+   document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=20261228-program-notices-1',true),
+   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=20261228-program-notices-1',false)
   ]).then(()=>{window.DMAnnualPlansDailyCheck?.();}).catch(()=>{});
  }catch{}
 }

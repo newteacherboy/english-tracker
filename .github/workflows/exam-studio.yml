@@ -5,6 +5,9 @@ on:
       - 'ingilizce/exam-rich-*.mjs'
       - 'ingilizce/exam-dashboard.css'
       - 'ingilizce/teacher-workspace.js'
+      - 'ingilizce/teacher-annual-plans.js'
+      - 'ingilizce/teacher-annual-plans.css'
+      - 'tests/teacher-annual-program-ui.cjs'
       - 'ingilizce/teacher-worksheet.css'
       - 'ingilizce/teacher-pages.css'
       - 'ingilizce/teacher-dynamic.css'
@@ -30,3 +33,4 @@ jobs:
       - run: /tmp/exam-studio/node_modules/.bin/playwright install --with-deps chromium
       - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/exam-studio-browser.cjs
       - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/teacher-single-scroll-ui.cjs
+      - run: NODE_PATH=/tmp/exam-studio/node_modules node tests/teacher-annual-program-ui.cjs

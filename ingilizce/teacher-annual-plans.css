@@ -3,6 +3,8 @@
 #dmWorksheetDialog:has(> div > .dm-ap-app) > .dm-teacher-page-brand,
 #dmWorksheetDialog:has(> div > .dm-ap-app) > nav,
 #dmWorksheetDialog:has(> div > .dm-ap-app) > [data-dynamic-dock]{display:none!important}
+/* The Studio rail has a three-ID specificity; the annual-plan view owns its navigation. */
+html.dm-teacher-portal body #dmWorksheetDialog#dmWorksheetDialog#dmWorksheetDialog#dmWorksheetDialog[open]:has(> div > .dm-ap-app) > nav[data-dynamic-dock]{display:none!important}
 #dmWorksheetDialog > div:has(> .dm-ap-app){height:100%!important;min-height:0;min-width:0;overflow-y:auto!important;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;background:#f6f4fb;padding-bottom:0!important}
 
 @keyframes dmPapiFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
@@ -336,3 +338,31 @@
 .dm-ap-sheet-row:last-child{border-bottom:0}
 .dm-ap-sheet-row.active{background:#f3efff!important;color:#4f2da8!important;border-radius:10px}
 .dm-ap-sheet-row.hol{background:#fffbeb!important;color:#92400e!important}
+
+/* One annual-plan navigation, and one programme with its reminder settings. */
+.dm-ap-tool-panel{width:min(100%,1100px);margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) clamp(12px,3vw,32px) calc(105px + env(safe-area-inset-bottom));min-width:0}
+.dm-ap-tool-panel > .dm-ap-btn-row{margin:0 0 12px;gap:14px;align-items:center}
+.dm-ap-tool-panel > .dm-ap-btn-row h3{margin:0;font:800 clamp(19px,2.4vw,28px)/1.2 system-ui;color:var(--ap-deep)!important}
+.dm-ap-schedule-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:16px;align-items:start;margin-top:16px}
+.dm-ap-schedule-column{display:grid;gap:14px;min-width:0}
+.dm-ap-schedule-card{padding:clamp(14px,2vw,22px);margin:0;min-width:0;border-radius:18px}
+.dm-ap-schedule-card h4{font-size:18px;line-height:1.25;margin-bottom:7px}
+.dm-ap-schedule-card .dm-ap-form-grid{gap:10px;margin:14px 0}
+.dm-ap-schedule-note{font-size:14px;color:var(--ap-muted)!important;line-height:1.5;margin:6px 0;overflow-wrap:anywhere}
+.dm-ap-schedule-field{display:grid;gap:6px;min-width:0;margin:8px 0;font-size:14px}
+.dm-ap-schedule-field select,.dm-ap-schedule-field input{width:100%;min-width:0;min-height:46px}
+.dm-ap-field-label{font-size:14px;display:block;margin-top:8px}
+.dm-ap-schedule-card .dm-ap-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:9px 0}
+.dm-ap-schedule-card .dm-ap-day-btn{padding:6px 2px;min-height:44px;min-width:0;font:750 13px/1.2 system-ui}
+.dm-ap-scheduled-entry{border:1px solid var(--ap-line);border-radius:14px;padding:12px;margin:10px 0}
+.dm-ap-scheduled-title{display:grid;gap:3px;min-width:0;overflow-wrap:anywhere}
+.dm-ap-scheduled-title small{color:var(--ap-muted)!important;font-size:12px}
+.dm-ap-schedule-card .dm-ap-btn{min-height:44px;font:750 14px/1.2 system-ui}
+.dm-ap-wide{width:100%;margin-top:12px}
+.dm-ap-empty{padding:14px;border-radius:12px;background:#f6f4fb;color:var(--ap-muted)!important}
+.dm-ap-notification-card{scroll-margin-top:12px}
+.dm-ap-notification-card .dm-ap-toggle-row{gap:12px;padding:13px 0;align-items:center;cursor:pointer}
+.dm-ap-notification-card .dm-ap-switch{width:22px!important;height:22px!important;min-height:0!important;padding:0!important;flex:none;accent-color:var(--ap-primary)}
+.dm-ap-notification-card .dm-ap-select:disabled{opacity:.55}
+.dm-ap-schedule-card .dm-ap-status:empty{display:none}
+@media(max-width:760px){.dm-ap-schedule-layout{grid-template-columns:minmax(0,1fr)}.dm-ap-schedule-card .dm-ap-days{gap:4px}.dm-ap-schedule-card .dm-ap-day-btn{font-size:12px}}
