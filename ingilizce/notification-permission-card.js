@@ -286,7 +286,7 @@
   const denied=status==='denied';
   panel.querySelector('p').textContent=denied
    ?(C.getPlatform()==='ios'?'Ayarlar → Bildirimler → DijiMedu bölümünde Bildirimlere İzin Ver’i aç.':'Ayarlar → Uygulamalar → DijiMedu → Bildirimler bölümünden bildirimlere izin ver.')
-   :'Her gün 09.30, 13.00 ve 21.00’de öğretmen panelinden ders ve etkinlik önerileri al.';
+   :'Bir sonraki dersin için fikir mi arıyorsun? Bildirimleri aç, Papi sınıfta hemen uygulayabileceğin etkinlikler önersin.';
   panel.querySelector('.accept').textContent=denied?'Anladım':'Bildirimlere izin ver';
   panel.querySelector('.later').hidden=denied;
   panel.querySelector('.accept').onclick=async()=>{
