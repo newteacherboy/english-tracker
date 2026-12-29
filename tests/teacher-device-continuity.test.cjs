@@ -8,7 +8,7 @@ function page(native=storage(),session=storage(),search='',reply={status:200,ok:
 }
 test('reopening after the teacher was last used restores the code session and route without touching personal data',()=>{
  const native=storage({ing_token:'personal-token',ing_aktifOgrenci:'Ada'}),first=page(native);first.w.dmTeacherDevice.remember(portal);
- const reopened=page(native,storage());assert.equal(reopened.w.dmTeacherPortalMode,true);assert.equal(reopened.location.search,'?ogretmen=1');assert.equal(JSON.parse(reopened.session.getItem('dm_tp_session')).route,'panel');assert.equal(reopened.w.localStorage.getItem('ing_token'),'preview-token');assert.equal(native.getItem('ing_token'),'personal-token');assert.equal(reopened.w.genelEnerjiKalan,25);
+ const reopened=page(native,storage());assert.equal(reopened.w.dmTeacherPortalMode,true);assert.equal(reopened.location.search,'?ogretmen=1');assert.equal(JSON.parse(reopened.session.getItem('dm_tp_session')).route,'home');assert.equal(reopened.w.localStorage.getItem('ing_token'),'preview-token');assert.equal(native.getItem('ing_token'),'personal-token');assert.equal(reopened.w.genelEnerjiKalan,25);
 });
 test('the account picker merges code teachers and personal accounts, using the code identity as current',()=>{
  const native=storage({ing_token:'personal-token',ing_aktifOgrenci:'Ada',dm_saved_sessions_v1:JSON.stringify([{name:'Ada',token:'personal-token',role:'ogrenci'}])});page(native).w.dmTeacherDevice.remember(portal);const opened=page(native);opened.installSaved();assert.equal(opened.w.dmSavedSessions.current().role,'ogretmen-kod');assert.deepEqual(Array.from(opened.w.dmSavedSessions.list(),x=>x.name),['Ada','teacher']);assert.equal(native.getItem('ing_token'),'personal-token');
@@ -226,4 +226,23 @@ test('smartboard: student-only QR view waits for a deliberate teacher login and 
  events.click({target:{closest:()=>({getAttribute:()=> '../'})}});
  assert.equal(native.getItem(boardKey),null);assert.equal(session.getItem(boardKey),null);
  assert.equal(native.getItem('ing_token'),'learner-session-token');
+});
+
+test('last personal choice survives native restart; explicit teacher activation overrides it',()=>{
+ const native=storage({ing_token:'personal-token',ing_aktifOgrenci:'Ada'});
+ const first=page(native);first.w.dmTeacherDevice.remember(portal);
+ const opened=page(native);opened.w.dmTeacherDevice.leave();
+ const reopened=page(native,storage());assert.equal(reopened.w.dmTeacherDevice.personalSelected(),true);assert.equal(reopened.w.dmTeacherPortalMode,undefined);
+ const stale=page(native,storage(),'?ogretmen=1');assert.equal(stale.location.search,'');assert.equal(stale.w.dmTeacherPortalMode,undefined);assert.equal(stale.w.dmTeacherDevice.personalSelected(),true);
+ reopened.w.dmTeacherDevice.activate(portal);assert.equal(reopened.w.dmTeacherDevice.personalSelected(),false);
+ assert.equal(page(native,storage()).w.dmTeacherPortalMode,true);
+});
+test('auto-enter respects persisted personal choice even after sessionStorage is cleared',()=>{
+ const source=fs.readFileSync('ingilizce/teacher-portal.js','utf8');
+ const check=source.slice(source.indexOf(' function shouldAutoEnterTeacherPanel(){'),source.indexOf(' function renderTeacherSwitch(){'));
+ const native=storage({ing_token:'personal-token'});const first=page(native);first.w.dmTeacherDevice.personal();
+ const reopened=page(native,storage());const context={window:reopened.w,sessionStorage:reopened.session,location:reopened.location,URLSearchParams,mode:false,openingTeacher:false,document:{querySelector:()=>null}};
+ assert.equal(vm.runInNewContext(check+';shouldAutoEnterTeacherPanel()',context),false);
+ native.removeItem('dm_last_account_v1');
+ assert.equal(vm.runInNewContext(check+';shouldAutoEnterTeacherPanel()',context),true);
 });

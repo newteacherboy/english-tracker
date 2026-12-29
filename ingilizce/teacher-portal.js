@@ -1491,6 +1491,8 @@
  const teacherToken=()=>localStorage.getItem('ing_token')||'';
  function shouldAutoEnterTeacherPanel(){
   if(mode||window.dmGuestMode||openingTeacher)return false;
+  // The explicit last-used account choice survives native WebView restarts.
+  if(window.dmTeacherDevice?.personalSelected?.())return false;
   try{if(sessionStorage.getItem('dm_teacher_parkur_stay')==='1')return false;}catch{}
   const p=new URLSearchParams(location.search);
   if(['hesap','ogretmenGiris','baslangic','giris','kayit'].some(k=>p.has(k)))return false;
