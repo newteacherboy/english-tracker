@@ -75,7 +75,23 @@ function memberSound(){
  o.onended=()=>c.close();o.start();o.stop(c.currentTime+.52);
  }catch{}
 }
+async function memberPortrait(box,d,preview){
+ if(d.role!=='student'||!window.supabaseClient?.rpc)return;
+ const token=preview?teacherToken():localStorage.getItem('ing_token');
+ if(!token||(!preview&&!d.noticeId))return;
+ try{
+  const {data,error}=await window.supabaseClient.rpc('dm_member_celebration_portrait',{p_token:token,p_notice:preview?null:d.noticeId,p_name:preview?d.name:null});
+  if(error||!data||!box.open||!box.isConnected||token!==(preview?teacherToken():localStorage.getItem('ing_token')))return;
+  const level=Number(data.milestone)||0;
+  const html=(level&&window.legendFace?.(level,'100%'))||(data.karakter&&window.karakterSvg?.(d.name,192,{karakter:data.karakter}))||(!['Bir öğrencimiz','Bir öğretmenimiz'].includes(d.name)&&window.dmStarterAvatar?.(d.name,192))||'';
+  if(!html)return;
+  const portrait=document.createElement('span');portrait.className='mc-portrait';portrait.innerHTML=html;
+  if(!portrait.firstElementChild)return;
+  box.querySelector('.mc-art img')?.replaceWith(portrait);
+ }catch{}
+}
 function memberShow(d,onClose,preview=false){
+ if(!preview&&(window.dmTeacherPortalMode||window.dmSmartboardMode||document.querySelector('#tpTeacherHome.is-visible,#tpDashboard.is-visible')))return null;
  const {label,perks}=memberInfo(d);
  const box=document.createElement('dialog');box.className='mc-show';box.dataset.teacherAdminAnnouncement='true';
  box.setAttribute('aria-label','Üyelik kutlaması');
@@ -93,6 +109,9 @@ function memberShow(d,onClose,preview=false){
  .mc-show .mc-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:15px;width:42px;height:42px;border:1px solid var(--edge);border-radius:50%;background:var(--fill);color:inherit;font-size:26px;z-index:3}
  .mc-show .mc-tag{font-size:12px;font-weight:900;letter-spacing:2.5px;color:var(--t)}
  .mc-art{position:relative;width:clamp(124px,21vh,215px);aspect-ratio:1;margin:32px 0 6px;border-radius:50%;background:radial-gradient(circle at 45% 35%,#fff8,transparent 65%);border:2px solid var(--t);box-shadow:0 0 45px -12px var(--t),inset 0 0 22px -9px var(--t);animation:mc-pop .65s both}
+ .mc-portrait{width:94%;height:94%;display:inline-grid;place-items:center;border-radius:50%;vertical-align:middle;overflow:hidden;animation:mc-float 3s ease-in-out infinite}
+ .mc-portrait>svg{width:100%;height:100%;display:block}
+ .mc-portrait>.lp-face{width:100%;height:100%}
  .mc-art img{width:94%;height:94%;object-fit:contain;animation:mc-float 3s ease-in-out infinite;filter:drop-shadow(0 9px 7px #0003)}
  .mc-art b{position:absolute;font-size:clamp(34px,6vh,60px);top:-15%;right:9%;transform:rotate(15deg);animation:mc-drop .7s .32s both}
  .mc-art:before,.mc-art:after{content:"";position:absolute;inset:-7%;border-radius:50%;border:1px dashed var(--t);animation:mc-spin 32s linear infinite;opacity:.6;z-index:-1}
@@ -138,6 +157,7 @@ function memberShow(d,onClose,preview=false){
  }else action.onclick=()=>{box.close();window.DMSatis.planlar('membership-notice',d.plan)};
  box.addEventListener('close',()=>{box.remove();window.dmViewHistory?.leave?.(box);onClose?.()},{once:true});
  document.body.append(box);box.showModal();window.dmViewHistory?.track?.(box,{close:()=>box.close()});
+ void memberPortrait(box,d,preview);
  if(preview)memberSound();
  return box;
 }
@@ -165,13 +185,13 @@ function memberEditor(token,demo=false,parent){
  .mc-edit .mc-check{font-weight:500;line-height:1.5}
  </style>
  <button style="float:right;padding:7px 13px" aria-label="Kapat">×</button><small>DIJI MEDU · ${demo?'DENEME MODU':'YÖNETİCİ'}</small>
- <h2>Üyelik kutlaması</h2><small>${demo?'Örnek hesaplarla dene. Kimseye gönderilmez.':'Tüm kişisel hesaplara ve öğretmenlere bir kez gösterilir.'}</small>
+ <h2>Üyelik kutlaması</h2><small>${demo?'Örnek hesaplarla dene. Kimseye gönderilmez.':'Tüm kişisel parkurlarda bir kez gösterilir. Öğretmen panellerinde açılmaz.'}</small>
  <form><label>Kullanıcı adı<input name="person" required maxlength="65" placeholder="Kullanıcı adını yaz" autocomplete="off"></label>
  <div class="mc-row"><label>Hesap<select name="kind"><option value="student">Öğrenci</option><option value="teacher">Öğretmen</option></select></label>
  <label>Üyelik<select name="plan"><option value="premium_pro">Premium Pro</option><option value="pro">Pro</option></select></label></div>
  <label>Kutlama teması</label><div class="mc-grid">${memberThemes.map((t,i)=>'<button type="button" aria-pressed="'+(i===0)+'" style="background:'+['linear-gradient(135deg,#17152b,#795630)','linear-gradient(135deg,#281063,#834ae6)','linear-gradient(135deg,#06787c,#0e9581)'][i]+'"><b>'+['👑','🚀','🎉'][i]+'</b>'+t+'</button>').join('')}</div>
- <label class="mc-check"><input type="checkbox" name="allowed"> Kullanıcı adının ve üyelik bilgisinin paylaşılması için izin aldım.</label>
- <div class="mc-row"><button type="button" class="mc-preview">▶ Önizle</button><button class="mc-send">${demo?'Gönderimi dene':'Herkese duyur'}</button></div>
+ <label class="mc-check"><input type="checkbox" name="allowed"> Kullanıcı adı, profil avatarı ve üyelik bilgisinin paylaşılması için izin aldım.</label>
+ <div class="mc-row"><button type="button" class="mc-preview">▶ Önizle</button><button class="mc-send">${demo?'Gönderimi dene':'Kişisel hesaplara duyur'}</button></div>
  <div role="status" aria-live="polite"></div></form>`;
  const f=ed.querySelector('form'),e=f.elements,msg=f.querySelector('[role=status]'),send=f.querySelector('.mc-send'),start=send.textContent;
  let theme=0,armed=false,busy=false;
@@ -188,12 +208,12 @@ function memberEditor(token,demo=false,parent){
  const d=draft(),{label,perks}=memberInfo(d);
  if(!d.name||/[<>\r\n]/.test(d.name)){msg.textContent='Geçerli kullanıcı adı gir.';return}
  if(!e.allowed.checked){msg.textContent='Paylaşım iznini onayla.';return}
- if(!armed){armed=true;send.textContent='Onayla ve gönder';msg.textContent=d.name+' · '+label+' kutlaması herkese bir kez gösterilsin mi? Üyelik değişmez.';return}
+ if(!armed){armed=true;send.textContent='Onayla ve gönder';msg.textContent=d.name+' · '+label+' kutlaması kişisel hesaplara bir kez gösterilsin mi? Üyelik değişmez.';return}
  busy=true;send.disabled=true;
  try{
  if(!demo){
  if(!canPublish(token))throw Error('Yönetici oturumu gerekli.');
- await publisherRequest(token,'duyuruEkle',{baslik:d.name+' · '+label,mesaj:perks.join(' • '),gorselLink:memberPrefix+d.plan+':'+d.theme+':'+d.role,hedefTipi:'all',gosterimSinir:1,tema:'mor'});
+ await publisherRequest(token,'duyuruEkle',{baslik:d.name+' · '+label,mesaj:perks.join(' • '),gorselLink:memberPrefix+d.plan+':'+d.theme+':'+d.role,hedefTipi:'students_only',gosterimSinir:1,tema:'mor'});
  }
  clear();e.allowed.checked=false;msg.textContent=demo?'Deneme tamamlandı. Gerçek gönderim yapılmadı.':'Kutlama yayınlandı. Geçmiş bölümünden yönetebilirsin.';
  }catch{clear();msg.textContent='Yayınlanamadı. Hesabı, aktif paketi, profil görünürlüğünü ve duyuru geçmişini kontrol et.'}
@@ -488,7 +508,7 @@ function useApprovedPoster(dialog,game,title,message){
 }
 function show(notice,game,onClose,preview=false){
  const dialog=document.createElement('dialog');
- if(game.area==='member')return memberShow({...game,name:notice.baslik.split(' · ')[0]},onClose,preview);
+ if(game.area==='member')return memberShow({...game,noticeId:notice.id,name:notice.baslik.split(' · ')[0]},onClose,preview);
  const {layout,hue,label,duel}=appearance(game);
  const illustrationArt=illustration(game);
  const artwork=illustrationArt||game;
