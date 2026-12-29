@@ -19,7 +19,10 @@ async function request(op,t,data={}){
 }
 function reset(){const previous=gameDialog;gameDialog=null;previous?.close();owner=account();since=Date.now();nextShowAt=since+3500;lastPoll=0;loading=false;shown=null;elapsed=0;queue=[];seen=new Set();receipts=new Set();const el=overlay();if(el){el.style.display='none';el.classList.remove('dm-papi-held');delete el.dataset.teacherAdminAnnouncement;}}
 async function saveReceipts(t){for(const id of [...receipts]){if(t!==account()||t!==owner)return;try{await request('announcementRead',t,{id});if(t===owner)receipts.delete(id);}catch{return;}}}
+const isMemberNotice=d=>String(d?.gorselLink||'').includes('#dm-member=');
+const teacherSurface=()=>!!(window.dmTeacherPortalMode||window.dmSmartboardMode||document.querySelector('#tpTeacherHome.is-visible,#tpDashboard.is-visible'));
 function present(d,t,approved=false){
+ if(isMemberNotice(d)&&teacherSurface()){queue=queue.filter(x=>x.id!==d.id);return;}
  if(!approved&&!window.dmTeacherPortalMode){
   window.dmScreens.offer('admin','announcement',()=>{
    present(d,t,true);return gameDialog||(shown===d?overlay():null);
@@ -34,6 +37,7 @@ function present(d,t,approved=false){
    if(t!==owner||t!==account())return;
    gameDialog=null;nextShowAt=Date.now()+3000;
   });
+  if(!gameDialog)return;
   seen.add(d.id);queue=queue.filter(x=>x.id!==d.id);
   receipts.add(d.id);gameReceiptRetry=Date.now()+12000;void saveReceipts(t);
   return;
@@ -54,13 +58,14 @@ async function poll(){
  if(owner!==account())reset();
  const t=owner;if(!t||!ready()||document.hidden||loading||Date.now()-since<3500||lastPoll)return;   /* [28 Eki 2026] duyuru kutusu yalnız uygulama açılışında (ve bir duyuru kapatılınca) sorulur */
  loading=true;lastPoll=Date.now();
- try{await saveReceipts(t);const d=await request('announcementInbox',t);if(t!==owner||t!==account())return;queue=(d.liste||[]).filter(x=>!seen.has(x.id));}catch(e){console.warn('[Duyurular]',e.message);}finally{if(t===owner)loading=false;}
+ try{await saveReceipts(t);const d=await request('announcementInbox',t);if(t!==owner||t!==account())return;queue=(d.liste||[]).filter(x=>!seen.has(x.id)&&!(teacherSurface()&&isMemberNotice(x)));}catch(e){console.warn('[Duyurular]',e.message);}finally{if(t===owner)loading=false;}
 }
 window.duyuruKontrolEt=poll;
 window.dmAnnouncements={check:poll};
 setInterval(()=>{
  const now=Date.now(),delta=Math.min(1000,now-clock);clock=now;
  if(owner!==account())reset();
+ if(gameDialog?.classList.contains('mc-show')&&teacherSurface())gameDialog.close();
  if(receipts.size&&now>=gameReceiptRetry&&owner&&!loading){gameReceiptRetry=now+12000;void saveReceipts(owner);}
  if(shown){const el=overlay();if(window.dmNoticeSurface?window.dmNoticeSurface.isVisible(el):!document.hidden&&!el?.classList.contains('dm-papi-held')&&el?.style.display==='flex'&&!window.dmPapiNotices?.inActivity()){elapsed+=delta;window.dmNoticeSurface?.progress(el,1-elapsed/10000);if(elapsed>=10000)window.duyuruKapat();}}
  else if(!gameDialog&&queue.length)present(queue[0],owner);
