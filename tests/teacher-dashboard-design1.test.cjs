@@ -70,7 +70,7 @@ test('teacher console groups tools by access level',()=>{
  try{
   const b=normal.board;
   const common=['Öğrenci Şifresi'];
-  const admin=['Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi','Site İstatistikleri'];
+  const admin=['👑 Üyelik Kutlaması','Öğrenciler','Öğretmenler','Öğretmen–Öğrenci Bağlantıları','Üye İletişim Listesi','Site İstatistikleri'];
   assert.ok(b.classList.contains('dc-home'));
   assert.deepEqual(labels(b,'[data-console-classes]>button'),['Sınıf Oluştur','Öğrenci Ekle','Öğrenci Talepleri']);
   for(const fixture of [normal,owner]){
