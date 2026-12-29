@@ -38,11 +38,12 @@ test('normal teachers have no all-tools section or administrator buttons, even w
  assert.equal(visibleOwnerTools(),0,'admin flag alone is insufficient');
  w.verifyRole('regularTeacher',true);
  board.dmSyncAdminTools(true);
- assert.equal(visibleOwnerTools(),7);
+ assert.equal(visibleOwnerTools(),8);
+ assert.ok([...board.querySelectorAll('[data-owner-only]:not([hidden])')].some(button=>button.textContent.includes('Üyelik Kutlaması')));
  assert.ok([...board.querySelectorAll('[data-owner-only]:not([hidden])')].some(button=>button.textContent==='Site İstatistikleri'));
  assert.ok([...board.querySelectorAll('[data-owner-only]:not([hidden])')].some(button=>button.textContent.includes('Öğretmen–Öğrenci Bağlantıları')));
  board.dmSyncAdminTools(true);
- assert.equal(visibleOwnerTools(),7,'no repeat on refresh');
+ assert.equal(visibleOwnerTools(),8,'no repeat on refresh');
  board.dmSyncAdminTools(false);
  assert.equal(visibleOwnerTools(),0,'revoked role hides owner tools');
  assert.match(workspace,/dmAdminRoleVerified=info\.yonetici===true/);
