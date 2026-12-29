@@ -1065,13 +1065,18 @@
    const connections=tiles?.querySelector('[data-dash="teacherConnections"]');
    teacherDock();
    if(!owner)connections?.remove();
-   if(!window.dmTeacherAnnouncementOwner)tiles?.querySelector('[data-dash="announcements"]')?.remove();
+   if(!window.dmTeacherAnnouncementOwner){tiles?.querySelector('[data-dash="announcements"]')?.remove();tiles?.querySelector('[data-dash="memberCelebration"]')?.remove();}
    if(tiles&&verifiedAdmin){
     if(window.dmTeacherAnnouncementOwner&&!tiles.querySelector('[data-dash="announcements"]')){
      const button=document.createElement('button');
      button.type='button';
      button.dataset.dash='announcements';
      button.innerHTML='<span class="tp-tool-fallback-icon" aria-hidden="true">📣</span><strong>Duyuru Yap</strong><i aria-hidden="true">›</i>';
+     tiles.append(button);
+    }
+    if(window.dmTeacherAnnouncementOwner&&!tiles.querySelector('[data-dash="memberCelebration"]')){
+     const button=document.createElement('button');button.type='button';button.dataset.dash='memberCelebration';
+     button.innerHTML='<span class="tp-tool-fallback-icon" aria-hidden="true">👑</span><strong>Üyelik Kutlaması</strong><i aria-hidden="true">›</i>';
      tiles.append(button);
     }
     if(owner&&!connections){
@@ -1229,6 +1234,11 @@
   if(action==='students'){openBulkStudents();return;}
   if(action==='games'||action==='library'){teacherDashboardHide();teacherDestination(action==='games'?'games':'study');return;}
   if(action==='oral'){void openTeacherOral();return;}
+  if(action==='memberCelebration'){
+   if(window.dmGameNotices?.canPublish?.()&&window.dmGameNotices?.openMembership)window.dmGameNotices.openMembership();
+   else window.yoToast?.('Üyelik kutlaması yüklenemedi. Sayfayı yenileyip tekrar dene.');
+   return;
+  }
   if(action==='announcements'||action==='gameNotices'){
    window.dmGameNotices?.openPublisher(action==='gameNotices'?'solo':'general');
    return;
