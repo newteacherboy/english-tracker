@@ -142,6 +142,7 @@ function memberShow(d,onClose,preview=false){
  return box;
 }
 function memberEditor(token,demo=false,parent){
+ if(!demo&&(!canPublish(token)||document.querySelector('.mc-edit[open]')))return;
  const ed=document.createElement('dialog');ed.className='mc-edit';ed.setAttribute('aria-label','Üyelik kutlaması');
  ed.innerHTML=`<style>
  .mc-edit{width:min(94vw,470px);max-height:94dvh;overflow:auto;padding:24px!important;background:white!important;color:#182644!important;border-radius:25px;box-shadow:0 20px 80px #13224533}
@@ -199,7 +200,9 @@ function memberEditor(token,demo=false,parent){
  finally{busy=false;send.disabled=false}
  };
  parent?.addEventListener('close',()=>ed.close(),{once:true});
- ed.onclose=()=>{ed.remove();if(demo)document.querySelector('#again').hidden=false};
+ const verify=()=>{if(!demo&&!canPublish(token))ed.close()};
+ window.addEventListener('dm:teacher-admin-role-verified',verify);
+ ed.onclose=()=>{window.removeEventListener('dm:teacher-admin-role-verified',verify);ed.remove();if(demo)document.querySelector('#again').hidden=false};
  document.body.append(ed);ed.showModal();
 }
 
@@ -548,5 +551,5 @@ function inviteArtwork(id){
  const scene=illustration({area:'solo',id});
  return scene&&{art:scene.art,crop:scene.crop.join(',')};
 }
-window.dmGameNotices={parse,canPublish,openPublisher,show,inviteArtwork};
+window.dmGameNotices={parse,canPublish,openPublisher,openMembership:()=>memberEditor(teacherToken(),false),show,inviteArtwork};
 })();
