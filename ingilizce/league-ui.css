@@ -663,3 +663,48 @@ body #tab-meduakis.fr-ranking-view .akis-baslik > h2 {
   #tab-meduakis.fr-ranking-view .dm-open-filters .dm-open-icon { width: 14px; height: 14px; flex-basis: 14px; }
   #tab-meduakis.fr-ranking-view .dm-open-own-laurel { display: none; }
 }
+
+/* Lifetime ranking unlock: isolated from the actual ranking rows and weekly tabs. */
+#tab-meduakis .dm-lig-unlock{
+ box-sizing:border-box;position:relative;max-width:470px;margin:20px auto 26px; width:calc(100% - 20px);
+ padding:16px clamp(16px,5vw,24px) 20px;border:1px solid #e1d5fb;border-radius:28px;overflow:hidden;
+ color:#24184c;background:linear-gradient(165deg,#f3ebff 0%,#faf7ff 42%,#fff 80%);
+ box-shadow:0 12px 32px #5530a015;text-align:center;
+}
+#tab-meduakis .dm-lig-unlock-art{position:relative;isolation:isolate;max-width:260px;height:178px;margin:0 auto 4px;display:grid;place-items:center}
+#tab-meduakis .dm-lig-unlock-orbit{position:absolute;width:154px;height:154px;border-radius:50%;background:radial-gradient(circle,#ffe8ad 0%,#f9d892 48%,#e9d9ff 70%,transparent 71%);box-shadow:0 0 28px #dec0ff55;z-index:-1}
+#tab-meduakis .dm-lig-unlock-orbit::after{content:"";position:absolute;inset:-9px;border:1px dashed #b38adb88;border-radius:inherit}
+#tab-meduakis .dm-lig-unlock-trophy{position:relative;display:grid;place-items:center;margin-top:-10px;filter:drop-shadow(0 8px 9px #a5661335)}
+#tab-meduakis .dm-lig-unlock-trophy>span{font-size:100px;line-height:1.1}
+#tab-meduakis .dm-lig-unlock-trophy>b{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font:1000 27px/1 Nunito,system-ui;color:#785016;text-shadow:0 1px #fff1b5}
+#tab-meduakis .dm-lig-unlock-art img{position:absolute;bottom:9px;left:0;display:block;width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 7px 7px #5234a526)}
+#tab-meduakis .dm-lig-unlock-lock{position:absolute;bottom:17px;right:18px;display:grid;place-items:center;border:3px solid #fff;border-radius:19px;width:54px;height:54px;background:linear-gradient(145deg,#7d50e4,#5229b4);font-size:28px;box-shadow:0 5px 14px #5134a044;transform:rotate(8deg)}
+#tab-meduakis .dm-lig-unlock-spark{position:absolute;color:#f0ac33;font-size:27px;text-shadow:0 0 12px #ffe397}
+#tab-meduakis .dm-lig-unlock-spark.one{left:10%;top:15%}
+#tab-meduakis .dm-lig-unlock-spark.two{right:7%;top:16%;color:#9b6eea}
+#tab-meduakis .dm-lig-unlock-spark.three{right:14%;top:43%;font-size:16px}
+#tab-meduakis .dm-lig-unlock-copy h2{font:1000 clamp(21px,5.6vw,28px)/1.18 Nunito,system-ui;margin:6px 0 8px;color:#362063;letter-spacing:-.025em}
+#tab-meduakis .dm-lig-unlock-copy p{color:#5e5379;font:700 14px/1.5 Nunito,system-ui;margin:0 auto 17px;max-width:310px}
+#tab-meduakis .dm-lig-unlock-progress{padding:13px 12px 12px;background:#fff;border:1px solid #e7defb;border-radius:17px;text-align:left}
+#tab-meduakis .dm-lig-unlock-label{display:flex;justify-content:space-between;gap:9px;color:#6c6086;font:700 12px/1.3 Nunito,system-ui}
+#tab-meduakis .dm-lig-unlock-label strong{color:#5932b7;font-size:16px;font-weight:1000}
+#tab-meduakis .dm-lig-unlock-track{height:13px;overflow:hidden;background:#eee7fb;border-radius:20px;margin:9px 0}
+#tab-meduakis .dm-lig-unlock-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#9770f1,#6536cf);box-shadow:inset 0 2px 0 #ffffff42}
+#tab-meduakis .dm-lig-unlock-progress p{color:#655b7d;font:700 12px/1.4 Nunito,system-ui;margin:0}
+#tab-meduakis .dm-lig-unlock-progress p strong{color:#5733a9;font-weight:1000}
+#tab-meduakis .dm-lig-unlock-actions{display:grid;gap:9px;margin-top:14px}
+#tab-meduakis .dm-lig .dm-lig-unlock-primary,#tab-meduakis .dm-lig .dm-lig-unlock-secondary{font:900 15px/1.2 Nunito,system-ui;border-radius:15px;min-height:48px;padding:11px 12px;width:100%;box-sizing:border-box}
+#tab-meduakis .dm-lig .dm-lig-unlock-primary{background:linear-gradient(135deg,#8153ed,#592cbf);box-shadow:0 4px 0 #492099,0 7px 16px #693bd82b;color:#fff;border:1px solid #673dba;position:relative}
+#tab-meduakis .dm-lig .dm-lig-unlock-primary span{position:absolute;right:13px;font-size:23px;top:50%;transform:translateY(-54%)}
+#tab-meduakis .dm-lig .dm-lig-unlock-secondary{border:1px solid #dfd1fa;background:#f4edff;color:#5932b4}
+#tab-meduakis .dm-lig-unlock-actions button:active{transform:translateY(2px)}
+#tab-meduakis .dm-lig-unlock-actions button:focus-visible{outline:3px solid #9a72ec;outline-offset:3px}
+@media(prefers-reduced-motion:no-preference){
+ #tab-meduakis .dm-lig-unlock-trophy{animation:dmLeagueUnlockFloat 3.4s ease-in-out infinite}
+ #tab-meduakis .dm-lig-unlock-spark{animation:dmLeagueUnlockTwinkle 2.6s ease-in-out infinite alternate}
+ #tab-meduakis .dm-lig-unlock-spark.two{animation-delay:.7s}
+ #tab-meduakis .dm-lig-unlock-spark.three{animation-delay:1.3s}
+}
+@keyframes dmLeagueUnlockFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes dmLeagueUnlockTwinkle{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.12)}}
+@media(max-height:680px){#tab-meduakis .dm-lig-unlock{margin-top:12px;padding-top:8px}#tab-meduakis .dm-lig-unlock-art{height:143px;transform:scale(.86);margin-bottom:-5px}}
