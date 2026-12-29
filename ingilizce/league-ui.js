@@ -470,13 +470,37 @@ function weeklyPreview(){
  return {title:leagues[code]?.name||leagues.yerel.name,me,top:rows.slice(0,3),rows,
   loaded:state.loaded,error:state.error};
 }
+function lockedRankingCard(){
+ const current=Math.max(1,Math.min(14,Math.floor(level())||1)),remaining=15-current,percent=(current/15*100).toFixed(2);
+ return `<section class="dm-lig-unlock" aria-labelledby="dmLigUnlockTitle">
+  <div class="dm-lig-unlock-art" aria-hidden="true">
+   <span class="dm-lig-unlock-orbit"></span><span class="dm-lig-unlock-spark one">✦</span><span class="dm-lig-unlock-spark two">✧</span><span class="dm-lig-unlock-spark three">✦</span>
+   <div class="dm-lig-unlock-trophy"><span>🏆</span><b>15</b></div>
+   <img src="friends-assets/papi-league.png" alt="" width="112" height="112" decoding="async">
+   <span class="dm-lig-unlock-lock">🔒</span>
+  </div>
+  <div class="dm-lig-unlock-copy">
+   <h2 id="dmLigUnlockTitle">Efsaneler Ligi seni bekliyor!</h2>
+   <p>15. seviyeye ulaş ve tüm zamanların en iyi oyuncuları arasına katıl.</p>
+  </div>
+  <div class="dm-lig-unlock-progress">
+   <div class="dm-lig-unlock-label"><span>Seviye <strong>${current}</strong></span><span>Hedef <strong>15</strong></span></div>
+   <div class="dm-lig-unlock-track" role="progressbar" aria-label="15. seviyeye ilerleme" aria-valuemin="0" aria-valuemax="15" aria-valuenow="${current}"><span style="width:${percent}%"></span></div>
+   <p><strong>${remaining} seviye</strong> kaldı! Parkurda XP kazanmaya devam et.</p>
+  </div>
+  <div class="dm-lig-unlock-actions">
+   <button type="button" class="dm-lig-unlock-primary" data-lig-parkur>Parkura devam et <span aria-hidden="true">›</span></button>
+   <button type="button" class="dm-lig-unlock-secondary" data-lig-mode="weekly">Haftalık sıralamayı gör</button>
+  </div>
+ </section>`;
+}
 function render(open=false){reset();
  const state=states[mode],me=(mode==='weekly'&&state.visualRows.length?state.visualRows:state.rows).find(p=>norm(p.name)===norm(who()));
  let code=selected||me?.league||'yerel';if(!leagues[code]||accessLevel()<leagues[code].level)code='yerel';
  const rows=mode==='alltime'?state.rows:[...(state.visualRows.length?state.visualRows:state.rows)].filter(p=>p.league===code).sort((a,b)=>(a.displayRank??a.rank)-(b.displayRank??b.rank));
  const title=mode==='alltime'?'Efsaneler Ligi':leagues[code].name;
  const locked=mode==='alltime'&&accessLevel()<15;
- const lockedMessage='<p class="dm-lig-message" role="status">Tüm Zamanlar sıralaması 15. seviyede açılır. <button type="button" data-lig-mode="weekly">Haftalık sıralamayı gör</button></p>';
+ const lockedMessage=locked?lockedRankingCard():'';
  if (open) {
   return '<section class="dm-lig dm-open-ranking" aria-label="'+title+'">'
    +openRankingFilters(mode,code,accessLevel())+(locked?lockedMessage:openRankingContent(rows,state))
@@ -538,7 +562,8 @@ async function load(force=false,scope=mode){reset();const state=states[scope];if
 }
 window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-states[mode].at>=60000)queueMicrotask(()=>{if(onScreen())load();});return render(open===true);};
 root.addEventListener('click',e=>{
- const b=e.target.closest('[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry]');if(!b)return;
+ const b=e.target.closest('[data-lig-parkur],[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry]');if(!b)return;
+ if(b.hasAttribute('data-lig-parkur'))return window.dunyaAc?.();
  if(b.hasAttribute('data-lig-back'))return window.maSekmeSec?.('hub');
  if(b.hasAttribute('data-lig-person')){if(b.hasAttribute('data-virtual-rival')){openPapiArena();return;}return window.maAkisKisiAc?.(b.dataset.ligPerson);}
  if(b.hasAttribute('data-lig-mode')){showRankingAll=false;mode=b.dataset.ligMode;limit=30;draw();void load();return;}
