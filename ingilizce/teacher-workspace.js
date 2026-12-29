@@ -1606,6 +1606,11 @@ function dmMidnightHome(board,openOriginal){
  announcement.hidden=true;
  add(tools,'Öğrenci Şifresi',()=>runAccountAction('studentDetails'));
  const admin=board.querySelector('[data-console-admin]');
+ add(admin,'👑 Üyelik Kutlaması',()=>{
+  if(!dmAdminRoleVerified||!dmHomeOwner||dmAdminRoleToken!==token()||window.dmSmartboardMode)return;
+  if(window.dmGameNotices?.canPublish?.()&&window.dmGameNotices?.openMembership)window.dmGameNotices.openMembership();
+  else window.yoToast?.('Üyelik kutlaması yüklenemedi. Sayfayı yenileyip tekrar dene.');
+ });
  add(admin,'Öğrenciler',dmStudentList);
  add(admin,'Öğretmenler',()=>runAccountAction('teacherApprovals'));
  add(admin,'Öğretmen–Öğrenci Bağlantıları',()=>runAccountAction('teacherConnections'));
