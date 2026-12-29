@@ -57,6 +57,14 @@ export function teacherPortalAPI(d){
  async function ensureCode(studentId,{returnCode=false}={}){const r=await byStudent(studentId);if(!r||r.state!=='approved'||r.branch_status==='other'||r.code_digest)return null;const code=randomCode();const sent=await codeMail(r,code,null,true);return sent&&returnCode?code:null;}
  async function grant(a){if(a?.role!=='teacher'||!a.teacher_portal_access_id)return null;const r=await db.from('teacher_portal_access').select('*').eq('id',a.teacher_portal_access_id).eq('state','approved').maybeSingle();if(r.error)throw r.error;return branchAllowed(r.data)?r.data:null;}
  async function session(r,role,sid){const token=await issueSession(role,sid,role==='teacher'?r.teacher_id:undefined,{teacher_portal_access_id:r.id,teacher_portal_version:r.version});return token;}
+ async function activateApplication(r){
+  if(!r||r.state!=='pending'||r.branch_status!=='english'||r.branch_review_required||!r.student_id)return r;
+  if(!r.code_digest){
+   await createSignupCode(r.student_id);
+   r=await byStudent(r.student_id);
+  }
+  return autoApproveEnglishGrant(r);
+ }
  // Registration atomically queues the login code and activates English teacher portal access
  // immediately; unverified teachers receive daily full-screen email verification reminders inside the panel.
  async function createSignupCode(studentId){
@@ -100,6 +108,10 @@ export function teacherPortalAPI(d){
    if(!['english','other'].includes(choice)&&!(admin&&choice==='pending'))return fail('Geçerli branş seçimi gerekli.');
    const r=await db.rpc('dm_teacher_branch_declare',{p_student:admin?null:a.student_id,p_grant:admin?String(b.id||''):null,p_admin:admin?a.teacher_id:null,p_choice:choice});
    if(r.error)return fail('Branş beyanı kaydedilemedi. Tekrar deneyebilirsin.',409);
+   if(!admin&&choice==='english'&&r.data.state==='pending'){
+    const current=await activateApplication(await byStudent(a.student_id));
+    return json({ok:true,...r.data,state:current?.state||r.data.state,codeReady:!!current?.code_digest});
+   }
    return json({ok:true,...r.data});
   }
   if(op==='teacherPortalPersonalSession'){
@@ -176,14 +188,14 @@ export function teacherPortalAPI(d){
    if(!/^[A-Za-z0-9çğıöşüÇĞİÖŞÜ._-]{3,20}$/.test(username)||name.length<3||name.length>80||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)||email.length>254||password.length<6||password.length>64)return fail('Kullanıcı adı (3–20), ad soyad, geçerli e-posta ve 6–64 karakterli başlangıç şifresi gerekli.');
    const account=await db.from('students').insert({username,full_name:name,email,password_hash:await hashPassword(password),role:'student',status:'approved',email_verification_required:true}).select('id').single();
    if(account.error)return fail(account.error.code==='23505'?'Bu kullanıcı adı veya e-posta zaten kayıtlı.':'Kişisel hesap oluşturulamadı.',account.error.code==='23505'?409:503);
-   try{await this.apply(account.data.id);}catch(e){return fail('Hesap oluşturuldu fakat başvuru açılamadı. Tekrar hesap oluşturma; mevcut hesabın başvurusunu kontrol et.',503);}
+   try{await createSignupCode(account.data.id);}catch(e){return fail('Hesap oluşturuldu ancak panel kurulumu tamamlanamadı. Mevcut hesabı kontrol et.',503);}
    // Reuse the same one-time verification RPC as normal signup. The account
-   // stays unverified and the teacher grant stays pending until existing checks pass.
+   // stays unverified until the email link is used.
    try{
     const token=crypto.randomUUID()+crypto.randomUUID(),link=portal+'hesap-dogrula.html#token='+encodeURIComponent(token);
     const subject='Diji-Medu · Öğretmen hesabını doğrula';
-    const html=mailShell('Öğretmen hesabın hazır',`<p>Merhaba <strong>${escape(username)}</strong>, öğretmen hesabın oluşturuldu.</p><p>E-posta adresini doğrulamak için aşağıdaki düğmeye dokun.</p><p style="text-align:center;margin:28px 0"><a href="${link}" style="display:inline-block;background:#7c3aed;color:white;padding:16px 24px;border-radius:12px;text-decoration:none;font-weight:bold">Hesabımı doğrula</a></p><p>Bağlantı 24 saat geçerlidir ve tek kullanımlıktır. Öğretmen paneli erişim onayı ayrı bir işlemdir. Bu hesabı beklemiyorsan e-postayı yok sayabilirsin.</p>`);
-    const text='Merhaba '+username+', öğretmen hesabın oluşturuldu. Hesabını doğrula: '+link+'\nBağlantı 24 saat geçerlidir ve tek kullanımlıktır. Öğretmen paneli erişim onayı ayrı bir işlemdir.';
+    const html=mailShell('Öğretmen hesabın hazır',`<p>Merhaba <strong>${escape(username)}</strong>, öğretmen hesabın oluşturuldu.</p><p>E-posta adresini doğrulamak için aşağıdaki düğmeye dokun.</p><p style="text-align:center;margin:28px 0"><a href="${link}" style="display:inline-block;background:#7c3aed;color:white;padding:16px 24px;border-radius:12px;text-decoration:none;font-weight:bold">Hesabımı doğrula</a></p><p>Bağlantı 24 saat geçerlidir ve tek kullanımlıktır. Öğretmen paneli erişimin otomatik açılır. Bu hesabı beklemiyorsan e-postayı yok sayabilirsin.</p>`);
+    const text='Merhaba '+username+', öğretmen hesabın oluşturuldu. Hesabını doğrula: '+link+'\nBağlantı 24 saat geçerlidir ve tek kullanımlıktır. Öğretmen paneli erişimin otomatik açılır.';
     const issued=await db.rpc('dm_email_issue',{actor:account.data.id,digest:await hash(token),mail:email,title:subject,html_body:html,plain_body:text});
     if(issued.error||!issued.data)throw new Error('Verification issuance failed');
     // The existing verification retry worker runs every minute and processes
@@ -191,7 +203,7 @@ export function teacherPortalAPI(d){
     const scheduled=await db.from('mail_queue').update({error:'Doğrulama gönderimi sırada.',send_after:new Date().toISOString()}).eq('id',issued.data).is('sent_at',null);
     if(scheduled.error)throw scheduled.error;
    }catch(err){return json({ok:true,studentId:account.data.id,mailQueued:false,mesaj:'Kişisel hesap ve başvuru oluşturuldu. Doğrulama e-postası kuyruğa alınamadı; giriş ekranından yeni doğrulama bağlantısı isteyin.'});}
-   return json({ok:true,studentId:account.data.id,mailQueued:true,mesaj:'Kişisel hesap oluşturuldu; doğrudan doğrulama bağlantısı e-posta kuyruğuna alındı. Öğretmen erişim onayı ayrıca gerekli.'});
+   return json({ok:true,studentId:account.data.id,mailQueued:true,mesaj:'Kişisel hesap oluşturuldu; doğrudan doğrulama bağlantısı e-posta kuyruğuna alındı. Öğretmen erişimi otomatik açılır.'});
   }
   if(op==='teacherPortalList'||op==='teacherPortalDecide'||op==='teacherPortalIssueCode'){
    if(!ownerTeacher(a))return fail('Bu bölüm yalnızca teacher hesabına aittir.',403);
@@ -234,7 +246,7 @@ export function teacherPortalAPI(d){
    if(a?.role!=='student'||!a.student_id||a.teacher_portal_access_id)return fail('Kişisel hesabına giriş yap.',401);
    const id=a.student_id;
    let r=await byStudent(id);
-   if(op==='teacherPortalStatus'&&r?.state==='pending')r=await autoApproveEnglishGrant(r);
+   if(op==='teacherPortalStatus'&&r?.state==='pending'&&(r.branch_declared_at||r.code_digest))r=await activateApplication(r);
    const state=r?.state||'none';
    // A rejected/withdrawn application without a linked teacher is not a teacher membership.
    // Keep the application history intact and do not offer branch verification or panel shortcuts.
@@ -272,8 +284,8 @@ export function teacherPortalAPI(d){
    }
    await this.apply(id);
    const declaration=await db.rpc('dm_teacher_branch_declare',{p_student:id,p_grant:null,p_admin:null,p_choice:'english'});if(declaration.error)throw declaration.error;
-   await saveApplicationProgress(id,true);
-   return json({ok:true,state:'pending',offer:false});
+   const activated=await activateApplication(await byStudent(id));
+   return json({ok:true,state:activated?.state||'pending',codeSent:!!activated?.code_sent_at,offer:false});
   }
   const r=await grant(a);if(!r)return fail('Kodla öğretmen girişi gerekli.',403);
   if(!r.student_id&&!ownerTeacher(a))return fail('Yönetici erişimi gerekli.',403);

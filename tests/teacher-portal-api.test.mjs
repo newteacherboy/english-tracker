@@ -104,7 +104,7 @@ test('an existing pending applicant can complete missing school details without 
  assert.equal(offer.offer,true);
  assert.equal(offer.school.school,student.school);
  assert.equal((await f.run('teacherPortalApply',{confirm:true},actor)).status,400);
- assert.equal((await f.run('teacherPortalApply',{confirm:true,englishTeacher:true,city:'Amasya',district:'Merkez'},actor)).data.state,'pending');
+ assert.equal((await f.run('teacherPortalApply',{confirm:true,englishTeacher:true,city:'Amasya',district:'Merkez'},actor)).data.state,'approved');
  assert.equal(student.school,'Amasya · Merkez · Örnek Ortaokulu');
  assert.equal(f.tables.teacher_portal_access.filter(row=>row.student_id==='alice').length,1);
 });
@@ -256,4 +256,18 @@ test('the former classroom announcement endpoint rejects ordinary teachers and o
   assert.equal(result.status,403);
   assert.match(result.data.mesaj,/teacher yönetici/);
  }
+});
+
+test('declared teacher with no code recovers automatically before email verification, once', async()=>{
+ const f=await fixture(),actor={role:'student',student_id:'alice'};
+ f.tables.students[1].email_verified_at=null;
+ f.tables.teacher_portal_access.push({id:'waiting',student_id:'alice',state:'pending',branch_status:'english',branch_declared_at:'2026-12-29',version:1});
+ for(let n=0;n<2;n++){
+  const result=await f.run('teacherPortalStatus',{},actor);
+  assert.equal(result.data.state,'approved');
+  assert.equal(result.data.codeReady,true);
+ }
+ assert.equal(f.calls.filter(x=>x.name==='dm_teacher_signup_code').length,1);
+ assert.equal(f.calls.filter(x=>x.name==='dm_teacher_portal_decide').length,1);
+ assert.equal(f.tables.students[1].email_verified_at,null);
 });

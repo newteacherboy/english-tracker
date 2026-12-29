@@ -348,7 +348,7 @@
   ['class','Sınıfını tek yerden yönet','Öğrencilerini ekle, ödev ver ve ilerlemelerini izle.'],
   ['report','Kimin neye ihtiyacı var, gör','Raporlarla gelişimi ve tekrar gerektiren konuları gör.']
  ];
- const pendingApplication='Okul bilgilerinle öğretmen başvurun alındı. E-postanı doğruladığında, inceleme gerekmiyorsa öğretmen erişimin otomatik açılır.';
+ const pendingApplication='Kaydın alındı. Öğretmen panelin hazırlanıyor.';
  const locationSearchKey=value=>value.trim().toLocaleLowerCase('tr-TR').normalize('NFD').replace(/\p{M}/gu,'').replace(/ı/g,'i');
  function locationPicker(form,name,label,placeholder,onSelect){
   // Native select avoids the custom menu being clipped by the scrolling application dialog.
@@ -412,9 +412,9 @@
    v.form.querySelector('[data-later]').onclick=v.close;
    submit(v,async form=>{
     if(localStorage.getItem('ing_token')!==token)throw Error('Hesap değişti. Lütfen yeniden giriş yap.');
-    await api('teacherPortalApply',{...Object.fromEntries(form),englishTeacher:form.get('englishTeacher')==='on',confirm:true},token);
+    const result=await api('teacherPortalApply',{...Object.fromEntries(form),englishTeacher:form.get('englishTeacher')==='on',confirm:true},token);
     if(v.shade.isConnected){
-     renderApplication(v,{state:'pending',offer:false},token);
+     renderApplication(v,result,token);
      v.form.querySelector('[data-panel-login]').focus();
     }
    },()=>{
@@ -503,7 +503,7 @@
    document.head.append(style);
   }
   const wrapper=document.createElement('div');wrapper.dataset.tpUnifiedApprovals='1';
-  const request=document.createElement('button');request.type='button';request.innerHTML='📋 Erişim Başvuruları<small>Başvuruları incele ve onayla</small>';request.onclick=()=>management('requests');
+  const request=document.createElement('button');request.type='button';request.innerHTML='📋 Erişim Başvuruları<small>Öğretmen erişimlerini yönet</small>';request.onclick=()=>management('requests');
   const codes=document.createElement('button');codes.type='button';codes.innerHTML='🔑 Özel Panel Kodları<small>Kod oluştur · Yönet</small>';codes.onclick=()=>management('codes');
   wrapper.append(request,codes);
   const head=teachers.querySelector('h1,h2,h3');
@@ -1532,7 +1532,7 @@
   return {wrap,statusText};
  }
  function previewTeacherPanel({wrap,statusText},status,message){
-  statusText.textContent=status?.state==='approved'?'Öğretmen panelin hazır. Şu anda bağlantı kurulamadı; tekrar dene.':message||(status?.state==='pending'?(status.branchReview?'Branş bilgilerin incelemede.':'E-postanı doğruladığında öğretmen erişimin otomatik açılır. Doğruladıysan Erişimimi Kontrol Et düğmesine dokun.'):'Öğretmen erişimin şu anda etkin değil.');
+  statusText.textContent=status?.state==='approved'?'Öğretmen panelin hazır. Şu anda bağlantı kurulamadı; tekrar dene.':message||(status?.state==='pending'?(status.branchReview?'Branş bilgilerin incelemede.':'Öğretmen panelin hazırlanıyor. Biraz sonra Erişimimi Kontrol Et düğmesine dokun.'):'Öğretmen erişimin şu anda etkin değil.');
   const actions=document.createElement('div');actions.className='tpv-actions';
   const check=document.createElement('button');check.type='button';check.textContent='Erişimimi Kontrol Et';check.onclick=()=>{wrap.remove();void openPersonalTeacherPanel();};
   actions.append(check);
