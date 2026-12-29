@@ -16,7 +16,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const shadow=document.querySelector('.daily14').attachShadow({mode:'open'});
  shadow.innerHTML='<style>button{box-sizing:border-box;display:flex; flex-direction:column;align-items:center;gap:8px;width:100%;padding:4px 0;border:0;background:none;font:900 12px/1.15 system-ui}.face14{width:var(--rt-tile-size);height:var(--rt-tile-size)}</style><button><span class="face14">🎁</span>Ödüllerim</button>';
  
- let posts=[4,0,5].map((theme,i)=>({theme,phrase:0,title:['Lig şampiyonuyum!','1500. durağa ulaştım!','Düello zaferi!'][i],id:i,name:'Papi ABCDE'+i,time:new Date().toISOString()}));
+ let posts=[4,0,5].map((theme,i)=>({theme,phrase:0,title:['Lig şampiyonuyum!','1500. durağa ulaştım!','Düello zaferi!'][i],id:i,name:'Papi ABCDE'+i,time:new Date(Date.now()-i*1000).toISOString()}));
  window.supabaseClient={rpc:async(n,{p_action:a,p_arg:x})=>{
  if(a==='circle')return {data:[...['Papi ABCDE0','Papi ABCDE1','Papi ABCDE2','Papi Empty'].map((name,i)=>({name,key:String(i)}))]};
  if(n==='dm_story_views_v1')return {data:{views:1,viewers:[{name:'Papi ABCDE1',reaction:1}],counts:{1:1}}};
@@ -28,10 +28,18 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  await p.addScriptTag({url:'papi-moments/app.js'});
  const click=k=>p.locator('[data-pm="'+k+'"]').click(),title=()=>p.locator('.pm-title').textContent();
  await p.waitForSelector('.pm-strip .pm-active');
- assert.equal(await p.locator('.pm-strip button').count(),1);
- assert.equal(await p.locator('.pm-strip button small').textContent(),'Hikâyeler');
- assert(await p.locator('.pm-strip button>span').evaluate(e=>e.offsetWidth>=48&&parseFloat(getComputedStyle(e).borderRadius)===50));
+ assert.equal(await p.locator('.pm-strip button').count(),3);
+ assert.equal(await p.locator('.pm-strip [data-pm=add] small').textContent(),'Hikâyeler');
+ assert(await p.locator('.pm-strip [data-pm=add]>span').evaluate(e=>e.offsetWidth>=48&&parseFloat(getComputedStyle(e).borderRadius)===50));
  assert(await p.evaluate(()=>{const a=document.querySelector('.rt-agenda .rt-quick-icon').getBoundingClientRect(),b=document.querySelector('.pm-strip button>span').getBoundingClientRect(),c=document.querySelector('.daily14').shadowRoot.querySelector('.face14').getBoundingClientRect();return a.top>c.bottom&&Math.abs(b.top-c.top)<=2&&Math.abs(a.width-b.width)<1&&Math.abs(b.width-c.width)<1&&Math.abs(a.right-c.right)<2&&b.left<25&&innerWidth-c.right<25}));
+ const faces=await p.locator('.pm-strip button>span').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().toJSON()));
+ for(const [i,r] of faces.entries()){
+  assert.equal(r.width,faces[0].width);assert.equal(r.height,faces[0].height);
+  assert.equal(r.left,faces[0].left);if(i)assert(r.top>faces[i-1].bottom);
+ }
+ await click('peer1');assert.match(await title(),/1500/);await click('close');
+ await p.waitForSelector('.pm-strip .pm-seen');
+ await click('peer0');assert.match(await title(),/Lig/);await click('close');
  await click('add');await p.waitForSelector('.pm-samples');assert.equal(await p.locator('.pm-samples button').count(),3);
  await click('circle');await p.waitForSelector('[data-pm=watch1]');assert.equal(await p.locator('.pm-peer-inactive').count(),1);
  await click('watch1');assert.match(await title(),/1500/);

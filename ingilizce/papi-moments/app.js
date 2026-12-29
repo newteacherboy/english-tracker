@@ -71,6 +71,18 @@ function renderRail(){
  rail.innerHTML=btn('add','<span><img src="avatar-assets/papi/free-1.webp" alt="">'+(mine.length?'':'<b>+</b>')+'</span><small>Hikâyeler</small>',active?'pm-active':'');
  rail.querySelector('[data-pm=add]').setAttribute('aria-label','Hikâyeler'+(mine.length?' · '+mine.length+' kendi hikâyen':'')+(g.length?' · '+g.length+' takip edilen kişi':''));
  rail.querySelector('[data-pm=add]').onclick=openStories;
+ const newest=(a,b)=>Date.parse(b.time)-Date.parse(a.time);
+ const previews=g.map(stories=>stories.sort(newest)).sort((a,b)=>newest(a[0],b[0])).slice(0,2);
+ previews.forEach((stories,i)=>{
+  const first=stories[0],watched=stories.every(s=>seen.has(s.id));
+  rail.insertAdjacentHTML('beforeend',btn('peer'+i,'<span>'+face(first.theme)+'</span><small>'+clean(first.name)+'</small>',watched?'pm-peer pm-seen':'pm-peer'));
+  const peer=rail.lastElementChild;
+  peer.setAttribute('aria-label',first.name+' · '+(watched?'İzlendi':'Yeni hikâye'));
+  peer.onclick=()=>{
+   if(!valid()||session!==token())return mount();
+   play(stories,0);
+  };
+ });
 }
 async function openStories(){
  category=-1;search='';selected=null;sampleTheme=null;
