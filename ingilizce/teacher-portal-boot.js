@@ -14,6 +14,7 @@
  function remember(s,active=true){if(!valid(s))return;write([s,...read().filter(x=>x.teacherToken!==s.teacherToken&&x.name!==s.name)]);if(active)safeSet(ACTIVE,JSON.stringify({kind:'teacher',token:s.teacherToken}));}
  function forget(token){write(read().filter(x=>x.teacherToken!==token));try{const last=JSON.parse(storage.getItem(ACTIVE)||'null');if(last?.token===token)storage.removeItem(ACTIVE);}catch{}}
  function personal(){safeSet(ACTIVE,JSON.stringify({kind:'personal'}));}
+ function personalSelected(){try{return JSON.parse(storage.getItem(ACTIVE)||'null')?.kind==='personal';}catch{return false;}}
  function leave(){
   personal();const old=ss.getItem('dm_tp_previous_teacher');if(old)ss.setItem('ing_ogr_token',old);else ss.removeItem('ing_ogr_token');
   for(const k of ['dm_tp_previous_teacher_saved','dm_tp_previous_teacher','dm_tp_session','dm_tp_pending'])ss.removeItem(k);
@@ -64,6 +65,14 @@
    autoResumed=true;
   }
  }
+ // Native startup can restore an obsolete teacher URL after an explicit Parkur switch.
+ if(!explicitEntry&&!location.hash&&last?.kind==='personal'&&bootPersonalToken&&params.get('ogretmen')==='1'){
+  let live=null;try{live=JSON.parse(ss.getItem('dm_tp_session')||'null');}catch{}
+  if(!valid(live)){
+   params.delete('ogretmen');
+   history.replaceState(null,'',location.pathname+(params.toString()?'?'+params.toString():''));
+  }
+ }
  function resumePersonal(result,oldToken){
   if(!result?.personal||!result.token||!result.name||result.role!=='ogrenci')return false;
   if(result.branchStatus==='pending')ss.setItem('dm_teacher_branch_intent',JSON.stringify({name:result.name,at:Date.now()}));
@@ -83,7 +92,7 @@
    save(settings){if(name===owner()){try{storage.setItem(key,JSON.stringify(settings));}catch{}}}
   };
  }
- window.dmTeacherDevice={storage,list:read,remember,forget,personal,leave,activate,autoResumed,resumePersonal,gameSettings};
+ window.dmTeacherDevice={storage,list:read,remember,forget,personal,personalSelected,leave,activate,autoResumed,resumePersonal,gameSettings};
 
  // Verify teacher approval using the current personal learner token, not saved device sessions.
  if(params.get('ogretmen')!=='1'){
