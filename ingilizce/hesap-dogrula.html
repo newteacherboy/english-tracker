@@ -1,1 +1,34 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>Hoş geldin · Diji-Medu</title><link rel="icon" href="papi-welcome-v2.png"><style>[hidden]{display:none!important}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(145deg,#dff5ee,#ede4ff);font:17px system-ui;color:#245447}.card{box-sizing:border-box;width:min(92vw,460px);padding:28px;background:#fff;border:3px solid #b9dccb;border-radius:32px;text-align:center;box-shadow:0 20px 60px #33665022}img{width:125px;height:150px;object-fit:contain}button,a{display:block;margin:15px auto;padding:15px;border:0;border-radius:16px;background:#347b62;color:#fff;font:800 16px system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.5}p{line-height:1.6}</style><main class="card"><img src="papi-reward-v2.png" alt="Papi seni karşılıyor"><h1>Diji-Medu’ya hoş geldin!</h1><p id="status" role="status">Papi ile İngilizce yolculuğuna hazırsın. E-posta adresini doğrulayarak üyeliğini tamamla.</p><button id="verify">Üyeliğimi tamamla 🦜</button><a href="./" id="login" hidden>Uygulamaya git</a></main><script src="email-verification.js?v=20261013-124" defer></script></html>
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Hoş geldin · Diji-Medu</title>
+<link rel="icon" href="papi-welcome-v2.png">
+<style>[hidden]{display:none!important}body{margin:0;min-height:100vh;display:grid;place-items:center;background:linear-gradient(145deg,#dff5ee,#ede4ff);font:17px system-ui;color:#245447}.card{box-sizing:border-box;width:min(92vw,460px);padding:28px;background:#fff;border:3px solid #b9dccb;border-radius:32px;text-align:center;box-shadow:0 20px 60px #33665022}img{width:125px;height:150px;object-fit:contain}button,a{display:block;margin:15px auto;padding:15px;border:0;border-radius:16px;background:#347b62;color:#fff;font:800 16px system-ui;text-decoration:none;cursor:pointer}button:disabled{opacity:.5}p{line-height:1.6}
+h1{font-size:26px;margin:12px 0;line-height:1.18}
+.card{padding:24px; margin:16px 0}
+#openApp{background:#5b35b4}
+#stop{background:transparent;color:#365d55;text-decoration:underline;font-size:14px;padding:8px;margin:4px auto}
+#count{font-size:14px;line-height:1.45;margin:14px 0 0}
+@media(prefers-reduced-motion:no-preference){.done img{animation:welcome .65s ease-out 2}@keyframes welcome{40%{transform:translateY(-12px) rotate(-6deg)}70%{transform:rotate(5deg)}}}
+@media(max-height:600px){img{height:82px}.card{padding:14px}p{margin:8px auto}}
+</style>
+<main class="card">
+<img src="papi-reward-v2.png" alt="Papi seni karşılıyor">
+<h1>Diji-Medu’ya hoş geldin!</h1>
+<p id="status" role="status">Papi ile İngilizce yolculuğuna hazırsın. E-posta adresini doğrulayarak üyeliğini tamamla.</p>
+<button id="verify" hidden>Yeniden dene</button>
+<a href="./" id="login" hidden>Uygulamaya git</a>
+<section id="mobile" hidden>
+<a id="openApp" rel="noreferrer">Uygulamada aç</a>
+<a id="store" rel="noreferrer">Ücretsiz indir</a>
+<p id="count">
+</p>
+<button id="stop" type="button">Yönlendirmeyi durdur</button>
+</section>
+</main>
+<script src="email-verification.js?v=20261229-mobile-1" defer>
+</script>
+</html>
