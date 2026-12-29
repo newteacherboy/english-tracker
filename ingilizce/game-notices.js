@@ -64,7 +64,7 @@ function memberParse(link){
 }
 function memberInfo(d){
  const plus=d.plan==='premium_pro';
- return {label:plus?'Premium Pro':'Pro',perks:d.role==='teacher'?['Öğretmen paketini keşfet','Sınıfın için seçenekleri incele']:plus?['Sınırsız enerji','Her gün 75 altın','Günde 7.000 lig XP’sine kadar']:['40 enerji kapasitesi','Her gün 30 altın','Günde 3.500 lig XP’sine kadar']};
+ return {label:plus?'Premium Pro':'Pro',perks:d.role==='teacher'?(plus?['Akıllı Sınav Üretici','Yıllık plan otomasyonu','Akıllı otomatik ödev']:['Öğretmen Pro ayrıcalıkları','Kişisel parkurda Pro']):plus?['Sınırsız enerji','Premium oyunları ek ücret ödemeden sınırsız oyna','Sınırsız canlı ve Papi düellosu','Her gün 75 altın']:['Günde 40 enerji','Premium oyunlarda günlük 5 hak','Günde 3 canlı ve 5 Papi düellosu','Her gün 30 altın']};
 }
 function memberSound(){
  try{
@@ -92,7 +92,7 @@ function memberShow(d,onClose,preview=false){
  .mc-show .mc-stage{position:relative;min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:calc(54px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom));isolation:isolate;overflow:hidden}
  .mc-show .mc-x{position:absolute;top:calc(12px + env(safe-area-inset-top));right:15px;width:42px;height:42px;border:1px solid var(--edge);border-radius:50%;background:var(--fill);color:inherit;font-size:26px;z-index:3}
  .mc-show .mc-tag{font-size:12px;font-weight:900;letter-spacing:2.5px;color:var(--t)}
- .mc-art{position:relative;width:clamp(124px,24vh,230px);aspect-ratio:1;margin:36px 0 8px;border-radius:50%;background:radial-gradient(circle at 45% 35%,#fff8,transparent 65%);border:2px solid var(--t);box-shadow:0 0 45px -12px var(--t),inset 0 0 22px -9px var(--t);animation:mc-pop .65s both}
+ .mc-art{position:relative;width:clamp(124px,21vh,215px);aspect-ratio:1;margin:32px 0 6px;border-radius:50%;background:radial-gradient(circle at 45% 35%,#fff8,transparent 65%);border:2px solid var(--t);box-shadow:0 0 45px -12px var(--t),inset 0 0 22px -9px var(--t);animation:mc-pop .65s both}
  .mc-art img{width:94%;height:94%;object-fit:contain;animation:mc-float 3s ease-in-out infinite;filter:drop-shadow(0 9px 7px #0003)}
  .mc-art b{position:absolute;font-size:clamp(34px,6vh,60px);top:-15%;right:9%;transform:rotate(15deg);animation:mc-drop .7s .32s both}
  .mc-art:before,.mc-art:after{content:"";position:absolute;inset:-7%;border-radius:50%;border:1px dashed var(--t);animation:mc-spin 32s linear infinite;opacity:.6;z-index:-1}
@@ -103,7 +103,7 @@ function memberShow(d,onClose,preview=false){
  .mc-show .mc-name{margin:12px 0 0;font-size:clamp(21px,4vh,34px);font-weight:850;overflow-wrap:anywhere;max-width:min(100%,510px);animation:mc-pop .55s .16s both}
  .mc-show .mc-title{font-size:clamp(33px,min(10vw,6vh),58px);font-weight:950;letter-spacing:-1.5px;line-height:1.08;color:var(--t);animation:mc-pop .55s .28s both}
  .mc-show .mc-perks{width:min(100%,368px);display:grid;gap:7px;margin:20px auto}
- .mc-perks div{display:flex;gap:12px;align-items:center;text-align:left;background:var(--fill);border:1px solid var(--edge);border-radius:16px;padding:10px 16px;font-size:15px;font-weight:650;animation:mc-pop .45s both}
+ .mc-perks div{display:flex;gap:12px;align-items:center;text-align:left;background:var(--fill);border:1px solid var(--edge);border-radius:16px;padding:8px 14px;font-size:15px;font-weight:650;animation:mc-pop .45s both}
  .mc-perks span{font-size:21px}
  .mc-show .mc-cta{background:var(--t);color:var(--deep);padding:15px;width:min(100%,368px);border-radius:18px;font-weight:850;box-shadow:0 5px 0 #0003;position:relative;overflow:hidden}
  .mc-cta:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 37%,#fff7,transparent 63%);animation:mc-shine 3s infinite}
@@ -119,11 +119,11 @@ function memberShow(d,onClose,preview=false){
  @keyframes mc-pop{0%{transform:translateY(16px) scale(.82);opacity:0}75%{transform:scale(1.035)}100%{transform:none;opacity:1}}
  @media(prefers-reduced-motion:reduce){.mc-show *,.mc-show *:after,.mc-show *:before{animation:none!important}}
  </style><div class="mc-stage"><button class="mc-x" aria-label="Kapat" autofocus>×</button><div class="mc-dust" aria-hidden="true"></div>
- <div class="mc-tag">${['YENİ BİR YILDIZ','YÖRÜNGEYE GİRDİK','PAPİ İLE KUTLA'][d.theme]}</div>
+ <div class="mc-tag">${['YENİ BİR YILDIZ','GALAKSİYE HOŞ GELDİN','PAPİ İLE KUTLA'][d.theme]}</div>
  <div class="mc-art"><img alt="Papi"><b>${[d.plan==='pro'?'💎':'👑','🚀','🎉'][d.theme]}</b></div>
  <div class="mc-name"></div><div class="mc-title">${label} üyesi!</div>
- <div class="mc-perks">${perks.map((p,i)=>'<div style="animation-delay:'+(350+i*90)+'ms"><span>'+['⚡','🪙','🏆'][i]+'</span>'+p+'</div>').join('')}</div>
- <button class="mc-cta">Paketleri incele →</button><button class="mc-skip">Devam et</button></div>`;
+ <div class="mc-perks">${perks.map((p,i)=>'<div style="animation-delay:'+(350+i*90)+'ms"><span>'+(d.role==='teacher'?['📋','📅','📚']:['⚡','🎮','⚔️','🪙'])[i]+'</span>'+p+'</div>').join('')}</div>
+ <button class="mc-cta">Sen de ayrıcalıkları keşfet →</button><button class="mc-skip">Devam et</button></div>`;
  const q=s=>box.querySelector(s);q('.mc-art img').src=memberArt;q('.mc-name').textContent=d.name;
  for(let i=0;i<50;i++){
  const el=document.createElement('i');el.textContent=d.theme===2?'▰':'✦';
