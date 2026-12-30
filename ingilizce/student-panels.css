@@ -1,41 +1,309 @@
-/* Student surfaces only. No tab overlays, delays, or entrance animations. */
-#dmDuelHome.dm-duel-v3 .dm-dv3-head .dm-dv3-history{background:#f0eaff!important;color:#5b32bc!important;border-radius:24px!important;padding:8px 12px!important;min-height:40px;font-weight:900}
-#dmDuelHome.dm-duel-v3 .dm-dv3-inline-grid-wrap{background:linear-gradient(125deg,#ffffff29,#dcc5ff14,#ea80ff35)!important;box-shadow:inset 0 1px 2px #fff4,0 6px 18px #1a083e47!important;border:1px solid #fff5!important;border-radius:20px!important}
-#dmDuelHome .dm-dv3-inline-grid [data-pick]:is(:active,:focus-visible) .dm-dv3-shelf-emblem{outline:3px solid #ffdc62!important;outline-offset:2px;filter:drop-shadow(0 0 8px #ffda5488)}
-#dmDuelHome.dm-duel-v3 .dm-dv3-action-row [data-duel="random-live"]{background:linear-gradient(#fff097,#ffbe22)!important;box-shadow:inset 0 2px #fff8,0 4px #cc8406,0 6px 14px #ffbf2040!important}
-#dmDuelHome.dm-duel-v3 .dm-dv3-ranking{background:linear-gradient(172deg,#f4eeff,#fff 35%)!important;box-shadow:0 6px 18px #40247712!important;border:1px solid #e4d8fc!important}
-#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-row[data-place]>span:first-child{width:25px;height:25px;display:grid;place-items:center;justify-self:center;font-size:14px!important;border-radius:50%;color:#744600!important;background:linear-gradient(135deg,#fff2ac,#ffc14a);box-shadow:0 2px 0 #c1882d}
-#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-row[data-place="2"]>span:first-child{background:linear-gradient(135deg,#f9fdff,#bfcce6);box-shadow:0 2px #929fb8;color:#364261!important}
-#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-row[data-place="3"]>span:first-child{background:linear-gradient(135deg,#ffe8c0,#f7aa6a);box-shadow:0 2px #bf6b39;color:#763615!important}
-#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-self{background:linear-gradient(105deg,#e9dfff,#f7f4ff)!important;box-shadow:inset 3px 0 #8050d4!important;border-radius:14px!important}
-.ld-search.dm-match-wait .dm-matchboard.dm-mb-v3{background:radial-gradient(ellipse at 50% 36%,#345dd0,#391c81 55%,#190d41)!important}
-.ld-search.dm-match-wait .dm-mb-timer-box{border-radius:20px!important;background:#201555!important;color:white!important}
-.ld-search.dm-match-wait .dm-mb-timer-box :is(.dm-mb-timer-val,.dm-mb-timer-hint){color:#ffdf76!important}
-.ld-search.dm-match-wait .dm-mb-bar-fill{background:linear-gradient(90deg,#40e7d0,#ffe484)!important}
+/* Shared student surface colors and physical button edges. */
+:root {--student-purple:#7932e4;--student-base:#461698;--student-tint:#efe5ff;--student-ink:#172044;--student-paper:#fff;--student-line:#ded4f7}
+html[data-dm-theme="night"] {--student-tint:#3b2f57;--student-ink:#f3ecff;--student-paper:#25203b;--student-line:#584974}
 
-/* Keep the route, its progress, and its actual tasks. */
-body #tab-dunya#tab-dunya .rt-medal-header .rt-medal-unit{background:linear-gradient(110deg,#f6f1ff,#e1daff 70%,#d1bfff)!important;box-shadow:inset 0 1px #fff,0 4px 12px #5033a322!important;border:1px solid #d4c6fc!important;border-radius:19px!important}
-body #tab-dunya .rt-medal-unit .rt-route-progress progress{accent-color:#ffa638;height:7px!important}
-body #tab-dunya .rt-medal-unit .rt-route-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#ff9926,#ffdc60)!important}
-body #tab-dunya#tab-dunya .dmw-active .dmw-cta{background:linear-gradient(#46dc91,#079e64)!important;box-shadow:0 4px 0 #05744c,0 6px 14px #00613b44!important;border:1px solid #affbd6!important;color:white!important}
-body #tab-dunya#tab-dunya .rt-agenda[open] .rt-agenda-actions{background:#fff!important;border:1px solid #e0d6fa!important;box-shadow:0 9px 25px #26185333!important;border-radius:20px!important;padding:8px!important;gap:6px!important}
-body #tab-dunya .rt-agenda[open] .rt-agenda-actions button{border-radius:14px!important;background:#f2eeff!important;color:#38286c!important}
-#rtDialog.mp-missions [data-mission-tab][aria-selected=true]{background:#6a40ce!important;color:white!important;border-radius:16px!important}
-body .sp-learning-entry .sp-start-card{background:linear-gradient(#e8deff,#fff 50%)!important;border-radius:27px!important;box-shadow:0 8px 0 #c2afea,0 22px 55px #1d0d5945!important}
-body .sp-learning-entry .sp-start-card .sp-start{background:linear-gradient(#29c785,#0c9a60)!important;box-shadow:0 4px #05774d!important}
-body .sp-learning-entry .sp-start-card .sp-prize{background:#fff7dc!important;border:1px solid #f3cd68!important}
-body .sp-learning-entry .sp-entry-papi svg{width:100%;height:100%}
-
-/* Energy shortcut in Yolum, without modifying access checks or pack pricing. */
-.dms-veil[data-source="enerji-gostergesi"] .dms-sheet{background:linear-gradient(165deg,#def8ff,#f2efff 40%,#fff)!important}
-.dms-veil[data-source="enerji-gostergesi"] .dms-pack:not(:disabled){background:linear-gradient(#f4fffe,#dcfbf2)!important;border-color:#9de5ce!important;color:#15584f!important}
-.dms-veil[data-source="enerji-gostergesi"] .dms-cap{color:#2e2856;font-size:15px;font-weight:900}
-.dms-veil[data-source="enerji-gostergesi"] .dms-hero-img svg{width:100%;height:100%}
-@media(prefers-reduced-motion:no-preference){
- #dmDuelHome .dm-dv3-inline-grid [data-pick],#dmDuelHome [data-duel],#tab-dunya .dmw-row button,#tab-dunya .dm-unified-wallet button{transition:scale .12s ease}
- #dmDuelHome .dm-dv3-inline-grid [data-pick]:active,#dmDuelHome [data-duel]:active,#tab-dunya .dmw-row button:active,#tab-dunya .dm-unified-wallet button:active{scale:.95}
- .ld-search.dm-match-wait .dm-mb-vs-badge{animation:dmMatchPulse 1.45s ease-out infinite}
- #tab-dunya .rt-agenda[open] .rt-agenda-actions{animation:dmAgendaIn .18s ease-out}
+/* The agenda menu opens beside its button without resizing the shortcut row. */
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-medal-header>.rt-quick-actions {
+ grid-template-columns:repeat(2,minmax(0,1fr));
 }
-@keyframes dmAgendaIn{from{opacity:.4;translate:0 -6px}}
-@keyframes dmMatchPulse{from{box-shadow:0 0 0 0 #fff8}to{box-shadow:0 0 0 32px #fff0}}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>.rt-agenda-actions {
+ position:absolute!important;inset:0 auto auto calc(var(--rt-tile-size,52px) + 19px)!important;
+ width:min(190px,calc(100% - 10px))!important;
+ box-sizing:border-box;margin:0!important;padding:6px!important;gap:0!important;
+ border:1px solid #caaaf8!important;border-radius:14px;
+ background:var(--student-paper)!important;box-shadow:0 5px var(--student-base),0 9px 12px #3520672b!important;
+ pointer-events:auto;
+}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda:not([open])>.rt-agenda-actions {display:none!important}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions::before {
+ content:"";position:absolute;top:24px;left:-5px;width:9px;height:9px;transform:rotate(-45deg);
+ background:var(--student-paper);border-top:1px solid #caaaf8;border-left:1px solid #caaaf8;
+}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions>button {
+ width:100%!important;min-height:42px!important;display:grid!important;grid-template-columns:30px 1fr auto;
+ align-items:center;justify-items:start;gap:7px!important;text-align:left;padding:4px 5px!important;
+ color:var(--student-ink)!important;font-size:13px!important;
+}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions>button+button {border-top:1px solid var(--student-line)!important}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions>button::before {content:none!important;display:none!important}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions>button>svg {
+ display:block!important;box-sizing:border-box;width:28px!important;height:28px!important;padding:5px;
+ border:0!important;border-radius:8px!important;color:#155289!important;background:#d7efff!important;
+ box-shadow:0 2px #9fcbeb!important;filter:none!important;
+}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions .rt-agenda-actions>button[data-rt="missions"]>svg {
+ background:#fff0b4!important;color:#76500a!important;box-shadow:0 2px #e1b75d!important;
+}
+.rt-agenda-actions>button::after {content:"›";font-size:20px;color:#7c50b7}
+.rt-agenda-actions>button>.rt-tool-badge {position:absolute}
+
+/* The notification box is aligned with its trigger in JavaScript. */
+html body .dm-center-layer .dm-center-panel:not(.is-history) {
+ border:2px solid #c6a4ee!important;border-radius:20px!important;background:var(--student-paper)!important;
+ color:var(--student-ink)!important;box-shadow:0 6px var(--student-base),0 13px 28px #28215142!important;
+ padding:4px!important;
+}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-top {padding:6px 9px!important;gap:8px}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-top h2 {font-size:20px!important;color:var(--student-ink)!important}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-list {padding:2px 8px 4px!important}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-item {
+ border:1px solid var(--student-line)!important;border-radius:12px;margin:5px 0;min-height:54px;
+}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-row {padding:7px!important;gap:8px!important}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-icon {
+ background:#eee3ff!important;color:#6534ad!important;box-shadow:0 2px #d5bdf5;border-radius:8px!important;
+}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-icon:is([data-kind="gorev"],[data-kind="odev"]) {
+ background:#dff1ff!important;color:#175798!important;box-shadow:0 2px #b1d6ee;
+}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-icon:is([data-kind="rozet"],[data-kind="odul"]) {
+ background:#fff1bf!important;color:#8c5600!important;box-shadow:0 2px #ecd48a;
+}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-icon:is([data-kind="duello"],[data-kind="canliDuelloDavet"]) {
+ background:#ffe2de!important;color:#a74339!important;box-shadow:0 2px #ebb7b1;
+}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-footer {padding:5px 9px 9px!important}
+html body .dm-center-layer .dm-center-panel:not(.is-history) .dm-center-footer button {
+ min-height:40px;background:var(--student-tint)!important;color:var(--student-ink)!important;
+ border-radius:11px!important;box-shadow:0 3px #bfa1e8;
+}
+
+/* Avatar shortcuts sit directly above the coral-red bottom dock (pure SVG + CSS). */
+html body #rtProfileBackdrop > .dm-student-shortcuts {
+ position:absolute;inset:0;display:flex;align-items:flex-end;
+ justify-content:center;z-index:2;background:rgba(31,18,24,.42);
+ padding:10px 10px calc(var(--dm-shortcuts-dock-space,var(--dm-profile-dock-space,calc(78px + env(safe-area-inset-bottom,0px)))) + 10px);
+ box-sizing:border-box!important;backdrop-filter:blur(2px)!important;
+}
+.dm-shortcut-sheet {
+ width:min(100%,560px);max-height:100%;overflow:auto;overscroll-behavior:contain;
+ padding:0;border:1.5px solid #f3dce0;border-radius:22px;background:#ffffff;
+ color:#1e293b;box-shadow:0 4px 0 #e11d48,0 14px 30px rgba(30,27,46,.18);
+}
+.dm-shortcut-sheet header {
+ display:flex;align-items:center;justify-content:space-between;
+ padding:11px 14px;border-bottom:1px solid #fdf0f2;background:#fff9fa;
+}
+.dm-shortcut-head {display:flex;align-items:center;gap:8px}
+.dm-shortcut-dot {width:10px;height:10px;border-radius:50%;background:#f43f5e;flex:none}
+.dm-shortcut-sheet h2 {margin:0;font:900 17px/1.2 Nunito,system-ui,sans-serif;color:inherit;letter-spacing:-.01em}
+.dm-shortcut-sheet button {font-family:Nunito,system-ui,sans-serif;color:inherit;background:none;cursor:pointer}
+.dm-shortcut-sheet [data-shortcut-close] {
+ border:0;width:34px;height:34px;min-height:34px;border-radius:10px;
+ background:#ffe4e6;color:#e11d48;display:grid;place-items:center;transition:background .14s ease;
+}
+.dm-shortcut-sheet [data-shortcut-close]:hover {background:#fecdd3}
+.dm-shortcut-sheet [data-shortcut-close] svg {width:16px;height:16px}
+.dm-shortcut-list {padding:6px 8px;display:flex;flex-direction:column}
+.dm-shortcut-sheet [data-shortcut] {
+ width:100%;display:grid;grid-template-columns:36px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:50px;
+ padding:7px 8px;border:0;border-top:1px solid #f8ecee;border-radius:12px;text-align:left;
+ font:800 14px/1.2 Nunito,system-ui,sans-serif;transition:background .12s ease,transform .1s ease;
+}
+.dm-shortcut-sheet [data-shortcut]:first-child {border-top:0}
+.dm-shortcut-sheet [data-shortcut]:hover {background:#fff5f6}
+.dm-shortcut-sheet [data-shortcut]:active {background:#ffe4e6;transform:scale(.99)}
+.dm-shortcut-badge {
+ width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+ border:1px solid transparent;flex:none;
+}
+.dm-shortcut-badge svg {width:18px;height:18px;display:block}
+.dm-shortcut-sheet [data-shortcut-tone="shop"] .dm-shortcut-badge {background:#fff1f2;color:#e11d48;border-color:#fecdd3}
+.dm-shortcut-sheet [data-shortcut-tone="repeat"] .dm-shortcut-badge {background:#ecfeff;color:#0891b2;border-color:#a5f3fc}
+.dm-shortcut-sheet [data-shortcut-tone="video"] .dm-shortcut-badge {background:#fff7ed;color:#ea580c;border-color:#fed7aa}
+.dm-shortcut-sheet [data-shortcut-tone="premium"] .dm-shortcut-badge {background:#fefce8;color:#ca8a04;border-color:#fef08a}
+.dm-shortcut-sheet [data-shortcut-tone="centre"] .dm-shortcut-badge {background:#f1f5f9;color:#334155;border-color:#cbd5e1}
+.dm-shortcut-label {display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0}
+.dm-shortcut-pill {
+ font-style:normal;font-size:10px;font-weight:900;line-height:1;letter-spacing:.03em;
+ padding:3px 6px;border-radius:6px;background:#ffe4e6;color:#e11d48;
+}
+.dm-shortcut-arrow {display:grid;place-items:center;color:#fda4af}
+.dm-shortcut-arrow svg {width:17px;height:17px}
+html[data-dm-theme="night"] .dm-shortcut-sheet {
+ background:#1e1a24;border-color:#3d2c36;color:#f8fafc;
+ box-shadow:0 4px 0 #be123c,0 14px 30px rgba(0,0,0,.45);
+}
+html[data-dm-theme="night"] .dm-shortcut-sheet header {background:#261f2d;border-bottom-color:#36293a}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut-close] {background:#3d2230;color:#fb7185}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut] {border-top-color:#2e2536}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut]:hover {background:#2b2233}
+html[data-dm-theme="night"] .dm-shortcut-sheet [data-shortcut-tone="centre"] .dm-shortcut-badge {background:#2b3040;color:#cbd5e1;border-color:#475569}
+@media(prefers-reduced-motion:no-preference){.dm-shortcut-sheet {animation:student-sheet-rise .22s cubic-bezier(.22,1,.36,1) both}}
+@keyframes student-sheet-rise {from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+
+/* Keep the real game launchers and team actions while aligning their artwork. */
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-hero-stage {
+ height:clamp(106px,20dvh,190px);background:linear-gradient(140deg,var(--student-paper) 30%,var(--student-tint));
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions {
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:0;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-quick {
+ position:relative;overflow:hidden;width:100%;margin:0;padding:8px 7px;border:1px solid #ffffff60;
+ display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;gap:3px;
+ height:clamp(103px,17dvh,148px);border-radius:15px;
+ background:var(--tile-color);box-shadow:0 5px var(--tile-edge),0 8px 12px #36216030;text-shadow:none;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-battle {
+ --tile-color:#7932e4;--tile-edge:#45178f;grid-column:1/-1;
+ height:67px;align-items:center;justify-content:center;text-align:center;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-race {--tile-color:#1675c7;--tile-edge:#08417c}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-sapan {--tile-color:#913fce;--tile-edge:#581f96}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-sentence-race {--tile-color:#087a73;--tile-edge:#07534e;grid-column:auto}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-battle :is(.dm-duel-b-ribbon,.dm-duel-b-crest) {display:none}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-game-art {
+ position:static;align-self:center;flex:1;min-height:30px;width:100%;height:auto;background-size:contain;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-copy b {
+ display:block;font-size:clamp(12px,3.5vw,18px);line-height:1.06;white-space:normal;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-copy small {
+ font-size:clamp(9px,2.4vw,12px);line-height:1.16;white-space:normal;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-battle .dm-duel-b-copy b {font-size:clamp(23px,6vw,32px)}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-arrow {
+ position:absolute;right:8px;top:8px;bottom:auto;font-size:14px;translate:none;transform:none;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-battle .dm-duel-b-arrow {top:23px;right:18px;font-size:22px}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-options {margin-top:8px}
+html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
+ background:linear-gradient(145deg,#9b54ed,var(--student-purple))!important;color:white!important;
+ border:1px solid #a665ef!important;border-radius:19px!important;box-shadow:0 6px var(--student-base),0 11px 18px #42168e40!important;
+ margin:0;display:grid!important;grid-template-columns:auto minmax(0,1fr);
+ gap:4px 8px!important;text-align:left!important;padding:clamp(5px,1dvh,10px)!important;
+}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-crest-stage {
+ width:clamp(54px,10dvh,96px);grid-column:1;grid-row:1 / span 2;margin:0;
+}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 h2 {
+ grid-column:2;grid-row:1;align-self:end;padding-right:32px;overflow-wrap:anywhere;color:#fff!important;
+}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-members-row {
+ grid-column:2;grid-row:2;align-self:start;justify-content:flex-start;
+}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-member-count {color:#fff!important}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-member-actions {grid-column:1 / -1}
+html body #tab-meduakis.fr-team-view .dm-arena-home>.dm-team-score-bar {margin:3px 0 2px}
+html body #tab-meduakis.fr-team-view .dm-arena-home>.dm-team-score-bar .dm-team-threshold-bar>i {background:var(--student-purple)}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-member-actions>button {
+ background:#f3e6ff!important;color:#4a1c89!important;border:0!important;box-shadow:0 3px #522086!important;
+}
+html body #tab-meduakis.fr-team-view .dm-arena-home>.dm-team-buttons>button {
+ position:relative;overflow:hidden;border-radius:13px!important;border:1px solid #a86cec!important;
+ box-shadow:0 4px var(--student-base),0 7px 10px #48179327!important;
+}
+html body #tab-meduakis.fr-team-view .dm-arena-home>.dm-team-buttons>[data-team-action="premium"] {background:#e9d9ff!important;color:#402270!important}
+html body #tab-meduakis.fr-team-view .dm-arena-home>.dm-team-buttons>[data-team-action="duel"] {background:var(--student-purple)!important;color:#fff!important}
+
+/* Ranking keeps the real clock, conditions and podium data. */
+html body #tab-meduakis.fr-ranking-view .dm-royal-season {
+ border:1px solid #926ae0!important;border-radius:16px!important;background:linear-gradient(140deg,#43207e,#35166b)!important;
+ padding:8px 10px 10px!important;box-shadow:0 5px #220d4d,0 10px 16px #31145d38!important;
+}
+html body #tab-meduakis.fr-ranking-view .dm-royal-season-top {
+ display:flex!important;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;
+}
+html body #tab-meduakis.fr-ranking-view .dm-royal-season-label {color:#ffe490!important;font-size:12px!important;letter-spacing:.02em}
+html body #tab-meduakis.fr-ranking-view .dm-royal-season-msg {padding-block:6px 0!important;margin-top:5px!important}
+html body #tab-meduakis.fr-ranking-view .dm-royal-season-msg p {font-size:12px!important;line-height:1.25!important}
+html body #tab-meduakis.fr-ranking-view .fr-podium-block {position:relative;overflow:hidden}
+html body #tab-meduakis.fr-ranking-view .fr-podium-block::after {
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;
+}
+@media(prefers-reduced-motion:no-preference) {
+ html body #tab-meduakis.active.fr-ranking-view .fr-podium-block::after {
+  background:linear-gradient(115deg,transparent 41%,#fff9 50%,transparent 59%) no-repeat!important;
+  background-size:255% 100%!important;animation:student-tile-shine 6.2s ease-in-out infinite!important;
+ }
+ html body #tab-meduakis.active.fr-ranking-view .fr-podium-place-2 .fr-podium-block::after {animation-delay:1s!important}
+ html body #tab-meduakis.active.fr-ranking-view .fr-podium-place-3 .fr-podium-block::after {animation-delay:2s!important}
+}
+@keyframes student-tile-shine {
+ 0%,65% {background-position:100% 0;opacity:0}
+ 74% {opacity:.78}
+ 90%,100% {background-position:0 0;opacity:0}
+}
+
+/* Shortcut tiles stay at the edges even when the cup is absent. */
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur,
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.rt-agenda>summary {
+ width:calc(var(--rt-tile-size,52px) + 10px)!important;
+}
+html body #tab-dunya#tab-dunya .rt-medal-route .rt-quick-actions>.zk-parkur {justify-self:end}
+
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-page-inner {justify-content:space-between;box-sizing:border-box}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions,
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-options,
+html body #tab-meduakis.fr-team-view .dm-team-buttons {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-quick {
+ grid-column:auto;box-sizing:border-box;height:clamp(96px,16dvh,145px);
+ width:100%;margin:0;border-bottom:7px solid var(--tile-edge);box-shadow:none;
+ align-items:flex-start;justify-content:space-between;text-align:left;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-quick:active {
+ transform:translateY(3px);border-bottom-width:4px!important;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-b-battle .dm-duel-b-crest {
+ display:block;position:static;align-self:center;width:100%;height:auto;min-height:28px;flex:1;translate:none;
+}
+html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-b-battle .dm-duel-b-copy b {font-size:clamp(12px,3.5vw,18px)}
+html body #tab-meduakis.fr-team-view .dm-arena-home:has(.dm-team-summary-v2) {
+ display:flex;flex-direction:column;gap:clamp(5px,1dvh,10px);
+}
+html body #tab-meduakis.fr-team-view .dm-team-summary.dm-team-summary-v2 {
+ border-bottom:8px solid #421680!important;box-shadow:none!important;
+}
+html body #tab-meduakis.fr-team-view .dm-team-summary-v2 :is(h2,.dm-team-member-count) {-webkit-text-fill-color:white!important}
+html body #tab-meduakis.fr-team-view .dm-arena-home>.dm-team-buttons>button {
+ min-width:0;height:auto!important;min-height:clamp(44px,6dvh,58px)!important;border-bottom:6px solid #48227f!important;box-shadow:none!important;
+}
+html body #tab-meduakis.fr-team-view .dm-team-tasks {display:grid;gap:4px}
+html body #tab-meduakis.fr-team-view .dm-team-task {padding:3px 6px;min-height:32px}
+#tab-meduakis.fr-team-view #frInvitation:empty {display:none}
+@media (max-height:740px) {
+ html body #tab-meduakis.fr-team-view .dm-team-tasks {grid-template-columns:repeat(3,minmax(0,1fr))}
+ html body #tab-meduakis.fr-team-view .dm-team-tasks > :is(h3,small) {grid-column:1/-1}
+ html body #tab-meduakis.fr-team-view .dm-team-task {
+  grid-template-columns:minmax(0,1fr) auto;gap:3px;line-height:1.1;font-size:clamp(10px,3vw,13px);
+ }
+ html body #tab-meduakis.fr-team-view .dm-team-task-art {display:none}
+ html body #tab-meduakis.fr-team-view .dm-team-task progress {grid-column:1/-1}
+ html body #tab-meduakis.fr-team-view .dm-team-members-row {gap:2px 5px}
+}
+@media (max-height:610px) {
+ html body #tab-meduakis.fr-team-view .dm-team-summary-v2 h2 {
+  min-width:0;font-size:16px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+ }
+ html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-member-count {font-size:11px}
+ html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-portraits > button {width:32px;height:32px;min-height:32px}
+ html body #tab-meduakis.fr-team-view .dm-team-summary-v2 .dm-team-crest-stage {width:49px}
+ html body #tab-meduakis.fr-team-view .dm-team-tasks {gap:3px}
+ html body #tab-meduakis.fr-team-view .dm-team-tasks h3 {font-size:14px;line-height:1.2}
+ html body #tab-meduakis.fr-team-view .dm-team-tasks > small {font-size:11px;line-height:1.2}
+}
+html body #tab-meduakis.fr-team-view [data-team-action="members"] {position:relative;overflow:hidden}
+@media(prefers-reduced-motion:no-preference) {
+ html body #dmDuelHome.dm-duel-page.dm-duel-layout-b .dm-duel-live-actions .dm-duel-quick::before,
+ html body #tab-meduakis.active.fr-team-view .dm-arena-home :is(.dm-team-buttons>button,[data-team-action="members"])::after {
+  content:"";position:absolute;inset:0;width:auto;height:auto;pointer-events:none;transform:none;
+  background-image:linear-gradient(115deg,transparent 42%,#fffd 50%,transparent 58%)!important;
+  background-size:250% 100%!important;background-repeat:no-repeat;
+  animation:dm-surface-light 3.8s var(--shine-delay,.15s) ease-out infinite both!important;
+ }
+ .dm-duel-quick:nth-child(2),.dm-team-buttons>button:nth-child(2) {--shine-delay:.75s}
+ .dm-duel-quick:nth-child(3),.dm-team-member-actions {--shine-delay:1.35s}
+ .dm-duel-quick:nth-child(4) {--shine-delay:1.95s}
+}
+@keyframes dm-surface-light {
+ 0% {background-position:100% 0;opacity:0} 9% {opacity:.85} 26%,100% {background-position:0 0;opacity:0}
+}
+@media(prefers-reduced-motion:reduce) {
+ #dmDuelHome .dm-duel-quick::before,#dmDuelHome .dm-duel-quick::after,
+ #tab-meduakis .dm-team-buttons>button::after {animation:none!important;opacity:0!important}
+}
+
+html body #tab-meduakis.fr-team-view .dm-team-member-actions>button {min-height:48px!important}

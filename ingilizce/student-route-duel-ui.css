@@ -1,0 +1,41 @@
+/* Student surfaces only. No tab overlays, delays, or entrance animations. */
+#dmDuelHome.dm-duel-v3 .dm-dv3-head .dm-dv3-history{background:#f0eaff!important;color:#5b32bc!important;border-radius:24px!important;padding:8px 12px!important;min-height:40px;font-weight:900}
+#dmDuelHome.dm-duel-v3 .dm-dv3-inline-grid-wrap{background:linear-gradient(125deg,#ffffff29,#dcc5ff14,#ea80ff35)!important;box-shadow:inset 0 1px 2px #fff4,0 6px 18px #1a083e47!important;border:1px solid #fff5!important;border-radius:20px!important}
+#dmDuelHome .dm-dv3-inline-grid [data-pick]:is(:active,:focus-visible) .dm-dv3-shelf-emblem{outline:3px solid #ffdc62!important;outline-offset:2px;filter:drop-shadow(0 0 8px #ffda5488)}
+#dmDuelHome.dm-duel-v3 .dm-dv3-action-row [data-duel="random-live"]{background:linear-gradient(#fff097,#ffbe22)!important;box-shadow:inset 0 2px #fff8,0 4px #cc8406,0 6px 14px #ffbf2040!important}
+#dmDuelHome.dm-duel-v3 .dm-dv3-ranking{background:linear-gradient(172deg,#f4eeff,#fff 35%)!important;box-shadow:0 6px 18px #40247712!important;border:1px solid #e4d8fc!important}
+#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-row[data-place]>span:first-child{width:25px;height:25px;display:grid;place-items:center;justify-self:center;font-size:14px!important;border-radius:50%;color:#744600!important;background:linear-gradient(135deg,#fff2ac,#ffc14a);box-shadow:0 2px 0 #c1882d}
+#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-row[data-place="2"]>span:first-child{background:linear-gradient(135deg,#f9fdff,#bfcce6);box-shadow:0 2px #929fb8;color:#364261!important}
+#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-row[data-place="3"]>span:first-child{background:linear-gradient(135deg,#ffe8c0,#f7aa6a);box-shadow:0 2px #bf6b39;color:#763615!important}
+#dmDuelHome .dm-dv3-ranking .dm-dv3-rank-self{background:linear-gradient(105deg,#e9dfff,#f7f4ff)!important;box-shadow:inset 3px 0 #8050d4!important;border-radius:14px!important}
+.ld-search.dm-match-wait .dm-matchboard.dm-mb-v3{background:radial-gradient(ellipse at 50% 36%,#345dd0,#391c81 55%,#190d41)!important}
+.ld-search.dm-match-wait .dm-mb-timer-box{border-radius:20px!important;background:#201555!important;color:white!important}
+.ld-search.dm-match-wait .dm-mb-timer-box :is(.dm-mb-timer-val,.dm-mb-timer-hint){color:#ffdf76!important}
+.ld-search.dm-match-wait .dm-mb-bar-fill{background:linear-gradient(90deg,#40e7d0,#ffe484)!important}
+
+/* Keep the route, its progress, and its actual tasks. */
+body #tab-dunya#tab-dunya .rt-medal-header .rt-medal-unit{background:linear-gradient(110deg,#f6f1ff,#e1daff 70%,#d1bfff)!important;box-shadow:inset 0 1px #fff,0 4px 12px #5033a322!important;border:1px solid #d4c6fc!important;border-radius:19px!important}
+body #tab-dunya .rt-medal-unit .rt-route-progress progress{accent-color:#ffa638;height:7px!important}
+body #tab-dunya .rt-medal-unit .rt-route-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#ff9926,#ffdc60)!important}
+body #tab-dunya#tab-dunya .dmw-active .dmw-cta{background:linear-gradient(#46dc91,#079e64)!important;box-shadow:0 4px 0 #05744c,0 6px 14px #00613b44!important;border:1px solid #affbd6!important;color:white!important}
+body #tab-dunya#tab-dunya .rt-agenda[open] .rt-agenda-actions{background:#fff!important;border:1px solid #e0d6fa!important;box-shadow:0 9px 25px #26185333!important;border-radius:20px!important;padding:8px!important;gap:6px!important}
+body #tab-dunya .rt-agenda[open] .rt-agenda-actions button{border-radius:14px!important;background:#f2eeff!important;color:#38286c!important}
+#rtDialog.mp-missions [data-mission-tab][aria-selected=true]{background:#6a40ce!important;color:white!important;border-radius:16px!important}
+body .sp-learning-entry .sp-start-card{background:linear-gradient(#e8deff,#fff 50%)!important;border-radius:27px!important;box-shadow:0 8px 0 #c2afea,0 22px 55px #1d0d5945!important}
+body .sp-learning-entry .sp-start-card .sp-start{background:linear-gradient(#29c785,#0c9a60)!important;box-shadow:0 4px #05774d!important}
+body .sp-learning-entry .sp-start-card .sp-prize{background:#fff7dc!important;border:1px solid #f3cd68!important}
+body .sp-learning-entry .sp-entry-papi svg{width:100%;height:100%}
+
+/* Energy shortcut in Yolum, without modifying access checks or pack pricing. */
+.dms-veil[data-source="enerji-gostergesi"] .dms-sheet{background:linear-gradient(165deg,#def8ff,#f2efff 40%,#fff)!important}
+.dms-veil[data-source="enerji-gostergesi"] .dms-pack:not(:disabled){background:linear-gradient(#f4fffe,#dcfbf2)!important;border-color:#9de5ce!important;color:#15584f!important}
+.dms-veil[data-source="enerji-gostergesi"] .dms-cap{color:#2e2856;font-size:15px;font-weight:900}
+.dms-veil[data-source="enerji-gostergesi"] .dms-hero-img svg{width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){
+ #dmDuelHome .dm-dv3-inline-grid [data-pick],#dmDuelHome [data-duel],#tab-dunya .dmw-row button,#tab-dunya .dm-unified-wallet button{transition:scale .12s ease}
+ #dmDuelHome .dm-dv3-inline-grid [data-pick]:active,#dmDuelHome [data-duel]:active,#tab-dunya .dmw-row button:active,#tab-dunya .dm-unified-wallet button:active{scale:.95}
+ .ld-search.dm-match-wait .dm-mb-vs-badge{animation:dmMatchPulse 1.45s ease-out infinite}
+ #tab-dunya .rt-agenda[open] .rt-agenda-actions{animation:dmAgendaIn .18s ease-out}
+}
+@keyframes dmAgendaIn{from{opacity:.4;translate:0 -6px}}
+@keyframes dmMatchPulse{from{box-shadow:0 0 0 0 #fff8}to{box-shadow:0 0 0 32px #fff0}}
