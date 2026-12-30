@@ -152,6 +152,18 @@
  .game .tag.new:after,.game .premium svg{animation:none}
  .game .title{color:var(--ink)}
  @container(min-width:680px){.tiles:not(.expanded) .game{width:calc((100% - 4 * var(--tile-gap))/5)}}
+ /* Personal game shelf only. Keep searches, filters and game access intact. */
+ @media(prefers-reduced-motion:no-preference){
+ .game .art,.filters button,header button{transition:transform .16s ease,box-shadow .2s ease}
+ .game:active .art,.filters button:active,header button:active{transform:scale(.95)}
+ .shelf .game{animation:dmShelfLand .28s ease-out backwards}
+ .shelf .game:nth-child(2){animation-delay:45ms}
+ .shelf .game:nth-child(3){animation-delay:85ms}
+ dialog[open]{animation:dmShelfLand .23s ease-out}
+ @keyframes dmShelfLand{from{opacity:.5;translate:0 10px}}
+ }
+ .game .art{box-shadow:inset 0 0 0 1px #ffffff42,0 4px 10px #2813681c}
+ .filters button[aria-pressed=true]{box-shadow:0 3px 9px #6439be36}
  </style>
  <main><header><button id="exit" aria-label="Oyunlardan çık" hidden>${svg('close')}</button><h1>Oyunlar</h1><span class="meter energy"></span><span class="meter gold"></span>
  <input type="search" aria-label="Oyun ara" placeholder="Oyun ara" hidden>
