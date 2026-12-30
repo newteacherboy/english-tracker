@@ -130,7 +130,7 @@ function render(){if(!layer)return;const d=state?.day===date()?state:null;const 
  const amount=d?.claimed?(d.unlimited?'Günlük hediye kaydedildi':latestAdded>0?'Enerjin eklendi!':'Bugünkü hediye alındı'):(recoverable?'Serini koruyabilirsin':d?'+'+d.amount+' enerji':'');
  const label=busy?'İşleniyor…':request?'Kontrol ediliyor…':d?.claimed?'Tamam':!d?'Tekrar dene':recoverable?'1. günden yeniden başla':d.unlimited?'Günlük hediyeyi al':'⚡ +'+d.amount+' enerjiyi al';
  panel.innerHTML='<span class="dm-dg-grip"></span><button type="button" class="dm-dg-close" aria-label="Kapat">×</button>'+
- '<div class="dm-dg-content"><div class="dm-dg-hero">'+gift()+'</div><h2 id="dmDailyEnergyTitle">Günlük enerji</h2>'+
+ '<div class="dm-dg-content"><div class="dm-dg-hero">'+(window.dmStudentIntroPapi?.(busy?'dusunme':d?.claimed?'cosku':recoverable?'teselli':'merhaba')||gift())+'</div><h2 id="dmDailyEnergyTitle">Günlük enerji</h2>'+
  (d?'<strong class="dm-dg-amount">'+esc(amount)+'</strong><p class="dm-dg-day">'+day+'. gün'+(recoverable?' tamamlandı':'')+' · 15 günlük döngü</p>':'<p role="status">Hediye yükleniyor…</p>')+
  (d?.claimed&&latestAdded>0?'<p class="dm-dg-balance" role="status">+'+latestAdded+' enerji · Toplam '+esc(d.enerjiKalan)+'</p>':'')+
  (d?'<ol class="dm-dg-days" aria-label="15 günlük ödüller">'+cells+'</ol><p class="dm-dg-caption">'+(d.unlimited?'Sınırsız enerji planında enerji azalmaz. Hediyeyi alarak bugünün kaydını tamamlayabilirsin; enerji bakiyen değişmez.':'Hediye, normal enerji sınırının üzerine eklenir.')+'</p>'+
