@@ -70,7 +70,7 @@
    card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
    if(!card.querySelector('.dmw-art')){
     modal.classList.add('dmw-sheet');
-    const intro=gift?'':window.dmStudentIntroPapi?.('merhaba');
+    const intro=window.dmStudentIntroPapi?.(gift?'cosku':'merhaba');
     if(intro){
      const art=document.createElement('span');art.className='dmw-art dm-route-papi';art.setAttribute('aria-hidden','true');art.innerHTML=intro;card.prepend(art);
     }else{
