@@ -70,7 +70,12 @@
    card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
    if(!card.querySelector('.dmw-art')){
     modal.classList.add('dmw-sheet');
-    const img=new Image();img.className='dmw-art';img.alt='';img.src=gift?'worlds/gift.webp':'worlds/pencil.webp';card.prepend(img);
+    const intro=gift?'':window.dmStudentIntroPapi?.('merhaba');
+    if(intro){
+     const art=document.createElement('span');art.className='dmw-art dm-route-papi';art.setAttribute('aria-hidden','true');art.innerHTML=intro;card.prepend(art);
+    }else{
+     const img=new Image();img.className='dmw-art';img.alt='';img.src=gift?'worlds/gift.webp':'worlds/pencil.webp';card.prepend(img);
+    }
     const close=card.querySelector('[data-back]');close?.style.setProperty('display','grid','important');
    }
    const badge=card.querySelector('.ml-entry-badge'),num=a?.querySelector('.dmw-number')?.textContent;

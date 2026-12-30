@@ -182,6 +182,19 @@
  dialog[open]{animation:dmDetailUp .2s ease-out}
  @keyframes dmDetailUp{from{opacity:.5;translate:0 24px}}
  }
+ .shelf.shelf-launch{padding:7px 10px 12px;border-radius:22px;background:radial-gradient(ellipse at 88% 0,#8856ef,transparent 56%),linear-gradient(145deg,#4722a0,#251452)}
+ .shelf-launch .heading,.shelf-launch .game .title{color:white}
+ .shelf-launch .heading:after{background:#ffffff24;color:#fff}
+ .shelf-launch .heading svg{color:#ffe483}
+ .shelf-launch .tiles .art{box-shadow:0 3px 6px #1708424a;outline:1px solid #ffffff33;outline-offset:-1px}
+ .shelf-launch .game .tag.new{background:linear-gradient(#fff392,#ffca35);color:#391963;font-weight:1000}
+ .filters{border-radius:18px;background:#f2edfc;padding:4px}
+ .filters button:not([aria-pressed=true]){background:transparent;border-color:transparent;color:#453576}
+ .filters button{border-radius:15px}
+ .shelf-daily .heading svg{color:#008c76}
+ .shelf-premium .heading svg{color:#c47c08}
+ dialog[aria-labelledby=gameTitle] .art{background:radial-gradient(ellipse at top,#9d72ff,#391974);display:grid;place-items:center}
+ dialog[aria-labelledby=gameTitle] .art img{max-height:min(32dvh,232px);object-fit:contain}
  </style>
  <main><header><button id="exit" aria-label="Oyunlardan çık" hidden>${svg('close')}</button><h1>Oyunlar</h1><span class="meter energy"></span><span class="meter gold"></span>
  <input type="search" aria-label="Oyun ara" placeholder="Oyun ara" hidden>
