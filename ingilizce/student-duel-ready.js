@@ -8,6 +8,13 @@ function duelReady(game,random=false){
  panel.innerHTML='<button type="button" aria-label="Kapat" class="dr-close">×</button><div class="dr-stage" aria-hidden="true">'+(window.dmStudentIntroPapi?.('havali')||'')+'</div><div class="dr-content"><small></small><h2 id="dmReadyTitle"></h2><p>10 saniyede rakip bulunamazsa Papi ile oynarsın.</p><button class="dr-live" type="button">Rakip ara</button><button class="dr-papi" type="button">Hemen Papi ile oyna</button></div>';
  panel.querySelector('small').textContent=random?'Rastgele seçildi':'Düelloya hazır mısın?';
  panel.querySelector('h2').textContent=game.label;
+ const n=['live','race','sapan','sentence-race','snow','fish','gallop','kafa'].indexOf(game.id);
+ if(n>=0){
+ const info=document.createElement('div');info.className='dm-mode-info';info.textContent=['Doğru cevapla rakibinin canını azalt. Son sorularda denge değişebilir.','Doğru kelimeyi seç, arabanı hızlandır ve bitiş çizgisine ulaş.','Doğru hedefe atış yap. Beş soruda en yüksek puanı topla.','Cümleyi doğru tamamla, pistte hız kazan.','Doğru cevapla kartopu fırlat. Üç hatadan önce öne geç.','Doğru kelimeyi yakala. Üç hata yapmadan puanlarını topla.','Doğru kelimeyi seçerek atını hızlandır. Üç hatada tur biter.','Doğru yanıtlarla gol fırsatı yakala. Süre dolmadan öne geç.'][n];
+ panel.querySelector('h2').after(info);
+ const orb=document.createElement('i');orb.className='dm-pick-art';orb.style.setProperty('--pos',n*100/7+'%');panel.querySelector('.dr-stage').append(orb)
+ }
+ const invite=document.createElement('button');invite.type='button';invite.className='dm-ready-friend';invite.textContent='Arkadaşına meydan oku ›';invite.onclick=()=>run(()=>document.querySelector('#dmDuelHome [data-duel="friend"]')?.click());panel.querySelector('.dr-content').append(invite);
  const modes={live:'classic','sentence-race':'race',snow:'snow',fish:'fish',gallop:'gallop',kafa:'kafa'};
  const bot=game.id==='sapan'&&window.dmSapanDuel?.startPapi?()=>window.dmSapanDuel.startPapi():
   Object.hasOwn(modes,game.id)&&window.dmLiveDuel?.startPapi?()=>{window.dmLiveDuel.startPapi({mode:modes[game.id]})}:null;

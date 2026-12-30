@@ -215,7 +215,7 @@
       const h=await hak(false,urun);
       if(!host.isConnected||owner!==who()||!reklamGosterilsinMi()||!(h.kalan?.[tur]>0)||h.uygun?.[tur]===false||host.querySelector('[data-ios-ad="'+tur+'"]'))return;
       const card=document.createElement('div');card.dataset.iosAd=tur;card.className='dm-ios-ad-offer';
-      const button=document.createElement('button');button.type='button';button.textContent=tur==='enerji'?'🎬 Kısa video izle, +7 enerji':'🎬 Video izle, +100 altın';
+      const button=document.createElement('button');button.type='button';button.textContent=tur==='enerji'?'🎬 Kısa video izle, +7 enerji':'🎬 Video izle, +'+(h.kalan.altin===2?300:400)+' altın';
       const count=document.createElement('small');count.textContent='Bugün kalan: '+h.kalan[tur];card.append(button,count);host.prepend(card);
       button.onclick=async()=>{
         if(busy)return;

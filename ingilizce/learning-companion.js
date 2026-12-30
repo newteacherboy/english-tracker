@@ -260,6 +260,7 @@ function celebrate(period,gold,xp){
  if(!student())return false
  setup()
  const g=periods.indexOf(period)
+ if(window.dmJourney26 && g>=0){window.dmJourney26.tasks(g,gold,xp,()=>{panel?.close()});return true}
  const [label,title,sub,icon]=[
  ['GÜNLÜK PLAN','Planını tamamladın!','Tekrar, bölüm ve diyalog. Üçü de tamam!','task'],
  ['GÜNLÜK GÖREVLER','Günün yıldızı sensin!','Bir bölüm, bir oyun ve üç kelimeyi tamamladın.','medal'],

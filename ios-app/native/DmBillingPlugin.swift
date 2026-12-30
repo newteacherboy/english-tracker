@@ -19,9 +19,11 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "purchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "restore", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "finishCoins", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
+    private static let gold = ["diji_gold_1000","diji_gold_3000","diji_gold_7500"]
     private static let periods = ["aylik", "yillik"]
     private var updates: Task<Void, Never>?
 
@@ -29,7 +31,7 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
         updates = Task.detached { [weak self] in
             for await result in Transaction.updates {
                 guard case .verified(let tx) = result else { continue }
-                await tx.finish()
+                if tx.productType != .consumable { await tx.finish() }
                 self?.notifyListeners("purchase", data: ["purchases": [DmBillingPlugin.describe(tx, jws: result.jwsRepresentation)]])
             }
         }
@@ -56,10 +58,16 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func getProducts(_ call: CAPPluginCall) {
         let ids = (call.getArray("ids", String.self) ?? [])
-        let storeIds = ids.flatMap { id in DmBillingPlugin.periods.map { id + "_" + $0 } }
+        let coins = call.getBool("coins") == true
+        let storeIds = coins ? ids.filter { DmBillingPlugin.gold.contains($0) } : ids.flatMap { id in DmBillingPlugin.periods.map { id + "_" + $0 } }
         Task {
             do {
                 let found = try await Product.products(for: storeIds)
+                if coins {
+                    let rows = found.filter { $0.type == .consumable }.map { ["id": $0.id, "price": $0.displayPrice] }
+                    call.resolve(["products": rows])
+                    return
+                }
                 var byBase: [String: [[String: Any]]] = [:]
                 for p in found {
                     guard let (base, period) = DmBillingPlugin.split(p.id) else { continue }
@@ -80,13 +88,14 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func purchase(_ call: CAPPluginCall) {
         guard let productId = call.getString("productId"), let period = call.getString("basePlanId"),
-              DmBillingPlugin.periods.contains(period) else { call.reject("Geçersiz ürün."); return }
+              (DmBillingPlugin.periods.contains(period) || (period == "coins" && DmBillingPlugin.gold.contains(productId))) else { call.reject("Geçersiz ürün."); return }
         let token = DmBillingPlugin.accountToken(call.getString("accountRef") ?? "")
         Task { @MainActor in
             do {
-                guard let product = try await Product.products(for: [productId + "_" + period]).first else {
+                guard let product = try await Product.products(for: [period == "coins" ? productId : productId + "_" + period]).first else {
                     call.reject("Bu plan şu an App Store'da yok."); return
                 }
+                if period == "coins" && (token == nil || product.type != .consumable) { call.reject("Geçersiz paket.");return }
                 var options: Set<Product.PurchaseOption> = []
                 if let token = token { options.insert(.appAccountToken(token)) }
                 let result: Product.PurchaseResult
@@ -98,7 +107,7 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
                 switch result {
                 case .success(let verification):
                     guard case .verified(let tx) = verification else { call.reject("Satın alma doğrulanamadı."); return }
-                    await tx.finish()
+                    if tx.productType != .consumable { await tx.finish() }
                     call.resolve(["purchases": [DmBillingPlugin.describe(tx, jws: verification.jwsRepresentation)]])
                 case .pending:
                     call.resolve(["purchases": [["products": [productId], "state": "pending"]]])
@@ -113,9 +122,26 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
+    @objc func finishCoins(_ call: CAPPluginCall) {
+        let id = call.getString("transactionId")
+        Task {
+            for await result in Transaction.unfinished {
+                if case .verified(let tx) = result, String(tx.id) == id, DmBillingPlugin.gold.contains(tx.productID) { await tx.finish(); break }
+            }
+            call.resolve()
+        }
+    }
     @objc func restore(_ call: CAPPluginCall) {
         Task {
             var list: [[String: Any]] = []
+            if call.getBool("coins") == true {
+                for await result in Transaction.unfinished {
+                    guard case .verified(let tx) = result, DmBillingPlugin.gold.contains(tx.productID) else { continue }
+                    list.append(DmBillingPlugin.describe(tx, jws: result.jwsRepresentation))
+                }
+                call.resolve(["purchases": list])
+                return
+            }
             for await result in Transaction.currentEntitlements {
                 guard case .verified(let tx) = result, tx.productType == .autoRenewable else { continue }
                 list.append(DmBillingPlugin.describe(tx, jws: result.jwsRepresentation))

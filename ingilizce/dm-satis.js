@@ -16,7 +16,7 @@
     teacher: BASE + 'discovery-assets/ogretmen.webp' };
   const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
   const PACKS = [[5, 350], [10, 600], [15, 850]];
-  const REWARD_ENERGY = 7, REWARD_GOLD = 100;
+  const REWARD_ENERGY = 7, REWARD_GOLD = 300;
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const visible = el => !!el && !el.hidden && el.getClientRects().length > 0 && !el.closest('[inert],[aria-hidden="true"],[data-dm-nav-suspended]');
   const html = s => { const t = D.createElement('template'); t.innerHTML = s.trim(); return t.content.firstElementChild; };
@@ -86,6 +86,8 @@
     W.dmStartSpotlight?.stop?.();
     const now = energy(), cap = capacity(), p = plan(), v = videoState('energy');
     const unlimited = isPremium();
+    if(now===0 && !unlimited && source!=='paketler' && W.dmJourney26 && !W.dmGuestMode && loggedIn() && typeof W.genelEnerjiKalan==='number')return W.dmJourney26.empty(v);
+
     const proLine = canSell() && !unlimited ? (p === 'pro' ? 'Premium Pro ile sınırsız enerji' : 'Pro ile günde 40 enerji') : '';
     const text = v === 'none' ? 'Altınlarınla <b>enerji al</b>, ya da enerjinin yenilenmesini bekle.'
       : `Kısa bir video izle, hemen <b>+${REWARD_ENERGY} enerji</b> kazan ve oyuna devam et.`;
@@ -116,6 +118,8 @@
         <p class="dms-msg" role="status" aria-live="polite"></p>
       </div></div>`);
     const msg = sheet.querySelector('.dms-msg');
+    const mascot=sheet.querySelector('.dms-hero-img'), intro=W.dmStudentIntroPapi?.('merhaba');
+    if(mascot && intro){const wrap=D.createElement('div');wrap.className='dms-hero-img';wrap.innerHTML=intro;mascot.replaceWith(wrap)}
     const later = () => { policy().sheetDismissed(); closeSheet(); };
     sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close],[data-later]')) later(); });
     sheet.querySelector('[data-video]')?.addEventListener('click', async e => {
@@ -215,7 +219,7 @@
   }
   function promoCard(id, kind) {
     if (kind === 'gold') return html(`<div id="${id}" class="dms-promo is-gold" role="group" aria-label="Papi'den altın"><span class="dms-gift" aria-hidden="true">🎁</span>
-      <div class="dms-promo-t"><b>Papi'den +${REWARD_GOLD} altın</b><span>Kısa bir video izle, altını hemen al.</span><span class="dms-promo-msg" role="status"></span></div>
+      <div class="dms-promo-t"><b>Papi ile altın kazan</b><span>Kısa bir video izle, altını hemen al.</span><span class="dms-promo-msg" role="status"></span></div>
       <button type="button" class="dms-promo-go">${ICON_PLAY}İzle</button></div>`);
     return html(`<button type="button" id="${id}" class="dms-promo" aria-label="Papi ile enerji molası"><img class="p" src="${IMG.papi}" alt="">
       <span class="dms-promo-t"><b>Papi ile enerji molası!</b><span>Video izle, +${REWARD_ENERGY} enerji kazan. Altınla enerji de alabilirsin.</span></span>

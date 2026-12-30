@@ -105,7 +105,7 @@ if (!(Capacitor.isNativePlatform() && (platform === 'android' || (ios && Capacit
       if (typeof headerEnerjiGoster === 'function') headerEnerjiGoster(result.energy, Number(window.dmAndroidPlan?.limits?.energyMax || 25));
       if (typeof yo !== 'undefined' && yo) { yo.altin = result.gold; yo.guncelleme = Date.now(); try { localStorage.setItem('ing_yo_' + window.dmAndroidStudentName(), JSON.stringify(yo)); } catch {} }
       if (typeof yoArayuzTazele === 'function') yoArayuzTazele();
-      return { ok: true, message: '+' + result.added + ' ' + noun + ' hesabına eklendi!' };
+      return { ok: true, added:result.added, message: '+' + result.added + ' ' + noun + ' hesabına eklendi!' };
     }
     window.dmAndroidWatchReward = watchReward;
     window.dmWatchShieldAd = () => ads.show('shield');
@@ -113,7 +113,7 @@ if (!(Capacitor.isNativePlatform() && (platform === 'android' || (ios && Capacit
       const button = document.createElement('button');
       button.type = 'button'; button.dataset.dmTestAd = kind;
       button.className = compact ? 'dmu-mini' : 'dmu-video';
-      const offer = kind === 'gold' ? '▶ Video izle, +100 altın' : '▶ Video izle, 7 enerji al';
+      const offer = kind === 'gold' ? '▶ Video izle, altın kazan' : '▶ Video izle, 7 enerji al';
       const label = live ? offer : offer + ' (test)';
       const status = document.createElement('span');
       status.setAttribute('role','status');
