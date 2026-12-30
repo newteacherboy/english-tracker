@@ -132,7 +132,7 @@
  @media(prefers-reduced-motion:no-preference){
   .new:after{animation:launchLight 3.4s ease-in-out infinite}
   .premium svg{animation:crownLight 1.6s ease-in-out infinite alternate}
-  .cards.enter .shelf{animation:shelfUp .32s ease-out}
+
   .game img{transition:transform .22s}
  }
  @media(hover:hover){.game:hover img{transform:scale(1.06)}}
@@ -152,18 +152,36 @@
  .game .tag.new:after,.game .premium svg{animation:none}
  .game .title{color:var(--ink)}
  @container(min-width:680px){.tiles:not(.expanded) .game{width:calc((100% - 4 * var(--tile-gap))/5)}}
- /* Personal game shelf only. Keep searches, filters and game access intact. */
- @media(prefers-reduced-motion:no-preference){
- .game .art,.filters button,header button{transition:transform .16s ease,box-shadow .2s ease}
- .game:active .art,.filters button:active,header button:active{transform:scale(.95)}
- .shelf .game{animation:dmShelfLand .28s ease-out backwards}
- .shelf .game:nth-child(2){animation-delay:45ms}
- .shelf .game:nth-child(3){animation-delay:85ms}
- dialog[open]{animation:dmShelfLand .23s ease-out}
- @keyframes dmShelfLand{from{opacity:.5;translate:0 10px}}
+ /* Mobile student gallery. Keep the real search, access checks and catalog. */
+ header button:not([hidden]){background:#f2eeff;color:#5937aa;border-radius:14px}
+ header button[aria-pressed=true]{background:#6535bc;color:white}
+ .filters{gap:5px;margin-bottom:12px}
+ .filters button{height:clamp(36px,5.4cqh,43px);border-radius:24px;background:#fff;font-weight:850}
+ .filters button[aria-pressed=true]{background:linear-gradient(135deg,#8850e0,#6133b9);box-shadow:0 3px #4e2694;color:white}
+ .cards{gap:12px;padding-bottom:24px}
+ .shelf+.shelf{border:0;padding-top:0}
+ .shelf .heading{min-height:37px;color:#251b49;letter-spacing:-.025em}
+ .shelf .heading:after{background:#f2eeff;color:#6233b1;padding:6px 10px;border-radius:22px}
+ .tiles{padding-bottom:5px;--tile-gap:11px}
+ .game .art{border-radius:18px;box-shadow:0 4px 9px #28136820}
+ .game .title{padding-top:8px;font-weight:850}
+ @container(max-width:540px){
+ .tiles:not(.expanded) .game{width:39%}
+ .tiles:not(.expanded) .game .art{aspect-ratio:1/1}
+ .tiles:not(.expanded) .game .title{font-size:clamp(12px,3.5cqw,15px)}
  }
- .game .art{box-shadow:inset 0 0 0 1px #ffffff42,0 4px 10px #2813681c}
- .filters button[aria-pressed=true]{box-shadow:0 3px 9px #6439be36}
+ dialog[aria-labelledby="gameTitle"]{margin:auto auto 0;width:min(100%,490px);max-width:100%;padding:22px 17px max(20px,env(safe-area-inset-bottom));border-radius:27px 27px 0 0;background:linear-gradient(#f4eeff,#fff 60%);box-shadow:0 -10px 32px #1c104427;overflow-y:auto}
+ dialog[aria-labelledby="gameTitle"]:before{content:'';display:block;width:42px;height:5px;border-radius:8px;background:#c9c0e0;margin:-10px auto 13px}
+ dialog .art{border-radius:18px;max-height:min(32dvh,232px)}
+ dialog .close{top:34px;right:25px;width:40px;height:40px;background:white;color:#251b49}
+ dialog .cta{min-height:50px;background:linear-gradient(#8950e7,#642abe);box-shadow:0 4px #482096;color:white}
+ dialog .like{min-height:46px;margin-top:12px;padding:10px;background:#f1edff;color:#5331aa}
+ @media(prefers-reduced-motion:no-preference){
+ .game .art,.filters button,header button{transition:transform .12s}
+ .game:active .art,.filters button:active,header button:active{transform:scale(.96)}
+ dialog[open]{animation:dmDetailUp .2s ease-out}
+ @keyframes dmDetailUp{from{opacity:.5;translate:0 24px}}
+ }
  </style>
  <main><header><button id="exit" aria-label="Oyunlardan çık" hidden>${svg('close')}</button><h1>Oyunlar</h1><span class="meter energy"></span><span class="meter gold"></span>
  <input type="search" aria-label="Oyun ara" placeholder="Oyun ara" hidden>

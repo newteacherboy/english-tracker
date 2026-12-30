@@ -94,3 +94,24 @@ body .dm-dg-sheet{display:flex;flex-direction:column;max-height:88vh;max-height:
 @keyframes dm-dg-shield-pop{from{opacity:0;transform:translateY(8px) scale(.45)}to{opacity:1;transform:none}}
 @keyframes dm-dg-shield-ring{from{opacity:.15;transform:scale(.6)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.dm-dg-shield-stage::before,.dm-dg-shield-stage::after,.dm-dg-shield-stage svg,.dm-dg-shield-stage i{animation:none}}
+/* Yolum: daily energy. Keep all 15 days, shield controls and claim results. */
+body .dm-dg-layer{background:radial-gradient(ellipse at 50% 20%,#9458df,#432082 54%,#1a1049);align-items:center}
+body .dm-dg-layer .dm-dg-sheet{height:100vh;height:100dvh;max-height:100dvh;width:min(100%,540px);border-radius:0;background:transparent;box-shadow:none;padding-top:max(12px,env(safe-area-inset-top))}
+.dm-dg-layer .dm-dg-grip{visibility:hidden}
+.dm-dg-layer .dm-dg-close{z-index:3;top:max(12px,env(safe-area-inset-top));border-radius:50%;width:44px;height:44px;background:#fff2;color:white}
+.dm-dg-layer .dm-dg-content{color:white;padding:5px 4px 12px}
+.dm-dg-layer .dm-dg-sheet .dm-dg-hero{isolation:isolate;position:relative;width:clamp(106px,21dvh,204px);height:auto;aspect-ratio:10/11;margin:8px auto;filter:drop-shadow(0 9px 14px #23114240)}
+.dm-dg-layer .dm-dg-hero:before{content:"";position:absolute;inset:-22%;z-index:-1;background:repeating-conic-gradient(#fff3bf6e 0deg 9deg,transparent 10deg 25deg);mask-image:radial-gradient(closest-side,#000,transparent)}
+.dm-dg-layer .dm-dg-sheet h2,.dm-dg-layer .dm-dg-sheet .dm-dg-content>p:not(.dm-dg-restart),.dm-dg-layer .dm-dg-sheet .dm-dg-balance{color:#fff}
+.dm-dg-layer .dm-dg-content .dm-dg-amount{color:#ffe58a;font-size:clamp(24px,4dvh,34px)}
+.dm-dg-layer .dm-dg-content .dm-dg-days li.is-today{background:#ffe58c;color:#5b3510;border-color:#ffbf37;box-shadow:0 3px #e49d19}
+.dm-dg-layer .dm-dg-shield{background:white;color:#201547;border-radius:18px;padding:8px}
+.dm-dg-layer .dm-dg-sheet .dm-dg-actions{background:transparent;border:0}
+.dm-dg-layer .dm-dg-actions .dm-dg-error{color:#fff;background:#7f193b;border-radius:12px;padding:8px}
+body .dm-dg-layer .dm-dg-sheet .dm-dg-actions .dm-dg-claim{background:linear-gradient(#ffef98,#ffc331);color:#2b1749;border-color:#ffd143;box-shadow:0 4px #c97f00}
+@media(prefers-reduced-motion:no-preference){
+ .dm-dg-layer .dm-dg-hero:before{animation:dmGiftSpin 22s linear infinite}
+ .dm-dg-layer .dm-dg-celebrate .dmp{animation:dmGiftPrize .68s ease-out}
+}
+@keyframes dmGiftPrize{0%{scale:.85}60%{scale:1.06}100%{scale:1}}
+@keyframes dmGiftSpin{to{rotate:360deg}}
