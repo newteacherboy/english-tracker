@@ -230,3 +230,9 @@ html.dm-teacher-portal body[data-tp-game-open] #tpTeacherDock#tpTeacherDock#tpTe
 html.dm-teacher-portal body[data-tp-game-open] #tpTeacherDock[data-studio-dock]>button[data-studio-target]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;background:white!important;color:#241747!important;min-width:0!important;font:700 10px/1.1 DMStudio,system-ui!important;padding:2px!important}
 html.dm-teacher-portal body[data-tp-game-open] #tpTeacherDock[data-studio-dock]>button:not([data-studio-target]){display:none!important}
 html.dm-teacher-portal body[data-tp-game-open] .dm-vp-root{bottom:var(--dc-bottom,80px)!important;max-height:calc(100dvh - var(--dc-bottom,80px))!important}
+/* Homework owns a mirrored dock and guards against leaving a pending send. */
+html.dm-teacher-portal body:has(#odModal[data-teacher-page][style*="display: flex"]>nav[data-studio-dock]) #tpTeacherDock#tpTeacherDock#tpTeacherDock[data-studio-dock]{z-index:2147483640!important}
+html.dm-teacher-portal #odModal[data-teacher-page]>nav[data-studio-dock]{background:white;color:#241747;grid-template-columns:repeat(7,minmax(0,1fr))}
+html.dm-teacher-portal #odModal[data-teacher-page]>nav[data-studio-dock] button:not([data-studio-target]){display:none!important}
+html.dm-teacher-portal #odModal[data-teacher-page]>nav[data-studio-dock] button.active{background:#efe8ff;color:#5b23c5}
+html.dm-teacher-portal body #tpTeacherDock[data-studio-dock] button[data-studio-target] .tp-dock-label{white-space:normal;overflow-wrap:normal;line-height:1.06}

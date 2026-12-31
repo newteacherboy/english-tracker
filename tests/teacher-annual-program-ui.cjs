@@ -17,9 +17,19 @@ const {chromium}=require('playwright');
     document.querySelector('dialog').showModal();
     await window.DMAnnualPlansStudio(document.querySelector('#fixture'),{account:'test-teacher',isOwner:()=>true,onBack:()=>{},request:async(op,payload)=>{if(op==='save'){window.savedPrefs=JSON.parse(JSON.stringify(payload));window.saves.push(window.savedPrefs)}return {ok:true,prefs:JSON.parse(JSON.stringify(window.savedPrefs))}}});
    });
+   await page.evaluate(()=>{
+    const nav=document.querySelector('nav[data-dynamic-dock]');
+    for(const label of ['classes','students','lessons','exams','annual-plans','menu']){
+      const b=document.createElement('button');b.dataset.studioTarget=label;b.textContent=label==='annual-plans'?'Yıllık Planlar':label;nav.append(b);
+    }
+   });
    const dock=page.locator('nav[data-dynamic-dock]');
    const checkDock=async()=>{
     assert(await dock.isVisible());
+    assert(await dock.evaluate(nav=>[...nav.children].every(b=>{
+     const r=b.getBoundingClientRect();
+     return r.width>0&&r.height>0&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    })));
     const box=await dock.boundingBox();
     assert(Math.abs(box.y+box.height-viewport.height)<2);
     assert((await page.locator('#nav').boundingBox()).y<box.y);
@@ -27,6 +37,9 @@ const {chromium}=require('playwright');
    await checkDock();
    assert.equal(await page.locator('#nav button').count(),3);
    assert.equal(await page.getByRole('button',{name:'Planlarım',exact:true}).count(),0);
+   await page.locator('#nav [data-tab="calendar"]').click();
+   await checkDock();
+   await page.locator('#nav [data-tab="goals"]').click();
    await page.getByRole('button',{name:'5. sınıf',exact:true}).click();
    await page.locator('#options button').first().click();
    await checkDock();

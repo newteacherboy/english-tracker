@@ -292,7 +292,7 @@
   pendingAnnual=false;
   window.dmOpenAnnualPlans();
  }
- Promise.resolve(push.addListener('pushNotificationActionPerformed',event=>{
+ Promise.resolve().then(()=>push.addListener?.('pushNotificationActionPerformed',event=>{
   if(event?.notification?.data?.tab!=='annual-plans')return;
   pendingAnnual=true;openAnnual();
  })).catch(()=>{});

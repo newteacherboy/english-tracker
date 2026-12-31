@@ -6,7 +6,7 @@ export function validToken(t) {
   return typeof t === 'string' && t.length >= 20 && t.length <= 4096 && /^[A-Za-z0-9_:\-.]+$/.test(t);
 }
 // FCM HTTP v1 mesajı. Uygulama içi yönlendirme için yalnız izinli sekme adları.
-const TABS = ['duello', 'parkur', 'oyunlar', 'magaza', 'derscalis', 'arkadaslar', 'profil', 'gorev'];
+const TABS = ['duello', 'parkur', 'oyunlar', 'magaza', 'derscalis', 'arkadaslar', 'profil', 'gorev', 'annual-plans'];
 /** @param {string} token @param {{title: string, body: string, tab?: string, ttl?: number, duelId?: string, assignmentId?: string}} options */
 export function fcmMessage(token, { title, body, tab, ttl, duelId, assignmentId }) {
   const data = { kaynak: 'dm' };
