@@ -419,7 +419,7 @@
     const labels={hafta:'Bu haftaki',ay:'Son 30 gündeki',tum:'Son 1 yıldaki'};
     alan.innerHTML=`<div class="bd-aralik" role="group" aria-label="Etkinlik dönemi">${[['hafta','Bu Hafta'],['ay','Son 30 Gün'],['tum','Son 1 Yıl']].map(([k,ad])=>`<button type="button" data-aralik="${k}" aria-pressed="${k===aralik}">${ad}</button>`).join('')}</div>
       ${istat?'':`<p class="bd-not" role="status">${istatYukleniyor?'Etkinlikler yükleniyor…':'Etkinlik verileri alınamadı.'}</p>`}
-      <section class="bd-progress-hero"><span aria-hidden="true">🎯</span><div><b>${istat?sayi(t.parkur)+' parkur · '+sayi(t.aktif)+' aktif gün':'Çalışmaların yükleniyor'}</b><small>${labels[aralik]} etkinliklerin</small></div><img src="papi-variants-v1/read.svg" alt="" onerror="this.hidden=true"></section>
+      <section class="bd-progress-hero"><span aria-hidden="true">🎯</span><div><b>${istat?sayi(t.parkur)+' parkur · '+sayi(t.aktif)+' aktif gün':'Çalışmaların yükleniyor'}</b><small>${labels[aralik]} etkinliklerin</small></div><img src="profile68-assets/papi-intro.svg" alt="" onerror="this.hidden=true"></section>
       <section class="bd-skills"><div class="bd-skill-heading"><h2>Öğrenme becerilerim</h2><button type="button" data-progress-help aria-label="Veriler nasıl hesaplanıyor?">?</button></div><p>Hikâye ve tekrar sorularıyla gelişir.</p>
       <div class="bd-skill-list">${beceriler?beceriSatir('Okuma','📖',beceriler.skills.reading?.correct,beceriler.skills.reading?.total)+beceriSatir('Dinleme','🎧',beceriler.skills.listening?.correct,beceriler.skills.listening?.total)+beceriSatir('Yazma','✍️',beceriler.skills.writing?.correct,beceriler.skills.writing?.total)+beceriSatir('Kelime tekrarı','Aa',beceriler.review.correct,beceriler.review.attempts):`<p class="bd-not" role="status">${beceriHata?'Beceri verileri alınamadı.':'Becerilerin yükleniyor…'}</p>${beceriHata?'<button type="button" class="bd-skill-retry">Tekrar dene</button>':''}`}</div>
       <small class="bd-skill-scope">Hikâyeler: son 100 çalışma · Kelime: tüm tekrarlar. Dönem filtresi etkinliklere uygulanır.</small>
@@ -447,6 +447,15 @@
   function rozetCiz(){
     rozetleriKontrolEt();renderMuseum();if(!istat)istatGetir();
   }
+  function p68BadgeDetail(r,has,secret,progressText,focus){
+    const dialog=document.createElement('dialog');dialog.className='p68-badge-dialog';dialog.setAttribute('aria-label','Başarı ayrıntısı');
+    const title=secret?'Gizli başarı':r.ad, condition=secret?'Bu sürprizin koşulu kazandığında açılacak.':r.kosul;
+    dialog.innerHTML='<section class="p68-badge-card"><header><h2>Başarı ayrıntısı</h2><button type="button" data-close aria-label="Kapat">×</button></header><div class="p68-badge-hero"><span class="p68-stars" aria-hidden="true">✦　✧　✦</span><img class="p68-badge-art" src="'+(secret?'profile68-assets/papi-intro.svg':kac(r.resim))+'" alt=""><h2>'+kac(title)+'</h2><p>'+kac(condition)+'</p><strong>'+kac(has?'✓ Kazanıldı':progressText||'Henüz kilitli')+'</strong></div>'+(has?'<button type="button" class="p68-gold" data-replay>Kutlamayı izle</button>':'')+'<button type="button" class="p68-soft" data-close>Başarı Müzeme dön</button></section>';
+    const dismiss=()=>{dialog.remove();if(focus?.isConnected)focus.focus({preventScroll:true})};
+    dialog.addEventListener('cancel',e=>{e.preventDefault();dismiss()});dialog.querySelectorAll('[data-close]').forEach(b=>b.onclick=dismiss);
+    dialog.querySelector('[data-replay]')?.addEventListener('click',()=>{dismiss();showMuseum([r])});
+    document.body.append(dialog);if(dialog.showModal)dialog.showModal();else dialog.open=true;
+  }
   function renderMuseum(){
     const parent=$('bdRozet');if(!parent)return;
     if(!rozetKisi){parent.textContent='Başarıların için kişisel hesabını aç.';return}
@@ -471,8 +480,7 @@
       if(b.dataset.cat!=null){tabMu=+b.dataset.cat;filterMu=0;renderMuseum();return}
       if(b.dataset.filter!=null){filterMu=+b.dataset.filter;renderMuseum();return}
       const r=ROZETLER[+b.dataset.play];if(!r||!items.includes(r))return;
-      if(earned(r)){showMuseum([r]);return}
-      const note=parent.querySelector('.muNote');b.after(note);note.textContent=r.hidden?'Bu sürprizin koşulu kazandığında açılacak.':r.kosul+' '+progress(r);note.scrollIntoView({block:'nearest'})
+      p68BadgeDetail(r,earned(r),!earned(r)&&r.hidden,progress(r),b);
     }
   }
   /* ------------------------------------------------------------------ Karakter */
@@ -494,3 +502,4 @@
   for(const name of ['dm:login','dm:state','dm:member-status'])document.addEventListener(name,()=>{rozetleriKontrolEt();});
   setInterval(()=>{if(document.hidden||!rozetOturumu())return;if(!istat)istatGetir();rozetleriKontrolEt();rozetKutla();},1000);
 })();
+
