@@ -132,7 +132,7 @@
   }
   // Player sheet: the explicit challenge action hands off to the existing duel game chooser.
   let playerSheet=null;
-  function closePlayerSheet(){if(playerSheet?.open)playerSheet.close();else playerSheet?.remove();playerSheet=null;}
+  function closePlayerSheet(){playerSheet?.dmDismiss?.(false);}
   document.addEventListener('click',event=>{
     const anchor=event.target.closest?.('#dmDuelHome [data-rank-player]');
     if(!anchor||$('dmDuelHome')?.hidden||duelRank.session!==rankSession()||!rankSession())return;
@@ -143,13 +143,22 @@
     const box=document.createElement('dialog');box.className='dm-duel-player-sheet';box.setAttribute('aria-label','Oyuncu kartı');
     box.innerHTML=`<div class="dm-d6-sheet-shell"><header><h2>Oyuncu kartı</h2><button type="button" data-player-close aria-label="Kapat">×</button></header><div class="dm-d6-rays dm-d6-player-hero">${avatar(name,44)}<b>${esc(name)}</b><small>${xp(player.place)}. sıra · ${xp(player.duel_xp)} XP</small></div>${self?'':'<button type="button" class="dm-d6-gold" data-challenge>⚔ Meydan oku</button>'}<button type="button" class="dm-d6-link" data-all-rank>Tüm sıralamayı aç</button></div>`;
     playerSheet=box;document.body.append(box);
-    box.addEventListener('close',()=>{if(playerSheet===box)playerSheet=null;window.dmViewHistory?.leave?.(box);box.remove();if(anchor.isConnected)anchor.focus({preventScroll:true});},{once:true});
-    box.addEventListener('click',e=>{if(e.target===box)box.close();});
-    box.querySelector('[data-player-close]').onclick=()=>box.close();
-    box.querySelector('[data-all-rank]').onclick=()=>{box.close();if(!$('dmDuelRanking'))window.dmDuelRankingOpen?.(anchor);};
+    let dismissed=false;
+    function dismiss(restore=true){
+      if(dismissed)return;dismissed=true;
+      if(playerSheet===box)playerSheet=null;
+      if(box.open)box.close();
+      window.dmViewHistory?.leave?.(box);box.remove();
+      if(restore&&anchor.isConnected)anchor.focus({preventScroll:true});
+    }
+    box.dmDismiss=dismiss;
+    box.addEventListener('close',()=>dismiss(),{once:true});
+    box.addEventListener('click',e=>{if(e.target===box)dismiss();});
+    box.querySelector('[data-player-close]').onclick=()=>dismiss();
+    box.querySelector('[data-all-rank]').onclick=()=>{dismiss(false);if(!$('dmDuelRanking'))window.dmDuelRankingOpen?.(anchor);else if(anchor.isConnected)anchor.focus({preventScroll:true});};
     const challenge=box.querySelector('[data-challenge]');
-    if(challenge){challenge.disabled=typeof window.dmWordRace?.chooseTarget!=='function';challenge.onclick=()=>{if(session!==rankSession()||norm(name)===norm(who()))return box.close();challenge.disabled=true;box.close();void window.dmWordRace.chooseTarget(name);};}
-    box.showModal();window.dmViewHistory?.track?.(box,{close:()=>box.close()});
+    if(challenge){challenge.disabled=typeof window.dmWordRace?.chooseTarget!=='function';challenge.onclick=()=>{if(session!==rankSession()||norm(name)===norm(who()))return dismiss(false);challenge.disabled=true;dismiss(false);void window.dmWordRace.chooseTarget(name);};}
+    box.showModal();window.dmViewHistory?.track?.(box,{close:()=>dismiss()});
   });
   for(const event of ['dm:logout','dm:login','dm:duel-home-close'])document.addEventListener(event,closePlayerSheet);
   async function loadDuelRanking(force=false) {
