@@ -80,3 +80,10 @@ html body #tab-dunya#tab-dunya.active .dm-parkur-wallet.dm-unified-wallet.dm-pap
 
 .dm-matchboard.dm-mb-v3 .dm-mb-fighter .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
 #dmDuelHome .dv-fighter.dv-red .dv-float>img,.dm-matchboard.dm-mb-v3 .dv-red .dv-float>img{scale:-1 1}
+@layer bilgiIslands {
+ @media(max-width:380px){
+  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26)>button[data-pw]:not([hidden]){padding-inline:4px!important;gap:3px!important}
+  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26) [data-pw-value]{font-size:13px!important}
+  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26)>button.dm-vault26{box-sizing:border-box!important;width:38px!important;padding:2px!important}
+ }
+}
