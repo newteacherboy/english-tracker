@@ -359,3 +359,11 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-p
 
 /* Keep the nested player-card heading readable over the white sheet. */
 body dialog.dm-duel-player-sheet .dm-d6-sheet-shell header h2{color:#231643!important;-webkit-text-fill-color:#231643!important;text-shadow:none!important;font-weight:950!important}
+
+/* Keep the stop's name and theme in a continuous, full-width hero. */
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-pop.dmw-sheet .ml-entry-card:has(.dm-route-papi)>h2{
+ padding-right:clamp(88px,26vw,115px)!important;font-size:clamp(19px,5.6vw,26px)!important;word-break:normal!important;overflow-wrap:normal!important;min-height:72px!important;border-radius:19px 19px 0 0!important;border:0!important;margin-bottom:0!important;
+}
+html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-pop.dmw-sheet .ml-entry-card:has(.dm-route-papi)>.ml-entry-theme{
+ padding-right:clamp(88px,26vw,115px)!important;border-radius:0 0 19px 19px!important;border:0!important;margin-top:0!important;
+}

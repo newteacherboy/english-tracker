@@ -210,11 +210,14 @@ function commitAll(){
 function inbox(){
  const host=layer.firstElementChild;
  if(!host.shadowRoot){
-  host.attachShadow({mode:'open'}).innerHTML='<style>'+inboxStyle+radarStyle+'</style><main></main><dialog></dialog><div role="status" id="toast" hidden></div>';
+  host.attachShadow({mode:'open'}).innerHTML='<style>'+inboxStyle+radarStyle+preferenceStyle+'</style><main></main><dialog></dialog><div role="status" id="toast" hidden></div>';
   host.shadowRoot.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    const {a,f,i}=b.dataset;
    if(a==='home')close();
+   if(a==='prefs'){prefsOpen=true;host.scrollTop=0;render();host.shadowRoot.querySelector('[data-a="prefs-back"]')?.focus({preventScroll:true})}
+   if(a==='prefs-back'){prefsOpen=false;filter='Tümü';host.scrollTop=0;render();host.shadowRoot.querySelector('[data-a="prefs"]')?.focus({preventScroll:true})}
+   if(a==='pref'){const key=b.dataset.key;if(!preferenceGroups.some(g=>g[0]===key))return;const p=readPreferences();p[key]=p[key]===false;try{localStorage.setItem(preferenceKey(),JSON.stringify(p))}catch{return}b.setAttribute('aria-checked',String(p[key]!==false));b.querySelector('.pref-state').textContent=p[key]!==false?'Açık':'Kapalı';}
    if(a==='filter'){filter=f;host.scrollTop=0;render();host.shadowRoot.querySelector('.active')?.scrollIntoView({block:'nearest',inline:'nearest'})}
    if(a==='retry')refresh(true);
    if(a==='all'){
@@ -227,7 +230,9 @@ function inbox(){
   });
  }
  const app=host.shadowRoot.querySelector('main'),top=host.scrollTop,role=false;
- const rows=()=>items.map(inboxRow),count=()=>queued?0:unread;
+ if(prefsOpen){renderPreferences(host,app);return}
+ app.classList.remove('prefs-view');
+ const prefs=readPreferences(),rows=()=>items.map(inboxRow).filter(n=>visibleNotice(n.item,prefs)),count=()=>queued?0:rows().filter(n=>!n.read).length;
  const unreadCount=count(),tabs=['Tümü','Okunmamış',...new Set(rows().map(n=>n.cat))],left=app.querySelector('.tabs')?.scrollLeft||0
  const list=rows().filter(n=>filter==='Tümü'||filter==='Okunmamış'&&!n.read||filter===n.cat)
  let body='',lastDay=''
@@ -235,7 +240,8 @@ function inbox(){
  if(n.day!==lastDay){lastDay=n.day;body+='<div class="group"><h2>'+lastDay+'</h2><small>'+list.filter(x=>x.day===lastDay).length+' bildirim</small></div>'}
  body+='<button class="row '+(n.read?'':'new')+'" data-a="item" data-i="'+n.id+'" style="--accent:'+shapes[n.k][1]+'">'+tile(n.k)+'<span class="msg"><span class="line"><strong>'+n.title+'</strong><time>'+n.time+'</time></span><span class="body">'+n.msg+'</span><span class="tag">'+n.cat+'</span></span></button>'
  }
- app.innerHTML='<header class="bar"><button class="icon" data-a="home" aria-label="Geri">'+line('M39 13 20 32l19 19')+'</button><h1><span class="inbox-radar" aria-hidden="true"></span>Bildirimler</h1><button class="mark" aria-label="Tümünü okundu işaretle" data-a="all" '+(!unreadCount?'disabled':'')+'>'+line('M3 32 15 44 40 17M25 39l7 7 28-29')+(unreadCount?'Tümünü oku':'Okundu')+'</button></header><section class="banner"><div class="intro"><b>'+(unreadCount?unreadCount+' yeni bildirimin var!':'Hepsini okudun!')+'</b><p>'+(unreadCount?(role?'Sınıfından ve ödevlerinden haberler var.':'Papi senin için haberleri topladı.'):'Yeni haberler gelince burada göreceksin.')+'</p></div><i class="spark">✦</i><i class="spark s2">✦</i><i class="spark s3">✦</i><div class="mascot">'+papi()+'<div class="envelope">'+svg(shapes.mail[2])+'</div></div></section><nav class="tabs" aria-label="Bildirim filtreleri">'+tabs.map(t=>'<button data-a="filter" data-f="'+t+'" aria-pressed="'+(filter===t)+'" class="'+(filter===t?'active':'')+'">'+t+(t==='Okunmamış'&&unreadCount?'<span>'+unreadCount+'</span>':'')+'</button>').join('')+'</nav>'+(body||'<div class="empty">'+tile('mail')+'<h2>'+(filter==='Tümü'?'Henüz bildirimin yok.':'Bu filtrede bildirim yok.')+'</h2><button class="secondary" data-a="filter" data-f="Tümü">Tüm bildirimleri gör</button></div>')
+ app.innerHTML='<header class="bar"><button class="icon" data-a="home" aria-label="Geri">'+line('M39 13 20 32l19 19')+'</button><h1><span class="inbox-radar" aria-hidden="true"></span>Bildirimler</h1><button class="mark" aria-label="Tümünü okundu işaretle" data-a="all" '+(!unreadCount?'disabled':'')+'>'+line('M3 32 15 44 40 17M25 39l7 7 28-29')+(unreadCount?'Tümünü oku':'Okundu')+'</button></header><section class="banner"><div class="intro"><b>'+(unreadCount?unreadCount+' yeni bildirimin var!':'Hepsini okudun!')+'</b><p>'+(unreadCount?(role?'Sınıfından ve ödevlerinden haberler var.':'Papi senin için haberleri topladı.'):'Yeni haberler gelince burada göreceksin.')+'</p></div><i class="spark">✦</i><i class="spark s2">✦</i><i class="spark s3">✦</i><div class="mascot"><img class="inbox-login-papi" src="papi-loading.webp" alt="">'+''+'<div class="envelope">'+svg(shapes.mail[2])+'</div></div></section><nav class="tabs" aria-label="Bildirim filtreleri">'+tabs.map(t=>'<button data-a="filter" data-f="'+t+'" aria-pressed="'+(filter===t)+'" class="'+(filter===t?'active':'')+'">'+t+(t==='Okunmamış'&&unreadCount?'<span>'+unreadCount+'</span>':'')+'</button>').join('')+'</nav>'+(body||'<div class="empty">'+tile('mail')+'<h2>'+(filter==='Tümü'?'Henüz bildirimin yok.':'Bu filtrede bildirim yok.')+'</h2><button class="secondary" data-a="filter" data-f="Tümü">Tüm bildirimleri gör</button></div>')
+ app.querySelector('.banner')?.insertAdjacentHTML('afterend','<button class="pref-entry" data-a="prefs"><span class="pref-symbol">⚙</span><span>Bildirim tercihleri</span><span class="pref-chevron">›</span></button>');
  app.querySelector('.tabs').scrollLeft=left;
  host.scrollTop=top;
  if(failed||!last){
@@ -274,36 +280,22 @@ const preferenceGroups=[
 const preferenceKey=()=> 'dm_inbox_display_v1:'+owner.toLocaleLowerCase('tr');
 function readPreferences(){try{return JSON.parse(localStorage.getItem(preferenceKey())||'{}')||{}}catch{return {}}}
 function visibleNotice(n,p){const group=preferenceGroups.find(g=>g[2].includes(n.tur));return !group||p[group[0]]!==false;}
-function parkurSheet(){
- const panel=layer.firstElementChild,prev=panel.querySelector('.dm-center-list')?.scrollTop||0,p=readPreferences();
- panel.replaceChildren();panel.classList.add('dm-route-inbox');panel.setAttribute('aria-label',prefsOpen?'Bildirim tercihleri':'Bildirimler');
- const head=el('header','dm-route-inbox-head'),x=button('×',()=>close());x.setAttribute('aria-label','Kapat');
- if(prefsOpen){const back=button('‹',()=>{prefsOpen=false;render()});back.setAttribute('aria-label','Geri');head.append(back);}
- head.append(el('h2','',prefsOpen?'Bildirim tercihleri':'Bildirimler'),x);panel.append(head);
- const list=el('div','dm-center-list dm-route-notice-list');
- if(prefsOpen){
-  for(const [key,title] of preferenceGroups){
-   const b=button('',()=>{const next=readPreferences();next[key]=next[key]===false;try{localStorage.setItem(preferenceKey(),JSON.stringify(next))}catch{return}render();panel.querySelector('[data-pref="'+key+'"]')?.focus();});
-   b.className='dm-route-notice';b.dataset.pref=key;b.setAttribute('role','switch');b.setAttribute('aria-checked',String(p[key]!==false));
-   const icon=el('span','dm-route-notice-icon');icon.innerHTML=notificationIcon('duyuru');
-   b.append(icon,el('b','',title),el('span','dm-route-switch '+(p[key]!==false?'on':''),p[key]!==false?'Açık':'Kapalı'));list.append(b);
-  }
-  panel.append(list,el('p','dm-route-note','Tercihler bu cihazdaki uygulama içi listeyi filtreler. Telefonun anlık bildirim izinlerini değiştirmez.'));
- }else{
-  const tabs=el('nav','dm-route-notice-tabs');
-  for(const name of ['Tümü','Okunmamış','Ödüller','Sosyal','Görevler','Ligler','Duyurular']){const b=button(name,()=>{filter=name;render()});b.setAttribute('aria-pressed',String(filter===name));tabs.append(b)}
-  panel.append(tabs,list);
-  const rows=items.filter(n=>visibleNotice(n,p)).filter(n=>{const r=inboxRow(n,0);return filter==='Tümü'||filter==='Okunmamış'&&!n.okundu||filter==='Görevler'&&r.cat==='Ödevler ve görevler'||r.cat===filter;});
-  for(const n of rows){const b=button('',()=>choose(n));b.className='dm-route-notice';const icon=el('span','dm-route-notice-icon');icon.innerHTML=notificationIcon(n.tur);const label=el('span','dm-route-notice-copy');label.append(el('b','',headline(n)),el('small','',summary(n)));b.append(icon,label);if(!n.okundu)b.append(el('i','dm-route-notice-dot'));list.append(b)}
-  if(!rows.length)list.append(el('p','dm-route-note',failed?'Bildirimler yüklenemedi.':last?'Bu kategoride bildirim yok.':'Yükleniyor…'));
-  if(failed)list.append(button('Tekrar dene',()=>refresh(true)));
-  const all=button('✓ Tümünü okundu işaretle',()=>mark('read_all'));all.className='dm-route-notice-link';all.disabled=!unread;
-  const prefs=button('Bildirim tercihleri',()=>{prefsOpen=true;render()});prefs.className='dm-route-notice-link';panel.append(all,prefs);
- }
- list.scrollTop=prev;
+const preferenceStyle=`
+.inbox-login-papi{display:block;width:100%;height:auto;object-fit:contain}.pref-entry{display:flex;align-items:center;text-align:left;gap:10px;width:100%;padding:10px 12px;margin:12px 0 0;border:1px solid #e4def0;background:#faf8ff;color:#5431ac;border-radius:15px;min-height:48px}.pref-symbol{display:grid;place-items:center;border-radius:12px;background:#eee7fc;color:#6536bc;width:34px;height:34px;flex:none;font-size:20px}.pref-chevron{margin-left:auto;font-size:23px}.prefs-view{min-height:100%;padding:0 14px max(18px,env(safe-area-inset-bottom));background:#faf8fe}.pref-head{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:42px minmax(0,1fr) 42px;align-items:center;gap:7px;padding:calc(max(env(safe-area-inset-top,0px),var(--dm-top,0px)) + 10px) 0 12px;background:#faf8fe;border-bottom:1px solid #eee8f5}.pref-head h1{font-size:clamp(17px,5vw,23px);text-align:center;margin:0;line-height:1.2}.pref-head .icon{background:#efe9fa;border:0;box-shadow:none;font-size:24px}.pref-intro{margin:14px 0;font-size:14px;font-weight:650;line-height:1.45;color:#655a7d}.pref-section{font-size:13px;color:#725ca0;margin:17px 3px 9px;font-weight:850}.pref-option{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:white;border:1px solid #e8e2f2;border-radius:17px;padding:11px;min-height:58px;margin-bottom:9px;box-shadow:0 2px #eee9f5}.pref-option b{flex:1;min-width:0;font-size:15px;line-height:1.28;overflow-wrap:normal}.pref-option .pref-state{flex:none;font-size:12px;color:#74648d;background:#eee9f8;border-radius:18px;padding:7px 9px}.pref-option[aria-checked=true] .pref-state{color:#087e67;background:#d6f8eb}.pref-toggle{width:35px;height:21px;border-radius:20px;background:#d8d1e6;position:relative;flex:none}.pref-toggle:after{content:'';position:absolute;width:15px;height:15px;background:white;top:3px;left:3px;border-radius:50%;box-shadow:0 1px 3px #34146135}.pref-option[aria-checked=true] .pref-toggle{background:#1fba91}.pref-option[aria-checked=true] .pref-toggle:after{left:17px}.pref-note{font-size:13px;line-height:1.45;padding:13px;background:#eee9fa;color:#5b4e78;border-radius:14px;margin:14px 0 0}.prefs-view .pref-symbol{font-size:19px}@media(max-width:350px){.pref-option{gap:7px;padding:9px}.pref-option b{font-size:14px}.pref-state{display:none}}
+`;
+function renderPreferences(host,app){
+ const p=readPreferences(),scroll=host.scrollTop;
+ app.classList.add('prefs-view');
+ app.innerHTML='<header class="pref-head"><button class="icon" data-a="prefs-back" aria-label="Geri">‹</button><h1>Bildirim tercihleri</h1><button class="icon" data-a="home" aria-label="Kapat">×</button></header><p class="pref-intro">Hangi bildirimleri görmek istediğini seç.</p>';
+ const symbols=['🎁','⚡','🧰','🏅','✓','⏰','📖','👥','✉','⚔','🎮','🛡','🏆','📚','🏫','★','🔔'];
+ preferenceGroups.forEach(([key,title],i)=>{
+  if([0,5,6,10,13,15].includes(i))app.append(el('h2','pref-section',({0:'Ödüller ve ilerleme',5:'Hatırlatmalar',6:'Sosyal',10:'Oyunlar ve takımlar',13:'Eğitim',15:'Üyelik ve duyurular'})[i]));
+  const b=el('button','pref-option');b.type='button';b.dataset.a='pref';b.dataset.key=key;b.setAttribute('role','switch');b.setAttribute('aria-checked',String(p[key]!==false));b.append(el('span','pref-symbol',symbols[i]),el('b','',title),el('span','pref-state',p[key]!==false?'Açık':'Kapalı'),el('span','pref-toggle'));app.append(b);
+ });
+ app.append(el('p','pref-note','Bu tercihler cihazdaki uygulama içi bildirim listesini filtreler. Telefonun anlık bildirim izinlerini değiştirmez.'));host.scrollTop=scroll;
 }
 function render(){
- if(layer&&!history)return parkurInbox?parkurSheet():inbox();
+ if(layer&&!history)return inbox();
  if(!layer)return;
  const panel=layer.firstElementChild,previous=panel.querySelector('.dm-center-list')?.scrollTop||0;
  panel.replaceChildren();
@@ -460,7 +452,7 @@ function open(anchor=bell,duelHistory=false){
  reset();if(!owner)return;
  if(layer&&trigger===anchor){if(history||duelHistory)close();return;}
  if(layer)close(false);
- trigger=anchor;history=duelHistory;parkurInbox=!history&&!!document.getElementById("tab-dunya")?.classList.contains("active");prefsOpen=false;
+ trigger=anchor;history=duelHistory;parkurInbox=false;prefsOpen=false;
  layer=el('div','dm-center-layer');const panel=el('section','dm-center-panel');
  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',history?'Geçmiş Düellolar':'Bildirimler');
  filter='Tümü';duelFilter='all';
@@ -468,7 +460,7 @@ function open(anchor=bell,duelHistory=false){
  if(parkurInbox)layer.classList.add('dm-route-inbox-layer');
  if(!history&&!parkurInbox){
  panel.className='dm-inbox-v2';panel.style.cssText='display:block;width:100%;height:100%;margin:0;padding:0;background:white;overflow:auto;overscroll-behavior:contain';
- if(window.webkit?.messageHandlers||window.Capacitor?.isNativePlatform?.())panel.style.setProperty('--dm-top','52px');
+ if(/iPhone|iPad|iPod/.test(navigator.userAgent)||window.webkit?.messageHandlers||window.Capacitor?.isNativePlatform?.())panel.style.setProperty('--dm-top','54px');
  }
  layer.append(panel);layer.addEventListener('pointerdown',e=>{if(e.target===layer)close();});
  document.body.append(layer);anchor.setAttribute('aria-expanded','true');render();(panel.shadowRoot?.querySelector('.icon')||panel.querySelector('.dm-center-close'))?.focus({preventScroll:true});
