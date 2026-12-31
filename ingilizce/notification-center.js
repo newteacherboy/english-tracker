@@ -5,7 +5,7 @@ const token=()=>localStorage.getItem('ing_token')||'';
 const eligible=()=>!!who()&&!['teacher','dijimedu_demo'].includes(who().toLowerCase())&&!window.dmGuestMode&&!window.dmTeacherPortalMode&&!window.siniftaOynananOgrenci;
 const bell=document.createElement('button');bell.type='button';bell.className='dm-center-bell';bell.setAttribute('aria-label','Bildirimler');bell.setAttribute('aria-haspopup','dialog');bell.setAttribute('aria-expanded','false');bell.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 8.5-3 9.5h18c0-1-3-2.5-3-9.5Z"/><path d="M10 21h4"/></svg><span class="dm-center-count" hidden></span>';
 let owner='',session='',items=[],unread=0,layer=null,trigger=null,secondary=null,history=false,last=0,pending=null,serial=0,failed=false;
-let duelFilter='all';
+let duelFilter='all',parkurInbox=false,prefsOpen=false;
 let homeworkNotice=null,homeworkShown=false,homeworkReceipts=[],savingReceipt=false;
 function clearHomeworkNotice(){
  homeworkNotice?.remove();homeworkNotice=null;homeworkShown=false;homeworkReceipts=[];savingReceipt=false;
@@ -269,8 +269,41 @@ function openMessage(host,n){
  box.showModal();
 }
 
+const preferenceGroups=[
+ ['gift','Günlük hediye',['hediye','tuy']],['energy','Enerji',['enerji']],['chest','Sandıklar',['sureSandik']],['achievement','Başarılar ve ödüller',['rozet','odul']],['tasks','Günlük ve haftalık görevler',['gorev']],['reminders','Çalışma hatırlatıcıları',['hatirlatma','calismaHatirlatma']],['stories','Hikâyeler',['hikaye','story']],['social','Arkadaşlar ve takipçiler',['takip','tebrik']],['message','Mesajlar',['mesaj']],['duel','Düello davetleri ve sonuçları',['canliDuelloDavet','canliDuelloSonuc','sanalDuelloSonuc','duello','duelloSonuc','duelloYanit']],['games','Oyun davetleri',['oyunDavet']],['team','Takım etkinlikleri',['takim','takimDavet']],['league','Lig ve sıralama',['lig']],['homework','Ödevler',['odev']],['teacher','Öğretmen bildirimleri',['ogretmen']],['membership','Üyelik ve kampanyalar',['uyelik']],['news','Duyurular',['duyuru']]];
+const preferenceKey=()=> 'dm_inbox_display_v1:'+owner.toLocaleLowerCase('tr');
+function readPreferences(){try{return JSON.parse(localStorage.getItem(preferenceKey())||'{}')||{}}catch{return {}}}
+function visibleNotice(n,p){const group=preferenceGroups.find(g=>g[2].includes(n.tur));return !group||p[group[0]]!==false;}
+function parkurSheet(){
+ const panel=layer.firstElementChild,prev=panel.querySelector('.dm-center-list')?.scrollTop||0,p=readPreferences();
+ panel.replaceChildren();panel.classList.add('dm-route-inbox');panel.setAttribute('aria-label',prefsOpen?'Bildirim tercihleri':'Bildirimler');
+ const head=el('header','dm-route-inbox-head'),x=button('×',()=>close());x.setAttribute('aria-label','Kapat');
+ if(prefsOpen){const back=button('‹',()=>{prefsOpen=false;render()});back.setAttribute('aria-label','Geri');head.append(back);}
+ head.append(el('h2','',prefsOpen?'Bildirim tercihleri':'Bildirimler'),x);panel.append(head);
+ const list=el('div','dm-center-list dm-route-notice-list');
+ if(prefsOpen){
+  for(const [key,title] of preferenceGroups){
+   const b=button('',()=>{const next=readPreferences();next[key]=next[key]===false;try{localStorage.setItem(preferenceKey(),JSON.stringify(next))}catch{return}render();panel.querySelector('[data-pref="'+key+'"]')?.focus();});
+   b.className='dm-route-notice';b.dataset.pref=key;b.setAttribute('role','switch');b.setAttribute('aria-checked',String(p[key]!==false));
+   const icon=el('span','dm-route-notice-icon');icon.innerHTML=notificationIcon('duyuru');
+   b.append(icon,el('b','',title),el('span','dm-route-switch '+(p[key]!==false?'on':''),p[key]!==false?'Açık':'Kapalı'));list.append(b);
+  }
+  panel.append(list,el('p','dm-route-note','Tercihler bu cihazdaki uygulama içi listeyi filtreler. Telefonun anlık bildirim izinlerini değiştirmez.'));
+ }else{
+  const tabs=el('nav','dm-route-notice-tabs');
+  for(const name of ['Tümü','Okunmamış','Ödüller','Sosyal','Görevler','Ligler','Duyurular']){const b=button(name,()=>{filter=name;render()});b.setAttribute('aria-pressed',String(filter===name));tabs.append(b)}
+  panel.append(tabs,list);
+  const rows=items.filter(n=>visibleNotice(n,p)).filter(n=>{const r=inboxRow(n,0);return filter==='Tümü'||filter==='Okunmamış'&&!n.okundu||filter==='Görevler'&&r.cat==='Ödevler ve görevler'||r.cat===filter;});
+  for(const n of rows){const b=button('',()=>choose(n));b.className='dm-route-notice';const icon=el('span','dm-route-notice-icon');icon.innerHTML=notificationIcon(n.tur);const label=el('span','dm-route-notice-copy');label.append(el('b','',headline(n)),el('small','',summary(n)));b.append(icon,label);if(!n.okundu)b.append(el('i','dm-route-notice-dot'));list.append(b)}
+  if(!rows.length)list.append(el('p','dm-route-note',failed?'Bildirimler yüklenemedi.':last?'Bu kategoride bildirim yok.':'Yükleniyor…'));
+  if(failed)list.append(button('Tekrar dene',()=>refresh(true)));
+  const all=button('✓ Tümünü okundu işaretle',()=>mark('read_all'));all.className='dm-route-notice-link';all.disabled=!unread;
+  const prefs=button('Bildirim tercihleri',()=>{prefsOpen=true;render()});prefs.className='dm-route-notice-link';panel.append(all,prefs);
+ }
+ list.scrollTop=prev;
+}
 function render(){
- if(layer&&!history)return inbox();
+ if(layer&&!history)return parkurInbox?parkurSheet():inbox();
  if(!layer)return;
  const panel=layer.firstElementChild,previous=panel.querySelector('.dm-center-list')?.scrollTop||0;
  panel.replaceChildren();
@@ -329,7 +362,16 @@ async function mark(action,id=null){const at=serial;try{if(pending)await pending
 function detail(n,onAction=null){
  const title=String(n.title||'DijiMedu bildirimi'),description=String(n.metin||'Bildirimini görüntüledin.');
  const host=el('div','dm-center-detail-layer'),box=el('section','dm-center-detail');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
- box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(itemTime(n))));
+ if(resultTypes.has(n.tur)){
+  host.classList.add('dm-d6-result-layer');box.classList.add('dm-d6-result-detail');
+  const outcome=n.duelOutcome||duelResult(n),game=duelGame(n),points=score(n);
+  const top=el('header','dm-d6-result-head'),x=button('×',()=>host.remove());x.setAttribute('aria-label','Kapat');top.append(el('h3','','Maç detayı'),x);
+  const hero=el('div','dm-d6-rays dm-d6-result-hero '+outcome.className);
+  const icon=el('div','dm-d6-result-icon',game.pos===null?'⚔':'');if(game.pos!==null){icon.classList.add('dm-d6-game-icon');icon.style.setProperty('--pos',game.pos+'%');}
+  hero.append(icon,el('small','',game.label),el('strong','',outcome.label),el('b','',points?points.join(' – '):title));
+  const teams=el('div','dm-d6-result-teams');teams.append(el('span','','Sen'),el('span','',String(n.opponent||n.gonderen||'Rakip')));
+  box.append(top,hero,teams,el('p','',description),el('time','dm-center-date',date(itemTime(n))));
+ }else box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(itemTime(n))));
  if(onAction){
   const status=el('p','dm-center-date');status.setAttribute('role','status');status.hidden=true;
   const go=button(n.tur==='odev'?'Ödevlerime Git':n.tur==='canliDuelloSonuc'?'Sonucu aç':'İlgili ekranı aç',async()=>{
@@ -376,7 +418,7 @@ async function choose(n){
  if(at!==serial||layer!==opened)return;
  close();
  const action=hasDestination(item)?()=>navigate(item):null;
- return detail({...item,title:headline(item)},action);
+ return detail({...item,title:headline(item),duelOutcome:duelResult(item)},action);
 }
 async function navigate(item){
  if(item.tur==='odev')return openHomework(item.assignmentId);
@@ -418,12 +460,13 @@ function open(anchor=bell,duelHistory=false){
  reset();if(!owner)return;
  if(layer&&trigger===anchor){if(history||duelHistory)close();return;}
  if(layer)close(false);
- trigger=anchor;history=duelHistory;
+ trigger=anchor;history=duelHistory;parkurInbox=!history&&!!document.getElementById("tab-dunya")?.classList.contains("active");prefsOpen=false;
  layer=el('div','dm-center-layer');const panel=el('section','dm-center-panel');
  panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-label',history?'Geçmiş Düellolar':'Bildirimler');
  filter='Tümü';duelFilter='all';
  if(history)layer.classList.add('dm-d6-history-layer');
- if(!history){
+ if(parkurInbox)layer.classList.add('dm-route-inbox-layer');
+ if(!history&&!parkurInbox){
  panel.className='dm-inbox-v2';panel.style.cssText='display:block;width:100%;height:100%;margin:0;padding:0;background:white;overflow:auto;overscroll-behavior:contain';
  if(window.webkit?.messageHandlers||window.Capacitor?.isNativePlatform?.())panel.style.setProperty('--dm-top','52px');
  }
@@ -481,7 +524,7 @@ function paintRecentDuelResults(){
  for(const n of rows){
   const outcome=duelResult(n),points=score(n),b=button(({win:'G',loss:'M',draw:'B'})[outcome.className]||'–',()=>{
    if(!eligible()||owner!==who()||session!==token()||!items.includes(n)||home.hidden||!card.isConnected)return;
-   detail({...n,title:headline(n)},hasDestination(n)?()=>navigate(n):null);
+   detail({...n,title:headline(n),duelOutcome:duelResult(n)},hasDestination(n)?()=>navigate(n):null);
   });
   b.className='dm-d6-digit '+outcome.className;
   b.setAttribute('aria-label',String(n.opponent||n.gonderen||'Rakip')+' · '+outcome.label+(points?' · '+points.join(' – '):''));
