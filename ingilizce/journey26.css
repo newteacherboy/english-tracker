@@ -176,15 +176,15 @@ body .ld-sheet-layer .ld-sheet:has([data-ad]) .ld-sheet-note{color:#776b8c!impor
 body .ld-sheet-layer .ld-sheet:has([data-ad]) [data-close]{position:absolute;top:10px;right:13px;width:36px;height:36px;border-radius:50%;background:#eee9fc;color:#6335b7;font-size:0;padding:0;z-index:3}
 body .ld-sheet-layer .ld-sheet:has([data-ad]) [data-close]::after{content:"×";font:800 24px/36px system-ui}
 body .ld-sheet-layer .ld-sheet:has([data-chip])::after{height:260px}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite).dm-top-game-invite{position:fixed!important;top:auto!important;bottom:max(0px,env(safe-area-inset-bottom))!important;left:7px!important;right:7px!important;max-width:520px!important;margin:auto!important;padding:15px!important;border:0!important;border-radius:28px 28px 0 0!important;background:linear-gradient(#fff,#f7f4fc)!important;color:#231643!important;box-shadow:0 0 0 100vmax #2417469c,0 12px 35px #22134633!important;display:grid!important;gap:12px!important;transform:translateY(130%)!important;max-height:95dvh;overflow:auto;box-sizing:border-box}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite).dm-top-game-invite.ld-in{transform:translateY(0)!important}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite) .dm-top-invite-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;color:#231643!important;padding:3px 5px;font:850 15px Nunito,system-ui}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite) .dm-top-invite-heading strong{font:950 18px Nunito,system-ui!important;color:#231643!important}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite) .dm-top-invite-heading span{color:#6335b7!important}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite)>p{display:grid!important;justify-items:center;align-content:end;min-height:224px;padding:118px 15px 16px!important;margin:0!important;color:white!important;font:950 20px/1.25 Nunito,system-ui!important;text-align:center!important;border-radius:22px;background:url(friends-assets/papi-fencer.webp) center 16px/90px auto no-repeat,repeating-conic-gradient(from 12deg at 50% 47%,#ffffff0b 0deg 12deg,transparent 12deg 26deg),radial-gradient(ellipse at 50% 45%,#9868ed,#54219f 62%,#32146f)!important;box-sizing:border-box}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite) .ld-invite-actions{display:grid!important;gap:12px!important}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite) .ld-invite-yes{background:linear-gradient(#fff6ad,#ffda42 48%,#ffb90a)!important;color:#352042!important;border:0!important;box-shadow:0 4px #d69205,inset 0 5px #fff8!important;min-height:49px!important;border-radius:15px!important}
-body .ld-invite:is(.dm-duel-invite,.dm-race-invite) .ld-invite-no{background:#eee8fc!important;color:#6335b7!important;border:0!important;box-shadow:0 3px #dcd1f4!important;min-height:47px!important;border-radius:15px!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite{position:fixed!important;top:auto!important;bottom:max(0px,env(safe-area-inset-bottom))!important;left:7px!important;right:7px!important;max-width:520px!important;margin:auto!important;padding:15px!important;border:0!important;border-radius:28px 28px 0 0!important;background:linear-gradient(#fff,#f7f4fc)!important;color:#231643!important;box-shadow:0 0 0 100vmax #2417469c,0 12px 35px #22134633!important;display:grid!important;gap:12px!important;transform:translateY(130%)!important;max-height:95dvh;overflow:auto;box-sizing:border-box}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite.ld-in{transform:translateY(0)!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]) .dm-top-invite-heading{display:flex!important;justify-content:space-between!important;align-items:center!important;color:#231643!important;padding:3px 5px;font:850 15px Nunito,system-ui}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]) .dm-top-invite-heading strong{font:950 18px Nunito,system-ui!important;color:#231643!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]) .dm-top-invite-heading span{color:#6335b7!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"])>p{display:grid!important;justify-items:center;align-content:end;min-height:224px;padding:118px 15px 16px!important;margin:0!important;color:white!important;font:950 20px/1.25 Nunito,system-ui!important;text-align:center!important;border-radius:22px;background:repeating-conic-gradient(from 12deg at 50% 40%,#ffffff12 0deg 12deg,transparent 12deg 26deg),radial-gradient(ellipse at 50% 32%,var(--invite-light,#9d70f2),var(--invite-mid,#54219f) 55%,var(--invite-dark,#32146f))!important;box-sizing:border-box}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]) .ld-invite-actions{display:grid!important;gap:12px!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]) .ld-invite-yes{background:linear-gradient(#fff6ad,#ffda42 48%,#ffb90a)!important;color:#352042!important;border:0!important;box-shadow:0 4px #d69205,inset 0 5px #fff8!important;min-height:49px!important;border-radius:15px!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]) .ld-invite-no{background:#eee8fc!important;color:#6335b7!important;border:0!important;box-shadow:0 3px #dcd1f4!important;min-height:47px!important;border-radius:15px!important}
 @media(prefers-reduced-motion:reduce){.dm-duel-player-sheet,.dm-d6-history,.ld-invite.dm-duel-invite{animation:none!important;transition:none!important}}
 /* Keep the hero behind the dynamic copy even when a reserved invitation adds a timer. */
 body .ld-sheet-layer .ld-sheet:has([data-ad]){display:grid!important;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:start}
@@ -245,3 +245,84 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-p
 html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-pop.dmw-sheet .ml-entry-theme{background:linear-gradient(125deg,#24206c,#5d39ae)!important;color:white!important;-webkit-text-fill-color:white!important;padding:0 105px 15px 15px!important;border-radius:0 0 19px 19px!important}
 html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-pop.dmw-sheet .ml-entry-stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;background:#f0ebfa!important;border-radius:16px!important;padding:10px!important;gap:4px!important}
 html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-pop.dmw-sheet .ml-entry-stats>div{justify-content:center!important;background:transparent!important;border:0!important}
+
+/* Invitation and target-game sheet are shared across every tab; no duel-arena lazy CSS dependency. */
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite{
+ --invite-art:url(friends-assets/duel-shelf/quiz.webp);
+ --invite-light:#b18afe;--invite-mid:#6932c9;--invite-dark:#2a125e;
+ bottom:max(6px,env(safe-area-inset-bottom))!important;
+ border-radius:28px!important;gap:12px!important;padding:15px!important;
+ max-height:calc(100dvh - max(12px,env(safe-area-inset-top)))!important;
+ overscroll-behavior:contain;
+}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="Canlı Kelime Yarışı daveti"]{--invite-art:url(friends-assets/duel-shelf/race.webp);--invite-light:#5eb9ff;--invite-mid:#2551ba;--invite-dark:#17265f}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="🏁 Cümle Yarışı daveti"]{--invite-art:url(friends-assets/duel-shelf/rally.webp);--invite-light:#5ad99b;--invite-mid:#117e77;--invite-dark:#183a59}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="Sapan Düellosu daveti"]{--invite-art:url(friends-assets/duel-shelf/sapan.webp);--invite-light:#f9c66c;--invite-mid:#a35a35;--invite-dark:#50245e}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="Papi Kartopu Düellosu daveti"]{--invite-art:url(friends-assets/duel-shelf/snow.webp);--invite-light:#83e2ff;--invite-mid:#2876b4;--invite-dark:#1d2c65}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="Papi Balık Düellosu daveti"]{--invite-art:url(friends-assets/duel-shelf/fish.webp);--invite-light:#fa9cdb;--invite-mid:#a24eab;--invite-dark:#47216c}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="Papi Dörtnala Düellosu daveti"]{--invite-art:url(friends-assets/duel-shelf/gallop.webp);--invite-light:#ffb978;--invite-mid:#ab5b46;--invite-dark:#56275d}
+body .ld-invite.dm-top-game-invite.dm-compact-invite[aria-label="Papi Kafa Kupası Düellosu daveti"]{--invite-art:url(friends-assets/duel-shelf/kafa.webp);--invite-light:#58e4c5;--invite-mid:#168d82;--invite-dark:#16415e}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite .dm-top-invite-heading{gap:10px!important;min-width:0}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite .dm-top-invite-heading strong{font:950 clamp(16px,4.4vw,19px)/1.2 Nunito,system-ui,sans-serif!important;min-width:0;overflow-wrap:anywhere}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite .dm-top-invite-heading span{flex:none;white-space:nowrap;font:950 13px/1.2 Nunito,system-ui,sans-serif;background:#eee8fc;border-radius:12px;padding:7px 9px;font-variant-numeric:tabular-nums}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite>p{position:relative;isolation:isolate;min-height:0!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:13px!important;padding:18px 13px!important;font:950 clamp(16px,4.7vw,20px)/1.3 Nunito,system-ui,sans-serif!important;overflow-wrap:anywhere;max-width:100%;text-shadow:0 2px 4px #160d4b66}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite>p::before{content:"";display:block;flex:none;position:static;width:clamp(96px,30vw,138px);aspect-ratio:1;border-radius:50%;background:var(--invite-art) center/contain no-repeat;filter:drop-shadow(0 7px 12px #17104155);box-shadow:0 0 0 7px #ffffff1c,0 0 0 1px #fff6;pointer-events:none}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite .ld-invite-actions{grid-template-columns:minmax(0,1fr)!important}
+body .ld-invite:is(.dm-duel-invite,.dm-race-invite,[aria-label="Sapan Düellosu daveti"]).dm-top-game-invite .ld-invite-actions button{width:100%!important;max-width:100%!important}
+/* The league-profile entry can run without duel-arena.css. Keep the real 8 actions and only style their container. */
+html body .ld-layer.dm-race-layer:has(>.dm-race-panel .dm-duel-target-grid){
+ position:fixed!important;inset:0!important;z-index:2147483646!important;
+ display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;
+ padding:max(12px,env(safe-area-inset-top)) 7px max(6px,env(safe-area-inset-bottom))!important;
+ background:rgba(31,20,60,.55)!important;overflow:auto!important;overscroll-behavior:contain;
+ animation:none!important;box-sizing:border-box!important;
+}
+html body .ld-layer.dm-race-layer:has(>.dm-race-panel .dm-duel-target-grid)>.dm-race-panel{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ width:min(100%,520px)!important;max-width:100%!important;margin:0!important;
+ padding:17px 15px 16px!important;box-sizing:border-box!important;max-height:100%;overflow:auto!important;
+ border:0!important;border-radius:28px!important;background:linear-gradient(#fff,#f7f4fc)!important;color:#231643!important;
+ text-align:center!important;box-shadow:0 12px 35px #22134644!important;gap:10px!important;
+}
+html body .ld-layer.dm-race-layer:has(.dm-duel-target-grid) .dm-race-label{display:none!important}
+html body .ld-layer.dm-race-layer:has(.dm-duel-target-grid) .dm-race-panel h2{margin:0!important;color:#231643!important;-webkit-text-fill-color:#231643!important;font:950 clamp(19px,5.2vw,23px)/1.2 Nunito,system-ui,sans-serif!important;white-space:normal!important;text-shadow:none!important}
+html body .ld-layer.dm-race-layer:has(.dm-duel-target-grid) .dm-race-panel [data-status]{margin:0 0 3px!important;padding:0 5px!important;color:#6b5f81!important;-webkit-text-fill-color:#6b5f81!important;text-shadow:none!important;font:800 13px/1.4 Nunito,system-ui,sans-serif!important;overflow-wrap:anywhere}
+html body .ld-layer.dm-race-layer:has(.dm-duel-target-grid) .dm-race-panel [data-timer][hidden]{display:none!important}
+html body .ld-layer.dm-race-layer:has(.dm-duel-target-grid) .dm-race-panel [data-actions]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;min-width:0!important;width:100%!important}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+ grid-auto-rows:minmax(86px,auto)!important;gap:7px 5px!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;
+ margin:0!important;padding:13px 7px!important;border-radius:20px!important;
+ background:radial-gradient(ellipse at 50% 0%,#9663ea,#542b9d 55%,#39166e)!important;border:1px solid #a583df!important;
+}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn{
+ position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;gap:6px!important;
+ box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;height:auto!important;min-height:86px!important;
+ margin:0!important;padding:6px 2px!important;border:1px solid transparent!important;border-radius:13px!important;background:transparent!important;
+ box-shadow:none!important;white-space:normal!important;text-align:center!important;color:white!important;-webkit-text-fill-color:white!important;cursor:pointer;
+}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn:focus-visible{outline:2px solid #ffdf66!important;outline-offset:1px}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn:active{background:#ffffff20!important}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn>span.dm-chooser-orb{
+ flex:none!important;display:grid!important;place-items:center!important;position:static!important;
+ width:min(100%,clamp(42px,15vw,68px))!important;height:auto!important;aspect-ratio:1!important;
+ max-width:100%!important;max-height:68px!important;margin:0!important;padding:0!important;
+ border:0!important;border-radius:50%!important;background:none!important;overflow:hidden!important;color:white!important;font-size:24px!important;
+ filter:drop-shadow(0 4px 5px #1e0c4b55)
+}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn>span.dm-chooser-orb>img{
+ display:block!important;position:static!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:0!important;padding:0!important;border-radius:50%!important;
+}
+html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn>b{
+ display:block!important;position:static!important;max-width:100%!important;min-width:0!important;
+ font:850 clamp(10px,2.9vw,13px)/1.2 Nunito,system-ui,sans-serif!important;
+ text-align:center!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;color:#fff!important;-webkit-text-fill-color:#fff!important;margin:0!important;padding:0!important
+}
+html body .ld-layer.dm-race-layer:has(.dm-duel-target-grid) .dm-race-action.secondary{
+ display:block!important;width:100%!important;min-height:48px!important;border:0!important;border-radius:15px!important;
+ color:#6335b7!important;-webkit-text-fill-color:#6335b7!important;background:#eee8fc!important;box-shadow:0 3px #dcd1f4!important;
+ font:950 15px Nunito,system-ui,sans-serif!important;padding:10px 12px!important;margin:0!important
+}
+@media(max-height:550px){html body .ld-layer.dm-race-layer .dm-duel-target-grid{grid-auto-rows:minmax(68px,auto)!important;padding:8px 5px!important;gap:4px!important}html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn{min-height:68px!important}html body .ld-layer.dm-race-layer .dm-duel-target-grid>button.dm-chooser-orb-btn>span.dm-chooser-orb{width:min(100%,46px)!important}}
