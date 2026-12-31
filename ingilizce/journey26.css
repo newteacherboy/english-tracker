@@ -59,3 +59,18 @@ html body #tab-dunya #bzParkur #dmParkurScroll .bi-scene.rt-medal-route .rt-meda
 .dm-recent26-name small{font-size:11px;font-weight:700;color:#817398}
 .dm-recent26-empty{font-size:13px;color:#817398;padding:6px 0}
 .dm-recent26 .win span{background:#dafbed;color:#087b58}.dm-recent26 .loss span{background:#ffe3e7;color:#b42a57}.dm-recent26 .draw span{background:#fff3cf;color:#886416}
+
+/* Energy presentation only – preserve all existing controls and values. */
+.dms-sheet .dms-top:has(.dms-hero-img){display:grid!important;position:relative;isolation:isolate;grid-template-columns:minmax(0,56%) minmax(0,44%);align-items:center;height:auto!important;min-height:165px;margin:18px 11px 16px;padding:14px 12px 12px;border-radius:23px;background:radial-gradient(circle at 81% 34%,#9b6fff,#6034c6 53%,#381a7c);box-shadow:0 4px #362078;overflow:hidden}
+.dms-sheet .dms-top .dms-cloud{position:static!important;grid-row:1;grid-column:1;width:auto!important;height:auto!important;min-width:0}
+.dms-sheet .dms-top .dms-cloud-bg,.dms-sheet .dms-top .dms-spark{display:none}
+.dms-sheet .dms-top .dms-cloud h2{position:static!important;transform:none!important;white-space:normal;font:1000 clamp(20px,6.2vw,30px)/1.16 Nunito,system-ui!important;color:white!important;-webkit-text-fill-color:white!important;background:none!important;text-align:left;margin:0;padding-left:3px}
+.dms-sheet .dms-top .dms-hero-img{position:static!important;grid-row:1;grid-column:2;width:100%!important;height:128px!important;max-width:none!important;display:block;object-fit:contain}
+.dms-sheet .dms-top .dms-hero-img svg{width:100%;height:100%}
+.dms-sheet .dms-top .dms-text{position:static!important;grid-column:1/-1;grid-row:2;width:auto!important;height:auto!important;text-align:left;color:#f5edff!important;font:800 13px/1.4 Nunito,system-ui!important;margin:8px 3px 0!important}
+.dms-sheet .dms-top .dms-text b{color:#fff1ad!important}
+.dms-sheet .dms-buy{border-radius:20px!important}
+.dms-sheet .dms-cap{display:block;color:#56349a!important;font:900 13px Nunito,system-ui!important;text-align:center;margin:12px auto 0!important}
+.dms-sheet .dms-pack{border-radius:16px!important;box-shadow:0 3px #eddcb575}
+.dms-sheet .dms-video{border-radius:18px!important}
+@media(prefers-reduced-motion:reduce){.dms-sheet .dms-hero-img,.dms-sheet .dms-hero-img *{animation:none!important;transition:none!important}}
