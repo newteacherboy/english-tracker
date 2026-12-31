@@ -204,18 +204,27 @@ function draw(){
  const period=tab?subtab:0,n=completed(period)
  app.dataset.period=period
  const chooser='<nav class="subtabs" aria-label="Görev dönemi">'+['Günlük Görevler','Haftalık Görevler'].map((label,i)=>'<button data-a="period" data-g="'+(i+1)+'" aria-pressed="'+(period===i+1)+'">'+svg(shapes[i?'cup':'energy'][2])+label+'</button>').join('')+'</nav>'
- app.innerHTML='<header class="bar">'+back+'<h1>Ajandam</h1><small>'+date+'</small></header><section class="banner"><div class="intro"><b>'+(n===3?'Harika iş çıkardın!':tab?(period===1?'Bugünün hedefleri':'Haftanın hedefleri'):'Bugün '+(3-n)+' adım kaldı!')+'</b><p>'+(tab?n+' / 3 görev tamamlandı':n===3?'Üç adımı da tamamladın.':n+' / 3 adım tamamlandı')+'</p>'+bar(n*100/3)+'</div><i class="spark">✦</i><i class="spark s2">✦</i><div class="mascot">'+papi()+'<div class="envelope">'+svg(shapes[['book','medal','cup'][period]][2])+'</div></div></section><nav class="tabs">'+['Plan','Görevler'].map((label,i)=>'<button data-a="tab" data-g="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+label+'</button>').join('')+'</nav>'+(tab?chooser+block(period):block(0))+(tab?'':'<button class="library" data-a="library">'+tile('chat')+'<span>Hikâye ve Diyalog<small>Oku, dinle, keşfet · Enerji harcanmaz</small></span><b>›</b></button>')
+ app.innerHTML='<header class="bar">'+back+'<h1>Ajandam</h1><small>'+date+'</small></header><section class="banner"><div class="intro"><b>'+(n===3?'Harika iş çıkardın!':tab?(period===1?'Bugünün hedefleri':'Haftanın hedefleri'):'Bugün '+(3-n)+' adım kaldı!')+'</b><p>'+(tab?n+' / 3 görev tamamlandı':n===3?'Üç adımı da tamamladın.':n+' / 3 adım tamamlandı')+'</p>'+bar(n*100/3)+'</div><i class="spark">✦</i><i class="spark s2">✦</i><div class="mascot">'+(window.dmStudentIntroPapi?.('merhaba')||papi())+'<div class="envelope">'+svg(shapes[['book','medal','cup'][period]][2])+'</div></div></section><nav class="tabs">'+['Plan','Görevler'].map((label,i)=>'<button data-a="tab" data-g="'+i+'" aria-pressed="'+(tab===i)+'" class="'+(tab===i?'active':'')+'">'+label+'</button>').join('')+'</nav>'+(tab?chooser+block(period):block(0))+(tab?'':'<button class="library" data-a="library">'+tile('chat')+'<span>Hikâye ve Diyalog<small>Oku, dinle, keşfet · Enerji harcanmaz</small></span><b>›</b></button>')
 }
 let app,host,root,panel,win,account,tab=0,subtab=1,done=[],claimed=[],timer,busy=false
 const periods=['plan','daily','weekly']
 const waiting=g=>g>0&&window.dmRouteMissions?.pending?.(periods[g])
+const agendaSheetStyle=`
+.screen:not(.win){inset:auto 0 0;margin:0 auto;width:min(calc(100% - 14px),520px);height:auto;max-height:calc(100dvh - 36px);border-radius:28px 28px 0 0;background:#faf9fe;box-shadow:0 -8px 32px #2c175338;animation:none}
+.screen:not(.win)::backdrop{background:#20144475;backdrop-filter:none}
+.screen:not(.win) main{min-height:0;padding:6px 15px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen:not(.win) .bar{order:-3;min-height:48px;padding:5px 0;background:#faf9fe;justify-content:center}.screen:not(.win) .bar h1{margin:0;font-size:20px}.screen:not(.win) .bar small{display:none}.screen:not(.win) .bar .icon{position:absolute;right:0;border-radius:50%;background:#eee9fc;color:#6235b4}.screen:not(.win) .bar .icon svg{display:none}.screen:not(.win) .bar .icon:after{content:"×";font-size:26px}
+.screen:not(.win) .tabs{order:-2;padding:4px;background:#efebf7;border-radius:13px;margin:0 0 12px;gap:3px}.screen:not(.win) .tabs button{border-radius:10px;background:transparent}.screen:not(.win) .tabs .active{background:#6635c8;color:white}
+.screen:not(.win) .banner{order:-1;background:radial-gradient(ellipse at 90% 0,#9565f2,#5429b0 70%);min-height:140px;border-radius:20px;color:white;margin:0 0 10px}.screen:not(.win) .banner:before,.screen:not(.win) .banner:after{display:none}.screen:not(.win) .banner .intro,.screen:not(.win) .banner .intro p{color:white}.screen:not(.win) .banner .meter{background:#2e176c80}.screen:not(.win) .banner .meter i{background:#ffda55}.screen:not(.win) .banner .mascot{right:8px;width:34%;height:96%}.screen:not(.win) .banner .mascot img{width:100%;height:100%;object-fit:contain}.screen:not(.win) .banner .envelope{display:none}
+.screen:not(.win) .row,.screen:not(.win) .reward{border:1px solid #e5dff1;border-radius:15px;background:white;box-shadow:0 2px #e8e4f3;margin:0 0 10px;padding:10px}.screen:not(.win) .block{background:none;border:0;box-shadow:none;padding:0}.screen:not(.win) .group{padding:4px 0}
+`;
 function setup(){
  if(host&&account!==identity())dispose()
  if(host)return
  account=identity()
  host=document.createElement('div');host.id='dmAgenda24'
  root=host.attachShadow({mode:'open'})
- root.innerHTML='<style>'+css+'</style><dialog aria-label="Ajandam" class="screen"><main></main><div hidden role="status" id="notice"></div></dialog><dialog class="screen win" aria-labelledby="awardTitle"></dialog>'
+ root.innerHTML='<style>'+css+agendaSheetStyle+'</style><dialog aria-label="Ajandam" class="screen"><main></main><div hidden role="status" id="notice"></div></dialog><dialog class="screen win" aria-labelledby="awardTitle"></dialog>'
  const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)
  if(window.Capacitor?.isNativePlatform?.()||window.webkit?.messageHandlers||ios||/; wv\)/.test(navigator.userAgent))host.style.setProperty('--nativeTop',ios?'54px':'34px')
  document.body.append(host)
