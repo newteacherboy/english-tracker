@@ -20,6 +20,7 @@
   const r=v.anchorEl?.isConnected?v.anchorEl.getBoundingClientRect():v.rect;
   const safeTop=parseFloat(getComputedStyle(v.el).getPropertyValue('--uc-safe-top'))||0;
   const insetTop=Math.max(12,safeTop+8);
+  if(v.ranking){const width=Math.min(480,w-16);v.el.style.width=width+'px';v.el.style.maxHeight=Math.max(120,h-insetTop-8)+'px';v.el.style.left=(left+(w-width)/2)+'px';v.el.style.top=Math.max(top+insetTop,top+h-v.el.offsetHeight)+'px';return;}
   v.el.style.maxHeight=Math.max(120,h-insetTop-16)+'px';v.el.style.width=Math.min(288,w-32)+'px';
   const box=v.el.getBoundingClientRect(),x=Math.max(left+12,Math.min(r.right+8,left+w-box.width-12));
   const y=Math.max(top+insetTop,Math.min(r.top-box.height+24,top+h-box.height-16));
@@ -81,7 +82,8 @@
   const account=who()+'|'+token();if(cacheOwner!==account){cache.clear();cacheOwner=account;}
   const el=document.createElement('section');el.id='dmUserCard';el.className='dm-user-card';el.setAttribute('role','dialog');el.setAttribute('aria-modal','false');el.setAttribute('aria-labelledby','dmUserCardName');
   el.innerHTML='<button type="button" class="uc-close" aria-label="Bilgi kartını kapat">×</button><div class="uc-identity"><div class="uc-character" aria-label="Profil resmi"></div><div class="uc-details"><h2 id="dmUserCardName">'+esc(id)+'</h2><div class="uc-stats" aria-live="polite">Yükleniyor…</div></div></div><div class="uc-actions">'+button('congratulate','🎉 Tebrik Et','uc-congratulate')+button('duel','Düelloya Davet Et','uc-primary')+button('follow','Takip Et','uc-follow')+'</div><footer>'+button('block','Engelle')+button('report','Kullanıcıyı Bildir')+'</footer><p class="uc-notice" role="status" hidden></p>';
-  const v={el,anchorEl,rect,origin,owner:who(),token:token(),id,controller:new AbortController(),data:null,error:'',teamMember};view=v;(anchorEl?.closest('dialog[open]')||document.body).append(el);anchorEl?.setAttribute('aria-expanded','true');
+  const ranking=!!anchorEl?.closest?.('.dm-r66,.r66-layer');if(ranking){el.classList.add('r66-user-card');el.insertAdjacentHTML('afterbegin','<h2 class="r66-card-title">Oyuncu kartı</h2>');}
+  const v={el,ranking,anchorEl,rect,origin,owner:who(),token:token(),id,controller:new AbortController(),data:null,error:'',teamMember};view=v;(anchorEl?.closest('dialog[open]')||document.body).append(el);anchorEl?.setAttribute('aria-expanded','true');
   el.querySelector('.uc-close').onclick=()=>close();el.addEventListener('click',e=>{e.stopPropagation();const b=e.target.closest('[data-user-action]');if(b)void act(v,b);});
   paintActions(v);place(v);el.querySelector('.uc-close').focus({preventScroll:true});
   try{
@@ -95,12 +97,15 @@
     if(!alive(v))return;data={...data,at:Date.now()};cache.set(id,data);if(cache.size>30)cache.delete(cache.keys().next().value);
    }
    if(!alive(v))return;v.data=data;v.id=data.name;
-   el.querySelector('h2').textContent=data.name;
+   el.querySelector('#dmUserCardName').textContent=data.name;
    const portrait=el.querySelector('.uc-character');
    portrait.innerHTML=character(data);window.dmMemberAvatar?.bind(portrait,data.name,data.membership_tier);
    const label=window.dmMemberAvatar?.label(data.name,data.membership_tier);
-   if(label)el.querySelector('h2').insertAdjacentHTML('afterend',label);
+   if(label)el.querySelector('#dmUserCardName').insertAdjacentHTML('afterend',label);
    el.querySelector('.uc-stats').innerHTML='<span><i aria-hidden="true">🏆</i>'+esc(leagues[data.league]||'Lig henüz açılmadı')+'</span><span><i aria-hidden="true">🔥</i>'+Math.max(0,Number(data.streak)||0)+' gün seri</span><span><i aria-hidden="true">▥</i>'+Math.max(1,Number(data.level)||1)+'. seviye</span>';
+   if(v.ranking&&v.anchorEl?.dataset?.r66Rank&&v.anchorEl?.dataset?.r66Xp){
+    const rank=document.createElement('p');rank.className='r66-card-rank';rank.textContent=v.anchorEl.dataset.r66Rank+'. sıra · '+v.anchorEl.dataset.r66Xp+' XP';el.querySelector('#dmUserCardName').insertAdjacentElement('afterend',rank);
+   }
    const own=norm(v.id)===norm(v.owner);setBlock(v,{});
    const following=typeof maTakip!=='undefined'&&maTakip.has(v.id);el.querySelector('[data-user-action="follow"] span').textContent=following?'Takip Ediliyor':'Takip Et';
    if(own){const n=el.querySelector('.uc-notice');n.hidden=false;n.textContent='Bu senin bilgi kartın.';}place(v);
