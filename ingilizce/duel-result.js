@@ -18,39 +18,14 @@
   };
 
   function papiHeroSvg(outcome) {
-    const happy = outcome !== 'lose';
-    return `<svg class="dm-dr-papi-svg" viewBox="20 15 360 355" aria-hidden="true">
-      <defs>
-        <radialGradient id="drBody" cx="38%" cy="28%" r="80%"><stop offset="0" stop-color="#5FE3D5"/><stop offset=".55" stop-color="#22BFB2"/><stop offset="1" stop-color="#128E8F"/></radialGradient>
-        <linearGradient id="drWing" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1DAFA6"/><stop offset=".7" stop-color="#1688A3"/><stop offset="1" stop-color="#6A47E8"/></linearGradient>
-        <linearGradient id="drCrest" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#5B33D6"/><stop offset="1" stop-color="#A47CFF"/></linearGradient>
-        <linearGradient id="drBeak" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFC14D"/><stop offset="1" stop-color="#FF8A1C"/></linearGradient>
-        <radialGradient id="drBelly" cx="50%" cy="30%" r="75%"><stop offset="0" stop-color="#D4FFF6"/><stop offset="1" stop-color="#8FE8DA"/></radialGradient>
-      </defs>
-      <g stroke="#FFD43B" stroke-width="9" stroke-linecap="round" fill="none"><path d="M174 340 l-10 18 M174 340 l0 20 M174 340 l10 18"/><path d="M226 340 l-10 18 M226 340 l0 20 M226 340 l10 18"/></g>
-      <path d="M186 124 C 168 104, 156 84, 154 64 C 172 72, 190 94, 198 120 Z" fill="#6236D9"/>
-      <path d="M214 120 C 226 98, 240 84, 254 76 C 250 96, 236 114, 220 126 Z" fill="#6236D9"/>
-      <path d="M190 124 C 182 92, 190 58, 206 38 C 216 64, 216 98, 210 124 Z" fill="url(#drCrest)"/>
-      ${happy
-        ? '<path d="M116 216 C 68 176, 52 142, 74 126 C 96 118, 120 154, 126 196 Z" fill="url(#drWing)"/><path d="M284 216 C 332 176, 348 142, 326 126 C 304 118, 280 154, 274 196 Z" fill="url(#drWing)"/>'
-        : '<path d="M118 208 C 78 196, 62 224, 72 258 C 78 274, 102 276, 112 260 C 122 244, 126 224, 118 208 Z" fill="url(#drWing)"/><path d="M282 208 C 322 196, 338 224, 328 258 C 322 274, 298 276, 288 260 C 278 244, 274 224, 282 208 Z" fill="url(#drWing)"/>'}
-      <path d="M200 110 C 264 110, 294 150, 294 210 L 292 272 C 290 322, 254 348, 200 348 C 146 348, 110 322, 108 272 L 106 210 C 106 150, 136 110, 200 110 Z" fill="url(#drBody)"/>
-      <path d="M200 236 C 242 236, 264 268, 260 302 C 256 332, 232 344, 200 344 C 168 344, 144 332, 140 302 C 136 268, 158 236, 200 236 Z" fill="url(#drBelly)"/>
-      <ellipse cx="200" cy="192" rx="80" ry="48" fill="#C9FFF4" opacity=".5"/>
-      <g><ellipse cx="168" cy="192" rx="23" ry="24" fill="#fff"/><circle cx="171" cy="192" r="12.5" fill="#1B1F3B"/><circle cx="176" cy="186" r="4.8" fill="#fff"/></g>
-      <g><ellipse cx="232" cy="192" rx="23" ry="24" fill="#fff"/><circle cx="229" cy="192" r="12.5" fill="#1B1F3B"/><circle cx="234" cy="186" r="4.8" fill="#fff"/></g>
-      ${happy
-        ? '<ellipse cx="138" cy="216" rx="13" ry="8" fill="#fb7185" opacity=".45"/><ellipse cx="262" cy="216" rx="13" ry="8" fill="#fb7185" opacity=".45"/>'
-        : '<path d="M142 172 L 191 186" stroke="#3B1E9C" stroke-width="9" stroke-linecap="round"/><path d="M258 172 L 209 186" stroke="#3B1E9C" stroke-width="9" stroke-linecap="round"/>'}
-      <path d="M181 213 C 188 204, 212 204, 219 213 C 226 226, 218 244, 200 253 C 182 244, 174 226, 181 213 Z" fill="url(#drBeak)"/>
-      ${happy ? '<path d="M188 224 Q 200 241 212 224 Z" fill="#9f1239"/><path d="M74 88 l4 10 10 4-10 4-4 10-4-10-10-4 10-4Z" fill="#fde047"/><path d="M326 84 l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="#fde047"/>' : ''}
-    </svg>`;
+    const mood=outcome==='lose'?'teselli':outcome==='win'?'cosku':'merhaba';
+    return (window.dmStudentIntroPapi?.(mood)||'<img src="holiday-splashes/papi-panel.svg" alt="Papi">').replace('dm-papi-character-svg','dm-dr-papi-svg dm-papi-character-svg');
   }
 
   function avatarMarkup(name) {
     const clean = String(name || '').trim();
     if (clean.toLowerCase() === 'papi') {
-      return '<svg viewBox="90 95 220 220" aria-hidden="true"><circle cx="200" cy="205" r="95" fill="#22BFB2"/><ellipse cx="172" cy="192" rx="20" ry="22" fill="#fff"/><circle cx="175" cy="192" r="10" fill="#1B1F3B"/><ellipse cx="228" cy="192" rx="20" ry="22" fill="#fff"/><circle cx="225" cy="192" r="10" fill="#1B1F3B"/><path d="M184 214 C 190 206, 210 206, 216 214 C 221 224, 214 238, 200 245 C 186 238, 179 224, 184 214 Z" fill="#FF9F2E"/></svg>';
+      return window.dmStudentIntroPapi?.('merhaba')||'<img src="holiday-splashes/papi-panel.svg" alt="Papi">';
     }
     const svg = clean ? window.karakterSvg?.(clean, 52) : '';
     if (svg) return svg;
