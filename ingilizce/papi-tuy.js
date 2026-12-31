@@ -7,7 +7,7 @@ const date=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul',year:
 const key=()=> 'dm_daily_energy_v2:'+who().toLocaleLowerCase('tr');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const gift=()=>'<span class="dm-dg-box" aria-hidden="true"><svg viewBox="0 0 100 100"><path fill="#ff9b98" d="M48 27C23 25 11 10 26 7c12-3 23 8 24 20C51 11 64 4 76 8c14 5 1 20-24 20Z"/><path fill="#dc414d" d="M15 37h70v45Q85 91 76 91H24q-9 0-9-9Z"/><path fill="#fa626b" d="M20 39h59v39q0 8-8 8H28q-8 0-8-8Z"/><rect x="9" y="29" width="82" height="20" rx="7" fill="#ff8586"/><path d="M42 29h16v62H42z" fill="#fff0ee"/><path d="M44 29h6v62h-6z" fill="#ffd4d0"/><path d="M16 34h66" stroke="#ffd0ce" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="27" r="6" fill="#fff2ed"/></svg><i>✦</i><i>✧</i><i>✦</i></span>';
-let owner='',state=null,request=null,lastError=0,layer=null,origin=null,bubble=null,reminded='',epoch=0,busy=false,error='',latestAdded=0,celebrate=false,shieldConfirmation=false,shieldMessage='';
+let owner='',state=null,request=null,lastError=0,layer=null,origin=null,bubble=null,reminded='',epoch=0,busy=false,error='',latestAdded=0,celebrate=false,shieldConfirmation=false,shieldMessage='',shieldView=false;
 function playDailySound(claiming){
  const audio=window.dmNoticeSurface?.audioContext?.();
  if(!audio)return;
@@ -36,7 +36,7 @@ function playDailySound(claiming){
  }catch{ /* Sound does not interrupt the reward. */ }
 }
 function closeBubble(){bubble?.remove();bubble=null;}
-function close(){layer?.remove();layer=null;latestAdded=0;celebrate=false;shieldConfirmation=false;shieldMessage='';if(origin?.isConnected)origin.focus({preventScroll:true});origin=null;}
+function close(){layer?.remove();layer=null;latestAdded=0;celebrate=false;shieldConfirmation=false;shieldMessage='';shieldView=false;if(origin?.isConnected)origin.focus({preventScroll:true});origin=null;}
 function reset(){const id=who()+'|'+token();if(id===owner)return;owner=id;epoch++;close();closeBubble();state=null;request=null;busy=false;error='';lastError=0;latestAdded=0;reminded='';if(eligible())try{const v=JSON.parse(localStorage.getItem(key())||'null');if(v?.day===date())state=v;}catch{}}
 function save(d){state=d;try{localStorage.setItem(key(),JSON.stringify(d));}catch{}}
 function decorateButton(button){if(!button)return;reset();if(!button.querySelector('.dm-dg-box')){button.classList.remove('dm-tuy-button');button.classList.add('dm-dg-button');button.innerHTML=gift()+'<b data-daily-count>·</b>';}
@@ -111,6 +111,12 @@ async function shieldAction(action){
  finally{if(at===epoch){busy=false;render();}}
 }
 function render(){if(!layer)return;const d=state?.day===date()?state:null;const panel=layer.querySelector('section');
+ panel.classList.toggle('dm-dg-win',!!(celebrate&&d?.claimed));
+ if(celebrate&&d?.claimed){
+  const papi=window.dmStudentIntroPapi?.('cosku')||'<img src="holiday-splashes/papi-panel.svg" alt="">';
+  panel.innerHTML='<button type="button" class="dm-dg-close" aria-label="Kapat">×</button><h2 id="dmDailyEnergyTitle">Tebrikler</h2><div class="dm-dg-orbit"><i>✦</i><i>⚡</i><i>✦</i><i>⚡</i>'+papi+'</div><h3>Hediye alındı</h3><strong class="dm-dg-win-amount" role="status">⚡ +'+latestAdded+' enerji</strong><footer class="dm-dg-actions"><button type="button" class="dm-dg-claim">Takvime dön</button></footer>';
+  panel.querySelector('.dm-dg-close').onclick=close;panel.querySelector('.dm-dg-claim').onclick=()=>{celebrate=false;render()};panel.querySelector('.dm-dg-claim').focus({preventScroll:true});return;
+ }
  if(shieldConfirmation&&d){
   panel.innerHTML='<span class="dm-dg-grip"></span><button type="button" class="dm-dg-close" aria-label="Kapat">×</button>'+
    '<div class="dm-dg-content dm-dg-protection"><h2 id="dmDailyEnergyTitle">Günlük enerji</h2>'+
@@ -122,6 +128,13 @@ function render(){if(!layer)return;const d=state?.day===date()?state:null;const 
   panel.querySelector('.dm-dg-claim').onclick=()=>{shieldConfirmation=false;render();panel.querySelector('.dm-dg-claim')?.focus();};
   panel.querySelector('.dm-dg-amount').focus({preventScroll:true});
   return;
+ }
+ if(shieldView&&d){
+  const papi=window.dmStudentIntroPapi?.('havali')||'<img src="holiday-splashes/papi-panel.svg" alt="">';
+  panel.innerHTML='<button type="button" class="dm-dg-close" aria-label="Kapat">×</button><div class="dm-dg-content dm-dg-shield-page"><h2 id="dmDailyEnergyTitle">Seri kalkanı</h2><div class="dm-dg-shield-hero"><div><b>'+(Number.isInteger(d.shieldCount)?esc(d.shieldCount)+' kalkanın var':'Kalkan bilgisi alınamadı')+'</b><p>Bir gün kaçırırsan serini kaldığın yerden sürdür.</p></div><span>'+papi+'</span></div>'+(!d.missedDays?'<p class="dm-dg-shield-hint">Bugün kalkan kullanmana gerek yok. Kalkanını kaçırdığın bir gün için saklayabilirsin.</p>':'')+shieldSection(d)+(error?'<p role="status" class="dm-dg-error">'+esc(error)+'</p>':'')+'<button type="button" class="dm-dg-back-calendar">Günlük hediyeye dön</button></div>';
+  const action=panel.querySelector('[data-dg-shield]');if(action){action.disabled=busy||!!request;action.onclick=()=>void shieldAction(action.dataset.dgShield);}
+  const plan=panel.querySelector('[data-dg-plan]');if(plan)plan.onclick=()=>{close();void window.DMSatis.planlar('gunluk-enerji-kalkani',plan.dataset.dgPlan)};
+  panel.querySelector('.dm-dg-close').onclick=close;panel.querySelector('.dm-dg-back-calendar').onclick=()=>{shieldView=false;render()};return;
  }
  const recoverable=d?.missedDays===1&&!d.claimed;
  const day=recoverable?d.lastCycleDay:d?.cycleDay||1;
@@ -136,7 +149,7 @@ function render(){if(!layer)return;const d=state?.day===date()?state:null;const 
  (d?'<ol class="dm-dg-days" aria-label="15 günlük ödüller">'+cells+'</ol><p class="dm-dg-caption">'+(d.unlimited?'Sınırsız enerji planında enerji azalmaz. Hediyeyi alarak bugünün kaydını tamamlayabilirsin; enerji bakiyen değişmez.':'Hediye, normal enerji sınırının üzerine eklenir.')+'</p>'+
  (recoverable?'<div class="dm-dg-next">Dünkü hediyeni kaçırdın.</div>':'<div class="dm-dg-next">Yarınki hediye <b>+'+d.nextAmount+' enerji</b></div>')+
  (d.missedDays>=2?'<p class="dm-dg-restart" role="status"><b>Serin yeniden başladı</b>Üst üste gün kaçırdığın için günlük enerji serin 1. güne döndü.</p>':'')+
- shieldSection(d):'')+'</div>'+
+ '<button type="button" class="dm-dg-shield-entry">'+shieldIcon()+'<span>Seri kalkanı <small>'+(Number.isInteger(d.shieldCount)?esc(d.shieldCount)+' kalkan':'Bilgi alınamadı')+'</small></span>›</button>':'')+'</div>'+
  '<footer class="dm-dg-actions">'+(error?'<p class="dm-dg-error" role="status">'+esc(error)+'</p>':'')+
  '<button type="button" class="dm-dg-claim'+(ready?' is-ready':'')+'" '+(busy||request||!d&&!error?'disabled':'')+'>'+esc(label)+'</button></footer>';
  if(celebrate){
@@ -145,6 +158,7 @@ function render(){if(!layer)return;const d=state?.day===date()?state:null;const 
   panel.querySelector('.dm-dg-balance')?.classList.add('dm-dg-celebrate-balance');
   panel.querySelector('.dm-dg-claim')?.focus?.({preventScroll:true});
  }
+ const shieldEntry=panel.querySelector('.dm-dg-shield-entry');if(shieldEntry)shieldEntry.onclick=()=>{shieldView=true;render()};
  const shieldButton=panel.querySelector('[data-dg-shield]');
  if(shieldButton){
   shieldButton.disabled=busy||!!request;
@@ -162,3 +176,4 @@ window.DijiDailyGift={check,open,decorateButton,onParkurVisible:()=>{reset();if(
 window.gunlukEnerjiBonusuKontrolEt=()=>check();
 reset();window.DijiMeduPapiWallet?.refresh();
 })();
+

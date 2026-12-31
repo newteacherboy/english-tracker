@@ -65,7 +65,9 @@
  function position(modal){
   const card=modal.querySelector('.ml-entry-card');if(!card)return;
   const a=stopFor(modal._popStop);
-  if(a?.closest('.dmw-row')||modal.querySelector('.dmw-art')){
+  modal.classList.add('dmw-sheet');
+  card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
+  if(a){
    const gift=a?.closest('.dmw-row')?.classList.contains('gift');
    card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
    if(!card.querySelector('.dmw-art')){
@@ -78,7 +80,7 @@
     }
     const close=card.querySelector('[data-back]');close?.style.setProperty('display','grid','important');
    }
-   const badge=card.querySelector('.ml-entry-badge'),num=a?.querySelector('.dmw-number')?.textContent;
+   const badge=card.querySelector('.ml-entry-badge'),num=a?.querySelector('.dmw-number,.rt-medal-stop-number')?.textContent;
    if(badge&&num)badge.textContent=num+'. Durak';
    return;
   }
