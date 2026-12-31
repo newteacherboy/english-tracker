@@ -120,6 +120,14 @@
     const msg = sheet.querySelector('.dms-msg');
     const mascot=sheet.querySelector('.dms-hero-img'), intro=W.dmStudentIntroPapi?.('merhaba');
     if(mascot && intro){const wrap=D.createElement('div');wrap.className='dms-hero-img';wrap.innerHTML=intro;mascot.replaceWith(wrap)}
+    if(intro&&!unlimited){
+      const top=sheet.querySelector('.dms-top');
+      top.classList.add('j26-energy');
+      top.innerHTML='<div><small>'+(p==='pro'?'PRO':'ÜCRETSİZ PLAN')+'</small><h2>Enerjim</h2><b>'+Number(now)+' / '+Number(cap)+'</b><progress aria-label="Enerji" max="'+Number(cap)+'" value="'+Number(now)+'"></progress></div><div>'+intro+'</div><p>'+text+'</p>';
+      const gold=Number(wallet()?.altin);
+      if(Number.isFinite(gold))sheet.querySelector('.dms-cap').textContent='Bakiyen · '+gold.toLocaleString('tr-TR')+' altın';
+      sheet.querySelector('.dms-sheet').append(sheet.querySelector('[data-later]'));
+    }
     const later = () => { policy().sheetDismissed(); closeSheet(); };
     sheet.addEventListener('click', e => { if (e.target === sheet || e.target.closest('[data-close],[data-later]')) later(); });
     sheet.querySelector('[data-video]')?.addEventListener('click', async e => {

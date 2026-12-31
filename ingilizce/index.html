@@ -222,7 +222,7 @@ html[data-dm-theme="night"].dm-teacher-portal.tp-home-starting body::after { bac
 <link rel="stylesheet" href="worlds/map.css?v=20261216-papi-isles-3">
 <link rel="stylesheet" href="bilgi-islands.css?v=20261210-mobile-tab-layout">
 <link rel="stylesheet" href="approved-centre.css?v=20261210-panel-back">
-<link rel="preload" as="image" href="papi-loading.webp" fetchpriority="high">
+<link rel="preload" as="image" href="holiday-splashes/papi-panel.svg" fetchpriority="high">
 <script defer src="verified-games.js?v=20261219-collection-team-1"></script>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https:; media-src 'self' data: blob: https:; connect-src 'self' https://nxfqlutulxqzqgwewssd.supabase.co wss://nxfqlutulxqzqgwewssd.supabase.co https://raw.githubusercontent.com; frame-src https:; object-src 'none'; worker-src 'self' blob:; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
@@ -535,7 +535,7 @@ html, body { touch-action: pan-x pan-y; }
 (function(){function go(){var l=document.querySelectorAll('link[data-dm-later][media="print"]');for(var i=0;i<l.length;i++)l[i].media='all';}
 window.dmLateCss=go;document.addEventListener('dm:boot-ready',go,{once:true});document.addEventListener('DOMContentLoaded',function(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:1800});else setTimeout(go,900);},{once:true});function onInput(e){if(e.target.closest?.('#dmBootSplash')||document.querySelector('#dmBootSplash .pi-playing'))return;go();removeEventListener('pointerdown',onInput,true);removeEventListener('keydown',onInput,true);}
 addEventListener('pointerdown',onInput,true);addEventListener('keydown',onInput,true);setTimeout(go,25000);})();</script>
-<div id="dmBootSplash"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="papi-loading.webp" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="papi-loading.webp" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div><p id="dmBootText"></p></div><button id="dmBootRetry" type="button" hidden>Tekrar dene</button></div>
+<div id="dmBootSplash"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="holiday-splashes/papi-panel.svg" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="holiday-splashes/papi-panel.svg" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div><p id="dmBootText"></p></div><button id="dmBootRetry" type="button" hidden>Tekrar dene</button></div>
 <script>(function(){
 if(window.dmTeacherPortalMode){
  document.getElementById('dmBootSplash')?.remove();
@@ -556,12 +556,12 @@ document.addEventListener('dm:login',check);document.addEventListener('dm:state'
 const deadline=setTimeout(()=>{if(done)return;document.getElementById('dmBootText').textContent='Okul ağında ilk açılış biraz sürebilir. Papi hazırlanıyor, lütfen bekle…';setTimeout(()=>{if(done)return;document.getElementById('dmBootText').textContent='Hâlâ yükleniyor. İstersen sayfayı yeniden yükleyebilirsin.';document.getElementById('dmBootRetry').hidden=false;},40000);},15000);
 document.getElementById('dmBootRetry').onclick=()=>location.reload();
 })();</script>
-                        <div class="oturum-yukleme-overlay" id="oturumYuklemeOverlay"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="papi-loading.webp" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="papi-loading.webp" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div></div></div>
+                        <div class="oturum-yukleme-overlay" id="oturumYuklemeOverlay"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="holiday-splashes/papi-panel.svg" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="holiday-splashes/papi-panel.svg" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div></div></div>
             <a href="https://app.dijimedu.com" class="portal-back-btn">← Ana Portala Dön</a>
             <div class="pb-toast-overlay" id="pbToastOverlay">
                 <div class="pb-toast-card" id="pbToastCard">
                     <button class="pb-toast-close" onclick="pbToastKapat()">✕</button>
-                    <div class="dm-points-mascot"><img class="dm-reward-state" src="papi-reward-v2.png" width="1145" height="1374" alt="Başarını kutlayan papağan" loading="lazy" decoding="async"><img class="dm-help-state" src="papi-help-v2.png" width="1145" height="1374" alt="Sana destek olan papağan" loading="lazy" decoding="async"></div><span class="pb-toast-ok" id="pbToastOk">▲</span>
+                    <div class="dm-points-mascot"><img class="dm-reward-state" src="holiday-splashes/papi-panel.svg" width="1145" height="1374" alt="Başarını kutlayan papağan" loading="lazy" decoding="async"><img class="dm-help-state" src="holiday-splashes/papi-panel.svg" width="1145" height="1374" alt="Sana destek olan papağan" loading="lazy" decoding="async"></div><span class="pb-toast-ok" id="pbToastOk">▲</span>
                     <div class="pb-toast-baslik" id="pbToastBaslik">Harika iş çıkardın!</div>
                     <div class="pb-toast-sebep" id="pbToastSebep">Sebep</div>
                     <div class="pb-toast-puan" id="pbToastPuan">+0.3 puan</div>
@@ -874,7 +874,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
             </div>
                 <div class="login-card" id="login-container">
                         <div class="dm-logo-row">
-                            <div class="dm-logo-icon"><img src="papi-loading.webp" alt="Papağan Papi" loading="lazy" decoding="async"></div>
+                            <div class="dm-logo-icon"><img src="holiday-splashes/papi-panel.svg" alt="Papağan Papi" loading="lazy" decoding="async"></div>
                     <div class="dm-logo-text">
                         <div class="dm-logo-word"><span class="dm-diji">Diji</span>-<span class="dm-medu">Medu</span></div>
                         <div class="dm-logo-tag">İngilizce Portalı</div>
@@ -1220,7 +1220,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                <div id="kpKelimeGirisEkrani" class="dm-word-home">
               <section class="dm-word-intro" aria-label="Kelime Modu tanıtımı">
                 <div class="dm-word-intro-top"><span>PAPİ İLE OYUN ZAMANI</span><h2>Kelime Modu</h2></div>
-                <div class="dm-word-hero"><img src="papi-loading.webp" alt="Papi maskotu" loading="eager"><p>Kelimeyi İngilizce söyle veya yazarak cevapla.</p></div>
+                <div class="dm-word-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi maskotu" loading="eager"><p>Kelimeyi İngilizce söyle veya yazarak cevapla.</p></div>
                 <div class="dm-word-rules" aria-label="Oyun puanlama bilgileri"><span>⭐ <b>Doğru</b><small>+100 puan</small></span><span>🔥 <b>Seri</b><small>Bonusları</small></span><span>⚡ <b>Hız</b><small>Bonusları</small></span><span>❌ <b>Yanlış</b><small>−40 puan · −3 XP</small></span></div>
               </section>
               <div class="dm-word-home-body">
@@ -1696,7 +1696,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
         </div>
         <div id="dcHoverBalon" class="dc-hover-balon"></div>
         <div class="dc-toast" id="dcToast">
-            <span class="dc-toast-icon"><img src="papi-help-v2.png" width="1145" height="1374" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>
+            <span class="dc-toast-icon"><img src="holiday-splashes/papi-panel.svg" width="1145" height="1374" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>
             <span id="dcToastText">+0.2 puan kazandın!</span>
         </div>
                 <div id="tab-sanaozel" class="dc-fullscreen-overlay dc-fullscreen-below dm-sanaozel-subpage">
@@ -1767,7 +1767,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
             </div>
         <div class="rubric-modal" id="sifreIslemModal">
             <div class="rubric-content" style="max-width: 360px;">
-<div class="dm-auth-mascot"><img src="papi-help-v2.png" width="1145" height="1374" alt="Şifre yardımında yanında olan DijiMedu papağanı" loading="lazy" decoding="async"></div>
+<div class="dm-auth-mascot"><img src="holiday-splashes/papi-panel.svg" width="1145" height="1374" alt="Şifre yardımında yanında olan DijiMedu papağanı" loading="lazy" decoding="async"></div>
                 <button class="game-close-btn" onclick="sifreIslemKapat()">✕</button>
                 <h3 id="sifreIslemBaslik" style="color:#1e293b; font-size:15px; font-weight:900; margin-bottom:4px; text-align:center;">Şifremi unuttum</h3>
                 <p style="font-size:10.5px; color:#64748b; text-align:center; margin-bottom:14px;">Kimliğini doğrulamak için aşağıdaki bilgileri eksiksiz doldur.</p>
@@ -1802,7 +1802,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
         </div>
         <div class="rubric-modal" id="kayitOlModal">
             <div class="rubric-content" style="max-width: 380px;">
-<div class="dm-auth-mascot"><img src="papi-loading.webp" width="1145" height="1374" alt="Seni karşılayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
+<div class="dm-auth-mascot"><img src="holiday-splashes/papi-panel.svg" width="1145" height="1374" alt="Seni karşılayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
                 <button class="game-close-btn" onclick="kayitOlKapat()">✕</button>
                 <h3 style="color:#1e293b; font-size:21px; font-weight:900; margin-bottom:6px; text-align:center;">DijiMedu · Herkes İçin Üyelik</h3>
                 <p style="font-size:13px; color:#425a68; line-height:1.5; text-align:center; margin-bottom:14px;">Öğrenci, üniversiteli veya bağımsız öğrenen olarak hesabını oluştur. Okula gitmiyorsan sınıf ve şube gerekmiyor.</p>
@@ -2071,7 +2071,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     <button class="btn-giris" onclick="jeopardyOyunuBaslat()" style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); font-size: 13px; font-weight: 800; padding: 10px;">🚀 Balonları Göster</button>
                 </div>
                 <div id="jpBalonEkrani" style="display:none; text-align: center;">
-                    <header class="dm-risk-hero"><div><small>PAPİ İLE BALON MACERASI</small><h3>Bir balon seç!</h3><p>İçindeki kelimeyi çöz, maceraya devam et.</p></div><img src="papi-loading.webp" alt="" width="72" height="72" loading="lazy" decoding="async"></header><div class="dm-risk-hud"><span>⏱️ <b data-jp-clock>0 sn</b></span><span>🎈 <b id="jpBalonKalan">8</b> balon</span><span>⭐ <b id="jpAnlikPuan">0</b> puan</span></div>
+                    <header class="dm-risk-hero"><div><small>PAPİ İLE BALON MACERASI</small><h3>Bir balon seç!</h3><p>İçindeki kelimeyi çöz, maceraya devam et.</p></div><img src="holiday-splashes/papi-panel.svg" alt="" width="72" height="72" loading="lazy" decoding="async"></header><div class="dm-risk-hud"><span>⏱️ <b data-jp-clock>0 sn</b></span><span>🎈 <b id="jpBalonKalan">8</b> balon</span><span>⭐ <b id="jpAnlikPuan">0</b> puan</span></div>
                     <div id="jpBalonlarGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;"></div>
                     <p class="dm-risk-rule">Hız bonusu · Doğru +100 · Yanlış −40 puan / turdan −3 XP</p>
                 </div>
@@ -7293,7 +7293,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="google-login.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="parkur-map-theme-v1.css?v=20261010-levelbadge-fix">
 <script defer src="parkur-map-theme-v1.js?v=20261228-speed1"></script>
-<link rel="stylesheet" href="papi-feedback.css?v=1"><script defer src="papi-feedback.js?v=20261129-papi-panels"></script><script defer src="papi-haptics.js?v=20261201-duel-parkur"></script><script defer src="papi-wallet.js?v=20261230-journey26"></script>
+<link rel="stylesheet" href="papi-feedback.css?v=1"><script defer src="papi-feedback.js?v=20261129-papi-panels"></script><script defer src="papi-haptics.js?v=20261201-duel-parkur"></script><script defer src="papi-wallet.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="story-path.css?v=3" media="print" data-dm-later><!-- story-curriculum.js (189 KB) açılışta yüklenmez: yalnız eski story-path yedeği kullanır, o da gerekirse kendisi yükler. --><link rel="stylesheet" href="thematic-learning.css?v=20261207-durak-akisi" media="print" data-dm-later><link rel="stylesheet" href="learning-question-v1.css?v=20261120-question-report" media="print" data-dm-later><script defer src="learning-core.js?v=20261129-spelling-choice"></script><link rel="stylesheet" href="route-practice-flight.css?v=20261126-magic-words"><script defer src="route-practice-flight.js?v=20261126-magic-words"></script><script defer src="papi-mascot.js?v=20261111-2"></script><script defer src="baby-papi-webgl.js?v=20261228-speed1"></script><script defer src="route-papi-walk-feedback.js?v=20261115-3d-1"></script><script defer src="thematic-learning.js?v=20261227-highschool-art"></script><script defer src="school-curriculum.js?v=20261219-unified-mix-2"></script><script defer src="school-word-art.js?v=20261025-soft-1"></script><script defer src="school-lesson.js?v=20261227-highschool-art"></script><link rel="stylesheet" href="school-soft-cards.css?v=20261116-color-art-fix"><script defer src="story-path.js?v=20261203-stepwise"></script>
 <link rel="stylesheet" href="medupro.css?v=20261011-hud" media="print" data-dm-later>
 <script defer src="medupro.js?v=20261129-duel-30s"></script>
@@ -7315,9 +7315,9 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="rush-launch.js?v=20261227-rank1"></script>
 <script defer src="kingdom-launch.js?v=20261228-kingdom2"></script>
 <script defer src="activity-ui.js?v=20261228-classroom-covers-v1"></script>
-<script defer src="student-papi.js?v=20261231-papi3d"></script>
-<script defer src="journey26.js?v=20261231-papi3d"></script>
-<script defer src="student-duel-ready.js?v=20261230-journey26"></script>
+<script defer src="student-papi.js?v=20261231-introfix2"></script>
+<script defer src="journey26.js?v=20261231-introfix2"></script>
+<script defer src="student-duel-ready.js?v=20261231-introfix2"></script>
 <script defer src="student-game-shelf.js?v=20261230-ready3"></script>
 <script defer src="launch-invite.js?v=20261228-kingdom"></script>
 <link rel="stylesheet" href="cumle-yarisi.css?v=20261026-mobile3-4p-fit" media="print" data-dm-later>
@@ -7404,7 +7404,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="goal-announcements.css?v=1"><script defer src="goal-announcements.js?v=20261212-announcement-admin"></script>
 <link rel="stylesheet" href="progress-ui.css?v=1">
 <link rel="stylesheet" href="progression-ui.css?v=20261222-six-scenes"><link rel="stylesheet" href="legend-profile.css?v=20261222-collection-c"><link rel="stylesheet" href="legend-avatar.css"><script defer src="legend-avatar.js?v=20261224-character-choice"></script><script defer src="legend-bridge.js?v=20261223-flow1"></script>
-<script defer src="progression-ui.js?v=20261230-journey26"></script>
+<script defer src="progression-ui.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="game-feedback.css?v=1"><script defer src="shared-voice.js?v=20261223-review2"></script><script defer src="game-feedback.js?v=20261212-cache-quota"></script>
 <link rel="stylesheet" href="profile-forest.css?v=1" media="print" data-dm-later>
 <script defer src="profile-forest.js?v=64614e5d0f"></script>
@@ -7416,12 +7416,12 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="profile-sections.css?v=20261209-crisp-badge" media="print" data-dm-later><link rel="stylesheet" href="museum.css?v=30"><script defer src="museum-stage.js?v=31"></script><script defer src="profile-sections.js?v=20261223-flow1"></script>
 <link rel="stylesheet" href="word-wheel.css?v=20261016-ten-seconds-teacher-art-board" media="print" data-dm-later>
 <link rel="stylesheet" href="oyna-v2.css?v=20261219-fast-route2" media="print" data-dm-later>
-<script defer src="route-missions.js?v=20261222-agenda25"></script>
+<script defer src="route-missions.js?v=20261231-introfix2"></script>
 <script defer src="unified-route.js?v=20261222-museum30"></script><script defer src="oyna-v2.js?v=20261222-agenda27"></script>
 <link rel="stylesheet" href="notification-permission-card.css?v=20261202-papi-invite">
 <script defer src="notification-permission-card.js?v=20261229-teacher-copy"></script>
 <script defer src="parkur-live-papi.js?v=20261209-yarisma"></script>
-<script defer src="daily14.js?v=20261230-panels2"></script>
+<script defer src="daily14.js?v=20261231-introfix2"></script>
 <script defer src="durak-baslat.js?v=20261230-route4"></script>
 <script defer src="question-reports.js?v=2"></script><script defer src="soru-paneli-c.js?v=20261126-visual-questions-3"></script>
 <script defer src="kombo-basamak.js?v=20261113-flip-1"></script>
@@ -7436,15 +7436,15 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="matchmaking-scoreboard.js?v=20261216-papi-versus"></script>
 <link rel="stylesheet" href="profile-completion-notice.css?v=20261202-profile-flow">
 <script defer src="profile-completion-notice.js?v=20261202-profile-flow"></script>
-<link rel="stylesheet" href="duel-result.css?v=20261210-duel-level"><script defer src="duel-result.js?v=legends2"></script>
+<link rel="stylesheet" href="duel-result.css?v=20261210-duel-level"><script defer src="duel-result.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="game-result.css?v=20261209-v3"><script defer src="game-result.js?v=20261223-flow1"></script>
 
 
 <script defer src="live-duel.js?v=20261219-teamfix1"></script>
-<script defer src="live-word-race.js?v=20261212-forfeit-5s"></script>
+<script defer src="live-word-race.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="team-competition.css?v=20261219-collection-team-1" media="print" data-dm-later>
 <script defer src="team-competition.js?v=20261223-team-profile"></script>
-<script defer src="friends-ui.js?v=20261227-arena1"></script>
+<script defer src="friends-ui.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="league-ui.css?v=20261229-unlock" media="print" data-dm-later>
 <link rel="stylesheet" href="selected-shine.css?v=1">
 <script defer src="league-ui.js?v=20261229-unlock"></script>
@@ -7457,7 +7457,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <link rel="stylesheet" href="storefront.css?v=20261113-no-collection" media="print" data-dm-later>
 <script defer src="boutique-art.js?v=20261014-legend-1"></script>
 <link rel="stylesheet" href="papi-profile.css?v=20261212-centre-dock"><script defer src="weekly-story.js?v=20261222-collection-c"></script><script defer src="papi-profile.js?v=20261224-character-choice"></script>
-<script defer src="storefront.js?v=20261223-team-profile"></script><link rel="stylesheet" href="dm-satis.css?v=20261228-teacher-pro" media="print" data-dm-later><script defer src="dm-satis.js?v=20261230-journey26"></script><script defer src="dm-uygulama.js?v=20261129-papi-panels"></script>
+<script defer src="storefront.js?v=20261223-team-profile"></script><link rel="stylesheet" href="dm-satis.css?v=20261228-teacher-pro" media="print" data-dm-later><script defer src="dm-satis.js?v=20261231-introfix2"></script><script defer src="dm-uygulama.js?v=20261129-papi-panels"></script>
 <link rel="stylesheet" href="selected-play.css?v=20261011-simple-resume" media="print" data-dm-later><script defer src="selected-play.js?v=20261230-panels2"></script><script defer src="start-spotlight.js?v=20261203-no-bgm"></script>
 <link rel="stylesheet" href="day-night-theme.css?v=20261212-team-ranking-category">
 <link rel="stylesheet" href="parkur-v4.css?v=20261222-agenda27">
@@ -7514,7 +7514,7 @@ body.dc-ada #tab-derscalis .km-baslangic .i::after{font-size:34px}
 <script defer src="apple-login.js?v=20261028-ios-1"></script>
 <link rel="stylesheet" href="learning-companion.css?v=20261112-sade" media="print" data-dm-later>
 <script defer src="learning-dialogues.js?v=20261019-1"></script>
-<script defer src="learning-companion.js?v=20261230-journey26"></script>
+<script defer src="learning-companion.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="parkur-purple.css?v=20261019-offline-1">
 <link rel="stylesheet" href="route-graduation.css?v=20261219-document-save-2" media="print" data-dm-later><script defer src="route-graduation.js?v=20261223-flow1"></script>
 <link rel="stylesheet" href="route-design-three.css?v=20261020-fixed-art-2" media="print" data-dm-later>
@@ -7552,7 +7552,7 @@ window.dmClassicGameAudio={
 <link rel="stylesheet" href="daily-gift.css?v=20261126-frameless">
 <link rel="stylesheet" href="papi-tuy.css?v=20261230-panels2">
 <script defer src="papi-tuy.js?v=20261230-panels2"></script>
-<link rel="stylesheet" href="notification-center.css?v=20261210-parkur-v1" media="print" data-dm-later><script defer src="notification-center.js?v=20261224-radar4"></script>
+<link rel="stylesheet" href="notification-center.css?v=20261210-parkur-v1" media="print" data-dm-later><script defer src="notification-center.js?v=20261231-introfix2"></script>
 <link rel="stylesheet" href="zirve-kampanya.css?v=20261129-papi-panels" media="print" data-dm-later>
 <script defer src="zirve-kampanya.js?v=20261210-ajanda-yarisma"></script>
 <link rel="stylesheet" href="premium-skill-games.css?v=20261202-personal-3d" media="print" data-dm-later>
@@ -7590,9 +7590,9 @@ if (new URLSearchParams(location.search).get('kayit') === '1') {
 </script>
 <script defer src="content-spring.js?v=20261219-fast-route2"></script>
 <link rel="stylesheet" href="papi-moments/style.css?v=5">
-<script defer src="papi-moments/app.js?v=20261230-journey26"></script>
+<script defer src="papi-moments/app.js?v=20261231-introfix2"></script>
 <script defer src="winter27/season.js?v=2"></script>
 <link rel="stylesheet" href="student-route-duel-ui.css?v=20261230-route4">
-<link rel="stylesheet" href="journey26.css?v=20261230-journey26">
+<link rel="stylesheet" href="journey26.css?v=20261231-introfix2">
 </body>      
         </html>

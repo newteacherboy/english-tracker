@@ -569,7 +569,7 @@ function closeChooser(restoreFocus=false) {
   if (restoreFocus && anchor.isConnected) anchor.focus({preventScroll:true});
 }
 
-function choose(kind,anchor) {
+function choose(kind,anchor,preferred) {
   if (current || duel.busy() || window.dmSapanDuel?.busy() || !anchor?.isConnected) return;
   const wasOpen = chooser?.anchor === anchor;
   closeChooser();
@@ -607,6 +607,7 @@ function choose(kind,anchor) {
     else if (mode === 'duel') window.dmFriends?.chooseDuelFriend?.(anchor);
     else window.dmFriends?.chooseDuelFriend?.(anchor,name => window.dmLiveDuel?.invite?.(name,{mode}));
   }
+  if(kind==='friend'&&preferred&&CHALLENGE_GAMES.some(g=>g.mode===preferred)){select(preferred);return}
   for (const game of CHALLENGE_GAMES) {
     choices.append(makeOrbOption(game, () => select(game.mode)));
   }
