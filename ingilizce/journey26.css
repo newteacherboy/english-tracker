@@ -356,3 +356,6 @@ html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-p
 html body #dmStoryLesson#dmStoryLesson#dmStoryLesson#dmStoryLesson.ml-entry.ml-pop.dmw-sheet .ml-entry-card:has(.dm-route-papi)>.ml-entry-start{
  width:100%!important;min-height:50px!important;margin:0!important;border-radius:15px!important;text-transform:none!important;letter-spacing:0!important;
 }
+
+/* Keep the nested player-card heading readable over the white sheet. */
+body dialog.dm-duel-player-sheet .dm-d6-sheet-shell header h2{color:#231643!important;-webkit-text-fill-color:#231643!important;text-shadow:none!important;font-weight:950!important}
