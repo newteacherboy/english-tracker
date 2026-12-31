@@ -20,8 +20,8 @@ test('all opening masks share the lightweight Papi art without visible percentag
  for(const [html,id] of [[root,'splashEkrani'],[portal,'dmBootSplash'],[portal,'oturumYuklemeOverlay']]){
   const block=html.slice(html.indexOf('id="'+id+'"'),html.indexOf('</script>',html.indexOf('id="'+id+'"')));
   const markup=block.split('\n')[0];
-  assert.match(markup,/papi-loading.webp/);assert.match(markup,/dm-papi-fill/);assert.match(markup,/Diji<span>Medu/);
+  assert.match(markup,/holiday-splashes\/papi-panel\.svg/);assert.doesNotMatch(markup,/papi-(loading\.webp|reward-v2\.png|help-v2\.png)/);assert.match(markup,/dm-papi-fill/);assert.match(markup,/Diji<span>Medu/);
   assert.doesNotMatch(markup,/\d+%|English Tracker|lütfen bekleyin|splash-progress/);
  }
- assert(fs.statSync('ingilizce/papi-loading.webp').size<80000);
+ assert(fs.statSync('ingilizce/holiday-splashes/papi-panel.svg').size<80000);
 });
