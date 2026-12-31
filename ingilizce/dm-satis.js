@@ -12,7 +12,7 @@
   const VER = '20261228-teacher-prices-3';
   const BASE = (() => { try { return new URL('.', D.currentScript?.src || location.href).href; } catch { return ''; } })();
   const A = name => BASE + 'satis-assets/' + name;
-  const IMG = { papi: BASE + 'holiday-splashes/papi-panel.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
+  const IMG = { papi: BASE + 'papi-variants-v1/premium.svg', bolt: A('ic-bolt.webp'), coin: A('ic-coin.webp'), crown: A('ic-crown.webp'),
     teacher: BASE + 'discovery-assets/ogretmen.webp' };
   const API = 'https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/billing';
   const PACKS = [[5, 350], [10, 600], [15, 850]];

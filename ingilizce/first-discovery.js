@@ -14,7 +14,7 @@
   {word:'dog',tr:'köpek',title:'Papi neyi arıyor?',choices:['star','cat','dog','apple']}
  ];
  const filenames={apple:'elma',book:'kitap',ball:'top',cat:'kedi',pencil:'kalem',dog:'kopek',bag:'canta',star:'yildiz'};
- const image=(name,cls='fd-art',alt='Papi')=>`<img class="${cls}" src="${A+name}.webp" alt="${escape(alt)}" decoding="async">`;
+ const image=(name,cls='fd-art',alt='Papi')=>`<img class="${cls}" src="${({'papi-merhaba':'papi-variants-v1/student.svg','papi-kutlama':'papi-variants-v1/reward.svg','papi-mektup':'papi-variants-v1/mail.svg','papi-kesif-karti':'papi-variants-v1/quest.svg'})[name]||A+name+'.webp'}" alt="${escape(alt)}" decoding="async">`;
  let root,screen='',step=0,busy=false,password='',googleReady=false,googleSession=null,registered=null,verified=false,placementHandled=false,question=0,selected='',correct=0,startedAt=0;
  let activeMs=0,lastTick=performance.now(),inviteDue=false,lastInvite=0,homeHidden=false,visited=new Set(),demoComplete=false;
  let draft={role:'student',purpose:'',ageBand:'',educationStage:'',goal:'daily',startChoice:'new',knownLevel:'A1',first:'',last:'',username:'',grade:'',branch:'',school:'',schoolCity:'',schoolDistrict:'',phone:'',email:'',method:'email',consent:false};

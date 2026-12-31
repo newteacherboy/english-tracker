@@ -205,7 +205,7 @@ const duelGames=[
  {key:'asmaca',title:'Harf Avı',gate:'oyun_asmaca',min:14,icon:'🔍'},
  {key:'yagmur',title:'Hız Fırtınası',gate:'oyun_yagmur',min:28,icon:'🌪️'}
 ];
-const papiImg='<img src="friends-assets/papi-fencer.webp" alt="DijiMedu maskotu Papi" class="dm-lig-duel-papi">';
+const papiImg='<img src="papi-variants-v1/duel.svg" alt="DijiMedu maskotu Papi" class="dm-lig-duel-papi">';
 const duelApi='https://nxfqlutulxqzqgwewssd.supabase.co/rest/v1/rpc/';
 const duelKey='sb_publishable_K9h4CnyaL8xb8B98o8aaFw_s9cMikuF';
 let duelContext=null,duelSheet=null,duelBusy=false;
@@ -430,7 +430,7 @@ async function openVirtualSelection(){
  m.querySelectorAll('[data-bot-select]').forEach(b=>b.onclick=()=>{const p=bots.find(x=>x.id===b.dataset.botSelect);if(p)void openVirtualDirect(p);});
 }
 function openDuelChooser(){
- const m=duelModal('<div class="dm-lig-duel-hero"><img src="friends-assets/papi-fencer.webp" class="dm-lig-duel-papi" alt="Papi"><h2>Düello</h2><p>Çevrimiçi biriyle canlı kapış ya da Papi rakipleriyle pratik yap.</p></div>'+
+ const m=duelModal('<div class="dm-lig-duel-hero"><img src="papi-variants-v1/duel.svg" class="dm-lig-duel-papi" alt="Papi"><h2>Düello</h2><p>Çevrimiçi biriyle canlı kapış ya da Papi rakipleriyle pratik yap.</p></div>'+
  duelButton('Canlı Düello','secondary')+duelButton('Papi Sanal Rakipleriyle Oyna','primary')+
  '<p class="dm-lig-duel-message" aria-live="polite">Papi ile ilk 2 düello ücretsiz.</p>');
  m.querySelector('.dm-lig-duel-secondary').onclick=openRealDuel;
@@ -492,7 +492,7 @@ function lockedRankingCard(){
   <div class="dm-lig-unlock-art" aria-hidden="true">
    <span class="dm-lig-unlock-orbit"></span><span class="dm-lig-unlock-spark one">✦</span><span class="dm-lig-unlock-spark two">✧</span><span class="dm-lig-unlock-spark three">✦</span>
    <div class="dm-lig-unlock-trophy"><span>🏆</span><b>15</b></div>
-   <img src="friends-assets/papi-league.png" alt="" width="112" height="112" decoding="async">
+   <img src="papi-variants-v1/league.svg" alt="" width="112" height="112" decoding="async">
    <span class="dm-lig-unlock-lock">🔒</span>
   </div>
   <div class="dm-lig-unlock-copy">
@@ -538,7 +538,7 @@ function render(open=false){reset();
    :'<p class="dm-lig-message">Bu ligde henüz öğrenci yok.</p>');
  }
  else content=(rows.length?podium(rows,true)+'<div class="dm-lig-list">'+rows.slice(3,limit).map(p=>row(p)).join('')+'</div>'+(rows.length>limit?'<button type="button" class="dm-lig-more" data-lig-more>Diğer öğrencileri göster</button>':''):'<p class="dm-lig-message">15. seviyeye ulaşan öğrenciler burada sıralanacak.</p>');
- return '<section class="dm-lig dm-lig-'+mode+'" aria-label="'+title+'"><header class="dm-lig-header"><button type="button" data-lig-back aria-label="Arkadaşlara dön">‹</button><h2>'+title+'</h2><img src="friends-assets/papi-league.png" alt="" width="54" height="54"></header><div class="dm-lig-caption"><span>'+(mode==='alltime'?'Toplam XP · Her zaman güncel':'Haftalık yarışma XP’si')+'</span><small>'+(mode==='alltime'?'ⓘ Haftalık sıfırlanmaz':'ⓘ Her pazartesi yeni hafta')+'</small></div>'+tabs+choices+content+(state.error&&state.loaded?'<p role="status" class="dm-lig-message">Güncelleme alınamadı. Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+(mode==='weekly'?leagueRules:'<p class="dm-lig-footnote">15. seviyeden itibaren · Güncel toplam XP · Haftalık sıfırlanmaz</p>')+'</section>';
+ return '<section class="dm-lig dm-lig-'+mode+'" aria-label="'+title+'"><header class="dm-lig-header"><button type="button" data-lig-back aria-label="Arkadaşlara dön">‹</button><h2>'+title+'</h2><img src="papi-variants-v1/league.svg" alt="" width="54" height="54"></header><div class="dm-lig-caption"><span>'+(mode==='alltime'?'Toplam XP · Her zaman güncel':'Haftalık yarışma XP’si')+'</span><small>'+(mode==='alltime'?'ⓘ Haftalık sıfırlanmaz':'ⓘ Her pazartesi yeni hafta')+'</small></div>'+tabs+choices+content+(state.error&&state.loaded?'<p role="status" class="dm-lig-message">Güncelleme alınamadı. Son sıralama gösteriliyor. <button type="button" data-lig-retry>Yenile</button></p>':'')+(mode==='weekly'?leagueRules:'<p class="dm-lig-footnote">15. seviyeden itibaren · Güncel toplam XP · Haftalık sıfırlanmaz</p>')+'</section>';
 }
 const weekStamp=()=>{const d=new Date(Date.now()+10800000);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return d.toISOString().slice(0,10);};
 function draw(){

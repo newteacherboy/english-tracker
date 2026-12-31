@@ -246,7 +246,7 @@ const showcaseCss = `
     if (!doc.getElementById('dmb-style')) { const s = doc.createElement('style'); s.id = 'dmb-style'; s.textContent = css + showcaseCss; doc.head.append(s); }
     close();
     sheet = el(`<div class="dmb-veil" role="dialog" aria-modal="true" aria-label="Planlar" data-source="${esc(source)}"><div class="dmb-sheet">
-      <div class="dmb-head"><h2>Diji-Medu</h2><button class="dmb-x" aria-label="Kapat">✕</button></div><div class="dmb-hero"><img class="dmb-hero-mascot" src="https://app.dijimedu.com/ingilizce/discovery-assets/papi-kutlama.webp" alt="Papi" loading="eager"><strong class="dmb-hero-ribbon">Paketlerini Keşfet!</strong><p>İhtiyacına en uygun paketi seç,<br>Diji-Medu deneyimini üst seviyeye taşı!</p></div>
+      <div class="dmb-head"><h2>Diji-Medu</h2><button class="dmb-x" aria-label="Kapat">✕</button></div><div class="dmb-hero"><img class="dmb-hero-mascot" src="https://app.dijimedu.com/ingilizce/papi-variants-v1/premium.svg" alt="Papi" loading="eager"><strong class="dmb-hero-ribbon">Paketlerini Keşfet!</strong><p>İhtiyacına en uygun paketi seç,<br>Diji-Medu deneyimini üst seviyeye taşı!</p></div>
       <div class="dmb-toggle"><button data-period="aylik">Aylık</button><button data-period="yillik">Yıllık</button></div>
       <div class="dmb-msg" hidden></div><div class="dmb-body"><p>Planlar yükleniyor…</p></div></div></div>`);
     sheet.querySelector('.dmb-x').onclick = close;

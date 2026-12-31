@@ -80,7 +80,7 @@ async function maybeShowIncomingCall(){
   el.setAttribute('aria-label','Papi görüntülü arıyor');
   el.innerHTML=`<section class="ys-incoming-card">
    <span class="ys-incoming-badge">📹 Görüntülü Arama</span>
-   <div class="ys-incoming-avatar"><img src="papi-video/papi-school.webp" alt="Papi"></div>
+   <div class="ys-incoming-avatar"><img src="papi-variants-v1/talk.svg" alt="Papi"></div>
    <h2>Papi seni arıyor!</h2>
    <p>İngilizce 5 turluk kısa bir görüntülü sohbete hazır mısın?</p>
    <div class="ys-incoming-actions">

@@ -72,7 +72,7 @@
    if(!card.querySelector('.dmw-art')){
     modal.classList.add('dmw-sheet');
     const art=document.createElement('span');art.className='dmw-art dm-route-papi';art.setAttribute('aria-hidden','true');
-    art.innerHTML=window.dmStudentIntroPapi?.('merhaba')||'<img src="holiday-splashes/papi-panel.svg" alt="">';
+    art.innerHTML=window.dmStudentIntroPapi?.('merhaba')||'<img src="papi-variants-v1/quest.svg" alt="">';
     card.prepend(art);
     const close=card.querySelector('[data-back]');close?.style.setProperty('display','grid','important');
    }

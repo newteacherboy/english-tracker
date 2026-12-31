@@ -1,0 +1,1 @@
+Approved Diji-Medu Papi 3D Giriş costume variants (2027-01-01). Original artwork: ../holiday-splashes/papi-intro.js; shared expression styling: ../papi-mascot.js. Use only for interface mascots; never as game covers, gameplay art or replacement for selected/owned avatars.

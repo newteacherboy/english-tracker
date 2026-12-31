@@ -2449,7 +2449,7 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
                     toast.innerText = `🥇 Sınıfında ${sira}. sıraya girdin! +${bonus} bonus puan!`;
                     toast.className = 'dm-leader-bonus';
                     const mascot = document.createElement('img');
-                    mascot.src = 'papi-reward-v2.png'; mascot.alt = 'Başarını kutlayan papağan';
+                    mascot.src = 'papi-variants-v1/reward.svg'; mascot.alt = 'Başarını kutlayan papağan';
                     mascot.width = 60; mascot.height = 72;
                     toast.prepend(mascot);
                     document.body.appendChild(toast);
@@ -3006,7 +3006,7 @@ yagmurHavuz = OC.kelimeSec('yagmur', yagmurHavuz, OC.SORU); OC.basla('yagmur');
             if(window.DijiMeduPapiFeedback){window.DijiMeduPapiFeedback.notice(msg);return;}
             document.getElementById('dcToastText').innerText = msg;
             const mascot = document.querySelector('#dcToast .dc-toast-icon img');
-            if (mascot) mascot.src = /kazand|harika|tamam|tebrik|✅|puan|bonus/i.test(msg) ? 'papi-reward-v2.png' : 'papi-help-v2.png';
+            if (mascot) mascot.src = /kazand|harika|tamam|tebrik|✅|puan|bonus/i.test(msg) ? 'papi-variants-v1/reward.svg' : 'papi-variants-v1/help.svg';
             let t = document.getElementById('dcToast');
             t.classList.add('show');
             clearTimeout(window._dcToastTimeout);
@@ -7602,7 +7602,7 @@ function ozellikSecDoldur() {
                     document.getElementById('duyuruBaslik').innerText = duyuru.baslik;
                     document.getElementById('duyuruMesaj').innerText = duyuru.mesaj;
                     document.getElementById('duyuruMedal').style.background = t.medal;
-                    document.getElementById('duyuruMedal').innerHTML = '<img src="holiday-splashes/papi-panel.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi">';
+                    document.getElementById('duyuruMedal').innerHTML = '<img src="papi-variants-v1/main.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi">';
                     document.getElementById('duyuruTag').style.background = t.tagBg;
                     document.getElementById('duyuruTag').style.border = '1px solid ' + t.tagBorder;
                     document.getElementById('duyuruTag').style.color = t.tagColor;
@@ -7792,7 +7792,7 @@ function ozellikSecDoldur() {
             wrap.innerHTML = `
                 <div class="gek-battery-row">
                     <div class="gek-battery"><div class="gek-fill"></div></div>
-                    <div class="gek-mascot"><img src="papi-reward-v2.png" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
+                    <div class="gek-mascot"><img src="papi-variants-v1/reward.svg" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
                     <div class="gek-spark" style="top:10%; right:-6px; --sx:14px; --sy:-14px;">✨</div>
                     <div class="gek-spark" style="top:70%; right:-2px; --sx:10px; --sy:16px; animation-delay:.1s;">⭐</div>
                 </div>
@@ -8730,7 +8730,7 @@ function ozellikSecDoldur() {
             let wrap = document.getElementById('kpCardWrap');
             let el = document.createElement('div');
             el.className = 'kp-bonus-parrot';
-            el.innerHTML = '<img src="papi-reward-v2.png" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan DijiMedu papağanı" loading="lazy" decoding="async"><span class="kp-bonus-parrot-txt">+1 ⚡ Enerji!</span>';
+            el.innerHTML = '<img src="papi-variants-v1/reward.svg" class="dm-panel-mascot" width="1145" height="1374" alt="Başarını kutlayan DijiMedu papağanı" loading="lazy" decoding="async"><span class="kp-bonus-parrot-txt">+1 ⚡ Enerji!</span>';
             wrap.appendChild(el);
             setTimeout(() => el.remove(), 1800);
         }

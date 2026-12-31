@@ -597,7 +597,7 @@ function ysKonfetiYagmuru(adet) {
     document.body.appendChild(s); setTimeout(() => s.remove(), 5000);
   }
 }
-function ysPapiMarkup(){return window.dmPapiSplash?.characterMarkup?.() || window.dmLivePapi?.markup?.() || '<img src="daily-gift-assets/papi-streak-3d.webp" alt="Papi" width="60" height="66">';}
+function ysPapiMarkup(){return window.dmPapiSplash?.characterMarkup?.() || window.dmLivePapi?.markup?.() || '<img src="papi-variants-v1/daily.svg" alt="Papi" width="60" height="66">';}
 let ysEmotionIndex=0,ysSpeech=null,ysSpeechTimer=null,ysAutoMicTimer=null,ysAutoMicBlocked=false;
 const YS_SPEEDS=[{rate:0.85,label:'🐢 Yavaş'},{rate:1.0,label:'⚡ Normal'},{rate:1.15,label:'🚀 Hızlı'}];
 function ysVoicePrefs(){
@@ -698,7 +698,7 @@ function sohbetListeCiz(acilis) {
   if(acilis)ysHaritaSeviyesi=YO_SOHBET[acilis.yeniIdx].sv;
   panel.innerHTML=`<div class="ys-harita ys-video-map">
     <div class="ys-video-hero"><div><b>Papi ile Görüntülü Konuş</b><p>Gündelik sohbetlerle İngilizce konuş.</p></div>
-      <img src="papi-video/papi-school.webp" alt="Papi"></div>
+      <img src="papi-variants-v1/talk.svg" alt="Papi"></div>
     <div class="ys-video-stats"><b>${completed}/${total} tamamlandı</b><span>A1–B2 · Her sohbet 5 tur</span></div>
     <div class="ys-ust-bar" role="progressbar" aria-label="Sohbet ilerlemesi" aria-valuenow="${completed}" aria-valuemax="${total}"><i style="width:${100*completed/total}%"></i></div>
     ${trial&&!trial.premium?`<p class="ys-trial-note">Bugün ${trial.remaining} ücretsiz sohbet hakkın var · Premium Pro ile sınırsız</p>`:''}

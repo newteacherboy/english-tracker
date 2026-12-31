@@ -136,17 +136,17 @@ function paint(){
  const last=index===list.length-1;
  const nextLabel=step.next||(last?'Tamam':'İleri');
  if(step.sections){
-  card.innerHTML='<div class="dm-intro-overview-head"><img src="discovery-assets/'+step.img+'.webp" alt="" decoding="async"><div><small>Adım '+counter+'</small><h2>'+esc(step.title)+'</h2></div></div>'+
+  card.innerHTML='<div class="dm-intro-overview-head"><img src="'+(({ 'papi-merhaba':'papi-variants-v1/student.svg','papi-kutlama':'papi-variants-v1/reward.svg','papi-mektup':'papi-variants-v1/mail.svg'})[step.img]||'discovery-assets/'+step.img+'.webp')+'" alt="" decoding="async"><div><small>Adım '+counter+'</small><h2>'+esc(step.title)+'</h2></div></div>'+
    '<div class="dm-intro-sections">'+step.sections.map(([label,...features])=>'<section><h3>'+esc(label)+'</h3><ul>'+features.map(feature=>'<li>'+esc(feature)+'</li>').join('')+'</ul></section>').join('')+'</div>'+
    '<div class="dm-intro-dots" aria-hidden="true">'+dots+'</div><button type="button" class="dm-intro-primary" data-intro-next>'+esc(nextLabel)+'</button><button type="button" class="dm-intro-link" data-intro-skip>Turu geç</button>';
  }else if(center){
-  card.innerHTML=(step.img?'<img class="dm-intro-hero" src="discovery-assets/'+step.img+'.webp" alt="" decoding="async">':'')+
+  card.innerHTML=(step.img?'<img class="dm-intro-hero" src="'+(({ 'papi-merhaba':'papi-variants-v1/student.svg','papi-kutlama':'papi-variants-v1/reward.svg','papi-mektup':'papi-variants-v1/mail.svg'})[step.img]||'discovery-assets/'+step.img+'.webp')+'" alt="" decoding="async">':'')+
    '<h2>'+esc(step.title)+'</h2><p>'+esc(step.text)+'</p>'+(step.tip?'<span class="dm-intro-tip">'+esc(step.tip)+'</span>':'')+
    '<button type="button" class="dm-intro-primary" data-intro-next>'+esc(nextLabel)+'</button>'+
    '<button type="button" class="dm-intro-link" data-intro-skip>'+esc(step.secondary||'Geç')+'</button>'+
    (step.noDots?'':'<div class="dm-intro-dots" aria-hidden="true">'+dots+'</div>');
  }else{
-  card.innerHTML='<div class="dm-intro-head"><img src="discovery-assets/papi-merhaba.webp" alt="" decoding="async"><div><small>'+counter+'</small><h2>'+esc(step.title)+'</h2></div></div>'+
+  card.innerHTML='<div class="dm-intro-head"><img src="papi-variants-v1/student.svg" alt="" decoding="async"><div><small>'+counter+'</small><h2>'+esc(step.title)+'</h2></div></div>'+
    '<p>'+esc(step.text)+'</p>'+(step.tip?'<span class="dm-intro-tip">'+esc(step.tip)+'</span>':'')+
    '<div class="dm-intro-foot"><div class="dm-intro-dots" aria-hidden="true">'+dots+'</div><button type="button" class="dm-intro-link" data-intro-skip>Geç</button><button type="button" class="dm-intro-primary" data-intro-next>'+esc(nextLabel)+'</button></div>';
  }

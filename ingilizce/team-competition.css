@@ -337,8 +337,8 @@ body #tab-meduakis.fr-team-view .dm-team-summary h2 {
   height: clamp(48px, 9.5dvh, 84px);
   background: center / contain no-repeat;
 }
-.dm-team-entry [data-team-action="create"] .dm-team-entry-art { background-image: url("friends-assets/team-create-papi.webp"); }
-.dm-team-entry [data-team-action="search"] .dm-team-entry-art { background-image: url("friends-assets/team-join-papi.webp"); }
+.dm-team-entry [data-team-action="create"] .dm-team-entry-art { background-image: url("papi-variants-v1/team.svg"); }
+.dm-team-entry [data-team-action="search"] .dm-team-entry-art { background-image: url("papi-variants-v1/team.svg"); }
 #tab-meduakis.fr-team-view .dm-arena-home :is([data-team-action="create"],[data-team-action="duel"]) {
   background: linear-gradient(165deg, #e43b50, #b91f39) !important;
   color: #fff;

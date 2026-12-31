@@ -19,13 +19,13 @@
 
   function papiHeroSvg(outcome) {
     const mood=outcome==='lose'?'teselli':outcome==='win'?'cosku':'merhaba';
-    return (window.dmStudentIntroPapi?.(mood)||'<img src="holiday-splashes/papi-panel.svg" alt="Papi">').replace('dm-papi-character-svg','dm-dr-papi-svg dm-papi-character-svg');
+    return (window.dmStudentIntroPapi?.(mood)||'<img src="papi-variants-v1/reward.svg" alt="Papi">').replace('dm-papi-character-svg','dm-dr-papi-svg dm-papi-character-svg');
   }
 
   function avatarMarkup(name) {
     const clean = String(name || '').trim();
     if (clean.toLowerCase() === 'papi') {
-      return window.dmStudentIntroPapi?.('merhaba')||'<img src="holiday-splashes/papi-panel.svg" alt="Papi">';
+      return window.dmStudentIntroPapi?.('merhaba')||'<img src="papi-variants-v1/reward.svg" alt="Papi">';
     }
     const svg = clean ? window.karakterSvg?.(clean, 52) : '';
     if (svg) return svg;

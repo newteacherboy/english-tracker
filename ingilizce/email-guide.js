@@ -114,7 +114,7 @@
   // User-requested help is an interactive dialog, not an automatic announcement.
   if(source!=='signup')screen.dataset.emailGuideManual='1';
   screen.innerHTML='<section class="deg-dialog" role="dialog" aria-modal="true" aria-labelledby="degTitle">'+
-   '<div class="deg-hero"><img src="holiday-splashes/papi-panel.svg" alt="Papi"><div><b>DijiMedu</b><h1 id="degTitle">E-posta doğrulama yardımı</h1><span>Papi sana yardımcı olacak 💚</span></div><button type="button" class="deg-close" aria-label="Rehberi kapat">×</button></div>'+
+   '<div class="deg-hero"><img src="papi-variants-v1/mail.svg" alt="Papi"><div><b>DijiMedu</b><h1 id="degTitle">E-posta doğrulama yardımı</h1><span>Papi sana yardımcı olacak 💚</span></div><button type="button" class="deg-close" aria-label="Rehberi kapat">×</button></div>'+
    '<div class="deg-scroll"><div data-eg-content></div><p class="deg-live" role="status" aria-live="polite" data-eg-status></p>'+
    '<button class="deg-later" type="button" data-eg-later>Şimdilik devam et</button></div></section>';
   screen.addEventListener('click',e=>{if(e.target===screen)close();});

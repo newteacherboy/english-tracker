@@ -76,7 +76,7 @@
     if(!head||!summary) return;
     document.body.classList.add('dm-profile-open');
     if(!head.querySelector('.dm-forest-papi')){
-      const img=document.createElement('img');img.className='dm-forest-papi';img.src='papi-welcome-v2.png';img.alt='';img.setAttribute('aria-hidden','true');head.prepend(img);
+      const img=document.createElement('img');img.className='dm-forest-papi';img.src='papi-variants-v1/profile.svg';img.alt='';img.setAttribute('aria-hidden','true');head.prepend(img);
       const caption=document.createElement('div');caption.className='dm-forest-caption';caption.textContent='ORMAN KAŞİFİ';head.prepend(caption);
     }
     let tools=head.querySelector('.dm-forest-tools');

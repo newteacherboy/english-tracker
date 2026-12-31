@@ -22,13 +22,13 @@
       if (bilmiyordum) vadi.appendChild(bilmiyordum);
       baslik.insertAdjacentElement('beforebegin', vadi);
     }
-    if (!baslik.querySelector('.dv-papi-kitap')) baslik.appendChild(gorsel('ders-vadi/papi-kitap.png', 'dv-papi-kitap', ''));
+    if (!baslik.querySelector('.dv-papi-kitap')) baslik.appendChild(gorsel('papi-variants-v1/read.svg', 'dv-papi-kitap', ''));
 
     const anlatim = $('dcAnlatimIcerik');
     if (anlatim && !document.querySelector('.dv-papi-anlatir')) {
       const kutu = document.createElement('div');
       kutu.className = 'dv-papi-anlatir';
-      kutu.appendChild(gorsel('ders-vadi/papi-buyutec.png', '', 'Büyüteçli Papi'));
+      kutu.appendChild(gorsel('papi-variants-v1/quest.svg', '', 'Büyüteçli Papi'));
       const balon = document.createElement('p');
       balon.textContent = 'Hadi bu konuyu birlikte keşfedelim! Altı çizili kelimelere dokunursan nasıl okunduğunu dinleyebilirsin.';
       kutu.appendChild(balon);
@@ -42,7 +42,7 @@
     const kart = $('kmBaslangic'), panel = $('dcTab-anlatim');
     if (!kart || !panel) return;
     if (kart.parentElement !== panel) panel.appendChild(kart);
-    if (!kart.querySelector('.dv-papi-yildiz')) kart.appendChild(gorsel('ders-vadi/papi-yildiz.png', 'dv-papi-yildiz', ''));
+    if (!kart.querySelector('.dv-papi-yildiz')) kart.appendChild(gorsel('papi-variants-v1/reward.svg', 'dv-papi-yildiz', ''));
     kart.hidden = true; // Özgün Konu Macerası butonu ve işleyicisi korunur.
     // Başlığın hemen altında kısa bir giriş düğmesi; animasyonlu bitiş ekranı da kalır.
     const baslik = $('dcTopicHeader');
@@ -78,7 +78,7 @@
     perde.setAttribute('aria-label', 'Ders çalışma tamamlandı');
     perde.innerHTML = '<div class="dv-macera-isilti" aria-hidden="true">✦ ✧ ✦ ✧ ✦</div>' +
       '<div class="dv-macera-panel">' +
-      '<img class="dv-macera-papi" src="ders-vadi/papi-yildiz.png" alt="Kutlayan Papi">' +
+      '<img class="dv-macera-papi" src="papi-variants-v1/reward.svg" alt="Kutlayan Papi">' +
       '<span class="dv-macera-onay">🎉 Harika iş çıkardın!</span>' +
       '<h2>Ders çalışma bitti!</h2>' +
       '<p>Şimdi uygulama zamanı!</p>' +

@@ -6,7 +6,7 @@
 (()=>{
  'use strict';
  if(window.dmSoruPanel)return;
- const papi=cls=>window.dmLivePapi?.markup?'<span class="dm-lp dm-lp-mini '+cls+'" aria-hidden="true">'+window.dmLivePapi.markup()+'</span>':'<img class="'+cls+'" src="study-assets/papi-explain.png" alt="" aria-hidden="true" style="object-fit:contain">';
+ const papi=cls=>window.dmLivePapi?.markup?'<span class="dm-lp dm-lp-mini '+cls+'" aria-hidden="true">'+window.dmLivePapi.markup()+'</span>':'<img class="'+cls+'" src="papi-variants-v1/study.svg" alt="" aria-hidden="true" style="object-fit:contain">';
  const buzz=ms=>{try{navigator.vibrate?.(ms);}catch{}};
 
  function sheetFor(modal){

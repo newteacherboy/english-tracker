@@ -113,7 +113,7 @@ async function shieldAction(action){
 function render(){if(!layer)return;const d=state?.day===date()?state:null;const panel=layer.querySelector('section');
  panel.classList.toggle('dm-dg-win',!!(celebrate&&d?.claimed));
  if(celebrate&&d?.claimed){
-  const papi=window.dmStudentIntroPapi?.('cosku')||'<img src="holiday-splashes/papi-panel.svg" alt="">';
+  const papi=window.dmStudentIntroPapi?.('cosku')||'<img src="papi-variants-v1/main.svg" alt="">';
   panel.innerHTML='<button type="button" class="dm-dg-close" aria-label="Kapat">×</button><h2 id="dmDailyEnergyTitle">Tebrikler</h2><div class="dm-dg-orbit"><i>✦</i><i>⚡</i><i>✦</i><i>⚡</i>'+papi+'</div><h3>Hediye alındı</h3><strong class="dm-dg-win-amount" role="status">⚡ +'+latestAdded+' enerji</strong><footer class="dm-dg-actions"><button type="button" class="dm-dg-claim">Takvime dön</button></footer>';
   panel.querySelector('.dm-dg-close').onclick=close;panel.querySelector('.dm-dg-claim').onclick=()=>{celebrate=false;render()};panel.querySelector('.dm-dg-claim').focus({preventScroll:true});return;
  }
@@ -130,7 +130,7 @@ function render(){if(!layer)return;const d=state?.day===date()?state:null;const 
   return;
  }
  if(shieldView&&d){
-  const papi=window.dmStudentIntroPapi?.('havali')||'<img src="holiday-splashes/papi-panel.svg" alt="">';
+  const papi=window.dmStudentIntroPapi?.('havali')||'<img src="papi-variants-v1/main.svg" alt="">';
   panel.innerHTML='<button type="button" class="dm-dg-close" aria-label="Kapat">×</button><div class="dm-dg-content dm-dg-shield-page"><h2 id="dmDailyEnergyTitle">Seri kalkanı</h2><div class="dm-dg-shield-hero"><div><b>'+(Number.isInteger(d.shieldCount)?esc(d.shieldCount)+' kalkanın var':'Kalkan bilgisi alınamadı')+'</b><p>Bir gün kaçırırsan serini kaldığın yerden sürdür.</p></div><span>'+papi+'</span></div>'+(!d.missedDays?'<p class="dm-dg-shield-hint">Bugün kalkan kullanmana gerek yok. Kalkanını kaçırdığın bir gün için saklayabilirsin.</p>':'')+shieldSection(d)+(error?'<p role="status" class="dm-dg-error">'+esc(error)+'</p>':'')+'<button type="button" class="dm-dg-back-calendar">Günlük hediyeye dön</button></div>';
   const action=panel.querySelector('[data-dg-shield]');if(action){action.disabled=busy||!!request;action.onclick=()=>void shieldAction(action.dataset.dgShield);}
   const plan=panel.querySelector('[data-dg-plan]');if(plan)plan.onclick=()=>{close();void window.DMSatis.planlar('gunluk-enerji-kalkani',plan.dataset.dgPlan)};

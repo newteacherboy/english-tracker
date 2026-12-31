@@ -149,7 +149,7 @@
         card = document.createElement('aside');
         card.className = 'dm-notification-card';
         card.setAttribute('aria-label', 'Bildirimleri aç');
-        card.innerHTML = '<div class="dm-npc-art" aria-hidden="true"><img src="holiday-splashes/papi-panel.svg" alt=""><span>🔔</span></div>' +
+        card.innerHTML = '<div class="dm-npc-art" aria-hidden="true"><img src="papi-variants-v1/notice.svg" alt=""><span>🔔</span></div>' +
           '<div class="dm-npc-copy"><strong>Papi sana haber versin!</strong><p>Görevlerini ve duyuruları kaçırma.</p></div>' +
           '<button type="button" class="dm-npc-allow">İzin ver</button><p class="dm-npc-help" role="status" hidden></p>';
         var unit = header.querySelector('.rt-medal-unit');
@@ -357,7 +357,7 @@
     .dm-teacher-notice p{color:#52617e;margin:8px 0 22px}
     .dm-teacher-notice .accept{display:block;width:100%;background:linear-gradient(#ff6170,#ee2949);border-radius:30px;color:white;padding:16px 5px;box-shadow:0 6px 15px #ef365335}
     .dm-teacher-notice .later{margin-top:6px}</style>
-    <button class="dismiss" aria-label="Kapat">×</button><div class="art" aria-hidden="true"><img src="holiday-splashes/papi-panel.svg" alt=""><span>🔔</span></div><h2 id="tpNoticeTitle">Bildirimleri aç</h2><p></p><button class="accept"></button><button class="later">Şimdi değil</button>`;
+    <button class="dismiss" aria-label="Kapat">×</button><div class="art" aria-hidden="true"><img src="papi-variants-v1/notice.svg" alt=""><span>🔔</span></div><h2 id="tpNoticeTitle">Bildirimleri aç</h2><p></p><button class="accept"></button><button class="later">Şimdi değil</button>`;
     panel.querySelector('.dismiss').onclick=panel.querySelector('.later').onclick=close;
     panel.oncancel=e=>{e.preventDefault();close()};
     document.body.append(panel);panel.showModal();shown=true;

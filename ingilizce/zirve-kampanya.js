@@ -46,7 +46,7 @@ const I = {
 };
 const IMG_KIDS = 'friends-assets/friends-kids.webp';
 function papi() {
-  return '<img class="zk-papi" src="holiday-splashes/papi-panel.svg" alt="" width="281" height="366">';
+  return '<img class="zk-papi" src="papi-variants-v1/league.svg" alt="" width="281" height="366">';
 }
 function confetti() {
   const colors = ['#FFD23F', '#9A5CFF', '#FF9BB0', '#2DD4BF', '#FFB52E'];

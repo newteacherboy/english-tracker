@@ -52,7 +52,7 @@ function decorate(el) {
  while(panel.firstChild)content.append(panel.firstChild);
  const hero=document.createElement('div');hero.className='dm-notice-hero';hero.setAttribute('aria-hidden','true');
  hero.innerHTML=window.dmPapiSplash?.characterMarkup?.()||
-  '<img src="holiday-splashes/papi-panel.svg" alt="" width="281" height="366">';
+  '<img src="papi-variants-v1/main.svg" alt="" width="281" height="366">';
  let close=content.querySelector(CLOSE);
  if(!close){
   close=document.createElement('button');close.type='button';close.textContent='×';

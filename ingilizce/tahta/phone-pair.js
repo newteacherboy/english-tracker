@@ -146,7 +146,7 @@
 
     root.innerHTML = `
       <div class="pp-hero">
-        <img src="../discovery-assets/papi-merhaba.webp" alt="Papi" width="96" height="96">
+        <img src="../papi-variants-v1/smartboard.svg" alt="Papi" width="96" height="96">
         <h1>DijiMedu Uygulamasını İndir</h1>
         <p>Akıllı tahtayı tek dokunuşla açmak için DijiMedu uygulamasını telefonuna yükle.</p>
       </div>
@@ -197,7 +197,7 @@
 
     root.innerHTML = `
       <div class="pp-hero">
-        <img src="../discovery-assets/papi-merhaba.webp" alt="Papi" width="96" height="96">
+        <img src="../papi-variants-v1/smartboard.svg" alt="Papi" width="96" height="96">
         <h1>Tahta Kodunu Gir</h1>
         <p>Akıllı tahtada görünen 6 karakterli kodu aşağıya yaz.</p>
       </div>
@@ -276,7 +276,7 @@
 
     root.innerHTML = `
       <div class="pp-hero">
-        <img src="../discovery-assets/papi-merhaba.webp" alt="Papi" width="96" height="96">
+        <img src="../papi-variants-v1/smartboard.svg" alt="Papi" width="96" height="96">
         <h1>${esc(copy.title)}</h1>
         <p>${esc(copy.desc)}</p>
       </div>
@@ -364,7 +364,7 @@
   function renderConfirm(pairing, auth) {
     root.innerHTML = `
       <div class="pp-hero">
-        <img src="../discovery-assets/papi-merhaba.webp" alt="Papi" width="96" height="96">
+        <img src="../papi-variants-v1/smartboard.svg" alt="Papi" width="96" height="96">
         <h1>Bu Tahtayı Aç?</h1>
         <p>Onayladığında <strong>${esc(auth.teacherName || 'Öğretmen')}</strong> hesabının <strong>Sınıf Oyunları</strong> sekmesi akıllı tahtada açılır.</p>
       </div>

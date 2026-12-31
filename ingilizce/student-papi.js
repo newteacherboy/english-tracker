@@ -5,7 +5,7 @@
   const safe=moods.has(mood)?mood:'merhaba';
   const intro=window.dmPapiSplash?.characterMarkup?.();
   const fallback=window.DMPapi?.html?.(safe,'Papi');
-  return intro?.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-'+safe+'"')||fallback||'<img src="holiday-splashes/papi-panel.svg" alt="Papi" style="width:100%;height:100%;object-fit:contain">';
+  return intro?.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-'+safe+'"')||fallback||'<img src="papi-variants-v1/main.svg" alt="Papi" style="width:100%;height:100%;object-fit:contain">';
  };
  window.dmStudentIntroPapi.styles=()=>{
   if(!document.getElementById('dmPapiCss'))window.DMPapi?.html?.('idle');

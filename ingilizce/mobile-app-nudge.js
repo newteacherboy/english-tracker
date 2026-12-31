@@ -307,7 +307,7 @@
       <article class="dmn-card">
         <button type="button" class="dmn-close" aria-label="Kapat">×</button>
         <span class="dmn-pill">✨ ÜCRETSİZ MOBİL UYGULAMA</span>
-        <img class="dmn-papi" src="discovery-assets/papi-kutlama.webp" alt="Papi" width="98" height="98">
+        <img class="dmn-papi" src="papi-variants-v1/reward.svg" alt="Papi" width="98" height="98">
         <h2 id="dmAppInstallNudgeTitle" class="dmn-title">Uygulamayı İndir, <em>Tam Hızda</em> Oyna!</h2>
         <p class="dmn-desc">Diji Medu uygulamasını telefonuna indir; kesintisiz 3D oyunlar, sesli telaffuz ve haftalık lig her an cebinde olsun.</p>
         <div class="dmn-chips">

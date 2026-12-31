@@ -57,9 +57,9 @@ document.addEventListener('DOMContentLoaded',()=>{
  function paint(n,title,badge){
   stage=n;const max=role==='teacher'?6:5;
   const h=q('h1');h.textContent=title;
-  q('header').innerHTML=(n>1&&action('submit')?'<button type="button" id="previous" aria-label="Geri">←</button>':'')+'<div class="brand"><img src="/papi-head.png" alt="">dijimedu</div><button type="button" id="exit" aria-label="Kapat">×</button>';
+  q('header').innerHTML=(n>1&&action('submit')?'<button type="button" id="previous" aria-label="Geri">←</button>':'')+'<div class="brand"><img src="/ingilizce/papi-variants-v1/logo-192.png" alt="">dijimedu</div><button type="button" id="exit" aria-label="Kapat">×</button>';
   q('.bar')?.remove();q('header').insertAdjacentHTML('afterend','<div class="bar">'+Array.from({length:max},(_,i)=>'<i class="'+(i<n?'done':'')+'"></i>').join('')+'<b>'+n+' / '+max+'</b></div>');
-  q('.art')?.remove();q('form').insertAdjacentHTML('afterbegin','<div class="art" aria-hidden="true">'+(parent.dmPapiSplash?.characterMarkup()||'<img width="85" src="/papi-head.png" alt="">')+'<b>'+badge+'</b></div>');
+  q('.art')?.remove();q('form').insertAdjacentHTML('afterbegin','<div class="art" aria-hidden="true">'+(parent.dmPapiSplash?.characterMarkup()||'<img width="85" src="/ingilizce/papi-variants-v1/logo-192.png" alt="">')+'<b>'+badge+'</b></div>');
   q('.art svg')?.setAttribute('viewBox','0 28 400 388');
   if(!matchMedia('(prefers-reduced-motion:reduce)').matches)q('form').animate([{opacity:.25,transform:'translateX(16px)'},{opacity:1,transform:'none'}],{duration:235,easing:'ease-out'});
   h.focus({preventScroll:true});if(outer)outer.closest('dialog').scrollTop=0;resize();

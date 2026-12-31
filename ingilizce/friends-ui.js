@@ -8,7 +8,7 @@
   const who = () => typeof aktifOgrenciAdi === 'undefined' ? '' : String(aktifOgrenciAdi || '');
   const norm = x => String(x || '').trim().toLocaleLowerCase('tr');
   const icon = (name, cls = '') => `<svg class="fr-icon ${cls}" aria-hidden="true"><use href="friends-assets/icons.svg#${name}"></use></svg>`;
-  const art = (name, cls = '') => `<img class="${cls}" src="friends-assets/${name}.png" alt="" decoding="async">`;
+  const art = (name, cls = '') => `<img class="${cls}" src="${name==='papi-league'?'papi-variants-v1/league.svg':'friends-assets/'+name+'.png'}" alt="" decoding="async">`;
   root.querySelector('.akis-baslik')?.insertAdjacentHTML('beforebegin','<div class="fr-wallet-host"></div>');
   const permitted = code => window.dmFeatureEnabled?.(code) !== false && window.dmProgression?.allowed?.(code) !== false;
   function requireFeature(code) {
@@ -53,7 +53,7 @@
     const crown='<svg class="fr-podium-crown" viewBox="0 0 40 26" aria-hidden="true"><path d="m4 7 9 7 7-11 7 11 9-7-4 16H8z" fill="#ffda64" stroke="#ffefaa" stroke-width="1.5" stroke-linejoin="round"/><g fill="#fff0a6"><circle cx="4" cy="7" r="3"/><circle cx="20" cy="3" r="3"/><circle cx="36" cy="7" r="3"/></g></svg>';
     const leaders=(data?.top || []).slice(0,3).map((player,index)=>{
       const rank=index+1,size=rank===1?74:60;
-      const portrait=player.is_virtual?(window.dmLeagueUI?.virtualMemberAvatar?.(player,size,'friends')||'<img width="60" src="friends-assets/papi-fencer.webp" alt="Papi">'):avatar(player.name,size,player.membership_tier);
+      const portrait=player.is_virtual?(window.dmLeagueUI?.virtualMemberAvatar?.(player,size,'friends')||'<img width="60" src="papi-variants-v1/duel.svg" alt="Papi">'):avatar(player.name,size,player.membership_tier);
       return `<button type="button" class="fr-podium-player fr-podium-place-${rank}" data-friend-action="${player.is_virtual?'virtual-duel':'profile'}" data-person="${esc(player.name)}" data-bot-id="${player.is_virtual?esc(player.id):''}">
         <span class="fr-podium-copy"><strong>${esc(player.name)}</strong>${memberLabel(player.name,player.is_virtual?window.dmLeagueUI?.virtualTier?.(player):player.membership_tier)}<b>${xp(player.xp)} XP</b></span>
         <span class="fr-podium-face">${portrait}${rank===1?crown:''}</span>

@@ -53,7 +53,7 @@ function parseCrop(value){
  const [x,y,w,h,width,height]=parts;
  return w&&h&&x+w<=width&&y+h<=height?parts:null;
 }
-const memberArt='papi-loading.webp';
+const memberArt='papi-variants-v1/premium.svg';
 const memberPrefix='https://app.dijimedu.com/ingilizce/papi-loading.webp#dm-member=';
 const memberThemes=['Altın Taç','Galaksi','Papi Partisi'];
 function memberParse(link){

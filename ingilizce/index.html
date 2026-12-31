@@ -452,8 +452,8 @@ var supabaseClient = null;
         <meta property="og:description" content="Öğrenci gelişim raporları, seviyeye göre ders çalışma sistemi ve kelime yarışmaları.">
         <meta property="og:url" content="https://app.dijimedu.com/ingilizce/">
         <meta property="og:locale" content="tr_TR">
-            <link rel="icon" type="image/png" href="/papi-head.png">
-            <link rel="apple-touch-icon" sizes="192x192" href="/papi-head.png">
+            <link rel="icon" type="image/png" href="/ingilizce/papi-variants-v1/logo-192.png">
+            <link rel="apple-touch-icon" sizes="192x192" href="/ingilizce/papi-variants-v1/logo-192.png">
             
             <!-- Chart.js: grafikliCiz() yükler (açılışı yavaşlatmasın) -->
             <link rel="stylesheet" href="portal-base-extracted.css?v=20261015-perf1">
@@ -535,7 +535,7 @@ html, body { touch-action: pan-x pan-y; }
 (function(){function go(){var l=document.querySelectorAll('link[data-dm-later][media="print"]');for(var i=0;i<l.length;i++)l[i].media='all';}
 window.dmLateCss=go;document.addEventListener('dm:boot-ready',go,{once:true});document.addEventListener('DOMContentLoaded',function(){if('requestIdleCallback' in window)requestIdleCallback(go,{timeout:1800});else setTimeout(go,900);},{once:true});function onInput(e){if(e.target.closest?.('#dmBootSplash')||document.querySelector('#dmBootSplash .pi-playing'))return;go();removeEventListener('pointerdown',onInput,true);removeEventListener('keydown',onInput,true);}
 addEventListener('pointerdown',onInput,true);addEventListener('keydown',onInput,true);setTimeout(go,25000);})();</script>
-<div id="dmBootSplash"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="papi-loading.webp" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="papi-loading.webp" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div><p id="dmBootText"></p></div><button id="dmBootRetry" type="button" hidden>Tekrar dene</button></div>
+<div id="dmBootSplash"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="papi-loading.webp" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="papi-variants-v1/main.svg" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div><p id="dmBootText"></p></div><button id="dmBootRetry" type="button" hidden>Tekrar dene</button></div>
 <script>(function(){
 if(window.dmTeacherPortalMode){
  document.getElementById('dmBootSplash')?.remove();
@@ -556,12 +556,12 @@ document.addEventListener('dm:login',check);document.addEventListener('dm:state'
 const deadline=setTimeout(()=>{if(done)return;document.getElementById('dmBootText').textContent='Okul ağında ilk açılış biraz sürebilir. Papi hazırlanıyor, lütfen bekle…';setTimeout(()=>{if(done)return;document.getElementById('dmBootText').textContent='Hâlâ yükleniyor. İstersen sayfayı yeniden yükleyebilirsin.';document.getElementById('dmBootRetry').hidden=false;},40000);},15000);
 document.getElementById('dmBootRetry').onclick=()=>location.reload();
 })();</script>
-                        <div class="oturum-yukleme-overlay" id="oturumYuklemeOverlay"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="papi-loading.webp" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="papi-loading.webp" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div></div></div>
+                        <div class="oturum-yukleme-overlay" id="oturumYuklemeOverlay"><div class="dm-papi-loading" role="status" aria-live="polite"><div class="dm-papi-halo"><img class="dm-papi-base" src="papi-loading.webp" width="220" height="240" fetchpriority="high" alt="DijiMedu papağanı Papi"><div class="dm-papi-fill" aria-hidden="true"><img src="papi-variants-v1/main.svg" width="220" height="240" alt=""></div></div><div class="dm-brand-line" aria-label="DijiMedu">Diji<span>Medu</span></div></div></div>
             <a href="https://app.dijimedu.com" class="portal-back-btn">← Ana Portala Dön</a>
             <div class="pb-toast-overlay" id="pbToastOverlay">
                 <div class="pb-toast-card" id="pbToastCard">
                     <button class="pb-toast-close" onclick="pbToastKapat()">✕</button>
-                    <div class="dm-points-mascot"><img class="dm-reward-state" src="papi-reward-v2.png" width="1145" height="1374" alt="Başarını kutlayan papağan" loading="lazy" decoding="async"><img class="dm-help-state" src="papi-help-v2.png" width="1145" height="1374" alt="Sana destek olan papağan" loading="lazy" decoding="async"></div><span class="pb-toast-ok" id="pbToastOk">▲</span>
+                    <div class="dm-points-mascot"><img class="dm-reward-state" src="papi-variants-v1/reward.svg" width="1145" height="1374" alt="Başarını kutlayan papağan" loading="lazy" decoding="async"><img class="dm-help-state" src="papi-variants-v1/help.svg" width="1145" height="1374" alt="Sana destek olan papağan" loading="lazy" decoding="async"></div><span class="pb-toast-ok" id="pbToastOk">▲</span>
                     <div class="pb-toast-baslik" id="pbToastBaslik">Harika iş çıkardın!</div>
                     <div class="pb-toast-sebep" id="pbToastSebep">Sebep</div>
                     <div class="pb-toast-puan" id="pbToastPuan">+0.3 puan</div>
@@ -874,7 +874,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
             </div>
                 <div class="login-card" id="login-container">
                         <div class="dm-logo-row">
-                            <div class="dm-logo-icon"><img src="papi-loading.webp" alt="Papağan Papi" loading="lazy" decoding="async"></div>
+                            <div class="dm-logo-icon"><img src="papi-variants-v1/logo-192.png" alt="Papağan Papi" loading="lazy" decoding="async"></div>
                     <div class="dm-logo-text">
                         <div class="dm-logo-word"><span class="dm-diji">Diji</span>-<span class="dm-medu">Medu</span></div>
                         <div class="dm-logo-tag">İngilizce Portalı</div>
@@ -1220,7 +1220,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                <div id="kpKelimeGirisEkrani" class="dm-word-home">
               <section class="dm-word-intro" aria-label="Kelime Modu tanıtımı">
                 <div class="dm-word-intro-top"><span>PAPİ İLE OYUN ZAMANI</span><h2>Kelime Modu</h2></div>
-                <div class="dm-word-hero"><img src="papi-loading.webp" alt="Papi maskotu" loading="eager"><p>Kelimeyi İngilizce söyle veya yazarak cevapla.</p></div>
+                <div class="dm-word-hero"><img src="papi-variants-v1/main.svg" alt="Papi maskotu" loading="eager"><p>Kelimeyi İngilizce söyle veya yazarak cevapla.</p></div>
                 <div class="dm-word-rules" aria-label="Oyun puanlama bilgileri"><span>⭐ <b>Doğru</b><small>+100 puan</small></span><span>🔥 <b>Seri</b><small>Bonusları</small></span><span>⚡ <b>Hız</b><small>Bonusları</small></span><span>❌ <b>Yanlış</b><small>−40 puan · −3 XP</small></span></div>
               </section>
               <div class="dm-word-home-body">
@@ -1696,7 +1696,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
         </div>
         <div id="dcHoverBalon" class="dc-hover-balon"></div>
         <div class="dc-toast" id="dcToast">
-            <span class="dc-toast-icon"><img src="papi-help-v2.png" width="1145" height="1374" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>
+            <span class="dc-toast-icon"><img src="papi-variants-v1/help.svg" width="1145" height="1374" alt="" aria-hidden="true" loading="lazy" decoding="async"></span>
             <span id="dcToastText">+0.2 puan kazandın!</span>
         </div>
                 <div id="tab-sanaozel" class="dc-fullscreen-overlay dc-fullscreen-below dm-sanaozel-subpage">
@@ -1767,7 +1767,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
             </div>
         <div class="rubric-modal" id="sifreIslemModal">
             <div class="rubric-content" style="max-width: 360px;">
-<div class="dm-auth-mascot"><img src="papi-help-v2.png" width="1145" height="1374" alt="Şifre yardımında yanında olan DijiMedu papağanı" loading="lazy" decoding="async"></div>
+<div class="dm-auth-mascot"><img src="papi-variants-v1/help.svg" width="1145" height="1374" alt="Şifre yardımında yanında olan DijiMedu papağanı" loading="lazy" decoding="async"></div>
                 <button class="game-close-btn" onclick="sifreIslemKapat()">✕</button>
                 <h3 id="sifreIslemBaslik" style="color:#1e293b; font-size:15px; font-weight:900; margin-bottom:4px; text-align:center;">Şifremi unuttum</h3>
                 <p style="font-size:10.5px; color:#64748b; text-align:center; margin-bottom:14px;">Kimliğini doğrulamak için aşağıdaki bilgileri eksiksiz doldur.</p>
@@ -1802,7 +1802,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
         </div>
         <div class="rubric-modal" id="kayitOlModal">
             <div class="rubric-content" style="max-width: 380px;">
-<div class="dm-auth-mascot"><img src="papi-loading.webp" width="1145" height="1374" alt="Seni karşılayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
+<div class="dm-auth-mascot"><img src="papi-variants-v1/main.svg" width="1145" height="1374" alt="Seni karşılayan DijiMedu papağanı" loading="lazy" decoding="async"></div>
                 <button class="game-close-btn" onclick="kayitOlKapat()">✕</button>
                 <h3 style="color:#1e293b; font-size:21px; font-weight:900; margin-bottom:6px; text-align:center;">DijiMedu · Herkes İçin Üyelik</h3>
                 <p style="font-size:13px; color:#425a68; line-height:1.5; text-align:center; margin-bottom:14px;">Öğrenci, üniversiteli veya bağımsız öğrenen olarak hesabını oluştur. Okula gitmiyorsan sınıf ve şube gerekmiyor.</p>
@@ -1887,7 +1887,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                 <div class="duy3-card">
                     <div class="duy3-glow" id="duyuruGlow"></div>
                     <button class="duy3-close" onclick="duyuruKapat()">✕</button>
-                    <div class="duy3-medal" id="duyuruMedal"><img src="holiday-splashes/papi-panel.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi" loading="lazy" decoding="async"></div>
+                    <div class="duy3-medal" id="duyuruMedal"><img src="papi-variants-v1/main.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi" loading="lazy" decoding="async"></div>
                     <span class="duy3-tag" id="duyuruTag">DUYURU</span>
                     <h3 class="duy3-title" id="duyuruBaslik">Başlık</h3>
                     <img id="duyuruGorsel" class="duy3-img" style="display:none;" loading="lazy" decoding="async" alt="">
@@ -2071,7 +2071,7 @@ document.getElementById('dmBootRetry').onclick=()=>location.reload();
                     <button class="btn-giris" onclick="jeopardyOyunuBaslat()" style="background: linear-gradient(135deg, #e11d48 0%, #be123c 100%); font-size: 13px; font-weight: 800; padding: 10px;">🚀 Balonları Göster</button>
                 </div>
                 <div id="jpBalonEkrani" style="display:none; text-align: center;">
-                    <header class="dm-risk-hero"><div><small>PAPİ İLE BALON MACERASI</small><h3>Bir balon seç!</h3><p>İçindeki kelimeyi çöz, maceraya devam et.</p></div><img src="papi-loading.webp" alt="" width="72" height="72" loading="lazy" decoding="async"></header><div class="dm-risk-hud"><span>⏱️ <b data-jp-clock>0 sn</b></span><span>🎈 <b id="jpBalonKalan">8</b> balon</span><span>⭐ <b id="jpAnlikPuan">0</b> puan</span></div>
+                    <header class="dm-risk-hero"><div><small>PAPİ İLE BALON MACERASI</small><h3>Bir balon seç!</h3><p>İçindeki kelimeyi çöz, maceraya devam et.</p></div><img src="papi-variants-v1/main.svg" alt="" width="72" height="72" loading="lazy" decoding="async"></header><div class="dm-risk-hud"><span>⏱️ <b data-jp-clock>0 sn</b></span><span>🎈 <b id="jpBalonKalan">8</b> balon</span><span>⭐ <b id="jpAnlikPuan">0</b> puan</span></div>
                     <div id="jpBalonlarGrid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px;"></div>
                     <p class="dm-risk-rule">Hız bonusu · Doğru +100 · Yanlış −40 puan / turdan −3 XP</p>
                 </div>
@@ -5135,7 +5135,7 @@ body.duyuru-acik .t2-perde, body.duyuru-acik .bk-kart { visibility:hidden !impor
     let p = document.createElement('div');
     p.className = 'od-perde kr-perde';
     p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true'); p.setAttribute('aria-label', 'Hoş geldin');
-    p.innerHTML = `<div class="kr-kart"><div class="dm-welcome-hero"><img src="holiday-splashes/papi-panel.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi"></div>
+    p.innerHTML = `<div class="kr-kart"><div class="dm-welcome-hero"><img src="papi-variants-v1/main.svg" class="dm-panel-mascot" width="281" height="366" alt="Papi"></div>
       <div class="kr-ust"><div class="kr-av">${av}</div><div><h3>Hoş geldin, ${guvenliMetin(String(isim).split(' ')[0])}! 👋</h3><small>${seri() > 1 ? `🔥 ${seri()} günlük serin var!` : 'Bugün harika bir gün olacak!'}</small></div></div>
       <div class="kr-cipler">
         <div class="kr-cip" style="--g:.2s">⚡ ${window.genelEnerjiKalan ?? '–'}<small>Enerji</small></div>
@@ -6776,7 +6776,7 @@ button.bz-kapi,.bz-tas,.bz-btn,.bz-sec,.bz-cip2,.bz-kart2{font-family:inherit}
   /* ---- Uygulama kimliği ve simgeler (sayfanın başına eklenir) ---- */
   function basaEkle(tag, attrs) { if (document.head.querySelector(`${tag}[${Object.keys(attrs)[0]}="${Object.values(attrs)[0]}"]`)) return; let e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); document.head.appendChild(e); }
   basaEkle('link', { rel: 'manifest', href: 'ingilizce-manifest.json?v=4' });
-  basaEkle('link', { rel: 'apple-touch-icon', href: 'papagan-app-icon-512.png?v=20261104-logo' });
+  basaEkle('link', { rel: 'apple-touch-icon', href: 'papi-variants-v1/logo-512.png' });
   basaEkle('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' });
   basaEkle('meta', { name: 'mobile-web-app-capable', content: 'yes' });
   basaEkle('meta', { name: 'apple-mobile-web-app-title', content: 'DijiMedu' });

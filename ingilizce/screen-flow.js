@@ -101,7 +101,7 @@
    if(!entry)return;
    const [id,title,copy]=entry,el=document.createElement('dialog');
    el.style.cssText='box-sizing:border-box;width:min(90vw,340px);border:none;border-radius:26px;padding:24px;text-align:center;color:#263451;font:600 16px system-ui;box-shadow:0 16px 64px #15234344';
-   el.innerHTML='<img width="86" src="profile-assets/papi-selam.png" alt=""><h2>'+title+'</h2><p>'+copy+'</p><button style="background:#e63b58;color:white;border:none;border-radius:16px;padding:14px 24px;font:inherit">Keşfet</button> <button style="background:none;border:0;padding:14px;color:inherit">Şimdi değil</button>';
+   el.innerHTML='<img width="86" src="papi-variants-v1/student.svg" alt=""><h2>'+title+'</h2><p>'+copy+'</p><button style="background:#e63b58;color:white;border:none;border-radius:16px;padding:14px 24px;font:inherit">Keşfet</button> <button style="background:none;border:0;padding:14px;color:inherit">Şimdi değil</button>';
    el.onclose=()=>el.remove();
    el.lastChild.onclick=()=>el.close();
    el.querySelector('button').onclick=()=>{el.close();document.querySelector('#bottomNavMobile [data-ekran="tab-'+id+'"]')?.click()};
