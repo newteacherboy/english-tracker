@@ -34,9 +34,42 @@ export function createBilling({ plugin, store = 'google', win, endpoint }) {
       .catch(() => { loadingProducts = null; return []; });
     return loadingProducts;
   }
+  const ids=['diji_gold_1000','diji_gold_3000','diji_gold_7500'];
+  async function goldProducts(){
+    if (!token()) return [];
+    const session=token(), fresh=await call({action:'status'});
+    if(session!==token()||fresh.role!=='student'||!fresh.canBuy||!fresh.accountRef)return [];
+    const {products=[]}=await plugin.getProducts({coins:true,ids});
+    return products.filter(p=>ids.includes(p.id)&&p.price);
+  }
+  async function buyGold(productId){
+    if(busy||!ids.includes(productId))throw Error('Satın alma başlatılamadı.');
+    const session=token();busy=true;
+    try {
+      const fresh=await call({action:'status'});
+      if(token()!==session||!fresh.accountRef||!fresh.canBuy||fresh.role!=='student')throw Error('Öğrenci hesabını kontrol et.');
+      const gate=parentGate();
+      if(!gatePassed(gate,win.prompt('Veli onayı · '+gate.question)||''))return {canceled:true};
+      const result=await plugin.purchase({productId,basePlanId:'coins',accountRef:fresh.accountRef});
+      if(result.canceled||session!==token())return {canceled:true};
+      const p=result.purchases?.find(x=>x.products?.[0]===productId);
+      if(!p||p.state!=='purchased')return {pending:true};
+      return await verify(p);
+    }finally{busy=false}
+  }
   async function verify(purchase) {
     if (!purchase?.purchaseToken || purchase.state !== 'purchased') return null;
     const productId = (purchase.products || [])[0];
+    if(ids.includes(productId)){
+      const session=token();
+      const r=await call({action:'coinPurchase',provider:store,productId,[apple?'signedTransaction':'purchaseToken']:purchase.purchaseToken});
+      if(apple && r.transactionId)await plugin.finishCoins({transactionId:r.transactionId});
+      if(session===token()&&r.yo){
+        win.dmApplyRewardState?.(r.yo,win.dmAndroidStudentName?.());
+        win.yoArayuzTazele?.();
+      }
+      return r;
+    }
     // Apple: StoreKit 2'nin imzalı işlemi (JWS); sunucu Apple sertifika zincirini doğrular.
     const result = await call(apple ? { action: 'verifyApple', productId, signedTransaction: purchase.purchaseToken } : { action: 'verify', productId, purchaseToken: purchase.purchaseToken });
     apply(result);
@@ -46,6 +79,10 @@ export function createBilling({ plugin, store = 'google', win, endpoint }) {
   async function restore({ quiet = true } = {}) {
     if (!status?.canBuy) return 0;
     let n = 0;
+    if(status.role==='student')try{
+      const result=await plugin.restore({coins:true});
+      for(const p of result.purchases||[])if(ids.includes(p.products?.[0]))try{await verify(p)}catch{}
+    }catch{}
     try {
       const { purchases = [] } = await plugin.restore();
       for (const p of purchases) { try { if (await verify(p)) n++; } catch (e) { if (!quiet) throw e; } }
@@ -223,5 +260,5 @@ const showcaseCss = `
   }
 
   plugin.addListener?.('purchase', async data => { for (const p of data.purchases || []) { try { await verify(p); } catch {} } render(); });
-  return { available: true, open, close, refresh, restore, get status() { return status; }, isOpen: () => !!sheet };
+  return { available: true, goldProducts, buyGold, open, close, refresh, restore, get status() { return status; }, isOpen: () => !!sheet };
 }

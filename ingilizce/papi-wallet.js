@@ -7,7 +7,7 @@ hud.querySelector('.dm-pw-energy').innerHTML='<span class="dm-pw-battery-fill"><
 const daily=document.createElement('button');daily.type='button';daily.className='dm-daily-streak-button';daily.dataset.dmDailyStreak='';daily.hidden=true;
 daily.classList.add('dm-dg-button');daily.setAttribute('aria-label','Günlük enerji hediyesi');daily.onclick=()=>window.DijiDailyGift?.open();
 const buttons=Object.fromEntries([...hud.querySelectorAll('[data-pw]')].map(e=>[e.dataset.pw,e]));
-buttons.energy.onclick=()=>window.dijiEnerjiPaneliAc?.();buttons.gold.onclick=()=>window.magazaAc?.();buttons.xp.onclick=()=>window.dmIlerlememAc?.();
+buttons.energy.onclick=()=>window.dijiEnerjiPaneliAc?.();buttons.gold.onclick=()=>window.dmJourney26 ? window.dmJourney26.coins() : window.magazaAc?.();buttons.xp.onclick=()=>window.dmIlerlememAc?.();
 function addLabIcon(button,kind){
  if(!button||button.querySelector('.dm-lab-art'))return;
  const icon=document.createElement('span');
@@ -52,7 +52,7 @@ function run(){
  const charge=Math.min(100,displayedEnergy/capacity*100)+'%';
  if(hud.style.getPropertyValue('--dm-battery-charge')!==charge)hud.style.setProperty('--dm-battery-charge',charge);
  const values={energy:displayedEnergy==null?'—':format(displayedEnergy),gold:compact(finite(y.altin)-held('gold')),xp:compact(finite(y.totalXp)-held('xp'))};
- const labels={energy:'Enerji paketleri · '+values.energy+(displayedEnergy!=null?' / '+format(capacity):''),gold:'Altınlarım ve mağaza · '+format(y.altin)+' altın',xp:'XP ve ilerlemem · '+format(y.totalXp)+' XP · Seviye '+level};
+ const labels={energy:'Enerji paketleri · '+values.energy+(displayedEnergy!=null?' / '+format(capacity):''),gold:'Altınlarım · '+format(y.altin)+' altın',xp:'XP ve ilerlemem · '+format(y.totalXp)+' XP · Seviye '+level};
  for(const [key,value] of Object.entries(values)){
   const button=buttons[key],text=button.querySelector('[data-pw-value]');
   if(text.textContent!==value)text.textContent=value;

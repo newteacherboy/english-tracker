@@ -8,7 +8,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { PACKAGE_NAME, PRODUCTS, teacherSale, teacherTurkeyPrices, productsFor, accountRef, tokenKey, interpret, serviceJwt, parseRtdn } from './play.mjs';
 import { AD_DEFAULTS, normalizeAdSettings } from './ad-settings.mjs';
-import { verifyAppleJws, interpretApple, appleTokenFor } from './apple.mjs';
+import { BUNDLE_ID, verifyAppleJws, interpretApple, appleTokenFor } from './apple.mjs';
 import { purchasePlanFor } from './purchase-plan.mjs';
 
 const key = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}').default || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -268,6 +268,47 @@ Deno.serve(async req => {
     let body: any; try { body = JSON.parse(raw || '{}'); } catch { return reply({ error: 'Invalid request' }, 400); }
     const acct = await session(req);
     if (!acct) return reply({ ok: false, mesaj: 'Giriş yapmalısın.' }, 401);
+    if (body.action === 'coinStatus' || body.action === 'coinPurchase') {
+      if (acct.role !== 'student' || !acct.canBuy) return reply({ok:false,mesaj:'Kişisel öğrenci hesabı gerekli.'},403);
+      if (body.action === 'coinStatus') {
+        const { data, error } = await db.rpc('dm_coin_status',{p_actor:acct.id});
+        return error ? reply({ok:false},503) : reply(data);
+      }
+      const sku=String(body.productId||'');
+      if(!['diji_gold_1000','diji_gold_3000','diji_gold_7500'].includes(sku))return reply({ok:false},400);
+      const deny=()=>reply({ok:false,mesaj:'Bu satın alma doğrulanamadı.'},403);
+      let receipt:string, consume='', headers:Record<string,string>={};
+      if(body.provider==='apple'){
+        let tx;
+        try { tx=await verifyAppleJws(String(body.signedTransaction||'')); } catch {return deny();}
+        if(tx.bundleId!==BUNDLE_ID || tx.type!=='Consumable' || tx.productId!==sku || tx.quantity!==1 ||
+           !/^\d{6,30}$/.test(String(tx.transactionId||'')) || tx.revocationDate || tx.inAppOwnershipType!=='PURCHASED' ||
+           tx.environment!==(acct.sandboxOnly?'Sandbox':'Production') ||
+           String(tx.appAccountToken||'').toLowerCase()!==await appleTokenFor(acct.role,acct.id))return deny();
+        receipt=String(tx.transactionId);
+      } else if(body.provider==='google'){
+        const token=String(body.purchaseToken||'');
+        if(token.length<10 || token.length>4096)return deny();
+        const url=api+'/purchases/products/'+sku+'/tokens/'+encodeURIComponent(token);
+        headers={Authorization:'Bearer '+await googleToken()};
+        const result=await fetch(url,{headers,signal:AbortSignal.timeout(10000)});
+        if(!result.ok)return deny();
+        const tx=await result.json();
+        if(tx.purchaseState!==0 || (tx.quantity??1)!==1 || (tx.productId && tx.productId!==sku) ||
+           (acct.sandboxOnly?tx.purchaseType!==0:tx.purchaseType!=null) ||
+           tx.obfuscatedExternalAccountId!==await accountRef(acct.role,acct.id))return deny();
+        receipt=await tokenKey(token);
+        if(tx.consumptionState===0)consume=url+':consume';
+        else return deny();
+      } else return deny();
+      const {data,error}=await db.rpc('dm_coin_credit',{p_actor:acct.id,p_receipt:receipt,p_sku:sku,p_provider:body.provider});
+      if(error||!data?.ok)return reply({ok:false,mesaj:'Ödeme bekliyor. Tekrar kontrol edilecek.'},503);
+      if(consume) {
+        const done=await fetch(consume,{method:'POST',headers,signal:AbortSignal.timeout(8000)}).catch(()=>null);
+        if(!done?.ok)return reply({...data,pendingConsumption:true});
+      }
+      return reply({...data,transactionId:body.provider==='apple'?receipt:null});
+    }
     if (body.action === 'status') return reply(await status(acct,body.platform,body.includeTeacherWebPrices === true));
     if (typeof body.action === 'string' && body.action.startsWith('admin')) return reply(...await admin(acct, body));
     if (body.action === 'verify') {

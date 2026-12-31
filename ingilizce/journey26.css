@@ -1,0 +1,42 @@
+dialog.journey26{position:fixed!important;inset:0!important;margin:auto!important;padding:0!important;border:0!important;background:#301660;width:min(100vw,490px)!important;height:100dvh!important;max-width:100%!important;max-height:100dvh!important;overflow:hidden;color:white;font:800 15px/1.3 Nunito,system-ui;isolation:isolate}
+dialog.journey26::backdrop{background:#160b39bb}
+html body #dmDuelHome#dmDuelHome.dm-duel-v3 .dv-showdown{background:radial-gradient(ellipse at 50% 30%,#763ce0,#421d96 48%,#241052 98%)!important;box-shadow:0 5px #251051,0 12px 17px #43188425!important;border-radius:24px!important;overflow:hidden}
+#dmDuelHome .dm-live-kicker{font:900 10px Nunito,system-ui;letter-spacing:1.35px;color:#ffeb7a;text-align:center;display:block;margin:3px auto}
+html body #dmDuelHome#dmDuelHome .dv-showdown .dm-dv3-inline-grid-wrap{border:1px solid #ffffff52!important;border-radius:20px!important;background:linear-gradient(135deg,#ffffff28,#cb95ff12,#df7cff33)!important}
+html body #dmDuelHome#dmDuelHome .dv-showdown .dm-dv3-inline-grid button[data-pick]{background:none!important;box-shadow:none!important;border:none!important;color:white!important}
+html body #dmDuelHome#dmDuelHome .dv-showdown .dm-dv3-inline-grid [data-pick] .dm-dv3-shelf-emblem,.dm-pick-art{display:block!important;border-radius:50%!important;width:clamp(38px,13vw,67px)!important;height:auto!important;aspect-ratio:1;overflow:hidden;background:url(journey26/balls.webp) var(--pos,0%) center/800% 100% no-repeat!important;box-shadow:0 3px 7px #21085044!important;font-size:0!important}
+#dmDuelHome .dv-showdown .dm-dv3-inline-grid .dm-dv3-shelf-emblem>img{visibility:hidden!important}
+.dm-duel-ready .dr-stage{position:relative}.dm-pick-art{position:absolute;bottom:7%;right:20%;transform:rotate(8deg)}
+.dm-duel-ready .dr-content .dm-ready-friend{background:none;box-shadow:none;color:#6733c0;font-size:15px;margin-top:8px}
+.dm-mode-info{font-size:14px;color:#6235b4;margin:8px auto;max-width:310px}
+.dm-rank-step{padding:11px 9px;color:#652dba;font:800 13px Nunito,system-ui;text-align:center}
+.dm-recent26{background:white;border:1px solid #e4dafa;box-shadow:0 6px 18px #40247712;padding:16px;border-radius:20px;margin-top:15px;color:#23164e}
+.dm-recent26 h3{margin:0 0 6px}.dm-recent26 button{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;width:100%;padding:13px 0;border:0;border-top:1px solid #eee7fc;background:white;color:inherit;font:800 14px Nunito;text-align:left}
+.dm-recent26 b{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.dm-recent26 span{font-size:12px;color:#5729ad;background:#f2edff;border-radius:10px;padding:6px}
+.dm-center-panel.is-history{display:flex!important;flex-direction:column;background:#f8f6ff!important}
+.dm-center-panel.is-history .dm-center-list{min-height:0;flex:1;overflow-y:auto}
+.dm-results-tabs{display:flex;padding:8px;gap:3px;overflow:auto;flex:none}
+.dm-results-tabs button{border:none;border-radius:12px;padding:10px 6px;background:#eee9fc;color:#472775;font:800 clamp(11px,3vw,15px) Nunito,system-ui;flex:auto}
+.dm-results-tabs [aria-pressed=true]{color:white;background:#6131c7}
+.dm-center-panel.is-history .dm-center-item,#dmDuelRanking .fr-arena-leader{margin:6px 8px;background:white;border-radius:18px;box-shadow:0 3px 9px #26105813}
+#dmDuelRanking .dm-dv3-rank-self{border-radius:18px;background:linear-gradient(125deg,#efe8ff,#f9f6ff)}
+.dm-match-wait .dm-mb-arena{background:radial-gradient(ellipse at 50% 55%,#a374ff,#5322b7 62%,#271358)!important;border-radius:24px}
+.dm-match-wait .dm-mb-vs-badge{filter:drop-shadow(0 4px 9px #ffdc7377)}
+#tab-dunya .dm-unified-wallet button[data-pw=gold]{background:linear-gradient(#fff9e5,#ffedac)!important;color:#643e07!important;border-radius:16px!important}
+#tab-dunya .dm-unified-wallet button[data-pw=energy]{background:#f3eaff!important;color:#592fae!important;border-radius:16px!important}
+html body #tab-dunya #bzParkur #dmParkurScroll .bi-scene.rt-medal-route .rt-medal-header .rt-medal-unit.rt-medal-unit{background:linear-gradient(92deg,#3a1b88 6%,#5424bfeb 43%,#15085620),url(journey26/scene1.webp) center 55%/cover!important;color:white!important;border-radius:21px!important;box-shadow:0 4px #2f1866!important}
+#pm-dialog .dm-cardIntro{display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 25% 45%,#955bea,#401399);color:white;border-radius:18px;gap:12px;padding:12px;font:900 17px Nunito;margin:9px 0}
+.dm-cardIntro svg{width:76px;height:84px}.dms-hero-img svg{width:100%;height:100%}
+@media(prefers-reduced-motion:no-preference){.dm-cardIntro svg,.dm-pick-art{animation:dm26pop .34s ease-out both}.dm-match-wait .dm-mb-vs-badge{animation:dm26pop .5s ease-out both}}
+@keyframes dm26pop{from{scale:.75;opacity:.3}75%{scale:1.08}to{scale:1;opacity:1}}
+#dmDuelHome [data-pick="live"] .dm-dv3-shelf-emblem{--pos:0.0%}
+#dmDuelHome [data-pick="race"] .dm-dv3-shelf-emblem{--pos:14.285714285714286%}
+#dmDuelHome [data-pick="sapan"] .dm-dv3-shelf-emblem{--pos:28.571428571428573%}
+#dmDuelHome [data-pick="sentence-race"] .dm-dv3-shelf-emblem{--pos:42.857142857142854%}
+#dmDuelHome [data-pick="snow"] .dm-dv3-shelf-emblem{--pos:57.142857142857146%}
+#dmDuelHome [data-pick="fish"] .dm-dv3-shelf-emblem{--pos:71.42857142857143%}
+#dmDuelHome [data-pick="gallop"] .dm-dv3-shelf-emblem{--pos:85.71428571428571%}
+#dmDuelHome [data-pick="kafa"] .dm-dv3-shelf-emblem{--pos:100.0%}
+.dm-center-panel.is-history .dm-center-item[hidden]{display:none!important}
+#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(journey26/left.webp)}
+#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(journey26/right.webp)}

@@ -128,6 +128,7 @@ function bindSamples(){
  }));
 }
 let sampleTheme=null;
+window.dmJourneyCards=()=>{if(valid())void loadCards()};
 async function loadCards(){
  panel('Başarını seç','<div class="pm-note">Başarıların hazırlanıyor…</div>');
  const g=epoch;
@@ -136,7 +137,7 @@ async function loadCards(){
 }
 function listing(){
  const mine=activeMine();
- panel('Başarını seç',`<div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Takip ettiklerim'+(groups().length?' · '+groups().length+' aktif hikâye sahibi':''))}</div>
+ panel('Başarını seç',`<div class="dm-cardIntro">${window.dmStudentIntroPapi?.('cosku')||''}<b>Başarını hikâyene taşı</b></div><div class="pm-line">${mine.length?btn('my','Hikâyem · '+mine.length):''}${btn('circle','Takip ettiklerim'+(groups().length?' · '+groups().length+' aktif hikâye sahibi':''))}</div>
  ${samples()}
  <input type="search" placeholder="Başarı, oyun veya ödül ara…" aria-label="Başarı ara">
  <div class="pm-tabs">${['✨ Sana özel',...cats.map((c,i)=>icons[i]+' '+c)].map((c,i)=>btn('tab'+i,c)).join('')}</div>

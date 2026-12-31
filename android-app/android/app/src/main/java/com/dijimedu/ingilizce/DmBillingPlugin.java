@@ -60,11 +60,12 @@ public class DmBillingPlugin extends Plugin implements PurchasesUpdatedListener 
 
     @PluginMethod
     public void getProducts(PluginCall call) {
+        boolean coins = Boolean.TRUE.equals(call.getBoolean("coins",false));
         JSArray ids = call.getArray("ids");
         List<QueryProductDetailsParams.Product> products = new ArrayList<>();
         try {
             for (Object id : ids.toList()) products.add(QueryProductDetailsParams.Product.newBuilder()
-                .setProductId(String.valueOf(id)).setProductType(BillingClient.ProductType.SUBS).build());
+                .setProductId(String.valueOf(id)).setProductType(coins ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS).build());
         } catch (Exception e) { call.reject("Geçersiz ürün listesi."); return; }
         if (products.isEmpty()) { call.reject("Ürün listesi boş."); return; }
         withConnection(call, () -> client.queryProductDetailsAsync(
@@ -77,6 +78,11 @@ public class DmBillingPlugin extends Plugin implements PurchasesUpdatedListener 
                     JSObject item = new JSObject();
                     item.put("id", pd.getProductId());
                     item.put("title", pd.getName());
+                    if (coins) {
+                        ProductDetails.OneTimePurchaseOfferDetails one = pd.getOneTimePurchaseOfferDetails();
+                        if (one != null) { item.put("price",one.getFormattedPrice()); out.put(item); }
+                        continue;
+                    }
                     JSArray offers = new JSArray();
                     List<ProductDetails.SubscriptionOfferDetails> list = pd.getSubscriptionOfferDetails();
                     if (list != null) for (ProductDetails.SubscriptionOfferDetails o : list) {
@@ -121,9 +127,14 @@ public class DmBillingPlugin extends Plugin implements PurchasesUpdatedListener 
             // Uygunsa deneme teklifini (offerId dolu) seç; yoksa temel planı kullan.
             if (offerToken == null || o.getOfferId() != null) offerToken = o.getOfferToken();
         }
-        if (offerToken == null) { call.reject("Bu plan şu an satışta değil."); return; }
+        boolean coins = BillingClient.ProductType.INAPP.equals(pd.getProductType());
+        if (coins && !productId.matches("diji_gold_(1000|3000|7500)")) { call.reject("Geçersiz paket.");return; }
+        if (coins && pd.getOneTimePurchaseOfferDetails()!=null) offerToken=pd.getOneTimePurchaseOfferDetails().getOfferToken();
+        if (!coins && offerToken == null) { call.reject("Bu plan şu an satışta değil."); return; }
         List<BillingFlowParams.ProductDetailsParams> list = new ArrayList<>();
-        list.add(BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd).setOfferToken(offerToken).build());
+        BillingFlowParams.ProductDetailsParams.Builder params = BillingFlowParams.ProductDetailsParams.newBuilder().setProductDetails(pd);
+        if (offerToken!=null && !offerToken.isEmpty()) params.setOfferToken(offerToken);
+        list.add(params.build());
         BillingFlowParams.Builder flow = BillingFlowParams.newBuilder().setProductDetailsParamsList(list).setObfuscatedAccountId(accountRef);
         if (oldToken != null && !oldToken.isEmpty()) flow.setSubscriptionUpdateParams(BillingFlowParams.SubscriptionUpdateParams.newBuilder()
             .setOldPurchaseToken(oldToken)
@@ -174,7 +185,7 @@ public class DmBillingPlugin extends Plugin implements PurchasesUpdatedListener 
     @PluginMethod
     public void restore(PluginCall call) {
         withConnection(call, () -> client.queryPurchasesAsync(
-            QueryPurchasesParams.newBuilder().setProductType(BillingClient.ProductType.SUBS).build(),
+            QueryPurchasesParams.newBuilder().setProductType(Boolean.TRUE.equals(call.getBoolean("coins",false)) ? BillingClient.ProductType.INAPP : BillingClient.ProductType.SUBS).build(),
             (result, purchases) -> {
                 if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) { call.reject("Abonelikler okunamadı.", String.valueOf(result.getResponseCode())); return; }
                 call.resolve(purchasesJson(purchases));
