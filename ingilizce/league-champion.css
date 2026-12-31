@@ -30,3 +30,15 @@
 @keyframes dm-champion-shine{to{transform:translateX(419%) skewX(-16deg)}}
 @media(prefers-reduced-motion:reduce){.dm-champion-celebration *,.dm-champion-reward::after{animation:none!important}}
 @media(max-height:540px){.dm-champion-screen{justify-content:flex-start}}
+
+/* Approved league result visual treatment; existing award and animation logic is untouched. */
+.dm-champion-celebration{background:radial-gradient(ellipse at 50% 30%,#42d4b8,#126d92 65%,#35217c);color:#fff}
+.dm-champion-celebration::backdrop{background:#35217c}
+.dm-champion-screen{isolation:isolate;font-family:Nunito,system-ui,sans-serif;overflow:hidden}
+.dm-champion-screen:before{content:'';position:absolute;inset:-100%;background:repeating-conic-gradient(from 0deg at 50% 46%,#fff0 0 15deg,#fff1 15deg 30deg);z-index:-1;pointer-events:none}
+.dm-champion-league,.dm-champion-caption,.dm-champion-celebration h2{color:white!important}
+.dm-champion-stage{background:radial-gradient(ellipse at center,#bafefc55,#fff0 70%)}
+.dm-champion-close{background:#ffffff20;color:white;border:1px solid #ffffff44}
+.dm-champion-reward{background:linear-gradient(#fff5cc,#ffe09b);color:#754506;border-color:#ffe9ad;box-shadow:0 4px #ce9439}
+.dm-champion-reward small{color:#785522}
+.dm-champion-action{width:min(100%,460px);min-height:48px;background:linear-gradient(#fff494,#ffd238 53%,#ffb717);color:#291940;border-radius:15px;box-shadow:0 4px #d48500;font:900 16px Nunito,system-ui}
