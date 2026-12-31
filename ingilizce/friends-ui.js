@@ -158,7 +158,7 @@
     box.querySelector('[data-all-rank]').onclick=()=>{dismiss(false);if(!$('dmDuelRanking'))window.dmDuelRankingOpen?.(anchor);else if(anchor.isConnected)anchor.focus({preventScroll:true});};
     const challenge=box.querySelector('[data-challenge]');
     if(challenge){challenge.disabled=typeof window.dmWordRace?.chooseTarget!=='function';challenge.onclick=()=>{if(session!==rankSession()||norm(name)===norm(who()))return dismiss(false);challenge.disabled=true;dismiss(false);void window.dmWordRace.chooseTarget(name);};}
-    box.showModal();window.dmViewHistory?.track?.(box,{close:()=>dismiss()});
+    box.showModal();window.dmViewHistory?.track?.(box,{parent:null,close:()=>dismiss()});
   });
   for(const event of ['dm:logout','dm:login','dm:duel-home-close'])document.addEventListener(event,closePlayerSheet);
   async function loadDuelRanking(force=false) {
