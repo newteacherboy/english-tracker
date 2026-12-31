@@ -217,6 +217,20 @@ const agendaSheetStyle=`
 .screen:not(.win) .tabs{order:-2;padding:4px;background:#efebf7;border-radius:13px;margin:0 0 12px;gap:3px}.screen:not(.win) .tabs button{border-radius:10px;background:transparent}.screen:not(.win) .tabs .active{background:#6635c8;color:white}
 .screen:not(.win) .banner{order:-1;background:radial-gradient(ellipse at 90% 0,#9565f2,#5429b0 70%);min-height:140px;border-radius:20px;color:white;margin:0 0 10px}.screen:not(.win) .banner:before,.screen:not(.win) .banner:after{display:none}.screen:not(.win) .banner .intro,.screen:not(.win) .banner .intro p{color:white}.screen:not(.win) .banner .meter{background:#2e176c80}.screen:not(.win) .banner .meter i{background:#ffda55}.screen:not(.win) .banner .mascot{right:8px;width:34%;height:96%}.screen:not(.win) .banner .mascot img{width:100%;height:100%;object-fit:contain}.screen:not(.win) .banner .envelope{display:none}
 .screen:not(.win) .row,.screen:not(.win) .reward{border:1px solid #e5dff1;border-radius:15px;background:white;box-shadow:0 2px #e8e4f3;margin:0 0 10px;padding:10px}.screen:not(.win) .block{background:none;border:0;box-shadow:none;padding:0;width:100%!important;max-width:100%!important}.screen:not(.win) .group{padding:4px 0}
+.screen:not(.win){max-height:calc(100dvh - max(14px,env(safe-area-inset-top,0px),var(--nativeTop,0px)))}
+.screen:not(.win) main{width:100%!important;max-width:none!important;margin:0!important;padding-inline:clamp(10px,3.3vw,15px)!important;align-items:stretch!important;box-sizing:border-box}
+.screen:not(.win) .bar{display:flex!important;position:relative!important;min-height:48px}
+.screen:not(.win) .tabs,.screen:not(.win) .banner,.screen:not(.win) .subtabs,.screen:not(.win) .block{width:100%!important;max-width:none!important;min-width:0!important;align-self:stretch!important;margin-inline:0!important}
+.screen:not(.win) .block{margin-block:8px 0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important}
+.screen:not(.win) .block .row,.screen:not(.win) .block .reward,.screen:not(.win) .block .group{width:100%!important;min-width:0!important;max-width:none!important;margin-inline:0!important;box-sizing:border-box}
+.screen:not(.win) .subtabs{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px}
+.screen:not(.win) .subtabs button{min-width:0;padding:8px 3px;font-size:clamp(11px,3.5vw,15px);gap:4px}
+.screen:not(.win) .subtabs svg{width:20px;flex:none}
+.screen:not(.win) .row .msg{min-width:0;flex:1}.screen:not(.win) .row .line strong{font-size:clamp(14px,4.1vw,17px);overflow-wrap:normal}
+.screen:not(.win) .group{gap:7px}.screen:not(.win) .group h2{font-size:clamp(15px,4.3vw,18px)}
+.screen:not(.win) .group small{font-size:clamp(11px,3.4vw,13px);white-space:nowrap}
+.screen:not(.win) .reward span{min-width:0;flex:1}.screen:not(.win) .reward b{font-size:clamp(14px,4.2vw,18px)}
+
 `;
 function setup(){
  if(host&&account!==identity())dispose()
