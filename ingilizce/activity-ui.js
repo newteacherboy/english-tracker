@@ -184,9 +184,9 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
    art.innerHTML='<img src="games-assets/launch-kartopu.webp" alt="" loading="lazy" decoding="async">';
    return art;
   }
-  if(card.id==='papiGolClassroom'){art.classList.add('gg-game-logo','gg-gol-logo');art.innerHTML='<span class="gg-logo-field"></span><img src="papi-welcome-v2.png" alt=""><span class="gg-logo-ball">⚽</span>';return art;}
+  if(card.id==='papiGolClassroom'){art.classList.add('gg-game-logo','gg-gol-logo');art.innerHTML='<span class="gg-logo-field"></span><img src="holiday-splashes/papi-panel.svg" alt=""><span class="gg-logo-ball">⚽</span>';return art;}
   if(card.id==='papiBalonActivity'){
-   art.classList.add('gg-game-logo','gg-balon-logo');art.innerHTML='<i></i><img src="papi-welcome-v2.png" alt=""><i></i>';
+   art.classList.add('gg-game-logo','gg-balon-logo');art.innerHTML='<i></i><img src="holiday-splashes/papi-panel.svg" alt=""><i></i>';
    return art;
   }
   const crop=!window.dmTeacherPortalMode&&approvedGameArt[card.id];

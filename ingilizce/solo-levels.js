@@ -39,7 +39,7 @@ async function open(game,native){
  '<div class="hb-body dm-solo-body">'+
  '<div class="dm-solo-hero"><div class="dm-solo-kicker">PAPİ İLE OYUN ZAMANI</div>'+
  '<h3 class="dm-solo-game-title"><span aria-hidden="true">'+esc(theme.symbol)+'</span>'+esc(names[game])+'</h3>'+
- '<img class="dm-solo-papi" src="papi-welcome-v2.png" alt="Papi" decoding="async">'+
+ '<img class="dm-solo-papi" src="holiday-splashes/papi-panel.svg" alt="Papi" decoding="async">'+
  '<div class="dm-solo-floats" aria-hidden="true">'+props+'</div>'+
  '<p class="dm-solo-subtitle">'+esc(theme.subtitle)+'</p></div>'+
  '<div class="dm-solo-progress"><div class="dm-solo-stage-head"><span aria-hidden="true">🏅</span><h3 data-stage>Seviye yükleniyor…</h3></div>'+

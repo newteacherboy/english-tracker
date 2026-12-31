@@ -53,7 +53,7 @@ function parseCrop(value){
  const [x,y,w,h,width,height]=parts;
  return w&&h&&x+w<=width&&y+h<=height?parts:null;
 }
-const memberArt='papi-loading.webp';
+const memberArt='holiday-splashes/papi-panel.svg';
 const memberPrefix='https://app.dijimedu.com/ingilizce/papi-loading.webp#dm-member=';
 const memberThemes=['Altın Taç','Galaksi','Papi Partisi'];
 function memberParse(link){
@@ -259,8 +259,8 @@ function gameOptions(menu,kind){
  const [group,games]=catalog()[kind==='duel'?1:0];
  for(const game of games){
   if(!validId(game.id))continue;
-  let art=new URL(game.art||'papi-loading.webp',location.href);
-  if(art.origin!==location.origin)art=new URL('papi-loading.webp',location.href);
+  let art=new URL(game.art||'holiday-splashes/papi-panel.svg',location.href);
+  if(art.origin!==location.origin)art=new URL('holiday-splashes/papi-panel.svg',location.href);
   const crop=parseCrop(game.crop);
   art.hash='dm-game-notice='+kind+':'+game.id+(crop?':'+crop.join(','):'');
   menu.add(new Option(group==='Oyunlar'&&game.id==='papi-kartopu'?'Papi Kartopu':game.label,art.href));

@@ -38,8 +38,8 @@ html body #tab-dunya #bzParkur #dmParkurScroll .bi-scene.rt-medal-route .rt-meda
 #dmDuelHome [data-pick="gallop"] .dm-dv3-shelf-emblem{--pos:85.71428571428571%}
 #dmDuelHome [data-pick="kafa"] .dm-dv3-shelf-emblem{--pos:100.0%}
 .dm-center-panel.is-history .dm-center-item[hidden]{display:none!important}
-#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(journey26/left.webp)}
-#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(journey26/right.webp)}
+#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
+#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
 
 /* Mobile journey controls */
 html body #tab-dunya#tab-dunya.active .rt-medal-header .rt-medal-unit{background:linear-gradient(95deg,#341778,#482296e3 48%,#1608431a),url(journey26/scene1.webp) center 55%/cover!important;color:white!important;border-radius:22px!important;box-shadow:0 5px #2f1469,0 11px 20px #4e2a8d26!important}
@@ -77,3 +77,6 @@ html body #tab-dunya#tab-dunya.active .dm-parkur-wallet.dm-unified-wallet.dm-pap
 .dm-result26 svg.dmp{width:94px;height:104px}
 .dm-dr-papi-wrap .dm-dr-papi-svg{width:100%;height:100%}
 @media(prefers-reduced-motion:reduce){.dm-papi-character-svg.dmp *{animation:none!important;transition:none!important}}
+
+.dm-matchboard.dm-mb-v3 .dm-mb-fighter .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
+#dmDuelHome .dv-fighter.dv-red .dv-float>img,.dm-matchboard.dm-mb-v3 .dv-red .dv-float>img{scale:-1 1}

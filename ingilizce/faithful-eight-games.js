@@ -3,9 +3,9 @@
 (()=>{
  'use strict';
  const scenes=[
-  {id:'yagmurOyunEkrani',theme:'storm',title:'⚡ Hız Fırtınası',intro:'Doğru cevabı fırtınadan önce yakala!',mascot:'papi-loading.webp'},
+  {id:'yagmurOyunEkrani',theme:'storm',title:'⚡ Hız Fırtınası',intro:'Doğru cevabı fırtınadan önce yakala!',mascot:'holiday-splashes/papi-panel.svg'},
   {id:'kelimebulOyunEkrani',theme:'lock',title:'🔐 Şifre Kırıcı',intro:'İngilizce kelimeyi tahmin et!',mascot:null},
-  {id:'esOyunEkrani',theme:'match',title:'🔗 Eş Bul',intro:'İngilizce kelimeleri Türkçe anlamıyla eşleştir!',mascot:'papi-loading.webp'},
+  {id:'esOyunEkrani',theme:'match',title:'🔗 Eş Bul',intro:'İngilizce kelimeleri Türkçe anlamıyla eşleştir!',mascot:'holiday-splashes/papi-panel.svg'},
   {id:'trenOyunEkrani',theme:'train',title:'🚂 Kelime Treni',intro:'Türkçe cümleyi oku, İngilizce vagonları doğru sırayla bağla!',mascot:null}
  ];
  for(const item of scenes){
@@ -34,7 +34,7 @@
     const speaker=yo.querySelector('.yo-dikte-dinle');
     if(speaker&&!yo.querySelector('.fg-listening-banner')){
      const banner=document.createElement('div');banner.className='fg-listening-banner';
-     banner.innerHTML='<div><small>🎧 KELİME DEDEKTİFİ</small><strong>Sesi dinle, kelimeyi keşfet!</strong><span>İstersen kaplumbağayla yavaş dinle.</span></div><img src="papi-loading.webp" alt="" loading="lazy">';
+     banner.innerHTML='<div><small>🎧 KELİME DEDEKTİFİ</small><strong>Sesi dinle, kelimeyi keşfet!</strong><span>İstersen kaplumbağayla yavaş dinle.</span></div><img src="holiday-splashes/papi-panel.svg" alt="" loading="lazy">';
      speaker.before(banner);
     }
    }

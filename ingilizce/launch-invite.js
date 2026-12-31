@@ -217,7 +217,7 @@
     const scene=window.dmGameNotices?.inviteArtwork?.(game.id);
     if(scene&&await preload(scene.art))Object.assign(game,scene);
     else{
-     if(!game.art)game.art='papi-welcome-v2.png';
+     if(!game.art)game.art='holiday-splashes/papi-panel.svg';
      if(!await preload(game.art))continue;
     }
     const show=()=>{

@@ -1,20 +1,21 @@
 {
   "name": "Diji-Medu resmî papağan maskotu",
   "identity": {
+    "source": "holiday-splashes/papi-intro.js",
+    "style": "Papi 3D Giriş",
     "colors": [
       "turkuaz",
-      "yeşil",
-      "sarı"
+      "mor",
+      "turuncu"
     ],
     "beakAndFeet": "turuncu",
-    "eyes": "büyük kahverengi",
-    "style": "yumuşak 3D illüstrasyon"
+    "eyes": "koyu"
   },
   "states": {
-    "welcome": "papi-welcome-v2.png",
-    "help": "papi-help-v2.png",
-    "farewell": "papi-farewell-v2.webp",
-    "reward": "papi-reward-v2.png"
+    "welcome": "holiday-splashes/papi-panel.svg",
+    "help": "holiday-splashes/papi-panel.svg",
+    "farewell": "holiday-splashes/papi-panel.svg",
+    "reward": "holiday-splashes/papi-panel.svg"
   },
   "usage": {
     "registration": "welcome",

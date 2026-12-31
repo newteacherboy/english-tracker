@@ -25,7 +25,7 @@
   function avatarMarkup(name) {
     const clean = String(name || '').trim();
     if (clean.toLowerCase() === 'papi') {
-      return '<svg viewBox="90 95 220 220" aria-hidden="true"><circle cx="200" cy="205" r="95" fill="#22BFB2"/><ellipse cx="172" cy="192" rx="20" ry="22" fill="#fff"/><circle cx="175" cy="192" r="10" fill="#1B1F3B"/><ellipse cx="228" cy="192" rx="20" ry="22" fill="#fff"/><circle cx="225" cy="192" r="10" fill="#1B1F3B"/><path d="M184 214 C 190 206, 210 206, 216 214 C 221 224, 214 238, 200 245 C 186 238, 179 224, 184 214 Z" fill="#FF9F2E"/></svg>';
+      return window.dmStudentIntroPapi?.('merhaba')||'<img src="holiday-splashes/papi-panel.svg" alt="Papi">';
     }
     const svg = clean ? window.karakterSvg?.(clean, 52) : '';
     if (svg) return svg;
