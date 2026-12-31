@@ -99,8 +99,8 @@
     const personal=ownDuelRow(state);
     const preview=document.querySelector('#dmDuelHome [data-duel-ranking-preview]');
     if (preview) preview.innerHTML=(leaders.length?leaders.slice(0,3).map(p=>
-      `<div class="dm-dv3-rank-row" data-place="${xp(p.place)}"><span>${xp(p.place)}</span>${avatar(p.player_name,32)}
-        <b title="${esc(p.player_name)}">${esc(p.player_name)}</b><strong>${xp(p.duel_xp)} XP</strong></div>`
+      `<button type="button" class="dm-dv3-rank-row dm-rank-player-button" data-rank-player="${esc(p.player_name)}" data-place="${xp(p.place)}"><span>${xp(p.place)}</span>${avatar(p.player_name,32)}
+        <b title="${esc(p.player_name)}">${esc(p.player_name)}</b><strong>${xp(p.duel_xp)} XP</strong></button>`
     ).join(''):status())+personal;
     const me=state.data?.me;
     const ahead=leaders.find(p=>Number(p.place)===Number(me?.place)-1);
@@ -115,21 +115,52 @@
     const hasPodium=top30.length>=3&&top30.slice(0,3).every((p,index)=>Number(p.place)===index+1);
     const podium=hasPodium?`<div class="dm-duel-podium" aria-label="İlk üç oyuncu">${[1,0,2].map(index=>{
       const p=top30[index],name=esc(p.player_name);
-      return `<article class="dm-duel-podium-place place-${index+1}">
+      return `<button type="button" data-rank-player="${name}" class="dm-duel-podium-place dm-rank-player-button place-${index+1}">
        <div class="dm-duel-podium-portrait">${avatar(p.player_name,index===0?56:44)}</div>
        <strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>
        <div class="dm-duel-podium-block"><span>${index+1}</span></div>
-      </article>`;
+      </button>`;
     }).join('')}</div>`:'';
     const note=top30.length?`<p class="dm-dv3-rank-note" style="margin:10px 4px 12px;text-align:center;font-size:12.5px;font-weight:700;color:#6B7280;">En iyi 30 kullanıcının sıralaması gösterilir.</p>`:'';
     full.innerHTML=podium+(top30.length?`<div class="fr-arena-leaders">${(hasPodium?top30.slice(3):top30).map((p,index)=>{
       const name=esc(p.player_name);
       const record=Number(p.place)===1?`<small>${xp(p.wins)} G / ${xp(p.losses)} M</small>`:'';
-      return `<div class="fr-arena-player fr-arena-player-${hasPodium?index+4:index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
-        ${avatar(p.player_name,Number(p.place)===1?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></div>`;
+      return `<button type="button" data-rank-player="${name}" class="fr-arena-player dm-rank-player-button fr-arena-player-${hasPodium?index+4:index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
+        ${avatar(p.player_name,Number(p.place)===1?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></button>`;
     }).join('')}</div>`+note:status())+personal;
     document.querySelector('#dmDuelRanking [data-rank-refresh]').disabled=state.busy;
   }
+  // Player sheet: the explicit challenge action hands off to the existing duel game chooser.
+  let playerSheet=null;
+  function closePlayerSheet(){playerSheet?.dmDismiss?.(false);}
+  document.addEventListener('click',event=>{
+    const anchor=event.target.closest?.('#dmDuelHome [data-rank-player]');
+    if(!anchor||$('dmDuelHome')?.hidden||duelRank.session!==rankSession()||!rankSession())return;
+    const player=duelRank.data?.leaders?.find(p=>p.player_name===anchor.dataset.rankPlayer);
+    if(!player)return;
+    closePlayerSheet();
+    const session=rankSession(),name=String(player.player_name),self=norm(name)===norm(who());
+    const box=document.createElement('dialog');box.className='dm-duel-player-sheet';box.setAttribute('aria-label','Oyuncu kartı');
+    box.innerHTML=`<div class="dm-d6-sheet-shell"><header><h2>Oyuncu kartı</h2><button type="button" data-player-close aria-label="Kapat">×</button></header><div class="dm-d6-rays dm-d6-player-hero">${avatar(name,44)}<b>${esc(name)}</b><small>${xp(player.place)}. sıra · ${xp(player.duel_xp)} XP</small></div>${self?'':'<button type="button" class="dm-d6-gold" data-challenge>⚔ Meydan oku</button>'}<button type="button" class="dm-d6-link" data-all-rank>Tüm sıralamayı aç</button></div>`;
+    playerSheet=box;document.body.append(box);
+    let dismissed=false;
+    function dismiss(restore=true){
+      if(dismissed)return;dismissed=true;
+      if(playerSheet===box)playerSheet=null;
+      if(box.open)box.close();
+      window.dmViewHistory?.leave?.(box);box.remove();
+      if(restore&&anchor.isConnected)anchor.focus({preventScroll:true});
+    }
+    box.dmDismiss=dismiss;
+    box.addEventListener('close',()=>dismiss(),{once:true});
+    box.addEventListener('click',e=>{if(e.target===box)dismiss();});
+    box.querySelector('[data-player-close]').onclick=()=>dismiss();
+    box.querySelector('[data-all-rank]').onclick=()=>{dismiss(false);if(!$('dmDuelRanking'))window.dmDuelRankingOpen?.(anchor);else if(anchor.isConnected)anchor.focus({preventScroll:true});};
+    const challenge=box.querySelector('[data-challenge]');
+    if(challenge){challenge.disabled=typeof window.dmWordRace?.chooseTarget!=='function';challenge.onclick=()=>{if(session!==rankSession()||norm(name)===norm(who()))return dismiss(false);challenge.disabled=true;dismiss(false);void window.dmWordRace.chooseTarget(name);};}
+    box.showModal();window.dmViewHistory?.track?.(box,{close:()=>dismiss()});
+  });
+  for(const event of ['dm:logout','dm:login','dm:duel-home-close'])document.addEventListener(event,closePlayerSheet);
   async function loadDuelRanking(force=false) {
     window.dmNotificationCenter?.refreshDuelPreview?.();
     const session=rankSession();
