@@ -537,8 +537,10 @@ function chooseTarget(target) {
   if (!target || current || duel.busy() || window.dmSapanDuel?.busy() || !token()) return;
   const session = layer();
   const actions = panel(session,'Davet türünü seç',target+' adlı oyuncuya hangi oyunda meydan okumak istiyorsun?');
+  if(document.querySelector('#tab-meduakis.active.fr-ranking-view .dm-r66'))session.el.classList.add('r66-target');
   const select = send => {
     if (!active(session)) return;
+    if(session.el.classList.contains('r66-target'))window.dmLeagueUI?.closeRankingSheet?.();
     close(session);
     void send();
   };
