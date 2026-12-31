@@ -3,6 +3,9 @@
 
   const escaped = value => String(value ?? '').replace(/[&<>"']/g, char =>
     ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
+  const approvedPapi = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIGNsYXNzPSJwaS1zdmciIHZpZXdCb3g9IjAgMCA0MDAgNDQwIiBhcmlhLWhpZGRlbj0idHJ1ZSI+PGRlZnM+PHJhZGlhbEdyYWRpZW50IGlkPSJwaWIiIGN4PSIzOCUiIGN5PSIyOCUiIHI9IjgwJSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNUZFM0Q1Ii8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiMyMkJGQjIiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMxMjhFOEYiLz48L3JhZGlhbEdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icGl3IiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMURBRkE2Ii8+PHN0b3Agb2Zmc2V0PSIuNyIgc3RvcC1jb2xvcj0iIzE2ODhBMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzZBNDdFOCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJwaWMiIHgxPSIwIiB5MT0iMSIgeDI9IjAiIHkyPSIwIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1QjMzRDYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNBNDdDRkYiLz48L2xpbmVhckdyYWRpZW50PjxsaW5lYXJHcmFkaWVudCBpZD0icGlrIiB4MT0iMCIgeTE9IjAiIHgyPSIwIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjRkZDMTREIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjRkY4QTFDIi8+PC9saW5lYXJHcmFkaWVudD48cmFkaWFsR3JhZGllbnQgaWQ9InBpZyIgY3g9IjUwJSIgY3k9IjMwJSIgcj0iNzUlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNENEZGRjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM4RkU4REEiLz48L3JhZGlhbEdyYWRpZW50PjxjbGlwUGF0aCBpZD0icGlMIj48ZWxsaXBzZSBjeD0iMTY4IiBjeT0iMTg2IiByeD0iMjUiIHJ5PSIyOCIvPjwvY2xpcFBhdGg+PGNsaXBQYXRoIGlkPSJwaVIiPjxlbGxpcHNlIGN4PSIyMzIiIGN5PSIxODYiIHJ4PSIyNSIgcnk9IjI4Ii8+PC9jbGlwUGF0aD48L2RlZnM+PGVsbGlwc2UgY2xhc3M9InAtc2hhZG93IiBjeD0iMjAwIiBjeT0iMzcyIiByeD0iNzgiIHJ5PSIxMSIgZmlsbD0iIzFCMUYzQiIgb3BhY2l0eT0iLjEyIi8+PGcgY2xhc3M9InAtcm9vdCI+PGcgY2xhc3M9InAtdGlsdCI+PGcgc3Ryb2tlPSIjRkY5RjFDIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTE3NiAzNDUgbC0xMCAxOSBNMTc2IDM0NSBsMCAyMSBNMTc2IDM0NSBsMTAgMTkiLz48cGF0aCBkPSJNMjI0IDM0NSBsLTEwIDE5IE0yMjQgMzQ1IGwwIDIxIE0yMjQgMzQ1IGwxMCAxOSIvPjwvZz48cGF0aCBkPSJNMjMyIDMxOCBDIDI2MiAzMzAsIDI4MiAzNTIsIDI4NiAzNzIgQyAyNjYgMzY4LCAyNDYgMzUyLCAyMjggMzM0IFoiIGZpbGw9IiM2QTQ3RTgiLz48cGF0aCBkPSJNMjIyIDMyNCBDIDI0NiAzNDIsIDI1OCAzNjQsIDI1OCAzODQgQyAyNDAgMzc0LCAyMjYgMzU2LCAyMTQgMzM2IFoiIGZpbGw9IiMxNjg4QTMiLz48ZyBjbGFzcz0icC1ib2R5Ij48ZyBjbGFzcz0icC1jcmVzdCI+PGcgY2xhc3M9InAtY3Jlc3RJbiI+PHBhdGggZD0iTTE4NiAxMjQgQyAxNjggMTA0LCAxNTYgODQsIDE1NCA2NCBDIDE3MiA3MiwgMTkwIDk0LCAxOTggMTIwIFoiIGZpbGw9IiM2MjM2RDkiLz48cGF0aCBkPSJNMjE0IDEyMCBDIDIyNiA5OCwgMjQwIDg0LCAyNTQgNzYgQyAyNTAgOTYsIDIzNiAxMTQsIDIyMCAxMjYgWiIgZmlsbD0iIzYyMzZEOSIvPjxwYXRoIGQ9Ik0xOTAgMTI0IEMgMTgyIDkyLCAxOTAgNTgsIDIwNiAzOCBDIDIxNiA2NCwgMjE2IDk4LCAyMTAgMTI0IFoiIGZpbGw9InVybCgjcGljKSIvPjxwYXRoIGQ9Ik0yMDMgNTIgQyAxOTggNzIsIDE5OCA5MiwgMjAxIDExMCIgc3Ryb2tlPSIjQzlCM0ZGIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIgb3BhY2l0eT0iLjciLz48L2c+PC9nPjxwYXRoIGQ9Ik0yMDAgMTEwIEMgMjY0IDExMCwgMjk0IDE1MCwgMjk0IDIxMCBMIDI5MiAyNzIgQyAyOTAgMzIyLCAyNTQgMzQ4LCAyMDAgMzQ4IEMgMTQ2IDM0OCwgMTEwIDMyMiwgMTA4IDI3MiBMIDEwNiAyMTAgQyAxMDYgMTUwLCAxMzYgMTEwLCAyMDAgMTEwIFoiIGZpbGw9InVybCgjcGliKSIvPjxwYXRoIGQ9Ik0yMDAgMjM2IEMgMjQyIDIzNiwgMjY0IDI2OCwgMjYwIDMwMiBDIDI1NiAzMzIsIDIzMiAzNDQsIDIwMCAzNDQgQyAxNjggMzQ0LCAxNDQgMzMyLCAxNDAgMzAyIEMgMTM2IDI2OCwgMTU4IDIzNiwgMjAwIDIzNiBaIiBmaWxsPSJ1cmwoI3BpZykiLz48cGF0aCBkPSJNMTcyIDI3NiBxMTAgOCAyMCAwIE0yMDggMjc2IHExMCA4IDIwIDAgTTE4OCAzMDAgcTEyIDkgMjQgMCBNMTY0IDMwNCBxOCA3IDE2IDAgTTIyMCAzMDQgcTggNyAxNiAwIiBzdHJva2U9IiM1RkNGQzAiIHN0cm9rZS13aWR0aD0iMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBvcGFjaXR5PSIuNyIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxOTAiIHJ4PSI4MiIgcnk9IjUwIiBmaWxsPSIjQzlGRkY0IiBvcGFjaXR5PSIuNTUiLz48cGF0aCBkPSJNMTQ2IDE0MCBDIDE2MCAxMjYsIDE3OCAxMjAsIDE5NCAxMjAiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiIG9wYWNpdHk9Ii40NSIvPjxnIGNsYXNzPSJwLWV5ZU9wZW4iPjxlbGxpcHNlIGN4PSIxNjgiIGN5PSIxODYiIHJ4PSIyNSIgcnk9IjI4IiBmaWxsPSIjZmZmIi8+PGcgY2xhc3M9InAtcHVwaWwiPjxjaXJjbGUgY3g9IjE3MSIgY3k9IjE5MCIgcj0iMTMiIGZpbGw9IiMxQjFGM0IiLz48Y2lyY2xlIGN4PSIxNzYiIGN5PSIxODQiIHI9IjQuOCIgZmlsbD0iI2ZmZiIvPjxjaXJjbGUgY3g9IjE2NiIgY3k9IjE5NiIgcj0iMiIgZmlsbD0iI2ZmZiIvPjwvZz48ZyBjbGlwLXBhdGg9InVybCgjcGlMKSI+PHJlY3QgY2xhc3M9InAtbGlkIiB4PSIxNDAiIHk9IjEwMCIgd2lkdGg9IjU2IiBoZWlnaHQ9IjU4IiBmaWxsPSIjMUZCM0E2Ii8+PC9nPjwvZz48ZyBjbGFzcz0icC1leWVPcGVuIj48ZWxsaXBzZSBjeD0iMjMyIiBjeT0iMTg2IiByeD0iMjUiIHJ5PSIyOCIgZmlsbD0iI2ZmZiIvPjxnIGNsYXNzPSJwLXB1cGlsIj48Y2lyY2xlIGN4PSIyMzUiIGN5PSIxOTAiIHI9IjEzIiBmaWxsPSIjMUIxRjNCIi8+PGNpcmNsZSBjeD0iMjQwIiBjeT0iMTg0IiByPSI0LjgiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIyMzAiIGN5PSIxOTYiIHI9IjIiIGZpbGw9IiNmZmYiLz48L2c+PGcgY2xpcC1wYXRoPSJ1cmwoI3BpUikiPjxyZWN0IGNsYXNzPSJwLWxpZCIgeD0iMjA0IiB5PSIxMDAiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1OCIgZmlsbD0iIzFGQjNBNiIvPjwvZz48L2c+PGcgY2xhc3M9InAtZXllSGFwcHkiIHN0cm9rZT0iIzFCMUYzQiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiIGZpbGw9Im5vbmUiPjxwYXRoIGQ9Ik0xNDggMTk2IFExNjggMTcwIDE4OCAxOTYiLz48cGF0aCBkPSJNMjEyIDE5NiBRMjMyIDE3MCAyNTIgMTk2Ii8+PC9nPjxnIGNsYXNzPSJwLWV5ZUNsb3NlZCIgc3Ryb2tlPSIjMUIxRjNCIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSI+PHBhdGggZD0iTTE0OCAxOTAgUTE2OCAyMDQgMTg4IDE5MCIvPjxwYXRoIGQ9Ik0yMTIgMTkwIFEyMzIgMjA0IDI1MiAxOTAiLz48L2c+PHBhdGggY2xhc3M9InAtYnJvdyBwLWJyb3dMIiBkPSJNMTQ2IDE1MiBRMTY2IDE0MSAxODYgMTQ5IiBzdHJva2U9IiM2MjM2RDkiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+PHBhdGggY2xhc3M9InAtYnJvdyBwLWJyb3dSIiBkPSJNMjE0IDE0OSBRMjM0IDE0MSAyNTQgMTUyIiBzdHJva2U9IiM2MjM2RDkiIHN0cm9rZS13aWR0aD0iOCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBmaWxsPSJub25lIi8+PGVsbGlwc2UgY2xhc3M9InAtY2hlZWsiIGN4PSIxMzgiIGN5PSIyMjQiIHJ4PSIxMyIgcnk9IjgiIGZpbGw9IiNGRjdBQTgiIG9wYWNpdHk9Ii40NSIvPjxlbGxpcHNlIGNsYXNzPSJwLWNoZWVrIiBjeD0iMjYyIiBjeT0iMjI0IiByeD0iMTMiIHJ5PSI4IiBmaWxsPSIjRkY3QUE4IiBvcGFjaXR5PSIuNDUiLz48ZWxsaXBzZSBjbGFzcz0icC1tb3V0aCIgY3g9IjIwMCIgY3k9IjIzNCIgcng9IjEzIiByeT0iOSIgZmlsbD0iIzdBMjM0MCIvPjxwYXRoIGNsYXNzPSJwLWphdyIgZD0iTTE4NSAyMjYgQyAxOTAgMjQ4LCAyMTAgMjQ4LCAyMTUgMjI2IEMgMjA4IDIzMiwgMTkyIDIzMiwgMTg1IDIyNiBaIiBmaWxsPSIjRTA3MzBBIi8+PHBhdGggZD0iTTE4MSAyMDcgQyAxODggMTk3LCAyMTIgMTk3LCAyMTkgMjA3IEMgMjI3IDIyMCwgMjIwIDI0MCwgMjA0IDI1MCBDIDE5OSAyNTMsIDE5NSAyNDksIDE5NyAyNDMgQyAxOTIgMjMyLCAxODMgMjIxLCAxODEgMjA3IFoiIGZpbGw9InVybCgjcGlrKSIvPjxwYXRoIGQ9Ik0xOTAgMjA2IEMgMTk2IDIwMiwgMjA2IDIwMiwgMjEwIDIwNiIgc3Ryb2tlPSIjRkZFMkE4IiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgZmlsbD0ibm9uZSIvPjxnIGNsYXNzPSJwLWdsYXNzZXMiPjxyZWN0IHg9IjEyOCIgeT0iMTY4IiB3aWR0aD0iMTQ0IiBoZWlnaHQ9IjEwIiBmaWxsPSIjMTExIi8+PHBhdGggZD0iTTEzOCAxNzggaDU2IHYxOCBoLTggdjggaC00MCB2LTggaC04IFoiIGZpbGw9IiMxMTEiLz48cGF0aCBkPSJNMjA2IDE3OCBoNTYgdjE4IGgtOCB2OCBoLTQwIHYtOCBoLTggWiIgZmlsbD0iIzExMSIvPjxnIGZpbGw9IiNmZmYiPjxyZWN0IHg9IjE0OCIgeT0iMTgyIiB3aWR0aD0iOCIgaGVpZ2h0PSI4Ii8+PHJlY3QgeD0iMTU2IiB5PSIxOTAiIHdpZHRoPSI4IiBoZWlnaHQ9IjgiLz48cmVjdCB4PSIyMTYiIHk9IjE4MiIgd2lkdGg9IjgiIGhlaWdodD0iOCIvPjxyZWN0IHg9IjIyNCIgeT0iMTkwIiB3aWR0aD0iOCIgaGVpZ2h0PSI4Ii8+PC9nPjwvZz48L2c+PGcgY2xhc3M9InAtd2luZ0wiPjxwYXRoIGQ9Ik0xMjIgMjEwIEMgOTAgMjE0LCA3NiAyNTIsIDgyIDI4OCBDIDg2IDMwNiwgMTA2IDMwNiwgMTE0IDI5MiBDIDEyMiAyNzIsIDEyOCAyNDAsIDEyMiAyMTAgWiIgZmlsbD0idXJsKCNwaXcpIi8+PHBhdGggZD0iTTEwMCAyNTAgcTggMTAgMTggOCBNOTQgMjcyIHE4IDkgMTggNiIgc3Ryb2tlPSIjMEY3QTg2IiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjYiLz48L2c+PGcgY2xhc3M9InAtd2luZ1IiPjxwYXRoIGQ9Ik0yNzggMjEwIEMgMzEwIDIxNCwgMzI0IDI1MiwgMzE4IDI4OCBDIDMxNCAzMDYsIDI5NCAzMDYsIDI4NiAyOTIgQyAyNzggMjcyLCAyNzIgMjQwLCAyNzggMjEwIFoiIGZpbGw9InVybCgjcGl3KSIvPjxwYXRoIGQ9Ik0zMDAgMjUwIHEtOCAxMCAtMTggOCBNMzA2IDI3MiBxLTggOSAtMTggNiIgc3Ryb2tlPSIjMEY3QTg2IiBzdHJva2Utd2lkdGg9IjMiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjYiLz48L2c+PC9nPjwvZz48ZyBjbGFzcz0icC1meCBwLXNwYXJrbGVzIiBmaWxsPSIjRkZDOTNDIj48cGF0aCBkPSJNNzAgMTIwIGw2IDE0IDE0IDYgLTE0IDYgLTYgMTQgLTYgLTE0IC0xNCAtNiAxNCAtNiBaIi8+PHBhdGggc3R5bGU9ImFuaW1hdGlvbi1kZWxheTouMjVzIiBkPSJNMzMwIDEwMCBsNSAxMiAxMiA1IC0xMiA1IC01IDEyIC01IC0xMiAtMTIgLTUgMTIgLTUgWiIvPjxwYXRoIHN0eWxlPSJhbmltYXRpb24tZGVsYXk6LjVzIiBmaWxsPSIjQTQ3Q0ZGIiBkPSJNMzQ2IDI1MCBsNCA5IDkgNCAtOSA0IC00IDkgLTQgLTkgLTkgLTQgOSAtNCBaIi8+PHBhdGggc3R5bGU9ImFuaW1hdGlvbi1kZWxheTouNHMiIGZpbGw9IiNBNDdDRkYiIGQ9Ik01NCAyNjAgbDQgOSA5IDQgLTkgNCAtNCA5IC00IC05IC05IC00IDkgLTQgWiIvPjwvZz48ZyBjbGFzcz0icC1meCBwLWV4Y2xhaW0iPjx0ZXh0IHg9IjMwMCIgeT0iMTEwIiBmb250LWZhbWlseT0iTnVuaXRvLHN5c3RlbS11aSxzYW5zLXNlcmlmIiBmb250LXdlaWdodD0iOTAwIiBmb250LXNpemU9IjU4IiBmaWxsPSIjRkY2QjRBIj4hPC90ZXh0PjwvZz48cGF0aCBjbGFzcz0icC1meCBwLXRlYXIiIGQ9Ik0xNTAgMjE0IEMgMTUwIDIxNCwgMTQwIDIyOCwgMTQwIDIzNCBhMTAgMTAgMCAwIDAgMjAgMCBDIDE2MCAyMjgsIDE1MCAyMTQsIDE1MCAyMTQgWiIgZmlsbD0iIzdGRDNGRiIvPjxwYXRoIGNsYXNzPSJwLWZ4IHAtaGVhcnQiIGQ9Ik0zMzAgMTcwIGMtOCAtMTIgLTI2IC02IC0yNCA4IGMyIDEwIDE0IDE4IDI0IDI2IGMxMCAtOCAyMiAtMTYgMjQgLTI2IGMyIC0xNCAtMTYgLTIwIC0yNCAtOCBaIiBmaWxsPSIjRkY1QzhBIi8+PGcgY2xhc3M9InAtZnggcC1xdWVzdGlvbiIgZm9udC1mYW1pbHk9Ik51bml0byxzeXN0ZW0tdWksc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iIzdDNERGRiI+PHRleHQgeD0iMjkyIiB5PSIxMTAiIGZvbnQtc2l6ZT0iNDYiPj88L3RleHQ+PHRleHQgeD0iMzIyIiB5PSI3OCIgZm9udC1zaXplPSIzMCI+PzwvdGV4dD48L2c+PGcgY2xhc3M9InAtZnggcC16enoiIGZvbnQtZmFtaWx5PSJOdW5pdG8sc3lzdGVtLXVpLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZpbGw9IiM1QTMxQ0MiPjx0ZXh0IHg9IjI3MCIgeT0iMTIwIiBmb250LXNpemU9IjMwIj5aPC90ZXh0Pjx0ZXh0IHg9IjI3MCIgeT0iMTIwIiBmb250LXNpemU9IjI0Ij56PC90ZXh0Pjx0ZXh0IHg9IjI3MCIgeT0iMTIwIiBmb250LXNpemU9IjIwIj56PC90ZXh0PjwvZz48ZyBjbGFzcz0icC1meCBwLWNvbmZldHRpIj48cmVjdCB4PSI4MCIgeT0iNDAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIgcng9IjIiIGZpbGw9IiNGRkM5M0MiLz48cmVjdCB4PSIxNDAiIHk9IjIwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTYiIHJ4PSIyIiBmaWxsPSIjN0M0REZGIiBzdHlsZT0iYW5pbWF0aW9uLWRlbGF5Oi4zcyIvPjxyZWN0IHg9IjI1MCIgeT0iMzAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIgcng9IjIiIGZpbGw9IiNGRjVDOEEiIHN0eWxlPSJhbmltYXRpb24tZGVsYXk6LjZzIi8+PHJlY3QgeD0iMzIwIiB5PSI1MCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2IiByeD0iMiIgZmlsbD0iIzJFQzRCNiIgc3R5bGU9ImFuaW1hdGlvbi1kZWxheTouMTVzIi8+PHJlY3QgeD0iMjAwIiB5PSIxMCIgd2lkdGg9IjEwIiBoZWlnaHQ9IjE2IiByeD0iMiIgZmlsbD0iI0ZGOUYxQyIgc3R5bGU9ImFuaW1hdGlvbi1kZWxheTouOXMiLz48cmVjdCB4PSI0MCIgeT0iOTAiIHdpZHRoPSIxMCIgaGVpZ2h0PSIxNiIgcng9IjIiIGZpbGw9IiMyRUM0QjYiIHN0eWxlPSJhbmltYXRpb24tZGVsYXk6MS4xcyIvPjxyZWN0IHg9IjM1MCIgeT0iMTEwIiB3aWR0aD0iMTAiIGhlaWdodD0iMTYiIHJ4PSIyIiBmaWxsPSIjRkZDOTNDIiBzdHlsZT0iYW5pbWF0aW9uLWRlbGF5Oi40NXMiLz48L2c+PHN0eWxlPi5waS1zdmcgKnt0cmFuc2Zvcm0tYm94OmZpbGwtYm94fQoucGktc3ZnIC5wLXJvb3QsLnBpLXN2ZyAucC1ib2R5LC5waS1zdmcgLnAtY3Jlc3QsLnBpLXN2ZyAucC1jcmVzdElue3RyYW5zZm9ybS1vcmlnaW46NTAlIDEwMCV9Ci5waS1zdmcgLnAtd2luZ0x7dHJhbnNmb3JtLW9yaWdpbjoxMDAlIDAlfS5waS1zdmcgLnAtd2luZ1J7dHJhbnNmb3JtLW9yaWdpbjowJSAwJX0KLnBpLXN2ZyAucC1zaGFkb3csLnBpLXN2ZyAucC1wdXBpbHt0cmFuc2Zvcm0tb3JpZ2luOjUwJSA1MCV9Ci5waS1zdmcgLnAtbW91dGh7dHJhbnNmb3JtLW9yaWdpbjo1MCUgMCU7dHJhbnNmb3JtOnNjYWxlWSgwKX0KLnBpLXN2ZyAucC1leWVDbG9zZWQsLnBpLXN2ZyAucC1nbGFzc2VzLC5waS1zdmcgLnAtZnh7b3BhY2l0eTowfQoucGktc3ZnIC5wLWV5ZUhhcHB5e29wYWNpdHk6MH0KLnBpLXN2ZyAqe2FuaW1hdGlvbi1maWxsLW1vZGU6Ym90aDthbmltYXRpb24tdGltaW5nLWZ1bmN0aW9uOmVhc2UtaW4tb3V0fQoucGktc3ZnIC5wLXJvb3R7YW5pbWF0aW9uOnBpUG9wIDMuNHMgYm90aH0KLnBpLXN2ZyAucC1zaGFkb3d7YW5pbWF0aW9uOnBpU2hhZG93IDMuNHMgYm90aH0KLnBpLXN2ZyAucC1jcmVzdElue2FuaW1hdGlvbjpwaUNyZXN0IDMuNHMgYm90aH0KLnBpLXN2ZyAucC1jcmVzdHthbmltYXRpb246cGlTd2F5IDNzIGVhc2UtaW4tb3V0IDMuNHMgaW5maW5pdGV9Ci5waS1zdmcgLnAtYm9keXthbmltYXRpb246cGlCcmVhdGhlIDMuMnMgZWFzZS1pbi1vdXQgMy40cyBpbmZpbml0ZX0KLnBpLXN2ZyAucC1wdXBpbHthbmltYXRpb246cGlMb29rIDMuNHMgYm90aH0KLnBpLXN2ZyAucC1leWVPcGVue2FuaW1hdGlvbjpwaUV5ZU9wZW4gMy40cyBib3RofQoucGktc3ZnIC5wLWV5ZUhhcHB5e2FuaW1hdGlvbjpwaUV5ZUhhcHB5IDMuNHMgYm90aH0KLnBpLXN2ZyAucC1saWR7YW5pbWF0aW9uOnBpQmxpbmsgMy40cyBib3RofQoucGktc3ZnIC5wLXdpbmdMe2FuaW1hdGlvbjpwaVdpbmdMIDMuNHMgYm90aH0KLnBpLXN2ZyAucC13aW5nUnthbmltYXRpb246cGlXaW5nUiAzLjRzIGJvdGh9Ci5waS1zdmcgLnAtamF3e2FuaW1hdGlvbjpwaUphdyAzLjRzIGJvdGh9Ci5waS1zdmcgLnAtbW91dGh7YW5pbWF0aW9uOnBpTW91dGggMy40cyBib3RofQoucGktc3ZnIC5wLWNoZWVre2FuaW1hdGlvbjpwaUNoZWVrIDMuNHMgYm90aH0KLnBpLXN2ZyAucC1zcGFya2xlc3thbmltYXRpb246cGlTcGFyayAzLjRzIGJvdGh9Ci5waS1zdmcgLnAtc3BhcmtsZXMgcGF0aHthbmltYXRpb246cGlTcGFya1BvcCAuOHMgZWFzZS1vdXQgMi4ycyAzIGJvdGh9CkBrZXlmcmFtZXMgcGlQb3B7MCV7dHJhbnNmb3JtOnNjYWxlKDApIHJvdGF0ZSgtMjVkZWcpfTE0JXt0cmFuc2Zvcm06c2NhbGUoMS4xNCwxLjA4KSByb3RhdGUoNmRlZyl9MjAle3RyYW5zZm9ybTpzY2FsZSguOTYpIHJvdGF0ZSgtMmRlZyl9MjUle3RyYW5zZm9ybTpzY2FsZSgxKSByb3RhdGUoMCl9NjQle3RyYW5zZm9ybTp0cmFuc2xhdGVZKDApfTcwJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgtMzRweCkgc2NhbGUoLjk2LDEuMDUpfTc2JXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgwKSBzY2FsZSgxLjA2LC45NCl9ODEle3RyYW5zZm9ybTp0cmFuc2xhdGVZKC0xNHB4KX04NiUsMTAwJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgwKSBzY2FsZSgxKX19CkBrZXlmcmFtZXMgcGlTaGFkb3d7MCV7dHJhbnNmb3JtOnNjYWxlKDApO29wYWNpdHk6MH0xNCUsNjQle3RyYW5zZm9ybTpzY2FsZSgxKTtvcGFjaXR5Oi4yNX03MCV7dHJhbnNmb3JtOnNjYWxlKC43KX03NiV7dHJhbnNmb3JtOnNjYWxlKDEuMDUpfTgxJXt0cmFuc2Zvcm06c2NhbGUoLjg1KX04NiUsMTAwJXt0cmFuc2Zvcm06c2NhbGUoMSk7b3BhY2l0eTouMjV9fQpAa2V5ZnJhbWVzIHBpQ3Jlc3R7MCUsMTQle3RyYW5zZm9ybTpzY2FsZSgxLC42KX0yMSV7dHJhbnNmb3JtOnNjYWxlKDEsMS4zNSl9Mjcle3RyYW5zZm9ybTpzY2FsZSgxLC45KX0zMiUsNjQle3RyYW5zZm9ybTpzY2FsZSgxLDEpfTcwJXt0cmFuc2Zvcm06c2NhbGUoMS4xMiwxLjMpfTg2JSwxMDAle3RyYW5zZm9ybTpzY2FsZSgxLjA1LDEuMSl9fQpAa2V5ZnJhbWVzIHBpU3dheXswJSwxMDAle3RyYW5zZm9ybTpyb3RhdGUoLTNkZWcpfTUwJXt0cmFuc2Zvcm06cm90YXRlKDNkZWcpfX0KQGtleWZyYW1lcyBwaUJyZWF0aGV7MCUsMTAwJXt0cmFuc2Zvcm06c2NhbGUoMSl9NTAle3RyYW5zZm9ybTpzY2FsZSgxLjAxNSwxLjAzKX19CkBrZXlmcmFtZXMgcGlMb29rezAlLDM0JXt0cmFuc2Zvcm06dHJhbnNsYXRlKDAsMCl9MzglLDQ1JXt0cmFuc2Zvcm06dHJhbnNsYXRlKC03cHgsMnB4KX00OSUsNTYle3RyYW5zZm9ybTp0cmFuc2xhdGUoN3B4LDJweCl9NjAlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZSgwLDApfX0KQGtleWZyYW1lcyBwaUV5ZU9wZW57MCUsNjQle29wYWNpdHk6MX02NiUsMTAwJXtvcGFjaXR5OjB9fQpAa2V5ZnJhbWVzIHBpRXllSGFwcHl7MCUsNjQle29wYWNpdHk6MH02NiUsMTAwJXtvcGFjaXR5OjF9fQpAa2V5ZnJhbWVzIHBpQmxpbmt7MCUsMjkle3RyYW5zZm9ybTp0cmFuc2xhdGVZKDApfTMxJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSg1OHB4KX0zMyUsMTAwJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgwKX19CkBrZXlmcmFtZXMgcGlXaW5nTHswJSw2NCV7dHJhbnNmb3JtOnJvdGF0ZSgwKX03MCV7dHJhbnNmb3JtOnJvdGF0ZSg1NWRlZyl9NzYle3RyYW5zZm9ybTpyb3RhdGUoMTVkZWcpfTgxJXt0cmFuc2Zvcm06cm90YXRlKDQ1ZGVnKX04OCUsMTAwJXt0cmFuc2Zvcm06cm90YXRlKDIwZGVnKX19CkBrZXlmcmFtZXMgcGlXaW5nUnswJSw2NCV7dHJhbnNmb3JtOnJvdGF0ZSgwKX03MCV7dHJhbnNmb3JtOnJvdGF0ZSgtNTVkZWcpfTc2JXt0cmFuc2Zvcm06cm90YXRlKC0xNWRlZyl9ODEle3RyYW5zZm9ybTpyb3RhdGUoLTQ1ZGVnKX04OCUsMTAwJXt0cmFuc2Zvcm06cm90YXRlKC0yMGRlZyl9fQpAa2V5ZnJhbWVzIHBpSmF3ezAlLDkle3RyYW5zZm9ybTp0cmFuc2xhdGVZKDApfTExJXt0cmFuc2Zvcm06dHJhbnNsYXRlWSg4cHgpfTE0JXt0cmFuc2Zvcm06dHJhbnNsYXRlWSgycHgpfTE3JXt0cmFuc2Zvcm06dHJhbnNsYXRlWSg5cHgpfTIyJSw2NCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoMCl9NzAlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZVkoOHB4KX19CkBrZXlmcmFtZXMgcGlNb3V0aHswJSw5JXt0cmFuc2Zvcm06c2NhbGVZKDApfTExJXt0cmFuc2Zvcm06c2NhbGVZKDEpfTE0JXt0cmFuc2Zvcm06c2NhbGVZKC4yKX0xNyV7dHJhbnNmb3JtOnNjYWxlWSgxLjIpfTIyJSw2NCV7dHJhbnNmb3JtOnNjYWxlWSgwKX03MCUsMTAwJXt0cmFuc2Zvcm06c2NhbGVZKDEuMSl9fQpAa2V5ZnJhbWVzIHBpQ2hlZWt7MCUsNjQle29wYWNpdHk6LjQ1fTcwJSwxMDAle29wYWNpdHk6Ljh9fQpAa2V5ZnJhbWVzIHBpU3Bhcmt7MCUsNjUle29wYWNpdHk6MH02OCUsMTAwJXtvcGFjaXR5OjF9fQpAa2V5ZnJhbWVzIHBpU3BhcmtQb3B7MCV7dHJhbnNmb3JtOnNjYWxlKDApIHJvdGF0ZSgwKX01MCV7dHJhbnNmb3JtOnNjYWxlKDEuMikgcm90YXRlKDQ1ZGVnKX0xMDAle3RyYW5zZm9ybTpzY2FsZSgwKSByb3RhdGUoOTBkZWcpfX0gQG1lZGlhKHByZWZlcnMtcmVkdWNlZC1tb3Rpb246cmVkdWNlKXsucGktc3ZnICp7YW5pbWF0aW9uOm5vbmUhaW1wb3J0YW50fX08L3N0eWxlPjwvc3ZnPg==';
+  const teamMascot = (cls='') => '<img class="t64-papi '+cls+'" src="'+approvedPapi+'" alt="Papi">';
+  const teamIcon = name => '<i class="t64-icon t64-'+name+'" aria-hidden="true"></i>';
   const token = () => localStorage.getItem('ing_token') || '';
   const number = value => (Number(value) || 0).toLocaleString('tr-TR');
   const image = emblem => '<img class="dm-team-crest" alt="" src="friends-assets/team-crests/' +
@@ -142,16 +145,10 @@
   }
 
   function tasks() {
-    const items = [
-      ['Premium Turu',snapshot.tasks.premium,3],
-      ['Düello Günü',snapshot.tasks.duel,3],
-      ['Birlikte Oyna',snapshot.tasks.people,2]
-    ];
-    const icons=['<img src="premium-assets/kelime-eslestirme/icon-crown.webp" alt="">','<span aria-hidden="true">⚔</span>',peopleIcon];
-    return '<section class="dm-team-card dm-team-tasks"><h3>Günlük Görevler</h3>' + items.map(([label, done, goal],index) =>
-      '<div class="dm-team-task"><i class="dm-team-task-art">'+icons[index]+'</i><span>'+label+'</span><b>'+Math.min(done,goal)+'/'+goal+
-      '</b><progress max="'+goal+'" value="'+Math.min(done,goal)+'" aria-label="'+label+'"></progress></div>').join('') +
-      (items.every(([,done,goal])=>done>=goal)?'<small>Görevler tamamlandı. Puan toplamaya devam edebilirsin.</small>':'')+'</section>';
+    const items = [['Premium Turu',snapshot.tasks?.premium,3,'games','premium'],['Düello Günü',snapshot.tasks?.duel,3,'swords','duel'],['Birlikte Oyna',snapshot.tasks?.people,2,'people','members']];
+    const count=(done,goal)=>Math.min(Math.max(0,Number(done)||0),goal);
+    return '<section class="t64-section"><header><h3>Günlük görevler</h3><span class="t64-count">'+items.filter(([,done,goal])=>count(done,goal)>=goal).length+'/3</span></header>'+
+      items.map(([label,done,goal,icon,action])=>'<button type="button" class="t64-task" data-team-action="'+action+'"><span class="t64-task-icon">'+teamIcon(icon)+'</span><span class="t64-grow"><b>'+label+'</b><span class="t64-meter"><i style="width:'+count(done,goal)/goal*100+'%"></i></span></span><b class="t64-task-count">'+count(done,goal)+'/'+goal+(count(done,goal)>=goal?' ✓':'')+'</b></button>').join('')+'</section>';
   }
 
   function pendingRequests(kind) {
@@ -234,65 +231,59 @@
     (failure.profileField ? profileButton() : '') + button(action,'Tekrar Dene'));
   }
 
+  function t64Link(action, icon, title, sub='', id='') {
+    return '<button type="button" class="t64-link" data-team-action="'+action+'"'+(id?' data-team-id="'+escaped(id)+'"':'')+'>'+teamIcon(icon)+'<span class="t64-grow"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span aria-hidden="true">›</span></button>';
+  }
   function html() {
-    if (owner === token() && error && (error.profileField || !snapshot))
-      return noticeHtml(error,'refresh','Takımım’ı','Takımım şu anda açılamadı');
+    if (owner === token() && error && (error.profileField || !snapshot)) return noticeHtml(error,'refresh','Takımım’ı','Takımım şu anda açılamadı');
     if (owner!==token() || !snapshot) return '<section class="dm-team-card" role="status">Takım yükleniyor…</section>';
-    const team=snapshot.team;
-    const portraits=snapshot.members.slice(0,3).map(person=>memberAvatar(person,26)).join('');
-    const reward = rewardRows();
-    if (!team) return '<section class="dm-team-intro">'+image(1)+
-      '<div><h2>Takımını Kur</h2><p>Arkadaşlarınla birlikte yarış.</p></div></section>'+
-      '<div class="dm-team-entry">'+
-      button('create','<i class="dm-team-entry-art" aria-hidden="true"></i><span><b>Takım Oluştur</b></span><em aria-hidden="true">›</em>')+
-      button('search','<i class="dm-team-entry-art" aria-hidden="true"></i><span><b>Takıma Katıl</b><small>Var olan bir takıma katılarak hemen yarışa başla.</small></span><em aria-hidden="true">›</em>')+'</div>'+
-      giftHelp+requestSection('invite','Davetler')+requestRows(pendingRequests('transfer'))+reward;
-    const capacity = snapshot.capacity === null ? null : Number(snapshot.capacity) || 3;
-    const emptySlots = capacity === null ? 0 : Math.max(0, capacity - snapshot.members.length);
-    const isCaptain = team.captain === snapshot.me;
-    const pointsVal = Number(snapshot.points) || 0;
-    const thresholdPct = Math.min(100, Math.round((pointsVal / 150) * 100));
-    const activity=(snapshot.latest?'<p class="dm-team-info">'+escaped(snapshot.latest.name)+' takıma +10 puan kazandırdı.</p>':'')+
-      (isCaptain?requestSection('join','Başvurular'):'')+requestRows(pendingRequests('transfer'))+reward+
-      (bonus?'<p class="dm-team-info">Takımdan kullanılabilir +'+number(bonus)+' enerji</p>':'');
-    const pending=(isCaptain?pendingRequests('join').length:0)+pendingRequests('transfer').length+awards.length;
-    return '<section class="dm-team-summary dm-team-summary-v2">' +
-      '<div class="dm-team-settings-pin"><button type="button" data-team-action="settings" aria-label="Takım ayarları" title="Takım ayarları"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M19 5l-2 2M7 17l-2 2"/><circle cx="12" cy="12" r="8"/></svg></button></div>' +
-      '<div class="dm-team-crest-stage" aria-hidden="true">' + image(team.crest) + '</div>' +
-      '<h2>' + escaped(team.name) + '</h2>' +
-      '<div class="dm-team-members-row">' +
-        '<div class="dm-team-portraits">' + portraits + (emptySlots>0?(isCaptain?'<button type="button" class="dm-team-slot-empty" data-team-action="invite" aria-label="Üye davet et">+</button>':'<span class="dm-team-slot-empty" aria-label="Boş üye yeri">+</span>'):'') + '</div>' +
-        '<span class="dm-team-member-count">' + snapshot.members.length + (capacity === null ? ' üye · Sınırsız' : '/' + capacity + ' üye') + '</span>' +
-      '</div>' +
-      '<div class="dm-team-member-actions">' +
-        button('members', peopleIcon + '<span>Üyeleri Gör</span>') +
-        (isCaptain && capacity === null ? button('invite', '+ Üye Davet Et') : '') +
-      '</div></section>' +
-      '<div class="dm-team-score-bar">' +
-        '<div class="dm-team-score-progress">' +
-          '<div class="dm-team-goal-head"><span class="dm-team-goal-trophy" aria-hidden="true">🏆</span><span>Takım hedefi</span></div>' +
-          '<div class="dm-team-score-nums"><strong>' + number(pointsVal) + '</strong><small>/ 150 puan</small></div>' +
-          '<div class="dm-team-threshold-bar" role="progressbar" aria-label="Ödül eşiği" aria-valuenow="' + Math.min(pointsVal, 150) + '" aria-valuemin="0" aria-valuemax="150"><i style="width:' + thresholdPct + '%"></i></div>' +
-        '</div>' +
-      '</div>' +
-      '<div class="dm-team-buttons">'+button('premium','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5z"/></svg><img class="dm-team-action-papi" src="avatar-assets/papi/gold-14.webp" alt=""><span>Takımın İçin Oyna</span>')+button('duel','<svg class="dm-team-action-svg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 10-12h-7l0-8z"/></svg><span>Düello Başlat</span><img class="dm-team-action-papi" src="avatar-assets/papi/level-27.webp" alt="">')+'</div>'+
-      ''+
-      tasks()+'<details class="dm-team-activity"><summary>Takım Hareketleri'+(pending?' <b>('+pending+')</b>':'')+'</summary>'+(activity||'<p class="dm-team-info">Henüz takım hareketi yok.</p>')+'</details>';
+    const team=snapshot.team, rank=t64Link('ranking-open','trophy','Takım sıralaması','15 günlük · Tüm zamanlar'), reward=rewardRows();
+    if (!team) {
+      const invites=pendingRequests('invite');
+      return '<div class="dm-t64"><section class="t64-camp t64-welcome"><div class="t64-copy"><h2>Birlikte daha güçlüyüz!</h2><p>Takımını kur, arkadaşlarınla oyna ve ortak ödülleri aç.</p></div>'+teamMascot()+'<div class="t64-badges">'+[4,5,7].map(image).join('')+'</div></section>'+
+       '<div class="t64-actions">'+button('search',teamIcon('people')+'Takıma katıl')+button('create',teamIcon('flag')+'Takım oluştur')+'</div>'+
+       '<section class="t64-section"><header><h3>Takım davetleri</h3><span class="t64-count">'+invites.length+'</span></header>'+
+       (invites.map(item=>'<button type="button" data-team-action="request-card" data-team-id="'+escaped(item.id)+'" class="t64-link">'+image(item.crest)+'<span class="t64-grow"><b>'+escaped(item.name)+'</b><small>Seni takımına davet ediyor</small></span><span class="t64-pill">İncele ›</span></button>').join('')||'<p class="t64-empty">Bekleyen davetin yok.</p>')+'</section>'+
+       (pendingRequests('transfer').length?t64Link('requests','people','Kaptanlık teklifleri','Bekleyen istekler','transfer'):'')+(awards.length?t64Link('reward-open','trophy','Takım sandığın','Ödüllerin hazır'):'')+rank+'</div>';
+    }
+    const members=Array.isArray(snapshot.members)?snapshot.members:[], capacity=snapshot.capacity === null ? null : Number(snapshot.capacity) || 3;
+    const captain=team.captain===snapshot.me, points=Math.max(0,Number(snapshot.points)||0), pct=Math.min(100,points/150*100);
+    const pending=(captain?pendingRequests('join').length:0)+pendingRequests('transfer').length;
+    const portraits=members.slice(0,3).map((m,i)=>'<div class="t64-person">'+memberAvatar(m,40)+'<small>'+escaped(m.id===snapshot.me?'Sen':m.name)+'</small>'+(m.id===team.captain?'<em>Kaptan</em>':'')+'</div>').join('');
+    const canInvite=captain&&(capacity===null||members.length<capacity);
+    return '<div class="dm-t64"><section class="t64-camp t64-club"><div class="t64-team">'+image(team.crest)+'<div class="t64-grow"><h2>'+escaped(team.name)+'</h2><p>'+members.length+(capacity===null?' üye · Sınırsız':'/'+capacity+' üye')+' · '+(captain?'Kaptan':'Üye')+'</p></div>'+button('settings','<span aria-hidden="true">⚙</span>')+'</div><div class="t64-people">'+portraits+(canInvite?'<div class="t64-person">'+button('invite','+')+'<small>Davet et</small></div>':'')+button('members','Üyeler ›')+'</div></section>'+
+      '<button class="t64-reward" type="button" data-team-action="reward-open"><span class="t64-grow"><span class="t64-score"><b>Takım sandığı</b><strong>'+number(points)+'/150</strong></span><span class="t64-meter"><i style="width:'+pct+'%"></i></span><small>'+(awards.length?'Sandığın hazır! Açmak için dokun.':points>=150?'Hedef tamamlandı. Ödüllerini incele.':number(150-points)+' puan kaldı')+'</small></span><img src="journey26/chest.webp" alt="Takım sandığı"></button>'+
+      '<div class="t64-actions">'+button('premium',teamIcon('games')+'Takım için oyna')+button('duel',teamIcon('swords')+'Düello başlat')+'</div>'+
+      tasks()+t64Link('activity-open','spark','Takım hareketleri',pending?pending+' bekleyen başvuru':'Son takım etkinlikleri')+rank+'</div>';
+  }
+
+  function openTeamActivity(){
+    const content=(snapshot?.latest?'<div class="t64-activity-row">'+teamIcon('spark')+'<span>'+escaped(snapshot.latest.name)+' takıma +10 puan kazandırdı.</span></div>':'')+
+      (snapshot?.team?.captain===snapshot?.me?requestSection('join','Başvurular'):'')+requestRows(pendingRequests('transfer'))+
+      (bonus?'<p class="dm-team-gift-help">Takımdan kullanılabilir +'+number(bonus)+' enerji</p>':'');
+    sheet('Takım hareketleri',content||'<p>Henüz takım hareketi yok.</p>','activity');
+  }
+  function openTeamReward(){
+    const points=Math.max(0,Number(snapshot?.points)||0), pct=Math.min(100,points/150*100);
+    sheet('Takım sandığı','<section class="t64-sheet-hero t64-chest-hero"><img src="journey26/chest.webp" alt="Takım sandığı"><h3>Takım ödülü</h3><p>'+number(points)+' / 150 puan</p></section><div class="t64-meter"><i style="width:'+pct+'%"></i></div>'+
+      (rewardRows()||'<p class="dm-team-gift-help">'+(points>=150?'Hedef tamamlandı. Ödül hakkı hazır olduğunda burada görünecek.':'Hedef tamamlanınca açılır.')+'</p>'),'reward');
   }
 
   function sheet(title, content, variant = '') {
     dialog?.close();
     const panel = document.createElement('dialog');
-    panel.className='dm-team-sheet'+(variant?' dm-team-'+(variant===true?'members':variant)+'-sheet':'');
+    panel.className='dm-team-sheet dm-t64-sheet'+(variant?' dm-team-'+(variant===true?'members':variant)+'-sheet':'');
     panel.setAttribute('aria-labelledby','dmTeamSheetTitle');
-    const close = variant
-      ? '<button type="button" data-team-action="close" aria-label="Kapat">×</button>'
-      : button('close','Kapat');
+    const close = '<button type="button" data-team-action="close" aria-label="Kapat">×</button>';
     panel.innerHTML='<header><h2 id="dmTeamSheetTitle">'+escaped(title)+'</h2>'+close+
       '</header><p class="dm-team-error" role="status"></p><div class="dm-team-sheet-body">'+content+'</div>';
     panel.addEventListener('click', event => {
       const control=event.target.closest('[data-team-action]');
       if(control) void act(control);
+    });
+    panel.addEventListener('keydown', event => {
+      const control=event.target.closest('[data-team-action][role="button"]');
+      if(control&&(event.key==='Enter'||event.key===' ')){event.preventDefault();void act(control);}
     });
     panel.addEventListener('submit', event => {
       event.preventDefault();
@@ -383,7 +374,7 @@
         '<b>'+escaped(row.name)+'</b>'+
         (row.requested?
           '<span class="dm-team-invite-sent">Başvuruldu ✓</span>':
-          button('join','Başvur',row.id))+'</div>').join('')||
+          button('team-card','İncele',row.id))+'</div>').join('')||
         '<p>Takım bulunamadı.</p>';
       if (rows.length===30) host.insertAdjacentHTML('beforeend','<p><small>İlk 30 takım gösteriliyor. Diğer takımları adlarıyla arayabilirsin.</small></p>');
     } catch (failure) {
@@ -540,8 +531,7 @@
       }).join('')+'</ol>';
   }
   function paintRanking() {
-    const host=document.querySelector('#tab-meduakis [data-team-ranking]');
-    if(host)host.innerHTML=rankingMarkup();
+    for(const host of document.querySelectorAll('#tab-meduakis [data-team-ranking],dialog.dm-t64-sheet [data-team-ranking]'))host.innerHTML=rankingMarkup();
   }
   function refreshScores() {
     void load(true);
@@ -759,6 +749,11 @@
         }
         case 'complete-profile': dialog?.close(); return await window.kisiselBilgilerAc?.();
         case 'close': return dialog?.close();
+        case 'ranking-open': sheet('Takım sıralaması',rankingHtml(),'ranking');return await loadRanking(false,rankingMode);
+        case 'activity-open': return openTeamActivity();
+        case 'reward-open': return openTeamReward();
+        case 'request-card': {const item=pendingRequests().find(x=>String(x.id)===String(id));if(item)return openRequests(item.kind,item.id);return;}
+
         case 'create': return sheet('Takım Oluştur',giftHelp+teamForm(null));
         case 'edit': return sheet('Takım Adı ve Logosu',teamForm(snapshot.team));
         case 'settings': return settings();
@@ -860,8 +855,9 @@
           try {
             const result=await rpc('dm_team_rewards',{p_week:award.week,p_team:award.team});
             if(result.yo) window.dmApplyRewardState?.(result.yo,typeof aktifOgrenciAdi!=='undefined'?aktifOgrenciAdi:'');
-            awards=result.awards;bonus=result.bonusEnergy;refreshHome();
+            awards=result.awards||[];bonus=result.bonusEnergy;refreshHome();
             window.dmProgression?.refresh?.(true);
+            sheet('Tebrikler','<section class="t64-celebrate">'+teamMascot()+'<h3>'+(award.claimed?'Enerji alındı!':'Takım ödülü alındı!')+'</h3><p>Takımınla birlikte başardın.</p></section>'+button('close','Takımıma dön'),'celebrate');
           } finally {working=false;}
           return;
         }
