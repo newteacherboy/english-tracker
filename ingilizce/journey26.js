@@ -43,6 +43,15 @@ function tasks(g,gold,xp,done){
  scene(['Günlük plan','Günlük görevler','Haftalık görevler'][g],orbit('alkis',4)+'<div class="checks"><i>✓</i><i>✓</i><i>✓</i></div><h1>'+['Planını tamamladın!','Üçte üç yaptın!','Haftanın şampiyonu!'][g]+'</h1>'+loot('+'+fmt(gold)+' altın · +'+fmt(xp)+' XP')+story()+C('home','Harika!','gold'),'home','sparkle aquaWin');rain()
 }
 function chest(n){
+ if(!Number.isFinite(n)||n<=0)return;
+ scene('Hazine sandığı','<div class="treasure">'+P('saskin')+'<div class="lid"><img class="chest" src="journey26/chest.webp" alt="Sandık"></div></div><h1>Hazinen hazır!</h1>'+C('reveal','Sandığı aç','gold'),'home','treasureRoom');
+ const stage=serial;
+ const reveal=()=>{if(stage===serial&&box?.open&&owner===token())showChest(n)};
+ const trigger=$('[data-a="reveal"]');
+ trigger.addEventListener('click',reveal,{once:true});
+ setTimeout(reveal,window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?0:1350);
+}
+function showChest(n){
  scene('Hazine sandığı','<div class="treasure opened">'+P('saskin')+'<div class="lid"><img class="chest" src="journey26/chest.webp" alt="Sandık"><img class="cover" src="journey26/chest.webp" alt=""><i class="shine"></i></div>'+gems(1,12)+'</div><h1>Sandığın açıldı!</h1>'+loot('+'+fmt(n)+' altın')+C('home','Harika!','gold'),'home','sparkle treasureRoom');rain()
 }
 function gallery(rows=medals,l=level){
