@@ -1,5 +1,15 @@
-/* Original DijiMedu 3D mascot assets; no tab transitions. */
-window.dmStudentIntroPapi = function(mood) {
-  const pose = ['cosku','alkis','sevinc','mutlu','havali'].includes(mood) ? 'papi-reward-v2.png' : ['dusunme','teselli','saskin'].includes(mood) ? 'papi-help-v2.png' : 'papi-loading.webp';
-  return '<svg class="dm-papi-character-svg dm-real-papi" viewBox="0 0 400 440" aria-hidden="true" width="100%" height="100%"><image href="'+pose+'" x="0" y="0" width="400" height="440" preserveAspectRatio="xMidYMid meet"/></svg>';
-};
+// Use the active "Papi 3D Giriş" artwork and its original expression rig.
+(()=>{
+ const moods=new Set(['idle','mutlu','merhaba','sevinc','cosku','saskin','uzgun','teselli','dusunme','uyku','havali','alkis']);
+ window.dmStudentIntroPapi=(mood='merhaba')=>{
+  const safe=moods.has(mood)?mood:'merhaba';
+  const intro=window.dmPapiSplash?.characterMarkup?.();
+  const fallback=window.DMPapi?.html?.(safe,'Papi');
+  return intro?.replace('class="dm-papi-character-svg"','class="dm-papi-character-svg dmp m-'+safe+'"')||fallback||'<img src="holiday-splashes/papi-panel.svg" alt="Papi" style="width:100%;height:100%;object-fit:contain">';
+ };
+ window.dmStudentIntroPapi.styles=()=>{
+  if(!document.getElementById('dmPapiCss'))window.DMPapi?.html?.('idle');
+  return document.getElementById('dmPapiCss')?.textContent||'';
+ };
+ window.dmStudentIntroPapi.styles();
+})();
