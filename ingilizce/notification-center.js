@@ -9,7 +9,7 @@ let homeworkNotice=null,homeworkShown=false,homeworkReceipts=[],savingReceipt=fa
 function clearHomeworkNotice(){
  homeworkNotice?.remove();homeworkNotice=null;homeworkShown=false;homeworkReceipts=[];savingReceipt=false;
 }
-function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
+function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;document.querySelector('#dmDuelHome .dm-recent26')?.remove();serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
 function paintBadge(){
  for(const button of [bell,secondary].filter(Boolean)){
   const badge=button.querySelector('.dm-center-count');
@@ -29,10 +29,10 @@ async function request(name,data){
 const rpc=(action='list',id=null)=>request('dm_notification_center',{p_action:action,p_id:id});
 function apply(d){
  items=Array.isArray(d.items)?d.items:[];unread=Math.max(0,Number(d.unread)||0);
- last=Date.now();failed=false;paintBadge();render();
+ last=Date.now();failed=false;paintBadge();render();paintRecentDuelResults();
  showHomeworkNotice();
 }
-async function refresh(force=false){reset();if(!owner||!session||document.hidden||(!force&&!bell.isConnected&&!secondary?.getClientRects().length))return;if(pending)return pending;if(!force&&Date.now()-last<120000)return;const at=serial;const task=(async()=>{try{const d=await rpc();if(at===serial)apply(d);}catch(e){if(at===serial){failed=!items.length;last=Date.now();render();}}})();pending=task;try{await task;}finally{if(pending===task)pending=null;}}
+async function refresh(force=false){reset();if(!owner||!session||document.hidden||(!force&&!bell.isConnected&&!secondary?.getClientRects().length&&!duelHomeVisible()))return;if(pending)return pending;if(!force&&Date.now()-last<120000)return;const at=serial;const task=(async()=>{try{const d=await rpc();if(at===serial)apply(d);}catch(e){if(at===serial){failed=!items.length;last=Date.now();render();paintRecentDuelResults();}}})();pending=task;try{await task;}finally{if(pending===task)pending=null;}}
 const styles={canliDuelloDavet:['⚔️','Canlı düello daveti'],sureSandik:['🎁','Öğrenme sandığı'],ogretmen:['👨‍🏫','Öğretmen bildirimi'],canliDuelloSonuc:['⚔️','Düello sonucu'],sanalDuelloSonuc:['⚔️','Düello sonucu'],duello:['⚔️','Düello daveti'],duelloSonuc:['⚔️','Düello sonucu'],duelloYanit:['⚔️','Düello yanıtı'],oyunDavet:['🎮','Oyun daveti'],rozet:['🏅','Yeni rozet'],odul:['🎁','Ödül'],tuy:['🪶','Kuş tüyü'],mesaj:['💬','Yeni mesaj'],takip:['👥','Yeni takipçi'],hediye:['🎁','Hediye'],enerji:['⚡','Enerji hediyesi'],duyuru:['📢','Duyuru'],lig:['🏆','Lig'],gorev:['📋','Görev'],odev:['📚','Ödev'],uyelik:['👑','Üyelik']};
 function itemTime(n){return n?.created_at||n?.olusturma_tarihi||n?.tarih||'';}
 function date(x){if(!x)return '';try{const d=new Date(x);if(Number.isNaN(d.getTime()))return '';return new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d);}catch{return '';}}
@@ -436,7 +436,7 @@ function mountSecondary(host){
   secondary.setAttribute('aria-expanded','false');secondary.onclick=()=>open(secondary);
  }
  if(secondary.parentElement!==host)host.append(secondary);
- paintBadge();void refresh();
+ paintBadge();paintRecentDuelResults();void refresh();
 }
 function closeSecondary(){if(trigger===secondary||history)close(false);}
 document.addEventListener('pointerdown',e=>{if(layer&&!layer.contains(e.target)&&!trigger?.contains(e.target)&&!bell.contains(e.target)&&!secondary?.contains(e.target))close(false);},true);
@@ -458,7 +458,30 @@ window.visualViewport?.addEventListener('resize',locate);
 window.visualViewport?.addEventListener('scroll',locate);
 function mount(hud){reset();if(!eligible())return;if(bell.parentElement!==hud){hud.append(bell);void refresh();}if(layer)requestAnimationFrame(locate);}
 function detach(){if(trigger===bell)close(false);bell.remove();}
-document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
-window.dmNotificationCenter={mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread,unread:()=>unread};
+document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{document.querySelector('#dmDuelHome .dm-recent26')?.remove();serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
+function duelHomeVisible(){const home=document.querySelector('#dmDuelHome');return !!home&&!home.hidden&&!!home.getClientRects().length;}
+function refreshDuelPreview(){reset();paintRecentDuelResults();void refresh();}
+function paintRecentDuelResults(){
+ const home=document.querySelector('#dmDuelHome'),ranking=home?.querySelector('.dm-dv3-ranking');
+ home?.querySelector('.dm-recent26')?.remove();
+ if(!ranking||home.hidden||!eligible()||!session||owner!==who()||session!==token())return;
+ const card=el('section','dm-recent26'),header=el('header','dm-recent26-header');
+ const historyButton=button('Tümünü gör ›',()=>home.querySelector('[data-duel="history"]')?.click());
+ historyButton.className='dm-recent26-more';header.append(el('h3','','Son maçlar'),historyButton);card.append(header);
+ const rows=items.filter(n=>resultTypes.has(n.tur)).slice(0,5);
+ if(!rows.length)card.append(el('p','dm-recent26-empty',failed?'Sonuçlar şu anda yüklenemedi.':last?'Son 30 günde gösterilecek düello sonucu yok.':'Sonuçlar yükleniyor…'));
+ for(const n of rows){
+  const outcome=duelResult(n),points=score(n),b=button('',()=>{
+   if(!eligible()||owner!==who()||session!==token()||!items.includes(n)||home.hidden||!card.isConnected)return;
+   detail({...n,title:headline(n)},hasDestination(n)?()=>navigate(n):null);
+  });
+  b.className='dm-recent26-row '+outcome.className;
+  const name=el('div','dm-recent26-name');
+  name.append(el('b','',String(n.opponent||n.gonderen||'Rakip')),el('small','',date(itemTime(n))));
+  b.append(name,el('strong','',points?points.join(' – '):'—'),el('span','',outcome.label));card.append(b);
+ }
+ ranking.after(card);
+}
+window.dmNotificationCenter={refreshDuelPreview,mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread,unread:()=>unread};
 window.DijiMeduPapiWallet?.refresh();
 })();
