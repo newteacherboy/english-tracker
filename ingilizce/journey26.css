@@ -38,8 +38,8 @@ html body #tab-dunya #bzParkur #dmParkurScroll .bi-scene.rt-medal-route .rt-meda
 #dmDuelHome [data-pick="gallop"] .dm-dv3-shelf-emblem{--pos:85.71428571428571%}
 #dmDuelHome [data-pick="kafa"] .dm-dv3-shelf-emblem{--pos:100.0%}
 .dm-center-panel.is-history .dm-center-item[hidden]{display:none!important}
-#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
-#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
+#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(journey26/left.webp)}
+#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(journey26/right.webp)}
 
 /* Student duel ranking and recent result cards. */
 #dmDuelRanking .dm-duel-podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:7px;border-radius:24px;padding:16px 8px 0;background:radial-gradient(ellipse at 50% 0,#9f73ff,#5932bd 46%,#321771);box-shadow:0 4px #241253;overflow:hidden;color:white;margin:0 0 20px;font-family:Nunito,system-ui}
@@ -75,40 +75,4 @@ html body #tab-dunya #bzParkur #dmParkurScroll .bi-scene.rt-medal-route .rt-meda
 .dms-sheet .dms-video{border-radius:18px!important}
 @media(prefers-reduced-motion:reduce){.dms-sheet .dms-hero-img,.dms-sheet .dms-hero-img *{animation:none!important;transition:none!important}}
 
-/* Parkur treasure shortcut: separate from the existing daily reward panel. */
-html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26){display:flex!important;justify-content:space-between!important;align-items:center!important;gap:3px!important;padding-inline:4px!important}
-html body #tab-dunya#tab-dunya.active .dm-parkur-wallet.dm-unified-wallet.dm-papi-wallet[data-wallet-mode=full]:has(.dm-vault26)>button:not([hidden]){position:relative!important;inset:auto!important;min-width:0!important;margin:0!important;padding-inline:3px!important;flex:0 1 auto!important}
-html body #tab-dunya#tab-dunya.active .dm-parkur-wallet.dm-unified-wallet.dm-papi-wallet[data-wallet-mode=full]>button.dm-vault26{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border:1px solid #ffdd70!important;border-radius:15px!important;background:linear-gradient(#fffbe8,#ffea9a)!important;box-shadow:0 3px #e5aa46!important;cursor:pointer}
-.dm-vault26 img{object-fit:contain;width:100%;height:35px}
-.dm-vault26:active{transform:translateY(3px)}
-@layer bilgiIslands {
- @media(max-width:380px){
-  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26)>button[data-pw]:not([hidden]){padding-inline:4px!important;gap:3px!important}
-  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26) [data-pw-value]{font-size:13px!important}
-  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26)>button.dm-vault26{box-sizing:border-box!important;width:38px!important;padding:2px!important}
- }
-}
-
-dialog.dm-vault-dialog{width:min(100vw - 28px,450px);max-width:calc(100vw - 28px);border:1px solid #e5dcfa;border-radius:28px;padding:14px;background:#faf7ff;box-shadow:0 16px 60px #24105166;color:#2d1b57;font-family:Nunito,system-ui;overflow:auto;max-height:calc(100dvh - 32px)}
-dialog.dm-vault-dialog::backdrop{background:#1d123b99}
-.dm-vault-head{display:flex;align-items:center;justify-content:space-between;margin:2px 0 13px}
-.dm-vault-head h2{margin:0;font:1000 23px Nunito,system-ui}
-.dm-vault-head button{width:38px;height:38px;border:1px solid #ded0fa;border-radius:50%;background:white;color:#5c30ad;font-size:25px;cursor:pointer}
-.dm-vault-hero{display:grid;grid-template-columns:minmax(0,65%) minmax(0,35%);align-items:center;padding:14px 12px;background:radial-gradient(circle at 83% 20%,#9665f6,#5225b7 64%,#391476);border-radius:22px;min-height:132px;color:white;box-shadow:0 4px #351374}
-.dm-vault-hero small{font-weight:900;letter-spacing:.8px;font-size:10px;color:#e9daff}
-.dm-vault-hero h3{font:1000 clamp(21px,7vw,30px) Nunito,system-ui;margin:6px 0}
-.dm-vault-hero p{font-size:12px;font-weight:800;margin:0}
-.dm-vault-bird{height:110px}.dm-vault-bird svg{width:100%;height:100%}
-.dm-vault-options{display:grid;gap:10px;margin:18px 0 4px}
-.dm-vault-options button{padding:14px 16px;border:1px solid #dfd5f6;border-radius:16px;background:white;color:#4f2b99;text-align:left;font:900 15px Nunito,system-ui;box-shadow:0 3px #e7ddf7;cursor:pointer}
-.dm-vault-options button:first-child{background:linear-gradient(#fff1a0,#ffce40);color:#4c3109;border-color:#ffd96a;box-shadow:0 4px #d8a03b}
-.dm-vault-options button:after{content:'›';float:right;font-size:21px;line-height:1}
-
-/* Existing matchmaking, with the original entrance character in both sides. */
-.dm-matchboard.dm-mb-v3 .dm-mb-arena{background:radial-gradient(ellipse at 50% 36%,#a071ff44,#5322b730 62%,transparent)!important;border-radius:24px}
-.dm-matchboard.dm-mb-v3 .dm-mb-fighter .dv-float>img{content:url(holiday-splashes/papi-panel.svg);object-fit:contain}
-#dmDuelHome .dv-red .dv-float>img,.dm-matchboard.dm-mb-v3 .dv-red .dv-float>img{scale:-1 1}
-#dmDuelHome .dv-blue .dv-float>img,.dm-matchboard.dm-mb-v3 .dv-blue .dv-float>img{filter:drop-shadow(0 0 9px #33cbff88)}
-#dmDuelHome .dv-red .dv-float>img,.dm-matchboard.dm-mb-v3 .dv-red .dv-float>img{filter:drop-shadow(0 0 9px #ff668888)}
-.dm-matchboard.dm-mb-v3 .dm-mb-vs-badge{filter:drop-shadow(0 4px 9px #ffdc7377)}
 .dm-dr-papi-wrap>img{width:100%;height:100%;object-fit:contain}
