@@ -9,7 +9,7 @@ let homeworkNotice=null,homeworkShown=false,homeworkReceipts=[],savingReceipt=fa
 function clearHomeworkNotice(){
  homeworkNotice?.remove();homeworkNotice=null;homeworkShown=false;homeworkReceipts=[];savingReceipt=false;
 }
-function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
+function reset(){const next=eligible()?who():'',t=next?token():'';if(next===owner&&t===session)return;document.querySelector('#dmDuelHome .dm-recent26')?.remove();serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner=next;session=t;items=[];unread=0;last=0;pending=null;failed=false;paintBadge();}
 function paintBadge(){
  for(const button of [bell,secondary].filter(Boolean)){
   const badge=button.querySelector('.dm-center-count');
@@ -29,7 +29,7 @@ async function request(name,data){
 const rpc=(action='list',id=null)=>request('dm_notification_center',{p_action:action,p_id:id});
 function apply(d){
  items=Array.isArray(d.items)?d.items:[];unread=Math.max(0,Number(d.unread)||0);
- last=Date.now();failed=false;paintBadge();render();
+ last=Date.now();failed=false;paintBadge();render();paintRecent();
  showHomeworkNotice();
 }
 async function refresh(force=false){reset();if(!owner||!session||document.hidden||(!force&&!bell.isConnected&&!secondary?.getClientRects().length))return;if(pending)return pending;if(!force&&Date.now()-last<120000)return;const at=serial;const task=(async()=>{try{const d=await rpc();if(at===serial)apply(d);}catch(e){if(at===serial){failed=!items.length;last=Date.now();render();}}})();pending=task;try{await task;}finally{if(pending===task)pending=null;}}
@@ -214,7 +214,7 @@ function commitAll(){
 function inbox(){
  const host=layer.firstElementChild;
  if(!host.shadowRoot){
-  host.attachShadow({mode:'open'}).innerHTML='<style>'+inboxStyle+radarStyle+'</style><main></main><dialog></dialog><div role="status" id="toast" hidden></div>';
+  host.attachShadow({mode:'open'}).innerHTML='<style>'+inboxStyle+radarStyle+(window.dmStudentIntroPapi?.styles?.()||'')+' .mascot>.dmp{width:100%;height:100%}</style><main></main><dialog></dialog><div role="status" id="toast" hidden></div>';
   host.shadowRoot.addEventListener('click',e=>{
    const b=e.target.closest('button');if(!b)return;
    const {a,f,i}=b.dataset;
@@ -239,7 +239,7 @@ function inbox(){
  if(n.day!==lastDay){lastDay=n.day;body+='<div class="group"><h2>'+lastDay+'</h2><small>'+list.filter(x=>x.day===lastDay).length+' bildirim</small></div>'}
  body+='<button class="row '+(n.read?'':'new')+'" data-a="item" data-i="'+n.id+'" style="--accent:'+shapes[n.k][1]+'">'+tile(n.k)+'<span class="msg"><span class="line"><strong>'+n.title+'</strong><time>'+n.time+'</time></span><span class="body">'+n.msg+'</span><span class="tag">'+n.cat+'</span></span></button>'
  }
- app.innerHTML='<header class="bar"><button class="icon" data-a="home" aria-label="Geri">'+line('M39 13 20 32l19 19')+'</button><h1><span class="inbox-radar" aria-hidden="true"></span>Bildirimler</h1><button class="mark" aria-label="Tümünü okundu işaretle" data-a="all" '+(!unreadCount?'disabled':'')+'>'+line('M3 32 15 44 40 17M25 39l7 7 28-29')+(unreadCount?'Tümünü oku':'Okundu')+'</button></header><section class="banner"><div class="intro"><b>'+(unreadCount?unreadCount+' yeni bildirimin var!':'Hepsini okudun!')+'</b><p>'+(unreadCount?(role?'Sınıfından ve ödevlerinden haberler var.':'Papi senin için haberleri topladı.'):'Yeni haberler gelince burada göreceksin.')+'</p></div><i class="spark">✦</i><i class="spark s2">✦</i><i class="spark s3">✦</i><div class="mascot">'+papi()+'<div class="envelope">'+svg(shapes.mail[2])+'</div></div></section><nav class="tabs" aria-label="Bildirim filtreleri">'+tabs.map(t=>'<button data-a="filter" data-f="'+t+'" aria-pressed="'+(filter===t)+'" class="'+(filter===t?'active':'')+'">'+t+(t==='Okunmamış'&&unreadCount?'<span>'+unreadCount+'</span>':'')+'</button>').join('')+'</nav>'+(body||'<div class="empty">'+tile('mail')+'<h2>'+(filter==='Tümü'?'Henüz bildirimin yok.':'Bu filtrede bildirim yok.')+'</h2><button class="secondary" data-a="filter" data-f="Tümü">Tüm bildirimleri gör</button></div>')
+ app.innerHTML='<header class="bar"><button class="icon" data-a="home" aria-label="Geri">'+line('M39 13 20 32l19 19')+'</button><h1><span class="inbox-radar" aria-hidden="true"></span>Bildirimler</h1><button class="mark" aria-label="Tümünü okundu işaretle" data-a="all" '+(!unreadCount?'disabled':'')+'>'+line('M3 32 15 44 40 17M25 39l7 7 28-29')+(unreadCount?'Tümünü oku':'Okundu')+'</button></header><section class="banner"><div class="intro"><b>'+(unreadCount?unreadCount+' yeni bildirimin var!':'Hepsini okudun!')+'</b><p>'+(unreadCount?(role?'Sınıfından ve ödevlerinden haberler var.':'Papi senin için haberleri topladı.'):'Yeni haberler gelince burada göreceksin.')+'</p></div><i class="spark">✦</i><i class="spark s2">✦</i><i class="spark s3">✦</i><div class="mascot">'+(window.dmStudentIntroPapi?.('merhaba')||papi())+'<div class="envelope">'+svg(shapes.mail[2])+'</div></div></section><nav class="tabs" aria-label="Bildirim filtreleri">'+tabs.map(t=>'<button data-a="filter" data-f="'+t+'" aria-pressed="'+(filter===t)+'" class="'+(filter===t?'active':'')+'">'+t+(t==='Okunmamış'&&unreadCount?'<span>'+unreadCount+'</span>':'')+'</button>').join('')+'</nav>'+(body||'<div class="empty">'+tile('mail')+'<h2>'+(filter==='Tümü'?'Henüz bildirimin yok.':'Bu filtrede bildirim yok.')+'</h2><button class="secondary" data-a="filter" data-f="Tümü">Tüm bildirimleri gör</button></div>')
  app.querySelector('.tabs').scrollLeft=left;
  host.scrollTop=top;
  if(failed||!last){
@@ -326,6 +326,11 @@ async function mark(action,id=null){const at=serial;try{if(pending)await pending
 function detail(n,onAction=null){
  const title=String(n.title||'DijiMedu bildirimi'),description=String(n.metin||'Bildirimini görüntüledin.');
  const host=el('div','dm-center-detail-layer'),box=el('section','dm-center-detail');box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label',title);
+ if(resultTypes.has(n.tur)){
+  const banner=el('div','dm-result26');
+  banner.innerHTML=window.dmStudentIntroPapi?.(({win:'cosku',loss:'teselli'})[duelResult(n).className]||'merhaba')||'';
+  banner.append(el('b','',score(n)?.join(' – ')||duelResult(n).label));box.append(banner)
+ }
  box.append(el('h3','',title),el('p','',description),el('time','dm-center-date',date(itemTime(n))));
  if(onAction){
   const status=el('p','dm-center-date');status.setAttribute('role','status');status.hidden=true;
@@ -458,7 +463,25 @@ window.visualViewport?.addEventListener('resize',locate);
 window.visualViewport?.addEventListener('scroll',locate);
 function mount(hud){reset();if(!eligible())return;if(bell.parentElement!==hud){hud.append(bell);void refresh();}if(layer)requestAnimationFrame(locate);}
 function detach(){if(trigger===bell)close(false);bell.remove();}
-document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
-window.dmNotificationCenter={mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread,unread:()=>unread};
+document.addEventListener('dm:login',()=>{reset();void refresh(true);});document.addEventListener('dm:logout',()=>{document.querySelector('#dmDuelHome .dm-recent26')?.remove();serial++;queued=false;clearTimeout(allTimer);close();clearHomeworkNotice();owner='';session='';items=[];unread=0;pending=null;last=0;paintBadge();bell.remove();secondary?.remove();});document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh();});setInterval(()=>{if(bell.isConnected||secondary?.getClientRects().length)void refresh();},120000);
+function paintRecent(){
+ const home=document.querySelector('#dmDuelHome'),ranking=home?.querySelector('.dm-dv3-ranking');
+ home?.querySelector('.dm-recent26')?.remove();
+ if(!ranking||home.hidden||!eligible()||!session||owner!==who()||session!==token())return;
+ const rows=items.filter(n=>resultTypes.has(n.tur)).slice(0,5);
+ const card=el('section','dm-recent26'),head=el('header');
+ head.append(el('b','','Son maçlar'),button('Geçmişi gör ›',()=>home.querySelector('[data-duel="history"]')?.click()));card.append(head);
+ if(!rows.length)card.append(el('p','',last?'Henüz bir maç sonucu yok.':'Sonuçlar yükleniyor…'));
+ for(const n of rows){
+  const result=duelResult(n),b=button('',()=>{
+   if(!eligible()||owner!==who()||session!==token()||!items.includes(n))return;
+   detail({...n,title:headline(n)},hasDestination(n)?()=>navigate(n):null)
+  });
+  b.className=result.className;
+  b.append(el('strong','',n.opponent||n.gonderen||'Rakip'),el('span','',score(n)?.join(' – ')||date(itemTime(n))),el('b','',result.label));card.append(b);
+ }
+ ranking.after(card);
+}
+window.dmNotificationCenter={paintRecent,mount,mountSecondary,detach,refresh,close,closeSecondary,open:()=>open(),openDuelHistory:anchor=>open(anchor,true),getUnread:()=>unread,unread:()=>unread};
 window.DijiMeduPapiWallet?.refresh();
 })();

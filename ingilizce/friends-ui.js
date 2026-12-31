@@ -102,6 +102,12 @@
       `<div class="dm-dv3-rank-row" data-place="${xp(p.place)}"><span>${xp(p.place)}</span>${avatar(p.player_name,32)}
         <b title="${esc(p.player_name)}">${esc(p.player_name)}</b><strong>${xp(p.duel_xp)} XP</strong></div>`
     ).join(''):status())+personal;
+    const me=state.data?.me, ahead=leaders.find(p=>Number(p.place)===Number(me?.place)-1);
+    if(preview&&ahead&&Number.isFinite(Number(me.duel_xp))){
+      const hint=document.createElement('p');hint.className='dm-rank-step';
+      hint.textContent='Bir üst sıra için '+xp(Math.max(1,Number(ahead.duel_xp)-Number(me.duel_xp)+1))+' XP daha!';
+      preview.append(hint);
+    }
     const full=document.querySelector('#dmDuelRanking [data-duel-ranking-full]');
     if (!full) return;
     const top30=leaders.slice(0,30);
@@ -112,6 +118,13 @@
       return `<div class="fr-arena-player fr-arena-player-${index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
         ${avatar(p.player_name,index===0?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></div>`;
     }).join('')}</div>`+note:status())+personal;
+    if(top30.length>=3){
+      full.insertAdjacentHTML('afterbegin','<div class="j26podium">'+[1,0,2].map(i=>{
+        const p=top30[i];
+        return '<div><small>'+xp(p.place)+'.</small>'+avatar(p.player_name,40)+'<strong>'+esc(p.player_name)+'</strong><b>'+xp(p.duel_xp)+' XP</b></div>'
+      }).join('')+'</div>');
+      full.querySelectorAll('.fr-arena-player').forEach((row,i)=>{if(i<3)row.remove()});
+    }
     document.querySelector('#dmDuelRanking [data-rank-refresh]').disabled=state.busy;
   }
   async function loadDuelRanking(force=false) {

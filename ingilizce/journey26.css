@@ -38,5 +38,52 @@ html body #tab-dunya #bzParkur #dmParkurScroll .bi-scene.rt-medal-route .rt-meda
 #dmDuelHome [data-pick="gallop"] .dm-dv3-shelf-emblem{--pos:85.71428571428571%}
 #dmDuelHome [data-pick="kafa"] .dm-dv3-shelf-emblem{--pos:100.0%}
 .dm-center-panel.is-history .dm-center-item[hidden]{display:none!important}
-#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(journey26/left.webp)}
-#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(journey26/right.webp)}
+#dmDuelHome .dv-fighter.dv-blue .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
+#dmDuelHome .dv-fighter.dv-red .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
+
+/* Mobile journey controls */
+html body #tab-dunya#tab-dunya.active .rt-medal-header .rt-medal-unit{background:linear-gradient(95deg,#341778,#482296e3 48%,#1608431a),url(journey26/scene1.webp) center 55%/cover!important;color:white!important;border-radius:22px!important;box-shadow:0 5px #2f1469,0 11px 20px #4e2a8d26!important}
+html body #tab-dunya#tab-dunya.active .rt-medal-unit .rt-route-explorer :is(.rt-route-name,.rt-route-subtitle,.rt-route-progress,.rt-route-progress span){color:white!important;text-shadow:0 1px 3px #23054d}
+html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26){display:flex!important;justify-content:space-between!important;align-items:center!important;gap:3px!important;padding-inline:4px!important}
+html body #tab-dunya#tab-dunya.active .dm-parkur-wallet.dm-unified-wallet.dm-papi-wallet[data-wallet-mode=full]:has(.dm-vault26)>button:not([hidden]){position:relative!important;inset:auto!important;min-width:0!important;margin:0!important;padding-inline:3px!important;flex:0 1 auto!important}
+html body #tab-dunya#tab-dunya.active .dm-parkur-wallet.dm-unified-wallet.dm-papi-wallet[data-wallet-mode=full]>button.dm-vault26{display:grid!important;place-items:center!important;width:42px!important;height:42px!important;border:1px solid #ffdd70!important;border-radius:15px!important;background:linear-gradient(#fffbe8,#ffea9a)!important;box-shadow:0 3px #e5aa46!important;cursor:pointer}
+.dm-vault26 img{object-fit:contain;width:100%;height:35px}
+.dm-vault26:active{transform:translateY(3px)}
+#dmChestPanel .mp-chest-hero svg.dmp{width:98px;height:105px;flex:none}
+#dmChestPanel .dm-chest-row{border-radius:22px!important;box-shadow:0 4px #e9e2fb,0 12px 25px #3818810d!important}
+.dm-dg-hero svg.dmp{max-height:170px}
+.dms-veil .dms-sheet .dms-top.j26-energy{display:grid!important;grid-template-columns:55% 45%;align-items:center;text-align:left;background:radial-gradient(circle at 84% 36%,#9669ff,#5426bf 51%,#38187e);border-radius:24px;margin:12px 0 16px;padding:16px 18px!important;color:white;height:auto!important;min-height:0!important}
+.j26-energy small{letter-spacing:1px;font-weight:900}
+.dms-veil .dms-sheet .j26-energy h2{font-size:28px;color:white;margin:5px 0}
+.j26-energy progress{display:block;width:100%;accent-color:#38efb8;margin-top:6px}
+.j26-energy svg.dmp{height:123px}
+.j26-energy p{grid-column:1/-1;font-size:14px;margin:8px 0 0;color:white}
+.dm-ready-strip{display:flex;justify-content:center;gap:4px;margin:8px 0;flex-wrap:wrap}
+.dm-ready-strip b{font:900 11px Nunito,system-ui;background:#f0ebff;color:#5533a9;padding:6px 8px;border-radius:11px}
+#dmDuelHome .dm-rank-step{padding:11px 14px;color:#5233a8;background:#eee9ff;border-radius:14px;font-weight:900;text-align:center}
+#dmDuelRanking .j26podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:6px;padding:18px 10px 0;background:radial-gradient(ellipse at 50% 30%,#8850ef,#391a88);border-radius:24px;overflow:hidden;margin-bottom:12px}
+.j26podium>div{display:grid;justify-items:center;gap:5px;color:#351961;background:linear-gradient(#fcfcff,#d6cdfc);border-radius:17px 17px 0 0;padding:10px 3px 12px;font:900 13px Nunito,system-ui;min-width:0;grid-template-columns:minmax(0,1fr)}
+.j26podium>div:nth-child(2){padding-bottom:36px;background:linear-gradient(#fff6be,#ffd142)}
+.j26podium>div:last-child{background:linear-gradient(#ffe4d4,#ffb280);padding-bottom:6px}
+.j26podium strong{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.j26podium b{font-size:clamp(10px,3vw,13px)}
+#dmDuelHome .dm-recent26{background:white;color:#241852;border:1px solid #e1dcf4;border-radius:23px;padding:15px;margin:15px 0 28px;box-shadow:0 4px #eae5fa;font:800 15px Nunito,system-ui}
+.dm-recent26 header,.dm-recent26 button{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.dm-recent26 button{background:none;color:#603bbb;border:0;padding:8px 0;cursor:pointer;font:800 13px Nunito,system-ui}
+.dm-recent26>button{width:100%;border-top:1px solid #eee9fa;padding:12px 0}
+.dm-recent26 strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:40%;color:#2d2257}
+.dm-recent26 .win b{color:#007e61}.dm-recent26 .loss b{color:#b53b69}
+.dm-result26{border-radius:19px;display:flex;align-items:center;justify-content:center;gap:15px;padding:12px;background:radial-gradient(circle at 28% 32%,#9663ff,#482199);color:white;font:900 23px Nunito,system-ui}
+.dm-result26 svg.dmp{width:94px;height:104px}
+.dm-dr-papi-wrap .dm-dr-papi-svg{width:100%;height:100%}
+@media(prefers-reduced-motion:reduce){.dm-papi-character-svg.dmp *{animation:none!important;transition:none!important}}
+
+.dm-matchboard.dm-mb-v3 .dm-mb-fighter .dv-float>img{content:url(holiday-splashes/papi-panel.svg)}
+#dmDuelHome .dv-fighter.dv-red .dv-float>img,.dm-matchboard.dm-mb-v3 .dv-red .dv-float>img{scale:-1 1}
+@layer bilgiIslands {
+ @media(max-width:380px){
+  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26)>button[data-pw]:not([hidden]){padding-inline:4px!important;gap:3px!important}
+  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26) [data-pw-value]{font-size:13px!important}
+  html body #tab-dunya#tab-dunya.active .dm-unified-wallet.dm-papi-wallet.dm-parkur-wallet[data-wallet-mode=full]:has(.dm-vault26)>button.dm-vault26{box-sizing:border-box!important;width:38px!important;padding:2px!important}
+ }
+}

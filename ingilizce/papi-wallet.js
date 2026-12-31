@@ -4,6 +4,8 @@ const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibilit
 const hud=document.createElement('div');hud.className='dm-papi-wallet dm-unified-wallet';hud.setAttribute('aria-label','Enerji, altın, XP, günlük enerji hediyesi ve bildirimler');
 hud.innerHTML='<i class="dm-pw-art dm-pw-papi" aria-hidden="true"></i>'+['energy','gold','xp'].map(key=>'<button type="button" data-pw="'+key+'"><i class="dm-pw-art dm-pw-'+key+'" aria-hidden="true"></i><span class="dm-pw-copy"><b data-pw-value></b>'+'</span></button>').join('');
 hud.querySelector('.dm-pw-energy').innerHTML='<span class="dm-pw-battery-fill"></span>';
+const vault=document.createElement('button');vault.type='button';vault.className='dm-vault26';vault.setAttribute('aria-label','Sandıklarım ve başarılar');vault.innerHTML='<img width="36" height="36" alt="" src="journey26/chest.webp">';
+vault.onclick=()=>window.dmJourney26?.hub();
 const daily=document.createElement('button');daily.type='button';daily.className='dm-daily-streak-button';daily.dataset.dmDailyStreak='';daily.hidden=true;
 daily.classList.add('dm-dg-button');daily.setAttribute('aria-label','Günlük enerji hediyesi');daily.onclick=()=>window.DijiDailyGift?.open();
 const buttons=Object.fromEntries([...hud.querySelectorAll('[data-pw]')].map(e=>[e.dataset.pw,e]));
@@ -39,6 +41,7 @@ function run(){
  if(hud.parentElement!==host){detach();host.prepend(hud);host.classList.add('dm-has-wallet');window.dispatchEvent(new Event('resize'));}
  const personal=!window.dmGuestMode&&!['teacher','dijimedu_demo'].includes(String(aktifOgrenciAdi).toLowerCase())&&!window.dmTeacherPortalMode&&(!window.siniftaOynananOgrenci);
  const dailyVisible=personal&&!!window.DijiDailyGift;
+ if(personal&&window.dmJourney26?.hub){if(vault.parentElement!==hud)buttons.xp.after(vault)}else vault.remove();
  if(dailyVisible){daily.hidden=false;if(daily.parentElement!==hud)hud.append(daily);}else{daily.remove();}
  const bellVisible=personal&&!!window.dmNotificationCenter;
  if(bellVisible)window.dmNotificationCenter.mount(hud);else window.dmNotificationCenter?.detach();

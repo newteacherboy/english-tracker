@@ -218,7 +218,7 @@ function paintButtons(){
  const btn=el.shadowRoot.querySelector('button')
  btn.className=done?'done':'ready'
  btn.setAttribute('aria-label',done?'Günlük ödül alındı, ödülleri aç':'Günlük ödülleri aç')
- const mascot=papi(done?'cosku':'merhaba')
+ const mascot=window.dmPapiSplash?.characterMarkup?.()||papi(done?'cosku':'merhaba')
  btn.innerHTML='<span class="face14" aria-hidden="true">'+mascot.replace('0 0 400 440','36 26 328 374')+'</span>'+(done?'Alındı ✓':'Ödüllerim')
  })
 }

@@ -128,11 +128,16 @@ function bindSamples(){
  }));
 }
 let sampleTheme=null;
-window.dmJourneyCards=()=>{if(valid())void loadCards()};
-async function loadCards(){
+window.dmJourneyCards=title=>{if(valid()){selected=null;category=-1;search='';void loadCards(title)}};
+async function loadCards(preferred){
  panel('Başarını seç','<div class="pm-note">Başarıların hazırlanıyor…</div>');
  const g=epoch;
- try{const res=await api('cards');if(g!==epoch)return;details=res;listing()}
+ try{const res=await api('cards');if(g!==epoch)return;details=res;
+ if(typeof preferred==='string'&&preferred.trim()){
+  const match=res.cards.find(c=>norm(c.title)===norm(preferred));
+  if(match){selected=match;theme=cat(match.id);phrase=0;shared=false;design();return}
+ }
+ listing()}
  catch(e){if(g===epoch){panel('Başarını seç',`<p>${clean(e.message)}</p>${btn('again','Tekrar dene','pm-go')}`);on('again',loadCards)}}
 }
 function listing(){
