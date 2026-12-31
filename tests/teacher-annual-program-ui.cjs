@@ -17,11 +17,32 @@ const {chromium}=require('playwright');
     document.querySelector('dialog').showModal();
     await window.DMAnnualPlansStudio(document.querySelector('#fixture'),{account:'test-teacher',isOwner:()=>true,onBack:()=>{},request:async(op,payload)=>{if(op==='save'){window.savedPrefs=JSON.parse(JSON.stringify(payload));window.saves.push(window.savedPrefs)}return {ok:true,prefs:JSON.parse(JSON.stringify(window.savedPrefs))}}});
    });
-   assert.equal(await page.locator('nav[data-dynamic-dock]').isVisible(),false);
+   await page.evaluate(()=>{
+    const nav=document.querySelector('nav[data-dynamic-dock]');
+    for(const label of ['classes','students','lessons','exams','annual-plans','menu']){
+      const b=document.createElement('button');b.dataset.studioTarget=label;b.textContent=label==='annual-plans'?'Yıllık Planlar':label;nav.append(b);
+    }
+   });
+   const dock=page.locator('nav[data-dynamic-dock]');
+   const checkDock=async()=>{
+    assert(await dock.isVisible());
+    assert(await dock.evaluate(nav=>[...nav.children].every(b=>{
+     const r=b.getBoundingClientRect();
+     return r.width>0&&r.height>0&&b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    })));
+    const box=await dock.boundingBox();
+    assert(Math.abs(box.y+box.height-viewport.height)<2);
+    assert((await page.locator('#nav').boundingBox()).y<box.y);
+   };
+   await checkDock();
    assert.equal(await page.locator('#nav button').count(),3);
    assert.equal(await page.getByRole('button',{name:'Planlarım',exact:true}).count(),0);
+   await page.locator('#nav [data-tab="calendar"]').click();
+   await checkDock();
+   await page.locator('#nav [data-tab="goals"]').click();
    await page.getByRole('button',{name:'5. sınıf',exact:true}).click();
    await page.locator('#options button').first().click();
+   await checkDock();
    const bell=page.getByRole('button',{name:'Bildirim Tercihleri',exact:true});await bell.waitFor();
    assert(await page.locator('#notifyPrefs').evaluate(e=>e.nextElementSibling?.id==='allcopy'));
    await bell.click();
@@ -44,6 +65,7 @@ const {chromium}=require('playwright');
    await page.getByText('Kaydedildi ✓ Program ve bildirim tercihleriniz güncellendi.').waitFor();
    const payload=await page.evaluate(()=>window.saves[0]);
    assert.equal(payload.popup_enabled,true);assert.equal(payload.push_enabled,true);assert.equal(payload.notify_time,'07:45');assert.equal(payload.schedule[0].label,'5/A');assert.deepEqual(payload.schedule[0].days,[1,3]);
+   await checkDock();
    await page.locator('#nav button[data-tab="goals"]').click();
    await bell.click();
    assert.equal(await page.getByRole('combobox',{name:'Bildirim saati (Türkiye)'}).inputValue(),'07:45');

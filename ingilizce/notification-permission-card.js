@@ -269,6 +269,37 @@
    if(session===teacherSession())await push.register();
   }catch{waitingUntil=0;listening=null}finally{requesting=false}
  }
+ // Only request permission after the teacher explicitly saves device reminders.
+ window.dmTeacherPushReady=async()=>{
+  const owner=teacherSession();
+  if(!owner)return ' Bu cihazda öğretmen oturumu gerekli.';
+  try{
+   let {receive}=await push.checkPermissions();
+   if(/^prompt/.test(receive)&&owner===teacherSession())({receive}=await push.requestPermissions());
+   if(receive!=='granted')return ' Bu cihazda bildirim almak için ayarlardan DijiMedu bildirimlerine izin verin.';
+   if(owner!==teacherSession())return '';
+   void syncTeacher();
+   for(let n=0;n<20&&owner===teacherSession();n++){
+    if(device&&registered===owner+'|'+device)return ' Bu cihaz bildirimlere hazır.';
+    await new Promise(resolve=>setTimeout(resolve,125));
+   }
+  }catch{}
+  return ' Bu cihazın kaydı doğrulanamadı. Bağlantınızı ve bildirim iznini kontrol edin.';
+ };
+ let pendingAnnual=false;
+ function openAnnual(){
+  if(!pendingAnnual||!teacherSession()||!window.dmOpenAnnualPlans||document.hidden||document.querySelector('dialog[open]'))return;
+  pendingAnnual=false;
+  window.dmOpenAnnualPlans();
+ }
+ Promise.resolve().then(()=>push.addListener?.('pushNotificationActionPerformed',event=>{
+  if(event?.notification?.data?.tab!=='annual-plans')return;
+  pendingAnnual=true;openAnnual();
+ })).catch(()=>{});
+ document.addEventListener('dm:teacher-home-visible',openAnnual);
+ document.addEventListener('dm:annual-ready',openAnnual);
+ document.addEventListener('visibilitychange',openAnnual);
+ document.addEventListener('dm:logout',()=>{pendingAnnual=false});
  const syncSoon=()=>setTimeout(syncTeacher,350);
  document.addEventListener('dm:teacher-account-status',syncSoon);
  document.addEventListener('dm:teacher-home-visible',syncSoon);

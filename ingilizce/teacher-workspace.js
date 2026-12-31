@@ -318,7 +318,7 @@ async function dailyDigest(value){
  const bytes=new TextEncoder().encode(JSON.stringify(value));
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
 }
-function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=false){
+function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=false,initialPlanId){
  const ownerToken=token();
  const isOwner=()=>dmCanCreateContent(ownerToken);
  if(!isOwner()||$('dmWorksheetDialog'))return;
@@ -549,8 +549,8 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
     await Promise.all([
      window.DMTeacherWorksheetPDF?Promise.resolve():load('teacher-worksheet-pdf.js?v=identity-1'),
      load('teacher-annual-plans-export.js?v=save6'),
-     load('teacher-annual-plans.js?v=board-tools-2'),
-     load('teacher-annual-plans.css?v=daily-4',true)
+     load('teacher-annual-plans.js?v=planner-7'),
+     load('teacher-annual-plans.css?v=planner-8',true)
     ]);
     let account=dmAdminRoleToken===ownerToken?dmProScope:'';
     if(!boardTool&&!account&&isOwner()&&dialog.open){
@@ -558,7 +558,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
      account=String(info?.kullanici||info?.kod||'').trim();
     }
     if(dialog.open&&isOwner())dispose=await window.DMAnnualPlansStudio(root,{
-     account:boardTool?'':account,free:!daily.paid,upgrade:()=>dailyOffer(ownerToken,'annual',daily),
+     initialPlanId,account:boardTool?'':account,free:!daily.paid,upgrade:()=>dailyOffer(ownerToken,'annual',daily),
      request:daily.paid&&!boardTool?(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_studio_annual_plans'):null,
      identityRequest:boardTool?null:(op,data)=>dmMaterialRequest(ownerToken,op,data,'dm_material_identity'),
      onBack:()=>contentKind==='annual-plans'?dialog.close():menu(),isOwner
@@ -865,7 +865,12 @@ function dmStudioDockSync(dock=document.getElementById('tpTeacherDock')){
   st.textContent='#tpTeacherDock[data-studio-dock="1"]{gap:2px!important}#tpTeacherDock[data-studio-dock="1"] button[data-studio-target]{min-width:0!important;padding-inline:4px!important}#tpTeacherDock[data-studio-dock="1"] button[data-studio-target] .tp-dock-label{font-size:clamp(9.5px,2.4vw,12px)!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}';
   document.head.append(st);
  }
- const go=key=>{
+ const go=async key=>{
+  const game=[...document.querySelectorAll('.dm-vp-root')].filter(x=>x.getClientRects().length).at(-1);
+  if(game&&window.dmGameViewport?.navigate)await window.dmGameViewport.navigate(game,false);
+  if($('dmTeacherOral'))window.dmTeacherOral?.close();
+  for(const sel of ['.dmc-veil .dmc-x','.dm-owned-veil .dm-owned-close','.tp-shade .tp-close','.dm-ap-daily-backdrop:not(.dm-ap-app *) button'])document.querySelector(sel)?.click();
+
   if(key==='exams'||key==='annual-plans'){void dmOpenProDockFeature(key);return;}
   if(dmDockPending){++dmDockRequest;dmSelectDockFeature('');}
   dock.dataset.studioPending=key;
@@ -887,7 +892,7 @@ function dmStudioDockSync(dock=document.getElementById('tpTeacherDock')){
   b.hidden=true;b.style.setProperty('display','none','important');
  }
  const route=dock.querySelector('[data-route].active')?.dataset.route;
- const active=dmDockFeature()||dmStudioSectionForRoute(route);
+ const active=dmDockFeature()||(route==='home'&&$('dmTeacherDesignV2')?.dataset.studioPage)||dmStudioSectionForRoute(route);
  for(const b of dock.querySelectorAll('[data-studio-target]')){
   const selected=b.dataset.studioTarget===active;
   b.classList.toggle('active',selected);
@@ -922,7 +927,8 @@ function dmInstallDock(dock){
  };
  decorate();
  new MutationObserver(decorate).observe(dock,{childList:true});
- const mirror=dialog=>mountTeacherPageDock(dialog,dialog.id==='dmWorksheetDialog'?(dialog.dataset.studioFeature||'content'):'presentations',()=>dialog.close());
+ const mirror=dialog=>dialog.querySelector(':scope > nav[data-dynamic-dock]')||mountTeacherPageDock(dialog,dialog.id==='dmWorksheetDialog'?(dialog.dataset.studioFeature||'content'):'presentations',()=>dialog.close());
+ document.querySelectorAll('dialog.teacher-board[open],dialog#dmWorksheetDialog[open]').forEach(mirror);
  new MutationObserver(records=>{
   if(!dock.isConnected)return;
   for(const record of records)for(const el of record.addedNodes){
@@ -977,7 +983,7 @@ function dmSyncContentTab(){
  dmInstallDock(dock);
  dmStudioDockSync(dock);
  if(window.dmTeacherPortalMode&&!dmStudioCSS&&Date.now()>=dmStudioRetryAt){
-  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261228-dock7-2');
+  dmStudioCSS=loadStyle('studio-v1/panel.css?v=20261231-dock7-3');
   dmStudioCSS.then(ok=>{if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;}});
  }
  const current=dock?.querySelector('[data-content-tab]');
@@ -1096,11 +1102,11 @@ function dmChooseOral({classId}={}){
  #dmOralChoice{background:#fff;color:#201843;border:none;border-radius:26px;padding:24px;box-sizing:border-box;width:min(94vw,480px);max-height:90dvh;margin:auto;box-shadow:0 20px 70px #1c134f40;font:500 16px system-ui}
  #dmOralChoice::backdrop{background:#1d154c99}
  #dmOralChoice h2{font:800 25px system-ui;margin:0 44px 20px 0}
- #dmOralChoice button{color:#201843;cursor:pointer;border:0;border-radius:18px;font:750 18px system-ui;display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:16px;background:#eee6ff;margin-top:12px}
- #dmOralChoice button[data-standard]{background:#ffe3f0}
- #dmOralChoice button[data-points]{background:#d9f7ee}
- #dmOralChoice button[data-dismiss]{position:absolute;right:16px;top:16px;justify-content:center;width:42px;height:42px;margin:0;padding:0;font-size:24px;background:#f4f1ff}
- #dmOralChoice button:focus-visible{outline:3px solid #6e40cf}
+ #dmOralChoice > button{color:#201843;cursor:pointer;border:0;border-radius:18px;font:750 18px system-ui;display:flex;align-items:center;text-align:left;gap:14px;width:100%;padding:16px;background:#eee6ff;margin-top:12px}
+ #dmOralChoice > button[data-standard]{background:#ffe3f0}
+ #dmOralChoice > button[data-points]{background:#d9f7ee}
+ #dmOralChoice > button[data-dismiss]{position:absolute;right:16px;top:16px;justify-content:center;width:42px;height:42px;margin:0;padding:0;font-size:24px;background:#f4f1ff}
+ #dmOralChoice > button:focus-visible{outline:3px solid #6e40cf}
  #dmOralChoice img{width:clamp(42px,14vw,72px)}
  #dmOralChoice small{display:block;font:500 14px/1.4 system-ui;color:#464166;margin-top:4px}
  @media(prefers-reduced-motion:no-preference){#dmOralChoice[open]{animation:oralRise .2s ease-out}@keyframes oralRise{from{transform:translateY(12px);opacity:.4}}}
@@ -1123,6 +1129,7 @@ function dmChooseOral({classId}={}){
   }catch(error){window.yoToast?.(error?.message||'Papi Kartları açılamadı.');}
  };
  document.body.append(panel);panel.showModal();
+ mountTeacherPageDock(panel,'study',()=>panel.close());
 }
 function dmOpenCanonicalOral(){
  if(!token()){window.yoToast?.('Sözlü yapmak için öğretmen hesabınla giriş yap.');return;}
@@ -1332,6 +1339,8 @@ function dmStudioHome(board,selectedClass,runAccountAction){
  function show(id){
   for(const [name,el] of Object.entries(pages))el.hidden=name!==id;
   currentSection=links[id]?id:'menu';
+  board.dataset.studioPage=currentSection;
+  dmStudioDockSync();
   board.dmSyncStudioSelection();
   account.open=false;
   const home=board.closest('#tpTeacherHome');if(home)home.scrollTop=0;
@@ -1456,7 +1465,7 @@ let dmStudioCSS,dmStudioRetryAt=0;
 function dmEnsureStudio(board){
  if(!board?.isConnected||!board.activateStudio||board.classList.contains('dm-studio')||board.dmStudioPending||Date.now()<dmStudioRetryAt)return;
  board.dmStudioPending=true;
- dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261228-dock7-2');
+ dmStudioCSS??=loadStyle('studio-v1/panel.css?v=20261231-dock7-3');
  dmStudioCSS.then(ok=>{
   if(!ok){dmStudioCSS=null;dmStudioRetryAt=Date.now()+2500;return;}
   if(board.isConnected&&!board.classList.contains('dm-studio'))board.activateStudio();
@@ -1796,28 +1805,37 @@ function installCatalog(){
  $('dmStudyPracticeCatalog')?.remove();
  const help=$('yardimIcerikAlani');if(visible($('yardimModal'))&&help){const sig=items.map(x=>x.code+'|'+x.name+'|'+x.description).join(';');let box=$('dmFeatureHelp');if(!box){box=document.createElement('section');box.id='dmFeatureHelp';box.className='dm-catalog-help';help.prepend(box);helpSignature='';}if(sig!==helpSignature){helpSignature=sig;box.replaceChildren();for(const f of items){const a=document.createElement('article'),h=document.createElement('strong'),p=document.createElement('p');h.textContent=f.name;p.textContent=f.description||f.howTo||guide[f.code]||(f.group==='Oyunlar'?'Oyunlar sekmesinden '+f.name+' oyununu aç; varsa sınıf ve ünite seçip başlat.':f.group+' bölümündeki '+f.name+' özelliğini kullan.');a.append(h,p);box.append(a);}}const q=String($('yardimAramaInput')?.value||'').toLocaleLowerCase('tr');for(const a of box.children)a.hidden=!!q&&!a.textContent.toLocaleLowerCase('tr').includes(q);}
 }
-window.dmOpenAnnualPlans=()=>dmOpenWorksheet(false,null,'annual-plans');
-let dmAnnualDailyChecked=false;
+window.dmOpenAnnualPlans=initialPlanId=>dmOpenWorksheet(false,null,'annual-plans',false,initialPlanId);
+document.dispatchEvent(new Event('dm:annual-ready'));
+let annualCheck=null;
 async function dmCheckAnnualPlansDailyPopup(){
- if(dmAnnualDailyChecked||!window.dmTeacherPortalMode)return;
- dmAnnualDailyChecked=true;
+ const owner=token(),scope=dmProScope;
+ if(!owner||!scope||dmAdminRoleToken!==owner||!window.dmTeacherPortalMode||window.dmSmartboardMode||document.hidden)return;
+ const day=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Istanbul'});
+ if(annualCheck?.owner===owner&&annualCheck.day===day&&Date.now()-annualCheck.at<300000)return;
+ const check=annualCheck={owner,day,at:Date.now()};
+ const valid=()=>annualCheck===check&&owner===token()&&window.dmTeacherPortalMode&&!window.dmSmartboardMode&&!document.hidden;
  try{
-  const raw=localStorage.getItem('dm_annual_plans_prefs_v1');
-  if(!raw)return;
-  const prefs=JSON.parse(raw);
-  if(!prefs||!prefs.popup_enabled||!Array.isArray(prefs.schedule)||!prefs.schedule.length)return;
-  const owner=token();if(!owner||!(await dmMaterialRequest(owner,"status",{},"dm_teacher_daily")).paid||owner!==token())return;
+  if(localStorage.getItem('dm_annual_daily_seen_'+day+':'+scope)==='1')return;
+  if(!(await dmMaterialRequest(owner,'status',{},'dm_teacher_daily')).paid||!valid())return;
+  const {prefs}=await dmMaterialRequest(owner,'get',{},'dm_studio_annual_plans');
+  if(!valid()||!prefs?.popup_enabled||!prefs.schedule?.length)return;
   const loadAsset=(src,css)=>new Promise((res,rej)=>{
    const el=document.createElement(css?'link':'script');
    if(css){el.rel='stylesheet';el.href=src;}else{el.src=src;el.defer=true;}
    el.onload=res;el.onerror=rej;document.head.append(el);
   });
-  Promise.all([
-   document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=daily-4',true),
-   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=board-tools-2',false)
-  ]).then(()=>{window.DMAnnualPlansDailyCheck?.();}).catch(()=>{});
- }catch{}
+  await Promise.all([
+   document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=planner-8',true),
+   window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=planner-7',false)
+  ]);
+  if(valid()&&!document.querySelector('dialog[open]'))await window.DMAnnualPlansDailyCheck?.(prefs,scope,()=>valid()&&!document.querySelector('dialog[open]'));
+  else if(annualCheck===check)annualCheck=null;
+ }catch{if(annualCheck===check)annualCheck=null;}
 }
+window.addEventListener('dm:teacher-admin-role-verified',dmCheckAnnualPlansDailyPopup);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)dmCheckAnnualPlansDailyPopup()});
+document.addEventListener('dm:logout',()=>{annualCheck=null;document.querySelector('.dm-ap-daily-backdrop')?.remove()});
 window.dmTeacherWorkspace={openStudioFeature:dmOpenProDockFeature,openContent:kind=>dmOpenWorksheet(false,null,kind),mountTeacherPageDock,dmStudioDockSync,teacherPageBrand,openBookWorksheet:book=>dmOpenWorksheet(false,book),paintBadge,refresh,homeStylesReady,openOwnedTool,prepare(){const menu=$('ogretmenMenuModal');if(menu){installWorkspaceTools(menu);decorateWorkspace(menu);}}};
 const watcher=new MutationObserver(()=>{if(active)maintain();});for(const el of document.querySelectorAll('.rubric-modal,.sm-overlay,.yo-modal,.yo-perde,#yoModalPerde,#odModal,#omSifreModal'))watcher.observe(el,{attributes:true,attributeFilter:['style']});
 new MutationObserver(ms=>{if(active&&ms.some(m=>[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType===1&&(n.matches?.(childSelector)||n.querySelector?.(childSelector)))))maintain();}).observe(document.body,{childList:true});
