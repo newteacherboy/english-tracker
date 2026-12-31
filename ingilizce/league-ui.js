@@ -134,18 +134,18 @@ const rankImg=()=>'<img class="r66-papi" src="'+rankPapi+'" alt="Papi" decoding=
 const rankCamp=(title,body,weekly=false)=>'<section class="r66-camp"><div class="r66-copy"><small>'+(weekly?'HAFTALIK YARIŞ':'TÜM ZAMANLAR')+'</small><h2>'+esc(title)+'</h2>'+body+'<button type="button" class="r66-link" data-r66-rules>Lig kuralları ›</button></div>'+rankImg()+'</section>';
 function rankClock(){const now=new Date(Date.now()+10800000),end=new Date(now);end.setUTCHours(0,1,0,0);end.setUTCDate(end.getUTCDate()+((8-end.getUTCDay())%7||7));let n=Math.max(0,Math.floor((end-now)/1000));return [Math.floor(n/86400),Math.floor(n/3600)%24,Math.floor(n/60)%60,n%60].map((v,i)=>'<span><b>'+String(v).padStart(2,'0')+'</b>'+['g','s','d','sn'][i]+'</span>').join('');}
 function rankPlayers(rows,weekly){const arr=[...(weekly?rows.filter(p=>Number(p.xp)>0):rows)].sort((a,b)=>Number(b.xp)-Number(a.xp)||Number(!!a.is_virtual)-Number(!!b.is_virtual)||String(a.name).localeCompare(String(b.name),'tr'));arr.forEach((p,i)=>p.displayRank=i+1);return arr;}
-let rankSheet=null,rankSheetOrigin=null,rankSheetRows=[],rankSheetTitle='',rankCurrentRows=[];
+let rankSheet=null,rankSheetOrigin=null,rankSheetRows=[],rankSheetTitle='',rankCurrentRows=[],rankCurrentIdle=[];
 function closeRankSheet(){if(!rankSheet)return;const el=rankSheet;rankSheet=null;window.dmUserCard?.close?.(false);window.dmViewHistory?.leave?.(el);el.remove();rankSheetOrigin?.focus?.({preventScroll:true});rankSheetOrigin=null;}
 function showRankSheet(title,html,kind='info',origin=document.activeElement){closeRankSheet();const el=document.createElement('section');el.className='r66-layer';el.setAttribute('role','dialog');el.setAttribute('aria-label',title);el.innerHTML='<div class="r66-sheet"><header><h2>'+esc(title)+'</h2><button type="button" data-r66-close aria-label="Kapat">×</button></header><div class="r66-body">'+html+'</div></div>';document.body.append(el);rankSheet=el;rankSheetOrigin=origin;window.dmViewHistory?.track?.(el,{close:closeRankSheet});el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-r66-close]'))return closeRankSheet();const p=e.target.closest('[data-lig-person]');if(p){if(p.hasAttribute('data-virtual-rival')){closeRankSheet();return openPapiArena();}return window.dmUserCard?.open?.(p.dataset.ligPerson,p);}if(e.target.closest('[data-r66-prizes]'))return rankPrizes();if(e.target.closest('[data-r66-rules]'))return rankRules();if(e.target.closest('[data-lig-parkur]')){closeRankSheet();return window.dunyaAc?.();}});el.addEventListener('input',e=>{if(e.target.matches('[data-r66-search]')){const q=norm(e.target.value);el.querySelector('.r66-full-list').innerHTML=rankSheetRows.filter(p=>norm(p.name).includes(q)).map(row).join('')||'<p class="r66-empty">Oyuncu bulunamadı.</p>';}});el.querySelector('[data-r66-close]').focus({preventScroll:true});}
 function rankRules(){showRankSheet('Lig kuralları',rankCamp('Zirveye adım adım!','<p>Öğrenerek yarışma XP’si kazan, liglerde ilerle.</p>')+Object.entries(leagues).reverse().map(([k,l])=>'<div class="r66-rule">'+rankingIcon(k)+'<div><b>'+esc(l.name)+'</b><p>'+l.level+'. seviye'+(k==='super'?' · Haftalık 750 yarışma XP’si':k==='sampiyon'?' · Haftalık 1.800 yarışma XP’si':'')+'</p></div></div>').join('')+'<div class="r66-rule">'+rankingIcon('trophy')+'<div><b>Efsaneler Ligi</b><p>15. seviye · Tüm zamanların toplam XP’si</p></div></div><p class="r66-hint">Joker ve günlük çarpanlar yarışma XP’sine eklenmez. Haftalık sonuçlar pazartesi 00.01’de yenilenir.</p><button class="r66-gold" type="button" data-r66-prizes>Haftalık ödülleri gör</button>');}
 function rankPrizes(){showRankSheet('Haftalık ödüller',rankCamp('Şampiyonların ödülleri','<p>Şampiyonlar Ligi birincisine 1 günlük Premium Pro.</p>')+'<h3>Şampiyonlar Ligi</h3><div class="r66-rewards">'+[500,350,250,180,140,110,90,75,60,50].map((v,i)=>'<div><span>'+(i+1)+'. sıra</span><b>'+(i===0?'Premium Pro + ':'')+v+' altın</b></div>').join('')+'</div><div class="r66-rule">'+rankingIcon('super')+'<div><b>Süper Lig</b><p>1. sıra 30 altın · 2. sıra 20 altın</p></div></div><div class="r66-rule">'+rankingIcon('yerel')+'<div><b>Yerel Lig</b><p>Katılım rozeti</p></div></div><p class="r66-hint">Ödül haftalık sonuçtan sonraki ilk girişte bir kez eklenir. Premium Pro pazartesi 00.01–salı 00.01 arası geçerlidir.</p>');}
-function rankFull(rows, title, idle=[]){rankSheetRows=rows;showRankSheet('Tüm sıralama','<p class="r66-hint">'+esc(title)+' · '+rows.length+' sıralanmış oyuncu</p><input class="r66-search" type="search" data-r66-search placeholder="Oyuncu ara" aria-label="Oyuncu ara"><div class="r66-full-list">'+rows.map(row).join('')+'</div>'+(idle.length?'<p class="r66-hint">'+idle.length+' oyuncu henüz XP kazanmadı.</p>':''),'list');}
+function rankFull(rows, title, idle=[]){rankSheetRows=rows;showRankSheet('Tüm sıralama','<p class="r66-hint">'+esc(title)+' · '+rows.length+' sıralanmış oyuncu</p><input class="r66-search" type="search" data-r66-search placeholder="Oyuncu ara" aria-label="Oyuncu ara"><div class="r66-full-list">'+rows.map(row).join('')+'</div>'+(idle.length?'<p class="r66-hint">'+idle.length+' oyuncu henüz XP kazanmadı.</p><div class="r66-full-list r66-idle" aria-hidden="true" inert>'+idle.map(row).join('')+'</div>':''),'list');}
 function openRankingContent(rows, state, title) {
  const weekly = mode==='weekly';
  const royalBanner = weekly && window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
  const players=rankPlayers(rows,weekly),idle=weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
- rankCurrentRows=players;rankSheetTitle=title;
- const visible=players.slice(0,rankingPreviewSize);
+ rankCurrentRows=players;rankCurrentIdle=idle;rankSheetTitle=title;
+ const visible=showRankingAll?players:players.slice(0,rankingPreviewSize);
  let list=rankCamp(title,weekly?'<p>Hafta bitimine kalan</p><div class="r66-clock">'+rankClock()+'</div>':'<p>Her adımın, zirveye bir adım daha.</p>',weekly);
  if(weekly)list+='<button type="button" class="r66-prize" data-r66-prizes>'+rankingIcon('trophy')+'<span><b>'+(title==='Şampiyonlar Ligi'?'Haftanın şampiyonuna Premium Pro!':'Haftalık lig ödülleri')+'</b><small>Altın ödülleri ve tüm detaylar</small></span><i>›</i></button>'+royalBanner;
  if(!state.loaded&&!state.error)return list+'<div class="r66-loading" role="status" aria-label="Sıralama yükleniyor"><div></div><div></div><div></div><div></div></div>';
@@ -154,8 +154,9 @@ function openRankingContent(rows, state, title) {
  list+=openPodium(visible);
  const me=players.find(p=>!p.is_virtual&&norm(p.name)===norm(who()));
  if(me)list+='<button type="button" class="r66-self" data-lig-person="'+esc(me.name)+'" data-r66-rank="'+fmt(me.displayRank)+'" data-r66-xp="'+fmt(me.xp)+'">'+avatar(me.name,43,false,me.membership_tier,me.papi)+'<span><b>Sen · '+fmt(me.displayRank)+'. sıra</b><small>'+(weekly?'Bu haftaki XP':'Toplam XP')+'</small></span><strong>'+fmt(me.xp)+' XP</strong></button>';
- list+='<div class="r66-section-head"><h3>Sıralama</h3><button type="button" data-lig-more>Tümünü gör ›</button></div>';
+ list+='<div class="r66-section-head"><h3>Sıralama</h3><button type="button" data-lig-more>Tümünü Gör ›</button></div>';
  if(visible.length>3)list+='<div class="dm-lig-list">'+visible.slice(3).map(p=>row(p)).join('')+'</div>';
+ if(showRankingAll&&idle.length)list+='<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(row).join('')+'</div></div>';
  if(weekly)list+='<button class="r66-link r66-rules-bottom" type="button" data-r66-rules>Lig kuralları ve haftalık ödüller</button>';
  return list;
 }
@@ -187,9 +188,10 @@ async function dmVirtualLeagueRows(real){
   const bots=Array.isArray(data)?data.filter(x=>x?.is_virtual===true&&Number.isInteger(x.bot_id)&&x.bot_id>0&&x.bot_id<=10&&leagues[x.league]&&typeof x.name==='string'&&x.name.length<=60&&Number.isFinite(Number(x.xp))).map(x=>({id:'virtual-'+x.bot_id,name:x.name,league:x.league,xp:Math.max(0,Math.trunc(Number(x.xp))),rank:0,is_virtual:true})):[];
   // Qualified real players always stand above practice bots. Bots cannot block the podium.
   for(const code of Object.keys(leagues)){
-   const qualified=real.filter(x=>x.league===code&&Number(x.xp)>200).sort((a,b)=>Number(b.xp)-Number(a.xp));
-   if(!qualified.length)continue;
-   const podiumFloor=Number(qualified[Math.min(2,qualified.length-1)].xp);
+   const active=real.filter(x=>x.league===code&&Number(x.xp)>0).sort((a,b)=>Number(b.xp)-Number(a.xp));
+   const qualified=active.filter(x=>Number(x.xp)>200);
+   if(!qualified.length&&active.length<8)continue;
+   const podiumFloor=Number((active.length>=8?active[7]:qualified[Math.min(2,qualified.length-1)]).xp);
    for(const bot of bots.filter(x=>x.league===code))bot.xp=Math.min(bot.xp,Math.max(0,podiumFloor-1));
   }
   return rankWeeklyDisplay([...real.map(x=>({...x})),...bots]);
@@ -514,7 +516,7 @@ function render(open=false){reset();
  const rows=mode==='alltime'?state.rows:[...(state.visualRows.length?state.visualRows:state.rows)].filter(p=>p.league===code).sort((a,b)=>(a.displayRank??a.rank)-(b.displayRank??b.rank));
  const title=mode==='alltime'?'Efsaneler Ligi':leagues[code].name;
  const locked=mode==='alltime'&&accessLevel()<15;
- const lockedMessage=locked?(open?rankCamp('Efsaneler Ligi seni bekliyor!','<p>15. seviyeye ulaş ve bu lige katıl.</p><div class="r66-progress"><i style="width:'+Math.max(0,Math.min(100,level()/15*100))+'%"></i></div><p>'+fmt(level())+' / 15 seviye</p>')+'<button class="r66-green" type="button" data-lig-parkur>Parkura devam et</button><button class="r66-secondary" type="button" data-lig-mode="weekly">Haftalık sıralamayı gör</button>':lockedRankingCard()):'';
+ const lockedMessage=locked?(open?rankCamp('Efsaneler Ligi seni bekliyor!','<p>15. seviyede açılır. Bu lige katılmak için öğrenmeye devam et.</p><div class="r66-progress"><i style="width:'+Math.max(0,Math.min(100,level()/15*100))+'%"></i></div><p>'+fmt(level())+' / 15 seviye</p>')+'<button class="r66-green" type="button" data-lig-parkur>Parkura devam et</button><button class="r66-secondary" type="button" data-lig-mode="weekly">Haftalık sıralamayı gör</button>':lockedRankingCard()):'';
  if (open) {
   return '<section class="dm-lig dm-open-ranking dm-r66" aria-label="'+title+'">'
    +openRankingFilters(mode,code,accessLevel())+(locked?lockedMessage:openRankingContent(rows,state,title))
@@ -576,7 +578,7 @@ async function load(force=false,scope=mode){reset();const state=states[scope];if
 }
 window.maLigHtml=function(open=false){reset();if(!states[mode].busy&&Date.now()-states[mode].at>=60000)queueMicrotask(()=>{if(onScreen())load();});return render(open===true);};
 root.addEventListener('click',e=>{
- const r66=e.target.closest('[data-r66-rules],[data-r66-prizes]');if(r66){if(r66.hasAttribute('data-r66-rules'))rankRules();else rankPrizes();return;}
+ const r66=e.target.closest('[data-r66-rules],[data-r66-prizes]');if(r66?.hasAttribute('data-r66-rules')||r66?.hasAttribute('data-r66-prizes')){if(r66.hasAttribute('data-r66-rules'))rankRules();else rankPrizes();return;}
  const b=e.target.closest('[data-lig-parkur],[data-lig-mode],[data-lig-code],[data-lig-person],[data-lig-back],[data-lig-more],[data-lig-retry]');if(!b)return;
  if(b.hasAttribute('data-lig-parkur'))return window.dunyaAc?.();
  if(b.hasAttribute('data-lig-back'))return window.maSekmeSec?.('hub');
@@ -585,7 +587,7 @@ root.addEventListener('click',e=>{
  if(b.hasAttribute('data-lig-code')){const k=b.dataset.ligCode;if(!leagues[k])return;if(accessLevel()<leagues[k].level){if(b.closest('.dm-r66'))showRankSheet(leagues[k].name,rankCamp(leagues[k].name+' seni bekliyor!','<p>'+leagues[k].level+'. seviyeye ulaş ve ligde yarış.</p><div class="r66-progress"><i style="width:'+Math.min(100,level()/leagues[k].level*100)+'%"></i></div><p>'+fmt(level())+' / '+leagues[k].level+' seviye</p>',true)+'<button type="button" class="r66-green" data-lig-parkur>Parkura devam et</button>');return;}showRankingAll=false;const reload=mode!=='weekly';mode='weekly';selected=k;limit=30;draw();if(reload)void load();return;}
  if(b.hasAttribute('data-lig-more')){
   if(b.closest('.dm-open-ranking')){
-   rankFull(rankCurrentRows,rankSheetTitle);
+   if(typeof document.createElement==='function'&&b.closest('.dm-r66'))rankFull(rankCurrentRows,rankSheetTitle,rankCurrentIdle);else{showRankingAll=true;draw();}
   }else{limit+=30;draw();}
   return;
  }
