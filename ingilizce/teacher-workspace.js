@@ -1620,6 +1620,10 @@ function dmMidnightHome(board,openOriginal){
   if(typeof window.dmAdminSiteStatsOpen==='function')window.dmAdminSiteStatsOpen();
   else window.yoToast?.('Site istatistikleri yüklenemedi. Sayfayı yenileyip tekrar dene.');
  });
+ add(admin,'Instagram Otomatik DM',()=>{
+  if(!window.dmTeacherPortalMode||!dmAdminRoleVerified||!dmHomeOwner||dmAdminRoleToken!==token()||window.dmSmartboardMode)return;
+  window.dmAdminInstagramDmOpen?.();
+ });
  for(const action of admin.children)action.dataset.ownerOnly='';
  const codeChange=account.querySelector('[data-account-action="code"]');
  board.dmSyncAdminTools=verified=>{

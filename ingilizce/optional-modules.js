@@ -59,9 +59,9 @@
  }
  if(tab)new MutationObserver(shelf).observe(tab,{attributes:true,attributeFilter:['class']});
  shelf();
- const tools=['admin-gift.js?v=20261115-role-1','admin-ads.js?v=20261115-role-1','admin-push.js?v=20261115-role-1','admin-online.js?v=20261118-1','admin-site-stats.js?v=20261228-analytics1'];
+ const tools=['admin-gift.js?v=20261115-role-1','admin-ads.js?v=20261115-role-1','admin-push.js?v=20261115-role-1','admin-online.js?v=20261118-1','admin-site-stats.js?v=20261228-analytics1','admin-instagram-dm.js?v=20261231-v1'];
  // The dashboard can render its shortcuts before the role event arrives.
- for (const [i,name] of ['dmAdminGiftOpen','dmAdminAdsOpen','dmAdminPushOpen','dmAdminOnlineOpen','dmAdminSiteStatsOpen'].entries()){
+ for (const [i,name] of ['dmAdminGiftOpen','dmAdminAdsOpen','dmAdminPushOpen','dmAdminOnlineOpen','dmAdminSiteStatsOpen','dmAdminInstagramDmOpen'].entries()){
    window[name]??=action([tools[i]],()=>window[name]);
  }
  function admin(){
