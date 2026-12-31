@@ -10,12 +10,7 @@
  const categories=['Tümü','Ücretsizler','Günlük Oyunlar','Premium Oyunlar','Lansmanlar','Erken Erişim'];
  const premium=new Set(['papi-hazine-avi','papi-kafa-kupasi','papi-vinc-operatoru']);
  const daily=new Set(['papi-kartopu','papi-dortnala','papi-zirve','papi-sapan','papi-kelime-avi','papi-kusatma','papi-rush','papi-maden','papi-okcu','papi-kristal','papiDalgaSorfuPremium','kelimeGoluSolo','premiumWordMatchActivity','papizzleActivity']);
- const covers={
-  papizzleActivity:'premium-assets/papizzle-cover.webp',
-  premiumWordMatchActivity:'premium-assets/kelime-eslestirme/card-cover.webp',
-  papiDalgaSorfuPremium:'premium-assets/dalga-sorfu/cover.webp'
- };
- const align={'papi-hazine-avi':'26% 45%', 'papi-okcu':'27% 45%', 'papi-kusatma':'67% 45%', 'papi-sapan':'27% 42%', 'papi-vinc-operatoru':'76% 50%', 'papi-kartopu':'25% 45%', papiDalgaSorfuPremium:'50% 70%', kelimeGoluSolo:'50% 30%', 'papi-dortnala':'36% 40%', 'papi-kingdom':'50% 45%'};
+ const align={'papi-kusatma':'67% 45%','papi-kafa-kupasi':'61% 50%','papi-hazine-avi':'56% 50%'};
  const names={premiumWordMatchActivity:'Eşleştirme',papizzleActivity:'Papizzle',kelimeGoluSolo:'Kelime Golü 3D','papi-farm':'Papi Farm'};
  const icons={
   random:'M2 6h3c6 0 8 12 14 12h3m-4-4 4 4-4 4M2 18h3q2 0 4-3m6-8q1-1 4-1h3m-4-4 4 4-4 4',
@@ -194,6 +189,7 @@
  .shelf-daily .heading svg{color:#008c76}
  .shelf-premium .heading svg{color:#c47c08}
  dialog[aria-labelledby=gameTitle] .art{background:radial-gradient(ellipse at top,#9d72ff,#391974);display:grid;place-items:center}
+ dialog[aria-labelledby=gameTitle] .art{aspect-ratio:16/9}
  dialog[aria-labelledby=gameTitle] .art img{max-height:min(32dvh,232px);object-fit:contain}
  </style>
  <main><header><button id="exit" aria-label="Oyunlardan çık" hidden>${svg('close')}</button><h1>Oyunlar</h1><span class="meter energy"></span><span class="meter gold"></span>
@@ -240,7 +236,7 @@
   const early=pending&&!!row.querySelector('button.launch-premium-pro:not(:disabled):not([hidden])');
   const target=row.matches('button')?row:row.querySelector(early?'.launch-premium-pro:not(:disabled):not([hidden])':'.farm-launch-play:not([hidden])')||row.querySelector('button:not([hidden])');
   const title=names[id]||(row.querySelector('strong')?.textContent||row.getAttribute('aria-label')||'Oyun').replace(/^Papi /,'');
-  const art=covers[id]||row.querySelector('img')?.getAttribute('src');
+  const art=row.querySelector('img')?.getAttribute('src');
   const category=pending?4:premium.has(id)?3:daily.has(id)?2:1;
   const left=values.length?(Number(values[0])?Number(values[0])+'g '+values.slice(1,3).join(':'):values.slice(1).join(':')):'';
   const lock=row.getAttribute('aria-disabled')==='true'||(!pending&&row.dataset.playable==='false');

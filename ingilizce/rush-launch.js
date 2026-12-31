@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-rush';
- const cover='papi-rush/cover.webp?v=1';
+ const cover='games-assets/voxel-v1/rush.webp';
  const title='Papi Rush Express';
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';

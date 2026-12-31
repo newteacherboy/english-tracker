@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-zirve';
- const cover='papi-zirve/cover.webp?v=1';
+ const cover='games-assets/voxel-v1/zirve.webp';
  const title='Papi Zirveden Kaçış';
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';

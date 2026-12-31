@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v863-classroom-covers-20261228';
+const SURUM = 'diji-v864-papi-20261231';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
 // New classroom cover paths are unique; retain previously cached media.
-const PREVIOUS_MEDIA='kaynak-diji-v862-site-analytics-menu-20261228';
+const PREVIOUS_MEDIA='kaynak-diji-v863-classroom-covers-20261228';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher
@@ -19,7 +19,7 @@ const PINNED_CLASSROOM_FILES = new Set([
   'lazy-games.js', 'teacher-classroom.js',
   'teacher-classroom.css', 'teacher-portal.css', 'word-wheel.js'
 ].map(file => '/ingilizce/' + file + '?v=20261207-classroom-perf'));
-PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261228-classroom-covers-v1');
+PINNED_CLASSROOM_FILES.add('/ingilizce/activity-ui.js?v=20261231-papi-voxel1');
 // Exact static URLs only. A new query string falls through to network-first.
 const PINNED_UI_FILES = new Set([
   "approved-centre.css?v=20261210-panel-back",
@@ -56,7 +56,7 @@ const PINNED_UI_FILES = new Set([
   "papi-loading.css?v=20261112-ust",
   "papi-profile.css?v=20261212-centre-dock",
   "papi-tanitim.css?v=20261201-sakin-ilk-giris",
-  "papi-tuy.css?v=20261129-daily-shield",
+  "papi-tuy.css?v=20261231-papi-voxel1",
   "papi-wallet.css?v=20261224-radar4",
   "parkur-map-theme-v1.css?v=20261010-levelbadge-fix",
   "parkur-purple.css?v=20261019-offline-1",
@@ -218,7 +218,8 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(KAYNAK).then(async c => {
       const hit = await c.match(r);
       if (hit) return hit;
-      const previous=await caches.match(r,{cacheName:PREVIOUS_MEDIA}).catch(()=>null);
+      const refreshPapi=/\/(?:papi-loading\.webp|papi-(?:welcome|help|reward)-v2\.png)$/.test(url.pathname);
+      const previous=!refreshPapi&&await caches.match(r,{cacheName:PREVIOUS_MEDIA}).catch(()=>null);
       if(previous){c.put(r,previous.clone()).catch(()=>{});return previous;}
       const y = await fetch(r);
       if (y && (y.ok || y.type === 'opaque')) {

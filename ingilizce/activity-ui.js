@@ -97,25 +97,28 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  };
  function classroomCoverArt(id){
   const art=document.createElement('span');art.className='gg-cover';art.setAttribute('aria-hidden','true');
-  const image=new Image();image.src=classroomGameCovers[id];image.alt='';image.loading='lazy';image.decoding='async';
+  const image=new Image();image.src=classroomGameCovers[id]+'?v=voxel1';image.alt='';image.loading='lazy';image.decoding='async';
   art.append(image);return art;
  }
  const gameCovers={
-  papiSapanFirtinasiPremium:'premium-assets/sapan-firtinasi/cover.webp',
-  papiSapanFirtinasiFree:'premium-assets/sapan-firtinasi/cover.webp',
-  papiDortnalaPremium:'premium-assets/dortnala/cover.svg',
-  papiDortnalaFree:'premium-assets/dortnala/cover.svg',
+  papizzleActivity:'games-assets/voxel-v1/papizzle.webp',
+  premiumWordMatchActivity:'games-assets/voxel-v1/eslestirme.webp',
+  premiumCloudFlightActivity:'games-assets/voxel-v1/ucus.webp',
+  papiSapanFirtinasiPremium:'games-assets/voxel-v1/sapan.webp',
+  papiSapanFirtinasiFree:'games-assets/voxel-v1/sapan.webp',
+  papiDortnalaPremium:'games-assets/voxel-v1/dortnala.webp',
+  papiDortnalaFree:'games-assets/voxel-v1/dortnala.webp',
   papiSiegeClassroom:'papi-kusatma/cover.webp',
-  papiDortnalaClassroom:'games-assets/launch-dortnala.webp',
-  papiDalgaSorfuPremium:'premium-assets/dalga-sorfu/cover.webp',
-  papiDalgaSorfuFree:'premium-assets/dalga-sorfu/cover.webp',
-  dmUcusteKart:'ozgun/ucus-panosi.svg',
+  papiDortnalaClassroom:'games-assets/voxel-v1/dortnala.webp',
+  papiDalgaSorfuPremium:'games-assets/voxel-v1/surf.webp',
+  papiDalgaSorfuFree:'games-assets/voxel-v1/surf.webp',
+  dmUcusteKart:'games-assets/voxel-v1/ucus.webp',
   castleWarsActivity:'games-assets/kale-savaslari-cover.svg',
   sentenceRaceActivity:'games-assets/cumle-yarisi-cover.svg',
   tugOfWarActivity:'games-assets/halat-cekme-cover.svg',
-  kelimeGoluSolo:'games-assets/kelime-golu-stadium-v1.webp',
-  kelimeGoluDuo:'games-assets/kelime-golu-stadium-v1.webp',
-  dmRotaKart:'games-assets/cumle-rotasi-cover.svg'
+  kelimeGoluSolo:'games-assets/voxel-v1/gol.webp',
+  kelimeGoluDuo:'games-assets/voxel-v1/gol.webp',
+  dmRotaKart:'games-assets/voxel-v1/rota.webp'
  };
  function changeCategory(host,grid,category,topicCategory){
   const teacher=!!window.dmTeacherPortalMode;
@@ -181,13 +184,17 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   if(window.dmTeacherPortalMode&&classroomGameCovers[card.id])return classroomCoverArt(card.id);
   const art=document.createElement('span');art.className='gg-cover';art.setAttribute('aria-hidden','true');
   if(card.id==='papiKartopuClassroom'){
-   art.innerHTML='<img src="games-assets/launch-kartopu.webp" alt="" loading="lazy" decoding="async">';
+   art.innerHTML='<img src="games-assets/voxel-v1/kartopu.webp" alt="" loading="lazy" decoding="async">';
    return art;
   }
   if(card.id==='papiGolClassroom'){art.classList.add('gg-game-logo','gg-gol-logo');art.innerHTML='<span class="gg-logo-field"></span><img src="papi-welcome-v2.png" alt=""><span class="gg-logo-ball">⚽</span>';return art;}
   if(card.id==='papiBalonActivity'){
    art.classList.add('gg-game-logo','gg-balon-logo');art.innerHTML='<i></i><img src="papi-welcome-v2.png" alt=""><i></i>';
    return art;
+  }
+  if(gameCovers[card.id]?.startsWith('games-assets/voxel-v1/')){
+   const image=new Image();image.alt='';image.loading='lazy';image.decoding='async';image.src=gameCovers[card.id];
+   art.append(image);return art;
   }
   const crop=!window.dmTeacherPortalMode&&approvedGameArt[card.id];
   if(crop){
@@ -285,7 +292,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  function farmLaunchCard(){
   const card=document.createElement('button');card.type='button';card.className='papi-farm-launch';card.dataset.papiFarmLaunch='1';card.dataset.ggSource='papi-farm';
-  card.innerHTML='<img alt="" src="games-assets/launch-farm.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Farm</strong><span class="farm-launch-caption">Açılışa kalan süre</span><b class="farm-launch-time">24:00:00</b><small>Papi ile kendi çiftliğini kur ve büyüt</small></span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/farm.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Farm</strong><span class="farm-launch-caption">Açılışa kalan süre</span><b class="farm-launch-time">24:00:00</b><small>Papi ile kendi çiftliğini kur ve büyüt</small></span>';
   card.onclick=openFarm;queueMicrotask(updateFarmLaunch);
   if(!farmLaunchTimer)farmLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-farm-launch]')){clearInterval(farmLaunchTimer);farmLaunchTimer=null;return}updateFarmLaunch()},1000);
   if(!window.dmTeacherPortalMode)checkFarmLaunch(localStorage.getItem('ing_token')||'');
@@ -320,7 +327,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.className='papi-farm-launch papi-hazine-launch launch-exclusive';
   card.dataset.ggSource='papi-kartopu';
   card.setAttribute('role','group');card.setAttribute('aria-label','Papi Kartopu Düellosu');
-  card.innerHTML='<img alt="" src="games-assets/launch-kartopu.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span>'+
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/kartopu.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span>'+
    '<span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kartopu Düellosu</strong>'+
    '<span class="farm-launch-caption"></span>'+launchCountdownMarkup()+
    '<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button>'+
@@ -357,7 +364,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  function sapanLaunchCard(){
   const card=document.createElement('button');card.type='button';card.className='papi-farm-launch papi-sapan-launch';card.dataset.papiSapanLaunch='1';card.dataset.ggSource='papi-sapan';
-  card.innerHTML='<img alt="" src="premium-assets/sapan-firtinasi/cover.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Sapan Fırtınası</strong><span class="farm-launch-caption">Açılışa kalan süre · 30 Kasım 17:00</span>'+launchCountdownMarkup()+'<b class="farm-launch-time" hidden>Oyna</b><small>Sapanı ger, kelime kulelerini yık</small></span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/sapan.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YAKINDA</span><strong>Papi Sapan Fırtınası</strong><span class="farm-launch-caption">Açılışa kalan süre · 30 Kasım 17:00</span>'+launchCountdownMarkup()+'<b class="farm-launch-time" hidden>Oyna</b><small>Sapanı ger, kelime kulelerini yık</small></span>';
   card.onclick=()=>{if(!card.disabled)window.papiSapanFirtinasiAc?.();};
   queueMicrotask(updateSapanLaunch);
   if(!sapanLaunchTimer)sapanLaunchTimer=setInterval(()=>{if(!document.querySelector('[data-papi-sapan-launch]')){clearInterval(sapanLaunchTimer);sapanLaunchTimer=null;return}updateSapanLaunch()},1000);
@@ -486,7 +493,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.className='papi-farm-launch papi-sapan-launch papi-dortnala-launch';
   card.dataset.papiDortnalaLaunch='1';card.dataset.ggSource='papi-dortnala';card.dataset.playable=String(!remaining);
   card.setAttribute('role','group');card.setAttribute('aria-label','Papi Dörtnala');
-  card.innerHTML='<img alt="" src="games-assets/launch-dortnala.webp" loading="lazy" decoding="async"><span class="farm-launch-shade" style="background:linear-gradient(90deg,rgba(62,34,18,.97),rgba(87,48,23,.73) 45%,rgba(87,48,23,.03) 80%)"></span><span class="farm-launch-copy"><span class="farm-launch-tag">'+(remaining?'11 ARALIK':'YENİ OYUN')+'</span><strong>Papi Dörtnala</strong><span class="farm-launch-caption">4 at yarışıyor · Finiş için 12 doğru</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button></span></span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/dortnala.webp" loading="lazy" decoding="async"><span class="farm-launch-shade" style="background:linear-gradient(90deg,rgba(62,34,18,.97),rgba(87,48,23,.73) 45%,rgba(87,48,23,.03) 80%)"></span><span class="farm-launch-copy"><span class="farm-launch-tag">'+(remaining?'11 ARALIK':'YENİ OYUN')+'</span><strong>Papi Dörtnala</strong><span class="farm-launch-caption">4 at yarışıyor · Finiş için 12 doğru</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button></span></span>';
   paintLaunchCountdown(card,remaining);
   card.querySelector('.farm-launch-play').disabled=Boolean(remaining);
   card.querySelector('.farm-launch-play').onclick=openDortnala;
@@ -513,7 +520,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   
   card.setAttribute('role','group');
   card.setAttribute('aria-label','Papi Vinç Operatörü');
-  card.innerHTML='<img alt="" src="games-assets/launch-vinc-operatoru.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>Papi Vinç Operatörü</strong><span class="farm-launch-caption">Vinç kullan, kelimeleri çöz ve kendi şehrini kur.</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>13 kıta · 39 inşaat alanı</small></span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/vinc.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">YENİ OYUN</span><strong>Papi Vinç Operatörü</strong><span class="farm-launch-caption">Vinç kullan, kelimeleri çöz ve kendi şehrini kur.</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>13 kıta · 39 inşaat alanı</small></span>';
   const open=()=>window.dmVincOperatoru?.open();
   card.querySelector('.farm-launch-play').onclick=open;
   card.querySelector('.launch-premium-pro').onclick=open;
@@ -549,7 +556,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  }
  function hazineLaunchCard(){
   const card=document.createElement('div');card.className='papi-farm-launch papi-hazine-launch launch-exclusive';card.dataset.papiHazineLaunch='1';card.dataset.ggSource='papi-hazine-avi';card.setAttribute('role','group');card.setAttribute('aria-label','Papi Hazine Avı');
-  card.innerHTML='<img alt="" src="games-assets/launch-hazine.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">10 ARALIK · 19:00</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/hazine.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">10 ARALIK · 19:00</span><strong>Papi Hazine Avı</strong><span class="farm-launch-caption">Açılışa kalan süre · 10 Aralık 19:00</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'<small>6 3D ada, 100 bölüm İngilizce hazine macerası</small></span>';
   card.querySelector('.farm-launch-play').onclick=openHazine;
   card.querySelector('.launch-premium-pro').onclick=openHazine;
   queueMicrotask(updateHazineLaunch);
@@ -620,7 +627,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.dataset.ggSource='papi-kelime-avi';
   card.setAttribute('role','group');
   card.setAttribute('aria-label','Papi Balıkçı');
-  card.innerHTML='<img alt="" src="papi-kelime-avi/cover.svg" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Balıkçı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button><button type="button" class="launch-premium-pro" data-kelime-early><span aria-hidden="true">♛</span> Erkenden oyna</button></span></span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/balikci.webp" loading="lazy"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Balıkçı</strong><span class="farm-launch-caption">Üç ada, altı görev ve kelimeli balıklar</span>'+launchCountdownMarkup()+'<span class="launch-cta-row"><button type="button" class="farm-launch-play">Oyna</button><button type="button" class="launch-premium-pro" data-kelime-early><span aria-hidden="true">♛</span> Erkenden oyna</button></span></span>';
   const play=card.querySelector('.farm-launch-play');
   const early=card.querySelector('[data-kelime-early]');
   play.onclick=()=>openKelimeAvi();
@@ -690,7 +697,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   card.className='papi-farm-launch launch-exclusive';
   card.dataset.ggSource='papi-kafa-kupasi';
   card.setAttribute('role','group');card.setAttribute('aria-label','Papi Kafa Kupası');
-  card.innerHTML='<img alt="" src="papi-kafa-kupasi/cover.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kafa Kupası</strong><span class="farm-launch-caption">5 seviye</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
+  card.innerHTML='<img alt="" src="games-assets/voxel-v1/kafa.webp" loading="lazy" decoding="async"><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag"></span><strong>Papi Kafa Kupası</strong><span class="farm-launch-caption">5 seviye</span>'+launchCountdownMarkup()+exclusiveLaunchActions()+'</span>';
   card.querySelector('.farm-launch-play').onclick=openKafaKupasi;
   card.querySelector('.launch-premium-pro').onclick=()=>premiumPlans('papi-kafa-kupasi');
   const paint=item=>{
@@ -720,7 +727,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   button.className='papi-farm-launch gg-featured-game '+(surf?'gg-featured-surf':'gg-featured-goal');
   button.dataset.ggSource=id;
   button.dataset.playable=String(open);
-  button.innerHTML='<img alt="" src="'+(surf?'games-assets/launch-surf.webp':'games-assets/launch-goal.webp')+'" loading="lazy" decoding="async"><span class="farm-launch-shade"></span>'+
+  button.innerHTML='<img alt="" src="'+(surf?'games-assets/voxel-v1/surf.webp':'games-assets/voxel-v1/gol.webp')+'" loading="lazy" decoding="async"><span class="farm-launch-shade"></span>'+
    '<span class="farm-launch-copy"><strong>'+esc(title)+'</strong><span class="farm-launch-caption">'+description+
    '</span><b class="farm-launch-time">'+esc(action)+'</b></span>';
   button.onclick=()=>premiumEntry(card);
@@ -895,24 +902,24 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
   ['solo','premium'].includes(card.dataset.ggCategory)&&!['papiSapanFirtinasiPremium','papiDortnalaPremium'].includes(card.id);
  let announcementCards=[];
  const teamSoloGames=[
-  ...(window.dmOkcu?[{id:'papi-okcu',label:'Papi Efsane Okçu',art:'papi-okcu/cover.webp?v=1',launch:()=>window.dmOkcu.open()}]:[]),
-  ...(window.dmRush?[{id:'papi-rush',label:'Papi Rush Express',art:'papi-rush/cover.webp?v=1',launch:()=>window.dmRush.open()}]:[]),
-  ...(window.dmKristal?[{id:'papi-kristal',label:'Papi Kristal Kalesi',art:'papi-kristal/cover.webp?v=1',launch:()=>window.dmKristal.open()}]:[]),
-  ...(window.dmMaden?[{id:'papi-maden',label:'Papi Kristal Madeni',art:'papi-maden/cover.webp?v=1',launch:()=>window.dmMaden.open()}]:[]),
-  ...(window.dmZirve?[{id:'papi-zirve',label:'Papi Zirveden Kaçış',art:'papi-zirve/cover.webp?v=1',launch:()=>window.dmZirve.open()}]:[]),
-  {id:'papi-dalga-sorfu',label:'Papi Dalga Sörfü',art:'games-assets/launch-surf.webp',teamPoints:true,launch:options=>window.papiDalgaSorfuAc(options)},
-  {id:'kelime-golu',label:'Kelime Golü 3D',art:'games-assets/launch-goal.webp',teamPoints:true,launch:options=>window.dmPremiumSkillGames.open('word-goal',options)},
-  {id:'papi-sapan',label:'Papi Sapan Fırtınası',art:'premium-assets/sapan-firtinasi/cover.webp',teamPoints:true,launch:options=>window.papiSapanFirtinasiAc(options)},
-  {id:'papi-dortnala',label:'Papi Dörtnala',art:'games-assets/launch-dortnala.webp',teamPoints:true,launch:openDortnala},
-  {id:'papi-kafa-kupasi',label:'Papi Kafa Kupası',art:'papi-kafa-kupasi/cover.webp',launch:openKafaKupasi},
-  {id:'papi-farm',label:'Papi Farm',art:'games-assets/launch-farm.webp',launch:openFarm},
-  {id:'papi-vinc-operatoru',label:'Papi Vinç Operatörü',art:'games-assets/launch-vinc-operatoru.webp',launch:()=>window.dmVincOperatoru.open()},
-  {id:'papi-hazine-avi',label:'Papi Hazine Avı',art:'games-assets/launch-hazine.webp',launch:openHazine},
-  {id:'papi-kelime-avi',label:'Papi Balıkçı',art:'papi-kelime-avi/cover.svg',launch:()=>openKelimeAvi(true)}
+  ...(window.dmOkcu?[{id:'papi-okcu',label:'Papi Efsane Okçu',art:'games-assets/voxel-v1/okcu.webp',launch:()=>window.dmOkcu.open()}]:[]),
+  ...(window.dmRush?[{id:'papi-rush',label:'Papi Rush Express',art:'games-assets/voxel-v1/rush.webp',launch:()=>window.dmRush.open()}]:[]),
+  ...(window.dmKristal?[{id:'papi-kristal',label:'Papi Kristal Kalesi',art:'games-assets/voxel-v1/kristal.webp',launch:()=>window.dmKristal.open()}]:[]),
+  ...(window.dmMaden?[{id:'papi-maden',label:'Papi Kristal Madeni',art:'games-assets/voxel-v1/maden.webp',launch:()=>window.dmMaden.open()}]:[]),
+  ...(window.dmZirve?[{id:'papi-zirve',label:'Papi Zirveden Kaçış',art:'games-assets/voxel-v1/zirve.webp',launch:()=>window.dmZirve.open()}]:[]),
+  {id:'papi-dalga-sorfu',label:'Papi Dalga Sörfü',art:'games-assets/voxel-v1/surf.webp',teamPoints:true,launch:options=>window.papiDalgaSorfuAc(options)},
+  {id:'kelime-golu',label:'Kelime Golü 3D',art:'games-assets/voxel-v1/gol.webp',teamPoints:true,launch:options=>window.dmPremiumSkillGames.open('word-goal',options)},
+  {id:'papi-sapan',label:'Papi Sapan Fırtınası',art:'games-assets/voxel-v1/sapan.webp',teamPoints:true,launch:options=>window.papiSapanFirtinasiAc(options)},
+  {id:'papi-dortnala',label:'Papi Dörtnala',art:'games-assets/voxel-v1/dortnala.webp',teamPoints:true,launch:openDortnala},
+  {id:'papi-kafa-kupasi',label:'Papi Kafa Kupası',art:'games-assets/voxel-v1/kafa.webp',launch:openKafaKupasi},
+  {id:'papi-farm',label:'Papi Farm',art:'games-assets/voxel-v1/farm.webp',launch:openFarm},
+  {id:'papi-vinc-operatoru',label:'Papi Vinç Operatörü',art:'games-assets/voxel-v1/vinc.webp',launch:()=>window.dmVincOperatoru.open()},
+  {id:'papi-hazine-avi',label:'Papi Hazine Avı',art:'games-assets/voxel-v1/hazine.webp',launch:openHazine},
+  {id:'papi-kelime-avi',label:'Papi Balıkçı',art:'games-assets/voxel-v1/balikci.webp',launch:()=>openKelimeAvi(true)}
  ];
  window.dmTeamSoloGames=()=>[
   ...teamSoloGames,
-  ...(window.dmKartopu?[{id:'papi-kartopu',label:'Papi Kartopu',art:'games-assets/launch-kartopu.webp',
+  ...(window.dmKartopu?[{id:'papi-kartopu',label:'Papi Kartopu',art:'games-assets/voxel-v1/kartopu.webp',
    launch:()=>window.dmKartopu.openSolo(window.dmKartopu.now()<window.dmKartopu.launchAt)}]:[])
  ];
  window.dmGameAnnouncementCatalog=({automatic=false}={})=>{
@@ -1067,7 +1074,7 @@ const categoryIcons={solo:0,free:2,konu:3,break:4,premium:5};
  const account=()=>String(who()||'guest');
  const level=()=>window.dmProgression?.level?.()||1;
  const allowed=code=>!code||!window.dmProgression||window.dmProgression.allowed(code);
- const img=(i,cls='')=>i===31?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="games-assets/halat-cekme-cover.svg" alt="" loading="lazy" decoding="async"></span>':i===30?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/dortnala/cover.svg" alt="" loading="lazy" decoding="async"></span>':i===29?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/sapan-firtinasi/cover.webp" alt="" loading="lazy" decoding="async"></span>':i===28?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/dalga-sorfu/cover.webp" alt="" loading="lazy" decoding="async"></span>':i===27?'<span class="gg-art sa-hub-fener" aria-hidden="true"></span>':i===26?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/papizzle-cover.webp" alt="" loading="lazy" decoding="async"></span>':i===24?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/kelime-bloklari/kapak.webp" alt="" loading="lazy" decoding="async"></span>':i===23?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/bulut-ucusu/kapak.webp" alt="" loading="lazy" decoding="async"></span>':i===22?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/kelime-eslestirme/card-cover.webp" alt="" loading="lazy" decoding="async"></span>':i===20?'<span class="gg-art sa-hub-monster"><span class="sa-monster sa-monster-0"></span></span>':i===21?'<span class="gg-art sa-hub-tower"><img src="arcade-assets/floor.webp" alt=""></span>':[18,19].includes(i)?'<span class="gg-art kg-hub-art '+cls+'" aria-hidden="true"></span>':i===17?'<span class="gg-art dm-sr-hub-art '+cls+'" aria-hidden="true"></span>':i===16?'<span class="gg-art rr-hub-art '+cls+'" aria-hidden="true"><img src="rally-assets/car.webp" alt=""></span>':'<span class="gg-art '+cls+'" style="--gx:'+(i%4)*100/3+'%;--gy:'+Math.floor(i/4)*100/3+'%" aria-hidden="true"></span>';
+ const img=(i,cls='')=>i===31?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="games-assets/halat-cekme-cover.svg" alt="" loading="lazy" decoding="async"></span>':i===30?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="games-assets/voxel-v1/dortnala.webp" alt="" loading="lazy" decoding="async"></span>':i===29?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="games-assets/voxel-v1/sapan.webp" alt="" loading="lazy" decoding="async"></span>':i===28?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="games-assets/voxel-v1/surf.webp" alt="" loading="lazy" decoding="async"></span>':i===27?'<span class="gg-art sa-hub-fener" aria-hidden="true"></span>':i===26?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/papizzle-cover.webp" alt="" loading="lazy" decoding="async"></span>':i===24?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/kelime-bloklari/kapak.webp" alt="" loading="lazy" decoding="async"></span>':i===23?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/bulut-ucusu/kapak.webp" alt="" loading="lazy" decoding="async"></span>':i===22?'<span class="gg-art gg-premium-art" aria-hidden="true"><img src="premium-assets/kelime-eslestirme/card-cover.webp" alt="" loading="lazy" decoding="async"></span>':i===20?'<span class="gg-art sa-hub-monster"><span class="sa-monster sa-monster-0"></span></span>':i===21?'<span class="gg-art sa-hub-tower"><img src="arcade-assets/floor.webp" alt=""></span>':[18,19].includes(i)?'<span class="gg-art kg-hub-art '+cls+'" aria-hidden="true"></span>':i===17?'<span class="gg-art dm-sr-hub-art '+cls+'" aria-hidden="true"></span>':i===16?'<span class="gg-art rr-hub-art '+cls+'" aria-hidden="true"><img src="rally-assets/car.webp" alt=""></span>':'<span class="gg-art '+cls+'" style="--gx:'+(i%4)*100/3+'%;--gy:'+Math.floor(i/4)*100/3+'%" aria-hidden="true"></span>';
  function game(b){const rule=defs.find(d=>(b.getAttribute('onclick')||'').includes(d[0]))||defs.find(d=>b.id===d[0]||b.id==='yoDikteKart'&&d[0]==='dikteAc');return rule||[null,8,'Kelime',b.dataset.dmLevelLock||window.DijiProgressionCatalog?.functions[(b.getAttribute('onclick')||'').match(/([A-Za-z_$][\w$]*)\s*\(/)?.[1]]||''];}
  function lastGame(){try{return localStorage.getItem('dm_last_game:'+account())||'';}catch{return '';}}
  function remember(b){try{localStorage.setItem('dm_last_game:'+account(),b.dataset.ggId);}catch{}}

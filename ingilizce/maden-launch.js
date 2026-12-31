@@ -2,7 +2,7 @@
 (() => {
  'use strict';
  const api='https://nxfqlutulxqzqgwewssd.supabase.co/functions/v1/papi-maden';
- const cover='papi-maden/cover.webp?v=1';
+ const cover='games-assets/voxel-v1/maden.webp';
  const title='Papi Kristal Madeni';
  const token=()=>sessionStorage.getItem('ing_ogr_token')||localStorage.getItem('ing_token')||'';
  const owner=()=>typeof aktifOgrenciAdi!=='undefined'?String(aktifOgrenciAdi||''):'';

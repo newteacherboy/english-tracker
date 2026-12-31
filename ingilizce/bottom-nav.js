@@ -327,16 +327,16 @@ const startLiveDuel=(mode,options)=>{
  playDuelEntry();
  return window.dmLiveDuel?.startLive?.(mode||options?{...options,...(mode&&{mode})}:undefined);
 };
-const shelfArt='friends-assets/duel-shelf/';
+const shelfArt='games-assets/voxel-v1/';
 [
  {id:'live',label:'Canlı Quiz',shortLabel:'Canlı Quiz',art:'quiz',icon:'?',hue:271,teamPoints:true,launch:options=>startLiveDuel(null,options)},
- {id:'race',label:'Canlı Yarış',shortLabel:'Canlı Yarış',art:'race',icon:'🏎️',hue:197,teamPoints:true,launch:options=>window.dmWordRace?.start?.(options)},
- {id:'sapan',label:'Sapan Düellosu',shortLabel:'Sapan',art:'sapan',icon:'Y',hue:42,teamPoints:true,launch:options=>window.dmSapanDuel?.start?.(options)},
- {id:'sentence-race',label:'Ralli Yap',shortLabel:'Ralli Yap',art:'rally',icon:'🏁',hue:135,teamPoints:true,launch:options=>startLiveDuel('race',options)},
- {id:'snow',label:'Papi Kartopu Düellosu',shortLabel:'Kartopu',art:'snow',icon:'❄️',hue:190,teamPoints:true,launch:options=>startLiveDuel('snow',options)},
- {id:'fish',label:'Papi Balık Düellosu',shortLabel:'Balık',art:'fish',icon:'🐟',hue:323,teamPoints:true,launch:options=>startLiveDuel('fish',options)},
- {id:'gallop',label:'Papi Dörtnala Düellosu',shortLabel:'Dörtnala',art:'gallop',icon:'🏇',hue:18,teamPoints:true,launch:options=>startLiveDuel('gallop',options)},
- {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa',icon:'⚽',hue:174,teamPoints:true,launch:options=>startLiveDuel('kafa',options)}
+ {id:'race',label:'Canlı Yarış',shortLabel:'Canlı Yarış',art:'yaris',icon:'🏎️',hue:197,teamPoints:true,launch:options=>window.dmWordRace?.start?.(options)},
+ {id:'sapan',label:'Sapan Düellosu',shortLabel:'Sapan',art:'sapan-vs',icon:'Y',hue:42,teamPoints:true,launch:options=>window.dmSapanDuel?.start?.(options)},
+ {id:'sentence-race',label:'Ralli Yap',shortLabel:'Ralli Yap',art:'ralli',icon:'🏁',hue:135,teamPoints:true,launch:options=>startLiveDuel('race',options)},
+ {id:'snow',label:'Papi Kartopu Düellosu',shortLabel:'Kartopu',art:'kar-vs',icon:'❄️',hue:190,teamPoints:true,launch:options=>startLiveDuel('snow',options)},
+ {id:'fish',label:'Papi Balık Düellosu',shortLabel:'Balık',art:'balik-duello',icon:'🐟',hue:323,teamPoints:true,launch:options=>startLiveDuel('fish',options)},
+ {id:'gallop',label:'Papi Dörtnala Düellosu',shortLabel:'Dörtnala',art:'at-vs',icon:'🏇',hue:18,teamPoints:true,launch:options=>startLiveDuel('gallop',options)},
+ {id:'kafa',label:'Papi Kafa Kupası Düellosu',shortLabel:'Kafa Kupası',art:'kafa-vs',icon:'⚽',hue:174,teamPoints:true,launch:options=>startLiveDuel('kafa',options)}
 ].forEach(game=>registerDuelGame({...game,art:shelfArt+game.art+'.webp'}));
 
 let lastRandomGame='';

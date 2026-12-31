@@ -134,10 +134,4 @@ body .dm-dg-layer .dm-dg-sheet.dm-dg-win{height:calc(100dvh - 14px);max-height:n
 .dm-dg-win h2{position:absolute;top:max(22px,env(safe-area-inset-top));color:white!important;font:900 19px Nunito,system-ui}.dm-dg-win h3{font:950 29px Nunito,system-ui;color:white;margin:0}.dm-dg-win .dm-dg-close{background:#ffffff26;color:white}.dm-dg-orbit{position:relative;width:min(59vw,245px);aspect-ratio:1;border:1px solid #ffffff60;border-radius:50%;display:grid;place-items:center;margin-bottom:14px;background:radial-gradient(#ffffff36,transparent 68%)}.dm-dg-orbit>*:not(i){width:76%;height:76%;object-fit:contain}.dm-dg-orbit i{position:absolute;color:#ffdf70;font-size:24px;font-style:normal}.dm-dg-orbit i:nth-child(1){top:7%;left:20%}.dm-dg-orbit i:nth-child(2){right:8%;top:35%}.dm-dg-orbit i:nth-child(3){bottom:12%;right:19%}.dm-dg-orbit i:nth-child(4){left:6%;bottom:31%}.dm-dg-win-amount{color:#4a2b1c;background:linear-gradient(#fff9df,#ffdc76);padding:14px 19px;border-radius:16px;box-shadow:0 4px #bd8730;font-size:22px}.dm-dg-win .dm-dg-actions{position:static;width:100%;padding:0}
 @media(prefers-reduced-motion:no-preference){.dm-dg-orbit>*:not(i){animation:dmGiftPrize .7s ease-out both}.dm-dg-orbit i{animation:dmGiftPrize .8s ease-out both}}
 
-/* Match the portal's existing 3D login portrait on the updated calendar and shield screens. */
-.dm-dg-layer .dm-dg-sheet .dm-dg-hero{background:url(papi-loading.webp) center/contain no-repeat}
-.dm-dg-layer .dm-dg-sheet .dm-dg-hero>*{visibility:hidden!important}
-.dm-dg-layer .dm-dg-shield-hero>span{background:url(papi-loading.webp) center/contain no-repeat}
-.dm-dg-layer .dm-dg-shield-hero>span>*{visibility:hidden!important}
-.dm-dg-layer .dm-dg-orbit{background:url(papi-loading.webp) center/76% 76% no-repeat,radial-gradient(#ffffff36,transparent 68%)}
-.dm-dg-layer .dm-dg-orbit>*:not(i){visibility:hidden!important}
+.dm-dg-layer .dm-dg-hero>*{display:block;width:100%;height:100%;object-fit:contain}

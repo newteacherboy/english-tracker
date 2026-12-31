@@ -71,7 +71,9 @@
    card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
    if(!card.querySelector('.dmw-art')){
     modal.classList.add('dmw-sheet');
-    const art=new Image();art.className='dmw-art dm-route-papi';art.alt='';art.src='papi-loading.webp';card.prepend(art);
+    const art=document.createElement('span');art.className='dmw-art dm-route-papi';art.setAttribute('aria-hidden','true');
+    art.innerHTML=window.dmStudentIntroPapi?.('merhaba')||'<img src="holiday-splashes/papi-panel.svg" alt="">';
+    card.prepend(art);
     const close=card.querySelector('[data-back]');close?.style.setProperty('display','grid','important');
    }
    const badge=card.querySelector('.ml-entry-badge'),num=a?.querySelector('.dmw-number,.rt-medal-stop-number')?.textContent;
