@@ -497,7 +497,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
     if(!isOwner()||!dialog.open)return;
     const frame=document.createElement('iframe');
     frame.title='Akıllı Sınav Üretici';
-    const url=new URL('teacher-exam.html?v=save6',document.baseURI).href;
+    const url=new URL('teacher-exam.html?v=scenario-20261231',document.baseURI).href;
     const initializedDocuments=new WeakSet();
     frame.onload=async()=>{
      try{

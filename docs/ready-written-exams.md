@@ -1,7 +1,7 @@
 # Hazır Yazılılar
 Öğretmen paneli > Akıllı Sınav Üretici > Hazır Yazılılar. Senaryolu yazılı ekranının üstünden de açılır.
 
-- 2–12. sınıf, 1/2. dönem ve 1/2. yazılı ve program (Standart, BEP, Seçmeli, ÇYD) filtreleri. Mevcut Premium Pro/yönetici yetkisi kullanılır.
+- 2–12. sınıf, 1/2. dönem ve 1/2. yazılı senaryo (1–5 veya senaryosuz) ve program (Standart, BEP, Seçmeli, ÇYD) filtreleri. Mevcut Premium Pro/yönetici yetkisi kullanılır.
 - İlk yayın: 5–8. sınıflarda dört program, toplam 16 özgün yazılı ve 64 dosya. BEP taslakları öğrenciye göre uyarlanabilir.
 - Öğrenci PDF'i zorunlu; cevap anahtarı PDF'i ve düzenlenebilir öğrenci/cevap anahtarı DOCX dosyaları isteğe bağlıdır.
 - Belgeler `dm_private.ready_written_exam_files` tablosunda özel olarak saklanır, GitHub'a veya herkese açık dosya yollarına yüklenmez.
