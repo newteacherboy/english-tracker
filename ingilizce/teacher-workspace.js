@@ -550,7 +550,7 @@ function dmOpenWorksheet(fromHome=false,book=null,contentKind,verifiedAccess=fal
      window.DMTeacherWorksheetPDF?Promise.resolve():load('teacher-worksheet-pdf.js?v=identity-1'),
      load('teacher-annual-plans-export.js?v=save6'),
      load('teacher-annual-plans.js?v=planner-7'),
-     load('teacher-annual-plans.css?v=planner-7',true)
+     load('teacher-annual-plans.css?v=planner-8',true)
     ]);
     let account=dmAdminRoleToken===ownerToken?dmProScope:'';
     if(!boardTool&&!account&&isOwner()&&dialog.open){
@@ -1826,7 +1826,7 @@ async function dmCheckAnnualPlansDailyPopup(){
    el.onload=res;el.onerror=rej;document.head.append(el);
   });
   await Promise.all([
-   document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=planner-7',true),
+   document.querySelector('link[href^="teacher-annual-plans.css"]')?Promise.resolve():loadAsset('teacher-annual-plans.css?v=planner-8',true),
    window.DMAnnualPlansDailyCheck?Promise.resolve():loadAsset('teacher-annual-plans.js?v=planner-7',false)
   ]);
   if(valid()&&!document.querySelector('dialog[open]'))await window.DMAnnualPlansDailyCheck?.(prefs,scope,()=>valid()&&!document.querySelector('dialog[open]'));

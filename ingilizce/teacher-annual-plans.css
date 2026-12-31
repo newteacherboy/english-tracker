@@ -365,3 +365,12 @@
 .dm-ap-notification-card .dm-ap-select:disabled{opacity:.55}
 .dm-ap-schedule-card .dm-ap-status:empty{display:none}
 @media(max-width:760px){.dm-ap-schedule-layout{grid-template-columns:minmax(0,1fr)}.dm-ap-schedule-card .dm-ap-days{gap:4px}.dm-ap-schedule-card .dm-ap-day-btn{font-size:12px}}
+
+/* Leave the shared navigation outside the reminder preview's hit area. */
+#dmWorksheetDialog:has(> nav[data-dynamic-dock]) .dm-ap-daily-backdrop{
+ bottom:var(--dc-bottom,80px);
+ padding-top:env(safe-area-inset-top,0px);
+}
+#dmWorksheetDialog .dm-ap-daily-backdrop .dm-ap-daily-card{
+ max-height:100%!important;
+}
