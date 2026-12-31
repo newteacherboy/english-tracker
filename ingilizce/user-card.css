@@ -69,3 +69,24 @@ html[data-dm-theme="night"] .dm-user-card .uc-action.uc-team-gift {
 @media (prefers-reduced-motion: reduce) {
   .dm-user-card .uc-action.uc-congratulate::after { animation: none; }
 }
+
+/* Only cards opened by the ranking section use the approved bottom sheet. */
+body .dm-user-card.r66-user-card{padding:15px 15px max(23px,env(safe-area-inset-bottom,0px))!important;border:0!important;border-radius:27px 27px 0 0!important;background:linear-gradient(#fff 80%,#f8f6ff)!important;--uc-ink:#271b46;--uc-muted:#806b96;box-shadow:0 0 0 100vmax #251e4350,0 -8px 40px #21114b30!important;font:700 15px/1.4 Nunito,system-ui,sans-serif!important;animation:uc-enter .17s ease-out;overflow:auto!important}
+.r66-user-card .r66-card-title{font:900 20px/1.25 Nunito,system-ui!important;text-align:center;margin:0 40px 14px!important;color:#271b46!important}
+.r66-user-card .uc-close{width:40px!important;height:40px!important;top:7px!important;right:12px!important;border-radius:50%!important;background:#eee8fc!important;color:#6740b7!important}
+.r66-user-card .uc-identity{position:relative;isolation:isolate;overflow:hidden;display:flex!important;flex-direction:column;gap:5px;align-items:center;text-align:center;padding:18px 14px;border-radius:20px;background:radial-gradient(ellipse at 50% 30%,#976ef4,#5525b1 70%,#35147c);color:white;min-height:0!important}
+.r66-user-card .uc-identity:before{content:'';position:absolute;inset:-100%;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff0 0 15deg,#fff1 15deg 30deg);z-index:-1}
+.r66-user-card .uc-character{align-self:center;width:76px;height:76px;min-height:76px;display:grid;place-items:center;border:2px solid #fff8;border-radius:50%;background:#ffffff30;overflow:hidden}
+.r66-user-card .uc-character>*{width:100%!important;height:100%!important;max-width:100%!important;object-fit:contain!important}
+.r66-user-card .uc-details{width:100%;padding:0!important}.r66-user-card #dmUserCardName{color:white!important;-webkit-text-fill-color:white!important;font:900 25px/1.15 Nunito,system-ui!important;margin:5px 0 5px!important}
+.r66-user-card .uc-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;font-size:12px;color:#f0ebff;margin-top:9px}
+.r66-user-card .uc-stats>span{display:flex;flex-direction:column;justify-content:center;gap:4px;background:#ffffff18;color:white;padding:6px 2px;min-height:47px;border:1px solid #ffffff22;border-radius:11px;text-align:center;line-height:1.18}
+.r66-user-card .uc-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
+.r66-user-card .uc-action{min-height:48px!important;border-radius:15px!important;font:900 15px Nunito,system-ui!important;box-shadow:0 3px #ddd3f5!important;background:#eee8fc!important;color:#6337b4!important}
+.r66-user-card .uc-action.uc-primary{grid-column:1/-1;grid-row:1;background:linear-gradient(#fff494,#ffd238 53%,#ffb717)!important;color:#291940!important;box-shadow:0 4px #d48500!important}
+.r66-user-card .uc-action.uc-congratulate{grid-column:auto;background:#eee8fc!important;color:#6337b4!important;text-shadow:none!important}.r66-user-card .uc-action.uc-congratulate::after{display:none!important}
+.r66-user-card .uc-action.uc-congratulate.is-sent{background:#dff8ed!important;color:#087e63!important}
+.r66-user-card footer{display:flex;justify-content:center;gap:12px;margin-top:13px;border:0;padding:0}.r66-user-card footer .uc-action{min-height:35px!important;box-shadow:none!important;background:none!important;color:#806b96!important;font-size:13px!important;border:0!important}
+.r66-user-card .uc-notice{font-size:13px;color:#71658a}
+.r66-user-card .r66-card-rank{color:#ebe2ff;font:700 13px/1.4 Nunito,system-ui;margin:3px 0 5px}
+@media(prefers-reduced-motion:reduce){body .dm-user-card.r66-user-card{animation:none!important}}
