@@ -130,7 +130,7 @@
     }).join('')}</div>`+note:status())+personal;
     document.querySelector('#dmDuelRanking [data-rank-refresh]').disabled=state.busy;
   }
-  // Player sheet: the explicit challenge action hands off to the existing duel invite.
+  // Player sheet: the explicit challenge action hands off to the existing duel game chooser.
   let playerSheet=null;
   function closePlayerSheet(){if(playerSheet?.open)playerSheet.close();else playerSheet?.remove();playerSheet=null;}
   document.addEventListener('click',event=>{
@@ -148,7 +148,7 @@
     box.querySelector('[data-player-close]').onclick=()=>box.close();
     box.querySelector('[data-all-rank]').onclick=()=>{box.close();if(!$('dmDuelRanking'))window.dmDuelRankingOpen?.(anchor);};
     const challenge=box.querySelector('[data-challenge]');
-    if(challenge){challenge.disabled=typeof window.dmLiveDuel?.invite!=='function';challenge.onclick=()=>{if(session!==rankSession()||norm(name)===norm(who()))return box.close();challenge.disabled=true;box.close();void window.dmLiveDuel.invite(name);};}
+    if(challenge){challenge.disabled=typeof window.dmWordRace?.chooseTarget!=='function';challenge.onclick=()=>{if(session!==rankSession()||norm(name)===norm(who()))return box.close();challenge.disabled=true;box.close();void window.dmWordRace.chooseTarget(name);};}
     box.showModal();window.dmViewHistory?.track?.(box,{close:()=>box.close()});
   });
   for(const event of ['dm:logout','dm:login','dm:duel-home-close'])document.addEventListener(event,closePlayerSheet);
