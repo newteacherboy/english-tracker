@@ -68,20 +68,17 @@
   modal.classList.add('dmw-sheet');
   card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
   if(a){
-   const gift=a?.closest('.dmw-row')?.classList.contains('gift');
    card.querySelector('[data-back]')?.style.setProperty('display','grid','important');
    if(!card.querySelector('.dmw-art')){
     modal.classList.add('dmw-sheet');
-    const intro=window.dmStudentIntroPapi?.(gift?'cosku':'merhaba');
-    if(intro){
-     const art=document.createElement('span');art.className='dmw-art dm-route-papi';art.setAttribute('aria-hidden','true');art.innerHTML=intro;card.prepend(art);
-    }else{
-     const img=new Image();img.className='dmw-art';img.alt='';img.src=gift?'worlds/gift.webp':'worlds/pencil.webp';card.prepend(img);
-    }
+    const art=new Image();art.className='dmw-art dm-route-papi';art.alt='';art.src='papi-loading.webp';card.prepend(art);
     const close=card.querySelector('[data-back]');close?.style.setProperty('display','grid','important');
    }
    const badge=card.querySelector('.ml-entry-badge'),num=a?.querySelector('.dmw-number,.rt-medal-stop-number')?.textContent;
    if(badge&&num)badge.textContent=num+'. Durak';
+   const start=card.querySelector('.ml-entry-start'),label=start?.querySelector('.ml-entry-start-label');
+   const done=a.classList.contains('is-done'),current=a.classList.contains('rt-medal-start')||a.matches('.dmw-active,.dm-adventure-node.is-current');
+   if(label&&(done||current)){const caption=done?'Tekrarla':'Devam et';label.textContent=caption;start.setAttribute('aria-label',caption);}
    return;
   }
   const disc=a?(a.querySelector('.rt-medal-disc')||a):null;
