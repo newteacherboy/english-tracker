@@ -3,7 +3,7 @@
   'use strict';
 
   const DATA_URL = 'data/annual-plans-2026-2027.json?v=20261228-functions-2';
-  const PREFS_LS_KEY = 'dm_annual_plans_prefs_v1';
+
   const META_LS_KEY = 'dm_annual_plans_meta_v1';
   const FAVS_LS_KEY = 'dm_annual_plans_favs_v1';
   const NOTES_LS_KEY = 'dm_annual_plans_notes_v1';
@@ -122,7 +122,7 @@
   // =========================================================================
   // MAIN STUDIO VIEW: window.DMAnnualPlansStudio
   // =========================================================================
-  global.DMAnnualPlansStudio = async function (root, { request, identityRequest, onBack, isOwner, account = "", free=false, upgrade }) {
+  global.DMAnnualPlansStudio = async function (root, { request, identityRequest, onBack, isOwner, account = "", free=false, upgrade, initialPlanId }) {
     let closed = false;
     const active = () => !closed && root.isConnected && (!isOwner || isOwner());
 
@@ -238,7 +238,7 @@ button:active{scale:.97}
     const favs = new Set(readJson(FAVS_LS_KEY, []));
     const notes = readJson(NOTES_LS_KEY, {});
     const meta = Object.assign({ school: '', teacher: '', principal: '', approvalDate: '14 / 09 / 2026' }, readJson(META_LS_KEY, {}));
-    let prefs = Object.assign({ popup_enabled: false, push_enabled: false, notify_time: '08:00', schedule: [] }, request ? readJson(PREFS_LS_KEY, {}) : {});
+    let prefs = Object.assign({ popup_enabled: false, push_enabled: false, notify_time: '08:00', schedule: [] }, {});
 
     if (!free && identityRequest && (!meta.school || !meta.teacher)) {
       identityRequest('get', {}).then(res => {
@@ -258,7 +258,7 @@ button:active{scale:.97}
         if(!res?.ok||!res.prefs)throw Error('Tercihler yüklenemedi.');
         if (res?.ok && res.prefs && !scheduleEdited) {
           prefs = Object.assign({ popup_enabled: false, push_enabled: false, notify_time: '08:00', schedule: [] }, res.prefs);
-          writeJson(PREFS_LS_KEY, prefs);
+
         }
       }).catch(()=>{prefsLoadError=true}).finally(()=>{prefsLoading=false;if(active()&&screen==='schedule')render()});
     }
@@ -419,7 +419,7 @@ button:active{scale:.97}
        btn(fields,'Notumu kaydet',()=>{if(ta.value.trim())notes[id]=ta.value.trim();else delete notes[id];writeJson(NOTES_LS_KEY,notes);toast('Not kaydedildi')},'link');
       }
       if(free){
-       style.textContent+=' #done,#extra,#quick,.card[hidden]{display:none!important}';
+       style.textContent+=' .notebook-card,#done,#extra,#quick,.card[hidden]{display:none!important}';
        ui.addEventListener('click',e=>{
         const button=e.target.closest('button');
         if(!button)return;
@@ -432,6 +432,7 @@ button:active{scale:.97}
 
       }
       start(state.visited?plan()[0]:records[0]?.grade);
+      if(initialPlanId&&byId.has(initialPlanId))openPlan(records.findIndex(p=>p.id===initialPlanId));
       return ()=>{clearTimeout(timer);if($('sheet').open)$('sheet').close()};
     }
     const dispose=mountPlanner(data,plans);
@@ -527,13 +528,18 @@ button:active{scale:.97}
         if(!schedule.every(x=>Array.isArray(x.days)&&x.days.length)){status.className='dm-ap-status err';status.textContent='Her ders için en az bir gün seçin.';return}
         if((prefs.popup_enabled||prefs.push_enabled)&&!schedule.length){status.className='dm-ap-status err';status.textContent='Hatırlatma almak için önce bir ders ekleyin.';return}
         const snapshot=JSON.parse(JSON.stringify(prefs));
+        let deviceNote='';
         const controls=[...section.querySelectorAll('button,input,select')].filter(x=>!x.disabled);controls.forEach(x=>x.disabled=true);
         status.className='dm-ap-status';status.textContent='Kaydediliyor…';
         try{
+          if(snapshot.push_enabled&&global.dmTeacherPushReady){
+            deviceNote=await global.dmTeacherPushReady();
+            if(!active())return;
+          }
           if(request){const res=await request('save',snapshot);if(!res?.ok)throw Error(res?.error||'Sunucu hatası');prefs=res.prefs||snapshot}
           else prefs=snapshot;
-          writeJson(PREFS_LS_KEY,prefs);scheduleEdited=false;
-          if(active()&&screen==='schedule'){schedule.splice(0,schedule.length,...(prefs.schedule||[]));prefs.schedule=schedule;status.textContent=request?'Kaydedildi ✓ Program ve bildirim tercihleriniz güncellendi.':'Bu cihazda kaydedildi.'}
+          scheduleEdited=false;
+          if(active()&&screen==='schedule'){schedule.splice(0,schedule.length,...(prefs.schedule||[]));prefs.schedule=schedule;status.textContent=request?'Kaydedildi ✓ Program ve bildirim tercihleriniz güncellendi.'+deviceNote:'Bu cihazda kaydedildi.'}
         }catch(e){status.className='dm-ap-status err';status.textContent='Kaydedilemedi. Lütfen tekrar deneyin.';}
         finally{controls.forEach(x=>x.disabled=false);time.disabled=!push.checked}
       };
@@ -675,7 +681,7 @@ button:active{scale:.97}
     dismissBtn.onclick = () => { if(!forcePreview){try { localStorage.setItem(seenKey, '1'); } catch {}} bd.remove(); };
     const openBtn = el('button', 'dm-ap-btn', 'Kazanımları Aç →');
     openBtn.type = 'button';
-    openBtn.onclick = () => { bd.remove(); global.dmOpenAnnualPlans?.(); };
+    openBtn.onclick = () => { bd.remove(); global.dmOpenAnnualPlans?.(todayClasses[0]?.planId); };
     foot.append(dismissBtn);if(!forcePreview)foot.append(openBtn);
     card.append(foot);
 
@@ -685,7 +691,7 @@ button:active{scale:.97}
   }
 
   global.DMAnnualPlansDailyCheck = async function (verifiedPrefs, scope = '', isCurrent = () => true) {
-    const prefs = verifiedPrefs || readJson(PREFS_LS_KEY, null);
+    const prefs = verifiedPrefs;
     if (!prefs || !prefs.popup_enabled || !Array.isArray(prefs.schedule) || !prefs.schedule.length) return;
     const today = todayTR();
     if (localStorage.getItem('dm_annual_daily_seen_' + today + (scope?':'+scope:'')) === '1') return;

@@ -202,3 +202,31 @@ html.dm-teacher-portal #dmWorksheetDialog .dm-ws-content button.dm-ws-category :
  21%,42%{opacity:1;transform:scale(1.22) rotate(45deg)}
  30%{opacity:.7;transform:scale(.85) rotate(20deg)}
 }
+
+/* Keep the same seven controls above teacher pages, including the mobile Studio home. */
+@media(max-width:820px){
+ html.dm-teacher-portal body:has(#tpTeacherDock[data-studio-dock]) #dmTeacherDesignV2.dm-studio .ds-nav{display:none!important}
+ html.dm-teacher-portal body.tp-home-active:has(#tpTeacherHome.is-visible .dm-studio) #tpTeacherDock#tpTeacherDock#tpTeacherDock#tpTeacherDock[data-studio-dock][data-dynamic-dock]{display:grid!important}
+}
+html.dm-teacher-portal body #tpTeacherDock#tpTeacherDock#tpTeacherDock[data-studio-dock]{
+ z-index:2147483647!important;pointer-events:auto!important;visibility:visible!important;opacity:1!important
+}
+html.dm-teacher-portal body:has(:is(.dm-owned-veil,.dmc-veil,.tp-shade,#dmTeacherOral,.dm-ap-daily-backdrop)) #tpTeacherDock#tpTeacherDock#tpTeacherDock#tpTeacherDock[data-studio-dock][data-dynamic-dock]{display:grid!important}
+html.dm-teacher-portal body > :is(.dmc-veil,.dm-owned-veil,.tp-shade,#dmTeacherOral,#dmTeacherOralQuestion,.dm-ap-daily-backdrop){
+ bottom:var(--dc-bottom,80px)!important;max-height:calc(100dvh - var(--dc-bottom,80px))!important;box-sizing:border-box
+}
+html.dm-teacher-portal body > .dm-ap-daily-backdrop{z-index:2147483646}
+html.dm-teacher-portal body :is(.dmc-sheet,.dm-owned-panel,.dm-oral-panel,.dm-ap-daily-card){max-height:calc(100dvh - var(--dc-bottom,80px) - 25px)!important;overflow:auto}
+html.dm-teacher-portal body #dmOralChoice[open]{max-height:calc(100dvh - var(--dc-bottom,80px) - 24px);bottom:var(--dc-bottom,80px)}
+html.dm-teacher-portal body :is(#dmWorksheetDialog,dialog.teacher-board,#dmOralChoice)[open]>nav[data-dynamic-dock][data-studio-dock]{
+ display:grid!important;visibility:visible!important;pointer-events:auto!important;opacity:1!important;z-index:2147483647!important
+}
+html.dm-teacher-portal body dialog.teacher-board.tb-presenting:has(>nav[data-dynamic-dock]){padding-bottom:var(--dc-bottom,80px)!important}
+html.dm-teacher-portal body[data-tp-game-open] #tpTeacherDock#tpTeacherDock#tpTeacherDock[data-studio-dock]{
+ display:grid!important;position:fixed!important;inset:auto 0 0!important;height:var(--dc-bottom,80px)!important;
+ grid-template-columns:repeat(7,minmax(0,1fr))!important;background:white!important;transform:none!important;
+ padding:3px 4px calc(3px + env(safe-area-inset-bottom))!important
+}
+html.dm-teacher-portal body[data-tp-game-open] #tpTeacherDock[data-studio-dock]>button[data-studio-target]{display:flex!important;flex-direction:column;align-items:center;justify-content:center;background:white!important;color:#241747!important;min-width:0!important;font:700 10px/1.1 DMStudio,system-ui!important;padding:2px!important}
+html.dm-teacher-portal body[data-tp-game-open] #tpTeacherDock[data-studio-dock]>button:not([data-studio-target]){display:none!important}
+html.dm-teacher-portal body[data-tp-game-open] .dm-vp-root{bottom:var(--dc-bottom,80px)!important;max-height:calc(100dvh - var(--dc-bottom,80px))!important}
