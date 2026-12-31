@@ -102,19 +102,36 @@
       `<div class="dm-dv3-rank-row" data-place="${xp(p.place)}"><span>${xp(p.place)}</span>${avatar(p.player_name,32)}
         <b title="${esc(p.player_name)}">${esc(p.player_name)}</b><strong>${xp(p.duel_xp)} XP</strong></div>`
     ).join(''):status())+personal;
+    const me=state.data?.me;
+    const ahead=leaders.find(p=>Number(p.place)===Number(me?.place)-1);
+    if(preview&&ahead&&Number.isFinite(Number(me.duel_xp))&&Number.isFinite(Number(ahead.duel_xp))){
+      const hint=document.createElement('p');hint.className='dm-rank-step';
+      hint.textContent='Bir üst sıra için '+xp(Math.max(1,Number(ahead.duel_xp)-Number(me.duel_xp)+1))+' XP daha!';
+      preview.append(hint);
+    }
     const full=document.querySelector('#dmDuelRanking [data-duel-ranking-full]');
     if (!full) return;
     const top30=leaders.slice(0,30);
+    const hasPodium=top30.length>=3&&top30.slice(0,3).every((p,index)=>Number(p.place)===index+1);
+    const podium=hasPodium?`<div class="dm-duel-podium" aria-label="İlk üç oyuncu">${[1,0,2].map(index=>{
+      const p=top30[index],name=esc(p.player_name);
+      return `<article class="dm-duel-podium-place place-${index+1}">
+       <div class="dm-duel-podium-portrait">${avatar(p.player_name,index===0?56:44)}</div>
+       <strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>
+       <div class="dm-duel-podium-block"><span>${index+1}</span></div>
+      </article>`;
+    }).join('')}</div>`:'';
     const note=top30.length?`<p class="dm-dv3-rank-note" style="margin:10px 4px 12px;text-align:center;font-size:12.5px;font-weight:700;color:#6B7280;">En iyi 30 kullanıcının sıralaması gösterilir.</p>`:'';
-    full.innerHTML=(top30.length?`<div class="fr-arena-leaders">${top30.map((p,index)=>{
+    full.innerHTML=podium+(top30.length?`<div class="fr-arena-leaders">${(hasPodium?top30.slice(3):top30).map((p,index)=>{
       const name=esc(p.player_name);
-      const record=index===0?`<small>${xp(p.wins)} G / ${xp(p.losses)} M</small>`:'';
-      return `<div class="fr-arena-player fr-arena-player-${index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
-        ${avatar(p.player_name,index===0?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></div>`;
+      const record=Number(p.place)===1?`<small>${xp(p.wins)} G / ${xp(p.losses)} M</small>`:'';
+      return `<div class="fr-arena-player fr-arena-player-${hasPodium?index+4:index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
+        ${avatar(p.player_name,Number(p.place)===1?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></div>`;
     }).join('')}</div>`+note:status())+personal;
     document.querySelector('#dmDuelRanking [data-rank-refresh]').disabled=state.busy;
   }
   async function loadDuelRanking(force=false) {
+    window.dmNotificationCenter?.refreshDuelPreview?.();
     const session=rankSession();
     if (session!==duelRank.session) duelRank={session};
     const state=duelRank;
