@@ -537,10 +537,10 @@
     },
     {
       "path": "ingilizce/app-icons/papi-logo-1024.png",
-      "sha256": "8509f3006203b0643362e40e42263fba737663ba175a9ad9b25694891df84871",
-      "bytes": 1075596,
+      "sha256": "a05f4546585463c321fe400a643c9c2ffec57ecee6d6f12e74c547564b614559",
+      "bytes": 795899,
       "status": "owner-supplied",
-      "source": "Supplied by the owner in chat on 2026-11-04 as the new Diji Medu app logo (Papi head portrait), chosen from images made for the app. Resized copies serve as web, PWA and Android launcher icons."
+      "source": "Supplied by the owner in chat on 2027-01-01 as the new DijiMedu 3D Papi app icon. The supplied square WebP was resized to a 1024px opaque RGB PNG for iOS and Android build scripts."
     },
     {
       "path": "ingilizce/app-icons/papi-maskable-512.png",
