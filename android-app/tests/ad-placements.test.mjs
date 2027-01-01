@@ -42,9 +42,10 @@ test('banner: lessons detail yes, Ders Çalış test tab never, kill switch remo
   MutationObserver:class{observe(){}},requestAnimationFrame:fn=>fn(),addEventListener:(n,f)=>{listeners[n]=f;}};
  const admob={addListener:async()=>({remove:async()=>{}}),prepareInterstitial:async()=>{},removeBanner:async()=>{removes++;},showBanner:async()=>{shows++;}};
  const p=createPlacements({admob,ads:{busy:false,ensureInitialized:async()=>{}},win,interstitialEvents:{},bannerEvents:{},remote:{get:()=>settings,accountAgeHours:()=>1000}});
- p.start();await tick();await tick();assert.equal(shows,1);
+ p.start();await tick();await tick();assert.equal(shows,0);
+ settings={...AD_DEFAULTS,banner:true};listeners['dm:ad-settings']();await tick();await tick();assert.equal(shows,1);
  active.add('#tab-derscalis.active #dcScreenDetail.active #dcTab-test.active');p.sync();await tick();await tick();assert.equal(removes,1);
  active.delete('#tab-derscalis.active #dcScreenDetail.active #dcTab-test.active');p.sync();await tick();await tick();assert.equal(shows,2);
- settings={...AD_DEFAULTS,enabled:false};listeners['dm:ad-settings']();await tick();await tick();assert.equal(removes,2);
+ settings={...AD_DEFAULTS,banner:true,enabled:false};listeners['dm:ad-settings']();await tick();await tick();assert.equal(removes,2);
  assert.equal(p.rewardEnabled(),false);
 });
