@@ -23,12 +23,12 @@ test('five minute gap applies after interstitials and also after rewarded videos
 });
 test('reward limits are independent and only completed videos consume a right',()=>{
  const p=createAdPolicy();for(let i=0;i<8;i++)p.rewardClosed('gold',false);assert.equal(p.rewardAllowed('gold'),true);
- for(let i=0;i<3;i++)p.rewardClosed('gold',true);assert.equal(p.rewardAllowed('gold'),false);assert.equal(p.rewardAllowed('energy'),true);
+ p.rewardClosed('gold',true);assert.equal(p.rewardAllowed('gold'),true);p.rewardClosed('gold',true);assert.equal(p.rewardAllowed('gold'),false);assert.equal(p.rewardAllowed('energy'),true);
  for(let i=0;i<5;i++)p.rewardClosed('energy',true);assert.equal(p.rewardAllowed('energy'),false);
 });
 test('account counters persist independently and daily rewards reset on the next day',()=>{
  let time=new Date(2026,9,30,12).getTime();const map=new Map(),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)};
- let a=createAdPolicy({storage,owner:'a',now:()=>time});for(let i=0;i<3;i++)a.rewardClosed('gold',true);
+ let a=createAdPolicy({storage,owner:'a',now:()=>time});for(let i=0;i<2;i++)a.rewardClosed('gold',true);
  a=createAdPolicy({storage,owner:'a',now:()=>time});assert.equal(a.rewardAllowed('gold'),false);
  assert.equal(createAdPolicy({storage,owner:'b',now:()=>time}).rewardAllowed('gold'),true);
  time+=86400000;assert.equal(a.rewardAllowed('gold'),true);
@@ -64,4 +64,6 @@ test('server settings are clamped and unknown keys dropped',()=>{
  assert.equal(n.enabled,true);assert.equal(n.dailyInterstitials,20);assert.equal(n.gapSeconds,60);assert.deepEqual(n.bannerTabs,['games']);assert.equal(n.hack,undefined);
  assert.deepEqual(normalizeAdSettings(null),{...AD_DEFAULTS,bannerTabs:[...AD_DEFAULTS.bannerTabs]});
  assert.equal(AD_DEFAULTS.dailyInterstitials,5);
+ assert.equal(AD_DEFAULTS.banner,false);assert.equal(AD_DEFAULTS.dailyGold,2);
+ const limits=normalizeAdSettings({dailyGold:99,dailyEnergy:99});assert.equal(limits.dailyGold,2);assert.equal(limits.dailyEnergy,5);
 });
