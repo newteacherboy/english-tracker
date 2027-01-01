@@ -68,3 +68,31 @@
 #dmPapiChat .pc-lila-copy{margin:12px!important}
 @media(prefers-reduced-motion:no-preference){.s72-hero img,#tab-sohbet .ys-video-hero img{animation:s72Float 3.6s ease-in-out infinite}@keyframes s72Float{50%{transform:translateY(-5px) rotate(2deg)}}}
 }
+@layer studio72{
+.studio72 .s72-sale{gap:19px!important}
+.studio72 .s72-tabs{box-sizing:border-box!important;width:100%!important;padding:6px 6px 8px!important;align-items:stretch!important}
+.studio72 .s72-tabs button{max-width:100%!important;white-space:normal!important;line-height:1.35!important}
+.studio72 .s72-hero h2{font-size:clamp(17px,5.1vw,22px)!important;line-height:1.26!important;text-wrap:balance}
+.studio72 .s72-hero p{line-height:1.5!important;margin:9px 0 0!important}
+.studio72 .s72-perks{padding:2px 15px!important}
+.studio72 .s72-perks>div{padding:15px 0!important;line-height:1.4!important}
+.studio72 .s72-perks small,.studio72 .s72-options small{margin-top:4px!important;line-height:1.45!important;font-size:13px!important}
+.studio72 .s72-perks summary{padding:15px 0!important}
+.studio72 .s72-options button{padding:13px 10px!important;min-width:0!important}
+.studio72 .s72-options strong{font-size:clamp(18px,5.4vw,23px)!important;margin-top:5px!important}
+.studio72 .dmp-legal{padding:14px!important;background:#efecf9!important;border-radius:16px!important;margin:19px 0 10px!important;color:#51476c!important;font:700 13px/1.6 Nunito,system-ui!important}
+.studio72 :is(.s73-terms,.dmp-links){display:flex!important;flex-wrap:wrap!important;gap:7px 12px!important;justify-content:center!important;margin:10px 0!important}
+.studio72 :is(.s73-terms a,.dmp-links button){font:800 13px/1.5 Nunito,system-ui!important;color:#5c37aa!important;text-decoration:none!important;padding:6px 2px!important}
+.studio72 .dmp-links button{border-radius:13px!important;background:#eee9fc!important;padding:11px!important;flex:auto!important}
+.studio72 .dmp-x svg{stroke:currentColor!important}
+#tab-magaza.ds-store.dc-fullscreen-overlay.active{padding-top:calc(max(env(safe-area-inset-top),var(--bi-safe-top,0px)) + 8px)!important;top:0!important;box-sizing:border-box!important}
+#tab-magaza.ds-store>.dm-magaza-bar{display:none!important}
+#tab-magaza.ds-store :is(.mg-kap,#dmStoreFront,.ds-home){margin-top:0!important;padding-top:0!important}
+#tab-magaza .s73-return{width:42px!important;height:42px!important;display:grid!important;place-content:center!important;border:0!important;border-radius:50%!important;background:#ede8ff!important;color:#522ca9!important;font:700 31px/1 system-ui!important}
+#tab-magaza .ds-heading h1{font-size:clamp(20px,6vw,27px)!important}
+#tab-magaza .ds-room{grid-template-columns:36px minmax(0,1fr) minmax(110px,39%)!important}
+#tab-magaza .ds-character-actions{max-width:none!important;grid-template-columns:minmax(0,1fr)!important}
+#tab-magaza .ds-shop-cta{width:100%!important;min-width:0!important;white-space:nowrap!important;gap:3px!important;padding:12px 2px!important;font-size:clamp(12px,3.5vw,15px)!important;box-sizing:border-box!important}
+#tab-magaza .ds-shop-cta span[aria-hidden]{display:none!important}
+#tab-magaza .ds-shop-cta span:nth-child(2){font-size:inherit!important;white-space:nowrap!important}
+}
