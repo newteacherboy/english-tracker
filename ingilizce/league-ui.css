@@ -786,3 +786,32 @@ body>.ld-layer.r66-target .dm-race-panel{position:relative!important;box-sizing:
 .r66-target .dm-chooser-orb-btn b{font:800 12px/1.2 Nunito,system-ui!important;white-space:normal!important;overflow-wrap:anywhere!important;color:#271b46!important}
 .r66-target .dm-race-action.secondary{width:100%!important;min-height:48px!important;background:#eee8fc!important;color:#6337b4!important;border:none!important;border-radius:15px!important;box-shadow:0 3px #ddd3f5!important;font:900 16px Nunito,system-ui!important}
 .r66-layer .r66-idle{opacity:.45;filter:blur(3px);pointer-events:none}
+
+/* League podium: keep the avatar box and its crystal ring circular on every screen.
+   Profile portrait sizing must not become the vertical flex-basis of a rank avatar. */
+#tab-meduakis.fr-ranking-view .dm-open-ranking.dm-r66 .dm-open-place > .dm-lig-avatar {
+  --size:69px!important;
+  box-sizing:border-box;
+  flex:none!important;
+  width:var(--size)!important;
+  height:var(--size)!important;
+  aspect-ratio:1!important;
+  min-width:0;
+  min-height:0;
+  border-radius:50%!important;
+  clip-path:none!important;
+  overflow:hidden!important;
+}
+#tab-meduakis.fr-ranking-view .dm-open-ranking.dm-r66 .dm-open-place-1 > .dm-lig-avatar {
+  --size:87px!important;
+}
+#tab-meduakis.fr-ranking-view .dm-open-ranking.dm-r66 .dm-open-place > .dm-lig-avatar > .dm-avatar-frame::before {
+  border-radius:50%;
+  clip-path:none;
+  -webkit-mask-image:radial-gradient(circle closest-side,transparent 77%,#000 78%);
+  mask-image:radial-gradient(circle closest-side,transparent 77%,#000 78%);
+}
+@media(max-width:350px){
+  #tab-meduakis.fr-ranking-view .dm-open-ranking.dm-r66 .dm-open-place > .dm-lig-avatar {--size:58px!important;}
+  #tab-meduakis.fr-ranking-view .dm-open-ranking.dm-r66 .dm-open-place-1 > .dm-lig-avatar {--size:72px!important;}
+}
