@@ -2601,3 +2601,46 @@ html[data-dm-theme="night"] .dm-dv3-ranking-nav button { color: #dfbaff }
  .dv-float{mask-image:linear-gradient(#000 86%,transparent 100%);-webkit-mask-image:linear-gradient(#000 86%,transparent 100%)}
  .dv-float i{border-width:1px}
 }
+
+/* Layered duel ranking rows: keep the trailing XP badge inside the row. */
+#dmDuelHome #dmDuelRanking .fr-arena-leaders {
+  display:grid!important; gap:8px!important; box-sizing:border-box;
+  padding:10px 10px 5px!important; min-width:0; width:100%;
+}
+#dmDuelHome #dmDuelRanking .fr-arena-player {
+  display:grid!important; grid-template-columns:26px auto minmax(0,1fr)!important;
+  box-sizing:border-box!important; width:100%!important; max-width:100%!important; min-width:0!important;
+  align-items:center; gap:8px!important; min-height:48px;
+  padding:7px 9px!important; margin:0!important;
+  background:linear-gradient(180deg,#ffffff21,#ffffff0d)!important;
+  border:1px solid #d9c3ff70!important; border-radius:13px!important;
+  box-shadow:inset 0 1px #fff3,0 3px #36127570!important;
+  text-align:left;
+}
+#dmDuelHome #dmDuelRanking .fr-arena-player-data {
+  display:grid!important; grid-template-columns:minmax(0,1fr) fit-content(47%)!important;
+  align-items:center; gap:5px; min-width:0!important; width:100%!important;
+  padding:0!important; border:0!important;
+}
+#dmDuelHome #dmDuelRanking .fr-arena-player-data strong {
+  min-width:0!important; max-width:100%!important; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+#dmDuelHome #dmDuelRanking .fr-arena-player-data b {
+  justify-self:end; box-sizing:border-box; max-width:100%; min-width:0;
+  padding:4px 7px!important; text-align:center; white-space:normal!important;
+  overflow-wrap:anywhere; font-size:clamp(10px,3.1vw,13px)!important;
+  font-variant-numeric:tabular-nums; line-height:1.2;
+}
+#dmDuelHome #dmDuelRanking .fr-arena-player-data small {grid-column:1/-1}
+#dmDuelHome #dmDuelRanking .fr-arena-player-1>.fr-avatar {--avatar-size:34px!important}
+#dmDuelHome [data-duel-ranking-preview] .dm-dv3-rank-row {
+  box-sizing:border-box; width:100%; min-width:0; grid-template-columns:22px auto minmax(0,1fr) fit-content(40%);
+  border:1px solid #ffffff50; border-radius:12px; padding:5px 7px; margin:4px 0;
+  box-shadow:inset 0 1px #ffffff25,0 2px #25104a32;
+}
+#dmDuelHome .dm-dv3-rank-row>strong {min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; text-align:right; font-variant-numeric:tabular-nums}
+@media(max-width:350px){
+  #dmDuelHome #dmDuelRanking .fr-arena-leaders {padding-inline:7px!important}
+  #dmDuelHome #dmDuelRanking .fr-arena-player {grid-template-columns:21px auto minmax(0,1fr)!important;gap:5px!important;padding-inline:6px!important}
+  #dmDuelHome #dmDuelRanking .fr-arena-player-data b {padding-inline:4px!important}
+}

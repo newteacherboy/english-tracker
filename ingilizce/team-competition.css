@@ -1833,3 +1833,48 @@ body>dialog.dm-t64-sheet .t64-celebrate{min-height:290px;background:radial-gradi
 body>dialog.dm-t64-sheet .dm-team-gift-help{color:#604e82!important;background:#f1ebfa!important;border-radius:14px;padding:12px}
 body>dialog.dm-t64-sheet .dm-team-sheet-body>[data-team-action="close"]{background:linear-gradient(#fff494,#ffd238 53%,#ffb717)!important;color:#291940!important;border:0!important;border-radius:14px!important;box-shadow:0 4px #d48500!important}
 @media(max-width:350px){body>dialog.dm-t64-sheet[open]{padding-inline:10px!important}body>dialog.dm-t64-sheet .dm-team-ranking-row{grid-template-columns:20px 36px minmax(0,1fr) auto;gap:5px}}
+
+/* Keep the icon separate from the team roster container (.t64-people). */
+.t64-icon.t64-icon-people{--pos:60%;display:inline-block;flex:none;width:33px;height:34px;min-width:0;margin:0;padding:0;border-radius:0;background-color:transparent;background-image:var(--t64-sprite);background-size:600% 100%;background-position:60% center;background-repeat:no-repeat}
+@media(max-width:350px){.dm-t64 .t64-icon.t64-icon-people{width:28px;height:28px}}
+/* Logo chooser: one aligned square tile per native radio input. */
+body>dialog.dm-t64-sheet.dm-team-crest-sheet form{min-width:0;gap:14px}
+body>dialog.dm-t64-sheet.dm-team-crest-sheet fieldset{min-width:0;margin:0;padding:10px;border:1px solid #e4d9f5;border-radius:18px;background:#f9f6ff}
+body>dialog.dm-t64-sheet.dm-team-crest-sheet legend{font-weight:900;color:#493478;padding-inline:5px}
+body>dialog.dm-t64-sheet .dm-team-crests{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:stretch;min-width:0}
+body>dialog.dm-t64-sheet .dm-team-crests>label{position:relative!important;display:grid!important;place-items:center;aspect-ratio:1;box-sizing:border-box;min-width:0;overflow:hidden;width:100%!important;padding:8px 5px!important;margin:0!important;border:1px solid #e4ddf3;border-radius:13px;background:#fff;box-shadow:0 2px #e6dff0;cursor:pointer}
+body>dialog.dm-t64-sheet .dm-team-crests>label:has(input:checked){background:#efe5ff;border:2px solid #8755de;box-shadow:0 2px #bba2e8}
+body>dialog.dm-t64-sheet .dm-team-crests>label:focus-within{outline:2px solid #8051ce;outline-offset:2px}
+body>dialog.dm-t64-sheet .dm-team-crests>label>.dm-team-crest{display:block!important;width:100%!important;height:100%!important;max-width:100%;min-width:0;aspect-ratio:1;object-fit:contain;margin:0!important}
+body>dialog.dm-t64-sheet .dm-team-crests input[type="radio"]{position:absolute!important;inset:4px 4px auto auto!important;z-index:2!important;width:15px!important;height:15px!important;min-width:15px!important;min-height:15px!important;margin:0!important;padding:0!important;accent-color:#7944d1;appearance:auto!important;opacity:1!important}
+body>dialog.dm-t64-sheet.dm-team-crest-sheet form>button[type="submit"]{width:100%;margin:0 0 4px;min-height:48px!important}
+@media(max-width:350px){body>dialog.dm-t64-sheet .dm-team-crests{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Activity and settings sheets, using the existing team actions and actual data. */
+body>dialog.dm-t64-sheet .t64-team-sheet-hero{display:flex;align-items:center;gap:12px;min-width:0;background:linear-gradient(115deg,#4a2896,#7744d0);color:#fff;border-radius:20px;padding:14px;box-shadow:0 4px #41207e}
+body>dialog.dm-t64-sheet .t64-team-sheet-hero>.dm-team-crest{width:68px!important;height:68px!important;flex:none;object-fit:contain;filter:drop-shadow(0 3px 4px #30145b)}
+body>dialog.dm-t64-sheet .t64-team-sheet-hero>div{min-width:0}
+body>dialog.dm-t64-sheet .t64-team-sheet-hero h3{color:#fff!important;-webkit-text-fill-color:#fff!important;font-size:21px;margin:0 0 4px;overflow-wrap:anywhere}
+body>dialog.dm-t64-sheet .t64-team-sheet-hero p{color:#eee4ff!important;-webkit-text-fill-color:#eee4ff!important;margin:0;font-size:13px}
+body>dialog.dm-t64-sheet .t64-panel-group{display:grid;gap:8px;min-width:0;margin:8px 0 0}
+body>dialog.dm-t64-sheet .t64-panel-group>h3{font:900 16px/1.3 Nunito,system-ui;margin:0 2px 2px;color:#39265e}
+body>dialog.dm-t64-sheet :is(.t64-contribution-row,.t64-pending-row,.t64-activity-row,.t64-settings-action,.t64-activity-empty){box-sizing:border-box;display:flex;align-items:center;gap:10px;min-width:0;width:100%;padding:10px!important;margin:0!important;border:1px solid #e3d9f1!important;border-radius:15px!important;background:linear-gradient(#fff,#faf7ff)!important;color:#30204d!important;box-shadow:0 3px #e3daf0!important;text-align:left}
+body>dialog.dm-t64-sheet :is(.t64-contribution-row,.t64-pending-row,.t64-activity-row)>div,
+body>dialog.dm-t64-sheet .t64-settings-action>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px;overflow-wrap:anywhere}
+body>dialog.dm-t64-sheet :is(.t64-contribution-row,.t64-pending-row,.t64-activity-row,.t64-settings-action) small{display:block;color:#796a91!important;-webkit-text-fill-color:#796a91!important;font-size:12px;line-height:1.25;white-space:normal}
+body>dialog.dm-t64-sheet :is(.t64-contribution-row,.t64-activity-row)>strong{flex:none;max-width:42%;overflow-wrap:anywhere;text-align:right;border-radius:10px;background:#eee6ff;color:#6336bb;padding:5px 8px;font-size:12px}
+body>dialog.dm-t64-sheet .t64-activity-row>strong{background:#dcf7ed;color:#087c61}
+body>dialog.dm-t64-sheet .t64-contribution-avatar{width:36px;height:36px;border-radius:50%;overflow:hidden;display:grid;place-items:center;flex:none;background:#eee6ff}
+body>dialog.dm-t64-sheet .t64-contribution-avatar :is(img,svg){width:100%;height:100%;object-fit:contain}
+body>dialog.dm-t64-sheet button.t64-settings-action{min-height:62px;white-space:normal!important;-webkit-text-fill-color:#30204d!important}
+body>dialog.dm-t64-sheet .t64-settings-action>.t64-icon{width:34px;height:34px;flex:none}
+body>dialog.dm-t64-sheet .t64-settings-action>span:last-child{font-size:24px;color:#8659d4}
+.t64-icon:is(.t64-exit,.t64-trash){display:grid;place-items:center;background:#fce5e8;border-radius:10px;color:#a8334a}
+.t64-icon.t64-exit::before{content:'↪';font-size:24px;font-weight:900}
+.t64-icon.t64-trash::before{content:'×';font-size:26px;font-weight:900}
+body>dialog.dm-t64-sheet .t64-danger-group .t64-settings-action{border-color:#f1d9df!important;background:#fff8f9!important}
+body>dialog.dm-t64-sheet .t64-danger-group h3{color:#964055}
+body>dialog.dm-t64-sheet .t64-pending-row>button{flex:none;max-width:40%;white-space:normal;font-size:12px;padding:7px}
+body>dialog.dm-t64-sheet .t64-activity-empty{min-height:57px;color:#796a91!important}
+body>dialog.dm-t64-sheet .dm-team-ranking-row:not(.is-leader),
+#tab-meduakis .dm-team-ranking-row:not(.is-leader){box-shadow:0 3px #e2d9ee,inset 0 1px #fff;min-width:0}
+body>dialog.dm-t64-sheet .dm-team-ranking-row .dm-team-crest{max-width:100%;height:auto;aspect-ratio:1}

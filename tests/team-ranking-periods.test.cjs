@@ -6,7 +6,7 @@ test('Takımım has exactly two ranking periods; cycle is default and all-time w
  const window={supabaseClient:{rpc:async(method,args)=>{
   requested.push([method,args]);return {data:{ok:true,weeklyRows:[{id:'week',name:'Weekly only',points:999}],rows:[{id:'team',name:method==='dm_team_cycle_ranking'?'Cycle team':'All time team',points:123,crest:1}]}};
  }}};
- const document={addEventListener(){},querySelector(){return host}};
+ const document={addEventListener(){},querySelector(){return host},querySelectorAll(){return [host]}};
  vm.runInNewContext(fs.readFileSync('ingilizce/team-competition.js','utf8'),{window,document,localStorage:{getItem:()=> 'test-token'},setInterval(){},setTimeout(){},Date,console});
  const api=window.dmTeam;
  let html=api.rankingHtml();
