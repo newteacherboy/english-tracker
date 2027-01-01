@@ -1,16 +1,16 @@
-// Android reklam ayarları: sunucu (kaydetme) ve uygulama (okuma) aynı doğrulamayı kullanır.
+// Android ve iOS reklam ayarları: sunucu (kaydetme) ve uygulama (okuma) aynı doğrulamayı kullanır.
 export const AD_DEFAULTS = Object.freeze({
-  enabled: true, banner: true, interstitial: true, rewarded: true,
+  enabled: true, banner: false, interstitial: true, rewarded: true,
   bannerTabs: Object.freeze(['games', 'store', 'lessons']),
   gamesPerInterstitial: 3, gapSeconds: 300, dailyInterstitials: 5,
   newUserGraceHours: 24, minAnswers: 3, minGameSeconds: 30,
-  dailyEnergy: 5, dailyGold: 3,
+  dailyEnergy: 5, dailyGold: 2,
 });
 const TABS = ['games', 'store', 'lessons'];
 const LIMITS = {
   gamesPerInterstitial: [1, 20], gapSeconds: [60, 3600], dailyInterstitials: [0, 20],
   newUserGraceHours: [0, 720], minAnswers: [0, 20], minGameSeconds: [0, 600],
-  dailyEnergy: [0, 10], dailyGold: [0, 10],
+  dailyEnergy: [0, 5], dailyGold: [0, 2],
 };
 
 // Bilinmeyen alanları atar, sayıları sınırlar; eksik/bozuk her şey varsayılana döner.

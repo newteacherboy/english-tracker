@@ -4,7 +4,7 @@ import { createAdPolicy, SOLO_GAMES } from './ad-policy.js';
 // Google'ın test birimleri; canlı sürümde ads.units (admob.config.json) kullanılır.
 const IDS = { banner:'ca-app-pub-3940256099942544/6300978111', interstitial:'ca-app-pub-3940256099942544/1033173712' };
 export function createPlacements({ admob, ads, win, interstitialEvents, bannerEvents, remote }) {
-  const settings=()=>remote?.get?.()||{enabled:true,banner:true,bannerTabs:['games','store','lessons']};
+  const settings=()=>remote?.get?.()||{enabled:true,banner:false,bannerTabs:['games','store','lessons']};
   const ids=ads.units||ads.testUnits||IDS, isTesting=ads.mode!=='production';
   let active=true, ready=false, preparing=false, policy, owner='', busy=false, preloadRetryAt=0, bannerRetryAt=0;
   let banner=false, bannerWanted=false, bannerEpoch=0, bannerQueue=Promise.resolve(), initialized=false;
@@ -82,7 +82,7 @@ export function createPlacements({ admob, ads, win, interstitialEvents, bannerEv
     const c=settings(), tabs=c.bannerTabs||[];
     const selectors=[tabs.includes('store')&&'#tab-magaza.active',tabs.includes('games')&&'#tab-aktiviteler.active',tabs.includes('lessons')&&'#tab-derscalis.active #dcScreenDetail.active'].filter(Boolean);
     const inTest=doc.querySelectorAll('#tab-derscalis.active #dcScreenDetail.active #dcTab-test.active').length>0;
-    const destination=c.enabled!==false&&c.banner!==false&&selectors.length>0&&!inTest&&[...doc.querySelectorAll(selectors.join(','))].some(visible);
+    const destination=c.enabled!==false&&c.banner===true&&selectors.length>0&&!inTest&&[...doc.querySelectorAll(selectors.join(','))].some(visible);
     const obstruction=doc.body.classList.contains('dm-play-session') || [...doc.querySelectorAll('[role="dialog"],.dm-session-surface,#yoModal.acik')].some(visible);
     const want=destination&&!obstruction&&allowed()&&!busy&&!ads.busy;
     if(want!==bannerWanted || (want&&!banner&&Date.now()>=bannerRetryAt))void setBanner(want);

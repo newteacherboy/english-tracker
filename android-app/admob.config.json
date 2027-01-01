@@ -3,7 +3,7 @@
   "units": {
     "energy": "ca-app-pub-5025780881593375/2306894202",
     "gold": "ca-app-pub-5025780881593375/7589517182",
-    "banner": "ca-app-pub-5025780881593375/1536290907",
+    "banner": "ca-app-pub-5025780881593375/5083047385",
     "interstitial": "ca-app-pub-5025780881593375/6094930122"
   },
   "rewards": {
@@ -11,7 +11,7 @@
     "gold": 100
   },
   "productionEnabled": true,
-  "note": "IDs confirmed from named AdMob units. Preview uses sample ads and never credits live balances. Production stays disabled until SSV callback, consent and existing Play signing are verified.",
+  "note": "Production IDs confirmed in AdMob; preview uses sample ads and never credits live balances. Banner display is controlled by remote policy and defaults to off.",
   "placements": {
     "gamesPerInterstitial": 3,
     "minimumFullscreenGapSeconds": 300,
@@ -21,7 +21,7 @@
     ],
     "dailyRewardedLimits": {
       "energy": 5,
-      "gold": 3
+      "gold": 2
     },
     "teacherAds": false
   },
@@ -31,7 +31,7 @@
     "units": {
       "energy": "ca-app-pub-5025780881593375/7162953841",
       "gold": "ca-app-pub-5025780881593375/5948935360",
-      "banner": "ca-app-pub-5025780881593375/8898707346",
+      "banner": "ca-app-pub-5025780881593375/4891475697",
       "interstitial": "ca-app-pub-5025780881593375/3012167878"
     },
     "testUnits": {
@@ -40,6 +40,6 @@
       "interstitial": "ca-app-pub-3940256099942544/4411468910"
     },
     "productionEnabled": true,
-    "note": "iOS birimleri AdMob'da 5 Kasım 2026'da açıldı (ödüllüler SSV ile). Uygulama App Store'da yayımlanınca AdMob'da mağazaya bağlanmalı; o zamana kadar reklam sunumu sınırlı olabilir."
+    "note": "iOS App Store bağlantısı ve reklam birimleri AdMob'da doğrulandı. Ödüllüler SSV kullanır; banner varsayılan olarak kapalıdır."
   }
 }
