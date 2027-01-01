@@ -1,0 +1,70 @@
+@layer studio72 {
+:is(.studio72,#dmWordReview,#tab-magaza.ds-home-mode,#tab-sohbet .ys-video-map,#dmPapiChat .pc-shell){background:#f9f8fe!important;color:#25194b!important;font-family:Nunito,system-ui,sans-serif!important}
+.studio72 .dmp-in,.studio72 .dmp-foot-in,#tab-magaza.ds-home-mode .mg-kap,#tab-sohbet .ys-video-map,#dmWordReview .dm-member-sheet{box-sizing:border-box!important;max-width:490px!important;width:100%!important;margin-inline:auto!important}
+.studio72 .dmp-in,#tab-magaza.ds-home-mode,#dmWordReview .dm-member-sheet{padding-top:max(12px,env(safe-area-inset-top),var(--bi-safe-top,0px))!important}
+.studio72 .dmp-bar{height:auto!important;min-height:44px!important;margin-bottom:10px!important}
+.studio72 .dmp-bar span{color:#25194b!important;font:900 clamp(15px,4.6vw,21px)/1.2 Nunito,system-ui!important;letter-spacing:0!important}
+.studio72 .dmp-x{width:40px!important;height:40px!important;background:#eee8ff!important;color:#693aba!important}
+.s72-sale,#tab-magaza .ds-home{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content!important;gap:14px!important;height:auto!important;overflow:visible!important}
+.s72-tabs,.s72-options{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.s72-tabs,#tab-sohbet .ys-video-levels{padding:4px!important;background:#ece8f7!important;border-radius:15px!important}
+.s72-tabs button,#tab-sohbet [data-ys-level]{background:none!important;color:#4c426c!important;min-width:0!important;min-height:40px!important;padding:7px 4px!important;border:0!important;border-radius:12px!important;font:900 15px/1.2 Nunito,system-ui!important;box-shadow:none!important}
+.s72-tabs button[aria-pressed=true],#tab-sohbet [data-ys-level][aria-pressed=true]{background:linear-gradient(135deg,#8759ed,#6130bf)!important;color:white!important;box-shadow:0 2px #45208b!important}
+.s72-hero,#tab-sohbet .ys-video-hero,#tab-magaza .ds-room{display:flex!important;align-items:center!important;justify-content:space-between!important;position:relative!important;isolation:isolate!important;box-sizing:border-box!important;overflow:hidden!important;border-radius:23px!important;padding:16px!important;min-height:162px!important;height:auto!important;background:radial-gradient(circle at 82% 49%,#ebceff55,transparent 35%),linear-gradient(100deg,#30116af5,#6229bdcc 53%,#8a4bda33),url(journey26/scene1.webp) center 36%/cover!important;color:white!important;box-shadow:0 4px #412180!important}
+.s72-hero>div,#tab-sohbet .ys-video-hero>div{width:63%!important;flex:none!important;text-align:left!important}
+.s72-hero h2,#tab-sohbet .ys-video-hero b{display:block!important;color:white!important;-webkit-text-fill-color:white!important;font:950 clamp(19px,5.5vw,26px)/1.1 Nunito,system-ui!important;letter-spacing:-.5px!important;margin:7px 0!important;text-align:left!important}
+.s72-hero p,#tab-sohbet .ys-video-hero p{color:#fcf6ff!important;font:750 13px/1.35 Nunito,system-ui!important;margin:4px 0!important}
+.s72-hero img,#tab-sohbet .ys-video-hero img{width:37%!important;height:134px!important;position:static!important;object-fit:contain!important;filter:drop-shadow(0 6px 8px #2e155b66)}
+.s72-hero small{background:linear-gradient(#fffab5,#ffcd51);padding:4px 10px;border-radius:14px;color:#553320;font:900 12px Nunito,system-ui}
+.s72-perks,.s72-options button,#dmWordReview .s72-word,#dmWordReview .s72-flash,#tab-magaza :is(.ds-energy,.ds-chests,.s72-wallet),#tab-sohbet .ys-video-lesson,#dmPapiChat .pc-lila-copy{background:#fff!important;border:1px solid #e6dff1!important;color:#25194b!important;border-radius:19px!important;box-shadow:0 3px #eae6f3!important;padding:12px!important;min-width:0!important}
+.s72-perks>div,#tab-magaza .s72-wallet{display:flex!important;gap:12px!important;align-items:center!important;text-align:left!important;font:900 15px Nunito,system-ui!important}
+.s72-perks>div{border-bottom:1px solid #ede9f7;padding:7px 0}
+.s72-perks img{width:38px;height:38px;object-fit:contain}
+.s72-perks small,.s72-options small,#tab-magaza .s72-wallet small,#dmWordReview .s72-word small{display:block!important;color:#706786!important;font:750 12px/1.4 Nunito,system-ui!important}
+.s72-perks summary{cursor:pointer;text-align:center;color:#693dbb;font-weight:900;padding:11px 0 0}
+.studio72 .s72-perks table{table-layout:fixed!important;width:100%!important;font-size:12px!important}
+.studio72 .s72-perks :is(td,th){overflow-wrap:anywhere!important;white-space:normal!important;width:auto!important;padding:8px 3px!important}
+.studio72 .s72-perks :is(td,th):first-child{width:35%!important}
+.s72-options button{display:grid;gap:4px;text-align:left;font:800 15px Nunito,system-ui;overflow-wrap:anywhere}
+.s72-options strong{font-size:clamp(18px,5vw,25px)}
+.s72-options button[aria-pressed=true]{outline:2px solid #7344cf;outline-offset:-2px;background:#f3edff!important}
+.s72-options button[aria-pressed=true] b:before{content:'✓ ';color:#7643c6}
+.s72-saving,#tab-sohbet .ys-trial-note{background:#dcf8ee!important;color:#086a57!important;font:800 13px/1.35 Nunito,system-ui!important;text-align:center;border-radius:13px;padding:9px!important;margin:0!important}
+.studio72 .dmp-foot{background:#f9f8fe!important;padding:10px 14px max(16px,env(safe-area-inset-bottom))!important}
+.studio72 .dmp-buy:not(:disabled),#tab-magaza .ds-shop-cta,#dmPapiChat [data-pc-plans]{background:linear-gradient(#fff69a,#ffd343 50%,#ffba18)!important;color:#38224b!important;box-shadow:0 4px #d68b09!important;border:0!important;border-radius:16px!important}
+.studio72 .dmp-buy small{display:block!important;color:inherit!important;font-size:12px!important;white-space:normal!important}
+.studio72 .dmp-legal{font-size:12px!important;line-height:1.45!important}
+.studio72 button:disabled{opacity:.67!important}
+#tab-magaza .ds-room{display:grid!important;grid-template-columns:40px minmax(0,1fr) minmax(98px,37%)!important;gap:8px!important;padding:12px!important}
+#tab-magaza .ds-room>:is(.ds-character,.ds-wardrobe-shortcuts,.ds-character-actions){position:static!important;transform:none!important;width:100%!important;min-width:0!important;height:auto!important}
+#tab-magaza .ds-character :is(svg,img){max-width:100%!important;max-height:158px!important;object-fit:contain!important}
+#tab-magaza .ds-character-actions{display:grid!important;gap:12px!important}
+#tab-magaza .ds-room button{white-space:normal!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:40px!important;overflow-wrap:anywhere!important}
+#tab-magaza .ds-shop-cta{font-size:14px!important;padding:10px 6px!important}
+#tab-magaza .ds-energy{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+#tab-magaza .ds-energy-intro p{display:none!important}
+#tab-magaza .ds-energy-intro>div{flex:1!important}
+#tab-magaza .ds-energy-intro progress{width:100%;accent-color:#11b597;height:10px;display:block}
+#tab-magaza .ds-pack{border-radius:15px!important;padding:9px 3px!important;min-width:0!important}
+#tab-magaza .s72-wallet span:nth-child(2){flex:1}
+#tab-magaza .ds-chests{display:flex!important;width:100%!important}
+#tab-magaza .ds-discover-grid{display:block!important}
+#dmWordReview .dm-member-body{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important;align-content:start!important}
+#dmWordReview .s72-word{text-align:left!important;font-size:16px!important}
+#dmWordReview .s72-flash{min-height:210px!important;display:grid!important;place-content:center!important;gap:14px!important;background:linear-gradient(160deg,#fff,#efe7ff)!important}
+#dmWordReview .s72-flash b{font-size:30px;color:#6337b8;overflow-wrap:anywhere}
+#dmWordReview .dm-review-question{border-radius:22px!important;background:#efe9ff!important;color:#42226a!important}
+#dmWordReview .dm-review-question h3{color:#522797!important}
+#dmWordReview .dm-member-primary,#tab-sohbet .ys-video-lesson button.aktif,.ys-start-card [data-ys-start]{background:linear-gradient(#2ed8aa,#00a27d)!important;box-shadow:0 3px #087359!important;border-radius:14px!important;border:0!important;color:white!important}
+#tab-sohbet .ys-video-map{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+#tab-sohbet .ys-video-lessons{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+#tab-sohbet .ys-video-lesson{display:grid!important;grid-template-columns:54px minmax(0,1fr) auto!important;gap:9px!important;align-items:center!important}
+#tab-sohbet .ys-video-lesson img{width:54px!important;height:54px!important;object-fit:cover!important;border-radius:14px!important}
+#tab-sohbet .ys-video-lesson b{overflow-wrap:anywhere!important;white-space:normal!important;color:#25194b!important}
+#tab-sohbet .ys-video-lesson small{display:block!important;color:#706786!important}
+#tab-sohbet .ys-video-lesson button{font-size:13px!important;min-height:42px!important;padding:8px!important}
+.ys-start-card.ys-incoming,#tab-sohbet .ys-question,#tab-sohbet .ys-transcript-card{border-radius:22px!important;box-shadow:0 6px 22px #2b165633!important}
+#tab-sohbet .ys-call-scene{border-radius:22px!important;overflow:hidden!important}
+#dmPapiChat .pc-lila-copy{margin:12px!important}
+@media(prefers-reduced-motion:no-preference){.s72-hero img,#tab-sohbet .ys-video-hero img{animation:s72Float 3.6s ease-in-out infinite}@keyframes s72Float{50%{transform:translateY(-5px) rotate(2deg)}}}
+}

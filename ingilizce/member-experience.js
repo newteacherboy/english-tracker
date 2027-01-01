@@ -101,8 +101,8 @@ async function flush(){
  try{await api('wordReviewAdd',{words:batch});if(owner===who()&&owner===pendingOwner){for(const w of batch)if(pending.get(w.en.toLowerCase())===w)pending.delete(w.en.toLowerCase());persist();}}catch(e){console.warn('[Kelime kaydı]',e.message);}finally{flushing=false;if(pending.size&&owner===who())flushTimer=setTimeout(flush,30000);}
 }
 async function review(settings={}){
- if(!ready())return;const owner=who(),v=sheet('Hatırlama Zamanı','<p>Yanlış cevapladığın kelimeler yükleniyor…</p>','dmWordReview');
- let timer=null;const began=Date.now();let i=0,known=0,wrongCount=0,answered=false;
+ if(!ready())return;const owner=who(),v=sheet('Kelime Tekrarı','<p>Yanlış cevapladığın kelimeler yükleniyor…</p>','dmWordReview');
+ let timer=null;let began=Date.now();let i=0,known=0,wrongCount=0,answered=false;
  const elapsed=()=>{const seconds=Math.floor((Date.now()-began)/1000);return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');};
  const stop=()=>{clearInterval(timer);timer=null;};v.el.addEventListener('dm:sheet-close',stop,{once:true});
  try{while(flushing&&v.el.isConnected)await new Promise(r=>setTimeout(r,100));if(!v.el.isConnected)return;await flush();const legacy=Object.values(Y()?.zk||{});if(legacy.length)await api('wordReviewAdd',{words:legacy,legacy:true});const d=await api('wordReviewList');if(owner!==who()||!v.el.isConnected)return;const words=(d.words||[]).slice(0,settings.limit||20);
@@ -122,7 +122,33 @@ async function review(settings={}){
     }catch(e){if(!v.el.isConnected)return;answered=false;v.body.querySelector('[role=status]').textContent=e.message;v.el.querySelectorAll('[data-answer]').forEach(x=>x.disabled=false);}
    });v.el.querySelector('[data-next]').onclick=()=>{i++;show();};
   }
-  if(!words.length)v.body.innerHTML='<div class="dm-review-result"><span>🦜</span><h3>Bugünkü tekrarların tamam!</h3><p>Yeni bir kelimede zorlandığında veya tekrar zamanı geldiğinde burada görünecek.</p></div>';else{show();timer=setInterval(()=>{if(!v.el.isConnected||owner!==who()){stop();return;}const clock=v.el.querySelector('[data-review-time]');if(clock)clock.textContent=elapsed();},1000);}
+  function overview(){
+   if(!v.el.isConnected||owner!==who())return;
+   v.body.innerHTML='<div class="s72-hero"><div><h2>'+words.length+' kelime hazır</h2><p>Enerji harcamadan pratik yap.</p></div><img src="profile68-assets/papi-intro.svg" alt="Papi"></div><div class="s72-tabs"><button data-mode72="cards" aria-pressed="true">Kelime kartları</button><button data-mode72="test" aria-pressed="false">Mini test</button></div><button class="dm-member-primary" data-begin72>Tekrara başla</button><h3>Kelimelerim</h3>'+words.map((w,j)=>'<button class="s72-word" data-word72="'+j+'"><b>'+esc(w.en)+'</b><small>'+esc(w.tr)+'</small></button>').join('');
+   let cards=true;
+   const buttons=v.body.querySelectorAll('[data-mode72]');
+   buttons.forEach(btn=>btn.onclick=()=>{cards=btn.dataset.mode72==='cards';buttons.forEach(x=>x.setAttribute('aria-pressed',String(x===btn)));});
+   v.body.querySelector('[data-begin72]').onclick=()=>cards?flash(words,0,[]):quiz();
+   v.body.querySelectorAll('[data-word72]').forEach(btn=>btn.onclick=()=>flash([words[Number(btn.dataset.word72)]],0,[]));
+  }
+  function flash(list,j,again){
+    if(!v.el.isConnected||owner!==who())return;
+    if(j===list.length){
+     v.body.innerHTML='<div class="dm-review-result"><h3>Kart turu tamamlandı!</h3><p>'+ (list.length-again.length)+' / '+list.length+' kelimeyi hatırladın.</p></div>'+(again.length?'<button data-again72>Kalanları tekrarla</button>':'')+'<button class="dm-member-primary" data-test72>Mini teste geç</button><button data-home72>Kelimelerime dön</button>';
+     if(again.length)v.body.querySelector('[data-again72]').onclick=()=>flash(again,0,[]);
+     v.body.querySelector('[data-test72]').onclick=quiz;v.body.querySelector('[data-home72]').onclick=overview;return;
+    }
+    const w=list[j];let flip=false;
+    v.body.innerHTML='<div class="dm-review-progress">Kart '+(j+1)+' / '+list.length+'<progress value="'+(j+1)+'" max="'+list.length+'"></progress></div><button class="s72-flash"><b></b><small></small></button><div class="s72-tabs"><button data-later72>Tekrar et</button><button aria-pressed="true" data-yes72>Biliyorum</button></div><p>İlerlemeni kaydetmek için mini testi tamamla.</p><button data-home72>Kelimelerime dön</button>';
+    const card=v.body.querySelector('.s72-flash');
+    const draw=()=>{card.querySelector('b').textContent=flip?w.tr:w.en;card.querySelector('small').textContent=flip?'İngilizcesini göster':'Anlamını görmek için dokun';};
+    draw();card.onclick=()=>{flip=!flip;draw()};
+    v.body.querySelector('[data-home72]').onclick=overview;
+    v.body.querySelector('[data-later72]').onclick=()=>flash(list,j+1,[...again,w]);
+    v.body.querySelector('[data-yes72]').onclick=()=>flash(list,j+1,again);
+  }
+  function quiz(){began=Date.now();show();timer=setInterval(()=>{if(!v.el.isConnected||owner!==who()){stop();return;}const clock=v.el.querySelector('[data-review-time]');if(clock)clock.textContent=elapsed();},1000);}
+  if(!words.length)v.body.innerHTML='<div class="dm-review-result"><img width="95" src="profile68-assets/papi-intro.svg" alt="Papi"><h3>Bugünkü tekrarların tamam!</h3><p>Yeni bir kelimede zorlandığında veya tekrar zamanı geldiğinde burada görünecek.</p></div>';else if(settings.limit||settings.onComplete)quiz();else overview();
  }catch(e){stop();if(v.el.isConnected)v.body.textContent=e.message;}
 }
 
