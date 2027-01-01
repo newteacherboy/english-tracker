@@ -598,16 +598,24 @@
       const selection=D.createElement('section');
       selection.className='s72-sale';
       selection.innerHTML=`<div class="s72-tabs dmp-plans">${C.plans.map(pl=>`<button type="button" data-pick="${pl.plan}" aria-pressed="${pl.plan===ui.pick}" ${ui.busy||(pl.plan==='pro'&&cur!=='free')?'disabled':''}>${esc(pl.name)}</button>`).join('')}</div>
-      <div class="s72-hero"><div><small>${esc(pickPl.name)}</small><h2>${premium?'Sınırsız enerji, sınırsız oyun ve sınırsız düello!':'Her gün biraz daha ilerle!'}</h2><p>${premium?'Reklamsız öğren, Papi ile İngilizce konuş.':'Daha çok pratik, reklamsız oyunlar.'}</p></div><img src="${BASE}profile68-assets/papi-intro.svg" alt="Papi"></div>
+      <div class="s72-hero"><div><h2>${premium?'Sınırsız enerji, sınırsız oyun ve sınırsız düello!':'Her gün biraz daha ilerle!'}</h2><p>${premium?'Reklamsız öğren, Papi ile İngilizce konuş.':'Daha çok pratik, reklamsız oyunlar.'}</p></div><img src="${BASE}profile68-assets/papi-intro.svg" alt="Papi"></div>
       <div class="s72-perks">${perks.map(([img,t,n])=>`<div><img src="${img}" alt=""><div><b>${t}</b><small>${n}</small></div></div>`).join('')}<details><summary>Tüm hakları karşılaştır</summary></details></div>
       ${showPrice?'<div class="s72-options">'+periodButton('aylik','Aylık',monthly)+periodButton('yillik','Yıllık',yearly)+'</div>':''}
       ${diff>0&&!monthly.trial&&!yearly.trial?'<p class="s72-saving">12 aylık ödemeye göre yıllık pakette '+esc(TL(diff))+' tasarruf</p>':''}`;
       summary.querySelector('tbody').innerHTML=rowHtml(C.table);
       selection.querySelector('details').append(summary);
       panel.querySelectorAll('.dmp-hero,.dmp-plans,.dmp-toggle,.dmp-details,.dmp-sec').forEach(n=>n.remove());
-      panel.querySelector('.dmp-bar span').textContent='Premium Paketler · '+curName;
+      panel.querySelector('.dmp-bar span').textContent='Premium Paketler';
       panel.querySelector('.dmp-bar').after(selection);
       if(showTrial)selection.querySelector(".s72-tabs").after(panel.querySelector(".dmp-trial-hero"));
+      const legal=panel.querySelector('.dmp-legal');
+      if(legal){
+        const links=D.createElement('div');
+        links.className='s73-terms';
+        links.append(...legal.querySelectorAll('a'));
+        legal.textContent=legal.textContent.split('·')[0].trim();
+        legal.after(links);
+      }
       const buyButton=root.querySelector('[data-buy]');
       buyButton.disabled=ctaDisabled||ui.busy;
       buyButton.textContent=ui.busy?'Bekle…':cta;
