@@ -562,7 +562,7 @@
       <div class="dmp-bar"><span>${role === 'teacher' ? 'ÖĞRETMEN PAKETLERİ' : 'DİJİMEDU PAKETLERİ'}</span><button type="button" class="dmp-x" data-close aria-label="Kapat">${ICON_X}</button></div>
       <div class="dmp-hero"><img src="${role === 'teacher' ? IMG.teacher : IMG.papi}" alt="" onerror="this.src='${IMG.papi}'"><div><h1>${esc(C.hero.title)}</h1>
         <span class="dmp-current">Şu anki planın: <b>${esc(curName)}</b></span></div></div>
-      ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, oyunlar ve Papi ile sohbet</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${IMG.papi}" alt=""></button>` : ''}
+      ${showTrial ? `<button type="button" class="dmp-trial-hero" data-trial><span><b>7 gün ücretsiz Premium Pro</b><span>Sınırsız enerji, sınırsız oyun ve sınırsız düello!</span><small>Uygun hesaplara özel · Ardından ${esc(trialPrice.text)} / ay</small></span><img src="${BASE}profile68-assets/papi-intro.svg" alt=""></button>` : ''}
       ${showPrice ? `<div class="dmp-toggle" role="group" aria-label="Ödeme dönemi"><button type="button" data-period="aylik" aria-pressed="${ui.period === 'aylik'}">Aylık</button><button type="button" data-period="yillik" aria-pressed="${ui.period === 'yillik'}">Yıllık${pctSave > 0 ? `<em>%${pctSave}${pctSuf} varan indirim</em>` : ''}</button></div>` : ''}
       <div class="dmp-plans" ${role === 'teacher' ? 'style="grid-template-columns:1fr"' : ''} role="radiogroup" aria-label="Paket seç">${C.plans.map(card).join('')}</div>
       ${webTeacher ? '<p class="dmp-legal">' + 'Türkiye için gösterilen paket fiyatıdır. Satın alma mobil uygulamada yapılır; kesin tutarı mağazanın satın alma onayında görebilirsin.' + '</p>' : ''}
@@ -587,7 +587,7 @@
       const diff=compareTRY?monthly.amount*12-yearly.amount:0;
       const periodButton=(key,label,x)=>{
         const unavailable=sellOpen&&(!x.available||!x.actualText);
-        return `<button type="button" data-period="${key}" aria-pressed="${ui.period===key}" ${ui.busy||unavailable?'disabled':''}><b>${label}</b><strong>${unavailable?'Satışta değil':esc(x.text)}</strong><small>${unavailable?'':key==='aylik'?'Her ay yenilenir':compareTRY?'Ayda ≈ '+esc(TL(yearly.amount/12)):'Her yıl yenilenir'}</small></button>`;
+        return `<button type="button" data-period="${key}" aria-pressed="${ui.period===key}" ${ui.busy?'disabled':''}><b>${label}</b><strong>${unavailable?'Satışta değil':esc(x.text)}</strong><small>${unavailable?'':key==='aylik'?'Her ay yenilenir':compareTRY?'Ayda ≈ '+esc(TL(yearly.amount/12)):'Her yıl yenilenir'}</small></button>`;
       };
       const perks=premium?[[IMG.bolt,'Sınırsız enerji','Parkurda beklemeden ilerle.'],[IMG.coin,'Her gün 75 altın','Gardırobun için biriktir.'],[IMG.crown,'Sınırsız oyun ve düello','Arkadaşlarına dilediğin kadar meydan oku.']]:[[IMG.bolt,'Günde 40 enerji','Daha fazla bölüm tamamla.'],[IMG.coin,'Her gün 30 altın','Gardırobuna yeni parçalar ekle.'],[IMG.crown,'Günde 3 canlı düello','Arkadaşlarınla pratik yap.']];
       root.classList.add('studio72');
@@ -597,16 +597,17 @@
       const summary=panel.querySelector('.dmp-table');
       const selection=D.createElement('section');
       selection.className='s72-sale';
-      selection.innerHTML=`<div class="s72-tabs">${C.plans.map(pl=>`<button type="button" data-pick="${pl.plan}" aria-pressed="${pl.plan===ui.pick}" ${ui.busy||(pl.plan==='pro'&&cur!=='free')?'disabled':''}>${esc(pl.name)}</button>`).join('')}</div>
+      selection.innerHTML=`<div class="s72-tabs dmp-plans">${C.plans.map(pl=>`<button type="button" data-pick="${pl.plan}" aria-pressed="${pl.plan===ui.pick}" ${ui.busy||(pl.plan==='pro'&&cur!=='free')?'disabled':''}>${esc(pl.name)}</button>`).join('')}</div>
       <div class="s72-hero"><div><small>${esc(pickPl.name)}</small><h2>${premium?'Sınırsız enerji, sınırsız oyun ve sınırsız düello!':'Her gün biraz daha ilerle!'}</h2><p>${premium?'Reklamsız öğren, Papi ile İngilizce konuş.':'Daha çok pratik, reklamsız oyunlar.'}</p></div><img src="${BASE}profile68-assets/papi-intro.svg" alt="Papi"></div>
       <div class="s72-perks">${perks.map(([img,t,n])=>`<div><img src="${img}" alt=""><div><b>${t}</b><small>${n}</small></div></div>`).join('')}<details><summary>Tüm hakları karşılaştır</summary></details></div>
       ${showPrice?'<div class="s72-options">'+periodButton('aylik','Aylık',monthly)+periodButton('yillik','Yıllık',yearly)+'</div>':''}
       ${diff>0&&!monthly.trial&&!yearly.trial?'<p class="s72-saving">12 aylık ödemeye göre yıllık pakette '+esc(TL(diff))+' tasarruf</p>':''}`;
       summary.querySelector('tbody').innerHTML=rowHtml(C.table);
       selection.querySelector('details').append(summary);
-      panel.querySelectorAll('.dmp-hero,.dmp-plans,.dmp-toggle,.dmp-details,.dmp-sec,.dmp-trial-hero').forEach(n=>n.remove());
+      panel.querySelectorAll('.dmp-hero,.dmp-plans,.dmp-toggle,.dmp-details,.dmp-sec').forEach(n=>n.remove());
       panel.querySelector('.dmp-bar span').textContent='Premium Paketler · '+curName;
       panel.querySelector('.dmp-bar').after(selection);
+      if(showTrial)selection.querySelector(".s72-tabs").after(panel.querySelector(".dmp-trial-hero"));
       const buyButton=root.querySelector('[data-buy]');
       buyButton.disabled=ctaDisabled||ui.busy;
       buyButton.textContent=ui.busy?'Bekle…':cta;
