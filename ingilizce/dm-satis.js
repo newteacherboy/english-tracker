@@ -579,6 +579,39 @@
         <div class="dmp-links"><button type="button" data-restore>Satın alımları geri yükle</button>${cur !== 'free' ? '<button type="button" data-manage>Aboneliği yönet</button>' : ''}</div>` : ''}
     </div>
     <div class="dmp-foot"><div class="dmp-foot-in"><button type="button" class="dmp-buy${ctaTeal ? ' dmp-teal' : ''}" data-buy ${ctaDisabled || ui.busy ? 'disabled' : ''}>${esc(ui.busy ? 'Bekle…' : cta)}${ctaNote && !ui.busy ? `<small>${esc(ctaNote)}</small>` : ''}</button></div></div>`;
+    if(role==='student'){
+      const premium=pickPl.plan==='premium_pro';
+      const monthly=priceOf(pickPl,'aylik'),yearly=priceOf(pickPl,'yillik');
+      const lira=x=>/₺|\b(?:TRY|TL)\b/i.test(x.actualText);
+      const compareTRY=sellOpen&&lira(monthly)&&lira(yearly)&&monthly.amount>0&&yearly.amount>0;
+      const diff=compareTRY?monthly.amount*12-yearly.amount:0;
+      const periodButton=(key,label,x)=>{
+        const unavailable=sellOpen&&(!x.available||!x.actualText);
+        return `<button type="button" data-period="${key}" aria-pressed="${ui.period===key}" ${ui.busy||unavailable?'disabled':''}><b>${label}</b><strong>${unavailable?'Satışta değil':esc(x.text)}</strong><small>${unavailable?'':key==='aylik'?'Her ay yenilenir':compareTRY?'Ayda ≈ '+esc(TL(yearly.amount/12)):'Her yıl yenilenir'}</small></button>`;
+      };
+      const perks=premium?[[IMG.bolt,'Sınırsız enerji','Parkurda beklemeden ilerle.'],[IMG.coin,'Her gün 75 altın','Gardırobun için biriktir.'],[IMG.crown,'Sınırsız oyun ve düello','Arkadaşlarına dilediğin kadar meydan oku.']]:[[IMG.bolt,'Günde 40 enerji','Daha fazla bölüm tamamla.'],[IMG.coin,'Her gün 30 altın','Gardırobuna yeni parçalar ekle.'],[IMG.crown,'Günde 3 canlı düello','Arkadaşlarınla pratik yap.']];
+      root.classList.add('studio72');
+      if(sellOpen&&!ctaDisabled&&!pr.actualText){ctaDisabled=true;cta='Fiyat alınamadı';ctaNote='Mağazayı yeniden açıp tekrar dene.';}
+      if(sellOpen&&!ctaDisabled&&!trialReady){cta=pickPl.name+' ile devam et';ctaNote=pr.text+' / '+(ui.period==='aylik'?'ay':'yıl')+' · İptal edilmezse yenilenir';}
+      const panel=root.querySelector('.dmp-in');
+      const summary=panel.querySelector('.dmp-table');
+      const selection=D.createElement('section');
+      selection.className='s72-sale';
+      selection.innerHTML=`<div class="s72-tabs">${C.plans.map(pl=>`<button type="button" data-pick="${pl.plan}" aria-pressed="${pl.plan===ui.pick}" ${ui.busy||(pl.plan==='pro'&&cur!=='free')?'disabled':''}>${esc(pl.name)}</button>`).join('')}</div>
+      <div class="s72-hero"><div><small>${esc(pickPl.name)}</small><h2>${premium?'Sınırsız enerji, sınırsız oyun ve sınırsız düello!':'Her gün biraz daha ilerle!'}</h2><p>${premium?'Reklamsız öğren, Papi ile İngilizce konuş.':'Daha çok pratik, reklamsız oyunlar.'}</p></div><img src="${BASE}profile68-assets/papi-intro.svg" alt="Papi"></div>
+      <div class="s72-perks">${perks.map(([img,t,n])=>`<div><img src="${img}" alt=""><div><b>${t}</b><small>${n}</small></div></div>`).join('')}<details><summary>Tüm hakları karşılaştır</summary></details></div>
+      ${showPrice?'<div class="s72-options">'+periodButton('aylik','Aylık',monthly)+periodButton('yillik','Yıllık',yearly)+'</div>':''}
+      ${diff>0&&!monthly.trial&&!yearly.trial?'<p class="s72-saving">12 aylık ödemeye göre yıllık pakette '+esc(TL(diff))+' tasarruf</p>':''}`;
+      summary.querySelector('tbody').innerHTML=rowHtml(C.table);
+      selection.querySelector('details').append(summary);
+      panel.querySelectorAll('.dmp-hero,.dmp-plans,.dmp-toggle,.dmp-details,.dmp-sec,.dmp-trial-hero').forEach(n=>n.remove());
+      panel.querySelector('.dmp-bar span').textContent='Premium Paketler · '+curName;
+      panel.querySelector('.dmp-bar').after(selection);
+      const buyButton=root.querySelector('[data-buy]');
+      buyButton.disabled=ctaDisabled||ui.busy;
+      buyButton.textContent=ui.busy?'Bekle…':cta;
+      if(ctaNote&&!ui.busy){const line=D.createElement('small');line.textContent=ctaNote;buyButton.append(line);}
+    }
     const rerender = () => render(root, ctx);
     root.querySelector('[data-close]').onclick = closePlans;
     for (const t of root.querySelectorAll('[data-period]')) t.onclick = () => { ui.period = t.dataset.period; rerender(); };
