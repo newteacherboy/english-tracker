@@ -122,11 +122,15 @@
       </button>`;
     }).join('')}</div>`:'';
     const note=top30.length?`<p class="dm-dv3-rank-note" style="margin:10px 4px 12px;text-align:center;font-size:12.5px;font-weight:700;color:#6B7280;">En iyi 30 kullanıcının sıralaması gösterilir.</p>`:'';
-    full.innerHTML=podium+(top30.length?`<div class="fr-arena-leaders">${(hasPodium?top30.slice(3):top30).map((p,index)=>{
+    full.innerHTML=podium+(top30.length?`<div class="dm-duel-rank-cards">${(hasPodium?top30.slice(3):top30).map(p=>{
       const name=esc(p.player_name);
       const record=Number(p.place)===1?`<small>${xp(p.wins)} G / ${xp(p.losses)} M</small>`:'';
-      return `<button type="button" data-rank-player="${name}" class="fr-arena-player dm-rank-player-button fr-arena-player-${hasPodium?index+4:index+1}"><span class="fr-arena-rank">${xp(p.place)}</span>
-        ${avatar(p.player_name,Number(p.place)===1?64:34)}<div class="fr-arena-player-data"><strong title="${name}">${name}</strong><b>${xp(p.duel_xp)} XP</b>${record}</div></button>`;
+      return `<button type="button" data-rank-player="${name}" data-place="${xp(p.place)}" class="dm-duel-rank-card dm-rank-player-button">
+        <span class="dm-duel-card-rank">${xp(p.place)}</span>
+        ${avatar(p.player_name,34)}
+        <span class="dm-duel-card-name"><strong title="${name}">${name}</strong>${record}</span>
+        <span class="dm-duel-card-xp"><b>${xp(p.duel_xp)}</b><small>XP</small></span>
+      </button>`;
     }).join('')}</div>`+note:status())+personal;
     document.querySelector('#dmDuelRanking [data-rank-refresh]').disabled=state.busy;
   }

@@ -1878,3 +1878,14 @@ body>dialog.dm-t64-sheet .t64-activity-empty{min-height:57px;color:#796a91!impor
 body>dialog.dm-t64-sheet .dm-team-ranking-row:not(.is-leader),
 #tab-meduakis .dm-team-ranking-row:not(.is-leader){box-shadow:0 3px #e2d9ee,inset 0 1px #fff;min-width:0}
 body>dialog.dm-t64-sheet .dm-team-ranking-row .dm-team-crest{max-width:100%;height:auto;aspect-ratio:1}
+
+/* Captain invite entry in the home roster and the full members sheet. */
+#tab-meduakis.fr-team-view .dm-arena-home .dm-t64 .t64-roster-actions{flex:0 0 100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:stretch;min-width:0;margin-top:5px}
+#tab-meduakis.fr-team-view .dm-arena-home .dm-t64 .t64-roster-actions>button{display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;box-sizing:border-box!important;min-width:0!important;min-height:45px!important;width:100%!important;height:auto!important;padding:7px 5px!important;margin:0!important;border-radius:12px!important;white-space:normal!important;text-align:center!important;background:#ffffff1f!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #ffffff54!important;font:900 12px/1.15 Nunito,system-ui,sans-serif!important;box-shadow:0 2px #1c0d4c!important}
+#tab-meduakis.fr-team-view .dm-arena-home .dm-t64 .t64-roster-actions>.t64-invite-cta,body>dialog.dm-t64-sheet .t64-members-toolbar>.t64-invite-cta{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;background:linear-gradient(#fff29b,#ffc526)!important;color:#482a0c!important;-webkit-text-fill-color:#482a0c!important;border:1px solid #f5cf55!important;border-radius:12px!important;box-shadow:0 3px #b87b0a!important;min-width:0!important;min-height:45px!important;font:900 12px/1.15 Nunito,system-ui,sans-serif!important;padding:7px 9px!important}
+#tab-meduakis.fr-team-view .dm-arena-home .dm-t64 .t64-roster-actions>.t64-invite-cta .t64-icon,body>dialog.dm-t64-sheet .t64-members-toolbar>.t64-invite-cta .t64-icon{width:25px;height:25px;flex:none}
+.t64-roster-actions>button:only-child{grid-column:1/-1}
+.t64-invite-cta small{display:block;font-size:10px;margin-top:3px}
+body>dialog.dm-t64-sheet .t64-members-toolbar{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:4px 0 8px;min-width:0}
+body>dialog.dm-t64-sheet .t64-members-toolbar>.dm-team-roster-count{margin:0;flex:1;min-width:0}
+#tab-meduakis.fr-team-view .dm-arena-home .dm-t64 .t64-roster-actions>.t64-invite-cta:disabled,body>dialog.dm-t64-sheet :is(.t64-invite-cta,.t64-settings-action[data-team-action="invite"]):disabled{opacity:.55!important;cursor:not-allowed!important;box-shadow:none!important}

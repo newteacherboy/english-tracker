@@ -234,6 +234,17 @@
   function t64Link(action, icon, title, sub='', id='') {
     return '<button type="button" class="t64-link" data-team-action="'+action+'"'+(id?' data-team-id="'+escaped(id)+'"':'')+'>'+teamIcon(icon)+'<span class="t64-grow"><b>'+title+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</span><span aria-hidden="true">›</span></button>';
   }
+  function teamInviteState() {
+    const team=snapshot?.team, members=Array.isArray(snapshot?.members)?snapshot.members:[];
+    const captain=!!team&&team.captain===snapshot.me;
+    const capacity=snapshot?.capacity===null?null:Number(snapshot?.capacity)||3;
+    return {captain,full:capacity!==null&&members.length>=capacity};
+  }
+  function teamInviteButton() {
+    const {captain,full}=teamInviteState();
+    if(!captain)return '';
+    return '<button type="button" class="t64-invite-cta" data-team-action="invite"'+(full?' disabled aria-label="Üye Davet Et — Takım dolu"':'')+'>'+teamIcon('people')+'<span>Üye Davet Et'+(full?'<small>Takım dolu</small>':'')+'</span></button>';
+  }
   function html() {
     if (owner === token() && error && (error.profileField || !snapshot)) return noticeHtml(error,'refresh','Takımım’ı','Takımım şu anda açılamadı');
     if (owner!==token() || !snapshot) return '<section class="dm-team-card" role="status">Takım yükleniyor…</section>';
@@ -250,8 +261,7 @@
     const captain=team.captain===snapshot.me, points=Math.max(0,Number(snapshot.points)||0), pct=Math.min(100,points/150*100);
     const pending=(captain?pendingRequests('join').length:0)+pendingRequests('transfer').length;
     const portraits=members.slice(0,3).map((m,i)=>'<div class="t64-person">'+memberAvatar(m,40)+'<small>'+escaped(m.id===snapshot.me?'Sen':m.name)+'</small>'+(m.id===team.captain?'<em>Kaptan</em>':'')+'</div>').join('');
-    const canInvite=captain&&(capacity===null||members.length<capacity);
-    return '<div class="dm-t64"><section class="t64-camp t64-club"><div class="t64-team">'+image(team.crest)+'<div class="t64-grow"><h2>'+escaped(team.name)+'</h2><p>'+members.length+(capacity===null?' üye · Sınırsız':'/'+capacity+' üye')+' · '+(captain?'Kaptan':'Üye')+'</p></div>'+button('settings','<span aria-hidden="true">⚙</span>')+'</div><div class="t64-people">'+portraits+(canInvite?'<div class="t64-person">'+button('invite','+')+'<small>Davet et</small></div>':'')+button('members','Üyeler ›')+'</div></section>'+
+    return '<div class="dm-t64"><section class="t64-camp t64-club"><div class="t64-team">'+image(team.crest)+'<div class="t64-grow"><h2>'+escaped(team.name)+'</h2><p>'+members.length+(capacity===null?' üye · Sınırsız':'/'+capacity+' üye')+' · '+(captain?'Kaptan':'Üye')+'</p></div>'+button('settings','<span aria-hidden="true">⚙</span>')+'</div><div class="t64-people">'+portraits+'<div class="t64-roster-actions">'+button('members','Tüm Üyeler ›')+teamInviteButton()+'</div>'+'</div></section>'+
       '<button class="t64-reward" type="button" data-team-action="reward-open"><span class="t64-grow"><span class="t64-score"><b>Takım sandığı</b><strong>'+number(points)+'/150</strong></span><span class="t64-meter"><i style="width:'+pct+'%"></i></span><small>'+(awards.length?'Sandığın hazır! Açmak için dokun.':points>=150?'Hedef tamamlandı. Ödüllerini incele.':number(150-points)+' puan kaldı')+'</small></span><img src="journey26/chest.webp" alt="Takım sandığı"></button>'+
       '<div class="t64-actions">'+button('premium',teamIcon('games')+'Takım için oyna')+button('duel',teamIcon('swords')+'Düello başlat')+'</div>'+
       tasks()+t64Link('activity-open','spark','Takım hareketleri',pending?pending+' bekleyen başvuru':'Son takım etkinlikleri')+rank+'</div>';
@@ -331,7 +341,7 @@
             button('remove','<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="8" cy="7" r="3"/><path d="M1 20v-2a7 7 0 0 1 14 0v2zm15-7h7v2h-7z"/></svg> Takımdan Kov',member.id)+
           '</div></details>':'')+'</li>';
     }).join('');
-    const panel = sheet('Takım Üyeleri','<p class="dm-team-roster-count">'+members.length+' üye</p>'+
+    const panel = sheet('Takım Üyeleri','<div class="t64-members-toolbar"><p class="dm-team-roster-count">'+members.length+' üye</p>'+teamInviteButton()+'</div>'+
       '<ul class="dm-team-roster">'+rows+'</ul>'+giftHelp,true);
     const menus = [...panel.querySelectorAll('.dm-team-roster-actions')];
     panel.addEventListener('click', event => {
@@ -354,9 +364,9 @@
     const contributions=members.map(member=>'<div class="t64-contribution-row"><span class="t64-contribution-avatar">'+portrait(member.name,36,member.papi)+'</span><div><b>'+escaped(member.name)+'</b><small>'+(member.id===team.captain?'Kaptan':'Üye')+'</small></div><strong>'+number(member.points)+' puan</strong></div>').join('');
     const pending=(snapshot.outgoing||[]).map(item=>'<div class="t64-pending-row"><div><b>'+escaped(item.person)+'</b><small>'+
       (item.kind==='transfer'?'Kaptanlık teklifi bekliyor':'Takım daveti bekliyor')+'</small></div>'+button('withdraw','Geri Çek',item.id)+'</div>').join('');
-    const action=(id,icon,title,sub)=>'<button type="button" class="t64-settings-action" data-team-action="'+id+'">'+teamIcon(icon)+'<span><b>'+title+'</b><small>'+sub+'</small></span><span aria-hidden="true">›</span></button>';
+    const action=(id,icon,title,sub)=>'<button type="button" class="t64-settings-action" data-team-action="'+id+'"'+(id==='invite'&&teamInviteState().full?' disabled aria-label="Üye Davet Et — Takım dolu"':'')+'>'+teamIcon(icon)+'<span><b>'+title+'</b><small>'+sub+'</small></span><span aria-hidden="true">›</span></button>';
     sheet('Takım Ayarları',teamSheetHero(team,members.length+' üye · '+(captain?'Kaptan':'Üye'))+
-      (captain?'<section class="t64-panel-group"><h3>Takım yönetimi</h3>'+action('edit','flag','Takım adı ve logosu','Takım kimliğini düzenle')+action('invite','people','Üye davet et','Takımını büyüt')+'</section>':'')+
+      (captain?'<section class="t64-panel-group"><h3>Takım yönetimi</h3>'+action('edit','flag','Takım adı ve logosu','Takım kimliğini düzenle')+action('invite','people','Üye Davet Et',teamInviteState().full?'Takım dolu':'Takımını büyüt')+'</section>':'')+
       '<section class="t64-panel-group"><h3>Haftalık üye katkıları</h3>'+contributions+'</section>'+
       (pending?'<section class="t64-panel-group"><h3>Bekleyen işlemler</h3>'+pending+'</section>':'')+
       '<section class="t64-panel-group t64-danger-group"><h3>Takım üyeliği</h3>'+action('leave','exit','Takımdan ayrıl','Üyeliğini sonlandır')+(captain?action('delete','trash','Takımı sil','Takımı kalıcı olarak kaldır'):'')+'</section>','settings');
