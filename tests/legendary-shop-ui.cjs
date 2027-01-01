@@ -12,7 +12,7 @@ for(const marker of ['window.KA_KATALOG = KATALOG','window.dmStoreWardrobe ='])a
 for(const size of [{width:320,height:720},{width:390,height:844},{width:1067,height:700}]){
  await page.setViewportSize(size);await page.evaluate(()=>magazaAc());
  const design=page.locator('.ds-character-actions [data-ds="builder"]'),shop=page.locator('.ds-shop-cta');
- assert(await design.isVisible());assert(await shop.isVisible());assert((await shop.innerText()).includes('Alışveriş Yap'));assert(await design.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Designer label overflows');
+ assert(await design.isVisible());assert(await shop.isVisible());assert((await shop.innerText()).includes('Gardırobu aç'));assert(await design.evaluate(e=>e.scrollWidth<=e.clientWidth+1),'Designer label overflows');
  const a=await design.boundingBox(),b=await shop.boundingBox();assert(b.x>=a.x+a.width-1);assert(Math.abs(a.y-b.y)<2);assert(b.x+b.width<=size.width);assert(a.x>=0);
  if(size.width===320)await page.screenshot({path:"/tmp/shopping-button-mobile.png"});
  await shop.click();assert(await page.locator('#dlSekmeler [data-s="ust"]').isVisible());assert(await page.locator('#dlSekmeler [data-s="alt"]').isVisible());await page.locator('#dsCategoryBack').click();
