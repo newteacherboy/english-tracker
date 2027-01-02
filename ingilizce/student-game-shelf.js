@@ -9,6 +9,9 @@
  const $=s=>root.querySelector(s);
  const categories=['Tümü','Ücretsizler','Günlük Oyunlar','Premium Oyunlar','Lansmanlar','Erken Erişim'];
  const premium=new Set(['papi-hazine-avi','papi-kafa-kupasi','papi-vinc-operatoru']);
+ const energy15=new Set(['papi-zirve','papi-maden','papi-okcu','papi-kristal','papi-kusatma','papi-rush','papi-kingdom']);
+ const energyMode=()=>window.dmAndroidPlan?.limits?.energyMode===true;
+ const energyCost=id=>energy15.has(id)?15:5;
  const daily=new Set(['papi-kartopu','papi-dortnala','papi-zirve','papi-sapan','papi-kelime-avi','papi-kusatma','papi-rush','papi-maden','papi-okcu','papi-kristal','papiDalgaSorfuPremium','kelimeGoluSolo','premiumWordMatchActivity','papizzleActivity']);
  const align={'papi-kusatma':'67% 45%','papi-kafa-kupasi':'61% 50%','papi-hazine-avi':'56% 50%'};
  const names={premiumWordMatchActivity:'Eşleştirme',papizzleActivity:'Papizzle',kelimeGoluSolo:'Kelime Golü 3D','papi-farm':'Papi Farm'};
@@ -237,7 +240,7 @@
   const target=row.matches('button')?row:row.querySelector(early?'.launch-premium-pro:not(:disabled):not([hidden])':'.farm-launch-play:not([hidden])')||row.querySelector('button:not([hidden])');
   const title=names[id]||(row.querySelector('strong')?.textContent||row.getAttribute('aria-label')||'Oyun').replace(/^Papi /,'');
   const art=row.querySelector('img')?.getAttribute('src');
-  const category=pending?4:premium.has(id)?3:daily.has(id)?2:1;
+  const category=pending?4:premium.has(id)||(!energyMode()&&id==='papi-kingdom')?3:energyMode()?energy15.has(id)?2:1:daily.has(id)?2:1;
   const left=values.length?(Number(values[0])?Number(values[0])+'g '+values.slice(1,3).join(':'):values.slice(1).join(':')):'';
   const lock=row.getAttribute('aria-disabled')==='true'||(!pending&&row.dataset.playable==='false');
   return {row,id,target,title,art,category,early,left,lock,full:timer?.getAttribute('aria-label')};
@@ -302,6 +305,7 @@
  function token(){try{return localStorage.getItem('ing_token')||''}catch{return ''}}
  function tier(){return window.dmAndroidPlan?.plan||window.DMSatis?.plan?.()||window.dmSubscription?.plan||window.dmMembership?.plan||document.documentElement.dataset.dmPlan||window.dmProgression?.status?.()?.membership_tier||''}
  function rights(item){
+  if(energyMode())return item.category===3?'':item.id==='papi-farm'?'5 ⚡ · bir kez':energyCost(item.id)+' ⚡';
   if(item.category!==2)return '';
   if(plan())return '∞';
   const id=item.id,entry=quotas.get(id);
@@ -346,7 +350,7 @@
  function updateQuota(){
   const t=token(),today=day();
   if(t!==quotaScope||today!==quotaDay){quotas.clear();quotaScope=t;quotaDay=today}
-  if(!t||!owner||plan()||window.dmGuestMode||document.hidden)return;
+  if(energyMode()||!t||!owner||plan()||window.dmGuestMode||document.hidden)return;
   for(const item of collection){
    if(item.category!==2||item.lock||!Object.prototype.hasOwnProperty.call(routes,item.id))continue;
    const old=quotas.get(item.id);
@@ -385,7 +389,7 @@
   for(const n of [1,2,3,0,4]){
    const list=lists[n];if(!list.length||expanded>=0&&n!==expanded)continue;
    const [baseTitle,icon,glow]=groups[n];
-   const title=n===2&&shared?'Günlük haklar ve ücretsizler':baseTitle;
+   const title=energyMode()&&n===2?'15 enerjilik oyunlar':energyMode()&&n===4?'5 enerjilik oyunlar':n===2&&shared?'Günlük haklar ve ücretsizler':baseTitle;
    const section=document.createElement('section');section.className='shelf '+(shelfKinds[n]||'');
    section.style.setProperty('--glow',glow);
    const heading=document.createElement('button');heading.type='button';heading.className='heading';
@@ -400,6 +404,7 @@
     if(category===4)badge='<span class="tag new">YENİ</span>';
     else if(lock)badge='<span class="tag locked">Kilitli</span>';
     else if(category===3)badge+='<span class="tag premium" aria-label="Premium Pro">'+svg('crown')+'</span>';
+    else if(energyMode()&&(category===1||category===2))badge+='<span class="tag" data-quota></span>';
     else if(category===1&&n===2)badge+='<span class="tag">Ücretsiz</span>';
     else if(category===2)badge+='<span class="tag" data-quota></span>';
     card.innerHTML='<span class="art">'+badge+(favorites.has(id)?'<i class="star">'+svg('heart')+'</i>':'')+'</span><span class="title"></span>';
@@ -425,11 +430,11 @@
  function detail(item){
   const {category,early,full,target,lock,row}=item;
   const waiting=category===4, paid=plan();
-  $('.pill').textContent=waiting?'Lansmana '+full:lock?'Kilitli':category===3?'Premium Pro':categories[category];
+  $('.pill').textContent=waiting?'Lansmana '+full:lock?'Kilitli':category===3?'Premium Pro':energyMode()?energyCost(item.id)+' enerji':categories[category];
   $('.desc').textContent=waiting?(early?(paid?'Erken erişimin açık.':'Premium Pro ile lansmandan önce oynayabilirsin.'):'Genel açılış için geri sayım sürüyor.'):
    lock?row.querySelector('small')?.textContent||'Seviye koşulunu kontrol et.':
    category===3?(paid?'Üyeliğine dahil.':'Bu oyun Premium Pro üyelerine özel.'):
-   category===2?(rights(item)?'Bugün kalan hakkın: '+rights(item):'Günlük oyun hakların girişte kontrol edilir.'):'Oynamaya hazır mısın?';
+   energyMode()?(item.id==='papi-farm'?'İlk giriş 5 enerji. Tekrar girişler ücretsiz.':plan()?'Premium Pro ile sınırsız.':'Her yeni oyun '+energyCost(item.id)+' enerji.'):category===2?(rights(item)?'Bugün kalan hakkın: '+rights(item):'Günlük oyun hakların girişte kontrol edilir.'):'Oynamaya hazır mısın?';
   const action=$('.cta');
   action.disabled=!target||target.disabled||(waiting&&!early);
   action.textContent=waiting?(early?(paid?'Erkenden oyna':'Erken erişimi incele'):'Yakında'):lock?'Koşulları gör':category===3&&!paid?'Premium Pro’yu incele':'Oyna';
