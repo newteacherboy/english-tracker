@@ -389,19 +389,32 @@
      =================================================================== */
   html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop.pa-cards-backdrop {
     background: #FAF9FF !important;
+    overflow: hidden !important;
+    overscroll-behavior-x: none !important;
+    touch-action: pan-y !important;
   }
   html[data-dm-theme="night"] body #rtProfileBackdrop.pa-cards-backdrop {
     background: #0F1422 !important;
   }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .rt-profile.dm-bm-sheet {
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior-x: none !important;
+    touch-action: pan-y !important;
+  }
 
   html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-wrap.dm-bm-exact {
     width: min(100%, 460px) !important;
+    max-width: 100% !important;
     margin: 0 auto !important;
     padding: 0 !important;
     display: flex !important;
     flex-direction: column !important;
     justify-content: flex-start !important;
     gap: 16px !important;
+    overflow-x: hidden !important;
+    touch-action: pan-y !important;
+    box-sizing: border-box !important;
   }
 
   html:is([data-dm-theme], :not([data-dm-theme])) body #rtProfileBackdrop .dm-bm-exact .dm-bm-head {
@@ -1069,5 +1082,26 @@
     font-size: 12.5px !important;
     font-weight: 700 !important;
     margin: 12px 10px 6px !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking .dm-dv3-rank-self {
+    background: #F5F0FF !important;
+    border: 1.5px solid #DDD2FD !important;
+    border-radius: 14px !important;
+    padding: 8px 10px !important;
+    color: #1E1B4B !important;
+    -webkit-text-fill-color: #1E1B4B !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking .dm-dv3-rank-self > span:first-child,
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking .dm-dv3-rank-self > strong {
+    color: #5B21B6 !important;
+    -webkit-text-fill-color: #5B21B6 !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking .dm-dv3-rank-self b {
+    color: #1E1B4B !important;
+    -webkit-text-fill-color: #1E1B4B !important;
+  }
+  html:is([data-dm-theme], :not([data-dm-theme])) body #dmDuelRanking .dm-dv3-rank-self small {
+    color: #4C3F78 !important;
+    -webkit-text-fill-color: #4C3F78 !important;
   }
 }

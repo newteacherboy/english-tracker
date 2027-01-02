@@ -45,6 +45,27 @@
     return shared;
   }
 
+  function rebuildContext(fromGesture = false) {
+    try { shared?.close?.(); } catch {}
+    shared = null;
+    const fresh = ensureContext();
+    if (fresh) {
+      if (fromGesture) kickOutput(fresh);
+      try {
+        const p = fresh.resume?.();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (shared === fresh && fresh.state === 'running') {
+              kickOutput(fresh);
+              needsKick = false;
+            }
+          }).catch(() => {});
+        }
+      } catch {}
+    }
+    return fresh;
+  }
+
   function tryResume(fromGesture = false) {
     if (!shared || shared.state === 'closed') {
       if (fromGesture) ensureContext();
@@ -53,29 +74,44 @@
     if (!shared) return;
     if (shared.state === 'interrupted' && fromGesture) {
       // iOS WKWebView sometimes stays permanently stuck in 'interrupted' after TTS/video/ads
+      // even when resume() resolves without throwing.
+      kickOutput(shared);
       try {
-        const p = shared.resume();
+        const target = shared;
+        const p = target.resume();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (shared && shared.state === 'running') { kickOutput(shared); needsKick = false; }
+            if (shared !== target) return;
+            if (target.state === 'running') {
+              kickOutput(target);
+              needsKick = false;
+            } else {
+              rebuildContext(true);
+            }
           }).catch(() => {
-            try { shared.close?.(); } catch {}
-            shared = null;
-            const fresh = ensureContext();
-            if (fresh) { fresh.resume?.().catch?.(() => {}); kickOutput(fresh); needsKick = false; }
+            if (shared === target) rebuildContext(true);
           });
         }
-      } catch {}
+      } catch {
+        rebuildContext(true);
+      }
       return;
     }
     if (shared.state === 'suspended' || shared.state === 'interrupted') {
+      if (fromGesture) kickOutput(shared);
       try {
-        const p = shared.resume();
+        const target = shared;
+        const p = target.resume();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (fromGesture && shared && shared.state === 'running') {
-              kickOutput(shared);
-              needsKick = false;
+            if (shared !== target) return;
+            if (target.state === 'running') {
+              if (fromGesture || needsKick) {
+                kickOutput(target);
+                needsKick = false;
+              }
+            } else if (fromGesture && target.state === 'interrupted') {
+              rebuildContext(true);
             }
           }).catch(() => {});
         }
@@ -123,7 +159,25 @@
         if (!ctx) return undefined;
         if (prop === 'resume') {
           return () => {
-            try { return ctx.resume(); } catch { return Promise.resolve(); }
+            try {
+              const target = ctx;
+              const p = target.resume();
+              if (p && typeof p.then === 'function') {
+                return p.then(() => {
+                  if (shared === target && target.state === 'interrupted') {
+                    rebuildContext(false);
+                  } else if (shared === target && target.state === 'running' && needsKick) {
+                    kickOutput(target);
+                    needsKick = false;
+                  }
+                }).catch(() => {
+                  if (shared === target && target.state === 'interrupted') rebuildContext(false);
+                });
+              }
+              return Promise.resolve();
+            } catch {
+              return Promise.resolve();
+            }
           };
         }
         const val = ctx[prop];

@@ -45,7 +45,7 @@ class MainViewController: CAPBridgeViewController {
 class DmOrientationPlugin: CAPPlugin, CAPBridgedPlugin {
     let identifier = "DmOrientationPlugin"
     let jsName = "DmOrientation"
-    let pluginMethods = [CAPPluginMethod(name: "setLandscape", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "setLandscape", returnType: CAPPluginReturnPromise)]
 
     @objc func setLandscape(_ call: CAPPluginCall) {
         let enabled = call.getBool("enabled") ?? false
@@ -60,7 +60,7 @@ class DmOrientationPlugin: CAPPlugin, CAPBridgedPlugin {
 class DmPdfExportPlugin: CAPPlugin, CAPBridgedPlugin, UIDocumentPickerDelegate {
     let identifier = "DmPdfExportPlugin"
     let jsName = "DmPdfExport"
-    let pluginMethods = [CAPPluginMethod(name: "saveDocument", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "saveDocument", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise), CAPPluginMethod(name: "saveImage", returnType: CAPPluginReturnPromise)]
     private var pending: (call: CAPPluginCall, directory: URL)?
 
     @objc func save(_ call: CAPPluginCall) { exportFile(call, image: false) }

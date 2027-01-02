@@ -105,42 +105,51 @@ document.addEventListener('keydown',primeLevelSound,true);
 function levelSound(kind){
  if(!levelSoundAllowed())return false;
  primeLevelSound();
- const audio=levelSoundContext;if(!audio||audio.state!=='running')return false;
- const fly=kind==='fly';
- // Bright but brief nonverbal flight: a soft rising whoosh under a five-note chime.
- // Browsers may decline autoplay; never force audio or bypass mute controls.
- const notes=fly?[392,523.25,659.25,783.99,1046.5]:
-  kind==='number'?[523.25,783.99,1046.5]:
-  [659.25,880];
- const gap=fly?.11:kind==='number'?.087:.055;
- const volume=fly?.075:kind==='unlock'?.026:.036;
+ const audio=levelSoundContext;if(!audio)return false;
+ const render=()=>{
+  if(!levelSoundAllowed()||!audio||audio.state!=='running')return false;
+  const fly=kind==='fly';
+  // Bright but brief nonverbal flight: a soft rising whoosh under a five-note chime.
+  // Browsers may decline autoplay; never force audio or bypass mute controls.
+  const notes=fly?[392,523.25,659.25,783.99,1046.5]:
+   kind==='number'?[523.25,783.99,1046.5]:
+   [659.25,880];
+  const gap=fly?.11:kind==='number'?.087:.055;
+  const volume=fly?.075:kind==='unlock'?.026:.036;
+  try{
+   const now=audio.currentTime;
+   if(fly){
+    const swoosh=audio.createOscillator(),envelope=audio.createGain();
+    swoosh.type='triangle';
+    swoosh.frequency.setValueAtTime(170,now);
+    swoosh.frequency.exponentialRampToValueAtTime?.(610,now+.5);
+    envelope.gain.setValueAtTime(.0001,now);
+    envelope.gain.exponentialRampToValueAtTime(.046,now+.07);
+    envelope.gain.exponentialRampToValueAtTime(.0001,now+.53);
+    swoosh.connect(envelope);envelope.connect(audio.destination);
+    swoosh.start(now);swoosh.stop(now+.55);
+    swoosh.onended=()=>{try{swoosh.disconnect();envelope.disconnect();}catch{}};
+   }
+   notes.forEach((hz,i)=>{
+    const osc=audio.createOscillator(),gain=audio.createGain(),t=now+i*gap;
+    osc.type=fly?'triangle':'sine';
+    osc.frequency.setValueAtTime(hz,t);
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(volume,t+.02);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+(fly?.24:.15));
+    osc.connect(gain);gain.connect(audio.destination);
+    osc.start(t);osc.stop(t+(fly?.26:.17));
+    osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch{}};
+   });
+   return true;
+  }catch{return false;} // audio must never block reward flow
+ };
+ if(audio.state==='running')return render();
+ const started=Date.now();
  try{
-  const now=audio.currentTime;
-  if(fly){
-   const swoosh=audio.createOscillator(),envelope=audio.createGain();
-   swoosh.type='triangle';
-   swoosh.frequency.setValueAtTime(170,now);
-   swoosh.frequency.exponentialRampToValueAtTime?.(610,now+.5);
-   envelope.gain.setValueAtTime(.0001,now);
-   envelope.gain.exponentialRampToValueAtTime(.046,now+.07);
-   envelope.gain.exponentialRampToValueAtTime(.0001,now+.53);
-   swoosh.connect(envelope);envelope.connect(audio.destination);
-   swoosh.start(now);swoosh.stop(now+.55);
-   swoosh.onended=()=>{try{swoosh.disconnect();envelope.disconnect();}catch{}};
-  }
-  notes.forEach((hz,i)=>{
-   const osc=audio.createOscillator(),gain=audio.createGain(),t=now+i*gap;
-   osc.type=fly?'triangle':'sine';
-   osc.frequency.setValueAtTime(hz,t);
-   gain.gain.setValueAtTime(.0001,t);
-   gain.gain.exponentialRampToValueAtTime(volume,t+.02);
-   gain.gain.exponentialRampToValueAtTime(.0001,t+(fly?.24:.15));
-   osc.connect(gain);gain.connect(audio.destination);
-   osc.start(t);osc.stop(t+(fly?.26:.17));
-   osc.onended=()=>{try{osc.disconnect();gain.disconnect();}catch{}};
-  });
-  return true;
- }catch{return false;} // audio must never block reward flow
+  void Promise.resolve(audio.resume()).then(()=>{if(Date.now()-started<700)render();}).catch(()=>{});
+ }catch{}
+ return false;
 }
 function playLevelEnergy(el,reward,close,later,reduced){
  el.className='dm-level-up dm-level-energy';
@@ -387,19 +396,25 @@ window.dmOtomatikAkisAc=function(parkuraDon){if(!student()||allowed('akis'))retu
 const progressOpen=()=>{const b=document.getElementById('dmLevelBadge');if(b)b.onclick=panel;window.dmProgressPanel=Object.assign(window.dmProgressPanel||{},{open:panel});};
 const originalFetch=window.fetch;window.fetch=async function(url,opt){const owner=who(),r=await originalFetch.apply(this,arguments);if(opt?.body&&typeof opt.body==='string'&&opt.body.includes('"dersTestSonucKaydet"')&&r.ok){r.clone().json().then(d=>{if(owner!==who())return;if(d.eklenenEnerji>0){window.headerEnerjiGoster?.(d.enerjiKalan,d.enerjiMax);toast('📘 İlk başarılı ders: +'+d.eklenenEnerji+' enerji');}refresh(true);}).catch(()=>{});}return r;};
 const gamePlaying=()=>document.documentElement.classList.contains('dm-game-playing');
-setInterval(()=>{if(document.hidden||gamePlaying())return;install();progressOpen();const name=ready()?who():'';if(name!==actor){leagueData=[];document.getElementById('dmLevelUp')?.remove();document.getElementById('dmChestPanel')?.remove();actor=name;status=null;lastRefresh=0;baseline=name?level():0;pending=null;milestone=null;resumeAt=0;levelEnergy=null;energyChecked=0;}const key=[name,level(),status?.feed,JSON.stringify(status?.lessons||{}),!!window.dmPapiTour?.preview()].join('|');if(key!==paintKey){paintKey=key;queuePaint();}if(!name)return;refresh();const now=level();if([5,10,14].includes(now)){const k='dm_store_hint:'+actor+':'+now;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');toast('🪙 Altınların birikiyor! Mağazadaki başlangıç ürünlerini şimdi keşfedebilirsin.');}}if(now>baseline){pending={from:pending?.from??baseline,to:now};baseline=now;refresh(true);}if((pending||milestone)&&!document.getElementById('bdRozetKutlama')&&!window.dmGraduationBusy?.()&&!legendsActive()&&performance.now()>=resumeAt&&!window.dmPapiJourney?.active?.()&&!window.dmPapiNotices?.blocked()&&!document.hidden&&!document.getElementById('dmLevelUp')&&!Array.from(document.querySelectorAll('#genelSonucOverlay,#dmGoalAnnouncement,#dmWeeklyPanel')).some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')){
+setInterval(()=>{if(document.hidden||gamePlaying())return;install();progressOpen();const name=ready()?who():'';if(name!==actor){leagueData=[];document.getElementById('dmLevelUp')?.remove();document.getElementById('dmChestPanel')?.remove();actor=name;status=null;lastRefresh=0;baseline=name?level():0;pending=null;milestone=null;resumeAt=0;levelEnergy=null;energyChecked=0;}const key=[name,level(),status?.feed,JSON.stringify(status?.lessons||{}),!!window.dmPapiTour?.preview()].join('|');if(key!==paintKey){paintKey=key;queuePaint();}if(!name)return;refresh();const now=level();if([5,10,14].includes(now)){const k='dm_store_hint:'+actor+':'+now;if(!localStorage.getItem(k)){localStorage.setItem(k,'1');toast('🪙 Altınların birikiyor! Mağazadaki başlangıç ürünlerini şimdi keşfedebilirsin.');}}if(now>baseline){pending={from:pending?.from??baseline,to:now};baseline=now;refresh(true);window.dmScreens?.begin?.();}if((pending||milestone)&&!document.getElementById('bdRozetKutlama')&&!window.dmGraduationBusy?.()&&!legendsActive()&&performance.now()>=resumeAt&&!window.dmPapiJourney?.active?.()&&!window.dmPapiNotices?.blocked()&&!document.hidden&&!document.getElementById('dmLevelUp')&&!Array.from(document.querySelectorAll('#genelSonucOverlay,#dmGoalAnnouncement,#dmWeeklyPanel')).some(e=>e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden')){
  // Consume only when the previous ceremony has left the DOM. Keep later XP queued.
  const avatar=milestone, p=pending, account=actor;
  const kind=avatar?'avatar':'level';
  const clear=()=>{if(avatar)milestone=null;else pending=null};
- window.dmScreens.offer(kind,kind,()=>{
+ const show=()=>{
   if(legendsActive()||performance.now()<resumeAt)return;
   if(avatar){
    if(!window.dmLegendsOpen||window.dmLegendsOpen(avatar)===false)return;
    clear();
-  }else{clear();celebrate(p.from,p.to)}
+  }else{
+   celebrate(p.from,p.to);
+   if(document.getElementById('dmLevelUp')||document.getElementById('dmLegendFrame'))clear();
+  }
   return document.getElementById('dmLevelUp')||document.getElementById('dmLegendFrame');
- },clear,()=>actor===account&&(avatar?milestone===avatar:pending===p));
+ };
+ if(window.dmScreens?.offer){
+  window.dmScreens.offer(kind,kind,show,()=>{if(window.dmScreens.interval?.(kind)===Infinity)clear();},()=>actor===account&&(avatar?milestone===avatar:pending===p));
+ }else show();
 }},1000);
 function queuePaint(){if(paintFrame||gamePlaying())return;paintFrame=requestAnimationFrame(()=>{paintFrame=0;if(gamePlaying())return;install();paint();progressOpen();});}
 // Newly mounted controls need a gate once, not a full-document scan every 700 ms.

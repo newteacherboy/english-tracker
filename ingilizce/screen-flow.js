@@ -26,7 +26,7 @@
  }
  function begin(){
   sync();used=0;settle=Date.now()+2400;
-  for(const [key,item] of queue)if(item.kind==='feature'||(award(item.kind)&&!item.inGame)){
+  for(const [key,item] of queue)if(item.kind==='feature'||(award(item.kind)&&!item.inGame&&item.kind!=='level'&&item.kind!=='avatar')){
    queue.delete(key);if(!item.valid||item.valid())item.archive?.();
   }
  }
