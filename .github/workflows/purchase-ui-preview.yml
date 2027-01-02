@@ -1,0 +1,98 @@
+name: DijiMedu purchase UI preview (web renderer)
+on:
+  push:
+    branches: [test/ios-iap-review-capture-20270102]
+    paths: ['.github/workflows/purchase-ui-preview.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Render unmodified DijiMedu purchase components with local test prices
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --quiet playwright pillow
+          mkdir -p review-preview/holiday-splashes
+          for f in dm-satis.js dm-satis.css journey26.js journey26.css student-papi.js papi-mascot.js nav.webp; do
+            if [ -f "ingilizce/$f" ]; then cp "ingilizce/$f" "review-preview/$f"; fi
+          done
+          for p in satis-assets papi-variants-v1 journey26; do cp -R "ingilizce/$p" review-preview/; done
+          cp ingilizce/holiday-splashes/papi-intro.js review-preview/holiday-splashes/
+          cat > review-preview/index.html <<'HTML'
+          <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>DijiMedu - arayüz testi</title>
+          <link id="dm-satis-css" rel="stylesheet" href="dm-satis.css"><link rel="stylesheet" href="journey26.css">
+          <style>html,body{margin:0;min-height:100%;background:#f7f4ff;color:#2d1857;font:800 15px Nunito,system-ui,sans-serif}button{font-family:inherit}</style>
+          </head><body>
+          <script src="papi-mascot.js"></script><script src="holiday-splashes/papi-intro.js"></script><script src="student-papi.js"></script>
+          <script src="fixture.js"></script><script src="dm-satis.js"></script><script src="journey26.js"></script>
+          <script>window.addEventListener('load',()=>{if(new URL(location.href).searchParams.get('screen')==='gold') window.dmJourney26.coins();else window.DMSatis.enerji('paketler');});</script>
+          </body></html>
+          HTML
+          cat > review-preview/fixture.js <<'JS'
+          // Local rendering fixture only; no store transaction or real account.
+          window.aktifOgrenciAdi='review-fixture'; window.yo={altin:1250,premium:false};
+          window.genelEnerjiKalan=42; window.genelEnerjiMax=100;
+          sessionStorage.setItem('ing_ogr_token','local-preview-fixture');
+          localStorage.setItem('ing_token','local-preview-fixture');
+          window.dmAndroidGoldBalance=()=>1250;
+          window.dmAndroidIsTeacher=()=>false;
+          window.dmAndroidPlan={plan:'pro',limits:{energyMax:100,ads:true}};
+          window.dmAndroidWatchReward=async()=>({canceled:true});
+          window.dmAndroidPlacements={rewardEnabled:()=>true,rewardAllowed:()=>true};
+          const prices=['₺19,99','₺49,99','₺99,99'];
+          const catalogue=(kind,sizes)=>sizes.map((n,i)=>({id:'diji_'+kind+'_'+n,price:prices[i]}));
+          const cancel=async()=>({canceled:true});
+          window.dmAndroidBilling={available:true,energyProducts:async()=>catalogue('energy',[20,60,150]),goldProducts:async()=>catalogue('gold',[1000,3000,7500]),buyEnergy:cancel,buyGold:cancel};
+          window.fetch=async(_url,init)=>{let body={};try{body=JSON.parse(init?.body||'{}')}catch{};let result=body.islem==='enerjiDurumuGetir'?{energyMode:true,paidEnergy:0,totalEnergy:42}:body.action==='coinStatus'?{watched:0}:{ok:false};return new Response(JSON.stringify(result),{status:result.ok===false?403:200,headers:{'Content-Type':'application/json'}})};
+          JS
+          cat > review-preview/capture.py <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from PIL import Image
+          import json, threading, http.server, socketserver
+          root=Path(__file__).resolve().parent
+          class Quiet(http.server.SimpleHTTPRequestHandler):
+              def log_message(self,*args): pass
+          handler=lambda *a,**kw:Quiet(*a,directory=str(root),**kw)
+          server=socketserver.TCPServer(('127.0.0.1',0),handler)
+          threading.Thread(target=server.serve_forever,daemon=True).start()
+          output=root.parent/'review-images';output.mkdir(exist_ok=True)
+          with sync_playwright() as p:
+              browser=p.chromium.launch(executable_path=__import__('shutil').which('google-chrome') or __import__('shutil').which('chromium'),headless=True,args=['--no-sandbox'])
+              for screen,name in [('energy','DijiMedu-Enerji-Paketleri.png'),('gold','DijiMedu-Altin-Paketleri.png')]:
+                  context=browser.new_context(viewport={'width':440,'height':956},device_scale_factor=3,is_mobile=True,has_touch=True,locale='tr-TR',reduced_motion='reduce')
+                  page=context.new_page()
+                  errors=[]
+                  page.on('pageerror',lambda e:errors.append(str(e)))
+                  page.route('**/*',lambda route:route.continue_() if route.request.url.startswith(f'http://127.0.0.1:{server.server_address[1]}/') or route.request.url.startswith('data:') else route.abort())
+                  page.goto(f'http://127.0.0.1:{server.server_address[1]}/?screen={screen}')
+                  loc=page.locator('[data-paid-energy-products] button' if screen=='energy' else 'dialog.journey26 .bundle button')
+                  loc.last.wait_for(state='visible',timeout=5000)
+                  page.wait_for_timeout(1000)
+                  print(screen,loc.count(),loc.all_text_contents(),errors)
+                  assert loc.count()==3
+                  assert all(price in text for price,text in zip(['₺19,99','₺49,99','₺99,99'],loc.all_text_contents()))
+                  print('rects', [x.bounding_box() for x in loc.all()])
+                  assert all(x.bounding_box()['y']+x.bounding_box()['height']<=956 for x in loc.all())
+                  page.screenshot(path=str(output/name),animations='disabled')
+                  print(name,Image.open(output/name).size)
+                  context.close()
+              browser.close()
+          server.shutdown()
+          PY
+          if ! command -v google-chrome && ! command -v chromium; then python -m playwright install chromium; fi
+          python review-preview/capture.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DijiMedu-purchase-ui-preview
+          path: review-images/
+          retention-days: 7
