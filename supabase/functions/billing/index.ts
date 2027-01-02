@@ -112,7 +112,7 @@ async function teacherGoogleReady() {
 async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean; pilot?: boolean }, platform?:string, includeTeacherWebPrices = false) {
   const { data: plan, error } = await db.rpc('dm_plan', { actor: acct.id, account_role: acct.role });
   if (error) throw Error('plan_unavailable');
-  const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
+  const limits = acct.role === 'student' ? (await db.rpc('dm_energy_v2_plan_limits', { p_actor: acct.id })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
   const pilot = acct.role === 'teacher' && acct.pilot === true;
