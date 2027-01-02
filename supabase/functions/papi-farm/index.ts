@@ -50,7 +50,12 @@ Deno.serve(async(req)=>{
   if(!maps.includes(state.region))state.region='spring';
   for(const map of maps)if(advanced(map))state.land[map]=true;
   const snapshot={state,revision,premium,maps,now};
-  if(b.op==='load')return out({ok:true,...snapshot});
+  async function farmEntry(){return await db('rpc/dm_farm_energy_entry',{p_actor:actor});}
+  if(b.op==='load'){
+    const entry=await farmEntry();
+    if(!entry.ok)return out({...entry,ok:false,code:'energy',message:'Çiftliğe ilk giriş için 5 enerji gerekli.'},409);
+    return out({ok:true,...snapshot,...(entry.energyMode?{energyMode:true,energy:entry.energy,paidEnergy:entry.paidEnergy}: {})});
+  }
   if(b.op!=='action'||!actions.has(b.action)||!uuid.test(String(b.id||''))||!Number.isSafeInteger(b.revision)||!Number.isInteger(b.index)||b.index<0||b.index>17||!Number.isInteger(b.qty)||b.qty<1||b.qty>1000000||!(b.key===null||typeof b.key==='string'&&b.key.length<=32||Number.isInteger(b.key)))return out({ok:false,message:'Invalid action.'},400);
   const keysets:Record<string,string[]>={buildStructure:['home','barn'],plant:['wheat','carrot','tomato','corn','strawberry'],sell:['wheat','carrot','tomato','corn','strawberry','stone','copper','crystal','egg','milk'],expand:['extension','summer','autumn','winter'],buyAnimal:['chick','hen','cow'],travel:['spring','summer','autumn','winter']};
   if(keysets[b.action]&&!keysets[b.action].includes(b.key)||b.action==='swap'&&(!Number.isInteger(b.key)||b.key<0||b.key>17)||b.action==='mine'&&b.index>2||b.action==='collectAnimal'&&b.index>5)return out({ok:false,message:'Invalid selection.'},400);
@@ -58,6 +63,8 @@ Deno.serve(async(req)=>{
   if(b.revision!==revision)return out({ok:false,...snapshot,message:'Farm updated on another device. Try again.'},409);
   if(['expand','travel'].includes(b.action)&&advanced(b.key)&&!maps.includes(b.key))return out({ok:false,...snapshot,message:'Bu haritayı açmak için paketini yükselt.'},403);
   // Fixed action vocabulary; the client may not submit state, time, coins, entitlement or XP.
+  const entry=await farmEntry();
+  if(!entry.ok)return out({...entry,ok:false,code:'energy',message:'Çiftliğe ilk giriş için 5 enerji gerekli.'},409);
   const previousXp=state.xp;
   const result=F.act(state,b.action,b.index,b.key,now,b.qty);
   if(!result.ok)return out({ok:false,...snapshot,message:result.message},400);
