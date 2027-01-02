@@ -113,6 +113,13 @@
     let k = baglam(); if (!k) return Promise.resolve();
     if (sonGiris.k === k && Date.now() - sonGiris.t < 4000) return Promise.resolve();
     sonGiris = { k, t: Date.now() }; soruSayac = 0;
+    const verifiedRun=window.OC?.aktif?.runId;
+    if(verifiedRun&&window.dmVerifiedGames?.entryEnergy&&k.startsWith('O:')){
+      return window.dmVerifiedGames.entryEnergy(verifiedRun).then(d=>d||enerjiSunucu(-ucret(k))).catch(e=>{
+        if(typeof genelEnerjiBittiGoster==='function'&&/enerji/i.test(e.message||''))genelEnerjiBittiGoster();
+        return {ok:false,status:'error',mesaj:e.message||'Oyun oturumu başlatılamadı.'};
+      });
+    }
     return enerjiSunucu(-ucret(k));
   }
   function soru(n) {

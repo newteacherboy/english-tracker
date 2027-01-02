@@ -20,7 +20,7 @@
   try{
    const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:abort.signal});
    const result=await response.json();
-   if(!response.ok||!result?.ok&&!['early','limit'].includes(result?.code)){
+   if(!response.ok||!result?.ok&&!['early','limit','energy'].includes(result?.code)){
     let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni oyun sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli koşu altının yok.'})[result?.code];
     throw Error(message||'Oyuna bağlanılamadı. Tekrar dene.');
    }
@@ -71,7 +71,8 @@
    const first=await request({op:'status',t:session});
    if(!same())return;
    if(first.code==='early'){upsell(same);return;}
-   if(first.ok&&first.plan==='free'&&first.remaining===0&&window.dmPremiumPlayOffer){window.dmPremiumPlayOffer.open({game:'rush',onReady:()=>{if(same())void open();}});return;}
+   if(first.ok&&first.energyMode===true&&first.remaining===0){window.DMSatis?.enerji?.('papi-rush');return;}
+   if(first.ok&&!first.energyMode&&first.plan==='free'&&first.remaining===0&&window.dmPremiumPlayOffer){window.dmPremiumPlayOffer.open({game:'rush',onReady:()=>{if(same())void open();}});return;}
    let latest=first;
    const d=document.createElement('dialog'),frame=document.createElement('iframe');
    d.className='zz-ski';d.setAttribute('aria-label',title);
@@ -81,12 +82,14 @@
    const valid=()=>same()&&d.open;
    frame.rush={
     owner:user,initial:first,close:()=>d.close(),
-    plans:()=>{if(valid()){d.close();premium('papi-rush-hak');}},
+    plans:()=>{if(valid()){d.close();if(latest.energyMode)window.DMSatis?.enerji?.('papi-rush');else premium('papi-rush-hak');}},
     call:async fields=>{
      if(!valid())throw Error('Oturum değişti.');
      const res=await request({...fields,t:session});
      if(!same())throw Error('Oturum değişti.');
      latest={...latest,...res};
+     if(res.energyMode&&Number.isFinite(res.energy))window.headerEnerjiGoster?.(res.energy,window.genelEnerjiMax);
+     if(res.code==='energy'&&valid()){d.close();window.DMSatis?.enerji?.('papi-rush');throw Error('Oynamak için 15 enerji gerekli.');}
      if(res.yo)window.dmApplyRewardState?.(res.yo,user);
      const {yo,...game}=res;
      return game;
@@ -98,7 +101,7 @@
    frame.src='papi-rush/index.html?v=20261227-rank1';
    d.append(frame);
    mount(d,same,back);
-   window.dmPremiumPlayOffer?.bindFrame(frame,{game:'rush',valid,status:()=>latest,match:b=>b.textContent.trim()==='Premium Pro paketleri',onPlans:()=>{if(valid())d.close();},onReady:async()=>{if(!valid())return;const next=await request({op:'status',t:session});if(valid()){latest=next;frame.rush.initial=next;frame.contentWindow.location.reload();}}});
+   if(!first.energyMode)window.dmPremiumPlayOffer?.bindFrame(frame,{game:'rush',valid,status:()=>latest,match:b=>b.textContent.trim()==='Premium Pro paketleri',onPlans:()=>{if(valid())d.close();},onReady:async()=>{if(!valid())return;const next=await request({op:'status',t:session});if(valid()){latest=next;frame.rush.initial=next;frame.contentWindow.location.reload();}}});
   }catch(e){if(same())toast(e.name==='AbortError'?'Arena bağlantısı zaman aşımına uğradı. Tekrar dene.':e.message);}
   finally{pending=false;controls.forEach(b=>{b.disabled=false;b.removeAttribute('aria-busy');});}
  }

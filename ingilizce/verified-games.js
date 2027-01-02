@@ -31,13 +31,14 @@ async function start(game,runId,scope,words){
  const cls=Number(scope?.classNo||resolved[0]?.sinif||resolved[0]?.class_no||resolved[0]?.[3]);
  const scopedUnits=scope?.units?.map(Number).filter(u=>u>=1)||[];
  const units=[...new Set((scopedUnits.length?scopedUnits:resolved.map(w=>Number(w.unite??w.unit_no??w[4]))).map(Number))].sort((a,b)=>a-b);
- const state={owner:who(),runId,game,events:[...new Map([...pending(who(),runId),...(early.get(runId)||[])].map(e=>[e.eventId,e])).values()],acked:0,slots:[],last:{},payload:{runId,game,classNo:cls,units,...(window.dmSoloLevels?.scope(game)?.soloLevel?{soloLevel:window.dmSoloLevels.scope(game).soloLevel,soloVariant:window.dmSoloLevels.scope(game).soloVariant}:{}),stopNo:scope?.stopNo||0,schoolVersion:scope?.schoolVersion,...(scope?.schoolVersion===9?{routeVisualQuestions:true,...(window.DMUnifiedRoute?.confirmed()?{routeMixVersion:1,...(window.DMUnifiedRoute?.confirmed()?{routeFrontierVersion:1}:{})}:{})}:{}),...(level?{level}:{}),words:words.map(w=>({en:en(w),tr:tr(w)}))}};
+ const state={owner:who(),runId,game,events:[...new Map([...pending(who(),runId),...(early.get(runId)||[])].map(e=>[e.eventId,e])).values()],acked:0,slots:[],last:{},payload:{runId,game,energyV2Client:true,...((scope?.virtualDuelId||window.dmLeagueUI?.nativeEnergyDuelId?.(game))?{virtualDuelId:scope?.virtualDuelId||window.dmLeagueUI.nativeEnergyDuelId(game)}:{}),classNo:cls,units,...(window.dmSoloLevels?.scope(game)?.soloLevel?{soloLevel:window.dmSoloLevels.scope(game).soloLevel,soloVariant:window.dmSoloLevels.scope(game).soloVariant}:{}),stopNo:scope?.stopNo||0,schoolVersion:scope?.schoolVersion,...(scope?.schoolVersion===9?{routeVisualQuestions:true,...(window.DMUnifiedRoute?.confirmed()?{routeMixVersion:1,...(window.DMUnifiedRoute?.confirmed()?{routeFrontierVersion:1}:{})}:{})}:{}),...(level?{level}:{}),words:words.map(w=>({en:en(w),tr:tr(w)}))}};
  runs.set(runId,state);
  if(window.OC?.aktif?.runId===runId)window.OC.aktif.rewardScope={classNo:cls,units,stopNo:scope?.stopNo||0};
  early.delete(runId);const carried=state.events.length;
  // [Kota 28 Eki 2026] Önceki açılıştan kalmış gönderilmemiş cevaplar varsa önce onları gönder, sonra güncel cevapları al.
  const pre=prefetched.get(state.owner+'|'+(scope?.stopNo||0));if(pre?.data.runId===runId){prefetched.delete(state.owner+'|'+scope.stopNo);if(Date.now()-pre.at<=15*60000&&carried===0){state.slots=pre.data.slots;state.inClaim=!!pre.data.answersInClaim;state.ready=Promise.resolve(pre.data);return state.ready;}}
  state.ready=api('verifiedGameStart',state.payload,state.owner).then(async d=>{state.slots=d.slots;state.inClaim=!!d.answersInClaim;
+  if(d.energyMode===true&&Number.isFinite(d.enerjiKalan)){window.genelEnerjiKalan=d.enerjiKalan;window.headerEnerjiGoster?.(d.enerjiKalan,d.enerjiMax);}
   if(carried>0&&state.events.length>state.acked){try{await send(state);if(game==='ba'){const st=await api('verifiedGameStatus',{runId},state.owner);if(st?.answers)d={...d,answers:st.answers};}}catch{}}
   return d;});state.ready.catch(()=>{});
  return state.ready;
@@ -131,5 +132,12 @@ window.fetch=async function(url,opt){
    await flush(b.runId);}}}catch(e){/* Ağ/sunucu hatası veya enerji eksiği: ödül kaybolmasın, sonra tekrar denensin (503). */const kesin=!e.energyEmpty&&[400,403,404,409,410,422].includes(e.status);return new Response(JSON.stringify({ok:false,status:'error',mesaj:e.message}),{status:kesin?409:503,headers:{'Content-Type':'application/json'}});}
  return originalFetch.apply(this,arguments);
 };
-window.dmVerifiedGames={deck,start,record,flush,pendingCount,prefetch,nextRun};
+// Legacy game-entry hooks must not debit a server-charged run again.
+async function entryEnergy(runId){
+ const s=runs.get(runId);
+ if(!s||s.owner!==who()||s.game==='ba')return null;
+ const d=await s.ready;
+ return d?.energyMode===true?{ok:true,status:'success',enerjiKalan:d.enerjiKalan,enerjiMax:d.enerjiMax,eklenen:d.eklenen??-5}:null;
+}
+window.dmVerifiedGames={deck,start,record,flush,pendingCount,prefetch,nextRun,entryEnergy};
 })();

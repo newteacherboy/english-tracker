@@ -23,7 +23,7 @@ public class DmBillingPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "manage", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise)
     ]
-    private static let gold = ["diji_gold_1000","diji_gold_3000","diji_gold_7500"]
+    private static let gold = ["diji_gold_1000","diji_gold_3000","diji_gold_7500","diji_energy_20","diji_energy_60","diji_energy_150"]
     private static let periods = ["aylik", "yillik"]
     private var updates: Task<Void, Never>?
 

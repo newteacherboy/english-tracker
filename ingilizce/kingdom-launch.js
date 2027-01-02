@@ -20,7 +20,7 @@
   try{
    const response=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store',signal:abort.signal});
    const result=await response.json();
-   if(!response.ok||!result?.ok&&!['early','premium'].includes(result?.code)){
+   if(!response.ok||!result?.ok&&!['early','premium','energy'].includes(result?.code)){
     let message=({account:'Kişisel öğrenci hesabına tekrar giriş yap.',closed:'Bu tur kapanmış. Haritadan yeni bir tur başlat.',verification:'Tur doğrulanamadı. Lütfen yeniden dene.',upgrade:'Yeni oyun sürümü hazır. Uygulamayı yenileyip tekrar aç.',funds:'Yeterli koşu altının yok.'})[result?.code];
     throw Error(message||'Oyuna bağlanılamadı. Tekrar dene.');
    }
@@ -60,10 +60,12 @@
   const controls=document.querySelectorAll('.zz-launch button');
   pending=true;controls.forEach(b=>{b.disabled=true;b.setAttribute('aria-busy','true');});
   try{
-   const first=await request({op:'open',t:session});
+   const first=await request({op:'open',t:session,requestId:crypto.randomUUID()});
    if(!same())return;
-   if(first.code==='early'){toast('25 Ocak 2027 saat 14.00’te Premium Pro üyelerine açılacak.');return;}
+   if(first.code==='early'){toast('25 Ocak 2027 saat 14.00’te açılacak.');return;}
    if(first.code==='premium'){premium();return;}
+   if(first.code==='energy'){window.DMSatis?.enerji?.('papi-kingdom');return;}
+   if(first.energyMode&&Number.isFinite(first.energy))window.headerEnerjiGoster?.(first.energy,window.genelEnerjiMax);
    if(!first.ok||!first.game)throw Error('Oyun yüklenemedi.');
    const d=document.createElement('dialog'),frame=document.createElement('iframe');
    d.className='zz-ski';d.setAttribute('aria-label',title);
@@ -71,12 +73,16 @@
    frame.dataset.safeTop=getComputedStyle(document.documentElement).getPropertyValue('--dm-ios-top-safe').trim();
    const back=()=>{if(!frame.contentWindow?.dmKingdomBack)d.close();else frame.contentWindow.dmKingdomBack();};
    const valid=()=>same()&&d.open;
+   let startRequest=null;
    frame.kingdom={
     initial:{run:first.run,stage:first.stage},close:()=>d.close(),
     call:async fields=>{
      if(!valid())throw Error('Oturum değişti.');
-     const res=await request({...fields,t:session});
+     const res=await request({...fields,t:session,...(fields.op==='start'?{requestId:fields.requestId||(startRequest ||= crypto.randomUUID())}: {})});
+     if(res.code==='energy'){d.close();window.DMSatis?.enerji?.('papi-kingdom');throw Error('Oynamak için 15 enerji gerekli.');}
+     if(res.energyMode&&Number.isFinite(res.energy))window.headerEnerjiGoster?.(res.energy,window.genelEnerjiMax);
      if(!res.ok){if(res.code==='premium')d.close();throw Error('Oyun erişimi kapandı.');}
+     if(res.ok&&fields.op==='start')startRequest=null;
      if(!valid())throw Error('Oturum değişti.');
      if(res.yo)window.dmApplyRewardState?.(res.yo,user);
      const {yo,...game}=res;
@@ -97,7 +103,7 @@
   el.className='papi-farm-launch launch-exclusive zz-launch';
   el.dataset.ggSource='papi-kingdom';
   el.setAttribute('role','group');el.setAttribute('aria-label',title);
-  el.innerHTML='<img src="'+cover+'" loading="lazy" decoding="async" alt=""><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">PREMIUM PRO</span><strong>'+title+'</strong><span class="farm-launch-caption"></span>'+markup()+'<span class="launch-cta-row"><button type="button"></button></span></span>';
+  el.innerHTML='<img src="'+cover+'" loading="lazy" decoding="async" alt=""><span class="farm-launch-shade"></span><span class="farm-launch-copy"><span class="farm-launch-tag">'+(window.dmAndroidPlan?.limits?.energyMode?'15 ENERJİ':'PREMIUM PRO')+'</span><strong>'+title+'</strong><span class="farm-launch-caption"></span>'+markup()+'<span class="launch-cta-row"><button type="button"></button></span></span>';
   const cta=el.querySelector('button'),caption=el.querySelector('.farm-launch-caption');
   const update=()=>{
    const remaining=Math.max(0,Math.ceil((launch-now())/1000));
@@ -106,7 +112,7 @@
    el.dataset.playable=String(!remaining);
    cta.className='farm-launch-play';
    cta.textContent=remaining?'25 Ocak · 14.00':'Oyna';
-   caption.textContent=remaining?'Sadece Premium Pro · Açılışa kalan süre':'Premium Pro · 50 bölümde 10 mührü kurtar!';
+   caption.textContent=remaining?'Açılışa kalan süre':window.dmAndroidPlan?.limits?.energyMode?'15 enerji · 50 bölümde 10 mührü kurtar!':'Premium Pro · 50 bölümde 10 mührü kurtar!';
   };
   cta.onclick=open;update();
   queueMicrotask(()=>{

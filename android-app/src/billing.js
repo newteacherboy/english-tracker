@@ -34,20 +34,26 @@ export function createBilling({ plugin, store = 'google', win, endpoint }) {
       .catch(() => { loadingProducts = null; return []; });
     return loadingProducts;
   }
-  const ids=['diji_gold_1000','diji_gold_3000','diji_gold_7500'];
-  async function goldProducts(){
+  const goldIds=['diji_gold_1000','diji_gold_3000','diji_gold_7500'];
+  const energyIds=['diji_energy_20','diji_energy_60','diji_energy_150'];
+  const ids=[...goldIds,...energyIds];
+  async function consumableProducts(packIds,energy=false){
     if (!token()) return [];
     const session=token(), fresh=await call({action:'status'});
-    if(session!==token()||fresh.role!=='student'||!fresh.canBuy||!fresh.accountRef)return [];
-    const {products=[]}=await plugin.getProducts({coins:true,ids});
-    return products.filter(p=>ids.includes(p.id)&&p.price);
+    if(session!==token()||fresh.role!=='student'||!fresh.canBuy||!fresh.accountRef||(energy&&!fresh.energySandboxReady))return [];
+    const {products=[]}=await plugin.getProducts({coins:true,ids:packIds});
+    return products.filter(p=>packIds.includes(p.id)&&p.price);
   }
-  async function buyGold(productId){
-    if(busy||!ids.includes(productId))throw Error('Satın alma başlatılamadı.');
+  const goldProducts=()=>consumableProducts(goldIds);
+  const energyProducts=()=>consumableProducts(energyIds,true);
+  const buyGold=productId=>buyConsumable(productId,goldIds,false);
+  const buyEnergy=productId=>buyConsumable(productId,energyIds,true);
+  async function buyConsumable(productId,packIds,energy){
+    if(busy||!packIds.includes(productId))throw Error('Satın alma başlatılamadı.');
     const session=token();busy=true;
     try {
       const fresh=await call({action:'status'});
-      if(token()!==session||!fresh.accountRef||!fresh.canBuy||fresh.role!=='student')throw Error('Öğrenci hesabını kontrol et.');
+      if(token()!==session||!fresh.accountRef||!fresh.canBuy||fresh.role!=='student'||(energy&&!fresh.energySandboxReady))throw Error('Öğrenci hesabını kontrol et.');
       const gate=parentGate();
       if(!gatePassed(gate,win.prompt('Veli onayı · '+gate.question)||''))return {canceled:true};
       const result=await plugin.purchase({productId,basePlanId:'coins',accountRef:fresh.accountRef});
@@ -64,6 +70,7 @@ export function createBilling({ plugin, store = 'google', win, endpoint }) {
       const session=token();
       const r=await call({action:'coinPurchase',provider:store,productId,[apple?'signedTransaction':'purchaseToken']:purchase.purchaseToken});
       if(apple && r.transactionId)await plugin.finishCoins({transactionId:r.transactionId});
+      if(session===token()&&typeof r.paidEnergy==='number')win.dispatchEvent(new win.CustomEvent('dm:paid-energy',{detail:{balance:r.paidEnergy}}));
       if(session===token()&&r.yo){
         win.dmApplyRewardState?.(r.yo,win.dmAndroidStudentName?.());
         win.yoArayuzTazele?.();
@@ -260,5 +267,5 @@ const showcaseCss = `
   }
 
   plugin.addListener?.('purchase', async data => { for (const p of data.purchases || []) { try { await verify(p); } catch {} } render(); });
-  return { available: true, goldProducts, buyGold, open, close, refresh, restore, get status() { return status; }, isOpen: () => !!sheet };
+  return { available: true, goldProducts, buyGold, energyProducts, buyEnergy, open, close, refresh, restore, get status() { return status; }, isOpen: () => !!sheet };
 }

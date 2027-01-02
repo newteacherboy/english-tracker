@@ -942,8 +942,9 @@ async function otomasyonIslem(req: Request, body: any) {
 // [v3.6] ENERJİ: tavan 30, her 15 dakikada +1 (sunucu hesaplar)
 // =====================================================================
 const ENERJI_TAVAN = 25, ENERJI_DOLUM_DK = 15;
+function energyCapacity(s: any) { const cap=Number(s?.energy_max); return Number.isSafeInteger(cap)&&cap>0?cap:ENERJI_TAVAN; }
 async function enerjiYenile(s: any) {
-  const max = Number(ENERJI_TAVAN), simdi = Date.now(), adimMs = ENERJI_DOLUM_DK * 60000;
+  const max = energyCapacity(s), simdi = Date.now(), adimMs = ENERJI_DOLUM_DK * 60000;
   const son = s.energy_updated_at ? Date.parse(s.energy_updated_at) : simdi;
   if (Number(s.energy) >= max) {
     if (!s.energy_updated_at || simdi - son > adimMs) {
@@ -1023,7 +1024,7 @@ async function ekonomiGuncelle(sid: string, fn: (y: any) => any, surumArttir = t
   return { hata: "Şu anda işlem yapılamadı, tekrar dene.", y: {} };
 }
 function dolumBilgi(s: any) {
-  const max = Number(ENERJI_TAVAN);
+  const max = energyCapacity(s);
   if (Number(s.energy) >= max) return { sonrakiDk: 0, sonrakiSn: 0, dolumDk: ENERJI_DOLUM_DK };
   const son = s.energy_updated_at ? Date.parse(s.energy_updated_at) : Date.now();
   const kalanMs = Math.max(0, son + ENERJI_DOLUM_DK * 60000 - Date.now());
@@ -1927,7 +1928,7 @@ async function handle(req: Request, proxy: any = null) {
       let { data: st } = await supabase.from("students").select("*").eq("id", sid).maybeSingle();
       if (!st) return bulunamadi();
       st = await enerjiYenile(st);
-      const max = Number(ENERJI_TAVAN), once = Number(st.energy || 0);
+      const max = energyCapacity(st), once = Number(st.energy || 0);
       if (once >= max) return hataVer("Enerjin zaten dolu!");
       const { count } = await supabase.from("energy_transactions").select("id", { count: "exact", head: true }).eq("student_id", sid).eq("reason", "satin").gte("created_at", bugunBasi());
       if ((count || 0) >= ENERJI_SATIN_GUNLUK) return hataVer(`Bugün en fazla ${ENERJI_SATIN_GUNLUK} kez enerji alabilirsin. Yarın yine gel!`);
@@ -2776,7 +2777,10 @@ async function handle(req: Request, proxy: any = null) {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     let s = await hedefOgrenci(a, name); if (!s) return bulunamadi();
     s = await enerjiYenile(s);
-    return json({ enerjiKalan: s.energy ?? 0, enerjiMax: s.energy_max ?? ENERJI_TAVAN, ...dolumBilgi(s) });
+    const wallet = await supabase.rpc('dm_energy_v2_status', { p_actor: s.id });
+    const paid = wallet.error ? null : wallet.data;
+    return json({ enerjiKalan: s.energy ?? 0, enerjiMax: s.energy_max ?? ENERJI_TAVAN, ...dolumBilgi(s),
+      ...(paid && (paid.energyMode === true || Number(paid.paidEnergy) > 0) ? { energyMode: paid.energyMode === true, regularEnergy: Number(paid.regularEnergy), paidEnergy: Number(paid.paidEnergy), totalEnergy: Number(paid.regularEnergy) + Number(paid.paidEnergy) } : {}) });
   }
   if (op === "enerjiDegistir") {
     const name = String(body.ogrenci || ""); const deny = await requireStudent(a, name); if (deny) return deny;
@@ -2804,7 +2808,7 @@ async function handle(req: Request, proxy: any = null) {
     const IZINLI_SEBEP = ["gunluk", "satin", "ders", "hediye"];
     const sebepHam = String(body.sebep || (bool(body.hediye) ? "hediye" : (fark < 0 ? "oyun" : ""))).toLowerCase().slice(0, 20);
     const sebep = fark > 0 && !IZINLI_SEBEP.includes(sebepHam) ? "diger" : sebepHam;
-    const max = Number(ENERJI_TAVAN);
+    const max = energyCapacity(s);
     let tavan = max, mesaj = "";
     /* [v3.6] Öğrenci enerjiyi sadece tanımlı yollardan kazanabilir; her yolun kendi günlük sınırı var */
     if (a.role === "student" && fark > 0) {

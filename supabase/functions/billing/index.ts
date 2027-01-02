@@ -10,6 +10,7 @@ import { PACKAGE_NAME, PRODUCTS, teacherSale, teacherTurkeyPrices, productsFor, 
 import { AD_DEFAULTS, normalizeAdSettings } from './ad-settings.mjs';
 import { BUNDLE_ID, verifyAppleJws, interpretApple, appleTokenFor } from './apple.mjs';
 import { purchasePlanFor } from './purchase-plan.mjs';
+import { consumable, canVerifyConsumable, replayMatches } from './consumables.mjs';
 
 const key = JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS') || '{}').default || Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const db = createClient(Deno.env.get('SUPABASE_URL')!, key!, { auth: { persistSession: false, autoRefreshToken: false } });
@@ -111,7 +112,7 @@ async function teacherGoogleReady() {
 async function status(acct: { role: string; id: string; canBuy: boolean; sandboxOnly?: boolean; pilot?: boolean }, platform?:string, includeTeacherWebPrices = false) {
   const { data: plan, error } = await db.rpc('dm_plan', { actor: acct.id, account_role: acct.role });
   if (error) throw Error('plan_unavailable');
-  const limits = acct.role === 'student' ? (await db.rpc('dm_plan_limits', { plan })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
+  const limits = acct.role === 'student' ? (await db.rpc('dm_energy_v2_plan_limits', { p_actor: acct.id })).data : TEACHER_LIMITS[plan] || TEACHER_LIMITS.free;
   const { data: ent, error: entitlementError } = await db.from('dm_entitlements').select('product_key,valid_until,provider').eq('account_id', acct.id).eq('account_role', acct.role).eq('state', 'active');
   if (entitlementError) throw Error('entitlements_unavailable');
   const pilot = acct.role === 'teacher' && acct.pilot === true;
@@ -125,6 +126,7 @@ async function status(acct: { role: string; id: string; canBuy: boolean; sandbox
     purchasePlan,
     limits,
     canBuy: acct.canBuy,
+    energySandboxReady: acct.role==='student' && acct.canBuy && acct.sandboxOnly===true && Deno.env.get('DM_PAID_ENERGY_SANDBOX')==='1',
     accountRef: acct.canBuy ? await accountRef(acct.role, acct.id) : null,
     products: productsFor(acct.role),
     ...(acct.role === 'teacher' && platform === 'web' && includeTeacherWebPrices ? { teacherWebPrices: await teacherWebPrices() } : {}),
@@ -275,7 +277,8 @@ Deno.serve(async req => {
         return error ? reply({ok:false},503) : reply(data);
       }
       const sku=String(body.productId||'');
-      if(!['diji_gold_1000','diji_gold_3000','diji_gold_7500'].includes(sku))return reply({ok:false},400);
+      const pack=consumable(sku);
+      if(!pack || !canVerifyConsumable(sku,{sandboxOnly:acct.sandboxOnly===true,energySandboxEnabled:Deno.env.get('DM_PAID_ENERGY_SANDBOX')==='1'}))return reply({ok:false},400);
       const deny=()=>reply({ok:false,mesaj:'Bu satın alma doğrulanamadı.'},403);
       let receipt:string, consume='', headers:Record<string,string>={};
       if(body.provider==='apple'){
@@ -299,9 +302,13 @@ Deno.serve(async req => {
            tx.obfuscatedExternalAccountId!==await accountRef(acct.role,acct.id))return deny();
         receipt=await tokenKey(token);
         if(tx.consumptionState===0)consume=url+':consume';
-        else return deny();
+        else if(tx.consumptionState===1) {
+          const {data:prior,error:priorError}=await db.from('dm_coin_receipts').select('owner_id,sku').eq('provider','google').eq('receipt',receipt).maybeSingle();
+          if(priorError)return reply({ok:false,mesaj:'Ödeme kontrolü bekliyor.'},503);
+          if(!replayMatches(prior,{actor:acct.id,sku}))return deny();
+        } else return deny();
       } else return deny();
-      const {data,error}=await db.rpc('dm_coin_credit',{p_actor:acct.id,p_receipt:receipt,p_sku:sku,p_provider:body.provider});
+      const {data,error}=await db.rpc(pack.kind==='energy'?'dm_paid_energy_credit':'dm_coin_credit',{p_actor:acct.id,p_receipt:receipt,p_sku:sku,p_provider:body.provider});
       if(error||!data?.ok)return reply({ok:false,mesaj:'Ödeme bekliyor. Tekrar kontrol edilecek.'},503);
       if(consume) {
         const done=await fetch(consume,{method:'POST',headers,signal:AbortSignal.timeout(8000)}).catch(()=>null);

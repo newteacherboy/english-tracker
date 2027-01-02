@@ -128,7 +128,7 @@ public class DmBillingPlugin extends Plugin implements PurchasesUpdatedListener 
             if (offerToken == null || o.getOfferId() != null) offerToken = o.getOfferToken();
         }
         boolean coins = BillingClient.ProductType.INAPP.equals(pd.getProductType());
-        if (coins && !productId.matches("diji_gold_(1000|3000|7500)")) { call.reject("Geçersiz paket.");return; }
+        if (coins && !productId.matches("diji_(gold_(1000|3000|7500)|energy_(20|60|150))")) { call.reject("Geçersiz paket.");return; }
         if (coins && pd.getOneTimePurchaseOfferDetails()!=null) offerToken=pd.getOneTimePurchaseOfferDetails().getOfferToken();
         if (!coins && offerToken == null) { call.reject("Bu plan şu an satışta değil."); return; }
         List<BillingFlowParams.ProductDetailsParams> list = new ArrayList<>();
