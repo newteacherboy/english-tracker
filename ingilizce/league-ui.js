@@ -256,13 +256,14 @@ async function openVirtualInfo(bot){
   if(!duelContext||duelContext.bot.id!==bot.id||duelContext.owner!==who())return;
   if(!status.ok)throw Error(status.message||'Düello bilgileri alınamadı.');
   duelContext.status=status;
+  if(status.energyMode){const f=m.querySelector('.dm-lig-duel-free');if(f)f.textContent='⚡ Papi düellosu 5 enerji · Galibiyet 200 XP';duelMessage(status.allowed?'Enerjinle düello oynayabilirsin.':'Düello için 5 enerji gerekli.');return;}
   duelMessage(status.freeRemaining>0?'Ücretsiz düello hakkın: '+status.freeRemaining+'/2':status.allowed?'Ücretsiz hakların tamamlandı. Mevcut planınla devam edebilirsin.':'Ücretsiz hakların tamamlandı. Yeni düellolar için paketleri inceleyebilirsin.');
  }catch(e){duelMessage(e.message||'Haklar kontrol edilemedi.');}
 }
 function openVirtualGames(bot){
  if(!duelContext||duelContext.owner!==who())return;
- if(duelContext.status&&!duelContext.status.allowed)return showDuelPlans();
- const available=duelGames.filter(g=>accessLevel()>=g.min&&window.dmProgression?.allowed?.(g.gate)!==false);
+ if(duelContext.status&&!duelContext.status.allowed){if(duelContext.status.energyMode){closeDuelModal();return window.DMSatis?.enerji?.('papi-duel');}return showDuelPlans();}
+ const available=duelGames.filter(g=>(!duelContext.status?.energyMode||g.key!=='asmaca')&&accessLevel()>=g.min&&window.dmProgression?.allowed?.(g.gate)!==false);
  const content='<div class="dm-lig-duel-hero">'+papiImg+'<h2>Oyununu Seç!</h2><p>'+esc(bot.name)+' seni bekliyor.</p></div>'+
  '<p>Açık tek kişilik oyunlarının kısa düello sürümlerinden birini seç. İki yarışmacının ilerlemesini aynı anda göreceksin.</p>'+
  '<div class="dm-lig-duel-games">'+available.map(g=>'<button type="button" data-virtual-game="'+g.key+'"><b>'+g.icon+' '+esc(g.title)+'</b><small>Düello sürümü</small></button>').join('')+'</div>'+
@@ -448,7 +449,7 @@ async function beginNativeVirtualDuel(bot,key){
   const activeBot=states.weekly.visualRows.find(p=>p.id==='virtual-'+d.botId)||bot;
   const actualGame=d.game||key,actualConfig=nativeGameConfig[actualGame];
   if(!actualConfig)throw Error('Yarım kalan düellonun oyunu bulunamadı.');
-  nativeDuel={owner:who(),bot:activeBot,runId:d.runId,game:actualGame,difficulty:d.difficulty,config:actualConfig,playAt:Date.now(),started:false,finished:false};
+  nativeDuel={owner:who(),bot:activeBot,runId:d.runId,energyMode:d.energyMode===true,game:actualGame,difficulty:d.difficulty,config:actualConfig,playAt:Date.now(),started:false,finished:false};
   closeDuelModal();stopNativeHud();
   const opener=window[nativeDuel.config.opener];
   if(typeof opener!=='function')throw Error('Bu oyun henüz yüklenemedi.');
@@ -614,5 +615,5 @@ async function activeStudents(max=30){
  return real.slice(0,max).map(p=>({name:p.name,xp:Number(p.xp)||0,league:leagues[p.league]?.short||leagues.yerel.short,tier:p.membership_tier||'free'}));
 }
 async function openVirtualById(id){if(/^(?:(?:bot|virtual)[-_:])?(?:[1-9]|10)$/.test(String(id)))openPapiArena();}
-window.dmLeagueUI={closeRankingSheet:closeRankSheet,rankingIcon,embedded:()=>window.maLigHtml(true),setPeriod:period=>{reset();mode=period;selected=null;showRankingAll=false;limit=30;},activeStudents,openVirtualById,refresh:()=>load(true),render,weeklyPreview,openVirtualDirect,openVirtualSelection,openDuelChooser,virtualAvatar,virtualTier,virtualMemberAvatar,refreshWeekly:()=>load(false,'weekly'),openWeekly:()=>{mode='weekly';selected=null;limit=30;window.maSekmeSec?.('lig');}};
+window.dmLeagueUI={nativeEnergyDuelId:game=>nativeDuel?.energyMode&&nativeDuel.owner===who()&&!nativeDuel.finished&&nativeDuel.config.score===game?nativeDuel.runId:null,closeRankingSheet:closeRankSheet,rankingIcon,embedded:()=>window.maLigHtml(true),setPeriod:period=>{reset();mode=period;selected=null;showRankingAll=false;limit=30;},activeStudents,openVirtualById,refresh:()=>load(true),render,weeklyPreview,openVirtualDirect,openVirtualSelection,openDuelChooser,virtualAvatar,virtualTier,virtualMemberAvatar,refreshWeekly:()=>load(false,'weekly'),openWeekly:()=>{mode='weekly';selected=null;limit=30;window.maSekmeSec?.('lig');}};
 })();
