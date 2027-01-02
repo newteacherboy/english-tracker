@@ -8,8 +8,8 @@ permissions:
   contents: read
 jobs:
   review-capture:
-    runs-on: macos-15
-    timeout-minutes: 35
+    runs-on: macos-26
+    timeout-minutes: 17
     env:
       DM_PRODUCTION_ADS: '0'
     steps:
@@ -18,14 +18,16 @@ jobs:
         with:
           node-version: '24'
       - name: Select Xcode and prepare simulator
+        timeout-minutes: 2
         shell: bash
         run: |
           set -euo pipefail
           sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
           xcodebuild -version
-          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=[x for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for x in v]; pref=["iPhone 17 Pro Max","iPhone 16 Pro Max","iPhone 15 Pro Max"]; print(next(x["udid"] for n in pref for x in d if x["name"]==n))')
+          # Use the newest available iOS runtime. Let xcodebuild boot the simulator itself.
+          DEVICE=$(python3 -c 'import json,subprocess,re; v=json.loads(subprocess.check_output(["xcrun","simctl","list","devices","available","-j"],timeout=40))["devices"]; ks=sorted([k for k in v if "iOS" in k],key=lambda k:[int(n) for n in re.findall(r"\d+",k)],reverse=True); d=[x for k in ks for x in v[k]]; pref=["iPhone 17 Pro Max","iPhone 16 Pro Max","iPhone 15 Pro Max"]; print(next(x["udid"] for k in ks for n in pref for x in v[k] if x["name"]==n))')
           echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
-          xcrun simctl boot "$DEVICE" || true
+          echo "Selected simulator: $DEVICE"
       - name: Prepare isolated review fixture using application source
         shell: bash
         run: |
@@ -195,13 +197,16 @@ jobs:
           scheme.save_as('App.xcodeproj', 'StoreReview', true)
           RUBY
       - name: Run simulator screenshot test
+        timeout-minutes: 10
         shell: bash
         working-directory: ios-app/ios/App
         run: |
           set -euo pipefail
-          xcrun simctl bootstatus "$DEVICE" -b
-          xcrun simctl status_bar "$DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
-          xcodebuild -project App.xcodeproj -scheme StoreReview -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/review-capture.xcresult" CODE_SIGNING_ALLOWED=NO test | tee "$RUNNER_TEMP/review-build.log" | tail -80
+          # No blocking simctl bootstatus. Separate build from run for reliable diagnostics.
+          echo "Building test runner before booting simulator"
+          xcodebuild -project App.xcodeproj -scheme StoreReview -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -destination-timeout 60 -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/review-derived" CODE_SIGNING_ALLOWED=NO build-for-testing 2>&1 | tee "$RUNNER_TEMP/review-build.log"
+          echo "Build completed; starting simulator and test"
+          xcodebuild -project App.xcodeproj -scheme StoreReview -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -destination-timeout 60 -parallel-testing-enabled NO -derivedDataPath "$RUNNER_TEMP/review-derived" -resultBundlePath "$RUNNER_TEMP/review-capture.xcresult" CODE_SIGNING_ALLOWED=NO test-without-building 2>&1 | tee -a "$RUNNER_TEMP/review-build.log"
       - name: Export real simulator captures for inspection
         if: always()
         shell: bash
