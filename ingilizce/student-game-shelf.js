@@ -366,7 +366,7 @@
    if(el.dataset.value===label)continue;
    el.dataset.value=label;
    if(label)el.textContent=label;else el.innerHTML=svg('clock');
-   el.setAttribute('aria-label',label?'Kalan hak: '+label:'Günlük hak oyunda kontrol edilir');
+   el.setAttribute('aria-label',energyMode()?(label||'Enerji'):(label?'Kalan hak: '+label:'Günlük hak oyunda kontrol edilir'));
   }
  }
  function bucket(item){
@@ -374,13 +374,15 @@
    return item.category===2?2:item.category===3?3:4;
  }
  function draw(){
+  const premiumLabel=$('.filters [data-filter="2"]');if(premiumLabel)premiumLabel.textContent=energyMode()?'15 Enerji':'Günlük';
+  const cat=$('#category');if(cat){cat.options[1].text=energyMode()?'5 Enerji':categories[1];cat.options[2].text=energyMode()?'15 Enerji':categories[2];}
   const fragment=document.createDocumentFragment(),focused=root.activeElement?.dataset.game;
   const scrollPositions=new Map([...cards.querySelectorAll('.shelf')].map(el=>[el.className,el.querySelector('.tiles').scrollLeft]));
   const items=visible();
   const lists=groups.map(()=>[]);
   for(const item of items){lists[bucket(item)].push(item);if(item.category!==4&&recent.includes(item.id))lists[0].push(item)}
   // Keep the four shelves compact when only one or two free titles remain.
-  const shared=!filter&&lists[4].length>0&&lists[4].length<=2&&lists[2].length>0;
+  const shared=!energyMode()&&!filter&&lists[4].length>0&&lists[4].length<=2&&lists[2].length>0;
   if(shared)lists[2].push(...lists[4].splice(0));
   if(!sortOrder)lists[0].sort((a,b)=>recent.indexOf(a.id)-recent.indexOf(b.id));
   if(expanded>=0&&!lists[expanded].length)expanded=-1;
@@ -565,7 +567,7 @@
   if(!active){tab.dataset.shelfB='';cards.classList.add('enter');setTopChrome(true);fit()}
   if(!quotaTimer)quotaTimer=setInterval(()=>{if(active&&!document.hidden){updateQuota();paintRights()}},60000);
   updateQuota();
-  const signature=JSON.stringify([plan(),cards.clientWidth,mount.clientHeight,recent,...collection.map(x=>[x.id,x.art,x.category,x.early,x.lock,x.title])]);
+  const signature=JSON.stringify([energyMode(),plan(),cards.clientWidth,mount.clientHeight,recent,...collection.map(x=>[x.id,x.art,x.category,x.early,x.lock,x.title])]);
   if(last!==signature){draw();last=signature}else paintRights()
   if(dialog.open){const item=collection.find(x=>x.id===selection);if(item)detail(item);else dialog.close()}
   if(!active){tab.dataset.shelfB='';active=true;tab.scrollTop=0;cards.scrollTop=0}
