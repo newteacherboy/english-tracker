@@ -1,0 +1,220 @@
+name: iOS purchase review capture (simulator only)
+on:
+  push:
+    branches: [test/ios-iap-review-capture-20270102]
+    paths: ['.github/workflows/ios-review-capture.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  review-capture:
+    runs-on: macos-15
+    timeout-minutes: 35
+    env:
+      DM_PRODUCTION_ADS: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Select Xcode and prepare simulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          xcodebuild -version
+          DEVICE=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=[x for k,v in json.load(sys.stdin)["devices"].items() if "iOS" in k for x in v]; pref=["iPhone 17 Pro Max","iPhone 16 Pro Max","iPhone 15 Pro Max"]; print(next(x["udid"] for n in pref for x in d if x["name"]==n))')
+          echo "DEVICE=$DEVICE" >> "$GITHUB_ENV"
+          xcrun simctl boot "$DEVICE" || true
+      - name: Prepare isolated review fixture using application source
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Only this temporary checkout is changed. Never ship this fixture.
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          p=Path('ios-app/capacitor.config.json')
+          j=json.loads(p.read_text()); j.pop('server',None)
+          p.write_text(json.dumps(j))
+          PY
+          ROOT="$PWD"
+          mkdir -p ios-app/www/holiday-splashes ios-app/www/fixture
+          for f in dm-satis.js dm-satis.css journey26.js journey26.css student-papi.js papi-mascot.js nav.webp; do
+            if [ -f "ingilizce/$f" ]; then cp "ingilizce/$f" "ios-app/www/$f"; fi
+          done
+          for f in satis-assets papi-variants-v1 journey26; do cp -R "ingilizce/$f" "ios-app/www/"; done
+          cp ingilizce/holiday-splashes/papi-intro.js ios-app/www/holiday-splashes/
+          cat > ios-app/www/index.html <<'HTML'
+          <!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Diji Medu</title>
+          <link rel="stylesheet" href="dm-satis.css"><link rel="stylesheet" href="journey26.css">
+          <style>html,body{margin:0;min-height:100%;background:#f7f4ff;color:#2d1857;font:800 15px Nunito,system-ui,sans-serif}body{padding-top:env(safe-area-inset-top)}#capture-error{margin:20px;color:#8e2525}#capture-error:empty{display:none}</style></head><body>
+          <p id="capture-error" role="alert"></p>
+          <script src="papi-mascot.js"></script><script src="holiday-splashes/papi-intro.js"></script><script src="student-papi.js"></script>
+          <script src="fixture/boot.js"></script><script src="dm-satis.js"></script><script src="journey26.js"></script></body></html>
+          HTML
+          cat > android-app/src/review-capture-fixture.js <<'JS'
+          // Capture-only fixture. Actual app components and actual StoreKit test catalog;
+          // local stand-in for logged-in test account. All remote requests are blocked.
+          import { createBilling } from './billing.js';
+          const w=window, d=document;
+          w.aktifOgrenciAdi='review-fixture'; w.yo={altin:1250,premium:false};
+          w.genelEnerjiKalan=12; w.genelEnerjiMax=50;
+          sessionStorage.setItem('ing_ogr_token','local-review-fixture');
+          localStorage.setItem('ing_token','local-review-fixture');
+          w.dmAndroidGoldBalance=()=>1250;
+          w.dmAndroidIsTeacher=()=>false;
+          w.dmAndroidPlan={plan:'free',limits:{energyMax:50,ads:true}};
+          w.dmAndroidWatchReward=async()=>({canceled:true});
+          w.dmAndroidPlacements={rewardEnabled:()=>true,rewardAllowed:()=>true};
+          const data={
+            status:{ok:true,role:'student',plan:'free',canBuy:true,accountRef:'0123456789abcdef'.repeat(4),energySandboxReady:true,limits:{energyMax:50,ads:true},products:[]},
+            coinStatus:{watched:0}, wallet:{energyMode:true,paidEnergy:0,totalEnergy:12}
+          };
+          w.fetch=async (_url,init)=>{
+            const body=JSON.parse(init?.body||'{}');
+            const result=data[body.action]||(body.islem==='enerjiDurumuGetir'?data.wallet:null);
+            return new Response(JSON.stringify(result||{ok:false}),{status:result?200:403,headers:{'Content-Type':'application/json'}});
+          };
+          const pause=n=>new Promise(r=>setTimeout(r,n));
+          async function capture(){
+            for(let i=0;i<100&&!w.Capacitor?.nativePromise;i++)await pause(150);
+            if(!w.Capacitor?.nativePromise)throw Error('Native Capacitor bridge not available');
+            const plugin={
+              getProducts:opts=>w.Capacitor.nativePromise('DmBilling','getProducts',opts),
+              addListener:()=>Promise.resolve({remove(){}}),
+              purchase:()=>Promise.reject(Error('Purchase disabled in screenshot-only fixture'))
+            };
+            const billing=createBilling({plugin,store:'apple',win:w,endpoint:'/fixture/status'});
+            w.dmAndroidBilling=billing;
+            const gold=w.dmReviewScreen==='gold';
+            const products=await (gold?billing.goldProducts():billing.energyProducts());
+            if(products.length!==3||products.some(p=>!p.price))throw Error('StoreKit did not return all three configured test products: '+JSON.stringify(products));
+            if(gold)await w.dmJourney26.coins();
+            else w.DMSatis.enerji('paketler');
+            await pause(400);
+            // Add invisible accessibility labels only after the original components have rendered real prices.
+            const roots=gold?d.querySelector('dialog.journey26 > div')?.shadowRoot:d;
+            const buttons=[...roots.querySelectorAll(gold?'.bundle button':'[data-paid-energy-products] button')];
+            if(buttons.length!==3||buttons.some(b=>b.disabled||!b.textContent.match(/[\d][.,][\d]/)))throw Error('Original purchase UI did not render the catalog');
+            buttons.forEach((b,i)=>b.setAttribute('aria-label','review-'+(gold?'gold':'energy')+'-'+(i+1)+' '+b.textContent.trim()));
+            if(!gold){
+              const last=buttons[2];
+              if(last.getBoundingClientRect().bottom>innerHeight)last.scrollIntoView({block:'end'});
+            }
+          }
+          w.addEventListener('load',()=>capture().catch(e=>{d.getElementById('capture-error').textContent=String(e);console.error(e)}),{once:true});
+          JS
+          (cd android-app && npm install --no-audit --no-fund && npx esbuild src/review-capture-fixture.js --bundle --format=iife --platform=browser --target=safari15 --outfile="$ROOT/ios-app/www/fixture/boot.js")
+          # Inject launch preference in the same native wrapper, only for this simulator build.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path('ios-app/native/MainViewController.swift')
+          s=p.read_text()
+          anchor='guard let controller = webView?.configuration.userContentController else { return }'
+          assert anchor in s
+          s=s.replace(anchor,anchor+'''
+                  let screen = ProcessInfo.processInfo.environment["DM_REVIEW_SCREEN"] == "gold" ? "gold" : "energy"
+                  controller.addUserScript(WKUserScript(source: "window.dmReviewScreen = '\\(screen)';", injectionTime: .atDocumentStart, forMainFrameOnly: true))
+          ''',1)
+          p.write_text(s)
+          PY
+          (cd ios-app && sh scripts/hazirla.sh)
+      - name: Create local StoreKit catalog and screenshot UI test
+        shell: bash
+        working-directory: ios-app/ios/App
+        run: |
+          set -euo pipefail
+          mkdir -p StoreReviewUITests
+          python3 - <<'PY'
+          from pathlib import Path
+          import json,uuid
+          products=[]
+          for kind, sizes, tr in [('energy',[20,60,150],'enerji'),('gold',[1000,3000,7500],'altın')]:
+            for n, price in zip(sizes,['19.99','49.99','99.99']):
+              name=f'{n} {tr}'
+              products.append(dict(displayPrice=price,familyShareable=False,internalID=str(uuid.uuid4()),localizations=[dict(description=name,displayName=name,locale='tr')],productID=f'diji_{kind}_{n}',referenceName=name,type='Consumable'))
+          config=dict(identifier=str(uuid.uuid4()),nonRenewingSubscriptions=[],products=products,settings=dict(_storefront='TUR',_locale='tr_TR',_failTransactionsEnabled=False),subscriptionGroups=[],version=dict(major=3,minor=0))
+          Path('StoreReviewUITests/Review.storekit').write_text(json.dumps(config,ensure_ascii=False,indent=2))
+          PY
+          cat > StoreReviewUITests/ReviewCapture.swift <<'SWIFT'
+          import XCTest
+          import StoreKitTest
+          final class ReviewCapture: XCTestCase {
+            func testPurchaseScreens() throws {
+              let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "Review", withExtension: "storekit"))
+              let session = try SKTestSession(contentsOf: url)
+              session.resetToDefaultState()
+              session.clearTransactions()
+              session.storefront = "TUR"
+              session.locale = Locale(identifier: "tr_TR")
+              session.disableDialogs = true
+              defer { session.clearTransactions(); session.resetToDefaultState() }
+              let app = XCUIApplication()
+              for screen in ["energy", "gold"] {
+                app.launchEnvironment["DM_REVIEW_SCREEN"] = screen
+                app.launchArguments = ["-AppleLanguages", "(tr)", "-AppleLocale", "tr_TR"]
+                app.launch()
+                let target = app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "review-\(screen)-3")).firstMatch
+                let ready = target.waitForExistence(timeout: 55)
+                if ready { Thread.sleep(forTimeInterval: 2) }
+                let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+                shot.name = ready ? "\(screen)-storekit-catalog" : "\(screen)-diagnostic"
+                shot.lifetime = .keepAlways
+                add(shot)
+                app.terminate()
+                XCTAssertTrue(ready, "Original app did not render all three StoreKit test products for \(screen)")
+              }
+              XCTAssertEqual(session.allTransactions().count, 0, "No transaction should have been created")
+            }
+          }
+          SWIFT
+          ruby -rxcodeproj <<'RUBY'
+          p = Xcodeproj::Project.open('App.xcodeproj')
+          app = p.targets.find { |t| t.name == 'App' }
+          t = p.new_target(:ui_test_bundle, 'StoreReviewUITests', :ios, '16.0')
+          t.add_dependency(app)
+          g = p.main_group.new_group('StoreReviewUITests', 'StoreReviewUITests')
+          src = g.new_file('ReviewCapture.swift')
+          kit = g.new_file('Review.storekit')
+          t.source_build_phase.add_file_reference(src)
+          t.resources_build_phase.add_file_reference(kit)
+          t.build_configurations.each do |c|
+            s = c.build_settings
+            s['PRODUCT_BUNDLE_IDENTIFIER'] = 'com.dijimedu.ingilizce.StoreReviewUITests'
+            s['TEST_TARGET_NAME'] = 'App'
+            s['GENERATE_INFOPLIST_FILE'] = 'YES'
+            s['SWIFT_VERSION'] = '5.0'
+            s['CODE_SIGNING_ALLOWED'] = 'NO'
+          end
+          p.save
+          scheme = Xcodeproj::XCScheme.new
+          scheme.add_build_target(app)
+          scheme.add_test_target(t)
+          scheme.set_launch_target(app)
+          scheme.save_as('App.xcodeproj', 'StoreReview', true)
+          RUBY
+      - name: Run simulator screenshot test
+        shell: bash
+        working-directory: ios-app/ios/App
+        run: |
+          set -euo pipefail
+          xcrun simctl bootstatus "$DEVICE" -b
+          xcrun simctl status_bar "$DEVICE" override --time '9:41' --dataNetwork wifi --wifiMode active --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState unplugged --batteryLevel 100
+          xcodebuild -project App.xcodeproj -scheme StoreReview -configuration Debug -destination "platform=iOS Simulator,id=$DEVICE" -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/review-capture.xcresult" CODE_SIGNING_ALLOWED=NO test | tee "$RUNNER_TEMP/review-build.log" | tail -80
+      - name: Export real simulator captures for inspection
+        if: always()
+        shell: bash
+        run: |
+          mkdir -p review-capture
+          if [ -d "$RUNNER_TEMP/review-capture.xcresult" ]; then
+            xcrun xcresulttool export attachments --path "$RUNNER_TEMP/review-capture.xcresult" --output-path review-capture || true
+          fi
+          if [ -f "$RUNNER_TEMP/review-build.log" ]; then cp "$RUNNER_TEMP/review-build.log" review-capture/; fi
+          printf '%s\n' 'Screenshot-only iOS simulator build. Original application UI, local StoreKit test catalog, isolated account fixture; no live backend or payment verification. Not a production deployment.' > review-capture/README.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iOS-IAP-simulator-capture
+          path: review-capture/
+          retention-days: 7
