@@ -139,15 +139,13 @@ function closeRankSheet(){if(!rankSheet)return;const el=rankSheet;rankSheet=null
 function showRankSheet(title,html,kind='info',origin=document.activeElement){closeRankSheet();const el=document.createElement('section');el.className='r66-layer';el.setAttribute('role','dialog');el.setAttribute('aria-label',title);el.innerHTML='<div class="r66-sheet"><header><h2>'+esc(title)+'</h2><button type="button" data-r66-close aria-label="Kapat">×</button></header><div class="r66-body">'+html+'</div></div>';document.body.append(el);rankSheet=el;rankSheetOrigin=origin;window.dmViewHistory?.track?.(el,{close:closeRankSheet});el.addEventListener('click',e=>{if(e.target===el||e.target.closest('[data-r66-close]'))return closeRankSheet();const p=e.target.closest('[data-lig-person]');if(p){if(p.hasAttribute('data-virtual-rival')){closeRankSheet();return openPapiArena();}return window.dmUserCard?.open?.(p.dataset.ligPerson,p);}if(e.target.closest('[data-r66-prizes]'))return rankPrizes();if(e.target.closest('[data-r66-rules]'))return rankRules();if(e.target.closest('[data-lig-parkur]')){closeRankSheet();return window.dunyaAc?.();}});el.addEventListener('input',e=>{if(e.target.matches('[data-r66-search]')){const q=norm(e.target.value);el.querySelector('.r66-full-list').innerHTML=rankSheetRows.filter(p=>norm(p.name).includes(q)).map(row).join('')||'<p class="r66-empty">Oyuncu bulunamadı.</p>';}});el.querySelector('[data-r66-close]').focus({preventScroll:true});}
 function rankRules(){showRankSheet('Lig kuralları',rankCamp('Zirveye adım adım!','<p>Öğrenerek yarışma XP’si kazan, liglerde ilerle.</p>')+Object.entries(leagues).reverse().map(([k,l])=>'<div class="r66-rule">'+rankingIcon(k)+'<div><b>'+esc(l.name)+'</b><p>'+l.level+'. seviye'+(k==='super'?' · Haftalık 750 yarışma XP’si':k==='sampiyon'?' · Haftalık 1.800 yarışma XP’si':'')+'</p></div></div>').join('')+'<div class="r66-rule">'+rankingIcon('trophy')+'<div><b>Efsaneler Ligi</b><p>15. seviye · Tüm zamanların toplam XP’si</p></div></div><p class="r66-hint">Joker ve günlük çarpanlar yarışma XP’sine eklenmez. Haftalık sonuçlar pazartesi 00.01’de yenilenir.</p><button class="r66-gold" type="button" data-r66-prizes>Haftalık ödülleri gör</button>');}
 function rankPrizes(){showRankSheet('Haftalık ödüller',rankCamp('Şampiyonların ödülleri','<p>Şampiyonlar Ligi birincisine 1 günlük Premium Pro.</p>')+'<h3>Şampiyonlar Ligi</h3><div class="r66-rewards">'+[500,350,250,180,140,110,90,75,60,50].map((v,i)=>'<div><span>'+(i+1)+'. sıra</span><b>'+(i===0?'Premium Pro + ':'')+v+' altın</b></div>').join('')+'</div><div class="r66-rule">'+rankingIcon('super')+'<div><b>Süper Lig</b><p>1. sıra 30 altın · 2. sıra 20 altın</p></div></div><div class="r66-rule">'+rankingIcon('yerel')+'<div><b>Yerel Lig</b><p>Katılım rozeti</p></div></div><p class="r66-hint">Ödül haftalık sonuçtan sonraki ilk girişte bir kez eklenir. Premium Pro pazartesi 00.01–salı 00.01 arası geçerlidir.</p>');}
-function rankFull(rows, title, idle=[]){rankSheetRows=rows;showRankSheet('Tüm sıralama','<p class="r66-hint">'+esc(title)+' · '+rows.length+' sıralanmış oyuncu</p><input class="r66-search" type="search" data-r66-search placeholder="Oyuncu ara" aria-label="Oyuncu ara"><div class="r66-full-list">'+rows.map(row).join('')+'</div>'+(idle.length?'<p class="r66-hint">'+idle.length+' oyuncu henüz XP kazanmadı.</p><div class="r66-full-list r66-idle" aria-hidden="true" inert>'+idle.map(row).join('')+'</div>':''),'list');}
+function rankFull(rows, title){rankSheetRows=rows;showRankSheet('Tüm sıralama','<p class="r66-hint">'+esc(title)+' · '+rows.length+' sıralanmış oyuncu</p><input class="r66-search" type="search" data-r66-search placeholder="Oyuncu ara" aria-label="Oyuncu ara"><div class="r66-full-list">'+rows.map(row).join('')+'</div>','list');}
 function openRankingContent(rows, state, title) {
  const weekly = mode==='weekly';
- const royalBanner = weekly && window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
- const players=rankPlayers(rows,weekly),idle=weekly?rows.filter(p=>!(Number(p.xp)>0)):[];
- rankCurrentRows=players;rankCurrentIdle=idle;rankSheetTitle=title;
+ const players=rankPlayers(rows,weekly);
+ rankCurrentRows=players;rankCurrentIdle=[];rankSheetTitle=title;
  const visible=showRankingAll?players:players.slice(0,rankingPreviewSize);
  let list=rankCamp(title,weekly?'<p>Hafta bitimine kalan</p><div class="r66-clock">'+rankClock()+'</div>':'<p>Her adımın, zirveye bir adım daha.</p>',weekly);
- if(weekly)list+='<button type="button" class="r66-prize" data-r66-prizes>'+rankingIcon('trophy')+'<span><b>'+(title==='Şampiyonlar Ligi'?'Haftanın şampiyonuna Premium Pro!':'Haftalık lig ödülleri')+'</b><small>Altın ödülleri ve tüm detaylar</small></span><i>›</i></button>'+royalBanner;
  if(!state.loaded&&!state.error)return list+'<div class="r66-loading" role="status" aria-label="Sıralama yükleniyor"><div></div><div></div><div></div><div></div></div>';
  if(!state.loaded&&state.error)return list+'<div class="r66-empty">'+rankImg()+'<h3>Sıralama yüklenemedi</h3><p>Bağlantını kontrol et ve yeniden dene.</p><button class="r66-secondary" type="button" data-lig-retry>Yeniden dene</button></div>';
  if(!visible.length)return list+'<div class="r66-empty">'+rankImg()+'<h3>'+(weekly?'Bu hafta henüz XP kazanan yok':'Henüz sıralanmış öğrenci yok')+'</h3><p>Parkurda öğrenerek ilk adımı at!</p><button class="r66-green" type="button" data-lig-parkur>Parkura devam et</button></div>';
@@ -156,7 +154,6 @@ function openRankingContent(rows, state, title) {
  if(me)list+='<button type="button" class="r66-self" data-lig-person="'+esc(me.name)+'" data-r66-rank="'+fmt(me.displayRank)+'" data-r66-xp="'+fmt(me.xp)+'">'+avatar(me.name,43,false,me.membership_tier,me.papi)+'<span><b>Sen · '+fmt(me.displayRank)+'. sıra</b><small>'+(weekly?'Bu haftaki XP':'Toplam XP')+'</small></span><strong>'+fmt(me.xp)+' XP</strong></button>';
  list+='<div class="r66-section-head"><h3>Sıralama</h3><button type="button" data-lig-more>Tümünü Gör ›</button></div>';
  if(visible.length>3)list+='<div class="dm-lig-list">'+visible.slice(3).map(p=>row(p)).join('')+'</div>';
- if(showRankingAll&&idle.length)list+='<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(row).join('')+'</div></div>';
  if(weekly)list+='<button class="r66-link r66-rules-bottom" type="button" data-r66-rules>Lig kuralları ve haftalık ödüller</button>';
  return list;
 }
@@ -529,12 +526,8 @@ function render(open=false){reset();
  else if(!state.loaded&&state.busy)content='<p class="dm-lig-message" role="status">Sıralama yükleniyor…</p>';
  else if(state.error&&!state.loaded)content='<p class="dm-lig-message" role="alert">Sıralama yüklenemedi. <button type="button" data-lig-retry>Yeniden dene</button></p>';
  else if(mode==='weekly'){
-  // [18 Kas 2026] Haftalık ligde XP kazanan herkes açıkça listelenir ("Diğerlerini göster" yok);
-  // bu hafta henüz XP kazanmamış olanlar bulanık görünür.
-  const royalBanner = window.dmRoyalSeason?.banner ? window.dmRoyalSeason.banner('league') : '';
-  const earned=rows.filter(p=>Number(p.xp)>0),idle=rows.filter(p=>!(Number(p.xp)>0));
-  content=royalBanner+journey(state.rows,me)+(rows.length?(earned.length?podium(earned,false)+'<div class="dm-lig-list">'+earned.slice(3).map(p=>row(p)).join('')+'</div>':'<p class="dm-lig-message">Bu hafta henüz XP kazanan yok. İlk sen ol!</p>')
-   +(idle.length?'<div class="dm-lig-idle"><div class="dm-lig-list dm-lig-blurred" aria-hidden="true" inert>'+idle.map(p=>row(p)).join('')+'</div></div>':'')
+  const earned=rows.filter(p=>Number(p.xp)>0);
+  content=journey(state.rows,me)+(rows.length?(earned.length?podium(earned,false)+'<div class="dm-lig-list">'+earned.slice(3).map(p=>row(p)).join('')+'</div>':'<p class="dm-lig-message">Bu hafta henüz XP kazanan yok. İlk sen ol!</p>')
    :'<p class="dm-lig-message">Bu ligde henüz öğrenci yok.</p>');
  }
  else content=(rows.length?podium(rows,true)+'<div class="dm-lig-list">'+rows.slice(3,limit).map(p=>row(p)).join('')+'</div>'+(rows.length>limit?'<button type="button" class="dm-lig-more" data-lig-more>Diğer öğrencileri göster</button>':''):'<p class="dm-lig-message">15. seviyeye ulaşan öğrenciler burada sıralanacak.</p>');

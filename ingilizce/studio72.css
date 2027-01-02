@@ -88,6 +88,8 @@
 #tab-magaza.ds-store.dc-fullscreen-overlay.active{padding-top:calc(max(env(safe-area-inset-top),var(--bi-safe-top,0px)) + 8px)!important;top:0!important;box-sizing:border-box!important}
 #tab-magaza.ds-store>.dm-magaza-bar{display:none!important}
 #tab-magaza.ds-store :is(.mg-kap,#dmStoreFront,.ds-home){margin-top:0!important;padding-top:0!important}
+#tab-magaza.ds-detail-mode #dmStoreFront{display:none!important}
+#tab-magaza.ds-home-mode #magazaAlan{display:none!important}
 #tab-magaza .s73-return{width:42px!important;height:42px!important;display:grid!important;place-content:center!important;border:0!important;border-radius:50%!important;background:#ede8ff!important;color:#522ca9!important;font:700 31px/1 system-ui!important}
 #tab-magaza .ds-heading h1{font-size:clamp(20px,6vw,27px)!important}
 #tab-magaza .ds-room{grid-template-columns:36px minmax(0,1fr) minmax(110px,39%)!important}

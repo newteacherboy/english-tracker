@@ -65,18 +65,27 @@
   function showHome() {
     page = 'home'; energyStatus = ''; energyLimit = ''; const visit = ++storeVisit; const overlay = $('tab-magaza'); if (!overlay) return;
     overlay.classList.add('ds-store', 'ds-home-mode'); overlay.classList.remove('ds-detail-mode');
+    const target = $('magazaAlan'); if (target) target.style.display = 'none';
+    const r = root(); if (r) r.hidden = false;
     $('dsCategoryBack')?.remove(); refresh(); overlay.scrollTop = 0; void updateEnergyLimit(visit);
   }
   function showDetail(kind, category) {
     if (kind !== 'clothing') return;
-    page = kind; const overlay = $('tab-magaza'); overlay.classList.remove('ds-home-mode'); overlay.classList.add('ds-detail-mode');
-    let back = $('dsCategoryBack'); if (!back) { back = document.createElement('button'); back.type = 'button'; back.id = 'dsCategoryBack'; back.className = 'ds-back'; overlay.querySelector('.mg-kap').prepend(back); }
+    page = kind; const overlay = $('tab-magaza'); if (!overlay) return;
+    overlay.classList.add('ds-store', 'ds-detail-mode'); overlay.classList.remove('ds-home-mode');
+    const r = root(); if (r) { r.innerHTML = ''; r.hidden = true; }
+    let back = $('dsCategoryBack'); if (!back) { back = document.createElement('button'); back.type = 'button'; back.id = 'dsCategoryBack'; back.className = 'ds-back'; overlay.querySelector('.mg-kap')?.prepend(back); }
     back.textContent = '‹ Mağazaya dön'; back.onclick = showHome;
-    if (kind === 'clothing') {
-      const target = $('magazaAlan'); target.style.display = ''; window.yoGomuluHedef = 'magazaAlan';
-      legacyWardrobe?.();
-      if (category) target.querySelector(`#dlSekmeler [data-s="${category}"]`)?.click();
-      root().innerHTML = '';
+    const target = $('magazaAlan');
+    if (target) {
+      target.style.display = '';
+      window.yoGomuluHedef = 'magazaAlan';
+      try {
+        (typeof window.yoMagazaAc === 'function' ? window.yoMagazaAc : legacyWardrobe)?.();
+        if (category) target.querySelector(`#dlSekmeler [data-s="${category}"]`)?.click();
+      } catch (e) {
+        console.error('Gardırop açılamadı:', e);
+      }
     }
     overlay.scrollTop = 0;
   }

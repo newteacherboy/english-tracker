@@ -389,6 +389,8 @@ html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-open-ranking 
 }
 html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-lig-self {
   background:#eef2ff!important;
+  color:#142746!important;
+  -webkit-text-fill-color:#142746!important;
 }
 html[data-dm-theme="night"] body #tab-meduakis.fr-ranking-view .dm-open-ranking .dm-lig-rank {
   background:#eaf0ff!important;

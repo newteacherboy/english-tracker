@@ -20,15 +20,19 @@
    if(!audioEnabled())return;
    const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return;
    if(!audio||audio.state==='closed')audio=new Ctx();
-   if(audio.state!=='running')audio.resume().catch(()=>{});
-   const now=audio.currentTime;
-   for(const [hz,delay,level] of [[659.25,0,.055],[830.61,.062,.044],[987.77,.119,.034]]){
-    const o=audio.createOscillator(),g=audio.createGain(),t=now+delay;
-    o.type='sine';o.frequency.setValueAtTime(hz*.96,t);o.frequency.exponentialRampToValueAtTime(hz,t+.024);
-    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.013);
-    g.gain.exponentialRampToValueAtTime(.0001,t+.23);
-    o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.235);
-   }
+   const play=()=>{
+    if(!audioEnabled()||!audio||audio.state!=='running')return;
+    const now=audio.currentTime;
+    for(const [hz,delay,level] of [[659.25,0,.055],[830.61,.062,.044],[987.77,.119,.034]]){
+     const o=audio.createOscillator(),g=audio.createGain(),t=now+delay;
+     o.type='sine';o.frequency.setValueAtTime(hz*.96,t);o.frequency.exponentialRampToValueAtTime(hz,t+.024);
+     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+.013);
+     g.gain.exponentialRampToValueAtTime(.0001,t+.23);
+     o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.235);
+    }
+   };
+   if(audio.state==='running')play();
+   else{const started=Date.now();void Promise.resolve(audio.resume()).then(()=>{if(Date.now()-started<600)play();}).catch(()=>{});}
   }catch{}
  }
  function startAudio(modal){audioPanel=modal;}

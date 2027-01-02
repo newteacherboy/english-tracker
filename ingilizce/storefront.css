@@ -3,6 +3,7 @@
 #tab-magaza.ds-store .mg-kap{max-width:1050px;margin:auto;width:100%}
 #tab-magaza.ds-store #bcMgBar,#tab-magaza.ds-store #bcMgAlan,#tab-magaza.ds-store #jmAlan{display:none!important}
 #tab-magaza.ds-home-mode #magazaAlan{display:none!important}
+#tab-magaza.ds-detail-mode #dmStoreFront{display:none!important}
 .ds-home{display:grid;gap:10px;color:#391271;font-family:'Nunito',sans-serif}
 .ds-home *{box-sizing:border-box}
 .ds-home button{font-family:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}

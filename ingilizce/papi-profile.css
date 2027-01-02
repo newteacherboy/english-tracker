@@ -262,6 +262,9 @@ html[data-dm-theme="night"] #rtProfileBackdrop .dm-centre-b-hero {
       min-height:0!important;
       padding:max(6px,env(safe-area-inset-top,0px)) 10px var(--dm-profile-dock-space,76px)!important;
       box-sizing:border-box!important;
+      overflow:hidden!important;
+      overscroll-behavior-x:none!important;
+      touch-action:pan-y!important;
     }
     html body #rtProfileBackdrop.pa-cards-backdrop .rt-profile.dm-bm-sheet:has(.dm-centre-b-hero) {
       height:100%!important;
@@ -269,12 +272,18 @@ html[data-dm-theme="night"] #rtProfileBackdrop .dm-centre-b-hero {
       min-height:0!important;
       padding:0 0 5px!important;
       overflow-y:auto!important;
+      overflow-x:hidden!important;
       overscroll-behavior:contain;
+      overscroll-behavior-x:none!important;
+      touch-action:pan-y!important;
     }
     html body #rtProfileBackdrop .dm-bm-wrap:has(.dm-centre-b-hero) {
       min-height:0!important;
+      max-width:100%!important;
       justify-content:flex-start!important;
       gap:8px!important;
+      overflow-x:hidden!important;
+      touch-action:pan-y!important;
     }
   }
 }

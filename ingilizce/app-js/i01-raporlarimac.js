@@ -1639,37 +1639,47 @@ async function dijiKelimeHavuzunuYukleTek() {
                 }
 
                             function genelSesEfektiCal(tip, komboSayisi) {
+            if (window.dmSoundEnabled === false || window.dmSesAcik === false || window.dmSound?.enabled === false) return;
+            try { if (localStorage.getItem('dm_sound_muted') === '1') return; } catch (e) {}
             if ((tip === 'dogru' || tip === 'yanlis') && window.dmAnswerAudio) { window.dmAnswerAudio.play(tip === 'dogru'); return; }
             try {
                 let ctx = new (window.AudioContext || window.webkitAudioContext)();
-                let osc = ctx.createOscillator();
-                let gain = ctx.createGain();
-                osc.connect(gain); gain.connect(ctx.destination);
-                if (tip === 'dogru') {
-                    osc.type = 'sine';
-                    osc.frequency.setValueAtTime(660, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
-                    gain.gain.setValueAtTime(0.18, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-                    osc.start(); osc.stop(ctx.currentTime + 0.3);
-                    if (navigator.vibrate) navigator.vibrate(40);
-                } else if (tip === 'yanlis') {
-                    osc.type = 'sawtooth';
-                    osc.frequency.setValueAtTime(180, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.25);
-                    gain.gain.setValueAtTime(0.15, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
-                    osc.start(); osc.stop(ctx.currentTime + 0.35);
-                    if (navigator.vibrate) navigator.vibrate([50, 40, 50]);
-                } else if (tip === 'kombo') {
-                    let pitch = Math.min(1800, 700 + (komboSayisi || 5) * 60);
-                    osc.type = 'triangle';
-                    osc.frequency.setValueAtTime(pitch * 0.7, ctx.currentTime);
-                    osc.frequency.exponentialRampToValueAtTime(pitch, ctx.currentTime + 0.22);
-                    gain.gain.setValueAtTime(0.2, ctx.currentTime);
-                    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
-                    osc.start(); osc.stop(ctx.currentTime + 0.5);
-                    if (navigator.vibrate) navigator.vibrate([30, 20, 30, 20, 70]);
+                const render = () => {
+                    if (ctx.state !== 'running') return;
+                    let osc = ctx.createOscillator();
+                    let gain = ctx.createGain();
+                    osc.connect(gain); gain.connect(ctx.destination);
+                    if (tip === 'dogru') {
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(660, ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.15);
+                        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
+                        osc.start(); osc.stop(ctx.currentTime + 0.3);
+                        if (navigator.vibrate) navigator.vibrate(40);
+                    } else if (tip === 'yanlis') {
+                        osc.type = 'sawtooth';
+                        osc.frequency.setValueAtTime(180, ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.25);
+                        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+                        osc.start(); osc.stop(ctx.currentTime + 0.35);
+                        if (navigator.vibrate) navigator.vibrate([50, 40, 50]);
+                    } else if (tip === 'kombo') {
+                        let pitch = Math.min(1800, 700 + (komboSayisi || 5) * 60);
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(pitch * 0.7, ctx.currentTime);
+                        osc.frequency.exponentialRampToValueAtTime(pitch, ctx.currentTime + 0.22);
+                        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.5);
+                        osc.start(); osc.stop(ctx.currentTime + 0.5);
+                        if (navigator.vibrate) navigator.vibrate([30, 20, 30, 20, 70]);
+                    }
+                };
+                if (ctx.state === 'running') render();
+                else if (typeof ctx.resume === 'function') {
+                    const started = Date.now();
+                    Promise.resolve(ctx.resume()).then(() => { if (Date.now() - started < 700) render(); }).catch(() => {});
                 }
             } catch (e) {}
         }

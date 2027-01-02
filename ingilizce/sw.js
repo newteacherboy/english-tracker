@@ -7,10 +7,10 @@
    - Supabase istekleri: bu dosya karışmaz (sayfadaki katman yönetir)
    Sayfayı güncellediğinizde SURUM değerini artırın (v2, v3…).
    ===================================================================== */
-const SURUM = 'diji-v867-duel-fullscreen-20270101';
+const SURUM = 'diji-v868-duel-centre-level-audio-league-store-20270102';
 const SAYFA = 'sayfa-' + SURUM, KAYNAK = 'kaynak-' + SURUM;
-// New classroom cover paths are unique; retain previously cached media.
-const PREVIOUS_MEDIA='kaynak-diji-v866-duel-cards-team-invite-20270101';
+// No changed artwork in this release: retain previously cached media.
+const PREVIOUS_MEDIA='kaynak-diji-v867-duel-fullscreen-20270101';
 // Cached on first use; never download the A2 catalog at startup.
 const LAZY_TOPIC_FILES = new Set(['konu-oyunlari-a1.js','konu-oyunlari-a2.js','topic-games-core.mjs']);
 // Cache-first only for the exact URLs published by this release. Keep teacher

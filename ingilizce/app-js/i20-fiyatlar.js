@@ -365,12 +365,13 @@
 
   /* ================= ARAYÜZ (Mağaza'daki Atölye alanına gömülü) ================= */
   let D = null;
+  const $in = id => D?.hedef?.querySelector('#' + id) || $(id);
   function ac(hedef) {
     if (!yoVar()) { toast('Önce giriş yapmalısın.'); return; }
     if(!window.dmProgression?.require('magaza')) return;
     if (!hedef) { if (typeof magazaAc === 'function') magazaAc(); return; }   /* tek yer: Mağaza */
     if (!kk()) { eskiAtolye && eskiAtolye(); return; }                          /* önce kız/erkek seçimi */
-    if (!D || D.hedef !== hedef) D = { sekme: 'vitrin', deneme: Object.assign({}, kk().s), secili: null, hedef };
+    D = { sekme: (D && D.hedef === hedef && D.sekme) || 'vitrin', deneme: Object.assign({}, kk().s), secili: null, hedef };
     hedef.innerHTML = `<div class="dl-gomulu">
       <div class="dl-ust"><h2>🎨 Karakter & Giyim</h2><span class="dl-altin" id="dlAltin"></span></div>
       <button type="button" class="dl-sahne-btn" onclick="window.dmCharacterBuilder.open()">🎨 Karakterimi tasarla</button>
@@ -378,7 +379,8 @@
       <div class="dl-ana"><div class="dl-sahne"><div class="dl-onizleme" id="dlOnizleme"></div><div class="dl-dugmeler"><button class="dl-sahne-btn geri" id="dlGeriAl">↺ Denemeyi bırak</button></div></div>
       <div class="dl-sag"><div class="dl-sekmeler" id="dlSekmeler" role="tablist"></div><div class="dl-izgara" id="dlIzgara"></div><div class="dl-eylem" id="dlEylem" style="display:none"></div></div></div></div>`;
     hedef.querySelectorAll('[data-gender]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await window.dmStoreWardrobe.changeGender(b.dataset.gender);}catch(e){toast(e.message);b.disabled=false;}});
-    $('dlGeriAl').onclick = () => { D.deneme = Object.assign({}, kk().s); D.secili = null; ciz(); };
+    const geriAl = $in('dlGeriAl');
+    if (geriAl) geriAl.onclick = () => { D.deneme = Object.assign({}, kk().s); D.secili = null; ciz(); };
     ciz();
   }
   function kaydet(mesaj) {
@@ -396,7 +398,7 @@
     D.deneme = Object.assign({}, gercek);
     ciz();
   }
-  function onizle() { $('dlOnizleme').innerHTML = dolapTamBoySVG(D.deneme, kk().cins, 300); $('dlAltin').innerText = `🪙 ${yo.altin || 0}`; }
+  function onizle() { const p = $in('dlOnizleme'), a = $in('dlAltin'); if (p) p.innerHTML = dolapTamBoySVG(D.deneme, kk().cins, 300); if (a) a.innerText = `🪙 ${yo.altin || 0}`; }
   const SEKMELER = [['vitrin', '⭐ Vitrin'], ['efsane40', '👑 Efsane Vitrini'], ['sac', '💇 Saç'], ['bas', '🧕 Başörtüsü'], ['ust', '👕 Üst'], ['alt', '👖 Alt'], ['tek', '👗 Tek parça'], ['dis', '🧥 Dış'], ['ayak', '👟 Ayak'],
     ['sapka', '🎩 Şapka · gözlük'], ['aks', '🎒 Aksesuar'], ['yuz', '🙂 Yüz'], ['dost', '🐾 Dost · arka plan'], ['kombin', '🧥 Kombinler'], ['sandik', '🎁 Sandıklar']];
   function ikonHtml(o) {
@@ -417,9 +419,13 @@
   function ciz() {
     if (!D || !D.hedef || !document.body.contains(D.hedef)) return;
     onizle();
-    $('dlSekmeler').innerHTML = SEKMELER.filter(([k])=>k!=='bas'||kk().cins==='k').map(([k, ad]) => `<button type="button" role="tab" class="dl-sekme${k==='efsane40'?' dl-legend-tab':''}${D.sekme === k ? ' aktif' : ''}" aria-selected="${D.sekme === k}" data-s="${k}">${`<span class="dl-category-icon" aria-hidden="true">${ad.split(' ')[0]}</span><span class="dl-category-label">${kac(ad.slice(ad.indexOf(' ')+1).replace('Şapka · gözlük','Şapka/Gözlük').replace('Dost · arka plan','Dost/Arka plan').replace('Kombinler','Kombin').replace('Sandıklar','Sandık'))}</span>`}</button>`).join('');
-    $('dlSekmeler').querySelectorAll('.dl-sekme').forEach(b => b.onclick = () => { D.sekme = b.dataset.s; D.secili = null; ciz(); });
-    let G = $('dlIzgara'), html = '', S = D.sekme;
+    const sekmeler = $in('dlSekmeler');
+    if (sekmeler) {
+      sekmeler.innerHTML = SEKMELER.filter(([k])=>k!=='bas'||kk().cins==='k').map(([k, ad]) => `<button type="button" role="tab" class="dl-sekme${k==='efsane40'?' dl-legend-tab':''}${D.sekme === k ? ' aktif' : ''}" aria-selected="${D.sekme === k}" data-s="${k}">${`<span class="dl-category-icon" aria-hidden="true">${ad.split(' ')[0]}</span><span class="dl-category-label">${kac(ad.slice(ad.indexOf(' ')+1).replace('Şapka · gözlük','Şapka/Gözlük').replace('Dost · arka plan','Dost/Arka plan').replace('Kombinler','Kombin').replace('Sandıklar','Sandık'))}</span>`}</button>`).join('');
+      sekmeler.querySelectorAll('.dl-sekme').forEach(b => b.onclick = () => { D.sekme = b.dataset.s; D.secili = null; ciz(); });
+    }
+    let G = $in('dlIzgara'), html = '', S = D.sekme;
+    if (!G) return;
     const bolum = (baslik, liste) => (baslik ? `<div class="dl-alt-baslik">${baslik}</div>` : '') + liste.filter(uygun).sort((a,b)=>DijiProgressionCatalog.itemLevel(a)-DijiProgressionCatalog.itemLevel(b)).map(ogeKart).join('');
     if (S === 'vitrin') {
       const items=OGE.filter(uygun), level=window.dmProgression?.level()||1;
@@ -468,16 +474,18 @@
     ciz();
   }
   function eylemCiz() {
-    let E = $('dlEylem'), o = D.secili;
+    let E = $in('dlEylem'), o = D.secili;
+    if (!E) return;
     if (!o) { E.style.display = 'none'; return; }
     E.style.display = 'flex';
     let kombinMi = !!o.parca, fh = fiyatHesapla(o, kombinMi), yeter = (yo.altin || 0) >= fh.f;
     E.innerHTML = `<span class="bilgi">${kac(o.ad)} · ${fh.f} 🪙<small>${fh.not || (kombinMi ? o.parca.length + ' parça birden' : 'Deniyorsun, beğenirsen al')}${yeter ? '' : ` · ${fh.f - (yo.altin || 0)} altın daha lazım`}</small></span><button type="button" id="dlEylemBtn" ${yeter ? '' : 'disabled'}>🛍️ Satın al</button>`;
-    $('dlEylemBtn').onclick = () => satinAl(o, kombinMi);
+    const btn = $in('dlEylemBtn');
+    if (btn) btn.onclick = () => satinAl(o, kombinMi);
   }
   async function satinAl(o, kombinMi) {
     if(!window.dmProgression?.itemAllowed(o)) return;
-    const btn=$('dlEylemBtn');if(btn)btn.disabled=true;
+    const btn=$in('dlEylemBtn');if(btn)btn.disabled=true;
     try { await window.dmProgression.sync(); const r=await fetch(apiURL,{method:'POST',body:JSON.stringify({islem:'seviyeUrunAl',ogrenci:aktifOgrenciAdi,item:o.id})});const result=await r.json();if(!r.ok||!result.ok)throw Error(result.mesaj||'Satın alma tamamlanamadı');Object.assign(yo,result.yo);try{localStorage.setItem('ing_yo_'+aktifOgrenciAdi,JSON.stringify(yo));}catch(_){}D.deneme=Object.assign({},kk().s);D.secili=null;window.yoAvatarUygula?.();window.dmProgression.refresh(true);ciz();toast(`🎉 ${o.ad} artık senin!`); }
     catch(e){toast(e.message);if(btn)btn.disabled=false;}
   }
