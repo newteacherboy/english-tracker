@@ -114,6 +114,8 @@
           <div class="dms-packs">${PACKS.map(([n, price]) => `<button type="button" class="dms-pack" data-pack="${n}" ${now + n > cap ? 'disabled aria-label="' + n + ' enerji, kapasite yetersiz"' : ''}>
             <span class="a"><img src="${IMG.bolt}" alt="">${n} enerji</span><span class="g"><img src="${IMG.coin}" alt="">${price} altın</span></button>`).join('')}</div>
           <span class="dms-cap">Enerjin: ${now}/${cap}</span>
+          <div data-paid-energy-wallet hidden></div>
+          <div data-paid-energy-products hidden></div>
         </div>
         <p class="dms-msg" role="status" aria-live="polite"></p>
       </div></div>`);
@@ -138,10 +140,63 @@
       finally { if (sheet) all.forEach(x => { x.disabled = energy() + Number(x.dataset.pack) > capacity(); }); }
     });
     D.body.append(sheet);
+    void fillPaidEnergySheet(sheet);
     updateEnergyTrial();
     sheet.querySelector('[data-video],[data-later]')?.focus({ preventScroll: true });
     void W.DijiMeduPapiFeedback?.energyLimit?.(msg);
     return sheet.querySelector('.dms-sheet');
+  }
+
+  // Paid balance is separate from daily capacity. Only show store products
+  // returned by the gated native billing bridge; never hard-code storefront prices.
+  async function fillPaidEnergySheet(activeSheet) {
+    const owner = name(), t = token('student');
+    const walletRow = activeSheet.querySelector('[data-paid-energy-wallet]');
+    const productsRow = activeSheet.querySelector('[data-paid-energy-products]');
+    if (!owner || !t || !walletRow || !productsRow) return;
+    const stillOpen = () => sheet === activeSheet && name() === owner && token('student') === t;
+    async function loadWallet() {
+      try {
+        const res = await fetch(API.replace(/\/billing$/, '/diji-api'), { method:'POST', headers:{'Content-Type':'application/json','x-diji-token':t}, body:JSON.stringify({islem:'enerjiDurumuGetir',ogrenci:owner}), signal:AbortSignal.timeout(10000) });
+        const d = await res.json();
+        if (!res.ok || (d.energyMode !== true && !(Number(d.paidEnergy)>0)) || !stillOpen()) return;
+        walletRow.hidden = false;
+        walletRow.className = 'dms-cap';
+        walletRow.textContent = 'Satın alınan enerji: ' + Math.max(0, Number(d.paidEnergy)||0) + (d.energyMode === true ? ' · Toplam: ' + Math.max(0, Number(d.totalEnergy)||0) : ' · Test cüzdanı');
+      } catch {}
+    }
+    void loadWallet();
+    const bridge = billing();
+    if (!bridge?.energyProducts || !bridge?.buyEnergy) return;
+    try {
+      const products = await bridge.energyProducts();
+      const sizes = {'diji_energy_20':20,'diji_energy_60':60,'diji_energy_150':150};
+      if (!stillOpen() || !Array.isArray(products)) return;
+      const valid = products.filter(p => sizes[p.id] && p.price);
+      if (!valid.length) return;
+      productsRow.hidden = false; productsRow.className='dms-buy';
+      const heading = D.createElement('div'); heading.className='dms-buy-h'; heading.textContent='Enerji paketleri';
+      const grid = D.createElement('div'); grid.className='dms-packs';
+      const note = D.createElement('p'); note.className='dms-msg'; note.setAttribute('role','status');
+      for (const p of valid) {
+        const b = D.createElement('button'); b.type='button'; b.className='dms-pack';
+        const title = D.createElement('span'); title.className='a'; title.textContent='⚡ '+sizes[p.id]+' enerji';
+        const price = D.createElement('span'); price.className='g'; price.textContent=String(p.price);
+        b.append(title,price); grid.append(b);
+        b.addEventListener('click',async()=>{
+          if (!stillOpen()) return;
+          for (const x of grid.querySelectorAll('button')) x.disabled=true;
+          try {
+            const result=await bridge.buyEnergy(p.id);
+            if (!stillOpen()) return;
+            note.textContent=result?.canceled?'Satın alma iptal edildi.':result?.pending?'Ödeme onayı bekleniyor.':result?.ok?'Enerji hesabına eklendi.':'İşlem doğrulanıyor.';
+            await loadWallet();
+          } catch(e) { if(stillOpen()) note.textContent=e?.message||'Satın alma tamamlanamadı.'; }
+          finally { for (const x of grid.querySelectorAll('button')) x.disabled=false; }
+        });
+      }
+      productsRow.append(heading,grid,note);
+    } catch {}
   }
 
   // ---------------------------------------------------------------- teklif kuralları (eski paketteki upsell-policy ile aynı)
