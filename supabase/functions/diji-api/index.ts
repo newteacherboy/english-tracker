@@ -2777,7 +2777,10 @@ async function handle(req: Request, proxy: any = null) {
     const name = String(val(body, q, "ogrenci")); const deny = await requireStudent(a, name); if (deny) return deny;
     let s = await hedefOgrenci(a, name); if (!s) return bulunamadi();
     s = await enerjiYenile(s);
-    return json({ enerjiKalan: s.energy ?? 0, enerjiMax: s.energy_max ?? ENERJI_TAVAN, ...dolumBilgi(s) });
+    const wallet = await supabase.rpc('dm_energy_v2_status', { p_actor: s.id });
+    const paid = wallet.error ? null : wallet.data;
+    return json({ enerjiKalan: s.energy ?? 0, enerjiMax: s.energy_max ?? ENERJI_TAVAN, ...dolumBilgi(s),
+      ...(paid && (paid.energyMode === true || Number(paid.paidEnergy) > 0) ? { energyMode: paid.energyMode === true, regularEnergy: Number(paid.regularEnergy), paidEnergy: Number(paid.paidEnergy), totalEnergy: Number(paid.regularEnergy) + Number(paid.paidEnergy) } : {}) });
   }
   if (op === "enerjiDegistir") {
     const name = String(body.ogrenci || ""); const deny = await requireStudent(a, name); if (deny) return deny;
